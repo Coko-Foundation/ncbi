@@ -1,0 +1,6 @@
+{
+  "linters": {
+    "*.js": ["prettier --write", "eslint --fix", "stylelint", "git add"]
+  },
+  "ignore": ["**/CHANGELOG.md"]
+}
