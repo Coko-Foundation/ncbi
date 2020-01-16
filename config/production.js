@@ -3,7 +3,7 @@ const path = require('path')
 const winston = require('winston')
 require('winston-daily-rotate-file')
 
-const logger = new winston.Logger({
+const logger = winston.createLogger({
   transports: [
     new winston.transports.Console({
       colorize: true,

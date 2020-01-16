@@ -12,7 +12,7 @@ const mailTransport = mailgun({
   },
 })
 
-const logger = new winston.Logger({
+const logger = new winston.createLogger({
   transports: [
     new winston.transports.Console({
       colorize: true,
@@ -43,11 +43,10 @@ module.exports = {
       cfg => `${cfg['pubsweet-server'].host}:${cfg['pubsweet-server'].port}`,
     ),
     enableExperimentalGraphql: true,
-    logger,
+    //logger,
     pool: { min: 0, max: 10, idleTimeoutMillis: 1000 },
     tokenExpiresIn: '360 days',
     uploads: 'uploads',
   },
-  schema: {},
-  //validations: path.join(__dirname, 'validations'),
+  validations: path.join(__dirname, 'validations'),
 }
