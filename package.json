@@ -13,6 +13,8 @@
   "author": "Adam Hyde",
   "license": "MIT",
   "dependencies": {
+    "@pubsweet/ui": "^12.1.1",
+    "@pubsweet/ui-toolkit": "^2.2.15",
     "babel-preset-minify": "^0.5.0-alpha.3cc09dcf",
     "compression-webpack-plugin": "^1.1.11",
     "config": "^3.2.4",

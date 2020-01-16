@@ -12,7 +12,7 @@ The project is beeing developed by the [Coko Foundation](https://coko.foundation
 
 ## Get started
 
-Clone the repo.
+Clone the repository.
 
 The, install the dependencies:
 
