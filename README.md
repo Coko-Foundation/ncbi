@@ -12,7 +12,13 @@ The project is beeing developed by the [Coko Foundation](https://coko.foundation
 
 ## Get started
 
-More info will be updated soon
+Clone the repo.
+
+The, install the dependencies:
+
+```
+yarn
+```
 
 ## Installation instructions
 

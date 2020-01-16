@@ -4,5 +4,17 @@
     "es6": true,
     "browser": true
   },
-  "extends": "pubsweet"
+  "extends": "pubsweet",
+  "rules": {
+    "import/no-extraneous-dependencies": [
+      "error",
+      {
+        "devDependencies": [
+          ".storybook/**",
+          "src/stories/**",
+          "src/__test__/**"
+        ]
+      }
+    ]
+  }
 }
