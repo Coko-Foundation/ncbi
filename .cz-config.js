@@ -19,17 +19,10 @@ const choices = map(types, function(type, key) {
 
 module.exports = {
   scopes: [
-    'dashboard',
-    'submission form',
-    'editor panel',
-    'reviewer panel',
-    'assign reviewers',
-    'preview',
-    'team manager',
-    'user profile',
+    'app',
+    'webpack',
     'api',
     'models',
-    'notifications',
     'client',
     'server',
     'config',

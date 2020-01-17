@@ -1,0 +1,12 @@
+version: '3'
+
+services:
+  ncbi:
+    build:
+      context: .
+      dockerfile: ./Dockerfile
+      args:
+        NODE_ENV: production
+        EXPOSE_SERVER_PORT: 3001
+    environment:
+      - NODE_ENV=testr

@@ -35,16 +35,14 @@ module.exports = {
   },
   publicKeys: ['pubsweet-client', 'authsome', 'pubsweet', 'validations'],
   pubsweet: { components },
-  'pubsweet-client': {
-    API_ENDPOINT: '/api',
-  },
+  'pubsweet-client': {},
   'pubsweet-server': {
     baseUrl: deferConfig(
       cfg => `${cfg['pubsweet-server'].host}:${cfg['pubsweet-server'].port}`,
     ),
     enableExperimentalGraphql: true,
-    //logger,
-    pool: { min: 0, max: 10, idleTimeoutMillis: 1000 },
+    // logger,
+    pool: { idleTimeoutMillis: 1000, max: 10, min: 0 },
     tokenExpiresIn: '360 days',
     uploads: 'uploads',
   },
