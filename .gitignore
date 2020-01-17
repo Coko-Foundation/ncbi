@@ -1,6 +1,6 @@
 _build
 config/local*
-config/*.env
+*.env
 coverage
 node_modules
 uploads

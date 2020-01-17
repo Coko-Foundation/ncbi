@@ -8,5 +8,9 @@ services:
       args:
         NODE_ENV: production
         EXPOSE_SERVER_PORT: 3001
-    environment:
-      - NODE_ENV=testr
+    env_file:
+      - ./.production.env
+
+  postgres:
+    env_file:
+      - ./.production.env
