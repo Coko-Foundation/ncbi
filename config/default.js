@@ -1,6 +1,6 @@
 const { deferConfig } = require('config/defer')
 const path = require('path')
-const winston = require('winston')
+// const winston = require('winston')
 const mailgun = require('nodemailer-mailgun-transport')
 
 const components = require('./components.json')
@@ -12,14 +12,14 @@ const mailTransport = mailgun({
   },
 })
 
-const logger = new winston.createLogger({
-  transports: [
-    new winston.transports.Console({
-      colorize: true,
-      // level: 'debug',
-    }),
-  ],
-})
+// const logger = new winston.createLogger({
+//   transports: [
+//     new winston.transports.Console({
+//       colorize: true,
+//       // level: 'debug',
+//     }),
+//   ],
+// })
 
 module.exports = {
   authsome: {
@@ -33,7 +33,7 @@ module.exports = {
       mailTransport,
     },
   },
-  publicKeys: ['pubsweet-client', 'authsome', 'pubsweet', 'validations'],
+  publicKeys: ['pubsweet-client', 'authsome', 'pubsweet'],
   pubsweet: { components },
   'pubsweet-client': {},
   'pubsweet-server': {

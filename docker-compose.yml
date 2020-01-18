@@ -1,20 +1,26 @@
-version: '3'
+version: '3.3'
 
 services:
-  ncbi:
+  app:
+    depends_on:
+      - postgres
     build:
       context: .
       dockerfile: ./Dockerfile
     env_file:
       - ./.development.env
+    ports:
+      - 3010:3000
+    volumes:
+      - .:/home/node
+      - /home/node/scripts/
+      - /home/node/node_modules/
 
   postgres:
     image: postgres:12-alpine
     restart: always
-    # ports:
-    #   - ${EXPOSE_POSTGRES_PORT-5432}:5432
-    # expose:
-    #   - ${EXPOSE_POSTGRES_PORT-5432}
+    ports:
+      - 5432:5432
     env_file:
       - ./.development.env
     volumes:

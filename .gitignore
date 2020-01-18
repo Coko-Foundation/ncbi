@@ -1,6 +1,8 @@
 _build
 config/local*
 *.env
+.devcontainer
+.vscode
 coverage
 node_modules
 uploads
