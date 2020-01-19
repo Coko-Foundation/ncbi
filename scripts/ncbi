@@ -4,17 +4,11 @@ container_name='postgres'
 dir='node_modules'
 
 start () {
-  if [ $(ls -A $dir) ]; then
-    echo "Take action $dir is not Empty"
-    node_modules/.bin/wait-for-it $WAIT_POSTGRES_PORT
- 
-    if [ "$?" != 0 ]; then
-      docker-compose up ${container_name} &
-    fi
-    unset CID
+  if [ "$(ls -A $dir)" ]; then
+
+    startDatabase
 
     npx wait-for-it $WAIT_POSTGRES_PORT --strict --timeout=$WAIT_POSTGRES_TIMEOUT -- npx pubsweet migrate 
-
     if test -f ./scripts/seeds; then
       node ./scripts/seeds
     fi
@@ -27,8 +21,19 @@ start () {
 
 install () {
     npm install
+    startDatabase
     start
 }
+
+startDatabase() {
+  npx wait-for-it $WAIT_POSTGRES_PORT --timeout=1
+ 
+  if [ "$?" != 0 ]; then
+    docker-compose up ${container_name} &
+    sleep 10
+  fi
+}
+
 
 export_enviromental_variables () {
   set -o allexport
