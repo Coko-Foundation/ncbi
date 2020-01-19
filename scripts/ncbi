@@ -19,12 +19,6 @@ start () {
   fi
 }
 
-install () {
-    npm install
-    startDatabase
-    start
-}
-
 startDatabase() {
   npx wait-for-it $WAIT_POSTGRES_PORT --timeout=1
  
@@ -63,7 +57,9 @@ while test $# -gt 0; do
       ;;
     -i|--install)
       if test $# -gt 0; then
-        install
+        npm install
+        startDatabase
+        start
       fi
       shift
       ;;
