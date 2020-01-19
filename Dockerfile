@@ -21,10 +21,12 @@ RUN [ "yarn", "cache", "clean"]
 RUN [ "rm", "-rf", "/npm-packages-offline-cache"]
 
 COPY scripts scripts
-RUN chmod +x scripts/start.sh
+RUN chmod +x scripts/ncbi
 
 #RUN [ "npx", "pubsweet", "build"]
 RUN bash -c 'echo -e ${NODE_ENV}'
 EXPOSE ${EXPOSE_SERVER_PORT}
 
-CMD ["scripts/start.sh"]
+CMD ["scripts/ncbi", "--start"]
+
+ENTRYPOINT ["/bin/bash"]

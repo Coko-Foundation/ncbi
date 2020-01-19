@@ -1,0 +1,76 @@
+#!/bin/bash
+
+container_name='postgres'
+dir='node_modules'
+
+start () {
+  if [ $(ls -A $dir) ]; then
+    echo "Take action $dir is not Empty"
+    node_modules/.bin/wait-for-it $WAIT_POSTGRES_PORT
+ 
+    if [ "$?" != 0 ]; then
+      docker-compose up ${container_name} &
+    fi
+    unset CID
+
+    npx wait-for-it $WAIT_POSTGRES_PORT --strict --timeout=$WAIT_POSTGRES_TIMEOUT -- npx pubsweet migrate 
+
+    if test -f ./scripts/seeds; then
+      node ./scripts/seeds
+    fi
+
+    npx pubsweet server
+  else
+    fail "You have not installed dependencies. Please run script with --install"
+  fi
+}
+
+install () {
+    npm install
+    start
+}
+
+export_enviromental_variables () {
+  set -o allexport
+  source ./.development.env
+  set +o allexport
+}
+
+function fail {
+    printf '%s\n' "$1" >&2
+    exit "${2-1}"
+}
+
+export_enviromental_variables
+
+while test $# -gt 0; do
+  case "$1" in
+    -h|--help)
+      echo "$package - attempt to capture frames"
+      echo " "
+      echo "$package [options] application [arguments]"
+      echo " "
+      echo "options:"
+      echo "-h, --help                show brief help"
+      echo "-i, --install             install & start app"
+      echo "-s, --start               start the application"
+      exit 0
+      ;;
+    -i|--install)
+      if test $# -gt 0; then
+        install
+      fi
+      shift
+      ;;
+    -s|--start)
+      if test $# -gt 0; then
+        start
+      fi
+      shift
+      ;;
+    *)
+      break
+      ;;
+  esac
+done
+
