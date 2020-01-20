@@ -1,30 +1,20 @@
 #!/bin/bash
+#set -x
+shopt -s globasciiranges
 
-container_name='postgres'
-dir='node_modules'
+container_name="postgres"
+dir="node_modules"
 
-start () {
+startApp () {
   if [ "$(ls -A $dir)" ]; then
-
-    startDatabase
 
     npx wait-for-it $WAIT_POSTGRES_PORT --strict --timeout=$WAIT_POSTGRES_TIMEOUT -- npx pubsweet migrate 
     if test -f ./scripts/seeds; then
       node ./scripts/seeds
     fi
-
     npx pubsweet server
   else
     fail "You have not installed dependencies. Please run script with --install"
-  fi
-}
-
-startDatabase() {
-  npx wait-for-it $WAIT_POSTGRES_PORT --timeout=1
- 
-  if [ "$?" != 0 ]; then
-    docker-compose up ${container_name} &
-    sleep 10
   fi
 }
 
@@ -58,14 +48,19 @@ while test $# -gt 0; do
     -i|--install)
       if test $# -gt 0; then
         npm install
-        startDatabase
-        start
+        echo "start database"
+        node_modules/.bin/wait-for-it $WAIT_POSTGRES_PORT --timeout=1 
+        if [ "$?" != 0 ]; then
+          docker-compose up ${container_name} &
+          sleep 10
+        fi
+        startApp
       fi
       shift
       ;;
     -s|--start)
       if test $# -gt 0; then
-        start
+        startApp
       fi
       shift
       ;;
@@ -74,4 +69,3 @@ while test $# -gt 0; do
       ;;
   esac
 done
-
