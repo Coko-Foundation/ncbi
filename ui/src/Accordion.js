@@ -6,7 +6,6 @@ import { th } from '@pubsweet/ui-toolkit'
 
 const Accordion = styled(UIAccordion)`
   border-bottom: ${th('borderWidth')} ${th('borderStyle')} ${th('colorPrimary')};
-  height: calc(${th('gridUnit')} * 3);
   margin: ${th('gridUnit')} 0;
 
   > span {
