@@ -73,7 +73,7 @@ docker-compose up app
 ```
 the above command will build the image where the dependencies of the app are installed( npm install ) and then run the app which includes running migration scripts, seeds scripts, bring pubsweet server up and running.
 
-if you need to reinstall the dependencies you can re-build the image by `docker-compose build app --no-cache` 
+if you need to reinstall the dependencies you can re-build the image by `docker-compose build --no-cache app` 
 
 **Attention:**
 1. Since application's dependencies are installed inside the container at your folder you can see an empty node_modules folder 
