@@ -25,6 +25,7 @@
     "config": "^3.2.4",
     "conventional-commit-types": "^2.2.0",
     "copy-webpack-plugin": "^4.5.1",
+    "cypress": "^3.8.3",
     "fs-extra": "^8.1.0",
     "html-webpack-plugin": "^3.2.0",
     "lodash": "^4.17.15",
@@ -101,7 +102,8 @@
     "precommit": "lint-staged",
     "release": "standard-version",
     "test": "jest --maxWorkers=1 --config=.jest.config.js",
-    "storybook": "start-storybook "
+    "storybook": "start-storybook ",
+    "cypress:open": "cypress open"
   },
   "config": {
     "commitizen": {
