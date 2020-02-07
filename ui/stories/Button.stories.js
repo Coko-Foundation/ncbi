@@ -1,25 +1,36 @@
 import React from 'react'
-import { withKnobs, text, boolean, number } from '@storybook/addon-knobs'
+import { withKnobs, text, boolean } from '@storybook/addon-knobs'
+import { Button } from '../src'
 
-export default {
-  decorators: [withKnobs],
-  title: 'Storybook Knobs',
-}
-// Add the `withKnobs` decorator to add knobs support to your stories.
-// You can also configure `withKnobs` as a global decorator.
+export const Primary = () => <Button primary>Hello th sdfgzsdfgdgsfis</Button>
 
-// Knobs for React props
-export const withAButton = () => (
-  <button disabled={boolean('Disabled', false)}>
-    {text('Label', 'Hello Storybook')}
-  </button>
+export const PrimaryDisabled = () => (
+  <Button disabled={boolean('Disabled', true)} primary>
+    {text('Label', 'Hello disabled')}
+  </Button>
+)
+export const PrimaryWithIcon = () => (
+  <Button icon="plus-circle" primary>
+    Add
+  </Button>
 )
 
-// Knobs as dynamic variables.
-export const asDynamicVariables = () => {
-  const name = text('Name', 'James')
-  const age = number('Age', 35)
-  const content = `I am ${name} and I'm ${age} years old.`
+export const Secondary = () => <Button>Hello</Button>
+export const SecondaryDisabled = () => <Button disabled>Hello</Button>
+export const SecondaryWithIcon = () => (
+  <Button icon="arrow_right" secondary>
+    Hello
+  </Button>
+)
 
-  return <div>{content}</div>
-}
+// When we pass only an icon parameter we get a round button
+export const IconOnlyButtonPrimary = () => <Button icon="plus" primary />
+export const IconOnlyButtonSecondary = () => <Button icon="plus" secondary />
+
+export const IconAtTheEnd = () => (
+  <Button icon="plus" iconPosition="end" primary>
+    Add
+  </Button>
+)
+
+export default { component: Button, decorators: [withKnobs], title: 'Button' }
