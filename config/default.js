@@ -35,7 +35,9 @@ module.exports = {
   },
   publicKeys: ['pubsweet-client', 'authsome', 'pubsweet'],
   pubsweet: { components },
-  'pubsweet-client': {},
+  'pubsweet-client': {
+    'login-redirect': '/',
+  },
   'pubsweet-server': {
     baseUrl: deferConfig(
       cfg => `${cfg['pubsweet-server'].host}:${cfg['pubsweet-server'].port}`,
@@ -45,6 +47,7 @@ module.exports = {
     pool: { idleTimeoutMillis: 1000, max: 10, min: 0 },
     tokenExpiresIn: '360 days',
     uploads: 'uploads',
+    secret: 'secret-string',
   },
   validations: path.join(__dirname, 'validations'),
 }

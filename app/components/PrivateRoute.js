@@ -1,19 +1,30 @@
-import React from "react"
+/* eslint-disable react/prop-types */
+import React, { useContext } from 'react'
 import { Redirect, Route } from 'react-router-dom'
+import { useQuery } from '@apollo/react-hooks'
+import CurrentUserContext from '../userContext'
+
+import queries from '../graphql'
 
 const createReturnUrl = ({ pathname, search = '' }) => pathname + search
 
 const loginUrl = location => `/login?next=${createReturnUrl(location)}`
 
 export default ({ component: Component, ...rest }) => (
-    <Route
-        {...rest}
-        render={props =>
-            localStorage.getItem('token') ? (
-                <Component {...props} />
-            ) : (
-                    <Redirect to={loginUrl(props.location)} />
-                )
-        }
-    />
+  <Route
+    component={props => {
+      const { setCurrentUser } = useContext(CurrentUserContext)
+      const token = localStorage.getItem('token')
+      const { data } = useQuery(queries.currentUser)
+
+      setCurrentUser(data && data.currentUser)
+
+      return token ? (
+        <Component {...props} />
+      ) : (
+        <Redirect to={loginUrl(props.location)} />
+      )
+    }}
+    {...rest}
+  />
 )
