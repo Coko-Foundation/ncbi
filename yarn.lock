@@ -1781,6 +1781,21 @@
     tmp-promise "^2.0.0"
     umzug "^2.1.0"
 
+"@pubsweet/db-manager@^3.1.3":
+  version "3.1.3"
+  resolved "https://registry.yarnpkg.com/@pubsweet/db-manager/-/db-manager-3.1.3.tgz#27a0e922d8397c2ed13237a3606e87c8efbb3548"
+  integrity sha512-GnS2/jufhR8Wcdtny1sDPgnY0/1HpFWfdP/Fvo7x7bF43M22ViYJpmJaD70//fopjmaiXgSCmCFGXUdRDcLrcg==
+  dependencies:
+    "@hapi/joi" "^14.3.0"
+    "@pubsweet/logger" "^0.2.38"
+    fs-extra "^4.0.2"
+    knex "^0.16.3"
+    lodash "^4.17.11"
+    objection "^1.5.3"
+    pg "^7.8.0"
+    tmp-promise "^2.0.0"
+    umzug "^2.1.0"
+
 "@pubsweet/errors@^2.0.26":
   version "2.0.26"
   resolved "https://registry.yarnpkg.com/@pubsweet/errors/-/errors-2.0.26.tgz#f65e362afb1c07d413c7c6cb2e67c1720e8cdc8d"
@@ -1807,6 +1822,14 @@
   version "0.2.37"
   resolved "https://registry.yarnpkg.com/@pubsweet/logger/-/logger-0.2.37.tgz#aaca3ddedd3e615d4aadab8960567f19dfc231e0"
   integrity sha512-2pgBYOwVkeSK2nlc6BzzWBYiSml6dEmzfTxlv/71iBFcEJRsavQw/nXwI4e9/BKepk+beBKfR7XR7E6dzxBu5Q==
+  dependencies:
+    "@hapi/joi" "^14.5.0"
+    config "^3.0.1"
+
+"@pubsweet/logger@^0.2.38":
+  version "0.2.38"
+  resolved "https://registry.yarnpkg.com/@pubsweet/logger/-/logger-0.2.38.tgz#02fd440aaba0ce7c3c735b19962f7c662b9fa3bf"
+  integrity sha512-bsEcJqjoGvlFwf16VH1DfynWfoX2DrJejRpPAakBQaXg8irecSpV1I0IzMvuk/DONCieP3xHZK3wVI8aL4GmQg==
   dependencies:
     "@hapi/joi" "^14.5.0"
     config "^3.0.1"
@@ -1854,12 +1877,43 @@
     lodash "^4.17.4"
     styled-components "^4.1.1"
 
+"@pubsweet/ui-toolkit@^2.2.17":
+  version "2.2.17"
+  resolved "https://registry.yarnpkg.com/@pubsweet/ui-toolkit/-/ui-toolkit-2.2.17.tgz#f537924fbf00b0cd05f9c5ada722e8a020165ded"
+  integrity sha512-ZRyiH5uzAlJByszN3GnjfsFMAtK0AOBh924bcZ2CYLXwqog3zYra/ST1e5mM15EDa8YjCnNkHNbjQHCtKIkEhg==
+  dependencies:
+    color "^3.0.0"
+    lodash "^4.17.4"
+    styled-components "^4.1.1"
+
 "@pubsweet/ui@^12.1.1":
   version "12.1.1"
   resolved "https://registry.yarnpkg.com/@pubsweet/ui/-/ui-12.1.1.tgz#0f824690180f5ddadee38ba7b2cbf0e72dde7876"
   integrity sha512-omPaQn3sWwrJ96n+ft7/iJgRMDq6NoyFKS/dPAedUtYYBNWXQkIxk7t4iOP2QSFmubq0wgu6j7XOZF0oq0u66w==
   dependencies:
     "@pubsweet/ui-toolkit" "^2.2.15"
+    enzyme "^3.7.0"
+    enzyme-adapter-react-16 "^1.12.1"
+    formik "^1.4.2"
+    invariant "^2.2.3"
+    lodash "^4.17.4"
+    moment "^2.22.1"
+    prop-types "^15.5.10"
+    react "^16.9.0"
+    react-dom "^16.9.0"
+    react-feather "^1.0.8"
+    react-router-dom "^5.0.0"
+    react-tag-autocomplete "^5.5.0"
+    react-uid "^2.2.0"
+    recompose "^0.30.0"
+    styled-components "^4.1.1"
+
+"@pubsweet/ui@^12.2.1":
+  version "12.2.1"
+  resolved "https://registry.yarnpkg.com/@pubsweet/ui/-/ui-12.2.1.tgz#5815028375f0e40de5f6aa4c3c9c6bd3814b4ee1"
+  integrity sha512-EjS/fGpaxHrGJDiTFAYn571dctjenTpZ/nd9vO0TW7QfIL8iHlkqTP9qMp0TDzzj1TyCpR4FLZUkhG7Bdd1FHg==
+  dependencies:
+    "@pubsweet/ui-toolkit" "^2.2.17"
     enzyme "^3.7.0"
     enzyme-adapter-react-16 "^1.12.1"
     formik "^1.4.2"
@@ -8825,7 +8879,7 @@ format@^0.2.2:
   resolved "https://registry.yarnpkg.com/format/-/format-0.2.2.tgz#d6170107e9efdc4ed30c9dc39016df942b5cb58b"
   integrity sha1-1hcBB+nv3E7TDJ3DkBbflCtctYs=
 
-formik@^1.4.2:
+formik@^1.3.0, formik@^1.4.2:
   version "1.5.8"
   resolved "https://registry.yarnpkg.com/formik/-/formik-1.5.8.tgz#eee8cd345effe46839bc748c7f920486f12f14b0"
   integrity sha512-fNvPe+ddbh+7xiByT25vuso2p2hseG/Yvuj211fV1DbCjljUEG9OpgRpcb7g7O3kxHX/q31cbZDzMxJXPWSNwA==
@@ -9483,7 +9537,7 @@ graphql-tag@^2.10.1, graphql-tag@^2.9.2:
   resolved "https://registry.yarnpkg.com/graphql-tag/-/graphql-tag-2.10.1.tgz#10aa41f1cd8fae5373eaf11f1f67260a3cad5e02"
   integrity sha512-jApXqWBzNXQ8jYa/HLkZJaVw9jgwNqZkywa2zfFn16Iv1Zb7ELNHkJaXHR7Quvd5SIGsy6Ny7SUKATgnu05uEg==
 
-graphql-tools@^4.0.0:
+graphql-tools@^4.0.0, graphql-tools@^4.0.6:
   version "4.0.6"
   resolved "https://registry.yarnpkg.com/graphql-tools/-/graphql-tools-4.0.6.tgz#0e729e73db05ade3df10a2f92511be544972a844"
   integrity sha512-jHLQw8x3xmSNRBCsaZqelXXsFfUSUSktSCUP8KYHiX1Z9qEuwcMpAf+FkdBzk8aTAFqOlPdNZ3OI4DKKqGKUqg==
@@ -9768,7 +9822,7 @@ highlight.js@~9.13.0:
   resolved "https://registry.yarnpkg.com/highlight.js/-/highlight.js-9.13.1.tgz#054586d53a6863311168488a0f58d6c505ce641e"
   integrity sha512-Sc28JNQNDzaH6PORtRLMvif9RSn1mYuOoX3omVjnb0+HbpPygU2ALBI0R/wsiqCb4/fcp07Gdo8g+fhtFrQl6A==
 
-history@^4.9.0:
+history@^4.10.1, history@^4.9.0:
   version "4.10.1"
   resolved "https://registry.yarnpkg.com/history/-/history-4.10.1.tgz#33371a65e3a83b267434e2b3f3b1b4c58aad4cf3"
   integrity sha512-36nwAD620w12kuzPAsyINPWJqlNbij+hpK1k9XRloDtym8mxzGYl2c17LnV6IAGB2Dmg4tEa7G7DlawS0+qjew==
@@ -15880,6 +15934,29 @@ pubsweet-client@^10.1.1:
     styled-normalize "^8.0.6"
     subscriptions-transport-ws "^0.9.12"
 
+pubsweet-component-login@^3.0.20:
+  version "3.0.20"
+  resolved "https://registry.yarnpkg.com/pubsweet-component-login/-/pubsweet-component-login-3.0.20.tgz#d693c3399f9eb929dcad39d5b93125526ad7ffe6"
+  integrity sha512-L/r8J9Rjq4Mru7NiuKLY8Ls0CqFKADW1LK1mSzbd/Labbvoq/UH3iviWzA3L0GoUyUIozG336rLZdLs82XTtlQ==
+  dependencies:
+    "@pubsweet/ui" "^12.2.1"
+    "@pubsweet/ui-toolkit" "^2.2.17"
+    formik "^1.3.0"
+    prop-types "^15.5.10"
+    react-router-dom "^5.0.0"
+    recompose "^0.30.0"
+    styled-components "^4.1.3"
+
+pubsweet-component-signup@^2.1.14:
+  version "2.1.14"
+  resolved "https://registry.yarnpkg.com/pubsweet-component-signup/-/pubsweet-component-signup-2.1.14.tgz#8ba896b128b5cecbaf7a33f6f32f145ca5862bf4"
+  integrity sha512-UceNAv6UCNRX1lBw1QHLvJIhMGemrFdNQ+5krEAr76yV0canogFzI9dZu20lmEjSFmMqK2VC0OmZKAkIZfh+iQ==
+  dependencies:
+    "@pubsweet/ui" "^12.2.1"
+    "@pubsweet/ui-toolkit" "^2.2.17"
+    formik "^1.3.0"
+    recompose "^0.30.0"
+
 pubsweet-server@^13.8.1:
   version "13.8.1"
   resolved "https://registry.yarnpkg.com/pubsweet-server/-/pubsweet-server-13.8.1.tgz#cbc0d6f948bfac139b3c0b8ec88e0918cd60db9b"
@@ -16464,7 +16541,7 @@ react-redux@^7.0.2:
     prop-types "^15.7.2"
     react-is "^16.9.0"
 
-react-router-dom@^5.0.0:
+react-router-dom@^5.0.0, react-router-dom@^5.1.2:
   version "5.1.2"
   resolved "https://registry.yarnpkg.com/react-router-dom/-/react-router-dom-5.1.2.tgz#06701b834352f44d37fbb6311f870f84c76b9c18"
   integrity sha512-7BPHAaIwWpZS074UKaw1FjVdZBSVWEk8IuDXdB+OkLb8vd/WRQIpA4ag9WQk61aEfQs47wHyjWUoUGGZxpQXew==
@@ -18568,7 +18645,7 @@ style-to-object@^0.2.1:
   dependencies:
     inline-style-parser "0.1.1"
 
-styled-components@^4.1.1:
+styled-components@^4.1.1, styled-components@^4.1.3:
   version "4.4.1"
   resolved "https://registry.yarnpkg.com/styled-components/-/styled-components-4.4.1.tgz#e0631e889f01db67df4de576fedaca463f05c2f2"
   integrity sha512-RNqj14kYzw++6Sr38n7197xG33ipEOktGElty4I70IKzQF1jzaD1U4xQ+Ny/i03UUhHlC5NWEO+d8olRCDji6g==
@@ -20300,6 +20377,13 @@ xmlchars@^2.1.1:
   version "2.2.0"
   resolved "https://registry.yarnpkg.com/xmlchars/-/xmlchars-2.2.0.tgz#060fe1bcb7f9c76fe2a17db86a9bc3ab894210cb"
   integrity sha512-JZnDKK8B0RCDw84FNdDAIpZK+JuJw+s7Lz8nksI7SIuU3UXJJslUthsi+uWBUYOwPFwW7W7PRLRfUKpxjtjFCw==
+
+xpub-with-context@^0.2.0:
+  version "0.2.0"
+  resolved "https://registry.yarnpkg.com/xpub-with-context/-/xpub-with-context-0.2.0.tgz#94c101795830760eb7159111212774a2ce5d712a"
+  integrity sha512-Jnw6loKzafEbi5UvCgoZiMS7dhDAT9SRLVfSrWsgzt1U7oX/wYLQw2+nXe9vdKGuhj2tmHVeNVzmpAp02EP5Dw==
+  dependencies:
+    recompose "^0.30.0"
 
 xregexp@2.0.0:
   version "2.0.0"

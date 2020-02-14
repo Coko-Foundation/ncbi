@@ -1,0 +1,41 @@
+const { user } = require('../support/credentials')
+/* eslint-disable no-undef */
+
+describe('Ncbi Register  ', () => {
+  before(() => {
+    cy.exec('node ./scripts/truncateDB.js')
+  })
+
+  it('Loads sign-up page', () => {
+    cy.visit('/signup')
+    cy.contains('Sign up')
+  })
+
+  it('Creates a user', () => {
+    cy.visit('/signup')
+
+    cy.get('input[name="username"]').type(user.username)
+    cy.get('input[name="email"]').type(user.email)
+    cy.get('input[name="password"]').type(user.password)
+    cy.get('button[type="submit"]').click()
+
+    cy.contains('User has been created successfully!')
+  })
+
+  it('Fails if required fields not filled in', () => {
+    cy.visit('/signup')
+
+    cy.get('input[name="username"]')
+      .focus()
+      .blur()
+    cy.get('input[name="email"]')
+      .focus()
+      .blur()
+    cy.get('input[name="password"]')
+      .focus()
+      .blur()
+    cy.get('button[type="submit"]').click()
+
+    cy.contains('Sign up')
+  })
+})

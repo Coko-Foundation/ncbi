@@ -1,46 +1,52 @@
-import React from 'react'
+/* eslint-disable react/prop-types */
+import React, { useContext, useState } from 'react'
 import styled from 'styled-components'
-import { compose } from 'recompose'
-
-import { useQuery, useApolloClient } from '@apollo/react-hooks'
-
-import { withRouter, Router } from 'react-router-dom'
+import { useApolloClient } from '@apollo/react-hooks'
 
 import { AppBar } from '@pubsweet/ui'
 
-import queries from '../graphql/'
+import CurrentUserContext, { CurrentUserProvider } from '../userContext'
+
+const Root = styled.div``
 
 const MainPage = styled.div`
   margin-top: 20px;
 `
 
-const Root = styled.div``
-
 const localStorage = window.localStorage || undefined
 
-const App = ({ children, history }) => {
-  const client = useApolloClient()
-  const logoutUser = () => {
-    localStorage.removeItem('token')
-    client.resetStore()
-  }
-
-  const { data } = useQuery(queries.currentUser)
-  const currentUser = data && data.currentUser
+const App = ({ children }) => {
+  const [currentUser, setCurrentUser] = useState(null)
 
   return (
     <Root>
-      <Router history={history}>
-        <AppBar
-          brand={`NCBI`}
-          navLinkComponents={[]}
-          onLogoutClick={() => logoutUser(client)}
-          user={currentUser}
-        />
+      <CurrentUserProvider value={{ currentUser, setCurrentUser }}>
+        {' '}
+        <Navigation />
         <MainPage>{children}</MainPage>
-      </Router>
+      </CurrentUserProvider>
     </Root>
   )
 }
 
-export default compose(withRouter)(App)
+const Navigation = () => {
+  const client = useApolloClient()
+  const { currentUser } = useContext(CurrentUserContext)
+
+  const logoutUser = () => {
+    localStorage.removeItem('token')
+    client.cache.reset()
+    window.location.reload()
+  }
+
+  return (
+    <AppBar
+      brand="NCBI"
+      navLinkComponents={[]}
+      onLogoutClick={() => logoutUser(client)}
+      user={currentUser}
+    />
+  )
+}
+
+export default App

@@ -1,29 +1,34 @@
 import React from 'react'
-import { Redirect, Route, Switch } from 'react-router-dom'
+import { Route, Switch } from 'react-router-dom'
 
-// import PasswordReset from '@pubsweet/component-password-reset-client/src/PasswordReset'
+import Login from 'pubsweet-component-login'
+import Signup from 'pubsweet-component-signup'
 
-// import Dashboard from './components/Dashboard'
-// import AssignReviewers from './components/AssignReviewers'
-// import NavigationBar from './components/NavigationBar'
-// import Login from './components/login/LoginContainer'
-// import Signup from './components/signup/SignupContainer'
-// import Submit from './components/Submit'
-// import TeamManager from './components/TeamManager'
-// import Verification from './components/signup/Verification'
-
-// import UserProfile from './components/compose/UserProfile'
-
-// import AdminRoute from './components/AdminRoute'
-// import Page from './components/Page'
-// import PageLayout from './components/PageLayout'
-// import Private from './components/Private'
-
+import App from './components/App'
+import PrivateRoute from './components/PrivateRoute'
 
 const routes = (
-  <div>
-    <Route component={() => { return <div>Welcome NCBI!</div> }} path="/" />
-  </div>
+  <App>
+    <Switch>
+      <Route component={Signup} exact path="/signup" />
+      <Route component={Login} path="/login" />
+      <PrivateRoute component={() => <div>Welcome NCBI!</div>} exact path="/" />
+      <PrivateRoute
+        component={() => <div>Welcome test NCBI!</div>}
+        exact
+        path="/test"
+      />
+      <Route
+        component={({ location }) => (
+          <div>
+            <h3>
+              No match for <code>{location.pathname}</code>
+            </h3>
+          </div>
+        )}
+      />
+    </Switch>
+  </App>
 )
 
 export default routes

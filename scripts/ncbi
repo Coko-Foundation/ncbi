@@ -1,5 +1,5 @@
 #!/bin/bash
-#set -x
+set -x
 shopt -s globasciiranges
 
 container_name="postgres"
@@ -9,9 +9,12 @@ startApp () {
   if [ "$(ls -A $dir)" ]; then
 
     npx wait-for-it $WAIT_POSTGRES_PORT --strict --timeout=$WAIT_POSTGRES_TIMEOUT -- npx pubsweet migrate 
-    if test -f ./scripts/seeds; then
-      node ./scripts/seeds
+    
+
+    if [ -d "./scripts/seeds" ]; then
+      node ./scripts/seeds/index.js
     fi
+
     npx pubsweet server
   else
     fail "You have not installed dependencies. Please run script with --install"
@@ -21,7 +24,7 @@ startApp () {
 
 export_enviromental_variables () {
   set -o allexport
-  source ./.development.env
+  source ./.env
   set +o allexport
 }
 
