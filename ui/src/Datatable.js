@@ -1,163 +1,79 @@
-/* eslint-disable react/no-typos */
-/* eslint-disable react/require-default-props */
-/* eslint-disable no-shadow */
-/* eslint-disable react/prop-types */
-/* eslint-disable prefer-arrow-callback */
+/* eslint-disable sort-keys */
+/* eslint-disable react/sort-comp */
+/* eslint-disable no-underscore-dangle */
 import React from 'react'
-import PropTypes from 'prop-types'
-import {
-  InfiniteLoader,
-  List,
-  WindowScroller,
-  AutoSizer,
-} from 'react-virtualized'
+import axios from 'axios'
+import { Column, Table, SortDirection, AutoSizer } from 'react-virtualized'
+import 'react-virtualized/styles.css'
+import _ from 'lodash'
 
-const ITEM_WIDTH = 400
-const ITEM_HEIGHT = 360
+let list = []
 
-function generateIndexesForRow(rowIndex, maxItemsPerRow, itemsAmount) {
-  const result = []
-  const startIndex = rowIndex * maxItemsPerRow
+axios
+  .post('https://rickandmortyapi.com/graphql', {
+    page: 1,
+    operationName: null,
+    variables: {},
+    query: `{\n  characters(page: ${1}) {\n    info {\n      count\n      pages\n      next\n      prev\n    }\n    results {\n      id\n      name\n      gender\n      status\n    }\n  }\n}\n`,
+  })
+  .then(response => {
+    list = response.data.data.characters.results
+    console.log(list)
+  })
+  .catch(response => console.log(response))
 
-  for (
-    let i = startIndex;
-    i < Math.min(startIndex + maxItemsPerRow, itemsAmount);
-    i += 1
-  ) {
-    result.push(i)
-  }
+class Datatable extends React.Component {
+  constructor(props) {
+    super(props)
 
-  return result
-}
+    const sortBy = 'name'
+    const sortDirection = SortDirection.ASC
+    const sortedList = this._sortList({ sortBy, sortDirection })
 
-function getMaxItemsAmountPerRow(width) {
-  return Math.max(Math.floor(width / ITEM_WIDTH), 1)
-}
-
-function getRowsAmount(width, itemsAmount, hasMore) {
-  const maxItemsPerRow = getMaxItemsAmountPerRow(width)
-
-  return Math.ceil(itemsAmount / maxItemsPerRow) + (hasMore ? 1 : 0)
-}
-
-const RowItem = React.memo(function RowItem({ movieId }) {
-  return (
-    <div item key={movieId}>
-      <div id={movieId} />
-    </div>
-  )
-})
-
-class Datatable extends React.PureComponent {
-  infiniteLoaderRef = React.createRef()
-
-  loadMoreRows = () => {
-    if (!this.props.isFetching) {
-      this.props.fetchData()
-    }
-  }
-
-  noRowsRenderer = () => (
-    <div item>
-      <div>No movies found</div>
-    </div>
-  )
-
-  componentDidUpdate(prevProps) {
-    if (
-      !prevProps.reset &&
-      this.props.reset &&
-      this.infiniteLoaderRef.current
-    ) {
-      this.infiniteLoaderRef.current.resetLoadMoreRowsCache(true)
+    this.state = {
+      sortBy,
+      sortDirection,
+      sortedList,
     }
   }
 
   render() {
-    // const { classes } = this.props
-
     return (
-      <section>
-        <AutoSizer disableHeight>
-          {({ width }) => {
-            const { movies, hasMore } = this.props
-            const rowCount = getRowsAmount(width, movies.length, hasMore)
-
-            return (
-              <InfiniteLoader
-                ref={this.infiniteLoaderRef}
-                rowCount={rowCount}
-                isRowLoaded={({ index }) => {
-                  const { hasMore, movies } = this.props
-                  const maxItemsPerRow = getMaxItemsAmountPerRow(width)
-                  const allItemsLoaded =
-                    generateIndexesForRow(index, maxItemsPerRow, movies.length)
-                      .length > 0
-
-                  return !hasMore || allItemsLoaded
-                }}
-                loadMoreRows={this.loadMoreRows}
-              >
-                {({ onRowsRendered, registerChild }) => (
-                  <WindowScroller>
-                    {({ height, scrollTop }) => (
-                      <List
-                        autoHeight
-                        ref={registerChild}
-                        height={height}
-                        scrollTop={scrollTop}
-                        width={width}
-                        rowCount={rowCount}
-                        rowHeight={ITEM_HEIGHT}
-                        onRowsRendered={onRowsRendered}
-                        rowRenderer={({ index, style, key }) => {
-                          const { movies } = this.props
-                          const maxItemsPerRow = getMaxItemsAmountPerRow(width)
-                          const moviesIds = generateIndexesForRow(
-                            index,
-                            maxItemsPerRow,
-                            movies.length,
-                          ).map(movieIndex => movies[movieIndex])
-
-                          return (
-                            <div style={style} key={key}>
-                              {moviesIds.map(movieId => (
-                                <RowItem key={movieId} movieId={movieId} />
-                              ))}
-                            </div>
-                          )
-                        }}
-                        noRowsRenderer={this.noRowsRenderer}
-                      />
-                    )}
-                  </WindowScroller>
-                )}
-              </InfiniteLoader>
-            )
-          }}
+      <div style={{ height: 400 }}>
+        <AutoSizer>
+          {({ height, width }) => (
+            <Table
+              headerHeight={20}
+              height={height}
+              rowCount={this.state.sortedList.length}
+              rowGetter={({ index }) => this.state.sortedList[index]}
+              rowHeight={30}
+              sort={this._sort}
+              sortBy={this.state.sortBy}
+              sortDirection={this.state.sortDirection}
+              width={width}
+            >
+              <Column label="Name" dataKey="name" width={200} />
+              <Column width={300} label="Gender" dataKey="gender" />
+            </Table>
+          )}
         </AutoSizer>
-      </section>
+      </div>
     )
   }
-}
 
-Datatable.defaultProps = {
-  movies: [],
-  isFetching: false,
-  hasMore: false,
-  reset: false,
-  fetchData: param => [
-    { key: 1, name: 'test' },
-    { key: 2, name: 'test 2' },
-  ],
-}
+  _sortList = ({ sortBy, sortDirection }) => {
+    const newList = _.sortBy(list, [sortBy])
+    if (sortDirection === SortDirection.DESC) {
+      newList.reverse()
+    }
+    return newList
+  }
 
-Datatable.propTypes = {
-  movies: PropTypes.arrayOf(PropTypes.number.isRequired),
-  fetchData: PropTypes.func,
-  hasMore: PropTypes.bool,
-  isFetching: PropTypes.bool,
-  reset: PropTypes.bool,
+  _sort = ({ sortBy, sortDirection }) => {
+    const sortedList = this._sortList({ sortBy, sortDirection })
+    this.setState({ sortBy, sortDirection, sortedList })
+  }
 }
 
 export default Datatable
