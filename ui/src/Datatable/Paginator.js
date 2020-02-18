@@ -7,7 +7,7 @@ const BetweenButton = () => (
   <Button content="..." style={{ cursor: 'default' }} />
 )
 
-function Paginator({ currentPage, onPageChange, range = 3, pageCount }) {
+const Paginator = ({ currentPage, onPageChange, range = 3, pageCount }) => {
   const renderedPages = [...Array(range * 2 + 1).keys()]
     .map(i => currentPage - range + i)
     .filter(i => i > 0 && i <= pageCount)
@@ -23,9 +23,9 @@ function Paginator({ currentPage, onPageChange, range = 3, pageCount }) {
       ]}
       {renderedPages.map(page => (
         <Button
+          content={page}
           key={page}
           onClick={() => onPageChange(page)}
-          content={page}
           primary={currentPage === page}
         />
       ))}
