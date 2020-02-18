@@ -4,7 +4,9 @@ import PropTypes from 'prop-types'
 import { Button } from '@pubsweet/ui'
 
 const BetweenButton = () => (
-  <Button content="..." style={{ cursor: 'default' }} />
+  <Button content="..." style={{ cursor: 'default' }}>
+    ...
+  </Button>
 )
 
 const Paginator = ({ currentPage, onPageChange, range = 3, pageCount }) => {
@@ -16,24 +18,25 @@ const Paginator = ({ currentPage, onPageChange, range = 3, pageCount }) => {
   const showEnd = currentPage + range < pageCount
 
   return (
-    <Button.Group compact>
+    <>
       {showStart && [
-        <Button content={1} onClick={() => onPageChange(1)} />,
+        <Button onClick={() => onPageChange(1)}>1</Button>,
         <BetweenButton />,
       ]}
       {renderedPages.map(page => (
         <Button
-          content={page}
           key={page}
           onClick={() => onPageChange(page)}
           primary={currentPage === page}
-        />
+        >
+          {page}
+        </Button>
       ))}
       {showEnd && [
         <BetweenButton />,
-        <Button content={pageCount} onClick={() => onPageChange(pageCount)} />,
+        <Button onClick={() => onPageChange(pageCount)}>{pageCount}</Button>,
       ]}
-    </Button.Group>
+    </>
   )
 }
 
