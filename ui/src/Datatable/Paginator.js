@@ -51,8 +51,8 @@ const Paginator = ({ currentPage, onPageChange, range = 3, pageCount }) => {
 Paginator.propTypes = {
   currentPage: PropTypes.number.isRequired,
   onPageChange: PropTypes.func.isRequired,
-  range: PropTypes.number.isRequired,
   pageCount: PropTypes.number,
+  range: PropTypes.number.isRequired,
 }
 
 Paginator.defaultProps = {

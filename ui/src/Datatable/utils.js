@@ -15,15 +15,13 @@ export const getRows = num =>
     name: `${getName()} ${getName()}`,
   }))
 
-export const getRowsNew = page => {
-  console.log(page)
-  return axios.post('https://rickandmortyapi.com/graphql', {
-    startIndex: 1,
+export const getRowsNew = page =>
+  axios.post('https://rickandmortyapi.com/graphql', {
     operationName: null,
-    variables: {},
     query: `{\n  characters(page: ${page}) {\n    info {\n      count\n      pages\n      next\n      prev\n    }\n    results {\n      id\n      name\n      gender\n      status\n    }\n  }\n}\n`,
+    startIndex: 1,
+    variables: {},
   })
-}
 // .then(response => response.data.data.characters.results)
 // .catch(response => console.log(response))
 

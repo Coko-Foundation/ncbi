@@ -43,8 +43,8 @@ const VirtualizedTable = ({ rows, ...props }) => (
     <AutoSizer disableHeight>
       {({ width }) => (
         <Table
-          width={width}
           rowGetter={({ index }) => rows[index]}
+          width={width}
           {...props}
         />
       )}
