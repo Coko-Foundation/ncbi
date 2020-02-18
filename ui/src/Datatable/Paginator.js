@@ -1,7 +1,15 @@
 import React from 'react'
 import PropTypes from 'prop-types'
+import styled from 'styled-components'
 
-import { Button } from '@pubsweet/ui'
+import { Button as UiButton } from '@pubsweet/ui'
+
+const Button = styled(UiButton)`
+  min-width: 40px;
+  padding: 0;
+  margin: 0;
+  height: 40px;
+`
 
 const BetweenButton = () => (
   <Button content="..." style={{ cursor: 'default' }}>

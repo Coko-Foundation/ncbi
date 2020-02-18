@@ -1,5 +1,5 @@
 import React from 'react'
-import { Table, WindowScroller, AutoSizer } from 'react-virtualized'
+import { Table, AutoSizer } from 'react-virtualized'
 import styled from 'styled-components'
 import 'react-virtualized/styles.css'
 
@@ -12,7 +12,7 @@ const TableWrapper = styled.div`
   }
 
   .ReactVirtualized__Table__headerColumn {
-    color: navy;
+    /* color: red; */
   }
 
   .ReactVirtualized__Table__headerRow {

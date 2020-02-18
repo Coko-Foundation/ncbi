@@ -7,7 +7,7 @@ import VirtualizedTable from './VirtualizedTable'
 import Paginator from './Paginator'
 import { getRows } from './utils'
 
-const count = 10000
+const count = 100
 const rows = getRows(count)
 
 const Wrapper = styled.div`
@@ -29,7 +29,7 @@ class Datatable extends Component {
     super()
     this.state = {
       page: 1,
-      perPage: 18,
+      perPage: 10,
       scrollToIndex: undefined,
     }
     this.handleRowsScroll = this.handleRowsScroll.bind(this)
@@ -65,6 +65,7 @@ class Datatable extends Component {
         <h1 as="h1">React virtualized table with pagination</h1>
         <p>
           <Paginator
+            showStart
             pageCount={pageCount}
             currentPage={page}
             onPageChange={this.handlePageChange}
