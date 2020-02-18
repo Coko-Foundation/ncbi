@@ -1,3 +1,4 @@
+/* eslint-disable no-unused-vars */
 import React, { Component } from 'react'
 import { Icon } from '@pubsweet/ui'
 import { Column } from 'react-virtualized'
@@ -5,10 +6,7 @@ import styled from 'styled-components'
 
 import VirtualizedTable from './VirtualizedTable'
 import Paginator from './Paginator'
-import { getRows } from './utils'
-
-const count = 100
-const rows = getRows(count)
+import { getRows, getRowsNew } from './utils'
 
 const Wrapper = styled.div`
   margin: 10px;
@@ -17,7 +15,7 @@ const Wrapper = styled.div`
 // eslint-disable-next-line react/prop-types
 const CountCell = ({ cellData }) => (
   <div>
-    <Icon name="mail" color="green">
+    <Icon color="green" name="mail">
       mail
     </Icon>
     {cellData}
@@ -28,66 +26,83 @@ class Datatable extends Component {
   constructor() {
     super()
     this.state = {
+      onlineRows: [],
       page: 1,
-      perPage: 10,
+      perPage: 0,
+      count: 0,
+      pages: 0,
+
       scrollToIndex: undefined,
     }
+
+    const self = this
+
+    getRowsNew(1).then(res => {
+      self.setState({
+        onlineRows: res.data.data.characters.results,
+        count: res.data.data.characters.info.count,
+        pages: res.data.data.characters.info.pages,
+      })
+    })
+
     this.handleRowsScroll = this.handleRowsScroll.bind(this)
     this.handlePageChange = this.handlePageChange.bind(this)
   }
 
-  handleRowsScroll({ stopIndex }) {
-    this.setState(prevState => {
-      const page = Math.ceil(stopIndex / prevState.perPage)
-      return { page, scrollToIndex: undefined }
+  async handleRowsScroll({ stopIndex }) {
+    const page = Math.ceil(stopIndex / this.state.perPage)
+    const res = await getRowsNew(page)
+    this.setState({
+      onlineRows: res.data.data.characters.results,
+      page,
+      scrollToIndex: undefined,
     })
   }
 
-  handlePageChange(page) {
-    this.setState(prevState => {
-      const scrollToIndex = (page - 1) * prevState.perPage
-      return { page, scrollToIndex }
+  async handlePageChange(page) {
+    const res = await getRowsNew(page)
+    this.setState(prevstate => {
+      return {
+        count: res.data.data.characters.info.count,
+        onlineRows: res.data.data.characters.results,
+        pages: res.data.data.characters.info.pages,
+        page: res.data.data.characters.info.pages,
+        scrollToIndex: (page - 1) * prevstate.perPage,
+      }
     })
   }
 
   render() {
-    // eslint-disable-next-line no-unused-vars
-    const { page, perPage, scrollToIndex } = this.state
+    const { page, perPage, scrollToIndex, pages, count } = this.state
 
-    const headerHeight = 30
+    const headerHeight = 20
     const rowHeight = 40
-    const height = rowHeight * perPage + headerHeight
-    const rowCount = rows.length
-    const pageCount = Math.ceil(rowCount / perPage)
-
+    const height = 400
     return (
       <Wrapper>
-        <h1 as="h1">React virtualized table with pagination</h1>
-        <p>
-          <Paginator
-            showStart
-            pageCount={pageCount}
-            currentPage={page}
-            onPageChange={this.handlePageChange}
-          />
-        </p>
+        <Paginator
+          currentPage={page}
+          onPageChange={this.handlePageChange}
+          pageCount={pages}
+          showStart
+        />
         <VirtualizedTable
-          rowHeight={rowHeight}
           headerHeight={headerHeight}
           height={height}
-          rowCount={rowCount}
-          rows={rows}
           onRowsRendered={this.handleRowsScroll}
-          scrollToIndex={scrollToIndex}
+          rowCount={count}
+          rowHeight={rowHeight}
+          rows={this.state.onlineRows}
           scrollToAlignment="start"
+          scrollToIndex={scrollToIndex}
         >
-          <Column label="Id" dataKey="id" width={100} />
-          <Column label="Name" dataKey="name" width={250} />
+          <Column dataKey="id" label="Id" width={100} />
+          <Column dataKey="name" label="Name" width={250} />
           <Column
-            label="Count"
-            dataKey="count"
-            width={100}
             cellRenderer={CountCell}
+            dataKey="count"
+            label="Count"
+            width={100}
           />
         </VirtualizedTable>
       </Wrapper>
@@ -96,4 +111,3 @@ class Datatable extends Component {
 }
 
 export default Datatable
-// render(<App />, document.getElementById('root'))

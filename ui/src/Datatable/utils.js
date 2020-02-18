@@ -15,17 +15,17 @@ export const getRows = num =>
     name: `${getName()} ${getName()}`,
   }))
 
-export const getRowsNew = async ({ num }) => {
-  axios
-    .post('https://rickandmortyapi.com/graphql', {
-      startIndex: 1,
-      operationName: null,
-      variables: {},
-      query: `{\n  characters(page: ${1}) {\n    info {\n      count\n      pages\n      next\n      prev\n    }\n    results {\n      id\n      name\n      gender\n      status\n    }\n  }\n}\n`,
-    })
-    .then(response => response.data.data.characters.results)
-    .catch(response => console.log(response))
-
-  // console.log(results.data.data.characters.results)
-  // return results.data.data.characters.results
+export const getRowsNew = page => {
+  console.log(page)
+  return axios.post('https://rickandmortyapi.com/graphql', {
+    startIndex: 1,
+    operationName: null,
+    variables: {},
+    query: `{\n  characters(page: ${page}) {\n    info {\n      count\n      pages\n      next\n      prev\n    }\n    results {\n      id\n      name\n      gender\n      status\n    }\n  }\n}\n`,
+  })
 }
+// .then(response => response.data.data.characters.results)
+// .catch(response => console.log(response))
+
+// console.log(results.data.data.characters.results)
+// return results.data.data.characters.results
