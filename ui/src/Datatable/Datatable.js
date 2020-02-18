@@ -22,7 +22,7 @@ axios
   })
   .catch(response => console.log(response))
 
-class Datatable extends React.Component {
+class Datatable1 extends React.Component {
   constructor(props) {
     super(props)
 
@@ -76,4 +76,4 @@ class Datatable extends React.Component {
   }
 }
 
-export default Datatable
+export default Datatable1
