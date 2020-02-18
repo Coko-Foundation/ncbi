@@ -31,7 +31,7 @@ class Datatable extends Component {
       page: 1,
       perPage: 20,
       pages: 0,
-      scrollToIndex: undefined,
+      threshold: 10,
     }
 
     // const self = this
@@ -86,7 +86,7 @@ class Datatable extends Component {
   }
 
   render() {
-    const { page, perPage, scrollToIndex, pages, count } = this.state
+    const { page, perPage, scrollToIndex, pages, threshold } = this.state
 
     const headerHeight = 20
     const rowHeight = 40
@@ -106,21 +106,22 @@ class Datatable extends Component {
           isRowLoaded={({ index }) => !!this.state.onlineRows[index]}
           loadMoreRows={({ startIndex, stopIndex }) => {
             // eslint-disable-next-line no-debugger
-            debugger
+            // debugger
             const newPage = Math.ceil(stopIndex / perPage)
             getRowsNew(newPage).then(res => {
               this.setState(prevstate => ({
                 count: res.data.data.characters.info.count,
                 onlineRows: res.data.data.characters.results,
+                threshold: startIndex + perPage / 2,
                 // page: res.data.data.characters.info.pages,
                 // pages: res.data.data.characters.info.pages,
                 // scrollToIndex: (page - 1) * prevstate.perPage,
               }))
             })
           }}
-          minimumBatchSize={perPage}
+          //  minimumBatchSize={perPage}
           rowCount={this.state.count}
-          threshold={10}
+          // threshold={threshold}
         >
           {({ onRowsRendered, registerChild }) => (
             <VirtualizedTable
