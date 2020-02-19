@@ -8,8 +8,3 @@ export const getRows = page =>
     startIndex: 1,
     variables: {},
   })
-// .then(response => response.data.data.characters.results)
-// .catch(response => console.log(response))
-
-// console.log(results.data.data.characters.results)
-// return results.data.data.characters.results

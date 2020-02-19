@@ -32,52 +32,48 @@ class Datatable extends Component {
       perPage: 20,
       pages: 0,
       threshold: 10,
+      scrollToIndex: undefined,
     }
 
-    // const self = this
-
-    // getRows(1).then(res => {
-    //   self.setState({
-    //     count: res.data.data.characters.info.count,
-    //     onlineRows: res.data.data.characters.results,
-    //     pages: res.data.data.characters.info.pages,
-    //   })
-    // })
-
-    // this.handleRowsScroll = this.handleRowsScroll.bind(this)
+    this.handleRowsScroll = this.handleRowsScroll.bind(this)
     this.handlePageChange = this.handlePageChange.bind(this)
   }
 
-  // async handleRowsScroll({ stopIndex }) {
-  //   const page = Math.ceil(stopIndex / this.state.perPage)
-
-  //   // eslint-disable-next-line no-debugger
-  //   debugger
-  //   const res = await getRows(page)
-  //   this.setState({
-  //     onlineRows: res.data.data.characters.results,
-  //     page,
-  //     scrollToIndex: undefined,
-  //   })
-  // }
+  // eslint-disable-next-line react/sort-comp
+  async handleRowsScroll({ startIndex, stopIndex }) {
+    const { page, perPage } = this.setState
+    const newPage = Math.floor(stopIndex / perPage)
+    // eslint-disable-next-line no-debugger
+    // debugger
+    if (newPage !== page) {
+      getRows(newPage).then(res => {
+        this.setState(prevstate => ({
+          count: res.data.data.characters.info.count,
+          onlineRows: res.data.data.characters.results,
+          threshold: startIndex + perPage / 2,
+          page: newPage + 1, // res.data.data.characters.info.pages,
+          // pages: res.data.data.characters.info.pages,
+          scrollToIndex: newPage * prevstate.perPage,
+        }))
+      })
+    }
+  }
 
   // eslint-disable-next-line react/sort-comp
   async handlePageChange(page) {
     // eslint-disable-next-line no-debugger
-    // debugger
     const res = await getRows(page)
     this.setState(prevstate => ({
       count: res.data.data.characters.info.count,
       onlineRows: res.data.data.characters.results,
       page,
       pages: res.data.data.characters.info.pages,
-      scrollToIndex: (page - 1) * prevstate.perPage,
+      // scrollToIndex: (page - 1) * prevstate.perPage,
     }))
   }
 
   componentDidMount() {
-    // this.setState({ rowHeight: this.props.rowHeight })
-    getRows(1).then(res => {
+    getRows(0).then(res => {
       this.setState({
         count: res.data.data.characters.info.count,
         onlineRows: res.data.data.characters.results,
@@ -106,26 +102,27 @@ class Datatable extends Component {
         <InfiniteLoader
           isRowLoaded={({ index }) => !!this.state.onlineRows[index]}
           loadMoreRows={({ startIndex, stopIndex }) => {
-            // eslint-disable-next-line no-debugger
-            // debugger
-            const newPage = Math.ceil(stopIndex / perPage)
-            getRows(newPage).then(res => {
-              this.setState(prevstate => ({
-                count: res.data.data.characters.info.count,
-                onlineRows: res.data.data.characters.results,
-                threshold: startIndex + perPage / 2,
-                // page: res.data.data.characters.info.pages,
-                // pages: res.data.data.characters.info.pages,
-                // scrollToIndex: (page - 1) * prevstate.perPage,
-              }))
-            })
+            const newPage = Math.floor(stopIndex / perPage)
+
+            return getRows(newPage)
+            // .then(res => {
+            //   this.setState(prevstate => ({
+            //     count: res.data.data.characters.info.count,
+            //     onlineRows: res.data.data.characters.results,
+            //     threshold: startIndex + perPage / 2,
+            //     page: newPage + 1, // res.data.data.characters.info.pages,
+            //     // pages: res.data.data.characters.info.pages,
+            //     scrollToIndex: newPage * prevstate.perPage,
+            //   }))
+            // })
           }}
-          //  minimumBatchSize={perPage}
-          rowCount={this.state.count}
-          // threshold={threshold}
+          minimumBatchSize={perPage}
+          rowCount={this.state.count && 20}
+          threshold={this.state.count && 20}
         >
           {({ onRowsRendered, registerChild }) => (
             <VirtualizedTable
+              autoHeight
               headerHeight={headerHeight}
               height={height}
               onRowsRendered={onRowsRendered}
@@ -133,8 +130,11 @@ class Datatable extends Component {
               rowCount={this.state.onlineRows.length}
               rowHeight={rowHeight}
               rows={this.state.onlineRows}
-              scrollToAlignment="start"
+              scrollToAlignment="end"
               scrollToIndex={scrollToIndex}
+              // isScrolling={isScrolling}
+              // onScroll={onChildScroll}
+              // scrollTop={scrollTop}
             >
               <Column dataKey="id" label="Id" width={100} />
               <Column dataKey="name" label="Name" width={250} />
