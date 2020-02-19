@@ -16,8 +16,7 @@ const TableWrapper = styled.div`
   }
 
   .ReactVirtualized__Table__headerRow {
-    background: palevioletred;
-    border: 1px solid gray;
+    /* border: 1px solid gray; */
   }
 
   .ReactVirtualized__Table__row {

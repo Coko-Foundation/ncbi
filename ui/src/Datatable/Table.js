@@ -6,7 +6,7 @@ import styled from 'styled-components'
 
 import VirtualizedTable from './VirtualizedTable'
 import Paginator from './Paginator'
-import { getRows, getRowsNew } from './utils'
+import { getRows } from './utils'
 
 const Wrapper = styled.div`
   margin: 10px;
@@ -36,7 +36,7 @@ class Datatable extends Component {
 
     // const self = this
 
-    // getRowsNew(1).then(res => {
+    // getRows(1).then(res => {
     //   self.setState({
     //     count: res.data.data.characters.info.count,
     //     onlineRows: res.data.data.characters.results,
@@ -53,7 +53,7 @@ class Datatable extends Component {
 
   //   // eslint-disable-next-line no-debugger
   //   debugger
-  //   const res = await getRowsNew(page)
+  //   const res = await getRows(page)
   //   this.setState({
   //     onlineRows: res.data.data.characters.results,
   //     page,
@@ -61,10 +61,11 @@ class Datatable extends Component {
   //   })
   // }
 
+  // eslint-disable-next-line react/sort-comp
   async handlePageChange(page) {
     // eslint-disable-next-line no-debugger
     // debugger
-    const res = await getRowsNew(page)
+    const res = await getRows(page)
     this.setState(prevstate => ({
       count: res.data.data.characters.info.count,
       onlineRows: res.data.data.characters.results,
@@ -76,7 +77,7 @@ class Datatable extends Component {
 
   componentDidMount() {
     // this.setState({ rowHeight: this.props.rowHeight })
-    getRowsNew(1).then(res => {
+    getRows(1).then(res => {
       this.setState({
         count: res.data.data.characters.info.count,
         onlineRows: res.data.data.characters.results,
@@ -88,7 +89,7 @@ class Datatable extends Component {
   render() {
     const { page, perPage, scrollToIndex, pages, threshold } = this.state
 
-    const headerHeight = 20
+    const headerHeight = 40
     const rowHeight = 40
     const height = 400
 
@@ -108,7 +109,7 @@ class Datatable extends Component {
             // eslint-disable-next-line no-debugger
             // debugger
             const newPage = Math.ceil(stopIndex / perPage)
-            getRowsNew(newPage).then(res => {
+            getRows(newPage).then(res => {
               this.setState(prevstate => ({
                 count: res.data.data.characters.info.count,
                 onlineRows: res.data.data.characters.results,
