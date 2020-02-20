@@ -23,10 +23,11 @@ class Datatable extends Component {
   constructor(props) {
     super(props)
 
-    const sortBy = 'id'
+    const sortBy = 'name'
     const sortDirection = SortDirection.ASC
 
     this.state = {
+      filterValue: '',
       count: 0,
       onlineRows: this.sortList({ sortBy, sortDirection }),
       page: 1,
@@ -39,10 +40,28 @@ class Datatable extends Component {
       currentScrollIndex: 0,
     }
 
+    this.handleChange = this.handleChange.bind(this)
+    this.handleSubmit = this.handleSubmit.bind(this)
     this.handleRowsScroll = this.handleRowsScroll.bind(this)
     this.handlePageChange = this.handlePageChange.bind(this)
   }
 
+  handleChange(event) {
+    this.setState({ filterValue: event.target.value })
+  }
+
+  handleSubmit(event) {
+    // alert('A name was submitted: ' + this.state.filterValue)
+
+    getRows(0, this.state.filterValue).then(res => {
+      this.setState({
+        count: res.data.data.characters.info.count,
+        onlineRows: res.data.data.characters.results,
+        pages: res.data.data.characters.info.pages,
+      })
+    })
+    event.preventDefault()
+  }
   // eslint-disable-next-line react/sort-comp
   async handleRowsScroll({ startIndex, stopIndex }) {
     const { page, perPage } = this.setState
@@ -120,6 +139,18 @@ class Datatable extends Component {
     // debugger
     return (
       <>
+        <form onSubmit={this.handleSubmit}>
+          <label>
+            Gender:
+            <input
+              type="text"
+              name="gender"
+              value={this.state.filterValue}
+              onChange={this.handleChange}
+            />
+            <input type="submit" value="Submit" />
+          </label>
+        </form>
         <Paginator
           currentPage={page}
           onPageChange={this.handlePageChange}
@@ -157,7 +188,7 @@ class Datatable extends Component {
               rowCount={this.state.onlineRows.length}
               rowHeight={rowHeight}
               rows={this.state.onlineRows}
-              scrollToAlignment="center"
+              // scrollToAlignment="center"
               scrollToIndex={scrollToIndex}
               sortBy={sortBy}
               sort={({ sortBy, sortDirection }) => {
@@ -176,6 +207,7 @@ class Datatable extends Component {
             >
               <Column dataKey="id" label="Id" width={100} />
               <Column dataKey="name" label="Name" width={250} />
+              <Column dataKey="gender" label="Gender" width={250} />
               <Column
                 cellRenderer={CountCell}
                 dataKey="count"
