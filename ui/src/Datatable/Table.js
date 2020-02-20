@@ -9,10 +9,6 @@ import VirtualizedTable from './VirtualizedTable'
 import Paginator from './Paginator'
 import { getRows } from './utils'
 
-const Wrapper = styled.div`
-  margin: 10px;
-`
-
 // eslint-disable-next-line react/prop-types
 const CountCell = ({ cellData }) => (
   <div>
@@ -27,18 +23,16 @@ class Datatable extends Component {
   constructor(props) {
     super(props)
 
-    const sortBy = 'name'
+    const sortBy = 'id'
     const sortDirection = SortDirection.ASC
-    // eslint-disable-next-line no-underscore-dangle
-    const _onlineRows = this.sortList({ sortBy, sortDirection })
 
     this.state = {
       count: 0,
-      onlineRows: _onlineRows,
+      onlineRows: this.sortList({ sortBy, sortDirection }),
       page: 1,
       perPage: 20,
       pages: 0,
-      threshold: 10,
+      // threshold: 10,
       scrollToIndex: undefined,
       sortBy,
       sortDirection,
@@ -52,17 +46,14 @@ class Datatable extends Component {
   // eslint-disable-next-line react/sort-comp
   async handleRowsScroll({ startIndex, stopIndex }) {
     const { page, perPage } = this.setState
-    const newPage = Math.floor(stopIndex / perPage)
-    // eslint-disable-next-line no-debugger
-    // debugger
+    const newPage = Math.ceil(stopIndex / perPage)
     if (newPage !== page) {
       getRows(newPage).then(res => {
         this.setState(prevstate => ({
           count: res.data.data.characters.info.count,
           onlineRows: res.data.data.characters.results,
           threshold: startIndex + perPage / 2,
-          page: newPage + 1, // res.data.data.characters.info.pages,
-          // pages: res.data.data.characters.info.pages,
+          page: newPage, // res.data.data.characters.info.pages,
           scrollToIndex: newPage * prevstate.perPage,
         }))
       })
@@ -71,19 +62,17 @@ class Datatable extends Component {
 
   // eslint-disable-next-line react/sort-comp
   async handlePageChange(page) {
-    // eslint-disable-next-line no-debugger
     const res = await getRows(page)
     this.setState(prevstate => ({
       count: res.data.data.characters.info.count,
       onlineRows: res.data.data.characters.results,
       page,
       pages: res.data.data.characters.info.pages,
-      // scrollToIndex: (page - 1) * prevstate.perPage,
+      scrollToIndex: (page - 1) * prevstate.perPage,
     }))
   }
 
   componentDidMount() {
-    document.addEventListener('keydown', this.handleKeyEvent)
     getRows(0).then(res => {
       this.setState({
         count: res.data.data.characters.info.count,
@@ -92,43 +81,24 @@ class Datatable extends Component {
       })
     })
   }
-  componentWillUnmount() {
-    document.removeEventListener('keydown', () => {})
-  }
 
   sortList = ({ onlineRows, sortBy, sortDirection }) => {
-    console.log('sortDirection', sortDirection)
-    let newList = _.sortBy(onlineRows, [sortBy])
+    console.log(sortBy, '--sortDirection--', sortDirection)
+
+    const newList = _.sortBy(onlineRows, [sortBy])
     if (sortDirection === SortDirection.DESC) {
-      newList.reverse()
+      return newList.reverse()
     }
     return newList
   }
-
+  // todo: refactor dublicate
+  // todo : call this function insted of inline call
   _sort = ({ sortBy, sortDirection }) => {
     console.log('sortBy, sortDirection', sortBy, sortDirection)
     // eslint-disable-next-line prefer-destructuring
     const { onlineRows } = this.state
     const sortedRows = this.sortList({ onlineRows, sortBy, sortDirection })
     this.setState({ sortBy, sortDirection, onlineRows: sortedRows })
-  }
-
-  handleKeyEvent = event => {
-    event.preventDefault()
-    const { onlineRows, currentScrollIndex } = this.state
-    if (
-      event.key === 'ArrowDown' &&
-      currentScrollIndex + 1 < onlineRows.length
-    ) {
-      this.setState({
-        currentScrollIndex: currentScrollIndex + 1,
-      })
-    }
-    if (event.key === 'ArrowUp' && currentScrollIndex - 1 >= 0) {
-      this.setState({
-        currentScrollIndex: currentScrollIndex - 1,
-      })
-    }
   }
 
   render() {
@@ -149,7 +119,7 @@ class Datatable extends Component {
     // eslint-disable-next-line no-debugger
     // debugger
     return (
-      <Wrapper>
+      <>
         <Paginator
           currentPage={page}
           onPageChange={this.handlePageChange}
@@ -160,7 +130,7 @@ class Datatable extends Component {
           isRowLoaded={({ index }) => !!this.state.onlineRows[index]}
           loadMoreRows={({ startIndex, stopIndex }) => {
             const newPage = Math.floor(stopIndex / perPage)
-
+            const increment = stopIndex - startIndex + 1
             return getRows(newPage).then(res => {
               this.setState(prevstate => ({
                 count: res.data.data.characters.info.count,
@@ -189,8 +159,19 @@ class Datatable extends Component {
               rows={this.state.onlineRows}
               scrollToAlignment="center"
               scrollToIndex={scrollToIndex}
-              sort={this.sort}
               sortBy={sortBy}
+              sort={({ sortBy, sortDirection }) => {
+                // todo : here we should make the call with request parameters for sorting
+                console.log('sortBy, sortDirection', sortBy, sortDirection)
+                // eslint-disable-next-line prefer-destructuring
+                const { onlineRows } = this.state
+                const sortedRows = this.sortList({
+                  onlineRows,
+                  sortBy,
+                  sortDirection,
+                })
+                this.setState({ sortBy, sortDirection, onlineRows: sortedRows })
+              }}
               sortDirection={sortDirection}
             >
               <Column dataKey="id" label="Id" width={100} />
@@ -204,7 +185,7 @@ class Datatable extends Component {
             </VirtualizedTable>
           )}
         </InfiniteLoader>
-      </Wrapper>
+      </>
     )
   }
 }
