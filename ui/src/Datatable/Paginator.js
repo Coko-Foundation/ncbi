@@ -21,7 +21,7 @@ const Paginator = ({ currentPage, onPageChange, range = 3, pageCount }) => {
   const renderedPages = [...Array(range * 2 + 1).keys()]
     .map(i => currentPage - range + i)
     .filter(i => i > 0 && i <= pageCount)
-
+  console.log(currentPage, onPageChange, range, pageCount)
   const showStart = currentPage - range > 1
   const showEnd = currentPage + range < pageCount
   return (

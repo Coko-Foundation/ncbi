@@ -96,16 +96,31 @@ class Datatable extends Component {
         count: res.data.data.characters.info.count,
         loadedData: res.data.data.characters.results,
         page: newPage + 1,
+        pages: res.data.data.characters.info.pages,
         scrollToIndex: newPage * prevstate.perPage,
         threshold: startIndex + this.state.perPage / 2,
       }))
     })
   }
+  headerRenderer = ({
+    columnData,
+    dataKey,
+    disableSort,
+    // eslint-disable-next-line no-shadow
+    label,
+    sortBy,
+    sortDirection,
+  }) => (
+    <div>
+      ---# {columnData}
+      {label}---
+    </div>
+  )
 
   render() {
     const {
       page,
-      perPage,
+      // perPage,
       pages,
       sortBy,
       sortDirection,
@@ -137,21 +152,9 @@ class Datatable extends Component {
         />
         <InfiniteLoader
           isRowLoaded={({ index }) => !!this.state.loadedData[index]}
-          loadMoreRows={({ startIndex, stopIndex }) => {
-            return this.loadMoreRows(startIndex, stopIndex)
-            // const newPage = Math.floor(stopIndex / perPage)
-
-            // return getRows(newPage, this.state.filterValue).then(res => {
-            //   this.setState(prevstate => ({
-            //     count: res.data.data.characters.info.count,
-            //     loadedData: res.data.data.characters.results,
-            //     page: newPage + 1, // res.data.data.characters.info.pages,
-            //     // pages: res.data.data.characters.info.pages,
-            //     scrollToIndex: newPage * prevstate.perPage,
-            //     threshold: startIndex + perPage / 2,
-            //   }))
-            // })
-          }}
+          loadMoreRows={({ startIndex, stopIndex }) =>
+            this.loadMoreRows(startIndex, stopIndex)
+          }
           minimumBatchSize={20}
           rowCount={loadedData.length || 100000000000}
         >
@@ -186,11 +189,13 @@ class Datatable extends Component {
               <Column dataKey="id" label="Id" width={100} />
               <Column dataKey="name" label="Name" width={250} />
               <Column
+                headerRowRenderer={this.headerRowRenderer}
                 cellRenderer={CountCell}
                 dataKey="gender"
                 label="Gender"
                 width={250}
               />
+              <Column dataKey="status" label="Status" width={250} />
             </VirtualizedTable>
           )}
         </InfiniteLoader>
