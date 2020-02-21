@@ -17,7 +17,7 @@ class Datatable extends Component {
     this.state = {
       count: 0,
       filterValue: '',
-      loadedData: this.sortList({ sortBy, sortDirection }),
+      loadedData: [],
       page: 1,
       pages: 0,
       perPage: 20,
@@ -34,13 +34,14 @@ class Datatable extends Component {
   }
 
   componentDidMount() {
-    getRows(0, this.state.filterValue).then(res => {
-      this.setState({
-        count: res.data.data.characters.info.count,
-        loadedData: res.data.data.characters.results,
-        pages: res.data.data.characters.info.pages,
-      })
-    })
+    this.loadMoreRows({ startIndex: 0, stopIndex: 1 })
+    // getRows(0, this.state.filterValue).then(res => {
+    //   this.setState({
+    //     count: res.data.data.characters.info.count,
+    //     loadedData: res.data.data.characters.results,
+    //     pages: res.data.data.characters.info.pages,
+    //   })
+    // })
   }
 
   handleRowsScroll({ stopIndex }) {
@@ -88,6 +89,18 @@ class Datatable extends Component {
     const sortedRows = this.sortList({ loadedData, sortBy, sortDirection })
     this.setState({ loadedData: sortedRows, sortBy, sortDirection })
   }
+  loadMoreRows = ({ startIndex, stopIndex }) => {
+    const newPage = Math.ceil(stopIndex / this.state.perPage)
+    return getRows(newPage, this.state.filterValue).then(res => {
+      this.setState(prevstate => ({
+        count: res.data.data.characters.info.count,
+        loadedData: res.data.data.characters.results,
+        page: newPage + 1,
+        scrollToIndex: newPage * prevstate.perPage,
+        threshold: startIndex + this.state.perPage / 2,
+      }))
+    })
+  }
 
   render() {
     const {
@@ -125,18 +138,19 @@ class Datatable extends Component {
         <InfiniteLoader
           isRowLoaded={({ index }) => !!this.state.loadedData[index]}
           loadMoreRows={({ startIndex, stopIndex }) => {
-            const newPage = Math.floor(stopIndex / perPage)
+            return this.loadMoreRows(startIndex, stopIndex)
+            // const newPage = Math.floor(stopIndex / perPage)
 
-            return getRows(newPage, this.state.filterValue).then(res => {
-              this.setState(prevstate => ({
-                count: res.data.data.characters.info.count,
-                loadedData: res.data.data.characters.results,
-                page: newPage + 1, // res.data.data.characters.info.pages,
-                // pages: res.data.data.characters.info.pages,
-                scrollToIndex: newPage * prevstate.perPage,
-                threshold: startIndex + perPage / 2,
-              }))
-            })
+            // return getRows(newPage, this.state.filterValue).then(res => {
+            //   this.setState(prevstate => ({
+            //     count: res.data.data.characters.info.count,
+            //     loadedData: res.data.data.characters.results,
+            //     page: newPage + 1, // res.data.data.characters.info.pages,
+            //     // pages: res.data.data.characters.info.pages,
+            //     scrollToIndex: newPage * prevstate.perPage,
+            //     threshold: startIndex + perPage / 2,
+            //   }))
+            // })
           }}
           minimumBatchSize={20}
           rowCount={loadedData.length || 100000000000}
