@@ -27,7 +27,9 @@ const Paginator = ({ currentPage, onPageChange, range = 3, pageCount }) => {
   return (
     <>
       {showStart && [
-        <Button onClick={() => onPageChange(1)}>1</Button>,
+        <Button onClick={() => onPageChange(1)} key="1">
+          1
+        </Button>,
         <BetweenButton />,
       ]}
       {renderedPages.map(page => (
@@ -40,7 +42,7 @@ const Paginator = ({ currentPage, onPageChange, range = 3, pageCount }) => {
         </Button>
       ))}
       {showEnd && [
-        <BetweenButton />,
+        <BetweenButton key={pageCount} />,
         <Button onClick={() => onPageChange(pageCount)}>{pageCount}</Button>,
       ]}
     </>
@@ -51,11 +53,12 @@ Paginator.propTypes = {
   currentPage: PropTypes.number.isRequired,
   onPageChange: PropTypes.func.isRequired,
   pageCount: PropTypes.number,
-  range: PropTypes.number.isRequired,
+  range: PropTypes.number,
 }
 
 Paginator.defaultProps = {
   pageCount: 10,
+  range: 3,
 }
 
 export default Paginator

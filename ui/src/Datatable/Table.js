@@ -1,7 +1,8 @@
+/* eslint-disable jsx-a11y/label-has-for */
 /* eslint-disable react/no-unused-state */
 /* eslint-disable no-unused-vars */
 import React, { Component } from 'react'
-import { Icon } from '@pubsweet/ui'
+import { Icon, label } from '@pubsweet/ui'
 import { Column, InfiniteLoader, SortDirection } from 'react-virtualized'
 import styled from 'styled-components'
 import _ from 'lodash'
@@ -9,35 +10,23 @@ import VirtualizedTable from './VirtualizedTable'
 import Paginator from './Paginator'
 import { getRows } from './utils'
 
-// eslint-disable-next-line react/prop-types
-const CountCell = ({ cellData }) => (
-  <div>
-    <Icon color="green" name="mail">
-      mail
-    </Icon>
-    {cellData}
-  </div>
-)
-
 class Datatable extends Component {
   constructor(props) {
     super(props)
-
     const sortBy = 'name'
     const sortDirection = SortDirection.ASC
 
     this.state = {
-      filterValue: '',
       count: 0,
+      // currentScrollIndex: 0,
+      filterValue: '',
       onlineRows: this.sortList({ sortBy, sortDirection }),
       page: 1,
-      perPage: 20,
       pages: 0,
-      // threshold: 10,
-      scrollToIndex: undefined,
+      perPage: 20,
+      // scrollToIndex: undefined,
       sortBy,
       sortDirection,
-      currentScrollIndex: 0,
     }
 
     this.handleChange = this.handleChange.bind(this)
@@ -46,22 +35,6 @@ class Datatable extends Component {
     this.handlePageChange = this.handlePageChange.bind(this)
   }
 
-  handleChange(event) {
-    this.setState({ filterValue: event.target.value })
-  }
-
-  handleSubmit(event) {
-    // alert('A name was submitted: ' + this.state.filterValue)
-
-    getRows(0, this.state.filterValue).then(res => {
-      this.setState({
-        count: res.data.data.characters.info.count,
-        onlineRows: res.data.data.characters.results,
-        pages: res.data.data.characters.info.pages,
-      })
-    })
-    event.preventDefault()
-  }
   // eslint-disable-next-line react/sort-comp
   async handleRowsScroll({ startIndex, stopIndex }) {
     const { page, perPage, filterValue } = this.setState
@@ -71,9 +44,9 @@ class Datatable extends Component {
         this.setState(prevstate => ({
           count: res.data.data.characters.info.count,
           onlineRows: res.data.data.characters.results,
-          threshold: startIndex + perPage / 2,
           page: newPage, // res.data.data.characters.info.pages,
           scrollToIndex: newPage * prevstate.perPage,
+          threshold: startIndex + perPage / 2,
         }))
       })
     }
@@ -100,9 +73,23 @@ class Datatable extends Component {
       })
     })
   }
+  handleChange(event) {
+    this.setState({ filterValue: event.target.value })
+  }
+  handleSubmit(event) {
+    // alert('A name was submitted: ' + this.state.filterValue)
 
+    getRows(0, this.state.filterValue).then(res => {
+      this.setState({
+        count: res.data.data.characters.info.count,
+        onlineRows: res.data.data.characters.results,
+        pages: res.data.data.characters.info.pages,
+      })
+    })
+    event.preventDefault()
+  }
   sortList = ({ onlineRows, sortBy, sortDirection }) => {
-    console.log(sortBy, '--sortDirection--', sortDirection)
+    // console.log(sortBy, '--sortDirection--', sortDirection)
 
     const newList = _.sortBy(onlineRows, [sortBy])
     if (sortDirection === SortDirection.DESC) {
@@ -113,11 +100,11 @@ class Datatable extends Component {
   // todo: refactor dublicate
   // todo : call this function insted of inline call
   _sort = ({ sortBy, sortDirection }) => {
-    console.log('sortBy, sortDirection', sortBy, sortDirection)
+    // console.log('sortBy, sortDirection', sortBy, sortDirection)
     // eslint-disable-next-line prefer-destructuring
     const { onlineRows } = this.state
     const sortedRows = this.sortList({ onlineRows, sortBy, sortDirection })
-    this.setState({ sortBy, sortDirection, onlineRows: sortedRows })
+    this.setState({ onlineRows: sortedRows, sortBy, sortDirection })
   }
 
   render() {
@@ -129,27 +116,26 @@ class Datatable extends Component {
       threshold,
       sortBy,
       sortDirection,
+      onlineRows,
     } = this.state
 
     const headerHeight = 40
-    const rowHeight = 40
-    const height = 400
+    const rowHeight = 30
+    const height = 90
 
     // eslint-disable-next-line no-debugger
     // debugger
     return (
       <>
         <form onSubmit={this.handleSubmit}>
-          <label>
-            Gender:
-            <input
-              type="text"
-              name="gender"
-              value={this.state.filterValue}
-              onChange={this.handleChange}
-            />
-            <input type="submit" value="Submit" />
-          </label>
+          <label>Gender: </label>
+          <input
+            name="gender"
+            onChange={this.handleChange}
+            type="text"
+            value={this.state.filterValue}
+          />
+          <input type="submit" value="Submit" />
         </form>
         <Paginator
           currentPage={page}
@@ -160,23 +146,21 @@ class Datatable extends Component {
         <InfiniteLoader
           isRowLoaded={({ index }) => !!this.state.onlineRows[index]}
           loadMoreRows={({ startIndex, stopIndex }) => {
+            // console.log(startIndex, stopIndex)
             const newPage = Math.floor(stopIndex / perPage)
-            const increment = stopIndex - startIndex + 1
 
             return getRows(newPage, this.state.filterValue).then(res => {
               this.setState(prevstate => ({
                 count: res.data.data.characters.info.count,
                 onlineRows: res.data.data.characters.results,
-                threshold: startIndex + perPage / 2,
                 page: newPage + 1, // res.data.data.characters.info.pages,
                 // pages: res.data.data.characters.info.pages,
                 scrollToIndex: newPage * prevstate.perPage,
+                threshold: startIndex + perPage / 2,
               }))
             })
           }}
-          minimumBatchSize={perPage}
-          rowCount={this.state.count && 20}
-          threshold={this.state.count && 20}
+          rowCount={onlineRows.length}
         >
           {({ onRowsRendered, registerChild }) => (
             <VirtualizedTable
@@ -185,35 +169,35 @@ class Datatable extends Component {
               headerHeight={headerHeight}
               height={height}
               onRowsRendered={onRowsRendered}
-              registerChild={registerChild}
-              rowCount={this.state.onlineRows.length}
+              // registerChild={registerChild}
+              ref={registerChild}
+              rowCount={onlineRows.length}
               rowHeight={rowHeight}
-              rows={this.state.onlineRows}
-              // scrollToAlignment="center"
-              scrollToIndex={scrollToIndex}
-              sortBy={sortBy}
+              rows={onlineRows}
+              scrollToAlignment="center"
+              scrollToIndex={undefined}
+              // eslint-disable-next-line no-shadow
               sort={({ sortBy, sortDirection }) => {
                 // todo : here we should make the call with request parameters for sorting
-                console.log('sortBy, sortDirection', sortBy, sortDirection)
-                // eslint-disable-next-line prefer-destructuring
-                const { onlineRows } = this.state
+                // console.log('sortBy, sortDirection', sortBy, sortDirection)
                 const sortedRows = this.sortList({
                   onlineRows,
                   sortBy,
                   sortDirection,
                 })
-                this.setState({ sortBy, sortDirection, onlineRows: sortedRows })
+                this.setState({ onlineRows: sortedRows, sortBy, sortDirection })
               }}
+              // eslint-disable-next-line no-shadow
+              sortBy={sortBy}
               sortDirection={sortDirection}
             >
               <Column dataKey="id" label="Id" width={100} />
               <Column dataKey="name" label="Name" width={250} />
-              <Column dataKey="gender" label="Gender" width={250} />
               <Column
                 cellRenderer={CountCell}
-                dataKey="count"
-                label="Count"
-                width={100}
+                dataKey="gender"
+                label="Gender"
+                width={250}
               />
             </VirtualizedTable>
           )}
@@ -222,5 +206,15 @@ class Datatable extends Component {
     )
   }
 }
+
+// eslint-disable-next-line react/prop-types
+const CountCell = ({ cellData }) => (
+  <div>
+    <Icon color="green" name="mail">
+      user
+    </Icon>
+    {cellData}
+  </div>
+)
 
 export default Datatable
