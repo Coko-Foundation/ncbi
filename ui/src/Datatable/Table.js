@@ -16,18 +16,18 @@ class Datatable extends Component {
 
     this.state = {
       count: 0,
-      filterValue: '',
+      filterGenderValue: '',
+      filterStatusValue: '',
       loadedData: [],
       page: 1,
       pages: 0,
       perPage: 20,
-      scrollToIndex: undefined,
       sortBy,
       sortDirection,
     }
 
     this.handleChange = this.handleChange.bind(this)
-    this.handleSubmit = this.handleSubmit.bind(this)
+    this.handleChangeStatus = this.handleChangeStatus.bind(this)
 
     this.handleRowsScroll = this.handleRowsScroll.bind(this)
     this.handlePageChange = this.handlePageChange.bind(this)
@@ -45,28 +45,53 @@ class Datatable extends Component {
   }
 
   async handlePageChange(page) {
-    const res = await getRows(page, this.state.filterValue)
+    const res = await getRows(
+      page,
+      this.state.filterGenderValue,
+      this.state.filterStatusValue,
+    )
     this.setState(prevstate => ({
       count: res.data.data.characters.info.count,
       loadedData: res.data.data.characters.results,
       page,
       pages: res.data.data.characters.info.pages,
-      // scrollToIndex: (page - 1) * prevstate.perPage,
     }))
   }
 
   handleChange(event) {
-    this.setState({ filterValue: event.target.value })
+    this.setState({ filterGenderValue: event.target.value })
+    console.log(
+      'gender',
+      this.state.filterGenderValue,
+      this.state.filterStatusValue,
+    )
+    getRows(0, this.state.filterGenderValue, this.state.filterStatusValue).then(
+      res => {
+        this.setState({
+          count: res.data.data.characters.info.count,
+          loadedData: res.data.data.characters.results,
+          pages: res.data.data.characters.info.pages,
+        })
+      },
+    )
   }
-  handleSubmit(event) {
-    getRows(0, this.state.filterValue).then(res => {
+
+  handleChangeStatus(event) {
+    this.setState({ filterStatusValue: event.target.value })
+    console.log(
+      'statuss',
+      this.state.filterGenderValue,
+      this.state.filterStatusValue,
+    )
+    const { filterGenderValue, filterStatusValue } = this.state
+    console.log(filterGenderValue, filterStatusValue)
+    getRows(0, filterGenderValue, filterStatusValue).then(res => {
       this.setState({
         count: res.data.data.characters.info.count,
         loadedData: res.data.data.characters.results,
         pages: res.data.data.characters.info.pages,
       })
     })
-    event.preventDefault()
   }
   sortList = ({ loadedData, sortBy, sortDirection }) => {
     const newList = _.sortBy(loadedData, [sortBy])
@@ -85,7 +110,12 @@ class Datatable extends Component {
   loadMoreRows = ({ startIndex, stopIndex }) => {
     const newPage = Math.ceil(stopIndex / this.state.perPage)
 
-    getRows(newPage, this.state.filterValue).then(res => {
+    getRows(
+      newPage,
+      this.state.filterValue,
+      this.state.filterGenderValue,
+      this.state.filterStatusValue,
+    ).then(res => {
       this.setState(prevstate => ({
         count: res.data.data.characters.info.count,
         loadedData: this.state.loadedData.concat(
@@ -97,20 +127,33 @@ class Datatable extends Component {
       }))
     })
   }
-
-  headerRenderer = ({
-    columnData,
-    dataKey,
-    disableSort,
-    // eslint-disable-next-line no-shadow
-    label,
-    sortBy,
-    sortDirection,
-  }) => (
-    <div>
-      ---# {columnData}
-      {label}---
-    </div>
+  headerRendererGender = () => (
+    <>
+      <label>Gender: </label>
+      <select
+        name="gender"
+        onChange={this.handleChange}
+        value={this.state.filterGenderValue}
+      >
+        <option value="" />
+        <option value="Male">Male</option>
+        <option value="Female">Female</option>
+      </select>
+    </>
+  )
+  headerRendererStatus = () => (
+    <>
+      <label>Status: </label>
+      <select
+        name="status"
+        onChange={this.handleChangeStatus}
+        value={this.state.filterStatusValue}
+      >
+        <option value="" />
+        <option value="Alive">Alive</option>
+        <option value="Dead">Dead</option>
+      </select>
+    </>
   )
 
   render() {
@@ -118,8 +161,8 @@ class Datatable extends Component {
       page,
       perPage,
       pages,
-      sortBy,
-      sortDirection,
+      // sortBy,
+      // sortDirection,
       loadedData,
     } = this.state
 
@@ -129,16 +172,6 @@ class Datatable extends Component {
 
     return (
       <>
-        <form onSubmit={this.handleSubmit}>
-          <label>Gender: </label>
-          <input
-            name="gender"
-            onChange={this.handleChange}
-            type="text"
-            value={this.state.filterValue}
-          />
-          <input type="submit" value="Submit" />
-        </form>
         <Paginator
           currentPage={page}
           onPageChange={this.handlePageChange}
@@ -167,29 +200,36 @@ class Datatable extends Component {
               rowHeight={rowHeight}
               rows={this.state.loadedData}
               scrollToAlignment="start"
-              sort={({ sortBy, sortDirection }) => {
-                // todo : here we should make the call with request parameters for sorting
-                const sortedRows = this.sortList({
-                  loadedData,
-                  sortBy,
-                  sortDirection,
-                })
-                this.setState({ loadedData: sortedRows, sortBy, sortDirection })
-              }}
               // eslint-disable-next-line no-shadow
-              sortBy={sortBy}
-              sortDirection={sortDirection}
+              // sort={({ sortBy, sortDirection }) => {
+              //   // todo : here we should make the call with request parameters for sorting
+              //   const sortedRows = this.sortList({
+              //     loadedData,
+              //     sortBy,
+              //     sortDirection,
+              //   })
+              //   this.setState({ loadedData: sortedRows, sortBy, sortDirection })
+              // }}
+              // // eslint-disable-next-line no-shadow
+              // sortBy={sortBy}
+              // sortDirection={sortDirection}
             >
               <Column dataKey="id" label="Id" width={100} />
               <Column dataKey="name" label="Name" width={250} />
               <Column
                 cellRenderer={CountCell}
                 dataKey="gender"
+                headerRenderer={this.headerRendererGender}
                 headerRowRenderer={this.headerRowRenderer}
                 label="Gender"
                 width={250}
               />
-              <Column dataKey="status" label="Status" width={250} />
+              <Column
+                dataKey="status"
+                headerRenderer={this.headerRendererStatus}
+                label="Status"
+                width={250}
+              />
             </VirtualizedTable>
           )}
         </InfiniteLoader>
