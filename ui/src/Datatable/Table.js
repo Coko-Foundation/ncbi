@@ -64,10 +64,10 @@ class Datatable extends Component {
   }
   // eslint-disable-next-line react/sort-comp
   async handleRowsScroll({ startIndex, stopIndex }) {
-    const { page, perPage } = this.setState
+    const { page, perPage, filterValue } = this.setState
     const newPage = Math.ceil(stopIndex / perPage)
     if (newPage !== page) {
-      getRows(newPage).then(res => {
+      getRows(newPage, filterValue).then(res => {
         this.setState(prevstate => ({
           count: res.data.data.characters.info.count,
           onlineRows: res.data.data.characters.results,
@@ -81,7 +81,7 @@ class Datatable extends Component {
 
   // eslint-disable-next-line react/sort-comp
   async handlePageChange(page) {
-    const res = await getRows(page)
+    const res = await getRows(page, this.state.filterValue)
     this.setState(prevstate => ({
       count: res.data.data.characters.info.count,
       onlineRows: res.data.data.characters.results,
@@ -92,7 +92,7 @@ class Datatable extends Component {
   }
 
   componentDidMount() {
-    getRows(0).then(res => {
+    getRows(0, this.state.filterValue).then(res => {
       this.setState({
         count: res.data.data.characters.info.count,
         onlineRows: res.data.data.characters.results,
@@ -162,7 +162,8 @@ class Datatable extends Component {
           loadMoreRows={({ startIndex, stopIndex }) => {
             const newPage = Math.floor(stopIndex / perPage)
             const increment = stopIndex - startIndex + 1
-            return getRows(newPage).then(res => {
+
+            return getRows(newPage, this.state.filterValue).then(res => {
               this.setState(prevstate => ({
                 count: res.data.data.characters.info.count,
                 onlineRows: res.data.data.characters.results,
