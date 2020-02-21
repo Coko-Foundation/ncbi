@@ -34,20 +34,13 @@ class Datatable extends Component {
   }
 
   componentDidMount() {
-    this.loadMoreRows({ startIndex: 0, stopIndex: 1 })
-    // getRows(0, this.state.filterValue).then(res => {
-    //   this.setState({
-    //     count: res.data.data.characters.info.count,
-    //     loadedData: res.data.data.characters.results,
-    //     pages: res.data.data.characters.info.pages,
-    //   })
-    // })
+    this.loadMoreRows({ startIndex: 0, stopIndex: 0 })
   }
 
   handleRowsScroll({ stopIndex }) {
     this.setState(prevState => {
       const page = Math.ceil(stopIndex / prevState.perPage)
-      return { page, scrollToIndex: undefined }
+      return { page }
     })
   }
 
@@ -58,7 +51,7 @@ class Datatable extends Component {
       loadedData: res.data.data.characters.results,
       page,
       pages: res.data.data.characters.info.pages,
-      scrollToIndex: (page - 1) * prevstate.perPage,
+      // scrollToIndex: (page - 1) * prevstate.perPage,
     }))
   }
 
@@ -91,17 +84,20 @@ class Datatable extends Component {
   }
   loadMoreRows = ({ startIndex, stopIndex }) => {
     const newPage = Math.ceil(stopIndex / this.state.perPage)
-    return getRows(newPage, this.state.filterValue).then(res => {
+
+    getRows(newPage, this.state.filterValue).then(res => {
       this.setState(prevstate => ({
         count: res.data.data.characters.info.count,
-        loadedData: res.data.data.characters.results,
-        page: newPage + 1,
+        loadedData: this.state.loadedData.concat(
+          res.data.data.characters.results,
+        ),
+        page: newPage,
         pages: res.data.data.characters.info.pages,
-        scrollToIndex: newPage * prevstate.perPage,
-        threshold: startIndex + this.state.perPage / 2,
+        // threshold: startIndex + this.state.perPage / 2,
       }))
     })
   }
+
   headerRenderer = ({
     columnData,
     dataKey,
@@ -120,17 +116,16 @@ class Datatable extends Component {
   render() {
     const {
       page,
-      // perPage,
+      perPage,
       pages,
       sortBy,
       sortDirection,
       loadedData,
-      scrollToIndex,
     } = this.state
 
     const headerHeight = 40
     const rowHeight = 30
-    const height = 90
+    const height = rowHeight * perPage + headerHeight - 5 * rowHeight
 
     return (
       <>
@@ -152,27 +147,26 @@ class Datatable extends Component {
         />
         <InfiniteLoader
           isRowLoaded={({ index }) => !!this.state.loadedData[index]}
-          loadMoreRows={({ startIndex, stopIndex }) =>
-            this.loadMoreRows(startIndex, stopIndex)
-          }
-          minimumBatchSize={20}
-          rowCount={loadedData.length || 100000000000}
+          loadMoreRows={({ startIndex, stopIndex }) => {
+            this.loadMoreRows({ startIndex, stopIndex })
+          }}
+          rowCount={this.state.count}
+          threshold={4}
         >
           {({ onRowsRendered, registerChild }) => (
             <VirtualizedTable
-              {...this.props}
-              autoHeight
               headerHeight={headerHeight}
               height={height}
-              onRowsRendered={onRowsRendered}
-              ref={registerChild}
+              onRowsRendered={props => {
+                this.handleRowsScroll(props)
+                onRowsRendered(props)
+              }}
+              registerChild={registerChild}
               rowCount={loadedData.length}
               rowGetter={({ index }) => this.state.loadedData[index]}
               rowHeight={rowHeight}
-              rows={loadedData}
+              rows={this.state.loadedData}
               scrollToAlignment="start"
-              scrollToIndex={scrollToIndex}
-              // eslint-disable-next-line no-shadow
               sort={({ sortBy, sortDirection }) => {
                 // todo : here we should make the call with request parameters for sorting
                 const sortedRows = this.sortList({
@@ -189,9 +183,9 @@ class Datatable extends Component {
               <Column dataKey="id" label="Id" width={100} />
               <Column dataKey="name" label="Name" width={250} />
               <Column
-                headerRowRenderer={this.headerRowRenderer}
                 cellRenderer={CountCell}
                 dataKey="gender"
+                headerRowRenderer={this.headerRowRenderer}
                 label="Gender"
                 width={250}
               />

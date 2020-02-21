@@ -42,12 +42,13 @@ const TableWrapper = styled.div`
 `
 
 // eslint-disable-next-line react/prop-types
-const VirtualizedTable = ({ rows, ...props }) => (
+const VirtualizedTable = ({ rows, registerChild, ...props }) => (
   <TableWrapper>
     <Wrapper>
       <AutoSizer disableHeight>
         {({ width }) => (
           <Table
+            ref={registerChild}
             rowGetter={({ index }) => rows[index]}
             width={width}
             {...props}
