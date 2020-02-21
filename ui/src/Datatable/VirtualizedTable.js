@@ -3,6 +3,11 @@ import { Table, AutoSizer } from 'react-virtualized'
 import styled from 'styled-components'
 import 'react-virtualized/styles.css'
 
+const Wrapper = styled.div`
+  height: 100px;
+  min-height: 10px;
+  max-height: 1400px;
+`
 const TableWrapper = styled.div`
   .ReactVirtualized__Table {
   }
@@ -39,15 +44,17 @@ const TableWrapper = styled.div`
 // eslint-disable-next-line react/prop-types
 const VirtualizedTable = ({ rows, ...props }) => (
   <TableWrapper>
-    <AutoSizer disableHeight>
-      {({ width }) => (
-        <Table
-          rowGetter={({ index }) => rows[index]}
-          width={width}
-          {...props}
-        />
-      )}
-    </AutoSizer>
+    <Wrapper>
+      <AutoSizer disableHeight>
+        {({ width }) => (
+          <Table
+            rowGetter={({ index }) => rows[index]}
+            width={width}
+            {...props}
+          />
+        )}
+      </AutoSizer>
+    </Wrapper>
   </TableWrapper>
 )
 
