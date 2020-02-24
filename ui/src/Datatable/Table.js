@@ -1,7 +1,7 @@
 /* eslint-disable jsx-a11y/label-has-for */
 /* eslint-disable react/no-unused-state */
 import React, { Component } from 'react'
-import { Icon, label } from '@pubsweet/ui'
+import { Icon } from '@pubsweet/ui'
 import { Column, InfiniteLoader, SortDirection } from 'react-virtualized'
 import _ from 'lodash'
 import VirtualizedTable from './VirtualizedTable'
@@ -28,7 +28,6 @@ class Datatable extends Component {
 
     this.handleChange = this.handleChange.bind(this)
     this.handleChangeStatus = this.handleChangeStatus.bind(this)
-
     this.handleRowsScroll = this.handleRowsScroll.bind(this)
     this.handlePageChange = this.handlePageChange.bind(this)
   }
@@ -60,32 +59,20 @@ class Datatable extends Component {
 
   handleChange(event) {
     this.setState({ filterGenderValue: event.target.value })
-    console.log(
-      'gender',
-      this.state.filterGenderValue,
-      this.state.filterStatusValue,
-    )
-    getRows(0, this.state.filterGenderValue, this.state.filterStatusValue).then(
-      res => {
-        this.setState({
-          count: res.data.data.characters.info.count,
-          loadedData: res.data.data.characters.results,
-          pages: res.data.data.characters.info.pages,
-        })
-      },
-    )
+
+    getRows(0, event.target.value, this.state.filterStatusValue).then(res => {
+      this.setState({
+        count: res.data.data.characters.info.count,
+        loadedData: res.data.data.characters.results,
+        pages: res.data.data.characters.info.pages,
+      })
+    })
   }
 
   handleChangeStatus(event) {
     this.setState({ filterStatusValue: event.target.value })
-    console.log(
-      'statuss',
-      this.state.filterGenderValue,
-      this.state.filterStatusValue,
-    )
-    const { filterGenderValue, filterStatusValue } = this.state
-    console.log(filterGenderValue, filterStatusValue)
-    getRows(0, filterGenderValue, filterStatusValue).then(res => {
+
+    getRows(0, this.state.filterGenderValue, event.target.value).then(res => {
       this.setState({
         count: res.data.data.characters.info.count,
         loadedData: res.data.data.characters.results,
@@ -112,7 +99,6 @@ class Datatable extends Component {
 
     getRows(
       newPage,
-      this.state.filterValue,
       this.state.filterGenderValue,
       this.state.filterStatusValue,
     ).then(res => {
@@ -133,7 +119,7 @@ class Datatable extends Component {
       <select
         name="gender"
         onChange={this.handleChange}
-        value={this.state.filterGenderValue}
+        // value={this.state.filterGenderValue}
       >
         <option value="" />
         <option value="Male">Male</option>
@@ -161,8 +147,8 @@ class Datatable extends Component {
       page,
       perPage,
       pages,
-      // sortBy,
-      // sortDirection,
+      sortBy,
+      sortDirection,
       loadedData,
     } = this.state
 
@@ -200,19 +186,19 @@ class Datatable extends Component {
               rowHeight={rowHeight}
               rows={this.state.loadedData}
               scrollToAlignment="start"
+              sortBy={sortBy}
+              sortDirection={sortDirection}
               // eslint-disable-next-line no-shadow
-              // sort={({ sortBy, sortDirection }) => {
-              //   // todo : here we should make the call with request parameters for sorting
-              //   const sortedRows = this.sortList({
-              //     loadedData,
-              //     sortBy,
-              //     sortDirection,
-              //   })
-              //   this.setState({ loadedData: sortedRows, sortBy, sortDirection })
-              // }}
-              // // eslint-disable-next-line no-shadow
-              // sortBy={sortBy}
-              // sortDirection={sortDirection}
+              sort={({ sortBy, sortDirection }) => {
+                // todo : here we should make the call with request parameters for sorting
+                const sortedRows = this.sortList({
+                  loadedData,
+                  sortBy,
+                  sortDirection,
+                })
+                this.setState({ loadedData: sortedRows, sortBy, sortDirection })
+              }}
+              // eslint-disable-next-line no-shadow
             >
               <Column dataKey="id" label="Id" width={100} />
               <Column dataKey="name" label="Name" width={250} />
