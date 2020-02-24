@@ -1,12 +1,10 @@
 /* eslint-disable jsx-a11y/label-has-for */
-/* eslint-disable react/no-unused-state */
 import React, { Component } from 'react'
-import { Icon } from '@pubsweet/ui'
 import { Column, InfiniteLoader, SortDirection } from 'react-virtualized'
 import _ from 'lodash'
 import VirtualizedTable from './VirtualizedTable'
 import Paginator from './Paginator'
-import { getRows } from './utils'
+import { getRows, CountCell } from './utils'
 
 class Datatable extends Component {
   constructor(props) {
@@ -49,7 +47,7 @@ class Datatable extends Component {
       this.state.filterGenderValue,
       this.state.filterStatusValue,
     )
-    this.setState(prevstate => ({
+    this.setState(() => ({
       count: res.data.data.characters.info.count,
       loadedData: res.data.data.characters.results,
       page,
@@ -94,6 +92,7 @@ class Datatable extends Component {
     const sortedRows = this.sortList({ loadedData, sortBy, sortDirection })
     this.setState({ loadedData: sortedRows, sortBy, sortDirection })
   }
+
   loadMoreRows = ({ startIndex, stopIndex }) => {
     const newPage = Math.ceil(stopIndex / this.state.perPage)
 
@@ -109,7 +108,6 @@ class Datatable extends Component {
         ),
         page: newPage,
         pages: res.data.data.characters.info.pages,
-        // threshold: startIndex + this.state.perPage / 2,
       }))
     })
   }
@@ -186,8 +184,6 @@ class Datatable extends Component {
               rowHeight={rowHeight}
               rows={this.state.loadedData}
               scrollToAlignment="start"
-              sortBy={sortBy}
-              sortDirection={sortDirection}
               // eslint-disable-next-line no-shadow
               sort={({ sortBy, sortDirection }) => {
                 // todo : here we should make the call with request parameters for sorting
@@ -198,7 +194,8 @@ class Datatable extends Component {
                 })
                 this.setState({ loadedData: sortedRows, sortBy, sortDirection })
               }}
-              // eslint-disable-next-line no-shadow
+              sortBy={sortBy}
+              sortDirection={sortDirection}
             >
               <Column dataKey="id" label="Id" width={100} />
               <Column dataKey="name" label="Name" width={250} />
@@ -223,15 +220,5 @@ class Datatable extends Component {
     )
   }
 }
-
-// eslint-disable-next-line react/prop-types
-const CountCell = ({ cellData }) => (
-  <div>
-    <Icon color="green" name="mail">
-      user
-    </Icon>
-    {cellData}
-  </div>
-)
 
 export default Datatable
