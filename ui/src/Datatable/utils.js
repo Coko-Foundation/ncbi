@@ -1,4 +1,6 @@
 /* eslint-disable react/react-in-jsx-scope */
+import React from 'react'
+
 import axios from 'axios'
 import { Icon } from '@pubsweet/ui'
 // eslint-disable-next-line import/prefer-default-export

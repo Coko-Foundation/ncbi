@@ -20,10 +20,7 @@ const TableWrapper = styled.div`
   }
 
   .ReactVirtualized__Table__row {
-    background: papayawhip;
-    border-right: 1px solid gray;
-    border-left: 1px solid gray;
-    border-bottom: 1px solid gray;
+    border-bottom: 1px solid #eee;
   }
 
   .ReactVirtualized__Table__rowColumn {

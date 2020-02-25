@@ -78,6 +78,7 @@ class Datatable extends Component {
       })
     })
   }
+
   sortList = ({ loadedData, sortBy, sortDirection }) => {
     const newList = _.sortBy(loadedData, [sortBy])
     if (sortDirection === SortDirection.DESC) {
@@ -111,6 +112,7 @@ class Datatable extends Component {
       }))
     })
   }
+
   headerRendererGender = () => (
     <>
       <label>Gender: </label>
@@ -125,6 +127,7 @@ class Datatable extends Component {
       </select>
     </>
   )
+
   headerRendererStatus = () => (
     <>
       <label>Status: </label>
@@ -197,11 +200,12 @@ class Datatable extends Component {
               sortBy={sortBy}
               sortDirection={sortDirection}
             >
-              <Column dataKey="id" label="Id" width={100} />
+              <Column dataKey="id" disableSort label="Id" width={100} />
               <Column dataKey="name" label="Name" width={250} />
               <Column
                 cellRenderer={CountCell}
                 dataKey="gender"
+                disableSort
                 headerRenderer={this.headerRendererGender}
                 headerRowRenderer={this.headerRowRenderer}
                 label="Gender"
@@ -209,6 +213,7 @@ class Datatable extends Component {
               />
               <Column
                 dataKey="status"
+                disableSort
                 headerRenderer={this.headerRendererStatus}
                 label="Status"
                 width={250}
