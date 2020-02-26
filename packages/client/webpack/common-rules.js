@@ -1,28 +1,21 @@
-/* eslint-disable sort-keys */
+const babelIncludes = require('./babel-includes')
 const MiniCssExtractPlugin = require('mini-css-extract-plugin')
 
-const babelIncludes = require('./babel-includes')
-
-const resolve = (type, entry) => {
-  if (typeof entry === 'string') {
-    return require.resolve(`@babel/${type}-${entry}`)
-  }
-  return [require.resolve(`@babel/${type}-${entry[0]}`), entry[1]]
-}
-
-const resolvePreset = entry => resolve('preset', entry)
-const resolvePlugin = entry => resolve('plugin', entry)
-
 module.exports = [
+  { test: /\.tsx?$/, loader: 'ts-loader' },
   {
     test: /\.js$|\.jsx$/,
     loader: 'babel-loader',
     query: {
-      presets: [['env', { modules: false }], 'react'].map(resolvePreset),
+      presets: [
+        ['@babel/preset-env', { modules: false }],
+        '@babel/preset-react',
+      ],
       plugins: [
+        'babel-plugin-styled-components',
         require.resolve('react-hot-loader/babel'),
-        resolvePlugin(['proposal-decorators', { legacy: true }]),
-        resolvePlugin('proposal-class-properties'),
+        '@babel/plugin-proposal-class-properties',
+        // 'transform-decorators-legacy',
       ],
       env: {
         production: {
@@ -33,21 +26,19 @@ module.exports = [
     },
     include: babelIncludes,
   },
-  { test: /\.png$/, loader: 'url-loader' },
+  { test: /\.png|\.jpg$/, loader: 'url-loader' },
   {
     test: /\.woff|\.woff2|\.svg|.eot|\.ttf/,
     loader: [
       {
         loader: 'url-loader',
         options: {
-          prefix: 'font',
-          limit: 1000,
+          name: 'static/media/[name].[hash:8].[ext]',
         },
       },
     ],
   },
   { test: /\.html$/, loader: 'html-loader' },
-  // { test: /\.json$/, loader: 'json-loader' },
   {
     test: /\.css$|\.scss$/,
     exclude: /\.local\.s?css$/, // Exclude local styles from global
