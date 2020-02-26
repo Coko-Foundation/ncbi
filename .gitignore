@@ -1,12 +1,12 @@
-_build
-config/local*
-*.env
+packages/client/_build
+packages/client/config/local*
+packages/client/uploads
+packages/client/logs
+packages/client/*.env
 .devcontainer
 .vscode
 coverage
 node_modules
-uploads
-logs
 
 npm-debug.log
 package-lock.json

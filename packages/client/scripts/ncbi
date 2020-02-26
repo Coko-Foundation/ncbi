@@ -1,0 +1,108 @@
+#!/bin/bash
+#set -x
+shopt -s globasciiranges
+
+container_name="postgres"
+dir="node_modules"
+
+startApp () {
+  mode=$1
+  if [ "$(ls -A $dir)" ]; then
+
+    npx wait-for-it $WAIT_POSTGRES_PORT --strict --timeout=$WAIT_POSTGRES_TIMEOUT -- pubsweet migrate 
+    
+
+    if [ -d "./scripts/seeds" ]; then
+      node ./scripts/seeds/index.js
+    fi
+
+    if [ "$1" == "server" ]; then
+      pubsweet start:server
+    elif [ "$1" == "client" ]; then
+      pubsweet start:client
+    else
+      array=("pubsweet start:client" "pubsweet start:server")
+      runApp "${array[@]}"
+    fi
+  else
+    fail "You have not installed dependencies. Please run script with --install"
+  fi
+}
+
+
+runApp () {
+   arr=("$@")
+   for cmd in "${arr[@]}"; do {
+    echo "Process \"$cmd\" started";
+    $cmd & pid=$!
+    PID_LIST+=" $pid";
+  } done
+
+  trap "kill $PID_LIST" SIGINT
+
+  echo "Parallel processes have started";
+
+  wait $PID_LIST
+
+  echo
+  echo "All processes have completed";
+}
+
+
+export_enviromental_variables () {
+  set -o allexport
+  source ./.env
+  set +o allexport
+}
+
+function fail {
+    printf '%s\n' "$1" >&2
+    exit "${2-1}"
+}
+
+export_enviromental_variables
+
+while test $# -gt 0; do
+  case "$1" in
+    -h|--help)
+      echo "$package - attempt to capture frames"
+      echo " "
+      echo "$package [options] application [arguments]"
+      echo " "
+      echo "options:"
+      echo "-h, --help                show brief help"
+      echo "-i, --install             install & start app"
+      echo "-s, --start               start the application"
+      exit 0
+      ;;
+    -i|--install)
+      if test $# -gt 0; then
+        npm install
+        echo "start database"
+        node_modules/.bin/wait-for-it $WAIT_POSTGRES_PORT --timeout=1 
+        if [ "$?" != 0 ]; then
+          docker-compose up ${container_name} &
+          sleep 10
+        fi
+        startApp
+      fi
+      shift
+      ;;
+    -s|--start)
+      if test $# -gt 0; then
+        startApp
+      fi
+      shift
+      ;;
+    -st|--cypress)
+      if test $# -gt 0; then
+        startApp server
+        cypress open &
+      fi
+      shift
+      ;;
+    *)
+      break
+      ;;
+  esac
+done
