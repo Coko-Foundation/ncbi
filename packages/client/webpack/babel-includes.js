@@ -1,12 +1,10 @@
 const path = require('path')
 
-const UILocation = path.join(__dirname, '..', 'ui')
-
 module.exports = [
   // include app folder
-  UILocation,
   path.join(__dirname, '..', 'app'),
-  /xpub-[^/]+\/src/,
+  // include pubsweet packages which are published untranspiled
   /pubsweet-[^/\\]+\/(?!node_modules)/,
   /@pubsweet\/[^/\\]+\/(?!node_modules)/,
+  /packages\/[^/\\]+\/(?!node_modules)/,
 ]
