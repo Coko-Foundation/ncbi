@@ -66,6 +66,7 @@
     "cypress:open": "yarn workspace ncbi cypress:open",
     "start:postgres": "yarn workspace ncbi start:postgres ",
     "start": "yarn workspace ncbi start",
+    "install": "yarn workspace ncbi install",
     "test": "yarn workspace ncbi test",
     "storybook": "yarn workspace ncbi-ui start-storybook",
     "commitmsg": "commitlint -E GIT_PARAMS",
