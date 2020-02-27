@@ -77,7 +77,7 @@ while test $# -gt 0; do
       ;;
     -i|--install)
       if test $# -gt 0; then
-        npm install
+        yarn install
         echo "start database"
         node_modules/.bin/wait-for-it $WAIT_POSTGRES_PORT --timeout=1 
         if [ "$?" != 0 ]; then
