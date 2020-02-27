@@ -58,7 +58,8 @@
     "history": "^4.10.1"
   },
   "scripts": {
-    "client": "./scripts/ncbi -s",
+    "start:postgres": "docker-compose up postgres",
+    "start": "./scripts/ncbi --start",
     "cypress:open": "./scripts/ncbi -st",
     "test": "jest --maxWorkers=1 --config=.jest.config.js"
   },

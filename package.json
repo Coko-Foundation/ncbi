@@ -64,7 +64,8 @@
   },
   "scripts": {
     "cypress:open": "yarn workspace ncbi cypress:open",
-    "start": "yarn workspace ncbi client",
+    "start:postgres": "yarn workspace ncbi start:postgres ",
+    "start": "yarn workspace ncbi start",
     "test": "yarn workspace ncbi test",
     "storybook": "yarn workspace ncbi-ui start-storybook",
     "commitmsg": "commitlint -E GIT_PARAMS",
