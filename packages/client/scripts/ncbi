@@ -96,8 +96,8 @@ while test $# -gt 0; do
       ;;
     -st|--cypress)
       if test $# -gt 0; then
-        startApp server
-        cypress open &
+        array=("pubsweet start:server" "cypress open")
+        runApp "${array[@]}"
       fi
       shift
       ;;
