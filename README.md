@@ -6,7 +6,7 @@
 
 # Overview
 
-This is the repo for the submission web application for NCBI.
+This is the repository for the submission web application for NCBI.
 
 The project is being developed by the [Coko Foundation](https://coko.foundation/) using [PubSweet](https://gitlab.coko.foundation/PubSweet/PubSweet).
 
@@ -63,7 +63,7 @@ ADMIN_EMAIL=admin@example.com                                       # user email
 ADMIN_PASSWORD=password                                             # user password
 ```
 
-The above configuration will work if you run the dockerized version of the app, both Postgres and App.
+The above configuration will work if you run the dockerized version of the app, both Postgres and App.<br />
 If you prefer to run it manually you should change the ports and hosts to look to the exposed ports which are 5400 and localhost.
 
 ```
@@ -99,15 +99,21 @@ if you need to reinstall the dependencies you can re-build the image by `docker-
 
 ### Local development with startup script
 
-If you don't want to use docker and you prefer a more traditional way of working you can make use on `ncbi` script inside scripts folder(packages/client/scripts ). Of course you will need node, yarn, Postgres installed
+If you don't want to use docker and you prefer a more traditional way of working you can make use on `ncbi` script inside scripts folder (packages/client/scripts ). Of course you will need node, yarn, Postgres installed
 
 **install dependencies**
-`yarn install:ncbi`
+
+```
+yarn install:ncbi
+```
 
 the above command will install all dependencies of the app and will start the PubSweet server. Requires first to have a Postgres instance installed and running.
 
 **start application**
-`yarn start`
+
+```
+yarn start
+```
 
 The above command runs the application without installing the application.
 
