@@ -38,14 +38,17 @@ const Navigation = () => {
     client.cache.reset()
     window.location.reload()
   }
+  const navlinks = currentUser
+    ? [
+        <Action to="/admin">Admin</Action>,
+        <Action to="/organization">Organization</Action>,
+      ]
+    : []
 
   return (
     <AppBar
       brand="NCBI"
-      navLinkComponents={[
-        <Action to="/admin">Admin</Action>,
-        <Action to="/organization">Organization</Action>,
-      ]}
+      navLinkComponents={navlinks}
       onLogoutClick={() => logoutUser(client)}
       user={currentUser}
     />
