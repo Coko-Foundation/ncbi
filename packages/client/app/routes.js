@@ -18,6 +18,16 @@ const routes = (
         exact
         path="/test"
       />
+      <PrivateRoute
+        component={() => <div>Admin Page!</div>}
+        exact
+        path="/admin"
+      />
+      <PrivateRoute
+        component={() => <div>Organization Admin Page !</div>}
+        exact
+        path="/organization"
+      />
       <Route
         component={({ location }) => (
           <div>

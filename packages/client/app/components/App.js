@@ -3,7 +3,7 @@ import React, { useContext, useState } from 'react'
 import styled from 'styled-components'
 import { useApolloClient } from '@apollo/react-hooks'
 
-import { AppBar } from '@pubsweet/ui'
+import { AppBar, Action } from '@pubsweet/ui'
 
 import CurrentUserContext, { CurrentUserProvider } from '../userContext'
 
@@ -42,7 +42,10 @@ const Navigation = () => {
   return (
     <AppBar
       brand="NCBI"
-      navLinkComponents={[]}
+      navLinkComponents={[
+        <Action to="/admin">Admin</Action>,
+        <Action to="/organization">Organization</Action>,
+      ]}
       onLogoutClick={() => logoutUser(client)}
       user={currentUser}
     />
