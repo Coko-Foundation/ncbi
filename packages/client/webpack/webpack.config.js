@@ -20,6 +20,7 @@ module.exports = webpackEnv => {
   const devServerPort = process.env.DEV_SERVER_PORT
   const serverPort = process.env.SERVER_PORT
   const serverHost = process.env.SERVER_HOST
+
   return {
     context: path.join(__dirname, '..', 'app'),
     devServer: {
