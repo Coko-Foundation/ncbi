@@ -1,14 +1,14 @@
 # NCBI Project
 
-[![MIT license](https://img.shields.io/badge/license-MIT-e51879.svg)](https://gitlab.coko.foundation/pubsweet/pubsweet/raw/master/LICENSE)
-[![mattermost](https://img.shields.io/badge/mattermost_chat-coko%2Fpubsweet-blue.svg)](https://mattermost.coko.foundation/coko/channels/pubsweet)
+[![MIT license](https://img.shields.io/badge/license-MIT-e51879.svg)](https://gitlab.coko.foundation/PubSweet/PubSweet/raw/master/LICENSE)
+[![mattermost](https://img.shields.io/badge/mattermost_chat-coko%2FPubSweet-blue.svg)](https://mattermost.coko.foundation/coko/channels/PubSweet)
 [![Commitizen friendly](https://img.shields.io/badge/commitizen-friendly-brightgreen.svg)](http://commitizen.github.io/cz-cli/)
 
 # Overview
 
 This is the repo for the submission web application for NCBI.
 
-The project is being developed by the [Coko Foundation](https://coko.foundation/) using [Pubsweet](https://gitlab.coko.foundation/pubsweet/pubsweet).
+The project is being developed by the [Coko Foundation](https://coko.foundation/) using [PubSweet](https://gitlab.coko.foundation/PubSweet/PubSweet).
 
 ## Get started
 
@@ -38,32 +38,45 @@ git clone https://gitlab.coko.foundation/ncbi/ncbi.git ncbi
 
 In the root folder there is a sample environmental variable file .env.example. First thing is to copy that file with filename .env
 
-inside .env file there are environmental variables that can change according you setup.
+inside .env (in packages/client) file there are environmental variables that can change according you setup.
 
 ```
-POSTGRES_USER=dev                                                   # postgres user
-POSTGRES_PASSWORD=secretpassword                                    # postgres password
-POSTGRES_HOST=postgres                                              # postgres Host
-POSTGRES_DB=ncbi_dev                                                # postgres database name
-POSTGRES_PORT=5432                                                  # postgres port inside docker
-DATABASE_URL=postgres://dev:secretpassword@postgres:5432/ncbi_dev   # connection string of ncbi application
-WAIT_POSTGRES_PORT=postgres:5432                                    # connection host:port of postgres
-WAIT_POSTGRES_TIMEOUT=300
+PubSweet_SECRET=dev_secret
+Postgres_USER=dev                                                   # Postgres user
+Postgres_PASSWORD=secretpassword                                    # Postgres password
+Postgres_HOST=Postgres                                              # Postgres Host
+Postgres_DB=ncbi_dev                                                # Postgres database name
+Postgres_PORT=5432                                                  # Postgres port inside docker
+DATABASE_URL=Postgres://dev:secretpassword@Postgres:5432/ncbi_dev   # connection string of ncbi application
+WAIT_Postgres_PORT=Postgres:5432                                    # connection host:port of Postgres
+WAIT_Postgres_TIMEOUT=300
 SERVER_PORT=3010                                                    # exposed port of application
+SERVER_HOST=localhost
+DEV_SERVER_PORT=3020
+MAILER_USER=xpub@sandbox9af3d5dc64334deca9759efe7056d6b3.mailgun.org
+MAILER_PASSWORD=xpubpass
+MAILER_SENDER=dev@example.com
+MAILER_HOSTNAME=smtp.mailgun.org
+PASSWORD_RESET_URL=http://localhost:3010/password-reset
+PASSWORD_RESET_SENDER=dev@example.com
+NODE_ENV=development
+ADMIN_USERNAME=admin                                                # fist user of the system (username)
+ADMIN_EMAIL=admin@example.com                                       # user email
+ADMIN_PASSWORD=password                                             # user password
 ```
 
 The above configuration will work if you run the dockerized version of the app, both Postgres and App.
 If you prefer to run it manually you should change the ports and hosts to look to the exposed ports which are 5400 and localhost.
 
 ```
-DATABASE_URL=postgres://dev:secretpassword@localhost:5400/ncbi_dev   # connection string of ncbi application
-WAIT_POSTGRES_PORT=localhost:5400                                    # connection host:port of postgres
+DATABASE_URL=Postgres://dev:secretpassword@localhost:5400/ncbi_dev   # connection string of ncbi application
+WAIT_Postgres_PORT=localhost:5400                                    # connection host:port of Postgres
 ```
 
 ### Local development with Docker
 
 You can run and develop application using just docker and vsCode (Remote Containers). This is very helpful cause enables us
-to run the app without think different version of yarn, node, postgres and of course eliminates the possible bugs because of
+to run the app without think different version of yarn, node, Postgres and of course eliminates the possible bugs because of
 different working station environment between developers. Also Windows users are able to run the app quickly just by having
 docker installed at their systems.
 
@@ -75,9 +88,9 @@ Run:
 docker-compose up app
 ```
 
-the above command will build the image where the dependencies of the app are installed( npm install ) and then run the app which includes running migration scripts, seeds scripts, bring pubsweet server up and running.
+the above command will build the image where the dependencies of the app are installed( npm install ) and then run the app which includes running migration scripts, seeds scripts, bring PubSweet server up and running.
 
-if you need to reinstall the dependencies you can re-build the image by `docker-compose build --no-cache app` 
+if you need to reinstall the dependencies you can re-build the image by `docker-compose build --no-cache app`
 
 **Attention:**
 
@@ -88,15 +101,15 @@ if you need to reinstall the dependencies you can re-build the image by `docker-
 
 ### Local development with startup script
 
-If you dont want to use docker and you prefer a more traditional way of working you can make use on `ncbi` script inside scripts folder. Of course you will need node, yarn, postgres installed
+If you don't want to use docker and you prefer a more traditional way of working you can make use on `ncbi` script inside scripts folder(packages/client/scripts ). Of course you will need node, yarn, Postgres installed
 
 **install dependencies**
-./scripts/ncbi --install
+`yarn install:ncbi`
 
-the above command will install all dependencies of the app and will start the pubsweet server. Requires first to have a postgres instance installed and running.
+the above command will install all dependencies of the app and will start the PubSweet server. Requires first to have a Postgres instance installed and running.
 
 **start application**
-./scripts/ncbi --start
+`yarn start`
 
 The above command runs the application without installing the application.
 
@@ -106,8 +119,11 @@ In case you have problems with installation , try restarting and rebuilding appl
 Try following commands : <br />
 
 ```
+docker ps               # then kill the docker process that is running for the ncbi
+
 docker-compose down
-sudo rm -rf data
+sudo rm -rf data       # be carefull to be inside /packages/client
+
 docker-compose build  --no-cache
 docker-compose up app
 
