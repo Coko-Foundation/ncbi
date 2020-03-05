@@ -15,7 +15,7 @@ const Organisation = require('../organisation')
 
 const { model: Book } = require('../../book')
 
-const { dbCleaner } = require('pubsweet-server/test')
+const dbCleaner = require('../../helpers/ db_cleaner')
 
 describe('Organisation', () => {
   beforeEach(async () => {

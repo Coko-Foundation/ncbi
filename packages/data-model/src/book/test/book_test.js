@@ -16,7 +16,7 @@ const Book = require('../book')
 
 const { model: Organisation } = require('../../organisation')
 
-const { dbCleaner } = require('pubsweet-server/test')
+const dbCleaner = require('../../helpers/ db_cleaner')
 
 let organisationId
 

@@ -1789,37 +1789,37 @@
   resolved "https://registry.yarnpkg.com/@protobufjs/utf8/-/utf8-1.1.0.tgz#a777360b5b39a1a2e5106f8e858f2fd2d060c570"
   integrity sha1-p3c2C1s5oaLlEG+OhY8v0tBgxXA=
 
-"@pubsweet/base-model@^3.5.4", "@pubsweet/base-model@^3.5.5":
-  version "3.5.5"
-  resolved "https://registry.yarnpkg.com/@pubsweet/base-model/-/base-model-3.5.5.tgz#35cb28e171988c3879455e452c6dcbafb3a3d157"
-  integrity sha512-8cHkDVCI/AODl31Iwg5Yyib3gHKThCGuq9Tm/z/taG11tUM080SSx3Kl2luH+Vf/CuiSKGU2Chryfr99iG+OlQ==
+"@pubsweet/base-model@^3.6.1":
+  version "3.6.1"
+  resolved "https://registry.yarnpkg.com/@pubsweet/base-model/-/base-model-3.6.1.tgz#4f30c9ef89f6a543711e4c827327c02b3669d8fe"
+  integrity sha512-EbJQigEodRYoOMHhXfFuSDL+e/UlP7BVG/nJVc2rcfiF6if/ybA0W2c6DQ0l7FnYMTFrVHYFSbsS9y0Pw4L2Hg==
   dependencies:
-    "@pubsweet/db-manager" "^3.1.4"
-    "@pubsweet/errors" "^2.0.29"
-    "@pubsweet/logger" "^0.2.39"
+    "@pubsweet/db-manager" "^3.1.6"
+    "@pubsweet/errors" "^2.0.31"
+    "@pubsweet/logger" "^0.2.41"
     knex "^0.16.3"
     lodash "^4.17.11"
     objection "^1.5.3"
     uuid "^3.3.2"
 
-"@pubsweet/coko-theme@^5.1.18":
-  version "5.1.21"
-  resolved "https://registry.yarnpkg.com/@pubsweet/coko-theme/-/coko-theme-5.1.21.tgz#48bd5458890521c668869a5c62806843db9cf809"
-  integrity sha512-JhkZWWjode8SaPXFQS0v1lXbL3pKtNdavSFyFQv6HgxFtVyC4c/TLzj+/maipGl8usEG4IXVfo5JPzxAA6K5ZQ==
+"@pubsweet/coko-theme@^5.1.23":
+  version "5.1.23"
+  resolved "https://registry.yarnpkg.com/@pubsweet/coko-theme/-/coko-theme-5.1.23.tgz#d2098089ddcb7abfc79fb1dd7f1422d1708028b7"
+  integrity sha512-AP5wtDGY4QWOt4AHslMn0FiXEfJ5jszuQs945vANiH3IeKM69Pz4nxJLNjaNSMpSNP/P70RRjAJGU1YwSWeVFQ==
   dependencies:
-    "@pubsweet/ui-toolkit" "^2.2.18"
+    "@pubsweet/ui-toolkit" "^2.2.20"
     cokourier-prime-sans "git+https://gitlab.coko.foundation/julientaq/cokourier-sans-prime.git"
     styled-components "^4.1.1"
     typeface-fira-sans-condensed "^0.0.54"
     typeface-vollkorn "^0.0.54"
 
-"@pubsweet/db-manager@^3.1.3", "@pubsweet/db-manager@^3.1.4":
-  version "3.1.4"
-  resolved "https://registry.yarnpkg.com/@pubsweet/db-manager/-/db-manager-3.1.4.tgz#94291b98e5d6d2ddd56dce866a8be5b76bea032b"
-  integrity sha512-hxp1KnW4wv25p7mresKgJXQzxelb9o6bH095epaLmT+f+KhIU6n+iSP1eyb2duZ87kEciKwkC/UXyhxtt8AKgQ==
+"@pubsweet/db-manager@^3.1.6":
+  version "3.1.6"
+  resolved "https://registry.yarnpkg.com/@pubsweet/db-manager/-/db-manager-3.1.6.tgz#9e5fa54cfee391a01826c35a8112f1c97e5d23de"
+  integrity sha512-kZwhdxQkGqNih8nbLPTAQmVzBbmkQkGPO55DaUSF78cAdboW+N46aKg54RaUbNz1hM/2XrUSQIM+5waJp60HrQ==
   dependencies:
     "@hapi/joi" "^14.3.0"
-    "@pubsweet/logger" "^0.2.39"
+    "@pubsweet/logger" "^0.2.41"
     fs-extra "^8.1.0"
     knex "^0.16.3"
     lodash "^4.17.11"
@@ -1828,63 +1828,63 @@
     tmp-promise "^2.0.0"
     umzug "^2.1.0"
 
-"@pubsweet/errors@^2.0.29":
-  version "2.0.29"
-  resolved "https://registry.yarnpkg.com/@pubsweet/errors/-/errors-2.0.29.tgz#03d114e58f48edfc133458cd5ec193614b19e26c"
-  integrity sha512-pB62l0ig6rguZ43o6BHiWmtZle7vJbV6xZZpyCSSvJekliMsqVvrS78HRb15DIErO+sPKXzNluz19EW5W3BcpQ==
+"@pubsweet/errors@^2.0.31":
+  version "2.0.31"
+  resolved "https://registry.yarnpkg.com/@pubsweet/errors/-/errors-2.0.31.tgz#0a65fd3394c1861d987b8ebd4120e1fdedffd336"
+  integrity sha512-1Ac89QJI6dSj8Hur5DTVUHYwSC/W+UasUFSNN3LSeuOcjl0+db1FF8R4hOD0LjvXeroDCImThbNlrTkIcffOlA==
   dependencies:
     http-status-codes "^1.3.0"
 
-"@pubsweet/logger@^0.2.39":
-  version "0.2.39"
-  resolved "https://registry.yarnpkg.com/@pubsweet/logger/-/logger-0.2.39.tgz#108a2d7efec22230c46065336bbe15c779b0d631"
-  integrity sha512-jeKh/J+SEs8hq8NYJ0sXE8qT8/dzESV7pe+MQHbhKTyEqnZPC9HfUwc45SYX4NvG0ymYaL6151cCz0L+vaPOZw==
+"@pubsweet/logger@0.2.41", "@pubsweet/logger@^0.2.41":
+  version "0.2.41"
+  resolved "https://registry.yarnpkg.com/@pubsweet/logger/-/logger-0.2.41.tgz#d251b1fdb22455c8994fc9314ca1be90936be325"
+  integrity sha512-ODq0C9DEQA4ABr/IPo4KyIcxVXFE9LKjuxl/rYLG9BqZQz5vq4lZMts77SKyABoblkij9/lqdVOMNn4J+ls67w==
   dependencies:
     "@hapi/joi" "^14.5.0"
     config "^3.0.1"
 
-"@pubsweet/model-team@^3.0.0":
-  version "3.0.2"
-  resolved "https://registry.yarnpkg.com/@pubsweet/model-team/-/model-team-3.0.2.tgz#e0af631bfacad60229b51fb3c12a2f5e605654fe"
-  integrity sha512-3G5nYvVY/xunN13z0Cadj20mq9C6JxZ8IdUEKG7ms1Hx9k4FI4rmSGPcIkrXP6yoLGLIeNbtEKSXy59yFkSj2A==
+"@pubsweet/model-team@^3.0.4":
+  version "3.0.4"
+  resolved "https://registry.yarnpkg.com/@pubsweet/model-team/-/model-team-3.0.4.tgz#b23382fc60e6683fc317c15fe5689daac597fe78"
+  integrity sha512-UzmwwQMglDxTF+RcietcVAeqyaqXD/0TSUnPr5iLj3auRvQKf994f6zNE7+/FegKRlBTUzIMiM3HIXhmRk5d+w==
   dependencies:
-    "@pubsweet/base-model" "^3.5.5"
-    "@pubsweet/logger" "^0.2.39"
-    "@pubsweet/models" "^0.3.4"
+    "@pubsweet/base-model" "^3.6.1"
+    "@pubsweet/logger" "^0.2.41"
+    "@pubsweet/models" "^0.3.6"
 
-"@pubsweet/model-user@^5.1.7":
-  version "5.1.9"
-  resolved "https://registry.yarnpkg.com/@pubsweet/model-user/-/model-user-5.1.9.tgz#7ebc1bdae8d20ca3f43d636481013b7ef59a8434"
-  integrity sha512-f1B1cFlNpacUrBARaoZxH3M8jMdavE5DaAg65xla0v1GV+Y9VAo4Iq/LunpBmX9t093fMI0Bj96a6GlXNOWTAw==
+"@pubsweet/model-user@^5.1.11":
+  version "5.1.11"
+  resolved "https://registry.yarnpkg.com/@pubsweet/model-user/-/model-user-5.1.11.tgz#e7e9b83966003069359e3ace40e470407c095751"
+  integrity sha512-xChLPicuNP0CFgv1dKfvBUVO4wTQhH0AI/tm2JXwNBYB1nu0nHxugVJDI//7H24fAhuY7Ntys2i7ntwE9kzIrw==
   dependencies:
-    "@pubsweet/base-model" "^3.5.5"
-    "@pubsweet/errors" "^2.0.29"
-    "@pubsweet/logger" "^0.2.39"
-    "@pubsweet/models" "^0.3.4"
+    "@pubsweet/base-model" "^3.6.1"
+    "@pubsweet/errors" "^2.0.31"
+    "@pubsweet/logger" "^0.2.41"
+    "@pubsweet/models" "^0.3.6"
     bcrypt "^3.0.6"
 
-"@pubsweet/models@^0.3.4":
-  version "0.3.4"
-  resolved "https://registry.yarnpkg.com/@pubsweet/models/-/models-0.3.4.tgz#15392eb492e4a94a571c12e65984b8b4a8c5fc7a"
-  integrity sha512-VbjOmR1IkAG70/T7Y8qbUc1keamdhmFnPosFQhK1g0NG/CyqBTeOZ8BbUKXUV4dbPch59d/sb5l0mZ4j9W1FBA==
+"@pubsweet/models@^0.3.6":
+  version "0.3.6"
+  resolved "https://registry.yarnpkg.com/@pubsweet/models/-/models-0.3.6.tgz#78a646870a6028ea78a948fca650c89d076f2581"
+  integrity sha512-GEhtpE8/rrBfW+2A3RVagyRbX2/BYfYWndj47g36lFLym6GVRa4G4XCJ0rKCDRrnhP1iEUx4TTgZFJ4aVRJ+eQ==
   dependencies:
-    "@pubsweet/logger" "^0.2.39"
+    "@pubsweet/logger" "^0.2.41"
 
-"@pubsweet/ui-toolkit@^2.2.15", "@pubsweet/ui-toolkit@^2.2.18":
-  version "2.2.18"
-  resolved "https://registry.yarnpkg.com/@pubsweet/ui-toolkit/-/ui-toolkit-2.2.18.tgz#9f72fa2dc5f0a8ca54f8f01a46e293632e846cd5"
-  integrity sha512-p5dydL31G7aZtCwy2lP4WlWZt0nOtMpWHSvoJjBU/JQelncqWFPi6YdPsmL0O6WP3ttvzgMsp6Lw/KGWOI8tZw==
+"@pubsweet/ui-toolkit@^2.2.20":
+  version "2.2.20"
+  resolved "https://registry.yarnpkg.com/@pubsweet/ui-toolkit/-/ui-toolkit-2.2.20.tgz#be923f0d86ee155c49d91b0c8eebaa2bd93a5123"
+  integrity sha512-EnRAKIQydRGLUBlsQxCxmIzoobFJshQ/t9nzjmoJpEI0PxsUad5Xif/A+oZIt6xQ99U6/bt4V/TDKSIwYtcFXw==
   dependencies:
     color "^3.0.0"
     lodash "^4.17.4"
     styled-components "^4.1.1"
 
-"@pubsweet/ui@^12.1.1", "@pubsweet/ui@^12.3.0":
-  version "12.3.0"
-  resolved "https://registry.yarnpkg.com/@pubsweet/ui/-/ui-12.3.0.tgz#158cf22a9baae4a75887bb017321182f4ad08e49"
-  integrity sha512-T0W8iSsXxgJ1URGeB7rBkDlLpaa9V171KMgkAJ0z71RncLOit89D2x55pKLcnUf0kT9yBY5EX7J9XRnIGZS/PA==
+"@pubsweet/ui@^12.3.2":
+  version "12.3.2"
+  resolved "https://registry.yarnpkg.com/@pubsweet/ui/-/ui-12.3.2.tgz#75a414508d53ca608fe7cfed75404b73a0478ece"
+  integrity sha512-NJXGXdGaIz0wIL9m0nd1CKQk9M9hmyBD/mE10jf+J5Gsy9Gv2rNCnHwafCsEEFff/eQEi/MBW/lwFISqugVN4A==
   dependencies:
-    "@pubsweet/ui-toolkit" "^2.2.18"
+    "@pubsweet/ui-toolkit" "^2.2.20"
     enzyme "^3.7.0"
     enzyme-adapter-react-16 "^1.12.1"
     formik "^1.4.2"
@@ -13939,7 +13939,7 @@ node-notifier@^6.0.0:
     shellwords "^0.1.1"
     which "^1.3.1"
 
-node-pre-gyp@*, node-pre-gyp@0.14.0:
+node-pre-gyp@0.14.0:
   version "0.14.0"
   resolved "https://registry.yarnpkg.com/node-pre-gyp/-/node-pre-gyp-0.14.0.tgz#9a0596533b877289bcad4e143982ca3d904ddc83"
   integrity sha512-+CvDC7ZttU/sSt9rFjix/P05iS43qHCOOGzcr3Ry99bXG7VX953+vFyEuph/tfqoYu8dttBkE86JSKBO2OzcxA==
@@ -15842,7 +15842,7 @@ promisify-call@^2.0.2:
   dependencies:
     with-callback "^1.0.2"
 
-"prompt@github:flatiron/prompt#1c95d1d8d333b5fbc13fa5f0619f3dcf0d514f87":
+prompt@flatiron/prompt#1c95d1d8d333b5fbc13fa5f0619f3dcf0d514f87:
   version "1.0.0"
   resolved "https://codeload.github.com/flatiron/prompt/tar.gz/1c95d1d8d333b5fbc13fa5f0619f3dcf0d514f87"
   dependencies:
@@ -15953,16 +15953,16 @@ public-encrypt@^4.0.0:
     randombytes "^2.0.1"
     safe-buffer "^5.1.2"
 
-pubsweet-client@^10.1.1:
-  version "10.1.4"
-  resolved "https://registry.yarnpkg.com/pubsweet-client/-/pubsweet-client-10.1.4.tgz#aaaaa5d0f7bea61122704ba04be957d5b78331eb"
-  integrity sha512-zOhYXpdkeV9LE1hoyEZSfXzQ1LwKXOQawp32HcZKkIES3FtGMdqz8ubrgpJmXwjsPzK2UjyiNeXtKyittxVEIQ==
+pubsweet-client@^10.2.0:
+  version "10.2.0"
+  resolved "https://registry.yarnpkg.com/pubsweet-client/-/pubsweet-client-10.2.0.tgz#a83f7b466782aa8bbe495352adb0d69d64c56dd3"
+  integrity sha512-8Y6Ae3qsHq5JQ9KxgDcr+3V8JajJSP/snQxnUO1fZBJvwzEqGUtjMX134NxOXrTV9fLf9SgwdLLZGWkpE4z2AA==
   dependencies:
     "@apollo/react-common" "^3.1.3"
     "@apollo/react-components" "^3.1.3"
     "@apollo/react-hoc" "^3.1.3"
-    "@pubsweet/ui" "^12.3.0"
-    "@pubsweet/ui-toolkit" "^2.2.18"
+    "@pubsweet/ui" "^12.3.2"
+    "@pubsweet/ui-toolkit" "^2.2.20"
     apollo-cache-inmemory "^1.5.1"
     apollo-client "^2.6.4"
     apollo-link "^1.2.11"
@@ -15982,38 +15982,38 @@ pubsweet-client@^10.1.1:
     styled-normalize "^8.0.6"
     subscriptions-transport-ws "^0.9.12"
 
-pubsweet-component-login@^3.0.20:
-  version "3.0.21"
-  resolved "https://registry.yarnpkg.com/pubsweet-component-login/-/pubsweet-component-login-3.0.21.tgz#d442818378c2be4f0c23f0f8b4fbfbb98757dfb3"
-  integrity sha512-jjJfiPcDXvdsu7e+HGx9NyAd6bYqzYd2Tv3Gsb73BVB1w0TLze7ziu7GL0KvPjEL6C3HTPpjUG5hlKvE5vMNlA==
+pubsweet-component-login@^3.0.23:
+  version "3.0.23"
+  resolved "https://registry.yarnpkg.com/pubsweet-component-login/-/pubsweet-component-login-3.0.23.tgz#7795d4c3b201ff0de9e42b49e86a6181f5681b44"
+  integrity sha512-wwugPB5vTFWlYrVJzW69Pdr0hQtHJtSE0g4IGVkrJleQBCF3mkDc8G21qoXxhKv1gmh5Dx+awiLWWw57rLL2XQ==
   dependencies:
-    "@pubsweet/ui" "^12.3.0"
-    "@pubsweet/ui-toolkit" "^2.2.18"
+    "@pubsweet/ui" "^12.3.2"
+    "@pubsweet/ui-toolkit" "^2.2.20"
     formik "^1.3.0"
     prop-types "^15.5.10"
     react-router-dom "^5.0.0"
     recompose "^0.30.0"
     styled-components "^4.1.3"
 
-pubsweet-component-signup@^2.1.14:
-  version "2.1.15"
-  resolved "https://registry.yarnpkg.com/pubsweet-component-signup/-/pubsweet-component-signup-2.1.15.tgz#355c1d8781056e00052b7382a5d9cd043a37828c"
-  integrity sha512-6QOCFef0WYYfDsWNgsFxF6SeMJFBE6GiRKaKotLPhkXWqVf0wf2EHZ6clzYPr0nFDmFECbR6wRIgWYighlZcmg==
+pubsweet-component-signup@^2.1.17:
+  version "2.1.17"
+  resolved "https://registry.yarnpkg.com/pubsweet-component-signup/-/pubsweet-component-signup-2.1.17.tgz#397d4b018f55dcaa29fcd1ecb2ff9c9712cb2860"
+  integrity sha512-GO/KuEf+pSKpVJBrIATYk6G4h4IAlakdKPdpMqxv2wXVmUG6aLdYOls5OzyEy5hmA9HmIA6P70ceZDXcH22cAA==
   dependencies:
-    "@pubsweet/ui" "^12.3.0"
-    "@pubsweet/ui-toolkit" "^2.2.18"
+    "@pubsweet/ui" "^12.3.2"
+    "@pubsweet/ui-toolkit" "^2.2.20"
     formik "^1.3.0"
     recompose "^0.30.0"
 
-pubsweet-server@^13.8.1, pubsweet-server@^13.9.1:
-  version "13.9.1"
-  resolved "https://registry.yarnpkg.com/pubsweet-server/-/pubsweet-server-13.9.1.tgz#0ca2f626ea926806ca2536f981370c991b7db5ee"
-  integrity sha512-u0qz6YjK2zmU9jWDzXvyuKbq+muXzt4zbAejUIluy/F54rXcQdeDMHhajO9le1hylL8AWM/HDUkfS5dIhWEGqA==
+pubsweet-server@^13.9.3:
+  version "13.9.3"
+  resolved "https://registry.yarnpkg.com/pubsweet-server/-/pubsweet-server-13.9.3.tgz#7cab3cc23ca977a753e0fe65005acfa0ee705e15"
+  integrity sha512-ZIL/DeUzqOtafOVRDOxsMUPZFiIwr8lfPk2urCmiYm6EX7+glqjLvz/RprCCT7xK0tpswl4R7MF25u9/Dc+75A==
   dependencies:
-    "@pubsweet/db-manager" "^3.1.4"
-    "@pubsweet/errors" "^2.0.29"
-    "@pubsweet/logger" "^0.2.39"
-    "@pubsweet/models" "^0.3.4"
+    "@pubsweet/db-manager" "^3.1.6"
+    "@pubsweet/errors" "^2.0.31"
+    "@pubsweet/logger" "^0.2.41"
+    "@pubsweet/models" "^0.3.6"
     apollo-server-express "^2.4.8"
     authsome "^0.1.0"
     body-parser "^1.15.2"
@@ -16038,22 +16038,22 @@ pubsweet-server@^13.8.1, pubsweet-server@^13.9.1:
     passport-local "^1.0.0"
     pg "^7.4.1"
     pg-boss "^3.1.2"
-    pubsweet-sse "^1.0.33"
+    pubsweet-sse "^1.0.35"
     subscriptions-transport-ws "^0.9.12"
     waait "^1.0.2"
 
-pubsweet-sse@^1.0.33:
-  version "1.0.33"
-  resolved "https://registry.yarnpkg.com/pubsweet-sse/-/pubsweet-sse-1.0.33.tgz#b953da7c90295d48a58933356c2c2c073fd85c87"
-  integrity sha512-AQV/OGfrc7YjeB13Fv13AeYxseRmYMXDCTLCgx9WO4gJPPqj9a83KzDgatvnzsMinmeToKka7bmdqUZhigwyiw==
+pubsweet-sse@^1.0.35:
+  version "1.0.35"
+  resolved "https://registry.yarnpkg.com/pubsweet-sse/-/pubsweet-sse-1.0.35.tgz#a71190190a835ba13dde2de416265fc94913741f"
+  integrity sha512-xu30I5omuLlhVUqvTpxt+cQW+cSwNyYNc1n8Li17F/IgK9DTnRba3Xx2yAPIj4nLLTZOyBLevNnYQADWpjLwCQ==
 
-pubsweet@^5.1.4:
-  version "5.1.7"
-  resolved "https://registry.yarnpkg.com/pubsweet/-/pubsweet-5.1.7.tgz#abf6d7cbf935e09b1bbf396666bcc4c217dbd688"
-  integrity sha512-liWK9QuOnG8oUehSfIPB2jokKgswcx4gfj4UFAg4izcmjlCWLr9VVek9JwEgpXIOVTp3CKFQvtJFFrV+YZn5Og==
+pubsweet@^5.1.9:
+  version "5.1.9"
+  resolved "https://registry.yarnpkg.com/pubsweet/-/pubsweet-5.1.9.tgz#171ad92ff944f8d5f8827b215de1a0ea77a96c28"
+  integrity sha512-Fcbj9y7cHiH9V00nMnUgvsZzr01W0pch4NFwdj9MUTCnp5y71PMgUUakSFrUkfZgOk9q8hY2288mxtNjYCY0PA==
   dependencies:
-    "@pubsweet/db-manager" "^3.1.4"
-    "@pubsweet/logger" "^0.2.39"
+    "@pubsweet/db-manager" "^3.1.6"
+    "@pubsweet/logger" "^0.2.41"
     colors "^1.1.2"
     commander "^2.20.0"
     config "^3.0.1"
@@ -16064,7 +16064,7 @@ pubsweet@^5.1.4:
     lodash "^4.17.11"
     node-dev "^4.0.0"
     prompt flatiron/prompt#1c95d1d8d333b5fbc13fa5f0619f3dcf0d514f87
-    pubsweet-server "^13.9.1"
+    pubsweet-server "^13.9.3"
     webpack "^4.29.5"
     webpack-dev-middleware "^3.6.0"
     webpack-dev-server "^3.9.0"
