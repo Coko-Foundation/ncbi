@@ -33,6 +33,6 @@ describe('Ncbi Sign in  ', () => {
     cy.get('button[type="submit"]').click()
 
     cy.url().should('eq', `${Cypress.config().baseUrl}/login`)
-    cy.contains('Something went wrong')
+    cy.contains('Wrong username or password.')
   })
 })
