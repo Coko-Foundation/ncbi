@@ -2,15 +2,14 @@ const { user } = require('../support/credentials')
 /* eslint-disable no-undef */
 
 describe('Ncbi Register  ', () => {
-  before(() => {
-    cy.exec('node ./scripts/truncateDB.js')
-  })
-
   it('Loads sign-up page', () => {
     cy.visit('/signup')
     cy.contains('Sign up')
   })
 
+  before(() => {
+    cy.exec('node ./scripts/truncateDB.js')
+  })
   it('Creates a user', () => {
     cy.visit('/signup')
 
