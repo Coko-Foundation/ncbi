@@ -31,6 +31,7 @@ const routes = (
     <Switch>
       <Route component={Signup} exact path="/signup" />
       <Route component={Login} path="/login" />
+      <PrivateRoute component={() => <div>Welcome NCBI!</div>} exact path="/" />
       <PrivateRoute
         component={() => {
           const ctx = useModal({ component: HooksComponent })
@@ -49,7 +50,7 @@ const routes = (
           )
         }}
         exact
-        path="/"
+        path="/modals"
       />
       <PrivateRoute
         component={() => <div>Welcome test NCBI!</div>}
