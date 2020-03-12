@@ -15,6 +15,7 @@ class BookComponent extends BaseModel {
 
   static get relationMappings() {
     const { model: Book } = require('../book')
+    const { model: File } = require('../file')
     const { model: Division } = require('../division')
 
     return {
@@ -34,6 +35,14 @@ class BookComponent extends BaseModel {
         modelClass: Division,
         relation: Model.BelongsToOneRelation,
       },
+      files: {
+        join: {
+          from: 'BookCollection.id',
+          to: 'Book.collectionId',
+        },
+        modelClass: File,
+        relation: Model.HasManyRelation,
+      },
     }
   }
 
@@ -51,6 +60,10 @@ class BookComponent extends BaseModel {
         fileId: {
           format: 'uuid',
           type: ['string', 'null'],
+        },
+        metadata: {
+          default: {},
+          type: ['object'],
         },
       },
       required: ['bookId', 'divisionId'],

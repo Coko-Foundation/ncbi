@@ -38,6 +38,10 @@ class Book extends BaseModel {
           },
           type: 'array',
         },
+        metadata: {
+          default: {},
+          type: ['object'],
+        },
         organisationId: {
           format: 'uuid',
           type: ['string', 'null'],

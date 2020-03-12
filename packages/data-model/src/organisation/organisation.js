@@ -1,3 +1,4 @@
+/* eslint-disable global-require */
 const BaseModel = require('@pubsweet/base-model')
 
 const { Model } = require('objection')
@@ -28,8 +29,10 @@ class Organisation extends BaseModel {
   }
 
   static get relationMappings() {
-    // eslint-disable-next-line global-require
     const { model: Book } = require('../book') // avoid require loop
+    const {
+      models: [{ model: Team }],
+    } = require('@pubsweet/model-team')
 
     return {
       books: {
@@ -40,11 +43,26 @@ class Organisation extends BaseModel {
         modelClass: Book,
         relation: Model.HasManyRelation,
       },
+      teams: {
+        filter(builder) {
+          builder.where('objectType', 'Organisation')
+        },
+        join: {
+          from: 'organisations.id',
+          to: 'teams.object_id',
+        },
+        modelClass: Team,
+        relation: Model.HasManyRelation,
+      },
     }
   }
 
   getBooks() {
     return this.$query().joinEager('books')
+  }
+
+  getTeams() {
+    return this.$query().joinEager('teams')
   }
 }
 

@@ -10,9 +10,8 @@
       "error",
       {
         "devDependencies": [
-          ".storybook/**",
-          "src/stories/**",
-          "src/__test__/**"
+          "packages/ui/.storybook/**",
+          "packages/ui/src/stories/**"
         ]
       }
     ]

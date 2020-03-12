@@ -51,7 +51,8 @@
     "winston-daily-rotate-file": "^4.4.1",
     "xpub-with-context": "^0.2.0",
     "react-router-dom": "^5.1.2",
-    "history": "^4.10.1"
+    "history": "^4.10.1",
+    "ncbi-api": "^0.0.0"
   },
   "scripts": {
     "start:postgres": "docker-compose up postgres",

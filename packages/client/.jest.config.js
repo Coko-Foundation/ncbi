@@ -10,9 +10,15 @@ module.exports = {
   ],
   coverageDirectory: '<rootDir>/coverage',
   projects: [
+    // {
+    //   displayName: 'server model',
+    //   rootDir: '<rootDir>/../data-model/',
+    //   testEnvironment: 'node',
+    //   testRegex: 'src/*/.+test.jsx?$',
+    // },
     {
-      displayName: 'server',
-      rootDir: '<rootDir>/../data-model/',
+      displayName: 'server api',
+      rootDir: '<rootDir>/../api/',
       testEnvironment: 'node',
       testRegex: 'src/*/.+test.jsx?$',
     },

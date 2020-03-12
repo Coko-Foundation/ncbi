@@ -1,0 +1,58 @@
+/* eslint-disable no-return-await */
+const isEmpty = require('lodash/isEmpty')
+
+class SearchService {
+  constructor(Model, options = {}) {
+    this.skip = options.skip || 0
+    this.take = options.take || 20
+    this.filter = {}
+    this.sort = {}
+
+    this.query = Model.query()
+  }
+
+  // getCount() {
+  //   return 40
+  // }
+
+  get metadata() {
+    return {
+      skip: this.skip,
+      take: this.take,
+      total: 40,
+    }
+  }
+
+  whereClause() {
+    if (!isEmpty(this.filter)) {
+      this.query = this.query.where()
+    }
+    return this
+  }
+
+  limit() {
+    this.query = this.query.limit(this.take)
+    return this
+  }
+
+  offset() {
+    this.query = this.query.offset(this.skip)
+    return this
+  }
+
+  order() {
+    if (!isEmpty(this.sort)) {
+      this.query = this.query.orderBy('name', 'desc')
+    }
+    return this
+  }
+
+  async search() {
+    this.whereClause()
+      .offset()
+      .limit()
+      .order()
+    return await this.query
+  }
+}
+module.exports = SearchService

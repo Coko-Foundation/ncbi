@@ -12,6 +12,7 @@ create table books (
 
   -- own
   status text,
-  title text
+  title text,
+  metadata jsonb
   
 );

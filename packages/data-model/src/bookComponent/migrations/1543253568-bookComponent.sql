@@ -9,20 +9,10 @@ create table book_component (
   deleted boolean default false,
 
   -- foreign
-  book_id uuid not null references book,
-  division_id uuid not null references division,
+  book_id uuid not null references books,
+  division_id uuid not null references divisions,
 
   -- own
   archived boolean default false,
-  component_type text,
-  pagination jsonb not null,
-  reference_id uuid not null,
-  
-  -- own -> counters
-  equation_counter int,
-  figure_counter int,
-  note_counter int,
-  page_counter int,
-  table_counter int,
-  word_counter int
+  metadata jsonb
 );

@@ -24,7 +24,11 @@ const mailTransport = mailgun({
 module.exports = {
   authsome: {
     mode: path.join(__dirname, 'authsome.js'),
-    teams: {},
+    teams: {
+      adminOrganisation: {
+        name: 'Admin Organisation',
+      },
+    },
   },
   mailer: {
     from: '',
