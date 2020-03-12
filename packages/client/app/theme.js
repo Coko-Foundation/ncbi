@@ -14,6 +14,7 @@ const activeTab = css`
 `
 
 const Tab = css`
+  color: red;
   border-color: ${th('colorPrimary')};
   border-right: 0;
   border-top: 0;
@@ -24,7 +25,9 @@ const Tab = css`
   user-select: none;
 
   /* stylelint-disable-next-line order/properties-alphabetical-order, order/order */
-  ${props => props.active && activeTab};
+  ${props => props.active && activeTab}
+
+  ${cokoTheme.cssOverrides.ui.Tab};
 `
 
 const Button = css`
@@ -45,4 +48,5 @@ const edits = {
 }
 
 const editedTheme = merge(cokoTheme, edits)
+
 export default editedTheme

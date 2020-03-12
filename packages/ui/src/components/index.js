@@ -4,3 +4,12 @@ export { default as Section } from './Section'
 export { default as SectionItem } from './SectionItem'
 export { default as Paginator } from './Datatable/Paginator'
 export { default as Datatable } from './Datatable/Table'
+export { default as ActionBar } from './ActionBar'
+
+export { default as Modal } from './Modal/Modal'
+export { default as ModalHeader } from './Modal/ModalHeader'
+export { default as ModalFooter } from './Modal/ModalFooter'
+export { default as ModalBody } from './Modal/ModalBody'
+
+export { default as Confirm } from './Confirm'
+export { default as Information } from './Information'

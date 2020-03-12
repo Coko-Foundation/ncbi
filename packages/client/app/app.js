@@ -5,7 +5,6 @@ import { hot } from 'react-hot-loader'
 import { Root } from 'pubsweet-client'
 import { createBrowserHistory } from 'history'
 import theme from '@pubsweet/coko-theme'
-import { ModalProvider } from '@pubsweet/ui/src/molecules/modal'
 
 import routes from './routes'
 
@@ -14,9 +13,7 @@ const history = createBrowserHistory()
 const rootEl = document.getElementById('root')
 
 ReactDOM.render(
-  <ModalProvider>
-    <Root history={history} routes={routes} theme={theme} />
-  </ModalProvider>,
+  <Root history={history} routes={routes} theme={theme} />,
   rootEl,
 )
 
