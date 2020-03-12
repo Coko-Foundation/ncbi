@@ -1,4 +1,9 @@
+/* eslint-disable no-return-await */
 const path = require('path')
+const {
+  models: [{ model: Team }],
+} = require('@pubsweet/model-team')
+const { OrganisationService } = require('ncbi-data-services')
 
 const pathToComponent = path.resolve(__dirname, '..', 'organisation')
 const pathToBook = path.resolve(__dirname, '..', '..', 'book')
@@ -15,7 +20,9 @@ const Organisation = require('../organisation')
 
 const { model: Book } = require('../../book')
 
-const dbCleaner = require('../../helpers/ db_cleaner')
+const { model: User } = require('@pubsweet/model-user')
+
+const dbCleaner = require('../../helpers/db_cleaner')
 
 describe('Organisation', () => {
   beforeEach(async () => {
@@ -106,5 +113,43 @@ describe('Organisation', () => {
     books.forEach(book => {
       expect(book.title).toEqual(book1.title)
     })
+  })
+
+  it('can get users of organisation', async () => {
+    const user = await new User({
+      email: 'some@example.com',
+      username: 'test1',
+    }).save()
+
+    const otherUser = await new User({
+      email: 'some1@example.com',
+      username: 'test2',
+    }).save()
+
+    const members = [{ user: { id: user.id } }, { user: { id: otherUser.id } }]
+
+    const { id } = await new Organisation({ name: 'Test' }).save()
+    await new Organisation({ name: 'other Test' }).save()
+
+    await Team.query().upsertGraphAndFetch(
+      {
+        members,
+        name: 'Organisation Admin',
+        objectId: id,
+        objectType: 'Organisation',
+        role: 'OrganisationAdmin',
+      },
+      {
+        relate: true,
+        unrelate: true,
+      },
+    )
+
+    // const organisationService = new OrganisationService({ id })
+    // const users = await organisationService.getUsers()
+
+    // members.forEach(mem => {
+    //   expect(users.map(u => u.userId)).toContain(mem.user.id)
+    // })
   })
 })

@@ -1,0 +1,38 @@
+type Organisation {
+  id: ID!
+  name: String!
+  email: String!
+  teams: [Team]!
+}
+
+input OrganisationInput {
+  skip: ID!
+  take: ID!
+  search: SearchInput
+  sort: SortInput
+}
+
+input CreateUpdateOrganisationInput {
+  name: String!
+  email: String!
+  users: [ID]
+}
+
+type OrganisationOutput {
+  metadata: MetadataOutput!
+  results: [Organisation]
+}
+
+extend type Query {
+  getOrganisations(input: OrganisationInput): OrganisationOutput!
+  getOrganisation(id: ID): Organisation!
+}
+
+extend type Mutation {
+  createOrganisation(input: CreateUpdateOrganisationInput!): Organisation!
+  updateOrganisation(
+    id: ID
+    input: CreateUpdateOrganisationInput!
+  ): Organisation!
+  deleteOrganisation(id: ID): Organisation
+}

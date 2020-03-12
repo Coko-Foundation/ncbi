@@ -1,0 +1,32 @@
+input SortInput {
+  field: [String]!
+  direction: String
+}
+
+input SearchInput {
+  conjunction: String!
+  criteria: [SearchCriteria]!
+}
+
+input SearchCriteria {
+  field: String!
+  operator: OperatorInput!
+}
+
+input OperatorInput {
+  ne: String
+  eq: String
+  le: String
+  lt: String
+  ge: String
+  gt: String
+  contains: String
+  notContains: String
+  beginsWith: String
+}
+
+type MetadataOutput {
+  total: String!
+  skip: String!
+  take: String!
+}
