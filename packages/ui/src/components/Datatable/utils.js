@@ -1,3 +1,4 @@
+/* eslint-disable react/prop-types */
 /* eslint-disable react/react-in-jsx-scope */
 import React from 'react'
 
@@ -12,12 +13,22 @@ export const getRows = (page, filter = '', status = '') =>
     variables: {},
   })
 
-// eslint-disable-next-line react/prop-types
 export const CountCell = ({ cellData }) => (
   <div>
     <Icon color="green" name="mail">
       user
     </Icon>
     {cellData}
+  </div>
+)
+
+export const Actions = ({ cellData }) => (
+  <div>
+    <Icon color="grey" name="edit" recordId={cellData}>
+      edit
+    </Icon>
+    <Icon color="grey" name="delete" recordId={cellData}>
+      trash
+    </Icon>
   </div>
 )
