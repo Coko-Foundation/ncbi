@@ -1,5 +1,6 @@
+/* eslint-disable react/prop-types */
 import React from 'react'
-import { Table, AutoSizer } from 'react-virtualized'
+import { Table, AutoSizer, ColumnSizer } from 'react-virtualized'
 import styled from 'styled-components'
 import 'react-virtualized/styles.css'
 
@@ -10,6 +11,7 @@ const TableWrapper = styled.div`
     background-color: ${th('colorBackground')};
     color: ${th('colorText')};
     font-family: ${th('fontReading')};
+    display: 'flex';
   }
 
   .ReactVirtualized__Table__Grid {
@@ -38,17 +40,71 @@ const TableWrapper = styled.div`
   }
 `
 
-// eslint-disable-next-line react/prop-types
-const VirtualizedTable = ({ rows, registerChild, ...props }) => (
+const TableContainer = styled.div`
+  margin-top: 15px;
+  border: 1px solid #e0e0e0;
+  .ReactVirtualized__Table__headerColumn,
+  .ReactVirtualized__Table__rowColumn {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    padding: 0 0.5em;
+  }
+  .ReactVirtualized__Table__rowColumn {
+    border-left: none;
+  }
+
+  .noCells {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1em;
+    color: #bdbdbd;
+  }
+`
+
+const VirtualizedTable = ({
+  rows,
+  registerChild,
+  columnCount,
+  columnMaxWidth,
+  columnMinWidth,
+  ...props
+}) => (
   <TableWrapper>
     <AutoSizer disableHeight>
       {({ width }) => (
-        <Table
-          ref={registerChild}
-          rowGetter={({ index }) => rows[index]}
+        <ColumnSizer
+          columnCount={columnCount}
+          columnMaxWidth={columnMaxWidth}
+          columnMinWidth={columnMinWidth}
+          key="GridColumnSizer"
           width={width}
-          {...props}
-        />
+        >
+          {({ adjustedWidth, columnWidth }) => (
+            <TableContainer
+              style={{
+                height: 50,
+                width: adjustedWidth,
+              }}
+            >
+              <Table
+                ref={registerChild}
+                rowGetter={({ index }) => rows[index]}
+                width={width}
+                {...props}
+              />
+            </TableContainer>
+          )}
+        </ColumnSizer>
       )}
     </AutoSizer>
   </TableWrapper>

@@ -19,7 +19,7 @@ class SearchService {
     return {
       skip: this.skip,
       take: this.take,
-      total: 40,
+      total: 2,
     }
   }
 

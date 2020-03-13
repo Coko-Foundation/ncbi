@@ -20,7 +20,7 @@ input CreateUpdateOrganisationInput {
 
 type OrganisationOutput {
   metadata: MetadataOutput!
-  results: [Organisation]
+  results: [Organisation!]
 }
 
 extend type Query {
