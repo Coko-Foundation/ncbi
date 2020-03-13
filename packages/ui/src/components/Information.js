@@ -2,7 +2,7 @@
 import React from 'react'
 import styled from 'styled-components'
 import PropTypes from 'prop-types'
-import { th } from '@pubsweet/ui-toolkit'
+// import { th } from '@pubsweet/ui-toolkit'
 import { Button, Icon } from '@pubsweet/ui'
 
 import { Modal, ModalBody, ModalHeader, ModalFooter } from '../index'
