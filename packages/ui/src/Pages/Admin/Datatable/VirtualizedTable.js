@@ -1,6 +1,6 @@
 /* eslint-disable react/prop-types */
 import React from 'react'
-import { Table, AutoSizer, ColumnSizer } from 'react-virtualized'
+import { Table, AutoSizer } from 'react-virtualized'
 import styled from 'styled-components'
 import 'react-virtualized/styles.css'
 
@@ -25,10 +25,12 @@ const TableWrapper = styled.div`
 
   .ReactVirtualized__Table__headerRow {
     /* border: 1px solid gray; */
+    width: 100%;
   }
 
   .ReactVirtualized__Table__row {
     border-bottom: 1px solid #eee;
+    width: 100%;
   }
 
   .ReactVirtualized__Table__rowColumn {
@@ -71,40 +73,18 @@ const TableContainer = styled.div`
   }
 `
 
-const VirtualizedTable = ({
-  rows,
-  registerChild,
-  columnCount,
-  columnMaxWidth,
-  columnMinWidth,
-  ...props
-}) => (
+const VirtualizedTable = ({ rows, registerChild, ...props }) => (
   <TableWrapper>
     <AutoSizer disableHeight>
       {({ width }) => (
-        <ColumnSizer
-          columnCount={columnCount}
-          columnMaxWidth={columnMaxWidth}
-          columnMinWidth={columnMinWidth}
-          key="GridColumnSizer"
-          width={width}
-        >
-          {({ adjustedWidth, columnWidth }) => (
-            <TableContainer
-              style={{
-                height: 50,
-                width: adjustedWidth,
-              }}
-            >
-              <Table
-                ref={registerChild}
-                rowGetter={({ index }) => rows[index]}
-                width={width}
-                {...props}
-              />
-            </TableContainer>
-          )}
-        </ColumnSizer>
+        <TableContainer>
+          <Table
+            ref={registerChild}
+            rowGetter={({ index }) => rows[index]}
+            width={width - 2}
+            {...props}
+          />
+        </TableContainer>
       )}
     </AutoSizer>
   </TableWrapper>

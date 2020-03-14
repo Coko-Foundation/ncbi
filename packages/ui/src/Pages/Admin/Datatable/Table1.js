@@ -14,7 +14,7 @@ import PropTypes, { object } from 'prop-types'
 import { useModal } from '@pubsweet/ui/src/molecules/modal'
 import styled from 'styled-components'
 import VirtualizedTable from './VirtualizedTable'
-import Paginator from './Paginator'
+// import Paginator from './Paginator'
 import { getRows } from './utils'
 import { ActionBar, Confirm, Information } from '../../../components'
 

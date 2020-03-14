@@ -5,146 +5,58 @@
 /* eslint-disable jsx-a11y/label-has-for */
 import React, { useEffect, useState } from 'react'
 import { useLazyQuery } from '@apollo/react-hooks'
-import { Column, InfiniteLoader, SortDirection } from 'react-virtualized'
-import {
-  Checkbox as UICheckbox,
-  Icon as UIIcon,
-  IconButton,
-} from '@pubsweet/ui'
+import { InfiniteLoader, SortDirection } from 'react-virtualized'
 import _ from 'lodash'
-import PropTypes, { object } from 'prop-types'
 
-import { useModal } from '@pubsweet/ui/src/molecules/modal'
 import styled from 'styled-components'
-import VirtualizedTable from './VirtualizedTable'
-import Paginator from './Paginator'
-import { getRows, calculateColumnProps } from './utils'
-import { ActionBar, Confirm, Information } from '../../..'
+
+import DataTable from './DataTable'
+import Pagination from './Pagination'
 
 const Root = styled.div`
   display: flex;
+  flex: auto;
   flex-direction: column;
-`
-
-const Checkbox = styled(UICheckbox)`
-  padding-left: 1px;
-`
-const CheckboxHead = styled.div`
-  padding-bottom: 7px;
-`
-
-// eslint-disable-next-line react/prop-types
-const DeleteInformation = ({ hideModal }) => (
-  <Information
-    hideModal={hideModal}
-    title="Select at least one record to delete "
-    type="warning"
-  />
-)
-
-// eslint-disable-next-line react/prop-types
-const DeleteConfirmation = ({ hideModal }) => {
-  const customLogic = () => {
-    hideModal()
+  .current-page {
+    font-size: 1.5rem;
+    vertical-align: middle;
   }
-  return (
-    <Confirm
-      confirmAction={customLogic}
-      description="This action can't be reversed"
-      hideModal={hideModal}
-      title="Are you sure you want to delete these organizations? "
-    />
-  )
-}
+`
 
-const DeleteIcon = ({ data }) => {
-  const ctx = useModal({ component: DeleteConfirmation })
-  const ctxInfo = useModal({ component: DeleteInformation })
-
-  return (
-    <IconButton
-      color="#fff"
-      icon="trash"
-      onClick={e => {
-        data.filter(x => x.checked).length
-          ? ctx.showModal(e)
-          : ctxInfo.showModal(e)
-      }}
-      primary
-    />
-  )
-}
-
-DeleteIcon.propTypes = {
-  data: PropTypes.arrayOf(object),
-}
-
-DeleteIcon.defaultProps = {
-  data: [],
-}
-
-const sortList = ({ loadedData, sortBy, sortDirection }) => {
-  const newList = _.sortBy(loadedData, [sortBy])
-  if (sortDirection === SortDirection.DESC) {
-    return newList.reverse()
-  }
-  return newList
-}
-
-const handlePageChange = async page => {
-  const res = await getRows(
-    page,
-    this.state.filterGenderValue,
-    this.state.filterStatusValue,
-  )
-
-  const data = res.data.data.characters.results.map(obj => {
-    obj.checked = this.state.checkAll
-    return obj
-  })
-
-  this.setState(() => ({
-    count: res.data.data.characters.info.count,
-    loadedData: data,
-    page,
-    pages: res.data.data.characters.info.pages,
-  }))
-}
-
-const itemsList = data => [<DeleteIcon data={data} />]
-
-const OrganizationTable = ({ query, columns }) => {
+const Table = ({ query, columns, infinityScroll, target, perPage }) => {
   const [state, setState] = useState({
     checkAll: false,
     count: 0,
-    filterGenderValue: '',
-    filterStatusValue: '',
     loadedData: [],
     page: 1,
-    pages: 0,
-    perPage: 20,
+    perPage,
     sortBy: 'name',
     sortDirection: SortDirection.ASC,
   })
 
-  const [getData, { called, loading, data }] = useLazyQuery(
-    query.GET_ORGANISATIONS,
-    {
-      onCompleted: res => {
-        setState({
-          ...state,
-          count: res.getOrganisations.metadata.total,
-          loadedData: state.loadedData.concat(res.getOrganisations.results),
-        })
-      },
-      variables: {
-        input: { skip: 0, take: 20 },
-      },
+  const [getData] = useLazyQuery(query, {
+    onCompleted: res => {
+      const root = _.get(res, target)
+      root.results.map(obj => {
+        obj.checked = state.checkAll
+        return obj
+      })
+      setState({
+        ...state,
+        count: root.metadata.total,
+        loadedData: infinityScroll
+          ? state.loadedData.concat(root.results)
+          : root.results,
+      })
     },
-  )
+  })
 
   useEffect(() => {
-    getData()
+    getData({
+      variables: {
+        input: { skip: 0, take: state.perPage },
+      },
+    })
   }, [])
 
   const handleRowsScroll = ({ stopIndex }) => {
@@ -157,68 +69,84 @@ const OrganizationTable = ({ query, columns }) => {
 
   const headerHeight = 40
   const rowHeight = 40
-  const height = rowHeight * state.perPage + headerHeight - 5 * rowHeight
-
-  if (state.loadedData.length === 0 || loading) return null
+  const height =
+    rowHeight * state.perPage +
+    headerHeight -
+    (infinityScroll ? 5 * rowHeight : 0)
 
   return (
     <Root>
-      <InfiniteLoader
-        isRowLoaded={({ index }) => !!state.loadedData[index]}
-        loadMoreRows={({ startIndex, stopIndex }) => {
-          debugger
-          // loadMoreRows({ startIndex, stopIndex })
-        }}
-        rowCount={state.count}
-        threshold={4}
-      >
-        {({ onRowsRendered, registerChild }) => (
-          <VirtualizedTable
-            headerHeight={headerHeight}
-            height={height}
-            onRowsRendered={props => {
-              handleRowsScroll(props)
-              onRowsRendered(props)
-            }}
-            registerChild={registerChild}
-            rowCount={state.loadedData.length}
-            rowGetter={({ index }) => state.loadedData[index]}
-            rowHeight={rowHeight}
-            rows={state.loadedData}
-            scrollToAlignment="start"
-            // eslint-disable-next-line no-shadow
-            sort={({ sortBy, sortDirection }) => {
-              // todo : here we should make the call with request parameters for sorting
-              const sortedRows = sortList({
-                loadedData: state.loadedData,
-                sortBy,
-                sortDirection,
+      {infinityScroll && (
+        <InfiniteLoader
+          isRowLoaded={({ index }) => !!state.loadedData[index]}
+          loadMoreRows={({ startIndex, stopIndex }) => {
+            const take = stopIndex - startIndex
+            return getData({
+              variables: {
+                input: { skip: startIndex, take },
+              },
+            })
+          }}
+          rowCount={state.count}
+          threshold={4}
+        >
+          {({ onRowsRendered, registerChild }) => (
+            <DataTable
+              columns={columns}
+              headerHeight={headerHeight}
+              height={height}
+              onRowsRendered={props => {
+                // console.log(props, ' rows renderd')
+                handleRowsScroll(props)
+                onRowsRendered(props)
+              }}
+              registerChild={registerChild}
+              rowCount={state.loadedData.length}
+              rowGetter={({ index }) => state.loadedData[index]}
+              rowHeight={rowHeight}
+              rows={state.loadedData}
+              setState={setState} // should use context to pass state to other components
+              state={state} // should use context to pass state to other components
+            />
+          )}
+        </InfiniteLoader>
+      )}
+      {!infinityScroll && [
+        <DataTable
+          columns={columns}
+          headerHeight={headerHeight}
+          height={height}
+          onRowsRendered={props => {
+            handleRowsScroll(props)
+          }}
+          rowCount={state.loadedData.length}
+          rowGetter={({ index }) => state.loadedData[index]}
+          rowHeight={rowHeight}
+          rows={state.loadedData}
+          setState={setState} // should use context to pass state to other components
+          state={state} // should use context to pass state to other components
+        />,
+        state.loadedData.length > 0 ? (
+          <Pagination
+            onPageChanged={data => {
+              const { currentPage } = data
+              getData({
+                variables: {
+                  input: {
+                    skip: state.perPage * currentPage - state.perPage,
+                    take: state.perPage,
+                  },
+                },
               })
-              setState({
-                ...state,
-                loadedData: sortedRows,
-                sortBy,
-                sortDirection,
-              })
             }}
-            sortBy={state.sortBy}
-            sortDirection={state.sortDirection}
-          >
-            {columns.map(column => (
-              <Column {...calculateColumnProps(state, setState, column)} />
-            ))}
-          </VirtualizedTable>
-        )}
-      </InfiniteLoader>
-      <Paginator
-        currentPage={state.page}
-        onPageChange={handlePageChange}
-        pageCount={state.pages}
-        showStart
-      />
-      <ActionBar rightListItems={itemsList()} />
+            pageLimit={parseInt(state.perPage, 10)}
+            pageNeighbours={1}
+            totalRecords={parseInt(state.count, 10)}
+          />
+        ) : null,
+      ]}
     </Root>
   )
 }
 
-export default OrganizationTable
+export default Table

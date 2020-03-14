@@ -10,7 +10,7 @@ const CheckboxHead = styled.div`
   padding-bottom: 7px;
 `
 
-const headerRendererCheck = (state, setState) => props => (
+const headerRendererCheck = (state, setState, columnProps) => props => (
   <CheckboxHead>
     <Checkbox
       checked={state.checkAll || false}
@@ -21,7 +21,7 @@ const headerRendererCheck = (state, setState) => props => (
           obj.checked = event.target.checked
           return obj
         })
-
+        columnProps.checkBoxFn(event.target.checked)
         return setState({
           ...state,
           checkAll: event.target.checked,
@@ -32,7 +32,7 @@ const headerRendererCheck = (state, setState) => props => (
   </CheckboxHead>
 )
 
-const cellRendererCheck = (state, setState) => ({ cellData }) => {
+const cellRendererCheck = (state, setState, columnProps) => ({ cellData }) => {
   const index = state.loadedData.findIndex(item => item.id === cellData)
 
   return (
@@ -42,7 +42,8 @@ const cellRendererCheck = (state, setState) => ({ cellData }) => {
       onChange={event => {
         const prevState = state.loadedData
         prevState[index].checked = event.target.checked
-        return setState({ loadedData: prevState, ...state })
+        columnProps.checkBoxFn(prevState[index])
+        return setState({ ...state, loadedData: prevState })
       }}
       recodId={cellData}
     />

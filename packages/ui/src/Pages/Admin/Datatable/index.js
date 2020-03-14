@@ -1,2 +1,2 @@
-export { default as OrganizationTable } from './Table'
-export { default as Pagintor } from './Paginator'
+/* eslint-disable import/prefer-default-export */
+export { default as Table } from './Table'

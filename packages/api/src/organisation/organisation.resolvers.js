@@ -3,7 +3,8 @@ const { OrganisationService, SearchService } = require('ncbi-data-services')
 const { model: Organisation } = require('ncbi-data-model/src/organisation')
 
 const getOrganisations = async (_, args, ctx) => {
-  const searchedOrganisations = new SearchService(Organisation)
+  const { input } = args
+  const searchedOrganisations = new SearchService(Organisation, input)
   const results = await searchedOrganisations.search()
 
   return {

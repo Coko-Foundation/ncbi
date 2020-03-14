@@ -11,15 +11,11 @@ class SearchService {
     this.query = Model.query()
   }
 
-  // getCount() {
-  //   return 40
-  // }
-
   get metadata() {
     return {
       skip: this.skip,
       take: this.take,
-      total: 2,
+      total: this.total,
     }
   }
 
@@ -48,6 +44,7 @@ class SearchService {
   }
 
   async search() {
+    this.total = (await this.query).length
     this.whereClause()
       .offset()
       .limit()
