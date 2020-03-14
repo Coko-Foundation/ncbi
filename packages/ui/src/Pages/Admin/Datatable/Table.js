@@ -19,7 +19,7 @@ import styled from 'styled-components'
 import VirtualizedTable from './VirtualizedTable'
 import Paginator from './Paginator'
 import { getRows, calculateColumnProps } from './utils'
-import { ActionBar, Confirm, Information } from '../../../components'
+import { ActionBar, Confirm, Information } from '../../..'
 
 const Root = styled.div`
   display: flex;
