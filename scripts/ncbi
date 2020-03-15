@@ -1,0 +1,82 @@
+#!/bin/bash
+#set -x
+shopt -s globasciiranges
+
+dir="node_modules"
+
+startApp () {
+  if [ "$(ls -A $dir)" ]; then
+
+    npx wait-for-it $WAIT_POSTGRES_PORT --strict --timeout=$WAIT_POSTGRES_TIMEOUT -- npx pubsweet migrate 
+    if test -f ./scripts/seeds; then
+      node ./scripts/seeds
+    fi
+    npx pubsweet server
+  else
+    fail "You have not installed dependencies. Please run script with --install"
+  fi
+}
+
+configureDatabase () {
+  node ./scripts/createDatabase
+  if [ $? != 0 ]; then                   
+    echo "Failed to create Database."
+    echo "trying to create user and password..."
+    
+    sudo -u postgres bash -c "psql -c \"CREATE DATABASE $POSTGRES_DB;\""
+    echo "Database $POSTGRES_DB Created"
+    sudo -u postgres bash -c "psql -c \"CREATE USER $POSTGRES_USER WITH ENCRYPTED PASSWORD '$POSTGRES_PASSWORD';\""
+    echo "User $POSTGRES_USER Created"
+    sudo -u postgres bash -c "psql -c \"GRANT ALL PRIVILEGES ON DATABASE $POSTGRES_DB TO $POSTGRES_USER;\""
+  fi
+}
+
+export_enviromental_variables () {
+  set -o allexport
+  source ./.env
+  set +o allexport
+}
+
+function fail {
+    printf '%s\n' "$1" >&2
+    exit "${2-1}"
+}
+
+export_enviromental_variables
+
+while test $# -gt 0; do
+  case "$1" in
+    -h|--help)
+      echo "$package - attempt to capture frames"
+      echo " "
+      echo "$package [options] application [arguments]"
+      echo " "
+      echo "options:"
+      echo "-h, --help                show brief help"
+      echo "-i, --install             install & start app"
+      echo "-s, --start               start the application"
+      exit 0
+      ;;
+    -i|--install)
+      if test $# -gt 0; then
+        [[ -z "${HTTP_PROXY}" ]] && yarn install || env -u $HTTP_PROXY yarn install
+        node_modules/.bin/wait-for-it $WAIT_POSTGRES_PORT --timeout=1 
+        if [ "$?" != 0 ]; then
+          fail "Database service is not running."
+        fi
+        configureDatabase
+        startApp
+      fi
+      shift
+      ;;
+    -s|--start)
+      if test $# -gt 0; then
+        startApp
+      fi
+      shift
+      ;;
+    *)
+      break
+      ;;
+  esac
+done
