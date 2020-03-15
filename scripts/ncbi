@@ -23,10 +23,10 @@ configureDatabase () {
     echo "Failed to create Database."
     echo "trying to create user and password..."
     
-    sudo -u postgres bash -c "psql -c \"CREATE DATABASE $POSTGRES_DB;\""
-    echo "Database $POSTGRES_DB Created"
     sudo -u postgres bash -c "psql -c \"CREATE USER $POSTGRES_USER WITH ENCRYPTED PASSWORD '$POSTGRES_PASSWORD';\""
     echo "User $POSTGRES_USER Created"
+    sudo -u postgres bash -c "psql -c \"CREATE DATABASE $POSTGRES_DB OWNER=$POSTGRES_USER TEMPLATE=template1;\""
+    echo "Database $POSTGRES_DB Created"
     sudo -u postgres bash -c "psql -c \"GRANT ALL PRIVILEGES ON DATABASE $POSTGRES_DB TO $POSTGRES_USER;\""
   fi
 }
