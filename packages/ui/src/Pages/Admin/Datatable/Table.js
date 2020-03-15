@@ -96,7 +96,6 @@ const Table = ({ query, columns, infinityScroll, target, perPage }) => {
               headerHeight={headerHeight}
               height={height}
               onRowsRendered={props => {
-                // console.log(props, ' rows renderd')
                 handleRowsScroll(props)
                 onRowsRendered(props)
               }}
