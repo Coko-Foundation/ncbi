@@ -2654,7 +2654,7 @@
     objection "^1.5.3"
     uuid "^3.3.2"
 
-"@pubsweet/coko-theme@^5.1.18", "@pubsweet/coko-theme@^5.1.23":
+"@pubsweet/coko-theme@^5.1.23":
   version "5.1.23"
   resolved "https://registry.yarnpkg.com/@pubsweet/coko-theme/-/coko-theme-5.1.23.tgz#d2098089ddcb7abfc79fb1dd7f1422d1708028b7"
   integrity sha512-AP5wtDGY4QWOt4AHslMn0FiXEfJ5jszuQs945vANiH3IeKM69Pz4nxJLNjaNSMpSNP/P70RRjAJGU1YwSWeVFQ==
