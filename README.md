@@ -39,17 +39,16 @@ git clone https://gitlab.coko.foundation/ncbi/ncbi.git ncbi
 In the packages/client folder there is a sample environmental variable file .env.example. First thing is to copy that file with filename .env inside .env file there are environmental variables that can change according you setup.
 
 ```
-PubSweet_SECRET=dev_secret
-POSTGRES_USER=dev                                                   # Postgres user
-POSTGRES_PASSWORD=secretpassword                                    # Postgres password
-POSTGRES_HOST=postgres                                              # Postgres Host
-POSTGRES_DB=ncbi_dev                                                # Postgres database name
-POSTGRES_PORT=5432                                                  # Postgres port inside docker
+PUBSWEET_SECRET=dev_secret
+POSTGRES_USER=dev                                                   # postgres user
+POSTGRES_PASSWORD=secretpassword                                    # postgres password
+POSTGRES_HOST=postgres                                              # postgres Host
+POSTGRES_DB=ncbi_dev                                                # postgres database name
+POSTGRES_PORT=5432                                                  # postgres port inside docker
 DATABASE_URL=postgres://dev:secretpassword@postgres:5432/ncbi_dev   # connection string of ncbi application
 WAIT_POSTGRES_PORT=postgres:5432                                    # connection host:port of Postgres
 WAIT_POSTGRES_TIMEOUT=300
 HTTP_PROXY=                                                         # for yarn install proxy network
-SERVER_HOST=localhost
 DEV_SERVER_PORT=3020
 MAILER_USER=xpub@sandbox9af3d5dc64334deca9759efe7056d6b3.mailgun.org
 MAILER_PASSWORD=xpubpass
@@ -103,24 +102,7 @@ If you don't want to use docker and you prefer a more traditional way of working
 
 **install dependencies**
 
-```
-yarn install:ncbi
-```
-
-the above command will install all dependencies of the app and will start the PubSweet server. Requires first to have a Postgres instance installed and running. Also will check if a database exists with the name set in the .env file. In case database doesn't exist will try to create user, password and the specified database in the .env file. The relevant variables inside .env are :
-
-```
-HTTP_PROXY=                                                         # for yarn install proxy network
-POSTGRES_USER=dev                                                   # Postgres user
-POSTGRES_PASSWORD=secretpassword                                    # Postgres password
-POSTGRES_HOST=postgres                                              # Postgres Host
-POSTGRES_DB=ncbi_dev                                                # Postgres database name
-POSTGRES_PORT=5432
-```
-
-It requires admin credentials for the database in order to create user, password and database.
-
-There is also an HTTP_PROXY variable in the .env file which allows to install dependencies with yarn proxy.
+the above command will install all dependencies of the app and it will create database and user for you if you have not using the variables from the .env file, also will start the pubsweet server. Requires first to have a postgres instance installed and running.
 
 **start application**
 
