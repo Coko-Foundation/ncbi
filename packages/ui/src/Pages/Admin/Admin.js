@@ -1,9 +1,10 @@
+/* eslint-disable sort-keys */
 import React, { useMemo, useState } from 'react'
 import { useMutation } from '@apollo/react-hooks'
 import styled from 'styled-components'
 import { override, th } from '@pubsweet/ui-toolkit'
 import { useModal } from '@pubsweet/ui/src/molecules/modal'
-import { IconButton } from '@pubsweet/ui'
+import { IconButton, Menu } from '@pubsweet/ui'
 import { getOperationName } from 'apollo-utilities'
 import query from './graphql'
 import { Table } from './Datatable'
@@ -47,8 +48,8 @@ const updateCache = (cache, { data }) => {
 
 // eslint-disable-next-line no-unused-vars
 const options = [
-  { value: false, label: 'Pending' },
-  { value: true, label: 'Signed' },
+  { label: 'Pending', value: false },
+  { label: 'Signed', value: true },
 ]
 
 const AdminPage = () => {
@@ -122,7 +123,23 @@ const AdminPage = () => {
     () => CreateOrganisation(createOrg),
     [],
   )
-
+  const updateOrganisations = value => {
+    // console.log(value)
+    selectedRows.forEach(item =>
+      updateOrg({
+        variables: {
+          input: [
+            {
+              id: item.id,
+              name: item.name,
+              email: item.email,
+              agreement: value,
+            },
+          ],
+        },
+      }),
+    )
+  }
   // updateOrg({ variables: { input: { id: 5, agreement: true } } })
 
   const ctx = useModal({ component: CreateOrganisationModal })
@@ -149,6 +166,11 @@ const AdminPage = () => {
       />
       <ActionBar
         rightItems={[
+          <Menu
+            onChange={value => updateOrganisations(value)}
+            options={options}
+            placeholder="select agreement status"
+          />,
           <IconButton icon="trash" onClick={deleteOrganisations} primary />,
         ]}
       />

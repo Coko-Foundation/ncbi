@@ -13,11 +13,12 @@ const CREATE_ORGANISATION = gql`
 `
 
 const UPDATE_ORGANISATION = gql`
-  mutation($id: ID, $input: UpdateOrganisationInput!) {
-    updateOrganisation(id: $id, input: $input) {
+  mutation($input: [UpdateOrganisationInput]!) {
+    updateOrganisation(input: $input) {
       id
       name
       email
+      agreement
     }
   }
 `

@@ -1,7 +1,7 @@
 /* eslint-disable no-return-await */
 
-const pickBy = require('lodash/pickBy')
-const identity = require('lodash/identity')
+const omitBy = require('lodash/omit')
+const isNull = require('lodash/isNull')
 const { OrganisationService, SearchService } = require('ncbi-data-services')
 const { model: Organisation } = require('ncbi-data-model/src/organisation')
 
@@ -42,7 +42,7 @@ const updateOrganisation = async (_, args, ctx) => {
       const updateOrg = await Organisation.query().findById(organisation.id)
 
       Object.assign(updateOrg, organisation)
-      await new Organisation(pickBy(updateOrg, identity)).saveGraph()
+      await new Organisation(omitBy(updateOrg, isNull)).saveGraph()
       return organisation.id
     }),
   )
