@@ -1,7 +1,7 @@
 import gql from 'graphql-tag'
 
 export default {
-    currentUser: gql`
+  currentUser: gql`
     {
       currentUser {
         id

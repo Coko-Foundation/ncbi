@@ -25,6 +25,7 @@ const App = ({ children }) => {
       global: [
         <Action to="/admin/home">Admin</Action>,
         <Action to="/admin/organization">Organization</Action>,
+        <Action to="/admin/users">Users</Action>,
       ],
       page: [],
     },

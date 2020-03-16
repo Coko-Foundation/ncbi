@@ -5,7 +5,7 @@ import Signup from 'pubsweet-component-signup'
 
 import App from './components/App'
 import PrivateRoute from './components/PrivateRoute'
-import { AdminPage } from '../../ui/src/Pages'
+import { AdminPage, UsersPage } from '../../ui/src/Pages'
 
 const routes = (
   <App>
@@ -14,6 +14,8 @@ const routes = (
       <Route component={Login} path="/login" />
       <PrivateRoute component={() => <div>Welcome NCBI!</div>} exact path="/" />
       <PrivateRoute component={() => <AdminPage />} exact path="/admin/home" />
+      <PrivateRoute component={() => <UsersPage />} exact path="/admin/users" />
+
       <PrivateRoute
         component={() => <div>organization Admin Page!</div>}
         exact
