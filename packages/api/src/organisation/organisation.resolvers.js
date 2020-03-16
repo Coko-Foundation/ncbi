@@ -22,6 +22,8 @@ const getOrganisation = async (_, args, ctx) => {
 
 const createOrganisation = async (_, args, ctx) => {
   const { input } = args
+
+  console.log(input)
   const organisation = await OrganisationService.createWithTeamsAndUsers(
     { ...input },
     'adminOrganisation',

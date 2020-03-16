@@ -1,0 +1,46 @@
+/* eslint-disable no-debugger */
+/* eslint-disable prettier/prettier */
+/* eslint-disable react/prop-types */
+import React, { useState } from 'react'
+import { Button } from '@pubsweet/ui'
+import {
+  FormOrganisation,
+  Modal,
+  ModalBody,
+  ModalFooter,
+  ModalHeader,
+} from '../../../components'
+
+export default CreateOrganization => ({ hideModal }) => {
+  const [validationAction, setValidationAction] = useState()
+
+  const setValidationActionWrapper = action => {
+    if (!validationAction) {
+      setValidationAction(() => () => action())
+    }
+  }
+
+  const save = () => {
+    validationAction()
+    hideModal()
+  }
+
+  return (
+    <Modal role="dialog">
+      <ModalHeader hideModal={hideModal}>New Organization</ModalHeader>
+      <ModalBody>
+        <FormOrganisation
+          setValidationAction={setValidationActionWrapper}
+          submitFn={values => {
+            CreateOrganization({ variables: { input: values } })
+          }}
+        />
+      </ModalBody>
+      <ModalFooter>
+        <Button onClick={save} primary>
+          Save
+        </Button>
+      </ModalFooter>
+    </Modal>
+  )
+}

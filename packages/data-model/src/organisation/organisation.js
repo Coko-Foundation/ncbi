@@ -16,6 +16,9 @@ class Organisation extends BaseModel {
   static get schema() {
     return {
       properties: {
+        agreement: {
+          type: ['boolean', false],
+        },
         email: {
           type: ['string', 'null'],
         },

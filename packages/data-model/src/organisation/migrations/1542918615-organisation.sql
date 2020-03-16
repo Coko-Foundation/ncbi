@@ -4,5 +4,6 @@ create table organisations (
   created timestamp with time zone not null default current_timestamp,
   updated timestamp with time zone,
   name varchar(255),
-  email varchar(255)
+  email varchar(255),
+  agreement Boolean
 );

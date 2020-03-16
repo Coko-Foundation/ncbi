@@ -2,6 +2,7 @@ type Organisation {
   id: ID!
   name: String!
   email: String!
+  agreement: Boolean!
   teams: [Team]!
 }
 
@@ -15,6 +16,7 @@ input OrganisationInput {
 input CreateUpdateOrganisationInput {
   name: String!
   email: String!
+  agreement: Boolean
   users: [ID]
 }
 
