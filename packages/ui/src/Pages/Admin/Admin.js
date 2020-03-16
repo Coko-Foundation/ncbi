@@ -1,23 +1,27 @@
+/* eslint-disable react/prop-types */
 /* eslint-disable sort-keys */
 import React, { useMemo, useState } from 'react'
 import { useMutation } from '@apollo/react-hooks'
 import styled from 'styled-components'
 import { override, th } from '@pubsweet/ui-toolkit'
 import { useModal } from '@pubsweet/ui/src/molecules/modal'
-import { IconButton, Menu } from '@pubsweet/ui'
-import { getOperationName } from 'apollo-utilities'
+import { IconButton as UiIconButton, Menu } from '@pubsweet/ui'
+// import { getOperationName } from 'apollo-utilities'
 import query from './graphql'
 import { Table } from './Datatable'
 
 import CreateOrganisation from './modals/CreateOrganisation'
-import { ActionBar } from '../../components'
+import { ActionBar, Confirm, Information } from '../../components'
+
 import useMenu from '../../common/useMenu'
 
 const Root = styled.div`
   display: flex;
   ${override('ui.Organization')};
 `
-
+const IconButton = styled(UiIconButton)`
+  padding: 5px 5px;
+`
 const Link = styled.a`
   color: ${th('colorText')};
   font-family: ${th('fontInterface')};
@@ -46,32 +50,29 @@ const updateCache = (cache, { data }) => {
   return true
 }
 
-// eslint-disable-next-line no-unused-vars
-const options = [
-  { label: 'Pending', value: false },
-  { label: 'Signed', value: true },
-]
-
 const AdminPage = () => {
   const [selectedRows, setSelectedRows] = useState([])
+  const [agreementStatus, setagreementStatus] = useState(false)
+
+  const rowsSelection = item => {
+    if (item === true) {
+      setSelectedRows('all')
+      // todo: fix the selection of all items
+      return
+    }
+    if (item.checked) {
+      selectedRows.push(item)
+      setSelectedRows(selectedRows)
+    } else {
+      const index = selectedRows.indexOf(item)
+      if (index >= -1) selectedRows.splice(index, 1)
+    }
+  }
 
   const columns = [
     {
       cellRenderer: 'checkbox',
-      checkBoxFn: item => {
-        if (item === true) {
-          setSelectedRows('all')
-          return
-        }
-
-        if (item.checked) {
-          selectedRows.push(item)
-          setSelectedRows(selectedRows)
-        } else {
-          const index = selectedRows.indexOf(item)
-          if (index >= -1) selectedRows.splice(index, 1)
-        }
-      },
+      checkBoxFn: item => rowsSelection(item),
       dataKey: 'id',
       disableSort: true,
       headerRenderer: 'checkbox',
@@ -81,7 +82,6 @@ const AdminPage = () => {
     {
       cellRenderer: (state, setState, columnProps) => ({
         cellData,
-
         rowData,
       }) => <Link href={`/admin/organisation/${rowData.id}`}>{cellData}</Link>,
       dataKey: 'name',
@@ -119,12 +119,7 @@ const AdminPage = () => {
     selectedRows.forEach(item => deleteOrg({ variables: { id: item.id } }))
   }
 
-  const CreateOrganisationModal = useMemo(
-    () => CreateOrganisation(createOrg),
-    [],
-  )
   const updateOrganisations = value => {
-    // console.log(value)
     selectedRows.forEach(item =>
       updateOrg({
         variables: {
@@ -140,7 +135,11 @@ const AdminPage = () => {
       }),
     )
   }
-  // updateOrg({ variables: { input: { id: 5, agreement: true } } })
+
+  const CreateOrganisationModal = useMemo(
+    () => CreateOrganisation(createOrg),
+    [],
+  )
 
   const ctx = useModal({ component: CreateOrganisationModal })
 
@@ -156,6 +155,96 @@ const AdminPage = () => {
     </IconButton>,
   ])
 
+  const SelectInformation = ({ hideModal }) => (
+    <Information
+      hideModal={hideModal}
+      title="Select at least one record"
+      type="warning"
+    />
+  )
+
+  const DeleteConfirmation = ({ hideModal }) => {
+    const customLogic = () => {
+      deleteOrganisations()
+      hideModal()
+    }
+    return (
+      <Confirm
+        confirmAction={customLogic}
+        description="This action can't be reversed"
+        hideModal={hideModal}
+        title="Are you sure you want to delete these organizations? "
+      />
+    )
+  }
+
+  const UpdateConfirmation = ({ hideModal }) => {
+    const customLogic = () => {
+      console.log(agreementStatus)
+      updateOrganisations(agreementStatus)
+      hideModal()
+    }
+    return (
+      <Confirm
+        confirmAction={customLogic}
+        hideModal={hideModal}
+        title="Are you sure you want to update these organizations? "
+      />
+    )
+  }
+
+  const DeleteBulk = ({ data }) => {
+    const conftx = useModal({ component: DeleteConfirmation })
+    const ctxInfo = useModal({ component: SelectInformation })
+
+    return (
+      <IconButton
+        color="#fff"
+        icon="trash"
+        onClick={e => {
+          data.filter(x => x.checked).length
+            ? conftx.showModal(e)
+            : ctxInfo.showModal(e)
+        }}
+        primary
+      />
+    )
+  }
+
+  const UpdateBulk = ({ data }) => {
+    const ctxInfo = useModal({ component: SelectInformation })
+    const confirmUpdatetx = useModal({
+      component: UpdateConfirmation,
+    })
+    const options = [
+      {
+        label: 'Pending',
+        value: 'false',
+      },
+      {
+        label: 'Signed',
+        value: 'true',
+      },
+    ]
+
+    return (
+      <Menu
+        value={agreementStatus || false}
+        onChange={e => {
+          if (selectedRows.filter(x => x.checked).length) {
+            setagreementStatus(e)
+            confirmUpdatetx.showModal(e)
+          } else {
+            ctxInfo.showModal(e)
+          }
+          setagreementStatus()
+        }}
+        options={options}
+        placeholder="Agreement"
+      />
+    )
+  }
+
   return (
     <Root>
       <Table
@@ -166,12 +255,8 @@ const AdminPage = () => {
       />
       <ActionBar
         rightItems={[
-          <Menu
-            onChange={value => updateOrganisations(value)}
-            options={options}
-            placeholder="select agreement status"
-          />,
-          <IconButton icon="trash" onClick={deleteOrganisations} primary />,
+          <UpdateBulk data={selectedRows} />,
+          <DeleteBulk data={selectedRows} />,
         ]}
       />
     </Root>

@@ -30,7 +30,6 @@ const CheckboxHead = styled.div`
   padding-bottom: 7px;
 `
 
-// eslint-disable-next-line react/prop-types
 const DeleteInformation = ({ hideModal }) => (
   <Information
     hideModal={hideModal}
@@ -39,7 +38,6 @@ const DeleteInformation = ({ hideModal }) => (
   />
 )
 
-// eslint-disable-next-line react/prop-types
 const DeleteConfirmation = ({ hideModal }) => {
   const customLogic = () => {
     hideModal()
