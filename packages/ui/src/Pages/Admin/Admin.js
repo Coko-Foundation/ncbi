@@ -6,7 +6,7 @@ import styled from 'styled-components'
 import { override, th } from '@pubsweet/ui-toolkit'
 import { useModal } from '@pubsweet/ui/src/molecules/modal'
 import { IconButton as UiIconButton, Menu } from '@pubsweet/ui'
-// import { getOperationName } from 'apollo-utilities'
+import { v4 as uuidv4 } from 'uuid'
 import query from './graphql'
 import { Table } from './Datatable'
 
@@ -53,6 +53,7 @@ const updateCache = (cache, { data }) => {
 const AdminPage = () => {
   const [selectedRows, setSelectedRows] = useState([])
   const [agreementStatus, setagreementStatus] = useState(false)
+  const [uuid, refetchData] = useState(uuidv4())
 
   const rowsSelection = item => {
     if (item === true) {
@@ -103,20 +104,23 @@ const AdminPage = () => {
   ]
 
   const [createOrg] = useMutation(query.CREATE_ORGANISATION, {
-    awaitRefetchQueries: true,
-    refetchQueries: [
-      { query: query.GET_ORGANISATIONS, variables: { skip: 0, take: 10 } },
-    ],
+    onCompleted: () => {
+      refetchData(uuidv4())
+    },
   })
 
   // eslint-disable-next-line no-unused-vars
   const [updateOrg] = useMutation(query.UPDATE_ORGANISATION, {
-    update: updateCache,
+    // update: updateCache,
   })
 
   const [deleteOrg] = useMutation(query.DELETE_ORGANISATION)
   const deleteOrganisations = () => {
-    selectedRows.forEach(item => deleteOrg({ variables: { id: item.id } }))
+    selectedRows.forEach(item =>
+      deleteOrg({ variables: { id: item.id } }).then(() =>
+        refetchData(uuidv4()),
+      ),
+    )
   }
 
   const updateOrganisations = value => {
@@ -132,7 +136,7 @@ const AdminPage = () => {
             },
           ],
         },
-      }),
+      }).then(() => refetchData(uuidv4())),
     )
   }
 
@@ -249,6 +253,7 @@ const AdminPage = () => {
     <Root>
       <Table
         columns={columns}
+        key={`refetch-data-${uuid}`}
         perPage={10}
         query={query.GET_ORGANISATIONS}
         target="getOrganisations"

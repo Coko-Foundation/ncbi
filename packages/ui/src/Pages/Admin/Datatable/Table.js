@@ -35,6 +35,7 @@ const Table = ({ query, columns, infinityScroll, target, perPage }) => {
   })
 
   const [getData] = useLazyQuery(query, {
+    fetchPolicy: 'no-cache',
     onCompleted: res => {
       const root = _.get(res, target)
       root.results.map(obj => {
@@ -54,7 +55,11 @@ const Table = ({ query, columns, infinityScroll, target, perPage }) => {
   useEffect(() => {
     getData({
       variables: {
-        input: { skip: 0, take: state.perPage },
+        input: {
+          skip: 0,
+          sort: { direction: 'asc', field: ['name'] },
+          take: state.perPage,
+        },
       },
     })
   }, [])
@@ -83,7 +88,11 @@ const Table = ({ query, columns, infinityScroll, target, perPage }) => {
             const take = stopIndex - startIndex
             return getData({
               variables: {
-                input: { skip: startIndex, take },
+                input: {
+                  skip: startIndex,
+                  sort: { direction: 'asc', field: ['name'] },
+                  take,
+                },
               },
             })
           }}

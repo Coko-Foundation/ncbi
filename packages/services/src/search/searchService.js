@@ -6,7 +6,7 @@ class SearchService {
     this.skip = options.skip || 0
     this.take = options.take || 20
     this.filter = {}
-    this.sort = {}
+    this.sort = options.sort || {}
 
     this.query = Model.query()
   }
@@ -38,6 +38,7 @@ class SearchService {
 
   order() {
     if (!isEmpty(this.sort)) {
+      console.log(this.sort, 'sortingggggg')
       this.query = this.query.orderBy('name', 'desc')
     }
     return this
