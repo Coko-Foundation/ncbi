@@ -16,14 +16,14 @@ const itemsList = [
 ]
 
 export const ActionBarEmpty = () => <ActionBar />
-export const ActionBarSingleButton = () => <ActionBar listItems={itemList} />
-export const ActionBarMultiButton = () => <ActionBar listItems={itemsList} />
+export const ActionBarSingleButton = () => <ActionBar items={itemList} />
+export const ActionBarMultiButton = () => <ActionBar items={itemsList} />
 export const ActionBarMultiButtonRight = () => (
-  <ActionBar rightListItems={itemsList} />
+  <ActionBar rightItems={itemsList} />
 )
 
 export const ActionBarMultiButtonBothSides = () => (
-  <ActionBar listItems={itemList} rightListItems={itemsList} />
+  <ActionBar items={itemList} rightItems={itemsList} />
 )
 
 export default { component: ActionBar, title: 'ActionBar Button' }

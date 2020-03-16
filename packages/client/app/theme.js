@@ -14,7 +14,6 @@ const activeTab = css`
 `
 
 const Tab = css`
-  color: red;
   border-color: ${th('colorPrimary')};
   border-right: 0;
   border-top: 0;
@@ -38,11 +37,22 @@ const Button = css`
   line-height: calc(${th('gridUnit')} * 3);
 `
 
+const Options = css`
+  position: absolute;
+  bottom: 45px;
+  left: 0;
+  right: 0;
+  background: red;
+`
+
 const edits = {
   cssOverrides: {
     ui: {
       Button,
       Tab,
+      Menu: {
+        Options,
+      },
     },
   },
 }

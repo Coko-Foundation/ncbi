@@ -1,20 +1,27 @@
-/* eslint-disable no-debugger */
-import React, { useMemo } from 'react'
+import React, { useMemo, useState } from 'react'
 import { useMutation } from '@apollo/react-hooks'
 import styled from 'styled-components'
-import { override } from '@pubsweet/ui-toolkit'
+import { override, th } from '@pubsweet/ui-toolkit'
 import { useModal } from '@pubsweet/ui/src/molecules/modal'
 import { IconButton } from '@pubsweet/ui'
 import query from './graphql'
 import { Table } from './Datatable'
 
 import CreateOrganisation from './modals/CreateOrganisation'
-
+import { ActionBar } from '../../components'
 import useMenu from '../../common/useMenu'
 
 const Root = styled.div`
   display: flex;
   ${override('ui.Organization')};
+`
+
+const Link = styled.a`
+  color: ${th('colorText')};
+  font-family: ${th('fontInterface')};
+  font-size: ${th('fontSizeBase')};
+  line-height: ${th('gridUnit')};
+  text-decoration: none;
 `
 
 const updateCache = (cache, { data }) => {
@@ -37,42 +44,67 @@ const updateCache = (cache, { data }) => {
   return true
 }
 
-const columns = [
-  {
-    cellRenderer: 'checkbox',
-    checkBoxFn: item => {
-      console.log(item, 'checkbox')
-    },
-    dataKey: 'id',
-    disableSort: true,
-    headerRenderer: 'checkbox',
-    headerRowRenderer: 'checkbox',
-    width: '60',
-  },
-  {
-    dataKey: 'name',
-    disableSort: true,
-    label: 'Organisation',
-  },
-  {
-    dataKey: 'email',
-    disableSort: true,
-    label: 'E-mail',
-  },
-  {
-    cellRenderer: (state, setState, columnProps) => ({ cellData }) =>
-      cellData ? 'Signed' : 'Pending',
-    dataKey: 'agreement',
-    disableSort: true,
-    label: 'Agreement',
-  },
+// eslint-disable-next-line no-unused-vars
+const options = [
+  { value: false, label: 'Pending' },
+  { value: true, label: 'Signed' },
 ]
 
 const AdminPage = () => {
+  const [selectedRows, setSelectedRows] = useState([])
+
+  const columns = [
+    {
+      cellRenderer: 'checkbox',
+      checkBoxFn: item => {
+        if (item === true) {
+          setSelectedRows('all')
+          return
+        }
+
+        if (item.checked) {
+          selectedRows.push(item)
+          setSelectedRows(selectedRows)
+        } else {
+          const index = selectedRows.indexOf(item)
+          if (index >= -1) selectedRows.splice(index, 1)
+        }
+      },
+      dataKey: 'id',
+      disableSort: true,
+      headerRenderer: 'checkbox',
+      headerRowRenderer: 'checkbox',
+      width: '60',
+    },
+    {
+      cellRenderer: (state, setState, columnProps) => ({
+        cellData,
+
+        rowData,
+      }) => <Link href={`/admin/organisation/${rowData.id}`}>{cellData}</Link>,
+      dataKey: 'name',
+      disableSort: true,
+      label: 'Organisation',
+    },
+    {
+      dataKey: 'email',
+      disableSort: true,
+      label: 'E-mail',
+    },
+    {
+      cellRenderer: (state, setState, columnProps) => ({ cellData }) =>
+        cellData ? 'Signed' : 'Pending',
+      dataKey: 'agreement',
+      disableSort: true,
+      label: 'Agreement',
+    },
+  ]
+
   const [createOrg] = useMutation(query.CREATE_ORGANISATION, {
     update: updateCache,
   })
 
+  // eslint-disable-next-line no-unused-vars
   const [updateOrg] = useMutation(query.UPDATE_ORGANISATION, {
     update: updateCache,
   })
@@ -83,6 +115,20 @@ const AdminPage = () => {
   )
 
   // updateOrg({ variables: { input: { id: 5, agreement: true } } })
+
+  const [deleteOrg] = useMutation(query.DELETE_ORGANISATION)
+  const deleteOrganisations = () => {
+    selectedRows.forEach(item => deleteOrg({ variables: { id: item.id } }))
+  }
+
+  const bulkActions = [
+    // <Menu
+    //   options={options}
+    //   placeholder="select agreement status"
+    //   onChange={value => console.log(value)}
+    // />,
+    <IconButton icon="trash" primary onClick={deleteOrganisations} />,
+  ]
 
   const ctx = useModal({ component: CreateOrganisationModal })
 
@@ -106,6 +152,7 @@ const AdminPage = () => {
         query={query.GET_ORGANISATIONS}
         target="getOrganisations"
       />
+      <ActionBar rightItems={bulkActions} />
     </Root>
   )
 }
