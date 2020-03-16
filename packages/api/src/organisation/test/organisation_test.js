@@ -106,7 +106,7 @@ describe('Organisation GraphQL', () => {
       name: 'testorg',
     }
     const { body } = await graphqlQuery(
-      `mutation($input: CreateUpdateOrganisationInput!) {
+      `mutation($input: CreateOrganisationInput!) {
         createOrganisation(input: $input) {
             id
             name
@@ -141,7 +141,7 @@ describe('Organisation GraphQL', () => {
     }
 
     const { body } = await graphqlQuery(
-      `mutation($input: CreateUpdateOrganisationInput!) {
+      `mutation($input: CreateOrganisationInput!) {
         createOrganisation(input: $input) {
             id
             name
@@ -178,29 +178,29 @@ describe('Organisation GraphQL', () => {
       email: 'Email',
       name: 'Org',
     }).save()
-    const input = {
-      email: 'OrgEmail',
-      name: 'OrgName',
-    }
+    const input = [
+      {
+        email: 'OrgEmail',
+        id,
+        name: 'OrgName',
+      },
+    ]
     const { body } = await graphqlQuery(
-      `mutation($id: ID, $input: CreateUpdateOrganisationInput!) {
-        updateOrganisation(id: $id, input: $input) {
+      `mutation($input: [UpdateOrganisationInput]!) {
+        updateOrganisation(input: $input) {
             id
             name
             email
           }
         }`,
       {
-        id,
-        input: {
-          ...input,
-        },
+        input,
       },
     )
 
     expect(body).toEqual({
       data: {
-        updateOrganisation: { id, ...input },
+        updateOrganisation: input,
       },
     })
   })

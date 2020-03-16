@@ -13,7 +13,15 @@ input OrganisationInput {
   sort: SortInput
 }
 
-input CreateUpdateOrganisationInput {
+input CreateOrganisationInput {
+  name: String!
+  email: String!
+  agreement: Boolean
+  users: [ID]
+}
+
+input UpdateOrganisationInput {
+  id: ID!
   name: String!
   email: String!
   agreement: Boolean
@@ -31,10 +39,7 @@ extend type Query {
 }
 
 extend type Mutation {
-  createOrganisation(input: CreateUpdateOrganisationInput!): Organisation!
-  updateOrganisation(
-    id: ID
-    input: CreateUpdateOrganisationInput!
-  ): Organisation!
+  createOrganisation(input: CreateOrganisationInput!): Organisation!
+  updateOrganisation(input: [UpdateOrganisationInput]!): [Organisation]!
   deleteOrganisation(id: ID): Organisation
 }
