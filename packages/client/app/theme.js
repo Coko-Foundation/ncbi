@@ -30,11 +30,12 @@ const Tab = css`
 `
 
 const Button = css`
-  ${cokoTheme.cssOverrides.ui.Button};
-
+  color: red;
+  background: red;
   /* stylelint-disable-next-line order/properties-alphabetical-order */
   cursor: pointer;
   line-height: calc(${th('gridUnit')} * 3);
+  ${cokoTheme.cssOverrides.ui.Button};
 `
 
 const Options = css`
