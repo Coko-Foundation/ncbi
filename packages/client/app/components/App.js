@@ -15,6 +15,10 @@ const Root = styled.div``
 const MainPage = styled.div`
   margin-top: 20px;
 `
+const ActionUI = styled(Action)`
+  float: right;
+  text-align: right;
+`
 
 const localStorage = window.localStorage || undefined
 
@@ -23,7 +27,7 @@ const App = ({ children }) => {
   const [menu, setMenu] = useState({
     menu: {
       global: [
-        <Action to="/admin/organisation">Organization</Action>,
+        <ActionUI to="/admin/organisation">Organization</ActionUI>,
         <Action to="/admin/users">Users</Action>,
       ],
       page: [],
