@@ -21,6 +21,7 @@ const TableWrapper = styled.div`
   .ReactVirtualized__Table__headerColumn {
     border-bottom: 2px solid #eee;
     margin-right: 0;
+    justify-content: left !important;
   }
 
   .ReactVirtualized__Table__headerRow {
@@ -31,9 +32,11 @@ const TableWrapper = styled.div`
   .ReactVirtualized__Table__row {
     border-bottom: 1px solid #eee;
     width: 100%;
+    justify-content: left !important;
   }
 
   .ReactVirtualized__Table__rowColumn {
+    justify-content: left !important;
   }
   .ReactVirtualized__Table__sortableHeaderColumn {
   }

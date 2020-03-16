@@ -5,7 +5,7 @@ import { useMutation } from '@apollo/react-hooks'
 import styled from 'styled-components'
 import { override, th } from '@pubsweet/ui-toolkit'
 import { useModal } from '@pubsweet/ui/src/molecules/modal'
-import { IconButton as UiIconButton, Menu } from '@pubsweet/ui'
+import { IconButton, Menu, Icon } from '@pubsweet/ui'
 import { v4 as uuidv4 } from 'uuid'
 import query from './graphql'
 import { Table } from './Datatable'
@@ -19,8 +19,12 @@ const Root = styled.div`
   display: flex;
   ${override('ui.Organization')};
 `
-const IconButton = styled(UiIconButton)`
+const ActionIcon = styled(Icon)`
   padding: 5px 5px;
+  vertical-align: text-top;
+  background: #e76218;
+  cursor: pointer;
+  margin-left: 10px;
 `
 const Link = styled.a`
   color: ${th('colorText')};
@@ -30,6 +34,7 @@ const Link = styled.a`
   text-decoration: none;
 `
 
+// eslint-disable-next-line no-unused-vars
 const updateCache = (cache, { data }) => {
   // Fetch the todos from the cache
   const existingOrganisations = cache.readQuery({
@@ -78,13 +83,17 @@ const AdminPage = () => {
       disableSort: true,
       headerRenderer: 'checkbox',
       headerRowRenderer: 'checkbox',
-      width: '60',
+      width: '100',
     },
     {
       cellRenderer: (state, setState, columnProps) => ({
         cellData,
         rowData,
-      }) => <Link href={`/admin/organisation/${rowData.id}`}>{cellData}</Link>,
+      }) => (
+        <Link href={`/admin/organisation/${rowData.id}`}>
+          <strong>{cellData}</strong>
+        </Link>
+      ),
       dataKey: 'name',
       disableSort: true,
       label: 'Organisation',
@@ -202,7 +211,7 @@ const AdminPage = () => {
     const ctxInfo = useModal({ component: SelectInformation })
 
     return (
-      <IconButton
+      <ActionIcon
         color="#fff"
         icon="trash"
         onClick={e => {
@@ -211,7 +220,9 @@ const AdminPage = () => {
             : ctxInfo.showModal(e)
         }}
         primary
-      />
+      >
+        trash
+      </ActionIcon>
     )
   }
 
