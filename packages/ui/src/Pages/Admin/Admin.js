@@ -4,6 +4,7 @@ import styled from 'styled-components'
 import { override, th } from '@pubsweet/ui-toolkit'
 import { useModal } from '@pubsweet/ui/src/molecules/modal'
 import { IconButton } from '@pubsweet/ui'
+import { getOperationName } from 'apollo-utilities'
 import query from './graphql'
 import { Table } from './Datatable'
 
@@ -101,7 +102,10 @@ const AdminPage = () => {
   ]
 
   const [createOrg] = useMutation(query.CREATE_ORGANISATION, {
-    update: updateCache,
+    awaitRefetchQueries: true,
+    refetchQueries: [
+      { query: query.GET_ORGANISATIONS, variables: { skip: 0, take: 10 } },
+    ],
   })
 
   // eslint-disable-next-line no-unused-vars
@@ -109,26 +113,17 @@ const AdminPage = () => {
     update: updateCache,
   })
 
+  const [deleteOrg] = useMutation(query.DELETE_ORGANISATION)
+  const deleteOrganisations = () => {
+    selectedRows.forEach(item => deleteOrg({ variables: { id: item.id } }))
+  }
+
   const CreateOrganisationModal = useMemo(
     () => CreateOrganisation(createOrg),
     [],
   )
 
   // updateOrg({ variables: { input: { id: 5, agreement: true } } })
-
-  const [deleteOrg] = useMutation(query.DELETE_ORGANISATION)
-  const deleteOrganisations = () => {
-    selectedRows.forEach(item => deleteOrg({ variables: { id: item.id } }))
-  }
-
-  const bulkActions = [
-    // <Menu
-    //   options={options}
-    //   placeholder="select agreement status"
-    //   onChange={value => console.log(value)}
-    // />,
-    <IconButton icon="trash" primary onClick={deleteOrganisations} />,
-  ]
 
   const ctx = useModal({ component: CreateOrganisationModal })
 
@@ -152,7 +147,11 @@ const AdminPage = () => {
         query={query.GET_ORGANISATIONS}
         target="getOrganisations"
       />
-      <ActionBar rightItems={bulkActions} />
+      <ActionBar
+        rightItems={[
+          <IconButton icon="trash" onClick={deleteOrganisations} primary />,
+        ]}
+      />
     </Root>
   )
 }
