@@ -26,25 +26,25 @@ const Link = styled.a`
   text-decoration: none;
 `
 
-const updateCache = (cache, { data }) => {
-  // Fetch the todos from the cache
-  const existingOrganisations = cache.readQuery({
-    query: query.GET_ORGANISATIONS,
-    variables: {
-      input: {
-        skip: 0,
-        take: 10,
-      },
-    },
-  })
+// const updateCache = (cache, { data }) => {
+//   // Fetch the todos from the cache
+//   const existingOrganisations = cache.readQuery({
+//     query: query.GET_ORGANISATIONS,
+//     variables: {
+//       input: {
+//         skip: 0,
+//         take: 10,
+//       },
+//     },
+//   })
 
-  existingOrganisations.getOrganisations.results.push(data.createOrganisation)
-  cache.writeQuery({
-    data: { getOrganisations: existingOrganisations },
-    query: query.GET_ORGANISATIONS,
-  })
-  return true
-}
+//   existingOrganisations.getOrganisations.results.push(data.createOrganisation)
+//   cache.writeQuery({
+//     data: { getOrganisations: existingOrganisations },
+//     query: query.GET_ORGANISATIONS,
+//   })
+//   return true
+// }
 
 // eslint-disable-next-line no-unused-vars
 const options = [
@@ -77,7 +77,7 @@ const AdminPage = () => {
       disableSort: true,
       headerRenderer: 'checkbox',
       headerRowRenderer: 'checkbox',
-      width: '60',
+      width: 60,
     },
     {
       cellRenderer: (state, setState, columnProps) => ({
@@ -110,9 +110,7 @@ const AdminPage = () => {
   })
 
   // eslint-disable-next-line no-unused-vars
-  const [updateOrg] = useMutation(query.UPDATE_ORGANISATION, {
-    // update: updateCache,
-  })
+  const [updateOrg] = useMutation(query.UPDATE_ORGANISATION)
 
   const [deleteOrg] = useMutation(query.DELETE_ORGANISATION)
   const deleteOrganisations = () => {
@@ -158,7 +156,6 @@ const AdminPage = () => {
     </IconButton>,
   ])
 
-  console.log(uuid)
   return (
     <Root>
       <Table

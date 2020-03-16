@@ -124,6 +124,7 @@ const Table = ({ query, columns, infinityScroll, target, perPage }) => {
           columns={columns}
           headerHeight={headerHeight}
           height={height}
+          key="dddd"
           onRowsRendered={props => {
             handleRowsScroll(props)
           }}
@@ -134,7 +135,7 @@ const Table = ({ query, columns, infinityScroll, target, perPage }) => {
           setState={setState} // should use context to pass state to other components
           state={state} // should use context to pass state to other components
         />,
-        state.loadedData.length > 0 ? (
+        state.loadedData.length < 0 ? (
           <Pagination
             onPageChanged={data => {
               const { currentPage } = data

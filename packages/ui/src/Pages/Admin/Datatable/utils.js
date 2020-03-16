@@ -24,8 +24,9 @@ export const calculateColumnProps = (state, setState, props) => {
   const columnProps = {
     dataKey: props.dataKey,
     disableSort: props.disableSort,
+    key: props.dataKey,
     label: props.label,
-    width: props.width,
+    width: props.width || 'auto',
   }
   if (props.headerRowRenderer) {
     const headerRowRenderer = predefined.default.headers[

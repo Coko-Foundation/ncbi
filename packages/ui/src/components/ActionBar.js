@@ -1,3 +1,4 @@
+/* eslint-disable react/no-array-index-key */
 import React from 'react'
 import PropTypes, { object } from 'prop-types'
 import styled from 'styled-components'
@@ -34,11 +35,12 @@ const ActionBar = ({ items, rightItems }) => (
   <Root>
     <Center>
       {' '}
-      {items.length > 0 && items.map(item => <Element>{item}</Element>)}
+      {items.length > 0 &&
+        items.map((item, key) => <Element key={key}>{item}</Element>)}
       <Right>
         {' '}
         {rightItems.length > 0 &&
-          rightItems.map(item => <Element>{item}</Element>)}
+          rightItems.map((item, key) => <Element key={key}>{item}</Element>)}
       </Right>
     </Center>
   </Root>
