@@ -1,4 +1,7 @@
 /* eslint-disable no-return-await */
+
+const pickBy = require('lodash/pickBy')
+const identity = require('lodash/identity')
 const { OrganisationService, SearchService } = require('ncbi-data-services')
 const { model: Organisation } = require('ncbi-data-model/src/organisation')
 
@@ -23,7 +26,6 @@ const getOrganisation = async (_, args, ctx) => {
 const createOrganisation = async (_, args, ctx) => {
   const { input } = args
 
-  console.log(input)
   const organisation = await OrganisationService.createWithTeamsAndUsers(
     { ...input },
     'adminOrganisation',
@@ -33,13 +35,19 @@ const createOrganisation = async (_, args, ctx) => {
 }
 
 const updateOrganisation = async (_, args, ctx) => {
-  const { input, id } = args
+  const { input } = args
 
-  const updateOrg = await Organisation.query().findById(id)
-  Object.assign(updateOrg, input)
+  const updatedOrg = await Promise.all(
+    input.map(async organisation => {
+      const updateOrg = await Organisation.query().findById(organisation.id)
 
-  const updatedOrg = await updateOrg.saveGraph()
-  return updatedOrg
+      Object.assign(updateOrg, organisation)
+      await new Organisation(pickBy(updateOrg, identity)).saveGraph()
+      return organisation.id
+    }),
+  )
+
+  return await Organisation.query().whereIn('id', updatedOrg)
 }
 
 const deleteOrganisation = async (_, { id }, ctx) => {
