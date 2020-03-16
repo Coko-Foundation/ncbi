@@ -1,8 +1,10 @@
 import React from 'react'
 import styled from 'styled-components'
 import { override } from '@pubsweet/ui-toolkit'
+import { TextField } from '@pubsweet/ui'
 import query from './graphql/queries'
 import { Table } from './Datatable'
+import useApplyMenu from '../../common/useApplyMenu'
 
 const Root = styled.div`
   display: flex;
@@ -48,15 +50,22 @@ const columns = [
   },
 ]
 
-const UsersPage = () => (
-  <Root>
-    <Table
-      columns={columns}
-      perPage={10}
-      query={query.GET_USERS}
-      target="getOrganisations"
-    />
-  </Root>
-)
-
+const UsersPage = () => {
+  useApplyMenu([
+    <TextField
+      placeholder="Search"
+      // onChange={event => setState({ value: event.target.value })}
+    />,
+  ])
+  return (
+    <Root>
+      <Table
+        columns={columns}
+        perPage={10}
+        query={query.GET_USERS}
+        target="getOrganisations"
+      />
+    </Root>
+  )
+}
 export default UsersPage

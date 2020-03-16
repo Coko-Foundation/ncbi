@@ -10,8 +10,6 @@ import _ from 'lodash'
 
 import styled from 'styled-components'
 
-import { ActionBar } from '../../../components'
-
 import DataTable from './DataTable'
 import Pagination from './Pagination'
 
@@ -146,7 +144,6 @@ const Table = ({ query, columns, infinityScroll, target, perPage }) => {
           />
         ) : null,
       ]}
-      <ActionBar rightListItems={[<button>test</button>]} />
     </Root>
   )
 }
