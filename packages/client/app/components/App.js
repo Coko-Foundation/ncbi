@@ -23,8 +23,7 @@ const App = ({ children }) => {
   const [menu, setMenu] = useState({
     menu: {
       global: [
-        <Action to="/admin/home">Admin</Action>,
-        <Action to="/admin/organization">Organization</Action>,
+        <Action to="/admin/organisation">Organization</Action>,
         <Action to="/admin/users">Users</Action>,
       ],
       page: [],
@@ -54,8 +53,6 @@ const Navigation = ({ menu }) => {
     client.cache.reset()
     window.location.reload()
   }
-
-  console.log(menu, 44444)
 
   return (
     <AppBar

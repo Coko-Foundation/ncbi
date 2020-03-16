@@ -13,13 +13,17 @@ const routes = (
       <Route component={Signup} exact path="/signup" />
       <Route component={Login} path="/login" />
       <PrivateRoute component={() => <div>Welcome NCBI!</div>} exact path="/" />
-      <PrivateRoute component={() => <AdminPage />} exact path="/admin/home" />
       <PrivateRoute component={() => <UsersPage />} exact path="/admin/users" />
 
       <PrivateRoute
-        component={() => <div>organization Admin Page!</div>}
+        component={() => <AdminPage />}
         exact
         path="/admin/organization"
+      />
+      <PrivateRoute
+        component={() => <AdminPage />}
+        exact
+        path="/admin/organisation/:organisationId"
       />
       <Route
         component={({ location }) => (
