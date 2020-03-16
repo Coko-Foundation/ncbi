@@ -4,7 +4,7 @@ import { override } from '@pubsweet/ui-toolkit'
 import { TextField } from '@pubsweet/ui'
 import query from './graphql/queries'
 import { Table } from './Datatable'
-import useApplyMenu from '../../common/useApplyMenu'
+import useApplyMenu from '../../common/useMenu'
 
 const Root = styled.div`
   display: flex;

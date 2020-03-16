@@ -18,7 +18,7 @@ const routes = (
       <PrivateRoute
         component={() => <AdminPage />}
         exact
-        path="/admin/organization"
+        path="/admin/organisation"
       />
       <PrivateRoute
         component={() => <AdminPage />}
