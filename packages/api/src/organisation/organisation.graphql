@@ -41,5 +41,5 @@ extend type Query {
 extend type Mutation {
   createOrganisation(input: CreateOrganisationInput!): Organisation!
   updateOrganisation(input: [UpdateOrganisationInput]!): [Organisation]!
-  deleteOrganisation(id: ID): Organisation
+  deleteOrganisation(id: [ID]): [ID]
 }

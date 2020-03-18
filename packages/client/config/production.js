@@ -27,5 +27,12 @@ module.exports = {
       cfg => `${cfg['pubsweet-server'].host}:${cfg['pubsweet-server'].port}`,
     ),
   },
-  'pubsweet-server': {},
+  'pubsweet-server': {
+    db: {
+      database: 'ncbi_dev',
+      password: 'secretpassword',
+      port: 5432,
+      user: 'dev',
+    },
+  },
 }

@@ -1,3 +1,4 @@
+/* eslint-disable no-debugger */
 /* eslint-disable react/prop-types */
 /* eslint-disable sort-keys */
 import React, { useMemo, useState } from 'react'
@@ -35,26 +36,6 @@ const Link = styled.a`
   text-decoration: none;
 `
 
-// const updateCache = (cache, { data }) => {
-//   // Fetch the todos from the cache
-//   const existingOrganisations = cache.readQuery({
-//     query: query.GET_ORGANISATIONS,
-//     variables: {
-//       input: {
-//         skip: 0,
-//         take: 10,
-//       },
-//     },
-//   })
-
-//   existingOrganisations.getOrganisations.results.push(data.createOrganisation)
-//   cache.writeQuery({
-//     data: { getOrganisations: existingOrganisations },
-//     query: query.GET_ORGANISATIONS,
-//   })
-//   return true
-// }
-
 const AdminPage = () => {
   const [selectedRows, setSelectedRows] = useState([])
   const [agreementStatus, setagreementStatus] = useState(false)
@@ -63,15 +44,13 @@ const AdminPage = () => {
   const rowsSelection = item => {
     if (item === true) {
       setSelectedRows('all')
-      // todo: fix the selection of all items
       return
     }
     if (item.checked) {
-      selectedRows.push(item)
+      selectedRows.push(item.id)
       setSelectedRows(selectedRows)
     } else {
-      const index = selectedRows.indexOf(item)
-      if (index >= -1) selectedRows.splice(index, 1)
+      setSelectedRows(selectedRows.filter(id => id !== item.id))
     }
   }
 
@@ -86,10 +65,7 @@ const AdminPage = () => {
       width: '100',
     },
     {
-      cellRenderer: (state, setState, columnProps) => ({
-        cellData,
-        rowData,
-      }) => (
+      cellRenderer: () => ({ cellData, rowData }) => (
         <Link href={`/admin/organisation/${rowData.id}`}>
           <strong>{cellData}</strong>
         </Link>
@@ -104,8 +80,7 @@ const AdminPage = () => {
       label: 'E-mail',
     },
     {
-      cellRenderer: (state, setState, columnProps) => ({ cellData }) =>
-        cellData ? 'Signed' : 'Pending',
+      cellRenderer: () => ({ cellData }) => (cellData ? 'Signed' : 'Pending'),
       dataKey: 'agreement',
       disableSort: true,
       label: 'Agreement',
@@ -118,18 +93,9 @@ const AdminPage = () => {
     },
   })
 
-  // eslint-disable-next-line no-unused-vars
   const [updateOrg] = useMutation(query.UPDATE_ORGANISATION)
 
   const [deleteOrg] = useMutation(query.DELETE_ORGANISATION)
-
-  const deleteOrganisations = () => {
-    selectedRows.forEach(item =>
-      deleteOrg({ variables: { id: item.id } }).then(() =>
-        refetchData(uuidv4()),
-      ),
-    )
-  }
 
   const updateOrganisations = value => {
     selectedRows.forEach(item =>
@@ -167,21 +133,6 @@ const AdminPage = () => {
     </IconButton>,
   ])
 
-  // const DeleteConfirmation = ({ hideModal }) => {
-  //   const customLogic = () => {
-  //     deleteOrganisations()
-  //     hideModal()
-  //   }
-  //   return (
-  //     <Confirm
-  //       confirmAction={customLogic}
-  //       description="This action can't be reversed"
-  //       hideModal={hideModal}
-  //       title="Are you sure you want to delete these organizations? "
-  //     />
-  //   )
-  // }
-
   const UpdateConfirmation = ({ hideModal }) => {
     const customLogic = () => {
       updateOrganisations(agreementStatus)
@@ -198,20 +149,21 @@ const AdminPage = () => {
 
   const DeleteBulk = ({ data }) => {
     const conftx = useModal({
-      // bug here , how can we add prarameter to delete confirmation
-      component: DeleteConfirmation(deleteOrganisations),
+      component: data.filter(x => x.checked).length
+        ? DeleteConfirmation(() =>
+            deleteOrg({
+              variables: { id: selectedRows.map(item => item.id) },
+            }).then(() => refetchData(uuidv4())),
+          )
+        : SelectInformation,
     })
-
-    const ctxInfo = useModal({ component: SelectInformation })
 
     return (
       <ActionIcon
         color="#fff"
         icon="trash"
         onClick={e => {
-          data.filter(x => x.checked).length
-            ? conftx.showModal(e)
-            : ctxInfo.showModal(e)
+          conftx.showModal(e)
         }}
         primary
       >
