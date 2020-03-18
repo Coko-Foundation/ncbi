@@ -3,13 +3,7 @@
 /* eslint-disable react/prop-types */
 import React, { useState } from 'react'
 import { Button } from '@pubsweet/ui'
-import {
-  Modal,
-  ModalBody,
-  ModalFooter,
-  ModalHeader,
-  // FormOrganisation,
-} from '../../../components'
+import { Modal, ModalBody, ModalFooter, ModalHeader } from '../../../components'
 import { FormOrganisation } from './Form'
 
 export default CreateOrganization => ({ hideModal }) => {

@@ -12,8 +12,12 @@ import query from '../graphql'
 import { Table } from '../../../components/Datatable'
 
 import CreateOrganisation from './CreateOrganisation'
-import { ActionBar, Confirm } from '../../../components'
-import { SelectInformation, DeleteConfirmation } from './Modals'
+import { ActionBar } from '../../../components'
+import {
+  SelectInformation,
+  DeleteConfirmation,
+  UpdateConfirmation,
+} from './Modals'
 
 import useMenu from '../../../common/useMenu'
 
@@ -36,7 +40,7 @@ const Link = styled.a`
   text-decoration: none;
 `
 
-const AdminPage = () => {
+const OrganisationsPage = () => {
   const [selectedRows, setSelectedRows] = useState([])
   const [agreementStatus, setagreementStatus] = useState(false)
   const [uuid, refetchData] = useState(uuidv4())
@@ -98,28 +102,16 @@ const AdminPage = () => {
   const [deleteOrg] = useMutation(query.DELETE_ORGANISATION)
 
   const updateOrganisations = value => {
-    selectedRows.forEach(item =>
-      updateOrg({
-        variables: {
-          input: [
-            {
-              id: item.id,
-              name: item.name,
-              email: item.email,
-              agreement: value,
-            },
-          ],
-        },
-      }).then(() => refetchData(uuidv4())),
-    )
+    updateOrg({
+      variables: {
+        input: selectedRows.map(id => ({ id, agreement: value })),
+      },
+    }).then(() => refetchData(uuidv4()))
   }
 
-  const CreateOrganisationModal = useMemo(
-    () => CreateOrganisation(createOrg),
-    [],
-  )
-
-  const ctx = useModal({ component: CreateOrganisationModal })
+  const ctx = useModal({
+    component: useMemo(() => CreateOrganisation(createOrg), []),
+  })
 
   useMenu([
     <IconButton
@@ -132,20 +124,6 @@ const AdminPage = () => {
       New Organization
     </IconButton>,
   ])
-
-  const UpdateConfirmation = ({ hideModal }) => {
-    const customLogic = () => {
-      updateOrganisations(agreementStatus)
-      hideModal()
-    }
-    return (
-      <Confirm
-        confirmAction={customLogic}
-        hideModal={hideModal}
-        title="Are you sure you want to update these organizations? "
-      />
-    )
-  }
 
   const DeleteBulk = ({ data }) => {
     const conftx = useModal({
@@ -175,12 +153,12 @@ const AdminPage = () => {
   const UpdateBulk = ({ data }) => {
     const ctxInfo = useModal({ component: SelectInformation })
     const confirmUpdatetx = useModal({
-      component: UpdateConfirmation,
+      component: UpdateConfirmation(updateOrganisations, agreementStatus),
     })
 
     const options = [
-      { label: 'Signed', value: 'signed' },
-      { label: 'Pending', value: 'pending' },
+      { label: 'Signed', value: true },
+      { label: 'Pending', value: false },
     ]
 
     return (
@@ -220,4 +198,4 @@ const AdminPage = () => {
   )
 }
 
-export default AdminPage
+export default OrganisationsPage
