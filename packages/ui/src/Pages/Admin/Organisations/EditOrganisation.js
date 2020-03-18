@@ -1,12 +1,56 @@
-/* eslint-disable no-debugger */
-/* eslint-disable prettier/prettier */
 /* eslint-disable react/prop-types */
 import React, { useState } from 'react'
-import { Button } from '@pubsweet/ui'
-import { FormOrganisation } from './Form'
+import { Button, Menu } from '@pubsweet/ui'
+import { useModal } from '@pubsweet/ui/src/molecules/modal'
+import styled from 'styled-components'
+import { ActionBar } from '../../../components'
 
-const EditOrganisation = () => {
+import { FormOrganisation } from './Form'
+import {
+  //   SelectInformation,
+  //   DeleteConfirmation,
+  UpdateConfirmation,
+} from './Modals'
+
+const Root = styled.div`
+  margin: 10px;
+`
+
+const Wrapper = styled.div`
+  display: flex;
+`
+const Right = styled.div`
+  margin-left: auto;
+`
+
+const EditOrganisation = props => {
   const [validationAction, setValidationAction] = useState()
+  const [editMode, setEditMode] = useState(false)
+
+  // eslint-disable-next-line no-unused-vars
+  const { organisationId } = props.match.params
+
+  const UpdateBulk = ({ data }) => {
+    const confirmUpdatetx = useModal({
+      component: UpdateConfirmation(),
+    })
+
+    const options = [
+      { label: 'Signed', value: true },
+      { label: 'Pending', value: false },
+    ]
+
+    return (
+      <Menu
+        onChange={e => {
+          confirmUpdatetx.showModal(e)
+        }}
+        options={options}
+        placeholder="Agreement"
+        value={false}
+      />
+    )
+  }
 
   const setValidationActionWrapper = action => {
     if (!validationAction) {
@@ -14,26 +58,39 @@ const EditOrganisation = () => {
     }
   }
 
-  //   console.log(this.props.match.params.organisationId)
-
   const save = () => {
     validationAction()
   }
 
   return (
-    <>
+    <Root>
       <FormOrganisation
         setValidationAction={setValidationActionWrapper}
         submitFn={values => {
           EditOrganisation({ variables: { input: values } })
         }}
       />
+      <Wrapper>
+        {!editMode && (
+          <Button primary onClick={() => setEditMode(true)}>
+            Edit
+          </Button>
+        )}
 
-      <Button onClick={save} primary>
-        Save
-      </Button>
-      <Button>Cancel</Button>
-    </>
+        {editMode && (
+          <>
+            <Button onClick={save} primary>
+              Save
+            </Button>
+            <Button onClick={() => setEditMode(false)}> Cancel</Button>
+          </>
+        )}
+        <Right>
+          {editMode && <Button primary>Delete Organisation</Button>}
+        </Right>
+      </Wrapper>
+      <ActionBar rightItems={[<UpdateBulk />]} />
+    </Root>
   )
 }
 
