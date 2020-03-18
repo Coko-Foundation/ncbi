@@ -1,5 +1,5 @@
 #!/bin/bash
-#set -x
+set -x
 shopt -s globasciiranges
 
 container_name="postgres"
@@ -12,23 +12,44 @@ startApp () {
     npx wait-for-it $WAIT_POSTGRES_PORT --strict --timeout=$WAIT_POSTGRES_TIMEOUT -- pubsweet migrate 
     
 
-    if [ -d "./scripts/seeds" ]; then
-      node ./scripts/seeds/index.js
-    fi
+    # if [ -d "./scripts/seeds" ]; then
+    #   node ./scripts/seeds/index.js
+    # fi
 
     if [ "$1" == "server" ]; then
       pubsweet start:server
     elif [ "$1" == "client" ]; then
       pubsweet start:client
     else
-      array=("pubsweet start:client" "pubsweet start:server")
-      runApp "${array[@]}"
+
+    npx pubsweet start:client
+    npx pubsweet start:server
+    # [ "$NODE_ENV" = "production" ] &&
+    # array=("pubsweet start:client" "pubsweet start:server") ||
+    # array=("pubsweet start:client" "pubsweet start:server")
+    # runApp "${array[@]}"
     fi
   else
     fail "You have not installed dependencies. Please run script with --install"
   fi
 }
 
+configureDatabase () {
+    echo "trying to create database with user from file..."
+    cat << EOF | psql -U $POSTGRES_USER -h $POSTGRES_HOST
+    CREATE DATABASE $POSTGRES_DB OWNER=$POSTGRES_USER TEMPLATE=template1;
+    GRANT ALL PRIVILEGES ON DATABASE $POSTGRES_DB TO $POSTGRES_USER;
+EOF
+  if [ $? != 0 ]; then                   
+    echo "Could not find user. trying to create user first and then database ..."
+    sudo -u postgres bash << EOF
+    psql
+    CREATE USER $POSTGRES_USER WITH ENCRYPTED PASSWORD '$POSTGRES_PASSWORD';
+    CREATE DATABASE $POSTGRES_DB OWNER=$POSTGRES_USER TEMPLATE=template1;
+    GRANT ALL PRIVILEGES ON DATABASE $POSTGRES_DB TO $POSTGRES_USER;
+EOF
+  fi
+}
 
 runApp () {
    arr=("$@")
@@ -44,7 +65,6 @@ runApp () {
 
   wait $PID_LIST
 
-  echo
   echo "All processes have completed";
 }
 
@@ -78,13 +98,12 @@ while test $# -gt 0; do
     -i|--install)
       if test $# -gt 0; then
         lerna exec --parallel yarn link
-        yarn install
-        echo "start database"
+        [[ -z "${HTTP_PROXY}" ]] && yarn install || env -u $HTTP_PROXY yarn install
         node_modules/.bin/wait-for-it $WAIT_POSTGRES_PORT --timeout=1 
         if [ "$?" != 0 ]; then
-          docker-compose up ${container_name} &
-          sleep 10
+          fail "Database service is not running."
         fi
+        configureDatabase
         startApp
       fi
       shift
