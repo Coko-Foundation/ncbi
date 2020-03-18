@@ -4,12 +4,13 @@
 import React, { useState } from 'react'
 import { Button } from '@pubsweet/ui'
 import {
-  FormOrganisation,
   Modal,
   ModalBody,
   ModalFooter,
   ModalHeader,
+  // FormOrganisation,
 } from '../../../components'
+import { FormOrganisation } from './Form'
 
 export default CreateOrganization => ({ hideModal }) => {
   const [validationAction, setValidationAction] = useState()

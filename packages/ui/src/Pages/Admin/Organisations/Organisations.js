@@ -227,15 +227,10 @@ const AdminPage = () => {
     const confirmUpdatetx = useModal({
       component: UpdateConfirmation,
     })
+
     const options = [
-      {
-        label: 'Pending',
-        value: 'false',
-      },
-      {
-        label: 'Signed',
-        value: 'true',
-      },
+      { label: 'Signed', value: 'signed' },
+      { label: 'Pending', value: 'pending' },
     ]
 
     return (

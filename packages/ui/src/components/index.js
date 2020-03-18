@@ -14,4 +14,3 @@ export { default as ModalBody } from './Modal/ModalBody'
 
 export { default as Confirm } from './Confirm'
 export { default as Information } from './Information'
-export { default as FormOrganisation } from './Form'

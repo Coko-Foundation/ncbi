@@ -3,13 +3,10 @@
 /* eslint-disable react/jsx-sort-props */
 /* eslint-disable no-unused-expressions */
 /* eslint-disable jsx-a11y/label-has-for */
-// Render Prop
 import React, { useEffect } from 'react'
 import { withFormik, Form, Field, ErrorMessage } from 'formik'
 import { ErrorText, TextField, Menu as UiMenu } from '@pubsweet/ui'
 import styled from 'styled-components'
-
-// import { Select } from '../FormElements'
 
 const Wraper = styled.div`
   display: flex;
@@ -67,7 +64,7 @@ const Basic = ({
               name="name"
               component={TextFieldComponent}
               // onChange={handleChange}
-              // value={values.name}
+              value={values.name}
               // onChange={event => setName(event.target.value)}
             />
             <ErrorMessage name="name" component={ErrorText} />
@@ -89,8 +86,6 @@ const Basic = ({
               component={MenuComponent}
               options={options}
             />
-
-            {/* <input type="hidden" id="agreement" name="agreement" /> */}
           </Column>
         </Wraper>
       </Form>
@@ -98,13 +93,26 @@ const Basic = ({
   )
 }
 
-const MyEnhancedForm = withFormik({
+const FormOrganisation = withFormik({
   displayName: 'BasicForm',
   handleSubmit: (values, { setSubmitting, props: { submitFn } }) => {
     submitFn(values)
     setSubmitting(false)
   },
-  mapPropsToValues: () => ({ agreement: false, email: '', name: '' }),
+  mapPropsToValues: props => {
+    let values = {}
+    if (props.values) {
+      // eslint-disable-next-line prefer-destructuring
+      values = props.values
+    } else {
+      values = {}
+    }
+    return {
+      agreement: values.agreement || false,
+      email: values.email || '',
+      name: values.name || '',
+    }
+  },
 
   validate: values => {
     const errors = {}
@@ -120,4 +128,4 @@ const MyEnhancedForm = withFormik({
   },
 })(Basic)
 
-export default MyEnhancedForm
+export default FormOrganisation
