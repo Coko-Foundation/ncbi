@@ -29,7 +29,4 @@ module.exports = {
       cfg => `http://localhost:${cfg['pubsweet-server'].port}`,
     ),
   },
-  'pubsweet-server': {
-    port: 3010,
-  },
 }
