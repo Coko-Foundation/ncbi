@@ -199,8 +199,9 @@ const AdminPage = () => {
   const DeleteBulk = ({ data }) => {
     const conftx = useModal({
       // bug here , how can we add prarameter to delete confirmation
-      component: DeleteConfirmation({ deleteOrganisations }),
+      component: DeleteConfirmation(deleteOrganisations),
     })
+
     const ctxInfo = useModal({ component: SelectInformation })
 
     return (

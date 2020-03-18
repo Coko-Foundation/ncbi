@@ -12,9 +12,9 @@ startApp () {
     npx wait-for-it $WAIT_POSTGRES_PORT --strict --timeout=$WAIT_POSTGRES_TIMEOUT -- pubsweet migrate 
     
 
-    # if [ -d "./scripts/seeds" ]; then
-    #   node ./scripts/seeds/index.js
-    # fi
+    if [ -d "./scripts/seeds" ]; then
+      node ./scripts/seeds/index.js
+    fi
 
     if [ "$1" == "server" ]; then
       pubsweet start:server

@@ -2,7 +2,7 @@
 import React from 'react'
 import { Confirm } from '../../../../components'
 
-const DeleteConfirmation = ({ confirmAction, hideModal }) => {
+const DeleteConfirmation = confirmAction => ({ hideModal }) => {
   const customLogic = () => {
     confirmAction()
     hideModal()
