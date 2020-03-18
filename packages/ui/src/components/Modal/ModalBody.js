@@ -6,6 +6,7 @@ import PropTypes from 'prop-types'
 const ModalBodyStyled = styled.div`
   padding: 10px;
   margin-bottom: 10px;
+  min-height: 550px !important;
 `
 
 const ModalBody = ({ children }) => (

@@ -7,13 +7,13 @@ import { override, th } from '@pubsweet/ui-toolkit'
 import { useModal } from '@pubsweet/ui/src/molecules/modal'
 import { IconButton, Menu, Icon } from '@pubsweet/ui'
 import { v4 as uuidv4 } from 'uuid'
-import query from './graphql'
-import { Table } from './Datatable'
+import query from '../graphql'
+import { Table } from '../../../components/Datatable'
 
-import CreateOrganisation from './modals/CreateOrganisation'
-import { ActionBar, Confirm, Information } from '../../components'
+import CreateOrganisation from './CreateOrganisation'
+import { ActionBar, Confirm, Information } from '../../../components'
 
-import useMenu from '../../common/useMenu'
+import useMenu from '../../../common/useMenu'
 
 const Root = styled.div`
   display: flex;
@@ -227,15 +227,10 @@ const AdminPage = () => {
     const confirmUpdatetx = useModal({
       component: UpdateConfirmation,
     })
+
     const options = [
-      {
-        label: 'Pending',
-        value: 'false',
-      },
-      {
-        label: 'Signed',
-        value: 'true',
-      },
+      { label: 'Signed', value: 'signed' },
+      { label: 'Pending', value: 'pending' },
     ]
 
     return (
