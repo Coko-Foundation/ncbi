@@ -11,7 +11,8 @@ import query from '../graphql'
 import { Table } from '../../../components/Datatable'
 
 import CreateOrganisation from './CreateOrganisation'
-import { ActionBar, Confirm, Information } from '../../../components'
+import { ActionBar, Confirm } from '../../../components'
+import { SelectInformation, DeleteConfirmation } from './Modals'
 
 import useMenu from '../../../common/useMenu'
 
@@ -121,6 +122,7 @@ const AdminPage = () => {
   const [updateOrg] = useMutation(query.UPDATE_ORGANISATION)
 
   const [deleteOrg] = useMutation(query.DELETE_ORGANISATION)
+
   const deleteOrganisations = () => {
     selectedRows.forEach(item =>
       deleteOrg({ variables: { id: item.id } }).then(() =>
@@ -165,28 +167,20 @@ const AdminPage = () => {
     </IconButton>,
   ])
 
-  const SelectInformation = ({ hideModal }) => (
-    <Information
-      hideModal={hideModal}
-      title="Select at least one record"
-      type="warning"
-    />
-  )
-
-  const DeleteConfirmation = ({ hideModal }) => {
-    const customLogic = () => {
-      deleteOrganisations()
-      hideModal()
-    }
-    return (
-      <Confirm
-        confirmAction={customLogic}
-        description="This action can't be reversed"
-        hideModal={hideModal}
-        title="Are you sure you want to delete these organizations? "
-      />
-    )
-  }
+  // const DeleteConfirmation = ({ hideModal }) => {
+  //   const customLogic = () => {
+  //     deleteOrganisations()
+  //     hideModal()
+  //   }
+  //   return (
+  //     <Confirm
+  //       confirmAction={customLogic}
+  //       description="This action can't be reversed"
+  //       hideModal={hideModal}
+  //       title="Are you sure you want to delete these organizations? "
+  //     />
+  //   )
+  // }
 
   const UpdateConfirmation = ({ hideModal }) => {
     const customLogic = () => {
@@ -203,7 +197,10 @@ const AdminPage = () => {
   }
 
   const DeleteBulk = ({ data }) => {
-    const conftx = useModal({ component: DeleteConfirmation })
+    const conftx = useModal({
+      // bug here , how can we add prarameter to delete confirmation
+      component: DeleteConfirmation({ deleteOrganisations }),
+    })
     const ctxInfo = useModal({ component: SelectInformation })
 
     return (

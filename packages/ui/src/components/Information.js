@@ -37,7 +37,7 @@ const Information = ({ title, description, hideModal, type }) => {
   return (
     <Modal role="dialog" width="500px">
       <ModalHeader hideModal={hideModal} />
-      <ModalBody>
+      <ModalBody type="small">
         <Center>
           <Icon color={color} size={6} title="Warning">
             alert-circle

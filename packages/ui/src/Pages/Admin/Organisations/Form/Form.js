@@ -24,10 +24,6 @@ const UiField = styled(Field)`
   width: 90%;
   margin-bottom: 30px;
 `
-const options = [
-  { label: 'Signed', value: 'signed' },
-  { label: 'Pending', value: 'pending' },
-]
 
 const TextFieldComponent = ({ field, form, ...props }) => (
   <TextField {...field} {...props} />
@@ -49,38 +45,35 @@ const Basic = ({
   handleSubmit,
   handleChange,
   values,
+  errors,
 }) => {
   useEffect(() => {
     setValidationAction(submitForm)
   })
+
+  const options = [
+    { label: 'Signed', value: 'signed' },
+    { label: 'Pending', value: 'pending' },
+  ]
+
   return (
     <div>
       <Form onSubmit={handleSubmit}>
         <Wraper>
           <Column>
-            <label htmlFor="name">Organization Name</label>
+            <label htmlFor="name">Organization Name *</label>
 
-            <UiField
-              name="name"
-              component={TextFieldComponent}
-              // onChange={handleChange}
-              value={values.name}
-              // onChange={event => setName(event.target.value)}
-            />
-            <ErrorMessage name="name" component={ErrorText} />
+            <UiField name="name" component={TextFieldComponent} />
+            {errors.name && <ErrorMessage name="name" component={ErrorText} />}
 
-            <label htmlFor="email">Organization Email</label>
-            <UiField
-              name="email"
-              component={TextFieldComponent}
-              // value={values.email}
-              // onChange={event => setEmail(event.target.value)}
-            />
-            <ErrorMessage name="email" component={ErrorText} />
+            <label htmlFor="email">Organization Email *</label>
+            <UiField name="email" component={TextFieldComponent} />
+            {errors.email && (
+              <ErrorMessage name="email" component={ErrorText} />
+            )}
           </Column>
           <Column>
             <label htmlFor="agreement">Agreement </label>
-
             <UiField
               name="agreement"
               component={MenuComponent}
@@ -94,7 +87,6 @@ const Basic = ({
 }
 
 const FormOrganisation = withFormik({
-  displayName: 'BasicForm',
   handleSubmit: (values, { setSubmitting, props: { submitFn } }) => {
     submitFn(values)
     setSubmitting(false)
@@ -113,7 +105,6 @@ const FormOrganisation = withFormik({
       name: values.name || '',
     }
   },
-
   validate: values => {
     const errors = {}
 
@@ -126,6 +117,7 @@ const FormOrganisation = withFormik({
 
     return errors
   },
+  validateOnChange: true,
 })(Basic)
 
 export default FormOrganisation
