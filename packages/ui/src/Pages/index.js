@@ -1,2 +1,2 @@
-export { default as AdminPage } from './Admin/Admin'
-export { default as UsersPage } from './Users/Users'
+/* eslint-disable import/prefer-default-export */
+export { default as AdminPage } from './Admin/Organisations/Organisations'

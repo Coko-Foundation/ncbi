@@ -40,6 +40,7 @@ export default CreateOrganization => ({ hideModal }) => {
         <Button onClick={save} primary>
           Save
         </Button>
+        <Button onClick={hideModal}>Cancel</Button>
       </ModalFooter>
     </Modal>
   )

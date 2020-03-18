@@ -13,6 +13,7 @@ import styled from 'styled-components'
 
 const Wraper = styled.div`
   display: flex;
+  padding: 10px;
 `
 const Column = styled.div`
   width: 50%;
@@ -23,8 +24,8 @@ const Menu = styled(UiMenu)`
 `
 
 const UiField = styled(Field)`
-  margin: 10px;
   width: 90%;
+  margin-bottom: 30px;
 `
 const options = [
   { label: 'Signed', value: 'signed' },
@@ -70,8 +71,7 @@ const Basic = ({
               // onChange={event => setName(event.target.value)}
             />
             <ErrorMessage name="name" component={ErrorText} />
-          </Column>
-          <Column>
+
             <label htmlFor="email">Organization Email</label>
             <UiField
               name="email"

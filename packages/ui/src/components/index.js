@@ -2,8 +2,9 @@ export { default as Button } from './Button'
 export { default as Dropdown } from './Dropdown'
 export { default as Section } from './Section'
 export { default as SectionItem } from './SectionItem'
-export { default as Paginator } from './Datatable/Paginator'
-export { default as Datatable } from './Datatable/Table'
+export { default as Paginator } from './Datatable_old/Paginator'
+export { default as Datatable } from './Datatable_old/Table'
+
 export { default as ActionBar } from './ActionBar'
 
 export { default as Modal } from './Modal/Modal'
