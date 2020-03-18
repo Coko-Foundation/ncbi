@@ -5,7 +5,7 @@ import Signup from 'pubsweet-component-signup'
 
 import App from './components/App'
 import PrivateRoute from './components/PrivateRoute'
-import { AdminPage, UsersPage } from '../../ui/src/Pages'
+import { OrganisationPage, UsersPage } from '../../ui/src/Pages'
 
 const routes = (
   <App>
@@ -16,12 +16,12 @@ const routes = (
       <PrivateRoute component={() => <UsersPage />} exact path="/admin/users" />
 
       <PrivateRoute
-        component={() => <AdminPage />}
+        component={() => <OrganisationPage />}
         exact
         path="/admin/organisation"
       />
       <PrivateRoute
-        component={() => <AdminPage />}
+        component={() => <OrganisationPage />}
         exact
         path="/admin/organisation/:organisationId"
       />

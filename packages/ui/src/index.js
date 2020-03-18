@@ -11,4 +11,4 @@ export { default as ModalHeader } from './components/Modal/ModalHeader'
 export { default as ModalFooter } from './components/Modal/ModalFooter'
 export { default as ModalBody } from './components/Modal/ModalBody'
 // Pages
-export { default as AdminPage } from './Pages/Admin/Organisations/Organisations'
+export { default as OrganisationsPage } from './Pages/Admin/Organisations/OrganisationsPage'

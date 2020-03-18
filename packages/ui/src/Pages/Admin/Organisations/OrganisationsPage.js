@@ -11,8 +11,12 @@ import query from '../graphql'
 import { Table } from '../../../components/Datatable'
 
 import CreateOrganisation from './CreateOrganisation'
-import { ActionBar, Confirm } from '../../../components'
-import { SelectInformation, DeleteConfirmation } from './Modals'
+import { ActionBar } from '../../../components'
+import {
+  SelectInformation,
+  DeleteConfirmation,
+  UpdateConfirmation,
+} from './Modals'
 
 import useMenu from '../../../common/useMenu'
 
@@ -35,27 +39,7 @@ const Link = styled.a`
   text-decoration: none;
 `
 
-// const updateCache = (cache, { data }) => {
-//   // Fetch the todos from the cache
-//   const existingOrganisations = cache.readQuery({
-//     query: query.GET_ORGANISATIONS,
-//     variables: {
-//       input: {
-//         skip: 0,
-//         take: 10,
-//       },
-//     },
-//   })
-
-//   existingOrganisations.getOrganisations.results.push(data.createOrganisation)
-//   cache.writeQuery({
-//     data: { getOrganisations: existingOrganisations },
-//     query: query.GET_ORGANISATIONS,
-//   })
-//   return true
-// }
-
-const AdminPage = () => {
+const OrganisationsPage = () => {
   const [selectedRows, setSelectedRows] = useState([])
   const [agreementStatus, setagreementStatus] = useState(false)
   const [uuid, refetchData] = useState(uuidv4())
@@ -118,7 +102,6 @@ const AdminPage = () => {
     },
   })
 
-  // eslint-disable-next-line no-unused-vars
   const [updateOrg] = useMutation(query.UPDATE_ORGANISATION)
 
   const [deleteOrg] = useMutation(query.DELETE_ORGANISATION)
@@ -132,13 +115,14 @@ const AdminPage = () => {
   }
 
   const updateOrganisations = value => {
+    // todo: refactor this to send array with id, remove +1
     selectedRows.forEach(item =>
       updateOrg({
         variables: {
           input: [
             {
               id: item.id,
-              name: item.name,
+              name: `${item.name} +1`,
               email: item.email,
               agreement: value,
             },
@@ -167,38 +151,8 @@ const AdminPage = () => {
     </IconButton>,
   ])
 
-  // const DeleteConfirmation = ({ hideModal }) => {
-  //   const customLogic = () => {
-  //     deleteOrganisations()
-  //     hideModal()
-  //   }
-  //   return (
-  //     <Confirm
-  //       confirmAction={customLogic}
-  //       description="This action can't be reversed"
-  //       hideModal={hideModal}
-  //       title="Are you sure you want to delete these organizations? "
-  //     />
-  //   )
-  // }
-
-  const UpdateConfirmation = ({ hideModal }) => {
-    const customLogic = () => {
-      updateOrganisations(agreementStatus)
-      hideModal()
-    }
-    return (
-      <Confirm
-        confirmAction={customLogic}
-        hideModal={hideModal}
-        title="Are you sure you want to update these organizations? "
-      />
-    )
-  }
-
   const DeleteBulk = ({ data }) => {
     const conftx = useModal({
-      // bug here , how can we add prarameter to delete confirmation
       component: DeleteConfirmation(deleteOrganisations),
     })
 
@@ -223,12 +177,12 @@ const AdminPage = () => {
   const UpdateBulk = ({ data }) => {
     const ctxInfo = useModal({ component: SelectInformation })
     const confirmUpdatetx = useModal({
-      component: UpdateConfirmation,
+      component: UpdateConfirmation(updateOrganisations, agreementStatus),
     })
 
     const options = [
-      { label: 'Signed', value: 'signed' },
-      { label: 'Pending', value: 'pending' },
+      { label: 'Signed', value: true },
+      { label: 'Pending', value: false },
     ]
 
     return (
@@ -268,4 +222,4 @@ const AdminPage = () => {
   )
 }
 
-export default AdminPage
+export default OrganisationsPage
