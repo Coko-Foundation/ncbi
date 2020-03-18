@@ -17,7 +17,6 @@
     "@commitlint/cli": "^7.0.0",
     "@commitlint/config-conventional": "^7.0.1",
     "commitizen": "^2.10.1",
-    "css-loader": "^0.28.11",
     "cz-conventional-changelog": "^2.1.0",
     "cz-customizable": "^5.5.3",
     "enzyme": "^3.11.0",
@@ -40,8 +39,6 @@
     "prop-types": "^15.7.2",
     "regenerator-runtime": "^0.13.3",
     "standard-version": "5.0.1",
-    "string-replace-loader": "^2.1.1",
-    "style-loader": "^0.21.0",
     "supertest": "^4.0.2",
     "lerna": "^3.20.2"
   },

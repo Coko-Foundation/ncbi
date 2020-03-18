@@ -2740,6 +2740,14 @@
     "@hapi/joi" "^14.5.0"
     config "^3.0.1"
 
+"@pubsweet/logger@0.2.42", "@pubsweet/logger@^0.2.42":
+  version "0.2.42"
+  resolved "https://registry.yarnpkg.com/@pubsweet/logger/-/logger-0.2.42.tgz#e2fa0e053441868d090bcfff36333ffabda550ee"
+  integrity sha512-O5wGt0wHX09eGDZBLiYbkrRI5245phNI+d/HyEf76d9OPSNJ1w//c60F++c9r7CaeAnqPOpaqkROyjCZD/2f9Q==
+  dependencies:
+    "@hapi/joi" "^14.5.0"
+    config "^3.0.1"
+
 "@pubsweet/model-team@^3.0.4":
   version "3.0.4"
   resolved "https://registry.yarnpkg.com/@pubsweet/model-team/-/model-team-3.0.4.tgz#b23382fc60e6683fc317c15fe5689daac597fe78"
@@ -2759,6 +2767,13 @@
     "@pubsweet/logger" "^0.2.41"
     "@pubsweet/models" "^0.3.6"
     bcrypt "^3.0.6"
+
+"@pubsweet/models@0.3.7":
+  version "0.3.7"
+  resolved "https://registry.yarnpkg.com/@pubsweet/models/-/models-0.3.7.tgz#b19bf7b615329e2fdeab6acb64a892d2663c3569"
+  integrity sha512-3J9VQcvhbkDJwrn40VIsfiF5Z3X0zWxDTSMdjH0PCTAbWesTGIzLJRP5H7+wPggQtzg1TwPx9aiR4wSfipB+ig==
+  dependencies:
+    "@pubsweet/logger" "^0.2.42"
 
 "@pubsweet/models@^0.3.6":
   version "0.3.6"

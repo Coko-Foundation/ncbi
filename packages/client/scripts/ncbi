@@ -21,13 +21,8 @@ startApp () {
     elif [ "$1" == "client" ]; then
       pubsweet start:client
     else
-
-    npx pubsweet start:client
-    npx pubsweet start:server
-    # [ "$NODE_ENV" = "production" ] &&
-    # array=("pubsweet start:client" "pubsweet start:server") ||
-    # array=("pubsweet start:client" "pubsweet start:server")
-    # runApp "${array[@]}"
+      array=("pubsweet start:client" "pubsweet start:server")
+      runApp "${array[@]}"
     fi
   else
     fail "You have not installed dependencies. Please run script with --install"
