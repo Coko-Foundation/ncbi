@@ -39,7 +39,6 @@ const EditOrganisationPage = props => {
   const [updateOrg] = useMutation(query.UPDATE_ORGANISATION)
 
   // eslint-disable-next-line no-unused-vars
-<<<<<<< HEAD
   const { loading, error, data, refetch, networkStatus } = useQuery(
     query.GET_ORGANISATION,
     {
@@ -52,15 +51,6 @@ const EditOrganisationPage = props => {
       },
     },
   )
-=======
-  const { loading, error, data } = useQuery(query.GET_ORGANISATION, {
-    onCompleted: res => {
-      initialData = res.getOrganisation
-      setOrganisationData(initialData)
-    },
-    variables: { id: organisationId },
-  })
->>>>>>> 2c6af53508f752e3ef1ce9fc27793b7248d7a141
 
   const setValidationActionWrapper = action => {
     if (!validationAction) {

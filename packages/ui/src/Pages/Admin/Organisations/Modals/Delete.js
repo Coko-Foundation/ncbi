@@ -1,16 +1,13 @@
 /* eslint-disable react/prop-types */
 import React, { useState } from 'react'
-
 import { useMutation } from '@apollo/react-hooks'
 // import styled from 'styled-components'
 import { Button } from '@pubsweet/ui'
 
-import { v4 as uuidv4 } from 'uuid'
-
 import query from '../../graphql'
 import { DeleteConfirmation } from './'
 
-export default ({ refetchData, selectedRow }) => {
+export default ({ selectedRow }) => {
   const [modalIsOpen, setIsOpen] = useState(false)
 
   const [deleteOrg] = useMutation(query.DELETE_ORGANISATION)
@@ -32,7 +29,8 @@ export default ({ refetchData, selectedRow }) => {
             variables: { id: selectedRow },
           }).then(() => {
             setIsOpen(false)
-            refetchData(uuidv4())
+            document.location.replace('/admin/organisation')
+            // return <Redirect to="/admin/organisation" />
           })
         }}
         modalIsOpen={modalIsOpen}
