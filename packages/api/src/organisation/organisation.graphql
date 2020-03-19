@@ -4,6 +4,7 @@ type Organisation {
   email: String!
   agreement: Boolean!
   teams: [Team]!
+  users: [User]!
 }
 
 input OrganisationInput {
