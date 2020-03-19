@@ -99,6 +99,7 @@ const FormOrganisation = withFormik({
     } else {
       values = {}
     }
+
     return {
       agreement: values.agreement || false,
       email: values.email || '',
