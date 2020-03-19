@@ -23,6 +23,23 @@ const UPDATE_ORGANISATION = gql`
   }
 `
 
+const GET_ORGANISATION = gql`
+  query($id: ID!) {
+    getOrganisation(id: $id) {
+      id
+      name
+      email
+      teams {
+        members {
+          user {
+            id
+          }
+        }
+      }
+    }
+  }
+`
+
 const GET_ORGANISATIONS = gql`
   query($input: OrganisationInput) {
     getOrganisations(input: $input) {
@@ -51,6 +68,7 @@ const DELETE_ORGANISATION = gql`
 
 export default {
   CREATE_ORGANISATION,
+  GET_ORGANISATION,
   GET_ORGANISATIONS,
   UPDATE_ORGANISATION,
   DELETE_ORGANISATION,

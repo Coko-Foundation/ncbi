@@ -8,6 +8,7 @@ import { useModal } from '@pubsweet/ui/src/molecules/modal'
 import { IconButton, Menu, Icon } from '@pubsweet/ui'
 import { v4 as uuidv4 } from 'uuid'
 import query from '../graphql'
+
 import { Table } from '../../../components/Datatable'
 
 import CreateOrganisation from './CreateOrganisation'

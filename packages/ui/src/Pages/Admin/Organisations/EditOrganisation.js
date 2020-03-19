@@ -3,8 +3,9 @@ import React, { useState } from 'react'
 import { Button, Menu } from '@pubsweet/ui'
 import { useModal } from '@pubsweet/ui/src/molecules/modal'
 import styled from 'styled-components'
+import { useQuery } from '@apollo/react-hooks'
+import query from '../graphql'
 import { ActionBar } from '../../../components'
-
 import { FormOrganisation } from './Form'
 import {
   //   SelectInformation,
@@ -26,10 +27,22 @@ const Right = styled.div`
 const EditOrganisation = props => {
   const [validationAction, setValidationAction] = useState()
   const [editMode, setEditMode] = useState(false)
+  // eslint-disable-next-line no-unused-vars
+  const [organisationData, setOrganisationData] = useState({})
+  const { organisationId } = props.match.params
+  // eslint-disable-next-line no-unused-vars
+  let initialData = {}
 
   // eslint-disable-next-line no-unused-vars
-  const { organisationId } = props.match.params
+  const { loading, error, data } = useQuery(query.GET_ORGANISATION, {
+    variables: { id: organisationId },
+    onCompleted: res => {
+      initialData = res.getOrganisation
+      setOrganisationData(res.getOrganisation)
+    },
+  })
 
+  // eslint-disable-next-line no-shadow
   const UpdateBulk = ({ data }) => {
     const confirmUpdatetx = useModal({
       component: UpdateConfirmation(),
@@ -61,7 +74,6 @@ const EditOrganisation = props => {
   const save = () => {
     validationAction()
   }
-
   return (
     <Root>
       <FormOrganisation
@@ -69,6 +81,7 @@ const EditOrganisation = props => {
         submitFn={values => {
           EditOrganisation({ variables: { input: values } })
         }}
+        values={organisationData}
       />
       <Wrapper>
         {!editMode && (
