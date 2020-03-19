@@ -1,7 +1,7 @@
 /* eslint-disable no-debugger */
 /* eslint-disable react/prop-types */
 /* eslint-disable sort-keys */
-import React, { useMemo, useState } from 'react'
+import React, { useState } from 'react'
 import styled from 'styled-components'
 import { override, th } from '@pubsweet/ui-toolkit'
 import { v4 as uuidv4 } from 'uuid'

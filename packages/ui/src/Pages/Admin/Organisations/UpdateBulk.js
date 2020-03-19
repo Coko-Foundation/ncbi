@@ -7,7 +7,7 @@ import { v4 as uuidv4 } from 'uuid'
 import query from '../graphql'
 import { SelectInformation, UpdateConfirmation } from './Modals'
 
-export default ({ refetchData, selectedRows }) => {
+export default ({ refetchData, selectedRows = [] }) => {
   const [modalIsOpen, setIsOpen] = useState(false)
   const [agreement, setagreementStatus] = useState(false)
   const [updateOrg] = useMutation(query.UPDATE_ORGANISATION)
