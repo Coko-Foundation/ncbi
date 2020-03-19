@@ -28,7 +28,7 @@ const EditOrganisation = props => {
   const [validationAction, setValidationAction] = useState()
   const [editMode, setEditMode] = useState(false)
   // eslint-disable-next-line no-unused-vars
-  const [organisationData, setOrganisationData] = useState({})
+  const [organisationData, setOrganisationData] = useState()
   const { organisationId } = props.match.params
   // eslint-disable-next-line no-unused-vars
   let initialData = {}
@@ -38,9 +38,10 @@ const EditOrganisation = props => {
     variables: { id: organisationId },
     onCompleted: res => {
       initialData = res.getOrganisation
-      setOrganisationData(res.getOrganisation)
+      setOrganisationData(initialData)
     },
   })
+  console.log(organisationData)
 
   // eslint-disable-next-line no-shadow
   const UpdateBulk = ({ data }) => {
@@ -76,13 +77,18 @@ const EditOrganisation = props => {
   }
   return (
     <Root>
-      <FormOrganisation
-        setValidationAction={setValidationActionWrapper}
-        submitFn={values => {
-          EditOrganisation({ variables: { input: values } })
-        }}
-        values={organisationData}
-      />
+      {!loading ? (
+        <FormOrganisation
+          setValidationAction={setValidationActionWrapper}
+          submitFn={values => {
+            EditOrganisation({ variables: { input: values } })
+          }}
+          values={organisationData}
+        />
+      ) : (
+        <span>loading ..</span>
+      )}
+
       <Wrapper>
         {!editMode && (
           <Button primary onClick={() => setEditMode(true)}>

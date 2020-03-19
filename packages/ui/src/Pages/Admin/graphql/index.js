@@ -29,6 +29,7 @@ const GET_ORGANISATION = gql`
       id
       name
       email
+      agreement
       teams {
         members {
           user {
