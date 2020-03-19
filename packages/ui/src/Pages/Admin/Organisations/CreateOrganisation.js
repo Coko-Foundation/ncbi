@@ -2,12 +2,43 @@
 /* eslint-disable prettier/prettier */
 /* eslint-disable react/prop-types */
 import React, { useState } from 'react'
-import { Button } from '@pubsweet/ui'
-import { Modal, ModalBody, ModalFooter, ModalHeader } from '../../../components'
+import { useMutation } from '@apollo/react-hooks'
+import styled from 'styled-components'
+import { v4 as uuidv4 } from 'uuid'
+import Modal from 'react-modal'
+import { Button, IconButton } from '@pubsweet/ui'
+import {
+  Modal as CreateModal,
+  ModalBody,
+  ModalFooter,
+  ModalHeader,
+} from '../../../components'
 import { FormOrganisation } from './Form'
 
-export default CreateOrganization => ({ hideModal }) => {
+import query from '../graphql'
+
+Modal.setAppElement('#root')
+Modal.defaultStyles.overlay.backgroundColor = 'rgba(0,0,0,0.8)'
+
+const StyledModal = styled(Modal)`
+  > div {
+    width: 100%;
+  }
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  -webkit-transform: translate(-50%, -50%);
+  transform: translate(-50%, -50%);
+`
+
+export default ({ refetchData }) => {
+  const [modalIsOpen, setIsOpen] = useState(false)
   const [validationAction, setValidationAction] = useState()
+  const [createOrg] = useMutation(query.CREATE_ORGANISATION, {
+    onCompleted: () => {
+      refetchData(uuidv4())
+    },
+  })
 
   const setValidationActionWrapper = action => {
     if (!validationAction) {
@@ -15,28 +46,44 @@ export default CreateOrganization => ({ hideModal }) => {
     }
   }
 
-  const save = () => {
-    validationAction()
-    hideModal()
-  }
-
   return (
-    <Modal role="dialog">
-      <ModalHeader hideModal={hideModal}>New Organization</ModalHeader>
-      <ModalBody>
-        <FormOrganisation
-          setValidationAction={setValidationActionWrapper}
-          submitFn={values => {
-            CreateOrganization({ variables: { input: values } })
-          }}
-        />
-      </ModalBody>
-      <ModalFooter>
-        <Button onClick={save} primary>
-          Save
-        </Button>
-        <Button onClick={hideModal}>Cancel</Button>
-      </ModalFooter>
-    </Modal>
+    <>
+      <IconButton
+        icon="plus"
+        onClick={e => {
+          setIsOpen(true)
+        }}
+        primary
+      >
+        New Organization
+      </IconButton>
+      <StyledModal isOpen={modalIsOpen}>
+        <CreateModal>
+          <ModalHeader hideModal={() => setIsOpen(false)}>
+            New Organization
+          </ModalHeader>
+          <ModalBody>
+            <FormOrganisation
+              setValidationAction={setValidationActionWrapper}
+              submitFn={values => {
+                createOrg({ variables: { input: values } })
+              }}
+            />
+          </ModalBody>
+          <ModalFooter>
+            <Button
+              onClick={() => {
+                validationAction()
+                setIsOpen(false)
+              }}
+              primary
+            >
+              Save
+            </Button>
+            <Button onClick={() => setIsOpen(false)}>Cancel</Button>
+          </ModalFooter>
+        </CreateModal>
+      </StyledModal>
+    </>
   )
 }

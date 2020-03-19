@@ -40,7 +40,6 @@ const updateOrganisation = async (_, args, ctx) => {
   const updatedOrg = await Promise.all(
     input.map(async organisation => {
       const updateOrg = await Organisation.query().findById(organisation.id)
-
       Object.assign(updateOrg, organisation)
       await new Organisation(omitBy(updateOrg, isNull)).saveGraph()
       return organisation.id

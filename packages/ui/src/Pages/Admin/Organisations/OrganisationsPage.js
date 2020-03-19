@@ -2,22 +2,16 @@
 /* eslint-disable react/prop-types */
 /* eslint-disable sort-keys */
 import React, { useMemo, useState } from 'react'
-import { useMutation } from '@apollo/react-hooks'
 import styled from 'styled-components'
 import { override, th } from '@pubsweet/ui-toolkit'
-import { useModal } from '@pubsweet/ui/src/molecules/modal'
-import { IconButton, Menu, Icon } from '@pubsweet/ui'
 import { v4 as uuidv4 } from 'uuid'
+
 import query from '../graphql'
 import { Table } from '../../../components/Datatable'
-
+import UpdateBulk from './UpdateBulk'
+import DeleteBulk from './DeleteBulk'
 import CreateOrganisation from './CreateOrganisation'
 import { ActionBar } from '../../../components'
-import {
-  SelectInformation,
-  DeleteConfirmation,
-  UpdateConfirmation,
-} from './Modals'
 
 import useMenu from '../../../common/useMenu'
 
@@ -25,13 +19,7 @@ const Root = styled.div`
   display: flex;
   ${override('ui.Organization')};
 `
-const ActionIcon = styled(Icon)`
-  padding: 5px 5px;
-  vertical-align: text-top;
-  background: #e76218;
-  cursor: pointer;
-  margin-left: 10px;
-`
+
 const Link = styled.a`
   color: ${th('colorText')};
   font-family: ${th('fontInterface')};
@@ -42,7 +30,6 @@ const Link = styled.a`
 
 const OrganisationsPage = () => {
   const [selectedRows, setSelectedRows] = useState([])
-  const [agreementStatus, setagreementStatus] = useState(false)
   const [uuid, refetchData] = useState(uuidv4())
 
   const rowsSelection = item => {
@@ -91,93 +78,7 @@ const OrganisationsPage = () => {
     },
   ]
 
-  const [createOrg] = useMutation(query.CREATE_ORGANISATION, {
-    onCompleted: () => {
-      refetchData(uuidv4())
-    },
-  })
-
-  const [updateOrg] = useMutation(query.UPDATE_ORGANISATION)
-
-  const [deleteOrg] = useMutation(query.DELETE_ORGANISATION)
-
-  const updateOrganisations = value => {
-    updateOrg({
-      variables: {
-        input: selectedRows.map(id => ({ id, agreement: value })),
-      },
-    }).then(() => refetchData(uuidv4()))
-  }
-
-  const ctx = useModal({
-    component: useMemo(() => CreateOrganisation(createOrg), []),
-  })
-
-  useMenu([
-    <IconButton
-      icon="plus"
-      onClick={e => {
-        ctx.showModal(e)
-      }}
-      primary
-    >
-      New Organization
-    </IconButton>,
-  ])
-
-  const DeleteBulk = ({ data }) => {
-    const conftx = useModal({
-      component: data.filter(x => x.checked).length
-        ? DeleteConfirmation(() =>
-            deleteOrg({
-              variables: { id: selectedRows.map(item => item.id) },
-            }).then(() => refetchData(uuidv4())),
-          )
-        : SelectInformation,
-    })
-
-    return (
-      <ActionIcon
-        color="#fff"
-        icon="trash"
-        onClick={e => {
-          conftx.showModal(e)
-        }}
-        primary
-      >
-        trash
-      </ActionIcon>
-    )
-  }
-
-  const UpdateBulk = ({ data }) => {
-    const ctxInfo = useModal({ component: SelectInformation })
-    const confirmUpdatetx = useModal({
-      component: UpdateConfirmation(updateOrganisations, agreementStatus),
-    })
-
-    const options = [
-      { label: 'Signed', value: true },
-      { label: 'Pending', value: false },
-    ]
-
-    return (
-      <Menu
-        onChange={e => {
-          if (selectedRows.filter(x => x.checked).length) {
-            setagreementStatus(e)
-            confirmUpdatetx.showModal(e)
-          } else {
-            ctxInfo.showModal(e)
-          }
-          setagreementStatus()
-        }}
-        options={options}
-        placeholder="Agreement"
-        value={agreementStatus || false}
-      />
-    )
-  }
+  useMenu([<CreateOrganisation refetchData={refetchData} />])
 
   return (
     <Root>
@@ -190,8 +91,8 @@ const OrganisationsPage = () => {
       />
       <ActionBar
         rightItems={[
-          <UpdateBulk data={selectedRows} />,
-          <DeleteBulk data={selectedRows} />,
+          <UpdateBulk refetchData={refetchData} selectedRows={selectedRows} />,
+          <DeleteBulk refetchData={refetchData} selectedRows={selectedRows} />,
         ]}
       />
     </Root>
