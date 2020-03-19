@@ -51,10 +51,10 @@ const updateOrganisation = async (_, args, ctx) => {
 }
 
 const deleteOrganisation = async (_, { id }, ctx) => {
-  const foundOrg = await Organisation.query().findById(id)
-
-  await foundOrg.delete()
-  return { id }
+  await Organisation.query()
+    .delete()
+    .whereIn('id', id)
+  return id
 }
 
 module.exports = {

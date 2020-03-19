@@ -59,10 +59,8 @@ const GET_ORGANISATIONS = gql`
 `
 
 const DELETE_ORGANISATION = gql`
-  mutation($id: ID) {
-    deleteOrganisation(id: $id) {
-      id
-    }
+  mutation($id: [ID]) {
+    deleteOrganisation(id: $id)
   }
 `
 

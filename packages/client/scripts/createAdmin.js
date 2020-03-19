@@ -11,6 +11,7 @@ const createAdmin = async userData => {
     logger.info(`Successfully added user: ${user.username}`)
     return user
   }
+  return false
 }
 
 module.exports = createAdmin
