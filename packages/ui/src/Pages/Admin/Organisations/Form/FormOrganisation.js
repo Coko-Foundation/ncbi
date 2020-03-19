@@ -33,6 +33,7 @@ const MenuComponent = ({ field, form: { setFieldValue }, ...props }) => (
   <Menu
     {...field}
     {...props}
+    value={props.value}
     onChange={value => {
       setFieldValue('agreement', value !== 'pending')
     }}
@@ -46,14 +47,15 @@ const Basic = ({
   handleChange,
   values,
   errors,
+  editMode,
 }) => {
   useEffect(() => {
     setValidationAction(submitForm)
   })
 
   const options = [
-    { label: 'Signed', value: 'signed' },
-    { label: 'Pending', value: 'pending' },
+    { label: 'Signed', value: true },
+    { label: 'Pending', value: false },
   ]
 
   return (
@@ -66,12 +68,29 @@ const Basic = ({
             <UiField name="name" component={TextFieldComponent} />
             {errors.name && <ErrorMessage name="name" component={ErrorText} />}
 
-            <label htmlFor="email">Organization Email *</label>
-            <UiField name="email" component={TextFieldComponent} />
-            {errors.email && (
-              <ErrorMessage name="email" component={ErrorText} />
+            {!editMode && (
+              <>
+                <label htmlFor="email">Organization Email *</label>
+                <UiField name="email" component={TextFieldComponent} />
+                {errors.email && (
+                  <ErrorMessage name="email" component={ErrorText} />
+                )}
+              </>
             )}
           </Column>
+
+          <Column>
+            {editMode && (
+              <>
+                <label htmlFor="email">Organization Email *</label>
+                <UiField name="email" component={TextFieldComponent} />
+                {errors.email && (
+                  <ErrorMessage name="email" component={ErrorText} />
+                )}
+              </>
+            )}
+          </Column>
+
           <Column>
             <label htmlFor="agreement">Agreement </label>
             <UiField

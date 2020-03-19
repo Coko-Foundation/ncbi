@@ -23,13 +23,17 @@ const EditOrganisation = props => {
   const [validationAction, setValidationAction] = useState()
   const [editMode, setEditMode] = useState(false)
   // eslint-disable-next-line no-unused-vars
-  const [organisationData, setOrganisationData] = useState({})
+  const [organisationData, setOrganisationData] = useState()
   const { organisationId } = props.match.params
   // eslint-disable-next-line no-unused-vars
-  const initialData = {}
+  let initialData = {}
 
   // eslint-disable-next-line no-unused-vars
   const { loading, error, data } = useQuery(query.GET_ORGANISATION, {
+    onCompleted: res => {
+      initialData = res.getOrganisation
+      setOrganisationData(initialData)
+    },
     variables: { id: organisationId },
   })
 
@@ -42,17 +46,22 @@ const EditOrganisation = props => {
   const save = () => {
     validationAction()
   }
-
   if (loading) return null
   return (
     <Root>
-      <FormOrganisation
-        setValidationAction={setValidationActionWrapper}
-        submitFn={values => {
-          EditOrganisation({ variables: { input: values } })
-        }}
-        values={data && data.getOrganisation}
-      />
+      {!loading ? (
+        <FormOrganisation
+          editMode
+          setValidationAction={setValidationActionWrapper}
+          submitFn={values => {
+            EditOrganisation({ variables: { input: values } })
+          }}
+          values={data && data.getOrganisation}
+        />
+      ) : (
+        <span>loading ..</span>
+      )}
+
       <Wrapper>
         {!editMode && (
           <Button onClick={() => setEditMode(true)} primary>

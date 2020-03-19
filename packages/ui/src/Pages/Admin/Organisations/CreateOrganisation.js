@@ -24,6 +24,7 @@ const StyledModal = styled(Modal)`
   > div {
     width: 100%;
   }
+  width: 80%;
   position: fixed;
   top: 50%;
   left: 50%;
