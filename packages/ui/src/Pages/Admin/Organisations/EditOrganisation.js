@@ -1,17 +1,12 @@
 /* eslint-disable react/prop-types */
 import React, { useState } from 'react'
-import { Button, Menu } from '@pubsweet/ui'
-import { useModal } from '@pubsweet/ui/src/molecules/modal'
+import { Button } from '@pubsweet/ui'
 import styled from 'styled-components'
 import { useQuery } from '@apollo/react-hooks'
 import query from '../graphql'
 import { ActionBar } from '../../../components'
 import { FormOrganisation } from './Form'
-import {
-  //   SelectInformation,
-  //   DeleteConfirmation,
-  UpdateConfirmation,
-} from './Modals'
+import UpdateBulk from './UpdateBulk'
 
 const Root = styled.div`
   margin: 10px;
@@ -43,29 +38,6 @@ const EditOrganisation = props => {
   })
   console.log(organisationData)
 
-  // eslint-disable-next-line no-shadow
-  const UpdateBulk = ({ data }) => {
-    const confirmUpdatetx = useModal({
-      component: UpdateConfirmation(),
-    })
-
-    const options = [
-      { label: 'Signed', value: true },
-      { label: 'Pending', value: false },
-    ]
-
-    return (
-      <Menu
-        onChange={e => {
-          confirmUpdatetx.showModal(e)
-        }}
-        options={options}
-        placeholder="Agreement"
-        value={false}
-      />
-    )
-  }
-
   const setValidationActionWrapper = action => {
     if (!validationAction) {
       setValidationAction(() => () => action())
@@ -91,7 +63,7 @@ const EditOrganisation = props => {
 
       <Wrapper>
         {!editMode && (
-          <Button primary onClick={() => setEditMode(true)}>
+          <Button onClick={() => setEditMode(true)} primary>
             Edit
           </Button>
         )}
@@ -108,7 +80,12 @@ const EditOrganisation = props => {
           {editMode && <Button primary>Delete Organisation</Button>}
         </Right>
       </Wrapper>
-      <ActionBar rightItems={[<UpdateBulk />]} />
+      <ActionBar
+        rightItems={[
+          <UpdateBulk /* refetchData={refetchData} selectedRows={selectedRows} */
+          />,
+        ]}
+      />
     </Root>
   )
 }
