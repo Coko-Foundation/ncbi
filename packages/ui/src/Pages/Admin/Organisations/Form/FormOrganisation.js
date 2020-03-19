@@ -22,7 +22,7 @@ const Menu = styled(UiMenu)`
 
 const UiField = styled(Field)`
   width: 90%;
-  margin-bottom: 30px;
+  margin-bottom: 15px;
 `
 
 const TextFieldComponent = ({ field, form, ...props }) => (
@@ -47,6 +47,7 @@ const Basic = ({
   handleChange,
   values,
   errors,
+  editForm,
   editMode,
 }) => {
   useEffect(() => {
@@ -65,13 +66,21 @@ const Basic = ({
           <Column>
             <label htmlFor="name">Organization Name *</label>
 
-            <UiField name="name" component={TextFieldComponent} />
+            <UiField
+              name="name"
+              component={TextFieldComponent}
+              readonly={editMode}
+            />
             {errors.name && <ErrorMessage name="name" component={ErrorText} />}
 
-            {!editMode && (
+            {!editForm && (
               <>
                 <label htmlFor="email">Organization Email *</label>
-                <UiField name="email" component={TextFieldComponent} />
+                <UiField
+                  name="email"
+                  component={TextFieldComponent}
+                  readonly={editMode}
+                />
                 {errors.email && (
                   <ErrorMessage name="email" component={ErrorText} />
                 )}
@@ -80,10 +89,14 @@ const Basic = ({
           </Column>
 
           <Column>
-            {editMode && (
+            {editForm && (
               <>
                 <label htmlFor="email">Organization Email *</label>
-                <UiField name="email" component={TextFieldComponent} />
+                <UiField
+                  name="email"
+                  component={TextFieldComponent}
+                  readonly={editMode}
+                />
                 {errors.email && (
                   <ErrorMessage name="email" component={ErrorText} />
                 )}
@@ -97,6 +110,7 @@ const Basic = ({
               name="agreement"
               component={MenuComponent}
               options={options}
+              disabled={editMode}
             />
           </Column>
         </Wraper>
