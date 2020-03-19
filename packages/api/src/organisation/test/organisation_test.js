@@ -212,14 +212,14 @@ describe('Organisation GraphQL', () => {
     }).save()
     const { body } = await graphqlQuery(
       `mutation($id: ID) {
-          deleteOrganisation(id: $id) { id }
+          deleteOrganisation(id: $id)
         }`,
-      { id },
+      { id: [id] },
       token,
     )
 
     expect(body).toEqual({
-      data: { deleteOrganisation: { id } },
+      data: { deleteOrganisation: [id] },
     })
   })
 

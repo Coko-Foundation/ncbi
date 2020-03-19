@@ -8,7 +8,6 @@ const ModalFooterStyled = styled.div`
   min-height: 50px;
   background: #eeeeee;
   display: flex;
-  width: 100%;
   margin-top: auto;
   padding: ${th('gridUnit')};
   display: flex;
