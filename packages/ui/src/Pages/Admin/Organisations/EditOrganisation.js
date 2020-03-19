@@ -36,7 +36,6 @@ const EditOrganisation = props => {
       setOrganisationData(initialData)
     },
   })
-  console.log(organisationData)
 
   const setValidationActionWrapper = action => {
     if (!validationAction) {
@@ -47,15 +46,17 @@ const EditOrganisation = props => {
   const save = () => {
     validationAction()
   }
+  if (loading) return null
   return (
     <Root>
       {!loading ? (
         <FormOrganisation
+          editMode
           setValidationAction={setValidationActionWrapper}
           submitFn={values => {
             EditOrganisation({ variables: { input: values } })
           }}
-          values={organisationData}
+          values={data && data.getOrganisation}
         />
       ) : (
         <span>loading ..</span>
