@@ -70,8 +70,12 @@ const PasswordInput = props => (
   />
 )
 
-const OrganisationInput = props => {
-  console.log(props, 'options')
+const OrganisationInput = ({
+  form: { setFieldValue },
+  options,
+  getOrganisations,
+}) => {
+  console.log('options')
   return (
     <OrgSelection>
       <label>Select Organisation</label>
@@ -83,9 +87,15 @@ const OrganisationInput = props => {
         classNamePrefix="select"
         name="search"
         isMulti
-        options={props.options}
+        options={options}
+        onChange={selected => {
+          setFieldValue(
+            'organisations',
+            selected.map(select => select.value),
+          )
+        }}
         onInputChange={value => {
-          return props.getOrganisations({
+          return getOrganisations({
             variables: {
               input: {
                 skip: 0,
@@ -122,7 +132,7 @@ const Signup = ({ values, handleSubmit, status, logo = null }) => {
         {status && status.error && <ErrorText>{status.error}</ErrorText>}
 
         <form onSubmit={handleSubmit}>
-          <Field component={GivenameInput} name="givename" />
+          <Field component={GivenameInput} name="givenName" />
           <Field component={SurnameInput} name="surname" />
           <Field component={UsernameInput} name="username" />
           <Field component={EmailInput} name="email" />
@@ -143,7 +153,7 @@ const Signup = ({ values, handleSubmit, status, logo = null }) => {
                 label: name,
               }))
             }
-            name="organisation"
+            name="organisations"
           />
           <Button primary type="submit">
             Sign up

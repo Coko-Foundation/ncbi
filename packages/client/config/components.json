@@ -6,5 +6,7 @@
   "ncbi-data-model/src/division",
   "ncbi-data-model/src/file",
   "ncbi-data-model/src/organisation",
+  "ncbi-data-model/src/user",
+  "ncbi-data-model/src/unregisteredUser",
   "ncbi-api"
 ]

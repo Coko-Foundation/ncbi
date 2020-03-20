@@ -1,0 +1,41 @@
+extend type User {
+  givenName: String
+  surname: String
+}
+
+input NcbiUserInput {
+  username: String!
+  email: String!
+  password: String!
+  surname: String!
+  givenName: String!
+}
+
+input RegistrationRequestInput {
+  organisations: [ID]!
+  metadata: String!
+}
+
+input UpdatePersonalInformationInput {
+  givenName: String!
+  surname: String!
+}
+
+input UpdateUsernameInput {
+  username: String!
+}
+
+input UpdatePasswordInput {
+  currentPassword: String!
+  newPassword: String!
+}
+
+extend type Mutation {
+  findUser(search: String!, exclude: [ID]!): [User]!
+  createNcbiUser(input: NcbiUserInput): User!
+  registrationRequest(input: RegistrationRequestInput): User!
+  updateNcbiUser(id: ID, input: NcbiUserInput): User!
+  updatePassword(input: UpdatePasswordInput): ID!
+  updatePersonalInformation(input: UpdatePersonalInformationInput!): User!
+  updateUsername(input: UpdateUsernameInput!): User!
+}

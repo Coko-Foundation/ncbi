@@ -1,18 +1,21 @@
 import React from 'react'
 import { withFormik } from 'formik'
 import { useMutation } from '@apollo/react-hooks'
-import { SIGNUP_USER } from './graphql/mutations'
+import { REGISTER_REQUEST_USER } from './graphql/mutations'
 import Signup from './Signup'
 
 const handleSubmit = (
   values,
-  { props, setSubmitting, setErrors, setValues, setStatus, resetForm },
-) =>
-  props
-    .signupUser({
-      variables: { input: values },
-    })
-    .then(({ data, errors }) => {
+  { props: { registerUser }, setSubmitting, setStatus, resetForm },
+) => {
+  const { organisations, ...metadata } = values
+  //delete metadata.confirmpassword
+  console.log({ metadata, organisations })
+  return registerUser({
+    variables: { input: { metadata: JSON.stringify(metadata), organisations } },
+    //variables: { input: metadata },
+  })
+    .then(({ errors }) => {
       if (!errors) {
         resetForm()
         setStatus({ success: 'User has been created successfully!' })
@@ -24,6 +27,7 @@ const handleSubmit = (
         setSubmitting(false)
       }
     })
+}
 
 const EnhancedFormik = withFormik({
   displayName: 'signup',
@@ -33,7 +37,7 @@ const EnhancedFormik = withFormik({
     password: '',
     confirmpassword: '',
     username: '',
-    givename: '',
+    givenName: '',
     surname: '',
     organisations: [],
   },
@@ -43,15 +47,15 @@ const EnhancedFormik = withFormik({
     confirmpassword: props.confirmpassword,
     username: props.username,
     surname: props.surname,
-    givename: props.givename,
+    givenName: props.givenName,
     organisations: props.organisations,
   }),
 })(Signup)
 
 const SignupForm = () => {
-  const [signupUser] = useMutation(SIGNUP_USER)
+  const [registerUser] = useMutation(REGISTER_REQUEST_USER)
 
-  return <EnhancedFormik signupUser={signupUser} />
+  return <EnhancedFormik registerUser={registerUser} />
 }
 
 export default SignupForm
