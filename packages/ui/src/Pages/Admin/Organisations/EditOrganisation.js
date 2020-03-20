@@ -44,12 +44,11 @@ const EditOrganisationPage = props => {
     query.GET_ORGANISATION,
     {
       variables: { id: organisationId },
-      notifyOnNetworkStatusChange: true,
       onCompleted: res => {
-        console.log('--->', res)
         initialData = res.getOrganisation
         setOrganisationData(initialData)
       },
+      notifyOnNetworkStatusChange: true,
     },
   )
 
@@ -121,12 +120,6 @@ const EditOrganisationPage = props => {
         <UsersPage />
         Users list here
       </Root>
-      <ActionBar
-        rightItems={[
-          <UpdateBulk /* refetchData={refetchData} selectedRows={selectedRows} */
-          />,
-        ]}
-      />
     </>
   )
 }

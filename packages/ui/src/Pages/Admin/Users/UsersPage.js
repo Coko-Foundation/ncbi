@@ -9,7 +9,7 @@ import { v4 as uuidv4 } from 'uuid'
 import query from '../graphql'
 
 import { Table } from '../../../components/Datatable'
-// import UpdateBulk from './UpdateBulk'
+import UpdateUsersBulk from './UpdateBulk'
 // import DeleteBulk from './DeleteBulk'
 
 import UsersModal from './Modals/UserModal'
@@ -19,7 +19,11 @@ import { ActionBar } from '../../../components'
 
 const Root = styled.div`
   display: flex;
-  ${override('ui.Organization')};
+  ${override('ui.Users')};
+`
+const Right = styled.div`
+  margin-left: auto;
+  /* width: 100%; */
 `
 
 const Link = styled.a`
@@ -65,7 +69,12 @@ const UsersPage = () => {
       ),
       dataKey: 'name',
       disableSort: true,
-      label: 'Organisation',
+      label: 'Name',
+    },
+    {
+      dataKey: 'name',
+      disableSort: true,
+      label: 'Surname',
     },
     {
       dataKey: 'email',
@@ -73,14 +82,12 @@ const UsersPage = () => {
       label: 'E-mail',
     },
     {
-      cellRenderer: () => ({ cellData }) => (cellData ? 'Signed' : 'Pending'),
+      cellRenderer: () => ({ cellData }) => (cellData ? 'Accepted' : 'Pending'),
       dataKey: 'agreement',
       disableSort: true,
-      label: 'Agreement',
+      label: 'Accepted',
     },
   ]
-
-  //   useMenu([<UsersModal refetchData={refetchData} />])
 
   return (
     <Root>
@@ -93,12 +100,13 @@ const UsersPage = () => {
         target="getOrganisations"
       /> */}
       <ActionBar
-        rightItems={
-          [
-            //   <UpdateBulk refetchData={refetchData} selectedRows={selectedRows} />,
-            //   <DeleteBulk refetchData={refetchData} selectedRows={selectedRows} />,
-          ]
-        }
+        rightItems={[
+          <UpdateUsersBulk
+          // refetchData={refetchData}
+          // selectedRows={selectedRows}
+          />,
+          //   <DeleteBulk refetchData={refetchData} selectedRows={selectedRows} />,
+        ]}
       />
     </Root>
   )

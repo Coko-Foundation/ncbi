@@ -3,7 +3,7 @@
 import React from 'react'
 import Modal from 'react-modal'
 import styled from 'styled-components'
-import { Confirm } from '../../../../components'
+import { Confirm } from './'
 
 Modal.setAppElement('#root')
 Modal.defaultStyles.overlay.backgroundColor = 'rgba(0,0,0,0.8)'
@@ -16,12 +16,20 @@ const StyledModal = styled(Modal)`
   transform: translate(-50%, -50%);
 `
 
-const UpdateConfirmation = ({ confirmAction, setIsOpen, modalIsOpen }) => (
+const UpdateConfirmation = ({
+  // title,
+  confirmAction,
+  setIsOpen,
+  modalIsOpen,
+  ...props
+}) => (
   <StyledModal isOpen={modalIsOpen}>
     <Confirm
       confirmAction={confirmAction}
       hideModal={() => setIsOpen(false)}
-      title="Are you sure you want to update these organizations? "
+      // title={title}
+
+      {...props}
     />
   </StyledModal>
 )

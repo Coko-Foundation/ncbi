@@ -5,8 +5,7 @@ import { Menu } from '@pubsweet/ui'
 import { v4 as uuidv4 } from 'uuid'
 
 import query from '../graphql'
-import { SelectInformation } from '../../../components'
-import { UpdateConfirmation } from './Modals'
+import { SelectInformation, UpdateConfirmation } from '../../../components'
 
 export default ({ refetchData, selectedRows = [] }) => {
   const [modalIsOpen, setIsOpen] = useState(false)
@@ -31,6 +30,7 @@ export default ({ refetchData, selectedRows = [] }) => {
       />
       {selectedRows.length ? (
         <UpdateConfirmation
+          title="Are you sure you want to update these organizations? "
           confirmAction={() => {
             updateOrg({
               variables: {
