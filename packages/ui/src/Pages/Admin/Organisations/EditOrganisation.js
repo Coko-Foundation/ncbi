@@ -9,6 +9,7 @@ import { ActionBar } from '../../../components'
 import { FormOrganisation } from './Form'
 import UpdateBulk from './UpdateBulk'
 import { Delete } from './Modals'
+import { UsersPage } from '../Users'
 
 const Root = styled.div`
   margin: 10px;
@@ -116,7 +117,10 @@ const EditOrganisationPage = props => {
         </Wrapper>
       </Root>
       <HLine />
-      <Root>Users list here</Root>
+      <Root>
+        <UsersPage />
+        Users list here
+      </Root>
       <ActionBar
         rightItems={[
           <UpdateBulk /* refetchData={refetchData} selectedRows={selectedRows} */

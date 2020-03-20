@@ -95,9 +95,7 @@ const Basic = ({
             {errors.email && (
               <ErrorMessage name="isAdmin" component={ErrorText} />
             )}
-          </Column>
 
-          <Column>
             <label htmlFor="team">Team</label>
             <UiField
               name="team"
@@ -122,7 +120,7 @@ const Basic = ({
   )
 }
 
-const FormOrganisation = withFormik({
+const UserForm = withFormik({
   handleSubmit: (values, { setSubmitting, props: { submitFn } }) => {
     submitFn(values)
     setSubmitting(false)
@@ -137,9 +135,11 @@ const FormOrganisation = withFormik({
     }
 
     return {
-      agreement: values.agreement || false,
-      email: values.email || '',
       name: values.name || '',
+      surname: values.surname || '',
+      username: values.username || '',
+      email: values.email || '',
+      password: values.password || '',
     }
   },
   validate: values => {
@@ -157,4 +157,4 @@ const FormOrganisation = withFormik({
   validateOnChange: true,
 })(Basic)
 
-export default FormOrganisation
+export default UserForm
