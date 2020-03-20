@@ -5,7 +5,8 @@ import { Menu } from '@pubsweet/ui'
 import { v4 as uuidv4 } from 'uuid'
 
 import query from '../graphql'
-import { SelectInformation, UpdateConfirmation } from './Modals'
+import { SelectInformation } from '../../../components'
+import { UpdateConfirmation } from './Modals'
 
 export default ({ refetchData, selectedRows = [] }) => {
   const [modalIsOpen, setIsOpen] = useState(false)

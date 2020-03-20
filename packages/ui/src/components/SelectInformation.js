@@ -2,7 +2,7 @@
 import React from 'react'
 import Modal from 'react-modal'
 import styled from 'styled-components'
-import { Information } from '../../../../components'
+import { Information } from '.'
 
 Modal.setAppElement('#root')
 Modal.defaultStyles.overlay.backgroundColor = 'rgba(0,0,0,0.8)'

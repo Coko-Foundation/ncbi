@@ -5,7 +5,7 @@ import { useMutation } from '@apollo/react-hooks'
 import { Button } from '@pubsweet/ui'
 
 import query from '../../graphql'
-import { DeleteConfirmation } from './'
+import { DeleteConfirmation } from '../../../../components'
 
 export default ({ selectedRow }) => {
   const [modalIsOpen, setIsOpen] = useState(false)

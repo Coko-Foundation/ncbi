@@ -7,7 +7,8 @@ import { Icon } from '@pubsweet/ui'
 import { v4 as uuidv4 } from 'uuid'
 
 import query from '../graphql'
-import { SelectInformation, DeleteConfirmation } from './Modals'
+import { DeleteConfirmation, SelectInformation } from '../../../components'
+// import { SelectInformation } from './Modals'
 
 const ActionIcon = styled(Icon)`
   padding: 5px 5px;
@@ -36,6 +37,7 @@ export default ({ refetchData, selectedRows }) => {
       </ActionIcon>
       {selectedRows.length ? (
         <DeleteConfirmation
+          title="Are you sure you want to delete organisations?"
           confirmAction={() => {
             deleteOrg({
               variables: { id: selectedRows },
