@@ -1,0 +1,82 @@
+import React, { useState } from 'react'
+import PropTypes from 'prop-types'
+import styled from 'styled-components'
+import { override, th } from '@pubsweet/ui-toolkit'
+
+const Root = styled.div`
+  display: flex;
+  padding: 10px;
+  ${override('ui.Toggle')};
+`
+
+const ToggleUI = styled.div`
+  color: #171717;
+  width: 37.71px;
+  height: 6.08px;
+  border-radius: 10px;
+  background: #e4e4e4;
+  border: 1px solid #e4e4e4;
+  position: relative;
+  cursor: pointer;
+  margin: 10px;
+`
+const ToggleButton = styled.div`
+  position: absolute;
+  top: -7px;
+  right: ${props => (props.checked ? '-2px' : '50% ')};
+  width: 21px;
+  height: 21px;
+  background: ${props => (props.checked ? '#66CC99' : '#D5D5D5')};
+  border-radius: 50%;
+  transition: right 0.3s;
+`
+const Label = styled.div`
+  padding-top: 10px;
+  font-family: ${th('fontInterface')};
+  font-size: ${th('fontSizeBase')};
+  line-height: ${th('gridUnit')};
+`
+const Input = styled.input`
+  visibility: hidden;
+  width: 1px;
+  position: absolute;
+`
+
+/**
+ * A component that can acts as switch input  .
+ * Often useful in forms, but not limited to them.
+ */
+const Toggle = ({ checked, label, labelChecked, name }) => {
+  const [ischecked, setChecked] = useState(checked)
+
+  const toggle = () => setChecked(!ischecked)
+
+  return (
+    <Root>
+      <Input type="checkbox" checked={ischecked} name={name} />
+      <ToggleUI checked={ischecked}>
+        <ToggleButton checked={ischecked} onClick={() => toggle()} />
+      </ToggleUI>
+      {labelChecked && ischecked ? (
+        <Label>{labelChecked}</Label>
+      ) : (
+        <Label>{label}</Label>
+      )}
+    </Root>
+  )
+}
+Toggle.propTypes = {
+  checked: PropTypes.bool,
+  label: PropTypes.string,
+  labelChecked: PropTypes.string,
+  name: PropTypes.string,
+}
+
+Toggle.defaultProps = {
+  checked: false,
+  label: '',
+  labelChecked: '',
+  name: '',
+}
+
+export default Toggle
