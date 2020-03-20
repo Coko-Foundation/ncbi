@@ -27,11 +27,13 @@ class SearchService {
   }
 
   limit() {
+    if (this.take < 0) return this
     this.query = this.query.limit(this.take)
     return this
   }
 
   offset() {
+    if (this.take < 0) return this
     this.query = this.query.offset(this.skip)
     return this
   }

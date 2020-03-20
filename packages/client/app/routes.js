@@ -1,11 +1,14 @@
 import React from 'react'
 import { Route, Switch } from 'react-router-dom'
 import Login from 'pubsweet-component-login'
-import Signup from 'pubsweet-component-signup'
 
 import App from './components/App'
 import PrivateRoute from './components/PrivateRoute'
-import { EditOrganisations, OrganisationsPage } from '../../ui/src/Pages'
+import {
+  EditOrganisations,
+  OrganisationsPage,
+  Signup,
+} from '../../ui/src/Pages'
 
 const routes = (
   <App>
