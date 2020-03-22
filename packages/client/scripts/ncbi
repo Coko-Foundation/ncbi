@@ -98,7 +98,7 @@ while test $# -gt 0; do
         if [ "$?" != 0 ]; then
           fail "Database service is not running."
         fi
-        configureDatabase
+        #configureDatabase
         startApp
       fi
       shift

@@ -17,10 +17,14 @@ const getOrganisations = async (_, args, ctx) => {
 }
 
 const getOrganisation = async (_, args, ctx) => {
-  const { id } = args
+  const { id, input } = args
+  const service = new OrganisationService({ id })
 
-  const organisationService = new OrganisationService({ id })
-  return await organisationService.getWithTeamsAndUsers()
+  const teams = await service.getTeams()
+  const users = await service.getUsers(input)
+  const organisation = await Organisation.query().findById(id)
+
+  return Object.assign({}, organisation, { users }, { teams })
 }
 
 const createOrganisation = async (_, args, ctx) => {
@@ -31,7 +35,7 @@ const createOrganisation = async (_, args, ctx) => {
     'adminOrganisation',
   )
 
-  return await organisation.getWithTeamsAndUsers()
+  return await OrganisationService.getWithTeamsAndUsers({ id: organisation.id })
 }
 
 const updateOrganisation = async (_, args, ctx) => {

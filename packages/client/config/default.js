@@ -28,6 +28,12 @@ module.exports = {
       adminOrganisation: {
         name: 'Admin Organisation',
       },
+      unverified: {
+        name: 'Unverified User',
+      },
+      verified: {
+        name: 'Verified User',
+      },
     },
   },
   mailer: {

@@ -3,11 +3,12 @@ const isEmpty = require('lodash/isEmpty')
 
 class SearchService {
   constructor(Model, options = {}) {
+    console.log(options, 'sdsdsdsdsds')
     this.skip = options.skip || 0
     this.take = options.take || 20
-    this.filter = {}
+    this.filter = options.filter || []
     this.sort = options.sort || {}
-
+    console.log(this.take, 'gggdfggdsgsg')
     this.query = Model.query()
   }
 
@@ -15,13 +16,22 @@ class SearchService {
     return {
       skip: this.skip,
       take: this.take,
-      total: this.total,
+      total: this.total[0].count,
     }
   }
 
+  select() {
+    this.query = this.query.clearSelect()
+    return this
+  }
+
   whereClause() {
-    if (!isEmpty(this.filter)) {
-      this.query = this.query.where()
+    if (this.filter.length > 0) {
+      const reducer = (accumulator, currentValue) => {
+        const fn = Object.keys(currentValue)[0]
+        return accumulator[fn].apply(this.query, currentValue[fn])
+      }
+      this.query = this.filter.reduce(reducer, this.query)
     }
     return this
   }
@@ -40,18 +50,20 @@ class SearchService {
 
   order() {
     if (!isEmpty(this.sort)) {
-      console.log(this.sort, 'sortingggggg')
       this.query = this.query.orderBy('name', 'desc')
     }
     return this
   }
 
   async search() {
-    this.total = (await this.query).length
     this.whereClause()
+    this.total = await this.query.count('*')
+
+    this.select()
       .offset()
       .limit()
       .order()
+
     return await this.query
   }
 }

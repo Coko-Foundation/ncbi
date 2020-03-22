@@ -13,7 +13,7 @@
   ],
   "author": "Adam Hyde",
   "license": "MIT",
-  "devDependencies": {
+  "dependencies": {
     "@commitlint/cli": "^7.0.0",
     "@commitlint/config-conventional": "^7.0.1",
     "commitizen": "^2.10.1",

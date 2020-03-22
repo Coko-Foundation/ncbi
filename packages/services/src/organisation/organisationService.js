@@ -2,26 +2,42 @@
 const config = require('config')
 const { model: Organisation } = require('ncbi-data-model/src/organisation')
 const {
-  models: [{ model: Team }],
+  models: [{ model: Team }, { model: TeamMember }],
 } = require('@pubsweet/model-team')
+const { model: User } = require('@pubsweet/model-user')
+
+const SearchService = require('../search/searchService')
 
 class OrganisationService {
   constructor(data) {
     this.organisationModel = new Organisation(data)
   }
 
-  async getWithTeamsAndUsers() {
-    const organisationWithTeamsAndUsers = await this.organisationModel.getTeams()
+  async getTeams() {
+    this.teams = await Team.query().where({
+      object_id: this.organisationModel.id,
+      object_type: this.organisationModel.type,
+    })
+    return this.teams
+  }
 
-    organisationWithTeamsAndUsers.teams = await Promise.all(
-      organisationWithTeamsAndUsers.teams.map(
-        async team =>
-          await Team.query()
-            .findById(team.id)
-            .eager('members'),
-      ),
+  async getUsers(searchOptions) {
+    const users = await TeamMember.query()
+      .whereIn(
+        'team_id',
+        this.teams.map(team => team.id),
+      )
+      .map(teamMember => teamMember.userId)
+
+    const service = new SearchService(
+      User,
+      Object.assign(searchOptions, {
+        filter: [{ whereIn: ['id', users] }],
+      }),
     )
-    return organisationWithTeamsAndUsers
+    const results = await service.search()
+
+    return { metadata: service.metadata, results }
   }
 
   async save() {
@@ -58,6 +74,23 @@ class OrganisationService {
     }
 
     return service
+  }
+
+  static async getWithTeamsAndUsers(data) {
+    const service = new OrganisationService(data)
+    const organisationWithTeamsAndUsers = await service.organisationModel.getTeams()
+
+    organisationWithTeamsAndUsers.teams = await Promise.all(
+      organisationWithTeamsAndUsers.teams.map(
+        async team =>
+          await Team.query()
+            .findById(team.id)
+            .eager('members')
+            .debug(),
+      ),
+    )
+
+    return organisationWithTeamsAndUsers
   }
 }
 

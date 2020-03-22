@@ -1,14 +1,15 @@
-const user = require('@pubsweet/model-user')
-
-const User = user.model
+const { model: User } = require('@pubsweet/model-user')
 
 const { ValidationError } = require('@pubsweet/errors')
 
-class EditoriaUser extends User {
+class NcbiUser extends User {
   static get schema() {
     return {
-      type: 'object',
       properties: {
+        enable: {
+          default: true,
+          type: 'boolean',
+        },
         givenName: {
           type: 'string',
         },
@@ -16,6 +17,7 @@ class EditoriaUser extends User {
           type: 'string',
         },
       },
+      type: 'object',
     }
   }
 
@@ -47,4 +49,4 @@ class EditoriaUser extends User {
   }
 }
 
-module.exports = EditoriaUser
+module.exports = NcbiUser

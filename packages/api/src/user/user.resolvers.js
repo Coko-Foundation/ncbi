@@ -1,9 +1,16 @@
+/* eslint-disable no-return-await */
+/* eslint-disable no-param-reassign */
 const includes = require('lodash/includes')
 const forEach = require('lodash/forEach')
 const get = require('lodash/get')
 const startsWith = require('lodash/startsWith')
+const config = require('config')
 
 const { User } = require('@pubsweet/models')
+
+const {
+  models: [{ model: Team }],
+} = require('@pubsweet/model-team')
 
 const validateUser = async (
   allUsers,
@@ -68,20 +75,6 @@ const findUser = async (_, { search, exclude }, ctx, info) => {
 
   return res
 }
-const createNcbiUser = async (_, { input }, ctx, info) => {
-  const allUsers = await ctx.connectors.User.model.all()
-  validateUser(allUsers, input)
-
-  if (input.password) {
-    input.passwordHash = await ctx.connectors.User.model.hashPassword(
-      input.password,
-    )
-    delete input.password
-  }
-
-  console.log(input, '22222222222222222222222222222222222222222')
-  return ctx.connectors.User.create(input, ctx)
-}
 
 const updateUser = async (_, { id, input }, ctx, info) => {
   if (input.password) {
@@ -123,43 +116,53 @@ const updatePersonalInformation = async (_, { input }, ctx) => {
 const updateUsername = async (_, { input }, ctx) => {
   const userId = ctx.user
   const { username } = input
-
-  const updateUser = await User.query().patchAndFetchById(userId, { username })
-
-  return updateUser
+  return await User.query().patchAndFetchById(userId, { username })
 }
 
-const registrationRequest = async (_, { input }, ctx) => {
+const createNcbiUser = async (_, { input }, ctx) => {
+  const { organisations, ...props } = input
+  const role = 'unverified'
+
   const allUsers = await ctx.connectors.User.model.all()
-  const { metadata, organisations } = input
-  const data = JSON.parse(metadata)
-  validateUser(allUsers, data)
 
-  const registerRequest = Object.assign(
-    {},
-    { metadata: data },
-    { organisations },
-  )
+  validateUser(allUsers, props)
 
-  if (registerRequest.metadata.password) {
-    registerRequest.metadata.passwordHash = await ctx.connectors.User.model.hashPassword(
-      registerRequest.metadata.password,
+  if (props.password) {
+    props.passwordHash = await ctx.connectors.User.model.hashPassword(
+      props.password,
     )
-    delete registerRequest.metadata.password
-    delete registerRequest.metadata.confirmpassword
+    delete props.password
+    delete props.confirmpassword
   }
 
-  return ctx.connectors.UnregisteredUser.create(registerRequest, ctx)
+  const user = await ctx.connectors.User.create(props, ctx)
+
+  await Promise.all(
+    organisations.map(
+      async organisation =>
+        await Team.query().upsertGraphAndFetch(
+          {
+            members: [{ user: { id: user.id } }],
+            name: config.authsome.teams[role].name,
+            objectId: organisation,
+            objectType: 'Organisation',
+            role,
+          },
+          { relate: true, unrelate: true },
+        ),
+    ),
+  )
+
+  return user
 }
 
 module.exports = {
   Mutation: {
-    findUser,
     createNcbiUser,
-    updateUser,
+    findUser,
     updatePassword,
     updatePersonalInformation,
+    updateUser,
     updateUsername,
-    registrationRequest,
   },
 }

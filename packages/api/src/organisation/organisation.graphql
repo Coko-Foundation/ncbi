@@ -2,16 +2,9 @@ type Organisation {
   id: ID!
   name: String!
   email: String!
-  agreement: Boolean!
-  teams: [Team]!
-  users: [User]!
-}
-
-input OrganisationInput {
-  skip: ID!
-  take: ID!
-  search: SearchInput
-  sort: SortInput
+  agreement: Boolean
+  teams: [Team]
+  users: UserSearchInput
 }
 
 input CreateOrganisationInput {
@@ -35,8 +28,8 @@ type OrganisationOutput {
 }
 
 extend type Query {
-  getOrganisations(input: OrganisationInput): OrganisationOutput!
-  getOrganisation(id: ID): Organisation!
+  getOrganisations(input: ModelInput): OrganisationOutput!
+  getOrganisation(id: ID!, input: ModelInput): Organisation!
 }
 
 extend type Mutation {
