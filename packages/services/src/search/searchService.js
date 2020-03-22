@@ -3,12 +3,11 @@ const isEmpty = require('lodash/isEmpty')
 
 class SearchService {
   constructor(Model, options = {}) {
-    console.log(options, 'sdsdsdsdsds')
     this.skip = options.skip || 0
     this.take = options.take || 20
     this.filter = options.filter || []
     this.sort = options.sort || {}
-    console.log(this.take, 'gggdfggdsgsg')
+
     this.query = Model.query()
   }
 
@@ -67,4 +66,5 @@ class SearchService {
     return await this.query
   }
 }
+
 module.exports = SearchService
