@@ -19,7 +19,7 @@ type MetadataOutput {
   take: String!
 }
 
-input ModelInput {
+input SearchModelInput {
   skip: ID!
   take: ID!
   search: SearchInput

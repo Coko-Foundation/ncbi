@@ -38,4 +38,6 @@ extend type Mutation {
   updatePassword(input: UpdatePasswordInput): ID!
   updatePersonalInformation(input: UpdatePersonalInformationInput!): User!
   updateUsername(input: UpdateUsernameInput!): User!
+  verifyUser(id: ID!, organisationId: ID!): User!
+  changeStatusUser(id: ID!, organisationId: ID!, status: Boolean!): User!
 }

@@ -9,7 +9,7 @@ const config = require('config')
 const { User } = require('@pubsweet/models')
 
 const {
-  models: [{ model: Team }],
+  models: [{ model: Team }, { model: TeamMember }],
 } = require('@pubsweet/model-team')
 
 const validateUser = async (
@@ -121,8 +121,6 @@ const updateUsername = async (_, { input }, ctx) => {
 
 const createNcbiUser = async (_, { input }, ctx) => {
   const { organisations, ...props } = input
-  const role = 'unverified'
-
   const allUsers = await ctx.connectors.User.model.all()
 
   validateUser(allUsers, props)
@@ -142,11 +140,11 @@ const createNcbiUser = async (_, { input }, ctx) => {
       async organisation =>
         await Team.query().upsertGraphAndFetch(
           {
-            members: [{ user: { id: user.id } }],
-            name: config.authsome.teams[role].name,
+            members: [{ status: 'unverified', user: { id: user.id } }],
+            name: config.authsome.teams.user.name,
             objectId: organisation,
             objectType: 'Organisation',
-            role,
+            role: 'user',
           },
           { relate: true, unrelate: true },
         ),
@@ -156,13 +154,39 @@ const createNcbiUser = async (_, { input }, ctx) => {
   return user
 }
 
+const verifyUser = status => async (_, { input }, ctx) => {
+  const { id, organisationId } = input
+
+  const teamUser = await Team.query().findOne({
+    object_id: organisationId,
+    object_type: 'Organisation',
+    role: 'user',
+  })
+
+  const teamMember = await TeamMember.query().findOne({
+    team_id: teamUser.id,
+    user_id: id,
+  })
+
+  await teamMember.$query().patchAndFetch({
+    status,
+  })
+
+  return await User.query().findOne({ id })
+}
+
+const changeStatusUser = async (_, { id, organisationId, status }, ctx) =>
+  await verifyUser(status)(_, { id, organisationId }, ctx)
+
 module.exports = {
   Mutation: {
+    changeStatusUser,
     createNcbiUser,
     findUser,
     updatePassword,
     updatePersonalInformation,
     updateUser,
     updateUsername,
+    verifyUser: verifyUser('verified'),
   },
 }

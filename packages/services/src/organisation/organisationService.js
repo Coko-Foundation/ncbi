@@ -85,8 +85,7 @@ class OrganisationService {
         async team =>
           await Team.query()
             .findById(team.id)
-            .eager('members')
-            .debug(),
+            .eager('members'),
       ),
     )
 

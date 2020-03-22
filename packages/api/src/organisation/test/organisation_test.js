@@ -68,160 +68,160 @@ describe('Organisation GraphQL', () => {
     await dbCleaner()
   })
 
-  // it('can get Organisations', async () => {
-  //   await new Organisation({
-  //     email: 'org@test.org',
-  //     name: 'testorg',
-  //   }).save()
+  it('can get Organisations', async () => {
+    await new Organisation({
+      email: 'org@test.org',
+      name: 'testorg',
+    }).save()
 
-  //   const { body } = await graphqlQuery(
-  //     `query ($input: ModelInput)
-  //       { getOrganisations (input: $input) {
-  //         metadata {
-  //           total
-  //           skip
-  //           take
-  //         }
-  //         results {
-  //           id
-  //           name
-  //           email
-  //         }
-  //       }
-  //     }`,
-  //     {
-  //       input: {
-  //         skip: 0,
-  //         take: 20,
-  //       },
-  //     },
-  //   )
+    const { body } = await graphqlQuery(
+      `query ($input: SearchModelInput)
+        { getOrganisations (input: $input) {
+          metadata {
+            total
+            skip
+            take
+          }
+          results {
+            id
+            name
+            email
+          }
+        }
+      }`,
+      {
+        input: {
+          skip: 0,
+          take: 20,
+        },
+      },
+    )
 
-  //   expect(body.data.getOrganisations.results).toHaveLength(1)
-  // })
+    expect(body.data.getOrganisations.results).toHaveLength(1)
+  })
 
-  // it('can create an organisation', async () => {
-  //   const input = {
-  //     email: 'org@test.org',
-  //     name: 'testorg',
-  //   }
-  //   const { body } = await graphqlQuery(
-  //     `mutation($input: CreateOrganisationInput!) {
-  //       createOrganisation(input: $input) {
-  //           id
-  //           name
-  //           email
-  //         }
-  //       }`,
-  //     {
-  //       input: {
-  //         ...input,
-  //       },
-  //     },
-  //   )
+  it('can create an organisation', async () => {
+    const input = {
+      email: 'org@test.org',
+      name: 'testorg',
+    }
+    const { body } = await graphqlQuery(
+      `mutation($input: CreateOrganisationInput!) {
+        createOrganisation(input: $input) {
+            id
+            name
+            email
+          }
+        }`,
+      {
+        input: {
+          ...input,
+        },
+      },
+    )
 
-  //   expect(body).toEqual({
-  //     data: {
-  //       createOrganisation: {
-  //         id: expect.any(String),
-  //         ...input,
-  //       },
-  //     },
-  //   })
-  // })
+    expect(body).toEqual({
+      data: {
+        createOrganisation: {
+          id: expect.any(String),
+          ...input,
+        },
+      },
+    })
+  })
 
-  // it('can create an organisation and assign Admin users', async () => {
-  //   const otherUser = await new User(fixtures.otherUser).save()
-  //   const otherUser1 = await new User(fixtures.otherUser1).save()
+  it('can create an organisation and assign Admin users', async () => {
+    const otherUser = await new User(fixtures.otherUser).save()
+    const otherUser1 = await new User(fixtures.otherUser1).save()
 
-  //   const input = {
-  //     email: 'org@test.org',
-  //     name: 'testorg',
-  //     users: [otherUser.id, otherUser1.id],
-  //   }
+    const input = {
+      email: 'org@test.org',
+      name: 'testorg',
+      users: [otherUser.id, otherUser1.id],
+    }
 
-  //   const { body } = await graphqlQuery(
-  //     `mutation($input: CreateOrganisationInput!) {
-  //       createOrganisation(input: $input) {
-  //           id
-  //           name
-  //           email
-  //         }
-  //       }`,
-  //     {
-  //       input: {
-  //         ...input,
-  //       },
-  //     },
-  //   )
+    const { body } = await graphqlQuery(
+      `mutation($input: CreateOrganisationInput!) {
+        createOrganisation(input: $input) {
+            id
+            name
+            email
+          }
+        }`,
+      {
+        input: {
+          ...input,
+        },
+      },
+    )
 
-  //   expect(body).toEqual({
-  //     data: {
-  //       createOrganisation: {
-  //         email: input.email,
-  //         id: expect.any(String),
-  //         name: input.name,
-  //       },
-  //     },
-  //   })
+    expect(body).toEqual({
+      data: {
+        createOrganisation: {
+          email: input.email,
+          id: expect.any(String),
+          name: input.name,
+        },
+      },
+    })
 
-  //   const service = new OrganisationService({
-  //     id: body.data.createOrganisation.id,
-  //   })
-  //   const org = await service.getWithTeamsAndUsers()
+    const service = new OrganisationService({
+      id: body.data.createOrganisation.id,
+    })
+    const org = await service.getWithTeamsAndUsers()
 
-  //   expect(org.teams[0].members).toHaveLength(2)
-  // })
+    expect(org.teams[0].members).toHaveLength(2)
+  })
 
-  // it('can update organisation ', async () => {
-  //   const { id } = await new Organisation({
-  //     email: 'Email',
-  //     name: 'Org',
-  //   }).save()
-  //   const input = [
-  //     {
-  //       email: 'OrgEmail',
-  //       id,
-  //       name: 'OrgName',
-  //     },
-  //   ]
-  //   const { body } = await graphqlQuery(
-  //     `mutation($input: [UpdateOrganisationInput]!) {
-  //       updateOrganisation(input: $input) {
-  //           id
-  //           name
-  //           email
-  //         }
-  //       }`,
-  //     {
-  //       input,
-  //     },
-  //   )
+  it('can update organisation ', async () => {
+    const { id } = await new Organisation({
+      email: 'Email',
+      name: 'Org',
+    }).save()
+    const input = [
+      {
+        email: 'OrgEmail',
+        id,
+        name: 'OrgName',
+      },
+    ]
+    const { body } = await graphqlQuery(
+      `mutation($input: [UpdateOrganisationInput]!) {
+        updateOrganisation(input: $input) {
+            id
+            name
+            email
+          }
+        }`,
+      {
+        input,
+      },
+    )
 
-  //   expect(body).toEqual({
-  //     data: {
-  //       updateOrganisation: input,
-  //     },
-  //   })
-  // })
+    expect(body).toEqual({
+      data: {
+        updateOrganisation: input,
+      },
+    })
+  })
 
-  // it('can delete an organisation', async () => {
-  //   const { id } = await new Organisation({
-  //     email: 'emailOrg',
-  //     name: 'To delete',
-  //   }).save()
-  //   const { body } = await graphqlQuery(
-  //     `mutation($id: ID) {
-  //         deleteOrganisation(id: $id)
-  //       }`,
-  //     { id: [id] },
-  //     token,
-  //   )
+  it('can delete an organisation', async () => {
+    const { id } = await new Organisation({
+      email: 'emailOrg',
+      name: 'To delete',
+    }).save()
+    const { body } = await graphqlQuery(
+      `mutation($id: ID) {
+          deleteOrganisation(id: $id)
+        }`,
+      { id: [id] },
+      token,
+    )
 
-  //   expect(body).toEqual({
-  //     data: { deleteOrganisation: [id] },
-  //   })
-  // })
+    expect(body).toEqual({
+      data: { deleteOrganisation: [id] },
+    })
+  })
 
   it('can get organisation and users Teams', async () => {
     const { id } = await new Organisation({
@@ -256,7 +256,7 @@ describe('Organisation GraphQL', () => {
     // service.createWithTeamsAndUsers()
 
     const { body } = await graphqlQuery(
-      `query ($id: ID!, $input: ModelInput)
+      `query ($id: ID!, $input: SearchModelInput)
         {
           getOrganisation (id: $id, input: $input) {
             id

@@ -6,10 +6,6 @@ class NcbiUser extends User {
   static get schema() {
     return {
       properties: {
-        enable: {
-          default: true,
-          type: 'boolean',
-        },
         givenName: {
           type: 'string',
         },

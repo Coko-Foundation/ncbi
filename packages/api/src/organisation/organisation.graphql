@@ -28,8 +28,8 @@ type OrganisationOutput {
 }
 
 extend type Query {
-  getOrganisations(input: ModelInput): OrganisationOutput!
-  getOrganisation(id: ID!, input: ModelInput): Organisation!
+  getOrganisations(input: SearchModelInput): OrganisationOutput!
+  getOrganisation(id: ID!, input: SearchModelInput): Organisation!
 }
 
 extend type Mutation {
