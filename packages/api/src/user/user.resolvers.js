@@ -76,17 +76,6 @@ const findUser = async (_, { search, exclude }, ctx, info) => {
   return res
 }
 
-const updateUser = async (_, { id, input }, ctx, info) => {
-  if (input.password) {
-    input.passwordHash = await ctx.connectors.User.model.hashPassword(
-      input.password,
-    )
-    delete input.password
-  }
-
-  return ctx.connectors.User.update(id, input, ctx)
-}
-
 // NO AUTH
 const updatePassword = async (_, { input }, ctx) => {
   const userId = ctx.user
@@ -100,23 +89,34 @@ const updatePassword = async (_, { input }, ctx) => {
   }
 }
 
-// NO AUTH
-const updatePersonalInformation = async (_, { input }, ctx) => {
-  const userId = ctx.user
-  const { givenName, surname } = input
+const updateNcbiUser = async (_, { id, input }, ctx) => {
+  const { givenName, surname, username, email, teams } = input
 
-  const personalInfo = await User.query().patchAndFetchById(userId, {
+  if (teams) {
+    const { status } = teams
+    await Promise.all(
+      teams.assign.map(
+        async teamId =>
+          await TeamMember.query().insert({
+            status,
+            teamId,
+            userId: id,
+          }),
+      ),
+    )
+
+    await TeamMember.query()
+      .delete()
+      .whereIn('team_id', teams.remove)
+      .andWhere('user_id', id)
+  }
+
+  return await User.query().patchAndFetchById(id, {
+    email,
     givenName,
     surname,
+    username,
   })
-  return personalInfo
-}
-
-// NO AUTH
-const updateUsername = async (_, { input }, ctx) => {
-  const userId = ctx.user
-  const { username } = input
-  return await User.query().patchAndFetchById(userId, { username })
 }
 
 const createNcbiUser = async (_, { input }, ctx) => {
@@ -130,14 +130,24 @@ const createNcbiUser = async (_, { input }, ctx) => {
       props.password,
     )
     delete props.password
-    delete props.confirmpassword
   }
 
   const user = await ctx.connectors.User.create(props, ctx)
 
   await Promise.all(
-    organisations.map(
-      async organisation =>
+    organisations.map(async organisation => {
+      const team = await Team.query().findOne({
+        object_id: organisation,
+        object_type: 'Organisation',
+        role: 'user',
+      })
+      if (team) {
+        await TeamMember.query().insert({
+          status: 'unverified',
+          teamId: team.id,
+          userId: user.id,
+        })
+      } else {
         await Team.query().upsertGraphAndFetch(
           {
             members: [{ status: 'unverified', user: { id: user.id } }],
@@ -147,46 +157,61 @@ const createNcbiUser = async (_, { input }, ctx) => {
             role: 'user',
           },
           { relate: true, unrelate: true },
-        ),
-    ),
+        )
+      }
+    }),
   )
 
   return user
 }
 
-const verifyUser = status => async (_, { input }, ctx) => {
+const verifyUser = async (_, { input }, ctx) => {
   const { id, organisationId } = input
 
-  const teamUser = await Team.query().findOne({
+  const teamUsers = await Team.query().findOne({
     object_id: organisationId,
     object_type: 'Organisation',
     role: 'user',
   })
 
-  const teamMember = await TeamMember.query().findOne({
-    team_id: teamUser.id,
-    user_id: id,
-  })
+  await TeamMember.query()
+    .patch({ status: 'verified' })
+    .whereIn('user_id', id)
+    .andWhere({
+      status: 'unverified',
+      team_id: teamUsers.id,
+    })
 
-  await teamMember.$query().patchAndFetch({
-    status,
-  })
-
-  return await User.query().findOne({ id })
+  return await User.query().whereIn('id', id)
 }
 
-const changeStatusUser = async (_, { id, organisationId, status }, ctx) =>
-  await verifyUser(status)(_, { id, organisationId }, ctx)
+const changeStatusUser = async (_, { id, organisationId, status }, ctx) => {
+  const teamUsers = await Team.query().find({
+    object_id: organisationId,
+    object_type: 'Organisation',
+  })
+
+  await TeamMember.query()
+    .patch({ status })
+    .whereIn(
+      'team_id',
+      teamUsers.map(team => team.id),
+    )
+    .andWhere(builderQuery => {
+      builderQuery.whereNot({ status: 'unverified' })
+      builderQuery.whereIn('user_id', id)
+    })
+
+  return await User.query().whereIn('id', id)
+}
 
 module.exports = {
   Mutation: {
     changeStatusUser,
     createNcbiUser,
     findUser,
+    updateNcbiUser,
     updatePassword,
-    updatePersonalInformation,
-    updateUser,
-    updateUsername,
-    verifyUser: verifyUser('verified'),
+    verifyUser,
   },
 }
