@@ -2,7 +2,11 @@
 
 const omitBy = require('lodash/omit')
 const isNull = require('lodash/isNull')
-const { OrganisationService, SearchService } = require('ncbi-data-services')
+const {
+  OrganisationService,
+  OrganisationCreateService,
+  SearchService,
+} = require('ncbi-data-services')
 const { model: Organisation } = require('ncbi-data-model/src/organisation')
 
 const getOrganisations = async (_, args, ctx) => {
@@ -30,7 +34,7 @@ const getOrganisation = async (_, args, ctx) => {
 const createOrganisation = async (_, args, ctx) => {
   const { input } = args
 
-  const organisation = await OrganisationService.createWithTeamsAndUsers(
+  const organisation = await OrganisationCreateService.createWithTeamsAndUsers(
     { ...input },
     'adminOrganisation',
   )
