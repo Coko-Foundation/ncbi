@@ -20,10 +20,17 @@ const getOrganisations = async (_, args, ctx) => {
   }
 }
 
+const createOrganisation = async (_, { input }, ctx) => {
+  const organisation = await OrganisationCreateService.create({
+    ...input,
+  })
+
+  return await OrganisationService.getWithTeamsAndUsers({ id: organisation.id })
+}
+
 const getOrganisation = async (_, args, ctx) => {
   const { id, input } = args
   const service = new OrganisationService({ id })
-
   const teams = await service.getTeams()
   const users = await service.getUsers(input)
   const organisation = await Organisation.query().findById(id)
@@ -31,19 +38,7 @@ const getOrganisation = async (_, args, ctx) => {
   return Object.assign({}, organisation, { users }, { teams })
 }
 
-const createOrganisation = async (_, args, ctx) => {
-  const { input } = args
-
-  const organisation = await OrganisationCreateService.createWithTeamsAndUsers({
-    ...input,
-  })
-
-  return await OrganisationService.getWithTeamsAndUsers({ id: organisation.id })
-}
-
-const updateOrganisation = async (_, args, ctx) => {
-  const { input } = args
-
+const updateOrganisation = async (_, { input }, ctx) => {
   const updatedOrg = await Promise.all(
     input.map(async organisation => {
       const updateOrg = await Organisation.query().findById(organisation.id)

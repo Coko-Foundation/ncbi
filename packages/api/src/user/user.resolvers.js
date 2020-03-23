@@ -165,7 +165,7 @@ const createNcbiUser = async (_, { input }, ctx) => {
   return user
 }
 
-const verifyUser = async (_, { input }, ctx) => {
+const verifyUsers = async (_, { input }, ctx) => {
   const { id, organisationId } = input
 
   const teamUsers = await Team.query().findOne({
@@ -175,12 +175,47 @@ const verifyUser = async (_, { input }, ctx) => {
   })
 
   await TeamMember.query()
-    .patch({ status: 'verified' })
+    .patch({ status: 'enabled' })
     .whereIn('user_id', id)
     .andWhere({
       status: 'unverified',
       team_id: teamUsers.id,
     })
+
+  return await User.query().whereIn('id', id)
+}
+
+const rejectUsers = async (_, { input }, ctx) => {
+  const { id, organisationId } = input
+
+  const teamUsers = await Team.query().findOne({
+    object_id: organisationId,
+    object_type: 'Organisation',
+    role: 'user',
+  })
+
+  await TeamMember.query()
+    .delete()
+    .whereIn('user_id', id)
+    .andWhere({
+      status: 'unverified',
+      team_id: teamUsers.id,
+    })
+
+  await Promise.all(
+    id.map(async userId => {
+      const belongsAtLeastOneTeamMember = await TeamMember.query().findOne({
+        user_id: userId,
+      })
+
+      /* delete user if doesn't belongs to other Teams */
+      if (!belongsAtLeastOneTeamMember) {
+        await User.query()
+          .delete()
+          .where({ id: userId })
+      }
+    }),
+  )
 
   return await User.query().whereIn('id', id)
 }
@@ -210,8 +245,9 @@ module.exports = {
     changeStatusUser,
     createNcbiUser,
     findUser,
+    rejectUsers,
     updateNcbiUser,
     updatePassword,
-    verifyUser,
+    verifyUsers,
   },
 }

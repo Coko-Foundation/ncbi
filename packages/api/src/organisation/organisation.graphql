@@ -11,7 +11,7 @@ input CreateOrganisationInput {
   name: String!
   email: String!
   agreement: Boolean
-  users: [ID]
+  users: [CreatTeamUserInput]
 }
 
 input UpdateOrganisationInput {
@@ -33,7 +33,7 @@ extend type Query {
 }
 
 extend type Mutation {
-  createOrganisation(input: CreateOrganisationInput!): Organisation!
+  createOrganisation(input: CreateOrganisationInput!): Organisation
   updateOrganisation(input: [UpdateOrganisationInput]!): [Organisation]!
   deleteOrganisation(id: [ID]): [ID]
 }

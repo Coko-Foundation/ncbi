@@ -42,7 +42,7 @@ const GET_ORGANISATION = gql`
 `
 
 const GET_ORGANISATIONS = gql`
-  query($input: ModelInput) {
+  query($input: SearchModelInput) {
     getOrganisations(input: $input) {
       metadata {
         total

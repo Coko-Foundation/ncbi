@@ -18,6 +18,7 @@ class OrganisationCreateService {
   static async create(data) {
     const service = new OrganisationCreateService(data)
     const organisation = await service.save()
+
     const teams = Object.keys(config.authsome.teams)
     await Promise.all(
       teams.map(async team => {
@@ -30,27 +31,29 @@ class OrganisationCreateService {
         return tm
       }),
     )
-    return organisation
-  }
-
-  static async createWithTeamsAndUsers({ users, ...data }, role = '') {
-    /* Create Organisation */
-    const organisation = await OrganisationCreateService.create(data)
-
-    /* Create Teams for specific organisation */
-    if (users) {
-      const team = await Team.query().findOne({
-        object_id: organisation.id,
-        object_type: 'Organisation',
-        role,
-      })
-      await TeamMember.query().insert(
-        users.map(id => ({ team_id: team.id, user_id: id })),
-      )
-    }
 
     return organisation
   }
+
+  // static async createWithTeamsAndUsers({ users, ...data }) {
+  //   /* Create Organisation */
+  //   const organisation = await OrganisationCreateService.create(data)
+
+  //   /* Create Teams for specific organisation */
+  //   if (users) {
+  //     const team = await Team.query().findOne({
+  //       object_id: organisation.id,
+  //       object_type: 'Organisation',
+  //       role,
+  //     })
+  //     console.log(organisation, team, users, '67777777777777777777')
+  //     await TeamMember.query().insert(
+  //       users.map(id => ({ team_id: team.id, user_id: id })),
+  //     )
+  //   }
+
+  //   return organisation
+  // }
 }
 
 module.exports = OrganisationCreateService
