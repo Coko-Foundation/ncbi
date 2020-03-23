@@ -2732,6 +2732,13 @@
   dependencies:
     http-status-codes "^1.3.0"
 
+"@pubsweet/errors@^2.0.32":
+  version "2.0.32"
+  resolved "https://registry.yarnpkg.com/@pubsweet/errors/-/errors-2.0.32.tgz#ad9167d4f7cf805b440669defbe28b8ee37f123d"
+  integrity sha512-JIeubAG604fl4sJeXjWQ/OX5Z2zL2CabuOKZ+jkup16aj+Tk/2kP6RnEKkoAMdb+D93cFRtBF4AL7DFVsAC5sw==
+  dependencies:
+    http-status-codes "^1.3.0"
+
 "@pubsweet/logger@0.2.41", "@pubsweet/logger@^0.2.41":
   version "0.2.41"
   resolved "https://registry.yarnpkg.com/@pubsweet/logger/-/logger-0.2.41.tgz#d251b1fdb22455c8994fc9314ca1be90936be325"
@@ -2768,7 +2775,7 @@
     "@pubsweet/models" "^0.3.6"
     bcrypt "^3.0.6"
 
-"@pubsweet/models@0.3.7":
+"@pubsweet/models@0.3.7", "@pubsweet/models@^0.3.7":
   version "0.3.7"
   resolved "https://registry.yarnpkg.com/@pubsweet/models/-/models-0.3.7.tgz#b19bf7b615329e2fdeab6acb64a892d2663c3569"
   integrity sha512-3J9VQcvhbkDJwrn40VIsfiF5Z3X0zWxDTSMdjH0PCTAbWesTGIzLJRP5H7+wPggQtzg1TwPx9aiR4wSfipB+ig==

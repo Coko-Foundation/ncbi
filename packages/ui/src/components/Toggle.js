@@ -1,3 +1,5 @@
+/* eslint-disable sort-keys */
+/* eslint-disable react/prop-types */
 import React, { useState } from 'react'
 import PropTypes from 'prop-types'
 import styled from 'styled-components'
@@ -46,19 +48,29 @@ const Input = styled.input`
  * A component that can acts as switch input  .
  * Often useful in forms, but not limited to them.
  */
-const Toggle = ({ checked, label, labelChecked, name, disabled }) => {
-  const [ischecked, setChecked] = useState(checked)
-
+const Toggle = ({
+  value,
+  label,
+  labelChecked,
+  name,
+  disabled,
+  field,
+  ...props
+}) => {
+  const [ischecked, setChecked] = useState(field.value)
   const toggle = () => setChecked(!ischecked)
-
   return (
     <Root>
-      <Input type="checkbox" checked={ischecked} name={name} disabled />
-      <ToggleUI checked={ischecked}>
-        <ToggleButton
-          checked={ischecked}
-          onClick={() => (!disabled ? toggle() : '')}
-        />
+      <Input
+        checked={ischecked}
+        disabled
+        type="checkbox"
+        value={ischecked}
+        {...field}
+        {...props}
+      />
+      <ToggleUI checked={ischecked} onClick={() => (!disabled ? toggle() : '')}>
+        <ToggleButton checked={ischecked} />
       </ToggleUI>
       {labelChecked && ischecked ? (
         <Label>{labelChecked}</Label>
@@ -69,7 +81,7 @@ const Toggle = ({ checked, label, labelChecked, name, disabled }) => {
   )
 }
 Toggle.propTypes = {
-  checked: PropTypes.bool,
+  value: PropTypes.bool,
   disabled: PropTypes.bool,
   label: PropTypes.string,
   labelChecked: PropTypes.string,
@@ -77,7 +89,7 @@ Toggle.propTypes = {
 }
 
 Toggle.defaultProps = {
-  checked: false,
+  value: false,
   disabled: false,
   label: '',
   labelChecked: '',

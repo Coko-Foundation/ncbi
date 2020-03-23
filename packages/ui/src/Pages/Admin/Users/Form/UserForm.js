@@ -7,7 +7,9 @@ import React, { useEffect } from 'react'
 import { withFormik, Form, Field, ErrorMessage } from 'formik'
 import { ErrorText, TextField, Menu as UiMenu } from '@pubsweet/ui'
 import styled from 'styled-components'
+import config from 'config'
 
+import { Toggle } from '../../../../components'
 const Wraper = styled.div`
   display: flex;
   padding: 10px;
@@ -57,6 +59,19 @@ const Basic = ({
     { label: 'No', value: false },
   ]
 
+  const ToggleAdmin = ({ field, form: { setFieldValue }, ...props }) => {
+    console.log(field)
+    return (
+      <Toggle
+        label="Org Admin"
+        // labelChecked="Org Admin"
+        {...field}
+        {...props}
+        value={props.value}
+      />
+    )
+  }
+
   return (
     <div>
       <Form onSubmit={handleSubmit}>
@@ -80,19 +95,15 @@ const Basic = ({
 
             <label htmlFor="email">Email *</label>
             <UiField name="email" component={TextFieldComponent} />
-            {errors.username && (
+            {errors.email && (
               <ErrorMessage name="email" component={ErrorText} />
             )}
           </Column>
 
           <Column>
             <label htmlFor="isAdmin">Admin</label>
-            <UiField
-              name="isAdmin"
-              component={MenuComponent}
-              options={isAdminOptions}
-            />
-            {errors.email && (
+            <UiField name="isAdmin" component={ToggleAdmin} />
+            {errors.isAdmin && (
               <ErrorMessage name="isAdmin" component={ErrorText} />
             )}
 
@@ -102,7 +113,6 @@ const Basic = ({
               component={MenuComponent}
               options={isAdminOptions}
             />
-            {errors.email && <ErrorMessage name="team" component={ErrorText} />}
 
             <label htmlFor="isAceppted">Accepted by organisation</label>
             <UiField
@@ -110,7 +120,7 @@ const Basic = ({
               component={MenuComponent}
               options={isAdminOptions}
             />
-            {errors.email && (
+            {errors.isAceppted && (
               <ErrorMessage name="isAceppted" component={ErrorText} />
             )}
           </Column>

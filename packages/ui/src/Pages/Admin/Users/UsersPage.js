@@ -5,13 +5,9 @@ import React, { useState } from 'react'
 import styled from 'styled-components'
 import { override, th } from '@pubsweet/ui-toolkit'
 import { v4 as uuidv4 } from 'uuid'
-
 import query from '../graphql'
-
 import { Table } from '../../../components/Datatable'
 import UpdateUsersBulk from './UpdateBulk'
-// import DeleteBulk from './DeleteBulk'
-
 import UsersModal from './Modals/UserModal'
 import { ActionBar } from '../../../components'
 
@@ -20,10 +16,6 @@ import { ActionBar } from '../../../components'
 const Root = styled.div`
   display: flex;
   ${override('ui.Users')};
-`
-const Right = styled.div`
-  margin-left: auto;
-  /* width: 100%; */
 `
 
 const Link = styled.a`

@@ -5,8 +5,9 @@
 /* eslint-disable jsx-a11y/label-has-for */
 import React, { useEffect } from 'react'
 import { withFormik, Form, Field, ErrorMessage } from 'formik'
-import { ErrorText, TextField, Menu as UiMenu } from '@pubsweet/ui'
+import { ErrorText, TextField } from '@pubsweet/ui'
 import styled from 'styled-components'
+import { Toggle } from '../../../../components'
 
 const Wraper = styled.div`
   display: flex;
@@ -16,28 +17,20 @@ const Column = styled.div`
   width: 50%;
   display: inline-block;
 `
-const Menu = styled(UiMenu)`
-  margin-top: 25px;
-`
+// const Menu = styled(UiMenu)`
+//   margin-top: 25px;
+// `
 
 const UiField = styled(Field)`
   width: 90%;
   margin-bottom: 15px;
 `
+const ToggleComponent = ({ field, form: { setFieldValue }, ...props }) => (
+  <Toggle label="Pending" labelChecked="Signed" field={field} {...props} />
+)
 
 const TextFieldComponent = ({ field, form, ...props }) => (
   <TextField {...field} {...props} />
-)
-
-const MenuComponent = ({ field, form: { setFieldValue }, ...props }) => (
-  <Menu
-    {...field}
-    {...props}
-    value={props.value}
-    onChange={value => {
-      setFieldValue('agreement', value !== 'pending')
-    }}
-  />
 )
 
 const Basic = ({
@@ -108,9 +101,9 @@ const Basic = ({
             <label htmlFor="agreement">Agreement </label>
             <UiField
               name="agreement"
-              component={MenuComponent}
               options={options}
               disabled={editMode}
+              component={ToggleComponent}
             />
           </Column>
         </Wraper>

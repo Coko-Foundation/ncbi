@@ -5,7 +5,12 @@ import { Menu } from '@pubsweet/ui'
 import { v4 as uuidv4 } from 'uuid'
 
 import query from '../graphql'
-import { SelectInformation, UpdateConfirmation } from '../../../components'
+
+import {
+  SelectInformation,
+  UpdateConfirmation,
+  Dropdown,
+} from '../../../components'
 
 export default ({ refetchData, selectedRows = [] }) => {
   const [modalIsOpen, setIsOpen] = useState(false)
@@ -13,21 +18,34 @@ export default ({ refetchData, selectedRows = [] }) => {
   const [updateOrg] = useMutation(query.UPDATE_ORGANISATION)
 
   const options = [
-    { label: 'Accept', value: true },
-    { label: 'Reject', value: false },
+    {
+      title: 'Accept',
+      value: true,
+      onClick: e => {
+        setagreementStatus(true)
+        setIsOpen(true)
+      },
+    },
+    {
+      title: 'Reject',
+      value: false,
+      onClick: e => {
+        setagreementStatus(false)
+        setIsOpen(true)
+      },
+    },
   ]
-
   return (
     <>
-      <Menu
-        onChange={e => {
-          setagreementStatus(e)
-          setIsOpen(true)
-        }}
-        options={options}
-        placeholder="Acccept User"
+      <Dropdown
+        itemsList={options}
+        primary
         value={agreement || false}
-      />
+        direction="up"
+      >
+        Acccept User
+      </Dropdown>
+
       {selectedRows.length ? (
         <UpdateConfirmation
           confirmAction={() => {
