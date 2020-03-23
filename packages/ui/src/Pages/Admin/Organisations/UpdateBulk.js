@@ -1,11 +1,15 @@
 /* eslint-disable react/prop-types */
 import React, { useState } from 'react'
 import { useMutation } from '@apollo/react-hooks'
-import { Menu } from '@pubsweet/ui'
+// import { Menu } from '@pubsweet/ui'
 import { v4 as uuidv4 } from 'uuid'
 
 import query from '../graphql'
-import { SelectInformation, UpdateConfirmation } from '../../../components'
+import {
+  SelectInformation,
+  UpdateConfirmation,
+  Dropdown,
+} from '../../../components'
 
 export default ({ refetchData, selectedRows = [] }) => {
   const [modalIsOpen, setIsOpen] = useState(false)
@@ -13,21 +17,35 @@ export default ({ refetchData, selectedRows = [] }) => {
   const [updateOrg] = useMutation(query.UPDATE_ORGANISATION)
 
   const options = [
-    { label: 'Signed', value: true },
-    { label: 'Pending', value: false },
+    {
+      title: 'Signed',
+      value: true,
+      onClick: e => {
+        setagreementStatus(true)
+        setIsOpen(true)
+      },
+    },
+    {
+      title: 'Pending',
+      value: false,
+      onClick: e => {
+        setagreementStatus(false)
+        setIsOpen(true)
+      },
+    },
   ]
 
   return (
     <>
-      <Menu
-        onChange={e => {
-          setagreementStatus(e)
-          setIsOpen(true)
-        }}
-        options={options}
-        placeholder="Agreement"
+      <Dropdown
+        itemsList={options}
+        primary
         value={agreement || false}
-      />
+        direction="up"
+      >
+        Agreement
+      </Dropdown>
+
       {selectedRows.length ? (
         <UpdateConfirmation
           title="Are you sure you want to update these organizations? "
