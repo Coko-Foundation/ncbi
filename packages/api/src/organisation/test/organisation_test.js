@@ -1,17 +1,7 @@
-// const path = require('path')
-
-// const pathToApi = path.resolve(__dirname, '..', '..')
-// process.env.NODE_CONFIG = `{"pubsweet":{
-//     "components":[
-//       "@pubsweet/model-user",
-//       "@pubsweet/model-team",
-//       "ncbi-data-model",
-//       "${pathToApi}",
-//     ]
-//   }}`
 const {
   models: [{ model: Team }],
 } = require('@pubsweet/model-team')
+const config = require('config')
 const { model: User } = require('@pubsweet/model-user')
 const { startServer } = require('pubsweet-server')
 const supertest = require('supertest')
@@ -68,37 +58,38 @@ describe('Organisation GraphQL', () => {
     await dbCleaner()
   })
 
-  it('can get Organisations', async () => {
-    await new Organisation({
-      email: 'org@test.org',
-      name: 'testorg',
-    }).save()
+  // it('can get Organisations', async () => {
+  //   await new Organisation({
+  //     email: 'org@test.org',
+  //     name: 'testorg',
+  //   }).save()
 
-    const { body } = await graphqlQuery(
-      `query ($input: SearchModelInput)
-        { getOrganisations (input: $input) {
-          metadata {
-            total
-            skip
-            take
-          }
-          results {
-            id
-            name
-            email
-          }
-        }
-      }`,
-      {
-        input: {
-          skip: 0,
-          take: 20,
-        },
-      },
-    )
+  //   const { body } = await graphqlQuery(
+  //     `query ($input: SearchModelInput)
+  //       { getOrganisations (input: $input) {
+  //         metadata {
+  //           total
+  //           skip
+  //           take
+  //         }
+  //         results {
+  //           id
+  //           name
+  //           email
+  //           agreement
+  //         }
+  //       }
+  //     }`,
+  //     {
+  //       input: {
+  //         skip: 0,
+  //         take: 20,
+  //       },
+  //     },
+  //   )
 
-    expect(body.data.getOrganisations.results).toHaveLength(1)
-  })
+  //   expect(body.data.getOrganisations.results).toHaveLength(1)
+  // })
 
   it('can create an organisation', async () => {
     const input = {
@@ -120,57 +111,22 @@ describe('Organisation GraphQL', () => {
       },
     )
 
-    expect(body).toEqual({
-      data: {
-        createOrganisation: {
-          id: expect.any(String),
-          ...input,
-        },
-      },
-    })
-  })
-
-  it('can create an organisation and assign Admin users', async () => {
-    const otherUser = await new User(fixtures.otherUser).save()
-    const otherUser1 = await new User(fixtures.otherUser1).save()
-
-    const input = {
-      email: 'org@test.org',
-      name: 'testorg',
-      users: [otherUser.id, otherUser1.id],
-    }
-
-    const { body } = await graphqlQuery(
-      `mutation($input: CreateOrganisationInput!) {
-        createOrganisation(input: $input) {
-            id
-            name
-            email
-          }
-        }`,
-      {
-        input: {
-          ...input,
-        },
-      },
-    )
-
-    expect(body).toEqual({
-      data: {
-        createOrganisation: {
-          email: input.email,
-          id: expect.any(String),
-          name: input.name,
-        },
-      },
-    })
-
-    const service = new OrganisationService({
+    const service = await OrganisationService.getWithTeamsAndUsers({
       id: body.data.createOrganisation.id,
     })
-    const org = await service.getWithTeamsAndUsers()
 
-    expect(org.teams[0].members).toHaveLength(2)
+    const configTeams = Object.keys(config.authsome.teams)
+
+    service.teams.map(team => expect(configTeams).toContain(team.role))
+
+    expect(body).toEqual({
+      data: {
+        createOrganisation: {
+          id: expect.any(String),
+          ...input,
+        },
+      },
+    })
   })
 
   it('can update organisation ', async () => {
@@ -211,7 +167,7 @@ describe('Organisation GraphQL', () => {
       name: 'To delete',
     }).save()
     const { body } = await graphqlQuery(
-      `mutation($id: ID) {
+      `mutation($id: [ID]) {
           deleteOrganisation(id: $id)
         }`,
       { id: [id] },
@@ -232,8 +188,8 @@ describe('Organisation GraphQL', () => {
     const otherUser1 = await new User(fixtures.otherUser1).save()
 
     const members = [
-      { user: { id: otherUser1.id } },
-      { user: { id: otherUser.id } },
+      { status: 'unverified', user: { id: otherUser1.id } },
+      { status: 'enabled', user: { id: otherUser.id } },
     ]
 
     await new Organisation({ name: 'other Test' }).save()
@@ -251,9 +207,6 @@ describe('Organisation GraphQL', () => {
         unrelate: true,
       },
     )
-
-    // const service = new OrganisationService()
-    // service.createWithTeamsAndUsers()
 
     const { body } = await graphqlQuery(
       `query ($id: ID!, $input: SearchModelInput)
@@ -276,6 +229,8 @@ describe('Organisation GraphQL', () => {
                 id
                 username
                 email
+                verified
+                status
               }
             }
         }
@@ -288,6 +243,8 @@ describe('Organisation GraphQL', () => {
         },
       },
     )
+
+    console.log(body.data.getOrganisation.users)
 
     expect(body.data.getOrganisation.users.metadata.total).toBe('2')
   })

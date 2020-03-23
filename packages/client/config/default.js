@@ -28,11 +28,20 @@ module.exports = {
       adminOrganisation: {
         name: 'Admin Organisation',
       },
-      unverified: {
-        name: 'Unverified User',
+      author: {
+        name: 'Author',
       },
-      verified: {
-        name: 'Verified User',
+      dataSupplier: {
+        name: 'Data Supplier',
+      },
+      editor: {
+        name: 'Editor',
+      },
+      reviewer: {
+        name: 'Reviewer',
+      },
+      user: {
+        name: 'General User',
       },
     },
   },

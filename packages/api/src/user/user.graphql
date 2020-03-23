@@ -1,6 +1,8 @@
 extend type User {
   givenName: String
   surname: String
+  verified: Boolean
+  status: Boolean
 }
 
 input NcbiUserCreateInput {
@@ -10,7 +12,6 @@ input NcbiUserCreateInput {
   surname: String!
   givenName: String!
   organisations: [ID]!
-  teams: UpdateTeam
 }
 
 input NcbiUserUpdateInput {
@@ -37,11 +38,17 @@ input UpdatePasswordInput {
   newPassword: String!
 }
 
+input CreatTeamUserInput {
+  role: String!
+  userId: ID!
+}
+
 extend type Mutation {
   findUser(search: String!, exclude: [ID]!): [User]!
   createNcbiUser(input: NcbiUserCreateInput): User!
   updateNcbiUser(id: ID, input: NcbiUserUpdateInput): User!
   updatePassword(input: UpdatePasswordInput): ID!
-  verifyUser(id: [ID!]!, organisationId: ID!): User!
+  verifyUsers(id: [ID!]!, organisationId: ID!): User!
+  rejectUsers(id: [ID!]!, organisationId: ID!): User!
   changeStatusUser(id: [ID!]!, organisationId: ID!, status: Boolean!): User!
 }

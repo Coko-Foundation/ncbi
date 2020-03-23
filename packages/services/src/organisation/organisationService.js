@@ -1,3 +1,4 @@
+/* eslint-disable no-param-reassign */
 /* eslint-disable no-return-await */
 const { model: Organisation } = require('ncbi-data-model/src/organisation')
 const {
@@ -21,20 +22,34 @@ class OrganisationService {
   }
 
   async getUsers(searchOptions) {
-    const users = await TeamMember.query()
-      .whereIn(
-        'team_id',
-        this.teams.map(team => team.id),
-      )
-      .map(teamMember => teamMember.userId)
+    const users = await TeamMember.query().whereIn(
+      'team_id',
+      this.teams.map(team => team.id),
+    )
+
+    const userIds = users.map(teamMember => teamMember.userId)
 
     const service = new SearchService(
       User,
       Object.assign(searchOptions, {
-        filter: [{ whereIn: ['id', users] }],
+        filter: [{ whereIn: ['id', userIds] }],
       }),
     )
-    const results = await service.search()
+    const SearchResult = await service.search()
+
+    const results = SearchResult.map(user => {
+      const { status } = users.find(usr => usr.userId === user.id)
+
+      if (status === 'unverified') {
+        user.verified = false
+        user.status = false
+      }
+      if (status === 'enabled' || status === 'disabled') {
+        user.verified = true
+        user.status = status === 'enabled'
+      }
+      return user
+    })
 
     return { metadata: service.metadata, results }
   }
@@ -43,6 +58,7 @@ class OrganisationService {
 
   static async getWithTeamsAndUsers(data) {
     const service = new OrganisationService(data)
+
     const organisationWithTeamsAndUsers = await service.organisationModel.getTeams()
 
     organisationWithTeamsAndUsers.teams = await Promise.all(
@@ -53,7 +69,6 @@ class OrganisationService {
             .eager('members'),
       ),
     )
-
     return organisationWithTeamsAndUsers
   }
 }

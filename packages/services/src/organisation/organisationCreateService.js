@@ -2,7 +2,7 @@
 const config = require('config')
 const { model: Organisation } = require('ncbi-data-model/src/organisation')
 const {
-  models: [{ model: Team }],
+  models: [{ model: Team }, { model: TeamMember }],
 } = require('@pubsweet/model-team')
 
 class OrganisationCreateService {
@@ -15,36 +15,45 @@ class OrganisationCreateService {
   }
 
   /* Factory Create Organisation Services */
-
-  static create(data) {
+  static async create(data) {
     const service = new OrganisationCreateService(data)
+    const organisation = await service.save()
 
-    return service.save()
-  }
-
-  static async createWithTeamsAndUsers({ users, ...data }, role) {
-    /* Create Organisation */
-    const service = new OrganisationCreateService(data)
-    await service.save()
-
-    /* Create Teams for specific organisation */
-    if (users) {
-      const members = users.map(id => ({ user: { id } }))
-
-      await Team.query().upsertGraphAndFetch(
-        {
-          members,
-          name: config.authsome.teams[role].name,
-          objectId: service.organisationModel.id,
+    const teams = Object.keys(config.authsome.teams)
+    await Promise.all(
+      teams.map(async team => {
+        const tm = await Team.query().upsertGraphAndFetch({
+          name: config.authsome.teams[team].name,
+          objectId: organisation.id,
           objectType: 'Organisation',
-          role,
-        },
-        { relate: true, unrelate: true },
-      )
-    }
+          role: team,
+        })
+        return tm
+      }),
+    )
 
-    return service
+    return organisation
   }
+
+  // static async createWithTeamsAndUsers({ users, ...data }) {
+  //   /* Create Organisation */
+  //   const organisation = await OrganisationCreateService.create(data)
+
+  //   /* Create Teams for specific organisation */
+  //   if (users) {
+  //     const team = await Team.query().findOne({
+  //       object_id: organisation.id,
+  //       object_type: 'Organisation',
+  //       role,
+  //     })
+  //     console.log(organisation, team, users, '67777777777777777777')
+  //     await TeamMember.query().insert(
+  //       users.map(id => ({ team_id: team.id, user_id: id })),
+  //     )
+  //   }
+
+  //   return organisation
+  // }
 }
 
 module.exports = OrganisationCreateService
