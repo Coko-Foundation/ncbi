@@ -10,7 +10,6 @@ input NcbiUserCreateInput {
   surname: String!
   givenName: String!
   organisations: [ID]!
-  teams: UpdateTeam
 }
 
 input NcbiUserUpdateInput {
