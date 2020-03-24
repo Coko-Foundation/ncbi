@@ -69,8 +69,8 @@ const UPDATE_USER = gql`
   }
 `
 const GET_ORGANISATION_USERS = gql`
-  query($input: SearchModelInput) {
-    getOrganisation(id: $id, input: $input) {
+  query($input: SearchModelInput, $id: ID!) {
+    getOrganisation(input: $input, id: $id) {
       id
       name
       email
@@ -86,6 +86,7 @@ const GET_ORGANISATION_USERS = gql`
         }
         results {
           id
+          username
         }
       }
     }
