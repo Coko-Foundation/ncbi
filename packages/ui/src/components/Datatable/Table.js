@@ -4,6 +4,7 @@
 /* eslint-disable no-param-reassign */
 /* eslint-disable jsx-a11y/label-has-for */
 import React, { useEffect, useState } from 'react'
+import { merge } from 'deepmerge'
 import { useLazyQuery } from '@apollo/react-hooks'
 import { InfiniteLoader, SortDirection } from 'react-virtualized'
 import _ from 'lodash'
@@ -28,24 +29,25 @@ const Table = ({
   columns,
   infinityScroll,
   target,
-  perPage,
   filterid,
+  variables,
 }) => {
   const [state, setState] = useState({
     checkAll: false,
     count: 0,
     loadedData: [],
     page: 1,
-    perPage,
     sortBy: 'name',
     sortDirection: SortDirection.ASC,
+    variables,
   })
 
   const [getData] = useLazyQuery(query, {
     fetchPolicy: 'no-cache',
     onCompleted: res => {
-      console.log(target)
       const root = _.get(res, target)
+
+      console.log(root)
       root.results.map(obj => {
         obj.checked = state.checkAll
         return obj
@@ -62,19 +64,12 @@ const Table = ({
 
   useEffect(() => {
     getData({
-      variables: {
-        id: `${filterid}`,
-        input: {
-          skip: 0,
-          sort: { direction: 'asc', field: ['name'] },
-          take: state.perPage,
-        },
-      },
+      variables: state.variables,
     })
   }, [])
 
   const handleRowsScroll = ({ stopIndex }) => {
-    const page = Math.ceil(stopIndex / state.perPage)
+    const page = Math.ceil(stopIndex / state.variables.input.take)
     setState({
       ...state,
       page,
@@ -84,7 +79,7 @@ const Table = ({
   const headerHeight = 40
   const rowHeight = 40
   const height =
-    rowHeight * state.perPage +
+    rowHeight * state.variables.input.take +
     headerHeight -
     (infinityScroll ? 5 * rowHeight : 0)
 
@@ -95,15 +90,11 @@ const Table = ({
           isRowLoaded={({ index }) => !!state.loadedData[index]}
           loadMoreRows={({ startIndex, stopIndex }) => {
             const take = stopIndex - startIndex
+            const variable = merge(state.variables, {
+              input: { skip: startIndex, take },
+            })
             return getData({
-              variables: {
-                id: `${filterid}`,
-                input: {
-                  skip: startIndex,
-                  sort: { direction: 'asc', field: ['name'] },
-                  take,
-                },
-              },
+              variables: variable,
             })
           }}
           rowCount={state.count}
@@ -149,17 +140,19 @@ const Table = ({
           <Pagination
             onPageChanged={data => {
               const { currentPage } = data
-              getData({
-                variables: {
-                  id: `${filterid}`,
-                  input: {
-                    skip: state.perPage * currentPage - state.perPage,
-                    take: state.perPage,
-                  },
+              const variable = merge(this.state.variables, {
+                input: {
+                  skip:
+                    state.variables.input.take * currentPage -
+                    state.variables.input.take,
+                  take: state.variables.input.take,
                 },
               })
+              getData({
+                variables: variable,
+              })
             }}
-            pageLimit={parseInt(state.perPage, 10)}
+            pageLimit={parseInt(state.variables.input.take, 10)}
             pageNeighbours={1}
             totalRecords={parseInt(state.count, 10)}
           />

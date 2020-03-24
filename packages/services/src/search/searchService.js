@@ -6,7 +6,7 @@ class SearchService {
     this.skip = options.skip || 0
     this.take = options.take || 20
     this.filter = options.filter || []
-    this.sort = options.sort || {}
+    this.sort = options.sort || { direction: 'asc', field: ['name'] }
 
     this.query = Model.query()
   }
@@ -49,7 +49,7 @@ class SearchService {
 
   order() {
     if (!isEmpty(this.sort)) {
-      this.query = this.query.orderBy('name', 'desc')
+      this.query = this.query.orderBy(this.sort.field[0], this.sort.direction)
     }
     return this
   }

@@ -86,9 +86,15 @@ const OrganisationsPage = () => {
       <Table
         columns={columns}
         key={`refetch-data-${uuid}`}
-        perPage={10}
         query={query.GET_ORGANISATIONS}
         target="getOrganisations"
+        variables={{
+          input: {
+            skip: 0,
+            sort: { direction: 'asc', field: ['name'] },
+            take: 10,
+          },
+        }}
       />
       <ActionBar
         rightItems={[

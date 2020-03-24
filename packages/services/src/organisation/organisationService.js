@@ -28,7 +28,6 @@ class OrganisationService {
     )
 
     const userIds = users.map(teamMember => teamMember.userId)
-
     const service = new SearchService(
       User,
       Object.assign(searchOptions, {

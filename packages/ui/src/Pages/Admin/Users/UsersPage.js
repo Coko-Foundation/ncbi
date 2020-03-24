@@ -93,8 +93,15 @@ const UsersPage = ({ organisationId }) => {
         key={`refetch-data-${uuid}`}
         perPage={10}
         query={query.GET_ORGANISATION_USERS}
-        target="getOrganisations"
-        filterid={organisationId}
+        target="getOrganisation.users"
+        variables={{
+          id: organisationId,
+          input: {
+            skip: 0,
+            sort: { direction: 'asc', field: ['username'] },
+            take: 10,
+          },
+        }}
       />
       <ActionBar
         rightItems={[
