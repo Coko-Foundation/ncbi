@@ -1,12 +1,13 @@
 import gql from 'graphql-tag'
 
 const REGISTER_REQUEST_USER = gql`
-  mutation($input: NcbiUserInput) {
+  mutation($input: NcbiUserCreateInput) {
     createNcbiUser(input: $input) {
       id
-      type
       username
       email
+      givenName
+      surname
     }
   }
 `

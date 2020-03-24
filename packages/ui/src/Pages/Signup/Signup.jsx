@@ -2,11 +2,9 @@
 import React from 'react'
 import { Field } from 'formik'
 import { useLazyQuery } from '@apollo/react-hooks'
-import query from '../Admin/graphql'
 import { override } from '@pubsweet/ui-toolkit'
 import Select from 'react-select'
 import styled from 'styled-components'
-
 import {
   CenteredColumn,
   Link,
@@ -15,6 +13,8 @@ import {
   Button,
   TextField,
 } from '@pubsweet/ui'
+
+import query from '../Admin/graphql'
 
 const FormContainer = styled.div`
   ${override('Login.FormContainer')};
@@ -75,7 +75,6 @@ const OrganisationInput = ({
   options,
   getOrganisations,
 }) => {
-  console.log('options')
   return (
     <OrgSelection>
       <label>Select Organisation</label>
@@ -94,8 +93,8 @@ const OrganisationInput = ({
             selected.map(select => select.value),
           )
         }}
-        onInputChange={value => {
-          return getOrganisations({
+        onInputChange={value =>
+          getOrganisations({
             variables: {
               input: {
                 skip: 0,
@@ -107,7 +106,7 @@ const OrganisationInput = ({
               },
             },
           })
-        }}
+        }
       />
     </OrgSelection>
   )

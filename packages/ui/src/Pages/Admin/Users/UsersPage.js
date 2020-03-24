@@ -15,9 +15,13 @@ import { ActionBar } from '../../../components'
 
 const Root = styled.div`
   display: flex;
+  flex-direction: column;
   ${override('ui.Users')};
 `
 
+const Wrapper = styled.div`
+  width: 200px;
+`
 const Link = styled.a`
   color: ${th('colorText')};
   font-family: ${th('fontInterface')};
@@ -83,14 +87,16 @@ const UsersPage = () => {
 
   return (
     <Root>
-      <UsersModal editMode refetchData={refetchData} />
-      {/* <Table
+      <Wrapper>
+        <UsersModal editMode refetchData={refetchData} />
+      </Wrapper>
+      <Table
         columns={columns}
         key={`refetch-data-${uuid}`}
         perPage={10}
-        query={query.GET_ORGANISATIONS}
+        query={query.GET_ORGANISATION_USERS}
         target="getOrganisations"
-      /> */}
+      />
       <ActionBar
         rightItems={[
           <UpdateUsersBulk
