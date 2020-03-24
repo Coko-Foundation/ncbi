@@ -2,7 +2,7 @@
 const config = require('config')
 const { model: Organisation } = require('ncbi-data-model/src/organisation')
 const {
-  models: [{ model: Team }, { model: TeamMember }],
+  models: [{ model: Team }],
 } = require('@pubsweet/model-team')
 
 class OrganisationCreateService {

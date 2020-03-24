@@ -244,8 +244,6 @@ describe('Organisation GraphQL', () => {
       },
     )
 
-    console.log(body.data.getOrganisation.users)
-
     expect(body.data.getOrganisation.users.metadata.total).toBe('2')
   })
 })
