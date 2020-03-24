@@ -163,7 +163,7 @@ const createNcbiUser = async (_, { input }, ctx) => {
       }
     }),
   )
-  console.log(user, '%55555')
+
   return user
 }
 
@@ -252,7 +252,6 @@ const assignUsersToTeam = async (_, { id, organisationId, role }, ctx) => {
     .whereIn('user_id', id)
     .andWhere({ team_id: team.id })
     .whereNot({ status: 'unverified' })
-    .debug()
 
   const excludedIds = excludeTeamMembers.map(teamMember => teamMember.user_id)
 

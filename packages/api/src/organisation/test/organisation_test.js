@@ -31,7 +31,7 @@ const fixtures = {
   },
 }
 
-describe.skip('Organisation GraphQL', () => {
+describe('Organisation GraphQL', () => {
   let token
   let user
   let server
@@ -59,7 +59,7 @@ describe.skip('Organisation GraphQL', () => {
     await dbCleaner()
   })
 
-  it('can get Organisations', async () => {
+  it.skip('can get Organisations', async () => {
     await new Organisation({
       email: 'org@test.org',
       name: 'testorg',
@@ -92,7 +92,7 @@ describe.skip('Organisation GraphQL', () => {
     expect(body.data.getOrganisations.results).toHaveLength(1)
   })
 
-  it('can create an organisation', async () => {
+  it.skip('can create an organisation', async () => {
     const input = {
       email: 'org@test.org',
       name: 'testorg',
@@ -130,7 +130,7 @@ describe.skip('Organisation GraphQL', () => {
     })
   })
 
-  it('can update organisation ', async () => {
+  it.skip('can update organisation ', async () => {
     const { id } = await new Organisation({
       email: 'Email',
       name: 'Org',
@@ -162,7 +162,7 @@ describe.skip('Organisation GraphQL', () => {
     })
   })
 
-  it('can delete an organisation', async () => {
+  it.skip('can delete an organisation', async () => {
     const { id } = await new Organisation({
       email: 'emailOrg',
       name: 'To delete',
@@ -241,6 +241,8 @@ describe.skip('Organisation GraphQL', () => {
         },
       },
     )
+
+    console.log(body)
 
     expect(body.data.getOrganisation.users.metadata.total).toBe('2')
   })
