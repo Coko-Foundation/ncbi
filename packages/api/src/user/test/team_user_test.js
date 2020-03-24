@@ -372,13 +372,22 @@ describe('Users queries for Teams GraphQL', () => {
       id: organisation1.id,
     })
 
-    console.log(service, service1)
+    const adminOrganisation = service.teams.find(
+      team => team.role === 'adminOrganisation',
+    )
 
-    expect(service.teams[0].members[0]).toMatchObject({
-      status: 'unverified',
+    const adminOrganisation1 = service1.teams.find(
+      team => team.role === 'adminOrganisation',
+    )
+
+    const unverified = service1.teams.find(team => team.role === 'user')
+
+    expect(adminOrganisation.members[0]).toMatchObject({
+      status: 'enabled',
       userId: body.data.createNcbiUser.id,
     })
-    expect(service1.teams[0].members[0]).toMatchObject({
+    expect(adminOrganisation1.members).toHaveLength(0)
+    expect(unverified.members[0]).toMatchObject({
       status: 'unverified',
       userId: body.data.createNcbiUser.id,
     })

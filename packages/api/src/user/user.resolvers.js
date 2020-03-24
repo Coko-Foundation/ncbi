@@ -250,17 +250,15 @@ const assignUsersToTeam = async (_, { id, organisationId, role }, ctx) => {
 
   const excludeTeamMembers = await TeamMember.query()
     .whereIn('user_id', id)
-    .andWhere(builderQuery => {
-      builderQuery
-        .where({ team_id: team.teamId })
-        .whereNot({ status: 'unverified' })
-    })
+    .andWhere({ team_id: team.id })
+    .whereNot({ status: 'unverified' })
+    .debug()
 
   const excludedIds = excludeTeamMembers.map(teamMember => teamMember.user_id)
 
   const insertIds = difference(id, excludedIds).map(userId => ({
     status: 'enabled',
-    teamId: team.teamId,
+    teamId: team.id,
     userId,
   }))
 
