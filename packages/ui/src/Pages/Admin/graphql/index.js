@@ -30,13 +30,6 @@ const GET_ORGANISATION = gql`
       name
       email
       agreement
-      teams {
-        members {
-          user {
-            id
-          }
-        }
-      }
     }
   }
 `
@@ -65,10 +58,23 @@ const DELETE_ORGANISATION = gql`
   }
 `
 
+const UPDATE_USER = gql`
+  mutation($input: [UpdateOrganisationInput]!) {
+    updateOrganisation(input: $input) {
+      id
+      name
+      email
+      agreement
+    }
+  }
+`
+
 export default {
   CREATE_ORGANISATION,
   GET_ORGANISATION,
   GET_ORGANISATIONS,
   UPDATE_ORGANISATION,
   DELETE_ORGANISATION,
+
+  UPDATE_USER,
 }

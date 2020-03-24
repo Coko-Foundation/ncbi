@@ -1,16 +1,20 @@
+/* eslint-disable sort-keys */
 /* eslint-disable react/prop-types */
 import React, { useState } from 'react'
 import { useMutation } from '@apollo/react-hooks'
-import { Menu } from '@pubsweet/ui'
 import { v4 as uuidv4 } from 'uuid'
-
+import styled from 'styled-components'
 import query from '../graphql'
 
 import {
   SelectInformation,
   UpdateConfirmation,
-  Dropdown,
+  Dropdown as uiDropdown,
 } from '../../../components'
+
+const Dropdown = styled(uiDropdown)`
+  background: white;
+`
 
 export default ({ refetchData, selectedRows = [] }) => {
   const [modalIsOpen, setIsOpen] = useState(false)
@@ -37,12 +41,7 @@ export default ({ refetchData, selectedRows = [] }) => {
   ]
   return (
     <>
-      <Dropdown
-        itemsList={options}
-        primary
-        value={agreement || false}
-        direction="up"
-      >
+      <Dropdown itemsList={options} value={agreement || false} direction="up">
         Acccept User
       </Dropdown>
 

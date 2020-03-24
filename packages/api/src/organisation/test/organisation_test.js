@@ -1,3 +1,4 @@
+/* eslint-disable jest/no-disabled-tests */
 const {
   models: [{ model: Team }],
 } = require('@pubsweet/model-team')
@@ -227,10 +228,7 @@ describe.skip('Organisation GraphQL', () => {
               }
               results {
                 id
-                username
-                email
-                verified
-                status
+              
               }
             }
         }
@@ -247,3 +245,7 @@ describe.skip('Organisation GraphQL', () => {
     expect(body.data.getOrganisation.users.metadata.total).toBe('2')
   })
 })
+//   username
+// email
+// verified
+// status

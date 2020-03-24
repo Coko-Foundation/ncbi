@@ -10,6 +10,7 @@ import styled from 'styled-components'
 import config from 'config'
 
 import { Toggle } from '../../../../components'
+
 const Wraper = styled.div`
   display: flex;
   padding: 10px;
@@ -59,19 +60,36 @@ const Basic = ({
     { label: 'No', value: false },
   ]
 
-  const ToggleAdmin = ({ field, form: { setFieldValue }, ...props }) => {
-    console.log(field)
+  const ToggleAdmin = ({ field, form: { setFieldValue }, ...props }) => (
+    <Toggle
+      label="Org Admin"
+      // labelChecked="Org Admin"
+      field={field}
+      {...props}
+      value={props.value}
+    />
+  )
+  const ToggleTeam = ({ field, form: { setFieldValue }, ...props }) => {
     return (
       <Toggle
-        label="Org Admin"
+        label={props.team}
         // labelChecked="Org Admin"
-        {...field}
+        field={field}
         {...props}
         value={props.value}
       />
     )
   }
 
+  const team = []
+  Object.keys(config.authsome.teams).forEach((item, data) => {
+    team.push({
+      teamRole: item,
+      name: config.authsome.teams[item].name,
+      checked: false,
+    })
+  })
+  console.log(team)
   return (
     <div>
       <Form onSubmit={handleSubmit}>
@@ -108,11 +126,14 @@ const Basic = ({
             )}
 
             <label htmlFor="team">Team</label>
-            <UiField
-              name="team"
-              component={MenuComponent}
-              options={isAdminOptions}
-            />
+            {team.map(item => (
+              <UiField
+                team={item.name}
+                name="team"
+                component={ToggleTeam}
+                options={isAdminOptions}
+              />
+            ))}
 
             <label htmlFor="isAceppted">Accepted by organisation</label>
             <UiField
