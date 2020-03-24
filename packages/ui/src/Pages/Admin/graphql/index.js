@@ -68,6 +68,29 @@ const UPDATE_USER = gql`
     }
   }
 `
+const GET_ORGANISATION_USERS = gql`
+  query($input: SearchModelInput) {
+    getOrganisation(id: $id, input: $input) {
+      id
+      name
+      email
+      teams {
+        id
+        role
+      }
+      users {
+        metadata {
+          total
+          skip
+          take
+        }
+        results {
+          id
+        }
+      }
+    }
+  }
+`
 
 export default {
   CREATE_ORGANISATION,
@@ -76,5 +99,6 @@ export default {
   UPDATE_ORGANISATION,
   DELETE_ORGANISATION,
 
+  GET_ORGANISATION_USERS,
   UPDATE_USER,
 }

@@ -89,7 +89,7 @@ const Basic = ({
       checked: false,
     })
   })
-  console.log(team)
+
   return (
     <div>
       <Form onSubmit={handleSubmit}>
