@@ -227,10 +227,7 @@ describe('Organisation GraphQL', () => {
               }
               results {
                 id
-                username
-                email
-                verified
-                status
+              
               }
             }
         }
@@ -244,8 +241,12 @@ describe('Organisation GraphQL', () => {
       },
     )
 
-    console.log(body.data.getOrganisation.users)
+    // console.log(body.data.getOrganisation.users)
 
     expect(body.data.getOrganisation.users.metadata.total).toBe('2')
   })
 })
+//   username
+// email
+// verified
+// status

@@ -59,18 +59,15 @@ const Basic = ({
     { label: 'No', value: false },
   ]
 
-  const ToggleAdmin = ({ field, form: { setFieldValue }, ...props }) => {
-    console.log(field)
-    return (
-      <Toggle
-        label="Org Admin"
-        // labelChecked="Org Admin"
-        {...field}
-        {...props}
-        value={props.value}
-      />
-    )
-  }
+  const ToggleAdmin = ({ field, form: { setFieldValue }, ...props }) => (
+    <Toggle
+      label="Org Admin"
+      // labelChecked="Org Admin"
+      field={field}
+      {...props}
+      value={props.value}
+    />
+  )
 
   return (
     <div>

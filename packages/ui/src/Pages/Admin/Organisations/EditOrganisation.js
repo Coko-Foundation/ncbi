@@ -5,9 +5,9 @@ import { th } from '@pubsweet/ui-toolkit'
 import styled from 'styled-components'
 import { useQuery, useMutation } from '@apollo/react-hooks'
 import query from '../graphql'
-import { ActionBar } from '../../../components'
+// import { ActionBar } from '../../../components'
 import { FormOrganisation } from './Form'
-import UpdateBulk from './UpdateBulk'
+// import UpdateBulk from './UpdateBulk'
 import { Delete } from './Modals'
 import { UsersPage } from '../Users'
 
@@ -47,6 +47,9 @@ const EditOrganisationPage = props => {
       onCompleted: res => {
         initialData = res.getOrganisation
         setOrganisationData(initialData)
+      },
+      onError: res => {
+        console.log('error ----', res)
       },
       notifyOnNetworkStatusChange: true,
     },
