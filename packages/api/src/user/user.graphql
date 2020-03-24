@@ -48,8 +48,8 @@ extend type Mutation {
   createNcbiUser(input: NcbiUserCreateInput): User!
   updateNcbiUser(id: ID, input: NcbiUserUpdateInput): User!
   updatePassword(input: UpdatePasswordInput): ID!
-  verifyUsers(id: [ID!]!, organisationId: ID!): User!
-  rejectUsers(id: [ID!]!, organisationId: ID!): User!
-  changeStatusUser(id: [ID!]!, organisationId: ID!, status: Boolean!): User!
+  verifyUsers(id: [ID!]!, organisationId: ID!): [User]
+  rejectUsers(id: [ID!]!, organisationId: ID!): [User]
+  changeStatusUser(id: [ID!]!, organisationId: ID!, status: Boolean!): [User]
   assignUsersToTeam(id: [ID!]!, role: String!, organisationId: ID!): Team!
 }

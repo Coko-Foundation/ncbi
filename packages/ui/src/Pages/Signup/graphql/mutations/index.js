@@ -1,6 +1,6 @@
 import gql from 'graphql-tag'
 
-export default gql`
+const REGISTER_REQUEST_USER = gql`
   mutation($input: NcbiUserInput) {
     createNcbiUser(input: $input) {
       id
@@ -10,3 +10,7 @@ export default gql`
     }
   }
 `
+
+export default {
+  REGISTER_REQUEST_USER,
+}

@@ -1,7 +1,7 @@
 import React from 'react'
 import { withFormik } from 'formik'
 import { useMutation } from '@apollo/react-hooks'
-import { REGISTER_REQUEST_USER } from './graphql/mutations'
+import query from './graphql/mutations'
 import Signup from './Signup'
 
 const handleSubmit = (
@@ -9,11 +9,9 @@ const handleSubmit = (
   { props: { registerUser }, setSubmitting, setStatus, resetForm },
 ) => {
   const { organisations, ...metadata } = values
-  //delete metadata.confirmpassword
-  console.log({ metadata, organisations })
+
   return registerUser({
     variables: { input: { metadata: JSON.stringify(metadata), organisations } },
-    //variables: { input: metadata },
   })
     .then(({ errors }) => {
       if (!errors) {
@@ -53,7 +51,7 @@ const EnhancedFormik = withFormik({
 })(Signup)
 
 const SignupForm = () => {
-  const [registerUser] = useMutation(REGISTER_REQUEST_USER)
+  const [registerUser] = useMutation(query.REGISTER_REQUEST_USER)
 
   return <EnhancedFormik registerUser={registerUser} />
 }

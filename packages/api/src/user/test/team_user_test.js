@@ -1,8 +1,4 @@
-const {
-  models: [{ model: Team }],
-} = require('@pubsweet/model-team')
 const omit = require('lodash/omit')
-const config = require('config')
 const { model: User } = require('@pubsweet/model-user')
 const { startServer } = require('pubsweet-server')
 const supertest = require('supertest')
@@ -62,14 +58,16 @@ describe('Users queries for Teams GraphQL', () => {
   })
 
   const createUser = async () => {
-    const organisation = await new Organisation({
+    const organisation = await createOrganisation({
       email: 'org@test.org',
       name: 'testorg',
-    }).save()
-    const organisation1 = await new Organisation({
+    })
+
+    const organisation1 = await createOrganisation({
       email: 'org1@test.org',
       name: 'testorg1',
-    }).save()
+    })
+
     const { body } = await graphqlQuery(
       `mutation($input: NcbiUserCreateInput) {
             createNcbiUser(input: $input) {
@@ -91,10 +89,10 @@ describe('Users queries for Teams GraphQL', () => {
     return { body, organisation, organisation1 }
   }
 
-  const verifyUser = async (id, organisationId) => {
+  const verifyRejectUser = async (id, organisationId, request) => {
     const { body } = await graphqlQuery(
       `mutation($id: [ID!]!, $organisationId: ID!) {
-        verifyUsers(id: $id, organisationId: $organisationId) {
+        ${request}(id: $id, organisationId: $organisationId) {
                   id
                   username
                   email
@@ -108,41 +106,262 @@ describe('Users queries for Teams GraphQL', () => {
       },
     )
 
-    console.log(body)
     return body
   }
 
-  it.skip('can create user and assigned to organisation', async () => {
-    const { body, organisation, organisation1 } = await createUser()
-    const service = await OrganisationService.getWithTeamsAndUsers({
-      id: organisation.id,
-    })
-
-    const service1 = await OrganisationService.getWithTeamsAndUsers({
-      id: organisation1.id,
-    })
-
-    expect(service.teams[0].members[0]).toMatchObject({
-      status: 'unverified',
-      userId: body.data.createNcbiUser.id,
-    })
-    expect(service1.teams[0].members[0]).toMatchObject({
-      status: 'unverified',
-      userId: body.data.createNcbiUser.id,
-    })
-
-    expect(body).toMatchObject({
-      data: {
-        createNcbiUser: omit(fixtures.otherUser, ['password']),
+  const changeStatus = async (id, organisationId, status) => {
+    await graphqlQuery(
+      `mutation($id: [ID!]!, $organisationId: ID!, $status: Boolean!) {
+          changeStatusUser(id: $id, organisationId: $organisationId, status: $status) {
+                      id
+                      username
+                      email
+                      givenName
+                      surname
+                    }
+                  }`,
+      {
+        id: [id],
+        organisationId,
+        status,
       },
-    })
-  })
+    )
+  }
 
-  it.skip('can verify a user of an organisation', async () => {
+  const createOrganisation = async input => {
+    const { body } = await graphqlQuery(
+      `mutation($input: CreateOrganisationInput!) {
+          createOrganisation(input: $input) {
+              id
+              name
+              email
+            }
+          }`,
+      {
+        input: {
+          ...input,
+        },
+      },
+    )
+    return body.data.createOrganisation
+  }
+
+  //   it('can create user and assigned to organisation', async () => {
+  //     const { body, organisation, organisation1 } = await createUser()
+  //     const service = await OrganisationService.getWithTeamsAndUsers({
+  //       id: organisation.id,
+  //     })
+
+  //     const service1 = await OrganisationService.getWithTeamsAndUsers({
+  //       id: organisation1.id,
+  //     })
+
+  //     expect(service.teams[0].members[0]).toMatchObject({
+  //       status: 'unverified',
+  //       userId: body.data.createNcbiUser.id,
+  //     })
+  //     expect(service1.teams[0].members[0]).toMatchObject({
+  //       status: 'unverified',
+  //       userId: body.data.createNcbiUser.id,
+  //     })
+
+  //     expect(body).toMatchObject({
+  //       data: {
+  //         createNcbiUser: omit(fixtures.otherUser, ['password']),
+  //       },
+  //     })
+  //   })
+
+  //   it('can verify a user of an organisation', async () => {
+  //     const { body, organisation, organisation1 } = await createUser()
+  //     const verified = await verifyRejectUser(
+  //       [body.data.createNcbiUser.id],
+  //       organisation.id,
+  //       'verifyUsers',
+  //     )
+
+  //     const service = await OrganisationService.getWithTeamsAndUsers({
+  //       id: organisation.id,
+  //     })
+
+  //     const service1 = await OrganisationService.getWithTeamsAndUsers({
+  //       id: organisation1.id,
+  //     })
+
+  //     expect(service.teams[0].members[0]).toMatchObject({
+  //       status: 'enabled',
+  //       userId: body.data.createNcbiUser.id,
+  //     })
+  //     expect(service1.teams[0].members[0]).toMatchObject({
+  //       status: 'unverified',
+  //       userId: body.data.createNcbiUser.id,
+  //     })
+
+  //     expect(verified).toMatchObject({
+  //       data: {
+  //         verifyUsers: [omit(fixtures.otherUser, ['password'])],
+  //       },
+  //     })
+  //   })
+
+  //   it('can reject a user of an organisation', async () => {
+  //     const { body, organisation, organisation1 } = await createUser()
+  //     const verified = await verifyRejectUser(
+  //       [body.data.createNcbiUser.id],
+  //       organisation.id,
+  //       'rejectUsers',
+  //     )
+
+  //     const service = await OrganisationService.getWithTeamsAndUsers({
+  //       id: organisation.id,
+  //     })
+
+  //     const service1 = await OrganisationService.getWithTeamsAndUsers({
+  //       id: organisation1.id,
+  //     })
+
+  //     expect(service.teams[0].members).toHaveLength(0)
+  //     expect(service1.teams[0].members[0]).toMatchObject({
+  //       status: 'unverified',
+  //       userId: body.data.createNcbiUser.id,
+  //     })
+
+  //     expect(verified).toMatchObject({
+  //       data: {
+  //         rejectUsers: [omit(fixtures.otherUser, ['password'])],
+  //       },
+  //     })
+  //   })
+
+  //   it("can reject a user and totally deleted if doesn't belong to any organisation ", async () => {
+  //     const { body, organisation, organisation1 } = await createUser()
+  //     const verified = await verifyRejectUser(
+  //       [body.data.createNcbiUser.id],
+  //       organisation.id,
+  //       'rejectUsers',
+  //     )
+
+  //     const verified1 = await verifyRejectUser(
+  //       [body.data.createNcbiUser.id],
+  //       organisation1.id,
+  //       'rejectUsers',
+  //     )
+  //     const service = await OrganisationService.getWithTeamsAndUsers({
+  //       id: organisation.id,
+  //     })
+
+  //     const service1 = await OrganisationService.getWithTeamsAndUsers({
+  //       id: organisation1.id,
+  //     })
+
+  //     expect(service.teams[0].members).toHaveLength(0)
+  //     expect(service1.teams[0].members).toHaveLength(0)
+
+  //     const users = await User.query().findById(body.data.createNcbiUser.id)
+  //     expect(users).toBeUndefined()
+
+  //     expect(verified1).toMatchObject({
+  //       data: {
+  //         rejectUsers: [],
+  //       },
+  //     })
+
+  //     expect(verified).toMatchObject({
+  //       data: {
+  //         rejectUsers: [{ id: body.data.createNcbiUser.id }],
+  //       },
+  //     })
+  //   })
+
+  //   it('can change status of an user for specific organisation', async () => {
+  //     const { body, organisation, organisation1 } = await createUser()
+  //     await verifyRejectUser(
+  //       [body.data.createNcbiUser.id],
+  //       organisation.id,
+  //       'verifyUsers',
+  //     )
+
+  //     await changeStatus(body.data.createNcbiUser.id, organisation.id, false)
+
+  //     let service = await OrganisationService.getWithTeamsAndUsers({
+  //       id: organisation.id,
+  //     })
+
+  //     let service1 = await OrganisationService.getWithTeamsAndUsers({
+  //       id: organisation1.id,
+  //     })
+
+  //     expect(service.teams[0].members[0]).toMatchObject({
+  //       status: 'disabled',
+  //       userId: body.data.createNcbiUser.id,
+  //     })
+  //     expect(service1.teams[0].members[0]).toMatchObject({
+  //       status: 'unverified',
+  //       userId: body.data.createNcbiUser.id,
+  //     })
+
+  //     await changeStatus(body.data.createNcbiUser.id, organisation.id, true)
+
+  //     service = await OrganisationService.getWithTeamsAndUsers({
+  //       id: organisation.id,
+  //     })
+
+  //     service1 = await OrganisationService.getWithTeamsAndUsers({
+  //       id: organisation1.id,
+  //     })
+
+  //     expect(service.teams[0].members[0]).toMatchObject({
+  //       status: 'enabled',
+  //       userId: body.data.createNcbiUser.id,
+  //     })
+  //     expect(service1.teams[0].members[0]).toMatchObject({
+  //       status: 'unverified',
+  //       userId: body.data.createNcbiUser.id,
+  //     })
+  //   })
+
+  //   it('can not change status of an unverified user', async () => {
+  //     const { body, organisation, organisation1 } = await createUser()
+
+  //     await changeStatus(body.data.createNcbiUser.id, organisation.id, false)
+
+  //     const service = await OrganisationService.getWithTeamsAndUsers({
+  //       id: organisation.id,
+  //     })
+
+  //     const service1 = await OrganisationService.getWithTeamsAndUsers({
+  //       id: organisation1.id,
+  //     })
+
+  //     expect(service.teams[0].members[0]).toMatchObject({
+  //       status: 'unverified',
+  //       userId: body.data.createNcbiUser.id,
+  //     })
+  //     expect(service1.teams[0].members[0]).toMatchObject({
+  //       status: 'unverified',
+  //       userId: body.data.createNcbiUser.id,
+  //     })
+  //   })
+
+  it('can assign users to a team of specific organisation', async () => {
     const { body, organisation, organisation1 } = await createUser()
-    const verified = await verifyUser(
+    await verifyRejectUser(
       [body.data.createNcbiUser.id],
       organisation.id,
+      'verifyUsers',
+    )
+    await graphqlQuery(
+      `mutation($id: [ID!]!, $organisationId: ID!, $role: String!) {
+        assignUsersToTeam(id: $id, organisationId: $organisationId, role: $role) {
+                        id
+                        name
+                      }
+                    }`,
+      {
+        id: [body.data.createNcbiUser.id],
+        organisationId: organisation.id,
+        role: 'adminOrganisation',
+      },
     )
 
     const service = await OrganisationService.getWithTeamsAndUsers({
@@ -153,19 +372,15 @@ describe('Users queries for Teams GraphQL', () => {
       id: organisation1.id,
     })
 
+    console.log(service, service1)
+
     expect(service.teams[0].members[0]).toMatchObject({
-      status: 'enabled',
+      status: 'unverified',
       userId: body.data.createNcbiUser.id,
     })
     expect(service1.teams[0].members[0]).toMatchObject({
       status: 'unverified',
       userId: body.data.createNcbiUser.id,
-    })
-
-    expect(verified).toMatchObject({
-      data: {
-        createNcbiUser: omit(fixtures.otherUser, ['password']),
-      },
     })
   })
 })

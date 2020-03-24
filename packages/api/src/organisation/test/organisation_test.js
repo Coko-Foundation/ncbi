@@ -58,38 +58,38 @@ describe.skip('Organisation GraphQL', () => {
     await dbCleaner()
   })
 
-  // it('can get Organisations', async () => {
-  //   await new Organisation({
-  //     email: 'org@test.org',
-  //     name: 'testorg',
-  //   }).save()
+  it('can get Organisations', async () => {
+    await new Organisation({
+      email: 'org@test.org',
+      name: 'testorg',
+    }).save()
 
-  //   const { body } = await graphqlQuery(
-  //     `query ($input: SearchModelInput)
-  //       { getOrganisations (input: $input) {
-  //         metadata {
-  //           total
-  //           skip
-  //           take
-  //         }
-  //         results {
-  //           id
-  //           name
-  //           email
-  //           agreement
-  //         }
-  //       }
-  //     }`,
-  //     {
-  //       input: {
-  //         skip: 0,
-  //         take: 20,
-  //       },
-  //     },
-  //   )
+    const { body } = await graphqlQuery(
+      `query ($input: SearchModelInput)
+        { getOrganisations (input: $input) {
+          metadata {
+            total
+            skip
+            take
+          }
+          results {
+            id
+            name
+            email
+            agreement
+          }
+        }
+      }`,
+      {
+        input: {
+          skip: 0,
+          take: 20,
+        },
+      },
+    )
 
-  //   expect(body.data.getOrganisations.results).toHaveLength(1)
-  // })
+    expect(body.data.getOrganisations.results).toHaveLength(1)
+  })
 
   it('can create an organisation', async () => {
     const input = {

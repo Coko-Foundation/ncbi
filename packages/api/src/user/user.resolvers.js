@@ -4,6 +4,7 @@ const includes = require('lodash/includes')
 const forEach = require('lodash/forEach')
 const difference = require('lodash/difference')
 const get = require('lodash/get')
+const remove = require('lodash/remove')
 const startsWith = require('lodash/startsWith')
 const config = require('config')
 
@@ -199,6 +200,7 @@ const rejectUsers = async (_, { id, organisationId }, ctx) => {
       team_id: teamUsers.id,
     })
 
+  let newIds = id
   await Promise.all(
     id.map(async userId => {
       const belongsAtLeastOneTeamMember = await TeamMember.query().findOne({
@@ -210,21 +212,23 @@ const rejectUsers = async (_, { id, organisationId }, ctx) => {
         await User.query()
           .delete()
           .where({ id: userId })
+
+        newIds = remove(newIds, userId)
       }
     }),
   )
 
-  return await User.query().whereIn('id', id)
+  return (await User.query().whereIn('id', newIds)) || []
 }
 
 const changeStatusUser = async (_, { id, organisationId, status }, ctx) => {
-  const teamUsers = await Team.query().find({
+  const teamUsers = await Team.query().where({
     object_id: organisationId,
     object_type: 'Organisation',
   })
 
   await TeamMember.query()
-    .patch({ status })
+    .patch({ status: status ? 'enabled' : 'disabled' })
     .whereIn(
       'team_id',
       teamUsers.map(team => team.id),
@@ -247,8 +251,9 @@ const assignUsersToTeam = async (_, { id, organisationId, role }, ctx) => {
   const excludeTeamMembers = await TeamMember.query()
     .whereIn('user_id', id)
     .andWhere(builderQuery => {
-      builderQuery.where({ team_id: team.teamId })
-      builderQuery.whereNot({ status: 'unverified' })
+      builderQuery
+        .where({ team_id: team.teamId })
+        .whereNot({ status: 'unverified' })
     })
 
   const excludedIds = excludeTeamMembers.map(teamMember => teamMember.user_id)
