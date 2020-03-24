@@ -163,7 +163,7 @@ const createNcbiUser = async (_, { input }, ctx) => {
       }
     }),
   )
-
+  console.log(user, '%55555')
   return user
 }
 

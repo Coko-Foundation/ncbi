@@ -8,10 +8,10 @@ const handleSubmit = (
   values,
   { props: { registerUser }, setSubmitting, setStatus, resetForm },
 ) => {
-  const { organisations, ...metadata } = values
+  const { organisations, confirmpassword, ...user } = values
 
   return registerUser({
-    variables: { input: { metadata: JSON.stringify(metadata), organisations } },
+    variables: { input: Object.assign({}, user, { organisations }) },
   })
     .then(({ errors }) => {
       if (!errors) {
