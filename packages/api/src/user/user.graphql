@@ -51,4 +51,5 @@ extend type Mutation {
   verifyUsers(id: [ID!]!, organisationId: ID!): User!
   rejectUsers(id: [ID!]!, organisationId: ID!): User!
   changeStatusUser(id: [ID!]!, organisationId: ID!, status: Boolean!): User!
+  assignUsersToTeam(id: [ID!]!, role: String!, organisationId: ID!): Team!
 }

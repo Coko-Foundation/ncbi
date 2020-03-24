@@ -2,6 +2,7 @@
 /* eslint-disable no-param-reassign */
 const includes = require('lodash/includes')
 const forEach = require('lodash/forEach')
+const difference = require('lodash/difference')
 const get = require('lodash/get')
 const startsWith = require('lodash/startsWith')
 const config = require('config')
@@ -165,9 +166,7 @@ const createNcbiUser = async (_, { input }, ctx) => {
   return user
 }
 
-const verifyUsers = async (_, { input }, ctx) => {
-  const { id, organisationId } = input
-
+const verifyUsers = async (_, { id, organisationId }, ctx) => {
   const teamUsers = await Team.query().findOne({
     object_id: organisationId,
     object_type: 'Organisation',
@@ -185,9 +184,7 @@ const verifyUsers = async (_, { input }, ctx) => {
   return await User.query().whereIn('id', id)
 }
 
-const rejectUsers = async (_, { input }, ctx) => {
-  const { id, organisationId } = input
-
+const rejectUsers = async (_, { id, organisationId }, ctx) => {
   const teamUsers = await Team.query().findOne({
     object_id: organisationId,
     object_type: 'Organisation',
@@ -240,8 +237,35 @@ const changeStatusUser = async (_, { id, organisationId, status }, ctx) => {
   return await User.query().whereIn('id', id)
 }
 
+const assignUsersToTeam = async (_, { id, organisationId, role }, ctx) => {
+  const team = await Team.query().findOne({
+    object_id: organisationId,
+    object_type: 'Organisation',
+    role,
+  })
+
+  const excludeTeamMembers = await TeamMember.query()
+    .whereIn('user_id', id)
+    .andWhere(builderQuery => {
+      builderQuery.where({ team_id: team.teamId })
+      builderQuery.whereNot({ status: 'unverified' })
+    })
+
+  const excludedIds = excludeTeamMembers.map(teamMember => teamMember.user_id)
+
+  const insertIds = difference(id, excludedIds).map(userId => ({
+    status: 'enabled',
+    teamId: team.teamId,
+    userId,
+  }))
+
+  await TeamMember.query().insert(insertIds)
+  return team
+}
+
 module.exports = {
   Mutation: {
+    assignUsersToTeam,
     changeStatusUser,
     createNcbiUser,
     findUser,

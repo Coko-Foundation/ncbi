@@ -17,15 +17,12 @@ const Column = styled.div`
   width: 50%;
   display: inline-block;
 `
-// const Menu = styled(UiMenu)`
-//   margin-top: 25px;
-// `
 
 const UiField = styled(Field)`
   width: 90%;
   margin-bottom: 15px;
 `
-const ToggleComponent = ({ field, form: { setFieldValue }, ...props }) => (
+const ToggleComponent = ({ field, ...props }) => (
   <Toggle label="Pending" labelChecked="Signed" field={field} {...props} />
 )
 
@@ -37,8 +34,6 @@ const Basic = ({
   setValidationAction,
   submitForm,
   handleSubmit,
-  handleChange,
-  values,
   errors,
   editForm,
   editMode,
@@ -46,11 +41,6 @@ const Basic = ({
   useEffect(() => {
     setValidationAction(submitForm)
   })
-
-  const options = [
-    { label: 'Signed', value: true },
-    { label: 'Pending', value: false },
-  ]
 
   return (
     <div>
@@ -101,7 +91,6 @@ const Basic = ({
             <label htmlFor="agreement">Agreement </label>
             <UiField
               name="agreement"
-              options={options}
               disabled={editMode}
               component={ToggleComponent}
             />
