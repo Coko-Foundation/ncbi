@@ -23,7 +23,14 @@ const Root = styled.div`
   }
 `
 
-const Table = ({ query, columns, infinityScroll, target, perPage }) => {
+const Table = ({
+  query,
+  columns,
+  infinityScroll,
+  target,
+  perPage,
+  filterid,
+}) => {
   const [state, setState] = useState({
     checkAll: false,
     count: 0,
@@ -37,6 +44,7 @@ const Table = ({ query, columns, infinityScroll, target, perPage }) => {
   const [getData] = useLazyQuery(query, {
     fetchPolicy: 'no-cache',
     onCompleted: res => {
+      console.log(target)
       const root = _.get(res, target)
       root.results.map(obj => {
         obj.checked = state.checkAll
@@ -55,6 +63,7 @@ const Table = ({ query, columns, infinityScroll, target, perPage }) => {
   useEffect(() => {
     getData({
       variables: {
+        id: `${filterid}`,
         input: {
           skip: 0,
           sort: { direction: 'asc', field: ['name'] },
@@ -88,6 +97,7 @@ const Table = ({ query, columns, infinityScroll, target, perPage }) => {
             const take = stopIndex - startIndex
             return getData({
               variables: {
+                id: `${filterid}`,
                 input: {
                   skip: startIndex,
                   sort: { direction: 'asc', field: ['name'] },
@@ -141,6 +151,7 @@ const Table = ({ query, columns, infinityScroll, target, perPage }) => {
               const { currentPage } = data
               getData({
                 variables: {
+                  id: `${filterid}`,
                   input: {
                     skip: state.perPage * currentPage - state.perPage,
                     take: state.perPage,

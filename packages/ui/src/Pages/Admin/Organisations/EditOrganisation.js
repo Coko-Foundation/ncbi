@@ -120,8 +120,7 @@ const EditOrganisationPage = props => {
       </Root>
       <HLine />
       <Root>
-        <UsersPage />
-        Users list here
+        <UsersPage organisationId={organisationId} />
       </Root>
     </>
   )

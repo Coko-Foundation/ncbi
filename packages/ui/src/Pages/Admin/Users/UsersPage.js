@@ -14,8 +14,6 @@ import { ActionBar } from '../../../components'
 // import useMenu from '../../../common/useMenu'
 
 const Root = styled.div`
-  display: flex;
-  flex-direction: column;
   ${override('ui.Users')};
 `
 
@@ -30,7 +28,7 @@ const Link = styled.a`
   text-decoration: none;
 `
 
-const UsersPage = () => {
+const UsersPage = ({ organisationId }) => {
   const [selectedRows, setSelectedRows] = useState([])
   const [uuid, refetchData] = useState(uuidv4())
 
@@ -57,38 +55,38 @@ const UsersPage = () => {
       headerRowRenderer: 'checkbox',
       width: '100',
     },
-    {
-      cellRenderer: () => ({ cellData, rowData }) => (
-        <Link href={`/admin/organisation/${rowData.id}`}>
-          <strong>{cellData}</strong>
-        </Link>
-      ),
-      dataKey: 'name',
-      disableSort: true,
-      label: 'Name',
-    },
-    {
-      dataKey: 'name',
-      disableSort: true,
-      label: 'Surname',
-    },
-    {
-      dataKey: 'email',
-      disableSort: true,
-      label: 'E-mail',
-    },
-    {
-      cellRenderer: () => ({ cellData }) => (cellData ? 'Accepted' : 'Pending'),
-      dataKey: 'agreement',
-      disableSort: true,
-      label: 'Accepted',
-    },
+    // {
+    //   cellRenderer: () => ({ cellData, rowData }) => (
+    //     <Link href={`/admin/organisation/${rowData.id}`}>
+    //       <strong>{cellData}</strong>
+    //     </Link>
+    //   ),
+    //   dataKey: 'username',
+    //   disableSort: true,
+    //   label: 'Name',
+    // },
+    // {
+    //   dataKey: 'username',
+    //   disableSort: true,
+    //   label: 'Surname',
+    // },
+    // {
+    //   dataKey: 'username',
+    //   disableSort: true,
+    //   label: 'E-mail',
+    // },
+    // {
+    //   cellRenderer: () => ({ cellData }) => (cellData ? 'Accepted' : 'Pending'),
+    //   dataKey: 'agreeusernamement',
+    //   disableSort: true,
+    //   label: 'Accepted',
+    // },
   ]
 
   return (
-    <Root>
+    <>
       <Wrapper>
-        <UsersModal editMode refetchData={refetchData} />
+        {/* <UsersModal editMode refetchData={refetchData} /> */}
       </Wrapper>
       <Table
         columns={columns}
@@ -96,6 +94,7 @@ const UsersPage = () => {
         perPage={10}
         query={query.GET_ORGANISATION_USERS}
         target="getOrganisations"
+        filterid={organisationId}
       />
       <ActionBar
         rightItems={[
@@ -103,10 +102,9 @@ const UsersPage = () => {
           // refetchData={refetchData}
           // selectedRows={selectedRows}
           />,
-          //   <DeleteBulk refetchData={refetchData} selectedRows={selectedRows} />,
         ]}
       />
-    </Root>
+    </>
   )
 }
 
