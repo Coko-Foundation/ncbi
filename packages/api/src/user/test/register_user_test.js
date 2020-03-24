@@ -40,7 +40,7 @@ const fixtures = {
   },
 }
 
-describe('Ncbi registration GraphQL', () => {
+describe.skip('Ncbi registration GraphQL', () => {
   let token
   let user
   let server

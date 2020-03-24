@@ -32,7 +32,10 @@ const getOrganisation = async (_, args, ctx) => {
   const { id, input } = args
   const service = new OrganisationService({ id })
   const teams = await service.getTeams()
-  const users = await service.getUsers(input)
+  let users = {}
+  if (input) {
+    users = await service.getUsers(input)
+  }
   const organisation = await Organisation.query().findById(id)
 
   return Object.assign({}, organisation, { users }, { teams })

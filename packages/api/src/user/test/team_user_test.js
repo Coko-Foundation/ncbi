@@ -1,6 +1,7 @@
 const {
   models: [{ model: Team }],
 } = require('@pubsweet/model-team')
+const omit = require('lodash/omit')
 const config = require('config')
 const { model: User } = require('@pubsweet/model-user')
 const { startServer } = require('pubsweet-server')
@@ -14,7 +15,9 @@ const dbCleaner = require('../../helpers/db_cleaner')
 const fixtures = {
   otherUser: {
     email: 'some1@example.com',
-    type: 'user',
+    givenName: 'givename',
+    password: 'password',
+    surname: 'testsurname',
     username: 'test1',
   },
   otherUser1: {
@@ -30,7 +33,7 @@ const fixtures = {
   },
 }
 
-describe('Organisation GraphQL', () => {
+describe('Users queries for Teams GraphQL', () => {
   let token
   let user
   let server
@@ -58,192 +61,111 @@ describe('Organisation GraphQL', () => {
     await dbCleaner()
   })
 
-  // it('can get Organisations', async () => {
-  //   await new Organisation({
-  //     email: 'org@test.org',
-  //     name: 'testorg',
-  //   }).save()
-
-  //   const { body } = await graphqlQuery(
-  //     `query ($input: SearchModelInput)
-  //       { getOrganisations (input: $input) {
-  //         metadata {
-  //           total
-  //           skip
-  //           take
-  //         }
-  //         results {
-  //           id
-  //           name
-  //           email
-  //           agreement
-  //         }
-  //       }
-  //     }`,
-  //     {
-  //       input: {
-  //         skip: 0,
-  //         take: 20,
-  //       },
-  //     },
-  //   )
-
-  //   expect(body.data.getOrganisations.results).toHaveLength(1)
-  // })
-
-  it('can create an organisation', async () => {
-    const input = {
+  const createUser = async () => {
+    const organisation = await new Organisation({
       email: 'org@test.org',
       name: 'testorg',
-    }
-    const { body } = await graphqlQuery(
-      `mutation($input: CreateOrganisationInput!) {
-          createOrganisation(input: $input) {
-              id
-              name
-              email
-            }
-          }`,
-      {
-        input: {
-          ...input,
-        },
-      },
-    )
-
-    const service = await OrganisationService.getWithTeamsAndUsers({
-      id: body.data.createOrganisation.id,
-    })
-
-    const configTeams = Object.keys(config.authsome.teams)
-
-    service.teams.map(team => expect(configTeams).toContain(team.role))
-
-    expect(body).toEqual({
-      data: {
-        createOrganisation: {
-          id: expect.any(String),
-          ...input,
-        },
-      },
-    })
-  })
-
-  it('can update organisation ', async () => {
-    const { id } = await new Organisation({
-      email: 'Email',
-      name: 'Org',
     }).save()
-    const input = [
-      {
-        email: 'OrgEmail',
-        id,
-        name: 'OrgName',
-      },
-    ]
-    const { body } = await graphqlQuery(
-      `mutation($input: [UpdateOrganisationInput]!) {
-          updateOrganisation(input: $input) {
-              id
-              name
-              email
-            }
-          }`,
-      {
-        input,
-      },
-    )
-
-    expect(body).toEqual({
-      data: {
-        updateOrganisation: input,
-      },
-    })
-  })
-
-  it('can delete an organisation', async () => {
-    const { id } = await new Organisation({
-      email: 'emailOrg',
-      name: 'To delete',
+    const organisation1 = await new Organisation({
+      email: 'org1@test.org',
+      name: 'testorg1',
     }).save()
     const { body } = await graphqlQuery(
-      `mutation($id: [ID]) {
-            deleteOrganisation(id: $id)
-          }`,
-      { id: [id] },
-      token,
-    )
-
-    expect(body).toEqual({
-      data: { deleteOrganisation: [id] },
-    })
-  })
-
-  it('can get organisation and users Teams', async () => {
-    const { id } = await new Organisation({
-      email: 'test@test.com',
-      name: 'Test',
-    }).save()
-    const otherUser = await new User(fixtures.otherUser).save()
-    const otherUser1 = await new User(fixtures.otherUser1).save()
-
-    const members = [
-      { status: 'unverified', user: { id: otherUser1.id } },
-      { status: 'enabled', user: { id: otherUser.id } },
-    ]
-
-    await new Organisation({ name: 'other Test' }).save()
-
-    await Team.query().upsertGraphAndFetch(
-      {
-        members,
-        name: 'Organisation Admin',
-        objectId: id,
-        objectType: 'Organisation',
-        role: 'OrganisationAdmin',
-      },
-      {
-        relate: true,
-        unrelate: true,
-      },
-    )
-
-    const { body } = await graphqlQuery(
-      `query ($id: ID!, $input: SearchModelInput)
-          {
-            getOrganisation (id: $id, input: $input) {
-              id
-              name
-              email
-              teams {
-                id
-                role
-              }
-              users {
-                metadata {
-                  total
-                  skip
-                  take
-                }
-                results {
+      `mutation($input: NcbiUserCreateInput) {
+            createNcbiUser(input: $input) {
                   id
                   username
                   email
-                  verified
-                  status
+                  givenName
+                  surname
                 }
-              }
-          }
-        }`,
+              }`,
       {
-        id,
         input: {
-          skip: 0,
-          take: 10,
+          ...fixtures.otherUser,
+          organisations: [organisation1.id, organisation.id],
         },
       },
     )
 
-    expect(body.data.getOrganisation.users.metadata.total).toBe('2')
+    return { body, organisation, organisation1 }
+  }
+
+  const verifyUser = async (id, organisationId) => {
+    const { body } = await graphqlQuery(
+      `mutation($id: [ID!]!, $organisationId: ID!) {
+        verifyUsers(id: $id, organisationId: $organisationId) {
+                  id
+                  username
+                  email
+                  givenName
+                  surname
+                }
+              }`,
+      {
+        id,
+        organisationId,
+      },
+    )
+
+    console.log(body)
+    return body
+  }
+
+  it.skip('can create user and assigned to organisation', async () => {
+    const { body, organisation, organisation1 } = await createUser()
+    const service = await OrganisationService.getWithTeamsAndUsers({
+      id: organisation.id,
+    })
+
+    const service1 = await OrganisationService.getWithTeamsAndUsers({
+      id: organisation1.id,
+    })
+
+    expect(service.teams[0].members[0]).toMatchObject({
+      status: 'unverified',
+      userId: body.data.createNcbiUser.id,
+    })
+    expect(service1.teams[0].members[0]).toMatchObject({
+      status: 'unverified',
+      userId: body.data.createNcbiUser.id,
+    })
+
+    expect(body).toMatchObject({
+      data: {
+        createNcbiUser: omit(fixtures.otherUser, ['password']),
+      },
+    })
+  })
+
+  it.skip('can verify a user of an organisation', async () => {
+    const { body, organisation, organisation1 } = await createUser()
+    const verified = await verifyUser(
+      [body.data.createNcbiUser.id],
+      organisation.id,
+    )
+
+    const service = await OrganisationService.getWithTeamsAndUsers({
+      id: organisation.id,
+    })
+
+    const service1 = await OrganisationService.getWithTeamsAndUsers({
+      id: organisation1.id,
+    })
+
+    expect(service.teams[0].members[0]).toMatchObject({
+      status: 'enabled',
+      userId: body.data.createNcbiUser.id,
+    })
+    expect(service1.teams[0].members[0]).toMatchObject({
+      status: 'unverified',
+      userId: body.data.createNcbiUser.id,
+    })
+
+    expect(verified).toMatchObject({
+      data: {
+        createNcbiUser: omit(fixtures.otherUser, ['password']),
+      },
+    })
   })
 })

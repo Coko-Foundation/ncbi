@@ -166,9 +166,7 @@ const createNcbiUser = async (_, { input }, ctx) => {
   return user
 }
 
-const verifyUsers = async (_, { input }, ctx) => {
-  const { id, organisationId } = input
-
+const verifyUsers = async (_, { id, organisationId }, ctx) => {
   const teamUsers = await Team.query().findOne({
     object_id: organisationId,
     object_type: 'Organisation',
@@ -186,9 +184,7 @@ const verifyUsers = async (_, { input }, ctx) => {
   return await User.query().whereIn('id', id)
 }
 
-const rejectUsers = async (_, { input }, ctx) => {
-  const { id, organisationId } = input
-
+const rejectUsers = async (_, { id, organisationId }, ctx) => {
   const teamUsers = await Team.query().findOne({
     object_id: organisationId,
     object_type: 'Organisation',
