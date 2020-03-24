@@ -51,7 +51,7 @@ const Input = styled.input`
 const Toggle = ({ label, labelChecked, name, disabled, field, ...props }) => {
   const [ischecked, setChecked] = useState((field && field.value) || false)
   const toggle = () => setChecked(!ischecked)
-  console.log(field)
+
   return (
     <Root>
       <Input
