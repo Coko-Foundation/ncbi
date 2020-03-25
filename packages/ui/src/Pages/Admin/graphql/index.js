@@ -87,6 +87,14 @@ const GET_ORGANISATION_USERS = gql`
         results {
           id
           username
+          email
+          givenName
+          surname
+          status
+          teams {
+            id
+            name
+          }
         }
       }
     }

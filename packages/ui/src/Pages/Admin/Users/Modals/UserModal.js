@@ -6,7 +6,7 @@ import { useMutation } from '@apollo/react-hooks'
 import styled from 'styled-components'
 import { v4 as uuidv4 } from 'uuid'
 import Modal from 'react-modal'
-import { Button, IconButton } from '@pubsweet/ui'
+import { Button } from '@pubsweet/ui'
 import {
   Modal as CreateModal,
   ModalBody,
@@ -32,9 +32,11 @@ const StyledModal = styled(Modal)`
   transform: translate(-50%, -50%);
 `
 
-export default (editMode, { refetchData }) => {
+export default (editMode, { refetchData, initialValues, cellData }) => {
   const [modalIsOpen, setIsOpen] = useState(false)
   const [validationAction, setValidationAction] = useState()
+
+  console.log('title, values -- ', cellData, initialValues)
 
   const [createOrg] = useMutation(query.CREATE_ORGANISATION, {
     onCompleted: () => {
@@ -50,15 +52,14 @@ export default (editMode, { refetchData }) => {
 
   return (
     <>
-      <IconButton
-        icon="plus"
+      <Button
         onClick={e => {
           setIsOpen(true)
         }}
-        primary
+        title={cellData}
       >
-        User
-      </IconButton>
+        test-{cellData}
+      </Button>
       <StyledModal isOpen={modalIsOpen}>
         <CreateModal>
           <ModalHeader hideModal={() => setIsOpen(false)}>

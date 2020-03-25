@@ -1,9 +1,10 @@
+/* eslint-disable no-unused-vars */
 /* eslint-disable no-debugger */
 /* eslint-disable react/prop-types */
 /* eslint-disable sort-keys */
 import React, { useState } from 'react'
 import styled from 'styled-components'
-import { override, th } from '@pubsweet/ui-toolkit'
+import { th } from '@pubsweet/ui-toolkit'
 import { v4 as uuidv4 } from 'uuid'
 import query from '../graphql'
 import { Table } from '../../../components/Datatable'
@@ -14,7 +15,7 @@ import { ActionBar } from '../../../components'
 // import useMenu from '../../../common/useMenu'
 
 const Root = styled.div`
-  ${override('ui.Users')};
+  display: flex;
 `
 
 const Wrapper = styled.div`
@@ -55,39 +56,63 @@ const UsersPage = ({ organisationId }) => {
       headerRowRenderer: 'checkbox',
       width: '100',
     },
-    // {
-    //   cellRenderer: () => ({ cellData, rowData }) => (
-    //     <Link href={`/admin/organisation/${rowData.id}`}>
-    //       <strong>{cellData}</strong>
-    //     </Link>
-    //   ),
-    //   dataKey: 'username',
-    //   disableSort: true,
-    //   label: 'Name',
-    // },
-    // {
-    //   dataKey: 'username',
-    //   disableSort: true,
-    //   label: 'Surname',
-    // },
-    // {
-    //   dataKey: 'username',
-    //   disableSort: true,
-    //   label: 'E-mail',
-    // },
-    // {
-    //   cellRenderer: () => ({ cellData }) => (cellData ? 'Accepted' : 'Pending'),
-    //   dataKey: 'agreeusernamement',
-    //   disableSort: true,
-    //   label: 'Accepted',
-    // },
+    {
+      cellRenderer: () => ({ cellData, rowData }) => {
+        // console.log('cellData, rowData ', cellData, rowData)
+        return (
+          <UsersModal
+            editMode
+            initialValues={rowData}
+            refetchData={refetchData}
+            cellData={cellData}
+            data="asdsada"
+          >
+            {cellData}
+          </UsersModal>
+        )
+      },
+      dataKey: 'givenName',
+      disableSort: true,
+      label: 'Given Name',
+    },
+    {
+      dataKey: 'surname',
+      disableSort: true,
+      label: 'Surname',
+    },
+    {
+      dataKey: 'username',
+      disableSort: true,
+      label: 'username',
+    },
+    {
+      dataKey: 'email',
+      disableSort: true,
+      label: 'E-mail',
+    },
+    {
+      cellRenderer: () => ({ cellData, rowData }) =>
+        cellData ? 'Accepted' : 'Pending',
+      dataKey: 'status',
+      disableSort: true,
+      label: 'Accepted',
+    },
+    {
+      cellRenderer: () => ({ cellData, rowData }) => {
+        if (cellData.length <= 1) return cellData[0].name
+        return cellData.map(item => `${item.name}, `)
+      },
+      dataKey: 'teams',
+      disableSort: true,
+      label: 'Teams',
+    },
   ]
 
   return (
-    <>
-      <Wrapper>
-        {/* <UsersModal editMode refetchData={refetchData} /> */}
-      </Wrapper>
+    <Root>
+      {/* <Wrapper>
+        <UsersModal editMode refetchData={refetchData} />
+      </Wrapper> */}
       <Table
         columns={columns}
         key={`refetch-data-${uuid}`}
@@ -111,7 +136,7 @@ const UsersPage = ({ organisationId }) => {
           />,
         ]}
       />
-    </>
+    </Root>
   )
 }
 
