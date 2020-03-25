@@ -59,7 +59,7 @@ describe('Organisation GraphQL', () => {
     await dbCleaner()
   })
 
-  it.skip('can get Organisations', async () => {
+  it('can get Organisations', async () => {
     await new Organisation({
       email: 'org@test.org',
       name: 'testorg',
@@ -92,7 +92,7 @@ describe('Organisation GraphQL', () => {
     expect(body.data.getOrganisations.results).toHaveLength(1)
   })
 
-  it.skip('can create an organisation', async () => {
+  it('can create an organisation', async () => {
     const input = {
       email: 'org@test.org',
       name: 'testorg',
@@ -130,7 +130,7 @@ describe('Organisation GraphQL', () => {
     })
   })
 
-  it.skip('can update organisation ', async () => {
+  it('can update organisation ', async () => {
     const { id } = await new Organisation({
       email: 'Email',
       name: 'Org',
@@ -162,7 +162,7 @@ describe('Organisation GraphQL', () => {
     })
   })
 
-  it.skip('can delete an organisation', async () => {
+  it('can delete an organisation', async () => {
     const { id } = await new Organisation({
       email: 'emailOrg',
       name: 'To delete',
