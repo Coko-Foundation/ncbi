@@ -67,7 +67,6 @@ export default ({ refetchData }) => {
             <FormOrganisation
               setValidationAction={setValidationActionWrapper}
               submitFn={values => {
-                console.log(values)
                 createOrg({ variables: { input: values } })
               }}
             />

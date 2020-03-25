@@ -31,6 +31,10 @@ const StyledModal = styled(Modal)`
   -webkit-transform: translate(-50%, -50%);
   transform: translate(-50%, -50%);
 `
+const Title = styled.span`
+  cursor: pointer;
+  font-weight: bold;
+`
 
 export default ({ editMode, refetchData, cellData, rowData }) => {
   const [modalIsOpen, setIsOpen] = useState(false)
@@ -50,13 +54,13 @@ export default ({ editMode, refetchData, cellData, rowData }) => {
 
   return (
     <>
-      <Button
+      <Title
         onClick={e => {
           setIsOpen(true)
         }}
       >
         {cellData}
-      </Button>
+      </Title>
       <StyledModal isOpen={modalIsOpen}>
         <CreateModal>
           <ModalHeader hideModal={() => setIsOpen(false)}>
@@ -66,7 +70,6 @@ export default ({ editMode, refetchData, cellData, rowData }) => {
             <UserForm
               setValidationAction={setValidationActionWrapper}
               submitFn={values => {
-                // alert(values)
                 updateNcbiUser({ variables: { id: rowData.id, input: values } })
               }}
               values={rowData}
