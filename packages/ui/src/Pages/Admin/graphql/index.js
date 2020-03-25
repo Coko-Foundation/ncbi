@@ -104,8 +104,31 @@ const CREATE_USER = gql`
 `
 
 const UPDATE_USER = gql`
-  mutation($id: ID, $input: NcbiUserCreateInput) {
+  mutation($id: ID, $input: NcbiUserUpdateInput) {
     updateNcbiUser(id: $id, input: $input) {
+      id
+      username
+      email
+      givenName
+      surname
+    }
+  }
+`
+const VERIFY_USER = gql`
+  mutation($id: [ID!]!, $organisationId: ID!) {
+    verifyUsers(id: $id, organisationId: $organisationId) {
+      id
+      username
+      email
+      givenName
+      surname
+    }
+  }
+`
+
+const REJECT_USER = gql`
+  mutation($id: [ID!]!, $organisationId: ID!) {
+    rejectUsers(id: $id, organisationId: $organisationId) {
       id
       username
       email
@@ -125,4 +148,6 @@ export default {
   GET_ORGANISATION_USERS,
   CREATE_USER,
   UPDATE_USER,
+  VERIFY_USER,
+  REJECT_USER,
 }

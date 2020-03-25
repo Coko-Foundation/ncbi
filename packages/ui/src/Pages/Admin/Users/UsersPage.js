@@ -90,8 +90,8 @@ const UsersPage = ({ organisationId }) => {
       label: 'E-mail',
     },
     {
-      cellRenderer: () => ({ cellData, rowData }) =>
-        cellData ? 'Accepted' : 'Pending',
+      // cellRenderer: () => ({ cellData, rowData }) =>
+      //   cellData ? 'Accepted' : 'Pending',
       dataKey: 'status',
       disableSort: true,
       label: 'Accepted',
@@ -130,8 +130,9 @@ const UsersPage = ({ organisationId }) => {
       <ActionBar
         rightItems={[
           <UpdateUsersBulk
-          // refetchData={refetchData}
-          // selectedRows={selectedRows}
+            organisationId={organisationId}
+            refetchData={refetchData}
+            selectedRows={selectedRows}
           />,
         ]}
       />

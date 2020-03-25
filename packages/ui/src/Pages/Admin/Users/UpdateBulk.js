@@ -16,17 +16,19 @@ const Dropdown = styled(uiDropdown)`
   background: white;
 `
 
-export default ({ refetchData, selectedRows = [] }) => {
+export default ({ refetchData, organisationId, selectedRows = [] }) => {
   const [modalIsOpen, setIsOpen] = useState(false)
-  const [agreement, setagreementStatus] = useState(false)
-  const [updateOrg] = useMutation(query.UPDATE_ORGANISATION)
+  const [userQuery, setQuery] = useState('verify')
+
+  const [verify] = useMutation(query.VERIFY_USER)
+  const [reject] = useMutation(query.REJECT_USER)
 
   const options = [
     {
       title: 'Accept',
       value: true,
       onClick: e => {
-        setagreementStatus(true)
+        setQuery('verify')
         setIsOpen(true)
       },
     },
@@ -34,31 +36,43 @@ export default ({ refetchData, selectedRows = [] }) => {
       title: 'Reject',
       value: false,
       onClick: e => {
-        setagreementStatus(false)
+        setQuery('reject')
         setIsOpen(true)
       },
     },
   ]
+
   return (
     <>
-      <Dropdown itemsList={options} value={agreement || false} direction="up">
+      <Dropdown itemsList={options} direction="up">
         Acccept User
       </Dropdown>
 
       {selectedRows.length ? (
         <UpdateConfirmation
           confirmAction={() => {
-            updateOrg({
-              variables: {
-                input: selectedRows.map(id => ({
-                  agreement,
-                  id,
-                })),
-              },
-            }).then(() => {
-              setIsOpen(false)
-              refetchData(uuidv4())
-            })
+            console.log(userQuery)
+            userQuery === 'verify'
+              ? verify({
+                  variables: {
+                    id: selectedRows,
+                    // eslint-disable-next-line object-shorthand
+                    organisationId: organisationId,
+                  },
+                }).then(() => {
+                  setIsOpen(false)
+                  refetchData(uuidv4())
+                })
+              : reject({
+                  variables: {
+                    id: selectedRows,
+                    // eslint-disable-next-line object-shorthand
+                    organisationId: organisationId,
+                  },
+                }).then(() => {
+                  setIsOpen(false)
+                  refetchData(uuidv4())
+                })
           }}
           modalIsOpen={modalIsOpen}
           setIsOpen={setIsOpen}
