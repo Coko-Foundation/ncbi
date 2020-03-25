@@ -46,8 +46,6 @@ const Table = ({
     fetchPolicy: 'no-cache',
     onCompleted: res => {
       const root = _.get(res, target)
-
-      console.log(root)
       root.results.map(obj => {
         obj.checked = state.checkAll
         return obj
