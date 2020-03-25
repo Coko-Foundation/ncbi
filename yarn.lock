@@ -2654,6 +2654,17 @@
     objection "^1.5.3"
     uuid "^3.3.2"
 
+"@pubsweet/coko-theme@^5.1.18":
+  version "5.1.24"
+  resolved "https://registry.yarnpkg.com/@pubsweet/coko-theme/-/coko-theme-5.1.24.tgz#3972bcee5a2bc9aba69e2dec72d31ea0ab1d9f26"
+  integrity sha512-euOkuF1hJvi2Cse4VZMBCrl1l/EmfcuRljjkCWM9uTCUQQiyn86xtnTc6QarkHEbf4axFyDUC9dcKWSpDlRvZw==
+  dependencies:
+    "@pubsweet/ui-toolkit" "^2.2.21"
+    cokourier-prime-sans "git+https://gitlab.coko.foundation/julientaq/cokourier-sans-prime.git"
+    styled-components "^4.1.1"
+    typeface-fira-sans-condensed "^0.0.54"
+    typeface-vollkorn "^0.0.54"
+
 "@pubsweet/coko-theme@^5.1.23":
   version "5.1.23"
   resolved "https://registry.yarnpkg.com/@pubsweet/coko-theme/-/coko-theme-5.1.23.tgz#d2098089ddcb7abfc79fb1dd7f1422d1708028b7"
@@ -2722,6 +2733,15 @@
   dependencies:
     "@pubsweet/logger" "^0.2.41"
 
+"@pubsweet/ui-toolkit@^2.2.15", "@pubsweet/ui-toolkit@^2.2.21":
+  version "2.2.21"
+  resolved "https://registry.yarnpkg.com/@pubsweet/ui-toolkit/-/ui-toolkit-2.2.21.tgz#daa774846797ee236b8689ef76223518e3814c33"
+  integrity sha512-5UEyouUY+nI4OlqXuqCApu2xcI5x16cGVhWiOCtM4a3o3+sdG+skM/LphIAj/HOAiTIR/18ipfao8lCwHfpBCQ==
+  dependencies:
+    color "^3.0.0"
+    lodash "^4.17.4"
+    styled-components "^4.1.1"
+
 "@pubsweet/ui-toolkit@^2.2.20":
   version "2.2.20"
   resolved "https://registry.yarnpkg.com/@pubsweet/ui-toolkit/-/ui-toolkit-2.2.20.tgz#be923f0d86ee155c49d91b0c8eebaa2bd93a5123"
@@ -2729,6 +2749,28 @@
   dependencies:
     color "^3.0.0"
     lodash "^4.17.4"
+    styled-components "^4.1.1"
+
+"@pubsweet/ui@^12.1.1":
+  version "12.3.3"
+  resolved "https://registry.yarnpkg.com/@pubsweet/ui/-/ui-12.3.3.tgz#e085902c7e820bd63d865981435b66535dfd423d"
+  integrity sha512-4bQYBgukJZ4sUxUqtK9ZjuGbY2me+7Y2jJtmayzZKraopZq+WOKZcZEfzEsfeSxGGoTVsU/K5+JYPFWgSkLO8A==
+  dependencies:
+    "@pubsweet/ui-toolkit" "^2.2.21"
+    enzyme "^3.7.0"
+    enzyme-adapter-react-16 "^1.12.1"
+    formik "^1.4.2"
+    invariant "^2.2.3"
+    lodash "^4.17.4"
+    moment "^2.22.1"
+    prop-types "^15.5.10"
+    react "^16.9.0"
+    react-dom "^16.9.0"
+    react-feather "^1.0.8"
+    react-router-dom "^5.0.0"
+    react-tag-autocomplete "^5.5.0"
+    react-uid "^2.2.0"
+    recompose "^0.30.0"
     styled-components "^4.1.1"
 
 "@pubsweet/ui@^12.3.2":
@@ -10978,17 +11020,10 @@ hmac-drbg@^1.0.0:
     minimalistic-assert "^1.0.0"
     minimalistic-crypto-utils "^1.0.1"
 
-hoist-non-react-statics@^2.3.1:
+hoist-non-react-statics@2.5.5, hoist-non-react-statics@^2.3.1, hoist-non-react-statics@^3.1.0, hoist-non-react-statics@^3.3.0:
   version "2.5.5"
   resolved "https://registry.yarnpkg.com/hoist-non-react-statics/-/hoist-non-react-statics-2.5.5.tgz#c5903cf409c0dfd908f388e619d86b9c1174cb47"
   integrity sha512-rqcy4pJo55FTTLWt+bU8ukscqHeE/e9KWvsOW2b/a3afxQZhwkQdT1rPPCJ0rYXdj4vNcasY8zHTH+jF/qStxw==
-
-hoist-non-react-statics@^3.1.0, hoist-non-react-statics@^3.3.0:
-  version "3.3.2"
-  resolved "https://registry.yarnpkg.com/hoist-non-react-statics/-/hoist-non-react-statics-3.3.2.tgz#ece0acaf71d62c2969c2ec59feff42a4b1a85b45"
-  integrity sha512-/gGivxi8JPKWNm/W0jSmzcMPpfpPLc3dY/6GxhX2hQ9iGj3aDfklV4ET7NjKpSinLpJ5vafa9iiGIEZg10SfBw==
-  dependencies:
-    react-is "^16.7.0"
 
 homedir-polyfill@^1.0.0, homedir-polyfill@^1.0.1:
   version "1.0.3"
@@ -17803,7 +17838,7 @@ react-inspector@^4.0.0:
     prop-types "^15.6.1"
     storybook-chromatic "^2.2.2"
 
-react-is@^16.12.0, react-is@^16.6.0, react-is@^16.7.0, react-is@^16.8.1, react-is@^16.8.4, react-is@^16.8.6, react-is@^16.9.0:
+react-is@^16.12.0, react-is@^16.6.0, react-is@^16.8.1, react-is@^16.8.4, react-is@^16.8.6, react-is@^16.9.0:
   version "16.13.0"
   resolved "https://registry.yarnpkg.com/react-is/-/react-is-16.13.0.tgz#0f37c3613c34fe6b37cd7f763a0d6293ab15c527"
   integrity sha512-GFMtL0vHkiBv9HluwNZTggSn/sCyEt9n02aM0dSAjGGyqyNlAyftYm4phPxdvCigG15JreC5biwxCgTAJZ7yAA==
