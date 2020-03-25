@@ -32,13 +32,11 @@ const StyledModal = styled(Modal)`
   transform: translate(-50%, -50%);
 `
 
-export default (editMode, { refetchData, initialValues, cellData }) => {
+export default ({ editMode, refetchData, cellData, rowData }) => {
   const [modalIsOpen, setIsOpen] = useState(false)
   const [validationAction, setValidationAction] = useState()
 
-  console.log('title, values -- ', cellData, initialValues)
-
-  const [createOrg] = useMutation(query.CREATE_ORGANISATION, {
+  const [updateNcbiUser] = useMutation(query.UPDATE_USER, {
     onCompleted: () => {
       refetchData(uuidv4())
     },
@@ -56,9 +54,8 @@ export default (editMode, { refetchData, initialValues, cellData }) => {
         onClick={e => {
           setIsOpen(true)
         }}
-        title={cellData}
       >
-        test-{cellData}
+        {cellData}
       </Button>
       <StyledModal isOpen={modalIsOpen}>
         <CreateModal>
@@ -69,8 +66,10 @@ export default (editMode, { refetchData, initialValues, cellData }) => {
             <UserForm
               setValidationAction={setValidationActionWrapper}
               submitFn={values => {
-                createOrg({ variables: { input: values } })
+                // alert(values)
+                updateNcbiUser({ variables: { id: rowData.id, input: values } })
               }}
+              values={rowData}
             />
           </ModalBody>
           <ModalFooter>

@@ -62,10 +62,9 @@ const UsersPage = ({ organisationId }) => {
         return (
           <UsersModal
             editMode
-            initialValues={rowData}
             refetchData={refetchData}
             cellData={cellData}
-            data="asdsada"
+            rowData={rowData}
           >
             {cellData}
           </UsersModal>

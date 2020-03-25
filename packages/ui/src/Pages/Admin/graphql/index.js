@@ -58,16 +58,6 @@ const DELETE_ORGANISATION = gql`
   }
 `
 
-const UPDATE_USER = gql`
-  mutation($input: [UpdateOrganisationInput]!) {
-    updateOrganisation(input: $input) {
-      id
-      name
-      email
-      agreement
-    }
-  }
-`
 const GET_ORGANISATION_USERS = gql`
   query($input: SearchModelInput, $id: ID!) {
     getOrganisation(input: $input, id: $id) {
@@ -101,6 +91,30 @@ const GET_ORGANISATION_USERS = gql`
   }
 `
 
+const CREATE_USER = gql`
+  mutation($input: NcbiUserCreateInput) {
+    createNcbiUser(input: $input) {
+      id
+      username
+      email
+      givenName
+      surname
+    }
+  }
+`
+
+const UPDATE_USER = gql`
+  mutation($id: ID, $input: NcbiUserCreateInput) {
+    updateNcbiUser(id: $id, input: $input) {
+      id
+      username
+      email
+      givenName
+      surname
+    }
+  }
+`
+
 export default {
   CREATE_ORGANISATION,
   GET_ORGANISATION,
@@ -109,5 +123,6 @@ export default {
   DELETE_ORGANISATION,
 
   GET_ORGANISATION_USERS,
+  CREATE_USER,
   UPDATE_USER,
 }

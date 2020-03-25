@@ -42,6 +42,31 @@ const MenuComponent = ({ field, form: { setFieldValue }, ...props }) => (
     }}
   />
 )
+const isAdminOptions = [
+  { label: 'Yes', value: true },
+  { label: 'No', value: false },
+]
+
+const ToggleAdmin = ({ field, form: { setFieldValue }, ...props }) => (
+  <Toggle
+    label="Org Admin"
+    // labelChecked="Org Admin"
+    field={field}
+    {...props}
+    value={props.value}
+  />
+)
+const ToggleTeam = ({ field, form: { setFieldValue }, ...props }) => (
+  <Toggle label={props.team} field={field} {...props} value={props.value} />
+)
+const team = []
+Object.keys(config.authsome.teams).forEach((item, data) => {
+  team.push({
+    teamRole: item,
+    name: config.authsome.teams[item].name,
+    checked: false,
+  })
+})
 
 const Basic = ({
   setValidationAction,
@@ -55,49 +80,18 @@ const Basic = ({
     setValidationAction(submitForm)
   })
 
-  const isAdminOptions = [
-    { label: 'Yes', value: true },
-    { label: 'No', value: false },
-  ]
-
-  const ToggleAdmin = ({ field, form: { setFieldValue }, ...props }) => (
-    <Toggle
-      label="Org Admin"
-      // labelChecked="Org Admin"
-      field={field}
-      {...props}
-      value={props.value}
-    />
-  )
-  const ToggleTeam = ({ field, form: { setFieldValue }, ...props }) => {
-    return (
-      <Toggle
-        label={props.team}
-        // labelChecked="Org Admin"
-        field={field}
-        {...props}
-        value={props.value}
-      />
-    )
-  }
-
-  const team = []
-  Object.keys(config.authsome.teams).forEach((item, data) => {
-    team.push({
-      teamRole: item,
-      name: config.authsome.teams[item].name,
-      checked: false,
-    })
-  })
-
   return (
     <div>
       <Form onSubmit={handleSubmit}>
         <Wraper>
           <Column>
-            <label htmlFor="name">Given Name *</label>
-            <UiField name="name" component={TextFieldComponent} />
-            {errors.name && <ErrorMessage name="name" component={ErrorText} />}
+            <UiField name="id" component={TextFieldComponent} type="hidden" />
+
+            <label htmlFor="givenName">Given Name *</label>
+            <UiField name="givenName" component={TextFieldComponent} />
+            {errors.name && (
+              <ErrorMessage name="givenName" component={ErrorText} />
+            )}
 
             <label htmlFor="surname">Surname *</label>
             <UiField name="surname" component={TextFieldComponent} />
@@ -132,6 +126,12 @@ const Basic = ({
                 name="team"
                 component={ToggleTeam}
                 options={isAdminOptions}
+                value={
+                  values.team.filter(value => value.name === item.name).length >
+                  0
+                    ? 'true'
+                    : 'false'
+                }
               />
             ))}
 
@@ -164,15 +164,24 @@ const UserForm = withFormik({
     } else {
       values = {}
     }
+    // console.log(props)
+
+    // teams.map(item =>
+    //   values.team.filter(value => value.name === item.name).length > 0
+    //     ? 'true'
+    //     : 'false',
+    // )
 
     return {
-      name: values.name || '',
+      id: values.id || '',
+      givenName: values.givenName || '',
       surname: values.surname || '',
       username: values.username || '',
       email: values.email || '',
-      password: values.password || '',
+      team: values.teams || [],
     }
   },
+
   validate: values => {
     const errors = {}
 
@@ -185,6 +194,7 @@ const UserForm = withFormik({
 
     return errors
   },
+
   validateOnChange: true,
 })(Basic)
 
