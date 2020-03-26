@@ -16,13 +16,13 @@ const Dropdown = styled(uiDropdown)`
   background: white;
 `
 
-export default ({ refetchData, selectedRows = [], teams }) => {
+export default ({ refetchData, selectedRows = [], teams, organisation }) => {
   const [modalIsOpen, setIsOpen] = useState(false)
   const [teamId, setTeamId] = useState()
-  const [updateUserTeam] = useMutation(query.UPDATE_USER)
+  const [updateUserTeam] = useMutation(query.UPDATE_USER_TEAMS)
 
   // remove the first item as it is Organisation Admin
-  teams.shift()
+  // teams.shift()
 
   const options = teams.map(item => ({
     title: item.name,
@@ -43,16 +43,20 @@ export default ({ refetchData, selectedRows = [], teams }) => {
       {selectedRows.length ? (
         <UpdateConfirmation
           confirmAction={() => {
-            selectedRows.forEach(item => {
-              updateUserTeam({
-                variables: {
-                  id: item,
-                  input: { teams: { assign: [teamId] } },
-                },
-              }).then(() => {
-                setIsOpen(false)
-                refetchData(uuidv4())
-              })
+            console.log('---', {
+              id: selectedRows,
+              organisationId: organisation,
+              role: teamId,
+            })
+            updateUserTeam({
+              variables: {
+                id: selectedRows,
+                organisationId: organisation,
+                role: teamId,
+              },
+            }).then(() => {
+              setIsOpen(false)
+              refetchData(uuidv4())
             })
           }}
           modalIsOpen={modalIsOpen}

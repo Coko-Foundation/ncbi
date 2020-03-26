@@ -132,6 +132,7 @@ const UsersPage = ({ organisationId, teams }) => {
       <ActionBar
         rightItems={[
           <UpdateTeamsBulk
+            organisation={organisationId}
             organisationId={organisationId}
             refetchData={refetchData}
             selectedRows={selectedRows}
