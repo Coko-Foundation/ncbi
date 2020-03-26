@@ -74,47 +74,48 @@ const OrganisationInput = ({
   form: { setFieldValue },
   options,
   getOrganisations,
-}) => {
-  return (
-    <OrgSelection>
-      <label>Select Organisation</label>
-      <StyledSelect
-        cacheOptions
-        defaultOptions
-        isClearable
-        className="basic-single"
-        classNamePrefix="select"
-        name="search"
-        isMulti
-        options={options}
-        onChange={selected => {
-          setFieldValue(
-            'organisations',
-            selected.map(select => select.value),
-          )
-        }}
-        onInputChange={value =>
-          getOrganisations({
-            variables: {
-              input: {
-                skip: 0,
-                take: -1,
-                search: {
-                  conjunction: 'and',
-                  criteria: { field: 'name', operator: { contains: value } },
-                },
+}) => (
+  <OrgSelection>
+    <label>Select Organisation</label>
+    <StyledSelect
+      cacheOptions
+      className="basic-single"
+      classNamePrefix="select"
+      defaultOptions
+      isClearable
+      isMulti
+      name="search"
+      onChange={selected => {
+        setFieldValue(
+          'organisations',
+          selected.map(select => select.value),
+        )
+      }}
+      onInputChange={value =>
+        getOrganisations({
+          variables: {
+            input: {
+              skip: 0,
+              take: -1,
+              search: {
+                conjunction: 'and',
+                criteria: { field: 'name', operator: { contains: value } },
               },
             },
-          })
-        }
-      />
-    </OrgSelection>
-  )
-}
+          },
+        })
+      }
+      options={options}
+    />
+  </OrgSelection>
+)
 
 const Signup = ({ values, handleSubmit, status, logo = null }) => {
-  const [getOrganisations, { data }] = useLazyQuery(query.GET_ORGANISATIONS)
+  const [getOrganisations, { data, loading }] = useLazyQuery(
+    query.GET_ORGANISATIONS,
+  )
 
+  if (loading) return 'loading'
   return (
     <CenteredColumn small>
       {logo && (
@@ -141,6 +142,7 @@ const Signup = ({ values, handleSubmit, status, logo = null }) => {
             name="confirmpassword"
             label="Confirm Password"
           />
+
           <Field
             component={OrganisationInput}
             getOrganisations={getOrganisations}

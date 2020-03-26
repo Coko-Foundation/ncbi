@@ -99,10 +99,8 @@ const UsersPage = ({ organisationId, teams }) => {
       label: 'Accepted',
     },
     {
-      cellRenderer: () => ({ cellData, rowData }) => {
-        if (cellData.length <= 1) return cellData[0].name
-        return cellData.map(item => `${item.name}, `)
-      },
+      cellRenderer: () => ({ cellData, rowData }) =>
+        cellData.map(item => item.name).join(', '),
       dataKey: 'teams',
       disableSort: true,
       label: 'Teams',

@@ -1,3 +1,4 @@
+/* eslint-disable no-unused-expressions */
 /* eslint-disable sort-keys */
 /* eslint-disable react/prop-types */
 import React, { useState } from 'react'
@@ -19,20 +20,24 @@ const Dropdown = styled(uiDropdown)`
 export default ({ refetchData, selectedRows = [], teams, organisation }) => {
   const [modalIsOpen, setIsOpen] = useState(false)
   const [teamId, setTeamId] = useState()
+  const [roleName, setRoleName] = useState()
   const [updateUserTeam] = useMutation(query.UPDATE_USER_TEAMS)
 
+  const options = []
   // remove the first item as it is Organisation Admin
-  // teams.shift()
-
-  const options = teams.map(item => ({
-    title: item.name,
-    value: item.id,
-    onClick: e => {
-      setTeamId(item.id)
-      // setagreementStatus(true)
-      setIsOpen(true)
-    },
-  }))
+  teams.forEach((item, i) => {
+    i > 0
+      ? options.push({
+          title: item.name,
+          value: item.id,
+          onClick: () => {
+            setTeamId(item.role)
+            setRoleName(item.name)
+            setIsOpen(true)
+          },
+        })
+      : null
+  })
 
   return (
     <>
@@ -43,11 +48,6 @@ export default ({ refetchData, selectedRows = [], teams, organisation }) => {
       {selectedRows.length ? (
         <UpdateConfirmation
           confirmAction={() => {
-            console.log('---', {
-              id: selectedRows,
-              organisationId: organisation,
-              role: teamId,
-            })
             updateUserTeam({
               variables: {
                 id: selectedRows,
@@ -61,7 +61,7 @@ export default ({ refetchData, selectedRows = [], teams, organisation }) => {
           }}
           modalIsOpen={modalIsOpen}
           setIsOpen={setIsOpen}
-          title="Are you sure you want to assign team to these users? "
+          title={`Are you sure you want to assign "${roleName}" to these users? `}
         />
       ) : (
         <SelectInformation modalIsOpen={modalIsOpen} setIsOpen={setIsOpen} />
