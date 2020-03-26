@@ -105,8 +105,8 @@ const FormOrganisation = withFormik({
   handleSubmit: (values, { setSubmitting, props: { submitFn } }) => {
     console.log('submitFn---', values)
 
-    // submitFn(values)
-    // setSubmitting(false)
+    submitFn(values)
+    setSubmitting(false)
   },
 
   mapPropsToValues: props => {
