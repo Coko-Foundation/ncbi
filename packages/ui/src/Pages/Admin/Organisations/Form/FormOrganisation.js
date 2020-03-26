@@ -103,9 +103,12 @@ const Basic = ({
 
 const FormOrganisation = withFormik({
   handleSubmit: (values, { setSubmitting, props: { submitFn } }) => {
-    submitFn(values)
-    setSubmitting(false)
+    console.log('submitFn---', values)
+
+    // submitFn(values)
+    // setSubmitting(false)
   },
+
   mapPropsToValues: props => {
     let values = {}
     if (props.values) {
@@ -121,6 +124,7 @@ const FormOrganisation = withFormik({
       name: values.name || '',
     }
   },
+
   validate: values => {
     const errors = {}
 
@@ -133,6 +137,7 @@ const FormOrganisation = withFormik({
 
     return errors
   },
+
   validateOnChange: true,
 })(Basic)
 

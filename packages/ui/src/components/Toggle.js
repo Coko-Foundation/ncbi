@@ -22,6 +22,7 @@ const ToggleUI = styled.div`
   cursor: pointer;
   margin: 10px;
 `
+
 const ToggleButton = styled.div`
   position: absolute;
   top: -7px;
@@ -32,12 +33,14 @@ const ToggleButton = styled.div`
   border-radius: 50%;
   transition: right 0.3s;
 `
+
 const Label = styled.div`
   padding-top: 10px;
   font-family: ${th('fontInterface')};
   font-size: ${th('fontSizeBase')};
   line-height: ${th('gridUnit')};
 `
+
 const Input = styled.input`
   visibility: hidden;
   width: 1px;
@@ -55,11 +58,11 @@ const Toggle = ({ label, labelChecked, name, disabled, field, ...props }) => {
   return (
     <Root>
       <Input
-        type="checkbox"
-        checked={ischecked}
-        value={ischecked}
-        {...field}
-        {...props}
+        type="text"
+        value={ischecked ? 'true' : 'false'}
+        name={field.name}
+        // {...field}
+        // {...props}
       />
 
       <ToggleUI checked={ischecked} onClick={() => (!disabled ? toggle() : '')}>
@@ -77,6 +80,7 @@ const Toggle = ({ label, labelChecked, name, disabled, field, ...props }) => {
     </Root>
   )
 }
+
 Toggle.propTypes = {
   value: PropTypes.bool,
   disabled: PropTypes.bool,
