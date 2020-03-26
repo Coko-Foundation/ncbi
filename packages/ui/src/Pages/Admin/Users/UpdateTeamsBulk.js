@@ -16,53 +16,48 @@ const Dropdown = styled(uiDropdown)`
   background: white;
 `
 
-export default ({ refetchData, selectedRows = [] }) => {
+export default ({ refetchData, selectedRows = [], teams }) => {
   const [modalIsOpen, setIsOpen] = useState(false)
-  const [agreement, setagreementStatus] = useState(false)
-  const [updateOrg] = useMutation(query.UPDATE_ORGANISATION)
+  const [teamId, setTeamId] = useState()
+  const [updateUserTeam] = useMutation(query.UPDATE_USER)
 
-  const options = [
-    {
-      title: 'Accept',
-      value: true,
-      onClick: e => {
-        setagreementStatus(true)
-        setIsOpen(true)
-      },
+  // remove the first item as it is Organisation Admin
+  teams.shift()
+
+  const options = teams.map(item => ({
+    title: item.name,
+    value: item.id,
+    onClick: e => {
+      setTeamId(item.id)
+      // setagreementStatus(true)
+      setIsOpen(true)
     },
-    {
-      title: 'Reject',
-      value: false,
-      onClick: e => {
-        setagreementStatus(false)
-        setIsOpen(true)
-      },
-    },
-  ]
+  }))
+
   return (
     <>
-      <Dropdown itemsList={options} direction="up">
-        Acccept User
+      <Dropdown direction="up" itemsList={options} primary>
+        Team
       </Dropdown>
 
       {selectedRows.length ? (
         <UpdateConfirmation
           confirmAction={() => {
-            updateOrg({
-              variables: {
-                input: selectedRows.map(id => ({
-                  agreement,
-                  id,
-                })),
-              },
-            }).then(() => {
-              setIsOpen(false)
-              refetchData(uuidv4())
+            selectedRows.forEach(item => {
+              updateUserTeam({
+                variables: {
+                  id: item,
+                  input: { teams: { assign: [teamId] } },
+                },
+              }).then(() => {
+                setIsOpen(false)
+                refetchData(uuidv4())
+              })
             })
           }}
           modalIsOpen={modalIsOpen}
           setIsOpen={setIsOpen}
-          title="Are you sure you want to update these users? "
+          title="Are you sure you want to assign team to these users? "
         />
       ) : (
         <SelectInformation modalIsOpen={modalIsOpen} setIsOpen={setIsOpen} />

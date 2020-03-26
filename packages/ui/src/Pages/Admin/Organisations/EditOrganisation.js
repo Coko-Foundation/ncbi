@@ -1,3 +1,4 @@
+/* eslint-disable sort-keys */
 /* eslint-disable react/prop-types */
 import React, { useState } from 'react'
 import { Button } from '@pubsweet/ui'
@@ -49,14 +50,16 @@ const EditOrganisationPage = props => {
       setValidationAction(() => () => action())
     }
   }
-  //   const deleteOrganisation = () => {}
+
   const save = () => {
     validationAction()
     setEditMode(false)
   }
+
   if (loading) return null
   if (networkStatus === 4) return 'Refetching!'
   if (error) return `  ${error}`
+
   return (
     <>
       <Root>
@@ -109,10 +112,14 @@ const EditOrganisationPage = props => {
       </Root>
       <HLine />
       <Root>
-        <UsersPage
-          organisationId={organisationId}
-          teams={data && data.getOrganisation.teams}
-        />
+        {!loading ? (
+          <UsersPage
+            organisationId={organisationId}
+            teams={data && data.getOrganisation.teams}
+          />
+        ) : (
+          <span>loading ...</span>
+        )}
       </Root>
     </>
   )

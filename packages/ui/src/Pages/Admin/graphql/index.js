@@ -32,8 +32,8 @@ const GET_ORGANISATION = gql`
       agreement
       teams {
         id
-        name
         role
+        name
       }
     }
   }
