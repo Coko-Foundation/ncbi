@@ -95,30 +95,38 @@ const updateNcbiUser = async (_, { id, input }, ctx) => {
   const { givenName, surname, username, email, teams } = input
 
   if (teams) {
+    const teamMember = await TeamMember.query()
+      .whereIn('team_id', teams.remove.concat(teams.assign))
+      .andWhere('user_id', id)
+
+    await TeamMember.query()
+      .delete()
+      .whereIn(
+        'id',
+        teamMember.map(teamMem => teamMem.id),
+      )
+
     const { status } = teams
     await Promise.all(
       teams.assign.map(
         async teamId =>
           await TeamMember.query().insert({
-            status,
+            status: status || teamMember[0].status,
             teamId,
             userId: id,
           }),
       ),
     )
-
-    await TeamMember.query()
-      .delete()
-      .whereIn('team_id', teams.remove)
-      .andWhere('user_id', id)
   }
-
-  return await User.query().patchAndFetchById(id, {
+  const userUpdated = await User.query().patchAndFetchById(id, {
     email,
     givenName,
     surname,
     username,
   })
+
+  await userUpdated.$relatedQuery('teams')
+  return userUpdated
 }
 
 const createNcbiUser = async (_, { input }, ctx) => {

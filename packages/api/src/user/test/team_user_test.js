@@ -29,7 +29,7 @@ const fixtures = {
   },
 }
 
-describe('Users queries for Teams GraphQL', () => {
+describe.skip('Users queries for Teams GraphQL', () => {
   let token
   let user
   let server
