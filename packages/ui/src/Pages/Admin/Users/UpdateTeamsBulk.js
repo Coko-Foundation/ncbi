@@ -16,10 +16,12 @@ const Dropdown = styled(uiDropdown)`
   background: white;
 `
 
-export default ({ refetchData, selectedRows = [] }) => {
+export default ({ refetchData, selectedRows = [], teams }) => {
   const [modalIsOpen, setIsOpen] = useState(false)
   const [agreement, setagreementStatus] = useState(false)
   const [updateOrg] = useMutation(query.UPDATE_ORGANISATION)
+
+  console.log(teams)
 
   const options = [
     {

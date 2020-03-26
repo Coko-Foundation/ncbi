@@ -29,9 +29,11 @@ const Link = styled.a`
   text-decoration: none;
 `
 
-const UsersPage = ({ organisationId }) => {
+const UsersPage = ({ organisationId, teams }) => {
   const [selectedRows, setSelectedRows] = useState([])
   const [uuid, refetchData] = useState(uuidv4())
+
+  console.log('userspage', teams)
 
   const rowsSelection = item => {
     if (item === true) {

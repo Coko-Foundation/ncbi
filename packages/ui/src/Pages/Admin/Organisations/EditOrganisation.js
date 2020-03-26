@@ -1,3 +1,4 @@
+/* eslint-disable sort-keys */
 /* eslint-disable react/prop-types */
 import React, { useState } from 'react'
 import { Button } from '@pubsweet/ui'
@@ -31,11 +32,7 @@ const HLine = styled.div`
 const EditOrganisationPage = props => {
   const [validationAction, setValidationAction] = useState()
   const [editMode, setEditMode] = useState(false)
-  // eslint-disable-next-line no-unused-vars
-  const [organisationData, setOrganisationData] = useState()
   const { organisationId } = props.match.params
-  // eslint-disable-next-line no-unused-vars
-  let initialData = {}
 
   const [updateOrg] = useMutation(query.UPDATE_ORGANISATION)
 
@@ -44,10 +41,11 @@ const EditOrganisationPage = props => {
     query.GET_ORGANISATION,
     {
       variables: { id: organisationId },
-      onCompleted: res => {
-        initialData = res.getOrganisation
-        setOrganisationData(initialData)
-      },
+      // onCompleted: res => {
+      //   initialData = res.getOrganisation
+      //   setOrganisationData(initialData)
+      //   console.log('initialData ----', res)
+      // },
       onError: res => {
         console.log('error ----', res)
       },
@@ -68,6 +66,7 @@ const EditOrganisationPage = props => {
   if (loading) return null
   if (networkStatus === 4) return 'Refetching!'
   if (error) return `  ${error}`
+
   return (
     <>
       <Root>
@@ -120,7 +119,11 @@ const EditOrganisationPage = props => {
       </Root>
       <HLine />
       <Root>
-        <UsersPage organisationId={organisationId} />
+        {!loading ? (
+          <UsersPage organisationId={organisationId} teams={data} />
+        ) : (
+          <span>loading ...</span>
+        )}
       </Root>
     </>
   )
