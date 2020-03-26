@@ -44,7 +44,7 @@ export default ({ refetchData, organisationId, selectedRows = [] }) => {
 
   return (
     <>
-      <Dropdown itemsList={options} direction="up">
+      <Dropdown itemsList={options} direction="up" primary>
         Acccept User
       </Dropdown>
 

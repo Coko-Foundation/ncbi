@@ -9,6 +9,7 @@ import { v4 as uuidv4 } from 'uuid'
 import query from '../graphql'
 import { Table } from '../../../components/Datatable'
 import UpdateUsersBulk from './UpdateBulk'
+import UpdateTeamsBulk from './UpdateTeamsBulk'
 import UsersModal from './Modals/UserModal'
 import { ActionBar } from '../../../components'
 
@@ -33,7 +34,7 @@ const UsersPage = ({ organisationId, teams }) => {
   const [selectedRows, setSelectedRows] = useState([])
   const [uuid, refetchData] = useState(uuidv4())
 
-  console.log('userspage', teams)
+  // console.log('--userspage--', teams)
 
   const rowsSelection = item => {
     if (item === true) {
@@ -131,6 +132,12 @@ const UsersPage = ({ organisationId, teams }) => {
       />
       <ActionBar
         rightItems={[
+          <UpdateTeamsBulk
+            organisationId={organisationId}
+            refetchData={refetchData}
+            selectedRows={selectedRows}
+            teams={teams}
+          />,
           <UpdateUsersBulk
             organisationId={organisationId}
             refetchData={refetchData}

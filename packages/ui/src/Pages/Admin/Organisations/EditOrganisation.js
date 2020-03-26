@@ -58,11 +58,12 @@ const EditOrganisationPage = props => {
       setValidationAction(() => () => action())
     }
   }
-  //   const deleteOrganisation = () => {}
+
   const save = () => {
     validationAction()
     setEditMode(false)
   }
+
   if (loading) return null
   if (networkStatus === 4) return 'Refetching!'
   if (error) return `  ${error}`
@@ -120,7 +121,10 @@ const EditOrganisationPage = props => {
       <HLine />
       <Root>
         {!loading ? (
-          <UsersPage organisationId={organisationId} teams={data} />
+          <UsersPage
+            organisationId={organisationId}
+            teams={data && data.getOrganisation.teams}
+          />
         ) : (
           <span>loading ...</span>
         )}
