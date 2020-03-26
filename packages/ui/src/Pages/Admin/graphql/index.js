@@ -30,6 +30,11 @@ const GET_ORGANISATION = gql`
       name
       email
       agreement
+      teams {
+        id
+        name
+        role
+      }
     }
   }
 `

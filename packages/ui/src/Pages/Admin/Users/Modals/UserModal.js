@@ -36,7 +36,7 @@ const Title = styled.span`
   font-weight: bold;
 `
 
-export default ({ editMode, refetchData, cellData, rowData }) => {
+export default ({ editMode, refetchData, cellData, rowData, teams }) => {
   const [modalIsOpen, setIsOpen] = useState(false)
   const [validationAction, setValidationAction] = useState()
 
@@ -51,7 +51,7 @@ export default ({ editMode, refetchData, cellData, rowData }) => {
       setValidationAction(() => () => action())
     }
   }
-
+  console.log(teams, '54444444')
   return (
     <>
       <Title
@@ -72,6 +72,7 @@ export default ({ editMode, refetchData, cellData, rowData }) => {
               submitFn={values => {
                 updateNcbiUser({ variables: { id: rowData.id, input: values } })
               }}
+              teams={teams}
               values={rowData}
             />
           </ModalBody>

@@ -96,7 +96,7 @@ const updateNcbiUser = async (_, { id, input }, ctx) => {
 
   if (teams) {
     const teamMember = await TeamMember.query()
-      .whereIn('team_id', teams.remove.concat(teams.assign))
+      .whereIn('team_id', (teams.remove || []).concat(teams.assign || []))
       .andWhere('user_id', id)
 
     await TeamMember.query()

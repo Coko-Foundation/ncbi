@@ -29,7 +29,7 @@ const Link = styled.a`
   text-decoration: none;
 `
 
-const UsersPage = ({ organisationId }) => {
+const UsersPage = ({ organisationId, teams }) => {
   const [selectedRows, setSelectedRows] = useState([])
   const [uuid, refetchData] = useState(uuidv4())
 
@@ -57,19 +57,18 @@ const UsersPage = ({ organisationId }) => {
       width: '100',
     },
     {
-      cellRenderer: () => ({ cellData, rowData }) => {
+      cellRenderer: () => ({ cellData, rowData }) => (
         // console.log('cellData, rowData ', cellData, rowData)
-        return (
-          <UsersModal
-            editMode
-            refetchData={refetchData}
-            cellData={cellData}
-            rowData={rowData}
-          >
-            {cellData}
-          </UsersModal>
-        )
-      },
+        <UsersModal
+          cellData={cellData}
+          editMode
+          refetchData={refetchData}
+          rowData={rowData}
+          teams={teams}
+        >
+          {cellData}
+        </UsersModal>
+      ),
       dataKey: 'givenName',
       disableSort: true,
       label: 'Given Name',

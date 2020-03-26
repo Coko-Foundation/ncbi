@@ -31,11 +31,7 @@ const HLine = styled.div`
 const EditOrganisationPage = props => {
   const [validationAction, setValidationAction] = useState()
   const [editMode, setEditMode] = useState(false)
-  // eslint-disable-next-line no-unused-vars
-  const [organisationData, setOrganisationData] = useState()
   const { organisationId } = props.match.params
-  // eslint-disable-next-line no-unused-vars
-  let initialData = {}
 
   const [updateOrg] = useMutation(query.UPDATE_ORGANISATION)
 
@@ -43,15 +39,8 @@ const EditOrganisationPage = props => {
   const { loading, error, data, refetch, networkStatus } = useQuery(
     query.GET_ORGANISATION,
     {
-      variables: { id: organisationId },
-      onCompleted: res => {
-        initialData = res.getOrganisation
-        setOrganisationData(initialData)
-      },
-      onError: res => {
-        console.log('error ----', res)
-      },
       notifyOnNetworkStatusChange: true,
+      variables: { id: organisationId },
     },
   )
 
@@ -120,7 +109,10 @@ const EditOrganisationPage = props => {
       </Root>
       <HLine />
       <Root>
-        <UsersPage organisationId={organisationId} />
+        <UsersPage
+          organisationId={organisationId}
+          teams={data && data.getOrganisation.teams}
+        />
       </Root>
     </>
   )

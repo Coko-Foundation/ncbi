@@ -7,8 +7,6 @@ import React, { useEffect } from 'react'
 import { withFormik, Form, Field, ErrorMessage } from 'formik'
 import { ErrorText, TextField, Menu as UiMenu } from '@pubsweet/ui'
 import styled from 'styled-components'
-import config from 'config'
-
 import { Toggle } from '../../../../components'
 
 const Wraper = styled.div`
@@ -59,29 +57,22 @@ const ToggleAdmin = ({ field, form: { setFieldValue }, ...props }) => (
 const ToggleTeam = ({ field, form: { setFieldValue }, ...props }) => (
   <Toggle label={props.team} field={field} {...props} value={props.value} />
 )
-const team = []
-
-Object.keys(config.authsome.teams).forEach((item, data) => {
-  team.push({
-    teamRole: item,
-    name: config.authsome.teams[item].name,
-    checked: false,
-  })
-})
 
 const Basic = ({
   setValidationAction,
   submitForm,
   handleSubmit,
   handleChange,
+  teams,
   values,
   errors,
+  ...rest
 }) => {
   useEffect(() => {
     setValidationAction(submitForm)
   })
-  console.log('TEAM-------', config.authsome.teams)
 
+  console.log(values.teams, teams)
   return (
     <div>
       <Form onSubmit={handleSubmit}>
@@ -122,19 +113,13 @@ const Basic = ({
             )}
 
             <label htmlFor="team">Team</label>
-            {team.map(item => (
+            {teams.map(item => (
               <UiField
                 team={item.name}
                 name="teams1"
                 component={ToggleTeam}
                 options={isAdminOptions}
-                value={
-                  values.teams &&
-                  values.teams.filter(value => value.name === item.name)
-                    .length > 0
-                    ? 'true'
-                    : 'false'
-                }
+                value
               />
             ))}
 
@@ -157,9 +142,9 @@ const Basic = ({
 const UserForm = withFormik({
   handleSubmit: (values, { setSubmitting, props: { submitFn } }) => {
     const submitValues = {
-      id: values.id,
       email: values.email,
       givenName: values.givenName,
+      id: values.id,
       surname: values.surname,
       teams: {
         assign: values.teams.map(item => item.id),
@@ -169,37 +154,14 @@ const UserForm = withFormik({
     submitFn(submitValues)
     setSubmitting(false)
   },
-  mapPropsToValues: props => {
-    let values = {}
-    if (props.values) {
-      // eslint-disable-next-line prefer-destructuring
-      values = props.values
-    } else {
-      values = {}
-    }
-
-    // teams: {
-    //   assign:  values.team.filter(value => value.name === item.name),
-    //   remove: [ID] ---> the ids of team you want to remove
-
-    // }
-
-    // console.log(props)
-
-    // teams.map(item =>
-    //   values.team.filter(value => value.name === item.name).length > 0
-    //     ? 'true'
-    //     : 'false',
-    // )
-
-    return {
-      givenName: values.givenName || '',
-      surname: values.surname || '',
-      username: values.username || '',
-      email: values.email || '',
-      teams: values.teams || [],
-    }
-  },
+  mapPropsToValues: ({ values, teams }) => ({
+    allTeams: teams,
+    email: values.email || '',
+    givenName: values.givenName || '',
+    surname: values.surname || '',
+    teams: values.teams || [],
+    username: values.username || '',
+  }),
 
   validate: values => {
     const errors = {}
