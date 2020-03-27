@@ -56,9 +56,9 @@ const EditOrganisationPage = props => {
     setEditMode(false)
   }
 
-  if (loading) return null
-  if (networkStatus === 4) return 'Refetching!'
-  if (error) return `  ${error}`
+  // if (loading) return null
+  // if (networkStatus === 4) return 'Refetching!'
+  // if (error) return `  ${error}`
 
   return (
     <>
@@ -115,7 +115,10 @@ const EditOrganisationPage = props => {
         {!loading ? (
           <UsersPage
             organisationId={organisationId}
-            teams={data && data.getOrganisation.teams}
+            teams={
+              data &&
+              data.getOrganisation.teams.filter(team => team.role !== 'user')
+            }
           />
         ) : (
           <span>loading ...</span>

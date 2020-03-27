@@ -88,6 +88,7 @@ const GET_ORGANISATION_USERS = gql`
           status
           teams {
             id
+            role
             name
           }
         }

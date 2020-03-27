@@ -1,3 +1,6 @@
+/* eslint-disable no-param-reassign */
+/* eslint-disable consistent-return */
+/* eslint-disable array-callback-return */
 /* eslint-disable no-debugger */
 /* eslint-disable react/prop-types */
 /* eslint-disable react/jsx-sort-props */
@@ -26,36 +29,60 @@ const UiField = styled(Field)`
   margin-bottom: 15px;
 `
 
+const strToBool = s => {
+  const regex = /^\s*(true|1|on)\s*$/i
+  return regex.test(s)
+}
+
 const TextFieldComponent = ({ field, form, ...props }) => (
   <TextField {...field} {...props} />
 )
 
-const MenuComponent = ({ field, form: { setFieldValue }, ...props }) => (
+const MenuComponent = ({
+  field,
+  form: { setFieldValue, values },
+  ...props
+}) => (
   <Menu
     {...field}
     {...props}
-    value={props.value}
     onChange={value => {
-      setFieldValue('agreement', value !== 'pending')
+      console.log(value)
+      setFieldValue('teams.status', value)
     }}
   />
 )
 const isAdminOptions = [
-  { label: 'Yes', value: true },
-  { label: 'No', value: false },
+  { label: 'Enable', value: 'true' },
+  { label: 'Disable', value: 'false' },
 ]
 
-const ToggleAdmin = ({ field, form: { setFieldValue }, ...props }) => (
+const ToggleTeam = ({
+  field,
+  form: { setFieldValue, values },
+  team,
+  ...props
+}) => (
   <Toggle
-    label="Org Admin"
-    // labelChecked="Org Admin"
-    field={field}
+    label={team.name}
+    onClick={value => {
+      if (value) {
+        const foundRemove = values.teams.remove.indexOf(team.id)
+        if (foundRemove >= 0) {
+          values.teams.remove.splice(foundRemove, 1)
+        }
+        values.teams.assign.push(team.id)
+      } else {
+        const foundAssign = values.teams.assign.indexOf(team.id)
+        if (foundAssign >= 0) {
+          values.teams.assign.splice(foundAssign, 1)
+        }
+        values.teams.remove.push(team.id)
+      }
+      setFieldValue('teams', values.teams)
+    }}
     {...props}
-    value={props.value}
   />
-)
-const ToggleTeam = ({ field, form: { setFieldValue }, ...props }) => (
-  <Toggle label={props.team} field={field} {...props} value={props.value} />
 )
 
 const Basic = ({
@@ -63,16 +90,13 @@ const Basic = ({
   submitForm,
   handleSubmit,
   handleChange,
-  teams,
   values,
   errors,
-  ...rest
 }) => {
   useEffect(() => {
     setValidationAction(submitForm)
   })
 
-  console.log(values.teams, teams)
   return (
     <div>
       <Form onSubmit={handleSubmit}>
@@ -107,25 +131,37 @@ const Basic = ({
 
           <Column>
             <label htmlFor="isAdmin">Admin</label>
-            <UiField name="isAdmin" component={ToggleAdmin} />
+            {values.allTeams
+              .filter(team => team.role === 'adminOrganisation')
+              .map(item => (
+                <UiField
+                  team={item}
+                  name={item.role}
+                  component={ToggleTeam}
+                  value={
+                    values.teams.assign.find(id => id === item.id) !== undefined
+                  }
+                />
+              ))}
             {errors.isAdmin && (
               <ErrorMessage name="isAdmin" component={ErrorText} />
             )}
-
             <label htmlFor="team">Team</label>
-            {teams.map(item => (
-              <UiField
-                team={item.name}
-                name="teams1"
-                component={ToggleTeam}
-                options={isAdminOptions}
-                value
-              />
-            ))}
-
+            {values.allTeams
+              .filter(team => team.role !== 'adminOrganisation')
+              .map(item => (
+                <UiField
+                  team={item}
+                  name={item.role}
+                  component={ToggleTeam}
+                  value={
+                    values.teams.assign.find(id => id === item.id) !== undefined
+                  }
+                />
+              ))}
             <label htmlFor="isAceppted">Accepted by organisation</label>
             <UiField
-              name="isAceppted"
+              name="teams.status"
               component={MenuComponent}
               options={isAdminOptions}
             />
@@ -140,28 +176,37 @@ const Basic = ({
 }
 
 const UserForm = withFormik({
-  handleSubmit: (values, { setSubmitting, props: { submitFn } }) => {
-    const submitValues = {
-      email: values.email,
-      givenName: values.givenName,
-      id: values.id,
-      surname: values.surname,
-      teams: {
-        assign: values.teams.map(item => item.id),
-      },
-    }
-
-    submitFn(submitValues)
+  handleSubmit: (
+    { allTeams, ...savingValues },
+    { setSubmitting, props: { submitFn } },
+  ) => {
+    savingValues.teams.status = strToBool(savingValues.teams.status)
+    submitFn(savingValues)
     setSubmitting(false)
   },
-  mapPropsToValues: ({ values, teams }) => ({
-    allTeams: teams,
-    email: values.email || '',
-    givenName: values.givenName || '',
-    surname: values.surname || '',
-    teams: values.teams || [],
-    username: values.username || '',
-  }),
+  mapPropsToValues: ({ values, teams }) => {
+    const assign = values.teams.map(team => team.id)
+    const remove = teams
+      .filter(team => {
+        if (assign.indexOf(team.id) < 0) {
+          return true
+        }
+        return false
+      })
+      .map(tm => tm.id)
+    return {
+      allTeams: teams,
+      email: values.email || '',
+      givenName: values.givenName || '',
+      surname: values.surname || '',
+      teams: {
+        assign,
+        remove,
+        status: values.status.toString() || 'true',
+      },
+      username: values.username || '',
+    }
+  },
 
   validate: values => {
     const errors = {}

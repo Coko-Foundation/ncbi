@@ -93,7 +93,6 @@ const updatePassword = async (_, { input }, ctx) => {
 
 const updateNcbiUser = async (_, { id, input }, ctx) => {
   const { givenName, surname, username, email, teams } = input
-
   if (teams) {
     const teamMember = await TeamMember.query()
       .whereIn('team_id', (teams.remove || []).concat(teams.assign || []))
@@ -106,15 +105,21 @@ const updateNcbiUser = async (_, { id, input }, ctx) => {
         teamMember.map(teamMem => teamMem.id),
       )
 
-    const { status } = teams
+    let { status } = teamMember[0]
+    const { status: updatedStatus } = teams
+    if (updatedStatus !== undefined) {
+      status = updatedStatus ? 'enabled' : 'disabled'
+    }
     await Promise.all(
       teams.assign.map(
         async teamId =>
-          await TeamMember.query().insert({
-            status: status || teamMember[0].status,
-            teamId,
-            userId: id,
-          }),
+          await TeamMember.query()
+            .insert({
+              status,
+              teamId,
+              userId: id,
+            })
+            .debug(),
       ),
     )
   }

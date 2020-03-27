@@ -61,7 +61,6 @@ const UsersPage = ({ organisationId, teams }) => {
     },
     {
       cellRenderer: () => ({ cellData, rowData }) => (
-        // console.log('cellData, rowData ', cellData, rowData)
         <UsersModal
           cellData={cellData}
           editMode
@@ -99,10 +98,10 @@ const UsersPage = ({ organisationId, teams }) => {
       label: 'Accepted',
     },
     {
-      cellRenderer: () => ({ cellData, rowData }) => {
-        if (cellData.length <= 1) return cellData[0].name
-        return cellData.map(item => `${item.name}, `)
-      },
+      cellRenderer: () => ({ cellData }) =>
+        cellData
+          .filter(cell => cell.role !== 'user')
+          .map(item => `${item.name}, `),
       dataKey: 'teams',
       disableSort: true,
       label: 'Teams',
@@ -135,7 +134,7 @@ const UsersPage = ({ organisationId, teams }) => {
             organisationId={organisationId}
             refetchData={refetchData}
             selectedRows={selectedRows}
-            teams={teams}
+            teams={[]}
           />,
           <UpdateUsersBulk
             organisationId={organisationId}
