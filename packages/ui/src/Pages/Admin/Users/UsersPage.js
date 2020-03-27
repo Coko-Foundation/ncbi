@@ -109,9 +109,6 @@ const UsersPage = ({ organisationId, teams }) => {
 
   return (
     <Root>
-      {/* <Wrapper>
-        <UsersModal editMode refetchData={refetchData} />
-      </Wrapper> */}
       <Table
         columns={columns}
         key={`refetch-data-${uuid}`}
