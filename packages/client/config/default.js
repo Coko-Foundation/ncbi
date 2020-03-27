@@ -28,6 +28,21 @@ module.exports = {
       adminOrganisation: {
         name: 'Admin Organisation',
       },
+      author: {
+        name: 'Author',
+      },
+      dataSupplier: {
+        name: 'Data Supplier',
+      },
+      editor: {
+        name: 'Editor',
+      },
+      reviewer: {
+        name: 'Reviewer',
+      },
+      user: {
+        name: 'General User',
+      },
     },
   },
   mailer: {

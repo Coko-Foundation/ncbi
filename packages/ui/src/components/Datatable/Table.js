@@ -1,229 +1,160 @@
+/* eslint-disable react/prop-types */
+/* eslint-disable no-debugger */
+/* eslint-disable no-unused-vars */
+/* eslint-disable no-param-reassign */
 /* eslint-disable jsx-a11y/label-has-for */
-import React, { Component } from 'react'
-import { Column, InfiniteLoader, SortDirection } from 'react-virtualized'
+import React, { useEffect, useState } from 'react'
+import merge from 'deepmerge'
+import { useLazyQuery } from '@apollo/react-hooks'
+import { InfiniteLoader, SortDirection } from 'react-virtualized'
 import _ from 'lodash'
-import VirtualizedTable from './VirtualizedTable'
-import Paginator from './Paginator'
-import { getRows, CountCell } from './utils'
 
-class Datatable extends Component {
-  constructor(props) {
-    super(props)
-    const sortBy = 'name'
-    const sortDirection = SortDirection.ASC
+import styled from 'styled-components'
 
-    this.state = {
-      count: 0,
-      filterGenderValue: '',
-      filterStatusValue: '',
-      loadedData: [],
-      page: 1,
-      pages: 0,
-      perPage: 20,
-      sortBy,
-      sortDirection,
-    }
+import DataTable from './DataTable'
+import Pagination from './Pagination'
 
-    this.handleChange = this.handleChange.bind(this)
-    this.handleChangeStatus = this.handleChangeStatus.bind(this)
-    this.handleRowsScroll = this.handleRowsScroll.bind(this)
-    this.handlePageChange = this.handlePageChange.bind(this)
+const Root = styled.div`
+  display: flex;
+  flex: auto;
+  flex-direction: column;
+  .current-page {
+    font-size: 1.5rem;
+    vertical-align: middle;
   }
+`
 
-  componentDidMount() {
-    this.loadMoreRows({ startIndex: 0, stopIndex: 0 })
-  }
+const Table = ({ query, columns, infinityScroll, target, variables }) => {
+  const [state, setState] = useState({
+    checkAll: false,
+    count: 0,
+    loadedData: [],
+    page: 1,
+    sortBy: 'name',
+    sortDirection: SortDirection.ASC,
+    variables,
+  })
 
-  handleRowsScroll({ stopIndex }) {
-    this.setState(prevState => {
-      const page = Math.ceil(stopIndex / prevState.perPage)
-      return { page }
-    })
-  }
-
-  async handlePageChange(page) {
-    const res = await getRows(
-      page,
-      this.state.filterGenderValue,
-      this.state.filterStatusValue,
-    )
-    this.setState(() => ({
-      count: res.data.data.characters.info.count,
-      loadedData: res.data.data.characters.results,
-      page,
-      pages: res.data.data.characters.info.pages,
-    }))
-  }
-
-  handleChange(event) {
-    this.setState({ filterGenderValue: event.target.value })
-
-    getRows(0, event.target.value, this.state.filterStatusValue).then(res => {
-      this.setState({
-        count: res.data.data.characters.info.count,
-        loadedData: res.data.data.characters.results,
-        pages: res.data.data.characters.info.pages,
+  const [getData] = useLazyQuery(query, {
+    fetchPolicy: 'no-cache',
+    onCompleted: res => {
+      const root = _.get(res, target)
+      root.results.map(obj => {
+        obj.checked = state.checkAll
+        return obj
       })
-    })
-  }
-
-  handleChangeStatus(event) {
-    this.setState({ filterStatusValue: event.target.value })
-
-    getRows(0, this.state.filterGenderValue, event.target.value).then(res => {
-      this.setState({
-        count: res.data.data.characters.info.count,
-        loadedData: res.data.data.characters.results,
-        pages: res.data.data.characters.info.pages,
+      setState({
+        ...state,
+        count: root.metadata.total,
+        loadedData: infinityScroll
+          ? state.loadedData.concat(root.results)
+          : root.results,
       })
+    },
+  })
+
+  useEffect(() => {
+    getData({
+      variables: state.variables,
     })
-  }
+  }, [])
 
-  sortList = ({ loadedData, sortBy, sortDirection }) => {
-    const newList = _.sortBy(loadedData, [sortBy])
-    if (sortDirection === SortDirection.DESC) {
-      return newList.reverse()
-    }
-    return newList
-  }
+  if (state.loadedData.length === 0) return null
 
-  // todo : refactor dublicate call this function insted of inline call
-  _sort = ({ sortBy, sortDirection }) => {
-    const { loadedData } = this.state
-    const sortedRows = this.sortList({ loadedData, sortBy, sortDirection })
-    this.setState({ loadedData: sortedRows, sortBy, sortDirection })
-  }
-
-  loadMoreRows = ({ startIndex, stopIndex }) => {
-    const newPage = Math.ceil(stopIndex / this.state.perPage)
-
-    getRows(
-      newPage,
-      this.state.filterGenderValue,
-      this.state.filterStatusValue,
-    ).then(res => {
-      this.setState(prevstate => ({
-        count: res.data.data.characters.info.count,
-        loadedData: this.state.loadedData.concat(
-          res.data.data.characters.results,
-        ),
-        page: newPage,
-        pages: res.data.data.characters.info.pages,
-      }))
-    })
-  }
-
-  headerRendererGender = () => (
-    <>
-      <label>Gender: </label>
-      <select
-        name="gender"
-        onChange={this.handleChange}
-        // value={this.state.filterGenderValue}
-      >
-        <option value="" />
-        <option value="Male">Male</option>
-        <option value="Female">Female</option>
-      </select>
-    </>
-  )
-
-  headerRendererStatus = () => (
-    <>
-      <label>Status: </label>
-      <select
-        name="status"
-        onChange={this.handleChangeStatus}
-        value={this.state.filterStatusValue}
-      >
-        <option value="" />
-        <option value="Alive">Alive</option>
-        <option value="Dead">Dead</option>
-      </select>
-    </>
-  )
-
-  render() {
-    const {
+  const handleRowsScroll = ({ stopIndex }) => {
+    const page = Math.ceil(stopIndex / state.variables.input.take)
+    setState({
+      ...state,
       page,
-      perPage,
-      pages,
-      sortBy,
-      sortDirection,
-      loadedData,
-    } = this.state
+    })
+  }
 
-    const headerHeight = 40
-    const rowHeight = 30
-    const height = rowHeight * perPage + headerHeight - 5 * rowHeight
+  const headerHeight = 40
+  const rowHeight = 40
+  const height =
+    rowHeight * state.variables.input.take +
+    headerHeight -
+    (infinityScroll ? 5 * rowHeight : 0)
 
-    return (
-      <>
-        <Paginator
-          currentPage={page}
-          onPageChange={this.handlePageChange}
-          pageCount={pages}
-          showStart
-        />
+  return (
+    <Root>
+      {infinityScroll && (
         <InfiniteLoader
-          isRowLoaded={({ index }) => !!this.state.loadedData[index]}
+          isRowLoaded={({ index }) => !!state.loadedData[index]}
           loadMoreRows={({ startIndex, stopIndex }) => {
-            this.loadMoreRows({ startIndex, stopIndex })
+            const take = stopIndex - startIndex
+            const variable = merge(state.variables, {
+              input: { skip: startIndex, take },
+            })
+            return getData({
+              variables: variable,
+            })
           }}
-          rowCount={this.state.count}
+          rowCount={state.count}
           threshold={4}
         >
           {({ onRowsRendered, registerChild }) => (
-            <VirtualizedTable
+            <DataTable
+              columns={columns}
               headerHeight={headerHeight}
               height={height}
               onRowsRendered={props => {
-                this.handleRowsScroll(props)
+                handleRowsScroll(props)
                 onRowsRendered(props)
               }}
               registerChild={registerChild}
-              rowCount={loadedData.length}
-              rowGetter={({ index }) => this.state.loadedData[index]}
+              rowCount={state.loadedData.length}
+              rowGetter={({ index }) => state.loadedData[index]}
               rowHeight={rowHeight}
-              rows={this.state.loadedData}
-              scrollToAlignment="start"
-              // eslint-disable-next-line no-shadow
-              sort={({ sortBy, sortDirection }) => {
-                // todo : here we should make the call with request parameters for sorting
-                const sortedRows = this.sortList({
-                  loadedData,
-                  sortBy,
-                  sortDirection,
-                })
-                this.setState({ loadedData: sortedRows, sortBy, sortDirection })
-              }}
-              sortBy={sortBy}
-              sortDirection={sortDirection}
-            >
-              <Column dataKey="id" disableSort label="Id" width={100} />
-              <Column dataKey="name" label="Name" width={250} />
-              <Column
-                cellRenderer={CountCell}
-                dataKey="gender"
-                disableSort
-                headerRenderer={this.headerRendererGender}
-                headerRowRenderer={this.headerRowRenderer}
-                label="Gender"
-                width={250}
-              />
-              <Column
-                dataKey="status"
-                disableSort
-                headerRenderer={this.headerRendererStatus}
-                label="Status"
-                width={250}
-              />
-            </VirtualizedTable>
+              rows={state.loadedData}
+              setState={setState} // should use context to pass state to other components
+              state={state} // should use context to pass state to other components
+            />
           )}
         </InfiniteLoader>
-      </>
-    )
-  }
+      )}
+      {!infinityScroll && (
+        <>
+          <DataTable
+            columns={columns}
+            headerHeight={headerHeight}
+            height={height}
+            key="dddd"
+            onRowsRendered={props => {
+              handleRowsScroll(props)
+            }}
+            rowCount={state.loadedData.length}
+            rowGetter={({ index }) => state.loadedData[index]}
+            rowHeight={rowHeight}
+            rows={state.loadedData}
+            setState={setState} // should use context to pass state to other components
+            state={state} // should use context to pass state to other components
+          />
+          {state.loadedData.length > 0 && (
+            <Pagination
+              onPageChanged={data => {
+                const { currentPage } = data
+                const variable = merge(state.variables, {
+                  input: {
+                    skip:
+                      state.variables.input.take * currentPage -
+                      state.variables.input.take,
+                    take: state.variables.input.take,
+                  },
+                })
+                getData({
+                  variables: variable,
+                })
+              }}
+              pageLimit={parseInt(state.variables.input.take, 10)}
+              pageNeighbours={1}
+              totalRecords={parseInt(state.count, 10)}
+            />
+          )}
+        </>
+      )}
+    </Root>
+  )
 }
 
-export default Datatable
+export default Table

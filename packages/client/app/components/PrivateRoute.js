@@ -1,5 +1,5 @@
 /* eslint-disable react/prop-types */
-import React, { useContext } from 'react'
+import React, { useContext, useEffect } from 'react'
 import { Redirect, Route } from 'react-router-dom'
 import { useQuery } from '@apollo/react-hooks'
 import CurrentUserContext from '../userContext'
@@ -17,7 +17,9 @@ export default ({ component: Component, ...rest }) => (
       const token = localStorage.getItem('token')
       const { data } = useQuery(queries.currentUser)
 
-      setCurrentUser(data && data.currentUser)
+      useEffect(() => {
+        setCurrentUser(data && data.currentUser)
+      })
 
       return token ? (
         <Component {...props} />

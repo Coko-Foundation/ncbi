@@ -6,19 +6,22 @@ import PropTypes from 'prop-types'
 const ModalBodyStyled = styled.div`
   padding: 10px;
   margin-bottom: 10px;
+  min-height: ${props => (props.type === 'modal' ? '550px' : 'none')};
 `
 
-const ModalBody = ({ children }) => (
+const ModalBody = ({ children, type }) => (
   <ModalBodyStyled>{children}</ModalBodyStyled>
 )
 
 ModalBody.propTypes = {
   /** The contents of the ModalBody   */
   children: PropTypes.node,
+  type: PropTypes.oneOf(['modal', 'small']),
 }
 
 ModalBody.defaultProps = {
   children: null,
+  type: 'modal',
 }
 
 export default ModalBody

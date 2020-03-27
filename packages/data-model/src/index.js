@@ -3,6 +3,7 @@ const Book = require('./book')
 const BookComponent = require('./bookComponent')
 const Division = require('./division')
 const File = require('./file')
+const User = require('./user')
 
 module.exports = {
   Book,
@@ -10,4 +11,5 @@ module.exports = {
   Division,
   File,
   Organisation,
+  User,
 }

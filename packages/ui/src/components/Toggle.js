@@ -1,0 +1,103 @@
+/* eslint-disable sort-keys */
+/* eslint-disable react/prop-types */
+import React, { useState } from 'react'
+import PropTypes from 'prop-types'
+import styled from 'styled-components'
+import { override, th } from '@pubsweet/ui-toolkit'
+
+const Root = styled.div`
+  display: flex;
+  padding: 10px;
+  ${override('ui.Toggle')};
+`
+
+const ToggleUI = styled.div`
+  color: #171717;
+  width: 37.71px;
+  height: 6.08px;
+  border-radius: 10px;
+  background: #e4e4e4;
+  border: 1px solid #e4e4e4;
+  position: relative;
+  cursor: pointer;
+  margin: 10px;
+`
+
+const ToggleButton = styled.div`
+  position: absolute;
+  top: -7px;
+  right: ${props => (props.checked ? '-2px' : '50% ')};
+  width: 21px;
+  height: 21px;
+  background: ${props => (props.checked ? '#66CC99' : '#D5D5D5')};
+  border-radius: 50%;
+  transition: right 0.3s;
+`
+
+const Label = styled.div`
+  padding-top: 10px;
+  font-family: ${th('fontInterface')};
+  font-size: ${th('fontSizeBase')};
+  line-height: ${th('gridUnit')};
+`
+
+const Input = styled.input`
+  visibility: hidden;
+  width: 1px;
+  position: absolute;
+`
+
+/**
+ * A component that can acts as switch input  .
+ * Often useful in forms, but not limited to them.
+ */
+const Toggle = ({ label, labelChecked, name, disabled, value, onClick }) => {
+  const [ischecked, setChecked] = useState(value || false)
+
+  return (
+    <Root>
+      <Input name={name} type="text" value={ischecked ? 'true' : 'false'} />
+
+      <ToggleUI
+        checked={ischecked}
+        onClick={() => {
+          if (!disabled) {
+            onClick(!ischecked)
+            setChecked(!ischecked)
+          }
+        }}
+      >
+        <ToggleButton checked={ischecked} />
+      </ToggleUI>
+      {labelChecked && ischecked ? (
+        <>
+          <Label>{labelChecked}</Label>
+        </>
+      ) : (
+        <>
+          <Label>{label}</Label>
+        </>
+      )}
+    </Root>
+  )
+}
+
+Toggle.propTypes = {
+  value: PropTypes.bool,
+  disabled: PropTypes.bool,
+  label: PropTypes.string,
+  labelChecked: PropTypes.string,
+  onClick: PropTypes.func,
+  name: PropTypes.string,
+}
+
+Toggle.defaultProps = {
+  value: false,
+  disabled: false,
+  label: '',
+  labelChecked: '',
+  name: '',
+  onClick: () => {},
+}
+
+export default Toggle

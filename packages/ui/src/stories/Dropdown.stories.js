@@ -1,7 +1,12 @@
 import React from 'react'
-
+import styled from 'styled-components'
 import { Dropdown } from '../components'
 
+const LargeDiv = styled.div`
+  height: 300px;
+  display: flex;
+  margin-top: auto;
+`
 const itemsList = [
   {
     id: 1,
@@ -19,7 +24,13 @@ export const DropDownButtonPrimary = () => (
 export const DropDownButtonSecondary = () => (
   <Dropdown itemsList={itemsList}>Test Test dsfsdgs dsgdsgdsg</Dropdown>
 )
-
+export const DropDownButtonUp = () => (
+  <LargeDiv>
+    <Dropdown itemsList={itemsList} primary direction="up">
+      Test Test dsfsdgs dsgdsgdsg
+    </Dropdown>
+  </LargeDiv>
+)
 export const DropDownButtonPrimaryIcon = () => (
   <Dropdown icon="user" itemsList={itemsList} primary>
     Test

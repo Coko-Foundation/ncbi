@@ -1,3 +1,4 @@
+/* eslint-disable react/no-array-index-key */
 import React from 'react'
 import PropTypes, { object } from 'prop-types'
 import styled from 'styled-components'
@@ -23,34 +24,36 @@ const Element = styled.span`
 `
 const Right = styled.span`
   margin-left: auto;
+  display: inherit;
 `
 
 /**
  * A component that can acts as footer action bar for the  bulk actions.
  * Often useful in dashboards, but not limited to them.
  */
-const ActionBar = ({ listItems, rightListItems }) => (
+const ActionBar = ({ items, rightItems }) => (
   <Root>
     <Center>
       {' '}
-      {listItems.length > 0 && listItems.map(item => <Element>{item}</Element>)}
+      {items.length > 0 &&
+        items.map((item, key) => <Element key={key}>{item}</Element>)}
       <Right>
         {' '}
-        {rightListItems.length > 0 &&
-          rightListItems.map(item => <Element>{item}</Element>)}
+        {rightItems.length > 0 &&
+          rightItems.map((item, key) => <Element key={key}>{item}</Element>)}
       </Right>
     </Center>
   </Root>
 )
 
 ActionBar.propTypes = {
-  listItems: PropTypes.arrayOf(object),
-  rightListItems: PropTypes.arrayOf(object),
+  items: PropTypes.arrayOf(object),
+  rightItems: PropTypes.arrayOf(object),
 }
 
 ActionBar.defaultProps = {
-  listItems: [],
-  rightListItems: [],
+  items: [],
+  rightItems: [],
 }
 
 export default ActionBar

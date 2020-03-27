@@ -1,0 +1,55 @@
+extend type User {
+  givenName: String
+  surname: String
+  verified: Boolean
+  status: Boolean
+}
+
+input NcbiUserCreateInput {
+  username: String!
+  email: String!
+  password: String!
+  surname: String!
+  givenName: String!
+  organisations: [ID]!
+}
+
+input NcbiUserUpdateInput {
+  username: String
+  email: String
+  surname: String
+  givenName: String
+  teams: UpdateUserTeam
+}
+
+input UpdateUserTeam {
+  assign: [ID]
+  remove: [ID]
+  status: Boolean
+}
+
+type UserSearchInput {
+  metadata: MetadataOutput!
+  results: [User!]
+}
+
+input UpdatePasswordInput {
+  currentPassword: String!
+  newPassword: String!
+}
+
+input CreateTeamUserInput {
+  role: String!
+  userId: ID!
+}
+
+extend type Mutation {
+  findUser(search: String!, exclude: [ID]!): [User]!
+  createNcbiUser(input: NcbiUserCreateInput): User!
+  updateNcbiUser(id: ID, input: NcbiUserUpdateInput): User!
+  updatePassword(input: UpdatePasswordInput): ID!
+  verifyUsers(id: [ID!]!, organisationId: ID!): [User]
+  rejectUsers(id: [ID!]!, organisationId: ID!): [User]
+  changeStatusUser(id: [ID!]!, organisationId: ID!, status: Boolean!): [User]
+  assignUsersToTeam(id: [ID!]!, role: String!, organisationId: ID!): Team!
+}

@@ -2,7 +2,7 @@
 import React from 'react'
 import styled from 'styled-components'
 import PropTypes from 'prop-types'
-import { th } from '@pubsweet/ui-toolkit'
+// import { th } from '@pubsweet/ui-toolkit'
 import { Button, Icon } from '@pubsweet/ui'
 
 import { Modal, ModalBody, ModalHeader, ModalFooter } from '../index'
@@ -37,7 +37,7 @@ const Information = ({ title, description, hideModal, type }) => {
   return (
     <Modal role="dialog" width="500px">
       <ModalHeader hideModal={hideModal} />
-      <ModalBody>
+      <ModalBody type="small">
         <Center>
           <Icon color={color} size={6} title="Warning">
             alert-circle

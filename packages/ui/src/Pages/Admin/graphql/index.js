@@ -1,0 +1,169 @@
+/* eslint-disable sort-keys */
+import gql from 'graphql-tag'
+
+const CREATE_ORGANISATION = gql`
+  mutation($input: CreateOrganisationInput!) {
+    createOrganisation(input: $input) {
+      id
+      name
+      email
+      agreement
+    }
+  }
+`
+
+const UPDATE_ORGANISATION = gql`
+  mutation($input: [UpdateOrganisationInput]!) {
+    updateOrganisation(input: $input) {
+      id
+      name
+      email
+      agreement
+    }
+  }
+`
+
+const GET_ORGANISATION = gql`
+  query($id: ID!) {
+    getOrganisation(id: $id) {
+      id
+      name
+      email
+      agreement
+      teams {
+        id
+        role
+        name
+      }
+    }
+  }
+`
+
+const GET_ORGANISATIONS = gql`
+  query($input: SearchModelInput) {
+    getOrganisations(input: $input) {
+      metadata {
+        total
+        skip
+        take
+      }
+      results {
+        id
+        name
+        email
+        agreement
+      }
+    }
+  }
+`
+
+const DELETE_ORGANISATION = gql`
+  mutation($id: [ID]) {
+    deleteOrganisation(id: $id)
+  }
+`
+
+const GET_ORGANISATION_USERS = gql`
+  query($input: SearchModelInput, $id: ID!) {
+    getOrganisation(input: $input, id: $id) {
+      id
+      name
+      email
+      teams {
+        id
+        role
+      }
+      users {
+        metadata {
+          total
+          skip
+          take
+        }
+        results {
+          id
+          username
+          email
+          givenName
+          surname
+          status
+          verified
+          teams {
+            id
+            role
+            name
+          }
+        }
+      }
+    }
+  }
+`
+
+const CREATE_USER = gql`
+  mutation($input: NcbiUserCreateInput) {
+    createNcbiUser(input: $input) {
+      id
+      username
+      email
+      givenName
+      surname
+    }
+  }
+`
+
+const UPDATE_USER = gql`
+  mutation($id: ID, $input: NcbiUserUpdateInput) {
+    updateNcbiUser(id: $id, input: $input) {
+      id
+      username
+      email
+      givenName
+      surname
+    }
+  }
+`
+const VERIFY_USER = gql`
+  mutation($id: [ID!]!, $organisationId: ID!) {
+    verifyUsers(id: $id, organisationId: $organisationId) {
+      id
+      username
+      email
+      givenName
+      surname
+    }
+  }
+`
+
+const REJECT_USER = gql`
+  mutation($id: [ID!]!, $organisationId: ID!) {
+    rejectUsers(id: $id, organisationId: $organisationId) {
+      id
+      username
+      email
+      givenName
+      surname
+    }
+  }
+`
+
+const UPDATE_USER_TEAMS = gql`
+  mutation($id: [ID!]!, $organisationId: ID!, $role: String!) {
+    assignUsersToTeam(id: $id, organisationId: $organisationId, role: $role) {
+      name
+    }
+  }
+`
+
+export default {
+  CREATE_ORGANISATION,
+  GET_ORGANISATION,
+  GET_ORGANISATIONS,
+  UPDATE_ORGANISATION,
+  DELETE_ORGANISATION,
+
+  GET_ORGANISATION_USERS,
+  CREATE_USER,
+  UPDATE_USER,
+  VERIFY_USER,
+  REJECT_USER,
+  UPDATE_USER_TEAMS,
+}

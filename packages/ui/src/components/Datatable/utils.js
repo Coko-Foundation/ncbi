@@ -1,34 +1,40 @@
 /* eslint-disable react/prop-types */
-/* eslint-disable react/react-in-jsx-scope */
-import React from 'react'
+import * as predefined from './PredefinedColumns'
 
-import axios from 'axios'
-import { Icon } from '@pubsweet/ui'
-// eslint-disable-next-line import/prefer-default-export
-export const getRows = (page, filter = '', status = '') =>
-  axios.post('https://rickandmortyapi.com/graphql', {
-    operationName: null,
-    query: `{  characters(page: ${page}, filter: {gender: "${filter}", status : "${status}"}) {    info {      count      pages      next      prev    }    results {      id      name      gender      status    }  }}`,
-    startIndex: 1,
-    variables: {},
-  })
+export const calculateColumnProps = (state, setState, props) => {
+  const columnProps = {
+    dataKey: props.dataKey,
+    disableSort: props.disableSort,
+    key: props.dataKey,
+    label: props.label,
+    width: props.width || 'auto',
+  }
+  if (props.headerRowRenderer) {
+    const headerRowRenderer = predefined.default.headers[
+      props.headerRowRenderer
+    ]
+      ? predefined.default.headers[props.headerRowRenderer]
+      : props.headerRowRenderer
 
-export const CountCell = ({ cellData }) => (
-  <div>
-    <Icon color="green" name="mail">
-      user
-    </Icon>
-    {cellData}
-  </div>
-)
+    columnProps.headerRowRenderer = headerRowRenderer(state, setState, props)
+  }
 
-export const Actions = ({ cellData }) => (
-  <div>
-    <Icon color="grey" name="edit" recordId={cellData}>
-      edit
-    </Icon>
-    <Icon color="grey" name="delete" recordId={cellData}>
-      trash
-    </Icon>
-  </div>
-)
+  if (props.headerRenderer) {
+    const headerRenderer = predefined.default.headers[props.headerRenderer]
+      ? predefined.default.headers[props.headerRenderer]
+      : props.headerRenderer
+    columnProps.headerRenderer = headerRenderer(state, setState, props)
+  }
+
+  if (props.cellRenderer) {
+    const cellRenderer = predefined.default.cells[props.cellRenderer]
+      ? predefined.default.cells[props.cellRenderer]
+      : props.cellRenderer
+    columnProps.cellRenderer = cellRenderer(state, setState, props)
+  }
+
+  return columnProps
+}
+
+export const calculatePages = (totalRecords, recordsPerPage) =>
+  Math.ceil(totalRecords / recordsPerPage)

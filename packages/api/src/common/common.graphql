@@ -13,6 +13,19 @@ input SearchCriteria {
   operator: OperatorInput!
 }
 
+type MetadataOutput {
+  total: String!
+  skip: String!
+  take: String!
+}
+
+input SearchModelInput {
+  skip: ID!
+  take: ID!
+  search: SearchInput
+  sort: SortInput
+}
+
 input OperatorInput {
   ne: String
   eq: String
@@ -23,10 +36,4 @@ input OperatorInput {
   contains: String
   notContains: String
   beginsWith: String
-}
-
-type MetadataOutput {
-  total: String!
-  skip: String!
-  take: String!
 }

@@ -14,7 +14,6 @@ const activeTab = css`
 `
 
 const Tab = css`
-  color: red;
   border-color: ${th('colorPrimary')};
   border-right: 0;
   border-top: 0;
@@ -31,11 +30,20 @@ const Tab = css`
 `
 
 const Button = css`
-  ${cokoTheme.cssOverrides.ui.Button};
-
+  color: red;
+  background: red;
   /* stylelint-disable-next-line order/properties-alphabetical-order */
   cursor: pointer;
   line-height: calc(${th('gridUnit')} * 3);
+  ${cokoTheme.cssOverrides.ui.Button};
+`
+
+const Options = css`
+  position: absolute;
+  bottom: 45px;
+  left: 0;
+  right: 0;
+  background: red;
 `
 
 const edits = {
@@ -43,6 +51,9 @@ const edits = {
     ui: {
       Button,
       Tab,
+      Menu: {
+        Options,
+      },
     },
   },
 }

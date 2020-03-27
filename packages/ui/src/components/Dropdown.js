@@ -46,7 +46,8 @@ const DropdownMenu = styled.ul`
   margin: calc(${th('gridUnit')} / 4) 0 0 0;
   padding: 0;
   position: absolute;
-  top: 100%;
+  top: ${props => (props.direction === 'down' ? '100%' : '-')};
+  bottom: ${props => (props.direction === 'down' ? '-' : '100%')};
   width: 100%;
   z-index: 9;
 
@@ -69,7 +70,14 @@ const Item = styled.li`
   ${override('ui.Dropdown.MenuItem')}
 `
 
-const Dropdown = ({ children, icon, iconPosition, itemsList, primary }) => {
+const Dropdown = ({
+  children,
+  direction,
+  icon,
+  iconPosition,
+  itemsList,
+  primary,
+}) => {
   const [menuIsOpen, setMenuIsOpen] = useState(false)
 
   return (
@@ -107,7 +115,7 @@ const Dropdown = ({ children, icon, iconPosition, itemsList, primary }) => {
           {!menuIsOpen ? 'chevron-down' : 'chevron-up'}
         </ChevronIcon>
       </DropdownTitle>
-      <DropdownMenu menuIsOpen={menuIsOpen}>
+      <DropdownMenu menuIsOpen={menuIsOpen} direction={direction}>
         {itemsList.map(item => (
           <Item
             key={item.id}
@@ -129,6 +137,9 @@ const Dropdown = ({ children, icon, iconPosition, itemsList, primary }) => {
 Dropdown.propTypes = {
   /** Content of the button of the dropdown */
   children: PropTypes.string.isRequired,
+
+  /** Dropdow direction */
+  direction: PropTypes.oneOf(['up', 'down']),
   /** Icon name (An icon name, from the Feather icon set.) */
   icon: PropTypes.string,
   /** Icon Position (Defines the position of the icon (if is is at the start of the button , or at the end)) */
@@ -153,6 +164,7 @@ Dropdown.propTypes = {
 }
 
 Dropdown.defaultProps = {
+  direction: 'down',
   icon: null,
   iconPosition: 'start',
   itemsList: [],

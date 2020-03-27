@@ -1,93 +1,18 @@
-/* eslint-disable no-unused-vars */
-/* eslint-disable no-param-reassign */
 /* eslint-disable jsx-a11y/label-has-for */
 import React, { Component } from 'react'
 import { Column, InfiniteLoader, SortDirection } from 'react-virtualized'
-import {
-  Checkbox as UICheckbox,
-  Icon as UIIcon,
-  IconButton,
-} from '@pubsweet/ui'
 import _ from 'lodash'
-import PropTypes, { object } from 'prop-types'
-
-import { useModal } from '@pubsweet/ui/src/molecules/modal'
-import styled from 'styled-components'
 import VirtualizedTable from './VirtualizedTable'
 import Paginator from './Paginator'
-import { getRows } from './utils'
-import { ActionBar, Confirm, Information } from '../../../components'
+import { getRows, CountCell } from './utils'
 
-const Root = styled.div`
-  display: flex;
-  flex-direction: column;
-`
-
-const Checkbox = styled(UICheckbox)`
-  padding-left: 1px;
-`
-const CheckboxHead = styled.div`
-  padding-bottom: 7px;
-`
-
-// eslint-disable-next-line react/prop-types
-const DeleteInformation = ({ hideModal }) => (
-  <Information
-    hideModal={hideModal}
-    title="Select at least one record to delete "
-    type="warning"
-  />
-)
-
-// eslint-disable-next-line react/prop-types
-const DeleteConfirmation = ({ hideModal }) => {
-  const customLogic = () => {
-    hideModal()
-  }
-  return (
-    <Confirm
-      confirmAction={customLogic}
-      description="This action can't be reversed"
-      hideModal={hideModal}
-      title="Are you sure you want to delete these organizations? "
-    />
-  )
-}
-
-const DeleteIcon = ({ data }) => {
-  const ctx = useModal({ component: DeleteConfirmation })
-  const ctxInfo = useModal({ component: DeleteInformation })
-
-  return (
-    <IconButton
-      color="#fff"
-      icon="trash"
-      onClick={e => {
-        data.filter(x => x.checked).length
-          ? ctx.showModal(e)
-          : ctxInfo.showModal(e)
-      }}
-      primary
-    />
-  )
-}
-
-DeleteIcon.propTypes = {
-  data: PropTypes.arrayOf(object),
-}
-
-DeleteIcon.defaultProps = {
-  data: [],
-}
-
-class OrganizationTable extends Component {
+class Datatable extends Component {
   constructor(props) {
     super(props)
     const sortBy = 'name'
     const sortDirection = SortDirection.ASC
 
     this.state = {
-      checkAll: false,
       count: 0,
       filterGenderValue: '',
       filterStatusValue: '',
@@ -122,15 +47,9 @@ class OrganizationTable extends Component {
       this.state.filterGenderValue,
       this.state.filterStatusValue,
     )
-
-    const data = res.data.data.characters.results.map(obj => {
-      obj.checked = this.state.checkAll
-      return obj
-    })
-
     this.setState(() => ({
       count: res.data.data.characters.info.count,
-      loadedData: data,
+      loadedData: res.data.data.characters.results,
       page,
       pages: res.data.data.characters.info.pages,
     }))
@@ -140,14 +59,9 @@ class OrganizationTable extends Component {
     this.setState({ filterGenderValue: event.target.value })
 
     getRows(0, event.target.value, this.state.filterStatusValue).then(res => {
-      const data = res.data.data.characters.results.map(obj => {
-        obj.checked = this.state.checkAll
-        return obj
-      })
-
       this.setState({
         count: res.data.data.characters.info.count,
-        loadedData: data,
+        loadedData: res.data.data.characters.results,
         pages: res.data.data.characters.info.pages,
       })
     })
@@ -157,14 +71,9 @@ class OrganizationTable extends Component {
     this.setState({ filterStatusValue: event.target.value })
 
     getRows(0, this.state.filterGenderValue, event.target.value).then(res => {
-      const data = res.data.data.characters.results.map(obj => {
-        obj.checked = this.state.checkAll
-        return obj
-      })
-
       this.setState({
         count: res.data.data.characters.info.count,
-        loadedData: data,
+        loadedData: res.data.data.characters.results,
         pages: res.data.data.characters.info.pages,
       })
     })
@@ -178,6 +87,13 @@ class OrganizationTable extends Component {
     return newList
   }
 
+  // todo : refactor dublicate call this function insted of inline call
+  _sort = ({ sortBy, sortDirection }) => {
+    const { loadedData } = this.state
+    const sortedRows = this.sortList({ loadedData, sortBy, sortDirection })
+    this.setState({ loadedData: sortedRows, sortBy, sortDirection })
+  }
+
   loadMoreRows = ({ startIndex, stopIndex }) => {
     const newPage = Math.ceil(stopIndex / this.state.perPage)
 
@@ -186,59 +102,46 @@ class OrganizationTable extends Component {
       this.state.filterGenderValue,
       this.state.filterStatusValue,
     ).then(res => {
-      const data = res.data.data.characters.results.map(obj => {
-        obj.checked = this.state.checkAll
-        return obj
-      })
-
       this.setState(prevstate => ({
         count: res.data.data.characters.info.count,
-        loadedData: this.state.loadedData.concat(data),
+        loadedData: this.state.loadedData.concat(
+          res.data.data.characters.results,
+        ),
         page: newPage,
         pages: res.data.data.characters.info.pages,
       }))
     })
   }
 
-  headerRendererGender = () => <input placeholder=" Search" type="text" />
-
-  headerRendererCheck = () => (
-    <CheckboxHead>
-      <Checkbox
-        checkAll="true"
-        checked={this.state.checkAll || false}
-        name="checkbox"
-        onChange={event => {
-          const data = this.state.loadedData.map(obj => {
-            // eslint-disable-next-line no-param-reassign
-            obj.checked = event.target.checked
-            return obj
-          })
-
-          return this.setState({
-            checkAll: event.target.checked,
-            loadedData: data,
-          })
-        }}
-      />
-    </CheckboxHead>
+  headerRendererGender = () => (
+    <>
+      <label>Gender: </label>
+      <select
+        name="gender"
+        onChange={this.handleChange}
+        // value={this.state.filterGenderValue}
+      >
+        <option value="" />
+        <option value="Male">Male</option>
+        <option value="Female">Female</option>
+      </select>
+    </>
   )
 
-  cellRendererCheck = ({ cellData }) => {
-    const index = this.state.loadedData.findIndex(item => item.id === cellData)
-    return (
-      <Checkbox
-        checked={this.state.loadedData[index].checked || false}
-        name="checkbox"
-        onChange={event => {
-          const prevState = this.state.loadedData
-          prevState[index].checked = event.target.checked
-          return this.setState({ loadedData: prevState })
-        }}
-        recodId={cellData}
-      />
-    )
-  }
+  headerRendererStatus = () => (
+    <>
+      <label>Status: </label>
+      <select
+        name="status"
+        onChange={this.handleChangeStatus}
+        value={this.state.filterStatusValue}
+      >
+        <option value="" />
+        <option value="Alive">Alive</option>
+        <option value="Dead">Dead</option>
+      </select>
+    </>
+  )
 
   render() {
     const {
@@ -251,12 +154,17 @@ class OrganizationTable extends Component {
     } = this.state
 
     const headerHeight = 40
-    const rowHeight = 40
+    const rowHeight = 30
     const height = rowHeight * perPage + headerHeight - 5 * rowHeight
-    const itemsList = [<DeleteIcon data={this.state.loadedData} />]
 
     return (
-      <Root>
+      <>
+        <Paginator
+          currentPage={page}
+          onPageChange={this.handlePageChange}
+          pageCount={pages}
+          showStart
+        />
         <InfiniteLoader
           isRowLoaded={({ index }) => !!this.state.loadedData[index]}
           loadMoreRows={({ startIndex, stopIndex }) => {
@@ -292,42 +200,30 @@ class OrganizationTable extends Component {
               sortBy={sortBy}
               sortDirection={sortDirection}
             >
+              <Column dataKey="id" disableSort label="Id" width={100} />
+              <Column dataKey="name" label="Name" width={250} />
               <Column
-                cellRenderer={this.cellRendererCheck}
-                dataKey="id"
+                cellRenderer={CountCell}
+                dataKey="gender"
                 disableSort
-                headerRenderer={this.headerRendererCheck}
-                headerRowRenderer={this.headerRendererCheck}
-                width={100}
+                headerRenderer={this.headerRendererGender}
+                headerRowRenderer={this.headerRowRenderer}
+                label="Gender"
+                width={250}
               />
-
               <Column
-                dataKey="id"
+                dataKey="status"
                 disableSort
-                label="Organization"
-                width={300}
-              />
-              <Column dataKey="name" label="Email" width={250} />
-              <Column
-                dataKey="name"
-                disableSort
-                label="Org Admins"
+                headerRenderer={this.headerRendererStatus}
+                label="Status"
                 width={250}
               />
             </VirtualizedTable>
           )}
         </InfiniteLoader>
-        <Paginator
-          currentPage={page}
-          onPageChange={this.handlePageChange}
-          pageCount={pages}
-          showStart
-        />
-
-        <ActionBar rightListItems={itemsList} />
-      </Root>
+      </>
     )
   }
 }
 
-export default OrganizationTable
+export default Datatable

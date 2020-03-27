@@ -3,13 +3,8 @@ import { Table, AutoSizer } from 'react-virtualized'
 import styled from 'styled-components'
 import 'react-virtualized/styles.css'
 
-import { th } from '@pubsweet/ui-toolkit'
-
 const TableWrapper = styled.div`
   .ReactVirtualized__Table {
-    background-color: ${th('colorBackground')};
-    color: ${th('colorText')};
-    font-family: ${th('fontReading')};
   }
 
   .ReactVirtualized__Table__Grid {
@@ -17,8 +12,7 @@ const TableWrapper = styled.div`
   }
 
   .ReactVirtualized__Table__headerColumn {
-    border-bottom: 2px solid #eee;
-    margin-right: 0;
+    /* color: red; */
   }
 
   .ReactVirtualized__Table__headerRow {
@@ -30,7 +24,9 @@ const TableWrapper = styled.div`
   }
 
   .ReactVirtualized__Table__rowColumn {
+    justify-content: left;
   }
+
   .ReactVirtualized__Table__sortableHeaderColumn {
   }
 

@@ -1,80 +1,54 @@
+/* eslint-disable no-debugger */
 /* eslint-disable react/prop-types */
 import React, { useContext, useState } from 'react'
 import styled from 'styled-components'
 import { useApolloClient } from '@apollo/react-hooks'
 
-import { useModal, ModalProvider } from '@pubsweet/ui/src/molecules/modal'
-import { AppBar, Action, Button, IconButton } from '@pubsweet/ui'
-import {
-  Modal,
-  ModalBody,
-  ModalFooter,
-  ModalHeader,
-} from '../../../ui/src/components'
+import { ModalProvider } from '@pubsweet/ui/src/molecules/modal'
+import { Action, AppBar } from '@pubsweet/ui'
 
 import CurrentUserContext, { CurrentUserProvider } from '../userContext'
+import { MenuProvider } from '../menuContext'
 
 const Root = styled.div``
 
 const MainPage = styled.div`
   margin-top: 20px;
 `
+const ActionUI = styled(Action)`
+  float: right;
+  text-align: right;
+`
 
 const localStorage = window.localStorage || undefined
 
-// eslint-disable-next-line react/prop-types
-const HooksComponent = ({ hideModal }) => {
-  const customLogic = () => {
-    hideModal()
-  }
-
-  return (
-    <Modal role="dialog">
-      <ModalHeader hideModal={hideModal}>New Organization</ModalHeader>
-      <ModalBody>
-        <input />
-      </ModalBody>
-      <ModalFooter>
-        <Button onClick={customLogic} primary>
-          Save
-        </Button>
-      </ModalFooter>
-    </Modal>
-  )
-}
-
-const NewOrg = () => {
-  const ctx = useModal({ component: HooksComponent })
-  return (
-    <IconButton
-      icon="plus"
-      onClick={e => {
-        ctx.showModal(e)
-      }}
-      primary
-    >
-      New Organization
-    </IconButton>
-  )
-}
-
 const App = ({ children }) => {
   const [currentUser, setCurrentUser] = useState(null)
-
+  const [menu, setMenu] = useState({
+    menu: {
+      global: [
+        <ActionUI to="/admin/organisation">Organization</ActionUI>,
+        <Action to="/admin/users">Users</Action>,
+      ],
+      page: [],
+    },
+  })
   return (
     <ModalProvider>
       <Root>
         <CurrentUserProvider value={{ currentUser, setCurrentUser }}>
           {' '}
-          <Navigation />
-          <MainPage>{children}</MainPage>
+          <MenuProvider value={{ menu, setMenu }}>
+            <Navigation menu={menu} />
+            <MainPage>{children}</MainPage>
+          </MenuProvider>
         </CurrentUserProvider>
       </Root>
     </ModalProvider>
   )
 }
 
-const Navigation = () => {
+const Navigation = ({ menu }) => {
   const client = useApolloClient()
   const { currentUser } = useContext(CurrentUserContext)
 
@@ -83,17 +57,11 @@ const Navigation = () => {
     client.cache.reset()
     window.location.reload()
   }
-  const navlinks = currentUser
-    ? [
-        <Action to="/admin/home">Admin</Action>,
-        <Action to="/admin/organization">Organization</Action>,
-      ]
-    : []
 
   return (
     <AppBar
       brand="NCBI"
-      navLinkComponents={navlinks}
+      navLinkComponents={menu.menu.global.concat(menu.menu.page)}
       onLogoutClick={() => logoutUser(client)}
       user={currentUser}
     />

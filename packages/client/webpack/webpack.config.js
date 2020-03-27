@@ -49,13 +49,13 @@ module.exports = webpackEnv => {
       path: contentBase,
       publicPath: '/',
       filename: isEnvProduction
-        ? 'js/[name].[contenthash:8].js'
+        ? 'js/[name].[hash:8].js'
         : isEnvDevelopment && 'js/bundle.js',
       // TODO: remove this when upgrading to webpack 5
       futureEmitAssets: true,
       // There are also additional JS chunk files if you use code splitting.
       chunkFilename: isEnvProduction
-        ? 'js/[name].[contenthash:8].chunk.js'
+        ? 'js/[name].[hash:8].chunk.js'
         : isEnvDevelopment && 'js/[name].chunk.js',
     },
     module: {
