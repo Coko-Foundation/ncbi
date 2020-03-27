@@ -5,6 +5,7 @@
 import React, { useState } from 'react'
 import styled from 'styled-components'
 import { th } from '@pubsweet/ui-toolkit'
+import { Icon } from '@pubsweet/ui'
 import { v4 as uuidv4 } from 'uuid'
 import query from '../graphql'
 import { Table } from '../../../components/Datatable'
@@ -30,11 +31,14 @@ const Link = styled.a`
   text-decoration: none;
 `
 
+const RoundIcon = styled(Icon)`
+  border-radius: 50%;
+  background: ${props => props.background};
+`
+
 const UsersPage = ({ organisationId, teams }) => {
   const [selectedRows, setSelectedRows] = useState([])
   const [uuid, refetchData] = useState(uuidv4())
-
-  // console.log('--userspage--', teams)
 
   const rowsSelection = item => {
     if (item === true) {
@@ -91,29 +95,55 @@ const UsersPage = ({ organisationId, teams }) => {
       label: 'E-mail',
     },
     {
-      // cellRenderer: () => ({ cellData, rowData }) =>
-      //   cellData ? 'Accepted' : 'Pending',
-      dataKey: 'status',
-      disableSort: true,
-      label: 'Accepted',
-    },
-    {
       cellRenderer: () => ({ cellData }) =>
         cellData
-          .filter(cell => cell.role !== 'user')
-          .map(item => `${item.name}, `)
+          .filter(
+            cell => cell.role !== 'user' && cell.role !== 'adminOrganisation',
+          )
+          .map(item => `${item.name}`)
           .join(', '),
       dataKey: 'teams',
       disableSort: true,
-      label: 'Teams',
+      label: 'Team',
+    },
+    {
+      cellRenderer: () => ({ cellData, rowData }) => {
+        return cellData.filter(cell => cell.role === 'adminOrganisation')
+          .length ? (
+          <RoundIcon
+            background="#66CC99"
+            color="#fff"
+            title="Organisation Admin"
+          >
+            check
+          </RoundIcon>
+        ) : (
+          ''
+        )
+      },
+      dataKey: 'teams',
+      disableSort: true,
+      label: 'Admin',
+    },
+    {
+      cellRenderer: () => ({ cellData, rowData }) =>
+        cellData ? (
+          <RoundIcon background="#686868" color="#fff" title="Accepted">
+            check
+          </RoundIcon>
+        ) : (
+          <RoundIcon background="#ED9732" color="#fff" title="Pending">
+            minus
+          </RoundIcon>
+        ),
+      dataKey: 'verified',
+      disableSort: true,
+      label: 'Accept',
     },
   ]
 
   return (
     <Root>
-      {/* <Wrapper>
-        <UsersModal editMode refetchData={refetchData} />
-      </Wrapper> */}
       <Table
         columns={columns}
         key={`refetch-data-${uuid}`}
@@ -136,7 +166,7 @@ const UsersPage = ({ organisationId, teams }) => {
             organisationId={organisationId}
             refetchData={refetchData}
             selectedRows={selectedRows}
-            teams={[]}
+            teams={teams}
           />,
           <UpdateUsersBulk
             organisationId={organisationId}
