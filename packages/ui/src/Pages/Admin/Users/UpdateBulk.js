@@ -1,3 +1,4 @@
+/* eslint-disable object-shorthand */
 /* eslint-disable sort-keys */
 /* eslint-disable react/prop-types */
 import React, { useState } from 'react'
@@ -51,12 +52,10 @@ export default ({ refetchData, organisationId, selectedRows = [] }) => {
       {selectedRows.length ? (
         <UpdateConfirmation
           confirmAction={() => {
-            console.log(userQuery)
             userQuery === 'accept'
               ? verify({
                   variables: {
                     id: selectedRows,
-                    // eslint-disable-next-line object-shorthand
                     organisationId: organisationId,
                   },
                 }).then(() => {
@@ -66,7 +65,6 @@ export default ({ refetchData, organisationId, selectedRows = [] }) => {
               : reject({
                   variables: {
                     id: selectedRows,
-                    // eslint-disable-next-line object-shorthand
                     organisationId: organisationId,
                   },
                 }).then(() => {
