@@ -1,7 +1,7 @@
 /* eslint-disable no-debugger */
 /* eslint-disable prettier/prettier */
 /* eslint-disable react/prop-types */
-import React, { useState } from 'react'
+import React, { useState, useRef } from 'react'
 import { useMutation } from '@apollo/react-hooks'
 import styled from 'styled-components'
 import { v4 as uuidv4 } from 'uuid'
@@ -36,21 +36,20 @@ const Title = styled.span`
   font-weight: bold;
 `
 
+const strToBool = s => {
+  const regex = /^\s*(true|1|on)\s*$/i
+  return regex.test(s)
+}
+
 export default ({ editMode, refetchData, cellData, rowData, teams }) => {
   const [modalIsOpen, setIsOpen] = useState(false)
-  const [validationAction, setValidationAction] = useState()
+  const modalRef = useRef(null)
 
   const [updateNcbiUser] = useMutation(query.UPDATE_USER, {
     onCompleted: () => {
       refetchData(uuidv4())
     },
   })
-
-  const setValidationActionWrapper = action => {
-    if (!validationAction) {
-      setValidationAction(() => () => action())
-    }
-  }
 
   return (
     <>
@@ -67,20 +66,22 @@ export default ({ editMode, refetchData, cellData, rowData, teams }) => {
             {editMode ? 'Edit User ' : 'Add User'}
           </ModalHeader>
           <ModalBody>
-            <UserForm
-              setValidationAction={setValidationActionWrapper}
-              submitFn={values => {
-                updateNcbiUser({ variables: { id: rowData.id, input: values } })
-              }}
-              teams={teams}
-              values={rowData}
-            />
+            <UserForm formikFormRef={modalRef} teams={teams} values={rowData} />
           </ModalBody>
           <ModalFooter>
             <Button
               onClick={() => {
-                validationAction()
-                setIsOpen(false)
+                const data = modalRef.current.triggerSave()
+                if (data) {
+                  const { allTeams, ...savingValues } = data
+                  savingValues.teams.status = strToBool(
+                    savingValues.teams.status,
+                  )
+                  updateNcbiUser({
+                    variables: { id: rowData.id, input: savingValues },
+                  })
+                  setIsOpen(false)
+                }
               }}
               primary
             >

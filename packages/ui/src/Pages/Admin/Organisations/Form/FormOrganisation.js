@@ -3,7 +3,7 @@
 /* eslint-disable react/jsx-sort-props */
 /* eslint-disable no-unused-expressions */
 /* eslint-disable jsx-a11y/label-has-for */
-import React, { useEffect } from 'react'
+import React, { useImperativeHandle } from 'react'
 import { withFormik, Form, Field, ErrorMessage } from 'formik'
 import { ErrorText, TextField } from '@pubsweet/ui'
 import styled from 'styled-components'
@@ -22,7 +22,11 @@ const UiField = styled(Field)`
   width: 90%;
   margin-bottom: 15px;
 `
-const ToggleComponent = ({ field, form: { setFieldValue }, ...props }) => (
+const ToggleComponent = ({
+  field,
+  form: { setFieldValue, ...rest },
+  ...props
+}) => (
   <Toggle
     label="Pending"
     labelChecked="Signed"
@@ -46,11 +50,20 @@ const Basic = ({
   editForm,
   editMode,
   values,
+  isValid,
+  validateForm,
+  ...props
 }) => {
-  useEffect(() => {
-    setValidationAction(submitForm)
-  })
-  console.log(values, 'from')
+  useImperativeHandle(props.formikFormRef, () => ({
+    triggerSave: () => {
+      if (isValid) {
+        submitForm()
+        return values
+      }
+      return false
+    },
+  }))
+
   return (
     <div>
       <Form onSubmit={handleSubmit}>
@@ -112,8 +125,8 @@ const Basic = ({
 }
 
 const FormOrganisation = withFormik({
-  handleSubmit: (values, { setSubmitting, props: { submitFn }, resetForm }) => {
-    submitFn(values)
+  enableReinitialize: true,
+  handleSubmit: (values, { setSubmitting }) => {
     setSubmitting(false)
   },
   mapPropsToValues: ({ values }) => ({

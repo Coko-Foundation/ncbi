@@ -6,7 +6,7 @@
 /* eslint-disable react/jsx-sort-props */
 /* eslint-disable no-unused-expressions */
 /* eslint-disable jsx-a11y/label-has-for */
-import React, { useEffect } from 'react'
+import React, { useImperativeHandle } from 'react'
 import { withFormik, Form, Field, ErrorMessage } from 'formik'
 import { ErrorText, TextField, Menu as UiMenu } from '@pubsweet/ui'
 import styled from 'styled-components'
@@ -29,25 +29,15 @@ const UiField = styled(Field)`
   margin-bottom: 15px;
 `
 
-const strToBool = s => {
-  const regex = /^\s*(true|1|on)\s*$/i
-  return regex.test(s)
-}
-
 const TextFieldComponent = ({ field, form, ...props }) => (
   <TextField {...field} {...props} />
 )
 
-const MenuComponent = ({
-  field,
-  form: { setFieldValue, values },
-  ...props
-}) => (
+const MenuComponent = ({ field, form: { setFieldValue }, ...props }) => (
   <Menu
     {...field}
     {...props}
     onChange={value => {
-      console.log(value)
       setFieldValue('teams.status', value)
     }}
   />
@@ -86,16 +76,22 @@ const ToggleTeam = ({
 )
 
 const Basic = ({
-  setValidationAction,
   submitForm,
   handleSubmit,
-  handleChange,
+  formikFormRef,
   values,
   errors,
+  isValid,
 }) => {
-  useEffect(() => {
-    setValidationAction(submitForm)
-  })
+  useImperativeHandle(formikFormRef, () => ({
+    triggerSave: () => {
+      if (isValid) {
+        submitForm()
+        return values
+      }
+      return false
+    },
+  }))
 
   return (
     <div>
@@ -174,12 +170,7 @@ const Basic = ({
 }
 
 const UserForm = withFormik({
-  handleSubmit: (
-    { allTeams, ...savingValues },
-    { setSubmitting, props: { submitFn } },
-  ) => {
-    savingValues.teams.status = strToBool(savingValues.teams.status)
-    submitFn(savingValues)
+  handleSubmit: (values, { setSubmitting }) => {
     setSubmitting(false)
   },
   mapPropsToValues: ({ values, teams }) => {
