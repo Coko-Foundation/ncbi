@@ -144,6 +144,14 @@ const REJECT_USER = gql`
   }
 `
 
+const UPDATE_USER_TEAMS = gql`
+  mutation($id: [ID!]!, $organisationId: ID!, $role: String!) {
+    assignUsersToTeam(id: $id, organisationId: $organisationId, role: $role) {
+      name
+    }
+  }
+`
+
 export default {
   CREATE_ORGANISATION,
   GET_ORGANISATION,
@@ -156,4 +164,5 @@ export default {
   UPDATE_USER,
   VERIFY_USER,
   REJECT_USER,
+  UPDATE_USER_TEAMS,
 }

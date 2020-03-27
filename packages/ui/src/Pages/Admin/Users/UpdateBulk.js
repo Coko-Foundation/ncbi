@@ -28,7 +28,7 @@ export default ({ refetchData, organisationId, selectedRows = [] }) => {
       title: 'Accept',
       value: true,
       onClick: e => {
-        setQuery('verify')
+        setQuery('accept')
         setIsOpen(true)
       },
     },
@@ -52,7 +52,7 @@ export default ({ refetchData, organisationId, selectedRows = [] }) => {
         <UpdateConfirmation
           confirmAction={() => {
             console.log(userQuery)
-            userQuery === 'verify'
+            userQuery === 'accept'
               ? verify({
                   variables: {
                     id: selectedRows,
@@ -76,7 +76,7 @@ export default ({ refetchData, organisationId, selectedRows = [] }) => {
           }}
           modalIsOpen={modalIsOpen}
           setIsOpen={setIsOpen}
-          title="Are you sure you want to update these users? "
+          title={`Are you sure you want to ${userQuery} these users? `}
         />
       ) : (
         <SelectInformation modalIsOpen={modalIsOpen} setIsOpen={setIsOpen} />

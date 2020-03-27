@@ -101,7 +101,8 @@ const UsersPage = ({ organisationId, teams }) => {
       cellRenderer: () => ({ cellData }) =>
         cellData
           .filter(cell => cell.role !== 'user')
-          .map(item => `${item.name}, `),
+          .map(item => `${item.name}, `)
+          .join(', '),
       dataKey: 'teams',
       disableSort: true,
       label: 'Teams',
@@ -131,6 +132,7 @@ const UsersPage = ({ organisationId, teams }) => {
       <ActionBar
         rightItems={[
           <UpdateTeamsBulk
+            organisation={organisationId}
             organisationId={organisationId}
             refetchData={refetchData}
             selectedRows={selectedRows}
