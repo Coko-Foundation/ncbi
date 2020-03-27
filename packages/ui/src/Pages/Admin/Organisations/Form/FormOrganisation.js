@@ -28,7 +28,6 @@ const ToggleComponent = ({ field, form: { setFieldValue }, ...props }) => (
     labelChecked="Signed"
     field={field}
     onClick={value => {
-      console.log(value)
       setFieldValue('agreement', value)
     }}
     {...props}

@@ -86,6 +86,7 @@ const GET_ORGANISATION_USERS = gql`
           givenName
           surname
           status
+          verified
           teams {
             id
             role
