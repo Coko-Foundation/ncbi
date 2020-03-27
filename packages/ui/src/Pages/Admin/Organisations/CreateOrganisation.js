@@ -1,7 +1,7 @@
 /* eslint-disable no-debugger */
 /* eslint-disable prettier/prettier */
 /* eslint-disable react/prop-types */
-import React, { useState } from 'react'
+import React, { useState, useRef } from 'react'
 import { useMutation } from '@apollo/react-hooks'
 import styled from 'styled-components'
 import { v4 as uuidv4 } from 'uuid'
@@ -49,18 +49,12 @@ const StyledModal = styled(Modal)`
 
 export default ({ refetchData }) => {
   const [modalIsOpen, setIsOpen] = useState(false)
-  const [validationAction, setValidationAction] = useState()
+  const modalRef = useRef(null)
   const [createOrg] = useMutation(query.CREATE_ORGANISATION, {
     onCompleted: () => {
       refetchData(uuidv4())
     },
   })
-
-  const setValidationActionWrapper = action => {
-    if (!validationAction) {
-      setValidationAction(() => () => action())
-    }
-  }
 
   return (
     <>
@@ -78,20 +72,16 @@ export default ({ refetchData }) => {
             New Organization
           </ModalHeader>
           <ModalBody>
-            <FormOrganisation
-              setValidationAction={setValidationActionWrapper}
-              submitFn={values => {
-                createOrg({ variables: { input: values } })
-                setIsOpen(false)
-              }}
-              values={{ email: '', name: '' }}
-            />
+            <FormOrganisation formikFormRef={modalRef} />
           </ModalBody>
           <ModalFooter>
             <Button
               onClick={() => {
-                validationAction()
-                // setIsOpen(false)
+                const data = modalRef.current.triggerSave()
+                if (data) {
+                  createOrg({ variables: { input: data } })
+                  setIsOpen(false)
+                }
               }}
               primary
             >
