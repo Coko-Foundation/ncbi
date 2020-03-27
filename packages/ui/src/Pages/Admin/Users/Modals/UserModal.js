@@ -51,7 +51,7 @@ export default ({ editMode, refetchData, cellData, rowData, teams }) => {
       setValidationAction(() => () => action())
     }
   }
-  console.log(teams, '54444444')
+
   return (
     <>
       <Title

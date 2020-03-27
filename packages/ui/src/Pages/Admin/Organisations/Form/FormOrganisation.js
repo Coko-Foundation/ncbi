@@ -22,8 +22,16 @@ const UiField = styled(Field)`
   width: 90%;
   margin-bottom: 15px;
 `
-const ToggleComponent = ({ field, ...props }) => (
-  <Toggle label="Pending" labelChecked="Signed" field={field} {...props} />
+const ToggleComponent = ({ field, form: { setFieldValue }, ...props }) => (
+  <Toggle
+    label="Pending"
+    labelChecked="Signed"
+    field={field}
+    onClick={value => {
+      setFieldValue('agreement', value)
+    }}
+    {...props}
+  />
 )
 
 const TextFieldComponent = ({ field, form, ...props }) => (
@@ -37,11 +45,12 @@ const Basic = ({
   errors,
   editForm,
   editMode,
+  values,
 }) => {
   useEffect(() => {
     setValidationAction(submitForm)
   })
-
+  console.log(values, 'from')
   return (
     <div>
       <Form onSubmit={handleSubmit}>
@@ -93,6 +102,7 @@ const Basic = ({
               name="agreement"
               disabled={editMode}
               component={ToggleComponent}
+              value={values.agreement}
             />
           </Column>
         </Wraper>
@@ -102,26 +112,15 @@ const Basic = ({
 }
 
 const FormOrganisation = withFormik({
-  handleSubmit: (values, { setSubmitting, props: { submitFn } }) => {
+  handleSubmit: (values, { setSubmitting, props: { submitFn }, resetForm }) => {
     submitFn(values)
     setSubmitting(false)
   },
-
-  mapPropsToValues: props => {
-    let values = {}
-    if (props.values) {
-      // eslint-disable-next-line prefer-destructuring
-      values = props.values
-    } else {
-      values = {}
-    }
-
-    return {
-      agreement: values.agreement || false,
-      email: values.email || '',
-      name: values.name || '',
-    }
-  },
+  mapPropsToValues: ({ values }) => ({
+    agreement: (values || {}).agreement || false,
+    email: (values || {}).email || '',
+    name: (values || {}).name || '',
+  }),
 
   validate: values => {
     const errors = {}

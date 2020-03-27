@@ -47,9 +47,11 @@ class OrganisationService {
         user.verified = true
         user.status = status === 'enabled'
       }
+
+      user.teams = (user.teams || []).filter(team => team.role !== 'user')
       return user
     })
-
+    console.log(results[0].teams, '3333')
     return { metadata: service.metadata, results }
   }
 

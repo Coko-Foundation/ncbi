@@ -1,3 +1,4 @@
+/* eslint-disable no-param-reassign */
 /* eslint-disable no-return-await */
 
 const omitBy = require('lodash/omit')
@@ -12,7 +13,12 @@ const { model: Organisation } = require('ncbi-data-model/src/organisation')
 const getOrganisations = async (_, args, ctx) => {
   const { input } = args
   const searchedOrganisations = new SearchService(Organisation, input)
-  const results = await searchedOrganisations.search()
+  let results = await searchedOrganisations.search()
+
+  results = results.map(user => {
+    user.teams = (user.teams || []).filter(team => team.role !== 'user')
+    return user
+  })
 
   return {
     metadata: searchedOrganisations.metadata,
