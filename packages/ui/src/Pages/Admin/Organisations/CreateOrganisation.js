@@ -6,7 +6,9 @@ import { useMutation } from '@apollo/react-hooks'
 import styled from 'styled-components'
 import { v4 as uuidv4 } from 'uuid'
 import Modal from 'react-modal'
-import { Button, IconButton } from '@pubsweet/ui'
+import { Button } from '@pubsweet/ui'
+import { th } from '@pubsweet/ui-toolkit'
+
 import {
   Modal as CreateModal,
   ModalBody,
@@ -19,6 +21,19 @@ import query from '../graphql'
 
 Modal.setAppElement('#root')
 Modal.defaultStyles.overlay.backgroundColor = 'rgba(0,0,0,0.8)'
+
+const IconButton = styled(Button)`
+  background: transparent;
+  color: ${th('colorPrimary')};
+  border: ${th('borderWidth')} ${th('borderStyle')} ${th('colorPrimary')};
+  border-radius: ${th('borderRadius')};
+  &:hover {
+    background: transparent;
+  }
+  &:focus {
+    background: transparent;
+  }
+`
 
 const StyledModal = styled(Modal)`
   > div {
@@ -44,7 +59,6 @@ export default ({ refetchData }) => {
   return (
     <>
       <IconButton
-        icon="plus"
         onClick={e => {
           setIsOpen(true)
         }}
