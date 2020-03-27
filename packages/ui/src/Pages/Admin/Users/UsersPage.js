@@ -5,7 +5,7 @@
 import React, { useState } from 'react'
 import styled from 'styled-components'
 import { th } from '@pubsweet/ui-toolkit'
-import { Icon } from '@pubsweet/ui'
+import { Icon, TextField } from '@pubsweet/ui'
 import { v4 as uuidv4 } from 'uuid'
 import query from '../graphql'
 import { Table } from '../../../components/Datatable'
@@ -14,7 +14,7 @@ import UpdateTeamsBulk from './UpdateTeamsBulk'
 import UsersModal from './Modals/UserModal'
 import { ActionBar } from '../../../components'
 
-// import useMenu from '../../../common/useMenu'
+import useMenu from '../../../common/useMenu'
 
 const Root = styled.div`
   display: flex;
@@ -39,6 +39,7 @@ const RoundIcon = styled(Icon)`
 const UsersPage = ({ organisationId, teams }) => {
   const [selectedRows, setSelectedRows] = useState([])
   const [uuid, refetchData] = useState(uuidv4())
+  const [searchValue, setSearchValue] = useState('')
 
   const rowsSelection = item => {
     if (item === true) {
@@ -142,6 +143,21 @@ const UsersPage = ({ organisationId, teams }) => {
     },
   ]
 
+  const Search = () => (
+    <TextField
+      onChange={event => setSearchValue(event.target.value)}
+      placeholder="search"
+      value={searchValue}
+    />
+  )
+  useMenu([
+    <TextField
+      onChange={event => setSearchValue(event.target.value)}
+      placeholder="search"
+      value={searchValue}
+    />,
+  ])
+
   return (
     <Root>
       <Table
@@ -156,6 +172,7 @@ const UsersPage = ({ organisationId, teams }) => {
             skip: 0,
             sort: { direction: 'asc', field: ['username'] },
             take: 10,
+            search: searchValue,
           },
         }}
         noDataMessage="No users found"

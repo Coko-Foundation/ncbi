@@ -100,7 +100,7 @@ const EditOrganisationPage = props => {
               <Button
                 onClick={() => {
                   setEditMode(false)
-                  refetch()
+                  // refetch()
                 }}
               >
                 Cancel
