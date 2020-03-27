@@ -19,7 +19,7 @@ const Root = styled.div`
 
 const Wrapper = styled.div`
   display: flex;
-  margin: 10px;
+  padding: 10px;
 `
 const Right = styled.div`
   margin-left: auto;
@@ -99,7 +99,7 @@ const EditOrganisationPage = props => {
         </Wrapper>
       </Root>
       <HLine />
-      <Root>
+      <>
         {!loading ? (
           <UsersPage
             organisationId={organisationId}
@@ -109,9 +109,9 @@ const EditOrganisationPage = props => {
             }
           />
         ) : (
-          <span>loading ...</span>
+          <span>Loading ...</span>
         )}
-      </Root>
+      </>
     </>
   )
 }

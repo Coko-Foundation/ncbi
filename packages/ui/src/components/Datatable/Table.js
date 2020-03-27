@@ -75,7 +75,7 @@ const Table = ({
     })
   }, [])
 
-  if (state.loadedData.length === 0) return null
+  // if (state.loadedData.length === 0) return null
 
   const handleRowsScroll = ({ stopIndex }) => {
     const page = Math.ceil(stopIndex / state.variables.input.take)
