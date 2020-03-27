@@ -102,8 +102,6 @@ const Basic = ({
       <Form onSubmit={handleSubmit}>
         <Wraper>
           <Column>
-            {/* <UiField name="id" component={TextFieldComponent} type="hidden" /> */}
-
             <label htmlFor="givenName">Given Name *</label>
             <UiField name="givenName" component={TextFieldComponent} />
             {errors.name && (

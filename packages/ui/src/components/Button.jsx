@@ -40,6 +40,7 @@ const StyledButtonIcon = styled(UIButton)`
 /**
  * A component that can display a Button
  */
+
 const Button = ({ children, icon, iconPosition, ...props }) =>
   children == null && icon !== null ? (
     <StyledButtonIcon {...props}>

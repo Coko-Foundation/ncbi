@@ -95,6 +95,7 @@ const OrganisationsPage = () => {
             take: 10,
           },
         }}
+        noDataMessage="No organisations available"
       />
       <ActionBar
         rightItems={[

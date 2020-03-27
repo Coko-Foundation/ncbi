@@ -6,6 +6,7 @@
 import React, { useEffect, useState } from 'react'
 import { merge } from 'deepmerge'
 import { useLazyQuery } from '@apollo/react-hooks'
+import { th } from '@pubsweet/ui-toolkit'
 import { InfiniteLoader, SortDirection } from 'react-virtualized'
 import _ from 'lodash'
 
@@ -23,14 +24,22 @@ const Root = styled.div`
     vertical-align: middle;
   }
 `
+const NoData = styled.div`
+  margin: 20px;
+  text-align: center;
+  font-family: ${th('fontInterface')};
+  font-size: ${th('fontSizeBase')};
+  text-transform: capitalize;
+  color: #939393;
+`
 
 const Table = ({
   query,
   columns,
   infinityScroll,
   target,
-  filterid,
   variables,
+  noDataMessage,
 }) => {
   const [state, setState] = useState({
     checkAll: false,
@@ -84,39 +93,41 @@ const Table = ({
   return (
     <Root>
       {infinityScroll && (
-        <InfiniteLoader
-          isRowLoaded={({ index }) => !!state.loadedData[index]}
-          loadMoreRows={({ startIndex, stopIndex }) => {
-            const take = stopIndex - startIndex
-            const variable = merge(state.variables, {
-              input: { skip: startIndex, take },
-            })
-            return getData({
-              variables: variable,
-            })
-          }}
-          rowCount={state.count}
-          threshold={4}
-        >
-          {({ onRowsRendered, registerChild }) => (
-            <DataTable
-              columns={columns}
-              headerHeight={headerHeight}
-              height={height}
-              onRowsRendered={props => {
-                handleRowsScroll(props)
-                onRowsRendered(props)
-              }}
-              registerChild={registerChild}
-              rowCount={state.loadedData.length}
-              rowGetter={({ index }) => state.loadedData[index]}
-              rowHeight={rowHeight}
-              rows={state.loadedData}
-              setState={setState} // should use context to pass state to other components
-              state={state} // should use context to pass state to other components
-            />
-          )}
-        </InfiniteLoader>
+        <>
+          <InfiniteLoader
+            isRowLoaded={({ index }) => !!state.loadedData[index]}
+            loadMoreRows={({ startIndex, stopIndex }) => {
+              const take = stopIndex - startIndex
+              const variable = merge(state.variables, {
+                input: { skip: startIndex, take },
+              })
+              return getData({
+                variables: variable,
+              })
+            }}
+            rowCount={state.count}
+            threshold={4}
+          >
+            {({ onRowsRendered, registerChild }) => (
+              <DataTable
+                columns={columns}
+                headerHeight={headerHeight}
+                height={height}
+                onRowsRendered={props => {
+                  handleRowsScroll(props)
+                  onRowsRendered(props)
+                }}
+                registerChild={registerChild}
+                rowCount={state.loadedData.length}
+                rowGetter={({ index }) => state.loadedData[index]}
+                rowHeight={rowHeight}
+                rows={state.loadedData}
+                setState={setState} // should use context to pass state to other components
+                state={state} // should use context to pass state to other components
+              />
+            )}
+          </InfiniteLoader>
+        </>
       )}
       {!infinityScroll && [
         <DataTable
@@ -133,6 +144,9 @@ const Table = ({
           rows={state.loadedData}
           setState={setState} // should use context to pass state to other components
           state={state} // should use context to pass state to other components
+          noRowsRenderer={() => (
+            <NoData> {noDataMessage || ' No data available in table'} </NoData>
+          )}
         />,
         state.loadedData.length < 0 ? (
           <Pagination

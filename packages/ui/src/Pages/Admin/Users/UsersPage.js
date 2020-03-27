@@ -158,6 +158,7 @@ const UsersPage = ({ organisationId, teams }) => {
             take: 10,
           },
         }}
+        noDataMessage="No users found"
       />
       <ActionBar
         rightItems={[

@@ -13,21 +13,25 @@ const DataTable = ({
   columns,
   state,
   setState,
+  noRowsRenderer,
 }) => (
-  <VirtualizedTable
-    headerHeight={headerHeight}
-    height={height}
-    onRowsRendered={onRowsRendered}
-    registerChild={registerChild}
-    rowCount={state.loadedData.length}
-    rowGetter={({ index }) => state.loadedData[index]}
-    rowHeight={rowHeight}
-    rows={state.loadedData}
-  >
-    {columns.map(column => (
-      <Column {...calculateColumnProps(state, setState, column)} />
-    ))}
-  </VirtualizedTable>
+  <>
+    <VirtualizedTable
+      headerHeight={headerHeight}
+      height={height}
+      onRowsRendered={onRowsRendered}
+      registerChild={registerChild}
+      rowCount={state.loadedData.length}
+      rowGetter={({ index }) => state.loadedData[index]}
+      rowHeight={rowHeight}
+      rows={state.loadedData}
+      noRowsRenderer={noRowsRenderer}
+    >
+      {columns.map(column => (
+        <Column {...calculateColumnProps(state, setState, column)} />
+      ))}
+    </VirtualizedTable>
+  </>
 )
 
 export default DataTable

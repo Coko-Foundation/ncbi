@@ -69,6 +69,7 @@ export default ({ refetchData }) => {
               submitFn={values => {
                 createOrg({ variables: { input: values } })
               }}
+              values={{ email: '', name: '' }}
             />
           </ModalBody>
           <ModalFooter>
