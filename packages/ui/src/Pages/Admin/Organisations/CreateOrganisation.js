@@ -67,10 +67,8 @@ export default ({ refetchData }) => {
             <FormOrganisation
               setValidationAction={setValidationActionWrapper}
               submitFn={values => {
-                setTimeout(() => {
-                  // console.log(values, 'return')
-                  createOrg({ variables: { input: values } })
-                }, 2000)
+                // console.log(values, 'return')
+                createOrg({ variables: { input: values } })
               }}
             />
           </ModalBody>
@@ -78,7 +76,7 @@ export default ({ refetchData }) => {
             <Button
               onClick={() => {
                 validationAction()
-                setIsOpen(false)
+                // setIsOpen(false)
               }}
               primary
             >

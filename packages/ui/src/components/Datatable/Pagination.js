@@ -64,7 +64,7 @@ const range = (from, to, step = 1) => {
 class Pagination extends Component {
   constructor(props) {
     super(props)
-    console.log('555555555555555555555555555555')
+
     const { totalRecords = null, pageLimit = 30, pageNeighbours = 0 } = props
 
     this.pageLimit = typeof pageLimit === 'number' ? pageLimit : 30
@@ -82,7 +82,6 @@ class Pagination extends Component {
 
   componentDidMount() {
     const currentPage = Math.max(0, Math.min(1, this.totalPages))
-    console.log(this, 'trrtrrt')
     this.setState({ currentPage })
   }
 

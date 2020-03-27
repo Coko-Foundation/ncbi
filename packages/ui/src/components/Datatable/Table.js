@@ -24,14 +24,7 @@ const Root = styled.div`
   }
 `
 
-const Table = ({
-  query,
-  columns,
-  infinityScroll,
-  target,
-  filterid,
-  variables,
-}) => {
+const Table = ({ query, columns, infinityScroll, target, variables }) => {
   const [state, setState] = useState({
     checkAll: false,
     count: 0,
@@ -82,13 +75,6 @@ const Table = ({
     rowHeight * state.variables.input.take +
     headerHeight -
     (infinityScroll ? 5 * rowHeight : 0)
-
-  console.log(
-    parseInt(state.variables.input.take, 10),
-    parseInt(state.count, 10),
-    state.loadedData,
-    state.loadedData.length,
-  )
 
   return (
     <Root>
@@ -148,7 +134,6 @@ const Table = ({
             <Pagination
               onPageChanged={data => {
                 const { currentPage } = data
-                console.log(state, data, merge)
                 const variable = merge(state.variables, {
                   input: {
                     skip:
