@@ -68,6 +68,7 @@ export default ({ refetchData }) => {
               setValidationAction={setValidationActionWrapper}
               submitFn={values => {
                 createOrg({ variables: { input: values } })
+                setIsOpen(false)
               }}
               values={{ email: '', name: '' }}
             />
@@ -76,7 +77,7 @@ export default ({ refetchData }) => {
             <Button
               onClick={() => {
                 validationAction()
-                setIsOpen(false)
+                // setIsOpen(false)
               }}
               primary
             >

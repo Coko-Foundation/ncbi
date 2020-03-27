@@ -4,7 +4,7 @@
 /* eslint-disable no-param-reassign */
 /* eslint-disable jsx-a11y/label-has-for */
 import React, { useEffect, useState } from 'react'
-import { merge } from 'deepmerge'
+import merge from 'deepmerge'
 import { useLazyQuery } from '@apollo/react-hooks'
 import { th } from '@pubsweet/ui-toolkit'
 import { InfiniteLoader, SortDirection } from 'react-virtualized'
@@ -75,6 +75,8 @@ const Table = ({
     })
   }, [])
 
+  if (state.loadedData.length === 0) return null
+
   const handleRowsScroll = ({ stopIndex }) => {
     const page = Math.ceil(stopIndex / state.variables.input.take)
     setState({
@@ -129,47 +131,52 @@ const Table = ({
           </InfiniteLoader>
         </>
       )}
-      {!infinityScroll && [
-        <DataTable
-          columns={columns}
-          headerHeight={headerHeight}
-          height={height}
-          key="dddd"
-          onRowsRendered={props => {
-            handleRowsScroll(props)
-          }}
-          rowCount={state.loadedData.length}
-          rowGetter={({ index }) => state.loadedData[index]}
-          rowHeight={rowHeight}
-          rows={state.loadedData}
-          setState={setState} // should use context to pass state to other components
-          state={state} // should use context to pass state to other components
-          noRowsRenderer={() => (
-            <NoData> {noDataMessage || ' No data available in table'} </NoData>
-          )}
-        />,
-        state.loadedData.length < 0 ? (
-          <Pagination
-            onPageChanged={data => {
-              const { currentPage } = data
-              const variable = merge(this.state.variables, {
-                input: {
-                  skip:
-                    state.variables.input.take * currentPage -
-                    state.variables.input.take,
-                  take: state.variables.input.take,
-                },
-              })
-              getData({
-                variables: variable,
-              })
+      {!infinityScroll && (
+        <>
+          <DataTable
+            columns={columns}
+            headerHeight={headerHeight}
+            height={height}
+            key="dddd"
+            onRowsRendered={props => {
+              handleRowsScroll(props)
             }}
-            pageLimit={parseInt(state.variables.input.take, 10)}
-            pageNeighbours={1}
-            totalRecords={parseInt(state.count, 10)}
+            rowCount={state.loadedData.length}
+            rowGetter={({ index }) => state.loadedData[index]}
+            rowHeight={rowHeight}
+            rows={state.loadedData}
+            setState={setState} // should use context to pass state to other components
+            state={state} // should use context to pass state to other components
+            noRowsRenderer={() => (
+              <NoData>
+                {' '}
+                {noDataMessage || ' No data available in table'}{' '}
+              </NoData>
+            )}
           />
-        ) : null,
-      ]}
+          {state.loadedData.length > 0 && (
+            <Pagination
+              onPageChanged={data => {
+                const { currentPage } = data
+                const variable = merge(state.variables, {
+                  input: {
+                    skip:
+                      state.variables.input.take * currentPage -
+                      state.variables.input.take,
+                    take: state.variables.input.take,
+                  },
+                })
+                getData({
+                  variables: variable,
+                })
+              }}
+              pageLimit={parseInt(state.variables.input.take, 10)}
+              pageNeighbours={1}
+              totalRecords={parseInt(state.count, 10)}
+            />
+          )}
+        </>
+      )}
     </Root>
   )
 }
