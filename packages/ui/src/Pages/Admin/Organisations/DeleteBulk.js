@@ -16,6 +16,8 @@ const ActionIcon = styled(Icon)`
   background: #e76218;
   cursor: pointer;
   margin-left: 10px;
+  border-radius: 3px;
+  margin-top: 6px;
 `
 
 export default ({ refetchData, selectedRows }) => {

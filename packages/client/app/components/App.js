@@ -28,7 +28,7 @@ const App = ({ children }) => {
     menu: {
       global: [
         <ActionUI to="/admin/organisation">Organization</ActionUI>,
-        <Action to="/admin/users">Users</Action>,
+        // <Action to="/admin/users">Users</Action>,
       ],
       page: [],
     },

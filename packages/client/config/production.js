@@ -28,6 +28,6 @@ module.exports = {
     ),
   },
   'pubsweet-server': {
-	port: 3010
-},
+    port: 3010,
+  },
 }

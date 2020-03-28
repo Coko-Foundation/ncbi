@@ -4,18 +4,14 @@
 import React, { useState } from 'react'
 import { useMutation } from '@apollo/react-hooks'
 import { v4 as uuidv4 } from 'uuid'
-import styled from 'styled-components'
+// import styled from 'styled-components'
 import query from '../graphql'
 
 import {
   SelectInformation,
   UpdateConfirmation,
-  Dropdown as uiDropdown,
+  Dropdown,
 } from '../../../components'
-
-const Dropdown = styled(uiDropdown)`
-  background: white;
-`
 
 export default ({ refetchData, organisationId, selectedRows = [] }) => {
   const [modalIsOpen, setIsOpen] = useState(false)

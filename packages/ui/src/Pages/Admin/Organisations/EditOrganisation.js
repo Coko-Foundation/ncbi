@@ -1,6 +1,7 @@
+/* eslint-disable no-debugger */
 /* eslint-disable sort-keys */
 /* eslint-disable react/prop-types */
-import React, { useState } from 'react'
+import React, { useState, useRef } from 'react'
 import { Button } from '@pubsweet/ui'
 import { th } from '@pubsweet/ui-toolkit'
 import styled from 'styled-components'
@@ -18,7 +19,7 @@ const Root = styled.div`
 
 const Wrapper = styled.div`
   display: flex;
-  margin: 10px;
+  padding: 10px;
 `
 const Right = styled.div`
   margin-left: auto;
@@ -30,35 +31,17 @@ const HLine = styled.div`
 `
 
 const EditOrganisationPage = props => {
-  const [validationAction, setValidationAction] = useState()
+  const modalRef = useRef(null)
   const [editMode, setEditMode] = useState(false)
   const { organisationId } = props.match.params
 
   const [updateOrg] = useMutation(query.UPDATE_ORGANISATION)
 
   // eslint-disable-next-line no-unused-vars
-  const { loading, error, data, refetch, networkStatus } = useQuery(
-    query.GET_ORGANISATION,
-    {
-      notifyOnNetworkStatusChange: true,
-      variables: { id: organisationId },
-    },
-  )
-
-  const setValidationActionWrapper = action => {
-    if (!validationAction) {
-      setValidationAction(() => () => action())
-    }
-  }
-
-  const save = () => {
-    validationAction()
-    setEditMode(false)
-  }
-
-  // if (loading) return null
-  // if (networkStatus === 4) return 'Refetching!'
-  // if (error) return `  ${error}`
+  const { loading, data } = useQuery(query.GET_ORGANISATION, {
+    notifyOnNetworkStatusChange: true,
+    variables: { id: organisationId },
+  })
 
   return (
     <>
@@ -67,18 +50,7 @@ const EditOrganisationPage = props => {
           <FormOrganisation
             editForm
             editMode={!editMode}
-            setValidationAction={setValidationActionWrapper}
-            submitFn={values => {
-              const formData = {
-                id: organisationId,
-                ...values,
-              }
-              updateOrg({
-                variables: {
-                  input: [formData],
-                },
-              })
-            }}
+            formikFormRef={modalRef}
             values={data && data.getOrganisation}
           />
         ) : (
@@ -94,13 +66,29 @@ const EditOrganisationPage = props => {
 
           {editMode && (
             <>
-              <Button onClick={save} primary>
+              <Button
+                onClick={() => {
+                  const createdData = modalRef.current.triggerSave()
+                  if (createdData) {
+                    const formData = {
+                      id: organisationId,
+                      ...createdData,
+                    }
+                    updateOrg({
+                      variables: {
+                        input: [formData],
+                      },
+                    })
+                    setEditMode(false)
+                  }
+                }}
+                primary
+              >
                 Save
               </Button>
               <Button
                 onClick={() => {
                   setEditMode(false)
-                  refetch()
                 }}
               >
                 Cancel
@@ -111,7 +99,7 @@ const EditOrganisationPage = props => {
         </Wrapper>
       </Root>
       <HLine />
-      <Root>
+      <>
         {!loading ? (
           <UsersPage
             organisationId={organisationId}
@@ -121,9 +109,9 @@ const EditOrganisationPage = props => {
             }
           />
         ) : (
-          <span>loading ...</span>
+          <span>Loading ...</span>
         )}
-      </Root>
+      </>
     </>
   )
 }

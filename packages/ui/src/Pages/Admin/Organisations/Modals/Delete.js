@@ -1,12 +1,22 @@
 /* eslint-disable react/prop-types */
 import React, { useState } from 'react'
 import { useMutation } from '@apollo/react-hooks'
-// import styled from 'styled-components'
+import styled from 'styled-components'
 import { Button } from '@pubsweet/ui'
 
 import query from '../../graphql'
 import { DeleteConfirmation } from '../../../../components'
 
+const DeleteButton = styled(Button)`
+  background: #e76218;
+  border-radius: 3px;
+  &:hover {
+    background: #d7611f;
+  }
+  &:focus {
+    background: #d7611f;
+  }
+`
 export default ({ selectedRow }) => {
   const [modalIsOpen, setIsOpen] = useState(false)
 
@@ -14,14 +24,14 @@ export default ({ selectedRow }) => {
 
   return (
     <>
-      <Button
+      <DeleteButton
         onClick={e => {
           setIsOpen(true)
         }}
         primary
       >
         Delete Organisation
-      </Button>
+      </DeleteButton>
 
       <DeleteConfirmation
         confirmAction={() => {
@@ -30,7 +40,6 @@ export default ({ selectedRow }) => {
           }).then(() => {
             setIsOpen(false)
             document.location.replace('/admin/organisation')
-            // return <Redirect to="/admin/organisation" />
           })
         }}
         modalIsOpen={modalIsOpen}
