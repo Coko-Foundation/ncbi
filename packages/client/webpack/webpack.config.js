@@ -28,6 +28,7 @@ module.exports = webpackEnv => {
       historyApiFallback: true,
       hot: true,
       port: devServerPort,
+      host: serverHost,
       proxy: {
         '/graphql': `http://${serverHost}:${serverPort}`,
         '/subscriptions': {
@@ -47,7 +48,7 @@ module.exports = webpackEnv => {
     target: 'web',
     output: {
       path: contentBase,
-      publicPath: '/',
+      publicPath: '/assets/',
       filename: isEnvProduction
         ? 'js/[name].[hash:8].js'
         : isEnvDevelopment && 'js/bundle.js',

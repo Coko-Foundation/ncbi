@@ -28,11 +28,6 @@ module.exports = {
     ),
   },
   'pubsweet-server': {
-    db: {
-      database: 'ncbi_dev',
-      password: 'secretpassword',
-      port: 5432,
-      user: 'dev',
-    },
-  },
+	port: 3010
+},
 }
