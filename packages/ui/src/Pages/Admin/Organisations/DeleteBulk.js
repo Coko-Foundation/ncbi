@@ -39,7 +39,7 @@ export default ({ refetchData, selectedRows }) => {
       </ActionIcon>
       {selectedRows.length ? (
         <DeleteConfirmation
-          title="Are you sure you want to delete organisations?"
+          title="Are you sure you want to delete organizations?"
           confirmAction={() => {
             deleteOrg({
               variables: { id: selectedRows },
