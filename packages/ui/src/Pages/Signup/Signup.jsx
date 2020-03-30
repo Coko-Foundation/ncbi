@@ -98,8 +98,7 @@ const OrganisationInput = ({
               skip: 0,
               take: -1,
               search: {
-                conjunction: 'and',
-                criteria: { field: 'name', operator: { contains: value } },
+                criteria: [{ field: 'name', operator: { contains: value } }],
               },
             },
           },
@@ -136,16 +135,17 @@ const Signup = ({ values, handleSubmit, status, logo = null }) => {
           <Field component={SurnameInput} name="surname" />
           <Field component={UsernameInput} name="username" />
           <Field component={EmailInput} name="email" />
-          <Field component={PasswordInput} name="password" label="Password" />
+          <Field component={PasswordInput} label="Password" name="password" />
           <Field
             component={PasswordInput}
-            name="confirmpassword"
             label="Confirm Password"
+            name="confirmpassword"
           />
 
           <Field
             component={OrganisationInput}
             getOrganisations={getOrganisations}
+            name="organisations"
             options={
               data &&
               data.getOrganisations &&
@@ -154,7 +154,6 @@ const Signup = ({ values, handleSubmit, status, logo = null }) => {
                 label: name,
               }))
             }
-            name="organisations"
           />
           <Button primary type="submit">
             Sign up

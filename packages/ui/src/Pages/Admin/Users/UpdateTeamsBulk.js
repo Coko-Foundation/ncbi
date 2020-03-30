@@ -17,7 +17,13 @@ const Dropdown = styled(uiDropdown)`
   background: white;
 `
 
-export default ({ refetchData, selectedRows = [], teams, organisation }) => {
+export default ({
+  refetchData,
+  selectedRows = [],
+  setSelectedRows,
+  teams,
+  organisation,
+}) => {
   const [modalIsOpen, setIsOpen] = useState(false)
   const [teamId, setTeamId] = useState()
   const [roleName, setRoleName] = useState()
@@ -56,6 +62,7 @@ export default ({ refetchData, selectedRows = [], teams, organisation }) => {
               },
             }).then(() => {
               setIsOpen(false)
+              setSelectedRows([])
               refetchData(uuidv4())
             })
           }}
