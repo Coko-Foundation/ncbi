@@ -255,20 +255,34 @@ const changeStatusUser = async (_, { id, organisationId, status }, ctx) => {
 }
 
 const assignUsersToTeam = async (_, { id, organisationId, role }, ctx) => {
-  const team = await Team.query().findOne({
+  const teamOrg = await Team.query().where({
     object_id: organisationId,
     object_type: 'Organisation',
-    role,
   })
+
+  const teamOrgIds = teamOrg.map(tm => tm.id)
+
+  const excludeUnverifiedUserMembers = await TeamMember.query().whereIn(
+    'user_id',
+    id,
+  )
+
+  const excludedUnverifiedIds = excludeUnverifiedUserMembers
+    .filter(tm => tm.status === 'unverified' && teamOrgIds.includes(tm.teamId))
+    .map(tm => tm.userId)
+
+  const team = teamOrg.find(tOrg => tOrg.role === role)
 
   const excludeTeamMembers = await TeamMember.query()
     .whereIn('user_id', id)
     .andWhere({ team_id: team.id })
-    .whereNot({ status: 'unverified' })
 
-  const excludedIds = excludeTeamMembers.map(teamMember => teamMember.user_id)
+  const excludedIds = excludeTeamMembers.map(teamMember => teamMember.userId)
 
-  const insertIds = difference(id, excludedIds).map(userId => ({
+  const insertIds = difference(
+    id,
+    excludedIds.concat(excludedUnverifiedIds),
+  ).map(userId => ({
     status: 'enabled',
     teamId: team.id,
     userId,

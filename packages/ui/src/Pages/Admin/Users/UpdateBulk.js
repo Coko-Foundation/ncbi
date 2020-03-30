@@ -13,7 +13,12 @@ import {
   Dropdown,
 } from '../../../components'
 
-export default ({ refetchData, organisationId, selectedRows = [] }) => {
+export default ({
+  refetchData,
+  organisationId,
+  selectedRows = [],
+  setSelectedRows,
+}) => {
   const [modalIsOpen, setIsOpen] = useState(false)
   const [userQuery, setQuery] = useState('verify')
 
@@ -41,7 +46,7 @@ export default ({ refetchData, organisationId, selectedRows = [] }) => {
 
   return (
     <>
-      <Dropdown itemsList={options} direction="up" primary>
+      <Dropdown direction="up" itemsList={options} primary>
         Acccept User
       </Dropdown>
 
@@ -56,6 +61,7 @@ export default ({ refetchData, organisationId, selectedRows = [] }) => {
                   },
                 }).then(() => {
                   setIsOpen(false)
+                  setSelectedRows([])
                   refetchData(uuidv4())
                 })
               : reject({
@@ -65,6 +71,7 @@ export default ({ refetchData, organisationId, selectedRows = [] }) => {
                   },
                 }).then(() => {
                   setIsOpen(false)
+                  setSelectedRows([])
                   refetchData(uuidv4())
                 })
           }}

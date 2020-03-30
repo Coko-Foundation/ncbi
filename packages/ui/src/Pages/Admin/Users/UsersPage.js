@@ -204,12 +204,14 @@ const UsersPage = ({ organisationId, teams }) => {
             organisationId={organisationId}
             refetchData={refetchData}
             selectedRows={selectedRows}
+            setSelectedRows={setSelectedRows}
             teams={teams}
           />,
           <UpdateUsersBulk
             organisationId={organisationId}
             refetchData={refetchData}
             selectedRows={selectedRows}
+            setSelectedRows={setSelectedRows}
           />,
         ]}
       />
