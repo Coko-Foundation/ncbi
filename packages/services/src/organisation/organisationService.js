@@ -28,12 +28,20 @@ class OrganisationService {
     )
 
     const userIds = users.map(teamMember => teamMember.userId)
-    const service = new SearchService(
-      User,
-      Object.assign(searchOptions, {
-        filter: [{ whereIn: ['id', userIds] }],
-      }),
-    )
+
+    searchOptions.filter = [{ whereIn: ['id', userIds] }]
+
+    if (searchOptions.search.criteria[0].operator.fullSearch !== '') {
+      searchOptions.filter.push({
+        whereRaw: [
+          `${searchOptions.search.criteria[0].field} @@ to_tsquery(?)`,
+          [`${searchOptions.search.criteria[0].operator.fullSearch}:*`],
+        ],
+      })
+    }
+
+    delete searchOptions.search
+    const service = new SearchService(User, searchOptions)
     const SearchResult = await service.search()
 
     const results = SearchResult.map(user => {
@@ -51,7 +59,7 @@ class OrganisationService {
       user.teams = (user.teams || []).filter(team => team.role !== 'user')
       return user
     })
-    console.log(results[0].teams, '3333')
+
     return { metadata: service.metadata, results }
   }
 
