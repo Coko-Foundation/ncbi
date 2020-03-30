@@ -26,6 +26,7 @@ const headerRendererCheck = (state, setState, columnProps) => props => (
           ...state,
           checkAll: event.target.checked,
           loadedData: data,
+          selectedData: data,
         })
       }}
     />

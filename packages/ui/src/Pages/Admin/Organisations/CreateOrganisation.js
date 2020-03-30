@@ -24,6 +24,7 @@ Modal.defaultStyles.overlay.backgroundColor = 'rgba(0,0,0,0.8)'
 
 const NewButton = styled(UIButton)`
   background: transparent;
+  margin: 0;
   padding-top: 0;
   padding-bottom: 0;
   color: ${th('colorPrimary')};

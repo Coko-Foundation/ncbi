@@ -53,7 +53,11 @@ const UsersPage = ({ organisationId, teams }) => {
       selectedRows.push(item.id)
       setSelectedRows(selectedRows)
     } else {
-      setSelectedRows(selectedRows.filter(id => id !== item.id))
+      const index = selectedRows.indexOf(item.id)
+      if (index > -1) {
+        selectedRows.splice(index, 1)
+      }
+      setSelectedRows(selectedRows)
     }
   }
 
