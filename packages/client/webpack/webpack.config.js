@@ -24,11 +24,10 @@ module.exports = webpackEnv => {
   return {
     context: path.join(__dirname, '..', 'app'),
     devServer: {
-      contentBase: path.join(contentBase, 'public'),
       historyApiFallback: true,
+      host: serverHost,
       hot: true,
       port: devServerPort,
-      host: serverHost,
       proxy: {
         '/graphql': `http://${serverHost}:${serverPort}`,
         '/subscriptions': {
@@ -44,38 +43,38 @@ module.exports = webpackEnv => {
       app: isEnvDevelopment ? ['react-hot-loader/patch', './app'] : ['./app'],
     },
     mode: webpackEnv,
+    module: {
+      rules,
+    },
     name: 'client application',
-    target: 'web',
     output: {
-      path: contentBase,
-      publicPath: '/assets/',
+      chunkFilename: isEnvProduction
+        ? 'js/[name].[hash:8].chunk.js'
+        : isEnvDevelopment && 'js/[name].chunk.js',
       filename: isEnvProduction
         ? 'js/[name].[hash:8].js'
         : isEnvDevelopment && 'js/bundle.js',
       // TODO: remove this when upgrading to webpack 5
       futureEmitAssets: true,
       // There are also additional JS chunk files if you use code splitting.
-      chunkFilename: isEnvProduction
-        ? 'js/[name].[hash:8].chunk.js'
-        : isEnvDevelopment && 'js/[name].chunk.js',
-    },
-    module: {
-      rules,
-    },
-    resolve: {
-      alias: {
-        joi: 'joi-browser',
-        config: clientConfigPath,
-      },
-      extensions: ['.js', '.jsx', '.json', '.scss'],
-      enforceExtension: false,
+      path: contentBase,
+      publicPath: isEnvProduction ? '/assets/' : '/',
     },
     plugins: plugins({
+      env: webpackEnv,
+      extractText: isEnvProduction,
       hmr: isEnvDevelopment,
       html: true,
       noEmitOnErrors: true,
-      extractText: isEnvProduction,
-      env: webpackEnv,
     }),
+    resolve: {
+      alias: {
+        config: clientConfigPath,
+        joi: 'joi-browser',
+      },
+      enforceExtension: false,
+      extensions: ['.js', '.jsx', '.json', '.scss'],
+    },
+    target: 'web',
   }
 }

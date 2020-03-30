@@ -108,9 +108,8 @@ const UsersPage = ({ organisationId, teams }) => {
       label: 'Team',
     },
     {
-      cellRenderer: () => ({ cellData, rowData }) => {
-        return cellData.filter(cell => cell.role === 'adminOrganisation')
-          .length ? (
+      cellRenderer: () => ({ cellData, rowData }) =>
+        cellData.filter(cell => cell.role === 'adminOrganisation').length ? (
           <RoundIcon
             background="#66CC99"
             color="#fff"
@@ -120,8 +119,7 @@ const UsersPage = ({ organisationId, teams }) => {
           </RoundIcon>
         ) : (
           ''
-        )
-      },
+        ),
       dataKey: 'teams',
       disableSort: true,
       label: 'Admin',
@@ -163,6 +161,7 @@ const UsersPage = ({ organisationId, teams }) => {
       <Table
         columns={columns}
         key={`refetch-data-${uuid}`}
+        noDataMessage="No users found"
         perPage={10}
         query={query.GET_ORGANISATION_USERS}
         target="getOrganisation.users"
@@ -172,10 +171,9 @@ const UsersPage = ({ organisationId, teams }) => {
             skip: 0,
             sort: { direction: 'asc', field: ['username'] },
             take: 10,
-            search: searchValue,
+            // search: searchValue,
           },
         }}
-        noDataMessage="No users found"
       />
       <ActionBar
         rightItems={[
