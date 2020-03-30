@@ -153,7 +153,7 @@ const Basic = ({
                   }
                 />
               ))}
-            <label htmlFor="isAceppted">Accepted by organisation</label>
+            <label htmlFor="isAceppted">Accepted by organization</label>
             <UiField
               name="teams.status"
               component={MenuComponent}

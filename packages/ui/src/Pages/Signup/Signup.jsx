@@ -76,7 +76,7 @@ const OrganisationInput = ({
   getOrganisations,
 }) => (
   <OrgSelection>
-    <label>Select Organisation</label>
+    <label>Select Organization</label>
     <StyledSelect
       cacheOptions
       className="basic-single"

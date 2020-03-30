@@ -138,8 +138,8 @@ const FormOrganisation = withFormik({
     const errors = {}
 
     !values.name ? (errors.name = 'Name is required') : null
-
     !values.email ? (errors.email = 'Email is required') : null
+
     !/^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}$/i.test(values.email)
       ? (errors.email = 'Invalid email address')
       : null

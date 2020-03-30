@@ -22,12 +22,12 @@ const routes = (
       <PrivateRoute
         component={() => <OrganisationsPage />}
         exact
-        path="/admin/organisation"
+        path="/admin/organization"
       />
       <PrivateRoute
         component={props => <EditOrganisations {...props} />}
         exact
-        path="/admin/organisation/:organisationId"
+        path="/admin/organization/:organisationId"
       />
       <Route
         component={({ location }) => (
