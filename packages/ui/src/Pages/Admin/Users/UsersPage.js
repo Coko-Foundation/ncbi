@@ -39,6 +39,20 @@ const RoundIcon = styled(Icon)`
   background: ${props => props.background};
 `
 
+const SearchMenu = ({ triggerSearch }) => {
+  const [textSearch, setTextSearch] = useState('')
+  return (
+    <TextField
+      onChange={event => {
+        setTextSearch(event.target.value)
+        triggerSearch(event.target.value)
+      }}
+      placeholder="search"
+      value={textSearch}
+    />
+  )
+}
+
 const UsersPage = ({ organisationId, teams }) => {
   const [selectedRows, setSelectedRows] = useState([])
   const [uuid, refetchData] = useState(uuidv4())
@@ -151,18 +165,12 @@ const UsersPage = ({ organisationId, teams }) => {
     },
   ]
 
-  const Search = () => (
-    <TextField
-      onChange={event => setSearchValue(event.target.value)}
-      placeholder="search"
-      value={searchValue}
-    />
-  )
   useMenu([
-    <TextField
-      onChange={event => setSearchValue(event.target.value)}
-      placeholder="search"
-      value={searchValue}
+    <SearchMenu
+      triggerSearch={value => {
+        setSearchValue(value)
+        refetchData(uuidv4())
+      }}
     />,
   ])
 
@@ -181,7 +189,11 @@ const UsersPage = ({ organisationId, teams }) => {
             skip: 0,
             sort: { direction: 'asc', field: ['username'] },
             take: 10,
-            // search: searchValue,
+            search: {
+              criteria: [
+                { field: 'document', operator: { fullSearch: searchValue } },
+              ],
+            },
           },
         }}
       />

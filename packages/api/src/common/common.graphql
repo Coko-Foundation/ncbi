@@ -4,13 +4,13 @@ input SortInput {
 }
 
 input SearchInput {
-  conjunction: String!
   criteria: [SearchCriteria]!
 }
 
 input SearchCriteria {
   field: String!
   operator: OperatorInput!
+  conjunction: String
 }
 
 type MetadataOutput {
@@ -27,6 +27,7 @@ input SearchModelInput {
 }
 
 input OperatorInput {
+  fullSearch: String
   ne: String
   eq: String
   le: String

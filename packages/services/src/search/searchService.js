@@ -7,6 +7,7 @@ class SearchService {
     this.take = options.take || 20
     this.filter = options.filter || []
     this.sort = options.sort || { direction: 'asc', field: ['name'] }
+    this.textFullSearch = options.textFullSearch || null
 
     this.query = Model.query()
   }
