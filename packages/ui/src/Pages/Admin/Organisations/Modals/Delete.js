@@ -30,7 +30,7 @@ export default ({ selectedRow }) => {
         }}
         primary
       >
-        Delete Organisation
+        Delete Organization
       </DeleteButton>
 
       <DeleteConfirmation
