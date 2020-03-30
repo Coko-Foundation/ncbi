@@ -66,6 +66,7 @@ export default ({ refetchData }) => {
           setIsOpen(true)
         }}
         primary
+        data-test-id="create-organisation"
       >
         New Organization
       </NewButton>
@@ -87,10 +88,17 @@ export default ({ refetchData }) => {
                 }
               }}
               primary
+              data-test-id="save-new-organisation"
             >
               Save
             </Button>
-            <Button onClick={() => setIsOpen(false)}>Cancel</Button>
+
+            <Button
+              onClick={() => setIsOpen(false)}
+              data-test-id="cancel-new-organisation"
+            >
+              Cancel
+            </Button>
           </ModalFooter>
         </CreateModal>
       </StyledModal>
