@@ -38,7 +38,7 @@ const EditOrganisationPage = props => {
   const [updateOrg] = useMutation(query.UPDATE_ORGANISATION)
 
   // eslint-disable-next-line no-unused-vars
-  const { loading, data } = useQuery(query.GET_ORGANISATION, {
+  const { loading, data, refetch } = useQuery(query.GET_ORGANISATION, {
     notifyOnNetworkStatusChange: true,
     variables: { id: organisationId },
   })
@@ -88,6 +88,7 @@ const EditOrganisationPage = props => {
               </Button>
               <Button
                 onClick={() => {
+                  refetch()
                   setEditMode(false)
                 }}
               >
