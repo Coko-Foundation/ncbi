@@ -35,9 +35,13 @@ const OrganisationsPage = () => {
 
   const rowsSelection = item => {
     if (item === true) {
-      setSelectedRows('all')
+      setSelectedRows(['all'])
+      return
+    } else if (item === false) {
+      setSelectedRows([])
       return
     }
+
     if (item.checked) {
       selectedRows.push(item.id)
       setSelectedRows(selectedRows)
@@ -90,6 +94,7 @@ const OrganisationsPage = () => {
       <Table
         columns={columns}
         key={`refetch-data-${uuid}`}
+        noDataMessage="No organisations available"
         query={query.GET_ORGANISATIONS}
         target="getOrganisations"
         variables={{
@@ -99,7 +104,6 @@ const OrganisationsPage = () => {
             take: 10,
           },
         }}
-        noDataMessage="No organisations available"
       />
       <ActionBar
         rightItems={[

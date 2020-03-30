@@ -60,9 +60,13 @@ const UsersPage = ({ organisationId, teams }) => {
 
   const rowsSelection = item => {
     if (item === true) {
-      setSelectedRows('all')
+      setSelectedRows(['all'])
+      return
+    } else if (item === false) {
+      setSelectedRows([])
       return
     }
+
     if (item.checked) {
       selectedRows.push(item.id)
       setSelectedRows(selectedRows)
