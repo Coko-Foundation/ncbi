@@ -27,7 +27,7 @@ const App = ({ children }) => {
   const [menu, setMenu] = useState({
     menu: {
       global: [
-        <ActionUI to="/admin/organisation">Admin</ActionUI>,
+        <ActionUI to="/admin/organization">Admin</ActionUI>,
         // <Action to="/admin/users">Users</Action>,
       ],
       page: [],

@@ -39,7 +39,7 @@ export default ({ selectedRow }) => {
             variables: { id: selectedRow },
           }).then(() => {
             setIsOpen(false)
-            document.location.replace('/admin/organisation')
+            document.location.replace('/admin/organization')
           })
         }}
         modalIsOpen={modalIsOpen}

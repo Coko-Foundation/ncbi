@@ -66,13 +66,13 @@ const OrganisationsPage = () => {
     },
     {
       cellRenderer: () => ({ cellData, rowData }) => (
-        <Link href={`/admin/organisation/${rowData.id}`}>
+        <Link href={`/admin/organization/${rowData.id}`}>
           <strong>{cellData}</strong>
         </Link>
       ),
       dataKey: 'name',
       disableSort: true,
-      label: 'Organisation',
+      label: 'Organization',
     },
     {
       dataKey: 'email',
@@ -94,7 +94,7 @@ const OrganisationsPage = () => {
       <Table
         columns={columns}
         key={`refetch-data-${uuid}`}
-        noDataMessage="No organisations available"
+        noDataMessage="No organizations available"
         query={query.GET_ORGANISATIONS}
         target="getOrganisations"
         variables={{
