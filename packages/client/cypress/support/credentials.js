@@ -24,6 +24,10 @@ const credentials = {
     username: 'copyEditor',
     password: 'password',
   },
+  organisation: {
+    name: 'Cypress Test Organisation',
+    email: 'cypress@testorg.com',
+  },
 }
 
 module.exports = credentials
