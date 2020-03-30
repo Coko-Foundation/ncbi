@@ -1,3 +1,4 @@
+/* eslint-disable no-debugger */
 /* eslint-disable react/prop-types */
 /* eslint-disable react/jsx-sort-props */
 /* eslint-disable no-unused-expressions */
@@ -128,10 +129,16 @@ const FormOrganisation = withFormik({
   handleSubmit: (values, { setSubmitting }) => {
     setSubmitting(false)
   },
+  isInitialValid: false,
+  mapPropsToTouched: ({ values }) => ({
+    agreement: false,
+    email: '',
+    name: '',
+  }),
   mapPropsToValues: ({ values }) => ({
     agreement: (values || {}).agreement || false,
-    email: (values || {}).email || '',
-    name: (values || {}).name || '',
+    email: (values || {}).email || null,
+    name: (values || {}).name || null,
   }),
 
   validate: values => {
