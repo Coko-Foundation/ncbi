@@ -100,7 +100,7 @@ const Basic = ({
           <Column>
             <label htmlFor="givenName">Given Name *</label>
             <UiField name="givenName" component={TextFieldComponent} />
-            {errors.name && (
+            {errors.givenName && (
               <ErrorMessage name="givenName" component={ErrorText} />
             )}
 
@@ -199,6 +199,10 @@ const UserForm = withFormik({
 
   validate: values => {
     const errors = {}
+
+    !values.givenName ? (errors.givenName = 'Given name is Required') : null
+
+    !values.surname ? (errors.surname = 'Surname is Required') : null
 
     !values.username ? (errors.username = 'username is Required') : null
 
