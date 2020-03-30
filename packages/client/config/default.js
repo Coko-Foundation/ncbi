@@ -58,6 +58,7 @@ module.exports = {
     'login-redirect': '/',
   },
   'pubsweet-server': {
+    port: 3000,
     baseUrl: deferConfig(
       cfg => `${cfg['pubsweet-server'].host}:${cfg['pubsweet-server'].port}`,
     ),

@@ -18,8 +18,8 @@ module.exports = webpackEnv => {
   const isEnvDevelopment = webpackEnv === 'development'
   const isEnvProduction = webpackEnv === 'production'
   const devServerPort = process.env.DEV_SERVER_PORT
-  const serverPort = process.env.SERVER_PORT
-  const serverHost = process.env.SERVER_HOST
+  const serverPort = config['pubsweet-server'].port || 3000
+  const serverHost = process.env.DEV_SERVER_HOST
 
   return {
     context: path.join(__dirname, '..', 'app'),

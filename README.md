@@ -40,15 +40,15 @@ In the packages/client folder there is a sample environmental variable file .env
 
 ```
 PubSweet_SECRET=dev_secret
-Postgres_USER=dev                                                   # Postgres user
-Postgres_PASSWORD=secretpassword                                    # Postgres password
-Postgres_HOST=Postgres                                              # Postgres Host
-Postgres_DB=ncbi_dev                                                # Postgres database name
-Postgres_PORT=5432                                                  # Postgres port inside docker
-DATABASE_URL=Postgres://dev:secretpassword@Postgres:5432/ncbi_dev   # connection string of ncbi application
-WAIT_Postgres_PORT=Postgres:5432                                    # connection host:port of Postgres
-WAIT_Postgres_TIMEOUT=300
-SERVER_PORT=3010                                                    # exposed port of application
+POSTGRES_USER=dev                                                   # Postgres user
+POSTGRES_PASSWORD=secretpassword                                    # Postgres password
+POSTGRES_HOST=postgres                                              # Postgres Host
+POSTGRES_DB=ncbi_dev                                                # Postgres database name
+POSTGRES_PORT=5432                                                  # Postgres port inside docker
+DATABASE_URL=postgres://dev:secretpassword@postgres:5432/ncbi_dev   # connection string of ncbi application
+WAIT_POSTGRES_PORT=postgres:5432                                    # connection host:port of Postgres
+WAIT_POSTGRES_TIMEOUT=300
+HTTP_PROXY=                                                         # for yarn install proxy network
 SERVER_HOST=localhost
 DEV_SERVER_PORT=3020
 MAILER_USER=xpub@sandbox9af3d5dc64334deca9759efe7056d6b3.mailgun.org
@@ -67,8 +67,8 @@ The above configuration will work if you run the dockerized version of the app, 
 If you prefer to run it manually you should change the ports and hosts to look to the exposed ports which are 5400 and localhost.
 
 ```
-DATABASE_URL=Postgres://dev:secretpassword@localhost:5400/ncbi_dev   # connection string of ncbi application
-WAIT_Postgres_PORT=localhost:5400                                    # connection host:port of Postgres
+DATABASE_URL=postgres://dev:secretpassword@localhost:5400/ncbi_dev   # connection string of ncbi application
+WAIT_POSTGRES_PORT=localhost:5400                                    # connection host:port of Postgres
 ```
 
 ### Local development with Docker
@@ -107,12 +107,27 @@ If you don't want to use docker and you prefer a more traditional way of working
 yarn install:ncbi
 ```
 
-the above command will install all dependencies of the app and will start the PubSweet server. Requires first to have a Postgres instance installed and running.
+the above command will install all dependencies of the app and will start the PubSweet server. Requires first to have a Postgres instance installed and running. Also will check if a database exists with the name set in the .env file. In case database doesn't exist will try to create user, password and the specified database in the .env file. The relevant variables inside .env are :
+
+```
+HTTP_PROXY=                                                         # for yarn install proxy network
+POSTGRES_USER=dev                                                   # Postgres user
+POSTGRES_PASSWORD=secretpassword                                    # Postgres password
+POSTGRES_HOST=postgres                                              # Postgres Host
+POSTGRES_DB=ncbi_dev                                                # Postgres database name
+POSTGRES_PORT=5432
+```
+
+It requires admin credentials for the database in order to create user, password and database.
+
+There is also an HTTP_PROXY variable in the .env file which allows to install dependencies with yarn proxy.
 
 **start application**
 
 ```
+
 yarn start
+
 ```
 
 The above command runs the application without installing the application.
@@ -123,12 +138,13 @@ In case you have problems with installation , try restarting and rebuilding appl
 Try following commands : <br />
 
 ```
-docker ps               # then kill the docker process that is running for the ncbi
+
+docker ps # then kill the docker process that is running for the ncbi
 
 docker-compose down
-sudo rm -rf data       # be carefull to be inside /packages/client
+sudo rm -rf data # be carefull to be inside /packages/client
 
-docker-compose build  --no-cache
+docker-compose build --no-cache
 docker-compose up app
 
 ```
