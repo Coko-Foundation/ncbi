@@ -19,7 +19,10 @@ import useMenu from '../../../common/useMenu'
 const Root = styled.div`
   display: flex;
 `
-
+const Title = styled.span`
+  /* cursor: pointer; */
+  font-weight: bold;
+`
 const Wrapper = styled.div`
   width: 200px;
 `
@@ -65,17 +68,20 @@ const UsersPage = ({ organisationId, teams }) => {
       width: '100',
     },
     {
-      cellRenderer: () => ({ cellData, rowData }) => (
-        <UsersModal
-          cellData={cellData}
-          editMode
-          refetchData={refetchData}
-          rowData={rowData}
-          teams={teams}
-        >
-          {cellData}
-        </UsersModal>
-      ),
+      cellRenderer: () => ({ cellData, rowData }) =>
+        rowData.verified ? (
+          <UsersModal
+            cellData={cellData}
+            editMode
+            refetchData={refetchData}
+            rowData={rowData}
+            teams={teams}
+          >
+            {cellData}
+          </UsersModal>
+        ) : (
+          <Title>{cellData}</Title>
+        ),
       dataKey: 'givenName',
       disableSort: true,
       label: 'Given Name',
@@ -93,7 +99,7 @@ const UsersPage = ({ organisationId, teams }) => {
     {
       dataKey: 'email',
       disableSort: true,
-      label: 'E-mail',
+      label: 'Email',
     },
     {
       cellRenderer: () => ({ cellData }) =>

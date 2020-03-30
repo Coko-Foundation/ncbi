@@ -27,7 +27,7 @@ const App = ({ children }) => {
   const [menu, setMenu] = useState({
     menu: {
       global: [
-        <ActionUI to="/admin/organisation">Organization</ActionUI>,
+        <ActionUI to="/admin/organisation">Admin</ActionUI>,
         // <Action to="/admin/users">Users</Action>,
       ],
       page: [],
@@ -60,7 +60,7 @@ const Navigation = ({ menu }) => {
 
   return (
     <AppBar
-      brand="NCBI"
+      brand="Bookshelf SFM"
       navLinkComponents={menu.menu.global.concat(menu.menu.page)}
       onLogoutClick={() => logoutUser(client)}
       user={currentUser}
