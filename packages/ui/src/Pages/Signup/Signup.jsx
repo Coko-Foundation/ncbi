@@ -114,7 +114,6 @@ const Signup = ({ values, handleSubmit, status, logo = null }) => {
     query.GET_ORGANISATIONS,
   )
 
-  if (loading) return 'loading'
   return (
     <CenteredColumn small>
       {logo && (

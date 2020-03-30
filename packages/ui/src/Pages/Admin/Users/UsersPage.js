@@ -5,7 +5,7 @@
 import React, { useState } from 'react'
 import styled from 'styled-components'
 import { th } from '@pubsweet/ui-toolkit'
-import { Icon, TextField } from '@pubsweet/ui'
+import { Icon, TextField as uiTextField } from '@pubsweet/ui'
 import { v4 as uuidv4 } from 'uuid'
 import query from '../graphql'
 import { Table } from '../../../components/Datatable'
@@ -26,6 +26,12 @@ const Title = styled.span`
 const Wrapper = styled.div`
   width: 200px;
 `
+const TextField = styled(uiTextField)`
+  margin: 0;
+  max-height: 30px;
+  padding-left: 10px;
+`
+
 const Link = styled.a`
   color: ${th('colorText')};
   font-family: ${th('fontInterface')};
