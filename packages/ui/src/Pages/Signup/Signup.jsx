@@ -1,3 +1,4 @@
+/* eslint-disable jsx-a11y/label-has-for */
 /* eslint-disable react/prop-types */
 import React from 'react'
 import { Field } from 'formik'
@@ -109,10 +110,8 @@ const OrganisationInput = ({
   </OrgSelection>
 )
 
-const Signup = ({ values, handleSubmit, status, logo = null }) => {
-  const [getOrganisations, { data, loading }] = useLazyQuery(
-    query.GET_ORGANISATIONS,
-  )
+const Signup = ({ handleSubmit, status, logo = null }) => {
+  const [getOrganisations, { data }] = useLazyQuery(query.GET_ORGANISATIONS)
 
   return (
     <CenteredColumn small>

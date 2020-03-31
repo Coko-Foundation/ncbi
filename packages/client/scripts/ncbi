@@ -1,5 +1,5 @@
 #!/bin/bash
-set -x
+#set -x
 shopt -s globasciiranges
 
 container_name="postgres"
@@ -26,23 +26,6 @@ startApp () {
     fi
   else
     fail "You have not installed dependencies. Please run script with --install"
-  fi
-}
-
-configureDatabase () {
-    echo "trying to create database with user from file..."
-    cat << EOF | psql -U $POSTGRES_USER -h $POSTGRES_HOST
-    CREATE DATABASE $POSTGRES_DB OWNER=$POSTGRES_USER TEMPLATE=template1;
-    GRANT ALL PRIVILEGES ON DATABASE $POSTGRES_DB TO $POSTGRES_USER;
-EOF
-  if [ $? != 0 ]; then                   
-    echo "Could not find user. trying to create user first and then database ..."
-    sudo -u postgres bash << EOF
-    psql
-    CREATE USER $POSTGRES_USER WITH ENCRYPTED PASSWORD '$POSTGRES_PASSWORD';
-    CREATE DATABASE $POSTGRES_DB OWNER=$POSTGRES_USER TEMPLATE=template1;
-    GRANT ALL PRIVILEGES ON DATABASE $POSTGRES_DB TO $POSTGRES_USER;
-EOF
   fi
 }
 

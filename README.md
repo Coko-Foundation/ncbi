@@ -36,7 +36,7 @@ git clone https://gitlab.coko.foundation/ncbi/ncbi.git ncbi
 
 ### Application Configuration
 
-In the packages/client folder there is a sample environmental variable file .env.example. First thing is to copy that file with filename .env inside .env file there are environmental variables that can change according you setup.
+In the packages/client folder there is a sample environmental variable file .env.example. First thing is to copy that file with filename .env, inside .env file there are environmental variables that can change according you setup.
 
 ```
 PUBSWEET_SECRET=dev_secret
