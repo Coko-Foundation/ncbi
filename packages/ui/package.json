@@ -1,6 +1,6 @@
 {
   "name": "ncbi-ui",
-  "version": "0.0.1",
+  "version": "0.1.0",
   "description": "The National Center for Biotechnology Information",
   "repository": {
     "type": "git",
@@ -43,7 +43,6 @@
     "styled-components": "^4.1.1",
     "uuid": "7.0.2"
   },
-  "devDependencies": {},
   "scripts": {
     "storybook": "start-storybook"
   }
