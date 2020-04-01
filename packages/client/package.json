@@ -81,6 +81,8 @@
   "scripts": {
     "start:postgres": "docker-compose up postgres",
     "start": "./scripts/ncbi --start",
+    "stop": "./scripts/ncbi --stop",
+    "restart": "./scripts/ncbi --restart",
     "install:ncbi": "./scripts/ncbi --install",
     "cypress:open": "./scripts/ncbi -st",
     "test": "jest --maxWorkers=1 --config=.jest.config.js"

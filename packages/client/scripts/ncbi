@@ -7,27 +7,56 @@ root_dir="$( cd "$( dirname "${BASH_SOURCE[0]}/" )" >/dev/null 2>&1 && pwd )"
 source_path="export PATH=$HOME/.yarn/bin:$HOME/.config/yarn/global/node_modules/.bin:$PATH"
 dir="node_modules"
 package="NCBI script"
+app_pid="./app.pid"
+bold="\033[1m"
+reset="\033[0m"
+red="\033[31m"
+green="\033[32m"
 
 startApp () {
-  if [ -d "${current_dir}/${dir}" ]; then
+  if [ ! -f "$app_pid" ]; then
+    if [ -d "${current_dir}/${dir}" ]; then
     
-    # run migration scripts
-    npx wait-for-it "${WAIT_POSTGRES_PORT}" --strict --timeout="${WAIT_POSTGRES_TIMEOUT}" -- pubsweet migrate 
+      # run migration scripts
+      npx wait-for-it "${WAIT_POSTGRES_PORT}" --strict --timeout="${WAIT_POSTGRES_TIMEOUT}" -- pubsweet migrate 
     
-    # run seed scripts
-    if [ -d "./scripts/seeds" ]; then
-      node ./scripts/seeds/index.js
-    fi
+      # run seed scripts
+      if [ -d "./scripts/seeds" ]; then
+        node ./scripts/seeds/index.js
+      fi
 
-    # run pubsweet app
-    if [ "$NODE_ENV" == "production" ]; then
-      npx pubsweet server
+      # run pubsweet app
+      if [ "$NODE_ENV" == "production" ]; then
+        array=("npx pubsweet server &")
+        runApp "${array[@]}"
+      else
+        array=("npx pubsweet start:client" "npx pubsweet start:server")
+        runApp "${array[@]}"
+      fi
     else
-      array=("npx pubsweet start:client" "npx pubsweet start:server")
-      runApp "${array[@]}"
+      BoldLog "You have not installed dependencies. Please run script with --install"
     fi
   else
-    fail "You have not installed dependencies. Please run script with --install"
+    BoldLog "app is already running"
+  fi
+}
+
+restartApp () {
+  stopApp
+  startApp
+}
+
+stopApp () {
+  if [ -f "$app_pid" ]; then
+    while IFS= read -r line
+    do
+      groupid=$(ps -o sid= -p 12581)
+      kill -9 $(ps --forest -o pid,cmd -g $groupid | grep node | sed '1d' | awk '{ print $1 }')
+    done < "$app_pid"
+    rm -rf "$app_pid"
+    BoldLog "app stopped"
+  else
+    fail "app is already stopped"
   fi
 }
 
@@ -53,18 +82,11 @@ EOF
 runApp () {
   arr=("$@")
   for cmd in "${arr[@]}"; do {
-    echo "Process \"$cmd\" started";
+    BoldLog "app $cmd started"
     $cmd & pid=$!
+    echo "$pid" >> app.pid
     PID_LIST+=" $pid";
   } done
-
-  trap "kill $PID_LIST" SIGINT
-
-  echo "Parallel processes have started";
-
-  wait $PID_LIST
-
-  echo "All processes have completed";
 }
 
 
@@ -87,12 +109,12 @@ install_required_packages () {
 }
 
 function fail {
-    printf '%s\n' "$1" >&2
+    printf '%s\n' "$red$1$reset" >&2
     exit "${2-1}"
 }
 
 function BoldLog() {
-  echo "[ NCBI output: $1 ]"
+  printf "$green[ NCBI output:$reset $bold$1$reset $green]$reset\n"
 }
 
 
@@ -112,6 +134,7 @@ while test $# -gt 0; do
       echo "-i, --install             install & start app"
       echo "-s, --start               start the application"
       echo "-r, --restart             restart the application"
+      echo "--stop                    stop application"
       exit 0
       ;;
     -i|--install)
@@ -135,7 +158,14 @@ while test $# -gt 0; do
     -r|--restart)
       if test $# -gt 0;
       then
-        startApp
+        restartApp
+      fi
+      shift
+      ;;
+    --stop)
+      if test $# -gt 0;
+      then
+        stopApp
       fi
       shift
       ;;
