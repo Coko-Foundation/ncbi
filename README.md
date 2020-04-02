@@ -10,67 +10,98 @@ This is the repository for the submission web application for NCBI.
 
 The project is being developed by the [Coko Foundation](https://coko.foundation/) using [PubSweet](https://gitlab.coko.foundation/PubSweet/PubSweet).
 
-## Get started
-
-More info will be updated soon
-
-## Installation instructions
-
-## Dependencies
+# Dependencies
 
 The main requirements for the project are `node` and `yarn`.
 
+If you don't have yarn installed you can make use of NCBI script to install the recommended yarn version locally.
+
 If you opt to use the `Postgres` docker container for the database, you should also have `docker` and `docker-compose` installed.
 
-The current release (`v0.0.1`) has been developed with `node v12.14.1`, `yarn v1.12.3`, `docker v1.13.1` and `docker-compose v1.22.0`.
+The current release (`v0.0.1`) has been developed with `node v12.14.1`, `yarn v1.22.4`, `docker v1.13.1` and `docker-compose v1.22.0`.
 
 You can try newer versions of these dependencies (or use `npm` instead of `yarn`), but the above setup is the one supported by the development team, as well as the one assumed for these instructions.
 
-## Setup
+# Installation / Start Application
 
+### 1. Cloning the repository
+----
 First, you'll need to clone the repository:
 
 ```sh
 git clone https://gitlab.coko.foundation/ncbi/ncbi.git ncbi
 ```
 
-### Application Configuration
+### 2. Running installation script
+----
 
-In the packages/client folder there is a sample environmental variable file .env.example. First thing is to copy that file with filename .env, inside .env file there are environmental variables that can change according you setup.
+Installation script is located under `packages/client/scripts` folder.
+Main job of this script is:
+   - install yarn locally if you don't have it already.
+   - install all npm package you need for the application
+   - configure your database (see configuration section)
+   - start your application fro the first time (see configuration section)
 
-```
-PUBSWEET_SECRET=dev_secret
-POSTGRES_USER=dev                                                   # postgres user
-POSTGRES_PASSWORD=secretpassword                                    # postgres password
-POSTGRES_HOST=postgres                                              # postgres Host
-POSTGRES_DB=ncbi_dev                                                # postgres database name
-POSTGRES_PORT=5432                                                  # postgres port inside docker
-DATABASE_URL=postgres://dev:secretpassword@postgres:5432/ncbi_dev   # connection string of ncbi application
-WAIT_POSTGRES_PORT=postgres:5432                                    # connection host:port of Postgres
-WAIT_POSTGRES_TIMEOUT=300
-HTTP_PROXY=                                                         # for yarn install proxy network
-DEV_SERVER_PORT=3020
-MAILER_USER=xpub@sandbox9af3d5dc64334deca9759efe7056d6b3.mailgun.org
-MAILER_PASSWORD=xpubpass
-MAILER_SENDER=dev@example.com
-MAILER_HOSTNAME=smtp.mailgun.org
-PASSWORD_RESET_URL=http://localhost:3010/password-reset
-PASSWORD_RESET_SENDER=dev@example.com
-NODE_ENV=development
-ADMIN_USERNAME=admin                                                # fist user of the system (username)
-ADMIN_EMAIL=admin@example.com                                       # user email
-ADMIN_PASSWORD=password                                             # user password
+- if you have `yarn` already installed at your system, just make use of scripts at package.json file which will execute the installation script.
+
+```sh
+yarn install:ncbi
 ```
 
-The above configuration will work if you run the dockerized version of the app, both Postgres and App.<br />
-If you prefer to run it manually you should change the ports and hosts to look to the exposed ports which are 5400 and localhost.
+- if you don't have yarn installed. you can first install it locally using the script and then install the app
 
-```
-DATABASE_URL=postgres://dev:secretpassword@localhost:5400/ncbi_dev   # connection string of ncbi application
-WAIT_POSTGRES_PORT=localhost:5400                                    # connection host:port of Postgres
+```sh
+$ ./packages/client/scripts/ncbi --install-yarn
+$ source ~/.bashrc
+$ yarn install:ncbi
 ```
 
-### Local development with Docker
+or you can just leave it to script take care of installing  automatically both application dependencies and yarn if cannot find it. 
+
+```sh
+$ ./packages/client/scripts/ncbi --install
+$ source ~/.bashrc
+```
+
+In case you need to specify certain yarn version to install, you can specify it to configuration. see more below on configuration section
+
+### 3. Start Application
+----
+
+Now we are ready to start the application.
+
+```sh
+$  yarn start
+```
+
+# Application Configuration
+
+In the packages/client folder there is a sample environmental variable file .env.example. By default application will make use of that file, unless finds
+an .env file 
+
+Below you can see the variables currently exist table explaining and a short explanation.
+
+| Variable | Default Value | Description |
+| ---      |  ------  |---------:|
+| PUBSWEET_SECRET | dev_secret | unique key of the pubsweet. Security reasons|
+| POSTGRES_USER | dev | postgres user to be used during installation of postgres either with docker or installation script|
+| POSTGRES_PASSWORD   | secretpassword | postgres password of user to be used during installation of postgres either with docker or installation script|
+| POSTGRES_HOST   | localhost | postgres host to be used during installation of postgres either with docker or installation script|
+| POSTGRES_DB   | ncbi_dev | postgres database to be used during installation of postgres either with docker or installation script|
+| POSTGRES_PORT  | 5432 | postgres port to be used during installation of postgres either with docker or installation script|
+| DATABASE_URL   | postgres://dev:secretpassword@localhost:5432/ncbi_dev | postgres connection string to be used from the app|
+| WAIT_POSTGRES_PORT   | localhost:5432 | needed from installation script and app to check the availability of database|
+| WAIT_POSTGRES_TIMEOUT   | 300 | how long to wait before throwing error if database is not running|
+| HTTP_PROXY=   | null | by default this is null. you can specify this variable in order to be used by yarn.|
+| DEV_SERVER_HOST   | localhost | if NODE_ENV is set to `development` specifies in which host the application is running|
+| DEV_SERVER_PORT   | 3020 | if NODE_ENV is set to `development` specifies in which port the application is running|
+| NODE_ENV | development | specifies the running mode of the app. other options are: `production`, `test` needs especially for webpack to build the app|
+| ADMIN_USERNAME   | admin | the first username of the app in order to login|
+| ADMIN_EMAIL   | admin@example.com | the email fo the first user|
+| ADMIN_PASSWORD   | password |  the first password of the app in order to login|
+| YARN_VERSION   | 1.22.4   | the version of yarn to be installed by installation script in order yarn is missing of the system|
+
+# Local development with Docker
 
 You can run and develop application using just docker and vsCode (Remote Containers). This is very helpful cause enables us
 to run the app without think different version of yarn, node, Postgres and of course eliminates the possible bugs because of
@@ -96,25 +127,8 @@ if you need to reinstall the dependencies you can re-build the image by `docker-
 3. Since node_modules isn't available from the host . you are going to miss helpful executable features like eslint or prettier which are placed inside node_modules. One workaround is to access them through Remote Container plugins of your favorite editor. For
    VsCode you can use Remote Containers plugin (https://code.visualstudio.com/docs/remote/containers)
 
-### Local development with startup script
 
-If you don't want to use docker and you prefer a more traditional way of working you can make use on `ncbi` script inside scripts folder (packages/client/scripts ). Of course you will need node, yarn, Postgres installed
-
-**install dependencies**
-
-the above command will install all dependencies of the app and it will create database and user for you if you have not using the variables from the .env file, also will start the pubsweet server. Requires first to have a postgres instance installed and running.
-
-**start application**
-
-```
-
-yarn start
-
-```
-
-The above command runs the application without installing the application.
-
-## FAQ
+# FAQ
 
 In case you have problems with installation , try restarting and rebuilding application with docker <br />
 Try following commands : <br />
