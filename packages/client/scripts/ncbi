@@ -13,6 +13,12 @@ reset="\033[0m"
 red="\033[31m"
 green="\033[32m"
 
+if [ -f "./.env" ]; then
+  enviroment_file = '.env'
+else
+  enviroment_file=".env.example"
+fi
+
 startApp () {
   if [ ! -f "$app_pid" ]; then
     if [ -d "${current_dir}/${dir}" ]; then
@@ -92,7 +98,7 @@ runApp () {
 
 export_enviromental_variables () {
   set -o allexport
-  source ./.env
+  source "./$(enviroment_file)"
   set +o allexport
 }
 
