@@ -4,7 +4,7 @@ shopt -s globasciiranges
 
 current_dir=$(pwd)
 root_dir="$( cd "$( dirname "${BASH_SOURCE[0]}/" )" >/dev/null 2>&1 && pwd )"
-source_path="export PATH=$HOME/.yarn/bin:$HOME/.config/yarn/global/node_modules/.bin:$PATH"
+export_variable_path="export PATH=$HOME/.yarn/bin:$HOME/.config/yarn/global/node_modules/.bin:$PATH"
 dir="node_modules"
 package="NCBI script"
 app_pid="./app.pid"
@@ -96,14 +96,18 @@ export_enviromental_variables () {
   set +o allexport
 }
 
-install_required_packages () {
+install_yarn () {
   if ! yarn_loc="$(type -p yarn)" || [[ -z $yarn_loc ]];
   then
     BoldLog "Could not find yarn executable. Trying to install yarn version"
     curl --compressed -o- -L https://yarnpkg.com/install.sh | bash -s -- --version "${YARN_VERSION}"
-    $source_path
+    $export_variable_path
     BoldLog "Yarn was successfully installed. here: $(which yarn) with version $(yarn --version)"
   fi
+}
+
+install_required_packages () {
+  install_yarn
   [[ -z "${HTTP_PROXY}" ]] && yarn install || env -u "${HTTP_PROXY}" yarn install
   [[ -z "${HTTP_PROXY}" ]] && lerna exec --parallel yarn link || lerna exec --parallel env -u "${HTTP_PROXY}" yarn install
 }
@@ -132,12 +136,19 @@ while test $# -gt 0; do
       echo "options:"
       echo "-h, --help                show brief help"
       echo "-i, --install             install & start app"
+      echo "-iy, --install-yarn       install yarn for the project"
       echo "-s, --start               start the application"
       echo "-r, --restart             restart the application"
       echo "--stop                    stop application"
       exit 0
       ;;
-    -i|--install)
+    -iy|--install-yarn)
+      if test $# -gt 0; then
+        install_yarn
+      fi
+      shift
+      ;;
+    -i|-in|--install)
       if test $# -gt 0; then
         install_required_packages
         npx wait-for-it "${WAIT_POSTGRES_PORT}" --timeout=1 
