@@ -3,6 +3,24 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [0.1.1](https://gitlab.coko.foundation/ncbi/ncbi/compare/v0.1.0...v0.1.1) (2020-04-02)
+
+
+### Bug Fixes
+
+* **app:** add .env to ignore file ([fe75f07](https://gitlab.coko.foundation/ncbi/ncbi/commit/fe75f07d3a139a8f1c14b4a96ea2f84b5d160e9a))
+* **app:** fixing dynamic user on installation script ([5b0c83a](https://gitlab.coko.foundation/ncbi/ncbi/commit/5b0c83a85ff04510755623752abc94598752c079))
+
+
+### Features
+
+* **app:** add restart / stop application to ncbi script ([4d4e37b](https://gitlab.coko.foundation/ncbi/ncbi/commit/4d4e37bc8425efd39dfe9392aad063635fdc3fb8))
+* **app:** add support of yarn to installation script ([da5231f](https://gitlab.coko.foundation/ncbi/ncbi/commit/da5231f554e7f60acbc03593dc91ab4dfdea8245))
+
+
+
+
+
 # 0.1.0 (2020-03-31)
 
 
