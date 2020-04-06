@@ -30,6 +30,14 @@ class Book extends BaseModel {
   static get schema() {
     return {
       properties: {
+        collections: {
+          default: [],
+          items: {
+            format: 'uuid',
+            type: ['string', 'null'],
+          },
+          type: 'array',
+        },
         divisions: {
           default: [],
           items: {
@@ -37,6 +45,13 @@ class Book extends BaseModel {
             type: ['string', 'null'],
           },
           type: 'array',
+        },
+        edition: {
+          type: ['string', 'null'],
+        },
+        fileId: {
+          format: 'uuid',
+          type: ['string', 'null'],
         },
         metadata: {
           default: {},
@@ -46,10 +61,21 @@ class Book extends BaseModel {
           format: 'uuid',
           type: ['string', 'null'],
         },
+        parent_book_id: {
+          format: 'uuid',
+          type: ['string', 'null'],
+        },
+        settings: {
+          default: {},
+          type: ['object'],
+        },
         status: {
           type: ['string', 'null'],
         },
         title: {
+          type: ['string', 'null'],
+        },
+        workflow: {
           type: ['string', 'null'],
         },
       },
