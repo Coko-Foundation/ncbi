@@ -109,10 +109,10 @@ install_yarn () {
 install_required_packages () {
   install_yarn
   yarn cache clean
-  yarn install
-  lerna exec --parallel yarn link
-  # [[ -z "${HTTP_PROXY}" ]] && yarn install || env -u "${HTTP_PROXY}" yarn install
-  # [[ -z "${HTTP_PROXY}" ]] && lerna exec --parallel yarn link || lerna exec --parallel env -u "${HTTP_PROXY}" yarn install
+  # yarn install
+  # lerna exec --parallel yarn link
+  [[ -z "${HTTP_PROXY}" ]] && yarn install || env -u "${HTTP_PROXY}" yarn install
+  [[ -z "${HTTP_PROXY}" ]] && lerna exec --parallel yarn link || lerna exec --parallel env -u "${HTTP_PROXY}" yarn install
 }
 
 function fail {
