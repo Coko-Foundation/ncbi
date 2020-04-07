@@ -6,6 +6,7 @@ const omitBy = require('lodash/omit')
 const isNull = require('lodash/isNull')
 const { BookCreateService, SearchService } = require('ncbi-data-services')
 const { model: Book } = require('ncbi-data-model/src/book')
+const { model: Organisation } = require('ncbi-data-model/src/book')
 
 const getBooks = async (_, args, ctx) => {
   const { input } = args
@@ -22,8 +23,6 @@ const createBook = async (_, { input }, ctx) => {
   const book = await BookCreateService.create({
     ...input,
   })
-
-  console.log(book)
 
   return book
 }
@@ -57,6 +56,14 @@ const deleteBook = async (_, { id }, ctx) => {
 }
 
 module.exports = {
+  Book: {
+    async organisation(book, _, ctx) {
+      return await ctx.connectors.Organisation.fetchOne(
+        book.organisationId,
+        ctx,
+      )
+    },
+  },
   Mutation: {
     createBook,
     deleteBook,

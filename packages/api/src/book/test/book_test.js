@@ -117,14 +117,12 @@ describe('Book GraphQL', () => {
     const organisation = await createOrganization(input)
 
     const createInput = {
-      organisationId: organisation.id,
       settings: {
         chapterIndependently: false,
+        completeBook: false,
+        eachChapter: true,
         multiplePublishedVersions: true,
-        publishPdfDownload: {
-          completeBook: false,
-          eachChapter: true,
-        },
+        publishPdfDownload: false,
       },
       title: 'test book',
       workflow: 'word',
@@ -134,6 +132,10 @@ describe('Book GraphQL', () => {
       `mutation($input: CreateBookInput!) {
         createBook(input: $input) {
             id
+            organisation {
+              id
+              name
+            }
             updated
             title
             workflow
@@ -141,23 +143,27 @@ describe('Book GraphQL', () => {
             settings {
               chapterIndependently
               multiplePublishedVersions
-              publishPdfDownload {
-                completeBook
-                eachChapter
-              }
+              publishPdfDownload
+              completeBook
+              eachChapter
             }
           }
         }`,
       {
         input: {
           ...createInput,
+          organisationId: organisation.id,
         },
       },
     )
 
-    expect(body).toEqual({
+    expect(body).toMatchObject({
       data: {
-        createBook: input,
+        createBook: Object.assign(
+          {},
+          { organisation: { id: organisation.id, name: input.name } },
+          createInput,
+        ),
       },
     })
   })

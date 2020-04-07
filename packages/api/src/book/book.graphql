@@ -20,21 +20,15 @@ type MetadataBook {
 type SettingsBook {
   chapterIndependently: Boolean
   multiplePublishedVersions: Boolean
-  publishPdfDownload: PublishPdfDownload
+  publishPdfDownload: Boolean
+  eachChapter: Boolean
+  completeBook: Boolean
 }
 
 input SettingsBookInput {
   chapterIndependently: Boolean
   multiplePublishedVersions: Boolean
-  publishPdfDownload: PublishPdfDownloadInput
-}
-
-input PublishPdfDownloadInput {
-  eachChapter: Boolean
-  completeBook: Boolean
-}
-
-type PublishPdfDownload {
+  publishPdfDownload: Boolean
   eachChapter: Boolean
   completeBook: Boolean
 }

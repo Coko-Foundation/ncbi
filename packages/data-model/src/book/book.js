@@ -68,33 +68,26 @@ class Book extends BaseModel {
         settings: {
           default: {
             chapterIndependently: false,
+            completeBook: false,
+            eachChapter: false,
             multiplePublishedVersions: false,
-            publishPdfDownload: {
-              completeBook: false,
-              eachChapter: false,
-            },
+            publishPdfDownload: false,
           },
           properties: {
             chapterIndependently: {
+              type: ['boolean', false],
+            },
+            completeBook: {
+              type: ['boolean', false],
+            },
+            eachChapter: {
               type: ['boolean', false],
             },
             multiplePublishedVersions: {
               type: ['boolean', false],
             },
             publishPdfDownload: {
-              default: {
-                completeBook: false,
-                eachChapter: false,
-              },
-              properties: {
-                completeBook: {
-                  type: ['boolean', false],
-                },
-                eachChapter: {
-                  type: ['boolean', false],
-                },
-              },
-              type: ['object'],
+              type: ['boolean', false],
             },
             type: ['object'],
           },

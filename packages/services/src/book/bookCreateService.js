@@ -26,8 +26,8 @@ class BookCreateService {
       Division.DivisionConfig.map(
         async label =>
           await new Division({
-            bookId: book.id,
             bookComponents: [],
+            bookId: book.id,
             label,
           }).save(),
       ),
