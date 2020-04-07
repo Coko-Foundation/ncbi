@@ -57,6 +57,6 @@ extend type Query {
 
 extend type Mutation {
   createBook(input: CreateBookInput!): Book!
-  updateBook(id: ID!, title: String!): Book!
+  # updateBook(id: ID!, title: String!): Book!
   deleteBook(id: ID!): Book!
 }

@@ -6,7 +6,6 @@ const omitBy = require('lodash/omit')
 const isNull = require('lodash/isNull')
 const { BookCreateService, SearchService } = require('ncbi-data-services')
 const { model: Book } = require('ncbi-data-model/src/book')
-const { model: Organisation } = require('ncbi-data-model/src/book')
 
 const getBooks = async (_, args, ctx) => {
   const { input } = args
@@ -27,26 +26,26 @@ const createBook = async (_, { input }, ctx) => {
   return book
 }
 
-const getBook = async (_, args, ctx) => {
-  const { id } = args
+// const getBook = async (_, args, ctx) => {
+//   const { id } = args
 
-  const book = await Book.query().findById(id)
+//   const book = await Book.query().findById(id)
 
-  return Object.assign({}, book)
-}
+//   return Object.assign({}, book)
+// }
 
-const updateBook = async (_, { input }, ctx) => {
-  const updatedBook = await Promise.all(
-    input.map(async book => {
-      const updateBook = await Book.query().findById(book.id)
-      Object.assign(updateBook, book)
-      await new Book(omitBy(updateBook, isNull)).saveGraph()
-      return book.id
-    }),
-  )
+// const updateBook = async (_, { input }, ctx) => {
+//   const updatedBook = await Promise.all(
+//     input.map(async book => {
+//       const updateBook = await Book.query().findById(book.id)
+//       Object.assign(updateBook, book)
+//       await new Book(omitBy(updateBook, isNull)).saveGraph()
+//       return book.id
+//     }),
+//   )
 
-  return await Book.query().whereIn('id', updatedBook)
-}
+//   return await Book.query().whereIn('id', updatedBook)
+// }
 
 const deleteBook = async (_, { id }, ctx) => {
   await Book.query()
@@ -67,10 +66,10 @@ module.exports = {
   Mutation: {
     createBook,
     deleteBook,
-    updateBook,
+    // updateBook,
   },
   Query: {
-    getBook,
+    // getBook,
     getBooks,
   },
 }

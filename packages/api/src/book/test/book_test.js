@@ -76,38 +76,47 @@ describe('Book GraphQL', () => {
     )
     return body.data.createOrganisation
   }
-  // it('can get Organisations', async () => {
-  //   await new Organisation({
-  //     email: 'org@test.org',
-  //     name: 'testorg',
-  //   }).save()
+  it('can get Books', async () => {
+    const input = {
+      email: 'org@test.org',
+      name: 'testorg',
+    }
+    const organisation = await createOrganization(input)
 
-  //   const { body } = await graphqlQuery(
-  //     `query ($input: SearchModelInput)
-  //       { getOrganisations (input: $input) {
-  //         metadata {
-  //           total
-  //           skip
-  //           take
-  //         }
-  //         results {
-  //           id
-  //           name
-  //           email
-  //           agreement
-  //         }
-  //       }
-  //     }`,
-  //     {
-  //       input: {
-  //         skip: 0,
-  //         take: 20,
-  //       },
-  //     },
-  //   )
+    await new Book({
+      organisationId: organisation.id,
+      title: 'testorg',
+    }).save()
 
-  //   expect(body.data.getOrganisations.results).toHaveLength(1)
-  // })
+    await new Book({
+      organisationId: organisation.id,
+      title: 'testorg1',
+    }).save()
+
+    const { body } = await graphqlQuery(
+      `query ($input: SearchModelInput)
+        { getBooks(input: $input) {
+          metadata {
+            total
+            skip
+            take
+          }
+          results {
+            id
+            title
+          }
+        }
+      }`,
+      {
+        input: {
+          skip: 0,
+          take: 20,
+        },
+      },
+    )
+
+    expect(body.data.getBooks.results).toHaveLength(2)
+  })
 
   it('can create a book', async () => {
     const input = {
