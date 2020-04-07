@@ -53,6 +53,10 @@ class Division extends BaseModel {
   getBook() {
     return this.$relatedQuery('book')
   }
+
+  static get DivisionConfig() {
+    return ['frontMatter', 'body', 'backMatter']
+  }
 }
 
 module.exports = Division

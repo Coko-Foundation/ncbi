@@ -10,10 +10,10 @@ create table books (
   organisation_id uuid not null references organisations,
   file_id uuid references files,
   divisions jsonb not null,
-  collections jsonb
+  collections jsonb,
   -- own
-  parent_book_id uuid not null
-  status text,
+  parent_book_id uuid,
+  status text default 'progress',
   title text,
   workflow varchar(100),
   edition varchar(100),

@@ -23,6 +23,8 @@ const createBook = async (_, { input }, ctx) => {
     ...input,
   })
 
+  console.log(book)
+
   return book
 }
 

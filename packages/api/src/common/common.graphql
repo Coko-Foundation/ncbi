@@ -38,3 +38,5 @@ input OperatorInput {
   notContains: String
   beginsWith: String
 }
+
+scalar DateTime

@@ -59,18 +59,49 @@ class Book extends BaseModel {
         },
         organisationId: {
           format: 'uuid',
-          type: ['string', 'null'],
+          type: ['string'],
         },
-        parent_book_id: {
+        parentBookId: {
           format: 'uuid',
           type: ['string', 'null'],
         },
         settings: {
-          default: {},
-          type: ['object'],
+          default: {
+            chapterIndependently: false,
+            multiplePublishedVersions: false,
+            publishPdfDownload: {
+              completeBook: false,
+              eachChapter: false,
+            },
+          },
+          properties: {
+            chapterIndependently: {
+              type: ['boolean', false],
+            },
+            multiplePublishedVersions: {
+              type: ['boolean', false],
+            },
+            publishPdfDownload: {
+              default: {
+                completeBook: false,
+                eachChapter: false,
+              },
+              properties: {
+                completeBook: {
+                  type: ['boolean', false],
+                },
+                eachChapter: {
+                  type: ['boolean', false],
+                },
+              },
+              type: ['object'],
+            },
+            type: ['object'],
+          },
         },
         status: {
-          type: ['string', 'null'],
+          enum: ['progress', 'approved', 'archived'],
+          type: ['string', 'progress'],
         },
         title: {
           type: ['string', 'null'],

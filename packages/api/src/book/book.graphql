@@ -1,35 +1,54 @@
 type Book {
   id: ID!
-  collections: [Collections!]
-  divisions: [Division]!
+  updated: DateTime
+  #collections: [Collections!]
+  #divisions: [Division]!
   files: [File!]
   organisation: Organisation
   title: String!
-  status: String!
-  workflow: String!
-  edition: String!
-  # metadata: MetadataBook
+  status: String
+  workflow: String
+  edition: String
+  metadata: MetadataBook
   settings: SettingsBook
 }
 
-# type MetadataBook {
-
-# }
+type MetadataBook {
+  issbn: String
+}
 
 type SettingsBook {
   chapterIndependently: Boolean
   multiplePublishedVersions: Boolean
-  publishPdfDownload: PublishPdfDownload 
+  publishPdfDownload: PublishPdfDownload
+}
+
+input SettingsBookInput {
+  chapterIndependently: Boolean
+  multiplePublishedVersions: Boolean
+  publishPdfDownload: PublishPdfDownloadInput
+}
+
+input PublishPdfDownloadInput {
+  eachChapter: Boolean
+  completeBook: Boolean
 }
 
 type PublishPdfDownload {
-  eachChapter
-  completeBook 
+  eachChapter: Boolean
+  completeBook: Boolean
+}
+
+input BookFileInput {
+  cover: Upload
 }
 
 input CreateBookInput {
-  collectionId: ID!
   title: String!
+  workflow: String!
+  organisationId: ID!
+  settings: SettingsBookInput
+  files: BookFileInput
 }
 
 type BookOutput {
