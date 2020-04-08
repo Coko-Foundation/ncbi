@@ -26,13 +26,13 @@ const createBook = async (_, { input }, ctx) => {
   return book
 }
 
-// const getBook = async (_, args, ctx) => {
-//   const { id } = args
+const getBook = async (_, args, ctx) => {
+  const { id } = args
 
-//   const book = await Book.query().findById(id)
+  const book = await Book.query().findById(id)
 
-//   return Object.assign({}, book)
-// }
+  return Object.assign({}, book)
+}
 
 // const updateBook = async (_, { input }, ctx) => {
 //   const updatedBook = await Promise.all(
@@ -73,7 +73,7 @@ module.exports = {
     // updateBook,
   },
   Query: {
-    // getBook,
+    getBook,
     getBooks,
   },
 }
