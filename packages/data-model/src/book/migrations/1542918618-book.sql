@@ -8,11 +8,16 @@ create table books (
 
   -- foreign
   organisation_id uuid not null references organisations,
-  divisions jsonb not null,
-
+  file_id uuid references files,
+  divisions jsonb,
+  collections jsonb,
   -- own
-  status text,
+  parent_book_id uuid,
+  status text default 'progress',
   title text,
+  workflow varchar(100),
+  edition varchar(100),
+  settings jsonb,
   metadata jsonb
   
 );

@@ -29,7 +29,7 @@ const fixtures = {
   },
 }
 
-describe('Users queries for NCBI', () => {
+describe.skip('Users queries for NCBI', () => {
   let token
   let user
   let server
@@ -49,7 +49,7 @@ describe('Users queries for NCBI', () => {
     }
   })
 
-  afterAll(done => {
+  afterAll((done) => {
     server.close(done)
   })
 
@@ -130,7 +130,7 @@ describe('Users queries for NCBI', () => {
     return body
   }
 
-  const createOrganisation = async input => {
+  const createOrganisation = async (input) => {
     const { body } = await graphqlQuery(
       `mutation($input: CreateOrganisationInput!) {
           createOrganisation(input: $input) {
@@ -173,7 +173,7 @@ describe('Users queries for NCBI', () => {
     const service = await OrganisationService.getWithTeamsAndUsers({
       id: organisation.id,
     })
-    const userTeam = service.teams.find(team => team.role === 'user')
+    const userTeam = service.teams.find((team) => team.role === 'user')
 
     // console.log(updatedUser, userTeam)
 

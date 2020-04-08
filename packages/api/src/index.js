@@ -20,6 +20,7 @@ fs.readdirSync(normalizedPath)
         } = require(`${normalizedPath}/${folder}/index.js`)
 
         if (typeDefs) {
+          console.log(folder, 1111111111111111111)
           Defs.push(typeDefs)
         }
         if (resolvers) {
@@ -27,8 +28,11 @@ fs.readdirSync(normalizedPath)
         }
       }
       // eslint-disable-next-line no-empty
-    } catch (e) {}
+    } catch (e) {
+      console.log(e)
+    }
   })
+
 module.exports = {
   resolvers: Rslvs,
   typeDefs: Defs.join(' '),

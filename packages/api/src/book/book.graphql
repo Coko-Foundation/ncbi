@@ -1,0 +1,62 @@
+type Book {
+  id: ID!
+  updated: DateTime
+  #collections: [Collections!]
+  #divisions: [Division]!
+  files: [File!]
+  organisation: Organisation
+  title: String!
+  status: String
+  workflow: String
+  edition: String
+  metadata: MetadataBook
+  settings: SettingsBook
+}
+
+type MetadataBook {
+  issbn: String
+}
+
+type SettingsBook {
+  chapterIndependently: Boolean
+  multiplePublishedVersions: Boolean
+  publishPdfDownload: Boolean
+  eachChapter: Boolean
+  completeBook: Boolean
+}
+
+input SettingsBookInput {
+  chapterIndependently: Boolean
+  multiplePublishedVersions: Boolean
+  publishPdfDownload: Boolean
+  eachChapter: Boolean
+  completeBook: Boolean
+}
+
+input BookFileInput {
+  cover: Upload
+}
+
+input CreateBookInput {
+  title: String!
+  workflow: String!
+  organisationId: ID!
+  settings: SettingsBookInput
+  files: BookFileInput
+}
+
+type BookOutput {
+  metadata: MetadataOutput!
+  results: [Book!]
+}
+
+extend type Query {
+  getBook(id: ID!): Book!
+  getBooks(input: SearchModelInput): BookOutput!
+}
+
+extend type Mutation {
+  createBook(input: CreateBookInput!): Book!
+  # updateBook(id: ID!, title: String!): Book!
+  deleteBook(id: [ID]): [ID]
+}
