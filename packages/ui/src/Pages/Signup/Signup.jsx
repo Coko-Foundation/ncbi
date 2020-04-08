@@ -1,6 +1,6 @@
 /* eslint-disable jsx-a11y/label-has-for */
 /* eslint-disable react/prop-types */
-import React from 'react'
+import React, { useEffect } from 'react'
 import { Field } from 'formik'
 import { useLazyQuery } from '@apollo/react-hooks'
 import { override } from '@pubsweet/ui-toolkit'
@@ -112,6 +112,10 @@ const OrganisationInput = ({
 
 const Signup = ({ handleSubmit, status, logo = null }) => {
   const [getOrganisations, { data }] = useLazyQuery(query.GET_ORGANISATIONS)
+
+  useEffect(() => {
+    getOrganisations()
+  }, [])
 
   return (
     <CenteredColumn small>

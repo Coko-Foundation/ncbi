@@ -3,7 +3,7 @@ import PropTypes from 'prop-types'
 import { Action as UiAction, AppBar as UIAppBar } from '@pubsweet/ui'
 import styled from 'styled-components'
 import { override, th } from '@pubsweet/ui-toolkit'
-import { Dropdown as UIDropdown } from './Dropdown'
+import { Dropdown } from './'
 
 const Root = styled.div`
   align-items: center;
@@ -32,11 +32,11 @@ const AppBar = styled(UIAppBar)`
 const Brand = styled.span`
   color: ${th('colorTextReverse')};
 `
-const Dropdown = styled(UIDropdown)`
-  color: ${th('colorTextReverse')};
-  text-transform: lowercase;
-  margin-right: ${th('gridUnit')};
-`
+// const Dropdown = styled(UIDropdown)`
+//   color: ${th('colorTextReverse')};
+//   text-transform: lowercase;
+//   margin-right: ${th('gridUnit')};
+// `
 /**
  * A component which displays a list of items at the top of the application
  * Often useful in a Dashoard as a Navigation menu

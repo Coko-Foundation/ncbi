@@ -21,6 +21,7 @@ const ChevronIcon = styled(Icon)`
 const StyledDropdown = styled.div`
   display: inline-block;
   position: relative;
+  margin: 0;
 
   /* stylelint-disable-next-line order/properties-alphabetical-order */
   ${override('ui.Dropdown.Wrapper')}
@@ -29,9 +30,10 @@ const DropdownTitle = styled(UIButton)`
   cursor: pointer;
   display: inline-block;
   white-space: nowrap;
+  padding: ${props => (props.size === 'small' ? '2px' : '8px')};
 
   /* stylelint-disable-next-line order/properties-alphabetical-order */
-  ${override('ui.Dropdown.Title')}
+  ${override('ui.Dropdown.Title')};
 `
 const DropdownMenu = styled.ul`
   background-color: ${th('colorBackground')};
@@ -54,6 +56,7 @@ const DropdownMenu = styled.ul`
   /* stylelint-disable-next-line order/properties-alphabetical-order */
   ${override('ui.Dropdown.Menu')}
 `
+
 const Item = styled.li`
   cursor: pointer;
   font-family: ${th('fontInterface')};
@@ -77,12 +80,16 @@ const Dropdown = ({
   iconPosition,
   itemsList,
   primary,
+  size,
+  variant,
 }) => {
   const [menuIsOpen, setMenuIsOpen] = useState(false)
 
   return (
-    <StyledDropdown>
+    <StyledDropdown size={size}>
       <DropdownTitle
+        size={size}
+        variant={variant}
         onBlur={() => setMenuIsOpen(false)}
         onClick={() => setMenuIsOpen(!menuIsOpen)}
         primary={primary}
