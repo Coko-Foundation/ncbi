@@ -76,6 +76,37 @@ describe('Book GraphQL', () => {
     )
     return body.data.createOrganisation
   }
+
+  const createBook = async input => {
+    const { body } = await graphqlQuery(
+      `mutation($input: CreateBookInput!) {
+        createBook(input: $input) {
+            id
+            organisation {
+              id
+              name
+            }
+            updated
+            title
+            workflow
+            status
+            settings {
+              chapterIndependently
+              multiplePublishedVersions
+              publishPdfDownload
+              completeBook
+              eachChapter
+            }
+          }
+        }`,
+      {
+        input,
+      },
+    )
+
+    return body
+  }
+
   it('can get Books', async () => {
     const input = {
       email: 'org@test.org',
@@ -137,34 +168,10 @@ describe('Book GraphQL', () => {
       workflow: 'word',
     }
 
-    const { body } = await graphqlQuery(
-      `mutation($input: CreateBookInput!) {
-        createBook(input: $input) {
-            id
-            organisation {
-              id
-              name
-            }
-            updated
-            title
-            workflow
-            status
-            settings {
-              chapterIndependently
-              multiplePublishedVersions
-              publishPdfDownload
-              completeBook
-              eachChapter
-            }
-          }
-        }`,
-      {
-        input: {
-          ...createInput,
-          organisationId: organisation.id,
-        },
-      },
-    )
+    const body = await createBook({
+      ...createInput,
+      organisationId: organisation.id,
+    })
 
     expect(body).toMatchObject({
       data: {
@@ -209,23 +216,52 @@ describe('Book GraphQL', () => {
   //   })
   // })
 
-  // it('can delete an organisation', async () => {
-  //   const { id } = await new Organisation({
-  //     email: 'emailOrg',
-  //     name: 'To delete',
-  //   }).save()
-  //   const { body } = await graphqlQuery(
-  //     `mutation($id: [ID]) {
-  //         deleteOrganisation(id: $id)
-  //       }`,
-  //     { id: [id] },
-  //     token,
-  //   )
+  it('can delete a book', async () => {
+    const input = {
+      email: 'org@test.org',
+      name: 'testorg',
+    }
+    const organisation = await createOrganization(input)
 
-  //   expect(body).toEqual({
-  //     data: { deleteOrganisation: [id] },
-  //   })
-  // })
+    const createInput = {
+      settings: {
+        chapterIndependently: false,
+        completeBook: false,
+        eachChapter: true,
+        multiplePublishedVersions: true,
+        publishPdfDownload: false,
+      },
+      title: 'test book',
+      workflow: 'word',
+    }
+
+    const {
+      data: { createBook: book },
+    } = await createBook({
+      ...createInput,
+      organisationId: organisation.id,
+    })
+
+    const {
+      data: { createBook: book1 },
+    } = await createBook({
+      ...createInput,
+      organisationId: organisation.id,
+      title: 'test book 1',
+    })
+
+    const { body } = await graphqlQuery(
+      `mutation($id: [ID]) {
+          deleteBook(id: $id)
+        }`,
+      { id: [book1.id, book.id] },
+      token,
+    )
+
+    expect(body).toEqual({
+      data: { deleteBook: [book1.id, book.id] },
+    })
+  })
 
   // it('can get organisation and users Teams', async () => {
   //   const { id } = await new Organisation({

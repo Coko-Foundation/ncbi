@@ -48,6 +48,10 @@ const createBook = async (_, { input }, ctx) => {
 // }
 
 const deleteBook = async (_, { id }, ctx) => {
+  await Book.relatedQuery('divisions')
+    .delete()
+    .whereIn('book_id', id)
+
   await Book.query()
     .delete()
     .whereIn('id', id)

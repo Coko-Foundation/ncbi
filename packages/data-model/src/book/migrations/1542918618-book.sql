@@ -9,7 +9,7 @@ create table books (
   -- foreign
   organisation_id uuid not null references organisations,
   file_id uuid references files,
-  divisions jsonb not null,
+  divisions jsonb,
   collections jsonb,
   -- own
   parent_book_id uuid,
