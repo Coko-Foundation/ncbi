@@ -1,3 +1,4 @@
+/* eslint-disable global-require */
 const { Model } = require('objection')
 const BaseModel = require('@pubsweet/base-model')
 
@@ -12,10 +13,18 @@ class Book extends BaseModel {
   }
 
   static get relationMappings() {
-    // eslint-disable-next-line global-require
     const { model: Organisation } = require('../organisation')
+    const { model: Division } = require('../division')
 
     return {
+      divisions: {
+        join: {
+          from: 'books.id',
+          to: 'divisions.book_id',
+        },
+        modelClass: Division,
+        relation: Model.HasManyRelation,
+      },
       organisation: {
         join: {
           from: 'books.organisation_id',
