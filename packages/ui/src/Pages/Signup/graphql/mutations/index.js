@@ -11,7 +11,16 @@ const REGISTER_REQUEST_USER = gql`
     }
   }
 `
+const CHECK_USER = gql`
+  query($search: String!) {
+    checkUser(search: $search) {
+      id
+      username
+    }
+  }
+`
 
 export default {
+  CHECK_USER,
   REGISTER_REQUEST_USER,
 }

@@ -78,6 +78,13 @@ const findUser = async (_, { search, exclude }, ctx, info) => {
   return res
 }
 
+const checkUser = async (_, { search, exclude }, ctx, info) =>
+  await ctx.connectors.User.model
+    .query()
+    .where({ username: search })
+    .limit(1)
+    .first()
+
 // NO AUTH
 const updatePassword = async (_, { input }, ctx) => {
   const userId = ctx.user
@@ -302,5 +309,8 @@ module.exports = {
     updateNcbiUser,
     updatePassword,
     verifyUsers,
+  },
+  Query: {
+    checkUser,
   },
 }
