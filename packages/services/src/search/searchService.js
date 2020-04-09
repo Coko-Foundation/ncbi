@@ -64,7 +64,7 @@ class SearchService {
       .limit()
       .order()
 
-    return await this.query
+    return await this.query.debug()
   }
 }
 

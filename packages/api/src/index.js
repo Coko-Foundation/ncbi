@@ -20,7 +20,6 @@ fs.readdirSync(normalizedPath)
         } = require(`${normalizedPath}/${folder}/index.js`)
 
         if (typeDefs) {
-          console.log(folder, 1111111111111111111)
           Defs.push(typeDefs)
         }
         if (resolvers) {
