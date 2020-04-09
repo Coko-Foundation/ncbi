@@ -4,6 +4,7 @@
 import React, { useState } from 'react'
 import styled from 'styled-components'
 import { override, th } from '@pubsweet/ui-toolkit'
+import { TextField as uiTextField } from '@pubsweet/ui'
 import { v4 as uuidv4 } from 'uuid'
 
 import query from '../graphql'
@@ -21,6 +22,12 @@ const Root = styled.div`
   ${override('ui.Organization')};
 `
 
+const TextField = styled(uiTextField)`
+  margin: 0;
+  max-height: 30px;
+  padding-left: 10px;
+`
+
 const Link = styled.a`
   color: ${th('colorText')};
   font-family: ${th('fontInterface')};
@@ -29,8 +36,23 @@ const Link = styled.a`
   text-decoration: none;
 `
 
+const SearchMenu = ({ triggerSearch }) => {
+  const [textSearch, setTextSearch] = useState('')
+  return (
+    <TextField
+      onChange={event => {
+        setTextSearch(event.target.value)
+        triggerSearch(event.target.value)
+      }}
+      placeholder="search"
+      value={textSearch}
+    />
+  )
+}
+
 const OrganisationsPage = () => {
   const [selectedRows, setSelectedRows] = useState([])
+  const [searchValue, setSearchValue] = useState('')
   const [uuid, refetchData] = useState(uuidv4())
 
   const rowsSelection = item => {
@@ -87,7 +109,15 @@ const OrganisationsPage = () => {
     },
   ]
 
-  useMenu([<CreateOrganisation refetchData={refetchData} />])
+  useMenu([
+    <CreateOrganisation refetchData={refetchData} />,
+    <SearchMenu
+      triggerSearch={value => {
+        setSearchValue(value)
+        refetchData(uuidv4())
+      }}
+    />,
+  ])
 
   return (
     <Root>
@@ -102,6 +132,11 @@ const OrganisationsPage = () => {
             skip: 0,
             sort: { direction: 'asc', field: ['name'] },
             take: 10,
+            search: {
+              criteria: [
+                { field: 'document', operator: { fullSearch: searchValue } },
+              ],
+            },
           },
         }}
       />

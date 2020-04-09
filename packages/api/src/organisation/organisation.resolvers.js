@@ -12,6 +12,18 @@ const { model: Organisation } = require('ncbi-data-model/src/organisation')
 
 const getOrganisations = async (_, args, ctx) => {
   const { input } = args
+
+  if (input.search.criteria[0].operator.fullSearch !== '') {
+    input.filter = [
+      {
+        whereRaw: [
+          `${input.search.criteria[0].field} @@ to_tsquery(?)`,
+          [`${input.search.criteria[0].operator.fullSearch}:*`],
+        ],
+      },
+    ]
+  }
+
   const searchedOrganisations = new SearchService(Organisation, input)
   let results = await searchedOrganisations.search()
 
