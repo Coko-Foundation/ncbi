@@ -8,11 +8,6 @@ const credentials = {
     password: '123456',
     email: 'user@test.com',
   },
-  generalUser: {
-    username: 'generalUserUnique',
-    password: '123456',
-    email: 'generalUser@test.com',
-  },
   author: {
     username: 'author',
     password: 'password',

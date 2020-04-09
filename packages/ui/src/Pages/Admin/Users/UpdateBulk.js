@@ -46,12 +46,7 @@ export default ({
 
   return (
     <>
-      <Dropdown
-        direction="up"
-        itemsList={options}
-        primary
-        dataTestId="bulk-udate-accept"
-      >
+      <Dropdown direction="up" itemsList={options} primary>
         Acccept User
       </Dropdown>
 

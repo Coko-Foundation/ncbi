@@ -147,7 +147,7 @@ const UsersPage = ({ organisationId, teams }) => {
           <RoundIcon
             background="#66CC99"
             color="#fff"
-            title="Organization Admin"
+            title="Organisation Admin"
           >
             check
           </RoundIcon>
