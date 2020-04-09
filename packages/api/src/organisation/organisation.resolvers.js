@@ -12,8 +12,8 @@ const { model: Organisation } = require('ncbi-data-model/src/organisation')
 
 const getOrganisations = async (_, args, ctx) => {
   const { input } = args
-
-  if (input.search.criteria[0].operator.fullSearch !== '') {
+  // console.log(input.search, '5555')
+  if (input.search && input.search.criteria[0].operator.fullSearch !== '') {
     input.filter = [
       {
         whereRaw: [

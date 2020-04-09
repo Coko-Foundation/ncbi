@@ -5,5 +5,6 @@ create table organisations (
   updated timestamp with time zone,
   name varchar(255),
   email varchar(255),
-  agreement Boolean NOT NULL default false
+  agreement Boolean NOT NULL default false,
+  document tsvector
 );

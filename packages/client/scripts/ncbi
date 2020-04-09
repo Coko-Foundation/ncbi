@@ -1,5 +1,5 @@
 #!/bin/bash
-# set -x
+#set -x
 shopt -s globasciiranges
 
 current_dir=$(pwd)
@@ -46,17 +46,27 @@ restartApp () {
   startApp
 }
 
-stopApp () {
+findPid () {
+  cpids=`pgrep -P $1|xargs`
+    for cpid in $cpids;
+    do
+      local KILL_LIST+=" $cpid";
+      findPid $cpid
+    done
+    echo $KILL_LIST
+}
+
+stopApp () { 
   if [ -f "$app_pid" ]; then
     while IFS= read -r line
-    do
-      groupid=$(ps -o sid= -p 12581)
-      kill -9 $(ps --forest -o pid,cmd -g $groupid | grep node | sed '1d' | awk '{ print $1 }')
+    do 
+    pids=$(findPid $line)
+    [ "$pids" ] && kill $pids
     done < "$app_pid"
     rm -rf "$app_pid"
     BoldLog "app stopped"
   else
-    fail "app is already stopped"
+    BoldLog "app is already stopped"
   fi
 }
 
@@ -87,13 +97,18 @@ runApp () {
     echo "$pid" >> app.pid
     PID_LIST+=" $pid";
   } done
+
+  trap "rm -rf $app_pid" SIGINT SIGTERM SIGKILL 
+  if [ "$NODE_ENV" != "production" ]; then
+    echo "Parallel processes have started";
+    wait $PID_LIST
+  fi
+
 }
 
 
 export_enviromental_variables () {
-  set -o allexport
-  source ./$enviroment_file
-  set +o allexport
+  export $(grep -v '^#' ./$enviroment_file | xargs)
 }
 
 install_yarn () {
@@ -109,15 +124,8 @@ install_yarn () {
 install_required_packages () {
   install_yarn
   yarn cache clean
-  # yarn install
-  # lerna exec --parallel yarn link
   [[ -z "${HTTP_PROXY}" ]] && yarn install || env -u "${HTTP_PROXY}" yarn install
   [[ -z "${HTTP_PROXY}" ]] && lerna exec --parallel yarn link || lerna exec --parallel env -u "${HTTP_PROXY}" yarn install
-}
-
-function fail {
-    printf '%s\n' "$red$1$reset" >&2
-    exit "${2-1}"
 }
 
 function BoldLog() {
@@ -133,7 +141,7 @@ if [ -f "./.env" ]; then
 else
   enviroment_file=".env.example"
 fi
-echo $enviroment_file
+
 export_enviromental_variables
 
 while test $# -gt 0; do
@@ -163,7 +171,7 @@ while test $# -gt 0; do
         install_required_packages
         npx wait-for-it "${WAIT_POSTGRES_PORT}" --timeout=1 
         if [ "$?" != 0 ]; then
-          fail "Database service is not running."
+          BoldLog "Database service is not running."
         fi
         configureDatabase
         startApp

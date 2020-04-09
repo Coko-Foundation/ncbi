@@ -145,7 +145,14 @@ const Signup = ({
   })
 
   useEffect(() => {
-    getOrganisations()
+    getOrganisations({
+      variables: {
+        input: {
+          skip: 0,
+          take: 10,
+        },
+      },
+    })
   }, [])
 
   return (
