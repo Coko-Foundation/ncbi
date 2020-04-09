@@ -13,13 +13,6 @@ const CREATE_BOOK = gql`
       title
       workflow
       status
-      settings {
-        chapterIndependently
-        multiplePublishedVersions
-        publishPdfDownload
-        completeBook
-        eachChapter
-      }
     }
   }
 `
