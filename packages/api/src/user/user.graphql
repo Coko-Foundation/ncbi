@@ -53,3 +53,7 @@ extend type Mutation {
   changeStatusUser(id: [ID!]!, organisationId: ID!, status: Boolean!): [User]
   assignUsersToTeam(id: [ID!]!, role: String!, organisationId: ID!): Team!
 }
+
+extend type Query {
+  checkUser(search: String!): User
+}
