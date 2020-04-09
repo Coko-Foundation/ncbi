@@ -1,7 +1,8 @@
+/* eslint-disable no-debugger */
 /* eslint-disable jsx-a11y/label-has-for */
 /* eslint-disable react/prop-types */
 import React, { useEffect } from 'react'
-import { Field } from 'formik'
+import { Field, ErrorMessage } from 'formik'
 import { useLazyQuery } from '@apollo/react-hooks'
 import { override } from '@pubsweet/ui-toolkit'
 import Select from 'react-select'
@@ -16,6 +17,7 @@ import {
 } from '@pubsweet/ui'
 
 import query from '../Admin/graphql'
+import userquery from './graphql/mutations'
 
 const FormContainer = styled.div`
   ${override('Login.FormContainer')};
@@ -38,6 +40,10 @@ const StyledSelect = styled(Select)`
   height: calc(8px * 8);
 `
 
+const StyledErrorMessage = styled(ErrorMessage)`
+  margin-bottom: calc(8px * 3);
+`
+
 const Logo = styled.div`
   width: 100%;
   max-width: 100px;
@@ -46,8 +52,16 @@ const Logo = styled.div`
 `
 Logo.displayName = 'Logo'
 
-const UsernameInput = props => (
-  <TextField label="Username" {...props.field} placeholder="Username" />
+const UsernameInput = ({ form: { setTouched, touched }, field, checkUser }) => (
+  <TextField
+    label="Username"
+    {...field}
+    onBlur={event => {
+      setTouched({ ...touched, username: true })
+      checkUser({ variables: { search: event.target.value } })
+    }}
+    placeholder="Username"
+  />
 )
 
 const GivenameInput = props => (
@@ -72,7 +86,7 @@ const PasswordInput = props => (
 )
 
 const OrganisationInput = ({
-  form: { setFieldValue },
+  form: { setFieldValue, validateField, touched, setTouched },
   options,
   getOrganisations,
 }) => (
@@ -89,29 +103,46 @@ const OrganisationInput = ({
       onChange={selected => {
         setFieldValue(
           'organisations',
-          selected.map(select => select.value),
+          (selected || []).map(select => select.value),
         )
       }}
       onInputChange={value =>
         getOrganisations({
           variables: {
             input: {
-              skip: 0,
-              take: -1,
               search: {
                 criteria: [{ field: 'name', operator: { contains: value } }],
               },
+              skip: 0,
+              take: -1,
             },
           },
         })
       }
+      onMenuClose={() => {
+        setTouched({ ...touched, organisations: true })
+        validateField('organisations')
+      }}
       options={options}
+      placeholder="Type your organisations"
     />
   </OrgSelection>
 )
 
-const Signup = ({ handleSubmit, status, logo = null }) => {
+const Signup = ({
+  handleSubmit,
+  errors,
+  isValid,
+  status,
+  logo = null,
+  setFieldValue,
+}) => {
   const [getOrganisations, { data }] = useLazyQuery(query.GET_ORGANISATIONS)
+  const [checkUser] = useLazyQuery(userquery.CHECK_USER, {
+    onCompleted: res => {
+      setFieldValue('validUsername', !res.checkUser)
+    },
+  })
 
   useEffect(() => {
     getOrganisations()
@@ -127,22 +158,39 @@ const Signup = ({ handleSubmit, status, logo = null }) => {
       <FormContainer>
         <H1>Sign up</H1>
 
-        {status && status.success && (
-          <SuccessText>{status.success}</SuccessText>
-        )}
-        {status && status.error && <ErrorText>{status.error}</ErrorText>}
-
         <form onSubmit={handleSubmit}>
           <Field component={GivenameInput} name="givenName" />
+          {errors.givenName && (
+            <StyledErrorMessage component={ErrorText} name="givenName" />
+          )}
           <Field component={SurnameInput} name="surname" />
-          <Field component={UsernameInput} name="username" />
+          {errors.surname && (
+            <StyledErrorMessage component={ErrorText} name="surname" />
+          )}
+          <Field
+            checkUser={checkUser}
+            component={UsernameInput}
+            name="username"
+          />
+          {errors.username && (
+            <StyledErrorMessage component={ErrorText} name="username" />
+          )}
           <Field component={EmailInput} name="email" />
+          {errors.email && (
+            <StyledErrorMessage component={ErrorText} name="email" />
+          )}
           <Field component={PasswordInput} label="Password" name="password" />
+          {errors.password && (
+            <StyledErrorMessage component={ErrorText} name="password" />
+          )}
           <Field
             component={PasswordInput}
             label="Confirm Password"
             name="confirmpassword"
           />
+          {errors.confirmpassword && (
+            <StyledErrorMessage component={ErrorText} name="confirmpassword" />
+          )}
 
           <Field
             component={OrganisationInput}
@@ -152,14 +200,21 @@ const Signup = ({ handleSubmit, status, logo = null }) => {
               data &&
               data.getOrganisations &&
               data.getOrganisations.results.map(({ id, name }) => ({
-                value: id,
                 label: name,
+                value: id,
               }))
             }
           />
-          <Button primary type="submit">
+          {errors.organisations && (
+            <StyledErrorMessage component={ErrorText} name="organisations" />
+          )}
+          <Button disabled={!isValid} primary type="submit">
             Sign up
           </Button>
+          {status && status.success && (
+            <SuccessText>{status.success}</SuccessText>
+          )}
+          {status && status.error && <ErrorText>{status.error}</ErrorText>}
         </form>
 
         <p>

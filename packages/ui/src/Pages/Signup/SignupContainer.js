@@ -1,3 +1,4 @@
+/* eslint-disable no-unused-expressions */
 import React from 'react'
 import { withFormik } from 'formik'
 import { useMutation } from '@apollo/react-hooks'
@@ -8,7 +9,7 @@ const handleSubmit = (
   values,
   { props: { registerUser }, setSubmitting, setStatus, resetForm },
 ) => {
-  const { organisations, confirmpassword, ...user } = values
+  const { organisations, confirmpassword, validUsername, ...user } = values
 
   return registerUser({
     variables: { input: Object.assign({}, user, { organisations }) },
@@ -31,23 +32,53 @@ const EnhancedFormik = withFormik({
   displayName: 'signup',
   handleSubmit,
   initialValues: {
-    email: '',
-    password: '',
     confirmpassword: '',
-    username: '',
+    email: '',
     givenName: '',
-    surname: '',
     organisations: [],
+    password: '',
+    surname: '',
+    username: '',
   },
   mapPropsToValues: props => ({
-    email: props.email,
-    password: props.password,
     confirmpassword: props.confirmpassword,
-    username: props.username,
-    surname: props.surname,
+    email: props.email,
     givenName: props.givenName,
-    organisations: props.organisations,
+    organisations: props.organisations || [],
+    password: props.password,
+    surname: props.surname,
+    username: props.username,
+    validUsername: false,
   }),
+  validate: values => {
+    const errors = {}
+
+    !values.givenName ? (errors.givenName = 'Given Name is required') : null
+    values.confirmpassword !== values.password
+      ? (errors.confirmpassword =
+          'Confirm Password must be the same with Password')
+      : null
+
+    !values.password ? (errors.password = 'Password is required') : null
+    !values.confirmpassword
+      ? (errors.confirmpassword = 'Confirm Password is required')
+      : null
+    !values.surname ? (errors.surname = 'Surname is required') : null
+    !values.username ? (errors.username = 'Username is required') : null
+    !values.validUsername && !errors.username
+      ? (errors.username = 'Choose another username this is already taken')
+      : null
+    !values.email ? (errors.email = 'Email is required') : null
+    values.organisations.length === 0
+      ? (errors.organisations = 'At least one organization should be selected')
+      : null
+
+    !/^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}$/i.test(values.email)
+      ? (errors.email = 'Invalid email address')
+      : null
+
+    return errors
+  },
 })(Signup)
 
 const SignupForm = () => {
