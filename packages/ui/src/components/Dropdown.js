@@ -93,6 +93,7 @@ const Dropdown = ({
         onBlur={() => setMenuIsOpen(false)}
         onClick={() => setMenuIsOpen(!menuIsOpen)}
         primary={primary}
+        data-test-id={dataTestId}
       >
         <span data-testid="iconButton">
           {icon && iconPosition === 'start' && (
@@ -125,7 +126,7 @@ const Dropdown = ({
       <DropdownMenu menuIsOpen={menuIsOpen} direction={direction}>
         {itemsList.map(item => (
           <Item
-            key={item.id}
+            key={item.id || item.title}
             onClick={() => {
               item.onClick()
               setMenuIsOpen(false)
@@ -156,7 +157,7 @@ Dropdown.propTypes = {
   itemsList: PropTypes.arrayOf(
     PropTypes.shape({
       /** The key for the item  */
-      id: PropTypes.string.isRequired,
+      id: PropTypes.string,
 
       /** The click function for the item  */
       onClick: PropTypes.func.isRequired,

@@ -9,6 +9,7 @@ describe('Ncbi Register  ', () => {
 
   before(() => {
     cy.exec('node ./scripts/truncateDB.js')
+    cy.exec('node ./scripts/createAdmin.js')
   })
   it('Creates a user', () => {
     cy.visit('/signup')
