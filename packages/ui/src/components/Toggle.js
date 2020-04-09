@@ -51,7 +51,15 @@ const Input = styled.input`
  * A component that can acts as switch input  .
  * Often useful in forms, but not limited to them.
  */
-const Toggle = ({ label, labelChecked, name, disabled, value, onClick }) => {
+const Toggle = ({
+  label,
+  labelChecked,
+  name,
+  disabled,
+  value,
+  onClick,
+  dataTestId,
+}) => {
   const [ischecked, setChecked] = useState(value || false)
 
   return (
@@ -59,6 +67,7 @@ const Toggle = ({ label, labelChecked, name, disabled, value, onClick }) => {
       <Input name={name} type="text" value={ischecked ? 'true' : 'false'} />
 
       <ToggleUI
+        data-test-id={dataTestId}
         checked={ischecked}
         onClick={() => {
           if (!disabled) {
@@ -71,11 +80,11 @@ const Toggle = ({ label, labelChecked, name, disabled, value, onClick }) => {
       </ToggleUI>
       {labelChecked && ischecked ? (
         <>
-          <Label>{labelChecked}</Label>
+          <Label data-test-id={`${dataTestId}-label`}>{labelChecked}</Label>
         </>
       ) : (
         <>
-          <Label>{label}</Label>
+          <Label data-test-id={`${dataTestId}-label`}>{label}</Label>
         </>
       )}
     </Root>

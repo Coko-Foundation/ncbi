@@ -28,6 +28,7 @@ export default ({ refetchData, selectedRows }) => {
   return (
     <>
       <ActionIcon
+        data-test-id="bulk-delete-organisations"
         color="#fff"
         icon="trash"
         onClick={e => {

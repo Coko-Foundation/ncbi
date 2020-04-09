@@ -59,7 +59,11 @@ const EditOrganisationPage = props => {
 
         <Wrapper>
           {!editMode && (
-            <Button onClick={() => setEditMode(true)} primary>
+            <Button
+              onClick={() => setEditMode(true)}
+              primary
+              data-test-id="edit-organisation"
+            >
               Edit
             </Button>
           )}
@@ -83,6 +87,7 @@ const EditOrganisationPage = props => {
                   }
                 }}
                 primary
+                data-test-id="save-edit-organisation"
               >
                 Save
               </Button>
@@ -91,6 +96,7 @@ const EditOrganisationPage = props => {
                   refetch()
                   setEditMode(false)
                 }}
+                data-test-id="cancel-edit-organisation"
               >
                 Cancel
               </Button>
