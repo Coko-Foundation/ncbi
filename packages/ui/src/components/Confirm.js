@@ -32,10 +32,18 @@ const Confirm = ({
     </ModalBody>
 
     <ModalFooter>
-      <Button onClick={confirmAction} primary>
+      <Button
+        onClick={confirmAction}
+        primary
+        data-test-id="confirmation-confirm"
+      >
         {confirmText}
       </Button>
-      <ButtonRight onClick={hideModal} secondary>
+      <ButtonRight
+        onClick={hideModal}
+        secondary
+        data-test-id="confirmation-cancel"
+      >
         {cancelText}
       </ButtonRight>
     </ModalFooter>

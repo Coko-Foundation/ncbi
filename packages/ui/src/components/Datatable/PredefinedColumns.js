@@ -13,8 +13,9 @@ const CheckboxHead = styled.div`
 const headerRendererCheck = (state, setState, columnProps) => props => (
   <CheckboxHead>
     <Checkbox
+      data-test-id="table-header-check"
       checked={state.checkAll || false}
-      name="checkbox"
+      name="checkbox-header"
       onChange={event => {
         const data = state.loadedData.map(obj => {
           // eslint-disable-next-line no-param-reassign
@@ -38,8 +39,9 @@ const cellRendererCheck = (state, setState, columnProps) => ({ cellData }) => {
 
   return (
     <Checkbox
+      data-test-id="table-row-check"
       checked={state.loadedData[index].checked || false}
-      name="checkbox"
+      name="checkbox-row"
       onChange={event => {
         const prevState = state.loadedData
         prevState[index].checked = event.target.checked

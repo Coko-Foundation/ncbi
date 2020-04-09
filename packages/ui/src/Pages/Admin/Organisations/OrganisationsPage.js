@@ -88,7 +88,10 @@ const OrganisationsPage = () => {
     },
     {
       cellRenderer: () => ({ cellData, rowData }) => (
-        <Link href={`/admin/organization/${rowData.id}`}>
+        <Link
+          href={`/admin/organization/${rowData.id}`}
+          data-test-id="edit-organisation"
+        >
           <strong>{cellData}</strong>
         </Link>
       ),
