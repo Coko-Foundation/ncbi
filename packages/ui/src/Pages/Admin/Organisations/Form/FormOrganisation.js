@@ -31,7 +31,6 @@ const ToggleComponent = ({
     label="Pending"
     labelChecked="Signed"
     field={field}
-    dataTestId="agreement-toggle"
     onClick={value => {
       setFieldValue('agreement', value)
     }}

@@ -18,7 +18,6 @@ export default ({ refetchData, selectedRows = [] }) => {
 
   const options = [
     {
-      id: 1,
       title: 'Signed',
       value: true,
       onClick: e => {
@@ -27,7 +26,6 @@ export default ({ refetchData, selectedRows = [] }) => {
       },
     },
     {
-      id: 2,
       title: 'Pending',
       value: false,
       onClick: e => {
@@ -44,7 +42,6 @@ export default ({ refetchData, selectedRows = [] }) => {
         primary
         value={agreement || false}
         direction="up"
-        dataTestId="bulk-udate-agreement"
       >
         Agreement
       </Dropdown>

@@ -84,7 +84,6 @@ export default ({ editMode, refetchData, cellData, rowData, teams }) => {
                 }
               }}
               primary
-              data-test-id="saveUserModal"
             >
               Save
             </Button>

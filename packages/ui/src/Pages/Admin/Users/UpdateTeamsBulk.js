@@ -47,12 +47,7 @@ export default ({
 
   return (
     <>
-      <Dropdown
-        direction="up"
-        itemsList={options}
-        primary
-        dataTestId="bulk-udate-teams"
-      >
+      <Dropdown direction="up" itemsList={options} primary>
         Team
       </Dropdown>
 

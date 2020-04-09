@@ -29,7 +29,6 @@ export default ({ selectedRow }) => {
           setIsOpen(true)
         }}
         primary
-        data-test-id="delete-edit-organisation"
       >
         Delete Organization
       </DeleteButton>
