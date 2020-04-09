@@ -82,6 +82,7 @@ const Dropdown = ({
   primary,
   size,
   variant,
+  dataTestId,
 }) => {
   const [menuIsOpen, setMenuIsOpen] = useState(false)
 
