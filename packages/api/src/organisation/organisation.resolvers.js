@@ -9,6 +9,9 @@ const {
   SearchService,
 } = require('ncbi-data-services')
 const { model: Organisation } = require('ncbi-data-model/src/organisation')
+const {
+  models: [{ model: Team }],
+} = require('@pubsweet/model-team')
 
 const getOrganisations = async (_, args, ctx) => {
   const { input } = args
@@ -71,6 +74,13 @@ const updateOrganisation = async (_, { input }, ctx) => {
 }
 
 const deleteOrganisation = async (_, { id }, ctx) => {
+  await Team.query()
+    .delete()
+    .whereIn('object_id', id)
+    .andWhere(query => {
+      query.where('object_type', '=', 'Organisation')
+    })
+
   await Organisation.query()
     .delete()
     .whereIn('id', id)
