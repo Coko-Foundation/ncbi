@@ -124,7 +124,7 @@ const OrganisationInput = ({
         validateField('organisations')
       }}
       options={options}
-      placeholder="Type your organisations"
+      placeholder="Type your organization"
     />
   </OrgSelection>
 )

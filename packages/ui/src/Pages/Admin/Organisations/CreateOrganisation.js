@@ -62,11 +62,11 @@ export default ({ refetchData }) => {
   return (
     <>
       <NewButton
+        data-test-id="create-organisation"
         onClick={e => {
           setIsOpen(true)
         }}
         primary
-        data-test-id="create-organisation"
       >
         New Organization
       </NewButton>
@@ -80,22 +80,22 @@ export default ({ refetchData }) => {
           </ModalBody>
           <ModalFooter>
             <Button
-              onClick={() => {
-                const data = modalRef.current.triggerSave()
+              data-test-id="save-new-organisation"
+              onClick={async () => {
+                const data = await modalRef.current.triggerSave()
                 if (data) {
                   createOrg({ variables: { input: data } })
                   setIsOpen(false)
                 }
               }}
               primary
-              data-test-id="save-new-organisation"
             >
               Save
             </Button>
 
             <Button
-              onClick={() => setIsOpen(false)}
               data-test-id="cancel-new-organisation"
+              onClick={() => setIsOpen(false)}
             >
               Cancel
             </Button>

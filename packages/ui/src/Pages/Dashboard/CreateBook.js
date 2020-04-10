@@ -92,8 +92,8 @@ export default ({ refetchData }) => {
           <ModalFooter>
             <Button
               data-test-id="save-new-book"
-              onClick={() => {
-                const data = modalRef.current.triggerSave()
+              onClick={async () => {
+                const data = await modalRef.current.triggerSave()
                 if (data) {
                   createBook({ variables: { input: data } })
                   setIsOpen(false)

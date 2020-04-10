@@ -20,7 +20,7 @@ const StyledSelect = styled(Select)`
 
 const OrganisationInput = ({
   field,
-  form: { setFieldValue },
+  form: { setFieldValue, validateField, touched, setTouched },
   options,
   getOrganisations,
   ...props
@@ -29,16 +29,25 @@ const OrganisationInput = ({
     <label>Select Organization</label>
     <StyledSelect
       cacheOptions
+      className="basic-single"
       classNamePrefix="select"
       defaultOptions
       isClearable
       isMulti={props.isMulti}
       name="search"
+      // eslint-disable-next-line consistent-return
       onChange={selected => {
-        setFieldValue(
-          field.name,
-          props.isMulti ? selected.map(select => select.value) : selected.value,
-        )
+        if (selected) {
+          setFieldValue(
+            field.name,
+            props.isMulti
+              ? selected.map(select => select.value)
+              : selected.value,
+          )
+        } else {
+          setFieldValue(field.name, null)
+          return null
+        }
       }}
       onInputChange={value =>
         getOrganisations({
@@ -53,7 +62,12 @@ const OrganisationInput = ({
           },
         })
       }
+      onMenuClose={() => {
+        setTouched({ ...touched, organisationId: true })
+        validateField(field.name)
+      }}
       options={options}
+      placeholder="Type your organization"
     />
   </OrgSelection>
 )
