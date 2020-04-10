@@ -7,6 +7,8 @@ import query from '../Dashboard/graphql'
 
 const Root = styled.div`
   display: flex;
+  flex-direction: column;
+  margin-left: 20px;
 `
 const BookManagerPage = props => {
   const { bookId } = props.match.params
@@ -21,7 +23,7 @@ const BookManagerPage = props => {
     <Root>
       <strong> Book Manager</strong> <br />
       <div>
-        <H1>{data && data.getBook && data.getBook.title}</H1>
+        <i>{data && data.getBook && data.getBook.title}</i>
       </div>
     </Root>
   )
