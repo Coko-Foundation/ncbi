@@ -47,7 +47,7 @@ export default ({
   return (
     <>
       <Dropdown direction="up" itemsList={options} primary>
-        Acccept User
+        Accept User
       </Dropdown>
 
       {selectedRows.length ? (
