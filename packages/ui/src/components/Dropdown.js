@@ -33,7 +33,7 @@ const DropdownTitle = styled(UIButton)`
   padding: ${props => (props.size === 'small' ? '2px' : '8px')};
 
   /* stylelint-disable-next-line order/properties-alphabetical-order */
-  ${override('ui.Dropdown.Title')};
+  ${override('ui.Dropdown.Title')}
 `
 const DropdownMenu = styled.ul`
   background-color: ${th('colorBackground')};
@@ -85,6 +85,7 @@ const Dropdown = ({
   dataTestId,
 }) => {
   const [menuIsOpen, setMenuIsOpen] = useState(false)
+  const colorIcon = primary ? '#fff' : '#0B65CB'
 
   return (
     <StyledDropdown size={size}>
@@ -98,7 +99,7 @@ const Dropdown = ({
         <span data-testid="iconButton">
           {icon && iconPosition === 'start' && (
             <Icon
-              color={primary ? th('colorTextReverse') : th('colorPrimary')}
+              color={colorIcon}
               data-testid="leftIconButton"
               primary={primary}
             >
@@ -109,17 +110,12 @@ const Dropdown = ({
           <span>{children}</span>
 
           {icon && iconPosition === 'end' && (
-            <Icon
-              color={primary ? th('colorTextReverse') : th('colorPrimary')}
-              data-testid="rightIconButton"
-            >
+            <Icon color={colorIcon} data-testid="rightIconButton">
               {icon}{' '}
             </Icon>
           )}
         </span>
-        <ChevronIcon
-          color={primary ? th('colorTextReverse') : th('colorPrimary')}
-        >
+        <ChevronIcon color={colorIcon}>
           {!menuIsOpen ? 'chevron-down' : 'chevron-up'}
         </ChevronIcon>
       </DropdownTitle>
@@ -145,6 +141,7 @@ const Dropdown = ({
 Dropdown.propTypes = {
   /** Content of the button of the dropdown */
   children: PropTypes.string.isRequired,
+  dataTestId: PropTypes.string,
 
   /** Dropdow direction */
   direction: PropTypes.oneOf(['up', 'down']),
@@ -157,15 +154,18 @@ Dropdown.propTypes = {
   itemsList: PropTypes.arrayOf(
     PropTypes.shape({
       /** The key for the item  */
-      id: PropTypes.string.isRequired,
+      id: PropTypes.number.isRequired,
 
       /** The click function for the item  */
-      onClick: PropTypes.func.isRequired,
+      onClick: PropTypes.func,
 
       /** The title for the item  */
       title: PropTypes.node.isRequired,
     }),
   ),
+
+  size: PropTypes.string,
+  variant: PropTypes.string,
 
   /** Primary property for the dropdown, if it is false(or not set) then the dropdown will be secondary  */
   primary: PropTypes.bool,
@@ -177,6 +177,9 @@ Dropdown.defaultProps = {
   iconPosition: 'start',
   itemsList: [],
   primary: false,
+  size: '',
+  variant: '',
+  dataTestId: '',
 }
 
 export default Dropdown

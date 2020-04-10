@@ -89,7 +89,7 @@ const DashboardPage = () => {
       disableSort: true,
       headerRenderer: 'checkbox',
       headerRowRenderer: 'checkbox',
-      width: '45',
+      width: 45,
     },
     {
       cellRenderer: () => ({ cellData }) => <Document format={cellData} />,
@@ -117,23 +117,16 @@ const DashboardPage = () => {
       disableSort: true,
       label: 'Title',
     },
-
-    {
-      // cellRenderer: ({ cellData }) => () => <span>{cellData}</span>,
-      dataKey: 'updated',
-      disableSort: true,
-      label: 'Activity',
-    },
   ]
 
   useMenu([
     <CreateBook refetchData={refetchData} />,
-    <SearchMenu
-      triggerSearch={value => {
-        setSearchValue(value)
-        refetchData(uuidv4())
-      }}
-    />,
+    // <SearchMenu
+    //   triggerSearch={value => {
+    //     setSearchValue(value)
+    //     refetchData(uuidv4())
+    //   }}
+    // />,
   ])
 
   return (

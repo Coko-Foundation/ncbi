@@ -36,25 +36,60 @@ const TextFieldComponent = ({ field, form, ...props }) => (
 
 const MenuComponent = ({
   field,
-  form: { setFieldValue, ...rest },
+  form: { setFieldValue, setFieldTouched, ...rest },
   ...props
 }) => (
-  <Menu
-    options={props.options}
-    onChange={value => setFieldValue(field.name, value)}
-  />
+  <span
+    onBlur={() => {
+      setFieldTouched(field.name, true)
+    }}
+  >
+    <Menu
+      options={props.options}
+      onChange={value => {
+        setFieldValue(field.name, value)
+        setFieldTouched(field.name, true)
+      }}
+      onClick={() => {
+        setFieldTouched(field.name, true)
+      }}
+      // {...field}
+    />
+  </span>
 )
 
 const ToggleComponent = ({
   field,
-  form: { setFieldValue, ...rest },
+  form: { setFieldValue, setFieldTouched, ...rest },
   ...props
 }) => (
   <Toggle
     label={props.label}
     field={field}
     onClick={value => {
-      setFieldValue(`settings.${field.name}`, value)
+      setFieldValue(`${field.name}`, value)
+      setFieldTouched(`${field.name}`, true)
+      props.setpublishPdfDownload ? props.setpublishPdfDownload(value) : null
+    }}
+    {...props}
+  />
+)
+
+const TogglePublish = ({
+  field,
+  form: { setFieldValue, setFieldTouched, ...rest },
+  ...props
+}) => (
+  <Toggle
+    label={props.label}
+    field={field}
+    onClick={value => {
+      setFieldValue(`${field.name}`, value)
+      if (!value) {
+        setFieldValue(`settings.eachChapter`, false)
+        setFieldValue(`settings.completeBook`, false)
+      }
+      setFieldTouched(`${field.name}`, true)
       props.setpublishPdfDownload ? props.setpublishPdfDownload(value) : null
     }}
     {...props}
@@ -63,15 +98,17 @@ const ToggleComponent = ({
 
 const CheckboxComponent = ({
   field,
-  form: { setFieldValue, values },
+  form: { setFieldValue, setFieldTouched, values },
   ...props
 }) => (
   <Checkbox
     name={field.name}
     label={props.label}
     checked={field.value}
+    onBlur={() => setFieldTouched(field.name, true)}
     onChange={value => {
       if (!props.disabled) {
+        setFieldTouched(field.name, true)
         setFieldValue(field.name, !field.value)
       }
     }}
@@ -102,9 +139,13 @@ const Basic = ({
 
   const [getOrganisations, { data }] = useLazyQuery(query.GET_ORGANISATIONS)
   const [publishPdfDownload, setpublishPdfDownload] = useState(true)
+
   useEffect(() => {
     getOrganisations()
   }, [])
+
+  const { eachChapter, completeBook } = values.settings
+  const hasSelectedOne = eachChapter || completeBook
 
   const options = [{ value: 'Word', label: 'Word ->  XML' }]
   return (
@@ -118,7 +159,7 @@ const Basic = ({
               component={TextFieldComponent}
               readonly={editMode}
             />
-            {errors.name && <ErrorMessage name="title" component={ErrorText} />}
+            <ErrorMessage name="title" component={ErrorText} />
 
             <UiField
               component={OrganisationInput}
@@ -133,9 +174,7 @@ const Basic = ({
                 }))
               }
             />
-            {errors.name && (
-              <ErrorMessage name="organisationId" component={ErrorText} />
-            )}
+            <ErrorMessage name="organisationId" component={ErrorText} />
           </Column>
           <Column>
             <label htmlFor="workflow">Convertion Workflow *</label>
@@ -145,14 +184,14 @@ const Basic = ({
               options={options}
               readonly={editMode}
             />
-            {errors.format && (
-              <ErrorMessage name="workflow" component={ErrorText} />
-            )}
+
+            <ErrorMessage name="workflow" component={ErrorText} />
+
             <br />
             <label htmlFor="format">Publishing Settings *</label>
 
             <UiField
-              name="chapterIndependently"
+              name="settings.chapterIndependently"
               label="Publish chapters indipendently"
               component={ToggleComponent}
               readonly={editMode}
@@ -160,7 +199,7 @@ const Basic = ({
             />
 
             <UiField
-              name="multiplePublishedVersions"
+              name="settings.multiplePublishedVersions"
               label="Support multiple published vestiones"
               component={ToggleComponent}
               readonly={editMode}
@@ -168,9 +207,9 @@ const Basic = ({
             />
 
             <UiField
-              name="publishPdfDownload"
-              label="Publish PDF for download"
-              component={ToggleComponent}
+              name="settings.publishPdfDownload"
+              label="Display PDF for download"
+              component={TogglePublish}
               readonly={editMode}
               setpublishPdfDownload={setpublishPdfDownload}
             />
@@ -180,7 +219,7 @@ const Basic = ({
                 name="settings.eachChapter"
                 label="Each Chapter"
                 component={CheckboxComponent}
-                // readonly={editMode}
+                readonly={editMode}
                 disabled={!publishPdfDownload}
               />
 
@@ -188,9 +227,12 @@ const Basic = ({
                 name="settings.completeBook"
                 label="Complete Book"
                 component={CheckboxComponent}
-                // readonly={editMode}
+                readonly={editMode}
                 disabled={!publishPdfDownload}
               />
+              {values.settings.publishPdfDownload && !hasSelectedOne ? (
+                <ErrorText>{errors.publishPdfDownload}</ErrorText>
+              ) : null}
             </Children>
           </Column>
         </Wraper>
@@ -204,24 +246,16 @@ const FormBook = withFormik({
   handleSubmit: (values, { setSubmitting }) => {
     setSubmitting(false)
   },
-  // isInitialValid: false,
-  // mapPropsToTouched: ({ values }) => ({
-  //   title: '',
-  //   organisationId: '',
-  //   workflow: '',
-  //   settings: {
-  //     bookComplete: false,
-  //     bookChapter: false,
-  //     publishPdfDownload: false,
-  //     completeBook: false,
-  //     eachChapter: false,
-  //
-  //   },
-  // }),
+  isInitialValid: false,
+  mapPropsToTouched: ({ values }) => ({
+    title: '',
+    organisationId: '',
+    workflow: '',
+  }),
   mapPropsToValues: ({ values }) => ({
-    title: (values || {}).name || null,
-    organisationId: (values || {}).email || null,
-    workflow: (values || {}).workflow || null,
+    title: (values || {}).name || '',
+    organisationId: (values || {}).email || '',
+    workflow: (values || {}).workflow || '',
     settings: {
       chapterIndependently: (values || {}).chapterIndependently || false,
       multiplePublishedVersions:
@@ -235,10 +269,17 @@ const FormBook = withFormik({
   validate: values => {
     const errors = {}
 
-    // !values.title ? (errors.title = 'Title is required') : null
-    // !values.organisationId
-    //   ? (errors.organisationId = 'Organisation is required')
-    //   : null
+    !values.title ? (errors.title = 'Title is required') : null
+    !values.organisationId
+      ? (errors.organisationId = 'Organisation is required')
+      : null
+
+    const { publishPdfDownload, eachChapter, completeBook } = values.settings
+    const hasSelectedOne = eachChapter || completeBook
+
+    publishPdfDownload && !hasSelectedOne
+      ? (errors.publishPdfDownload = 'You must select at least one option')
+      : null
 
     return errors
   },

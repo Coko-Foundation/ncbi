@@ -61,7 +61,7 @@ Information.propTypes = {
   description: PropTypes.node,
   hideModal: PropTypes.func.isRequired,
   // eslint-disable-next-line react/no-typos
-  type: PropTypes.oneOf[('info', 'warning', 'error', 'danger')],
+  type: PropTypes.string, // oneOf[('info', 'warning', 'error', 'danger')],
 }
 
 Information.defaultProps = {
