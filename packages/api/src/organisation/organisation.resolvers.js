@@ -65,7 +65,9 @@ const updateOrganisation = async (_, { input }, ctx) => {
     input.map(async organisation => {
       const updateOrg = await Organisation.query().findById(organisation.id)
       Object.assign(updateOrg, organisation)
-      await new Organisation(omitBy(updateOrg, isNull)).saveGraph()
+      await new Organisation(
+        omitBy(updateOrg, [isNull, 'document']),
+      ).saveGraph()
       return organisation.id
     }),
   )
