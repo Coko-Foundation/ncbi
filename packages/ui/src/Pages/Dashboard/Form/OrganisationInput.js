@@ -26,7 +26,7 @@ const OrganisationInput = ({
   ...props
 }) => (
   <OrgSelection>
-    <label>Select Organization</label>
+    <label>Select Organization *</label>
     <StyledSelect
       cacheOptions
       className="basic-single"
