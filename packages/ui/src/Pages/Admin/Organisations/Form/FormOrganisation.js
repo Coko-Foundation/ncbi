@@ -5,6 +5,7 @@
 /* eslint-disable jsx-a11y/label-has-for */
 import React, { useImperativeHandle } from 'react'
 import { withFormik, Form, Field, ErrorMessage } from 'formik'
+import { isEmpty } from 'lodash'
 import { ErrorText, TextField } from '@pubsweet/ui'
 import styled from 'styled-components'
 import { Toggle } from '../../../../components'
@@ -22,11 +23,7 @@ const UiField = styled(Field)`
   width: 90%;
   margin-bottom: 15px;
 `
-const ToggleComponent = ({
-  field,
-  form: { setFieldValue, ...rest },
-  ...props
-}) => (
+const ToggleComponent = ({ field, form: { setFieldValue }, ...props }) => (
   <Toggle
     label="Pending"
     labelChecked="Signed"
@@ -43,21 +40,20 @@ const TextFieldComponent = ({ field, form, ...props }) => (
 )
 
 const Basic = ({
-  setValidationAction,
   submitForm,
   handleSubmit,
   errors,
   editForm,
   editMode,
   values,
-  isValid,
   validateForm,
-  ...props
+  formikFormRef,
 }) => {
-  useImperativeHandle(props.formikFormRef, () => ({
-    triggerSave: () => {
-      if (isValid) {
-        submitForm()
+  useImperativeHandle(formikFormRef, () => ({
+    triggerSave: async () => {
+      submitForm()
+      const isValid = await validateForm()
+      if (isEmpty(isValid)) {
         return values
       }
       return false
@@ -125,16 +121,9 @@ const Basic = ({
 }
 
 const FormOrganisation = withFormik({
-  enableReinitialize: true,
   handleSubmit: (values, { setSubmitting }) => {
     setSubmitting(false)
   },
-  isInitialValid: false,
-  mapPropsToTouched: ({ values }) => ({
-    agreement: false,
-    email: '',
-    name: '',
-  }),
   mapPropsToValues: ({ values }) => ({
     agreement: (values || {}).agreement || false,
     email: (values || {}).email || null,
@@ -153,8 +142,6 @@ const FormOrganisation = withFormik({
 
     return errors
   },
-
-  validateOnChange: true,
 })(Basic)
 
 export default FormOrganisation
