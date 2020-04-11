@@ -40,3 +40,8 @@ input OperatorInput {
 }
 
 scalar DateTime
+
+enum Actions {
+  DELETE
+  UPDATE
+}

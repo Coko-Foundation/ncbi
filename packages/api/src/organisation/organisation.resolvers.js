@@ -1,8 +1,5 @@
 /* eslint-disable no-param-reassign */
 /* eslint-disable no-return-await */
-
-const omitBy = require('lodash/omit')
-const isNull = require('lodash/isNull')
 const {
   OrganisationService,
   OrganisationCreateService,
@@ -63,11 +60,10 @@ const getOrganisation = async (_, args, ctx) => {
 const updateOrganisation = async (_, { input }, ctx) => {
   const updatedOrg = await Promise.all(
     input.map(async organisation => {
-      const updateOrg = await Organisation.query().findById(organisation.id)
-      Object.assign(updateOrg, organisation)
-      await new Organisation(
-        omitBy(updateOrg, [isNull, 'document']),
-      ).saveGraph()
+      await Organisation.query()
+        .patch(organisation)
+        .where('id', '=', organisation.id)
+
       return organisation.id
     }),
   )
@@ -89,8 +85,34 @@ const deleteOrganisation = async (_, { id }, ctx) => {
   return id
 }
 
+const checkAll = async (_, { input, action }, ctx) => {
+  if (action === 'DELETE') {
+    await Team.query()
+      .delete()
+      .andWhere(query => {
+        query.where('object_type', '=', 'Organisation')
+      })
+      .debug()
+
+    await Organisation.query()
+      .delete()
+      .debug()
+
+    return 'deleted'
+  } else if (action === 'UPDATE') {
+    await Organisation.query()
+      .skipUndefined()
+      .patch(input)
+      .debug()
+
+    return 'updated'
+  }
+  return true
+}
+
 module.exports = {
   Mutation: {
+    checkAll,
     createOrganisation,
     deleteOrganisation,
     updateOrganisation,

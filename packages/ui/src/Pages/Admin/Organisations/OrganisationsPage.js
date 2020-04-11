@@ -9,11 +9,11 @@ import { v4 as uuidv4 } from 'uuid'
 
 import query from '../graphql'
 
+import TableWithToolbar from './TableWithToolbar'
 import { Table } from '../../../components/Datatable'
 import UpdateBulk from './UpdateBulk'
 import DeleteBulk from './DeleteBulk'
 import CreateOrganisation from './CreateOrganisation'
-import { ActionBar } from '../../../components'
 
 import useMenu from '../../../common/useMenu'
 
@@ -51,41 +51,10 @@ const SearchMenu = ({ triggerSearch }) => {
 }
 
 const OrganisationsPage = () => {
-  const [selectedRows, setSelectedRows] = useState([])
   const [searchValue, setSearchValue] = useState('')
-  const [uuid, refetchData] = useState(uuidv4())
-
-  const rowsSelection = item => {
-    if (item === true) {
-      setSelectedRows(['all'])
-      return
-    } else if (item === false) {
-      setSelectedRows([])
-      return
-    }
-
-    if (item.checked) {
-      selectedRows.push(item.id)
-      setSelectedRows(selectedRows)
-    } else {
-      const index = selectedRows.indexOf(item.id)
-      if (index > -1) {
-        selectedRows.splice(index, 1)
-      }
-      setSelectedRows(selectedRows)
-    }
-  }
+  const [uuidTable, refetchData] = useState(uuidv4())
 
   const columns = [
-    {
-      cellRenderer: 'checkbox',
-      checkBoxFn: item => rowsSelection(item),
-      dataKey: 'id',
-      disableSort: true,
-      headerRenderer: 'checkbox',
-      headerRowRenderer: 'checkbox',
-      width: '100',
-    },
     {
       cellRenderer: () => ({ cellData, rowData }) => (
         <Link href={`/admin/organization/${rowData.id}`}>
@@ -125,31 +94,32 @@ const OrganisationsPage = () => {
 
   return (
     <Root>
-      <Table
-        columns={columns}
-        key={`refetch-data-${uuid}`}
-        noDataMessage="No organizations available"
-        query={query.GET_ORGANISATIONS}
-        target="getOrganisations"
-        variables={{
-          input: {
-            skip: 0,
-            sort: { direction: 'asc', field: ['name'] },
-            take: 10,
-            search: {
-              criteria: [
-                { field: 'document', operator: { fullSearch: searchValue } },
-              ],
-            },
-          },
-        }}
-      />
-      <ActionBar
-        rightItems={[
-          <UpdateBulk refetchData={refetchData} selectedRows={selectedRows} />,
-          <DeleteBulk refetchData={refetchData} selectedRows={selectedRows} />,
-        ]}
-      />
+      <TableWithToolbar tools={[UpdateBulk, DeleteBulk]}>
+        {({ checkboxColumn, uuid }) => (
+          <Table
+            columns={[checkboxColumn].concat(columns)}
+            key={`refetch-data-${uuid}-${uuidTable}`}
+            noDataMessage="No organizations available"
+            query={query.GET_ORGANISATIONS}
+            target="getOrganisations"
+            variables={{
+              input: {
+                skip: 0,
+                sort: { direction: 'asc', field: ['name'] },
+                take: 10,
+                search: {
+                  criteria: [
+                    {
+                      field: 'document',
+                      operator: { fullSearch: searchValue },
+                    },
+                  ],
+                },
+              },
+            }}
+          />
+        )}
+      </TableWithToolbar>
     </Root>
   )
 }
