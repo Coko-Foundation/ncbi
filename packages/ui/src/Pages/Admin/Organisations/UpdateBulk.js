@@ -1,3 +1,4 @@
+/* eslint-disable no-debugger */
 /* eslint-disable react/prop-types */
 import React, { useState } from 'react'
 import { useMutation } from '@apollo/react-hooks'
@@ -15,6 +16,7 @@ export default ({ refetchData, selectedRows = [] }) => {
   const [modalIsOpen, setIsOpen] = useState(false)
   const [agreement, setagreementStatus] = useState(false)
   const [updateOrg] = useMutation(query.UPDATE_ORGANISATION)
+  const [checkAll] = useMutation(query.CHECKALL_ORGANISATION)
 
   const options = [
     {
@@ -38,32 +40,47 @@ export default ({ refetchData, selectedRows = [] }) => {
   return (
     <>
       <Dropdown
+        direction="up"
         itemsList={options}
         primary
         value={agreement || false}
-        direction="up"
       >
         Agreement
       </Dropdown>
 
       {selectedRows.length ? (
         <UpdateConfirmation
-          title="Are you sure you want to update these organizations? "
           confirmAction={() => {
-            updateOrg({
-              variables: {
-                input: selectedRows.map(id => ({
-                  agreement,
-                  id,
-                })),
-              },
-            }).then(() => {
-              setIsOpen(false)
-              refetchData(uuidv4())
-            })
+            const selectedAll = selectedRows.includes('all')
+            if (selectedAll) {
+              checkAll({
+                variables: {
+                  action: 'UPDATE',
+                  input: {
+                    agreement,
+                  },
+                },
+              }).then(() => {
+                setIsOpen(false)
+                refetchData(uuidv4())
+              })
+            } else {
+              updateOrg({
+                variables: {
+                  input: selectedRows.map(id => ({
+                    agreement,
+                    id,
+                  })),
+                },
+              }).then(() => {
+                setIsOpen(false)
+                refetchData(uuidv4())
+              })
+            }
           }}
           modalIsOpen={modalIsOpen}
           setIsOpen={setIsOpen}
+          title="Are you sure you want to update these organizations? "
         />
       ) : (
         <SelectInformation modalIsOpen={modalIsOpen} setIsOpen={setIsOpen} />

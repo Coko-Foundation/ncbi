@@ -24,6 +24,7 @@ export default ({ refetchData, selectedRows }) => {
   const [modalIsOpen, setIsOpen] = useState(false)
 
   const [deleteOrg] = useMutation(query.DELETE_ORGANISATION)
+  const [checkAll] = useMutation(query.CHECKALL_ORGANISATION)
 
   return (
     <>
@@ -39,17 +40,29 @@ export default ({ refetchData, selectedRows }) => {
       </ActionIcon>
       {selectedRows.length ? (
         <DeleteConfirmation
-          title="Are you sure you want to delete organizations?"
           confirmAction={() => {
-            deleteOrg({
-              variables: { id: selectedRows },
-            }).then(() => {
-              setIsOpen(false)
-              refetchData(uuidv4())
-            })
+            const selectedAll = selectedRows.includes('all')
+            if (selectedAll) {
+              checkAll({
+                variables: {
+                  action: 'DELETE',
+                },
+              }).then(() => {
+                setIsOpen(false)
+                refetchData(uuidv4())
+              })
+            } else {
+              deleteOrg({
+                variables: { id: selectedRows },
+              }).then(() => {
+                setIsOpen(false)
+                refetchData(uuidv4())
+              })
+            }
           }}
           modalIsOpen={modalIsOpen}
           setIsOpen={setIsOpen}
+          title="Are you sure you want to delete organizations?"
         />
       ) : (
         <SelectInformation modalIsOpen={modalIsOpen} setIsOpen={setIsOpen} />

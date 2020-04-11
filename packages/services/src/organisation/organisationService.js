@@ -31,7 +31,10 @@ class OrganisationService {
 
     searchOptions.filter = [{ whereIn: ['id', userIds] }]
 
-    if (searchOptions.search.criteria[0].operator.fullSearch !== '') {
+    if (
+      searchOptions.search &&
+      searchOptions.search.criteria[0].operator.fullSearch
+    ) {
       searchOptions.filter.push({
         whereRaw: [
           `${searchOptions.search.criteria[0].field} @@ to_tsquery(?)`,

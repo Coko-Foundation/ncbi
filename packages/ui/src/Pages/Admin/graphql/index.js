@@ -39,6 +39,12 @@ const GET_ORGANISATION = gql`
   }
 `
 
+const CHECKALL_ORGANISATION = gql`
+  mutation($input: CheckAllOrganisationInput, $action: Actions!) {
+    checkAll(input: $input, action: $action)
+  }
+`
+
 const GET_ORGANISATIONS = gql`
   query($input: SearchModelInput) {
     getOrganisations(input: $input) {
@@ -159,6 +165,7 @@ export default {
   GET_ORGANISATIONS,
   UPDATE_ORGANISATION,
   DELETE_ORGANISATION,
+  CHECKALL_ORGANISATION,
 
   GET_ORGANISATION_USERS,
   CREATE_USER,
