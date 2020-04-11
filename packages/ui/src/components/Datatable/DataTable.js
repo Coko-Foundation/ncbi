@@ -19,13 +19,12 @@ const DataTable = ({
     <VirtualizedTable
       headerHeight={headerHeight}
       height={height}
-      onRowsRendered={onRowsRendered}
+      noRowsRenderer={noRowsRenderer}
       registerChild={registerChild}
       rowCount={state.loadedData.length}
       rowGetter={({ index }) => state.loadedData[index]}
       rowHeight={rowHeight}
       rows={state.loadedData}
-      noRowsRenderer={noRowsRenderer}
     >
       {columns.map(column => (
         <Column {...calculateColumnProps(state, setState, column)} />

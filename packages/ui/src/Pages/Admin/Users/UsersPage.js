@@ -157,6 +157,8 @@ const UsersPage = ({ organisationId, teams }) => {
       dataKey: 'teams',
       disableSort: true,
       label: 'Admin',
+      flexShrink: 0,
+      width: 400,
     },
     {
       cellRenderer: () => ({ cellData, rowData }) =>
@@ -172,6 +174,7 @@ const UsersPage = ({ organisationId, teams }) => {
       dataKey: 'verified',
       disableSort: true,
       label: 'Accept',
+      width: 400,
     },
   ]
 
