@@ -40,8 +40,10 @@ const MenuComponent = ({ field, form: { setFieldValue }, ...props }) => (
     options={props.options}
     onChange={value => {
       setFieldValue(field.name, value)
+      if (value === 'Word') {
+        setFieldValue('settings.chapterIndependently', true)
+      }
     }}
-    placeholder="Select conversion workflow "
   />
 )
 
@@ -49,6 +51,7 @@ const ToggleComponent = ({ field, form: { setFieldValue }, ...props }) => (
   <Toggle
     label={props.label}
     field={field}
+    value={field.value}
     onClick={value => {
       setFieldValue(field.name, value)
       props.setpublishPdfDownload ? props.setpublishPdfDownload(value) : null
@@ -125,7 +128,7 @@ const Basic = ({
   const { eachChapter, completeBook } = values.settings
   const hasSelectedOne = eachChapter || completeBook
 
-  const options = [{ value: 'Word', label: 'Word to  XML' }]
+  const options = [{ value: 'Word', label: 'Word ->  XML' }]
   return (
     <div>
       <Form onSubmit={handleSubmit}>
@@ -155,7 +158,7 @@ const Basic = ({
             <ErrorMessage name="organisationId" component={ErrorText} />
           </Column>
           <Column>
-            <label htmlFor="workflow">Conversion Workflow *</label>
+            <label htmlFor="workflow">Convertion Workflow *</label>
             <UiField
               name="workflow"
               component={MenuComponent}
@@ -170,15 +173,15 @@ const Basic = ({
 
             <UiField
               name="settings.chapterIndependently"
-              label="Publish chapters independently"
+              label="Publish chapters indipendently"
               component={ToggleComponent}
-              readonly={editMode}
+              disabled={values.workflow === 'Word'}
               checked
             />
 
             <UiField
               name="settings.multiplePublishedVersions"
-              label="Support multiple published versions"
+              label="Support multiple published vestiones"
               component={ToggleComponent}
               readonly={editMode}
               checked
@@ -243,7 +246,7 @@ const FormBook = withFormik({
     !values.title ? (errors.title = 'Title is required') : null
 
     !values.workflow
-      ? (errors.workflow = 'Conversion workflow  is required')
+      ? (errors.workflow = 'Convertion workflow  is required')
       : null
 
     !values.organisationId
