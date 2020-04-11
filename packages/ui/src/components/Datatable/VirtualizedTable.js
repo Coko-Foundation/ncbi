@@ -36,6 +36,7 @@ const TableWrapper = styled.div`
 
   .ReactVirtualized__Table__rowColumn {
     justify-content: left !important;
+    margin-right: 0;
   }
   .ReactVirtualized__Table__sortableHeaderColumn {
   }

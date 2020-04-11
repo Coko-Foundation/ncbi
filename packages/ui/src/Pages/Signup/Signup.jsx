@@ -24,6 +24,7 @@ const FormContainer = styled.div`
 `
 
 const SuccessText = styled.div`
+  margin-top: 20px;
   color: ${props => props.theme.colorSuccess};
 `
 
@@ -65,7 +66,7 @@ const UsernameInput = ({ form: { setTouched, touched }, field, checkUser }) => (
 )
 
 const GivenameInput = props => (
-  <TextField label="Givename" {...props.field} placeholder="Givename" />
+  <TextField label="Give name" {...props.field} placeholder="Given name" />
 )
 
 const SurnameInput = props => (
@@ -218,6 +219,7 @@ const Signup = ({
           <Button disabled={!isValid} primary type="submit">
             Sign up
           </Button>
+          <br />
           {status && status.success && (
             <SuccessText>{status.success}</SuccessText>
           )}
