@@ -50,6 +50,10 @@ type BookOutput {
   results: [Book!]
 }
 
+# input CheckAllBookInput {
+
+# }
+
 extend type Query {
   getBook(id: ID!): Book!
   getBooks(input: SearchModelInput): BookOutput!
@@ -59,4 +63,5 @@ extend type Mutation {
   createBook(input: CreateBookInput!): Book!
   # updateBook(id: ID!, title: String!): Book!
   deleteBook(id: [ID]): [ID]
+  checkAllBook(action: Actions!): String!
 }
