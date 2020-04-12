@@ -159,6 +159,12 @@ const UPDATE_USER_TEAMS = gql`
   }
 `
 
+const CHECKALL_ORGANISATION_USER = gql`
+  mutation($input: CheckAllOrganizationUser, $action: Actions!) {
+    checkAllOrganizationUsers(input: $input, action: $action)
+  }
+`
+
 export default {
   CREATE_ORGANISATION,
   GET_ORGANISATION,
@@ -173,4 +179,5 @@ export default {
   VERIFY_USER,
   REJECT_USER,
   UPDATE_USER_TEAMS,
+  CHECKALL_ORGANISATION_USER,
 }

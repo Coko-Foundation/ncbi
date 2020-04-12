@@ -22,12 +22,13 @@ export default ({
   selectedRows = [],
   setSelectedRows,
   teams,
-  organisation,
+  organisationId,
 }) => {
   const [modalIsOpen, setIsOpen] = useState(false)
   const [teamId, setTeamId] = useState()
   const [roleName, setRoleName] = useState()
   const [updateUserTeam] = useMutation(query.UPDATE_USER_TEAMS)
+  const [checkAll] = useMutation(query.CHECKALL_ORGANISATION_USER)
 
   const options = []
   // remove the first item as it is Organisation Admin
@@ -54,17 +55,34 @@ export default ({
       {selectedRows.length ? (
         <UpdateConfirmation
           confirmAction={() => {
-            updateUserTeam({
-              variables: {
-                id: selectedRows,
-                organisationId: organisation,
-                role: teamId,
-              },
-            }).then(() => {
-              setIsOpen(false)
-              setSelectedRows([])
-              refetchData(uuidv4())
-            })
+            const selectedAll = selectedRows.includes('all')
+            if (selectedAll) {
+              checkAll({
+                variables: {
+                  action: 'ASSIGNTEAM',
+                  input: {
+                    organisationId,
+                    role: teamId,
+                  },
+                },
+              }).then(() => {
+                setSelectedRows([])
+                setIsOpen(false)
+                refetchData(uuidv4())
+              })
+            } else {
+              updateUserTeam({
+                variables: {
+                  id: selectedRows,
+                  organisationId,
+                  role: teamId,
+                },
+              }).then(() => {
+                setIsOpen(false)
+                setSelectedRows([])
+                refetchData(uuidv4())
+              })
+            }
           }}
           modalIsOpen={modalIsOpen}
           setIsOpen={setIsOpen}

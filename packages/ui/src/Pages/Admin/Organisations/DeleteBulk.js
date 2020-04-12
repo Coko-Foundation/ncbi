@@ -20,7 +20,7 @@ const ActionIcon = styled(Icon)`
   margin-top: 6px;
 `
 
-export default ({ refetchData, selectedRows }) => {
+export default ({ refetchData, selectedRows, setSelectedRows }) => {
   const [modalIsOpen, setIsOpen] = useState(false)
 
   const [deleteOrg] = useMutation(query.DELETE_ORGANISATION)
@@ -48,6 +48,7 @@ export default ({ refetchData, selectedRows }) => {
                   action: 'DELETE',
                 },
               }).then(() => {
+                setSelectedRows([])
                 setIsOpen(false)
                 refetchData(uuidv4())
               })
@@ -55,6 +56,7 @@ export default ({ refetchData, selectedRows }) => {
               deleteOrg({
                 variables: { id: selectedRows },
               }).then(() => {
+                setSelectedRows([])
                 setIsOpen(false)
                 refetchData(uuidv4())
               })

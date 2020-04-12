@@ -18,7 +18,7 @@ import { Table } from './../../components/Datatable'
 // import PublishBulk from './PublishBulk'
 import DeleteBulk from './DeleteBulk'
 import CreateBook from './CreateBook'
-import { ActionBar, Document } from './../../components'
+import { ActionBar, Document, TableWithToolbar } from './../../components'
 
 import useMenu from './../../common/useMenu'
 
@@ -55,42 +55,10 @@ const SearchMenu = ({ triggerSearch }) => {
 }
 
 const DashboardPage = () => {
-  const [selectedRows, setSelectedRows] = useState([])
   const [searchValue, setSearchValue] = useState('')
-
-  const [uuid, refetchData] = useState(uuidv4())
-
-  const rowsSelection = item => {
-    if (item === true) {
-      setSelectedRows(['all'])
-      return
-    } else if (item === false) {
-      setSelectedRows([])
-      return
-    }
-
-    if (item.checked) {
-      selectedRows.push(item.id)
-      setSelectedRows(selectedRows)
-    } else {
-      const index = selectedRows.indexOf(item.id)
-      if (index > -1) {
-        selectedRows.splice(index, 1)
-      }
-      setSelectedRows(selectedRows)
-    }
-  }
+  const [uuidTable, refetchData] = useState(uuidv4())
 
   const columns = [
-    {
-      cellRenderer: 'checkbox',
-      checkBoxFn: item => rowsSelection(item),
-      dataKey: 'id',
-      disableSort: true,
-      headerRenderer: 'checkbox',
-      headerRowRenderer: 'checkbox',
-      width: 45,
-    },
     {
       cellRenderer: () => ({ cellData }) => <Document format={cellData} />,
       dataKey: 'workflow',
@@ -131,61 +99,29 @@ const DashboardPage = () => {
 
   return (
     <Root>
-      <Table
-        columns={columns}
-        key={`refetch-data-${uuid}`}
-        noDataMessage="No books available"
-        query={query.GET_BOOKS}
-        target="getBooks"
-        variables={{
-          input: {
-            skip: 0,
-            sort: { direction: 'asc', field: ['title'] },
-            take: 10,
-            search: {
-              criteria: [
-                { field: 'title', operator: { fullSearch: searchValue } },
-              ],
-            },
-          },
-        }}
-      />
-      <ActionBar
-        // items={[
-        //   <PublishBulk refetchData={refetchData} selectedRows={selectedRows} />,
-        // ]}
-        rightItems={[
-          //   <IconButton
-          //     refetchData={refetchData}
-          //     selectedRows={selectedRows}
-          //     icon="check"
-          //   >
-          //     Aproove
-          //   </IconButton>,
-          //   <IconButton
-          //     refetchData={refetchData}
-          //     selectedRows={selectedRows}
-          //     icon="eye"
-          //   >
-          //     Preview
-          //   </IconButton>,
-          //   <IconButton
-          //     refetchData={refetchData}
-          //     selectedRows={selectedRows}
-          //     icon="download"
-          //   >
-          //     Download
-          //   </IconButton>,
-          //   <IconButton
-          //     refetchData={refetchData}
-          //     selectedRows={selectedRows}
-          //     icon="archive"
-          //   >
-          //     Archive
-          //   </IconButton>,
-          <DeleteBulk refetchData={refetchData} selectedRows={selectedRows} />,
-        ]}
-      />
+      <TableWithToolbar tools={[DeleteBulk]}>
+        {({ checkboxColumn, uuid }) => (
+          <Table
+            columns={[checkboxColumn].concat(columns)}
+            key={`refetch-data-${uuid}-${uuidTable}`}
+            noDataMessage="No books available"
+            query={query.GET_BOOKS}
+            target="getBooks"
+            variables={{
+              input: {
+                skip: 0,
+                sort: { direction: 'asc', field: ['title'] },
+                take: 10,
+                search: {
+                  criteria: [
+                    { field: 'title', operator: { fullSearch: searchValue } },
+                  ],
+                },
+              },
+            }}
+          />
+        )}
+      </TableWithToolbar>
     </Root>
   )
 }
