@@ -18,7 +18,7 @@ import { Table } from './../../components/Datatable'
 // import PublishBulk from './PublishBulk'
 import DeleteBulk from './DeleteBulk'
 import CreateBook from './CreateBook'
-import { ActionBar, Document, TableWithToolbar } from './../../components'
+import { Document, TableWithToolbar } from './../../components'
 
 import useMenu from './../../common/useMenu'
 

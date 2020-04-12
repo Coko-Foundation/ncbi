@@ -92,18 +92,14 @@ const checkAll = async (_, { input, action }, ctx) => {
       .andWhere(query => {
         query.where('object_type', '=', 'Organisation')
       })
-      .debug()
 
-    await Organisation.query()
-      .delete()
-      .debug()
+    await Organisation.query().delete()
 
     return 'deleted'
   } else if (action === 'UPDATE') {
     await Organisation.query()
       .skipUndefined()
       .patch(input)
-      .debug()
 
     return 'updated'
   }

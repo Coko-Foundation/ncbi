@@ -19,10 +19,11 @@ const ActionIcon = styled(Icon)`
   margin-top: 6px;
 `
 
-export default ({ refetchData, selectedRows }) => {
+export default ({ refetchData, selectedRows, setSelectedRows }) => {
   const [modalIsOpen, setIsOpen] = useState(false)
 
   const [deleteOrg] = useMutation(query.DELETE_BOOKS)
+  const [checkAll] = useMutation(query.CHECKALL_BOOK)
 
   return (
     <>
@@ -39,12 +40,25 @@ export default ({ refetchData, selectedRows }) => {
       {selectedRows.length ? (
         <DeleteConfirmation
           confirmAction={() => {
-            deleteOrg({
-              variables: { id: selectedRows },
-            }).then(() => {
-              setIsOpen(false)
-              refetchData(uuidv4())
-            })
+            const selectedAll = selectedRows.includes('all')
+            if (selectedAll) {
+              checkAll({
+                variables: {
+                  action: 'DELETE',
+                },
+              }).then(() => {
+                setSelectedRows([])
+                setIsOpen(false)
+                refetchData(uuidv4())
+              })
+            } else {
+              deleteOrg({
+                variables: { id: selectedRows },
+              }).then(() => {
+                setIsOpen(false)
+                refetchData(uuidv4())
+              })
+            }
           }}
           modalIsOpen={modalIsOpen}
           setIsOpen={setIsOpen}

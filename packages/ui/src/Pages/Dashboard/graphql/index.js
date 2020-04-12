@@ -51,9 +51,16 @@ const DELETE_BOOKS = gql`
   }
 `
 
+const CHECKALL_BOOK = gql`
+  mutation($action: Actions!) {
+    checkAllBook(action: $action)
+  }
+`
+
 export default {
   CREATE_BOOK,
   GET_BOOK,
   GET_BOOKS,
   DELETE_BOOKS,
+  CHECKALL_BOOK,
 }

@@ -58,6 +58,17 @@ const deleteBook = async (_, { id }, ctx) => {
   return id
 }
 
+const checkAllBook = async (_, { action }, ctx) => {
+  if (action === 'DELETE') {
+    await Book.relatedQuery('divisions').delete()
+
+    await Book.query().delete()
+
+    return 'deleted'
+  }
+  return true
+}
+
 module.exports = {
   Book: {
     async organisation(book, _, ctx) {
@@ -68,6 +79,7 @@ module.exports = {
     },
   },
   Mutation: {
+    checkAllBook,
     createBook,
     deleteBook,
     // updateBook,
