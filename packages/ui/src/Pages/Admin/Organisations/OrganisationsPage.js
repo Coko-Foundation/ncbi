@@ -9,7 +9,7 @@ import { v4 as uuidv4 } from 'uuid'
 
 import query from '../graphql'
 
-import TableWithToolbar from './TableWithToolbar'
+import { TableWithToolbar } from '../../../components'
 import { Table } from '../../../components/Datatable'
 import UpdateBulk from './UpdateBulk'
 import DeleteBulk from './DeleteBulk'

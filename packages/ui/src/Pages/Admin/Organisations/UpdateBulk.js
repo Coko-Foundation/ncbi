@@ -12,7 +12,7 @@ import {
   Dropdown,
 } from '../../../components'
 
-export default ({ refetchData, selectedRows = [] }) => {
+export default ({ refetchData, selectedRows = [], setSelectedRows }) => {
   const [modalIsOpen, setIsOpen] = useState(false)
   const [agreement, setagreementStatus] = useState(false)
   const [updateOrg] = useMutation(query.UPDATE_ORGANISATION)
@@ -61,6 +61,7 @@ export default ({ refetchData, selectedRows = [] }) => {
                   },
                 },
               }).then(() => {
+                setSelectedRows([])
                 setIsOpen(false)
                 refetchData(uuidv4())
               })
@@ -73,6 +74,7 @@ export default ({ refetchData, selectedRows = [] }) => {
                   })),
                 },
               }).then(() => {
+                setSelectedRows([])
                 setIsOpen(false)
                 refetchData(uuidv4())
               })

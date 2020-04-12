@@ -12,8 +12,8 @@ import { Table } from '../../../components/Datatable'
 import UpdateUsersBulk from './UpdateBulk'
 import UpdateTeamsBulk from './UpdateTeamsBulk'
 import UsersModal from './Modals/UserModal'
-import { ActionBar } from '../../../components'
 
+import { TableWithToolbar } from '../../../components'
 import useMenu from '../../../common/useMenu'
 
 const Root = styled.div`
@@ -60,41 +60,10 @@ const SearchMenu = ({ triggerSearch }) => {
 }
 
 const UsersPage = ({ organisationId, teams }) => {
-  const [selectedRows, setSelectedRows] = useState([])
-  const [uuid, refetchData] = useState(uuidv4())
+  const [uuidTable, refetchData] = useState(uuidv4())
   const [searchValue, setSearchValue] = useState('')
 
-  const rowsSelection = item => {
-    if (item === true) {
-      setSelectedRows(['all'])
-      return
-    } else if (item === false) {
-      setSelectedRows([])
-      return
-    }
-
-    if (item.checked) {
-      selectedRows.push(item.id)
-      setSelectedRows(selectedRows)
-    } else {
-      const index = selectedRows.indexOf(item.id)
-      if (index > -1) {
-        selectedRows.splice(index, 1)
-      }
-      setSelectedRows(selectedRows)
-    }
-  }
-
   const columns = [
-    {
-      cellRenderer: 'checkbox',
-      checkBoxFn: item => rowsSelection(item),
-      dataKey: 'id',
-      disableSort: true,
-      headerRenderer: 'checkbox',
-      headerRowRenderer: 'checkbox',
-      width: '100',
-    },
     {
       cellRenderer: () => ({ cellData, rowData }) =>
         rowData.verified ? (
@@ -189,45 +158,37 @@ const UsersPage = ({ organisationId, teams }) => {
 
   return (
     <Root>
-      <Table
-        columns={columns}
-        key={`refetch-data-${uuid}`}
-        noDataMessage="No users found"
-        perPage={10}
-        query={query.GET_ORGANISATION_USERS}
-        target="getOrganisation.users"
-        variables={{
-          id: organisationId,
-          input: {
-            skip: 0,
-            sort: { direction: 'asc', field: ['username'] },
-            take: 10,
-            search: {
-              criteria: [
-                { field: 'document', operator: { fullSearch: searchValue } },
-              ],
-            },
-          },
-        }}
-      />
-      <ActionBar
-        rightItems={[
-          <UpdateTeamsBulk
-            organisation={organisationId}
-            organisationId={organisationId}
-            refetchData={refetchData}
-            selectedRows={selectedRows}
-            setSelectedRows={setSelectedRows}
-            teams={teams}
-          />,
-          <UpdateUsersBulk
-            organisationId={organisationId}
-            refetchData={refetchData}
-            selectedRows={selectedRows}
-            setSelectedRows={setSelectedRows}
-          />,
-        ]}
-      />
+      <TableWithToolbar
+        toolBarProps={{ organisationId, teams }}
+        tools={[UpdateTeamsBulk, UpdateUsersBulk]}
+      >
+        {({ checkboxColumn, uuid }) => (
+          <Table
+            columns={[checkboxColumn].concat(columns)}
+            key={`refetch-data-${uuid}-${uuidTable}`}
+            noDataMessage="No users found"
+            perPage={10}
+            query={query.GET_ORGANISATION_USERS}
+            target="getOrganisation.users"
+            variables={{
+              id: organisationId,
+              input: {
+                skip: 0,
+                sort: { direction: 'asc', field: ['username'] },
+                take: 10,
+                search: {
+                  criteria: [
+                    {
+                      field: 'document',
+                      operator: { fullSearch: searchValue },
+                    },
+                  ],
+                },
+              },
+            }}
+          />
+        )}
+      </TableWithToolbar>
     </Root>
   )
 }

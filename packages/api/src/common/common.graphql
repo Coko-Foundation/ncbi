@@ -44,4 +44,7 @@ scalar DateTime
 enum Actions {
   DELETE
   UPDATE
+  VERIFY
+  REJECT
+  ASSIGNTEAM
 }

@@ -1,9 +1,9 @@
 /* eslint-disable react/prop-types */
 import React, { useState } from 'react'
 import { v4 as uuidv4 } from 'uuid'
-import { ActionBar } from '../../../components'
+import ActionBar from './ActionBar'
 
-export default ({ tools, children }) => {
+export default ({ tools, toolBarProps, children }) => {
   const [selectedRows, setSelectedRows] = useState([])
   const [uuid, refetchData] = useState(uuidv4())
 
@@ -43,7 +43,12 @@ export default ({ tools, children }) => {
       {children({ checkboxColumn, uuid })}
       <ActionBar
         rightItems={tools.map(Tool => (
-          <Tool refetchData={refetchData} selectedRows={selectedRows} />
+          <Tool
+            refetchData={refetchData}
+            selectedRows={selectedRows}
+            setSelectedRows={setSelectedRows}
+            {...toolBarProps}
+          />
         ))}
       />
     </>

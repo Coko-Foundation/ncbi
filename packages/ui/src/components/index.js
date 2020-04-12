@@ -21,3 +21,4 @@ export { default as SelectInformation } from './SelectInformation'
 export { default as UpdateConfirmation } from './UpdateConfirmation'
 
 export { default as NavigationBar } from './NavigationBar'
+export { default as TableWithToolbar } from './TableWithToolbar'
