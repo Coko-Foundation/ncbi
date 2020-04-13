@@ -67,8 +67,8 @@ const EditOrganisationPage = props => {
           {editMode && (
             <>
               <Button
-                onClick={() => {
-                  const createdData = modalRef.current.triggerSave()
+                onClick={async () => {
+                  const createdData = await modalRef.current.triggerSave()
                   if (createdData) {
                     const formData = {
                       id: organisationId,
