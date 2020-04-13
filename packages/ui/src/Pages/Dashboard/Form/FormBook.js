@@ -128,7 +128,7 @@ const Basic = ({
   const { eachChapter, completeBook } = values.settings
   const hasSelectedOne = eachChapter || completeBook
 
-  const options = [{ value: 'Word', label: 'Word ->  XML' }]
+  const options = [{ value: 'Word', label: 'Word to  XML' }]
   return (
     <div>
       <Form onSubmit={handleSubmit}>
@@ -158,12 +158,13 @@ const Basic = ({
             <ErrorMessage name="organisationId" component={ErrorText} />
           </Column>
           <Column>
-            <label htmlFor="workflow">Convertion Workflow *</label>
+            <label htmlFor="workflow">Conversion Workflow *</label>
             <UiField
               name="workflow"
               component={MenuComponent}
               options={options}
               readonly={editMode}
+              placeholder="Select conversion workflow "
             />
 
             <ErrorMessage name="workflow" component={ErrorText} />
@@ -173,7 +174,7 @@ const Basic = ({
 
             <UiField
               name="settings.chapterIndependently"
-              label="Publish chapters indipendently"
+              label="Publish chapters independently"
               component={ToggleComponent}
               disabled={values.workflow === 'Word'}
               checked
@@ -181,7 +182,7 @@ const Basic = ({
 
             <UiField
               name="settings.multiplePublishedVersions"
-              label="Support multiple published vestiones"
+              label="Support multiple published versions"
               component={ToggleComponent}
               readonly={editMode}
               checked
@@ -246,11 +247,11 @@ const FormBook = withFormik({
     !values.title ? (errors.title = 'Title is required') : null
 
     !values.workflow
-      ? (errors.workflow = 'Convertion workflow  is required')
+      ? (errors.workflow = 'Conversion  workflow  is required')
       : null
 
     !values.organisationId
-      ? (errors.organisationId = 'Organisation is required')
+      ? (errors.organisationId = 'Organization is required')
       : null
 
     const { publishPdfDownload, eachChapter, completeBook } = values.settings
