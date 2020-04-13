@@ -8,7 +8,7 @@
 /* eslint-disable jsx-a11y/label-has-for */
 import React, { useImperativeHandle } from 'react'
 import { withFormik, Form, Field, ErrorMessage } from 'formik'
-import { ErrorText, TextField, Menu as UiMenu } from '@pubsweet/ui'
+import { ErrorText, TextField } from '@pubsweet/ui'
 import styled from 'styled-components'
 import { Toggle } from '../../../../components'
 
@@ -20,9 +20,6 @@ const Column = styled.div`
   width: 50%;
   display: inline-block;
 `
-const Menu = styled(UiMenu)`
-  margin-top: 25px;
-`
 
 const UiField = styled(Field)`
   width: 90%;
@@ -32,20 +29,6 @@ const UiField = styled(Field)`
 const TextFieldComponent = ({ field, form, ...props }) => (
   <TextField {...field} {...props} />
 )
-
-const MenuComponent = ({ field, form: { setFieldValue }, ...props }) => (
-  <Menu
-    {...field}
-    {...props}
-    onChange={value => {
-      setFieldValue('teams.status', value)
-    }}
-  />
-)
-const isAdminOptions = [
-  { label: 'Enable', value: 'true' },
-  { label: 'Disable', value: 'false' },
-]
 
 const ToggleTeam = ({
   field,
@@ -75,6 +58,23 @@ const ToggleTeam = ({
   />
 )
 
+const ToggleStatus = ({
+  field,
+  form: { setFieldValue, values },
+  team,
+  ...props
+}) => (
+  <Toggle
+    label="Disable"
+    labelChecked="Enable"
+    onClick={value => {
+      setFieldValue(field.name, value)
+    }}
+    {...props}
+    {...field}
+  />
+)
+
 const Basic = ({
   submitForm,
   handleSubmit,
@@ -92,7 +92,7 @@ const Basic = ({
       return false
     },
   }))
-
+  console.log(values)
   return (
     <div>
       <Form onSubmit={handleSubmit}>
@@ -131,6 +131,7 @@ const Basic = ({
                 <UiField
                   team={item}
                   name={item.role}
+                  label="Organization Admin"
                   component={ToggleTeam}
                   value={
                     values.teams.assign.find(id => id === item.id) !== undefined
@@ -153,15 +154,8 @@ const Basic = ({
                   }
                 />
               ))}
-            <label htmlFor="isAceppted">Accepted by organization</label>
-            <UiField
-              name="teams.status"
-              component={MenuComponent}
-              options={isAdminOptions}
-            />
-            {errors.isAceppted && (
-              <ErrorMessage name="isAceppted" component={ErrorText} />
-            )}
+            <label htmlFor="teams.status">User Account</label>
+            <UiField name="teams.status" component={ToggleStatus} />
           </Column>
         </Wraper>
       </Form>
@@ -173,6 +167,7 @@ const UserForm = withFormik({
   handleSubmit: (values, { setSubmitting }) => {
     setSubmitting(false)
   },
+
   mapPropsToValues: ({ values, teams }) => {
     const assign = values.teams.map(team => team.id)
     const remove = teams

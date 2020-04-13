@@ -38,3 +38,13 @@ input OperatorInput {
   notContains: String
   beginsWith: String
 }
+
+scalar DateTime
+
+enum Actions {
+  DELETE
+  UPDATE
+  VERIFY
+  REJECT
+  ASSIGNTEAM
+}

@@ -27,6 +27,13 @@ type OrganisationOutput {
   results: [Organisation!]
 }
 
+input CheckAllOrganisationInput {
+  id: ID
+  name: String
+  email: String
+  agreement: Boolean
+}
+
 extend type Query {
   getOrganisations(input: SearchModelInput): OrganisationOutput!
   getOrganisation(id: ID!, input: SearchModelInput): Organisation!
@@ -36,4 +43,5 @@ extend type Mutation {
   createOrganisation(input: CreateOrganisationInput!): Organisation
   updateOrganisation(input: [UpdateOrganisationInput]!): [Organisation]!
   deleteOrganisation(id: [ID]): [ID]
+  checkAll(input: CheckAllOrganisationInput, action: Actions!): String!
 }

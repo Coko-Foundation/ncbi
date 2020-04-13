@@ -24,6 +24,7 @@ export default ({
 
   const [verify] = useMutation(query.VERIFY_USER)
   const [reject] = useMutation(query.REJECT_USER)
+  const [checkAll] = useMutation(query.CHECKALL_ORGANISATION_USER)
 
   const options = [
     {
@@ -47,33 +48,49 @@ export default ({
   return (
     <>
       <Dropdown direction="up" itemsList={options} primary>
-        Acccept User
+        Accept User
       </Dropdown>
 
       {selectedRows.length ? (
         <UpdateConfirmation
           confirmAction={() => {
-            userQuery === 'accept'
-              ? verify({
-                  variables: {
-                    id: selectedRows,
-                    organisationId: organisationId,
+            const selectedAll = selectedRows.includes('all')
+            if (selectedAll) {
+              checkAll({
+                variables: {
+                  action: userQuery === 'accept' ? 'VERIFY' : 'REJECT',
+                  input: {
+                    organisationId,
                   },
-                }).then(() => {
-                  setIsOpen(false)
-                  setSelectedRows([])
-                  refetchData(uuidv4())
-                })
-              : reject({
-                  variables: {
-                    id: selectedRows,
-                    organisationId: organisationId,
-                  },
-                }).then(() => {
-                  setIsOpen(false)
-                  setSelectedRows([])
-                  refetchData(uuidv4())
-                })
+                },
+              }).then(() => {
+                setSelectedRows([])
+                setIsOpen(false)
+                refetchData(uuidv4())
+              })
+            } else {
+              userQuery === 'accept'
+                ? verify({
+                    variables: {
+                      id: selectedRows,
+                      organisationId: organisationId,
+                    },
+                  }).then(() => {
+                    setIsOpen(false)
+                    setSelectedRows([])
+                    refetchData(uuidv4())
+                  })
+                : reject({
+                    variables: {
+                      id: selectedRows,
+                      organisationId: organisationId,
+                    },
+                  }).then(() => {
+                    setIsOpen(false)
+                    setSelectedRows([])
+                    refetchData(uuidv4())
+                  })
+            }
           }}
           modalIsOpen={modalIsOpen}
           setIsOpen={setIsOpen}

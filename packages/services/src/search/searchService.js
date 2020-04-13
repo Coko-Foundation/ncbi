@@ -6,7 +6,7 @@ class SearchService {
     this.skip = options.skip || 0
     this.take = options.take || 20
     this.filter = options.filter || []
-    this.sort = options.sort || { direction: 'asc', field: ['name'] }
+    this.sort = options.sort || { direction: 'asc', field: ['id'] }
     this.textFullSearch = options.textFullSearch || null
 
     this.query = Model.query()
@@ -64,7 +64,7 @@ class SearchService {
       .limit()
       .order()
 
-    return await this.query
+    return await this.query.debug()
   }
 }
 

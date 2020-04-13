@@ -1,0 +1,118 @@
+/* eslint-disable no-debugger */
+/* eslint-disable prettier/prettier */
+/* eslint-disable react/prop-types */
+import React, { useState, useRef } from 'react'
+import { useMutation } from '@apollo/react-hooks'
+import styled from 'styled-components'
+import { v4 as uuidv4 } from 'uuid'
+import Modal from 'react-modal'
+import { Button } from '@pubsweet/ui'
+import { th } from '@pubsweet/ui-toolkit'
+
+import {
+  Modal as CreateModal,
+  ModalBody,
+  ModalFooter,
+  ModalHeader,
+  Dropdown,
+} from '../../components'
+import { FormBook } from './Form'
+
+import query from './graphql'
+
+Modal.setAppElement('#root')
+Modal.defaultStyles.overlay.backgroundColor = 'rgba(0,0,0,0.8)'
+
+const NewButton = styled(Dropdown)`
+  background: white;
+  margin: 0;
+  padding-top: 0;
+  padding-bottom: 0;
+  height: 20px;
+  color: ${th('colorPrimary')};
+  border: ${th('borderWidth')} ${th('borderStyle')} ${th('colorPrimary')};
+  border-radius: ${th('borderRadius')};
+
+  &:hover {
+    background: transparent;
+  }
+  &:focus {
+    background: transparent;
+  }
+`
+
+const StyledModal = styled(Modal)`
+  > div {
+    width: 100%;
+  }
+  width: 80%;
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  -webkit-transform: translate(-50%, -50%);
+  transform: translate(-50%, -50%);
+`
+
+export default ({ refetchData }) => {
+  const [modalIsOpen, setIsOpen] = useState(false)
+  const modalRef = useRef(null)
+  const [createBook] = useMutation(query.CREATE_BOOK, {
+    onCompleted: () => {
+      refetchData(uuidv4())
+    },
+  })
+  const itemsList = [
+    {
+      id: 1,
+      onClick: () => {
+        setIsOpen(true)
+      },
+      title: 'Book',
+    },
+    { id: 2, title: 'Collection' },
+  ]
+
+  return (
+    <>
+      <NewButton
+        data-test-id="create-book"
+        itemsList={itemsList}
+        onClick={e => {}}
+        primary
+        size="small"
+      >
+        New
+      </NewButton>
+      <StyledModal isOpen={modalIsOpen}>
+        <CreateModal>
+          <ModalHeader hideModal={() => setIsOpen(false)}>New Book</ModalHeader>
+          <ModalBody>
+            <FormBook formikFormRef={modalRef} />
+          </ModalBody>
+          <ModalFooter>
+            <Button
+              data-test-id="save-new-book"
+              onClick={async () => {
+                const data = await modalRef.current.triggerSave()
+                if (data) {
+                  createBook({ variables: { input: data } })
+                  setIsOpen(false)
+                }
+              }}
+              primary
+            >
+              Save
+            </Button>
+
+            <Button
+              data-test-id="cancel-new-book"
+              onClick={() => setIsOpen(false)}
+            >
+              Cancel
+            </Button>
+          </ModalFooter>
+        </CreateModal>
+      </StyledModal>
+    </>
+  )
+}

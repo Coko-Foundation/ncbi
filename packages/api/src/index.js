@@ -27,8 +27,11 @@ fs.readdirSync(normalizedPath)
         }
       }
       // eslint-disable-next-line no-empty
-    } catch (e) {}
+    } catch (e) {
+      console.log(e)
+    }
   })
+
 module.exports = {
   resolvers: Rslvs,
   typeDefs: Defs.join(' '),

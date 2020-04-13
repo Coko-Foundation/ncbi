@@ -43,6 +43,11 @@ input CreateTeamUserInput {
   userId: ID!
 }
 
+input CheckAllOrganizationUser {
+  organisationId: ID!
+  role: String
+}
+
 extend type Mutation {
   findUser(search: String!, exclude: [ID]!): [User]!
   createNcbiUser(input: NcbiUserCreateInput): User!
@@ -52,4 +57,12 @@ extend type Mutation {
   rejectUsers(id: [ID!]!, organisationId: ID!): [User]
   changeStatusUser(id: [ID!]!, organisationId: ID!, status: Boolean!): [User]
   assignUsersToTeam(id: [ID!]!, role: String!, organisationId: ID!): Team!
+  checkAllOrganizationUsers(
+    input: CheckAllOrganizationUser
+    action: Actions!
+  ): String!
+}
+
+extend type Query {
+  checkUser(search: String!): User
 }

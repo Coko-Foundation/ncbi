@@ -1,17 +1,27 @@
 /* eslint-disable no-param-reassign */
 /* eslint-disable no-return-await */
-
-const omitBy = require('lodash/omit')
-const isNull = require('lodash/isNull')
 const {
   OrganisationService,
   OrganisationCreateService,
   SearchService,
 } = require('ncbi-data-services')
 const { model: Organisation } = require('ncbi-data-model/src/organisation')
+const {
+  models: [{ model: Team }],
+} = require('@pubsweet/model-team')
 
 const getOrganisations = async (_, args, ctx) => {
   const { input } = args
+  if (input.search && input.search.criteria[0].operator.fullSearch) {
+    input.filter = [
+      {
+        whereRaw: [
+          `${input.search.criteria[0].field} @@ to_tsquery(?)`,
+          [`${input.search.criteria[0].operator.fullSearch}:*`],
+        ],
+      },
+    ]
+  }
   const searchedOrganisations = new SearchService(Organisation, input)
   let results = await searchedOrganisations.search()
 
@@ -50,9 +60,10 @@ const getOrganisation = async (_, args, ctx) => {
 const updateOrganisation = async (_, { input }, ctx) => {
   const updatedOrg = await Promise.all(
     input.map(async organisation => {
-      const updateOrg = await Organisation.query().findById(organisation.id)
-      Object.assign(updateOrg, organisation)
-      await new Organisation(omitBy(updateOrg, isNull)).saveGraph()
+      await Organisation.query()
+        .patch(organisation)
+        .where('id', '=', organisation.id)
+
       return organisation.id
     }),
   )
@@ -61,14 +72,43 @@ const updateOrganisation = async (_, { input }, ctx) => {
 }
 
 const deleteOrganisation = async (_, { id }, ctx) => {
+  await Team.query()
+    .delete()
+    .whereIn('object_id', id)
+    .andWhere(query => {
+      query.where('object_type', '=', 'Organisation')
+    })
+
   await Organisation.query()
     .delete()
     .whereIn('id', id)
   return id
 }
 
+const checkAll = async (_, { input, action }, ctx) => {
+  if (action === 'DELETE') {
+    await Team.query()
+      .delete()
+      .andWhere(query => {
+        query.where('object_type', '=', 'Organisation')
+      })
+
+    await Organisation.query().delete()
+
+    return 'deleted'
+  } else if (action === 'UPDATE') {
+    await Organisation.query()
+      .skipUndefined()
+      .patch(input)
+
+    return 'updated'
+  }
+  return true
+}
+
 module.exports = {
   Mutation: {
+    checkAll,
     createOrganisation,
     deleteOrganisation,
     updateOrganisation,

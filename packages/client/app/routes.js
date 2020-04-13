@@ -9,6 +9,8 @@ import {
   OrganisationsPage,
   Signup,
   UsersPage,
+  DashboardPage,
+  BookManagerPage,
 } from '../../ui/src/Pages'
 
 const routes = (
@@ -16,7 +18,7 @@ const routes = (
     <Switch>
       <Route component={Signup} exact path="/signup" />
       <Route component={Login} path="/login" />
-      <PrivateRoute component={() => <div>Welcome NCBI!</div>} exact path="/" />
+      <PrivateRoute component={() => <DashboardPage />} exact path="/" />
       <PrivateRoute component={() => <UsersPage />} exact path="/admin/users" />
 
       <PrivateRoute
@@ -28,6 +30,12 @@ const routes = (
         component={props => <EditOrganisations {...props} />}
         exact
         path="/admin/organization/:organisationId"
+      />
+
+      <PrivateRoute
+        component={props => <BookManagerPage {...props} />}
+        exact
+        path="/bookmanager/:bookId"
       />
       <Route
         component={({ location }) => (
