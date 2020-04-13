@@ -44,6 +44,7 @@ const MenuComponent = ({ field, form: { setFieldValue }, ...props }) => (
         setFieldValue('settings.chapterIndependently', true)
       }
     }}
+    placeholder={props.placeholder}
   />
 )
 
