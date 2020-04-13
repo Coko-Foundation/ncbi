@@ -55,8 +55,7 @@ const EnhancedFormik = withFormik({
 
     !values.givenName ? (errors.givenName = 'Given Name is required') : null
     values.confirmpassword !== values.password
-      ? (errors.confirmpassword =
-          'Confirm Password must be the same with Password')
+      ? (errors.confirmpassword = 'Passwords must match')
       : null
 
     !values.password ? (errors.password = 'Password is required') : null
