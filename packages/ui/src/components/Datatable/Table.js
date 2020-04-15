@@ -7,12 +7,22 @@ import React, { useEffect, useState } from 'react'
 import merge from 'deepmerge'
 import { useLazyQuery } from '@apollo/react-hooks'
 import { th } from '@pubsweet/ui-toolkit'
-import { InfiniteLoader, SortDirection } from 'react-virtualized'
-import _ from 'lodash'
+import {
+  InfiniteLoader,
+  SortDirection,
+  Table as Tablet,
+  AutoSizer,
+  Column,
+  CellMeasurerCache,
+} from 'react-virtualized'
+import 'react-virtualized/styles.css'
+
+import { get, clone } from 'lodash'
 
 import styled from 'styled-components'
 
-import DataTable from './DataTable'
+import { calculateColumnProps } from './utils'
+import CellMeasurer from './CellMeasurer'
 import Pagination from './Pagination'
 
 const Root = styled.div`
@@ -32,6 +42,63 @@ const NoData = styled.div`
   text-transform: capitalize;
   color: #939393;
 `
+
+const TableWrapper = styled.div`
+  height: 50vh;
+  .ReactVirtualized__Table {
+    background-color: ${th('colorBackground')};
+    color: ${th('colorText')};
+    font-family: ${th('fontReading')};
+    display: 'flex';
+  }
+
+  .ReactVirtualized__Table__headerColumn {
+    border-bottom: 2px solid #eee;
+    margin-right: 0;
+    justify-content: left !important;
+  }
+
+  .ReactVirtualized__Table__rowColumn {
+    justify-content: left !important;
+  }
+`
+
+const TableContainer = styled.div`
+  margin-top: 15px;
+  border: 1px solid #e0e0e0;
+  .ReactVirtualized__Table__headerColumn,
+  .ReactVirtualized__Table__rowColumn {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    padding: 0 0.5em;
+  }
+  .ReactVirtualized__Table__rowColumn {
+    border-left: none;
+  }
+
+  .noCells {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1em;
+    color: #bdbdbd;
+  }
+`
+
+const ROW_HEIGHT = 40
+const deferredMeasurementCache = new CellMeasurerCache({
+  fixedWidth: true,
+  minHeight: ROW_HEIGHT,
+})
 
 const Table = ({
   query,
@@ -54,7 +121,7 @@ const Table = ({
   const [getData] = useLazyQuery(query, {
     fetchPolicy: 'no-cache',
     onCompleted: res => {
-      const root = _.get(res, target)
+      const root = get(res, target)
       root.results.map(obj => {
         obj.checked = state.checkAll
         return obj
@@ -75,7 +142,7 @@ const Table = ({
     })
   }, [])
 
-  // if (state.loadedData.length === 0) return null
+  //if (state.loadedData.length === 0) return null
 
   const handleRowsScroll = ({ stopIndex }) => {
     const page = Math.ceil(stopIndex / state.variables.input.take)
@@ -84,13 +151,6 @@ const Table = ({
       page,
     })
   }
-
-  const headerHeight = 40
-  const rowHeight = 40
-  const height =
-    rowHeight * state.variables.input.take +
-    headerHeight -
-    (infinityScroll ? 5 * rowHeight : 0)
 
   return (
     <Root>
@@ -111,49 +171,103 @@ const Table = ({
             threshold={4}
           >
             {({ onRowsRendered, registerChild }) => (
-              <DataTable
-                columns={columns}
-                headerHeight={headerHeight}
-                height={height}
-                onRowsRendered={props => {
-                  handleRowsScroll(props)
-                  onRowsRendered(props)
-                }}
-                registerChild={registerChild}
-                rowCount={state.loadedData.length}
-                rowGetter={({ index }) => state.loadedData[index]}
-                rowHeight={rowHeight}
-                rows={state.loadedData}
-                setState={setState} // should use context to pass state to other components
-                state={state} // should use context to pass state to other components
-              />
+              <AutoSizer>
+                <AutoSizer>
+                  {({ width, height }) => (
+                    <TableContainer>
+                      <Tablet
+                        headerHeight={ROW_HEIGHT}
+                        height={height}
+                        noRowsRenderer={() => (
+                          <NoData>
+                            {' '}
+                            {noDataMessage ||
+                              ' No data available in table'}{' '}
+                          </NoData>
+                        )}
+                        onRowsRendered={props => {
+                          handleRowsScroll(props)
+                        }}
+                        rowCount={state.loadedData.length}
+                        rowGetter={({ index }) => state.loadedData[index]}
+                        rowHeight={
+                          deferredMeasurementCache
+                            ? deferredMeasurementCache.rowHeight
+                            : ROW_HEIGHT
+                        }
+                        width={width - 2}
+                      >
+                        {columns.map(column => {
+                          const columnProps = calculateColumnProps(
+                            state,
+                            setState,
+                            column,
+                          )
+                          if (columnProps.dynamicHeight) {
+                            columnProps.cellRenderer = CellMeasurer(
+                              columnProps.cellRenderer,
+                              deferredMeasurementCache,
+                            )
+                          }
+
+                          return <Column {...columnProps} />
+                        })}
+                      </Tablet>
+                    </TableContainer>
+                  )}
+                </AutoSizer>
+              </AutoSizer>
             )}
           </InfiniteLoader>
         </>
       )}
       {!infinityScroll && (
         <>
-          <DataTable
-            columns={columns}
-            headerHeight={headerHeight}
-            height={height}
-            key="dddd"
-            onRowsRendered={props => {
-              handleRowsScroll(props)
-            }}
-            rowCount={state.loadedData.length}
-            rowGetter={({ index }) => state.loadedData[index]}
-            rowHeight={rowHeight}
-            rows={state.loadedData}
-            setState={setState} // should use context to pass state to other components
-            state={state} // should use context to pass state to other components
-            noRowsRenderer={() => (
-              <NoData>
-                {' '}
-                {noDataMessage || ' No data available in table'}{' '}
-              </NoData>
-            )}
-          />
+          <TableWrapper>
+            <AutoSizer>
+              {({ width, height }) => (
+                <TableContainer>
+                  <Tablet
+                    headerHeight={ROW_HEIGHT}
+                    height={height}
+                    noRowsRenderer={() => (
+                      <NoData>
+                        {' '}
+                        {noDataMessage || ' No data available in table'}{' '}
+                      </NoData>
+                    )}
+                    onRowsRendered={props => {
+                      handleRowsScroll(props)
+                    }}
+                    rowCount={state.loadedData.length}
+                    rowGetter={({ index }) => state.loadedData[index]}
+                    rowHeight={
+                      deferredMeasurementCache
+                        ? deferredMeasurementCache.rowHeight
+                        : ROW_HEIGHT
+                    }
+                    width={width - 2}
+                  >
+                    {columns.map(column => {
+                      const columnProps = calculateColumnProps(
+                        state,
+                        setState,
+                        column,
+                      )
+                      if (columnProps.dynamicHeight) {
+                        columnProps.cellRenderer = CellMeasurer(
+                          columnProps.cellRenderer,
+                          deferredMeasurementCache,
+                        )
+                      }
+
+                      return <Column {...columnProps} />
+                    })}
+                  </Tablet>
+                </TableContainer>
+              )}
+            </AutoSizer>
+          </TableWrapper>
           {state.loadedData.length > 0 && (
             <Pagination
               onPageChanged={data => {

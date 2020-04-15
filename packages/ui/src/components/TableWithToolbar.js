@@ -35,7 +35,7 @@ export default ({ tools, toolBarProps, children }) => {
     disableSort: true,
     headerRenderer: 'checkbox',
     headerRowRenderer: 'checkbox',
-    width: '100',
+    width: '150',
   }
 
   return (

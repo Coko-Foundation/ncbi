@@ -62,9 +62,9 @@ const OrganisationsPage = () => {
         </Link>
       ),
       dataKey: 'name',
+      dynamicHeight: true,
       disableSort: true,
       label: 'Organization',
-      flexGrow: 1,
     },
     {
       dataKey: 'email',
@@ -76,9 +76,6 @@ const OrganisationsPage = () => {
       dataKey: 'agreement',
       disableSort: true,
       label: 'Agreement',
-      flexGrow: 0,
-      flexShrink: 0,
-      width: 300,
     },
   ]
 

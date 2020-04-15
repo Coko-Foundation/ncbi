@@ -7,6 +7,7 @@ import styled from 'styled-components'
 import { th } from '@pubsweet/ui-toolkit'
 import { Icon, TextField as uiTextField } from '@pubsweet/ui'
 import { v4 as uuidv4 } from 'uuid'
+import { CellMeasurerCache, CellMeasurer } from 'react-virtualized'
 import query from '../graphql'
 import { Table } from '../../../components/Datatable'
 import UpdateUsersBulk from './UpdateBulk'
@@ -59,29 +60,38 @@ const SearchMenu = ({ triggerSearch }) => {
   )
 }
 
+const cache = new CellMeasurerCache({
+  fixedWidth: true,
+  minHeight: 40,
+})
+
 const UsersPage = ({ organisationId, teams }) => {
   const [uuidTable, refetchData] = useState(uuidv4())
   const [searchValue, setSearchValue] = useState('')
 
   const columns = [
     {
-      cellRenderer: () => ({ cellData, rowData }) =>
-        rowData.verified ? (
+      cellRenderer: () => ({ ...params }) =>
+        params.rowData.verified ? (
           <UsersModal
-            cellData={cellData}
+            cellData={params.cellData}
             editMode
             refetchData={refetchData}
-            rowData={rowData}
+            rowData={params.rowData}
             teams={teams}
           >
-            {cellData}
+            {params.cellData}
           </UsersModal>
         ) : (
-          <Title>{cellData}</Title>
+          <Title>{params.cellData}</Title>
         ),
       dataKey: 'givenName',
       disableSort: true,
       label: 'Given Name',
+      dynamicHeight: true,
+      flexShrink: 0,
+      flexGrow: 0,
+      width: 400,
     },
     {
       dataKey: 'surname',
@@ -99,13 +109,14 @@ const UsersPage = ({ organisationId, teams }) => {
       label: 'Email',
     },
     {
-      cellRenderer: () => ({ cellData }) =>
-        cellData
+      cellRenderer: () => ({ ...params }) =>
+        (params.cellData || [])
           .filter(
             cell => cell.role !== 'user' && cell.role !== 'adminOrganisation',
           )
           .map(item => `${item.name}`)
           .join(', '),
+      dynamicHeight: true,
       dataKey: 'teams',
       disableSort: true,
       label: 'Team',
@@ -126,8 +137,6 @@ const UsersPage = ({ organisationId, teams }) => {
       dataKey: 'teams',
       disableSort: true,
       label: 'Admin',
-      flexShrink: 0,
-      width: 400,
     },
     {
       cellRenderer: () => ({ cellData, rowData }) =>
@@ -143,7 +152,6 @@ const UsersPage = ({ organisationId, teams }) => {
       dataKey: 'verified',
       disableSort: true,
       label: 'Accept',
-      width: 400,
     },
   ]
 
@@ -165,6 +173,7 @@ const UsersPage = ({ organisationId, teams }) => {
         {({ checkboxColumn, uuid }) => (
           <Table
             columns={[checkboxColumn].concat(columns)}
+            deferredMeasurementCache={cache}
             key={`refetch-data-${uuid}-${uuidTable}`}
             noDataMessage="No users found"
             perPage={10}
