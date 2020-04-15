@@ -68,14 +68,16 @@ export default ({ refetchData }) => {
         setIsOpen(true)
       },
       title: 'Book',
+      dataTestId: 'newBook',
     },
-    { id: 2, title: 'Collection' },
+
+    { id: 2, title: 'Collection', dataTestId: 'newCollection' },
   ]
 
   return (
     <>
       <NewButton
-        data-test-id="create-book"
+        dataTestId="create-from-dashboard"
         itemsList={itemsList}
         onClick={e => {}}
         primary

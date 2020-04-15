@@ -95,6 +95,7 @@ const Dropdown = ({
         onBlur={() => setMenuIsOpen(false)}
         onClick={() => setMenuIsOpen(!menuIsOpen)}
         primary={primary}
+        data-test-id={dataTestId}
       >
         <span data-testid="iconButton">
           {icon && iconPosition === 'start' && (
@@ -129,6 +130,7 @@ const Dropdown = ({
             }}
             {...item.props}
             onMouseDown={e => e.preventDefault()}
+            data-test-id={item.dataTestId}
           >
             {item.title}
           </Item>

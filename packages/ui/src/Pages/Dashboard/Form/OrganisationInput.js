@@ -35,6 +35,7 @@ const OrganisationInput = ({
       isClearable
       isMulti={props.isMulti}
       name="search"
+      dataTestId="selectOrganization"
       // eslint-disable-next-line consistent-return
       onChange={selected => {
         if (selected) {

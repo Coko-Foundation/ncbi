@@ -19,7 +19,7 @@ const ToggleUI = styled.div`
   background: #e4e4e4;
   border: 1px solid #e4e4e4;
   position: relative;
-  cursor: pointer;
+  cursor: ${props => (props.disabled ? 'not-allowed' : 'pointer')};
   margin: 10px;
 `
 
@@ -70,6 +70,7 @@ const Toggle = ({ label, labelChecked, name, disabled, value, onClick }) => {
             setChecked(!ischecked)
           }
         }}
+        disabled={disabled}
       >
         <ToggleButton checked={ischecked} />
       </ToggleUI>
