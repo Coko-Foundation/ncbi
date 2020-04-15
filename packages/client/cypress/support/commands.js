@@ -1,3 +1,5 @@
+/* eslint-disable no-undef */
+
 // ***********************************************
 // This example commands.js shows you how to
 // create various custom commands and overwrite
@@ -10,7 +12,23 @@
 //
 //
 // -- This is a parent command --
-// Cypress.Commands.add('login', (email, password) => {})
+Cypress.Commands.add('login', ({ username, password }) => {
+  cy.visit('/login')
+
+  cy.get('input[name="username"]').type(username)
+  cy.get('input[name="password"]').type(password)
+  cy.get('button[type="submit"]').click()
+
+  cy.url().should('eq', `${Cypress.config().baseUrl}/`)
+})
+
+Cypress.Commands.add('logout', () => {
+  cy.get('.sc-kGXeez')
+    .contains('Logout')
+    .click()
+  //   cy.url().contains(`${Cypress.config().baseUrl}/login`)
+})
+
 //
 //
 // -- This is a child command --

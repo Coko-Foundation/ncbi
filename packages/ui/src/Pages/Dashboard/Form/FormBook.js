@@ -4,7 +4,7 @@
 /* eslint-disable react/prop-types */
 /* eslint-disable react/jsx-sort-props */
 /* eslint-disable jsx-a11y/label-has-for */
-import React, { useImperativeHandle, useState, useEffect } from 'react'
+import React, { useImperativeHandle, useEffect } from 'react'
 import { withFormik, Form, Field, ErrorMessage } from 'formik'
 import { ErrorText, TextField, Menu, Checkbox } from '@pubsweet/ui'
 import { isEmpty } from 'lodash'
@@ -39,10 +39,10 @@ const MenuComponent = ({ field, form: { setFieldValue }, ...props }) => (
   <Menu
     options={props.options}
     onChange={value => {
-      setFieldValue(field.name, value)
       if (value === 'Word') {
         setFieldValue('settings.chapterIndependently', true)
       }
+      setFieldValue(field.name, value)
     }}
     placeholder={props.placeholder}
   />
@@ -55,8 +55,8 @@ const ToggleComponent = ({ field, form: { setFieldValue }, ...props }) => (
     value={field.value}
     onClick={value => {
       setFieldValue(field.name, value)
-      props.setpublishPdfDownload ? props.setpublishPdfDownload(value) : null
     }}
+    name={field.name}
     {...props}
   />
 )
@@ -66,12 +66,11 @@ const TogglePublish = ({ field, form: { setFieldValue }, ...props }) => (
     label={props.label}
     field={field}
     onClick={value => {
-      setFieldValue(`${field.name}`, value)
       if (!value) {
         setFieldValue(`settings.eachChapter`, false)
         setFieldValue(`settings.completeBook`, false)
       }
-      props.setpublishPdfDownload ? props.setpublishPdfDownload(value) : null
+      setFieldValue(field.name, value)
     }}
     {...props}
   />
@@ -113,7 +112,6 @@ const Basic = ({
   }))
 
   const [getOrganisations, { data }] = useLazyQuery(query.GET_ORGANISATIONS)
-  const [publishPdfDownload, setpublishPdfDownload] = useState(false)
 
   useEffect(() => {
     getOrganisations({
@@ -130,6 +128,7 @@ const Basic = ({
   const hasSelectedOne = eachChapter || completeBook
 
   const options = [{ value: 'Word', label: 'Word to  XML' }]
+
   return (
     <div>
       <Form onSubmit={handleSubmit}>
@@ -194,7 +193,7 @@ const Basic = ({
               label="Display PDF for download"
               component={TogglePublish}
               readonly={editMode}
-              setpublishPdfDownload={setpublishPdfDownload}
+              // setpublishPdfDownload={setpublishPdfDownload}
             />
 
             <Children>
@@ -203,7 +202,7 @@ const Basic = ({
                 label="Each Chapter"
                 component={CheckboxComponent}
                 readonly={editMode}
-                disabled={!publishPdfDownload}
+                disabled={!values.settings.publishPdfDownload}
               />
 
               <UiField
@@ -211,7 +210,7 @@ const Basic = ({
                 label="Complete Book"
                 component={CheckboxComponent}
                 readonly={editMode}
-                disabled={!publishPdfDownload}
+                disabled={!values.settings.publishPdfDownload}
               />
               {values.settings.publishPdfDownload && !hasSelectedOne ? (
                 <ErrorText>{errors.publishPdfDownload}</ErrorText>

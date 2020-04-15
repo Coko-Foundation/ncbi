@@ -28,6 +28,10 @@ const credentials = {
     name: 'Cypress Test Organisation',
     email: 'cypress@testorg.com',
   },
+  book: {
+    title: 'Cypress Test Book Title',
+    organisation: 'Cypress Test Organisation',
+  },
 }
 
 module.exports = credentials

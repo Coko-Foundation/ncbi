@@ -11,9 +11,9 @@ describe('Ncbi Admin pages ', () => {
 
     cy.url().should('eq', `${Cypress.config().baseUrl}/`)
 
-    cy.visit('/admin/organisation')
+    cy.visit('/admin/organization')
 
-    cy.url().should('eq', `${Cypress.config().baseUrl}/admin/organisation`)
+    cy.url().should('eq', `${Cypress.config().baseUrl}/admin/organization`)
 
     cy.contains(organisation.name)
   })
