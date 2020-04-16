@@ -44,8 +44,9 @@ const NoData = styled.div`
 `
 
 const TableWrapper = styled.div`
-  height: 50vh;
+  min-height: 55vh;
   .ReactVirtualized__Table {
+    margin-bottom: 20px;
     background-color: ${th('colorBackground')};
     color: ${th('colorText')};
     font-family: ${th('fontReading')};
@@ -142,7 +143,7 @@ const Table = ({
     })
   }, [])
 
-  //if (state.loadedData.length === 0) return null
+  // if (state.loadedData.length === 0) return null
 
   const handleRowsScroll = ({ stopIndex }) => {
     const page = Math.ceil(stopIndex / state.variables.input.take)
