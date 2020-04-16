@@ -124,8 +124,8 @@ install_yarn () {
 install_required_packages () {
   install_yarn
   yarn cache clean
-  [[ -z "${HTTP_PROXY}" ]] && yarn install || env -u "${HTTP_PROXY}" yarn install
-  [[ -z "${HTTP_PROXY}" ]] && lerna exec --parallel yarn link || lerna exec --parallel env -u "${HTTP_PROXY}" yarn install
+  [[ -z "${http_proxy}" ]] && yarn install || env -u http_proxy yarn install
+  [[ -z "${http_proxy}" ]] && lerna exec --parallel yarn link || lerna exec --parallel env -u http_proxy yarn install
 }
 
 function BoldLog() {
