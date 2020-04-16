@@ -92,7 +92,7 @@ Below you can see the variables currently exist table explaining and a short exp
 | DATABASE_URL   | postgres://dev:secretpassword@localhost:5432/ncbi_dev | postgres connection string to be used from the app|
 | WAIT_POSTGRES_PORT   | localhost:5432 | needed from installation script and app to check the availability of database|
 | WAIT_POSTGRES_TIMEOUT   | 300 | how long to wait before throwing error if database is not running|
-| HTTP_PROXY=   | null | by default this is null. you can specify this variable in order to be used by yarn.|
+| http_proxy=  | null | by default this is null. you can specify this variable in order to be used by yarn.|
 | DEV_SERVER_HOST   | localhost | if NODE_ENV is set to `development` specifies in which host the application is running|
 | DEV_SERVER_PORT   | 3020 | if NODE_ENV is set to `development` specifies in which port the application is running|
 | NODE_ENV | development | specifies the running mode of the app. other options are: `production`, `test` needs especially for webpack to build the app|
