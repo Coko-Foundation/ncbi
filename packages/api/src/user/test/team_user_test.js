@@ -18,8 +18,27 @@ const fixtures = {
   },
   otherUser1: {
     email: 'some2@example.com',
+    givenName: 'givename2',
+    password: 'password2',
+    surname: 'testsurname2',
     type: 'user',
     username: 'test2',
+  },
+  otherUser2: {
+    email: 'some3@example.com',
+    givenName: 'givename3',
+    password: 'password3',
+    surname: 'testsurname3',
+    type: 'user',
+    username: 'test3',
+  },
+  otherUser3: {
+    email: 'some4@example.com',
+    givenName: 'givename4',
+    password: 'password4',
+    surname: 'testsurname4',
+    type: 'user',
+    username: 'test4',
   },
   user: {
     email: 'test@example.com',
@@ -29,7 +48,7 @@ const fixtures = {
   },
 }
 
-describe.skip('Users queries for Teams GraphQL', () => {
+describe('Users queries for Teams GraphQL', () => {
   let token
   let user
   let server

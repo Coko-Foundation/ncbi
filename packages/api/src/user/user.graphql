@@ -49,7 +49,6 @@ input CheckAllOrganizationUser {
 }
 
 extend type Mutation {
-  findUser(search: String!, exclude: [ID]!): [User]!
   createNcbiUser(input: NcbiUserCreateInput): User!
   updateNcbiUser(id: ID, input: NcbiUserUpdateInput): User!
   updatePassword(input: UpdatePasswordInput): ID!
