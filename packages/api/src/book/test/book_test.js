@@ -1,8 +1,8 @@
 /* eslint-disable jest/no-disabled-tests */
-const {
-  models: [{ model: Team }],
-} = require('@pubsweet/model-team')
-const config = require('config')
+// const {
+//   models: [{ model: Team }],
+// } = require('@pubsweet/model-team')
+// const config = require('config')
 const { model: User } = require('@pubsweet/model-user')
 const { startServer } = require('pubsweet-server')
 const supertest = require('supertest')

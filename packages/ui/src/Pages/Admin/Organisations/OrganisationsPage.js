@@ -3,13 +3,13 @@
 /* eslint-disable sort-keys */
 import React, { useState } from 'react'
 import styled from 'styled-components'
-import { override, th } from '@pubsweet/ui-toolkit'
-import { TextField as uiTextField } from '@pubsweet/ui'
+import { override } from '@pubsweet/ui-toolkit'
+import { TextField as uiTextField, Link } from '@pubsweet/ui'
 import { v4 as uuidv4 } from 'uuid'
 
 import query from '../graphql'
 
-import { TableWithToolbar } from '../../../components'
+import { TableWithToolbar, SecondaryMenu } from '../../../components'
 import { Table } from '../../../components/Datatable'
 import UpdateBulk from './UpdateBulk'
 import DeleteBulk from './DeleteBulk'
@@ -17,6 +17,7 @@ import CreateOrganisation from './CreateOrganisation'
 
 import useMenu from '../../../common/useMenu'
 
+// #region styled-components
 const Root = styled.div`
   display: flex;
   ${override('ui.Organization')};
@@ -28,13 +29,7 @@ const TextField = styled(uiTextField)`
   padding-left: 10px;
 `
 
-const Link = styled.a`
-  color: ${th('colorText')};
-  font-family: ${th('fontInterface')};
-  font-size: ${th('fontSizeBase')};
-  line-height: ${th('gridUnit')};
-  text-decoration: none;
-`
+// #endregion
 
 const SearchMenu = ({ triggerSearch }) => {
   const [textSearch, setTextSearch] = useState('')
@@ -57,9 +52,7 @@ const OrganisationsPage = () => {
   const columns = [
     {
       cellRenderer: () => ({ cellData, rowData }) => (
-        <Link href={`/admin/organization/${rowData.id}`}>
-          <strong>{cellData}</strong>
-        </Link>
+        <Link to={`/admin/organization/${rowData.id}`}>{cellData}</Link>
       ),
       dataKey: 'name',
       dynamicHeight: true,
@@ -79,45 +72,52 @@ const OrganisationsPage = () => {
     },
   ]
 
-  useMenu([
-    <CreateOrganisation refetchData={refetchData} />,
-    <SearchMenu
-      triggerSearch={value => {
-        setSearchValue(value)
-        refetchData(uuidv4())
-      }}
-    />,
-  ])
+  useMenu({
+    pushRightAfter: 2,
+    page: [<CreateOrganisation refetchData={refetchData} />],
+  })
 
   return (
-    <Root>
-      <TableWithToolbar tools={[UpdateBulk, DeleteBulk]}>
-        {({ checkboxColumn, uuid }) => (
-          <Table
-            columns={[checkboxColumn].concat(columns)}
-            key={`refetch-data-${uuid}-${uuidTable}`}
-            noDataMessage="No organizations available"
-            query={query.GET_ORGANISATIONS}
-            target="getOrganisations"
-            variables={{
-              input: {
-                skip: 0,
-                sort: { direction: 'asc', field: ['name'] },
-                take: 10,
-                search: {
-                  criteria: [
-                    {
-                      field: 'document',
-                      operator: { fullSearch: searchValue },
-                    },
-                  ],
-                },
-              },
+    <>
+      <SecondaryMenu
+        navLinkComponentsRight={[
+          <SearchMenu
+            triggerSearch={value => {
+              setSearchValue(value)
+              refetchData(uuidv4())
             }}
-          />
-        )}
-      </TableWithToolbar>
-    </Root>
+          />,
+        ]}
+      />
+      <Root>
+        <TableWithToolbar pushRightAfter={2} tools={[UpdateBulk, DeleteBulk]}>
+          {({ checkboxColumn, uuid }) => (
+            <Table
+              columns={[checkboxColumn].concat(columns)}
+              key={`refetch-data-${uuid}-${uuidTable}`}
+              noDataMessage="No organizations available"
+              query={query.GET_ORGANISATIONS}
+              target="getOrganisations"
+              variables={{
+                input: {
+                  skip: 0,
+                  sort: { direction: 'asc', field: ['name'] },
+                  take: 10,
+                  search: {
+                    criteria: [
+                      {
+                        field: 'document',
+                        operator: { fullSearch: searchValue },
+                      },
+                    ],
+                  },
+                },
+              }}
+            />
+          )}
+        </TableWithToolbar>
+      </Root>
+    </>
   )
 }
 

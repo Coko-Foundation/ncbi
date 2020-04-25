@@ -7,9 +7,9 @@ module.exports = {
   },
   'pubsweet-server': {
     db: {
-      database: 'test',
+      database: 'ncbi_dev_test',
       password: 'secretpassword',
-      port: 5400,
+      port: 5432,
       user: 'dev',
     },
     host: 'http://localhost',

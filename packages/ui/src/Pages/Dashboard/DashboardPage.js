@@ -4,12 +4,7 @@
 /* eslint-disable sort-keys */
 import React, { useState } from 'react'
 import styled from 'styled-components'
-import {
-  TextField as uiTextField,
-  IconButton,
-  Link as uiLink,
-  Icon,
-} from '@pubsweet/ui'
+import { TextField as uiTextField, IconButton, Link, Icon } from '@pubsweet/ui'
 import { override, th } from '@pubsweet/ui-toolkit'
 import { v4 as uuidv4 } from 'uuid'
 
@@ -32,10 +27,6 @@ const TextField = styled(uiTextField)`
   padding-left: 10px;
 `
 
-const Link = styled(uiLink)`
-  color: ${th('colorText')};
-  text-decoration: none;
-`
 const BookIcon = styled(Icon)`
   width: 30px;
 `
@@ -77,9 +68,7 @@ const DashboardPage = () => {
     },
     {
       cellRenderer: () => ({ cellData, rowData }) => (
-        <Link to={`/bookmanager/${rowData.id}`}>
-          <strong>{cellData}</strong>
-        </Link>
+        <Link to={`/bookmanager/${rowData.id}`}>{cellData}</Link>
       ),
       dataKey: 'title',
       disableSort: true,
@@ -87,19 +76,14 @@ const DashboardPage = () => {
     },
   ]
 
-  useMenu([
-    <CreateBook refetchData={refetchData} />,
-    // <SearchMenu
-    //   triggerSearch={value => {
-    //     setSearchValue(value)
-    //     refetchData(uuidv4())
-    //   }}
-    // />,
-  ])
+  useMenu({
+    pushRightAfter: 2,
+    page: [<CreateBook refetchData={refetchData} />],
+  })
 
   return (
     <Root>
-      <TableWithToolbar tools={[DeleteBulk]}>
+      <TableWithToolbar pushRightAfter={1} tools={[DeleteBulk]}>
         {({ checkboxColumn, uuid }) => (
           <Table
             columns={[checkboxColumn].concat(columns)}

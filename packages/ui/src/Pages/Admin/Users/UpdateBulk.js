@@ -47,7 +47,7 @@ export default ({
 
   return (
     <>
-      <Dropdown direction="up" itemsList={options} primary>
+      <Dropdown direction="up" itemsList={options} size="small" primary>
         Accept User
       </Dropdown>
 

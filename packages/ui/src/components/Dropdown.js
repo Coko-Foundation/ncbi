@@ -9,7 +9,6 @@ const Icon = styled(UIIcon)`
   font-size: ${th('fontSizeBase')};
   height: ${th('fontSizeBase')};
   vertical-align: top;
-  width: ${th('fontSizeBase')};
 
   /* stylelint-disable-next-line order/properties-alphabetical-order */
   ${override('ui.Button.Icon')}
@@ -30,10 +29,16 @@ const DropdownTitle = styled(UIButton)`
   cursor: pointer;
   display: inline-block;
   white-space: nowrap;
+  text-decoration: none;
   padding: ${props => (props.size === 'small' ? '2px' : '8px')};
+  color: ${props => props.color};
+  &:hover {
+    color: ${props => props.color};
+  }
+  text-transform: capitalize;
 
   /* stylelint-disable-next-line order/properties-alphabetical-order */
-  ${override('ui.Dropdown.Title')}
+  ${override('ui.Dropdown.Title')};
 `
 const DropdownMenu = styled.ul`
   background-color: ${th('colorBackground')};
@@ -83,9 +88,23 @@ const Dropdown = ({
   size,
   variant,
   dataTestId,
+  color,
 }) => {
   const [menuIsOpen, setMenuIsOpen] = useState(false)
-  const colorIcon = primary ? '#fff' : '#0B65CB'
+
+  let colorIcon
+  if (color) {
+    colorIcon = color
+  } else {
+    primary ? (colorIcon = '#fff') : (colorIcon = '#0B65CB')
+  }
+
+  const getIconDirection = () => {
+    if (direction === 'up') {
+      return menuIsOpen ? 'chevron-down' : 'chevron-up'
+    }
+    return !menuIsOpen ? 'chevron-down' : 'chevron-up'
+  }
 
   return (
     <StyledDropdown size={size}>
@@ -96,6 +115,7 @@ const Dropdown = ({
         onClick={() => setMenuIsOpen(!menuIsOpen)}
         primary={primary}
         data-test-id={dataTestId}
+        color={color}
       >
         <span data-testid="iconButton">
           {icon && iconPosition === 'start' && (
@@ -116,9 +136,7 @@ const Dropdown = ({
             </Icon>
           )}
         </span>
-        <ChevronIcon color={colorIcon}>
-          {!menuIsOpen ? 'chevron-down' : 'chevron-up'}
-        </ChevronIcon>
+        <ChevronIcon color={colorIcon}>{getIconDirection()}</ChevronIcon>
       </DropdownTitle>
       <DropdownMenu menuIsOpen={menuIsOpen} direction={direction}>
         {itemsList.map(item => (
@@ -142,7 +160,7 @@ const Dropdown = ({
 
 Dropdown.propTypes = {
   /** Content of the button of the dropdown */
-  children: PropTypes.string.isRequired,
+  children: PropTypes.node.isRequired,
   dataTestId: PropTypes.string,
 
   /** Dropdow direction */

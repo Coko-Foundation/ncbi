@@ -25,10 +25,13 @@ import { calculateColumnProps } from './utils'
 import CellMeasurer from './CellMeasurer'
 import Pagination from './Pagination'
 
+// #region styled-components
 const Root = styled.div`
   display: flex;
   flex: auto;
   flex-direction: column;
+  font-family: ${th('fontInterface')};
+  font-size: ${th('fontSizeBase')};
   .current-page {
     font-size: 1.5rem;
     vertical-align: middle;
@@ -57,10 +60,14 @@ const TableWrapper = styled.div`
     border-bottom: 2px solid #eee;
     margin-right: 0;
     justify-content: left !important;
+    font-family: ${th('fontInterface')};
+    font-size: ${th('fontSizeBase')};
   }
 
   .ReactVirtualized__Table__rowColumn {
     justify-content: left !important;
+    font-family: ${th('fontInterface')};
+    font-size: ${th('fontSizeBase')};
   }
 `
 
@@ -76,6 +83,9 @@ const TableContainer = styled.div`
     align-items: center;
     justify-content: center;
     padding: 0 0.5em;
+    font-family: ${th('fontInterface')};
+    font-size: ${th('fontSizeBase')};
+    margin: 0;
   }
   .ReactVirtualized__Table__rowColumn {
     border-left: none;
@@ -94,6 +104,7 @@ const TableContainer = styled.div`
     color: #bdbdbd;
   }
 `
+// #endregion
 
 const ROW_HEIGHT = 40
 const deferredMeasurementCache = new CellMeasurerCache({

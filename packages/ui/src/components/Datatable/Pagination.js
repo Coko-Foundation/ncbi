@@ -33,6 +33,7 @@ const Ul = styled.ul`
     color: #445565 !important;
     background-color: #e3e7eb !important;
     border-color: #ced4da !important;
+    text-decoration: none;
   }
   button.page-link {
     padding: 0.75rem 1rem;

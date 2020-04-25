@@ -23,19 +23,11 @@ Modal.setAppElement('#root')
 Modal.defaultStyles.overlay.backgroundColor = 'rgba(0,0,0,0.8)'
 
 const NewButton = styled(UIButton)`
-  background: transparent;
   margin: 0;
   padding-top: 0;
   padding-bottom: 0;
-  color: ${th('colorPrimary')};
   border: ${th('borderWidth')} ${th('borderStyle')} ${th('colorPrimary')};
   border-radius: ${th('borderRadius')};
-  &:hover {
-    background: transparent;
-  }
-  &:focus {
-    background: transparent;
-  }
 `
 
 const StyledModal = styled(Modal)`

@@ -1,14 +1,15 @@
 /* eslint-disable no-return-await */
 /* eslint-disable no-param-reassign */
-const includes = require('lodash/includes')
 const forEach = require('lodash/forEach')
-const difference = require('lodash/difference')
-const get = require('lodash/get')
-const remove = require('lodash/remove')
-const startsWith = require('lodash/startsWith')
 const config = require('config')
 
 const { User } = require('@pubsweet/models')
+
+const {
+  TeamMemberFactory,
+  TeamService,
+  TeamMemberService,
+} = require('ncbi-data-services')
 
 const {
   models: [{ model: Team }, { model: TeamMember }],
@@ -34,48 +35,6 @@ const validateUser = async (
   if (errors.length !== 0) {
     throw new Error(`User with same ${errors} already exists!`)
   }
-}
-
-const findUser = async (_, { search, exclude }, ctx, info) => {
-  const allUsers = await ctx.connectors.User.model.all()
-  const searchLow = search.toLowerCase()
-  const res = []
-
-  if (searchLow.length <= 3) {
-    forEach(allUsers, user => {
-      if (user.admin) return
-      if (
-        (startsWith(get(user, 'username', '').toLowerCase(), searchLow) ||
-          startsWith(get(user, 'surname', '').toLowerCase(), searchLow) ||
-          startsWith(get(user, 'email', '').toLowerCase(), searchLow)) &&
-        !includes(exclude, user.id)
-      ) {
-        res.push(user)
-      }
-    })
-  } else if (searchLow.length > 3) {
-    forEach(allUsers, user => {
-      if (user.admin) return
-      const fullname = `${user.givenName} ${user.surname}`
-      if (
-        (get(user, 'username', '')
-          .toLowerCase()
-          .includes(searchLow) ||
-          get(user, 'surname', '')
-            .toLowerCase()
-            .includes(searchLow) ||
-          get(user, 'email', '')
-            .toLowerCase()
-            .includes(searchLow) ||
-          fullname.toLowerCase().includes(searchLow)) &&
-        !includes(exclude, user.id)
-      ) {
-        res.push(user)
-      }
-    })
-  }
-
-  return res
 }
 
 const checkUser = async (_, { search, exclude }, ctx, info) =>
@@ -105,31 +64,34 @@ const updateNcbiUser = async (_, { id, input }, ctx) => {
       .whereIn('team_id', (teams.remove || []).concat(teams.assign || []))
       .andWhere('user_id', id)
 
-    await TeamMember.query()
-      .delete()
-      .whereIn(
-        'id',
-        teamMember.map(teamMem => teamMem.id),
-      )
+    if (teamMember.length > 0) {
+      await TeamMember.query()
+        .delete()
+        .whereIn(
+          'id',
+          teamMember.map(teamMem => teamMem.id),
+        )
 
-    let { status } = teamMember[0]
-    const { status: updatedStatus } = teams
-    if (updatedStatus !== undefined) {
-      status = updatedStatus ? 'enabled' : 'disabled'
+      let { status } = teamMember[0]
+      const { status: updatedStatus } = teams
+      if (updatedStatus !== undefined) {
+        status = updatedStatus ? 'enabled' : 'disabled'
+      }
+      await Promise.all(
+        teams.assign.map(
+          async teamId =>
+            await TeamMember.query()
+              .insert({
+                status,
+                teamId,
+                userId: id,
+              })
+              .debug(),
+        ),
+      )
     }
-    await Promise.all(
-      teams.assign.map(
-        async teamId =>
-          await TeamMember.query()
-            .insert({
-              status,
-              teamId,
-              userId: id,
-            })
-            .debug(),
-      ),
-    )
   }
+
   const userUpdated = await User.query().patchAndFetchById(id, {
     email,
     givenName,
@@ -187,116 +149,66 @@ const createNcbiUser = async (_, { input }, ctx) => {
   return user
 }
 
-const verifyUsers = async (_, { id, organisationId }, ctx) => {
-  const teamUsers = await Team.query().findOne({
-    object_id: organisationId,
-    object_type: 'Organisation',
-    role: 'user',
-  })
+const verifyUsers = async (_, { id: users, organisationId }, ctx) => {
+  await TeamMemberFactory.changeStatus(
+    {
+      object_id: organisationId,
+      object_type: 'Organisation',
+      role: 'user',
+    },
+    users,
+    'unverified',
+    'enabled',
+  )
 
-  await TeamMember.query()
-    .patch({ status: 'enabled' })
-    .whereIn('user_id', id)
-    .andWhere({
-      status: 'unverified',
-      team_id: teamUsers.id,
-    })
-
-  return await User.query().whereIn('id', id)
+  return await User.query().whereIn('id', users)
 }
 
-const rejectUsers = async (_, { id, organisationId }, ctx) => {
-  const teamUsers = await Team.query().findOne({
-    object_id: organisationId,
-    object_type: 'Organisation',
-    role: 'user',
-  })
+const rejectUsers = async (_, { id: users, organisationId }, ctx) => {
+  const usersForDeletion = await TeamMemberFactory.rejectUsers(
+    organisationId,
+    users,
+  )
 
-  await TeamMember.query()
+  await User.query()
     .delete()
-    .whereIn('user_id', id)
-    .andWhere({
-      status: 'unverified',
-      team_id: teamUsers.id,
-    })
+    .whereIn('id', usersForDeletion)
 
-  let newIds = id
-  await Promise.all(
-    id.map(async userId => {
-      const belongsAtLeastOneTeamMember = await TeamMember.query().findOne({
-        user_id: userId,
-      })
-
-      /* delete user if doesn't belongs to other Teams */
-      if (!belongsAtLeastOneTeamMember) {
-        await User.query()
-          .delete()
-          .where({ id: userId })
-
-        newIds = remove(newIds, userId)
-      }
-    }),
+  return (
+    (await User.query().whereIn(
+      'id',
+      users.filter(x => !usersForDeletion.includes(x)),
+    )) || []
   )
-
-  return (await User.query().whereIn('id', newIds)) || []
 }
 
-const changeStatusUser = async (_, { id, organisationId, status }, ctx) => {
-  const teamUsers = await Team.query().where({
+const changeStatusUser = async (
+  _,
+  { id: users, organisationId, status },
+  ctx,
+) => {
+  const teamService = await TeamService.findByObject({
     object_id: organisationId,
     object_type: 'Organisation',
   })
 
-  await TeamMember.query()
-    .patch({ status: status ? 'enabled' : 'disabled' })
-    .whereIn(
-      'team_id',
-      teamUsers.map(team => team.id),
-    )
-    .andWhere(builderQuery => {
-      builderQuery.whereNot({ status: 'unverified' })
-      builderQuery.whereIn('user_id', id)
-    })
+  const teamMemberService = new TeamMemberService()
+  teamMemberService.setUsers(users)
+  teamMemberService.setTeams(teamService)
 
-  return await User.query().whereIn('id', id)
+  await teamMemberService.updateAllStatuses(status ? 'enabled' : 'disabled')
+
+  return await User.query().whereIn('id', users)
 }
 
-const assignUsersToTeam = async (_, { id, organisationId, role }, ctx) => {
-  const teamOrg = await Team.query().where({
-    object_id: organisationId,
-    object_type: 'Organisation',
-  })
-
-  const teamOrgIds = teamOrg.map(tm => tm.id)
-
-  const excludeUnverifiedUserMembers = await TeamMember.query().whereIn(
-    'user_id',
-    id,
-  )
-
-  const excludedUnverifiedIds = excludeUnverifiedUserMembers
-    .filter(tm => tm.status === 'unverified' && teamOrgIds.includes(tm.teamId))
-    .map(tm => tm.userId)
-
-  const team = teamOrg.find(tOrg => tOrg.role === role)
-
-  const excludeTeamMembers = await TeamMember.query()
-    .whereIn('user_id', id)
-    .andWhere({ team_id: team.id })
-
-  const excludedIds = excludeTeamMembers.map(teamMember => teamMember.userId)
-
-  const insertIds = difference(
-    id,
-    excludedIds.concat(excludedUnverifiedIds),
-  ).map(userId => ({
-    status: 'enabled',
-    teamId: team.id,
-    userId,
-  }))
-
-  await TeamMember.query().insert(insertIds)
-  return team
+const assignUsersToTeam = async (
+  _,
+  { id: users, organisationId, role },
+  ctx,
+) => {
+  const team = { object_id: organisationId, objectType: 'Organisation', role }
+  const createdTeamMembers = await TeamMemberFactory.assign(team, users)
+  return createdTeamMembers
 }
 
 const checkAllOrganizationUsers = async (
@@ -305,98 +217,31 @@ const checkAllOrganizationUsers = async (
   ctx,
 ) => {
   if (action === 'VERIFY') {
-    const teamUsers = await Team.query().findOne({
-      object_id: organisationId,
-      object_type: 'Organisation',
-      role: 'user',
-    })
-
-    await TeamMember.query()
-      .patch({ status: 'enabled' })
-      .andWhere({
-        status: 'unverified',
-        team_id: teamUsers.id,
-      })
+    TeamMemberFactory.changeStatus(
+      {
+        object_id: organisationId,
+        object_type: 'Organisation',
+        role: 'user',
+      },
+      [],
+      'unverified',
+      'enabled',
+    )
     return 'verify'
   } else if (action === 'REJECT') {
-    const teamUsers = await Team.query().findOne({
-      object_id: organisationId,
-      object_type: 'Organisation',
-      role: 'user',
-    })
-
-    const usersForDelete = (
-      await TeamMember.query().andWhere({
-        status: 'unverified',
-        team_id: teamUsers.id,
-      })
-    ).map(teamMember => teamMember.user_id)
-
-    await TeamMember.query()
-      .delete()
-      .andWhere({
-        status: 'unverified',
-        team_id: teamUsers.id,
-      })
-
-    let newIds = usersForDelete
-    await Promise.all(
-      usersForDelete.map(async userId => {
-        const belongsAtLeastOneTeamMember = await TeamMember.query().findOne({
-          user_id: userId,
-        })
-
-        /* delete user if doesn't belongs to other Teams */
-        if (!belongsAtLeastOneTeamMember) {
-          await User.query()
-            .delete()
-            .where({ id: userId })
-
-          newIds = remove(newIds, userId)
-        }
-      }),
+    const usersForDeletion = await TeamMemberFactory.rejectUsers(
+      organisationId,
+      [],
     )
+
+    await User.query()
+      .delete()
+      .whereIn('id', usersForDeletion)
 
     return 'reject'
   } else if (action === 'ASSIGNTEAM') {
-    const teamOrg = await Team.query().where({
-      object_id: organisationId,
-      object_type: 'Organisation',
-    })
-
-    const teamOrgIds = teamOrg.map(tm => tm.id)
-
-    const allTeamMemberUsers = await TeamMember.query().whereIn(
-      'team_id',
-      teamOrgIds,
-    )
-
-    const allUsers = [...new Set(allTeamMemberUsers.map(tm => tm.userId))]
-
-    const excludedUnverifiedIds = allTeamMemberUsers
-      .filter(
-        tm => tm.status === 'unverified' && teamOrgIds.includes(tm.teamId),
-      )
-      .map(tm => tm.userId)
-
-    const team = teamOrg.find(tOrg => tOrg.role === role)
-
-    const excludeTeamMembers = await TeamMember.query()
-      // .whereIn('user_id', id)
-      .andWhere({ team_id: team.id })
-
-    const excludedIds = excludeTeamMembers.map(teamMember => teamMember.userId)
-
-    const insertIds = difference(
-      allUsers,
-      excludedIds.concat(excludedUnverifiedIds),
-    ).map(userId => ({
-      status: 'enabled',
-      teamId: team.id,
-      userId,
-    }))
-
-    await TeamMember.query().insert(insertIds)
+    const team = { object_id: organisationId, objectType: 'Organisation', role }
+    await TeamMemberFactory.assign(team, [])
     return 'assignteam'
   }
   return true
@@ -408,7 +253,6 @@ module.exports = {
     changeStatusUser,
     checkAllOrganizationUsers,
     createNcbiUser,
-    findUser,
     rejectUsers,
     updateNcbiUser,
     updatePassword,

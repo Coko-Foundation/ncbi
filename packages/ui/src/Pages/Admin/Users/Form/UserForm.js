@@ -8,7 +8,7 @@
 /* eslint-disable jsx-a11y/label-has-for */
 import React, { useImperativeHandle } from 'react'
 import { withFormik, Form, Field, ErrorMessage } from 'formik'
-import { ErrorText, TextField } from '@pubsweet/ui'
+import { ErrorText, TextField, Menu } from '@pubsweet/ui'
 import styled from 'styled-components'
 import { Toggle } from '../../../../components'
 
@@ -65,13 +65,25 @@ const ToggleStatus = ({
   ...props
 }) => (
   <Toggle
-    label="Disable"
-    labelChecked="Enable"
+    label="Disabled"
+    labelChecked="Enabled"
     onClick={value => {
       setFieldValue(field.name, value)
     }}
-    {...props}
+    value={field.value}
     {...field}
+  />
+)
+
+const opt = [
+  { id: 1, value: 'true', label: 'Accepted' },
+  { id: 2, value: 'false', label: 'Rejected' },
+]
+const MenuComponent = ({ field, form: { setFieldValue }, team, ...props }) => (
+  <Menu
+    options={opt}
+    placeholder="Pending"
+    onChange={value => setFieldValue(field.name, value === 'true')}
   />
 )
 
@@ -92,7 +104,6 @@ const Basic = ({
       return false
     },
   }))
-  console.log(values)
   return (
     <div>
       <Form onSubmit={handleSubmit}>
@@ -122,41 +133,52 @@ const Basic = ({
               <ErrorMessage name="email" component={ErrorText} />
             )}
           </Column>
+          {values.inital_verified ? (
+            <Column>
+              <label htmlFor="teams.status">Organization membership</label>
+              <UiField name="teams.status" component={ToggleStatus} />
 
-          <Column>
-            <label htmlFor="isAdmin">Admin</label>
-            {values.allTeams
-              .filter(team => team.role === 'adminOrganisation')
-              .map(item => (
-                <UiField
-                  team={item}
-                  name={item.role}
-                  label="Organization Admin"
-                  component={ToggleTeam}
-                  value={
-                    values.teams.assign.find(id => id === item.id) !== undefined
-                  }
-                />
-              ))}
-            {errors.isAdmin && (
-              <ErrorMessage name="isAdmin" component={ErrorText} />
-            )}
-            <label htmlFor="team">Team</label>
-            {values.allTeams
-              .filter(team => team.role !== 'adminOrganisation')
-              .map(item => (
-                <UiField
-                  team={item}
-                  name={item.role}
-                  component={ToggleTeam}
-                  value={
-                    values.teams.assign.find(id => id === item.id) !== undefined
-                  }
-                />
-              ))}
-            <label htmlFor="teams.status">User Account</label>
-            <UiField name="teams.status" component={ToggleStatus} />
-          </Column>
+              <label htmlFor="team">Organization Roles</label>
+              {values.allTeams
+                .filter(team => team.role === 'adminOrganisation')
+                .map(item => (
+                  <UiField
+                    team={item}
+                    name={item.role}
+                    label="Admin"
+                    component={ToggleTeam}
+                    value={
+                      values.teams.assign.find(id => id === item.id) !==
+                      undefined
+                    }
+                  />
+                ))}
+              {errors.isAdmin && (
+                <ErrorMessage name="isAdmin" component={ErrorText} />
+              )}
+              {values.allTeams
+                .filter(team => team.role !== 'adminOrganisation')
+                .map(item => (
+                  <UiField
+                    team={item}
+                    name={item.role}
+                    component={ToggleTeam}
+                    value={
+                      values.teams.assign.find(id => id === item.id) !==
+                      undefined
+                    }
+                  />
+                ))}
+            </Column>
+          ) : (
+            <Column>
+              <label htmlFor="verified">Accept user</label>
+              <UiField name="verified" component={MenuComponent} />
+              {errors.email && (
+                <ErrorMessage name="verified" component={ErrorText} />
+              )}
+            </Column>
+          )}
         </Wraper>
       </Form>
     </div>
@@ -178,15 +200,18 @@ const UserForm = withFormik({
         return false
       })
       .map(tm => tm.id)
+
     return {
       allTeams: teams,
       email: values.email || '',
       givenName: values.givenName || '',
       surname: values.surname || '',
+      verified: values.verified,
+      inital_verified: values.verified,
       teams: {
         assign,
         remove,
-        status: values.status.toString() || 'true',
+        status: values.status,
       },
       username: values.username || '',
     }

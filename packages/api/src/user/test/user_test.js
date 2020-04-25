@@ -3,7 +3,7 @@ const omit = require('lodash/omit')
 const { model: User } = require('@pubsweet/model-user')
 const { startServer } = require('pubsweet-server')
 const supertest = require('supertest')
-const { OrganisationService } = require('ncbi-data-services')
+// const { OrganisationService } = require('ncbi-data-services')
 
 const authentication = require('pubsweet-server/src/authentication')
 const dbCleaner = require('../../helpers/db_cleaner')
@@ -29,7 +29,7 @@ const fixtures = {
   },
 }
 
-describe.skip('Users queries for NCBI', () => {
+describe('Users queries for NCBI', () => {
   let token
   let user
   let server
@@ -49,7 +49,7 @@ describe.skip('Users queries for NCBI', () => {
     }
   })
 
-  afterAll((done) => {
+  afterAll(done => {
     server.close(done)
   })
 
@@ -130,7 +130,7 @@ describe.skip('Users queries for NCBI', () => {
     return body
   }
 
-  const createOrganisation = async (input) => {
+  const createOrganisation = async input => {
     const { body } = await graphqlQuery(
       `mutation($input: CreateOrganisationInput!) {
           createOrganisation(input: $input) {
@@ -158,7 +158,7 @@ describe.skip('Users queries for NCBI', () => {
       'verifyUsers',
     )
 
-    const updatedUser = await updateUser(body.data.createNcbiUser.id, {
+    await updateUser(body.data.createNcbiUser.id, {
       email: 'updatedEmail@gmail.com',
       givenName: 'updatedGivenName',
       surname: 'UpdatedSurname',
@@ -170,12 +170,12 @@ describe.skip('Users queries for NCBI', () => {
       username: 'updatedUsername',
     })
 
-    const service = await OrganisationService.getWithTeamsAndUsers({
-      id: organisation.id,
-    })
-    const userTeam = service.teams.find((team) => team.role === 'user')
+    // const service = await OrganisationService.getWithTeamsAndUsers({
+    //   id: organisation.id,
+    // })
+    // const userTeam = service.teams.find(team => team.role === 'user')
 
-    // console.log(updatedUser, userTeam)
+    // // console.log(updatedUser, userTeam)
 
     expect(body).toMatchObject({
       data: {
