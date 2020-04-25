@@ -26,7 +26,7 @@ export default ({ refetchData, selectedRows, setSelectedRows }) => {
   const [checkAll] = useMutation(query.CHECKALL_BOOK)
 
   return (
-    <>
+    <div>
       <ActionIcon
         color="#fff"
         icon="trash"
@@ -67,6 +67,6 @@ export default ({ refetchData, selectedRows, setSelectedRows }) => {
       ) : (
         <SelectInformation modalIsOpen={modalIsOpen} setIsOpen={setIsOpen} />
       )}
-    </>
+    </div>
   )
 }

@@ -20,18 +20,20 @@ const Button = styled(UiButton)`
 `
 
 const Ul = styled.ul`
-  margin-top: 0;
+  margin-top: 30px;
   margin-bottom: 0;
   box-shadow: 0 0 5px rgba(0, 0, 0, 0.1);
   display: flex;
   padding-left: 0;
   list-style: none;
   border-radius: 0.25rem;
-
+  position: absolute;
+  bottom: 70px;
   > li.page-item.active button.page-link {
     color: #445565 !important;
     background-color: #e3e7eb !important;
     border-color: #ced4da !important;
+    text-decoration: none;
   }
   button.page-link {
     padding: 0.75rem 1rem;
@@ -40,6 +42,7 @@ const Ul = styled.ul`
     box-shadow: none !important;
     font-size: 1rem;
     height: 55px;
+    text-decoration: none;
   }
   button.page-link:hover {
     background-color: #f4f4f4;

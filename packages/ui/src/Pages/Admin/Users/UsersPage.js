@@ -17,11 +17,12 @@ import UsersModal from './Modals/UserModal'
 import { TableWithToolbar } from '../../../components'
 import useMenu from '../../../common/useMenu'
 
+// // #region Styles
+
 const Root = styled.div`
   display: flex;
 `
 const Title = styled.span`
-  /* cursor: pointer; */
   font-weight: bold;
 `
 const Wrapper = styled.div`
@@ -33,18 +34,12 @@ const TextField = styled(uiTextField)`
   padding-left: 10px;
 `
 
-const Link = styled.a`
-  color: ${th('colorText')};
-  font-family: ${th('fontInterface')};
-  font-size: ${th('fontSizeBase')};
-  line-height: ${th('gridUnit')};
-  text-decoration: none;
-`
-
 const RoundIcon = styled(Icon)`
   border-radius: 50%;
   background: ${props => props.background};
 `
+
+// // #endregion
 
 const SearchMenu = ({ triggerSearch }) => {
   const [textSearch, setTextSearch] = useState('')
@@ -71,20 +66,18 @@ const UsersPage = ({ organisationId, teams }) => {
 
   const columns = [
     {
-      cellRenderer: () => ({ ...params }) =>
-        params.rowData.verified ? (
-          <UsersModal
-            cellData={params.cellData}
-            editMode
-            refetchData={refetchData}
-            rowData={params.rowData}
-            teams={teams}
-          >
-            {params.cellData}
-          </UsersModal>
-        ) : (
-          <Title>{params.cellData}</Title>
-        ),
+      cellRenderer: () => ({ ...params }) => (
+        <UsersModal
+          cellData={params.cellData}
+          editMode
+          organisationId={organisationId}
+          refetchData={refetchData}
+          rowData={params.rowData}
+          teams={teams}
+        >
+          {params.cellData}
+        </UsersModal>
+      ),
       dataKey: 'givenName',
       disableSort: true,
       label: 'Given Name',
@@ -94,11 +87,36 @@ const UsersPage = ({ organisationId, teams }) => {
       width: 400,
     },
     {
+      cellRenderer: () => ({ ...params }) => (
+        <UsersModal
+          cellData={params.cellData}
+          editMode
+          organisationId={organisationId}
+          refetchData={refetchData}
+          rowData={params.rowData}
+          teams={teams}
+        >
+          {params.cellData}
+        </UsersModal>
+      ),
       dataKey: 'surname',
       disableSort: true,
       label: 'Surname',
     },
     {
+      cellRenderer: () => ({ ...params }) => (
+        <UsersModal
+          cellData={params.cellData}
+          editMode
+          organisationId={organisationId}
+          refetchData={refetchData}
+          rowData={params.rowData}
+          searchInput
+          teams={teams}
+        >
+          {params.cellData}
+        </UsersModal>
+      ),
       dataKey: 'username',
       disableSort: true,
       label: 'username',
@@ -111,47 +129,50 @@ const UsersPage = ({ organisationId, teams }) => {
     {
       cellRenderer: () => ({ ...params }) =>
         (params.cellData || [])
-          .filter(
-            cell => cell.role !== 'user' && cell.role !== 'adminOrganisation',
-          )
-          .map(item => `${item.name}`)
-          .join(', '),
+          .filter(cell => cell.role !== 'user')
+          .map((item, index) => {
+            const separator =
+              index + 1 ===
+              (params.cellData || []).filter(cell => cell.role !== 'user')
+                .length
+                ? ''
+                : ', '
+
+            return item.role === 'adminOrganisation' ? (
+              <strong>Admin{separator} </strong>
+            ) : (
+              `${item.name}${separator}`
+            )
+          }),
       dynamicHeight: true,
       dataKey: 'teams',
       disableSort: true,
-      label: 'Team',
+      label: 'Roles',
     },
     {
-      cellRenderer: () => ({ cellData, rowData }) =>
-        cellData.filter(cell => cell.role === 'adminOrganisation').length ? (
-          <RoundIcon
-            background="#66CC99"
-            color="#fff"
-            title="Organization Admin"
-          >
+      cellRenderer: () => ({ cellData, rowData }) => {
+        if (!rowData.status && rowData.verified) {
+          return (
+            <RoundIcon background="#E76218" color="#fff" title="Disabled">
+              x
+            </RoundIcon>
+          )
+        }
+
+        return cellData ? (
+          <RoundIcon background="#90D006" color="#fff" title="Accepted">
             check
           </RoundIcon>
         ) : (
-          ''
-        ),
-      dataKey: 'teams',
-      disableSort: true,
-      label: 'Admin',
-    },
-    {
-      cellRenderer: () => ({ cellData, rowData }) =>
-        cellData ? (
-          <RoundIcon background="#686868" color="#fff" title="Accepted">
-            check
+          <RoundIcon background="#FFB800" color="#fff" title="Pending">
+            more-horizontal
           </RoundIcon>
-        ) : (
-          <RoundIcon background="#ED9732" color="#fff" title="Pending">
-            minus
-          </RoundIcon>
-        ),
+        )
+      },
       dataKey: 'verified',
       disableSort: true,
-      label: 'Accept',
+      label: 'Status',
+      width: 500,
     },
   ]
 

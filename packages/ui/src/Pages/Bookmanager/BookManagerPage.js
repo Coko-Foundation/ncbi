@@ -3,6 +3,7 @@ import React from 'react'
 import styled from 'styled-components'
 import { useQuery } from '@apollo/react-hooks'
 import query from '../Dashboard/graphql'
+import useMenu from './../../common/useMenu'
 
 const Root = styled.div`
   display: flex;
@@ -17,7 +18,9 @@ const BookManagerPage = props => {
     notifyOnNetworkStatusChange: true,
     variables: { id: bookId },
   })
-  // {data && data.getBook && data.getBook.title}
+
+  useMenu({ pushRightAfter: 1 })
+
   return (
     <Root>
       <strong> Book Manager</strong> <br />

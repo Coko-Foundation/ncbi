@@ -3,7 +3,7 @@ import React, { useState } from 'react'
 import { v4 as uuidv4 } from 'uuid'
 import ActionBar from './ActionBar'
 
-export default ({ tools, toolBarProps, children }) => {
+export default ({ tools, toolBarProps, pushRightAfter, children }) => {
   const [selectedRows, setSelectedRows] = useState([])
   const [uuid, refetchData] = useState(uuidv4())
 
@@ -42,14 +42,18 @@ export default ({ tools, toolBarProps, children }) => {
     <>
       {children({ checkboxColumn, uuid })}
       <ActionBar
-        rightItems={tools.map(Tool => (
-          <Tool
-            refetchData={refetchData}
-            selectedRows={selectedRows}
-            setSelectedRows={setSelectedRows}
-            {...toolBarProps}
-          />
-        ))}
+        items={
+          tools &&
+          tools.map(Tool => (
+            <Tool
+              refetchData={refetchData}
+              selectedRows={selectedRows}
+              setSelectedRows={setSelectedRows}
+              {...toolBarProps}
+            />
+          ))
+        }
+        pushRightAfter={pushRightAfter}
       />
     </>
   )

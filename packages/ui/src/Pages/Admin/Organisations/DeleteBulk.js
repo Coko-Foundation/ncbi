@@ -15,9 +15,7 @@ const ActionIcon = styled(Icon)`
   vertical-align: text-top;
   background: #e76218;
   cursor: pointer;
-  margin-left: 10px;
   border-radius: 3px;
-  margin-top: 6px;
 `
 
 export default ({ refetchData, selectedRows, setSelectedRows }) => {
@@ -27,7 +25,7 @@ export default ({ refetchData, selectedRows, setSelectedRows }) => {
   const [checkAll] = useMutation(query.CHECKALL_ORGANISATION)
 
   return (
-    <>
+    <div>
       <ActionIcon
         color="#fff"
         icon="trash"
@@ -69,6 +67,6 @@ export default ({ refetchData, selectedRows, setSelectedRows }) => {
       ) : (
         <SelectInformation modalIsOpen={modalIsOpen} setIsOpen={setIsOpen} />
       )}
-    </>
+    </div>
   )
 }

@@ -38,12 +38,14 @@ export default ({ refetchData, selectedRows = [], setSelectedRows }) => {
   ]
 
   return (
-    <>
+    <div>
       <Dropdown
         direction="up"
         itemsList={options}
         primary
+        size="small"
         value={agreement || false}
+        size="small"
       >
         Agreement
       </Dropdown>
@@ -87,6 +89,6 @@ export default ({ refetchData, selectedRows = [], setSelectedRows }) => {
       ) : (
         <SelectInformation modalIsOpen={modalIsOpen} setIsOpen={setIsOpen} />
       )}
-    </>
+    </div>
   )
 }

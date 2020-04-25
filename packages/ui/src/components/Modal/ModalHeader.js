@@ -9,7 +9,6 @@ const ModalHeaderStyled = styled.div`
   line-height: ${th('lineHeightBase')};
   color: ${th('colorText')};
   padding: ${th('gridUnit')};
-  margin-bottom: ${th('gridUnit')};
   border-bottom: 1px solid #eee;
   display: flex;
   align-items: flex-start;
