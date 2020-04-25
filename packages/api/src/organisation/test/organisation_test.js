@@ -242,12 +242,6 @@ describe('Organisation GraphQL', () => {
       },
     )
 
-    console.log(body)
-
     expect(body.data.getOrganisation.users.metadata.total).toBe('2')
   })
 })
-//   username
-// email
-// verified
-// status

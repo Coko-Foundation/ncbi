@@ -4,9 +4,12 @@ const isEmpty = require('lodash/isEmpty')
 class SearchService {
   constructor(Model, options = {}) {
     this.skip = options.skip || 0
-    this.take = options.take || 20
+    this.take = options.take || -1
     this.filter = options.filter || []
-    this.sort = options.sort || { direction: 'asc', field: ['id'] }
+    this.join = options.join || []
+    this.groupBy = options.groupBy || null
+    this.sort = options.sort || null
+    this.having = options.having || {}
     this.textFullSearch = options.textFullSearch || null
 
     this.query = Model.query()
@@ -20,8 +23,24 @@ class SearchService {
     }
   }
 
-  select() {
+  select(select) {
     this.query = this.query.clearSelect()
+    if (isEmpty(select)) {
+      this.query.select()
+    } else {
+      this.query.select(select)
+    }
+    return this
+  }
+
+  joinClause() {
+    if (this.join.length > 0) {
+      const reducer = (accumulator, currentValue) => {
+        const fn = Object.keys(currentValue)[0]
+        return accumulator[fn].apply(this.query, currentValue[fn])
+      }
+      this.query = this.join.reduce(reducer, this.query)
+    }
     return this
   }
 
@@ -48,6 +67,18 @@ class SearchService {
     return this
   }
 
+  groupby() {
+    if (!this.groupBy) return this
+    this.query = this.query.groupBy(this.groupBy)
+    return this
+  }
+
+  rawHaving() {
+    if (isEmpty(this.having)) return this
+    this.query = this.query.havingRaw(this.having.query, this.having.value)
+    return this
+  }
+
   order() {
     if (!isEmpty(this.sort)) {
       this.query = this.query.orderBy(this.sort.field[0], this.sort.direction)
@@ -55,11 +86,14 @@ class SearchService {
     return this
   }
 
-  async search() {
+  async search(select = {}) {
+    this.joinClause()
     this.whereClause()
     this.total = await this.query.count('*')
 
-    this.select()
+    this.select(select)
+      .groupby()
+      .rawHaving()
       .offset()
       .limit()
       .order()
