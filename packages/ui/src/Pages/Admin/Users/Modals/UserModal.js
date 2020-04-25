@@ -7,11 +7,14 @@ import styled from 'styled-components'
 import { v4 as uuidv4 } from 'uuid'
 import Modal from 'react-modal'
 import { Button } from '@pubsweet/ui'
+import { th } from '@pubsweet/ui-toolkit'
+
 import {
   Modal as CreateModal,
   ModalBody,
   ModalFooter,
   ModalHeader,
+  // ModalMenu,
 } from '../../../../components'
 import { UserForm } from '../Form'
 
@@ -33,7 +36,11 @@ const StyledModal = styled(Modal)`
 `
 const Title = styled.span`
   cursor: pointer;
-  font-weight: bold;
+  color: ${th('colorPrimary')};
+  font-family: ${th('fontInterface')};
+  font-size: ${th('fontSizeBase')};
+  line-height: ${th('gridUnit')};
+  text-decoration: none;
 `
 
 const strToBool = s => {
@@ -41,7 +48,15 @@ const strToBool = s => {
   return regex.test(s)
 }
 
-export default ({ editMode, refetchData, cellData, rowData, teams }) => {
+export default ({
+  editMode,
+  refetchData,
+  cellData,
+  rowData,
+  teams,
+  organisationId,
+  inputVariables,
+}) => {
   const [modalIsOpen, setIsOpen] = useState(false)
   const modalRef = useRef(null)
 
@@ -65,15 +80,20 @@ export default ({ editMode, refetchData, cellData, rowData, teams }) => {
           <ModalHeader hideModal={() => setIsOpen(false)}>
             {editMode ? 'Edit User ' : 'Add User'}
           </ModalHeader>
+          {/* <ModalMenu
+            prev="test current user  current user  current user   current user  current user r"
+            current="current user"
+            next="next"
+          /> */}
           <ModalBody>
             <UserForm formikFormRef={modalRef} teams={teams} values={rowData} />
           </ModalBody>
           <ModalFooter>
             <Button
               onClick={() => {
-                const data = modalRef.current.triggerSave()
-                if (data) {
-                  const { allTeams, ...savingValues } = data
+                const formData = modalRef.current.triggerSave()
+                if (formData) {
+                  const { allTeams, ...savingValues } = formData
                   savingValues.teams.status = strToBool(
                     savingValues.teams.status,
                   )

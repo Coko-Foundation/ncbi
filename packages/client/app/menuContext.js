@@ -6,7 +6,9 @@ const MenuContext = React.createContext({
     global: [],
     page: [],
   },
+  pushRightAfter: 0,
   setMenu: () => {},
+  setPushRightAfter: () => {},
 })
 
 const { Provider, Consumer } = MenuContext

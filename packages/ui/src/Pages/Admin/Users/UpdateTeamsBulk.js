@@ -48,8 +48,8 @@ export default ({
 
   return (
     <>
-      <Dropdown direction="up" itemsList={options} primary>
-        Team
+      <Dropdown direction="up" itemsList={options} primary size="small">
+        Assign Roles
       </Dropdown>
 
       {selectedRows.length ? (
