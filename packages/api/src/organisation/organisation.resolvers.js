@@ -4,6 +4,7 @@ const {
   OrganisationService,
   OrganisationCreateService,
   SearchService,
+  TeamMemberService,
 } = require('ncbi-data-services')
 const { model: Organisation } = require('ncbi-data-model/src/organisation')
 const {
@@ -51,6 +52,14 @@ const getOrganisation = async (_, args, ctx) => {
   let users = {}
   if (input) {
     users = await service.getUsers(input)
+    const teamMemberService = new TeamMemberService()
+    teamMemberService.setUsers(users.results)
+    teamMemberService.setTeams(teams)
+    const teamOfUsers = await teamMemberService.getTeamsOfUsers()
+    users.results.map(usr => {
+      usr.teams = teamOfUsers[usr.id]
+      return usr
+    })
   }
   const organisation = await Organisation.query().findById(id)
 

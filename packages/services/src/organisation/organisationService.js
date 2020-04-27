@@ -4,7 +4,7 @@ const { model: Organisation } = require('ncbi-data-model/src/organisation')
 const {
   models: [{ model: Team }, { model: TeamMember }],
 } = require('@pubsweet/model-team')
-const { model: User } = require('@pubsweet/model-user')
+// const { model: User } = require('@pubsweet/model-user')
 
 const SearchService = require('../search/searchService')
 
@@ -22,14 +22,25 @@ class OrganisationService {
   }
 
   async getUsers(searchOptions) {
-    const users = await TeamMember.query().whereIn(
-      'team_id',
-      this.teams.map(team => team.id),
-    )
+    searchOptions.join = [
+      {
+        innerJoin: [
+          'users',
+          query => {
+            query.on('users.id', '=', 'team_members.user_id')
+          },
+        ],
+      },
+    ]
 
-    const userIds = users.map(teamMember => teamMember.userId)
-
-    searchOptions.filter = [{ whereIn: ['id', userIds] }]
+    searchOptions.filter = [
+      {
+        whereIn: [
+          'team_id',
+          [this.teams.find(team => team.role === 'user').id],
+        ],
+      },
+    ]
 
     if (
       searchOptions.search &&
@@ -37,29 +48,35 @@ class OrganisationService {
     ) {
       searchOptions.filter.push({
         whereRaw: [
-          `${searchOptions.search.criteria[0].field} @@ to_tsquery(?)`,
+          `users.${searchOptions.search.criteria[0].field} @@ to_tsquery(?)`,
           [`${searchOptions.search.criteria[0].operator.fullSearch}:*`],
         ],
       })
     }
 
     delete searchOptions.search
-    const service = new SearchService(User, searchOptions)
-    const SearchResult = await service.search()
+    const service = new SearchService(TeamMember, searchOptions)
+    const SearchResult = await service.search([
+      'team_members.status',
+      'users.id',
+      'users.admin',
+      'users.email',
+      'users.username',
+      'users.given_name',
+      'users.surname',
+      'users.document',
+    ])
 
     const results = SearchResult.map(user => {
-      const { status } = users.find(usr => usr.userId === user.id)
-
-      if (status === 'unverified') {
+      if (user.status === 'unverified') {
         user.verified = false
         user.status = false
       }
-      if (status === 'enabled' || status === 'disabled') {
+      if (user.status === 'enabled' || user.status === 'disabled') {
         user.verified = true
-        user.status = status === 'enabled'
+        user.status = user.status === 'enabled'
       }
 
-      user.teams = (user.teams || []).filter(team => team.role !== 'user')
       return user
     })
 

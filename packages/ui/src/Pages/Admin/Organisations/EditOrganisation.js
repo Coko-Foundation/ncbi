@@ -104,10 +104,7 @@ const EditOrganisationPage = props => {
         {!loading ? (
           <UsersPage
             organisationId={organisationId}
-            teams={
-              data &&
-              data.getOrganisation.teams.filter(team => team.role !== 'user')
-            }
+            teams={data && data.getOrganisation.teams}
           />
         ) : (
           <span>Loading ...</span>

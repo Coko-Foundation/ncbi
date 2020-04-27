@@ -8,6 +8,7 @@
 /* eslint-disable jsx-a11y/label-has-for */
 import React, { useImperativeHandle } from 'react'
 import { withFormik, Form, Field, ErrorMessage } from 'formik'
+import { memoize } from 'lodash'
 import { ErrorText, TextField, Menu } from '@pubsweet/ui'
 import styled from 'styled-components'
 import { Toggle } from '../../../../components'
@@ -87,6 +88,8 @@ const MenuComponent = ({ field, form: { setFieldValue }, team, ...props }) => (
   />
 )
 
+let initialVerified = null
+
 const Basic = ({
   submitForm,
   handleSubmit,
@@ -133,7 +136,7 @@ const Basic = ({
               <ErrorMessage name="email" component={ErrorText} />
             )}
           </Column>
-          {values.inital_verified ? (
+          {initialVerified() ? (
             <Column>
               <label htmlFor="teams.status">Organization membership</label>
               <UiField name="teams.status" component={ToggleStatus} />
@@ -173,7 +176,7 @@ const Basic = ({
           ) : (
             <Column>
               <label htmlFor="verified">Accept user</label>
-              <UiField name="verified" component={MenuComponent} />
+              <UiField name="teams.status" component={MenuComponent} />
               {errors.email && (
                 <ErrorMessage name="verified" component={ErrorText} />
               )}
@@ -201,19 +204,20 @@ const UserForm = withFormik({
       })
       .map(tm => tm.id)
 
+    initialVerified = memoize(() => values.verified || false)
+
     return {
       allTeams: teams,
       email: values.email || '',
       givenName: values.givenName || '',
       surname: values.surname || '',
-      verified: values.verified,
-      inital_verified: values.verified,
       teams: {
         assign,
         remove,
         status: values.status,
       },
       username: values.username || '',
+      verified: initialVerified,
     }
   },
 

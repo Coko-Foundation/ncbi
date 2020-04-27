@@ -3,7 +3,7 @@
 /* eslint-disable react/prop-types */
 import React, { useState } from 'react'
 import { useMutation } from '@apollo/react-hooks'
-import { v4 as uuidv4 } from 'uuid'
+import { getOperationName } from 'apollo-utilities'
 import styled from 'styled-components'
 import query from '../graphql'
 
@@ -18,10 +18,9 @@ const Dropdown = styled(uiDropdown)`
 `
 
 export default ({
-  refetchData,
   selectedRows = [],
   setSelectedRows,
-  teams,
+  teams = [],
   organisationId,
 }) => {
   const [modalIsOpen, setIsOpen] = useState(false)
@@ -58,6 +57,9 @@ export default ({
             const selectedAll = selectedRows.includes('all')
             if (selectedAll) {
               checkAll({
+                refetchQueries: [
+                  getOperationName(query.GET_ORGANISATION_USERS),
+                ],
                 variables: {
                   action: 'ASSIGNTEAM',
                   input: {
@@ -68,10 +70,12 @@ export default ({
               }).then(() => {
                 setSelectedRows([])
                 setIsOpen(false)
-                refetchData(uuidv4())
               })
             } else {
               updateUserTeam({
+                refetchQueries: [
+                  getOperationName(query.GET_ORGANISATION_USERS),
+                ],
                 variables: {
                   id: selectedRows,
                   organisationId,
@@ -80,7 +84,6 @@ export default ({
               }).then(() => {
                 setIsOpen(false)
                 setSelectedRows([])
-                refetchData(uuidv4())
               })
             }
           }}

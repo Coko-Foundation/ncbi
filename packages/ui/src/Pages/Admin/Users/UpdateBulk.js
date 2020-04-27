@@ -3,8 +3,7 @@
 /* eslint-disable react/prop-types */
 import React, { useState } from 'react'
 import { useMutation } from '@apollo/react-hooks'
-import { v4 as uuidv4 } from 'uuid'
-// import styled from 'styled-components'
+import { getOperationName } from 'apollo-utilities'
 import query from '../graphql'
 
 import {
@@ -13,12 +12,7 @@ import {
   Dropdown,
 } from '../../../components'
 
-export default ({
-  refetchData,
-  organisationId,
-  selectedRows = [],
-  setSelectedRows,
-}) => {
+export default ({ organisationId, selectedRows = [], setSelectedRows }) => {
   const [modalIsOpen, setIsOpen] = useState(false)
   const [userQuery, setQuery] = useState('verify')
 
@@ -47,7 +41,7 @@ export default ({
 
   return (
     <>
-      <Dropdown direction="up" itemsList={options} size="small" primary>
+      <Dropdown direction="up" itemsList={options} primary size="small">
         Accept User
       </Dropdown>
 
@@ -57,6 +51,9 @@ export default ({
             const selectedAll = selectedRows.includes('all')
             if (selectedAll) {
               checkAll({
+                refetchQueries: [
+                  getOperationName(query.GET_ORGANISATION_USERS),
+                ],
                 variables: {
                   action: userQuery === 'accept' ? 'VERIFY' : 'REJECT',
                   input: {
@@ -66,11 +63,13 @@ export default ({
               }).then(() => {
                 setSelectedRows([])
                 setIsOpen(false)
-                refetchData(uuidv4())
               })
             } else {
               userQuery === 'accept'
                 ? verify({
+                    refetchQueries: [
+                      getOperationName(query.GET_ORGANISATION_USERS),
+                    ],
                     variables: {
                       id: selectedRows,
                       organisationId: organisationId,
@@ -78,9 +77,11 @@ export default ({
                   }).then(() => {
                     setIsOpen(false)
                     setSelectedRows([])
-                    refetchData(uuidv4())
                   })
                 : reject({
+                    refetchQueries: [
+                      getOperationName(query.GET_ORGANISATION_USERS),
+                    ],
                     variables: {
                       id: selectedRows,
                       organisationId: organisationId,
@@ -88,7 +89,6 @@ export default ({
                   }).then(() => {
                     setIsOpen(false)
                     setSelectedRows([])
-                    refetchData(uuidv4())
                   })
             }
           }}

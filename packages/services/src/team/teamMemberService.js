@@ -16,6 +16,31 @@ class TeamMemberService {
     this.teams = teams
   }
 
+  async getTeamsOfUsers() {
+    const teams = await this.query
+      .whereIn(
+        'team_id',
+        this.teams.map(team => team.id),
+      )
+      .whereIn(
+        'user_id',
+        this.users.map(user => user.id),
+      )
+
+    const usersTeams = {}
+    teams.forEach(team => {
+      // console.log(this.teams, team)
+      const teamId = this.teams.find(tm => tm.id === team.teamId)
+      if (usersTeams[team.userId]) {
+        usersTeams[team.userId].push(teamId)
+      } else {
+        usersTeams[team.userId] = [teamId]
+      }
+    })
+
+    return usersTeams
+  }
+
   async updateStatus(currentStatus, newStatus) {
     if (this.users.length > 0) {
       this.query.whereIn('user_id', this.users)

@@ -5,7 +5,6 @@ import React, { useState } from 'react'
 import styled from 'styled-components'
 import { override } from '@pubsweet/ui-toolkit'
 import { TextField as uiTextField, Link } from '@pubsweet/ui'
-import { v4 as uuidv4 } from 'uuid'
 
 import query from '../graphql'
 
@@ -47,7 +46,6 @@ const SearchMenu = ({ triggerSearch }) => {
 
 const OrganisationsPage = () => {
   const [searchValue, setSearchValue] = useState('')
-  const [uuidTable, refetchData] = useState(uuidv4())
 
   const columns = [
     {
@@ -74,7 +72,7 @@ const OrganisationsPage = () => {
 
   useMenu({
     pushRightAfter: 2,
-    page: [<CreateOrganisation refetchData={refetchData} />],
+    page: [<CreateOrganisation />],
   })
 
   return (
@@ -84,17 +82,16 @@ const OrganisationsPage = () => {
           <SearchMenu
             triggerSearch={value => {
               setSearchValue(value)
-              refetchData(uuidv4())
             }}
           />,
         ]}
       />
       <Root>
         <TableWithToolbar pushRightAfter={2} tools={[UpdateBulk, DeleteBulk]}>
-          {({ checkboxColumn, uuid }) => (
+          {({ checkboxColumn }) => (
             <Table
               columns={[checkboxColumn].concat(columns)}
-              key={`refetch-data-${uuid}-${uuidTable}`}
+              key="table"
               noDataMessage="No organizations available"
               query={query.GET_ORGANISATIONS}
               target="getOrganisations"

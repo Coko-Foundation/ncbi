@@ -2,8 +2,7 @@
 /* eslint-disable react/prop-types */
 import React, { useState } from 'react'
 import { useMutation } from '@apollo/react-hooks'
-// import { Menu } from '@pubsweet/ui'
-import { v4 as uuidv4 } from 'uuid'
+import { getOperationName } from 'apollo-utilities'
 
 import query from '../graphql'
 import {
@@ -12,7 +11,7 @@ import {
   Dropdown,
 } from '../../../components'
 
-export default ({ refetchData, selectedRows = [], setSelectedRows }) => {
+export default ({ selectedRows = [], setSelectedRows }) => {
   const [modalIsOpen, setIsOpen] = useState(false)
   const [agreement, setagreementStatus] = useState(false)
   const [updateOrg] = useMutation(query.UPDATE_ORGANISATION)
@@ -45,7 +44,6 @@ export default ({ refetchData, selectedRows = [], setSelectedRows }) => {
         primary
         size="small"
         value={agreement || false}
-        size="small"
       >
         Agreement
       </Dropdown>
@@ -56,6 +54,7 @@ export default ({ refetchData, selectedRows = [], setSelectedRows }) => {
             const selectedAll = selectedRows.includes('all')
             if (selectedAll) {
               checkAll({
+                refetchQueries: [getOperationName(query.GET_ORGANISATIONS)],
                 variables: {
                   action: 'UPDATE',
                   input: {
@@ -65,10 +64,10 @@ export default ({ refetchData, selectedRows = [], setSelectedRows }) => {
               }).then(() => {
                 setSelectedRows([])
                 setIsOpen(false)
-                refetchData(uuidv4())
               })
             } else {
               updateOrg({
+                refetchQueries: [getOperationName(query.GET_ORGANISATIONS)],
                 variables: {
                   input: selectedRows.map(id => ({
                     agreement,
@@ -78,7 +77,6 @@ export default ({ refetchData, selectedRows = [], setSelectedRows }) => {
               }).then(() => {
                 setSelectedRows([])
                 setIsOpen(false)
-                refetchData(uuidv4())
               })
             }
           }}

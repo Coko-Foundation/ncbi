@@ -132,6 +132,7 @@ const Table = ({
 
   const [getData] = useLazyQuery(query, {
     fetchPolicy: 'no-cache',
+    notifyOnNetworkStatusChange: true,
     onCompleted: res => {
       const root = get(res, target)
       root.results.map(obj => {
@@ -150,9 +151,9 @@ const Table = ({
 
   useEffect(() => {
     getData({
-      variables: state.variables,
+      variables,
     })
-  }, [])
+  }, [variables])
 
   // if (state.loadedData.length === 0) return null
 
