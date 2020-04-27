@@ -107,6 +107,8 @@ const Basic = ({
       return false
     },
   }))
+  console.log(values)
+
   return (
     <div>
       <Form onSubmit={handleSubmit}>

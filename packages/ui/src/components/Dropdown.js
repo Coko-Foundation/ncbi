@@ -38,7 +38,7 @@ const DropdownTitle = styled(UIButton)`
   text-transform: capitalize;
 
   /* stylelint-disable-next-line order/properties-alphabetical-order */
-  ${override('ui.Dropdown.Title')};
+  ${override('ui.Dropdown.Title')}
 `
 const DropdownMenu = styled.ul`
   background-color: ${th('colorBackground')};

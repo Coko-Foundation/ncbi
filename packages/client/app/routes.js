@@ -19,7 +19,10 @@ const routes = (
       <Route component={Signup} exact path="/signup" />
       <Route component={Login} path="/login" />
       <PrivateRoute component={() => <DashboardPage />} exact path="/" />
-      <PrivateRoute component={() => <UsersPage />} exact path="/admin/users" />
+      <PrivateRoute
+        component={props => <UsersPage {...props} />}
+        path="/admin/users/:organization"
+      />
 
       <PrivateRoute
         component={() => <OrganisationsPage />}
