@@ -1,10 +1,9 @@
 /* eslint-disable react/prop-types */
 import React, { useState } from 'react'
 import { useMutation } from '@apollo/react-hooks'
+import { getOperationName } from 'apollo-utilities'
 import styled from 'styled-components'
 import { Icon } from '@pubsweet/ui'
-
-import { v4 as uuidv4 } from 'uuid'
 
 import query from '../graphql'
 import { DeleteConfirmation, SelectInformation } from '../../../components'
@@ -18,7 +17,7 @@ const ActionIcon = styled(Icon)`
   border-radius: 3px;
 `
 
-export default ({ refetchData, selectedRows, setSelectedRows }) => {
+export default ({ selectedRows, setSelectedRows }) => {
   const [modalIsOpen, setIsOpen] = useState(false)
 
   const [deleteOrg] = useMutation(query.DELETE_ORGANISATION)
@@ -42,21 +41,21 @@ export default ({ refetchData, selectedRows, setSelectedRows }) => {
             const selectedAll = selectedRows.includes('all')
             if (selectedAll) {
               checkAll({
+                refetchQueries: [getOperationName(query.GET_ORGANISATIONS)],
                 variables: {
                   action: 'DELETE',
                 },
               }).then(() => {
                 setSelectedRows([])
                 setIsOpen(false)
-                refetchData(uuidv4())
               })
             } else {
               deleteOrg({
+                refetchQueries: [getOperationName(query.GET_ORGANISATIONS)],
                 variables: { id: selectedRows },
               }).then(() => {
                 setSelectedRows([])
                 setIsOpen(false)
-                refetchData(uuidv4())
               })
             }
           }}

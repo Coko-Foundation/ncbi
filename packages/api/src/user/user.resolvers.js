@@ -170,10 +170,6 @@ const rejectUsers = async (_, { id: users, organisationId }, ctx) => {
     users,
   )
 
-  await User.query()
-    .delete()
-    .whereIn('id', usersForDeletion)
-
   return (
     (await User.query().whereIn(
       'id',
@@ -229,14 +225,7 @@ const checkAllOrganizationUsers = async (
     )
     return 'verify'
   } else if (action === 'REJECT') {
-    const usersForDeletion = await TeamMemberFactory.rejectUsers(
-      organisationId,
-      [],
-    )
-
-    await User.query()
-      .delete()
-      .whereIn('id', usersForDeletion)
+    await TeamMemberFactory.rejectUsers(organisationId, [])
 
     return 'reject'
   } else if (action === 'ASSIGNTEAM') {
@@ -260,5 +249,8 @@ module.exports = {
   },
   Query: {
     checkUser,
+  },
+  User: {
+    teams: (parent, _, ctx) => parent.teams,
   },
 }

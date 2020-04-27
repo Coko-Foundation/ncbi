@@ -46,7 +46,7 @@ const CHECKALL_ORGANISATION = gql`
 `
 
 const GET_ORGANISATIONS = gql`
-  query($input: SearchModelInput) {
+  query getOrganisations($input: SearchModelInput) {
     getOrganisations(input: $input) {
       metadata {
         total
@@ -70,7 +70,7 @@ const DELETE_ORGANISATION = gql`
 `
 
 const GET_ORGANISATION_USERS = gql`
-  query($input: SearchModelInput, $id: ID!) {
+  query getOrganisation($input: SearchModelInput, $id: ID!) {
     getOrganisation(input: $input, id: $id) {
       id
       name

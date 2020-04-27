@@ -4,10 +4,9 @@
 /* eslint-disable sort-keys */
 import React, { useState } from 'react'
 import styled from 'styled-components'
-import { th } from '@pubsweet/ui-toolkit'
 import { Icon, TextField as uiTextField } from '@pubsweet/ui'
 import { v4 as uuidv4 } from 'uuid'
-import { CellMeasurerCache, CellMeasurer } from 'react-virtualized'
+import { CellMeasurerCache } from 'react-virtualized'
 import query from '../graphql'
 import { Table } from '../../../components/Datatable'
 import UpdateUsersBulk from './UpdateBulk'
@@ -191,11 +190,11 @@ const UsersPage = ({ organisationId, teams }) => {
         toolBarProps={{ organisationId, teams }}
         tools={[UpdateTeamsBulk, UpdateUsersBulk]}
       >
-        {({ checkboxColumn, uuid }) => (
+        {({ checkboxColumn }) => (
           <Table
             columns={[checkboxColumn].concat(columns)}
             deferredMeasurementCache={cache}
-            key={`refetch-data-${uuid}-${uuidTable}`}
+            key="usersPage"
             noDataMessage="No users found"
             perPage={10}
             query={query.GET_ORGANISATION_USERS}
