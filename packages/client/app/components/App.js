@@ -36,8 +36,8 @@ const App = ({ children }) => {
     menu: {
       global: [
         <ActionUI
+          // active={(currentLocation === '/admin/organization').toString()}
           to="/admin/organization"
-          active={currentLocation === '/admin/organization'}
         >
           Admin
         </ActionUI>,
