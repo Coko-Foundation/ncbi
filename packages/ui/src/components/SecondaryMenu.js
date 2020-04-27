@@ -13,6 +13,9 @@ const Root = styled.nav`
   align-items: center;
   justify-content: space-between;
   height: calc(${th('gridUnit')} * 4);
+  margin-right: calc(${th('gridUnit')} * 2);
+  margin-left: calc(${th('gridUnit')} * 2);
+
   ${override('ui.SecondaryMenu')};
 `
 

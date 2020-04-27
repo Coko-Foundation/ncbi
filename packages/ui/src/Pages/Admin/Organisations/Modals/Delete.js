@@ -10,6 +10,8 @@ import { DeleteConfirmation } from '../../../../components'
 const DeleteButton = styled(Button)`
   background: #e76218;
   border-radius: 3px;
+  padding: ${props => (props.size === 'small' ? '2px' : '8px')};
+
   &:hover {
     background: #d7611f;
   }
@@ -29,6 +31,7 @@ export default ({ selectedRow }) => {
           setIsOpen(true)
         }}
         primary
+        size="small"
       >
         Delete Organization
       </DeleteButton>
