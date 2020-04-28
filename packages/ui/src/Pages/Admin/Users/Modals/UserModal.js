@@ -3,8 +3,8 @@
 /* eslint-disable react/prop-types */
 import React, { useState, useRef } from 'react'
 import { useMutation } from '@apollo/react-hooks'
+import { getOperationName } from 'apollo-utilities'
 import styled from 'styled-components'
-import { v4 as uuidv4 } from 'uuid'
 import Modal from 'react-modal'
 import { Button } from '@pubsweet/ui'
 import { th } from '@pubsweet/ui-toolkit'
@@ -48,23 +48,11 @@ const strToBool = s => {
   return regex.test(s)
 }
 
-export default ({
-  editMode,
-  refetchData,
-  cellData,
-  rowData,
-  teams,
-  organisationId,
-  inputVariables,
-}) => {
+export default ({ editMode, cellData, rowData, teams }) => {
   const [modalIsOpen, setIsOpen] = useState(false)
   const modalRef = useRef(null)
 
-  const [updateNcbiUser] = useMutation(query.UPDATE_USER, {
-    onCompleted: () => {
-      refetchData(uuidv4())
-    },
-  })
+  const [updateNcbiUser] = useMutation(query.UPDATE_USER)
 
   return (
     <>
@@ -80,11 +68,7 @@ export default ({
           <ModalHeader hideModal={() => setIsOpen(false)}>
             {editMode ? 'Edit User ' : 'Add User'}
           </ModalHeader>
-          {/* <ModalMenu
-            prev="test current user  current user  current user   current user  current user r"
-            current="current user"
-            next="next"
-          /> */}
+          {/* <ModalMenu current="current user" next={next} prev={previous} /> */}
           <ModalBody>
             <UserForm formikFormRef={modalRef} teams={teams} values={rowData} />
           </ModalBody>
@@ -98,6 +82,9 @@ export default ({
                     savingValues.teams.status,
                   )
                   updateNcbiUser({
+                    refetchQueries: [
+                      getOperationName(query.GET_ORGANISATION_USERS),
+                    ],
                     variables: { id: rowData.id, input: savingValues },
                   })
                   setIsOpen(false)

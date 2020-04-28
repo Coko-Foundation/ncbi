@@ -3,12 +3,9 @@
 /* eslint-disable no-debugger */
 /* eslint-disable react/prop-types */
 /* eslint-disable sort-keys */
-import React, { useState, useEffect } from 'react'
+import React, { useState, useEffect, useRef } from 'react'
 import styled from 'styled-components'
-import { useHistory } from 'react-router-dom'
-import { th } from '@pubsweet/ui-toolkit'
 import { Icon, TextField as uiTextField, Action } from '@pubsweet/ui'
-import { v4 as uuidv4 } from 'uuid'
 import { CellMeasurerCache } from 'react-virtualized'
 import { useQuery } from '@apollo/react-hooks'
 import query from '../graphql'
@@ -64,7 +61,6 @@ const cache = new CellMeasurerCache({
 
 const UsersPage = props => {
   const { organization } = props.match.params
-  const [uuidTable, refetchData] = useState(uuidv4())
   const [searchValue, setSearchValue] = useState('')
   const [organisationId, changeFilterValue] = useState(organization)
 
@@ -72,6 +68,7 @@ const UsersPage = props => {
     notifyOnNetworkStatusChange: true,
     variables: { id: organisationId },
   })
+
   const teams =
     data && data.getOrganisation.teams.filter(team => team.role !== 'user')
 
@@ -81,13 +78,9 @@ const UsersPage = props => {
         <UsersModal
           cellData={params.cellData}
           editMode
-          organisationId={organisationId}
-          refetchData={refetchData}
           rowData={params.rowData}
           teams={teams}
-        >
-          {params.cellData}
-        </UsersModal>
+        />
       ),
       dataKey: 'givenName',
       disableSort: true,
@@ -102,13 +95,9 @@ const UsersPage = props => {
         <UsersModal
           cellData={params.cellData}
           editMode
-          organisationId={organisationId}
-          refetchData={refetchData}
           rowData={params.rowData}
           teams={teams}
-        >
-          {params.cellData}
-        </UsersModal>
+        />
       ),
       dataKey: 'surname',
       disableSort: true,
@@ -119,14 +108,9 @@ const UsersPage = props => {
         <UsersModal
           cellData={params.cellData}
           editMode
-          organisationId={organisationId}
-          refetchData={refetchData}
           rowData={params.rowData}
-          searchInput
           teams={teams}
-        >
-          {params.cellData}
-        </UsersModal>
+        />
       ),
       dataKey: 'username',
       disableSort: true,
@@ -191,11 +175,6 @@ const UsersPage = props => {
     pushItemsRight: 1,
     page: [<Action to={`/admin/users/${organisationId}`}>Users</Action>],
   })
-  const history = useHistory()
-  // todo : change url
-  // useEffect(() => {
-  //   history.push('/admin/users/' + organisationId)
-  // }, [organisationId])
 
   if (loading) return null
   return (
@@ -211,7 +190,6 @@ const UsersPage = props => {
           <SearchMenu
             triggerSearch={value => {
               setSearchValue(value)
-              refetchData(uuidv4())
             }}
           />,
         ]}
