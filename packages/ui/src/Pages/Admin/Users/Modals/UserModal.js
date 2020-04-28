@@ -14,7 +14,7 @@ import {
   ModalBody,
   ModalFooter,
   ModalHeader,
-  // ModalMenu,
+  ModalMenu,
 } from '../../../../components'
 import { UserForm } from '../Form'
 
@@ -48,11 +48,65 @@ const strToBool = s => {
   return regex.test(s)
 }
 
-export default ({ editMode, cellData, rowData, teams }) => {
+const getNextPrev = (rowGetter, index) => ({
+  next: rowGetter({ index: index + 1 }),
+  prev: rowGetter({ index: index - 1 }),
+})
+
+export default ({
+  editMode,
+  cellData,
+  rowData,
+  rowIndex,
+  rowCount,
+  rowGetter,
+  teams,
+}) => {
   const [modalIsOpen, setIsOpen] = useState(false)
   const modalRef = useRef(null)
+  const [userForm, setFormData] = useState(
+    Object.assign(
+      rowData,
+      { cellData },
+      { rowIndex },
+      getNextPrev(rowGetter, rowIndex),
+    ),
+  )
 
   const [updateNcbiUser] = useMutation(query.UPDATE_USER)
+
+  const count = rowCount - 1
+  const prevProp =
+    userForm.rowIndex !== 0
+      ? e => {
+          e.preventDefault()
+          const { prev } = getNextPrev(rowGetter, userForm.rowIndex)
+          setFormData(
+            Object.assign(
+              prev,
+              { cellData },
+              { rowIndex: userForm.rowIndex - 1 },
+              getNextPrev(rowGetter, userForm.rowIndex - 1),
+            ),
+          )
+        }
+      : null
+
+  const nextProp =
+    count !== userForm.rowIndex
+      ? e => {
+          e.preventDefault()
+          const { next } = getNextPrev(rowGetter, userForm.rowIndex)
+          setFormData(
+            Object.assign(
+              next,
+              { cellData },
+              { rowIndex: userForm.rowIndex + 1 },
+              getNextPrev(rowGetter, userForm.rowIndex + 1),
+            ),
+          )
+        }
+      : null
 
   return (
     <>
@@ -61,16 +115,20 @@ export default ({ editMode, cellData, rowData, teams }) => {
           setIsOpen(true)
         }}
       >
-        {cellData}
+        {userForm.cellData}
       </Title>
       <StyledModal isOpen={modalIsOpen}>
         <CreateModal>
           <ModalHeader hideModal={() => setIsOpen(false)}>
             {editMode ? 'Edit User ' : 'Add User'}
           </ModalHeader>
-          {/* <ModalMenu current="current user" next={next} prev={previous} /> */}
+          <ModalMenu current="current user" next={nextProp} prev={prevProp} />
           <ModalBody>
-            <UserForm formikFormRef={modalRef} teams={teams} values={rowData} />
+            <UserForm
+              formikFormRef={modalRef}
+              teams={teams}
+              values={userForm}
+            />
           </ModalBody>
           <ModalFooter>
             <Button
@@ -85,7 +143,7 @@ export default ({ editMode, cellData, rowData, teams }) => {
                     refetchQueries: [
                       getOperationName(query.GET_ORGANISATION_USERS),
                     ],
-                    variables: { id: rowData.id, input: savingValues },
+                    variables: { id: userForm.id, input: savingValues },
                   })
                   setIsOpen(false)
                 }

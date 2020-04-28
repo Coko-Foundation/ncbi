@@ -74,14 +74,20 @@ const UsersPage = props => {
 
   const columns = [
     {
-      cellRenderer: () => ({ ...params }) => (
-        <UsersModal
-          cellData={params.cellData}
-          editMode
-          rowData={params.rowData}
-          teams={teams}
-        />
-      ),
+      cellRenderer: () => ({ ...params }) => {
+        console.log(params.cellData, params)
+        return (
+          <UsersModal
+            cellData={params.cellData}
+            editMode
+            rowCount={params.parent.props.rowCount}
+            rowData={params.rowData}
+            rowGetter={params.parent.props.rowGetter}
+            rowIndex={params.rowIndex}
+            teams={teams}
+          />
+        )
+      },
       dataKey: 'givenName',
       disableSort: true,
       label: 'Given Name',
@@ -91,27 +97,27 @@ const UsersPage = props => {
       width: 400,
     },
     {
-      cellRenderer: () => ({ ...params }) => (
-        <UsersModal
-          cellData={params.cellData}
-          editMode
-          rowData={params.rowData}
-          teams={teams}
-        />
-      ),
+      cellRenderer: () => ({ ...params }) => params.cellData,
+      // <UsersModal
+      //   cellData={params.cellData}
+      //   editMode
+      //   rowData={params.rowData}
+      //   teams={teams}
+      // />
+      // ),
       dataKey: 'surname',
       disableSort: true,
       label: 'Surname',
     },
     {
-      cellRenderer: () => ({ ...params }) => (
-        <UsersModal
-          cellData={params.cellData}
-          editMode
-          rowData={params.rowData}
-          teams={teams}
-        />
-      ),
+      cellRenderer: () => ({ ...params }) => params.cellData,
+      //   <UsersModal
+      //     cellData={params.cellData}
+      //     editMode
+      //     rowData={params.rowData}
+      //     teams={teams}
+      //   />
+      // ),
       dataKey: 'username',
       disableSort: true,
       label: 'username',

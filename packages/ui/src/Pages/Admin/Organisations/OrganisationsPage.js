@@ -93,6 +93,10 @@ const OrganisationsPage = () => {
               columns={[checkboxColumn].concat(columns)}
               key="table"
               noDataMessage="No organizations available"
+              onRowClick={({ rowData, event, index }) => {
+                // e.stopPropagation()
+                console.log(rowData, rowData.checked, event, index)
+              }}
               query={query.GET_ORGANISATIONS}
               target="getOrganisations"
               variables={{

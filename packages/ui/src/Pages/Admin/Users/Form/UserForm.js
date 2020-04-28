@@ -107,7 +107,6 @@ const Basic = ({
       return false
     },
   }))
-  console.log(values)
 
   return (
     <div>
@@ -191,6 +190,7 @@ const Basic = ({
 }
 
 const UserForm = withFormik({
+  enableReinitialize: true,
   handleSubmit: (values, { setSubmitting }) => {
     setSubmitting(false)
   },

@@ -41,6 +41,9 @@ const cellRendererCheck = (state, setState, columnProps) => ({ cellData }) => {
       checked={state.loadedData[index].checked || false}
       name="checkbox"
       onChange={event => {
+        console.log('checkbox')
+        // event.preventDefault()
+        // event.stopPropagation()
         const prevState = state.loadedData
         prevState[index].checked = event.target.checked
         columnProps.checkBoxFn(prevState[index])

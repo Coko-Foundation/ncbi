@@ -103,7 +103,13 @@ const TableContainer = styled.div`
     font-size: 1em;
     color: #bdbdbd;
   }
+
+  .ReactVirtualized__Table__row :hover {
+    cursor: pointer;
+    background: #f4f4f4b5;
+  }
 `
+
 // #endregion
 
 const ROW_HEIGHT = 40
@@ -119,6 +125,7 @@ const Table = ({
   target,
   variables,
   noDataMessage,
+  onRowClick,
 }) => {
   const [state, setState] = useState({
     checkAll: false,
@@ -198,6 +205,9 @@ const Table = ({
                               ' No data available in table'}{' '}
                           </NoData>
                         )}
+                        onRowClick={({ event, index, rowData }) =>
+                          onRowClick({ rowData })
+                        }
                         onRowsRendered={props => {
                           handleRowsScroll(props)
                         }}
@@ -249,6 +259,11 @@ const Table = ({
                         {noDataMessage || ' No data available in table'}{' '}
                       </NoData>
                     )}
+                    onRowClick={({ event, index, rowData }) => {
+                      // event.preventDefault()
+                      // event.stopPropagation()
+                      onRowClick({ event, index, rowData })
+                    }}
                     onRowsRendered={props => {
                       handleRowsScroll(props)
                     }}
