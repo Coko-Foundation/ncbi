@@ -75,6 +75,8 @@ const OrganisationsPage = () => {
     page: [<CreateOrganisation />],
   })
 
+  console.log('Organisation')
+
   return (
     <>
       <SecondaryMenu
@@ -87,8 +89,26 @@ const OrganisationsPage = () => {
         ]}
       />
       <Root>
-        <TableWithToolbar pushRightAfter={2} tools={[UpdateBulk, DeleteBulk]}>
-          {({ checkboxColumn }) => (
+        <TableWithToolbar
+          pushRightAfter={2}
+          tools={[UpdateBulk, DeleteBulk]}
+          variables={{
+            input: {
+              skip: 0,
+              sort: { direction: 'asc', field: ['name'] },
+              take: 10,
+              search: {
+                criteria: [
+                  {
+                    field: 'document',
+                    operator: { fullSearch: searchValue },
+                  },
+                ],
+              },
+            },
+          }}
+        >
+          {({ checkboxColumn, variables }) => (
             <Table
               columns={[checkboxColumn].concat(columns)}
               key="table"
@@ -99,21 +119,7 @@ const OrganisationsPage = () => {
               }}
               query={query.GET_ORGANISATIONS}
               target="getOrganisations"
-              variables={{
-                input: {
-                  skip: 0,
-                  sort: { direction: 'asc', field: ['name'] },
-                  take: 10,
-                  search: {
-                    criteria: [
-                      {
-                        field: 'document',
-                        operator: { fullSearch: searchValue },
-                      },
-                    ],
-                  },
-                },
-              }}
+              variables={variables}
             />
           )}
         </TableWithToolbar>

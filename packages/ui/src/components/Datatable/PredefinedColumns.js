@@ -46,7 +46,7 @@ const cellRendererCheck = (state, setState, columnProps) => ({ cellData }) => {
         // event.stopPropagation()
         const prevState = state.loadedData
         prevState[index].checked = event.target.checked
-        columnProps.checkBoxFn(prevState[index])
+        columnProps.checkBoxFn(prevState[index], state)
         return setState({ ...state, loadedData: prevState })
       }}
       recodId={cellData}
