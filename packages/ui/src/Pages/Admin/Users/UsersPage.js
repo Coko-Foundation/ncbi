@@ -1,3 +1,4 @@
+/* eslint-disable no-shadow */
 /* eslint-disable spaced-comment */
 /* eslint-disable no-unused-vars */
 /* eslint-disable no-debugger */
@@ -63,6 +64,7 @@ const UsersPage = props => {
   const { organization } = props.match.params
   const [searchValue, setSearchValue] = useState('')
   const [organisationId, changeFilterValue] = useState(organization)
+  const [rowModal, setRowModal] = useState()
 
   const { loading, data } = useQuery(query.GET_ORGANISATION, {
     notifyOnNetworkStatusChange: true,
@@ -74,20 +76,7 @@ const UsersPage = props => {
 
   const columns = [
     {
-      cellRenderer: () => ({ ...params }) => {
-        console.log(params.cellData, params)
-        return (
-          <UsersModal
-            cellData={params.cellData}
-            editMode
-            rowCount={params.parent.props.rowCount}
-            rowData={params.rowData}
-            rowGetter={params.parent.props.rowGetter}
-            rowIndex={params.rowIndex}
-            teams={teams}
-          />
-        )
-      },
+      cellRenderer: () => ({ ...params }) => params.cellData,
       dataKey: 'givenName',
       disableSort: true,
       label: 'Given Name',
@@ -97,27 +86,11 @@ const UsersPage = props => {
       width: 400,
     },
     {
-      cellRenderer: () => ({ ...params }) => params.cellData,
-      // <UsersModal
-      //   cellData={params.cellData}
-      //   editMode
-      //   rowData={params.rowData}
-      //   teams={teams}
-      // />
-      // ),
       dataKey: 'surname',
       disableSort: true,
       label: 'Surname',
     },
     {
-      cellRenderer: () => ({ ...params }) => params.cellData,
-      //   <UsersModal
-      //     cellData={params.cellData}
-      //     editMode
-      //     rowData={params.rowData}
-      //     teams={teams}
-      //   />
-      // ),
       dataKey: 'username',
       disableSort: true,
       label: 'username',
@@ -159,7 +132,6 @@ const UsersPage = props => {
             </RoundIcon>
           )
         }
-
         return cellData ? (
           <RoundIcon background="#90D006" color="#fff" title="Accepted">
             check
@@ -179,7 +151,11 @@ const UsersPage = props => {
 
   useMenu({
     pushItemsRight: 1,
-    page: [<Action to={`/admin/users/${organisationId}`}>Users</Action>],
+    page: [
+      <Action active to={`/admin/users/${organisationId}`}>
+        Users
+      </Action>,
+    ],
   })
 
   if (loading) return null
@@ -214,6 +190,20 @@ const UsersPage = props => {
               deferredMeasurementCache={cache}
               key="usersPage"
               noDataMessage="No users found"
+              onColumnClick={props => {
+                if (props.dataKey === 'id') props.event.stopPropagation()
+              }}
+              onRowClick={({ rowData, index, data }) => {
+                setRowModal(
+                  Object.assign(
+                    {
+                      index,
+                      data,
+                    },
+                    rowData,
+                  ),
+                )
+              }}
               perPage={10}
               query={query.GET_ORGANISATION_USERS}
               target="getOrganisation.users"
@@ -236,6 +226,15 @@ const UsersPage = props => {
             />
           )}
         </TableWithToolbar>
+        {console.log('test', rowModal)}
+        {rowModal ? (
+          <UsersModal
+            editMode
+            rowData={rowModal}
+            setRowData={setRowModal}
+            teams={teams}
+          />
+        ) : null}
       </Root>
     </>
   )

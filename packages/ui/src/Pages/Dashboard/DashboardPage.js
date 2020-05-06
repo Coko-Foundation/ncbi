@@ -68,8 +68,9 @@ const DashboardPage = () => {
     },
     {
       cellRenderer: () => ({ cellData, rowData }) => (
-        <Link to={`/bookmanager/${rowData.id}`}>{cellData}</Link>
+        <span title={cellData}>{cellData}</span>
       ),
+      dynamicHeight: true,
       dataKey: 'title',
       disableSort: true,
       label: 'Title',
@@ -89,6 +90,12 @@ const DashboardPage = () => {
             columns={[checkboxColumn].concat(columns)}
             key={`refetch-data-${uuid}-${uuidTable}`}
             noDataMessage="No books available"
+            onColumnClick={props => {
+              if (props.dataKey === 'id') props.event.stopPropagation()
+            }}
+            onRowClick={({ rowData, event, index }) =>
+              document.location.replace(`/bookmanager/${rowData.id}`)
+            }
             query={query.GET_BOOKS}
             target="getBooks"
             variables={{
