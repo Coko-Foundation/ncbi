@@ -3,8 +3,8 @@
 /* eslint-disable react/prop-types */
 import React, { useState, useRef } from 'react'
 import { useMutation } from '@apollo/react-hooks'
+import { getOperationName } from 'apollo-utilities'
 import styled from 'styled-components'
-import { v4 as uuidv4 } from 'uuid'
 import Modal from 'react-modal'
 import { Button as UIButton, Button } from '@pubsweet/ui'
 import { th } from '@pubsweet/ui-toolkit'
@@ -45,11 +45,7 @@ const StyledModal = styled(Modal)`
 export default ({ refetchData }) => {
   const [modalIsOpen, setIsOpen] = useState(false)
   const modalRef = useRef(null)
-  const [createOrg] = useMutation(query.CREATE_ORGANISATION, {
-    onCompleted: () => {
-      refetchData(uuidv4())
-    },
-  })
+  const [createOrg] = useMutation(query.CREATE_ORGANISATION)
 
   return (
     <>
@@ -76,7 +72,10 @@ export default ({ refetchData }) => {
               onClick={async () => {
                 const data = await modalRef.current.triggerSave()
                 if (data) {
-                  createOrg({ variables: { input: data } })
+                  createOrg({
+                    refetchQueries: [getOperationName(query.GET_ORGANISATIONS)],
+                    variables: { input: data },
+                  })
                   setIsOpen(false)
                 }
               }}

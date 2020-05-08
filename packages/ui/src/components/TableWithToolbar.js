@@ -2,10 +2,18 @@
 import React, { useState } from 'react'
 import ActionBar from './ActionBar'
 
-export default ({ tools, toolBarProps, pushRightAfter, children }) => {
+export default ({
+  tools,
+  toolBarProps,
+  pushRightAfter,
+  children,
+  ...props
+}) => {
   const [selectedRows, setSelectedRows] = useState([])
+  const [variables, setVariables] = useState(props.variables)
 
-  const rowsSelection = item => {
+  const rowsSelection = (item, state) => {
+    setVariables(state.variables)
     if (item === true) {
       setSelectedRows(['all'])
       return
@@ -28,7 +36,7 @@ export default ({ tools, toolBarProps, pushRightAfter, children }) => {
 
   const checkboxColumn = {
     cellRenderer: 'checkbox',
-    checkBoxFn: item => rowsSelection(item),
+    checkBoxFn: (item, state) => rowsSelection(item, state),
     dataKey: 'id',
     disableSort: true,
     headerRenderer: 'checkbox',
@@ -38,12 +46,13 @@ export default ({ tools, toolBarProps, pushRightAfter, children }) => {
 
   return (
     <>
-      {children({ checkboxColumn })}
+      {children({ checkboxColumn, variables })}
       <ActionBar
         items={
           tools &&
           tools.map(Tool => (
             <Tool
+              key={`tool-${Tool.toString()}`}
               selectedRows={selectedRows}
               setSelectedRows={setSelectedRows}
               {...toolBarProps}

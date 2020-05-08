@@ -3,18 +3,17 @@
 /* eslint-disable react/prop-types */
 import React, { useState, useRef } from 'react'
 import { useMutation } from '@apollo/react-hooks'
+import { getOperationName } from 'apollo-utilities'
 import styled from 'styled-components'
-import { v4 as uuidv4 } from 'uuid'
 import Modal from 'react-modal'
 import { Button } from '@pubsweet/ui'
-import { th } from '@pubsweet/ui-toolkit'
 
 import {
   Modal as CreateModal,
   ModalBody,
   ModalFooter,
   ModalHeader,
-  // ModalMenu,
+  ModalMenu,
 } from '../../../../components'
 import { UserForm } from '../Form'
 
@@ -34,59 +33,67 @@ const StyledModal = styled(Modal)`
   -webkit-transform: translate(-50%, -50%);
   transform: translate(-50%, -50%);
 `
-const Title = styled.span`
-  cursor: pointer;
-  color: ${th('colorPrimary')};
-  font-family: ${th('fontInterface')};
-  font-size: ${th('fontSizeBase')};
-  line-height: ${th('gridUnit')};
-  text-decoration: none;
-`
 
 const strToBool = s => {
   const regex = /^\s*(true|1|on)\s*$/i
   return regex.test(s)
 }
 
-export default ({
-  editMode,
-  refetchData,
-  cellData,
-  rowData,
-  teams,
-  organisationId,
-  inputVariables,
-}) => {
-  const [modalIsOpen, setIsOpen] = useState(false)
+export default ({ editMode, rowData, setRowData, teams }) => {
+  const [modalIsOpen, setIsOpen] = useState(true)
   const modalRef = useRef(null)
+  const [userForm, setFormData] = useState(rowData)
 
-  const [updateNcbiUser] = useMutation(query.UPDATE_USER, {
-    onCompleted: () => {
-      refetchData(uuidv4())
-    },
-  })
+  const [updateNcbiUser] = useMutation(query.UPDATE_USER)
+
+  const closeModal = () => {
+    setRowData(null)
+    setIsOpen(false)
+  }
+
+  const count = rowData.data.length - 1
+  const prevProp =
+    userForm.index !== 0
+      ? e => {
+          e.preventDefault()
+          const prev = userForm.data[userForm.index - 1]
+          setFormData(
+            Object.assign(prev, {
+              data: userForm.data,
+              index: userForm.index - 1,
+            }),
+          )
+        }
+      : null
+
+  const nextProp =
+    count !== userForm.index
+      ? e => {
+          e.preventDefault()
+          const next = userForm.data[userForm.index + 1]
+          setFormData(
+            Object.assign(next, {
+              data: userForm.data,
+              index: userForm.index + 1,
+            }),
+          )
+        }
+      : null
 
   return (
     <>
-      <Title
-        onClick={e => {
-          setIsOpen(true)
-        }}
-      >
-        {cellData}
-      </Title>
       <StyledModal isOpen={modalIsOpen}>
         <CreateModal>
-          <ModalHeader hideModal={() => setIsOpen(false)}>
+          <ModalHeader hideModal={() => closeModal()}>
             {editMode ? 'Edit User ' : 'Add User'}
           </ModalHeader>
-          {/* <ModalMenu
-            prev="test current user  current user  current user   current user  current user r"
-            current="current user"
-            next="next"
-          /> */}
+          <ModalMenu current="current user" next={nextProp} prev={prevProp} />
           <ModalBody>
-            <UserForm formikFormRef={modalRef} teams={teams} values={rowData} />
+            <UserForm
+              formikFormRef={modalRef}
+              teams={teams}
+              values={userForm}
+            />
           </ModalBody>
           <ModalFooter>
             <Button
@@ -98,16 +105,19 @@ export default ({
                     savingValues.teams.status,
                   )
                   updateNcbiUser({
-                    variables: { id: rowData.id, input: savingValues },
+                    refetchQueries: [
+                      getOperationName(query.GET_ORGANISATION_USERS),
+                    ],
+                    variables: { id: userForm.id, input: savingValues },
                   })
-                  setIsOpen(false)
+                  closeModal()
                 }
               }}
               primary
             >
               Save
             </Button>
-            <Button onClick={() => setIsOpen(false)}>Cancel</Button>
+            <Button onClick={() => closeModal()}>Cancel</Button>
           </ModalFooter>
         </CreateModal>
       </StyledModal>

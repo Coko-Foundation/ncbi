@@ -15,11 +15,15 @@ export default ({ component: Component, ...rest }) => (
     component={props => {
       const { setCurrentUser } = useContext(CurrentUserContext)
       const token = localStorage.getItem('token')
-      const { data } = useQuery(queries.currentUser)
+      const { data, loading } = useQuery(queries.currentUser)
 
       useEffect(() => {
-        setCurrentUser(data && data.currentUser)
+        if (data && data.currentUser) {
+          setCurrentUser(data && data.currentUser)
+        }
       })
+
+      if (loading) return null
 
       return token ? (
         <Component {...props} />

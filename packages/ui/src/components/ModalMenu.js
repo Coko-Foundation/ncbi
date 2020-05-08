@@ -48,7 +48,11 @@ const ModalMenu = ({ prev, current, next }) => (
       {prev ? (
         <Center>
           <Icon>arrow-left</Icon>
-          Prev: <User>{prev}</User>
+          {/* Prev: <User>{prev}</User> */}
+          {/* Prev:{' '} */}
+          <a href="#" onClick={prev}>
+            Prev
+          </a>
         </Center>
       ) : (
         ''
@@ -58,7 +62,11 @@ const ModalMenu = ({ prev, current, next }) => (
     <Part align="right">
       {next ? (
         <Right>
-          Next: <User>{next}</User>
+          {/* Next: <User>{next}</User> */}
+          {/* Next:{' '} */}
+          <a href="#" onClick={next}>
+            Next
+          </a>
           <Icon>arrow-right</Icon>
         </Right>
       ) : (

@@ -1,14 +1,12 @@
+/* eslint-disable no-shadow */
 /* eslint-disable spaced-comment */
 /* eslint-disable no-unused-vars */
 /* eslint-disable no-debugger */
 /* eslint-disable react/prop-types */
 /* eslint-disable sort-keys */
-import React, { useState, useEffect } from 'react'
+import React, { useState, useEffect, useRef } from 'react'
 import styled from 'styled-components'
-import { useHistory } from 'react-router-dom'
-import { th } from '@pubsweet/ui-toolkit'
 import { Icon, TextField as uiTextField, Action } from '@pubsweet/ui'
-import { v4 as uuidv4 } from 'uuid'
 import { CellMeasurerCache } from 'react-virtualized'
 import { useQuery } from '@apollo/react-hooks'
 import query from '../graphql'
@@ -64,31 +62,21 @@ const cache = new CellMeasurerCache({
 
 const UsersPage = props => {
   const { organization } = props.match.params
-  const [uuidTable, refetchData] = useState(uuidv4())
   const [searchValue, setSearchValue] = useState('')
   const [organisationId, changeFilterValue] = useState(organization)
+  const [rowModal, setRowModal] = useState()
 
   const { loading, data } = useQuery(query.GET_ORGANISATION, {
     notifyOnNetworkStatusChange: true,
     variables: { id: organisationId },
   })
+
   const teams =
     data && data.getOrganisation.teams.filter(team => team.role !== 'user')
 
   const columns = [
     {
-      cellRenderer: () => ({ ...params }) => (
-        <UsersModal
-          cellData={params.cellData}
-          editMode
-          organisationId={organisationId}
-          refetchData={refetchData}
-          rowData={params.rowData}
-          teams={teams}
-        >
-          {params.cellData}
-        </UsersModal>
-      ),
+      cellRenderer: () => ({ ...params }) => params.cellData,
       dataKey: 'givenName',
       disableSort: true,
       label: 'Given Name',
@@ -98,36 +86,11 @@ const UsersPage = props => {
       width: 400,
     },
     {
-      cellRenderer: () => ({ ...params }) => (
-        <UsersModal
-          cellData={params.cellData}
-          editMode
-          organisationId={organisationId}
-          refetchData={refetchData}
-          rowData={params.rowData}
-          teams={teams}
-        >
-          {params.cellData}
-        </UsersModal>
-      ),
       dataKey: 'surname',
       disableSort: true,
       label: 'Surname',
     },
     {
-      cellRenderer: () => ({ ...params }) => (
-        <UsersModal
-          cellData={params.cellData}
-          editMode
-          organisationId={organisationId}
-          refetchData={refetchData}
-          rowData={params.rowData}
-          searchInput
-          teams={teams}
-        >
-          {params.cellData}
-        </UsersModal>
-      ),
       dataKey: 'username',
       disableSort: true,
       label: 'username',
@@ -169,7 +132,6 @@ const UsersPage = props => {
             </RoundIcon>
           )
         }
-
         return cellData ? (
           <RoundIcon background="#90D006" color="#fff" title="Accepted">
             check
@@ -189,13 +151,12 @@ const UsersPage = props => {
 
   useMenu({
     pushItemsRight: 1,
-    page: [<Action to={`/admin/users/${organisationId}`}>Users</Action>],
+    page: [
+      <Action active to={`/admin/users/${organisationId}`}>
+        Users
+      </Action>,
+    ],
   })
-  const history = useHistory()
-  // todo : change url
-  // useEffect(() => {
-  //   history.push('/admin/users/' + organisationId)
-  // }, [organisationId])
 
   if (loading) return null
   return (
@@ -211,7 +172,6 @@ const UsersPage = props => {
           <SearchMenu
             triggerSearch={value => {
               setSearchValue(value)
-              refetchData(uuidv4())
             }}
           />,
         ]}
@@ -230,6 +190,20 @@ const UsersPage = props => {
               deferredMeasurementCache={cache}
               key="usersPage"
               noDataMessage="No users found"
+              onColumnClick={props => {
+                if (props.dataKey === 'id') props.event.stopPropagation()
+              }}
+              onRowClick={({ rowData, index, data }) => {
+                setRowModal(
+                  Object.assign(
+                    {
+                      index,
+                      data,
+                    },
+                    rowData,
+                  ),
+                )
+              }}
               perPage={10}
               query={query.GET_ORGANISATION_USERS}
               target="getOrganisation.users"
@@ -252,6 +226,15 @@ const UsersPage = props => {
             />
           )}
         </TableWithToolbar>
+        {console.log('test', rowModal)}
+        {rowModal ? (
+          <UsersModal
+            editMode
+            rowData={rowModal}
+            setRowData={setRowModal}
+            teams={teams}
+          />
+        ) : null}
       </Root>
     </>
   )
