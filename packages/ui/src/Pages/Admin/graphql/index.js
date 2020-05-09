@@ -78,6 +78,7 @@ const GET_ORGANISATION_USERS = gql`
       teams {
         id
         role
+        name
       }
       users {
         metadata {

@@ -1,7 +1,7 @@
 /* eslint-disable react/prop-types */
 import * as predefined from './PredefinedColumns'
 
-export const calculateColumnProps = (state, setState, props) => {
+export const calculateColumnProps = (data, props) => {
   const columnProps = {
     dataKey: props.dataKey,
     disableSort: props.disableSort,
@@ -25,14 +25,14 @@ export const calculateColumnProps = (state, setState, props) => {
       ? predefined.default.headers[props.headerRowRenderer]
       : props.headerRowRenderer
 
-    columnProps.headerRowRenderer = headerRowRenderer(state, setState, props)
+    columnProps.headerRowRenderer = headerRowRenderer(data, props)
   }
 
   if (props.headerRenderer) {
     const headerRenderer = predefined.default.headers[props.headerRenderer]
       ? predefined.default.headers[props.headerRenderer]
       : props.headerRenderer
-    columnProps.headerRenderer = headerRenderer(state, setState, props)
+    columnProps.headerRenderer = headerRenderer(data, props)
   }
 
   if (props.cellRenderer) {
@@ -40,7 +40,7 @@ export const calculateColumnProps = (state, setState, props) => {
       ? predefined.default.cells[props.cellRenderer]
       : props.cellRenderer
 
-    columnProps.cellRenderer = cellRenderer(state, setState, props)
+    columnProps.cellRenderer = cellRenderer(data, props)
   }
 
   return columnProps

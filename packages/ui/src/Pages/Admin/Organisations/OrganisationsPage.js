@@ -86,26 +86,8 @@ const OrganisationsPage = props => {
         ]}
       />
       <Root>
-        <TableWithToolbar
-          pushRightAfter={2}
-          tools={[UpdateBulk, DeleteBulk]}
-          variables={{
-            input: {
-              skip: 0,
-              sort: { direction: 'asc', field: ['name'] },
-              take: 10,
-              search: {
-                criteria: [
-                  {
-                    field: 'document',
-                    operator: { fullSearch: searchValue },
-                  },
-                ],
-              },
-            },
-          }}
-        >
-          {({ checkboxColumn, variables }) => (
+        <TableWithToolbar pushRightAfter={2} tools={[UpdateBulk, DeleteBulk]}>
+          {({ checkboxColumn, selectedRows, setSelectedRows }) => (
             <Table
               columns={[checkboxColumn].concat(columns)}
               key="table"
@@ -117,8 +99,24 @@ const OrganisationsPage = props => {
                 props.history.push(`/admin/organization/${rowData.id}`)
               }
               query={query.GET_ORGANISATIONS}
+              selectedRows={selectedRows}
+              setSelectedRows={setSelectedRows}
               target="getOrganisations"
-              variables={variables}
+              variables={{
+                input: {
+                  skip: 0,
+                  sort: { direction: 'asc', field: ['name'] },
+                  take: 10,
+                  search: {
+                    criteria: [
+                      {
+                        field: 'document',
+                        operator: { fullSearch: searchValue },
+                      },
+                    ],
+                  },
+                },
+              }}
             />
           )}
         </TableWithToolbar>

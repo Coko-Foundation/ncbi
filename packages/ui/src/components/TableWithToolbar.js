@@ -10,10 +10,7 @@ export default ({
   ...props
 }) => {
   const [selectedRows, setSelectedRows] = useState([])
-  const [variables, setVariables] = useState(props.variables)
-
-  const rowsSelection = (item, state) => {
-    setVariables(state.variables)
+  const rowsSelection = item => {
     if (item === true) {
       setSelectedRows(['all'])
       return
@@ -22,21 +19,34 @@ export default ({
       return
     }
 
+    if (Array.isArray(item)) {
+      const itemIds = item.map(tm => tm.id)
+      if (item[0].checked) {
+        const addSelectedRow = selectedRows.concat(itemIds)
+        setSelectedRows([...new Set(addSelectedRow)])
+      } else {
+        setSelectedRows([...selectedRows.filter(id => !itemIds.includes(id))])
+      }
+      return
+    }
+
     if (item.checked) {
       selectedRows.push(item.id)
-      setSelectedRows(selectedRows)
+      setSelectedRows([...selectedRows])
     } else {
       const index = selectedRows.indexOf(item.id)
       if (index > -1) {
         selectedRows.splice(index, 1)
       }
-      setSelectedRows(selectedRows)
+      setSelectedRows([...selectedRows])
     }
   }
 
   const checkboxColumn = {
     cellRenderer: 'checkbox',
-    checkBoxFn: (item, state) => rowsSelection(item, state),
+    checkBoxFn: item => {
+      rowsSelection(item)
+    },
     dataKey: 'id',
     disableSort: true,
     headerRenderer: 'checkbox',
@@ -46,7 +56,7 @@ export default ({
 
   return (
     <>
-      {children({ checkboxColumn, variables })}
+      {children({ checkboxColumn, selectedRows, setSelectedRows })}
       <ActionBar
         items={
           tools &&

@@ -25,7 +25,7 @@ const routes = (
       />
 
       <PrivateRoute
-        component={() => <OrganisationsPage />}
+        component={props => <OrganisationsPage {...props} />}
         exact
         path="/admin/organization"
       />

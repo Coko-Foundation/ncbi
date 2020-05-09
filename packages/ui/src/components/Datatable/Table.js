@@ -1,3 +1,4 @@
+/* eslint-disable no-empty-pattern */
 /* eslint-disable react/prop-types */
 /* eslint-disable no-debugger */
 /* eslint-disable no-unused-vars */
@@ -108,6 +109,11 @@ const TableContainer = styled.div`
     color: #bdbdbd;
   }
 
+  .ReactVirtualized__Table__row,
+  .ReactVirtualized__Table__Grid {
+    outline: none;
+  }
+
   .ReactVirtualized__Table__row :hover {
     cursor: pointer;
     background: #f4f4f4b5;
@@ -127,72 +133,64 @@ const Table = ({
   columns,
   infinityScroll,
   target,
-  variables,
+  variables: initVariables,
+  selectedRows = [],
+  setSelectedRows,
   noDataMessage,
   onRowClick,
   onColumnClick,
+  dataTable,
 }) => {
-  const [state, setState] = useState({
-    checkAll: false,
-    count: 0,
-    loadedData: [],
-    page: 1,
-    sortBy: 'name',
-    sortDirection: SortDirection.ASC,
-    variables,
-  })
-
-  const [getData] = useLazyQuery(query, {
+  const [getData, { data, loading, variables }] = useLazyQuery(query, {
     fetchPolicy: 'no-cache',
     notifyOnNetworkStatusChange: true,
-    onCompleted: res => {
-      const root = get(res, target)
-      root.results.map(obj => {
-        obj.checked = state.checkAll
-        return obj
-      })
-      setState({
-        ...state,
-        count: root.metadata.total,
-        loadedData: infinityScroll
-          ? state.loadedData.concat(root.results)
-          : root.results,
-      })
-    },
   })
 
   useEffect(() => {
     getData({
-      variables,
+      variables: Object.assign({}, variables, initVariables),
     })
-  }, [variables])
+  }, [JSON.stringify(initVariables)])
 
-  // if (state.loadedData.length === 0) return null
+  const root = get(data || dataTable, target) || {
+    metadata: { total: 0 },
+    results: [],
+  }
 
-  const handleRowsScroll = ({ stopIndex }) => {
-    const page = Math.ceil(stopIndex / state.variables.input.take)
-    setState({
-      ...state,
-      page,
+  const loadedData = root.results.map(row => {
+    row.checked = selectedRows.includes(row.id)
+    return row
+  })
+  const count = root.metadata.total
+  if (parseInt(count, 10) > 0 && loadedData.length === 0) {
+    getData({
+      variables: {
+        ...variables,
+        input: {
+          ...variables.input,
+          skip: variables.input.skip - variables.input.take,
+        },
+      },
     })
   }
+
+  console.log('Table')
 
   return (
     <Root>
       {infinityScroll && (
         <>
           <InfiniteLoader
-            isRowLoaded={({ index }) => !!state.loadedData[index]}
+            isRowLoaded={({ index }) => !!loadedData[index]}
             loadMoreRows={({ startIndex, stopIndex }) => {
               const take = stopIndex - startIndex
-              const variable = merge(state.variables, {
-                input: { skip: startIndex, take },
-              })
               return getData({
-                variables: variable,
+                variables: merge(variables, {
+                  input: { skip: startIndex, take },
+                }),
               })
             }}
-            rowCount={state.count}
+            rowCount={count}
             threshold={4}
           >
             {({ onRowsRendered, registerChild }) => (
@@ -211,15 +209,19 @@ const Table = ({
                           </NoData>
                         )}
                         onColumnClick={onColumnClick}
-                        onRowClick={({ event, index, rowData }) =>
-                          onRowClick({ rowData })
-                        }
-                        onRowClick={onRowClick}
-                        onRowsRendered={props => {
-                          handleRowsScroll(props)
+                        onRowClick={({ event, index, rowData }) => {
+                          onRowClick({
+                            data: loadedData,
+                            event,
+                            index,
+                            rowData,
+                          })
                         }}
-                        rowCount={state.loadedData.length}
-                        rowGetter={({ index }) => state.loadedData[index]}
+                        // onRowsRendered={props => {
+                        //   handleRowsScroll(props)
+                        // }}
+                        rowCount={loadedData.length}
+                        rowGetter={({ index }) => loadedData[index]}
                         rowHeight={
                           deferredMeasurementCache
                             ? deferredMeasurementCache.rowHeight
@@ -229,8 +231,7 @@ const Table = ({
                       >
                         {columns.map(column => {
                           const columnProps = calculateColumnProps(
-                            state,
-                            setState,
+                            loadedData,
                             column,
                           )
                           if (columnProps.dynamicHeight) {
@@ -269,17 +270,17 @@ const Table = ({
                     onColumnClick={onColumnClick}
                     onRowClick={({ event, index, rowData }) => {
                       onRowClick({
-                        data: state.loadedData,
+                        data: loadedData,
                         event,
                         index,
                         rowData,
                       })
                     }}
-                    onRowsRendered={props => {
-                      handleRowsScroll(props)
-                    }}
-                    rowCount={state.loadedData.length}
-                    rowGetter={({ index }) => state.loadedData[index]}
+                    // onRowsRendered={props => {
+                    //   handleRowsScroll(props)
+                    // }}
+                    rowCount={loadedData.length}
+                    rowGetter={({ index }) => loadedData[index]}
                     rowHeight={
                       deferredMeasurementCache
                         ? deferredMeasurementCache.rowHeight
@@ -289,8 +290,7 @@ const Table = ({
                   >
                     {columns.map(column => {
                       const columnProps = calculateColumnProps(
-                        state,
-                        setState,
+                        loadedData,
                         column,
                       )
                       if (columnProps.dynamicHeight) {
@@ -307,27 +307,33 @@ const Table = ({
               )}
             </AutoSizer>
           </TableWrapper>
-          {state.loadedData.length > 0 && (
-            <Pagination
-              onPageChanged={data => {
-                const { currentPage } = data
-                const variable = merge(state.variables, {
+          <Pagination
+            currentPage={
+              variables ? variables.input.skip / variables.input.take + 1 : 1
+            }
+            key="pagination"
+            onPageChanged={pagination => {
+              const { currentPage } = pagination
+              setSelectedRows([])
+              const variable = variables || initVariables
+              getData({
+                variables: merge(variable, {
                   input: {
                     skip:
-                      state.variables.input.take * currentPage -
-                      state.variables.input.take,
-                    take: state.variables.input.take,
+                      variable.input.take * currentPage - variable.input.take,
+                    take: variable.input.take,
                   },
-                })
-                getData({
-                  variables: variable,
-                })
-              }}
-              pageLimit={parseInt(state.variables.input.take, 10)}
-              pageNeighbours={1}
-              totalRecords={parseInt(state.count, 10)}
-            />
-          )}
+                }),
+              })
+            }}
+            pageLimit={
+              variables
+                ? parseInt(variables.input.take, 10)
+                : parseInt(initVariables.input.take, 10)
+            }
+            pageNeighbours={1}
+            totalRecords={parseInt(count, 10)}
+          />
         </>
       )}
     </Root>

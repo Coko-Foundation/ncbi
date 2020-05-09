@@ -26,11 +26,8 @@ const ActionUI = styled(Action)`
 const localStorage = window.localStorage || undefined
 
 const App = ({ children }) => {
-  const history = useHistory()
   const [currentUser, setCurrentUser] = useState(null)
-  const [currentLocation, setCurrentLocation] = useState(
-    window.location.pathname,
-  )
+
   const [pushRightAfter, setPushRightAfter] = useState(2)
   const [menu, setMenu] = useState({
     menu: {
@@ -47,20 +44,13 @@ const App = ({ children }) => {
     },
   })
 
-  // todo fix this to update active prop of links
-  // useEffect(() => {
-  //   history.listen(location => {
-  //     setCurrentLocation(location.pathname)
-  //   })
-  // }, [history])
-
   return (
     <ModalProvider>
       <Root>
         <CurrentUserProvider value={{ currentUser, setCurrentUser }}>
           {' '}
           <MenuProvider
-            value={{ menu, setMenu, pushRightAfter, setPushRightAfter }}
+            value={{ menu, pushRightAfter, setMenu, setPushRightAfter }}
           >
             <Navigation menu={menu} pushRightAfter={pushRightAfter || 1} />
             <MainPage>{children}</MainPage>

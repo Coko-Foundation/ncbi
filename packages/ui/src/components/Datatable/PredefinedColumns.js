@@ -1,3 +1,5 @@
+/* eslint-disable no-param-reassign */
+/* eslint-disable react/prop-types */
 /* eslint-disable no-debugger */
 import React from 'react'
 import { Checkbox as UICheckbox } from '@pubsweet/ui'
@@ -10,41 +12,35 @@ const CheckboxHead = styled.div`
   padding-bottom: 7px;
 `
 
-const headerRendererCheck = (state, setState, columnProps) => props => (
-  <CheckboxHead>
-    <Checkbox
-      checked={state.checkAll || false}
-      name="checkbox"
-      onChange={event => {
-        const data = state.loadedData.map(obj => {
-          // eslint-disable-next-line no-param-reassign
-          obj.checked = event.target.checked
-          return obj
-        })
-        columnProps.checkBoxFn(event.target.checked, state)
-        return setState({
-          ...state,
-          checkAll: event.target.checked,
-          loadedData: data,
-          selectedData: data,
-        })
-      }}
-    />
-  </CheckboxHead>
-)
+const headerRendererCheck = (loadedData, columnProps) => () => {
+  const check = loadedData.every(item => item.checked === true)
+  return (
+    <CheckboxHead>
+      <Checkbox
+        checked={check}
+        name="checkbox"
+        onChange={event => {
+          const data = loadedData.map(obj => {
+            obj.checked = event.target.checked
+            return obj
+          })
+          columnProps.checkBoxFn(data)
+        }}
+      />
+    </CheckboxHead>
+  )
+}
 
-const cellRendererCheck = (state, setState, columnProps) => ({ cellData }) => {
-  const index = state.loadedData.findIndex(item => item.id === cellData)
+const cellRendererCheck = (loadedData, columnProps) => ({ cellData }) => {
+  const index = loadedData.findIndex(item => item.id === cellData)
 
   return (
     <Checkbox
-      checked={state.loadedData[index].checked || false}
+      checked={loadedData[index].checked}
       name="checkbox"
       onChange={event => {
-        const prevState = state.loadedData
-        prevState[index].checked = event.target.checked
-        columnProps.checkBoxFn(prevState[index], state)
-        return setState({ ...state, loadedData: prevState })
+        loadedData[index].checked = event.target.checked
+        columnProps.checkBoxFn(loadedData[index])
       }}
     />
   )

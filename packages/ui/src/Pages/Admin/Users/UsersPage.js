@@ -4,7 +4,7 @@
 /* eslint-disable no-debugger */
 /* eslint-disable react/prop-types */
 /* eslint-disable sort-keys */
-import React, { useState, useEffect, useRef } from 'react'
+import React, { useState } from 'react'
 import styled from 'styled-components'
 import { Icon, TextField as uiTextField, Action } from '@pubsweet/ui'
 import { CellMeasurerCache } from 'react-virtualized'
@@ -60,15 +60,44 @@ const cache = new CellMeasurerCache({
   minHeight: 40,
 })
 
+const initialValues = params => ({
+  id: params.organization,
+  input: {
+    skip: 0,
+    sort: { direction: 'asc', field: ['username'] },
+    take: 10,
+    search: {
+      criteria: [
+        {
+          field: 'document',
+          operator: { fullSearch: params.searchValue },
+        },
+      ],
+    },
+  },
+})
+
+const Search = ({ setSearchValue, searchValue }) => (
+  <TextField
+    key="searh"
+    onChange={event => {
+      setSearchValue(event.target.value)
+    }}
+    placeholder="search"
+    value={searchValue}
+  />
+)
+
 const UsersPage = props => {
   const { organization } = props.match.params
   const [searchValue, setSearchValue] = useState('')
-  const [organisationId, changeFilterValue] = useState(organization)
   const [rowModal, setRowModal] = useState()
 
-  const { loading, data } = useQuery(query.GET_ORGANISATION, {
+  const variables = initialValues({ organization, searchValue })
+
+  const { loading, data } = useQuery(query.GET_ORGANISATION_USERS, {
     notifyOnNetworkStatusChange: true,
-    variables: { id: organisationId },
+    variables,
   })
 
   const teams =
@@ -152,81 +181,66 @@ const UsersPage = props => {
   useMenu({
     pushItemsRight: 1,
     page: [
-      <Action active to={`/admin/users/${organisationId}`}>
+      <Action active to={`/admin/users/${organization}`}>
         Users
       </Action>,
     ],
   })
 
-  if (loading) return null
   return (
     <>
       <SecondaryMenu
         navLinkComponents={[
           <OrganizationFilter
-            changeFilterValue={changeFilterValue}
-            organisationId={organisationId}
+            changeFilterValue={organisationId => {
+              props.history.push(`/admin/users/${organisationId}`)
+            }}
+            organisationId={organization}
           />,
         ]}
         navLinkComponentsRight={[
-          <SearchMenu
-            triggerSearch={value => {
-              setSearchValue(value)
-            }}
-          />,
+          <Search searchValue={searchValue} setSearchValue={setSearchValue} />,
         ]}
       />
       <Root>
-        <TableWithToolbar
-          toolBarProps={{
-            organisationId,
-            teams,
-          }}
-          tools={[UpdateTeamsBulk, UpdateUsersBulk]}
-        >
-          {({ checkboxColumn }) => (
-            <Table
-              columns={[checkboxColumn].concat(columns)}
-              deferredMeasurementCache={cache}
-              key="usersPage"
-              noDataMessage="No users found"
-              onColumnClick={props => {
-                if (props.dataKey === 'id') props.event.stopPropagation()
-              }}
-              onRowClick={({ rowData, index, data }) => {
-                setRowModal(
-                  Object.assign(
-                    {
-                      index,
-                      data,
-                    },
-                    rowData,
-                  ),
-                )
-              }}
-              perPage={10}
-              query={query.GET_ORGANISATION_USERS}
-              target="getOrganisation.users"
-              variables={{
-                id: organisationId,
-                input: {
-                  skip: 0,
-                  sort: { direction: 'asc', field: ['username'] },
-                  take: 10,
-                  search: {
-                    criteria: [
+        {!loading && (
+          <TableWithToolbar
+            toolBarProps={{
+              organisationId: organization,
+              teams,
+            }}
+            tools={[UpdateTeamsBulk, UpdateUsersBulk]}
+          >
+            {({ checkboxColumn, selectedRows, setSelectedRows }) => (
+              <Table
+                columns={[checkboxColumn].concat(columns)}
+                dataTable={data}
+                deferredMeasurementCache={cache}
+                key="usersPage"
+                noDataMessage="No users found"
+                onColumnClick={props => {
+                  if (props.dataKey === 'id') props.event.stopPropagation()
+                }}
+                onRowClick={({ rowData, index, data }) => {
+                  setRowModal(
+                    Object.assign(
                       {
-                        field: 'document',
-                        operator: { fullSearch: searchValue },
+                        index,
+                        data,
                       },
-                    ],
-                  },
-                },
-              }}
-            />
-          )}
-        </TableWithToolbar>
-        {console.log('test', rowModal)}
+                      rowData,
+                    ),
+                  )
+                }}
+                query={query.GET_ORGANISATION_USERS}
+                selectedRows={selectedRows}
+                setSelectedRows={setSelectedRows}
+                target="getOrganisation.users"
+                variables={variables}
+              />
+            )}
+          </TableWithToolbar>
+        )}
         {rowModal ? (
           <UsersModal
             editMode

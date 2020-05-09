@@ -49,7 +49,10 @@ const getOrganisation = async (_, args, ctx) => {
   const { id, input } = args
   const service = new OrganisationService({ id })
   const teams = await service.getTeams()
-  let users = {}
+  let users = {
+    metadata: { skip: 0, take: 10, total: 0 },
+    results: [],
+  }
   if (input) {
     users = await service.getUsers(input)
     const teamMemberService = new TeamMemberService()
