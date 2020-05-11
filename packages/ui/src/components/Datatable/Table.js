@@ -173,9 +173,6 @@ const Table = ({
       },
     })
   }
-
-  console.log('Table')
-
   return (
     <Root>
       {infinityScroll && (
