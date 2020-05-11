@@ -161,7 +161,7 @@ const Basic = ({
                 <ErrorMessage name="isAdmin" component={ErrorText} />
               )}
               {values.allTeams
-                .filter(team => team.role !== 'adminOrganisation')
+                .filter(team => team.role === 'editor')
                 .map(item => (
                   <UiField
                     team={item}

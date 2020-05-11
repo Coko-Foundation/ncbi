@@ -31,19 +31,19 @@ export default ({
 
   const options = []
   // remove the first item as it is Organisation Admin
-  teams.forEach((item, i) => {
-    i > 0
-      ? options.push({
-          title: item.name,
-          value: item.id,
-          onClick: () => {
-            setTeamId(item.role)
-            setRoleName(item.name)
-            setIsOpen(true)
-          },
-        })
-      : null
-  })
+  teams
+    .filter(team => team.role === 'editor')
+    .forEach((item, i) => {
+      options.push({
+        title: item.name,
+        value: item.id,
+        onClick: () => {
+          setTeamId(item.role)
+          setRoleName(item.name)
+          setIsOpen(true)
+        },
+      })
+    })
 
   return (
     <>

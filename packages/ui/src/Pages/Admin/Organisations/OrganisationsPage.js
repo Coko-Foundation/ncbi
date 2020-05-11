@@ -95,7 +95,7 @@ const OrganisationsPage = props => {
               onColumnClick={props => {
                 if (props.dataKey === 'id') props.event.stopPropagation()
               }}
-              onRowClick={({ rowData, event, index }) =>
+              onRowClick={({ rowData }) =>
                 props.history.push(`/admin/organization/${rowData.id}`)
               }
               query={query.GET_ORGANISATIONS}
