@@ -150,7 +150,7 @@ const UsersPage = props => {
       dynamicHeight: true,
       dataKey: 'teams',
       disableSort: true,
-      label: 'Roles',
+      label: 'Organization Roles',
     },
     {
       cellRenderer: () => ({ cellData, rowData }) => {
