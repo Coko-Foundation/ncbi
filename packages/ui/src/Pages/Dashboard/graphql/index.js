@@ -27,7 +27,7 @@ const GET_BOOK = gql`
 `
 
 const GET_BOOKS = gql`
-  query($input: SearchModelInput) {
+  query getBooks($input: SearchModelInput) {
     getBooks(input: $input) {
       metadata {
         total

@@ -1,3 +1,4 @@
+/* eslint-disable no-shadow */
 /* eslint-disable no-unused-vars */
 /* eslint-disable no-debugger */
 /* eslint-disable react/prop-types */
@@ -45,7 +46,7 @@ const SearchMenu = ({ triggerSearch }) => {
   )
 }
 
-const DashboardPage = () => {
+const DashboardPage = props => {
   const [searchValue, setSearchValue] = useState('')
   const [uuidTable, refetchData] = useState(uuidv4())
 
@@ -85,7 +86,7 @@ const DashboardPage = () => {
   return (
     <Root>
       <TableWithToolbar pushRightAfter={1} tools={[DeleteBulk]}>
-        {({ checkboxColumn, uuid }) => (
+        {({ checkboxColumn, uuid, selectedRows, setSelectedRows }) => (
           <Table
             columns={[checkboxColumn].concat(columns)}
             key={`refetch-data-${uuid}-${uuidTable}`}
@@ -94,9 +95,11 @@ const DashboardPage = () => {
               if (props.dataKey === 'id') props.event.stopPropagation()
             }}
             onRowClick={({ rowData, event, index }) =>
-              document.location.replace(`/bookmanager/${rowData.id}`)
+              props.history.push(`/bookmanager/${rowData.id}`)
             }
             query={query.GET_BOOKS}
+            selectedRows={selectedRows}
+            setSelectedRows={setSelectedRows}
             target="getBooks"
             variables={{
               input: {

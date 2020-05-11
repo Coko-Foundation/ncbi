@@ -57,8 +57,6 @@ const OrganizationFilter = ({
         isMulti={props.isMulti}
         name="search"
         onChange={selected => {
-          console.log(selected)
-
           if (selected) {
             return changeFilterValue(selected.value)
           }

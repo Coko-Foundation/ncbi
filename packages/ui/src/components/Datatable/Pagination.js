@@ -68,7 +68,12 @@ class Pagination extends Component {
   constructor(props) {
     super(props)
 
-    const { totalRecords = null, pageLimit = 30, pageNeighbours = 0 } = props
+    const {
+      totalRecords = null,
+      pageLimit = 30,
+      pageNeighbours = 0,
+      currentPage = 1,
+    } = props
 
     this.pageLimit = typeof pageLimit === 'number' ? pageLimit : 30
     this.totalRecords = typeof totalRecords === 'number' ? totalRecords : 0
@@ -80,24 +85,48 @@ class Pagination extends Component {
 
     this.totalPages = Math.ceil(this.totalRecords / this.pageLimit)
 
-    this.state = { currentPage: 1 }
+    this.state = {
+      currentPage,
+      totalPages: this.totalPages,
+      totalRecords: this.totalRecords,
+    }
   }
 
   componentDidMount() {
-    const currentPage = Math.max(0, Math.min(1, this.totalPages))
+    const currentPage =
+      this.props.currentPage || Math.max(0, Math.min(1, this.totalPages))
     this.setState({ currentPage })
+  }
+
+  componentWillReceiveProps(nextProps) {
+    if (nextProps.totalRecords !== this.props.totalRecords) {
+      // Perform some operation
+      this.setState({
+        totalPages: Math.ceil(nextProps.totalRecords / this.pageLimit),
+        totalRecords: nextProps.totalRecords,
+      })
+    }
+
+    if (nextProps.currentPage !== this.props.currentPage) {
+      console.log(nextProps.currentPage)
+      // Perform some operation
+      this.setState({
+        currentPage: nextProps.currentPage,
+      })
+    }
   }
 
   gotoPage = page => {
     const { onPageChanged = f => f } = this.props
 
-    const currentPage = Math.max(0, Math.min(page, this.totalPages))
+    const currentPage = Math.max(0, Math.min(page, this.state.totalPages))
 
+    console.log(currentPage, 'gotoPage')
     const paginationData = {
       currentPage,
       pageLimit: this.pageLimit,
-      totalPages: this.totalPages,
-      totalRecords: this.totalRecords,
+      totalPages: this.state.totalPages,
+      totalRecords: this.state.totalRecords,
     }
 
     this.setState({ currentPage }, () => onPageChanged(paginationData))
@@ -120,9 +149,8 @@ class Pagination extends Component {
 
   fetchPageNumbers = () => {
     const {
-      totalPages,
       pageNeighbours,
-      state: { currentPage },
+      state: { currentPage, totalPages },
     } = this
 
     const totalNumbers = this.pageNeighbours * 2 + 3
@@ -166,9 +194,9 @@ class Pagination extends Component {
   }
 
   render() {
-    if (!this.totalRecords) return null
+    if (!this.state.totalRecords) return null
 
-    if (this.totalPages === 1) return null
+    if (this.state.totalPages === 1) return null
 
     const { currentPage } = this.state
     const pages = this.fetchPageNumbers()

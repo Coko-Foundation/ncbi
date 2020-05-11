@@ -1,9 +1,6 @@
 /* eslint-disable no-shadow */
 /* eslint-disable no-param-reassign */
 /* eslint-disable no-return-await */
-
-const omitBy = require('lodash/omit')
-const isNull = require('lodash/isNull')
 const { BookCreateService, SearchService } = require('ncbi-data-services')
 const { model: Book } = require('ncbi-data-model/src/book')
 
