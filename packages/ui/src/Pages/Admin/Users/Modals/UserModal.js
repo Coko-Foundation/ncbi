@@ -87,7 +87,21 @@ export default ({ editMode, rowData, setRowData, teams }) => {
           <ModalHeader hideModal={() => closeModal()}>
             {editMode ? 'Edit User ' : 'Add User'}
           </ModalHeader>
-          <ModalMenu current="current user" next={nextProp} prev={prevProp} />
+          <ModalMenu
+            current={userForm.data[userForm.index].givenName}
+            next={nextProp}
+            nextUser={
+              userForm.index + 1 < userForm.data.length
+                ? userForm.data[userForm.index + 1].givenName
+                : ''
+            }
+            prev={prevProp}
+            prevUser={
+              userForm.index - 1 >= 0
+                ? userForm.data[userForm.index - 1].givenName
+                : ''
+            }
+          />
           <ModalBody>
             <UserForm
               formikFormRef={modalRef}

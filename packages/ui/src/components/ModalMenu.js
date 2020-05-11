@@ -34,13 +34,13 @@ const Right = styled.div`
   cursor: pointer;
 `
 
-const ModalMenu = ({ prev, current, next }) => (
+const ModalMenu = ({ prev, prevUser, current, next, nextUser }) => (
   <UiModalMenu>
     <Part align="left">
       {prev ? (
         <Center onClick={prev}>
           <Icon>chevron-left</Icon>
-          <strong>Prev</strong>
+          <span>Previous: {prevUser}</span>
         </Center>
       ) : (
         ''
@@ -50,7 +50,7 @@ const ModalMenu = ({ prev, current, next }) => (
     <Part align="right">
       {next ? (
         <Right onClick={next}>
-          <strong>Next</strong>
+          <span>Next: {nextUser}</span>
           <Icon>chevron-right</Icon>
         </Right>
       ) : (
