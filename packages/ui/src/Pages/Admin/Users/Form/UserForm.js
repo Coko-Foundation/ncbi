@@ -139,7 +139,7 @@ const Basic = ({
           </Column>
           {initialVerified() ? (
             <Column>
-              <label htmlFor="teams.status">Organization membership</label>
+              <label htmlFor="teams.status">Organization Membership</label>
               <UiField name="teams.status" component={ToggleStatus} />
 
               <label htmlFor="team">Organization Roles</label>
