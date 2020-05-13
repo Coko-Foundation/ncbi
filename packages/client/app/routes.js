@@ -18,7 +18,11 @@ const routes = (
     <Switch>
       <Route component={Signup} exact path="/signup" />
       <Route component={Login} path="/login" />
-      <PrivateRoute component={() => <DashboardPage />} exact path="/" />
+      <PrivateRoute
+        component={props => <DashboardPage {...props} />}
+        exact
+        path="/"
+      />
       <PrivateRoute
         component={props => <UsersPage {...props} />}
         path="/admin/users/:organization"
