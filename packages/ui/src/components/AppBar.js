@@ -83,16 +83,18 @@ const AppBar = ({
 
   return (
     <Root className={className}>
-      <BackIcon
-        title="Go back"
-        onClick={() =>
-          history.location.pathname !== '/' ? history.goBack() : null
-        }
-      >
-        {history.location.pathname !== '/' ? (
-          <Icon color={colorPrimary}>chevron-left</Icon>
-        ) : null}
-      </BackIcon>
+      {user && (
+        <BackIcon
+          onClick={() =>
+            history.location.pathname !== '/' ? history.goBack() : null
+          }
+          title="Go back"
+        >
+          {history.location.pathname !== '/' ? (
+            <Icon color={colorPrimary}>chevron-left</Icon>
+          ) : null}
+        </BackIcon>
+      )}
       {brand && (
         <Logo>
           <LogoLink to={brandLink}>{brand}</LogoLink>
