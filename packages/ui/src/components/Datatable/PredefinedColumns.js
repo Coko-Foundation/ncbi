@@ -13,7 +13,11 @@ const CheckboxHead = styled.div`
 `
 
 const headerRendererCheck = (loadedData, columnProps) => () => {
-  const check = loadedData.every(item => item.checked === true)
+  console.log(loadedData)
+  const check =
+    loadedData.length > 0
+      ? loadedData.every(item => item.checked === true)
+      : false
   return (
     <CheckboxHead>
       <Checkbox
