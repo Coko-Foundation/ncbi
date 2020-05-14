@@ -1,5 +1,6 @@
 type Book {
   id: ID!
+  abstract: String
   updated: DateTime
   #collections: [Collections!]
   #divisions: [Division]!
@@ -14,7 +15,23 @@ type Book {
 }
 
 type MetadataBook {
-  issbn: String
+  author: [MetadataBookUser]
+  bookId: String
+  editor: [MetadataBookUser]
+  language: String
+  pub_date: DateTime
+  pub_loc: String
+  pub_name: String
+}
+
+type MetadataBookUser {
+  surname: String
+  givenName: String
+  suffix: String
+  role: String
+  email: String
+  degrees: String
+  affiliation: String
 }
 
 type SettingsBook {
@@ -41,18 +58,43 @@ input CreateBookInput {
   title: String!
   workflow: String!
   organisationId: ID!
+  metadata: MetadataBookInput
   settings: SettingsBookInput
   files: BookFileInput
+}
+
+input UpdateInput {
+  title: String!
+  edition: String
+  abstract: String
+  metadata: MetadataBookInput
+  settings: SettingsBookInput
+}
+
+input MetadataBookInput {
+  author: [MetadataBookUserInput]
+  bookId: String
+  editor: [MetadataBookUserInput]
+  language: String
+  pub_date: DateTime
+  pub_loc: String
+  pub_name: String
+}
+
+input MetadataBookUserInput {
+  surname: String
+  givenName: String
+  suffix: String
+  role: String
+  email: String
+  degrees: String
+  affiliation: String
 }
 
 type BookOutput {
   metadata: MetadataOutput!
   results: [Book!]
 }
-
-# input CheckAllBookInput {
-
-# }
 
 extend type Query {
   getBook(id: ID!): Book!
@@ -61,7 +103,7 @@ extend type Query {
 
 extend type Mutation {
   createBook(input: CreateBookInput!): Book!
-  # updateBook(id: ID!, title: String!): Book!
+  updateBook(id: ID!, input: UpdateInput): Book!
   deleteBook(id: [ID]): [ID]
   checkAllBook(action: Actions!): String!
 }

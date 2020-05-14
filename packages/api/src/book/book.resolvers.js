@@ -31,18 +31,15 @@ const getBook = async (_, args, ctx) => {
   return Object.assign({}, book)
 }
 
-// const updateBook = async (_, { input }, ctx) => {
-//   const updatedBook = await Promise.all(
-//     input.map(async book => {
-//       const updateBook = await Book.query().findById(book.id)
-//       Object.assign(updateBook, book)
-//       await new Book(omitBy(updateBook, isNull)).saveGraph()
-//       return book.id
-//     }),
-//   )
+const updateBook = async (_, { id, input }, ctx) => {
+  const book = await Book.query()
+    .patch(input)
+    .where('id', '=', id)
+    .returning('*')
+    .debug()
 
-//   return await Book.query().whereIn('id', updatedBook)
-// }
+  return book[0]
+}
 
 const deleteBook = async (_, { id }, ctx) => {
   await Book.relatedQuery('divisions')
@@ -79,7 +76,7 @@ module.exports = {
     checkAllBook,
     createBook,
     deleteBook,
-    // updateBook,
+    updateBook,
   },
   Query: {
     getBook,

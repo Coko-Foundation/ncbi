@@ -39,6 +39,12 @@ class Book extends BaseModel {
   static get schema() {
     return {
       properties: {
+        abstract: {
+          type: ['string', 'null'],
+        },
+        agreement: {
+          type: ['boolean', false],
+        },
         collections: {
           default: [],
           items: {
@@ -63,7 +69,94 @@ class Book extends BaseModel {
           type: ['string', 'null'],
         },
         metadata: {
-          default: {},
+          default: {
+            author: [],
+            bookId: '',
+            editor: [],
+            language: 'en',
+            pub_date: '0000-00-00 00:00:00Z',
+            pub_loc: '',
+            pub_name: '',
+          },
+          properties: {
+            author: {
+              default: [],
+              items: {
+                properties: {
+                  affiliation: {
+                    type: ['string', ''],
+                  },
+                  degrees: {
+                    type: ['string', ''],
+                  },
+                  email: {
+                    type: ['string', ''],
+                  },
+                  givenName: {
+                    type: ['string', ''],
+                  },
+                  role: {
+                    type: ['string', ''],
+                  },
+                  suffix: {
+                    type: ['string', ''],
+                  },
+                  surname: {
+                    type: ['string', ''],
+                  },
+                },
+                type: ['object'],
+              },
+              type: 'array',
+            },
+            bookId: {
+              type: ['string', ''],
+            },
+            editor: {
+              default: [],
+              items: {
+                properties: {
+                  affiliation: {
+                    type: ['string', ''],
+                  },
+                  degrees: {
+                    type: ['string', ''],
+                  },
+                  email: {
+                    type: ['string', ''],
+                  },
+                  givenName: {
+                    type: ['string', ''],
+                  },
+                  role: {
+                    type: ['string', ''],
+                  },
+                  suffix: {
+                    type: ['string', ''],
+                  },
+                  surname: {
+                    type: ['string', ''],
+                  },
+                },
+                type: ['object'],
+              },
+              type: 'array',
+            },
+            language: {
+              type: ['string', 'en'],
+            },
+            pub_date: {
+              format: 'date-time',
+              type: ['string'],
+            },
+            pub_loc: {
+              type: ['string', ''],
+            },
+            pub_name: {
+              type: ['string', ''],
+            },
+            type: ['object'],
+          },
           type: ['object'],
         },
         organisationId: {

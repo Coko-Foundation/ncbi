@@ -11,13 +11,14 @@ create table books (
   file_id uuid references files,
   divisions jsonb,
   collections jsonb,
+  
   -- own
-  parent_book_id uuid,
   status text default 'progress',
+  agreement Boolean NOT NULL default false,
+  abstract text,
   title text,
-  workflow varchar(100),
-  edition varchar(100),
+  workflow text,
+  edition text,
   settings jsonb,
   metadata jsonb
-  
 );

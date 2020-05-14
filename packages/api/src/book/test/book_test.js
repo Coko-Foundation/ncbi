@@ -59,6 +59,16 @@ describe('Book GraphQL', () => {
     await dbCleaner()
   })
 
+  const createBookAndOrganization = async (orgInput, bookInput) => {
+    const organisation = await createOrganization(orgInput)
+    const book = await createBook({
+      ...bookInput,
+      organisationId: organisation.id,
+    })
+
+    return { book, organisation }
+  }
+
   const createOrganization = async input => {
     const { body } = await graphqlQuery(
       `mutation($input: CreateOrganisationInput!) {
@@ -154,7 +164,6 @@ describe('Book GraphQL', () => {
       email: 'org@test.org',
       name: 'testorg',
     }
-    const organisation = await createOrganization(input)
 
     const createInput = {
       settings: {
@@ -168,12 +177,12 @@ describe('Book GraphQL', () => {
       workflow: 'word',
     }
 
-    const body = await createBook({
-      ...createInput,
-      organisationId: organisation.id,
-    })
+    const { book, organisation } = await createBookAndOrganization(
+      input,
+      createInput,
+    )
 
-    expect(body).toMatchObject({
+    expect(book).toMatchObject({
       data: {
         createBook: Object.assign(
           {},
@@ -184,44 +193,118 @@ describe('Book GraphQL', () => {
     })
   })
 
-  // it('can update organisation ', async () => {
-  //   const { id } = await new Organisation({
-  //     email: 'Email',
-  //     name: 'Org',
-  //   }).save()
-  //   const input = [
-  //     {
-  //       email: 'OrgEmail',
-  //       id,
-  //       name: 'OrgName',
-  //     },
-  //   ]
-  //   const { body } = await graphqlQuery(
-  //     `mutation($input: [UpdateOrganisationInput]!) {
-  //       updateOrganisation(input: $input) {
-  //           id
-  //           name
-  //           email
-  //         }
-  //       }`,
-  //     {
-  //       input,
-  //     },
-  //   )
+  it('can update book ', async () => {
+    const input = {
+      email: 'org@test.org',
+      name: 'testorg',
+    }
 
-  //   expect(body).toEqual({
-  //     data: {
-  //       updateOrganisation: input,
-  //     },
-  //   })
-  // })
+    const createInput = {
+      metadata: {
+        language: 'fr',
+      },
+      settings: {
+        chapterIndependently: false,
+        completeBook: false,
+        eachChapter: true,
+        multiplePublishedVersions: true,
+        publishPdfDownload: false,
+      },
+      title: 'test book',
+      workflow: 'word',
+    }
+
+    const metadata = {
+      author: [
+        {
+          affiliation: 'String',
+          degrees: 'String',
+          email: 'String',
+          givenName: 'String',
+          role: 'String',
+          suffix: 'String',
+          surname: 'String',
+        },
+      ],
+      bookId: 'ncbik359',
+      editor: [],
+      language: 'en',
+      pub_date: '2020-04-15 11:57:53Z',
+      pub_loc: 'l',
+      pub_name: 'Z',
+    }
+
+    const { settings } = createInput
+
+    const updateFields = {
+      abstract: 'my abstract',
+      edition: '0',
+      metadata,
+      settings,
+      title: 'test book update',
+    }
+
+    const { book } = await createBookAndOrganization(input, createInput)
+    const { body } = await graphqlQuery(
+      `mutation ($id: ID!, $input: UpdateInput)
+        {
+          updateBook(id: $id, input: $input) {
+            id
+            title
+            abstract
+            edition
+            settings {
+              chapterIndependently
+              completeBook
+              eachChapter
+              multiplePublishedVersions
+              publishPdfDownload
+            }
+            metadata {
+              author {
+                affiliation
+                degrees
+                email
+                givenName
+                role
+                suffix
+                surname
+              }
+              bookId
+              editor {
+                affiliation
+                degrees
+                email
+                givenName
+                role
+                suffix
+                surname
+              }
+              language
+              pub_date
+              pub_loc
+              pub_name
+            }
+        }
+      }`,
+      {
+        id: book.data.createBook.id,
+        input: updateFields,
+      },
+    )
+
+    expect(body).toMatchObject({
+      data: {
+        updateBook: Object.assign({}, { metadata }, updateFields),
+      },
+    })
+  })
 
   it('can delete a book', async () => {
     const input = {
       email: 'org@test.org',
       name: 'testorg',
     }
-    const organisation = await createOrganization(input)
 
     const createInput = {
       settings: {
@@ -235,12 +318,10 @@ describe('Book GraphQL', () => {
       workflow: 'word',
     }
 
-    const {
-      data: { createBook: book },
-    } = await createBook({
-      ...createInput,
-      organisationId: organisation.id,
-    })
+    const { book, organisation } = await createBookAndOrganization(
+      input,
+      createInput,
+    )
 
     const {
       data: { createBook: book1 },
@@ -254,79 +335,12 @@ describe('Book GraphQL', () => {
       `mutation($id: [ID]) {
           deleteBook(id: $id)
         }`,
-      { id: [book1.id, book.id] },
+      { id: [book1.id, book.data.createBook.id] },
       token,
     )
 
     expect(body).toEqual({
-      data: { deleteBook: [book1.id, book.id] },
+      data: { deleteBook: [book1.id, book.data.createBook.id] },
     })
   })
-
-  // it('can get organisation and users Teams', async () => {
-  //   const { id } = await new Organisation({
-  //     email: 'test@test.com',
-  //     name: 'Test',
-  //   }).save()
-  //   const otherUser = await new User(fixtures.otherUser).save()
-  //   const otherUser1 = await new User(fixtures.otherUser1).save()
-
-  //   const members = [
-  //     { status: 'unverified', user: { id: otherUser1.id } },
-  //     { status: 'enabled', user: { id: otherUser.id } },
-  //   ]
-
-  //   await new Organisation({ name: 'other Test' }).save()
-
-  //   await Team.query().upsertGraphAndFetch(
-  //     {
-  //       members,
-  //       name: 'Organisation Admin',
-  //       objectId: id,
-  //       objectType: 'Organisation',
-  //       role: 'OrganisationAdmin',
-  //     },
-  //     {
-  //       relate: true,
-  //       unrelate: true,
-  //     },
-  //   )
-
-  //   const { body } = await graphqlQuery(
-  //     `query ($id: ID!, $input: SearchModelInput)
-  //       {
-  //         getOrganisation (id: $id, input: $input) {
-  //           id
-  //           name
-  //           email
-  //           teams {
-  //             id
-  //             role
-  //           }
-  //           users {
-  //             metadata {
-  //               total
-  //               skip
-  //               take
-  //             }
-  //             results {
-  //               id
-
-  //             }
-  //           }
-  //       }
-  //     }`,
-  //     {
-  //       id,
-  //       input: {
-  //         skip: 0,
-  //         take: 10,
-  //       },
-  //     },
-  //   )
-
-  //   console.log(body)
-
-  //   expect(body.data.getOrganisation.users.metadata.total).toBe('2')
-  // })
 })
