@@ -55,14 +55,15 @@ const StyledModal = styled(Modal)`
   overflow: auto;
 `
 
-export default ({ refetchData }) => {
+export default ({ refetchData, book }) => {
   const [modalIsOpen, setIsOpen] = useState(false)
   const modalRef = useRef(null)
-  const [createBook] = useMutation(query.CREATE_BOOK, {
+  const [updateBookMetadata] = useMutation(query.UPDATE_BOOK, {
     onCompleted: () => {
       refetchData(uuidv4())
     },
   })
+  console.log('-----', book)
 
   return (
     <>
@@ -79,18 +80,18 @@ export default ({ refetchData }) => {
       <StyledModal isOpen={modalIsOpen}>
         <CreateModal width="90%">
           <ModalHeader hideModal={() => setIsOpen(false)}>
-            Book Metadata: Book title
+            Book Metadata:
           </ModalHeader>
           <ModalBody>
             <FormBookMetadata formikFormRef={modalRef} />
           </ModalBody>
           <ModalFooter>
             <Button
-              data-test-id="save-new-book"
+              data-test-id="save-book-metadata"
               onClick={async () => {
                 const data = await modalRef.current.triggerSave()
                 if (data) {
-                  createBook({ variables: { input: data } })
+                  updateBookMetadata({ variables: { input: data } })
                   setIsOpen(false)
                 }
               }}
@@ -100,7 +101,7 @@ export default ({ refetchData }) => {
             </Button>
 
             <Button
-              data-test-id="cancel-new-book"
+              data-test-id="cancel-book-metadata"
               onClick={() => setIsOpen(false)}
             >
               Cancel

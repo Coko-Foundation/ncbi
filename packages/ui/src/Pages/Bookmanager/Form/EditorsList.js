@@ -185,5 +185,3 @@ const EditorsList = ({ errors, ...props }) => {
 }
 
 export default EditorsList
-
-export default EditorsList

@@ -1,5 +1,5 @@
 /* eslint-disable react/prop-types */
-import React, { useState } from 'react'
+import React, { useState, useEffect } from 'react'
 import styled from 'styled-components'
 import { useQuery } from '@apollo/react-hooks'
 import { v4 as uuidv4 } from 'uuid'
@@ -16,16 +16,19 @@ const Root = styled.div`
 const BookManagerPage = props => {
   const { bookId } = props.match.params
   const [uuidTable, refetchData] = useState(uuidv4())
+  const [book, setBook] = useState({})
 
-  // eslint-disable-next-line no-unused-vars
-  const { loading, data, refetch } = useQuery(query.GET_BOOK, {
+  const { loading, data } = useQuery(query.GET_BOOK, {
     notifyOnNetworkStatusChange: true,
     variables: { id: bookId },
+    onCompleted: bookdata => {
+      setBook(bookdata.getBook)
+    },
   })
 
   useMenu({
     pushRightAfter: 1,
-    page: [<BookMetadata refetchData={refetchData} />],
+    page: [<BookMetadata book={bookId} refetchData={refetchData} />],
   })
 
   return (

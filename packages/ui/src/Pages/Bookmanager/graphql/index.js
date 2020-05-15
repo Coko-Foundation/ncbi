@@ -1,27 +1,88 @@
 /* eslint-disable sort-keys */
 import gql from 'graphql-tag'
 
-const CREATE_BOOK = gql`
-  mutation($input: CreateBookInput!) {
-    createBook(input: $input) {
-      id
-      organisation {
-        id
-        name
-      }
-      updated
-      title
-      workflow
-      status
-    }
-  }
-`
-
 const GET_BOOK = gql`
   query($id: ID!) {
     getBook(id: $id) {
       id
       title
+      abstract
+      edition
+      settings {
+        chapterIndependently
+        completeBook
+        eachChapter
+        multiplePublishedVersions
+        publishPdfDownload
+      }
+      metadata {
+        author {
+          affiliation
+          degrees
+          email
+          givenName
+          role
+          suffix
+          surname
+        }
+        bookId
+        editor {
+          affiliation
+          degrees
+          email
+          givenName
+          role
+          suffix
+          surname
+        }
+        language
+        pub_date
+        pub_loc
+        pub_name
+      }
+    }
+  }
+`
+
+const UPDATE_BOOK = gql`
+  mutation($id: ID!, $input: UpdateInput) {
+    updateBook(id: $id, input: $input) {
+      id
+      title
+      abstract
+      edition
+      settings {
+        chapterIndependently
+        completeBook
+        eachChapter
+        multiplePublishedVersions
+        publishPdfDownload
+      }
+      metadata {
+        author {
+          affiliation
+          degrees
+          email
+          givenName
+          role
+          suffix
+          surname
+        }
+        bookId
+        editor {
+          affiliation
+          degrees
+          email
+          givenName
+          role
+          suffix
+          surname
+        }
+        language
+        pub_date
+        pub_loc
+        pub_name
+      }
     }
   }
 `
@@ -58,7 +119,7 @@ const CHECKALL_BOOK = gql`
 `
 
 export default {
-  CREATE_BOOK,
+  UPDATE_BOOK,
   GET_BOOK,
   GET_BOOKS,
   DELETE_BOOKS,
