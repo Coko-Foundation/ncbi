@@ -5,23 +5,24 @@ import cokoTheme from '@pubsweet/coko-theme'
 import { th } from '@pubsweet/ui-toolkit'
 
 const activeTab = css`
-  background: ${th('colorPrimary')};
-  color: ${th('colorTextReverse')};
-
-  :hover {
-    background: ${th('colorPrimary')};
-  }
+  border: 1px solid ${th('colorPrimary')};
+  border-bottom: none;
+  background: #fff;
+  font-weight: bold;
 `
-
+const Tabs = css`
+  border-bottom: 1px solid ${th('colorPrimary')};
+  background: red;
+  ${cokoTheme.cssOverrides.ui.Tabs};
+`
 const Tab = css`
-  border-color: ${th('colorPrimary')};
-  border-right: 0;
-  border-top: 0;
-  border-width: ${th('borderWidth')};
+  border-left: none;
+  border: none;
+  background: #eee;
+  margin: 5px;
   color: ${th('colorText')};
   cursor: pointer;
   transition: all 0.1s ease-in;
-  user-select: none;
 
   /* stylelint-disable-next-line order/properties-alphabetical-order, order/order */
   ${props => props.active && activeTab}
@@ -30,8 +31,6 @@ const Tab = css`
 `
 
 const Button = css`
-  color: red;
-  background: red;
   /* stylelint-disable-next-line order/properties-alphabetical-order */
   cursor: pointer;
   line-height: calc(${th('gridUnit')} * 3);
@@ -43,13 +42,13 @@ const Options = css`
   bottom: 45px;
   left: 0;
   right: 0;
-  background: red;
 `
 
 const edits = {
   cssOverrides: {
     ui: {
       Button,
+      Tabs,
       Tab,
       Menu: {
         Options,

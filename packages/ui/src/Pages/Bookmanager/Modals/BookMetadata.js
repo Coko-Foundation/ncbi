@@ -1,0 +1,113 @@
+/* eslint-disable no-debugger */
+/* eslint-disable prettier/prettier */
+/* eslint-disable react/prop-types */
+import React, { useState, useRef } from 'react'
+import { useMutation } from '@apollo/react-hooks'
+import styled from 'styled-components'
+import { v4 as uuidv4 } from 'uuid'
+import Modal from 'react-modal'
+import { Button } from '@pubsweet/ui'
+import { th } from '@pubsweet/ui-toolkit'
+
+import {
+  Modal as CreateModal,
+  ModalBody,
+  ModalFooter,
+  ModalHeader,
+} from '../../../components'
+import { FormBookMetadata } from '../Form'
+
+import query from '../graphql'
+
+Modal.setAppElement('#root')
+Modal.defaultStyles.overlay.backgroundColor = 'rgba(0,0,0,0.8)'
+
+const NewButton = styled(Button)`
+  color: ${th('colorPrimary')};
+  border: ${th('borderWidth')} ${th('borderStyle')} ${th('colorPrimary')};
+  border-radius: ${th('borderRadius')};
+
+  background: white;
+  margin: 0;
+  padding-top: 0;
+  padding-bottom: 0;
+  height: 35px;
+
+  &:hover {
+    background: transparent;
+  }
+  &:focus {
+    background: transparent;
+  }
+`
+
+const StyledModal = styled(Modal)`
+  > div {
+    width: 100%;
+  }
+
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  -webkit-transform: translate(-50%, -50%);
+  transform: translate(-50%, -50%);
+  max-height: 90%;
+  overflow: auto;
+`
+
+export default ({ refetchData }) => {
+  const [modalIsOpen, setIsOpen] = useState(false)
+  const modalRef = useRef(null)
+  const [createBook] = useMutation(query.CREATE_BOOK, {
+    onCompleted: () => {
+      refetchData(uuidv4())
+    },
+  })
+
+  return (
+    <>
+      <NewButton
+        dataTestId="book-metadata"
+        onClick={e => {
+          setIsOpen(true)
+        }}
+        primary
+        size="small"
+      >
+        Metadata
+      </NewButton>
+      <StyledModal isOpen={modalIsOpen}>
+        <CreateModal width="90%">
+          <ModalHeader hideModal={() => setIsOpen(false)}>
+            Book Metadata: Book title
+          </ModalHeader>
+          <ModalBody>
+            <FormBookMetadata formikFormRef={modalRef} />
+          </ModalBody>
+          <ModalFooter>
+            <Button
+              data-test-id="save-new-book"
+              onClick={async () => {
+                const data = await modalRef.current.triggerSave()
+                if (data) {
+                  createBook({ variables: { input: data } })
+                  setIsOpen(false)
+                }
+              }}
+              primary
+            >
+              Save
+            </Button>
+
+            <Button
+              data-test-id="cancel-new-book"
+              onClick={() => setIsOpen(false)}
+            >
+              Cancel
+            </Button>
+          </ModalFooter>
+        </CreateModal>
+      </StyledModal>
+    </>
+  )
+}
