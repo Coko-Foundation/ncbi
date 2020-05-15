@@ -35,6 +35,35 @@ class OrganisationCreateService {
     return organisation
   }
 
+  /* Factory Create Organisation Services with Members */
+  /* TODO: merge this with the above */
+  static async createWithMembers(data, members) {
+    const service = new OrganisationCreateService(data)
+    const organisation = await service.save()
+
+    const teams = Object.keys(config.authsome.teams)
+    await Promise.all(
+      teams.map(async team => {
+        const tm = await Team.query().upsertGraphAndFetch(
+          {
+            members,
+            name: config.authsome.teams[team].name,
+            objectId: organisation.id,
+            objectType: 'Organisation',
+            role: team,
+          },
+          {
+            relate: true,
+            unrelate: true,
+          },
+        )
+        return tm
+      }),
+    )
+
+    return organisation
+  }
+
   // static async createWithTeamsAndUsers({ users, ...data }) {
   //   /* Create Organisation */
   //   const organisation = await OrganisationCreateService.create(data)

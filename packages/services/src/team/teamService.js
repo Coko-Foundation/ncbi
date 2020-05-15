@@ -28,6 +28,26 @@ class TeamService {
 
     return teamService
   }
+
+  static async create(modelService) {
+    const { model } = modelService
+    const teams = Object.keys(modelService.defaultTeams)
+    await Promise.all(
+      teams.map(async team => {
+        const tm = await Team.query().upsertGraphAndFetch({
+          name: modelService.defaultTeams[team].name,
+          objectId: model.id,
+          objectType: model.type,
+          role: team,
+        })
+        return tm
+      }),
+    )
+
+    const teamService = Promise.all(teams.map(team => new TeamService(team)))
+
+    return teamService
+  }
 }
 
 module.exports = TeamService

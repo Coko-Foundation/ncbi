@@ -29,7 +29,7 @@ const fixtures = {
   },
 }
 
-describe('Users queries for NCBI', () => {
+describe.skip('Users queries for NCBI', () => {
   let token
   let user
   let server

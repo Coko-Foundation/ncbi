@@ -1,3 +1,4 @@
+/* eslint-disable no-throw-literal */
 /* eslint-disable no-param-reassign */
 /* eslint-disable no-return-await */
 const { model: Organisation } = require('ncbi-data-model/src/organisation')
@@ -33,14 +34,18 @@ class OrganisationService {
       },
     ]
 
-    searchOptions.filter = [
-      {
-        whereIn: [
-          'team_id',
-          [this.teams.find(team => team.role === 'user').id],
-        ],
-      },
-    ]
+    try {
+      searchOptions.filter = [
+        {
+          whereIn: [
+            'team_id',
+            [this.teams.find(team => team.role === 'user').id],
+          ],
+        },
+      ]
+    } catch (error) {
+      throw 'There is no Role user for that Organization'
+    }
 
     if (
       searchOptions.search &&

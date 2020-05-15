@@ -1,7 +1,11 @@
 /* eslint-disable no-shadow */
 /* eslint-disable no-param-reassign */
 /* eslint-disable no-return-await */
-const { BookCreateService, SearchService } = require('ncbi-data-services')
+const {
+  BookCreateService,
+  SearchService,
+  TeamService,
+} = require('ncbi-data-services')
 const { model: Book } = require('ncbi-data-model/src/book')
 
 const getBooks = async (_, args, ctx) => {
@@ -16,11 +20,14 @@ const getBooks = async (_, args, ctx) => {
 }
 
 const createBook = async (_, { input }, ctx) => {
-  const book = await BookCreateService.create({
+  // create book
+  const bookService = await BookCreateService.create({
     ...input,
   })
 
-  return book
+  // create teams for that book
+  await TeamService.create(bookService)
+  return bookService.model
 }
 
 const getBook = async (_, args, ctx) => {
