@@ -74,7 +74,7 @@ const TextFieldComponent = ({ field, form, ...props }) => (
 const AuthorsList = ({ values, errors }) => {
   // eslint-disable-next-line no-unused-expressions
   values.metadata.author.length < 1
-    ? values.metadata.author.push({ name: '' })
+    ? values.metadata.author.push({ surname: '' })
     : null
   return (
     <ContentRoot>
@@ -111,21 +111,21 @@ const AuthorsList = ({ values, errors }) => {
                     <TableHeader width="15%">
                       <UiTableField
                         component={TextFieldComponent}
-                        name={`author[${index}].surname`}
+                        name={`metadata.author[${index}].surname`}
                         placeholder="Surname"
                       />
                     </TableHeader>
                     <TableHeader width="15%">
                       <UiTableField
                         component={TextFieldComponent}
-                        name={`author[${index}].givenname`}
+                        name={`metadata.author[${index}].givenName`}
                         placeholder="Given name"
                       />
                     </TableHeader>
                     <TableHeader width="15%">
                       <UiTableField
                         component={TextFieldComponent}
-                        name={`author[${index}].suffix`}
+                        name={`metadata.author[${index}].suffix`}
                         placeholder="Suffix"
                       />
                     </TableHeader>
@@ -133,28 +133,28 @@ const AuthorsList = ({ values, errors }) => {
                     <TableHeader width="10%">
                       <UiTableField
                         component={TextFieldComponent}
-                        name={`author[${index}].degrees`}
+                        name={`metadata.author[${index}].degrees`}
                         placeholder="Degrees"
                       />
                     </TableHeader>
                     <TableHeader width="15%">
                       <UiTableField
                         component={TextFieldComponent}
-                        name={`author[${index}].affiliation`}
+                        name={`metadata.author[${index}].affiliation`}
                         placeholder="Affiliation"
                       />
                     </TableHeader>
                     <TableHeader width="10%">
                       <UiTableField
                         component={TextFieldComponent}
-                        name={`author[${index}].role`}
+                        name={`metadata.author[${index}].role`}
                         placeholder="Role"
                       />
                     </TableHeader>
                     <TableHeader width="15%">
                       <UiTableField
                         component={TextFieldComponent}
-                        name={`author[${index}].email`}
+                        name={`metadata.author[${index}].email`}
                         placeholder="Email"
                       />
                     </TableHeader>
