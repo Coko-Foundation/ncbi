@@ -4,14 +4,14 @@ import { th, override } from '@pubsweet/ui-toolkit'
 import styled from 'styled-components'
 import { AuthorsList, EditorsList } from './'
 
-const MetadataTabs = ({ ...props }) => {
+const MetadataTabs = ({ values, errors }) => {
   const sections = [
     {
-      content: <AuthorsList />,
+      content: <AuthorsList values={values} />,
       key: 'Authors',
     },
     {
-      content: <EditorsList />,
+      content: <EditorsList values={values} />,
       key: 'Editors',
     },
   ]

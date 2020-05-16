@@ -3,7 +3,8 @@ import React, { useState, useEffect } from 'react'
 import styled from 'styled-components'
 import { useQuery } from '@apollo/react-hooks'
 import { v4 as uuidv4 } from 'uuid'
-
+import { Accordion } from '@pubsweet/ui'
+import { th } from '@pubsweet/ui-toolkit'
 import query from '../Dashboard/graphql'
 import useMenu from './../../common/useMenu'
 import BookMetadata from './Modals/BookMetadata'
@@ -12,13 +13,23 @@ const Root = styled.div`
   display: flex;
   flex-direction: column;
   margin-left: 20px;
+  margin-right: 20px;
+`
+const Title = styled.div`
+  color: ${th('colorText')};
+  font-size: ${th('fontSizeHeading5')};
+  line-height: 52px;
+`
+const Line = styled.div`
+  height: 1px;
+  border: 1px solid ${th('colorPrimary')};
 `
 const BookManagerPage = props => {
   const { bookId } = props.match.params
   const [uuidTable, refetchData] = useState(uuidv4())
   const [book, setBook] = useState({})
 
-  const { loading, data } = useQuery(query.GET_BOOK, {
+  const { data } = useQuery(query.GET_BOOK, {
     notifyOnNetworkStatusChange: true,
     variables: { id: bookId },
     onCompleted: bookdata => {
@@ -33,10 +44,12 @@ const BookManagerPage = props => {
 
   return (
     <Root>
-      <strong> Book Manager</strong> <br />
-      <div>
-        <i>{data && data.getBook && data.getBook.title}</i>
-      </div>
+      <Title>{data && data.getBook && data.getBook.title}</Title>
+      <Accordion label="Front">to do</Accordion>
+      <Line />
+      <Accordion label="Body">to do</Accordion>
+      <Line />
+      <Accordion label="Back">to do</Accordion>
     </Root>
   )
 }

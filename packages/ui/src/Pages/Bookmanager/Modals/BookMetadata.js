@@ -2,7 +2,7 @@
 /* eslint-disable prettier/prettier */
 /* eslint-disable react/prop-types */
 import React, { useState, useRef } from 'react'
-import { useMutation } from '@apollo/react-hooks'
+import { useMutation, useQuery } from '@apollo/react-hooks'
 import styled from 'styled-components'
 import { v4 as uuidv4 } from 'uuid'
 import Modal from 'react-modal'
@@ -63,8 +63,11 @@ export default ({ refetchData, book }) => {
       refetchData(uuidv4())
     },
   })
-  console.log('-----', book)
 
+  const { data } = useQuery(query.GET_BOOK, {
+    notifyOnNetworkStatusChange: true,
+    variables: { id: book },
+  })
   return (
     <>
       <NewButton
@@ -80,20 +83,24 @@ export default ({ refetchData, book }) => {
       <StyledModal isOpen={modalIsOpen}>
         <CreateModal width="90%">
           <ModalHeader hideModal={() => setIsOpen(false)}>
-            Book Metadata:
+            Book Metadata: {data && data.getBook && data.getBook.title}
           </ModalHeader>
           <ModalBody>
-            <FormBookMetadata formikFormRef={modalRef} />
+            <FormBookMetadata
+              formikFormRef={modalRef}
+              values={data && data.getBook}
+            />
           </ModalBody>
           <ModalFooter>
             <Button
               data-test-id="save-book-metadata"
               onClick={async () => {
-                const data = await modalRef.current.triggerSave()
-                if (data) {
-                  updateBookMetadata({ variables: { input: data } })
-                  setIsOpen(false)
-                }
+                const formData = await modalRef.current.triggerSave()
+                console.log(formData)
+                // if (formData) {
+                //   updateBookMetadata({ variables: { input: formData } })
+                //   setIsOpen(false)
+                // }
               }}
               primary
             >

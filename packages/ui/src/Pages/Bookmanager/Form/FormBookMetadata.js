@@ -127,23 +127,22 @@ const Basic = ({
               <label htmlFor="language">Language </label>
               <UiField
                 component={TextFieldComponent}
-                name="language"
+                name="metadata.language"
                 readonly={editMode}
               />
             </InputWrapper>
             <ErrorMessage component={ErrorText} name="language" />
 
             <InputWrapper>
-              <label htmlFor="pub_date">Date of Publication</label>
+              <label htmlFor="metadata.pub_date">Date of Publication</label>
               <UiField
                 component={DateComponent}
-                name="pub_date"
+                name="metadata.pub_date"
                 readonly={editMode}
               />
             </InputWrapper>
-            <ErrorMessage component={ErrorText} name="pub_date" />
-          </Column>
-          <Column>
+            <ErrorMessage component={ErrorText} name="metadata.pub_date" />
+
             <InputWrapper>
               <label htmlFor="edition">Edition</label>
               <UiField
@@ -153,7 +152,8 @@ const Basic = ({
               />
             </InputWrapper>
             <ErrorMessage component={ErrorText} name="edition" />
-
+          </Column>
+          <Column>
             <InputWrapper>
               <label htmlFor="pub_name">Publisher Name</label>
               <UiField
@@ -165,15 +165,15 @@ const Basic = ({
             <ErrorMessage component={ErrorText} name="pub_name" />
 
             <InputWrapper>
-              <label htmlFor="pub_loc">Publisher Location</label>
+              <label htmlFor="metadata.pub_loc">Publisher Location</label>
 
               <UiField
                 component={TextFieldComponent}
-                name="pub_loc"
+                name="metadata.pub_loc"
                 readonly={editMode}
               />
             </InputWrapper>
-            <ErrorMessage component={ErrorText} name="pub_loc" />
+            <ErrorMessage component={ErrorText} name="metadata.pub_loc" />
 
             <InputWrapper>
               <label htmlFor="abstract">Abstract</label>
@@ -187,9 +187,7 @@ const Basic = ({
             <ErrorMessage component={ErrorText} name="abstract" />
           </Column>
         </Wraper>
-        <div>
-          <MetadataTabs />
-        </div>
+        <MetadataTabs values={values} errors={errors} />
       </Form>
     </div>
   )
@@ -200,17 +198,17 @@ const FormBookMetadata = withFormik({
     setSubmitting(false)
   },
   mapPropsToValues: ({ values }) => ({
-    abstract: (values || {}).abstract || '',
-    bookId: (values || {}).bookId || '',
-    edition: (values || {}).edition || '',
-    title: (values || {}).title || '',
+    abstract: values.abstract || '',
+    bookId: values.id || '',
+    edition: values.edition || '',
+    title: values.title || '',
     metadata: {
-      author: (values || {}).author || [],
-      editor: (values || {}).editor || [],
-      language: (values || {}).language || 'en',
-      pub_date: (values || {}).pub_date || '',
-      pub_loc: (values || {}).pub_loc || '',
-      pub_name: (values || {}).pub_name || '',
+      author: values.metadata.author || [],
+      editor: values.metadata.editor || [],
+      language: values.metadata.language || 'English',
+      pub_date: values.metadata.pub_date || '',
+      pub_loc: values.metadata.pub_loc || '',
+      pub_name: values.metadata.pub_name || '',
     },
   }),
 
