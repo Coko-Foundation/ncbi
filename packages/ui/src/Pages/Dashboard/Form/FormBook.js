@@ -10,6 +10,7 @@ import { ErrorText, TextField, Menu, Checkbox } from '@pubsweet/ui'
 import { isEmpty } from 'lodash'
 import { useLazyQuery } from '@apollo/react-hooks'
 import styled from 'styled-components'
+import Select from 'react-select'
 import { Toggle } from '../../../components'
 import query from '../../Admin/graphql'
 import { OrganisationInput } from './'
@@ -34,15 +35,16 @@ const Children = styled.div`
 const TextFieldComponent = ({ field, form, ...props }) => (
   <TextField {...field} {...props} />
 )
+const menuoptions = [{ value: 'Word', label: 'Word to  XML' }]
 
 const MenuComponent = ({ field, form: { setFieldValue }, ...props }) => (
-  <Menu
-    options={props.options}
-    onChange={value => {
-      if (value === 'Word') {
+  <Select
+    options={menuoptions}
+    onChange={item => {
+      if (item.value === 'Word') {
         setFieldValue('settings.chapterIndependently', true)
       }
-      setFieldValue(field.name, value)
+      setFieldValue(field.name, item.value)
     }}
     placeholder={props.placeholder}
   />
@@ -127,8 +129,6 @@ const Basic = ({
   const { eachChapter, completeBook } = values.settings
   const hasSelectedOne = eachChapter || completeBook
 
-  const options = [{ value: 'Word', label: 'Word to  XML' }]
-
   return (
     <div>
       <Form onSubmit={handleSubmit}>
@@ -162,7 +162,6 @@ const Basic = ({
             <UiField
               name="workflow"
               component={MenuComponent}
-              options={options}
               readonly={editMode}
               placeholder="Select conversion workflow "
             />
@@ -193,7 +192,6 @@ const Basic = ({
               label="Display PDF for download"
               component={TogglePublish}
               readonly={editMode}
-              // setpublishPdfDownload={setpublishPdfDownload}
             />
 
             <Children>
