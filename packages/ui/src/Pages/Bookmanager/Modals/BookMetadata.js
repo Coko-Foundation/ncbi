@@ -7,8 +7,8 @@ import styled from 'styled-components'
 import { v4 as uuidv4 } from 'uuid'
 import Modal from 'react-modal'
 import { Button } from '@pubsweet/ui'
-import { th } from '@pubsweet/ui-toolkit'
-
+import { th, darken } from '@pubsweet/ui-toolkit'
+import moment from 'moment'
 import {
   Modal as CreateModal,
   ModalBody,
@@ -21,7 +21,13 @@ import query from '../graphql'
 
 Modal.setAppElement('#root')
 Modal.defaultStyles.overlay.backgroundColor = 'rgba(0,0,0,0.8)'
-
+const BookTitle = styled.span`
+  color: ${darken('colorPrimary', 0.5)};
+  font-family: ${th('fontInterface')};
+`
+const Root = styled.div`
+  font-family: ${th('fontInterface')};
+`
 const NewButton = styled(Button)`
   color: ${th('colorPrimary')};
   border: ${th('borderWidth')} ${th('borderStyle')} ${th('colorPrimary')};
@@ -69,7 +75,7 @@ export default ({ refetchData, book }) => {
     variables: { id: book },
   })
   return (
-    <>
+    <Root>
       <NewButton
         dataTestId="book-metadata"
         onClick={e => {
@@ -83,7 +89,8 @@ export default ({ refetchData, book }) => {
       <StyledModal isOpen={modalIsOpen}>
         <CreateModal width="90%">
           <ModalHeader hideModal={() => setIsOpen(false)}>
-            Book Metadata: {data && data.getBook && data.getBook.title}
+            Book Metadata:{' '}
+            <BookTitle>{data && data.getBook && data.getBook.title}</BookTitle>
           </ModalHeader>
           <ModalBody>
             <FormBookMetadata
@@ -96,9 +103,8 @@ export default ({ refetchData, book }) => {
               data-test-id="save-book-metadata"
               onClick={async () => {
                 const formData = await modalRef.current.triggerSave()
-                // delete formData.author
-                console.log(formData)
                 if (formData) {
+                  formData.metadata.pub_date = moment()
                   updateBookMetadata({
                     variables: { id: book, input: formData },
                   })
@@ -119,6 +125,6 @@ export default ({ refetchData, book }) => {
           </ModalFooter>
         </CreateModal>
       </StyledModal>
-    </>
+    </Root>
   )
 }
