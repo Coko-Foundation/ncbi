@@ -4,7 +4,7 @@ import styled from 'styled-components'
 import { useQuery } from '@apollo/react-hooks'
 import { v4 as uuidv4 } from 'uuid'
 import { Accordion } from '@pubsweet/ui'
-import { th } from '@pubsweet/ui-toolkit'
+import { th, lighten } from '@pubsweet/ui-toolkit'
 import query from '../Dashboard/graphql'
 import useMenu from './../../common/useMenu'
 import BookMetadata from './Modals/BookMetadata'
@@ -22,7 +22,7 @@ const Title = styled.div`
 `
 const Line = styled.div`
   height: 1px;
-  border: 1px solid ${th('colorPrimary')};
+  border: 1px solid ${lighten('colorPrimary', 0.8)};
 `
 const BookManagerPage = props => {
   const { bookId } = props.match.params

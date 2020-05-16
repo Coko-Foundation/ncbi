@@ -74,7 +74,7 @@ const TextFieldComponent = ({ field, form, ...props }) => (
 const EditorsList = ({ values, errors }) => {
   // eslint-disable-next-line no-unused-expressions
   values.metadata.editor.length < 1
-    ? values.metadata.editor.push({ name: '' })
+    ? values.metadata.editor.push({ surname: '' })
     : null
   return (
     <ContentRoot>
@@ -111,21 +111,21 @@ const EditorsList = ({ values, errors }) => {
                     <TableHeader width="15%">
                       <UiTableField
                         component={TextFieldComponent}
-                        name={`editor[${index}].surname`}
+                        name={`metadata.editor[${index}].surname`}
                         placeholder="Surname"
                       />
                     </TableHeader>
                     <TableHeader width="15%">
                       <UiTableField
                         component={TextFieldComponent}
-                        name={`editor[${index}].givenname`}
+                        name={`metadata.editor[${index}].givenName`}
                         placeholder="Given name"
                       />
                     </TableHeader>
                     <TableHeader width="15%">
                       <UiTableField
                         component={TextFieldComponent}
-                        name={`editor[${index}].suffix`}
+                        name={`metadata.editor[${index}].suffix`}
                         placeholder="Suffix"
                       />
                     </TableHeader>
@@ -133,28 +133,28 @@ const EditorsList = ({ values, errors }) => {
                     <TableHeader width="10%">
                       <UiTableField
                         component={TextFieldComponent}
-                        name={`editor[${index}].degrees`}
+                        name={`metadata.editor[${index}].degrees`}
                         placeholder="Degrees"
                       />
                     </TableHeader>
                     <TableHeader width="15%">
                       <UiTableField
                         component={TextFieldComponent}
-                        name={`editor[${index}].affiliation`}
+                        name={`metadata.editor[${index}].affiliation`}
                         placeholder="Affiliation"
                       />
                     </TableHeader>
                     <TableHeader width="10%">
                       <UiTableField
                         component={TextFieldComponent}
-                        name={`editor[${index}].role`}
+                        name={`metadata.editor[${index}].role`}
                         placeholder="Role"
                       />
                     </TableHeader>
                     <TableHeader width="15%">
                       <UiTableField
                         component={TextFieldComponent}
-                        name={`editor[${index}].email`}
+                        name={`metadata.editor[${index}].email`}
                         placeholder="Email"
                       />
                     </TableHeader>

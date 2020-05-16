@@ -96,11 +96,14 @@ export default ({ refetchData, book }) => {
               data-test-id="save-book-metadata"
               onClick={async () => {
                 const formData = await modalRef.current.triggerSave()
+                // delete formData.author
                 console.log(formData)
-                // if (formData) {
-                //   updateBookMetadata({ variables: { input: formData } })
-                //   setIsOpen(false)
-                // }
+                if (formData) {
+                  updateBookMetadata({
+                    variables: { id: book, input: formData },
+                  })
+                  setIsOpen(false)
+                }
               }}
               primary
             >

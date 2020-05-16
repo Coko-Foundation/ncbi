@@ -158,7 +158,7 @@ const Basic = ({
               <label htmlFor="pub_name">Publisher Name</label>
               <UiField
                 component={TextFieldComponent}
-                name="pub_name"
+                name="metadata.pub_name"
                 readonly={editMode}
               />
             </InputWrapper>
@@ -199,7 +199,7 @@ const FormBookMetadata = withFormik({
   },
   mapPropsToValues: ({ values }) => ({
     abstract: values.abstract || '',
-    bookId: values.id || '',
+    // id: values.id || '',
     edition: values.edition || '',
     title: values.title || '',
     metadata: {
