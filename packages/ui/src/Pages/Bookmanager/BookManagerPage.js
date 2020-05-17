@@ -1,5 +1,5 @@
 /* eslint-disable react/prop-types */
-import React, { useState, useEffect } from 'react'
+import React, { useState } from 'react'
 import styled from 'styled-components'
 import { useQuery } from '@apollo/react-hooks'
 import { v4 as uuidv4 } from 'uuid'
@@ -8,6 +8,7 @@ import { th, lighten } from '@pubsweet/ui-toolkit'
 import query from '../Dashboard/graphql'
 import useMenu from './../../common/useMenu'
 import BookMetadata from './Modals/BookMetadata'
+import BookSettings from './Modals/BookSettings'
 
 const Root = styled.div`
   display: flex;
@@ -17,6 +18,7 @@ const Root = styled.div`
 `
 const Title = styled.div`
   color: ${th('colorText')};
+  font-family: ${th('fontInterface')};
   font-size: ${th('fontSizeHeading5')};
   line-height: 52px;
 `
@@ -39,7 +41,10 @@ const BookManagerPage = props => {
 
   useMenu({
     pushRightAfter: 1,
-    page: [<BookMetadata book={bookId} refetchData={refetchData} />],
+    page: [
+      <BookMetadata book={bookId} refetchData={refetchData} />,
+      <BookSettings book={bookId} refetchData={refetchData} />,
+    ],
   })
 
   return (

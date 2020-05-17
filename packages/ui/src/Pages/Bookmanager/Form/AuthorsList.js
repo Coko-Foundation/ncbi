@@ -110,6 +110,11 @@ const AuthorsList = ({ values, errors }) => {
                     <TableHeader width="5px">{index + 1}</TableHeader>
                     <TableHeader width="15%">
                       <UiTableField
+                        name={`metadata.author[${index}].id`}
+                        type="hidden"
+                      />
+
+                      <UiTableField
                         component={TextFieldComponent}
                         name={`metadata.author[${index}].surname`}
                         placeholder="Surname"
