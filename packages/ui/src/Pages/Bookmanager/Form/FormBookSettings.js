@@ -1,0 +1,324 @@
+/* eslint-disable sort-keys */
+/* eslint-disable jsx-a11y/label-has-for */
+/* eslint-disable no-unused-expressions */
+/* eslint-disable react/prop-types */
+import React, { useImperativeHandle } from 'react'
+import { withFormik, Form, Field, ErrorMessage } from 'formik'
+import { ErrorText, Icon } from '@pubsweet/ui'
+import { th, lighten } from '@pubsweet/ui-toolkit'
+import { isEmpty } from 'lodash'
+import styled from 'styled-components'
+import Select from 'react-select'
+import { Toggle } from '../../../components'
+
+const Wraper = styled.div`
+  display: flex;
+  flex-direction: column;
+  padding: ${th('gridUnit')};
+`
+const WraperColumn = styled.div`
+  display: flex;
+  padding: ${th('gridUnit')};
+`
+const Column = styled.div`
+  width: 33.3%;
+  padding-right: calc(${th('gridUnit')} * 5);
+  display: inline-block;
+`
+const Line = styled.div`
+  height: 1px;
+  border-bottom: 1px solid ${lighten('colorBorder', 0.1)};
+`
+const InputWrapper = styled.div`
+  display: flex;
+  align-items: flex-start;
+  margin-bottom: calc(${th('gridUnit')} / 2);
+  label {
+    padding: 10px;
+    color: ${th('colorText')};
+    width: 40%;
+  }
+  > div {
+    width: 60%;
+  }
+`
+const ChildInput = styled.div`
+  label {
+    padding-left: calc(${th('gridUnit')} * 4);
+    color: #404040;
+    width: 38%;
+  }
+`
+const Test = styled.div`
+  display: flex;
+`
+
+const UiField = styled(Field)`
+  width: 70%;
+  height: calc(${th('gridUnit')} * 4);
+`
+const UiText = styled.div`
+  width: 70%;
+  height: calc(${th('gridUnit')} * 4);
+`
+const NewLine = styled.div`
+  width: 100%;
+  height: ${th('gridUnit')};
+`
+const LockIcon = styled(Icon)`
+  padding-top: 15px;
+  cursor: pointer;
+`
+const ToggleField = ({
+  field,
+  form: { setFieldValue, values },
+  team,
+  ...props
+}) => (
+  <Test>
+    <Toggle
+      onClick={value => {
+        setFieldValue(field.name, value)
+      }}
+      value={field.value}
+      {...field}
+      disabled={props.locked}
+      title={props.locked ? 'Only System Admins can change this setting.' : ''}
+    />
+    {props.locked ? (
+      <LockIcon size="2" title="Only System Admins can change this setting.">
+        lock
+      </LockIcon>
+    ) : (
+      ''
+    )}
+  </Test>
+)
+const MenuComponent = ({ field, form: { setFieldValue }, team, ...props }) => (
+  <Select
+    onChange={value => setFieldValue(field.name, value)}
+    options={props.options}
+    value={field.value}
+  />
+)
+
+const Basic = ({
+  setValidationAction,
+  submitForm,
+  handleSubmit,
+  errors,
+  editForm,
+  editMode,
+  values,
+  validateForm,
+  ...props
+}) => {
+  useImperativeHandle(props.formikFormRef, () => ({
+    triggerSave: async () => {
+      submitForm()
+      const isValid = await validateForm()
+      if (isEmpty(isValid)) {
+        return values
+      }
+      return false
+    },
+  }))
+
+  return (
+    <div>
+      <Form onSubmit={handleSubmit}>
+        <strong>Publishing Settings</strong>
+        <Line />
+        <Wraper>
+          <InputWrapper>
+            <label>Conversion Workflow</label>
+            <UiText>Word to XML</UiText>
+          </InputWrapper>
+          <ErrorMessage component={ErrorText} name="title" />
+
+          <InputWrapper>
+            <label htmlFor="publishChaptersIndipendently">
+              Publish Chapters Independently
+            </label>
+            <UiField
+              component={ToggleField}
+              name="title"
+              readonly={editMode}
+              locked
+            />
+          </InputWrapper>
+          <ErrorMessage component={ErrorText} name="title" />
+
+          <InputWrapper>
+            <label htmlFor="Id">Support Multiple Published Versions </label>
+
+            <UiField
+              component={ToggleField}
+              name="id"
+              readonly={editMode}
+              locked
+            />
+          </InputWrapper>
+          <ErrorMessage component={ErrorText} name="id" />
+
+          <InputWrapper>
+            <label htmlFor="language">Display PDF for Download </label>
+            <UiField
+              component={ToggleField}
+              name="metadata.language"
+              readonly={editMode}
+            />
+          </InputWrapper>
+          <ErrorMessage component={ErrorText} name="language" />
+          <ChildInput>
+            <InputWrapper>
+              <label htmlFor="metadata.pub_date">Each Chapter</label>
+              <UiField
+                component={ToggleField}
+                name="metadata.pub_date"
+                readonly={editMode}
+              />
+            </InputWrapper>
+            <ErrorMessage component={ErrorText} name="metadata.pub_date" />
+
+            <InputWrapper>
+              <label htmlFor="edition">Complete Book</label>
+              <UiField
+                component={ToggleField}
+                name="edition"
+                readonly={editMode}
+              />
+            </InputWrapper>
+            <ErrorMessage component={ErrorText} name="edition" />
+          </ChildInput>
+          <NewLine />
+          <InputWrapper>
+            <label htmlFor="pub_name">
+              Require Approval of Preview before publishing
+            </label>
+            <UiField
+              component={ToggleField}
+              name="metadata.pub_name"
+              readonly={editMode}
+            />
+          </InputWrapper>
+          <ErrorMessage component={ErrorText} name="pub_name" />
+        </Wraper>
+        <strong>Table of Contents</strong>
+        <Line />
+        <WraperColumn>
+          <Column>
+            <InputWrapper>
+              <label htmlFor="pub_name">Group Chapters into Parts</label>
+              <UiField
+                component={ToggleField}
+                name="toc.pub_name"
+                readonly={editMode}
+              />
+            </InputWrapper>
+            <InputWrapper>
+              <label htmlFor="pub_name">Order Parts by</label>
+              <UiField
+                component={MenuComponent}
+                name="toc.pub_name"
+                options={[{ label: 'A-Z', value: 'a-z' }]}
+                readonly={editMode}
+              />
+            </InputWrapper>
+            <InputWrapper>
+              <label htmlFor="pub_name">Order Chapters by</label>
+              <UiField
+                component={MenuComponent}
+                name="toc.pub_name"
+                options={[{ label: 'A-Z', value: 'a-z' }]}
+                readonly={editMode}
+              />
+            </InputWrapper>
+            <InputWrapper>
+              <label htmlFor="pub_name">Display headings</label>
+              <UiField
+                component={MenuComponent}
+                name="toc.pub_name"
+                options={[{ label: 'A-Z', value: 'a-z' }]}
+                readonly={editMode}
+              />
+            </InputWrapper>
+          </Column>
+          <Column>
+            <div>
+              <strong>Display Chapter Metadata</strong>
+            </div>
+            <InputWrapper>
+              <label htmlFor="pub_name">Author(s)</label>
+              <UiField
+                component={ToggleField}
+                name="metadata.pub_name"
+                readonly={editMode}
+              />
+            </InputWrapper>
+            <InputWrapper>
+              <label htmlFor="pub_name">Date Created</label>
+              <UiField
+                component={ToggleField}
+                name="metadata.pub_name"
+                readonly={editMode}
+              />
+            </InputWrapper>
+            <InputWrapper>
+              <label htmlFor="pub_name">Date Updated</label>
+              <UiField
+                component={ToggleField}
+                name="metadata.pub_name"
+                readonly={editMode}
+              />
+            </InputWrapper>
+          </Column>
+          <Column>
+            <InputWrapper>
+              <label htmlFor="pub_name">Subtitle</label>
+              <UiField
+                component={ToggleField}
+                name="metadata.pub_name"
+                readonly={editMode}
+              />
+            </InputWrapper>
+            <InputWrapper>
+              <label htmlFor="pub_name">Alternative Title</label>
+              <UiField
+                component={ToggleField}
+                name="metadata.pub_name"
+                readonly={editMode}
+              />
+            </InputWrapper>
+          </Column>
+        </WraperColumn>
+      </Form>
+    </div>
+  )
+}
+
+const FormBookMetadata = withFormik({
+  handleSubmit: (values, { setSubmitting }) => {
+    setSubmitting(false)
+  },
+  mapPropsToValues: ({ values }) => ({
+    title: values.title || '',
+    settings: {
+      chapterIndependently: values.chapterIndependently,
+      completeBook: values.completeBook,
+      eachChapter: values.eachChapter,
+      multiplePublishedVersions: values.multiplePublishedVersions,
+      publishPdfDownload: values.publishPdfDownload,
+    },
+  }),
+
+  validate: values => {
+    const errors = {}
+
+    !values.title ? (errors.title = 'Title is required') : null
+
+    return errors
+  },
+})(Basic)
+
+export default FormBookMetadata
