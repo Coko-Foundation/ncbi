@@ -94,6 +94,7 @@ const ToggleField = ({
     )}
   </Test>
 )
+
 const MenuComponent = ({ field, form: { setFieldValue }, team, ...props }) => (
   <Select
     onChange={value => setFieldValue(field.name, value)}
@@ -123,7 +124,8 @@ const Basic = ({
       return false
     },
   }))
-
+  const { eachChapter, completeBook } = values.settings
+  const hasSelectedOne = eachChapter || completeBook
   return (
     <div>
       <Form onSubmit={handleSubmit}>
@@ -132,77 +134,97 @@ const Basic = ({
         <Wraper>
           <InputWrapper>
             <label>Conversion Workflow</label>
-            <UiText>Word to XML</UiText>
+            <UiText>
+              <strong>{values.workflow}</strong>
+            </UiText>
           </InputWrapper>
-          <ErrorMessage component={ErrorText} name="title" />
 
           <InputWrapper>
-            <label htmlFor="publishChaptersIndipendently">
+            <label htmlFor="settings.chapterIndependently">
               Publish Chapters Independently
             </label>
             <UiField
               component={ToggleField}
-              name="title"
-              readonly={editMode}
               locked
+              name="settings.chapterIndependently"
             />
           </InputWrapper>
-          <ErrorMessage component={ErrorText} name="title" />
+          <ErrorMessage
+            component={ErrorText}
+            name="settings.chapterIndependently"
+          />
 
           <InputWrapper>
-            <label htmlFor="Id">Support Multiple Published Versions </label>
+            <label htmlFor="settings.multiplePublishedVersions">
+              Support Multiple Published Versions{' '}
+            </label>
 
             <UiField
               component={ToggleField}
-              name="id"
-              readonly={editMode}
               locked
+              name="settings.multiplePublishedVersions"
+              readonly={editMode}
             />
           </InputWrapper>
-          <ErrorMessage component={ErrorText} name="id" />
+          <ErrorMessage
+            component={ErrorText}
+            name="settings.multiplePublishedVersions"
+          />
 
           <InputWrapper>
-            <label htmlFor="language">Display PDF for Download </label>
+            <label htmlFor="settings.publishPdfDownload">
+              Display PDF for Download{' '}
+            </label>
             <UiField
               component={ToggleField}
-              name="metadata.language"
+              name="settings.publishPdfDownload"
               readonly={editMode}
             />
           </InputWrapper>
-          <ErrorMessage component={ErrorText} name="language" />
+          <ErrorMessage
+            component={ErrorText}
+            name="settings.publishPdfDownload"
+          />
+
           <ChildInput>
             <InputWrapper>
-              <label htmlFor="metadata.pub_date">Each Chapter</label>
+              <label htmlFor="settings.eachChapter">Each Chapter</label>
               <UiField
                 component={ToggleField}
-                name="metadata.pub_date"
+                name="settings.eachChapter"
                 readonly={editMode}
               />
             </InputWrapper>
-            <ErrorMessage component={ErrorText} name="metadata.pub_date" />
+            <ErrorMessage component={ErrorText} name="settings.eachChapter" />
 
             <InputWrapper>
-              <label htmlFor="edition">Complete Book</label>
+              <label htmlFor="settings.completeBook">Complete Book</label>
               <UiField
                 component={ToggleField}
-                name="edition"
+                name="settings.completeBook"
                 readonly={editMode}
               />
             </InputWrapper>
-            <ErrorMessage component={ErrorText} name="edition" />
+            {values.settings.publishPdfDownload && !hasSelectedOne ? (
+              <ErrorText>{errors.publishPdfDownload}</ErrorText>
+            ) : null}
+            <ErrorMessage component={ErrorText} name="settings.completeBook" />
           </ChildInput>
           <NewLine />
           <InputWrapper>
-            <label htmlFor="pub_name">
+            <label htmlFor="settings.requireApprovalPreview">
               Require Approval of Preview before publishing
             </label>
             <UiField
               component={ToggleField}
-              name="metadata.pub_name"
+              name="settings.requireApprovalPreview"
               readonly={editMode}
             />
           </InputWrapper>
-          <ErrorMessage component={ErrorText} name="pub_name" />
+          <ErrorMessage
+            component={ErrorText}
+            name="settings.requireApprovalPreview"
+          />
         </Wraper>
         <strong>Table of Contents</strong>
         <Line />
@@ -302,21 +324,26 @@ const FormBookMetadata = withFormik({
     setSubmitting(false)
   },
   mapPropsToValues: ({ values }) => ({
-    title: values.title || '',
+    workflow: (values || {}).workflow || '',
     settings: {
-      chapterIndependently: values.chapterIndependently,
-      completeBook: values.completeBook,
-      eachChapter: values.eachChapter,
-      multiplePublishedVersions: values.multiplePublishedVersions,
-      publishPdfDownload: values.publishPdfDownload,
+      chapterIndependently:
+        (values || {}).settings.chapterIndependently || false,
+      multiplePublishedVersions:
+        (values || {}).settings.multiplePublishedVersions || false,
+      publishPdfDownload: (values || {}).settings.publishPdfDownload || false,
+      completeBook: (values || {}).settings.completeBook || false,
+      eachChapter: (values || {}).settings.eachChapter || false,
     },
   }),
 
   validate: values => {
     const errors = {}
+    const { publishPdfDownload, eachChapter, completeBook } = values.settings
+    const hasSelectedOne = eachChapter || completeBook
 
-    !values.title ? (errors.title = 'Title is required') : null
-
+    publishPdfDownload && !hasSelectedOne
+      ? (errors.publishPdfDownload = 'You must select at least one option')
+      : null
     return errors
   },
 })(Basic)

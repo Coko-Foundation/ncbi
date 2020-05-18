@@ -105,7 +105,6 @@ export default ({ refetchData, book }) => {
               onClick={async () => {
                 const formData = await modalRef.current.triggerSave()
                 if (formData) {
-                  formData.metadata.pub_date = moment()
                   updateBookMetadata({
                     variables: { id: book, input: formData },
                   })
