@@ -3,7 +3,7 @@
 /* eslint-disable no-debugger */
 /* eslint-disable react/prop-types */
 /* eslint-disable sort-keys */
-import React, { useState } from 'react'
+import React, { useState, useEffect } from 'react'
 import styled from 'styled-components'
 import { TextField as uiTextField, IconButton, Link, Icon } from '@pubsweet/ui'
 import { override, th } from '@pubsweet/ui-toolkit'
@@ -14,7 +14,7 @@ import { Table } from './../../components/Datatable'
 // import PublishBulk from './PublishBulk'
 import DeleteBulk from './DeleteBulk'
 import CreateBook from './CreateBook'
-import { Document, TableWithToolbar } from './../../components'
+import { Document, TableWithToolbar, SecondaryMenu } from './../../components'
 
 import useMenu from './../../common/useMenu'
 
@@ -48,7 +48,18 @@ const SearchMenu = ({ triggerSearch }) => {
 
 const DashboardPage = props => {
   const [searchValue, setSearchValue] = useState('')
-  const [uuidTable, refetchData] = useState(uuidv4())
+
+  // const setPageMenu = useMenu()
+
+  // useEffect(() => {
+  //   setPageMenu({
+  //     type: 'update',
+  //     payload: {
+  //       page: [<CreateBook searchValue={searchValue} />],
+  //       pushRightAfter: 2,
+  //     },
+  //   })
+  // }, [searchValue])
 
   const columns = [
     {
@@ -80,16 +91,16 @@ const DashboardPage = props => {
 
   useMenu({
     pushRightAfter: 2,
-    page: [<CreateBook refetchData={refetchData} />],
+    page: [<CreateBook />],
   })
 
   return (
     <Root>
       <TableWithToolbar pushRightAfter={1} tools={[DeleteBulk]}>
-        {({ checkboxColumn, uuid, selectedRows, setSelectedRows }) => (
+        {({ checkboxColumn, selectedRows, setSelectedRows }) => (
           <Table
             columns={[checkboxColumn].concat(columns)}
-            key={`refetch-data-${uuid}-${uuidTable}`}
+            key="dashbaord"
             noDataMessage="No books available"
             onColumnClick={props => {
               if (props.dataKey === 'id') props.event.stopPropagation()

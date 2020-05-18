@@ -179,7 +179,7 @@ const UsersPage = props => {
   ]
 
   useMenu({
-    pushItemsRight: 1,
+    pushRightAfter: 1,
     page: [
       <Action active to={`/admin/users/${organization}`}>
         Users
