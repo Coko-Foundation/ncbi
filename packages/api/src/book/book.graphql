@@ -34,12 +34,26 @@ type MetadataBookUser {
   affiliation: String
 }
 
+type TocSettings {
+  group_chapters_in_parts: Boolean
+  order_parts_by: String
+  order_chapters_by: String
+  display_headings: String
+  author: Boolean
+  date_created: Boolean
+  date_updated: Boolean
+  subtitle: Boolean
+  alt_title: Boolean
+}
+
 type SettingsBook {
   chapterIndependently: Boolean
   multiplePublishedVersions: Boolean
   publishPdfDownload: Boolean
   eachChapter: Boolean
   completeBook: Boolean
+  requireApprovalPreview: Boolean
+  toc: TocSettings
 }
 
 input SettingsBookInput {
@@ -48,6 +62,20 @@ input SettingsBookInput {
   publishPdfDownload: Boolean
   eachChapter: Boolean
   completeBook: Boolean
+  requireApprovalPreview: Boolean
+  toc: TocSettingsInput
+}
+
+input TocSettingsInput {
+  group_chapters_in_parts: Boolean
+  order_parts_by: String
+  order_chapters_by: String
+  display_headings: String
+  author: Boolean
+  date_created: Boolean
+  date_updated: Boolean
+  subtitle: Boolean
+  alt_title: Boolean
 }
 
 input BookFileInput {
@@ -64,7 +92,7 @@ input CreateBookInput {
 }
 
 input UpdateInput {
-  title: String!
+  title: String
   edition: String
   abstract: String
   metadata: MetadataBookInput
