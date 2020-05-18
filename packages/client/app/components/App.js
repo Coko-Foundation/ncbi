@@ -1,10 +1,10 @@
 /* eslint-disable no-debugger */
 /* eslint-disable react/prop-types */
-import React, { useContext, useState, useEffect } from 'react'
+import React, { useContext, useState } from 'react'
 import styled from 'styled-components'
 import { useApolloClient } from '@apollo/react-hooks'
 
-import { useHistory } from 'react-router-dom'
+import { useRouteMatch } from 'react-router-dom'
 import { ModalProvider } from '@pubsweet/ui/src/molecules/modal'
 import { Action } from '@pubsweet/ui'
 
@@ -28,31 +28,15 @@ const localStorage = window.localStorage || undefined
 const App = ({ children }) => {
   const [currentUser, setCurrentUser] = useState(null)
 
-  const [pushRightAfter, setPushRightAfter] = useState(2)
-  const [menu, setMenu] = useState({
-    menu: {
-      global: [
-        <ActionUI
-          // active={(currentLocation === '/admin/organization').toString()}
-          to="/admin/organization"
-        >
-          Admin
-        </ActionUI>,
-        // <Action to="/admin/users/">Users</Action>,
-      ],
-      page: [],
-    },
-  })
+  const [menu, setMenu] = useState({ menu: { page: [], pushRightAfter: 2 } })
 
   return (
     <ModalProvider>
       <Root>
         <CurrentUserProvider value={{ currentUser, setCurrentUser }}>
           {' '}
-          <MenuProvider
-            value={{ menu, pushRightAfter, setMenu, setPushRightAfter }}
-          >
-            <Navigation menu={menu} pushRightAfter={pushRightAfter || 1} />
+          <MenuProvider value={{ menu, setMenu }}>
+            <Navigation {...menu} />
             <MainPage>{children}</MainPage>
           </MenuProvider>
         </CurrentUserProvider>
@@ -61,9 +45,14 @@ const App = ({ children }) => {
   )
 }
 
-const Navigation = ({ menu, pushRightAfter }) => {
+const Navigation = ({ menu }) => {
   const client = useApolloClient()
   const { currentUser } = useContext(CurrentUserContext)
+  const location = useRouteMatch({
+    path: '/admin/organization',
+    sensitive: true,
+    strict: true,
+  })
 
   const logoutUser = () => {
     localStorage.removeItem('token')
@@ -71,13 +60,22 @@ const Navigation = ({ menu, pushRightAfter }) => {
     window.location.reload()
   }
 
+  const global = []
+  if (currentUser && currentUser.admin) {
+    global.push(
+      <ActionUI active={location || false} to="/admin/organization">
+        Admin
+      </ActionUI>,
+    )
+  }
+
   return (
     <>
       <AppBar
         brand="BCMS"
-        navLinkComponents={menu.menu.page.concat(menu.menu.global)}
+        navLinkComponents={menu.page.concat(global)}
         onLogoutClick={() => logoutUser(client)}
-        pushRightAfter={pushRightAfter}
+        pushRightAfter={menu.pushRightAfter}
         user={currentUser}
       />
     </>

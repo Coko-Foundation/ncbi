@@ -28,7 +28,7 @@ const EditOrganisationPage = props => {
   })
   useMenu({
     page: [<Action to={`/admin/users/${organisationId}`}>Users</Action>],
-    pushItemsRight: 2,
+    pushRightAfter: 1,
   })
   return (
     <>

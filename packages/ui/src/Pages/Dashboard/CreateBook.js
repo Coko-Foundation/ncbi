@@ -4,7 +4,7 @@
 import React, { useState, useRef } from 'react'
 import { useMutation } from '@apollo/react-hooks'
 import styled from 'styled-components'
-import { v4 as uuidv4 } from 'uuid'
+import { getOperationName } from 'apollo-utilities'
 import Modal from 'react-modal'
 import { Button } from '@pubsweet/ui'
 import { th } from '@pubsweet/ui-toolkit'
@@ -53,14 +53,11 @@ const StyledModal = styled(Modal)`
   transform: translate(-50%, -50%);
 `
 
-export default ({ refetchData }) => {
+export default ({ searchValue }) => {
   const [modalIsOpen, setIsOpen] = useState(false)
   const modalRef = useRef(null)
-  const [createBook] = useMutation(query.CREATE_BOOK, {
-    onCompleted: () => {
-      refetchData(uuidv4())
-    },
-  })
+  const [createBook] = useMutation(query.CREATE_BOOK)
+
   const itemsList = [
     {
       id: 1,
@@ -97,7 +94,10 @@ export default ({ refetchData }) => {
               onClick={async () => {
                 const data = await modalRef.current.triggerSave()
                 if (data) {
-                  createBook({ variables: { input: data } })
+                  createBook({
+                    refetchQueries: [getOperationName(query.GET_BOOKS)],
+                    variables: { input: data },
+                  })
                   setIsOpen(false)
                 }
               }}
