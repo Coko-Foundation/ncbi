@@ -8,6 +8,7 @@ const GET_BOOK = gql`
       title
       abstract
       edition
+      workflow
       settings {
         chapterIndependently
         completeBook
