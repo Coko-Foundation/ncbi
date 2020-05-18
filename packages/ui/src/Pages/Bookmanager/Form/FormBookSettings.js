@@ -99,7 +99,7 @@ const MenuComponent = ({ field, form: { setFieldValue }, team, ...props }) => (
   <Select
     onChange={value => setFieldValue(field.name, value)}
     options={props.options}
-    value={field.value}
+    value={props.options.find(x => x.selected)}
   />
 )
 
@@ -212,56 +212,66 @@ const Basic = ({
           </ChildInput>
           <NewLine />
           <InputWrapper>
-            <label htmlFor="settings.requireApprovalPreview">
+            <label htmlFor="settings.require_approval_preview">
               Require Approval of Preview before publishing
             </label>
             <UiField
               component={ToggleField}
-              name="settings.requireApprovalPreview"
+              name="settings.require_approval_preview"
               readonly={editMode}
             />
           </InputWrapper>
           <ErrorMessage
             component={ErrorText}
-            name="settings.requireApprovalPreview"
+            name="settings.require_approval_preview"
           />
         </Wraper>
         <strong>Table of Contents</strong>
         <Line />
         <WraperColumn>
           <Column>
-            <InputWrapper>
-              <label htmlFor="pub_name">Group Chapters into Parts</label>
+            {/* <InputWrapper>
+              <label htmlFor="toc.group_chapters_in_parts">
+                Group Chapters into Parts
+              </label>
               <UiField
                 component={ToggleField}
-                name="toc.pub_name"
+                name="toc.group_chapters_in_parts"
                 readonly={editMode}
               />
             </InputWrapper>
             <InputWrapper>
-              <label htmlFor="pub_name">Order Parts by</label>
+              <label htmlFor="toc.order_parts_by">Order Parts by</label>
               <UiField
                 component={MenuComponent}
-                name="toc.pub_name"
+                name="toc.order_parts_by"
                 options={[{ label: 'A-Z', value: 'a-z' }]}
+                readonly={editMode}
+              />
+            </InputWrapper> */}
+            <InputWrapper>
+              <label htmlFor="toc.order_chapters_by">Order Chapters by</label>
+              <UiField
+                component={MenuComponent}
+                name="toc.order_chapters_by"
+                options={[
+                  { label: 'Manual order', value: 'manual', selected: true },
+                ]}
                 readonly={editMode}
               />
             </InputWrapper>
             <InputWrapper>
-              <label htmlFor="pub_name">Order Chapters by</label>
+              <label htmlFor="toc.display_headings">Display headings</label>
               <UiField
                 component={MenuComponent}
-                name="toc.pub_name"
-                options={[{ label: 'A-Z', value: 'a-z' }]}
-                readonly={editMode}
-              />
-            </InputWrapper>
-            <InputWrapper>
-              <label htmlFor="pub_name">Display headings</label>
-              <UiField
-                component={MenuComponent}
-                name="toc.pub_name"
-                options={[{ label: 'A-Z', value: 'a-z' }]}
+                name="toc.display_headings"
+                options={[
+                  { label: 'Chapter title only', value: 'chapterTitle' },
+                  {
+                    label: 'Chapter title and main section headings',
+                    value: 'chapterTitleMainSections',
+                  },
+                ]}
                 readonly={editMode}
               />
             </InputWrapper>
@@ -271,44 +281,44 @@ const Basic = ({
               <strong>Display Chapter Metadata</strong>
             </div>
             <InputWrapper>
-              <label htmlFor="pub_name">Author(s)</label>
+              <label htmlFor="toc.author">Author(s)</label>
               <UiField
                 component={ToggleField}
-                name="metadata.pub_name"
+                name="toc.author"
                 readonly={editMode}
               />
             </InputWrapper>
             <InputWrapper>
-              <label htmlFor="pub_name">Date Created</label>
+              <label htmlFor="toc.date_created">Date Created</label>
               <UiField
                 component={ToggleField}
-                name="metadata.pub_name"
+                name="toc.date_created"
                 readonly={editMode}
               />
             </InputWrapper>
             <InputWrapper>
-              <label htmlFor="pub_name">Date Updated</label>
+              <label htmlFor="toc.date_updated">Date Updated</label>
               <UiField
                 component={ToggleField}
-                name="metadata.pub_name"
+                name="toc.date_updated"
                 readonly={editMode}
               />
             </InputWrapper>
           </Column>
           <Column>
             <InputWrapper>
-              <label htmlFor="pub_name">Subtitle</label>
+              <label htmlFor="toc.subtitle">Subtitle</label>
               <UiField
                 component={ToggleField}
-                name="metadata.pub_name"
+                name="toc.subtitle"
                 readonly={editMode}
               />
             </InputWrapper>
             <InputWrapper>
-              <label htmlFor="pub_name">Alternative Title</label>
+              <label htmlFor="toc.alt_title">Alternative Title</label>
               <UiField
                 component={ToggleField}
-                name="metadata.pub_name"
+                name="toc.alt_title"
                 readonly={editMode}
               />
             </InputWrapper>
