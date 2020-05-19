@@ -231,29 +231,31 @@ const Basic = ({
         <WraperColumn>
           <Column>
             {/* <InputWrapper>
-              <label htmlFor="toc.group_chapters_in_parts">
+              <label htmlFor="settings.toc.group_chapters_in_parts">
                 Group Chapters into Parts
               </label>
               <UiField
                 component={ToggleField}
-                name="toc.group_chapters_in_parts"
+                name="settings.toc.group_chapters_in_parts"
                 readonly={editMode}
               />
             </InputWrapper>
             <InputWrapper>
-              <label htmlFor="toc.order_parts_by">Order Parts by</label>
+              <label htmlFor="settings.toc.order_parts_by">Order Parts by</label>
               <UiField
                 component={MenuComponent}
-                name="toc.order_parts_by"
+                name="settings.toc.order_parts_by"
                 options={[{ label: 'A-Z', value: 'a-z' }]}
                 readonly={editMode}
               />
             </InputWrapper> */}
             <InputWrapper>
-              <label htmlFor="toc.order_chapters_by">Order Chapters by</label>
+              <label htmlFor="settings.toc.order_chapters_by">
+                Order Chapters by
+              </label>
               <UiField
                 component={MenuComponent}
-                name="toc.order_chapters_by"
+                name="settings.toc.order_chapters_by"
                 options={[
                   { label: 'Manual order', value: 'manual', selected: true },
                 ]}
@@ -261,10 +263,12 @@ const Basic = ({
               />
             </InputWrapper>
             <InputWrapper>
-              <label htmlFor="toc.display_headings">Display headings</label>
+              <label htmlFor="settings.toc.display_headings">
+                Display headings
+              </label>
               <UiField
                 component={MenuComponent}
-                name="toc.display_headings"
+                name="settings.toc.display_headings"
                 options={[
                   { label: 'Chapter title only', value: 'chapterTitle' },
                   {
@@ -281,44 +285,44 @@ const Basic = ({
               <strong>Display Chapter Metadata</strong>
             </div>
             <InputWrapper>
-              <label htmlFor="toc.author">Author(s)</label>
+              <label htmlFor="settings.toc.author">Author(s)</label>
               <UiField
                 component={ToggleField}
-                name="toc.author"
+                name="settings.toc.author"
                 readonly={editMode}
               />
             </InputWrapper>
             <InputWrapper>
-              <label htmlFor="toc.date_created">Date Created</label>
+              <label htmlFor="settings.toc.date_created">Date Created</label>
               <UiField
                 component={ToggleField}
-                name="toc.date_created"
+                name="settings.toc.date_created"
                 readonly={editMode}
               />
             </InputWrapper>
             <InputWrapper>
-              <label htmlFor="toc.date_updated">Date Updated</label>
+              <label htmlFor="settings.toc.date_updated">Date Updated</label>
               <UiField
                 component={ToggleField}
-                name="toc.date_updated"
+                name="settings.toc.date_updated"
                 readonly={editMode}
               />
             </InputWrapper>
           </Column>
           <Column>
             <InputWrapper>
-              <label htmlFor="toc.subtitle">Subtitle</label>
+              <label htmlFor="settings.toc.subtitle">Subtitle</label>
               <UiField
                 component={ToggleField}
-                name="toc.subtitle"
+                name="settings.toc.subtitle"
                 readonly={editMode}
               />
             </InputWrapper>
             <InputWrapper>
-              <label htmlFor="toc.alt_title">Alternative Title</label>
+              <label htmlFor="settings.toc.alt_title">Alternative Title</label>
               <UiField
                 component={ToggleField}
-                name="toc.alt_title"
+                name="settings.toc.alt_title"
                 readonly={editMode}
               />
             </InputWrapper>
@@ -334,7 +338,7 @@ const FormBookMetadata = withFormik({
     setSubmitting(false)
   },
   mapPropsToValues: ({ values }) => ({
-    workflow: (values || {}).workflow || '',
+    // workflow: (values || {}).workflow || '',
     settings: {
       chapterIndependently:
         (values || {}).settings.chapterIndependently || false,
@@ -343,6 +347,19 @@ const FormBookMetadata = withFormik({
       publishPdfDownload: (values || {}).settings.publishPdfDownload || false,
       completeBook: (values || {}).settings.completeBook || false,
       eachChapter: (values || {}).settings.eachChapter || false,
+      toc: {
+        group_chapters_in_parts:
+          values.settings.toc.group_chapters_in_parts || false,
+        // order_parts_by: (values || {}).settings.toc.order_parts_by || false,
+        // order_chapters_by:
+        //   (values || {}).settings.toc.order_chapters_by || false,
+        // display_headings: (values || {}).settings.toc.display_headings || false,
+        // author: (values || {}).settings.toc.author || false,
+        // date_created: (values || {}).settings.toc.date_created || false,
+        // date_updated: (values || {}).settings.toc.date_updated || false,
+        // subtitle: (values || {}).settings.toc.subtitle || false,
+        // alt_title: (values || {}).settings.toc.alt_title || false,
+      },
     },
   }),
 

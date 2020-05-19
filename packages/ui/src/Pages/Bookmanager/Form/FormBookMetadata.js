@@ -199,7 +199,6 @@ const FormBookMetadata = withFormik({
   },
   mapPropsToValues: ({ values }) => ({
     abstract: values.abstract || '',
-    // id: values.id || '',
     edition: values.edition || '',
     title: values.title || '',
     metadata: {

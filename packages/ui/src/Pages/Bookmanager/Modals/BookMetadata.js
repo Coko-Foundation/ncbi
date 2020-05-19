@@ -65,7 +65,6 @@ export default ({ book }) => {
   const [modalIsOpen, setIsOpen] = useState(false)
   const modalRef = useRef(null)
   const [updateBookMetadata] = useMutation(query.UPDATE_BOOK, {})
-  console.log(book, 'ddddddddddddd')
   return (
     <Root>
       <NewButton
