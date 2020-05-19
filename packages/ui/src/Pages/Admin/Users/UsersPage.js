@@ -130,23 +130,26 @@ const UsersPage = props => {
       label: 'Email',
     },
     {
-      cellRenderer: () => ({ ...params }) =>
-        (params.cellData || [])
-          .filter(cell => cell.role !== 'user')
-          .map((item, index) => {
-            const separator =
-              index + 1 ===
-              (params.cellData || []).filter(cell => cell.role !== 'user')
-                .length
-                ? ''
-                : ', '
-
-            return item.role === 'adminOrganisation' ? (
-              <strong>Admin{separator} </strong>
-            ) : (
-              `${item.name}${separator}`
-            )
-          }),
+      cellRenderer: () => ({ ...params }) => {
+        const admin =
+          (params.cellData || []).filter(
+            cell => cell.role === 'adminOrganisation',
+          ).length === 1
+            ? 'Admin '
+            : ''
+        const editor =
+          (params.cellData || []).filter(cell => cell.role === 'editor')
+            .length === 1
+            ? 'Editor'
+            : ''
+        const separator = (params.cellData || []).length === 3 ? ', ' : ''
+        return (
+          <>
+            <strong>{admin}</strong>
+            {` ${separator}${editor}`}
+          </>
+        )
+      },
       dynamicHeight: true,
       dataKey: 'teams',
       disableSort: true,
