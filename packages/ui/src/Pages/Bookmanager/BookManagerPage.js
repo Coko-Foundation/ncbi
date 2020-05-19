@@ -1,14 +1,16 @@
+/* eslint-disable no-debugger */
+/* eslint-disable prettier/prettier */
 /* eslint-disable react/prop-types */
-import React, { useState } from 'react'
+import React, { useState, useEffect } from 'react'
 import styled from 'styled-components'
 import { useQuery } from '@apollo/react-hooks'
-import { v4 as uuidv4 } from 'uuid'
 import { Accordion } from '@pubsweet/ui'
 import { th, lighten } from '@pubsweet/ui-toolkit'
-import query from '../Dashboard/graphql'
+import query from './graphql'
 import useMenu from './../../common/useMenu'
 import BookMetadata from './Modals/BookMetadata'
 import BookSettings from './Modals/BookSettings'
+import BookTeams from './Modals/BookTeams'
 
 const Root = styled.div`
   display: flex;
@@ -28,24 +30,28 @@ const Line = styled.div`
 `
 const BookManagerPage = props => {
   const { bookId } = props.match.params
-  const [uuidTable, refetchData] = useState(uuidv4())
-  const [book, setBook] = useState({})
 
   const { data } = useQuery(query.GET_BOOK, {
-    notifyOnNetworkStatusChange: true,
     variables: { id: bookId },
-    onCompleted: bookdata => {
-      setBook(bookdata.getBook)
-    },
   })
 
-  useMenu({
-    pushRightAfter: 1,
-    page: [
-      <BookMetadata book={bookId} refetchData={refetchData} />,
-      <BookSettings book={bookId} refetchData={refetchData} />,
-    ],
-  })
+  const setPageMenu = useMenu()
+
+  useEffect(() => {
+    if (data && data.getBook) {
+      setPageMenu({
+        payload: {
+          page: [
+            <BookMetadata book={data.getBook} />,
+            <BookSettings book={data.getBook} />,
+            <BookTeams book={data.getBook} />,
+          ],
+          pushRightAfter: 1,
+        },
+        type: 'update',
+      })
+    }
+  }, [data])
 
   return (
     <Root>

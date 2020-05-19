@@ -2,7 +2,7 @@
 /* eslint-disable prettier/prettier */
 /* eslint-disable react/prop-types */
 import React, { useState, useRef } from 'react'
-import { useMutation, useQuery } from '@apollo/react-hooks'
+import { useMutation } from '@apollo/react-hooks'
 import styled from 'styled-components'
 import { v4 as uuidv4 } from 'uuid'
 import Modal from 'react-modal'
@@ -71,10 +71,6 @@ export default ({ refetchData, book }) => {
     },
   })
 
-  const { data } = useQuery(query.GET_BOOK, {
-    notifyOnNetworkStatusChange: true,
-    variables: { id: book },
-  })
   return (
     <Root>
       <NewButton
@@ -90,14 +86,10 @@ export default ({ refetchData, book }) => {
       <StyledModal isOpen={modalIsOpen}>
         <CreateModal width="90%">
           <ModalHeader hideModal={() => setIsOpen(false)}>
-            Settings:{' '}
-            <BookTitle>{data && data.getBook && data.getBook.title}</BookTitle>
+            Settings: <BookTitle>{book.title}</BookTitle>
           </ModalHeader>
           <ModalBody>
-            <FormBookSettings
-              formikFormRef={modalRef}
-              values={data && data.getBook}
-            />
+            <FormBookSettings formikFormRef={modalRef} values={book} />
           </ModalBody>
           <ModalFooter>
             <Button
@@ -106,7 +98,7 @@ export default ({ refetchData, book }) => {
                 const formData = await modalRef.current.triggerSave()
                 if (formData) {
                   updateBookMetadata({
-                    variables: { id: book, input: formData },
+                    variables: { id: book.id, input: formData },
                   })
                   setIsOpen(false)
                 }

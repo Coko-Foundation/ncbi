@@ -16,6 +16,14 @@ const GET_BOOK = gql`
         multiplePublishedVersions
         publishPdfDownload
       }
+      teams {
+        id
+        role
+        object {
+          objectId
+        }
+        name
+      }
       metadata {
         author {
           affiliation

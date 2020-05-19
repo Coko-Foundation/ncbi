@@ -3,6 +3,7 @@
 /* eslint-disable no-return-await */
 const {
   BookCreateService,
+  BookService,
   SearchService,
   TeamService,
 } = require('ncbi-data-services')
@@ -35,7 +36,10 @@ const getBook = async (_, args, ctx) => {
 
   const book = await Book.query().findById(id)
 
-  return Object.assign({}, book)
+  const bookService = new BookService(book)
+  const teams = await bookService.getTeams()
+
+  return Object.assign({}, book, { teams })
 }
 
 const updateBook = async (_, { id, input }, ctx) => {
