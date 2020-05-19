@@ -1,9 +1,9 @@
 /* eslint-disable no-return-await */
 // const config = require('config')
 const { model: Book } = require('ncbi-data-model/src/book')
-// const {
-//   models: [{ model: Team }],
-// } = require('@pubsweet/model-team')
+const {
+  models: [{ model: Team }],
+} = require('@pubsweet/model-team')
 
 const teams = {
   author: {
@@ -34,6 +34,14 @@ class BookService {
   }
   get model() {
     return this.baseModel
+  }
+
+  async getTeams() {
+    this.teams = await Team.query().where({
+      object_id: this.baseModel.id,
+      object_type: this.baseModel.type,
+    })
+    return this.teams
   }
 }
 

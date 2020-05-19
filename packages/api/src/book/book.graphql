@@ -6,6 +6,7 @@ type Book {
   #divisions: [Division]!
   files: [File!]
   organisation: Organisation
+  teams: [Team]
   title: String!
   status: String
   workflow: String

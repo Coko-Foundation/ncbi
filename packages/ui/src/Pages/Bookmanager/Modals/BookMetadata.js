@@ -61,19 +61,11 @@ const StyledModal = styled(Modal)`
   overflow: auto;
 `
 
-export default ({ refetchData, book }) => {
+export default ({ book }) => {
   const [modalIsOpen, setIsOpen] = useState(false)
   const modalRef = useRef(null)
-  const [updateBookMetadata] = useMutation(query.UPDATE_BOOK, {
-    onCompleted: () => {
-      refetchData(uuidv4())
-    },
-  })
-
-  const { data } = useQuery(query.GET_BOOK, {
-    notifyOnNetworkStatusChange: true,
-    variables: { id: book },
-  })
+  const [updateBookMetadata] = useMutation(query.UPDATE_BOOK, {})
+  console.log(book, 'ddddddddddddd')
   return (
     <Root>
       <NewButton
@@ -89,14 +81,10 @@ export default ({ refetchData, book }) => {
       <StyledModal isOpen={modalIsOpen}>
         <CreateModal width="90%">
           <ModalHeader hideModal={() => setIsOpen(false)}>
-            Book Metadata:{' '}
-            <BookTitle>{data && data.getBook && data.getBook.title}</BookTitle>
+            Book Metadata: <BookTitle>{book.title}</BookTitle>
           </ModalHeader>
           <ModalBody>
-            <FormBookMetadata
-              formikFormRef={modalRef}
-              values={data && data.getBook}
-            />
+            <FormBookMetadata formikFormRef={modalRef} values={book} />
           </ModalBody>
           <ModalFooter>
             <Button
@@ -106,7 +94,7 @@ export default ({ refetchData, book }) => {
                 if (formData) {
                   formData.metadata.pub_date = moment()
                   updateBookMetadata({
-                    variables: { id: book, input: formData },
+                    variables: { id: book.id, input: formData },
                   })
                   setIsOpen(false)
                 }
