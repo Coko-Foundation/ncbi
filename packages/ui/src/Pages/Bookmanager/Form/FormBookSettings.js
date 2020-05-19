@@ -30,7 +30,7 @@ const Line = styled.div`
   border-bottom: 1px solid ${lighten('colorBorder', 0.1)};
 `
 const InputWrapper = styled.div`
-  display: flex;
+  display: ${props => (props.hidden ? 'none' : 'flex')};
   align-items: flex-start;
   margin-bottom: calc(${th('gridUnit')} / 2);
   label {
@@ -97,9 +97,16 @@ const ToggleField = ({
 
 const MenuComponent = ({ field, form: { setFieldValue }, team, ...props }) => (
   <Select
-    onChange={value => setFieldValue(field.name, value)}
+    onChange={selected => {
+      if (selected) {
+        setFieldValue(field.name, selected.value)
+      } else {
+        setFieldValue(field.name, null)
+        return null
+      }
+    }}
     options={props.options}
-    value={props.options.find(x => x.selected)}
+    value={props.options.filter(option => option.value === field.value)}
   />
 )
 
@@ -230,7 +237,7 @@ const Basic = ({
         <Line />
         <WraperColumn>
           <Column>
-            {/* <InputWrapper>
+            <InputWrapper hidden>
               <label htmlFor="settings.toc.group_chapters_in_parts">
                 Group Chapters into Parts
               </label>
@@ -240,15 +247,17 @@ const Basic = ({
                 readonly={editMode}
               />
             </InputWrapper>
-            <InputWrapper>
-              <label htmlFor="settings.toc.order_parts_by">Order Parts by</label>
+            <InputWrapper hidden>
+              <label htmlFor="settings.toc.order_parts_by">
+                Order Parts by
+              </label>
               <UiField
                 component={MenuComponent}
                 name="settings.toc.order_parts_by"
-                options={[{ label: 'A-Z', value: 'a-z' }]}
+                options={[{ label: 'A-Z', value: 'a-z', selected: true }]}
                 readonly={editMode}
               />
-            </InputWrapper> */}
+            </InputWrapper>
             <InputWrapper>
               <label htmlFor="settings.toc.order_chapters_by">
                 Order Chapters by
@@ -350,15 +359,14 @@ const FormBookMetadata = withFormik({
       toc: {
         group_chapters_in_parts:
           values.settings.toc.group_chapters_in_parts || false,
-        // order_parts_by: (values || {}).settings.toc.order_parts_by || false,
-        // order_chapters_by:
-        //   (values || {}).settings.toc.order_chapters_by || false,
-        // display_headings: (values || {}).settings.toc.display_headings || false,
-        // author: (values || {}).settings.toc.author || false,
-        // date_created: (values || {}).settings.toc.date_created || false,
-        // date_updated: (values || {}).settings.toc.date_updated || false,
-        // subtitle: (values || {}).settings.toc.subtitle || false,
-        // alt_title: (values || {}).settings.toc.alt_title || false,
+        order_parts_by: (values || {}).settings.toc.order_parts_by || '',
+        order_chapters_by: (values || {}).settings.toc.order_chapters_by || '',
+        display_headings: (values || {}).settings.toc.display_headings || '',
+        author: (values || {}).settings.toc.author || false,
+        date_created: (values || {}).settings.toc.date_created || false,
+        date_updated: (values || {}).settings.toc.date_updated || false,
+        subtitle: (values || {}).settings.toc.subtitle || false,
+        alt_title: (values || {}).settings.toc.alt_title || false,
       },
     },
   }),

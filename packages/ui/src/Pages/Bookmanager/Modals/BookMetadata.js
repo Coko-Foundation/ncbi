@@ -95,6 +95,8 @@ export default ({ book }) => {
                   updateBookMetadata({
                     variables: { id: book.id, input: formData },
                   })
+                  // eslint-disable-next-line no-param-reassign
+                  book.settings = formData.settings
                   setIsOpen(false)
                 }
               }}

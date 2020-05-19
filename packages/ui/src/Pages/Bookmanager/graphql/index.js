@@ -15,6 +15,17 @@ const GET_BOOK = gql`
         eachChapter
         multiplePublishedVersions
         publishPdfDownload
+        toc {
+          group_chapters_in_parts
+          order_parts_by
+          order_chapters_by
+          display_headings
+          author
+          date_created
+          date_updated
+          subtitle
+          alt_title
+        }
       }
       teams {
         id

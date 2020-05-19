@@ -70,7 +70,9 @@ export default ({ refetchData, book }) => {
       refetchData(uuidv4())
     },
   })
-
+  // eslint-disable-next-line no-unused-expressions
+  // eslint-disable-next-line no-param-reassign
+  book.settings.toc === null ? (book.settings.toc = {}) : null
   return (
     <Root>
       <NewButton
@@ -96,10 +98,13 @@ export default ({ refetchData, book }) => {
               data-test-id="save-book-metadata"
               onClick={async () => {
                 const formData = await modalRef.current.triggerSave()
+
                 if (formData) {
                   updateBookMetadata({
                     variables: { id: book.id, input: formData },
                   })
+                  // eslint-disable-next-line no-param-reassign
+                  book.settings = formData.settings
                   setIsOpen(false)
                 }
               }}
