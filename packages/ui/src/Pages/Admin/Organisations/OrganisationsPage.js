@@ -61,12 +61,6 @@ const OrganisationsPage = props => {
       disableSort: true,
       label: 'E-mail',
     },
-    {
-      cellRenderer: () => ({ cellData }) => (cellData ? 'Signed' : 'Pending'),
-      dataKey: 'agreement',
-      disableSort: true,
-      label: 'Agreement',
-    },
   ]
 
   useMenu({
