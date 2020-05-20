@@ -189,6 +189,24 @@ const UsersPage = props => {
       </Action>,
     ],
   })
+  // eslint-disable-next-line consistent-return
+  const setRowStyle = ({ index }) => {
+    if (
+      data &&
+      data.getOrganisation &&
+      data.getOrganisation.users &&
+      data.getOrganisation.users.results[index]
+    ) {
+      const { verified, status } = data.getOrganisation.users.results[index]
+
+      if (verified)
+        if (!status)
+          return {
+            color: '#616161',
+            background: 'rgb(247, 247, 247)',
+          }
+    }
+  }
 
   return (
     <>
@@ -236,27 +254,7 @@ const UsersPage = props => {
                   )
                 }}
                 query={query.GET_ORGANISATION_USERS}
-                // eslint-disable-next-line consistent-return
-                rowStyle={({ index }) => {
-                  if (
-                    data &&
-                    data.getOrganisation &&
-                    data.getOrganisation.users &&
-                    data.getOrganisation.users.results[index]
-                  ) {
-                    const {
-                      verified,
-                      status,
-                    } = data.getOrganisation.users.results[index]
-
-                    if (verified)
-                      if (!status)
-                        return {
-                          color: '#616161',
-                          background: 'rgb(247, 247, 247)',
-                        }
-                  }
-                }}
+                rowStyle={setRowStyle}
                 selectedRows={selectedRows}
                 setSelectedRows={setSelectedRows}
                 target="getOrganisation.users"
