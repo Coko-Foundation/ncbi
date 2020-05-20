@@ -189,6 +189,19 @@ const UsersPage = props => {
       </Action>,
     ],
   })
+  function rowStyle({
+    key, // Unique key within array of rows
+    index, // Index of row within collection
+    isScrolling, // Used for performance
+    isVisible, // Used for performancee
+    style, // Style object to be applied to row (to position it)
+  }) {
+    return (
+      <div key={key} style={{ color: 'red' }}>
+        test
+      </div>
+    )
+  }
 
   return (
     <>
@@ -236,6 +249,27 @@ const UsersPage = props => {
                   )
                 }}
                 query={query.GET_ORGANISATION_USERS}
+                // eslint-disable-next-line consistent-return
+                rowStyle={({ index }) => {
+                  if (
+                    data &&
+                    data.getOrganisation &&
+                    data.getOrganisation.users &&
+                    data.getOrganisation.users.results[index]
+                  ) {
+                    const {
+                      verified,
+                      status,
+                    } = data.getOrganisation.users.results[index]
+
+                    if (verified)
+                      if (!status)
+                        return {
+                          color: '#616161',
+                          background: 'rgb(247, 247, 247)',
+                        }
+                  }
+                }}
                 selectedRows={selectedRows}
                 setSelectedRows={setSelectedRows}
                 target="getOrganisation.users"
