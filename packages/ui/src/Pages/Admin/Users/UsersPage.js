@@ -189,19 +189,6 @@ const UsersPage = props => {
       </Action>,
     ],
   })
-  function rowStyle({
-    key, // Unique key within array of rows
-    index, // Index of row within collection
-    isScrolling, // Used for performance
-    isVisible, // Used for performancee
-    style, // Style object to be applied to row (to position it)
-  }) {
-    return (
-      <div key={key} style={{ color: 'red' }}>
-        test
-      </div>
-    )
-  }
 
   return (
     <>
