@@ -1,27 +1,133 @@
 /* eslint-disable sort-keys */
 import gql from 'graphql-tag'
 
-const CREATE_BOOK = gql`
-  mutation($input: CreateBookInput!) {
-    createBook(input: $input) {
+const GET_BOOK_USERS = gql`
+  query($input: SearchModelInput, $id: ID!) {
+    getBook(input: $input, id: $id) {
       id
+      title
+      abstract
+      edition
+      workflow
       organisation {
         id
+      }
+      settings {
+        chapterIndependently
+        completeBook
+        eachChapter
+        multiplePublishedVersions
+        publishPdfDownload
+        toc {
+          group_chapters_in_parts
+          order_parts_by
+          order_chapters_by
+          display_headings
+          author
+          date_created
+          date_updated
+          subtitle
+          alt_title
+        }
+      }
+      teams {
+        id
+        role
+        object {
+          objectId
+          objectType
+        }
         name
       }
-      updated
-      title
-      workflow
-      status
+      users {
+        metadata {
+          total
+          skip
+          take
+        }
+        results {
+          id
+          username
+          email
+          givenName
+          surname
+          status
+          verified
+          teams {
+            id
+            role
+            name
+          }
+        }
+      }
+      metadata {
+        author {
+          affiliation
+          degrees
+          email
+          givenName
+          role
+          suffix
+          surname
+        }
+        bookId
+        editor {
+          affiliation
+          degrees
+          email
+          givenName
+          role
+          suffix
+          surname
+        }
+        language
+        pub_date
+        pub_loc
+        pub_name
+      }
     }
   }
 `
 
-const GET_BOOK = gql`
-  query($id: ID!) {
-    getBook(id: $id) {
+const UPDATE_BOOK = gql`
+  mutation($id: ID!, $input: UpdateInput) {
+    updateBook(id: $id, input: $input) {
       id
       title
+      abstract
+      edition
+      settings {
+        chapterIndependently
+        completeBook
+        eachChapter
+        multiplePublishedVersions
+        publishPdfDownload
+      }
+      metadata {
+        author {
+          affiliation
+          degrees
+          email
+          givenName
+          role
+          suffix
+          surname
+        }
+        bookId
+        editor {
+          affiliation
+          degrees
+          email
+          givenName
+          role
+          suffix
+          surname
+        }
+        language
+        pub_date
+        pub_loc
+        pub_name
+      }
     }
   }
 `
@@ -57,10 +163,46 @@ const CHECKALL_BOOK = gql`
   }
 `
 
+const GET_BOOK_TEAMS = gql`
+  query getBookTeams($where: TeamWhereInput) {
+    teams(where: $where) {
+      members {
+        id
+        user {
+          username
+          id
+          status
+        }
+        status
+      }
+      id
+      role
+      name
+    }
+  }
+`
+
+const UPDATE_BOOK_TEAM = gql`
+  mutation updateBookTeamMembers($input: [BookTeamMemberInput]) {
+    updateBookTeamMembers(input: $input) {
+      id
+      members {
+        id
+        user {
+          id
+        }
+      }
+      role
+    }
+  }
+`
+
 export default {
-  CREATE_BOOK,
-  GET_BOOK,
+  UPDATE_BOOK,
+  GET_BOOK_USERS,
   GET_BOOKS,
   DELETE_BOOKS,
   CHECKALL_BOOK,
+  GET_BOOK_TEAMS,
+  UPDATE_BOOK_TEAM,
 }

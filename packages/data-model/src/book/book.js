@@ -84,25 +84,25 @@ class Book extends BaseModel {
               items: {
                 properties: {
                   affiliation: {
-                    type: ['string', ''],
+                    type: ['string', 'null'],
                   },
                   degrees: {
-                    type: ['string', ''],
+                    type: ['string', 'null'],
                   },
                   email: {
-                    type: ['string', ''],
+                    type: ['string', 'null'],
                   },
                   givenName: {
-                    type: ['string', ''],
+                    type: ['string', 'null'],
                   },
                   role: {
-                    type: ['string', ''],
+                    type: ['string', 'null'],
                   },
                   suffix: {
-                    type: ['string', ''],
+                    type: ['string', 'null'],
                   },
                   surname: {
-                    type: ['string', ''],
+                    type: ['string', 'null'],
                   },
                 },
                 type: ['object'],
@@ -174,6 +174,8 @@ class Book extends BaseModel {
             eachChapter: false,
             multiplePublishedVersions: false,
             publishPdfDownload: false,
+            requireApprovalPreview: false,
+            toc: {},
           },
           properties: {
             chapterIndependently: {
@@ -190,6 +192,41 @@ class Book extends BaseModel {
             },
             publishPdfDownload: {
               type: ['boolean', false],
+            },
+            requireApprovalPreview: {
+              type: ['boolean', false],
+            },
+            toc: {
+              properties: {
+                alt_title: {
+                  type: ['boolean', false],
+                },
+                author: {
+                  type: ['boolean', false],
+                },
+                date_created: {
+                  type: ['boolean', false],
+                },
+                date_updated: {
+                  type: ['boolean', false],
+                },
+                display_headings: {
+                  type: ['string', 'null'],
+                },
+                group_chapters_in_parts: {
+                  type: ['boolean', false],
+                },
+                order_chapters_by: {
+                  type: ['string', 'null'],
+                },
+                order_parts_by: {
+                  type: ['string', 'null'],
+                },
+                subtitle: {
+                  type: ['boolean', false],
+                },
+              },
+              type: ['object'],
             },
             type: ['object'],
           },

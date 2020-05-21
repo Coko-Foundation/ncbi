@@ -1,0 +1,205 @@
+/* eslint-disable no-empty-pattern */
+/* eslint-disable react/prop-types */
+/* eslint-disable no-debugger */
+/* eslint-disable no-unused-vars */
+/* eslint-disable no-param-reassign */
+/* eslint-disable jsx-a11y/label-has-for */
+import React, { useEffect, useState } from 'react'
+import merge from 'deepmerge'
+import { useLazyQuery } from '@apollo/react-hooks'
+import { th } from '@pubsweet/ui-toolkit'
+import {
+  InfiniteLoader,
+  SortDirection,
+  Table as Tablet,
+  AutoSizer,
+  Column,
+  CellMeasurerCache,
+} from 'react-virtualized'
+import 'react-virtualized/styles.css'
+
+import { get, clone } from 'lodash'
+
+import styled from 'styled-components'
+
+import { calculateColumnProps } from './utils'
+import CellMeasurer from './CellMeasurer'
+import Pagination from './Pagination'
+
+// #region styled-components
+const Root = styled.div`
+  display: flex;
+  flex: auto;
+  flex-direction: column;
+  font-family: ${th('fontInterface')};
+  font-size: ${th('fontSizeBase')};
+  .current-page {
+    font-size: 1.5rem;
+    vertical-align: middle;
+  }
+`
+const NoData = styled.div`
+  margin: 20px;
+  text-align: center;
+  font-family: ${th('fontInterface')};
+  font-size: ${th('fontSizeBase')};
+  text-transform: capitalize;
+  color: #939393;
+`
+
+const TableWrapper = styled.div`
+  min-height: 55vh;
+  .ReactVirtualized__Table {
+    margin-bottom: 20px;
+    background-color: ${th('colorBackground')};
+    color: ${th('colorText')};
+    font-family: ${th('fontReading')};
+    display: 'flex';
+  }
+
+  .ReactVirtualized__Table__headerColumn {
+    border-bottom: 2px solid #eee;
+    margin-right: 0;
+    justify-content: left !important;
+    font-family: ${th('fontInterface')};
+    font-size: ${th('fontSizeBase')};
+  }
+
+  .ReactVirtualized__Table__rowColumn {
+    justify-content: left !important;
+    font-family: ${th('fontInterface')};
+    font-size: ${th('fontSizeBase')};
+  }
+  .ReactVirtualized__Table__row :hover {
+    cursor: pointer;
+    background: #f4f4f4b5;
+  }
+`
+
+const TableContainer = styled.div`
+  margin-top: 15px;
+  /* border: 1px solid #e0e0e0; */
+  .ReactVirtualized__Table__headerColumn,
+  .ReactVirtualized__Table__rowColumn {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    padding: 0 0.5em;
+    font-family: ${th('fontInterface')};
+    font-size: ${th('fontSizeBase')};
+    margin: 0;
+  }
+  .ReactVirtualized__Table__rowColumn {
+    border-left: none;
+  }
+
+  .noCells {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1em;
+    color: #bdbdbd;
+  }
+
+  .ReactVirtualized__Table__row,
+  .ReactVirtualized__Table__Grid {
+    outline: none;
+  }
+
+  .ReactVirtualized__Table__row :hover {
+    cursor: pointer;
+    background: #f4f4f4b5;
+  }
+`
+
+// #endregion
+
+const ROW_HEIGHT = 40
+const deferredMeasurementCache = new CellMeasurerCache({
+  fixedWidth: true,
+  minHeight: ROW_HEIGHT,
+})
+
+const Table = ({
+  query,
+  columns,
+  infinityScroll,
+  target,
+  variables: initVariables,
+  selectedRows = [],
+  setSelectedRows,
+  noDataMessage,
+  onRowClick,
+  onColumnClick,
+  dataTable,
+}) => {
+  const loadedData = dataTable.map(row => {
+    row.checked = selectedRows.includes(row.id)
+    return row
+  })
+
+  return (
+    <Root>
+      <TableWrapper>
+        <AutoSizer>
+          {({ width, height }) => (
+            <TableContainer>
+              <Tablet
+                headerHeight={ROW_HEIGHT}
+                height={height}
+                noRowsRenderer={() => (
+                  <NoData>
+                    {' '}
+                    {noDataMessage || ' No data available in table'}{' '}
+                  </NoData>
+                )}
+                onColumnClick={onColumnClick}
+                onRowClick={({ event, index, rowData }) => {
+                  onRowClick({
+                    data: loadedData,
+                    event,
+                    index,
+                    rowData,
+                  })
+                }}
+                // onRowsRendered={props => {
+                //   handleRowsScroll(props)
+                // }}
+                rowCount={loadedData.length}
+                rowGetter={({ index }) => loadedData[index]}
+                rowHeight={
+                  deferredMeasurementCache
+                    ? deferredMeasurementCache.rowHeight
+                    : ROW_HEIGHT
+                }
+                width={width - 2}
+              >
+                {columns.map(column => {
+                  const columnProps = calculateColumnProps(loadedData, column)
+                  if (columnProps.dynamicHeight) {
+                    columnProps.cellRenderer = CellMeasurer(
+                      columnProps.cellRenderer,
+                      deferredMeasurementCache,
+                    )
+                  }
+
+                  return <Column {...columnProps} />
+                })}
+              </Tablet>
+            </TableContainer>
+          )}
+        </AutoSizer>
+      </TableWrapper>
+    </Root>
+  )
+}
+
+export default Table

@@ -1,5 +1,5 @@
 /* eslint-disable react/prop-types */
-import React, { useState } from 'react'
+import React from 'react'
 import { Field, FieldArray } from 'formik'
 import { TextField as uiTextField, Icon, Button } from '@pubsweet/ui'
 import { th } from '@pubsweet/ui-toolkit'
@@ -71,115 +71,116 @@ const TextFieldComponent = ({ field, form, ...props }) => (
   <TextField {...field} {...props} />
 )
 
-const AuthorsList = ({ errors, ...props }) => {
-  // todo: add values from parameter
-  const [values, setValues] = useState([
-    { name: 'author 1' },
-    { name: 'author 2' },
-  ])
-
-  const addRow = () => {
-    const addedValues = [{ name: '' }, ...values]
-    setValues(addedValues)
-  }
-  const removeItem = (key, item) => {
-    // todo: add logic for the database maybe
-    if (values.length === 1) {
-      setValues([{}])
-    } else {
-      const removedArray = values.splice(key, 1)
-      setValues(removedArray)
-    }
-  }
-
+const AuthorsList = ({ values, errors }) => {
+  // eslint-disable-next-line no-unused-expressions
+  values.metadata.author.length < 1
+    ? values.metadata.author.push({ surname: '' })
+    : null
   return (
     <ContentRoot>
-      <ButtonNew icon="add" primary size="small" onClick={addRow}>
-        Add Author
-      </ButtonNew>
-      <table>
-        <Row>
-          <TableHeader width="5px" />
-          <TableHeader width="15%">Surname</TableHeader>
-          <TableHeader width="15%">Given Name</TableHeader>
-          <TableHeader width="15%">Suffix</TableHeader>
-          <TableHeader width="10%">Degrees</TableHeader>
-          <TableHeader width="15%">Affiliation</TableHeader>
-          <TableHeader width="10%">Role</TableHeader>
-          <TableHeader width="15%">Email</TableHeader>
-        </Row>
-
-        <FieldArray
-          name="authors"
-          render={arrayHelpers =>
-            values.map((item, index) => (
+      <FieldArray
+        name="metadata.author"
+        render={arrayHelpers => (
+          <>
+            <ButtonNew
+              icon="add"
+              onClick={() =>
+                arrayHelpers.unshift({ surname: '', givenName: '' })
+              }
+              primary
+              size="small"
+            >
+              Add Author
+            </ButtonNew>
+            <table>
               <Row>
-                <TableHeader width="5px">{index + 1}</TableHeader>
-                <TableHeader width="15%">
-                  <UiTableField
-                    component={TextFieldComponent}
-                    name={`author[${index}].surname`}
-                    placeholder="Surname"
-                    value={item.name}
-                  />
-                </TableHeader>
-                <TableHeader width="15%">
-                  <UiTableField
-                    component={TextFieldComponent}
-                    name={`author[${index}].givenname`}
-                    placeholder="Given name"
-                  />
-                </TableHeader>
-                <TableHeader width="15%">
-                  <UiTableField
-                    component={TextFieldComponent}
-                    name={`author[${index}].suffix`}
-                    placeholder="suffix"
-                  />
-                </TableHeader>
-
-                <TableHeader width="10%">
-                  <UiTableField
-                    component={TextFieldComponent}
-                    name={`author[${index}].degrees`}
-                    placeholder="degrees"
-                  />
-                </TableHeader>
-                <TableHeader width="15%">
-                  <UiTableField
-                    component={TextFieldComponent}
-                    name={`author[${index}].affiliation`}
-                    placeholder="affiliation"
-                  />
-                </TableHeader>
-                <TableHeader width="10%">
-                  <UiTableField
-                    component={TextFieldComponent}
-                    name={`author[${index}].role`}
-                    placeholder="role"
-                  />
-                </TableHeader>
-                <TableHeader width="15%">
-                  <UiTableField
-                    component={TextFieldComponent}
-                    name={`author[${index}].email`}
-                    placeholder="email"
-                  />
-                </TableHeader>
-
-                <TableHeader width="5px">
-                  <DeleteIcon
-                    color="#fff"
-                    onClick={e => removeItem(index, item)}
-                  >
-                    trash
-                  </DeleteIcon>
-                </TableHeader>
+                <TableHeader width="5px" />
+                <TableHeader width="15%">Surname</TableHeader>
+                <TableHeader width="15%">Given Name</TableHeader>
+                <TableHeader width="15%">Suffix</TableHeader>
+                <TableHeader width="10%">Degrees</TableHeader>
+                <TableHeader width="15%">Affiliation</TableHeader>
+                <TableHeader width="10%">Role</TableHeader>
+                <TableHeader width="15%">Email</TableHeader>
               </Row>
-            ))
-          }
-        />
-      </table>
+
+              <>
+                {values.metadata.author.map((item, index) => (
+                  <Row>
+                    <TableHeader width="5px">{index + 1}</TableHeader>
+                    <TableHeader width="15%">
+                      <UiTableField
+                        name={`metadata.author[${index}].id`}
+                        type="hidden"
+                      />
+
+                      <UiTableField
+                        component={TextFieldComponent}
+                        name={`metadata.author[${index}].surname`}
+                        placeholder="Surname"
+                      />
+                    </TableHeader>
+                    <TableHeader width="15%">
+                      <UiTableField
+                        component={TextFieldComponent}
+                        name={`metadata.author[${index}].givenName`}
+                        placeholder="Given name"
+                      />
+                    </TableHeader>
+                    <TableHeader width="15%">
+                      <UiTableField
+                        component={TextFieldComponent}
+                        name={`metadata.author[${index}].suffix`}
+                        placeholder="Suffix"
+                      />
+                    </TableHeader>
+
+                    <TableHeader width="10%">
+                      <UiTableField
+                        component={TextFieldComponent}
+                        name={`metadata.author[${index}].degrees`}
+                        placeholder="Degrees"
+                      />
+                    </TableHeader>
+                    <TableHeader width="15%">
+                      <UiTableField
+                        component={TextFieldComponent}
+                        name={`metadata.author[${index}].affiliation`}
+                        placeholder="Affiliation"
+                      />
+                    </TableHeader>
+                    <TableHeader width="10%">
+                      <UiTableField
+                        component={TextFieldComponent}
+                        name={`metadata.author[${index}].role`}
+                        placeholder="Role"
+                      />
+                    </TableHeader>
+                    <TableHeader width="15%">
+                      <UiTableField
+                        component={TextFieldComponent}
+                        name={`metadata.author[${index}].email`}
+                        placeholder="Email"
+                      />
+                    </TableHeader>
+
+                    <TableHeader width="5px">
+                      <DeleteIcon
+                        color="#fff"
+                        onClick={() => {
+                          arrayHelpers.remove(index)
+                        }}
+                      >
+                        trash
+                      </DeleteIcon>
+                    </TableHeader>
+                  </Row>
+                ))}
+              </>
+            </table>
+          </>
+        )}
+      />
     </ContentRoot>
   )
 }

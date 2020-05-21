@@ -6,6 +6,8 @@ type Book {
   #divisions: [Division]!
   files: [File!]
   organisation: Organisation
+  teams: [Team]
+  users: UserSearchInput
   title: String!
   status: String
   workflow: String
@@ -34,12 +36,26 @@ type MetadataBookUser {
   affiliation: String
 }
 
+type TocSettings {
+  group_chapters_in_parts: Boolean
+  order_parts_by: String
+  order_chapters_by: String
+  display_headings: String
+  author: Boolean
+  date_created: Boolean
+  date_updated: Boolean
+  subtitle: Boolean
+  alt_title: Boolean
+}
+
 type SettingsBook {
   chapterIndependently: Boolean
   multiplePublishedVersions: Boolean
   publishPdfDownload: Boolean
   eachChapter: Boolean
   completeBook: Boolean
+  requireApprovalPreview: Boolean
+  toc: TocSettings
 }
 
 input SettingsBookInput {
@@ -48,6 +64,20 @@ input SettingsBookInput {
   publishPdfDownload: Boolean
   eachChapter: Boolean
   completeBook: Boolean
+  requireApprovalPreview: Boolean
+  toc: TocSettingsInput
+}
+
+input TocSettingsInput {
+  group_chapters_in_parts: Boolean
+  order_parts_by: String
+  order_chapters_by: String
+  display_headings: String
+  author: Boolean
+  date_created: Boolean
+  date_updated: Boolean
+  subtitle: Boolean
+  alt_title: Boolean
 }
 
 input BookFileInput {
@@ -64,7 +94,7 @@ input CreateBookInput {
 }
 
 input UpdateInput {
-  title: String!
+  title: String
   edition: String
   abstract: String
   metadata: MetadataBookInput
@@ -91,19 +121,25 @@ input MetadataBookUserInput {
   affiliation: String
 }
 
+input BookTeamMemberInput {
+  id: ID
+  team: TeamInput
+}
+
 type BookOutput {
   metadata: MetadataOutput!
   results: [Book!]
 }
 
 extend type Query {
-  getBook(id: ID!): Book!
+  getBook(id: ID!, input: SearchModelInput): Book!
   getBooks(input: SearchModelInput): BookOutput!
 }
 
 extend type Mutation {
   createBook(input: CreateBookInput!): Book!
   updateBook(id: ID!, input: UpdateInput): Book!
+  updateBookTeamMembers(input: [BookTeamMemberInput]): [Team]
   deleteBook(id: [ID]): [ID]
   checkAllBook(action: Actions!): String!
 }

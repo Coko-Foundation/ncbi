@@ -1,25 +1,20 @@
+/* eslint-disable react/prop-types */
 import React from 'react'
 import { Tabs } from '@pubsweet/ui'
-import { th, override } from '@pubsweet/ui-toolkit'
-import styled from 'styled-components'
 import { AuthorsList, EditorsList } from './'
 
-const MetadataTabs = ({ ...props }) => {
+const MetadataTabs = ({ errors, values }) => {
   const sections = [
     {
-      content: <AuthorsList />,
+      content: <AuthorsList errors={errors} values={values} />,
       key: 'Authors',
     },
     {
-      content: <EditorsList />,
+      content: <EditorsList errors={errors} values={values} />,
       key: 'Editors',
     },
   ]
-  return (
-    <>
-      <Tabs sections={sections} activeKey="Authors" />
-    </>
-  )
+  return <Tabs activeKey="Authors" sections={sections} />
 }
 
 export default MetadataTabs

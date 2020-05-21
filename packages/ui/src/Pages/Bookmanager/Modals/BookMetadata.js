@@ -2,13 +2,13 @@
 /* eslint-disable prettier/prettier */
 /* eslint-disable react/prop-types */
 import React, { useState, useRef } from 'react'
-import { useMutation } from '@apollo/react-hooks'
+import { useMutation, useQuery } from '@apollo/react-hooks'
 import styled from 'styled-components'
 import { v4 as uuidv4 } from 'uuid'
 import Modal from 'react-modal'
 import { Button } from '@pubsweet/ui'
-import { th } from '@pubsweet/ui-toolkit'
-
+import { th, darken } from '@pubsweet/ui-toolkit'
+import moment from 'moment'
 import {
   Modal as CreateModal,
   ModalBody,
@@ -21,7 +21,13 @@ import query from '../graphql'
 
 Modal.setAppElement('#root')
 Modal.defaultStyles.overlay.backgroundColor = 'rgba(0,0,0,0.8)'
-
+const BookTitle = styled.span`
+  color: ${darken('colorPrimary', 0.5)};
+  font-family: ${th('fontInterface')};
+`
+const Root = styled.div`
+  font-family: ${th('fontInterface')};
+`
 const NewButton = styled(Button)`
   color: ${th('colorPrimary')};
   border: ${th('borderWidth')} ${th('borderStyle')} ${th('colorPrimary')};
@@ -55,17 +61,12 @@ const StyledModal = styled(Modal)`
   overflow: auto;
 `
 
-export default ({ refetchData }) => {
+export default ({ book }) => {
   const [modalIsOpen, setIsOpen] = useState(false)
   const modalRef = useRef(null)
-  const [createBook] = useMutation(query.CREATE_BOOK, {
-    onCompleted: () => {
-      refetchData(uuidv4())
-    },
-  })
-
+  const [updateBookMetadata] = useMutation(query.UPDATE_BOOK, {})
   return (
-    <>
+    <Root>
       <NewButton
         dataTestId="book-metadata"
         onClick={e => {
@@ -79,18 +80,23 @@ export default ({ refetchData }) => {
       <StyledModal isOpen={modalIsOpen}>
         <CreateModal width="90%">
           <ModalHeader hideModal={() => setIsOpen(false)}>
-            Book Metadata: Book title
+            Book Metadata: <BookTitle>{book.title}</BookTitle>
           </ModalHeader>
           <ModalBody>
-            <FormBookMetadata formikFormRef={modalRef} />
+            <FormBookMetadata formikFormRef={modalRef} values={book} />
           </ModalBody>
           <ModalFooter>
             <Button
-              data-test-id="save-new-book"
+              data-test-id="save-book-metadata"
               onClick={async () => {
-                const data = await modalRef.current.triggerSave()
-                if (data) {
-                  createBook({ variables: { input: data } })
+                const formData = await modalRef.current.triggerSave()
+                if (formData) {
+                  formData.metadata.pub_date = moment()
+                  updateBookMetadata({
+                    variables: { id: book.id, input: formData },
+                  })
+                  // eslint-disable-next-line no-param-reassign
+                  book.settings = formData.settings
                   setIsOpen(false)
                 }
               }}
@@ -100,7 +106,7 @@ export default ({ refetchData }) => {
             </Button>
 
             <Button
-              data-test-id="cancel-new-book"
+              data-test-id="cancel-book-metadata"
               onClick={() => setIsOpen(false)}
             >
               Cancel
@@ -108,6 +114,6 @@ export default ({ refetchData }) => {
           </ModalFooter>
         </CreateModal>
       </StyledModal>
-    </>
+    </Root>
   )
 }
