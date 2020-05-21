@@ -78,7 +78,7 @@ const TableWrapper = styled.div`
 
 const TableContainer = styled.div`
   margin-top: 15px;
-  border: 1px solid #e0e0e0;
+  /* border: 1px solid #e0e0e0; */
   .ReactVirtualized__Table__headerColumn,
   .ReactVirtualized__Table__rowColumn {
     width: 100%;
