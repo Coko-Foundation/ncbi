@@ -1,14 +1,17 @@
 /* eslint-disable sort-keys */
 import gql from 'graphql-tag'
 
-const GET_BOOK = gql`
-  query($id: ID!) {
-    getBook(id: $id) {
+const GET_BOOK_USERS = gql`
+  query($input: SearchModelInput, $id: ID!) {
+    getBook(input: $input, id: $id) {
       id
       title
       abstract
       edition
       workflow
+      organisation {
+        id
+      }
       settings {
         chapterIndependently
         completeBook
@@ -32,8 +35,30 @@ const GET_BOOK = gql`
         role
         object {
           objectId
+          objectType
         }
         name
+      }
+      users {
+        metadata {
+          total
+          skip
+          take
+        }
+        results {
+          id
+          username
+          email
+          givenName
+          surname
+          status
+          verified
+          teams {
+            id
+            role
+            name
+          }
+        }
       }
       metadata {
         author {
@@ -138,10 +163,46 @@ const CHECKALL_BOOK = gql`
   }
 `
 
+const GET_BOOK_TEAMS = gql`
+  query getBookTeams($where: TeamWhereInput) {
+    teams(where: $where) {
+      members {
+        id
+        user {
+          username
+          id
+          status
+        }
+        status
+      }
+      id
+      role
+      name
+    }
+  }
+`
+
+const UPDATE_BOOK_TEAM = gql`
+  mutation updateBookTeamMembers($input: [BookTeamMemberInput]) {
+    updateBookTeamMembers(input: $input) {
+      id
+      members {
+        id
+        user {
+          id
+        }
+      }
+      role
+    }
+  }
+`
+
 export default {
   UPDATE_BOOK,
-  GET_BOOK,
+  GET_BOOK_USERS,
   GET_BOOKS,
   DELETE_BOOKS,
   CHECKALL_BOOK,
+  GET_BOOK_TEAMS,
+  UPDATE_BOOK_TEAM,
 }

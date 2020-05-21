@@ -1,18 +1,21 @@
+/* eslint-disable no-param-reassign */
 /* eslint-disable no-debugger */
 /* eslint-disable prettier/prettier */
 /* eslint-disable react/prop-types */
 import React, { useState, useRef } from 'react'
-import { useMutation } from '@apollo/react-hooks'
+import { groupBy, map } from 'lodash'
+import { useMutation, useQuery } from '@apollo/react-hooks'
+import { getOperationName } from 'apollo-utilities'
 import styled from 'styled-components'
 import Modal from 'react-modal'
 import { Button } from '@pubsweet/ui'
 import { th, darken } from '@pubsweet/ui-toolkit'
-import moment from 'moment'
 import {
   Modal as CreateModal,
   ModalBody,
   ModalFooter,
   ModalHeader,
+  TableWithToolbar,
 } from '../../../components'
 import { FormBookTeam } from '../Form'
 
@@ -63,7 +66,30 @@ const StyledModal = styled(Modal)`
 export default ({ book }) => {
   const [modalIsOpen, setIsOpen] = useState(false)
   const modalRef = useRef(null)
-  const [updateBookMetadata] = useMutation(query.UPDATE_BOOK)
+  const [updateBookTeam] = useMutation(query.UPDATE_BOOK_TEAM)
+
+  const { data: teamMembers } = useQuery(query.GET_BOOK_TEAMS, {
+    variables: {
+      where: {
+        objectId: book.id,
+      },
+    },
+  })
+
+  let verifiedUsers = []
+  ;((teamMembers || {}).teams || []).forEach(team => {
+    if (team.members.length) {
+      const flatMembers = team.members
+        .filter(member => member.status === 'enabled')
+        .map(member => ({
+          id: member.user.id,
+          teamId: team.id,
+          userId: member.user.id,
+          username: member.user.username,
+        }))
+      verifiedUsers = verifiedUsers.concat(flatMembers)
+    }
+  })
 
   return (
     <Root>
@@ -77,39 +103,95 @@ export default ({ book }) => {
       >
         Team
       </NewButton>
-      <StyledModal isOpen={modalIsOpen}>
-        <CreateModal width="90%">
-          <ModalHeader hideModal={() => setIsOpen(false)}>
-            Book Teams: <BookTitle>{book.title}</BookTitle>
-          </ModalHeader>
-          <ModalBody>
-            <FormBookTeam formikFormRef={modalRef} values={book} />
-          </ModalBody>
-          <ModalFooter>
-            <Button
-              data-test-id="save-book-metadata"
-              onClick={async () => {
-                const formData = await modalRef.current.triggerSave()
-                if (formData) {
-                  formData.metadata.pub_date = moment()
-                  updateBookMetadata({
-                    variables: { id: book, input: formData },
-                  })
-                  setIsOpen(false)
-                }
-              }}
-              primary
-            >
-              Save
-            </Button>
 
-            <Button
-              data-test-id="cancel-book-metadata"
-              onClick={() => setIsOpen(false)}
-            >
-              Cancel
-            </Button>
-          </ModalFooter>
+      <StyledModal isOpen={modalIsOpen}>
+        <CreateModal>
+          <TableWithToolbar tools={[]}>
+            {tableProps => (
+              <>
+                <ModalHeader hideModal={() => setIsOpen(false)}>
+                  Book Teams: <BookTitle>{book.title}</BookTitle>
+                </ModalHeader>
+                <ModalBody>
+                  <FormBookTeam
+                    book={book}
+                    formikFormRef={modalRef}
+                    tableProps={tableProps}
+                    teamMembers={verifiedUsers || []}
+                  />
+                </ModalBody>
+                <ModalFooter>
+                  <Button
+                    onClick={async () => {
+                      const formData = await modalRef.current.triggerSave()
+                      if (formData) {
+                        book.teams.forEach(team => {
+                          if (
+                            !formData.teamMembers.find(
+                              data => data.teamId === team.id,
+                            )
+                          ) {
+                            formData.teamMembers.push({
+                              teamId: team.id,
+                              userId: null,
+                            })
+                          }
+                        })
+
+                        const updatedTeams = map(
+                          groupBy(formData.teamMembers, data => data.teamId),
+                          grouped => {
+                            const members = grouped.map(group => {
+                              if (group.userId) {
+                                return {
+                                  status: 'enabled',
+                                  user: { id: group.userId },
+                                }
+                              }
+                              return null
+                            })
+
+                            return {
+                              id: grouped[0].teamId,
+                              team: { members },
+                            }
+                          },
+                        )
+
+                        updateBookTeam({
+                          refetchQueries: [
+                            getOperationName(query.GET_BOOK_TEAMS),
+                          ],
+                          variables: {
+                            input: updatedTeams,
+                          },
+                        })
+
+                        setIsOpen(false)
+                      }
+                    }}
+                    primary
+                  >
+                    Save
+                  </Button>
+
+                  <Button
+                    data-test-id="cancel-book-metadata"
+                    onClick={() => setIsOpen(false)}
+                  >
+                    Cancel
+                  </Button>
+                  <Button
+                    onClick={async () => {
+                      modalRef.current.unassign(tableProps.selectedRows)
+                    }}
+                  >
+                    Unassign
+                  </Button>
+                </ModalFooter>
+              </>
+            )}
+          </TableWithToolbar>
         </CreateModal>
       </StyledModal>
     </Root>

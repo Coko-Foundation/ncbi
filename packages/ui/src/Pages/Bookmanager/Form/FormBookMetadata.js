@@ -187,7 +187,7 @@ const Basic = ({
             <ErrorMessage component={ErrorText} name="abstract" />
           </Column>
         </Wraper>
-        <MetadataTabs values={values} errors={errors} />
+        <MetadataTabs errors={errors} values={values} />
       </Form>
     </div>
   )

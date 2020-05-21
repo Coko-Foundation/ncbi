@@ -7,6 +7,7 @@ type Book {
   files: [File!]
   organisation: Organisation
   teams: [Team]
+  users: UserSearchInput
   title: String!
   status: String
   workflow: String
@@ -120,19 +121,25 @@ input MetadataBookUserInput {
   affiliation: String
 }
 
+input BookTeamMemberInput {
+  id: ID
+  team: TeamInput
+}
+
 type BookOutput {
   metadata: MetadataOutput!
   results: [Book!]
 }
 
 extend type Query {
-  getBook(id: ID!): Book!
+  getBook(id: ID!, input: SearchModelInput): Book!
   getBooks(input: SearchModelInput): BookOutput!
 }
 
 extend type Mutation {
   createBook(input: CreateBookInput!): Book!
   updateBook(id: ID!, input: UpdateInput): Book!
+  updateBookTeamMembers(input: [BookTeamMemberInput]): [Team]
   deleteBook(id: [ID]): [ID]
   checkAllBook(action: Actions!): String!
 }

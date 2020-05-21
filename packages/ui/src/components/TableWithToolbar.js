@@ -57,20 +57,22 @@ export default ({
   return (
     <>
       {children({ checkboxColumn, selectedRows, setSelectedRows })}
-      <ActionBar
-        items={
-          tools &&
-          tools.map(Tool => (
-            <Tool
-              key={`tool-${Tool.toString()}`}
-              selectedRows={selectedRows}
-              setSelectedRows={setSelectedRows}
-              {...toolBarProps}
-            />
-          ))
-        }
-        pushRightAfter={pushRightAfter}
-      />
+      {tools.length > 0 && (
+        <ActionBar
+          items={
+            tools &&
+            tools.map(Tool => (
+              <Tool
+                key={`tool-${Tool.toString()}`}
+                selectedRows={selectedRows}
+                setSelectedRows={setSelectedRows}
+                {...toolBarProps}
+              />
+            ))
+          }
+          pushRightAfter={pushRightAfter}
+        />
+      )}
     </>
   )
 }

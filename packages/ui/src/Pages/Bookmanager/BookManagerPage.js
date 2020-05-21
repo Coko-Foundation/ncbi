@@ -1,7 +1,7 @@
 /* eslint-disable no-debugger */
 /* eslint-disable prettier/prettier */
 /* eslint-disable react/prop-types */
-import React, { useState, useEffect } from 'react'
+import React, { useEffect } from 'react'
 import styled from 'styled-components'
 import { useQuery } from '@apollo/react-hooks'
 import { Accordion } from '@pubsweet/ui'
@@ -31,8 +31,15 @@ const Line = styled.div`
 const BookManagerPage = props => {
   const { bookId } = props.match.params
 
-  const { data } = useQuery(query.GET_BOOK, {
-    variables: { id: bookId },
+  const { data } = useQuery(query.GET_BOOK_USERS, {
+    variables: {
+      id: bookId,
+      input: {
+        skip: 0,
+        sort: { direction: 'asc', field: ['username'] },
+        take: 10,
+      },
+    },
   })
 
   const setPageMenu = useMenu()
@@ -53,6 +60,7 @@ const BookManagerPage = props => {
     }
   }, [data])
 
+  // if (loading) return null
   return (
     <Root>
       <Title>{data && data.getBook && data.getBook.title}</Title>
