@@ -130,23 +130,26 @@ const UsersPage = props => {
       label: 'Email',
     },
     {
-      cellRenderer: () => ({ ...params }) =>
-        (params.cellData || [])
-          .filter(cell => cell.role !== 'user')
-          .map((item, index) => {
-            const separator =
-              index + 1 ===
-              (params.cellData || []).filter(cell => cell.role !== 'user')
-                .length
-                ? ''
-                : ', '
-
-            return item.role === 'adminOrganisation' ? (
-              <strong>Admin{separator} </strong>
-            ) : (
-              `${item.name}${separator}`
-            )
-          }),
+      cellRenderer: () => ({ ...params }) => {
+        const admin =
+          (params.cellData || []).filter(
+            cell => cell.role === 'adminOrganisation',
+          ).length === 1
+            ? 'Admin '
+            : ''
+        const editor =
+          (params.cellData || []).filter(cell => cell.role === 'editor')
+            .length === 1
+            ? 'Editor'
+            : ''
+        const separator = (params.cellData || []).length === 3 ? ', ' : ''
+        return (
+          <>
+            <strong>{admin}</strong>
+            {` ${separator}${editor}`}
+          </>
+        )
+      },
       dynamicHeight: true,
       dataKey: 'teams',
       disableSort: true,
@@ -186,6 +189,24 @@ const UsersPage = props => {
       </Action>,
     ],
   })
+  // eslint-disable-next-line consistent-return
+  const setRowStyle = ({ index }) => {
+    if (
+      data &&
+      data.getOrganisation &&
+      data.getOrganisation.users &&
+      data.getOrganisation.users.results[index]
+    ) {
+      const { verified, status } = data.getOrganisation.users.results[index]
+
+      if (verified)
+        if (!status)
+          return {
+            color: '#616161',
+            background: 'rgb(247, 247, 247)',
+          }
+    }
+  }
 
   return (
     <>
@@ -233,6 +254,7 @@ const UsersPage = props => {
                   )
                 }}
                 query={query.GET_ORGANISATION_USERS}
+                rowStyle={setRowStyle}
                 selectedRows={selectedRows}
                 setSelectedRows={setSelectedRows}
                 target="getOrganisation.users"

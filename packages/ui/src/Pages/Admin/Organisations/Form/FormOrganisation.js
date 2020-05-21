@@ -8,7 +8,6 @@ import { withFormik, Form, Field, ErrorMessage } from 'formik'
 import { isEmpty } from 'lodash'
 import { ErrorText, TextField } from '@pubsweet/ui'
 import styled from 'styled-components'
-import { Toggle } from '../../../../components'
 
 const Wraper = styled.div`
   display: flex;
@@ -23,17 +22,6 @@ const UiField = styled(Field)`
   width: 90%;
   margin-bottom: 15px;
 `
-const ToggleComponent = ({ field, form: { setFieldValue }, ...props }) => (
-  <Toggle
-    label="Pending"
-    labelChecked="Signed"
-    field={field}
-    onClick={value => {
-      setFieldValue('agreement', value)
-    }}
-    {...props}
-  />
-)
 
 const TextFieldComponent = ({ field, form, ...props }) => (
   <TextField {...field} {...props} />
@@ -104,16 +92,6 @@ const Basic = ({
               </>
             )}
           </Column>
-
-          <Column>
-            <label htmlFor="agreement">Agreement </label>
-            <UiField
-              name="agreement"
-              disabled={editMode}
-              component={ToggleComponent}
-              value={values.agreement}
-            />
-          </Column>
         </Wraper>
       </Form>
     </div>
@@ -125,7 +103,6 @@ const FormOrganisation = withFormik({
     setSubmitting(false)
   },
   mapPropsToValues: ({ values }) => ({
-    agreement: (values || {}).agreement || false,
     email: (values || {}).email || null,
     name: (values || {}).name || null,
   }),

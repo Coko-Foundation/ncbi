@@ -140,6 +140,7 @@ const Table = ({
   onRowClick,
   onColumnClick,
   dataTable,
+  rowStyle,
 }) => {
   const [getData, { data, loading, variables }] = useLazyQuery(query, {
     fetchPolicy: 'no-cache',
@@ -214,6 +215,7 @@ const Table = ({
                             rowData,
                           })
                         }}
+                        rowStyle={rowStyle}
                         // onRowsRendered={props => {
                         //   handleRowsScroll(props)
                         // }}
@@ -276,6 +278,7 @@ const Table = ({
                     // onRowsRendered={props => {
                     //   handleRowsScroll(props)
                     // }}
+                    rowStyle={rowStyle}
                     rowCount={loadedData.length}
                     rowGetter={({ index }) => loadedData[index]}
                     rowHeight={
