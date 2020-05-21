@@ -70,7 +70,7 @@ const GET_BOOK_USERS = gql`
           suffix
           surname
         }
-        bookId
+        book_id
         editor {
           affiliation
           degrees
@@ -113,7 +113,7 @@ const UPDATE_BOOK = gql`
           suffix
           surname
         }
-        bookId
+        book_id
         editor {
           affiliation
           degrees

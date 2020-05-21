@@ -117,11 +117,11 @@ const Basic = ({
               <label htmlFor="Id">ID </label>
               <UiField
                 component={TextFieldComponent}
-                name="id"
+                name="metadata.book_id"
                 readonly={editMode}
               />
             </InputWrapper>
-            <ErrorMessage component={ErrorText} name="id" />
+            <ErrorMessage component={ErrorText} name="book_id" />
 
             <InputWrapper>
               <label htmlFor="language">Language </label>
@@ -202,6 +202,7 @@ const FormBookMetadata = withFormik({
     edition: values.edition || '',
     title: values.title || '',
     metadata: {
+      book_id: values.metadata.book_id || '',
       author: values.metadata.author || [],
       editor: values.metadata.editor || [],
       language: values.metadata.language || 'English',

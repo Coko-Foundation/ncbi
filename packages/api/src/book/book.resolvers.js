@@ -1,3 +1,4 @@
+/* eslint-disable consistent-return */
 /* eslint-disable no-shadow */
 /* eslint-disable no-param-reassign */
 /* eslint-disable no-return-await */
@@ -10,7 +11,7 @@ const {
   OrganisationService,
 } = require('ncbi-data-services')
 const {
-  models: [{ model: Team }, { model: TeamMember }],
+  models: [, { model: TeamMember }],
 } = require('@pubsweet/model-team')
 const { model: Book } = require('ncbi-data-model/src/book')
 

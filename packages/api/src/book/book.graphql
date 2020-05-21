@@ -18,7 +18,7 @@ type Book {
 
 type MetadataBook {
   author: [MetadataBookUser]
-  bookId: String
+  book_id: String
   editor: [MetadataBookUser]
   language: String
   pub_date: DateTime
@@ -103,7 +103,7 @@ input UpdateInput {
 
 input MetadataBookInput {
   author: [MetadataBookUserInput]
-  bookId: String
+  book_id: String
   editor: [MetadataBookUserInput]
   language: String
   pub_date: DateTime
