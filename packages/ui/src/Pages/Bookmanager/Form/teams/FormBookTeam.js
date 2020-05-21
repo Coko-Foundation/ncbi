@@ -48,6 +48,24 @@ const ButtonAddMember = styled(Button)`
   }
 `
 
+const teamOptions = teams =>
+  teams.map(({ id, name }) => ({
+    value: id,
+    label: name,
+  }))
+
+const findSpecifiedTeam = (teams, teamId) => {
+  const foundTeam = teams.find(team => team.id === teamId)
+  if (foundTeam) {
+    return {
+      value: foundTeam.id,
+      label: foundTeam.name,
+    }
+  }
+
+  return null
+}
+
 const Basic = ({
   setValidationAction,
   submitForm,
@@ -131,10 +149,8 @@ const Basic = ({
               onChange={selected => {
                 setFieldValue(`added.teamId`, selected.value)
               }}
-              options={book.teams.map(({ id, name }) => ({
-                value: id,
-                label: name,
-              }))}
+              options={teamOptions(book.teams)}
+              value={findSpecifiedTeam(book.teams, values.added.teamId)}
             />
             <ErrorMessage component={ErrorText} name="organisationId" />
             <ButtonAddMember
