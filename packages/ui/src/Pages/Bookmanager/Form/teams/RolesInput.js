@@ -8,7 +8,7 @@ import styled from 'styled-components'
 const Root = styled.div``
 
 const StyledSelect = styled(Select)`
-  width: 550px;
+  width: 500px;
   margin-right: 10px;
 `
 

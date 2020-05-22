@@ -182,7 +182,6 @@ const Basic = ({
               data={groupTeamsByUsers}
               setFieldValue={setFieldValue}
               teams={book.teams}
-              values={values}
               {...tableProps}
             />
           </>

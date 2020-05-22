@@ -1,7 +1,10 @@
 import React from 'react'
 import { CellMeasurer } from 'react-virtualized'
 
-export default (cellRenderer, deferredMeasurementCache) => ({ ...params }) => (
+export default (
+  cellRenderer = params => params.cellData,
+  deferredMeasurementCache,
+) => ({ ...params }) => (
   <CellMeasurer
     cache={deferredMeasurementCache}
     columnIndex={params.columnIndex}

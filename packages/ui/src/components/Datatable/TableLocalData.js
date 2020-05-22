@@ -122,7 +122,7 @@ const TableContainer = styled.div`
 
 // #endregion
 
-const ROW_HEIGHT = 40
+const ROW_HEIGHT = 80
 const deferredMeasurementCache = new CellMeasurerCache({
   fixedWidth: true,
   minHeight: ROW_HEIGHT,

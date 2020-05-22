@@ -31,11 +31,6 @@ const UiField = styled(Field)`
 
 //#endregion
 
-const cache = new CellMeasurerCache({
-  fixedWidth: true,
-  minHeight: 40,
-})
-
 const UsersTable = ({
   data,
   teams,
@@ -43,14 +38,13 @@ const UsersTable = ({
   setSelectedRows,
   selectedRows,
   setFieldValue,
-  values,
-  setUsers,
 }) => {
   const columns = [
     {
       dataKey: 'username',
       disableSort: true,
       label: 'username',
+      dynamicHeight: true,
     },
     {
       cellRenderer: () => ({ ...params }) => (
@@ -103,7 +97,6 @@ const UsersTable = ({
         <TableLocalData
           columns={[checkboxColumn].concat(columns)}
           dataTable={data || []}
-          deferredMeasurementCache={cache}
           key="usersPage"
           noDataMessage="No users found"
           onColumnClick={props => {
