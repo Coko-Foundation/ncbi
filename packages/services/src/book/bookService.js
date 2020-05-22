@@ -68,6 +68,9 @@ class BookService {
             [this.teams.find(team => team.role === 'user').id],
           ],
         },
+        {
+          where: ['status', 'enabled'],
+        },
       ]
     } catch (error) {
       throw 'There is no Role user for that Organization'
