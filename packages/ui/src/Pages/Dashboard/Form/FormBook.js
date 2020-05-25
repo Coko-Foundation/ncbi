@@ -6,7 +6,7 @@
 /* eslint-disable jsx-a11y/label-has-for */
 import React, { useImperativeHandle, useEffect } from 'react'
 import { withFormik, Form, Field, ErrorMessage } from 'formik'
-import { ErrorText, TextField, Menu, Checkbox } from '@pubsweet/ui'
+import { ErrorText, TextField, Checkbox } from '@pubsweet/ui'
 import { isEmpty } from 'lodash'
 import { useLazyQuery } from '@apollo/react-hooks'
 import styled from 'styled-components'
@@ -214,6 +214,18 @@ const Basic = ({
                 <ErrorText>{errors.publishPdfDownload}</ErrorText>
               ) : null}
             </Children>
+            <>
+              <UiField
+                component={ToggleComponent}
+                name="settings.requireApprovalPreview"
+                label=" Require Approval of Preview before publishing"
+                readonly={editMode}
+              />
+            </>
+            <ErrorMessage
+              component={ErrorText}
+              name="settings.requireApprovalPreview"
+            />
           </Column>
         </Wraper>
       </Form>
@@ -236,6 +248,7 @@ const FormBook = withFormik({
       publishPdfDownload: (values || {}).publishPdfDownload || false,
       completeBook: (values || {}).completeBook || false,
       eachChapter: (values || {}).eachChapter || false,
+      requireApprovalPreview: (values || {}).requireApprovalPreview || false,
     },
   }),
 

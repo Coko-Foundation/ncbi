@@ -8,7 +8,6 @@ import { v4 as uuidv4 } from 'uuid'
 import Modal from 'react-modal'
 import { Button } from '@pubsweet/ui'
 import { th, darken } from '@pubsweet/ui-toolkit'
-import moment from 'moment'
 import {
   Modal as CreateModal,
   ModalBody,
@@ -65,13 +64,10 @@ const StyledModal = styled(Modal)`
 export default ({ refetchData, book }) => {
   const [modalIsOpen, setIsOpen] = useState(false)
   const modalRef = useRef(null)
-  const [updateBookMetadata] = useMutation(query.UPDATE_BOOK, {
-    onCompleted: () => {
-      refetchData(uuidv4())
-    },
-  })
+  const [updateBookMetadata] = useMutation(query.UPDATE_BOOK)
   // eslint-disable-next-line no-unused-expressions
   // eslint-disable-next-line no-param-reassign
+  // eslint-disable-next-line no-unused-expressions
   book.settings.toc === null ? (book.settings.toc = {}) : null
   return (
     <Root>
@@ -98,14 +94,12 @@ export default ({ refetchData, book }) => {
               data-test-id="save-book-metadata"
               onClick={async () => {
                 const formData = await modalRef.current.triggerSave()
-
                 if (formData) {
                   updateBookMetadata({
                     variables: { id: book.id, input: formData },
                   })
-                  // eslint-disable-next-line no-param-reassign
-                  book.settings = formData.settings
                   setIsOpen(false)
+                  Object.assign(book.settings, formData.settings)
                 }
               }}
               primary

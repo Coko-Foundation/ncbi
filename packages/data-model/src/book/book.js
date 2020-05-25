@@ -110,32 +110,32 @@ class Book extends BaseModel {
               type: 'array',
             },
             bookId: {
-              type: ['string', ''],
+              type: ['string', 'null'],
             },
             editor: {
               default: [],
               items: {
                 properties: {
                   affiliation: {
-                    type: ['string', ''],
+                    type: ['string', 'null'],
                   },
                   degrees: {
-                    type: ['string', ''],
+                    type: ['string', 'null'],
                   },
                   email: {
-                    type: ['string', ''],
+                    type: ['string', 'null'],
                   },
                   givenName: {
-                    type: ['string', ''],
+                    type: ['string', 'null'],
                   },
                   role: {
-                    type: ['string', ''],
+                    type: ['string', 'null'],
                   },
                   suffix: {
-                    type: ['string', ''],
+                    type: ['string', 'null'],
                   },
                   surname: {
-                    type: ['string', ''],
+                    type: ['string', 'null'],
                   },
                 },
                 type: ['object'],
@@ -150,10 +150,10 @@ class Book extends BaseModel {
               type: ['string'],
             },
             pub_loc: {
-              type: ['string', ''],
+              type: ['string', 'null'],
             },
             pub_name: {
-              type: ['string', ''],
+              type: ['string', 'null'],
             },
             type: ['object'],
           },

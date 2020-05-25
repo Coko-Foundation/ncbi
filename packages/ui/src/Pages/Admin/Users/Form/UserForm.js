@@ -9,8 +9,10 @@
 import React, { useImperativeHandle } from 'react'
 import { withFormik, Form, Field, ErrorMessage } from 'formik'
 import { memoize } from 'lodash'
-import { ErrorText, TextField, Menu } from '@pubsweet/ui'
+import { ErrorText, TextField } from '@pubsweet/ui'
 import styled from 'styled-components'
+import Select from 'react-select'
+
 import { Toggle } from '../../../../components'
 
 const Wraper = styled.div`
@@ -81,10 +83,12 @@ const opt = [
   { id: 2, value: 'false', label: 'Rejected' },
 ]
 const MenuComponent = ({ field, form: { setFieldValue }, team, ...props }) => (
-  <Menu
+  <Select
     options={opt}
     placeholder="Pending"
-    onChange={value => setFieldValue(field.name, value === 'true')}
+    onChange={item => {
+      setFieldValue(field.name, item.value === 'true')
+    }}
   />
 )
 

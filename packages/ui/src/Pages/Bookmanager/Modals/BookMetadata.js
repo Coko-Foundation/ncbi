@@ -90,13 +90,15 @@ export default ({ book }) => {
               onClick={async () => {
                 const formData = await modalRef.current.triggerSave()
                 if (formData) {
-                  formData.metadata.pub_date = moment()
+                  // eslint-disable-next-line camelcase
+                  const { pub_date } = formData.metadata
+                  formData.metadata.pub_date = moment(pub_date)
+
                   updateBookMetadata({
                     variables: { id: book.id, input: formData },
                   })
-                  // eslint-disable-next-line no-param-reassign
-                  book.settings = formData.settings
                   setIsOpen(false)
+                  Object.assign(book.settings, formData.settings)
                 }
               }}
               primary
