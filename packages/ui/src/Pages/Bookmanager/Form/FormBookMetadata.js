@@ -141,7 +141,7 @@ const Basic = ({
             <ErrorMessage component={ErrorText} name="language" />
 
             <InputWrapper>
-              <label htmlFor="metadata.pub_date">Date of Publication</label>
+              <label htmlFor="metadata.pub_date">Date of publication</label>
               <StyledWrapper>
                 <DatePicker
                   name="metadata.pub_date"
@@ -151,8 +151,8 @@ const Basic = ({
                       moment(date).format('YYYY-MM-DD'),
                     )
                   }}
-                  todayButton="Today"
                   placeholderText="YYYY-MM-DD"
+                  todayButton="Today"
                   value={values.metadata.pub_date}
                 />
               </StyledWrapper>
@@ -171,7 +171,7 @@ const Basic = ({
           </Column>
           <Column>
             <InputWrapper>
-              <label htmlFor="pub_name">Publisher Name</label>
+              <label htmlFor="pub_name">Publisher name</label>
               <UiField
                 component={TextFieldComponent}
                 name="metadata.pub_name"
@@ -181,7 +181,7 @@ const Basic = ({
             <ErrorMessage component={ErrorText} name="pub_name" />
 
             <InputWrapper>
-              <label htmlFor="metadata.pub_loc">Publisher Location</label>
+              <label htmlFor="metadata.pub_loc">Publisher location</label>
 
               <UiField
                 component={TextFieldComponent}

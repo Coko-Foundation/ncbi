@@ -96,7 +96,7 @@ const EditorsList = ({ values, errors }) => {
               <Row>
                 <TableHeader width="5px" />
                 <TableHeader width="15%">Surname</TableHeader>
-                <TableHeader width="15%">Given Name</TableHeader>
+                <TableHeader width="15%">Given name</TableHeader>
                 <TableHeader width="10%">Suffix</TableHeader>
                 <TableHeader width="10%">Degrees</TableHeader>
                 <TableHeader width="15%">Affiliation</TableHeader>
