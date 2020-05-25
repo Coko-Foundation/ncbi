@@ -137,7 +137,7 @@ const Basic = ({
         <Line />
         <Wraper>
           <InputWrapper>
-            <label>Conversion Workflow</label>
+            <label>Conversion workflow</label>
             <UiText>
               <strong>{values.workflow}</strong>
             </UiText>
@@ -145,7 +145,7 @@ const Basic = ({
 
           <InputWrapper>
             <label htmlFor="settings.chapterIndependently">
-              Publish Chapters Independently
+              Publish chapters independently
             </label>
             <UiField
               component={ToggleField}
@@ -160,7 +160,7 @@ const Basic = ({
 
           <InputWrapper>
             <label htmlFor="settings.multiplePublishedVersions">
-              Support Multiple Published Versions{' '}
+              Support multiple published versions{' '}
             </label>
 
             <UiField
@@ -177,7 +177,7 @@ const Basic = ({
 
           <InputWrapper>
             <label htmlFor="settings.publishPdfDownload">
-              Display PDF for Download{' '}
+              Display PDF for download{' '}
             </label>
             <UiField
               component={ToggleField}
@@ -192,21 +192,21 @@ const Basic = ({
 
           <ChildInput>
             <InputWrapper>
-              <label htmlFor="settings.eachChapter">Each Chapter</label>
+              <label htmlFor="settings.eachChapter">Each chapter</label>
               <UiField
                 component={ToggleField}
-                name="settings.eachChapter"
                 disabled={!values.settings.publishPdfDownload}
+                name="settings.eachChapter"
               />
             </InputWrapper>
             <ErrorMessage component={ErrorText} name="settings.eachChapter" />
 
             <InputWrapper>
-              <label htmlFor="settings.completeBook">Complete Book</label>
+              <label htmlFor="settings.completeBook">Complete book</label>
               <UiField
                 component={ToggleField}
-                name="settings.completeBook"
                 disabled={!values.settings.publishPdfDownload}
+                name="settings.completeBook"
               />
             </InputWrapper>
             {values.settings.publishPdfDownload && !hasSelectedOne ? (
@@ -217,7 +217,7 @@ const Basic = ({
           <NewLine />
           <InputWrapper>
             <label htmlFor="settings.requireApprovalPreview">
-              Require Approval of Preview before publishing
+              Require approval of preview before publishing
             </label>
             <UiField
               component={ToggleField}
@@ -236,7 +236,7 @@ const Basic = ({
           <Column>
             <InputWrapper hidden>
               <label htmlFor="settings.toc.group_chapters_in_parts">
-                Group Chapters into Parts
+                Group chapters into parts
               </label>
               <UiField
                 component={ToggleField}
@@ -246,7 +246,7 @@ const Basic = ({
             </InputWrapper>
             <InputWrapper hidden>
               <label htmlFor="settings.toc.order_parts_by">
-                Order Parts by
+                Order parts by
               </label>
               <UiField
                 component={MenuComponent}
@@ -257,7 +257,7 @@ const Basic = ({
             </InputWrapper>
             <InputWrapper>
               <label htmlFor="settings.toc.order_chapters_by">
-                Order Chapters by
+                Order chapters by
               </label>
               <UiField
                 component={MenuComponent}
@@ -288,7 +288,7 @@ const Basic = ({
           </Column>
           <Column>
             <div>
-              <strong>Display Chapter Metadata</strong>
+              <strong>Display chapter metadata</strong>
             </div>
             <InputWrapper>
               <label htmlFor="settings.toc.author">Author(s)</label>
@@ -299,7 +299,7 @@ const Basic = ({
               />
             </InputWrapper>
             <InputWrapper>
-              <label htmlFor="settings.toc.date_created">Date Created</label>
+              <label htmlFor="settings.toc.date_created">Date created</label>
               <UiField
                 component={ToggleField}
                 name="settings.toc.date_created"
@@ -307,7 +307,7 @@ const Basic = ({
               />
             </InputWrapper>
             <InputWrapper>
-              <label htmlFor="settings.toc.date_updated">Date Updated</label>
+              <label htmlFor="settings.toc.date_updated">Date updated</label>
               <UiField
                 component={ToggleField}
                 name="settings.toc.date_updated"
@@ -325,7 +325,7 @@ const Basic = ({
               />
             </InputWrapper>
             <InputWrapper>
-              <label htmlFor="settings.toc.alt_title">Alternative Title</label>
+              <label htmlFor="settings.toc.alt_title">Alternative title</label>
               <UiField
                 component={ToggleField}
                 name="settings.toc.alt_title"

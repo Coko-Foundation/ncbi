@@ -110,7 +110,7 @@ export default ({ book }) => {
             {tableProps => (
               <>
                 <ModalHeader hideModal={() => setIsOpen(false)}>
-                  Book Teams: <BookTitle>{book.title}</BookTitle>
+                  Team: <BookTitle>{book.title}</BookTitle>
                 </ModalHeader>
                 <ModalBody>
                   <FormBookTeam

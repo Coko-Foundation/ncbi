@@ -97,7 +97,7 @@ const EditorsList = ({ values, errors }) => {
                 <TableHeader width="5px" />
                 <TableHeader width="15%">Surname</TableHeader>
                 <TableHeader width="15%">Given Name</TableHeader>
-                <TableHeader width="15%">Suffix</TableHeader>
+                <TableHeader width="10%">Suffix</TableHeader>
                 <TableHeader width="10%">Degrees</TableHeader>
                 <TableHeader width="15%">Affiliation</TableHeader>
                 <TableHeader width="10%">Role</TableHeader>
@@ -122,7 +122,7 @@ const EditorsList = ({ values, errors }) => {
                         placeholder="Given name"
                       />
                     </TableHeader>
-                    <TableHeader width="15%">
+                    <TableHeader width="10%">
                       <UiTableField
                         component={TextFieldComponent}
                         name={`metadata.editor[${index}].suffix`}

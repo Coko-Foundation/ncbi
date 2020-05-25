@@ -13,15 +13,15 @@ const teams = {
   author: {
     name: 'Author',
   },
-  copyeditor: {
-    name: 'Copy Editor',
-  },
+  // copyeditor: {
+  //   name: 'Copy Editor',
+  // },
   editor: {
     name: 'Editor',
   },
-  peerReviewer: {
-    name: 'Peer Reviewer',
-  },
+  // peerReviewer: {
+  //   name: 'Peer Reviewer',
+  // },
   Previewer: {
     name: 'Previewer',
   },

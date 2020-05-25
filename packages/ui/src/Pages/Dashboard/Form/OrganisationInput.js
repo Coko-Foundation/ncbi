@@ -26,16 +26,16 @@ const OrganisationInput = ({
   ...props
 }) => (
   <OrgSelection>
-    <label>Select Organization *</label>
+    <label>Select organization *</label>
     <StyledSelect
       cacheOptions
       className="basic-single"
       classNamePrefix="select"
+      dataTestId="selectOrganization"
       defaultOptions
       isClearable
       isMulti={props.isMulti}
       name="search"
-      dataTestId="selectOrganization"
       // eslint-disable-next-line consistent-return
       onChange={selected => {
         if (selected) {

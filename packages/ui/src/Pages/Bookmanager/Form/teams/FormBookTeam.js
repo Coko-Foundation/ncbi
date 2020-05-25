@@ -55,12 +55,12 @@ const teamOptions = teams =>
   }))
 
 const findSpecifiedTeam = (teams, teamId) => {
-  const foundTeam = teams.find(team => team.id === teamId)
+  const foundTeam = teams.filter(team => teamId.includes(team.id))
   if (foundTeam) {
-    return {
-      value: foundTeam.id,
-      label: foundTeam.name,
-    }
+    return foundTeam.map(tm => ({
+      value: tm.id,
+      label: tm.name,
+    }))
   }
 
   return null
@@ -131,7 +131,7 @@ const Basic = ({
                 setFieldValue(`added.userId`, selected.value)
                 setFieldValue(`added.username`, selected.label)
               }}
-              placeholder="Users Name"
+              placeholder="Username"
               query={query.GET_BOOK_USERS}
               variables={{
                 id: book.id,
@@ -146,8 +146,12 @@ const Basic = ({
 
             <UiField
               component={RolesInput}
+              isMulti
               onChange={selected => {
-                setFieldValue(`added.teamId`, selected.value)
+                setFieldValue(
+                  `added.teamId`,
+                  selected.map(sel => sel.value),
+                )
               }}
               options={teamOptions(book.teams)}
               value={findSpecifiedTeam(book.teams, values.added.teamId)}
@@ -159,18 +163,23 @@ const Basic = ({
                 const found = values.teamMembers.find(
                   team =>
                     team.userId === values.added.userId &&
-                    team.teamId === values.added.teamId,
+                    values.added.teamId.includes(team.teamId),
                 )
                 if (values.added.userId && values.added.teamId && !found) {
-                  setFieldValue(
-                    `teamMembers.[${values.teamMembers.length}]`,
-                    values.added,
-                  )
+                  values.added.teamId.forEach((input, index) => {
+                    setFieldValue(
+                      `teamMembers.[${values.teamMembers.length + index}]`,
+                      {
+                        ...values.added,
+                        teamId: input,
+                      },
+                    )
+                  })
 
                   setFieldValue(`added`, {
                     id: null,
                     userId: null,
-                    teamId: null,
+                    teamId: [],
                     username: null,
                   })
                 }
@@ -205,7 +214,7 @@ const FormBookMetadata = withFormik({
     added: {
       id: null,
       userId: null,
-      teamId: null,
+      teamId: [],
       username: null,
     },
   }),

@@ -79,7 +79,7 @@ export default ({ book }) => {
       <StyledModal isOpen={modalIsOpen}>
         <CreateModal width="90%">
           <ModalHeader hideModal={() => setIsOpen(false)}>
-            Book Metadata: <BookTitle>{book.title}</BookTitle>
+            Metadata: <BookTitle>{book.title}</BookTitle>
           </ModalHeader>
           <ModalBody>
             <FormBookMetadata formikFormRef={modalRef} values={book} />

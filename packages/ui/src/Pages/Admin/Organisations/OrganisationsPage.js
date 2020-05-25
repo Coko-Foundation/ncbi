@@ -11,7 +11,7 @@ import query from '../graphql'
 
 import { TableWithToolbar, SecondaryMenu } from '../../../components'
 import { Table } from '../../../components/Datatable'
-import UpdateBulk from './UpdateBulk'
+// import UpdateBulk from './UpdateBulk'
 import DeleteBulk from './DeleteBulk'
 import CreateOrganisation from './CreateOrganisation'
 
@@ -80,7 +80,7 @@ const OrganisationsPage = props => {
         ]}
       />
       <Root>
-        <TableWithToolbar pushRightAfter={2} tools={[UpdateBulk, DeleteBulk]}>
+        <TableWithToolbar pushRightAfter={1} tools={[DeleteBulk]}>
           {({ checkboxColumn, selectedRows, setSelectedRows }) => (
             <Table
               columns={[checkboxColumn].concat(columns)}

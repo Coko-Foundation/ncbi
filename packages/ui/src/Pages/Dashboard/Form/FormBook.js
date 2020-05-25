@@ -158,7 +158,7 @@ const Basic = ({
             <ErrorMessage name="organisationId" component={ErrorText} />
           </Column>
           <Column>
-            <label htmlFor="workflow">Conversion Workflow *</label>
+            <label htmlFor="workflow">Conversion workflow *</label>
             <UiField
               name="workflow"
               component={MenuComponent}
@@ -169,7 +169,7 @@ const Basic = ({
             <ErrorMessage name="workflow" component={ErrorText} />
 
             <br />
-            <label htmlFor="format">Publishing Settings *</label>
+            <label htmlFor="format">Publishing settings *</label>
 
             <UiField
               name="settings.chapterIndependently"
@@ -197,7 +197,7 @@ const Basic = ({
             <Children>
               <UiField
                 name="settings.eachChapter"
-                label="Each Chapter"
+                label="Each chapter"
                 component={CheckboxComponent}
                 readonly={editMode}
                 disabled={!values.settings.publishPdfDownload}
@@ -205,7 +205,7 @@ const Basic = ({
 
               <UiField
                 name="settings.completeBook"
-                label="Complete Book"
+                label="Complete book"
                 component={CheckboxComponent}
                 readonly={editMode}
                 disabled={!values.settings.publishPdfDownload}
@@ -218,7 +218,7 @@ const Basic = ({
               <UiField
                 component={ToggleComponent}
                 name="settings.requireApprovalPreview"
-                label=" Require Approval of Preview before publishing"
+                label="Require approval of preview before publishing"
                 readonly={editMode}
               />
             </>
