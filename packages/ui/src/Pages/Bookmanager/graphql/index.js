@@ -18,6 +18,7 @@ const GET_BOOK_USERS = gql`
         eachChapter
         multiplePublishedVersions
         publishPdfDownload
+        requireApprovalPreview
         toc {
           group_chapters_in_parts
           order_parts_by
@@ -102,6 +103,7 @@ const UPDATE_BOOK = gql`
         eachChapter
         multiplePublishedVersions
         publishPdfDownload
+        requireApprovalPreview
       }
       metadata {
         author {

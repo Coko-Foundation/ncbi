@@ -49,9 +49,6 @@ const ChildInput = styled.div`
     width: 38%;
   }
 `
-const Test = styled.div`
-  display: flex;
-`
 
 const UiField = styled(Field)`
   width: 70%;
@@ -75,14 +72,14 @@ const ToggleField = ({
   team,
   ...props
 }) => (
-  <Test>
+  <>
     <Toggle
       onClick={value => {
         setFieldValue(field.name, value)
       }}
       value={field.value}
       {...field}
-      disabled={props.locked}
+      disabled={props.locked || props.disabled}
       title={props.locked ? 'Only System Admins can change this setting.' : ''}
     />
     {props.locked ? (
@@ -92,7 +89,7 @@ const ToggleField = ({
     ) : (
       ''
     )}
-  </Test>
+  </>
 )
 
 const MenuComponent = ({ field, form: { setFieldValue }, team, ...props }) => (
@@ -199,7 +196,7 @@ const Basic = ({
               <UiField
                 component={ToggleField}
                 name="settings.eachChapter"
-                readonly={editMode}
+                disabled={!values.settings.publishPdfDownload}
               />
             </InputWrapper>
             <ErrorMessage component={ErrorText} name="settings.eachChapter" />
@@ -209,7 +206,7 @@ const Basic = ({
               <UiField
                 component={ToggleField}
                 name="settings.completeBook"
-                readonly={editMode}
+                disabled={!values.settings.publishPdfDownload}
               />
             </InputWrapper>
             {values.settings.publishPdfDownload && !hasSelectedOne ? (
@@ -219,18 +216,18 @@ const Basic = ({
           </ChildInput>
           <NewLine />
           <InputWrapper>
-            <label htmlFor="settings.require_approval_preview">
+            <label htmlFor="settings.requireApprovalPreview">
               Require Approval of Preview before publishing
             </label>
             <UiField
               component={ToggleField}
-              name="settings.require_approval_preview"
+              name="settings.requireApprovalPreview"
               readonly={editMode}
             />
           </InputWrapper>
           <ErrorMessage
             component={ErrorText}
-            name="settings.require_approval_preview"
+            name="settings.requireApprovalPreview"
           />
         </Wraper>
         <strong>Table of Contents</strong>
@@ -347,7 +344,6 @@ const FormBookMetadata = withFormik({
     setSubmitting(false)
   },
   mapPropsToValues: ({ values }) => ({
-    // workflow: (values || {}).workflow || '',
     settings: {
       chapterIndependently:
         (values || {}).settings.chapterIndependently || false,
@@ -356,6 +352,8 @@ const FormBookMetadata = withFormik({
       publishPdfDownload: (values || {}).settings.publishPdfDownload || false,
       completeBook: (values || {}).settings.completeBook || false,
       eachChapter: (values || {}).settings.eachChapter || false,
+      requireApprovalPreview:
+        (values || {}).settings.requireApprovalPreview || false,
       toc: {
         group_chapters_in_parts:
           values.settings.toc.group_chapters_in_parts || false,

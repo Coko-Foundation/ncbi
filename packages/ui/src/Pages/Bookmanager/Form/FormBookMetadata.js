@@ -9,8 +9,12 @@ import {
   TextField as uiTextField,
   TextArea as uiTextArea,
 } from '@pubsweet/ui'
+import DatePicker from 'react-datepicker'
+
+import 'react-datepicker/dist/react-datepicker.css'
 import { th } from '@pubsweet/ui-toolkit'
 import { isEmpty } from 'lodash'
+import moment from 'moment'
 import styled from 'styled-components'
 import { MetadataTabs } from './'
 
@@ -35,15 +39,6 @@ const TextField = styled(uiTextField)`
   margin-bottom: 0 !important;
   width: 100%;
 `
-const DateField = styled.input`
-  margin-bottom: 0 !important;
-  border: none;
-  border-bottom: 1px dashed ${th('colorBorder')};
-
-  &:focus {
-    border-bottom: 1px dashed ${th('colorPrimary')};
-  }
-`
 
 const TextArea = styled(uiTextArea)`
   margin-bottom: 0 !important;
@@ -65,11 +60,22 @@ const TextAreaField = styled(Field)`
   height: calc(${th('gridUnit')} * 20);
 `
 
+const StyledWrapper = styled.div`
+  width: 70%;
+  [name='metadata.pub_date'] {
+    border: none;
+    border-bottom: 1px dashed gray;
+    overflow: hidden;
+    justify-content: space-around;
+    width: 100%;
+  }
+  .react-datepicker-wrapper {
+    width: 100%;
+  }
+`
+
 const TextFieldComponent = ({ field, form, ...props }) => (
   <TextField {...field} {...props} />
-)
-const DateComponent = ({ field, form, ...props }) => (
-  <DateField type="date" {...field} {...props} />
 )
 
 const TextAreaFieldComponent = ({ field, form, ...props }) => (
@@ -80,6 +86,7 @@ const Basic = ({
   setValidationAction,
   submitForm,
   handleSubmit,
+  setFieldValue,
   errors,
   editForm,
   editMode,
@@ -135,11 +142,20 @@ const Basic = ({
 
             <InputWrapper>
               <label htmlFor="metadata.pub_date">Date of Publication</label>
-              <UiField
-                component={DateComponent}
-                name="metadata.pub_date"
-                readonly={editMode}
-              />
+              <StyledWrapper>
+                <DatePicker
+                  name="metadata.pub_date"
+                  onChange={date => {
+                    setFieldValue(
+                      'metadata.pub_date',
+                      moment(date).format('YYYY-MM-DD'),
+                    )
+                  }}
+                  todayButton="Today"
+                  placeholderText="YYYY-MM-DD"
+                  value={values.metadata.pub_date}
+                />
+              </StyledWrapper>
             </InputWrapper>
             <ErrorMessage component={ErrorText} name="metadata.pub_date" />
 
@@ -206,7 +222,9 @@ const FormBookMetadata = withFormik({
       author: values.metadata.author || [],
       editor: values.metadata.editor || [],
       language: values.metadata.language || 'English',
-      pub_date: values.metadata.pub_date || '',
+      pub_date: moment(values.metadata.pub_date).isValid()
+        ? moment(values.metadata.pub_date).format('YYYY-MM-DD')
+        : console.log(moment(values.metadata.pub_date)),
       pub_loc: values.metadata.pub_loc || '',
       pub_name: values.metadata.pub_name || '',
     },
