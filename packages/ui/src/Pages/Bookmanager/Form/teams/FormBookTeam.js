@@ -156,7 +156,12 @@ const Basic = ({
             <ButtonAddMember
               icon="add"
               onClick={() => {
-                if (values.added.userId && values.added.teamId) {
+                const found = values.teamMembers.find(
+                  team =>
+                    team.userId === values.added.userId &&
+                    team.teamId === values.added.teamId,
+                )
+                if (values.added.userId && values.added.teamId && !found) {
                   setFieldValue(
                     `teamMembers.[${values.teamMembers.length}]`,
                     values.added,
