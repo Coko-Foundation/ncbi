@@ -13,7 +13,7 @@ class TeamMemberService {
   }
 
   setTeams(teams) {
-    this.teams = teams
+    this.teams = teams.map(tm => tm.teamModel)
   }
 
   async getTeamsOfUsers() {
@@ -28,8 +28,8 @@ class TeamMemberService {
       )
 
     const usersTeams = {}
+
     teams.forEach(team => {
-      // console.log(this.teams, team)
       const teamId = this.teams.find(tm => tm.id === team.teamId)
       if (usersTeams[team.userId]) {
         usersTeams[team.userId].push(teamId)

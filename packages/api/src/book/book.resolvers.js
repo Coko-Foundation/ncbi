@@ -8,7 +8,7 @@ const {
   SearchService,
   TeamService,
   TeamMemberService,
-  OrganisationService,
+  TeamMemberFactory,
 } = require('ncbi-data-services')
 const {
   models: [, { model: TeamMember }],
@@ -39,25 +39,28 @@ const createBook = async (_, { input }, ctx) => {
 
 const getBook = async (_, args, ctx) => {
   const { id, input } = args
-  const book = await Book.query().findById(id)
 
-  const organizationService = new OrganisationService({
-    id: book.organisationId,
-  })
-  const orgTeams = await organizationService.getTeams()
-  const bookService = new BookService(book)
-  const teams = await bookService.getTeams()
-  bookService.teams = bookService.teams.concat(orgTeams)
+  const bookService = await BookService.getBook({ id })
+  const bookTeams = await bookService.getTeams()
+
   let users = {
     metadata: { skip: 0, take: 10, total: 0 },
     results: [],
   }
 
   if (input) {
-    users = await bookService.getUsers(input)
+    input.filter = [
+      {
+        where: ['status', 'enabled'],
+      },
+    ]
+    users = await TeamMemberFactory.getOrganizationUsers(
+      input,
+      bookService.model.organisationId,
+    )
     const teamMemberService = new TeamMemberService()
     teamMemberService.setUsers(users.results)
-    teamMemberService.setTeams(bookService.teams)
+    teamMemberService.setTeams(bookTeams)
     const teamOfUsers = await teamMemberService.getTeamsOfUsers()
     users.results.map(usr => {
       usr.teams = teamOfUsers[usr.id]
@@ -65,7 +68,12 @@ const getBook = async (_, args, ctx) => {
     })
   }
 
-  return Object.assign({}, book, { users }, { teams })
+  return Object.assign(
+    {},
+    bookService.model,
+    { users },
+    { teams: bookTeams.map(tm => tm.teamModel) },
+  )
 }
 
 const updateBook = async (_, { id, input }, ctx) => {

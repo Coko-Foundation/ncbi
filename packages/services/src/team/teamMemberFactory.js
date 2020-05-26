@@ -1,3 +1,4 @@
+/* eslint-disable no-param-reassign */
 /* eslint-disable no-return-await */
 const pick = require('lodash/pick')
 const isEmpty = require('lodash/isEmpty')
@@ -114,6 +115,72 @@ class TeamMemberFactory {
     await teamMemberService.deleteUnverifiedMember()
 
     return usersForDeletion
+  }
+
+  /* Get Users of an Organization */
+  static async getOrganizationUsers(searchOptions, organizationId) {
+    const orgTeams = await TeamService.findByObject({
+      object_id: organizationId,
+      object_type: 'Organisation',
+      role: 'user',
+    })
+
+    searchOptions.join = [
+      {
+        innerJoin: [
+          'users',
+          query => {
+            query.on('users.id', '=', 'team_members.user_id')
+          },
+        ],
+      },
+    ]
+
+    searchOptions.filter = [
+      {
+        whereIn: ['team_id', [orgTeams[0].id]],
+      },
+    ].concat(searchOptions.filter || [])
+
+    if (
+      searchOptions.search &&
+      searchOptions.search.criteria[0].operator.fullSearch
+    ) {
+      searchOptions.filter.push({
+        whereRaw: [
+          `users.${searchOptions.search.criteria[0].field} @@ to_tsquery(?)`,
+          [`${searchOptions.search.criteria[0].operator.fullSearch}:*`],
+        ],
+      })
+    }
+
+    delete searchOptions.search
+    const service = new SearchService(TeamMember, searchOptions)
+    const SearchResult = await service.search([
+      'team_members.status',
+      'users.id',
+      'users.admin',
+      'users.email',
+      'users.username',
+      'users.given_name',
+      'users.surname',
+      'users.document',
+    ])
+
+    const results = SearchResult.map(user => {
+      if (user.status === 'unverified') {
+        user.verified = false
+        user.status = false
+      }
+      if (user.status === 'enabled' || user.status === 'disabled') {
+        user.verified = true
+        user.status = user.status === 'enabled'
+      }
+
+      return user
+    })
+
+    return { metadata: service.metadata, results }
   }
 }
 

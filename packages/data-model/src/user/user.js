@@ -3,6 +3,10 @@ const { model: User } = require('@pubsweet/model-user')
 const { ValidationError } = require('@pubsweet/errors')
 
 class NcbiUser extends User {
+  static get virtualAttributes() {
+    return ['status', 'verified']
+  }
+
   static get schema() {
     return {
       properties: {

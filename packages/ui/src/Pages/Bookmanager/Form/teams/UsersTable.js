@@ -80,7 +80,7 @@ const UsersTable = ({
           placeholder="Roles"
           value={params.cellData.map(data => ({
             value: data,
-            label: teams.find(tm => tm.id === data).name,
+            label: (teams.find(tm => tm.id === data) || {}).name,
           }))}
         />
       ),
