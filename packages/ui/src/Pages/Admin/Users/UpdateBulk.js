@@ -10,6 +10,7 @@ import {
   SelectInformation,
   UpdateConfirmation,
   Dropdown,
+  Notification,
 } from '../../../components'
 import ConstantsContext from '../../../../../client/app/constantsContext'
 
@@ -92,6 +93,11 @@ export default ({ organisationId, selectedRows = [], setSelectedRows }) => {
                     setIsOpen(false)
                     setSelectedRows([])
                   })
+              Notification({
+                message:
+                  'Only pending requests to join the organization can be accepted or rejected',
+                type: 'info',
+              })
             }
           }}
           modalIsOpen={modalIsOpen}
