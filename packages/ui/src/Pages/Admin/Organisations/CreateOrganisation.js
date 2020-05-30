@@ -8,12 +8,12 @@ import styled from 'styled-components'
 import Modal from 'react-modal'
 import { Button as UIButton, Button } from '@pubsweet/ui'
 import { th } from '@pubsweet/ui-toolkit'
-
 import {
   Modal as CreateModal,
   ModalBody,
   ModalFooter,
   ModalHeader,
+  Notification,
 } from '../../../components'
 import { FormOrganisation } from './Form'
 
@@ -45,7 +45,7 @@ const StyledModal = styled(Modal)`
 export default ({ refetchData }) => {
   const [modalIsOpen, setIsOpen] = useState(false)
   const modalRef = useRef(null)
-  const [createOrg] = useMutation(query.CREATE_ORGANISATION)
+  const [createOrg, { error }] = useMutation(query.CREATE_ORGANISATION)
 
   return (
     <>
@@ -77,6 +77,13 @@ export default ({ refetchData }) => {
                     variables: { input: data },
                   })
                   setIsOpen(false)
+                  let type = 'success'
+                  let message = 'Organization was created succesfully'
+                  if (error) {
+                    message = 'Organization was not created'
+                    type = 'error'
+                  }
+                  Notification({ message, type })
                 }
               }}
               primary
