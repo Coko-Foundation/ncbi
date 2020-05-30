@@ -14,6 +14,7 @@ import {
   ModalFooter,
   ModalHeader,
   ModalMenu,
+  Notification,
 } from '../../../../components'
 import { UserForm } from '../Form'
 
@@ -125,6 +126,14 @@ export default ({ editMode, rowData, setRowData, teams }) => {
                     variables: { id: userForm.id, input: savingValues },
                   })
                   closeModal()
+                  Notification({
+                    message: (
+                      <>
+                        User <strong> {savingValues.givenName}</strong> modified
+                        succesfully
+                      </>
+                    ),
+                  })
                 }
               }}
               primary
