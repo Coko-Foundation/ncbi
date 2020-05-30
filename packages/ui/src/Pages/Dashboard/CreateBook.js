@@ -15,6 +15,7 @@ import {
   ModalFooter,
   ModalHeader,
   Dropdown,
+  Notification,
 } from '../../components'
 import { FormBook } from './Form'
 
@@ -97,6 +98,15 @@ export default ({ searchValue }) => {
                   createBook({
                     refetchQueries: [getOperationName(query.GET_BOOKS)],
                     variables: { input: data },
+                  })
+                  Notification({
+                    message: (
+                      <>
+                        {' '}
+                        Created Book: <br />
+                        <i>{data.title}</i>
+                      </>
+                    ),
                   })
                   setIsOpen(false)
                 }
