@@ -10,6 +10,7 @@ import {
   SelectInformation,
   UpdateConfirmation,
   Dropdown,
+  Notification,
 } from '../../../components'
 
 export default ({ organisationId, selectedRows = [], setSelectedRows }) => {
@@ -74,7 +75,7 @@ export default ({ organisationId, selectedRows = [], setSelectedRows }) => {
                       id: selectedRows,
                       organisationId: organisationId,
                     },
-                  }).then(() => {
+                  }).then(param => {
                     setIsOpen(false)
                     setSelectedRows([])
                   })
@@ -90,6 +91,11 @@ export default ({ organisationId, selectedRows = [], setSelectedRows }) => {
                     setIsOpen(false)
                     setSelectedRows([])
                   })
+              Notification({
+                message:
+                  'Only pending requests to join the organization can be accepted or rejected',
+                type: 'info',
+              })
             }
           }}
           modalIsOpen={modalIsOpen}

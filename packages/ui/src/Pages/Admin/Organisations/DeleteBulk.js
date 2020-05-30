@@ -25,7 +25,7 @@ const ActionIcon = styled(Icon)`
 export default ({ selectedRows, setSelectedRows }) => {
   const [modalIsOpen, setIsOpen] = useState(false)
 
-  const [deleteOrg] = useMutation(query.DELETE_ORGANISATION)
+  const [deleteOrg, { error }] = useMutation(query.DELETE_ORGANISATION)
   const [checkAll] = useMutation(query.CHECKALL_ORGANISATION)
 
   return (
@@ -53,6 +53,7 @@ export default ({ selectedRows, setSelectedRows }) => {
               }).then(() => {
                 setSelectedRows([])
                 setIsOpen(false)
+                Notification({ message: 'All organisations were deleted' })
               })
             } else {
               deleteOrg({

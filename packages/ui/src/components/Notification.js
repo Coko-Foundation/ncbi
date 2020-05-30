@@ -7,15 +7,15 @@ export default ({ message, type = 'success' }) => {
   }
 
   return store.addNotification({
-    title: capitalize(type),
-    message,
-    type,
-    container: 'top-right',
     animationIn: ['animated', 'fadeIn'],
     animationOut: ['animated', 'fadeOut'],
+    container: 'top-right',
     dismiss: {
       duration: 3000,
       showIcon: true,
     },
+    message,
+    title: capitalize(type),
+    type,
   })
 }

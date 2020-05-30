@@ -7,7 +7,7 @@ import query from '../graphql'
 import { FormOrganisation } from './Form'
 import { Delete } from './Modals'
 import useMenu from '../../../common/useMenu'
-import ActionBar from '../../../components/ActionBar'
+import { ActionBar, Notification } from '../../../components'
 
 const Root = styled.div`
   margin: 10px;
@@ -20,7 +20,7 @@ const EditOrganisationPage = props => {
   const modalRef = useRef(null)
   const { organisationId } = props.match.params
 
-  const [updateOrg] = useMutation(query.UPDATE_ORGANISATION)
+  const [updateOrg, { error }] = useMutation(query.UPDATE_ORGANISATION)
 
   const { loading, data, refetch } = useQuery(query.GET_ORGANISATION, {
     notifyOnNetworkStatusChange: true,
@@ -59,6 +59,14 @@ const EditOrganisationPage = props => {
                       input: [formData],
                     },
                   })
+
+                  let type = 'success'
+                  let message = 'Organization was modified succesfully'
+                  if (error) {
+                    message = 'Organization was not modified'
+                    type = 'error'
+                  }
+                  Notification({ message, type })
                 }
               }}
               primary

@@ -5,7 +5,7 @@ import styled from 'styled-components'
 import { Button } from '@pubsweet/ui'
 
 import query from '../../graphql'
-import { DeleteConfirmation } from '../../../../components'
+import { DeleteConfirmation, Notification } from '../../../../components'
 
 const DeleteButton = styled(Button)`
   background: #e76218;
@@ -22,7 +22,7 @@ const DeleteButton = styled(Button)`
 export default ({ selectedRow }) => {
   const [modalIsOpen, setIsOpen] = useState(false)
 
-  const [deleteOrg] = useMutation(query.DELETE_ORGANISATION)
+  const [deleteOrg, { error }] = useMutation(query.DELETE_ORGANISATION)
 
   return (
     <>
@@ -41,6 +41,13 @@ export default ({ selectedRow }) => {
           deleteOrg({
             variables: { id: selectedRow },
           }).then(() => {
+            let type = 'success'
+            let message = 'Organization was deleted succesfully'
+            if (error) {
+              message = 'Organization was not deleted'
+              type = 'error'
+            }
+            Notification({ message, type })
             setIsOpen(false)
             document.location.replace('/admin/organization')
           })
