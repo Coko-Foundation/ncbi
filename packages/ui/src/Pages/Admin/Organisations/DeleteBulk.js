@@ -6,7 +6,12 @@ import styled from 'styled-components'
 import { Icon } from '@pubsweet/ui'
 
 import query from '../graphql'
-import { DeleteConfirmation, SelectInformation } from '../../../components'
+
+import {
+  Notification,
+  DeleteConfirmation,
+  SelectInformation,
+} from '../../../components'
 // import { SelectInformation } from './Modals'
 
 const ActionIcon = styled(Icon)`
@@ -56,6 +61,7 @@ export default ({ selectedRows, setSelectedRows }) => {
               }).then(() => {
                 setSelectedRows([])
                 setIsOpen(false)
+                Notification({ message: 'Organisations were deleted' })
               })
             }
           }}

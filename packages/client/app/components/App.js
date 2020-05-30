@@ -3,7 +3,8 @@
 import React, { useContext, useState } from 'react'
 import styled from 'styled-components'
 import { useApolloClient } from '@apollo/react-hooks'
-
+import ReactNotification from 'react-notifications-component'
+import 'react-notifications-component/dist/theme.css'
 import { useRouteMatch } from 'react-router-dom'
 import { ModalProvider } from '@pubsweet/ui/src/molecules/modal'
 import { Action } from '@pubsweet/ui'
@@ -33,6 +34,7 @@ const App = ({ children }) => {
   return (
     <ModalProvider>
       <Root>
+        <ReactNotification />
         <CurrentUserProvider value={{ currentUser, setCurrentUser }}>
           {' '}
           <MenuProvider value={{ menu, setMenu }}>
