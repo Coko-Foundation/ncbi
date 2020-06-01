@@ -23,6 +23,22 @@ const ContentRoot = styled.div`
   display: flex;
   flex-direction: column;
 `
+const FlexColumn = styled.div`
+  display: flex;
+  flex-direction: column;
+`
+
+const FlexRow = styled.div`
+  display: flex;
+  font-family: ${props => props.theme.fontInterface};
+  align-content: stretch;
+  justify-content: space-between;
+`
+
+const RowItem = styled.div`
+  width: ${props => props.width};
+  align-items: center;
+`
 
 const Row = styled.tr`
   display: flex;
@@ -92,23 +108,23 @@ const AuthorsList = ({ values, errors }) => {
             >
               Add Author
             </ButtonNew>
-            <table>
-              <Row>
-                <TableHeader width="5px" />
-                <TableHeader width="15%">Surname</TableHeader>
-                <TableHeader width="15%">Given name</TableHeader>
-                <TableHeader width="10%">Suffix</TableHeader>
-                <TableHeader width="10%">Degrees</TableHeader>
-                <TableHeader width="15%">Affiliation</TableHeader>
-                <TableHeader width="10%">Role</TableHeader>
-                <TableHeader width="15%">Email</TableHeader>
-              </Row>
+            <FlexColumn>
+              <FlexRow>
+                <RowItem width="5px" />
+                <RowItem width="15%">Surname</RowItem>
+                <RowItem width="15%">Given name</RowItem>
+                <RowItem width="10%">Suffix</RowItem>
+                <RowItem width="10%">Degrees</RowItem>
+                <RowItem width="15%">Affiliation</RowItem>
+                <RowItem width="10%">Role</RowItem>
+                <RowItem width="15%">Email</RowItem>
+              </FlexRow>
 
               <>
                 {values.metadata.author.map((item, index) => (
-                  <Row>
-                    <TableHeader width="5px">{index + 1}</TableHeader>
-                    <TableHeader width="15%">
+                  <FlexRow>
+                    <RowItem width="5px">{index + 1}</RowItem>
+                    <RowItem width="15%">
                       <UiTableField
                         name={`metadata.author[${index}].id`}
                         type="hidden"
@@ -119,52 +135,52 @@ const AuthorsList = ({ values, errors }) => {
                         name={`metadata.author[${index}].surname`}
                         placeholder="Surname"
                       />
-                    </TableHeader>
-                    <TableHeader width="15%">
+                    </RowItem>
+                    <RowItem width="15%">
                       <UiTableField
                         component={TextFieldComponent}
                         name={`metadata.author[${index}].givenName`}
                         placeholder="Given name"
                       />
-                    </TableHeader>
-                    <TableHeader width="10%">
+                    </RowItem>
+                    <RowItem width="10%">
                       <UiTableField
                         component={TextFieldComponent}
                         name={`metadata.author[${index}].suffix`}
                         placeholder="Suffix"
                       />
-                    </TableHeader>
+                    </RowItem>
 
-                    <TableHeader width="10%">
+                    <RowItem width="10%">
                       <UiTableField
                         component={TextFieldComponent}
                         name={`metadata.author[${index}].degrees`}
                         placeholder="Degrees"
                       />
-                    </TableHeader>
-                    <TableHeader width="15%">
+                    </RowItem>
+                    <RowItem width="15%">
                       <UiTableField
                         component={TextFieldComponent}
                         name={`metadata.author[${index}].affiliation`}
                         placeholder="Affiliation"
                       />
-                    </TableHeader>
-                    <TableHeader width="10%">
+                    </RowItem>
+                    <RowItem width="10%">
                       <UiTableField
                         component={TextFieldComponent}
                         name={`metadata.author[${index}].role`}
                         placeholder="Role"
                       />
-                    </TableHeader>
-                    <TableHeader width="15%">
+                    </RowItem>
+                    <RowItem width="15%">
                       <UiTableField
                         component={TextFieldComponent}
                         name={`metadata.author[${index}].email`}
                         placeholder="Email"
                       />
-                    </TableHeader>
+                    </RowItem>
 
-                    <TableHeader width="5px">
+                    <RowItem width="5px">
                       <DeleteIcon
                         color="#fff"
                         onClick={() => {
@@ -173,11 +189,11 @@ const AuthorsList = ({ values, errors }) => {
                       >
                         trash
                       </DeleteIcon>
-                    </TableHeader>
-                  </Row>
+                    </RowItem>
+                  </FlexRow>
                 ))}
               </>
-            </table>
+            </FlexColumn>
           </>
         )}
       />
