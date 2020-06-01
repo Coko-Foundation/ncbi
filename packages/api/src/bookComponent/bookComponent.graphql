@@ -1,0 +1,64 @@
+type BookComponent {
+  id: ID!
+  title: String
+  bookId: ID!
+  bookTitle: String
+  componentTypeOrder: Int!
+  hasContent: Boolean!
+  divisionId: ID!
+  divisionType: String
+  # lock: Lock
+  nextBookComponent: BookComponent
+  prevBookComponent: BookComponent
+  # pagination: Pagination!
+  archived: Boolean!
+  # workflowStages: [WorkFlowItem]
+  content: String
+  componentType: String!
+  trackChangesEnabled: Boolean!
+  uploading: Boolean!
+}
+
+# input BookComponentInput {
+#   title: String
+#   bookId: ID!
+#   componentType: String!
+#   divisionId: ID!
+#   uploading: Boolean
+#   pagination: PaginationInput
+# }
+
+input WordFileInput {
+  title: String
+  content: String
+  componentType: String
+}
+
+# input UpdateBookComponentInput {
+#   id: ID!
+#   title: String
+#   deleted: Boolean
+#   lock: LockInput
+#   includeInToc: Boolean
+#   uploading: Boolean
+#   pagination: PaginationInput
+#   workflowStages: [WorkFlowItemInput]
+#   componentType: String
+#   trackChangesEnabled: Boolean
+#   content: String
+# }
+
+input IngestWordFiles {
+  file: Upload!
+  bookComponentId: ID
+  bookId: ID
+}
+
+extend type Query {
+  getBookComponent(id: ID!): BookComponent!
+}
+
+extend type Mutation {
+  # ingestWordFile(bookComponentFiles: [IngestWordFiles!]): [BookComponent!]
+  ingestWordFile(files: [Upload]!, fileSize: Int): UploadResult
+}
