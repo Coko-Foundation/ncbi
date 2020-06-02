@@ -1,3 +1,4 @@
+/* eslint-disable no-unused-expressions */
 /* eslint-disable react/prop-types */
 import React from 'react'
 import { Field, FieldArray } from 'formik'
@@ -5,14 +6,6 @@ import { TextField as uiTextField, Icon, Button } from '@pubsweet/ui'
 import { th } from '@pubsweet/ui-toolkit'
 
 import styled from 'styled-components'
-
-const TableHeader = styled.td`
-  width: ${props => props.width};
-  height: calc(${th('gridUnit')} * 4);
-  margin: 2px;
-  display: flex;
-  align-items: center;
-`
 
 const DeleteIcon = styled(Icon)`
   background: #b80d40;
@@ -26,6 +19,7 @@ const ContentRoot = styled.div`
 const FlexColumn = styled.div`
   display: flex;
   flex-direction: column;
+  height: 100%;
 `
 
 const FlexRow = styled.div`
@@ -33,22 +27,13 @@ const FlexRow = styled.div`
   font-family: ${props => props.theme.fontInterface};
   align-content: stretch;
   justify-content: space-between;
+  height: 100%;
+  padding-right: 20px;
 `
 
 const RowItem = styled.div`
   width: ${props => props.width};
   align-items: center;
-`
-
-const Row = styled.tr`
-  display: flex;
-  flex-direction: row;
-  width: 100%;
-  height: 30px;
-  margin-top: 8px;
-  flex-wrap: nowrap;
-  align-items: center;
-  overflow: hidden;
 `
 
 const UiTableField = styled(Field)`
@@ -87,26 +72,41 @@ const TextFieldComponent = ({ field, form, ...props }) => (
   <TextField {...field} {...props} />
 )
 
-const AuthorsList = ({ values, errors }) => {
-  // eslint-disable-next-line no-unused-expressions
-  values.metadata.author.length < 1
-    ? values.metadata.author.push({ surname: '' })
-    : null
+const AuthorsList = ({ values, errors, type, key }) => {
+  let name = 'metadata.author'
+  let formName = 'Author'
+  let arrayValues = values.metadata.author
+
+  if (type === 'editor') {
+    values.metadata.editor.length < 1
+      ? values.metadata.editor.push({ surname: '' })
+      : null
+    name = 'metadata.editor'
+    formName = 'Editor'
+    arrayValues = values.metadata.editor
+  } else {
+    values.metadata.author.length < 1
+      ? values.metadata.author.push({ surname: '' })
+      : null
+  }
+  console.log(values.metadata.author.length, values.metadata.editor.length)
   return (
     <ContentRoot>
       <FieldArray
-        name="metadata.author"
+        key={key}
+        name={name}
         render={arrayHelpers => (
           <>
             <ButtonNew
               icon="add"
-              onClick={() =>
-                arrayHelpers.unshift({ surname: '', givenName: '' })
-              }
+              onClick={() => {
+                console.log(name, formName, arrayHelpers)
+                return arrayHelpers.unshift({ givenName: '', surname: '' })
+              }}
               primary
               size="small"
             >
-              Add Author
+              Add {formName}
             </ButtonNew>
             <FlexColumn>
               <FlexRow>
@@ -118,68 +118,67 @@ const AuthorsList = ({ values, errors }) => {
                 <RowItem width="15%">Affiliation</RowItem>
                 <RowItem width="10%">Role</RowItem>
                 <RowItem width="15%">Email</RowItem>
+                <RowItem width="5px" />
               </FlexRow>
 
               <>
-                {values.metadata.author.map((item, index) => (
+                {arrayValues.map((item, index) => (
                   <FlexRow>
                     <RowItem width="5px">{index + 1}</RowItem>
                     <RowItem width="15%">
                       <UiTableField
-                        name={`metadata.author[${index}].id`}
+                        name={`${name}[${index}].id`}
                         type="hidden"
                       />
 
                       <UiTableField
                         component={TextFieldComponent}
-                        name={`metadata.author[${index}].surname`}
+                        name={`${name}[${index}].surname`}
                         placeholder="Surname"
                       />
                     </RowItem>
                     <RowItem width="15%">
                       <UiTableField
                         component={TextFieldComponent}
-                        name={`metadata.author[${index}].givenName`}
+                        name={`${name}[${index}].givenName`}
                         placeholder="Given name"
                       />
                     </RowItem>
                     <RowItem width="10%">
                       <UiTableField
                         component={TextFieldComponent}
-                        name={`metadata.author[${index}].suffix`}
+                        name={`${name}[${index}].suffix`}
                         placeholder="Suffix"
                       />
                     </RowItem>
-
                     <RowItem width="10%">
                       <UiTableField
                         component={TextFieldComponent}
-                        name={`metadata.author[${index}].degrees`}
+                        name={`${name}[${index}].degrees`}
                         placeholder="Degrees"
                       />
                     </RowItem>
                     <RowItem width="15%">
                       <UiTableField
                         component={TextFieldComponent}
-                        name={`metadata.author[${index}].affiliation`}
+                        name={`${name}[${index}].affiliation`}
                         placeholder="Affiliation"
                       />
                     </RowItem>
                     <RowItem width="10%">
                       <UiTableField
                         component={TextFieldComponent}
-                        name={`metadata.author[${index}].role`}
+                        name={`${name}[${index}].role`}
                         placeholder="Role"
                       />
                     </RowItem>
                     <RowItem width="15%">
                       <UiTableField
                         component={TextFieldComponent}
-                        name={`metadata.author[${index}].email`}
+                        name={`${name}[${index}].email`}
                         placeholder="Email"
                       />
                     </RowItem>
-
                     <RowItem width="5px">
                       <DeleteIcon
                         color="#fff"

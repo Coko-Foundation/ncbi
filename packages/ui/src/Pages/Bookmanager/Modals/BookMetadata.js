@@ -47,6 +47,7 @@ const NewButton = styled(Button)`
 `
 
 const StyledModal = styled(Modal)`
+  width: 85%;
   > div {
     width: 100%;
   }
