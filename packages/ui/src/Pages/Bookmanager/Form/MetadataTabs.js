@@ -6,15 +6,11 @@ import { AuthorsList } from './'
 const MetadataTabs = ({ errors, values }) => {
   const sections = [
     {
-      content: (
-        <AuthorsList errors={errors} values={values} type="author" key={1} />
-      ),
+      content: <AuthorsList errors={errors} values={values} type="author" />,
       key: 'Authors',
     },
     {
-      content: (
-        <AuthorsList errors={errors} values={values} type="editor" key={2} />
-      ),
+      content: <AuthorsList errors={errors} values={values} type="editor" />,
       key: 'Editors',
     },
   ]
