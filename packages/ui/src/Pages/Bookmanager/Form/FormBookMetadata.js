@@ -151,7 +151,10 @@ const Basic = ({
                       moment(date).format('YYYY-MM-DD'),
                     )
                   }}
+                  openToDate={new Date(values.metadata.pub_date)}
                   placeholderText="YYYY-MM-DD"
+                  showMonthDropdown
+                  showYearDropdown
                   todayButton="Today"
                   value={values.metadata.pub_date}
                 />
