@@ -93,10 +93,10 @@ export default ({ organisationId, selectedRows = [], setSelectedRows }) => {
                     setIsOpen(false)
                     setSelectedRows([])
                   })
+
               Notification({
-                message:
-                  'Only pending requests to join the organization can be accepted or rejected',
-                type: 'info',
+                message: s('notifications.usersStatusChange'),
+                type: 'warning',
               })
             }
           }}
