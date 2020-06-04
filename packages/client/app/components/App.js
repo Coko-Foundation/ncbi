@@ -8,9 +8,9 @@ import 'react-notifications-component/dist/theme.css'
 import { useRouteMatch } from 'react-router-dom'
 import { ModalProvider } from '@pubsweet/ui/src/molecules/modal'
 import { Action } from '@pubsweet/ui'
-
+import _ from 'lodash'
 import CurrentUserContext, { CurrentUserProvider } from '../userContext'
-import * as Constants from '../../config/constants'
+import * as CONSTANTS from '../../config/constants.json'
 import { ConstantsProvider } from '../constantsContext'
 import { MenuProvider } from '../menuContext'
 import { AppBar } from '../../../ui/src/components'
@@ -32,20 +32,14 @@ const App = ({ children }) => {
   const [currentUser, setCurrentUser] = useState(null)
 
   const [menu, setMenu] = useState({ menu: { page: [], pushRightAfter: 2 } })
-  const s = str => {
-    console.log('str', Constants.default[str])
-
-    return Constants[str]
-  }
-
-  // const [constants, s] = useState({ Constants })
+  const s = str => _.get(CONSTANTS.default, str) || str
 
   return (
     <ModalProvider>
       <Root>
         <ReactNotification />
         <CurrentUserProvider value={{ currentUser, setCurrentUser }}>
-          <ConstantsProvider value={{ Constants, s }}>
+          <ConstantsProvider value={{ CONSTANTS, s }}>
             <MenuProvider value={{ menu, setMenu }}>
               <Navigation {...menu} />
               <MainPage>{children}</MainPage>

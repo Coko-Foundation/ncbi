@@ -14,9 +14,8 @@ import { Table } from '../../../components/Datatable'
 // import UpdateBulk from './UpdateBulk'
 import DeleteBulk from './DeleteBulk'
 import CreateOrganisation from './CreateOrganisation'
-import ConstantsContext from '../../../../../client/app/constantsContext'
-
 import useMenu from '../../../common/useMenu'
+import ConstantsContext from '../../../../../client/app/constantsContext'
 
 // #region styled-components
 const Root = styled.div`
@@ -65,7 +64,6 @@ const OrganisationsPage = props => {
   ]
 
   const { s } = useContext(ConstantsContext)
-  console.log(s('FORMS'))
 
   useMenu({
     pushRightAfter: 2,
@@ -89,7 +87,7 @@ const OrganisationsPage = props => {
             <Table
               columns={[checkboxColumn].concat(columns)}
               key="table"
-              noDataMessage="No organizations available"
+              noDataMessage={s('pages.noOrg')}
               onColumnClick={props => {
                 if (props.dataKey === 'id') props.event.stopPropagation()
               }}

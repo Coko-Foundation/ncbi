@@ -1,9 +1,38 @@
 {
-  "FORMS": {
-    "CANCEL": "Cancel",
-    "SAVE": "Save"
+  "form": {
+    "cancel": "Cancel",
+    "save": "Save",
+    "email": "e-Mail",
+    "search": "Search"
   },
-  "PAGES": {
-    "ADMIN": "Admin"
+  "utils": {
+    "loading": "Loading..."
+  },
+  "pages": {
+    "admin": "Admin",
+    "users": "Users",
+    "organization": "Organization",
+    "organizations": "Organizations",
+    "noOrg": "No organizations available",
+    "button": {
+      "newOrg": "New Organization",
+      "deleteOrg": "Delete Organization"
+    }
+  },
+  "notifications": {
+    "successNewOrg": "Organization was created succesfully",
+    "errorNewOrg": "Organization was not created",
+    "successUpdateOrg": "Organization was updated succesfully",
+    "errorUpdateOrg": "Organization was not updated",
+    "successDeleteOrg": "Organization was deleted",
+    "errorDeleteOrg": "Organization can't be deleted",
+    "errorDeleteOrgTitle": "Can't delete organization",
+    "successDeleteOrgs": "Organizations were deleted",
+    "errorDeleteOrgs": "Organizations couldn't be deleted",
+    "orgsRelated": "Organization may be related to other data"
+  },
+  "confirm": {
+    "deleteOrgs": "Are you sure you want to delete organizations?",
+    "deleteOrg": "Are you sure you want to delete organization?"
   }
 }

@@ -1,10 +1,10 @@
 /* eslint-disable react/prop-types */
-import React, { useState } from 'react'
+import React, { useState, useContext } from 'react'
 import { useMutation } from '@apollo/react-hooks'
 import { getOperationName } from 'apollo-utilities'
 import styled from 'styled-components'
 import { Icon } from '@pubsweet/ui'
-
+import ConstantsContext from '../../../../../client/app/constantsContext'
 import query from '../graphql'
 
 import {
@@ -24,8 +24,8 @@ const ActionIcon = styled(Icon)`
 
 export default ({ selectedRows, setSelectedRows }) => {
   const [modalIsOpen, setIsOpen] = useState(false)
-
-  const [deleteOrg, { error }] = useMutation(query.DELETE_ORGANISATION)
+  const { s } = useContext(ConstantsContext)
+  const [deleteOrg] = useMutation(query.DELETE_ORGANISATION)
   const [checkAll] = useMutation(query.CHECKALL_ORGANISATION)
 
   return (
@@ -42,33 +42,51 @@ export default ({ selectedRows, setSelectedRows }) => {
       </ActionIcon>
       {selectedRows.length ? (
         <DeleteConfirmation
-          confirmAction={() => {
-            const selectedAll = selectedRows.includes('all')
-            if (selectedAll) {
-              checkAll({
-                refetchQueries: [getOperationName(query.GET_ORGANISATIONS)],
-                variables: {
-                  action: 'DELETE',
-                },
-              }).then(() => {
-                setSelectedRows([])
-                setIsOpen(false)
-                Notification({ message: 'All organisations were deleted' })
+          confirmAction={async () => {
+            try {
+              let message = ''
+              const selectedAll = selectedRows.includes('all')
+              if (selectedAll) {
+                checkAll({
+                  refetchQueries: [getOperationName(query.GET_ORGANISATIONS)],
+                  variables: {
+                    action: 'DELETE',
+                  },
+                }).then(() => {
+                  setSelectedRows([])
+                  setIsOpen(false)
+                  message = s('notifications.successDeleteOrgs')
+                })
+              } else {
+                await deleteOrg({
+                  refetchQueries: [getOperationName(query.GET_ORGANISATIONS)],
+                  variables: { id: selectedRows },
+                }).then(props => {
+                  setSelectedRows([])
+                  setIsOpen(false)
+                  selectedRows.length > 1
+                    ? (message = s('notifications.successDeleteOrgs'))
+                    : (message = s('notifications.successDeleteOrg'))
+                })
+              }
+              Notification({ message })
+            } catch (e) {
+              Notification({
+                message: (
+                  <>
+                    {s('notifications.orgsRelated')} <br />
+                    <small> {e.toString()}</small>
+                  </>
+                ),
+                title: s('notifications.errorDeleteOrgTitle'),
+                type: 'danger',
               })
-            } else {
-              deleteOrg({
-                refetchQueries: [getOperationName(query.GET_ORGANISATIONS)],
-                variables: { id: selectedRows },
-              }).then(() => {
-                setSelectedRows([])
-                setIsOpen(false)
-                Notification({ message: 'Organisations were deleted' })
-              })
+              setIsOpen(false)
             }
           }}
           modalIsOpen={modalIsOpen}
           setIsOpen={setIsOpen}
-          title="Are you sure you want to delete organizations?"
+          title={s('confirm.deleteOrgs')}
         />
       ) : (
         <SelectInformation modalIsOpen={modalIsOpen} setIsOpen={setIsOpen} />
