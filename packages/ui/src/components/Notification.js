@@ -1,6 +1,6 @@
 import { store } from 'react-notifications-component'
 
-export default ({ message, type = 'success' }) => {
+export default ({ message, type = 'success', title }) => {
   const capitalize = s => {
     if (typeof s !== 'string') return ''
     return s.charAt(0).toUpperCase() + s.slice(1)
@@ -15,7 +15,7 @@ export default ({ message, type = 'success' }) => {
       showIcon: true,
     },
     message,
-    title: capitalize(type),
+    title: title || capitalize(type),
     type,
   })
 }
