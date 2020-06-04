@@ -2,7 +2,7 @@
 /* eslint-disable no-debugger */
 /* eslint-disable react/prop-types */
 /* eslint-disable sort-keys */
-import React, { useState } from 'react'
+import React, { useContext, useState } from 'react'
 import styled from 'styled-components'
 import { override } from '@pubsweet/ui-toolkit'
 import { TextField as uiTextField } from '@pubsweet/ui'
@@ -14,6 +14,7 @@ import { Table } from '../../../components/Datatable'
 // import UpdateBulk from './UpdateBulk'
 import DeleteBulk from './DeleteBulk'
 import CreateOrganisation from './CreateOrganisation'
+import ConstantsContext from '../../../../../client/app/constantsContext'
 
 import useMenu from '../../../common/useMenu'
 
@@ -62,6 +63,9 @@ const OrganisationsPage = props => {
       label: 'E-mail',
     },
   ]
+
+  const { s } = useContext(ConstantsContext)
+  console.log(s('FORMS'))
 
   useMenu({
     pushRightAfter: 2,
