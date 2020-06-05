@@ -224,7 +224,7 @@ const FormBookMetadata = withFormik({
       language: values.metadata.language || 'English',
       pub_date: moment(values.metadata.pub_date).isValid()
         ? moment(values.metadata.pub_date).format('YYYY-MM-DD')
-        : console.log(moment(values.metadata.pub_date)),
+        : moment(values.metadata.pub_date),
       pub_loc: values.metadata.pub_loc || '',
       pub_name: values.metadata.pub_name || '',
     },

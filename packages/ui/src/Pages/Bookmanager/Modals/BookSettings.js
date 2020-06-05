@@ -56,9 +56,7 @@ const StyledModal = styled(Modal)`
   left: 50%;
   -webkit-transform: translate(-50%, -50%);
   transform: translate(-50%, -50%);
-  max-height: 90%;
   width: 90%;
-  overflow: auto;
 `
 
 export default ({ refetchData, book }) => {

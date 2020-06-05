@@ -2,7 +2,7 @@
 const models = require('ncbi-data-model')
 
 module.exports = {
-  model: models.Organisation,
+  model: models.Book,
   resolvers: require('./book.resolvers'),
   typeDefs: require('../graphqlLoaderUtil')('book/book.graphql'),
 }
