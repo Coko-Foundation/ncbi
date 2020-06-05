@@ -125,12 +125,11 @@ export default ({ editMode, rowData, setRowData, teams }) => {
                     variables: { id: userForm.id, input: savingValues },
                   })
                   closeModal()
-                  Notification({
-                    message: s('notifications.succesUpdateUser').replace(
-                      '$name',
-                      savingValues.givenName,
-                    ),
-                  })
+                  const message = s('notifications.succesUpdateUser').replace(
+                    '$name',
+                    savingValues.givenName,
+                  )
+                  Notification({ message })
                 }
               }}
               primary

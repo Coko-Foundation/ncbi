@@ -44,7 +44,7 @@ export default ({ selectedRows, setSelectedRows }) => {
         <DeleteConfirmation
           confirmAction={async () => {
             try {
-              let message = ''
+              // let message = ''
               const selectedAll = selectedRows.includes('all')
               if (selectedAll) {
                 checkAll({
@@ -55,7 +55,8 @@ export default ({ selectedRows, setSelectedRows }) => {
                 }).then(() => {
                   setSelectedRows([])
                   setIsOpen(false)
-                  message = s('notifications.successDeleteOrgs')
+                  const message = s('notifications.successDeleteOrgs')
+                  Notification({ message })
                 })
               } else {
                 await deleteOrg({
@@ -64,12 +65,13 @@ export default ({ selectedRows, setSelectedRows }) => {
                 }).then(props => {
                   setSelectedRows([])
                   setIsOpen(false)
-                  selectedRows.length > 1
-                    ? (message = s('notifications.successDeleteOrgs'))
-                    : (message = s('notifications.successDeleteOrg'))
+                  const message =
+                    selectedRows.length > 1
+                      ? s('notifications.successDeleteOrgs')
+                      : s('notifications.successDeleteOrg')
+                  Notification({ message })
                 })
               }
-              Notification({ message })
             } catch (e) {
               Notification({
                 message: (

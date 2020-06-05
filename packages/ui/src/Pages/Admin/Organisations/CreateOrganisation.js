@@ -79,13 +79,13 @@ export default ({ refetchData }) => {
                     variables: { input: data },
                   })
                   setIsOpen(false)
-                  let type = 'success'
-                  let message = s('notifications.successNewOrg')
-                  if (error) {
-                    message = s('notifications.errorNewOrg')
-                    type = 'error'
+                  const notification = {
+                    message: error
+                      ? s('notifications.errorNewOrg')
+                      : s('notifications.successNewOrg'),
+                    type: error ? 'danger' : 'success',
                   }
-                  Notification({ message, type })
+                  Notification(notification)
                 }
               }}
               primary

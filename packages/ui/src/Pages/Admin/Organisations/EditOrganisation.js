@@ -65,13 +65,13 @@ const EditOrganisationPage = props => {
                     },
                   })
 
-                  let type = 'success'
-                  let message = s('notifications.successUpdateOrg')
-                  if (error) {
-                    message = s('notifications.errorUpdateOrg')
-                    type = 'danger'
+                  const notification = {
+                    message: error
+                      ? s('notifications.errorUpdateOrg')
+                      : s('notifications.successUpdateOrg'),
+                    type: error ? 'danger' : 'success',
                   }
-                  Notification({ message, type })
+                  Notification(notification)
                 }
               }}
               primary
