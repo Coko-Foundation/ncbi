@@ -6,8 +6,9 @@ create table files (
   updated timestamp with time zone,
   -- own
 
-  size int,
-  mimetype text,
-  path text,
-  name text not null
+  file_size int,
+  mime_type text,
+  name text not null,
+  category text,
+  source bytea
 );

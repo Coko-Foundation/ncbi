@@ -47,6 +47,11 @@ const NewButton = styled(Button)`
 `
 
 const StyledModal = styled(Modal)`
+  @media (max-width: '1024px') {
+    width: 75%;
+  }
+
+  width: 95%;
   > div {
     width: 100%;
   }
@@ -56,8 +61,6 @@ const StyledModal = styled(Modal)`
   left: 50%;
   -webkit-transform: translate(-50%, -50%);
   transform: translate(-50%, -50%);
-  max-height: 90%;
-  overflow: auto;
 `
 
 export default ({ book }) => {

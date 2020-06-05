@@ -1,10 +1,25 @@
 const { Model } = require('objection')
 const BaseModel = require('@pubsweet/base-model')
+const { AjvValidator } = require('objection')
+
+const CLASSES = {
+  Buffer,
+}
 
 class File extends BaseModel {
   constructor(properties) {
     super(properties)
     this.type = 'file'
+  }
+
+  static createValidator() {
+    return new AjvValidator({
+      onCreateAjv: ajv => {
+        ajv.addKeyword('instanceof', {
+          compile: schema => data => data instanceof CLASSES[schema],
+        })
+      },
+    })
   }
 
   static get tableName() {
@@ -30,7 +45,15 @@ class File extends BaseModel {
   static get schema() {
     return {
       properties: {
-        mimetype: {
+        category: {
+          minLength: 1,
+          type: 'string',
+        },
+        fileSize: {
+          exclusiveMinimum: 0,
+          type: 'integer',
+        },
+        mimeType: {
           default: 'application/octet-stream',
           pattern:
             '^(application|audio|font|image|model|multipart|text|video)/[a-z0-9]+([-+.][a-z0-9]+)*$',
@@ -40,14 +63,7 @@ class File extends BaseModel {
           minLength: 1,
           type: 'string',
         },
-        path: {
-          minLength: 1,
-          type: 'string',
-        },
-        size: {
-          exclusiveMinimum: 0,
-          type: 'integer',
-        },
+        source: { instanceof: 'Buffer' },
       },
       required: ['name'],
       type: 'object',

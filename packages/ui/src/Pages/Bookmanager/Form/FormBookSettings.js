@@ -99,7 +99,6 @@ const MenuComponent = ({ field, form: { setFieldValue }, team, ...props }) => (
         setFieldValue(field.name, selected.value)
       } else {
         setFieldValue(field.name, null)
-        return null
       }
     }}
     options={props.options}
@@ -356,15 +355,22 @@ const FormBookMetadata = withFormik({
         (values || {}).settings.requireApprovalPreview || false,
       toc: {
         group_chapters_in_parts:
-          values.settings.toc.group_chapters_in_parts || false,
-        order_parts_by: (values || {}).settings.toc.order_parts_by || '',
-        order_chapters_by: (values || {}).settings.toc.order_chapters_by || '',
-        display_headings: (values || {}).settings.toc.display_headings || '',
-        author: (values || {}).settings.toc.author || false,
-        date_created: (values || {}).settings.toc.date_created || false,
-        date_updated: (values || {}).settings.toc.date_updated || false,
-        subtitle: (values || {}).settings.toc.subtitle || false,
-        alt_title: (values || {}).settings.toc.alt_title || false,
+          (((values || {}).settings || {}).toc || {}).group_chapters_in_parts ||
+          false,
+        order_parts_by:
+          (((values || {}).settings || {}).toc || {}).order_parts_by || '',
+        order_chapters_by:
+          (((values || {}).settings || {}).toc || {}).order_chapters_by || '',
+        display_headings:
+          (((values || {}).settings || {}).toc || {}).display_headings || '',
+        author: (((values || {}).settings || {}).toc || {}).author || false,
+        date_created:
+          (((values || {}).settings || {}).toc || {}).date_created || false,
+        date_updated:
+          (((values || {}).settings || {}).toc || {}).date_updated || false,
+        subtitle: (((values || {}).settings || {}).toc || {}).subtitle || false,
+        alt_title:
+          (((values || {}).settings || {}).toc || {}).alt_title || false,
       },
     },
   }),

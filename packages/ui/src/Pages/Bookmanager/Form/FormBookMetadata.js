@@ -20,12 +20,13 @@ import { MetadataTabs } from './'
 
 const Wraper = styled.div`
   display: flex;
-  padding: ${th('gridUnit')};
+  /* padding: ${th('gridUnit')}; */
+  justify-content: space-between;
 `
 const Column = styled.div`
-  width: 50%;
-  padding-right: calc(${th('gridUnit')} * 5);
-  display: inline-block;
+  width: 48%;
+  /* padding-right: calc(${th('gridUnit')} * 5); */
+  /* display: inline-block; */
 `
 
 const InputWrapper = styled.div`
@@ -55,9 +56,8 @@ const UiField = styled(Field)`
 `
 
 const TextAreaField = styled(Field)`
-  min-width: 600px !important;
-  max-width: 70% !important;
   height: calc(${th('gridUnit')} * 20);
+  width: 100%;
 `
 
 const StyledWrapper = styled.div`
@@ -72,6 +72,10 @@ const StyledWrapper = styled.div`
   .react-datepicker-wrapper {
     width: 100%;
   }
+`
+
+const TextAreaFieldWrapper = styled.div`
+  width: 70%;
 `
 
 const TextFieldComponent = ({ field, form, ...props }) => (
@@ -151,7 +155,10 @@ const Basic = ({
                       moment(date).format('YYYY-MM-DD'),
                     )
                   }}
+                  openToDate={new Date(values.metadata.pub_date)}
                   placeholderText="YYYY-MM-DD"
+                  showMonthDropdown
+                  showYearDropdown
                   todayButton="Today"
                   value={values.metadata.pub_date}
                 />
@@ -193,12 +200,13 @@ const Basic = ({
 
             <InputWrapper>
               <label htmlFor="abstract">Abstract</label>
-
-              <TextAreaField
-                component={TextAreaFieldComponent}
-                name="abstract"
-                readonly={editMode}
-              />
+              <TextAreaFieldWrapper>
+                <TextAreaField
+                  component={TextAreaFieldComponent}
+                  name="abstract"
+                  readonly={editMode}
+                />
+              </TextAreaFieldWrapper>
             </InputWrapper>
             <ErrorMessage component={ErrorText} name="abstract" />
           </Column>
@@ -224,7 +232,7 @@ const FormBookMetadata = withFormik({
       language: values.metadata.language || 'English',
       pub_date: moment(values.metadata.pub_date).isValid()
         ? moment(values.metadata.pub_date).format('YYYY-MM-DD')
-        : console.log(moment(values.metadata.pub_date)),
+        : moment(values.metadata.pub_date),
       pub_loc: values.metadata.pub_loc || '',
       pub_name: values.metadata.pub_name || '',
     },

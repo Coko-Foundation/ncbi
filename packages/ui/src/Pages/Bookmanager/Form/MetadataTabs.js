@@ -1,16 +1,16 @@
 /* eslint-disable react/prop-types */
 import React from 'react'
 import { Tabs } from '@pubsweet/ui'
-import { AuthorsList, EditorsList } from './'
+import { AuthorsList } from './'
 
 const MetadataTabs = ({ errors, values }) => {
   const sections = [
     {
-      content: <AuthorsList errors={errors} values={values} />,
+      content: <AuthorsList errors={errors} values={values} type="author" />,
       key: 'Authors',
     },
     {
-      content: <EditorsList errors={errors} values={values} />,
+      content: <AuthorsList errors={errors} values={values} type="editor" />,
       key: 'Editors',
     },
   ]

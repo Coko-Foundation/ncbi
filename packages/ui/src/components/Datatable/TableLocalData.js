@@ -122,12 +122,6 @@ const TableContainer = styled.div`
 
 // #endregion
 
-const ROW_HEIGHT = 80
-const deferredMeasurementCache = new CellMeasurerCache({
-  fixedWidth: true,
-  minHeight: ROW_HEIGHT,
-})
-
 const Table = ({
   query,
   columns,
@@ -140,7 +134,14 @@ const Table = ({
   onRowClick,
   onColumnClick,
   dataTable,
+  rowHeight = 80,
+  headerHeight = 80,
 }) => {
+  const deferredMeasurementCache = new CellMeasurerCache({
+    fixedWidth: true,
+    minHeight: rowHeight,
+  })
+
   const loadedData = dataTable.map(row => {
     row.checked = selectedRows.includes(row.id)
     return row
@@ -153,7 +154,7 @@ const Table = ({
           {({ width, height }) => (
             <TableContainer>
               <Tablet
-                headerHeight={ROW_HEIGHT}
+                headerHeight={headerHeight}
                 height={height}
                 noRowsRenderer={() => (
                   <NoData>
@@ -178,7 +179,7 @@ const Table = ({
                 rowHeight={
                   deferredMeasurementCache
                     ? deferredMeasurementCache.rowHeight
-                    : ROW_HEIGHT
+                    : rowHeight
                 }
                 width={width - 2}
               >

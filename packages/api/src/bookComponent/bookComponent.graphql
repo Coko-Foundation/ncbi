@@ -1,0 +1,70 @@
+type BookComponent {
+  id: ID!
+  abstract: String
+  title: String
+  updated: DateTime
+  created: DateTime
+  divisionId: ID!
+  isPublished: Int
+  componentType: String!
+  metadata: MetadataBookComponent
+  files: [File]
+}
+
+type MetadataBookComponent {
+  author: [MetadataBookUser]
+  book_component_id: String
+  editor: [MetadataBookUser]
+  language: String
+  alt_title: String
+  sub_title: String
+  date_created: DateTime
+  date_updated: DateTime
+}
+
+input WordFileInput {
+  title: String
+  content: String
+  componentType: String
+}
+
+input UpdateBookComponentInput {
+  title: String
+  abstract: String
+  metadata: MetadataBookComponentInput
+}
+
+input MetadataBookComponentInput {
+  author: [MetadataBookUserInput]
+  book_component_id: String
+  language: String
+  alt_title: String
+  sub_title: String
+  date_created: DateTime
+  date_updated: DateTime
+}
+
+input UploadConvertFiles {
+  data: Upload!
+  fileSize: Int
+}
+
+type ResultProgress {
+  percentage: Int!
+  file: String
+  total: Int
+  status: String
+}
+
+extend type Query {
+  getBookComponents(bookId: ID!): [BookComponent!]
+}
+
+extend type Mutation {
+  uploadConvertFiles(files: [UploadConvertFiles!], id: ID!): [BookComponent!]
+  updateBookComponent(id: ID!, input: UpdateBookComponentInput): BookComponent!
+}
+
+extend type Subscription {
+  uploadConvertFileProgress: ResultProgress
+}

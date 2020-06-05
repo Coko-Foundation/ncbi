@@ -1,3 +1,4 @@
+/* eslint-disable no-unused-expressions */
 /* eslint-disable react/prop-types */
 import React from 'react'
 import { Field, FieldArray } from 'formik'
@@ -5,14 +6,6 @@ import { TextField as uiTextField, Icon, Button } from '@pubsweet/ui'
 import { th } from '@pubsweet/ui-toolkit'
 
 import styled from 'styled-components'
-
-const TableHeader = styled.td`
-  width: ${props => props.width};
-  height: calc(${th('gridUnit')} * 4);
-  margin: 2px;
-  display: flex;
-  align-items: center;
-`
 
 const DeleteIcon = styled(Icon)`
   background: #b80d40;
@@ -23,16 +16,54 @@ const ContentRoot = styled.div`
   display: flex;
   flex-direction: column;
 `
-
-const Row = styled.tr`
+const FlexColumn = styled.div`
   display: flex;
-  flex-direction: row;
+  flex-direction: column;
+  height: 100%;
+`
+
+const FlexRow = styled.div`
   width: 100%;
-  height: 30px;
-  margin-top: 8px;
-  flex-wrap: nowrap;
+  display: flex;
+  flex-flow: row nowrap;
+  font-family: ${props => props.theme.fontInterface};
   align-items: center;
+`
+
+const RowItemCounter = styled.div`
+  display: flex;
+  flex-flow: row nowrap;
+  word-break: break-word;
   overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  width: 2%;
+  height: 36px;
+  align-items: center;
+`
+
+const RowItemDelete = styled.div`
+  display: flex;
+  flex-flow: row nowrap;
+  word-break: break-word;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  width: 3%;
+`
+
+const RowItem = styled.div`
+  display: flex;
+  flex-flow: row nowrap;
+  flex-grow: 1;
+  flex-basis: 0;
+  padding: 0.5em;
+  word-break: break-word;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0px;
+  white-space: nowrap;
+  height: 36px;
 `
 
 const UiTableField = styled(Field)`
@@ -71,113 +102,121 @@ const TextFieldComponent = ({ field, form, ...props }) => (
   <TextField {...field} {...props} />
 )
 
-const AuthorsList = ({ values, errors }) => {
-  // eslint-disable-next-line no-unused-expressions
-  values.metadata.author.length < 1
-    ? values.metadata.author.push({ surname: '' })
-    : null
+const AuthorsList = ({ values, errors, type, key }) => {
+  let name = 'metadata.author'
+  let formName = 'Author'
+  let arrayValues = values.metadata.author
+
+  if (type === 'editor') {
+    values.metadata.editor.length < 1
+      ? values.metadata.editor.push({ surname: '' })
+      : null
+    name = 'metadata.editor'
+    formName = 'Editor'
+    arrayValues = values.metadata.editor
+  } else {
+    values.metadata.author.length < 1
+      ? values.metadata.author.push({ surname: '' })
+      : null
+  }
+
   return (
     <ContentRoot>
       <FieldArray
-        name="metadata.author"
+        key={key}
+        name={name}
         render={arrayHelpers => (
           <>
             <ButtonNew
               icon="add"
               onClick={() =>
-                arrayHelpers.unshift({ surname: '', givenName: '' })
+                arrayHelpers.unshift({ givenName: '', surname: '' })
               }
               primary
               size="small"
             >
-              Add Author
+              Add {formName}
             </ButtonNew>
-            <table>
-              <Row>
-                <TableHeader width="5px" />
-                <TableHeader width="15%">Surname</TableHeader>
-                <TableHeader width="15%">Given name</TableHeader>
-                <TableHeader width="10%">Suffix</TableHeader>
-                <TableHeader width="10%">Degrees</TableHeader>
-                <TableHeader width="15%">Affiliation</TableHeader>
-                <TableHeader width="10%">Role</TableHeader>
-                <TableHeader width="15%">Email</TableHeader>
-              </Row>
+            <br />
+            <FlexColumn>
+              <FlexRow>
+                <RowItemCounter />
+                <RowItem>Surname</RowItem>
+                <RowItem>Given name</RowItem>
+                <RowItem>Suffix</RowItem>
+                <RowItem>Degrees</RowItem>
+                <RowItem>Affiliation</RowItem>
+                <RowItem>Role</RowItem>
+                <RowItem>Email</RowItem>
+                <RowItemDelete />
+              </FlexRow>
+              {arrayValues.map((item, index) => (
+                <FlexRow>
+                  <RowItemCounter>{index + 1}</RowItemCounter>
+                  <RowItem>
+                    <UiTableField name={`${name}[${index}].id`} type="hidden" />
 
-              <>
-                {values.metadata.author.map((item, index) => (
-                  <Row>
-                    <TableHeader width="5px">{index + 1}</TableHeader>
-                    <TableHeader width="15%">
-                      <UiTableField
-                        name={`metadata.author[${index}].id`}
-                        type="hidden"
-                      />
-
-                      <UiTableField
-                        component={TextFieldComponent}
-                        name={`metadata.author[${index}].surname`}
-                        placeholder="Surname"
-                      />
-                    </TableHeader>
-                    <TableHeader width="15%">
-                      <UiTableField
-                        component={TextFieldComponent}
-                        name={`metadata.author[${index}].givenName`}
-                        placeholder="Given name"
-                      />
-                    </TableHeader>
-                    <TableHeader width="10%">
-                      <UiTableField
-                        component={TextFieldComponent}
-                        name={`metadata.author[${index}].suffix`}
-                        placeholder="Suffix"
-                      />
-                    </TableHeader>
-
-                    <TableHeader width="10%">
-                      <UiTableField
-                        component={TextFieldComponent}
-                        name={`metadata.author[${index}].degrees`}
-                        placeholder="Degrees"
-                      />
-                    </TableHeader>
-                    <TableHeader width="15%">
-                      <UiTableField
-                        component={TextFieldComponent}
-                        name={`metadata.author[${index}].affiliation`}
-                        placeholder="Affiliation"
-                      />
-                    </TableHeader>
-                    <TableHeader width="10%">
-                      <UiTableField
-                        component={TextFieldComponent}
-                        name={`metadata.author[${index}].role`}
-                        placeholder="Role"
-                      />
-                    </TableHeader>
-                    <TableHeader width="15%">
-                      <UiTableField
-                        component={TextFieldComponent}
-                        name={`metadata.author[${index}].email`}
-                        placeholder="Email"
-                      />
-                    </TableHeader>
-
-                    <TableHeader width="5px">
-                      <DeleteIcon
-                        color="#fff"
-                        onClick={() => {
-                          arrayHelpers.remove(index)
-                        }}
-                      >
-                        trash
-                      </DeleteIcon>
-                    </TableHeader>
-                  </Row>
-                ))}
-              </>
-            </table>
+                    <UiTableField
+                      component={TextFieldComponent}
+                      name={`${name}[${index}].surname`}
+                      placeholder="Surname"
+                    />
+                  </RowItem>
+                  <RowItem>
+                    <UiTableField
+                      component={TextFieldComponent}
+                      name={`${name}[${index}].givenName`}
+                      placeholder="Given name"
+                    />
+                  </RowItem>
+                  <RowItem>
+                    <UiTableField
+                      component={TextFieldComponent}
+                      name={`${name}[${index}].suffix`}
+                      placeholder="Suffix"
+                    />
+                  </RowItem>
+                  <RowItem>
+                    <UiTableField
+                      component={TextFieldComponent}
+                      name={`${name}[${index}].degrees`}
+                      placeholder="Degrees"
+                    />
+                  </RowItem>
+                  <RowItem>
+                    <UiTableField
+                      component={TextFieldComponent}
+                      name={`${name}[${index}].affiliation`}
+                      placeholder="Affiliation"
+                    />
+                  </RowItem>
+                  <RowItem>
+                    <UiTableField
+                      component={TextFieldComponent}
+                      name={`${name}[${index}].role`}
+                      placeholder="Role"
+                    />
+                  </RowItem>
+                  <RowItem>
+                    <UiTableField
+                      component={TextFieldComponent}
+                      name={`${name}[${index}].email`}
+                      placeholder="Email"
+                    />
+                  </RowItem>
+                  <RowItemDelete>
+                    <DeleteIcon
+                      color="#fff"
+                      onClick={() => {
+                        arrayHelpers.remove(index)
+                      }}
+                    >
+                      trash
+                    </DeleteIcon>
+                  </RowItemDelete>
+                </FlexRow>
+              ))}
+            </FlexColumn>
           </>
         )}
       />

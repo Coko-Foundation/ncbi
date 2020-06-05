@@ -52,6 +52,13 @@ module.exports = {
       mailTransport,
     },
   },
+  ncbi: {
+    ftp: {
+      host: '',
+      password: '',
+      user: '',
+    },
+  },
   publicKeys: ['pubsweet-client', 'authsome', 'pubsweet'],
   pubsweet: { components },
   'pubsweet-client': {
