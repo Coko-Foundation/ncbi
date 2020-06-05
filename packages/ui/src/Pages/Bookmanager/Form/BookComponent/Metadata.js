@@ -54,9 +54,8 @@ const UiField = styled(Field)`
 `
 
 const TextAreaField = styled(Field)`
-  min-width: 600px !important;
-  max-width: 70% !important;
   height: calc(${th('gridUnit')} * 20);
+  width: 100%;
 `
 
 const StyledWrapper = styled.div`
@@ -71,6 +70,10 @@ const StyledWrapper = styled.div`
   .react-datepicker-wrapper {
     width: 100%;
   }
+`
+
+const TextAreaFieldWrapper = styled.div`
+  width: 70%;
 `
 
 const TextFieldComponent = ({ field, form, ...props }) => (
@@ -191,11 +194,13 @@ const FormBookComponentMetadata = ({
 
           <InputWrapper>
             <label htmlFor="abstract">Abstract</label>
-            <TextAreaField
-              component={TextAreaFieldComponent}
-              name="abstract"
-              readonly={editMode}
-            />
+            <TextAreaFieldWrapper>
+              <TextAreaField
+                component={TextAreaFieldComponent}
+                name="abstract"
+                readonly={editMode}
+              />
+            </TextAreaFieldWrapper>
           </InputWrapper>
           <ErrorMessage component={ErrorText} name="abstract" />
         </Column>
