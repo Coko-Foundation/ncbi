@@ -14,11 +14,14 @@ class FtpService {
 
   async uploadFile(localPath, remotePath) {
     try {
-      console.log(localPath, remotePath, '6666666')
       await this.client.uploadFrom(localPath, remotePath)
     } catch (error) {
       console.log(error)
     }
+  }
+
+  async send(command) {
+    this.client.send(command)
   }
 
   close() {

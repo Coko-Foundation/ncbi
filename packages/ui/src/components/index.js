@@ -26,3 +26,4 @@ export { default as AppBar } from './AppBar'
 export { default as SecondaryMenu } from './SecondaryMenu'
 
 export { default as TableWithToolbar } from './TableWithToolbar'
+export { default as ProgressBar } from './ProgressBar'

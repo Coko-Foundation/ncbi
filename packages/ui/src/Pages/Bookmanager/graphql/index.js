@@ -199,12 +199,117 @@ const UPDATE_BOOK_TEAM = gql`
   }
 `
 
+const UPLOAD_CONVERT_FILE = gql`
+  mutation uploadConvertFiles($files: [UploadConvertFiles!], $id: ID!) {
+    uploadConvertFiles(files: $files, id: $id) {
+      id
+      title
+      updated
+      created
+      abstract
+      isPublished
+      metadata {
+        author {
+          affiliation
+          degrees
+          email
+          givenName
+          role
+          suffix
+          surname
+        }
+        book_component_id
+        language
+        alt_title
+        sub_title
+        date_created
+        date_updated
+      }
+    }
+  }
+`
+
+const GET_BOOK_COMPONENTS = gql`
+  query getBookComponents($bookId: ID!) {
+    getBookComponents(bookId: $bookId) {
+      id
+      title
+      updated
+      created
+      isPublished
+      abstract
+      metadata {
+        author {
+          affiliation
+          degrees
+          email
+          givenName
+          role
+          suffix
+          surname
+        }
+        book_component_id
+        language
+        alt_title
+        sub_title
+        date_created
+        date_updated
+      }
+    }
+  }
+`
+
+const UPLOAD_PROGRESS = gql`
+  subscription uploadConvertFileProgress {
+    uploadConvertFileProgress {
+      file
+      percentage
+      total
+      status
+    }
+  }
+`
+
+const UPDATE_BOOK_COMPONENT = gql`
+  mutation updateBookComponent($id: ID!, $input: UpdateBookComponentInput) {
+    updateBookComponent(id: $id, input: $input) {
+      id
+      title
+      abstract
+      updated
+      created
+      isPublished
+      metadata {
+        author {
+          affiliation
+          degrees
+          email
+          givenName
+          role
+          suffix
+          surname
+        }
+        book_component_id
+        language
+        alt_title
+        sub_title
+        date_created
+        date_updated
+      }
+    }
+  }
+`
+
 export default {
   UPDATE_BOOK,
+  UPDATE_BOOK_COMPONENT,
   GET_BOOK_USERS,
   GET_BOOKS,
   DELETE_BOOKS,
   CHECKALL_BOOK,
   GET_BOOK_TEAMS,
+  GET_BOOK_COMPONENTS,
   UPDATE_BOOK_TEAM,
+  UPLOAD_CONVERT_FILE,
+  UPLOAD_PROGRESS,
 }

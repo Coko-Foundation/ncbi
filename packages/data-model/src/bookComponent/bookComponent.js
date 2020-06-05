@@ -15,7 +15,7 @@ class BookComponent extends BaseModel {
 
   static get relationMappings() {
     const { model: Book } = require('../book')
-    const { model: File } = require('../file')
+    // const { model: File } = require('../file')
     const { model: Division } = require('../division')
 
     return {
@@ -35,35 +35,110 @@ class BookComponent extends BaseModel {
         modelClass: Division,
         relation: Model.BelongsToOneRelation,
       },
-      files: {
-        join: {
-          from: 'BookCollection.id',
-          to: 'Book.collectionId',
-        },
-        modelClass: File,
-        relation: Model.HasManyRelation,
-      },
     }
   }
 
   static get schema() {
     return {
       properties: {
+        abstract: {
+          type: ['string', 'null'],
+        },
         bookId: {
           format: 'uuid',
+          type: ['string', 'null'],
+        },
+        componentType: {
           type: ['string', 'null'],
         },
         divisionId: {
           format: 'uuid',
           type: ['string', 'null'],
         },
-        fileId: {
-          format: 'uuid',
-          type: ['string', 'null'],
+        files: {
+          default: [],
+          items: {
+            format: 'uuid',
+            type: ['string', 'null'],
+          },
+          type: 'array',
+        },
+        isPublished: {
+          type: ['boolean', false],
         },
         metadata: {
-          default: {},
+          default: {
+            alt_title: '',
+            author: [],
+            book_component_id: '',
+            date_created: '0000-00-00 00:00:00Z',
+            date_updated: '0000-00-00 00:00:00Z',
+            language: 'en',
+            sub_title: '',
+          },
+          properties: {
+            alt_title: {
+              type: ['string', 'null'],
+            },
+            author: {
+              default: [],
+              items: {
+                properties: {
+                  affiliation: {
+                    type: ['string', 'null'],
+                  },
+                  degrees: {
+                    type: ['string', 'null'],
+                  },
+                  email: {
+                    type: ['string', 'null'],
+                  },
+                  givenName: {
+                    type: ['string', 'null'],
+                  },
+                  role: {
+                    type: ['string', 'null'],
+                  },
+                  suffix: {
+                    type: ['string', 'null'],
+                  },
+                  surname: {
+                    type: ['string', 'null'],
+                  },
+                },
+                type: ['object'],
+              },
+              type: 'array',
+            },
+            book_component_id: {
+              type: ['string', 'null'],
+            },
+            date_created: {
+              format: 'date-time',
+              type: ['string'],
+            },
+            date_updated: {
+              format: 'date-time',
+              type: ['string'],
+            },
+            language: {
+              type: ['string', 'en'],
+            },
+            sub_title: {
+              type: ['string', 'null'],
+            },
+            type: ['object'],
+          },
           type: ['object'],
+        },
+        status: {
+          type: ['string', 'null'],
+        },
+        title: {
+          type: ['string', 'null'],
+        },
+        versionName: {
+          type: ['string', 'null'],
         },
       },
       required: ['bookId', 'divisionId'],

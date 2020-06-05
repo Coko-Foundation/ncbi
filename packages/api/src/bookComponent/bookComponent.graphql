@@ -1,32 +1,26 @@
 type BookComponent {
   id: ID!
+  abstract: String
   title: String
-  bookId: ID!
-  bookTitle: String
-  componentTypeOrder: Int!
-  hasContent: Boolean!
+  updated: DateTime
+  created: DateTime
   divisionId: ID!
-  divisionType: String
-  # lock: Lock
-  nextBookComponent: BookComponent
-  prevBookComponent: BookComponent
-  # pagination: Pagination!
-  archived: Boolean!
-  # workflowStages: [WorkFlowItem]
-  content: String
+  isPublished: Int
   componentType: String!
-  trackChangesEnabled: Boolean!
-  uploading: Boolean!
+  metadata: MetadataBookComponent
+  files: [File]
 }
 
-# input BookComponentInput {
-#   title: String
-#   bookId: ID!
-#   componentType: String!
-#   divisionId: ID!
-#   uploading: Boolean
-#   pagination: PaginationInput
-# }
+type MetadataBookComponent {
+  author: [MetadataBookUser]
+  book_component_id: String
+  editor: [MetadataBookUser]
+  language: String
+  alt_title: String
+  sub_title: String
+  date_created: DateTime
+  date_updated: DateTime
+}
 
 input WordFileInput {
   title: String
@@ -34,31 +28,43 @@ input WordFileInput {
   componentType: String
 }
 
-# input UpdateBookComponentInput {
-#   id: ID!
-#   title: String
-#   deleted: Boolean
-#   lock: LockInput
-#   includeInToc: Boolean
-#   uploading: Boolean
-#   pagination: PaginationInput
-#   workflowStages: [WorkFlowItemInput]
-#   componentType: String
-#   trackChangesEnabled: Boolean
-#   content: String
-# }
+input UpdateBookComponentInput {
+  title: String
+  abstract: String
+  metadata: MetadataBookComponentInput
+}
 
-input IngestWordFiles {
-  file: Upload!
-  bookComponentId: ID
-  bookId: ID
+input MetadataBookComponentInput {
+  author: [MetadataBookUserInput]
+  book_component_id: String
+  language: String
+  alt_title: String
+  sub_title: String
+  date_created: DateTime
+  date_updated: DateTime
+}
+
+input UploadConvertFiles {
+  data: Upload!
+  fileSize: Int
+}
+
+type ResultProgress {
+  percentage: Int!
+  file: String
+  total: Int
+  status: String
 }
 
 extend type Query {
-  getBookComponent(id: ID!): BookComponent!
+  getBookComponents(bookId: ID!): [BookComponent!]
 }
 
 extend type Mutation {
-  # ingestWordFile(bookComponentFiles: [IngestWordFiles!]): [BookComponent!]
-  ingestWordFile(files: [Upload]!, fileSize: Int): UploadResult
+  uploadConvertFiles(files: [UploadConvertFiles!], id: ID!): [BookComponent!]
+  updateBookComponent(id: ID!, input: UpdateBookComponentInput): BookComponent!
+}
+
+extend type Subscription {
+  uploadConvertFileProgress: ResultProgress
 }
