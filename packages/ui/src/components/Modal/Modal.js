@@ -10,8 +10,7 @@ const ModalStyled = styled.div`
   line-height: ${th('lineHeightBase')};
   border-bottom: 1px solid ${th('colorBorder')};
   width: ${props => props.width};
-  overflow-y: hidden;
-  overflow-x: hidden;
+  overflow: hidden;
   display: flex;
   flex-direction: column;
 `
