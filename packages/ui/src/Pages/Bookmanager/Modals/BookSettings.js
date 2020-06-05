@@ -4,7 +4,6 @@
 import React, { useState, useRef } from 'react'
 import { useMutation } from '@apollo/react-hooks'
 import styled from 'styled-components'
-import { v4 as uuidv4 } from 'uuid'
 import Modal from 'react-modal'
 import { Button } from '@pubsweet/ui'
 import { th, darken } from '@pubsweet/ui-toolkit'
@@ -63,10 +62,6 @@ export default ({ refetchData, book }) => {
   const [modalIsOpen, setIsOpen] = useState(false)
   const modalRef = useRef(null)
   const [updateBookMetadata] = useMutation(query.UPDATE_BOOK)
-  // eslint-disable-next-line no-unused-expressions
-  // eslint-disable-next-line no-param-reassign
-  // eslint-disable-next-line no-unused-expressions
-  book.settings.toc === null ? (book.settings.toc = {}) : null
   return (
     <Root>
       <NewButton

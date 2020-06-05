@@ -47,6 +47,11 @@ const NewButton = styled(Button)`
 `
 
 const StyledModal = styled(Modal)`
+  @media (max-width: '1024px') {
+    width: 75%;
+  }
+
+  width: 95%;
   > div {
     width: 100%;
   }

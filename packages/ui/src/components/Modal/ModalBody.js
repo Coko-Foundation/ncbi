@@ -8,7 +8,7 @@ const ModalBodyStyled = styled.div`
   margin-bottom: 10px;
   /* min-height: ${props => (props.type === 'modal' ? '550px' : 'none')}; */
   max-height: calc(100vh - 225px);
-  overflow-y: scroll;
+  overflow: auto;
 `
 
 const ModalBody = ({ children, type }) => (
