@@ -42,6 +42,16 @@ export default ({ organisationId, selectedRows = [], setSelectedRows }) => {
   ]
   const { s } = useContext(ConstantsContext)
 
+  const showNotification = () =>
+    setTimeout(
+      () =>
+        Notification({
+          message: s('notifications.usersStatusChange'),
+          type: 'warning',
+        }),
+      500,
+    )
+
   return (
     <>
       <Dropdown direction="up" itemsList={options} primary size="small">
@@ -66,6 +76,7 @@ export default ({ organisationId, selectedRows = [], setSelectedRows }) => {
               }).then(() => {
                 setSelectedRows([])
                 setIsOpen(false)
+                showNotification()
               })
             } else {
               userQuery === 'accept'
@@ -80,6 +91,7 @@ export default ({ organisationId, selectedRows = [], setSelectedRows }) => {
                   }).then(param => {
                     setIsOpen(false)
                     setSelectedRows([])
+                    showNotification()
                   })
                 : reject({
                     refetchQueries: [
@@ -92,12 +104,8 @@ export default ({ organisationId, selectedRows = [], setSelectedRows }) => {
                   }).then(() => {
                     setIsOpen(false)
                     setSelectedRows([])
+                    showNotification()
                   })
-
-              Notification({
-                message: s('notifications.usersStatusChange'),
-                type: 'warning',
-              })
             }
           }}
           modalIsOpen={modalIsOpen}
