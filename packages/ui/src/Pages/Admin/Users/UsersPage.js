@@ -87,6 +87,7 @@ const Search = ({ setSearchValue, searchValue }) => (
     }}
     placeholder="search"
     value={searchValue}
+    data-test-id="search"
   />
 )
 
