@@ -1,3 +1,4 @@
+/* eslint-disable camelcase */
 /* eslint-disable no-debugger */
 /* eslint-disable prettier/prettier */
 /* eslint-disable react/prop-types */
@@ -95,7 +96,12 @@ export default ({ book }) => {
                 if (formData) {
                   // eslint-disable-next-line camelcase
                   const { pub_date } = formData.metadata
-                  formData.metadata.pub_date = moment(pub_date)
+
+                  if (pub_date) {
+                    formData.metadata.pub_date = moment(pub_date)
+                  } else {
+                    delete formData.metadata.pub_date
+                  }
 
                   updateBookMetadata({
                     variables: { id: book.id, input: formData },

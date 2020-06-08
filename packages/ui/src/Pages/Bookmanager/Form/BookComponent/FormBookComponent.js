@@ -82,11 +82,11 @@ const FormBookComponentMetadata = withFormik({
     metadata: {
       date_created: moment(values.metadata.date_created).isValid()
         ? moment(values.metadata.date_created).format('YYYY-MM-DD')
-        : moment(values.metadata.date_created),
+        : null,
 
       date_updated: moment(values.metadata.date_updated).isValid()
         ? moment(values.metadata.date_updated).format('YYYY-MM-DD')
-        : moment(values.metadata.date_updated),
+        : null,
       sub_title: values.metadata.sub_title || '',
       alt_title: values.metadata.alt_title || '',
       book_component_id: values.metadata.book_component_id || '',

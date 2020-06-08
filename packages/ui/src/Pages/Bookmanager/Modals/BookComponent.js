@@ -1,3 +1,4 @@
+/* eslint-disable camelcase */
 /* eslint-disable no-debugger */
 /* eslint-disable prettier/prettier */
 /* eslint-disable react/prop-types */
@@ -70,8 +71,16 @@ export default ({ editMode, rowData, setRowData }) => {
                 if (formData) {
                   // eslint-disable-next-line camelcase
                   const { date_created, date_updated } = formData.metadata
-                  formData.metadata.date_created = moment(date_created)
-                  formData.metadata.date_updated = moment(date_updated)
+                  if (date_created) {
+                    formData.metadata.date_created = moment(date_created)
+                  } else {
+                    delete formData.metadata.date_created
+                  }
+                  if (date_updated) {
+                    formData.metadata.date_updated = moment(date_updated)
+                  } else {
+                    delete formData.metadata.date_updated
+                  }
                   updateBookComponent({
                     variables: { id: rowData.id, input: formData },
                   })

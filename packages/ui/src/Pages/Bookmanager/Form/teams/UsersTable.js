@@ -8,8 +8,8 @@
 import React, { useState } from 'react'
 import { flatten } from 'lodash'
 import styled from 'styled-components'
-import { Field, ErrorMessage } from 'formik'
-import { Icon, TextField as uiTextField } from '@pubsweet/ui'
+import { Field, getIn } from 'formik'
+import { ErrorText } from '@pubsweet/ui'
 import { th } from '@pubsweet/ui-toolkit'
 import { CellMeasurerCache } from 'react-virtualized'
 import RolesInput from './RolesInput'
@@ -25,11 +25,21 @@ const UiField = styled(Field)`
   height: calc(${th('gridUnit')} * 4);
 `
 
-// const StyledTableLocalData = styled(TableLocalData)`
-//   width: 800px;
-// `
+const UiErrorText = styled(ErrorText)`
+  padding-top: 5px;
+`
 
 //#endregion
+
+const ErrorMessage = ({ name }) => (
+  <Field
+    component={({ form }) => {
+      const error = getIn(form.errors, name)
+      return error ? <UiErrorText>{error}</UiErrorText> : null
+    }}
+    name={name}
+  />
+)
 
 const UsersTable = ({
   data,
@@ -38,6 +48,7 @@ const UsersTable = ({
   setSelectedRows,
   selectedRows,
   setFieldValue,
+  errors,
 }) => {
   const columns = [
     {
@@ -47,43 +58,62 @@ const UsersTable = ({
       dynamicHeight: true,
     },
     {
-      cellRenderer: () => ({ ...params }) => (
-        <UiField
-          component={RolesInput}
-          isMulti
-          name="Roles"
-          onChange={selected => {
-            const { id } = params.rowData
-            const teamMembers = data
-              .filter(dt => dt.id !== id)
-              .map(tmb =>
-                tmb.teamId.map(tId => ({
-                  ...tmb,
-                  teamId: tId,
-                })),
-              )
+      cellRenderer: () => ({ ...params }) => {
+        console.log(errors, 'rr')
+        return (
+          <>
+            <UiField
+              component={RolesInput}
+              isMulti
+              name="Roles"
+              onChange={selected => {
+                const { id } = params.rowData
+                const teamMembers = data
+                  .filter(dt => dt.id !== id)
+                  .map(tmb =>
+                    tmb.teamId.map(tId => ({
+                      ...tmb,
+                      teamId: tId,
+                    })),
+                  )
 
-            const updatedMembers = (selected || []).map(sel => ({
-              ...params.rowData,
-              teamId: sel.value,
-            }))
+                let updatedMembers = [
+                  {
+                    ...params.rowData,
+                    teamId: null,
+                  },
+                ]
 
-            setFieldValue(`teamMembers`, [
-              ...flatten(teamMembers),
-              ...updatedMembers,
-            ])
-          }}
-          options={teams.map(({ id, name }) => ({
-            value: id,
-            label: name,
-          }))}
-          placeholder="Roles"
-          value={params.cellData.map(data => ({
-            value: data,
-            label: (teams.find(tm => tm.id === data) || {}).name,
-          }))}
-        />
-      ),
+                if (selected) {
+                  updatedMembers = (selected || []).map(sel => ({
+                    ...params.rowData,
+                    teamId: sel.value,
+                  }))
+                }
+
+                setFieldValue(`teamMembers`, [
+                  ...flatten(teamMembers),
+                  ...updatedMembers,
+                ])
+              }}
+              options={teams.map(({ id, name }) => ({
+                value: id,
+                label: name,
+              }))}
+              placeholder="Roles"
+              value={
+                params.cellData.every(element => !!element)
+                  ? params.cellData.map(data => ({
+                      value: data,
+                      label: (teams.find(tm => tm.id === data) || {}).name,
+                    }))
+                  : null
+              }
+            />
+            <ErrorMessage name={`${params.rowData.id}.roles`} />
+          </>
+        )
+      },
       dynamicHeight: true,
       dataKey: 'teamId',
       disableSort: true,
