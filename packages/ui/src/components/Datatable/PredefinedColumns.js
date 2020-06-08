@@ -40,6 +40,7 @@ const cellRendererCheck = (loadedData, columnProps) => ({ cellData }) => {
   return (
     <Checkbox
       checked={loadedData[index].checked}
+      data-test-id="select-all"
       name="checkbox"
       onChange={event => {
         loadedData[index].checked = event.target.checked

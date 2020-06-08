@@ -111,6 +111,7 @@ export default ({ editMode, rowData, setRowData, teams }) => {
           </ModalBody>
           <ModalFooter>
             <Button
+              data-test-id="saveUserModal"
               onClick={() => {
                 const formData = modalRef.current.triggerSave()
                 if (formData) {

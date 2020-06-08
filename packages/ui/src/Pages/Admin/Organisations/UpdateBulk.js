@@ -39,6 +39,7 @@ export default ({ selectedRows = [], setSelectedRows }) => {
   return (
     <div>
       <Dropdown
+        dataTestId="bulk-update-agreement"
         direction="up"
         itemsList={options}
         primary

@@ -1,3 +1,4 @@
+/* eslint-disable sort-keys */
 const credentials = {
   admin: {
     username: 'admin',
@@ -7,6 +8,11 @@ const credentials = {
     username: 'user',
     password: '123456',
     email: 'user@test.com',
+  },
+  generalUser: {
+    username: 'generaluser',
+    password: '123456',
+    email: 'generaluser@test.com',
   },
   author: {
     username: 'author',
@@ -27,6 +33,10 @@ const credentials = {
   organisation: {
     name: 'Cypress Test Organisation',
     email: 'cypress@testorg.com',
+  },
+  organisation2: {
+    name: 'another one',
+    email: 'another@testorg.com',
   },
   book: {
     title: 'Cypress Test Book Title',

@@ -52,6 +52,7 @@ const EditOrganisationPage = props => {
         items={[
           <div>
             <Button
+              data-test-id="save-new-organisation"
               onClick={async () => {
                 const createdData = await modalRef.current.triggerSave()
                 if (createdData) {
@@ -86,6 +87,7 @@ const EditOrganisationPage = props => {
                 refetch()
               }}
               size="small"
+              data-test-id="cancel-edit-organisation"
             >
               {s('form.cancel')}
             </Button>
