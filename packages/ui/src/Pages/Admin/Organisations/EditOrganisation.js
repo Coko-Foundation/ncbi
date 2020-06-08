@@ -1,5 +1,5 @@
 /* eslint-disable react/prop-types */
-import React, { useRef } from 'react'
+import React, { useRef, useContext } from 'react'
 import { Button as UIButton, Action } from '@pubsweet/ui'
 import styled from 'styled-components'
 import { useQuery, useMutation } from '@apollo/react-hooks'
@@ -7,7 +7,8 @@ import query from '../graphql'
 import { FormOrganisation } from './Form'
 import { Delete } from './Modals'
 import useMenu from '../../../common/useMenu'
-import ActionBar from '../../../components/ActionBar'
+import { ActionBar, Notification } from '../../../components'
+import ConstantsContext from '../../../../../client/app/constantsContext'
 
 const Root = styled.div`
   margin: 10px;
@@ -20,14 +21,18 @@ const EditOrganisationPage = props => {
   const modalRef = useRef(null)
   const { organisationId } = props.match.params
 
-  const [updateOrg] = useMutation(query.UPDATE_ORGANISATION)
+  const [updateOrg, { error }] = useMutation(query.UPDATE_ORGANISATION)
 
   const { loading, data, refetch } = useQuery(query.GET_ORGANISATION, {
     notifyOnNetworkStatusChange: true,
     variables: { id: organisationId },
   })
+  const { s } = useContext(ConstantsContext)
+
   useMenu({
-    page: [<Action to={`/admin/users/${organisationId}`}>Users</Action>],
+    page: [
+      <Action to={`/admin/users/${organisationId}`}>{s('pages.users')}</Action>,
+    ],
     pushRightAfter: 1,
   })
   return (
@@ -40,7 +45,7 @@ const EditOrganisationPage = props => {
             values={data && data.getOrganisation}
           />
         ) : (
-          <span>loading ...</span>
+          <span>{s('utils.loading')}</span>
         )}
       </Root>
       <ActionBar
@@ -59,12 +64,20 @@ const EditOrganisationPage = props => {
                       input: [formData],
                     },
                   })
+
+                  const notification = {
+                    message: error
+                      ? s('notifications.errorUpdateOrg')
+                      : s('notifications.successUpdateOrg'),
+                    type: error ? 'danger' : 'success',
+                  }
+                  Notification(notification)
                 }
               }}
               primary
               size="small"
             >
-              Save
+              {s('form.save')}
             </Button>
           </div>,
           <div>
@@ -74,7 +87,7 @@ const EditOrganisationPage = props => {
               }}
               size="small"
             >
-              Cancel
+              {s('form.cancel')}
             </Button>
           </div>,
           <div>

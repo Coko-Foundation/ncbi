@@ -1,11 +1,12 @@
 /* eslint-disable react/prop-types */
-import React, { useState } from 'react'
+import React, { useState, useContext } from 'react'
 import { useMutation } from '@apollo/react-hooks'
 import styled from 'styled-components'
 import { Button } from '@pubsweet/ui'
 
 import query from '../../graphql'
-import { DeleteConfirmation } from '../../../../components'
+import { DeleteConfirmation, Notification } from '../../../../components'
+import ConstantsContext from '../../../../../../client/app/constantsContext'
 
 const DeleteButton = styled(Button)`
   background: #e76218;
@@ -21,8 +22,9 @@ const DeleteButton = styled(Button)`
 `
 export default ({ selectedRow }) => {
   const [modalIsOpen, setIsOpen] = useState(false)
+  const { s } = useContext(ConstantsContext)
 
-  const [deleteOrg] = useMutation(query.DELETE_ORGANISATION)
+  const [deleteOrg, { error }] = useMutation(query.DELETE_ORGANISATION)
 
   return (
     <>
@@ -33,7 +35,7 @@ export default ({ selectedRow }) => {
         primary
         size="small"
       >
-        Delete Organization
+        {s('pages.button.deleteOrg')}
       </DeleteButton>
 
       <DeleteConfirmation
@@ -41,12 +43,20 @@ export default ({ selectedRow }) => {
           deleteOrg({
             variables: { id: selectedRow },
           }).then(() => {
+            let type = 'success'
+            let message = s('notifications.successDeleteOrg')
+            if (error) {
+              message = s('notifications.errorDeleteOrg')
+              type = 'danger'
+            }
+            Notification({ message, type })
             setIsOpen(false)
             document.location.replace('/admin/organization')
           })
         }}
         modalIsOpen={modalIsOpen}
         setIsOpen={setIsOpen}
+        title={s('confirm.deleteOrg')}
       />
     </>
   )

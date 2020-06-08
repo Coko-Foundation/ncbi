@@ -1,23 +1,23 @@
 /* eslint-disable no-debugger */
 /* eslint-disable prettier/prettier */
 /* eslint-disable react/prop-types */
-import React, { useState, useRef } from 'react'
+import React, { useState, useRef, useContext } from 'react'
 import { useMutation } from '@apollo/react-hooks'
 import { getOperationName } from 'apollo-utilities'
 import styled from 'styled-components'
 import Modal from 'react-modal'
 import { Button } from '@pubsweet/ui'
-
 import {
   Modal as CreateModal,
   ModalBody,
   ModalFooter,
   ModalHeader,
   ModalMenu,
+  Notification,
 } from '../../../../components'
 import { UserForm } from '../Form'
-
 import query from '../../graphql'
+import ConstantsContext from '../../../../../../client/app/constantsContext'
 
 Modal.setAppElement('#root')
 Modal.defaultStyles.overlay.backgroundColor = 'rgba(0,0,0,0.8)'
@@ -43,7 +43,7 @@ export default ({ editMode, rowData, setRowData, teams }) => {
   const [modalIsOpen, setIsOpen] = useState(true)
   const modalRef = useRef(null)
   const [userForm, setFormData] = useState(rowData)
-
+  const { s } = useContext(ConstantsContext)
   const [updateNcbiUser] = useMutation(query.UPDATE_USER)
 
   const closeModal = () => {
@@ -85,7 +85,7 @@ export default ({ editMode, rowData, setRowData, teams }) => {
       <StyledModal isOpen={modalIsOpen}>
         <CreateModal>
           <ModalHeader hideModal={() => closeModal()}>
-            {editMode ? 'Edit User ' : 'Add User'}
+            {editMode ? s('form.editUser') : s('form.addUser')}
           </ModalHeader>
           <ModalMenu
             current={userForm.data[userForm.index].givenName}
@@ -125,13 +125,18 @@ export default ({ editMode, rowData, setRowData, teams }) => {
                     variables: { id: userForm.id, input: savingValues },
                   })
                   closeModal()
+                  const message = s('notifications.succesUpdateUser').replace(
+                    '$name',
+                    savingValues.givenName,
+                  )
+                  Notification({ message })
                 }
               }}
               primary
             >
-              Save
+              {s('form.save')}
             </Button>
-            <Button onClick={() => closeModal()}>Cancel</Button>
+            <Button onClick={() => closeModal()}>{s('form.cancel')}</Button>
           </ModalFooter>
         </CreateModal>
       </StyledModal>

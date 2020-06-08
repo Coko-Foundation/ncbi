@@ -1,0 +1,54 @@
+{
+  "form": {
+    "cancel": "Cancel",
+    "save": "Save",
+    "email": "e-Mail",
+    "search": "Search",
+    "editUser": "Edit User",
+    "addUser": "Add User",
+    "validation": {
+      "reqTitle": "Title is required",
+      "reqOrgName": "Organization name is required",
+      "reqEmail": "Email is required",
+      "reqName": "Name is required"
+    },
+    "label": {
+      "orgEmail": "Organization Email",
+      "orgName": "Organization Name"
+    }
+  },
+  "utils": {
+    "loading": "Loading..."
+  },
+  "pages": {
+    "admin": "Admin",
+    "users": "Users",
+    "noUsers": "No users available",
+    "organization": "Organization",
+    "organizations": "Organizations",
+    "noOrg": "No organizations available",
+    "button": {
+      "newOrg": "New Organization",
+      "deleteOrg": "Delete Organization",
+      "acceptUser": " Accept User"
+    }
+  },
+  "notifications": {
+    "successNewOrg": "Organization was created succesfully",
+    "errorNewOrg": "Organization was not created",
+    "successUpdateOrg": "Organization was updated succesfully",
+    "errorUpdateOrg": "Organization was not updated",
+    "successDeleteOrg": "Organization was deleted",
+    "errorDeleteOrg": "Organization can't be deleted",
+    "errorDeleteOrgTitle": "Can't delete organization",
+    "successDeleteOrgs": "Organizations were deleted",
+    "errorDeleteOrgs": "Organizations couldn't be deleted",
+    "orgsRelated": "Organization may be related to other data",
+    "usersStatusChange": "Only pending requests to join the organization can be accepted or rejected",
+    "succesUpdateUser": " User $name modified succesfully"
+  },
+  "confirm": {
+    "deleteOrgs": "Are you sure you want to delete organizations?",
+    "deleteOrg": "Are you sure you want to delete organization?"
+  }
+}

@@ -1,7 +1,7 @@
 /* eslint-disable object-shorthand */
 /* eslint-disable sort-keys */
 /* eslint-disable react/prop-types */
-import React, { useState } from 'react'
+import React, { useState, useContext } from 'react'
 import { useMutation } from '@apollo/react-hooks'
 import { getOperationName } from 'apollo-utilities'
 import query from '../graphql'
@@ -10,7 +10,9 @@ import {
   SelectInformation,
   UpdateConfirmation,
   Dropdown,
+  Notification,
 } from '../../../components'
+import ConstantsContext from '../../../../../client/app/constantsContext'
 
 export default ({ organisationId, selectedRows = [], setSelectedRows }) => {
   const [modalIsOpen, setIsOpen] = useState(false)
@@ -38,11 +40,12 @@ export default ({ organisationId, selectedRows = [], setSelectedRows }) => {
       },
     },
   ]
+  const { s } = useContext(ConstantsContext)
 
   return (
     <>
       <Dropdown direction="up" itemsList={options} primary size="small">
-        Accept User
+        {s('pages.button.acceptUser')}
       </Dropdown>
 
       {selectedRows.length ? (
@@ -74,7 +77,7 @@ export default ({ organisationId, selectedRows = [], setSelectedRows }) => {
                       id: selectedRows,
                       organisationId: organisationId,
                     },
-                  }).then(() => {
+                  }).then(param => {
                     setIsOpen(false)
                     setSelectedRows([])
                   })
@@ -90,6 +93,11 @@ export default ({ organisationId, selectedRows = [], setSelectedRows }) => {
                     setIsOpen(false)
                     setSelectedRows([])
                   })
+
+              Notification({
+                message: s('notifications.usersStatusChange'),
+                type: 'warning',
+              })
             }
           }}
           modalIsOpen={modalIsOpen}

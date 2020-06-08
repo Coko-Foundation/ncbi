@@ -4,7 +4,7 @@
 /* eslint-disable no-debugger */
 /* eslint-disable react/prop-types */
 /* eslint-disable sort-keys */
-import React, { useState } from 'react'
+import React, { useState, useContext } from 'react'
 import styled from 'styled-components'
 import { Icon, TextField as uiTextField, Action } from '@pubsweet/ui'
 import { CellMeasurerCache } from 'react-virtualized'
@@ -17,6 +17,7 @@ import UsersModal from './Modals/UserModal'
 import { TableWithToolbar, SecondaryMenu } from '../../../components'
 import useMenu from '../../../common/useMenu'
 import { OrganizationFilter } from '../../Filters'
+import ConstantsContext from '../../../../../client/app/constantsContext'
 
 //#region Styles
 const Root = styled.div`
@@ -180,12 +181,13 @@ const UsersPage = props => {
       width: 500,
     },
   ]
+  const { s } = useContext(ConstantsContext)
 
   useMenu({
     pushRightAfter: 1,
     page: [
       <Action active to={`/admin/users/${organization}`}>
-        Users
+        {s('pages.users')}
       </Action>,
     ],
   })
@@ -238,7 +240,7 @@ const UsersPage = props => {
                 dataTable={data}
                 deferredMeasurementCache={cache}
                 key="usersPage"
-                noDataMessage="No users found"
+                noDataMessage={s('pages.noUsers')}
                 onColumnClick={props => {
                   if (props.dataKey === 'id') props.event.stopPropagation()
                 }}

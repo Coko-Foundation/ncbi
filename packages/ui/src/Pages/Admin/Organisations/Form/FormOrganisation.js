@@ -3,11 +3,12 @@
 /* eslint-disable react/jsx-sort-props */
 /* eslint-disable no-unused-expressions */
 /* eslint-disable jsx-a11y/label-has-for */
-import React, { useImperativeHandle } from 'react'
+import React, { useContext, useImperativeHandle } from 'react'
 import { withFormik, Form, Field, ErrorMessage } from 'formik'
 import { isEmpty } from 'lodash'
 import { ErrorText, TextField } from '@pubsweet/ui'
 import styled from 'styled-components'
+import ConstantsContext from '../../../../../../client/app/constantsContext'
 
 const Wraper = styled.div`
   display: flex;
@@ -47,13 +48,14 @@ const Basic = ({
       return false
     },
   }))
+  const { s } = useContext(ConstantsContext)
 
   return (
     <div>
       <Form onSubmit={handleSubmit}>
         <Wraper>
           <Column>
-            <label htmlFor="name">Organization Name *</label>
+            <label htmlFor="name">{s('form.label.orgName')} *</label>
 
             <UiField
               name="name"
@@ -64,7 +66,7 @@ const Basic = ({
 
             {!editForm && (
               <>
-                <label htmlFor="email">Organization Email *</label>
+                <label htmlFor="email">{s('form.label.orgEmail')} *</label>
                 <UiField
                   name="email"
                   component={TextFieldComponent}
@@ -80,7 +82,7 @@ const Basic = ({
           <Column>
             {editForm && (
               <>
-                <label htmlFor="email">Organization Email *</label>
+                <label htmlFor="email">{s('form.label.orgEmail')} *</label>
                 <UiField
                   name="email"
                   component={TextFieldComponent}
