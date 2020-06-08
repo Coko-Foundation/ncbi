@@ -58,62 +58,55 @@ const UsersTable = ({
       dynamicHeight: true,
     },
     {
-      cellRenderer: () => ({ ...params }) => {
-        console.log(errors, 'rr')
-        return (
-          <>
-            <UiField
-              component={RolesInput}
-              isMulti
-              name="Roles"
-              onChange={selected => {
-                const { id } = params.rowData
-                const teamMembers = data
-                  .filter(dt => dt.id !== id)
-                  .map(tmb =>
-                    tmb.teamId.map(tId => ({
-                      ...tmb,
-                      teamId: tId,
-                    })),
-                  )
+      cellRenderer: () => ({ ...params }) => (
+        <>
+          <UiField
+            component={RolesInput}
+            isMulti
+            name="Roles"
+            onChange={selected => {
+              const { id } = params.rowData
+              const selectedIndex = data.findIndex(dt => dt.id === id)
+              const teamMembers = data.map(tmb =>
+                tmb.teamId.map(tId => ({
+                  ...tmb,
+                  teamId: tId,
+                })),
+              )
 
-                let updatedMembers = [
-                  {
-                    ...params.rowData,
-                    teamId: null,
-                  },
-                ]
+              teamMembers[selectedIndex] = [
+                {
+                  ...params.rowData,
+                  teamId: null,
+                },
+              ]
 
-                if (selected) {
-                  updatedMembers = (selected || []).map(sel => ({
-                    ...params.rowData,
-                    teamId: sel.value,
-                  }))
-                }
-
-                setFieldValue(`teamMembers`, [
-                  ...flatten(teamMembers),
-                  ...updatedMembers,
-                ])
-              }}
-              options={teams.map(({ id, name }) => ({
-                value: id,
-                label: name,
-              }))}
-              placeholder="Roles"
-              value={
-                params.cellData.every(element => !!element)
-                  ? params.cellData.map(data => ({
-                      value: data,
-                      label: (teams.find(tm => tm.id === data) || {}).name,
-                    }))
-                  : null
+              if (selected) {
+                teamMembers[selectedIndex] = (selected || []).map(sel => ({
+                  ...params.rowData,
+                  teamId: sel.value,
+                }))
               }
-            />
-            <ErrorMessage name={`${params.rowData.id}.roles`} />
-          </>
-        )
-      },
+
+              setFieldValue(`teamMembers`, [...flatten(teamMembers)])
+            }}
+            options={teams.map(({ id, name }) => ({
+              value: id,
+              label: name,
+            }))}
+            placeholder="Roles"
+            value={
+              params.cellData.every(element => !!element)
+                ? params.cellData.map(data => ({
+                    value: data,
+                    label: (teams.find(tm => tm.id === data) || {}).name,
+                  }))
+                : null
+            }
+          />
+          <ErrorMessage name={`${params.rowData.id}.roles`} />
+        </>
+      ),
       dynamicHeight: true,
       dataKey: 'teamId',
       disableSort: true,

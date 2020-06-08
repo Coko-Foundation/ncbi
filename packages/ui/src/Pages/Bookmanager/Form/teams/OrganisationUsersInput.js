@@ -44,7 +44,6 @@ const OrganisationInput = ({
         className="basic-single"
         classNamePrefix="select"
         defaultOptions
-        isClearable
         isMulti={isMulti}
         name="search"
         onChange={onChange}
