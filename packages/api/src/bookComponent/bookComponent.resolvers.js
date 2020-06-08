@@ -27,15 +27,6 @@ const uploadConvertFiles = async (_, { files, id: bookId }, context) => {
     files.map(async file => {
       const { fileSize } = file
       const { stream, filename } = await file.data
-
-      pubsub.publish(`${ON_UPLOAD_PROGRESS}.${context.user}`, {
-        uploadConvertFileProgress: {
-          file: filename,
-          percentage: 1,
-          status: 'uploading',
-          total: files.length,
-        },
-      })
       /* Save File to Database */
       const model = await StreamService.fileToDatabase(
         { filename, fileSize, stream },
