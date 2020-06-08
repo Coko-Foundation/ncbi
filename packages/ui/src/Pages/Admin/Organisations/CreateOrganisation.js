@@ -1,21 +1,22 @@
 /* eslint-disable no-debugger */
 /* eslint-disable prettier/prettier */
 /* eslint-disable react/prop-types */
-import React, { useState, useRef } from 'react'
+import React, { useContext, useState, useRef } from 'react'
 import { useMutation } from '@apollo/react-hooks'
 import { getOperationName } from 'apollo-utilities'
 import styled from 'styled-components'
 import Modal from 'react-modal'
 import { Button as UIButton, Button } from '@pubsweet/ui'
 import { th } from '@pubsweet/ui-toolkit'
-
 import {
   Modal as CreateModal,
   ModalBody,
   ModalFooter,
   ModalHeader,
+  Notification,
 } from '../../../components'
 import { FormOrganisation } from './Form'
+import ConstantsContext from '../../../../../client/app/constantsContext'
 
 import query from '../graphql'
 
@@ -45,7 +46,8 @@ const StyledModal = styled(Modal)`
 export default ({ refetchData }) => {
   const [modalIsOpen, setIsOpen] = useState(false)
   const modalRef = useRef(null)
-  const [createOrg] = useMutation(query.CREATE_ORGANISATION)
+  const [createOrg, { error }] = useMutation(query.CREATE_ORGANISATION)
+  const { s } = useContext(ConstantsContext)
 
   return (
     <>
@@ -56,12 +58,12 @@ export default ({ refetchData }) => {
         }}
         primary
       >
-        New Organization
+        {s('pages.button.newOrg')}
       </NewButton>
       <StyledModal isOpen={modalIsOpen}>
         <CreateModal>
           <ModalHeader hideModal={() => setIsOpen(false)}>
-            New Organization
+            {s('pages.button.newOrg')}
           </ModalHeader>
           <ModalBody>
             <FormOrganisation formikFormRef={modalRef} />
@@ -77,18 +79,25 @@ export default ({ refetchData }) => {
                     variables: { input: data },
                   })
                   setIsOpen(false)
+                  const notification = {
+                    message: error
+                      ? s('notifications.errorNewOrg')
+                      : s('notifications.successNewOrg'),
+                    type: error ? 'danger' : 'success',
+                  }
+                  Notification(notification)
                 }
               }}
               primary
             >
-              Save
+              {s('form.save')}
             </Button>
 
             <Button
               data-test-id="cancel-new-organisation"
               onClick={() => setIsOpen(false)}
             >
-              Cancel
+              {s('form.cancel')}
             </Button>
           </ModalFooter>
         </CreateModal>

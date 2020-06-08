@@ -3,14 +3,16 @@
 import React, { useContext, useState } from 'react'
 import styled from 'styled-components'
 import { useApolloClient } from '@apollo/react-hooks'
-
+import ReactNotification from 'react-notifications-component'
+import 'react-notifications-component/dist/theme.css'
 import { useRouteMatch } from 'react-router-dom'
 import { ModalProvider } from '@pubsweet/ui/src/molecules/modal'
 import { Action } from '@pubsweet/ui'
-
-import CurrentUserContext, { CurrentUserProvider } from '../userContext'
+import _ from 'lodash'
 import { MenuProvider } from '../menuContext'
 import { AppBar } from '../../../ui/src/components'
+import CurrentUserContext, { CurrentUserProvider } from '../userContext'
+import { ConstantsProvider } from '../constantsContext'
 
 const Root = styled.div``
 
@@ -33,12 +35,14 @@ const App = ({ children }) => {
   return (
     <ModalProvider>
       <Root>
+        <ReactNotification />
         <CurrentUserProvider value={{ currentUser, setCurrentUser }}>
-          {' '}
-          <MenuProvider value={{ menu, setMenu }}>
-            <Navigation {...menu} />
-            <MainPage>{children}</MainPage>
-          </MenuProvider>
+          <ConstantsProvider>
+            <MenuProvider value={{ menu, setMenu }}>
+              <Navigation {...menu} />
+              <MainPage>{children}</MainPage>
+            </MenuProvider>
+          </ConstantsProvider>
         </CurrentUserProvider>
       </Root>
     </ModalProvider>
@@ -48,6 +52,7 @@ const App = ({ children }) => {
 const Navigation = ({ menu }) => {
   const client = useApolloClient()
   const { currentUser } = useContext(CurrentUserContext)
+
   const location = useRouteMatch({
     path: '/admin/organization',
     sensitive: true,
