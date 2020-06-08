@@ -44,7 +44,13 @@ export default ({ organisationId, selectedRows = [], setSelectedRows }) => {
 
   return (
     <>
-      <Dropdown direction="up" itemsList={options} primary size="small">
+      <Dropdown
+        dataTestId="bulk-update-accept"
+        direction="up"
+        itemsList={options}
+        primary
+        size="small"
+      >
         {s('pages.button.acceptUser')}
       </Dropdown>
 

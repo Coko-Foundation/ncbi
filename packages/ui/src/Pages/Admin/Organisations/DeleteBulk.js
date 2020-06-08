@@ -36,6 +36,7 @@ export default ({ selectedRows, setSelectedRows }) => {
         onClick={e => {
           setIsOpen(true)
         }}
+        data-test-id="bulk-delete-organisations"
         primary
       >
         trash

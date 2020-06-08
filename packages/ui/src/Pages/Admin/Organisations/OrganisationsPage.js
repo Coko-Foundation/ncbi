@@ -35,6 +35,7 @@ const SearchMenu = ({ triggerSearch }) => {
   const [textSearch, setTextSearch] = useState('')
   return (
     <TextField
+      data-test-id="search"
       onChange={event => {
         setTextSearch(event.target.value)
         triggerSearch(event.target.value)

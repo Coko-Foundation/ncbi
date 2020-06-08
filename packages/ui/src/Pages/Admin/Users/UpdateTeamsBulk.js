@@ -47,7 +47,13 @@ export default ({
 
   return (
     <>
-      <Dropdown direction="up" itemsList={options} primary size="small">
+      <Dropdown
+        dataTestId="bulk-update-teams"
+        direction="up"
+        itemsList={options}
+        primary
+        size="small"
+      >
         Assign Roles
       </Dropdown>
 

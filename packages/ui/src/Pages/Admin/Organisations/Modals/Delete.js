@@ -29,6 +29,7 @@ export default ({ selectedRow }) => {
   return (
     <>
       <DeleteButton
+        data-test-id="delete-edit-organisation"
         onClick={e => {
           setIsOpen(true)
         }}
