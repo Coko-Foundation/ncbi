@@ -18,7 +18,7 @@ const headerRendererCheck = (loadedData, columnProps) => () => {
       ? loadedData.every(item => item.checked === true)
       : false
   return (
-    <CheckboxHead>
+    <CheckboxHead data-test-id="select-all">
       <Checkbox
         checked={check}
         name="checkbox"
@@ -40,7 +40,6 @@ const cellRendererCheck = (loadedData, columnProps) => ({ cellData }) => {
   return (
     <Checkbox
       checked={loadedData[index].checked}
-      data-test-id="select-all"
       name="checkbox"
       onChange={event => {
         loadedData[index].checked = event.target.checked

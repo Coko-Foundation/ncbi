@@ -76,34 +76,7 @@ describe('System Admin pages (Organisation)', () => {
     cy.get('[role="grid"]').should('not.contain', organisation.name)
   })
 
-  it('Bulk Select works , after action does not do saves selected status ', () => {
-    cy.login(admin)
-
-    cy.visit('/admin/organization')
-    cy.url().should('eq', `${Cypress.config().baseUrl}/admin/organization`)
-
-    cy.get('.ReactVirtualized__Table__row')
-      .contains(organisation.name)
-      .get('.ReactVirtualized__Table__rowColumn:first label')
-      .click({
-        force: true,
-      })
-
-    cy.wait(500)
-    cy.get('[data-test-id="bulk-update-agreement"]').click({ force: true })
-    cy.get('li')
-      .contains('Signed')
-      .click({ force: true })
-    cy.get('[data-test-id="confirmation-confirm"]').click({ force: true })
-    cy.wait(500)
-    cy.get('[data-test-id="bulk-update-agreement"]').click({ force: true })
-    cy.get('li')
-      .contains('Signed')
-      .click({ force: true })
-    cy.get('.ReactModal__Content').contains('Select at least one record')
-  })
-
-  it('Select all organisations', () => {
+  it('Select all organisations, delete all', () => {
     cy.login(admin)
 
     cy.visit('/admin/organization')
@@ -130,33 +103,6 @@ describe('System Admin pages (Organisation)', () => {
     cy.get('input[name="email"]').type(organisation.email)
     cy.get('button[data-test-id="save-new-organisation"]').click()
     cy.contains(organisation.name)
-  })
-
-  it('Assign agreement bulk  ', () => {
-    cy.visit('/login')
-    cy.get('input[name="username"]').type(admin.username)
-    cy.get('input[name="password"]').type(admin.password)
-    cy.get('button[type="submit"]').click({ force: true })
-    cy.wait(1000)
-
-    cy.visit('/admin/organization')
-
-    cy.get('.ReactVirtualized__Table__row')
-      .contains(organisation.name)
-      .get('.ReactVirtualized__Table__rowColumn:first label')
-      .click({
-        force: true,
-      })
-    cy.wait(500)
-    cy.get('[data-test-id="bulk-update-agreement"]').click({ force: true })
-    cy.get('li')
-      .contains('Signed')
-      .click({ force: true })
-    cy.get('[data-test-id="confirmation-confirm"]').click({ force: true })
-    cy.get('.ReactVirtualized__Table__row')
-      .contains(organisation.name)
-      .get('[aria-colindex="4"]')
-      .contains('Signed')
   })
 
   it('Delete organisation bulk', () => {
@@ -188,30 +134,26 @@ describe('System Admin pages (Organisation)', () => {
     cy.get('button[data-test-id="save-new-organisation"]').click()
     cy.wait(1000)
 
-    cy.get('.ReactVirtualized__Table__row [aria-colindex="2"] a').click({
+    cy.get('[aria-colindex="2"]').click({
       force: true,
     })
     cy.get('input[name="name"]').should('have.value', organisation.name)
 
-    cy.get('[data-test-id="edit-organisation"]').click()
     cy.get('input[name="name"]').type(`-edit`)
-    cy.get('[data-test-id="agreement-toggle"]').click()
     cy.get('[data-test-id="save-edit-organisation"]').click()
     cy.get('input[name="name"]').should(
       'have.value',
       `${organisation.name}-edit`,
     )
-    cy.get('[data-test-id="agreement-toggle-label"]').contains('Signed')
   })
 
   it('Cancel the edit of organisation', () => {
     cy.login(admin)
 
     cy.visit('/admin/organization')
-    cy.get('.ReactVirtualized__Table__row [aria-colindex="2"] a').click({
+    cy.get('.ReactVirtualized__Table__row [aria-colindex="2"]').click({
       force: true,
     })
-    cy.get('[data-test-id="edit-organisation"]').click()
     cy.get('input[name="name"]').type(`-cancel`)
     cy.get('[data-test-id="cancel-edit-organisation"]').click()
     cy.get('input[name="name"]').should($input => {
@@ -224,11 +166,10 @@ describe('System Admin pages (Organisation)', () => {
     cy.login(admin)
 
     cy.visit('/admin/organization')
-    cy.get('.ReactVirtualized__Table__row [aria-colindex="2"] a').click({
+    cy.get('.ReactVirtualized__Table__row [aria-colindex="2"]').click({
       force: true,
     })
     cy.wait(500)
-    cy.get('[data-test-id="edit-organisation"]:first').click()
     cy.get('[data-test-id="delete-edit-organisation"]').click()
     cy.get('[data-test-id="confirmation-confirm"]').click()
     cy.url().should('eq', `${Cypress.config().baseUrl}/admin/organization`)
@@ -276,7 +217,9 @@ describe('System Admin pages (Organisation)', () => {
       .contains(organisation.name)
       .click()
     cy.get('input[name="name"]').should('have.value', organisation.name)
-    cy.get('.ReactVirtualized__Table__row').contains(generalUser.username)
+    cy.get('[data-test-id="users-page"]').click()
+
+    cy.contains(generalUser.username)
   })
 
   it('Searches users ', () => {
@@ -289,14 +232,13 @@ describe('System Admin pages (Organisation)', () => {
     cy.get('.ReactVirtualized__Table__row')
       .contains(organisation.name)
       .click()
-    cy.get('input[name="name"]').should('have.value', organisation.name)
+
+    cy.get('[data-test-id="users-page"]').click()
     cy.get('.ReactVirtualized__Table__row').contains(generalUser.username)
 
     cy.get('[data-test-id="search"]').type(generalUser.username)
     cy.get('[role="grid"]').contains(generalUser.username)
-    cy.get('.ReactVirtualized__Table__row').contains(
-      `${generalUser.username}123`,
-    )
+    cy.get('[data-test-id="search"]').type(`${generalUser.username}123`)
 
     cy.get('[role="grid"]').should('not.contain', generalUser.username)
   })
@@ -310,17 +252,14 @@ describe('System Admin pages (Organisation)', () => {
       .contains(organisation.name)
       .click()
     cy.get('input[name="name"]').should('have.value', organisation.name)
-    cy.get('.ReactVirtualized__Table__row [aria-colindex="1"] label').click({
-      force: true,
-    })
-    cy.wait(500)
-
+    cy.get('[data-test-id="users-page"]').click()
+    cy.get('[data-test-id="select-all"]').click()
     cy.get('[data-test-id="bulk-update-accept"]').click({ force: true })
     cy.get('li')
       .contains('Accept')
       .click({ force: true })
     cy.get('[data-test-id="confirmation-confirm"]').click({ force: true })
-    cy.get('[aria-colindex="8"] span')
+    cy.get('[aria-colindex="7"] span')
       .invoke('attr', 'title')
       .should('contain', 'Accepted')
   })
@@ -334,7 +273,8 @@ describe('System Admin pages (Organisation)', () => {
       .contains(organisation.name)
       .click()
     cy.get('input[name="name"]').should('have.value', organisation.name)
-    cy.get('.ReactVirtualized__Table__row [aria-colindex="2"] span').click({
+    cy.get('[data-test-id="users-page"]').click()
+    cy.get('[aria-colindex="2"]').click({
       force: true,
     })
     cy.contains('Edit User')
@@ -347,10 +287,9 @@ describe('System Admin pages (Organisation)', () => {
     cy.get("[data-test-id='saveUserModal']").click({ force: true })
     cy.wait(1000)
     cy.get('[aria-colindex="2"]').contains('-Admin')
-    cy.get('[aria-colindex="6"]').contains('Author')
     cy.get('[aria-colindex="7"] span')
       .invoke('attr', 'title')
-      .should('contain', 'Organization Admin')
+      .should('contain', 'Disabled')
   })
 
   it('Add teams to user from bulk actions', () => {
@@ -361,11 +300,10 @@ describe('System Admin pages (Organisation)', () => {
     cy.get('.ReactVirtualized__Table__row')
       .contains(organisation.name)
       .click()
+    cy.get('[data-test-id="users-page"]').click()
 
-    cy.get('.ReactVirtualized__Table__row [aria-colindex="1"] label').click({
-      force: true,
-    })
     cy.wait(500)
+    cy.get('[data-test-id="select-all"]').click()
 
     cy.get('[data-test-id="bulk-update-teams"]').click({ force: true })
     cy.get('li')

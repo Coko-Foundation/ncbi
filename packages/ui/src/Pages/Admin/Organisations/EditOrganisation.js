@@ -31,7 +31,9 @@ const EditOrganisationPage = props => {
 
   useMenu({
     page: [
-      <Action to={`/admin/users/${organisationId}`}>{s('pages.users')}</Action>,
+      <Action data-test-id="users-page" to={`/admin/users/${organisationId}`}>
+        {s('pages.users')}
+      </Action>,
     ],
     pushRightAfter: 1,
   })
@@ -52,7 +54,7 @@ const EditOrganisationPage = props => {
         items={[
           <div>
             <Button
-              data-test-id="save-new-organisation"
+              data-test-id="save-edit-organisation"
               onClick={async () => {
                 const createdData = await modalRef.current.triggerSave()
                 if (createdData) {
