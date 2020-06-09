@@ -10,6 +10,7 @@ import {
   SelectInformation,
   UpdateConfirmation,
   Dropdown,
+  Notification,
 } from '../../../components'
 import ConstantsContext from '../../../../../client/app/constantsContext'
 
@@ -43,7 +44,13 @@ export default ({ organisationId, selectedRows = [], setSelectedRows }) => {
 
   return (
     <>
-      <Dropdown direction="up" itemsList={options} primary size="small">
+      <Dropdown
+        dataTestId="bulk-update-accept"
+        direction="up"
+        itemsList={options}
+        primary
+        size="small"
+      >
         {s('pages.button.acceptUser')}
       </Dropdown>
 
@@ -92,6 +99,11 @@ export default ({ organisationId, selectedRows = [], setSelectedRows }) => {
                     setIsOpen(false)
                     setSelectedRows([])
                   })
+
+              Notification({
+                message: s('notifications.usersStatusChange'),
+                type: 'warning',
+              })
             }
           }}
           modalIsOpen={modalIsOpen}

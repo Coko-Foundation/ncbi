@@ -59,6 +59,7 @@ const Toggle = ({
   disabled,
   value,
   onClick,
+  dataTestId,
 }) => {
   const [ischecked, setChecked] = useState(value || false)
 
@@ -71,6 +72,7 @@ const Toggle = ({
       <Input name={name} type="text" value={ischecked ? 'true' : 'false'} />
 
       <ToggleUI
+        data-test-id={dataTestId}
         checked={ischecked}
         onClick={() => {
           if (!disabled) {
@@ -84,11 +86,11 @@ const Toggle = ({
       </ToggleUI>
       {labelChecked && ischecked ? (
         <>
-          <Label>{labelChecked}</Label>
+          <Label data-test-id={`${dataTestId}-label`}>{labelChecked}</Label>
         </>
       ) : (
         <>
-          <Label>{label}</Label>
+          <Label data-test-id={`${dataTestId}-label`}>{label}</Label>
         </>
       )}
     </Root>
