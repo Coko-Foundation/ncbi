@@ -70,13 +70,17 @@ const ToggleField = ({
   field,
   form: { setFieldValue, values },
   team,
+  onClick,
   ...props
 }) => (
   <>
     <Toggle
-      onClick={value => {
-        setFieldValue(field.name, value)
-      }}
+      onClick={
+        onClick ||
+        (value => {
+          setFieldValue(field.name, value)
+        })
+      }
       value={field.value}
       {...field}
       disabled={props.locked || props.disabled}
@@ -108,6 +112,7 @@ const MenuComponent = ({ field, form: { setFieldValue }, team, ...props }) => (
 
 const Basic = ({
   setValidationAction,
+  setFieldValue,
   submitForm,
   handleSubmit,
   errors,
@@ -148,7 +153,6 @@ const Basic = ({
             </label>
             <UiField
               component={ToggleField}
-              locked
               name="settings.chapterIndependently"
             />
           </InputWrapper>
@@ -164,7 +168,6 @@ const Basic = ({
 
             <UiField
               component={ToggleField}
-              locked
               name="settings.multiplePublishedVersions"
               readonly={editMode}
             />
@@ -181,6 +184,13 @@ const Basic = ({
             <UiField
               component={ToggleField}
               name="settings.publishPdfDownload"
+              onClick={value => {
+                setFieldValue('settings.publishPdfDownload', value)
+                if (!value) {
+                  setFieldValue('settings.eachChapter', value)
+                  setFieldValue('settings.completeBook', value)
+                }
+              }}
               readonly={editMode}
             />
           </InputWrapper>

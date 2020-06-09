@@ -1,3 +1,4 @@
+/* eslint-disable camelcase */
 /* eslint-disable no-debugger */
 /* eslint-disable prettier/prettier */
 /* eslint-disable react/prop-types */
@@ -7,7 +8,6 @@ import styled from 'styled-components'
 import Modal from 'react-modal'
 import { Button } from '@pubsweet/ui'
 import { th, darken } from '@pubsweet/ui-toolkit'
-import moment from 'moment'
 import {
   Modal as CreateModal,
   ModalBody,
@@ -93,10 +93,6 @@ export default ({ book }) => {
               onClick={async () => {
                 const formData = await modalRef.current.triggerSave()
                 if (formData) {
-                  // eslint-disable-next-line camelcase
-                  const { pub_date } = formData.metadata
-                  formData.metadata.pub_date = moment(pub_date)
-
                   updateBookMetadata({
                     variables: { id: book.id, input: formData },
                   })

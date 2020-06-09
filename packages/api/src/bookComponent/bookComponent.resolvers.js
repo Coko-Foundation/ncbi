@@ -27,7 +27,6 @@ const uploadConvertFiles = async (_, { files, id: bookId }, context) => {
     files.map(async file => {
       const { fileSize } = file
       const { stream, filename } = await file.data
-
       /* Save File to Database */
       const model = await StreamService.fileToDatabase(
         { filename, fileSize, stream },

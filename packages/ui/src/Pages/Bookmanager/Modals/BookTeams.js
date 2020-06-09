@@ -184,7 +184,7 @@ export default ({ book }) => {
                       modalRef.current.unassign(tableProps.selectedRows)
                     }}
                   >
-                    Unassign
+                    Remove from team
                   </Button>
                 </ModalFooter>
               </>

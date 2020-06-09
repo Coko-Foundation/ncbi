@@ -155,6 +155,8 @@ const FormBookComponentMetadata = ({
                   )
                 }}
                 placeholderText="YYYY-MM-DD"
+                showMonthDropdown
+                showYearDropdown
                 todayButton="Today"
                 value={values.metadata.date_created}
               />
@@ -175,6 +177,8 @@ const FormBookComponentMetadata = ({
                   )
                 }}
                 placeholderText="YYYY-MM-DD"
+                showMonthDropdown
+                showYearDropdown
                 todayButton="Today"
                 value={values.metadata.date_updated}
               />

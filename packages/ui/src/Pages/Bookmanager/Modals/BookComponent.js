@@ -1,3 +1,4 @@
+/* eslint-disable camelcase */
 /* eslint-disable no-debugger */
 /* eslint-disable prettier/prettier */
 /* eslint-disable react/prop-types */
@@ -7,7 +8,6 @@ import styled from 'styled-components'
 import Modal from 'react-modal'
 import { Button } from '@pubsweet/ui'
 import { th, darken } from '@pubsweet/ui-toolkit'
-import moment from 'moment'
 import {
   Modal as CreateModal,
   ModalBody,
@@ -69,9 +69,6 @@ export default ({ editMode, rowData, setRowData }) => {
                 const formData = await modalRef.current.triggerSave()
                 if (formData) {
                   // eslint-disable-next-line camelcase
-                  const { date_created, date_updated } = formData.metadata
-                  formData.metadata.date_created = moment(date_created)
-                  formData.metadata.date_updated = moment(date_updated)
                   updateBookComponent({
                     variables: { id: rowData.id, input: formData },
                   })

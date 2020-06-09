@@ -1,3 +1,4 @@
+/* eslint-disable no-debugger */
 /* eslint-disable sort-keys */
 /* eslint-disable jsx-a11y/label-has-for */
 /* eslint-disable no-unused-expressions */
@@ -109,6 +110,8 @@ const Basic = ({
     },
   }))
 
+  console.log(values.metadata.pub_date)
+
   return (
     <div>
       <Form onSubmit={handleSubmit}>
@@ -150,12 +153,13 @@ const Basic = ({
                 <DatePicker
                   name="metadata.pub_date"
                   onChange={date => {
+                    debugger
                     setFieldValue(
                       'metadata.pub_date',
                       moment(date).format('YYYY-MM-DD'),
                     )
                   }}
-                  openToDate={new Date(values.metadata.pub_date)}
+                  openToDate={new Date()}
                   placeholderText="YYYY-MM-DD"
                   showMonthDropdown
                   showYearDropdown
@@ -230,9 +234,9 @@ const FormBookMetadata = withFormik({
       author: values.metadata.author || [],
       editor: values.metadata.editor || [],
       language: values.metadata.language || 'English',
-      pub_date: moment(values.metadata.pub_date).isValid()
+      pub_date: values.metadata.pub_date
         ? moment(values.metadata.pub_date).format('YYYY-MM-DD')
-        : moment(values.metadata.pub_date),
+        : '',
       pub_loc: values.metadata.pub_loc || '',
       pub_name: values.metadata.pub_name || '',
     },

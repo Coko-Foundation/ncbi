@@ -356,12 +356,6 @@ export default ({ book }) => {
             >
               Upload
             </Button>
-            <Button
-              data-test-id="cancel-book-uplad"
-              onClick={() => setIsOpen(false)}
-            >
-              Cancel
-            </Button>
           </ModalFooter>
         </CreateModal>
       </StyledModal>

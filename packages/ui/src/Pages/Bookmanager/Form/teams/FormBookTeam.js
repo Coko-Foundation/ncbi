@@ -194,6 +194,7 @@ const Basic = ({
           <>
             <UsersTable
               data={groupTeamsByUsers}
+              errors={errors}
               setFieldValue={setFieldValue}
               teams={book.teams}
               {...tableProps}
@@ -221,6 +222,15 @@ const FormBookMetadata = withFormik({
 
   validate: values => {
     const errors = {}
+    const teamUsers = values.teamMembers.filter(tm => tm.teamId === null)
+    if (teamUsers.length > 0) {
+      teamUsers.forEach(tm => {
+        if (!errors[tm.id]) {
+          errors[tm.id] = {}
+        }
+        errors[tm.id].roles = 'User should be assigned at least one role'
+      })
+    }
 
     return errors
   },
