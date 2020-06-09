@@ -10,7 +10,6 @@ import {
   SelectInformation,
   UpdateConfirmation,
   Dropdown,
-  Notification,
 } from '../../../components'
 import ConstantsContext from '../../../../../client/app/constantsContext'
 
@@ -99,11 +98,6 @@ export default ({ organisationId, selectedRows = [], setSelectedRows }) => {
                     setIsOpen(false)
                     setSelectedRows([])
                   })
-
-              Notification({
-                message: s('notifications.usersStatusChange'),
-                type: 'warning',
-              })
             }
           }}
           modalIsOpen={modalIsOpen}
