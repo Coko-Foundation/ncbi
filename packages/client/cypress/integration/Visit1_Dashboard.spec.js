@@ -55,17 +55,9 @@ describe('Create Book workflow', () => {
       .blur({ force: true })
     cy.should('not.contain', 'Organization is required')
 
-    cy.get('[role="listbox"] button')
-      .click()
-      .get('[role="option"]')
-      .contains('Word to  XML')
-      .click({ force: true })
-
-    // cy.get('[role="listbox"] button')
-    //   .click()
-    //   .get('[role="option"]')
-    //   .contains('Word to  XML')
-    //   .click({ force: true })
+    cy.get('.test-conversion-workflow')
+      .type('{enter}')
+      .blur({ force: true })
 
     cy.get('input[name="settings.chapterIndependently"]').should(
       'have.value',
@@ -100,11 +92,9 @@ describe('Create Book workflow', () => {
       .type('{enter}')
       .blur({ force: true })
 
-    cy.get('[role="listbox"] button')
-      .click()
-      .get('[role="option"]')
-      .contains('Word to  XML')
-      .click()
+    cy.get('.test-conversion-workflow')
+      .type('{enter}')
+      .blur({ force: true })
 
     cy.get('input[name="settings.chapterIndependently"]').should(
       'have.value',
@@ -114,6 +104,5 @@ describe('Create Book workflow', () => {
     cy.get('[data-test-id="save-new-book"]').click()
 
     cy.contains(book.title)
-    cy.logout()
   })
 })

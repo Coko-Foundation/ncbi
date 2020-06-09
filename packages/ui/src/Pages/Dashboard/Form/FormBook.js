@@ -39,6 +39,7 @@ const menuoptions = [{ value: 'Word', label: 'Word to  XML' }]
 
 const MenuComponent = ({ field, form: { setFieldValue }, ...props }) => (
   <Select
+    className="test-conversion-workflow"
     options={menuoptions}
     onChange={item => {
       if (item.value === 'Word') {
