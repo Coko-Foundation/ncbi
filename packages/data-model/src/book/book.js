@@ -74,7 +74,7 @@ class Book extends BaseModel {
             bookId: '',
             editor: [],
             language: 'en',
-            pub_date: '0000-00-00 00:00:00Z',
+            pub_date: null,
             pub_loc: '',
             pub_name: '',
           },
@@ -146,8 +146,8 @@ class Book extends BaseModel {
               type: ['string', 'en'],
             },
             pub_date: {
-              format: 'date-time',
-              type: ['string'],
+              default: '',
+              type: ['string', 'null'],
             },
             pub_loc: {
               type: ['string', 'null'],

@@ -234,9 +234,9 @@ const FormBookMetadata = withFormik({
       author: values.metadata.author || [],
       editor: values.metadata.editor || [],
       language: values.metadata.language || 'English',
-      pub_date: moment(values.metadata.pub_date).isValid()
+      pub_date: values.metadata.pub_date
         ? moment(values.metadata.pub_date).format('YYYY-MM-DD')
-        : null,
+        : '',
       pub_loc: values.metadata.pub_loc || '',
       pub_name: values.metadata.pub_name || '',
     },

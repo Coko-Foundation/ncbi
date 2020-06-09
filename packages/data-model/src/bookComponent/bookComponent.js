@@ -71,8 +71,8 @@ class BookComponent extends BaseModel {
             alt_title: '',
             author: [],
             book_component_id: '',
-            date_created: '0000-00-00 00:00:00Z',
-            date_updated: '0000-00-00 00:00:00Z',
+            date_created: null,
+            date_updated: null,
             language: 'en',
             sub_title: '',
           },
@@ -114,12 +114,12 @@ class BookComponent extends BaseModel {
               type: ['string', 'null'],
             },
             date_created: {
-              format: 'date-time',
-              type: ['string'],
+              default: '',
+              type: ['string', 'null'],
             },
             date_updated: {
-              format: 'date-time',
-              type: ['string'],
+              default: '',
+              type: ['string', 'null'],
             },
             language: {
               type: ['string', 'en'],
