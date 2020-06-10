@@ -35,6 +35,14 @@ const Basic = ({
   }))
   const sections = [
     {
+      content: <>Preview</>,
+      key: 'Preview',
+    },
+    {
+      content: <>Assign</>,
+      key: 'Assign',
+    },
+    {
       content: (
         <BookComponentFiles
           errors={errors}
@@ -62,11 +70,15 @@ const Basic = ({
       ),
       key: 'Metadata',
     },
+    {
+      content: <>Errors</>,
+      key: 'Errors',
+    },
   ]
   return (
     <div>
       <Form onSubmit={handleSubmit}>
-        <Tabs activeKey="Metadata" sections={sections} />
+        <Tabs activeKey="Preview" sections={sections} />
       </Form>
     </div>
   )

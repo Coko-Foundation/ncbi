@@ -19,6 +19,7 @@ import { AuthorsList } from '../'
 const Wraper = styled.div`
   display: flex;
   padding: ${th('gridUnit')};
+  width: 100%;
 `
 
 const Column = styled.div`
