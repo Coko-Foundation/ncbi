@@ -8,7 +8,6 @@
 /* eslint-disable jsx-a11y/label-has-for */
 import React, { useImperativeHandle } from 'react'
 import { withFormik, Form, Field, ErrorMessage } from 'formik'
-import { memoize } from 'lodash'
 import { ErrorText, TextField } from '@pubsweet/ui'
 import styled from 'styled-components'
 import Select from 'react-select'
@@ -61,38 +60,30 @@ const ToggleTeam = ({
   />
 )
 
-const ToggleStatus = ({
-  field,
-  form: { setFieldValue, values },
-  team,
-  ...props
-}) => (
+const ToggleStatus = ({ field, form: { setFieldValue } }) => (
   <Toggle
     label="Disabled"
     labelChecked="Enabled"
     onClick={value => {
-      setFieldValue(field.name, value)
+      setFieldValue(field.name, value === true ? 'enabled' : 'disabled')
     }}
-    value={field.value}
-    {...field}
+    value={field.value === 'enabled'}
   />
 )
 
 const opt = [
-  { id: 1, value: 'true', label: 'Accepted' },
-  { id: 2, value: 'false', label: 'Rejected' },
+  { id: 1, label: 'Accepted', value: 'enabled' },
+  { id: 2, label: 'Rejected', value: 'rejected' },
 ]
-const MenuComponent = ({ field, form: { setFieldValue }, team, ...props }) => (
+const MenuComponent = ({ field, form: { setFieldValue }, team }) => (
   <Select
     options={opt}
     placeholder="Pending"
     onChange={item => {
-      setFieldValue(field.name, item.value === 'true')
+      setFieldValue(field.name, item.value)
     }}
   />
 )
-
-let initialVerified = null
 
 const Basic = ({
   submitForm,
@@ -141,31 +132,18 @@ const Basic = ({
               <ErrorMessage name="email" component={ErrorText} />
             )}
           </Column>
-          {initialVerified() ? (
+          {values.teams.status === 'enabled' ||
+          values.teams.status === 'disabled' ? (
             <Column>
               <label htmlFor="teams.status">Organization Membership</label>
               <UiField name="teams.status" component={ToggleStatus} />
 
               <label htmlFor="team">Organization Roles</label>
               {values.allTeams
-                .filter(team => team.role === 'adminOrganisation')
-                .map(item => (
-                  <UiField
-                    team={item}
-                    name={item.role}
-                    label="Admin"
-                    component={ToggleTeam}
-                    value={
-                      values.teams.assign.find(id => id === item.id) !==
-                      undefined
-                    }
-                  />
-                ))}
-              {errors.isAdmin && (
-                <ErrorMessage name="isAdmin" component={ErrorText} />
-              )}
-              {values.allTeams
-                .filter(team => team.role === 'editor')
+                .filter(
+                  team =>
+                    team.role === 'adminOrganisation' || team.role === 'editor',
+                )
                 .map(item => (
                   <UiField
                     team={item}
@@ -180,11 +158,9 @@ const Basic = ({
             </Column>
           ) : (
             <Column>
-              <label htmlFor="verified">Accept user</label>
+              <label>Accept user</label>
               <UiField name="teams.status" component={MenuComponent} />
-              {errors.email && (
-                <ErrorMessage name="verified" component={ErrorText} />
-              )}
+              {errors.email && <ErrorMessage component={ErrorText} />}
             </Column>
           )}
         </Wraper>
@@ -210,8 +186,6 @@ const UserForm = withFormik({
       })
       .map(tm => tm.id)
 
-    initialVerified = memoize(() => values.verified || false)
-
     return {
       allTeams: teams,
       email: values.email || '',
@@ -223,7 +197,6 @@ const UserForm = withFormik({
         status: values.status,
       },
       username: values.username || '',
-      verified: initialVerified,
     }
   },
 

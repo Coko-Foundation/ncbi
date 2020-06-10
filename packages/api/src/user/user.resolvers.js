@@ -75,7 +75,7 @@ const updateNcbiUser = async (_, { id, input }, ctx) => {
       let { status } = teamMember[0]
       const { status: updatedStatus } = teams
       if (updatedStatus !== undefined) {
-        status = updatedStatus ? 'enabled' : 'disabled'
+        status = updatedStatus
       }
       await Promise.all(
         teams.assign.map(
@@ -164,18 +164,33 @@ const verifyUsers = async (_, { id: users, organisationId }, ctx) => {
   return await User.query().whereIn('id', users)
 }
 
+// const rejectUsers = async (_, { id: users, organisationId }, ctx) => {
+//   const usersForDeletion = await TeamMemberFactory.rejectUsers(
+//     organisationId,
+//     users,
+//   )
+
+//   return (
+//     (await User.query().whereIn(
+//       'id',
+//       users.filter(x => !usersForDeletion.includes(x)),
+//     )) || []
+//   )
+// }
+
 const rejectUsers = async (_, { id: users, organisationId }, ctx) => {
-  const usersForDeletion = await TeamMemberFactory.rejectUsers(
-    organisationId,
+  await TeamMemberFactory.changeStatus(
+    {
+      object_id: organisationId,
+      object_type: 'Organisation',
+      role: 'user',
+    },
     users,
+    'unverified',
+    'rejected',
   )
 
-  return (
-    (await User.query().whereIn(
-      'id',
-      users.filter(x => !usersForDeletion.includes(x)),
-    )) || []
-  )
+  return await User.query().whereIn('id', users)
 }
 
 const changeStatusUser = async (
@@ -213,7 +228,7 @@ const checkAllOrganizationUsers = async (
   ctx,
 ) => {
   if (action === 'VERIFY') {
-    TeamMemberFactory.changeStatus(
+    await TeamMemberFactory.changeStatus(
       {
         object_id: organisationId,
         object_type: 'Organisation',
@@ -225,7 +240,16 @@ const checkAllOrganizationUsers = async (
     )
     return 'verify'
   } else if (action === 'REJECT') {
-    await TeamMemberFactory.rejectUsers(organisationId, [])
+    await TeamMemberFactory.changeStatus(
+      {
+        object_id: organisationId,
+        object_type: 'Organisation',
+        role: 'user',
+      },
+      [],
+      'unverified',
+      'rejected',
+    )
 
     return 'reject'
   } else if (action === 'ASSIGNTEAM') {

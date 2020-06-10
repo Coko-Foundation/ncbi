@@ -48,3 +48,10 @@ enum Actions {
   REJECT
   ASSIGNTEAM
 }
+
+enum UserStatus {
+  enabled
+  unverified
+  disabled
+  rejected
+}

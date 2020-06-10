@@ -1,3 +1,4 @@
+/* eslint-disable react/prop-types */
 import React, { useState } from 'react'
 import PropTypes from 'prop-types'
 import styled from 'styled-components'
@@ -36,6 +37,9 @@ const DropdownTitle = styled(UIButton)`
     color: ${props => props.color};
   }
   text-transform: capitalize;
+  [disabled] {
+    background-color: #f1f1f1;
+  }
 
   /* stylelint-disable-next-line order/properties-alphabetical-order */
   ${override('ui.Dropdown.Title')}
@@ -81,6 +85,7 @@ const Item = styled.li`
 const Dropdown = ({
   children,
   direction,
+  disabled = false,
   icon,
   iconPosition,
   itemsList,
@@ -109,13 +114,14 @@ const Dropdown = ({
   return (
     <StyledDropdown size={size}>
       <DropdownTitle
-        size={size}
-        variant={variant}
+        color={color}
+        data-test-id={dataTestId}
+        disabled={disabled}
         onBlur={() => setMenuIsOpen(false)}
         onClick={() => setMenuIsOpen(!menuIsOpen)}
         primary={primary}
-        data-test-id={dataTestId}
-        color={color}
+        size={size}
+        variant={variant}
       >
         <span data-testid="iconButton">
           {icon && iconPosition === 'start' && (
@@ -138,7 +144,7 @@ const Dropdown = ({
         </span>
         <ChevronIcon color={colorIcon}>{getIconDirection()}</ChevronIcon>
       </DropdownTitle>
-      <DropdownMenu menuIsOpen={menuIsOpen} direction={direction}>
+      <DropdownMenu direction={direction} menuIsOpen={menuIsOpen}>
         {itemsList.map(item => (
           <Item
             key={item.id}
@@ -147,8 +153,8 @@ const Dropdown = ({
               setMenuIsOpen(false)
             }}
             {...item.props}
-            onMouseDown={e => e.preventDefault()}
             data-test-id={item.dataTestId}
+            onMouseDown={e => e.preventDefault()}
           >
             {item.title}
           </Item>

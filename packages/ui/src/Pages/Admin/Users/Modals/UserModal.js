@@ -34,12 +34,7 @@ const StyledModal = styled(Modal)`
   transform: translate(-50%, -50%);
 `
 
-const strToBool = s => {
-  const regex = /^\s*(true|1|on)\s*$/i
-  return regex.test(s)
-}
-
-export default ({ editMode, rowData, setRowData, teams }) => {
+export default ({ editMode, rowData, setRowData, teams, organizationName }) => {
   const [modalIsOpen, setIsOpen] = useState(true)
   const modalRef = useRef(null)
   const [userForm, setFormData] = useState(rowData)
@@ -85,6 +80,7 @@ export default ({ editMode, rowData, setRowData, teams }) => {
       <StyledModal isOpen={modalIsOpen}>
         <CreateModal>
           <ModalHeader hideModal={() => closeModal()}>
+            {organizationName}:{' '}
             {editMode ? s('form.editUser') : s('form.addUser')}
           </ModalHeader>
           <ModalMenu
@@ -116,9 +112,7 @@ export default ({ editMode, rowData, setRowData, teams }) => {
                 const formData = modalRef.current.triggerSave()
                 if (formData) {
                   const { allTeams, ...savingValues } = formData
-                  savingValues.teams.status = strToBool(
-                    savingValues.teams.status,
-                  )
+
                   updateNcbiUser({
                     refetchQueries: [
                       getOperationName(query.GET_ORGANISATION_USERS),

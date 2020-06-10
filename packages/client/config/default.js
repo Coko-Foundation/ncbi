@@ -26,7 +26,7 @@ module.exports = {
     mode: path.join(__dirname, 'authsome.js'),
     teams: {
       adminOrganisation: {
-        name: 'Admin Organisation',
+        name: 'Admin',
       },
       author: {
         name: 'Author',

@@ -156,7 +156,7 @@ class TeamMemberFactory {
 
     delete searchOptions.search
     const service = new SearchService(TeamMember, searchOptions)
-    const SearchResult = await service.search([
+    const results = await service.search([
       'team_members.status',
       'users.id',
       'users.admin',
@@ -166,19 +166,6 @@ class TeamMemberFactory {
       'users.surname',
       'users.document',
     ])
-
-    const results = SearchResult.map(user => {
-      if (user.status === 'unverified') {
-        user.verified = false
-        user.status = false
-      }
-      if (user.status === 'enabled' || user.status === 'disabled') {
-        user.verified = true
-        user.status = user.status === 'enabled'
-      }
-
-      return user
-    })
 
     return { metadata: service.metadata, results }
   }

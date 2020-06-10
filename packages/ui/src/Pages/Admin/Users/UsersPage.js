@@ -81,13 +81,13 @@ const initialValues = params => ({
 
 const Search = ({ setSearchValue, searchValue }) => (
   <TextField
+    data-test-id="search"
     key="searh"
     onChange={event => {
       setSearchValue(event.target.value)
     }}
     placeholder="search"
     value={searchValue}
-    data-test-id="search"
   />
 )
 
@@ -160,24 +160,32 @@ const UsersPage = props => {
     },
     {
       cellRenderer: () => ({ cellData, rowData }) => {
-        if (!rowData.status && rowData.verified) {
+        if (cellData === 'disabled') {
           return (
             <RoundIcon background="#E76218" color="#fff" title="Disabled">
               x
             </RoundIcon>
           )
         }
-        return cellData ? (
-          <RoundIcon background="#90D006" color="#fff" title="Accepted">
-            check
-          </RoundIcon>
-        ) : (
-          <RoundIcon background="#FFB800" color="#fff" title="Pending">
-            more-horizontal
-          </RoundIcon>
-        )
+
+        if (cellData === 'enabled') {
+          return (
+            <RoundIcon background="#90D006" color="#fff" title="Accepted">
+              check
+            </RoundIcon>
+          )
+        }
+
+        if (cellData === 'unverified') {
+          return (
+            <RoundIcon background="#FFB800" color="#fff" title="Pending">
+              more-horizontal
+            </RoundIcon>
+          )
+        }
+        return null
       },
-      dataKey: 'verified',
+      dataKey: 'status',
       disableSort: true,
       label: 'Status',
       width: 500,
@@ -201,14 +209,13 @@ const UsersPage = props => {
       data.getOrganisation.users &&
       data.getOrganisation.users.results[index]
     ) {
-      const { verified, status } = data.getOrganisation.users.results[index]
+      const { status } = data.getOrganisation.users.results[index]
 
-      if (verified)
-        if (!status)
-          return {
-            color: '#616161',
-            background: 'rgb(247, 247, 247)',
-          }
+      if (status === 'disabled')
+        return {
+          color: '#616161',
+          background: 'rgb(247, 247, 247)',
+        }
     }
   }
 
@@ -233,6 +240,11 @@ const UsersPage = props => {
             toolBarProps={{
               organisationId: organization,
               teams,
+              users:
+                data &&
+                data.getOrganisation &&
+                data.getOrganisation.users &&
+                data.getOrganisation.users.results,
             }}
             tools={[UpdateTeamsBulk, UpdateUsersBulk]}
           >
@@ -270,6 +282,9 @@ const UsersPage = props => {
         {rowModal ? (
           <UsersModal
             editMode
+            organizationName={
+              data && data.getOrganisation && data.getOrganisation.name
+            }
             rowData={rowModal}
             setRowData={setRowModal}
             teams={teams}

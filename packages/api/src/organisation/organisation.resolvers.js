@@ -57,6 +57,11 @@ const getOrganisation = async (_, args, ctx) => {
     results: [],
   }
   if (input) {
+    input.filter = [
+      {
+        whereNot: ['status', 'rejected'],
+      },
+    ]
     users = await TeamMemberFactory.getOrganizationUsers(input, id)
     const teamMemberService = new TeamMemberService()
     teamMemberService.setUsers(users.results)
@@ -67,6 +72,7 @@ const getOrganisation = async (_, args, ctx) => {
       return usr
     })
   }
+
   return Object.assign(
     {},
     service.organisationModel,
