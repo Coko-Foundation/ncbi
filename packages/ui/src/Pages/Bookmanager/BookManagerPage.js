@@ -141,7 +141,10 @@ const BookManagerPage = props => {
           key="BookComponentBody"
           noDataMessage="No Book Components found"
           onRowClick={({ rowData, index, data }) => {
+            const bookComponentUrl = `/bookmanager/${bookId}/${rowData.id}`
+
             console.log(rowData, 'clicked')
+            window.location.replace(bookComponentUrl)
             setRowModal(
               Object.assign(
                 {
