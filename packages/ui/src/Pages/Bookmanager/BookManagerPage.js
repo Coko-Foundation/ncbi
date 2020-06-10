@@ -212,6 +212,21 @@ const BookManagerPage = props => {
         </Row>
         {(body || []).map((item, index) => (
           <Card
+            onRowClick={({ rowData, index, data }) => {
+            const bookComponentUrl = `/bookmanager/${bookId}/${rowData.id}`
+
+            console.log(rowData, 'clicked')
+            window.location.replace(bookComponentUrl)
+            setRowModal(
+              Object.assign(
+                {
+                  data,
+                  index,
+                },
+                rowData,
+              ),
+            )
+            }}
             createPlaceholder={(index, item) => {
               if (body.every(fr => !fr.dirty)) {
                 const cloned = Object.assign({}, item.row, {

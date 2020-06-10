@@ -82,6 +82,13 @@ module.exports = {
     tokenExpiresIn: '360 days',
     uploads: 'uploads',
     secret: 'secret-string',
+    db: {
+      database: 'ncbi_dev',
+      host: 'localhost',
+      password: 'secretpassword',
+      port: 5400,
+      user: 'dev',
+    },
   },
   validations: path.join(__dirname, 'validations'),
 }
