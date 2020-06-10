@@ -3,6 +3,8 @@
 /* eslint-disable prettier/prettier */
 /* eslint-disable react/prop-types */
 import React, { useEffect, useState } from 'react'
+// eslint-disable-next-line import/no-extraneous-dependencies
+import { useHistory } from 'react-router'
 import styled from 'styled-components'
 import { useQuery } from '@apollo/react-hooks'
 import { Accordion } from '@pubsweet/ui'
@@ -64,7 +66,7 @@ const BookManagerPage = props => {
   })
 
   const setPageMenu = useMenu()
-
+  let history = useHistory()
   useEffect(() => {
     if (data && data.getBook) {
       setPageMenu({
@@ -142,27 +144,25 @@ const BookManagerPage = props => {
           noDataMessage="No Book Components found"
           onRowClick={({ rowData, index, data }) => {
             const bookComponentUrl = `/bookmanager/${bookId}/${rowData.id}`
-
-            console.log(rowData, 'clicked')
-            window.location.replace(bookComponentUrl)
-            setRowModal(
-              Object.assign(
-                {
-                  data,
-                  index,
-                },
-                rowData,
-              ),
-            )
+            history.push(bookComponentUrl)
+            // setRowModal(
+            //   Object.assign(
+            //     {
+            //       data,
+            //       index,
+            //     },
+            //     rowData,
+            //   ),
+            // )
           }}
           rowHeight="80"
         />
       </Accordion>
       <Line />
       <Accordion label="Back">to do</Accordion>
-      {rowModal ? (
+      {/* {rowModal ? (
         <BookComponent editMode rowData={rowModal} setRowData={setRowModal} />
-      ) : null}
+      ) : null} */}
     </Root>
   )
 }
