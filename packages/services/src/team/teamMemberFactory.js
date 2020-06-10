@@ -36,7 +36,7 @@ class TeamMemberFactory {
 
     const filter = [
       { whereIn: ['team_id', teamIds] },
-      { whereNot: ['status', 'unverified'] },
+      { where: ['status', 'enabled'] },
     ]
 
     const having = {
