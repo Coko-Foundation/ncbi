@@ -46,7 +46,7 @@
     "orgsRelated": "Organization may be related to other data",
     "usersStatusChange": "Only pending requests to join the organization can be accepted or rejected",
     "succesUpdateUser": " User $name modified succesfully",
-    "assignRolesWarning": "Accept or enable the user's organization membership before assigning roles."
+    "assignRolesWarning": "Only active users can be assigned roles."
   },
   "confirm": {
     "deleteOrgs": "Are you sure you want to delete organizations?",

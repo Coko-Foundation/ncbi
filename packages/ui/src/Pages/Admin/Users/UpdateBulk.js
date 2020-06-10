@@ -13,8 +13,14 @@ import {
 } from '../../../components'
 import ConstantsContext from '../../../../../client/app/constantsContext'
 
-export default ({ organisationId, selectedRows = [], setSelectedRows }) => {
+export default ({
+  organisationId,
+  selectedRows = [],
+  setSelectedRows,
+  users,
+}) => {
   const [modalIsOpen, setIsOpen] = useState(false)
+  const { s } = useContext(ConstantsContext)
   const [userQuery, setQuery] = useState('verify')
 
   const [verify] = useMutation(query.VERIFY_USER)
@@ -39,13 +45,17 @@ export default ({ organisationId, selectedRows = [], setSelectedRows }) => {
       },
     },
   ]
-  const { s } = useContext(ConstantsContext)
+
+  const disabled = users
+    .filter(usr => selectedRows.includes(usr.id))
+    .every(sel => sel.status === 'enabled' || sel.status === 'disabled')
 
   return (
     <>
       <Dropdown
         dataTestId="bulk-update-accept"
         direction="up"
+        disabled={selectedRows.length > 0 ? disabled : false}
         itemsList={options}
         primary
         size="small"

@@ -149,6 +149,7 @@ const Basic = ({
                     team={item}
                     name={item.role}
                     component={ToggleTeam}
+                    disabled={values.teams.status === 'disabled'}
                     value={
                       values.teams.assign.find(id => id === item.id) !==
                       undefined
