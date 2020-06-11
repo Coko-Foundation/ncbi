@@ -12,9 +12,16 @@ const activeTab = css`
 `
 const Tabs = css`
   border-bottom: 1px solid ${th('colorPrimary')};
-  background: red;
+
   ${cokoTheme.cssOverrides.ui.Tabs};
 `
+const TabContainer = css`
+  border-left: none;
+  border: 5px solid grey;
+
+  ${cokoTheme.cssOverrides.ui.TabContainer};
+`
+
 const Tab = css`
   border-left: none;
   border: none;
@@ -23,7 +30,6 @@ const Tab = css`
   color: ${th('colorText')};
   cursor: pointer;
   transition: all 0.1s ease-in;
-
   /* stylelint-disable-next-line order/properties-alphabetical-order, order/order */
   ${props => props.active && activeTab}
 
@@ -50,6 +56,7 @@ const edits = {
       Button,
       Tabs,
       Tab,
+      TabContainer,
       Menu: {
         Options,
       },

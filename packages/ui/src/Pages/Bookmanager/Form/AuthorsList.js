@@ -37,7 +37,7 @@ const RowItemCounter = styled.div`
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  width: 2%;
+  width: 1%;
   height: 36px;
   align-items: center;
 `
@@ -105,7 +105,7 @@ const TextFieldComponent = ({ field, form, ...props }) => (
 const AuthorsList = ({ values, errors, type, key }) => {
   let name = 'metadata.author'
   let formName = 'Author'
-  let arrayValues = values.metadata.author
+  let arrayValues = values.metadata.author || []
 
   if (type === 'editor') {
     values.metadata.editor.length < 1
@@ -113,7 +113,7 @@ const AuthorsList = ({ values, errors, type, key }) => {
       : null
     name = 'metadata.editor'
     formName = 'Editor'
-    arrayValues = values.metadata.editor
+    arrayValues = values.metadata.editor || []
   } else {
     values.metadata.author.length < 1
       ? values.metadata.author.push({ surname: '' })

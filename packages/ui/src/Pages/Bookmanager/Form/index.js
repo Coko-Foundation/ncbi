@@ -6,6 +6,6 @@ export { default as AuthorsList } from './AuthorsList'
 export { default as MetadataTabs } from './MetadataTabs'
 
 // BOOK COMPONENT
-export { default as FormBookComponent } from './BookComponent/FormBookComponent'
+export { default as BookComponentTabs } from './BookComponent/BookComponentTabs'
 export { default as BookComponentMetadata } from './BookComponent/Metadata'
 export { default as BookComponentFiles } from './BookComponent/Files'
