@@ -1,9 +1,10 @@
+/* eslint-disable no-unused-vars */
 /* eslint-disable sort-keys */
 /* eslint-disable jsx-a11y/label-has-for */
 /* eslint-disable no-unused-expressions */
 /* eslint-disable react/prop-types */
 import React from 'react'
-import { Form, Field, ErrorMessage } from 'formik'
+import { Formik, Field, ErrorMessage } from 'formik'
 import {
   ErrorText,
   TextField as uiTextField,
@@ -14,6 +15,7 @@ import 'react-datepicker/dist/react-datepicker.css'
 import { th } from '@pubsweet/ui-toolkit'
 import moment from 'moment'
 import styled from 'styled-components'
+import { ActionBar, Button } from '../../../../components'
 import { AuthorsList } from '../'
 
 const Wraper = styled.div`
@@ -21,7 +23,9 @@ const Wraper = styled.div`
   padding: ${th('gridUnit')};
   width: 100%;
 `
-
+const FormRoot = styled.div`
+  margin-left: calc(${th('gridUnit')}* 2);
+`
 const Column = styled.div`
   width: 50%;
   padding-right: calc(${th('gridUnit')} * 5);
@@ -85,135 +89,188 @@ const TextAreaFieldComponent = ({ field, form, ...props }) => (
   <TextArea {...field} {...props} />
 )
 
-const FormBookComponentMetadata = ({
-  setValidationAction,
-  submitForm,
-  handleSubmit,
-  setFieldValue,
-  errors,
-  editForm,
-  editMode,
-  values,
-  validateForm,
-  ...props
-}) => (
-  <div>
-    <Form onSubmit={handleSubmit}>
-      <Wraper>
-        <Column>
-          <InputWrapper>
-            <label htmlFor="title">Title *</label>
-            <UiField
-              component={TextFieldComponent}
-              name="title"
-              readonly={editMode}
+const FormBookComponentMetadata = ({ values }) => (
+  <>
+    <Formik
+      initialValues={values}
+      // eslint-disable-next-line no-shadow
+      onSubmit={async values => {
+        // updateBookComponent({
+        //   variables: { id: rowData.id, input: formData },
+        // })
+        await new Promise(resolve => setTimeout(resolve, 500))
+        alert(JSON.stringify(values, null, 2))
+      }}
+    >
+      {props => {
+        const {
+          // eslint-disable-next-line no-shadow
+          values,
+          touched,
+          errors,
+          dirty,
+          isSubmitting,
+          handleChange,
+          handleBlur,
+          handleSubmit,
+          handleReset,
+          setFieldValue,
+        } = props
+
+        !values.metadata ? (values.metadata = {}) : null
+        !values.metadata.author ? (values.metadata.author = []) : null
+        return (
+          <form onSubmit={handleSubmit}>
+            <FormRoot>
+              <Wraper>
+                <Column>
+                  <InputWrapper>
+                    <label htmlFor="title">Title *</label>
+                    <UiField component={TextFieldComponent} name="title" />
+                  </InputWrapper>
+                  <ErrorMessage component={ErrorText} name="title" />
+
+                  <InputWrapper>
+                    <label htmlFor="Id">ID </label>
+                    <UiField
+                      component={TextFieldComponent}
+                      name="metadata.book_component_id"
+                    />
+                  </InputWrapper>
+                  <ErrorMessage
+                    component={ErrorText}
+                    name="metadata.book_component_id"
+                  />
+
+                  <InputWrapper>
+                    <label htmlFor="sub_title">Subtitle </label>
+                    <UiField
+                      component={TextFieldComponent}
+                      name="metadata.sub_title"
+                    />
+                  </InputWrapper>
+                  <ErrorMessage
+                    component={ErrorText}
+                    name="metadata.sub_title"
+                  />
+
+                  <InputWrapper>
+                    <label htmlFor="alt_title">Alternative title </label>
+                    <UiField
+                      component={TextFieldComponent}
+                      name="metadata.alt_title"
+                    />
+                  </InputWrapper>
+                  <ErrorMessage
+                    component={ErrorText}
+                    name="metadata.alt_title"
+                  />
+
+                  <InputWrapper>
+                    <label htmlFor="date_created">Date created</label>
+                    <StyledWrapper>
+                      <DatePicker
+                        name="metadata.date_created"
+                        onChange={date => {
+                          setFieldValue(
+                            'metadata.date_created',
+                            moment(date).format('YYYY-MM-DD'),
+                          )
+                        }}
+                        placeholderText="YYYY-MM-DD"
+                        showMonthDropdown
+                        showYearDropdown
+                        todayButton="Today"
+                        value={values.metadata.date_created}
+                      />
+                    </StyledWrapper>
+                  </InputWrapper>
+                  <ErrorMessage
+                    component={ErrorText}
+                    name="metadata.date_created"
+                  />
+                </Column>
+                <Column>
+                  <InputWrapper>
+                    <label htmlFor="date_updated">Date updated</label>
+                    <StyledWrapper>
+                      <DatePicker
+                        name="metadata.date_updated"
+                        onChange={date => {
+                          setFieldValue(
+                            'metadata.date_updated',
+                            moment(date).format('YYYY-MM-DD'),
+                          )
+                        }}
+                        placeholderText="YYYY-MM-DD"
+                        showMonthDropdown
+                        showYearDropdown
+                        todayButton="Today"
+                        value={values.metadata.date_updated}
+                      />
+                    </StyledWrapper>
+                  </InputWrapper>
+                  <ErrorMessage
+                    component={ErrorText}
+                    name="metadata.date_updated"
+                  />
+
+                  <InputWrapper>
+                    <label htmlFor="language">Language </label>
+                    <UiField
+                      component={TextFieldComponent}
+                      name="metadata.language"
+                    />
+                  </InputWrapper>
+                  <ErrorMessage
+                    component={ErrorText}
+                    name="metadata.language"
+                  />
+
+                  <InputWrapper>
+                    <label htmlFor="abstract">Abstract</label>
+                    <TextAreaFieldWrapper>
+                      <TextAreaField
+                        component={TextAreaFieldComponent}
+                        name="abstract"
+                      />
+                    </TextAreaFieldWrapper>
+                  </InputWrapper>
+                  <ErrorMessage component={ErrorText} name="abstract" />
+                </Column>
+              </Wraper>
+
+              <strong> Authors</strong>
+              <AuthorsList errors={errors} values={values} />
+            </FormRoot>
+            <ActionBar
+              items={
+                <Button
+                  data-test-id="save-book-component-metadata"
+                  onClick={async () => {
+                    // const formData = await modalRef.current.triggerSave()
+                    // if (formData) {
+                    //   // eslint-disable-next-line camelcase
+                    //   updateBookComponent({
+                    //     variables: { id: rowData.id, input: formData },
+                    //   })
+                    // ()
+                    // }
+                  }}
+                  primary
+                  size="small"
+                  type="submit"
+                >
+                  Save
+                </Button>
+              }
+              position="fixed"
             />
-          </InputWrapper>
-          <ErrorMessage component={ErrorText} name="title" />
-
-          <InputWrapper>
-            <label htmlFor="Id">ID </label>
-            <UiField
-              component={TextFieldComponent}
-              name="metadata.book_component_id"
-              readonly={editMode}
-            />
-          </InputWrapper>
-          <ErrorMessage
-            component={ErrorText}
-            name="metadata.book_component_id"
-          />
-
-          <InputWrapper>
-            <label htmlFor="sub_title">Subtitle </label>
-            <UiField
-              component={TextFieldComponent}
-              name="metadata.sub_title"
-              readonly={editMode}
-            />
-          </InputWrapper>
-          <ErrorMessage component={ErrorText} name="metadata.sub_title" />
-
-          <InputWrapper>
-            <label htmlFor="alt_title">Alternative title </label>
-            <UiField
-              component={TextFieldComponent}
-              name="metadata.alt_title"
-              readonly={editMode}
-            />
-          </InputWrapper>
-          <ErrorMessage component={ErrorText} name="metadata.alt_title" />
-
-          <InputWrapper>
-            <label htmlFor="date_created">Date created</label>
-            <StyledWrapper>
-              <DatePicker
-                name="metadata.date_created"
-                onChange={date => {
-                  setFieldValue(
-                    'metadata.date_created',
-                    moment(date).format('YYYY-MM-DD'),
-                  )
-                }}
-                placeholderText="YYYY-MM-DD"
-                showMonthDropdown
-                showYearDropdown
-                todayButton="Today"
-                value={values.metadata.date_created}
-              />
-            </StyledWrapper>
-          </InputWrapper>
-          <ErrorMessage component={ErrorText} name="metadata.date_created" />
-        </Column>
-        <Column>
-          <InputWrapper>
-            <label htmlFor="date_updated">Date updated</label>
-            <StyledWrapper>
-              <DatePicker
-                name="metadata.date_updated"
-                onChange={date => {
-                  setFieldValue(
-                    'metadata.date_updated',
-                    moment(date).format('YYYY-MM-DD'),
-                  )
-                }}
-                placeholderText="YYYY-MM-DD"
-                showMonthDropdown
-                showYearDropdown
-                todayButton="Today"
-                value={values.metadata.date_updated}
-              />
-            </StyledWrapper>
-          </InputWrapper>
-          <ErrorMessage component={ErrorText} name="metadata.date_updated" />
-
-          <InputWrapper>
-            <label htmlFor="language">Language </label>
-            <UiField
-              component={TextFieldComponent}
-              name="metadata.language"
-              readonly={editMode}
-            />
-          </InputWrapper>
-          <ErrorMessage component={ErrorText} name="metadata.language" />
-
-          <InputWrapper>
-            <label htmlFor="abstract">Abstract</label>
-            <TextAreaFieldWrapper>
-              <TextAreaField
-                component={TextAreaFieldComponent}
-                name="abstract"
-                readonly={editMode}
-              />
-            </TextAreaFieldWrapper>
-          </InputWrapper>
-          <ErrorMessage component={ErrorText} name="abstract" />
-        </Column>
-      </Wraper>
-      <strong> Authors</strong>
-      <AuthorsList errors={errors} values={values} />{' '}
-    </Form>
-  </div>
+          </form>
+        )
+      }}
+    </Formik>
+  </>
 )
 
 export default FormBookComponentMetadata

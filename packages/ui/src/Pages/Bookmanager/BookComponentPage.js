@@ -12,13 +12,11 @@ import useMenu from '../../common/useMenu'
 import { ActionBar } from '../../components'
 import { BookMetadata, BookSettings, BookTeams, BookUpload } from './Modals'
 
-import { FormBookComponent } from '../Bookmanager/Form'
+import { BookComponentTabs } from '../Bookmanager/Form'
 
 const Root = styled.div`
   display: flex;
   flex-direction: row;
-  margin-left: 20px;
-  margin-right: 20px;
   height: 100%;
 `
 
@@ -94,9 +92,8 @@ const BookComponentPage = props => {
       })
     }
   }, [data])
-  const modalRef = useRef(null)
+  // const modalRef = useRef(null)
   const rowData = { id: 'testid', metadata: { id: 123 } }
-  const [updateBookComponent] = useMutation(query.UPDATE_BOOK_COMPONENT)
 
   return (
     <>
@@ -125,30 +122,9 @@ const BookComponentPage = props => {
       </PageMenu>
       <Root>
         <>
-          <FormBookComponent formikFormRef={modalRef} values={rowData} />
+          <BookComponentTabs values={rowData} />
         </>
       </Root>
-      <ActionBar
-        position="fixed"
-        items={
-          <Button
-            data-test-id="save-book-metadata"
-            onClick={async () => {
-              const formData = await modalRef.current.triggerSave()
-              if (formData) {
-                // eslint-disable-next-line camelcase
-                updateBookComponent({
-                  variables: { id: rowData.id, input: formData },
-                })
-                // ()
-              }
-            }}
-            primary
-          >
-            Save
-          </Button>
-        }
-      />
     </>
   )
 }
