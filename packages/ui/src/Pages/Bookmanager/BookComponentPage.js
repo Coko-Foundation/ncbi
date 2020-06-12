@@ -96,10 +96,10 @@ const BookComponentPage = props => {
       })
     }
   }, [data])
-  // const modalRef = useRef(null)
 
   return (
     <>
+      {/* todo: will refactor this when we make it with next and previus book component */}
       <PageMenu>
         <Part align="left">
           {prev ? (
@@ -112,7 +112,9 @@ const BookComponentPage = props => {
           )}
         </Part>
         <Part align="center">
-          {bookComponent && bookComponent.getBookComponent.title}
+          <strong>
+            {bookComponent && bookComponent.getBookComponent.title}
+          </strong>
         </Part>
         <Part align="right">
           {next ? (
@@ -126,11 +128,9 @@ const BookComponentPage = props => {
         </Part>
       </PageMenu>
       <Root>
-        <>
-          <BookComponentTabs
-            values={bookComponent && bookComponent.getBookComponent}
-          />
-        </>
+        <BookComponentTabs
+          values={bookComponent && bookComponent.getBookComponent}
+        />
       </Root>
     </>
   )

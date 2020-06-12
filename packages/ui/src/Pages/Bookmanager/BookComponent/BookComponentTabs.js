@@ -4,7 +4,7 @@ import React from 'react'
 import styled from 'styled-components'
 import 'react-datepicker/dist/react-datepicker.css'
 import { Tabs } from '@pubsweet/ui'
-import { BookComponentMetadata, Files } from './'
+import { BookComponentMetadata, Files } from './index'
 
 const TabContainer = styled.div`
   width: 100%;

@@ -15,9 +15,9 @@ import {
   ModalFooter,
   ModalHeader,
   ProgressBar,
-} from '../../../components'
+} from '../../../../components'
 
-import query from '../graphql'
+import query from '../../graphql'
 
 Modal.setAppElement('#root')
 Modal.defaultStyles.overlay.backgroundColor = 'rgba(0,0,0,0.8)'

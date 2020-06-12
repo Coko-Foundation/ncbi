@@ -16,10 +16,10 @@ import {
   ModalFooter,
   ModalHeader,
   TableWithToolbar,
-} from '../../../components'
+} from '../../../../components'
 import { FormBookTeam } from '../Form'
 
-import query from '../graphql'
+import query from '../../graphql'
 
 Modal.setAppElement('#root')
 Modal.defaultStyles.overlay.backgroundColor = 'rgba(0,0,0,0.8)'

@@ -21,7 +21,7 @@ import moment from 'moment'
 import styled from 'styled-components'
 import query from '../graphql'
 import { ActionBar, Button, Notification } from '../../../components'
-import { AuthorsList } from '../'
+import { AuthorsList } from '../Book/Form'
 import ConstantsContext from '../../../../../client/app/constantsContext'
 
 const Wraper = styled.div`
