@@ -129,9 +129,7 @@ const AuthorsList = ({ values, errors, type, key }) => {
           <>
             <ButtonNew
               icon="add"
-              onClick={() =>
-                arrayHelpers.unshift({ givenName: '', surname: '' })
-              }
+              onClick={() => arrayHelpers.push({ givenName: '', surname: '' })}
               primary
               size="small"
             >
