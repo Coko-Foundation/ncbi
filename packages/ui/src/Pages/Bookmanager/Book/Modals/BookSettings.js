@@ -1,4 +1,3 @@
-/* eslint-disable camelcase */
 /* eslint-disable no-debugger */
 /* eslint-disable prettier/prettier */
 /* eslint-disable react/prop-types */
@@ -13,10 +12,10 @@ import {
   ModalBody,
   ModalFooter,
   ModalHeader,
-} from '../../../components'
-import { FormBookComponent } from '../Form'
+} from '../../../../components'
+import { FormBookSettings } from '../Form'
 
-import query from '../graphql'
+import query from '../../graphql'
 
 Modal.setAppElement('#root')
 Modal.defaultStyles.overlay.backgroundColor = 'rgba(0,0,0,0.8)'
@@ -24,13 +23,29 @@ const BookTitle = styled.span`
   color: ${darken('colorPrimary', 0.5)};
   font-family: ${th('fontInterface')};
 `
-
 const Root = styled.div`
   font-family: ${th('fontInterface')};
 `
+const NewButton = styled(Button)`
+  color: ${th('colorPrimary')};
+  border: ${th('borderWidth')} ${th('borderStyle')} ${th('colorPrimary')};
+  border-radius: ${th('borderRadius')};
+
+  background: white;
+  margin: 0;
+  padding-top: 0;
+  padding-bottom: 0;
+  height: 35px;
+
+  &:hover {
+    background: transparent;
+  }
+  &:focus {
+    background: transparent;
+  }
+`
 
 const StyledModal = styled(Modal)`
-  width: 90%;
   > div {
     width: 100%;
   }
@@ -40,27 +55,32 @@ const StyledModal = styled(Modal)`
   left: 50%;
   -webkit-transform: translate(-50%, -50%);
   transform: translate(-50%, -50%);
+  width: 90%;
 `
 
-export default ({ editMode, rowData, setRowData }) => {
-  const [modalIsOpen, setIsOpen] = useState(true)
+export default ({ refetchData, book }) => {
+  const [modalIsOpen, setIsOpen] = useState(false)
   const modalRef = useRef(null)
-
-  const closeModal = () => {
-    setRowData(null)
-    setIsOpen(false)
-  }
-
-  const [updateBookComponent] = useMutation(query.UPDATE_BOOK_COMPONENT)
+  const [updateBookMetadata] = useMutation(query.UPDATE_BOOK)
   return (
     <Root>
+      <NewButton
+        dataTestId="book-metadata"
+        onClick={e => {
+          setIsOpen(true)
+        }}
+        primary
+        size="small"
+      >
+        Settings
+      </NewButton>
       <StyledModal isOpen={modalIsOpen}>
         <CreateModal width="90%">
-          <ModalHeader hideModal={() => closeModal()}>
-            <BookTitle>{rowData.title}</BookTitle>
+          <ModalHeader hideModal={() => setIsOpen(false)}>
+            Settings: <BookTitle>{book.title}</BookTitle>
           </ModalHeader>
           <ModalBody>
-            <FormBookComponent formikFormRef={modalRef} values={rowData} />
+            <FormBookSettings formikFormRef={modalRef} values={book} />
           </ModalBody>
           <ModalFooter>
             <Button
@@ -68,11 +88,11 @@ export default ({ editMode, rowData, setRowData }) => {
               onClick={async () => {
                 const formData = await modalRef.current.triggerSave()
                 if (formData) {
-                  // eslint-disable-next-line camelcase
-                  updateBookComponent({
-                    variables: { id: rowData.id, input: formData },
+                  updateBookMetadata({
+                    variables: { id: book.id, input: formData },
                   })
-                  closeModal()
+                  setIsOpen(false)
+                  Object.assign(book.settings, formData.settings)
                 }
               }}
               primary
@@ -82,7 +102,7 @@ export default ({ editMode, rowData, setRowData }) => {
 
             <Button
               data-test-id="cancel-book-metadata"
-              onClick={() => closeModal()}
+              onClick={() => setIsOpen(false)}
             >
               Cancel
             </Button>

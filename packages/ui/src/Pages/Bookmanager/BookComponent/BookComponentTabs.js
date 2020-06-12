@@ -1,15 +1,10 @@
-/* eslint-disable react/prop-types */
 /* eslint-disable sort-keys */
-/* eslint-disable jsx-a11y/label-has-for */
-/* eslint-disable no-unused-expressions */
-import React, { useImperativeHandle } from 'react'
-import { withFormik, Form } from 'formik'
-import moment from 'moment'
+/* eslint-disable react/prop-types */
+import React from 'react'
 import styled from 'styled-components'
 import 'react-datepicker/dist/react-datepicker.css'
-import { isEmpty } from 'lodash'
 import { Tabs } from '@pubsweet/ui'
-import { BookComponentMetadata, BookComponentFiles } from '..'
+import { BookComponentMetadata, Files } from './'
 
 const TabContainer = styled.div`
   width: 100%;
@@ -18,34 +13,45 @@ const TabContainer = styled.div`
 const BookComponentTabs = ({ values }) => {
   const sections = [
     {
-      content: <TabContainer>Preview</TabContainer>,
       key: 'Preview',
-    },
-    {
-      content: <TabContainer>Assign</TabContainer>,
-      key: 'Assign',
-    },
-    {
       content: (
         <TabContainer>
-          <BookComponentFiles values={values} />
+          <iframe
+            height="700"
+            src="https://www.ncbi.nlm.nih.gov/gtr/tests/530224/indication/"
+            title="prev"
+            width="100%"
+          />
+          ,
         </TabContainer>
       ),
-      key: 'Files',
     },
     {
+      key: 'Assign',
+      content: <TabContainer>Assign</TabContainer>,
+    },
+    {
+      key: 'Files',
+      content: (
+        <TabContainer>
+          <Files values={values} />
+        </TabContainer>
+      ),
+    },
+    {
+      key: 'Metadata',
       content: (
         <TabContainer>
           <BookComponentMetadata values={values} />
         </TabContainer>
       ),
-      key: 'Metadata',
     },
     {
-      content: <TabContainer>Errors</TabContainer>,
       key: 'Errors',
+      content: <TabContainer>Errors</TabContainer>,
     },
   ]
+
   return (
     <TabContainer>
       <Tabs activeKey="Preview" sections={sections} values={values} />

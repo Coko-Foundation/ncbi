@@ -13,7 +13,7 @@ import { ErrorText } from '@pubsweet/ui'
 import { th } from '@pubsweet/ui-toolkit'
 import { CellMeasurerCache } from 'react-virtualized'
 import RolesInput from './RolesInput'
-import { TableLocalData } from '../../../../components/Datatable'
+import { TableLocalData } from '../../../../../components/Datatable'
 
 //#region Styles
 const Root = styled.div`

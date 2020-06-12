@@ -2,7 +2,7 @@
 /* eslint-disable no-debugger */
 /* eslint-disable prettier/prettier */
 /* eslint-disable react/prop-types */
-import React, { useEffect, useState } from 'react'
+import React, { useEffect } from 'react'
 // eslint-disable-next-line import/no-extraneous-dependencies
 import { useHistory } from 'react-router'
 import styled from 'styled-components'
@@ -11,11 +11,12 @@ import { Accordion } from '@pubsweet/ui'
 import { th, lighten } from '@pubsweet/ui-toolkit'
 import query from './graphql'
 import useMenu from './../../common/useMenu'
-import BookMetadata from './Modals/BookMetadata'
-import BookSettings from './Modals/BookSettings'
-import BookTeams from './Modals/BookTeams'
-import BookUpload from './Modals/BookUpload'
-import BookComponent from './Modals/BookComponent'
+import {
+  BookMetadata,
+  BookSettings,
+  BookTeams,
+  BookUpload,
+} from './Book/Modals'
 import { TableLocalData } from '../../components/Datatable'
 
 const Root = styled.div`
@@ -47,8 +48,6 @@ const CenterSpan = styled.span`
 
 const BookManagerPage = props => {
   const { bookId } = props.match.params
-
-  const [rowModal, setRowModal] = useState()
 
   const { data } = useQuery(query.GET_BOOK_USERS, {
     variables: {
@@ -145,24 +144,12 @@ const BookManagerPage = props => {
           onRowClick={({ rowData, index, data }) => {
             const bookComponentUrl = `/bookmanager/${bookId}/${rowData.id}`
             history.push(bookComponentUrl)
-            // setRowModal(
-            //   Object.assign(
-            //     {
-            //       data,
-            //       index,
-            //     },
-            //     rowData,
-            //   ),
-            // )
           }}
           rowHeight="80"
         />
       </Accordion>
       <Line />
       <Accordion label="Back">to do</Accordion>
-      {/* {rowModal ? (
-        <BookComponent editMode rowData={rowModal} setRowData={setRowModal} />
-      ) : null} */}
     </Root>
   )
 }

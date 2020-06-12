@@ -9,10 +9,14 @@ import { Icon, Link } from '@pubsweet/ui'
 import { th } from '@pubsweet/ui-toolkit'
 import query from './graphql'
 import useMenu from '../../common/useMenu'
-// import { ActionBar } from '../../components'
-import { BookMetadata, BookSettings, BookTeams, BookUpload } from './Modals'
+import {
+  BookMetadata,
+  BookSettings,
+  BookTeams,
+  BookUpload,
+} from './Book/Modals'
 
-import { BookComponentTabs } from '../Bookmanager/Form'
+import { BookComponentTabs } from './BookComponent'
 
 const Root = styled.div`
   display: flex;
@@ -69,8 +73,6 @@ const BookComponentPage = props => {
   const { data: bookComponent } = useQuery(query.GET_BOOK_COMPONENT, {
     variables: { id: bookComponentId },
   })
-
-  console.log('bookComponent', bookComponent && bookComponent.getBookComponent)
 
   const setPageMenu = useMenu()
   const bookurl = `/bookmanager/${bookId}`

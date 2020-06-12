@@ -260,11 +260,13 @@ const GET_BOOK_COMPONENTS = gql`
 const GET_BOOK_COMPONENT = gql`
   query getBookComponent($id: ID!) {
     getBookComponent(id: $id) {
+      id
       title
       updated
       created
       isPublished
       abstract
+
       metadata {
         author {
           affiliation

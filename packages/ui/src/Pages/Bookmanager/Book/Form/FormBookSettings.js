@@ -9,7 +9,7 @@ import { th, lighten } from '@pubsweet/ui-toolkit'
 import { isEmpty } from 'lodash'
 import styled from 'styled-components'
 import Select from 'react-select'
-import { Toggle } from '../../../components'
+import { Toggle } from '../../../../components'
 
 const Wraper = styled.div`
   display: flex;

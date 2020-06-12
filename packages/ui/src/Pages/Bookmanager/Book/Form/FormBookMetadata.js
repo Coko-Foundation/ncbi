@@ -17,7 +17,7 @@ import { th } from '@pubsweet/ui-toolkit'
 import { isEmpty } from 'lodash'
 import moment from 'moment'
 import styled from 'styled-components'
-import { MetadataTabs } from './'
+import { MetadataTabs } from '.'
 
 const Wraper = styled.div`
   display: flex;

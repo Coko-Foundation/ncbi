@@ -37,8 +37,8 @@ const ActionBar = ({ items, pushRightAfter, position }) => (
 
 ActionBar.propTypes = {
   items: PropTypes.arrayOf(object),
-  pushRightAfter: PropTypes.number,
   position: PropTypes.string,
+  pushRightAfter: PropTypes.number,
 }
 
 ActionBar.defaultProps = {
