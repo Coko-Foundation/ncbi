@@ -58,6 +58,7 @@ type ResultProgress {
 
 extend type Query {
   getBookComponents(bookId: ID!): [BookComponent!]
+  getBookComponent(id: ID!): BookComponent!
 }
 
 extend type Mutation {

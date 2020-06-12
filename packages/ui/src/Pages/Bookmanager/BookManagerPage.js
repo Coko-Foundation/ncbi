@@ -111,7 +111,7 @@ const BookManagerPage = props => {
   })
 
   const setPageMenu = useMenu()
-  let history = useHistory()
+  const history = useHistory()
   useEffect(() => {
     if (data && data.getBook) {
       setPageMenu({

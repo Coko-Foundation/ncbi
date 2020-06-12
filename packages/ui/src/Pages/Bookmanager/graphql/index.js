@@ -257,6 +257,34 @@ const GET_BOOK_COMPONENTS = gql`
     }
   }
 `
+const GET_BOOK_COMPONENT = gql`
+  query getBookComponent($id: ID!) {
+    getBookComponent(id: $id) {
+      title
+      updated
+      created
+      isPublished
+      abstract
+      metadata {
+        author {
+          affiliation
+          degrees
+          email
+          givenName
+          role
+          suffix
+          surname
+        }
+        book_component_id
+        language
+        alt_title
+        sub_title
+        date_created
+        date_updated
+      }
+    }
+  }
+`
 
 const UPLOAD_PROGRESS = gql`
   subscription uploadConvertFileProgress {
@@ -308,6 +336,7 @@ export default {
   CHECKALL_BOOK,
   GET_BOOK_TEAMS,
   GET_BOOK_COMPONENTS,
+  GET_BOOK_COMPONENT,
   UPDATE_BOOK_TEAM,
   UPLOAD_CONVERT_FILE,
   UPLOAD_PROGRESS,
