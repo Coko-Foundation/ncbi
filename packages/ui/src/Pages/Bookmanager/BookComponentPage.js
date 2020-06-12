@@ -95,7 +95,6 @@ const BookComponentPage = props => {
     }
   }, [data])
   // const modalRef = useRef(null)
-  const rowData = { id: 'testid', metadata: { id: 123 } }
 
   return (
     <>
@@ -110,7 +109,9 @@ const BookComponentPage = props => {
             ''
           )}
         </Part>
-        <Part align="center">book component title {bookComponentId}</Part>
+        <Part align="center">
+          {bookComponent && bookComponent.getBookComponent.title}
+        </Part>
         <Part align="right">
           {next ? (
             <Right onClick={next}>
@@ -124,7 +125,9 @@ const BookComponentPage = props => {
       </PageMenu>
       <Root>
         <>
-          <BookComponentTabs values={rowData} />
+          <BookComponentTabs
+            values={bookComponent && bookComponent.getBookComponent}
+          />
         </>
       </Root>
     </>

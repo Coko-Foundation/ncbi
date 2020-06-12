@@ -19,11 +19,9 @@ const getBookComponents = async (_, { bookId }, ctx) => {
   const bookComponent = await BookComponent.query().where({ bookId })
   return bookComponent
 }
-const getBookComponent = async (_, args, ctx) => {
-  const { id } = args
-  const bookComponent = await BookComponent.query().where({ id })
-  // console.log('--->bookComponent--->', bookComponent)
-  return { ...bookComponent }
+const getBookComponent = async (_, { id }, ctx) => {
+  // eslint-disable-next-line no-return-await
+  return await BookComponent.query().findOne({ id })
 }
 
 const uploadConvertFiles = async (_, { files, id: bookId }, context) => {
