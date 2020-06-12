@@ -2,14 +2,14 @@
 /* eslint-disable no-debugger */
 /* eslint-disable prettier/prettier */
 /* eslint-disable react/prop-types */
-import React, { useEffect, useRef } from 'react'
+import React, { useEffect } from 'react'
 import styled from 'styled-components'
-import { useQuery, useMutation } from '@apollo/react-hooks'
-import { Icon, Link, Button } from '@pubsweet/ui'
+import { useQuery } from '@apollo/react-hooks'
+import { Icon, Link } from '@pubsweet/ui'
 import { th } from '@pubsweet/ui-toolkit'
 import query from './graphql'
 import useMenu from '../../common/useMenu'
-import { ActionBar } from '../../components'
+// import { ActionBar } from '../../components'
 import { BookMetadata, BookSettings, BookTeams, BookUpload } from './Modals'
 
 import { BookComponentTabs } from '../Bookmanager/Form'
@@ -66,9 +66,11 @@ const BookComponentPage = props => {
     },
   })
 
-  // const { data: bookComponents } = useQuery(query.GET_BOOK_COMPONENTS, {
-  //   variables: { bookId },
-  // })
+  const { data: bookComponent } = useQuery(query.GET_BOOK_COMPONENT, {
+    variables: { id: bookComponentId },
+  })
+
+  console.log('bookComponent', bookComponent && bookComponent.getBookComponent)
 
   const setPageMenu = useMenu()
   const bookurl = `/bookmanager/${bookId}`
