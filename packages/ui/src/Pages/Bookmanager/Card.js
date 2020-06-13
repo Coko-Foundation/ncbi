@@ -67,7 +67,7 @@ export default ({
   createPlaceholder,
   key,
   row,
-  ...props
+  onRowClick,
 }) => {
   const ref = useRef(null)
   const [, drop] = useDrop({
@@ -129,7 +129,7 @@ export default ({
   drag(drop(ref))
 
   return (
-    <CardStyled opacity={opacity} ref={preview}>
+    <CardStyled onClick={onRowClick} opacity={opacity} ref={preview}>
       <GrabIcon ref={ref}>
         <svg height="24" margin="auto" viewbox="0 0 24 24" width="24">
           <path d="M20 9H4v2h16V9zM4 15h16v-2H4v2z" />

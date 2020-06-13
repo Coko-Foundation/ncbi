@@ -3,7 +3,7 @@
 /* eslint-disable no-debugger */
 /* eslint-disable prettier/prettier */
 /* eslint-disable react/prop-types */
-import React, { useEffect } from 'react'
+import React, { useEffect, useState } from 'react'
 // eslint-disable-next-line import/no-extraneous-dependencies
 import { useHistory } from 'react-router'
 import styled from 'styled-components'
@@ -17,21 +17,12 @@ import { chunk } from 'lodash'
 import Card from './Card'
 import query from './graphql'
 import useMenu from './../../common/useMenu'
-<<<<<<< HEAD
-import BookMetadata from './Modals/BookMetadata'
-import BookSettings from './Modals/BookSettings'
-import BookTeams from './Modals/BookTeams'
-import BookUpload from './Modals/BookUpload'
-import BookComponent from './Modals/BookComponent'
-=======
 import {
   BookMetadata,
   BookSettings,
   BookTeams,
   BookUpload,
 } from './Book/Modals'
-import { TableLocalData } from '../../components/Datatable'
->>>>>>> refactor(client): book manager file structure
 
 const Root = styled.div`
   display: flex;
@@ -203,6 +194,10 @@ const BookManagerPage = props => {
                 setBody(bodyArray)
               }
             }}
+            onRowClick={() => {
+              const bookComponentUrl = `/bookmanager/${bookId}/${item.id}`
+              history.push(bookComponentUrl)
+            }}
             row={item}
           />
         ))}
@@ -222,10 +217,6 @@ const BookManagerPage = props => {
         </Row>
         {(body || []).map((item, index) => (
           <Card
-            onRowClick={({ rowData, index, data }) => {
-            const bookComponentUrl = `/bookmanager/${bookId}/${rowData.id}`
-            history.push(bookComponentUrl)
-            }}
             createPlaceholder={(index, item) => {
               if (body.every(fr => !fr.dirty)) {
                 const cloned = Object.assign({}, item.row, {
@@ -266,6 +257,10 @@ const BookManagerPage = props => {
                 frontArray.splice(indexElem, 1)
                 setFront(frontArray)
               }
+            }}
+            onRowClick={() => {
+              const bookComponentUrl = `/bookmanager/${bookId}/${item.id}`
+              history.push(bookComponentUrl)
             }}
             row={item}
           >
