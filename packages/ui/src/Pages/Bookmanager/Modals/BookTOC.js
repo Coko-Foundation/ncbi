@@ -33,6 +33,7 @@ const Title = styled(H5)`
 const Chapter = styled.div`
   font-family: ${props => props.theme.fontReading};
   margin-left: ${props => props.theme.gridUnit};
+  margin-bottom: 8px;
 `
 const ChapterTitle = styled.div`
   margin-left: ${props => props.theme.gridUnit};
@@ -139,7 +140,7 @@ export default ({ book, bookComponents }) => {
                   </ChapterDate>
                   <div>
                     {author
-                      ? item.metadata.author.map(auth => `${auth.surname}, `)
+                      ? item.metadata.author.map(auth => `${auth.surname} `)
                       : ''}
                   </div>
                 </Chapter>
