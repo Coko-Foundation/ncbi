@@ -45,17 +45,17 @@ const ChapterTitle = styled.div`
 
 const ChapterDate = styled.div`
   margin-left: calc(${th('gridUnit')}* 2);
-  font-size: 14px;
+  font-size: 16px;
 `
 const AltTitle = styled.div`
   color: ${darken('colorPrimary', 0.5)};
   margin-left: calc(${th('gridUnit')}* 2);
-  font-size: 16px;
+  font-size: 18px;
   text-transform: capitalize;
 `
 const Authors = styled.div`
   margin-left: calc(${th('gridUnit')}* 2);
-  font-size: 16px;
+  font-size: 18px;
   text-transform: capitalize;
 `
 
@@ -84,8 +84,6 @@ const StyledModal = styled(Modal)`
 
 export default ({ book, bookComponents }) => {
   const [modalIsOpen, setIsOpen] = useState(false)
-  // const modalRef = useRef(null)
-  console.log(bookComponents)
 
   const {
     alt_title,
@@ -131,18 +129,7 @@ export default ({ book, bookComponents }) => {
                       ? `Subtitle: ${item.metadata.sub_title}`
                       : ''}
                   </AltTitle>
-                  <ChapterDate>
-                    {date_created
-                      ? `Created: ${moment(item.metadata.date_created).format(
-                          'LL',
-                        )}; `
-                      : ' '}
-                    {date_updated
-                      ? ` Updated: ${moment(item.metadata.date_updated).format(
-                          'LL',
-                        )}`
-                      : ' '}
-                  </ChapterDate>
+
                   <Authors>
                     {author
                       ? item.metadata.author
@@ -153,6 +140,18 @@ export default ({ book, bookComponents }) => {
                           .join(', ')
                       : ''}
                   </Authors>
+                  <ChapterDate>
+                    {date_created
+                      ? `Created: ${moment(item.metadata.date_created).format(
+                          'LL',
+                        )}; `
+                      : ' '}
+                    {date_updated
+                      ? ` Last Update: ${moment(
+                          item.metadata.date_updated,
+                        ).format('LL')}`
+                      : ' '}
+                  </ChapterDate>
                 </Chapter>
               ))}
           </ModalBody>
