@@ -20,12 +20,19 @@ import BookSettings from './Modals/BookSettings'
 import BookTeams from './Modals/BookTeams'
 import BookUpload from './Modals/BookUpload'
 import BookComponent from './Modals/BookComponent'
+import BookTOC from './Modals/BookTOC'
 
 const Root = styled.div`
   display: flex;
   flex-direction: column;
   margin-left: 20px;
   margin-right: 20px;
+`
+const Header = styled.div`
+  display: flex;
+  flex-direction: row;
+  align-content: space-between;
+  justify-content: space-between;
 `
 const Title = styled.div`
   color: ${th('colorText')};
@@ -137,7 +144,14 @@ const BookManagerPage = props => {
 
   return (
     <Root>
-      <Title>{data && data.getBook && data.getBook.title}</Title>
+      <Header>
+        <Title>{data && data.getBook && data.getBook.title}</Title>
+        <BookTOC
+          book={data && data.getBook}
+          bookComponents={bookComponents && bookComponents.getBookComponents}
+        />
+      </Header>
+
       <Accordion label="Front" startExpanded>
         <Row height="40px">
           <ColumnTitle className="header">TITLE</ColumnTitle>
