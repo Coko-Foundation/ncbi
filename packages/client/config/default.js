@@ -65,6 +65,13 @@ module.exports = {
     'login-redirect': '/',
   },
   'pubsweet-server': {
+    db: {
+      database: 'ncbi_dev',
+      host: 'localhost',
+      password: 'secretpassword',
+      port: 5432,
+      user: 'dev',
+    },
     port: 3000,
     baseUrl: deferConfig(
       cfg => `${cfg['pubsweet-server'].host}:${cfg['pubsweet-server'].port}`,

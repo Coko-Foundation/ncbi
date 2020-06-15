@@ -136,6 +136,7 @@ const Table = ({
   dataTable,
   rowHeight = 80,
   headerHeight = 80,
+  rowRenderer,
 }) => {
   const deferredMeasurementCache = new CellMeasurerCache({
     fixedWidth: true,
@@ -181,6 +182,7 @@ const Table = ({
                     ? deferredMeasurementCache.rowHeight
                     : rowHeight
                 }
+                rowRenderer={rowRenderer}
                 width={width - 2}
               >
                 {columns.map(column => {
