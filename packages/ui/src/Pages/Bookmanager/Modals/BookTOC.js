@@ -53,6 +53,11 @@ const AltTitle = styled.div`
   font-size: 16px;
   text-transform: capitalize;
 `
+const Authors = styled.div`
+  margin-left: calc(${th('gridUnit')}* 2);
+  font-size: 16px;
+  text-transform: capitalize;
+`
 
 const Root = styled.div`
   font-family: ${th('fontInterface')};
@@ -138,11 +143,16 @@ export default ({ book, bookComponents }) => {
                         )}`
                       : ' '}
                   </ChapterDate>
-                  <div>
+                  <Authors>
                     {author
-                      ? item.metadata.author.map(auth => `${auth.surname} `)
+                      ? item.metadata.author
+                          .map(
+                            auth =>
+                              `${auth.givenName || ''} ${auth.surname || ''}`,
+                          )
+                          .join(', ')
                       : ''}
-                  </div>
+                  </Authors>
                 </Chapter>
               ))}
           </ModalBody>
