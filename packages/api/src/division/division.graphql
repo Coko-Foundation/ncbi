@@ -1,0 +1,8 @@
+type Division {
+  id: ID!
+  created: DateTime
+  updated: DateTime
+  bookId: ID!
+  bookComponents: [BookComponent!]
+  label: String
+}

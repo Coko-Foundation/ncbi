@@ -3,7 +3,7 @@ type Book {
   abstract: String
   updated: DateTime
   #collections: [Collections!]
-  #divisions: [Division]!
+  divisions: [Division]!
   files: [File!]
   organisation: Organisation
   teams: [Team]
@@ -134,6 +134,7 @@ type BookOutput {
 extend type Query {
   getBook(id: ID!, input: SearchModelInput): Book!
   getBooks(input: SearchModelInput): BookOutput!
+  getBookDivisions(bookId: ID!): [Division!]
 }
 
 extend type Mutation {

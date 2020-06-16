@@ -30,13 +30,49 @@ class StreamService {
   static async fileToDatabase(file, options) {
     const { stream, fileSize, filename } = file
 
-    const source = await new Promise((resolve, reject) => {
+    await new Promise((resolve, reject) => {
       const fileTransform = new FileTransform({
         finish: async data => {
+          const fileModelSource = new File({
+            category: 'source',
+            fileSize,
+            name: filename,
+            source: data,
+          })
+          const fileSourceSaved = await fileModelSource.save()
+
+          const convertedFiles = File.convertedFiles().map(f =>
+            f.replace(/\.[^/.]+$/, ''),
+          )
+          const fileModelConverted = new File({
+            category: 'converted',
+            fileSize: convertedFiles.find(
+              f => f === filename.replace(/\.[^/.]+$/, ''),
+            )
+              ? File.readConvertedFile(
+                  `${filename.replace(/\.[^/.]+$/, '')}.xml`,
+                ).fileSize
+              : 1,
+            name: `${filename.replace(/\.[^/.]+$/, '')}.xml`,
+            source: convertedFiles.find(
+              f => f === filename.replace(/\.[^/.]+$/, ''),
+            )
+              ? File.readConvertedFile(
+                  `${filename.replace(/\.[^/.]+$/, '')}.xml`,
+                ).file
+              : data,
+          })
+          const fileConvertedSaved = await fileModelConverted.save()
           if (options.finish) {
-            options.finish(data)
+            options.finish({
+              converted: fileConvertedSaved,
+              source: fileSourceSaved,
+            })
           }
-          resolve(data)
+          resolve({
+            converted: fileConvertedSaved,
+            source: fileSourceSaved,
+          })
         },
       })
 
@@ -55,10 +91,6 @@ class StreamService {
       })
       readable.setTransformStream(fileTransform)
     })
-
-    const fileModel = new File({ fileSize, name: filename, source })
-    const fileSaved = await fileModel.save()
-    return fileSaved
   }
 
   static bufferToStream(sentData) {

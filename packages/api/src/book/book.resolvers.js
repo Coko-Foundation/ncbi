@@ -125,8 +125,15 @@ const updateBookTeamMembers = async (_, { input }, ctx) =>
     }),
   )
 
+const getBookDivisions = async (_, { bookId }, ctx) => {}
+
 module.exports = {
   Book: {
+    async divisions(book, _, ctx) {
+      const service = await BookService.getBook({ id: book.id })
+      const divisions = await service.getBookComponentsByDivision()
+      return divisions
+    },
     async organisation(book, _, ctx) {
       return await ctx.connectors.Organisation.fetchOne(
         book.organisationId,
@@ -143,6 +150,7 @@ module.exports = {
   },
   Query: {
     getBook,
+    getBookDivisions,
     getBooks,
   },
 }
