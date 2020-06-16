@@ -33,7 +33,7 @@ type BookComponentVersion {
   componentType: String!
   metadata: MetadataBookComponent
   bookComponentId: ID!
-  files: [File]
+  files: [FileVersion]
 }
 
 type MetadataBookComponent {

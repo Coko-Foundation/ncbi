@@ -54,7 +54,7 @@ const BookComponentTabs = ({ values }) => {
 
   return (
     <TabContainer>
-      <Tabs activeKey="Preview" sections={sections} values={values} />
+      <Tabs activeKey="Files" sections={sections} values={values} />
     </TabContainer>
   )
 }
