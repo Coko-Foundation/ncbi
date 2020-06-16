@@ -17,6 +17,5 @@ create table book_component (
   is_published boolean default false,
   title text,
   files jsonb,
-  archived boolean default false,
   metadata jsonb
 );

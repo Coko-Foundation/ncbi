@@ -2,11 +2,10 @@
 /* eslint-disable react/prop-types */
 import React, { useRef } from 'react'
 import styled from 'styled-components'
-import { th } from '@pubsweet/ui-toolkit'
 import { useDrag, useDrop } from 'react-dnd'
 
 const ItemTypes = {
-  CARD: 'card',
+  BOOK_COMPONENT: 'bookComponent',
 }
 
 const GrabIcon = styled.div`
@@ -15,10 +14,13 @@ const GrabIcon = styled.div`
   align-items: center;
   justify-content: center;
   padding-left: 1rem;
+  :hover {
+    cursor: grab;
+  }
 }
 `
 
-const CardStyled = styled.div`
+const BookComponentStyled = styled.div`
   background-color: white;
   border: 1px dashed gray;
   cursor: move;
@@ -65,13 +67,13 @@ export default ({
   group,
   moveItem,
   createPlaceholder,
-  key,
   row,
   onRowClick,
+  endDrop,
 }) => {
   const ref = useRef(null)
   const [, drop] = useDrop({
-    accept: ItemTypes.CARD,
+    accept: ItemTypes.BOOK_COMPONENT,
     drop(item, monitor) {
       moveItem(index, item)
     },
@@ -123,13 +125,25 @@ export default ({
     collect: monitor => ({
       isDragging: monitor.isDragging(),
     }),
-    item: { group, index, row, type: ItemTypes.CARD },
+    end: (dropResult, monitor) => {
+      const item = monitor.getItem()
+      const didDrop = monitor.didDrop()
+
+      endDrop(item, didDrop)
+    },
+    item: {
+      group,
+      index,
+      originalPlace: { group, id: index },
+      row,
+      type: ItemTypes.BOOK_COMPONENT,
+    },
   })
   const opacity = isDragging ? 0 : 1
   drag(drop(ref))
 
   return (
-    <CardStyled onClick={onRowClick} opacity={opacity} ref={preview}>
+    <BookComponentStyled onClick={onRowClick} opacity={opacity} ref={preview}>
       <GrabIcon ref={ref}>
         <svg height="24" margin="auto" viewbox="0 0 24 24" width="24">
           <path d="M20 9H4v2h16V9zM4 15h16v-2H4v2z" />
@@ -138,7 +152,7 @@ export default ({
       <ColumnTitle>{row.title}</ColumnTitle>
       <Column>
         {' '}
-        <CenterSpan>1</CenterSpan>
+        <CenterSpan>{row.versionName}</CenterSpan>
       </Column>
       <Column width="150px">
         <CenterSpan>-</CenterSpan>
@@ -147,6 +161,6 @@ export default ({
         <CenterSpan>Previewing</CenterSpan>
       </Column>
       <Column width="200px">{row.updated}</Column>
-    </CardStyled>
+    </BookComponentStyled>
   )
 }

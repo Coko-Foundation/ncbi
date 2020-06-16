@@ -5,6 +5,7 @@
 import React, { useState, useEffect } from 'react'
 import { useMutation, useSubscription } from '@apollo/react-hooks'
 import isEmpty from 'lodash/isEmpty'
+import cloneDeep from 'lodash/cloneDeep'
 import styled from 'styled-components'
 import Modal from 'react-modal'
 import { Button, Icon } from '@pubsweet/ui'
@@ -127,7 +128,6 @@ const FixedUploadConvertLoader = styled.div`
 
 export default ({ book }) => {
   const [modalIsOpen, setIsOpen] = useState(false)
-  // const modalRef = useRef(null)
   const [uploadBookComponent] = useMutation(query.UPLOAD_CONVERT_FILE)
   const { data } = useSubscription(query.UPLOAD_PROGRESS)
 
@@ -326,22 +326,42 @@ export default ({ book }) => {
                 uploadBookComponent({
                   update: (store, { data: { uploadConvertFiles } }) => {
                     // Read the data from our cache for this query.
-                    const { getBookComponents } = store.readQuery({
-                      query: query.GET_BOOK_COMPONENTS,
-                      variables: { bookId: book.id },
+
+                    const data = cloneDeep(
+                      store.readQuery({
+                        query: query.GET_BOOK_USERS,
+                        variables: {
+                          id: book.id,
+                          input: {
+                            skip: 0,
+                            sort: { direction: 'asc', field: ['username'] },
+                            take: 10,
+                          },
+                        },
+                      }),
+                    )
+
+                    data.getBook.divisions = data.getBook.divisions.map(div => {
+                      ;(uploadConvertFiles || []).forEach(uploadConvertFile => {
+                        if (div.id === uploadConvertFile.divisionId) {
+                          div.bookComponents.push(uploadConvertFile)
+                        }
+                      })
+                      return div
                     })
 
-                    // Add our comment from the mutation to the end.
-                    const bookComponents = {
-                      getBookComponents: [
-                        ...getBookComponents.concat(uploadConvertFiles || []),
-                      ],
-                    }
                     // Write our data back to the cache.
                     store.writeQuery({
-                      data: bookComponents,
-                      query: query.GET_BOOK_COMPONENTS,
-                      variables: { bookId: book.id },
+                      data,
+                      query: query.GET_BOOK_USERS,
+                      variables: {
+                        id: book.id,
+                        input: {
+                          skip: 0,
+                          sort: { direction: 'asc', field: ['username'] },
+                          take: 10,
+                        },
+                      },
                     })
                   },
                   variables: {

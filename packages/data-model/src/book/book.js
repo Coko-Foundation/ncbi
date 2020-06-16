@@ -250,6 +250,10 @@ class Book extends BaseModel {
   getOrganisation() {
     return this.$query().joinEager('organisation')
   }
+
+  getDivisions() {
+    return this.$query().joinEager('divisions')
+  }
 }
 
 module.exports = Book

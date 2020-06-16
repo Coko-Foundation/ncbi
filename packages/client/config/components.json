@@ -3,6 +3,7 @@
   "@pubsweet/model-user",
   "ncbi-data-model/src/book",
   "ncbi-data-model/src/bookComponent",
+  "ncbi-data-model/src/bookComponentVersion",
   "ncbi-data-model/src/division",
   "ncbi-data-model/src/file",
   "ncbi-data-model/src/organisation",
