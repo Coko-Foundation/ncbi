@@ -24,6 +24,11 @@ const FileUpload = styled.span`
   border: 1px solid #eee;
   padding: calc(${th('gridUnit')}*2);
 `
+const StyledTableLocalData = styled(TableLocalData)`
+  .ReactVirtualized__Table__rowColumn {
+    color: #eee !important;
+  }
+`
 
 const OutlineButton = styled(Button)`
   color: ${th('colorPrimary')};
@@ -108,7 +113,7 @@ const Files = ({ values }) => {
   const fileUploadAction = () => {
     inputReference.current.click()
   }
-  console.log(values)
+
   const saveFileVersion = () => {
     uploadBookComponentVersion({
       // update: (store, { data: { uploadConvertFiles } }) => {},
@@ -179,13 +184,14 @@ const Files = ({ values }) => {
             )}
           </Formik>
 
-          <TableLocalData
+          <StyledTableLocalData
             columns={columns}
             dataTable={(values && values.files) || []}
             headerHeight="50"
             key="book-component-files"
             noDataMessage="No files available"
-            rowHeight="50"
+            rowHeight="40"
+            highlightFirstRow
           />
         </AccordionWraper>
       </Accordion>

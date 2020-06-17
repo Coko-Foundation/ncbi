@@ -128,9 +128,11 @@ const BookComponentPage = props => {
         </Part>
       </PageMenu>
       <Root>
-        <BookComponentTabs
-          values={bookComponent && bookComponent.getBookComponent}
-        />
+        {bookComponent ? (
+          <BookComponentTabs
+            values={bookComponent && bookComponent.getBookComponent}
+          />
+        ) : null}
       </Root>
     </>
   )

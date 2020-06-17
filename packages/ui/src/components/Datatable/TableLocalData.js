@@ -95,6 +95,13 @@ const TableContainer = styled.div`
   .ReactVirtualized__Table__rowColumn {
     border-left: none;
   }
+  .ReactVirtualized__Grid__innerScrollContainer {
+    .ReactVirtualized__Table__row {
+      &:nth-child(1) {
+        font-weight: ${props => (props.highlightFirstRow ? 'bold' : '')};
+      }
+    }
+  }
 
   .noCells {
     position: absolute;
@@ -137,6 +144,7 @@ const Table = ({
   rowHeight = 80,
   headerHeight = 80,
   rowRenderer,
+  highlightFirstRow,
 }) => {
   const deferredMeasurementCache = new CellMeasurerCache({
     fixedWidth: true,
@@ -153,7 +161,7 @@ const Table = ({
       <TableWrapper>
         <AutoSizer>
           {({ width, height }) => (
-            <TableContainer>
+            <TableContainer highlightFirstRow={highlightFirstRow}>
               <Tablet
                 headerHeight={headerHeight}
                 height={height}
