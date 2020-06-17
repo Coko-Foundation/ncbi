@@ -1,3 +1,4 @@
+/* eslint-disable no-return-await */
 /* eslint-disable no-underscore-dangle */
 const FileTransform = require('./fileTransform')
 const ReadableStream = require('./readableStream')
@@ -30,7 +31,7 @@ class StreamService {
   static async fileToDatabase(file, options) {
     const { stream, fileSize, filename } = file
 
-    await new Promise((resolve, reject) => {
+    return await new Promise((resolve, reject) => {
       const fileTransform = new FileTransform({
         finish: async data => {
           const fileModelSource = new File({
