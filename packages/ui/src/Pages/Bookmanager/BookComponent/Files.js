@@ -2,7 +2,7 @@
 /* eslint-disable jsx-a11y/label-has-for */
 /* eslint-disable no-unused-expressions */
 /* eslint-disable react/prop-types */
-import React, { useState } from 'react'
+import React, { useState, useEffect } from 'react'
 import { Formik } from 'formik'
 // import cloneDeep from 'lodash/cloneDeep'
 import { useMutation, useSubscription } from '@apollo/react-hooks'
@@ -10,6 +10,7 @@ import { Accordion, Button } from '@pubsweet/ui'
 import { th, lighten } from '@pubsweet/ui-toolkit'
 import 'react-datepicker/dist/react-datepicker.css'
 import styled from 'styled-components'
+import { ProgressBar } from './../../../components'
 import { TableLocalData } from './../../../components/Datatable'
 import query from '../graphql'
 
@@ -54,7 +55,7 @@ const AccordionWraper = styled.div`
   flex-direction: column;
 `
 
-const Files = ({ values, bookId }) => {
+const Files = ({ values }) => {
   const columns = [
     {
       cellRenderer: () => ({ cellData }) => (
@@ -93,7 +94,7 @@ const Files = ({ values, bookId }) => {
       width: 350,
     },
     {
-      cellRenderer: () => ({ cellData }) => <>Preview</>,
+      cellRenderer: () => ({ cellData }) => <>Previewing</>,
       dataKey: 'status',
       disableSort: true,
       width: 450,
@@ -102,16 +103,13 @@ const Files = ({ values, bookId }) => {
   ]
   const inputReference = React.createRef()
   const [fileVersion, setFileVersion] = useState({})
-  // console.log('Book Component Save', bookId, values)
-  const [uploadBookComponentVersion, { error }] = useMutation(
-    query.UPLOAD_FILE_VERSION,
-  )
-  // const { data } = useSubscription(query.UPLOAD_PROGRESS)
+  const [uploadBookComponentVersion] = useMutation(query.UPLOAD_FILE_VERSION)
+  const { data } = useSubscription(query.UPLOAD_PROGRESS)
   const fileUploadAction = () => {
     inputReference.current.click()
   }
+  console.log(values)
   const saveFileVersion = () => {
-    console.log(fileVersion)
     uploadBookComponentVersion({
       // update: (store, { data: { uploadConvertFiles } }) => {},
       variables: {
@@ -123,48 +121,44 @@ const Files = ({ values, bookId }) => {
       },
     })
   }
+  let currentStatus = !data ? false : data.uploadConvertFileProgress
+  useEffect(() => {
+    if (data && data.uploadConvertFileProgress) {
+      currentStatus.progress === 100 ? (currentStatus = {}) : null
+    }
+  }, [data])
 
   const fileUploadInputChange = e => {
     setFileVersion(
       Object.assign(e.target.files[0], { progress: 0, status: null }),
     )
   }
-
   return (
     <Wraper>
       <Accordion label="Book Component" startExpanded>
         <AccordionWraper>
-          <Formik
-            initialValues={values}
-            onSubmit={async values => {
-              uploadBookComponentVersion({
-                update: (store, { data: { uploadConvertFiles } }) => {},
-                variables: {
-                  files: {
-                    data: fileVersion,
-                    fileSize: fileVersion.size,
-                  },
-                  id: values.id,
-                },
-              })
-              // const notification = {
-              //   message: error
-              //     ? s('notifications.errorUpdateMetadata')
-              //     : s('notifications.succesUpdateMetadata'),
-              //   type: error ? 'danger' : 'success',
-              // }
-              // Notification(notification)
-            }}
-          >
+          <Formik initialValues={values}>
             {props => (
               <>
                 <Button onClick={fileUploadAction} primary size="small">
                   Upload file version
                 </Button>
-                {fileVersion && fileVersion.name ? (
+                {fileVersion &&
+                fileVersion.name &&
+                currentStatus.percentage !== 100 ? (
                   <FileUpload>
+                    {currentStatus.percentage ? (
+                      <ProgressBar
+                        circleOneStroke="#d9edfe"
+                        circleTwoStroke="#0B65CB"
+                        progress={fileVersion.percentage}
+                        size={30}
+                        strokeWidth={8}
+                      />
+                    ) : null}
+
                     {fileVersion.name}
-                    <OutlineButton primary onClick={() => saveFileVersion()}>
+                    <OutlineButton onClick={() => saveFileVersion()} primary>
                       Save
                     </OutlineButton>
                     <OutlineButton onClick={() => setFileVersion({})} primary>
@@ -175,6 +169,7 @@ const Files = ({ values, bookId }) => {
                   ''
                 )}
                 <input
+                  accept=".doc,.docx,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
                   onChange={fileUploadInputChange}
                   ref={inputReference}
                   style={{ opacity: 0 }}
@@ -183,16 +178,15 @@ const Files = ({ values, bookId }) => {
               </>
             )}
           </Formik>
-          {values ? (
-            <TableLocalData
-              columns={columns}
-              dataTable={values && values.files}
-              headerHeight="50"
-              key="book-component-files"
-              noDataMessage="No files available"
-              rowHeight="50"
-            />
-          ) : null}
+
+          <TableLocalData
+            columns={columns}
+            dataTable={(values && values.files) || []}
+            headerHeight="50"
+            key="book-component-files"
+            noDataMessage="No files available"
+            rowHeight="50"
+          />
         </AccordionWraper>
       </Accordion>
       <Line />

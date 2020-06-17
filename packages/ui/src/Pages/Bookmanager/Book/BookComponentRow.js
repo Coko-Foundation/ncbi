@@ -17,17 +17,13 @@ const GrabIcon = styled.div`
   :hover {
     cursor: grab;
   }
-}
 `
-
 const BookComponentStyled = styled.div`
   background-color: white;
-  border: 1px dashed gray;
   cursor: move;
   display: flex;
-  height: 60px;
-  margin-bottom: 0.5rem;
-  /* padding: 0.5rem 1rem; */
+  height: 50px;
+  border-bottom: 1px solid #eee;
   opacity: ${props => props.opacity};
 
   :hover {
@@ -44,7 +40,6 @@ const Column = styled.div`
   text-align: left;
   padding: 0 0.5em;
   margin: 0px;
-}
 `
 
 const CenterSpan = styled.span`
@@ -59,7 +54,6 @@ const ColumnTitle = styled.div`
   text-align: left;
   padding: 0 0.5em;
   margin: 0px;
-}
 `
 
 export default ({

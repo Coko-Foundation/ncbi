@@ -130,7 +130,6 @@ const BookComponentPage = props => {
       <Root>
         <BookComponentTabs
           values={bookComponent && bookComponent.getBookComponent}
-          bookId={bookId}
         />
       </Root>
     </>

@@ -120,6 +120,7 @@ const FixedUploadConvertLoader = styled.div`
   right: 2%;
   padding: 10px;
   border: 1px solid #0b65cb;
+  background: #fff;
   > svg,
   > span {
     margin-right: 5px;

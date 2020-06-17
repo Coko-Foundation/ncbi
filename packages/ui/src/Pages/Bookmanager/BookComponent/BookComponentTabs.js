@@ -10,7 +10,7 @@ const TabContainer = styled.div`
   width: 100%;
 `
 
-const BookComponentTabs = ({ values, bookId }) => {
+const BookComponentTabs = ({ values }) => {
   const sections = [
     {
       key: 'Preview',
@@ -34,7 +34,7 @@ const BookComponentTabs = ({ values, bookId }) => {
       key: 'Files',
       content: (
         <TabContainer>
-          <Files values={values} bookId={bookId} />
+          <Files values={values} />
         </TabContainer>
       ),
     },
