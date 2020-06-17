@@ -4,12 +4,14 @@
 /* eslint-disable react/prop-types */
 import React, { useState } from 'react'
 import { Formik } from 'formik'
-
+// import cloneDeep from 'lodash/cloneDeep'
+import { useMutation, useSubscription } from '@apollo/react-hooks'
 import { Accordion, Button } from '@pubsweet/ui'
 import { th, lighten } from '@pubsweet/ui-toolkit'
 import 'react-datepicker/dist/react-datepicker.css'
 import styled from 'styled-components'
 import { TableLocalData } from './../../../components/Datatable'
+import query from '../graphql'
 
 const Line = styled.div`
   height: 1px;
@@ -52,7 +54,7 @@ const AccordionWraper = styled.div`
   flex-direction: column;
 `
 
-const Files = ({ values }) => {
+const Files = ({ values, bookId }) => {
   const columns = [
     {
       cellRenderer: () => ({ cellData }) => (
@@ -99,35 +101,33 @@ const Files = ({ values }) => {
     },
   ]
   const inputReference = React.createRef()
-
   const [fileVersion, setFileVersion] = useState({})
-
+  // console.log('Book Component Save', bookId, values)
+  const [uploadBookComponentVersion, { error }] = useMutation(
+    query.UPLOAD_FILE_VERSION,
+  )
+  // const { data } = useSubscription(query.UPLOAD_PROGRESS)
   const fileUploadAction = () => {
     inputReference.current.click()
   }
   const saveFileVersion = () => {
-    // inputReference.current.click()
+    console.log(fileVersion)
+    uploadBookComponentVersion({
+      // update: (store, { data: { uploadConvertFiles } }) => {},
+      variables: {
+        file: Object.assign({
+          fileSize: fileVersion.size,
+          data: fileVersion,
+        }),
+        id: values.id,
+      },
+    })
   }
-  const fileUploadInputChange = e => {
-    // eslint-disable-next-line no-console
-    console.log(e.target.files[0])
-    setFileVersion(e.target.files[0])
-    // const filesArray = []
-    // const { files } = e.target
-    // // eslint-disable-next-line no-plusplus
-    // for (let i = 0; i < files.length; i++) {
-    //   filesArray.push(
-    //     Object.assign(files[i], { progress: 0, status: null }),
-    //   )
-    // }
-    // const original = new Set(fileList.map(d => d.name))
-    // const merged = [
-    //   ...filesArray.filter(d => !original.has(d.name)),
-    //   ...fileList,
-    // ]
 
-    // setFileList(merged)
-    // setDragging(false)
+  const fileUploadInputChange = e => {
+    setFileVersion(
+      Object.assign(e.target.files[0], { progress: 0, status: null }),
+    )
   }
 
   return (
@@ -136,12 +136,17 @@ const Files = ({ values }) => {
         <AccordionWraper>
           <Formik
             initialValues={values}
-            // eslint-disable-next-line no-shadow
             onSubmit={async values => {
-              console.log('Book Component', values)
-              // const saveData = await updateBookComponent({
-              //   variables: { id: bookCompId, input: values },
-              // })
+              uploadBookComponentVersion({
+                update: (store, { data: { uploadConvertFiles } }) => {},
+                variables: {
+                  files: {
+                    data: fileVersion,
+                    fileSize: fileVersion.size,
+                  },
+                  id: values.id,
+                },
+              })
               // const notification = {
               //   message: error
               //     ? s('notifications.errorUpdateMetadata')
@@ -159,7 +164,7 @@ const Files = ({ values }) => {
                 {fileVersion && fileVersion.name ? (
                   <FileUpload>
                     {fileVersion.name}
-                    <OutlineButton primary onClick={() => saveFileVersion}>
+                    <OutlineButton primary onClick={() => saveFileVersion()}>
                       Save
                     </OutlineButton>
                     <OutlineButton onClick={() => setFileVersion({})} primary>
