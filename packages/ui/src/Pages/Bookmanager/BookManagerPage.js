@@ -6,12 +6,12 @@
 /* eslint-disable react/prop-types */
 import React, { useEffect, useState } from 'react'
 import styled from 'styled-components'
-import { useQuery } from '@apollo/react-hooks'
+import { useQuery, useMutation } from '@apollo/react-hooks'
 import { Accordion } from '@pubsweet/ui'
 import { th, lighten } from '@pubsweet/ui-toolkit'
 import { DndProvider } from 'react-dnd'
 import { HTML5Backend } from 'react-dnd-html5-backend'
-import { groupBy } from 'lodash'
+import { groupBy, cloneDeep } from 'lodash'
 
 import BookComponentRow from './Book/BookComponentRow'
 import query from './graphql'
@@ -112,7 +112,6 @@ const BookManagerPage = ({
     div.state = useState([])
     return div
   })
-
   const { data, loading } = useQuery(query.GET_BOOK_USERS, {
     variables: {
       id: bookId,
@@ -123,6 +122,10 @@ const BookManagerPage = ({
       },
     },
   })
+
+  const [updateBookComponentOrder] = useMutation(
+    query.UPDATE_BOOK_COMPONENT_ORDER,
+  )
 
   const setPageMenu = useMenu()
   useEffect(() => {
@@ -141,7 +144,7 @@ const BookManagerPage = ({
       })
       let bookComponents = []
       Divisions.map(div => {
-        data.getBook.divisions.forEach(division => {
+        cloneDeep(data.getBook.divisions).forEach(division => {
           if (div.value === division.label) {
             div.id = division.id
             bookComponents = bookComponents.concat(division.bookComponents)
@@ -181,21 +184,39 @@ const BookManagerPage = ({
             </Row>
             {sectionData.map((item, index) => {
               count += 1
+
               return (
                 <BookComponentRow
+                  bookComponentsOrder={bookComponentsOrder}
                   createPlaceholder={(index, item) => {
                     const newArray = [...bookComponentsOrder]
                     if (section.value !== item.group) {
                       newArray[item.index].divisionId = section.id
                     }
+
                     arrayMove(newArray, item.index, index)
-                    setOrder(newArray)
+                    setOrder([...newArray])
                   }}
-                  endDrop={(itm, isDropped) => {}}
+                  endDrop={(itm, isDropped) => {
+                    const divisionsWitBookComponents = groupBy(
+                      itm.bookComponentsOrder,
+                      component => component.divisionId,
+                    )
+
+                    updateBookComponentOrder({
+                      variables: {
+                        bookComponentId: itm.row.id,
+                        bookComponentOrder: divisionsWitBookComponents[
+                          itm.row.divisionId
+                        ].map(order => order.id),
+                        nextDivisionId: itm.row.divisionId,
+                        prevDivisionId: itm.originalPlace.divisionId,
+                      },
+                    })
+                  }}
                   group={section.value}
                   id={item.id}
                   index={count}
-                  key={`${section.value}-${item.id}`}
                   moveItem={(index, item) => {}}
                   onRowClick={() => {
                     const bookComponentUrl = `/bookmanager/${bookId}/${item.id}`
@@ -218,3 +239,28 @@ export default props => (
     <BookManagerPage {...props} />
   </DndProvider>
 )
+
+// const divisionId = null
+// const countItem = itm.index
+// const position = ''
+// let divisionId = null
+// let countItem = itm.index
+// Divisions.map(div => {
+//   cloneDeep(data.getBook.divisions).forEach(division => {
+//     if (div.value === division.label) {
+//       division.bookComponents = division.bookComponents.filter(
+//         bookComponent => bookComponent.id !== itm.row.id,
+//       )
+//       if (
+//         countItem <= division.bookComponents.length &&
+//         !divisionId
+//       ) {
+//         position = countItem
+//         divisionId = division.id
+//       } else {
+//         countItem -= division.bookComponents.length
+//       }
+//     }
+//   })
+//   return div
+// })

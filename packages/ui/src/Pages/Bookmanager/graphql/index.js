@@ -272,9 +272,26 @@ const UPDATE_BOOK_COMPONENT = gql`
   }
 `
 
+const UPDATE_BOOK_COMPONENT_ORDER = gql`
+  mutation updateBookComponentOrder(
+    $nextDivisionId: ID
+    $prevDivisionId: ID
+    $bookComponentId: ID
+    $bookComponentOrder: [ID]
+  ) {
+    updateBookComponentOrder(
+      bookComponentOrder: $bookComponentOrder
+      nextDivisionId: $nextDivisionId
+      prevDivisionId: $prevDivisionId
+      bookComponentId: $bookComponentId
+    )
+  }
+`
+
 export default {
   UPDATE_BOOK,
   UPDATE_BOOK_COMPONENT,
+  UPDATE_BOOK_COMPONENT_ORDER,
   GET_BOOK_USERS,
   GET_BOOKS,
   GET_BOOK_DIVISIONS,

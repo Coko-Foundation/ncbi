@@ -1,4 +1,4 @@
-create table book_component_version (
+create table file_version (
   -- base
   id uuid primary key,
   type text not null,
@@ -7,14 +7,12 @@ create table book_component_version (
   
   -- foreign
   book_id uuid not null references books,
-  division_id uuid not null references divisions,
   book_component_id uuid not null references book_component,
 
   -- own
   abstract text,
   status text,
   version_name text,
-  component_type text,
   is_published boolean default false,
   title text,
   files jsonb,

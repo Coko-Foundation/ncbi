@@ -9,6 +9,7 @@ type BookComponent {
   isPublished: Int
   componentType: String!
   metadata: MetadataBookComponent
+  bookComponentId: ID!
   files: [FileVersion]
 }
 
@@ -19,21 +20,6 @@ type FileVersion {
   created: DateTime!
   versionName: String!
   status: Boolean
-}
-
-type BookComponentVersion {
-  id: ID!
-  abstract: String
-  title: String
-  updated: DateTime
-  created: DateTime
-  versionName: String
-  divisionId: ID!
-  isPublished: Int
-  componentType: String!
-  metadata: MetadataBookComponent
-  bookComponentId: ID!
-  files: [File]
 }
 
 type MetadataBookComponent {
@@ -92,12 +78,14 @@ extend type Query {
 }
 
 extend type Mutation {
-  uploadBookComponentVersion(
-    file: UploadVersionFile
-    id: ID!
-  ): BookComponentVersion
   uploadConvertFiles(files: [UploadConvertFiles!], id: ID!): [BookComponent!]
   updateBookComponent(id: ID!, input: UpdateBookComponentInput): BookComponent!
+  updateBookComponentOrder(
+    nextDivisionId: ID
+    prevDivisionId: ID
+    bookComponentId: ID
+    bookComponentOrder: [ID]
+  ): String
 }
 
 extend type Subscription {

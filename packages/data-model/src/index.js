@@ -1,7 +1,7 @@
 const Organisation = require('./organisation')
 const Book = require('./book')
 const BookComponent = require('./bookComponent')
-const BookComponentVersion = require('./bookComponentVersion')
+const FileVersion = require('./fileVersion')
 const Division = require('./division')
 const File = require('./file')
 const User = require('./user')
@@ -9,9 +9,9 @@ const User = require('./user')
 module.exports = {
   Book,
   BookComponent,
-  BookComponentVersion,
   Division,
   File,
+  FileVersion,
   Organisation,
   User,
 }

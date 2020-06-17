@@ -2,18 +2,16 @@
 
 const { Model } = require('objection')
 const BaseModel = require('@pubsweet/base-model')
-
 const { model: BookComponent } = require('../bookComponent')
-const merge = require('lodash/merge')
 
-class BookComponentVersion extends BaseModel {
+class FileVersion extends BaseModel {
   constructor(properties) {
     super(properties)
-    this.type = 'bookComponentVersion'
+    this.type = 'fileVersion'
   }
 
   static get tableName() {
-    return 'bookComponentVersion'
+    return 'fileVersion'
   }
 
   static get relationMappings() {
@@ -22,7 +20,7 @@ class BookComponentVersion extends BaseModel {
     return {
       book: {
         join: {
-          from: 'BookComponentVersion.bookId',
+          from: 'fileVersion.bookId',
           to: 'Book.id',
         },
         modelClass: Book,
@@ -33,16 +31,27 @@ class BookComponentVersion extends BaseModel {
 
   static get schema() {
     const parentSchema = BookComponent.schema
+    const schema = [
+      'abstract',
+      'files',
+      'bookId',
+      'Metadata',
+      'isPublished',
+      'status',
+      'title',
+      'versionName',
+    ].map(prop => parentSchema.properties[prop])
 
-    return merge(parentSchema, {
+    return {
       properties: {
+        ...schema,
         bookComponentId: {
           format: 'uuid',
           type: 'string',
         },
       },
       type: 'object',
-    })
+    }
   }
 
   getBook() {
@@ -50,4 +59,4 @@ class BookComponentVersion extends BaseModel {
   }
 }
 
-module.exports = BookComponentVersion
+module.exports = FileVersion
