@@ -48,7 +48,6 @@ const Column = styled.div`
   text-align: left;
   padding: 0 0.5em;
   margin: 0px;
-}
 `
 
 const ColumnTitle = styled.div`
@@ -59,7 +58,6 @@ const ColumnTitle = styled.div`
   text-align: left;
   padding: 0 0.5em;
   margin: 0px;
-}
 `
 
 const Row = styled.div`

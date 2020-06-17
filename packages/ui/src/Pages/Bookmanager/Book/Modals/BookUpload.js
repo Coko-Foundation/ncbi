@@ -209,7 +209,6 @@ export default ({ book }) => {
         }
         return file
       })
-
       setFileList([...fileList])
     }
   }, [data])

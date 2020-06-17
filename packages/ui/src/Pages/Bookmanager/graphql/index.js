@@ -287,6 +287,15 @@ const UPDATE_BOOK_COMPONENT_ORDER = gql`
     )
   }
 `
+const UPLOAD_FILE_VERSION = gql`
+  mutation($file: UploadVersionFile, $id: ID!) {
+    uploadFileVersion(file: $file, id: $id) {
+      id
+      title
+      versionName
+    }
+  }
+`
 
 export default {
   UPDATE_BOOK,
@@ -303,4 +312,5 @@ export default {
   UPDATE_BOOK_TEAM,
   UPLOAD_CONVERT_FILE,
   UPLOAD_PROGRESS,
+  UPLOAD_FILE_VERSION,
 }
