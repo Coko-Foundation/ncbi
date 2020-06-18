@@ -7,6 +7,7 @@
 /* eslint-disable react/prop-types */
 import React, { useContext } from 'react'
 import { Formik, Field, ErrorMessage } from 'formik'
+import { pick } from 'lodash'
 import {
   ErrorText,
   TextField as uiTextField,
@@ -102,10 +103,6 @@ const BookComponentMetadata = ({ values }) => {
   )
 
   const bookCompId = values.id
-  delete values.id
-  delete values.updated
-  delete values.created
-  delete values.isPublished
 
   return (
     <>
@@ -113,7 +110,10 @@ const BookComponentMetadata = ({ values }) => {
         initialValues={values}
         onSubmit={async values => {
           const saveData = await updateBookComponent({
-            variables: { id: bookCompId, input: values },
+            variables: {
+              id: bookCompId,
+              input: pick(values, ['abstract', 'metadata', 'title']),
+            },
           })
           const notification = {
             message: error
