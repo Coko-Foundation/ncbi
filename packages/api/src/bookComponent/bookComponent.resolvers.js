@@ -26,16 +26,6 @@ const getBookComponent = async (_, { id }, ctx) => {
   // eslint-disable-next-line no-return-await
   const bookComponent = await BookComponent.query().findOne({ id })
 
-  // find Division of BookComponent
-  const divisions = await Division.query().where({
-    bookId: bookComponent.bookId,
-  })
-
-  divisions.forEach(division => {
-    if (division.bookComponents.find(bookComponent.id)) {
-      bookComponent.divisionId = division.id
-    }
-  })
   return bookComponent
 }
 

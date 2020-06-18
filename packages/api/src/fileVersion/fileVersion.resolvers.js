@@ -81,9 +81,13 @@ const uploadFileVersion = async (_, { file, id }, ctx) => {
   const modelFileVersion = new FileVersion(service.model)
   modelFileVersion.bookComponentId = id
   modelFileVersion.type = 'fileVersion'
-  modelFileVersion.versionName = Number.parseInt(latestVersion, 10) + 1
+  modelFileVersion.versionName = (
+    Number.parseInt(latestVersion, 10) + 1
+  ).toString()
   delete modelFileVersion.updated
   delete modelFileVersion.created
+  delete modelFileVersion.componentType
+  delete modelFileVersion.parentId
 
   await modelFileVersion.save()
 
