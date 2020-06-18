@@ -131,6 +131,7 @@ const BookComponentPage = props => {
         {bookComponent ? (
           <BookComponentTabs
             values={bookComponent && bookComponent.getBookComponent}
+            bookId={data && data.getBook.id}
           />
         ) : null}
       </Root>

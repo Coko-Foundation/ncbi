@@ -60,7 +60,7 @@ const AccordionWraper = styled.div`
   flex-direction: column;
 `
 
-const Files = ({ values }) => {
+const Files = ({ values, bookId }) => {
   const columns = [
     {
       cellRenderer: () => ({ cellData }) => (
@@ -81,11 +81,7 @@ const Files = ({ values }) => {
       label: 'Converted ',
     },
     {
-      cellRenderer: () => ({ cellData }) => {
-        // const mom = moment(cellData)
-        return <>Upladed {cellData} by Admin</>
-      },
-
+      cellRenderer: () => ({ cellData }) => <>Upladed {cellData} by Admin</>,
       dataKey: 'created',
       disableSort: true,
       label: 'Uploaded ',
@@ -108,9 +104,8 @@ const Files = ({ values }) => {
   ]
   const inputReference = React.createRef()
   const [fileVersion, setFileVersion] = useState({})
-  const [uploadBookComponentVersion, { data: newFileVersion }] = useMutation(
-    query.UPLOAD_FILE_VERSION,
-  )
+  // , { data: newFileVersion }
+  const [uploadBookComponentVersion] = useMutation(query.UPLOAD_FILE_VERSION)
   const { data } = useSubscription(query.UPLOAD_PROGRESS)
   const fileUploadAction = () => {
     inputReference.current.click()
@@ -118,6 +113,29 @@ const Files = ({ values }) => {
 
   const saveFileVersion = () => {
     uploadBookComponentVersion({
+      update: (store, { data: { uploadFileVersion } }) => {
+        // Read the data from our cache for this query.
+        // eslint-disable-next-line no-shadow
+        const data = cloneDeep(
+          store.readQuery({
+            query: query.GET_BOOK_COMPONENT,
+            variables: {
+              id: values.id,
+            },
+          }),
+        )
+
+        data.getBookComponent.files = cloneDeep(uploadFileVersion.files)
+
+        // Write our data back to the cache.
+        store.writeQuery({
+          data,
+          query: query.GET_BOOK_COMPONENT,
+          variables: {
+            id: values.id,
+          },
+        })
+      },
       variables: {
         file: Object.assign({
           fileSize: fileVersion.size,
@@ -125,9 +143,7 @@ const Files = ({ values }) => {
         }),
         id: values.id,
       },
-    }).onCompleted()
-
-    // values.files.push(fileVersion)
+    })
   }
   let currentStatus = !data ? false : data.uploadConvertFileProgress
   useEffect(() => {
@@ -191,10 +207,10 @@ const Files = ({ values }) => {
             columns={columns}
             dataTable={(values && values.files) || []}
             headerHeight="50"
+            highlightFirstRow
             key="book-component-files"
             noDataMessage="No files available"
             rowHeight="40"
-            highlightFirstRow
           />
         </AccordionWraper>
       </Accordion>
