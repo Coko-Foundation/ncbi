@@ -21,6 +21,7 @@ import {
   BookSettings,
   BookTeams,
   BookUpload,
+  BookTOC,
 } from './Book/Modals'
 
 const Root = styled.div`
@@ -28,6 +29,12 @@ const Root = styled.div`
   flex-direction: column;
   margin-left: 20px;
   margin-right: 20px;
+`
+const Header = styled.div`
+  display: flex;
+  flex-direction: row;
+  align-content: space-between;
+  justify-content: space-between;
 `
 const Title = styled.div`
   color: ${th('colorText')};
@@ -163,7 +170,13 @@ const BookManagerPage = ({
   let count = -1
   return (
     <Root>
-      <Title>{data && data.getBook && data.getBook.title}</Title>
+      <Header>
+        <Title>{data && data.getBook && data.getBook.title}</Title>
+        <BookTOC
+          book={data && data.getBook}
+          bookComponents={bookComponentsOrder}
+        />
+      </Header>
       {Divisions.map(section => {
         const sectionData = bookComponentsOrderGrouped[section.id] || []
         return [
