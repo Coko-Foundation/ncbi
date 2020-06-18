@@ -124,6 +124,7 @@ const Files = ({ values, bookId }) => {
             },
           }),
         )
+        console.log(data.getBookComponent.files)
 
         data.getBookComponent.files = cloneDeep(uploadFileVersion.files)
 
