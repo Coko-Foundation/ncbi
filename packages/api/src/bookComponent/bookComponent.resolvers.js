@@ -7,16 +7,10 @@ const {
   asyncIterators,
 } = require('pubsweet-server/src/graphql/pubsub')
 
-const {
-  StreamService,
-  NcbiConnectionFactory,
-  BookComponentService,
-} = require('ncbi-data-services')
+const { StreamService, NcbiConnectionFactory } = require('ncbi-data-services')
 
 const { model: BookComponent } = require('ncbi-data-model/src/bookComponent')
-const {
-  model: BookComponentVersion,
-} = require('ncbi-data-model/src/bookComponentVersion')
+const { model: FileVersion } = require('ncbi-data-model/src/fileVersion')
 
 const { model: Division } = require('ncbi-data-model/src/division')
 
@@ -30,7 +24,9 @@ const getBookComponents = async (_, { bookId }, ctx) => {
 }
 const getBookComponent = async (_, { id }, ctx) => {
   // eslint-disable-next-line no-return-await
-  return await BookComponent.query().findOne({ id })
+  const bookComponent = await BookComponent.query().findOne({ id })
+
+  return bookComponent
 }
 
 const uploadConvertFiles = async (_, { files, id: bookId }, context) => {
@@ -66,9 +62,6 @@ const uploadConvertFiles = async (_, { files, id: bookId }, context) => {
     ),
   )
 
-  const divisions = await Division.query().where({
-    bookId,
-  })
   const bookComponents = await Promise.all(
     dbModels.map(async ({ data: { converted, source } }) => {
       pubsub.publish(`${ON_UPLOAD_PROGRESS}.${context.user}`, {
@@ -96,23 +89,42 @@ const uploadConvertFiles = async (_, { files, id: bookId }, context) => {
       /* Create First BookComponent */
       const bookComponent = new BookComponent({
         bookId,
-        divisionId: divisions.find(div => div.label === 'body').id,
         files: [source.id, converted.id],
+        parentId: null,
         title: source.name,
         versionName: '1',
       })
 
-      return await bookComponent.save()
+      const savedBookComponent = await bookComponent.save()
+
+      /* Create First FileVersion */
+      const fileVersion = new FileVersion({
+        bookComponentId: savedBookComponent.id,
+        bookId,
+        files: [source.id, converted.id],
+        title: source.name,
+        versionName: '1',
+      })
+      await fileVersion.save()
+      return savedBookComponent
     }),
   )
 
-  bookComponents.map(async component => {
-    const division = divisions.find(div => div.id === component.divisionId)
-    division.bookComponents.push(component.id)
-    await Division.query()
-      .patch({ bookComponents: division.bookComponents })
-      .findById(component.divisionId)
+  const divisions = await Division.query().where({
+    bookId,
   })
+
+  await Promise.all(
+    bookComponents.map(async component => {
+      const division = divisions.find(div => div.label === 'frontMatter')
+      division.bookComponents.push(component.id)
+
+      return await Division.query()
+        .patch({ bookComponents: division.bookComponents })
+        .findById(division.id)
+        .debug()
+    }),
+  )
 
   return bookComponents
 }
@@ -120,64 +132,62 @@ const uploadConvertFiles = async (_, { files, id: bookId }, context) => {
 const updateBookComponent = async (_, { id, input }, ctx) => {
   const book = await BookComponent.query()
     .patch(input)
-    .where('id', '=', id)
+    .findOne({ id })
     .returning('*')
     .debug()
 
-  return book[0]
+  return book
 }
 
-const uploadBookComponentVersion = async (_, { file, id }, ctx) => {
-  const pubsub = await getPubsub()
-
-  const { fileSize } = file
-  const { stream, filename } = await file.data
-  /* Save File to Database */
-
-  const { source, converted } = await StreamService.fileToDatabase(
-    { filename, fileSize, stream },
-    {
-      uploadProgress: percentage => {
-        pubsub.publish(`${ON_UPLOAD_PROGRESS}.${ctx.user}`, {
-          uploadConvertFileProgress: {
-            file: filename,
-            percentage,
-            status: percentage === 100 ? 'uploaded' : 'uploading',
-          },
-        })
-      },
-    },
-  )
-
-  /* Create First BookComponent */
-
-  const service = await BookComponentService.getBookComponent({ id })
-
-  const bookService = await BookComponentService.createNewVersion(
-    {
-      files: [source.id, converted.id],
-      title: source.name,
-    },
-    service,
-  )
-
-  return bookService.model
+const updateBookComponentOrder = async (
+  _,
+  { bookComponentOrder, nextDivisionId, prevDivisionId, bookComponentId },
+  ctx,
+) => {
+  await Division.query()
+    .patch({ bookComponents: bookComponentOrder })
+    .findOne({ id: nextDivisionId })
+  if (nextDivisionId !== prevDivisionId) {
+    const { bookComponents } = await Division.query()
+      .findOne({
+        id: prevDivisionId,
+      })
+      .debug()
+    const newBookComponents = bookComponents.filter(
+      bc => bc !== bookComponentId,
+    )
+    await Division.query()
+      .patch({ bookComponents: newBookComponents })
+      .findOne({ id: prevDivisionId })
+      .debug()
+  }
 }
 
 module.exports = {
   BookComponent: {
-    async files(bookComponent, _, ctx) {
-      const currentFileVersion = await BookComponent.query().findOne({
-        id: bookComponent.id,
+    async divisionId(bookComponent, _, ctx) {
+      let divisionId = 0
+      const id = bookComponent.parentId
+        ? bookComponent.parentId
+        : bookComponent.id
+
+      const divisions = await Division.query().where({
+        bookId: bookComponent.bookId,
       })
 
-      const otherFileVersion = await BookComponentVersion.query().where({
+      divisions.forEach(div => {
+        if (div.bookComponents.find(bc => bc === id)) {
+          divisionId = div.id
+        }
+      })
+
+      return divisionId
+    },
+    async files(bookComponent, _, ctx) {
+      const allBookComponentVersions = await FileVersion.query().where({
         bookComponentId: bookComponent.id,
       })
 
-      const allBookComponentVersions = [currentFileVersion].concat(
-        otherFileVersion,
-      )
       let fileIds = []
       allBookComponentVersions.forEach(f => {
         fileIds = fileIds.concat(f.files)
@@ -221,7 +231,7 @@ module.exports = {
   },
   Mutation: {
     updateBookComponent,
-    uploadBookComponentVersion,
+    updateBookComponentOrder,
     uploadConvertFiles,
   },
   Query: {

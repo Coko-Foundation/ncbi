@@ -50,9 +50,21 @@ class BookService {
     this.divisions = divisions
     return Promise.all(
       divisions.map(async division => {
-        division.bookComponents = await BookComponent.query().whereIn(
-          'id',
-          division.bookComponents,
+        if (division.bookComponents.length > 0) {
+          division.bookComponents = await BookComponent.query()
+            .whereIn('id', division.bookComponents)
+            .orderByRaw(
+              `array_position(array['${division.bookComponents.join(
+                "'::uuid,'",
+              )}'::uuid], id)`,
+            )
+            .debug()
+        }
+        division.bookComponents = (division.bookComponents || []).map(
+          bookComponent => {
+            bookComponent.divisionId = division.id
+            return bookComponent
+          },
         )
         return division
       }),

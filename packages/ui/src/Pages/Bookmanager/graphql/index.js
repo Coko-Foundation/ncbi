@@ -272,9 +272,24 @@ const UPDATE_BOOK_COMPONENT = gql`
   }
 `
 
+const UPDATE_BOOK_COMPONENT_ORDER = gql`
+  mutation updateBookComponentOrder(
+    $nextDivisionId: ID
+    $prevDivisionId: ID
+    $bookComponentId: ID
+    $bookComponentOrder: [ID]
+  ) {
+    updateBookComponentOrder(
+      bookComponentOrder: $bookComponentOrder
+      nextDivisionId: $nextDivisionId
+      prevDivisionId: $prevDivisionId
+      bookComponentId: $bookComponentId
+    )
+  }
+`
 const UPLOAD_FILE_VERSION = gql`
   mutation($file: UploadVersionFile, $id: ID!) {
-    uploadBookComponentVersion(file: $file, id: $id) {
+    uploadFileVersion(file: $file, id: $id) {
       id
       title
       versionName
@@ -285,6 +300,7 @@ const UPLOAD_FILE_VERSION = gql`
 export default {
   UPDATE_BOOK,
   UPDATE_BOOK_COMPONENT,
+  UPDATE_BOOK_COMPONENT_ORDER,
   GET_BOOK_USERS,
   GET_BOOKS,
   GET_BOOK_DIVISIONS,

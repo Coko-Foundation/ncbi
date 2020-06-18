@@ -2,9 +2,7 @@
 const { model: User } = require('@pubsweet/model-user')
 const { createBookAndOrganization } = require('../../book/test/book_test')
 const { BookComponentService } = require('ncbi-data-services')
-const {
-  model: BookComponentVersion,
-} = require('ncbi-data-model/src/bookComponentVersion')
+const { model: FileVersion } = require('ncbi-data-model/src/fileVersion')
 
 const { startServer } = require('pubsweet-server')
 const supertest = require('supertest')
@@ -115,7 +113,7 @@ describe('BookComponent GraphQL', () => {
 
     const { body } = await graphqlQueryUpload(
       `mutation($file: UploadVersionFile, $id: ID!) {
-        uploadBookComponentVersion(file: $file, id: $id) {
+        uploadFileVersion(file: $file, id: $id) {
             id
             title
             versionName
@@ -127,7 +125,7 @@ describe('BookComponent GraphQL', () => {
       },
     )
 
-    const [previousBookComponent] = await BookComponentVersion.query().where(
+    const [previousBookComponent] = await FileVersion.query().where(
       'bookComponentId',
       '=',
       bookComponent.model.id,

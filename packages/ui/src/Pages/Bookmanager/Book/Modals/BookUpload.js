@@ -341,14 +341,18 @@ export default ({ book }) => {
                       }),
                     )
 
-                    data.getBook.divisions = data.getBook.divisions.map(div => {
-                      ;(uploadConvertFiles || []).forEach(uploadConvertFile => {
-                        if (div.id === uploadConvertFile.divisionId) {
-                          div.bookComponents.push(uploadConvertFile)
-                        }
-                      })
-                      return div
-                    })
+                    data.getBook.divisions = cloneDeep(
+                      data.getBook.divisions.map(div => {
+                        ;(uploadConvertFiles || []).forEach(
+                          uploadConvertFile => {
+                            if (div.id === uploadConvertFile.divisionId) {
+                              div.bookComponents.push(uploadConvertFile)
+                            }
+                          },
+                        )
+                        return div
+                      }),
+                    )
 
                     // Write our data back to the cache.
                     store.writeQuery({

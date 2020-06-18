@@ -1,0 +1,12 @@
+type FileVersion {
+  id: ID!
+  sourceFile: String!
+  convertedFile: String
+  created: DateTime!
+  versionName: String!
+  status: Boolean
+}
+
+extend type Mutation {
+  uploadFileVersion(file: UploadVersionFile, id: ID!): BookComponent
+}

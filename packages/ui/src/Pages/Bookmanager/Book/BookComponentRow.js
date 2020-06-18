@@ -1,3 +1,5 @@
+/* eslint-disable no-plusplus */
+/* eslint-disable no-debugger */
 /* eslint-disable no-param-reassign */
 /* eslint-disable react/prop-types */
 import React, { useRef } from 'react'
@@ -56,10 +58,22 @@ const ColumnTitle = styled.div`
   margin: 0px;
 `
 
+const arrayMove = (arr, oldIndex, newIndex) => {
+  if (newIndex >= arr.length) {
+    let k = newIndex - arr.length + 1
+    while (k--) {
+      arr.push(undefined)
+    }
+  }
+  arr.splice(newIndex, 0, arr.splice(oldIndex, 1)[0])
+  return arr
+}
+
 export default ({
   index,
   group,
   moveItem,
+  bookComponentsOrder,
   createPlaceholder,
   row,
   onRowClick,
@@ -69,7 +83,7 @@ export default ({
   const [, drop] = useDrop({
     accept: ItemTypes.BOOK_COMPONENT,
     drop(item, monitor) {
-      moveItem(index, item)
+      // moveItem(item, index)
     },
     hover(item, monitor) {
       if (!ref.current) {
@@ -78,11 +92,11 @@ export default ({
       const dragIndex = item.index
       const hoverIndex = index
       // Don't replace items with themselves
-      if (group === item.group) {
-        if (dragIndex === hoverIndex) {
-          return
-        }
+      // if (group === item.group) {
+      if (dragIndex === hoverIndex) {
+        return
       }
+      // }
       // Determine rectangle on screen
       const hoverBoundingRect = ref.current?.getBoundingClientRect()
       // Get vertical middle
@@ -112,9 +126,15 @@ export default ({
       // Generally it's better to avoid mutations,
       // but it's good here for the sake of performance
       // to avoid expensive index searches.
+      item.bookComponentsOrder = arrayMove(
+        item.bookComponentsOrder,
+        item.index,
+        hoverIndex,
+      )
       item.index = hoverIndex
     },
   })
+
   const [{ isDragging }, drag, preview] = useDrag({
     collect: monitor => ({
       isDragging: monitor.isDragging(),
@@ -122,13 +142,13 @@ export default ({
     end: (dropResult, monitor) => {
       const item = monitor.getItem()
       const didDrop = monitor.didDrop()
-
       endDrop(item, didDrop)
     },
     item: {
+      bookComponentsOrder,
       group,
       index,
-      originalPlace: { group, id: index },
+      originalPlace: { divisionId: row.divisionId, group, id: index },
       row,
       type: ItemTypes.BOOK_COMPONENT,
     },
