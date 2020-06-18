@@ -4,7 +4,7 @@
 /* eslint-disable react/prop-types */
 import React, { useState, useEffect } from 'react'
 import { Formik } from 'formik'
-// import cloneDeep from 'lodash/cloneDeep'
+import cloneDeep from 'lodash/cloneDeep'
 import { useMutation, useSubscription } from '@apollo/react-hooks'
 import { Accordion, Button } from '@pubsweet/ui'
 import { th, lighten } from '@pubsweet/ui-toolkit'
@@ -108,7 +108,9 @@ const Files = ({ values }) => {
   ]
   const inputReference = React.createRef()
   const [fileVersion, setFileVersion] = useState({})
-  const [uploadBookComponentVersion] = useMutation(query.UPLOAD_FILE_VERSION)
+  const [uploadBookComponentVersion, { data: newFileVersion }] = useMutation(
+    query.UPLOAD_FILE_VERSION,
+  )
   const { data } = useSubscription(query.UPLOAD_PROGRESS)
   const fileUploadAction = () => {
     inputReference.current.click()
@@ -116,7 +118,6 @@ const Files = ({ values }) => {
 
   const saveFileVersion = () => {
     uploadBookComponentVersion({
-      // update: (store, { data: { uploadConvertFiles } }) => {},
       variables: {
         file: Object.assign({
           fileSize: fileVersion.size,
@@ -124,7 +125,9 @@ const Files = ({ values }) => {
         }),
         id: values.id,
       },
-    })
+    }).onCompleted()
+
+    // values.files.push(fileVersion)
   }
   let currentStatus = !data ? false : data.uploadConvertFileProgress
   useEffect(() => {
