@@ -184,9 +184,11 @@ module.exports = {
       return divisionId
     },
     async files(bookComponent, _, ctx) {
-      const allBookComponentVersions = await FileVersion.query().where({
-        bookComponentId: bookComponent.id,
-      })
+      const allBookComponentVersions = await FileVersion.query()
+        .where({
+          bookComponentId: bookComponent.id,
+        })
+        .orderBy('versionName', 'desc')
 
       let fileIds = []
       allBookComponentVersions.forEach(f => {

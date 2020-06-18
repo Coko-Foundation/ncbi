@@ -7,11 +7,7 @@ const {
   asyncIterators,
 } = require('pubsweet-server/src/graphql/pubsub')
 
-const {
-  StreamService,
-  NcbiConnectionFactory,
-  BookComponentService,
-} = require('ncbi-data-services')
+const { StreamService, NcbiConnectionFactory } = require('ncbi-data-services')
 
 const { model: FileVersion } = require('ncbi-data-model/src/fileVersion')
 const { model: BookComponent } = require('ncbi-data-model/src/bookComponent')
