@@ -80,7 +80,14 @@ const uploadFileVersion = async (_, { file, id }, ctx) => {
 
   const latestFileVersion = await modelFileVersion.save()
 
-  return latestFileVersion
+  return {
+    convertedFile: converted.name,
+    created: latestFileVersion.created,
+    id: latestFileVersion.id,
+    sourceFile: source.name,
+    status: true,
+    versionName: latestFileVersion.versionName,
+  }
 }
 
 module.exports = {

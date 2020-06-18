@@ -290,14 +290,12 @@ const UPDATE_BOOK_COMPONENT_ORDER = gql`
 const UPLOAD_FILE_VERSION = gql`
   mutation($file: UploadVersionFile, $id: ID!) {
     uploadFileVersion(file: $file, id: $id) {
-      files {
-        id
-        created
-        sourceFile
-        convertedFile
-        versionName
-        status
-      }
+      id
+      created
+      sourceFile
+      convertedFile
+      versionName
+      status
     }
   }
 `

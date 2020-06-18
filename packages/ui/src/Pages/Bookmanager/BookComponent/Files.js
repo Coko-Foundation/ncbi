@@ -1,3 +1,4 @@
+/* eslint-disable no-debugger */
 /* eslint-disable sort-keys */
 /* eslint-disable jsx-a11y/label-has-for */
 /* eslint-disable no-unused-expressions */
@@ -124,10 +125,10 @@ const Files = ({ values, bookId }) => {
             },
           }),
         )
-        // Giannis check here
-        data.getBookComponent.files = cloneDeep(uploadFileVersion.files)
-        console.log(data.getBookComponent.files, uploadFileVersion.files)
 
+        data.getBookComponent.files = [uploadFileVersion].concat(
+          data.getBookComponent.files,
+        )
         // Write our data back to the cache.
         store.writeQuery({
           data,

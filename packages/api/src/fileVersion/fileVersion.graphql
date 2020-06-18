@@ -8,5 +8,5 @@ type FileVersion {
 }
 
 extend type Mutation {
-  uploadFileVersion(file: UploadVersionFile, id: ID!): BookComponent
+  uploadFileVersion(file: UploadVersionFile, id: ID!): FileVersion
 }

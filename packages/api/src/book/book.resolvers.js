@@ -132,7 +132,6 @@ module.exports = {
     async divisions(book, _, ctx) {
       const service = await BookService.getBook({ id: book.id })
       const divisions = await service.getBookComponentsByDivision()
-      // console.log(divisions.map(div => console.log(div.bookComponents)))
       return divisions
     },
     async organisation(book, _, ctx) {
