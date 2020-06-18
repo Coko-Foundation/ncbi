@@ -14,6 +14,7 @@ const {
 } = require('ncbi-data-services')
 
 const { model: FileVersion } = require('ncbi-data-model/src/fileVersion')
+const { model: BookComponent } = require('ncbi-data-model/src/bookComponent')
 
 const { ON_UPLOAD_PROGRESS } = asyncIterators
 
@@ -53,45 +54,37 @@ const uploadFileVersion = async (_, { file, id }, ctx) => {
     },
   })
 
-  /* Create First BookComponent */
-  const service = await BookComponentService.getBookComponent({ id })
-  const versionName = (
-    (Number.parseInt(service.model.versionName, 10) || 0) + 1
-  ).toString()
-
-  service.baseModel = Object.assign(
-    service.model,
-    {
+  /* Update Current BookComponent Version */
+  await BookComponent.query()
+    .patch({
       files: [source.id, converted.id],
-      parentId: service.model.id,
       title: source.name,
-    },
-    {
-      versionName,
-    },
-  )
-  await service.baseModel.save()
+    })
+    .findById(id)
 
   /* Copy it to file Version */
-  const { versionName: latestVersion } = await FileVersion.query()
+  const currentFileVersion = await FileVersion.query()
     .findOne({
       bookComponentId: id,
     })
-    .orderBy('created')
-  const modelFileVersion = new FileVersion(service.model)
+    .orderBy('created', 'desc')
+    .debug()
+
+  const modelFileVersion = new FileVersion(currentFileVersion)
   modelFileVersion.bookComponentId = id
   modelFileVersion.type = 'fileVersion'
+  modelFileVersion.files = [source.id, converted.id]
+  modelFileVersion.title = source.name
   modelFileVersion.versionName = (
-    Number.parseInt(latestVersion, 10) + 1
+    Number.parseInt(currentFileVersion.versionName, 10) + 1
   ).toString()
   delete modelFileVersion.updated
   delete modelFileVersion.created
-  delete modelFileVersion.componentType
-  delete modelFileVersion.parentId
+  delete modelFileVersion.id
 
-  await modelFileVersion.save()
+  const latestFileVersion = await modelFileVersion.save()
 
-  return service.baseModel
+  return latestFileVersion
 }
 
 module.exports = {
