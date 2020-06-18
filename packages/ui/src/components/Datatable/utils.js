@@ -3,6 +3,7 @@ import * as predefined from './PredefinedColumns'
 
 export const calculateColumnProps = (data, props) => {
   const columnProps = {
+    columnData: props.columnData || {},
     dataKey: props.dataKey,
     disableSort: props.disableSort,
     dynamicHeight: props.dynamicHeight || false,

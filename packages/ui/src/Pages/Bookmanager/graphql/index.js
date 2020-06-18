@@ -245,7 +245,9 @@ const GET_BOOK_COMPONENT = gql`
         id
         created
         sourceFile
+        sourceFileId
         convertedFile
+        convertedFileId
         versionName
         status
       }
@@ -293,7 +295,9 @@ const UPLOAD_FILE_VERSION = gql`
       id
       created
       sourceFile
+      sourceFileId
       convertedFile
+      convertedFileId
       versionName
       status
     }

@@ -128,7 +128,7 @@ const TableContainer = styled.div`
 `
 
 // #endregion
-
+let columnField = ''
 const Table = ({
   query,
   columns,
@@ -171,14 +171,23 @@ const Table = ({
                     {noDataMessage || ' No data available in table'}{' '}
                   </NoData>
                 )}
-                onColumnClick={onColumnClick}
-                onRowClick={({ event, index, rowData }) => {
-                  onRowClick({
-                    data: loadedData,
-                    event,
-                    index,
-                    rowData,
-                  })
+                onColumnClick={props => {
+                  columnField = props.dataKey
+                  if (onColumnClick) {
+                    onColumnClick({
+                      data: loadedData,
+                      ...props,
+                    })
+                  }
+                }}
+                onRowClick={props => {
+                  if (onRowClick) {
+                    onRowClick({
+                      columnField,
+                      data: loadedData,
+                      ...props,
+                    })
+                  }
                 }}
                 // onRowsRendered={props => {
                 //   handleRowsScroll(props)

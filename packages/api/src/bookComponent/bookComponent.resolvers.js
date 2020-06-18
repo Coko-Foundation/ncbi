@@ -222,9 +222,11 @@ module.exports = {
 
         return {
           convertedFile: convertedFile.name,
+          convertedFileId: convertedFile.id,
           created: sourceFile.created,
           id: bc.id,
           sourceFile: sourceFile.name,
+          sourceFileId: sourceFile.id,
           status: true,
           versionName: bc.versionName,
         }

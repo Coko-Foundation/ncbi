@@ -87,12 +87,6 @@ class File extends BaseModel {
       path.resolve(__dirname, `../../../client/convertedxml/${file}`),
     )
     const fileSize = stats.size
-    console.log(
-      fs.readFileSync(
-        path.resolve(__dirname, `../../../client/convertedxml/${file}`),
-      ),
-      'bufffferer',
-    )
     return {
       file: fs.readFileSync(
         path.resolve(__dirname, `../../../client/convertedxml/${file}`),

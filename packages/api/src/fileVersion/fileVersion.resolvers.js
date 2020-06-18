@@ -82,9 +82,11 @@ const uploadFileVersion = async (_, { file, id }, ctx) => {
 
   return {
     convertedFile: converted.name,
+    convertedFileId: converted.id,
     created: latestFileVersion.created,
     id: latestFileVersion.id,
     sourceFile: source.name,
+    sourceFileId: source.id,
     status: true,
     versionName: latestFileVersion.versionName,
   }

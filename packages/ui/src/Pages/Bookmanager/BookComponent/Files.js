@@ -3,6 +3,7 @@
 /* eslint-disable jsx-a11y/label-has-for */
 /* eslint-disable no-unused-expressions */
 /* eslint-disable react/prop-types */
+import config from 'config'
 import React, { useState, useEffect } from 'react'
 import { Formik } from 'formik'
 import cloneDeep from 'lodash/cloneDeep'
@@ -64,19 +65,19 @@ const AccordionWraper = styled.div`
 const Files = ({ values, bookId }) => {
   const columns = [
     {
-      cellRenderer: () => ({ cellData }) => (
-        <a
-          download
-          href="https://www.ncbi.nlm.nih.gov/books/NBK5330/?report=printable"
-        >
+      cellRenderer: () => ({ cellData, rowData }) => (
+        <Button download href="#">
           {cellData}
-        </a>
+        </Button>
       ),
       dataKey: 'sourceFile',
       disableSort: true,
       label: 'Source ',
     },
     {
+      cellRenderer: () => ({ cellData, rowData }) => (
+        <Button download>{cellData}</Button>
+      ),
       dataKey: 'convertedFile',
       disableSort: true,
       label: 'Converted ',
@@ -212,6 +213,16 @@ const Files = ({ values, bookId }) => {
             highlightFirstRow
             key="book-component-files"
             noDataMessage="No files available"
+            onRowClick={props => {
+              const rowData = values.files[props.index]
+              if (props.columnField === 'sourceFile') {
+                const link = `${config['pubsweet-client'].baseUrl}/downloadFileVersion?id=${rowData.sourceFileId}&category=source`
+                window.open(link)
+              } else if (props.columnField === 'convertedFile') {
+                const link = `${config['pubsweet-client'].baseUrl}/downloadFileVersion?id=${rowData.convertedFileId}&category=converted`
+                window.location.href = link
+              }
+            }}
             rowHeight="40"
           />
         </AccordionWraper>

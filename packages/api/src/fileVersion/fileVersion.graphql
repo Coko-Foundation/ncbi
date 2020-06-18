@@ -1,5 +1,7 @@
 type FileVersion {
   id: ID!
+  sourceFileId: ID
+  convertedFileId: ID
   sourceFile: String!
   convertedFile: String
   created: DateTime!
