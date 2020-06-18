@@ -15,7 +15,7 @@ import {
   ModalBody,
   ModalFooter,
   ModalHeader,
-} from '../../../components'
+} from '../../../../components'
 
 Modal.setAppElement('#root')
 Modal.defaultStyles.overlay.backgroundColor = 'rgba(0,0,0,0.8)'
