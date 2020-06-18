@@ -77,7 +77,7 @@ const Toggle = ({
   if (typeof isLocked !== 'undefined') {
     lock = (
       <LockIcon
-        color={isLocked ? 'black' : '#66cc99'}
+        color={isLocked ? 'black' : '#3d4446'}
         onClick={() => {
           setLocked(!isLocked)
         }}
