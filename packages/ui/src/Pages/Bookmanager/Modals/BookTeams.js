@@ -48,6 +48,21 @@ const NewButton = styled(Button)`
     background: transparent;
   }
 `
+const OutlinedButton = styled(Button)`
+  color: ${th('colorPrimary')};
+  border: ${th('borderWidth')} ${th('borderStyle')} ${th('colorPrimary')};
+  border-radius: ${th('borderRadius')};
+
+  background: transparent;
+  margin: 0 10px;
+
+  &:hover {
+    background: transparent;
+  }
+  &:focus {
+    background: transparent;
+  }
+`
 
 const StyledModal = styled(Modal)`
   > div {
@@ -173,19 +188,21 @@ export default ({ book }) => {
                     Save
                   </Button>
 
-                  <Button
+                  <OutlinedButton
+                    primary
                     data-test-id="cancel-book-metadata"
                     onClick={() => setIsOpen(false)}
                   >
                     Cancel
-                  </Button>
-                  <Button
+                  </OutlinedButton>
+                  <OutlinedButton
+                    primary
                     onClick={async () => {
                       modalRef.current.unassign(tableProps.selectedRows)
                     }}
                   >
                     Remove from team
-                  </Button>
+                  </OutlinedButton>
                 </ModalFooter>
               </>
             )}
