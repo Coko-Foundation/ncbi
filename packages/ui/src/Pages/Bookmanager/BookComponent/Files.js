@@ -124,9 +124,9 @@ const Files = ({ values, bookId }) => {
             },
           }),
         )
-        console.log(data.getBookComponent.files)
-
+        // Giannis check here
         data.getBookComponent.files = cloneDeep(uploadFileVersion.files)
+        console.log(data.getBookComponent.files, uploadFileVersion.files)
 
         // Write our data back to the cache.
         store.writeQuery({
