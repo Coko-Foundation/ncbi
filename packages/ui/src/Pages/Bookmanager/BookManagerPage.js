@@ -110,7 +110,7 @@ const BookManagerPage = ({
     div.state = useState([])
     return div
   })
-  const { data, loading } = useQuery(query.GET_BOOK_USERS, {
+  const { data } = useQuery(query.GET_BOOK_USERS, {
     variables: {
       id: bookId,
       input: {
@@ -150,7 +150,6 @@ const BookManagerPage = ({
         })
         return div
       })
-
       setOrder(bookComponents)
     }
   }, [JSON.stringify(data)])
@@ -160,7 +159,7 @@ const BookManagerPage = ({
     component => component.divisionId,
   )
 
-  if (loading) return null
+  // if (loading) return null
   let count = -1
   return (
     <Root>
@@ -187,7 +186,7 @@ const BookManagerPage = ({
                 <BookComponentRow
                   bookComponentsOrder={bookComponentsOrder}
                   createPlaceholder={(index, item) => {
-                    const newArray = [...bookComponentsOrder]
+                    const newArray = [...item.bookComponentsOrder]
                     if (section.value !== item.group) {
                       newArray[item.index].divisionId = section.id
                     }
@@ -215,6 +214,7 @@ const BookManagerPage = ({
                   group={section.value}
                   id={item.id}
                   index={count}
+                  key={`${item.id}-${section.value}`}
                   moveItem={(index, item) => {}}
                   onRowClick={() => {
                     const bookComponentUrl = `/bookmanager/${bookId}/${item.id}`

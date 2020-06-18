@@ -7,9 +7,8 @@ create table book_component (
   
   -- foreign
   book_id uuid not null references books,
-  division_id uuid not null references divisions,
-
   -- own
+  parent_id text,
   abstract text,
   status text,
   version_name text,

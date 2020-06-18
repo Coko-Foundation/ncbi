@@ -17,7 +17,7 @@ const { model: FileVersion } = require('ncbi-data-model/src/fileVersion')
 
 const { ON_UPLOAD_PROGRESS } = asyncIterators
 
-const uploadBookComponentVersion = async (_, { file, id }, ctx) => {
+const uploadFileVersion = async (_, { file, id }, ctx) => {
   const pubsub = await getPubsub()
 
   const { fileSize } = file
@@ -58,10 +58,12 @@ const uploadBookComponentVersion = async (_, { file, id }, ctx) => {
   const versionName = (
     (Number.parseInt(service.model.versionName, 10) || 0) + 1
   ).toString()
+
   service.baseModel = Object.assign(
     service.model,
     {
       files: [source.id, converted.id],
+      parentId: service.model.id,
       title: source.name,
     },
     {
@@ -90,6 +92,6 @@ const uploadBookComponentVersion = async (_, { file, id }, ctx) => {
 
 module.exports = {
   Mutation: {
-    uploadBookComponentVersion,
+    uploadFileVersion,
   },
 }

@@ -13,15 +13,6 @@ type BookComponent {
   files: [FileVersion]
 }
 
-type FileVersion {
-  id: ID!
-  sourceFile: String!
-  convertedFile: String
-  created: DateTime!
-  versionName: String!
-  status: Boolean
-}
-
 type MetadataBookComponent {
   author: [MetadataBookUser]
   book_component_id: String

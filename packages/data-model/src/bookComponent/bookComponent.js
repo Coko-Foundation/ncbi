@@ -128,8 +128,7 @@ class BookComponent extends BaseModel {
           type: ['object'],
         },
         parentId: {
-          format: 'uuid',
-          type: 'string',
+          type: ['string', 'null'],
         },
         status: {
           type: ['string', 'null'],

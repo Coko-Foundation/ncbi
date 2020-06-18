@@ -31,20 +31,25 @@ class FileVersion extends BaseModel {
 
   static get schema() {
     const parentSchema = BookComponent.schema
-    const schema = [
+    const schemaAdditions = {}
+    const fields = [
       'abstract',
       'files',
       'bookId',
-      'Metadata',
+      'metadata',
       'isPublished',
       'status',
       'title',
       'versionName',
-    ].map(prop => parentSchema.properties[prop])
+    ]
+
+    fields.forEach(prop => {
+      schemaAdditions[prop] = parentSchema.properties[prop]
+    })
 
     return {
       properties: {
-        ...schema,
+        ...schemaAdditions,
         bookComponentId: {
           format: 'uuid',
           type: 'string',

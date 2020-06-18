@@ -7,11 +7,6 @@ type FileVersion {
   status: Boolean
 }
 
-extend type Query {
-  getBookComponents(bookId: ID!): [BookComponent!]
-  getBookComponent(id: ID!): BookComponent!
-}
-
 extend type Mutation {
   uploadFileVersion(file: UploadVersionFile, id: ID!): BookComponent
 }
