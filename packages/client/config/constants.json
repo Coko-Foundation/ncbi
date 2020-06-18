@@ -46,7 +46,9 @@
     "orgsRelated": "Organization may be related to other data",
     "usersStatusChange": "Only pending requests to join the organization can be accepted or rejected",
     "succesUpdateUser": " User $name modified succesfully",
-    "assignRolesWarning": "Only active users can be assigned roles."
+    "assignRolesWarning": "Only active users can be assigned roles",
+    "succesUpdateMetadata": "Metadata updated successfully",
+    "errorUpdateMetadata": "Metadata could not update"
   },
   "confirm": {
     "deleteOrgs": "Are you sure you want to delete organizations?",

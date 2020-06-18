@@ -1,4 +1,6 @@
 const { Model } = require('objection')
+const fs = require('fs')
+const path = require('path')
 const BaseModel = require('@pubsweet/base-model')
 const { AjvValidator } = require('objection')
 
@@ -67,6 +69,29 @@ class File extends BaseModel {
       },
       required: ['name'],
       type: 'object',
+    }
+  }
+
+  static convertedFiles() {
+    const files = []
+    fs.readdirSync(
+      path.resolve(__dirname, '../../../client/convertedxml'),
+    ).forEach(file => {
+      files.push(file)
+    })
+    return files
+  }
+
+  static readConvertedFile(file) {
+    const stats = fs.statSync(
+      path.resolve(__dirname, `../../../client/convertedxml/${file}`),
+    )
+    const fileSize = stats.size
+    return {
+      file: fs.readFileSync(
+        path.resolve(__dirname, `../../../client/convertedxml/${file}`),
+      ),
+      fileSize,
     }
   }
 }

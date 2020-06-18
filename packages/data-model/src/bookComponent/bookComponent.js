@@ -51,10 +51,6 @@ class BookComponent extends BaseModel {
         componentType: {
           type: ['string', 'null'],
         },
-        divisionId: {
-          format: 'uuid',
-          type: ['string', 'null'],
-        },
         files: {
           default: [],
           items: {
@@ -131,6 +127,9 @@ class BookComponent extends BaseModel {
           },
           type: ['object'],
         },
+        parentId: {
+          type: ['string', 'null'],
+        },
         status: {
           type: ['string', 'null'],
         },
@@ -141,7 +140,7 @@ class BookComponent extends BaseModel {
           type: ['string', 'null'],
         },
       },
-      required: ['bookId', 'divisionId'],
+      required: ['bookId'],
       type: 'object',
     }
   }

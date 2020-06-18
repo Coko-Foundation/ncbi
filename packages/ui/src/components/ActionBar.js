@@ -5,7 +5,7 @@ import styled from 'styled-components'
 import { override } from '@pubsweet/ui-toolkit'
 
 const Root = styled.div`
-  position: absolute;
+  position: ${props => props.position};
   bottom: 0;
   width: 100%;
   background: #eeeeee;
@@ -29,20 +29,22 @@ const Center = styled.div`
  * A component that can acts as footer action bar for the  bulk actions.
  * Often useful in dashboards, but not limited to them.
  */
-const ActionBar = ({ items, pushRightAfter }) => (
-  <Root pushRightAfter={pushRightAfter}>
+const ActionBar = ({ items, pushRightAfter, position }) => (
+  <Root pushRightAfter={pushRightAfter} position={position}>
     <Center>{items}</Center>
   </Root>
 )
 
 ActionBar.propTypes = {
   items: PropTypes.arrayOf(object),
+  position: PropTypes.string,
   pushRightAfter: PropTypes.number,
 }
 
 ActionBar.defaultProps = {
   items: [],
   pushRightAfter: 0,
+  position: 'absolute',
 }
 
 export default ActionBar

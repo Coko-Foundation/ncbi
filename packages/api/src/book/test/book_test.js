@@ -1,3 +1,4 @@
+/* eslint-disable no-shadow */
 /* eslint-disable jest/no-disabled-tests */
 // const {
 //   models: [{ model: Team }],
@@ -31,6 +32,73 @@ const fixtures = {
   },
 }
 
+const createBookAndOrganization = async (orgInput, bookInput, graphqlQuery) => {
+  const organisation = await createOrganization(orgInput, graphqlQuery)
+  const book = await createBook(
+    {
+      ...bookInput,
+      organisationId: organisation.id,
+    },
+    graphqlQuery,
+  )
+
+  return { book, organisation }
+}
+
+const createOrganization = async (input, graphqlQuery) => {
+  const { body } = await graphqlQuery(
+    `mutation($input: CreateOrganisationInput!) {
+        createOrganisation(input: $input) {
+          id
+          name
+          email
+        }
+      }`,
+    {
+      input: {
+        ...input,
+      },
+    },
+  )
+  return body.data.createOrganisation
+}
+
+const createBook = async (input, graphqlQuery) => {
+  const { body } = await graphqlQuery(
+    `mutation($input: CreateBookInput!) {
+          createBook(input: $input) {
+            id
+            organisation {
+              id
+              name
+            }
+            updated
+            title
+            workflow
+            status
+            settings {
+              chapterIndependently
+              multiplePublishedVersions
+              publishPdfDownload
+              completeBook
+              eachChapter
+            }
+          }
+        }`,
+    {
+      input,
+    },
+  )
+
+  return body
+}
+
+module.exports = {
+  createBook,
+  createBookAndOrganization,
+  createOrganization,
+}
+
 describe.skip('Book GraphQL', () => {
   let token
   let user
@@ -59,70 +127,12 @@ describe.skip('Book GraphQL', () => {
     await dbCleaner()
   })
 
-  const createBookAndOrganization = async (orgInput, bookInput) => {
-    const organisation = await createOrganization(orgInput)
-    const book = await createBook({
-      ...bookInput,
-      organisationId: organisation.id,
-    })
-
-    return { book, organisation }
-  }
-
-  const createOrganization = async input => {
-    const { body } = await graphqlQuery(
-      `mutation($input: CreateOrganisationInput!) {
-        createOrganisation(input: $input) {
-            id
-            name
-            email
-          }
-        }`,
-      {
-        input: {
-          ...input,
-        },
-      },
-    )
-    return body.data.createOrganisation
-  }
-
-  const createBook = async input => {
-    const { body } = await graphqlQuery(
-      `mutation($input: CreateBookInput!) {
-        createBook(input: $input) {
-            id
-            organisation {
-              id
-              name
-            }
-            updated
-            title
-            workflow
-            status
-            settings {
-              chapterIndependently
-              multiplePublishedVersions
-              publishPdfDownload
-              completeBook
-              eachChapter
-            }
-          }
-        }`,
-      {
-        input,
-      },
-    )
-
-    return body
-  }
-
   it('can get Books', async () => {
     const input = {
       email: 'org@test.org',
       name: 'testorg',
     }
-    const organisation = await createOrganization(input)
+    const organisation = await createOrganization(input, graphqlQuery)
 
     await new Book({
       organisationId: organisation.id,
@@ -180,6 +190,7 @@ describe.skip('Book GraphQL', () => {
     const { book, organisation } = await createBookAndOrganization(
       input,
       createInput,
+      graphqlQuery,
     )
 
     expect(book).toMatchObject({
@@ -244,7 +255,11 @@ describe.skip('Book GraphQL', () => {
       title: 'test book update',
     }
 
-    const { book } = await createBookAndOrganization(input, createInput)
+    const { book } = await createBookAndOrganization(
+      input,
+      createInput,
+      graphqlQuery,
+    )
     const { body } = await graphqlQuery(
       `mutation ($id: ID!, $input: UpdateInput)
         {
@@ -321,15 +336,19 @@ describe.skip('Book GraphQL', () => {
     const { book, organisation } = await createBookAndOrganization(
       input,
       createInput,
+      graphqlQuery,
     )
 
     const {
       data: { createBook: book1 },
-    } = await createBook({
-      ...createInput,
-      organisationId: organisation.id,
-      title: 'test book 1',
-    })
+    } = await createBook(
+      {
+        ...createInput,
+        organisationId: organisation.id,
+        title: 'test book 1',
+      },
+      graphqlQuery,
+    )
 
     const { body } = await graphqlQuery(
       `mutation($id: [ID]) {

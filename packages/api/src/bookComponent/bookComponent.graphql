@@ -4,11 +4,13 @@ type BookComponent {
   title: String
   updated: DateTime
   created: DateTime
+  versionName: String
   divisionId: ID!
   isPublished: Int
   componentType: String!
   metadata: MetadataBookComponent
-  files: [File]
+  bookComponentId: ID!
+  files: [FileVersion]
 }
 
 type MetadataBookComponent {
@@ -49,6 +51,11 @@ input UploadConvertFiles {
   fileSize: Int
 }
 
+input UploadVersionFile {
+  data: Upload!
+  fileSize: Int
+}
+
 type ResultProgress {
   percentage: Int!
   file: String
@@ -58,11 +65,18 @@ type ResultProgress {
 
 extend type Query {
   getBookComponents(bookId: ID!): [BookComponent!]
+  getBookComponent(id: ID!): BookComponent!
 }
 
 extend type Mutation {
   uploadConvertFiles(files: [UploadConvertFiles!], id: ID!): [BookComponent!]
   updateBookComponent(id: ID!, input: UpdateBookComponentInput): BookComponent!
+  updateBookComponentOrder(
+    nextDivisionId: ID
+    prevDivisionId: ID
+    bookComponentId: ID
+    bookComponentOrder: [ID]
+  ): String
 }
 
 extend type Subscription {

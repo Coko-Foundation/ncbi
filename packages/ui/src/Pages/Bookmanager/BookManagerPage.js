@@ -1,3 +1,4 @@
+/* eslint-disable no-param-reassign */
 /* eslint-disable no-plusplus */
 /* eslint-disable no-shadow */
 /* eslint-disable no-debugger */
@@ -5,27 +6,35 @@
 /* eslint-disable react/prop-types */
 import React, { useEffect, useState } from 'react'
 import styled from 'styled-components'
-import { useQuery } from '@apollo/react-hooks'
+import { useQuery, useMutation } from '@apollo/react-hooks'
 import { Accordion } from '@pubsweet/ui'
 import { th, lighten } from '@pubsweet/ui-toolkit'
 import { DndProvider } from 'react-dnd'
 import { HTML5Backend } from 'react-dnd-html5-backend'
-import { chunk } from 'lodash'
+import { groupBy, cloneDeep } from 'lodash'
 
-import Card from './Card'
+import BookComponentRow from './Book/BookComponentRow'
 import query from './graphql'
 import useMenu from './../../common/useMenu'
-import BookMetadata from './Modals/BookMetadata'
-import BookSettings from './Modals/BookSettings'
-import BookTeams from './Modals/BookTeams'
-import BookUpload from './Modals/BookUpload'
-import BookComponent from './Modals/BookComponent'
+import {
+  BookMetadata,
+  BookSettings,
+  BookTeams,
+  BookUpload,
+  BookTOC,
+} from './Book/Modals'
 
 const Root = styled.div`
   display: flex;
   flex-direction: column;
   margin-left: 20px;
   margin-right: 20px;
+`
+const Header = styled.div`
+  display: flex;
+  flex-direction: row;
+  align-content: space-between;
+  justify-content: space-between;
 `
 const Title = styled.div`
   color: ${th('colorText')};
@@ -38,10 +47,6 @@ const Line = styled.div`
   border: 1px solid ${lighten('colorPrimary', 0.8)};
 `
 
-const CenterSpan = styled.span`
-  margin: auto;
-`
-
 const Column = styled.div`
   flex: 0 0 ${props => props.width || '100px'};
   display: flex;
@@ -50,7 +55,6 @@ const Column = styled.div`
   text-align: left;
   padding: 0 0.5em;
   margin: 0px;
-}
 `
 
 const ColumnTitle = styled.div`
@@ -61,7 +65,6 @@ const ColumnTitle = styled.div`
   text-align: left;
   padding: 0 0.5em;
   margin: 0px;
-}
 `
 
 const Row = styled.div`
@@ -88,11 +91,32 @@ const arrayMove = (arr, oldIndex, newIndex) => {
   return arr
 }
 
-const BookManagerPage = props => {
-  const { bookId } = props.match.params
+const Divisions = [
+  {
+    label: 'Front',
+    value: 'frontMatter',
+  },
+  {
+    label: 'Body',
+    value: 'body',
+  },
+  {
+    label: 'Back',
+    value: 'backMatter',
+  },
+]
 
-  const [rowModal, setRowModal] = useState()
-
+const BookManagerPage = ({
+  history,
+  match: {
+    params: { bookId },
+  },
+}) => {
+  const [bookComponentsOrder, setOrder] = useState([])
+  Divisions.map(div => {
+    div.state = useState([])
+    return div
+  })
   const { data } = useQuery(query.GET_BOOK_USERS, {
     variables: {
       id: bookId,
@@ -104,177 +128,119 @@ const BookManagerPage = props => {
     },
   })
 
-  const { data: bookComponents } = useQuery(query.GET_BOOK_COMPONENTS, {
-    variables: { bookId },
-  })
+  const [updateBookComponentOrder] = useMutation(
+    query.UPDATE_BOOK_COMPONENT_ORDER,
+  )
 
   const setPageMenu = useMenu()
-
   useEffect(() => {
     if (data && data.getBook) {
       setPageMenu({
         payload: {
           page: [
-            <BookUpload book={data.getBook} />,
-            <BookMetadata book={data.getBook} />,
-            <BookSettings book={data.getBook} />,
-            <BookTeams book={data.getBook} />,
+            <BookUpload book={data && data.getBook} />,
+            <BookMetadata book={data && data.getBook} />,
+            <BookSettings book={data && data.getBook} />,
+            <BookTeams book={data && data.getBook} />,
           ],
           pushRightAfter: 2,
         },
         type: 'update',
       })
+      let bookComponents = []
+      Divisions.map(div => {
+        cloneDeep(data.getBook.divisions).forEach(division => {
+          if (div.value === division.label) {
+            div.id = division.id
+            bookComponents = bookComponents.concat(division.bookComponents)
+          }
+        })
+        return div
+      })
+      setOrder(bookComponents)
     }
-  }, [data])
+  }, [JSON.stringify(data)])
 
-  const test = chunk(bookComponents && bookComponents.getBookComponents, 3)
+  const bookComponentsOrderGrouped = groupBy(
+    bookComponentsOrder,
+    component => component.divisionId,
+  )
 
-  const [front, setFront] = useState(test[0])
-  const [body, setBody] = useState(test[1])
-
-  useEffect(() => {
-    setFront(test[0])
-    setBody(test[1])
-  }, [bookComponents])
-
+  // if (loading) return null
+  let count = -1
   return (
     <Root>
-      <Title>{data && data.getBook && data.getBook.title}</Title>
-      <Accordion label="Front" startExpanded>
-        <Row height="40px">
-          <ColumnTitle className="header">TITLE</ColumnTitle>
-          <Column className="header">VERSION</Column>
-          <Column className="header" width="150px">
-            LAST PUBLISHED
-          </Column>
-          <Column className="header">STATUS </Column>
-          <Column className="header" width="200px">
-            LAST UPDATED
-          </Column>
-        </Row>
-        {(front || []).map((item, index) => (
-          <Card
-            createPlaceholder={(index, item) => {
-              if (front.every(fr => !fr.dirty)) {
-                const cloned = Object.assign({}, item.row, {
-                  dirty: true,
-                  title: '',
-                  updated: '',
-                })
+      <Header>
+        <Title>{data && data.getBook && data.getBook.title}</Title>
+        <BookTOC
+          book={data && data.getBook}
+          bookComponents={bookComponentsOrder}
+        />
+      </Header>
+      {Divisions.map(section => {
+        const sectionData = bookComponentsOrderGrouped[section.id] || []
+        return [
+          <Accordion label={section.label} startExpanded>
+            <Row height="40px">
+              <ColumnTitle className="header">TITLE</ColumnTitle>
+              <Column className="header">VERSION</Column>
+              <Column className="header" width="150px">
+                LAST PUBLISHED
+              </Column>
+              <Column className="header">STATUS </Column>
+              <Column className="header" width="200px">
+                LAST UPDATED
+              </Column>
+            </Row>
+            {sectionData.map((item, index) => {
+              count += 1
 
-                const newArray = [...front]
-                if (item.group !== 'front') {
-                  newArray.splice(index, 0, cloned)
-                } else {
-                  newArray[item.index] = cloned
-                  arrayMove(newArray, item.index, index)
-                }
-                setFront([...newArray])
-              } else {
-                const newArray = [...front]
-                arrayMove(newArray, item.index, index)
-                setFront(newArray)
-              }
-            }}
-            group="front"
-            id={item.id}
-            index={index}
-            key={`front-${item.id}`}
-            moveItem={(index, item) => {
-              const newArray = [...front]
-              newArray[index] = item.row
-              setFront(newArray)
-              if (item.group !== 'front') {
-                const bodyArray = [...body]
-                const indexElem = bodyArray.findIndex(
-                  itm => itm.id === item.row.id,
-                )
-                bodyArray.splice(indexElem, 1)
-                setBody(bodyArray)
-              }
-            }}
-            row={item}
-          />
-        ))}
-      </Accordion>
-      <Line />
-      <Accordion label="Body" startExpanded>
-        <Row height="40px">
-          <ColumnTitle className="header">TITLE</ColumnTitle>
-          <Column className="header">VERSION</Column>
-          <Column className="header" width="150px">
-            LAST PUBLISHED
-          </Column>
-          <Column className="header">STATUS </Column>
-          <Column className="header" width="200px">
-            LAST UPDATED
-          </Column>
-        </Row>
-        {(body || []).map((item, index) => (
-          <Card
-            createPlaceholder={(index, item) => {
-              if (body.every(fr => !fr.dirty)) {
-                const cloned = Object.assign({}, item.row, {
-                  dirty: true,
-                  title: '',
-                  updated: '',
-                })
+              return (
+                <BookComponentRow
+                  bookComponentsOrder={bookComponentsOrder}
+                  createPlaceholder={(index, item) => {
+                    const newArray = [...item.bookComponentsOrder]
+                    if (section.value !== item.group) {
+                      newArray[item.index].divisionId = section.id
+                    }
 
-                const newArray = [...body]
-                // console.log(item, 'body')
-                if (item.group !== 'body') {
-                  newArray.splice(index, 0, cloned)
-                } else {
-                  newArray[item.index] = cloned
-                  arrayMove(newArray, item.index, index)
-                }
-                setBody([...newArray])
-              } else {
-                const newBody = [...body]
-                // debugger
-                arrayMove(newBody, item.index, index)
-                setBody(newBody)
-              }
-            }}
-            group="body"
-            id={item.id}
-            index={index}
-            key={`body-${item.id}`}
-            moveItem={(index, item) => {
-              const newArray = [...body]
-              newArray[index] = item.row
-              setBody(newArray)
-              if (item.group !== 'body') {
-                const frontArray = [...front]
-                const indexElem = frontArray.findIndex(
-                  itm => itm.id === item.row.id,
-                )
-                frontArray.splice(indexElem, 1)
-                setFront(frontArray)
-              }
-            }}
-            row={item}
-          >
-            <ColumnTitle>{item.title}</ColumnTitle>
-            <Column>
-              {' '}
-              <CenterSpan>1</CenterSpan>
-            </Column>
-            <Column width="150px">
-              <CenterSpan>-</CenterSpan>
-            </Column>
-            <Column>
-              <CenterSpan>Previewing</CenterSpan>
-            </Column>
-            <Column width="200px">{item.updated}</Column>
-          </Card>
-        ))}
-      </Accordion>
-      <Line />
-      <Accordion label="Back">to do</Accordion>
-      {rowModal ? (
-        <BookComponent editMode rowData={rowModal} setRowData={setRowModal} />
-      ) : null}
+                    arrayMove(newArray, item.index, index)
+                    setOrder([...newArray])
+                  }}
+                  endDrop={(itm, isDropped) => {
+                    const divisionsWitBookComponents = groupBy(
+                      itm.bookComponentsOrder,
+                      component => component.divisionId,
+                    )
+
+                    updateBookComponentOrder({
+                      variables: {
+                        bookComponentId: itm.row.id,
+                        bookComponentOrder: divisionsWitBookComponents[
+                          itm.row.divisionId
+                        ].map(order => order.id),
+                        nextDivisionId: itm.row.divisionId,
+                        prevDivisionId: itm.originalPlace.divisionId,
+                      },
+                    })
+                  }}
+                  group={section.value}
+                  id={item.id}
+                  index={count}
+                  key={`${item.id}-${section.value}`}
+                  moveItem={(index, item) => {}}
+                  onRowClick={() => {
+                    const bookComponentUrl = `/bookmanager/${bookId}/${item.id}`
+                    history.push(bookComponentUrl)
+                  }}
+                  row={item}
+                />
+              )
+            })}
+          </Accordion>,
+          <Line />,
+        ]
+      })}
     </Root>
   )
 }
@@ -284,3 +250,28 @@ export default props => (
     <BookManagerPage {...props} />
   </DndProvider>
 )
+
+// const divisionId = null
+// const countItem = itm.index
+// const position = ''
+// let divisionId = null
+// let countItem = itm.index
+// Divisions.map(div => {
+//   cloneDeep(data.getBook.divisions).forEach(division => {
+//     if (div.value === division.label) {
+//       division.bookComponents = division.bookComponents.filter(
+//         bookComponent => bookComponent.id !== itm.row.id,
+//       )
+//       if (
+//         countItem <= division.bookComponents.length &&
+//         !divisionId
+//       ) {
+//         position = countItem
+//         divisionId = division.id
+//       } else {
+//         countItem -= division.bookComponents.length
+//       }
+//     }
+//   })
+//   return div
+// })

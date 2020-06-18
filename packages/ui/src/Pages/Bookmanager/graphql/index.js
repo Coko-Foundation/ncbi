@@ -1,6 +1,38 @@
 /* eslint-disable sort-keys */
 import gql from 'graphql-tag'
 
+const editorAuthor = `
+  affiliation
+  degrees
+  email
+  givenName
+  role
+  suffix
+  surname
+`
+
+const bookComponent = `
+  id
+  title
+  updated
+  created
+  isPublished
+  abstract
+  divisionId
+  versionName
+  metadata {
+    author {
+      ${editorAuthor}
+    }
+    book_component_id
+    language
+    alt_title
+    sub_title
+    date_created
+    date_updated
+  }
+`
+
 const GET_BOOK_USERS = gql`
   query($input: SearchModelInput, $id: ID!) {
     getBook(input: $input, id: $id) {
@@ -11,6 +43,13 @@ const GET_BOOK_USERS = gql`
       workflow
       organisation {
         id
+      }
+      divisions {
+        id
+        bookComponents {
+          ${bookComponent}
+        }
+        label
       }
       settings {
         chapterIndependently
@@ -62,23 +101,11 @@ const GET_BOOK_USERS = gql`
       }
       metadata {
         author {
-          affiliation
-          degrees
-          email
-          givenName
-          role
-          suffix
-          surname
+          ${editorAuthor}
         }
         book_id
         editor {
-          affiliation
-          degrees
-          email
-          givenName
-          role
-          suffix
-          surname
+          ${editorAuthor}
         }
         language
         pub_date
@@ -106,23 +133,11 @@ const UPDATE_BOOK = gql`
       }
       metadata {
         author {
-          affiliation
-          degrees
-          email
-          givenName
-          role
-          suffix
-          surname
+          ${editorAuthor}
         }
         book_id
         editor {
-          affiliation
-          degrees
-          email
-          givenName
-          role
-          suffix
-          surname
+          ${editorAuthor}
         }
         language
         pub_date
@@ -201,29 +216,15 @@ const UPDATE_BOOK_TEAM = gql`
 const UPLOAD_CONVERT_FILE = gql`
   mutation uploadConvertFiles($files: [UploadConvertFiles!], $id: ID!) {
     uploadConvertFiles(files: $files, id: $id) {
+      ${bookComponent}
+    }
+  }
+`
+
+const GET_BOOK_DIVISIONS = gql`
+  query getBookDivisions($bookId: ID!) {
+    getBookDivisions(bookId: $bookId) {
       id
-      title
-      updated
-      created
-      abstract
-      isPublished
-      metadata {
-        author {
-          affiliation
-          degrees
-          email
-          givenName
-          role
-          suffix
-          surname
-        }
-        book_component_id
-        language
-        alt_title
-        sub_title
-        date_created
-        date_updated
-      }
     }
   }
 `
@@ -231,28 +232,24 @@ const UPLOAD_CONVERT_FILE = gql`
 const GET_BOOK_COMPONENTS = gql`
   query getBookComponents($bookId: ID!) {
     getBookComponents(bookId: $bookId) {
-      id
-      title
-      updated
-      created
-      isPublished
-      abstract
-      metadata {
-        author {
-          affiliation
-          degrees
-          email
-          givenName
-          role
-          suffix
-          surname
-        }
-        book_component_id
-        language
-        alt_title
-        sub_title
-        date_created
-        date_updated
+      ${bookComponent}
+    }
+  }
+`
+
+const GET_BOOK_COMPONENT = gql`
+  query getBookComponent($id: ID!) {
+    getBookComponent(id: $id) {
+      ${bookComponent}
+      files {
+        id
+        created
+        sourceFile
+        sourceFileId
+        convertedFile
+        convertedFileId
+        versionName
+        status
       }
     }
   }
@@ -272,29 +269,37 @@ const UPLOAD_PROGRESS = gql`
 const UPDATE_BOOK_COMPONENT = gql`
   mutation updateBookComponent($id: ID!, $input: UpdateBookComponentInput) {
     updateBookComponent(id: $id, input: $input) {
+      ${bookComponent}
+    }
+  }
+`
+
+const UPDATE_BOOK_COMPONENT_ORDER = gql`
+  mutation updateBookComponentOrder(
+    $nextDivisionId: ID
+    $prevDivisionId: ID
+    $bookComponentId: ID
+    $bookComponentOrder: [ID]
+  ) {
+    updateBookComponentOrder(
+      bookComponentOrder: $bookComponentOrder
+      nextDivisionId: $nextDivisionId
+      prevDivisionId: $prevDivisionId
+      bookComponentId: $bookComponentId
+    )
+  }
+`
+const UPLOAD_FILE_VERSION = gql`
+  mutation($file: UploadVersionFile, $id: ID!) {
+    uploadFileVersion(file: $file, id: $id) {
       id
-      title
-      abstract
-      updated
       created
-      isPublished
-      metadata {
-        author {
-          affiliation
-          degrees
-          email
-          givenName
-          role
-          suffix
-          surname
-        }
-        book_component_id
-        language
-        alt_title
-        sub_title
-        date_created
-        date_updated
-      }
+      sourceFile
+      sourceFileId
+      convertedFile
+      convertedFileId
+      versionName
+      status
     }
   }
 `
@@ -302,13 +307,17 @@ const UPDATE_BOOK_COMPONENT = gql`
 export default {
   UPDATE_BOOK,
   UPDATE_BOOK_COMPONENT,
+  UPDATE_BOOK_COMPONENT_ORDER,
   GET_BOOK_USERS,
   GET_BOOKS,
+  GET_BOOK_DIVISIONS,
   DELETE_BOOKS,
   CHECKALL_BOOK,
   GET_BOOK_TEAMS,
   GET_BOOK_COMPONENTS,
+  GET_BOOK_COMPONENT,
   UPDATE_BOOK_TEAM,
   UPLOAD_CONVERT_FILE,
   UPLOAD_PROGRESS,
+  UPLOAD_FILE_VERSION,
 }

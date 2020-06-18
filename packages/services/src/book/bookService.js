@@ -3,6 +3,7 @@
 /* eslint-disable no-return-await */
 // const config = require('config')
 const { model: Book } = require('ncbi-data-model/src/book')
+const { model: BookComponent } = require('ncbi-data-model/src/bookComponent')
 const TeamService = require('../team/teamService')
 
 const teams = {
@@ -42,6 +43,32 @@ class BookService {
       object_type: 'book',
     })
     return this.teams
+  }
+
+  async getBookComponentsByDivision() {
+    const { divisions } = await this.baseModel.getDivisions()
+    this.divisions = divisions
+    return Promise.all(
+      divisions.map(async division => {
+        if (division.bookComponents.length > 0) {
+          division.bookComponents = await BookComponent.query()
+            .whereIn('id', division.bookComponents)
+            .orderByRaw(
+              `array_position(array['${division.bookComponents.join(
+                "'::uuid,'",
+              )}'::uuid], id)`,
+            )
+            .debug()
+        }
+        division.bookComponents = (division.bookComponents || []).map(
+          bookComponent => {
+            bookComponent.divisionId = division.id
+            return bookComponent
+          },
+        )
+        return division
+      }),
+    )
   }
 
   static async getBook(data) {
