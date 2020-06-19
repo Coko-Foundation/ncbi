@@ -86,16 +86,16 @@ export default ({ book, bookComponents }) => {
   const [modalIsOpen, setIsOpen] = useState(false)
 
   const {
-    alt_title,
-    author,
-    date_created,
-    date_updated,
+    alt_title = false,
+    author = false,
+    date_created = null,
+    date_updated = null,
     // display_headings,
     // group_chapters_in_parts,
     // order_chapters_by,
     // order_parts_by,
-    subtitle,
-  } = book ? book.settings.toc : {}
+    subtitle = false,
+  } = ((book || {}).settings || {}).toc || {}
 
   return (
     <Root>
@@ -122,7 +122,7 @@ export default ({ book, bookComponents }) => {
                 <Chapter>
                   <ChapterTitle>{item.title}</ChapterTitle>
                   <AltTitle>
-                    {alt_title ? item.metadata.alt_title : ''}
+                    {alt_title ? (item.metadata || {}).alt_title : ''}
                   </AltTitle>
                   <AltTitle>
                     {subtitle && item.metadata.sub_title
