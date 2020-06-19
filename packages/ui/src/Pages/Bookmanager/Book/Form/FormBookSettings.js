@@ -4,7 +4,7 @@
 /* eslint-disable react/prop-types */
 import React, { useImperativeHandle } from 'react'
 import { withFormik, Form, Field, ErrorMessage } from 'formik'
-import { ErrorText, Icon } from '@pubsweet/ui'
+import { ErrorText } from '@pubsweet/ui'
 import { th, lighten } from '@pubsweet/ui-toolkit'
 import { isEmpty } from 'lodash'
 import styled from 'styled-components'
@@ -62,10 +62,7 @@ const NewLine = styled.div`
   width: 100%;
   height: ${th('gridUnit')};
 `
-const LockIcon = styled(Icon)`
-  padding-top: 15px;
-  cursor: pointer;
-`
+
 const ToggleField = ({
   field,
   form: { setFieldValue, values },
@@ -83,16 +80,10 @@ const ToggleField = ({
       }
       value={field.value}
       {...field}
-      disabled={props.locked || props.disabled}
-      title={props.locked ? 'Only System Admins can change this setting.' : ''}
+      disabled={props.disabled}
+      locked={props.locked}
+      title={props.locked ? 'Only System Admins can change this setting' : ''}
     />
-    {props.locked ? (
-      <LockIcon size="2" title="Only System Admins can change this setting.">
-        lock
-      </LockIcon>
-    ) : (
-      ''
-    )}
   </>
 )
 
@@ -153,6 +144,7 @@ const Basic = ({
             </label>
             <UiField
               component={ToggleField}
+              locked
               name="settings.chapterIndependently"
             />
           </InputWrapper>
@@ -170,6 +162,7 @@ const Basic = ({
               component={ToggleField}
               name="settings.multiplePublishedVersions"
               readonly={editMode}
+              locked
             />
           </InputWrapper>
           <ErrorMessage

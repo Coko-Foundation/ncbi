@@ -4,6 +4,7 @@ import React, { useState, useEffect } from 'react'
 import PropTypes from 'prop-types'
 import styled from 'styled-components'
 import { override, th } from '@pubsweet/ui-toolkit'
+import { Icon } from '@pubsweet/ui'
 
 const Root = styled.div`
   display: flex;
@@ -46,6 +47,9 @@ const Input = styled.input`
   width: 1px;
   position: absolute;
 `
+const LockIcon = styled(Icon)`
+  cursor: pointer;
+`
 
 /**
  * A component that can acts as switch input  .
@@ -57,33 +61,51 @@ const Toggle = ({
   title,
   name,
   disabled,
+  locked,
   value,
   onClick,
   dataTestId,
 }) => {
   const [ischecked, setChecked] = useState(value || false)
+  const [isLocked, setLocked] = useState(locked)
 
   useEffect(() => {
     setChecked(value)
-  }, [value])
+  }, [value, isLocked])
+
+  let lock
+  if (typeof isLocked !== 'undefined') {
+    lock = (
+      <LockIcon
+        color={isLocked ? 'black' : '#3d4446'}
+        onClick={() => {
+          setLocked(!isLocked)
+        }}
+        size="2"
+        title="Only System Admins can change this setting."
+      >
+        {isLocked ? 'lock' : 'unlock'}
+      </LockIcon>
+    )
+  }
 
   return (
     <Root title={title}>
       <Input name={name} type="text" value={ischecked ? 'true' : 'false'} />
-
       <ToggleUI
-        data-test-id={dataTestId}
         checked={ischecked}
+        data-test-id={dataTestId}
+        disabled={disabled || isLocked}
         onClick={() => {
-          if (!disabled) {
+          if (!(disabled || isLocked)) {
             onClick(!ischecked)
             setChecked(!ischecked)
           }
         }}
-        disabled={disabled}
       >
         <ToggleButton checked={ischecked} />
       </ToggleUI>
+      {lock}
       {labelChecked && ischecked ? (
         <>
           <Label data-test-id={`${dataTestId}-label`}>{labelChecked}</Label>

@@ -45,6 +45,22 @@ const NewButton = styled(Button)`
   }
 `
 
+const OutlinedButton = styled(Button)`
+  color: ${th('colorPrimary')};
+  border: ${th('borderWidth')} ${th('borderStyle')} ${th('colorPrimary')};
+  border-radius: ${th('borderRadius')};
+
+  background: transparent;
+  margin: 0 10px;
+
+  &:hover {
+    background: transparent;
+  }
+  &:focus {
+    background: transparent;
+  }
+`
+
 const StyledModal = styled(Modal)`
   > div {
     width: 100%;
@@ -100,12 +116,13 @@ export default ({ refetchData, book }) => {
               Save
             </Button>
 
-            <Button
+            <OutlinedButton
+              primary
               data-test-id="cancel-book-metadata"
               onClick={() => setIsOpen(false)}
             >
               Cancel
-            </Button>
+            </OutlinedButton>
           </ModalFooter>
         </CreateModal>
       </StyledModal>

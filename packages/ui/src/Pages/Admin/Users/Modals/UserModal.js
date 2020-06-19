@@ -7,6 +7,7 @@ import { getOperationName } from 'apollo-utilities'
 import styled from 'styled-components'
 import Modal from 'react-modal'
 import { Button } from '@pubsweet/ui'
+import { th } from '@pubsweet/ui-toolkit'
 import {
   Modal as CreateModal,
   ModalBody,
@@ -32,6 +33,21 @@ const StyledModal = styled(Modal)`
   left: 50%;
   -webkit-transform: translate(-50%, -50%);
   transform: translate(-50%, -50%);
+`
+const OutlinedButton = styled(Button)`
+  color: ${th('colorPrimary')};
+  border: ${th('borderWidth')} ${th('borderStyle')} ${th('colorPrimary')};
+  border-radius: ${th('borderRadius')};
+
+  background: transparent;
+  margin: 0;
+
+  &:hover {
+    background: transparent;
+  }
+  &:focus {
+    background: transparent;
+  }
 `
 
 export default ({ editMode, rowData, setRowData, teams, organizationName }) => {
@@ -131,7 +147,9 @@ export default ({ editMode, rowData, setRowData, teams, organizationName }) => {
             >
               {s('form.save')}
             </Button>
-            <Button onClick={() => closeModal()}>{s('form.cancel')}</Button>
+            <OutlinedButton primary onClick={() => closeModal()}>
+              {s('form.cancel')}
+            </OutlinedButton>
           </ModalFooter>
         </CreateModal>
       </StyledModal>
