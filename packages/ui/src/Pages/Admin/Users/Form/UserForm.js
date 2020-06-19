@@ -37,28 +37,31 @@ const ToggleTeam = ({
   form: { setFieldValue, values },
   team,
   ...props
-}) => (
-  <Toggle
-    label={team.name}
-    onClick={value => {
-      if (value) {
-        const foundRemove = values.teams.remove.indexOf(team.id)
-        if (foundRemove >= 0) {
-          values.teams.remove.splice(foundRemove, 1)
+}) => {
+  const teamName = team.name === 'Admin Organisation' ? 'Admin' : team.name
+  return (
+    <Toggle
+      label={teamName}
+      onClick={value => {
+        if (value) {
+          const foundRemove = values.teams.remove.indexOf(team.id)
+          if (foundRemove >= 0) {
+            values.teams.remove.splice(foundRemove, 1)
+          }
+          values.teams.assign.push(team.id)
+        } else {
+          const foundAssign = values.teams.assign.indexOf(team.id)
+          if (foundAssign >= 0) {
+            values.teams.assign.splice(foundAssign, 1)
+          }
+          values.teams.remove.push(team.id)
         }
-        values.teams.assign.push(team.id)
-      } else {
-        const foundAssign = values.teams.assign.indexOf(team.id)
-        if (foundAssign >= 0) {
-          values.teams.assign.splice(foundAssign, 1)
-        }
-        values.teams.remove.push(team.id)
-      }
-      setFieldValue('teams', values.teams)
-    }}
-    {...props}
-  />
-)
+        setFieldValue('teams', values.teams)
+      }}
+      {...props}
+    />
+  )
+}
 
 const ToggleStatus = ({ field, form: { setFieldValue } }) => (
   <Toggle

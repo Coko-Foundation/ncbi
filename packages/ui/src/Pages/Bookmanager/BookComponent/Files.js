@@ -1,14 +1,15 @@
+/* eslint-disable jsx-a11y/anchor-is-valid */
 /* eslint-disable no-debugger */
 /* eslint-disable sort-keys */
 /* eslint-disable jsx-a11y/label-has-for */
 /* eslint-disable no-unused-expressions */
 /* eslint-disable react/prop-types */
 import config from 'config'
-import React, { useState, useEffect } from 'react'
+import React, { useState } from 'react'
 import { Formik } from 'formik'
 import cloneDeep from 'lodash/cloneDeep'
 import { useMutation, useSubscription } from '@apollo/react-hooks'
-import { Accordion, Button } from '@pubsweet/ui'
+import { Accordion, Button, Link } from '@pubsweet/ui'
 import { th, lighten } from '@pubsweet/ui-toolkit'
 import 'react-datepicker/dist/react-datepicker.css'
 import styled from 'styled-components'
@@ -66,9 +67,9 @@ const Files = ({ values, bookId }) => {
   const columns = [
     {
       cellRenderer: () => ({ cellData, rowData }) => (
-        <Button download href="#">
+        <Link download href="#">
           {cellData}
-        </Button>
+        </Link>
       ),
       dataKey: 'sourceFile',
       disableSort: true,
@@ -76,14 +77,14 @@ const Files = ({ values, bookId }) => {
     },
     {
       cellRenderer: () => ({ cellData, rowData }) => (
-        <Button download>{cellData}</Button>
+        <Link download>{cellData}</Link>
       ),
       dataKey: 'convertedFile',
       disableSort: true,
       label: 'Converted ',
     },
     {
-      cellRenderer: () => ({ cellData }) => <>Upladed {cellData} by Admin</>,
+      cellRenderer: () => ({ cellData }) => <> {cellData} by Admin</>,
       dataKey: 'created',
       disableSort: true,
       label: 'Uploaded ',
@@ -106,13 +107,11 @@ const Files = ({ values, bookId }) => {
   ]
   const inputReference = React.createRef()
   const [fileVersion, setFileVersion] = useState({})
-  // , { data: newFileVersion }
   const [uploadBookComponentVersion] = useMutation(query.UPLOAD_FILE_VERSION)
   const { data } = useSubscription(query.UPLOAD_PROGRESS)
   const fileUploadAction = () => {
     inputReference.current.click()
   }
-
   const saveFileVersion = () => {
     uploadBookComponentVersion({
       update: (store, { data: { uploadFileVersion } }) => {
@@ -138,6 +137,7 @@ const Files = ({ values, bookId }) => {
             id: values.id,
           },
         })
+        setFileVersion({})
       },
       variables: {
         file: Object.assign({
@@ -148,17 +148,13 @@ const Files = ({ values, bookId }) => {
       },
     })
   }
-  let currentStatus = !data ? false : data.uploadConvertFileProgress
-  useEffect(() => {
-    if (data && data.uploadConvertFileProgress) {
-      currentStatus.progress === 100 ? (currentStatus = {}) : null
-    }
-  }, [data])
+  const currentStatus = !data ? false : data.uploadConvertFileProgress
 
   const fileUploadInputChange = e => {
     setFileVersion(
       Object.assign(e.target.files[0], { progress: 0, status: null }),
     )
+    Object.assign(currentStatus, { percentage: 0 })
   }
   return (
     <Wraper>
@@ -170,9 +166,7 @@ const Files = ({ values, bookId }) => {
                 <Button onClick={fileUploadAction} primary size="small">
                   Upload file version
                 </Button>
-                {fileVersion &&
-                fileVersion.name &&
-                currentStatus.percentage !== 100 ? (
+                {fileVersion && fileVersion.name && (
                   <FileUpload>
                     {currentStatus.percentage ? (
                       <ProgressBar
@@ -192,8 +186,6 @@ const Files = ({ values, bookId }) => {
                       Remove
                     </OutlineButton>
                   </FileUpload>
-                ) : (
-                  ''
                 )}
                 <input
                   accept=".doc,.docx,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document"

@@ -116,7 +116,7 @@ export default ({ book, bookComponents }) => {
             <BookTitle>{book && book.title}</BookTitle>
           </ModalHeader>
           <ModalBody>
-            <Title> Table of content</Title>
+            <Title> Table of contents</Title>
             {bookComponents &&
               bookComponents.map(item => (
                 <Chapter>
