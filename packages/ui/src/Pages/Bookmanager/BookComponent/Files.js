@@ -1,3 +1,4 @@
+/* eslint-disable jsx-a11y/anchor-is-valid */
 /* eslint-disable no-debugger */
 /* eslint-disable sort-keys */
 /* eslint-disable jsx-a11y/label-has-for */
@@ -8,7 +9,7 @@ import React, { useState, useEffect } from 'react'
 import { Formik } from 'formik'
 import cloneDeep from 'lodash/cloneDeep'
 import { useMutation, useSubscription } from '@apollo/react-hooks'
-import { Accordion, Button } from '@pubsweet/ui'
+import { Accordion, Button, Link } from '@pubsweet/ui'
 import { th, lighten } from '@pubsweet/ui-toolkit'
 import 'react-datepicker/dist/react-datepicker.css'
 import styled from 'styled-components'
@@ -66,9 +67,9 @@ const Files = ({ values, bookId }) => {
   const columns = [
     {
       cellRenderer: () => ({ cellData, rowData }) => (
-        <Button download href="#">
+        <Link download href="#">
           {cellData}
-        </Button>
+        </Link>
       ),
       dataKey: 'sourceFile',
       disableSort: true,
@@ -76,14 +77,14 @@ const Files = ({ values, bookId }) => {
     },
     {
       cellRenderer: () => ({ cellData, rowData }) => (
-        <Button download>{cellData}</Button>
+        <Link download>{cellData}</Link>
       ),
       dataKey: 'convertedFile',
       disableSort: true,
       label: 'Converted ',
     },
     {
-      cellRenderer: () => ({ cellData }) => <>Upladed {cellData} by Admin</>,
+      cellRenderer: () => ({ cellData }) => <> {cellData} by Admin</>,
       dataKey: 'created',
       disableSort: true,
       label: 'Uploaded ',
@@ -112,7 +113,7 @@ const Files = ({ values, bookId }) => {
   const fileUploadAction = () => {
     inputReference.current.click()
   }
-
+  console.log(values.files)
   const saveFileVersion = () => {
     uploadBookComponentVersion({
       update: (store, { data: { uploadFileVersion } }) => {
