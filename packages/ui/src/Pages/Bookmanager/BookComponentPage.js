@@ -113,7 +113,11 @@ const BookComponentPage = props => {
         </Part>
         <Part align="center">
           <strong>
-            {bookComponent && bookComponent.getBookComponent.title}
+            {bookComponent &&
+              (bookComponent.getBookComponent.title || '').replace(
+                /<[^>]+>/g,
+                '',
+              )}
           </strong>
         </Part>
         <Part align="right">
@@ -130,8 +134,8 @@ const BookComponentPage = props => {
       <Root>
         {bookComponent ? (
           <BookComponentTabs
-            values={bookComponent && bookComponent.getBookComponent}
             bookId={data && data.getBook.id}
+            values={bookComponent && bookComponent.getBookComponent}
           />
         ) : null}
       </Root>

@@ -33,7 +33,13 @@ class BookComponentService {
     let bookObject = {}
     try {
       const {
-        metadata: { abstract, title, ...restMetadata },
+        metadata: {
+          abstract,
+          title,
+          date_created,
+          date_updated,
+          ...restMetadata
+        },
         id,
         type,
       } = new BookPart(convertedFile[0].source)
@@ -42,13 +48,20 @@ class BookComponentService {
         data,
         { abstract, componentType: type, title },
         {
-          metadata: { ...restMetadata, book_component_id: id },
+          metadata: {
+            ...restMetadata,
+            book_component_id: id,
+            date_created: await date_created,
+            date_updated: await date_updated,
+          },
         },
       )
     } catch (error) {
+      console.log(error)
       bookObject = Object.assign(data, { title: convertedFile[0].name })
     }
 
+    console.log(bookObject)
     const bookComponent = new BookComponent(bookObject)
     const savedBookComponent = await bookComponent.save()
 

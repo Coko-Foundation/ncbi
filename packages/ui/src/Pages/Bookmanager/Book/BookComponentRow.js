@@ -163,7 +163,7 @@ export default ({
           <path d="M20 9H4v2h16V9zM4 15h16v-2H4v2z" />
         </svg>
       </GrabIcon>
-      <ColumnTitle>{row.title}</ColumnTitle>
+      <ColumnTitle>{(row.title || '').replace(/<[^>]+>/g, '')}</ColumnTitle>
       <Column>
         {' '}
         <CenterSpan>{row.versionName}</CenterSpan>

@@ -90,7 +90,7 @@ const uploadConvertFiles = async (_, { files, id: bookId }, context) => {
         },
       })
 
-      return BookComponentService.createFromXML({
+      return await BookComponentService.createFromXML({
         bookId,
         files: [source.id, converted.id],
         parentId: null,

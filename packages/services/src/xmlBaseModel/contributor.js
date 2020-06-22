@@ -10,31 +10,31 @@ class Contributor extends XmlBase {
     return {
       affiliation: {
         path: {
-          location: `${this.root}.aff`,
+          location: `aff`,
           type: 'content',
         },
       },
       degrees: {
         path: {
-          location: `${this.root}.degrees`,
+          location: `degrees`,
           type: 'content',
         },
       },
       email: {
         path: {
-          location: `${this.root}.email`,
+          location: `email`,
           type: 'content',
         },
       },
       givenName: {
         path: {
-          location: `${this.root}.name.given-names`,
+          location: `name given-names`,
           type: 'content',
         },
       },
       surname: {
         path: {
-          location: `${this.root}.name.surname`,
+          location: `name surname`,
           type: 'content',
         },
       },

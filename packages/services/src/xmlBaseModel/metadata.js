@@ -1,13 +1,16 @@
+/* eslint-disable no-return-await */
+/* eslint-disable array-callback-return */
+/* eslint-disable handle-callback-err */
 /* eslint-disable camelcase */
 /* eslint-disable class-methods-use-this */
 const XmlBase = require('./xmlBase')
 const Contributor = require('./contributor')
-const isArray = require('lodash/isArray')
-const omit = require('lodash/omit')
-const { Builder } = require('xml2js')
-const sanitizeHtml = require('sanitize-html')
+const { parseString } = require('xml2js')
 
 class Metadata extends XmlBase {
+  get root() {
+    return 'book-part-meta'
+  }
   get OverwriteSchema() {
     return true
   }
@@ -16,89 +19,83 @@ class Metadata extends XmlBase {
     return {
       abstract: {
         path: {
-          location: `${this.root}.abstract`,
+          location: `abstract`,
           type: 'content',
         },
       },
       alt_title: {
         path: {
-          location: `${this.root}.title-group.alt-title`,
+          location: `title-group alt-title`,
+          type: 'content',
         },
       },
       author: {
         path: {
-          location: `${this.root}.contrib-group.contrib`,
+          location: `contrib-group`,
           type: 'xmlObject',
         },
       },
       date_created: {
         path: {
-          filter: v => v.attributes['date-type'] === 'created',
-          location: `${this.root}.pub-history.date`,
+          location: `pub-history date[date-type=created]`,
           type: 'content',
         },
       },
       date_updated: {
         path: {
-          filter: v => v.attributes['date-type'] === 'updated',
-          location: `${this.root}.pub-history.date`,
+          location: `pub-history date[date-type=updated]`,
           type: 'content',
         },
       },
       sub_title: {
         path: {
-          location: `${this.root}.title-group.sub-title`,
+          location: `title-group sub-title`,
           type: 'content',
         },
       },
       title: {
         path: {
-          location: `${this.root}.title-group.title`,
+          location: `title-group title`,
           type: 'content',
         },
       },
     }
   }
 
-  date_created(date) {
-    const value = date[0]['']
-    return `${value.year}-${value.month}-${value.day}`
+  async date_created(date) {
+    return await new Promise(resolve => {
+      parseString(
+        `<date>${date}</date>`,
+        { explicitArray: false, trim: true },
+        (err, value) => {
+          resolve(`${value.date.year}-${value.date.month}-${value.date.day}`)
+        },
+      )
+    })
   }
 
-  date_updated(date) {
-    const value = date[0]['']
-    return `${value.year}-${value.month}-${value.day}`
+  async date_updated(date) {
+    if (!date) return null
+    return await new Promise(resolve => {
+      parseString(
+        `<date>${date}</date>`,
+        { explicitArray: false, trim: true },
+        (err, value) => {
+          resolve(`${value.date.year}-${value.date.month}-${value.date.day}`)
+        },
+      )
+    })
   }
 
   author(value) {
-    if (isArray(value)) {
-      return value.map(v => new Contributor(v['']))
-    }
-    return [new Contributor(value)]
-  }
-
-  abstract(value) {
-    const builder = new Builder({
-      attrkey: 'attributes',
-      explicitArray: false,
-      trim: true,
+    const author = []
+    this.xmlObject(value).map((index, v) => {
+      if (this.xmlObject(v).html()) {
+        author.push(new Contributor(this.xmlObject(v).html()))
+      }
     })
 
-    return sanitizeHtml(builder.buildObject(omit(value, ['attributes'])), {
-      nonTextTags: ['style', 'script', 'textarea', 'option', 'title'],
-    })
-  }
-
-  title(value) {
-    return value ? value._ : ''
-  }
-
-  alt_title(value) {
-    return value ? value._ : ''
-  }
-
-  sub_title(value) {
-    return value ? value._ : ''
+    return author
   }
 }
 
