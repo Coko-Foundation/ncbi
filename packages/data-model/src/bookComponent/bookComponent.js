@@ -49,7 +49,8 @@ class BookComponent extends BaseModel {
           type: ['string', 'null'],
         },
         componentType: {
-          type: ['string', 'null'],
+          default: 'chapter',
+          type: ['string', 'chapter'],
         },
         files: {
           default: [],

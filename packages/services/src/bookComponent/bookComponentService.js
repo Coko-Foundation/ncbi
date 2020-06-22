@@ -30,19 +30,24 @@ class BookComponentService {
       .whereIn('id', data.files)
       .andWhere('category', 'converted')
 
-    const {
-      metadata: { abstract, title, ...restMetadata },
-      id,
-      type,
-    } = new BookPart(convertedFile[0].source)
+    let bookObject = {}
+    try {
+      const {
+        metadata: { abstract, title, ...restMetadata },
+        id,
+        type,
+      } = new BookPart(convertedFile[0].source)
 
-    const bookObject = Object.assign(
-      data,
-      { abstract, componentType: type, title },
-      {
-        metadata: { ...restMetadata, book_component_id: id },
-      },
-    )
+      bookObject = Object.assign(
+        data,
+        { abstract, componentType: type, title },
+        {
+          metadata: { ...restMetadata, book_component_id: id },
+        },
+      )
+    } catch (error) {
+      bookObject = Object.assign(data, { title: convertedFile[0].name })
+    }
 
     const bookComponent = new BookComponent(bookObject)
     const savedBookComponent = await bookComponent.save()
