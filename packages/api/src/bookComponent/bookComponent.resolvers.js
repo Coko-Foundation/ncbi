@@ -7,7 +7,11 @@ const {
   asyncIterators,
 } = require('pubsweet-server/src/graphql/pubsub')
 
-const { StreamService, NcbiConnectionFactory } = require('ncbi-data-services')
+const {
+  StreamService,
+  NcbiConnectionFactory,
+  BookComponentService,
+} = require('ncbi-data-services')
 
 const { model: BookComponent } = require('ncbi-data-model/src/bookComponent')
 const { model: FileVersion } = require('ncbi-data-model/src/fileVersion')
@@ -86,27 +90,13 @@ const uploadConvertFiles = async (_, { files, id: bookId }, context) => {
         },
       })
 
-      /* Create First BookComponent */
-      const bookComponent = new BookComponent({
+      return BookComponentService.createFromXML({
         bookId,
         files: [source.id, converted.id],
         parentId: null,
         title: source.name,
         versionName: '1',
       })
-
-      const savedBookComponent = await bookComponent.save()
-
-      /* Create First FileVersion */
-      const fileVersion = new FileVersion({
-        bookComponentId: savedBookComponent.id,
-        bookId,
-        files: [source.id, converted.id],
-        title: source.name,
-        versionName: '1',
-      })
-      await fileVersion.save()
-      return savedBookComponent
     }),
   )
 
@@ -116,7 +106,11 @@ const uploadConvertFiles = async (_, { files, id: bookId }, context) => {
 
   await Promise.all(
     bookComponents.map(async component => {
-      const division = divisions.find(div => div.label === 'frontMatter')
+      const division = divisions.find(div =>
+        BookComponent.typesPerDivision[div.label].includes(
+          component.componentType,
+        ),
+      )
       division.bookComponents.push(component.id)
 
       return await Division.query()

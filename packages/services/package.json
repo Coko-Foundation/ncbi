@@ -30,6 +30,8 @@
     "buffer-from": "^1.1.1",
     "basic-ftp": "^4.5.4",
     "readable-stream": "^3.6.0",
-    "regenerator-runtime": "^0.13.3"
+    "regenerator-runtime": "^0.13.3",
+    "xml2js": "^0.4.23",
+    "sanitize-html": "^1.27.0"
   }
 }

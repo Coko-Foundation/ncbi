@@ -9,10 +9,12 @@ const SearchService = require('./search/searchService')
 const StreamService = require('./stream/streamService')
 const NcbiConnectionFactory = require('./ncbiConnectionManager/ncbiConnectionFactory')
 const BookComponentService = require('./bookComponent/bookComponentService')
+const BookPart = require('./xmlBaseModel/bookPart')
 
 module.exports = {
   BookComponentService,
   BookCreateService,
+  BookPart,
   BookService,
   NcbiConnectionFactory,
   OrganisationCreateService,
