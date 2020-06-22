@@ -152,9 +152,13 @@ const Files = ({ values, bookId }) => {
 
   const fileUploadInputChange = e => {
     setFileVersion(
-      Object.assign(e.target.files[0], { progress: 0, status: null }),
+      Object.assign(e.target.files[0], {
+        progress: 0,
+        percentage: 0,
+        status: null,
+      }),
     )
-    Object.assign(currentStatus, { percentage: 0 })
+    Object.assign(currentStatus, { percentage: 0, progress: 0 })
   }
   return (
     <Wraper>
@@ -182,7 +186,16 @@ const Files = ({ values, bookId }) => {
                     <OutlineButton onClick={() => saveFileVersion()} primary>
                       Save
                     </OutlineButton>
-                    <OutlineButton onClick={() => setFileVersion({})} primary>
+                    <OutlineButton
+                      onClick={() => {
+                        setFileVersion({})
+                        Object.assign(currentStatus, {
+                          percentage: 0,
+                          progress: 0,
+                        })
+                      }}
+                      primary
+                    >
                       Remove
                     </OutlineButton>
                   </FileUpload>
