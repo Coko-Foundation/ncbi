@@ -119,6 +119,7 @@ class BookComponent extends BaseModel {
               type: ['string', 'null'],
             },
             language: {
+              default: 'en',
               type: ['string', 'en'],
             },
             sub_title: {
