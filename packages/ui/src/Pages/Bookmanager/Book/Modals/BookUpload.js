@@ -1,9 +1,11 @@
+/* eslint-disable no-plusplus */
 /* eslint-disable no-debugger */
 /* eslint-disable no-shadow */
 /* eslint-disable no-param-reassign */
 /* eslint-disable react/prop-types */
 import React, { useState, useEffect } from 'react'
 import { useMutation, useSubscription } from '@apollo/react-hooks'
+import { useDropzone } from 'react-dropzone'
 import isEmpty from 'lodash/isEmpty'
 import cloneDeep from 'lodash/cloneDeep'
 import styled from 'styled-components'
@@ -128,78 +130,32 @@ const FixedUploadConvertLoader = styled.div`
 `
 
 export default ({ book }) => {
+  const { acceptedFiles, getRootProps, getInputProps } = useDropzone()
   const [modalIsOpen, setIsOpen] = useState(false)
   const [uploadBookComponent] = useMutation(query.UPLOAD_CONVERT_FILE)
   const { data } = useSubscription(query.UPLOAD_PROGRESS)
 
-  const [dragging, setDragging] = useState(false)
   const [fileList, setFileList] = useState([])
-  const inputReference = React.createRef()
-
-  const handleDragEnter = e => {
-    e.preventDefault()
-    e.stopPropagation()
-    if (e.dataTransfer.items && e.dataTransfer.items.length > 0) {
-      setDragging(true)
-    }
-  }
-  const handleDragLeave = e => {
-    e.preventDefault()
-    e.stopPropagation()
-    setDragging(false)
-  }
-  const handleDragOver = e => {
-    e.preventDefault()
-    e.stopPropagation()
-    setDragging(true)
-  }
-  const handleDrop = e => {
-    e.preventDefault()
-    e.stopPropagation()
-    setDragging(false)
-    const dt = e.dataTransfer
-    const { files } = dt
-    const filesArray = []
-    // eslint-disable-next-line no-plusplus
-    for (let i = 0; i < files.length; i++) {
-      filesArray.push(Object.assign(files[i], { progress: 0 }))
-    }
-    const original = new Set(fileList.map(d => d.name))
-    const merged = [
-      ...filesArray.filter(d => !original.has(d.name)),
-      ...fileList,
-    ]
-
-    setFileList(merged)
-  }
-
-  const fileUploadAction = () => {
-    setDragging(true)
-    inputReference.current.click()
-  }
-
-  const fileUploadInputChange = e => {
-    const filesArray = []
-    const { files } = e.target
-    // eslint-disable-next-line no-plusplus
-    for (let i = 0; i < files.length; i++) {
-      filesArray.push(Object.assign(files[i], { progress: 0, status: null }))
-    }
-    const original = new Set(fileList.map(d => d.name))
-    const merged = [
-      ...filesArray.filter(d => !original.has(d.name)),
-      ...fileList,
-    ]
-
-    setFileList(merged)
-    setDragging(false)
-  }
 
   const removeItem = index => {
     const allItems = fileList
     allItems.splice(index, 1)
     setFileList([...allItems])
   }
+
+  useEffect(() => {
+    const filesArray = []
+    for (let i = 0; i < acceptedFiles.length; i++) {
+      filesArray.push(Object.assign(acceptedFiles[i], { progress: 0 }))
+    }
+    const original = new Set(fileList.map(d => d.name))
+    const merged = [
+      ...filesArray.filter(d => !original.has(d.name)),
+      ...fileList,
+    ]
+
+    setFileList(merged)
+  }, [acceptedFiles])
 
   useEffect(() => {
     if (data && data.uploadConvertFileProgress) {
@@ -223,6 +179,7 @@ export default ({ book }) => {
       if (!data) return false
       return file.name === data.uploadConvertFileProgress.file
     }) || {}
+  console.log(fileList, 'iiiiiii')
   return (
     <Root>
       <NewButton
@@ -256,21 +213,8 @@ export default ({ book }) => {
             <>
               Explanation about the bulk upload <br />
               <Wrapper>
-                <Dropzone
-                  isDragging={dragging}
-                  onClick={fileUploadAction}
-                  onDragEnter={handleDragEnter}
-                  onDragLeave={handleDragLeave}
-                  onDragOver={handleDragOver}
-                  onDrop={handleDrop}
-                >
-                  <input
-                    multiple
-                    onChange={fileUploadInputChange}
-                    ref={inputReference}
-                    style={{ opacity: 0 }}
-                    type="file"
-                  />
+                <Dropzone {...getRootProps({ className: 'dropzone' })}>
+                  <input {...getInputProps()} multiple />
                   <NewButton primary>Select files</NewButton>{' '}
                   <span> or drop files here</span>
                 </Dropzone>
