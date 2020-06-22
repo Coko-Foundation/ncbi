@@ -202,6 +202,7 @@ const Files = ({ values, bookId }) => {
                 )}
                 <input
                   accept=".doc,.docx,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+                  key={fileVersion.name}
                   onChange={fileUploadInputChange}
                   ref={inputReference}
                   style={{ opacity: 0 }}
