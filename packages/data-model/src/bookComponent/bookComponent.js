@@ -152,6 +152,12 @@ class BookComponent extends BaseModel {
   getDivision() {
     return this.$relatedQuery('division')
   }
+
+  static typesPerDivision = {
+    backMatter: ['appendix', 'glossary', 'ref-list'],
+    body: ['chapter', 'section'],
+    frontMatter: ['dedication', 'foreword', 'front-matter-part', 'preface'],
+  }
 }
 
 module.exports = BookComponent

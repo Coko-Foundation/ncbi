@@ -1,6 +1,13 @@
+/* eslint-disable camelcase */
 /* eslint-disable no-param-reassign */
 /* eslint-disable no-return-await */
+
+const omit = require('lodash/omit')
 const { model: BookComponent } = require('ncbi-data-model/src/bookComponent')
+const { model: FileVersion } = require('ncbi-data-model/src/fileVersion')
+
+const { model: File } = require('ncbi-data-model/src/file')
+const BookPart = require('../xmlBaseModel/bookPart')
 
 class BookComponentService {
   constructor(data) {
@@ -16,6 +23,38 @@ class BookComponentService {
 
     const bookService = new BookComponentService(book)
     return bookService
+  }
+
+  static async createFromXML(data) {
+    const convertedFile = await File.query()
+      .whereIn('id', data.files)
+      .andWhere('category', 'converted')
+
+    const {
+      metadata: { abstract, title, ...restMetadata },
+      id,
+      type,
+    } = new BookPart(convertedFile[0].source)
+
+    const bookObject = Object.assign(
+      data,
+      { abstract, componentType: type, title },
+      {
+        metadata: { ...restMetadata, book_component_id: id },
+      },
+    )
+
+    const bookComponent = new BookComponent(bookObject)
+    const savedBookComponent = await bookComponent.save()
+
+    /* Create First FileVersion */
+    const fileVersion = new FileVersion(
+      Object.assign({}, omit(bookObject, ['componentType', 'parentId']), {
+        bookComponentId: savedBookComponent.id,
+      }),
+    )
+    await fileVersion.save()
+    return savedBookComponent
   }
 }
 

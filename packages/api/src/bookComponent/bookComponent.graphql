@@ -24,12 +24,6 @@ type MetadataBookComponent {
   date_updated: DateTime
 }
 
-input WordFileInput {
-  title: String
-  content: String
-  componentType: String
-}
-
 input UpdateBookComponentInput {
   title: String
   abstract: String

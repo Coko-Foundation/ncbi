@@ -136,7 +136,11 @@ const BookComponentMetadata = ({ values }) => {
                   <Column>
                     <InputWrapper>
                       <label htmlFor="title">Title *</label>
-                      <UiField component={TextFieldComponent} name="title" />
+                      <UiField
+                        component={TextFieldComponent}
+                        disabled
+                        name="title"
+                      />
                     </InputWrapper>
                     <ErrorMessage component={ErrorText} name="title" />
 
@@ -144,6 +148,7 @@ const BookComponentMetadata = ({ values }) => {
                       <label htmlFor="Id">ID </label>
                       <UiField
                         component={TextFieldComponent}
+                        disabled
                         name="metadata.book_component_id"
                       />
                     </InputWrapper>
@@ -156,6 +161,7 @@ const BookComponentMetadata = ({ values }) => {
                       <label htmlFor="sub_title">Subtitle </label>
                       <UiField
                         component={TextFieldComponent}
+                        disabled
                         name="metadata.sub_title"
                       />
                     </InputWrapper>
@@ -168,6 +174,7 @@ const BookComponentMetadata = ({ values }) => {
                       <label htmlFor="alt_title">Alternative title </label>
                       <UiField
                         component={TextFieldComponent}
+                        disabled
                         name="metadata.alt_title"
                       />
                     </InputWrapper>
@@ -242,6 +249,7 @@ const BookComponentMetadata = ({ values }) => {
                       <TextAreaFieldWrapper>
                         <TextAreaField
                           component={TextAreaFieldComponent}
+                          disabled
                           name="abstract"
                         />
                       </TextAreaFieldWrapper>
