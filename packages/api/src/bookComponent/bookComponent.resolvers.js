@@ -107,7 +107,7 @@ const uploadConvertFiles = async (_, { files, id: bookId }, context) => {
   await Promise.all(
     bookComponents.map(async component => {
       const division = divisions.find(div =>
-        BookComponent.typesPerDivision[div.label].includes(
+        BookComponent.typesPerDivision()[div.label].includes(
           component.componentType,
         ),
       )
