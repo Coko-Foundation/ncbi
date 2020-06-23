@@ -146,7 +146,7 @@ export default ({ book, bookComponents }) => {
                     {date_created
                       ? `Created: ${moment(item.metadata.date_created).format(
                           'LL',
-                        )}; `
+                        )} `
                       : ' '}
                     {date_updated
                       ? ` Last Update: ${moment(
