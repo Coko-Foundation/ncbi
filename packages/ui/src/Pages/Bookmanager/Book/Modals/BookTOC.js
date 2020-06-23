@@ -120,7 +120,9 @@ export default ({ book, bookComponents }) => {
             {bookComponents &&
               bookComponents.map(item => (
                 <Chapter>
-                  <ChapterTitle>{item.title}</ChapterTitle>
+                  <ChapterTitle>
+                    {(item.title || '').replace(/<[^>]+>/g, '')}
+                  </ChapterTitle>
                   <AltTitle>
                     {alt_title ? (item.metadata || {}).alt_title : ''}
                   </AltTitle>

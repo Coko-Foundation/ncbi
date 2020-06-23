@@ -85,7 +85,6 @@ const BookComponentPage = props => {
             <Link to={bookurl}>
               {data && data.getBook && data.getBook.title}
             </Link>,
-            <BookUpload book={data.getBook} />,
             <BookMetadata book={data.getBook} />,
             <BookSettings book={data.getBook} />,
             <BookTeams book={data.getBook} />,
