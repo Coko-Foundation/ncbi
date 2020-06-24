@@ -5,19 +5,13 @@ import { Button as UIButton, Icon as UIIcon } from '@pubsweet/ui'
 import { override, th } from '@pubsweet/ui-toolkit'
 
 const Icon = styled(UIIcon)`
-  font-family: ${th('fontInterface')};
-  font-size: ${th('fontSizeBase')};
-  height: ${th('fontSizeBase')};
-  vertical-align: top;
-  width: ${th('fontSizeBase')};
-  /* stylelint-disable-next-line order/properties-alphabetical-order */
+  width: 25px;
   ${override('ui.Button.Icon')}
 `
 
 const StyledButtonIcon = styled(UIButton)`
   border-color: ${props =>
     props.primary ? th('colorSecondary') : th('colorPrimary')};
-  border-radius: 50%;
   border-style: ${th('borderStyle')};
   border-width: ${th('borderWidth')};
   font-family: ${th('fontInterface')};
@@ -25,58 +19,81 @@ const StyledButtonIcon = styled(UIButton)`
   height: calc(${th('gridUnit')} * 6);
   line-height: calc(${th('gridUnit')} * 4);
   min-width: calc(${th('gridUnit')} * 6);
-  padding: 0;
+  text-transform: none;
+  /* padding-top: ${props => (props.size === 'small' ? '4px' : '8px')};
+  padding-bottom: ${props => (props.size === 'small' ? '4px' : '8px')}; */
+  display: flex;
   text-align: center;
-  vertical-align: top;
+  align-content: center;
 
   &:hover {
     border-style: ${th('borderStyle')};
     border-width: ${th('borderWidth')};
   }
-  /* stylelint-disable-next-line order/properties-alphabetical-order */
-  ${override('ui.Button.Icon')}
+`
+const StyledButton = styled(UIButton)`
+  border-color: ${props =>
+    props.primary ? th('colorSecondary') : th('colorPrimary')};
+  border-style: ${th('borderStyle')};
+  border-width: ${th('borderWidth')};
+  font-family: ${th('fontInterface')};
+  font-size: ${th('fontSizeBase')};
+  text-transform: none;
+  height: calc(${th('gridUnit')} * 6);
+  line-height: calc(${th('gridUnit')} * 4);
+  min-width: calc(${th('gridUnit')} * 6);
+  /* padding-top: ${props => (props.size === 'small' ? '4px' : '8px')};
+  padding-bottom: ${props => (props.size === 'small' ? '4px' : '8px')}; */
+  text-align: center;
+  display: flex;
+  align-content: center;
+
+  &:hover {
+    border-style: ${th('borderStyle')};
+    border-width: ${th('borderWidth')};
+  }
 `
 
 /**
  * A component that can display a Button
  */
 
+// eslint-disable-next-line react/prop-types
 const Button = ({ children, icon, iconPosition, ...props }) =>
   children == null && icon !== null ? (
     <StyledButtonIcon {...props}>
       <Icon
         color={props.primary ? th('colorTextReverse') : th('colorPrimary')}
         data-testid="iconButton"
+        primary={props.primary}
         {...props}
       >
         {icon}{' '}
       </Icon>
     </StyledButtonIcon>
   ) : (
-    <UIButton {...props}>
-      <span data-testid="iconButton">
-        {icon && iconPosition === 'start' && (
-          <Icon
-            color={props.primary ? th('colorTextReverse') : th('colorPrimary')}
-            data-testid="leftIconButton"
-            primary={props.primary}
-            {...props}
-          >
-            {icon}{' '}
-          </Icon>
-        )}
-        <span>{children}</span>
-        {icon && iconPosition === 'end' && (
-          <Icon
-            data-testid="rightIconButton"
-            {...props}
-            color={props.primary ? th('colorTextReverse') : th('colorPrimary')}
-          >
-            {icon}{' '}
-          </Icon>
-        )}
-      </span>
-    </UIButton>
+    <StyledButton {...props} data-test-id="iconButton">
+      {icon && iconPosition === 'start' && (
+        <Icon
+          color={props.primary ? th('colorTextReverse') : th('colorPrimary')}
+          data-testid="leftIconButton"
+          primary={props.primary}
+          {...props}
+        >
+          {icon}{' '}
+        </Icon>
+      )}
+      <span>{children}</span>
+      {icon && iconPosition === 'end' && (
+        <Icon
+          data-testid="rightIconButton"
+          {...props}
+          color={props.primary ? th('colorTextReverse') : th('colorPrimary')}
+        >
+          {icon}{' '}
+        </Icon>
+      )}
+    </StyledButton>
   )
 
 Button.propTypes = {

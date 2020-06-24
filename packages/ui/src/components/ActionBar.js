@@ -24,6 +24,10 @@ const Center = styled.div`
   height: 100%;
   align-items: center;
 `
+const Item = styled.div`
+  margin-right: 8px;
+  margin-left: 8px;
+`
 
 /**
  * A component that can acts as footer action bar for the  bulk actions.
@@ -31,7 +35,11 @@ const Center = styled.div`
  */
 const ActionBar = ({ items, pushRightAfter, position }) => (
   <Root pushRightAfter={pushRightAfter} position={position}>
-    <Center>{items}</Center>
+    <Center>
+      {items.map(item => (
+        <Item>{item}</Item>
+      ))}
+    </Center>
   </Root>
 )
 
