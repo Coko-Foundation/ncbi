@@ -59,12 +59,18 @@ const ColumnTitle = styled.div`
 
 class BookComponentRow extends Component {
   render() {
-    const { row, isDragging, connectDragSource, connectDropTarget } = this.props
+    const {
+      row,
+      isDragging,
+      connectDragSource,
+      connectDropTarget,
+      onRowClick,
+    } = this.props
     const opacity = isDragging ? 0 : 1
     return connectDragSource(
       connectDropTarget(
         <div style={{ opacity }}>
-          <BookComponentStyled>
+          <BookComponentStyled onClick={() => onRowClick(row)}>
             <ColumnTitle>
               {(row.title || '').replace(/<[^>]+>/g, '')}
             </ColumnTitle>

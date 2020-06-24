@@ -58,7 +58,6 @@ class BookService {
                 "'::uuid,'",
               )}'::uuid], id)`,
             )
-            .debug()
         }
         division.bookComponents = (division.bookComponents || []).map(
           bookComponent => {

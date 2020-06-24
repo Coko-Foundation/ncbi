@@ -1,3 +1,4 @@
+/* eslint-disable no-debugger */
 /* eslint-disable react/jsx-no-bind */
 /* eslint-disable react/prop-types */
 import React, { Component } from 'react'
@@ -9,6 +10,14 @@ class Container extends Component {
   constructor(props) {
     super(props)
     this.state = { bookComponents: props.bookComponents }
+  }
+
+  static getDerivedStateFromProps(nextProps, prevState) {
+    if (nextProps.bookComponents.length === prevState.bookComponents.length)
+      return true
+    return {
+      bookComponents: nextProps.bookComponents,
+    }
   }
 
   pushCard(bookComponent) {
@@ -62,6 +71,7 @@ class Container extends Component {
             key={bookComponent.id}
             listId={this.props.id}
             moveCard={this.moveCard.bind(this)}
+            onRowClick={this.props.onRowClick}
             removeCard={this.removeCard.bind(this)}
             row={bookComponent}
           />

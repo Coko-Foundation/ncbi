@@ -131,13 +131,12 @@ const BookManagerPage = ({
         },
         type: 'update',
       })
-      // const bookComponents = []
-      // setOrder(bookComponents)
     }
   }, [JSON.stringify(data)])
 
   if (loading) return null
 
+  console.log('updated')
   return (
     <Root>
       <Header>
@@ -160,6 +159,10 @@ const BookManagerPage = ({
           <DivisionContainer
             bookComponents={section.bookComponents}
             id={section.id}
+            onRowClick={item => {
+              const bookComponentUrl = `/bookmanager/${bookId}/${item.id}`
+              history.push(bookComponentUrl)
+            }}
             updateOrder={({ listId: divisionId, index, row: { id } }) => {
               updateBookComponentOrder({
                 update: (store, { data: { updateBookComponentOrder } }) => {
@@ -167,7 +170,7 @@ const BookManagerPage = ({
                     store.readQuery({
                       query: query.GET_BOOK_USERS,
                       variables: {
-                        id: data.getBook.id,
+                        id: bookId,
                         input: {
                           skip: 0,
                           sort: { direction: 'asc', field: ['username'] },
@@ -184,7 +187,7 @@ const BookManagerPage = ({
                     data: dataUpdate,
                     query: query.GET_BOOK_USERS,
                     variables: {
-                      id: data.getBook.id,
+                      id: bookId,
                       input: {
                         skip: 0,
                         sort: { direction: 'asc', field: ['username'] },
@@ -201,10 +204,6 @@ const BookManagerPage = ({
                 },
               })
             }}
-            // onRowClick={() => {
-            //   const bookComponentUrl = `/bookmanager/${bookId}/${item.id}`
-            //   history.push(bookComponentUrl)
-            // }}
           />
         </Accordion>,
         <Line />,
