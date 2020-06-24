@@ -30,7 +30,7 @@ const BookComponentTabs = ({ values, book }) => {
       key: 'Files',
       content: (
         <TabContainer>
-          <Files values={values} bookId={bookId} />
+          <Files bookId={bookId} values={values} />
         </TabContainer>
       ),
     },
