@@ -11,18 +11,15 @@ const TabContainer = styled.div`
 `
 
 const BookComponentTabs = ({ values, book }) => {
+  const previewLink =
+    'https://www.ncbi.nlm.nih.gov/gtr/tests/530224/indication/'
+
   const sections = [
     {
       key: 'Preview',
       content: (
         <TabContainer>
-          <iframe
-            height="700"
-            src="https://www.ncbi.nlm.nih.gov/gtr/tests/530224/indication/"
-            title="prev"
-            width="100%"
-          />
-          ,
+          <iframe height="700" src={previewLink} title="prev" width="100%" />,
         </TabContainer>
       ),
     },
@@ -34,7 +31,7 @@ const BookComponentTabs = ({ values, book }) => {
       key: 'Files',
       content: (
         <TabContainer>
-          <Files values={values} bookId={book && book.id} />
+          <Files bookId={book && book.id} values={values} />
         </TabContainer>
       ),
     },
