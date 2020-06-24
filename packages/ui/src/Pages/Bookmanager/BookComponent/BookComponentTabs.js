@@ -11,8 +11,36 @@ const TabContainer = styled.div`
 `
 
 const BookComponentTabs = ({ values, book }) => {
-  const previewLink =
-    'https://www.ncbi.nlm.nih.gov/gtr/tests/530224/indication/'
+  const bookId = book.id
+
+  const title = values.files[0].sourceFile.split('.')[0]
+
+  const previewLinks = [
+    'https://preview.ncbi.nlm.nih.gov/books/prevqa/n/gtrbook/ack',
+    'https://preview.ncbi.nlm.nih.gov/books/prevqa/n/gtrbook/atomoxetine',
+    'https://preview.ncbi.nlm.nih.gov/books/prevqa/n/gtrbook/clobazam',
+    'https://preview.ncbi.nlm.nih.gov/books/prevqa/n/gtrbook/deutetrabenazine',
+    'https://preview.ncbi.nlm.nih.gov/books/prevqa/n/gtrbook/esomeprazole',
+    'https://preview.ncbi.nlm.nih.gov/books/prevqa/n/gtrbook/flibanserin',
+    'https://preview.ncbi.nlm.nih.gov/books/prevqa/n/gtrbook/introduction',
+    'https://preview.ncbi.nlm.nih.gov/books/prevqa/n/gtrbook/lesinurad',
+    'https://preview.ncbi.nlm.nih.gov/books/prevqa/n/gtrbook/mgs_policy',
+    'https://preview.ncbi.nlm.nih.gov/books/prevqa/n/gtrbook/piroxicam',
+    'https://preview.ncbi.nlm.nih.gov/books/prevqa/n/gtrbook/reviewers',
+    'https://preview.ncbi.nlm.nih.gov/books/prevqa/n/gtrbook/tamoxifen',
+    'https://preview.ncbi.nlm.nih.gov/books/prevqa/n/gtrbook/venlafaxine',
+    'https://preview.ncbi.nlm.nih.gov/books/prevqa/n/gtrbook/voriconazole',
+    'https://preview.ncbi.nlm.nih.gov/books/prevqa/n/gtrbook/abacavir',
+  ]
+
+  let previewLink = previewLinks.find(item => {
+    if (item.toLowerCase().indexOf(title.toLowerCase()) !== -1) {
+      return item
+    }
+  })
+
+  // eslint-disable-next-line no-unused-expressions
+  !previewLink ? (previewLink = previewLinks[0]) : null
 
   const sections = [
     {
