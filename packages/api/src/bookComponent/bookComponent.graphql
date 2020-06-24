@@ -66,11 +66,11 @@ extend type Mutation {
   uploadConvertFiles(files: [UploadConvertFiles!], id: ID!): [BookComponent!]
   updateBookComponent(id: ID!, input: UpdateBookComponentInput): BookComponent!
   updateBookComponentOrder(
-    nextDivisionId: ID
-    prevDivisionId: ID
-    bookComponentId: ID
-    bookComponentOrder: [ID]
-  ): String
+    divisionId: ID
+    index: Int
+    id: ID
+    bookId: ID
+  ): Book!
 }
 
 extend type Subscription {

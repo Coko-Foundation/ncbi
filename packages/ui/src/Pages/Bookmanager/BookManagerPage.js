@@ -4,16 +4,16 @@
 /* eslint-disable no-debugger */
 /* eslint-disable prettier/prettier */
 /* eslint-disable react/prop-types */
-import React, { useEffect, useState } from 'react'
+import React, { useEffect } from 'react'
 import styled from 'styled-components'
 import { useQuery, useMutation } from '@apollo/react-hooks'
 import { Accordion } from '@pubsweet/ui'
 import { th, lighten } from '@pubsweet/ui-toolkit'
+import { cloneDeep } from 'lodash'
 import { DndProvider } from 'react-dnd'
 import { HTML5Backend } from 'react-dnd-html5-backend'
-import { groupBy, cloneDeep } from 'lodash'
 
-import BookComponentRow from './Book/BookComponentRow'
+import DivisionContainer from './Book/DivisionContainer'
 import query from './graphql'
 import useMenu from './../../common/useMenu'
 import {
@@ -80,17 +80,6 @@ const Row = styled.div`
   height: ${props => props.height || '40px'};
 `
 
-const arrayMove = (arr, oldIndex, newIndex) => {
-  if (newIndex >= arr.length) {
-    let k = newIndex - arr.length + 1
-    while (k--) {
-      arr.push(undefined)
-    }
-  }
-  arr.splice(newIndex, 0, arr.splice(oldIndex, 1)[0])
-  return arr
-}
-
 const Divisions = [
   {
     label: 'Front',
@@ -112,12 +101,7 @@ const BookManagerPage = ({
     params: { bookId },
   },
 }) => {
-  const [bookComponentsOrder, setOrder] = useState([])
-  Divisions.map(div => {
-    div.state = useState([])
-    return div
-  })
-  const { data } = useQuery(query.GET_BOOK_USERS, {
+  const { data, loading } = useQuery(query.GET_BOOK_USERS, {
     variables: {
       id: bookId,
       input: {
@@ -147,100 +131,84 @@ const BookManagerPage = ({
         },
         type: 'update',
       })
-      let bookComponents = []
-      Divisions.map(div => {
-        cloneDeep(data.getBook.divisions).forEach(division => {
-          if (div.value === division.label) {
-            div.id = division.id
-            bookComponents = bookComponents.concat(division.bookComponents)
-          }
-        })
-        return div
-      })
-      setOrder(bookComponents)
+      // const bookComponents = []
+      // setOrder(bookComponents)
     }
   }, [JSON.stringify(data)])
 
-  const bookComponentsOrderGrouped = groupBy(
-    bookComponentsOrder,
-    component => component.divisionId,
-  )
+  if (loading) return null
 
-  // if (loading) return null
-  let count = -1
   return (
     <Root>
       <Header>
-        <Title>{data && data.getBook && data.getBook.title}</Title>
-        <BookTOC
-          book={data && data.getBook}
-          bookComponents={bookComponentsOrder}
-        />
+        <Title>{data.getBook.title}</Title>
+        <BookTOC book={data.getBook} divisions={data.getBook.divisions} />
       </Header>
-      {Divisions.map(section => {
-        const sectionData = bookComponentsOrderGrouped[section.id] || []
-        return [
-          <Accordion label={section.label} startExpanded>
-            <Row height="40px">
-              <ColumnTitle className="header">TITLE</ColumnTitle>
-              <Column className="header">VERSION</Column>
-              <Column className="header" width="150px">
-                LAST PUBLISHED
-              </Column>
-              <Column className="header">STATUS </Column>
-              <Column className="header" width="200px">
-                LAST UPDATED
-              </Column>
-            </Row>
-            {sectionData.map((item, index) => {
-              count += 1
-
-              return (
-                <BookComponentRow
-                  bookComponentsOrder={bookComponentsOrder}
-                  createPlaceholder={(index, item) => {
-                    const newArray = [...item.bookComponentsOrder]
-                    if (section.value !== item.group) {
-                      newArray[item.index].divisionId = section.id
-                    }
-
-                    arrayMove(newArray, item.index, index)
-                    setOrder([...newArray])
-                  }}
-                  endDrop={(itm, isDropped) => {
-                    const divisionsWitBookComponents = groupBy(
-                      itm.bookComponentsOrder,
-                      component => component.divisionId,
-                    )
-
-                    updateBookComponentOrder({
+      {data.getBook.divisions.map(section => [
+        <Accordion label={section.label} startExpanded>
+          <Row height="40px">
+            <ColumnTitle className="header">TITLE</ColumnTitle>
+            <Column className="header">VERSION</Column>
+            <Column className="header" width="150px">
+              LAST PUBLISHED
+            </Column>
+            <Column className="header">STATUS </Column>
+            <Column className="header" width="200px">
+              LAST UPDATED
+            </Column>
+          </Row>
+          <DivisionContainer
+            bookComponents={section.bookComponents}
+            id={section.id}
+            updateOrder={({ listId: divisionId, index, row: { id } }) => {
+              updateBookComponentOrder({
+                update: (store, { data: { updateBookComponentOrder } }) => {
+                  const dataUpdate = cloneDeep(
+                    store.readQuery({
+                      query: query.GET_BOOK_USERS,
                       variables: {
-                        bookComponentId: itm.row.id,
-                        bookComponentOrder: divisionsWitBookComponents[
-                          itm.row.divisionId
-                        ].map(order => order.id),
-                        nextDivisionId: itm.row.divisionId,
-                        prevDivisionId: itm.originalPlace.divisionId,
+                        id: data.getBook.id,
+                        input: {
+                          skip: 0,
+                          sort: { direction: 'asc', field: ['username'] },
+                          take: 10,
+                        },
                       },
-                    })
-                  }}
-                  group={section.value}
-                  id={item.id}
-                  index={count}
-                  key={`${item.id}-${section.value}`}
-                  moveItem={(index, item) => {}}
-                  onRowClick={() => {
-                    const bookComponentUrl = `/bookmanager/${bookId}/${item.id}`
-                    history.push(bookComponentUrl)
-                  }}
-                  row={item}
-                />
-              )
-            })}
-          </Accordion>,
-          <Line />,
-        ]
-      })}
+                    }),
+                  )
+
+                  dataUpdate.getBook.divisions =
+                    updateBookComponentOrder.divisions
+
+                  store.writeQuery({
+                    data: dataUpdate,
+                    query: query.GET_BOOK_USERS,
+                    variables: {
+                      id: data.getBook.id,
+                      input: {
+                        skip: 0,
+                        sort: { direction: 'asc', field: ['username'] },
+                        take: 10,
+                      },
+                    },
+                  })
+                },
+                variables: {
+                  bookId: data.getBook.id,
+                  divisionId,
+                  id,
+                  index,
+                },
+              })
+            }}
+            // onRowClick={() => {
+            //   const bookComponentUrl = `/bookmanager/${bookId}/${item.id}`
+            //   history.push(bookComponentUrl)
+            // }}
+          />
+        </Accordion>,
+        <Line />,
+      ])}
     </Root>
   )
 }
@@ -250,28 +218,3 @@ export default props => (
     <BookManagerPage {...props} />
   </DndProvider>
 )
-
-// const divisionId = null
-// const countItem = itm.index
-// const position = ''
-// let divisionId = null
-// let countItem = itm.index
-// Divisions.map(div => {
-//   cloneDeep(data.getBook.divisions).forEach(division => {
-//     if (div.value === division.label) {
-//       division.bookComponents = division.bookComponents.filter(
-//         bookComponent => bookComponent.id !== itm.row.id,
-//       )
-//       if (
-//         countItem <= division.bookComponents.length &&
-//         !divisionId
-//       ) {
-//         position = countItem
-//         divisionId = division.id
-//       } else {
-//         countItem -= division.bookComponents.length
-//       }
-//     }
-//   })
-//   return div
-// })

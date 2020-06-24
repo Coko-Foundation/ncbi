@@ -61,7 +61,6 @@ class BookComponentService {
       bookObject = Object.assign(data, { title: convertedFile[0].name })
     }
 
-    console.log(bookObject)
     const bookComponent = new BookComponent(bookObject)
     const savedBookComponent = await bookComponent.save()
 

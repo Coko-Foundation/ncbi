@@ -276,17 +276,26 @@ const UPDATE_BOOK_COMPONENT = gql`
 
 const UPDATE_BOOK_COMPONENT_ORDER = gql`
   mutation updateBookComponentOrder(
-    $nextDivisionId: ID
-    $prevDivisionId: ID
-    $bookComponentId: ID
-    $bookComponentOrder: [ID]
+    $divisionId: ID
+    $index: Int
+    $id: ID
+    $bookId: ID
   ) {
     updateBookComponentOrder(
-      bookComponentOrder: $bookComponentOrder
-      nextDivisionId: $nextDivisionId
-      prevDivisionId: $prevDivisionId
-      bookComponentId: $bookComponentId
-    )
+      divisionId: $divisionId
+      index: $index
+      id: $id
+      bookId: $bookId
+    )  {
+      id
+      divisions {
+        id
+        bookComponents {
+          ${bookComponent}
+        }
+        label
+      }
+    }
   }
 `
 const UPLOAD_FILE_VERSION = gql`

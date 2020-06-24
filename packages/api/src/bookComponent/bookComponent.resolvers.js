@@ -14,6 +14,8 @@ const {
 } = require('ncbi-data-services')
 
 const { model: BookComponent } = require('ncbi-data-model/src/bookComponent')
+const { model: Book } = require('ncbi-data-model/src/book')
+
 const { model: FileVersion } = require('ncbi-data-model/src/fileVersion')
 
 const { model: Division } = require('ncbi-data-model/src/division')
@@ -135,26 +137,25 @@ const updateBookComponent = async (_, { id, input }, ctx) => {
 
 const updateBookComponentOrder = async (
   _,
-  { bookComponentOrder, nextDivisionId, prevDivisionId, bookComponentId },
+  { divisionId, index, id, bookId },
   ctx,
 ) => {
-  await Division.query()
-    .patch({ bookComponents: bookComponentOrder })
-    .findOne({ id: nextDivisionId })
-  if (nextDivisionId !== prevDivisionId) {
-    const { bookComponents } = await Division.query()
-      .findOne({
-        id: prevDivisionId,
-      })
-      .debug()
-    const newBookComponents = bookComponents.filter(
-      bc => bc !== bookComponentId,
-    )
+  const divisions = await Division.query().where({ bookId })
+
+  divisions.forEach(async division => {
+    division.bookComponents = division.bookComponents.filter(bc => bc !== id)
+    if (division.id === divisionId) {
+      division.bookComponents.splice(index, 0, id)
+    }
+
     await Division.query()
-      .patch({ bookComponents: newBookComponents })
-      .findOne({ id: prevDivisionId })
+      .patch({ bookComponents: division.bookComponents })
+      .findOne({ id: division.id })
       .debug()
-  }
+  })
+
+  const book = await Book.query().findOne({ id: bookId })
+  return book
 }
 
 module.exports = {

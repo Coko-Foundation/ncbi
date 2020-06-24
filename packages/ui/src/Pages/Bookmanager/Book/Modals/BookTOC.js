@@ -5,6 +5,7 @@
 /* eslint-disable react/prop-types */
 import React, { useState } from 'react'
 import styled from 'styled-components'
+import { flattenDeep } from 'lodash'
 import Modal from 'react-modal'
 import { Button, H3, H5 } from '@pubsweet/ui'
 import { th, darken } from '@pubsweet/ui-toolkit'
@@ -82,7 +83,7 @@ const StyledModal = styled(Modal)`
   transform: translate(-50%, -50%);
 `
 
-export default ({ book, bookComponents }) => {
+export default ({ book, divisions }) => {
   const [modalIsOpen, setIsOpen] = useState(false)
 
   const {
@@ -96,6 +97,10 @@ export default ({ book, bookComponents }) => {
     // order_parts_by,
     subtitle = false,
   } = ((book || {}).settings || {}).toc || {}
+
+  const bookComponents = flattenDeep(
+    divisions.map(division => division.bookComponents),
+  )
 
   return (
     <Root>

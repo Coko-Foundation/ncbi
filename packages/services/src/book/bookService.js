@@ -46,7 +46,7 @@ class BookService {
   }
 
   async getBookComponentsByDivision() {
-    const { divisions } = await this.baseModel.getDivisions()
+    const { divisions } = await this.baseModel.getDivisions().debug()
     this.divisions = divisions
     return Promise.all(
       divisions.map(async division => {

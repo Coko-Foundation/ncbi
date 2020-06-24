@@ -252,7 +252,15 @@ class Book extends BaseModel {
   }
 
   getDivisions() {
-    return this.$query().joinEager('divisions')
+    const { model: Division } = require('../division')
+
+    return this.$query()
+      .joinEager('divisions')
+      .orderByRaw(
+        `array_position(array['${Division.DivisionConfig.join(
+          "'::text,'",
+        )}'::text], label)`,
+      )
   }
 }
 
