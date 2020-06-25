@@ -1,7 +1,7 @@
 /* eslint-disable no-debugger */
 /* eslint-disable prettier/prettier */
 /* eslint-disable react/prop-types */
-import React, { useState, useRef } from 'react'
+import React, { useState, useRef, useContext } from 'react'
 import { useMutation } from '@apollo/react-hooks'
 import styled from 'styled-components'
 import Modal from 'react-modal'
@@ -14,6 +14,7 @@ import {
   ModalHeader,
 } from '../../../components'
 import query from '../graphql'
+import ConstantsContext from '../../../../../client/app/constantsContext'
 
 Modal.setAppElement('#root')
 Modal.defaultStyles.overlay.backgroundColor = 'rgba(0,0,0,0.8)'
@@ -72,6 +73,8 @@ export default ({ refetchData, book, bookComponent, ...props }) => {
   const [modalIsOpen, setIsOpen] = useState(false)
   const modalRef = useRef(null)
   const [updateBookMetadata] = useMutation(query.UPDATE_BOOK)
+  const { s } = useContext(ConstantsContext)
+
   return (
     <Root>
       <NewButton
@@ -89,15 +92,14 @@ export default ({ refetchData, book, bookComponent, ...props }) => {
         <CreateModal width="90%">
           <ModalHeader hideModal={() => setIsOpen(false)}>
             <Part>
-              <strong>Publish</strong>
+              <strong> {s('pages.publish')}</strong>
             </Part>
-            <Part> Version 1 </Part>
-            <Part> Status: Ready to publish </Part>
+            <Part> {s('pages.version')} 1 </Part>
+            <Part> {s('pages.status')}: Ready to publish </Part>
           </ModalHeader>
           <ModalBody>
             <Body>
-              Are you sure you want to publish{' '}
-              <strong>{bookComponent.title}</strong>
+              {s('confirm.publishBook')} <strong>{bookComponent.title}</strong>
             </Body>
           </ModalBody>
           <ModalFooter>
@@ -115,7 +117,7 @@ export default ({ refetchData, book, bookComponent, ...props }) => {
               }}
               primary
             >
-              Publish
+              {s('pages.publish')}
             </Button>
 
             <OutlinedButton
@@ -123,7 +125,7 @@ export default ({ refetchData, book, bookComponent, ...props }) => {
               onClick={() => setIsOpen(false)}
               primary
             >
-              Cancel
+              {s('form.cancel')}
             </OutlinedButton>
           </ModalFooter>
         </CreateModal>
