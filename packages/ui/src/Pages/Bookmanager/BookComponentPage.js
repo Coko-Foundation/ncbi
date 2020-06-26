@@ -64,6 +64,7 @@ const BookComponentPage = props => {
       },
     },
   })
+  let bookObject = (data && data.getBook) || {}
 
   const { data: bookComponent } = useQuery(query.GET_BOOK_COMPONENT, {
     variables: { id: bookComponentId },
@@ -89,6 +90,7 @@ const BookComponentPage = props => {
         type: 'update',
       })
     }
+    bookObject = (data && data.getBook) || {}
   }, [data])
 
   return (
@@ -128,7 +130,7 @@ const BookComponentPage = props => {
       <Root>
         {bookComponent ? (
           <BookComponentTabs
-            bookId={data && data.getBook.id}
+            book={bookObject}
             values={bookComponent && bookComponent.getBookComponent}
           />
         ) : null}
