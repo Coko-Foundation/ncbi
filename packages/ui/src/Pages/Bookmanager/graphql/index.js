@@ -251,6 +251,29 @@ const GET_BOOK_COMPONENT = gql`
         versionName
         status
       }
+      users {
+        id
+        teams {
+          id
+          role
+          name
+        }
+      }
+      bookComponentUsers {
+        results {
+          id
+          username
+          email
+          givenName
+          surname
+          status
+          teams {
+            id
+            role
+            name
+          }
+        }
+      }
     }
   }
 `

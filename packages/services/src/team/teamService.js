@@ -22,7 +22,9 @@ class TeamService {
   }
 
   static async findByObject(data) {
-    const teams = await Team.query().where(data)
+    const teams = await Team.query()
+      .skipUndefined()
+      .where(data)
 
     const teamService = Promise.all(teams.map(team => new TeamService(team)))
 
@@ -31,8 +33,8 @@ class TeamService {
 
   static async create(modelService) {
     const { model } = modelService
-    const teams = Object.keys(modelService.defaultTeams)
-    await Promise.all(
+    let teams = Object.keys(modelService.defaultTeams)
+    teams = await Promise.all(
       teams.map(async team => {
         const tm = await Team.query().upsertGraphAndFetch({
           name: modelService.defaultTeams[team].name,

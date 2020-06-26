@@ -33,7 +33,19 @@ const createBook = async (_, { input }, ctx) => {
   })
 
   // create teams for that book
-  await TeamService.create(bookService)
+  const teamServices = await TeamService.create(bookService)
+
+  /* find Editor Team and assigning current user to the created Book */
+  const teamServiceEditor = teamServices.find(
+    teamService => teamService.teamModel.role === 'editor',
+  )
+
+  await TeamMember.query().insert({
+    status: 'enabled',
+    teamId: teamServiceEditor.teamModel.id,
+    userId: ctx.user,
+  })
+
   return bookService.model
 }
 
