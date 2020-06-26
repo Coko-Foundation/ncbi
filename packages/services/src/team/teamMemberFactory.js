@@ -18,7 +18,7 @@ class TeamMemberFactory {
   */
   static async assign(teamObject, users) {
     const teams = await Team.query().where(
-      pick(teamObject, ['object_id', 'object_type']),
+      pick(teamObject, ['objectId', 'objectType']),
     )
     const teamIds = teams.map(team => team.id)
     const foundTeam = teams.find(team => team.role === teamObject.role)
@@ -158,6 +158,103 @@ class TeamMemberFactory {
     const service = new SearchService(TeamMember, searchOptions)
     const results = await service.search([
       'team_members.status',
+      'users.id',
+      'users.admin',
+      'users.email',
+      'users.username',
+      'users.given_name',
+      'users.surname',
+      'users.document',
+    ])
+
+    return { metadata: service.metadata, results }
+  }
+
+  /* Get Users of a Book */
+  static async getBookTeamUsers(bookId, role) {
+    const bookTeams = await TeamService.findByObject({
+      object_id: bookId,
+      object_type: 'book',
+      role,
+    })
+
+    const searchOptions = {
+      skip: 0,
+      take: 10,
+    }
+    searchOptions.join = [
+      {
+        innerJoin: [
+          'users',
+          query => {
+            query.on('users.id', '=', 'team_members.user_id')
+          },
+        ],
+      },
+    ]
+
+    searchOptions.filter = [
+      {
+        whereIn: ['team_id', bookTeams.map(team => team.teamModel.id)],
+      },
+      {
+        where: ['status', 'enabled'],
+      },
+    ].concat(searchOptions.filter || [])
+
+    delete searchOptions.search
+    const service = new SearchService(TeamMember, searchOptions)
+    const results = await service.search([
+      'team_members.status',
+      'team_members.teamId',
+      'users.id',
+      'users.admin',
+      'users.email',
+      'users.username',
+      'users.given_name',
+      'users.surname',
+      'users.document',
+    ])
+
+    return { metadata: service.metadata, results }
+  }
+
+  /* Get Users of a Book */
+  static async getBookComponentTeamUsers(bookComponentId) {
+    const bookTeams = await TeamService.findByObject({
+      object_id: bookComponentId,
+      object_type: 'bookComponent',
+    })
+
+    const searchOptions = {
+      skip: 0,
+      take: 10,
+    }
+    searchOptions.join = [
+      {
+        innerJoin: [
+          'users',
+          query => {
+            query.on('users.id', '=', 'team_members.user_id')
+          },
+        ],
+      },
+    ]
+
+    searchOptions.filter = [
+      {
+        whereIn: ['team_id', bookTeams.map(team => team.teamModel.id)],
+      },
+      {
+        where: ['status', 'enabled'],
+      },
+    ].concat(searchOptions.filter || [])
+
+    delete searchOptions.search
+    const service = new SearchService(TeamMember, searchOptions)
+    const results = await service.search([
+      'team_members.status',
+      'team_members.teamId',
       'users.id',
       'users.admin',
       'users.email',

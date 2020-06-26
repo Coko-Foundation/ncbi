@@ -11,6 +11,8 @@ type BookComponent {
   metadata: MetadataBookComponent
   bookComponentId: ID!
   files: [FileVersion]
+  users: [User]
+  bookComponentUsers: UserSearchInput
 }
 
 type MetadataBookComponent {

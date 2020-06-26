@@ -5,17 +5,34 @@
 const omit = require('lodash/omit')
 const { model: BookComponent } = require('ncbi-data-model/src/bookComponent')
 const { model: FileVersion } = require('ncbi-data-model/src/fileVersion')
+const TeamService = require('../team/teamService')
 
 const { model: File } = require('ncbi-data-model/src/file')
 const BookPart = require('../xmlBaseModel/bookPart')
+const {
+  models: [, { model: TeamMember }],
+} = require('@pubsweet/model-team')
 
 class BookComponentService {
   constructor(data) {
     this.baseModel = new BookComponent(data)
+    this.defaultTeams = BookComponentService.Teams()
   }
 
   get model() {
     return this.baseModel
+  }
+
+  async save() {
+    return await this.baseModel.save()
+  }
+
+  async getTeams() {
+    this.teams = await TeamService.findByObject({
+      object_id: this.baseModel.id,
+      object_type: 'bookComponent',
+    })
+    return this.teams
   }
 
   static async getBookComponent(data) {
@@ -25,7 +42,27 @@ class BookComponentService {
     return bookService
   }
 
-  static async createFromXML(data) {
+  static async create(data, userId) {
+    const bookComponentService = new BookComponentService(data)
+    const savedBookComponent = await bookComponentService.save()
+
+    const teamServices = await TeamService.create(bookComponentService)
+
+    /* find Author Team and assigning current user to the created BookComponent */
+    const teamServiceEditor = teamServices.find(
+      teamService => teamService.teamModel.role === 'author',
+    )
+
+    await TeamMember.query().insert({
+      status: 'enabled',
+      teamId: teamServiceEditor.teamModel.id,
+      userId,
+    })
+
+    return savedBookComponent
+  }
+
+  static async createFromXML(data, userId) {
     const convertedFile = await File.query()
       .whereIn('id', data.files)
       .andWhere('category', 'converted')
@@ -61,8 +98,10 @@ class BookComponentService {
       bookObject = Object.assign(data, { title: convertedFile[0].name })
     }
 
-    const bookComponent = new BookComponent(bookObject)
-    const savedBookComponent = await bookComponent.save()
+    const savedBookComponent = await BookComponentService.create(
+      bookObject,
+      userId,
+    )
 
     /* Create First FileVersion */
     const fileVersion = new FileVersion(
@@ -72,6 +111,23 @@ class BookComponentService {
     )
     await fileVersion.save()
     return savedBookComponent
+  }
+
+  static Teams() {
+    return {
+      author: {
+        name: 'Author',
+      },
+      // copyeditor: {
+      //   name: 'Copy Editor',
+      // },
+      // peerReviewer: {
+      //   name: 'Peer Reviewer',
+      // },
+      Previewer: {
+        name: 'Previewer',
+      },
+    }
   }
 }
 

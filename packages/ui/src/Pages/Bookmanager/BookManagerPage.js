@@ -80,21 +80,6 @@ const Row = styled.div`
   height: ${props => props.height || '40px'};
 `
 
-const Divisions = [
-  {
-    label: 'Front',
-    value: 'frontMatter',
-  },
-  {
-    label: 'Body',
-    value: 'body',
-  },
-  {
-    label: 'Back',
-    value: 'backMatter',
-  },
-]
-
 const BookManagerPage = ({
   history,
   match: {
@@ -136,7 +121,6 @@ const BookManagerPage = ({
 
   if (loading) return null
 
-  console.log('updated')
   return (
     <Root>
       <Header>

@@ -6,28 +6,10 @@ const { model: Book } = require('ncbi-data-model/src/book')
 const { model: BookComponent } = require('ncbi-data-model/src/bookComponent')
 const TeamService = require('../team/teamService')
 
-const teams = {
-  author: {
-    name: 'Author',
-  },
-  // copyeditor: {
-  //   name: 'Copy Editor',
-  // },
-  editor: {
-    name: 'Editor',
-  },
-  // peerReviewer: {
-  //   name: 'Peer Reviewer',
-  // },
-  Previewer: {
-    name: 'Previewer',
-  },
-}
-
 class BookService {
   constructor(data) {
     this.baseModel = new Book(data)
-    this.defaultTeams = teams
+    this.defaultTeams = BookService.Teams()
   }
 
   async save() {
@@ -37,11 +19,13 @@ class BookService {
     return this.baseModel
   }
 
-  async getTeams() {
+  async getTeams(role) {
     this.teams = await TeamService.findByObject({
       object_id: this.baseModel.id,
       object_type: 'book',
+      role,
     })
+
     return this.teams
   }
 
@@ -75,6 +59,26 @@ class BookService {
 
     const bookService = new BookService(book)
     return bookService
+  }
+
+  static Teams() {
+    return {
+      author: {
+        name: 'Author',
+      },
+      // copyeditor: {
+      //   name: 'Copy Editor',
+      // },
+      editor: {
+        name: 'Editor',
+      },
+      // peerReviewer: {
+      //   name: 'Peer Reviewer',
+      // },
+      Previewer: {
+        name: 'Previewer',
+      },
+    }
   }
 }
 

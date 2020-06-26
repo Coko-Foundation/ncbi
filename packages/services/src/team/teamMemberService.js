@@ -22,10 +22,14 @@ class TeamMemberService {
         'team_id',
         this.teams.map(team => team.id),
       )
-      .whereIn(
-        'user_id',
-        this.users.map(user => user.id),
-      )
+      .andWhere(builderQuery => {
+        if (this.users.length > 0) {
+          builderQuery.whereIn(
+            'user_id',
+            this.users.map(user => user.id),
+          )
+        }
+      })
 
     const usersTeams = {}
 
