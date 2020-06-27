@@ -1,3 +1,4 @@
+/* eslint-disable no-unused-vars */
 /* eslint-disable no-param-reassign */
 /* eslint-disable no-debugger */
 /* eslint-disable prettier/prettier */
@@ -11,14 +12,14 @@ import Modal from 'react-modal'
 import { Button, IconButton } from '@pubsweet/ui'
 // import { th, darken } from '@pubsweet/ui-toolkit'
 import { TableWithToolbar, ActionBar } from '../../../components'
-import { FormBookTeam } from '../Book/Form'
+import { FormBookComponentTeam } from './'
 
 import query from '../graphql'
 
 Modal.setAppElement('#root')
 Modal.defaultStyles.overlay.backgroundColor = 'rgba(0,0,0,0.8)'
 
-export default ({ book }) => {
+export default ({ book, values }) => {
   const modalRef = useRef(null)
   const [updateBookTeam] = useMutation(query.UPDATE_BOOK_TEAM)
 
@@ -29,6 +30,10 @@ export default ({ book }) => {
       },
     },
   })
+
+  // console.log('Book component', values)
+  // console.log('Book ', book.users.results)
+  // console.log('teamMembers', teamMembers)
 
   let verifiedUsers = []
   ;((teamMembers || { teams: [] }).teams || []).forEach(team => {
@@ -50,14 +55,14 @@ export default ({ book }) => {
       <TableWithToolbar tools={[]}>
         {tableProps => (
           <>
-            <FormBookTeam
+            <FormBookComponentTeam
               book={book}
               formikFormRef={modalRef}
               tableProps={tableProps}
               teamMembers={verifiedUsers || []}
             />
 
-            <ActionBar
+            {/* <ActionBar
               items={[
                 <Button
                   onClick={async () => {
@@ -108,7 +113,7 @@ export default ({ book }) => {
                   }}
                   primary
                 >
-                  Save ?
+                  Save
                 </Button>,
                 <IconButton
                   icon="trash-2"
@@ -120,7 +125,7 @@ export default ({ book }) => {
                   Remove from team
                 </IconButton>,
               ]}
-            />
+            /> */}
           </>
         )}
       </TableWithToolbar>
