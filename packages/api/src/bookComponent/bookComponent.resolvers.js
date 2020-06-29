@@ -22,8 +22,6 @@ const {
 const { model: BookComponent } = require('ncbi-data-model/src/bookComponent')
 const { model: Book } = require('ncbi-data-model/src/book')
 
-const { model: FileVersion } = require('ncbi-data-model/src/fileVersion')
-
 const { model: Division } = require('ncbi-data-model/src/division')
 
 const { model: File } = require('ncbi-data-model/src/file')
@@ -36,7 +34,7 @@ const getBookComponents = async (_, { bookId }, ctx) => {
 }
 const getBookComponent = async (_, { id }, ctx) => {
   // eslint-disable-next-line no-return-await
-  const bookComponent = await BookComponent.query().findOne({ id })
+  let bookComponent = await BookComponent.query().findOne({ id })
 
   const bookService = await BookService.getBook({
     id: bookComponent.bookId,
@@ -47,6 +45,10 @@ const getBookComponent = async (_, { id }, ctx) => {
   const bookUsers = await TeamMemberFactory.getBookTeamUsers(
     bookComponent.bookId,
   )
+
+  bookComponent = await bookComponent
+    .getFileVersions()
+    .orderBy('versionName', 'desc')
 
   return Object.assign({}, bookComponent, {
     bookComponentUsers: bookUsers,
@@ -122,7 +124,6 @@ const uploadConvertFiles = async (_, { files, id: bookId }, context) => {
         {
           bookId,
           files: [source.id, converted.id],
-          parentId: null,
           title: source.name,
           versionName: '1',
         },
@@ -164,6 +165,20 @@ const updateBookComponent = async (_, { id, input }, ctx) => {
   return book
 }
 
+const updateBookComponents = async (_, { bookComponents }, ctx) => {
+  return await Promise.all(
+    bookComponents.map(async component => {
+      const { id, ...updateFields } = component
+      const book = await BookComponent.query()
+        .patch(updateFields)
+        .findOne({ id })
+        .returning('*')
+
+      return book
+    }),
+  )
+}
+
 const updateBookComponentOrder = async (
   _,
   { divisionId, index, id, bookId },
@@ -185,6 +200,15 @@ const updateBookComponentOrder = async (
 
   const book = await Book.query().findOne({ id: bookId })
   return book
+}
+
+const publishBookComponents = async (_, { bookComponent }, ctx) => {
+  bookComponent.map(async bc => {
+    const bookComponentService = await BookComponentService.getBookComponent({
+      id: bc.id,
+    })
+    await bookComponentService.newPublishedVersion()
+  })
 }
 
 module.exports = {
@@ -258,14 +282,8 @@ module.exports = {
       return divisionId
     },
     async files(bookComponent, _, ctx) {
-      const allBookComponentVersions = await FileVersion.query()
-        .where({
-          bookComponentId: bookComponent.id,
-        })
-        .orderBy('versionName', 'desc')
-
       let fileIds = []
-      allBookComponentVersions.forEach(f => {
+      bookComponent.files.forEach(f => {
         fileIds = fileIds.concat(f.files)
       })
 
@@ -283,7 +301,7 @@ module.exports = {
         ...fileVersion.map(item => ({ [item.id]: item })),
       )
 
-      return allBookComponentVersions.map(bc => {
+      return bookComponent.files.map(bc => {
         let sourceFile = {}
         let convertedFile = {}
         bc.files.forEach(bcf => {
@@ -345,8 +363,10 @@ module.exports = {
     },
   },
   Mutation: {
+    publishBookComponents,
     updateBookComponent,
     updateBookComponentOrder,
+    updateBookComponents,
     uploadConvertFiles,
   },
   Query: {

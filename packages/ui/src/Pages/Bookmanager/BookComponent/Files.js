@@ -63,7 +63,7 @@ const AccordionWraper = styled.div`
   flex-direction: column;
 `
 
-const Files = ({ values, bookId }) => {
+const Files = ({ values }) => {
   const columns = [
     {
       cellRenderer: () => ({ cellData, rowData }) => (

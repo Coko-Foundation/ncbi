@@ -29,7 +29,7 @@ const fixtures = {
   },
 }
 
-describe('BookComponent GraphQL', () => {
+describe.skip('BookComponent GraphQL', () => {
   let token
   let user
   let server

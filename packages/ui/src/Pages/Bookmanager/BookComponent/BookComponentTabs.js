@@ -1,3 +1,4 @@
+/* eslint-disable prefer-destructuring */
 /* eslint-disable sort-keys */
 /* eslint-disable react/prop-types */
 import React from 'react'
@@ -10,15 +11,13 @@ const TabContainer = styled.div`
   width: 100%;
 `
 
-const BookComponentTabs = ({ values, book }) => {
-  const bookId = book.id
-
+const BookComponentTabs = ({ bookComponent }) => {
   const sections = [
     {
       key: 'Preview',
       content: (
         <TabContainer>
-          <Preview book={book} values={values} />
+          <Preview values={bookComponent} />
         </TabContainer>
       ),
     },
@@ -30,7 +29,7 @@ const BookComponentTabs = ({ values, book }) => {
       key: 'Files',
       content: (
         <TabContainer>
-          <Files values={values} bookId={bookId} />
+          <Files values={bookComponent} />
         </TabContainer>
       ),
     },
@@ -38,7 +37,7 @@ const BookComponentTabs = ({ values, book }) => {
       key: 'Metadata',
       content: (
         <TabContainer>
-          <BookComponentMetadata values={values} />
+          <BookComponentMetadata values={bookComponent} />
         </TabContainer>
       ),
     },

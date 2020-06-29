@@ -20,6 +20,7 @@ const bookComponent = `
   abstract
   divisionId
   versionName
+  status
   metadata {
     author {
       ${editorAuthor}
@@ -302,6 +303,21 @@ const UPDATE_BOOK_COMPONENT = gql`
   }
 `
 
+const UPDATE_FILE_VERSION = gql`
+  mutation updateFileVersion($id: ID!, $input: UpdateFileVersionInput) {
+    updateFileVersion(id: $id, input: $input) {
+      id
+      sourceFileId
+      convertedFileId
+      sourceFile
+      convertedFile
+      created
+      versionName
+      status
+    }
+  }
+`
+
 const UPDATE_BOOK_COMPONENT_ORDER = gql`
   mutation updateBookComponentOrder(
     $divisionId: ID
@@ -341,15 +357,20 @@ const UPLOAD_FILE_VERSION = gql`
   }
 `
 
-const UPLOAD_BOOK_COVER = gql`
-  mutation uploadBookCover($file: UploadVersionFile, $id: ID!) {
-    uploadBookCover(file: $file, id: $id)
+const BOOK_COMPONENT_PUBLISH = gql`
+  mutation publishBookComponents(
+    $bookComponent: [BookComponentPublishInput]
+  ) {
+    publishBookComponents(bookComponent: $bookComponent) {
+      ${bookComponent}
+    }
   }
 `
 
 export default {
   UPDATE_BOOK,
   UPDATE_BOOK_COMPONENT,
+  UPDATE_FILE_VERSION,
   UPDATE_BOOK_COMPONENT_ORDER,
   GET_BOOK_USERS,
   GET_BOOKS,
@@ -363,5 +384,5 @@ export default {
   UPLOAD_CONVERT_FILE,
   UPLOAD_PROGRESS,
   UPLOAD_FILE_VERSION,
-  UPLOAD_BOOK_COVER,
+  BOOK_COMPONENT_PUBLISH,
 }

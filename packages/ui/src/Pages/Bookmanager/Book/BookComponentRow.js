@@ -9,16 +9,16 @@ import styled from 'styled-components'
 import { DragSource, DropTarget } from 'react-dnd'
 import flow from 'lodash/flow'
 
-const GrabIcon = styled.div`
-  height: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding-left: 1rem;
-  :hover {
-    cursor: grab;
-  }
-`
+// const GrabIcon = styled.div`
+//   height: 100%;
+//   display: flex;
+//   align-items: center;
+//   justify-content: center;
+//   padding-left: 1rem;
+//   :hover {
+//     cursor: grab;
+//   }
+// `
 const BookComponentStyled = styled.div`
   background-color: white;
   cursor: move;
@@ -82,7 +82,7 @@ class BookComponentRow extends Component {
               <CenterSpan>-</CenterSpan>
             </Column>
             <Column>
-              <CenterSpan>Previewing</CenterSpan>
+              <CenterSpan>{row.status}</CenterSpan>
             </Column>
             <Column width="200px">{row.updated}</Column>
           </BookComponentStyled>

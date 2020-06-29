@@ -69,10 +69,10 @@ const StyledModal = styled(Modal)`
   width: 90%;
 `
 
-export default ({ refetchData, book, bookComponent, ...props }) => {
+export default ({ book, bookComponent, ...props }) => {
   const [modalIsOpen, setIsOpen] = useState(false)
   const modalRef = useRef(null)
-  const [updateBookMetadata] = useMutation(query.UPDATE_BOOK)
+  const [publishBookComponent] = useMutation(query.BOOK_COMPONENT_PUBLISH)
   const { s } = useContext(ConstantsContext)
 
   return (
@@ -106,14 +106,17 @@ export default ({ refetchData, book, bookComponent, ...props }) => {
             <Button
               data-test-id="save-book-comp-publish"
               onClick={async () => {
-                const formData = await modalRef.current.triggerSave()
-                if (formData) {
-                  updateBookMetadata({
-                    variables: { id: book.id, input: formData },
-                  })
-                  setIsOpen(false)
-                  Object.assign(book.settings, formData.settings)
-                }
+                // const formData = await modalRef.current.triggerSave()
+                // if (formData) {
+                publishBookComponent({
+                  variables: {
+                    bookComponent: [
+                      { id: bookComponent.id, type: 'newPublishedVersion' },
+                    ],
+                  },
+                })
+                setIsOpen(false)
+                // }
               }}
               primary
             >

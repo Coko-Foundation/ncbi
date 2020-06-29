@@ -41,7 +41,6 @@ describe('BookComponent GraphQL', () => {
     await dbCleaner()
     user = await new User(fixtures.user).save()
     token = authentication.token.create(user)
-
     graphqlQuery = (query, variables) => {
       const request = supertest(server)
       const req = request.post('/graphql').send({ query, variables })
@@ -77,11 +76,65 @@ describe('BookComponent GraphQL', () => {
     server.close(done)
   })
 
-  beforeEach(async () => {
+  afterEach(async () => {
     await dbCleaner()
   })
 
-  it('can upload a new version of bookComponent', async () => {
+  // it('can upload a new version of bookComponent', async () => {
+  //   const input = {
+  //     email: 'org@test.org',
+  //     name: 'testorg',
+  //   }
+
+  //   const createInput = {
+  //     settings: {
+  //       chapterIndependently: false,
+  //       completeBook: false,
+  //       eachChapter: true,
+  //       multiplePublishedVersions: true,
+  //       publishPdfDownload: false,
+  //     },
+  //     title: 'test book',
+  //     workflow: 'word',
+  //   }
+
+  //   const { book } = await createBookAndOrganization(
+  //     input,
+  //     createInput,
+  //     graphqlQuery,
+  //   )
+
+  //   const bookComponent = await BookComponentService.create({
+  //     bookId: book.data.createBook.id,
+  //     files: ['81eaa085-1cd1-4ee7-9968-2236de4eab5b'],
+  //     title: 'test',
+  //   })
+
+  //   const { body } = await graphqlQueryUpload(
+  //     `mutation($file: UploadVersionFile, $id: ID!) {
+  //       uploadFileVersion(file: $file, id: $id) {
+  //           id
+  //           title
+  //           versionName
+  //         }
+  //       }`,
+  //     {
+  //       file: { data: '' },
+  //       id: bookComponent.model.id,
+  //     },
+  //   )
+
+  //   const [previousBookComponent] = await FileVersion.query().where(
+  //     'bookComponentId',
+  //     '=',
+  //     bookComponent.model.id,
+  //   )
+
+  //   expect(previousBookComponent.versionName).toBe('1')
+  //   expect(body.data.uploadBookComponentVersion.versionName).toBe('2')
+  // })
+
+  it('can publish multiple bookComponents', async () => {
     const input = {
       email: 'org@test.org',
       name: 'testorg',
@@ -105,33 +158,20 @@ describe('BookComponent GraphQL', () => {
       graphqlQuery,
     )
 
-    const bookComponent = await BookComponentService.create({
-      bookId: book.data.createBook.id,
-      files: ['81eaa085-1cd1-4ee7-9968-2236de4eab5b'],
-      title: 'test',
-    })
-
     const { body } = await graphqlQueryUpload(
-      `mutation($file: UploadVersionFile, $id: ID!) {
-        uploadFileVersion(file: $file, id: $id) {
+      `mutation($files: [UploadConvertFiles!], $id: ID!) {
+        uploadConvertFiles(files: $files, id: $id) {
             id
             title
             versionName
           }
         }`,
       {
-        file: { data: '' },
-        id: bookComponent.model.id,
+        files: [{ data: '' }],
+        id: book.data.createBook.id,
       },
     )
 
-    const [previousBookComponent] = await FileVersion.query().where(
-      'bookComponentId',
-      '=',
-      bookComponent.model.id,
-    )
-
-    expect(previousBookComponent.versionName).toBe('1')
-    expect(body.data.uploadBookComponentVersion.versionName).toBe('2')
+    // console.log(body)
   })
 })

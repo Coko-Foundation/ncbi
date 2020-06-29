@@ -5,6 +5,7 @@
 const omit = require('lodash/omit')
 const { model: BookComponent } = require('ncbi-data-model/src/bookComponent')
 const { model: FileVersion } = require('ncbi-data-model/src/fileVersion')
+const { model: Division } = require('ncbi-data-model/src/division')
 const TeamService = require('../team/teamService')
 
 const { model: File } = require('ncbi-data-model/src/file')
@@ -88,6 +89,59 @@ class BookComponentService {
     return savedBookComponent
   }
 
+  async newPublishedVersion() {
+    const clonedBookComponent = new BookComponent(
+      Object.assign({}, omit(this.model, ['id']), {
+        parentId: this.model.id,
+        status: 'preview',
+        versionName: (parseInt(this.model.versionName, 10) + 1).toString(),
+      }),
+    )
+
+    const newBookComponent = await clonedBookComponent.save()
+
+    const updatedBookComponent = await BookComponent.query()
+      .patch({
+        isPublished: true,
+        status: 'published',
+      })
+      .findOne({ id: this.model.id, status: 'pre-published' })
+      .returning('*')
+
+    const latestFileVersion = await FileVersion.query()
+      .findOne({ bookComponentId: this.model.id })
+      .orderBy('versionName', 'desc')
+
+    const updatedFileVersion = await FileVersion.query()
+      .patch({ isPublished: true })
+      .findOne({ id: latestFileVersion.id })
+      .returning('*')
+
+    /* update Divisions */
+    const divisions = await Division.query().where({
+      bookId: this.model.bookId,
+    })
+
+    divisions.forEach(async division => {
+      const position = division.bookComponents.findIndex(
+        bc => bc === this.model.id,
+      )
+
+      if (position) {
+        division.bookComponents[position] = newBookComponent.id
+        await Division.query()
+          .patch({ bookComponents: division.bookComponents })
+          .findOne({ id: division.id })
+      }
+    })
+
+    return {
+      newBookComponent,
+      updatedBookComponent,
+      updatedFileVersion,
+    }
+  }
+
   static async createFromXML(data, userId) {
     const convertedFile = await File.query()
       .whereIn('id', data.files)
@@ -120,7 +174,6 @@ class BookComponentService {
         },
       )
     } catch (error) {
-      console.log(error)
       bookObject = Object.assign(data, { title: convertedFile[0].name })
     }
 

@@ -6,6 +6,7 @@ type BookComponent {
   created: DateTime
   versionName: String
   divisionId: ID!
+  status: String!
   isPublished: Int
   componentType: String!
   metadata: MetadataBookComponent
@@ -35,8 +36,10 @@ type MetadataBookComponent {
 }
 
 input UpdateBookComponentInput {
+  id: ID
   title: String
   abstract: String
+  status: String
   metadata: MetadataBookComponentInput
 }
 
@@ -55,6 +58,11 @@ input UploadConvertFiles {
   fileSize: Int
 }
 
+input BookComponentPublishInput {
+  id: ID!
+  type: PublishType
+}
+
 input UploadVersionFile {
   data: Upload!
   fileSize: Int
@@ -67,6 +75,11 @@ type ResultProgress {
   status: String
 }
 
+enum PublishType {
+  replacement
+  newPublishedVersion
+}
+
 extend type Query {
   getBookComponents(bookId: ID!): [BookComponent!]
   getBookComponent(id: ID!): BookComponent!
@@ -75,12 +88,18 @@ extend type Query {
 extend type Mutation {
   uploadConvertFiles(files: [UploadConvertFiles!], id: ID!): [BookComponent!]
   updateBookComponent(id: ID!, input: UpdateBookComponentInput): BookComponent!
+  updateBookComponents(
+    bookComponents: [UpdateBookComponentInput]
+  ): [BookComponent!]
   updateBookComponentOrder(
     divisionId: ID
     index: Int
     id: ID
     bookId: ID
   ): Book!
+  publishBookComponents(
+    bookComponent: [BookComponentPublishInput]
+  ): [BookComponent!]
 }
 
 extend type Subscription {
