@@ -111,19 +111,19 @@ const Basic = ({
       : []
 
     const possibleTeams = values.possibleTeams.find(i => i.id === item.id)
-
     item.possibleTeams = possibleTeams
-      ? possibleTeams.teams.map(role => ({
-          value: role.id,
-          label: role.name,
-          isFixed: role.role === 'editor',
-          role: role.role,
-        }))
-      : []
-
+      ? [
+          ...userTeams,
+          ...possibleTeams.teams.map(role => ({
+            value: role.id,
+            label: role.name,
+            isFixed: role.role === 'editor',
+            role: role.role,
+          })),
+        ]
+      : [...userTeams]
     groupTeamsByUsers = groupTeamsByUsers.concat({ ...item, userTeams })
   })
-  // console.log(' Teams================', values.teamMembers)
   return (
     <div>
       <Form onSubmit={handleSubmit}>

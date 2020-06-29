@@ -23,19 +23,6 @@ export default ({ book, values }) => {
   const modalRef = useRef(null)
   const [updateBookTeam] = useMutation(query.UPDATE_BOOK_TEAM)
 
-  // const { data: teamMembers } = useQuery(query.GET_BOOK_TEAMS, {
-  //   variables: {
-  //     where: {
-  //       objectId: book.id,
-  //     },
-  //   },
-  // })
-
-  // console.log('Book component', values)
-
-  // console.log('Book ', book.users.results)
-  // console.log('teamMembers', teamMembers)
-
   let verifiedUsers = []
 
   values.bookComponentUsers.results.forEach(item => {
@@ -48,8 +35,6 @@ export default ({ book, values }) => {
     }))
     verifiedUsers = verifiedUsers.concat(flatMember)
   })
-
-  // console.log('verifiedUsers', verifiedUsers)
   return (
     <>
       <TableWithToolbar tools={[]}>
