@@ -254,7 +254,10 @@ const GET_BOOK_COMPONENT = gql`
         status
       }
       users {
-        id
+        userId
+        username
+        surname
+        givenName
         teams {
           id
           role

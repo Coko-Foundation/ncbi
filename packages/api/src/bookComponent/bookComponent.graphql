@@ -16,7 +16,7 @@ type BookComponent {
 }
 
 type AvailableUser {
-  id: ID
+  userId: ID
   username: String
   givenName: String
   surname: String
