@@ -19,26 +19,17 @@ const RolesInput = ({
   options,
   ...props
 }) => {
-  if (options.length) {
-    const editor = options.findIndex(item => item.label === 'Editor')
-    // eslint-disable-next-line no-unused-expressions
-    editor > -1 ? (options[editor].isFixed = true) : null
-  }
-
   const styles = {
     multiValue: (base, state) => {
-      const thisOpt = state.options.find(x => x.value === state.data.value)
-      return thisOpt.isFixed ? { ...base, backgroundColor: 'gray' } : base
+      return state.data.isFixed ? { ...base, backgroundColor: 'gray' } : base
     },
     multiValueLabel: (base, state) => {
-      const thisOpt = state.options.find(x => x.value === state.data.value)
-      return thisOpt.isFixed
+      return state.data.isFixed
         ? { ...base, fontWeight: 'bold', color: 'white', paddingRight: 6 }
         : base
     },
     multiValueRemove: (base, state) => {
-      const thisOpt = state.options.find(x => x.value === state.data.value)
-      return thisOpt.isFixed ? { ...base, display: 'none' } : base
+      return state.data.isFixed ? { ...base, display: 'none' } : base
     },
   }
 

@@ -43,16 +43,16 @@ const ErrorMessage = ({ name }) => (
 
 const UsersTable = ({
   data,
-  teams,
+  // teams,
   checkboxColumn,
   setSelectedRows,
   selectedRows,
   setFieldValue,
   errors,
 }) => {
-  const editorId = teams.find(x => x.role === 'editor').id
-  teams.map(item => (item.isFixed = item.id === editorId))
-  console.log(teams)
+  // const editorId = teams.find(x => x.role === 'editor').id
+  // console.log(teams)
+  // teams.map(item => (item.isFixed = item.id === editorId))
 
   const columns = [
     {
@@ -62,64 +62,80 @@ const UsersTable = ({
       dynamicHeight: true,
     },
     {
-      cellRenderer: () => ({ ...params }) => (
-        <>
-          <UiField
-            component={RolesInput}
-            isMulti
-            name="Roles"
-            onChange={selected => {
-              const { id } = params.rowData
-              const selectedIndex = data.findIndex(dt => dt.id === id)
-              const teamMembers = data.map(tmb =>
-                tmb.teamId.map(tId => ({
+      cellRenderer: () => ({ ...params }) => {
+        return (
+          <>
+            <UiField
+              component={RolesInput}
+              isMulti
+              name="Roles"
+              onChange={selected => {
+                // console.log('tmb', selected)
+                // console.log(' Team row================', params.rowData)
+                const { id } = params.rowData
+                const selectedIndex = data.findIndex(dt => dt.id === id)
+
+                const teamMembers = data.map(tmb => ({
                   ...tmb,
-                  teamId: tId,
-                })),
-              )
-
-              teamMembers[selectedIndex] = [
-                {
-                  ...params.rowData,
-                  teamId: null,
-                },
-              ]
-
-              if (selected) {
-                teamMembers[selectedIndex] = (selected || []).map(sel => ({
-                  ...params.rowData,
-                  teamId: sel.value,
                 }))
-              }
 
-              setFieldValue(`teamMembers`, [...flatten(teamMembers)])
-            }}
-            options={teams.map(({ id, name }) => ({
-              value: id,
-              label: name,
-            }))}
-            placeholder="Roles"
-            value={
-              params.cellData.every(element => !!element)
-                ? params.cellData.map(data => ({
-                    value: data,
-                    label: (teams.find(tm => tm.id === data) || {}).name,
-                  }))
-                : null
-            }
-          />
-          <ErrorMessage name={`${params.rowData.id}.roles`} />
-        </>
-      ),
+                //   tmb.teams.map(tId => ({
+                //     ...tmb,
+                //     teamId: tId,data
+                //   })),
+                // )
+
+                // const userTeams = data.teams.map(role => ({
+                //   value: role.id,
+                //   label: role.name,
+                //   isFixed: role.role === 'editor',
+                //   role: role.role,
+                // }))
+
+                console.log('tmb', selected, teamMembers[selectedIndex])
+
+                const teams = (selected || []).map(sel => ({
+                  id: sel,
+                  value: sel.value,
+                  role: sel.role,
+                  name: sel.name,
+                }))
+
+                // console.log(teamMembers, selectedIndex)
+                teamMembers[selectedIndex].teams = {
+                  ...teams,
+                }
+                setFieldValue(`teamMembers`, [...flatten(teamMembers)])
+
+                // if (selected) {
+                //   teamMembers[selectedIndex] = (selected || []).map(sel => ({
+                //     ...params.rowData,
+                //     teamId: sel.value,
+                //   }))
+                // }
+              }}
+              options={params.rowData.possibleTeams}
+              placeholder="Roles"
+              value={params.cellData.map(data => ({
+                value: data.value,
+                label: data.label,
+                isFixed: data.role === 'editor',
+              }))}
+            />
+            <ErrorMessage name={`${params.rowData.id}.roles`} />
+          </>
+        )
+      },
       dynamicHeight: true,
-      dataKey: 'teamId',
+      dataKey: 'userTeams',
       disableSort: true,
       label: 'Roles',
     },
     {
       cellRenderer: () => ({ ...params }) => {
         const isDisabled =
-          params.rowData.teamId.findIndex(x => x === editorId) !== -1
+          params.rowData.userTeams.findIndex(x => x.role === 'editor') !== -1
+
         return (
           <IconButton
             disabled={isDisabled}

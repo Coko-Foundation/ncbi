@@ -50,12 +50,12 @@ const ButtonAddMember = styled(Button)`
 
 const teamOptions = teams => {
   const editorId = teams.find(item => item.role === 'editor').id
-
-  return teams.map(({ id, name, isFixed }) => ({
+  const options = teams.map(({ id, name, isFixed }) => ({
     value: id,
     label: name,
     isFixed: id === editorId,
   }))
+  return options
 }
 const findSpecifiedTeam = (teams, teamId) => {
   const foundTeam = teams.filter(team => teamId.includes(team.id))
@@ -66,7 +66,6 @@ const findSpecifiedTeam = (teams, teamId) => {
       isFixed: tm.isFixed,
     }))
   }
-
   return null
 }
 
@@ -84,8 +83,6 @@ const Basic = ({
   tableProps,
   ...props
 }) => {
-  // const [users, setUsers] = useState(teamMembers)
-
   useImperativeHandle(props.formikFormRef, () => ({
     triggerSave: async () => {
       submitForm()
@@ -102,18 +99,31 @@ const Basic = ({
     },
   }))
 
-  const groupTeamsByUsers = map(
-    groupBy(values.teamMembers, data => data.id),
-    grouped => {
-      const teamId = grouped.map(group => group.teamId)
+  let groupTeamsByUsers = []
+  values.teamMembers.forEach(item => {
+    const userTeams = item.teams.length
+      ? (item.teams || [{}]).map(role => ({
+          value: role.id,
+          label: role.name,
+          isFixed: role.role === 'editor',
+          role: role.role,
+        }))
+      : []
 
-      return {
-        ...grouped[0],
-        teamId,
-      }
-    },
-  )
+    const possibleTeams = values.possibleTeams.find(i => i.id === item.id)
 
+    item.possibleTeams = possibleTeams
+      ? possibleTeams.teams.map(role => ({
+          value: role.id,
+          label: role.name,
+          isFixed: role.role === 'editor',
+          role: role.role,
+        }))
+      : []
+
+    groupTeamsByUsers = groupTeamsByUsers.concat({ ...item, userTeams })
+  })
+  // console.log(' Teams================', values.teamMembers)
   return (
     <div>
       <Form onSubmit={handleSubmit}>
@@ -214,8 +224,9 @@ const FormBookComponentTeam = withFormik({
   handleSubmit: (values, { setSubmitting }) => {
     setSubmitting(false)
   },
-  mapPropsToValues: ({ values, teamMembers }) => ({
+  mapPropsToValues: ({ values, teamMembers, possibleTeams }) => ({
     teamMembers: (values || {}).teamMembers || teamMembers,
+    possibleTeams,
     added: {
       id: null,
       userId: null,

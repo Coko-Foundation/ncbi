@@ -23,33 +23,33 @@ export default ({ book, values }) => {
   const modalRef = useRef(null)
   const [updateBookTeam] = useMutation(query.UPDATE_BOOK_TEAM)
 
-  const { data: teamMembers } = useQuery(query.GET_BOOK_TEAMS, {
-    variables: {
-      where: {
-        objectId: book.id,
-      },
-    },
-  })
+  // const { data: teamMembers } = useQuery(query.GET_BOOK_TEAMS, {
+  //   variables: {
+  //     where: {
+  //       objectId: book.id,
+  //     },
+  //   },
+  // })
 
   // console.log('Book component', values)
+
   // console.log('Book ', book.users.results)
   // console.log('teamMembers', teamMembers)
 
   let verifiedUsers = []
-  ;((teamMembers || { teams: [] }).teams || []).forEach(team => {
-    if (team.members.length) {
-      const flatMembers = team.members
-        .filter(member => member.status === 'enabled')
-        .map(member => ({
-          id: member.user.id,
-          teamId: team.id,
-          userId: member.user.id,
-          username: member.user.username,
-        }))
-      verifiedUsers = verifiedUsers.concat(flatMembers)
-    }
+
+  values.bookComponentUsers.results.forEach(item => {
+    const flatMember = item.teams.map(role => ({
+      id: item.id,
+      roleName: role.name,
+      teamId: role.id,
+      userId: item.id,
+      username: item.username,
+    }))
+    verifiedUsers = verifiedUsers.concat(flatMember)
   })
 
+  // console.log('verifiedUsers', verifiedUsers)
   return (
     <>
       <TableWithToolbar tools={[]}>
@@ -58,8 +58,9 @@ export default ({ book, values }) => {
             <FormBookComponentTeam
               book={book}
               formikFormRef={modalRef}
+              possibleTeams={values.users}
               tableProps={tableProps}
-              teamMembers={verifiedUsers || []}
+              teamMembers={values.bookComponentUsers.results || []}
             />
 
             {/* <ActionBar
