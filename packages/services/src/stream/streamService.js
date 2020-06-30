@@ -4,8 +4,6 @@ const FileTransform = require('./fileTransform')
 const ReadableStream = require('./readableStream')
 const { Duplex } = require('stream')
 
-const { model: File } = require('ncbi-data-model/src/file')
-
 class StreamService {
   constructor(stream) {
     this.stream = stream
@@ -28,51 +26,23 @@ class StreamService {
     )
   }
 
-  static async fileToDatabase(file, options) {
+  static async fileToDatabase(file, options = {}) {
     const { stream, fileSize, filename } = file
 
     return await new Promise((resolve, reject) => {
       const fileTransform = new FileTransform({
         finish: async data => {
-          const fileModelSource = new File({
-            category: 'source',
-            fileSize,
-            name: filename,
-            source: data,
-          })
-          const fileSourceSaved = await fileModelSource.save()
-
-          const convertedFiles = File.convertedFiles().map(f =>
-            f.replace(/\.[^/.]+$/, ''),
-          )
-          const fileModelConverted = new File({
-            category: 'converted',
-            fileSize: convertedFiles.find(
-              f => f === filename.replace(/\.[^/.]+$/, ''),
-            )
-              ? File.readConvertedFile(
-                  `${filename.replace(/\.[^/.]+$/, '')}.xml`,
-                ).fileSize
-              : 1,
-            name: `${filename.replace(/\.[^/.]+$/, '')}.xml`,
-            source: convertedFiles.find(
-              f => f === filename.replace(/\.[^/.]+$/, ''),
-            )
-              ? File.readConvertedFile(
-                  `${filename.replace(/\.[^/.]+$/, '')}.xml`,
-                ).file
-              : data,
-          })
-          const fileConvertedSaved = await fileModelConverted.save()
           if (options.finish) {
             options.finish({
-              converted: fileConvertedSaved,
-              source: fileSourceSaved,
+              filename,
+              fileSize,
+              source: data,
             })
           }
           resolve({
-            converted: fileConvertedSaved,
-            source: fileSourceSaved,
+            filename,
+            fileSize,
+            source: data,
           })
         },
       })
@@ -88,7 +58,9 @@ class StreamService {
           uploadProgress = uploadedSize
         }
 
-        options.uploadProgress(uploadProgress)
+        if (options.uploadProgress) {
+          options.uploadProgress(uploadProgress)
+        }
       })
       readable.setTransformStream(fileTransform)
     })

@@ -15,6 +15,7 @@ const {
   BookComponentService,
   TeamMemberFactory,
   BookService,
+  FileService,
 } = require('ncbi-data-services')
 
 const { model: BookComponent } = require('ncbi-data-model/src/bookComponent')
@@ -66,8 +67,15 @@ const uploadConvertFiles = async (_, { files, id: bookId }, context) => {
           StreamService.fileToDatabase(
             { filename, fileSize, stream },
             {
-              finish: data => {
-                resolve({ data })
+              finish: async data => {
+                const {
+                  fileConvertedSaved,
+                  fileSourceSaved,
+                } = await FileService.saveSourceConvertedFile(data)
+                resolve({
+                  converted: fileConvertedSaved,
+                  source: fileSourceSaved,
+                })
               },
               uploadProgress: percentage => {
                 pubsub.publish(`${ON_UPLOAD_PROGRESS}.${context.user}`, {
@@ -86,7 +94,7 @@ const uploadConvertFiles = async (_, { files, id: bookId }, context) => {
   )
 
   const bookComponents = await Promise.all(
-    dbModels.map(async ({ data: { converted, source } }) => {
+    dbModels.map(async ({ converted, source }) => {
       pubsub.publish(`${ON_UPLOAD_PROGRESS}.${context.user}`, {
         uploadConvertFileProgress: {
           file: source.name,
