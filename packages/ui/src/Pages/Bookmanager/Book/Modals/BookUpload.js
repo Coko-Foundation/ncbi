@@ -115,6 +115,9 @@ const StyledModal = styled(Modal)`
   transform: translate(-50%, -50%);
   width: 90%;
 `
+const Warning = styled.div`
+  color: #a56a00;
+`
 
 const FixedUploadConvertLoader = styled.div`
   position: fixed;
@@ -179,7 +182,7 @@ export default ({ book }) => {
       if (!data) return false
       return file.name === data.uploadConvertFileProgress.file
     }) || {}
-  console.log(fileList, 'iiiiiii')
+
   return (
     <Root>
       <NewButton
@@ -211,7 +214,34 @@ export default ({ book }) => {
           </ModalHeader>
           <ModalBody>
             <>
-              Explanation about the bulk upload <br />
+              <p>
+                Bulk upload only supports uploading one or more Word documents
+                using the Bookshelf Word template and styled according to the
+                specifications provided in the NCBI Bookshelf Author Guide.{' '}
+                <br />
+                Supplementary files must be uploaded directly to the associated
+                chapter. <br />
+                The document file name is limited to 19 characters. File names:{' '}
+                <br />
+                <ul>
+                  <li>
+                    should only contain letters, numbers, dashes, periods, and
+                    underscores
+                  </li>
+                  <li>must not begin with a numeral </li>
+                  <li>must not contain spaces.</li>
+                </ul>
+                Make sure the file name of your document is unique. Duplicate
+                chapter file names will cause problems later in the publishing
+                process.
+                <Warning>
+                  WARNING! Do not modify the filename of the Word document for
+                  an existing record when you are updating it.
+                </Warning>
+                Please note that it can take up to 20 to 30 minutes before a
+                preview is available. Any errors in preparing the preview will
+                be reported before a preview may be generated. <br />
+              </p>
               <Wrapper>
                 <Dropzone {...getRootProps({ className: 'dropzone' })}>
                   <input {...getInputProps()} multiple />

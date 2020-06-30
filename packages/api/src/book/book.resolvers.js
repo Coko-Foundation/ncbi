@@ -9,11 +9,13 @@ const {
   TeamService,
   TeamMemberService,
   TeamMemberFactory,
+  StreamService,
 } = require('ncbi-data-services')
 const {
   models: [, { model: TeamMember }],
 } = require('@pubsweet/model-team')
 const { model: Book } = require('ncbi-data-model/src/book')
+const { model: File } = require('ncbi-data-model/src/file')
 
 const getBooks = async (_, args, ctx) => {
   const { input } = args
@@ -89,13 +91,39 @@ const getBook = async (_, args, ctx) => {
 }
 
 const updateBook = async (_, { id, input }, ctx) => {
-  const book = await Book.query()
-    .patch(input)
-    .where('id', '=', id)
+  const { file, ...restUpdate } = input
+  const book = await Book.query().findOne({ id })
+
+  let bookUpdate = Object.assign({}, restUpdate)
+  if (file instanceof Promise) {
+    const { stream, filename } = await file
+    const data = await StreamService.fileToDatabase({ filename, stream })
+
+    /* Save File to Database */
+    const fileModelSource = new File({
+      category: 'bookCover',
+      fileSize: 1,
+      name: data.filename,
+      source: data.source,
+    })
+
+    const savedBookCover = await fileModelSource.save()
+    bookUpdate = Object.assign({}, bookUpdate, { fileId: savedBookCover.id })
+  }
+
+  const updatedBook = await Book.query()
+    .patch(bookUpdate)
+    .findOne({ id })
     .returning('*')
     .debug()
 
-  return book[0]
+  // remove image from Files if null
+  // use relations to delete automatically
+  if (restUpdate.fileId === null && book.fileId !== null) {
+    await File.query().deleteById(book.fileId)
+  }
+
+  return updatedBook
 }
 
 const deleteBook = async (_, { id }, ctx) => {

@@ -41,6 +41,7 @@ const GET_BOOK_USERS = gql`
       abstract
       edition
       workflow
+      fileId
       organisation {
         id
       }
@@ -123,6 +124,7 @@ const UPDATE_BOOK = gql`
       title
       abstract
       edition
+      fileId
       settings {
         chapterIndependently
         completeBook
@@ -336,6 +338,12 @@ const UPLOAD_FILE_VERSION = gql`
   }
 `
 
+const UPLOAD_BOOK_COVER = gql`
+  mutation uploadBookCover($file: UploadVersionFile, $id: ID!) {
+    uploadBookCover(file: $file, id: $id)
+  }
+`
+
 export default {
   UPDATE_BOOK,
   UPDATE_BOOK_COMPONENT,
@@ -352,4 +360,5 @@ export default {
   UPLOAD_CONVERT_FILE,
   UPLOAD_PROGRESS,
   UPLOAD_FILE_VERSION,
+  UPLOAD_BOOK_COVER,
 }

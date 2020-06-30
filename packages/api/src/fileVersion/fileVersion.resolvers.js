@@ -7,7 +7,11 @@ const {
   asyncIterators,
 } = require('pubsweet-server/src/graphql/pubsub')
 
-const { StreamService, NcbiConnectionFactory } = require('ncbi-data-services')
+const {
+  StreamService,
+  NcbiConnectionFactory,
+  FileService,
+} = require('ncbi-data-services')
 
 const { model: FileVersion } = require('ncbi-data-model/src/fileVersion')
 const { model: BookComponent } = require('ncbi-data-model/src/bookComponent')
@@ -21,7 +25,7 @@ const uploadFileVersion = async (_, { file, id }, ctx) => {
   const { stream, filename } = await file.data
 
   /* Save File to Database */
-  const { source, converted } = await StreamService.fileToDatabase(
+  const data = await StreamService.fileToDatabase(
     { filename, fileSize, stream },
     {
       uploadProgress: percentage => {
@@ -35,6 +39,11 @@ const uploadFileVersion = async (_, { file, id }, ctx) => {
       },
     },
   )
+
+  const {
+    fileConvertedSaved: converted,
+    fileSourceSaved: source,
+  } = await FileService.saveSourceConvertedFile(data)
 
   /* Send Stream File to NCBI */
   NcbiConnectionFactory.SendWordFile(source.source, source.name, {

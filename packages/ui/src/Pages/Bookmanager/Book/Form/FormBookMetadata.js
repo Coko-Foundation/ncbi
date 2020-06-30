@@ -1,17 +1,20 @@
+/* eslint-disable no-unused-vars */
 /* eslint-disable no-debugger */
 /* eslint-disable sort-keys */
 /* eslint-disable jsx-a11y/label-has-for */
 /* eslint-disable no-unused-expressions */
 /* eslint-disable react/prop-types */
-import React, { useImperativeHandle } from 'react'
+import config from 'config'
+import React, { useImperativeHandle, useEffect, useState } from 'react'
 import { withFormik, Form, Field, ErrorMessage } from 'formik'
 import {
   ErrorText,
   TextField as uiTextField,
   TextArea as uiTextArea,
+  IconButton,
 } from '@pubsweet/ui'
 import DatePicker from 'react-datepicker'
-
+import { useDropzone } from 'react-dropzone'
 import 'react-datepicker/dist/react-datepicker.css'
 import { th } from '@pubsweet/ui-toolkit'
 import { isEmpty } from 'lodash'
@@ -21,19 +24,20 @@ import { MetadataTabs } from '.'
 
 const Wraper = styled.div`
   display: flex;
-  /* padding: ${th('gridUnit')}; */
   justify-content: space-between;
 `
 const Column = styled.div`
   width: 48%;
-  /* padding-right: calc(${th('gridUnit')} * 5); */
-  /* display: inline-block; */
 `
 
 const InputWrapper = styled.div`
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
+  margin-bottom: calc(${th('gridUnit')} * 3);
+`
+const CoverInputWrapper = styled.div`
+  display: flex;
   margin-bottom: calc(${th('gridUnit')} * 3);
 `
 
@@ -55,10 +59,51 @@ const UiField = styled(Field)`
   width: 70%;
   height: calc(${th('gridUnit')} * 4);
 `
+const Label = styled.div`
+  width: 30%;
+  text-align: left;
+`
 
 const TextAreaField = styled(Field)`
   height: calc(${th('gridUnit')} * 20);
   width: 100%;
+`
+const ContainerColumn = styled.div`
+  display: flex;
+  flex-direction: column;
+`
+const Container = styled.div`
+  display: flex;
+`
+
+const Dropzone = styled.div`
+  width: 70%;
+  height: 150px;
+  max-width: 100px;
+  flex-grow: 1;
+  background-color: #fff;
+  border: 2px dashed
+    ${props => (!props.isDragging ? th('colorBorder') : th('colorPrimary'))};
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 8px;
+  flex-direction: column;
+  margin: 8px;
+  padding: 0;
+  span {
+    text-align: center;
+  }
+`
+const ButtonsContainer = styled.div`
+  display: flex;
+  flex-direction: column;
+  align-content: center;
+  justify-content: center;
+`
+const Filename = styled.div`
+  float: right;
+  text-align: left;
 `
 
 const StyledWrapper = styled.div`
@@ -99,24 +144,85 @@ const Basic = ({
   validateForm,
   ...props
 }) => {
+  const { acceptedFiles, getRootProps, getInputProps } = useDropzone()
+  const [fileList, setFileList] = useState([])
+  const [url, setUrl] = useState(
+    values.fileId &&
+      `${config['pubsweet-client'].baseUrl}/getImage?id=${values.fileId}&category=bookCover`,
+  )
+  useEffect(() => {
+    setFileList(acceptedFiles)
+    const firsturl = acceptedFiles[0]
+    if (acceptedFiles && acceptedFiles[0]) {
+      const reader = new FileReader()
+
+      reader.onload = e => {
+        setUrl(e.target.result)
+      }
+      reader.readAsDataURL(acceptedFiles[0]) // convert to base64 string
+    }
+  }, [acceptedFiles])
+
   useImperativeHandle(props.formikFormRef, () => ({
     triggerSave: async () => {
       submitForm()
       const isValid = await validateForm()
       if (isEmpty(isValid)) {
-        return values
+        return Object.assign(values, {
+          file: acceptedFiles[0] || {},
+        })
       }
       return false
     },
   }))
-
-  console.log(values.metadata.pub_date)
 
   return (
     <div>
       <Form onSubmit={handleSubmit}>
         <Wraper>
           <Column>
+            <div>
+              <CoverInputWrapper>
+                <Label>
+                  <label htmlFor="cover">Cover</label>
+                </Label>
+                <ContainerColumn>
+                  <Container>
+                    <Dropzone {...getRootProps({ className: 'dropzone' })}>
+                      <input {...getInputProps()} />
+                      {url ? (
+                        <img alt="preview" height="154" src={url} />
+                      ) : (
+                        <span> drop cover here</span>
+                      )}
+                    </Dropzone>
+                    <ButtonsContainer>
+                      <IconButton
+                        icon="upload-cloud"
+                        primary
+                        {...getRootProps({ className: 'dropzone' })}
+                      >
+                        Upload
+                      </IconButton>
+                      <IconButton
+                        icon="x"
+                        onClick={() => {
+                          setFileList([])
+                          setUrl('')
+                          setFieldValue('fileId', null)
+                        }}
+                        primary
+                      >
+                        Remove
+                      </IconButton>
+                    </ButtonsContainer>
+                  </Container>
+                  <Filename>
+                    {fileList && fileList[0] && fileList[0].name}
+                  </Filename>
+                </ContainerColumn>
+              </CoverInputWrapper>
+            </div>
             <InputWrapper>
               <label htmlFor="title">Title *</label>
               <UiField
@@ -126,7 +232,6 @@ const Basic = ({
               />
             </InputWrapper>
             <ErrorMessage component={ErrorText} name="title" />
-
             <InputWrapper>
               <label htmlFor="Id">ID </label>
               <UiField
@@ -136,7 +241,6 @@ const Basic = ({
               />
             </InputWrapper>
             <ErrorMessage component={ErrorText} name="book_id" />
-
             <InputWrapper>
               <label htmlFor="language">Language </label>
               <UiField
@@ -146,7 +250,6 @@ const Basic = ({
               />
             </InputWrapper>
             <ErrorMessage component={ErrorText} name="language" />
-
             <InputWrapper>
               <label htmlFor="metadata.pub_date">Date of publication</label>
               <StyledWrapper>
@@ -169,7 +272,6 @@ const Basic = ({
               </StyledWrapper>
             </InputWrapper>
             <ErrorMessage component={ErrorText} name="metadata.pub_date" />
-
             <InputWrapper>
               <label htmlFor="edition">Edition</label>
               <UiField
@@ -229,6 +331,7 @@ const FormBookMetadata = withFormik({
     abstract: values.abstract || '',
     edition: values.edition || '',
     title: values.title || '',
+    fileId: values.fileId,
     metadata: {
       book_id: values.metadata.book_id || '',
       author: values.metadata.author || [],

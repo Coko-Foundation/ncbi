@@ -110,6 +110,36 @@ export default ({ book }) => {
                 const formData = await modalRef.current.triggerSave()
                 if (formData) {
                   updateBookMetadata({
+                    update: (store, { data: { updateBook } }) => {
+                      const data = store.readQuery({
+                        query: query.GET_BOOK_USERS,
+                        variables: {
+                          id: updateBook.id,
+                          input: {
+                            skip: 0,
+                            sort: { direction: 'asc', field: ['username'] },
+                            take: 10,
+                          },
+                        },
+                      })
+
+                      data.getBook = Object.assign({}, data.getBook, {
+                        updateBook,
+                      })
+                      // Write our data back to the cache.
+                      store.writeQuery({
+                        data,
+                        query: query.GET_BOOK_USERS,
+                        variables: {
+                          id: book.id,
+                          input: {
+                            skip: 0,
+                            sort: { direction: 'asc', field: ['username'] },
+                            take: 10,
+                          },
+                        },
+                      })
+                    },
                     variables: { id: book.id, input: formData },
                   })
                   setIsOpen(false)
@@ -122,9 +152,9 @@ export default ({ book }) => {
             </Button>
 
             <OutlinedButton
-              primary
               data-test-id="cancel-book-metadata"
               onClick={() => setIsOpen(false)}
+              primary
             >
               Cancel
             </OutlinedButton>
