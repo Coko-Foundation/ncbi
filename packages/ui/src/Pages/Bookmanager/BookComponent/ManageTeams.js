@@ -54,18 +54,16 @@ export default ({ book, values }) => {
                 <Button
                   onClick={async () => {
                     const formData = await modalRef.current.triggerSave()
-                    console.log(' formData.teamMembers', formData.teamMembers)
                     const submitData = []
                     if (formData) {
                       formData.teamMembers.forEach(userTeam => {
                         userTeam.teams.forEach(team => {
                           submitData.push({
-                            teamId: team.id,
+                            teamId: team.id || team.value,
                             userId: userTeam.id,
                           })
                         })
                       })
-
                       const updatedTeams = map(
                         groupBy(submitData, data => data.teamId),
                         grouped => {
@@ -84,7 +82,6 @@ export default ({ book, values }) => {
                           }
                         },
                       )
-                      console.log('updatedTeams--', updatedTeams)
 
                       updateBookTeam({
                         refetchQueries: [

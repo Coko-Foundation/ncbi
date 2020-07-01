@@ -139,10 +139,10 @@ const Basic = ({
               component={OrganisationUsersInput}
               mappings={data => {
                 if (bookComponent && bookComponent.users) {
-                  console.log(
-                    'bookComponent.users- for input',
-                    bookComponent.users,
-                  )
+                  // console.log(
+                  //   'bookComponent.users- for input',
+                  //   bookComponent.users,
+                  // )
                   // const selectusers = values.added.userId
 
                   const userOptionTeams = map(
@@ -173,12 +173,12 @@ const Basic = ({
                         value: x.id,
                       })),
                     }))
-                  console.log(
-                    'bookUsers',
-                    bookUsers.filter(
-                      o => !values.teamMembers.some(i => i.id === o.value),
-                    ),
-                  )
+                  // console.log(
+                  //   'bookUsers',
+                  //   bookUsers.filter(
+                  //     o => !values.teamMembers.some(i => i.id === o.value),
+                  //   ),
+                  // )
 
                   // return only userrsof the book that are not already displayd in the table
                   return bookUsers.filter(
@@ -238,7 +238,7 @@ const Basic = ({
             <ButtonAddMember
               icon="add"
               onClick={() => {
-                console.log('add', values.added)
+                // console.log('add', values.added)
 
                 if (values.added.userId && values.added.teamId) {
                   const newTeamMemeber = {
