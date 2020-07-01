@@ -48,16 +48,16 @@ export default ({ book, values }) => {
               teamMembers={values.bookComponentUsers.results || []}
             />
 
-            {/* <ActionBar
+            <ActionBar
               items={[
                 <Button
                   onClick={async () => {
                     const formData = await modalRef.current.triggerSave()
                     if (formData) {
-                      book.teams.forEach(team => {
+                      values.bookComponentUsers.results.forEach(team => {
                         if (
                           !formData.teamMembers.find(
-                            data => data.teamId === team.id,
+                            data => data.id === team.id,
                           )
                         ) {
                           formData.teamMembers.push({
@@ -66,26 +66,28 @@ export default ({ book, values }) => {
                           })
                         }
                       })
-
+                      console.log('formData.teamMembers', formData)
                       const updatedTeams = map(
-                        groupBy(formData.teamMembers, data => data.teamId),
+                        groupBy(formData.teamMembers, data => data.id),
                         grouped => {
                           const members = grouped.map(group => {
-                            if (group.userId) {
+                            if (group.id) {
                               return {
                                 status: 'enabled',
-                                user: { id: group.userId },
+                                user: { id: group.id },
                               }
                             }
                             return null
                           })
+                          console.log(' Members', members)
 
                           return {
-                            id: grouped[0].teamId,
+                            id: grouped[0].id,
                             team: { members },
                           }
                         },
                       )
+                      console.log('updatedTeams--', updatedTeams)
 
                       updateBookTeam({
                         refetchQueries: [
@@ -111,7 +113,7 @@ export default ({ book, values }) => {
                   Remove from team
                 </IconButton>,
               ]}
-            /> */}
+            />
           </>
         )}
       </TableWithToolbar>

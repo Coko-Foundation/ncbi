@@ -72,10 +72,7 @@ const BookComponentPage = props => {
 
   const setPageMenu = useMenu()
   const bookurl = `/bookmanager/${bookId}`
-  console.log(
-    'bookComponent----------',
-    bookComponent && bookComponent.getBookComponent,
-  )
+
   useEffect(() => {
     if (data && data.getBook) {
       setPageMenu({

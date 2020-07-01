@@ -19,17 +19,33 @@ const RolesInput = ({
   options,
   ...props
 }) => {
+  const orderOptions = options
+    .filter(v => v.isFixed)
+    .concat(options.filter(v => !v.isFixed))
+
   const styles = {
     multiValue: (base, state) => {
-      return state.data.isFixed ? { ...base, backgroundColor: 'gray' } : base
+      const { isFixed } = state.options.find(
+        item => item.value === state.data.value,
+      )
+
+      return isFixed ? { ...base, backgroundColor: 'gray' } : base
     },
     multiValueLabel: (base, state) => {
-      return state.data.isFixed
+      const { isFixed } = state.options.find(
+        item => item.value === state.data.value,
+      )
+
+      return isFixed
         ? { ...base, fontWeight: 'bold', color: 'white', paddingRight: 6 }
         : base
     },
     multiValueRemove: (base, state) => {
-      return state.data.isFixed ? { ...base, display: 'none' } : base
+      const { isFixed } = state.options.find(
+        item => item.value === state.data.value,
+      )
+
+      return isFixed ? { ...base, display: 'none' } : base
     },
   }
 
@@ -47,7 +63,7 @@ const RolesInput = ({
         menuPortalTarget={document.body}
         name="search"
         onChange={onChange}
-        options={options}
+        options={orderOptions}
         placeholder={placeholder}
         styles={styles}
       />

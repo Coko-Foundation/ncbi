@@ -7,7 +7,7 @@ import React, { useImperativeHandle } from 'react'
 import { withFormik, Form, Field, ErrorMessage } from 'formik'
 import { ErrorText, Button } from '@pubsweet/ui'
 import { th } from '@pubsweet/ui-toolkit'
-import { isEmpty, groupBy, map } from 'lodash'
+import { isEmpty } from 'lodash'
 import styled from 'styled-components'
 import query from '../../graphql'
 import OrganisationUsersInput from './OrganisationUsersInput'
@@ -69,6 +69,32 @@ const findSpecifiedTeam = (teams, teamId) => {
   return null
 }
 
+const refactorTeams = teamsArray => {
+  const newArray = []
+  teamsArray.map(role => {
+    // console.log(
+    //   role,
+    //   role.name === 'Editor' ||
+    //     role.label === 'Editor' ||
+    //     role.role === 'editor' ||
+    //     role.value === '98e402fe-61d3-4ce6-892e-08519aba28fd',
+    // )
+    newArray.push({
+      value: role.id,
+      label: role.name,
+      isFixed:
+        role.name === 'Editor' ||
+        role.label === 'Editor' ||
+        role.role === 'editor' ||
+        role.value === '98e402fe-61d3-4ce6-892e-08519aba28fd',
+
+      role: role.role,
+      ...role,
+    })
+  })
+  return newArray
+}
+
 const Basic = ({
   setValidationAction,
   submitForm,
@@ -98,31 +124,29 @@ const Basic = ({
       ])
     },
   }))
-
   let groupTeamsByUsers = []
   values.teamMembers.forEach(item => {
-    const userTeams = item.teams.length
-      ? (item.teams || [{}]).map(role => ({
-          value: role.id,
-          label: role.name,
-          isFixed: role.role === 'editor',
-          role: role.role,
-        }))
-      : []
+    const userTeams = item.teams.length ? refactorTeams(item.teams) : []
 
-    const possibleTeams = values.possibleTeams.find(i => i.id === item.id)
-    item.possibleTeams = possibleTeams
-      ? [
-          ...userTeams,
-          ...possibleTeams.teams.map(role => ({
-            value: role.id,
-            label: role.name,
-            isFixed: role.role === 'editor',
-            role: role.role,
-          })),
-        ]
-      : [...userTeams]
-    groupTeamsByUsers = groupTeamsByUsers.concat({ ...item, userTeams })
+    // console.log('values.teamMembers', userTeams)
+    const possibleTeams = values.possibleTeams.filter(
+      element => element.userId === item.id,
+    )
+    const fetchAllTeams = []
+    possibleTeams.forEach(team => {
+      team.teams.map(role => fetchAllTeams.push(role))
+    })
+
+    // eslint-disable-next-line no-param-reassign
+    item.possibleTeams =
+      possibleTeams.length > 1
+        ? [...userTeams, ...refactorTeams(fetchAllTeams)]
+        : [...userTeams]
+
+    groupTeamsByUsers = groupTeamsByUsers.concat({
+      ...item,
+      userTeams,
+    })
   })
   return (
     <div>

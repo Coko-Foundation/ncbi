@@ -40,20 +40,25 @@ const ErrorMessage = ({ name }) => (
     name={name}
   />
 )
+const refactorTeams = teamsArray =>
+  teamsArray.map(role => ({
+    value: role.id,
+    label: role.name,
+    isFixed: role.name === 'Editor',
+    role: role.role,
+    ...role,
+  }))
+const orderOptions = options =>
+  options.filter(v => v.isFixed).concat(options.filter(v => !v.isFixed))
 
 const UsersTable = ({
   data,
-  // teams,
   checkboxColumn,
   setSelectedRows,
   selectedRows,
   setFieldValue,
   errors,
 }) => {
-  // const editorId = teams.find(x => x.role === 'editor').id
-  // console.log(teams)
-  // teams.map(item => (item.isFixed = item.id === editorId))
-
   const columns = [
     {
       dataKey: 'username',
@@ -62,70 +67,45 @@ const UsersTable = ({
       dynamicHeight: true,
     },
     {
-      cellRenderer: () => ({ ...params }) => {
-        return (
-          <>
-            <UiField
-              component={RolesInput}
-              isMulti
-              name="Roles"
-              onChange={selected => {
-                // console.log('tmb', selected)
-                // console.log(' Team row================', params.rowData)
-                const { id } = params.rowData
-                const selectedIndex = data.findIndex(dt => dt.id === id)
+      cellRenderer: () => ({ ...params }) => (
+        <>
+          <UiField
+            component={RolesInput}
+            isMulti
+            name="Roles"
+            onChange={selected => {
+              const { id } = params.rowData
+              const selectedIndex = data.findIndex(dt => dt.id === id)
+              const teamMembers = data.map(tmb => ({
+                ...tmb,
+              }))
 
-                const teamMembers = data.map(tmb => ({
-                  ...tmb,
-                }))
+              params.rowData.teams = selected
+              params.rowData.userTeams = refactorTeams(selected)
+              teamMembers[selectedIndex] = params.rowData
 
-                //   tmb.teams.map(tId => ({
-                //     ...tmb,
-                //     teamId: tId,data
-                //   })),
-                // )
+              setFieldValue(`teamMembers`, [...flatten(teamMembers)])
 
-                // const userTeams = data.teams.map(role => ({
-                //   value: role.id,
-                //   label: role.name,
-                //   isFixed: role.role === 'editor',
-                //   role: role.role,
-                // }))
-
-                console.log('tmb', selected, teamMembers[selectedIndex])
-
-                const teams = (selected || []).map(sel => ({
-                  id: sel,
-                  value: sel.value,
-                  role: sel.role,
-                  name: sel.name,
-                }))
-
-                // console.log(teamMembers, selectedIndex)
-                teamMembers[selectedIndex].teams = {
-                  ...teams,
-                }
-                setFieldValue(`teamMembers`, [...flatten(teamMembers)])
-
-                // if (selected) {
-                //   teamMembers[selectedIndex] = (selected || []).map(sel => ({
-                //     ...params.rowData,
-                //     teamId: sel.value,
-                //   }))
-                // }
-              }}
-              options={params.rowData.possibleTeams}
-              placeholder="Roles"
-              value={params.cellData.map(data => ({
+              // if (selected) {
+              //   teamMembers[selectedIndex] = (selected || []).map(sel => ({
+              //     ...params.rowData,
+              //     teamId: sel.value,
+              //   }))
+              // }
+            }}
+            options={orderOptions(params.rowData.possibleTeams)}
+            placeholder="Roles"
+            value={orderOptions(
+              params.cellData.map(data => ({
                 value: data.value,
                 label: data.label,
                 isFixed: data.role === 'editor',
-              }))}
-            />
-            <ErrorMessage name={`${params.rowData.id}.roles`} />
-          </>
-        )
-      },
+              })),
+            )}
+          />
+          <ErrorMessage name={`${params.rowData.id}.roles`} />
+        </>
+      ),
       dynamicHeight: true,
       dataKey: 'userTeams',
       disableSort: true,

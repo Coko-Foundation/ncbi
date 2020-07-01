@@ -150,6 +150,7 @@ export default ({ book }) => {
                             })
                           }
                         })
+                        console.log('formData', formData)
 
                         const updatedTeams = map(
                           groupBy(formData.teamMembers, data => data.teamId),
@@ -170,6 +171,7 @@ export default ({ book }) => {
                             }
                           },
                         )
+                        console.log('updatedTeams', updatedTeams)
 
                         updateBookTeam({
                           refetchQueries: [
