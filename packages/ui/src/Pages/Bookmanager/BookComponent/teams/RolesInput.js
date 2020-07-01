@@ -17,37 +17,43 @@ const RolesInput = ({
   placeholder = 'Roles',
   onChange,
   options,
+  isTopInput = false,
   ...props
 }) => {
-  const orderOptions = options
-    .filter(v => v.isFixed)
-    .concat(options.filter(v => !v.isFixed))
+  if (!options) options = [{}]
 
-  const styles = {
-    multiValue: (base, state) => {
-      const { isFixed } = state.options.find(
-        item => item.value === state.data.value,
-      )
+  const orderOptions =
+    options.length > 0 &&
+    options.filter(v => v.isFixed).concat(options.filter(v => !v.isFixed))
 
-      return isFixed ? { ...base, backgroundColor: 'gray' } : base
-    },
-    multiValueLabel: (base, state) => {
-      const { isFixed } = state.options.find(
-        item => item.value === state.data.value,
-      )
+  const styles =
+    options.length && !isTopInput
+      ? {
+          multiValue: (base, state) => {
+            const { isFixed } =
+              state.options &&
+              state.options.find(item => item.value === state.data.value)
 
-      return isFixed
-        ? { ...base, fontWeight: 'bold', color: 'white', paddingRight: 6 }
-        : base
-    },
-    multiValueRemove: (base, state) => {
-      const { isFixed } = state.options.find(
-        item => item.value === state.data.value,
-      )
+            return isFixed ? { ...base, backgroundColor: 'gray' } : base
+          },
+          multiValueLabel: (base, state) => {
+            const { isFixed } = state.options.find(
+              item => item.value === state.data.value,
+            )
 
-      return isFixed ? { ...base, display: 'none' } : base
-    },
-  }
+            return isFixed
+              ? { ...base, fontWeight: 'bold', color: 'white', paddingRight: 6 }
+              : base
+          },
+          multiValueRemove: (base, state) => {
+            const { isFixed } = state.options.find(
+              item => item.value === state.data.value,
+            )
+
+            return isFixed ? { ...base, display: 'none' } : base
+          },
+        }
+      : {}
 
   return (
     <Root>
@@ -65,7 +71,7 @@ const RolesInput = ({
         onChange={onChange}
         options={orderOptions}
         placeholder={placeholder}
-        styles={styles}
+        styles={!isTopInput ? styles : {}}
       />
     </Root>
   )

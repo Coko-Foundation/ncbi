@@ -42,6 +42,7 @@ export default ({ book, values }) => {
           <>
             <FormBookComponentTeam
               book={book}
+              bookComponent={values}
               formikFormRef={modalRef}
               possibleTeams={values.users}
               tableProps={tableProps}
@@ -53,36 +54,45 @@ export default ({ book, values }) => {
                 <Button
                   onClick={async () => {
                     const formData = await modalRef.current.triggerSave()
+                    console.log(
+                      'values.bookComponentUsers.results',
+                      formData,
+                      values.bookComponentUsers.results,
+                    )
+                    const submitData = []
                     if (formData) {
-                      values.bookComponentUsers.results.forEach(team => {
-                        if (
-                          !formData.teamMembers.find(
-                            data => data.id === team.id,
-                          )
-                        ) {
-                          formData.teamMembers.push({
+                      formData.teamMembers.forEach(userTeam => {
+                        userTeam.teams.forEach(team => {
+                          submitData.push({
                             teamId: team.id,
-                            userId: null,
+                            userId: userTeam.id,
                           })
-                        }
+                        })
                       })
-                      console.log('formData.teamMembers', formData)
+                      // console.log(
+                      //   'formData.teamMembers',
+                      //   submitData,
+                      //   map(groupBy(submitData, data => data.teamId)),
+                      // )
                       const updatedTeams = map(
-                        groupBy(formData.teamMembers, data => data.id),
+                        groupBy(submitData, data => data.teamId),
                         grouped => {
+                          // console.log('grouped', grouped)
                           const members = grouped.map(group => {
-                            if (group.id) {
+                            // console.log('group-', group)
+
+                            if (group.userId) {
                               return {
                                 status: 'enabled',
-                                user: { id: group.id },
+                                user: { id: group.userId },
                               }
                             }
                             return null
                           })
-                          console.log(' Members', members)
+                          // console.log(' Members', members)
 
                           return {
-                            id: grouped[0].id,
+                            id: grouped[0].teamId,
                             team: { members },
                           }
                         },
@@ -94,7 +104,7 @@ export default ({ book, values }) => {
                           getOperationName(query.GET_BOOK_TEAMS),
                         ],
                         variables: {
-                          input: updatedTeams,
+                          input: updatedTeams.filter(x => x.id !== null),
                         },
                       })
                     }
