@@ -85,13 +85,6 @@ const UsersTable = ({
               teamMembers[selectedIndex] = params.rowData
 
               setFieldValue(`teamMembers`, [...flatten(teamMembers)])
-
-              // if (selected) {
-              //   teamMembers[selectedIndex] = (selected || []).map(sel => ({
-              //     ...params.rowData,
-              //     teamId: sel.value,
-              //   }))
-              // }
             }}
             options={orderOptions(params.rowData.possibleTeams)}
             placeholder="Roles"
@@ -114,11 +107,22 @@ const UsersTable = ({
     {
       cellRenderer: () => ({ ...params }) => {
         const isDisabled =
-          params.rowData.userTeams.findIndex(x => x.role === 'editor') !== -1
+          params.rowData.userTeams.findIndex(
+            x => x.role === 'editor' || x.name === 'Editor',
+          ) !== -1
 
         return (
           <IconButton
             disabled={isDisabled}
+            onClick={() => {
+              if (!isDisabled) {
+                const teamMembers = data.map(tmb => ({
+                  ...tmb,
+                }))
+                teamMembers.splice(params.rowIndex, 1)
+                setFieldValue('teamMembers', teamMembers)
+              }
+            }}
             icon="trash-2"
             {...params}
             color={isDisabled ? 'grey' : 'red'}

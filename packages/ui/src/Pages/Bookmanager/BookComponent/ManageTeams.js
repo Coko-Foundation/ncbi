@@ -54,11 +54,7 @@ export default ({ book, values }) => {
                 <Button
                   onClick={async () => {
                     const formData = await modalRef.current.triggerSave()
-                    console.log(
-                      'values.bookComponentUsers.results',
-                      formData,
-                      values.bookComponentUsers.results,
-                    )
+                    console.log(' formData.teamMembers', formData.teamMembers)
                     const submitData = []
                     if (formData) {
                       formData.teamMembers.forEach(userTeam => {
@@ -69,18 +65,11 @@ export default ({ book, values }) => {
                           })
                         })
                       })
-                      // console.log(
-                      //   'formData.teamMembers',
-                      //   submitData,
-                      //   map(groupBy(submitData, data => data.teamId)),
-                      // )
+
                       const updatedTeams = map(
                         groupBy(submitData, data => data.teamId),
                         grouped => {
-                          // console.log('grouped', grouped)
                           const members = grouped.map(group => {
-                            // console.log('group-', group)
-
                             if (group.userId) {
                               return {
                                 status: 'enabled',
@@ -89,8 +78,6 @@ export default ({ book, values }) => {
                             }
                             return null
                           })
-                          // console.log(' Members', members)
-
                           return {
                             id: grouped[0].teamId,
                             team: { members },
@@ -101,7 +88,7 @@ export default ({ book, values }) => {
 
                       updateBookTeam({
                         refetchQueries: [
-                          getOperationName(query.GET_BOOK_TEAMS),
+                          getOperationName(query.GET_BOOK_COMPONENT),
                         ],
                         variables: {
                           input: updatedTeams.filter(x => x.id !== null),

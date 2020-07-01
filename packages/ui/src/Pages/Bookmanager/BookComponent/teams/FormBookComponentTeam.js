@@ -7,7 +7,7 @@ import React, { useImperativeHandle } from 'react'
 import { withFormik, Form, Field, ErrorMessage } from 'formik'
 import { ErrorText, Button } from '@pubsweet/ui'
 import { th } from '@pubsweet/ui-toolkit'
-import { isEmpty } from 'lodash'
+import { isEmpty, groupBy, map } from 'lodash'
 import styled from 'styled-components'
 import query from '../../graphql'
 import OrganisationUsersInput from './OrganisationUsersInput'
@@ -87,7 +87,6 @@ const Basic = ({
   editMode,
   values,
   validateForm,
-  // book,
   bookComponent,
   tableProps,
   ...props
@@ -111,7 +110,6 @@ const Basic = ({
   values.teamMembers.forEach(item => {
     const userTeams = item.teams.length ? refactorTeams(item.teams) : []
 
-    // console.log('values.teamMembers', userTeams)
     const possibleTeams = values.possibleTeams.filter(
       element => element.userId === item.id,
     )
@@ -131,6 +129,7 @@ const Basic = ({
       userTeams,
     })
   })
+
   return (
     <div>
       <Form onSubmit={handleSubmit}>
@@ -140,8 +139,32 @@ const Basic = ({
               component={OrganisationUsersInput}
               mappings={data => {
                 if (bookComponent && bookComponent.users) {
-                  const bookUsers = bookComponent.users
+                  console.log(
+                    'bookComponent.users- for input',
+                    bookComponent.users,
+                  )
+                  // const selectusers = values.added.userId
+
+                  const userOptionTeams = map(
+                    groupBy(bookComponent.users, dt => dt.userId),
+                    grouped => {
+                      let allteams = []
+                      const teams = grouped.map(roles => roles.teams)
+                      allteams = allteams.concat(...teams)
+                      const { username, givenName } = grouped[0]
+                      return {
+                        id: grouped[0].userId,
+                        userId: grouped[0].userId,
+                        teams: allteams,
+                        username,
+                        givenName,
+                      }
+                    },
+                  )
+
+                  const bookUsers = userOptionTeams
                     .filter(o => o.teams !== null && o.teams !== [])
+                    // .find(x => x.id === values.added.userId)
                     .map(({ userId, username, teams }) => ({
                       value: userId,
                       label: username,
@@ -150,6 +173,13 @@ const Basic = ({
                         value: x.id,
                       })),
                     }))
+                  console.log(
+                    'bookUsers',
+                    bookUsers.filter(
+                      o => !values.teamMembers.some(i => i.id === o.value),
+                    ),
+                  )
+
                   // return only userrsof the book that are not already displayd in the table
                   return bookUsers.filter(
                     o => !values.teamMembers.some(i => i.id === o.value),
@@ -184,6 +214,10 @@ const Basic = ({
               isMulti
               isTopInput
               onChange={selected => {
+                if (!selected) {
+                  // eslint-disable-next-line no-param-reassign
+                  selected = []
+                }
                 setFieldValue(
                   `added.teamId`,
                   selected.map(sel => sel.value),
@@ -194,13 +228,17 @@ const Basic = ({
                 )
               }}
               options={values.added.possibleTeams}
-              // value={findSpecifiedTeam(book.teams, values.added.teamId)}
+              value={values.added.teamId.map((input, index) => ({
+                id: input,
+                value: input,
+                label: values.added.teamName[index],
+              }))}
             />
             <ErrorMessage component={ErrorText} name="organisationId" />
             <ButtonAddMember
               icon="add"
               onClick={() => {
-                console.log(values.added.teamId)
+                console.log('add', values.added)
 
                 if (values.added.userId && values.added.teamId) {
                   const newTeamMemeber = {
@@ -235,7 +273,6 @@ const Basic = ({
                     teamName: null,
                   })
                 }
-                console.log(values.teamMembers)
               }}
               primary
               size="small"
