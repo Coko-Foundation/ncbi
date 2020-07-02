@@ -7,7 +7,7 @@
 import React, { useEffect, useState } from 'react'
 import styled from 'styled-components'
 import { useQuery, useMutation } from '@apollo/react-hooks'
-import { Accordion, Checkbox, Button as uiButton } from '@pubsweet/ui'
+import { Accordion, Checkbox, IconButton as uiButton } from '@pubsweet/ui'
 
 import { th, lighten } from '@pubsweet/ui-toolkit'
 import { cloneDeep } from 'lodash'
@@ -83,8 +83,11 @@ const Row = styled.div`
   /* margin-left: 10px; */
   height: ${props => props.height || '40px'};
 `
-const Button = styled(uiButton)`
+const IconButton = styled(uiButton)`
   background: grey;
+  &:disabled {
+    background: grey;
+  }
   &:hover {
     background: grey;
   }
@@ -114,12 +117,9 @@ const BookManagerPage = ({
   const [updateBookComponentOrder] = useMutation(
     query.UPDATE_BOOK_COMPONENT_ORDER,
   )
-  const [updateBookComponent, { error }] = useMutation(
-    query.UPDATE_BOOK_COMPONENT,
-  )
-  const readyToPublish = selectedRows.filter(
-    x => x.status === 'ready to publish',
-  ).length
+  const [updateBookComponent] = useMutation(query.UPDATE_BOOK_COMPONENT)
+  const readyToPublish = selectedRows.filter(x => x.status === 'pre-published')
+    .length
 
   const setPageMenu = useMenu()
   useEffect(() => {
@@ -142,55 +142,73 @@ const BookManagerPage = ({
   if (loading) return null
 
   return (
-    <Root>
-      <Header>
-        <Title>{data.getBook.title}</Title>
-        <BookTOC book={data.getBook} divisions={data.getBook.divisions} />
-      </Header>
-      {data.getBook.divisions.map(section => [
-        <Accordion label={section.label} startExpanded>
-          <Row height="40px">
-            <Column width="15px">
-              <Checkbox
-                checked={
-                  checker(selectedRows, section.bookComponents) &&
-                  selectedRows.length &&
-                  section.bookComponents.length
-                }
-                name="checkbox"
-                onChange={event => {
-                  if (event.target.checked) {
-                    setSelectedRows(section.bookComponents)
-                  } else {
-                    setSelectedRows([])
+    <>
+      <Root>
+        <Header>
+          <Title>{data.getBook.title}</Title>
+          <BookTOC book={data.getBook} divisions={data.getBook.divisions} />
+        </Header>
+        {data.getBook.divisions.map(section => [
+          <Accordion label={section.label} startExpanded>
+            <Row height="40px">
+              <Column width="15px">
+                <Checkbox
+                  checked={
+                    checker(selectedRows, section.bookComponents) &&
+                    selectedRows.length &&
+                    section.bookComponents.length
                   }
-                }}
-              />
-            </Column>
-            <ColumnTitle className="header">TITLE</ColumnTitle>
-            <Column className="header">VERSION</Column>
-            <Column className="header" width="150px">
-              LAST PUBLISHED
-            </Column>
-            <Column className="header">STATUS </Column>
-            <Column className="header" width="200px">
-              LAST UPDATED
-            </Column>
-          </Row>
-          <DivisionContainer
-            bookComponents={section.bookComponents}
-            id={section.id}
-            onRowClick={item => {
-              const bookComponentUrl = `/bookmanager/${bookId}/${item.id}`
-              history.push(bookComponentUrl)
-            }}
-            selectedRows={selectedRows}
-            setSelectedRows={setSelectedRows}
-            updateOrder={({ listId: divisionId, index, row: { id } }) => {
-              updateBookComponentOrder({
-                update: (store, { data: { updateBookComponentOrder } }) => {
-                  const dataUpdate = cloneDeep(
-                    store.readQuery({
+                  name="checkbox"
+                  onChange={event => {
+                    if (event.target.checked) {
+                      setSelectedRows(section.bookComponents)
+                    } else {
+                      setSelectedRows([])
+                    }
+                  }}
+                />
+              </Column>
+              <ColumnTitle className="header">TITLE</ColumnTitle>
+              <Column className="header">VERSION</Column>
+              <Column className="header" width="150px">
+                LAST PUBLISHED
+              </Column>
+              <Column className="header">STATUS </Column>
+              <Column className="header" width="200px">
+                LAST UPDATED
+              </Column>
+            </Row>
+            <DivisionContainer
+              bookComponents={section.bookComponents}
+              id={section.id}
+              onRowClick={item => {
+                const bookComponentUrl = `/bookmanager/${bookId}/${item.id}`
+                history.push(bookComponentUrl)
+              }}
+              selectedRows={selectedRows}
+              setSelectedRows={setSelectedRows}
+              updateOrder={({ listId: divisionId, index, row: { id } }) => {
+                updateBookComponentOrder({
+                  update: (store, { data: { updateBookComponentOrder } }) => {
+                    const dataUpdate = cloneDeep(
+                      store.readQuery({
+                        query: query.GET_BOOK_USERS,
+                        variables: {
+                          id: bookId,
+                          input: {
+                            skip: 0,
+                            sort: { direction: 'asc', field: ['username'] },
+                            take: 10,
+                          },
+                        },
+                      }),
+                    )
+
+                    dataUpdate.getBook.divisions =
+                      updateBookComponentOrder.divisions
+
+                    store.writeQuery({
+                      data: dataUpdate,
                       query: query.GET_BOOK_USERS,
                       variables: {
                         id: bookId,
@@ -200,38 +218,21 @@ const BookManagerPage = ({
                           take: 10,
                         },
                       },
-                    }),
-                  )
-
-                  dataUpdate.getBook.divisions =
-                    updateBookComponentOrder.divisions
-
-                  store.writeQuery({
-                    data: dataUpdate,
-                    query: query.GET_BOOK_USERS,
-                    variables: {
-                      id: bookId,
-                      input: {
-                        skip: 0,
-                        sort: { direction: 'asc', field: ['username'] },
-                        take: 10,
-                      },
-                    },
-                  })
-                },
-                variables: {
-                  bookId: data.getBook.id,
-                  divisionId,
-                  id,
-                  index,
-                },
-              })
-            }}
-          />
-        </Accordion>,
-        <Line />,
-      ])}
-
+                    })
+                  },
+                  variables: {
+                    bookId: data.getBook.id,
+                    divisionId,
+                    id,
+                    index,
+                  },
+                })
+              }}
+            />
+          </Accordion>,
+          <Line />,
+        ])}
+      </Root>{' '}
       <ActionBar
         items={[
           <ConfirmPublishing
@@ -241,7 +242,7 @@ const BookManagerPage = ({
             primary
           />,
 
-          <Button
+          <IconButton
             data-test-id="update-book-component-status"
             disabled={!selectedRows.length}
             onClick={() => {
@@ -265,17 +266,18 @@ const BookManagerPage = ({
                 },
                 variables: {
                   id: selectedRows[0].id,
-                  input: { status: 'ready to publish' },
+                  input: { status: 'pre-published' },
                 },
               })
             }}
+            icon="check"
             primary
           >
             Ready to publish
-          </Button>,
+          </IconButton>,
         ]}
       />
-    </Root>
+    </>
   )
 }
 

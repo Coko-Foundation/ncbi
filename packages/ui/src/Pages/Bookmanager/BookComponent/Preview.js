@@ -73,7 +73,7 @@ const Preview = ({ values }) => {
           <ConfirmPublishing
             bookComponents={[values]}
             data-test-id="save-book-component-metadata"
-            disabled={!(values.status === 'ready to publish')}
+            disabled={!(values.status === 'pre-published')}
             primary
           />,
 
@@ -101,7 +101,7 @@ const Preview = ({ values }) => {
                 },
                 variables: {
                   id: values.id,
-                  input: { status: 'ready to publish' },
+                  input: { status: 'pre-published' },
                 },
               })
             }}

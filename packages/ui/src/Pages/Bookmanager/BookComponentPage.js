@@ -105,21 +105,27 @@ const BookComponentPage = props => {
   }, [data])
 
   let color = 'black'
+  let statusName = ''
   switch (bookComponent && bookComponent.getBookComponent.status) {
     case 'preview': {
       color = 'black'
+      statusName = 'Previewing'
       break
     }
-    case 'ready to publish': {
+    case 'pre-published': {
       color = 'orange'
+      statusName = 'Ready to publish'
       break
     }
     case 'published': {
       color = 'green'
+      statusName = 'Published'
+
       break
     }
     default: {
       color = 'black'
+      statusName = ''
     }
   }
   return (
@@ -159,9 +165,7 @@ const BookComponentPage = props => {
       <Root>
         {bookComponent && bookObject ? (
           <>
-            <Status color={color}>
-              {bookComponent.getBookComponent.status}
-            </Status>
+            <Status color={color}>{statusName}</Status>
             <BookComponentTabs
               book={bookObject}
               bookComponent={bookComponent && bookComponent.getBookComponent}
