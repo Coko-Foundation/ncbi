@@ -149,7 +149,12 @@ const BookManagerPage = ({
           <BookTOC book={data.getBook} divisions={data.getBook.divisions} />
         </Header>
         {data.getBook.divisions.map(section => [
-          <Accordion label={section.label} startExpanded>
+          <Accordion
+            label={section.label
+              .replace(/([a-z0-9])([A-Z])/g, '$1 $2')
+              .toUpperCase()}
+            startExpanded
+          >
             <Row height="40px">
               <Column width="15px">
                 <Checkbox
