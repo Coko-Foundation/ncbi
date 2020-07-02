@@ -49,7 +49,7 @@ const BookComponentTabs = ({ bookComponent }) => {
 
   return (
     <TabContainer>
-      <Tabs activeKey="Manage Team" sections={sections} values={values} />
+      <Tabs activeKey="Preview" sections={sections} values={bookComponent} />
     </TabContainer>
   )
 }

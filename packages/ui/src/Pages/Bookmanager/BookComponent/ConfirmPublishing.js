@@ -1,7 +1,8 @@
+/* eslint-disable react/no-danger */
 /* eslint-disable no-debugger */
 /* eslint-disable prettier/prettier */
 /* eslint-disable react/prop-types */
-import React, { useState, useRef, useContext } from 'react'
+import React, { useState, useContext, useEffect } from 'react'
 import { useMutation } from '@apollo/react-hooks'
 import styled from 'styled-components'
 import Modal from 'react-modal'
@@ -15,6 +16,7 @@ import {
 } from '../../../components'
 import query from '../graphql'
 import ConstantsContext from '../../../../../client/app/constantsContext'
+import { TableLocalData } from './../../../components/Datatable'
 
 Modal.setAppElement('#root')
 Modal.defaultStyles.overlay.backgroundColor = 'rgba(0,0,0,0.8)'
@@ -68,12 +70,96 @@ const StyledModal = styled(Modal)`
   transform: translate(-50%, -50%);
   width: 90%;
 `
+const Status = styled.div`
+  text-transform: capitalize;
+`
 
-export default ({ book, bookComponent, ...props }) => {
+export default ({ book, bookComponents, setBookComponentStatus, ...props }) => {
   const [modalIsOpen, setIsOpen] = useState(false)
-  const modalRef = useRef(null)
+
+  const [selectedRows, setSelectedRows] = useState([
+    ...bookComponents.map(item => item.id),
+  ])
+
+  useEffect(() => {
+    setSelectedRows(bookComponents.map(item => item.id))
+  }, [bookComponents])
+
   const [publishBookComponent] = useMutation(query.BOOK_COMPONENT_PUBLISH)
   const { s } = useContext(ConstantsContext)
+
+  const rowsSelection = item => {
+    if (item === true) {
+      setSelectedRows(['all'])
+      return
+    } else if (item === false) {
+      setSelectedRows([])
+      return
+    }
+
+    if (Array.isArray(item)) {
+      const itemIds = item.map(tm => tm.id)
+      if (item[0].checked) {
+        const addSelectedRow = selectedRows.concat(itemIds)
+        setSelectedRows([...new Set(addSelectedRow)])
+      } else {
+        setSelectedRows([...selectedRows.filter(id => !itemIds.includes(id))])
+      }
+      return
+    }
+
+    if (item.checked) {
+      selectedRows.push(item.id)
+      setSelectedRows([...selectedRows])
+    } else {
+      const index = selectedRows.indexOf(item.id)
+      if (index > -1) {
+        selectedRows.splice(index, 1)
+      }
+      setSelectedRows([...selectedRows])
+    }
+  }
+
+  const columns = [
+    {
+      cellRenderer: 'checkbox',
+      checkBoxFn: item => {
+        rowsSelection(item)
+      },
+      dataKey: 'id',
+      disableSort: true,
+      headerRenderer: 'checkbox',
+      headerRowRenderer: 'checkbox',
+      width: '50',
+    },
+    {
+      cellRenderer: () => ({ cellData, rowData }) => (
+        <span
+          dangerouslySetInnerHTML={{
+            __html: cellData,
+          }}
+        />
+      ),
+      dataKey: 'title',
+      disableSort: true,
+      label: 'Title ',
+    },
+
+    {
+      cellRenderer: () => ({ cellData }) => <>V{cellData}</>,
+      dataKey: 'versionName',
+      disableSort: true,
+      label: 'Version',
+      width: 350,
+    },
+    {
+      cellRenderer: () => ({ cellData }) => <Status>{cellData}</Status>,
+      dataKey: 'status',
+      disableSort: true,
+      label: 'Status',
+      width: 450,
+    },
+  ]
 
   return (
     <Root>
@@ -91,32 +177,58 @@ export default ({ book, bookComponent, ...props }) => {
       <StyledModal isOpen={modalIsOpen}>
         <CreateModal width="90%">
           <ModalHeader hideModal={() => setIsOpen(false)}>
-            <Part>
-              <strong> {s('pages.publish')}</strong>
-            </Part>
-            <Part> {s('pages.version')} 1 </Part>
-            <Part> {s('pages.status')}: Ready to publish </Part>
+            {bookComponents.length === 1 ? (
+              <>
+                <Part>
+                  <strong> {s('pages.publish')}</strong>
+                </Part>
+                <Part> {s('pages.version')} 1 </Part>
+                <Part> {s('pages.status')}: Ready to publish </Part>
+              </>
+            ) : (
+              <> Publish multiple book component</>
+            )}
           </ModalHeader>
           <ModalBody>
             <Body>
-              {s('confirm.publishBook')} <strong>{bookComponent.title}</strong>
+              {bookComponents.length === 1 ? (
+                <>
+                  {s('confirm.publishBook')}
+                  <strong
+                    dangerouslySetInnerHTML={{
+                      __html: bookComponents[0].title,
+                    }}
+                  />
+                </>
+              ) : (
+                <>
+                  <TableLocalData
+                    columns={columns}
+                    dataTable={bookComponents || []}
+                    headerHeight="40"
+                    key="book-component-for-publish"
+                    noDataMessage="No book components  available"
+                    rowHeight="40"
+                    selectedRows={selectedRows}
+                    setSelectedRows={setSelectedRows}
+                  />
+                </>
+              )}
             </Body>
           </ModalBody>
           <ModalFooter>
             <Button
               data-test-id="save-book-comp-publish"
               onClick={async () => {
-                // const formData = await modalRef.current.triggerSave()
-                // if (formData) {
                 publishBookComponent({
                   variables: {
-                    bookComponent: [
-                      { id: bookComponent.id, type: 'newPublishedVersion' },
-                    ],
+                    bookComponent: selectedRows.map(item => ({
+                      id: item,
+                      type: 'newPublishedVersion',
+                    })),
                   },
                 })
                 setIsOpen(false)
-                // }
               }}
               primary
             >

@@ -4,10 +4,11 @@
 /* eslint-disable no-debugger */
 /* eslint-disable prettier/prettier */
 /* eslint-disable react/prop-types */
-import React, { useEffect } from 'react'
+import React, { useEffect, useState } from 'react'
 import styled from 'styled-components'
 import { useQuery, useMutation } from '@apollo/react-hooks'
-import { Accordion } from '@pubsweet/ui'
+import { Accordion, Checkbox, Button as uiButton } from '@pubsweet/ui'
+
 import { th, lighten } from '@pubsweet/ui-toolkit'
 import { cloneDeep } from 'lodash'
 import { DndProvider } from 'react-dnd'
@@ -15,7 +16,10 @@ import { HTML5Backend } from 'react-dnd-html5-backend'
 
 import DivisionContainer from './Book/DivisionContainer'
 import query from './graphql'
+import { ActionBar } from '../../components'
 import useMenu from './../../common/useMenu'
+import { ConfirmPublishing } from './BookComponent'
+
 import {
   BookMetadata,
   BookSettings,
@@ -76,8 +80,17 @@ const Row = styled.div`
     align-content: left;
     font-weight: 900;
   }
-  margin-left: 10px;
+  /* margin-left: 10px; */
   height: ${props => props.height || '40px'};
+`
+const Button = styled(uiButton)`
+  background: grey;
+  &:hover {
+    background: grey;
+  }
+  &:focus {
+    background: grey;
+  }
 `
 
 const BookManagerPage = ({
@@ -86,6 +99,7 @@ const BookManagerPage = ({
     params: { bookId },
   },
 }) => {
+  const [selectedRows, setSelectedRows] = useState([])
   const { data, loading } = useQuery(query.GET_BOOK_USERS, {
     variables: {
       id: bookId,
@@ -99,6 +113,9 @@ const BookManagerPage = ({
 
   const [updateBookComponentOrder] = useMutation(
     query.UPDATE_BOOK_COMPONENT_ORDER,
+  )
+  const [updateBookComponent, { error }] = useMutation(
+    query.UPDATE_BOOK_COMPONENT,
   )
 
   const setPageMenu = useMenu()
@@ -118,7 +135,7 @@ const BookManagerPage = ({
       })
     }
   }, [JSON.stringify(data)])
-
+  const checker = (arr, target) => target.every(v => arr.includes(v))
   if (loading) return null
 
   return (
@@ -130,6 +147,23 @@ const BookManagerPage = ({
       {data.getBook.divisions.map(section => [
         <Accordion label={section.label} startExpanded>
           <Row height="40px">
+            <Column width="15px">
+              <Checkbox
+                checked={
+                  checker(selectedRows, section.bookComponents) &&
+                  selectedRows.length &&
+                  section.bookComponents.length
+                }
+                name="checkbox"
+                onChange={event => {
+                  if (event.target.checked) {
+                    setSelectedRows(section.bookComponents)
+                  } else {
+                    setSelectedRows([])
+                  }
+                }}
+              />
+            </Column>
             <ColumnTitle className="header">TITLE</ColumnTitle>
             <Column className="header">VERSION</Column>
             <Column className="header" width="150px">
@@ -147,6 +181,8 @@ const BookManagerPage = ({
               const bookComponentUrl = `/bookmanager/${bookId}/${item.id}`
               history.push(bookComponentUrl)
             }}
+            selectedRows={selectedRows}
+            setSelectedRows={setSelectedRows}
             updateOrder={({ listId: divisionId, index, row: { id } }) => {
               updateBookComponentOrder({
                 update: (store, { data: { updateBookComponentOrder } }) => {
@@ -192,6 +228,57 @@ const BookManagerPage = ({
         </Accordion>,
         <Line />,
       ])}
+      {console.log(
+        selectedRows.length,
+        selectedRows.filter(x => (x.status = 'ready-to-publish')).length,
+      )}
+      <ActionBar
+        items={[
+          <ConfirmPublishing
+            bookComponents={selectedRows}
+            data-test-id="update-book-component-status"
+            disabled={
+              !selectedRows.length &&
+              selectedRows.filter(x => x.status === 'ready-to-publish')
+                .length === selectedRows.length
+            }
+            primary
+          />,
+
+          <Button
+            data-test-id="update-book-component-status"
+            disabled={!selectedRows.length > 0}
+            onClick={() => {
+              updateBookComponent({
+                update: (store, { data: { updateBookComponent } }) => {
+                  const data = store.readQuery({
+                    query: query.GET_BOOK_COMPONENT,
+                    variables: { id: selectedRows[0].id },
+                  })
+                  const updatedData = Object.assign(
+                    {},
+                    data.getBookComponent,
+                    updateBookComponent,
+                  )
+                  // Write our data back to the cache.
+                  store.writeQuery({
+                    data: { getBookComponent: updatedData },
+                    query: query.GET_BOOK_COMPONENT,
+                    variables: { id: selectedRows[0].id },
+                  })
+                },
+                variables: {
+                  id: selectedRows[0].id,
+                  input: { status: 'ready to publish' },
+                },
+              })
+            }}
+            primary
+          >
+            Ready to publish
+          </Button>,
+        ]}
+      />
     </Root>
   )
 }

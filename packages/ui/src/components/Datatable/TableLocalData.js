@@ -135,7 +135,7 @@ const Table = ({
   infinityScroll,
   target,
   variables: initVariables,
-  selectedRows = [],
+  selectedRows,
   setSelectedRows,
   noDataMessage,
   onRowClick,
@@ -167,7 +167,6 @@ const Table = ({
                 height={height}
                 noRowsRenderer={() => (
                   <NoData>
-                    {' '}
                     {noDataMessage || ' No data available in table'}{' '}
                   </NoData>
                 )}
@@ -200,6 +199,7 @@ const Table = ({
                     : rowHeight
                 }
                 rowRenderer={rowRenderer}
+                setSelectedRows={setSelectedRows}
                 width={width - 2}
               >
                 {columns.map(column => {

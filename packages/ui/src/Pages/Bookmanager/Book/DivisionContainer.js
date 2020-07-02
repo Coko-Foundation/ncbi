@@ -9,7 +9,9 @@ import BookComponentRow from './BookComponentRow'
 class Container extends Component {
   constructor(props) {
     super(props)
-    this.state = { bookComponents: props.bookComponents }
+    this.state = {
+      bookComponents: props.bookComponents,
+    }
   }
 
   static getDerivedStateFromProps(nextProps, prevState) {
@@ -74,6 +76,8 @@ class Container extends Component {
             onRowClick={this.props.onRowClick}
             removeCard={this.removeCard.bind(this)}
             row={bookComponent}
+            selectedRows={this.props.selectedRows}
+            setSelectedRows={this.props.setSelectedRows}
           />
         ))}
       </div>,

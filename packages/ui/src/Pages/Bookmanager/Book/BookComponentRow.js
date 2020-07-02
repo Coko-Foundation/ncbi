@@ -6,19 +6,10 @@
 import React, { Component } from 'react'
 import { findDOMNode } from 'react-dom'
 import styled from 'styled-components'
+import { Checkbox } from '@pubsweet/ui'
 import { DragSource, DropTarget } from 'react-dnd'
 import flow from 'lodash/flow'
 
-// const GrabIcon = styled.div`
-//   height: 100%;
-//   display: flex;
-//   align-items: center;
-//   justify-content: center;
-//   padding-left: 1rem;
-//   :hover {
-//     cursor: grab;
-//   }
-// `
 const BookComponentStyled = styled.div`
   background-color: white;
   cursor: move;
@@ -58,6 +49,22 @@ const ColumnTitle = styled.div`
 `
 
 class BookComponentRow extends Component {
+  // eslint-disable-next-line no-useless-constructor
+  constructor(props) {
+    super(props)
+  }
+
+  check = selectedItem => {
+    this.props.setSelectedRows([...this.props.selectedRows, selectedItem])
+  }
+  unCheck = selectedItem => {
+    const selectedRows = [...this.props.selectedRows]
+    selectedRows.splice(
+      selectedRows.findIndex(x => x.id === selectedItem.id),
+      1,
+    )
+    this.props.setSelectedRows(selectedRows)
+  }
   render() {
     const {
       row,
@@ -70,18 +77,35 @@ class BookComponentRow extends Component {
     return connectDragSource(
       connectDropTarget(
         <div style={{ opacity }}>
-          <BookComponentStyled onClick={() => onRowClick(row)}>
-            <ColumnTitle>
+          <BookComponentStyled>
+            <Column width="25px">
+              <CenterSpan>
+                <Checkbox
+                  checked={
+                    this.props.selectedRows.length &&
+                    this.props.selectedRows.find(x => x.id === row.id)
+                  }
+                  name="checkbox"
+                  onChange={event => {
+                    if (event.target.checked) {
+                      this.check(row)
+                    } else {
+                      this.unCheck(row)
+                    }
+                  }}
+                />
+              </CenterSpan>
+            </Column>
+            <ColumnTitle onClick={() => onRowClick(row)}>
               {(row.title || '').replace(/<[^>]+>/g, '')}
             </ColumnTitle>
-            <Column>
-              {' '}
+            <Column onClick={() => onRowClick(row)}>
               <CenterSpan>{row.versionName}</CenterSpan>
             </Column>
-            <Column width="150px">
+            <Column onClick={() => onRowClick(row)} width="150px">
               <CenterSpan>-</CenterSpan>
             </Column>
-            <Column>
+            <Column onClick={() => onRowClick(row)}>
               <CenterSpan>{row.status}</CenterSpan>
             </Column>
             <Column width="200px">{row.updated}</Column>

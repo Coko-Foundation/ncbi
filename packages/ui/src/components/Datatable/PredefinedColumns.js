@@ -36,7 +36,6 @@ const headerRendererCheck = (loadedData, columnProps) => () => {
 
 const cellRendererCheck = (loadedData, columnProps) => ({ cellData }) => {
   const index = loadedData.findIndex(item => item.id === cellData)
-
   return (
     <Checkbox
       checked={loadedData[index].checked}

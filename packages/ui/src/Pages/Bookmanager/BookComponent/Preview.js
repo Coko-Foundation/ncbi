@@ -71,9 +71,9 @@ const Preview = ({ values }) => {
       <ActionBar
         items={[
           <ConfirmPublishing
-            bookComponent={values}
+            bookComponents={[values]}
             data-test-id="save-book-component-metadata"
-            disabled={!(values.status === 'pre-published')}
+            disabled={!(values.status === 'ready to publish')}
             primary
           />,
 
@@ -101,7 +101,7 @@ const Preview = ({ values }) => {
                 },
                 variables: {
                   id: values.id,
-                  input: { status: 'pre-published' },
+                  input: { status: 'ready to publish' },
                 },
               })
             }}
