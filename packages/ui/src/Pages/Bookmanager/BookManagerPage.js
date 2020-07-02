@@ -117,6 +117,9 @@ const BookManagerPage = ({
   const [updateBookComponent, { error }] = useMutation(
     query.UPDATE_BOOK_COMPONENT,
   )
+  const readyToPublish = selectedRows.filter(
+    x => x.status === 'ready to publish',
+  ).length
 
   const setPageMenu = useMenu()
   useEffect(() => {
@@ -228,26 +231,19 @@ const BookManagerPage = ({
         </Accordion>,
         <Line />,
       ])}
-      {console.log(
-        selectedRows.length,
-        selectedRows.filter(x => (x.status = 'ready-to-publish')).length,
-      )}
+
       <ActionBar
         items={[
           <ConfirmPublishing
             bookComponents={selectedRows}
             data-test-id="update-book-component-status"
-            disabled={
-              !selectedRows.length &&
-              selectedRows.filter(x => x.status === 'ready-to-publish')
-                .length === selectedRows.length
-            }
+            disabled={readyToPublish === 0}
             primary
           />,
 
           <Button
             data-test-id="update-book-component-status"
-            disabled={!selectedRows.length > 0}
+            disabled={!selectedRows.length}
             onClick={() => {
               updateBookComponent({
                 update: (store, { data: { updateBookComponent } }) => {
