@@ -152,7 +152,7 @@ const Table = ({
   })
 
   const loadedData = dataTable.map(row => {
-    row.checked = selectedRows.includes(row.id)
+    row.checked = (selectedRows || []).includes(row.id)
     return row
   })
 

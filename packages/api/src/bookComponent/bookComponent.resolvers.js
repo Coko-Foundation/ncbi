@@ -203,12 +203,17 @@ const updateBookComponentOrder = async (
 }
 
 const publishBookComponents = async (_, { bookComponent }, ctx) => {
-  bookComponent.map(async bc => {
-    const bookComponentService = await BookComponentService.getBookComponent({
-      id: bc.id,
-    })
-    await bookComponentService.newPublishedVersion()
-  })
+  return await Promise.all(
+    bookComponent.map(async bc => {
+      const bookComponentService = await BookComponentService.getBookComponent({
+        id: bc.id,
+      })
+      const {
+        newBookComponent,
+      } = await bookComponentService.newPublishedVersion()
+      return newBookComponent
+    }),
+  )
 }
 
 module.exports = {

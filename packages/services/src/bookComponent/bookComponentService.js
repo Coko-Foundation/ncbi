@@ -132,6 +132,7 @@ class BookComponentService {
         await Division.query()
           .patch({ bookComponents: division.bookComponents })
           .findOne({ id: division.id })
+          .debug()
       }
     })
 
