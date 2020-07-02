@@ -241,6 +241,7 @@ const BookManagerPage = ({
       <ActionBar
         items={[
           <ConfirmPublishing
+            book={data && data.getBook}
             bookComponents={selectedRows}
             data-test-id="update-book-component-status"
             disabled={readyToPublish === 0}

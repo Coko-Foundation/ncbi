@@ -221,6 +221,27 @@ export default ({ book, bookComponents, setBookComponentStatus, ...props }) => {
               data-test-id="save-book-comp-publish"
               onClick={async () => {
                 publishBookComponent({
+                  update: (store, { data: { updateBookComponent } }) => {
+                    if (bookComponents[0]) {
+                      const data = store.readQuery({
+                        query: query.GET_BOOK_COMPONENT,
+                        variables: { id: bookComponents[0].id },
+                      })
+                      const updatedData = Object.assign(
+                        {},
+                        data.getBookComponent,
+                        updateBookComponent,
+                      )
+
+                      // Write our data back to the cache.
+                      store.writeQuery({
+                        data: { getBookComponent: updatedData },
+                        query: query.GET_BOOK_COMPONENT,
+                        variables: { id: bookComponents[0].id },
+                      })
+                    }
+                  },
+
                   variables: {
                     bookComponent: selectedRows.map(item => ({
                       id: item,
