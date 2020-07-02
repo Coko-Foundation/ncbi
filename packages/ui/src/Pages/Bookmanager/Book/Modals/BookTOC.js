@@ -3,6 +3,7 @@
 /* eslint-disable no-debugger */
 /* eslint-disable prettier/prettier */
 /* eslint-disable react/prop-types */
+import config from 'config'
 import React, { useState } from 'react'
 import styled from 'styled-components'
 import { flattenDeep } from 'lodash'
@@ -168,6 +169,15 @@ export default ({ book, divisions }) => {
               onClick={() => setIsOpen(false)}
             >
               Close
+            </Button>
+            <Button
+              data-test-id="cancel-book-toc"
+              onClick={() => {
+                const link = `${config['pubsweet-client'].baseUrl}/downloadTocXml?id=${book.id}`
+                window.open(link)
+              }}
+            >
+              Download
             </Button>
           </ModalFooter>
         </CreateModal>

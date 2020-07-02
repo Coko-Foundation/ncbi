@@ -5,6 +5,7 @@
 const { model: Book } = require('ncbi-data-model/src/book')
 const { model: BookComponent } = require('ncbi-data-model/src/bookComponent')
 const TeamService = require('../team/teamService')
+const BookComponentService = require('../bookComponent/bookComponentService')
 
 class BookService {
   constructor(data) {
@@ -43,11 +44,16 @@ class BookService {
               )}'::uuid], id)`,
             )
         }
-        division.bookComponents = (division.bookComponents || []).map(
-          bookComponent => {
+        division.bookComponents = await Promise.all(
+          (division.bookComponents || []).map(async bookComponent => {
             bookComponent.divisionId = division.id
+
+            const bc = await BookComponentService.getBookComponent({
+              id: bookComponent.id,
+            })
+            bookComponent.latestFileVersion = await bc.latestFileVersion()
             return bookComponent
-          },
+          }),
         )
         return division
       }),
