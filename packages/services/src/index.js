@@ -11,6 +11,7 @@ const NcbiConnectionFactory = require('./ncbiConnectionManager/ncbiConnectionFac
 const BookComponentService = require('./bookComponent/bookComponentService')
 const FileService = require('./file/fileService')
 const BookPart = require('./xmlBaseModel/bookPart')
+const XmlFactory = require('./xmlBaseModel/xmlFactory')
 
 module.exports = {
   BookComponentService,
@@ -26,4 +27,5 @@ module.exports = {
   TeamMemberFactory,
   TeamMemberService,
   TeamService,
+  XmlFactory,
 }

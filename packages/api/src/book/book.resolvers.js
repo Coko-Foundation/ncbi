@@ -76,6 +76,7 @@ const getBook = async (_, args, ctx) => {
     teamMemberService.setUsers(users.results)
     teamMemberService.setTeams(bookTeams)
     const teamOfUsers = await teamMemberService.getTeamsOfUsers()
+
     users.results.map(usr => {
       usr.teams = teamOfUsers[usr.id]
       return usr

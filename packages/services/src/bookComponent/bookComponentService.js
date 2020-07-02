@@ -35,6 +35,32 @@ class BookComponentService {
     return this.teams
   }
 
+  async latestFileVersion() {
+    const allFileVersions = await FileVersion.query()
+      .where({
+        bookComponentId: this.model.id,
+      })
+      .orderBy('versionName', 'desc')
+
+    let fileVersion = await File.query()
+      .select('id', 'created', 'name', 'category')
+      .whereIn('id', allFileVersions[0].files)
+      .andWhere(querybuilder => {
+        querybuilder
+          .where('category', 'source')
+          .orWhere('category', 'converted')
+      })
+
+    fileVersion = Object.assign(
+      {},
+      ...fileVersion.map(item => ({
+        [item.category]: item,
+        versionName: allFileVersions[0].versionName,
+      })),
+    )
+    return fileVersion
+  }
+
   static async getBookComponent(data) {
     const book = await BookComponent.query().findOne(data)
 
