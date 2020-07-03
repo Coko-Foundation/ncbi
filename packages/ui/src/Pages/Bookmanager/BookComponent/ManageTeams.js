@@ -106,8 +106,6 @@ export default ({ book, values }) => {
                     const inc = await modalRef.current.includesEditor(
                       tableProps.selectedRows,
                     )
-
-                    console.log(inc)
                     if (!inc) {
                       modalRef.current.unassign(tableProps.selectedRows)
                     } else {
