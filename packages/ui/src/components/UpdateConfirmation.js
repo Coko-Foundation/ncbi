@@ -14,6 +14,7 @@ const StyledModal = styled(Modal)`
   left: 50%;
   -webkit-transform: translate(-50%, -50%);
   transform: translate(-50%, -50%);
+  z-index: 99999;
 `
 
 const UpdateConfirmation = ({
@@ -24,6 +25,8 @@ const UpdateConfirmation = ({
   ...props
 }) => (
   <StyledModal isOpen={modalIsOpen}>
+    {console.log('came here')}
+    {alert()}
     <Confirm
       confirmAction={confirmAction}
       hideModal={() => setIsOpen(false)}

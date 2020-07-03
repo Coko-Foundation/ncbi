@@ -58,20 +58,6 @@ const TextFieldComponent = ({ field, form, ...props }) => (
 )
 const menuoptions = [{ value: 'Word', label: 'Word to  XML' }]
 
-// const MenuComponent = ({ field, form: { setFieldValue }, ...props }) => (
-//   <Select
-//     className="test-conversion-workflow"
-//     options={menuoptions}
-//     onChange={item => {
-//       if (item.value === 'Word') {
-//         setFieldValue('settings.chapterIndependently', true)
-//       }
-//       setFieldValue(field.name, item.value)
-//     }}
-//     placeholder={props.placeholder}
-//   />
-// )
-
 const MenuComponent = ({ field, form: { setFieldValue }, team, ...props }) => (
   <Select
     onChange={selected => {
