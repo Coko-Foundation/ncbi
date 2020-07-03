@@ -27,7 +27,7 @@ const RolesInput = ({
       className="basic-single"
       classNamePrefix="select"
       defaultOptions
-      isClearable
+      isClearable={false}
       isMulti={isMulti}
       menuPortalTarget={document.body}
       name="search"
