@@ -1,0 +1,130 @@
+/* eslint-disable no-unused-vars */
+/* eslint-disable no-param-reassign */
+/* eslint-disable no-debugger */
+/* eslint-disable prettier/prettier */
+/* eslint-disable react/prop-types */
+import React, { useRef } from 'react'
+import { groupBy, map } from 'lodash'
+import { useMutation, useQuery } from '@apollo/react-hooks'
+import { getOperationName } from 'apollo-utilities'
+// import styled from 'styled-components'
+import Modal from 'react-modal'
+import { Button, IconButton } from '@pubsweet/ui'
+import { TableWithToolbar, ActionBar, Notification } from '../../../components'
+import { FormBookComponentTeam } from './'
+
+import query from '../graphql'
+
+Modal.setAppElement('#root')
+Modal.defaultStyles.overlay.backgroundColor = 'rgba(0,0,0,0.8)'
+
+export default ({ book, values }) => {
+  const modalRef = useRef(null)
+  const [updateBookTeam] = useMutation(query.UPDATE_BOOK_TEAM)
+
+  let verifiedUsers = []
+
+  values.bookComponentUsers.results.forEach(item => {
+    const flatMember = item.teams.map(role => ({
+      id: item.id,
+      roleName: role.name,
+      teamId: role.id,
+      userId: item.id,
+      username: item.username,
+    }))
+    verifiedUsers = verifiedUsers.concat(flatMember)
+  })
+  return (
+    <>
+      <TableWithToolbar tools={[]}>
+        {tableProps => (
+          <>
+            <FormBookComponentTeam
+              book={book}
+              bookComponent={values}
+              formikFormRef={modalRef}
+              possibleTeams={values.users}
+              tableProps={tableProps}
+              teamMembers={values.bookComponentUsers.results || []}
+            />
+
+            <ActionBar
+              items={[
+                <Button
+                  onClick={async () => {
+                    const formData = await modalRef.current.triggerSave()
+                    const submitData = []
+                    if (formData) {
+                      formData.teamMembers.forEach(userTeam => {
+                        userTeam.teams.forEach(team => {
+                          submitData.push({
+                            teamId: team.id || team.value,
+                            userId: userTeam.id,
+                          })
+                        })
+                      })
+                      const updatedTeams = map(
+                        groupBy(submitData, data => data.teamId),
+                        grouped => {
+                          const members = grouped.map(group => {
+                            if (group.userId) {
+                              return {
+                                status: 'enabled',
+                                user: { id: group.userId },
+                              }
+                            }
+                            return null
+                          })
+                          return {
+                            id: grouped[0].teamId,
+                            team: { members },
+                          }
+                        },
+                      )
+
+                      updateBookTeam({
+                        refetchQueries: [
+                          getOperationName(query.GET_BOOK_COMPONENT),
+                        ],
+                        variables: {
+                          input: updatedTeams.filter(x => x.id !== null),
+                        },
+                      })
+                      Notification({
+                        message: 'User teams saved successfully',
+                        type: 'success',
+                      })
+                    }
+                  }}
+                  primary
+                >
+                  Save
+                </Button>,
+                <IconButton
+                  icon="trash-2"
+                  onClick={async () => {
+                    const inc = await modalRef.current.includesEditor(
+                      tableProps.selectedRows,
+                    )
+                    if (!inc) {
+                      modalRef.current.unassign(tableProps.selectedRows)
+                    } else {
+                      Notification({
+                        title: 'You have selected editors',
+                        message: 'Can`t delete editors',
+                        type: 'warning',
+                      })
+                    }
+                  }}
+                  primary
+                >
+                  Remove from team
+                </IconButton>,
+              ]}
+            />
+          </>
+        )}
+      </TableWithToolbar>
+    </>
+  )
+}

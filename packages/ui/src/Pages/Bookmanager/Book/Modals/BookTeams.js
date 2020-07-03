@@ -150,6 +150,7 @@ export default ({ book }) => {
                             })
                           }
                         })
+                        console.log('formData', formData)
 
                         const updatedTeams = map(
                           groupBy(formData.teamMembers, data => data.teamId),
@@ -170,6 +171,7 @@ export default ({ book }) => {
                             }
                           },
                         )
+                        console.log('updatedTeams', updatedTeams)
 
                         updateBookTeam({
                           refetchQueries: [
@@ -189,17 +191,17 @@ export default ({ book }) => {
                   </Button>
 
                   <OutlinedButton
-                    primary
                     data-test-id="cancel-book-metadata"
                     onClick={() => setIsOpen(false)}
+                    primary
                   >
                     Cancel
                   </OutlinedButton>
                   <OutlinedButton
-                    primary
                     onClick={async () => {
                       modalRef.current.unassign(tableProps.selectedRows)
                     }}
+                    primary
                   >
                     Remove from team
                   </OutlinedButton>

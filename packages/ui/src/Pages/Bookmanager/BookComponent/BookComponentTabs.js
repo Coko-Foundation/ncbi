@@ -4,13 +4,13 @@ import React from 'react'
 import styled from 'styled-components'
 import 'react-datepicker/dist/react-datepicker.css'
 import { Tabs } from '@pubsweet/ui'
-import { BookComponentMetadata, Files } from './index'
+import { BookComponentMetadata, Files, ManageTeams } from './index'
 
 const TabContainer = styled.div`
   width: 100%;
 `
 
-const BookComponentTabs = ({ values, bookId }) => {
+const BookComponentTabs = ({ values, book }) => {
   const sections = [
     {
       key: 'Preview',
@@ -27,14 +27,14 @@ const BookComponentTabs = ({ values, bookId }) => {
       ),
     },
     {
-      key: 'Assign',
-      content: <TabContainer>Assign</TabContainer>,
+      key: 'Manage Team',
+      content: <ManageTeams book={book} values={values} />,
     },
     {
       key: 'Files',
       content: (
         <TabContainer>
-          <Files values={values} bookId={bookId} />
+          <Files values={values} bookId={book && book.id} />
         </TabContainer>
       ),
     },
@@ -54,7 +54,7 @@ const BookComponentTabs = ({ values, bookId }) => {
 
   return (
     <TabContainer>
-      <Tabs activeKey="Files" sections={sections} values={values} />
+      <Tabs activeKey="Manage Team" sections={sections} values={values} />
     </TabContainer>
   )
 }

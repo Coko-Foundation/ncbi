@@ -11,8 +11,16 @@ type BookComponent {
   metadata: MetadataBookComponent
   bookComponentId: ID!
   files: [FileVersion]
-  users: [User]
+  users: [AvailableUser]
   bookComponentUsers: UserSearchInput
+}
+
+type AvailableUser {
+  userId: ID
+  username: String
+  givenName: String
+  surname: String
+  teams: [Team]
 }
 
 type MetadataBookComponent {

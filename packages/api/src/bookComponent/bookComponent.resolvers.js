@@ -4,6 +4,7 @@
 /* eslint-disable arrow-body-style */
 /* eslint-disable no-param-reassign */
 // const pubsweetServer = require('pubsweet-server')
+const omit = require('lodash/omit')
 const {
   getPubsub,
   asyncIterators,
@@ -326,7 +327,7 @@ module.exports = {
 
           if (!usersTeams[user.id]) {
             usersTeams.push({
-              ...user,
+              ...Object.assign({}, omit(user, ['id']), { userId: user.id }),
               teams: [foundTeam.teamModel],
             })
           } else {
