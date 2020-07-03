@@ -10,7 +10,7 @@ import { getOperationName } from 'apollo-utilities'
 // import styled from 'styled-components'
 import Modal from 'react-modal'
 import { Button, IconButton } from '@pubsweet/ui'
-import { TableWithToolbar, ActionBar } from '../../../components'
+import { TableWithToolbar, ActionBar, Notification } from '../../../components'
 import { FormBookComponentTeam } from './'
 
 import query from '../graphql'
@@ -90,6 +90,10 @@ export default ({ book, values }) => {
                           input: updatedTeams.filter(x => x.id !== null),
                         },
                       })
+                      Notification({
+                        message: 'User teams saved successfully',
+                        type: 'success',
+                      })
                     }
                   }}
                   primary
@@ -99,7 +103,20 @@ export default ({ book, values }) => {
                 <IconButton
                   icon="trash-2"
                   onClick={async () => {
-                    modalRef.current.unassign(tableProps.selectedRows)
+                    const inc = await modalRef.current.includesEditor(
+                      tableProps.selectedRows,
+                    )
+
+                    console.log(inc)
+                    if (!inc) {
+                      modalRef.current.unassign(tableProps.selectedRows)
+                    } else {
+                      Notification({
+                        title: 'You have selected editors',
+                        message: 'Can`t delete editors',
+                        type: 'warning',
+                      })
+                    }
                   }}
                   primary
                 >

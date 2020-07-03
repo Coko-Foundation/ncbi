@@ -104,6 +104,19 @@ const Basic = ({
         ...values.teamMembers.filter(tm => !selected.includes(tm.id)),
       ])
     },
+    includesEditor: async selected => {
+      const selectedUsers = values.teamMembers.filter(tm =>
+        selected.includes(tm.id),
+      )
+      let containsEditor = false
+
+      selectedUsers.forEach(item => {
+        if (item.teams.find(x => x.name === 'Editor')) {
+          containsEditor = containsEditor || true
+        }
+      })
+      return containsEditor
+    },
   }))
   let groupTeamsByUsers = []
   values.teamMembers.forEach(item => {
@@ -170,6 +183,7 @@ const Basic = ({
                     o => !values.teamMembers.some(i => i.id === o.value),
                   )
                 }
+
                 return []
               }}
               onChange={selected => {
@@ -193,7 +207,6 @@ const Basic = ({
               }}
             />
             <ErrorMessage component={ErrorText} name="added.userId" />
-
             <UiField
               component={RolesInput}
               isMulti
@@ -212,12 +225,18 @@ const Basic = ({
                   selected.map(sel => sel.label),
                 )
               }}
-              options={values.added.possibleTeams}
-              value={values.added.teamId.map((input, index) => ({
-                id: input,
-                value: input,
-                label: values.added.teamName[index],
-              }))}
+              options={
+                values.added.possibleTeams && values.added.possibleTeams.length
+                  ? values.added.possibleTeams
+                  : [{}]
+              }
+              value={
+                values.added.teamId.map((input, index) => ({
+                  id: input,
+                  value: input,
+                  label: values.added.teamName[index],
+                })) || null
+              }
             />
             <ErrorMessage component={ErrorText} name="organisationId" />
             <ButtonAddMember
