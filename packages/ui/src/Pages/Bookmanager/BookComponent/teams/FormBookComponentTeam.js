@@ -48,28 +48,27 @@ const ButtonAddMember = styled(Button)`
   }
 `
 
-// const findSpecifiedTeam = (teams, teamId) => {
-//   const foundTeam = teams.filter(team => teamId.includes(team.id))
-//   if (foundTeam) {
-//     return foundTeam.map(tm => ({
-//       value: tm.id,
-//       label: tm.name,
-//       isFixed: tm.isFixed,
-//     }))
-//   }
-//   return null
-// }
-
 const refactorTeams = teamsArray => {
   const newArray = []
   teamsArray.map(role => {
-    newArray.push({
+    if (
+      role.name === 'Editor' ||
+      role.label === 'Editor' ||
+      role.role === 'editor'
+    ) {
+      return newArray.push({
+        value: role.id,
+        label: role.name,
+        isFixed: true,
+        role: role.role,
+        ...role,
+      })
+    }
+
+    return newArray.push({
       value: role.id,
       label: role.name,
-      isFixed:
-        role.name === 'Editor' ||
-        role.label === 'Editor' ||
-        role.role === 'editor',
+      isFixed: false,
       role: role.role,
       ...role,
     })
@@ -117,7 +116,6 @@ const Basic = ({
     possibleTeams.forEach(team => {
       team.teams.map(role => fetchAllTeams.push(role))
     })
-
     // eslint-disable-next-line no-param-reassign
     item.possibleTeams =
       possibleTeams.length > 1
@@ -139,12 +137,6 @@ const Basic = ({
               component={OrganisationUsersInput}
               mappings={data => {
                 if (bookComponent && bookComponent.users) {
-                  // console.log(
-                  //   'bookComponent.users- for input',
-                  //   bookComponent.users,
-                  // )
-                  // const selectusers = values.added.userId
-
                   const userOptionTeams = map(
                     groupBy(bookComponent.users, dt => dt.userId),
                     grouped => {
@@ -164,7 +156,6 @@ const Basic = ({
 
                   const bookUsers = userOptionTeams
                     .filter(o => o.teams !== null && o.teams !== [])
-                    // .find(x => x.id === values.added.userId)
                     .map(({ userId, username, teams }) => ({
                       value: userId,
                       label: username,
@@ -173,12 +164,6 @@ const Basic = ({
                         value: x.id,
                       })),
                     }))
-                  // console.log(
-                  //   'bookUsers',
-                  //   bookUsers.filter(
-                  //     o => !values.teamMembers.some(i => i.id === o.value),
-                  //   ),
-                  // )
 
                   // return only userrsof the book that are not already displayd in the table
                   return bookUsers.filter(
@@ -238,8 +223,6 @@ const Basic = ({
             <ButtonAddMember
               icon="add"
               onClick={() => {
-                // console.log('add', values.added)
-
                 if (values.added.userId && values.added.teamId) {
                   const newTeamMemeber = {
                     id: values.added.userId,

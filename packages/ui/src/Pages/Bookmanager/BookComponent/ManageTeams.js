@@ -10,7 +10,6 @@ import { getOperationName } from 'apollo-utilities'
 // import styled from 'styled-components'
 import Modal from 'react-modal'
 import { Button, IconButton } from '@pubsweet/ui'
-// import { th, darken } from '@pubsweet/ui-toolkit'
 import { TableWithToolbar, ActionBar } from '../../../components'
 import { FormBookComponentTeam } from './'
 

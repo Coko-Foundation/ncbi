@@ -20,6 +20,7 @@ const RolesInput = ({
   isTopInput = false,
   ...props
 }) => {
+  // eslint-disable-next-line no-param-reassign
   if (!options) options = [{}]
 
   const orderOptions =

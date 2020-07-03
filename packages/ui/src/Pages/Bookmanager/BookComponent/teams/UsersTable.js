@@ -44,7 +44,10 @@ const refactorTeams = teamsArray =>
   teamsArray.map(role => ({
     value: role.id,
     label: role.name,
-    isFixed: role.name === 'Editor',
+    isFixed:
+      role.name === 'Editor' ||
+      role.label === 'Editor' ||
+      role.role === 'editor',
     role: role.role,
     ...role,
   }))
@@ -80,7 +83,7 @@ const UsersTable = ({
                 ...tmb,
               }))
 
-              params.rowData.teams = selected
+              params.rowData.teams = refactorTeams(selected)
               params.rowData.userTeams = refactorTeams(selected)
               teamMembers[selectedIndex] = params.rowData
 
@@ -92,7 +95,10 @@ const UsersTable = ({
               params.cellData.map(data => ({
                 value: data.value,
                 label: data.label,
-                isFixed: data.role === 'editor',
+                isFixed:
+                  data.name === 'Editor' ||
+                  data.label === 'Editor' ||
+                  data.role === 'editor',
               })),
             )}
           />
@@ -108,12 +114,16 @@ const UsersTable = ({
       cellRenderer: () => ({ ...params }) => {
         const isDisabled =
           params.rowData.userTeams.findIndex(
-            x => x.role === 'editor' || x.name === 'Editor',
+            data =>
+              data.name === 'Editor' ||
+              data.label === 'Editor' ||
+              data.role === 'editor',
           ) !== -1
 
         return (
           <IconButton
             disabled={isDisabled}
+            icon="trash-2"
             onClick={() => {
               if (!isDisabled) {
                 const teamMembers = data.map(tmb => ({
@@ -123,7 +133,6 @@ const UsersTable = ({
                 setFieldValue('teamMembers', teamMembers)
               }
             }}
-            icon="trash-2"
             {...params}
             color={isDisabled ? 'grey' : 'red'}
             title={isDisabled ? 'Can`t delete editors' : ''}
