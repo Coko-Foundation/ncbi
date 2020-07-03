@@ -7,6 +7,7 @@
 import React, { useImperativeHandle, useEffect } from 'react'
 import { withFormik, Form, Field, ErrorMessage } from 'formik'
 import { ErrorText, TextField, Checkbox } from '@pubsweet/ui'
+import { th, lighten } from '@pubsweet/ui-toolkit'
 import { isEmpty } from 'lodash'
 import { useLazyQuery } from '@apollo/react-hooks'
 import styled from 'styled-components'
@@ -19,9 +20,11 @@ const Wraper = styled.div`
   display: flex;
   padding: 10px;
 `
+
 const Column = styled.div`
   width: 50%;
   display: inline-block;
+  padding-right: 10px;
 `
 
 const UiField = styled(Field)`
@@ -31,23 +34,58 @@ const UiField = styled(Field)`
 const Children = styled.div`
   margin-left: 70px;
 `
+const InputWrapper = styled.div`
+  display: ${props => (props.hidden ? 'none' : 'flex')};
+  align-items: flex-start;
+  margin-bottom: calc(${th('gridUnit')} / 2);
+  label {
+    padding: 10px;
+    color: ${th('colorText')};
+    width: 40%;
+  }
+  > div {
+    width: 60%;
+  }
+`
+
+const Line = styled.div`
+  height: 1px;
+  border-bottom: 1px solid ${lighten('colorBorder', 0.1)};
+`
 
 const TextFieldComponent = ({ field, form, ...props }) => (
   <TextField {...field} {...props} />
 )
 const menuoptions = [{ value: 'Word', label: 'Word to  XML' }]
 
-const MenuComponent = ({ field, form: { setFieldValue }, ...props }) => (
+// const MenuComponent = ({ field, form: { setFieldValue }, ...props }) => (
+//   <Select
+//     className="test-conversion-workflow"
+//     options={menuoptions}
+//     onChange={item => {
+//       if (item.value === 'Word') {
+//         setFieldValue('settings.chapterIndependently', true)
+//       }
+//       setFieldValue(field.name, item.value)
+//     }}
+//     placeholder={props.placeholder}
+//   />
+// )
+
+const MenuComponent = ({ field, form: { setFieldValue }, team, ...props }) => (
   <Select
-    className="test-conversion-workflow"
-    options={menuoptions}
-    onChange={item => {
-      if (item.value === 'Word') {
-        setFieldValue('settings.chapterIndependently', true)
+    onChange={selected => {
+      if (selected) {
+        if (selected.value === 'Word') {
+          setFieldValue('settings.chapterIndependently', true)
+        }
+        setFieldValue(field.name, selected.value)
+      } else {
+        setFieldValue(field.name, null)
       }
-      setFieldValue(field.name, item.value)
     }}
-    placeholder={props.placeholder}
+    options={props.options}
+    value={props.options.filter(option => option.value === field.value)}
   />
 )
 
@@ -77,6 +115,30 @@ const TogglePublish = ({ field, form: { setFieldValue }, ...props }) => (
     }}
     {...props}
   />
+)
+
+const ToggleField = ({
+  field,
+  form: { setFieldValue, values },
+  team,
+  onClick,
+  ...props
+}) => (
+  <>
+    <Toggle
+      onClick={
+        onClick ||
+        (value => {
+          setFieldValue(field.name, value)
+        })
+      }
+      value={field.value}
+      {...field}
+      disabled={props.disabled}
+      locked={props.locked}
+      title={props.locked ? 'Only System Admins can change this setting' : ''}
+    />
+  </>
 )
 
 const CheckboxComponent = ({ field, form: { setFieldValue }, ...props }) => (
@@ -157,20 +219,21 @@ const Basic = ({
               }
             />
             <ErrorMessage name="organisationId" component={ErrorText} />
-          </Column>
-          <Column>
             <label htmlFor="workflow">Conversion workflow *</label>
             <UiField
               name="workflow"
               component={MenuComponent}
+              options={menuoptions}
               readonly={editMode}
               placeholder="Select conversion workflow "
             />
 
             <ErrorMessage name="workflow" component={ErrorText} />
-
+          </Column>
+          <Column>
             <br />
             <label htmlFor="format">Publishing settings *</label>
+            <Line />
 
             <UiField
               name="settings.chapterIndependently"
@@ -227,6 +290,111 @@ const Basic = ({
               component={ErrorText}
               name="settings.requireApprovalPreview"
             />
+          </Column>
+        </Wraper>
+        <br />
+        <strong>Table of Contents</strong>
+        <Line />
+        <Wraper>
+          <Column>
+            <InputWrapper hidden>
+              <label htmlFor="settings.toc.group_chapters_in_parts">
+                Group chapters into parts
+              </label>
+              <UiField
+                component={ToggleField}
+                name="settings.toc.group_chapters_in_parts"
+                readonly={editMode}
+              />
+            </InputWrapper>
+            <InputWrapper hidden>
+              <label htmlFor="settings.toc.order_parts_by">
+                Order parts by
+              </label>
+              <UiField
+                component={MenuComponent}
+                name="settings.toc.order_parts_by"
+                options={[{ label: 'A-Z', value: 'a-z', selected: true }]}
+                readonly={editMode}
+              />
+            </InputWrapper>
+            <InputWrapper>
+              <label htmlFor="settings.toc.order_chapters_by">
+                Order chapters by
+              </label>
+              <UiField
+                component={MenuComponent}
+                name="settings.toc.order_chapters_by"
+                options={[
+                  { label: 'Manual order', value: 'manual', selected: true },
+                ]}
+                readonly={editMode}
+              />
+            </InputWrapper>
+            <InputWrapper>
+              <label htmlFor="settings.toc.display_headings">
+                Display headings
+              </label>
+              <UiField
+                component={MenuComponent}
+                name="settings.toc.display_headings"
+                options={[
+                  { label: 'Chapter title only', value: 'chapterTitle' },
+                  // {
+                  //   label: 'Chapter title and main section headings',
+                  //   value: 'chapterTitleMainSections',
+                  // },
+                ]}
+                readonly={editMode}
+              />
+            </InputWrapper>
+          </Column>
+          <Column>
+            <div>
+              <strong>Display chapter metadata</strong>
+            </div>
+            <InputWrapper>
+              <label htmlFor="settings.toc.author">Author(s)</label>
+              <UiField
+                component={ToggleField}
+                name="settings.toc.author"
+                readonly={editMode}
+              />
+            </InputWrapper>
+            <InputWrapper>
+              <label htmlFor="settings.toc.date_created">Date created</label>
+              <UiField
+                component={ToggleField}
+                name="settings.toc.date_created"
+                readonly={editMode}
+              />
+            </InputWrapper>
+            <InputWrapper>
+              <label htmlFor="settings.toc.date_updated">Date updated</label>
+              <UiField
+                component={ToggleField}
+                name="settings.toc.date_updated"
+                readonly={editMode}
+              />
+            </InputWrapper>
+          </Column>
+          <Column>
+            <InputWrapper>
+              <label htmlFor="settings.toc.subtitle">Subtitle</label>
+              <UiField
+                component={ToggleField}
+                name="settings.toc.subtitle"
+                readonly={editMode}
+              />
+            </InputWrapper>
+            <InputWrapper>
+              <label htmlFor="settings.toc.alt_title">Alternative title</label>
+              <UiField
+                component={ToggleField}
+                name="settings.toc.alt_title"
+                readonly={editMode}
+              />
+            </InputWrapper>
           </Column>
         </Wraper>
       </Form>
