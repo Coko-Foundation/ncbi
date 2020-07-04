@@ -9,7 +9,7 @@ import React, { useState } from 'react'
 import { flatten } from 'lodash'
 import styled from 'styled-components'
 import { Field, getIn } from 'formik'
-import { ErrorText } from '@pubsweet/ui'
+import { ErrorText, IconButton } from '@pubsweet/ui'
 import { th } from '@pubsweet/ui-toolkit'
 import { CellMeasurerCache } from 'react-virtualized'
 import RolesInput from './RolesInput'
@@ -111,6 +111,30 @@ const UsersTable = ({
       dataKey: 'teamId',
       disableSort: true,
       label: 'Roles',
+      width: '400px',
+    },
+    {
+      cellRenderer: () => ({ ...params }) => (
+        <IconButton
+          icon="trash-2"
+          onClick={() => {
+            const teamMembers = data.map(tmb =>
+              tmb.teamId.map(tId => ({
+                ...tmb,
+                teamId: tId,
+              })),
+            )
+            teamMembers.splice(params.rowIndex, 1)
+            setFieldValue(`teamMembers`, [...flatten(teamMembers)])
+          }}
+          {...params}
+          color="red"
+        />
+      ),
+      dataKey: 'teamId',
+      disableSort: true,
+      label: '',
+      width: 200,
     },
   ]
 
