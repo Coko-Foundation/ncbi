@@ -25,8 +25,6 @@ const UpdateConfirmation = ({
   ...props
 }) => (
   <StyledModal isOpen={modalIsOpen}>
-    {console.log('came here')}
-    {alert()}
     <Confirm
       confirmAction={confirmAction}
       hideModal={() => setIsOpen(false)}
