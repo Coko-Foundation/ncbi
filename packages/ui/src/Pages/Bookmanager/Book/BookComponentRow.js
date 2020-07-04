@@ -9,6 +9,7 @@ import styled from 'styled-components'
 import { Checkbox } from '@pubsweet/ui'
 import { DragSource, DropTarget } from 'react-dnd'
 import flow from 'lodash/flow'
+import ConstantsContext from '../../../../../client/app/constantsContext'
 
 const BookComponentStyled = styled.div`
   background-color: white;
@@ -53,6 +54,7 @@ class BookComponentRow extends Component {
   constructor(props) {
     super(props)
   }
+  static contextType = ConstantsContext
 
   check = selectedItem => {
     this.props.setSelectedRows([...this.props.selectedRows, selectedItem])
@@ -75,25 +77,6 @@ class BookComponentRow extends Component {
       onRowClick,
     } = this.props
     const opacity = isDragging ? 0 : 1
-
-    let statusName = ''
-    switch (row.status) {
-      case 'preview': {
-        statusName = 'Previewing'
-        break
-      }
-      case 'pre-published': {
-        statusName = 'Ready to publish'
-        break
-      }
-      case 'published': {
-        statusName = 'Published'
-        break
-      }
-      default: {
-        statusName = ''
-      }
-    }
 
     return connectDragSource(
       connectDropTarget(
@@ -127,7 +110,9 @@ class BookComponentRow extends Component {
               <CenterSpan>-</CenterSpan>
             </Column>
             <Column onClick={() => onRowClick(row)}>
-              <CenterSpan>{statusName}</CenterSpan>
+              <CenterSpan>
+                {this.context.s(`bookComponent.status.${row.status}`)}
+              </CenterSpan>
             </Column>
             <Column width="200px">{row.updated}</Column>
           </BookComponentStyled>

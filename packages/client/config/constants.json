@@ -57,5 +57,12 @@
     "deleteOrgs": "Are you sure you want to delete organizations?",
     "deleteOrg": "Are you sure you want to delete organization?",
     "publishBook": "Are you sure you want to publish "
+  },
+  "bookComponent": {
+    "status": {
+      "preview": "Previewing",
+      "pre-published": "Ready to publish",
+      "published": "Published"
+    }
   }
 }

@@ -13,6 +13,7 @@ const editorAuthor = `
 
 const bookComponent = `
   id
+  bookId
   title
   updated
   created
@@ -35,7 +36,7 @@ const bookComponent = `
 `
 
 const GET_BOOK_USERS = gql`
-  query($input: SearchModelInput, $id: ID!) {
+  query getBook($input: SearchModelInput, $id: ID!) {
     getBook(input: $input, id: $id) {
       id
       title
@@ -303,6 +304,14 @@ const UPDATE_BOOK_COMPONENT = gql`
   }
 `
 
+const UPDATE_BOOK_COMPONENTS = gql`
+  mutation updateBookComponents($bookComponents: [UpdateBookComponentInput]) {
+    updateBookComponents(bookComponents: $bookComponents) {
+      ${bookComponent}
+    }
+  }
+`
+
 const UPDATE_FILE_VERSION = gql`
   mutation updateFileVersion($id: ID!, $input: UpdateFileVersionInput) {
     updateFileVersion(id: $id, input: $input) {
@@ -346,6 +355,7 @@ const UPLOAD_FILE_VERSION = gql`
   mutation($file: UploadVersionFile, $id: ID!) {
     uploadFileVersion(file: $file, id: $id) {
       id
+      bookComponentId
       created
       sourceFile
       sourceFileId
@@ -353,6 +363,19 @@ const UPLOAD_FILE_VERSION = gql`
       convertedFileId
       versionName
       status
+      abstract
+      title
+      metadata {
+        author {
+          ${editorAuthor}
+        }
+        book_component_id
+        language
+        alt_title
+        sub_title
+        date_created
+        date_updated
+      }
     }
   }
 `
@@ -362,7 +385,12 @@ const BOOK_COMPONENT_PUBLISH = gql`
     $bookComponent: [BookComponentPublishInput]
   ) {
     publishBookComponents(bookComponent: $bookComponent) {
-      ${bookComponent}
+      current {
+        ${bookComponent}
+      }
+      previous {
+        ${bookComponent}
+      }
     }
   }
 `
@@ -370,6 +398,7 @@ const BOOK_COMPONENT_PUBLISH = gql`
 export default {
   UPDATE_BOOK,
   UPDATE_BOOK_COMPONENT,
+  UPDATE_BOOK_COMPONENTS,
   UPDATE_FILE_VERSION,
   UPDATE_BOOK_COMPONENT_ORDER,
   GET_BOOK_USERS,

@@ -1,3 +1,4 @@
+/* eslint-disable no-param-reassign */
 /* eslint-disable react/no-danger */
 /* eslint-disable no-debugger */
 /* eslint-disable prettier/prettier */
@@ -153,7 +154,9 @@ export default ({ book, bookComponents, setBookComponentStatus, ...props }) => {
       width: 350,
     },
     {
-      cellRenderer: () => ({ cellData }) => <Status>{cellData}</Status>,
+      cellRenderer: () => ({ cellData }) => (
+        <Status>{s(`bookComponent.status.${cellData}`)}</Status>
+      ),
       dataKey: 'status',
       disableSort: true,
       label: 'Status',
@@ -194,11 +197,7 @@ export default ({ book, bookComponents, setBookComponentStatus, ...props }) => {
               {bookComponents.length === 1 ? (
                 <>
                   {s('confirm.publishBook')}
-                  <strong
-                    dangerouslySetInnerHTML={{
-                      __html: bookComponents[0].title,
-                    }}
-                  />
+                  {bookComponents[0].title.replace(/<[^>]+>/g, '')}
                 </>
               ) : (
                 <>
@@ -221,27 +220,50 @@ export default ({ book, bookComponents, setBookComponentStatus, ...props }) => {
               data-test-id="save-book-comp-publish"
               onClick={async () => {
                 publishBookComponent({
-                  update: (store, { data: { updateBookComponent } }) => {
-                    if (bookComponents[0]) {
-                      const data = store.readQuery({
-                        query: query.GET_BOOK_COMPONENT,
-                        variables: { id: bookComponents[0].id },
-                      })
-                      const updatedData = Object.assign(
-                        {},
-                        data.getBookComponent,
-                        updateBookComponent,
+                  update: (store, { data: { publishBookComponents } }) => {
+                    const dataUpdate = store.readQuery({
+                      query: query.GET_BOOK_USERS,
+                      variables: {
+                        id: publishBookComponents[0].current.bookId,
+                        input: {
+                          skip: 0,
+                          sort: { direction: 'asc', field: ['username'] },
+                          take: 10,
+                        },
+                      },
+                    })
+
+                    publishBookComponents.forEach(updateBookComponent => {
+                      const { current, previous } = updateBookComponent
+                      dataUpdate.getBook.divisions = dataUpdate.getBook.divisions.map(
+                        div => {
+                          div.bookComponents = div.bookComponents.map(bc => {
+                            if (bc.id === previous.id) {
+                              bc = current
+                            }
+                            return bc
+                          })
+                          return div
+                        },
                       )
 
-                      // Write our data back to the cache.
+                      const updatedBook = Object.assign({}, dataUpdate.getBook)
                       store.writeQuery({
-                        data: { getBookComponent: updatedData },
-                        query: query.GET_BOOK_COMPONENT,
-                        variables: { id: bookComponents[0].id },
+                        data: {
+                          getBook: updatedBook,
+                        },
+                        query: query.GET_BOOK_USERS,
+                        variables: {
+                          id: updateBookComponent.bookId,
+                          input: {
+                            skip: 0,
+                            sort: { direction: 'asc', field: ['username'] },
+                            take: 10,
+                          },
+                        },
                       })
-                    }
+                    })
                   },
-
                   variables: {
                     bookComponent: selectedRows.map(item => ({
                       id: item,

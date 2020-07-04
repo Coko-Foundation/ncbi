@@ -1,3 +1,4 @@
+/* eslint-disable no-param-reassign */
 /* eslint-disable jsx-a11y/anchor-is-valid */
 /* eslint-disable no-debugger */
 /* eslint-disable sort-keys */
@@ -138,6 +139,52 @@ const Files = ({ values }) => {
           },
         })
         setFileVersion({})
+        // update Book Component
+        const dataUpdate = store.readQuery({
+          query: query.GET_BOOK_USERS,
+          variables: {
+            id: values.bookId,
+            input: {
+              skip: 0,
+              sort: { direction: 'asc', field: ['username'] },
+              take: 10,
+            },
+          },
+        })
+
+        dataUpdate.getBook.divisions = dataUpdate.getBook.divisions.map(div => {
+          div.bookComponents = div.bookComponents.map(bc => {
+            if (bc.id === uploadFileVersion.bookComponentId) {
+              bc = Object.assign(
+                {},
+                { ...bc },
+                {
+                  title: uploadFileVersion.title,
+                  abstract: uploadFileVersion.abstract,
+                  metadata: uploadFileVersion.metadata,
+                },
+              )
+            }
+            return bc
+          })
+          return div
+        })
+
+        const updatedBook = Object.assign({}, dataUpdate.getBook)
+        store.writeQuery({
+          data: {
+            getBook: updatedBook,
+          },
+          query: query.GET_BOOK_USERS,
+          variables: {
+            id: values.bookId,
+            input: {
+              skip: 0,
+              sort: { direction: 'asc', field: ['username'] },
+              take: 10,
+            },
+          },
+        })
       },
       variables: {
         file: Object.assign({

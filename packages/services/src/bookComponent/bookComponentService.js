@@ -1,3 +1,4 @@
+/* eslint-disable consistent-return */
 /* eslint-disable camelcase */
 /* eslint-disable no-param-reassign */
 /* eslint-disable no-return-await */
@@ -5,7 +6,6 @@
 const omit = require('lodash/omit')
 const { model: BookComponent } = require('ncbi-data-model/src/bookComponent')
 const { model: FileVersion } = require('ncbi-data-model/src/fileVersion')
-const { model: Division } = require('ncbi-data-model/src/division')
 const TeamService = require('../team/teamService')
 
 const { model: File } = require('ncbi-data-model/src/file')
@@ -42,23 +42,25 @@ class BookComponentService {
         bookComponentId: this.model.id,
       })
       .orderBy('versionName', 'desc')
+    let fileVersion = {}
+    if (allFileVersions.length > 0) {
+      fileVersion = await File.query()
+        .select('id', 'created', 'name', 'category')
+        .whereIn('id', allFileVersions[0].files)
+        .andWhere(querybuilder => {
+          querybuilder
+            .where('category', 'source')
+            .orWhere('category', 'converted')
+        })
 
-    let fileVersion = await File.query()
-      .select('id', 'created', 'name', 'category')
-      .whereIn('id', allFileVersions[0].files)
-      .andWhere(querybuilder => {
-        querybuilder
-          .where('category', 'source')
-          .orWhere('category', 'converted')
-      })
-
-    fileVersion = Object.assign(
-      {},
-      ...fileVersion.map(item => ({
-        [item.category]: item,
-        versionName: allFileVersions[0].versionName,
-      })),
-    )
+      fileVersion = Object.assign(
+        {},
+        ...fileVersion.map(item => ({
+          [item.category]: item,
+          versionName: allFileVersions[0].versionName,
+        })),
+      )
+    }
     return fileVersion
   }
 
@@ -89,16 +91,15 @@ class BookComponentService {
     return savedBookComponent
   }
 
-  async newPublishedVersion() {
-    const clonedBookComponent = new BookComponent(
+  async newPublishedVersion(userId) {
+    const newBookComponent = await BookComponentService.create(
       Object.assign({}, omit(this.model, ['id']), {
         parentId: this.model.id,
         status: 'preview',
         versionName: (parseInt(this.model.versionName, 10) + 1).toString(),
       }),
+      userId,
     )
-
-    const newBookComponent = await clonedBookComponent.save()
 
     const updatedBookComponent = await BookComponent.query()
       .patch({
@@ -112,32 +113,17 @@ class BookComponentService {
       .findOne({ bookComponentId: this.model.id })
       .orderBy('versionName', 'desc')
 
-    const updatedFileVersion = await FileVersion.query()
-      .patch({ isPublished: true })
-      .findOne({ id: latestFileVersion.id })
-      .returning('*')
-
-    /* update Divisions */
-    const divisions = await Division.query().where({
-      bookId: this.model.bookId,
-    })
-
-    divisions.forEach(async division => {
-      const position = division.bookComponents.findIndex(
-        bc => bc === this.model.id,
-      )
-
-      if (position) {
-        division.bookComponents[position] = newBookComponent.id
-        await Division.query()
-          .patch({ bookComponents: division.bookComponents })
-          .findOne({ id: division.id })
-          .debug()
-      }
-    })
+    let updatedFileVersion = {}
+    if (latestFileVersion) {
+      updatedFileVersion = await FileVersion.query()
+        .patch({ isPublished: true })
+        .findOne({ id: latestFileVersion.id })
+        .returning('*')
+    }
 
     return {
       newBookComponent,
+      oldBookComponent: this.model,
       updatedBookComponent,
       updatedFileVersion,
     }

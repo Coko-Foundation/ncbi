@@ -117,9 +117,12 @@ const BookManagerPage = ({
   const [updateBookComponentOrder] = useMutation(
     query.UPDATE_BOOK_COMPONENT_ORDER,
   )
-  const [updateBookComponent] = useMutation(query.UPDATE_BOOK_COMPONENT)
-  const readyToPublish = selectedRows.filter(x => x.status === 'pre-published')
-    .length
+  const [updateBookComponents] = useMutation(query.UPDATE_BOOK_COMPONENTS)
+
+  const readyToPublish =
+    selectedRows.length > 0
+      ? selectedRows.every(x => x.status === 'pre-published')
+      : false
 
   const setPageMenu = useMenu()
   useEffect(() => {
@@ -136,6 +139,20 @@ const BookManagerPage = ({
         },
         type: 'update',
       })
+
+      const updatedSelection = selectedRows.map(sel => {
+        data.getBook.divisions.forEach(div => {
+          console.log(div.bookComponents)
+          div.bookComponents.forEach(bc => {
+            if (sel.id === bc.id) {
+              sel = bc
+            }
+          })
+        })
+        return sel
+      })
+
+      setSelectedRows([...updatedSelection])
     }
   }, [JSON.stringify(data)])
   const checker = (arr, target) => target.every(v => arr.includes(v))
@@ -166,9 +183,24 @@ const BookManagerPage = ({
                   name="checkbox"
                   onChange={event => {
                     if (event.target.checked) {
-                      setSelectedRows(section.bookComponents)
+                      setSelectedRows(
+                        section.bookComponents.concat(selectedRows),
+                      )
                     } else {
-                      setSelectedRows([])
+                      const removeIndex = []
+                      section.bookComponents.forEach(bc => {
+                        selectedRows.forEach((selectedBc, index) => {
+                          if (bc.id === selectedBc.id) {
+                            removeIndex.push(selectedBc.id)
+                          }
+                        })
+                      })
+
+                      const updatedSelectedRows = selectedRows.filter(
+                        sel => !removeIndex.includes(sel.id),
+                      )
+
+                      setSelectedRows([...updatedSelectedRows])
                     }
                   }}
                 />
@@ -244,44 +276,85 @@ const BookManagerPage = ({
             book={data && data.getBook}
             bookComponents={selectedRows}
             data-test-id="update-book-component-status"
-            disabled={readyToPublish === 0}
+            disabled={!readyToPublish}
             primary
           />,
 
           <IconButton
             data-test-id="update-book-component-status"
             disabled={!selectedRows.length}
+            icon="check"
             onClick={() => {
-              updateBookComponent({
-                update: (store, { data: { updateBookComponent } }) => {
-                  const data = store.readQuery({
-                    query: query.GET_BOOK_COMPONENT,
-                    variables: { id: selectedRows[0].id },
-                  })
-                  const updatedData = Object.assign(
-                    {},
-                    data.getBookComponent,
-                    updateBookComponent,
+              updateBookComponents({
+                update: (store, { data: { updateBookComponents } }) => {
+                  const dataUpdate = cloneDeep(
+                    store.readQuery({
+                      query: query.GET_BOOK_USERS,
+                      variables: {
+                        id: bookId,
+                        input: {
+                          skip: 0,
+                          sort: { direction: 'asc', field: ['username'] },
+                          take: 10,
+                        },
+                      },
+                    }),
                   )
-                  // Write our data back to the cache.
+
+                  dataUpdate.getBook.divisions = dataUpdate.getBook.divisions.map(
+                    div => {
+                      div.bookComponents = div.bookComponents.map(bc => {
+                        updateBookComponents.forEach(updateBookComponent => {
+                          if (bc.id === updateBookComponent.id) {
+                            bc = Object.assign(
+                              {},
+                              { ...bc },
+                              {
+                                status: updateBookComponent.status,
+                              },
+                            )
+                          }
+                        })
+
+                        return cloneDeep(bc)
+                      })
+                      return div
+                    },
+                  )
+
+                  const updatedBook = Object.assign({}, dataUpdate.getBook, {
+                    divisions: [...dataUpdate.getBook.divisions],
+                  })
+
                   store.writeQuery({
-                    data: { getBookComponent: updatedData },
-                    query: query.GET_BOOK_COMPONENT,
-                    variables: { id: selectedRows[0].id },
+                    data: {
+                      getBook: cloneDeep(updatedBook),
+                    },
+                    query: query.GET_BOOK_USERS,
+                    variables: {
+                      id: bookId,
+                      input: {
+                        skip: 0,
+                        sort: { direction: 'asc', field: ['username'] },
+                        take: 10,
+                      },
+                    },
                   })
                 },
                 variables: {
-                  id: selectedRows[0].id,
-                  input: { status: 'pre-published' },
+                  bookComponents: selectedRows.map(selected => ({
+                    id: selected.id,
+                    status: 'pre-published',
+                  })),
                 },
               })
             }}
-            icon="check"
             primary
           >
             Ready to publish
           </IconButton>,
         ]}
+        position="fixed"
       />
     </>
   )

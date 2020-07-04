@@ -1,3 +1,4 @@
+/* eslint-disable prefer-destructuring */
 /* eslint-disable array-callback-return */
 /* eslint-disable consistent-return */
 /* eslint-disable no-return-await */
@@ -48,7 +49,8 @@ const getBookComponent = async (_, { id }, ctx) => {
 
   bookComponent = await bookComponent
     .getFileVersions()
-    .orderBy('versionName', 'desc')
+    .orderByRaw('files.version_name::int desc')
+    .debug()
 
   return Object.assign({}, bookComponent, {
     bookComponentUsers: bookUsers,
@@ -203,17 +205,50 @@ const updateBookComponentOrder = async (
 }
 
 const publishBookComponents = async (_, { bookComponent }, ctx) => {
-  return await Promise.all(
+  const allBookComponentServices = await Promise.all(
     bookComponent.map(async bc => {
-      const bookComponentService = await BookComponentService.getBookComponent({
+      return BookComponentService.getBookComponent({
         id: bc.id,
       })
-      const {
-        newBookComponent,
-      } = await bookComponentService.newPublishedVersion()
-      return newBookComponent
     }),
   )
+
+  const publishedVersions = await Promise.all(
+    allBookComponentServices.map(async bc => {
+      return await bc.newPublishedVersion(ctx.user)
+    }),
+  )
+
+  const divisions = await Division.query().where({
+    bookId: allBookComponentServices[0].model.bookId,
+  })
+
+  const UpdatedDivisions = divisions.map(division => {
+    // update Divisions
+    publishedVersions.forEach(async bc => {
+      const position = division.bookComponents.findIndex(
+        bcp => bcp === bc.oldBookComponent.id,
+      )
+      if (position >= 0) {
+        division.bookComponents[position] = bc.newBookComponent.id
+      }
+    })
+    return division
+  })
+
+  await Promise.all(
+    UpdatedDivisions.map(async division => {
+      await Division.query()
+        .patch({ bookComponents: division.bookComponents })
+        .findOne({ id: division.id })
+        .debug()
+    }),
+  )
+
+  return publishedVersions.map(publish => ({
+    current: publish.newBookComponent,
+    previous: publish.updatedBookComponent,
+  }))
 }
 
 module.exports = {
@@ -348,18 +383,20 @@ module.exports = {
               componentTeam.role === foundBookTeam.teamModel.role,
           )
 
-          if (!usersTeams[user.id]) {
-            usersTeams.push({
-              ...Object.assign({}, omit(user, ['id']), { userId: user.id }),
-              teams: [foundTeam.teamModel],
-            })
-          } else {
-            usersTeams.map(ut => {
-              if (ut.id === user.id) {
-                ut.teams.push(foundTeam.teamModel)
-                return ut
-              }
-            })
+          if (foundTeam) {
+            if (!usersTeams[user.id]) {
+              usersTeams.push({
+                ...Object.assign({}, omit(user, ['id']), { userId: user.id }),
+                teams: [foundTeam.teamModel],
+              })
+            } else {
+              usersTeams.map(ut => {
+                if (ut.id === user.id) {
+                  ut.teams.push(foundTeam.teamModel)
+                  return ut
+                }
+              })
+            }
           }
         }
       })

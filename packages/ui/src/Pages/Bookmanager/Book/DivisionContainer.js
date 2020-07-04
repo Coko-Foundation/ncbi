@@ -15,11 +15,30 @@ class Container extends Component {
   }
 
   static getDerivedStateFromProps(nextProps, prevState) {
-    if (nextProps.bookComponents.length === prevState.bookComponents.length)
-      return true
-    return {
-      bookComponents: nextProps.bookComponents,
-    }
+    let updated = false
+    nextProps.bookComponents.forEach(bc => {
+      let found = false
+      prevState.bookComponents.forEach(stateBc => {
+        if (bc.id === stateBc.id) {
+          found = true
+          if (
+            bc.status !== stateBc.status ||
+            bc.versionName !== stateBc.versionName
+          ) {
+            updated = true
+          }
+        }
+      })
+
+      if (!found) updated = true
+    })
+
+    if (updated)
+      return {
+        bookComponents: nextProps.bookComponents,
+      }
+
+    return true
   }
 
   pushCard(bookComponent) {
@@ -64,7 +83,6 @@ class Container extends Component {
     const style = {
       minHeight: '100px',
     }
-
     return connectDropTarget(
       <div style={{ ...style }}>
         {bookComponents.map((bookComponent, i) => (

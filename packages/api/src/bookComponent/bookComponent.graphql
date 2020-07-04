@@ -1,5 +1,6 @@
 type BookComponent {
   id: ID!
+  bookId: ID!
   abstract: String
   title: String
   updated: DateTime
@@ -68,6 +69,11 @@ input UploadVersionFile {
   fileSize: Int
 }
 
+type PublishedBookComponent {
+  current: BookComponent
+  previous: BookComponent
+}
+
 type ResultProgress {
   percentage: Int!
   file: String
@@ -99,7 +105,7 @@ extend type Mutation {
   ): Book!
   publishBookComponents(
     bookComponent: [BookComponentPublishInput]
-  ): [BookComponent!]
+  ): [PublishedBookComponent]
 }
 
 extend type Subscription {
