@@ -46,6 +46,7 @@ class BookService {
         }
         division.bookComponents = await Promise.all(
           (division.bookComponents || []).map(async bookComponent => {
+            console.log(division.id, 'test')
             bookComponent.divisionId = division.id
 
             const bc = await BookComponentService.getBookComponent({

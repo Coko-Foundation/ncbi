@@ -13,6 +13,7 @@ const editorAuthor = `
 
 const bookComponent = `
   id
+  bookId
   title
   updated
   created
@@ -20,6 +21,7 @@ const bookComponent = `
   abstract
   divisionId
   versionName
+  status
   metadata {
     author {
       ${editorAuthor}
@@ -34,7 +36,7 @@ const bookComponent = `
 `
 
 const GET_BOOK_USERS = gql`
-  query($input: SearchModelInput, $id: ID!) {
+  query getBook($input: SearchModelInput, $id: ID!) {
     getBook(input: $input, id: $id) {
       id
       title
@@ -302,6 +304,29 @@ const UPDATE_BOOK_COMPONENT = gql`
   }
 `
 
+const UPDATE_BOOK_COMPONENTS = gql`
+  mutation updateBookComponents($bookComponents: [UpdateBookComponentInput]) {
+    updateBookComponents(bookComponents: $bookComponents) {
+      ${bookComponent}
+    }
+  }
+`
+
+const UPDATE_FILE_VERSION = gql`
+  mutation updateFileVersion($id: ID!, $input: UpdateFileVersionInput) {
+    updateFileVersion(id: $id, input: $input) {
+      id
+      sourceFileId
+      convertedFileId
+      sourceFile
+      convertedFile
+      created
+      versionName
+      status
+    }
+  }
+`
+
 const UPDATE_BOOK_COMPONENT_ORDER = gql`
   mutation updateBookComponentOrder(
     $divisionId: ID
@@ -330,6 +355,7 @@ const UPLOAD_FILE_VERSION = gql`
   mutation($file: UploadVersionFile, $id: ID!) {
     uploadFileVersion(file: $file, id: $id) {
       id
+      bookComponentId
       created
       sourceFile
       sourceFileId
@@ -337,19 +363,43 @@ const UPLOAD_FILE_VERSION = gql`
       convertedFileId
       versionName
       status
+      abstract
+      title
+      metadata {
+        author {
+          ${editorAuthor}
+        }
+        book_component_id
+        language
+        alt_title
+        sub_title
+        date_created
+        date_updated
+      }
     }
   }
 `
 
-const UPLOAD_BOOK_COVER = gql`
-  mutation uploadBookCover($file: UploadVersionFile, $id: ID!) {
-    uploadBookCover(file: $file, id: $id)
+const BOOK_COMPONENT_PUBLISH = gql`
+  mutation publishBookComponents(
+    $bookComponent: [BookComponentPublishInput]
+  ) {
+    publishBookComponents(bookComponent: $bookComponent) {
+      current {
+        ${bookComponent}
+      }
+      previous {
+        ${bookComponent}
+      }
+    }
   }
 `
 
 export default {
   UPDATE_BOOK,
   UPDATE_BOOK_COMPONENT,
+  UPDATE_BOOK_COMPONENTS,
+  UPDATE_FILE_VERSION,
   UPDATE_BOOK_COMPONENT_ORDER,
   GET_BOOK_USERS,
   GET_BOOKS,
@@ -363,5 +413,5 @@ export default {
   UPLOAD_CONVERT_FILE,
   UPLOAD_PROGRESS,
   UPLOAD_FILE_VERSION,
-  UPLOAD_BOOK_COVER,
+  BOOK_COMPONENT_PUBLISH,
 }

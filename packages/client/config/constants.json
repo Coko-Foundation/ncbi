@@ -27,6 +27,9 @@
     "organization": "Organization",
     "organizations": "Organizations",
     "noOrg": "No organizations available",
+    "publish": "Publish",
+    "version": "Version",
+    "status": "Status",
     "button": {
       "newOrg": "New Organization",
       "deleteOrg": "Delete Organization",
@@ -52,6 +55,14 @@
   },
   "confirm": {
     "deleteOrgs": "Are you sure you want to delete organizations?",
-    "deleteOrg": "Are you sure you want to delete organization?"
+    "deleteOrg": "Are you sure you want to delete organization?",
+    "publishBook": "Are you sure you want to publish "
+  },
+  "bookComponent": {
+    "status": {
+      "preview": "Previewing",
+      "pre-published": "Ready to publish",
+      "published": "Published"
+    }
   }
 }

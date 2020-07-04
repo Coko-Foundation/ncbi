@@ -5,13 +5,13 @@
 /* eslint-disable react/prop-types */
 import React, { useRef } from 'react'
 import { groupBy, map } from 'lodash'
-import { useMutation, useQuery } from '@apollo/react-hooks'
+import { useMutation } from '@apollo/react-hooks'
 import { getOperationName } from 'apollo-utilities'
 // import styled from 'styled-components'
 import Modal from 'react-modal'
 import { Button, IconButton } from '@pubsweet/ui'
 import { TableWithToolbar, ActionBar, Notification } from '../../../components'
-import { FormBookComponentTeam } from './'
+import FormBookComponentTeam from './teams/FormBookComponentTeam'
 
 import query from '../graphql'
 

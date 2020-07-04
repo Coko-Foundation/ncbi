@@ -1,3 +1,4 @@
+/* eslint-disable consistent-return */
 /* eslint-disable camelcase */
 /* eslint-disable no-param-reassign */
 /* eslint-disable no-return-await */
@@ -41,23 +42,25 @@ class BookComponentService {
         bookComponentId: this.model.id,
       })
       .orderBy('versionName', 'desc')
+    let fileVersion = {}
+    if (allFileVersions.length > 0) {
+      fileVersion = await File.query()
+        .select('id', 'created', 'name', 'category')
+        .whereIn('id', allFileVersions[0].files)
+        .andWhere(querybuilder => {
+          querybuilder
+            .where('category', 'source')
+            .orWhere('category', 'converted')
+        })
 
-    let fileVersion = await File.query()
-      .select('id', 'created', 'name', 'category')
-      .whereIn('id', allFileVersions[0].files)
-      .andWhere(querybuilder => {
-        querybuilder
-          .where('category', 'source')
-          .orWhere('category', 'converted')
-      })
-
-    fileVersion = Object.assign(
-      {},
-      ...fileVersion.map(item => ({
-        [item.category]: item,
-        versionName: allFileVersions[0].versionName,
-      })),
-    )
+      fileVersion = Object.assign(
+        {},
+        ...fileVersion.map(item => ({
+          [item.category]: item,
+          versionName: allFileVersions[0].versionName,
+        })),
+      )
+    }
     return fileVersion
   }
 
@@ -86,6 +89,44 @@ class BookComponentService {
     })
 
     return savedBookComponent
+  }
+
+  async newPublishedVersion(userId) {
+    const newBookComponent = await BookComponentService.create(
+      Object.assign({}, omit(this.model, ['id']), {
+        parentId: this.model.id,
+        status: 'preview',
+        versionName: (parseInt(this.model.versionName, 10) + 1).toString(),
+      }),
+      userId,
+    )
+
+    const updatedBookComponent = await BookComponent.query()
+      .patch({
+        isPublished: true,
+        status: 'published',
+      })
+      .findOne({ id: this.model.id, status: 'pre-published' })
+      .returning('*')
+
+    const latestFileVersion = await FileVersion.query()
+      .findOne({ bookComponentId: this.model.id })
+      .orderBy('versionName', 'desc')
+
+    let updatedFileVersion = {}
+    if (latestFileVersion) {
+      updatedFileVersion = await FileVersion.query()
+        .patch({ isPublished: true })
+        .findOne({ id: latestFileVersion.id })
+        .returning('*')
+    }
+
+    return {
+      newBookComponent,
+      oldBookComponent: this.model,
+      updatedBookComponent,
+      updatedFileVersion,
+    }
   }
 
   static async createFromXML(data, userId) {
@@ -120,7 +161,6 @@ class BookComponentService {
         },
       )
     } catch (error) {
-      console.log(error)
       bookObject = Object.assign(data, { title: convertedFile[0].name })
     }
 

@@ -10,19 +10,19 @@ class BookComponent extends BaseModel {
   }
 
   static get tableName() {
-    return 'bookComponent'
+    return 'book_component'
   }
 
   static get relationMappings() {
     const { model: Book } = require('../book')
-    // const { model: File } = require('../file')
+    const { model: FileVersion } = require('../fileVersion')
     const { model: Division } = require('../division')
 
     return {
       book: {
         join: {
-          from: 'BookComponent.bookId',
-          to: 'Book.id',
+          from: 'book_component.book_id',
+          to: 'book.id',
         },
         modelClass: Book,
         relation: Model.BelongsToOneRelation,
@@ -34,6 +34,14 @@ class BookComponent extends BaseModel {
         },
         modelClass: Division,
         relation: Model.BelongsToOneRelation,
+      },
+      files: {
+        join: {
+          from: 'book_component.id',
+          to: 'file_version.book_component_id',
+        },
+        modelClass: FileVersion,
+        relation: Model.HasManyRelation,
       },
     }
   }
@@ -51,14 +59,6 @@ class BookComponent extends BaseModel {
         componentType: {
           default: 'chapter',
           type: ['string', 'chapter'],
-        },
-        files: {
-          default: [],
-          items: {
-            format: 'uuid',
-            type: ['string', 'null'],
-          },
-          type: 'array',
         },
         isPublished: {
           type: ['boolean', false],
@@ -133,6 +133,7 @@ class BookComponent extends BaseModel {
           type: ['string', 'null'],
         },
         status: {
+          default: 'preview',
           type: ['string', 'null'],
         },
         title: {
@@ -148,11 +149,15 @@ class BookComponent extends BaseModel {
   }
 
   getBook() {
-    return this.$relatedQuery('book')
+    return this.$query().joinEager('book')
   }
 
   getDivision() {
-    return this.$relatedQuery('division')
+    return this.$query().joinEager('division')
+  }
+
+  getFileVersions() {
+    return this.$query().joinEager('files')
   }
 
   static typesPerDivision() {

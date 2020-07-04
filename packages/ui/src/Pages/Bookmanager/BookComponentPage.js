@@ -49,11 +49,22 @@ const Right = styled.div`
   justify-content: flex-end;
   cursor: pointer;
 `
+const Status = styled.div`
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  border: 1px solid ${props => props.color};
+  color: ${props => props.color};
+  position: absolute;
+  right: 50px;
+  top: 120px;
+  padding: 4px 8px 4px 8px;
+  text-transform: capitalize;
+`
 
 const BookComponentPage = props => {
   const { bookId, bookComponentId } = props.match.params
   const { prev, next } = props
-
   const { data } = useQuery(query.GET_BOOK_USERS, {
     variables: {
       id: bookId,
@@ -93,6 +104,30 @@ const BookComponentPage = props => {
     bookObject = (data && data.getBook) || {}
   }, [data])
 
+  let color = 'black'
+  let statusName = ''
+  switch (bookComponent && bookComponent.getBookComponent.status) {
+    case 'preview': {
+      color = 'black'
+      statusName = 'Previewing'
+      break
+    }
+    case 'pre-published': {
+      color = 'orange'
+      statusName = 'Ready to publish'
+      break
+    }
+    case 'published': {
+      color = 'green'
+      statusName = 'Published'
+
+      break
+    }
+    default: {
+      color = 'black'
+      statusName = ''
+    }
+  }
   return (
     <>
       {/* todo: will refactor this when we make it with next and previus book component */}
@@ -128,11 +163,15 @@ const BookComponentPage = props => {
         </Part>
       </PageMenu>
       <Root>
-        {bookComponent ? (
-          <BookComponentTabs
-            book={bookObject}
-            values={bookComponent && bookComponent.getBookComponent}
-          />
+        {bookComponent && bookObject ? (
+          <>
+            <Status color={color}>{statusName}</Status>
+            <BookComponentTabs
+              book={bookObject}
+              bookComponent={bookComponent && bookComponent.getBookComponent}
+              values={bookComponent && bookComponent.getBookComponent}
+            />
+          </>
         ) : null}
       </Root>
     </>

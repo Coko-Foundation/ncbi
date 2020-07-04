@@ -8,6 +8,7 @@ create table file_version (
   -- foreign
   book_id uuid not null references books,
   book_component_id uuid not null references book_component,
+  -- file_version_id uuid not null,
 
   -- own
   abstract text,

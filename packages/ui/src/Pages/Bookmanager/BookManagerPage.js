@@ -4,10 +4,11 @@
 /* eslint-disable no-debugger */
 /* eslint-disable prettier/prettier */
 /* eslint-disable react/prop-types */
-import React, { useEffect } from 'react'
+import React, { useEffect, useState } from 'react'
 import styled from 'styled-components'
 import { useQuery, useMutation } from '@apollo/react-hooks'
-import { Accordion } from '@pubsweet/ui'
+import { Accordion, Checkbox, IconButton as uiButton } from '@pubsweet/ui'
+
 import { th, lighten } from '@pubsweet/ui-toolkit'
 import { cloneDeep } from 'lodash'
 import { DndProvider } from 'react-dnd'
@@ -15,7 +16,10 @@ import { HTML5Backend } from 'react-dnd-html5-backend'
 
 import DivisionContainer from './Book/DivisionContainer'
 import query from './graphql'
+import { ActionBar } from '../../components'
 import useMenu from './../../common/useMenu'
+import { ConfirmPublishing } from './BookComponent'
+
 import {
   BookMetadata,
   BookSettings,
@@ -76,8 +80,20 @@ const Row = styled.div`
     align-content: left;
     font-weight: 900;
   }
-  margin-left: 10px;
+  /* margin-left: 10px; */
   height: ${props => props.height || '40px'};
+`
+const IconButton = styled(uiButton)`
+  background: grey;
+  &:disabled {
+    background: grey;
+  }
+  &:hover {
+    background: grey;
+  }
+  &:focus {
+    background: grey;
+  }
 `
 
 const BookManagerPage = ({
@@ -86,6 +102,7 @@ const BookManagerPage = ({
     params: { bookId },
   },
 }) => {
+  const [selectedRows, setSelectedRows] = useState([])
   const { data, loading } = useQuery(query.GET_BOOK_USERS, {
     variables: {
       id: bookId,
@@ -100,6 +117,12 @@ const BookManagerPage = ({
   const [updateBookComponentOrder] = useMutation(
     query.UPDATE_BOOK_COMPONENT_ORDER,
   )
+  const [updateBookComponents] = useMutation(query.UPDATE_BOOK_COMPONENTS)
+
+  const readyToPublish =
+    selectedRows.length > 0
+      ? selectedRows.every(x => x.status === 'pre-published')
+      : false
 
   const setPageMenu = useMenu()
   useEffect(() => {
@@ -116,40 +139,154 @@ const BookManagerPage = ({
         },
         type: 'update',
       })
+
+      const updatedSelection = selectedRows.map(sel => {
+        data.getBook.divisions.forEach(div => {
+          console.log(div.bookComponents)
+          div.bookComponents.forEach(bc => {
+            if (sel.id === bc.id) {
+              sel = bc
+            }
+          })
+        })
+        return sel
+      })
+
+      setSelectedRows([...updatedSelection])
     }
   }, [JSON.stringify(data)])
-
+  const checker = (arr, target) => target.every(v => arr.includes(v))
   if (loading) return null
 
   return (
-    <Root>
-      <Header>
-        <Title>{data.getBook.title}</Title>
-        <BookTOC book={data.getBook} divisions={data.getBook.divisions} />
-      </Header>
-      {data.getBook.divisions.map(section => [
-        <Accordion label={section.label} startExpanded>
-          <Row height="40px">
-            <ColumnTitle className="header">TITLE</ColumnTitle>
-            <Column className="header">VERSION</Column>
-            <Column className="header" width="150px">
-              LAST PUBLISHED
-            </Column>
-            <Column className="header">STATUS </Column>
-            <Column className="header" width="200px">
-              LAST UPDATED
-            </Column>
-          </Row>
-          <DivisionContainer
-            bookComponents={section.bookComponents}
-            id={section.id}
-            onRowClick={item => {
-              const bookComponentUrl = `/bookmanager/${bookId}/${item.id}`
-              history.push(bookComponentUrl)
-            }}
-            updateOrder={({ listId: divisionId, index, row: { id } }) => {
-              updateBookComponentOrder({
-                update: (store, { data: { updateBookComponentOrder } }) => {
+    <>
+      <Root>
+        <Header>
+          <Title>{data.getBook.title}</Title>
+          <BookTOC book={data.getBook} divisions={data.getBook.divisions} />
+        </Header>
+        {data.getBook.divisions.map(section => [
+          <Accordion
+            label={section.label
+              .replace(/([a-z0-9])([A-Z])/g, '$1 $2')
+              .toUpperCase()}
+            startExpanded
+          >
+            <Row height="40px">
+              <Column width="15px">
+                <Checkbox
+                  checked={
+                    checker(selectedRows, section.bookComponents) &&
+                    selectedRows.length &&
+                    section.bookComponents.length
+                  }
+                  name="checkbox"
+                  onChange={event => {
+                    if (event.target.checked) {
+                      setSelectedRows(
+                        section.bookComponents.concat(selectedRows),
+                      )
+                    } else {
+                      const removeIndex = []
+                      section.bookComponents.forEach(bc => {
+                        selectedRows.forEach((selectedBc, index) => {
+                          if (bc.id === selectedBc.id) {
+                            removeIndex.push(selectedBc.id)
+                          }
+                        })
+                      })
+
+                      const updatedSelectedRows = selectedRows.filter(
+                        sel => !removeIndex.includes(sel.id),
+                      )
+
+                      setSelectedRows([...updatedSelectedRows])
+                    }
+                  }}
+                />
+              </Column>
+              <ColumnTitle className="header">TITLE</ColumnTitle>
+              <Column className="header">VERSION</Column>
+              <Column className="header" width="150px">
+                LAST PUBLISHED
+              </Column>
+              <Column className="header">STATUS </Column>
+              <Column className="header" width="200px">
+                LAST UPDATED
+              </Column>
+            </Row>
+            <DivisionContainer
+              bookComponents={section.bookComponents}
+              id={section.id}
+              onRowClick={item => {
+                const bookComponentUrl = `/bookmanager/${bookId}/${item.id}`
+                history.push(bookComponentUrl)
+              }}
+              selectedRows={selectedRows}
+              setSelectedRows={setSelectedRows}
+              updateOrder={({ listId: divisionId, index, row: { id } }) => {
+                updateBookComponentOrder({
+                  update: (store, { data: { updateBookComponentOrder } }) => {
+                    const dataUpdate = cloneDeep(
+                      store.readQuery({
+                        query: query.GET_BOOK_USERS,
+                        variables: {
+                          id: bookId,
+                          input: {
+                            skip: 0,
+                            sort: { direction: 'asc', field: ['username'] },
+                            take: 10,
+                          },
+                        },
+                      }),
+                    )
+
+                    dataUpdate.getBook.divisions =
+                      updateBookComponentOrder.divisions
+
+                    store.writeQuery({
+                      data: dataUpdate,
+                      query: query.GET_BOOK_USERS,
+                      variables: {
+                        id: bookId,
+                        input: {
+                          skip: 0,
+                          sort: { direction: 'asc', field: ['username'] },
+                          take: 10,
+                        },
+                      },
+                    })
+                  },
+                  variables: {
+                    bookId: data.getBook.id,
+                    divisionId,
+                    id,
+                    index,
+                  },
+                })
+              }}
+            />
+          </Accordion>,
+          <Line />,
+        ])}
+      </Root>{' '}
+      <ActionBar
+        items={[
+          <ConfirmPublishing
+            book={data && data.getBook}
+            bookComponents={selectedRows}
+            data-test-id="update-book-component-status"
+            disabled={!readyToPublish}
+            primary
+          />,
+
+          <IconButton
+            data-test-id="update-book-component-status"
+            disabled={!selectedRows.length}
+            icon="check"
+            onClick={() => {
+              updateBookComponents({
+                update: (store, { data: { updateBookComponents } }) => {
                   const dataUpdate = cloneDeep(
                     store.readQuery({
                       query: query.GET_BOOK_USERS,
@@ -164,11 +301,35 @@ const BookManagerPage = ({
                     }),
                   )
 
-                  dataUpdate.getBook.divisions =
-                    updateBookComponentOrder.divisions
+                  dataUpdate.getBook.divisions = dataUpdate.getBook.divisions.map(
+                    div => {
+                      div.bookComponents = div.bookComponents.map(bc => {
+                        updateBookComponents.forEach(updateBookComponent => {
+                          if (bc.id === updateBookComponent.id) {
+                            bc = Object.assign(
+                              {},
+                              { ...bc },
+                              {
+                                status: updateBookComponent.status,
+                              },
+                            )
+                          }
+                        })
+
+                        return cloneDeep(bc)
+                      })
+                      return div
+                    },
+                  )
+
+                  const updatedBook = Object.assign({}, dataUpdate.getBook, {
+                    divisions: [...dataUpdate.getBook.divisions],
+                  })
 
                   store.writeQuery({
-                    data: dataUpdate,
+                    data: {
+                      getBook: cloneDeep(updatedBook),
+                    },
                     query: query.GET_BOOK_USERS,
                     variables: {
                       id: bookId,
@@ -181,18 +342,21 @@ const BookManagerPage = ({
                   })
                 },
                 variables: {
-                  bookId: data.getBook.id,
-                  divisionId,
-                  id,
-                  index,
+                  bookComponents: selectedRows.map(selected => ({
+                    id: selected.id,
+                    status: 'pre-published',
+                  })),
                 },
               })
             }}
-          />
-        </Accordion>,
-        <Line />,
-      ])}
-    </Root>
+            primary
+          >
+            Ready to publish
+          </IconButton>,
+        ]}
+        position="fixed"
+      />
+    </>
   )
 }
 

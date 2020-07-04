@@ -11,19 +11,27 @@ class FileVersion extends BaseModel {
   }
 
   static get tableName() {
-    return 'fileVersion'
+    return 'file_version'
   }
 
   static get relationMappings() {
     const { model: Book } = require('../book')
-
+    const { model: BookComponentModel } = require('../bookComponent')
     return {
       book: {
         join: {
-          from: 'fileVersion.bookId',
-          to: 'Book.id',
+          from: 'file_version.book_id',
+          to: 'book.id',
         },
         modelClass: Book,
+        relation: Model.BelongsToOneRelation,
+      },
+      bookComponent: {
+        join: {
+          from: 'file_version.book_component_id',
+          to: 'book_component.id',
+        },
+        modelClass: BookComponentModel,
         relation: Model.BelongsToOneRelation,
       },
     }
@@ -34,7 +42,6 @@ class FileVersion extends BaseModel {
     const schemaAdditions = {}
     const fields = [
       'abstract',
-      'files',
       'bookId',
       'metadata',
       'isPublished',
@@ -53,6 +60,17 @@ class FileVersion extends BaseModel {
         bookComponentId: {
           format: 'uuid',
           type: 'string',
+        },
+        files: {
+          default: [],
+          items: {
+            format: 'uuid',
+            type: ['string', 'null'],
+          },
+          type: 'array',
+        },
+        isPublished: {
+          type: ['boolean', false],
         },
       },
       type: 'object',

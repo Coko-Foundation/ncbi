@@ -1,5 +1,6 @@
 type FileVersion {
   id: ID!
+  bookComponentId: ID!
   sourceFileId: ID
   convertedFileId: ID
   sourceFile: String!
@@ -7,6 +8,9 @@ type FileVersion {
   created: DateTime!
   versionName: String!
   status: Boolean
+  abstract: String
+  title: String
+  metadata: MetadataBookComponent
 }
 
 extend type Mutation {
