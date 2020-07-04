@@ -1,3 +1,4 @@
+/* eslint-disable sort-keys */
 /* eslint-disable no-debugger */
 /* eslint-disable prettier/prettier */
 /* eslint-disable react/prop-types */
@@ -8,6 +9,8 @@ import { getOperationName } from 'apollo-utilities'
 import Modal from 'react-modal'
 import { Button } from '@pubsweet/ui'
 import { th } from '@pubsweet/ui-toolkit'
+import { confirmAlert } from 'react-confirm-alert' // Import
+import 'react-confirm-alert/src/react-confirm-alert.css' // Import css
 
 import {
   Modal as CreateModal,
@@ -84,6 +87,7 @@ export default ({ searchValue }) => {
       dataTestId: 'newBook',
     },
 
+    // eslint-disable-next-line sort-keys
     { id: 2, title: 'Collection', dataTestId: 'newCollection' },
   ]
 
@@ -108,23 +112,38 @@ export default ({ searchValue }) => {
             <Button
               data-test-id="save-new-book"
               onClick={async () => {
-                const data = await modalRef.current.triggerSave()
-                if (data) {
-                  createBook({
-                    refetchQueries: [getOperationName(query.GET_BOOKS)],
-                    variables: { input: data },
-                  })
-                  Notification({
-                    message: (
-                      <>
-                        {' '}
-                        Created Book: <br />
-                        <i>{data.title}</i>
-                      </>
-                    ),
-                  })
-                  setIsOpen(false)
-                }
+                confirmAlert({
+                  title: 'Are you sure to create this book',
+                  message:
+                    'Only System Admin can change this settings after the book has been created.',
+                  buttons: [
+                    {
+                      label: 'Yes',
+                      onClick: async () => {
+                        const data = await modalRef.current.triggerSave()
+                        if (data) {
+                          createBook({
+                            refetchQueries: [getOperationName(query.GET_BOOKS)],
+                            variables: { input: data },
+                          })
+                          Notification({
+                            message: (
+                              <>
+                                Created Book: <br />
+                                <i>{data.title}</i>
+                              </>
+                            ),
+                          })
+                          setIsOpen(false)
+                        }
+                      },
+                    },
+                    {
+                      label: 'No',
+                      onClick: () => {},
+                    },
+                  ],
+                })
               }}
               primary
             >
@@ -132,9 +151,9 @@ export default ({ searchValue }) => {
             </Button>
 
             <OutlinedButton
-              primary
               data-test-id="cancel-new-book"
               onClick={() => setIsOpen(false)}
+              primary
             >
               Cancel
             </OutlinedButton>
