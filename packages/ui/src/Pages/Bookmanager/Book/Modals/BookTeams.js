@@ -8,7 +8,7 @@ import { useMutation, useQuery } from '@apollo/react-hooks'
 import { getOperationName } from 'apollo-utilities'
 import styled from 'styled-components'
 import Modal from 'react-modal'
-import { Button } from '@pubsweet/ui'
+import { Button, IconButton } from '@pubsweet/ui'
 import { th, darken } from '@pubsweet/ui-toolkit'
 import {
   Modal as CreateModal,
@@ -68,7 +68,6 @@ const StyledModal = styled(Modal)`
   > div {
     width: 100%;
   }
-  width: 75%;
   position: fixed;
   top: 50%;
   left: 50%;
@@ -150,7 +149,6 @@ export default ({ book }) => {
                             })
                           }
                         })
-                        console.log('formData', formData)
 
                         const updatedTeams = map(
                           groupBy(formData.teamMembers, data => data.teamId),
@@ -171,7 +169,6 @@ export default ({ book }) => {
                             }
                           },
                         )
-                        console.log('updatedTeams', updatedTeams)
 
                         updateBookTeam({
                           refetchQueries: [
@@ -197,14 +194,15 @@ export default ({ book }) => {
                   >
                     Cancel
                   </OutlinedButton>
-                  <OutlinedButton
+                  <IconButton
                     onClick={async () => {
                       modalRef.current.unassign(tableProps.selectedRows)
                     }}
                     primary
+                    icon="trash-2"
                   >
                     Remove from team
-                  </OutlinedButton>
+                  </IconButton>
                 </ModalFooter>
               </>
             )}

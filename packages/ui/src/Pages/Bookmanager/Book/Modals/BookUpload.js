@@ -10,7 +10,7 @@ import isEmpty from 'lodash/isEmpty'
 import cloneDeep from 'lodash/cloneDeep'
 import styled from 'styled-components'
 import Modal from 'react-modal'
-import { Button, Icon } from '@pubsweet/ui'
+import { Button, Icon, Link } from '@pubsweet/ui'
 import { th } from '@pubsweet/ui-toolkit'
 import {
   Modal as CreateModal,
@@ -217,11 +217,17 @@ export default ({ book }) => {
               <p>
                 Bulk upload only supports uploading one or more Word documents
                 using the Bookshelf Word template and styled according to the
-                specifications provided in the NCBI Bookshelf Author Guide.{' '}
-                <br />
+                specifications provided in the{' '}
+                <Link
+                  target="_blank"
+                  to="https://preview.ncbi.nlm.nih.gov/books/NBK310885/"
+                >
+                  NCBI Bookshelf Author Guide
+                </Link>
+                . <br />
                 Supplementary files must be uploaded directly to the associated
                 chapter. <br />
-                The document file name is limited to 19 characters. File names:{' '}
+                The document filename is limited to 19 characters. Filenames:{' '}
                 <br />
                 <ul>
                   <li>
@@ -229,18 +235,18 @@ export default ({ book }) => {
                     underscores
                   </li>
                   <li>must not begin with a numeral </li>
-                  <li>must not contain spaces.</li>
+                  <li>must not contain spaces</li>
                 </ul>
-                Make sure the file name of your document is unique. Duplicate
-                chapter file names will cause problems later in the publishing
-                process.
+                Make sure each document has a unique filename. Duplicate
+                filenames within one book will cause problems in the publishing
+                process. <br />
                 <Warning>
-                  WARNING! Do not modify the filename of the Word document for
-                  an existing record when you are updating it.
+                  WARNING! Do not modify the Word document filename for an
+                  existing record when you are updating it.
                 </Warning>
                 Please note that it can take up to 20 to 30 minutes before a
                 preview is available. Any errors in preparing the preview will
-                be reported before a preview may be generated. <br />
+                be reported before a preview may be generated.
               </p>
               <Wrapper>
                 <Dropzone {...getRootProps({ className: 'dropzone' })}>
