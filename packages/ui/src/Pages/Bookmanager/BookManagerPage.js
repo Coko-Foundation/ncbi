@@ -119,9 +119,14 @@ const BookManagerPage = ({
   )
   const [updateBookComponents] = useMutation(query.UPDATE_BOOK_COMPONENTS)
 
-  const readyToPublish =
+  const Publish =
     selectedRows.length > 0
       ? selectedRows.every(x => x.status === 'pre-published')
+      : false
+
+  const readyToPublish =
+    selectedRows.length > 0
+      ? selectedRows.every(x => x.status === 'preview')
       : false
 
   const setPageMenu = useMenu()
@@ -275,13 +280,13 @@ const BookManagerPage = ({
             book={data && data.getBook}
             bookComponents={selectedRows}
             data-test-id="update-book-component-status"
-            disabled={!readyToPublish}
+            disabled={!Publish}
             primary
           />,
 
           <IconButton
             data-test-id="update-book-component-status"
-            disabled={!selectedRows.length}
+            disabled={!readyToPublish}
             icon="check"
             onClick={() => {
               updateBookComponents({

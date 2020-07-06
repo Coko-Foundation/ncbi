@@ -80,6 +80,7 @@ const Preview = ({ values }) => {
 
           <Button
             data-test-id="save-book-component-metadata"
+            disabled={values.status === 'published'}
             onClick={() => {
               updateBookComponent({
                 update: (store, { data: { updateBookComponent } }) => {

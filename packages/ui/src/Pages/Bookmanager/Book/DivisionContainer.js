@@ -33,6 +33,10 @@ class Container extends Component {
       if (!found) updated = true
     })
 
+    if (nextProps.bookComponents.length !== prevState.bookComponents.length) {
+      updated = true
+    }
+
     if (updated)
       return {
         bookComponents: nextProps.bookComponents,

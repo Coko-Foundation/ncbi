@@ -219,34 +219,34 @@ const publishBookComponents = async (_, { bookComponent }, ctx) => {
     }),
   )
 
-  const divisions = await Division.query().where({
-    bookId: allBookComponentServices[0].model.bookId,
-  })
+  // const divisions = await Division.query().where({
+  //   bookId: allBookComponentServices[0].model.bookId,
+  // })
 
-  const UpdatedDivisions = divisions.map(division => {
-    // update Divisions
-    publishedVersions.forEach(async bc => {
-      const position = division.bookComponents.findIndex(
-        bcp => bcp === bc.oldBookComponent.id,
-      )
-      if (position >= 0) {
-        division.bookComponents[position] = bc.newBookComponent.id
-      }
-    })
-    return division
-  })
+  // const UpdatedDivisions = divisions.map(division => {
+  //   // update Divisions
+  //   publishedVersions.forEach(async bc => {
+  //     const position = division.bookComponents.findIndex(
+  //       bcp => bcp === bc.oldBookComponent.id,
+  //     )
+  //     if (position >= 0) {
+  //       division.bookComponents[position] = bc.newBookComponent.id
+  //     }
+  //   })
+  //   return division
+  // })
 
-  await Promise.all(
-    UpdatedDivisions.map(async division => {
-      await Division.query()
-        .patch({ bookComponents: division.bookComponents })
-        .findOne({ id: division.id })
-        .debug()
-    }),
-  )
+  // await Promise.all(
+  //   UpdatedDivisions.map(async division => {
+  //     await Division.query()
+  //       .patch({ bookComponents: division.bookComponents })
+  //       .findOne({ id: division.id })
+  //       .debug()
+  //   }),
+  // )
 
   return publishedVersions.map(publish => ({
-    current: publish.newBookComponent,
+    current: publish.updatedBookComponent,
     previous: publish.updatedBookComponent,
   }))
 }

@@ -92,14 +92,14 @@ class BookComponentService {
   }
 
   async newPublishedVersion(userId) {
-    const newBookComponent = await BookComponentService.create(
-      Object.assign({}, omit(this.model, ['id']), {
-        parentId: this.model.id,
-        status: 'preview',
-        versionName: (parseInt(this.model.versionName, 10) + 1).toString(),
-      }),
-      userId,
-    )
+    // const newBookComponent = await BookComponentService.create(
+    //   Object.assign({}, omit(this.model, ['id']), {
+    //     parentId: this.model.id,
+    //     status: 'preview',
+    //     versionName: (parseInt(this.model.versionName, 10) + 1).toString(),
+    //   }),
+    //   userId,
+    // )
 
     const updatedBookComponent = await BookComponent.query()
       .patch({
@@ -122,7 +122,7 @@ class BookComponentService {
     }
 
     return {
-      newBookComponent,
+      // newBookComponent,
       oldBookComponent: this.model,
       updatedBookComponent,
       updatedFileVersion,
