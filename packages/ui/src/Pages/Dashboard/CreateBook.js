@@ -113,9 +113,9 @@ export default ({ searchValue }) => {
               data-test-id="save-new-book"
               onClick={async () => {
                 confirmAlert({
-                  title: 'Are you sure to create this book',
+                  title: 'Are you sure your publishing settings are correct?',
                   message:
-                    'Only System Admin can change this settings after the book has been created.',
+                    'Only System Admins can change these settings after the book is created',
                   buttons: [
                     {
                       label: 'Yes',

@@ -104,6 +104,7 @@ export default ({ refetchData, book }) => {
               onClick={async () => {
                 const formData = await modalRef.current.triggerSave()
                 if (formData) {
+                  delete formData.workflow
                   updateBookMetadata({
                     variables: { id: book.id, input: formData },
                   })

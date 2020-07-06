@@ -218,7 +218,7 @@ const Basic = ({
           </Column>
           <Column>
             <br />
-            <label htmlFor="format">Publishing settings *</label>
+            <strong>Publishing settings *</strong>
             <Line />
 
             <UiField

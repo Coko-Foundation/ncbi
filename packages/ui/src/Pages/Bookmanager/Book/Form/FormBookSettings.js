@@ -376,6 +376,7 @@ const FormBookMetadata = withFormik({
           (((values || {}).settings || {}).toc || {}).alt_title || false,
       },
     },
+    workflow: `${(values || {}).workflow} to XML`,
   }),
 
   validate: values => {
