@@ -125,7 +125,7 @@ const uploadFileVersion = async (_, { file, id }, ctx) => {
     metadata: latestFileVersion.metadata,
     sourceFile: source.name,
     sourceFileId: source.id,
-    status: true,
+    status: 'preview',
     versionName: latestFileVersion.versionName,
   }
 }

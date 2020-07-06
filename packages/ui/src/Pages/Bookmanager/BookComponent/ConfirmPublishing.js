@@ -1,3 +1,4 @@
+/* eslint-disable no-empty */
 /* eslint-disable no-param-reassign */
 /* eslint-disable react/no-danger */
 /* eslint-disable no-debugger */
@@ -6,6 +7,7 @@
 import React, { useState, useContext, useEffect } from 'react'
 import { useMutation } from '@apollo/react-hooks'
 import styled from 'styled-components'
+import cloneDeep from 'lodash/cloneDeep'
 import Modal from 'react-modal'
 import { Button } from '@pubsweet/ui'
 import { th } from '@pubsweet/ui-toolkit'
@@ -223,9 +225,41 @@ export default ({ book, bookComponents, setBookComponentStatus, ...props }) => {
                         },
                       },
                     })
+                    console.log('etst4')
 
                     publishBookComponents.forEach(updateBookComponent => {
                       const { current, previous } = updateBookComponent
+
+                      try {
+                        const data = cloneDeep(
+                          store.readQuery({
+                            query: query.GET_BOOK_COMPONENT,
+                            variables: {
+                              id: current.id,
+                            },
+                          }),
+                        )
+
+                        data.getBookComponent.files = data.getBookComponent.files.map(
+                          (file, index) => {
+                            if (index === 0) {
+                              file.isPublished = true
+                              file.status = 'published'
+                            }
+                            return file
+                          },
+                        )
+
+                        // Write our data back to the cache.
+                        store.writeQuery({
+                          data,
+                          query: query.GET_BOOK_COMPONENT,
+                          variables: {
+                            id: current.id,
+                          },
+                        })
+                      } catch (e) {}
+
                       dataUpdate.getBook.divisions = dataUpdate.getBook.divisions.map(
                         div => {
                           div.bookComponents = div.bookComponents.map(bc => {

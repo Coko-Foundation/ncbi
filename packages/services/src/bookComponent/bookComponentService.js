@@ -116,9 +116,10 @@ class BookComponentService {
     let updatedFileVersion = {}
     if (latestFileVersion) {
       updatedFileVersion = await FileVersion.query()
-        .patch({ isPublished: true })
+        .patch({ isPublished: true, status: 'published' })
         .findOne({ id: latestFileVersion.id })
         .returning('*')
+        .debug()
     }
 
     return {

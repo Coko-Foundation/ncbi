@@ -121,7 +121,7 @@ const Warning = styled.div`
 
 const FixedUploadConvertLoader = styled.div`
   position: fixed;
-  bottom: 2%;
+  bottom: 10%;
   right: 2%;
   padding: 10px;
   border: 1px solid #0b65cb;

@@ -7,7 +7,7 @@ type FileVersion {
   convertedFile: String
   created: DateTime!
   versionName: String!
-  status: Boolean
+  status: String
   abstract: String
   title: String
   metadata: MetadataBookComponent

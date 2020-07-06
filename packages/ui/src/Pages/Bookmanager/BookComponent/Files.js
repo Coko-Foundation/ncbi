@@ -6,7 +6,7 @@
 /* eslint-disable no-unused-expressions */
 /* eslint-disable react/prop-types */
 import config from 'config'
-import React, { useState } from 'react'
+import React, { useState, useContext } from 'react'
 import { Formik } from 'formik'
 import cloneDeep from 'lodash/cloneDeep'
 import { useMutation, useSubscription } from '@apollo/react-hooks'
@@ -16,6 +16,7 @@ import 'react-datepicker/dist/react-datepicker.css'
 import styled from 'styled-components'
 import { ProgressBar } from './../../../components'
 import { TableLocalData } from './../../../components/Datatable'
+import ConstantsContext from '../../../../../client/app/constantsContext'
 import query from '../graphql'
 
 const Line = styled.div`
@@ -65,6 +66,8 @@ const AccordionWraper = styled.div`
 `
 
 const Files = ({ values }) => {
+  const { s } = useContext(ConstantsContext)
+
   const columns = [
     {
       cellRenderer: () => ({ cellData, rowData }) => (
@@ -99,7 +102,9 @@ const Files = ({ values }) => {
       width: 350,
     },
     {
-      cellRenderer: () => ({ cellData }) => <>Previewing</>,
+      cellRenderer: () => ({ cellData }) => (
+        <>{s(`bookComponent.status.${cellData}`)}</>
+      ),
       dataKey: 'status',
       disableSort: true,
       width: 450,

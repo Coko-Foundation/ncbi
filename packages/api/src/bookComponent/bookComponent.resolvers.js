@@ -50,7 +50,6 @@ const getBookComponent = async (_, { id }, ctx) => {
   bookComponent = await bookComponent
     .getFileVersions()
     .orderByRaw('files.version_name::int desc')
-    .debug()
 
   return Object.assign({}, bookComponent, {
     bookComponentUsers: bookUsers,
@@ -359,7 +358,7 @@ module.exports = {
           id: bc.id,
           sourceFile: sourceFile.name,
           sourceFileId: sourceFile.id,
-          status: true,
+          status: bc.status,
           versionName: bc.versionName,
         }
       })
