@@ -43,7 +43,10 @@ const GET_BOOK_USERS = gql`
       abstract
       edition
       workflow
-      fileId
+      file {
+        id
+        name
+      }
       organisation {
         id
       }
@@ -126,7 +129,10 @@ const UPDATE_BOOK = gql`
       title
       abstract
       edition
-      fileId
+      file {
+        id
+        name
+      }
       settings {
         chapterIndependently
         completeBook

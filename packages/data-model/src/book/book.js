@@ -15,6 +15,7 @@ class Book extends BaseModel {
   static get relationMappings() {
     const { model: Organisation } = require('../organisation')
     const { model: Division } = require('../division')
+    const { model: File } = require('../file')
 
     return {
       divisions: {
@@ -24,6 +25,14 @@ class Book extends BaseModel {
         },
         modelClass: Division,
         relation: Model.HasManyRelation,
+      },
+      file: {
+        join: {
+          from: 'books.fileId',
+          to: 'files.id',
+        },
+        modelClass: File,
+        relation: Model.HasOneRelation,
       },
       organisation: {
         join: {
@@ -261,6 +270,10 @@ class Book extends BaseModel {
           "'::text,'",
         )}'::text], label)`,
       )
+  }
+
+  getFile() {
+    return this.$query().joinEager('file')
   }
 }
 

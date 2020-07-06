@@ -189,8 +189,8 @@ export default ({ book, bookComponents, setBookComponentStatus, ...props }) => {
             <Body>
               {bookComponents.length === 1 ? (
                 <>
-                  {s('confirm.publishBook')}
-                  {bookComponents[0].title.replace(/<[^>]+>/g, '')} ?
+                  {s('confirm.publishBook')}{' '}
+                  {bookComponents[0].title.replace(/<[^>]+>/g, '')}?
                 </>
               ) : (
                 <>

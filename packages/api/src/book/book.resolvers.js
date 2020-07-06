@@ -83,9 +83,11 @@ const getBook = async (_, args, ctx) => {
     })
   }
 
+  const book = await bookService.model.getFile()
+
   return Object.assign(
     {},
-    bookService.model,
+    book,
     { users },
     { teams: bookTeams.map(tm => tm.teamModel) },
   )
@@ -93,7 +95,7 @@ const getBook = async (_, args, ctx) => {
 
 const updateBook = async (_, { id, input }, ctx) => {
   const { file, ...restUpdate } = input
-  const book = await Book.query().findOne({ id })
+  let book = await Book.query().findOne({ id })
 
   let bookUpdate = Object.assign({}, restUpdate)
   if (file instanceof Promise) {
@@ -112,7 +114,7 @@ const updateBook = async (_, { id, input }, ctx) => {
     bookUpdate = Object.assign({}, bookUpdate, { fileId: savedBookCover.id })
   }
 
-  const updatedBook = await Book.query()
+  await Book.query()
     .patch(bookUpdate)
     .findOne({ id })
     .returning('*')
@@ -124,7 +126,9 @@ const updateBook = async (_, { id, input }, ctx) => {
     await File.query().deleteById(book.fileId)
   }
 
-  return updatedBook
+  book = await book.getFile()
+
+  return book
 }
 
 const deleteBook = async (_, { id }, ctx) => {

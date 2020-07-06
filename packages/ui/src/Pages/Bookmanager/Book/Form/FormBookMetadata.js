@@ -142,14 +142,19 @@ const Basic = ({
   editMode,
   values,
   validateForm,
+  file,
   ...props
 }) => {
   const { acceptedFiles, getRootProps, getInputProps } = useDropzone()
+
   const [fileList, setFileList] = useState([])
+
   const [url, setUrl] = useState(
-    values.fileId &&
-      `${config['pubsweet-client'].baseUrl}/getImage?id=${values.fileId}&category=bookCover`,
+    file
+      ? `${config['pubsweet-client'].baseUrl}/getImage?id=${values.fileId}&category=bookCover`
+      : null,
   )
+
   useEffect(() => {
     setFileList(acceptedFiles)
     const firsturl = acceptedFiles[0]
@@ -218,7 +223,8 @@ const Basic = ({
                     </ButtonsContainer>
                   </Container>
                   <Filename>
-                    {fileList && fileList[0] && fileList[0].name}
+                    {(fileList && fileList[0] && fileList[0].name) ||
+                      file?.name}
                   </Filename>
                 </ContainerColumn>
               </CoverInputWrapper>
@@ -331,7 +337,7 @@ const FormBookMetadata = withFormik({
     abstract: values.abstract || '',
     edition: values.edition || '',
     title: values.title || '',
-    fileId: values.fileId,
+    fileId: values.file?.id,
     metadata: {
       book_id: values.metadata.book_id || '',
       author: values.metadata.author || [],

@@ -101,7 +101,11 @@ export default ({ book }) => {
             Metadata: <BookTitle>{book.title}</BookTitle>
           </ModalHeader>
           <ModalBody>
-            <FormBookMetadata formikFormRef={modalRef} values={book} />
+            <FormBookMetadata
+              file={book.file}
+              formikFormRef={modalRef}
+              values={book}
+            />
           </ModalBody>
           <ModalFooter>
             <Button

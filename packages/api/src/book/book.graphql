@@ -4,7 +4,7 @@ type Book {
   updated: DateTime
   #collections: [Collections!]
   divisions: [Division]!
-  fileId: ID
+  file: File
   organisation: Organisation
   teams: [Team]
   users: UserSearchInput
