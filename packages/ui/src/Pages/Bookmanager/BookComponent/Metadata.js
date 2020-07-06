@@ -12,6 +12,7 @@ import {
   ErrorText,
   TextField as uiTextField,
   TextArea as uiTextArea,
+  Button,
 } from '@pubsweet/ui'
 import { useMutation } from '@apollo/react-hooks'
 
@@ -21,7 +22,7 @@ import { th } from '@pubsweet/ui-toolkit'
 import moment from 'moment'
 import styled from 'styled-components'
 import query from '../graphql'
-import { ActionBar, Button, Notification } from '../../../components'
+import { ActionBar, Notification } from '../../../components'
 import { AuthorsList } from '../Book/Form'
 import ConstantsContext from '../../../../../client/app/constantsContext'
 
@@ -102,8 +103,6 @@ const BookComponentMetadata = ({ values }) => {
     query.UPDATE_BOOK_COMPONENT,
   )
 
-  const bookCompId = values.id
-
   return (
     <>
       <Formik
@@ -111,7 +110,7 @@ const BookComponentMetadata = ({ values }) => {
         onSubmit={async values => {
           const saveData = await updateBookComponent({
             variables: {
-              id: bookCompId,
+              id: values.id,
               input: pick(values, ['abstract', 'metadata', 'title']),
             },
           })

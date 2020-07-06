@@ -25,15 +25,6 @@ Modal.defaultStyles.overlay.backgroundColor = 'rgba(0,0,0,0.8)'
 const Root = styled.div`
   font-family: ${th('fontInterface')};
 `
-const NewButton = styled(Button)`
-  background: grey;
-  &:hover {
-    background: grey;
-  }
-  &:focus {
-    background: grey;
-  }
-`
 
 const OutlinedButton = styled(Button)`
   color: ${th('colorPrimary')};
@@ -166,7 +157,7 @@ export default ({ book, bookComponents, setBookComponentStatus, ...props }) => {
 
   return (
     <Root>
-      <NewButton
+      <Button
         dataTestId="book-comp-publish"
         onClick={e => {
           setIsOpen(true)
@@ -176,7 +167,7 @@ export default ({ book, bookComponents, setBookComponentStatus, ...props }) => {
         {...props}
       >
         Publish
-      </NewButton>
+      </Button>
       <StyledModal isOpen={modalIsOpen}>
         <CreateModal width="90%">
           <ModalHeader hideModal={() => setIsOpen(false)}>
@@ -189,7 +180,7 @@ export default ({ book, bookComponents, setBookComponentStatus, ...props }) => {
                 <Part> {s('pages.status')}: Ready to publish </Part>
               </>
             ) : (
-              <> Publish multiple book component</>
+              <>{s('pages.publish')}</>
             )}
           </ModalHeader>
           <ModalBody>
@@ -274,6 +265,7 @@ export default ({ book, bookComponents, setBookComponentStatus, ...props }) => {
                 setIsOpen(false)
               }}
               primary
+              size="small"
             >
               {s('pages.publish')}
             </Button>

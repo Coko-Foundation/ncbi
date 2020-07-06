@@ -7,7 +7,7 @@
 import React, { useEffect, useState } from 'react'
 import styled from 'styled-components'
 import { useQuery, useMutation } from '@apollo/react-hooks'
-import { Accordion, Checkbox, IconButton as uiButton } from '@pubsweet/ui'
+import { Accordion, Checkbox, IconButton } from '@pubsweet/ui'
 
 import { th, lighten } from '@pubsweet/ui-toolkit'
 import { cloneDeep } from 'lodash'
@@ -82,18 +82,6 @@ const Row = styled.div`
   }
   /* margin-left: 10px; */
   height: ${props => props.height || '40px'};
-`
-const IconButton = styled(uiButton)`
-  background: grey;
-  &:disabled {
-    background: grey;
-  }
-  &:hover {
-    background: grey;
-  }
-  &:focus {
-    background: grey;
-  }
 `
 
 const BookManagerPage = ({
@@ -281,7 +269,6 @@ const BookManagerPage = ({
             bookComponents={selectedRows}
             data-test-id="update-book-component-status"
             disabled={!Publish}
-            primary
           />,
 
           <IconButton
