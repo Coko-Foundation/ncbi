@@ -6,6 +6,7 @@
 import React, { Component } from 'react'
 import { findDOMNode } from 'react-dom'
 import styled from 'styled-components'
+import moment from 'moment'
 import { Checkbox } from '@pubsweet/ui'
 import { DragSource, DropTarget } from 'react-dnd'
 import flow from 'lodash/flow'
@@ -114,7 +115,12 @@ class BookComponentRow extends Component {
                 {this.context.s(`bookComponent.status.${row.status}`)}
               </CenterSpan>
             </Column>
-            <Column width="200px">{row.updated}</Column>
+            <Column width="200px">
+              {moment
+                .utc(row.updated)
+                .utcOffset(moment().utcOffset())
+                .format('L LT')}
+            </Column>
           </BookComponentStyled>
         </div>,
       ),

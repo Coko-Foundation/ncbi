@@ -9,6 +9,7 @@ import config from 'config'
 import React, { useState, useContext } from 'react'
 import { Formik } from 'formik'
 import cloneDeep from 'lodash/cloneDeep'
+import moment from 'moment'
 import { useMutation, useSubscription } from '@apollo/react-hooks'
 import { Accordion, Button, Link } from '@pubsweet/ui'
 import { th, lighten } from '@pubsweet/ui-toolkit'
@@ -88,7 +89,16 @@ const Files = ({ values }) => {
       label: 'Converted ',
     },
     {
-      cellRenderer: () => ({ cellData }) => <> {cellData} by Admin</>,
+      cellRenderer: () => ({ cellData }) => (
+        <>
+          {' '}
+          {moment
+            .utc(cellData)
+            .utcOffset(moment().utcOffset())
+            .format('L LT')}{' '}
+          by Admin
+        </>
+      ),
       dataKey: 'created',
       disableSort: true,
       label: 'Uploaded ',
