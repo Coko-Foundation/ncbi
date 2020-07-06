@@ -190,7 +190,7 @@ export default ({ book, bookComponents, setBookComponentStatus, ...props }) => {
               {bookComponents.length === 1 ? (
                 <>
                   {s('confirm.publishBook')}
-                  {bookComponents[0].title.replace(/<[^>]+>/g, '')}
+                  {bookComponents[0].title.replace(/<[^>]+>/g, '')} ?
                 </>
               ) : (
                 <>
@@ -225,7 +225,6 @@ export default ({ book, bookComponents, setBookComponentStatus, ...props }) => {
                         },
                       },
                     })
-                    console.log('etst4')
 
                     publishBookComponents.forEach(updateBookComponent => {
                       const { current, previous } = updateBookComponent
