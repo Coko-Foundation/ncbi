@@ -33,10 +33,9 @@ class XmlBuilder {
     }
 
     if (content) {
-      content = this.root.ele(content).end({ prettyPrint: true })
+      content = this.root.ele(content).end()
     }
-    content = this.root.end({ prettyPrint: true })
-
+    content = this.root.end()
     return content
   }
 }
