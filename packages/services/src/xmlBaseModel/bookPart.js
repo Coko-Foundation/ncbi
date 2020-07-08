@@ -3,10 +3,6 @@ const XmlBase = require('./xmlBase')
 const Metadata = require('./metadata')
 
 class BookPart extends XmlBase {
-  get root() {
-    return 'book-part'
-  }
-
   schema() {
     return {
       metadata: {

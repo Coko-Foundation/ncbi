@@ -8,9 +8,6 @@ const Contributor = require('./contributor')
 const { parseString } = require('xml2js')
 
 class Metadata extends XmlBase {
-  get root() {
-    return 'book-part-meta'
-  }
   get OverwriteSchema() {
     return true
   }

@@ -14,12 +14,14 @@ class XmlBase {
     const path = this.path
     if (fs.existsSync(path)) {
       fs.readFile(path, (err, data) => {
-        this.xmlObject = cheerio.load(data)
+        this.xmlObject = cheerio.load(data, { xml: true })
+        this.root = this.xmlObject('*').get(0).tagName
         this.loadFromSchema()
         return this.model
       })
     } else {
       this.xmlObject = cheerio.load(path, { xml: true })
+      this.root = this.xmlObject('*').get(0).tagName
       this.loadFromSchema()
     }
     return this.model
@@ -58,11 +60,19 @@ class XmlBase {
       type: {
         path: {
           location: this.root,
-          name: `${this.root}-type`,
+          name: `book-part-type`,
           type: 'attribute',
         },
       },
     }
+  }
+
+  type(value) {
+    if (this.root === 'book-app' || this.root === 'book-part') {
+      return value
+    }
+
+    return this.root
   }
 }
 
