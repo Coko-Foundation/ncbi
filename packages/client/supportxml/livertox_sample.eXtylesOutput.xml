@@ -1,0 +1,457 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE book-part SYSTEM "BITS-book2.dtd">
+<book-part id="livertox_sample" book-part-type="chapter">
+<?word-to-xml processor="extyles"?>
+<book-part-meta>
+<title-group>
+<title>Nodular Regenerative Hyperplasia</title>
+</title-group>
+<abstract>
+<sec id="livertox_sample.Description">
+<title>Description</title>
+<p>Nodular regenerative hyperplasia (NRH) is a form of noncirrhotic portal hypertension that can be caused by chronic use of medications. NRH typically presents with the insidious or unexpected onset of signs or symptoms of portal hypertension (weakness, ascites, splenomegaly, esophageal varices) in a patient with little evidence of chronic liver disease. The diagnosis is made by liver biopsy, showing absence of significant fibrosis and presence of nodularity usually best defined by reticulin staining. On superficial review, the liver biopsy may appear normal.</p>
+</sec>
+<sec id="livertox_sample.Latency_to_Onset">
+<title>Latency to Onset</title>
+<p>The time to onset of NRH is typically long, usually 1 to 6 years, but occasionally within 6 months.</p>
+</sec>
+<sec id="livertox_sample.Symptoms">
+<title>Symptoms</title>
+<p>NRH usually presents with the insidious onset of fatigue, weight loss, abdominal distension or other signs of portal hypertension such as ascites or variceal hemorrhage.</p>
+</sec>
+<sec id="livertox_sample.Serum_Enzyme_Elevations">
+<title>Serum Enzyme Elevations</title>
+<p>Serum enzymes are usually normal or minimally elevated, although acute elevations in serum enzymes accompanied by what appears to be sinusoidal obstructive syndrome may precede the development of NRH. Jaundice is rare. The early development of NRH is manifested by an unexplained decrease in platelet count.</p>
+</sec>
+<sec id="livertox_sample.Drugs">
+<title>Drugs</title>
+<p>Typical agents that cause nodular regenerative hyperplasia include azathioprine, thioguanine, mercaptopurine, didanosine, stavudine, isoplatin, vitamin A and possibly methotrexate.</p>
+</sec>
+<sec id="livertox_sample.Etiology">
+<title>Etiology</title>
+<p>The pathogenesis and cause of nodular regenerative hyperplasia is not well defined. NRH occurs most commonly in patients with multiple, recurrent vascular and infectious complications such as in cystic fibrosis, common variable hypogammaglobulinemia, chronic granulomatous disease, and after solid organ transplantation. Drugs may contribute to these causes of NRH as well. The injury is likely vascular and may represent a small vessel vasculitis that injures the small portal veins. NRH is thus a regenerative response to vascular injury.</p>
+</sec>
+<sec id="livertox_sample.Definition">
+<title>Definition</title>
+<p>The diagnosis of drug induced NRH is usually based upon the following features. The diagnosis can certainly be considered probable without a liver biopsy if there are no other features of cirrhosis and a typically implicated drug is being used.</p>
+<p>1.Latency of more than 6 months</p>
+<p>2.Minimal or no elevations in serum ALT (&lt;120 U/L: &lt;3 times ULN) or alkaline phosphatase (&lt;345 U/L: &lt;3 times ULN)</p>
+<p>3.Clinical, radiologic or endoscopic signs of portal hypertension (ascites, splenomegaly, abdominal venous collaterals, varices, portal hypertensive gastropathy)</p>
+<p>4.Liver biopsy showing nodularity with minimal or no fibrosis.</p>
+</sec>
+</abstract>
+</book-part-meta>
+<body>
+<table-wrap id="livertox_sample.Ta" position="anchor">
+<table frame="hsides" rules="groups">
+<tbody>
+<tr>
+<td valign="middle" colspan="5" align="left" style="background-color:rgb(230,230,230)" scope="col"><bold>Document Information</bold></td>
+</tr>
+<tr>
+<td valign="bottom" align="left" scope="row">Document Type</td>
+<td valign="bottom" align="left">Label</td>
+<td valign="bottom" align="left">Created (YYYY-MM-DD)</td>
+<td valign="bottom" align="left">Updated (YYYY-MM-DD)</td>
+<td valign="bottom" align="left">Revised (YYYY-MM-DD)<?break ?>(<italic>GeneReviews</italic> Project)</td>
+</tr>
+<tr>
+<td valign="bottom" align="left" scope="row">chapter</td>
+<td valign="bottom" align="left"></td>
+<td valign="bottom" align="left"></td>
+<td valign="bottom" align="left">2017-10-16</td>
+<td valign="bottom" align="left"></td>
+</tr>
+</tbody></table></table-wrap>
+<table-wrap id="livertox_sample.Tb" position="anchor">
+<table frame="hsides" rules="groups">
+<tbody>
+<tr>
+<td valign="middle" colspan="8" align="left" style="background-color:rgb(230,230,230)" scope="col"><bold>Author Information</bold></td>
+</tr>
+<tr>
+<td valign="bottom" align="left" scope="row">Given Name(s)</td>
+<td valign="bottom" align="left">Last Name</td>
+<td valign="bottom" align="left">Suffix</td>
+<td valign="bottom" align="left">Degrees</td>
+<td valign="bottom" align="left">Affiliation</td>
+<td valign="bottom" align="left">Email</td>
+<td valign="bottom" align="left">Corr. Au. ?<?break ?>(Yes)</td>
+<td valign="bottom" align="left">Au. Footnote</td>
+</tr>
+<tr>
+<td valign="middle" align="left" scope="col"></td>
+<td valign="middle" align="left"></td>
+<td valign="middle" align="left"></td>
+<td valign="middle" align="left"></td>
+<td valign="middle" align="left"></td>
+<td valign="middle" align="left"></td>
+<td valign="middle" align="left"></td>
+<td valign="middle" align="left"></td>
+</tr>
+<tr>
+<td valign="middle" align="left" scope="col"></td>
+<td valign="middle" align="left"></td>
+<td valign="middle" align="left"></td>
+<td valign="middle" align="left"></td>
+<td valign="middle" align="left"></td>
+<td valign="middle" align="left"></td>
+<td valign="middle" align="left"></td>
+<td valign="middle" align="left"></td>
+</tr>
+<tr>
+<td valign="middle" align="left" scope="col"></td>
+<td valign="middle" align="left"></td>
+<td valign="middle" align="left"></td>
+<td valign="middle" align="left"></td>
+<td valign="middle" align="left"></td>
+<td valign="middle" align="left"></td>
+<td valign="middle" align="left"></td>
+<td valign="middle" align="left"></td>
+</tr>
+</tbody></table></table-wrap>
+<sec id="livertox_sample.Representative_Cases">
+<title>Representative Cases</title>
+<sec id="livertox_sample.Case_1_Nodular_regenerat">
+<title>Case 1. Nodular regenerative hyperplasia during azathioprine therapy for inflammatory bowel disease.</title>
+<p>[Modified from: Daniel F, Cadranel JF, Seksik P, Cazier A, Duong Van Huyen JP, Ziol M, Coutarel P, et al. Azathioprine induced nodular regenerative hyperplasia in IBD patients. Gastroenterol Clin Biol 2005; 29: 600-34]</p>
+<p>A 44 year old man with severe ulcerative colitis requiring long term corticosteroid therapy was started on azathioprine (2.5 mg/kg/day) and was found to develop liver test abnormalities six months later. Serum aminotransferase levels, alkaline phosphatase and gamma glutamyl transpeptidase (GGT) were 1.1 to 1.7 times the upper limit of normal (ULN). Serum bilirubin and prothrombin time were normal and all tests for viral hepatitis and autoimmune markers were negative. The platelet count had fallen from normal to 129,000/&#x03BC;L. Hepatic imaging using magnetic resonance and ultrasound were normal. Endoscopy did not reveal esophageal varices or portal hypertensive gastropathy. A liver biopsy, however, showed early changes of nodular regenerative hyperplasia with scant inflammation and no evidence of injury to central veins or bile ducts. During the ensuing 6 to 9 months, serum GGT levels continued to rise, and eventually azathioprine was stopped. Subsequently, GGT levels fell gradually and the platelet count stabilized in the low-normal range. The patient remained asymptomatic of liver disease, and subsequently the ulcerative colitis was adequately controlled with corticosteroids only.</p>
+<sec id="livertox_sample.Key_Points">
+<title>Key Points</title>
+<table-wrap id="livertox_sample.Tc" position="anchor">
+<table frame="hsides" rules="groups">
+<tbody>
+<tr>
+<td valign="top" align="left" scope="row"><bold>Medication:</bold></td>
+<td valign="top" align="left">Azathioprine (200 mg/day for 16 months)</td>
+</tr>
+<tr>
+<td valign="top" align="left" scope="row"><bold>Patterns:</bold><?break ?><bold>Severity:</bold></td>
+<td valign="top" align="left">Cholestatic (R=0.9)<?break ?>1+ (asymptomatic liver test abnormalities)</td>
+</tr>
+<tr>
+<td valign="top" align="left" scope="row"><bold>Latency:</bold></td>
+<td valign="top" align="left">6 months</td>
+</tr>
+<tr>
+<td valign="top" align="left" scope="row"><bold>Recovery:</bold></td>
+<td valign="top" align="left">Unclear</td>
+</tr>
+<tr>
+<td valign="top" align="left" scope="row"><bold>Other medications:</bold></td>
+<td valign="top" align="left">Prednisolone</td>
+</tr>
+</tbody></table></table-wrap>
+<table-wrap id="livertox_sample.Td" position="anchor">
+<table frame="hsides" rules="groups">
+<thead>
+<tr>
+<th valign="top" align="left" scope="col">Time After Starting</th>
+<th valign="top" align="left" scope="col">Time After Stopping</th>
+<th valign="top" align="left" scope="col">GGT (times ULN)</th>
+<th valign="top" align="left" scope="col">Platelets (1000/uL)</th>
+<th valign="top" align="left" scope="col">Other</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td valign="top" align="left" scope="row">0</td>
+<td valign="top" align="left">Pre</td>
+<td valign="top" align="left">1.0</td>
+<td valign="top" align="left">320</td>
+<td valign="top" align="left"></td>
+</tr>
+<tr>
+<td valign="top" align="left" scope="row">6 months</td>
+<td valign="top" align="left">Pre</td>
+<td valign="top" align="left">1.1</td>
+<td valign="top" align="left">129</td>
+<td valign="top" align="left"></td>
+</tr>
+<tr>
+<td valign="top" align="left" scope="row">12 months</td>
+<td valign="top" align="left">0</td>
+<td valign="top" align="left">10.2</td>
+<td valign="top" align="left">110</td>
+<td valign="top" align="left"></td>
+</tr>
+<tr>
+<td valign="top" align="left" scope="row">18 months</td>
+<td valign="top" align="left">6 months</td>
+<td valign="top" align="left">9.0</td>
+<td valign="top" align="left">145</td>
+<td valign="top" align="left"></td>
+</tr>
+<tr>
+<td valign="top" align="left" scope="row">24 months</td>
+<td valign="top" align="left">12 months</td>
+<td valign="top" align="left">7.2</td>
+<td valign="top" align="left">110</td>
+<td valign="top" align="left"></td>
+</tr>
+<tr>
+<td valign="top" align="left" scope="row">30 months</td>
+<td valign="top" align="left">18 months</td>
+<td valign="top" align="left">5.9</td>
+<td valign="top" align="left">110</td>
+<td valign="top" align="left"></td>
+</tr>
+<tr>
+<td valign="top" align="left" scope="row">36 months</td>
+<td valign="top" align="left">24 months</td>
+<td valign="top" align="left">1.5</td>
+<td valign="top" align="left">150</td>
+<td valign="top" align="left"></td>
+</tr>
+<tr>
+<td valign="top" align="left" scope="row"><bold>Normal Values</bold></td>
+<td valign="top" align="left"><bold>&lt;40</bold></td>
+<td valign="top" align="left"><bold>&lt;31</bold></td>
+<td valign="top" align="left"><bold>&gt;165</bold></td>
+<td valign="top" align="left"></td>
+</tr>
+</tbody></table></table-wrap>
+</sec>
+<sec id="livertox_sample.Comment">
+<title>Comment</title>
+<p>Nodular regenerative hyperplasia can arise fairly rapidly during long term therapy with thiopurines such as azathioprine. The condition is largely asymptomatic, but clues to its presence include minimal liver test abnormalities (particularly GGT) and a fall in platelet count. Imaging usually demonstrates enlargement of the spleen and mild abnormalities in the appearance of the liver. With progression of nodular transformation, portal hypertension can arise and distinct hepatic decompensation can occur as a complication of incurrent infections, variceal hemorrhage or renal failure.</p>
+</sec>
+</sec>
+<sec id="livertox_sample.Case_2_Nodular_regenerat">
+<title>Case 2. Nodular regenerative hyperplasia due to oxaliplatin.</title>
+<p>[DILIN Case 109-0028]</p>
+<p>A 69 year old woman with colorectal cancer developed fatigue and weakness after 20 weeks of oxaliplatin and 5 fluorouracil therapy, given as weekly intravenous infusions. She subsequently developed anorexia, leg swelling, dark urine and jaundice. She had no history of liver disease and did not drink alcohol or have risk factors for viral hepatitis. Her only other medication was folinic acid and she denied taking over the counter medications, herbals or nutritional supplements. On examination, she was jaundiced and had evidence of ascites and peripheral edema. Laboratory testing showed serum bilirubin 0f 2.1 mg/dL, ALT 80 U/L, AST 121 U/L and alkaline phosphatase 299 U/L, which were increased from previous values taken during clinical monitoring of the cancer chemotherapy (Table). Despite stopping chemotherapy, her liver tests continued to worsen, serum bilirubin rising to 3.6 mg/dL and INR to 1.47. Tests for acute hepatitis A, B and C were negative. Abdominal ultrasound showed a heterogeneous liver echotexture and magnetic resonance imaging showed gallstones, a heterogeneous liver and ascites, but no evidence of metastatic disease. A liver biopsy showed venous outflow obstruction. In follow up, her symptoms gradually resolved and liver tests fell into the normal or near-normal range but six months later, an abdominal MRI showed evidence of esophageal varices.</p>
+<sec id="livertox_sample.Key_Points_1">
+<title>Key Points</title>
+<table-wrap id="livertox_sample.Te" position="anchor">
+<table frame="hsides" rules="groups">
+<tbody>
+<tr>
+<td valign="top" align="left" scope="row"><bold>Medication:</bold></td>
+<td valign="top" align="left">Oxaliplatin</td>
+</tr>
+<tr>
+<td valign="top" align="left" scope="row"><bold>Patterns:</bold><?break ?><bold>Severity:</bold></td>
+<td valign="top" align="left">Minimal serum enzyme elevations, presentation with ascites<?break ?>4+ (jaundice and ascites)</td>
+</tr>
+<tr>
+<td valign="top" align="left" scope="row"><bold>Latency:</bold></td>
+<td valign="top" align="left">5 months</td>
+</tr>
+<tr>
+<td valign="top" align="left" scope="row"><bold>Recovery:</bold></td>
+<td valign="top" align="left">3 months, but residual portal hypertension</td>
+</tr>
+<tr>
+<td valign="top" align="left" scope="row"><bold>Other medications:</bold></td>
+<td valign="top" align="left">5-fluorouracil, folinic acid</td>
+</tr>
+<tr>
+<td valign="top" align="left" scope="col"></td>
+<td valign="top" align="left"></td>
+</tr>
+</tbody></table>
+<table frame="hsides" rules="groups">
+<thead>
+<tr>
+<th valign="top" align="left" scope="col">Time After Starting</th>
+<th valign="top" align="left" scope="col">Time After Stopping</th>
+<th valign="top" align="left" scope="col">ALT<?break ?>(U/L)</th>
+<th valign="top" align="left" scope="col">Alk P<?break ?>(U/L)</th>
+<th valign="top" align="left" scope="col">Bilirubin<?break ?>(mg/dL)</th>
+<th valign="top" align="left" scope="col">Other</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td valign="top" align="left" scope="row">0</td>
+<td valign="top" align="left"></td>
+<td colspan="4" valign="top" align="left">Start of once weekly infusions of oxaliplatin and 5-fluorouracil</td>
+</tr>
+<tr>
+<td valign="top" align="left" scope="row">4 weeks</td>
+<td valign="top" align="left"></td>
+<td valign="top" align="left">33</td>
+<td valign="top" align="left">168</td>
+<td valign="top" align="left">0.3</td>
+<td valign="top" align="left"></td>
+</tr>
+<tr>
+<td valign="top" align="left" scope="row">8 weeks</td>
+<td valign="top" align="left"></td>
+<td valign="top" align="left">36</td>
+<td valign="top" align="left">98</td>
+<td valign="top" align="left">0.5</td>
+<td valign="top" align="left"></td>
+</tr>
+<tr>
+<td valign="top" align="left" scope="row">12 weeks</td>
+<td valign="top" align="left"></td>
+<td valign="top" align="left">31</td>
+<td valign="top" align="left">164</td>
+<td valign="top" align="left">0.6</td>
+<td valign="top" align="left"></td>
+</tr>
+<tr>
+<td valign="top" align="left" scope="row">16 weeks</td>
+<td valign="top" align="left"></td>
+<td valign="top" align="left">35</td>
+<td valign="top" align="left">233</td>
+<td valign="top" align="left">1.2</td>
+<td valign="top" align="left"></td>
+</tr>
+<tr>
+<td valign="top" align="left" scope="row">20 weeks</td>
+<td valign="top" align="left">0</td>
+<td valign="top" align="left">80</td>
+<td valign="top" align="left">299</td>
+<td valign="top" align="left">2.1</td>
+<td valign="top" align="left">Fatigue and anorexia</td>
+</tr>
+<tr>
+<td valign="top" align="left" scope="row"></td>
+<td valign="top" align="left">2 weeks</td>
+<td valign="top" align="left">89</td>
+<td valign="top" align="left">294</td>
+<td valign="top" align="left">3.2</td>
+<td valign="top" align="left">Dark urine and jaundice</td>
+</tr>
+<tr>
+<td valign="top" align="left" scope="row"></td>
+<td valign="top" align="left">3 weeks</td>
+<td valign="top" align="left">125</td>
+<td valign="top" align="left">288</td>
+<td valign="top" align="left">3.0</td>
+<td valign="top" align="left">Liver biopsy</td>
+</tr>
+<tr>
+<td valign="top" align="left" scope="row">6 months</td>
+<td valign="top" align="left">4 weeks</td>
+<td valign="top" align="left">155</td>
+<td valign="top" align="left">268</td>
+<td valign="top" align="left">3.5</td>
+<td valign="top" align="left"></td>
+</tr>
+<tr>
+<td valign="top" align="left" scope="row"></td>
+<td valign="top" align="left">5 weeks</td>
+<td valign="top" align="left">110</td>
+<td valign="top" align="left">256</td>
+<td valign="top" align="left">3.6</td>
+<td valign="top" align="left"></td>
+</tr>
+<tr>
+<td valign="top" align="left" scope="row"></td>
+<td valign="top" align="left">6 weeks</td>
+<td valign="top" align="left">106</td>
+<td valign="top" align="left">232</td>
+<td valign="top" align="left">3.4</td>
+<td valign="top" align="left"></td>
+</tr>
+<tr>
+<td valign="top" align="left" scope="row"></td>
+<td valign="top" align="left">8 weeks</td>
+<td valign="top" align="left">60</td>
+<td valign="top" align="left">224</td>
+<td valign="top" align="left">2.2</td>
+<td valign="top" align="left"></td>
+</tr>
+<tr>
+<td valign="top" align="left" scope="row"></td>
+<td valign="top" align="left">12 weeks</td>
+<td valign="top" align="left">35</td>
+<td valign="top" align="left">201</td>
+<td valign="top" align="left">0.9</td>
+<td valign="top" align="left"></td>
+</tr>
+<tr>
+<td valign="top" align="left" scope="row"></td>
+<td valign="top" align="left">16 weeks</td>
+<td valign="top" align="left">34</td>
+<td valign="top" align="left">57</td>
+<td valign="top" align="left">0.8</td>
+<td valign="top" align="left"></td>
+</tr>
+<tr>
+<td valign="top" align="left" scope="row"></td>
+<td valign="top" align="left">20 weeks</td>
+<td valign="top" align="left">26</td>
+<td valign="top" align="left">142</td>
+<td valign="top" align="left">0.5</td>
+<td valign="top" align="left">MRI: Esophageal varices</td>
+</tr>
+<tr>
+<td valign="top" align="left" scope="row">1 year</td>
+<td valign="top" align="left">24 weeks</td>
+<td valign="top" align="left">21</td>
+<td valign="top" align="left">132</td>
+<td valign="top" align="left">0.8</td>
+<td valign="top" align="left"></td>
+</tr>
+<tr>
+<td valign="top" align="left" scope="row"></td>
+<td valign="top" align="left">30 weeks</td>
+<td valign="top" align="left">21</td>
+<td valign="top" align="left">115</td>
+<td valign="top" align="left">1.0</td>
+<td valign="top" align="left"></td>
+</tr>
+<tr>
+<td valign="top" align="left" scope="row"></td>
+<td valign="top" align="left">40 weeks</td>
+<td valign="top" align="left">24</td>
+<td valign="top" align="left">124</td>
+<td valign="top" align="left">0.9</td>
+<td valign="top" align="left"></td>
+</tr>
+<tr>
+<td colspan="2" valign="top" align="left" scope="row"><bold>Normal Values</bold></td>
+<td valign="top" align="left"><bold>&lt;31</bold></td>
+<td valign="top" align="left"><bold>&lt;120</bold></td>
+<td valign="top" align="left"><bold>&lt;1.2</bold></td>
+<td valign="top" align="left"></td>
+</tr>
+</tbody></table></table-wrap>
+</sec>
+<sec id="livertox_sample.Comment_1">
+<title>Comment</title>
+<p>Cyclic chemotherapy with oxaliplatin has been associated with development of venous flow obstruction and evidence of portal hypertension within 6 to 12 months of starting. The histology actually demonstrates nodular regenerative hyperplasia and the clinical presentation is dominated by signs and symptoms of portal hypertension. Serum enzymes are only modestly elevated and, by themselves, would be little matter of concern. The presence of jaundice, symptoms of fatigue and fluid overload with ascites and edema, however, indicates that the injury is potentially severe.</p>
+</sec>
+</sec>
+</sec>
+<sec id="livertox_sample.Histologic_Images">
+<title>Histologic Images</title>
+<p>Photomicrographs by David E. Kleiner, MD, PhD, Laboratory of Pathology, National Cancer Institute</p>
+<p>(<inline-supplementary-material xmlns:xlink="http://www.w3.org/1999/xlink" xlink:title="media" xlink:href="media1.pdf" content-type="local-data">See high resolution images</inline-supplementary-material>)</p>
+<fig id="livertox_sample.Fa" position="anchor" fig-type="figure"><caption><p>Oxaliplatin Injury: There is sinusoidal dilation present (arrows). There is no inflammatory infiltrate and no areas of necrosis.</p></caption>
+<graphic xlink:href="livertox_sample-Image001.jpg"><?metadata size="width:7955px;height:5934px"?></graphic>
+</fig><fig id="livertox_sample.Fb" position="anchor" fig-type="figure"><caption><p>Oxaliplatin Injury: In the areas showing sinusoidal dilation the sinuses are congested and the hepatocyte plates are narrowed. Note that in this preparation, the red blood cells are pale pink rather than bright red. The cells containing brown pigment are macrophages loaded with iron.</p></caption>
+<graphic xlink:href="livertox_sample-Image002.jpg"><?metadata size="width:7943px;height:5934px"?></graphic>
+</fig><fig id="livertox_sample.Fc" position="anchor" fig-type="figure"><caption><p>Oxaliplatin Injury: The Masson trichrome stain shows delicate perisinusoidal fibrosis (blue stain), particularly in the areas of sinusoidal dilation. In the center of the photo there is a blue stained scar that probably represents a scarred and occluded vein (V)</p></caption>
+<graphic xlink:href="livertox_sample-Image003.jpg"><?metadata size="width:7943px;height:5923px"?></graphic>
+</fig><fig id="livertox_sample.Fd" position="anchor" fig-type="figure"><caption><p>Oxaliplatin Injury: A reticulin stain highlights the sinusoidal architecture of the liver. Normally the liver cell plates (lined by dark&#x2010;staining reticulin fibers), should be of equal width&#x2014;1 hepatocyte wide. In this photo there is a nodule in the center of the field in which the plates in the center of the nodule are wide and the plates at the edge are narrowed (arrows). This change, in the absence of significant fibrosis, is indicative of nodular regenerative hyperplasia.</p></caption>
+<graphic xlink:href="livertox_sample-Image004.jpg"><?metadata size="width:7955px;height:5957px"?></graphic>
+</fig><fig id="livertox_sample.Fe" position="anchor" fig-type="figure"><caption><p>Oxaliplatin Injury: The liver cell plates in the center of the nodule are more than one hepatocyte wide.</p></caption>
+<graphic xlink:href="livertox_sample-Image005.jpg"><?metadata size="width:7943px;height:5923px"?></graphic>
+</fig><fig id="livertox_sample.Ff" position="anchor" fig-type="figure"><caption><p>Oxaliplatin Injury: The liver cell plates at the edge of the nodule are one hepatocyte wide, but the hepatocytes are narrower than normal.</p></caption>
+<graphic xlink:href="livertox_sample-Image006.jpg"><?metadata size="width:7955px;height:5934px"?></graphic>
+</fig>
+</sec>
+<sec id="livertox_sample.Selected_References">
+<title>Selected References</title>
+<ref-list>
+<ref id="livertox_sample.REF.1"><label>1</label><mixed-citation publication-type="other">Buffet C, Cantarovitch M, Pelletier G, Fabre M, Martin E, Charpentier B, Etienne JP, et al. Three cases of nodular regenerative hyperplasia of the liver following renal transplantation. Nephrol Dial Transplant 1988; 3: 327-30. [Three men, ages 22, 29 and 50 years, developed nodular regenerative hyperplasia with hepato-splenomegaly 24-30 months after renal transplant and while receiving azathioprine; two had peliosis and one sinusoidal obstruction syndrome; minimal liver test abnormalities in two; jaundice in the third who had a fatal outcome [initial bilirubin 5.8 mg/dL, AST 35 U/L, Alk P 80 U/L]].</mixed-citation></ref><!-- Q1 Reference 1 "Buffet, Cantarovitch, Pelletier, Fabre, Martin, Charpentier, Etienne, et al., 1988" is not cited in the text. Please add an in-text citation or delete the reference. -->
+<ref id="livertox_sample.REF.2"><label>2</label><element-citation publication-type="journal"><person-group><name><surname>Snover</surname><given-names>DC</given-names></name><name><surname>Weisdorf</surname><given-names>S</given-names></name><name><surname>Bloomer</surname><given-names>J</given-names></name><name><surname>McGlave</surname><given-names>P</given-names></name><name><surname>Weisdorf</surname><given-names>D</given-names></name></person-group><article-title>Nodular regenerative hyperplasia of the liver following bone marrow transplantation.</article-title><source>Hepatology</source><year>1989</year><volume>9</volume><fpage>443</fpage><lpage>8</lpage><comment>[Retrospective review of liver histology from 101 patients after bone marrow transplantation found veno-occlusive disease in 9% vs nodular regeneration in 23%, which were often clinically indistinguishable]</comment><pub-id pub-id-type="pmid">2646196</pub-id></element-citation></ref><!-- Q2 Reference 2 "Snover, Weisdorf, Bloomer, McGlave, Weisdorf, 1989" is not cited in the text. Please add an in-text citation or delete the reference. -->
+<ref id="livertox_sample.REF.3"><label>3</label><mixed-citation publication-type="other">Vassal G, Hartmann O, Benhamou E. Busulfan and veno-occlusive disease of the liver. Ann Intern Med 1990; 112: 881. [Among 403 children receiving busulfan for bone marrow transplantation, 28 [7%] developed veno-occlusive disease and 3 died; occurrence associated with higher doses].</mixed-citation></ref><!-- Q3 Reference 3 "Vassal, Hartmann, Benhamou, 1990" is not cited in the text. Please add an in-text citation or delete the reference. -->
+<ref id="livertox_sample.REF.4"><label>4</label><element-citation publication-type="journal"><person-group><name><surname>Shepherd</surname><given-names>P</given-names></name><name><surname>Harrison</surname><given-names>DJ</given-names></name></person-group><article-title>Idiopathic portal hypertension associated with cytotoxic drugs.</article-title><source>J Clin Pathol</source><year>1990</year><volume>43</volume><fpage>206</fpage><lpage>10</lpage><comment>[4 cases of portal hypertension developing in patients on thioguanine and busulfan for leukemia or chlorambucil for Hodgkin's disease after 21-70 months, often with variable elevations in alkaline phosphatase]</comment><pub-id pub-id-type="pmid">2332518</pub-id></element-citation></ref><!-- Q4 Reference 4 "Shepherd, Harrison, 1990" is not cited in the text. Please add an in-text citation or delete the reference. -->
+<ref id="livertox_sample.REF.5"><label>5</label><mixed-citation publication-type="other">Shepherd PC, Fooks J, Gray R, Allan NC. Thioguanine used in maintenance therapy of chronic myeloid leukaemia causes non-cirrhotic portal hypertension. Results from MRC CML. II. Trial comparing busulphan with busulphan and thioguanine. Br J Haematol 1991; 79: 185-92. [Among 674 patients with chronic leukemia, 18 of 337 treated with busulphan and thioguanine developed portal hypertension after 1 to 8 years [median 2 years] compared to none of 338 given busulphan alone, whereas liver test abnormalities [~50%] and jaundice [~3%] occurred in similar proportions of both groups].</mixed-citation></ref><!-- Q5 Reference 5 "Shepherd, Fooks, Gray, Allan, 1991" is not cited in the text. Please add an in-text citation or delete the reference. -->
+<ref id="livertox_sample.REF.6"><label>6</label><element-citation publication-type="journal"><person-group><name><surname>Daniel</surname><given-names>F</given-names></name><name><surname>Cadranel</surname><given-names>JF</given-names></name><name><surname>Seksik</surname><given-names>P</given-names></name><name><surname>Cazier</surname><given-names>A</given-names></name><name><surname>Duong Van Huyen</surname><given-names>JP</given-names></name><name><surname>Ziol</surname><given-names>M</given-names></name><name><surname>Coutarel</surname><given-names>P</given-names></name><etal/></person-group><article-title>Azathioprine induced nodular regenerative hyperplasia in IBD patients.</article-title><source>Gastroenterol Clin Biol</source><year>2005</year><volume>29</volume><fpage>600</fpage><lpage>34</lpage><comment>[Four men, ages 26 to 46 years, with inflammatory bowel disease developed nodular regenerative hyperplasia 6-12 months after starting azathioprine, presenting with liver test abnormalities and decrease in platelet counts, improving with stopping including slight increase in platelet count: Case 1]</comment><pub-id pub-id-type="pmid">15980758</pub-id></element-citation></ref><!-- Q6 Reference 6 "Daniel, Cadranel, Seksik, Cazier, Duong Van Huyen, Ziol, Coutarel, et al., 2005" is not cited in the text. Please add an in-text citation or delete the reference. --><!-- Q7 Medline reports the last page should be "603" not "34" in reference 6 "Daniel, Cadranel, Seksik, Cazier, Duong Van Huyen, Ziol, Coutarel, et al., 2005". -->
+<ref id="livertox_sample.REF.7"><label>7</label><element-citation publication-type="journal"><person-group><name><surname>Reshamwala</surname><given-names>PA</given-names></name><name><surname>Kleiner</surname><given-names>DE</given-names></name><name><surname>Heller</surname><given-names>T</given-names></name></person-group><article-title>Nodular regenerative hyperplasia: not all nodules are created equal.</article-title><source>Hepatology</source><year>2006</year><volume>44</volume><fpage>7</fpage><lpage>14</lpage><comment>[Review of the definition, pathology, clinical features, diagnosis, natural history, treatment and etiology of nodular regenerative hyperplasia]</comment><pub-id pub-id-type="pmid">16799965</pub-id></element-citation></ref><!-- Q8 Reference 7 "Reshamwala, Kleiner, Heller, 2006" is not cited in the text. Please add an in-text citation or delete the reference. -->
+<ref id="livertox_sample.REF.8"><label>8</label><mixed-citation publication-type="other">Mallet V, Blanchard P, Verkarre V, Vallet-Pichard A, Fontaine H, Lascoux-Combe C, Pol S. Nodular regenerative hyperplasia is a new cause of chronic liver disease in HIV-infected patients. AIDS 2007; 21: 187-92. [Among 8 patients with HIV infection referred for evaluation of liver disease of unknown cause, all had nodular regenerative hyperplasia and had received didanosine [and many received stavudine or zidovudine] for 1 to 2 years [bilirubin 0.2-2.0 mg/dL, ALT 0.4-2.0 times ULN, Alk P 0.9-19.1 times ULN, platelets 71-149,000/.L], all had varices and 5 had ascites].</mixed-citation></ref><!-- Q9 Reference 8 "Mallet, Blanchard, Verkarre, Vallet-Pichard, Fontaine, Lascoux-Combe, Pol, 2007" is not cited in the text. Please add an in-text citation or delete the reference. -->
+<ref id="livertox_sample.REF.9"><label>9</label><mixed-citation publication-type="other">Slade JH, Alattar ML, Fogelman DR, Overman MJ, Agarwal A, Maru DM, Coulson RL, et al. Portal hypertension associated with oxaliplatin administration: clinical manifestations of hepatic sinusoidal injury. Clin Colorectal Cancer 2009; 8: 225-30. [Six patients developed noncirrhotic portal hypertension after 6 to 12 cycles of oxaliplatin and 5-FU chemotherapy [6-15 months] for metastatic colorectal cancer, including 3 men, 3 women, ages 37 to 69 years, all of whom developed thrombocytopenia [53-128,000/&#x00B5;L], splenomegaly and varices, 2 wth variceal hemorrhage and 2 with ascites].</mixed-citation></ref><!-- Q10 Reference 9 "Slade, Alattar, Fogelman, Overman, Agarwal, Maru, Coulson, et al., 2009" is not cited in the text. Please add an in-text citation or delete the reference. -->
+<ref id="livertox_sample.REF.10"><label>10</label><element-citation publication-type="journal"><person-group><name><surname>Dinh</surname><given-names>MH</given-names></name><name><surname>Stosor</surname><given-names>V</given-names></name><name><surname>Rao</surname><given-names>SM</given-names></name><name><surname>Miller</surname><given-names>FH</given-names></name><name><surname>Green</surname><given-names>RM</given-names></name></person-group><article-title>Cryptogenic liver disease in HIV-seropositive men.</article-title><source>HIV Med</source><year>2009</year><volume>10</volume><fpage>447</fpage><lpage>53</lpage><comment>[Among 9 patients with HIV infection referred for evaluation of liver disease of unknown cause, 3 had nodular regenerative hyperplasia and several others had portal hypertension without cirrhosis; no mention of antiretroviral regimens]</comment><pub-id pub-id-type="pmid">19459992</pub-id></element-citation></ref><!-- Q11 Reference 10 "Dinh, Stosor, Rao, Miller, Green, 2009" is not cited in the text. Please add an in-text citation or delete the reference. -->
+<ref id="livertox_sample.REF.11"><label>11</label><element-citation publication-type="journal"><person-group><name><surname>Hartleb</surname><given-names>M</given-names></name><name><surname>Gutkowski</surname><given-names>K</given-names></name><name><surname>Milkiewicz</surname><given-names>P.</given-names></name></person-group><article-title>Nodular regenerative hyperplasia: evolving concepts on underdiagnosed cause of portal hypertension.</article-title><source>World J Gastroenterol</source><year>2011</year><volume>17</volume><fpage>1400</fpage><lpage>9</lpage><comment>[Review of etiology, course and management of nodular regenerative hyperplasia; mentions its association with azathioprine, mercaptopurine, thioguanine, oxaliplatin and antiretroviral agents]</comment><pub-id pub-id-type="pmid">21472097</pub-id></element-citation></ref><!-- Q12 Reference 11 "Hartleb, Gutkowski, Milkiewicz, 2011" is not cited in the text. Please add an in-text citation or delete the reference. -->
+</ref-list>
+</sec>
+</body>
+</book-part>

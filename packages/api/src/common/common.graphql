@@ -39,8 +39,6 @@ input OperatorInput {
   beginsWith: String
 }
 
-scalar DateTime
-
 enum Actions {
   DELETE
   UPDATE

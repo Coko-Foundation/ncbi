@@ -168,8 +168,8 @@ const BookComponentPage = props => {
             <Status color={color}>{statusName}</Status>
             <BookComponentTabs
               book={bookObject}
-              bookComponent={bookComponent && bookComponent.getBookComponent}
-              values={bookComponent && bookComponent.getBookComponent}
+              bookComponent={bookComponent?.getBookComponent}
+              values={bookComponent?.getBookComponent}
             />
           </>
         ) : null}

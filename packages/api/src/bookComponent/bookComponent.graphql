@@ -8,11 +8,11 @@ type BookComponent {
   versionName: String
   divisionId: ID!
   status: String!
-  isPublished: Int
+  publishedDate: DateTime
   componentType: String!
   metadata: MetadataBookComponent
-  bookComponentId: ID!
-  files: [FileVersion]
+  bookComponentVersionId: ID!
+  fileVersions: [BookComponentVersion]
   users: [AvailableUser]
   bookComponentUsers: UserSearchInput
 }

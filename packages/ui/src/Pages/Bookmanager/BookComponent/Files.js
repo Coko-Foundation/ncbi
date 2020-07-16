@@ -5,19 +5,20 @@
 /* eslint-disable jsx-a11y/label-has-for */
 /* eslint-disable no-unused-expressions */
 /* eslint-disable react/prop-types */
-import config from 'config'
-import React, { useState, useContext } from 'react'
-import { Formik } from 'formik'
+import React from 'react'
 import cloneDeep from 'lodash/cloneDeep'
-import moment from 'moment'
-import { useMutation, useSubscription } from '@apollo/react-hooks'
-import { Accordion, Button, Link } from '@pubsweet/ui'
+import pick from 'lodash/pick'
+
+import { useMutation } from '@apollo/react-hooks'
+import { Accordion, Button } from '@pubsweet/ui'
 import { th, lighten } from '@pubsweet/ui-toolkit'
 import 'react-datepicker/dist/react-datepicker.css'
 import styled from 'styled-components'
+import SourceConvertedFiles from './bookComponentFiles/sourceConvertedFiles'
+import SupportFiles from './bookComponentFiles/supportFiles'
+import ImageFiles from './bookComponentFiles/imageFiles'
 import { ProgressBar } from './../../../components'
-import { TableLocalData } from './../../../components/Datatable'
-import ConstantsContext from '../../../../../client/app/constantsContext'
+import useUploadFile from './../../../common/useUploadFile'
 import query from '../graphql'
 
 const Line = styled.div`
@@ -30,9 +31,23 @@ const FileUpload = styled.span`
   border: 1px solid #eee;
   padding: calc(${th('gridUnit')}*2);
 `
-const StyledTableLocalData = styled(TableLocalData)`
-  .ReactVirtualized__Table__rowColumn {
-    color: #eee !important;
+
+const NewButton = styled(Button)`
+  color: ${th('colorPrimary')};
+  border: ${th('borderWidth')} ${th('borderStyle')} ${th('colorPrimary')};
+  border-radius: ${th('borderRadius')};
+
+  background: white;
+  margin: 0;
+  padding-top: 0;
+  padding-bottom: 0;
+  height: 35px;
+
+  &:hover {
+    background: transparent;
+  }
+  &:focus {
+    background: transparent;
   }
 `
 
@@ -56,7 +71,6 @@ const OutlineButton = styled(Button)`
 `
 
 const Wraper = styled.div`
-  display: flex;
   flex-direction: column;
   padding: ${th('gridUnit')};
   margin-left: ${th('gridUnit')};
@@ -67,67 +81,16 @@ const AccordionWraper = styled.div`
 `
 
 const Files = ({ values }) => {
-  const { s } = useContext(ConstantsContext)
-
-  const columns = [
-    {
-      cellRenderer: () => ({ cellData, rowData }) => (
-        <Link download href="#">
-          {cellData}
-        </Link>
-      ),
-      dataKey: 'sourceFile',
-      disableSort: true,
-      label: 'Source ',
-    },
-    {
-      cellRenderer: () => ({ cellData, rowData }) => (
-        <Link download>{cellData}</Link>
-      ),
-      dataKey: 'convertedFile',
-      disableSort: true,
-      label: 'Converted ',
-    },
-    {
-      cellRenderer: () => ({ cellData }) => (
-        <>
-          {' '}
-          {moment
-            .utc(cellData)
-            .utcOffset(moment().utcOffset())
-            .format('L LT')}{' '}
-          by Admin
-        </>
-      ),
-      dataKey: 'created',
-      disableSort: true,
-      label: 'Uploaded ',
-    },
-
-    {
-      cellRenderer: () => ({ cellData }) => <>V{cellData}</>,
-      dataKey: 'versionName',
-      disableSort: true,
-      label: 'File Version',
-      width: 350,
-    },
-    {
-      cellRenderer: () => ({ cellData }) => (
-        <>{s(`bookComponent.status.${cellData}`)}</>
-      ),
-      dataKey: 'status',
-      disableSort: true,
-      width: 450,
-      label: 'Status',
-    },
-  ]
-  const inputReference = React.createRef()
-  const [fileVersion, setFileVersion] = useState({})
   const [uploadBookComponentVersion] = useMutation(query.UPLOAD_FILE_VERSION)
-  const { data } = useSubscription(query.UPLOAD_PROGRESS)
-  const fileUploadAction = () => {
-    inputReference.current.click()
-  }
+
+  const {
+    dispatch,
+    getInputProps,
+    getRootProps,
+    fileList: [fileVersion],
+    currentFile: currentStatus,
+  } = useUploadFile()
+
   const saveFileVersion = () => {
     uploadBookComponentVersion({
       update: (store, { data: { uploadFileVersion } }) => {
@@ -137,13 +100,18 @@ const Files = ({ values }) => {
           store.readQuery({
             query: query.GET_BOOK_COMPONENT,
             variables: {
-              id: values.id,
+              id: values.bookComponentVersionId,
             },
           }),
         )
 
-        data.getBookComponent.files = [uploadFileVersion].concat(
-          data.getBookComponent.files,
+        data.getBookComponent = Object.assign(
+          data.getBookComponent,
+          pick(uploadFileVersion, ['title', 'metadata', 'abstract']),
+        )
+
+        data.getBookComponent.fileVersions = [uploadFileVersion].concat(
+          data.getBookComponent.fileVersions,
         )
         // Write our data back to the cache.
         store.writeQuery({
@@ -153,152 +121,137 @@ const Files = ({ values }) => {
             id: values.id,
           },
         })
-        setFileVersion({})
+        dispatch({
+          type: 'reset',
+        })
         // update Book Component
-        const dataUpdate = store.readQuery({
-          query: query.GET_BOOK_USERS,
-          variables: {
-            id: values.bookId,
-            input: {
-              skip: 0,
-              sort: { direction: 'asc', field: ['username'] },
-              take: 10,
-            },
-          },
-        })
+        // const dataUpdate = store.readQuery({
+        //   query: query.GET_BOOK_USERS,
+        //   variables: {
+        //     id: values.bookId,
+        //     input: {
+        //       skip: 0,
+        //       sort: { direction: 'asc', field: ['username'] },
+        //       take: 10,
+        //     },
+        //   },
+        // })
 
-        dataUpdate.getBook.divisions = dataUpdate.getBook.divisions.map(div => {
-          div.bookComponents = div.bookComponents.map(bc => {
-            if (bc.id === uploadFileVersion.bookComponentId) {
-              bc = Object.assign(
-                {},
-                { ...bc },
-                {
-                  title: uploadFileVersion.title,
-                  abstract: uploadFileVersion.abstract,
-                  metadata: uploadFileVersion.metadata,
-                },
-              )
-            }
-            return bc
-          })
-          return div
-        })
+        // dataUpdate.getBook.divisions = dataUpdate.getBook.divisions.map(div => {
+        //   div.bookComponents = div.bookComponents.map(bc => {
+        //     if (bc.id === uploadFileVersion.bookComponentId) {
+        //       bc = Object.assign(
+        //         {},
+        //         { ...bc },
+        //         {
+        //           title: uploadFileVersion.title,
+        //           abstract: uploadFileVersion.abstract,
+        //           metadata: uploadFileVersion.metadata,
+        //         },
+        //       )
+        //     }
+        //     return bc
+        //   })
+        //   return div
+        // })
 
-        const updatedBook = Object.assign({}, dataUpdate.getBook)
-        store.writeQuery({
-          data: {
-            getBook: updatedBook,
-          },
-          query: query.GET_BOOK_USERS,
-          variables: {
-            id: values.bookId,
-            input: {
-              skip: 0,
-              sort: { direction: 'asc', field: ['username'] },
-              take: 10,
-            },
-          },
-        })
+        // const updatedBook = Object.assign({}, dataUpdate.getBook)
+        // store.writeQuery({
+        //   data: {
+        //     getBook: updatedBook,
+        //   },
+        //   query: query.GET_BOOK_USERS,
+        //   variables: {
+        //     id: values.bookId,
+        //     input: {
+        //       skip: 0,
+        //       sort: { direction: 'asc', field: ['username'] },
+        //       take: 10,
+        //     },
+        //   },
+        // })
       },
       variables: {
         file: Object.assign({
           fileSize: fileVersion.size,
           data: fileVersion,
         }),
-        id: values.id,
+        id: values.bookComponentVersionId,
       },
     })
   }
-  const currentStatus = !data ? false : data.uploadConvertFileProgress
 
-  const fileUploadInputChange = e => {
-    setFileVersion(
-      Object.assign(e.target.files[0], {
-        progress: 0,
-        percentage: 0,
-        status: null,
-      }),
-    )
-    Object.assign(currentStatus, { percentage: 0, progress: 0 })
-  }
+  let disableUploadButton = values.publishedDate
+  disableUploadButton =
+    disableUploadButton ||
+    (fileVersion?.name &&
+      fileVersion?.name !== values?.fileVersions[0].sourceFile.name)
+
   return (
     <Wraper>
       <Accordion label="Book Component" startExpanded>
         <AccordionWraper>
-          <Formik initialValues={values}>
-            {props => (
-              <>
-                <Button onClick={fileUploadAction} primary size="small">
-                  Upload file version
-                </Button>
-                {fileVersion && fileVersion.name && (
-                  <FileUpload>
-                    {currentStatus.percentage ? (
-                      <ProgressBar
-                        circleOneStroke="#d9edfe"
-                        circleTwoStroke="#0B65CB"
-                        progress={fileVersion.percentage}
-                        size={30}
-                        strokeWidth={8}
-                      />
-                    ) : null}
-
-                    {fileVersion.name}
-                    <OutlineButton onClick={() => saveFileVersion()} primary>
-                      Save
-                    </OutlineButton>
-                    <OutlineButton
-                      onClick={() => {
-                        setFileVersion({})
-                        Object.assign(currentStatus, {
-                          percentage: 0,
-                          progress: 0,
-                        })
-                      }}
-                      primary
-                    >
-                      Remove
-                    </OutlineButton>
-                  </FileUpload>
-                )}
-                <input
-                  accept=".doc,.docx,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
-                  key={fileVersion.name}
-                  onChange={fileUploadInputChange}
-                  ref={inputReference}
-                  style={{ opacity: 0 }}
-                  type="file"
+          <span
+            {...getRootProps({
+              className: 'dropzone',
+              accept:
+                '.doc,.docx,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+              multiple: false,
+            })}
+          >
+            <input {...getInputProps({ multiple: false })} />
+            <NewButton disabled={disableUploadButton} primary>
+              Upload file version
+            </NewButton>
+          </span>
+          {fileVersion?.name && (
+            <FileUpload>
+              {currentStatus.percentage ? (
+                <ProgressBar
+                  circleOneStroke="#d9edfe"
+                  circleTwoStroke="#0B65CB"
+                  progress={fileVersion.percentage}
+                  size={30}
+                  strokeWidth={8}
                 />
-              </>
-            )}
-          </Formik>
+              ) : null}
 
-          <StyledTableLocalData
-            columns={columns}
-            dataTable={(values && values.files) || []}
-            headerHeight="50"
-            highlightFirstRow
-            key="book-component-files"
-            noDataMessage="No files available"
-            onRowClick={props => {
-              const rowData = values.files[props.index]
-              if (props.columnField === 'sourceFile') {
-                const link = `${config['pubsweet-client'].baseUrl}/downloadFileVersion?id=${rowData.sourceFileId}&category=source`
-                window.open(link)
-              } else if (props.columnField === 'convertedFile') {
-                const link = `${config['pubsweet-client'].baseUrl}/downloadFileVersion?id=${rowData.convertedFileId}&category=converted`
-                window.location.href = link
-              }
-            }}
-            rowHeight="40"
-          />
+              {fileVersion.name}
+              <OutlineButton
+                disabled={disableUploadButton}
+                onClick={() => saveFileVersion()}
+                primary
+              >
+                Save
+              </OutlineButton>
+              <OutlineButton
+                onClick={() => {
+                  dispatch({
+                    payload: {
+                      name: fileVersion.name,
+                    },
+                    type: 'remove',
+                  })
+                }}
+                primary
+              >
+                Remove
+              </OutlineButton>
+            </FileUpload>
+          )}
+          <SourceConvertedFiles files={values.fileVersions} />
         </AccordionWraper>
       </Accordion>
       <Line />
       <Accordion label="Supplementary" />
       <Line />
-      <Accordion label="Images" />
+      <Accordion label="Images">
+        <ImageFiles files={values.fileVersions} />
+      </Accordion>
+      <Line />
+      <Accordion label="Support">
+        <SupportFiles files={values.fileVersions} />
+      </Accordion>
     </Wraper>
   )
 }

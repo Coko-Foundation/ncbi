@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<eXtylesLog build="4371">
+<LogEvent date="7/13/2020" time="5:21:10 PM" class="800" number="20002">Starting eXtyles Processing</LogEvent>
+<LogEvent date="7/13/2020" time="5:21:10 PM" class="800" number="20003">Opening File ch04.doc</LogEvent>
+<LogEvent date="7/13/2020" time="5:21:11 PM" class="800" number="20004">Starting Processing File ch04.doc</LogEvent>
+<LogEvent date="7/13/2020" time="5:21:11 PM" class="800" number="3601">Started Activation</LogEvent>
+<LogEvent date="7/13/2020" time="5:21:16 PM" class="800" number="3602">Finished Activation</LogEvent>
+<LogEvent date="7/13/2020" time="5:21:19 PM" class="800" number="3603">Started Cleanup</LogEvent>
+<LogEvent date="7/13/2020" time="5:21:19 PM" class="800" number="7411">Started Cleanup: converting Word fields to plain text.</LogEvent>
+<LogEvent date="7/13/2020" time="5:21:20 PM" class="800" number="7412">Finished Cleanup: converting Word fields to plain text.</LogEvent>
+<LogEvent date="7/13/2020" time="5:21:20 PM" class="800" number="7413">Started Cleanup: converting auto-number heads and lists to plain text.</LogEvent>
+<LogEvent date="7/13/2020" time="5:21:21 PM" class="800" number="7414">Finished Cleanup: converting auto-number heads and lists to plain text.</LogEvent>
+<LogEvent date="7/13/2020" time="5:21:24 PM" class="800" number="7415">Started Cleanup: removing multiple spaces: skipping paragraphs in Courier New.</LogEvent>
+<LogEvent date="7/13/2020" time="5:21:24 PM" class="800" number="7416">Finished Cleanup: removing multiple spaces: skipping paragraphs in Courier New.</LogEvent>
+<LogEvent date="7/13/2020" time="5:21:27 PM" class="800" number="7432">Finished Cleanup: hidden text. Hidden Text flagged with Comments: 0 instances found.</LogEvent>
+<LogEvent date="7/13/2020" time="5:21:27 PM" class="800" number="3604">Finished Cleanup</LogEvent>
+<LogEvent date="7/13/2020" time="5:21:27 PM" class="800" number="20005">Starting Advanced Processes for ch04.doc</LogEvent>
+<LogEvent date="7/13/2020" time="5:21:27 PM" class="800" number="3609">Started Advanced Processing: ParseBib</LogEvent>
+<LogEvent date="7/13/2020" time="5:22:05 PM" class="602" number="1320">Reference Processing found 2 problems. Please open the Word comments window for more information.  There are 2 unknown references. Please review these items in the reference section.</LogEvent>
+<LogEvent date="7/13/2020" time="5:22:05 PM" class="800" number="3610">Finished Advanced Processing: ParseBib</LogEvent>
+<LogEvent date="7/13/2020" time="5:22:06 PM" class="800" number="3609">Started Advanced Processing: PubmedAP</LogEvent>
+<LogEvent date="7/13/2020" time="5:23:30 PM" class="211" number="6726">Medline has returned 11 errors related to exceeding its reference query rate. Please consider obtaining more NCBI API keys. For more information, please contact eXtyles Support (extyles-support@inera.com).</LogEvent>
+<LogEvent date="7/13/2020" time="5:23:30 PM" class="602" number="6714">Medline successfully matched 74 out of 76 checked journal references.</LogEvent>
+<LogEvent date="7/13/2020" time="5:23:30 PM" class="602" number="6718">6 additional problems reported.</LogEvent>
+<LogEvent date="7/13/2020" time="5:23:30 PM" class="602" number="6716">Please refer to the Word comments for more information.</LogEvent>
+<LogEvent date="7/13/2020" time="5:23:30 PM" class="608" number="6700">Inera is not responsible for the availability of the Medline server.  Inera does not warrant or assume any legal liability or responsibility for the accuracy, completeness, or usefulness of any information provided by Medline.</LogEvent>
+<LogEvent date="7/13/2020" time="5:23:30 PM" class="800" number="3610">Finished Advanced Processing: PubmedAP</LogEvent>
+<LogEvent date="7/13/2020" time="5:23:30 PM" class="800" number="3609">Started Advanced Processing: Citations</LogEvent>
+<LogEvent date="7/13/2020" time="5:24:04 PM" class="602" number="1320">eXtyles Citation Match Check found 3 problems. Please open the Word comments window for more information.  There are problems found in some data files: 	There is 1 error in "..\NCBI Bookshelf\Data\NCBIRefStr.xsp" file. Please review the C:\Program Files (x86)\eXtyles\TEMP\LOG\Citations.CitMatch.data.log file and fix the data as necessary.</LogEvent>
+<LogEvent date="7/13/2020" time="5:24:05 PM" class="800" number="3610">Finished Advanced Processing: Citations</LogEvent>
+<LogEvent date="7/13/2020" time="5:24:05 PM" class="800" number="3609">Started Advanced Processing: CitOrder</LogEvent>
+<LogEvent date="7/13/2020" time="5:24:39 PM" class="602" number="1320">Congratulations! eXtyles Citation Order Check did not detect any problems. There are problems found in some data files: 	There is 1 error in "..\NCBI Bookshelf\Data\NCBIRefStr.xsp" file. Please review the C:\Program Files (x86)\eXtyles\TEMP\LOG\Citations.CitOrder.data.log file and fix the data as necessary.</LogEvent>
+<LogEvent date="7/13/2020" time="5:24:39 PM" class="800" number="3610">Finished Advanced Processing: CitOrder</LogEvent>
+<LogEvent date="7/13/2020" time="5:24:39 PM" class="800" number="3609">Started Advanced Processing: AuthPars</LogEvent>
+<LogEvent date="7/13/2020" time="5:24:58 PM" class="800" number="3610">Finished Advanced Processing: AuthPars</LogEvent>
+<LogEvent date="7/13/2020" time="5:24:58 PM" class="800" number="20006">Completed Advanced Processes for ch04.doc</LogEvent>
+<LogEvent date="7/13/2020" time="5:25:44 PM" class="603" number="6201">Congratulations! Your file has successfully parsed.</LogEvent>
+<LogEvent date="7/13/2020" time="5:25:45 PM" class="800" number="3612">Saved XML conversion to C:\extyles_service\output\lathrops\wc-lathrops\ch04.xml</LogEvent>
+<LogEvent date="7/13/2020" time="5:25:45 PM" class="800" number="3613">Used export TRT: C:\Program Files (x86)\eXtyles\NCBI Bookshelf\NCBIBITS20XML.trt</LogEvent>
+<LogEvent date="7/13/2020" time="5:25:46 PM" class="800" number="20007">Completed Processing File ch04.doc</LogEvent>
+<LogEvent date="7/13/2020" time="5:25:46 PM" class="800" number="20008">Closed File ch04.doc</LogEvent>
+<LogEvent date="7/13/2020" time="5:25:46 PM" class="800" number="20009">Completed eXtyles Processing</LogEvent>
+</eXtylesLog>

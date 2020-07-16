@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<eXtylesLog build="4371">
+<LogEvent date="6/4/2020" time="5:09:07 PM" class="800" number="20002">Starting eXtyles Processing</LogEvent>
+<LogEvent date="6/4/2020" time="5:09:07 PM" class="800" number="20003">Opening File voriconazole.docx</LogEvent>
+<LogEvent date="6/4/2020" time="5:09:08 PM" class="800" number="20004">Starting Processing File voriconazole.docx</LogEvent>
+<LogEvent date="6/4/2020" time="5:09:08 PM" class="800" number="3601">Started Activation</LogEvent>
+<LogEvent date="6/4/2020" time="5:09:15 PM" class="800" number="3602">Finished Activation</LogEvent>
+<LogEvent date="6/4/2020" time="5:09:17 PM" class="800" number="3603">Started Cleanup</LogEvent>
+<LogEvent date="6/4/2020" time="5:09:17 PM" class="800" number="7411">Started Cleanup: converting Word fields to plain text.</LogEvent>
+<LogEvent date="6/4/2020" time="5:09:21 PM" class="800" number="7412">Finished Cleanup: converting Word fields to plain text.</LogEvent>
+<LogEvent date="6/4/2020" time="5:09:21 PM" class="800" number="7413">Started Cleanup: converting auto-number heads and lists to plain text.</LogEvent>
+<LogEvent date="6/4/2020" time="5:09:21 PM" class="800" number="7414">Finished Cleanup: converting auto-number heads and lists to plain text.</LogEvent>
+<LogEvent date="6/4/2020" time="5:09:25 PM" class="800" number="7415">Started Cleanup: removing multiple spaces: skipping paragraphs in Courier New.</LogEvent>
+<LogEvent date="6/4/2020" time="5:09:25 PM" class="800" number="7416">Finished Cleanup: removing multiple spaces: skipping paragraphs in Courier New.</LogEvent>
+<LogEvent date="6/4/2020" time="5:09:28 PM" class="800" number="7432">Finished Cleanup: hidden text. Hidden Text flagged with Comments: 0 instances found.</LogEvent>
+<LogEvent date="6/4/2020" time="5:09:28 PM" class="800" number="3604">Finished Cleanup</LogEvent>
+<LogEvent date="6/4/2020" time="5:09:28 PM" class="800" number="20005">Starting Advanced Processes for voriconazole.docx</LogEvent>
+<LogEvent date="6/4/2020" time="5:09:28 PM" class="800" number="3609">Started Advanced Processing: ParseBib</LogEvent>
+<LogEvent date="6/4/2020" time="5:10:29 PM" class="602" number="1320">Reference Processing found 6 problems. Please open the Word comments window for more information.  There are 17 unknown references. Please review these items in the reference section.</LogEvent>
+<LogEvent date="6/4/2020" time="5:10:30 PM" class="800" number="3610">Finished Advanced Processing: ParseBib</LogEvent>
+<LogEvent date="6/4/2020" time="5:10:30 PM" class="800" number="3609">Started Advanced Processing: PubmedAP</LogEvent>
+<LogEvent date="6/4/2020" time="5:10:52 PM" class="602" number="6706">All checked journal references have matching Medline entries.</LogEvent>
+<LogEvent date="6/4/2020" time="5:10:52 PM" class="602" number="6718">4 additional problems reported.</LogEvent>
+<LogEvent date="6/4/2020" time="5:10:52 PM" class="602" number="6716">Please refer to the Word comments for more information.</LogEvent>
+<LogEvent date="6/4/2020" time="5:10:52 PM" class="608" number="6700">Inera is not responsible for the availability of the Medline server.  Inera does not warrant or assume any legal liability or responsibility for the accuracy, completeness, or usefulness of any information provided by Medline.</LogEvent>
+<LogEvent date="6/4/2020" time="5:10:52 PM" class="800" number="3610">Finished Advanced Processing: PubmedAP</LogEvent>
+<LogEvent date="6/4/2020" time="5:10:53 PM" class="800" number="3609">Started Advanced Processing: Citations</LogEvent>
+<LogEvent date="6/4/2020" time="5:11:20 PM" class="602" number="1320">eXtyles Citation Match Check found 1 problem. Please open the Word comments window for more information.  There are problems found in some data files: 	There is 1 error in "..\NCBI Bookshelf\Data\NCBIRefStr.xsp" file. Please review the C:\Program Files (x86)\eXtyles\TEMP\LOG\Citations.CitMatch.data.log file and fix the data as necessary.</LogEvent>
+<LogEvent date="6/4/2020" time="5:11:20 PM" class="800" number="3610">Finished Advanced Processing: Citations</LogEvent>
+<LogEvent date="6/4/2020" time="5:11:21 PM" class="800" number="3609">Started Advanced Processing: CitOrder</LogEvent>
+<LogEvent date="6/4/2020" time="5:11:38 PM" class="602" number="1320">Some table cells have incorrect paragraph styles (50 cells in 1 table). Please open the Word comments window for more information; please fix the tables and re-run eXtyles Citation Order Check.  There are problems found in some data files: 	There is 1 error in "..\NCBI Bookshelf\Data\NCBIRefStr.xsp" file. Please review the C:\Program Files (x86)\eXtyles\TEMP\LOG\Citations.CitOrder.data.log file and fix the data as necessary.</LogEvent>
+<LogEvent date="6/4/2020" time="5:11:38 PM" class="800" number="3610">Finished Advanced Processing: CitOrder</LogEvent>
+<LogEvent date="6/4/2020" time="5:11:38 PM" class="800" number="3609">Started Advanced Processing: AuthPars</LogEvent>
+<LogEvent date="6/4/2020" time="5:11:52 PM" class="800" number="3610">Finished Advanced Processing: AuthPars</LogEvent>
+<LogEvent date="6/4/2020" time="5:11:53 PM" class="800" number="20006">Completed Advanced Processes for voriconazole.docx</LogEvent>
+<LogEvent date="6/4/2020" time="5:12:33 PM" class="603" number="6201">Congratulations! Your file has successfully parsed.</LogEvent>
+<LogEvent date="6/4/2020" time="5:12:33 PM" class="800" number="3612">Saved XML conversion to C:\extyles_service\output\lathrops\wc-lathrops\voriconazole.xml</LogEvent>
+<LogEvent date="6/4/2020" time="5:12:33 PM" class="800" number="3613">Used export TRT: C:\Program Files (x86)\eXtyles\NCBI Bookshelf\NCBIBITS20XML.trt</LogEvent>
+<LogEvent date="6/4/2020" time="5:12:33 PM" class="800" number="20007">Completed Processing File voriconazole.docx</LogEvent>
+<LogEvent date="6/4/2020" time="5:12:33 PM" class="800" number="20008">Closed File voriconazole.docx</LogEvent>
+<LogEvent date="6/4/2020" time="5:12:33 PM" class="800" number="20009">Completed eXtyles Processing</LogEvent>
+</eXtylesLog>

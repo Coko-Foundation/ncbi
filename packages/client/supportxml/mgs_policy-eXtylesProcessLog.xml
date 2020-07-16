@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<eXtylesLog build="4371">
+<LogEvent date="6/4/2020" time="5:56:14 PM" class="800" number="20002">Starting eXtyles Processing</LogEvent>
+<LogEvent date="6/4/2020" time="5:56:14 PM" class="800" number="20003">Opening File mgs_policy.docx</LogEvent>
+<LogEvent date="6/4/2020" time="5:56:15 PM" class="800" number="20004">Starting Processing File mgs_policy.docx</LogEvent>
+<LogEvent date="6/4/2020" time="5:56:15 PM" class="800" number="3601">Started Activation</LogEvent>
+<LogEvent date="6/4/2020" time="5:56:23 PM" class="800" number="3602">Finished Activation</LogEvent>
+<LogEvent date="6/4/2020" time="5:56:27 PM" class="800" number="3603">Started Cleanup</LogEvent>
+<LogEvent date="6/4/2020" time="5:56:27 PM" class="800" number="7411">Started Cleanup: converting Word fields to plain text.</LogEvent>
+<LogEvent date="6/4/2020" time="5:56:29 PM" class="800" number="7412">Finished Cleanup: converting Word fields to plain text.</LogEvent>
+<LogEvent date="6/4/2020" time="5:56:29 PM" class="800" number="7413">Started Cleanup: converting auto-number heads and lists to plain text.</LogEvent>
+<LogEvent date="6/4/2020" time="5:56:29 PM" class="800" number="7414">Finished Cleanup: converting auto-number heads and lists to plain text.</LogEvent>
+<LogEvent date="6/4/2020" time="5:56:32 PM" class="800" number="7415">Started Cleanup: removing multiple spaces: skipping paragraphs in Courier New.</LogEvent>
+<LogEvent date="6/4/2020" time="5:56:32 PM" class="800" number="7416">Finished Cleanup: removing multiple spaces: skipping paragraphs in Courier New.</LogEvent>
+<LogEvent date="6/4/2020" time="5:56:34 PM" class="800" number="7432">Finished Cleanup: hidden text. Hidden Text flagged with Comments: 0 instances found.</LogEvent>
+<LogEvent date="6/4/2020" time="5:56:34 PM" class="800" number="3604">Finished Cleanup</LogEvent>
+<LogEvent date="6/4/2020" time="5:56:34 PM" class="800" number="20005">Starting Advanced Processes for mgs_policy.docx</LogEvent>
+<LogEvent date="6/4/2020" time="5:56:34 PM" class="800" number="3609">Started Advanced Processing: ParseBib</LogEvent>
+<LogEvent date="6/4/2020" time="5:56:51 PM" class="800" number="3610">Finished Advanced Processing: ParseBib</LogEvent>
+<LogEvent date="6/4/2020" time="5:56:51 PM" class="800" number="3609">Started Advanced Processing: PubmedAP</LogEvent>
+<LogEvent date="6/4/2020" time="5:57:06 PM" class="209" number="6703">The document appears to have no references. Please check the paragraph styling.</LogEvent>
+<LogEvent date="6/4/2020" time="5:57:06 PM" class="608" number="6700">Inera is not responsible for the availability of the Medline server.  Inera does not warrant or assume any legal liability or responsibility for the accuracy, completeness, or usefulness of any information provided by Medline.</LogEvent>
+<LogEvent date="6/4/2020" time="5:57:06 PM" class="800" number="3610">Finished Advanced Processing: PubmedAP</LogEvent>
+<LogEvent date="6/4/2020" time="5:57:07 PM" class="800" number="3609">Started Advanced Processing: Citations</LogEvent>
+<LogEvent date="6/4/2020" time="5:57:25 PM" class="602" number="1320">Congratulations! eXtyles Citation Match Check did not detect any problems.  There are problems found in some data files: 	There is 1 error in "..\NCBI Bookshelf\Data\NCBIRefStr.xsp" file. Please review the C:\Program Files (x86)\eXtyles\TEMP\LOG\Citations.CitMatch.data.log file and fix the data as necessary.</LogEvent>
+<LogEvent date="6/4/2020" time="5:57:25 PM" class="800" number="3610">Finished Advanced Processing: Citations</LogEvent>
+<LogEvent date="6/4/2020" time="5:57:26 PM" class="800" number="3609">Started Advanced Processing: CitOrder</LogEvent>
+<LogEvent date="6/4/2020" time="5:57:43 PM" class="602" number="1320">Congratulations! eXtyles Citation Order Check did not detect any problems. There are problems found in some data files: 	There is 1 error in "..\NCBI Bookshelf\Data\NCBIRefStr.xsp" file. Please review the C:\Program Files (x86)\eXtyles\TEMP\LOG\Citations.CitOrder.data.log file and fix the data as necessary.</LogEvent>
+<LogEvent date="6/4/2020" time="5:57:43 PM" class="800" number="3610">Finished Advanced Processing: CitOrder</LogEvent>
+<LogEvent date="6/4/2020" time="5:57:44 PM" class="800" number="3609">Started Advanced Processing: AuthPars</LogEvent>
+<LogEvent date="6/4/2020" time="5:57:56 PM" class="800" number="3610">Finished Advanced Processing: AuthPars</LogEvent>
+<LogEvent date="6/4/2020" time="5:57:56 PM" class="800" number="20006">Completed Advanced Processes for mgs_policy.docx</LogEvent>
+<LogEvent date="6/4/2020" time="5:58:33 PM" class="603" number="6201">Congratulations! Your file has successfully parsed.</LogEvent>
+<LogEvent date="6/4/2020" time="5:58:33 PM" class="800" number="3612">Saved XML conversion to C:\extyles_service\output\lathrops\wc-lathrops\mgs_policy.xml</LogEvent>
+<LogEvent date="6/4/2020" time="5:58:33 PM" class="800" number="3613">Used export TRT: C:\Program Files (x86)\eXtyles\NCBI Bookshelf\NCBIBITS20XML.trt</LogEvent>
+<LogEvent date="6/4/2020" time="5:58:33 PM" class="800" number="20007">Completed Processing File mgs_policy.docx</LogEvent>
+<LogEvent date="6/4/2020" time="5:58:34 PM" class="800" number="20008">Closed File mgs_policy.docx</LogEvent>
+<LogEvent date="6/4/2020" time="5:58:34 PM" class="800" number="20009">Completed eXtyles Processing</LogEvent>
+</eXtylesLog>

@@ -47,11 +47,6 @@ class BookService {
         division.bookComponents = await Promise.all(
           (division.bookComponents || []).map(async bookComponent => {
             bookComponent.divisionId = division.id
-
-            const bc = await BookComponentService.getBookComponent({
-              id: bookComponent.id,
-            })
-            bookComponent.latestFileVersion = await bc.latestFileVersion()
             return bookComponent
           }),
         )

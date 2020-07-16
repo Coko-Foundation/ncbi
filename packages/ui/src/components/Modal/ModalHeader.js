@@ -34,13 +34,18 @@ const Icon = styled(UIIcon)`
   cursor: pointer;
 `
 
-const ModalHeader = ({ children, hideModal }) => (
+const ModalHeader = ({ children, hideModal, minimize }) => (
   <ModalHeaderStyled>
     <Title> {children}</Title>
     <CloseModal>
       <Icon color="#c1c1c1" onClick={hideModal}>
         x-square
       </Icon>
+      {minimize && (
+        <Icon color="#c1c1c1" onClick={hideModal}>
+          minimize
+        </Icon>
+      )}
     </CloseModal>
   </ModalHeaderStyled>
 )
@@ -51,10 +56,14 @@ ModalHeader.propTypes = {
 
   /** The function to close the modal  */
   hideModal: PropTypes.func.isRequired,
+
+  /* Minimize Icon Boolean */
+  minimize: PropTypes.bool,
 }
 
 ModalHeader.defaultProps = {
   children: null,
+  minimize: false,
 }
 
 export default ModalHeader
