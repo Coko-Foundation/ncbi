@@ -48,7 +48,7 @@ const NoData = styled.div`
 `
 
 const TableWrapper = styled.div`
-  min-height: 55vh;
+  height: ${props => props.minHeight}px;
   .ReactVirtualized__Table {
     margin-bottom: 20px;
     background-color: ${th('colorBackground')};
@@ -96,6 +96,7 @@ const TableContainer = styled.div`
     border-left: none;
   }
   .ReactVirtualized__Grid__innerScrollContainer {
+    height: 100% !important;
     .ReactVirtualized__Table__row {
       &:nth-child(1) {
         font-weight: ${props => (props.highlightFirstRow ? 'bold' : '')};
@@ -158,13 +159,21 @@ const Table = ({
 
   return (
     <Root>
-      <TableWrapper>
+      <TableWrapper
+        minHeight={
+          parseInt(rowHeight, 10) + loadedData.length * parseInt(rowHeight, 10)
+        }
+      >
         <AutoSizer>
           {({ width, height }) => (
             <TableContainer highlightFirstRow={highlightFirstRow}>
               <Tablet
                 headerHeight={headerHeight}
-                height={height}
+                // height={height}
+                height={
+                  parseInt(rowHeight, 10) +
+                  loadedData.length * parseInt(rowHeight, 10)
+                }
                 noRowsRenderer={() => (
                   <NoData>
                     {noDataMessage || ' No data available in table'}{' '}

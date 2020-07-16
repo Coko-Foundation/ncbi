@@ -3,15 +3,16 @@
 /* eslint-disable no-shadow */
 /* eslint-disable no-param-reassign */
 /* eslint-disable react/prop-types */
-import React, { useState, useEffect } from 'react'
-import { useMutation, useSubscription } from '@apollo/react-hooks'
-import { useDropzone } from 'react-dropzone'
+import React, { useState, useContext } from 'react'
+import { useMutation } from '@apollo/react-hooks'
 import isEmpty from 'lodash/isEmpty'
 import cloneDeep from 'lodash/cloneDeep'
 import styled from 'styled-components'
 import Modal from 'react-modal'
-import { Button, Icon, Link } from '@pubsweet/ui'
+import { ErrorText, Button, Icon, Link } from '@pubsweet/ui'
 import { th } from '@pubsweet/ui-toolkit'
+import ConstantsContext from './../../../../../../client/app/constantsContext'
+import useUploadFile from './../../../../common/useUploadFile'
 import {
   Modal as CreateModal,
   ModalBody,
@@ -78,7 +79,7 @@ const FileList = styled.div`
 
 const FileRow = styled.div`
   display: flex;
-  width: 80%;
+  width: 60%;
   font-family: ${props => props.theme.fontInterface};
   align-content: stretch;
   justify-content: space-between;
@@ -97,10 +98,6 @@ const RowItem = styled.div`
 
 const RowItemIcon = styled.div`
   flex: 0 1 40px;
-`
-
-const RowItemStatus = styled.div`
-  flex: 0 1 100px;
 `
 
 const StyledModal = styled(Modal)`
@@ -132,56 +129,35 @@ const FixedUploadConvertLoader = styled.div`
   }
 `
 
+const checkIfBookComponentExists = (divs, uploadConvertFile) => {
+  let exists = false
+  let divisionIndex = 0
+  let bookComponentIndex = 0
+  divs.forEach((div, index) => {
+    if (div.bookComponents.find(bc => bc.id === uploadConvertFile.id)) {
+      exists = true
+      bookComponentIndex = div.bookComponents.findIndex(
+        bc => bc.id === uploadConvertFile.id,
+      )
+      divisionIndex = index
+    }
+  })
+
+  return exists ? { bookComponentIndex, divisionIndex } : false
+}
+
 export default ({ book }) => {
-  const { acceptedFiles, getRootProps, getInputProps } = useDropzone()
+  const {
+    dispatch,
+    getInputProps,
+    getRootProps,
+    fileList,
+    currentFile = {},
+    isValid,
+  } = useUploadFile()
   const [modalIsOpen, setIsOpen] = useState(false)
   const [uploadBookComponent] = useMutation(query.UPLOAD_CONVERT_FILE)
-  const { data } = useSubscription(query.UPLOAD_PROGRESS)
-
-  const [fileList, setFileList] = useState([])
-
-  const removeItem = index => {
-    const allItems = fileList
-    allItems.splice(index, 1)
-    setFileList([...allItems])
-  }
-
-  useEffect(() => {
-    const filesArray = []
-    for (let i = 0; i < acceptedFiles.length; i++) {
-      filesArray.push(Object.assign(acceptedFiles[i], { progress: 0 }))
-    }
-    const original = new Set(fileList.map(d => d.name))
-    const merged = [
-      ...filesArray.filter(d => !original.has(d.name)),
-      ...fileList,
-    ]
-
-    setFileList(merged)
-  }, [acceptedFiles])
-
-  useEffect(() => {
-    if (data && data.uploadConvertFileProgress) {
-      fileList.map((file, index) => {
-        if (file.name === data.uploadConvertFileProgress.file) {
-          file.progress = data.uploadConvertFileProgress.percentage
-          file.status = data.uploadConvertFileProgress.status
-        }
-        return file
-      })
-      setFileList([...fileList])
-    }
-  }, [data])
-
-  if (fileList.length > 0 && fileList.every(f => f.status === 'converted')) {
-    setFileList([])
-  }
-
-  const currentStatus =
-    fileList.find(file => {
-      if (!data) return false
-      return file.name === data.uploadConvertFileProgress.file
-    }) || {}
+  const { s } = useContext(ConstantsContext)
 
   return (
     <Root>
@@ -195,21 +171,31 @@ export default ({ book }) => {
       >
         Bulk upload
       </NewButton>
-      {!modalIsOpen && !isEmpty(currentStatus) && (
+      {!modalIsOpen && !isEmpty(currentFile) && (
         <FixedUploadConvertLoader>
           <ProgressBar
             circleOneStroke="#d9edfe"
             circleTwoStroke="#0B65CB"
-            progress={currentStatus.percentage}
+            progress={currentFile.percentage}
             size={30}
             strokeWidth={8}
           />
-          <span>{currentStatus.status}</span> <span>{currentStatus.name}</span>
+          <span>{s(`upload.${currentFile.status}`)}</span>{' '}
+          <span>{currentFile.name}</span>
         </FixedUploadConvertLoader>
       )}
       <StyledModal isOpen={modalIsOpen}>
         <CreateModal>
-          <ModalHeader hideModal={() => setIsOpen(false)}>
+          <ModalHeader
+            hideModal={() => {
+              dispatch({
+                type: 'removeConverted',
+              })
+
+              setIsOpen(false)
+            }}
+            minimize
+          >
             Bulk upload
           </ModalHeader>
           <ModalBody>
@@ -250,7 +236,16 @@ export default ({ book }) => {
               </p>
               <Wrapper>
                 <Dropzone {...getRootProps({ className: 'dropzone' })}>
-                  <input {...getInputProps()} multiple />
+                  <input
+                    {...getInputProps({
+                      onClick: () => {
+                        dispatch({
+                          type: 'removeConverted',
+                        })
+                      },
+                    })}
+                    multiple
+                  />
                   <NewButton primary>Select files</NewButton>{' '}
                   <span> or drop files here</span>
                 </Dropzone>
@@ -269,22 +264,38 @@ export default ({ book }) => {
                           />
                         ) : null}
                       </RowItemIcon>
-                      {item.status && (
-                        <RowItemStatus>{item.status}</RowItemStatus>
-                      )}
                       <RowItem>
                         <span>{item.name}</span>
                       </RowItem>
-                      <RowItem>{item.type}</RowItem>
+                      <RowItem>
+                        <span>
+                          <ul>
+                            {item.errors.length > 0
+                              ? item.errors.map(error => (
+                                  <li>
+                                    <ErrorText>{error}</ErrorText>
+                                  </li>
+                                ))
+                              : s(`upload.${item.status}`)}
+                          </ul>
+                        </span>
+                      </RowItem>
                       <RowItemIcon>
-                        {item.progress < 100 && (
+                        {item.status === 'readyToUpload' ? (
                           <Icon
                             color={th('colorError')}
-                            onClick={() => removeItem(index)}
+                            onClick={() => {
+                              dispatch({
+                                payload: {
+                                  name: item.name,
+                                },
+                                type: 'remove',
+                              })
+                            }}
                           >
                             x-circle
                           </Icon>
-                        )}
+                        ) : null}
                       </RowItemIcon>
                     </FileRow>
                   ))}
@@ -295,18 +306,21 @@ export default ({ book }) => {
           <ModalFooter>
             <Button
               data-test-id="book-uplaod"
+              disabled={!isValid}
               onClick={async () => {
-                fileList.map(file => {
-                  file.progress = 1
-                  // file.status = 'uploading ...'
-                  return file
+                dispatch({
+                  payload: {
+                    update: {
+                      progress: 1,
+                      status: 'uploading',
+                    },
+                  },
+                  type: 'update',
                 })
 
-                setFileList([...fileList])
                 uploadBookComponent({
                   update: (store, { data: { uploadConvertFiles } }) => {
                     // Read the data from our cache for this query.
-
                     const data = cloneDeep(
                       store.readQuery({
                         query: query.GET_BOOK_USERS,
@@ -320,20 +334,34 @@ export default ({ book }) => {
                         },
                       }),
                     )
-
                     data.getBook.divisions = cloneDeep(
                       data.getBook.divisions.map(div => {
                         ;(uploadConvertFiles || []).forEach(
                           uploadConvertFile => {
                             if (div.id === uploadConvertFile.divisionId) {
-                              div.bookComponents.push(uploadConvertFile)
+                              const check = checkIfBookComponentExists(
+                                data.getBook.divisions,
+                                uploadConvertFile,
+                              )
+                              if (!check) {
+                                div.bookComponents.push(uploadConvertFile)
+                              } else {
+                                const {
+                                  divisionIndex,
+                                  bookComponentIndex,
+                                } = check
+                                data.getBook.divisions[
+                                  divisionIndex
+                                ].bookComponents[
+                                  bookComponentIndex
+                                ] = uploadConvertFile
+                              }
                             }
                           },
                         )
                         return div
                       }),
                     )
-
                     // Write our data back to the cache.
                     store.writeQuery({
                       data,
@@ -349,9 +377,11 @@ export default ({ book }) => {
                     })
                   },
                   variables: {
-                    files: fileList.map(file =>
-                      Object.assign({ data: file }, { fileSize: file.size }),
-                    ),
+                    files: fileList
+                      .filter(f => f.status !== 'converted')
+                      .map(file =>
+                        Object.assign({ data: file }, { fileSize: file.size }),
+                      ),
                     id: book.id,
                   },
                 })

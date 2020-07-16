@@ -108,7 +108,14 @@ class BookComponentRow extends Component {
               <CenterSpan>{row.versionName}</CenterSpan>
             </Column>
             <Column onClick={() => onRowClick(row)} width="150px">
-              <CenterSpan>-</CenterSpan>
+              <CenterSpan>
+                {row.publishedDate
+                  ? moment
+                      .utc(row.publishedDate)
+                      .utcOffset(moment().utcOffset())
+                      .format('L LT')
+                  : '-'}
+              </CenterSpan>
             </Column>
             <Column onClick={() => onRowClick(row)}>
               <CenterSpan>

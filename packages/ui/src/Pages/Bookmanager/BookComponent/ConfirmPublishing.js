@@ -214,21 +214,21 @@ export default ({ book, bookComponents, setBookComponentStatus, ...props }) => {
               onClick={async () => {
                 publishBookComponent({
                   update: (store, { data: { publishBookComponents } }) => {
-                    const dataUpdate = store.readQuery({
-                      query: query.GET_BOOK_USERS,
-                      variables: {
-                        id: publishBookComponents[0].current.bookId,
-                        input: {
-                          skip: 0,
-                          sort: { direction: 'asc', field: ['username'] },
-                          take: 10,
-                        },
-                      },
-                    })
+                    // const dataUpdate = store.readQuery({
+                    //   query: query.GET_BOOK_USERS,
+                    //   variables: {
+                    //     id: publishBookComponents[0].current.bookId,
+                    //     input: {
+                    //       skip: 0,
+                    //       sort: { direction: 'asc', field: ['username'] },
+                    //       take: 10,
+                    //     },
+                    //   },
+                    // })
 
                     publishBookComponents.forEach(updateBookComponent => {
-                      const { current, previous } = updateBookComponent
-
+                      const { current } = updateBookComponent
+                      // debugger
                       try {
                         const data = cloneDeep(
                           store.readQuery({
@@ -238,17 +238,15 @@ export default ({ book, bookComponents, setBookComponentStatus, ...props }) => {
                             },
                           }),
                         )
-
-                        data.getBookComponent.files = data.getBookComponent.files.map(
+                        data.getBookComponent.fileVersions = data.getBookComponent.fileVersions.map(
                           (file, index) => {
                             if (index === 0) {
-                              file.isPublished = true
+                              file.publishedDate = new Date().toISOString()
                               file.status = 'published'
                             }
                             return file
                           },
                         )
-
                         // Write our data back to the cache.
                         store.writeQuery({
                           data,
@@ -259,33 +257,33 @@ export default ({ book, bookComponents, setBookComponentStatus, ...props }) => {
                         })
                       } catch (e) {}
 
-                      dataUpdate.getBook.divisions = dataUpdate.getBook.divisions.map(
-                        div => {
-                          div.bookComponents = div.bookComponents.map(bc => {
-                            if (bc.id === previous.id) {
-                              bc = current
-                            }
-                            return bc
-                          })
-                          return div
-                        },
-                      )
+                      // dataUpdate.getBook.divisions = dataUpdate.getBook.divisions.map(
+                      //   div => {
+                      //     div.bookComponents = div.bookComponents.map(bc => {
+                      //       if (bc.id === previous.id) {
+                      //         bc = current
+                      //       }
+                      //       return bc
+                      //     })
+                      //     return div
+                      //   },
+                      // )
 
-                      const updatedBook = Object.assign({}, dataUpdate.getBook)
-                      store.writeQuery({
-                        data: {
-                          getBook: updatedBook,
-                        },
-                        query: query.GET_BOOK_USERS,
-                        variables: {
-                          id: updateBookComponent.bookId,
-                          input: {
-                            skip: 0,
-                            sort: { direction: 'asc', field: ['username'] },
-                            take: 10,
-                          },
-                        },
-                      })
+                      // const updatedBook = Object.assign({}, dataUpdate.getBook)
+                      // store.writeQuery({
+                      //   data: {
+                      //     getBook: updatedBook,
+                      //   },
+                      //   query: query.GET_BOOK_USERS,
+                      //   variables: {
+                      //     id: updateBookComponent.bookId,
+                      //     input: {
+                      //       skip: 0,
+                      //       sort: { direction: 'asc', field: ['username'] },
+                      //       take: 10,
+                      //     },
+                      //   },
+                      // })
                     })
                   },
                   variables: {

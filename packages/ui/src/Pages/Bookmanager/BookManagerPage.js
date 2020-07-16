@@ -211,7 +211,7 @@ const BookManagerPage = ({
               bookComponents={section.bookComponents}
               id={section.id}
               onRowClick={item => {
-                const bookComponentUrl = `/bookmanager/${bookId}/${item.id}`
+                const bookComponentUrl = `/bookmanager/${bookId}/${item.bookComponentVersionId}`
                 history.push(bookComponentUrl)
               }}
               selectedRows={selectedRows}
@@ -232,10 +232,8 @@ const BookManagerPage = ({
                         },
                       }),
                     )
-
                     dataUpdate.getBook.divisions =
                       updateBookComponentOrder.divisions
-
                     store.writeQuery({
                       data: dataUpdate,
                       query: query.GET_BOOK_USERS,
@@ -278,59 +276,57 @@ const BookManagerPage = ({
             onClick={() => {
               updateBookComponents({
                 update: (store, { data: { updateBookComponents } }) => {
-                  const dataUpdate = cloneDeep(
-                    store.readQuery({
-                      query: query.GET_BOOK_USERS,
-                      variables: {
-                        id: bookId,
-                        input: {
-                          skip: 0,
-                          sort: { direction: 'asc', field: ['username'] },
-                          take: 10,
-                        },
-                      },
-                    }),
-                  )
-
-                  dataUpdate.getBook.divisions = dataUpdate.getBook.divisions.map(
-                    div => {
-                      div.bookComponents = div.bookComponents.map(bc => {
-                        updateBookComponents.forEach(updateBookComponent => {
-                          if (bc.id === updateBookComponent.id) {
-                            bc = Object.assign(
-                              {},
-                              { ...bc },
-                              {
-                                status: updateBookComponent.status,
-                              },
-                            )
-                          }
-                        })
-
-                        return cloneDeep(bc)
-                      })
-                      return div
-                    },
-                  )
-
-                  const updatedBook = Object.assign({}, dataUpdate.getBook, {
-                    divisions: [...dataUpdate.getBook.divisions],
-                  })
-
-                  store.writeQuery({
-                    data: {
-                      getBook: cloneDeep(updatedBook),
-                    },
-                    query: query.GET_BOOK_USERS,
-                    variables: {
-                      id: bookId,
-                      input: {
-                        skip: 0,
-                        sort: { direction: 'asc', field: ['username'] },
-                        take: 10,
-                      },
-                    },
-                  })
+                  // console.log(updateBookComponents, store)
+                  // debugger
+                  // const dataUpdate = cloneDeep(
+                  //   store.readQuery({
+                  //     query: query.GET_BOOK_USERS,
+                  //     variables: {
+                  //       id: bookId,
+                  //       input: {
+                  //         skip: 0,
+                  //         sort: { direction: 'asc', field: ['username'] },
+                  //         take: 10,
+                  //       },
+                  //     },
+                  //   }),
+                  // )
+                  // dataUpdate.getBook.divisions = dataUpdate.getBook.divisions.map(
+                  //   div => {
+                  //     div.bookComponents = div.bookComponents.map(bc => {
+                  //       updateBookComponents.forEach(updateBookComponent => {
+                  //         if (bc.id === updateBookComponent.id) {
+                  //           bc = Object.assign(
+                  //             {},
+                  //             { ...bc },
+                  //             {
+                  //               status: updateBookComponent.status,
+                  //             },
+                  //           )
+                  //         }
+                  //       })
+                  //       return cloneDeep(bc)
+                  //     })
+                  //     return div
+                  //   },
+                  // )
+                  // const updatedBook = Object.assign({}, dataUpdate.getBook, {
+                  //   divisions: [...dataUpdate.getBook.divisions],
+                  // })
+                  // store.writeQuery({
+                  //   data: {
+                  //     getBook: cloneDeep(updatedBook),
+                  //   },
+                  //   query: query.GET_BOOK_USERS,
+                  //   variables: {
+                  //     id: bookId,
+                  //     input: {
+                  //       skip: 0,
+                  //       sort: { direction: 'asc', field: ['username'] },
+                  //       take: 10,
+                  //     },
+                  //   },
+                  // })
                 },
                 variables: {
                   bookComponents: selectedRows.map(selected => ({

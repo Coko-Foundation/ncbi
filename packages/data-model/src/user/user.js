@@ -1,4 +1,6 @@
-const { model: User } = require('@pubsweet/model-user')
+const {
+  models: [{ model: User }],
+} = require('@pubsweet/model-user')
 
 const { ValidationError } = require('@pubsweet/errors')
 

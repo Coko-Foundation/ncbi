@@ -82,14 +82,38 @@ class File extends BaseModel {
     return files
   }
 
-  static readConvertedFile(file) {
+  static supportedFiles(name = '') {
+    const files = []
+    fs.readdirSync(
+      path.resolve(__dirname, '../../../client/supportxml'),
+    ).forEach(file => {
+      if (file.includes(name) || name === '') {
+        files.push(file)
+      }
+    })
+    return files
+  }
+
+  static imageFiles(name = '') {
+    const files = []
+    fs.readdirSync(path.resolve(__dirname, '../../../client/images')).forEach(
+      file => {
+        if (file.includes(name) || name === '') {
+          files.push(file)
+        }
+      },
+    )
+    return files
+  }
+
+  static readFile(file, folder) {
     const stats = fs.statSync(
-      path.resolve(__dirname, `../../../client/convertedxml/${file}`),
+      path.resolve(__dirname, `../../../client/${folder}/${file}`),
     )
     const fileSize = stats.size
     return {
       file: fs.readFileSync(
-        path.resolve(__dirname, `../../../client/convertedxml/${file}`),
+        path.resolve(__dirname, `../../../client/${folder}/${file}`),
       ),
       fileSize,
     }

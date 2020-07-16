@@ -1,0 +1,357 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE book-part SYSTEM "BITS-book2.dtd">
+<book-part id="reviewers" book-part-type="chapter">
+<?word-to-xml processor="extyles"?>
+<book-part-meta>
+<title-group>
+<title>Medical Genetics Summaries Expert Reviewers</title>
+</title-group>
+</book-part-meta>
+<body>
+<table-wrap id="reviewers.Ta" position="anchor">
+<table frame="hsides" rules="groups">
+<tbody>
+<tr>
+<td valign="middle" colspan="7" align="left" style="background-color:rgb(230,230,230)" scope="col"><bold>Document Information</bold></td>
+</tr>
+<tr>
+<td valign="bottom" align="left" scope="row">Document Title</td>
+<td valign="bottom" align="left">Created (YYYY-MM-DD)</td>
+<td valign="bottom" align="left">Updated (YYYY-MM-DD)</td>
+<td valign="bottom" align="left">Revised (YYYY-MM-DD)<?break ?>(<italic>GeneReviews</italic> Project)</td>
+<td valign="bottom" align="left">Label</td>
+<td valign="bottom" align="left">Indicate &#x201C;chapter&#x201D; or &#x201C;appendix&#x201D;</td>
+<td valign="bottom" align="left">Alternate Form (pdf)</td>
+</tr>
+<tr>
+<td valign="bottom" align="left" scope="row">Medical Genetics Summaries Expert Reviewers</td>
+<td valign="bottom" align="left">2017-06-29</td>
+<td valign="bottom" align="left">2019-09-26</td>
+<td valign="bottom" align="left"></td>
+<td valign="bottom" align="left"></td>
+<td valign="bottom" align="left">appendix</td>
+<td valign="bottom" align="left"></td>
+</tr>
+</tbody></table></table-wrap>
+<table-wrap id="reviewers.Tb" position="anchor">
+<table frame="hsides" rules="groups">
+<tbody>
+<tr>
+<td valign="middle" colspan="8" align="left" style="background-color:rgb(230,230,230)" scope="col"><bold>Author Information</bold></td>
+</tr>
+<tr>
+<td valign="bottom" align="left" scope="row">Given Name(s)</td>
+<td valign="bottom" align="left">Last Name</td>
+<td valign="bottom" align="left">Suffix</td>
+<td valign="bottom" align="left">Degrees</td>
+<td valign="bottom" align="left">Affiliation</td>
+<td valign="bottom" align="left">Email</td>
+<td valign="bottom" align="left">Corr. Au. ?<?break ?>(Yes)</td>
+<td valign="bottom" align="left">Au. Footnote</td>
+</tr>
+<tr>
+<td valign="middle" align="left" scope="row">Laura</td>
+<td valign="middle" align="left">Dean</td>
+<td valign="middle" align="left"></td>
+<td valign="middle" align="left">MD</td>
+<td valign="middle" align="left">NCBI</td>
+<td valign="middle" align="left">dean@ncbi.nlm.nih.gov</td>
+<td valign="middle" align="left"></td>
+<td valign="middle" align="left"></td>
+</tr>
+</tbody></table></table-wrap>
+<p>Alzghari, Saeed, MS, MBA, PharmD; Gulfstream Genomics, Dallas, TX, USA</p>
+<list list-type="bullet"><list-item><p><related-object document-type="book-part" document-id="carbamazepine">Carbamazepine Therapy and <italic>HLA</italic> Genotype</related-object></p></list-item>
+<list-item><p><related-object document-type="book-part" document-id="carvedilol">Carvedilol Therapy and <italic>CYP2D6</italic> Genotype</related-object></p></list-item>
+<list-item><p><related-object document-type="book-part" document-id="warfarin">Warfarin Therapy and <italic>VKORC1</italic> and <italic>CYP</italic> Genotype</related-object></p></list-item></list>
+<p>Amstutz, Ursula, PhD; University of Bern, Bern, Switzerland</p>
+<list list-type="bullet"><list-item><p><related-object document-type="book-part" document-id="carbamazepine">Carbamazepine Therapy and <italic>HLA</italic> Genotype</related-object></p></list-item></list>
+<p>Appell, Malin Lindqvist, PhD; Link&#x00F6;ping University, Link&#x00F6;ping, Sweden</p>
+<list list-type="bullet"><list-item><p><related-object document-type="book-part" document-id="thioguanine">Thioguanine Therapy and <italic>TPMT</italic> Genotype</related-object></p></list-item></list>
+<p>Beam, Teresa, PhD; Manchester University, North Manchester, IN, USA</p>
+<list list-type="bullet"><list-item><p><related-object document-type="book-part" document-id="sofosbuvir">Sofosbuvir Therapy and <italic>IFNL4</italic> Genotype</related-object></p></list-item></list>
+<p>Beckers, Albert, MD, PhD; University of Li&#x00E8;ge, Li&#x00E8;ge, Belgium</p>
+<list list-type="bullet"><list-item><p><related-object document-type="book-part" document-id="mccunealbright">McCune-Albright Syndrome</related-object></p></list-item></list>
+<p>Bitner-Glindzicz, Maria, PhD, FRCP; University College London, London, UK</p>
+<list list-type="bullet"><list-item><p><related-object document-type="book-part" document-id="gentamicin">Gentamicin Therapy and <italic>MT-RNR1</italic> Genotype</related-object></p></list-item></list>
+<p>Brauch, Hiltrud, PhD; Dr. Margarete Fischer-Bosch-Institute of Clinical Pharmacology (IKP), Stuttgart, Germany</p>
+<list list-type="bullet"><list-item><p><related-object document-type="book-part" document-id="tamoxifen">Tamoxifen Therapy and <italic>CYP2D6</italic> Genotype</related-object></p></list-item></list>
+<p>Burstein, Harold, MD, PhD; Harvard Medical School, Boston, MA, USA</p>
+<list list-type="bullet"><list-item><p><related-object document-type="book-part" document-id="tamoxifen">Tamoxifen Therapy and <italic>CYP2D6</italic> Genotype</related-object></p></list-item></list>
+<p>Callaghan, John, MD, PhD; Indiana University School of Medicine, Indianapolis, IN, USA</p>
+<list list-type="bullet"><list-item><p><related-object document-type="book-part" document-id="carisoprodol">Carisoprodol Therapy and <italic>CYP2C19</italic> Genotype</related-object></p></list-item>
+<list-item><p><related-object document-type="book-part" document-id="propafenone">Propafenone Therapy and <italic>CYP2D6</italic> Genotype</related-object></p></list-item>
+<list-item><p><related-object document-type="book-part" document-id="risperidone">Risperidone Therapy and <italic>CYP2D6</italic> Genotype</related-object></p></list-item></list>
+<p>Carpenter, William, MD; University of Maryland School of Medicine, Baltimore, MD, USA</p>
+<list list-type="bullet"><list-item><p><related-object document-type="book-part" document-id="clozapine">Clozapine Therapy and <italic>CYP2D6</italic>, <italic>CYP1A2</italic>, and <italic>CYP3A4</italic> Genotype</related-object></p></list-item></list>
+<p>Cavallari, Lisa, PharmD; University of Florida, Gainesville, FL, USA</p>
+<list list-type="bullet"><list-item><p><related-object document-type="book-part" document-id="clopidogrel">Clopidogrel Therapy and <italic>CYP2C19</italic> Genotype</related-object></p></list-item>
+<list-item><p><related-object document-type="book-part" document-id="metoprolol">Metoprolol Therapy and <italic>CYP2D6</italic> Genotype</related-object></p></list-item></list>
+<p>Chapman, Paul, MD; Memorial Sloan Kettering Cancer Center, New York, NY, USA</p>
+<list list-type="bullet"><list-item><p><related-object document-type="book-part" document-id="vemurafenib">Vemurafenib Therapy and <italic>BRAF</italic> and <italic>NRAS</italic> Genotype</related-object></p></list-item></list>
+<p>Crews, Kristine, PharmD; St. Jude Children&#x2019;s Research Hospital, Memphis, TN, USA</p>
+<list list-type="bullet"><list-item><p><related-object document-type="book-part" document-id="codeine">Codeine Therapy and <italic>CYP2D6</italic> Genotype</related-object></p></list-item></list>
+<p>Cronin-Fenton, Deirdre, PhD; Aarhus University, Aarhus, Denmark</p>
+<list list-type="bullet"><list-item><p><related-object document-type="book-part" document-id="tamoxifen">Tamoxifen Therapy and <italic>CYP2D6</italic> Genotype</related-object></p></list-item></list>
+<p>Daly, Adrian, MBBch, PhD; University of Li&#x00E8;ge, Li&#x00E8;ge, Belgium</p>
+<list list-type="bullet"><list-item><p><related-object document-type="book-part" document-id="mccunealbright">McCune-Albright Syndrome</related-object></p></list-item></list>
+<p>Ehret, Megan, MS, PharmD; Fort Belvoir Community Hospital, Fort Belvoir, VA, USA</p>
+<list list-type="bullet"><list-item><p><related-object document-type="book-part" document-id="aripiprazole">Aripiprazole Therapy and <italic>CYP2D6</italic> Genotype</related-object></p></list-item>
+<list-item><p><related-object document-type="book-part" document-id="diazepam">Diazepam Therapy and <italic>CYP2C19</italic> Genotype</related-object></p></list-item></list>
+<p>Esquivel, Bernard, MD, MHA, PhD; Latin American Association for Personalized Medicine, Mexico</p>
+<list list-type="bullet"><list-item><p><related-object document-type="book-part" document-id="carvedilol">Carvedilol Therapy and <italic>CYP2D6</italic> Genotype</related-object></p></list-item>
+<list-item><p><related-object document-type="book-part" document-id="esomeprazole">Esomeprazole Therapy and <italic>CYP2C19</italic> Genotype</related-object></p></list-item>
+<list-item><p><related-object document-type="book-part" document-id="warfarin">Warfarin Therapy and <italic>VKORC1</italic> and <italic>CYP</italic> Genotype</related-object></p></list-item></list>
+<p>Eugene, Andy; MD, PhD; Bernard J. Dunn School of Pharmacy, Shenandoah University - Fairfax Inova Center for Personalized Health, Fairfax, VA, USA</p>
+<list list-type="bullet"><list-item><p><related-object document-type="book-part" document-id="lesinurad">Lesinurad Therapy and <italic>CYP2C9</italic> Genotype</related-object></p></list-item></list>
+<p>Formea, Christine, PharmD, BCPS, FCCP, FASHP; Mayo Clinic College of Medicine and Science, Rochester, MN, USA</p>
+<list list-type="bullet"><list-item><p><related-object document-type="book-part" document-id="warfarin">Warfarin Therapy and <italic>VKORC1</italic> and <italic>CYP</italic> Genotype</related-object></p></list-item></list>
+<p>Gaedigk, Andrea, MS, PhD; University of Missouri, Kansas City, MO, USA</p>
+<list list-type="bullet"><list-item><p><related-object document-type="book-part" document-id="aripiprazole">Aripiprazole Therapy and <italic>CYP2D6</italic> Genotype</related-object></p></list-item>
+<list-item><p><related-object document-type="book-part" document-id="atomoxetine">Atomoxetine Therapy and <italic>CYP2D6</italic> Genotype</related-object></p></list-item></list>
+<p>Gage, Brian, MD, MSc; Washington University, St. Louis, MO, USA</p>
+<list list-type="bullet"><list-item><p><related-object document-type="book-part" document-id="warfarin">Warfarin Therapy and <italic>VKORC1</italic> and <italic>CYP</italic> Genotype</related-object></p></list-item></list>
+<p>Grond, Stefan, MD; Klinikum Lippe, Lemgo, Germany</p>
+<list list-type="bullet"><list-item><p><related-object document-type="book-part" document-id="tramadol">Tramadol Therapy and <italic>CYP2D6</italic> Genotype</related-object></p></list-item></list>
+<p>Gupta, Anita, DO, PharmD; Drexel University College of Medicine, Philadelphia, PA, USA</p>
+<list list-type="bullet"><list-item><p><related-object document-type="book-part" document-id="celecoxib">Celecoxib Therapy and <italic>CYP2C9</italic> Genotype</related-object></p></list-item></list>
+<p>Hachad, Houda, PharmD; Oregon Health &amp; Science University, Portland, OR, USA</p>
+<list list-type="bullet"><list-item><p><related-object document-type="book-part" document-id="flurbiprofen">Flurbiprofen Therapy and <italic>CYP2C9</italic> Genotype</related-object></p></list-item>
+<list-item><p><related-object document-type="book-part" document-id="lesinurad">Lesinurad Therapy and <italic>CYP2C9</italic> Genotype</related-object></p></list-item>
+<list-item><p><related-object document-type="book-part" document-id="piroxicam">Piroxicam Therapy and <italic>CYP2C9</italic> Genotype</related-object></p></list-item>
+<list-item><p><related-object document-type="book-part" document-id="risperidone">Risperidone Therapy and <italic>CYP2D6</italic> Genotype</related-object></p></list-item></list>
+<p>Hardison, Matthew, PhD, FACMG; Aegis Sciences Corporation, Nashville, TN, USA</p>
+<list list-type="bullet"><list-item><p><related-object document-type="book-part" document-id="dabrafenib">Dabrafenib Therapy and <italic>BRAF</italic> and <italic>G6PD</italic> Genotype</related-object></p></list-item>
+<list-item><p><related-object document-type="book-part" document-id="vemurafenib">Vemurafenib Therapy and <italic>BRAF</italic> and <italic>NRAS</italic> Genotype</related-object></p></list-item></list>
+<p>Henrich, Timothy, MD; Brigham and Women&#x2019;s Hospital, Cambridge, MA, USA</p>
+<list list-type="bullet"><list-item><p><related-object document-type="book-part" document-id="maraviroc">Maraviroc Therapy and <italic>CCR5</italic> Genotype</related-object></p></list-item></list>
+<p>Henricks, Linda, PharmD; The Netherlands Cancer Institute, Amsterdam, Netherlands</p>
+<list list-type="bullet"><list-item><p><related-object document-type="book-part" document-id="capecitabine">Capecitabine Therapy and <italic>DPYD</italic> Genotype</related-object></p></list-item></list>
+<p>Hickey, Scott, MD; Ohio State University, Columbus, OH, USA</p>
+<list list-type="bullet"><list-item><p><related-object document-type="book-part" document-id="mthfr">Methylenetetrahydrofolate Reductase Deficiency</related-object></p></list-item></list>
+<p>Holsappel, Inge, MSc; Royal Dutch Pharmacists Association (KNMP), The Hague, Netherlands</p>
+<list list-type="bullet"><list-item><p><related-object document-type="book-part" document-id="abacavir">Abacavir Therapy and <italic>HLA-B*57:01</italic> Genotype</related-object></p></list-item>
+<list-item><p><related-object document-type="book-part" document-id="carbamazepine">Carbamazepine Therapy and <italic>HLA</italic> Genotype</related-object></p></list-item>
+<list-item><p><related-object document-type="book-part" document-id="carvedilol">Carvedilol Therapy and <italic>CYP2D6</italic> Genotype</related-object></p></list-item>
+<list-item><p><related-object document-type="book-part" document-id="clopidogrel">Clopidogrel Therapy and <italic>CYP2C19</italic> Genotype</related-object></p></list-item>
+<list-item><p><related-object document-type="book-part" document-id="esomeprazole">Esomeprazole Therapy and <italic>CYP2C19</italic> Genotype</related-object></p></list-item>
+<list-item><p><related-object document-type="book-part" document-id="tamoxifen">Tamoxifen Therapy and <italic>CYP2D6</italic> Genotype</related-object></p></list-item>
+<list-item><p><related-object document-type="book-part" document-id="warfarin">Warfarin Therapy and <italic>VKORC1</italic> and <italic>CYP</italic> Genotype</related-object></p></list-item></list>
+<p>Hicks, David, MD; University of Rochester Medical Center, Rochester, NY, USA</p>
+<list list-type="bullet"><list-item><p><related-object document-type="book-part" document-id="trastuzumab">Trastuzumab (Herceptin) Therapy and <italic>ERBB2</italic> (<italic>HER2</italic>) Genotype</related-object></p></list-item></list>
+<p>Hudis, Clifford, MD; Weill Cornell Medical College, New York, NY, USA</p>
+<list list-type="bullet"><list-item><p><related-object document-type="book-part" document-id="trastuzumab">Trastuzumab (Herceptin) Therapy and <italic>ERBB2</italic> (<italic>HER2</italic>) Genotype</related-object></p></list-item></list>
+<p>Iwuchukwu, Otito F., RPh, PhD; Fairleigh Dickinson University School of Pharmacy, Florham Park, NJ, USA</p>
+<list list-type="bullet"><list-item><p><related-object document-type="book-part" document-id="irinotecan">Irinotecan Therapy and <italic>UGT1A1</italic> Genotype</related-object></p></list-item></list>
+<p>Johnson, Douglas, MD; Vanderbilt University Medical Center, Nashville, TN, USA</p>
+<list list-type="bullet"><list-item><p><related-object document-type="book-part" document-id="dabrafenib">Dabrafenib Therapy and <italic>BRAF</italic> and <italic>G6PD</italic> Genotype</related-object></p></list-item></list>
+<p>J&#x00F6;nsson, Erik, MD, PhD; Karolinksa Institutet, Stockholm, Sweden</p>
+<list list-type="bullet"><list-item><p><related-object document-type="book-part" document-id="schizophrenia">Schizophrenia</related-object></p></list-item></list>
+<p>Joshi, Avadhut, PhD; Translational Software, Bellevue, WA, USA</p>
+<list list-type="bullet"><list-item><p><related-object document-type="book-part" document-id="dabrafenib">Dabrafenib Therapy and <italic>BRAF</italic> and <italic>G6PD</italic> Genotype</related-object></p></list-item></list>
+<p>Kawedia, Jitesh, PhD; University of Texas MD Anderson Cancer Center, Houston, TX, USA</p>
+<list list-type="bullet"><list-item><p><related-object document-type="book-part" document-id="diazepam">Diazepam Therapy and <italic>CYP2C19</italic> Genotype</related-object></p></list-item>
+<list-item><p><related-object document-type="book-part" document-id="simeprevir">Simeprevir Therapy and <italic>IFNL3</italic> Genotype</related-object></p></list-item></list>
+<p>Kaye, Alan, MD, PhD; Louisiana State University Health Sciences Center, New Orleans, LA, USA</p>
+<list list-type="bullet"><list-item><p><related-object document-type="book-part" document-id="tramadol">Tramadol Therapy and <italic>CYP2D6</italic> Genotype</related-object></p></list-item></list>
+<p>Kim, Hyun, PharmD; Boston Children&#x2019;s Hospital, Boston, MA, USA</p>
+<list list-type="bullet"><list-item><p><related-object document-type="book-part" document-id="carbamazepine">Carbamazepine Therapy and <italic>HLA</italic> Genotype</related-object></p></list-item></list>
+<p>Kisor, David, PharmD; Manchester University, North Manchester, IN, USA</p>
+<list list-type="bullet"><list-item><p><related-object document-type="book-part" document-id="amitriptyline">Amitriptyline Therapy and <italic>CYP2D6</italic> and <italic>CYP2C19</italic> Genotype</related-object></p></list-item>
+<list-item><p><related-object document-type="book-part" document-id="imipramine">Imipramine Therapy and <italic>CYP2D6</italic> and <italic>CYP2C19</italic> Genotype</related-object></p></list-item>
+<list-item><p><related-object document-type="book-part" document-id="sofosbuvir">Sofosbuvir Therapy and <italic>IFNL4</italic> Genotype</related-object></p></list-item>
+<list-item><p><related-object document-type="book-part" document-id="thioridazine">Thioridazine Therapy and <italic>CYP2D6</italic> Genotype</related-object></p></list-item></list>
+<p>Kong, Ben, PharmD; Oregon Health &amp; Science University, Portland, OR, USA</p>
+<list list-type="bullet"><list-item><p><related-object document-type="book-part" document-id="brivaracetam">Brivaracetam Therapy and <italic>CYP2C19</italic> Genotype</related-object></p></list-item>
+<list-item><p><related-object document-type="book-part" document-id="carisoprodol">Carisoprodol Therapy and <italic>CYP2C19</italic> Genotype</related-object></p></list-item>
+<list-item><p><related-object document-type="book-part" document-id="irinotecan">Irinotecan Therapy and <italic>UGT1A1</italic> Genotype</related-object></p></list-item>
+<list-item><p><related-object document-type="book-part" document-id="lacosamide">Lacosamide Therapy and <italic>CYP2C19</italic> Genotype</related-object></p></list-item>
+<list-item><p><related-object document-type="book-part" document-id="propafenone">Propafenone Therapy and <italic>CYP2D6</italic> Genotype</related-object></p></list-item>
+<list-item><p><related-object document-type="book-part" document-id="risperidone">Risperidone Therapy and <italic>CYP2D6</italic> Genotype</related-object></p></list-item></list>
+<p>Laan, Ellen T.M., PhD; Amsterdam University Medical Centre, Amsterdam, Netherlands</p>
+<list list-type="bullet"><list-item><p><related-object document-type="book-part" document-id="flibanserin">Flibanserin Therapy and <italic>CYP2C19</italic> Genotype</related-object></p></list-item></list>
+<p>Lagging, Martin, MD, PhD; University of Gothenburg, Gothenburg, Sweden</p>
+<list list-type="bullet"><list-item><p><related-object document-type="book-part" document-id="sofosbuvir">Sofosbuvir Therapy and <italic>IFNL4</italic> Genotype</related-object></p></list-item></list>
+<p>Langer, Nicolas, PhD; Child Mind Institute, New York, NY, USA</p>
+<list list-type="bullet"><list-item><p><related-object document-type="book-part" document-id="achoo">ACHOO Syndrome</related-object></p></list-item></list>
+<p>Lee, Seok-Yang, PharmD; Sungkyunkan University, Seoul, Republic of Korea</p>
+<list list-type="bullet"><list-item><p><related-object document-type="book-part" document-id="flurbiprofen">Flurbiprofen Therapy and <italic>CYP2C9</italic> Genotype</related-object></p></list-item></list>
+<p>Leeder, Steven, PharmD, PhD; Children&#x2019;s Mercy Hospital, Kansas City, MO, USA</p>
+<list list-type="bullet"><list-item><p><related-object document-type="book-part" document-id="aripiprazole">Aripiprazole Therapy and <italic>CYP2D6</italic> Genotype</related-object></p></list-item></list>
+<p>Lennard, Lynne, PhD; University of Sheffield, Sheffield, UK</p>
+<list list-type="bullet"><list-item><p><related-object document-type="book-part" document-id="thioguanine">Thioguanine Therapy and <italic>TPMT</italic> Genotype</related-object></p></list-item></list>
+<p>Linder, Mark, PhD; University of Louisville, Louisville, KY, USA</p>
+<list list-type="bullet"><list-item><p><related-object document-type="book-part" document-id="risperidone">Risperidone Therapy and <italic>CYP2D6</italic> Genotype</related-object></p></list-item></list>
+<p>Lipkowitz, Stanley, MD, PhD; National Cancer Institute, Bethesda, MD, USA</p>
+<list list-type="bullet"><list-item><p><related-object document-type="book-part" document-id="trastuzumab">Trastuzumab (Herceptin) Therapy and <italic>ERBB2</italic> (<italic>HER2</italic>) Genotype</related-object></p></list-item></list>
+<p>Lively, Tracy, PhD; National Cancer Institute, Bethesda, MD, USA</p>
+<list list-type="bullet"><list-item><p><related-object document-type="book-part" document-id="trastuzumab">Trastuzumab (Herceptin) Therapy and <italic>ERBB2</italic> (<italic>HER2</italic>) Genotype</related-object></p></list-item></list>
+<p>Malhotra, Anil, MD; Hofstra Northwell School of Medicine, Hempstead, NY, USA</p>
+<list list-type="bullet"><list-item><p><related-object document-type="book-part" document-id="clozapine">Clozapine Therapy and <italic>CYP2D6</italic>, <italic>CYP1A2</italic>, and <italic>CYP3A4</italic> Genotype</related-object></p></list-item></list>
+<p>Manzi, Shannon, PharmD, BCPPS; Boston Children&#x2019;s Hospital, Boston, MA, USA</p>
+<list list-type="bullet"><list-item><p><related-object document-type="book-part" document-id="gentamicin">Gentamicin Therapy and <italic>MT-RNR1</italic> Genotype</related-object></p></list-item></list>
+<p>McGill, Neil William, MD; Royal Prince Alfred Hospital, Sydney, NSW, Australia</p>
+<list list-type="bullet"><list-item><p><related-object document-type="book-part" document-id="lesinurad">Lesinurad Therapy and <italic>CYP2C9</italic> Genotype</related-object></p></list-item></list>
+<p>Merl, Man Yee, PharmD, BCOP; Yale-New Haven Hospital, New Haven, CT, USA</p>
+<list list-type="bullet"><list-item><p><related-object document-type="book-part" document-id="irinotecan">Irinotecan Therapy and <italic>UGT1A1</italic> Genotype</related-object></p></list-item></list>
+<p>Molden, Espen, PhD; University of Oslo, Oslo, Norway</p>
+<list list-type="bullet"><list-item><p><related-object document-type="book-part" document-id="risperidone">Risperidone Therapy and <italic>CYP2D6</italic> Genotype</related-object></p></list-item></list>
+<p>Morton, Jenny, PhD, ScD; University of Cambridge, Cambridge, UK</p>
+<list list-type="bullet"><list-item><p><related-object document-type="book-part" document-id="deutetrabenazine">Deutetrabenazine Therapy and CYP2D6 Genotype</related-object></p></list-item></list>
+<p>Mukerjee, Gouri, PhD; Geneyouin Inc., Toronto, Canada</p>
+<list list-type="bullet"><list-item><p><related-object document-type="book-part" document-id="brivaracetam">Brivaracetam Therapy and <italic>CYP2C19</italic> Genotype</related-object></p></list-item>
+<list-item><p><related-object document-type="book-part" document-id="carisoprodol">Carisoprodol Therapy and <italic>CYP2C19</italic> Genotype</related-object></p></list-item>
+<list-item><p><related-object document-type="book-part" document-id="lacosamide">Lacosamide Therapy and <italic>CYP2C19</italic> Genotype</related-object></p></list-item>
+<list-item><p><related-object document-type="book-part" document-id="propafenone">Propafenone Therapy and <italic>CYP2D6</italic> Genotype</related-object></p></list-item></list>
+<p>M&#x00FC;ller, Daniel, MD, PhD; University of Toronto, Canada</p>
+<list list-type="bullet"><list-item><p><related-object document-type="book-part" document-id="clozapine">Clozapine Therapy and <italic>CYP2D6</italic>, <italic>CYP1A2</italic>, and <italic>CYP3A4</italic> Genotype</related-object></p></list-item></list>
+<p>Murphy, Michael, MD; University of Oxford, Oxford, UK</p>
+<list list-type="bullet"><list-item><p><related-object document-type="book-part" document-id="abo">ABO Blood Group</related-object></p></list-item></list>
+<p>Nagy, Mohamed, BPharm; Children's Cancer Hospital, Cairo, Egypt</p>
+<list list-type="bullet"><list-item><p><related-object document-type="book-part" document-id="amitriptyline">Amitriptyline Therapy and <italic>CYP2D6</italic> and <italic>CYP2C19</italic> Genotype</related-object></p></list-item>
+<list-item><p><related-object document-type="book-part" document-id="capecitabine">Capecitabine Therapy and <italic>DPYD</italic> Genotype</related-object></p></list-item>
+<list-item><p><related-object document-type="book-part" document-id="carbamazepine">Carbamazepine Therapy and <italic>HLA</italic> Genotype</related-object></p></list-item>
+<list-item><p><related-object document-type="book-part" document-id="carisoprodol">Carisoprodol Therapy and <italic>CYP2C19</italic> Genotype</related-object></p></list-item>
+<list-item><p><related-object document-type="book-part" document-id="fluorouracil">Fluorouracil Therapy and <italic>DPYD</italic> Genotype</related-object></p></list-item>
+<list-item><p><related-object document-type="book-part" document-id="flurbiprofen">Flurbiprofen Therapy and <italic>CYP2C9</italic> Genotype</related-object></p></list-item>
+<list-item><p><related-object document-type="book-part" document-id="imipramine">Imipramine Therapy and <italic>CYP2D6</italic> and <italic>CYP2C19</italic> Genotype</related-object></p></list-item>
+<list-item><p><related-object document-type="book-part" document-id="lesinurad">Lesinurad Therapy and <italic>CYP2C9</italic> Genotype</related-object></p></list-item>
+<list-item><p><related-object document-type="book-part" document-id="phenytoin">Phenytoin Therapy and <italic>HLA-B*15:02</italic> and <italic>CYP2C9</italic> Genotype</related-object></p></list-item>
+<list-item><p><related-object document-type="book-part" document-id="piroxicam">Piroxicam Therapy and <italic>CYP2C9</italic> Genotype</related-object></p></list-item>
+<list-item><p><related-object document-type="book-part" document-id="prasugrel">Prasugrel Therapy and CYP Genotype</related-object></p></list-item>
+<list-item><p><related-object document-type="book-part" document-id="propafenone">Propafenone Therapy and <italic>CYP2D6</italic> Genotype</related-object></p></list-item>
+<list-item><p><related-object document-type="book-part" document-id="risperidone">Risperidone Therapy and <italic>CYP2D6</italic> Genotype</related-object></p></list-item>
+<list-item><p><related-object document-type="book-part" document-id="thioridazine">Thioridazine Therapy and <italic>CYP2D6</italic> Genotype</related-object></p></list-item></list>
+<p>O&#x2019;Brien, Thomas, MD, MPH; National Cancer Institute, Bethesda, MD, USA</p>
+<list list-type="bullet"><list-item><p><related-object document-type="book-part" document-id="sofosbuvir">Sofosbuvir Therapy and <italic>IFNL4</italic> Genotype</related-object></p></list-item></list>
+<p>Obeng, Aniwaa Owusu, PharmD; Icahn School of Medicine at Mount Sinai, New York, NY, USA</p>
+<list list-type="bullet"><list-item><p><related-object document-type="book-part" document-id="maraviroc">Maraviroc Therapy and <italic>CCR5</italic> Genotype</related-object></p></list-item>
+<list-item><p><related-object document-type="book-part" document-id="prasugrel">Prasugrel Therapy and <italic>CYP</italic> Genotype</related-object></p></list-item></list>
+<p>Ostrov, David A., PhD; University of Florida College of Medicine, Gainesville, FL, USA</p>
+<list list-type="bullet"><list-item><p><related-object document-type="book-part" document-id="abacavir">Abacavir Therapy and <italic>HLA-B*57:01</italic> Genotype</related-object></p></list-item></list>
+<p>Patel, Jai N., PharmD, BCOP; Levine Cancer Institute, Charlotte, NC, USA</p>
+<list list-type="bullet"><list-item><p><related-object document-type="book-part" document-id="irinotecan">Irinotecan Therapy and <italic>UGT1A1</italic> Genotype</related-object></p></list-item></list>
+<p>Patrinos, George, PhD; University of Patras, Patra, Greece</p>
+<list list-type="bullet"><list-item><p><related-object document-type="book-part" document-id="fluorouracil">Fluorouracil Therapy and <italic>DPYD</italic> Genotype</related-object></p></list-item>
+<list-item><p><related-object document-type="book-part" document-id="risperidone">Risperidone Therapy and <italic>CYP2D6</italic> Genotype</related-object></p></list-item>
+<list-item><p><related-object document-type="book-part" document-id="warfarin">Warfarin Therapy and <italic>VKORC1</italic> and <italic>CYP</italic> Genotype</related-object></p></list-item></list>
+<p>Pauli, Emily, PharmD; Clearview Cancer Institute, Huntsville, AL, USA</p>
+<list list-type="bullet"><list-item><p><related-object document-type="book-part" document-id="capecitabine">Capecitabine Therapy and <italic>DPYD</italic> Genotype</related-object></p></list-item>
+<list-item><p><related-object document-type="book-part" document-id="phenytoin">Phenytoin Therapy and <italic>HLA-B*15:02</italic> and <italic>CYP2C9</italic> Genotype</related-object></p></list-item></list>
+<p>Pawloski, Pamala, PharmD; HealthPartners Institute, Bloomington, MN, USA</p>
+<list list-type="bullet"><list-item><p><related-object document-type="book-part" document-id="dabrafenib">Dabrafenib Therapy and <italic>BRAF</italic> and <italic>G6PD</italic> Genotype</related-object></p></list-item>
+<list-item><p><related-object document-type="book-part" document-id="vemurafenib">Vemurafenib Therapy and <italic>BRAF</italic> and <italic>NRAS</italic> Genotype</related-object></p></list-item></list>
+<p>Phillips, Elizabeth, MD, FIDSA; Vanderbilt University Medical Center, Nashville, TN, USA</p>
+<list list-type="bullet"><list-item><p><related-object document-type="book-part" document-id="abacavir">Abacavir Therapy and <italic>HLA-B*57:01</italic> Genotype</related-object></p></list-item></list>
+<p>Pirmohamed, Munir, MD, PhD; University of Liverpool, Liverpool, UK</p>
+<list list-type="bullet"><list-item><p><related-object document-type="book-part" document-id="abacavir">Abacavir Therapy and <italic>HLA-B*57:01</italic> Genotype</related-object></p></list-item></list>
+<p>Pollock, Bruce, MD, PhD; University of Toronto, Toronto, Canada</p>
+<list list-type="bullet"><list-item><p><related-object document-type="book-part" document-id="venlafaxine">Venlafaxine Therapy and <italic>CYP2D6</italic> Genotype</related-object></p></list-item></list>
+<p>Pratt, Victoria, PhD, FACMG; Indiana University School of Medicine, Indianapolis, IN, USA</p>
+<list list-type="bullet"><list-item><p><related-object document-type="book-part" document-id="fluorouracil">Fluorouracil Therapy and <italic>DPYD</italic> Genotype</related-object></p></list-item>
+<list-item><p><related-object document-type="book-part" document-id="irinotecan">Irinotecan Therapy and <italic>UGT1A1</italic> Genotype</related-object></p></list-item>
+<list-item><p><related-object document-type="book-part" document-id="maraviroc">Maraviroc Therapy and <italic>CCR5</italic> Genotype</related-object></p></list-item>
+<list-item><p><related-object document-type="book-part" document-id="prasugrel">Prasugrel Therapy and <italic>CYP</italic> Genotype</related-object></p></list-item></list>
+<p>Purcell, Anthony, PhD; Monash University, Melbourne, Australia</p>
+<list list-type="bullet"><list-item><p><related-object document-type="book-part" document-id="abacavir">Abacavir Therapy and <italic>HLA-B*57:01</italic> Genotype</related-object></p></list-item></list>
+<p>Rahman, Shamima, PhD, FRCP; University College London, London, UK</p>
+<list list-type="bullet"><list-item><p><related-object document-type="book-part" document-id="gentamicin">Gentamicin Therapy and <italic>MT-RNR1</italic> Genotype</related-object></p></list-item></list>
+<p>Rashed, Rashed, BCNSP, MSc; Children&#x2019;s Cancer Hospital, Cairo, Egypt</p>
+<list list-type="bullet"><list-item><p><related-object document-type="book-part" document-id="irinotecan">Irinotecan Therapy and <italic>UGT1A1</italic> Genotype</related-object></p></list-item></list>
+<p>Rogawski, Michael, MD, PhD; University of California, Davis, CA, USA</p>
+<list list-type="bullet"><list-item><p><related-object document-type="book-part" document-id="brivaracetam">Brivaracetam Therapy and <italic>CYP2C19</italic> Genotype</related-object></p></list-item>
+<list-item><p><related-object document-type="book-part" document-id="carbamazepine">Carbamazepine Therapy and <italic>HLA</italic> Genotype</related-object></p></list-item>
+<list-item><p><related-object document-type="book-part" document-id="clobazam">Clobazam Therapy and <italic>CYP2C19</italic> Genotype</related-object></p></list-item>
+<list-item><p><related-object document-type="book-part" document-id="phenytoin">Phenytoin Therapy and <italic>HLA-B*15:02</italic> and <italic>CYP2C9</italic> Genotype</related-object></p></list-item></list>
+<p>Rosenzweig, Mark, PhD; Foundation Medicine Inc., Cambridge, MA, USA</p>
+<list list-type="bullet"><list-item><p><related-object document-type="book-part" document-id="dabrafenib">Dabrafenib Therapy and <italic>BRAF</italic> and <italic>G6PD</italic> Genotype</related-object></p></list-item>
+<list-item><p><related-object document-type="book-part" document-id="vemurafenib">Vemurafenib Therapy and <italic>BRAF</italic> and <italic>NRAS</italic> Genotype</related-object></p></list-item></list>
+<p>Ross, Lisa, MS; ViiV Healthcare, Durham, NC, USA</p>
+<list list-type="bullet"><list-item><p><related-object document-type="book-part" document-id="abacavir">Abacavir Therapy and <italic>HLA-B*57:01</italic> Genotype</related-object></p></list-item></list>
+<p>Saab, Yolande, PharmD, PhD; Lebanese American University, Beirut, Lebanon</p>
+<list list-type="bullet"><list-item><p><related-object document-type="book-part" document-id="amitriptyline">Amitriptyline Therapy and <italic>CYP2D6</italic> and <italic>CYP2C19</italic> Genotype</related-object></p></list-item>
+<list-item><p><related-object document-type="book-part" document-id="imipramine">Imipramine Therapy and <italic>CYP2D6</italic> and <italic>CYP2C19</italic> Genotype</related-object></p></list-item>
+<list-item><p><related-object document-type="book-part" document-id="thioridazine">Thioridazine Therapy and <italic>CYP2D6</italic> Genotype</related-object></p></list-item></list>
+<p>Saruwatari, Junji, PhD; Kumamoto University, Kumamoto, Japan</p>
+<list list-type="bullet"><list-item><p><related-object document-type="book-part" document-id="clobazam">Clobazam Therapy and <italic>CYP2C19</italic> Genotype</related-object></p></list-item></list>
+<p>Schellens, Jan, MD, PhD; The Netherlands Cancer Institute, Amsterdam, Netherlands</p>
+<list list-type="bullet"><list-item><p><related-object document-type="book-part" document-id="capecitabine">Capecitabine Therapy and <italic>DPYD</italic> Genotype</related-object></p></list-item></list>
+<p>Schneeweiss, Andreas, MD; Heidelberg University Hospital, Heidelberg, Germany</p>
+<list list-type="bullet"><list-item><p><related-object document-type="book-part" document-id="pertuzumab">Pertuzumab Therapy and <italic>ERBB2</italic> (<italic>HER2</italic>) Genotype</related-object></p></list-item></list>
+<p>Schroth, Werner, PhD; Institute of Clinical Pharmacology, Stuttgart, Germany</p>
+<list list-type="bullet"><list-item><p><related-object document-type="book-part" document-id="tamoxifen">Tamoxifen Therapy and <italic>CYP2D6</italic> Genotype</related-object></p></list-item></list>
+<p>Schulman, Sol, MD; Harvard Medical School, Boston, MA, USA</p>
+<list list-type="bullet"><list-item><p><related-object document-type="book-part" document-id="warfarin">Warfarin Therapy and <italic>VKORC1</italic> and <italic>CYP</italic> Genotype</related-object></p></list-item></list>
+<p>Scott, Stuart, PhD, ABMGG; Icahn School of Medicine at Mount Sinai, New York, NY, USA</p>
+<list list-type="bullet"><list-item><p><related-object document-type="book-part" document-id="allopurinol">Allopurinol Therapy and <italic>HLA-B*58:01</italic> Genotype</related-object></p></list-item>
+<list-item><p><related-object document-type="book-part" document-id="amitriptyline">Amitriptyline Therapy and <italic>CYP2D6</italic> and <italic>CYP2C19</italic> Genotype</related-object></p></list-item>
+<list-item><p><related-object document-type="book-part" document-id="azathioprine">Azathioprine Therapy and <italic>TPMT</italic> Genotype</related-object></p></list-item>
+<list-item><p><related-object document-type="book-part" document-id="celecoxib">Celecoxib Therapy and <italic>CYP2C9</italic> Genotype</related-object></p></list-item>
+<list-item><p><related-object document-type="book-part" document-id="clopidogrel">Clopidogrel Therapy and <italic>CYP2C19</italic> Genotype</related-object></p></list-item>
+<list-item><p><related-object document-type="book-part" document-id="deutetrabenazine">Deutetrabenazine Therapy and CYP2D6 Genotype</related-object></p></list-item>
+<list-item><p><related-object document-type="book-part" document-id="diazepam">Diazepam Therapy and <italic>CYP2C19</italic> Genotype</related-object></p></list-item>
+<list-item><p><related-object document-type="book-part" document-id="esomeprazole">Esomeprazole Therapy and <italic>CYP2C19</italic> Genotype</related-object></p></list-item>
+<list-item><p><related-object document-type="book-part" document-id="flibanserin">Flibanserin Therapy and <italic>CYP2C19</italic> Genotype</related-object></p></list-item>
+<list-item><p><related-object document-type="book-part" document-id="gentamicin">Gentamicin Therapy and <italic>MT-RNR1</italic> Genotype</related-object></p></list-item>
+<list-item><p><related-object document-type="book-part" document-id="imipramine">Imipramine Therapy and <italic>CYP2D6</italic> and <italic>CYP2C19</italic> Genotype</related-object></p></list-item>
+<list-item><p><related-object document-type="book-part" document-id="lacosamide">Lacosamide Therapy and <italic>CYP2C19</italic> Genotype</related-object></p></list-item>
+<list-item><p><related-object document-type="book-part" document-id="mercaptopurine">Mercaptopurine Therapy and <italic>TPMT</italic> Genotype</related-object></p></list-item>
+<list-item><p><related-object document-type="book-part" document-id="omeprazole">Omeprazole Therapy and <italic>CYP2C19</italic> Genotype</related-object></p></list-item>
+<list-item><p><related-object document-type="book-part" document-id="phenytoin">Phenytoin Therapy and <italic>HLA-B*15:02</italic> and <italic>CYP2C9</italic> Genotype</related-object></p></list-item>
+<list-item><p><related-object document-type="book-part" document-id="simeprevir">Simeprevir Therapy and <italic>IFNL3</italic> Genotype</related-object></p></list-item>
+<list-item><p><related-object document-type="book-part" document-id="tamoxifen">Tamoxifen Therapy and <italic>CYP2D6</italic> Genotype</related-object></p></list-item>
+<list-item><p><related-object document-type="book-part" document-id="thioguanine">Thioguanine Therapy and <italic>TPMT</italic> Genotype</related-object></p></list-item>
+<list-item><p><related-object document-type="book-part" document-id="venlafaxine">Venlafaxine Therapy and <italic>CYP2D6</italic> Genotype</related-object></p></list-item></list>
+<p>Siasos, Gerasimos, MD, PhD, FCCP, FACC; Brigham and Women&#x2019;s Hospital, Boston, MA, USA</p>
+<list list-type="bullet"><list-item><p><related-object document-type="book-part" document-id="clopidogrel">Clopidogrel Therapy and <italic>CYP2C19</italic> Genotype</related-object></p></list-item></list>
+<p>Skaar, Todd, PhD; Indiana University, Bloomington, IN, USA</p>
+<list list-type="bullet"><list-item><p><related-object document-type="book-part" document-id="codeine">Codeine Therapy and <italic>CYP2D6</italic> Genotype</related-object></p></list-item></list>
+<p>Stockis, Armel, UCB Pharma, Brussels, Belgium</p>
+<list list-type="bullet"><list-item><p><related-object document-type="book-part" document-id="brivaracetam">Brivaracetam Therapy and <italic>CYP2C19</italic> Genotype</related-object></p></list-item></list>
+<p>Sukasem, Chonlaphat, PhD; Mahidol University, Bangkok, Thailand</p>
+<list list-type="bullet"><list-item><p><related-object document-type="book-part" document-id="carbamazepine">Carbamazepine Therapy and <italic>HLA</italic> Genotype</related-object></p></list-item>
+<list-item><p><related-object document-type="book-part" document-id="risperidone">Risperidone Therapy and <italic>CYP2D6</italic> Genotype</related-object></p></list-item></list>
+<p>Sweatt, J David, PhD; Vanderbilt University, Nashville, TN, USA</p>
+<list list-type="bullet"><list-item><p><related-object document-type="book-part" document-id="pitthopkins">Pitt-Hopkins Syndrome</related-object></p></list-item></list>
+<p>Thirumaran, Ranjit, MPharm, PhD; Genelex Labs, Seattle, WA, USA</p>
+<list list-type="bullet"><list-item><p><related-object document-type="book-part" document-id="imipramine">Imipramine Therapy and <italic>CYP2D6</italic> and <italic>CYP2C19</italic> Genotype</related-object></p></list-item></list>
+<p>Thompson, Alex, MD, PhD; Duke University Medical Centre, Durham, NC, USA</p>
+<list list-type="bullet"><list-item><p><related-object document-type="book-part" document-id="simeprevir">Simeprevir Therapy and <italic>IFNL3</italic> Genotype</related-object></p></list-item></list>
+<p>Trenk, Dietmar, PhD; Albert Ludwig University of Freiburg, Feiburg, Germany</p>
+<list list-type="bullet"><list-item><p><related-object document-type="book-part" document-id="clopidogrel">Clopidogrel Therapy and <italic>CYP2C19</italic> Genotype</related-object></p></list-item></list>
+<p>Tsunedomi, Ryouichi, PhD; Yamaguchi University Graduate School of Medicine, Yamaguchi, Japan</p>
+<list list-type="bullet"><list-item><p><related-object document-type="book-part" document-id="irinotecan">Irinotecan Therapy and <italic>UGT1A1</italic> Genotype</related-object></p></list-item></list>
+<p>Uppugunduri, Chakradhara, PhD; University of Geneva, Geneva, Switzerland</p>
+<list list-type="bullet"><list-item><p><related-object document-type="book-part" document-id="amitriptyline">Amitriptyline Therapy and <italic>CYP2D6</italic> and <italic>CYP2C19</italic> Genotype</related-object></p></list-item>
+<list-item><p><related-object document-type="book-part" document-id="celecoxib">Celecoxib Therapy and <italic>CYP2C9</italic> Genotype</related-object></p></list-item>
+<list-item><p><related-object document-type="book-part" document-id="flurbiprofen">Flurbiprofen Therapy and <italic>CYP2C9</italic> Genotype</related-object></p></list-item>
+<list-item><p><related-object document-type="book-part" document-id="diazepam">Diazepam Therapy and <italic>CYP2C19</italic> Genotype</related-object></p></list-item>
+<list-item><p><related-object document-type="book-part" document-id="imipramine">Imipramine Therapy and <italic>CYP2D6</italic> and <italic>CYP2C19</italic> Genotype</related-object></p></list-item>
+<list-item><p><related-object document-type="book-part" document-id="lesinurad">Lesinurad Therapy and <italic>CYP2C9</italic> Genotype</related-object></p></list-item>
+<list-item><p><related-object document-type="book-part" document-id="piroxicam">Piroxicam Therapy and <italic>CYP2C9</italic> Genotype</related-object></p></list-item>
+<list-item><p><related-object document-type="book-part" document-id="warfarin">Warfarin Therapy and <italic>VKORC1</italic> and <italic>CYP</italic> Genotype</related-object></p></list-item></list>
+<p>van Rhenen, Mandy, MSc; Royal Dutch Pharmacists Association (KNMP), The Hague, Netherlands</p>
+<list list-type="bullet"><list-item><p><related-object document-type="book-part" document-id="amitriptyline">Amitriptyline Therapy and <italic>CYP2D6</italic> and <italic>CYP2C19</italic> Genotype</related-object></p></list-item>
+<list-item><p><related-object document-type="book-part" document-id="imipramine">Imipramine Therapy and <italic>CYP2D6</italic> and <italic>CYP2C19</italic> Genotype</related-object></p></list-item>
+<list-item><p><related-object document-type="book-part" document-id="metoprolol">Metoprolol Therapy and <italic>CYP2D6</italic> Genotype</related-object></p></list-item>
+<list-item><p><related-object document-type="book-part" document-id="propafenone">Propafenone Therapy and <italic>CYP2D6</italic> Genotype</related-object></p></list-item>
+<list-item><p><related-object document-type="book-part" document-id="risperidone">Risperidone Therapy and <italic>CYP2D6</italic> Genotype</related-object></p></list-item></list>
+<p>Visk, DeeAnn, PhD; San Diego, CA, USA</p>
+<list list-type="bullet"><list-item><p><related-object document-type="book-part" document-id="propafenone">Propafenone Therapy and <italic>CYP2D6</italic> Genotype</related-object></p></list-item></list>
+<p>Wadelius, Mia, PhD; Uppsala University, Uppsala, Sweden</p>
+<list list-type="bullet"><list-item><p><related-object document-type="book-part" document-id="allopurinol">Allopurinol Therapy and <italic>HLA-B*58:01</italic> Genotype</related-object></p></list-item>
+<list-item><p><related-object document-type="book-part" document-id="atomoxetine">Atomoxetine Therapy and <italic>CYP2D6</italic> Genotype</related-object></p></list-item>
+<list-item><p><related-object document-type="book-part" document-id="esomeprazole">Esomeprazole Therapy and <italic>CYP2C19</italic> Genotype</related-object></p></list-item>
+<list-item><p><related-object document-type="book-part" document-id="irinotecan">Irinotecan Therapy and <italic>UGT1A1</italic> Genotype</related-object></p></list-item>
+<list-item><p><related-object document-type="book-part" document-id="omeprazole">Omeprazole Therapy and <italic>CYP2C19</italic> Genotype</related-object></p></list-item></list>
+<p>Wainberg, Mark, PhD, OC, OQ, FRSC; McGill University, Montreal, Quebec, Canada</p>
+<list list-type="bullet"><list-item><p><related-object document-type="book-part" document-id="maraviroc">Maraviroc Therapy and <italic>CCR5</italic> Genotype</related-object></p></list-item></list>
+<p>Wikistrand, John, MD, PhD; University of Gothenburg, Gothenbeg, Sweden</p>
+<list list-type="bullet"><list-item><p><related-object document-type="book-part" document-id="metoprolol">Metoprolol Therapy and <italic>CYP2D6</italic> Genotype</related-object></p></list-item></list>
+<p>Yin, Ji-Ye; Xiangya Hospital, Central South University, Changsha, Hunan Province, China</p>
+<list list-type="bullet"><list-item><p><related-object document-type="book-part" document-id="irinotecan">Irinotecan Therapy and <italic>UGT1A1</italic> Genotype</related-object></p></list-item></list>
+<p>Zujewski, Jo Anne, MD; National Cancer Institute, Bethesda, MD, USA</p>
+<list list-type="bullet"><list-item><p><related-object document-type="book-part" document-id="pertuzumab">Pertuzumab Therapy and <italic>ERBB2</italic> (<italic>HER2</italic>) Genotype</related-object></p></list-item></list>
+</body>
+</book-part>
+

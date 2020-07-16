@@ -2,20 +2,20 @@ type File {
   id: ID!
   name: String!
   source: String!
-  mimetype: String!
+  mimeType: String!
 }
 
 input NewFileInput {
   name: String
   source: String
-  mimetype: String
+  mimeType: String
 }
 
 input UpdateFileInput {
   id: ID!
   name: String
   source: String
-  mimetype: String
+  mimeType: String
   data: String
   hashed: String
 }

@@ -11,13 +11,62 @@ const editorAuthor = `
   surname
 `
 
-const bookComponent = `
+const bookComponentVersion = `
   id
   bookId
+  bookComponentId
   title
   updated
   created
-  isPublished
+  publishedDate
+  abstract
+  versionName
+  status
+  sourceFile {
+    id
+    name
+  }
+  convertedFile {
+    id
+    name
+  }
+  supportFiles {
+    id
+    name
+    created
+    versionName
+  }
+  images {
+    id
+    name
+    created
+    versionName
+    mimeType
+  }
+  metadata {
+    author {
+      ${editorAuthor}
+    }
+    book_component_id
+    language
+    alt_title
+    sub_title
+    date_created
+    date_updated
+  }
+`
+
+const bookComponent = `
+  id
+  bookId
+  bookComponentVersionId
+  fileVersions {
+    ${bookComponentVersion}
+  }
+  title
+  updated
+  created
+  publishedDate
   abstract
   divisionId
   versionName
@@ -251,16 +300,6 @@ const GET_BOOK_COMPONENT = gql`
   query getBookComponent($id: ID!) {
     getBookComponent(id: $id) {
       ${bookComponent}
-      files {
-        id
-        created
-        sourceFile
-        sourceFileId
-        convertedFile
-        convertedFileId
-        versionName
-        status
-      }
       users {
         userId
         username
@@ -321,14 +360,7 @@ const UPDATE_BOOK_COMPONENTS = gql`
 const UPDATE_FILE_VERSION = gql`
   mutation updateFileVersion($id: ID!, $input: UpdateFileVersionInput) {
     updateFileVersion(id: $id, input: $input) {
-      id
-      sourceFileId
-      convertedFileId
-      sourceFile
-      convertedFile
-      created
-      versionName
-      status
+      ${bookComponentVersion}
     }
   }
 `
@@ -360,28 +392,7 @@ const UPDATE_BOOK_COMPONENT_ORDER = gql`
 const UPLOAD_FILE_VERSION = gql`
   mutation($file: UploadVersionFile, $id: ID!) {
     uploadFileVersion(file: $file, id: $id) {
-      id
-      bookComponentId
-      created
-      sourceFile
-      sourceFileId
-      convertedFile
-      convertedFileId
-      versionName
-      status
-      abstract
-      title
-      metadata {
-        author {
-          ${editorAuthor}
-        }
-        book_component_id
-        language
-        alt_title
-        sub_title
-        date_created
-        date_updated
-      }
+      ${bookComponentVersion}
     }
   }
 `

@@ -25,8 +25,6 @@ const { model: Book } = require('ncbi-data-model/src/book')
 
 const { model: Division } = require('ncbi-data-model/src/division')
 
-const { model: File } = require('ncbi-data-model/src/file')
-
 const { ON_UPLOAD_PROGRESS } = asyncIterators
 
 const getBookComponents = async (_, { bookId }, ctx) => {
@@ -35,7 +33,9 @@ const getBookComponents = async (_, { bookId }, ctx) => {
 }
 const getBookComponent = async (_, { id }, ctx) => {
   // eslint-disable-next-line no-return-await
-  let bookComponent = await BookComponent.query().findOne({ id })
+  let bookComponent = await BookComponent.query().findOne({
+    bookComponentVersionId: id,
+  })
 
   const bookService = await BookService.getBook({
     id: bookComponent.bookId,
@@ -48,8 +48,8 @@ const getBookComponent = async (_, { id }, ctx) => {
   )
 
   bookComponent = await bookComponent
-    .getFileVersions()
-    .orderByRaw('files.version_name::int desc')
+    .getBookComponentVersions()
+    .orderByRaw('file_versions.version_name::int desc')
 
   return Object.assign({}, bookComponent, {
     bookComponentUsers: bookUsers,
@@ -73,12 +73,17 @@ const uploadConvertFiles = async (_, { files, id: bookId }, context) => {
             {
               finish: async data => {
                 const {
-                  fileConvertedSaved,
-                  fileSourceSaved,
+                  fileServiceConverted,
+                  fileServiceSource,
+                  fileServiceSupport,
+                  fileServiceImage,
                 } = await FileService.saveSourceConvertedFile(data)
+
                 resolve({
-                  converted: fileConvertedSaved,
-                  source: fileSourceSaved,
+                  converted: fileServiceConverted,
+                  images: fileServiceImage,
+                  source: fileServiceSource,
+                  supportFiles: fileServiceSupport,
                 })
               },
               uploadProgress: percentage => {
@@ -98,39 +103,93 @@ const uploadConvertFiles = async (_, { files, id: bookId }, context) => {
   )
 
   const bookComponents = await Promise.all(
-    dbModels.map(async ({ converted, source }) => {
-      pubsub.publish(`${ON_UPLOAD_PROGRESS}.${context.user}`, {
-        uploadConvertFileProgress: {
-          file: source.name,
-          percentage: 100,
-          status: 'converting',
-          total: files.length,
-        },
-      })
-      /* Send Stream File to NCBI */
-      NcbiConnectionFactory.SendWordFile(source.source, source.name, {
-        finish: () => {
-          pubsub.publish(`${ON_UPLOAD_PROGRESS}.${context.user}`, {
-            uploadConvertFileProgress: {
-              file: source.name,
-              percentage: 100,
-              status: 'converted',
-              total: files.length,
-            },
-          })
-        },
-      })
+    dbModels.map(
+      async ({
+        converted,
+        source: { model: sourceFile },
+        supportFiles,
+        images,
+      }) => {
+        const { model: convertedFile } = converted
+        pubsub.publish(`${ON_UPLOAD_PROGRESS}.${context.user}`, {
+          uploadConvertFileProgress: {
+            file: sourceFile.name,
+            percentage: 80,
+            status: 'converting',
+            total: files.length,
+          },
+        })
+        /* Send Stream File to NCBI */
+        NcbiConnectionFactory.SendWordFile(sourceFile.source, sourceFile.name, {
+          finish: () => {
+            pubsub.publish(`${ON_UPLOAD_PROGRESS}.${context.user}`, {
+              uploadConvertFileProgress: {
+                file: sourceFile.name,
+                percentage: 100,
+                status: 'converted',
+                total: files.length,
+              },
+            })
+          },
+        })
 
-      return await BookComponentService.createFromXML(
-        {
-          bookId,
-          files: [source.id, converted.id],
-          title: source.name,
-          versionName: '1',
-        },
-        context.user,
-      )
-    }),
+        const filesModel = [
+          {
+            bookComponentId: null,
+            category: 'converted',
+            fileId: convertedFile.id,
+          },
+          {
+            bookComponentId: null,
+            category: 'source',
+            fileId: sourceFile.id,
+          },
+          ...supportFiles.map(support => ({
+            bookComponentId: null,
+            category: support.category,
+            fileId: support.id,
+          })),
+          ...images.map(image => ({
+            bookComponentId: null,
+            category: image.category,
+            fileId: image.id,
+          })),
+        ]
+
+        const parsedData = await converted.parseXML()
+
+        if (parsedData) {
+          return await BookComponentService.CreateNewVersion(
+            {
+              abstract: parsedData.metadata.abstract,
+              bookId,
+              componentType: parsedData.type,
+              files: filesModel,
+              metadata: {
+                ...parsedData.metadata,
+                book_component_id: parsedData.id,
+                date_created: await parsedData.metadata.date_created,
+                date_updated: await parsedData.metadata.date_updated,
+                filename: sourceFile.name,
+              },
+              title: parsedData.metadata.title,
+            },
+            context.user,
+          )
+        }
+        return await BookComponentService.CreateNewVersion(
+          {
+            bookId,
+            files: filesModel,
+            metadata: {
+              filename: sourceFile.name,
+            },
+            title: sourceFile.name,
+          },
+          context.user,
+        )
+      },
+    ),
   )
 
   const divisions = await Division.query().where({
@@ -141,10 +200,10 @@ const uploadConvertFiles = async (_, { files, id: bookId }, context) => {
     bookComponents.map(async component => {
       const division = divisions.find(div =>
         BookComponent.typesPerDivision()[div.label].includes(
-          component.componentType,
+          component.model.componentType,
         ),
       )
-      division.bookComponents.push(component.id)
+      division.bookComponents.push(component.model.id)
 
       return await Division.query()
         .patch({ bookComponents: division.bookComponents })
@@ -153,17 +212,18 @@ const uploadConvertFiles = async (_, { files, id: bookId }, context) => {
     }),
   )
 
-  return bookComponents
+  return bookComponents.map(async bc => {
+    return await bc.model
+      .getBookComponentVersions()
+      .orderByRaw('file_versions.version_name::int desc')
+  })
 }
 
 const updateBookComponent = async (_, { id, input }, ctx) => {
-  const book = await BookComponent.query()
-    .patch(input)
-    .findOne({ id })
-    .returning('*')
-    .debug()
-
-  return book
+  const bookComponent = await BookComponent.query().patchAndFetchById(id, input)
+  return await bookComponent
+    .getBookComponentVersions()
+    .orderByRaw('file_versions.version_name::int desc')
 }
 
 const updateBookComponents = async (_, { bookComponents }, ctx) => {
@@ -218,36 +278,15 @@ const publishBookComponents = async (_, { bookComponent }, ctx) => {
     }),
   )
 
-  // const divisions = await Division.query().where({
-  //   bookId: allBookComponentServices[0].model.bookId,
-  // })
-
-  // const UpdatedDivisions = divisions.map(division => {
-  //   // update Divisions
-  //   publishedVersions.forEach(async bc => {
-  //     const position = division.bookComponents.findIndex(
-  //       bcp => bcp === bc.oldBookComponent.id,
-  //     )
-  //     if (position >= 0) {
-  //       division.bookComponents[position] = bc.newBookComponent.id
-  //     }
-  //   })
-  //   return division
-  // })
-
-  // await Promise.all(
-  //   UpdatedDivisions.map(async division => {
-  //     await Division.query()
-  //       .patch({ bookComponents: division.bookComponents })
-  //       .findOne({ id: division.id })
-  //       .debug()
-  //   }),
-  // )
-
-  return publishedVersions.map(publish => ({
-    current: publish.updatedBookComponent,
-    previous: publish.updatedBookComponent,
-  }))
+  return publishedVersions.map(async publish => {
+    const bc = await publish.updatedBookComponent
+      .getBookComponentVersions()
+      .orderByRaw('file_versions.version_name::int desc')
+    return {
+      current: bc,
+      previous: bc,
+    }
+  })
 }
 
 module.exports = {
@@ -319,49 +358,6 @@ module.exports = {
       })
 
       return divisionId
-    },
-    async files(bookComponent, _, ctx) {
-      let fileIds = []
-      bookComponent.files.forEach(f => {
-        fileIds = fileIds.concat(f.files)
-      })
-
-      let fileVersion = await File.query()
-        .select('id', 'created', 'name', 'category')
-        .whereIn('id', fileIds)
-        .andWhere(querybuilder => {
-          querybuilder
-            .where('category', 'source')
-            .orWhere('category', 'converted')
-        })
-
-      fileVersion = Object.assign(
-        {},
-        ...fileVersion.map(item => ({ [item.id]: item })),
-      )
-
-      return bookComponent.files.map(bc => {
-        let sourceFile = {}
-        let convertedFile = {}
-        bc.files.forEach(bcf => {
-          if (fileVersion[bcf].category === 'source') {
-            sourceFile = fileVersion[bcf]
-          } else {
-            convertedFile = fileVersion[bcf]
-          }
-        })
-
-        return {
-          convertedFile: convertedFile.name,
-          convertedFileId: convertedFile.id,
-          created: sourceFile.created,
-          id: bc.id,
-          sourceFile: sourceFile.name,
-          sourceFileId: sourceFile.id,
-          status: bc.status,
-          versionName: bc.versionName,
-        }
-      })
     },
     async users(bookComponent, _, ctx) {
       const bookComponentService = await BookComponentService.getBookComponent({

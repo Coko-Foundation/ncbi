@@ -2,6 +2,7 @@
 
 const { Model } = require('objection')
 const BaseModel = require('@pubsweet/base-model')
+const uuid = require('uuid')
 
 class BookComponent extends BaseModel {
   constructor(properties) {
@@ -13,9 +14,15 @@ class BookComponent extends BaseModel {
     return 'book_component'
   }
 
+  $beforeInsert() {
+    super.$beforeInsert()
+    this.bookComponentVersionId = this.bookComponentVersionId || uuid.v4()
+  }
+
   static get relationMappings() {
     const { model: Book } = require('../book')
-    const { model: FileVersion } = require('../fileVersion')
+    const { model: BookComponentVersion } = require('../bookComponentVersion')
+    const { model: FileModel } = require('../file')
     const { model: Division } = require('../division')
 
     return {
@@ -35,13 +42,25 @@ class BookComponent extends BaseModel {
         modelClass: Division,
         relation: Model.BelongsToOneRelation,
       },
-      files: {
+      fileVersions: {
+        join: {
+          from: 'book_component.book_component_version_id',
+          to: 'book_component_version.book_component_id',
+        },
+        modelClass: BookComponentVersion,
+        relation: Model.HasManyRelation,
+      },
+      supplementaryFiles: {
         join: {
           from: 'book_component.id',
-          to: 'file_version.book_component_id',
+          through: {
+            from: 'book_component_file.book_component_id',
+            to: 'book_component_file.file_id',
+          },
+          to: 'files.id',
         },
-        modelClass: FileVersion,
-        relation: Model.HasManyRelation,
+        modelClass: FileModel,
+        relation: BaseModel.ManyToManyRelation,
       },
     }
   }
@@ -52,6 +71,10 @@ class BookComponent extends BaseModel {
         abstract: {
           type: ['string', 'null'],
         },
+        bookComponentVersionId: {
+          format: 'uuid',
+          type: ['string', 'null'],
+        },
         bookId: {
           format: 'uuid',
           type: ['string', 'null'],
@@ -59,9 +82,6 @@ class BookComponent extends BaseModel {
         componentType: {
           default: 'chapter',
           type: ['string', 'chapter'],
-        },
-        isPublished: {
-          type: ['boolean', false],
         },
         metadata: {
           default: {
@@ -132,6 +152,10 @@ class BookComponent extends BaseModel {
         parentId: {
           type: ['string', 'null'],
         },
+        publishedDate: {
+          default: null,
+          type: ['string', 'null'],
+        },
         status: {
           default: 'preview',
           type: ['string', 'null'],
@@ -140,6 +164,7 @@ class BookComponent extends BaseModel {
           type: ['string', 'null'],
         },
         versionName: {
+          default: '1',
           type: ['string', 'null'],
         },
       },
@@ -156,8 +181,8 @@ class BookComponent extends BaseModel {
     return this.$query().joinEager('division')
   }
 
-  getFileVersions() {
-    return this.$query().joinEager('files')
+  getBookComponentVersions() {
+    return this.$query().joinEager('fileVersions')
   }
 
   static typesPerDivision() {

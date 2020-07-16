@@ -1,0 +1,129 @@
+/* eslint-disable react/prop-types */
+import React, { useState } from 'react'
+import { Button } from '@pubsweet/ui'
+import { th } from '@pubsweet/ui-toolkit'
+import moment from 'moment'
+import config from 'config'
+import styled from 'styled-components'
+import { TableLocalData } from './../../../../components/Datatable'
+
+const StyledTableLocalData = styled(TableLocalData)`
+  .ReactVirtualized__Table__rowColumn {
+    color: #eee !important;
+  }
+`
+
+const StyledButton = styled(Button)`
+  text-transform: none;
+`
+
+const NewButton = styled(Button)`
+  color: ${th('colorPrimary')};
+  border: ${th('borderWidth')} ${th('borderStyle')} ${th('colorPrimary')};
+  border-radius: ${th('borderRadius')};
+
+  background: white;
+  margin: 0;
+  padding-top: 0;
+  padding-bottom: 0;
+  height: 35px;
+
+  &:hover {
+    background: transparent;
+  }
+  &:focus {
+    background: transparent;
+  }
+`
+
+const ImageFiles = ({ files = [] }) => {
+  const [image, setImageFiles] = useState({
+    files: files[0].images,
+    more: false,
+  })
+
+  const columns = [
+    {
+      cellRenderer: () => ({ cellData }) => (
+        <StyledButton>{cellData}</StyledButton>
+      ),
+      dataKey: 'name',
+      disableSort: true,
+      label: 'Filename ',
+    },
+    {
+      dataKey: 'mimeType',
+      disableSort: true,
+      label: 'mime Type ',
+    },
+    {
+      cellRenderer: () => ({ cellData }) => (
+        <>
+          {' '}
+          {moment
+            .utc(cellData)
+            .utcOffset(moment().utcOffset())
+            .format('L LT')}{' '}
+          by Admin
+        </>
+      ),
+      dataKey: 'created',
+      disableSort: true,
+      label: 'Uploaded ',
+    },
+    {
+      cellRenderer: () => ({ cellData }) => (
+        <StyledButton>V{cellData}</StyledButton>
+      ),
+      dataKey: 'versionName',
+      disableSort: true,
+      label: 'File Version',
+    },
+  ]
+  return (
+    <>
+      <StyledTableLocalData
+        columns={columns}
+        dataTable={image.files}
+        headerHeight="50"
+        highlightFirstRow
+        key="book-component-files"
+        noDataMessage="No files available"
+        onRowClick={props => {
+          const rowData = files[props.index]
+          const link = `${config['pubsweet-client'].baseUrl}/downloadFileVersion?id=${rowData.sourceFile.id}&category=image`
+
+          window.location.href = link
+        }}
+        rowHeight="40"
+      />
+      {!image.more ? (
+        <NewButton
+          onClick={e => {
+            let fileList = []
+            files.forEach(fileVersion => {
+              fileList = fileList.concat(fileVersion.images)
+            })
+            setImageFiles({ files: [...fileList], more: true })
+          }}
+          primary
+          size="small"
+        >
+          Show all versions
+        </NewButton>
+      ) : (
+        <NewButton
+          onClick={e => {
+            setImageFiles({ files: files[0].images, more: false })
+          }}
+          primary
+          size="small"
+        >
+          Show Less
+        </NewButton>
+      )}
+    </>
+  )
+}
+
+export default ImageFiles

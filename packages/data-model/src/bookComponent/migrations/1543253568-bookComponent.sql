@@ -7,13 +7,16 @@ create table book_component (
   
   -- foreign
   book_id uuid not null references books,
+  book_component_version_id uuid not null,
+  parent_id uuid,
+
   -- own
-  parent_id text,
   abstract text,
   status text,
   version_name text,
   component_type text,
-  is_published boolean default false,
+  published_date timestamp with time zone default current_timestamp,
   title text,
-  metadata jsonb
+  metadata jsonb,
+  unique(book_component_version_id)
 );

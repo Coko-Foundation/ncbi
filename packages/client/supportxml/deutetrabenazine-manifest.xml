@@ -1,0 +1,63 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<!DOCTYPE eXtylesManifest SYSTEM 'C:\Program Files (x86)\eXtyles\DTD\eXtylesSIManifest.dtd'>
+<eXtylesManifest id='DEMO-ID-01'>
+    <LogFileOpen LogFilePath='C:\extyles_service\output\lathrops\wc-lathrops\' LogFileName='deutetrabenazine-eXtylesProcessLog.xml'/>
+    <LogMessage MessageNumber="20002" MessageClass="800">Starting eXtyles Processing</LogMessage>
+    <LogMessage MessageNumber="20003" MessageClass="800">Opening File deutetrabenazine.docx</LogMessage>
+                
+    <WordDocument WordFilePath='C:\extyles_service\input\lathrops\wc-lathrops\' WordFileName='deutetrabenazine.docx' Enabled='1'>
+        <LogMessage MessageNumber="20004" MessageClass="800">Starting Processing File deutetrabenazine.docx</LogMessage>
+        <DocumentInformation  Enabled='1'>
+            <DocumentInformationField Key='ManifestID' Value='DEMO-ID-01'/>
+            <DocumentInformationField Key='Publisher' Value='NCBI Bookshelf'/>
+            <DocumentInformationField Key='PublisherName' Value='NCBI Bookshelf'/>
+            <DocumentInformationField Key='JournalID' Value='Prepub'/>
+            <DocumentInformationField Key='JournalName' Value='NCBI Prepublished Books'/>
+            <DocumentInformationField Key='ArticleType' Value='Chapter'/>
+            <DocumentInformationField Key='ArticleID' Value='Chapter'/>
+        </DocumentInformation>
+        <Activate Enabled='1'/>
+        <CleanUp Enabled='1'>
+		    <CleanUpAction Name='chkRemoveEmphStrong' Param='N'/>
+		    <CleanUpAction Name='chkRemoveUserStyle' Param='N'/> <!-- 1. Changed to Y as per Jira BK-7983, 2. Changed back to N as per Jira BK-8131 -->
+		    <!-- <CleanUpAction Name='chkFlattenAutoNumbering' Param='N'/> changed by [BK-10181] -->
+            <CleanUpAction Name='chkLeadParSpace' Param='Y'/> <!--This will turn off removal of leading and trailing white space in all paragraphs.--> 
+		    <!--CleanUpAction Name='chkFlattenFields' Param='N'/-->
+            <CleanUpAction Name='chkAutoStyle' Param='N'/> <!-- Changed to N as per Jira BK-8114 -->
+            <CleanUpAction Name='chkFlattenAutoNumbering' Param='Y'/> <!-- Added as per Jira BK-15124 -->
+            <CleanUpAction Name='chkRemoveTableBorders' Param='Y'/> <!-- Added as per Jira BK-15124 -->
+		</CleanUp>
+        <AdvancedProcesses Enabled='1'>
+            <LogMessage MessageNumber="20005" MessageClass="800">Starting Advanced Processes for deutetrabenazine.docx</LogMessage>
+            <!--Process ProcessName='StyleRefs'/-->
+            <Process ProcessName='ParseBib' Param='RestructRef="no"'/>
+            <Process ProcessName='PubmedAP'/>
+            <!-- Citation Styles:
+                1 = Harvard (name/date) style
+                2 = Numbers in brackets [2]
+                3 = Numbers in parentheses (3)
+                4 = Superscript numbers (4)
+                5 = Superscript numbers in parentheses(5)
+                6 = Numbers in parentheses except tables (6)
+                8 = Superscript numbers in brackets[8]
+                9 = Italic numbers in parentheses (9)
+            -->
+
+            <!-- Option specified via CMS interface: Numbered() -->
+            <Process ProcessName='Citations' Param='CitStyle=3'/>
+            <Process ProcessName='CitOrder' Param='CitStyle=3'/>
+        
+         
+            <Process ProcessName='AuthPars'/> <!-- Per email from Bruce -->       
+            <LogMessage MessageNumber="20006" MessageClass="800">Completed Advanced Processes for deutetrabenazine.docx</LogMessage>
+        </AdvancedProcesses>
+        <!-- <Export ExportFilterName='XML.trt' ExportFilePath='C:\extyles_service\output\lathrops\wc-lathrops\' Enabled='1'/> Per email from Bruce -->
+        <!--<Export ExportFilterName='NCBINLMXML.trt' ExportFilePath='C:\extyles_service\output\lathrops\wc-lathrops\' Enabled='1'/> JIRA BK-15591 -->
+        <Export ExportFilterName='NCBIBITS20XML.trt' ExportFilePath='C:\extyles_service\output\lathrops\wc-lathrops\' Enabled='1'/>        
+
+        <LogMessage MessageNumber="20007" MessageClass="800">Completed Processing File deutetrabenazine.docx</LogMessage>
+    </WordDocument>
+    <LogMessage MessageNumber="20008" MessageClass="800">Closed File deutetrabenazine.docx</LogMessage>
+    <LogMessage MessageNumber="20009" MessageClass="800">Completed eXtyles Processing</LogMessage>
+    <LogFileClose/>
+</eXtylesManifest>
