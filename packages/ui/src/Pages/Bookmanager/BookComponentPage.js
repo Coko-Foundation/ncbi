@@ -95,7 +95,7 @@ const Separator = styled.div`
 `
 
 const BookComponentPage = props => {
-  let history = useHistory()
+  const history = useHistory()
   const { bookId, bookComponentId } = props.match.params
   const { prev, next } = props
 
@@ -237,21 +237,21 @@ const BookComponentPage = props => {
               <Status color={color}>{statusName}</Status>
               <Separator />
               <OutlinedButton
-                primary
                 disabled={
                   activeBookComponentVersion != bookComponentVersions ||
                   statusName !== 'Published'
                 }
                 onClick={createNewBookcomponentVersion}
+                primary
               >
                 New Version
               </OutlinedButton>
 
               <VersionPagination
-                totalRecords={bookComponentVersions}
-                pageLimit={1}
                 currentPage={activeBookComponentVersion}
                 onPageChanged={onPageClick}
+                pageLimit={1}
+                totalRecords={bookComponentVersions}
               />
             </RightComponent>
             <BookComponentTabs
