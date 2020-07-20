@@ -208,10 +208,13 @@ class BookComponentService {
         await componentService.clone()
       } else {
         componentService = new BookComponentService(
-          omit(Object.assign(data, { id: componentService.model.id }), [
-            'files',
-            'bookComponentId',
-          ]),
+          omit(
+            Object.assign(data, {
+              id: componentService.model.id,
+              versionName: componentService.model.versionName,
+            }),
+            ['files', 'bookComponentId'],
+          ),
         )
         await componentService.save()
       }

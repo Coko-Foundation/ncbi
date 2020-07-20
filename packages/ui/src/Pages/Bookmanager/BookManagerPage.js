@@ -249,9 +249,6 @@ const BookManagerPage = ({
                     moveIndex,
                   )
 
-                  // console.log(foundDivision)
-                  // debugger
-
                   client.writeData({
                     data: foundDivision,
                     id: `Division:${section.id}`,

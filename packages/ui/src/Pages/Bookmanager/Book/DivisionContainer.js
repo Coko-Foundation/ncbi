@@ -99,14 +99,10 @@ const bookComponentTarget = {
     props.updateOrder(sourceObj)
   },
   hover(props, monitor, component) {
-    // console.log('test')
     const { id } = props
     const sourceObj = monitor.getItem()
     if (id !== sourceObj.listId && props.bookComponents.length === 0) {
-      // sourceObj.listId = id
-      // console.log(component)
-      // debugger
-      // sourceObj.index = props.bookComponents.length
+      sourceObj.index = props.bookComponents.length
       props.pushCard(sourceObj, 0, id)
     }
   },

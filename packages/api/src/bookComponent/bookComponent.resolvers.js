@@ -32,7 +32,6 @@ const getBookComponents = async (_, { bookId }, ctx) => {
   return bookComponent
 }
 const getBookComponent = async (_, { id }, ctx) => {
-  console.time('Time this')
   // eslint-disable-next-line no-return-await
   let bookComponent = await BookComponent.query().findOne({
     bookComponentVersionId: id,
@@ -52,7 +51,6 @@ const getBookComponent = async (_, { id }, ctx) => {
     .getBookComponentVersions()
     .orderByRaw('file_versions.version_name::int desc')
 
-  console.timeEnd('Time this')
   return Object.assign({}, bookComponent, {
     bookComponentUsers: bookUsers,
     users: bookTeams,
