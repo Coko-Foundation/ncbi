@@ -5,10 +5,11 @@
 import React, { useEffect } from 'react'
 import styled from 'styled-components'
 import { useQuery } from '@apollo/react-hooks'
-import { Icon, Link } from '@pubsweet/ui'
+import { Icon, Link, Button } from '@pubsweet/ui'
 import { th } from '@pubsweet/ui-toolkit'
 import query from './graphql'
 import useMenu from '../../common/useMenu'
+import { VersionPagination } from '../../components'
 import { BookMetadata, BookSettings, BookTeams } from './Book/Modals'
 
 import { BookComponentTabs } from './BookComponent'
@@ -49,17 +50,30 @@ const Right = styled.div`
   justify-content: flex-end;
   cursor: pointer;
 `
+const RightComponent = styled.div`
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  position: absolute;
+  right: 50px;
+  top: 120px;
+`
 const Status = styled.div`
   display: flex;
   align-items: center;
   justify-content: flex-end;
   border: 1px solid ${props => props.color};
   color: ${props => props.color};
-  position: absolute;
-  right: 50px;
-  top: 120px;
+  /* position: absolute; */
+  /* right: 50px;
+  top: 120px; */
   padding: 4px 8px 4px 8px;
   text-transform: capitalize;
+`
+const Separator = styled.div`
+  border-right: 2px solid #eee;
+  height: 35px;
+  padding: 8px;
 `
 
 const BookComponentPage = props => {
@@ -165,7 +179,16 @@ const BookComponentPage = props => {
       <Root>
         {bookComponent && bookObject ? (
           <>
-            <Status color={color}>{statusName}</Status>
+            <RightComponent>
+              <Status color={color}>{statusName}</Status>
+              <Separator />
+              <Button disabled={statusName !== 'Published'}>New Version</Button>
+              <VersionPagination
+                maxVersion={
+                  bookComponent && bookComponent.getBookComponent.versionName
+                }
+              />
+            </RightComponent>
             <BookComponentTabs
               book={bookObject}
               bookComponent={bookComponent?.getBookComponent}
