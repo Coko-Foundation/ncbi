@@ -21,10 +21,15 @@ class NcbiConnectionFactory {
 
     const ftpAdapter = new FtpAdapter(config)
     const service = new NcbiService(ftpAdapter)
-    await service.connection()
-    await service.send(data, `${FTP_WORD_INPUT_PATH}/${name}`)
-    events.finish()
-    service.close()
+    try {
+      await service.connection()
+      await service.send(data, `${FTP_WORD_INPUT_PATH}/${name}`)
+      events.finish()
+      service.close()
+    } catch (e) {
+      events.finish()
+      service.close()
+    }
   }
 }
 

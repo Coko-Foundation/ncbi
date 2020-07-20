@@ -156,8 +156,11 @@ export default ({ book }) => {
     isValid,
   } = useUploadFile()
   const [modalIsOpen, setIsOpen] = useState(false)
+  const [isUploadEnabled, setUpload] = useState(false)
   const [uploadBookComponent] = useMutation(query.UPLOAD_CONVERT_FILE)
   const { s } = useContext(ConstantsContext)
+
+  const conversionBulkFinished = fileList.every(f => f.status === 'converted')
 
   return (
     <Root>
@@ -171,7 +174,7 @@ export default ({ book }) => {
       >
         Bulk upload
       </NewButton>
-      {!modalIsOpen && !isEmpty(currentFile) && (
+      {!conversionBulkFinished && !modalIsOpen && !isEmpty(currentFile) && (
         <FixedUploadConvertLoader>
           <ProgressBar
             circleOneStroke="#d9edfe"
@@ -239,6 +242,7 @@ export default ({ book }) => {
                   <input
                     {...getInputProps({
                       onClick: () => {
+                        setUpload(false)
                         dispatch({
                           type: 'removeConverted',
                         })
@@ -281,7 +285,8 @@ export default ({ book }) => {
                         </span>
                       </RowItem>
                       <RowItemIcon>
-                        {item.status === 'readyToUpload' ? (
+                        {item.status === 'readyToUpload' ||
+                        item.errors.length > 0 ? (
                           <Icon
                             color={th('colorError')}
                             onClick={() => {
@@ -306,8 +311,9 @@ export default ({ book }) => {
           <ModalFooter>
             <Button
               data-test-id="book-uplaod"
-              disabled={!isValid}
+              disabled={!isValid || isUploadEnabled}
               onClick={async () => {
+                setUpload(true)
                 dispatch({
                   payload: {
                     update: {

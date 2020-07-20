@@ -32,6 +32,7 @@ const getBookComponents = async (_, { bookId }, ctx) => {
   return bookComponent
 }
 const getBookComponent = async (_, { id }, ctx) => {
+  console.time('Time this')
   // eslint-disable-next-line no-return-await
   let bookComponent = await BookComponent.query().findOne({
     bookComponentVersionId: id,
@@ -51,6 +52,7 @@ const getBookComponent = async (_, { id }, ctx) => {
     .getBookComponentVersions()
     .orderByRaw('file_versions.version_name::int desc')
 
+  console.timeEnd('Time this')
   return Object.assign({}, bookComponent, {
     bookComponentUsers: bookUsers,
     users: bookTeams,
@@ -208,7 +210,6 @@ const uploadConvertFiles = async (_, { files, id: bookId }, context) => {
       return await Division.query()
         .patch({ bookComponents: division.bookComponents })
         .findById(division.id)
-        .debug()
     }),
   )
 
@@ -256,7 +257,6 @@ const updateBookComponentOrder = async (
     await Division.query()
       .patch({ bookComponents: division.bookComponents })
       .findOne({ id: division.id })
-      .debug()
   })
 
   const book = await Book.query().findOne({ id: bookId })
@@ -274,7 +274,7 @@ const publishBookComponents = async (_, { bookComponent }, ctx) => {
 
   const publishedVersions = await Promise.all(
     allBookComponentServices.map(async bc => {
-      return await bc.newPublishedVersion(ctx.user)
+      return await bc.newPublishedVersion()
     }),
   )
 
@@ -282,15 +282,25 @@ const publishBookComponents = async (_, { bookComponent }, ctx) => {
     const bc = await publish.updatedBookComponent
       .getBookComponentVersions()
       .orderByRaw('file_versions.version_name::int desc')
+
     return {
       current: bc,
-      previous: bc,
     }
   })
 }
 
 module.exports = {
   BookComponent: {
+    async fileVersions(bookComponent) {
+      bookComponent.fileVersions = (bookComponent.fileVersions || []).map(
+        async fv => {
+          fv.files = await fv.getFiles()
+          return fv
+        },
+      )
+
+      return bookComponent.fileVersions
+    },
     async bookComponentUsers(bookComponent, _, ctx) {
       /* Get book Component Teams */
       const bookComponentService = await BookComponentService.getBookComponent({

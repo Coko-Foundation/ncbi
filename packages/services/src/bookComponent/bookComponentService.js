@@ -156,7 +156,7 @@ class BookComponentService {
     return await bookComponentService.createVersion(data.files)
   }
 
-  async newPublishedVersion(userId) {
+  async newPublishedVersion() {
     const updatedBookComponent = await BookComponent.query()
       .patch({
         publishedDate: new Date().toISOString(),

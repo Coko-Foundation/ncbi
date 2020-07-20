@@ -67,9 +67,7 @@ const SupportFiles = ({ files = [] }) => {
       label: 'Uploaded ',
     },
     {
-      cellRenderer: () => ({ cellData }) => (
-        <StyledButton>V{cellData}</StyledButton>
-      ),
+      cellRenderer: () => ({ cellData }) => <>V{cellData}</>,
       dataKey: 'versionName',
       disableSort: true,
       label: 'File Version',
@@ -85,8 +83,8 @@ const SupportFiles = ({ files = [] }) => {
         key="book-component-files"
         noDataMessage="No files available"
         onRowClick={props => {
-          const rowData = files[props.index]
-          const link = `${config['pubsweet-client'].baseUrl}/downloadFileVersion?id=${rowData.sourceFile.id}&category=support`
+          const rowData = support.files[props.index]
+          const link = `${config['pubsweet-client'].baseUrl}/downloadFileVersion?id=${rowData.id}&category=support`
 
           window.location.href = link
         }}

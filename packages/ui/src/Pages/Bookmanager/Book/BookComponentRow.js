@@ -9,6 +9,7 @@ import styled from 'styled-components'
 import moment from 'moment'
 import { Checkbox } from '@pubsweet/ui'
 import { DragSource, DropTarget } from 'react-dnd'
+import { cloneDeep } from 'lodash'
 import flow from 'lodash/flow'
 import ConstantsContext from '../../../../../client/app/constantsContext'
 
@@ -140,18 +141,19 @@ const cardSource = {
     return {
       index: props.index,
       listId: props.listId,
-      row: props.row,
+      row: cloneDeep(props.row),
     }
   },
 
-  endDrag(props, monitor) {
-    const item = monitor.getItem()
-    const dropResult = monitor.getDropResult()
+  // endDrag(props, monitor) {
+  //   const item = monitor.getItem()
+  //   const dropResult = monitor.getDropResult()
 
-    if (dropResult && dropResult.listId !== item.listId) {
-      props.removeCard(item.index)
-    }
-  },
+  //   console.log(item, dropResult)
+  //   // if (dropResult && dropResult.listId !== item.listId) {
+  //   //   props.removeCard(item.index)
+  //   // }
+  // },
 }
 
 const cardTarget = {
@@ -161,7 +163,7 @@ const cardTarget = {
     const sourceListId = monitor.getItem().listId
 
     // Don't replace items with themselves
-    if (dragIndex === hoverIndex) {
+    if (dragIndex === hoverIndex && sourceListId === props.listId) {
       return
     }
 
@@ -169,7 +171,10 @@ const cardTarget = {
     const hoverBoundingRect = findDOMNode(component).getBoundingClientRect()
 
     // Get vertical middle
-    const hoverMiddleY = (hoverBoundingRect.bottom - hoverBoundingRect.top) / 2
+    const hoverMiddleY1 =
+      (hoverBoundingRect.bottom - hoverBoundingRect.top) / 2 - 10
+    const hoverMiddleY2 =
+      (hoverBoundingRect.bottom - hoverBoundingRect.top) / 2 + 10
 
     // Determine mouse position
     const clientOffset = monitor.getClientOffset()
@@ -177,22 +182,39 @@ const cardTarget = {
     // Get pixels to the top
     const hoverClientY = clientOffset.y - hoverBoundingRect.top
 
+    if (sourceListId !== props.listId) {
+      let updateIndex =
+        hoverClientY > hoverMiddleY1
+          ? component.props.index + 1
+          : component.props.index - 1
+      updateIndex = updateIndex < 0 ? 0 : updateIndex
+      monitor.getItem().index = updateIndex
+
+      component.props.changeSection(
+        monitor.getItem(),
+        updateIndex,
+        props.listId,
+      )
+      return
+    }
+
     // Only perform the move when the mouse has crossed half of the items height
     // When dragging downwards, only move when the cursor is below 50%
     // When dragging upwards, only move when the cursor is above 50%
 
     // Dragging downwards
-    if (dragIndex < hoverIndex && hoverClientY < hoverMiddleY) {
+    if (dragIndex < hoverIndex && hoverClientY < hoverMiddleY1) {
       return
     }
 
     // Dragging upwards
-    if (dragIndex > hoverIndex && hoverClientY > hoverMiddleY) {
+    if (dragIndex > hoverIndex && hoverClientY > hoverMiddleY2) {
       return
     }
 
     // Time to actually perform the action
     if (props.listId === sourceListId) {
+      // debugger
       props.moveCard(dragIndex, hoverIndex)
 
       // Note: we're mutating the monitor item here!

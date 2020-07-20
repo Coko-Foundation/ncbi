@@ -6,7 +6,7 @@
 /* eslint-disable react/prop-types */
 import React, { useEffect, useState } from 'react'
 import styled from 'styled-components'
-import { useQuery, useMutation } from '@apollo/react-hooks'
+import { useQuery, useMutation, useApolloClient } from '@apollo/react-hooks'
 import { Accordion, Checkbox, IconButton } from '@pubsweet/ui'
 
 import { th, lighten } from '@pubsweet/ui-toolkit'
@@ -84,12 +84,24 @@ const Row = styled.div`
   height: ${props => props.height || '40px'};
 `
 
+const arrayMove = (arr, oldIndex, newIndex) => {
+  if (newIndex >= arr.length) {
+    let k = newIndex - arr.length + 1
+    while (k--) {
+      arr.push(undefined)
+    }
+  }
+  arr.splice(newIndex, 0, arr.splice(oldIndex, 1)[0])
+  return arr // for testing
+}
+
 const BookManagerPage = ({
   history,
   match: {
     params: { bookId },
   },
 }) => {
+  const client = useApolloClient()
   const [selectedRows, setSelectedRows] = useState([])
   const { data, loading } = useQuery(query.GET_BOOK_USERS, {
     variables: {
@@ -157,85 +169,64 @@ const BookManagerPage = ({
           <Title>{data.getBook.title}</Title>
           <BookTOC book={data.getBook} divisions={data.getBook.divisions} />
         </Header>
-        {data.getBook.divisions.map(section => [
-          <Accordion
-            label={section.label
-              .replace(/([a-z0-9])([A-Z])/g, '$1 $2')
-              .toUpperCase()}
-            startExpanded
-          >
-            <Row height="40px">
-              <Column width="15px">
-                <Checkbox
-                  checked={
-                    checker(selectedRows, section.bookComponents) &&
-                    selectedRows.length &&
-                    section.bookComponents.length
-                  }
-                  name="checkbox"
-                  onChange={event => {
-                    if (event.target.checked) {
-                      setSelectedRows(
-                        section.bookComponents.concat(selectedRows),
-                      )
-                    } else {
-                      const removeIndex = []
-                      section.bookComponents.forEach(bc => {
-                        selectedRows.forEach((selectedBc, index) => {
-                          if (bc.id === selectedBc.id) {
-                            removeIndex.push(selectedBc.id)
-                          }
-                        })
-                      })
-
-                      const updatedSelectedRows = selectedRows.filter(
-                        sel => !removeIndex.includes(sel.id),
-                      )
-
-                      setSelectedRows([...updatedSelectedRows])
+        {data.getBook.divisions.map(section =>
+          // debugger
+          [
+            <Accordion
+              label={section.label
+                .replace(/([a-z0-9])([A-Z])/g, '$1 $2')
+                .toUpperCase()}
+              startExpanded
+            >
+              <Row height="40px">
+                <Column width="15px">
+                  <Checkbox
+                    checked={
+                      checker(selectedRows, section.bookComponents) &&
+                      selectedRows.length &&
+                      section.bookComponents.length
                     }
-                  }}
-                />
-              </Column>
-              <ColumnTitle className="header">TITLE</ColumnTitle>
-              <Column className="header">VERSION</Column>
-              <Column className="header" width="150px">
-                LAST PUBLISHED
-              </Column>
-              <Column className="header">STATUS </Column>
-              <Column className="header" width="200px">
-                LAST UPDATED
-              </Column>
-            </Row>
-            <DivisionContainer
-              bookComponents={section.bookComponents}
-              id={section.id}
-              onRowClick={item => {
-                const bookComponentUrl = `/bookmanager/${bookId}/${item.bookComponentVersionId}`
-                history.push(bookComponentUrl)
-              }}
-              selectedRows={selectedRows}
-              setSelectedRows={setSelectedRows}
-              updateOrder={({ listId: divisionId, index, row: { id } }) => {
-                updateBookComponentOrder({
-                  update: (store, { data: { updateBookComponentOrder } }) => {
-                    const dataUpdate = cloneDeep(
-                      store.readQuery({
-                        query: query.GET_BOOK_USERS,
-                        variables: {
-                          id: bookId,
-                          input: {
-                            skip: 0,
-                            sort: { direction: 'asc', field: ['username'] },
-                            take: 10,
-                          },
-                        },
-                      }),
-                    )
-                    dataUpdate.getBook.divisions =
-                      updateBookComponentOrder.divisions
-                    store.writeQuery({
-                      data: dataUpdate,
+                    name="checkbox"
+                    onChange={event => {
+                      if (event.target.checked) {
+                        setSelectedRows(
+                          section.bookComponents.concat(selectedRows),
+                        )
+                      } else {
+                        const removeIndex = []
+                        section.bookComponents.forEach(bc => {
+                          selectedRows.forEach((selectedBc, index) => {
+                            if (bc.id === selectedBc.id) {
+                              removeIndex.push(selectedBc.id)
+                            }
+                          })
+                        })
+
+                        const updatedSelectedRows = selectedRows.filter(
+                          sel => !removeIndex.includes(sel.id),
+                        )
+
+                        setSelectedRows([...updatedSelectedRows])
+                      }
+                    }}
+                  />
+                </Column>
+                <ColumnTitle className="header">TITLE</ColumnTitle>
+                <Column className="header">VERSION</Column>
+                <Column className="header" width="150px">
+                  LAST PUBLISHED
+                </Column>
+                <Column className="header">STATUS </Column>
+                <Column className="header" width="200px">
+                  LAST UPDATED
+                </Column>
+              </Row>
+              <DivisionContainer
+                bookComponents={section.bookComponents}
+                id={section.id}
+                moveCard={(dragIndex, moveIndex) => {
+                  const dataUpdate = cloneDeep(
+                    client.readQuery({
                       query: query.GET_BOOK_USERS,
                       variables: {
                         id: bookId,
@@ -245,20 +236,80 @@ const BookManagerPage = ({
                           take: 10,
                         },
                       },
-                    })
-                  },
-                  variables: {
-                    bookId: data.getBook.id,
-                    divisionId,
-                    id,
+                    }),
+                  )
+
+                  const foundDivision = cloneDeep(
+                    dataUpdate.getBook.divisions,
+                  ).find(div => div.id === section.id)
+
+                  foundDivision.bookComponents = arrayMove(
+                    foundDivision.bookComponents,
+                    dragIndex,
+                    moveIndex,
+                  )
+
+                  // console.log(foundDivision)
+                  // debugger
+
+                  client.writeData({
+                    data: foundDivision,
+                    id: `Division:${section.id}`,
+                  })
+                }}
+                onRowClick={item => {
+                  const bookComponentUrl = `/bookmanager/${bookId}/${item.bookComponentVersionId}`
+                  history.push(bookComponentUrl)
+                }}
+                pushCard={(bookComponent, index, sectionId) => {
+                  const foundDivision = section
+
+                  const previousDivision = data.getBook.divisions.find(
+                    div => div.id === bookComponent.listId,
+                  )
+                  bookComponent.listId = sectionId
+                  const foundIndex = previousDivision.bookComponents.findIndex(
+                    div => div.id === bookComponent.row.id,
+                  )
+                  previousDivision.bookComponents.splice(foundIndex, 1)
+                  ;(foundDivision?.bookComponents || []).splice(
                     index,
-                  },
-                })
-              }}
-            />
-          </Accordion>,
-          <Line />,
-        ])}
+                    0,
+                    bookComponent.row,
+                  )
+
+                  client.writeData({
+                    data: previousDivision,
+                    id: `Division:${previousDivision.id}`,
+                  })
+
+                  client.writeData({
+                    data: bookComponent.row,
+                    id: `BookComponent:${bookComponent.row.id}`,
+                  })
+
+                  client.writeData({
+                    data: foundDivision,
+                    id: `Division:${sectionId}`,
+                  })
+                }}
+                selectedRows={selectedRows}
+                setSelectedRows={setSelectedRows}
+                updateOrder={({ listId: divisionId, index, row: { id } }) => {
+                  updateBookComponentOrder({
+                    variables: {
+                      bookId: data.getBook.id,
+                      divisionId,
+                      id,
+                      index,
+                    },
+                  })
+                }}
+              />
+            </Accordion>,
+            <Line />,
+          ],
+        )}
       </Root>{' '}
       <ActionBar
         items={[

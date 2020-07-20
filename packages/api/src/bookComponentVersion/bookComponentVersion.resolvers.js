@@ -51,18 +51,29 @@ const uploadFileVersion = async (_, { file, id }, context) => {
   } = await FileService.saveSourceConvertedFile(data)
 
   /* Send Stream File to NCBI */
-  NcbiConnectionFactory.SendWordFile(source.model.source, source.model.name, {
-    finish: () => {
-      pubsub.publish(`${ON_UPLOAD_PROGRESS}.${context.user}`, {
-        uploadConvertFileProgress: {
-          file: source.model.name,
-          percentage: 100,
-          status: 'converted',
-          total: 1,
-        },
-      })
-    },
-  })
+  try {
+    NcbiConnectionFactory.SendWordFile(source.model.source, source.model.name, {
+      finish: () => {
+        pubsub.publish(`${ON_UPLOAD_PROGRESS}.${context.user}`, {
+          uploadConvertFileProgress: {
+            file: source.model.name,
+            percentage: 100,
+            status: 'converted',
+            total: 1,
+          },
+        })
+      },
+    })
+  } catch (e) {
+    pubsub.publish(`${ON_UPLOAD_PROGRESS}.${context.user}`, {
+      uploadConvertFileProgress: {
+        file: source.model.name,
+        percentage: 100,
+        status: 'converted',
+        total: 1,
+      },
+    })
+  }
 
   const bookComponentVersion = await BookComponentVersion.query()
     .findOne({
@@ -126,20 +137,21 @@ const uploadFileVersion = async (_, { file, id }, context) => {
     )
   }
 
-  return await BookComponentVersion.query()
+  const bookComponentVersionResult = await BookComponentVersion.query()
     .findOne({
       bookComponentId: id,
     })
     .orderBy('created', 'desc')
+
+  bookComponentVersionResult.files = await bookComponentVersion.getFiles()
+
+  return bookComponentVersionResult
 }
 
 module.exports = {
   BookComponentVersion: {
     async convertedFile(bookComponentVersion, _, ctx) {
-      const bookComponentVersionModel = new BookComponentVersion(
-        bookComponentVersion,
-      )
-      return (await bookComponentVersionModel.getFiles()).find(
+      return bookComponentVersion.files.find(
         file => file.category === 'converted',
       )
     },
@@ -148,7 +160,7 @@ module.exports = {
         bookComponentVersion,
       )
 
-      return (await bookComponentVersionModel.getFiles())
+      return bookComponentVersion.files
         .filter(file => file.category === 'image')
         .map(file => ({
           ...file,
@@ -156,19 +168,14 @@ module.exports = {
         }))
     },
     async sourceFile(bookComponentVersion, _, ctx) {
-      const bookComponentVersionModel = new BookComponentVersion(
-        bookComponentVersion,
-      )
-      return (await bookComponentVersionModel.getFiles()).find(
-        file => file.category === 'source',
-      )
+      return bookComponentVersion.files.find(file => file.category === 'source')
     },
     async supportFiles(bookComponentVersion, _, ctx) {
       const bookComponentVersionModel = new BookComponentVersion(
         bookComponentVersion,
       )
 
-      return (await bookComponentVersionModel.getFiles())
+      return bookComponentVersion.files
         .filter(file => file.category === 'support')
         .map(file => ({
           ...file,

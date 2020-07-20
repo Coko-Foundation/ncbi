@@ -1,55 +1,24 @@
+/* eslint-disable no-param-reassign */
 /* eslint-disable no-debugger */
 /* eslint-disable react/jsx-no-bind */
 /* eslint-disable react/prop-types */
 import React, { Component } from 'react'
+import styled from 'styled-components'
 import update from 'immutability-helper'
 import { DropTarget } from 'react-dnd'
 import BookComponentRow from './BookComponentRow'
 
+const Line = styled.hr`
+  border: 1px solid #0b65cb;
+`
 class Container extends Component {
-  constructor(props) {
-    super(props)
-    this.state = {
-      bookComponents: props.bookComponents,
-    }
-  }
+  pushCard(bookComponent, index) {
+    this.state.bookComponents.splice(index, 0, bookComponent.row)
 
-  static getDerivedStateFromProps(nextProps, prevState) {
-    let updated = false
-    nextProps.bookComponents.forEach(bc => {
-      let found = false
-      prevState.bookComponents.forEach(stateBc => {
-        if (bc.id === stateBc.id) {
-          found = true
-          if (
-            bc.status !== stateBc.status ||
-            bc.versionName !== stateBc.versionName
-          ) {
-            updated = true
-          }
-        }
-      })
-
-      if (!found) updated = true
-    })
-
-    if (nextProps.bookComponents.length !== prevState.bookComponents.length) {
-      updated = true
-    }
-
-    if (updated)
-      return {
-        bookComponents: nextProps.bookComponents,
-      }
-
-    return true
-  }
-
-  pushCard(bookComponent) {
     this.setState(
       update(this.state, {
         bookComponents: {
-          $push: [bookComponent],
+          $set: this.state.bookComponents,
         },
       }),
     )
@@ -82,26 +51,43 @@ class Container extends Component {
   }
 
   render() {
-    const { bookComponents } = this.state
-    const { connectDropTarget } = this.props
-    const style = {
-      minHeight: '100px',
+    // const { bookComponents } = this.state
+    const { connectDropTarget, bookComponents } = this.props
+    let style = {
+      minHeight: '80px',
     }
+
+    if (this.props.isOver) {
+      style = Object.assign(style, {
+        // backgroundColor: '#0B65CB',
+        // border: '2px solid #0B65CB',
+        // opacity: 0.5,
+        // margin: '10px',
+      })
+    }
+
     return connectDropTarget(
       <div style={{ ...style }}>
-        {bookComponents.map((bookComponent, i) => (
-          <BookComponentRow
-            index={i}
-            key={bookComponent.id}
-            listId={this.props.id}
-            moveCard={this.moveCard.bind(this)}
-            onRowClick={this.props.onRowClick}
-            removeCard={this.removeCard.bind(this)}
-            row={bookComponent}
-            selectedRows={this.props.selectedRows}
-            setSelectedRows={this.props.setSelectedRows}
-          />
-        ))}
+        {bookComponents.map((bookComponent, i) =>
+          // console.log(bookComponents, this.props.id)
+          // debugger
+          bookComponent.title ? (
+            <BookComponentRow
+              changeSection={this.props.pushCard}
+              index={i}
+              key={bookComponent.id}
+              listId={this.props.id}
+              moveCard={this.props.moveCard}
+              onRowClick={this.props.onRowClick}
+              removeCard={this.props.removeCard}
+              row={bookComponent}
+              selectedRows={this.props.selectedRows}
+              setSelectedRows={this.props.setSelectedRows}
+            />
+          ) : (
+            <Line />
+          ),
+        )}
       </div>,
     )
   }
@@ -109,13 +95,19 @@ class Container extends Component {
 
 const bookComponentTarget = {
   drop(props, monitor, component) {
+    const sourceObj = monitor.getItem()
+    props.updateOrder(sourceObj)
+  },
+  hover(props, monitor, component) {
+    // console.log('test')
     const { id } = props
     const sourceObj = monitor.getItem()
-    if (id !== sourceObj.listId) component.pushCard(sourceObj.row)
-
-    props.updateOrder(Object.assign({}, sourceObj, { listId: id }))
-    return {
-      listId: id,
+    if (id !== sourceObj.listId && props.bookComponents.length === 0) {
+      // sourceObj.listId = id
+      // console.log(component)
+      // debugger
+      // sourceObj.index = props.bookComponents.length
+      props.pushCard(sourceObj, 0, id)
     }
   },
 }

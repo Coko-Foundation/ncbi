@@ -14,9 +14,10 @@ class FtpService {
 
   async uploadFile(localPath, remotePath) {
     try {
-      await this.client.uploadFrom(localPath, remotePath)
+      return await this.client.uploadFrom(localPath, remotePath)
     } catch (error) {
       console.log(error)
+      return false
     }
   }
 

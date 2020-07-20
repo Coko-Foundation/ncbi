@@ -102,7 +102,20 @@ const GET_BOOK_USERS = gql`
       divisions {
         id
         bookComponents {
-          ${bookComponent}
+          id
+          bookId
+          bookComponentVersionId
+          fileVersions {
+            ${bookComponentVersion}
+          }
+          title
+          updated
+          created
+          publishedDate
+          abstract
+          divisionId
+          versionName
+          status
         }
         label
       }
@@ -377,15 +390,8 @@ const UPDATE_BOOK_COMPONENT_ORDER = gql`
       index: $index
       id: $id
       bookId: $bookId
-    )  {
+    ) {
       id
-      divisions {
-        id
-        bookComponents {
-          ${bookComponent}
-        }
-        label
-      }
     }
   }
 `
