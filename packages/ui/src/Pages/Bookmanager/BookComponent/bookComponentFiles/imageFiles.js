@@ -1,5 +1,5 @@
 /* eslint-disable react/prop-types */
-import React, { useState } from 'react'
+import React, { useState, useEffect } from 'react'
 import { Button } from '@pubsweet/ui'
 import { th } from '@pubsweet/ui-toolkit'
 import moment from 'moment'
@@ -38,9 +38,13 @@ const NewButton = styled(Button)`
 
 const ImageFiles = ({ files = [] }) => {
   const [image, setImageFiles] = useState({
-    files: files[0].images,
+    files: files[0]?.images,
     more: false,
   })
+
+  useEffect(() => {
+    setImageFiles({ files: files[0].images, more: false })
+  }, [files])
 
   const columns = [
     {

@@ -57,6 +57,16 @@ const getBookComponent = async (_, { id }, ctx) => {
   })
 }
 
+const createNewPublishedVersion = async (_, { id }, context) => {
+  const bookComponentService = await BookComponentService.getBookComponent({
+    id,
+  })
+  return await BookComponentService.CreateNewVersion(
+    bookComponentService,
+    context.user,
+  )
+}
+
 const uploadConvertFiles = async (_, { files, id: bookId }, context) => {
   const pubsub = await getPubsub()
 
@@ -367,6 +377,16 @@ module.exports = {
 
       return divisionId
     },
+    async publishedVersions(bookComponent, _, ctx) {
+      const bookComponentModel = await BookComponent.query().where({
+        parentId: bookComponent.id,
+      })
+      return Promise.all(
+        bookComponentModel.map(async bc => {
+          return bc.getBookComponentVersions()
+        }),
+      )
+    },
     async users(bookComponent, _, ctx) {
       const bookComponentService = await BookComponentService.getBookComponent({
         id: bookComponent.id,
@@ -413,6 +433,7 @@ module.exports = {
     updateBookComponentOrder,
     updateBookComponents,
     uploadConvertFiles,
+    createNewPublishedVersion,
   },
   Query: {
     getBookComponent,

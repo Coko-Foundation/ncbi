@@ -13,6 +13,7 @@ type BookComponent {
   metadata: MetadataBookComponent
   bookComponentVersionId: ID!
   fileVersions: [BookComponentVersion]
+  publishedVersions: [BookComponent]
   users: [AvailableUser]
   bookComponentUsers: UserSearchInput
 }
@@ -106,6 +107,7 @@ extend type Mutation {
   publishBookComponents(
     bookComponent: [BookComponentPublishInput]
   ): [PublishedBookComponent]
+  createNewPublishedVersion(id: ID!): BookComponent!
 }
 
 extend type Subscription {

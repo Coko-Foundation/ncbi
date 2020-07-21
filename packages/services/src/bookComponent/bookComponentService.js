@@ -38,7 +38,7 @@ class BookComponentService {
     return this.teams
   }
 
-  async createVersion(files) {
+  async createVersion(files = []) {
     const bookComponentLatestVersion = await BookComponentVersion.query()
       .findOne({
         bookComponentId: this.model.bookComponentVersionId,
@@ -65,9 +65,11 @@ class BookComponentService {
     )
     const bookComponentVersions = await bookComponentVersion.save()
 
-    await BookComponentVersion.relatedQuery('files')
-      .for(bookComponentVersions)
-      .insert(files)
+    if (files.length > 0) {
+      await BookComponentVersion.relatedQuery('files')
+        .for(bookComponentVersions)
+        .insert(files)
+    }
 
     return bookComponentVersions
   }
@@ -192,6 +194,8 @@ class BookComponentService {
       componentService = await BookComponentService.getBookComponent({
         bookComponentVersionId: data.bookComponentId,
       })
+    } else if (data instanceof BookComponentService) {
+      componentService = data
     }
 
     if (!componentService) {
@@ -221,7 +225,7 @@ class BookComponentService {
     } else {
       componentService = await BookComponentService.create(data, user)
     }
-    await componentService.createVersion(data.files)
+    await componentService.createVersion(data.files || [])
 
     return componentService
   }

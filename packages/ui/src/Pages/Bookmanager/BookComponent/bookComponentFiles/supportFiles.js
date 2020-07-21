@@ -1,5 +1,6 @@
+/* eslint-disable no-debugger */
 /* eslint-disable react/prop-types */
-import React, { useState } from 'react'
+import React, { useState, useEffect } from 'react'
 import { Button } from '@pubsweet/ui'
 import { th } from '@pubsweet/ui-toolkit'
 import moment from 'moment'
@@ -41,6 +42,10 @@ const SupportFiles = ({ files = [] }) => {
     files: files[0].supportFiles,
     more: false,
   })
+
+  useEffect(() => {
+    setSupportFiles({ files: [...files[0].supportFiles], more: false })
+  }, [files])
 
   const columns = [
     {
