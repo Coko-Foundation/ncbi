@@ -9,7 +9,7 @@ import { Icon, Link, Button } from '@pubsweet/ui'
 import { th } from '@pubsweet/ui-toolkit'
 import query from './graphql'
 import useMenu from '../../common/useMenu'
-import { VersionPagination } from '../../components'
+import { VersionPagination, Pagination } from '../../components'
 import { BookMetadata, BookSettings, BookTeams } from './Book/Modals'
 
 import { BookComponentTabs } from './BookComponent'
@@ -162,6 +162,7 @@ const BookComponentPage = props => {
       statusName = ''
     }
   }
+  console.log(bookComponent?.getBookComponent.fileVersions)
   return (
     <>
       {/* todo: will refactor this when we make it with next and previus book component */}
@@ -202,12 +203,24 @@ const BookComponentPage = props => {
             <RightComponent>
               <Status color={color}>{statusName}</Status>
               <Separator />
-              <OutlinedButton primary disabled={statusName !== 'Published'}>
+              <OutlinedButton
+                primary
+                disabled={statusName !== 'Published'}
+                // onClick={() => {
+                //   bookComponent &&
+                //     bookComponent.getBookComponent.fileVersions.push({})
+                // }}
+              >
                 New Version
               </OutlinedButton>
+
               <VersionPagination
-                maxVersion={
-                  bookComponent && bookComponent.getBookComponent.versionName
+                totalRecords={
+                  bookComponent?.getBookComponent.fileVersions.length || 1
+                }
+                pageLimit={bookComponent?.getBookComponent}
+                currentPage={
+                  bookComponent?.getBookComponent.fileVersions.length || 1
                 }
               />
             </RightComponent>
