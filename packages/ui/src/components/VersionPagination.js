@@ -65,6 +65,7 @@ class VersionPagination extends Component {
       pageLimit = 30,
       pageNeighbours = 0,
       currentPage = 1,
+      // onPageClick,
     } = props
 
     this.pageLimit = typeof pageLimit === 'number' ? pageLimit : 30
