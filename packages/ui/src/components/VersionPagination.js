@@ -32,7 +32,6 @@ const Ul = styled.ul`
     height: 35px;
     text-align: center;
     box-shadow: none !important;
-    /* font-size: 1rem; */
     text-decoration: none;
     margin-right: 1px;
     border: 2px solid #e7e7e7;
