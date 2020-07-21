@@ -33,7 +33,6 @@ const Ul = styled.ul`
     text-align: center;
     box-shadow: none !important;
     text-decoration: none;
-    margin-right: 1px;
     border: 2px solid #e7e7e7;
     color: #686868 !important;
   }
@@ -57,62 +56,195 @@ const range = (from, to, step = 1) => {
   return rng
 }
 
-const VersionPagination = ({ maxVersion }) => {
-  const pages = []
-  for (let i = 1; i <= maxVersion; i++) {
-    pages.push(i)
-  }
-  console.log('maxVersion', maxVersion)
-  //   const gotoPage = page => {
-  //     const { onPageChanged = f => f } = this.props
-  //     const currentPage = page
-  //     this.setState({ currentPage }, () => onPageChanged(paginationData))
-  //   }
-  const [currentPage, setCurrentPage] = useState(maxVersion)
+class VersionPagination extends Component {
+  constructor(props) {
+    super(props)
 
-  const handleClick = (page, evt) => {
+    const {
+      totalRecords = null,
+      pageLimit = 30,
+      pageNeighbours = 0,
+      currentPage = 1,
+    } = props
+
+    this.pageLimit = typeof pageLimit === 'number' ? pageLimit : 30
+    this.totalRecords = typeof totalRecords === 'number' ? totalRecords : 0
+
+    this.pageNeighbours =
+      typeof pageNeighbours === 'number'
+        ? Math.max(0, Math.min(pageNeighbours, 2))
+        : 0
+
+    this.totalPages = Math.ceil(this.totalRecords / this.pageLimit)
+
+    this.state = {
+      currentPage,
+      totalPages: this.totalPages,
+      totalRecords: this.totalRecords,
+    }
+  }
+
+  componentDidMount() {
+    const currentPage =
+      this.props.currentPage || Math.max(0, Math.min(1, this.totalPages))
+    this.setState({ currentPage })
+  }
+
+  componentWillReceiveProps(nextProps) {
+    if (nextProps.totalRecords !== this.props.totalRecords) {
+      // Perform some operation
+      this.setState({
+        totalPages: Math.ceil(nextProps.totalRecords / this.pageLimit),
+        totalRecords: nextProps.totalRecords,
+      })
+    }
+
+    if (nextProps.currentPage !== this.props.currentPage) {
+      console.log(nextProps.currentPage)
+      // Perform some operation
+      this.setState({
+        currentPage: nextProps.currentPage,
+      })
+    }
+  }
+
+  gotoPage = page => {
+    const { onPageChanged = f => f } = this.props
+
+    const currentPage = Math.max(0, Math.min(page, this.state.totalPages))
+
+    console.log(currentPage, 'gotoPage')
+    const paginationData = {
+      currentPage,
+      pageLimit: this.pageLimit,
+      totalPages: this.state.totalPages,
+      totalRecords: this.state.totalRecords,
+    }
+
+    this.setState({ currentPage }, () => onPageChanged(paginationData))
+  }
+
+  handleClick = (page, evt) => {
     evt.preventDefault()
-    console.log(page)
-    setCurrentPage(page)
-    //  gotoPage(page)
+    this.gotoPage(page)
   }
 
-  //   const { currentPage } = this.state
+  handleMoveLeft = evt => {
+    evt.preventDefault()
+    this.gotoPage(this.state.currentPage - this.pageNeighbours * 2 - 1)
+  }
 
-  return (
-    <>
-      <div>
-        <Ul className="pagination">
-          {pages.map((page, index) => {
-            if (page === LEFT_PAGE)
+  handleMoveRight = evt => {
+    evt.preventDefault()
+    this.gotoPage(this.state.currentPage + this.pageNeighbours * 2 + 1)
+  }
+
+  fetchPageNumbers = () => {
+    const {
+      pageNeighbours,
+      state: { currentPage, totalPages },
+    } = this
+
+    const totalNumbers = this.pageNeighbours * 2 + 3
+    const totalBlocks = totalNumbers + 2
+
+    if (totalPages > totalBlocks) {
+      let pages = []
+
+      const leftBound = currentPage - pageNeighbours
+      const rightBound = currentPage + pageNeighbours
+      const beforeLastPage = totalPages - 1
+
+      const startPage = leftBound > 2 ? leftBound : 2
+      const endPage = rightBound < beforeLastPage ? rightBound : beforeLastPage
+
+      pages = range(startPage, endPage)
+
+      const pagesCount = pages.length
+      const singleSpillOffset = totalNumbers - pagesCount - 1
+
+      const leftSpill = startPage > 2
+      const rightSpill = endPage < beforeLastPage
+
+      const leftSpillPage = LEFT_PAGE
+      const rightSpillPage = RIGHT_PAGE
+
+      if (leftSpill && !rightSpill) {
+        const extraPages = range(startPage - singleSpillOffset, startPage - 1)
+        pages = [leftSpillPage, ...extraPages, ...pages]
+      } else if (!leftSpill && rightSpill) {
+        const extraPages = range(endPage + 1, endPage + singleSpillOffset)
+        pages = [...pages, ...extraPages, rightSpillPage]
+      } else if (leftSpill && rightSpill) {
+        pages = [leftSpillPage, ...pages, rightSpillPage]
+      }
+
+      return [1, ...pages, totalPages]
+    }
+
+    return range(1, totalPages)
+  }
+
+  render() {
+    if (!this.state.totalRecords) return null
+
+    // if (this.state.totalPages === 1) return null
+
+    const { currentPage } = this.state
+    const pages = this.fetchPageNumbers()
+    console.log('pages', pages)
+    return (
+      <Fragment>
+        <nav aria-label="Countries Pagination">
+          <Ul className="pagination">
+            {pages.map((page, index) => {
+              if (page === LEFT_PAGE)
+                return (
+                  <li className="page-item" key={`pagination-${index}`}>
+                    <Button
+                      aria-label="Previous"
+                      className="page-link"
+                      href="#"
+                      onClick={this.handleMoveLeft}
+                    >
+                      <span aria-hidden="true">&laquo;</span>
+                      <span className="sr-only"> </span>
+                    </Button>
+                  </li>
+                )
+
+              if (page === RIGHT_PAGE)
+                return (
+                  <li className="page-item" key={`pagination-${index}`}>
+                    <Button
+                      aria-label="Next"
+                      className="page-link"
+                      href="#"
+                      onClick={this.handleMoveRight}
+                    >
+                      <span aria-hidden="true">&raquo;</span>
+                      <span className="sr-only"></span>
+                    </Button>
+                  </li>
+                )
+
               return (
-                <li className="page-item" key={`pagination-${index}`}>
+                <li
+                  className={`page-item${
+                    currentPage === page ? ' active' : ''
+                  }`}
+                  key={`pagination-${index}`}
+                >
                   <Button
-                    aria-label="Previous"
                     className="page-link"
                     href="#"
-                    onClick={this.handleMoveLeft}
+                    onClick={e => this.handleClick(page, e)}
                   >
-                    <span aria-hidden="true">&laquo;</span>
-                    <span className="sr-only">Previous</span>
+                    V{page}
                   </Button>
                 </li>
               )
-
-            if (page === RIGHT_PAGE)
-              return (
-                <li className="page-item" key={`pagination-${index}`}>
-                  <Button
-                    aria-label="Next"
-                    className="page-link"
-                    href="#"
-                    onClick={this.handleMoveRight}
-                  >
-                    <span aria-hidden="true">&raquo;</span>
-                    <span className="sr-only">Next</span>
-                  </Button>
-                </li>
-              )
+<<<<<<< HEAD
 
             return (
               <li
@@ -134,6 +266,14 @@ const VersionPagination = ({ maxVersion }) => {
       </div>
     </>
   )
+=======
+            })}
+          </Ul>
+        </nav>
+      </Fragment>
+    )
+  }
+>>>>>>> improvement(client): book component version  pagination fix
 }
 
 export default VersionPagination
