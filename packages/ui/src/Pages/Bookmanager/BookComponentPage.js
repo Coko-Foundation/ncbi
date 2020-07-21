@@ -3,6 +3,7 @@
 /* eslint-disable prettier/prettier */
 /* eslint-disable react/prop-types */
 import React, { useEffect } from 'react'
+import { useHistory } from 'react-router-dom'
 import styled from 'styled-components'
 import { useQuery } from '@apollo/react-hooks'
 import { Icon, Link, Button } from '@pubsweet/ui'
@@ -97,6 +98,7 @@ const Separator = styled.div`
 `
 
 const BookComponentPage = props => {
+  let history = useHistory()
   const { bookId, bookComponentId } = props.match.params
   const { prev, next } = props
   const { data } = useQuery(query.GET_BOOK_USERS, {
@@ -162,7 +164,22 @@ const BookComponentPage = props => {
       statusName = ''
     }
   }
-  console.log(bookComponent?.getBookComponent.fileVersions)
+  console.log('version', bookComponent?.getBookComponent)
+  const bookComponentVersions =
+    bookComponent?.getBookComponent.publishedVersions.length + 1
+
+  const onPageClick = page => {
+    const { bookComponentVersionId } =
+      bookComponent?.getBookComponent.publishedVersions.find(
+        x => x.versionName == page.currentPage,
+      ) || ''
+    console.log(
+      'index of page clicked',
+      page.currentPage,
+      bookComponentVersionId,
+    )
+    history.push('/bookmanager/{book}/{book component version}')
+  }
   return (
     <>
       {/* todo: will refactor this when we make it with next and previus book component */}
@@ -215,13 +232,10 @@ const BookComponentPage = props => {
               </OutlinedButton>
 
               <VersionPagination
-                totalRecords={
-                  bookComponent?.getBookComponent.fileVersions.length || 1
-                }
-                pageLimit={bookComponent?.getBookComponent}
-                currentPage={
-                  bookComponent?.getBookComponent.fileVersions.length || 1
-                }
+                totalRecords={bookComponentVersions}
+                pageLimit={1}
+                currentPage={bookComponentVersions}
+                onPageChanged={onPageClick}
               />
             </RightComponent>
             <BookComponentTabs
