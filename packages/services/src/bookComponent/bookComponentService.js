@@ -226,6 +226,19 @@ class BookComponentService {
     return componentService
   }
 
+  async latestBookComponentVersion() {
+    const bookComponentVersions = await this.baseModel
+      .getBookComponentVersions()
+      .orderByRaw('file_versions.version_name::int desc')
+
+    const bcVersion = new BookComponentVersion(
+      bookComponentVersions.fileVersions[0],
+    )
+
+    bcVersion.files = await bcVersion.getFiles()
+    return bcVersion
+  }
+
   static Teams() {
     return {
       author: {

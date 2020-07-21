@@ -4,8 +4,13 @@
 // const config = require('config')
 const { model: Book } = require('ncbi-data-model/src/book')
 const { model: BookComponent } = require('ncbi-data-model/src/bookComponent')
+const {
+  model: BookComponentVersion,
+} = require('ncbi-data-model/src/bookComponentVersion')
+
 const TeamService = require('../team/teamService')
 const BookComponentService = require('../bookComponent/bookComponentService')
+// const BookComponentService = require('../bookComponent/bookComponentService')
 
 class BookService {
   constructor(data) {
@@ -46,6 +51,10 @@ class BookService {
         }
         division.bookComponents = await Promise.all(
           (division.bookComponents || []).map(async bookComponent => {
+            const bcService = await BookComponentService.getBookComponent(
+              bookComponent,
+            )
+            bookComponent.latestBookComponentVersion = await bcService.latestBookComponentVersion()
             bookComponent.divisionId = division.id
             return bookComponent
           }),
@@ -54,6 +63,10 @@ class BookService {
       }),
     )
   }
+
+  //
+  // console.log(bcService)
+  // return bcService.model
 
   static async getBook(data) {
     const book = await Book.query().findOne(data)

@@ -33,7 +33,7 @@ class XmlToc extends XmlBuilder {
 
   contentHook(content) {
     content.splice(0, 2)
-    return `${content[0]}${content[1]}<toc>${content.join('')}</toc>`
+    return `<toc>${content.join('')}</toc>`
   }
 }
 
