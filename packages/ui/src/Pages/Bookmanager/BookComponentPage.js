@@ -164,21 +164,26 @@ const BookComponentPage = props => {
       statusName = ''
     }
   }
-  console.log('version', bookComponent?.getBookComponent)
   const bookComponentVersions =
-    bookComponent?.getBookComponent.publishedVersions.length + 1
+    bookComponent?.getBookComponent.publishedVersions.length || 1
+  const activeBookComponentVersion =
+    bookComponent?.getBookComponent.publishedVersions.findIndex(
+      x => x.bookComponentVersionId === bookComponentId,
+    ) + 1
 
   const onPageClick = page => {
-    const { bookComponentVersionId } =
-      bookComponent?.getBookComponent.publishedVersions.find(
-        x => x.versionName == page.currentPage,
-      ) || ''
+    console.log('page.currentPagersion', page.currentPage)
+    const {
+      bookId,
+      bookComponentVersionId,
+    } = bookComponent?.getBookComponent.publishedVersions[page.currentPage - 1]
     console.log(
       'index of page clicked',
       page.currentPage,
+      bookId,
       bookComponentVersionId,
     )
-    history.push('/bookmanager/{book}/{book component version}')
+    history.push(`/bookmanager/${bookId}/${bookComponentVersionId}`)
   }
   return (
     <>
@@ -234,7 +239,7 @@ const BookComponentPage = props => {
               <VersionPagination
                 totalRecords={bookComponentVersions}
                 pageLimit={1}
-                currentPage={bookComponentVersions}
+                currentPage={activeBookComponentVersion}
                 onPageChanged={onPageClick}
               />
             </RightComponent>
