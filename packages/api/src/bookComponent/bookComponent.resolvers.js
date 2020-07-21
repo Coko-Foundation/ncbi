@@ -378,14 +378,20 @@ module.exports = {
       return divisionId
     },
     async publishedVersions(bookComponent, _, ctx) {
-      const bookComponentModel = await BookComponent.query().where({
-        parentId: bookComponent.id,
-      })
-      return Promise.all(
-        bookComponentModel.map(async bc => {
-          return bc.getBookComponentVersions()
-        }),
-      )
+      const parentId = bookComponent.parentId
+        ? bookComponent.parentId
+        : bookComponent.id
+
+      const bookComponentModel = await BookComponent.query()
+        .where({
+          parentId,
+        })
+        .orWhere({
+          id: parentId,
+          parentId: null,
+        })
+        .orderByRaw('book_component.version_name::int asc')
+      return bookComponentModel
     },
     async users(bookComponent, _, ctx) {
       const bookComponentService = await BookComponentService.getBookComponent({
