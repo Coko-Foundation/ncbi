@@ -8,7 +8,6 @@ const Button = styled(UiButton)`
   padding: 0;
   margin: 0;
   height: 40px;
-  /* display: flex; */
   flex-wrap: wrap;
   justify-content: center;
   align-items: center;
@@ -20,6 +19,7 @@ const Ul = styled.ul`
   padding-left: 0;
   list-style: none;
   background: #fff;
+  margin-left: 8px;
 
   > li.page-item.active button.page-link {
     background-color: #e7e7e7 !important;
@@ -32,7 +32,6 @@ const Ul = styled.ul`
     height: 35px;
     text-align: center;
     box-shadow: none !important;
-    /* font-size: 1rem; */
     text-decoration: none;
     margin-right: 1px;
     border: 2px solid #e7e7e7;

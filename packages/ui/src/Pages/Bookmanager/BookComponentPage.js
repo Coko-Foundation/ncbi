@@ -56,8 +56,28 @@ const RightComponent = styled.div`
   justify-content: flex-end;
   position: absolute;
   right: 50px;
-  top: 120px;
+  top: 95px;
 `
+
+const OutlinedButton = styled(Button)`
+  color: ${th('colorPrimary')};
+  border: ${th('borderWidth')} ${th('borderStyle')} ${th('colorPrimary')};
+  border-radius: ${th('borderRadius')};
+
+  background: white;
+  margin: 0;
+  padding-top: 0;
+  padding-bottom: 0;
+  height: 35px;
+
+  &:hover {
+    background: transparent;
+  }
+  &:focus {
+    background: transparent;
+  }
+`
+
 const Status = styled.div`
   display: flex;
   align-items: center;
@@ -73,7 +93,7 @@ const Status = styled.div`
 const Separator = styled.div`
   border-right: 2px solid #eee;
   height: 35px;
-  padding: 8px;
+  margin: 8px;
 `
 
 const BookComponentPage = props => {
@@ -182,7 +202,9 @@ const BookComponentPage = props => {
             <RightComponent>
               <Status color={color}>{statusName}</Status>
               <Separator />
-              <Button disabled={statusName !== 'Published'}>New Version</Button>
+              <OutlinedButton primary disabled={statusName !== 'Published'}>
+                New Version
+              </OutlinedButton>
               <VersionPagination
                 maxVersion={
                   bookComponent && bookComponent.getBookComponent.versionName
