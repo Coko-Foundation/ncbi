@@ -235,6 +235,7 @@ class VersionPagination extends Component {
                     currentPage === page ? ' active' : ''
                   }`}
                   key={`pagination-${index}`}
+                  title={'Version ' + page}
                 >
                   <Button
                     className="page-link"
