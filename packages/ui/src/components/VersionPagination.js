@@ -33,8 +33,9 @@ const Ul = styled.ul`
     text-align: center;
     box-shadow: none !important;
     text-decoration: none;
-    border: 2px solid #e7e7e7;
+    border: 2px solid #d4d4d4;
     color: #686868 !important;
+    margin-right: -1px;
   }
   button.page-link:hover {
     background-color: #e7e7e7;
