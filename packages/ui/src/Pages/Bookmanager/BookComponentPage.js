@@ -169,13 +169,17 @@ const BookComponentPage = props => {
     }
   }
 
-  const createNewBookcomponentVersion = () => {
-    const { data: testData } = newBookCompVersion({
+  const createNewBookcomponentVersion = async () => {
+    const { data } = await newBookCompVersion({
       variables: {
         id: bookCompId,
       },
     })
-    console.log(testData, bookComponent)
+    const createNewPublishedVersion = data && data.createNewPublishedVersion
+
+    history.push(
+      `/bookmanager/${bookId}/${createNewPublishedVersion.bookComponentVersionId}`,
+    )
   }
 
   const bookComponentVersions =
