@@ -58,10 +58,11 @@ const createNewPublishedVersion = async (_, { id }, context) => {
   const bookComponentService = await BookComponentService.getBookComponent({
     id,
   })
-  return await BookComponentService.CreateNewVersion(
+  const { model } = await BookComponentService.CreateNewVersion(
     bookComponentService,
     context.user,
   )
+  return model
 }
 
 const uploadReplaceSupplementaryFile = async (_, { file, id }, context) => {
