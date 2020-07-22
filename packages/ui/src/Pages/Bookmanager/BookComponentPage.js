@@ -5,12 +5,12 @@
 import React, { useEffect } from 'react'
 import { useHistory } from 'react-router-dom'
 import styled from 'styled-components'
-import { useQuery } from '@apollo/react-hooks'
+import { useQuery, useMutation } from '@apollo/react-hooks'
 import { Icon, Link, Button } from '@pubsweet/ui'
 import { th } from '@pubsweet/ui-toolkit'
 import query from './graphql'
 import useMenu from '../../common/useMenu'
-import { VersionPagination, Pagination } from '../../components'
+import { VersionPagination } from '../../components'
 import { BookMetadata, BookSettings, BookTeams } from './Book/Modals'
 
 import { BookComponentTabs } from './BookComponent'
@@ -101,6 +101,7 @@ const BookComponentPage = props => {
   let history = useHistory()
   const { bookId, bookComponentId } = props.match.params
   const { prev, next } = props
+
   const { data } = useQuery(query.GET_BOOK_USERS, {
     variables: {
       id: bookId,
@@ -111,11 +112,14 @@ const BookComponentPage = props => {
       },
     },
   })
+  const [newBookCompVersion] = useMutation(query.NEW_BOOK_COMPONENT_VERSION)
+
   let bookObject = (data && data.getBook) || {}
 
   const { data: bookComponent } = useQuery(query.GET_BOOK_COMPONENT, {
     variables: { id: bookComponentId },
   })
+  const bookCompId = bookComponent && bookComponent.getBookComponent.id
 
   const setPageMenu = useMenu()
   const bookurl = `/bookmanager/${bookId}`
@@ -164,27 +168,33 @@ const BookComponentPage = props => {
       statusName = ''
     }
   }
+
+  const createNewBookcomponentVersion = () => {
+    const { data: testData } = newBookCompVersion({
+      variables: {
+        id: bookCompId,
+      },
+    })
+    console.log(testData, bookComponent)
+  }
+
   const bookComponentVersions =
     bookComponent?.getBookComponent.publishedVersions.length || 1
+
   const activeBookComponentVersion =
     bookComponent?.getBookComponent.publishedVersions.findIndex(
       x => x.bookComponentVersionId === bookComponentId,
     ) + 1
 
   const onPageClick = page => {
-    console.log('page.currentPagersion', page.currentPage)
     const {
       bookId,
       bookComponentVersionId,
     } = bookComponent?.getBookComponent.publishedVersions[page.currentPage - 1]
-    console.log(
-      'index of page clicked',
-      page.currentPage,
-      bookId,
-      bookComponentVersionId,
-    )
+
     history.push(`/bookmanager/${bookId}/${bookComponentVersionId}`)
   }
+
   return (
     <>
       {/* todo: will refactor this when we make it with next and previus book component */}
@@ -227,11 +237,11 @@ const BookComponentPage = props => {
               <Separator />
               <OutlinedButton
                 primary
-                disabled={statusName !== 'Published'}
-                // onClick={() => {
-                //   bookComponent &&
-                //     bookComponent.getBookComponent.fileVersions.push({})
-                // }}
+                disabled={
+                  activeBookComponentVersion != bookComponentVersions ||
+                  statusName !== 'Published'
+                }
+                onClick={createNewBookcomponentVersion}
               >
                 New Version
               </OutlinedButton>

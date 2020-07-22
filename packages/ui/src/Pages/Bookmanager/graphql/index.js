@@ -410,7 +410,7 @@ const UPLOAD_FILE_VERSION = gql`
 `
 
 const BOOK_COMPONENT_PUBLISH = gql`
-  mutation publishBookComponents(
+mutation publishBookComponents(
     $bookComponent: [BookComponentPublishInput]
   ) {
     publishBookComponents(bookComponent: $bookComponent) {
@@ -422,6 +422,13 @@ const BOOK_COMPONENT_PUBLISH = gql`
       }
     }
   }
+`
+const NEW_BOOK_COMPONENT_VERSION = gql`
+mutation createNewPublishedVersion($id: ID!) {
+  createNewPublishedVersion(id:$id){
+    ${bookComponent}
+  }
+}
 `
 
 export default {
@@ -443,4 +450,5 @@ export default {
   UPLOAD_PROGRESS,
   UPLOAD_FILE_VERSION,
   BOOK_COMPONENT_PUBLISH,
+  NEW_BOOK_COMPONENT_VERSION,
 }
