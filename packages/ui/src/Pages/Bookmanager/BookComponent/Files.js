@@ -80,7 +80,7 @@ const AccordionWraper = styled.div`
   flex-direction: column;
 `
 
-const Files = ({ values }) => {
+const Files = ({ values = {} }) => {
   const [uploadBookComponentVersion] = useMutation(query.UPLOAD_FILE_VERSION)
 
   const {
@@ -181,7 +181,7 @@ const Files = ({ values }) => {
     })
   }
 
-  let disableUploadButton = values.publishedDate
+  let disableUploadButton = values?.publishedDate
   disableUploadButton =
     disableUploadButton ||
     (fileVersion?.name &&
@@ -246,11 +246,11 @@ const Files = ({ values }) => {
       <Accordion label="Supplementary" />
       <Line />
       <Accordion label="Images">
-        <ImageFiles files={values.fileVersions} />
+        <ImageFiles files={values?.fileVersions || []} />
       </Accordion>
       <Line />
       <Accordion label="Support">
-        <SupportFiles files={values.fileVersions} />
+        <SupportFiles files={values?.fileVersions || []} />
       </Accordion>
     </Wraper>
   )

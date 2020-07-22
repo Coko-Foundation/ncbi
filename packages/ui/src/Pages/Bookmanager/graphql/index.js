@@ -105,9 +105,6 @@ const GET_BOOK_USERS = gql`
           id
           bookId
           bookComponentVersionId
-          fileVersions {
-            ${bookComponentVersion}
-          }
           title
           updated
           created
@@ -343,27 +340,6 @@ const GET_BOOK_COMPONENT = gql`
         id
         bookId
         bookComponentVersionId
-        fileVersions {
-          ${bookComponentVersion}
-        }
-        title
-        updated
-        created
-        publishedDate
-        abstract 
-        divisionId
-        versionName
-        metadata {
-          author {
-            ${editorAuthor}
-          }
-          book_component_id
-          language
-          alt_title
-          sub_title
-          date_created
-          date_updated
-        }
       }
     }
   }

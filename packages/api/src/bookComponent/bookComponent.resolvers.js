@@ -300,14 +300,14 @@ const publishBookComponents = async (_, { bookComponent }, ctx) => {
 module.exports = {
   BookComponent: {
     async fileVersions(bookComponent) {
-      bookComponent.fileVersions = (bookComponent.fileVersions || []).map(
-        async fv => {
+      bookComponent.fileVersions = Promise.all(
+        (bookComponent.fileVersions || []).map(async fv => {
           fv.files = await fv.getFiles()
           return fv
-        },
+        }),
       )
 
-      return bookComponent.fileVersions
+      return await bookComponent.fileVersions
     },
     async bookComponentUsers(bookComponent, _, ctx) {
       /* Get book Component Teams */
@@ -390,7 +390,7 @@ module.exports = {
           id: parentId,
           parentId: null,
         })
-        .orderByRaw('book_component.version_name::int asc')
+        .orderByRaw('book_component.version_name::int desc')
       return bookComponentModel
     },
     async users(bookComponent, _, ctx) {

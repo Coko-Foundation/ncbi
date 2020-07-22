@@ -2,7 +2,7 @@
 /* eslint-disable no-shadow */
 /* eslint-disable react/prop-types */
 /* eslint-disable no-unused-vars */
-import React from 'react'
+import React, { useEffect, useState } from 'react'
 import { useMutation } from '@apollo/react-hooks'
 import styled from 'styled-components'
 import { cloneDeep } from 'lodash'
@@ -25,37 +25,38 @@ const Preview = ({ values }) => {
   const [updateBookComponent, { error }] = useMutation(
     query.UPDATE_BOOK_COMPONENT,
   )
+  const [previewLink, setLink] = useState(null)
 
-  let previewLink = ''
+  useEffect(() => {
+    if (values?.fileVersions.length > 0) {
+      const title = values.fileVersions[0].sourceFile.name.split('.')[0]
+      const previewLinks = [
+        'https://preview.ncbi.nlm.nih.gov/books/prevqa/n/gtrbook/ack',
+        'https://preview.ncbi.nlm.nih.gov/books/prevqa/n/gtrbook/atomoxetine',
+        'https://preview.ncbi.nlm.nih.gov/books/prevqa/n/gtrbook/clobazam',
+        'https://preview.ncbi.nlm.nih.gov/books/prevqa/n/gtrbook/deutetrabenazine',
+        'https://preview.ncbi.nlm.nih.gov/books/prevqa/n/gtrbook/esomeprazole',
+        'https://preview.ncbi.nlm.nih.gov/books/prevqa/n/gtrbook/flibanserin',
+        'https://preview.ncbi.nlm.nih.gov/books/prevqa/n/gtrbook/introduction',
+        'https://preview.ncbi.nlm.nih.gov/books/prevqa/n/gtrbook/lesinurad',
+        'https://preview.ncbi.nlm.nih.gov/books/prevqa/n/gtrbook/mgs_policy',
+        'https://preview.ncbi.nlm.nih.gov/books/prevqa/n/gtrbook/piroxicam',
+        'https://preview.ncbi.nlm.nih.gov/books/prevqa/n/gtrbook/reviewers',
+        'https://preview.ncbi.nlm.nih.gov/books/prevqa/n/gtrbook/tamoxifen',
+        'https://preview.ncbi.nlm.nih.gov/books/prevqa/n/gtrbook/venlafaxine',
+        'https://preview.ncbi.nlm.nih.gov/books/prevqa/n/gtrbook/voriconazole',
+        'https://preview.ncbi.nlm.nih.gov/books/prevqa/n/gtrbook/abacavir',
+      ]
 
-  if (values.fileVersions.length > 0) {
-    const title = values.fileVersions[0].sourceFile.name.split('.')[0]
+      previewLinks.forEach(item => {
+        if (item.toLowerCase().indexOf(title.toLowerCase()) !== -1) {
+          setLink(item)
+        }
+      })
+    }
+  }, [values?.fileVersions])
 
-    const previewLinks = [
-      'https://preview.ncbi.nlm.nih.gov/books/prevqa/n/gtrbook/ack',
-      'https://preview.ncbi.nlm.nih.gov/books/prevqa/n/gtrbook/atomoxetine',
-      'https://preview.ncbi.nlm.nih.gov/books/prevqa/n/gtrbook/clobazam',
-      'https://preview.ncbi.nlm.nih.gov/books/prevqa/n/gtrbook/deutetrabenazine',
-      'https://preview.ncbi.nlm.nih.gov/books/prevqa/n/gtrbook/esomeprazole',
-      'https://preview.ncbi.nlm.nih.gov/books/prevqa/n/gtrbook/flibanserin',
-      'https://preview.ncbi.nlm.nih.gov/books/prevqa/n/gtrbook/introduction',
-      'https://preview.ncbi.nlm.nih.gov/books/prevqa/n/gtrbook/lesinurad',
-      'https://preview.ncbi.nlm.nih.gov/books/prevqa/n/gtrbook/mgs_policy',
-      'https://preview.ncbi.nlm.nih.gov/books/prevqa/n/gtrbook/piroxicam',
-      'https://preview.ncbi.nlm.nih.gov/books/prevqa/n/gtrbook/reviewers',
-      'https://preview.ncbi.nlm.nih.gov/books/prevqa/n/gtrbook/tamoxifen',
-      'https://preview.ncbi.nlm.nih.gov/books/prevqa/n/gtrbook/venlafaxine',
-      'https://preview.ncbi.nlm.nih.gov/books/prevqa/n/gtrbook/voriconazole',
-      'https://preview.ncbi.nlm.nih.gov/books/prevqa/n/gtrbook/abacavir',
-    ]
-
-    previewLink = previewLinks.find(item => {
-      if (item.toLowerCase().indexOf(title.toLowerCase()) !== -1) {
-        return item
-      }
-      return false
-    })
-  }
+  if (!previewLink) return null
 
   return (
     <>
@@ -72,15 +73,15 @@ const Preview = ({ values }) => {
       <ActionBar
         items={[
           <ConfirmPublishing
-            bookComponents={[values]}
+            bookComponents={values ? [values] : []}
             data-test-id="save-book-component-metadata"
-            disabled={!(values.status === 'pre-published')}
+            disabled={!(values?.status === 'pre-published')}
             primary
           />,
 
           <Button
             data-test-id="save-book-component-metadata"
-            disabled={values.status === 'published'}
+            disabled={values?.status === 'published'}
             onClick={() => {
               updateBookComponent({
                 update: (store, { data: { updateBookComponent } }) => {

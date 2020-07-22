@@ -39,12 +39,14 @@ const NewButton = styled(Button)`
 
 const SupportFiles = ({ files = [] }) => {
   const [support, setSupportFiles] = useState({
-    files: files[0].supportFiles,
+    files: files[0]?.supportFiles,
     more: false,
   })
 
   useEffect(() => {
-    setSupportFiles({ files: [...files[0].supportFiles], more: false })
+    if (files.length > 0) {
+      setSupportFiles({ files: [...files[0]?.supportFiles], more: false })
+    }
   }, [files])
 
   const columns = [
@@ -82,7 +84,7 @@ const SupportFiles = ({ files = [] }) => {
     <>
       <StyledTableLocalData
         columns={columns}
-        dataTable={support.files}
+        dataTable={support.files || []}
         headerHeight="50"
         highlightFirstRow
         key="book-component-files"
