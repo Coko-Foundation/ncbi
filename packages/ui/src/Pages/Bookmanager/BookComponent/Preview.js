@@ -29,7 +29,7 @@ const Preview = ({ values }) => {
   let previewLink = ''
 
   if (values.fileVersions.length > 0) {
-    const title = values.fileVersions[0].sourceFile.name.split('.')[0]
+    const title = values.fileVersions[0]?.sourceFile?.name.split('.')[0] || ''
 
     const previewLinks = [
       'https://preview.ncbi.nlm.nih.gov/books/prevqa/n/gtrbook/ack',
