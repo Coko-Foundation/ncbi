@@ -85,9 +85,6 @@ const Status = styled.div`
   justify-content: flex-end;
   border: 1px solid ${props => props.color};
   color: ${props => props.color};
-  /* position: absolute; */
-  /* right: 50px;
-  top: 120px; */
   padding: 4px 8px 4px 8px;
   text-transform: capitalize;
 `
