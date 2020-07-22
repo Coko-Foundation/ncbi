@@ -4,7 +4,7 @@ type BookComponentVersion {
   created: DateTime
   bookComponentId: ID!
   bookId: ID!
-  sourceFile: File!
+  sourceFile: File
   convertedFile: File
   supportFiles: [BookComponentFile]
   images: [BookComponentFile]
