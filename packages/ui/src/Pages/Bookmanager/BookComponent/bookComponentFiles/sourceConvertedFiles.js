@@ -24,7 +24,7 @@ const SourceConvertedFiles = ({ files = [] }) => {
   const columns = [
     {
       cellRenderer: () => ({ cellData, rowData }) => (
-        <StyledButton>{cellData.name}</StyledButton>
+        <StyledButton>{cellData?.name}</StyledButton>
       ),
       dataKey: 'sourceFile',
       disableSort: true,

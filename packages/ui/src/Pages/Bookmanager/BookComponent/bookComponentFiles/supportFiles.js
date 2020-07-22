@@ -44,7 +44,7 @@ const SupportFiles = ({ files = [] }) => {
   })
 
   useEffect(() => {
-    setSupportFiles({ files: [...files[0].supportFiles], more: false })
+    setSupportFiles({ files: [...files[0]?.supportFiles], more: false })
   }, [files])
 
   const columns = [
@@ -82,7 +82,7 @@ const SupportFiles = ({ files = [] }) => {
     <>
       <StyledTableLocalData
         columns={columns}
-        dataTable={support.files}
+        dataTable={support.files || []}
         headerHeight="50"
         highlightFirstRow
         key="book-component-files"
