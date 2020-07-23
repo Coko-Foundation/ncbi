@@ -18,6 +18,11 @@ class FileService {
     return await this.baseModel.save()
   }
 
+  async update(fields) {
+    this.baseModel = Object.assign(this.baseModel, fields)
+    return await this.baseModel.save()
+  }
+
   async parseXML() {
     let parsedData = false
     try {
@@ -34,6 +39,17 @@ class FileService {
 
     const fileService = new FileService(file)
     return fileService
+  }
+
+  static async saveSupplementaryFile(data) {
+    const fileServiceSource = new FileService({
+      category: 'supplementary',
+      fileSize: data.fileSize,
+      mimeType: (await FileType.fromBuffer(data.source)).mime,
+      name: data.filename,
+      source: data.source,
+    })
+    return await fileServiceSource.save()
   }
 
   static async saveSourceConvertedFile(data) {

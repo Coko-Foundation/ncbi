@@ -11,6 +11,18 @@ const editorAuthor = `
   surname
 `
 
+const bookComponentFile = `
+  id
+  created
+  updated
+  name
+  source
+  mimeType
+  versionName
+  bcfId
+  parentId
+`
+
 const bookComponentVersion = `
   id
   bookId
@@ -341,6 +353,9 @@ const GET_BOOK_COMPONENT = gql`
         bookId
         bookComponentVersionId
       }
+      supplementaryFiles {
+        ${bookComponentFile}
+      }
     }
   }
 `
@@ -405,6 +420,28 @@ const UPLOAD_FILE_VERSION = gql`
   }
 `
 
+const UPLOAD_SUPPLEMENTARY_FILE = gql`
+  mutation($file: UploadVersionFile, $id: ID!) {
+    uploadSupplementaryFile(file: $file, id: $id) {
+      ${bookComponentFile}
+    }
+  }
+`
+
+const UPLOAD_REPLACE_SUPPLEMENTARY_FILE = gql`
+mutation($file: UploadVersionFile, $id: ID!) {
+  uploadReplaceSupplementaryFile(file: $file, id: $id) {
+    ${bookComponentFile}
+  }
+}
+`
+
+const RENAME_SUPPLEMENTARY_FILE = gql`
+  mutation($name: String!, $id: ID!) {
+    renameSupplementaryFile(name: $name, id: $id)
+  }
+`
+
 const BOOK_COMPONENT_PUBLISH = gql`
   mutation publishBookComponents(
     $bookComponent: [BookComponentPublishInput]
@@ -438,5 +475,8 @@ export default {
   UPLOAD_CONVERT_FILE,
   UPLOAD_PROGRESS,
   UPLOAD_FILE_VERSION,
+  UPLOAD_SUPPLEMENTARY_FILE,
+  UPLOAD_REPLACE_SUPPLEMENTARY_FILE,
   BOOK_COMPONENT_PUBLISH,
+  RENAME_SUPPLEMENTARY_FILE,
 }

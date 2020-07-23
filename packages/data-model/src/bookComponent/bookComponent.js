@@ -22,6 +22,7 @@ class BookComponent extends BaseModel {
   static get relationMappings() {
     const { model: Book } = require('../book')
     const { model: BookComponentVersion } = require('../bookComponentVersion')
+    const { model: bookComponentFileModel } = require('../bookComponentFile')
     const { model: FileModel } = require('../file')
     const { model: Division } = require('../division')
 
@@ -42,6 +43,14 @@ class BookComponent extends BaseModel {
         modelClass: Division,
         relation: Model.BelongsToOneRelation,
       },
+      files: {
+        join: {
+          from: 'book_component.id',
+          to: 'book_component_files.book_component_id',
+        },
+        modelClass: bookComponentFileModel,
+        relation: BaseModel.HasManyRelation,
+      },
       fileVersions: {
         join: {
           from: 'book_component.book_component_version_id',
@@ -54,8 +63,8 @@ class BookComponent extends BaseModel {
         join: {
           from: 'book_component.id',
           through: {
-            from: 'book_component_file.book_component_id',
-            to: 'book_component_file.file_id',
+            from: 'book_component_files.book_component_id',
+            to: 'book_component_files.file_id',
           },
           to: 'files.id',
         },
@@ -183,6 +192,21 @@ class BookComponent extends BaseModel {
 
   getBookComponentVersions() {
     return this.$query().joinEager('fileVersions')
+  }
+
+  getFiles() {
+    return this.$relatedQuery('supplementaryFiles').select([
+      'files.id',
+      'files.created',
+      'files.updated',
+      'files.fileSize',
+      'files.mimeType',
+      'files.name',
+      'files.category',
+      'book_component_files.version_name',
+      'book_component_files.id as bcfId',
+      'book_component_files.parentId',
+    ])
   }
 
   static typesPerDivision() {

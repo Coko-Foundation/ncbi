@@ -10,9 +10,11 @@ create table book_component_files (
   book_component_id uuid references book_component,
   book_component_version_id uuid references book_component_version,
   file_id uuid references files,
+  parent_id uuid,
 
   -- own
   category text,
+  version_name text,
 
   constraint exactly_one_file check(
         (book_component_version_id is not null and book_component_id is null)

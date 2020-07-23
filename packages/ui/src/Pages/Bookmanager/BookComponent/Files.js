@@ -8,13 +8,14 @@
 import React from 'react'
 import cloneDeep from 'lodash/cloneDeep'
 import pick from 'lodash/pick'
-
 import { useMutation } from '@apollo/react-hooks'
 import { Accordion, Button } from '@pubsweet/ui'
 import { th, lighten } from '@pubsweet/ui-toolkit'
 import 'react-datepicker/dist/react-datepicker.css'
 import styled from 'styled-components'
 import SourceConvertedFiles from './bookComponentFiles/sourceConvertedFiles'
+import SupplementaryFiles from './bookComponentFiles/supplementaryFiles'
+
 import SupportFiles from './bookComponentFiles/supportFiles'
 import ImageFiles from './bookComponentFiles/imageFiles'
 import { ProgressBar } from './../../../components'
@@ -94,8 +95,6 @@ const Files = ({ values = {} }) => {
   const saveFileVersion = () => {
     uploadBookComponentVersion({
       update: (store, { data: { uploadFileVersion } }) => {
-        // Read the data from our cache for this query.
-        // eslint-disable-next-line no-shadow
         const data = cloneDeep(
           store.readQuery({
             query: query.GET_BOOK_COMPONENT,
@@ -124,52 +123,6 @@ const Files = ({ values = {} }) => {
         dispatch({
           type: 'reset',
         })
-        // update Book Component
-        // const dataUpdate = store.readQuery({
-        //   query: query.GET_BOOK_USERS,
-        //   variables: {
-        //     id: values.bookId,
-        //     input: {
-        //       skip: 0,
-        //       sort: { direction: 'asc', field: ['username'] },
-        //       take: 10,
-        //     },
-        //   },
-        // })
-
-        // dataUpdate.getBook.divisions = dataUpdate.getBook.divisions.map(div => {
-        //   div.bookComponents = div.bookComponents.map(bc => {
-        //     if (bc.id === uploadFileVersion.bookComponentId) {
-        //       bc = Object.assign(
-        //         {},
-        //         { ...bc },
-        //         {
-        //           title: uploadFileVersion.title,
-        //           abstract: uploadFileVersion.abstract,
-        //           metadata: uploadFileVersion.metadata,
-        //         },
-        //       )
-        //     }
-        //     return bc
-        //   })
-        //   return div
-        // })
-
-        // const updatedBook = Object.assign({}, dataUpdate.getBook)
-        // store.writeQuery({
-        //   data: {
-        //     getBook: updatedBook,
-        //   },
-        //   query: query.GET_BOOK_USERS,
-        //   variables: {
-        //     id: values.bookId,
-        //     input: {
-        //       skip: 0,
-        //       sort: { direction: 'asc', field: ['username'] },
-        //       take: 10,
-        //     },
-        //   },
-        // })
       },
       variables: {
         file: Object.assign({
@@ -243,7 +196,12 @@ const Files = ({ values = {} }) => {
         </AccordionWraper>
       </Accordion>
       <Line />
-      <Accordion label="Supplementary" />
+      <Accordion label="Supplementary">
+        <SupplementaryFiles
+          bookComponent={values}
+          files={values.supplementaryFiles}
+        />
+      </Accordion>
       <Line />
       <Accordion label="Images">
         <ImageFiles files={values?.fileVersions || []} />

@@ -23,7 +23,7 @@ const NewButton = styled(Button)`
   border-radius: ${th('borderRadius')};
 
   background: white;
-  margin: 0;
+  margin-left: auto;
   padding-top: 0;
   padding-bottom: 0;
   height: 35px;
