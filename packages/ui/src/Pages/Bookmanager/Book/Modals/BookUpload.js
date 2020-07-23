@@ -161,7 +161,6 @@ export default ({ book }) => {
   const { s } = useContext(ConstantsContext)
 
   const conversionBulkFinished = fileList.every(f => f.status === 'converted')
-  console.log('conversionBulkFinished', conversionBulkFinished)
   useEffect(() => {
     if (conversionBulkFinished) {
       setIsOpen(false)
