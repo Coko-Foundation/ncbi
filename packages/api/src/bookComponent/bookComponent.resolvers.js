@@ -1,12 +1,6 @@
-/* eslint-disable prefer-destructuring */
-/* eslint-disable array-callback-return */
-/* eslint-disable consistent-return */
 /* eslint-disable no-return-await */
-/* eslint-disable arrow-body-style */
 /* eslint-disable no-param-reassign */
-// const pubsweetServer = require('pubsweet-server')
 const omit = require('lodash/omit')
-const merge = require('lodash/merge')
 const uuid = require('uuid')
 const {
   getPubsub,
@@ -325,11 +319,12 @@ const uploadConvertFiles = async (_, { files, id: bookId }, context) => {
     }),
   )
 
-  return bookComponents.map(async bc => {
-    return await bc.model
-      .getBookComponentVersions()
-      .orderByRaw('file_versions.version_name::int desc')
-  })
+  return bookComponents.map(
+    async bc =>
+      await bc.model
+        .getBookComponentVersions()
+        .orderByRaw('file_versions.version_name::int desc'),
+  )
 }
 
 const updateBookComponent = async (_, { id, input }, ctx) => {
@@ -339,8 +334,8 @@ const updateBookComponent = async (_, { id, input }, ctx) => {
     .orderByRaw('file_versions.version_name::int desc')
 }
 
-const updateBookComponents = async (_, { bookComponents }, ctx) => {
-  return await Promise.all(
+const updateBookComponents = async (_, { bookComponents }, ctx) =>
+  await Promise.all(
     bookComponents.map(async component => {
       const { id, ...updateFields } = component
       const book = await BookComponent.query()
@@ -351,7 +346,6 @@ const updateBookComponents = async (_, { bookComponents }, ctx) => {
       return book
     }),
   )
-}
 
 const updateBookComponentOrder = async (
   _,
@@ -377,17 +371,15 @@ const updateBookComponentOrder = async (
 
 const publishBookComponents = async (_, { bookComponent }, ctx) => {
   const allBookComponentServices = await Promise.all(
-    bookComponent.map(async bc => {
-      return BookComponentService.getBookComponent({
+    bookComponent.map(async bc =>
+      BookComponentService.getBookComponent({
         id: bc.id,
-      })
-    }),
+      }),
+    ),
   )
 
   const publishedVersions = await Promise.all(
-    allBookComponentServices.map(async bc => {
-      return await bc.newPublishedVersion()
-    }),
+    allBookComponentServices.map(async bc => await bc.newPublishedVersion()),
   )
 
   return publishedVersions.map(async publish => {
@@ -527,6 +519,7 @@ module.exports = {
                 teams: [foundTeam.teamModel],
               })
             } else {
+              // eslint-disable-next-line
               usersTeams.map(ut => {
                 if (ut.id === user.id) {
                   ut.teams.push(foundTeam.teamModel)
