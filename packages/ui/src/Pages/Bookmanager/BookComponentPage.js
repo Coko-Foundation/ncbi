@@ -3,7 +3,6 @@
 /* eslint-disable prettier/prettier */
 /* eslint-disable react/prop-types */
 import React, { useEffect } from 'react'
-import { useHistory } from 'react-router-dom'
 import styled from 'styled-components'
 import { useQuery, useMutation } from '@apollo/react-hooks'
 import { Icon, Link, Button } from '@pubsweet/ui'
@@ -95,7 +94,6 @@ const Separator = styled.div`
 `
 
 const BookComponentPage = props => {
-  const history = useHistory()
   const { bookId, bookComponentId } = props.match.params
   const { prev, next } = props
 
@@ -174,7 +172,7 @@ const BookComponentPage = props => {
     })
     const createNewPublishedVersion = data && data.createNewPublishedVersion
 
-    history.push(
+    window.location.assign(
       `/bookmanager/${bookId}/${createNewPublishedVersion.bookComponentVersionId}`,
     )
   }
@@ -193,7 +191,7 @@ const BookComponentPage = props => {
       bookComponentVersionId,
     } = bookComponent?.getBookComponent.publishedVersions[page.currentPage - 1]
 
-    history.push(`/bookmanager/${bookId}/${bookComponentVersionId}`)
+    window.location.assign(`/bookmanager/${bookId}/${bookComponentVersionId}`)
   }
 
   return (

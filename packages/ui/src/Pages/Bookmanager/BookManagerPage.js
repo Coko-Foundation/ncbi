@@ -323,59 +323,6 @@ const BookManagerPage = ({
             icon="check"
             onClick={() => {
               updateBookComponents({
-                update: (store, { data: { updateBookComponents } }) => {
-                  // console.log(updateBookComponents, store)
-                  // debugger
-                  // const dataUpdate = cloneDeep(
-                  //   store.readQuery({
-                  //     query: query.GET_BOOK_USERS,
-                  //     variables: {
-                  //       id: bookId,
-                  //       input: {
-                  //         skip: 0,
-                  //         sort: { direction: 'asc', field: ['username'] },
-                  //         take: 10,
-                  //       },
-                  //     },
-                  //   }),
-                  // )
-                  // dataUpdate.getBook.divisions = dataUpdate.getBook.divisions.map(
-                  //   div => {
-                  //     div.bookComponents = div.bookComponents.map(bc => {
-                  //       updateBookComponents.forEach(updateBookComponent => {
-                  //         if (bc.id === updateBookComponent.id) {
-                  //           bc = Object.assign(
-                  //             {},
-                  //             { ...bc },
-                  //             {
-                  //               status: updateBookComponent.status,
-                  //             },
-                  //           )
-                  //         }
-                  //       })
-                  //       return cloneDeep(bc)
-                  //     })
-                  //     return div
-                  //   },
-                  // )
-                  // const updatedBook = Object.assign({}, dataUpdate.getBook, {
-                  //   divisions: [...dataUpdate.getBook.divisions],
-                  // })
-                  // store.writeQuery({
-                  //   data: {
-                  //     getBook: cloneDeep(updatedBook),
-                  //   },
-                  //   query: query.GET_BOOK_USERS,
-                  //   variables: {
-                  //     id: bookId,
-                  //     input: {
-                  //       skip: 0,
-                  //       sort: { direction: 'asc', field: ['username'] },
-                  //       take: 10,
-                  //     },
-                  //   },
-                  // })
-                },
                 variables: {
                   bookComponents: selectedRows.map(selected => ({
                     id: selected.id,
