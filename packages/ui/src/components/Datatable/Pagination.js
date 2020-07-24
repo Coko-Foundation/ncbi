@@ -216,7 +216,6 @@ class Pagination extends Component {
                       onClick={this.handleMoveLeft}
                     >
                       <span aria-hidden="true">&laquo;</span>
-                      <span className="sr-only">Previous</span>
                     </Button>
                   </li>
                 )
@@ -231,7 +230,6 @@ class Pagination extends Component {
                       onClick={this.handleMoveRight}
                     >
                       <span aria-hidden="true">&raquo;</span>
-                      <span className="sr-only">Next</span>
                     </Button>
                   </li>
                 )
