@@ -340,13 +340,9 @@ const GET_BOOK_COMPONENT = gql`
         id
         bookId
         bookComponentVersionId
-<<<<<<< HEAD
-        
-=======
         metadata {
           filename
         }
->>>>>>> de69ae21f48dd10386d5ba06f2cdf227eeaf71f2
       }
     }
   }
