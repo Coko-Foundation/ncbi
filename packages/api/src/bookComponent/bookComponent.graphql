@@ -13,6 +13,7 @@ type BookComponent {
   metadata: MetadataBookComponent
   bookComponentVersionId: ID!
   fileVersions: [BookComponentVersion]
+  supplementaryFiles: [BookComponentFile]
   publishedVersions: [BookComponent]
   users: [AvailableUser]
   bookComponentUsers: UserSearchInput
@@ -94,6 +95,11 @@ extend type Query {
 
 extend type Mutation {
   uploadConvertFiles(files: [UploadConvertFiles!], id: ID!): [BookComponent!]
+  uploadSupplementaryFile(file: UploadVersionFile, id: ID!): BookComponentFile
+  uploadReplaceSupplementaryFile(
+    file: UploadVersionFile
+    id: ID!
+  ): BookComponentFile
   updateBookComponent(id: ID!, input: UpdateBookComponentInput): BookComponent!
   updateBookComponents(
     bookComponents: [UpdateBookComponentInput]
@@ -108,6 +114,7 @@ extend type Mutation {
     bookComponent: [BookComponentPublishInput]
   ): [PublishedBookComponent]
   createNewPublishedVersion(id: ID!): BookComponent!
+  renameSupplementaryFile(id: ID!, name: String!): String
 }
 
 extend type Subscription {

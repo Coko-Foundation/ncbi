@@ -13,16 +13,16 @@ class BookComponentFile extends BaseModel {
 
   static get relationMappings() {
     // eslint-disable-next-line global-require
-    const { model: Book } = require('../book')
+    const { model: File } = require('../file')
 
     return {
-      book: {
+      file: {
         join: {
-          from: 'File.bookId',
-          to: 'Book.id',
+          from: 'book_component_files.file_id',
+          to: 'files.id',
         },
-        modelClass: Book,
-        relation: Model.BelongsToOneRelation,
+        modelClass: File,
+        relation: Model.HasOneRelation,
       },
     }
   }
@@ -46,10 +46,32 @@ class BookComponentFile extends BaseModel {
           format: 'uuid',
           type: ['string', 'null'],
         },
+        parentId: {
+          type: ['string', 'null'],
+        },
+        versionName: {
+          default: '1',
+          type: ['string', 'null'],
+        },
       },
       required: ['fileId'],
       type: 'object',
     }
+  }
+
+  getFile() {
+    return this.$relatedQuery('file').select([
+      'files.id',
+      'files.created',
+      'files.updated',
+      'files.fileSize',
+      'files.mimeType',
+      'files.name',
+      'files.category',
+      'book_component_files.version_name',
+      'book_component_files.id as bcfId',
+      'book_component_files.parentId',
+    ])
   }
 }
 

@@ -21,9 +21,11 @@ type BookComponentFile {
   created: DateTime
   updated: DateTime
   name: String!
-  source: String!
+  source: String
   mimeType: String!
   versionName: String!
+  bcfId: ID
+  parentId: ID
 }
 
 extend type Mutation {
