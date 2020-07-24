@@ -198,8 +198,8 @@ class BookComponent extends BaseModel {
     return this.$query().joinEager('fileVersions')
   }
 
-  getFiles() {
-    return this.$relatedQuery('supplementaryFiles').select([
+  static getFiles() {
+    return BookComponent.relatedQuery('supplementaryFiles').select([
       'files.id',
       'files.created',
       'files.updated',

@@ -491,8 +491,17 @@ module.exports = {
       return bookComponentModel
     },
     async supplementaryFiles(bookComponent, _, ctx) {
-      const bc = new BookComponent(bookComponent)
-      return await bc.getFiles()
+      const parentId = bookComponent.parentId
+        ? bookComponent.parentId
+        : bookComponent.id
+
+      const publishedBookComponents = await BookComponent.query()
+        .where({ parentId })
+        .orWhere({ id: parentId, parentId: null })
+
+      return await BookComponent.getFiles().for(
+        publishedBookComponents.map(bc => bc.id),
+      )
     },
     async users(bookComponent, _, ctx) {
       const bookComponentService = await BookComponentService.getBookComponent({
