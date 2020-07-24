@@ -17,10 +17,14 @@ const validateFiles = files => {
         'The filename is too long. Filenames are limited to 19 characters',
       )
     }
+    if (whitespaceregex.test(filename)) {
+      file.errors.push('Filenames must not contain spaces')
+      return file
+    }
 
     if (!regex.test(filename)) {
       file.errors.push(
-        'The filename includes unsupported characters. Filenames must only contain letters, numbers, dashes, periods, and underscores',
+        'The filename includes unsupported characters. Filenames must only contain letters, numbers, hyphens, dashes, periods and underscores',
       )
     }
 
@@ -29,9 +33,6 @@ const validateFiles = files => {
       file.errors.push('Filenames must not begin with a numeral')
     }
 
-    if (whitespaceregex.test(filename)) {
-      file.errors.push('Filenames must not contain spaces')
-    }
     if (file.errors.length > 0) {
       file.status = 'inValid'
     }

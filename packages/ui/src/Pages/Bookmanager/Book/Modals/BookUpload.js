@@ -3,7 +3,7 @@
 /* eslint-disable no-shadow */
 /* eslint-disable no-param-reassign */
 /* eslint-disable react/prop-types */
-import React, { useState, useContext } from 'react'
+import React, { useState, useContext, useEffect } from 'react'
 import { useMutation } from '@apollo/react-hooks'
 import isEmpty from 'lodash/isEmpty'
 import cloneDeep from 'lodash/cloneDeep'
@@ -161,7 +161,12 @@ export default ({ book }) => {
   const { s } = useContext(ConstantsContext)
 
   const conversionBulkFinished = fileList.every(f => f.status === 'converted')
-
+  useEffect(() => {
+    if (conversionBulkFinished) {
+      setIsOpen(false)
+      fileList.length = 0
+    }
+  }, [conversionBulkFinished])
   return (
     <Root>
       <NewButton
