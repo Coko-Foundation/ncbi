@@ -45,6 +45,8 @@ class BookComponentService {
       })
       .orderBy('created', 'desc')
 
+    let bookComponentVersions = bookComponentLatestVersion
+
     const versionName = bookComponentLatestVersion
       ? (
           Number.parseInt(bookComponentLatestVersion.versionName, 10) + 1
@@ -63,7 +65,7 @@ class BookComponentService {
         ]),
       ),
     )
-    const bookComponentVersions = await bookComponentVersion.save()
+    bookComponentVersions = await bookComponentVersion.save()
 
     if (files.length > 0) {
       await BookComponentVersion.relatedQuery('files')
@@ -141,23 +143,6 @@ class BookComponentService {
     return bookComponentService
   }
 
-  static async update(data) {
-    const bookComponent = await BookComponentService.getBookComponent({
-      bookComponentVersionId: data.bookComponentId,
-    })
-
-    if (bookComponent) {
-      data.id = bookComponent.model.id
-    }
-
-    const bookComponentService = new BookComponentService(
-      omit(data, ['files', 'bookComponentId']),
-    )
-    await bookComponentService.save()
-
-    return await bookComponentService.createVersion(data.files)
-  }
-
   async newPublishedVersion() {
     const updatedBookComponent = await BookComponent.query()
       .patch({
@@ -225,7 +210,10 @@ class BookComponentService {
     } else {
       componentService = await BookComponentService.create(data, user)
     }
-    await componentService.createVersion(data.files || [])
+
+    if (data.files && data.files.length > 0) {
+      await componentService.createVersion(data.files || [])
+    }
 
     return componentService
   }

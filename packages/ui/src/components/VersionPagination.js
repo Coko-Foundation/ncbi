@@ -225,7 +225,11 @@ class VersionPagination extends Component {
                       onClick={this.handleMoveRight}
                     >
                       <span aria-hidden="true">&raquo;</span>
+<<<<<<< HEAD
                       <span className="sr-only"></span>
+=======
+                      <span className="sr-only" />
+>>>>>>> de69ae21f48dd10386d5ba06f2cdf227eeaf71f2
                     </Button>
                   </li>
                 )
@@ -236,14 +240,22 @@ class VersionPagination extends Component {
                     currentPage === page ? ' active' : ''
                   }`}
                   key={`pagination-${index}`}
+<<<<<<< HEAD
                   title={'Version ' + page}
+=======
+                  title={`Version ${page}`}
+>>>>>>> de69ae21f48dd10386d5ba06f2cdf227eeaf71f2
                 >
                   <Button
                     className="page-link"
                     href="#"
                     onClick={e => this.handleClick(page, e)}
                   >
+<<<<<<< HEAD
                     V{page}
+=======
+                    {this.props.renderPage(page)}
+>>>>>>> de69ae21f48dd10386d5ba06f2cdf227eeaf71f2
                   </Button>
                 </li>
               )

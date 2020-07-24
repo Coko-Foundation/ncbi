@@ -43,7 +43,9 @@ const ImageFiles = ({ files = [] }) => {
   })
 
   useEffect(() => {
-    setImageFiles({ files: files[0].images, more: false })
+    if (files.length > 0) {
+      setImageFiles({ files: files[0].images, more: false })
+    }
   }, [files])
 
   const columns = [
@@ -86,7 +88,7 @@ const ImageFiles = ({ files = [] }) => {
     <>
       <StyledTableLocalData
         columns={columns}
-        dataTable={image.files}
+        dataTable={image.files || []}
         headerHeight="50"
         highlightFirstRow
         key="book-component-files"
