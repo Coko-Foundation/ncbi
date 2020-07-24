@@ -12,7 +12,6 @@ const Button = styled(UiButton)`
   padding: 0;
   margin: 0;
   height: 40px;
-  /* display: flex; */
   flex-wrap: wrap;
   justify-content: center;
   align-items: center;
@@ -20,32 +19,29 @@ const Button = styled(UiButton)`
 `
 
 const Ul = styled.ul`
-  margin-top: 30px;
-  margin-bottom: 0;
-  box-shadow: 0 0 5px rgba(0, 0, 0, 0.1);
   display: flex;
   padding-left: 0;
   list-style: none;
-  border-radius: 0.25rem;
-  position: absolute;
-  bottom: 70px;
+  background: #fff;
+  margin-left: 8px;
+
   > li.page-item.active button.page-link {
-    color: #445565 !important;
-    background-color: #e3e7eb !important;
-    border-color: #ced4da !important;
+    background-color: #e7e7e7 !important;
     text-decoration: none;
+    font-weight: bold;
   }
   button.page-link {
-    padding: 0.75rem 1rem;
-    min-width: 3.5rem;
+    width: 24px;
+    height: 35px;
     text-align: center;
     box-shadow: none !important;
-    font-size: 1rem;
-    height: 55px;
     text-decoration: none;
+    border: 2px solid #d4d4d4;
+    color: #686868 !important;
+    margin-right: -1px;
   }
   button.page-link:hover {
-    background-color: #f4f4f4;
+    background-color: #e7e7e7;
   }
 `
 
@@ -121,7 +117,6 @@ class Pagination extends Component {
 
     const currentPage = Math.max(0, Math.min(page, this.state.totalPages))
 
-    console.log(currentPage, 'gotoPage')
     const paginationData = {
       currentPage,
       pageLimit: this.pageLimit,
@@ -196,7 +191,7 @@ class Pagination extends Component {
   render() {
     if (!this.state.totalRecords) return null
 
-    if (this.state.totalPages === 1) return null
+    if (this.state.totalPages === 1 && !this.props.showFirstPage) return null
 
     const { currentPage } = this.state
     const pages = this.fetchPageNumbers()
@@ -246,7 +241,7 @@ class Pagination extends Component {
                     href="#"
                     onClick={e => this.handleClick(page, e)}
                   >
-                    {page}
+                    {this.props.renderPage ? this.props.renderPage(page) : page}
                   </Button>
                 </li>
               )

@@ -355,9 +355,12 @@ const GET_BOOK_COMPONENT = gql`
         metadata {
           filename
         }
+<<<<<<< HEAD
       }
       supplementaryFiles {
         ${bookComponentFile}
+=======
+>>>>>>> 52bc989dc6327b457ede2fb1ed180f8bb1dd1726
       }
     }
   }

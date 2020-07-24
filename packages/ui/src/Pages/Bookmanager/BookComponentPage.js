@@ -10,7 +10,7 @@ import { Icon, Link, Button } from '@pubsweet/ui'
 import { th } from '@pubsweet/ui-toolkit'
 import query from './graphql'
 import useMenu from '../../common/useMenu'
-import { VersionPagination } from '../../components'
+import { Pagination } from '../../components'
 import { BookMetadata, BookSettings, BookTeams } from './Book/Modals'
 
 import { BookComponentTabs } from './BookComponent'
@@ -247,10 +247,12 @@ const BookComponentPage = props => {
                 New Version
               </OutlinedButton>
 
-              <VersionPagination
+              <Pagination
                 currentPage={activeBookComponentVersion}
                 onPageChanged={onPageClick}
                 pageLimit={1}
+                renderPage={page => `V${page}`}
+                showFirstPage
                 totalRecords={bookComponentVersions}
               />
             </RightComponent>
