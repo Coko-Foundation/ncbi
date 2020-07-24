@@ -147,6 +147,10 @@ class BookComponent extends BaseModel {
               default: '',
               type: ['string', 'null'],
             },
+            filename: {
+              default: '',
+              type: ['string', 'null'],
+            },
             language: {
               default: 'en',
               type: ['string', 'en'],

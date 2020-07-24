@@ -238,7 +238,7 @@ const BookComponentPage = props => {
               <Separator />
               <OutlinedButton
                 disabled={
-                  activeBookComponentVersion != bookComponentVersions ||
+                  activeBookComponentVersion !== bookComponentVersions ||
                   statusName !== 'Published'
                 }
                 onClick={createNewBookcomponentVersion}
