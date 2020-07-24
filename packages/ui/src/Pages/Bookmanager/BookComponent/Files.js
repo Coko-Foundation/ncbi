@@ -138,8 +138,8 @@ const Files = ({ values = {} }) => {
   disableUploadButton =
     disableUploadButton ||
     (fileVersion?.name &&
-      fileVersion?.name !== values?.fileVersions[0].sourceFile.name)
-
+      values?.publishedVersions[0]?.metadata.filename &&
+      fileVersion?.name !== values?.publishedVersions[0]?.metadata.filename)
   return (
     <Wraper>
       <Accordion label="Book Component" startExpanded>

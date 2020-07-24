@@ -5,7 +5,6 @@
 import React, { useEffect, useState } from 'react'
 import { useMutation } from '@apollo/react-hooks'
 import styled from 'styled-components'
-import { cloneDeep } from 'lodash'
 import { Button as uiButton } from '@pubsweet/ui'
 import query from '../graphql'
 import { ActionBar } from '../../../components'
@@ -29,7 +28,7 @@ const Preview = ({ values }) => {
 
   useEffect(() => {
     if (values?.fileVersions.length > 0) {
-      const title = values.fileVersions[0].sourceFile.name.split('.')[0]
+      const title = values.fileVersions[0].sourceFile?.name.split('.')[0] || ''
       const previewLinks = [
         'https://preview.ncbi.nlm.nih.gov/books/prevqa/n/gtrbook/ack',
         'https://preview.ncbi.nlm.nih.gov/books/prevqa/n/gtrbook/atomoxetine',
@@ -101,55 +100,6 @@ const Preview = ({ values }) => {
                     query: query.GET_BOOK_COMPONENT,
                     variables: { id: values.id },
                   })
-
-                  // update book users
-
-                  // update Book Component
-                  // const dataUpdate = store.readQuery({
-                  //   query: query.GET_BOOK_USERS,
-                  //   variables: {
-                  //     id: values.bookId,
-                  //     input: {
-                  //       skip: 0,
-                  //       sort: { direction: 'asc', field: ['username'] },
-                  //       take: 10,
-                  //     },
-                  //   },
-                  // })
-
-                  // dataUpdate.getBook.divisions = dataUpdate.getBook.divisions.map(
-                  //   div => {
-                  //     div.bookComponents = div.bookComponents.map(bc => {
-                  //       if (bc.id === updateBookComponent.id) {
-                  //         bc = Object.assign(
-                  //           {},
-                  //           { ...bc },
-                  //           {
-                  //             status: updateBookComponent.status,
-                  //           },
-                  //         )
-                  //       }
-                  //       return bc
-                  //     })
-                  //     return div
-                  //   },
-                  // )
-
-                  // const updatedBook = Object.assign({}, dataUpdate.getBook)
-                  // store.writeQuery({
-                  //   data: {
-                  //     getBook: updatedBook,
-                  //   },
-                  //   query: query.GET_BOOK_USERS,
-                  //   variables: {
-                  //     id: values.bookId,
-                  //     input: {
-                  //       skip: 0,
-                  //       sort: { direction: 'asc', field: ['username'] },
-                  //       take: 10,
-                  //     },
-                  //   },
-                  // })
                 },
                 variables: {
                   id: values.id,

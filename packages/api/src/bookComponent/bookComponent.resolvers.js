@@ -58,10 +58,11 @@ const createNewPublishedVersion = async (_, { id }, context) => {
   const bookComponentService = await BookComponentService.getBookComponent({
     id,
   })
-  return await BookComponentService.CreateNewVersion(
+  const { model } = await BookComponentService.CreateNewVersion(
     bookComponentService,
     context.user,
   )
+  return model
 }
 
 const uploadReplaceSupplementaryFile = async (_, { file, id }, context) => {
@@ -395,16 +396,6 @@ const publishBookComponents = async (_, { bookComponent }, ctx) => {
 
 module.exports = {
   BookComponent: {
-    async fileVersions(bookComponent) {
-      bookComponent.fileVersions = Promise.all(
-        (bookComponent.fileVersions || []).map(async fv => {
-          fv.files = await fv.getFiles()
-          return fv
-        }),
-      )
-
-      return await bookComponent.fileVersions
-    },
     async bookComponentUsers(bookComponent, _, ctx) {
       /* Get book Component Teams */
       const bookComponentService = await BookComponentService.getBookComponent({
@@ -473,6 +464,16 @@ module.exports = {
 
       return divisionId
     },
+    async fileVersions(bookComponent) {
+      bookComponent.fileVersions = Promise.all(
+        (bookComponent.fileVersions || []).map(async fv => {
+          fv.files = await fv.getFiles()
+          return fv
+        }),
+      )
+
+      return await bookComponent.fileVersions
+    },
     async publishedVersions(bookComponent, _, ctx) {
       const parentId = bookComponent.parentId
         ? bookComponent.parentId
@@ -486,12 +487,21 @@ module.exports = {
           id: parentId,
           parentId: null,
         })
-        .orderByRaw('book_component.version_name::int desc')
+        .orderByRaw('book_component.version_name::int asc')
       return bookComponentModel
     },
     async supplementaryFiles(bookComponent, _, ctx) {
-      const bc = new BookComponent(bookComponent)
-      return await bc.getFiles()
+      const parentId = bookComponent.parentId
+        ? bookComponent.parentId
+        : bookComponent.id
+
+      const publishedBookComponents = await BookComponent.query()
+        .where({ parentId })
+        .orWhere({ id: parentId, parentId: null })
+
+      return await BookComponent.getFiles().for(
+        publishedBookComponents.map(bc => bc.id),
+      )
     },
     async users(bookComponent, _, ctx) {
       const bookComponentService = await BookComponentService.getBookComponent({

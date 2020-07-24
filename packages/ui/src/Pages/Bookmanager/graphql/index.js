@@ -352,6 +352,9 @@ const GET_BOOK_COMPONENT = gql`
         id
         bookId
         bookComponentVersionId
+        metadata {
+          filename
+        }
       }
       supplementaryFiles {
         ${bookComponentFile}
@@ -443,7 +446,7 @@ const RENAME_SUPPLEMENTARY_FILE = gql`
 `
 
 const BOOK_COMPONENT_PUBLISH = gql`
-  mutation publishBookComponents(
+mutation publishBookComponents(
     $bookComponent: [BookComponentPublishInput]
   ) {
     publishBookComponents(bookComponent: $bookComponent) {
@@ -455,6 +458,13 @@ const BOOK_COMPONENT_PUBLISH = gql`
       }
     }
   }
+`
+const NEW_BOOK_COMPONENT_VERSION = gql`
+mutation createNewPublishedVersion($id: ID!) {
+  createNewPublishedVersion(id:$id){
+    ${bookComponent}
+  }
+}
 `
 
 export default {
@@ -479,4 +489,5 @@ export default {
   UPLOAD_REPLACE_SUPPLEMENTARY_FILE,
   BOOK_COMPONENT_PUBLISH,
   RENAME_SUPPLEMENTARY_FILE,
+  NEW_BOOK_COMPONENT_VERSION,
 }

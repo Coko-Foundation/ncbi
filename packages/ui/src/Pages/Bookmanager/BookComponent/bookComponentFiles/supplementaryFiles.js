@@ -47,7 +47,7 @@ const NewButton = styled(Button)`
   }
 `
 
-const ColumnRenameTitle = ({ name, renameFn }) => {
+const ColumnRenameTitle = ({ name, renameFn, bookComponent }) => {
   const [rename, openRename] = useState(false)
   const [newName, setNewName] = useState(name)
   useEffect(() => {
@@ -76,7 +76,11 @@ const ColumnRenameTitle = ({ name, renameFn }) => {
       ) : (
         <>
           <StyledButton>{newName}</StyledButton>
-          <NewButton onClick={e => openRename(true)} primary>
+          <NewButton
+            disabled={!!bookComponent.publishedDate}
+            onClick={e => openRename(true)}
+            primary
+          >
             Rename
           </NewButton>
         </>
@@ -138,7 +142,9 @@ const ReplaceUploadFile = ({
             })
           }}
         />
-        <NewButton primary>Replace file</NewButton>
+        <NewButton disabled={!!bookComponent.publishedDate} primary>
+          Replace file
+        </NewButton>
       </span>
       <IconButton color="red" icon="trash-2" onClick={() => {}} />
     </>
@@ -171,6 +177,7 @@ const SupplementaryFiles = ({ files = [], bookComponent }) => {
     {
       cellRenderer: () => ({ cellData, rowData }) => (
         <ColumnRenameTitle
+          bookComponent={bookComponent}
           name={cellData}
           renameFn={newName =>
             renameSupplementaryFile({
@@ -279,7 +286,9 @@ const SupplementaryFiles = ({ files = [], bookComponent }) => {
             },
           })}
         />
-        <NewButton primary>Upload file</NewButton>
+        <NewButton disabled={!!bookComponent.publishedDate} primary>
+          Upload file
+        </NewButton>
       </span>
       <StyledTableLocalData
         columns={columns}

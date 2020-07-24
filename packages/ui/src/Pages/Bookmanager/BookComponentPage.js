@@ -4,11 +4,12 @@
 /* eslint-disable react/prop-types */
 import React, { useEffect } from 'react'
 import styled from 'styled-components'
-import { useQuery } from '@apollo/react-hooks'
-import { Icon, Link } from '@pubsweet/ui'
+import { useQuery, useMutation } from '@apollo/react-hooks'
+import { Icon, Link, Button } from '@pubsweet/ui'
 import { th } from '@pubsweet/ui-toolkit'
 import query from './graphql'
 import useMenu from '../../common/useMenu'
+import { Pagination } from '../../components'
 import { BookMetadata, BookSettings, BookTeams } from './Book/Modals'
 
 import { BookComponentTabs } from './BookComponent'
@@ -49,22 +50,53 @@ const Right = styled.div`
   justify-content: flex-end;
   cursor: pointer;
 `
+const RightComponent = styled.div`
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  position: absolute;
+  right: 50px;
+  top: 95px;
+`
+
+const OutlinedButton = styled(Button)`
+  color: ${th('colorPrimary')};
+  border: ${th('borderWidth')} ${th('borderStyle')} ${th('colorPrimary')};
+  border-radius: ${th('borderRadius')};
+
+  background: white;
+  margin: 0;
+  padding-top: 0;
+  padding-bottom: 0;
+  height: 35px;
+
+  &:hover {
+    background: transparent;
+  }
+  &:focus {
+    background: transparent;
+  }
+`
+
 const Status = styled.div`
   display: flex;
   align-items: center;
   justify-content: flex-end;
   border: 1px solid ${props => props.color};
   color: ${props => props.color};
-  position: absolute;
-  right: 50px;
-  top: 120px;
   padding: 4px 8px 4px 8px;
   text-transform: capitalize;
+`
+const Separator = styled.div`
+  border-right: 2px solid #eee;
+  height: 35px;
+  margin: 8px;
 `
 
 const BookComponentPage = props => {
   const { bookId, bookComponentId } = props.match.params
   const { prev, next } = props
+
   const { data } = useQuery(query.GET_BOOK_USERS, {
     variables: {
       id: bookId,
@@ -75,11 +107,14 @@ const BookComponentPage = props => {
       },
     },
   })
+  const [newBookCompVersion] = useMutation(query.NEW_BOOK_COMPONENT_VERSION)
+
   let bookObject = (data && data.getBook) || {}
 
   const { data: bookComponent } = useQuery(query.GET_BOOK_COMPONENT, {
     variables: { id: bookComponentId },
   })
+  const bookCompId = bookComponent && bookComponent.getBookComponent.id
 
   const setPageMenu = useMenu()
   const bookurl = `/bookmanager/${bookId}`
@@ -128,6 +163,37 @@ const BookComponentPage = props => {
       statusName = ''
     }
   }
+
+  const createNewBookcomponentVersion = async () => {
+    const { data } = await newBookCompVersion({
+      variables: {
+        id: bookCompId,
+      },
+    })
+    const createNewPublishedVersion = data && data.createNewPublishedVersion
+
+    window.location.assign(
+      `/bookmanager/${bookId}/${createNewPublishedVersion.bookComponentVersionId}`,
+    )
+  }
+
+  const bookComponentVersions =
+    bookComponent?.getBookComponent.publishedVersions.length || 1
+
+  const activeBookComponentVersion =
+    bookComponent?.getBookComponent.publishedVersions.findIndex(
+      x => x.bookComponentVersionId === bookComponentId,
+    ) + 1
+
+  const onPageClick = page => {
+    const {
+      bookId,
+      bookComponentVersionId,
+    } = bookComponent?.getBookComponent.publishedVersions[page.currentPage - 1]
+
+    window.location.assign(`/bookmanager/${bookId}/${bookComponentVersionId}`)
+  }
+
   return (
     <>
       {/* todo: will refactor this when we make it with next and previus book component */}
@@ -165,7 +231,29 @@ const BookComponentPage = props => {
       <Root>
         {bookComponent && bookObject ? (
           <>
-            <Status color={color}>{statusName}</Status>
+            <RightComponent>
+              <Status color={color}>{statusName}</Status>
+              <Separator />
+              <OutlinedButton
+                disabled={
+                  activeBookComponentVersion !== bookComponentVersions ||
+                  statusName !== 'Published'
+                }
+                onClick={createNewBookcomponentVersion}
+                primary
+              >
+                New Version
+              </OutlinedButton>
+
+              <Pagination
+                currentPage={activeBookComponentVersion}
+                onPageChanged={onPageClick}
+                pageLimit={1}
+                renderPage={page => `V${page}`}
+                showFirstPage
+                totalRecords={bookComponentVersions}
+              />
+            </RightComponent>
             <BookComponentTabs
               book={bookObject}
               bookComponent={bookComponent?.getBookComponent}

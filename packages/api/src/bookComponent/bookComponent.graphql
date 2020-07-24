@@ -36,6 +36,7 @@ type MetadataBookComponent {
   sub_title: String
   date_created: DateTime
   date_updated: DateTime
+  filename: String
 }
 
 input UpdateBookComponentInput {
