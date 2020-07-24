@@ -124,52 +124,6 @@ const Files = ({ values = {} }) => {
         dispatch({
           type: 'reset',
         })
-        // update Book Component
-        // const dataUpdate = store.readQuery({
-        //   query: query.GET_BOOK_USERS,
-        //   variables: {
-        //     id: values.bookId,
-        //     input: {
-        //       skip: 0,
-        //       sort: { direction: 'asc', field: ['username'] },
-        //       take: 10,
-        //     },
-        //   },
-        // })
-
-        // dataUpdate.getBook.divisions = dataUpdate.getBook.divisions.map(div => {
-        //   div.bookComponents = div.bookComponents.map(bc => {
-        //     if (bc.id === uploadFileVersion.bookComponentId) {
-        //       bc = Object.assign(
-        //         {},
-        //         { ...bc },
-        //         {
-        //           title: uploadFileVersion.title,
-        //           abstract: uploadFileVersion.abstract,
-        //           metadata: uploadFileVersion.metadata,
-        //         },
-        //       )
-        //     }
-        //     return bc
-        //   })
-        //   return div
-        // })
-
-        // const updatedBook = Object.assign({}, dataUpdate.getBook)
-        // store.writeQuery({
-        //   data: {
-        //     getBook: updatedBook,
-        //   },
-        //   query: query.GET_BOOK_USERS,
-        //   variables: {
-        //     id: values.bookId,
-        //     input: {
-        //       skip: 0,
-        //       sort: { direction: 'asc', field: ['username'] },
-        //       take: 10,
-        //     },
-        //   },
-        // })
       },
       variables: {
         file: Object.assign({
@@ -185,8 +139,8 @@ const Files = ({ values = {} }) => {
   disableUploadButton =
     disableUploadButton ||
     (fileVersion?.name &&
-      values?.fileVersions[0]?.sourceFile?.name &&
-      fileVersion?.name !== values?.fileVersions[0]?.sourceFile?.name)
+      values?.publishedVersions[0]?.metadata.filename &&
+      fileVersion?.name !== values?.publishedVersions[0]?.metadata.filename)
   return (
     <Wraper>
       <Accordion label="Book Component" startExpanded>

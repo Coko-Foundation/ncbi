@@ -225,7 +225,7 @@ class VersionPagination extends Component {
                       onClick={this.handleMoveRight}
                     >
                       <span aria-hidden="true">&raquo;</span>
-                      <span className="sr-only"></span>
+                      <span className="sr-only" />
                     </Button>
                   </li>
                 )
@@ -236,14 +236,14 @@ class VersionPagination extends Component {
                     currentPage === page ? ' active' : ''
                   }`}
                   key={`pagination-${index}`}
-                  title={'Version ' + page}
+                  title={`Version ${page}`}
                 >
                   <Button
                     className="page-link"
                     href="#"
                     onClick={e => this.handleClick(page, e)}
                   >
-                    V{page}
+                    {this.props.renderPage(page)}
                   </Button>
                 </li>
               )

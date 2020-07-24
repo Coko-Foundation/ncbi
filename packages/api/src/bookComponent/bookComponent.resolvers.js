@@ -300,16 +300,6 @@ const publishBookComponents = async (_, { bookComponent }, ctx) => {
 
 module.exports = {
   BookComponent: {
-    async fileVersions(bookComponent) {
-      bookComponent.fileVersions = Promise.all(
-        (bookComponent.fileVersions || []).map(async fv => {
-          fv.files = await fv.getFiles()
-          return fv
-        }),
-      )
-
-      return await bookComponent.fileVersions
-    },
     async bookComponentUsers(bookComponent, _, ctx) {
       /* Get book Component Teams */
       const bookComponentService = await BookComponentService.getBookComponent({
@@ -378,6 +368,16 @@ module.exports = {
 
       return divisionId
     },
+    async fileVersions(bookComponent) {
+      bookComponent.fileVersions = Promise.all(
+        (bookComponent.fileVersions || []).map(async fv => {
+          fv.files = await fv.getFiles()
+          return fv
+        }),
+      )
+
+      return await bookComponent.fileVersions
+    },
     async publishedVersions(bookComponent, _, ctx) {
       const parentId = bookComponent.parentId
         ? bookComponent.parentId
@@ -391,7 +391,7 @@ module.exports = {
           id: parentId,
           parentId: null,
         })
-        .orderByRaw('book_component.version_name::int desc')
+        .orderByRaw('book_component.version_name::int asc')
       return bookComponentModel
     },
     async users(bookComponent, _, ctx) {
@@ -435,12 +435,12 @@ module.exports = {
     },
   },
   Mutation: {
+    createNewPublishedVersion,
     publishBookComponents,
     updateBookComponent,
     updateBookComponentOrder,
     updateBookComponents,
     uploadConvertFiles,
-    createNewPublishedVersion,
   },
   Query: {
     getBookComponent,

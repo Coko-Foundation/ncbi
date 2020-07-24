@@ -19,6 +19,8 @@ const {
   model: BookComponentVersion,
 } = require('ncbi-data-model/src/bookComponentVersion')
 
+const { model: BookComponent } = require('ncbi-data-model/src/bookComponent')
+
 const { ON_UPLOAD_PROGRESS } = asyncIterators
 
 const uploadFileVersion = async (_, { file, id }, context) => {
@@ -75,9 +77,9 @@ const uploadFileVersion = async (_, { file, id }, context) => {
     })
   }
 
-  const bookComponentVersion = await BookComponentVersion.query()
+  const bookComponent = await BookComponent.query()
     .findOne({
-      bookComponentId: id,
+      bookComponentVersionId: id,
     })
     .orderBy('created', 'desc')
 
@@ -109,8 +111,8 @@ const uploadFileVersion = async (_, { file, id }, context) => {
   if (parsedData) {
     await BookComponentService.CreateNewVersion({
       abstract: parsedData.metadata.abstract,
-      bookComponentId: bookComponentVersion.bookComponentId,
-      bookId: bookComponentVersion.bookId,
+      bookComponentId: bookComponent.bookComponentId,
+      bookId: bookComponent.bookId,
       componentType: parsedData.type,
       files: filesModel,
       metadata: {
@@ -125,8 +127,8 @@ const uploadFileVersion = async (_, { file, id }, context) => {
   } else {
     await BookComponentService.CreateNewVersion(
       {
-        bookComponentId: bookComponentVersion.bookComponentId,
-        bookId: bookComponentVersion.bookId,
+        bookComponentId: bookComponent.bookComponentId,
+        bookId: bookComponent.bookId,
         files: filesModel,
         metadata: {
           filename: source.model.name,
@@ -143,7 +145,7 @@ const uploadFileVersion = async (_, { file, id }, context) => {
     })
     .orderBy('created', 'desc')
 
-  bookComponentVersionResult.files = await bookComponentVersion.getFiles()
+  bookComponentVersionResult.files = await bookComponentVersionResult.getFiles()
 
   return bookComponentVersionResult
 }
