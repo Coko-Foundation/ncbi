@@ -243,7 +243,7 @@ class VersionPagination extends Component {
                     href="#"
                     onClick={e => this.handleClick(page, e)}
                   >
-                    {this.props.renderPage(page)}
+                    V{page}
                   </Button>
                 </li>
               )
