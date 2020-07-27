@@ -125,6 +125,17 @@ const GET_BOOK_USERS = gql`
           divisionId
           versionName
           status
+          metadata {
+            author {
+              ${editorAuthor}
+            }
+            book_component_id
+            language
+            alt_title
+            sub_title
+            date_created
+            date_updated
+          }
         }
         label
       }
