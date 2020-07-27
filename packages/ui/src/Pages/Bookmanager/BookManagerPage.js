@@ -239,19 +239,30 @@ const BookManagerPage = ({
                     }),
                   )
 
-                  const foundDivision = cloneDeep(
+                  dataUpdate.getBook.divisions = cloneDeep(
                     dataUpdate.getBook.divisions,
-                  ).find(div => div.id === section.id)
+                  ).map(div => {
+                    if (div.id === section.id) {
+                      div.bookComponents = arrayMove(
+                        div.bookComponents,
+                        dragIndex,
+                        moveIndex,
+                      )
+                    }
+                    return div
+                  })
 
-                  foundDivision.bookComponents = arrayMove(
-                    foundDivision.bookComponents,
-                    dragIndex,
-                    moveIndex,
-                  )
-
-                  client.writeData({
-                    data: foundDivision,
-                    id: `Division:${section.id}`,
+                  client.writeQuery({
+                    data: dataUpdate,
+                    query: query.GET_BOOK_USERS,
+                    variables: {
+                      id: data.getBook.id,
+                      input: {
+                        skip: 0,
+                        sort: { direction: 'asc', field: ['username'] },
+                        take: 10,
+                      },
+                    },
                   })
                 }}
                 onRowClick={item => {
@@ -259,6 +270,20 @@ const BookManagerPage = ({
                   history.push(bookComponentUrl)
                 }}
                 pushCard={(bookComponent, index, sectionId) => {
+                  const dataUpdate = cloneDeep(
+                    client.readQuery({
+                      query: query.GET_BOOK_USERS,
+                      variables: {
+                        id: bookId,
+                        input: {
+                          skip: 0,
+                          sort: { direction: 'asc', field: ['username'] },
+                          take: 10,
+                        },
+                      },
+                    }),
+                  )
+
                   const foundDivision = section
 
                   const previousDivision = data.getBook.divisions.find(
@@ -288,6 +313,31 @@ const BookManagerPage = ({
                   client.writeData({
                     data: foundDivision,
                     id: `Division:${sectionId}`,
+                  })
+
+                  dataUpdate.getBook.divisions = cloneDeep(
+                    dataUpdate.getBook.divisions,
+                  ).map(div => {
+                    if (div.id === previousDivision.id) {
+                      return previousDivision
+                    }
+                    if (div.id === sectionId) {
+                      return foundDivision
+                    }
+                    return div
+                  })
+
+                  client.writeQuery({
+                    data: dataUpdate,
+                    query: query.GET_BOOK_USERS,
+                    variables: {
+                      id: data.getBook.id,
+                      input: {
+                        skip: 0,
+                        sort: { direction: 'asc', field: ['username'] },
+                        take: 10,
+                      },
+                    },
                   })
                 }}
                 selectedRows={selectedRows}
