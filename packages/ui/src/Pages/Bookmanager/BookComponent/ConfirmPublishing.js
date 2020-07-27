@@ -1,10 +1,9 @@
-/* eslint-disable react/prop-types */
 import React, { useState, useContext, useEffect } from 'react'
 import { useMutation } from '@apollo/react-hooks'
 import styled from 'styled-components'
 import cloneDeep from 'lodash/cloneDeep'
 import Modal from 'react-modal'
-import { Button } from '@pubsweet/ui'
+import { Button, Checkbox } from '@pubsweet/ui'
 import { th } from '@pubsweet/ui-toolkit'
 import Select from 'react-select'
 import {
@@ -69,12 +68,28 @@ const Status = styled.div`
   text-transform: capitalize;
 `
 
+const Selection = styled.div`
+  font-size: 11px;
+  position: absolute;
+  right: 20px;
+  margin-top: 20px;
+  z-index: 9;
+  display: flex;
+  flex-direction: column;
+`
+
 export default ({ book, bookComponents, setBookComponentStatus, ...props }) => {
   const [modalIsOpen, setIsOpen] = useState(false)
+  const [applySelectionAll, setSelection] = useState(false)
 
   const [selectedRows, setSelectedRows] = useState([
     ...bookComponents.map(item => item.id),
   ])
+
+  // const [test, setSelectedRowOption] = useState(
+  //   selectedRows.map(item => ({ id: item })),
+  // )
+  // console.log('selectedRowOption', test)
 
   useEffect(() => {
     setSelectedRows(bookComponents.map(item => item.id))
@@ -121,7 +136,10 @@ export default ({ book, bookComponents, setBookComponentStatus, ...props }) => {
     { value: 'new', label: 'New Published version' },
     { value: 'replace', label: 'Replacement' },
   ]
-
+  const setSelectedValue = (selected, cellData) => {
+    // const t = selectedRowOption.find(item => item.id === cellData)
+    // console.log(selected, cellData, selectedRowOption, t)
+  }
   const columns = [
     {
       cellRenderer: 'checkbox',
@@ -176,7 +194,10 @@ export default ({ book, bookComponents, setBookComponentStatus, ...props }) => {
             menuPortalTarget={document.body}
             name="search"
             isDisabled={rowData.versionName == '1'}
-            defaultValue={{ value: 'new', label: 'New Published version' }}
+            // defaultValue={
+            //   selectedRowOption.find(item => item.id == cellData).selectedOption
+            // }
+            onChange={selected => setSelectedValue(selected, cellData)}
           />
         ) : null
       },
@@ -263,6 +284,16 @@ export default ({ book, bookComponents, setBookComponentStatus, ...props }) => {
                 </>
               ) : (
                 <div>
+                  <Selection>
+                    <Checkbox
+                      checked={applySelectionAll}
+                      name="checkbox"
+                      onChange={event => {
+                        setSelection(event.target.checked)
+                      }}
+                      label="apply selection to all"
+                    />
+                  </Selection>
                   <TableLocalData
                     columns={columns}
                     dataTable={bookComponents || []}
