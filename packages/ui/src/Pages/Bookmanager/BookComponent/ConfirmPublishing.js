@@ -1,8 +1,3 @@
-/* eslint-disable no-empty */
-/* eslint-disable no-param-reassign */
-/* eslint-disable react/no-danger */
-/* eslint-disable no-debugger */
-/* eslint-disable prettier/prettier */
 /* eslint-disable react/prop-types */
 import React, { useState, useContext, useEffect } from 'react'
 import { useMutation } from '@apollo/react-hooks'
@@ -11,6 +6,7 @@ import cloneDeep from 'lodash/cloneDeep'
 import Modal from 'react-modal'
 import { Button } from '@pubsweet/ui'
 import { th } from '@pubsweet/ui-toolkit'
+import Select from 'react-select'
 import {
   Modal as CreateModal,
   ModalBody,
@@ -27,7 +23,12 @@ Modal.defaultStyles.overlay.backgroundColor = 'rgba(0,0,0,0.8)'
 const Root = styled.div`
   font-family: ${th('fontInterface')};
 `
-
+const StyledSelect = styled(Select)`
+  width: 500px;
+  margin-right: 10px;
+  margin-left: 10px;
+  display: inline-block;
+`
 const OutlinedButton = styled(Button)`
   color: ${th('colorPrimary')};
   border: ${th('borderWidth')} ${th('borderStyle')} ${th('colorPrimary')};
@@ -113,6 +114,13 @@ export default ({ book, bookComponents, setBookComponentStatus, ...props }) => {
       setSelectedRows([...selectedRows])
     }
   }
+  const multiplePublishedVersions =
+    book?.settings.multiplePublishedVersions || false
+
+  const options = [
+    { value: 'new', label: 'New Published version' },
+    { value: 'replace', label: 'Replacement' },
+  ]
 
   const columns = [
     {
@@ -144,7 +152,7 @@ export default ({ book, bookComponents, setBookComponentStatus, ...props }) => {
       dataKey: 'versionName',
       disableSort: true,
       label: 'Version',
-      width: 350,
+      width: 250,
     },
     {
       cellRenderer: () => ({ cellData }) => (
@@ -153,7 +161,29 @@ export default ({ book, bookComponents, setBookComponentStatus, ...props }) => {
       dataKey: 'status',
       disableSort: true,
       label: 'Status',
-      width: 450,
+      width: 350,
+    },
+    {
+      cellRenderer: () => ({ cellData, rowData }) => {
+        return multiplePublishedVersions ? (
+          <StyledSelect
+            options={[...options]}
+            isSearchable={false}
+            cacheOptions
+            className="basic-single"
+            classNamePrefix="select"
+            defaultOptions
+            menuPortalTarget={document.body}
+            name="search"
+            isDisabled={rowData.versionName == '1'}
+            defaultValue={{ value: 'new', label: 'New Published version' }}
+          />
+        ) : null
+      },
+      dataKey: 'id',
+      disableSort: true,
+      label: 'Publish as',
+      width: multiplePublishedVersions ? 550 : '0',
     },
   ]
 
@@ -178,7 +208,9 @@ export default ({ book, bookComponents, setBookComponentStatus, ...props }) => {
                 <Part>
                   <strong> {s('pages.publish')}</strong>
                 </Part>
-                <Part> {s('pages.version')} 1 </Part>
+                <Part>
+                  {s('pages.version')} {bookComponents[0]?.versionName}{' '}
+                </Part>
                 <Part> {s('pages.status')}: Ready to publish </Part>
               </>
             ) : (
@@ -187,24 +219,61 @@ export default ({ book, bookComponents, setBookComponentStatus, ...props }) => {
           </ModalHeader>
           <ModalBody>
             <Body>
+              <p>
+                Publishing as a replacement updates your chapter on Bookshelf
+                with the revisions you've made. The previous version will no
+                longer be accessible on Bookshelf. <br />
+                Publishing as a new published version creates a new version of
+                your chapter on Bookshelf that contains your substantive
+                updates. Previous versions will also be accessible on Bookshelf
+                since they are part of the scientific record.
+              </p>
+              <hr />
               {bookComponents.length === 1 ? (
                 <>
-                  {s('confirm.publishBook')}{' '}
-                  {bookComponents[0].title.replace(/<[^>]+>/g, '')}?
+                  {multiplePublishedVersions ? (
+                    <>
+                      Publish{' '}
+                      <strong>
+                        {bookComponents[0].title.replace(/<[^>]+>/g, '')}
+                      </strong>{' '}
+                      as{' '}
+                      <StyledSelect
+                        options={options}
+                        isSearchable={false}
+                        defaultValue={{
+                          value: 'new',
+                          label: 'New Published version',
+                        }}
+                        className="basic-single"
+                        classNamePrefix="select"
+                        defaultOptions
+                        menuPortalTarget={document.body}
+                      />
+                    </>
+                  ) : (
+                    <>
+                      {s('confirm.publishBook')}{' '}
+                      <strong>
+                        {' '}
+                        {bookComponents[0].title.replace(/<[^>]+>/g, '')}
+                      </strong>
+                    </>
+                  )}
                 </>
               ) : (
-                <>
+                <div>
                   <TableLocalData
                     columns={columns}
                     dataTable={bookComponents || []}
-                    headerHeight="40"
+                    headerHeight={40}
                     key="book-component-for-publish"
                     noDataMessage="No book components  available"
-                    rowHeight="40"
+                    rowHeight={40}
                     selectedRows={selectedRows}
                     setSelectedRows={setSelectedRows}
                   />
-                </>
+                </div>
               )}
             </Body>
           </ModalBody>
