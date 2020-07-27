@@ -27,7 +27,7 @@ export default ({ book, values }) => {
   let verifiedUsers = []
 
   values.bookComponentUsers.results.forEach(item => {
-    const flatMember = item.teams.map(role => ({
+    const flatMember = item?.teams?.map(role => ({
       id: item.id,
       roleName: role.name,
       teamId: role.id,
@@ -42,7 +42,7 @@ export default ({ book, values }) => {
         {tableProps => (
           <>
             <FormBookComponentTeam
-              book={book}
+              // book={book}
               bookComponent={values}
               formikFormRef={modalRef}
               possibleTeams={values.users}
@@ -54,47 +54,78 @@ export default ({ book, values }) => {
               items={[
                 <Button
                   onClick={async () => {
-                    const formData = await modalRef.current.triggerSave()
-                    const submitData = []
-                    if (formData) {
-                      formData.teamMembers.forEach(userTeam => {
-                        userTeam.teams.forEach(team => {
-                          submitData.push({
-                            teamId: team.id || team.value,
-                            userId: userTeam.id,
-                          })
-                        })
-                      })
-                      const updatedTeams = map(
-                        groupBy(submitData, data => data.teamId),
+                    try {
+                      const formData = await modalRef.current.triggerSave()
+                      const possibleteams = []
+                      values.bookComponentUsers.results.forEach(item =>
+                        possibleteams.push(...item.possibleTeams),
+                      )
+
+                      const uniqueTeams = map(
+                        groupBy(possibleteams, item => item.value),
                         grouped => {
-                          const members = grouped.map(group => {
-                            if (group.userId) {
-                              return {
-                                status: 'enabled',
-                                user: { id: group.userId },
-                              }
-                            }
-                            return null
-                          })
-                          return {
-                            id: grouped[0].teamId,
-                            team: { members },
-                          }
+                          return grouped[0]
                         },
                       )
 
-                      updateBookTeam({
-                        refetchQueries: [
-                          getOperationName(query.GET_BOOK_COMPONENT),
-                        ],
-                        variables: {
-                          input: updatedTeams.filter(x => x.id !== null),
-                        },
-                      })
+                      const submitData = []
+                      if (formData) {
+                        formData.teamMembers.forEach(userTeam => {
+                          userTeam?.teams?.forEach(team => {
+                            submitData.push({
+                              teamId: team.id || team.value,
+                              userId: userTeam.id,
+                            })
+                          })
+                        })
+                        const updatedTeams = map(
+                          groupBy(submitData, data => data.teamId),
+                          grouped => {
+                            const members = grouped.map(group => {
+                              if (group.userId) {
+                                return {
+                                  status: 'enabled',
+                                  user: { id: group.userId },
+                                }
+                              }
+                              return null
+                            })
+                            return {
+                              id: grouped[0].teamId,
+                              team: { members },
+                            }
+                          },
+                        )
+                        uniqueTeams.forEach(team => {
+                          if (
+                            !updatedTeams.find(data => data.id === team.value)
+                          ) {
+                            updatedTeams.push({
+                              id: team.value,
+                              team: { members: [] },
+                            })
+                          }
+                        })
+                        console.log(updatedTeams)
+                        await updateBookTeam({
+                          refetchQueries: [
+                            getOperationName(query.GET_BOOK_COMPONENT),
+                          ],
+                          variables: {
+                            input: updatedTeams.filter(x => x.id !== null),
+                          },
+                        })
+
+                        Notification({
+                          message: 'User teams saved successfully',
+                          type: 'success',
+                        })
+                      }
+                    } catch (e) {
                       Notification({
-                        message: 'User teams saved successfully',
-                        type: 'success',
+                        title: 'Error',
+                        message: 'User teams could not be saved ',
+                        type: 'danger',
                       })
                     }
                   }}
