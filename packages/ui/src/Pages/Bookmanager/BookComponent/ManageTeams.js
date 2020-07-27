@@ -60,14 +60,13 @@ export default ({ book, values }) => {
                       values.bookComponentUsers.results.forEach(item =>
                         possibleteams.push(...item.possibleTeams),
                       )
-
                       const uniqueTeams = map(
                         groupBy(possibleteams, item => item.value),
                         grouped => {
                           return grouped[0]
                         },
                       )
-
+                      // console.log(possibleteams, uniqueTeams)
                       const submitData = []
                       if (formData) {
                         formData.teamMembers.forEach(userTeam => {
@@ -106,7 +105,7 @@ export default ({ book, values }) => {
                             })
                           }
                         })
-                        console.log(updatedTeams)
+                        // console.log(updatedTeams)
                         await updateBookTeam({
                           refetchQueries: [
                             getOperationName(query.GET_BOOK_COMPONENT),
