@@ -45,6 +45,21 @@ const Preview = ({ values }) => {
         'https://preview.ncbi.nlm.nih.gov/books/prevqa/n/gtrbook/venlafaxine',
         'https://preview.ncbi.nlm.nih.gov/books/prevqa/n/gtrbook/voriconazole',
         'https://preview.ncbi.nlm.nih.gov/books/prevqa/n/gtrbook/abacavir',
+        'https://preview.ncbi.nlm.nih.gov/books/prevqa/n/bacvir4ed/ch01',
+        'https://preview.ncbi.nlm.nih.gov/books/prevqa/n/bacvir4ed/ch02',
+        'https://preview.ncbi.nlm.nih.gov/books/prevqa/n/bacvir4ed/ch03',
+        'https://preview.ncbi.nlm.nih.gov/books/prevqa/n/bacvir4ed/ch04',
+        'https://preview.ncbi.nlm.nih.gov/books/prevqa/n/bacvir4ed/ch05',
+        'https://preview.ncbi.nlm.nih.gov/books/prevqa/n/bacvir4ed/ch06',
+        'https://preview.ncbi.nlm.nih.gov/books/prevqa/n/bacvir4ed/ch07',
+        'https://preview.ncbi.nlm.nih.gov/books/prevqa/n/bacvir4ed/ch08',
+        'https://preview.ncbi.nlm.nih.gov/books/prevqa/n/bacvir4ed/ch09',
+        'https://preview.ncbi.nlm.nih.gov/books/prevqa/n/bacvir4ed/ch10',
+        'https://preview.ncbi.nlm.nih.gov/books/prevqa/n/bacvir4ed/ch11',
+        'https://preview.ncbi.nlm.nih.gov/books/prevqa/n/bacvir4ed/ch12',
+        'https://preview.ncbi.nlm.nih.gov/books/prevqa/n/bacvir4ed/ch13',
+        'https://preview.ncbi.nlm.nih.gov/books/prevqa/n/bacvir4ed/preface',
+        'https://preview.ncbi.nlm.nih.gov/books/prevqa/n/bacvir4ed/glossary',
       ]
 
       previewLinks.forEach(item => {
