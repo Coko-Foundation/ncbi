@@ -81,19 +81,21 @@ const Selection = styled.div`
 export default ({ book, bookComponents, setBookComponentStatus, ...props }) => {
   const [modalIsOpen, setIsOpen] = useState(false)
   const [applySelectionAll, setSelection] = useState(false)
-
-  const [selectedRows, setSelectedRows] = useState([
-    ...bookComponents.map(item => item.id),
-  ])
-
-  // const [test, setSelectedRowOption] = useState(
-  //   selectedRows.map(item => ({ id: item })),
-  // )
-  // console.log('selectedRowOption', test)
+  const [selectedRows, setSelectedRows] = useState([])
+  const [selectedOptions, setSelectedOptions] = useState([])
 
   useEffect(() => {
     setSelectedRows(bookComponents.map(item => item.id))
   }, [bookComponents])
+
+  useEffect(() => {
+    setSelectedOptions(
+      selectedRows.map(item => ({
+        id: item,
+        option: { value: 'new', label: 'New Published version' },
+      })),
+    )
+  }, [selectedRows])
 
   const [publishBookComponent] = useMutation(query.BOOK_COMPONENT_PUBLISH)
   const { s } = useContext(ConstantsContext)
@@ -129,6 +131,7 @@ export default ({ book, bookComponents, setBookComponentStatus, ...props }) => {
       setSelectedRows([...selectedRows])
     }
   }
+
   const multiplePublishedVersions =
     book?.settings.multiplePublishedVersions || false
 
@@ -136,10 +139,28 @@ export default ({ book, bookComponents, setBookComponentStatus, ...props }) => {
     { value: 'new', label: 'New Published version' },
     { value: 'replace', label: 'Replacement' },
   ]
+
   const setSelectedValue = (selected, cellData) => {
-    // const t = selectedRowOption.find(item => item.id === cellData)
-    // console.log(selected, cellData, selectedRowOption, t)
+    if (applySelectionAll) {
+      const newSelectedOptions = selectedOptions.map(item => ({
+        id: item.id,
+        option: selected,
+      }))
+      setSelectedOptions(newSelectedOptions)
+    } else {
+      const opt = selectedOptions.find(item => item.id === cellData)
+      const newSelectedOptions = selectedOptions.map(item => {
+        return item === opt
+          ? {
+              id: item.id,
+              option: selected,
+            }
+          : item
+      })
+      setSelectedOptions(newSelectedOptions)
+    }
   }
+
   const columns = [
     {
       cellRenderer: 'checkbox',
@@ -150,7 +171,7 @@ export default ({ book, bookComponents, setBookComponentStatus, ...props }) => {
       disableSort: true,
       headerRenderer: 'checkbox',
       headerRowRenderer: 'checkbox',
-      width: '50',
+      width: 50,
     },
     {
       cellRenderer: () => ({ cellData, rowData }) => (
@@ -194,9 +215,7 @@ export default ({ book, bookComponents, setBookComponentStatus, ...props }) => {
             menuPortalTarget={document.body}
             name="search"
             isDisabled={rowData.versionName == '1'}
-            // defaultValue={
-            //   selectedRowOption.find(item => item.id == cellData).selectedOption
-            // }
+            value={selectedOptions.find(item => item.id == cellData).option}
             onChange={selected => setSelectedValue(selected, cellData)}
           />
         ) : null
