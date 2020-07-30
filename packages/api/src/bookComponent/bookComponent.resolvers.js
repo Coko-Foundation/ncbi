@@ -393,7 +393,12 @@ const publishBookComponents = async (_, { bookComponent }, ctx) => {
   )
 
   const publishedVersions = await Promise.all(
-    allBookComponentServices.map(async bc => await bc.newPublishedVersion()),
+    allBookComponentServices.map(
+      async bc =>
+        await bc.newPublishedVersion(
+          bookComponent.find(bcs => bcs.id === bc.id).type !== 'new',
+        ),
+    ),
   )
 
   return publishedVersions.map(async publish => {

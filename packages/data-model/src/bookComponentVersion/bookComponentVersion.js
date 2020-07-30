@@ -68,6 +68,7 @@ class BookComponentVersion extends BaseModel {
       'bookId',
       'metadata',
       'publishedDate',
+      'isReplacement',
       'status',
       'title',
       'versionName',

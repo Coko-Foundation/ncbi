@@ -92,6 +92,10 @@ class BookComponent extends BaseModel {
           default: 'chapter',
           type: ['string', 'chapter'],
         },
+        isReplacement: {
+          default: false,
+          type: ['boolean', false],
+        },
         metadata: {
           default: {
             alt_title: '',

@@ -143,9 +143,10 @@ class BookComponentService {
     return bookComponentService
   }
 
-  async newPublishedVersion() {
+  async newPublishedVersion(isReplacement) {
     const updatedBookComponent = await BookComponent.query()
       .patch({
+        isReplacement,
         publishedDate: new Date().toISOString(),
         status: 'published',
       })
@@ -160,7 +161,11 @@ class BookComponentService {
     let updatedFileVersion = {}
     if (latestFileVersion) {
       updatedFileVersion = await BookComponentVersion.query()
-        .patch({ publishedDate: new Date().toISOString(), status: 'published' })
+        .patch({
+          isReplacement,
+          publishedDate: new Date().toISOString(),
+          status: 'published',
+        })
         .findOne({ id: latestFileVersion.id })
         .returning('*')
         .debug()

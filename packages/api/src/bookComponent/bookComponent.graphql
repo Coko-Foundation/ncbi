@@ -86,7 +86,7 @@ type ResultProgress {
 
 enum PublishType {
   replacement
-  newPublishedVersion
+  new
 }
 
 extend type Query {

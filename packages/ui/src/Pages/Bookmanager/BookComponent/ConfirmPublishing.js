@@ -152,7 +152,7 @@ export default ({ book, bookComponents, setBookComponentStatus, ...props }) => {
       }))
       setSelectedOptions(newSelectedOptions)
     } else {
-      const opt = selectedOptions.findIndex(item => item.id === cellData + '')
+      const opt = selectedOptions.findIndex(item => item.id === `${cellData}`)
       const newselectedOpt = selectedOptions
       newselectedOpt[opt].option = selected
       setSelectedOptions([...newselectedOpt])
@@ -351,7 +351,6 @@ export default ({ book, bookComponents, setBookComponentStatus, ...props }) => {
 
                     publishBookComponents.forEach(updateBookComponent => {
                       const { current } = updateBookComponent
-                      // debugger
                       try {
                         const data = cloneDeep(
                           store.readQuery({
