@@ -1,3 +1,4 @@
+/* eslint-disable no-restricted-globals */
 /* eslint-disable no-param-reassign */
 /* eslint-disable no-shadow */
 /* eslint-disable react/prop-types */
@@ -21,6 +22,7 @@ const Button = styled(uiButton)`
 `
 
 const Preview = ({ book, values }) => {
+  location.hash = 'preview'
   const [updateBookComponent, { error }] = useMutation(
     query.UPDATE_BOOK_COMPONENT,
   )

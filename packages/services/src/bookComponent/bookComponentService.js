@@ -113,7 +113,9 @@ class BookComponentService {
   static async getBookComponentByFilename(data, file) {
     const bookComponents = await BookComponent.query().where(data)
     const bookComponent = (bookComponents || []).find(
-      bc => bc.metadata.filename === file.name,
+      bc =>
+        bc.metadata.filename.replace(/\.[^/.]+$/, '') ===
+        file.name.replace(/\.[^/.]+$/, ''),
     )
 
     if (bookComponent) {

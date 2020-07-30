@@ -1,3 +1,4 @@
+/* eslint-disable no-restricted-globals */
 /* eslint-disable prefer-destructuring */
 /* eslint-disable sort-keys */
 /* eslint-disable react/prop-types */
@@ -14,7 +15,8 @@ const TabContainer = styled.div`
 const BookComponentTabs = ({ book, bookComponent }) => {
   const sections = [
     {
-      key: 'Preview',
+      label: 'Preview',
+      key: '#preview',
       content: (
         <TabContainer>
           <Preview book={book} values={bookComponent} />
@@ -22,11 +24,13 @@ const BookComponentTabs = ({ book, bookComponent }) => {
       ),
     },
     {
-      key: 'Manage Team',
+      label: 'Manage Team',
+      key: '#teams',
       content: <ManageTeams book={book} values={bookComponent} />,
     },
     {
-      key: 'Files',
+      label: 'Files',
+      key: '#files',
       content: (
         <TabContainer>
           <Files values={bookComponent} />
@@ -34,7 +38,8 @@ const BookComponentTabs = ({ book, bookComponent }) => {
       ),
     },
     {
-      key: 'Metadata',
+      label: 'Metadata',
+      key: '#metadata',
       content: (
         <TabContainer>
           <BookComponentMetadata values={bookComponent} />
@@ -42,7 +47,8 @@ const BookComponentTabs = ({ book, bookComponent }) => {
       ),
     },
     {
-      key: 'Errors',
+      label: 'Errors',
+      key: '#errors',
       content: <TabContainer>Errors</TabContainer>,
     },
   ]
@@ -50,7 +56,7 @@ const BookComponentTabs = ({ book, bookComponent }) => {
   return (
     <TabContainer>
       <Tabs
-        activeKey="Preview"
+        activeKey={location.hash === '' ? '#preview' : location.hash}
         book={book}
         sections={sections}
         values={bookComponent}

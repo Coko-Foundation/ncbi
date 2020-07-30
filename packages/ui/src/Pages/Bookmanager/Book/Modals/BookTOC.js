@@ -100,7 +100,9 @@ export default ({ book, divisions }) => {
   } = ((book || {}).settings || {}).toc || {}
 
   const bookComponents = flattenDeep(
-    divisions.map(division => division.bookComponents),
+    divisions.map(division =>
+      division.bookComponents.filter(bc => bc.status === 'pre-published'),
+    ),
   )
 
   return (

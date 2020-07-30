@@ -396,7 +396,7 @@ const publishBookComponents = async (_, { bookComponent }, ctx) => {
     allBookComponentServices.map(
       async bc =>
         await bc.newPublishedVersion(
-          bookComponent.find(bcs => bcs.id === bc.id).type !== 'new',
+          bookComponent.find(bcs => bcs.id === bc.model.id).type !== 'new',
         ),
     ),
   )

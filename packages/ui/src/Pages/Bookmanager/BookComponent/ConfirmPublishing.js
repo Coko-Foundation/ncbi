@@ -140,20 +140,18 @@ export default ({ book, bookComponents, setBookComponentStatus, ...props }) => {
 
   const options = [
     { value: 'new', label: 'New Published version' },
-    { value: 'replace', label: 'Replacement' },
+    { value: 'replacement', label: 'Replacement' },
   ]
 
   const setSelectedValue = (selected, cellData) => {
     if (applySelectionAll) {
-      const newSelectedOptions = selectedOptions.map(item => {
-        return {
-          id: item.id,
-          option:
-            bookComponents.find(itm => itm.id === item.id).versionName === V1
-              ? options[0]
-              : selected,
-        }
-      })
+      const newSelectedOptions = selectedOptions.map(item => ({
+        id: item.id,
+        option:
+          bookComponents.find(itm => itm.id === item.id).versionName === V1
+            ? options[0]
+            : selected,
+      }))
       setSelectedOptions(newSelectedOptions)
     } else {
       const opt = selectedOptions.findIndex(item => item.id === `${cellData}`)
@@ -336,22 +334,8 @@ export default ({ book, bookComponents, setBookComponentStatus, ...props }) => {
             <Button
               data-test-id="save-book-comp-publish"
               onClick={async () => {
-                console.log(selectedOptions)
-                debugger
                 publishBookComponent({
                   update: (store, { data: { publishBookComponents } }) => {
-                    // const dataUpdate = store.readQuery({
-                    //   query: query.GET_BOOK_USERS,
-                    //   variables: {
-                    //     id: publishBookComponents[0].current.bookId,
-                    //     input: {
-                    //       skip: 0,
-                    //       sort: { direction: 'asc', field: ['username'] },
-                    //       take: 10,
-                    //     },
-                    //   },
-                    // })
-
                     publishBookComponents.forEach(updateBookComponent => {
                       const { current } = updateBookComponent
                       try {
@@ -381,40 +365,12 @@ export default ({ book, bookComponents, setBookComponentStatus, ...props }) => {
                           },
                         })
                       } catch (e) {}
-
-                      // dataUpdate.getBook.divisions = dataUpdate.getBook.divisions.map(
-                      //   div => {
-                      //     div.bookComponents = div.bookComponents.map(bc => {
-                      //       if (bc.id === previous.id) {
-                      //         bc = current
-                      //       }
-                      //       return bc
-                      //     })
-                      //     return div
-                      //   },
-                      // )
-
-                      // const updatedBook = Object.assign({}, dataUpdate.getBook)
-                      // store.writeQuery({
-                      //   data: {
-                      //     getBook: updatedBook,
-                      //   },
-                      //   query: query.GET_BOOK_USERS,
-                      //   variables: {
-                      //     id: updateBookComponent.bookId,
-                      //     input: {
-                      //       skip: 0,
-                      //       sort: { direction: 'asc', field: ['username'] },
-                      //       take: 10,
-                      //     },
-                      //   },
-                      // })
                     })
                   },
                   variables: {
-                    bookComponent: selectedRows.map(item => ({
-                      id: item,
-                      type: 'newPublishedVersion',
+                    bookComponent: selectedOptions.map(item => ({
+                      id: item.id,
+                      type: item.option.value,
                     })),
                   },
                 })

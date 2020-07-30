@@ -1,3 +1,4 @@
+/* eslint-disable no-restricted-globals */
 /* eslint-disable no-param-reassign */
 /* eslint-disable jsx-a11y/anchor-is-valid */
 /* eslint-disable no-debugger */
@@ -80,7 +81,13 @@ const AccordionWraper = styled.div`
   flex-direction: column;
 `
 
+const checkFileNames = (file1, file2) =>
+  file2 &&
+  file1 &&
+  file2.replace(/\.[^/.]+$/, '') !== file1.replace(/\.[^/.]+$/, '')
+
 const Files = ({ values = {} }) => {
+  location.hash = 'files'
   const [uploadBookComponentVersion] = useMutation(query.UPLOAD_FILE_VERSION)
 
   const {
@@ -117,10 +124,10 @@ const Files = ({ values = {} }) => {
   let disableUploadButton = values?.publishedDate
   disableUploadButton =
     disableUploadButton ||
-    (fileVersion?.name &&
-      values?.publishedVersions[0]?.metadata.filename &&
-      fileVersion?.name !== values?.publishedVersions[0]?.metadata.filename)
-
+    checkFileNames(
+      values?.publishedVersions[0]?.metadata.filename,
+      fileVersion?.name,
+    )
   return (
     <Wraper>
       <Accordion label="Book Component" startExpanded>
