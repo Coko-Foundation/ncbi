@@ -89,7 +89,7 @@ export default ({ book, bookComponents, setBookComponentStatus, ...props }) => {
   const [applySelectionAll, setSelection] = useState(false)
   const [selectedRows, setSelectedRows] = useState([])
   const [selectedOptions, setSelectedOptions] = useState([])
-
+  const V1 = '1'
   useEffect(() => {
     setSelectedRows(bookComponents.map(item => item.id))
     setSelectedOptions(
@@ -144,12 +144,16 @@ export default ({ book, bookComponents, setBookComponentStatus, ...props }) => {
   ]
 
   const setSelectedValue = (selected, cellData) => {
-    console.log(selected)
     if (applySelectionAll) {
-      const newSelectedOptions = selectedOptions.map(item => ({
-        id: item.id,
-        option: selected,
-      }))
+      const newSelectedOptions = selectedOptions.map(item => {
+        return {
+          id: item.id,
+          option:
+            bookComponents.find(itm => itm.id === item.id).versionName === V1
+              ? options[0]
+              : selected,
+        }
+      })
       setSelectedOptions(newSelectedOptions)
     } else {
       const opt = selectedOptions.findIndex(item => item.id === cellData + '')
@@ -157,7 +161,6 @@ export default ({ book, bookComponents, setBookComponentStatus, ...props }) => {
       newselectedOpt[opt].option = selected
       setSelectedOptions([...newselectedOpt])
     }
-    console.log('selectedOptions', selectedOptions)
   }
 
   const columns = [
@@ -209,7 +212,7 @@ export default ({ book, bookComponents, setBookComponentStatus, ...props }) => {
             className="basic-single"
             classNamePrefix="select"
             defaultOptions
-            isDisabled={rowData.versionName === '1'}
+            isDisabled={rowData.versionName === V1}
             isSearchable={false}
             menuPortalTarget={document.body}
             name="search"
@@ -284,7 +287,7 @@ export default ({ book, bookComponents, setBookComponentStatus, ...props }) => {
                           value: 'new',
                           label: 'New Published version',
                         }}
-                        isDisabled={bookComponents[0].versionName === '1'}
+                        isDisabled={bookComponents[0].versionName === V1}
                         isSearchable={false}
                         menuPortalTarget={document.body}
                         onChange={selected =>
