@@ -17,7 +17,7 @@ const BookComponentTabs = ({ book, bookComponent }) => {
       key: 'Preview',
       content: (
         <TabContainer>
-          <Preview values={bookComponent} />
+          <Preview book={book} values={bookComponent} />
         </TabContainer>
       ),
     },
@@ -49,7 +49,12 @@ const BookComponentTabs = ({ book, bookComponent }) => {
 
   return (
     <TabContainer>
-      <Tabs activeKey="Preview" sections={sections} values={bookComponent} />
+      <Tabs
+        activeKey="Preview"
+        book={book}
+        sections={sections}
+        values={bookComponent}
+      />
     </TabContainer>
   )
 }

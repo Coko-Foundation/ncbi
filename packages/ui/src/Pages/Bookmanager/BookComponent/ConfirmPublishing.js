@@ -1,3 +1,6 @@
+/* eslint-disable no-debugger */
+/* eslint-disable prettier/prettier */
+/* eslint-disable react/no-unescaped-entities */
 /* eslint-disable no-empty */
 /* eslint-disable no-param-reassign */
 /* eslint-disable react/prop-types */
@@ -136,7 +139,7 @@ export default ({ book, bookComponents, setBookComponentStatus, ...props }) => {
   }
 
   const multiplePublishedVersions =
-    book?.settings.multiplePublishedVersions || false
+    book?.settings?.multiplePublishedVersions || false
 
   const options = [
     { value: 'new', label: 'New Published version' },
@@ -213,13 +216,13 @@ export default ({ book, bookComponents, setBookComponentStatus, ...props }) => {
             className="basic-single"
             classNamePrefix="select"
             defaultOptions
-            isDisabled={rowData.versionName == '1'}
+            isDisabled={rowData.versionName === '1'}
             isSearchable={false}
             menuPortalTarget={document.body}
             name="search"
             onChange={selected => setSelectedValue(selected, cellData)}
             options={[...options]}
-            value={selectedOptions.find(item => item.id == cellData).option}
+            value={selectedOptions.find(item => item.id === cellData).option}
           />
         ) : null,
       dataKey: 'id',
@@ -288,8 +291,12 @@ export default ({ book, bookComponents, setBookComponentStatus, ...props }) => {
                           value: 'new',
                           label: 'New Published version',
                         }}
+                        isDisabled={bookComponents[0].versionName === '1'}
                         isSearchable={false}
                         menuPortalTarget={document.body}
+                        onChange={selected =>
+                          setSelectedValue(selected, selected.id)
+                        }
                         options={options}
                       />
                     </>
@@ -333,6 +340,8 @@ export default ({ book, bookComponents, setBookComponentStatus, ...props }) => {
             <Button
               data-test-id="save-book-comp-publish"
               onClick={async () => {
+                console.log(selectedOptions)
+                debugger
                 publishBookComponent({
                   update: (store, { data: { publishBookComponents } }) => {
                     // const dataUpdate = store.readQuery({
