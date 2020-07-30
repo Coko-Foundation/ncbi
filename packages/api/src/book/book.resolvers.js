@@ -1,3 +1,4 @@
+/* eslint-disable camelcase */
 /* eslint-disable consistent-return */
 /* eslint-disable no-shadow */
 /* eslint-disable no-param-reassign */
@@ -122,8 +123,10 @@ const updateBook = async (_, { id, input }, ctx) => {
     .debug()
 
   if (
+    restUpdate.settings &&
+    restUpdate.settings.toc &&
     restUpdate.settings.toc.order_chapters_by !==
-    book.settings.toc.order_chapters_by
+      book.settings.toc.order_chapters_by
   ) {
     const divisionService = await DivisionService.getDivision({
       bookId: id,

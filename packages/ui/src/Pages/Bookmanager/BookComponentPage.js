@@ -9,6 +9,9 @@ import moment from 'moment'
 import { useQuery, useMutation } from '@apollo/react-hooks'
 import { Icon, Link, Button } from '@pubsweet/ui'
 import { th } from '@pubsweet/ui-toolkit'
+import { DndProvider } from 'react-dnd'
+import { HTML5Backend } from 'react-dnd-html5-backend'
+
 import query from './graphql'
 import useMenu from '../../common/useMenu'
 import { Pagination } from '../../components'
@@ -284,4 +287,8 @@ const BookComponentPage = props => {
   )
 }
 
-export default BookComponentPage
+export default props => (
+  <DndProvider backend={HTML5Backend}>
+    <BookComponentPage {...props} />
+  </DndProvider>
+)

@@ -262,7 +262,6 @@ const Basic = ({
                 <DatePicker
                   name="metadata.pub_date"
                   onChange={date => {
-                    debugger
                     setFieldValue(
                       'metadata.pub_date',
                       moment(date).format('YYYY-MM-DD'),

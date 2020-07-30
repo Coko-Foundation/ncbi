@@ -22,9 +22,12 @@ import 'react-datepicker/dist/react-datepicker.css'
 import { th } from '@pubsweet/ui-toolkit'
 import moment from 'moment'
 import styled from 'styled-components'
+import { DndProvider } from 'react-dnd'
+import { HTML5Backend } from 'react-dnd-html5-backend'
+
 import query from '../graphql'
 import { ActionBar, Notification } from '../../../components'
-import { AuthorsList } from '../Book/Form'
+import AuthorsContainer from '../Book/Form'
 import ConstantsContext from '../../../../../client/app/constantsContext'
 
 const Wraper = styled.div`
@@ -260,7 +263,12 @@ const BookComponentMetadata = ({ values }) => {
                 </Wraper>
 
                 <strong> Authors</strong>
-                <AuthorsList errors={errors} values={values} />
+
+                <AuthorsContainer
+                  errors={errors}
+                  type="author"
+                  values={values}
+                />
               </FormRoot>
               <ActionBar
                 items={[
