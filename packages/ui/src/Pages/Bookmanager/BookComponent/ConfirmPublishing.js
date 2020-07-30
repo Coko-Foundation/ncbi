@@ -92,16 +92,13 @@ export default ({ book, bookComponents, setBookComponentStatus, ...props }) => {
 
   useEffect(() => {
     setSelectedRows(bookComponents.map(item => item.id))
-  }, [bookComponents])
-
-  useEffect(() => {
     setSelectedOptions(
-      selectedRows.map(item => ({
-        id: item,
+      bookComponents.map(item => ({
+        id: item.id,
         option: { value: 'new', label: 'New Published version' },
       })),
     )
-  }, [selectedRows])
+  }, [bookComponents])
 
   const [publishBookComponent] = useMutation(query.BOOK_COMPONENT_PUBLISH)
   const { s } = useContext(ConstantsContext)
@@ -222,7 +219,7 @@ export default ({ book, bookComponents, setBookComponentStatus, ...props }) => {
             name="search"
             onChange={selected => setSelectedValue(selected, cellData)}
             options={[...options]}
-            value={selectedOptions.find(item => item.id === cellData).option}
+            value={selectedOptions.find(item => item.id === cellData)?.option}
           />
         ) : null,
       dataKey: 'id',
