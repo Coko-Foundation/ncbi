@@ -5,6 +5,7 @@ const TeamService = require('./team/teamService')
 const TeamMemberService = require('./team/teamMemberService')
 const BookCreateService = require('./book/bookCreateService')
 const BookService = require('./book/bookService')
+const DivisionService = require('./division/divisionService')
 const SearchService = require('./search/searchService')
 const StreamService = require('./stream/streamService')
 const NcbiConnectionFactory = require('./ncbiConnectionManager/ncbiConnectionFactory')
@@ -18,6 +19,7 @@ module.exports = {
   BookCreateService,
   BookPart,
   BookService,
+  DivisionService,
   FileService,
   NcbiConnectionFactory,
   OrganisationCreateService,

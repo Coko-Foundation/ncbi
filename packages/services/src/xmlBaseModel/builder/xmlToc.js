@@ -21,10 +21,29 @@ class XmlToc extends XmlBuilder {
 
   get children() {
     const collectionMeta = new CollectionMeta()
-    const bookMeta = new BookMeta()
-
-    const tocDiv = this.data.map(div => {
-      const tD = new TocDiv(div)
+    const bookMeta = new BookMeta(this.data, this.context)
+    const tocDiv = this.data.divisions.map(div => {
+      if (
+        div.label === 'body' &&
+        this.data.settings.toc.order_chapters_by === 'alphabetical'
+      ) {
+        const tD = new TocDiv(
+          {
+            attributes: [{ 'content-type': div.label }],
+            group: 'alpha-index',
+            tocEntries: div.bookComponents,
+          },
+          this.data,
+        )
+        return tD
+      }
+      const tD = new TocDiv(
+        {
+          attributes: [{ 'content-type': div.label }],
+          tocEntries: div.bookComponents,
+        },
+        this.data,
+      )
       return tD
     })
 
@@ -32,8 +51,8 @@ class XmlToc extends XmlBuilder {
   }
 
   contentHook(content) {
-    content.splice(0, 2)
-    return `<toc>${content.join('')}</toc>`
+    const rest = content.splice(0, 2)
+    return `${rest[0]}${rest[1]}<toc>${content.join('')}</toc>`
   }
 }
 

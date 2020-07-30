@@ -1,7 +1,8 @@
 const { create, fragment } = require('xmlbuilder2')
 
 class XmlBuilder {
-  constructor(data) {
+  constructor(data, context) {
+    this.context = context
     this.data = data
     if (this.isFragment === true) {
       this.root = fragment({ encoding: 'UTF-8' }).ele(this.mainTag)

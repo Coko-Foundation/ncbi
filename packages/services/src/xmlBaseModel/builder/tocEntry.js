@@ -10,8 +10,30 @@ class TocEntry extends XmlBuilder {
   }
 
   content() {
+    let label = ''
+    if (this.context.settings.toc.order_chapters_by === 'number') {
+      label = `<label>${this.data.metadata.chapter_number}</label>`
+    }
+
     return `
+    ${label}
     <title>${this.data.title}</title>
+    ${
+      this.data.metadata.date_created
+        ? `<?date-created ${this.data.metadata.date_created.replace(
+            /-/g,
+            '',
+          )}?>`
+        : ''
+    }
+    ${
+      this.data.metadata.date_updated
+        ? `<?date-updated ${this.data.metadata.date_updated.replace(
+            /-/g,
+            '',
+          )}?>`
+        : ''
+    }
     <nav-pointer>
       <related-object document-id="${this.data.metadata.book_component_id ||
         ''}" document-type="${this.data.componentType || ''}">

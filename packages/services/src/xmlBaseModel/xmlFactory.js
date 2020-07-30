@@ -7,7 +7,10 @@ class XmlFactory {
     const bookService = await BookService.getBook({
       id,
     })
-    const xmlToc = new XmlToc(await bookService.getBookComponentsByDivision())
+    const xmlToc = new XmlToc({
+      ...bookService.model,
+      divisions: await bookService.getBookComponentsByDivision(),
+    })
     return xmlToc.build()
   }
 }

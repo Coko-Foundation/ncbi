@@ -160,9 +160,9 @@ const Basic = ({
 
             <UiField
               component={ToggleField}
+              locked
               name="settings.multiplePublishedVersions"
               readonly={editMode}
-              locked
             />
           </InputWrapper>
           <ErrorMessage
@@ -266,8 +266,13 @@ const Basic = ({
                 name="settings.toc.order_chapters_by"
                 options={[
                   { label: 'Manual order', value: 'manual', selected: true },
+                  { label: 'A > Z', value: 'alphabetical' },
+                  { label: 'Chapter Number', value: 'number' },
+                  { label: 'Date Created', value: 'created' },
+                  { label: 'Date Updated', value: 'updated' },
                 ]}
                 readonly={editMode}
+                value="number"
               />
             </InputWrapper>
             <InputWrapper>

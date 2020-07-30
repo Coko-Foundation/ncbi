@@ -32,6 +32,12 @@ class Metadata extends XmlBase {
           type: 'xmlObject',
         },
       },
+      chapter_number: {
+        path: {
+          location: `title-group label`,
+          type: 'content',
+        },
+      },
       date_created: {
         path: {
           location: `pub-history date[date-type=created]`,
@@ -60,6 +66,7 @@ class Metadata extends XmlBase {
   }
 
   async date_created(date) {
+    if (!date) return Promise.resolve(null)
     return await new Promise(resolve => {
       parseString(
         `<date>${date}</date>`,
@@ -72,7 +79,7 @@ class Metadata extends XmlBase {
   }
 
   async date_updated(date) {
-    if (!date) return null
+    if (!date) return Promise.resolve(null)
     return await new Promise(resolve => {
       parseString(
         `<date>${date}</date>`,

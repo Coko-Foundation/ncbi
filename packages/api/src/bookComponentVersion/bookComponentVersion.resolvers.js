@@ -13,6 +13,7 @@ const {
   NcbiConnectionFactory,
   FileService,
   BookComponentService,
+  DivisionService,
 } = require('ncbi-data-services')
 
 const {
@@ -138,6 +139,13 @@ const uploadFileVersion = async (_, { file, id }, context) => {
       context.user,
     )
   }
+
+  const divisionService = await DivisionService.getDivision({
+    bookId: bookComponent.bookId,
+    label: 'body',
+  })
+
+  await divisionService.orderDivisionBy()
 
   const bookComponentVersionResult = await BookComponentVersion.query()
     .findOne({

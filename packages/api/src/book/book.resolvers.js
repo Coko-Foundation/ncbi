@@ -16,6 +16,7 @@ const {
 } = require('@pubsweet/model-team')
 const { model: Book } = require('ncbi-data-model/src/book')
 const { model: File } = require('ncbi-data-model/src/file')
+const DivisionService = require('ncbi-data-services/src/division/divisionService')
 
 const getBooks = async (_, args, ctx) => {
   const { input } = args
@@ -119,6 +120,20 @@ const updateBook = async (_, { id, input }, ctx) => {
     .findOne({ id })
     .returning('*')
     .debug()
+
+  if (
+    restUpdate.settings.toc.order_chapters_by !==
+    book.settings.toc.order_chapters_by
+  ) {
+    const divisionService = await DivisionService.getDivision({
+      bookId: id,
+      label: 'body',
+    })
+
+    await divisionService.orderDivisionBy(
+      restUpdate.settings.toc.order_chapters_by,
+    )
+  }
 
   // remove image from Files if null
   // use relations to delete automatically
