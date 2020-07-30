@@ -34,6 +34,7 @@ const bookComponentVersion = `
   abstract
   versionName
   status
+  isReplacement
   sourceFile {
     id
     name
@@ -82,6 +83,7 @@ const bookComponent = `
   abstract
   divisionId
   versionName
+  isReplacement
   status
   metadata {
     author {

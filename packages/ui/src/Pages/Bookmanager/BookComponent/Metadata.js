@@ -1,3 +1,4 @@
+/* eslint-disable no-restricted-globals */
 /* eslint-disable no-shadow */
 /* eslint-disable no-param-reassign */
 /* eslint-disable no-unused-vars */
@@ -98,6 +99,7 @@ const TextAreaFieldComponent = ({ field, form, ...props }) => (
 )
 
 const BookComponentMetadata = ({ values }) => {
+  location.hash = 'metadata'
   const { s } = useContext(ConstantsContext)
   const [updateBookComponent, { error }] = useMutation(
     query.UPDATE_BOOK_COMPONENT,

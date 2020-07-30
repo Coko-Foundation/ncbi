@@ -1,3 +1,4 @@
+/* eslint-disable no-restricted-globals */
 /* eslint-disable no-param-reassign */
 /* eslint-disable no-shadow */
 /* eslint-disable react/prop-types */
@@ -20,7 +21,8 @@ const Button = styled(uiButton)`
   }
 `
 
-const Preview = ({ values }) => {
+const Preview = ({ book, values }) => {
+  location.hash = 'preview'
   const [updateBookComponent, { error }] = useMutation(
     query.UPDATE_BOOK_COMPONENT,
   )
@@ -87,6 +89,7 @@ const Preview = ({ values }) => {
       <ActionBar
         items={[
           <ConfirmPublishing
+            book={book}
             bookComponents={values ? [values] : []}
             data-test-id="save-book-component-metadata"
             disabled={!(values?.status === 'pre-published')}

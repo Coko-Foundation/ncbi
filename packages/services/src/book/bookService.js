@@ -4,9 +4,6 @@
 // const config = require('config')
 const { model: Book } = require('ncbi-data-model/src/book')
 const { model: BookComponent } = require('ncbi-data-model/src/bookComponent')
-const {
-  model: BookComponentVersion,
-} = require('ncbi-data-model/src/bookComponentVersion')
 
 const TeamService = require('../team/teamService')
 const BookComponentService = require('../bookComponent/bookComponentService')
@@ -35,14 +32,16 @@ class BookService {
     return this.teams
   }
 
-  async getBookComponentsByDivision() {
+  async getBookComponentsByDivision(options) {
     const { divisions } = await this.baseModel.getDivisions().debug()
     this.divisions = divisions
     return Promise.all(
       divisions.map(async division => {
         if (division.bookComponents.length > 0) {
           division.bookComponents = await BookComponent.query()
+            .skipUndefined()
             .whereIn('id', division.bookComponents)
+            .andWhere('status', (options || {}).statusfilter)
             .orderByRaw(
               `array_position(array['${division.bookComponents.join(
                 "'::uuid,'",

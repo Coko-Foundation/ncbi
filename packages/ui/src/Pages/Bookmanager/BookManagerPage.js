@@ -1,3 +1,4 @@
+/* eslint-disable camelcase */
 /* eslint-disable no-param-reassign */
 /* eslint-disable no-plusplus */
 /* eslint-disable no-shadow */
@@ -222,7 +223,7 @@ const BookManagerPage = ({
             <DivisionContainer
               bookComponents={section.bookComponents}
               disableDnd={
-                data.getBook.settings.toc.order_chapters_by === 'manual'
+                data.getBook.settings?.toc?.order_chapters_by === 'manual'
               }
               id={section.id}
               moveCard={(dragIndex, moveIndex) => {

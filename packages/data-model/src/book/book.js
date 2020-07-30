@@ -206,6 +206,9 @@ class Book extends BaseModel {
               type: ['boolean', false],
             },
             toc: {
+              default: {
+                order_chapters_by: 'manual',
+              },
               properties: {
                 alt_title: {
                   type: ['boolean', false],

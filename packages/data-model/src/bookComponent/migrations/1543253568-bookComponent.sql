@@ -13,6 +13,7 @@ create table book_component (
   -- own
   abstract text,
   status text,
+  is_replacement boolean default false,
   version_name text,
   component_type text,
   published_date timestamp with time zone default current_timestamp,

@@ -11,6 +11,7 @@ type BookComponentVersion {
   versionName: String!
   publishedDate: DateTime
   status: String
+  isReplacement: Boolean
   abstract: String
   title: String
   metadata: MetadataBookComponent

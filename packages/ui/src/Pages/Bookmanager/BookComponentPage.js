@@ -1,9 +1,11 @@
+/* eslint-disable no-restricted-globals */
 /* eslint-disable no-shadow */
 /* eslint-disable no-debugger */
 /* eslint-disable prettier/prettier */
 /* eslint-disable react/prop-types */
 import React, { useEffect } from 'react'
 import styled from 'styled-components'
+import moment from 'moment'
 import { useQuery, useMutation } from '@apollo/react-hooks'
 import { Icon, Link, Button } from '@pubsweet/ui'
 import { th } from '@pubsweet/ui-toolkit'
@@ -173,7 +175,7 @@ const BookComponentPage = props => {
     const createNewPublishedVersion = data && data.createNewPublishedVersion
 
     window.location.assign(
-      `/bookmanager/${bookId}/${createNewPublishedVersion.bookComponentVersionId}`,
+      `/bookmanager/${bookId}/${createNewPublishedVersion.bookComponentVersionId}/${location.hash}`,
     )
   }
 
@@ -185,13 +187,21 @@ const BookComponentPage = props => {
       x => x.bookComponentVersionId === bookComponentId,
     ) + 1
 
+  const isReplacement =
+    bookComponent &&
+    bookComponentVersions !==
+      parseInt(bookComponent.getBookComponent.versionName, 10) &&
+    bookComponent.getBookComponent.isReplacement
+
   const onPageClick = page => {
     const {
       bookId,
       bookComponentVersionId,
     } = bookComponent?.getBookComponent.publishedVersions[page.currentPage - 1]
 
-    window.location.assign(`/bookmanager/${bookId}/${bookComponentVersionId}`)
+    window.location.assign(
+      `/bookmanager/${bookId}/${bookComponentVersionId}/${location.hash}`,
+    )
   }
 
   return (
@@ -232,7 +242,15 @@ const BookComponentPage = props => {
         {bookComponent && bookObject ? (
           <>
             <RightComponent>
-              <Status color={color}>{statusName}</Status>
+              {isReplacement ? (
+                `Published Version : ${moment
+                  .utc(bookComponent.getBookComponent.publishedDate)
+                  .utcOffset(moment().utcOffset())
+                  .format('L LT')}`
+              ) : (
+                <Status color={color}>{statusName}</Status>
+              )}
+
               <Separator />
               <OutlinedButton
                 disabled={
