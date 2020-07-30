@@ -11,7 +11,7 @@ class BookMeta extends XmlBuilder {
   }
 
   content() {
-    return false
+    return `<book-id book-id-type="pmc-domain-name">${this.data.metadata.book_id}</book-id>`
   }
 }
 

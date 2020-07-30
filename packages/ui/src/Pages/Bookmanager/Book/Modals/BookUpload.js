@@ -129,23 +129,6 @@ const FixedUploadConvertLoader = styled.div`
   }
 `
 
-const checkIfBookComponentExists = (divs, uploadConvertFile) => {
-  let exists = false
-  let divisionIndex = 0
-  let bookComponentIndex = 0
-  divs.forEach((div, index) => {
-    if (div.bookComponents.find(bc => bc.id === uploadConvertFile.id)) {
-      exists = true
-      bookComponentIndex = div.bookComponents.findIndex(
-        bc => bc.id === uploadConvertFile.id,
-      )
-      divisionIndex = index
-    }
-  })
-
-  return exists ? { bookComponentIndex, divisionIndex } : false
-}
-
 export default ({ book }) => {
   const {
     dispatch,
@@ -345,35 +328,7 @@ export default ({ book }) => {
                         },
                       }),
                     )
-                    data.getBook.divisions = cloneDeep(
-                      data.getBook.divisions.map(div => {
-                        ;(uploadConvertFiles || []).forEach(
-                          uploadConvertFile => {
-                            if (div.id === uploadConvertFile.divisionId) {
-                              const check = checkIfBookComponentExists(
-                                data.getBook.divisions,
-                                uploadConvertFile,
-                              )
-                              if (!check) {
-                                div.bookComponents.push(uploadConvertFile)
-                              } else {
-                                const {
-                                  divisionIndex,
-                                  bookComponentIndex,
-                                } = check
-                                data.getBook.divisions[
-                                  divisionIndex
-                                ].bookComponents[
-                                  bookComponentIndex
-                                ] = uploadConvertFile
-                              }
-                            }
-                          },
-                        )
-                        return div
-                      }),
-                    )
-                    // Write our data back to the cache.
+                    data.getBook.divisions = uploadConvertFiles.divisions
                     store.writeQuery({
                       data,
                       query: query.GET_BOOK_USERS,

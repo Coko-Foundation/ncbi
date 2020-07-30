@@ -1,6 +1,5 @@
 /* eslint-disable no-return-await */
 /* eslint-disable no-param-reassign */
-const omit = require('lodash/omit')
 const uuid = require('uuid')
 const {
   getPubsub,
@@ -14,6 +13,7 @@ const {
   TeamMemberFactory,
   BookService,
   FileService,
+  DivisionService,
 } = require('ncbi-data-services')
 
 const { model: BookComponent } = require('ncbi-data-model/src/bookComponent')
@@ -21,6 +21,7 @@ const { model: Book } = require('ncbi-data-model/src/book')
 
 const { model: Division } = require('ncbi-data-model/src/division')
 const BookComponentFile = require('ncbi-data-model/src/bookComponentFile/bookComponentFile')
+const { map, groupBy, omit, flatten } = require('lodash')
 
 const { ON_UPLOAD_PROGRESS } = asyncIterators
 
@@ -305,34 +306,46 @@ const uploadConvertFiles = async (_, { files, id: bookId }, context) => {
     bookId,
   })
 
-  await Promise.all(
-    bookComponents.map(async component => {
-      const division = divisions.find(div =>
-        BookComponent.typesPerDivision()[div.label].includes(
-          component.model.componentType,
-        ),
-      )
-      division.bookComponents.push(component.model.id)
+  const bookComponentPerDivision = groupBy(bookComponents, bc => {
+    const division = divisions.find(div =>
+      BookComponent.typesPerDivision()[div.label].includes(
+        bc.model.componentType,
+      ),
+    )
+    return division.id
+  })
 
-      return await Division.query()
-        .patch({ bookComponents: division.bookComponents })
-        .findById(division.id)
+  await Promise.all(
+    map(bookComponentPerDivision, async (key, value) => {
+      const divisionService = new DivisionService(
+        divisions.find(div => div.id === value),
+      )
+      await divisionService.addBookComponents(key)
+
+      return flatten(value)
     }),
   )
 
-  return bookComponents.map(
-    async bc =>
-      await bc.model
-        .getBookComponentVersions()
-        .orderByRaw('file_versions.version_name::int desc'),
-  )
+  const bookService = await BookService.getBook({ id: bookId })
+  return bookService.model
 }
 
 const updateBookComponent = async (_, { id, input }, ctx) => {
   const bookComponent = await BookComponent.query().patchAndFetchById(id, input)
-  return await bookComponent
+
+  const updatedBookComponent = await bookComponent
     .getBookComponentVersions()
     .orderByRaw('file_versions.version_name::int desc')
+
+  // if update bookComponent date created and dated updated needs to reorder bookComponents
+  const divisionService = await DivisionService.getDivision({
+    bookId: updatedBookComponent.bookId,
+    label: 'body',
+  })
+
+  await divisionService.orderDivisionBy()
+
+  return updatedBookComponent
 }
 
 const updateBookComponents = async (_, { bookComponents }, ctx) =>

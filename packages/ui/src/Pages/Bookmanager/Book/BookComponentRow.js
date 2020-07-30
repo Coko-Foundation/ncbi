@@ -144,6 +144,9 @@ const cardSource = {
       row: cloneDeep(props.row),
     }
   },
+  canDrag(props, monitor) {
+    return props.canDrag
+  },
 
   // endDrag(props, monitor) {
   //   const item = monitor.getItem()

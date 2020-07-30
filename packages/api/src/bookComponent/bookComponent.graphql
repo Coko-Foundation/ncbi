@@ -95,7 +95,7 @@ extend type Query {
 }
 
 extend type Mutation {
-  uploadConvertFiles(files: [UploadConvertFiles!], id: ID!): [BookComponent!]
+  uploadConvertFiles(files: [UploadConvertFiles!], id: ID!): Book!
   uploadSupplementaryFile(file: UploadVersionFile, id: ID!): BookComponentFile
   uploadReplaceSupplementaryFile(
     file: UploadVersionFile

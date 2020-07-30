@@ -139,6 +139,10 @@ class BookComponent extends BaseModel {
             book_component_id: {
               type: ['string', 'null'],
             },
+            chapter_number: {
+              default: null,
+              type: ['string', 'null'],
+            },
             date_created: {
               default: '',
               type: ['string', 'null'],

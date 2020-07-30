@@ -6,9 +6,8 @@
 /* eslint-disable no-unused-expressions */
 /* eslint-disable react/prop-types */
 import React from 'react'
-import cloneDeep from 'lodash/cloneDeep'
-import pick from 'lodash/pick'
 import { useMutation } from '@apollo/react-hooks'
+import { getOperationName } from 'apollo-utilities'
 import { Accordion, Button } from '@pubsweet/ui'
 import { th, lighten } from '@pubsweet/ui-toolkit'
 import 'react-datepicker/dist/react-datepicker.css'
@@ -94,36 +93,7 @@ const Files = ({ values = {} }) => {
 
   const saveFileVersion = () => {
     uploadBookComponentVersion({
-      update: (store, { data: { uploadFileVersion } }) => {
-        const data = cloneDeep(
-          store.readQuery({
-            query: query.GET_BOOK_COMPONENT,
-            variables: {
-              id: values.bookComponentVersionId,
-            },
-          }),
-        )
-
-        data.getBookComponent = Object.assign(
-          data.getBookComponent,
-          pick(uploadFileVersion, ['title', 'metadata', 'abstract']),
-        )
-
-        data.getBookComponent.fileVersions = [uploadFileVersion].concat(
-          data.getBookComponent.fileVersions,
-        )
-        // Write our data back to the cache.
-        store.writeQuery({
-          data,
-          query: query.GET_BOOK_COMPONENT,
-          variables: {
-            id: values.id,
-          },
-        })
-        dispatch({
-          type: 'reset',
-        })
-      },
+      refetchQueries: [getOperationName(query.GET_BOOK_USERS)],
       variables: {
         file: Object.assign({
           fileSize: fileVersion.size,

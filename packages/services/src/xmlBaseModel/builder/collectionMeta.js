@@ -11,7 +11,7 @@ class CollectionMeta extends XmlBuilder {
   }
 
   content() {
-    return false
+    return ''
   }
 }
 

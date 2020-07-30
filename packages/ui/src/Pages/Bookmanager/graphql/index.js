@@ -308,7 +308,36 @@ const UPDATE_BOOK_TEAM = gql`
 const UPLOAD_CONVERT_FILE = gql`
   mutation uploadConvertFiles($files: [UploadConvertFiles!], $id: ID!) {
     uploadConvertFiles(files: $files, id: $id) {
-      ${bookComponent}
+      id
+      title
+      divisions {
+        id
+        bookComponents {
+          id
+          bookId
+          bookComponentVersionId
+          title
+          updated
+          created
+          publishedDate
+          abstract
+          divisionId
+          versionName
+          status
+          metadata {
+            author {
+              ${editorAuthor}
+            }
+            book_component_id
+            language
+            alt_title
+            sub_title
+            date_created
+            date_updated
+          }
+        }
+        label
+      }
     }
   }
 `

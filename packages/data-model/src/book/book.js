@@ -226,6 +226,7 @@ class Book extends BaseModel {
                   type: ['boolean', false],
                 },
                 order_chapters_by: {
+                  default: 'manual',
                   type: ['string', 'null'],
                 },
                 order_parts_by: {
