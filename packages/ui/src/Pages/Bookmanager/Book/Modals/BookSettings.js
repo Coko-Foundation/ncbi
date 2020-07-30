@@ -2,6 +2,7 @@
 /* eslint-disable prettier/prettier */
 /* eslint-disable react/prop-types */
 import React, { useState, useRef } from 'react'
+import { getOperationName } from 'apollo-utilities'
 import { useMutation } from '@apollo/react-hooks'
 import styled from 'styled-components'
 import Modal from 'react-modal'
@@ -106,6 +107,7 @@ export default ({ refetchData, book }) => {
                 if (formData) {
                   delete formData.workflow
                   updateBookMetadata({
+                    refetchQueries: [getOperationName(query.GET_BOOK_USERS)],
                     variables: { id: book.id, input: formData },
                   })
                   setIsOpen(false)
@@ -118,9 +120,9 @@ export default ({ refetchData, book }) => {
             </Button>
 
             <OutlinedButton
-              primary
               data-test-id="cancel-book-metadata"
               onClick={() => setIsOpen(false)}
+              primary
             >
               Cancel
             </OutlinedButton>

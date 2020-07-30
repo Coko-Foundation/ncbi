@@ -20,7 +20,7 @@ const Button = styled(uiButton)`
   }
 `
 
-const Preview = ({ values }) => {
+const Preview = ({ book, values }) => {
   const [updateBookComponent, { error }] = useMutation(
     query.UPDATE_BOOK_COMPONENT,
   )
@@ -87,6 +87,7 @@ const Preview = ({ values }) => {
       <ActionBar
         items={[
           <ConfirmPublishing
+            book={book}
             bookComponents={values ? [values] : []}
             data-test-id="save-book-component-metadata"
             disabled={!(values?.status === 'pre-published')}

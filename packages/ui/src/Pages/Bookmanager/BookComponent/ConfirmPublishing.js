@@ -1,3 +1,9 @@
+/* eslint-disable no-debugger */
+/* eslint-disable prettier/prettier */
+/* eslint-disable react/no-unescaped-entities */
+/* eslint-disable no-empty */
+/* eslint-disable no-param-reassign */
+/* eslint-disable react/prop-types */
 import React, { useState, useContext, useEffect } from 'react'
 import { useMutation } from '@apollo/react-hooks'
 import styled from 'styled-components'
@@ -133,7 +139,7 @@ export default ({ book, bookComponents, setBookComponentStatus, ...props }) => {
   }
 
   const multiplePublishedVersions =
-    book?.settings.multiplePublishedVersions || false
+    book?.settings?.multiplePublishedVersions || false
 
   const options = [
     { value: 'new', label: 'New Published version' },
@@ -149,14 +155,14 @@ export default ({ book, bookComponents, setBookComponentStatus, ...props }) => {
       setSelectedOptions(newSelectedOptions)
     } else {
       const opt = selectedOptions.find(item => item.id === cellData)
-      const newSelectedOptions = selectedOptions.map(item => {
-        return item === opt
+      const newSelectedOptions = selectedOptions.map(item =>
+        item === opt
           ? {
               id: item.id,
               option: selected,
             }
-          : item
-      })
+          : item,
+      )
       setSelectedOptions(newSelectedOptions)
     }
   }
@@ -203,23 +209,22 @@ export default ({ book, bookComponents, setBookComponentStatus, ...props }) => {
       width: 350,
     },
     {
-      cellRenderer: () => ({ cellData, rowData }) => {
-        return multiplePublishedVersions ? (
+      cellRenderer: () => ({ cellData, rowData }) =>
+        multiplePublishedVersions ? (
           <StyledSelect
-            options={[...options]}
-            isSearchable={false}
             cacheOptions
             className="basic-single"
             classNamePrefix="select"
             defaultOptions
+            isDisabled={rowData.versionName === '1'}
+            isSearchable={false}
             menuPortalTarget={document.body}
             name="search"
-            isDisabled={rowData.versionName == '1'}
-            value={selectedOptions.find(item => item.id == cellData).option}
             onChange={selected => setSelectedValue(selected, cellData)}
+            options={[...options]}
+            value={selectedOptions.find(item => item.id === cellData).option}
           />
-        ) : null
-      },
+        ) : null,
       dataKey: 'id',
       disableSort: true,
       label: 'Publish as',
@@ -279,16 +284,20 @@ export default ({ book, bookComponents, setBookComponentStatus, ...props }) => {
                       </strong>{' '}
                       as{' '}
                       <StyledSelect
-                        options={options}
-                        isSearchable={false}
+                        className="basic-single"
+                        classNamePrefix="select"
+                        defaultOptions
                         defaultValue={{
                           value: 'new',
                           label: 'New Published version',
                         }}
-                        className="basic-single"
-                        classNamePrefix="select"
-                        defaultOptions
+                        isDisabled={bookComponents[0].versionName === '1'}
+                        isSearchable={false}
                         menuPortalTarget={document.body}
+                        onChange={selected =>
+                          setSelectedValue(selected, selected.id)
+                        }
+                        options={options}
                       />
                     </>
                   ) : (
@@ -306,11 +315,11 @@ export default ({ book, bookComponents, setBookComponentStatus, ...props }) => {
                   <Selection>
                     <Checkbox
                       checked={applySelectionAll}
+                      label="apply selection to all"
                       name="checkbox"
                       onChange={event => {
                         setSelection(event.target.checked)
                       }}
-                      label="apply selection to all"
                     />
                   </Selection>
                   <TableLocalData
@@ -331,6 +340,8 @@ export default ({ book, bookComponents, setBookComponentStatus, ...props }) => {
             <Button
               data-test-id="save-book-comp-publish"
               onClick={async () => {
+                console.log(selectedOptions)
+                debugger
                 publishBookComponent({
                   update: (store, { data: { publishBookComponents } }) => {
                     // const dataUpdate = store.readQuery({

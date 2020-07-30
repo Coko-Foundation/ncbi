@@ -73,6 +73,7 @@ class Container extends Component {
           // debugger
           bookComponent.title ? (
             <BookComponentRow
+              canDrag={this.props.disableDnd}
               changeSection={this.props.pushCard}
               index={i}
               key={bookComponent.id}
