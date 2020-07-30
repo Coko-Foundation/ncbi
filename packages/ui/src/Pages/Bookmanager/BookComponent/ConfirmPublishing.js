@@ -144,6 +144,7 @@ export default ({ book, bookComponents, setBookComponentStatus, ...props }) => {
   ]
 
   const setSelectedValue = (selected, cellData) => {
+    console.log(selected)
     if (applySelectionAll) {
       const newSelectedOptions = selectedOptions.map(item => ({
         id: item.id,
@@ -151,17 +152,12 @@ export default ({ book, bookComponents, setBookComponentStatus, ...props }) => {
       }))
       setSelectedOptions(newSelectedOptions)
     } else {
-      const opt = selectedOptions.find(item => item.id === cellData)
-      const newSelectedOptions = selectedOptions.map(item =>
-        item === opt
-          ? {
-              id: item.id,
-              option: selected,
-            }
-          : item,
-      )
-      setSelectedOptions(newSelectedOptions)
+      const opt = selectedOptions.findIndex(item => item.id === cellData + '')
+      const newselectedOpt = selectedOptions
+      newselectedOpt[opt].option = selected
+      setSelectedOptions([...newselectedOpt])
     }
+    console.log('selectedOptions', selectedOptions)
   }
 
   const columns = [
@@ -292,7 +288,7 @@ export default ({ book, bookComponents, setBookComponentStatus, ...props }) => {
                         isSearchable={false}
                         menuPortalTarget={document.body}
                         onChange={selected =>
-                          setSelectedValue(selected, selected.id)
+                          setSelectedValue(selected, bookComponents[0].id)
                         }
                         options={options}
                       />
