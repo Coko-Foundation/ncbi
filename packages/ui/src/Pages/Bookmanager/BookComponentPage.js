@@ -90,13 +90,66 @@ const Status = styled.div`
   border: 1px solid ${props => props.color};
   color: ${props => props.color};
   padding: 4px 8px 4px 8px;
-  text-transform: capitalize;
+  margin-left: 10px;
 `
 const Separator = styled.div`
   border-right: 2px solid #eee;
   height: 35px;
   margin: 8px;
 `
+
+const StatusView = ({ bookComponent }) => {
+  let color = 'black'
+  let statusName = ''
+  switch (bookComponent.status) {
+    case 'preview': {
+      color = 'black'
+      statusName = 'Previewing'
+      break
+    }
+    case 'pre-published': {
+      color = 'orange'
+      statusName = 'Ready to publish'
+      break
+    }
+    case 'published': {
+      color = 'green'
+      statusName = 'Published'
+      break
+    }
+    default: {
+      color = 'black'
+      statusName = ''
+    }
+  }
+
+  const totalPublished = bookComponent.publishedVersions.length
+
+  const isReplacement =
+    totalPublished !== parseInt(bookComponent.versionName, 10) &&
+    bookComponent.isReplacement
+
+  if (
+    isReplacement &&
+    bookComponent.publishedVersions[totalPublished - 1].status === 'published'
+  )
+    return null
+
+  return <Status color={color}>{statusName}</Status>
+}
+
+const LastPublishedDate = ({ bookComponent }) => {
+  if (!bookComponent.publishedDate) return null
+  return (
+    <span>
+      Last Published Version:{' '}
+      {moment
+        .utc(bookComponent.publishedDate)
+        .utcOffset(moment().utcOffset())
+        .format('L LT')}
+    </span>
+  )
+}
 
 const BookComponentPage = props => {
   const { bookId, bookComponentId } = props.match.params
@@ -144,31 +197,6 @@ const BookComponentPage = props => {
     bookObject = (data && data.getBook) || {}
   }, [data])
 
-  let color = 'black'
-  let statusName = ''
-  switch (bookComponent && bookComponent.getBookComponent.status) {
-    case 'preview': {
-      color = 'black'
-      statusName = 'Previewing'
-      break
-    }
-    case 'pre-published': {
-      color = 'orange'
-      statusName = 'Ready to publish'
-      break
-    }
-    case 'published': {
-      color = 'green'
-      statusName = 'Published'
-
-      break
-    }
-    default: {
-      color = 'black'
-      statusName = ''
-    }
-  }
-
   const createNewBookcomponentVersion = async () => {
     const { data } = await newBookCompVersion({
       variables: {
@@ -189,12 +217,6 @@ const BookComponentPage = props => {
     bookComponent?.getBookComponent.publishedVersions.findIndex(
       x => x.bookComponentVersionId === bookComponentId,
     ) + 1
-
-  const isReplacement =
-    bookComponent &&
-    bookComponentVersions !==
-      parseInt(bookComponent.getBookComponent.versionName, 10) &&
-    bookComponent.getBookComponent.isReplacement
 
   const onPageClick = page => {
     const {
@@ -245,27 +267,25 @@ const BookComponentPage = props => {
         {bookComponent && bookObject ? (
           <>
             <RightComponent>
-              {isReplacement ? (
-                `Published Version : ${moment
-                  .utc(bookComponent.getBookComponent.publishedDate)
-                  .utcOffset(moment().utcOffset())
-                  .format('L LT')}`
-              ) : (
-                <Status color={color}>{statusName}</Status>
-              )}
-
+              <LastPublishedDate
+                bookComponent={bookComponent && bookComponent.getBookComponent}
+              />
+              <StatusView
+                book={bookObject}
+                bookComponent={bookComponent && bookComponent.getBookComponent}
+              />
               <Separator />
               <OutlinedButton
                 disabled={
                   activeBookComponentVersion !== bookComponentVersions ||
-                  statusName !== 'Published'
+                  (bookComponent &&
+                    bookComponent.getBookComponent.status !== 'published')
                 }
                 onClick={createNewBookcomponentVersion}
                 primary
               >
                 New Version
               </OutlinedButton>
-
               <Pagination
                 currentPage={activeBookComponentVersion}
                 onPageChanged={onPageClick}

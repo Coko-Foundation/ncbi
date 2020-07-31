@@ -77,7 +77,11 @@ class BookComponentService {
   }
 
   async clone() {
-    const { bookComponentVersionId, versionName } = this.baseModel
+    const {
+      bookComponentVersionId,
+      versionName,
+      isReplacement,
+    } = this.baseModel
 
     const trx = await BookComponent.startTransaction()
 
@@ -85,6 +89,7 @@ class BookComponentService {
       Number.parseInt(this.model.versionName, 10) + 1
     ).toString()
     this.baseModel.status = 'preview'
+    this.baseModel.isReplacement = false
     this.baseModel.publishedDate = null
     this.baseModel.parentId = null
     this.baseModel.bookComponentVersionId = uuid.v4()
@@ -92,6 +97,7 @@ class BookComponentService {
     const clonedComponent = new BookComponent(
       Object.assign(omit(this.model, ['id']), {
         bookComponentVersionId,
+        isReplacement,
         parentId: this.model.id,
         publishedDate: new Date().toISOString(),
         status: 'published',
@@ -154,7 +160,6 @@ class BookComponentService {
       })
       .findOne({ id: this.model.id, status: 'pre-published' })
       .returning('*')
-      .debug()
 
     const latestFileVersion = await BookComponentVersion.query()
       .findOne({ bookComponentId: this.model.bookComponentVersionId })
@@ -170,7 +175,6 @@ class BookComponentService {
         })
         .findOne({ id: latestFileVersion.id })
         .returning('*')
-        .debug()
     }
 
     return {

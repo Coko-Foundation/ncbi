@@ -84,6 +84,32 @@ const Selection = styled.div`
   flex-direction: column;
 `
 
+const isVersionHigherOne = bookComponents => {
+  console.log(bookComponents)
+  const foundIndex = bookComponents.findIndex(
+    bc => parseInt(bc.versionName, 10) > 1,
+  )
+
+  return foundIndex >= 0
+}
+
+const ExplainerText = ({ multiplePublishedVersions, bookComponents }) =>
+  multiplePublishedVersions &&
+  isVersionHigherOne(bookComponents) && (
+    <>
+      <p>
+        Publishing as a replacement updates your chapter on Bookshelf with the
+        revisions you've made. The previous version will no longer be accessible
+        on Bookshelf. <br />
+        Publishing as a new published version creates a new version of your
+        chapter on Bookshelf that contains your substantive updates. Previous
+        versions will also be accessible on Bookshelf since they are part of the
+        scientific record.
+      </p>
+      <hr />
+    </>
+  )
+
 export default ({ book, bookComponents, setBookComponentStatus, ...props }) => {
   const [modalIsOpen, setIsOpen] = useState(false)
   const [applySelectionAll, setSelection] = useState(false)
@@ -95,7 +121,7 @@ export default ({ book, bookComponents, setBookComponentStatus, ...props }) => {
     setSelectedOptions(
       bookComponents.map(item => ({
         id: item.id,
-        option: { value: 'new', label: 'New Published version' },
+        option: { label: 'New Published version', value: 'new' },
       })),
     )
   }, [bookComponents])
@@ -204,13 +230,12 @@ export default ({ book, bookComponents, setBookComponentStatus, ...props }) => {
     },
     {
       cellRenderer: () => ({ cellData, rowData }) =>
-        multiplePublishedVersions ? (
+        multiplePublishedVersions && isVersionHigherOne([rowData]) ? (
           <StyledSelect
             cacheOptions
             className="basic-single"
             classNamePrefix="select"
             defaultOptions
-            isDisabled={rowData.versionName === V1}
             isSearchable={false}
             menuPortalTarget={document.body}
             name="search"
@@ -258,19 +283,14 @@ export default ({ book, bookComponents, setBookComponentStatus, ...props }) => {
           </ModalHeader>
           <ModalBody>
             <Body>
-              <p>
-                Publishing as a replacement updates your chapter on Bookshelf
-                with the revisions you've made. The previous version will no
-                longer be accessible on Bookshelf. <br />
-                Publishing as a new published version creates a new version of
-                your chapter on Bookshelf that contains your substantive
-                updates. Previous versions will also be accessible on Bookshelf
-                since they are part of the scientific record.
-              </p>
-              <hr />
+              <ExplainerText
+                bookComponents={bookComponents}
+                multiplePublishedVersions={multiplePublishedVersions}
+              />
               {bookComponents.length === 1 ? (
                 <>
-                  {multiplePublishedVersions ? (
+                  {multiplePublishedVersions &&
+                  isVersionHigherOne(bookComponents) ? (
                     <>
                       Publish{' '}
                       <strong>
@@ -282,10 +302,9 @@ export default ({ book, bookComponents, setBookComponentStatus, ...props }) => {
                         classNamePrefix="select"
                         defaultOptions
                         defaultValue={{
-                          value: 'new',
                           label: 'New Published version',
+                          value: 'new',
                         }}
-                        isDisabled={bookComponents[0].versionName === V1}
                         isSearchable={false}
                         menuPortalTarget={document.body}
                         onChange={selected =>

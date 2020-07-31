@@ -397,6 +397,8 @@ const GET_BOOK_COMPONENT = gql`
         metadata {
           filename
         }
+        status
+        isReplacement
       }
       supplementaryFiles {
         ${bookComponentFile}
