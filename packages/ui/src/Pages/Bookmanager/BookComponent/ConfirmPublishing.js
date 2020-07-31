@@ -228,7 +228,10 @@ export default ({ book, bookComponents, setBookComponentStatus, ...props }) => {
       label: 'Status',
       width: 350,
     },
-    {
+  ]
+
+  if (multiplePublishedVersions && isVersionHigherOne(bookComponents)) {
+    columns.push({
       cellRenderer: () => ({ cellData, rowData }) =>
         multiplePublishedVersions && isVersionHigherOne([rowData]) ? (
           <StyledSelect
@@ -248,8 +251,8 @@ export default ({ book, bookComponents, setBookComponentStatus, ...props }) => {
       disableSort: true,
       label: 'Publish as',
       width: multiplePublishedVersions ? 550 : '0',
-    },
-  ]
+    })
+  }
 
   return (
     <Root>
