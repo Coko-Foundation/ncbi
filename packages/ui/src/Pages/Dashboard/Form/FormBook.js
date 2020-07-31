@@ -60,6 +60,7 @@ const menuoptions = [{ value: 'Word', label: 'Word to  XML' }]
 
 const MenuComponent = ({ field, form: { setFieldValue }, team, ...props }) => (
   <Select
+    menuPortalTarget={document.body}
     onChange={selected => {
       if (selected) {
         if (selected.value === 'Word') {
