@@ -141,6 +141,14 @@ const StatusView = ({ bookComponent, book }) => {
     return null
   }
 
+  if (
+    !multiplePublishedVersions &&
+    nextVersion &&
+    nextVersion.status === 'published'
+  ) {
+    return null
+  }
+
   return <Status color={color}>{statusName}</Status>
 }
 

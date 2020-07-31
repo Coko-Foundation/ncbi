@@ -208,8 +208,8 @@ export default ({ book }) => {
                 <br />
                 <ul>
                   <li>
-                    should only contain letters, numbers, dashes, periods, and
-                    underscores
+                    should only contain letters, numbers, hyphens, dashes,
+                    periods, and underscores
                   </li>
                   <li>must not begin with a numeral </li>
                   <li>must not contain spaces</li>
