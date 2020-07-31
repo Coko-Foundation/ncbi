@@ -165,8 +165,8 @@ export default ({ book, bookComponents, setBookComponentStatus, ...props }) => {
     book?.settings?.multiplePublishedVersions || false
 
   const options = [
-    { value: 'new', label: 'New Published version' },
-    { value: 'replacement', label: 'Replacement' },
+    { label: 'New Published version', value: 'new' },
+    { label: 'Replacement', value: 'replacement' },
   ]
 
   const setSelectedValue = (selected, cellData) => {
@@ -325,16 +325,19 @@ export default ({ book, bookComponents, setBookComponentStatus, ...props }) => {
                 </>
               ) : (
                 <div>
-                  <Selection>
-                    <Checkbox
-                      checked={applySelectionAll}
-                      label="apply selection to all"
-                      name="checkbox"
-                      onChange={event => {
-                        setSelection(event.target.checked)
-                      }}
-                    />
-                  </Selection>
+                  {multiplePublishedVersions &&
+                    isVersionHigherOne(bookComponents) && (
+                      <Selection>
+                        <Checkbox
+                          checked={applySelectionAll}
+                          label="apply selection to all"
+                          name="checkbox"
+                          onChange={event => {
+                            setSelection(event.target.checked)
+                          }}
+                        />
+                      </Selection>
+                    )}
                   <TableLocalData
                     columns={columns}
                     dataTable={bookComponents || []}

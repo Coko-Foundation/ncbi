@@ -101,7 +101,9 @@ export default ({ book, divisions }) => {
 
   const bookComponents = flattenDeep(
     divisions.map(division =>
-      division.bookComponents.filter(bc => bc.status === 'pre-published'),
+      division.bookComponents.filter(
+        bc => bc.status === 'pre-published' || bc.status === 'published',
+      ),
     ),
   )
 

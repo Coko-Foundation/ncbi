@@ -399,6 +399,7 @@ const GET_BOOK_COMPONENT = gql`
         }
         status
         isReplacement
+        versionName
       }
       supplementaryFiles {
         ${bookComponentFile}

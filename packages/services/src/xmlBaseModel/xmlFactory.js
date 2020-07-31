@@ -10,7 +10,7 @@ class XmlFactory {
     const xmlToc = new XmlToc({
       ...bookService.model,
       divisions: await bookService.getBookComponentsByDivision({
-        statusfilter: 'pre-published',
+        statusfilter: ['pre-published', 'published'],
       }),
     })
     return xmlToc.build()

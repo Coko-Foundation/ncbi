@@ -98,7 +98,7 @@ const Separator = styled.div`
   margin: 8px;
 `
 
-const StatusView = ({ bookComponent }) => {
+const StatusView = ({ bookComponent, book }) => {
   let color = 'black'
   let statusName = ''
   switch (bookComponent.status) {
@@ -123,17 +123,23 @@ const StatusView = ({ bookComponent }) => {
     }
   }
 
-  const totalPublished = bookComponent.publishedVersions.length
+  const multiplePublishedVersions =
+    book?.settings?.multiplePublishedVersions || false
 
-  const isReplacement =
-    totalPublished !== parseInt(bookComponent.versionName, 10) &&
-    bookComponent.isReplacement
+  const nextVersion = bookComponent.publishedVersions.find(
+    bc =>
+      parseInt(bookComponent.versionName, 10) + 1 ===
+      parseInt(bc.versionName, 10),
+  )
 
   if (
-    isReplacement &&
-    bookComponent.publishedVersions[totalPublished - 1].status === 'published'
-  )
+    nextVersion &&
+    multiplePublishedVersions &&
+    nextVersion.isReplacement &&
+    nextVersion.status === 'published'
+  ) {
     return null
+  }
 
   return <Status color={color}>{statusName}</Status>
 }
@@ -142,7 +148,7 @@ const LastPublishedDate = ({ bookComponent }) => {
   if (!bookComponent.publishedDate) return null
   return (
     <span>
-      Last Published Version:{' '}
+      Last Published:{' '}
       {moment
         .utc(bookComponent.publishedDate)
         .utcOffset(moment().utcOffset())

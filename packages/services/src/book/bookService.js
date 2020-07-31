@@ -41,7 +41,11 @@ class BookService {
           division.bookComponents = await BookComponent.query()
             .skipUndefined()
             .whereIn('id', division.bookComponents)
-            .andWhere('status', (options || {}).statusfilter)
+            .andWhere(builder => {
+              if (((options || {}).statusfilter || []).length > 0) {
+                builder.whereIn('status', (options || {}).statusfilter)
+              }
+            })
             .orderByRaw(
               `array_position(array['${division.bookComponents.join(
                 "'::uuid,'",
