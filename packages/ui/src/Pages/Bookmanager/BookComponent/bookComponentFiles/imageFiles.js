@@ -58,9 +58,10 @@ const ImageFiles = ({ files = [] }) => {
       label: 'Filename ',
     },
     {
+      cellRenderer: () => ({ cellData }) => cellData.replace('image/', ''),
       dataKey: 'mimeType',
       disableSort: true,
-      label: 'mime Type ',
+      label: 'Type',
     },
     {
       cellRenderer: () => ({ cellData }) => (
