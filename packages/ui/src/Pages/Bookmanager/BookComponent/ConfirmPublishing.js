@@ -17,6 +17,7 @@ import {
   ModalBody,
   ModalFooter,
   ModalHeader,
+  TableWithToolbar,
 } from '../../../components'
 import query from '../graphql'
 import ConstantsContext from '../../../../../client/app/constantsContext'
@@ -85,7 +86,6 @@ const Selection = styled.div`
 `
 
 const isVersionHigherOne = bookComponents => {
-  console.log(bookComponents)
   const foundIndex = bookComponents.findIndex(
     bc => parseInt(bc.versionName, 10) > 1,
   )
@@ -110,17 +110,18 @@ const ExplainerText = ({ multiplePublishedVersions, bookComponents }) =>
     </>
   )
 
+let latestSelection = { label: 'New Published version', value: 'new' }
+
 export default ({ book, bookComponents, setBookComponentStatus, ...props }) => {
   const [modalIsOpen, setIsOpen] = useState(false)
   const [applySelectionAll, setSelection] = useState(false)
-  const [selectedRows, setSelectedRows] = useState([])
   const [selectedOptions, setSelectedOptions] = useState([])
-  const V1 = '1'
+
   useEffect(() => {
-    setSelectedRows(bookComponents.map(item => item.id))
     setSelectedOptions(
       bookComponents.map(item => ({
-        id: item.id,
+        ...item,
+        checked: true,
         option: { label: 'New Published version', value: 'new' },
       })),
     )
@@ -128,38 +129,6 @@ export default ({ book, bookComponents, setBookComponentStatus, ...props }) => {
 
   const [publishBookComponent] = useMutation(query.BOOK_COMPONENT_PUBLISH)
   const { s } = useContext(ConstantsContext)
-
-  const rowsSelection = item => {
-    if (item === true) {
-      setSelectedRows(['all'])
-      return
-    } else if (item === false) {
-      setSelectedRows([])
-      return
-    }
-
-    if (Array.isArray(item)) {
-      const itemIds = item.map(tm => tm.id)
-      if (item[0].checked) {
-        const addSelectedRow = selectedRows.concat(itemIds)
-        setSelectedRows([...new Set(addSelectedRow)])
-      } else {
-        setSelectedRows([...selectedRows.filter(id => !itemIds.includes(id))])
-      }
-      return
-    }
-
-    if (item.checked) {
-      selectedRows.push(item.id)
-      setSelectedRows([...selectedRows])
-    } else {
-      const index = selectedRows.indexOf(item.id)
-      if (index > -1) {
-        selectedRows.splice(index, 1)
-      }
-      setSelectedRows([...selectedRows])
-    }
-  }
 
   const multiplePublishedVersions =
     book?.settings?.multiplePublishedVersions || false
@@ -169,36 +138,7 @@ export default ({ book, bookComponents, setBookComponentStatus, ...props }) => {
     { label: 'Replacement', value: 'replacement' },
   ]
 
-  const setSelectedValue = (selected, cellData) => {
-    if (applySelectionAll) {
-      const newSelectedOptions = selectedOptions.map(item => ({
-        id: item.id,
-        option:
-          bookComponents.find(itm => itm.id === item.id).versionName === V1
-            ? options[0]
-            : selected,
-      }))
-      setSelectedOptions(newSelectedOptions)
-    } else {
-      const opt = selectedOptions.findIndex(item => item.id === `${cellData}`)
-      const newselectedOpt = selectedOptions
-      newselectedOpt[opt].option = selected
-      setSelectedOptions([...newselectedOpt])
-    }
-  }
-
   const columns = [
-    {
-      cellRenderer: 'checkbox',
-      checkBoxFn: item => {
-        rowsSelection(item)
-      },
-      dataKey: 'id',
-      disableSort: true,
-      headerRenderer: 'checkbox',
-      headerRowRenderer: 'checkbox',
-      width: 50,
-    },
     {
       cellRenderer: () => ({ cellData, rowData }) => (
         <span
@@ -232,7 +172,7 @@ export default ({ book, bookComponents, setBookComponentStatus, ...props }) => {
 
   if (multiplePublishedVersions && isVersionHigherOne(bookComponents)) {
     columns.push({
-      cellRenderer: () => ({ cellData, rowData }) =>
+      cellRenderer: () => ({ cellData, rowData, rowIndex }) =>
         multiplePublishedVersions && isVersionHigherOne([rowData]) ? (
           <StyledSelect
             cacheOptions
@@ -242,12 +182,26 @@ export default ({ book, bookComponents, setBookComponentStatus, ...props }) => {
             isSearchable={false}
             menuPortalTarget={document.body}
             name="search"
-            onChange={selected => setSelectedValue(selected, cellData)}
+            onChange={selected => {
+              latestSelection = selected
+              if (applySelectionAll) {
+                selectedOptions.map(sel => {
+                  sel.option = options.find(opt => opt.value === selected.value)
+                  return sel
+                })
+              } else {
+                selectedOptions[rowIndex].option = options.find(
+                  opt => opt.value === selected.value,
+                )
+              }
+
+              setSelectedOptions([...selectedOptions])
+            }}
             options={[...options]}
-            value={selectedOptions.find(item => item.id === cellData)?.option}
+            value={cellData}
           />
         ) : null,
-      dataKey: 'id',
+      dataKey: 'option',
       disableSort: true,
       label: 'Publish as',
       width: multiplePublishedVersions ? 550 : '0',
@@ -310,9 +264,13 @@ export default ({ book, bookComponents, setBookComponentStatus, ...props }) => {
                         }}
                         isSearchable={false}
                         menuPortalTarget={document.body}
-                        onChange={selected =>
-                          setSelectedValue(selected, bookComponents[0].id)
-                        }
+                        onChange={selected => {
+                          latestSelection = selected
+                          selectedOptions[0].option = options.find(
+                            opt => opt.value === selected.value,
+                          )
+                          setSelectedOptions([...selectedOptions])
+                        }}
                         options={options}
                       />
                     </>
@@ -336,21 +294,35 @@ export default ({ book, bookComponents, setBookComponentStatus, ...props }) => {
                           label="apply selection to all"
                           name="checkbox"
                           onChange={event => {
+                            selectedOptions.map(selected => {
+                              selected.option = options.find(
+                                opt => opt.value === latestSelection.value,
+                              )
+
+                              return selected
+                            })
+                            setSelectedOptions([...selectedOptions])
                             setSelection(event.target.checked)
                           }}
                         />
                       </Selection>
                     )}
-                  <TableLocalData
-                    columns={columns}
-                    dataTable={bookComponents || []}
-                    headerHeight={40}
-                    key="book-component-for-publish"
-                    noDataMessage="No book components  available"
-                    rowHeight={40}
-                    selectedRows={selectedRows}
-                    setSelectedRows={setSelectedRows}
-                  />
+                  <TableWithToolbar
+                    selected={selectedOptions.map(sel => sel.id)}
+                  >
+                    {({ checkboxColumn, selectedRows, setSelectedRows }) => (
+                      <TableLocalData
+                        columns={[checkboxColumn].concat(columns)}
+                        dataTable={selectedOptions}
+                        headerHeight={40}
+                        key="book-component-for-publish"
+                        noDataMessage="No book components  available"
+                        rowHeight={40}
+                        selectedRows={selectedRows}
+                        setSelectedRows={setSelectedRows}
+                      />
+                    )}
+                  </TableWithToolbar>
                 </div>
               )}
             </Body>
@@ -393,10 +365,12 @@ export default ({ book, bookComponents, setBookComponentStatus, ...props }) => {
                     })
                   },
                   variables: {
-                    bookComponent: selectedOptions.map(item => ({
-                      id: item.id,
-                      type: item.option.value,
-                    })),
+                    bookComponent: selectedOptions
+                      .filter(sel => sel.checked)
+                      .map(item => ({
+                        id: item.id,
+                        type: item.option.value,
+                      })),
                   },
                 })
                 setIsOpen(false)

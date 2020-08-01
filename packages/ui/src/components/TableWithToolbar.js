@@ -3,13 +3,14 @@ import React, { useState } from 'react'
 import ActionBar from './ActionBar'
 
 export default ({
-  tools,
+  tools = [],
   toolBarProps,
   pushRightAfter,
   children,
+  selected,
   ...props
 }) => {
-  const [selectedRows, setSelectedRows] = useState([])
+  const [selectedRows, setSelectedRows] = useState(selected)
   const rowsSelection = item => {
     if (item === true) {
       setSelectedRows(['all'])
