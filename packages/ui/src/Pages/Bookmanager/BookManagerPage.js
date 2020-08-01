@@ -12,12 +12,9 @@ import { Accordion, Checkbox, IconButton } from '@pubsweet/ui'
 
 import { th, lighten } from '@pubsweet/ui-toolkit'
 import { cloneDeep } from 'lodash'
-import { DndProvider } from 'react-dnd'
-import { HTML5Backend } from 'react-dnd-html5-backend'
-
 import DivisionContainer from './Book/DivisionContainer'
 import query from './graphql'
-import { ActionBar } from '../../components'
+import { ActionBar, DragAndDrop } from '../../components'
 import useMenu from './../../common/useMenu'
 import { ConfirmPublishing } from './BookComponent'
 
@@ -394,7 +391,7 @@ const BookManagerPage = ({
 }
 
 export default props => (
-  <DndProvider backend={HTML5Backend}>
+  <DragAndDrop>
     <BookManagerPage {...props} />
-  </DndProvider>
+  </DragAndDrop>
 )
