@@ -10,7 +10,7 @@ export default ({
   selected,
   ...props
 }) => {
-  const [selectedRows, setSelectedRows] = useState(selected)
+  const [selectedRows, setSelectedRows] = useState(selected || [])
   const rowsSelection = item => {
     if (item === true) {
       setSelectedRows(['all'])
