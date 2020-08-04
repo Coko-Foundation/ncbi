@@ -32,6 +32,12 @@ const Root = styled.div`
   margin-left: 20px;
   margin-right: 20px;
 `
+const IconButton = styled(uiIconButton)`
+  svg {
+    max-width: 20px;
+  }
+`
+
 const Header = styled.div`
   display: flex;
   flex-direction: row;
@@ -372,6 +378,7 @@ const BookManagerPage = ({
           />,
 
           <IconButton
+            size="small"
             data-test-id="update-book-component-status"
             disabled={!readyToPublish}
             icon="check"

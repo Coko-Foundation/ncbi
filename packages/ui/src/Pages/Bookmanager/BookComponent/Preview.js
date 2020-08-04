@@ -6,10 +6,10 @@
 import React, { useEffect, useState } from 'react'
 import { useMutation } from '@apollo/react-hooks'
 import styled from 'styled-components'
-import { Button as uiButton } from '@pubsweet/ui'
+import { Button as uiButton, IconButton as uiIconButton } from '@pubsweet/ui'
 import query from '../graphql'
 import { ActionBar } from '../../../components'
-import { ConfirmPublishing } from './index'
+import { ConfirmPublishing, FeedBack } from './'
 
 const Button = styled(uiButton)`
   background: grey;
@@ -18,6 +18,11 @@ const Button = styled(uiButton)`
   }
   &:focus {
     background: grey;
+  }
+`
+const IconButton = styled(uiIconButton)`
+  svg {
+    max-width: 20px;
   }
 `
 
@@ -87,6 +92,7 @@ const Preview = ({ book, values }) => {
         width="100%"
       />
       <ActionBar
+        pushRightAfter={3}
         items={[
           <ConfirmPublishing
             book={book}
@@ -130,6 +136,13 @@ const Preview = ({ book, values }) => {
           >
             Ready to publish
           </Button>,
+
+          <FeedBack
+            book={book}
+            bookComponents={values ? [values] : []}
+            data-test-id="book-component-feedback"
+            primary
+          />,
         ]}
         position="fixed"
       />
