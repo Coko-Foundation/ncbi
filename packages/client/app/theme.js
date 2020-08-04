@@ -42,6 +42,12 @@ const Button = css`
   line-height: calc(${th('gridUnit')} * 3);
   ${cokoTheme.cssOverrides.ui.Button};
 `
+const IconButton = css`
+  svg {
+    max-width: 20px;
+  }
+  ${cokoTheme.cssOverrides.ui.Button};
+`
 
 const Options = css`
   position: absolute;
@@ -53,6 +59,7 @@ const Options = css`
 const edits = {
   cssOverrides: {
     ui: {
+      IconButton,
       Button,
       Tabs,
       Tab,
