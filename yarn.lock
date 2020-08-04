@@ -2969,6 +2969,7 @@
   version "2.3.2"
   resolved "https://registry.yarnpkg.com/@pubsweet/ui-toolkit/-/ui-toolkit-2.3.2.tgz#44b9b97b399027ef90bf0c30768475284f437fb4"
   integrity sha512-VJ9zZI1uDOCicmuJV7uv98kK0J5hGpJKIeXpOSrgPgFw3dDFRjuuLa4W8L5aFa+FG42ZDZEj2CaOnfuZyB4HGA==
+<<<<<<< HEAD
   dependencies:
     color "^3.0.0"
     lodash "^4.17.4"
@@ -2978,6 +2979,17 @@
   version "12.3.2"
   resolved "https://registry.yarnpkg.com/@pubsweet/ui/-/ui-12.3.2.tgz#75a414508d53ca608fe7cfed75404b73a0478ece"
   dependencies:
+=======
+  dependencies:
+    color "^3.0.0"
+    lodash "^4.17.4"
+    styled-components "^4.1.1"
+
+"@pubsweet/ui@^12.3.2":
+  version "12.3.2"
+  resolved "https://registry.yarnpkg.com/@pubsweet/ui/-/ui-12.3.2.tgz#75a414508d53ca608fe7cfed75404b73a0478ece"
+  dependencies:
+>>>>>>> improvement(client): preview feedback panel
     "@pubsweet/ui-toolkit" "^2.2.20"
     enzyme "^3.7.0"
     enzyme-adapter-react-16 "^1.12.1"
