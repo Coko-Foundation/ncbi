@@ -581,6 +581,7 @@ export default ({ book, bookComponents, setBookComponentStatus, ...props }) => {
         style={{
           overlay: { position: 'static' },
         }}
+        // ref={messagesContainer}
       >
         <CreateModal width="90%">
           <ModalBody>
