@@ -69,7 +69,7 @@ module.exports = {
       database: 'ncbi_dev',
       host: 'localhost',
       password: 'secretpassword',
-      port: 5432,
+      port: 5400,
       user: 'dev',
     },
     port: 3000,
