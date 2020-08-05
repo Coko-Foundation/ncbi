@@ -4,7 +4,7 @@
 /* eslint-disable no-empty */
 /* eslint-disable no-param-reassign */
 /* eslint-disable react/prop-types */
-import React, { useState, useContext, useEffect } from 'react'
+import React, { useState, useContext, useEffect, useRef } from 'react'
 // import { useMutation } from '@apollo/react-hooks'
 import styled from 'styled-components'
 import Modal from 'react-modal'
@@ -12,7 +12,7 @@ import { IconButton as uiIconButton, Icon, Radio, TextArea } from '@pubsweet/ui'
 import { th } from '@pubsweet/ui-toolkit'
 import { Modal as CreateModal, ModalBody } from '../../../components'
 // import query from '../graphql'
-import ConstantsContext from '../../../../../client/app/constantsContext'
+// import ConstantsContext from '../../../../../client/app/constantsContext'
 
 Modal.setAppElement('#root')
 Modal.defaultStyles.overlay.backgroundColor = 'rgba(0,0,0,0.8)'
@@ -36,7 +36,7 @@ const StyledModal = styled(Modal)`
   top: 178px;
   right: 0 !important;
   bottom: 50px !important;
-  min-width: 23%;
+  min-width: 25%;
 `
 
 const FeedBack = styled.div`
@@ -335,9 +335,19 @@ export default ({ book, bookComponents, setBookComponentStatus, ...props }) => {
       date: '04-02-2020 | 14:12',
     },
   ]
+  // const { s } = useContext(ConstantsContext)
 
-  const { s } = useContext(ConstantsContext)
-
+  // let messagesEnd = useRef()
+  // useEffect(() => {
+  //   scrollToBottom()
+  // }, [modalIsOpen])
+  // const scrollToBottom = () => {
+  //   console.log(messagesEnd)
+  //   if (modalIsOpen && messagesEnd.current) {
+  //     messagesEnd.scrollTop = 999999
+  //     // messagesEnd.scrollHeight = 999999
+  //   }
+  // }
   return (
     <Root>
       <IconButton
@@ -360,6 +370,7 @@ export default ({ book, bookComponents, setBookComponentStatus, ...props }) => {
         style={{
           overlay: { position: 'static' },
         }}
+        // ref={messagesContainer}
       >
         <CreateModal width="90%">
           <ModalBody>
