@@ -13,7 +13,7 @@ import { th } from '@pubsweet/ui-toolkit'
 import { Modal as CreateModal, ModalBody, Button } from '../../../components'
 // import query from '../graphql'
 // import ConstantsContext from '../../../../../client/app/constantsContext'
-import { MentionsInput as uiMentionsInput, Mention } from 'react-mentions'
+import { MentionsInput, Mention } from 'react-mentions'
 
 Modal.setAppElement('#root')
 Modal.defaultStyles.overlay.backgroundColor = 'rgba(0,0,0,0.8)'
@@ -22,26 +22,34 @@ const Root = styled.div`
   font-family: ${th('fontInterface')};
 `
 const PapperIcon = styled(Icon)`
-  margin-top: 10px;
-  margin-right: 10px;
+  margin: 8px;
+  background: #eee;
+  color: #686868;
 `
 
-const MentionsInput = styled(uiMentionsInput)`
-  /* width: 65%; */
-  /* max-width: 400px; */
-  float: right;
-  /* padding-bottom: 20px; */
-  line-height: 16px;
-  height: 160px;
-  min-width: 100%;
-  textarea {
-    padding: 8px;
-    padding-bottom: 50px;
-    border-radius: 8px;
-    height: 160px;
-    overflow-y: auto;
-  }
-`
+// const MentionsInput = styled(uiMentionsInput)`
+//   float: right;
+//   padding-top: 8px;
+//   padding-left: 8px;
+//   line-height: 16px;
+//   height: 160px;
+//   max-width: 500px;
+//   width: 100%;
+
+//   .mentions {
+//     text-rendering: geometricPrecision !important;
+//   }
+
+//   textarea {
+//     padding: 8px;
+//     padding-bottom: 50px;
+//     border-radius: 8px;
+//     height: 160px;
+//     line-height: 16px;
+//     overflow: auto !important;
+//     max-width: 500px;
+//   }
+// `
 
 const IconButton = styled(uiIconButton)`
   svg {
@@ -114,6 +122,69 @@ const VerticalContainer = styled.div`
   min-height: 200px;
   justify-content: space-between;
   position: relative;
+
+  .mentions {
+    margin: 1em 0;
+  }
+
+  .mentions--multiLine .mentions__control {
+    font-size: 14pt;
+  }
+  .mentions--multiLine .mentions__highlighter {
+    border: 1px solid transparent;
+    padding: 9px;
+    padding-bottom: 30px !important;
+    outline: 0;
+    height: 160px !important;
+    max-height: 160px !important;
+    max-width: 500px;
+    overflow: auto !important;
+    text-rendering: geometricPrecision;
+    line-height: 24px;
+  }
+  textarea {
+    height: 160px;
+    max-height: 160px !important;
+    max-width: 500px;
+    overflow: auto !important;
+    padding-bottom: 30px !important;
+  }
+  .mentions--multiLine .mentions__input {
+    border: 1px solid silver;
+    padding: 9px;
+    outline: 0;
+    text-rendering: geometricPrecision;
+    height: 160px !important;
+    max-height: 160px !important;
+    max-width: 500px;
+    overflow: auto !important;
+    line-height: 24px;
+  }
+
+  .mentions__suggestions__list {
+    background-color: white;
+    border: 1px solid rgba(0, 0, 0, 0.15);
+    font-size: 10pt;
+  }
+
+  .mentions__suggestions__item {
+    padding: 5px 15px;
+    border-bottom: 1px solid rgba(0, 0, 0, 0.15);
+  }
+
+  .mentions__suggestions__item--focused {
+    background-color: #cee4e5;
+  }
+
+  .mentions__mention {
+    position: relative;
+    z-index: 1;
+    color: blue;
+    text-shadow: 1px 1px 1px white, 1px -1px 1px white, -1px 1px 1px white,
+      -1px -1px 1px white;
+    text-decoration: underline;
+    pointer-events: none;
+  }
 `
 
 const ButtonsContainer = styled.div`
@@ -122,12 +193,16 @@ const ButtonsContainer = styled.div`
   display: flex;
   position: absolute;
   right: 4;
-  bottom: 45px;
+  bottom: 30px;
   width: 100%;
   justify-content: space-between;
   align-content: flex-end;
 `
-
+const SendButton = styled(Button)`
+  height: 36px;
+  padding: 0 8px;
+  margin-right: 10px;
+`
 const [colorRequestReview, colorRequestChanges, colorApprove, colorComment] = [
   '#3685e2',
   '#d75d04',
@@ -486,17 +561,18 @@ export default ({ book, bookComponents, setBookComponentStatus, ...props }) => {
                   onChange={handleChange}
                   markup="@{{__type__||__id__||__display__}}"
                   placeholder={
-                    'Type comment here,    mention users using @ or roles using # '
+                    'Type comment here, mention users using @ or roles using # '
                   }
                 >
                   <Mention
+                    className="mentions--multiLine mentions__control"
                     trigger="@"
                     data={OPTIONS['@']}
                     prefix="@"
                     displayTransform={(id, display) => `@${display}`}
                     markup="@@@____id__^^^____display__@@@^^^"
                     style={{
-                      background: '#daf4fa',
+                      background: 'rgb(208, 229, 242)',
                     }}
                     appendSpaceOnAdd
                     allowSuggestionsAboveCursor
@@ -506,7 +582,7 @@ export default ({ book, bookComponents, setBookComponentStatus, ...props }) => {
                     data={OPTIONS['#']}
                     prefix="#"
                     style={{
-                      background: '#e1bba0',
+                      background: 'rgb(242, 213, 208) ',
                     }}
                     displayTransform={(id, display) => `#${display}`}
                     appendSpaceOnAdd
@@ -522,14 +598,15 @@ export default ({ book, bookComponents, setBookComponentStatus, ...props }) => {
                   >
                     paperclip
                   </PapperIcon>
-                  <Button
+                  <SendButton
                     dataTestId="send-feedback"
                     primary
                     background="#eee"
                     color="#686868"
+                    size="small"
                   >
                     Send
-                  </Button>
+                  </SendButton>
                 </ButtonsContainer>
               </VerticalContainer>
             </Container>
