@@ -10,14 +10,16 @@ import styled from 'styled-components'
 import Modal from 'react-modal'
 import { IconButton as uiIconButton, Icon, Radio, TextArea } from '@pubsweet/ui'
 import { th } from '@pubsweet/ui-toolkit'
+import moment from 'moment'
 import { Modal as CreateModal, ModalBody, Button } from '../../../components'
 // import query from '../graphql'
 // import ConstantsContext from '../../../../../client/app/constantsContext'
 import { MentionsInput, Mention } from 'react-mentions'
+import useUploadFile from './../../../common/useUploadFile'
 
 Modal.setAppElement('#root')
-Modal.defaultStyles.overlay.backgroundColor = 'rgba(0,0,0,0.8)'
 
+// #region styled-components
 const Root = styled.div`
   font-family: ${th('fontInterface')};
 `
@@ -26,30 +28,6 @@ const PapperIcon = styled(Icon)`
   background: #eee;
   color: #686868;
 `
-
-// const MentionsInput = styled(uiMentionsInput)`
-//   float: right;
-//   padding-top: 8px;
-//   padding-left: 8px;
-//   line-height: 16px;
-//   height: 160px;
-//   max-width: 500px;
-//   width: 100%;
-
-//   .mentions {
-//     text-rendering: geometricPrecision !important;
-//   }
-
-//   textarea {
-//     padding: 8px;
-//     padding-bottom: 50px;
-//     border-radius: 8px;
-//     height: 160px;
-//     line-height: 16px;
-//     overflow: auto !important;
-//     max-width: 500px;
-//   }
-// `
 
 const IconButton = styled(uiIconButton)`
   svg {
@@ -118,7 +96,7 @@ const Action = styled.div`
 const VerticalContainer = styled.div`
   display: flex;
   flex-direction: column;
-  width: 67%;
+  width: ${props => (props.fullWidth ? '93%' : '67%')};
   min-height: 200px;
   justify-content: space-between;
   position: relative;
@@ -193,7 +171,7 @@ const ButtonsContainer = styled.div`
   display: flex;
   position: absolute;
   right: 4;
-  bottom: 30px;
+  bottom: ${props => (props.hasFileUploaded ? '50px' : ' 30px')};
   width: 100%;
   justify-content: space-between;
   align-content: flex-end;
@@ -203,6 +181,8 @@ const SendButton = styled(Button)`
   padding: 0 8px;
   margin-right: 10px;
 `
+// #endregion
+
 const [colorRequestReview, colorRequestChanges, colorApprove, colorComment] = [
   '#3685e2',
   '#d75d04',
@@ -210,14 +190,64 @@ const [colorRequestReview, colorRequestChanges, colorApprove, colorComment] = [
   '#686868',
 ]
 
+const formatComment = comment => {
+  let type = 'user'
+
+  if (comment && comment !== '') {
+    let regex = /@\[.+?\]\(.+?\)/gm
+    let displayRegex = /@\[.+?\]/g
+    let idRegex = /\(.+?\)/g
+    let matches = comment.match(regex)
+    let arr = []
+
+    matches &&
+      matches.forEach(m => {
+        let id = m
+          .match(idRegex)[0]
+          .replace('(', '')
+          .replace(')', '')
+        let display = m
+          .match(displayRegex)[0]
+          .replace('@[', '')
+          .replace(']', '')
+
+        if (display.charAt(0) == '#') {
+          display.replace('[', '')
+        } else {
+          display = '@' + display
+        }
+        arr.push({ id: id, display: display })
+      })
+    let newComment = comment.split(regex)
+    let output = ''
+    for (let i = 0; i < newComment.length; i++) {
+      const c = newComment[i]
+
+      if (i === newComment.length - 1) output += c
+      else {
+        const { display, id } = arr[i]
+
+        const correctDisplay = display.replace('[', '')
+        let color = 'rgb(208, 229, 242)'
+        display.charAt(0) === '#' ? (color = 'rgb(242, 213, 208)') : null
+        output += `${c}<span userId="${id}" style="background: ${color}; color: #686868">${correctDisplay}</span>`
+      }
+    }
+    return output.replace(/\n\r?/g, '<br />')
+  }
+}
+
 const FeedBackItem = item => {
   const { type, author, role, comment, file, date } = item
+
+  const formatedDate = moment(date).format('DD-MM-YYYY | HH:mm')
+  const formatedComment = formatComment(comment)
   const fileComp = file ? (
     <Container>
       <Icon size="2" color={colorComment}>
         paperclip
       </Icon>
-      <File> {file}</File>
+      <File> {file && file.name}</File>
     </Container>
   ) : null
   switch (type) {
@@ -228,10 +258,13 @@ const FeedBackItem = item => {
             <Author>
               {author} ({role})
             </Author>
-            <Date>{date}</Date>
+            <Date>{formatedDate}</Date>
           </Container>
-
-          <div>{comment}</div>
+          <div
+            dangerouslySetInnerHTML={{
+              __html: formatedComment,
+            }}
+          />
           {fileComp}
         </FeedBack>
       )
@@ -243,11 +276,15 @@ const FeedBackItem = item => {
             <Author>
               {author} ({role})
             </Author>
-            <Date>{date}</Date>
+            <Date>{formatedDate}</Date>
           </Container>
 
           <Type color={colorRequestChanges}>Changes Requested</Type>
-          <div>{comment}</div>
+          <div
+            dangerouslySetInnerHTML={{
+              __html: formatedComment,
+            }}
+          />
           {fileComp}
         </FeedBack>
       )
@@ -259,11 +296,15 @@ const FeedBackItem = item => {
             <Author>
               {author} ({role})
             </Author>
-            <Date>{date}</Date>
+            <Date>{formatedDate}</Date>
           </Container>
 
           <Type color={colorRequestReview}>Review Requested</Type>
-          <div>{comment}</div>
+          <div
+            dangerouslySetInnerHTML={{
+              __html: formatedComment,
+            }}
+          />
           {fileComp}
         </FeedBack>
       )
@@ -275,7 +316,7 @@ const FeedBackItem = item => {
             <Author>
               {author} ({role})
             </Author>
-            <Date>{date}</Date>
+            <Date>{formatedDate}</Date>
           </Container>
           <Type color={colorApprove}>Approved</Type>
         </FeedBack>
@@ -286,7 +327,7 @@ const FeedBackItem = item => {
         <FeedBack>
           <Action>
             <span>
-              {comment} Preview generated {date}
+              {comment} Preview generated {formatedDate}
             </span>
           </Action>
         </FeedBack>
@@ -294,14 +335,14 @@ const FeedBackItem = item => {
     case 'readyToPublish':
       return (
         <Action>
-          <span>Ready to publish {date}</span>
+          <span>Ready to publish {formatedDate}</span>
         </Action>
       )
       break
     case 'published':
       return (
         <Action>
-          <span>Published {date}</span>
+          <span>Published {formatedDate}</span>
         </Action>
       )
     default:
@@ -311,10 +352,13 @@ const FeedBackItem = item => {
             <Author>
               {author}({role})
             </Author>
-            <Date>{date}</Date>
+            <Date>{formatedDate}</Date>
           </Container>
-
-          <div>{comment}</div>
+          <div
+            dangerouslySetInnerHTML={{
+              __html: formatedComment,
+            }}
+          />
           {fileComp}
         </FeedBack>
       )
@@ -322,17 +366,33 @@ const FeedBackItem = item => {
 }
 
 export default ({ book, bookComponents, setBookComponentStatus, ...props }) => {
+  const [RequestReview, RequestChanges, Approve, Comment] = [
+    'requestReview',
+    'requestChanges',
+    'approve',
+    'comment',
+  ]
   const [modalIsOpen, setIsOpen] = useState(false)
   const [commentInput, setCommentInput] = useState('')
-  const [RequestReview, RequestChanges, Approve, Comment] = [
-    'RequestReview',
-    'RequestChanges',
-    'Approve',
-    'Comment',
-  ]
+
   const [checkedOption, setCheckedOption] = useState(Comment)
   const [mentionData, setmentionData] = useState()
+  const {
+    dispatch,
+    getInputProps,
+    getRootProps,
+    fileList: [fileVersion],
+    currentFile: currentStatus,
+  } = useUploadFile()
 
+  // use ref for last element in the chat to make it scrollable to the end
+  const fieldRef = React.createRef(null)
+
+  useEffect(() => {
+    // modalIsOpen ? fieldRef.current.scrollIntoView() : null
+  }, [modalIsOpen])
+
+  // function to handle mentions in the text area of chat
   const handleChange = (event, newValue, newPlainTextValue, mentions) => {
     setCommentInput(newValue)
     setmentionData({ newValue, newPlainTextValue, mentions })
@@ -351,14 +411,14 @@ export default ({ book, bookComponents, setBookComponentStatus, ...props }) => {
     ],
   }
 
-  const feedBack = [
+  const feedBackItemsStatic = [
     {
       type: 'requestChanges',
       author: 'danjela',
       role: 'Author',
       comment: '@gerta can you fix spelling errors please',
       file: null,
-      date: '02-02-2020 | 14:12',
+      date: moment().format(),
     },
     {
       type: 'comment',
@@ -366,7 +426,7 @@ export default ({ book, bookComponents, setBookComponentStatus, ...props }) => {
       role: 'Author',
       comment: '@danjela okay fixed',
       file: 'file-fixex.docx',
-      date: '02-02-2020 | 18:10',
+      date: moment().format(),
     },
     {
       type: 'requestReview',
@@ -374,7 +434,7 @@ export default ({ book, bookComponents, setBookComponentStatus, ...props }) => {
       role: 'Author',
       comment: '@gerta @edi @testUser',
       file: null,
-      date: '02-02-2020 | 14:12',
+      date: moment().format(),
     },
     {
       type: 'previewDate',
@@ -382,7 +442,7 @@ export default ({ book, bookComponents, setBookComponentStatus, ...props }) => {
       role: 'Author',
       comment: null,
       file: null,
-      date: '02-02-2020 | 14:12',
+      date: moment().format(),
     },
 
     {
@@ -391,7 +451,7 @@ export default ({ book, bookComponents, setBookComponentStatus, ...props }) => {
       role: 'Previewer',
       comment: null,
       file: null,
-      date: '02-02-2020 | 14:12',
+      date: moment().format(),
     },
     {
       type: 'approve',
@@ -399,7 +459,7 @@ export default ({ book, bookComponents, setBookComponentStatus, ...props }) => {
       role: 'Previewer',
       comment: null,
       file: null,
-      date: '02-02-2020 | 14:12',
+      date: moment().format(),
     },
     {
       type: 'readyToPublish',
@@ -407,7 +467,7 @@ export default ({ book, bookComponents, setBookComponentStatus, ...props }) => {
       role: 'Author',
       comment: null,
       file: null,
-      date: '03-02-2020 | 14:12',
+      date: moment().format(),
     },
     {
       type: 'published',
@@ -415,7 +475,7 @@ export default ({ book, bookComponents, setBookComponentStatus, ...props }) => {
       role: 'Author',
       comment: null,
       file: null,
-      date: '04-02-2020 | 14:12',
+      date: moment().format(),
     },
     {
       type: 'requestChanges',
@@ -423,7 +483,7 @@ export default ({ book, bookComponents, setBookComponentStatus, ...props }) => {
       role: 'Author',
       comment: '@gerta can you fix spelling errors please',
       file: null,
-      date: '02-02-2020 | 14:12',
+      date: moment().format(),
     },
     {
       type: 'comment',
@@ -431,7 +491,7 @@ export default ({ book, bookComponents, setBookComponentStatus, ...props }) => {
       role: 'Author',
       comment: '@danjela okay fixed',
       file: 'file-fixex.docx',
-      date: '02-02-2020 | 18:10',
+      date: moment().format(),
     },
     {
       type: 'requestReview',
@@ -439,7 +499,7 @@ export default ({ book, bookComponents, setBookComponentStatus, ...props }) => {
       role: 'Author',
       comment: '@gerta @edi @testUser',
       file: null,
-      date: '02-02-2020 | 14:12',
+      date: moment().format(),
     },
     {
       type: 'previewDate',
@@ -447,7 +507,7 @@ export default ({ book, bookComponents, setBookComponentStatus, ...props }) => {
       role: 'Author',
       comment: null,
       file: null,
-      date: '02-02-2020 | 14:12',
+      date: moment().format(),
     },
 
     {
@@ -456,7 +516,7 @@ export default ({ book, bookComponents, setBookComponentStatus, ...props }) => {
       role: 'Previewer',
       comment: null,
       file: null,
-      date: '02-02-2020 | 14:12',
+      date: moment().format(),
     },
     {
       type: 'approve',
@@ -464,7 +524,7 @@ export default ({ book, bookComponents, setBookComponentStatus, ...props }) => {
       role: 'Previewer',
       comment: null,
       file: null,
-      date: '02-02-2020 | 14:12',
+      date: moment().format(),
     },
     {
       type: 'readyToPublish',
@@ -472,7 +532,7 @@ export default ({ book, bookComponents, setBookComponentStatus, ...props }) => {
       role: 'Author',
       comment: null,
       file: null,
-      date: '03-02-2020 | 14:12',
+      date: moment().format(),
     },
     {
       type: 'published',
@@ -480,10 +540,28 @@ export default ({ book, bookComponents, setBookComponentStatus, ...props }) => {
       role: 'Author',
       comment: null,
       file: null,
-      date: '04-02-2020 | 14:12',
+      date: moment().format(),
     },
   ]
+  const [feedBack, setFeedBack] = useState([...feedBackItemsStatic])
 
+  const sendMessage = () => {
+    const obj = {
+      type: checkedOption,
+      author: 'danjela', // todo: get this from session
+      role: 'Author',
+      comment: commentInput,
+      file: fileVersion || null,
+      date: moment().format(),
+    }
+    feedBack.push(obj)
+    setFeedBack([...feedBack])
+    setCommentInput('')
+    setmentionData({ newValue: null, newPlainTextValue: null, mentions: null })
+    setCheckedOption(Comment)
+    // todo: remove file
+    // todo: send message in backend
+  }
   return (
     <Root>
       <IconButton
@@ -506,60 +584,50 @@ export default ({ book, bookComponents, setBookComponentStatus, ...props }) => {
         style={{
           overlay: { position: 'static' },
         }}
-        // ref={messagesContainer}
       >
         <CreateModal width="90%">
           <ModalBody>
             {feedBack.map(item => FeedBackItem(item))}
             <Container>
-              <FeedBack>
-                <Radio
-                  name="action"
-                  label="Request Review"
-                  color={colorRequestReview}
-                  checked={checkedOption === RequestReview}
-                  onChange={event => {
-                    console.log(event.target)
-                    return setCheckedOption(RequestReview)
-                  }}
-                />
-                <Radio
-                  name="action"
-                  label="Request Changes"
-                  color={colorRequestChanges}
-                  checked={checkedOption === RequestChanges}
-                  onChange={event => {
-                    console.log(event.target)
-                    return setCheckedOption(RequestChanges)
-                  }}
-                />
-                <Radio
-                  name="action"
-                  label="Approve"
-                  color={colorApprove}
-                  checked={checkedOption === Approve}
-                  onChange={event => {
-                    console.log(event.target)
-                    return setCheckedOption(Approve)
-                  }}
-                />
-                <Radio
-                  name="action"
-                  label="Comment"
-                  color={colorComment}
-                  checked={checkedOption === Comment}
-                  onChange={event => {
-                    console.log(event.target.value)
-                    return setCheckedOption(Comment)
-                  }}
-                />
-              </FeedBack>
-              <VerticalContainer>
+              {book?.settings?.requireApprovalPreview ? (
+                <FeedBack>
+                  <Radio
+                    name="action"
+                    label="Request Review"
+                    color={colorRequestReview}
+                    checked={checkedOption === RequestReview}
+                    onChange={event => setCheckedOption(RequestReview)}
+                  />
+                  <Radio
+                    name="action"
+                    label="Request Changes"
+                    color={colorRequestChanges}
+                    checked={checkedOption === RequestChanges}
+                    onChange={event => setCheckedOption(RequestChanges)}
+                  />
+                  <Radio
+                    name="action"
+                    label="Approve"
+                    color={colorApprove}
+                    checked={checkedOption === Approve}
+                    onChange={event => setCheckedOption(Approve)}
+                  />
+                  <Radio
+                    name="action"
+                    label="Comment"
+                    color={colorComment}
+                    checked={checkedOption === Comment}
+                    onChange={event => setCheckedOption(Comment)}
+                  />
+                </FeedBack>
+              ) : null}
+              <VerticalContainer
+                fullWidth={!book.settings?.requireApprovalPreview}
+              >
                 <MentionsInput
                   className="mentions"
                   value={commentInput}
                   onChange={handleChange}
-                  markup="@{{__type__||__id__||__display__}}"
                   placeholder={
                     'Type comment here, mention users using @ or roles using # '
                   }
@@ -570,7 +638,6 @@ export default ({ book, bookComponents, setBookComponentStatus, ...props }) => {
                     data={OPTIONS['@']}
                     prefix="@"
                     displayTransform={(id, display) => `@${display}`}
-                    markup="@@@____id__^^^____display__@@@^^^"
                     style={{
                       background: 'rgb(208, 229, 242)',
                     }}
@@ -580,6 +647,7 @@ export default ({ book, bookComponents, setBookComponentStatus, ...props }) => {
                   <Mention
                     trigger="#"
                     data={OPTIONS['#']}
+                    markup="@[#[__display__]__](id)"
                     prefix="#"
                     style={{
                       background: 'rgb(242, 213, 208) ',
@@ -589,25 +657,57 @@ export default ({ book, bookComponents, setBookComponentStatus, ...props }) => {
                     allowSuggestionsAboveCursor
                   />
                 </MentionsInput>
-                <ButtonsContainer>
-                  <PapperIcon
-                    dataTestId="file-feedback"
-                    background="#eee"
-                    color="#686868"
-                    size="3"
+                <ButtonsContainer hasFileUploaded={fileVersion}>
+                  <span
+                    {...getRootProps({
+                      className: 'dropzone',
+                      accept:
+                        '.doc,.docx,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+                      multiple: false,
+                    })}
                   >
-                    paperclip
-                  </PapperIcon>
+                    <input {...getInputProps({ multiple: false })} />
+                    <PapperIcon
+                      dataTestId="file-feedback"
+                      background="#eee"
+                      color="#686868"
+                      size="3"
+                    >
+                      paperclip
+                    </PapperIcon>
+                  </span>
+
                   <SendButton
                     dataTestId="send-feedback"
                     primary
                     background="#eee"
                     color="#686868"
                     size="small"
+                    onClick={() => sendMessage()}
                   >
                     Send
                   </SendButton>
-                </ButtonsContainer>
+                </ButtonsContainer>{' '}
+                <File>
+                  {fileVersion?.name && (
+                    <>
+                      {fileVersion.name}
+                      <Icon
+                        onClick={() => {
+                          dispatch({
+                            payload: {
+                              name: fileVersion.name,
+                            },
+                            type: 'remove',
+                          })
+                        }}
+                        color="red"
+                      >
+                        x
+                      </Icon>
+                    </>
+                  )}
+                </File>
               </VerticalContainer>
             </Container>
           </ModalBody>
