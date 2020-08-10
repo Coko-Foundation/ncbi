@@ -385,13 +385,6 @@ export default ({ book, bookComponents, setBookComponentStatus, ...props }) => {
     currentFile: currentStatus,
   } = useUploadFile()
 
-  // use ref for last element in the chat to make it scrollable to the end
-  const fieldRef = React.createRef(null)
-
-  useEffect(() => {
-    // modalIsOpen ? fieldRef.current.scrollIntoView() : null
-  }, [modalIsOpen])
-
   // function to handle mentions in the text area of chat
   const handleChange = (event, newValue, newPlainTextValue, mentions) => {
     setCommentInput(newValue)
@@ -562,6 +555,14 @@ export default ({ book, bookComponents, setBookComponentStatus, ...props }) => {
     // todo: remove file
     // todo: send message in backend
   }
+
+  // use ref for last element in the chat to make it scrollable to the end
+  const fieldRef = React.createRef()
+
+  useEffect(() => {
+    console.log(fieldRef)
+  }, [])
+
   return (
     <Root>
       <IconButton
@@ -624,6 +625,7 @@ export default ({ book, bookComponents, setBookComponentStatus, ...props }) => {
               <VerticalContainer
                 fullWidth={!book.settings?.requireApprovalPreview}
               >
+                <span ref={fieldRef}></span>
                 <MentionsInput
                   className="mentions"
                   value={commentInput}
