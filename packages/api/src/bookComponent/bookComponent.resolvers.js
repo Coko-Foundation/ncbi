@@ -230,18 +230,18 @@ const uploadConvertFiles = async (_, { files, id: bookId }, context) => {
           },
         })
         /* Send Stream File to NCBI */
-        NcbiConnectionFactory.SendWordFile(sourceFile.source, sourceFile.name, {
-          finish: () => {
-            pubsub.publish(`${ON_UPLOAD_PROGRESS}.${context.user}`, {
-              uploadConvertFileProgress: {
-                file: sourceFile.name,
-                percentage: 100,
-                status: 'converted',
-                total: files.length,
-              },
-            })
-          },
-        })
+        // NcbiConnectionFactory.SendWordFile(sourceFile.source, sourceFile.name, {
+        //   finish: () => {
+        //     pubsub.publish(`${ON_UPLOAD_PROGRESS}.${context.user}`, {
+        //       uploadConvertFileProgress: {
+        //         file: sourceFile.name,
+        //         percentage: 100,
+        //         status: 'converted',
+        //         total: files.length,
+        //       },
+        //     })
+        //   },
+        // })
 
         const filesModel = [
           {

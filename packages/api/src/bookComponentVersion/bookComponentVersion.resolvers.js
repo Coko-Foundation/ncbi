@@ -55,18 +55,18 @@ const uploadFileVersion = async (_, { file, id }, context) => {
 
   /* Send Stream File to NCBI */
   try {
-    NcbiConnectionFactory.SendWordFile(source.model.source, source.model.name, {
-      finish: () => {
-        pubsub.publish(`${ON_UPLOAD_PROGRESS}.${context.user}`, {
-          uploadConvertFileProgress: {
-            file: source.model.name,
-            percentage: 100,
-            status: 'converted',
-            total: 1,
-          },
-        })
-      },
-    })
+    // NcbiConnectionFactory.SendWordFile(source.model.source, source.model.name, {
+    //   finish: () => {
+    //     pubsub.publish(`${ON_UPLOAD_PROGRESS}.${context.user}`, {
+    //       uploadConvertFileProgress: {
+    //         file: source.model.name,
+    //         percentage: 100,
+    //         status: 'converted',
+    //         total: 1,
+    //       },
+    //     })
+    //   },
+    // })
   } catch (e) {
     pubsub.publish(`${ON_UPLOAD_PROGRESS}.${context.user}`, {
       uploadConvertFileProgress: {
