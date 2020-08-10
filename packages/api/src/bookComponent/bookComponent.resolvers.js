@@ -8,7 +8,7 @@ const {
 
 const {
   StreamService,
-  NcbiConnectionFactory,
+  // NcbiConnectionFactory,
   BookComponentService,
   TeamMemberFactory,
   BookService,
@@ -242,6 +242,14 @@ const uploadConvertFiles = async (_, { files, id: bookId }, context) => {
         //     })
         //   },
         // })
+        pubsub.publish(`${ON_UPLOAD_PROGRESS}.${context.user}`, {
+          uploadConvertFileProgress: {
+            file: sourceFile.name,
+            percentage: 100,
+            status: 'converted',
+            total: files.length,
+          },
+        })
 
         const filesModel = [
           {

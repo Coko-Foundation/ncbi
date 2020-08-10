@@ -10,7 +10,7 @@ const {
 
 const {
   StreamService,
-  NcbiConnectionFactory,
+  // NcbiConnectionFactory,
   FileService,
   BookComponentService,
   DivisionService,
@@ -54,29 +54,38 @@ const uploadFileVersion = async (_, { file, id }, context) => {
   } = await FileService.saveSourceConvertedFile(data)
 
   /* Send Stream File to NCBI */
-  try {
-    // NcbiConnectionFactory.SendWordFile(source.model.source, source.model.name, {
-    //   finish: () => {
-    //     pubsub.publish(`${ON_UPLOAD_PROGRESS}.${context.user}`, {
-    //       uploadConvertFileProgress: {
-    //         file: source.model.name,
-    //         percentage: 100,
-    //         status: 'converted',
-    //         total: 1,
-    //       },
-    //     })
-    //   },
-    // })
-  } catch (e) {
-    pubsub.publish(`${ON_UPLOAD_PROGRESS}.${context.user}`, {
-      uploadConvertFileProgress: {
-        file: source.model.name,
-        percentage: 100,
-        status: 'converted',
-        total: 1,
-      },
-    })
-  }
+  // try {
+  // NcbiConnectionFactory.SendWordFile(source.model.source, source.model.name, {
+  //   finish: () => {
+  //     pubsub.publish(`${ON_UPLOAD_PROGRESS}.${context.user}`, {
+  //       uploadConvertFileProgress: {
+  //         file: source.model.name,
+  //         percentage: 100,
+  //         status: 'converted',
+  //         total: 1,
+  //       },
+  //     })
+  //   },
+  // })
+  // } catch (e) {
+  //   pubsub.publish(`${ON_UPLOAD_PROGRESS}.${context.user}`, {
+  //     uploadConvertFileProgress: {
+  //       file: source.model.name,
+  //       percentage: 100,
+  //       status: 'converted',
+  //       total: 1,
+  //     },
+  //   })
+  // }
+
+  pubsub.publish(`${ON_UPLOAD_PROGRESS}.${context.user}`, {
+    uploadConvertFileProgress: {
+      file: source.model.name,
+      percentage: 100,
+      status: 'converted',
+      total: 1,
+    },
+  })
 
   const bookComponent = await BookComponent.query()
     .findOne({
