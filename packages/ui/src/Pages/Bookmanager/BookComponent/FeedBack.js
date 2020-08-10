@@ -101,10 +101,6 @@ const VerticalContainer = styled.div`
   justify-content: space-between;
   position: relative;
 
-  .mentions {
-    margin: 1em 0;
-  }
-
   .mentions--multiLine .mentions__control {
     font-size: 14pt;
   }
@@ -171,7 +167,7 @@ const ButtonsContainer = styled.div`
   display: flex;
   position: absolute;
   right: 4;
-  bottom: ${props => (props.hasFileUploaded ? '50px' : ' 30px')};
+  bottom: ${props => (props.hasFileUploaded ? '40px' : ' 25px')};
   width: 100%;
   justify-content: space-between;
   align-content: flex-end;
