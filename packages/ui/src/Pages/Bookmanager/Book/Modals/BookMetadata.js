@@ -8,13 +8,12 @@ import styled from 'styled-components'
 import Modal from 'react-modal'
 import { Button } from '@pubsweet/ui'
 import { th, darken } from '@pubsweet/ui-toolkit'
-import { DndProvider } from 'react-dnd'
-import { HTML5Backend } from 'react-dnd-html5-backend'
 import {
   Modal as CreateModal,
   ModalBody,
   ModalFooter,
   ModalHeader,
+  DragAndDrop,
 } from '../../../../components'
 import { FormBookMetadata } from '../Form'
 
@@ -103,11 +102,13 @@ export default ({ book }) => {
             Metadata: <BookTitle>{book.title}</BookTitle>
           </ModalHeader>
           <ModalBody>
-            <FormBookMetadata
-              file={book.file}
-              formikFormRef={modalRef}
-              values={book}
-            />
+            <DragAndDrop>
+              <FormBookMetadata
+                file={book.file}
+                formikFormRef={modalRef}
+                values={book}
+              />
+            </DragAndDrop>
           </ModalBody>
           <ModalFooter>
             <Button

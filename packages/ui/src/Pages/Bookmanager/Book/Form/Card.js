@@ -1,7 +1,10 @@
+/* eslint-disable react/prop-types */
+/* eslint-disable no-param-reassign */
+/* eslint-disable consistent-return */
 import React, { useImperativeHandle, useRef } from 'react'
 import { DragSource, DropTarget } from 'react-dnd'
 import { Field } from 'formik'
-import { TextField as uiTextField, Icon, Button } from '@pubsweet/ui'
+import { TextField as uiTextField, Icon } from '@pubsweet/ui'
 import { th } from '@pubsweet/ui-toolkit'
 
 import styled from 'styled-components'
@@ -72,7 +75,6 @@ const TextFieldComponent = ({ field, form, ...props }) => (
   <TextField {...field} {...props} />
 )
 
-import { ItemTypes } from './itemTypes'
 const style = {
   cursor: 'move',
 }
@@ -80,10 +82,10 @@ const Card = React.forwardRef(
   (
     {
       arrayHelpers,
-      item,
+      // item,
       index,
       name,
-      isDragging,
+      // isDragging,
       connectDragSource,
       connectDropTarget,
     },
@@ -92,7 +94,7 @@ const Card = React.forwardRef(
     const elementRef = useRef(null)
     connectDragSource(elementRef)
     connectDropTarget(elementRef)
-    const opacity = isDragging ? 0 : 1
+    // const opacity = isDragging ? 0 : 1
     useImperativeHandle(ref, () => ({
       getNode: () => elementRef.current,
     }))
@@ -168,7 +170,7 @@ const Card = React.forwardRef(
   },
 )
 export default DropTarget(
-  ItemTypes.CARD,
+  'Card',
   {
     hover(props, monitor, component) {
       if (!component) {
@@ -219,7 +221,7 @@ export default DropTarget(
   }),
 )(
   DragSource(
-    ItemTypes.CARD,
+    'Card',
     {
       beginDrag: props => ({
         id: props.id,

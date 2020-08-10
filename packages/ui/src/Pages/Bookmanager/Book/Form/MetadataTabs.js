@@ -1,30 +1,24 @@
 /* eslint-disable react/prop-types */
 import React from 'react'
 import { Tabs } from '@pubsweet/ui'
-import { DndProvider } from 'react-dnd'
-import { HTML5Backend } from 'react-dnd-html5-backend'
 import AuthorsContainer from './'
 
 const MetadataTabs = ({ errors, values }) => {
   const sections = [
     {
       content: (
-        <AuthorsContainer errors={errors} values={values} type="author" />
+        <AuthorsContainer errors={errors} type="author" values={values} />
       ),
       key: 'Authors',
     },
     {
       content: (
-        <AuthorsContainer errors={errors} values={values} type="editor" />
+        <AuthorsContainer errors={errors} type="editor" values={values} />
       ),
       key: 'Editors',
     },
   ]
-  return (
-    <DndProvider>
-      <Tabs activeKey="Authors" sections={sections} />
-    </DndProvider>
-  )
+  return <Tabs activeKey="Authors" sections={sections} />
 }
 
 export default MetadataTabs

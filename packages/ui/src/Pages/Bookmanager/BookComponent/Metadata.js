@@ -22,8 +22,6 @@ import 'react-datepicker/dist/react-datepicker.css'
 import { th } from '@pubsweet/ui-toolkit'
 import moment from 'moment'
 import styled from 'styled-components'
-import { DndProvider } from 'react-dnd'
-import { HTML5Backend } from 'react-dnd-html5-backend'
 
 import query from '../graphql'
 import { ActionBar, Notification } from '../../../components'
