@@ -171,7 +171,7 @@ const ReplaceUploadFile = ({
             primary
             size="small"
           >
-            Replace file
+            Replace
           </RightButton>
         ) : null}
       </span>
