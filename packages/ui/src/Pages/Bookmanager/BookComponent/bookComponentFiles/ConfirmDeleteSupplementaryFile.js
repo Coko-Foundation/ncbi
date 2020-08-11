@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import React, { useState, useEffect } from 'react'
 import { Button, SelectDropdown, IconButton } from '@pubsweet/ui'
 import Modal from 'react-modal'
 import styled from 'styled-components'
@@ -43,6 +43,14 @@ const ConfirmDeleteSupplementaryFile = ({ versionName, fileDetails }) => {
     { value: 'all', label: 'All Versions', selected: false },
   ]
   const [selectOptions, setSelectedOptions] = useState(options)
+  useEffect(() => {
+    const items = selectOptions.map((el, index) => {
+      index === 0 ? (el.selected = true) : (el.selected = false)
+      return el
+    })
+    setSelectedOptions([...items])
+  }, [modalIsOpen])
+
   return (
     <>
       <DeleteButton

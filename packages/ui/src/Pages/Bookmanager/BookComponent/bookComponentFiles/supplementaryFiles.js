@@ -89,7 +89,7 @@ const ColumnRenameTitle = ({ name, renameFn, bookComponent }) => {
         </>
       ) : (
         <>
-          <StyledButton>{newName}</StyledButton>
+          <StyledButton title={newName}>{newName}</StyledButton>
           <RightButton
             disabled={!!bookComponent.publishedDate}
             onClick={e => openRename(true)}
@@ -157,7 +157,7 @@ const ReplaceUploadFile = ({
               },
               variables: {
                 file: Object.assign({
-                  data: e.currentTarget.files[0],
+                  data: e.currentTarget.files[0], //todo here, upload all files as now is multiple
                   fileSize: e.currentTarget.files[0].size,
                 }),
                 id: cellData,
@@ -221,6 +221,7 @@ const SupplementaryFiles = ({ files = [], bookComponent }) => {
       dataKey: 'name',
       disableSort: true,
       label: 'Filename ',
+      width: 900,
     },
     {
       cellRenderer: () => ({ cellData }) => (
