@@ -116,7 +116,9 @@ const TableContainer = styled.div`
     font-size: 1em;
     color: #bdbdbd;
   }
-
+  .ReactVirtualized__Table__headerColumn {
+    min-height: 27px !important;
+  }
   .ReactVirtualized__Table__row,
   .ReactVirtualized__Table__Grid {
     outline: none;
