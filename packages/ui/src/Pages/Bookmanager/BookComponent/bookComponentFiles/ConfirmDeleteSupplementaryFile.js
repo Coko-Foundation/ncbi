@@ -1,3 +1,5 @@
+/* eslint-disable no-param-reassign */
+/* eslint-disable react/prop-types */
 import React, { useState, useEffect } from 'react'
 import { Button, SelectDropdown, IconButton } from '@pubsweet/ui'
 import Modal from 'react-modal'
@@ -36,16 +38,16 @@ const ConfirmDeleteSupplementaryFile = ({ versionName, fileDetails }) => {
   const [modalIsOpen, setIsOpen] = useState(false)
   const options = [
     {
-      value: versionName,
       label: `Current Version (V${versionName})`,
       selected: true,
+      value: versionName,
     },
-    { value: 'all', label: 'All Versions', selected: false },
+    { label: 'All Versions', selected: false, value: 'all' },
   ]
   const [selectOptions, setSelectedOptions] = useState(options)
   useEffect(() => {
     const items = selectOptions.map((el, index) => {
-      index === 0 ? (el.selected = true) : (el.selected = false)
+      el.selected = index === 0
       return el
     })
     setSelectedOptions([...items])
@@ -54,13 +56,12 @@ const ConfirmDeleteSupplementaryFile = ({ versionName, fileDetails }) => {
   return (
     <>
       <DeleteButton
+        color="red"
         dataTestId="book-comp-delete"
+        icon="trash-2"
         onClick={e => {
           setIsOpen(true)
         }}
-        icon="trash-2"
-        size="small"
-        color="red"
         size={3}
       />
       <StyledModal isOpen={modalIsOpen}>
@@ -68,8 +69,6 @@ const ConfirmDeleteSupplementaryFile = ({ versionName, fileDetails }) => {
           <ModalBody>
             <span> Which file version do you want to delete: </span>
             <SelectDropdown
-              options={selectOptions}
-              value={selectOptions.find(item => item.selected)}
               onChange={item => {
                 const items = selectOptions.map(el => {
                   el.value === item.value
@@ -79,6 +78,8 @@ const ConfirmDeleteSupplementaryFile = ({ versionName, fileDetails }) => {
                 })
                 setSelectedOptions([...items])
               }}
+              options={selectOptions}
+              value={selectOptions.find(item => item.selected)}
             />
           </ModalBody>
           <ModalFooter>

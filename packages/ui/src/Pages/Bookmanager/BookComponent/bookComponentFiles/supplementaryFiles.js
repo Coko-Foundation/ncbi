@@ -13,7 +13,7 @@ import { TableLocalData } from '../../../../components/Datatable'
 import useUploadFile from './../../../../common/useUploadFile'
 import query from '../../graphql'
 import { ConfirmDeleteSupplementaryFile } from './'
-//#region Styled Component
+// #region Styled Component
 
 const StyledTableLocalData = styled(TableLocalData)`
   .ReactVirtualized__Table__rowColumn {
@@ -58,7 +58,7 @@ const RightButton = styled(Button)`
     background: transparent;
   }
 `
-//#endregion
+// #endregion
 
 const ColumnRenameTitle = ({ name, renameFn, bookComponent }) => {
   const [rename, openRename] = useState(false)
@@ -81,8 +81,8 @@ const ColumnRenameTitle = ({ name, renameFn, bookComponent }) => {
               openRename(false)
               renameFn(newName)
             }}
-            size="small"
             primary
+            size="small"
           >
             Save
           </RightButton>
@@ -112,12 +112,7 @@ const ReplaceUploadFile = ({
 }) => {
   const { getInputProps, getRootProps } = useUploadFile()
   const maxfileVersion =
-    Math.max.apply(
-      Math,
-      bookComponent.fileVersions.map(function(o) {
-        return o.versionName
-      }),
-    ) || 1
+    Math.max(...bookComponent.fileVersions.map(o => o.versionName)) || 1
   return (
     <Actions>
       <span
@@ -157,7 +152,7 @@ const ReplaceUploadFile = ({
               },
               variables: {
                 file: Object.assign({
-                  data: e.currentTarget.files[0], //todo here, upload all files as now is multiple
+                  data: e.currentTarget.files[0], // todo here, upload all files as now is multiple
                   fileSize: e.currentTarget.files[0].size,
                 }),
                 id: cellData,
@@ -176,8 +171,8 @@ const ReplaceUploadFile = ({
         ) : null}
       </span>
       <ConfirmDeleteSupplementaryFile
-        versionName={rowData.versionName}
         fileDetails={rowData}
+        versionName={rowData.versionName}
       />
     </Actions>
   )
