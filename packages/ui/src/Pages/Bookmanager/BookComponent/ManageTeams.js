@@ -123,6 +123,7 @@ export default ({ book, values }) => {
                   Remove from team
                 </IconButton>,
               ]}
+              position="fixed"
             />
           </>
         )}
