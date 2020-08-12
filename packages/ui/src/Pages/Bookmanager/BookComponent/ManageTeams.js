@@ -55,9 +55,9 @@ export default ({ values }) => {
                 <Button
                   onClick={async () => {
                     try {
+                      //#region object of teams logic
                       const formData = await modalRef.current.triggerSave()
                       const possibleteams = []
-                      console.log('1', values.bookComponentUsers.results)
                       values.bookComponentUsers.results.forEach(item =>
                         item.possibleTeams
                           ? possibleteams.push(...item.possibleTeams)
@@ -69,7 +69,6 @@ export default ({ values }) => {
                           return grouped[0]
                         },
                       )
-                      // console.log(possibleteams, uniqueTeams)
                       const submitData = []
                       if (formData) {
                         formData.teamMembers.forEach(userTeam => {
@@ -108,7 +107,7 @@ export default ({ values }) => {
                             })
                           }
                         })
-                        // console.log(updatedTeams)
+                        //#endregion
                         await updateBookTeam({
                           refetchQueries: [
                             getOperationName(query.GET_BOOK_COMPONENT),
