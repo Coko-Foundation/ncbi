@@ -66,7 +66,6 @@ export default ({ book, values }) => {
                           return grouped[0]
                         },
                       )
-                      // console.log(possibleteams, uniqueTeams)
                       const submitData = []
                       if (formData) {
                         formData.teamMembers.forEach(userTeam => {
@@ -105,7 +104,7 @@ export default ({ book, values }) => {
                             })
                           }
                         })
-                        // console.log(updatedTeams)
+                        console.log(updatedTeams)
                         await updateBookTeam({
                           refetchQueries: [
                             getOperationName(query.GET_BOOK_COMPONENT),
