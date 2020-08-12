@@ -66,6 +66,7 @@ const bookComponentVersion = `
     sub_title
     date_created
     date_updated
+    section_titles
   }
 `
 
@@ -338,6 +339,7 @@ const UPLOAD_CONVERT_FILE = gql`
             sub_title
             date_created
             date_updated
+            section_titles
           }
         }
         label
