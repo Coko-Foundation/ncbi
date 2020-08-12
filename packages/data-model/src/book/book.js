@@ -207,6 +207,7 @@ class Book extends BaseModel {
             },
             toc: {
               default: {
+                display_headings: 'chapterTitle',
                 order_chapters_by: 'manual',
               },
               properties: {

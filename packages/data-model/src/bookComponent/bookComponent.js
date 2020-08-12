@@ -104,6 +104,7 @@ class BookComponent extends BaseModel {
             date_created: null,
             date_updated: null,
             language: 'en',
+            section_titles: [],
             sub_title: '',
           },
           properties: {
@@ -162,6 +163,10 @@ class BookComponent extends BaseModel {
             language: {
               default: 'en',
               type: ['string', 'en'],
+            },
+            section_titles: {
+              default: [],
+              type: 'array',
             },
             sub_title: {
               type: ['string', 'null'],
