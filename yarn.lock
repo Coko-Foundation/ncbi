@@ -2566,7 +2566,7 @@
   dependencies:
     "@pubsweet/logger" "^0.2.45"
 
-"@pubsweet/ui-toolkit@^2.2.15", "@pubsweet/ui-toolkit@^2.2.21":
+"@pubsweet/ui-toolkit@^2.2.15":
   version "2.2.21"
   resolved "https://registry.yarnpkg.com/@pubsweet/ui-toolkit/-/ui-toolkit-2.2.21.tgz#daa774846797ee236b8689ef76223518e3814c33"
   dependencies:
@@ -2582,25 +2582,13 @@
     lodash "^4.17.4"
     styled-components "^4.1.1"
 
-"@pubsweet/ui@^12.1.1":
-  version "12.3.3"
-  resolved "https://registry.yarnpkg.com/@pubsweet/ui/-/ui-12.3.3.tgz#e085902c7e820bd63d865981435b66535dfd423d"
+"@pubsweet/ui-toolkit@^2.3.2":
+  version "2.3.2"
+  resolved "https://registry.yarnpkg.com/@pubsweet/ui-toolkit/-/ui-toolkit-2.3.2.tgz#44b9b97b399027ef90bf0c30768475284f437fb4"
+  integrity sha512-VJ9zZI1uDOCicmuJV7uv98kK0J5hGpJKIeXpOSrgPgFw3dDFRjuuLa4W8L5aFa+FG42ZDZEj2CaOnfuZyB4HGA==
   dependencies:
-    "@pubsweet/ui-toolkit" "^2.2.21"
-    enzyme "^3.7.0"
-    enzyme-adapter-react-16 "^1.12.1"
-    formik "^1.4.2"
-    invariant "^2.2.3"
+    color "^3.0.0"
     lodash "^4.17.4"
-    moment "^2.22.1"
-    prop-types "^15.5.10"
-    react "^16.9.0"
-    react-dom "^16.9.0"
-    react-feather "^1.0.8"
-    react-router-dom "^5.0.0"
-    react-tag-autocomplete "^5.5.0"
-    react-uid "^2.2.0"
-    recompose "^0.30.0"
     styled-components "^4.1.1"
 
 "@pubsweet/ui@^12.3.2":
@@ -2619,6 +2607,29 @@
     react-dom "^16.9.0"
     react-feather "^1.0.8"
     react-router-dom "^5.0.0"
+    react-tag-autocomplete "^5.5.0"
+    react-uid "^2.2.0"
+    recompose "^0.30.0"
+    styled-components "^4.1.1"
+
+"@pubsweet/ui@^12.6.0":
+  version "12.6.0"
+  resolved "https://registry.yarnpkg.com/@pubsweet/ui/-/ui-12.6.0.tgz#52f304b3ac4824fe48a310177769549d019e270c"
+  integrity sha512-QYng7wVCB1ZoJ2AGVvNvf/BizgzEA60cgJXeeUiRykk0AQFqdpF+V/Skh7A8nwdl21knz6Xgoa84BbDQhNBSWQ==
+  dependencies:
+    "@pubsweet/ui-toolkit" "^2.3.2"
+    enzyme "^3.7.0"
+    enzyme-adapter-react-16 "^1.12.1"
+    formik "^1.4.2"
+    invariant "^2.2.3"
+    lodash "^4.17.4"
+    moment "^2.22.1"
+    prop-types "^15.5.10"
+    react "^16.9.0"
+    react-dom "^16.9.0"
+    react-feather "^1.0.8"
+    react-router-dom "^5.0.0"
+    react-select "^3.0.8"
     react-tag-autocomplete "^5.5.0"
     react-uid "^2.2.0"
     recompose "^0.30.0"
