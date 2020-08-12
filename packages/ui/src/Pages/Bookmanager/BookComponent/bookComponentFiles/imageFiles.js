@@ -1,5 +1,6 @@
 /* eslint-disable react/prop-types */
 import React, { useState, useEffect } from 'react'
+import { map } from 'lodash'
 import { Button } from '@pubsweet/ui'
 import { th } from '@pubsweet/ui-toolkit'
 import moment from 'moment'
@@ -58,6 +59,12 @@ const ImageFiles = ({ files = [] }) => {
       label: 'Filename ',
     },
     {
+      cellRenderer: () => ({ cellData }) => <>V{cellData}</>,
+      dataKey: 'versionName',
+      disableSort: true,
+      label: 'File Version',
+    },
+    {
       cellRenderer: () => ({ cellData }) => cellData.replace('image/', ''),
       dataKey: 'mimeType',
       disableSort: true,
@@ -78,18 +85,31 @@ const ImageFiles = ({ files = [] }) => {
       disableSort: true,
       label: 'Uploaded ',
     },
-    {
-      cellRenderer: () => ({ cellData }) => <>V{cellData}</>,
-      dataKey: 'versionName',
-      disableSort: true,
-      label: 'File Version',
-    },
   ]
+
+  const groupByName = {}
+
+  image.files.forEach(file => {
+    if (groupByName[file.name]) {
+      groupByName[file.name].push(file)
+    } else {
+      groupByName[file.name] = [file]
+    }
+  })
+
+  let dataTable = []
+  map(groupByName, grouped => {
+    grouped.sort((a, b) =>
+      Number(a.versionName) < Number(b.versionName) ? 1 : -1,
+    )
+    dataTable = dataTable.concat(grouped)
+  })
+
   return (
     <>
       <StyledTableLocalData
         columns={columns}
-        dataTable={image.files || []}
+        dataTable={dataTable}
         headerHeight="50"
         highlightFirstRow
         key="book-component-files"

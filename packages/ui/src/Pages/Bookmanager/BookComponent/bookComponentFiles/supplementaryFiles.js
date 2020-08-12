@@ -1,19 +1,29 @@
+/* eslint-disable no-nested-ternary */
 /* eslint-disable no-debugger */
 /* eslint-disable react/prop-types */
 import React, { useEffect, useState } from 'react'
+import LoadingOverlay from 'react-loading-overlay'
 
 import { useMutation } from '@apollo/react-hooks'
-import { groupBy, cloneDeep } from 'lodash'
-import { Button, IconButton, TextField as uiTextField } from '@pubsweet/ui'
+import { groupBy, cloneDeep, map } from 'lodash'
+import { Button, TextField as uiTextField } from '@pubsweet/ui'
 import { th } from '@pubsweet/ui-toolkit'
 import moment from 'moment'
-import Modal from 'react-modal'
+
 import styled from 'styled-components'
 import { TableLocalData } from '../../../../components/Datatable'
 import useUploadFile from './../../../../common/useUploadFile'
 import query from '../../graphql'
 import { ConfirmDeleteSupplementaryFile } from './'
-// #region Styled Component
+
+const StyledLoader = styled(LoadingOverlay)`
+  .MyLoader_overlay {
+    background: rgba(0, 0, 0, 0.2);
+  }
+  &.MyLoader_wrapper--active {
+    overflow: hidden;
+  }
+`
 
 const StyledTableLocalData = styled(TableLocalData)`
   .ReactVirtualized__Table__rowColumn {
@@ -58,7 +68,6 @@ const RightButton = styled(Button)`
     background: transparent;
   }
 `
-// #endregion
 
 const ColumnRenameTitle = ({ name, renameFn, bookComponent }) => {
   const [rename, openRename] = useState(false)
@@ -111,8 +120,13 @@ const ReplaceUploadFile = ({
   uploadReplaceSupplementary,
 }) => {
   const { getInputProps, getRootProps } = useUploadFile()
+  const { parentId } = rowData
   const maxfileVersion =
-    Math.max(...bookComponent.fileVersions.map(o => o.versionName)) || 1
+    Math.max(
+      ...bookComponent.supplementaryFiles.map(o =>
+        parentId === o.parentId ? Number(o.versionName) : 0,
+      ),
+    ) || 1
   return (
     <Actions>
       <span
@@ -183,6 +197,7 @@ const SupplementaryFiles = ({ files = [], bookComponent }) => {
   const [supplementary, setSupplementaryFiles] = useState({
     files: [],
     more: false,
+    uploading: false,
   })
   const [uploadSupplementaryFiles] = useMutation(
     query.UPLOAD_SUPPLEMENTARY_FILE,
@@ -219,6 +234,13 @@ const SupplementaryFiles = ({ files = [], bookComponent }) => {
       width: 900,
     },
     {
+      cellRenderer: () => ({ cellData }) => <Center>V{cellData}</Center>,
+      dataKey: 'versionName',
+      disableSort: true,
+      label: 'File Version',
+      width: 200,
+    },
+    {
       cellRenderer: () => ({ cellData }) => (
         <>
           {' '}
@@ -235,13 +257,6 @@ const SupplementaryFiles = ({ files = [], bookComponent }) => {
       width: 450,
     },
     {
-      cellRenderer: () => ({ cellData }) => <Center>V{cellData}</Center>,
-      dataKey: 'versionName',
-      disableSort: true,
-      label: 'File Version',
-      width: 200,
-    },
-    {
       cellRenderer: () => ({ cellData, rowData }) => (
         <ReplaceUploadFile
           bookComponent={bookComponent}
@@ -256,7 +271,24 @@ const SupplementaryFiles = ({ files = [], bookComponent }) => {
     },
   ]
 
-  let dataTable = supplementary.files
+  const groupByParentId = {}
+
+  supplementary.files.forEach(file => {
+    if (groupByParentId[file.parentId]) {
+      groupByParentId[file.parentId].push(file)
+    } else {
+      groupByParentId[file.parentId] = [file]
+    }
+  })
+
+  let dataTable = []
+  map(groupByParentId, grouped => {
+    grouped.sort((a, b) =>
+      Number(a.versionName) < Number(b.versionName) ? 1 : -1,
+    )
+    dataTable = dataTable.concat(grouped)
+  })
+
   if (!supplementary.more) {
     dataTable = Object.entries(
       groupBy(supplementary.files, item => item.parentId),
@@ -281,35 +313,42 @@ const SupplementaryFiles = ({ files = [], bookComponent }) => {
           {...getInputProps({
             multiple: true,
             onChange: e => {
-              uploadSupplementaryFiles({
-                update: (store, { data: { uploadSupplementaryFile } }) => {
-                  const data = cloneDeep(
-                    store.readQuery({
-                      query: query.GET_BOOK_COMPONENT,
-                      variables: {
-                        id: bookComponent.bookComponentVersionId,
-                      },
-                    }),
-                  )
-                  data.getBookComponent.supplementaryFiles.push(
-                    uploadSupplementaryFile,
-                  )
+              setSupplementaryFiles({ ...supplementary, loading: true })
+              Promise.all(
+                map(e.currentTarget.files, file =>
+                  uploadSupplementaryFiles({
+                    update: (store, { data: { uploadSupplementaryFile } }) => {
+                      const data = cloneDeep(
+                        store.readQuery({
+                          query: query.GET_BOOK_COMPONENT,
+                          variables: {
+                            id: bookComponent.bookComponentVersionId,
+                          },
+                        }),
+                      )
+                      data.getBookComponent.supplementaryFiles.push(
+                        uploadSupplementaryFile,
+                      )
 
-                  store.writeQuery({
-                    data,
-                    query: query.GET_BOOK_COMPONENT,
-                    variables: {
-                      id: bookComponent.bookComponentVersionId,
+                      store.writeQuery({
+                        data,
+                        query: query.GET_BOOK_COMPONENT,
+                        variables: {
+                          id: bookComponent.bookComponentVersionId,
+                        },
+                      })
                     },
-                  })
-                },
-                variables: {
-                  file: Object.assign({
-                    data: e.currentTarget.files[0],
-                    fileSize: e.currentTarget.files[0].size,
+                    variables: {
+                      file: Object.assign({
+                        data: file,
+                        fileSize: file.size,
+                      }),
+                      id: bookComponent.id,
+                    },
                   }),
-                  id: bookComponent.id,
-                },
+                ),
+              ).then(() => {
+                setSupplementaryFiles({ ...supplementary, loading: false })
               })
             },
           })}
@@ -322,15 +361,22 @@ const SupplementaryFiles = ({ files = [], bookComponent }) => {
           Upload files
         </RightButton>
       </span>
-      <StyledTableLocalData
-        columns={columns}
-        dataTable={dataTable}
-        headerHeight="50"
-        highlightFirstRow
-        key="book-component-files"
-        noDataMessage="No files available"
-        rowHeight="45"
-      />
+      <StyledLoader
+        active={supplementary.loading}
+        classNamePrefix="MyLoader_"
+        spinner
+        text="Loading your content..."
+      >
+        <StyledTableLocalData
+          columns={columns}
+          dataTable={dataTable}
+          headerHeight="50"
+          highlightFirstRow
+          key="book-component-files"
+          noDataMessage="No files available"
+          rowHeight="45"
+        />
+      </StyledLoader>
       {!supplementary.more ? (
         <RightButton
           onClick={() => {

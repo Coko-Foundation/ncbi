@@ -71,9 +71,8 @@ const ConfirmDeleteSupplementaryFile = ({ versionName, fileDetails }) => {
             <SelectDropdown
               onChange={item => {
                 const items = selectOptions.map(el => {
-                  el.value === item.value
-                    ? (el.selected = true)
-                    : (el.selected = false)
+                  el.selected = el.value === item.value
+
                   return el
                 })
                 setSelectedOptions([...items])
