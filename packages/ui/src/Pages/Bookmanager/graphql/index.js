@@ -95,6 +95,7 @@ const bookComponent = `
     sub_title
     date_created
     date_updated
+    section_titles
   }
 `
 
@@ -137,6 +138,7 @@ const GET_BOOK_USERS = gql`
             sub_title
             date_created
             date_updated
+            section_titles
           }
         }
         label
