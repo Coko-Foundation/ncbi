@@ -14,6 +14,7 @@ import OrganisationUsersInput from './OrganisationUsersInput'
 import RolesInput from './RolesInput'
 import UsersTable from './UsersTable'
 
+//#region styled components
 const Wraper = styled.div`
   display: flex;
   padding: ${th('gridUnit')};
@@ -47,6 +48,7 @@ const ButtonAddMember = styled(Button)`
     background: transparent;
   }
 `
+//#endregion
 
 const refactorTeams = teamsArray => {
   const newArray = []
@@ -120,7 +122,8 @@ const Basic = ({
   }))
   let groupTeamsByUsers = []
   values.teamMembers.forEach(item => {
-    const userTeams = item.teams.length ? refactorTeams(item.teams) : []
+    const userTeams =
+      item.teams && item.teams.length ? refactorTeams(item.teams) : []
 
     const possibleTeams = values.possibleTeams.filter(
       element => element.userId === item.id,

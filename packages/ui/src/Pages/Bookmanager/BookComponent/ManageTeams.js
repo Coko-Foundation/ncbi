@@ -19,7 +19,7 @@ import query from '../graphql'
 Modal.setAppElement('#root')
 Modal.defaultStyles.overlay.backgroundColor = 'rgba(0,0,0,0.8)'
 
-export default ({ book, values }) => {
+export default ({ values }) => {
   location.hash = 'teams'
   const modalRef = useRef(null)
   const [updateBookTeam] = useMutation(query.UPDATE_BOOK_TEAM)
@@ -57,8 +57,11 @@ export default ({ book, values }) => {
                     try {
                       const formData = await modalRef.current.triggerSave()
                       const possibleteams = []
+                      console.log('1', values.bookComponentUsers.results)
                       values.bookComponentUsers.results.forEach(item =>
-                        possibleteams.push(...item.possibleTeams),
+                        item.possibleTeams
+                          ? possibleteams.push(...item.possibleTeams)
+                          : null,
                       )
                       const uniqueTeams = map(
                         groupBy(possibleteams, item => item.value),
@@ -121,6 +124,7 @@ export default ({ book, values }) => {
                         })
                       }
                     } catch (e) {
+                      console.log(e)
                       Notification({
                         title: 'Error',
                         message: 'User teams could not be saved ',
