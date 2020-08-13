@@ -173,7 +173,9 @@ export default ({ book }) => {
                         updateBookTeam({
                           refetchQueries: [
                             getOperationName(query.GET_BOOK_TEAMS),
+                            getOperationName(query.GET_BOOK_COMPONENT),
                           ],
+                          awaitRefetchQueries: true,
                           variables: {
                             input: updatedTeams,
                           },
