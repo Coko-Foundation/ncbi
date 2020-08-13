@@ -59,6 +59,10 @@ class BookService {
             )
             bookComponent.latestBookComponentVersion = await bcService.latestBookComponentVersion()
             bookComponent.divisionId = division.id
+
+            bookComponent = await bookComponent
+              .getBookComponentVersions()
+              .orderByRaw('file_versions.version_name::int desc')
             return bookComponent
           }),
         )

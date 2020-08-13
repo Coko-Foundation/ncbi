@@ -329,6 +329,9 @@ const UPLOAD_CONVERT_FILE = gql`
           divisionId
           versionName
           status
+          fileVersions {
+            ${bookComponentVersion}
+          }
           metadata {
             author {
               ${editorAuthor}
