@@ -31,6 +31,13 @@ const SourceConvertedFiles = ({ files = [] }) => {
       label: 'Source ',
     },
     {
+      cellRenderer: () => ({ cellData }) => <>V{cellData}</>,
+      dataKey: 'versionName',
+      disableSort: true,
+      label: 'File Version',
+      width: 350,
+    },
+    {
       cellRenderer: () => ({ cellData, rowData }) => (
         <StyledButton>{cellData?.name}</StyledButton>
       ),
@@ -38,29 +45,7 @@ const SourceConvertedFiles = ({ files = [] }) => {
       disableSort: true,
       label: 'Converted ',
     },
-    {
-      cellRenderer: () => ({ cellData }) => (
-        <>
-          {' '}
-          {moment
-            .utc(cellData)
-            .utcOffset(moment().utcOffset())
-            .format('L LT')}{' '}
-          by Admin
-        </>
-      ),
-      dataKey: 'created',
-      disableSort: true,
-      label: 'Uploaded ',
-    },
 
-    {
-      cellRenderer: () => ({ cellData }) => <>V{cellData}</>,
-      dataKey: 'versionName',
-      disableSort: true,
-      label: 'File Version',
-      width: 350,
-    },
     {
       cellRenderer: () => ({ cellData }) => (
         <>{s(`bookComponent.status.${cellData}`)}</>
@@ -69,6 +54,22 @@ const SourceConvertedFiles = ({ files = [] }) => {
       disableSort: true,
       label: 'Status',
       width: 450,
+    },
+    {
+      cellRenderer: () => ({ cellData }) => (
+        <>
+          {moment
+            .utc(cellData)
+            .utcOffset(moment().utcOffset())
+            .format('L LT')}{' '}
+          by Admin
+        </>
+      ),
+      dataKey: 'created',
+      width: 550,
+
+      disableSort: true,
+      label: 'Uploaded ',
     },
   ]
   return (
