@@ -57,6 +57,7 @@ input MetadataBookComponentInput {
   sub_title: String
   date_created: DateTime
   date_updated: DateTime
+  section_titles: [String]
 }
 
 input UploadConvertFiles {
@@ -98,6 +99,7 @@ extend type Query {
 
 extend type Mutation {
   uploadConvertFiles(files: [UploadConvertFiles!], id: ID!): Book!
+  deleteSupplementaryFile(versionName: String, parentId: ID!): String
   uploadSupplementaryFile(file: UploadVersionFile, id: ID!): BookComponentFile
   uploadReplaceSupplementaryFile(
     file: UploadVersionFile

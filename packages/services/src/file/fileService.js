@@ -45,7 +45,9 @@ class FileService {
     const fileServiceSource = new FileService({
       category: 'supplementary',
       fileSize: data.fileSize,
-      mimeType: (await FileType.fromBuffer(data.source)).mime,
+      mimeType: (
+        (await FileType.fromBuffer(data.source)) || { mime: 'text/plain' }
+      ).mime,
       name: data.filename,
       source: data.source,
     })

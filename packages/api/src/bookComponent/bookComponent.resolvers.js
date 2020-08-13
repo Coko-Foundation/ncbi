@@ -1,6 +1,7 @@
 /* eslint-disable no-return-await */
 /* eslint-disable no-param-reassign */
 const uuid = require('uuid')
+const { map, groupBy, omit, flatten } = require('lodash')
 const {
   getPubsub,
   asyncIterators,
@@ -21,7 +22,7 @@ const { model: Book } = require('ncbi-data-model/src/book')
 
 const { model: Division } = require('ncbi-data-model/src/division')
 const BookComponentFile = require('ncbi-data-model/src/bookComponentFile/bookComponentFile')
-const { map, groupBy, omit, flatten } = require('lodash')
+const File = require('ncbi-data-model/src/file/file')
 
 const { ON_UPLOAD_PROGRESS } = asyncIterators
 
@@ -113,6 +114,23 @@ const uploadReplaceSupplementaryFile = async (_, { file, id }, context) => {
     updated: supplementaryFile.updated,
     versionName: newBookComponentFile.versionName,
   }
+}
+
+const deleteSupplementaryFile = async (_, { versionName, parentId }) => {
+  const deletedBookComponentFile = await BookComponentFile.query()
+    .skipUndefined()
+    .delete()
+    .where({
+      parentId,
+      versionName,
+    })
+    .returning('*')
+
+  Promise.all(
+    deletedBookComponentFile.map(
+      async deleted => await File.query().deleteById(deleted.fileId),
+    ),
+  )
 }
 
 const uploadSupplementaryFile = async (_, { file, id }, context) => {
@@ -572,6 +590,7 @@ module.exports = {
   },
   Mutation: {
     createNewPublishedVersion,
+    deleteSupplementaryFile,
     publishBookComponents,
     renameSupplementaryFile,
     updateBookComponent,
