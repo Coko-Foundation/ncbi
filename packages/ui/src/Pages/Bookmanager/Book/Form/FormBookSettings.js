@@ -285,10 +285,10 @@ const Basic = ({
                 name="settings.toc.display_headings"
                 options={[
                   { label: 'Chapter title only', value: 'chapterTitle' },
-                  // {
-                  //   label: 'Chapter title and main section headings',
-                  //   value: 'chapterTitleMainSections',
-                  // },
+                  {
+                    label: 'Chapter title and main section headings',
+                    value: 'chapterTitleMainSections',
+                  },
                 ]}
                 readonly={editMode}
               />

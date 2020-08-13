@@ -118,7 +118,7 @@ export default ({ book, divisions }) => {
     author = false,
     date_created = null,
     date_updated = null,
-    display_headings = false,
+    display_headings = 'chapterTitle',
     // group_chapters_in_parts,
     // order_chapters_by,
     // order_parts_by,
@@ -159,14 +159,15 @@ export default ({ book, divisions }) => {
                 bookComponents.map(item => ({
                   key: item.id,
                   label: (item.title || '').replace(/<[^>]+>/g, ''),
-                  nodes: display_headings
-                    ? (item.metadata.section_titles || []).map(
-                        (title, index) => ({
-                          key: index,
-                          label: (title || '').replace(/<[^>]+>/g, ''),
-                        }),
-                      )
-                    : [],
+                  nodes:
+                    display_headings === 'chapterTitleMainSections'
+                      ? (item.metadata.section_titles || []).map(
+                          (title, index) => ({
+                            key: index,
+                            label: (title || '').replace(/<[^>]+>/g, ''),
+                          }),
+                        )
+                      : [],
                   ...item,
                 }))
               }
