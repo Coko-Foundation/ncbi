@@ -99,6 +99,7 @@ extend type Query {
 
 extend type Mutation {
   uploadConvertFiles(files: [UploadConvertFiles!], id: ID!): Book!
+  deleteSupplementaryFile(versionName: String, parentId: ID!): String
   uploadSupplementaryFile(file: UploadVersionFile, id: ID!): BookComponentFile
   uploadReplaceSupplementaryFile(
     file: UploadVersionFile

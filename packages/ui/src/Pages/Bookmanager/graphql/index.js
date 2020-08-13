@@ -488,6 +488,12 @@ mutation($file: UploadVersionFile, $id: ID!) {
 }
 `
 
+const DELETE_SUPPLEMENTARY_FILE = gql`
+  mutation deleteSupplementaryFile($versionName: String, $parentId: ID!) {
+    deleteSupplementaryFile(versionName: $versionName, parentId: $parentId)
+  }
+`
+
 const RENAME_SUPPLEMENTARY_FILE = gql`
   mutation($name: String!, $id: ID!) {
     renameSupplementaryFile(name: $name, id: $id)
@@ -536,6 +542,7 @@ export default {
   UPLOAD_FILE_VERSION,
   UPLOAD_SUPPLEMENTARY_FILE,
   UPLOAD_REPLACE_SUPPLEMENTARY_FILE,
+  DELETE_SUPPLEMENTARY_FILE,
   BOOK_COMPONENT_PUBLISH,
   RENAME_SUPPLEMENTARY_FILE,
   NEW_BOOK_COMPONENT_VERSION,

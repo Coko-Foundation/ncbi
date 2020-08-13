@@ -1,11 +1,14 @@
 /* eslint-disable no-param-reassign */
 /* eslint-disable react/prop-types */
 import React, { useState, useEffect } from 'react'
+import { getOperationName } from 'apollo-utilities'
+import { useMutation } from '@apollo/react-hooks'
 import { Button, SelectDropdown, IconButton } from '@pubsweet/ui'
 import Modal from 'react-modal'
 import styled from 'styled-components'
 // import { th } from '@pubsweet/ui-toolkit'
 import { Modal as CreateModal, ModalFooter } from '../../../../components'
+import query from '../../graphql'
 
 Modal.setAppElement('#root')
 Modal.defaultStyles.overlay.backgroundColor = 'rgba(0,0,0,0.8)'
@@ -36,13 +39,15 @@ const DeleteButton = styled(IconButton)`
 
 const ConfirmDeleteSupplementaryFile = ({ versionName, fileDetails }) => {
   const [modalIsOpen, setIsOpen] = useState(false)
+
+  const [deleteSupplementaryFile] = useMutation(query.DELETE_SUPPLEMENTARY_FILE)
   const options = [
     {
       label: `Current Version (V${versionName})`,
       selected: true,
       value: versionName,
     },
-    { label: 'All Versions', selected: false, value: 'all' },
+    { label: 'All Versions', selected: false, value: null },
   ]
   const [selectOptions, setSelectedOptions] = useState(options)
   useEffect(() => {
@@ -86,6 +91,16 @@ const ConfirmDeleteSupplementaryFile = ({ versionName, fileDetails }) => {
               data-test-id="confirm"
               onClick={async () => {
                 setIsOpen(false)
+                deleteSupplementaryFile({
+                  refetchQueries: [
+                    getOperationName(query.GET_BOOK_USERS),
+                    getOperationName(query.GET_BOOK_COMPONENT),
+                  ],
+                  variables: {
+                    parentId: fileDetails.parentId,
+                    versionName: selectOptions.value,
+                  },
+                })
                 // todo logic of delete backend
               }}
               primary
