@@ -147,7 +147,7 @@ export default ({ editMode, rowData, setRowData, teams, organizationName }) => {
             >
               {s('form.save')}
             </Button>
-            <OutlinedButton primary onClick={() => closeModal()}>
+            <OutlinedButton onClick={() => closeModal()} primary>
               {s('form.cancel')}
             </OutlinedButton>
           </ModalFooter>

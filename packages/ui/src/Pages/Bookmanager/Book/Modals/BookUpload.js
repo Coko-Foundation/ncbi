@@ -11,7 +11,7 @@ import styled from 'styled-components'
 import Modal from 'react-modal'
 import { ErrorText, Button, Icon, Link } from '@pubsweet/ui'
 import { th } from '@pubsweet/ui-toolkit'
-import ConstantsContext from './../../../../../../client/app/constantsContext'
+import ConstantsContext from '../../../../../../client/app/constantsContext'
 import useUploadFile from './../../../../common/useUploadFile'
 import {
   Modal as CreateModal,

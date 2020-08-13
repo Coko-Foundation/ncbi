@@ -85,11 +85,11 @@ const EditOrganisationPage = props => {
           </div>,
           <div>
             <Button
+              data-test-id="cancel-edit-organisation"
               onClick={() => {
                 refetch()
               }}
               size="small"
-              data-test-id="cancel-edit-organisation"
             >
               {s('form.cancel')}
             </Button>

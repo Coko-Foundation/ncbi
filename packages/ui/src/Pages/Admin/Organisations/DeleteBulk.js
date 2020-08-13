@@ -32,11 +32,11 @@ export default ({ selectedRows, setSelectedRows }) => {
     <div>
       <ActionIcon
         color="#fff"
+        data-test-id="bulk-delete-organisations"
         icon="trash"
         onClick={e => {
           setIsOpen(true)
         }}
-        data-test-id="bulk-delete-organisations"
         primary
       >
         trash
