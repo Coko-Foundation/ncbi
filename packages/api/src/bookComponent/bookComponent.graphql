@@ -57,6 +57,7 @@ input MetadataBookComponentInput {
   sub_title: String
   date_created: DateTime
   date_updated: DateTime
+  section_titles: [String]
 }
 
 input UploadConvertFiles {
