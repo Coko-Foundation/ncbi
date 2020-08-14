@@ -8,6 +8,7 @@ import { TextField as uiTextField, Icon } from '@pubsweet/ui'
 import { th } from '@pubsweet/ui-toolkit'
 
 import styled from 'styled-components'
+
 const DeleteIcon = styled(Icon)`
   background: #b80d40;
   border-radius: 8px;
@@ -102,6 +103,7 @@ const Card = React.forwardRef(
     return (
       <div ref={elementRef} style={{ ...style }}>
         <FlexRow>
+          <RowItemCounter>{index + 1}</RowItemCounter>
           <RowItem>
             <UiTableField name={`${name}[${index}].id`} type="hidden" />
 
