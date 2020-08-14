@@ -306,7 +306,10 @@ const uploadConvertFiles = async (_, { files, id: bookId }, context) => {
                 date_created: await parsedData.metadata.date_created,
                 date_updated: await parsedData.metadata.date_updated,
                 filename: sourceFile.name,
-                section_titles: parsedData.body.section.map(sec => sec.title),
+                section_titles: (
+                  (parsedData.body || parsedData.namedBookPartBody || {})
+                    .section || []
+                ).map(sec => sec.title),
               },
               title: parsedData.metadata.title,
             },

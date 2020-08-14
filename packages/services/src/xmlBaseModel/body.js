@@ -13,6 +13,12 @@ class Body extends XmlBase {
 
   schema() {
     return {
+      content: {
+        path: {
+          location: `*`,
+          type: 'xmlObject',
+        },
+      },
       section: {
         path: {
           location: `sec`,
