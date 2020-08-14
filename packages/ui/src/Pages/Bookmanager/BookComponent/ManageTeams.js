@@ -8,9 +8,9 @@ import React, { useRef } from 'react'
 import { groupBy, map } from 'lodash'
 import { useMutation } from '@apollo/react-hooks'
 import { getOperationName } from 'apollo-utilities'
-// import styled from 'styled-components'
+import styled from 'styled-components'
 import Modal from 'react-modal'
-import { Button, IconButton } from '@pubsweet/ui'
+import { Button, IconButton as uiIconButton } from '@pubsweet/ui'
 import { TableWithToolbar, ActionBar, Notification } from '../../../components'
 import FormBookComponentTeam from './teams/FormBookComponentTeam'
 
@@ -18,6 +18,12 @@ import query from '../graphql'
 
 Modal.setAppElement('#root')
 Modal.defaultStyles.overlay.backgroundColor = 'rgba(0,0,0,0.8)'
+const IconButton = styled(uiIconButton)`
+  padding-right: 8px;
+  svg {
+    max-width: 20px;
+  }
+`
 
 export default ({ values }) => {
   location.hash = 'teams'
@@ -132,6 +138,7 @@ export default ({ values }) => {
                     }
                   }}
                   primary
+                  size="small"
                 >
                   Save
                 </Button>,
@@ -152,6 +159,7 @@ export default ({ values }) => {
                     }
                   }}
                   primary
+                  size="small"
                 >
                   Remove from team
                 </IconButton>,
