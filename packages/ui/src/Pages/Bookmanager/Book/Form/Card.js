@@ -8,7 +8,7 @@ import { TextField as uiTextField, Icon } from '@pubsweet/ui'
 import { th } from '@pubsweet/ui-toolkit'
 
 import styled from 'styled-components'
-// #region styled component
+
 const DeleteIcon = styled(Icon)`
   background: #b80d40;
   border-radius: 8px;
