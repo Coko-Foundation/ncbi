@@ -126,6 +126,7 @@ const Preview = ({ book, values }) => {
               })
             }}
             primary
+            size="small"
           >
             Ready to publish
           </Button>,

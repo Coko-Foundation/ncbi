@@ -8,7 +8,7 @@
 import React, { useEffect, useState } from 'react'
 import styled from 'styled-components'
 import { useQuery, useMutation, useApolloClient } from '@apollo/react-hooks'
-import { Accordion, Checkbox, IconButton } from '@pubsweet/ui'
+import { Accordion, Checkbox, IconButton as uiIconButton } from '@pubsweet/ui'
 
 import { th, lighten } from '@pubsweet/ui-toolkit'
 import { cloneDeep } from 'lodash'
@@ -80,6 +80,12 @@ const Row = styled.div`
   }
   /* margin-left: 10px; */
   height: ${props => props.height || '40px'};
+`
+const IconButton = styled(uiIconButton)`
+  padding-right: 8px;
+  svg {
+    max-width: 20px;
+  }
 `
 
 const arrayMove = (arr, oldIndex, newIndex) => {
@@ -380,6 +386,7 @@ const BookManagerPage = ({
               })
             }}
             primary
+            size="small"
           >
             Ready to publish
           </IconButton>,
