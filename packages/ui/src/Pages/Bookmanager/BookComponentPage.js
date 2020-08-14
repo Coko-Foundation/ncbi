@@ -186,6 +186,7 @@ const BookComponentPage = props => {
     variables: { id: bookComponentId },
   })
   const bookCompId = bookComponent && bookComponent.getBookComponent.id
+
   const setPageMenu = useMenu()
   const bookurl = `/bookmanager/${bookId}`
 
