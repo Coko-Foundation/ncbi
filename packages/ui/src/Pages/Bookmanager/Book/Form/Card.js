@@ -8,7 +8,6 @@ import { TextField as uiTextField, Icon } from '@pubsweet/ui'
 import { th } from '@pubsweet/ui-toolkit'
 
 import styled from 'styled-components'
-// #region styled component
 const DeleteIcon = styled(Icon)`
   background: #b80d40;
   border-radius: 8px;
@@ -29,7 +28,7 @@ const RowItemCounter = styled.div`
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  width: 2%;
+  width: 1%;
   height: 36px;
   align-items: center;
 `
@@ -70,7 +69,6 @@ const TextField = styled(uiTextField)`
   margin-bottom: 0 !important;
   width: 100%;
 `
-// #endregion
 
 const TextFieldComponent = ({ field, form, ...props }) => (
   <TextField {...field} {...props} />
@@ -101,14 +99,8 @@ const Card = React.forwardRef(
     }))
 
     return (
-      <div>
+      <div ref={elementRef} style={{ ...style }}>
         <FlexRow>
-          <RowItemCounter style={{ ...style }} ref={elementRef}>
-            <Icon size="2" color="#686868">
-              move
-            </Icon>
-            {index + 1}
-          </RowItemCounter>
           <RowItem>
             <UiTableField name={`${name}[${index}].id`} type="hidden" />
 
