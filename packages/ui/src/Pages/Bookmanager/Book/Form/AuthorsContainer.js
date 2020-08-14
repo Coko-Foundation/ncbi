@@ -37,7 +37,7 @@ const RowItemCounter = styled.div`
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  width: 1%;
+  width: 2%;
   height: 36px;
   align-items: center;
 `
