@@ -11,10 +11,10 @@ const {
   StreamService,
   NcbiConnectionFactory,
   BookComponentService,
-  TeamMemberFactory,
   BookService,
   FileService,
   DivisionService,
+  TeamUserService,
 } = require('ncbi-data-services')
 
 const { model: BookComponent } = require('ncbi-data-model/src/bookComponent')
@@ -42,9 +42,20 @@ const getBookComponent = async (_, { id }, ctx) => {
 
   const bookTeams = await bookService.getTeams()
 
-  const bookUsers = await TeamMemberFactory.getBookTeamUsers(
-    bookComponent.bookId,
+  const teamUser = new TeamUserService(
+    {
+      object_id: bookComponent.bookId,
+      object_type: 'book',
+    },
+    { take: 10 },
   )
+  const bookUsers = await teamUser.find({
+    filter: [
+      {
+        where: ['status', 'enabled'],
+      },
+    ],
+  })
 
   bookComponent = await bookComponent
     .getBookComponentVersions()
@@ -467,11 +478,22 @@ module.exports = {
         }
       })
 
-      const bookComponentUsers = await TeamMemberFactory.getBookComponentTeamUsers(
-        bookComponent.id,
+      const teamUser = new TeamUserService(
+        {
+          object_id: bookComponent.id,
+          object_type: 'bookComponent',
+        },
+        { showMetadata: false, take: 10 },
       )
+      let bookComponentUsers = await teamUser.find({
+        filter: [
+          {
+            where: ['status', 'enabled'],
+          },
+        ],
+      })
 
-      bookComponentUsers.results = bookComponentUsers.results.map(user => {
+      bookComponentUsers = bookComponentUsers.map(user => {
         bookComponentTeams.forEach(bct => {
           if (user.teamId === bct.teamModel.id) {
             user.teams = [bct.teamModel]
@@ -480,10 +502,10 @@ module.exports = {
         return user
       })
 
-      bookComponentUsers.results = bookComponentUsers.results.concat(users)
+      bookComponentUsers = bookComponentUsers.concat(users)
 
       const mergedUsers = []
-      bookComponentUsers.results.forEach(bc => {
+      bookComponentUsers.forEach(bc => {
         const foundItem = mergedUsers.findIndex(mu => mu.id === bc.id)
         if (foundItem < 0) {
           mergedUsers.push(bc)
@@ -493,9 +515,9 @@ module.exports = {
           )
         }
       })
-      bookComponentUsers.results = mergedUsers
+      bookComponentUsers = mergedUsers
 
-      return bookComponentUsers
+      return { results: bookComponentUsers }
     },
     async divisionId(bookComponent, _, ctx) {
       let divisionId = 0

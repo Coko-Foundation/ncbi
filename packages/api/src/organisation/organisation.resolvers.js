@@ -5,7 +5,7 @@ const {
   OrganisationCreateService,
   SearchService,
   TeamMemberService,
-  TeamMemberFactory,
+  TeamUserService,
 } = require('ncbi-data-services')
 const { model: Organisation } = require('ncbi-data-model/src/organisation')
 const {
@@ -47,31 +47,37 @@ const createOrganisation = async (_, { input }, ctx) => {
 }
 
 const getOrganisation = async (_, args, ctx) => {
-  const { id, input } = args
+  const { id } = args
 
   const service = await OrganisationService.getOrganization({ id })
   const teams = await service.getTeams()
 
-  let users = {
-    metadata: { skip: 0, take: 10, total: 0 },
-    results: [],
-  }
-  if (input) {
-    input.filter = [
+  let users = {}
+
+  const teamUser = new TeamUserService(
+    {
+      object_id: id,
+      object_type: 'Organisation',
+      role: 'user',
+    },
+    { take: 10 },
+  )
+  users = await teamUser.find({
+    filter: [
       {
         whereNot: ['status', 'rejected'],
       },
-    ]
-    users = await TeamMemberFactory.getOrganizationUsers(input, id)
-    const teamMemberService = new TeamMemberService()
-    teamMemberService.setUsers(users.results)
-    teamMemberService.setTeams(teams)
-    const teamOfUsers = await teamMemberService.getTeamsOfUsers()
-    users.results.map(usr => {
-      usr.teams = teamOfUsers[usr.id]
-      return usr
-    })
-  }
+    ],
+  })
+
+  const teamMemberService = new TeamMemberService()
+  teamMemberService.setUsers(users.results)
+  teamMemberService.setTeams(teams)
+  const teamOfUsers = await teamMemberService.getTeamsOfUsers()
+  users.results.map(usr => {
+    usr.teams = teamOfUsers[usr.id]
+    return usr
+  })
 
   return Object.assign(
     {},
