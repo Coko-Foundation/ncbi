@@ -133,51 +133,59 @@ const deleteSupplementaryFile = async (_, { versionName, parentId }) => {
   )
 }
 
-const uploadSupplementaryFile = async (_, { file, id }, context) => {
+const uploadSupplementaryFile = async (_, { files, id }, context) => {
   const pubsub = await getPubsub()
-  const { fileSize } = file
-  const { stream, filename } = await file.data
+  const dbModels = await Promise.all(
+    files.map(async file => {
+      const { fileSize } = file
+      const { stream, filename } = await file.data
 
-  /* Save File to Database */
-  const data = await StreamService.fileToDatabase(
-    { filename, fileSize, stream },
-    {
-      uploadProgress: percentage => {
-        pubsub.publish(`${ON_UPLOAD_PROGRESS}.${context.user}`, {
-          uploadConvertFileProgress: {
-            file: filename,
-            percentage,
-            status: percentage === 100 ? 'uploaded' : 'uploading',
+      /* Save File to Database */
+      return await StreamService.fileToDatabase(
+        { filename, fileSize, stream },
+        {
+          uploadProgress: percentage => {
+            pubsub.publish(`${ON_UPLOAD_PROGRESS}.${context.user}`, {
+              uploadConvertFileProgress: {
+                file: filename,
+                percentage,
+                status: percentage === 100 ? 'uploaded' : 'uploading',
+              },
+            })
           },
-        })
-      },
-    },
+        },
+      )
+    }),
   )
 
-  const bookComponent = await BookComponent.query().findOne({ id })
-  const supplementaryFile = await FileService.saveSupplementaryFile(data)
+  return await Promise.all(
+    dbModels.map(async data => {
+      const bookComponent = await BookComponent.query().findOne({ id })
+      const supplementaryFile = await FileService.saveSupplementaryFile(data)
 
-  const parentId = uuid.v4()
-  const bookComponentFile = await BookComponent.relatedQuery('files')
-    .for(bookComponent)
-    .insert({
-      bookComponentVersionId: null,
-      category: 'supplementary',
-      fileId: supplementaryFile.id,
-      parentId,
-      versionName: '1',
-    })
+      const parentId = uuid.v4()
+      const bookComponentFile = await BookComponent.relatedQuery('files')
+        .for(bookComponent)
+        .insert({
+          bookComponentVersionId: null,
+          category: 'supplementary',
+          fileId: supplementaryFile.id,
+          parentId,
+          versionName: '1',
+        })
 
-  return {
-    bcfId: bookComponentFile.id,
-    created: supplementaryFile.created,
-    id: supplementaryFile.id,
-    mimeType: supplementaryFile.mimeType,
-    name: supplementaryFile.name,
-    parentId,
-    updated: supplementaryFile.updated,
-    versionName: 1,
-  }
+      return {
+        bcfId: bookComponentFile.id,
+        created: supplementaryFile.created,
+        id: supplementaryFile.id,
+        mimeType: supplementaryFile.mimeType,
+        name: supplementaryFile.name,
+        parentId,
+        updated: supplementaryFile.updated,
+        versionName: 1,
+      }
+    }),
+  )
 }
 
 const renameSupplementaryFile = async (_, { name, id }, context) => {

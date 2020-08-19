@@ -1,3 +1,4 @@
+/* eslint-disable no-shadow */
 /* eslint-disable no-nested-ternary */
 /* eslint-disable no-debugger */
 /* eslint-disable react/prop-types */
@@ -314,41 +315,45 @@ const SupplementaryFiles = ({ files = [], bookComponent }) => {
             multiple: true,
             onChange: e => {
               setSupplementaryFiles({ ...supplementary, loading: true })
-              Promise.all(
-                map(e.currentTarget.files, file =>
-                  uploadSupplementaryFiles({
-                    update: (store, { data: { uploadSupplementaryFile } }) => {
-                      const data = cloneDeep(
-                        store.readQuery({
-                          query: query.GET_BOOK_COMPONENT,
-                          variables: {
-                            id: bookComponent.bookComponentVersionId,
-                          },
-                        }),
-                      )
-                      data.getBookComponent.supplementaryFiles.push(
-                        uploadSupplementaryFile,
-                      )
+              // Promise.all(
+              const files = map(e.currentTarget.files, file =>
+                Object.assign({
+                  data: file,
+                  fileSize: file.size,
+                }),
+              )
+              uploadSupplementaryFiles({
+                update: (store, { data: { uploadSupplementaryFile } }) => {
+                  const data = cloneDeep(
+                    store.readQuery({
+                      query: query.GET_BOOK_COMPONENT,
+                      variables: {
+                        id: bookComponent.bookComponentVersionId,
+                      },
+                    }),
+                  )
 
-                      store.writeQuery({
-                        data,
-                        query: query.GET_BOOK_COMPONENT,
-                        variables: {
-                          id: bookComponent.bookComponentVersionId,
-                        },
-                      })
-                    },
+                  data.getBookComponent.supplementaryFiles = data.getBookComponent.supplementaryFiles.concat(
+                    uploadSupplementaryFile,
+                  )
+
+                  store.writeQuery({
+                    data,
+                    query: query.GET_BOOK_COMPONENT,
                     variables: {
-                      file: Object.assign({
-                        data: file,
-                        fileSize: file.size,
-                      }),
-                      id: bookComponent.id,
+                      id: bookComponent.bookComponentVersionId,
                     },
-                  }),
-                ),
-              ).then(() => {
-                setSupplementaryFiles({ ...supplementary, loading: false })
+                  })
+
+                  setSupplementaryFiles({
+                    files: [...data.getBookComponent.supplementaryFiles],
+                    loading: false,
+                  })
+                },
+                variables: {
+                  files,
+                  id: bookComponent.id,
+                },
               })
             },
           })}
