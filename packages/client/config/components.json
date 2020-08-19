@@ -9,6 +9,7 @@
   "ncbi-data-model/src/file",
   "ncbi-data-model/src/organisation",
   "ncbi-data-model/src/user",
+  "ncbi-data-model/src/activityLog",
   "ncbi-api",
   "ncbi-data-services/src/events/eventService"
 ]
