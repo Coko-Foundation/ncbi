@@ -1,4 +1,5 @@
 const Organisation = require('./organisation')
+const ActivityLog = require('./activityLog')
 const Book = require('./book')
 const BookComponent = require('./bookComponent')
 const BookComponentVersion = require('./bookComponentVersion')
@@ -8,6 +9,7 @@ const File = require('./file')
 const User = require('./user')
 
 module.exports = {
+  ActivityLog,
   Book,
   BookComponent,
   BookComponentFile,
