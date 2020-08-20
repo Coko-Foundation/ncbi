@@ -17,49 +17,41 @@ class Metadata extends XmlBase {
       abstract: {
         path: {
           location: `abstract`,
-          type: 'content',
         },
       },
       alt_title: {
         path: {
           location: `title-group alt-title`,
-          type: 'content',
         },
       },
       author: {
         path: {
           location: `contrib-group`,
-          type: 'xmlObject',
         },
       },
       chapter_number: {
         path: {
           location: `title-group label`,
-          type: 'content',
         },
       },
       date_created: {
         path: {
           location: `pub-history date[date-type=created]`,
-          type: 'content',
         },
       },
       date_updated: {
         path: {
           location: `pub-history date[date-type=updated]`,
-          type: 'content',
         },
       },
       sub_title: {
         path: {
           location: `title-group sub-title`,
-          type: 'content',
         },
       },
       title: {
         path: {
           location: `title-group title`,
-          type: 'content',
         },
       },
     }

@@ -16,23 +16,24 @@ class Body extends XmlBase {
       content: {
         path: {
           location: `*`,
-          type: 'xmlObject',
         },
       },
       section: {
         path: {
-          location: `sec`,
-          type: 'xmlObject',
+          children: ['sec'],
+          location: `body`,
         },
       },
     }
   }
 
-  section() {
+  section(value) {
     const section = []
-    this.xmlObject('sec').map((index, v) => {
-      section.push(new Sec(this.xmlObject(v).html()))
-    })
+    value
+      .filter((i, el) => el.attribs['sec-type'] !== 'figs-and-tables')
+      .map((index, v) => {
+        section.push(new Sec(v))
+      })
     return section
   }
 }
