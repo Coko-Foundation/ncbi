@@ -3,6 +3,7 @@
 /* eslint-disable no-debugger */
 /* eslint-disable react/prop-types */
 import React, { useEffect, useState } from 'react'
+import config from 'config'
 import LoadingOverlay from 'react-loading-overlay'
 
 import { useMutation } from '@apollo/react-hooks'
@@ -379,6 +380,12 @@ const SupplementaryFiles = ({ files = [], bookComponent }) => {
           highlightFirstRow
           key="book-component-files"
           noDataMessage="No files available"
+          onRowClick={props => {
+            const rowData = supplementary.files[props.index]
+            const link = `${config['pubsweet-client'].baseUrl}/downloadFileVersion?id=${rowData.id}&category=supplementary`
+
+            window.location.href = link
+          }}
           rowHeight="45"
         />
       </StyledLoader>
