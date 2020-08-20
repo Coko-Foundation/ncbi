@@ -113,7 +113,6 @@ export default ({ searchValue }) => {
               data-test-id="save-new-book"
               onClick={async () => {
                 const data = await modalRef.current.triggerSave()
-
                 if (data) {
                   confirmAlert({
                     title: 'Are you sure your publishing settings are correct?',
@@ -136,7 +135,6 @@ export default ({ searchValue }) => {
                             ),
                           })
                           setIsOpen(false)
-                          // }
                         },
                       },
                       {
