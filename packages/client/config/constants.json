@@ -80,6 +80,7 @@
     "orderChaptersBy": "Order chapters by",
     "displayChapterMetadata": "Display chapter metadata",
     "authors": "Author(s)",
+    "title": "Title",
     "subtitle": "Subtitle",
     "altTitle": "Alternative title",
     "citationType": {
