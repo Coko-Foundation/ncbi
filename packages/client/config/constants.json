@@ -65,6 +65,44 @@
       "published": "Published"
     }
   },
+  "book": {
+    "publishingSettings": "Publishing Settings",
+    "conversionWorkflow": "Conversion workflow",
+    "publishChaptersIndependently": "Publish chapters independently",
+    "supportMultiplePublishedVersions": " Support multiple published versions",
+    "displayPDF": "Display PDF for download",
+    "eachChapter": "Each chapter",
+    "completeBook": "Complete book",
+    "requireApprovalPreview": "Require approval of preview before publishing",
+    "tableOfContents": "Table of Contents",
+    "groupChaptersIntoParts": "Group chapters into parts",
+    "orderPartsBy": "Order parts by",
+    "orderChaptersBy": "Order chapters by",
+    "displayChapterMetadata": "Display chapter metadata",
+    "authors": "Author(s)",
+    "subtitle": "Subtitle",
+    "altTitle": "Alternative title",
+    "citationType": {
+      "name": "Citation Type",
+      "harvard": "Harvard",
+      "numberedSquare": "Numbered square",
+      "numberedParentheses": "Numbered parentheses",
+      "harvardNumberedSquare": "Harvard numbered square",
+      "harvardNumberedParentheses": "Harvard numbered parentheses"
+    },
+    "orderChapters": {
+      "manualOrder": "Manual order",
+      "az": "A > Z",
+      "chapterNumber": "Chapter number",
+      "dateCreated": "Date created",
+      "dateUpdated": "Date updated"
+    },
+    "displayHeadings": {
+      "name": "Display headings",
+      "chapterTitle": "Chapter title only",
+      "chapterTitleMainSectionHeadings": "Chapter title and main section headings"
+    }
+  },
   "upload": {
     "readyToUpload": "Ready for Upload",
     "uploading": "Uploading File ...",
