@@ -133,6 +133,8 @@ const ReplaceUploadFile = ({
   cellData,
   bookComponent,
   uploadReplaceSupplementary,
+  setSupplementaryFiles,
+  supplementary,
 }) => {
   const { getInputProps, getRootProps } = useUploadFile()
   const { parentId } = rowData
@@ -157,6 +159,7 @@ const ReplaceUploadFile = ({
             multiple: false,
           })}
           onChange={e => {
+            setSupplementaryFiles({ ...supplementary, loading: true })
             uploadReplaceSupplementary({
               update: (store, { data: { uploadReplaceSupplementaryFile } }) => {
                 const data = cloneDeep(
@@ -177,6 +180,10 @@ const ReplaceUploadFile = ({
                   variables: {
                     id: bookComponent.bookComponentVersionId,
                   },
+                })
+                setSupplementaryFiles({
+                  files: [...data.getBookComponent.supplementaryFiles],
+                  loading: false,
                 })
               },
               variables: {
@@ -279,6 +286,8 @@ const SupplementaryFiles = ({ files = [], bookComponent }) => {
           bookComponent={bookComponent}
           cellData={cellData}
           rowData={rowData}
+          setSupplementaryFiles={setSupplementaryFiles}
+          supplementary={supplementary}
           uploadReplaceSupplementary={uploadReplaceSupplementary}
         />
       ),
