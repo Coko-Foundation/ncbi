@@ -92,6 +92,7 @@ export const AuthorsContainer = ({ values, errors, type, key }) => {
   let formName = 'Author'
   let arrayValues = values.metadata.author || []
   const emptyRow = {
+    __typename: '',
     id: '',
     surname: '',
     givenName: '',
