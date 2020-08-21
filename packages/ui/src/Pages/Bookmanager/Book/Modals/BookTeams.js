@@ -124,7 +124,7 @@ export default ({ book }) => {
                 <ModalHeader hideModal={() => setIsOpen(false)}>
                   Team: <BookTitle>{book.title}</BookTitle>
                 </ModalHeader>
-                <ModalBody>
+                <ModalBody height="60vh">
                   <FormBookTeam
                     book={book}
                     formikFormRef={modalRef}

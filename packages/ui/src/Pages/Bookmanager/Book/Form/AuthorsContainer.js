@@ -7,7 +7,7 @@ import { th } from '@pubsweet/ui-toolkit'
 import update from 'immutability-helper'
 import styled from 'styled-components'
 import Card from './Card'
-
+//#region styled components
 const style = {
   width: '100%',
 }
@@ -40,6 +40,7 @@ const RowItemCounter = styled.div`
   width: 2%;
   height: 36px;
   align-items: center;
+  min-width: 50px;
 `
 
 const RowItemDelete = styled.div`
@@ -84,80 +85,86 @@ const ButtonNew = styled(Button)`
     background: transparent;
   }
 `
+//#endregion
 
 export const AuthorsContainer = ({ values, errors, type, key }) => {
-  {
-    let name = 'metadata.author'
-    let formName = 'Author'
-    let arrayValues = values.metadata.author || []
-
-    if (type === 'editor') {
-      values.metadata.editor.length < 1
-        ? values.metadata.editor.push({ surname: '' })
-        : null
-      name = 'metadata.editor'
-      formName = 'Editor'
-      arrayValues = values.metadata.editor || []
-    } else {
-      values.metadata.author.length < 1
-        ? values.metadata.author.push({ surname: '' })
-        : null
-    }
-
-    return (
-      <div style={style}>
-        <ContentRoot>
-          <FieldArray
-            key={key}
-            name={name}
-            render={arrayHelpers => {
-              const moveCard = (dragIndex, hoverIndex) => {
-                arrayHelpers.swap(dragIndex, hoverIndex)
-              }
-              return (
-                <>
-                  <ButtonNew
-                    icon="add"
-                    onClick={() =>
-                      arrayHelpers.push({ givenName: '', surname: '' })
-                    }
-                    primary
-                    size="small"
-                  >
-                    Add {formName}
-                  </ButtonNew>
-                  <br />
-                  <FlexColumn>
-                    <FlexRow>
-                      <RowItemCounter />
-                      <RowItem>Surname</RowItem>
-                      <RowItem>Given name</RowItem>
-                      <RowItem>Suffix</RowItem>
-                      <RowItem>Degrees</RowItem>
-                      <RowItem>Affiliation</RowItem>
-                      <RowItem>Role</RowItem>
-                      <RowItem>Email</RowItem>
-                      <RowItemDelete />
-                    </FlexRow>
-                    {arrayValues.map((item, index) => (
-                      <Card
-                        arrayHelpers={arrayHelpers}
-                        formName={formName}
-                        id={item.id}
-                        index={index}
-                        item={item}
-                        key={item.id || name + index}
-                        moveCard={moveCard}
-                        name={name}
-                      />
-                    ))}
-                  </FlexColumn>
-                </>
-              )
-            }}
-          />
-        </ContentRoot>
-      </div>
-    )
+  let name = 'metadata.author'
+  let formName = 'Author'
+  let arrayValues = values.metadata.author || []
+  const emptyRow = {
+    id: '',
+    surname: '',
+    givenName: '',
+    suffix: '',
+    degrees: '',
+    affiliation: '',
+    role: '',
+    email: '',
   }
+  if (type === 'editor') {
+    values.metadata.editor.length < 1
+      ? values.metadata.editor.push(emptyRow)
+      : null
+    name = 'metadata.editor'
+    formName = 'Editor'
+    arrayValues = values.metadata.editor || []
+  } else {
+    values.metadata.author.length < 1
+      ? values.metadata.author.push(emptyRow)
+      : null
+  }
+
+  return (
+    <div style={style}>
+      <ContentRoot>
+        <FieldArray
+          key={key}
+          name={name}
+          render={arrayHelpers => {
+            const moveCard = (dragIndex, hoverIndex) => {
+              arrayHelpers.swap(dragIndex, hoverIndex)
+            }
+            return (
+              <>
+                <ButtonNew
+                  icon="add"
+                  onClick={() => arrayHelpers.push(emptyRow)}
+                  primary
+                  size="small"
+                >
+                  Add {formName}
+                </ButtonNew>
+                <br />
+                <FlexColumn>
+                  <FlexRow>
+                    <RowItemCounter />
+                    <RowItem>Surname</RowItem>
+                    <RowItem>Given name</RowItem>
+                    <RowItem>Suffix</RowItem>
+                    <RowItem>Degrees</RowItem>
+                    <RowItem>Affiliation</RowItem>
+                    <RowItem>Role</RowItem>
+                    <RowItem>Email</RowItem>
+                    <RowItemDelete />
+                  </FlexRow>
+                  {arrayValues.map((item, index) => (
+                    <Card
+                      arrayHelpers={arrayHelpers}
+                      formName={formName}
+                      id={item.id}
+                      index={index}
+                      item={item}
+                      key={item.id || name + index}
+                      moveCard={moveCard}
+                      name={name}
+                    />
+                  ))}
+                </FlexColumn>
+              </>
+            )
+          }}
+        />
+      </ContentRoot>
+    </div>
+  )
 }
