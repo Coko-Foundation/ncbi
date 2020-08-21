@@ -32,6 +32,7 @@ const RowItemCounter = styled.div`
   width: 2%;
   height: 36px;
   align-items: center;
+  min-width: 50px;
 `
 
 const RowItemDelete = styled.div`
