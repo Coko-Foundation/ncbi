@@ -1,3 +1,4 @@
+/* eslint-disable jsx-a11y/anchor-is-valid */
 /* eslint-disable no-shadow */
 /* eslint-disable no-nested-ternary */
 /* eslint-disable no-debugger */
@@ -71,7 +72,11 @@ const RightButton = styled(Button)`
   }
 `
 
-const ColumnRenameTitle = ({ name, renameFn, bookComponent }) => {
+const ColumnRenameTitle = ({
+  rowData: { name, id },
+  renameFn,
+  bookComponent,
+}) => {
   const [rename, openRename] = useState(false)
   const [newName, setNewName] = useState(name)
   useEffect(() => {
@@ -100,7 +105,15 @@ const ColumnRenameTitle = ({ name, renameFn, bookComponent }) => {
         </>
       ) : (
         <>
-          <StyledButton title={newName}>{newName}</StyledButton>
+          <StyledButton
+            onClick={() => {
+              const link = `${config['pubsweet-client'].baseUrl}/downloadFileVersion?id=${id}&category=supplementary`
+              window.location.href = link
+            }}
+            title={newName}
+          >
+            {newName}
+          </StyledButton>
           <RightButton
             disabled={!!bookComponent.publishedDate}
             onClick={e => openRename(true)}
@@ -176,7 +189,7 @@ const ReplaceUploadFile = ({
             })
           }}
         />
-        {Number(rowData.versionName) === maxfileVersion ? (
+        {Number(rowData.versionName) === maxfileVersion && (
           <RightButton
             disabled={!!bookComponent.publishedDate}
             primary
@@ -184,12 +197,14 @@ const ReplaceUploadFile = ({
           >
             Replace
           </RightButton>
-        ) : null}
+        )}
       </span>
-      <ConfirmDeleteSupplementaryFile
-        fileDetails={rowData}
-        versionName={rowData.versionName}
-      />
+      {Number(rowData.versionName) === maxfileVersion && (
+        <ConfirmDeleteSupplementaryFile
+          fileDetails={rowData}
+          versionName={rowData.versionName}
+        />
+      )}
     </Actions>
   )
 }
@@ -222,12 +237,12 @@ const SupplementaryFiles = ({ files = [], bookComponent }) => {
       cellRenderer: () => ({ cellData, rowData }) => (
         <ColumnRenameTitle
           bookComponent={bookComponent}
-          name={cellData}
           renameFn={newName =>
             renameSupplementaryFile({
               variables: { id: rowData.id, name: newName },
             })
           }
+          rowData={rowData}
         />
       ),
       dataKey: 'name',
@@ -380,12 +395,6 @@ const SupplementaryFiles = ({ files = [], bookComponent }) => {
           highlightFirstRow
           key="book-component-files"
           noDataMessage="No files available"
-          onRowClick={props => {
-            const rowData = supplementary.files[props.index]
-            const link = `${config['pubsweet-client'].baseUrl}/downloadFileVersion?id=${rowData.id}&category=supplementary`
-
-            window.location.href = link
-          }}
           rowHeight="45"
         />
       </StyledLoader>

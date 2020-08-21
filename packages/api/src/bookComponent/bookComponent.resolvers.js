@@ -368,6 +368,10 @@ const uploadConvertFiles = async (_, { files, id: bookId }, context) => {
 }
 
 const updateBookComponent = async (_, { id, input }, ctx) => {
+  if (input.metadata) {
+    const { metadata } = await BookComponent.query().findById(id)
+    input.metadata = Object.assign({}, metadata, input.metadata)
+  }
   const bookComponent = await BookComponent.query().patchAndFetchById(id, input)
 
   const updatedBookComponent = await bookComponent

@@ -96,7 +96,7 @@ const LiStyled = styled.div`
     display: table-cell;
     padding-left: ${props => (props.level > 0 ? '4.5rem' : '0')};
     border-bottom: 0px;
-    text-align: center;
+    text-align: left;
     vertical-align: middle;
   }
   .rstm-tree-item--active {
