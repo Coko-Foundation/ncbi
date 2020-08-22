@@ -6,6 +6,8 @@
     "search": "Search",
     "editUser": "Edit User",
     "addUser": "Add User",
+    "showHelp": "Show Help",
+    "hideHelp": "Hide Help",
     "validation": {
       "reqTitle": "Title is required",
       "reqOrgName": "Organization name is required",
