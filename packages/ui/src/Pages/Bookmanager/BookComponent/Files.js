@@ -18,7 +18,7 @@ import SupplementaryFiles from './bookComponentFiles/supplementaryFiles'
 
 import SupportFiles from './bookComponentFiles/supportFiles'
 import ImageFiles from './bookComponentFiles/imageFiles'
-import { ProgressBar } from './../../../components'
+import { ProgressBar, Notification } from './../../../components'
 import useUploadFile from './../../../common/useUploadFile'
 import query from '../graphql'
 
@@ -88,7 +88,9 @@ const checkFileNames = (file1, file2) =>
 
 const Files = ({ values = {} }) => {
   location.hash = 'files'
-  const [uploadBookComponentVersion] = useMutation(query.UPLOAD_FILE_VERSION)
+  const [uploadBookComponentVersion, { error: uploadError }] = useMutation(
+    query.UPLOAD_FILE_VERSION,
+  )
 
   const {
     dispatch,
@@ -119,6 +121,14 @@ const Files = ({ values = {} }) => {
         type: 'remove',
       })
     })
+
+    uploadError
+      ? Notification({
+          message: 'Could not upload file ',
+          type: 'danger',
+          title: 'Error',
+        })
+      : null
   }
 
   let disableUploadButton = values?.publishedDate
@@ -147,7 +157,7 @@ const Files = ({ values = {} }) => {
           </span>
           {fileVersion?.name && (
             <FileUpload>
-              {currentStatus.percentage ? (
+              {fileVersion?.progress ? (
                 <ProgressBar
                   circleOneStroke="#d9edfe"
                   circleTwoStroke="#0B65CB"
@@ -159,11 +169,13 @@ const Files = ({ values = {} }) => {
 
               {fileVersion.name}
               <OutlineButton
-                disabled={disableUploadButton}
+                disabled={disableUploadButton || fileVersion?.progress > 0}
                 onClick={() => saveFileVersion()}
                 primary
               >
-                Save
+                {fileVersion?.progress > 0
+                  ? `Saving ${fileVersion?.progress}% `
+                  : 'Save'}
               </OutlineButton>
               <OutlineButton
                 onClick={() => {
