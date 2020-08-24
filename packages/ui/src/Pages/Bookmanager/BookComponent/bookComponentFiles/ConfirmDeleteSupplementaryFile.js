@@ -38,7 +38,11 @@ const DeleteButton = styled(IconButton)`
   justify-content: center;
 `
 
-const ConfirmDeleteSupplementaryFile = ({ versionName, fileDetails }) => {
+const ConfirmDeleteSupplementaryFile = ({
+  versionName,
+  fileDetails,
+  hasMultipleVersions,
+}) => {
   const [modalIsOpen, setIsOpen] = useState(false)
 
   const [deleteSupplementaryFile] = useMutation(query.DELETE_SUPPLEMENTARY_FILE)
@@ -73,19 +77,28 @@ const ConfirmDeleteSupplementaryFile = ({ versionName, fileDetails }) => {
       <StyledModal isOpen={modalIsOpen}>
         <CreateModal>
           <ModalBody>
-            <span> Which file version do you want to delete: </span>
-            <SelectDropdown
-              onChange={item => {
-                const items = selectOptions.map(el => {
-                  el.selected = el.value === item.value
+            {hasMultipleVersions ? (
+              <>
+                <span> Which file version do you want to delete: </span>
+                <SelectDropdown
+                  onChange={item => {
+                    const items = selectOptions.map(el => {
+                      el.selected = el.value === item.value
 
-                  return el
-                })
-                setSelectedOptions([...items])
-              }}
-              options={selectOptions}
-              value={selectOptions.find(item => item.selected)}
-            />
+                      return el
+                    })
+                    setSelectedOptions([...items])
+                  }}
+                  options={selectOptions}
+                  value={selectOptions.find(item => item.selected)}
+                />
+              </>
+            ) : (
+              <span>
+                Are you sure you want to delete this file? This action cannot be
+                undone.
+              </span>
+            )}
           </ModalBody>
           <ModalFooter>
             <Button

@@ -135,6 +135,7 @@ const ReplaceUploadFile = ({
   uploadReplaceSupplementary,
   setSupplementaryFiles,
   supplementary,
+  hasMultipleVersions,
 }) => {
   const { getInputProps, getRootProps } = useUploadFile()
   const { parentId } = rowData
@@ -210,6 +211,7 @@ const ReplaceUploadFile = ({
         <ConfirmDeleteSupplementaryFile
           fileDetails={rowData}
           versionName={rowData.versionName}
+          hasMultipleVersions={hasMultipleVersions}
         />
       )}
     </Actions>
@@ -238,7 +240,10 @@ const SupplementaryFiles = ({ files = [], bookComponent }) => {
       setSupplementaryFiles({ files, more: false })
     }
   }, [files])
-
+  const hasMultipleVersions = (rowData, files) => {
+    const count = files.filter(i => i.parentId === rowData.parentId).length
+    return count > 1
+  }
   const columns = [
     {
       cellRenderer: () => ({ cellData, rowData }) => (
@@ -286,6 +291,7 @@ const SupplementaryFiles = ({ files = [], bookComponent }) => {
           bookComponent={bookComponent}
           cellData={cellData}
           rowData={rowData}
+          hasMultipleVersions={hasMultipleVersions(rowData, files)}
           setSupplementaryFiles={setSupplementaryFiles}
           supplementary={supplementary}
           uploadReplaceSupplementary={uploadReplaceSupplementary}
