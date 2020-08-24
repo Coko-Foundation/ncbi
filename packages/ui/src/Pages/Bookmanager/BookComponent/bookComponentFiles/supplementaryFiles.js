@@ -237,7 +237,7 @@ const SupplementaryFiles = ({ files = [], bookComponent }) => {
 
   useEffect(() => {
     if (files.length > 0) {
-      setSupplementaryFiles({ files, more: false })
+      setSupplementaryFiles({ files, more: supplementary.more || false })
     }
   }, [files])
   const hasMultipleVersions = (rowData, files) => {
