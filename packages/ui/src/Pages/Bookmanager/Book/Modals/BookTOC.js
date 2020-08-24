@@ -83,10 +83,6 @@ const UlStyled = styled.ul`
   padding-inline-start: 0px;
 `
 
-const Metadata = styled.div`
-  margin-bottom: 8px;
-`
-
 const TreeMenuStyled = styled(TreeMenu)`
   :focus {
     box-shadow: none;
@@ -97,10 +93,11 @@ const TreeMenuStyled = styled(TreeMenu)`
 
 const LiStyled = styled.div`
   > li {
-    display: ${props => (props.level > 0 ? 'list-item' : 'flex')};
-    margin-left: ${props => (props.level > 0 ? '4.5rem' : '0')};
-    padding-left: 0px !important;
+    display: table-cell;
+    padding-left: ${props => (props.level > 0 ? '4.5rem' : '0')};
     border-bottom: 0px;
+    text-align: left;
+    vertical-align: middle;
   }
   .rstm-tree-item--active {
     background: none;
@@ -179,7 +176,7 @@ export default ({ book, divisions }) => {
                     <LiStyled level={props.level}>
                       <ItemComponent {...props} />
                       {props.level < 1 && (
-                        <Metadata>
+                        <>
                           <AltTitle>
                             {alt_title ? (props.metadata || {}).alt_title : ''}
                           </AltTitle>
@@ -212,7 +209,7 @@ export default ({ book, divisions }) => {
                                 ).format('LL')}`
                               : ' '}
                           </ChapterDate>
-                        </Metadata>
+                        </>
                       )}
                     </LiStyled>
                   ))}

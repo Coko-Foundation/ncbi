@@ -7,6 +7,7 @@ const fs = require('fs')
 class XmlBase {
   constructor(path) {
     this.path = path
+    this.cheerio = cheerio
     return this.parseXml()
   }
 
@@ -39,9 +40,11 @@ class XmlBase {
       let value = {}
       if (path.type === 'attribute') {
         value = this.xmlObject(path.location).attr(path.name || field)
-      } else if (path.type === 'xmlObject') {
-        value = this.xmlObject(path.location).html()
-      } else if (path.type === 'content') {
+      } else if (path.children) {
+        value = this.xmlObject(path.location)
+          .children()
+          .filter((i, el) => el.name.includes(path.children))
+      } else {
         value = this.xmlObject(path.location).html()
       }
 

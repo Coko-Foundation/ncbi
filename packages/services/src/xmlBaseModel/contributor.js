@@ -11,31 +11,26 @@ class Contributor extends XmlBase {
       affiliation: {
         path: {
           location: `aff`,
-          type: 'content',
         },
       },
       degrees: {
         path: {
           location: `degrees`,
-          type: 'content',
         },
       },
       email: {
         path: {
           location: `email`,
-          type: 'content',
         },
       },
       givenName: {
         path: {
           location: `name given-names`,
-          type: 'content',
         },
       },
       surname: {
         path: {
           location: `name surname`,
-          type: 'content',
         },
       },
     }

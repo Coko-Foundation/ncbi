@@ -1,3 +1,4 @@
+/* eslint-disable no-debugger */
 /* eslint-disable no-param-reassign */
 /* eslint-disable react/prop-types */
 import React, { useState, useEffect } from 'react'
@@ -98,10 +99,11 @@ const ConfirmDeleteSupplementaryFile = ({ versionName, fileDetails }) => {
                   ],
                   variables: {
                     parentId: fileDetails.parentId,
-                    versionName: selectOptions.value,
+                    versionName:
+                      selectOptions.find(sel => sel.selected).value ||
+                      undefined,
                   },
                 })
-                // todo logic of delete backend
               }}
               primary
               size="small"

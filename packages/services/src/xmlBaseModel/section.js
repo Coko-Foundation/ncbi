@@ -15,13 +15,11 @@ class Section extends XmlBase {
       p: {
         path: {
           location: `p`,
-          type: 'content',
         },
       },
       title: {
         path: {
           location: `title`,
-          type: 'content',
         },
       },
     }

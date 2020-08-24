@@ -476,8 +476,8 @@ const UPLOAD_FILE_VERSION = gql`
 `
 
 const UPLOAD_SUPPLEMENTARY_FILE = gql`
-  mutation($file: UploadVersionFile, $id: ID!) {
-    uploadSupplementaryFile(file: $file, id: $id) {
+  mutation($files: [UploadVersionFile], $id: ID!) {
+    uploadSupplementaryFile(files: $files, id: $id) {
       ${bookComponentFile}
     }
   }
