@@ -1,5 +1,5 @@
 import React from 'react'
-import Login from '../Pages/Login/Login'
+import Login from '../Pages/Login/'
 
 export const LoginForm = () => <Login />
 

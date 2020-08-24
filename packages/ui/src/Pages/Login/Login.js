@@ -3,7 +3,6 @@ import styled from 'styled-components'
 import { th } from '@pubsweet/ui-toolkit'
 import {
   CenteredColumn,
-  Link,
   H1,
   ErrorText,
   Button,
@@ -11,8 +10,9 @@ import {
   TextField,
 } from '@pubsweet/ui'
 
-import { withFormik, Field, ErrorMessage } from 'formik'
+import { Field, ErrorMessage } from 'formik'
 
+const PageWrapper = styled.div``
 const Container = styled.div`
   background-color: gray;
   display: flex;
@@ -80,72 +80,48 @@ const RememberMeInput = props => (
   <RemeberMeCheckbox {...props.field} {...props} label="Remember me" />
 )
 
-const LoginForm = ({ handleSubmit, errors, isValid }) => {
+const Login = ({ handleSubmit, errors, isValid }) => {
   const [rememberMe, setRememberMe] = useState({ checked: false })
   return (
-    <Container>
-      <StyledColumn>
-        <H1>NCBI</H1>
-        <FormWrapper>
-          <form onSubmit={handleSubmit}>
-            <Field component={UsernameInput} name="username" />
-            {errors.username && (
-              <StyledErrorMessage component={ErrorText} name="username" />
-            )}
-            <Field component={PasswordInput} name="password" />
-            {errors.password && (
-              <StyledErrorMessage component={ErrorText} name="password" />
-            )}
-            <RemeberMeWrapper>
-              <Field
-                component={RememberMeInput}
-                checked={rememberMe.checked}
-                onChange={event => {
-                  setRememberMe({ checked: event.target.checked })
-                  setFieldValue('remember', event.target.checked)
-                }}
-                value={rememberMe.checked}
-                name="remember"
-              />
-              <a href="/">Forgot password ?</a>
-            </RemeberMeWrapper>
-            <SubmitButton disabled={!isValid} primary type="submit">
-              Log in
-            </SubmitButton>
-          </form>
-          <p>
-            No account yet? <a href="/">Register</a>
-          </p>
-        </FormWrapper>
-      </StyledColumn>
-    </Container>
+    <PageWrapper>
+      <Container>
+        <StyledColumn>
+          <H1>NCBI</H1>
+          <FormWrapper>
+            <form onSubmit={handleSubmit}>
+              <Field component={UsernameInput} name="username" />
+              {errors.username && (
+                <StyledErrorMessage component={ErrorText} name="username" />
+              )}
+              <Field component={PasswordInput} name="password" />
+              {errors.password && (
+                <StyledErrorMessage component={ErrorText} name="password" />
+              )}
+              <RemeberMeWrapper>
+                <Field
+                  component={RememberMeInput}
+                  checked={rememberMe.checked}
+                  onChange={event => {
+                    setRememberMe({ checked: event.target.checked })
+                    setFieldValue('remember', event.target.checked)
+                  }}
+                  value={rememberMe.checked}
+                  name="remember"
+                />
+                <a href="/">Forgot password ?</a>
+              </RemeberMeWrapper>
+              <SubmitButton disabled={!isValid} primary type="submit">
+                Log in
+              </SubmitButton>
+            </form>
+            <p>
+              No account yet? <a href="/">Register</a>
+            </p>
+          </FormWrapper>
+        </StyledColumn>
+      </Container>
+    </PageWrapper>
   )
 }
 
-const Login = withFormik({
-  displayName: 'LoginForm',
-  handleSubmit: (values, { setSubmitting }) => {
-    setTimeout(() => {
-      alert(JSON.stringify(values, null, 2))
-      setSubmitting(false)
-    }, 1000)
-  },
-  mapPropsToValues: () => ({
-    username: '',
-    password: '',
-    remember: false,
-  }),
-  validate: values => {
-    const errors = {}
-    if (!values.username) {
-      errors.username = 'Required'
-    } else if (values.username.length > 15) {
-      errors.username = 'Username is not valid'
-    }
-    if (!values.password) {
-      errors.password = 'Required'
-    }
-    return errors
-  },
-})(LoginForm)
 export default Login
