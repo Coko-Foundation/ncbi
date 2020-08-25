@@ -84,7 +84,7 @@
     "subtitle": "Subtitle",
     "altTitle": "Alternative title",
     "citationType": {
-      "name": "Citation Type",
+      "name": "Citation style",
       "harvard": "Harvard",
       "numberedSquare": "Numbered square",
       "numberedParentheses": "Numbered parentheses",

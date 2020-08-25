@@ -6,12 +6,11 @@
 /* eslint-disable jsx-a11y/label-has-for */
 import React, { useImperativeHandle, useEffect, useContext } from 'react'
 import { withFormik, Form, Field, ErrorMessage } from 'formik'
-import { ErrorText, TextField, Checkbox } from '@pubsweet/ui'
+import { ErrorText, TextField, Checkbox, Select } from '@pubsweet/ui'
 import { th, lighten } from '@pubsweet/ui-toolkit'
 import { isEmpty } from 'lodash'
 import { useLazyQuery } from '@apollo/react-hooks'
 import styled from 'styled-components'
-import Select from 'react-select'
 import { Toggle } from '../../../components'
 import query from '../../Admin/graphql'
 import { OrganisationInput } from './'
@@ -224,6 +223,7 @@ const Basic = ({
       <Form onSubmit={handleSubmit}>
         <Wraper>
           <Column>
+            <br />
             <label htmlFor="title">{s('book.title')} *</label>
             <UiField
               name="title"
@@ -231,7 +231,7 @@ const Basic = ({
               readonly={editMode}
             />
             <ErrorMessage name="title" component={ErrorText} />
-
+            <br />
             <UiField
               component={OrganisationInput}
               getOrganisations={getOrganisations}
@@ -246,90 +246,103 @@ const Basic = ({
               }
             />
             <ErrorMessage name="organisationId" component={ErrorText} />
-            <label htmlFor="workflow">{s('book.conversionWorkflow')} *</label>
-            <UiField
-              name="workflow"
-              component={MenuComponent}
-              options={menuoptions}
-              readonly={editMode}
-              placeholder="Select conversion workflow "
-            />
-
-            <ErrorMessage name="workflow" component={ErrorText} />
-            <>
-              <label htmlFor="settings.citationType">
-                {s('book.citationType.name')}
-              </label>
-              <>
-                <UiField
-                  component={MenuComponent}
-                  name="settings.citationType"
-                  options={citationTypeOptions}
-                  readonly={editMode}
-                />
-              </>
-            </>
           </Column>
           <Column>
             <br />
             <strong>{s('book.publishingSettings')}*</strong>
             <Line />
-
-            <UiField
-              name="settings.chapterIndependently"
-              label={s('book.publishChaptersIndependently')}
-              component={ToggleComponent}
-              disabled={values.workflow === 'Word'}
-              checked
-            />
-
-            <UiField
-              name="settings.multiplePublishedVersions"
-              label={s('book.supportMultiplePublishedVersions')}
-              component={ToggleComponent}
-              readonly={editMode}
-              checked
-            />
-
-            <UiField
-              name="settings.publishPdfDownload"
-              label={s('book.displayPDF')}
-              component={TogglePublish}
-              readonly={editMode}
-            />
-
-            <Children>
+            <InputWrapper>
+              <label htmlFor="workflow">{s('book.conversionWorkflow')} *</label>
               <UiField
-                name="settings.eachChapter"
-                label={s('book.eachChapter')}
-                component={CheckboxComponent}
+                name="workflow"
+                component={MenuComponent}
+                options={menuoptions}
                 readonly={editMode}
-                disabled={!values.settings.publishPdfDownload}
+                placeholder="Select conversion workflow "
               />
-
+            </InputWrapper>
+            <ErrorMessage name="workflow" component={ErrorText} />
+            <InputWrapper>
+              <label>{s('book.publishChaptersIndependently')}</label>
               <UiField
-                name="settings.completeBook"
-                label={s('book.completeBook')}
-                component={CheckboxComponent}
-                readonly={editMode}
-                disabled={!values.settings.publishPdfDownload}
+                name="settings.chapterIndependently"
+                component={ToggleComponent}
+                disabled={values.workflow === 'Word'}
+                checked
               />
-              {values.settings.publishPdfDownload && !hasSelectedOne ? (
-                <ErrorText>{errors.publishPdfDownload}</ErrorText>
-              ) : null}
-            </Children>
+            </InputWrapper>
+            <InputWrapper>
+              <label>{s('book.supportMultiplePublishedVersions')}</label>
+              <UiField
+                name="settings.multiplePublishedVersions"
+                component={ToggleComponent}
+                readonly={editMode}
+                checked
+              />
+            </InputWrapper>
+            <InputWrapper>
+              <label> {s('book.displayPDF')}</label>
+              <UiField
+                name="settings.publishPdfDownload"
+                component={TogglePublish}
+                readonly={editMode}
+              />
+            </InputWrapper>
+
             <>
+              <InputWrapper>
+                <label></label>
+                <UiField
+                  name="settings.eachChapter"
+                  label={s('book.eachChapter')}
+                  component={CheckboxComponent}
+                  readonly={editMode}
+                  disabled={!values.settings.publishPdfDownload}
+                />
+              </InputWrapper>
+
+              <InputWrapper>
+                <label></label>
+                <UiField
+                  name="settings.completeBook"
+                  label={s('book.completeBook')}
+                  component={CheckboxComponent}
+                  readonly={editMode}
+                  disabled={!values.settings.publishPdfDownload}
+                />
+              </InputWrapper>
+              <InputWrapper>
+                {values.settings.publishPdfDownload && !hasSelectedOne ? (
+                  <>
+                    <label></label>
+                    <ErrorText>{errors.publishPdfDownload}</ErrorText>{' '}
+                  </>
+                ) : null}
+              </InputWrapper>
+            </>
+            <InputWrapper>
+              <label>{s('book.requireApprovalPreview')}</label>
               <UiField
                 component={ToggleComponent}
                 name="settings.requireApprovalPreview"
-                label={s('book.requireApprovalPreview')}
                 readonly={editMode}
               />
-            </>
+            </InputWrapper>
             <ErrorMessage
               component={ErrorText}
               name="settings.requireApprovalPreview"
             />
+            <InputWrapper>
+              <label htmlFor="settings.citationType">
+                {s('book.citationType.name')}
+              </label>
+              <UiField
+                component={MenuComponent}
+                name="settings.citationType"
+                options={citationTypeOptions}
+                readonly={editMode}
+              />
+            </InputWrapper>
           </Column>
         </Wraper>
         <br />

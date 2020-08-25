@@ -2,7 +2,7 @@
 /* eslint-disable jsx-a11y/label-has-for */
 /* eslint-disable react/prop-types */
 import React from 'react'
-import Select from 'react-select'
+import { Select } from '@pubsweet/ui'
 import styled from 'styled-components'
 
 const OrgSelection = styled.div`
