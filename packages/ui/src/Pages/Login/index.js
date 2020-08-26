@@ -1,3 +1,2 @@
-import Login from './LoginContainer'
-
-export default Login
+export { default as LoginForm } from './LoginContainer'
+export { default as Login } from './Login'

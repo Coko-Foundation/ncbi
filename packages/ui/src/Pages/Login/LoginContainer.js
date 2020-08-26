@@ -1,6 +1,6 @@
 import React from 'react'
 import { withFormik } from 'formik'
-import Login from './Login'
+import Login from './LoginForm'
 
 const LoginFormik = withFormik({
   displayName: 'login',
