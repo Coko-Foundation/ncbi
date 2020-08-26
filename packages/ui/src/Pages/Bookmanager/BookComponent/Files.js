@@ -176,7 +176,7 @@ const Files = ({ values = {} }) => {
                 onClick={() => saveFileVersion()}
                 primary
               >
-                {loading ? `Saving... (${fileVersion?.progress}%) ` : 'Save'}
+                {loading ? `Saving...` : 'Save'}
               </OutlineButton>
 
               <OutlineButton
