@@ -194,6 +194,12 @@ class Book extends BaseModel {
             citationType: {
               type: ['number'],
             },
+            formatPublicationDate: {
+              type: ['string', 'null'],
+            },
+            formatChapterDate: {
+              type: ['string', 'null'],
+            },
             completeBook: {
               type: ['boolean', false],
             },

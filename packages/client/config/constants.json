@@ -66,6 +66,9 @@
     }
   },
   "book": {
+    "dateFormats": "Date Formats",
+    "formatPublicationDate": "Publication Date",
+    "formatChapterDate": " Chapter created and updated",
     "publishingSettings": "Publishing Settings",
     "conversionWorkflow": "Conversion workflow",
     "publishChaptersIndependently": "Publish chapters independently",

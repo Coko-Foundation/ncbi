@@ -140,6 +140,16 @@ const CheckboxComponent = ({ field, form: { setFieldValue }, ...props }) => (
     }}
   />
 )
+const publicationDateOptions = [
+  { label: 'Year (YYYY)', value: 'YYYY' },
+  { label: 'Year range (YYYY-YYYY)', value: 'YYYY-YYYY' },
+  { label: 'Month/Year (MM/YYYY)', value: 'MM/YYYY' },
+  { label: 'Day/Month/Year (DD/MM/YYYY)', value: 'DD/MM/YYYY' },
+]
+const chapterDateOptions = [
+  { label: 'Month/Year (MM/YYYY)', value: 'MM/YYYY' },
+  { label: 'Day/Month/Year (DD/MM/YYYY)', value: 'DD/MM/YYYY' },
+]
 
 const Basic = ({
   setValidationAction,
@@ -225,11 +235,7 @@ const Basic = ({
           <Column>
             <br />
             <label htmlFor="title">{s('book.title')} *</label>
-            <UiField
-              name="title"
-              component={TextFieldComponent}
-              readonly={editMode}
-            />
+            <UiField name="title" component={TextFieldComponent} />
             <ErrorMessage name="title" component={ErrorText} />
             <br />
             <UiField
@@ -257,7 +263,6 @@ const Basic = ({
                 name="workflow"
                 component={MenuComponent}
                 options={menuoptions}
-                readonly={editMode}
                 placeholder="Select conversion workflow "
               />
             </InputWrapper>
@@ -276,7 +281,6 @@ const Basic = ({
               <UiField
                 name="settings.multiplePublishedVersions"
                 component={ToggleComponent}
-                readonly={editMode}
                 checked
               />
             </InputWrapper>
@@ -285,10 +289,8 @@ const Basic = ({
               <UiField
                 name="settings.publishPdfDownload"
                 component={TogglePublish}
-                readonly={editMode}
               />
             </InputWrapper>
-
             <>
               <InputWrapper>
                 <label></label>
@@ -296,18 +298,15 @@ const Basic = ({
                   name="settings.eachChapter"
                   label={s('book.eachChapter')}
                   component={CheckboxComponent}
-                  readonly={editMode}
                   disabled={!values.settings.publishPdfDownload}
                 />
               </InputWrapper>
-
               <InputWrapper>
                 <label></label>
                 <UiField
                   name="settings.completeBook"
                   label={s('book.completeBook')}
                   component={CheckboxComponent}
-                  readonly={editMode}
                   disabled={!values.settings.publishPdfDownload}
                 />
               </InputWrapper>
@@ -325,7 +324,6 @@ const Basic = ({
               <UiField
                 component={ToggleComponent}
                 name="settings.requireApprovalPreview"
-                readonly={editMode}
               />
             </InputWrapper>
             <ErrorMessage
@@ -340,9 +338,35 @@ const Basic = ({
                 component={MenuComponent}
                 name="settings.citationType"
                 options={citationTypeOptions}
-                readonly={editMode}
               />
             </InputWrapper>
+            <br />
+            <strong>{s('book.dateFormats')}</strong>
+            <Line />
+            <InputWrapper>
+              <label>{s('book.formatPublicationDate')}</label>
+              <UiField
+                name="settings.formatPublicationDate"
+                component={MenuComponent}
+                options={publicationDateOptions}
+              />
+            </InputWrapper>
+            <ErrorMessage
+              name="settings.formatPublicationDate"
+              component={ErrorText}
+            />
+            <InputWrapper>
+              <label>{s('book.formatChapterDate')}</label>
+              <UiField
+                name="settings.formatChapterDate"
+                component={MenuComponent}
+                options={chapterDateOptions}
+              />
+            </InputWrapper>
+            <ErrorMessage
+              name="settings.formatChapterDate"
+              component={ErrorText}
+            />
           </Column>
         </Wraper>
         <br />
@@ -357,7 +381,6 @@ const Basic = ({
               <UiField
                 component={ToggleField}
                 name="settings.toc.group_chapters_in_parts"
-                readonly={editMode}
               />
             </InputWrapper>
             <InputWrapper hidden>
@@ -374,7 +397,6 @@ const Basic = ({
                     selected: true,
                   },
                 ]}
-                readonly={editMode}
               />
             </InputWrapper>
             <InputWrapper>
@@ -385,7 +407,6 @@ const Basic = ({
                 component={MenuComponent}
                 name="settings.toc.order_chapters_by"
                 options={orderChapterOptions}
-                readonly={editMode}
                 value="number"
               />
             </InputWrapper>
@@ -397,7 +418,6 @@ const Basic = ({
                 component={MenuComponent}
                 name="settings.toc.display_headings"
                 options={displayheadingsOptions}
-                readonly={editMode}
               />
             </InputWrapper>
           </Column>
@@ -407,11 +427,7 @@ const Basic = ({
             </div>
             <InputWrapper>
               <label htmlFor="settings.toc.author">{s('book.authors')}</label>
-              <UiField
-                component={ToggleField}
-                name="settings.toc.author"
-                readonly={editMode}
-              />
+              <UiField component={ToggleField} name="settings.toc.author" />
             </InputWrapper>
             <InputWrapper>
               <label htmlFor="settings.toc.date_created">
@@ -420,7 +436,6 @@ const Basic = ({
               <UiField
                 component={ToggleField}
                 name="settings.toc.date_created"
-                readonly={editMode}
               />
             </InputWrapper>
             <InputWrapper>
@@ -430,7 +445,6 @@ const Basic = ({
               <UiField
                 component={ToggleField}
                 name="settings.toc.date_updated"
-                readonly={editMode}
               />
             </InputWrapper>
           </Column>
@@ -439,21 +453,13 @@ const Basic = ({
               <label htmlFor="settings.toc.subtitle">
                 {s('book.subtitle')}
               </label>
-              <UiField
-                component={ToggleField}
-                name="settings.toc.subtitle"
-                readonly={editMode}
-              />
+              <UiField component={ToggleField} name="settings.toc.subtitle" />
             </InputWrapper>
             <InputWrapper>
               <label htmlFor="settings.toc.alt_title">
                 {s('book.altTitle')}
               </label>
-              <UiField
-                component={ToggleField}
-                name="settings.toc.alt_title"
-                readonly={editMode}
-              />
+              <UiField component={ToggleField} name="settings.toc.alt_title" />
             </InputWrapper>
           </Column>
         </Wraper>
@@ -479,6 +485,8 @@ const FormBook = withFormik({
       completeBook: (values || {}).completeBook || false,
       eachChapter: (values || {}).eachChapter || false,
       requireApprovalPreview: (values || {}).requireApprovalPreview || false,
+      formatPublicationDate: publicationDateOptions[3].value,
+      formatChapterDate: chapterDateOptions[0].value,
     },
   }),
 

@@ -4,11 +4,10 @@
 /* eslint-disable react/prop-types */
 import React, { useImperativeHandle, useContext } from 'react'
 import { withFormik, Form, Field, ErrorMessage } from 'formik'
-import { ErrorText } from '@pubsweet/ui'
+import { ErrorText, Select } from '@pubsweet/ui'
 import { th, lighten } from '@pubsweet/ui-toolkit'
 import { isEmpty } from 'lodash'
 import styled from 'styled-components'
-import Select from 'react-select'
 import { Toggle } from '../../../../components'
 import ConstantsContext from '../../../../../../client/app/constantsContext'
 
@@ -167,6 +166,16 @@ const Basic = ({
       value: 'chapterTitleMainSections',
     },
   ]
+  const publicationDateOptions = [
+    { label: 'Year (YYYY)', value: 'YYYY' },
+    { label: 'Year range (YYYY-YYYY)', value: 'YYYY-YYYY' },
+    { label: 'Month/Year (MM/YYYY)', value: 'MM/YYYY' },
+    { label: 'Day/Month/Year (DD/MM/YYYY)', value: 'DD/MM/YYYY' },
+  ]
+  const chapterDateOptions = [
+    { label: 'Month/Year (MM/YYYY)', value: 'MM/YYYY' },
+    { label: 'Day/Month/Year (DD/MM/YYYY)', value: 'DD/MM/YYYY' },
+  ]
 
   const { eachChapter, completeBook } = values.settings
   const hasSelectedOne = eachChapter || completeBook
@@ -293,6 +302,37 @@ const Basic = ({
               />
             </SelectWraper>
           </InputWrapper>
+          <br />
+          <strong>{s('book.dateFormats')}</strong>
+          <Line />
+          <InputWrapper>
+            <label>{s('book.formatPublicationDate')}</label>
+            <SelectWraper>
+              <UiField
+                name="settings.formatPublicationDate"
+                component={MenuComponent}
+                options={publicationDateOptions}
+              />
+            </SelectWraper>
+          </InputWrapper>
+          <ErrorMessage
+            name="settings.formatPublicationDate"
+            component={ErrorText}
+          />
+          <InputWrapper>
+            <label>{s('book.formatChapterDate')}</label>
+            <SelectWraper>
+              <UiField
+                name="settings.formatChapterDate"
+                component={MenuComponent}
+                options={chapterDateOptions}
+              />
+            </SelectWraper>
+          </InputWrapper>
+          <ErrorMessage
+            name="settings.formatChapterDate"
+            component={ErrorText}
+          />
         </Wraper>
         <strong>{s('book.tableOfContents')}</strong>
         <Line />
@@ -426,6 +466,9 @@ const FormBookMetadata = withFormik({
       eachChapter: (values || {}).settings.eachChapter || false,
       requireApprovalPreview:
         (values || {}).settings.requireApprovalPreview || false,
+      formatPublicationDate:
+        (values || {}).settings.formatPublicationDate || false,
+      formatChapterDate: (values || {}).settings.formatChapterDate || false,
       toc: {
         group_chapters_in_parts:
           (((values || {}).settings || {}).toc || {}).group_chapters_in_parts ||
