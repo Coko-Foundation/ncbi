@@ -115,6 +115,21 @@ export default ({ book }) => {
               data-test-id="save-book-metadata"
               onClick={async () => {
                 const formData = await modalRef.current.triggerSave()
+
+                formData.metadata.author = formData.metadata.author.filter(
+                  function(props) {
+                    delete props.__typename
+                    delete props.id
+                    return true
+                  },
+                )
+                formData.metadata.editor = formData.metadata.editor.filter(
+                  function(props) {
+                    delete props.id
+                    return true
+                  },
+                )
+
                 if (formData) {
                   updateBookMetadata({
                     update: (store, { data: { updateBook } }) => {

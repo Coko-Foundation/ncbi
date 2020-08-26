@@ -64,9 +64,11 @@ const OutlineButton = styled(Button)`
   height: 35px;
 
   &:hover {
+    color: white;
     background: transparent;
   }
   &:focus {
+    color: white;
     background: transparent;
   }
 `
@@ -88,9 +90,10 @@ const checkFileNames = (file1, file2) =>
 
 const Files = ({ values = {} }) => {
   location.hash = 'files'
-  const [uploadBookComponentVersion, { error: uploadError }] = useMutation(
-    query.UPLOAD_FILE_VERSION,
-  )
+  const [
+    uploadBookComponentVersion,
+    { loading, error: uploadError },
+  ] = useMutation(query.UPLOAD_FILE_VERSION)
 
   const {
     dispatch,
@@ -161,7 +164,7 @@ const Files = ({ values = {} }) => {
                 <ProgressBar
                   circleOneStroke="#d9edfe"
                   circleTwoStroke="#0B65CB"
-                  progress={fileVersion.percentage}
+                  progress={fileVersion?.progress}
                   size={30}
                   strokeWidth={8}
                 />
@@ -169,15 +172,15 @@ const Files = ({ values = {} }) => {
 
               {fileVersion.name}
               <OutlineButton
-                disabled={disableUploadButton || fileVersion?.progress > 0}
+                disabled={disableUploadButton || loading}
                 onClick={() => saveFileVersion()}
                 primary
               >
-                {fileVersion?.progress > 0
-                  ? `Saving ${fileVersion?.progress}% `
-                  : 'Save'}
+                {loading ? `Saving... (${fileVersion?.progress}%) ` : 'Save'}
               </OutlineButton>
+
               <OutlineButton
+                disabled={loading}
                 onClick={() => {
                   dispatch({
                     payload: {
