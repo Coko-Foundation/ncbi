@@ -135,17 +135,16 @@ export default () => {
 
   useEffect(() => {
     if (data && data.uploadConvertFileProgress) {
-      if (data.uploadConvertFileProgress.percentage % 3 === 0)
-        dispatch({
-          payload: {
-            name: data.uploadConvertFileProgress.file,
-            update: {
-              progress: data.uploadConvertFileProgress.percentage,
-              status: data.uploadConvertFileProgress.status,
-            },
+      dispatch({
+        payload: {
+          name: data.uploadConvertFileProgress.file,
+          update: {
+            progress: data.uploadConvertFileProgress.percentage,
+            status: data.uploadConvertFileProgress.status,
           },
-          type: 'update',
-        })
+        },
+        type: 'update',
+      })
     }
   }, [data])
 
