@@ -136,7 +136,7 @@ const Files = ({ values = {} }) => {
                   strokeWidth={8}
                 />
               ) : null}
-              {fileVersion.name}
+              {fileVersion.name}{' '}
               <Button
                 disabled={disableUploadButton || loading}
                 onClick={() => saveFileVersion()}
