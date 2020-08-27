@@ -33,46 +33,6 @@ const FileUpload = styled.span`
   padding: calc(${th('gridUnit')}*2);
 `
 
-const NewButton = styled(Button)`
-  color: ${th('colorPrimary')};
-  border: ${th('borderWidth')} ${th('borderStyle')} ${th('colorPrimary')};
-  border-radius: ${th('borderRadius')};
-
-  background: white;
-  margin: 0;
-  padding-top: 0;
-  padding-bottom: 0;
-  height: 35px;
-
-  &:hover {
-    background: transparent;
-  }
-  &:focus {
-    background: transparent;
-  }
-`
-
-const OutlineButton = styled(Button)`
-  color: ${th('colorPrimary')};
-  border: ${th('borderWidth')} ${th('borderStyle')} ${th('colorPrimary')};
-  border-radius: ${th('borderRadius')};
-
-  background: white;
-  margin: 10px;
-  padding-top: 0;
-  padding-bottom: 0;
-  height: 35px;
-
-  &:hover {
-    color: white;
-    background: transparent;
-  }
-  &:focus {
-    color: white;
-    background: transparent;
-  }
-`
-
 const Wraper = styled.div`
   flex-direction: column;
   padding: ${th('gridUnit')};
@@ -154,9 +114,16 @@ const Files = ({ values = {} }) => {
             })}
           >
             <input {...getInputProps({ multiple: false })} />
-            <NewButton disabled={disableUploadButton} primary>
+            <Button
+              disabled={disableUploadButton}
+              primary
+              size="small"
+              outline
+              background="transparent"
+              color="#0B65CB"
+            >
               Upload file version
-            </NewButton>
+            </Button>
           </span>
           {fileVersion?.name && (
             <FileUpload>
@@ -169,17 +136,19 @@ const Files = ({ values = {} }) => {
                   strokeWidth={8}
                 />
               ) : null}
-
               {fileVersion.name}
-              <OutlineButton
+              <Button
                 disabled={disableUploadButton || loading}
                 onClick={() => saveFileVersion()}
                 primary
+                size="small"
+                outline
+                background="transparent"
+                color="#0B65CB"
               >
                 {loading ? `Saving...` : 'Save'}
-              </OutlineButton>
-
-              <OutlineButton
+              </Button>{' '}
+              <Button
                 disabled={loading}
                 onClick={() => {
                   dispatch({
@@ -190,9 +159,13 @@ const Files = ({ values = {} }) => {
                   })
                 }}
                 primary
+                size="small"
+                outline
+                background="transparent"
+                color="#0B65CB"
               >
                 Remove
-              </OutlineButton>
+              </Button>
             </FileUpload>
           )}
           <SourceConvertedFiles files={values.fileVersions} />
