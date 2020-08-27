@@ -111,6 +111,11 @@ const BookComponentMetadata = ({ values }) => {
       <Formik
         initialValues={values}
         onSubmit={async values => {
+          values.metadata.author = values.metadata.author.filter(props => {
+            delete props.__typename
+            delete props.id
+            return true
+          })
           const saveData = await updateBookComponent({
             variables: {
               id: values.id,
