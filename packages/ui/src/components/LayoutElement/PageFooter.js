@@ -10,6 +10,7 @@ import Rss from '../../../../client/public/rss-logo.png'
 import TwitterW from '../../../../client/public/twitter-white.png'
 import FacebookW from '../../../../client/public/facebook-white.png'
 import YoutubeW from '../../../../client/public/youtube-white.png'
+import Device from '../../common/responsiveDevices'
 
 const Wrapper = styled.div`
   display: block;
@@ -50,14 +51,21 @@ const SocialIcon = styled.img`
 `
 
 const FooterSection = styled.div`
-  padding: 56px 96px 12px 96px;
+  padding: 26px;
+  @media ${Device.tablet} {
+    flex-direction: row;
+    padding: 56px 96px 12px 96px;
+  }
   background-color: #205493;
 `
 const FooterMenuWrapper = styled.div`
   width: 100%;
   margin-bottom: 36px;
   display: flex;
-  flex-direction: row;
+  flex-direction: column;
+  @media ${Device.tablet} {
+    flex-direction: row;
+  }
 `
 const FooterMenu = styled.div`
   flex-grow: 1;
