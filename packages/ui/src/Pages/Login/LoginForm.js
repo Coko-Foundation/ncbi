@@ -11,8 +11,8 @@ import {
 import { Field, ErrorMessage } from 'formik'
 
 import FormLogo from '../../../../client/public/form-logo.png'
+import Device from '../../common/responsiveDevices'
 
-const PageWrapper = styled.div``
 const Container = styled.div`
   background-color: #f1f1f1;
   display: flex;
@@ -31,18 +31,40 @@ const FormWrapper = styled.div`
   text-align: center;
   border-radius: 6px;
   box-shadow: 0 0 10px rgba(0, 0, 0, 0.25);
-  margin-top: calc(${th('gridUnit')} * 2);
-  padding: calc(${th('gridUnit')} * 4) calc(${th('gridUnit')} * 6);
+
+  @media ${Device.mobileS} {
+    max-width: 80%;
+    padding: calc(${th('gridUnit')} * 3);
+    text-align: center;
+    margin: 12px auto;
+  }
+  @media ${Device.tablet} {
+    max-width: 600px;
+    padding: calc(${th('gridUnit')} * 4) calc(${th('gridUnit')} * 6);
+    margin-top: calc(${th('gridUnit')} * 2);
+  }
 `
 
 const StyledColumn = styled(CenteredColumn)`
+  max-width: 100%;
   margin: calc(${th('gridUnit')} * 4) auto;
+  @media ${Device.tablet} {
+    margin: calc(${th('gridUnit')} * 8) auto;
+  }
 `
 
+const Warning = styled.p`
+  color: #ff2d1a;
+  @media ${Device.tablet} {
+    display: none;
+  }
+`
 const SubmitButton = styled(Button)`
   height: 36px;
   width: 100%;
   font-size: 12pt;
+  font-family: 'Source Sans Pro';
+  font-weight: 400;
   padding: 0;
   text-transform: none;
 `
@@ -109,43 +131,42 @@ const RememberMeInput = props => (
 const LoginForm = ({ handleSubmit, errors, isValid }) => {
   const [rememberMe, setRememberMe] = useState({ checked: false })
   return (
-    <PageWrapper>
-      <Container>
-        <StyledColumn>
-          <Logo src={FormLogo} alt="Logo" />
-          <FormWrapper>
-            <form onSubmit={handleSubmit}>
-              <Field component={UsernameInput} name="username" />
-              {errors.username && (
-                <StyledErrorMessage component={ErrorText} name="username" />
-              )}
-              <Field component={PasswordInput} name="password" />
-              {errors.password && (
-                <StyledErrorMessage component={ErrorText} name="password" />
-              )}
-              <RemeberMeWrapper>
-                <Field
-                  component={RememberMeInput}
-                  checked={rememberMe.checked}
-                  onChange={event => {
-                    setRememberMe({ checked: event.target.checked })
-                  }}
-                  value={rememberMe.checked}
-                  name="remember"
-                />
-                <a href="/">Forgot password ?</a>
-              </RemeberMeWrapper>
-              <SubmitButton disabled={!isValid} primary type="submit">
-                Log in
-              </SubmitButton>
-            </form>
-            <NoAccountNote>
-              No account yet? <a href="/">Register</a>
-            </NoAccountNote>
-          </FormWrapper>
-        </StyledColumn>
-      </Container>
-    </PageWrapper>
+    <Container>
+      <StyledColumn>
+        <Logo src={FormLogo} alt="Logo" />
+        <Warning>This the tool is not suitable for mobile use !</Warning>
+        <FormWrapper>
+          <form onSubmit={handleSubmit}>
+            <Field component={UsernameInput} name="username" />
+            {errors.username && (
+              <StyledErrorMessage component={ErrorText} name="username" />
+            )}
+            <Field component={PasswordInput} name="password" />
+            {errors.password && (
+              <StyledErrorMessage component={ErrorText} name="password" />
+            )}
+            <RemeberMeWrapper>
+              <Field
+                component={RememberMeInput}
+                checked={rememberMe.checked}
+                onChange={event => {
+                  setRememberMe({ checked: event.target.checked })
+                }}
+                value={rememberMe.checked}
+                name="remember"
+              />
+              <a href="/">Forgot password ?</a>
+            </RemeberMeWrapper>
+            <SubmitButton disabled={!isValid} primary type="submit">
+              Log in
+            </SubmitButton>
+          </form>
+          <NoAccountNote>
+            No account yet? <a href="/">Register</a>
+          </NoAccountNote>
+        </FormWrapper>
+      </StyledColumn>
+    </Container>
   )
 }
 
