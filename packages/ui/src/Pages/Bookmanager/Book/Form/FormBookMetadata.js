@@ -263,6 +263,7 @@ const Basic = ({
                   component={DateFields}
                   name="metadata.pub_date"
                   format="DD/MM/YYYY"
+                  separator="/"
                 />
                 {/* <DatePicker
                   name="metadata.pub_date"

@@ -5,7 +5,7 @@ import React, { useState } from 'react'
 import styled from 'styled-components'
 import { th } from '@pubsweet/ui-toolkit'
 import { Field, ErrorMessage } from 'formik'
-import { TextField } from '@pubsweet/ui'
+import { TextField, Icon as uiIcon } from '@pubsweet/ui'
 import { setDefaultLocale } from 'react-datepicker'
 const Root = styled.div`
   display: flex;
@@ -16,6 +16,9 @@ const TextFieldUI = styled(TextField)`
   margin-left: ${th('gridUnit')};
   height: calc(${th('gridUnit')} * 4);
   max-width: 50px;
+`
+const Icon = styled(uiIcon)`
+  cursor: pointer;
 `
 
 const DateFields = ({
@@ -46,13 +49,39 @@ const DateFields = ({
     format === YearRange
   const showYear2 = format === YearRange
 
+  const changeDay = event => {
+    const { value } = event.target
+    if (isNaN(value)) return setDay(1)
+    if (value > 31 && value != '') return setDay(31)
+    if (value < 1 && value != '') return setDay(1)
+    setDay(value)
+  }
+
+  const changeMonth = event => {
+    const { value } = event.target
+    if (value > 12 && value != '') return setMonth(12)
+    if (value < 1 && value != '') return setMonth(1)
+    setMonth(value)
+  }
+  const changeYear = event => {
+    const { value } = event.target
+    if (value < 1 && value != '') return setYear(1)
+    // if (value >&& value != '') return setYear(1)
+    setYear(value)
+  }
+  const setTodayDate = () => {}
+  const clearDate = () => {
+    setDay('')
+    setMonth('')
+    setYear('')
+  }
   return (
     <Root>
       {showDay ? (
         <TextFieldUI
           value={day}
           placeholder="DD"
-          onChange={event => setDay(event.target.value)}
+          onChange={event => changeDay(event)}
         />
       ) : null}
 
@@ -61,7 +90,7 @@ const DateFields = ({
         <TextFieldUI
           value={month}
           placeholder="MM"
-          onChange={event => setMonth(event.target.value)}
+          onChange={event => changeMonth(event)}
         />
       ) : null}
       {showMonth && showYear ? separator : ''}
@@ -69,7 +98,7 @@ const DateFields = ({
         <TextFieldUI
           value={year}
           placeholder="YYYY"
-          onChange={event => setYear(event.target.value)}
+          onChange={event => changeYear(event)}
         />
       ) : null}
       {showYear && showYear2 ? separator : ''}
@@ -77,9 +106,16 @@ const DateFields = ({
         <TextFieldUI
           value={year2}
           placeholder="YYYY"
-          onChange={event => setYear2(event.target.value)}
+          onChange={event => changeYear(event)}
         />
       ) : null}
+
+      <Icon title="Today Date" onClick={() => setTodayDate()}>
+        crosshair
+      </Icon>
+      <Icon title="Clear Date" color="red" onClick={() => clearDate()}>
+        x
+      </Icon>
     </Root>
   )
 }
