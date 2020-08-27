@@ -21,7 +21,7 @@ import { isEmpty } from 'lodash'
 import moment from 'moment'
 import styled from 'styled-components'
 import { MetadataTabs } from '.'
-
+import { DateFields } from '../../../../components'
 const Wraper = styled.div`
   display: flex;
   justify-content: space-between;
@@ -259,7 +259,12 @@ const Basic = ({
             <InputWrapper>
               <label htmlFor="metadata.pub_date">Date of publication</label>
               <StyledWrapper>
-                <DatePicker
+                <UiField
+                  component={DateFields}
+                  name="metadata.pub_date"
+                  format="DD/MM/YYYY"
+                />
+                {/* <DatePicker
                   name="metadata.pub_date"
                   onChange={date => {
                     setFieldValue(
@@ -273,7 +278,7 @@ const Basic = ({
                   showYearDropdown
                   todayButton="Today"
                   value={values.metadata.pub_date}
-                />
+                /> */}
               </StyledWrapper>
             </InputWrapper>
             <ErrorMessage component={ErrorText} name="metadata.pub_date" />
