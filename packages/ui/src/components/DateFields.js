@@ -122,7 +122,7 @@ const DateFields = ({
   format,
   separator = '-',
   field,
-  form: { setFieldValue, setFieldError, validateForm },
+  form: { setFieldValue, setFieldError },
 }) => {
   const dateObject = convertStringToDate(format, field.value)
   const [day, setDay] = useState(dateObject?.day)
@@ -182,7 +182,7 @@ const DateFields = ({
     } else {
       setFieldError(field.name, 'Not a valid Date')
       // setError('Not a valid Date')
-      validateForm()
+      // validateForm()
       // setFullDate('')
     }
     // setFullDate(date)

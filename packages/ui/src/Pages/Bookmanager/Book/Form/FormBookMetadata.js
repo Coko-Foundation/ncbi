@@ -1,9 +1,3 @@
-/* eslint-disable no-unused-vars */
-/* eslint-disable no-debugger */
-/* eslint-disable sort-keys */
-/* eslint-disable jsx-a11y/label-has-for */
-/* eslint-disable no-unused-expressions */
-/* eslint-disable react/prop-types */
 import config from 'config'
 import React, { useImperativeHandle, useEffect, useState } from 'react'
 import { withFormik, Form, Field, ErrorMessage } from 'formik'
@@ -172,7 +166,7 @@ const Basic = ({
   useImperativeHandle(props.formikFormRef, () => ({
     triggerSave: async () => {
       submitForm()
-      const isValid = await validateForm(values, dateformat)
+      const isValid = await validateForm()
       if (isEmpty(isValid)) {
         return Object.assign(values, {
           file: acceptedFiles[0] || {},
@@ -199,8 +193,8 @@ const Basic = ({
                       {url ? (
                         <img alt="preview" height="154" src={url} />
                       ) : (
-                        <span> drop cover here</span>
-                      )}
+                          <span> drop cover here</span>
+                        )}
                     </Dropzone>
                     <ButtonsContainer>
                       <IconButton
