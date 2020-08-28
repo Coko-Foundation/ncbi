@@ -107,6 +107,7 @@ export default ({ book }) => {
                 file={book.file}
                 formikFormRef={modalRef}
                 values={book}
+                dateformat={book.settings.formatPublicationDate}
               />
             </DragAndDrop>
           </ModalBody>

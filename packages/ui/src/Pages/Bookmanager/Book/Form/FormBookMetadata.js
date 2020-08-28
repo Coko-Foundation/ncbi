@@ -22,6 +22,7 @@ import moment from 'moment'
 import styled from 'styled-components'
 import { MetadataTabs } from '.'
 import { DateFields } from '../../../../components'
+import { format } from 'prettier'
 const Wraper = styled.div`
   display: flex;
   justify-content: space-between;
@@ -141,12 +142,12 @@ const Basic = ({
   editForm,
   editMode,
   values,
+  dateformat,
   validateForm,
   file,
   ...props
 }) => {
   const { acceptedFiles, getRootProps, getInputProps } = useDropzone()
-
   const [fileList, setFileList] = useState([])
 
   const [url, setUrl] = useState(
@@ -171,7 +172,7 @@ const Basic = ({
   useImperativeHandle(props.formikFormRef, () => ({
     triggerSave: async () => {
       submitForm()
-      const isValid = await validateForm()
+      const isValid = await validateForm(values, dateformat)
       if (isEmpty(isValid)) {
         return Object.assign(values, {
           file: acceptedFiles[0] || {},
@@ -262,27 +263,13 @@ const Basic = ({
                 <UiField
                   component={DateFields}
                   name="metadata.pub_date"
-                  format="DD/MM/YYYY"
+                  format={dateformat}
                   separator="/"
                 />
-                {/* <DatePicker
-                  name="metadata.pub_date"
-                  onChange={date => {
-                    setFieldValue(
-                      'metadata.pub_date',
-                      moment(date).format('YYYY-MM-DD'),
-                    )
-                  }}
-                  openToDate={new Date()}
-                  placeholderText="YYYY-MM-DD"
-                  showMonthDropdown
-                  showYearDropdown
-                  todayButton="Today"
-                  value={values.metadata.pub_date}
-                /> */}
               </StyledWrapper>
+              {console.log(errors?.metadata?.pub_date)}
+              <ErrorMessage component={ErrorText} name="metadata.pub_date" />
             </InputWrapper>
-            <ErrorMessage component={ErrorText} name="metadata.pub_date" />
             <InputWrapper>
               <label htmlFor="edition">Edition</label>
               <UiField
@@ -348,9 +335,7 @@ const FormBookMetadata = withFormik({
       author: values.metadata.author || [],
       editor: values.metadata.editor || [],
       language: values.metadata.language || 'English',
-      pub_date: values.metadata.pub_date
-        ? moment(values.metadata.pub_date).format('YYYY-MM-DD')
-        : '',
+      pub_date: values.metadata.pub_date || '',
       pub_loc: values.metadata.pub_loc || '',
       pub_name: values.metadata.pub_name || '',
     },
@@ -358,9 +343,12 @@ const FormBookMetadata = withFormik({
 
   validate: values => {
     const errors = {}
-
+    // console.log(props)
     !values.title ? (errors.title = 'Title is required') : null
 
+    // moment(values.metadata.pub_date, format, true).isValid()
+    //   ? (errors.metadata.pub_date = 'Not a valid date')
+    //   : null
     return errors
   },
 })(Basic)
