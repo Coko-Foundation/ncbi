@@ -42,7 +42,7 @@ const BookComponentTabs = ({ book, bookComponent }) => {
       key: '#metadata',
       content: (
         <TabContainer>
-          <BookComponentMetadata values={bookComponent} />
+          <BookComponentMetadata values={bookComponent} dateformat={book?.settings?.formatChapterDate} />
         </TabContainer>
       ),
     },

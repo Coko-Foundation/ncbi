@@ -24,7 +24,7 @@ import moment from 'moment'
 import styled from 'styled-components'
 
 import query from '../graphql'
-import { ActionBar, Notification } from '../../../components'
+import { ActionBar, Notification, DateFields } from '../../../components'
 import AuthorsContainer from '../Book/Form'
 import ConstantsContext from '../../../../../client/app/constantsContext'
 
@@ -99,7 +99,7 @@ const TextAreaFieldComponent = ({ field, form, ...props }) => (
   <TextArea {...field} {...props} />
 )
 
-const BookComponentMetadata = ({ values }) => {
+const BookComponentMetadata = ({ values, dateformat }) => {
   location.hash = 'metadata'
   const { s } = useContext(ConstantsContext)
   const [updateBookComponent, { error }] = useMutation(
@@ -193,52 +193,31 @@ const BookComponentMetadata = ({ values }) => {
                     <InputWrapper>
                       <label htmlFor="date_created">Date created</label>
                       <StyledWrapper>
-                        <DatePicker
+                        <UiField
+                          component={DateFields}
                           name="metadata.date_created"
-                          onChange={date => {
-                            setFieldValue(
-                              'metadata.date_created',
-                              moment(date).format('YYYY-MM-DD'),
-                            )
-                          }}
-                          placeholderText="YYYY-MM-DD"
-                          showMonthDropdown
-                          showYearDropdown
-                          todayButton="Today"
-                          value={values.metadata.date_created}
+                          format={dateformat}
+                          separator="/"
                         />
+                        {errors?.date_created ? <ErrorText>{errors?.date_created}</ErrorText> : null}
+
                       </StyledWrapper>
                     </InputWrapper>
-                    <ErrorMessage
-                      component={ErrorText}
-                      name="metadata.date_created"
-                    />
+
                   </Column>
                   <Column>
                     <InputWrapper>
                       <label htmlFor="date_updated">Date updated</label>
                       <StyledWrapper>
-                        <DatePicker
+                        <UiField
+                          component={DateFields}
                           name="metadata.date_updated"
-                          onChange={date => {
-                            setFieldValue(
-                              'metadata.date_updated',
-                              moment(date).format('YYYY-MM-DD'),
-                            )
-                          }}
-                          placeholderText="YYYY-MM-DD"
-                          showMonthDropdown
-                          showYearDropdown
-                          todayButton="Today"
-                          value={values.metadata.date_updated}
+                          format={dateformat}
+                          separator="/"
                         />
+                        {errors?.date_updated ? <ErrorText>{errors?.date_updated}</ErrorText> : null}
                       </StyledWrapper>
                     </InputWrapper>
-                    <ErrorMessage
-                      component={ErrorText}
-                      name="metadata.date_updated"
-                    />
-
                     <InputWrapper>
                       <label htmlFor="language">Language </label>
                       <UiField
