@@ -118,14 +118,14 @@ export default ({ book }) => {
                 const formData = await modalRef.current.triggerSave()
 
                 formData.metadata.author = formData.metadata.author.filter(
-                  function(props) {
+                  function (props) {
                     delete props.__typename
                     delete props.id
                     return true
                   },
                 )
                 formData.metadata.editor = formData.metadata.editor.filter(
-                  function(props) {
+                  function (props) {
                     delete props.id
                     return true
                   },

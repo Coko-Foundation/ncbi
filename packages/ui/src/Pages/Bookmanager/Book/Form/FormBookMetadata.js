@@ -16,7 +16,8 @@ import moment from 'moment'
 import styled from 'styled-components'
 import { MetadataTabs } from '.'
 import { DateFields } from '../../../../components'
-import { format } from 'prettier'
+// import { format } from 'prettier'
+//#region  Styled Components
 const Wraper = styled.div`
   display: flex;
   justify-content: space-between;
@@ -114,7 +115,7 @@ const StyledWrapper = styled.div`
     width: 100%;
   }
 `
-
+//#endregion
 const TextAreaFieldWrapper = styled.div`
   width: 70%;
 `
@@ -260,9 +261,8 @@ const Basic = ({
                   format={dateformat}
                   separator="/"
                 />
+                {errors?.pub_date ? <ErrorText>{errors?.pub_date}</ErrorText> : null}
               </StyledWrapper>
-              {console.log(errors?.metadata?.pub_date)}
-              <ErrorMessage component={ErrorText} name="metadata.pub_date" />
             </InputWrapper>
             <InputWrapper>
               <label htmlFor="edition">Edition</label>
@@ -283,7 +283,7 @@ const Basic = ({
                 readonly={editMode}
               />
             </InputWrapper>
-            <ErrorMessage component={ErrorText} name="pub_name" />
+            <ErrorMessage component={ErrorText} name="metadata.pub_name" />
 
             <InputWrapper>
               <label htmlFor="metadata.pub_loc">Publisher location</label>
@@ -334,17 +334,28 @@ const FormBookMetadata = withFormik({
       pub_name: values.metadata.pub_name || '',
     },
   }),
-
-  validate: values => {
+  validate: (values, ...props) => {
     const errors = {}
-    // console.log(props)
     !values.title ? (errors.title = 'Title is required') : null
+    const { dateformat } = props[0]
+    const { pub_date } = values.metadata
+    if (pub_date) {
+      if (dateformat !== 'YYYY-YYYY') {
+        const isValidDate = moment(pub_date, dateformat, true).isValid()
+        pub_date && !isValidDate
+          ? (errors.pub_date = `Not a valid date`)
+          : null
+      } else {
+        const isValid = moment(pub_date, dateformat, true).isValid()
+        pub_date && !isValid
+          ? (errors.pub_date = `Not a valid date range`)
+          : null
+      }
+    }
 
-    // moment(values.metadata.pub_date, format, true).isValid()
-    //   ? (errors.metadata.pub_date = 'Not a valid date')
-    //   : null
+
     return errors
-  },
+  }
 })(Basic)
 
 export default FormBookMetadata

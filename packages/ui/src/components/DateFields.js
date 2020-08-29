@@ -3,12 +3,10 @@
 /* eslint-disable react/prop-types */
 import React, { useState, useEffect } from 'react'
 import styled from 'styled-components'
-import { TextField, Icon as uiIcon, ErrorText } from '@pubsweet/ui'
+import { TextField, Icon as uiIcon } from '@pubsweet/ui'
 import { th } from '@pubsweet/ui-toolkit'
-import { Field, ErrorMessage } from 'formik'
-import { setDefaultLocale } from 'react-datepicker'
 import moment from 'moment'
-import { set } from 'lodash'
+
 //#region  styled components
 const Root = styled.div`
   display: flex;
@@ -38,7 +36,7 @@ const convertStringToDate = (format, dateString) => {
   if (dateString) {
     switch (format) {
       case DayMonthYear: {
-        isValid = moment(dateString, DayMonthYear).isValid()
+        isValid = moment(dateString, DayMonthYear, true).isValid()
         isValid ? (returnDate = moment(dateString, DayMonthYear)) : null
         if (isValid)
           returnObject = {
@@ -86,27 +84,26 @@ const convertStringToDate = (format, dateString) => {
         isValid = moment(dateString, Year).isValid()
         isValid
           ? (returnObject = {
-              day: null,
-              month: null,
-              year: dateString,
-              year2: null,
-            })
+            day: null,
+            month: null,
+            year: moment(dateString, Year).year(),
+            year2: null,
+          })
           : null
         break
       }
       case YearRange: {
-        console.log(dateString, dateString.split('-'))
         const years = dateString.split('-')
         isValid =
           moment(years[0], Year, true).isValid() &&
           moment(years[1], Year, true).isValid()
         isValid
           ? (returnObject = {
-              day: null,
-              month: null,
-              year: years[0],
-              year2: years[1],
-            })
+            day: null,
+            month: null,
+            year: years[0],
+            year2: years[1],
+          })
           : null
         break
       }
@@ -122,14 +119,14 @@ const DateFields = ({
   format,
   separator = '-',
   field,
-  form: { setFieldValue, setFieldError },
+  form: { setFieldValue, validateForm },
 }) => {
   const dateObject = convertStringToDate(format, field.value)
   const [day, setDay] = useState(dateObject?.day)
   const [month, setMonth] = useState(dateObject?.month)
   const [year, setYear] = useState(dateObject?.year)
   const [year2, setYear2] = useState(dateObject?.year2)
-  const [error, setError] = useState('')
+
 
   const showDay = format === DayMonthYear
   const showMonth = format === DayMonthYear || format === MonthYear
@@ -142,56 +139,35 @@ const DateFields = ({
   const checkDateValidity = (_day, _month, _year, _year2) => {
     let isValid = true
     let date = ''
-    if (!_day && !_month && !_year && !_year2) {
-      return setError('')
-    }
     switch (format) {
       case DayMonthYear: {
-        isValid = moment(
-          `${_day}/${_month}/${_year}`,
-          DayMonthYear,
-          true,
-        ).isValid()
-        isValid ? (date = `${_day}/${_month}/${_year}`) : null
+        _day && _month && _year ? date = `${_day}/${_month}/${_year}` : date = ''
+
         break
       }
       case MonthYear: {
-        isValid = moment(`${_month}/${_year}`, MonthYear, true).isValid()
-        isValid ? (date = `${_month}/${_year}`) : null
+        date = _month && _year ? `${_month}/${_year}` : ''
         break
       }
       case Year: {
-        isValid = moment(`${_year}`, Year, true).isValid()
-        isValid ? (date = `${_year}`) : null
+        date = _year ? `${_year}` : ''
         break
       }
       case YearRange: {
-        isValid =
-          moment(`${_year}`, Year, true).isValid() &&
-          moment(`${_year2}`, Year, true).isValid()
-        isValid ? (date = `${_year}-${_year2}`) : null
+        date = _year && _year2 ? `${_year}-${year2}` : ''
         break
       }
       default:
       // code block
     }
-    if (isValid) {
-      // setFullDate(date)
-      setFieldError(field.name, '')
-      setError('')
-    } else {
-      setFieldError(field.name, 'Not a valid Date')
-      // setError('Not a valid Date')
-      // validateForm()
-      // setFullDate('')
-    }
-    // setFullDate(date)
+
+    validateForm()
     return date
   }
 
   useEffect(() => {
     const dt = checkDateValidity(day, month, year, year2)
-    dt ? setFieldValue(field.name, dt) : null
+    setFieldValue(field.name, dt)
   }, [day, month, year, year2])
 
   //#region  handle sepparate filed changes
@@ -201,7 +177,6 @@ const DateFields = ({
     if (value > 31 && value != '') return setDay(31)
     if (value < 0 && value != '') return setDay(1)
     setDay(value)
-    // checkDateValidity(value, month, year, year2)
   }
 
   const changeMonth = event => {
@@ -210,7 +185,6 @@ const DateFields = ({
     if (value > 12 && value != '') return setMonth(12)
     if (value < 0 && value != '') return setMonth(1)
     setMonth(value)
-    // checkDateValidity(day, value, year, year2)
   }
   const changeYear = event => {
     const thisyear = moment().format('YYYY')
@@ -227,7 +201,6 @@ const DateFields = ({
     const IsValidDate = isNaN(value) || (value < 0 && value != '')
     if (IsValidDate) return setYear2('')
     setYear2(value)
-    // checkDateValidity(day, month, year, value)
   }
   //#endregion
 
@@ -308,7 +281,6 @@ const DateFields = ({
           x
         </Icon>
       </Root>
-      <ErrorText>{error}</ErrorText>
     </>
   )
 }
