@@ -17,7 +17,6 @@ import {
 } from '@pubsweet/ui'
 import { useMutation } from '@apollo/react-hooks'
 import moment from 'moment'
-import 'react-datepicker/dist/react-datepicker.css'
 import { th } from '@pubsweet/ui-toolkit'
 import styled from 'styled-components'
 import query from '../graphql'

@@ -55,7 +55,7 @@ const convertStringToDate = (format, dateString) => {
       }
       case MonthYear: {
         const dt = dateString.split('/')
-        isValid = moment(dateString, MonthYear).isValid()
+        isValid = moment(dateString, MonthYear, true).isValid()
         const isValidCustom = moment(`${dt[1]}/${dt[2]}`, MonthYear).isValid()
         if (isValid) {
           returnDate = moment(dateString, MonthYear)
