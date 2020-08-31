@@ -88,12 +88,12 @@ const TextAreaFieldWrapper = styled.div`
   width: 70%;
 `
 //#endregion 
-
+//#region  Formik components 
 const TextFieldComponent = ({ field, form, ...props }) => (
   <TextField {...field} {...props} />
 )
 
-const TextAreaFieldComponent = ({ field, form, ...props }) => (
+const TextAreaComponent = ({ field, form, ...props }) => (
   <TextArea {...field} {...props} />
 )
 const validateDate = (value, dateformat) => {
@@ -113,14 +113,13 @@ const validateDate = (value, dateformat) => {
   }
   return error
 }
-
+//#endregion
 const BookComponentMetadata = ({ values, dateformat }) => {
   location.hash = 'metadata'
   const { s } = useContext(ConstantsContext)
   const [updateBookComponent, { error }] = useMutation(
     query.UPDATE_BOOK_COMPONENT,
   )
-
   return (
     <>
       <Formik
@@ -239,7 +238,7 @@ const BookComponentMetadata = ({ values, dateformat }) => {
                       <label htmlFor="abstract">Abstract</label>
                       <TextAreaFieldWrapper>
                         <TextAreaField
-                          component={TextAreaFieldComponent}
+                          component={TextAreaComponent}
                           disabled
                           name="abstract"
                         />
