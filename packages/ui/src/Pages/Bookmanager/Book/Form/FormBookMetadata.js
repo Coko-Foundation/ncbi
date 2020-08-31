@@ -1,3 +1,8 @@
+/* eslint-disable no-unused-vars */
+/* eslint-disable no-debugger */
+/* eslint-disable sort-keys */
+/* eslint-disable jsx-a11y/label-has-for */
+/* eslint-disable no-unused-expressions */
 import config from 'config'
 import React, { useImperativeHandle, useEffect, useState } from 'react'
 import { withFormik, Form, Field, ErrorMessage } from 'formik'
@@ -16,7 +21,7 @@ import moment from 'moment'
 import styled from 'styled-components'
 import { MetadataTabs } from '.'
 import { DateFields } from '../../../../components'
-// import { format } from 'prettier'
+
 //#region  Styled Components
 const Wraper = styled.div`
   display: flex;
@@ -142,6 +147,7 @@ const Basic = ({
   file,
   ...props
 }) => {
+
   const { acceptedFiles, getRootProps, getInputProps } = useDropzone()
   const [fileList, setFileList] = useState([])
 

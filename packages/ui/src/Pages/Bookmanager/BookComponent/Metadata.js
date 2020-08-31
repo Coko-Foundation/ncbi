@@ -120,11 +120,13 @@ const BookComponentMetadata = ({ values, dateformat }) => {
   const [updateBookComponent, { error }] = useMutation(
     query.UPDATE_BOOK_COMPONENT,
   )
+
   return (
     <>
       <Formik
         initialValues={values}
         onSubmit={async values => {
+
           values.metadata.author = values.metadata.author.filter(props => {
             delete props.__typename
             delete props.id
@@ -163,6 +165,7 @@ const BookComponentMetadata = ({ values, dateformat }) => {
                       />
                     </InputWrapper>
                     <ErrorMessage component={ErrorText} name="title" />
+
                     <InputWrapper>
                       <label htmlFor="Id">ID </label>
                       <UiField
@@ -175,6 +178,7 @@ const BookComponentMetadata = ({ values, dateformat }) => {
                       component={ErrorText}
                       name="metadata.book_component_id"
                     />
+
                     <InputWrapper>
                       <label htmlFor="sub_title">Subtitle </label>
                       <UiField
@@ -206,7 +210,6 @@ const BookComponentMetadata = ({ values, dateformat }) => {
 
                       </StyledWrapper>
                     </InputWrapper>
-
                   </Column>
                   <Column>
                     <InputWrapper>
