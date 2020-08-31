@@ -16,18 +16,16 @@ import {
   Button,
 } from '@pubsweet/ui'
 import { useMutation } from '@apollo/react-hooks'
-
-import DatePicker from 'react-datepicker'
+import moment from 'moment'
 import 'react-datepicker/dist/react-datepicker.css'
 import { th } from '@pubsweet/ui-toolkit'
-import moment from 'moment'
 import styled from 'styled-components'
-
 import query from '../graphql'
 import { ActionBar, Notification, DateFields } from '../../../components'
 import AuthorsContainer from '../Book/Form'
 import ConstantsContext from '../../../../../client/app/constantsContext'
 
+//#region  Styled components
 const Wraper = styled.div`
   display: flex;
   padding: ${th('gridUnit')};
@@ -90,6 +88,7 @@ const StyledWrapper = styled.div`
 const TextAreaFieldWrapper = styled.div`
   width: 70%;
 `
+//#endregion 
 
 const TextFieldComponent = ({ field, form, ...props }) => (
   <TextField {...field} {...props} />
@@ -98,6 +97,23 @@ const TextFieldComponent = ({ field, form, ...props }) => (
 const TextAreaFieldComponent = ({ field, form, ...props }) => (
   <TextArea {...field} {...props} />
 )
+const validateDate = (value, dateformat) => {
+  let error;
+  if (value) {
+    if (dateformat !== 'YYYY-YYYY') {
+      const isValidDate = moment(value, dateformat, true).isValid()
+      value && !isValidDate
+        ? (error = `Not a valid date`)
+        : null
+    } else {
+      const isValid = moment(value, dateformat, true).isValid()
+      value && !isValid
+        ? (error = `Not a valid date range`)
+        : null
+    }
+  }
+  return error
+}
 
 const BookComponentMetadata = ({ values, dateformat }) => {
   location.hash = 'metadata'
@@ -133,7 +149,6 @@ const BookComponentMetadata = ({ values, dateformat }) => {
       >
         {props => {
           const { values, errors, handleSubmit, setFieldValue } = props
-
           !values.metadata ? (values.metadata = {}) : null
           !values.metadata.author ? (values.metadata.author = []) : null
           return (
@@ -150,7 +165,6 @@ const BookComponentMetadata = ({ values, dateformat }) => {
                       />
                     </InputWrapper>
                     <ErrorMessage component={ErrorText} name="title" />
-
                     <InputWrapper>
                       <label htmlFor="Id">ID </label>
                       <UiField
@@ -163,7 +177,6 @@ const BookComponentMetadata = ({ values, dateformat }) => {
                       component={ErrorText}
                       name="metadata.book_component_id"
                     />
-
                     <InputWrapper>
                       <label htmlFor="sub_title">Subtitle </label>
                       <UiField
@@ -172,11 +185,6 @@ const BookComponentMetadata = ({ values, dateformat }) => {
                         name="metadata.sub_title"
                       />
                     </InputWrapper>
-                    <ErrorMessage
-                      component={ErrorText}
-                      name="metadata.sub_title"
-                    />
-
                     <InputWrapper>
                       <label htmlFor="alt_title">Alternative title </label>
                       <UiField
@@ -185,10 +193,6 @@ const BookComponentMetadata = ({ values, dateformat }) => {
                         name="metadata.alt_title"
                       />
                     </InputWrapper>
-                    <ErrorMessage
-                      component={ErrorText}
-                      name="metadata.alt_title"
-                    />
 
                     <InputWrapper>
                       <label htmlFor="date_created">Date created</label>
@@ -198,8 +202,9 @@ const BookComponentMetadata = ({ values, dateformat }) => {
                           name="metadata.date_created"
                           format={dateformat}
                           separator="/"
+                          validate={(value) => validateDate(value, dateformat)}
                         />
-                        {errors?.date_created ? <ErrorText>{errors?.date_created}</ErrorText> : null}
+                        {errors?.metadata?.date_created ? <ErrorText>{errors?.metadata?.date_created}</ErrorText> : null}
 
                       </StyledWrapper>
                     </InputWrapper>
@@ -214,8 +219,9 @@ const BookComponentMetadata = ({ values, dateformat }) => {
                           name="metadata.date_updated"
                           format={dateformat}
                           separator="/"
+                          validate={(value) => validateDate(value, dateformat)}
                         />
-                        {errors?.date_updated ? <ErrorText>{errors?.date_updated}</ErrorText> : null}
+                        {errors?.metadata?.date_updated ? <ErrorText>{errors?.metadata?.date_updated}</ErrorText> : null}
                       </StyledWrapper>
                     </InputWrapper>
                     <InputWrapper>
