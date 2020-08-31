@@ -10,6 +10,8 @@
   "ncbi-data-model/src/organisation",
   "ncbi-data-model/src/user",
   "ncbi-data-model/src/activityLog",
+  "ncbi-data-model/src/channel",
+  "ncbi-data-model/src/message",
   "ncbi-api",
   "ncbi-data-services/src/events/eventService"
 ]
