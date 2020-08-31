@@ -30,7 +30,7 @@ const [Year, YearRange, MonthYear, DayMonthYear] = [
   'DD/MM/YYYY',
 ]
 const get2DigitNumber = (number) => {
-  return Number(number) < 10 ? '0' + number : number
+  return Number(number) < 10 ? '0' + Number(number) : number
 }
 const convertStringToDate = (format, dateString) => {
   const emptyObject = { day: null, month: null, year: null, year2: null }
