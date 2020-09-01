@@ -9,7 +9,7 @@
 import React from 'react'
 import { useMutation } from '@apollo/react-hooks'
 import { getOperationName } from 'apollo-utilities'
-import { Accordion, Button } from '@pubsweet/ui'
+import { Accordion, Button, ErrorText } from '@pubsweet/ui'
 import { th, lighten } from '@pubsweet/ui-toolkit'
 import 'react-datepicker/dist/react-datepicker.css'
 import styled from 'styled-components'
@@ -87,20 +87,21 @@ const Files = ({ values = {} }) => {
 
     uploadError
       ? Notification({
-          message: 'Could not upload file ',
-          type: 'danger',
-          title: 'Error',
-        })
+        message: 'Could not upload file ',
+        type: 'danger',
+        title: 'Error',
+      })
       : null
   }
 
   let disableUploadButton = values?.publishedDate
+  const checkFileName = checkFileNames(
+    values?.publishedVersions[0]?.metadata.filename,
+    fileVersion?.name,
+  )
   disableUploadButton =
-    disableUploadButton ||
-    checkFileNames(
-      values?.publishedVersions[0]?.metadata.filename,
-      fileVersion?.name,
-    )
+    disableUploadButton || checkFileName
+
   return (
     <Wraper>
       <Accordion label="Book Component" startExpanded>
@@ -126,47 +127,50 @@ const Files = ({ values = {} }) => {
             </Button>
           </span>
           {fileVersion?.name && (
-            <FileUpload>
-              {fileVersion?.progress ? (
-                <ProgressBar
-                  circleOneStroke="#d9edfe"
-                  circleTwoStroke="#0B65CB"
-                  progress={fileVersion?.progress}
-                  size={30}
-                  strokeWidth={8}
-                />
-              ) : null}
-              {fileVersion.name}{' '}
-              <Button
-                disabled={disableUploadButton || loading}
-                onClick={() => saveFileVersion()}
-                primary
-                size="small"
-                outline
-                background="transparent"
-                color="#0B65CB"
-              >
-                {loading ? `Saving...` : 'Save'}
-              </Button>{' '}
-              <Button
-                disabled={loading}
-                onClick={() => {
-                  dispatch({
-                    payload: {
-                      name: fileVersion.name,
-                    },
-                    type: 'remove',
-                  })
-                }}
-                primary
-                size="small"
-                outline
-                background="transparent"
-                color="#0B65CB"
-              >
-                Remove
+            <>
+              <FileUpload>
+                {fileVersion?.progress ? (
+                  <ProgressBar
+                    circleOneStroke="#d9edfe"
+                    circleTwoStroke="#0B65CB"
+                    progress={fileVersion?.progress}
+                    size={30}
+                    strokeWidth={8}
+                  />
+                ) : null}
+                {fileVersion.name}{' '}
+                <Button
+                  disabled={disableUploadButton || loading}
+                  onClick={() => saveFileVersion()}
+                  primary
+                  size="small"
+                  outline
+                  background="transparent"
+                  color="#0B65CB"
+                >
+                  {loading ? `Saving...` : 'Save'}
+                </Button>{' '}
+                <Button
+                  disabled={loading}
+                  onClick={() => {
+                    dispatch({
+                      payload: {
+                        name: fileVersion.name,
+                      },
+                      type: 'remove',
+                    })
+                  }}
+                  primary
+                  size="small"
+                  outline
+                  background="transparent"
+                  color="#0B65CB"
+                >
+                  Remove
               </Button>
-            </FileUpload>
+              </FileUpload>
+              {checkFileName ? <ErrorText>File name should be: {values?.publishedVersions[0]?.metadata.filename}</ErrorText> : null}
+            </>
           )}
           <SourceConvertedFiles files={values.fileVersions} />
         </AccordionWraper>
