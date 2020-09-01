@@ -73,22 +73,22 @@ const ToggleField = ({
   onClick,
   ...props
 }) => (
-  <>
-    <Toggle
-      onClick={
-        onClick ||
-        (value => {
-          setFieldValue(field.name, value)
-        })
-      }
-      value={field.value}
-      {...field}
-      disabled={props.disabled}
-      locked={props.locked}
-      title={props.locked ? 'Only System Admins can change this setting' : ''}
-    />
-  </>
-)
+    <>
+      <Toggle
+        onClick={
+          onClick ||
+          (value => {
+            setFieldValue(field.name, value)
+          })
+        }
+        value={field.value}
+        {...field}
+        disabled={props.disabled}
+        locked={props.locked}
+        title={props.locked ? 'Only System Admins can change this setting' : ''}
+      />
+    </>
+  )
 
 const MenuComponent = ({ field, form: { setFieldValue }, team, ...props }) => (
   <Select
@@ -456,7 +456,7 @@ const FormBookMetadata = withFormik({
   },
   mapPropsToValues: ({ values }) => ({
     settings: {
-      citationType: (values || {}).settings.citationType,
+      citationType: (values || {}).settings.citationType || 0,
       chapterIndependently:
         (values || {}).settings.chapterIndependently || false,
       multiplePublishedVersions:

@@ -120,7 +120,7 @@ const convertDateToString = (_format, _day, _month, _year, _year2) => {
       break
     }
     case YearRange: {
-      date = _year && _year2 ? `${_year}-${year2}` : ''
+      date = _year && _year2 ? `${_year}-${_year2}` : ''
       break
     }
     default:
@@ -228,12 +228,12 @@ const DateFields = ({
   const onBlurDay = event => {
     let { value } = event.target
     setDay(get2DigitNumber(value))
-    convertDateToString(format, day, month, year)
+    convertDateToString(format, day, month, year, null)
   }
   const onBlurMonth = event => {
     let { value } = event.target
     setMonth(get2DigitNumber(value))
-    convertDateToString(format, day, month, year)
+    convertDateToString(format, day, month, year, null)
   }
   //#endregion
   return (
