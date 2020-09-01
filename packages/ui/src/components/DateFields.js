@@ -53,9 +53,9 @@ const convertStringToDate = (format, dateString) => {
     }
     case MonthYear: {
       isValid = moment(dateString, MonthYear, true).isValid()
-      const dt = dateString.split('/')
+      const dt = dateString?.split('/') || []
       // in case the previous date has had different format
-      const isValidCustom = moment(`${dt[1]}/${dt[2]}`, MonthYear, true).isValid()
+      const isValidCustom = dt.length > 2 ? moment(`${dt[1]}/${dt[2]}`, MonthYear, true).isValid() : false
       if (isValid) {
         returnDate = moment(dateString, MonthYear)
       } else if (isValidCustom) {
@@ -85,10 +85,10 @@ const convertStringToDate = (format, dateString) => {
       break
     }
     case YearRange: {
-      const years = dateString.split('-')
-      isValid =
+      const years = dateString?.split('-') || []
+      isValid = years.length == 2 ?
         moment(years[0], Year, true).isValid() &&
-        moment(years[1], Year, true).isValid()
+        moment(years[1], Year, true).isValid() : false
       returnObject = isValid
         ? {
           day: null,
@@ -120,7 +120,7 @@ const convertDateToString = (_format, _day, _month, _year, _year2) => {
       break
     }
     case YearRange: {
-      date = _year && _year2 ? `${_year}-${year2}` : ''
+      date = _year && _year2 ? `${_year}-${_year2}` : ''
       break
     }
     default:
@@ -228,12 +228,12 @@ const DateFields = ({
   const onBlurDay = event => {
     let { value } = event.target
     setDay(get2DigitNumber(value))
-    convertDateToString(format, day, month, year)
+    convertDateToString(format, day, month, year, null)
   }
   const onBlurMonth = event => {
     let { value } = event.target
     setMonth(get2DigitNumber(value))
-    convertDateToString(format, day, month, year)
+    convertDateToString(format, day, month, year, null)
   }
   //#endregion
   return (

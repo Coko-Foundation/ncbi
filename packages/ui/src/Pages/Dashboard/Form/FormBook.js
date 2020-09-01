@@ -111,22 +111,22 @@ const ToggleField = ({
   onClick,
   ...props
 }) => (
-  <>
-    <Toggle
-      onClick={
-        onClick ||
-        (value => {
-          setFieldValue(field.name, value)
-        })
-      }
-      value={field.value}
-      {...field}
-      disabled={props.disabled}
-      locked={props.locked}
-      title={props.locked ? 'Only System Admins can change this setting' : ''}
-    />
-  </>
-)
+    <>
+      <Toggle
+        onClick={
+          onClick ||
+          (value => {
+            setFieldValue(field.name, value)
+          })
+        }
+        value={field.value}
+        {...field}
+        disabled={props.disabled}
+        locked={props.locked}
+        title={props.locked ? 'Only System Admins can change this setting' : ''}
+      />
+    </>
+  )
 
 const CheckboxComponent = ({ field, form: { setFieldValue }, ...props }) => (
   <Checkbox
@@ -477,7 +477,7 @@ const FormBook = withFormik({
     organisationId: (values || {}).email || '',
     workflow: (values || {}).workflow || '',
     settings: {
-      citationType: null,
+      citationType: 0,
       chapterIndependently: (values || {}).chapterIndependently || false,
       multiplePublishedVersions:
         (values || {}).multiplePublishedVersions || false,
