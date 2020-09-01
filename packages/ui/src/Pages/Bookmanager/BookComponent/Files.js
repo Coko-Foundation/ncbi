@@ -169,7 +169,7 @@ const Files = ({ values = {} }) => {
                   Remove
               </Button>
               </FileUpload>
-              {checkFileName ? <ErrorText>File name should be: {values?.publishedVersions[0]?.metadata.filename}</ErrorText> : null}
+              {checkFileName ? <ErrorText>Filename does not match previous version ({values?.publishedVersions[0]?.metadata.filename})</ErrorText> : null}
             </>
           )}
           <SourceConvertedFiles files={values.fileVersions} />
