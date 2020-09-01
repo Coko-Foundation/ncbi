@@ -477,7 +477,6 @@ const FormBook = withFormik({
     organisationId: (values || {}).email || '',
     workflow: (values || {}).workflow || '',
     settings: {
-      // citationType: null,
       chapterIndependently: (values || {}).chapterIndependently || false,
       multiplePublishedVersions:
         (values || {}).multiplePublishedVersions || false,
