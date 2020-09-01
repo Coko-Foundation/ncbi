@@ -5,7 +5,7 @@
 /* eslint-disable no-param-reassign */
 /* eslint-disable react/prop-types */
 import React, { useState, useEffect } from 'react'
-import { useMutation } from '@apollo/react-hooks'
+import { useMutation, useQuery } from '@apollo/react-hooks'
 import styled from 'styled-components'
 import Modal from 'react-modal'
 import { IconButton as uiIconButton, Icon, Radio } from '@pubsweet/ui'
@@ -381,6 +381,14 @@ export default ({ book, bookComponents, setBookComponentStatus, ...props }) => {
     fileList: [fileVersion],
   } = useUploadFile()
 
+  const { data } = useQuery(query.FEEDBACK_PANEL_MESSAGES, {
+    variables: {
+      channelId: 'c298e1ea-44e4-4f25-b835-68e6ced7004c',
+    },
+  })
+
+  console.log(data)
+
   const [newMessage] = useMutation(query.NEW_MESSAGE)
 
   // function to handle mentions in the text area of chat
@@ -554,14 +562,15 @@ export default ({ book, bookComponents, setBookComponentStatus, ...props }) => {
     // todo: send message in backend
     newMessage({
       variables: {
-        channelId: '',
+        channelId: 'c298e1ea-44e4-4f25-b835-68e6ced7004c',
         content: commentInput,
-        files: [
+        files: fileVersion && [
           Object.assign({
             data: fileVersion,
             fileSize: fileVersion.size,
           }),
         ],
+        type: checkedOption,
       },
     })
   }

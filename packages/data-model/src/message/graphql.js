@@ -3,6 +3,8 @@ const { pubsubManager } = require('pubsweet-server')
 
 const { StreamService, FileService } = require('ncbi-data-services')
 
+const { model: File } = require('../file')
+
 const { getPubsub, asyncIterators } = pubsubManager
 
 // Fires immediately when the message is created
@@ -14,7 +16,11 @@ const Message = require('./message')
 
 const resolvers = {
   Mutation: {
-    createMessage: async (_, { content, channelId, files }, context) => {
+    createMessage: async (
+      _,
+      { content, channelId, files = [], type },
+      context,
+    ) => {
       const pubsub = await getPubsub()
 
       const dbModels = await Promise.all(
@@ -43,12 +49,13 @@ const resolvers = {
       const commentFiles = await Promise.all(
         dbModels.map(async data => await FileService.saveCommentFile(data)),
       )
-      const userId = context.user.id
+
       const savedMessage = await new Message({
         channelId,
         content,
-        files: commentFiles.map(f => f.id),
-        userId,
+        files: (commentFiles || []).map(f => f.id),
+        type,
+        userId: context.user,
       }).save()
 
       const message = await Message.query()
@@ -105,6 +112,11 @@ const resolvers = {
       },
     },
   },
+  Message: {
+    async files(message, _, ctx) {
+      return (await File.query().whereIn('id', message.files)) || []
+    },
+  },
 }
 
 const typeDefs = `
@@ -115,6 +127,7 @@ const typeDefs = `
     created: DateTime
     updated: DateTime
     files: [File]
+    type: String
   }
 
   type PageInfo {
@@ -134,7 +147,7 @@ const typeDefs = `
   }
 
   extend type Mutation {
-    createMessage(content: String, channelId: String, files: [FileUploadInput]): Message
+    createMessage(content: String, type: String, channelId: String, files: [FileUploadInput]): Message
   }
 
   extend type Subscription {

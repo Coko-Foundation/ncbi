@@ -20,6 +20,10 @@ class Message extends BaseModel {
           },
           type: 'array',
         },
+        type: {
+          default: 'comment',
+          type: 'string',
+        },
         userId: { type: 'string', format: 'uuid' },
       },
     }
