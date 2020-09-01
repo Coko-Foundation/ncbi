@@ -8,6 +8,7 @@ import styled from 'styled-components'
 import Modal from 'react-modal'
 import { Button } from '@pubsweet/ui'
 import { th, darken } from '@pubsweet/ui-toolkit'
+import { omit } from 'lodash'
 import {
   Modal as CreateModal,
   ModalBody,
@@ -107,6 +108,7 @@ export default ({ book }) => {
                 file={book.file}
                 formikFormRef={modalRef}
                 values={book}
+                dateformat={book.settings.formatPublicationDate}
               />
             </DragAndDrop>
           </ModalBody>
@@ -115,21 +117,8 @@ export default ({ book }) => {
               data-test-id="save-book-metadata"
               onClick={async () => {
                 const formData = await modalRef.current.triggerSave()
-
-                formData.metadata.author = formData.metadata.author.filter(
-                  function(props) {
-                    delete props.__typename
-                    delete props.id
-                    return true
-                  },
-                )
-                formData.metadata.editor = formData.metadata.editor.filter(
-                  function(props) {
-                    delete props.id
-                    return true
-                  },
-                )
-
+                formData.metadata.author = formData.metadata.author.map(item => omit(item, ["__typename", "id"]))
+                formData.metadata.editor = formData.metadata.editor.map(item => omit(item, ["__typename", "id"]))
                 if (formData) {
                   updateBookMetadata({
                     update: (store, { data: { updateBook } }) => {

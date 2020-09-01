@@ -16,18 +16,15 @@ import {
   Button,
 } from '@pubsweet/ui'
 import { useMutation } from '@apollo/react-hooks'
-
-import DatePicker from 'react-datepicker'
-import 'react-datepicker/dist/react-datepicker.css'
-import { th } from '@pubsweet/ui-toolkit'
 import moment from 'moment'
+import { th } from '@pubsweet/ui-toolkit'
 import styled from 'styled-components'
-
 import query from '../graphql'
-import { ActionBar, Notification } from '../../../components'
+import { ActionBar, Notification, DateFields } from '../../../components'
 import AuthorsContainer from '../Book/Form'
 import ConstantsContext from '../../../../../client/app/constantsContext'
 
+//#region  Styled components
 const Wraper = styled.div`
   display: flex;
   padding: ${th('gridUnit')};
@@ -90,208 +87,198 @@ const StyledWrapper = styled.div`
 const TextAreaFieldWrapper = styled.div`
   width: 70%;
 `
-
+//#endregion 
+//#region  Formik components 
 const TextFieldComponent = ({ field, form, ...props }) => (
   <TextField {...field} {...props} />
 )
 
-const TextAreaFieldComponent = ({ field, form, ...props }) => (
+const TextAreaComponent = ({ field, form, ...props }) => (
   <TextArea {...field} {...props} />
 )
-
-const BookComponentMetadata = ({ values }) => {
+const validateDate = (value, dateformat) => {
+  let error;
+  if (value) {
+    if (dateformat !== 'YYYY-YYYY') {
+      const isValidDate = moment(value, dateformat, true).isValid()
+      value && !isValidDate
+        ? (error = `Not a valid date`)
+        : null
+    } else {
+      const isValid = moment(value, dateformat, true).isValid()
+      value && !isValid
+        ? (error = `Not a valid date range`)
+        : null
+    }
+  }
+  return error
+}
+//#endregion
+const BookComponentMetadata = ({ values, dateformat }) => {
   location.hash = 'metadata'
   const { s } = useContext(ConstantsContext)
   const [updateBookComponent, { error }] = useMutation(
     query.UPDATE_BOOK_COMPONENT,
   )
 
-  return (
-    <>
-      <Formik
-        initialValues={values}
-        onSubmit={async values => {
-          values.metadata.author = values.metadata.author.filter(props => {
-            delete props.__typename
-            delete props.id
-            return true
-          })
-          const saveData = await updateBookComponent({
-            variables: {
-              id: values.id,
-              input: pick(values, ['abstract', 'metadata', 'title']),
-            },
-          })
-          const notification = {
-            message: error
-              ? s('notifications.errorUpdateMetadata')
-              : s('notifications.succesUpdateMetadata'),
-            type: error ? 'danger' : 'success',
-          }
-          Notification(notification)
-        }}
-      >
-        {props => {
-          const { values, errors, handleSubmit, setFieldValue } = props
+  return values && dateformat ?
+    (
+      <>
+        <Formik
+          initialValues={values}
+          onSubmit={async values => {
 
-          !values.metadata ? (values.metadata = {}) : null
-          !values.metadata.author ? (values.metadata.author = []) : null
-          return (
-            <form onSubmit={handleSubmit}>
-              <FormRoot>
-                <Wraper>
-                  <Column>
-                    <InputWrapper>
-                      <label htmlFor="title">Title *</label>
-                      <UiField
-                        component={TextFieldComponent}
-                        disabled
-                        name="title"
-                      />
-                    </InputWrapper>
-                    <ErrorMessage component={ErrorText} name="title" />
+            values.metadata.author = values.metadata.author.filter(props => {
+              delete props.__typename
+              delete props.id
+              return true
+            })
+            const saveData = await updateBookComponent({
+              variables: {
+                id: values.id,
+                input: pick(values, ['abstract', 'metadata', 'title']),
+              },
+            })
+            const notification = {
+              message: error
+                ? s('notifications.errorUpdateMetadata')
+                : s('notifications.succesUpdateMetadata'),
+              type: error ? 'danger' : 'success',
+            }
+            Notification(notification)
+          }}
+        >
+          {props => {
+            const { values, errors, handleSubmit, setFieldValue } = props
+            !values.metadata ? (values.metadata = {}) : null
+            !values.metadata.author ? (values.metadata.author = []) : null
+            return (
+              <form onSubmit={handleSubmit}>
+                <FormRoot>
+                  <Wraper>
+                    <Column>
+                      <InputWrapper>
+                        <label htmlFor="title">Title *</label>
+                        <UiField
+                          component={TextFieldComponent}
+                          disabled
+                          name="title"
+                        />
+                      </InputWrapper>
+                      <ErrorMessage component={ErrorText} name="title" />
 
-                    <InputWrapper>
-                      <label htmlFor="Id">ID </label>
-                      <UiField
-                        component={TextFieldComponent}
-                        disabled
+                      <InputWrapper>
+                        <label htmlFor="Id">ID </label>
+                        <UiField
+                          component={TextFieldComponent}
+                          disabled
+                          name="metadata.book_component_id"
+                        />
+                      </InputWrapper>
+                      <ErrorMessage
+                        component={ErrorText}
                         name="metadata.book_component_id"
                       />
-                    </InputWrapper>
-                    <ErrorMessage
-                      component={ErrorText}
-                      name="metadata.book_component_id"
-                    />
 
-                    <InputWrapper>
-                      <label htmlFor="sub_title">Subtitle </label>
-                      <UiField
-                        component={TextFieldComponent}
-                        disabled
-                        name="metadata.sub_title"
-                      />
-                    </InputWrapper>
-                    <ErrorMessage
-                      component={ErrorText}
-                      name="metadata.sub_title"
-                    />
-
-                    <InputWrapper>
-                      <label htmlFor="alt_title">Alternative title </label>
-                      <UiField
-                        component={TextFieldComponent}
-                        disabled
-                        name="metadata.alt_title"
-                      />
-                    </InputWrapper>
-                    <ErrorMessage
-                      component={ErrorText}
-                      name="metadata.alt_title"
-                    />
-
-                    <InputWrapper>
-                      <label htmlFor="date_created">Date created</label>
-                      <StyledWrapper>
-                        <DatePicker
-                          name="metadata.date_created"
-                          onChange={date => {
-                            setFieldValue(
-                              'metadata.date_created',
-                              moment(date).format('YYYY-MM-DD'),
-                            )
-                          }}
-                          placeholderText="YYYY-MM-DD"
-                          showMonthDropdown
-                          showYearDropdown
-                          todayButton="Today"
-                          value={values.metadata.date_created}
+                      <InputWrapper>
+                        <label htmlFor="sub_title">Subtitle </label>
+                        <UiField
+                          component={TextFieldComponent}
+                          disabled
+                          name="metadata.sub_title"
                         />
-                      </StyledWrapper>
-                    </InputWrapper>
-                    <ErrorMessage
-                      component={ErrorText}
-                      name="metadata.date_created"
-                    />
-                  </Column>
-                  <Column>
-                    <InputWrapper>
-                      <label htmlFor="date_updated">Date updated</label>
-                      <StyledWrapper>
-                        <DatePicker
-                          name="metadata.date_updated"
-                          onChange={date => {
-                            setFieldValue(
-                              'metadata.date_updated',
-                              moment(date).format('YYYY-MM-DD'),
-                            )
-                          }}
-                          placeholderText="YYYY-MM-DD"
-                          showMonthDropdown
-                          showYearDropdown
-                          todayButton="Today"
-                          value={values.metadata.date_updated}
+                      </InputWrapper>
+                      <InputWrapper>
+                        <label htmlFor="alt_title">Alternative title </label>
+                        <UiField
+                          component={TextFieldComponent}
+                          disabled
+                          name="metadata.alt_title"
                         />
-                      </StyledWrapper>
-                    </InputWrapper>
-                    <ErrorMessage
-                      component={ErrorText}
-                      name="metadata.date_updated"
-                    />
+                      </InputWrapper>
 
-                    <InputWrapper>
-                      <label htmlFor="language">Language </label>
-                      <UiField
-                        component={TextFieldComponent}
+                      <InputWrapper>
+                        <label htmlFor="date_created">Date created</label>
+                        <StyledWrapper>
+                          <UiField
+                            component={DateFields}
+                            name="metadata.date_created"
+                            format={dateformat}
+                            separator="/"
+                            validate={(value) => validateDate(value, dateformat)}
+                          />
+                          {errors?.metadata?.date_created ? <ErrorText>{errors?.metadata?.date_created}</ErrorText> : null}
+
+                        </StyledWrapper>
+                      </InputWrapper>
+                    </Column>
+                    <Column>
+                      <InputWrapper>
+                        <label htmlFor="date_updated">Date updated</label>
+                        <StyledWrapper>
+                          <UiField
+                            component={DateFields}
+                            name="metadata.date_updated"
+                            format={dateformat}
+                            separator="/"
+                            validate={(value) => validateDate(value, dateformat)}
+                          />
+                          {errors?.metadata?.date_updated ? <ErrorText>{errors?.metadata?.date_updated}</ErrorText> : null}
+                        </StyledWrapper>
+                      </InputWrapper>
+                      <InputWrapper>
+                        <label htmlFor="language">Language </label>
+                        <UiField
+                          component={TextFieldComponent}
+                          name="metadata.language"
+                        />
+                      </InputWrapper>
+                      <ErrorMessage
+                        component={ErrorText}
                         name="metadata.language"
                       />
-                    </InputWrapper>
-                    <ErrorMessage
-                      component={ErrorText}
-                      name="metadata.language"
-                    />
 
-                    <InputWrapper>
-                      <label htmlFor="abstract">Abstract</label>
-                      <TextAreaFieldWrapper>
-                        <TextAreaField
-                          component={TextAreaFieldComponent}
-                          disabled
-                          name="abstract"
-                        />
-                      </TextAreaFieldWrapper>
-                    </InputWrapper>
-                    <ErrorMessage component={ErrorText} name="abstract" />
-                  </Column>
-                </Wraper>
+                      <InputWrapper>
+                        <label htmlFor="abstract">Abstract</label>
+                        <TextAreaFieldWrapper>
+                          <TextAreaField
+                            component={TextAreaComponent}
+                            disabled
+                            name="abstract"
+                          />
+                        </TextAreaFieldWrapper>
+                      </InputWrapper>
+                      <ErrorMessage component={ErrorText} name="abstract" />
+                    </Column>
+                  </Wraper>
 
-                <strong> Authors</strong>
+                  <strong> Authors</strong>
 
-                <AuthorsContainer
-                  errors={errors}
-                  type="author"
-                  values={values}
-                />
-              </FormRoot>
-              <ActionBar
-                items={[
-                  <Button
-                    data-test-id="save-book-component-metadata"
-                    primary
-                    size="small"
-                    type="submit"
-                  >
-                    Save
+                  <AuthorsContainer
+                    errors={errors}
+                    type="author"
+                    values={values}
+                  />
+                </FormRoot>
+                <ActionBar
+                  items={[
+                    <Button
+                      data-test-id="save-book-component-metadata"
+                      primary
+                      size="small"
+                      type="submit"
+                    >
+                      Save
                   </Button>,
-                ]}
-                position="fixed"
-              />
-            </form>
-          )
-        }}
-      </Formik>
-    </>
-  )
+                  ]}
+                  position="fixed"
+                />
+              </form>
+            )
+          }}
+        </Formik>
+      </>
+    ) : null
 }
 
 export default BookComponentMetadata

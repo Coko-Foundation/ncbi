@@ -185,10 +185,20 @@ class Book extends BaseModel {
             publishPdfDownload: false,
             requireApprovalPreview: false,
             toc: {},
+            citationType: 0,
           },
           properties: {
             chapterIndependently: {
               type: ['boolean', false],
+            },
+            citationType: {
+              type: ['number'],
+            },
+            formatPublicationDate: {
+              type: ['string', 'null'],
+            },
+            formatChapterDate: {
+              type: ['string', 'null'],
             },
             completeBook: {
               type: ['boolean', false],

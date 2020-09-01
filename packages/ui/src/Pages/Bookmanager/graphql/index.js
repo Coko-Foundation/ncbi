@@ -146,6 +146,9 @@ const GET_BOOK_USERS = gql`
       }
       settings {
         chapterIndependently
+        citationType
+        formatPublicationDate 
+        formatChapterDate 
         completeBook
         eachChapter
         multiplePublishedVersions
@@ -227,6 +230,9 @@ const UPDATE_BOOK = gql`
         multiplePublishedVersions
         publishPdfDownload
         requireApprovalPreview
+        citationType
+        formatPublicationDate 
+        formatChapterDate 
       }
       metadata {
         author {

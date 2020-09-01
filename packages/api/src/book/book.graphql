@@ -56,6 +56,9 @@ type SettingsBook {
   completeBook: Boolean
   requireApprovalPreview: Boolean
   toc: TocSettings
+  citationType: Int
+  formatPublicationDate: String
+  formatChapterDate: String
 }
 
 input SettingsBookInput {
@@ -66,6 +69,9 @@ input SettingsBookInput {
   completeBook: Boolean
   requireApprovalPreview: Boolean
   toc: TocSettingsInput
+  citationType: Int
+  formatPublicationDate: String
+  formatChapterDate: String
 }
 
 input TocSettingsInput {
