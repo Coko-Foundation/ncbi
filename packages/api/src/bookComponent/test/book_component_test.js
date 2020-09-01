@@ -111,7 +111,7 @@ describe('BookComponent GraphQL', () => {
   //   })
 
   //   const { body } = await graphqlQueryUpload(
-  //     `mutation($file: UploadVersionFile, $id: ID!) {
+  //     `mutation($file: FileUploadInput, $id: ID!) {
   //       uploadFileVersion(file: $file, id: $id) {
   //           id
   //           title
@@ -159,7 +159,7 @@ describe('BookComponent GraphQL', () => {
     )
 
     const { body } = await graphqlQueryUpload(
-      `mutation($files: [UploadConvertFiles!], $id: ID!) {
+      `mutation($files: [FileUploadInput!], $id: ID!) {
         uploadConvertFiles(files: $files, id: $id) {
             id
             title

@@ -7,6 +7,11 @@ input SearchInput {
   criteria: [SearchCriteria]!
 }
 
+input FileUploadInput {
+  data: Upload!
+  fileSize: Int
+}
+
 input SearchCriteria {
   field: String!
   operator: OperatorInput!

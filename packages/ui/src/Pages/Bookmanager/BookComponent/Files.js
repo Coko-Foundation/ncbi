@@ -60,7 +60,6 @@ const Files = ({ values = {} }) => {
     getInputProps,
     getRootProps,
     fileList: [fileVersion],
-    currentFile: currentStatus,
   } = useUploadFile()
 
   const saveFileVersion = () => {
@@ -87,10 +86,10 @@ const Files = ({ values = {} }) => {
 
     uploadError
       ? Notification({
-        message: 'Could not upload file ',
-        type: 'danger',
-        title: 'Error',
-      })
+          message: 'Could not upload file ',
+          type: 'danger',
+          title: 'Error',
+        })
       : null
   }
 
@@ -99,8 +98,7 @@ const Files = ({ values = {} }) => {
     values?.publishedVersions[0]?.metadata.filename,
     fileVersion?.name,
   )
-  disableUploadButton =
-    disableUploadButton || checkFileName
+  disableUploadButton = disableUploadButton || checkFileName
 
   return (
     <Wraper>
@@ -116,12 +114,12 @@ const Files = ({ values = {} }) => {
           >
             <input {...getInputProps({ multiple: false })} />
             <Button
-              disabled={disableUploadButton}
-              primary
-              size="small"
-              outline
               background="transparent"
               color="#0B65CB"
+              disabled={disableUploadButton}
+              outline
+              primary
+              size="small"
             >
               Upload file version
             </Button>
@@ -140,17 +138,19 @@ const Files = ({ values = {} }) => {
                 ) : null}
                 {fileVersion.name}{' '}
                 <Button
-                  disabled={disableUploadButton || loading}
-                  onClick={() => saveFileVersion()}
-                  primary
-                  size="small"
-                  outline
                   background="transparent"
                   color="#0B65CB"
+                  disabled={disableUploadButton || loading}
+                  onClick={() => saveFileVersion()}
+                  outline
+                  primary
+                  size="small"
                 >
                   {loading ? `Saving...` : 'Save'}
                 </Button>{' '}
                 <Button
+                  background="transparent"
+                  color="#0B65CB"
                   disabled={loading}
                   onClick={() => {
                     dispatch({
@@ -160,16 +160,19 @@ const Files = ({ values = {} }) => {
                       type: 'remove',
                     })
                   }}
+                  outline
                   primary
                   size="small"
-                  outline
-                  background="transparent"
-                  color="#0B65CB"
                 >
                   Remove
-              </Button>
+                </Button>
               </FileUpload>
-              {checkFileName ? <ErrorText>Filename does not match previous version ({values?.publishedVersions[0]?.metadata.filename})</ErrorText> : null}
+              {checkFileName ? (
+                <ErrorText>
+                  Filename does not match previous version (
+                  {values?.publishedVersions[0]?.metadata.filename})
+                </ErrorText>
+              ) : null}
             </>
           )}
           <SourceConvertedFiles files={values.fileVersions} />

@@ -98,6 +98,10 @@ const bookComponent = `
     date_updated
     section_titles
   }
+  channels {
+    id
+    topic
+  }
 `
 
 const GET_BOOK_USERS = gql`
@@ -317,7 +321,7 @@ const UPDATE_BOOK_TEAM = gql`
 `
 
 const UPLOAD_CONVERT_FILE = gql`
-  mutation uploadConvertFiles($files: [UploadConvertFiles!], $id: ID!) {
+  mutation uploadConvertFiles($files: [FileUploadInput!], $id: ID!) {
     uploadConvertFiles(files: $files, id: $id) {
       id
       title
@@ -474,7 +478,7 @@ const UPDATE_BOOK_COMPONENT_ORDER = gql`
   }
 `
 const UPLOAD_FILE_VERSION = gql`
-  mutation($file: UploadVersionFile, $id: ID!) {
+  mutation($file: FileUploadInput, $id: ID!) {
     uploadFileVersion(file: $file, id: $id) {
       ${bookComponentVersion}
     }
@@ -482,7 +486,7 @@ const UPLOAD_FILE_VERSION = gql`
 `
 
 const UPLOAD_SUPPLEMENTARY_FILE = gql`
-  mutation($files: [UploadVersionFile], $id: ID!) {
+  mutation($files: [FileUploadInput], $id: ID!) {
     uploadSupplementaryFile(files: $files, id: $id) {
       ${bookComponentFile}
     }
@@ -490,7 +494,7 @@ const UPLOAD_SUPPLEMENTARY_FILE = gql`
 `
 
 const UPLOAD_REPLACE_SUPPLEMENTARY_FILE = gql`
-mutation($file: UploadVersionFile, $id: ID!) {
+mutation($file: FileUploadInput, $id: ID!) {
   uploadReplaceSupplementaryFile(file: $file, id: $id) {
     ${bookComponentFile}
   }
@@ -531,6 +535,35 @@ mutation createNewPublishedVersion($id: ID!) {
 }
 `
 
+const NEW_MESSAGE = gql`
+  mutation(
+    $content: String
+    $channelId: String
+    $userId: String
+    $files: [FileUploadInput]
+  ) {
+    createMessage(
+      content: $content
+      channelId: $channelId
+      userId: $userId
+      files: $files
+    ) {
+      content
+      user {
+        ID
+      }
+      id
+      created
+      updated
+      files {
+        id
+        name
+        category
+      }
+    }
+  }
+`
+
 export default {
   UPDATE_BOOK,
   UPDATE_BOOK_COMPONENT,
@@ -555,4 +588,5 @@ export default {
   BOOK_COMPONENT_PUBLISH,
   RENAME_SUPPLEMENTARY_FILE,
   NEW_BOOK_COMPONENT_VERSION,
+  NEW_MESSAGE,
 }

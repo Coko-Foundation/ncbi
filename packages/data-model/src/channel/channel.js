@@ -67,7 +67,6 @@ class Channel extends BaseModel {
   static get schema() {
     return {
       properties: {
-        type: { type: ['string', 'null'] },
         topic: { type: 'string' },
         teamId: { type: ['string', 'null'], format: 'uuid' },
         bookComponentId: { type: ['string', 'null'], format: 'uuid' },

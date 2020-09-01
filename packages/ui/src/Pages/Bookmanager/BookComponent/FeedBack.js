@@ -4,17 +4,17 @@
 /* eslint-disable no-empty */
 /* eslint-disable no-param-reassign */
 /* eslint-disable react/prop-types */
-import React, { useState, useContext, useEffect, useRef } from 'react'
-// import { useMutation } from '@apollo/react-hooks'
+import React, { useState, useEffect } from 'react'
+import { useMutation } from '@apollo/react-hooks'
 import styled from 'styled-components'
 import Modal from 'react-modal'
-import { IconButton as uiIconButton, Icon, Radio, TextArea } from '@pubsweet/ui'
+import { IconButton as uiIconButton, Icon, Radio } from '@pubsweet/ui'
+import { MentionsInput, Mention } from 'react-mentions'
 import { th } from '@pubsweet/ui-toolkit'
 import moment from 'moment'
 import { Modal as CreateModal, ModalBody, Button } from '../../../components'
-// import query from '../graphql'
+import query from '../graphql'
 // import ConstantsContext from '../../../../../client/app/constantsContext'
-import { MentionsInput, Mention } from 'react-mentions'
 import useUploadFile from './../../../common/useUploadFile'
 
 Modal.setAppElement('#root')
@@ -187,18 +187,18 @@ const [colorRequestReview, colorRequestChanges, colorApprove, colorComment] = [
 ]
 
 const formatComment = comment => {
-  let type = 'user'
+  const type = 'user'
 
   if (comment && comment !== '') {
-    let regex = /@\[.+?\]\(.+?\)/gm
-    let displayRegex = /@\[.+?\]/g
-    let idRegex = /\(.+?\)/g
-    let matches = comment.match(regex)
-    let arr = []
+    const regex = /@\[.+?\]\(.+?\)/gm
+    const displayRegex = /@\[.+?\]/g
+    const idRegex = /\(.+?\)/g
+    const matches = comment.match(regex)
+    const arr = []
 
     matches &&
       matches.forEach(m => {
-        let id = m
+        const id = m
           .match(idRegex)[0]
           .replace('(', '')
           .replace(')', '')
@@ -210,11 +210,11 @@ const formatComment = comment => {
         if (display.charAt(0) == '#') {
           display.replace('[', '')
         } else {
-          display = '@' + display
+          display = `@${display}`
         }
-        arr.push({ id: id, display: display })
+        arr.push({ id, display })
       })
-    let newComment = comment.split(regex)
+    const newComment = comment.split(regex)
     let output = ''
     for (let i = 0; i < newComment.length; i++) {
       const c = newComment[i]
@@ -240,7 +240,7 @@ const FeedBackItem = item => {
   const formatedComment = formatComment(comment)
   const fileComp = file ? (
     <Container>
-      <Icon size="2" color={colorComment}>
+      <Icon color={colorComment} size="2">
         paperclip
       </Icon>
       <File> {file && file.name}</File>
@@ -372,14 +372,16 @@ export default ({ book, bookComponents, setBookComponentStatus, ...props }) => {
   const [commentInput, setCommentInput] = useState('')
 
   const [checkedOption, setCheckedOption] = useState(Comment)
-  const [mentionData, setmentionData] = useState()
+  const [, setmentionData] = useState()
+
   const {
     dispatch,
     getInputProps,
     getRootProps,
     fileList: [fileVersion],
-    currentFile: currentStatus,
   } = useUploadFile()
+
+  const [newMessage] = useMutation(query.NEW_MESSAGE)
 
   // function to handle mentions in the text area of chat
   const handleChange = (event, newValue, newPlainTextValue, mentions) => {
@@ -550,6 +552,18 @@ export default ({ book, bookComponents, setBookComponentStatus, ...props }) => {
     setCheckedOption(Comment)
     // todo: remove file
     // todo: send message in backend
+    newMessage({
+      variables: {
+        channelId: '',
+        content: commentInput,
+        files: [
+          Object.assign({
+            data: fileVersion,
+            fileSize: fileVersion.size,
+          }),
+        ],
+      },
+    })
   }
 
   // use ref for last element in the chat to make it scrollable to the end
@@ -562,17 +576,17 @@ export default ({ book, bookComponents, setBookComponentStatus, ...props }) => {
   return (
     <Root>
       <IconButton
+        background="transparent"
+        color="#0B65CB"
         dataTestId="show-feedback"
+        icon={modalIsOpen ? 'arrow-down' : 'arrow-up'}
+        iconPosition="end"
         onClick={e => {
           setIsOpen(!modalIsOpen)
         }}
         outline
         primary
-        color="#0B65CB"
-        background="transparent"
         size="small"
-        icon={modalIsOpen ? 'arrow-down' : 'arrow-up'}
-        iconPosition="end"
       >
         {modalIsOpen ? 'Hide feedback' : 'Show feedback'}
       </IconButton>
@@ -589,31 +603,31 @@ export default ({ book, bookComponents, setBookComponentStatus, ...props }) => {
               {book?.settings?.requireApprovalPreview ? (
                 <FeedBack>
                   <Radio
-                    name="action"
-                    label="Request Review"
-                    color={colorRequestReview}
                     checked={checkedOption === RequestReview}
+                    color={colorRequestReview}
+                    label="Request Review"
+                    name="action"
                     onChange={event => setCheckedOption(RequestReview)}
                   />
                   <Radio
-                    name="action"
-                    label="Request Changes"
-                    color={colorRequestChanges}
                     checked={checkedOption === RequestChanges}
+                    color={colorRequestChanges}
+                    label="Request Changes"
+                    name="action"
                     onChange={event => setCheckedOption(RequestChanges)}
                   />
                   <Radio
-                    name="action"
-                    label="Approve"
-                    color={colorApprove}
                     checked={checkedOption === Approve}
+                    color={colorApprove}
+                    label="Approve"
+                    name="action"
                     onChange={event => setCheckedOption(Approve)}
                   />
                   <Radio
-                    name="action"
-                    label="Comment"
-                    color={colorComment}
                     checked={checkedOption === Comment}
+                    color={colorComment}
+                    label="Comment"
+                    name="action"
                     onChange={event => setCheckedOption(Comment)}
                   />
                 </FeedBack>
@@ -621,38 +635,36 @@ export default ({ book, bookComponents, setBookComponentStatus, ...props }) => {
               <VerticalContainer
                 fullWidth={!book.settings?.requireApprovalPreview}
               >
-                <span ref={fieldRef}></span>
+                <span ref={fieldRef} />
                 <MentionsInput
                   className="mentions"
-                  value={commentInput}
                   onChange={handleChange}
-                  placeholder={
-                    'Type comment here, mention users using @ or roles using # '
-                  }
+                  placeholder="Type comment here, mention users using @ or roles using # "
+                  value={commentInput}
                 >
                   <Mention
+                    allowSuggestionsAboveCursor
+                    appendSpaceOnAdd
                     className="mentions--multiLine mentions__control"
-                    trigger="@"
                     data={OPTIONS['@']}
-                    prefix="@"
                     displayTransform={(id, display) => `@${display}`}
+                    prefix="@"
                     style={{
                       background: 'rgb(208, 229, 242)',
                     }}
-                    appendSpaceOnAdd
-                    allowSuggestionsAboveCursor
+                    trigger="@"
                   />
                   <Mention
-                    trigger="#"
+                    allowSuggestionsAboveCursor
+                    appendSpaceOnAdd
                     data={OPTIONS['#']}
+                    displayTransform={(id, display) => `#${display}`}
                     markup="@[#[__display__]__](id)"
                     prefix="#"
                     style={{
                       background: 'rgb(242, 213, 208) ',
                     }}
-                    displayTransform={(id, display) => `#${display}`}
-                    appendSpaceOnAdd
-                    allowSuggestionsAboveCursor
+                    trigger="#"
                   />
                 </MentionsInput>
                 <ButtonsContainer hasFileUploaded={fileVersion}>
@@ -666,9 +678,9 @@ export default ({ book, bookComponents, setBookComponentStatus, ...props }) => {
                   >
                     <input {...getInputProps({ multiple: false })} />
                     <PapperIcon
-                      dataTestId="file-feedback"
                       background="#eee"
                       color="#686868"
+                      dataTestId="file-feedback"
                       size="3"
                     >
                       paperclip
@@ -676,12 +688,12 @@ export default ({ book, bookComponents, setBookComponentStatus, ...props }) => {
                   </span>
 
                   <SendButton
-                    dataTestId="send-feedback"
-                    primary
                     background="#eee"
                     color="#686868"
-                    size="small"
+                    dataTestId="send-feedback"
                     onClick={() => sendMessage()}
+                    primary
+                    size="small"
                   >
                     Send
                   </SendButton>
@@ -691,6 +703,7 @@ export default ({ book, bookComponents, setBookComponentStatus, ...props }) => {
                     <>
                       {fileVersion.name}
                       <Icon
+                        color="red"
                         onClick={() => {
                           dispatch({
                             payload: {
@@ -699,7 +712,6 @@ export default ({ book, bookComponents, setBookComponentStatus, ...props }) => {
                             type: 'remove',
                           })
                         }}
-                        color="red"
                       >
                         x
                       </Icon>

@@ -12,6 +12,14 @@ class Message extends BaseModel {
       properties: {
         channelId: { type: 'string' },
         content: { type: 'string' },
+        files: {
+          default: [],
+          items: {
+            format: 'uuid',
+            type: 'string',
+          },
+          type: 'array',
+        },
         userId: { type: 'string', format: 'uuid' },
       },
     }
