@@ -538,19 +538,19 @@ mutation createNewPublishedVersion($id: ID!) {
 const NEW_MESSAGE = gql`
   mutation(
     $content: String
+    $type: String
     $channelId: String
-    $userId: String
     $files: [FileUploadInput]
   ) {
     createMessage(
       content: $content
+      type: $type
       channelId: $channelId
-      userId: $userId
       files: $files
     ) {
       content
       user {
-        ID
+        id
       }
       id
       created
@@ -558,7 +558,38 @@ const NEW_MESSAGE = gql`
       files {
         id
         name
-        category
+      }
+      type
+    }
+  }
+`
+
+const FEEDBACK_PANEL_MESSAGES = gql`
+  query messages($channelId: ID, $first: Int, $after: String, $before: String) {
+    messages(
+      channelId: $channelId
+      first: $first
+      after: $after
+      before: $before
+    ) {
+      edges {
+        content
+        user {
+          id
+        }
+        id
+        created
+        updated
+        files {
+          id
+          name
+        }
+        type
+      }
+      pageInfo {
+        startCursor
+        hasPreviousPage
+        hasNextPage
       }
     }
   }
@@ -589,4 +620,5 @@ export default {
   RENAME_SUPPLEMENTARY_FILE,
   NEW_BOOK_COMPONENT_VERSION,
   NEW_MESSAGE,
+  FEEDBACK_PANEL_MESSAGES,
 }

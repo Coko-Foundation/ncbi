@@ -5,5 +5,6 @@ CREATE TABLE messages (
   created TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT current_timestamp,
   updated TIMESTAMP WITH TIME ZONE,
   files jsonb not null,
-  content TEXT
+  content TEXT,
+  type TEXT
 );
