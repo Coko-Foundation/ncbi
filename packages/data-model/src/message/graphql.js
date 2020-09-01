@@ -1,13 +1,64 @@
+/* eslint-disable no-return-await */
 const { pubsubManager } = require('pubsweet-server')
 
-const { getPubsub } = pubsubManager
+const { StreamService, FileService } = require('ncbi-data-services')
+
+const { getPubsub, asyncIterators } = pubsubManager
 
 // Fires immediately when the message is created
 const MESSAGE_CREATED = 'MESSAGE_CREATED'
 
+const { ON_UPLOAD_PROGRESS } = asyncIterators
+
 const Message = require('./message')
 
 const resolvers = {
+  Mutation: {
+    createMessage: async (_, { content, channelId, files }, context) => {
+      const pubsub = await getPubsub()
+
+      const dbModels = await Promise.all(
+        files.map(async file => {
+          const { fileSize } = file
+          const { stream, filename } = await file.data
+
+          /* Save File to Database */
+          return await StreamService.fileToDatabase(
+            { filename, fileSize, stream },
+            {
+              uploadProgress: percentage => {
+                pubsub.publish(`${ON_UPLOAD_PROGRESS}.${context.user}`, {
+                  uploadConvertFileProgress: {
+                    file: filename,
+                    percentage,
+                    status: percentage === 100 ? 'uploaded' : 'uploading',
+                  },
+                })
+              },
+            },
+          )
+        }),
+      )
+
+      const commentFiles = await Promise.all(
+        dbModels.map(async data => await FileService.saveCommentFile(data)),
+      )
+      const userId = context.user.id
+      const savedMessage = await new Message({
+        channelId,
+        content,
+        files: commentFiles.map(f => f.id),
+        userId,
+      }).save()
+
+      const message = await Message.query()
+        .findById(savedMessage.id)
+        .eager('user')
+      pubsub.publish(`${MESSAGE_CREATED}.${channelId}`, message.id)
+
+      return message
+    },
+  },
   Query: {
     message: async (_, { messageId }) => {
       Message.find(messageId)
@@ -34,27 +85,10 @@ const resolvers = {
       return {
         edges: messages,
         pageInfo: {
-          startCursor: messages[0] && messages[0].id,
           hasPreviousPage: total > first,
+          startCursor: messages[0] && messages[0].id,
         },
       }
-    },
-  },
-  Mutation: {
-    createMessage: async (_, { content, channelId }, context) => {
-      const pubsub = await getPubsub()
-      const userId = context.user.id
-      const savedMessage = await new Message({
-        content,
-        userId,
-        channelId,
-      }).save()
-      const message = await Message.query()
-        .findById(savedMessage.id)
-        .eager('user')
-      pubsub.publish(`${MESSAGE_CREATED}.${channelId}`, message.id)
-
-      return message
     },
   },
   Subscription: {
@@ -80,6 +114,7 @@ const typeDefs = `
     id: String
     created: DateTime
     updated: DateTime
+    files: [File]
   }
 
   type PageInfo {
@@ -99,7 +134,7 @@ const typeDefs = `
   }
 
   extend type Mutation {
-    createMessage(content: String, channelId: String, userId: String): Message
+    createMessage(content: String, channelId: String, files: [FileUploadInput]): Message
   }
 
   extend type Subscription {
@@ -107,4 +142,4 @@ const typeDefs = `
   }
 `
 
-module.exports = { typeDefs, resolvers }
+module.exports = { resolvers, typeDefs }

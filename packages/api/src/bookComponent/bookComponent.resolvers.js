@@ -20,6 +20,10 @@ const {
 const { model: BookComponent } = require('ncbi-data-model/src/bookComponent')
 const { model: Book } = require('ncbi-data-model/src/book')
 
+const {
+  models: [{ model: Channel }],
+} = require('ncbi-data-model/src/channel')
+
 const { model: Division } = require('ncbi-data-model/src/division')
 const BookComponentFile = require('ncbi-data-model/src/bookComponentFile/bookComponentFile')
 const File = require('ncbi-data-model/src/file/file')
@@ -527,6 +531,11 @@ module.exports = {
       bookComponentUsers = mergedUsers
 
       return { results: bookComponentUsers }
+    },
+    async channels(bookComponent, _, ctx) {
+      return await Channel.query().where({
+        bookComponentId: bookComponent.bookComponentVersionId,
+      })
     },
     async divisionId(bookComponent, _, ctx) {
       let divisionId = 0

@@ -18,6 +18,7 @@ type BookComponent {
   publishedVersions: [BookComponent]
   users: [AvailableUser]
   bookComponentUsers: UserSearchInput
+  channels: [Channel!]
 }
 
 type AvailableUser {
@@ -60,19 +61,9 @@ input MetadataBookComponentInput {
   section_titles: [String]
 }
 
-input UploadConvertFiles {
-  data: Upload!
-  fileSize: Int
-}
-
 input BookComponentPublishInput {
   id: ID!
   type: PublishType
-}
-
-input UploadVersionFile {
-  data: Upload!
-  fileSize: Int
 }
 
 type PublishedBookComponent {
@@ -98,14 +89,14 @@ extend type Query {
 }
 
 extend type Mutation {
-  uploadConvertFiles(files: [UploadConvertFiles!], id: ID!): Book!
+  uploadConvertFiles(files: [FileUploadInput!], id: ID!): Book!
   deleteSupplementaryFile(versionName: String, parentId: ID!): String
   uploadSupplementaryFile(
-    files: [UploadVersionFile]
+    files: [FileUploadInput]
     id: ID!
   ): [BookComponentFile]
   uploadReplaceSupplementaryFile(
-    file: UploadVersionFile
+    file: FileUploadInput
     id: ID!
   ): BookComponentFile
   updateBookComponent(id: ID!, input: UpdateBookComponentInput): BookComponent!

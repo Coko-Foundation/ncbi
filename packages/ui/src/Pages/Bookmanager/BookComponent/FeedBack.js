@@ -4,17 +4,17 @@
 /* eslint-disable no-empty */
 /* eslint-disable no-param-reassign */
 /* eslint-disable react/prop-types */
-import React, { useState, useContext, useEffect, useRef } from 'react'
-// import { useMutation } from '@apollo/react-hooks'
+import React, { useState, useEffect } from 'react'
+import { useMutation } from '@apollo/react-hooks'
 import styled from 'styled-components'
 import Modal from 'react-modal'
-import { IconButton as uiIconButton, Icon, Radio, TextArea } from '@pubsweet/ui'
+import { IconButton as uiIconButton, Icon, Radio } from '@pubsweet/ui'
+import { MentionsInput, Mention } from 'react-mentions'
 import { th } from '@pubsweet/ui-toolkit'
 import moment from 'moment'
 import { Modal as CreateModal, ModalBody, Button } from '../../../components'
-// import query from '../graphql'
+import query from '../graphql'
 // import ConstantsContext from '../../../../../client/app/constantsContext'
-import { MentionsInput, Mention } from 'react-mentions'
 import useUploadFile from './../../../common/useUploadFile'
 
 Modal.setAppElement('#root')
@@ -372,14 +372,16 @@ export default ({ book, bookComponents, setBookComponentStatus, ...props }) => {
   const [commentInput, setCommentInput] = useState('')
 
   const [checkedOption, setCheckedOption] = useState(Comment)
-  const [mentionData, setmentionData] = useState()
+  const [, setmentionData] = useState()
+
   const {
     dispatch,
     getInputProps,
     getRootProps,
     fileList: [fileVersion],
-    currentFile: currentStatus,
   } = useUploadFile()
+
+  const [newMessage] = useMutation(query.NEW_MESSAGE)
 
   // function to handle mentions in the text area of chat
   const handleChange = (event, newValue, newPlainTextValue, mentions) => {
@@ -550,6 +552,18 @@ export default ({ book, bookComponents, setBookComponentStatus, ...props }) => {
     setCheckedOption(Comment)
     // todo: remove file
     // todo: send message in backend
+    newMessage({
+      variables: {
+        channelId: '',
+        content: commentInput,
+        files: [
+          Object.assign({
+            data: fileVersion,
+            fileSize: fileVersion.size,
+          }),
+        ],
+      },
+    })
   }
 
   // use ref for last element in the chat to make it scrollable to the end
