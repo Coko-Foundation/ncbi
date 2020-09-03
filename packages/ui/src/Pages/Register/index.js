@@ -1,2 +1,2 @@
 export { default as RegisterForm } from './SignUpContainer'
-export { default as RegisterPage } from './SignUp'
+export { default as Signup } from './SignUp'

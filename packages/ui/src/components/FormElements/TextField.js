@@ -95,13 +95,13 @@ const Field = ({
   return (
     <FieldWithError>
       <StyledTextField
+        hasError={showError() && !hideErrorMessage}
         label={inline ? null : fieldLabel}
         name={name}
         onBlur={handleBlur}
         onChange={handleChange}
         validationStatus={validationStatus()}
         value={value}
-        hasError={showError() && !hideErrorMessage}
         {...props}
       />
       {showError() && !hideErrorMessage && <Error>{error}</Error>}

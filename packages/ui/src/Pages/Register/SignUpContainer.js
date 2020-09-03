@@ -1,16 +1,37 @@
 import React from 'react'
 import { withFormik } from 'formik'
+import { useMutation } from '@apollo/react-hooks'
+import query from './graphql/mutations'
 import Signup from '../Register/SignUpForm'
 
+const handleSubmit = (
+  values,
+  { props: { registerUser }, setSubmitting, setStatus, resetForm },
+) => {
+  const { organisations, confirmpassword, validUsername, ...user } = values
+
+  return registerUser({
+    variables: { input: Object.assign({}, user, { organisations }) },
+  })
+    .then(({ errors }) => {
+      if (!errors) {
+        resetForm()
+        setStatus({ success: 'User has been created successfully!' })
+      }
+    })
+    .catch(e => {
+      if (e.graphQLErrors) {
+        setStatus({ error: e.graphQLErrors[0].message })
+        setSubmitting(false)
+      }
+    })
+}
+
 const SignupFormik = withFormik({
-  displayName: 'login',
-  handleSubmit: (values, { setSubmitting }) => {
-    setTimeout(() => {
-      setSubmitting(false)
-    }, 1000)
-  },
+  displayName: 'signup',
+  handleSubmit,
   initialValues: {
-    name: '',
+    givenName: '',
     surname: '',
     username: '',
     email: '',
@@ -21,12 +42,12 @@ const SignupFormik = withFormik({
   mapPropsToValues: props => ({
     confirmpassword: props.confirmpassword,
     email: props.email,
-    name: props.name,
+    givenName: props.givenName,
     organisations: props.organisations || [],
     password: props.password,
     surname: props.surname,
     username: props.username,
-    validUsername: true,
+    validUsername: false,
   }),
   validate: values => {
     const errors = {}
@@ -35,7 +56,7 @@ const SignupFormik = withFormik({
     const passwordLowRegex = /^(?=.*[a-z])/
 
     const emailRegex = /^(([^<>()[\]\\.,;:\s@"]+(\.[^<>()[\]\\.,;:\s@"]+)*)|(".+"))@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\])|(([a-zA-Z\-0-9]+\.)+[a-zA-Z]{2,}))$/
-    if (!values.name) errors.name = 'Given name is required'
+    if (!values.givenName) errors.givenName = 'Given name is required'
     if (!values.surname) errors.surname = 'Surname is required'
 
     if (!values.email) errors.email = 'Email is required'
@@ -50,7 +71,7 @@ const SignupFormik = withFormik({
     if (!passwordUpRegex.test(values.password))
       errors.password = 'Password must contain an uppercase letter'
     if (!passwordLowRegex.test(values.password))
-      errors.password = 'Password must contain an lowercase letter'
+      errors.password = 'Password must contain a lowercase letter'
 
     if (!values.confirmpassword)
       errors.confirmpassword = 'Confirm Password is required'
@@ -61,15 +82,18 @@ const SignupFormik = withFormik({
     if (!values.username) errors.username = 'Username is required'
 
     if (!values.validUsername && !errors.username)
-      errors.username = 'Choose another username this is already taken'
+      errors.username = 'Choose another username, this is already taken'
     if (values.organisations.length === 0)
       errors.organisations = 'At least one organization should be selected'
 
-    console.log('Erorret:', errors)
     return errors
   },
 })(Signup)
 
-const SignupContainer = () => <SignupFormik />
+const SignupContainer = () => {
+  const [registerUser] = useMutation(query.REGISTER_REQUEST_USER)
+
+  return <SignupFormik registerUser={registerUser} />
+}
 
 export default SignupContainer
