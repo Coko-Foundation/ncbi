@@ -172,11 +172,11 @@ export default ({ book }) => {
                         )
 
                         updateBookTeam({
+                          awaitRefetchQueries: true,
                           refetchQueries: [
                             getOperationName(query.GET_BOOK_TEAMS),
                             getOperationName(query.GET_BOOK_COMPONENT),
                           ],
-                          awaitRefetchQueries: true,
                           variables: {
                             input: updatedTeams,
                           },
@@ -198,11 +198,11 @@ export default ({ book }) => {
                     Cancel
                   </OutlinedButton>
                   <IconButton
+                    icon="trash-2"
                     onClick={async () => {
                       modalRef.current.unassign(tableProps.selectedRows)
                     }}
                     primary
-                    icon="trash-2"
                   >
                     Remove from team
                   </IconButton>

@@ -7,7 +7,6 @@ type Book {
   file: File
   organisation: Organisation
   teams: [Team]
-  users: UserSearchInput
   title: String!
   status: String
   workflow: String

@@ -5,8 +5,8 @@
 /* eslint-disable prettier/prettier */
 /* eslint-disable react/prop-types */
 import React, { useRef } from 'react'
-import { groupBy, map } from 'lodash'
-import { useMutation } from '@apollo/react-hooks'
+import { groupBy, map, cloneDeep } from 'lodash'
+import { useMutation, useQuery } from '@apollo/react-hooks'
 import { getOperationName } from 'apollo-utilities'
 import styled from 'styled-components'
 import Modal from 'react-modal'
@@ -30,30 +30,58 @@ export default ({ values }) => {
   const modalRef = useRef(null)
   const [updateBookTeam] = useMutation(query.UPDATE_BOOK_TEAM)
 
-  let verifiedUsers = []
-
-  values.bookComponentUsers.results.forEach(item => {
-    const flatMember = item?.teams?.map(role => ({
-      id: item.id,
-      roleName: role.name,
-      teamId: role.id,
-      userId: item.id,
-      username: item.username,
-    }))
-    verifiedUsers = verifiedUsers.concat(flatMember)
+  const { data: teamMembers } = useQuery(query.GET_BOOK_COMPONENT_TEAMS, {
+    variables: {
+      where: {
+        objectId: values.id,
+      },
+    },
   })
+
+  const { data: teamBookMembers } = useQuery(query.GET_BOOK_TEAMS, {
+    variables: {
+      where: {
+        objectId: values.bookId,
+      },
+    },
+  })
+
+  let verifiedUsers = []
+  ;((teamMembers || {}).teams || []).forEach(team => {
+    if (team.members.length) {
+      const flatMembers = team.members
+        .filter(member => member.status === 'enabled')
+        .map(member => ({
+          id: member.user.id,
+          teamId: team.id,
+          userId: member.user.id,
+          username: member.user.username,
+        }))
+      verifiedUsers = verifiedUsers.concat(flatMembers)
+    }
+  })
+
+  const bookTeams = []
+  if (teamBookMembers && teamBookMembers.teams) {
+    teamBookMembers.teams.forEach(team => {
+      const bookTeam = cloneDeep(team)
+      const bookComponentTeam = values.teams.find(tm => tm.role === team.role)
+      bookTeam.id = bookComponentTeam ? bookComponentTeam.id : team.id
+      bookTeams.push(bookTeam)
+    })
+  }
+
   return (
     <>
       <TableWithToolbar tools={[]}>
         {tableProps => (
           <>
             <FormBookComponentTeam
-              // book={book}
               bookComponent={values}
               formikFormRef={modalRef}
-              possibleTeams={values.users}
               tableProps={tableProps}
-              teamMembers={values.bookComponentUsers.results || []}
+              teamBookMembers={bookTeams}
+              teamMembers={verifiedUsers}
             />
 
             <ActionBar
@@ -61,32 +89,24 @@ export default ({ values }) => {
                 <Button
                   onClick={async () => {
                     try {
-                      //#region object of teams logic
                       const formData = await modalRef.current.triggerSave()
-                      const possibleteams = []
-                      values.bookComponentUsers.results.forEach(item =>
-                        item.possibleTeams
-                          ? possibleteams.push(...item.possibleTeams)
-                          : null,
-                      )
-                      const uniqueTeams = map(
-                        groupBy(possibleteams, item => item.value),
-                        grouped => {
-                          return grouped[0]
-                        },
-                      )
-                      const submitData = []
+
                       if (formData) {
-                        formData.teamMembers.forEach(userTeam => {
-                          userTeam?.teams?.forEach(team => {
-                            submitData.push({
-                              teamId: team.id || team.value,
-                              userId: userTeam.id,
+                        values.teams.forEach(team => {
+                          if (
+                            !formData.teamMembers.find(
+                              data => data.teamId === team.id,
+                            )
+                          ) {
+                            formData.teamMembers.push({
+                              teamId: team.id,
+                              userId: null,
                             })
-                          })
+                          }
                         })
+
                         const updatedTeams = map(
-                          groupBy(submitData, data => data.teamId),
+                          groupBy(formData.teamMembers, data => data.teamId),
                           grouped => {
                             const members = grouped.map(group => {
                               if (group.userId) {
@@ -97,29 +117,22 @@ export default ({ values }) => {
                               }
                               return null
                             })
+
                             return {
                               id: grouped[0].teamId,
                               team: { members },
                             }
                           },
                         )
-                        uniqueTeams.forEach(team => {
-                          if (
-                            !updatedTeams.find(data => data.id === team.value)
-                          ) {
-                            updatedTeams.push({
-                              id: team.value,
-                              team: { members: [] },
-                            })
-                          }
-                        })
-                        //#endregion
+
                         await updateBookTeam({
+                          awaitRefetchQueries: true,
                           refetchQueries: [
+                            getOperationName(query.GET_BOOK_COMPONENT_TEAMS),
                             getOperationName(query.GET_BOOK_COMPONENT),
                           ],
                           variables: {
-                            input: updatedTeams.filter(x => x.id !== null),
+                            input: updatedTeams,
                           },
                         })
 
@@ -129,10 +142,9 @@ export default ({ values }) => {
                         })
                       }
                     } catch (e) {
-                      console.log(e)
                       Notification({
-                        title: 'Error',
                         message: 'User teams could not be saved ',
+                        title: 'Error',
                         type: 'danger',
                       })
                     }
@@ -145,18 +157,12 @@ export default ({ values }) => {
                 <IconButton
                   icon="trash-2"
                   onClick={async () => {
-                    const inc = await modalRef.current.includesEditor(
-                      tableProps.selectedRows,
-                    )
-                    if (!inc) {
-                      modalRef.current.unassign(tableProps.selectedRows)
-                    } else {
-                      Notification({
-                        title: 'You have selected editors',
-                        message: 'Can`t delete editors',
-                        type: 'warning',
-                      })
-                    }
+                    modalRef.current.unassign(tableProps.selectedRows)
+                    // Notification({
+                    //   message: 'Can`t delete editors',
+                    //   title: 'You have selected editors',
+                    //   type: 'warning',
+                    // })
                   }}
                   primary
                   size="small"

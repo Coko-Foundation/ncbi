@@ -16,17 +16,9 @@ type BookComponent {
   fileVersions: [BookComponentVersion]
   supplementaryFiles: [BookComponentFile]
   publishedVersions: [BookComponent]
-  users: [AvailableUser]
+  teams: [Team]
   bookComponentUsers: UserSearchInput
   channels: [Channel!]
-}
-
-type AvailableUser {
-  userId: ID
-  username: String
-  givenName: String
-  surname: String
-  teams: [Team]
 }
 
 type MetadataBookComponent {

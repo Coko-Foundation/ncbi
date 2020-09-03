@@ -119,10 +119,12 @@ const Basic = ({
               component={OrganisationUsersInput}
               mappings={data => {
                 if (data && data.getBook) {
-                  return data.getBook.users.results.map(({ id, username }) => ({
-                    value: id,
-                    label: username,
-                  }))
+                  return data.getBook.organisation.users.results.map(
+                    ({ id, username }) => ({
+                      value: id,
+                      label: username,
+                    }),
+                  )
                 }
                 return []
               }}

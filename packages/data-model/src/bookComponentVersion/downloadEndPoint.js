@@ -7,9 +7,7 @@ module.exports = app => {
 
   app.get('/downloadFileVersion', async (req, res, next) => {
     const { id, category } = req.query
-    const file = await File.query()
-      .findOne({ category, id })
-      .debug()
+    const file = await File.query().findOne({ category, id })
     res.setHeader(
       'Content-disposition',
       `attachment; filename=${encodeURIComponent(file.name)}`,

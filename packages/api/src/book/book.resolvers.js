@@ -8,9 +8,7 @@ const {
   BookService,
   SearchService,
   TeamService,
-  TeamMemberService,
   StreamService,
-  TeamUserService,
 } = require('ncbi-data-services')
 const {
   models: [, { model: TeamMember }],
@@ -59,40 +57,9 @@ const getBook = async (_, args, ctx) => {
   const bookService = await BookService.getBook({ id })
   const bookTeams = await bookService.getTeams()
 
-  const teamUser = new TeamUserService(
-    {
-      object_id: bookService.model.organisationId,
-      object_type: 'Organisation',
-      role: 'user',
-    },
-    { take: 10 },
-  )
-  const users = await teamUser.find({
-    filter: [
-      {
-        where: ['status', 'enabled'],
-      },
-    ],
-  })
-
-  const teamMemberService = new TeamMemberService()
-  teamMemberService.setUsers(users.results)
-  teamMemberService.setTeams(bookTeams)
-  const teamOfUsers = await teamMemberService.getTeamsOfUsers()
-
-  users.results.map(usr => {
-    usr.teams = teamOfUsers[usr.id]
-    return usr
-  })
-
   const book = await bookService.model.getFile()
 
-  return Object.assign(
-    {},
-    book,
-    { users },
-    { teams: bookTeams.map(tm => tm.teamModel) },
-  )
+  return Object.assign({}, book, { teams: bookTeams.map(tm => tm.teamModel) })
 }
 
 const updateBook = async (_, { id, input }, ctx) => {
@@ -120,7 +87,6 @@ const updateBook = async (_, { id, input }, ctx) => {
     .patch(bookUpdate)
     .findOne({ id })
     .returning('*')
-    .debug()
 
   if (
     restUpdate.settings &&
@@ -198,10 +164,28 @@ module.exports = {
       return divisions
     },
     async organisation(book, _, ctx) {
-      return await ctx.connectors.Organisation.fetchOne(
+      const teamUser = await ctx.connectors.Team.fetchAll(
+        {
+          _relations: [{ object: { status: 'enabled' }, relation: 'members' }],
+          objectId: book.organisationId,
+          objectType: 'Organisation',
+          role: 'user',
+        },
+        ctx,
+        { eager: '[members.[user, alias]]' },
+      )
+
+      const organisation = await ctx.connectors.Organisation.fetchOne(
         book.organisationId,
         ctx,
       )
+
+      return Object.assign(organisation, {
+        users: {
+          metadata: {},
+          results: teamUser[0].members.map(member => member.user),
+        },
+      })
     },
   },
   Mutation: {
