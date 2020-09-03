@@ -21,6 +21,7 @@ const routes = (
       <Route component={Signup} exact path="/signup" />
       <Route component={Login} path="/login" />
       <Route component={LoginPage} path="/login-page" />
+
       <PrivateRoute
         component={props => <DashboardPage {...props} />}
         exact

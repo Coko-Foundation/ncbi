@@ -2,11 +2,11 @@
 import React, { useEffect } from 'react'
 import styled from 'styled-components'
 import { th } from '@pubsweet/ui-toolkit'
-import { CenteredColumn } from '@pubsweet/ui'
+import { CenteredColumn, Link, ErrorText } from '@pubsweet/ui'
 import { Field } from 'formik'
 import { useLazyQuery } from '@apollo/react-hooks'
 import query from '../Admin/graphql'
-// import userquery from './graphql/mutations'
+import userquery from './graphql/mutations'
 
 import {
   SubmitButton,
@@ -93,6 +93,12 @@ const OrgSelection = styled.div`
     text-align: start;
   }
 `
+const SuccessText = styled.div`
+  margin-top: 20px;
+  color: ${props => props.theme.colorSuccess};
+`
+
+const Label = styled.label``
 
 const NameInput = props => (
   <TextField label="Given name" {...props} {...props.field} />
@@ -100,13 +106,25 @@ const NameInput = props => (
 const SurnameInput = props => (
   <TextField {...props} label="Surname" {...props.field} />
 )
-const UsernameInput = props => (
-  <TextField {...props} label="Username" {...props.field} />
+const UsernameInput = ({
+  form: { setFieldValue, validateField, touched, setTouched },
+  field,
+  error,
+  checkUser,
+}) => (
+  <TextField
+    {...field}
+    error={error}
+    label="Username"
+    onBlur={event => {
+      setTouched({ ...touched, username: true })
+      checkUser({ variables: { search: event.target.value } })
+    }}
+  />
 )
 const EmailInput = props => (
   <TextField {...props} label="Email" {...props.field} />
 )
-
 const PasswordInput = props => (
   <TextField {...props} {...props.field} label="Password" type="password" />
 )
@@ -124,7 +142,7 @@ const OrganisationInput = ({
   getOrganisations,
 }) => (
   <OrgSelection>
-    <label>Select Organization</label>
+    <Label>Select Organization</Label>
     <SelectField
       cacheOptions
       className="basic-single"
@@ -170,18 +188,20 @@ const InlineInputs = styled.div`
   }
 `
 
-const SignupForm = ({ handleSubmit, errors, touched, isValid }) => {
-  // const data = [
-  //   { id: 1, name: 'a' },
-  //   { id: 2, name: 'b' },
-  // ]
-
+const SignupForm = ({
+  handleSubmit,
+  errors,
+  touched,
+  isValid,
+  status,
+  setFieldValue,
+}) => {
   const [getOrganisations, { data }] = useLazyQuery(query.GET_ORGANISATIONS)
-  // const [checkUser] = useLazyQuery(userquery.CHECK_USER, {
-  // onCompleted: res => {
-  //   setFieldValue('validUsername', !res.checkUser)
-  // },
-  //   })
+  const [checkUser] = useLazyQuery(userquery.CHECK_USER, {
+    onCompleted: res => {
+      setFieldValue('validUsername', !res.checkUser)
+    },
+  })
 
   useEffect(() => {
     getOrganisations({
@@ -204,8 +224,8 @@ const SignupForm = ({ handleSubmit, errors, touched, isValid }) => {
             <InlineInputs>
               <Field
                 component={NameInput}
-                error={errors.name}
-                name="name"
+                error={errors.givenName}
+                name="givenName"
                 touched={touched}
               />
               <Field
@@ -216,6 +236,7 @@ const SignupForm = ({ handleSubmit, errors, touched, isValid }) => {
               />
             </InlineInputs>
             <Field
+              checkUser={checkUser}
               component={UsernameInput}
               error={errors.username}
               name="username"
@@ -248,13 +269,16 @@ const SignupForm = ({ handleSubmit, errors, touched, isValid }) => {
                 data &&
                 data.getOrganisations &&
                 data.getOrganisations.results.map(({ id, name }) => ({
-                  // data.map(({ id, name }) => ({
                   label: name,
                   value: id,
                 }))
               }
               touched={touched}
             />
+            {status && status.success && (
+              <SuccessText>{status.success}</SuccessText>
+            )}
+            {status && status.error && <ErrorText>{status.error}</ErrorText>}
             <SubmitButton
               disabled={!isValid}
               label="Register"
@@ -264,10 +288,10 @@ const SignupForm = ({ handleSubmit, errors, touched, isValid }) => {
           </form>
           <FormNotes>
             <RegisterNcbi>
-              <a href="/">Register with myNCBI</a>
+              <Link to="/#">Register with myNCBI</Link>
             </RegisterNcbi>
             <Login>
-              Already have an account ? <a href="/">Log in</a>
+              Already have an account ? <Link to="/login">Log in</Link>
             </Login>
           </FormNotes>
         </FormWrapper>
