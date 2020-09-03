@@ -86,6 +86,15 @@ const bookComponent = `
   versionName
   isReplacement
   status
+  teams {
+    id
+    role
+    object {
+      objectId
+      objectType
+    }
+    name
+  }
   metadata {
     author {
       ${editorAuthor}
@@ -118,6 +127,12 @@ const GET_BOOK_USERS = gql`
       }
       organisation {
         id
+        users {
+          results {
+            id
+            username
+          }
+        }
       }
       divisions {
         id
@@ -178,26 +193,6 @@ const GET_BOOK_USERS = gql`
           objectType
         }
         name
-      }
-      users {
-        metadata {
-          total
-          skip
-          take
-        }
-        results {
-          id
-          username
-          email
-          givenName
-          surname
-          status
-          teams {
-            id
-            role
-            name
-          }
-        }
       }
       metadata {
         author {
@@ -305,6 +300,25 @@ const GET_BOOK_TEAMS = gql`
   }
 `
 
+const GET_BOOK_COMPONENT_TEAMS = gql`
+  query getBookComponentTeams($where: TeamWhereInput) {
+    teams(where: $where) {
+      members {
+        id
+        user {
+          username
+          id
+          status
+        }
+        status
+      }
+      id
+      role
+      name
+    }
+  }
+`
+
 const UPDATE_BOOK_TEAM = gql`
   mutation updateBookTeamMembers($input: [BookTeamMemberInput]) {
     updateBookTeamMembers(input: $input) {
@@ -381,32 +395,6 @@ const GET_BOOK_COMPONENT = gql`
   query getBookComponent($id: ID!) {
     getBookComponent(id: $id) {
       ${bookComponent}
-      users {
-        userId
-        username
-        surname
-        givenName
-        teams {
-          id
-          role
-          name
-        }
-      }
-      bookComponentUsers {
-        results {
-          id
-          username
-          email
-          givenName
-          surname
-          status
-          teams {
-            id
-            role
-            name
-          }
-        }
-      }
       publishedVersions {
         id
         bookId
@@ -607,6 +595,7 @@ export default {
   DELETE_BOOKS,
   CHECKALL_BOOK,
   GET_BOOK_TEAMS,
+  GET_BOOK_COMPONENT_TEAMS,
   GET_BOOK_COMPONENTS,
   GET_BOOK_COMPONENT,
   UPDATE_BOOK_TEAM,

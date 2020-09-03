@@ -20,48 +20,47 @@ const RolesInput = ({
   isTopInput = false,
   ...props
 }) => {
-  // eslint-disable-next-line no-param-reassign
-  if (!options) options = [{}]
+  // // eslint-disable-next-line no-param-reassign
+  // if (!options) options = [{}]
 
-  const orderOptions =
-    options.length > 0 &&
-    options.filter(v => v.isFixed).concat(options.filter(v => !v.isFixed))
+  // const orderOptions =
+  //   options.length > 0 &&
+  //   options.filter(v => v.isFixed).concat(options.filter(v => !v.isFixed))
 
-  const styles =
-    options.length && !isTopInput
-      ? {
-          multiValue: (base, state) => {
-            const { isFixed } =
-              state.options &&
-              state.options.find(item => item.value === state.data.value)
+  // const styles =
+  //   options.length && !isTopInput
+  //     ? {
+  //         multiValue: (base, state) => {
+  //           const { isFixed } =
+  //             state.options &&
+  //             state.options.find(item => item.value === state.data.value)
 
-            return isFixed ? { ...base, backgroundColor: 'gray' } : base
-          },
-          multiValueLabel: (base, state) => {
-            const { isFixed } = state.options.find(
-              item => item.value === state.data.value,
-            )
+  //           return isFixed ? { ...base, backgroundColor: 'gray' } : base
+  //         },
+  //         multiValueLabel: (base, state) => {
+  //           const { isFixed } = state.options.find(
+  //             item => item.value === state.data.value,
+  //           )
 
-            return isFixed
-              ? { ...base, fontWeight: 'bold', color: 'white', paddingRight: 6 }
-              : base
-          },
-          multiValueRemove: (base, state) => {
-            const { isFixed } = state.options.find(
-              item => item.value === state.data.value,
-            )
+  //           return isFixed
+  //             ? { ...base, fontWeight: 'bold', color: 'white', paddingRight: 6 }
+  //             : base
+  //         },
+  //         multiValueRemove: (base, state) => {
+  //           const { isFixed } = state.options.find(
+  //             item => item.value === state.data.value,
+  //           )
 
-            return isFixed ? { ...base, display: 'none' } : base
-          },
-        }
-      : {}
+  //           return isFixed ? { ...base, display: 'none' } : base
+  //         },
+  //       }
+  //     : {}
 
   return (
     <Root>
       <label />
       <StyledSelect
         {...props}
-        cacheOptions
         className="basic-single"
         classNamePrefix="select"
         defaultOptions
@@ -70,9 +69,9 @@ const RolesInput = ({
         menuPortalTarget={document.body}
         name="search"
         onChange={onChange}
-        options={orderOptions}
+        options={options}
         placeholder={placeholder}
-        styles={!isTopInput ? styles : {}}
+        // styles={!isTopInput ? styles : {}}
       />
     </Root>
   )

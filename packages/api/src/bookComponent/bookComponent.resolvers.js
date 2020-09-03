@@ -1,7 +1,7 @@
 /* eslint-disable no-return-await */
 /* eslint-disable no-param-reassign */
 const uuid = require('uuid')
-const { map, groupBy, omit, flatten } = require('lodash')
+const { map, groupBy, flatten } = require('lodash')
 const {
   getPubsub,
   asyncIterators,
@@ -14,7 +14,6 @@ const {
   BookService,
   FileService,
   DivisionService,
-  TeamUserService,
 } = require('ncbi-data-services')
 
 const { model: BookComponent } = require('ncbi-data-model/src/bookComponent')
@@ -40,34 +39,17 @@ const getBookComponent = async (_, { id }, ctx) => {
     bookComponentVersionId: id,
   })
 
-  const bookService = await BookService.getBook({
-    id: bookComponent.bookId,
-  })
-
-  const bookTeams = await bookService.getTeams()
-
-  const teamUser = new TeamUserService(
-    {
-      object_id: bookComponent.bookId,
-      object_type: 'book',
-    },
-    { take: 10 },
-  )
-  const bookUsers = await teamUser.find({
-    filter: [
-      {
-        where: ['status', 'enabled'],
-      },
-    ],
-  })
-
   bookComponent = await bookComponent
     .getBookComponentVersions()
     .orderByRaw('file_versions.version_name::int desc')
 
+  const bookComponentService = await BookComponentService.getBookComponent({
+    id: bookComponent.id,
+  })
+  const bookComponentTeams = await bookComponentService.getTeams()
+
   return Object.assign({}, bookComponent, {
-    bookComponentUsers: bookUsers,
-    users: bookTeams,
+    teams: bookComponentTeams.map(tm => tm.teamModel),
   })
 }
 
@@ -462,67 +444,6 @@ const publishBookComponents = async (_, { bookComponent }, ctx) => {
 
 module.exports = {
   BookComponent: {
-    async bookComponentUsers(bookComponent, _, ctx) {
-      /* Get book Component Teams */
-      const bookComponentService = await BookComponentService.getBookComponent({
-        id: bookComponent.id,
-      })
-
-      const bookComponentTeams = await bookComponentService.getTeams()
-
-      const foundTeam = bookComponent.users.find(
-        team => team.teamModel.role === 'editor',
-      )
-      const users = []
-
-      bookComponent.bookComponentUsers.results.forEach(user => {
-        if (user.teamId === foundTeam.teamModel.id) {
-          user.teams = [foundTeam.teamModel]
-          users.push(user)
-        }
-      })
-
-      const teamUser = new TeamUserService(
-        {
-          object_id: bookComponent.id,
-          object_type: 'bookComponent',
-        },
-        { showMetadata: false, take: 10 },
-      )
-      let bookComponentUsers = await teamUser.find({
-        filter: [
-          {
-            where: ['status', 'enabled'],
-          },
-        ],
-      })
-
-      bookComponentUsers = bookComponentUsers.map(user => {
-        bookComponentTeams.forEach(bct => {
-          if (user.teamId === bct.teamModel.id) {
-            user.teams = [bct.teamModel]
-          }
-        })
-        return user
-      })
-
-      bookComponentUsers = bookComponentUsers.concat(users)
-
-      const mergedUsers = []
-      bookComponentUsers.forEach(bc => {
-        const foundItem = mergedUsers.findIndex(mu => mu.id === bc.id)
-        if (foundItem < 0) {
-          mergedUsers.push(bc)
-        } else {
-          mergedUsers[foundItem].teams = mergedUsers[foundItem].teams.concat(
-            bc.teams,
-          )
-        }
-      })
-      bookComponentUsers = mergedUsers
-
-      return { results: bookComponentUsers }
-    },
     async channels(bookComponent, _, ctx) {
       return await Channel.query().where({
         bookComponentId: bookComponent.bookComponentVersionId,
@@ -584,46 +505,6 @@ module.exports = {
       return await BookComponent.getFiles().for(
         publishedBookComponents.map(bc => bc.id),
       )
-    },
-    async users(bookComponent, _, ctx) {
-      const bookComponentService = await BookComponentService.getBookComponent({
-        id: bookComponent.id,
-      })
-
-      const bookComponentTeams = await bookComponentService.getTeams()
-
-      const usersTeams = []
-      bookComponent.bookComponentUsers.results.forEach(user => {
-        const foundBookTeam = bookComponent.users.find(
-          team => team.teamModel.id === user.teamId,
-        )
-
-        if (foundBookTeam.teamModel.role !== 'editor') {
-          const foundTeam = bookComponentTeams.find(
-            componentTeam =>
-              componentTeam.role === foundBookTeam.teamModel.role,
-          )
-
-          if (foundTeam) {
-            if (!usersTeams[user.id]) {
-              usersTeams.push({
-                ...Object.assign({}, omit(user, ['id']), { userId: user.id }),
-                teams: [foundTeam.teamModel],
-              })
-            } else {
-              // eslint-disable-next-line
-              usersTeams.map(ut => {
-                if (ut.id === user.id) {
-                  ut.teams.push(foundTeam.teamModel)
-                  return ut
-                }
-              })
-            }
-          }
-        }
-      })
-
-      return usersTeams
     },
   },
   Mutation: {
