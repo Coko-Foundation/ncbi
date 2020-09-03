@@ -7,14 +7,19 @@
 /* eslint-disable no-unused-expressions */
 /* eslint-disable react/prop-types */
 import React, { useContext } from 'react'
-import { Button } from '@pubsweet/ui'
+import { Button, Icon } from '@pubsweet/ui'
 import DatePicker from 'react-datepicker'
 import 'react-datepicker/dist/react-datepicker.css'
 import { th } from '@pubsweet/ui-toolkit'
 import moment from 'moment'
 import styled from 'styled-components'
 import query from '../graphql'
-import { ActionBar } from '../../../components'
+import {
+  ActionBar,
+  WarningIcon,
+  QueryIcon,
+  ErrorIcon,
+} from '../../../components'
 import ConstantsContext from '../../../../../client/app/constantsContext'
 import { TableLocalData } from './../../../components/Datatable'
 
@@ -28,6 +33,21 @@ const TextWrapper = styled.div`
   background: #eee;
   padding: ${th('gridUnit')};
 `
+
+const getSeverityIcon = errorType => {
+  switch (errorType) {
+    case 'Error':
+      return <ErrorIcon background="red" />
+      break
+    case 'Warning':
+      return <WarningIcon />
+      break
+    case 'Query':
+      return <QueryIcon />
+    default:
+    // code block
+  }
+}
 
 const BookComponentMetadata = ({ values }) => {
   location.hash = 'errors'
@@ -46,6 +66,12 @@ const BookComponentMetadata = ({ values }) => {
       width: 550,
     },
     {
+      cellRenderer: () => ({ cellData, rowData }) => (
+        <span>
+          {getSeverityIcon(cellData)}
+          {cellData}
+        </span>
+      ),
       dataKey: 'severity',
       disableSort: true,
       label: 'Severity ',
@@ -59,6 +85,8 @@ const BookComponentMetadata = ({ values }) => {
       width: 450,
     },
     {
+      cellRenderer: () => ({ cellData, rowData }) => <span>{cellData}</span>,
+      dynamicHeight: true,
       dataKey: 'message',
       disableSort: true,
       label: 'Message ',
@@ -72,6 +100,19 @@ const BookComponentMetadata = ({ values }) => {
       assignee: 'Bookshelf',
       message:
         'Mismatched end tag: expected </td>, got </list-item> in unnamed entity at line 79 char 155 of file:///Users/msword/AppData/Local/Temp/EXTYLES/TMP/RXPin.xml',
+    },
+    {
+      name: 'Antivirus',
+      category: 'Antivirus',
+      severity: 'Warning',
+      assignee: 'Bookshelf',
+      message: 'Mismatched end tag: expected </td>, got </list-item> in un',
+    },
+    {
+      name: 'Cross Reference',
+      category: 'Cross Reference',
+      severity: 'Query',
+      assignee: 'Submitter',
     },
   ]
   return (
@@ -91,7 +132,6 @@ const BookComponentMetadata = ({ values }) => {
           headerHeight="50"
           key="book-component-errors"
           noDataMessage="No errors available"
-          rowHeight="40"
         />
       </Wraper>
 
