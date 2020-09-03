@@ -84,7 +84,7 @@ const SupportFiles = ({ files = [] }) => {
 
   const groupByName = {}
 
-  support.files.forEach(file => {
+  support?.files?.forEach(file => {
     if (groupByName[file.name]) {
       groupByName[file.name].push(file)
     } else {

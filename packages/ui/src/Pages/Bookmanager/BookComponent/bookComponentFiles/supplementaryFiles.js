@@ -212,6 +212,9 @@ const ReplaceUploadFile = ({
           fileDetails={rowData}
           versionName={rowData.versionName}
           hasMultipleVersions={hasMultipleVersions}
+          supp_files={supplementary}
+          setSupplementaryFiles={setSupplementaryFiles}
+          disabled={!!bookComponent.publishedDate}
         />
       )}
     </Actions>
@@ -249,11 +252,20 @@ const SupplementaryFiles = ({ files = [], bookComponent }) => {
       cellRenderer: () => ({ cellData, rowData }) => (
         <ColumnRenameTitle
           bookComponent={bookComponent}
-          renameFn={newName =>
+          renameFn={newName => {
             renameSupplementaryFile({
               variables: { id: rowData.id, name: newName },
             })
-          }
+            const items = supplementary.files.map(item => {
+              if (item.id !== rowData.id) return item
+              item.name = newName
+              return item
+            })
+            setSupplementaryFiles({
+              files: items,
+              more: supplementary.more || false,
+            })
+          }}
           rowData={rowData}
         />
       ),

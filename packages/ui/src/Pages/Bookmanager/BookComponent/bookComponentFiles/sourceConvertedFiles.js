@@ -88,7 +88,7 @@ const SourceConvertedFiles = ({ files = [] }) => {
         } else if (props.columnField === 'convertedFile') {
           link = `${config['pubsweet-client'].baseUrl}/downloadFileVersion?id=${rowData.convertedFile.id}&category=converted`
         }
-        window.location.href = link
+        link ? (window.location.href = link) : null
       }}
       rowHeight="40"
     />
