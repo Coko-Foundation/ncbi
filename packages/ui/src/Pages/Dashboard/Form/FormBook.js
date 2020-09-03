@@ -71,6 +71,7 @@ const MenuComponent = ({ field, form: { setFieldValue }, team, ...props }) => (
         setFieldValue(field.name, null)
       }
     }}
+    className={props.className || 'select-test'}
     options={props.options}
     value={props.options.filter(option => option.value === field.value)}
   />
@@ -252,6 +253,17 @@ const Basic = ({
               }
             />
             <ErrorMessage name="organisationId" component={ErrorText} />
+            <label htmlFor="workflow">Conversion workflow *</label>
+            <UiField
+              name="workflow"
+              component={MenuComponent}
+              options={menuoptions}
+              readonly={editMode}
+              className="test-conversion-workflow"
+              placeholder="Select conversion workflow "
+            />
+
+            <ErrorMessage name="workflow" component={ErrorText} />
           </Column>
           <Column>
             <br />

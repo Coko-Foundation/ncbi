@@ -224,6 +224,7 @@ const BookManagerPage = ({
               </Column>
             </Row>
             <DivisionContainer
+              testId={section.label}
               bookComponents={section.bookComponents}
               disableDnd={
                 data.getBook.settings?.toc?.order_chapters_by === 'manual'

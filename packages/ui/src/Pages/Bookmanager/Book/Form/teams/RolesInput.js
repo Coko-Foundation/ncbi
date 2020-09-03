@@ -24,7 +24,7 @@ const RolesInput = ({
     <StyledSelect
       {...props}
       cacheOptions
-      className="basic-single"
+      className={`select-user-role-${props.classAdd}`}
       classNamePrefix="select"
       defaultOptions
       isClearable={false}

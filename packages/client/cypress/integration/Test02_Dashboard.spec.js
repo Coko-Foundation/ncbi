@@ -2,6 +2,24 @@
 const { admin, book, organisation } = require('../support/credentials')
 
 describe('Create Book workflow', () => {
+  before(() => {
+    cy.exec('node ./scripts/truncateDB.js')
+    cy.exec('node ./scripts/seeds/index.js')
+  })
+  it('Creates new organisation for testing book create', () => {
+    cy.login(admin)
+
+    cy.visit('/admin/organization')
+    cy.url().should('eq', `${Cypress.config().baseUrl}/admin/organization`)
+
+    cy.get('button[data-test-id="create-organisation"]').click()
+    cy.contains('New Organization')
+    cy.get('input[name="name"]').type(organisation.name)
+    cy.wait(10)
+    cy.get('input[name="email"]').type(organisation.email)
+    cy.get('button[data-test-id="save-new-organisation"]').click()
+    cy.contains(organisation.name)
+  })
   it('Visits the dashboard', () => {
     cy.login(admin)
     cy.contains('New')
@@ -37,14 +55,14 @@ describe('Create Book workflow', () => {
     cy.contains('Organization is required')
     cy.contains('Conversion  workflow  is required')
 
-    cy.get(':nth-child(8) > .Toggle__ToggleUI-sc-1rl240e-1').click()
-    cy.get('[data-test-id="save-new-book"]').click()
-    cy.contains('You must select at least one option')
-    cy.get('input[name="settings.completeBook"]')
-      .parent()
-      .click()
+    // cy.get(':nth-child(8) > .Toggle__ToggleUI-sc-1rl240e-1').click()
+    // cy.get('[data-test-id="save-new-book"]').click()
+    // cy.contains('You must select at least one option')
+    // cy.get('input[name="settings.completeBook"]')
+    //   .parent()
+    //   .click()
 
-    cy.should('not.contain', 'You must select at least one option')
+    // cy.should('not.contain', 'You must select at least one option')
 
     cy.get('input[name="title"]').type(book.title)
     cy.should('not.contain', 'Title is required')
@@ -59,19 +77,19 @@ describe('Create Book workflow', () => {
       .type('{enter}')
       .blur({ force: true })
 
-    cy.get('input[name="settings.chapterIndependently"]').should(
-      'have.value',
-      'true',
-    )
+    // cy.get('input[name="settings.chapterIndependently"]').should(
+    //   'have.value',
+    //   'true',
+    // )
 
-    cy.get(':nth-child(6) > .Toggle__ToggleUI-sc-1rl240e-1').click()
+    // cy.get(':nth-child(6) > .Toggle__ToggleUI-sc-1rl240e-1').click()
 
-    cy.get('input[name="settings.chapterIndependently"]').should(
-      'have.value',
-      'true',
-    )
+    // cy.get('input[name="settings.chapterIndependently"]').should(
+    //   'have.value',
+    //   'true',
+    // )
 
-    cy.should('not.contain', 'Conversion  workflow  is required')
+    // cy.should('not.contain', 'Conversion  workflow  is required')
   })
 
   it('Creates new book', () => {
@@ -88,7 +106,7 @@ describe('Create Book workflow', () => {
     cy.get('input[name="title"]').type(book.title)
 
     cy.get('.select__control')
-      .type(organisation.name)
+      // .type(organisation.name)
       .type('{enter}')
       .blur({ force: true })
 
@@ -101,8 +119,9 @@ describe('Create Book workflow', () => {
       'true',
     )
 
-    cy.get('[data-test-id="save-new-book"]').click()
-
+    cy.get('[data-test-id="save-new-book"]').click({ force: true })
+    cy.get('.react-confirm-alert-button-group button:first').click({ force: true })
+    cy.wait(300)
     cy.contains(book.title)
   })
 })

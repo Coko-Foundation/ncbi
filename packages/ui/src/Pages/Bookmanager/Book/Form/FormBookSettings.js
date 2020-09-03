@@ -73,26 +73,28 @@ const ToggleField = ({
   onClick,
   ...props
 }) => (
-    <>
-      <Toggle
-        onClick={
-          onClick ||
-          (value => {
-            setFieldValue(field.name, value)
-          })
-        }
-        value={field.value}
-        {...field}
-        disabled={props.disabled}
-        locked={props.locked}
-        title={props.locked ? 'Only System Admins can change this setting' : ''}
-      />
-    </>
-  )
+  <>
+    <Toggle
+      dataTestId={field.name}
+      onClick={
+        onClick ||
+        (value => {
+          setFieldValue(field.name, value)
+        })
+      }
+      value={field.value}
+      {...field}
+      disabled={props.disabled}
+      locked={props.locked}
+      title={props.locked ? 'Only System Admins can change this setting' : ''}
+    />
+  </>
+)
 
 const MenuComponent = ({ field, form: { setFieldValue }, team, ...props }) => (
   <Select
     menuPortalTarget={document.body}
+    className={props.dataTestId}
     onChange={selected => {
       if (selected) {
         setFieldValue(field.name, selected.value)
@@ -354,6 +356,7 @@ const Basic = ({
               </label>
               <UiField
                 component={MenuComponent}
+                dataTestId="order_parts_by"
                 name="settings.toc.order_parts_by"
                 options={[
                   {
@@ -371,6 +374,7 @@ const Basic = ({
               </label>
               <UiField
                 component={MenuComponent}
+                dataTestId="order_chapters_by"
                 name="settings.toc.order_chapters_by"
                 options={orderChapterOptions}
                 readonly={editMode}
@@ -383,6 +387,7 @@ const Basic = ({
               </label>
               <UiField
                 component={MenuComponent}
+                dataTestId="display_headings"
                 name="settings.toc.display_headings"
                 options={displayheadingsOptions}
                 readonly={editMode}

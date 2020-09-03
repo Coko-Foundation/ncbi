@@ -102,7 +102,10 @@ class BookComponentRow extends Component {
                 />
               </CenterSpan>
             </Column>
-            <ColumnTitle onClick={() => onRowClick(row)}>
+            <ColumnTitle
+              onClick={() => onRowClick(row)}
+              data-test-id="chapter-title"
+            >
               {(row.title || '').replace(/<[^>]+>/g, '')}
             </ColumnTitle>
             <Column onClick={() => onRowClick(row)}>
