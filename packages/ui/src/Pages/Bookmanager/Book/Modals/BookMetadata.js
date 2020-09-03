@@ -88,14 +88,14 @@ export default ({ book }) => {
   return (
     <Root>
       <NewButton
-        dataTestId="book-metadata"
+        data-test-id="bookMetadata"
         onClick={e => {
           setIsOpen(true)
         }}
         primary
         size="small"
       >
-        Metadata
+        <span>Metadata</span>
       </NewButton>
       <StyledModal isOpen={modalIsOpen}>
         <CreateModal width="90%">

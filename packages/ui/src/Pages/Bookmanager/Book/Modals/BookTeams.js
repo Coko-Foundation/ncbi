@@ -106,7 +106,7 @@ export default ({ book }) => {
   return (
     <Root>
       <NewButton
-        dataTestId="book-metadata"
+        data-test-id="bookTeams"
         onClick={e => {
           setIsOpen(true)
         }}
@@ -134,6 +134,7 @@ export default ({ book }) => {
                 </ModalBody>
                 <ModalFooter>
                   <Button
+                    data-test-id="save-book-team"
                     onClick={async () => {
                       const formData = await modalRef.current.triggerSave()
                       if (formData) {

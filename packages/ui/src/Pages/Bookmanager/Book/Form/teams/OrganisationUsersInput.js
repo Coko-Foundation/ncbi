@@ -40,8 +40,8 @@ const OrganisationInput = ({
     <Root>
       <label />
       <StyledSelect
+        className="select-username"
         cacheOptions
-        className="basic-single"
         classNamePrefix="select"
         defaultOptions
         isMulti={isMulti}

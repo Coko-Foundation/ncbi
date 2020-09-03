@@ -82,7 +82,7 @@ export default ({ refetchData, book }) => {
   return (
     <Root>
       <NewButton
-        dataTestId="book-metadata"
+        data-test-id="bookSettings"
         onClick={e => {
           setIsOpen(true)
         }}

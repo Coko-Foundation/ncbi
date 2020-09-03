@@ -153,11 +153,13 @@ const Basic = ({
                   selected.map(sel => sel.value),
                 )
               }}
+              classAdd="top"
               options={teamOptions(book.teams)}
               value={findSpecifiedTeam(book.teams, values.added.teamId)}
             />
             <ErrorMessage component={ErrorText} name="organisationId" />
             <ButtonAddMember
+              data-test-id="add-member"
               icon="add"
               onClick={() => {
                 const found = values.teamMembers.find(

@@ -12,7 +12,7 @@ const ModalBodyStyled = styled.div`
 `
 
 const ModalBody = ({ children, type, ...props }) => (
-  <ModalBodyStyled {...props}>{children}</ModalBodyStyled>
+  <ModalBodyStyled {...props} data-test-id="modalBody">{children}</ModalBodyStyled>
 )
 
 ModalBody.propTypes = {

@@ -133,7 +133,7 @@ export default ({ book, divisions }) => {
   return (
     <Root>
       <NewButton
-        dataTestId="book-metadata"
+        data-test-id="book-toc"
         onClick={e => {
           setIsOpen(true)
         }}
