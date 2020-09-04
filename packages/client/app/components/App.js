@@ -19,7 +19,7 @@ const Root = styled.div``
 
 const MainPage = styled.div`
   margin-top: 5px;
-  margin-bottom: 80px;
+  /* margin-bottom: 80px; */
 `
 const ActionUI = styled(Action)`
   float: right;

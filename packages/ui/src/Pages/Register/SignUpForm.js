@@ -1,8 +1,7 @@
 /* eslint-disable react/prop-types */
 import React, { useEffect } from 'react'
 import styled from 'styled-components'
-import { th } from '@pubsweet/ui-toolkit'
-import { CenteredColumn, Link, ErrorText } from '@pubsweet/ui'
+import { Link, ErrorText } from '@pubsweet/ui'
 import { Field } from 'formik'
 import { useLazyQuery } from '@apollo/react-hooks'
 import query from '../Admin/graphql'
@@ -12,59 +11,8 @@ import {
   SubmitButton,
   TextField,
   SelectField,
+  FormWrapper,
 } from '../../components/FormElements/'
-
-import FormLogo from '../../../../client/public/form-logo.png'
-import Device from '../../common/responsiveDevices'
-
-const Container = styled.div`
-  background-color: #f1f1f1;
-  display: flex;
-  flex-direction: column;
-  text-align: center;
-`
-
-const Logo = styled.img`
-  max-width: 112px;
-  position: relative;
-  text-align: center;
-`
-
-const FormWrapper = styled.div`
-  background-color: #fbfbfb;
-  text-align: center;
-  border-radius: 6px;
-  box-shadow: 0 0 10px rgba(0, 0, 0, 0.25);
-
-  @media ${Device.mobileS} {
-    max-width: 80%;
-    padding: calc(${th('gridUnit')} * 3);
-    text-align: center;
-    margin: 12px auto;
-  }
-  @media ${Device.tablet} {
-    max-width: 100%;
-    padding: calc(${th('gridUnit')} * 4) calc(${th('gridUnit')} * 6);
-    margin-top: calc(${th('gridUnit')} * 2);
-  }
-`
-
-const StyledColumn = styled(CenteredColumn)`
-  max-width: 80%;
-  width: 600px;
-  margin: calc(${th('gridUnit')} * 4) auto;
-  @media ${Device.tablet} {
-    margin: calc(${th('gridUnit')} * 8) auto;
-    max-width: 100%;
-  }
-`
-
-const Warning = styled.p`
-  color: #ff2d1a;
-  @media ${Device.tablet} {
-    display: none;
-  }
-`
 
 const FormNotes = styled.div`
   margin-bottom: 0;
@@ -107,19 +55,20 @@ const SurnameInput = props => (
   <TextField {...props} label="Surname" {...props.field} />
 )
 const UsernameInput = ({
-  form: { setFieldValue, validateField, touched, setTouched },
+  form: { touched, setTouched },
   field,
-  error,
   checkUser,
+  ...props
 }) => (
   <TextField
     {...field}
-    error={error}
+    error={props.error}
     label="Username"
     onBlur={event => {
       setTouched({ ...touched, username: true })
       checkUser({ variables: { search: event.target.value } })
     }}
+    touched={touched}
   />
 )
 const EmailInput = props => (
@@ -140,6 +89,7 @@ const OrganisationInput = ({
   form: { setFieldValue, validateField, touched, setTouched },
   options,
   getOrganisations,
+  ...props
 }) => (
   <OrgSelection>
     <Label>Select Organization</Label>
@@ -148,6 +98,7 @@ const OrganisationInput = ({
       className="basic-single"
       classNamePrefix="select"
       defaultOptions
+      error={props.error}
       isClearable
       isMulti
       name="search"
@@ -176,6 +127,7 @@ const OrganisationInput = ({
       }}
       options={options}
       placeholder=""
+      touched={touched}
     />
   </OrgSelection>
 )
@@ -215,88 +167,82 @@ const SignupForm = ({
   }, [])
 
   return (
-    <Container>
-      <StyledColumn>
-        <Logo alt="Logo" src={FormLogo} />
-        <Warning>This the tool is not suitable for mobile use !</Warning>
-        <FormWrapper>
-          <form onSubmit={handleSubmit}>
-            <InlineInputs>
-              <Field
-                component={NameInput}
-                error={errors.givenName}
-                name="givenName"
-                touched={touched}
-              />
-              <Field
-                component={SurnameInput}
-                error={errors.surname}
-                name="surname"
-                touched={touched}
-              />
-            </InlineInputs>
-            <Field
-              checkUser={checkUser}
-              component={UsernameInput}
-              error={errors.username}
-              name="username"
-              touched={touched}
-            />
-            <Field
-              component={EmailInput}
-              error={errors.email}
-              name="email"
-              touched={touched}
-            />
-            <Field
-              component={PasswordInput}
-              error={errors.password}
-              name="password"
-              touched={touched}
-            />
-            <Field
-              component={ConfirmPasswordInput}
-              error={errors.confirmpassword}
-              name="confirmpassword"
-              touched={touched}
-            />
-            <Field
-              component={OrganisationInput}
-              error={errors.organisations}
-              getOrganisations={getOrganisations}
-              name="organisations"
-              options={
-                data &&
-                data.getOrganisations &&
-                data.getOrganisations.results.map(({ id, name }) => ({
-                  label: name,
-                  value: id,
-                }))
-              }
-              touched={touched}
-            />
-            {status && status.success && (
-              <SuccessText>{status.success}</SuccessText>
-            )}
-            {status && status.error && <ErrorText>{status.error}</ErrorText>}
-            <SubmitButton
-              disabled={!isValid}
-              label="Register"
-              primary
-              type="submit"
-            />
-          </form>
-          <FormNotes>
-            <RegisterNcbi>
-              <Link to="/#">Register with myNCBI</Link>
-            </RegisterNcbi>
-            <Login>
-              Already have an account ? <Link to="/login">Log in</Link>
-            </Login>
-          </FormNotes>
-        </FormWrapper>
-      </StyledColumn>
-    </Container>
+    <FormWrapper>
+      <form onSubmit={handleSubmit}>
+        <InlineInputs>
+          <Field
+            component={NameInput}
+            error={errors.givenName}
+            name="givenName"
+            touched={touched}
+          />
+          <Field
+            component={SurnameInput}
+            error={errors.surname}
+            name="surname"
+            touched={touched}
+          />
+        </InlineInputs>
+        <Field
+          checkUser={checkUser}
+          component={UsernameInput}
+          error={errors.username}
+          name="username"
+          touched={touched}
+        />
+        <Field
+          component={EmailInput}
+          error={errors.email}
+          name="email"
+          touched={touched}
+        />
+        <Field
+          component={PasswordInput}
+          error={errors.password}
+          name="password"
+          touched={touched}
+        />
+        <Field
+          component={ConfirmPasswordInput}
+          error={errors.confirmpassword}
+          name="confirmpassword"
+          touched={touched}
+        />
+        <Field
+          component={OrganisationInput}
+          error={errors.organisations}
+          getOrganisations={getOrganisations}
+          name="organisations"
+          options={
+            data &&
+            data.getOrganisations &&
+            data.getOrganisations.results.map(({ id, name }) => ({
+              label: name,
+              value: id,
+            }))
+          }
+          touched={touched}
+        />
+        {status && status.success && (
+          <SuccessText>{status.success}</SuccessText>
+        )}
+        {status && status.error && <ErrorText>{status.error}</ErrorText>}
+        <SubmitButton
+          disabled={!isValid}
+          label="Register"
+          primary
+          type="submit"
+        />
+      </form>
+      <FormNotes>
+        <RegisterNcbi>
+          <Link to="/#">Register with myNCBI</Link>
+        </RegisterNcbi>
+        <Login>
+          Already have an account ? <Link to="/login">Log in</Link>
+        </Login>
+      </FormNotes>
+    </FormWrapper>
   )
 }
 
