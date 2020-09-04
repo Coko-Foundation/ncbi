@@ -51,6 +51,7 @@ const Options = css`
 `
 
 const edits = {
+  fontDefault: 'Source Sans Pro',
   cssOverrides: {
     ui: {
       Button,

@@ -1,30 +1,22 @@
 import React from 'react'
 import styled from 'styled-components'
-import WebFont from 'webfontloader'
+import { th } from '@pubsweet/ui-toolkit'
 
 import Header from '../../components/LayoutElement/PageHeader'
 import LoginContainer from './LoginContainer'
 import Footer from '../../components/LayoutElement/PageFooter'
 
-WebFont.load({
-  google: {
-    families: ['Source Sans Pro:400,600', 'sans-serif'],
-  },
-})
-
 const PageWrapper = styled.div`
-  font-family: 'Source Sans Pro';
+  font-family: ${th('fontDefault')};
   font-weight: 400;
 `
 
-const Login = () => {
-  return (
-    <PageWrapper>
-      <Header />
-      <LoginContainer />
-      <Footer />
-    </PageWrapper>
-  )
-}
+const Login = () => (
+  <PageWrapper>
+    <Header />
+    <LoginContainer />
+    <Footer />
+  </PageWrapper>
+)
 
 export default Login

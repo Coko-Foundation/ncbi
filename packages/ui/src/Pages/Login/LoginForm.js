@@ -1,4 +1,5 @@
 import React, { useState } from 'react'
+import { Redirect } from 'react-router-dom'
 import styled from 'styled-components'
 import { th } from '@pubsweet/ui-toolkit'
 import {
@@ -7,6 +8,7 @@ import {
   Button,
   Checkbox,
   TextField,
+  Link,
 } from '@pubsweet/ui'
 import { Field, ErrorMessage } from 'formik'
 
@@ -63,8 +65,6 @@ const SubmitButton = styled(Button)`
   height: 36px;
   width: 100%;
   font-size: 12pt;
-  font-family: 'Source Sans Pro';
-  font-weight: 400;
   padding: 0;
   text-transform: none;
 `
@@ -128,9 +128,11 @@ const RememberMeInput = props => (
   <RemeberMeCheckbox {...props.field} {...props} label="Remember me" />
 )
 
-const LoginForm = ({ handleSubmit, errors, isValid }) => {
+const LoginForm = ({ errors, handleSubmit, redirectLink, isValid }) => {
   const [rememberMe, setRememberMe] = useState({ checked: false })
-  return (
+  return redirectLink ? (
+    <Redirect to={redirectLink} />
+  ) : (
     <Container>
       <StyledColumn>
         <Logo src={FormLogo} alt="Logo" />
@@ -155,14 +157,14 @@ const LoginForm = ({ handleSubmit, errors, isValid }) => {
                 value={rememberMe.checked}
                 name="remember"
               />
-              <a href="/">Forgot password ?</a>
+              <Link to="/">Forgot password ?</Link>
             </RemeberMeWrapper>
             <SubmitButton disabled={!isValid} primary type="submit">
               Log in
             </SubmitButton>
           </form>
           <NoAccountNote>
-            No account yet? <a href="/">Register</a>
+            No account yet? <Link to="/signup">Register</Link>
           </NoAccountNote>
         </FormWrapper>
       </StyledColumn>

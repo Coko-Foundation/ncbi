@@ -44,6 +44,7 @@
     "css-loader": "^0.28.11",
     "cypress": "^3.8.3",
     "fs-extra": "^8.1.0",
+    "google-fonts-plugin": "^5.0.2",
     "graphql-tools": "^4.0.6",
     "history": "^4.10.1",
     "html-webpack-plugin": "^3.2.0",
@@ -55,7 +56,6 @@
     "prop-types": "^15.7.2",
     "pubsweet": "^5.1.9",
     "pubsweet-client": "^10.2.0",
-    "pubsweet-component-login": "^3.0.23",
     "pubsweet-component-signup": "^2.1.17",
     "pubsweet-server": "^13.11.0",
     "react": "^16.12.0",
@@ -96,6 +96,7 @@
     }
   },
   "devDependencies": {
+    "google-fonts-plugin": "^5.0.2",
     "node-dev": "^4.0.0",
     "webpack-cli": "^3.3.11"
   }

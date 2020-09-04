@@ -1,0 +1,12 @@
+{
+  "google-fonts-plugin": {
+    "fonts": [
+      {
+        "family": "Sans Pro",
+        "variants": ["400", "600"],
+        "subsets": ["sans-serif"]
+      }
+    ],
+    "formats": ["woff", "woff2"]
+  }
+}
