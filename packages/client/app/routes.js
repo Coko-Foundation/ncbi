@@ -1,8 +1,5 @@
 import React from 'react'
 import { Route, Switch } from 'react-router-dom'
-// import Login from 'pubsweet-component-login'
-// import { Login } from '../../ui/src/Pages/Login/'
-
 import App from './components/App'
 import PrivateRoute from './components/PrivateRoute'
 import {

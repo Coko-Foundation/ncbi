@@ -42,6 +42,9 @@ const ConfirmDeleteSupplementaryFile = ({
   versionName,
   fileDetails,
   hasMultipleVersions,
+  setSupplementaryFiles,
+  supp_files,
+  disabled,
 }) => {
   const [modalIsOpen, setIsOpen] = useState(false)
 
@@ -72,6 +75,7 @@ const ConfirmDeleteSupplementaryFile = ({
         onClick={e => {
           setIsOpen(true)
         }}
+        disabled={disabled}
         size={3}
       />
       <StyledModal isOpen={modalIsOpen}>
@@ -105,7 +109,7 @@ const ConfirmDeleteSupplementaryFile = ({
               data-test-id="confirm"
               onClick={async () => {
                 setIsOpen(false)
-                deleteSupplementaryFile({
+                await deleteSupplementaryFile({
                   refetchQueries: [
                     getOperationName(query.GET_BOOK_USERS),
                     getOperationName(query.GET_BOOK_COMPONENT),
@@ -117,6 +121,11 @@ const ConfirmDeleteSupplementaryFile = ({
                       undefined,
                   },
                 })
+                const files = supp_files.files.filter(
+                  item => item.id !== fileDetails.id,
+                )
+                const more = supp_files.more
+                setSupplementaryFiles({ files: files, more: more })
               }}
               primary
               size="small"

@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 import { compose, withState, withHandlers } from 'recompose'
 import { withFormik } from 'formik'
 
@@ -40,22 +41,48 @@ const LoginFormik = withFormik({
     username: '',
     password: '',
     // TODO: remember: false,
+=======
+import React from 'react'
+import { withFormik } from 'formik'
+import Login from './LoginForm'
+
+const LoginFormik = withFormik({
+  displayName: 'login',
+  handleSubmit: (values, { setSubmitting }) => {
+    setTimeout(() => {
+      setSubmitting(false)
+    }, 1000)
+  },
+  mapPropsToValues: props => ({
+    username: '',
+    password: '',
+    remember: false,
+>>>>>>> 18271d00811d3edf02661aaee8f3d8c6d38d16b7
   }),
   validate: values => {
     const errors = {}
 
     if (!values.username) {
+<<<<<<< HEAD
       errors.username = 'Username is required'
+=======
+      errors.username = 'Username isRequired'
+>>>>>>> 18271d00811d3edf02661aaee8f3d8c6d38d16b7
     } else if (values.username.length > 15) {
       errors.username = 'Username is not valid'
     }
     if (!values.password) {
+<<<<<<< HEAD
       errors.password = 'Password is required'
+=======
+      errors.password = 'Password is Required'
+>>>>>>> 18271d00811d3edf02661aaee8f3d8c6d38d16b7
     }
     return errors
   },
 })(Login)
 
+<<<<<<< HEAD
 export default compose(
   graphql(LOGIN_USER, {
     name: 'loginUser',
@@ -65,3 +92,8 @@ export default compose(
     onLoggedIn: ({ loggedIn }) => returnUrl => loggedIn(() => returnUrl),
   }),
 )(LoginFormik)
+=======
+const LoginForm = () => <LoginFormik />
+
+export default LoginForm
+>>>>>>> 18271d00811d3edf02661aaee8f3d8c6d38d16b7
