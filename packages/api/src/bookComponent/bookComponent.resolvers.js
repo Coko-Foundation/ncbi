@@ -43,13 +43,16 @@ const getBookComponent = async (_, { id }, ctx) => {
     .getBookComponentVersions()
     .orderByRaw('file_versions.version_name::int desc')
 
-  const bookComponentService = await BookComponentService.getBookComponent({
-    id: bookComponent.id,
-  })
-  const bookComponentTeams = await bookComponentService.getTeams()
+  const teams = await ctx.connectors.Team.fetchAll(
+    {
+      objectId: bookComponent.id,
+    },
+    ctx,
+    { eager: '[members.[user, alias]]' },
+  )
 
   return Object.assign({}, bookComponent, {
-    teams: bookComponentTeams.map(tm => tm.teamModel),
+    teams,
   })
 }
 

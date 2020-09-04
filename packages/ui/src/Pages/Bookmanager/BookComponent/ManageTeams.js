@@ -25,45 +25,27 @@ const IconButton = styled(uiIconButton)`
   }
 `
 
-export default ({ values }) => {
+export default ({ values, book }) => {
   location.hash = 'teams'
   const modalRef = useRef(null)
   const [updateBookTeam] = useMutation(query.UPDATE_BOOK_TEAM)
 
-  const { data: teamMembers } = useQuery(query.GET_BOOK_COMPONENT_TEAMS, {
-    variables: {
-      where: {
-        objectId: values.id,
-      },
-    },
-  })
-
-  const { data: teamBookMembers } = useQuery(query.GET_BOOK_TEAMS, {
-    variables: {
-      where: {
-        objectId: values.bookId,
-      },
-    },
-  })
-
   let verifiedUsers = []
-  ;((teamMembers || {}).teams || []).forEach(team => {
+  ;((values || {}).teams || []).forEach(team => {
     if (team.members.length) {
-      const flatMembers = team.members
-        .filter(member => member.status === 'enabled')
-        .map(member => ({
-          id: member.user.id,
-          teamId: team.id,
-          userId: member.user.id,
-          username: member.user.username,
-        }))
+      const flatMembers = team.members.map(member => ({
+        id: member.user.id,
+        teamId: team.id,
+        userId: member.user.id,
+        username: member.user.username,
+      }))
       verifiedUsers = verifiedUsers.concat(flatMembers)
     }
   })
 
   const bookTeams = []
-  if (teamBookMembers && teamBookMembers.teams) {
-    teamBookMembers.teams.forEach(team => {
+  if (book && book.teams) {
+    book.teams.forEach(team => {
       const bookTeam = cloneDeep(team)
       const bookComponentTeam = values.teams.find(tm => tm.role === team.role)
       bookTeam.id = bookComponentTeam ? bookComponentTeam.id : team.id

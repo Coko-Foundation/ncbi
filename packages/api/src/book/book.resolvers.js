@@ -55,11 +55,17 @@ const getBook = async (_, args, ctx) => {
   const { id } = args
 
   const bookService = await BookService.getBook({ id })
-  const bookTeams = await bookService.getTeams()
-
   const book = await bookService.model.getFile()
 
-  return Object.assign({}, book, { teams: bookTeams.map(tm => tm.teamModel) })
+  const teams = await ctx.connectors.Team.fetchAll(
+    {
+      objectId: id,
+    },
+    ctx,
+    { eager: '[members.[user, alias]]' },
+  )
+
+  return Object.assign({}, book, { teams })
 }
 
 const updateBook = async (_, { id, input }, ctx) => {
@@ -172,7 +178,7 @@ module.exports = {
           role: 'user',
         },
         ctx,
-        { eager: '[members.[user, alias]]' },
+        { eager: '[members(onlyEnabledUsers).[user, alias]]' },
       )
 
       const organisation = await ctx.connectors.Organisation.fetchOne(
