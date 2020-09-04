@@ -7,6 +7,7 @@ const BookComponentFile = require('./bookComponentFile')
 const Division = require('./division')
 const File = require('./file')
 const User = require('./user')
+const TeamMember = require('./team')
 
 module.exports = {
   ActivityLog,
@@ -17,5 +18,6 @@ module.exports = {
   Division,
   File,
   Organisation,
+  TeamMember,
   User,
 }

@@ -89,6 +89,15 @@ const bookComponent = `
   teams {
     id
     role
+    members {
+      id
+      user {
+        username
+        id
+        status
+      }
+      status
+    }
     object {
       objectId
       objectType
@@ -188,6 +197,15 @@ const GET_BOOK_USERS = gql`
       teams {
         id
         role
+        members {
+          id
+          user {
+            username
+            id
+            status
+          }
+        status
+        }
         object {
           objectId
           objectType

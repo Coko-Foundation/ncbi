@@ -16,9 +16,26 @@ type BookComponent {
   fileVersions: [BookComponentVersion]
   supplementaryFiles: [BookComponentFile]
   publishedVersions: [BookComponent]
-  teams: [Team]
-  bookComponentUsers: UserSearchInput
+  teams: [BookComponentTeam]
   channels: [Channel!]
+}
+
+type BookComponentTeam {
+  id: ID!
+  type: String!
+  role: String!
+  name: String!
+  object: TeamObject
+  members: [BookComponentTeamMember!]
+  owners: [User]
+  global: Boolean
+}
+
+type BookComponentTeamMember {
+  id: ID
+  user: User
+  status: String
+  alias: Alias
 }
 
 type MetadataBookComponent {

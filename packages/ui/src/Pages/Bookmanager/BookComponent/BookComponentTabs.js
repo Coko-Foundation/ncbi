@@ -26,7 +26,7 @@ const BookComponentTabs = ({ book, bookComponent }) => {
     {
       label: 'Manage Team',
       key: '#teams',
-      content: <ManageTeams values={bookComponent} />,
+      content: <ManageTeams book={book} values={bookComponent} />,
     },
     {
       label: 'Files',

@@ -118,7 +118,9 @@ const Basic = ({
               options={uniqBy(
                 flatten(
                   teamBookMembers.map(team =>
-                    team.members.map(member => member.user),
+                    team.members
+                      .filter(tm => tm.status === 'enabled')
+                      .map(member => member.user),
                   ),
                 ).map(user => ({ value: user.id, label: user.username })),
                 'value',
