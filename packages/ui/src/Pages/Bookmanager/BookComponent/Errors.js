@@ -33,6 +33,19 @@ const TextWrapper = styled.div`
   background: #eee;
   padding: ${th('gridUnit')};
 `
+const ShowMore = styled.div`
+  width: 100%;
+  display: flex;
+  position: relative;
+  border-bottom: 1px solid ${th('colorPrimary')};
+  line-height: 0.1em;
+  margin: 10px 0 20px;
+  button {
+    padding: 0 10px;
+    position: absolute;
+    bottom: -17px;
+  }
+`
 
 const getSeverityIcon = errorType => {
   switch (errorType) {
@@ -49,7 +62,7 @@ const getSeverityIcon = errorType => {
   }
 }
 
-const BookComponentMetadata = ({ values }) => {
+const Errors = ({ values }) => {
   location.hash = 'errors'
   const { s } = useContext(ConstantsContext)
   const columns = [
@@ -133,6 +146,11 @@ const BookComponentMetadata = ({ values }) => {
           key="book-component-errors"
           noDataMessage="No errors available"
         />
+        <ShowMore>
+          <Button size="small" outline primary>
+            show more
+          </Button>
+        </ShowMore>
       </Wraper>
 
       <ActionBar
@@ -153,4 +171,4 @@ const BookComponentMetadata = ({ values }) => {
   )
 }
 
-export default BookComponentMetadata
+export default Errors
