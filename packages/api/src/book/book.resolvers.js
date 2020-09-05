@@ -170,12 +170,10 @@ module.exports = {
       return divisions
     },
     async organisation(book, _, ctx) {
-      const teamUser = await ctx.connectors.Team.fetchAll(
+      const teams = await ctx.connectors.Team.fetchAll(
         {
-          _relations: [{ object: { status: 'enabled' }, relation: 'members' }],
           objectId: book.organisationId,
           objectType: 'Organisation',
-          role: 'user',
         },
         ctx,
         { eager: '[members(onlyEnabledUsers).[user, alias]]' },
@@ -187,9 +185,12 @@ module.exports = {
       )
 
       return Object.assign(organisation, {
+        teams,
         users: {
           metadata: {},
-          results: teamUser[0].members.map(member => member.user),
+          results: teams
+            .find(tm => tm.role === 'user')
+            .members.map(member => member.user),
         },
       })
     },
