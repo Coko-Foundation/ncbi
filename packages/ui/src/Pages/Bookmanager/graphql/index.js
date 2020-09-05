@@ -142,6 +142,24 @@ const GET_BOOK_USERS = gql`
             username
           }
         }
+        teams {
+          id
+          role
+          members {
+            id
+            user {
+              username
+              id
+              status
+            }
+          status
+          }
+          object {
+            objectId
+            objectType
+          }
+          name
+        }
       }
       divisions {
         id
@@ -296,44 +314,6 @@ const DELETE_BOOKS = gql`
 const CHECKALL_BOOK = gql`
   mutation($action: Actions!) {
     checkAllBook(action: $action)
-  }
-`
-
-const GET_BOOK_TEAMS = gql`
-  query getBookTeams($where: TeamWhereInput) {
-    teams(where: $where) {
-      members {
-        id
-        user {
-          username
-          id
-          status
-        }
-        status
-      }
-      id
-      role
-      name
-    }
-  }
-`
-
-const GET_BOOK_COMPONENT_TEAMS = gql`
-  query getBookComponentTeams($where: TeamWhereInput) {
-    teams(where: $where) {
-      members {
-        id
-        user {
-          username
-          id
-          status
-        }
-        status
-      }
-      id
-      role
-      name
-    }
   }
 `
 
@@ -612,8 +592,6 @@ export default {
   GET_BOOK_DIVISIONS,
   DELETE_BOOKS,
   CHECKALL_BOOK,
-  GET_BOOK_TEAMS,
-  GET_BOOK_COMPONENT_TEAMS,
   GET_BOOK_COMPONENTS,
   GET_BOOK_COMPONENT,
   UPDATE_BOOK_TEAM,
