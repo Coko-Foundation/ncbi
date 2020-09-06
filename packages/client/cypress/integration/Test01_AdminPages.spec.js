@@ -47,6 +47,7 @@ describe('System Admin pages (Organisation)', () => {
     cy.get('button[data-test-id="create-organisation"]').click()
     cy.contains('New Organization')
     cy.get('input[name="name"]').type(organisation.name)
+    cy.wait(10)
     cy.get('input[name="email"]').type(organisation.email)
     cy.get('button[data-test-id="save-new-organisation"]').click()
     cy.contains(organisation.name)
@@ -264,6 +265,27 @@ describe('System Admin pages (Organisation)', () => {
       .should('contain', 'Accepted')
   })
 
+  it('Add teams to user from bulk actions', () => {
+    cy.login(admin)
+
+    cy.visit('/admin/organization')
+
+    cy.get('.ReactVirtualized__Table__row')
+      .contains(organisation.name)
+      .click()
+    cy.get('[data-test-id="users-page"]').click()
+
+    cy.wait(500)
+    cy.get('[data-test-id="select-all"]').click()
+
+    cy.get('[data-test-id="bulk-update-teams"]').click({ force: true })
+    cy.get('li')
+      .contains('Editor')
+      .click({ force: true })
+    cy.get('[data-test-id="confirmation-confirm"]').click({ force: true })
+    cy.wait(1000)
+    cy.get('[aria-colindex="6"] ').contains('Editor')
+  })
   it('User modal, change data and make Org Admin', () => {
     cy.login(admin)
 
@@ -290,27 +312,5 @@ describe('System Admin pages (Organisation)', () => {
     cy.get('[aria-colindex="7"] span')
       .invoke('attr', 'title')
       .should('contain', 'Disabled')
-  })
-
-  it('Add teams to user from bulk actions', () => {
-    cy.login(admin)
-
-    cy.visit('/admin/organization')
-
-    cy.get('.ReactVirtualized__Table__row')
-      .contains(organisation.name)
-      .click()
-    cy.get('[data-test-id="users-page"]').click()
-
-    cy.wait(500)
-    cy.get('[data-test-id="select-all"]').click()
-
-    cy.get('[data-test-id="bulk-update-teams"]').click({ force: true })
-    cy.get('li')
-      .contains('Editor')
-      .click({ force: true })
-    cy.get('[data-test-id="confirmation-confirm"]').click({ force: true })
-    cy.wait(1000)
-    cy.get('[aria-colindex="6"] ').contains('Editor')
   })
 })

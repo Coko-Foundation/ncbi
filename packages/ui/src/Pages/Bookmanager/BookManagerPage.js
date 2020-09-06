@@ -32,11 +32,6 @@ const Root = styled.div`
   margin-left: 20px;
   margin-right: 20px;
 `
-const IconButton = styled(uiIconButton)`
-  svg {
-    max-width: 20px;
-  }
-`
 
 const Header = styled.div`
   display: flex;
@@ -230,6 +225,7 @@ const BookManagerPage = ({
               </Column>
             </Row>
             <DivisionContainer
+              testId={section.label}
               bookComponents={section.bookComponents}
               disableDnd={
                 data.getBook.settings?.toc?.order_chapters_by === 'manual'

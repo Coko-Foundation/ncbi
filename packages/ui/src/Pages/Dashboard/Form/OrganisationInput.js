@@ -2,20 +2,20 @@
 /* eslint-disable jsx-a11y/label-has-for */
 /* eslint-disable react/prop-types */
 import React from 'react'
-import Select from 'react-select'
+import { Select } from '@pubsweet/ui'
 import styled from 'styled-components'
 
 const OrgSelection = styled.div`
   display: flex;
   flex-direction: column;
-  margin-bottom: calc(8px * 3);
+  /* margin-bottom: calc(8px * 3); */
   label {
-    padding-bottom: calc(8px * 3);
+    /* padding-bottom: calc(8px * 3); */
   }
 `
 
 const StyledSelect = styled(Select)`
-  height: calc(8px * 8);
+  max-height: calc(8px * 8);
 `
 
 const OrganisationInput = ({

@@ -119,10 +119,12 @@ const Basic = ({
               component={OrganisationUsersInput}
               mappings={data => {
                 if (data && data.getBook) {
-                  return data.getBook.users.results.map(({ id, username }) => ({
-                    value: id,
-                    label: username,
-                  }))
+                  return data.getBook.organisation.users.results.map(
+                    ({ id, username }) => ({
+                      value: id,
+                      label: username,
+                    }),
+                  )
                 }
                 return []
               }}
@@ -153,11 +155,13 @@ const Basic = ({
                   selected.map(sel => sel.value),
                 )
               }}
+              classAdd="top"
               options={teamOptions(book.teams)}
               value={findSpecifiedTeam(book.teams, values.added.teamId)}
             />
             <ErrorMessage component={ErrorText} name="organisationId" />
             <ButtonAddMember
+              data-test-id="add-member"
               icon="add"
               onClick={() => {
                 const found = values.teamMembers.find(

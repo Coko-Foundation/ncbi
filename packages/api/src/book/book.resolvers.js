@@ -8,8 +8,6 @@ const {
   BookService,
   SearchService,
   TeamService,
-  TeamMemberService,
-  TeamMemberFactory,
   StreamService,
 } = require('ncbi-data-services')
 const {
@@ -54,45 +52,20 @@ const createBook = async (_, { input }, ctx) => {
 }
 
 const getBook = async (_, args, ctx) => {
-  const { id, input } = args
+  const { id } = args
 
   const bookService = await BookService.getBook({ id })
-  const bookTeams = await bookService.getTeams()
-
-  let users = {
-    metadata: { skip: 0, take: 10, total: 0 },
-    results: [],
-  }
-
-  if (input) {
-    input.filter = [
-      {
-        where: ['status', 'enabled'],
-      },
-    ]
-    users = await TeamMemberFactory.getOrganizationUsers(
-      input,
-      bookService.model.organisationId,
-    )
-    const teamMemberService = new TeamMemberService()
-    teamMemberService.setUsers(users.results)
-    teamMemberService.setTeams(bookTeams)
-    const teamOfUsers = await teamMemberService.getTeamsOfUsers()
-
-    users.results.map(usr => {
-      usr.teams = teamOfUsers[usr.id]
-      return usr
-    })
-  }
-
   const book = await bookService.model.getFile()
 
-  return Object.assign(
-    {},
-    book,
-    { users },
-    { teams: bookTeams.map(tm => tm.teamModel) },
+  const teams = await ctx.connectors.Team.fetchAll(
+    {
+      objectId: id,
+    },
+    ctx,
+    { eager: '[members.[user, alias]]' },
   )
+
+  return Object.assign({}, book, { teams })
 }
 
 const updateBook = async (_, { id, input }, ctx) => {
@@ -120,7 +93,6 @@ const updateBook = async (_, { id, input }, ctx) => {
     .patch(bookUpdate)
     .findOne({ id })
     .returning('*')
-    .debug()
 
   if (
     restUpdate.settings &&
@@ -198,10 +170,29 @@ module.exports = {
       return divisions
     },
     async organisation(book, _, ctx) {
-      return await ctx.connectors.Organisation.fetchOne(
+      const teams = await ctx.connectors.Team.fetchAll(
+        {
+          objectId: book.organisationId,
+          objectType: 'Organisation',
+        },
+        ctx,
+        { eager: '[members(onlyEnabledUsers).[user, alias]]' },
+      )
+
+      const organisation = await ctx.connectors.Organisation.fetchOne(
         book.organisationId,
         ctx,
       )
+
+      return Object.assign(organisation, {
+        teams,
+        users: {
+          metadata: {},
+          results: teams
+            .find(tm => tm.role === 'user')
+            .members.map(member => member.user),
+        },
+      })
     },
   },
   Mutation: {

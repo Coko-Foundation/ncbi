@@ -26,7 +26,7 @@ const BookComponentTabs = ({ book, bookComponent }) => {
     {
       label: 'Manage Team',
       key: '#teams',
-      content: <ManageTeams values={bookComponent} />,
+      content: <ManageTeams book={book} values={bookComponent} />,
     },
     {
       label: 'Files',
@@ -42,7 +42,10 @@ const BookComponentTabs = ({ book, bookComponent }) => {
       key: '#metadata',
       content: (
         <TabContainer>
-          <BookComponentMetadata values={bookComponent} />
+          <BookComponentMetadata
+            dateformat={book?.settings?.formatChapterDate}
+            values={bookComponent}
+          />
         </TabContainer>
       ),
     },

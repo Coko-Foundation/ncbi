@@ -1,7 +1,10 @@
+/* eslint-disable jsx-a11y/anchor-is-valid */
+/* eslint-disable no-shadow */
 /* eslint-disable no-nested-ternary */
 /* eslint-disable no-debugger */
 /* eslint-disable react/prop-types */
 import React, { useEffect, useState } from 'react'
+import config from 'config'
 import LoadingOverlay from 'react-loading-overlay'
 
 import { useMutation } from '@apollo/react-hooks'
@@ -69,7 +72,11 @@ const RightButton = styled(Button)`
   }
 `
 
-const ColumnRenameTitle = ({ name, renameFn, bookComponent }) => {
+const ColumnRenameTitle = ({
+  rowData: { name, id },
+  renameFn,
+  bookComponent,
+}) => {
   const [rename, openRename] = useState(false)
   const [newName, setNewName] = useState(name)
   useEffect(() => {
@@ -98,7 +105,15 @@ const ColumnRenameTitle = ({ name, renameFn, bookComponent }) => {
         </>
       ) : (
         <>
-          <StyledButton title={newName}>{newName}</StyledButton>
+          <StyledButton
+            onClick={() => {
+              const link = `${config['pubsweet-client'].baseUrl}/downloadFileVersion?id=${id}&category=supplementary`
+              window.location.href = link
+            }}
+            title={newName}
+          >
+            {newName}
+          </StyledButton>
           <RightButton
             disabled={!!bookComponent.publishedDate}
             onClick={e => openRename(true)}
@@ -118,6 +133,9 @@ const ReplaceUploadFile = ({
   cellData,
   bookComponent,
   uploadReplaceSupplementary,
+  setSupplementaryFiles,
+  supplementary,
+  hasMultipleVersions,
 }) => {
   const { getInputProps, getRootProps } = useUploadFile()
   const { parentId } = rowData
@@ -142,6 +160,7 @@ const ReplaceUploadFile = ({
             multiple: false,
           })}
           onChange={e => {
+            setSupplementaryFiles({ ...supplementary, loading: true })
             uploadReplaceSupplementary({
               update: (store, { data: { uploadReplaceSupplementaryFile } }) => {
                 const data = cloneDeep(
@@ -163,6 +182,10 @@ const ReplaceUploadFile = ({
                     id: bookComponent.bookComponentVersionId,
                   },
                 })
+                setSupplementaryFiles({
+                  files: [...data.getBookComponent.supplementaryFiles],
+                  loading: false,
+                })
               },
               variables: {
                 file: Object.assign({
@@ -174,7 +197,7 @@ const ReplaceUploadFile = ({
             })
           }}
         />
-        {Number(rowData.versionName) === maxfileVersion ? (
+        {Number(rowData.versionName) === maxfileVersion && (
           <RightButton
             disabled={!!bookComponent.publishedDate}
             primary
@@ -182,12 +205,18 @@ const ReplaceUploadFile = ({
           >
             Replace
           </RightButton>
-        ) : null}
+        )}
       </span>
-      <ConfirmDeleteSupplementaryFile
-        fileDetails={rowData}
-        versionName={rowData.versionName}
-      />
+      {Number(rowData.versionName) === maxfileVersion && (
+        <ConfirmDeleteSupplementaryFile
+          fileDetails={rowData}
+          versionName={rowData.versionName}
+          hasMultipleVersions={hasMultipleVersions}
+          supp_files={supplementary}
+          setSupplementaryFiles={setSupplementaryFiles}
+          disabled={!!bookComponent.publishedDate}
+        />
+      )}
     </Actions>
   )
 }
@@ -211,21 +240,33 @@ const SupplementaryFiles = ({ files = [], bookComponent }) => {
 
   useEffect(() => {
     if (files.length > 0) {
-      setSupplementaryFiles({ files, more: false })
+      setSupplementaryFiles({ files, more: supplementary.more || false })
     }
   }, [files])
-
+  const hasMultipleVersions = (rowData, files) => {
+    const count = files.filter(i => i.parentId === rowData.parentId).length
+    return count > 1
+  }
   const columns = [
     {
       cellRenderer: () => ({ cellData, rowData }) => (
         <ColumnRenameTitle
           bookComponent={bookComponent}
-          name={cellData}
-          renameFn={newName =>
+          renameFn={newName => {
             renameSupplementaryFile({
               variables: { id: rowData.id, name: newName },
             })
-          }
+            const items = supplementary.files.map(item => {
+              if (item.id !== rowData.id) return item
+              item.name = newName
+              return item
+            })
+            setSupplementaryFiles({
+              files: items,
+              more: supplementary.more || false,
+            })
+          }}
+          rowData={rowData}
         />
       ),
       dataKey: 'name',
@@ -262,6 +303,9 @@ const SupplementaryFiles = ({ files = [], bookComponent }) => {
           bookComponent={bookComponent}
           cellData={cellData}
           rowData={rowData}
+          hasMultipleVersions={hasMultipleVersions(rowData, files)}
+          setSupplementaryFiles={setSupplementaryFiles}
+          supplementary={supplementary}
           uploadReplaceSupplementary={uploadReplaceSupplementary}
         />
       ),
@@ -314,41 +358,45 @@ const SupplementaryFiles = ({ files = [], bookComponent }) => {
             multiple: true,
             onChange: e => {
               setSupplementaryFiles({ ...supplementary, loading: true })
-              Promise.all(
-                map(e.currentTarget.files, file =>
-                  uploadSupplementaryFiles({
-                    update: (store, { data: { uploadSupplementaryFile } }) => {
-                      const data = cloneDeep(
-                        store.readQuery({
-                          query: query.GET_BOOK_COMPONENT,
-                          variables: {
-                            id: bookComponent.bookComponentVersionId,
-                          },
-                        }),
-                      )
-                      data.getBookComponent.supplementaryFiles.push(
-                        uploadSupplementaryFile,
-                      )
+              // Promise.all(
+              const files = map(e.currentTarget.files, file =>
+                Object.assign({
+                  data: file,
+                  fileSize: file.size,
+                }),
+              )
+              uploadSupplementaryFiles({
+                update: (store, { data: { uploadSupplementaryFile } }) => {
+                  const data = cloneDeep(
+                    store.readQuery({
+                      query: query.GET_BOOK_COMPONENT,
+                      variables: {
+                        id: bookComponent.bookComponentVersionId,
+                      },
+                    }),
+                  )
 
-                      store.writeQuery({
-                        data,
-                        query: query.GET_BOOK_COMPONENT,
-                        variables: {
-                          id: bookComponent.bookComponentVersionId,
-                        },
-                      })
-                    },
+                  data.getBookComponent.supplementaryFiles = data.getBookComponent.supplementaryFiles.concat(
+                    uploadSupplementaryFile,
+                  )
+
+                  store.writeQuery({
+                    data,
+                    query: query.GET_BOOK_COMPONENT,
                     variables: {
-                      file: Object.assign({
-                        data: file,
-                        fileSize: file.size,
-                      }),
-                      id: bookComponent.id,
+                      id: bookComponent.bookComponentVersionId,
                     },
-                  }),
-                ),
-              ).then(() => {
-                setSupplementaryFiles({ ...supplementary, loading: false })
+                  })
+
+                  setSupplementaryFiles({
+                    files: [...data.getBookComponent.supplementaryFiles],
+                    loading: false,
+                  })
+                },
+                variables: {
+                  files,
+                  id: bookComponent.id,
+                },
               })
             },
           })}

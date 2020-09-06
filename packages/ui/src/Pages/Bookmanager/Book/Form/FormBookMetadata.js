@@ -3,7 +3,6 @@
 /* eslint-disable sort-keys */
 /* eslint-disable jsx-a11y/label-has-for */
 /* eslint-disable no-unused-expressions */
-/* eslint-disable react/prop-types */
 import config from 'config'
 import React, { useImperativeHandle, useEffect, useState } from 'react'
 import { withFormik, Form, Field, ErrorMessage } from 'formik'
@@ -21,7 +20,9 @@ import { isEmpty } from 'lodash'
 import moment from 'moment'
 import styled from 'styled-components'
 import { MetadataTabs } from '.'
+import { DateFields } from '../../../../components'
 
+//#region  Styled Components
 const Wraper = styled.div`
   display: flex;
   justify-content: space-between;
@@ -119,7 +120,7 @@ const StyledWrapper = styled.div`
     width: 100%;
   }
 `
-
+//#endregion
 const TextAreaFieldWrapper = styled.div`
   width: 70%;
 `
@@ -141,12 +142,13 @@ const Basic = ({
   editForm,
   editMode,
   values,
+  dateformat,
   validateForm,
   file,
   ...props
 }) => {
-  const { acceptedFiles, getRootProps, getInputProps } = useDropzone()
 
+  const { acceptedFiles, getRootProps, getInputProps } = useDropzone()
   const [fileList, setFileList] = useState([])
 
   const [url, setUrl] = useState(
@@ -198,8 +200,8 @@ const Basic = ({
                       {url ? (
                         <img alt="preview" height="154" src={url} />
                       ) : (
-                        <span> drop cover here</span>
-                      )}
+                          <span> drop cover here</span>
+                        )}
                     </Dropzone>
                     <ButtonsContainer>
                       <IconButton
@@ -259,24 +261,15 @@ const Basic = ({
             <InputWrapper>
               <label htmlFor="metadata.pub_date">Date of publication</label>
               <StyledWrapper>
-                <DatePicker
+                <UiField
+                  component={DateFields}
                   name="metadata.pub_date"
-                  onChange={date => {
-                    setFieldValue(
-                      'metadata.pub_date',
-                      moment(date).format('YYYY-MM-DD'),
-                    )
-                  }}
-                  openToDate={new Date()}
-                  placeholderText="YYYY-MM-DD"
-                  showMonthDropdown
-                  showYearDropdown
-                  todayButton="Today"
-                  value={values.metadata.pub_date}
+                  format={dateformat}
+                  separator="/"
                 />
+                {errors?.pub_date ? <ErrorText>{errors?.pub_date}</ErrorText> : null}
               </StyledWrapper>
             </InputWrapper>
-            <ErrorMessage component={ErrorText} name="metadata.pub_date" />
             <InputWrapper>
               <label htmlFor="edition">Edition</label>
               <UiField
@@ -296,7 +289,7 @@ const Basic = ({
                 readonly={editMode}
               />
             </InputWrapper>
-            <ErrorMessage component={ErrorText} name="pub_name" />
+            <ErrorMessage component={ErrorText} name="metadata.pub_name" />
 
             <InputWrapper>
               <label htmlFor="metadata.pub_loc">Publisher location</label>
@@ -342,21 +335,33 @@ const FormBookMetadata = withFormik({
       author: values.metadata.author || [],
       editor: values.metadata.editor || [],
       language: values.metadata.language || 'English',
-      pub_date: values.metadata.pub_date
-        ? moment(values.metadata.pub_date).format('YYYY-MM-DD')
-        : '',
+      pub_date: values.metadata.pub_date || '',
       pub_loc: values.metadata.pub_loc || '',
       pub_name: values.metadata.pub_name || '',
     },
   }),
-
-  validate: values => {
+  validate: (values, ...props) => {
     const errors = {}
-
     !values.title ? (errors.title = 'Title is required') : null
+    const { dateformat } = props[0]
+    const { pub_date } = values.metadata
+    if (pub_date) {
+      if (dateformat !== 'YYYY-YYYY') {
+        const isValidDate = moment(pub_date, dateformat, true).isValid()
+        pub_date && !isValidDate
+          ? (errors.pub_date = `Not a valid date`)
+          : null
+      } else {
+        const isValid = moment(pub_date, dateformat, true).isValid()
+        pub_date && !isValid
+          ? (errors.pub_date = `Not a valid date range`)
+          : null
+      }
+    }
+
 
     return errors
-  },
+  }
 })(Basic)
 
 export default FormBookMetadata

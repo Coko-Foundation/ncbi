@@ -4,19 +4,20 @@
 /* eslint-disable no-empty */
 /* eslint-disable no-param-reassign */
 /* eslint-disable react/prop-types */
-import React, { useState, useContext, useEffect, useRef } from 'react'
-// import { useMutation } from '@apollo/react-hooks'
+import React, { useState, useEffect, useContext } from 'react'
+import { useMutation, useQuery } from '@apollo/react-hooks'
 import styled from 'styled-components'
 import Modal from 'react-modal'
-import { IconButton as uiIconButton, Icon, Radio, TextArea } from '@pubsweet/ui'
+import { IconButton as uiIconButton, Icon, Radio } from '@pubsweet/ui'
+import { MentionsInput, Mention } from 'react-mentions'
 import { th } from '@pubsweet/ui-toolkit'
 import moment from 'moment'
+import _, { capitalize } from 'lodash'
 import { Modal as CreateModal, ModalBody, Button } from '../../../components'
-// import query from '../graphql'
+import query from '../graphql'
 // import ConstantsContext from '../../../../../client/app/constantsContext'
-import { MentionsInput, Mention } from 'react-mentions'
 import useUploadFile from './../../../common/useUploadFile'
-
+import CurrentUserContext from '../../../../../client/app/userContext'
 Modal.setAppElement('#root')
 
 // #region styled-components
@@ -56,6 +57,16 @@ const FeedBack = styled.div`
   font-family: ${th('fontInterface')};
   font-size: ${th('fontSizeBase')};
   line-height: 24px;
+`
+const FeedBackOptions = styled.div`
+  display: flex;
+  flex-direction: column;
+  margin-bottom: ${th('gridUnit')};
+  color: #686868;
+  font-family: ${th('fontInterface')};
+  font-size: ${th('fontSizeBase')};
+  line-height: 24px;
+  margin-top: 24px;
 `
 const Container = styled.div`
   display: flex;
@@ -187,18 +198,18 @@ const [colorRequestReview, colorRequestChanges, colorApprove, colorComment] = [
 ]
 
 const formatComment = comment => {
-  let type = 'user'
+  const type = 'user'
 
   if (comment && comment !== '') {
-    let regex = /@\[.+?\]\(.+?\)/gm
-    let displayRegex = /@\[.+?\]/g
-    let idRegex = /\(.+?\)/g
-    let matches = comment.match(regex)
-    let arr = []
+    const regex = /@\[.+?\]\(.+?\)/gm
+    const displayRegex = /@\[.+?\]/g
+    const idRegex = /\(.+?\)/g
+    const matches = comment.match(regex)
+    const arr = []
 
     matches &&
       matches.forEach(m => {
-        let id = m
+        const id = m
           .match(idRegex)[0]
           .replace('(', '')
           .replace(')', '')
@@ -210,11 +221,11 @@ const formatComment = comment => {
         if (display.charAt(0) == '#') {
           display.replace('[', '')
         } else {
-          display = '@' + display
+          display = `@${display}`
         }
-        arr.push({ id: id, display: display })
+        arr.push({ id, display })
       })
-    let newComment = comment.split(regex)
+    const newComment = comment.split(regex)
     let output = ''
     for (let i = 0; i < newComment.length; i++) {
       const c = newComment[i]
@@ -232,27 +243,43 @@ const formatComment = comment => {
     return output.replace(/\n\r?/g, '<br />')
   }
 }
-
-const FeedBackItem = item => {
-  const { type, author, role, comment, file, date } = item
-
-  const formatedDate = moment(date).format('DD-MM-YYYY | HH:mm')
-  const formatedComment = formatComment(comment)
-  const fileComp = file ? (
-    <Container>
-      <Icon size="2" color={colorComment}>
-        paperclip
-      </Icon>
-      <File> {file && file.name}</File>
-    </Container>
-  ) : null
+const getUserRole = ({ userId, teams }) => {
+  let userRole = {}
+  _.forEach(teams, item => {
+    _.forEach(item.members, i => {
+      i.user.id === userId
+        ? (userRole = _.pick(item, ['name', 'role', 'id']))
+        : null
+    })
+  })
+  return userRole
+}
+const FeedBackItem = (item, teams) => {
+  const { type, user, role, content, files, created } = item
+  const currentUserRole = getUserRole({
+    userId: user?.id,
+    teams: teams,
+  })
+  const userRole = !role ? currentUserRole.name : role
+  const formatedDate = moment(created).format('DD-MM-YYYY | HH:mm')
+  const formatedComment = formatComment(content)
+  const author = capitalize(user?.username)
+  const fileComp =
+    files?.length > 0 ? (
+      <Container>
+        <Icon color={colorComment} size="2">
+          paperclip
+        </Icon>
+        <File> {files && files[0]?.name}</File>
+      </Container>
+    ) : null
   switch (type) {
     case 'comment':
       return (
         <FeedBack>
           <Container>
             <Author>
-              {author} ({role})
+              {author} ({userRole})
             </Author>
             <Date>{formatedDate}</Date>
           </Container>
@@ -270,7 +297,7 @@ const FeedBackItem = item => {
         <FeedBack>
           <Container>
             <Author>
-              {author} ({role})
+              {author} ({userRole})
             </Author>
             <Date>{formatedDate}</Date>
           </Container>
@@ -290,7 +317,7 @@ const FeedBackItem = item => {
         <FeedBack>
           <Container>
             <Author>
-              {author} ({role})
+              {author} ({userRole})
             </Author>
             <Date>{formatedDate}</Date>
           </Container>
@@ -310,7 +337,7 @@ const FeedBackItem = item => {
         <FeedBack>
           <Container>
             <Author>
-              {author} ({role})
+              {author} ({userRole})
             </Author>
             <Date>{formatedDate}</Date>
           </Container>
@@ -323,7 +350,7 @@ const FeedBackItem = item => {
         <FeedBack>
           <Action>
             <span>
-              {comment} Preview generated {formatedDate}
+              {content} Preview generated {formatedDate}
             </span>
           </Action>
         </FeedBack>
@@ -368,18 +395,35 @@ export default ({ book, bookComponents, setBookComponentStatus, ...props }) => {
     'approve',
     'comment',
   ]
+  const CHANNEL_ID = bookComponents && bookComponents[0].channels[0].id
+
+  const { currentUser } = useContext(CurrentUserContext)
+  const currentUserRole = getUserRole({
+    userId: currentUser?.id,
+    teams: bookComponents && bookComponents[0].teams,
+  })
   const [modalIsOpen, setIsOpen] = useState(false)
   const [commentInput, setCommentInput] = useState('')
 
   const [checkedOption, setCheckedOption] = useState(Comment)
-  const [mentionData, setmentionData] = useState()
+  const [, setmentionData] = useState()
+
   const {
     dispatch,
     getInputProps,
     getRootProps,
     fileList: [fileVersion],
-    currentFile: currentStatus,
   } = useUploadFile()
+
+  const { data } = useQuery(query.FEEDBACK_PANEL_MESSAGES, {
+    variables: {
+      channelId: CHANNEL_ID,
+    },
+  })
+
+  // console.log('FEEDBACK_PANEL_MESSAGES', data)
+
+  const [newMessage] = useMutation(query.NEW_MESSAGE)
 
   // function to handle mentions in the text area of chat
   const handleChange = (event, newValue, newPlainTextValue, mentions) => {
@@ -400,179 +444,69 @@ export default ({ book, bookComponents, setBookComponentStatus, ...props }) => {
     ],
   }
 
-  const feedBackItemsStatic = [
-    {
-      type: 'requestChanges',
-      author: 'danjela',
-      role: 'Author',
-      comment: '@gerta can you fix spelling errors please',
-      file: null,
-      date: moment().format(),
-    },
-    {
-      type: 'comment',
-      author: 'gerta',
-      role: 'Author',
-      comment: '@danjela okay fixed',
-      file: 'file-fixex.docx',
-      date: moment().format(),
-    },
-    {
-      type: 'requestReview',
-      author: 'danjela',
-      role: 'Author',
-      comment: '@gerta @edi @testUser',
-      file: null,
-      date: moment().format(),
-    },
-    {
-      type: 'previewDate',
-      author: 'danjela',
-      role: 'Author',
-      comment: null,
-      file: null,
-      date: moment().format(),
-    },
-
-    {
-      type: 'approve',
-      author: 'gerta',
-      role: 'Previewer',
-      comment: null,
-      file: null,
-      date: moment().format(),
-    },
-    {
-      type: 'approve',
-      author: 'edi',
-      role: 'Previewer',
-      comment: null,
-      file: null,
-      date: moment().format(),
-    },
-    {
-      type: 'readyToPublish',
-      author: 'danjela',
-      role: 'Author',
-      comment: null,
-      file: null,
-      date: moment().format(),
-    },
-    {
-      type: 'published',
-      author: 'danjela',
-      role: 'Author',
-      comment: null,
-      file: null,
-      date: moment().format(),
-    },
-    {
-      type: 'requestChanges',
-      author: 'danjela',
-      role: 'Author',
-      comment: '@gerta can you fix spelling errors please',
-      file: null,
-      date: moment().format(),
-    },
-    {
-      type: 'comment',
-      author: 'gerta',
-      role: 'Author',
-      comment: '@danjela okay fixed',
-      file: 'file-fixex.docx',
-      date: moment().format(),
-    },
-    {
-      type: 'requestReview',
-      author: 'danjela',
-      role: 'Author',
-      comment: '@gerta @edi @testUser',
-      file: null,
-      date: moment().format(),
-    },
-    {
-      type: 'previewDate',
-      author: 'danjela',
-      role: 'Author',
-      comment: null,
-      file: null,
-      date: moment().format(),
-    },
-
-    {
-      type: 'approve',
-      author: 'gerta',
-      role: 'Previewer',
-      comment: null,
-      file: null,
-      date: moment().format(),
-    },
-    {
-      type: 'approve',
-      author: 'edi',
-      role: 'Previewer',
-      comment: null,
-      file: null,
-      date: moment().format(),
-    },
-    {
-      type: 'readyToPublish',
-      author: 'danjela',
-      role: 'Author',
-      comment: null,
-      file: null,
-      date: moment().format(),
-    },
-    {
-      type: 'published',
-      author: 'danjela',
-      role: 'Author',
-      comment: null,
-      file: null,
-      date: moment().format(),
-    },
-  ]
-  const [feedBack, setFeedBack] = useState([...feedBackItemsStatic])
+  const [feedBack, setFeedBack] = useState([])
 
   const sendMessage = () => {
     const obj = {
       type: checkedOption,
-      author: 'danjela', // todo: get this from session
-      role: 'Author',
-      comment: commentInput,
-      file: fileVersion || null,
-      date: moment().format(),
+      user: { username: currentUser.username, id: currentUser.id },
+      role: currentUserRole?.name,
+      content: commentInput,
+      files: fileVersion ? [fileVersion] : null,
+      created: moment().format(),
     }
     feedBack.push(obj)
     setFeedBack([...feedBack])
     setCommentInput('')
     setmentionData({ newValue: null, newPlainTextValue: null, mentions: null })
     setCheckedOption(Comment)
-    // todo: remove file
-    // todo: send message in backend
+    //   remove file
+    fileVersion && fileVersion.name
+      ? dispatch({
+          payload: {
+            name: fileVersion.name,
+          },
+          type: 'remove',
+        })
+      : null
+    newMessage({
+      variables: {
+        channelId: CHANNEL_ID,
+        content: commentInput,
+        files: fileVersion && [
+          Object.assign({
+            data: fileVersion,
+            fileSize: fileVersion.size,
+          }),
+        ],
+        type: checkedOption,
+      },
+    })
   }
 
   // use ref for last element in the chat to make it scrollable to the end
   const fieldRef = React.createRef()
 
   useEffect(() => {
-    console.log(fieldRef)
+    data?.messages?.edges ? setFeedBack(data?.messages?.edges) : null
   }, [])
-
+  useEffect(() => {
+    data?.messages?.edges ? setFeedBack(data?.messages?.edges) : null
+  }, [data])
   return (
     <Root>
       <IconButton
+        background="transparent"
+        color="#0B65CB"
         dataTestId="show-feedback"
+        icon={modalIsOpen ? 'arrow-down' : 'arrow-up'}
+        iconPosition="end"
         onClick={e => {
           setIsOpen(!modalIsOpen)
         }}
         outline
         primary
-        color="#0B65CB"
-        background="transparent"
         size="small"
-        icon={modalIsOpen ? 'arrow-down' : 'arrow-up'}
-        iconPosition="end"
       >
         {modalIsOpen ? 'Hide feedback' : 'Show feedback'}
       </IconButton>
@@ -584,75 +518,75 @@ export default ({ book, bookComponents, setBookComponentStatus, ...props }) => {
       >
         <CreateModal width="90%">
           <ModalBody>
-            {feedBack.map(item => FeedBackItem(item))}
+            {feedBack.map(item =>
+              FeedBackItem(item, bookComponents && bookComponents[0].teams),
+            )}
             <Container>
               {book?.settings?.requireApprovalPreview ? (
-                <FeedBack>
+                <FeedBackOptions>
                   <Radio
-                    name="action"
-                    label="Request Review"
-                    color={colorRequestReview}
                     checked={checkedOption === RequestReview}
+                    color={colorRequestReview}
+                    label="Request Review"
+                    name="action"
                     onChange={event => setCheckedOption(RequestReview)}
                   />
                   <Radio
-                    name="action"
-                    label="Request Changes"
-                    color={colorRequestChanges}
                     checked={checkedOption === RequestChanges}
+                    color={colorRequestChanges}
+                    label="Request Changes"
+                    name="action"
                     onChange={event => setCheckedOption(RequestChanges)}
                   />
                   <Radio
-                    name="action"
-                    label="Approve"
-                    color={colorApprove}
                     checked={checkedOption === Approve}
+                    color={colorApprove}
+                    label="Approve"
+                    name="action"
                     onChange={event => setCheckedOption(Approve)}
                   />
                   <Radio
-                    name="action"
-                    label="Comment"
-                    color={colorComment}
                     checked={checkedOption === Comment}
+                    color={colorComment}
+                    label="Comment"
+                    name="action"
                     onChange={event => setCheckedOption(Comment)}
                   />
-                </FeedBack>
+                </FeedBackOptions>
               ) : null}
               <VerticalContainer
                 fullWidth={!book.settings?.requireApprovalPreview}
               >
-                <span ref={fieldRef}></span>
+                <span ref={fieldRef} />
                 <MentionsInput
                   className="mentions"
-                  value={commentInput}
                   onChange={handleChange}
-                  placeholder={
-                    'Type comment here, mention users using @ or roles using # '
-                  }
+                  placeholder="Type comment here, mention users using @ or roles using # "
+                  value={commentInput}
                 >
                   <Mention
+                    allowSuggestionsAboveCursor
+                    appendSpaceOnAdd
                     className="mentions--multiLine mentions__control"
-                    trigger="@"
                     data={OPTIONS['@']}
-                    prefix="@"
                     displayTransform={(id, display) => `@${display}`}
+                    prefix="@"
                     style={{
                       background: 'rgb(208, 229, 242)',
                     }}
-                    appendSpaceOnAdd
-                    allowSuggestionsAboveCursor
+                    trigger="@"
                   />
                   <Mention
-                    trigger="#"
+                    allowSuggestionsAboveCursor
+                    appendSpaceOnAdd
                     data={OPTIONS['#']}
+                    displayTransform={(id, display) => `#${display}`}
                     markup="@[#[__display__]__](id)"
                     prefix="#"
                     style={{
                       background: 'rgb(242, 213, 208) ',
                     }}
-                    displayTransform={(id, display) => `#${display}`}
-                    appendSpaceOnAdd
-                    allowSuggestionsAboveCursor
+                    trigger="#"
                   />
                 </MentionsInput>
                 <ButtonsContainer hasFileUploaded={fileVersion}>
@@ -666,9 +600,9 @@ export default ({ book, bookComponents, setBookComponentStatus, ...props }) => {
                   >
                     <input {...getInputProps({ multiple: false })} />
                     <PapperIcon
-                      dataTestId="file-feedback"
                       background="#eee"
                       color="#686868"
+                      dataTestId="file-feedback"
                       size="3"
                     >
                       paperclip
@@ -676,12 +610,12 @@ export default ({ book, bookComponents, setBookComponentStatus, ...props }) => {
                   </span>
 
                   <SendButton
-                    dataTestId="send-feedback"
-                    primary
                     background="#eee"
                     color="#686868"
-                    size="small"
+                    dataTestId="send-feedback"
                     onClick={() => sendMessage()}
+                    primary
+                    size="small"
                   >
                     Send
                   </SendButton>
@@ -691,6 +625,7 @@ export default ({ book, bookComponents, setBookComponentStatus, ...props }) => {
                     <>
                       {fileVersion.name}
                       <Icon
+                        color="red"
                         onClick={() => {
                           dispatch({
                             payload: {
@@ -699,7 +634,6 @@ export default ({ book, bookComponents, setBookComponentStatus, ...props }) => {
                             type: 'remove',
                           })
                         }}
-                        color="red"
                       >
                         x
                       </Icon>

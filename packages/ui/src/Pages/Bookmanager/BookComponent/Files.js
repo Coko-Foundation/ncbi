@@ -9,7 +9,7 @@
 import React from 'react'
 import { useMutation } from '@apollo/react-hooks'
 import { getOperationName } from 'apollo-utilities'
-import { Accordion, Button } from '@pubsweet/ui'
+import { Accordion, Button, ErrorText } from '@pubsweet/ui'
 import { th, lighten } from '@pubsweet/ui-toolkit'
 import 'react-datepicker/dist/react-datepicker.css'
 import styled from 'styled-components'
@@ -18,7 +18,7 @@ import SupplementaryFiles from './bookComponentFiles/supplementaryFiles'
 
 import SupportFiles from './bookComponentFiles/supportFiles'
 import ImageFiles from './bookComponentFiles/imageFiles'
-import { ProgressBar } from './../../../components'
+import { ProgressBar, Notification } from './../../../components'
 import useUploadFile from './../../../common/useUploadFile'
 import query from '../graphql'
 
@@ -31,44 +31,6 @@ const FileUpload = styled.span`
   margin: ${th('gridUnit')};
   border: 1px solid #eee;
   padding: calc(${th('gridUnit')}*2);
-`
-
-const NewButton = styled(Button)`
-  color: ${th('colorPrimary')};
-  border: ${th('borderWidth')} ${th('borderStyle')} ${th('colorPrimary')};
-  border-radius: ${th('borderRadius')};
-
-  background: white;
-  margin: 0;
-  padding-top: 0;
-  padding-bottom: 0;
-  height: 35px;
-
-  &:hover {
-    background: transparent;
-  }
-  &:focus {
-    background: transparent;
-  }
-`
-
-const OutlineButton = styled(Button)`
-  color: ${th('colorPrimary')};
-  border: ${th('borderWidth')} ${th('borderStyle')} ${th('colorPrimary')};
-  border-radius: ${th('borderRadius')};
-
-  background: white;
-  margin: 10px;
-  padding-top: 0;
-  padding-bottom: 0;
-  height: 35px;
-
-  &:hover {
-    background: transparent;
-  }
-  &:focus {
-    background: transparent;
-  }
 `
 
 const Wraper = styled.div`
@@ -88,14 +50,16 @@ const checkFileNames = (file1, file2) =>
 
 const Files = ({ values = {} }) => {
   location.hash = 'files'
-  const [uploadBookComponentVersion] = useMutation(query.UPLOAD_FILE_VERSION)
+  const [
+    uploadBookComponentVersion,
+    { loading, error: uploadError },
+  ] = useMutation(query.UPLOAD_FILE_VERSION)
 
   const {
     dispatch,
     getInputProps,
     getRootProps,
     fileList: [fileVersion],
-    currentFile: currentStatus,
   } = useUploadFile()
 
   const saveFileVersion = () => {
@@ -119,15 +83,23 @@ const Files = ({ values = {} }) => {
         type: 'remove',
       })
     })
+
+    uploadError
+      ? Notification({
+          message: 'Could not upload file ',
+          type: 'danger',
+          title: 'Error',
+        })
+      : null
   }
 
   let disableUploadButton = values?.publishedDate
-  disableUploadButton =
-    disableUploadButton ||
-    checkFileNames(
-      values?.publishedVersions[0]?.metadata.filename,
-      fileVersion?.name,
-    )
+  const checkFileName = checkFileNames(
+    values?.publishedVersions[0]?.metadata.filename,
+    fileVersion?.name,
+  )
+  disableUploadButton = disableUploadButton || checkFileName
+
   return (
     <Wraper>
       <Accordion label="Book Component" startExpanded>
@@ -141,44 +113,67 @@ const Files = ({ values = {} }) => {
             })}
           >
             <input {...getInputProps({ multiple: false })} />
-            <NewButton disabled={disableUploadButton} primary>
+            <Button
+              background="transparent"
+              color="#0B65CB"
+              disabled={disableUploadButton}
+              outline
+              primary
+              size="small"
+            >
               Upload file version
-            </NewButton>
+            </Button>
           </span>
           {fileVersion?.name && (
-            <FileUpload>
-              {currentStatus.percentage ? (
-                <ProgressBar
-                  circleOneStroke="#d9edfe"
-                  circleTwoStroke="#0B65CB"
-                  progress={fileVersion.percentage}
-                  size={30}
-                  strokeWidth={8}
-                />
+            <>
+              <FileUpload>
+                {fileVersion?.progress ? (
+                  <ProgressBar
+                    circleOneStroke="#d9edfe"
+                    circleTwoStroke="#0B65CB"
+                    progress={fileVersion?.progress}
+                    size={30}
+                    strokeWidth={8}
+                  />
+                ) : null}
+                {fileVersion.name}{' '}
+                <Button
+                  background="transparent"
+                  color="#0B65CB"
+                  disabled={disableUploadButton || loading}
+                  onClick={() => saveFileVersion()}
+                  outline
+                  primary
+                  size="small"
+                >
+                  {loading ? `Saving...` : 'Save'}
+                </Button>{' '}
+                <Button
+                  background="transparent"
+                  color="#0B65CB"
+                  disabled={loading}
+                  onClick={() => {
+                    dispatch({
+                      payload: {
+                        name: fileVersion.name,
+                      },
+                      type: 'remove',
+                    })
+                  }}
+                  outline
+                  primary
+                  size="small"
+                >
+                  Remove
+                </Button>
+              </FileUpload>
+              {checkFileName ? (
+                <ErrorText>
+                  Filename does not match previous version (
+                  {values?.publishedVersions[0]?.metadata.filename})
+                </ErrorText>
               ) : null}
-
-              {fileVersion.name}
-              <OutlineButton
-                disabled={disableUploadButton}
-                onClick={() => saveFileVersion()}
-                primary
-              >
-                Save
-              </OutlineButton>
-              <OutlineButton
-                onClick={() => {
-                  dispatch({
-                    payload: {
-                      name: fileVersion.name,
-                    },
-                    type: 'remove',
-                  })
-                }}
-                primary
-              >
-                Remove
-              </OutlineButton>
-            </FileUpload>
+            </>
           )}
           <SourceConvertedFiles files={values.fileVersions} />
         </AccordionWraper>

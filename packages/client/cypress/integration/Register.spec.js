@@ -19,7 +19,7 @@ describe('Ncbi Register  ', () => {
     cy.get('input[name="confirmpassword"]').type(user.password)
     cy.get('.select__control').click()
     cy.get('.select__control').click()
-    cy.get('button[type="submit"]').click()
+    cy.get('button[type="submit"]').click({ force: true })
 
     // cy.contains('User has been created successfully!')
   })
@@ -36,7 +36,7 @@ describe('Ncbi Register  ', () => {
     cy.get('input[name="password"]')
       .focus()
       .blur()
-    cy.get('button[type="submit"]').click()
+    cy.get('button[type="submit"]').click({ force: true })
 
     cy.contains('Sign up')
   })

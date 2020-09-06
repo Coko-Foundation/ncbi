@@ -9,19 +9,16 @@ class BookPart extends XmlBase {
       body: {
         path: {
           location: `body`,
-          type: 'xmlObject',
         },
       },
       metadata: {
         path: {
           location: `book-part-meta`,
-          type: 'xmlObject',
         },
       },
       namedBookPartBody: {
         path: {
           location: `named-book-part-body`,
-          type: 'xmlObject',
         },
       },
     }
@@ -33,7 +30,7 @@ class BookPart extends XmlBase {
 
   body(value) {
     if (!value) return null
-    return new Body(value)
+    return new Body(`<body>${value}</body>`)
   }
 
   namedBookPartBody(value) {

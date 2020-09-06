@@ -4,17 +4,17 @@
 /* eslint-disable react/prop-types */
 /* eslint-disable react/jsx-sort-props */
 /* eslint-disable jsx-a11y/label-has-for */
-import React, { useImperativeHandle, useEffect } from 'react'
+import React, { useImperativeHandle, useEffect, useContext } from 'react'
 import { withFormik, Form, Field, ErrorMessage } from 'formik'
-import { ErrorText, TextField, Checkbox } from '@pubsweet/ui'
+import { ErrorText, TextField, Checkbox, Select } from '@pubsweet/ui'
 import { th, lighten } from '@pubsweet/ui-toolkit'
 import { isEmpty } from 'lodash'
 import { useLazyQuery } from '@apollo/react-hooks'
 import styled from 'styled-components'
-import Select from 'react-select'
 import { Toggle } from '../../../components'
 import query from '../../Admin/graphql'
 import { OrganisationInput } from './'
+import ConstantsContext from '../../../../../client/app/constantsContext'
 
 const Wraper = styled.div`
   display: flex;
@@ -71,6 +71,7 @@ const MenuComponent = ({ field, form: { setFieldValue }, team, ...props }) => (
         setFieldValue(field.name, null)
       }
     }}
+    className={props.className || 'select-test'}
     options={props.options}
     value={props.options.filter(option => option.value === field.value)}
   />
@@ -111,22 +112,22 @@ const ToggleField = ({
   onClick,
   ...props
 }) => (
-  <>
-    <Toggle
-      onClick={
-        onClick ||
-        (value => {
-          setFieldValue(field.name, value)
-        })
-      }
-      value={field.value}
-      {...field}
-      disabled={props.disabled}
-      locked={props.locked}
-      title={props.locked ? 'Only System Admins can change this setting' : ''}
-    />
-  </>
-)
+    <>
+      <Toggle
+        onClick={
+          onClick ||
+          (value => {
+            setFieldValue(field.name, value)
+          })
+        }
+        value={field.value}
+        {...field}
+        disabled={props.disabled}
+        locked={props.locked}
+        title={props.locked ? 'Only System Admins can change this setting' : ''}
+      />
+    </>
+  )
 
 const CheckboxComponent = ({ field, form: { setFieldValue }, ...props }) => (
   <Checkbox
@@ -140,6 +141,16 @@ const CheckboxComponent = ({ field, form: { setFieldValue }, ...props }) => (
     }}
   />
 )
+const publicationDateOptions = [
+  { label: 'Year (YYYY)', value: 'YYYY' },
+  { label: 'Year range (YYYY-YYYY)', value: 'YYYY-YYYY' },
+  { label: 'Month/Year (MM/YYYY)', value: 'MM/YYYY' },
+  { label: 'Day/Month/Year (DD/MM/YYYY)', value: 'DD/MM/YYYY' },
+]
+const chapterDateOptions = [
+  { label: 'Month/Year (MM/YYYY)', value: 'MM/YYYY' },
+  { label: 'Day/Month/Year (DD/MM/YYYY)', value: 'DD/MM/YYYY' },
+]
 
 const Basic = ({
   setValidationAction,
@@ -175,6 +186,45 @@ const Basic = ({
       },
     })
   }, [])
+  const { s } = useContext(ConstantsContext)
+
+  const citationTypeOptions = [
+    { label: s('book.citationType.harvard'), value: 0 },
+    { label: s('book.citationType.numberedSquare'), value: 1 },
+    { label: s('book.citationType.numberedParentheses'), value: 2 },
+    { label: s('book.citationType.harvardNumberedSquare'), value: 3 },
+    { label: s('book.citationType.harvardNumberedParentheses'), value: 4 },
+  ]
+  const orderChapterOptions = [
+    {
+      label: s('book.orderChapters.manualOrder'),
+      value: 'manual',
+      selected: true,
+    },
+    { label: s('book.orderChapters.az'), value: 'alphabetical' },
+    {
+      label: s('book.orderChapters.chapterNumber'),
+      value: 'number',
+    },
+    {
+      label: s('book.orderChapters.dateCreated'),
+      value: 'created',
+    },
+    {
+      label: s('book.orderChapters.dateUpdated'),
+      value: 'updated',
+    },
+  ]
+  const displayheadingsOptions = [
+    {
+      label: s('book.displayHeadings.chapterTitle'),
+      value: 'chapterTitle',
+    },
+    {
+      label: s('book.displayHeadings.chapterTitleMainSectionHeadings'),
+      value: 'chapterTitleMainSections',
+    },
+  ]
 
   const { eachChapter, completeBook } = values.settings
   const hasSelectedOne = eachChapter || completeBook
@@ -184,14 +234,11 @@ const Basic = ({
       <Form onSubmit={handleSubmit}>
         <Wraper>
           <Column>
-            <label htmlFor="title">Title *</label>
-            <UiField
-              name="title"
-              component={TextFieldComponent}
-              readonly={editMode}
-            />
+            <br />
+            <label htmlFor="title">{s('book.title')} *</label>
+            <UiField name="title" component={TextFieldComponent} />
             <ErrorMessage name="title" component={ErrorText} />
-
+            <br />
             <UiField
               component={OrganisationInput}
               getOrganisations={getOrganisations}
@@ -212,6 +259,7 @@ const Basic = ({
               component={MenuComponent}
               options={menuoptions}
               readonly={editMode}
+              className="test-conversion-workflow"
               placeholder="Select conversion workflow "
             />
 
@@ -219,173 +267,211 @@ const Basic = ({
           </Column>
           <Column>
             <br />
-            <strong>Publishing settings *</strong>
+            <strong>{s('book.publishingSettings')}*</strong>
             <Line />
-
-            <UiField
-              name="settings.chapterIndependently"
-              label="Publish chapters independently"
-              component={ToggleComponent}
-              disabled={values.workflow === 'Word'}
-              checked
-            />
-
-            <UiField
-              name="settings.multiplePublishedVersions"
-              label="Support multiple published versions"
-              component={ToggleComponent}
-              readonly={editMode}
-              checked
-            />
-
-            <UiField
-              name="settings.publishPdfDownload"
-              label="Display PDF for download"
-              component={TogglePublish}
-              readonly={editMode}
-            />
-
-            <Children>
+            <InputWrapper>
+              <label htmlFor="workflow">{s('book.conversionWorkflow')} *</label>
               <UiField
-                name="settings.eachChapter"
-                label="Each chapter"
-                component={CheckboxComponent}
-                readonly={editMode}
-                disabled={!values.settings.publishPdfDownload}
+                name="workflow"
+                component={MenuComponent}
+                options={menuoptions}
+                placeholder="Select conversion workflow "
               />
-
+            </InputWrapper>
+            <ErrorMessage name="workflow" component={ErrorText} />
+            <InputWrapper>
+              <label>{s('book.publishChaptersIndependently')}</label>
               <UiField
-                name="settings.completeBook"
-                label="Complete book"
-                component={CheckboxComponent}
-                readonly={editMode}
-                disabled={!values.settings.publishPdfDownload}
+                name="settings.chapterIndependently"
+                component={ToggleComponent}
+                disabled={values.workflow === 'Word'}
+                checked
               />
-              {values.settings.publishPdfDownload && !hasSelectedOne ? (
-                <ErrorText>{errors.publishPdfDownload}</ErrorText>
-              ) : null}
-            </Children>
+            </InputWrapper>
+            <InputWrapper>
+              <label>{s('book.supportMultiplePublishedVersions')}</label>
+              <UiField
+                name="settings.multiplePublishedVersions"
+                component={ToggleComponent}
+                checked
+              />
+            </InputWrapper>
+            <InputWrapper>
+              <label> {s('book.displayPDF')}</label>
+              <UiField
+                name="settings.publishPdfDownload"
+                component={TogglePublish}
+              />
+            </InputWrapper>
             <>
+              <InputWrapper>
+                <label></label>
+                <UiField
+                  name="settings.eachChapter"
+                  label={s('book.eachChapter')}
+                  component={CheckboxComponent}
+                  disabled={!values.settings.publishPdfDownload}
+                />
+              </InputWrapper>
+              <InputWrapper>
+                <label></label>
+                <UiField
+                  name="settings.completeBook"
+                  label={s('book.completeBook')}
+                  component={CheckboxComponent}
+                  disabled={!values.settings.publishPdfDownload}
+                />
+              </InputWrapper>
+              <InputWrapper>
+                {values.settings.publishPdfDownload && !hasSelectedOne ? (
+                  <>
+                    <label></label>
+                    <ErrorText>{errors.publishPdfDownload}</ErrorText>{' '}
+                  </>
+                ) : null}
+              </InputWrapper>
+            </>
+            <InputWrapper>
+              <label>{s('book.requireApprovalPreview')}</label>
               <UiField
                 component={ToggleComponent}
                 name="settings.requireApprovalPreview"
-                label="Require approval of preview before publishing"
-                readonly={editMode}
               />
-            </>
+            </InputWrapper>
             <ErrorMessage
               component={ErrorText}
               name="settings.requireApprovalPreview"
             />
+            <InputWrapper>
+              <label htmlFor="settings.citationType">
+                {s('book.citationType.name')}
+              </label>
+              <UiField
+                component={MenuComponent}
+                name="settings.citationType"
+                options={citationTypeOptions}
+              />
+            </InputWrapper>
+            <br />
+            <strong>{s('book.dateFormats')}</strong>
+            <Line />
+            <InputWrapper>
+              <label>{s('book.formatPublicationDate')}</label>
+              <UiField
+                name="settings.formatPublicationDate"
+                component={MenuComponent}
+                options={publicationDateOptions}
+              />
+            </InputWrapper>
+            <ErrorMessage
+              name="settings.formatPublicationDate"
+              component={ErrorText}
+            />
+            <InputWrapper>
+              <label>{s('book.formatChapterDate')}</label>
+              <UiField
+                name="settings.formatChapterDate"
+                component={MenuComponent}
+                options={chapterDateOptions}
+              />
+            </InputWrapper>
+            <ErrorMessage
+              name="settings.formatChapterDate"
+              component={ErrorText}
+            />
           </Column>
         </Wraper>
         <br />
-        <strong>Table of Contents</strong>
+        <strong>{s('book.tableOfContents')}</strong>
         <Line />
         <Wraper>
           <Column>
             <InputWrapper hidden>
               <label htmlFor="settings.toc.group_chapters_in_parts">
-                Group chapters into parts
+                {s('book.groupChaptersIntoParts')}
               </label>
               <UiField
                 component={ToggleField}
                 name="settings.toc.group_chapters_in_parts"
-                readonly={editMode}
               />
             </InputWrapper>
             <InputWrapper hidden>
               <label htmlFor="settings.toc.order_parts_by">
-                Order parts by
+                {s('book.orderPartsBy')}
               </label>
               <UiField
                 component={MenuComponent}
                 name="settings.toc.order_parts_by"
-                options={[{ label: 'A-Z', value: 'a-z', selected: true }]}
-                readonly={editMode}
+                options={[
+                  {
+                    label: s('book.orderChapters.az'),
+                    value: 'a-z',
+                    selected: true,
+                  },
+                ]}
               />
             </InputWrapper>
             <InputWrapper>
               <label htmlFor="settings.toc.order_chapters_by">
-                Order chapters by
+                {s('book.orderChaptersBy')}
               </label>
               <UiField
                 component={MenuComponent}
                 name="settings.toc.order_chapters_by"
-                options={[
-                  { label: 'Manual order', value: 'manual', selected: true },
-                  { label: 'A > Z', value: 'alphabetical' },
-                  { label: 'Chapter Number', value: 'number' },
-                  { label: 'Date Created', value: 'created' },
-                  { label: 'Date Updated', value: 'updated' },
-                ]}
-                readonly={editMode}
+                options={orderChapterOptions}
                 value="number"
               />
             </InputWrapper>
             <InputWrapper>
               <label htmlFor="settings.toc.display_headings">
-                Display headings
+                {s('book.displayHeadings.name')}
               </label>
               <UiField
                 component={MenuComponent}
                 name="settings.toc.display_headings"
-                options={[
-                  { label: 'Chapter title only', value: 'chapterTitle' },
-                  {
-                    label: 'Chapter title and main section headings',
-                    value: 'chapterTitleMainSections',
-                  },
-                ]}
-                readonly={editMode}
+                options={displayheadingsOptions}
               />
             </InputWrapper>
           </Column>
           <Column>
             <div>
-              <strong>Display chapter metadata</strong>
+              <strong>{s('book.displayChapterMetadata')}</strong>
             </div>
             <InputWrapper>
-              <label htmlFor="settings.toc.author">Author(s)</label>
-              <UiField
-                component={ToggleField}
-                name="settings.toc.author"
-                readonly={editMode}
-              />
+              <label htmlFor="settings.toc.author">{s('book.authors')}</label>
+              <UiField component={ToggleField} name="settings.toc.author" />
             </InputWrapper>
             <InputWrapper>
-              <label htmlFor="settings.toc.date_created">Date created</label>
+              <label htmlFor="settings.toc.date_created">
+                {s('book.orderChapters.dateCreated')}
+              </label>
               <UiField
                 component={ToggleField}
                 name="settings.toc.date_created"
-                readonly={editMode}
               />
             </InputWrapper>
             <InputWrapper>
-              <label htmlFor="settings.toc.date_updated">Date updated</label>
+              <label htmlFor="settings.toc.date_updated">
+                {s('book.orderChapters.dateUpdated')}
+              </label>
               <UiField
                 component={ToggleField}
                 name="settings.toc.date_updated"
-                readonly={editMode}
               />
             </InputWrapper>
           </Column>
           <Column>
             <InputWrapper>
-              <label htmlFor="settings.toc.subtitle">Subtitle</label>
-              <UiField
-                component={ToggleField}
-                name="settings.toc.subtitle"
-                readonly={editMode}
-              />
+              <label htmlFor="settings.toc.subtitle">
+                {s('book.subtitle')}
+              </label>
+              <UiField component={ToggleField} name="settings.toc.subtitle" />
             </InputWrapper>
             <InputWrapper>
-              <label htmlFor="settings.toc.alt_title">Alternative title</label>
-              <UiField
-                component={ToggleField}
-                name="settings.toc.alt_title"
-                readonly={editMode}
-              />
+              <label htmlFor="settings.toc.alt_title">
+                {s('book.altTitle')}
+              </label>
+              <UiField component={ToggleField} name="settings.toc.alt_title" />
             </InputWrapper>
           </Column>
         </Wraper>
@@ -403,6 +489,7 @@ const FormBook = withFormik({
     organisationId: (values || {}).email || '',
     workflow: (values || {}).workflow || '',
     settings: {
+      citationType: 0,
       chapterIndependently: (values || {}).chapterIndependently || false,
       multiplePublishedVersions:
         (values || {}).multiplePublishedVersions || false,
@@ -410,6 +497,8 @@ const FormBook = withFormik({
       completeBook: (values || {}).completeBook || false,
       eachChapter: (values || {}).eachChapter || false,
       requireApprovalPreview: (values || {}).requireApprovalPreview || false,
+      formatPublicationDate: publicationDateOptions[3].value,
+      formatChapterDate: chapterDateOptions[0].value,
     },
   }),
 

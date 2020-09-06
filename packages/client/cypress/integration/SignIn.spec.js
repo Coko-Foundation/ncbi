@@ -2,6 +2,9 @@ const { admin } = require('../support/credentials')
 
 /* eslint-disable no-undef */
 describe('Ncbi Sign in  ', () => {
+  before(() => {
+    cy.exec('node ./scripts/seeds/index.js')
+  })
   it('Logs in the user succesfully ', () => {
     cy.visit('/login')
 
@@ -11,8 +14,7 @@ describe('Ncbi Sign in  ', () => {
 
     cy.url().should('eq', `${Cypress.config().baseUrl}/`)
 
-    cy.contains('Welcome NCBI')
-    cy.contains('Logout')
+    cy.contains(admin.username)
   })
 
   it('Succesful Login redirects to correct page ', () => {

@@ -1,7 +1,7 @@
 /* eslint-disable no-return-await */
 /* eslint-disable no-param-reassign */
 const uuid = require('uuid')
-const { map, groupBy, omit, flatten } = require('lodash')
+const { map, groupBy, flatten } = require('lodash')
 const {
   getPubsub,
   asyncIterators,
@@ -9,9 +9,8 @@ const {
 
 const {
   StreamService,
-  // NcbiConnectionFactory,
+  NcbiConnectionFactory,
   BookComponentService,
-  TeamMemberFactory,
   BookService,
   FileService,
   DivisionService,
@@ -19,6 +18,10 @@ const {
 
 const { model: BookComponent } = require('ncbi-data-model/src/bookComponent')
 const { model: Book } = require('ncbi-data-model/src/book')
+
+const {
+  models: [{ model: Channel }],
+} = require('ncbi-data-model/src/channel')
 
 const { model: Division } = require('ncbi-data-model/src/division')
 const BookComponentFile = require('ncbi-data-model/src/bookComponentFile/bookComponentFile')
@@ -36,23 +39,20 @@ const getBookComponent = async (_, { id }, ctx) => {
     bookComponentVersionId: id,
   })
 
-  const bookService = await BookService.getBook({
-    id: bookComponent.bookId,
-  })
-
-  const bookTeams = await bookService.getTeams()
-
-  const bookUsers = await TeamMemberFactory.getBookTeamUsers(
-    bookComponent.bookId,
-  )
-
   bookComponent = await bookComponent
     .getBookComponentVersions()
     .orderByRaw('file_versions.version_name::int desc')
 
+  const teams = await ctx.connectors.Team.fetchAll(
+    {
+      objectId: bookComponent.id,
+    },
+    ctx,
+    { eager: '[members.[user, alias]]' },
+  )
+
   return Object.assign({}, bookComponent, {
-    bookComponentUsers: bookUsers,
-    users: bookTeams,
+    teams,
   })
 }
 
@@ -133,51 +133,59 @@ const deleteSupplementaryFile = async (_, { versionName, parentId }) => {
   )
 }
 
-const uploadSupplementaryFile = async (_, { file, id }, context) => {
+const uploadSupplementaryFile = async (_, { files, id }, context) => {
   const pubsub = await getPubsub()
-  const { fileSize } = file
-  const { stream, filename } = await file.data
+  const dbModels = await Promise.all(
+    files.map(async file => {
+      const { fileSize } = file
+      const { stream, filename } = await file.data
 
-  /* Save File to Database */
-  const data = await StreamService.fileToDatabase(
-    { filename, fileSize, stream },
-    {
-      uploadProgress: percentage => {
-        pubsub.publish(`${ON_UPLOAD_PROGRESS}.${context.user}`, {
-          uploadConvertFileProgress: {
-            file: filename,
-            percentage,
-            status: percentage === 100 ? 'uploaded' : 'uploading',
+      /* Save File to Database */
+      return await StreamService.fileToDatabase(
+        { filename, fileSize, stream },
+        {
+          uploadProgress: percentage => {
+            pubsub.publish(`${ON_UPLOAD_PROGRESS}.${context.user}`, {
+              uploadConvertFileProgress: {
+                file: filename,
+                percentage,
+                status: percentage === 100 ? 'uploaded' : 'uploading',
+              },
+            })
           },
-        })
-      },
-    },
+        },
+      )
+    }),
   )
 
-  const bookComponent = await BookComponent.query().findOne({ id })
-  const supplementaryFile = await FileService.saveSupplementaryFile(data)
+  return await Promise.all(
+    dbModels.map(async data => {
+      const bookComponent = await BookComponent.query().findOne({ id })
+      const supplementaryFile = await FileService.saveSupplementaryFile(data)
 
-  const parentId = uuid.v4()
-  const bookComponentFile = await BookComponent.relatedQuery('files')
-    .for(bookComponent)
-    .insert({
-      bookComponentVersionId: null,
-      category: 'supplementary',
-      fileId: supplementaryFile.id,
-      parentId,
-      versionName: '1',
-    })
+      const parentId = uuid.v4()
+      const bookComponentFile = await BookComponent.relatedQuery('files')
+        .for(bookComponent)
+        .insert({
+          bookComponentVersionId: null,
+          category: 'supplementary',
+          fileId: supplementaryFile.id,
+          parentId,
+          versionName: '1',
+        })
 
-  return {
-    bcfId: bookComponentFile.id,
-    created: supplementaryFile.created,
-    id: supplementaryFile.id,
-    mimeType: supplementaryFile.mimeType,
-    name: supplementaryFile.name,
-    parentId,
-    updated: supplementaryFile.updated,
-    versionName: 1,
-  }
+      return {
+        bcfId: bookComponentFile.id,
+        created: supplementaryFile.created,
+        id: supplementaryFile.id,
+        mimeType: supplementaryFile.mimeType,
+        name: supplementaryFile.name,
+        parentId,
+        updated: supplementaryFile.updated,
+        versionName: 1,
+      }
+    }),
+  )
 }
 
 const renameSupplementaryFile = async (_, { name, id }, context) => {
@@ -248,24 +256,16 @@ const uploadConvertFiles = async (_, { files, id: bookId }, context) => {
           },
         })
         /* Send Stream File to NCBI */
-        // NcbiConnectionFactory.SendWordFile(sourceFile.source, sourceFile.name, {
-        //   finish: () => {
-        //     pubsub.publish(`${ON_UPLOAD_PROGRESS}.${context.user}`, {
-        //       uploadConvertFileProgress: {
-        //         file: sourceFile.name,
-        //         percentage: 100,
-        //         status: 'converted',
-        //         total: files.length,
-        //       },
-        //     })
-        //   },
-        // })
-        pubsub.publish(`${ON_UPLOAD_PROGRESS}.${context.user}`, {
-          uploadConvertFileProgress: {
-            file: sourceFile.name,
-            percentage: 100,
-            status: 'converted',
-            total: files.length,
+        NcbiConnectionFactory.SendWordFile(sourceFile.source, sourceFile.name, {
+          finish: () => {
+            pubsub.publish(`${ON_UPLOAD_PROGRESS}.${context.user}`, {
+              uploadConvertFileProgress: {
+                file: sourceFile.name,
+                percentage: 100,
+                status: 'converted',
+                total: files.length,
+              },
+            })
           },
         })
 
@@ -360,6 +360,10 @@ const uploadConvertFiles = async (_, { files, id: bookId }, context) => {
 }
 
 const updateBookComponent = async (_, { id, input }, ctx) => {
+  if (input.metadata) {
+    const { metadata } = await BookComponent.query().findById(id)
+    input.metadata = Object.assign({}, metadata, input.metadata)
+  }
   const bookComponent = await BookComponent.query().patchAndFetchById(id, input)
 
   const updatedBookComponent = await bookComponent
@@ -443,55 +447,10 @@ const publishBookComponents = async (_, { bookComponent }, ctx) => {
 
 module.exports = {
   BookComponent: {
-    async bookComponentUsers(bookComponent, _, ctx) {
-      /* Get book Component Teams */
-      const bookComponentService = await BookComponentService.getBookComponent({
-        id: bookComponent.id,
+    async channels(bookComponent, _, ctx) {
+      return await Channel.query().where({
+        bookComponentId: bookComponent.bookComponentVersionId,
       })
-
-      const bookComponentTeams = await bookComponentService.getTeams()
-
-      const foundTeam = bookComponent.users.find(
-        team => team.teamModel.role === 'editor',
-      )
-      const users = []
-
-      bookComponent.bookComponentUsers.results.forEach(user => {
-        if (user.teamId === foundTeam.teamModel.id) {
-          user.teams = [foundTeam.teamModel]
-          users.push(user)
-        }
-      })
-
-      const bookComponentUsers = await TeamMemberFactory.getBookComponentTeamUsers(
-        bookComponent.id,
-      )
-
-      bookComponentUsers.results = bookComponentUsers.results.map(user => {
-        bookComponentTeams.forEach(bct => {
-          if (user.teamId === bct.teamModel.id) {
-            user.teams = [bct.teamModel]
-          }
-        })
-        return user
-      })
-
-      bookComponentUsers.results = bookComponentUsers.results.concat(users)
-
-      const mergedUsers = []
-      bookComponentUsers.results.forEach(bc => {
-        const foundItem = mergedUsers.findIndex(mu => mu.id === bc.id)
-        if (foundItem < 0) {
-          mergedUsers.push(bc)
-        } else {
-          mergedUsers[foundItem].teams = mergedUsers[foundItem].teams.concat(
-            bc.teams,
-          )
-        }
-      })
-      bookComponentUsers.results = mergedUsers
-
-      return bookComponentUsers
     },
     async divisionId(bookComponent, _, ctx) {
       let divisionId = 0
@@ -549,46 +508,6 @@ module.exports = {
       return await BookComponent.getFiles().for(
         publishedBookComponents.map(bc => bc.id),
       )
-    },
-    async users(bookComponent, _, ctx) {
-      const bookComponentService = await BookComponentService.getBookComponent({
-        id: bookComponent.id,
-      })
-
-      const bookComponentTeams = await bookComponentService.getTeams()
-
-      const usersTeams = []
-      bookComponent.bookComponentUsers.results.forEach(user => {
-        const foundBookTeam = bookComponent.users.find(
-          team => team.teamModel.id === user.teamId,
-        )
-
-        if (foundBookTeam.teamModel.role !== 'editor') {
-          const foundTeam = bookComponentTeams.find(
-            componentTeam =>
-              componentTeam.role === foundBookTeam.teamModel.role,
-          )
-
-          if (foundTeam) {
-            if (!usersTeams[user.id]) {
-              usersTeams.push({
-                ...Object.assign({}, omit(user, ['id']), { userId: user.id }),
-                teams: [foundTeam.teamModel],
-              })
-            } else {
-              // eslint-disable-next-line
-              usersTeams.map(ut => {
-                if (ut.id === user.id) {
-                  ut.teams.push(foundTeam.teamModel)
-                  return ut
-                }
-              })
-            }
-          }
-        }
-      })
-
-      return usersTeams
     },
   },
   Mutation: {

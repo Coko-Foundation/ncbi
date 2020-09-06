@@ -112,7 +112,7 @@ describe.skip('BookComponent GraphQL', () => {
     })
 
     const { body } = await graphqlQueryUpload(
-      `mutation($file: UploadVersionFile, $id: ID!) {
+      `mutation($file: FileUploadInput, $id: ID!) {
         uploadBookComponentVersion(file: $file, id: $id) {
             id
             title

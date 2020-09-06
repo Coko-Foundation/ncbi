@@ -112,17 +112,17 @@ export default ({ searchValue }) => {
             <Button
               data-test-id="save-new-book"
               onClick={async () => {
-                confirmAlert({
-                  title: 'Are you sure your publishing settings are correct?',
-                  message:
-                    'Only System Admins can change these settings after the book is created',
-                  buttons: [
-                    {
-                      label: 'Yes',
-                      onClick: async () => {
-                        const data = await modalRef.current.triggerSave()
-                        if (data) {
-                          createBook({
+                const data = await modalRef.current.triggerSave()
+                if (data) {
+                  confirmAlert({
+                    title: 'Are you sure your publishing settings are correct?',
+                    message:
+                      'Only System Admins can change these settings after the book is created',
+                    buttons: [
+                      {
+                        label: 'Yes',
+                        onClick: async () => {
+                          await createBook({
                             refetchQueries: [getOperationName(query.GET_BOOKS)],
                             variables: { input: data },
                           })
@@ -135,15 +135,15 @@ export default ({ searchValue }) => {
                             ),
                           })
                           setIsOpen(false)
-                        }
+                        },
                       },
-                    },
-                    {
-                      label: 'No',
-                      onClick: () => {},
-                    },
-                  ],
-                })
+                      {
+                        label: 'No',
+                        onClick: () => {},
+                      },
+                    ],
+                  })
+                }
               }}
               primary
             >

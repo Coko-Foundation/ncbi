@@ -89,7 +89,7 @@ const ImageFiles = ({ files = [] }) => {
 
   const groupByName = {}
 
-  image.files.forEach(file => {
+  image?.files?.forEach(file => {
     if (groupByName[file.name]) {
       groupByName[file.name].push(file)
     } else {
@@ -115,7 +115,7 @@ const ImageFiles = ({ files = [] }) => {
         key="book-component-files"
         noDataMessage="No files available"
         onRowClick={props => {
-          const rowData = image.files[props.index]
+          const rowData = image?.files[props.index]
           const link = `${config['pubsweet-client'].baseUrl}/downloadFileVersion?id=${rowData.id}&category=image`
 
           window.location.href = link

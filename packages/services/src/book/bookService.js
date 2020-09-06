@@ -33,7 +33,7 @@ class BookService {
   }
 
   async getBookComponentsByDivision(options) {
-    const { divisions } = await this.baseModel.getDivisions().debug()
+    const { divisions } = await this.baseModel.getDivisions()
     this.divisions = divisions
     return Promise.all(
       divisions.map(async division => {
@@ -57,12 +57,13 @@ class BookService {
             const bcService = await BookComponentService.getBookComponent(
               bookComponent,
             )
-            bookComponent.latestBookComponentVersion = await bcService.latestBookComponentVersion()
-            bookComponent.divisionId = division.id
 
+            bookComponent.divisionId = division.id
             bookComponent = await bookComponent
               .getBookComponentVersions()
               .orderByRaw('file_versions.version_name::int desc')
+
+            bookComponent.latestBookComponentVersion = await bcService.latestBookComponentVersion()
             return bookComponent
           }),
         )

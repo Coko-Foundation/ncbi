@@ -3,7 +3,7 @@ const resolvers = require('./user.resolvers')
 const graphql = require('../graphqlLoaderUtil')
 
 module.exports = {
-  model: models.user,
+  model: models.User,
   resolvers,
   typeDefs: graphql('user/user.graphql'),
 }

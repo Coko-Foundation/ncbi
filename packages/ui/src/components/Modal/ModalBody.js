@@ -6,13 +6,13 @@ import PropTypes from 'prop-types'
 const ModalBodyStyled = styled.div`
   padding: 10px;
   margin-bottom: 10px;
-  /* min-height: ${props => (props.type === 'modal' ? '550px' : 'none')}; */
+  min-height: ${props => (props.height ? props.height : 'none')};
   max-height: calc(100vh - 225px);
   overflow: auto;
 `
 
-const ModalBody = ({ children, type }) => (
-  <ModalBodyStyled>{children}</ModalBodyStyled>
+const ModalBody = ({ children, type, ...props }) => (
+  <ModalBodyStyled {...props} data-test-id="modalBody">{children}</ModalBodyStyled>
 )
 
 ModalBody.propTypes = {
