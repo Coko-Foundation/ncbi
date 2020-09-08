@@ -9,6 +9,7 @@ const DivisionService = require('./division/divisionService')
 const SearchService = require('./search/searchService')
 const StreamService = require('./stream/streamService')
 const NcbiConnectionFactory = require('./ncbiConnectionManager/ncbiConnectionFactory')
+const WordPackage = require('./ncbiConnectionManager/wordPackage')
 const BookComponentService = require('./bookComponent/bookComponentService')
 const FileService = require('./file/fileService')
 const BookPart = require('./xmlBaseModel/bookPart')
@@ -37,5 +38,6 @@ module.exports = {
   TeamMemberService,
   TeamService,
   TeamUserService,
+  WordPackage,
   XmlFactory,
 }

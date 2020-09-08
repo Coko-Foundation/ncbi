@@ -36,7 +36,9 @@
     "xmlbuilder2": "^2.1.5",
     "sanitize-html": "^1.27.0",
     "uuid": "^8.2.0",
-    "file-type": "^14.6.2"
+    "file-type": "^14.6.2",
+    "moment": "^2.27.0",
+    "adm-zip": "^0.4.16"
   },
   "scripts": {
     "lint:js:fix": "npx eslint . --ext .js,.jsx --fix"
