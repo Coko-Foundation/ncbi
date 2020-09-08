@@ -5,7 +5,6 @@ const MiniCssExtractPlugin = require('mini-css-extract-plugin')
 const CopyWebpackPlugin = require('copy-webpack-plugin')
 const CompressionPlugin = require('compression-webpack-plugin')
 const HtmlWebpackPlugin = require('html-webpack-plugin')
-const GoogleFontsPlugin = require('google-fonts-plugin')
 
 module.exports = (opts = {}) => {
   const plugins = []
@@ -62,7 +61,6 @@ module.exports = (opts = {}) => {
     new webpack.optimize.AggressiveMergingPlugin(),
     new webpack.optimize.OccurrenceOrderPlugin(),
     new CompressionPlugin(),
-    new GoogleFontsPlugin('../config/fonts-config.json'),
   )
 
   return plugins
