@@ -97,7 +97,7 @@ const LoginForm = ({ errors, handleSubmit, redirectLink, isValid }) => {
         </RemeberMeWrapper>
         <SubmitButton
           disabled={!isValid}
-          label="Log In"
+          label="Log in"
           primary
           type="submit"
         />
