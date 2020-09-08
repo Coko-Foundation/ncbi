@@ -95,9 +95,12 @@ const LoginForm = ({ errors, handleSubmit, redirectLink, isValid }) => {
           />
           <Link to="/">Forgot password ?</Link>
         </RemeberMeWrapper>
-        <SubmitButton disabled={!isValid} primary type="submit">
-          Log in
-        </SubmitButton>
+        <SubmitButton
+          disabled={!isValid}
+          label="Log In"
+          primary
+          type="submit"
+        />
       </form>
       <NoAccountNote>
         No account yet? <Link to="/signup">Register</Link>
