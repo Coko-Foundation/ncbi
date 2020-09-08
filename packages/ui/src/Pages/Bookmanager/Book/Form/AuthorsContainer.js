@@ -132,6 +132,7 @@ export const AuthorsContainer = ({ values, errors, type, key }) => {
                   onClick={() => arrayHelpers.push(emptyRow)}
                   primary
                   size="small"
+                  data-test-id="addAuthor"
                 >
                   Add {formName}
                 </ButtonNew>
