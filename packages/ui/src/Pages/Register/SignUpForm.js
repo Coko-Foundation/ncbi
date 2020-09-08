@@ -13,6 +13,7 @@ import {
   TextField,
   SelectField,
   FormWrapper,
+  SuccessText,
 } from '../../components/FormElements/'
 
 const FormNotes = styled.div`
@@ -41,10 +42,6 @@ const OrgSelection = styled.div`
   label {
     text-align: start;
   }
-`
-const SuccessText = styled.div`
-  margin-top: 20px;
-  color: ${props => props.theme.colorSuccess};
 `
 
 const Label = styled.label``

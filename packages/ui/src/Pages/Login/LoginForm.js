@@ -4,37 +4,14 @@ import { Redirect } from 'react-router-dom'
 import styled from 'styled-components'
 import { th } from '@pubsweet/ui-toolkit'
 import { ErrorText, Checkbox, Link } from '@pubsweet/ui'
-import { Field, ErrorMessage } from 'formik'
+import { Field } from 'formik'
 
 import {
   SubmitButton,
   TextField,
   FormWrapper,
+  SuccessText,
 } from '../../components/FormElements/'
-
-const StyledErrorMessage = styled(ErrorMessage)`
-  margin-bottom: calc(${th('gridUnit')} * 3);
-`
-
-const LoginTextField = styled(TextField)`
-  > label {
-    text-align: start;
-    font-size: 12pt;
-    color: ${th('fontColor')};
-    margin-bottom: 4px;
-  }
-  > input {
-    border: 1px solid grey;
-    padding: 8px;
-    line-height: 0;
-    font-size: 12pt;
-    color: ${th('fontColor')};
-    border: 1px solid #aeb0b5;
-    box-sizing: border-box;
-    border-radius: 2px;
-    height: 36px;
-  }
-`
 
 const RemeberMeWrapper = styled.div`
   display: flex;
@@ -59,30 +36,41 @@ const NoAccountNote = styled.p`
 `
 
 const UsernameInput = props => (
-  <LoginTextField label="Username" {...props.field} />
+  <TextField {...props} label="Username" {...props.field} />
 )
 const PasswordInput = props => (
-  <LoginTextField {...props.field} label="Password" type="password" />
+  <TextField {...props} {...props.field} label="Password" type="password" />
 )
 const RememberMeInput = props => (
   <RemeberMeCheckbox {...props.field} {...props} label="Remember me" />
 )
 
-const LoginForm = ({ errors, handleSubmit, redirectLink, isValid }) => {
+const LoginForm = ({
+  handleSubmit,
+  errors,
+  touched,
+  isValid,
+  status,
+  redirectLink,
+}) => {
   const [rememberMe, setRememberMe] = useState({ checked: false })
   return redirectLink ? (
     <Redirect to={redirectLink} />
   ) : (
     <FormWrapper>
       <form onSubmit={handleSubmit}>
-        <Field component={UsernameInput} name="username" />
-        {errors.username && (
-          <StyledErrorMessage component={ErrorText} name="username" />
-        )}
-        <Field component={PasswordInput} name="password" />
-        {errors.password && (
-          <StyledErrorMessage component={ErrorText} name="password" />
-        )}
+        <Field
+          component={UsernameInput}
+          error={errors.username}
+          name="username"
+          touched={touched}
+        />
+        <Field
+          component={PasswordInput}
+          error={errors.password}
+          name="password"
+          touched={touched}
+        />
         <RemeberMeWrapper>
           <Field
             checked={rememberMe.checked}
@@ -95,6 +83,7 @@ const LoginForm = ({ errors, handleSubmit, redirectLink, isValid }) => {
           />
           <Link to="/">Forgot password ?</Link>
         </RemeberMeWrapper>
+        {status && status.error && <ErrorText>{status.error}</ErrorText>}
         <SubmitButton
           disabled={!isValid}
           label="Log in"

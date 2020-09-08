@@ -22,6 +22,7 @@ const StyledTextField = styled(UiTextField)`
     ${props => props.readOnly && readOnly};
     color: ${th('fontColor')};
     border: 1px solid #aeb0b5;
+    border-radius: 2px;
     border-color: ${props => (props.hasError ? '#e31c3d' : '#aeb0b5')};
   }
   > label {
@@ -81,6 +82,7 @@ const Field = ({
 
   const showError = () => {
     if (!error) return false
+    console.log(touchedThis, error)
     if (touchedThis) return true
     return false
   }

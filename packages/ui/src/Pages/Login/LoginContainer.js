@@ -15,7 +15,7 @@ const getNextUrl = () => {
 
 const localStorage = window.localStorage || undefined
 
-const handleSubmit = (values, { props, setSubmitting, setErrors }) =>
+const handleSubmit = (values, { props, setSubmitting, setStatus, setErrors }) =>
   props
     .loginUser({ variables: { input: values } })
     .then(({ data, errors }) => {
@@ -30,6 +30,7 @@ const handleSubmit = (values, { props, setSubmitting, setErrors }) =>
       if (e.graphQLErrors && e.graphQLErrors.length > 0) {
         setSubmitting(false)
         setErrors(e.graphQLErrors[0].message)
+        setStatus({ error: e.graphQLErrors[0].message })
       }
     })
 
