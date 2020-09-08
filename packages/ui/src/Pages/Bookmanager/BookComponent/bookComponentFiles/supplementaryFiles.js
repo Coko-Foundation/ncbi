@@ -1,3 +1,4 @@
+/* eslint-disable no-param-reassign */
 /* eslint-disable jsx-a11y/anchor-is-valid */
 /* eslint-disable no-shadow */
 /* eslint-disable no-nested-ternary */
@@ -209,12 +210,12 @@ const ReplaceUploadFile = ({
       </span>
       {Number(rowData.versionName) === maxfileVersion && (
         <ConfirmDeleteSupplementaryFile
-          fileDetails={rowData}
-          versionName={rowData.versionName}
-          hasMultipleVersions={hasMultipleVersions}
-          supp_files={supplementary}
-          setSupplementaryFiles={setSupplementaryFiles}
           disabled={!!bookComponent.publishedDate}
+          fileDetails={rowData}
+          hasMultipleVersions={hasMultipleVersions}
+          setSupplementaryFiles={setSupplementaryFiles}
+          supp_files={supplementary}
+          versionName={rowData.versionName}
         />
       )}
     </Actions>
@@ -302,8 +303,8 @@ const SupplementaryFiles = ({ files = [], bookComponent }) => {
         <ReplaceUploadFile
           bookComponent={bookComponent}
           cellData={cellData}
-          rowData={rowData}
           hasMultipleVersions={hasMultipleVersions(rowData, files)}
+          rowData={rowData}
           setSupplementaryFiles={setSupplementaryFiles}
           supplementary={supplementary}
           uploadReplaceSupplementary={uploadReplaceSupplementary}
@@ -376,7 +377,7 @@ const SupplementaryFiles = ({ files = [], bookComponent }) => {
                     }),
                   )
 
-                  data.getBookComponent.supplementaryFiles = data.getBookComponent.supplementaryFiles.concat(
+                  data.getBookComponent.supplementaryFiles = data.getBookComponent?.supplementaryFiles?.concat(
                     uploadSupplementaryFile,
                   )
 

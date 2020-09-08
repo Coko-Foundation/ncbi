@@ -580,6 +580,25 @@ const FEEDBACK_PANEL_MESSAGES = gql`
     }
   }
 `
+const MESSAGES_SUBSCRIPTION = gql`
+  subscription messageCreated($channelId: ID) {
+    messageCreated(channelId: $channelId) {
+      id
+      created
+      updated
+      content
+      type
+      files {
+        id
+        name
+      }
+      user {
+        id
+        username
+      }
+    }
+  }
+`
 
 export default {
   UPDATE_BOOK,
@@ -606,4 +625,5 @@ export default {
   NEW_BOOK_COMPONENT_VERSION,
   NEW_MESSAGE,
   FEEDBACK_PANEL_MESSAGES,
+  MESSAGES_SUBSCRIPTION,
 }

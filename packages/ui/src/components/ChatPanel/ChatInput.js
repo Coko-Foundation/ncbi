@@ -1,0 +1,274 @@
+/* eslint-disable no-unused-vars */
+/* eslint-disable sort-keys */
+/* eslint-disable react/prop-types */
+/* eslint-disable no-unused-expressions */
+import React, { useState } from 'react'
+import { useMutation } from '@apollo/react-hooks'
+// import styled from 'styled-components'
+// import Modal from 'react-modal'
+import { Icon, Radio } from '@pubsweet/ui'
+import { MentionsInput, Mention } from 'react-mentions'
+// import { th } from '@pubsweet/ui-toolkit'
+import moment from 'moment'
+import _ from 'lodash'
+// import { Modal as CreateModal, ModalBody, Button } from '../../components'
+import useUploadFile from './../../common/useUploadFile'
+import {
+  PapperIcon,
+  FeedBackOptions,
+  Container,
+  File,
+  VerticalContainer,
+  ButtonsContainer,
+  SendButton,
+} from './'
+
+const [colorRequestReview, colorRequestChanges, colorApprove, colorComment] = [
+  '#3685e2',
+  '#d75d04',
+  '#0f860f',
+  '#686868',
+]
+const getUserRole = ({ userId, teams }) => {
+  let userRole = {}
+  _.forEach(teams, item => {
+    _.forEach(item.members, i => {
+      i.user.id === userId
+        ? (userRole = _.pick(item, ['name', 'role', 'id']))
+        : null
+    })
+  })
+  return userRole
+}
+
+export default ({
+  book,
+  bookComponents,
+  setBookComponentStatus,
+  newMessageQuery,
+  currentUser,
+  ...props
+}) => {
+  const [RequestReview, RequestChanges, Approve, Comment] = [
+    'requestReview',
+    'requestChanges',
+    'approve',
+    'comment',
+  ]
+  const CHANNEL_ID = bookComponents && bookComponents[0].channels[0].id
+  const currentUserRole = getUserRole({
+    teams: bookComponents && bookComponents[0].teams,
+    userId: currentUser?.id,
+  })
+  //   const [modalIsOpen, setIsOpen] = useState(false)
+  const [commentInput, setCommentInput] = useState('')
+
+  const [checkedOption, setCheckedOption] = useState(Comment)
+  const [, setmentionData] = useState()
+
+  const {
+    dispatch,
+    getInputProps,
+    getRootProps,
+    fileList: [fileVersion],
+  } = useUploadFile()
+
+  const [newMessage] = useMutation(newMessageQuery)
+
+  // function to handle mentions in the text area of chat
+  const handleChange = (event, newValue, newPlainTextValue, mentions) => {
+    setCommentInput(newValue)
+    setmentionData({ newValue, newPlainTextValue, mentions })
+  }
+
+  const OPTIONS = {
+    '#': [
+      { id: 3, display: 'Authors' },
+      { id: 1, display: 'Editors' },
+      { id: 2, display: 'Previewrs' },
+    ],
+    '@': [
+      { id: 1, display: 'danjela' },
+      { id: 2, display: 'edi' },
+      { id: 3, display: 'gerta' },
+    ],
+  }
+
+  const [feedBack, setFeedBack] = useState([])
+  // use ref for last element in the chat to make it scrollable to the end
+  const [inputRef, setInputRef] = React.useState(null)
+
+  const sendMessage = () => {
+    const obj = {
+      type: checkedOption,
+      user: { username: currentUser.username, id: currentUser.id },
+      role: currentUserRole?.name,
+      content: commentInput,
+      files: fileVersion ? [fileVersion] : null,
+      created: moment().format(),
+    }
+    feedBack.push(obj)
+    setFeedBack([...feedBack])
+    setCommentInput('')
+    setmentionData({ newValue: null, newPlainTextValue: null, mentions: null })
+    setCheckedOption(Comment)
+    //   remove file
+    fileVersion && fileVersion.name
+      ? dispatch({
+          payload: {
+            name: fileVersion.name,
+          },
+          type: 'remove',
+        })
+      : null
+    newMessage({
+      variables: {
+        channelId: CHANNEL_ID,
+        content: commentInput,
+        files: fileVersion && [
+          Object.assign({
+            data: fileVersion,
+            fileSize: fileVersion.size,
+          }),
+        ],
+        type: checkedOption,
+      },
+    })
+    inputRef && inputRef.focus()
+  }
+
+  React.useEffect(() => {
+    inputRef ? inputRef.focus() : null
+  }, [inputRef])
+
+  return (
+    <Container>
+      {book?.settings?.requireApprovalPreview ? (
+        <FeedBackOptions>
+          <Radio
+            checked={checkedOption === RequestReview}
+            color={colorRequestReview}
+            label="Request Review"
+            name="action"
+            onChange={event => setCheckedOption(RequestReview)}
+          />
+          <Radio
+            checked={checkedOption === RequestChanges}
+            color={colorRequestChanges}
+            label="Request Changes"
+            name="action"
+            onChange={event => setCheckedOption(RequestChanges)}
+          />
+          <Radio
+            checked={checkedOption === Approve}
+            color={colorApprove}
+            label="Approve"
+            name="action"
+            onChange={event => setCheckedOption(Approve)}
+          />
+          <Radio
+            checked={checkedOption === Comment}
+            color={colorComment}
+            label="Comment"
+            name="action"
+            onChange={event => setCheckedOption(Comment)}
+          />
+        </FeedBackOptions>
+      ) : null}
+      <VerticalContainer fullWidth={!book.settings?.requireApprovalPreview}>
+        <span
+        // inputRef={node => {
+        //   if (props.onRef) props.onRef(node)
+        //   setInputRef(node)
+        // }}
+        />
+        <MentionsInput
+          className="mentions"
+          inputRef={node => {
+            if (props.onRef) props.onRef(node)
+            setInputRef(node)
+          }}
+          onChange={handleChange}
+          placeholder="Type comment here, mention users using @ or roles using # "
+          value={commentInput}
+        >
+          <Mention
+            allowSuggestionsAboveCursor
+            appendSpaceOnAdd
+            className="mentions--multiLine mentions__control"
+            data={OPTIONS['@']}
+            displayTransform={(id, display) => `@${display}`}
+            prefix="@"
+            style={{
+              background: 'rgb(208, 229, 242)',
+            }}
+            trigger="@"
+          />
+          <Mention
+            allowSuggestionsAboveCursor
+            appendSpaceOnAdd
+            data={OPTIONS['#']}
+            displayTransform={(id, display) => `#${display}`}
+            markup="@[#[__display__]__](id)"
+            prefix="#"
+            style={{
+              background: 'rgb(242, 213, 208) ',
+            }}
+            trigger="#"
+          />
+        </MentionsInput>
+        <ButtonsContainer hasFileUploaded={fileVersion}>
+          <span
+            {...getRootProps({
+              className: 'dropzone',
+              accept:
+                '.doc,.docx,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+              multiple: false,
+            })}
+          >
+            <input {...getInputProps({ multiple: false })} />
+            <PapperIcon
+              background="#eee"
+              color="#686868"
+              dataTestId="file-feedback"
+              size="3"
+            >
+              paperclip
+            </PapperIcon>
+          </span>
+
+          <SendButton
+            background="#eee"
+            color="#686868"
+            dataTestId="send-feedback"
+            onClick={() => sendMessage()}
+            primary
+            size="small"
+          >
+            Send
+          </SendButton>
+        </ButtonsContainer>{' '}
+        <File>
+          {fileVersion?.name && (
+            <>
+              {fileVersion.name}
+              <Icon
+                color="red"
+                onClick={() => {
+                  dispatch({
+                    payload: {
+                      name: fileVersion.name,
+                    },
+                    type: 'remove',
+                  })
+                }}
+              >
+                x
+              </Icon>
+            </>
+          )}
+        </File>
+      </VerticalContainer>
+    </Container>
+  )
+}
