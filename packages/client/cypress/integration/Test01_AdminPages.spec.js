@@ -260,6 +260,7 @@ describe('System Admin pages (Organisation)', () => {
       .contains('Accept')
       .click({ force: true })
     cy.get('[data-test-id="confirmation-confirm"]').click({ force: true })
+    cy.wait(500)
     cy.get('[aria-colindex="7"] span')
       .invoke('attr', 'title')
       .should('contain', 'Accepted')
