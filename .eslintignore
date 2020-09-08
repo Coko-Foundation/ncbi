@@ -1,2 +1,4 @@
 !.cz-config.js
 !.storybook
+node_modules
+_build
