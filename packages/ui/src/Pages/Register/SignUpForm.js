@@ -2,6 +2,7 @@
 import React, { useEffect } from 'react'
 import styled from 'styled-components'
 import { Link, ErrorText } from '@pubsweet/ui'
+import { th } from '@pubsweet/ui-toolkit'
 import { Field } from 'formik'
 import { useLazyQuery } from '@apollo/react-hooks'
 import query from '../Admin/graphql'
@@ -18,7 +19,7 @@ const FormNotes = styled.div`
   margin-bottom: 0;
   margin-top: 12px;
   display: flex;
-  color: #212121;
+  color: ${th('fontColor')};
 `
 const RegisterNcbi = styled.div`
   text-align: left;
