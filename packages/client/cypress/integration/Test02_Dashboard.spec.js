@@ -92,7 +92,7 @@ describe('Create Book workflow', () => {
     // cy.should('not.contain', 'Conversion  workflow  is required')
   })
 
-  it('Creates new book', () => {
+  it('Creates new book and go to book manager page', () => {
     cy.login(admin)
     cy.contains('New')
 
@@ -120,7 +120,11 @@ describe('Create Book workflow', () => {
     )
 
     cy.get('[data-test-id="save-new-book"]').click({ force: true })
-    cy.get('.react-confirm-alert-button-group button:first').click({ force: true })
+    cy.get('.react-confirm-alert-button-group button:first').click({
+      force: true,
+    })
+    cy.contains(book.title)
+    cy.get('[aria-colindex="4"]:first').click()
     cy.wait(300)
     cy.contains(book.title)
   })
