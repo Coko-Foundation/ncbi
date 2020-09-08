@@ -1,13 +1,18 @@
 /* eslint-disable sort-keys */
 /* eslint-disable jsx-a11y/label-has-for */
 /* eslint-disable react/prop-types */
+/* eslint-disable consistent-return */
+/* eslint-disable no-restricted-globals */
+/* eslint-disable no-unused-vars */
+/* eslint-disable no-unused-expressions */
+/* eslint-disable no-shadow  */
 import React, { useState, useEffect } from 'react'
 import styled from 'styled-components'
 import { TextField, Icon as uiIcon } from '@pubsweet/ui'
 import { th } from '@pubsweet/ui-toolkit'
 import moment from 'moment'
 
-//#region Styled components
+// #region Styled components
 const Root = styled.div`
   display: flex;
   align-content: center;
@@ -21,25 +26,29 @@ const TextFieldUI = styled(TextField)`
 const Icon = styled(uiIcon)`
   cursor: pointer;
 `
-//#endregion
-//#region Constants and functions
-const [Year, YearRange, MonthYear, DayMonthYear] = [
+// #endregion
+// #region Constants and functions
+const [Year, YearRange, MonthYear, DayMonthYear, StandartFormat] = [
   'YYYY',
   'YYYY-YYYY',
   'MM/YYYY',
   'DD/MM/YYYY',
+  'YYYY-MM-DD',
 ]
-const get2DigitNumber = (number) => {
-  return Number(number) < 10 ? '0' + Number(number) : number
-}
+const get2DigitNumber = number =>
+  Number(number) < 10 ? `0${Number(number)}` : number
 const convertStringToDate = (format, dateString) => {
   const emptyObject = { day: null, month: null, year: null, year2: null }
-  let isValid, returnObject, returnDate
+  let isValid, returnObject
+  let returnDate = emptyObject
   switch (format) {
     case DayMonthYear: {
       isValid = moment(dateString, DayMonthYear, true).isValid()
-      if (isValid) {
-        returnDate = moment(dateString, DayMonthYear)
+      const isValidStandart = moment(dateString, StandartFormat).isValid()
+      if (isValid || isValidStandart) {
+        returnDate = isValid
+          ? moment(dateString, DayMonthYear)
+          : moment(dateString, StandartFormat)
         const day = returnDate.date()
         const month = returnDate.month() + 1
         returnObject = {
@@ -52,16 +61,14 @@ const convertStringToDate = (format, dateString) => {
       break
     }
     case MonthYear: {
-      isValid = moment(dateString, MonthYear, true).isValid()
-      const dt = dateString?.split('/') || []
-      // in case the previous date has had different format
-      const isValidCustom = dt.length > 2 ? moment(`${dt[1]}/${dt[2]}`, MonthYear, true).isValid() : false
-      if (isValid) {
-        returnDate = moment(dateString, MonthYear)
-      } else if (isValidCustom) {
-        returnDate = moment(`${dt[1]}/${dt[2]}`, MonthYear)
-      }
-      if (isValid || isValidCustom) {
+      isValid =
+        moment(dateString, MonthYear, true).isValid() ||
+        moment(dateString, DayMonthYear, true).isValid()
+      const isValidStandart = moment(dateString, StandartFormat).isValid()
+      if (isValid || isValidStandart) {
+        returnDate = isValid
+          ? moment(dateString, DayMonthYear)
+          : moment(dateString, StandartFormat)
         const month = returnDate.month() + 1
         returnObject = {
           day: null,
@@ -70,33 +77,42 @@ const convertStringToDate = (format, dateString) => {
           year2: null,
         }
       }
+
       break
     }
     case Year: {
-      isValid = moment(dateString, Year).isValid()
-      returnObject = isValid
-        ? {
-          day: null,
-          month: null,
+      isValid = moment(dateString, Year, true).isValid()
+      const isValidCustom = moment(dateString, DayMonthYear).isValid()
+      if (isValid) {
+        returnObject = {
+          day: '01',
+          month: '01',
           year: moment(dateString, Year).year(),
           year2: null,
         }
-        : emptyObject
+      } else if (isValidCustom) {
+        returnObject = {
+          day: '01',
+          month: '01',
+          year: moment(dateString, DayMonthYear).year(),
+          year2: null,
+        }
+      } else {
+        returnObject = emptyObject
+      }
       break
     }
     case YearRange: {
-      const years = dateString?.split('-') || []
-      isValid = years.length == 2 ?
-        moment(years[0], Year, true).isValid() &&
-        moment(years[1], Year, true).isValid() : false
-      returnObject = isValid
-        ? {
-          day: null,
-          month: null,
-          year: years[0],
-          year2: years[1],
-        }
-        : emptyObject
+      const years = dateString?.split('-') || ['', '']
+      years.length < 2 ? years.push('') : null
+      years[0] = moment(years[0], Year, true).isValid() ? years[0] : null
+      years[1] = moment(years[1], Year, true).isValid() ? years[1] : null
+      returnObject = {
+        day: null,
+        month: null,
+        year: years[0],
+        year2: years[1],
+      }
       break
     }
     default:
@@ -112,15 +128,15 @@ const convertDateToString = (_format, _day, _month, _year, _year2) => {
       break
     }
     case MonthYear: {
-      date = _month || _year ? `${_month}/${_year}` : ''
+      date = _month || _year ? `01/${_month}/${_year}` : ''
       break
     }
     case Year: {
-      date = _year ? `${_year}` : ''
+      date = _year ? `01/01/${_year}` : ''
       break
     }
     case YearRange: {
-      date = _year || _year2 ? `${_year}-${_year2}` : ''
+      date = _year && _year2 ? `${_year}-${_year2}` : _year
       break
     }
     default:
@@ -128,7 +144,7 @@ const convertDateToString = (_format, _day, _month, _year, _year2) => {
   }
   return date
 }
-//#endregion
+// #endregion
 
 const DateFields = ({
   format,
@@ -151,7 +167,6 @@ const DateFields = ({
   const [year, setYear] = useState()
   const [year2, setYear2] = useState()
 
-
   useEffect(() => {
     if (day || month || year || year2) {
       const dt = convertDateToString(format, day, month, year, year2)
@@ -161,8 +176,7 @@ const DateFields = ({
   }, [day, month, year, year2])
 
   useEffect(() => {
-    let dateObject
-    dateObject = convertStringToDate(format, field.value)
+    const dateObject = convertStringToDate(format, field.value)
     if (dateObject) {
       setDay(dateObject.day)
       setMonth(dateObject.month)
@@ -171,42 +185,41 @@ const DateFields = ({
     }
   }, [])
 
-  //#region Handle sepparate filed changes
+  // #region Handle sepparate filed changes
   const changeDay = event => {
     const { value } = event.target
     if (isNaN(value)) return setDay('')
-    if (value > 31 && value != '') return setDay(31)
-    if (value < 0 && value != '') return setDay(1)
+    if (value > 31 && value !== '') return setDay(31)
+    if (value < 0 && value !== '') return setDay(1)
     setDay(value)
   }
 
   const changeMonth = event => {
     const { value } = event.target
     if (isNaN(value)) return setMonth('')
-    if (value > 12 && value != '') return setMonth(12)
-    if (value < 0 && value != '') return setMonth(1)
+    if (value > 12 && value !== '') return setMonth(12)
+    if (value < 0 && value !== '') return setMonth(1)
     setMonth(value)
   }
   const changeYear = event => {
-    const thisyear = moment().format('YYYY')
     const { value } = event.target
-    const IsValidDate = isNaN(value) || (value < 0 && value != '')
+    const IsValidDate = isNaN(value) || (value < 0 && value !== '')
     if (IsValidDate) return setYear('')
     setYear(value)
-    // convertDateToString(format, day, month, value, year2)
   }
 
   const changeYear2 = event => {
     const { value } = event.target
     const thisyear = moment().format('YYYY')
-    const IsValidDate = isNaN(value) || (value < 0 && value != '')
+    const IsValidDate = isNaN(value) || (value < 0 && value !== '')
     if (IsValidDate) return setYear2('')
     setYear2(value)
   }
-  //#endregion
+  // #endregion
 
-  //#region Icons click functions
+  // #region Icons click functions
   const setTodayDate = () => {
+    clearDate()
     const day = moment().format('DD')
     const month = moment().format('MM')
     const thisyear = moment().format('YYYY')
@@ -222,66 +235,65 @@ const DateFields = ({
     setYear2('')
     setFieldValue(field.name, '')
   }
-  //#endregion
+  // #endregion
 
-  //#region Day and month number format
+  // #region Day and month number format
   const onBlurDay = event => {
-    let { value } = event.target
+    const { value } = event.target
     if (value) {
       setDay(get2DigitNumber(value))
       convertDateToString(format, day, month, year, null)
     }
-
   }
   const onBlurMonth = event => {
-    let { value } = event.target
+    const { value } = event.target
     if (value) {
       setMonth(get2DigitNumber(value))
       convertDateToString(format, day, month, year, null)
     }
   }
-  //#endregion
+  // #endregion
   return (
     <>
       <Root>
         {showDay ? (
           <TextFieldUI
-            value={day}
-            placeholder="DD"
             onBlur={event => onBlurDay(event)}
             onChange={event => changeDay(event)}
+            placeholder="DD"
+            value={day}
           />
         ) : null}
 
         {showDay && showMonth ? separator : ''}
         {showMonth ? (
           <TextFieldUI
-            value={month}
-            placeholder="MM"
             onBlur={event => onBlurMonth(event)}
             onChange={event => changeMonth(event)}
+            placeholder="MM"
+            value={month}
           />
         ) : null}
         {showMonth && showYear ? separator : ''}
         {showYear ? (
           <TextFieldUI
-            value={year}
-            placeholder="YYYY"
             onChange={event => changeYear(event)}
+            placeholder="YYYY"
+            value={year}
           />
         ) : null}
         {showYear && showYear2 ? '-' : ''}
         {showYear2 ? (
           <TextFieldUI
-            value={year2}
-            placeholder="YYYY"
             onChange={event => changeYear2(event)}
+            placeholder="YYYY"
+            value={year2}
           />
         ) : null}
-        <Icon title="Today Date" onClick={() => setTodayDate()} color="#8a8383">
+        <Icon color="#8a8383" onClick={() => setTodayDate()} title="Today Date">
           crosshair
         </Icon>
-        <Icon title="Clear Date" color="red" onClick={() => clearDate()}>
+        <Icon color="red" onClick={() => clearDate()} title="Clear Date">
           x
         </Icon>
       </Root>

@@ -3,6 +3,9 @@
 /* eslint-disable sort-keys */
 /* eslint-disable jsx-a11y/label-has-for */
 /* eslint-disable no-unused-expressions */
+/* eslint-disable react/prop-types */
+/* eslint-disable camelcase */
+/* eslint-disable prefer-destructuring */
 import config from 'config'
 import React, { useImperativeHandle, useEffect, useState } from 'react'
 import { withFormik, Form, Field, ErrorMessage } from 'formik'
@@ -22,7 +25,7 @@ import styled from 'styled-components'
 import { MetadataTabs } from '.'
 import { DateFields } from '../../../../components'
 
-//#region  Styled Components
+// #region  Styled Components
 const Wraper = styled.div`
   display: flex;
   justify-content: space-between;
@@ -120,7 +123,7 @@ const StyledWrapper = styled.div`
     width: 100%;
   }
 `
-//#endregion
+// #endregion
 const TextAreaFieldWrapper = styled.div`
   width: 70%;
 `
@@ -147,7 +150,6 @@ const Basic = ({
   file,
   ...props
 }) => {
-
   const { acceptedFiles, getRootProps, getInputProps } = useDropzone()
   const [fileList, setFileList] = useState([])
 
@@ -200,8 +202,8 @@ const Basic = ({
                       {url ? (
                         <img alt="preview" height="154" src={url} />
                       ) : (
-                          <span> drop cover here</span>
-                        )}
+                        <span> drop cover here</span>
+                      )}
                     </Dropzone>
                     <ButtonsContainer>
                       <IconButton
@@ -263,11 +265,13 @@ const Basic = ({
               <StyledWrapper>
                 <UiField
                   component={DateFields}
-                  name="metadata.pub_date"
                   format={dateformat}
+                  name="metadata.pub_date"
                   separator="/"
                 />
-                {errors?.pub_date ? <ErrorText>{errors?.pub_date}</ErrorText> : null}
+                {errors?.pub_date ? (
+                  <ErrorText>{errors?.pub_date}</ErrorText>
+                ) : null}
               </StyledWrapper>
             </InputWrapper>
             <InputWrapper>
@@ -345,23 +349,37 @@ const FormBookMetadata = withFormik({
     !values.title ? (errors.title = 'Title is required') : null
     const { dateformat } = props[0]
     const { pub_date } = values.metadata
+    const Year = 'YYYY'
     if (pub_date) {
       if (dateformat !== 'YYYY-YYYY') {
-        const isValidDate = moment(pub_date, dateformat, true).isValid()
-        pub_date && !isValidDate
-          ? (errors.pub_date = `Not a valid date`)
-          : null
+        const stictMode = dateformat === 'YYYY'
+        const isValidDate =
+          moment(pub_date, 'DD/MM/YYYY', true).isValid() ||
+          moment(pub_date, dateformat, stictMode).isValid()
+        pub_date && !isValidDate ? (errors.pub_date = `Not a valid date`) : null
       } else {
-        const isValid = moment(pub_date, dateformat, true).isValid()
+        let isValid = false
+        const years = pub_date?.split('-') || ['', '']
+        years.length < 2 ? years.push('') : null
+        years[0] = moment(years[0], Year, true).isValid()
+          ? moment(years[0], Year)
+          : null
+        years[1] = moment(years[1], Year, true).isValid()
+          ? moment(years[1], Year)
+          : null
+        if (years[0] && years[1]) {
+          isValid = years[0] <= years[1]
+        } else {
+          isValid = years[0]
+        }
         pub_date && !isValid
           ? (errors.pub_date = `Not a valid date range`)
           : null
       }
     }
 
-
     return errors
-  }
+  },
 })(Basic)
 
 export default FormBookMetadata

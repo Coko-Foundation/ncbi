@@ -2,6 +2,7 @@
 /* eslint-disable sort-keys */
 /* eslint-disable no-debugger */
 /* eslint-disable react/prop-types */
+/* eslint-disable  no-unused-vars */
 /* eslint-disable react/jsx-sort-props */
 /* eslint-disable jsx-a11y/label-has-for */
 import React, { useImperativeHandle, useEffect, useContext } from 'react'
@@ -112,22 +113,22 @@ const ToggleField = ({
   onClick,
   ...props
 }) => (
-    <>
-      <Toggle
-        onClick={
-          onClick ||
-          (value => {
-            setFieldValue(field.name, value)
-          })
-        }
-        value={field.value}
-        {...field}
-        disabled={props.disabled}
-        locked={props.locked}
-        title={props.locked ? 'Only System Admins can change this setting' : ''}
-      />
-    </>
-  )
+  <>
+    <Toggle
+      onClick={
+        onClick ||
+        (value => {
+          setFieldValue(field.name, value)
+        })
+      }
+      value={field.value}
+      {...field}
+      disabled={props.disabled}
+      locked={props.locked}
+      title={props.locked ? 'Only System Admins can change this setting' : ''}
+    />
+  </>
+)
 
 const CheckboxComponent = ({ field, form: { setFieldValue }, ...props }) => (
   <Checkbox
@@ -305,7 +306,7 @@ const Basic = ({
             </InputWrapper>
             <>
               <InputWrapper>
-                <label></label>
+                <label />
                 <UiField
                   name="settings.eachChapter"
                   label={s('book.eachChapter')}
@@ -314,7 +315,7 @@ const Basic = ({
                 />
               </InputWrapper>
               <InputWrapper>
-                <label></label>
+                <label />
                 <UiField
                   name="settings.completeBook"
                   label={s('book.completeBook')}
@@ -325,7 +326,7 @@ const Basic = ({
               <InputWrapper>
                 {values.settings.publishPdfDownload && !hasSelectedOne ? (
                   <>
-                    <label></label>
+                    <label />
                     <ErrorText>{errors.publishPdfDownload}</ErrorText>{' '}
                   </>
                 ) : null}
@@ -498,7 +499,7 @@ const FormBook = withFormik({
       eachChapter: (values || {}).eachChapter || false,
       requireApprovalPreview: (values || {}).requireApprovalPreview || false,
       formatPublicationDate: publicationDateOptions[3].value,
-      formatChapterDate: chapterDateOptions[0].value,
+      formatChapterDate: chapterDateOptions[1].value,
     },
   }),
 
