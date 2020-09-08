@@ -1,0 +1,182 @@
+import styled from 'styled-components'
+import { IconButton as uiIconButton, Icon } from '@pubsweet/ui'
+// import { MentionsInput, Mention } from 'react-mentions'
+import Modal from 'react-modal'
+import { th } from '@pubsweet/ui-toolkit'
+import { Button } from '../../components'
+
+// const [colorRequestReview, colorRequestChanges, colorApprove, colorComment] = [
+//   '#3685e2',
+//   '#d75d04',
+//   '#0f860f',
+//   '#686868',
+// ]
+
+export const Root = styled.div`
+  font-family: ${th('fontInterface')};
+`
+export const PapperIcon = styled(Icon)`
+  margin: 8px;
+  background: #eee;
+  color: #686868;
+`
+
+export const IconButton = styled(uiIconButton)`
+  svg {
+    max-width: 20px;
+  }
+`
+
+export const StyledModal = styled(Modal)`
+  > div {
+    width: 100%;
+    height: 100%;
+  }
+  border: 1px solid #eee;
+  position: fixed;
+  top: 178px;
+  right: 0 !important;
+  bottom: 50px !important;
+  min-width: 30%;
+`
+export const FeedBack = styled.div`
+  display: flex;
+  flex-direction: column;
+  margin-bottom: ${th('gridUnit')};
+  color: #686868;
+  font-family: ${th('fontInterface')};
+  font-size: ${th('fontSizeBase')};
+  line-height: 24px;
+`
+export const FeedBackOptions = styled.div`
+  display: flex;
+  flex-direction: column;
+  margin-bottom: ${th('gridUnit')};
+  color: #686868;
+  font-family: ${th('fontInterface')};
+  font-size: ${th('fontSizeBase')};
+  line-height: 24px;
+  margin-top: 24px;
+`
+
+export const Container = styled.div`
+  display: flex;
+  justify-content: space-between;
+  width: 100%;
+`
+
+export const Author = styled.div`
+  font-weight: 500;
+  width: 50%;
+`
+export const Date = styled.div`
+  width: 50%;
+  display: flex;
+  justify-content: flex-end;
+`
+
+export const Type = styled.div`
+  width: 100%;
+  color: ${props => props.color};
+`
+export const File = styled.div`
+  width: 100%;
+  text-decoration: underline;
+`
+
+export const Action = styled.div`
+  width: 100%;
+  text-align: center;
+  border-bottom: 1px solid #686868;
+  line-height: 0.1em;
+  margin: 10px 0 20px;
+  span {
+    background: #fff !important;
+    padding: 0 10px;
+    color: #686868;
+  }
+`
+export const VerticalContainer = styled.div`
+  display: flex;
+  flex-direction: column;
+  width: ${props => (props.fullWidth ? '93%' : '67%')};
+  min-height: 200px;
+  justify-content: space-between;
+  position: relative;
+
+  .mentions--multiLine .mentions__control {
+    font-size: 14pt;
+  }
+  .mentions--multiLine .mentions__highlighter {
+    border: 1px solid transparent;
+    padding: 9px;
+    padding-bottom: 30px !important;
+    outline: 0;
+    height: 160px !important;
+    max-height: 160px !important;
+    max-width: 500px;
+    overflow: auto !important;
+    text-rendering: geometricPrecision;
+    line-height: 24px;
+  }
+  textarea {
+    height: 160px;
+    max-height: 160px !important;
+    max-width: 500px;
+    overflow: auto !important;
+    padding-bottom: 30px !important;
+  }
+  .mentions--multiLine .mentions__input {
+    border: 1px solid silver;
+    padding: 9px;
+    outline: 0;
+    text-rendering: geometricPrecision;
+    height: 160px !important;
+    max-height: 160px !important;
+    max-width: 500px;
+    overflow: auto !important;
+    line-height: 24px;
+  }
+
+  .mentions__suggestions__list {
+    background-color: white;
+    border: 1px solid rgba(0, 0, 0, 0.15);
+    font-size: 10pt;
+  }
+
+  .mentions__suggestions__item {
+    padding: 5px 15px;
+    border-bottom: 1px solid rgba(0, 0, 0, 0.15);
+  }
+
+  .mentions__suggestions__item--focused {
+    background-color: #cee4e5;
+  }
+
+  .mentions__mention {
+    position: relative;
+    z-index: 1;
+    color: blue;
+    text-shadow: 1px 1px 1px white, 1px -1px 1px white, -1px 1px 1px white,
+      -1px -1px 1px white;
+    text-decoration: underline;
+    pointer-events: none;
+  }
+`
+
+export const ButtonsContainer = styled.div`
+  bottom: 10px;
+  width: 100%;
+  display: flex;
+  position: absolute;
+  right: 4;
+  bottom: ${props => (props.hasFileUploaded ? '40px' : ' 25px')};
+  width: 100%;
+  justify-content: space-between;
+  align-content: flex-end;
+`
+export const SendButton = styled(Button)`
+  height: 36px;
+  padding: 0 8px;
+  margin-right: 10px;
+`

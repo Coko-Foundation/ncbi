@@ -225,7 +225,6 @@ const BookManagerPage = ({
               </Column>
             </Row>
             <DivisionContainer
-              testId={section.label}
               bookComponents={section.bookComponents}
               disableDnd={
                 data.getBook.settings?.toc?.order_chapters_by === 'manual'
@@ -349,6 +348,7 @@ const BookManagerPage = ({
               }}
               selectedRows={selectedRows}
               setSelectedRows={setSelectedRows}
+              testId={section.label}
               updateOrder={({ listId: divisionId, index, row: { id } }) => {
                 updateBookComponentOrder({
                   variables: {
@@ -374,7 +374,6 @@ const BookManagerPage = ({
           />,
 
           <IconButton
-            size="small"
             data-test-id="update-book-component-status"
             disabled={!readyToPublish}
             icon="check"
