@@ -86,7 +86,13 @@
     "restart": "./scripts/ncbi --restart",
     "install:ncbi": "./scripts/ncbi --install",
     "cypress:open": "./scripts/ncbi -st",
-    "test": "jest --maxWorkers=1 --config=.jest.config.js"
+    "test": "jest --maxWorkers=1 --config=.jest.config.js",
+    "test:setup:seed": "pubsweet migrate && node ./scripts/seeds",
+    "test:setup:server": "pubsweet start:server",
+    "test:setup:client": "pubsweet start:client",
+    "test:setup:server-and-client": "yarn test:setup:seed && yarn start-test test:setup:server 'http://localhost:3000/' test:setup:client",
+    "test:integration": "start-test test:setup:server-and-client 3010 test:chrome",
+    "test:chrome": "cypress run --browser chrome"
   },
   "resolutions": {
     "hoist-non-react-statics": "2.5.5"
@@ -98,6 +104,7 @@
   },
   "devDependencies": {
     "node-dev": "^4.0.0",
+    "start-server-and-test": "^1.11.3",
     "webpack-cli": "^3.3.11"
   }
 }
