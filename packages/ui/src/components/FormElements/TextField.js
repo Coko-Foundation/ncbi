@@ -82,7 +82,6 @@ const Field = ({
 
   const showError = () => {
     if (!error) return false
-    console.log(touchedThis, error)
     if (touchedThis) return true
     return false
   }
