@@ -10,7 +10,6 @@ import {
   SubmitButton,
   TextField,
   FormWrapper,
-  SuccessText,
 } from '../../components/FormElements/'
 
 const RemeberMeWrapper = styled.div`
