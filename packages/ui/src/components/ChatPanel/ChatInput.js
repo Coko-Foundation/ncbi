@@ -21,6 +21,7 @@ import {
   VerticalContainer,
   ButtonsContainer,
   SendButton,
+  ChatContainer,
 } from './'
 
 const [colorRequestReview, colorRequestChanges, colorApprove, colorComment] = [
@@ -60,7 +61,6 @@ export default ({
     teams: bookComponents && bookComponents[0].teams,
     userId: currentUser?.id,
   })
-  //   const [modalIsOpen, setIsOpen] = useState(false)
   const [commentInput, setCommentInput] = useState('')
 
   const [checkedOption, setCheckedOption] = useState(Comment)
@@ -75,6 +75,14 @@ export default ({
 
   const [newMessage] = useMutation(newMessageQuery)
 
+  const scrollToBottom = () => {
+    const main = document.getElementById('messages')
+    if (!main) {
+      return
+    }
+    const { scrollHeight, clientHeight } = main
+    main.scrollTop = scrollHeight - clientHeight
+  }
   // function to handle mentions in the text area of chat
   const handleChange = (event, newValue, newPlainTextValue, mentions) => {
     setCommentInput(newValue)
@@ -141,8 +149,12 @@ export default ({
     inputRef ? inputRef.focus() : null
   }, [inputRef])
 
+  React.useEffect(() => {
+    scrollToBottom()
+  })
+
   return (
-    <Container>
+    <ChatContainer>
       {book?.settings?.requireApprovalPreview ? (
         <FeedBackOptions>
           <Radio
@@ -176,12 +188,7 @@ export default ({
         </FeedBackOptions>
       ) : null}
       <VerticalContainer fullWidth={!book.settings?.requireApprovalPreview}>
-        <span
-        // inputRef={node => {
-        //   if (props.onRef) props.onRef(node)
-        //   setInputRef(node)
-        // }}
-        />
+        <span />
         <MentionsInput
           className="mentions"
           inputRef={node => {
@@ -219,6 +226,7 @@ export default ({
         </MentionsInput>
         <ButtonsContainer hasFileUploaded={fileVersion}>
           <span
+            disabled={!!fileVersion}
             {...getRootProps({
               className: 'dropzone',
               accept:
@@ -226,11 +234,12 @@ export default ({
               multiple: false,
             })}
           >
-            <input {...getInputProps({ multiple: false })} />
+            <input {...getInputProps({ multiple: false })} type="file" />
             <PapperIcon
               background="#eee"
               color="#686868"
               dataTestId="file-feedback"
+              disabled={!!fileVersion}
               size="3"
             >
               paperclip
@@ -269,6 +278,6 @@ export default ({
           )}
         </File>
       </VerticalContainer>
-    </Container>
+    </ChatContainer>
   )
 }

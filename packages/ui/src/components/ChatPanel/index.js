@@ -14,6 +14,7 @@ export {
   VerticalContainer,
   ButtonsContainer,
   SendButton,
+  ChatContainer,
 } from './styles'
 
 export { default as ChatInput } from './ChatInput'

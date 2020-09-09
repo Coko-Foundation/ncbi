@@ -2,6 +2,7 @@
 /* eslint-disable react/prop-types */
 import React, { useState, useEffect } from 'react'
 import { useQuery } from '@apollo/react-hooks'
+import _ from 'lodash'
 import Modal from 'react-modal'
 import {
   Modal as CreateModal,
@@ -34,6 +35,17 @@ export default ({
       },
     },
   )
+  const groupedArray = _.map(
+    _.groupBy(data?.messages?.edges, props1 => props1.created.substring(0, 10)),
+  )
+  _.forEach(groupedArray, item => {
+    const newItemDate = {
+      created: item[0].created,
+      type: 'date',
+    }
+    item.unshift(newItemDate)
+  })
+  const finalChatArray = [...new Set([].concat(...groupedArray))]
 
   const scrollToBottom = () => {
     const main = document.getElementById('messages')
@@ -43,6 +55,7 @@ export default ({
     const { scrollHeight, clientHeight } = main
     main.scrollTop = scrollHeight - clientHeight
   }
+
   const firstMessage = data?.messages?.edges[0]
 
   const fetchMoreOptions = {
@@ -130,7 +143,7 @@ export default ({
                   <NextPageButton
                     automatic={false}
                     fetchMore={() => fetchMore(fetchMoreOptions)}
-                    isFetchingMore={false} // isFetchingMore}
+                    isFetchingMore={false}
                   >
                     Show previous messages
                   </NextPageButton>
@@ -140,7 +153,7 @@ export default ({
                 )}
 
                 {data?.messages?.pageInfo.hasMore ? 'Load More' : null}
-                {data?.messages?.edges.map(item =>
+                {finalChatArray.map(item =>
                   ChatItem(item, bookComponents && bookComponents[0].teams),
                 )}
                 <ChatInput

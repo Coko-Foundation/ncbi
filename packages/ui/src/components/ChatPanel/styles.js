@@ -56,7 +56,13 @@ export const FeedBackOptions = styled.div`
   font-family: ${th('fontInterface')};
   font-size: ${th('fontSizeBase')};
   line-height: 24px;
-  margin-top: 24px;
+  margin-top: 8px;
+`
+export const ChatContainer = styled.div`
+  border-top: 2px solid #eee;
+  display: flex;
+  justify-content: space-between;
+  width: 100%;
 `
 
 export const Container = styled.div`
@@ -82,6 +88,7 @@ export const Type = styled.div`
 export const File = styled.div`
   width: 100%;
   text-decoration: underline;
+  display: flex;
 `
 
 export const Action = styled.div`
@@ -100,7 +107,7 @@ export const VerticalContainer = styled.div`
   display: flex;
   flex-direction: column;
   width: ${props => (props.fullWidth ? '93%' : '67%')};
-  min-height: 200px;
+  margin-top: 8px;
   justify-content: space-between;
   position: relative;
 
@@ -110,7 +117,7 @@ export const VerticalContainer = styled.div`
   .mentions--multiLine .mentions__highlighter {
     border: 1px solid transparent;
     padding: 9px;
-    padding-bottom: 30px !important;
+    padding-bottom: 40px !important;
     outline: 0;
     height: 160px !important;
     max-height: 160px !important;
@@ -124,7 +131,7 @@ export const VerticalContainer = styled.div`
     max-height: 160px !important;
     max-width: 500px;
     overflow: auto !important;
-    padding-bottom: 30px !important;
+    padding-bottom: 40px !important;
   }
   .mentions--multiLine .mentions__input {
     border: 1px solid silver;
@@ -170,7 +177,7 @@ export const ButtonsContainer = styled.div`
   display: flex;
   position: absolute;
   right: 4;
-  bottom: ${props => (props.hasFileUploaded ? '40px' : ' 25px')};
+  bottom: ${props => (props.hasFileUploaded ? '30px' : ' 0px')};
   width: 100%;
   justify-content: space-between;
   align-content: flex-end;

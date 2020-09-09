@@ -562,6 +562,7 @@ const FEEDBACK_PANEL_MESSAGES = gql`
         content
         user {
           id
+          username
         }
         id
         created

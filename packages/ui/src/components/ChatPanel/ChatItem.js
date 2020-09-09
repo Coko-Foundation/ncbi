@@ -77,7 +77,6 @@ const FeedBackItem = (item, teams) => {
   const userRole = !role ? currentUserRole.name : role
   const formatedDate = moment(created).format('DD-MM-YYYY | HH:mm')
   const formatedComment = formatComment(content)
-
   const author = capitalize(user?.username)
   const fileComp =
     files?.length > 0 ? (
@@ -181,6 +180,12 @@ const FeedBackItem = (item, teams) => {
       return (
         <Action>
           <span>Published {formatedDate}</span>
+        </Action>
+      )
+    case 'date':
+      return (
+        <Action>
+          <span> {moment(created).format('ddd, DD MMM,YY')}</span>
         </Action>
       )
     default:
