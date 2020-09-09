@@ -37,7 +37,7 @@ class WordPackage {
       domain: this.domain,
       job_id: this.job_id,
       notification_recipients: this.recipients,
-      package: `${name}.input.zip}`,
+      package: `${name}.input.zip`,
       target_server: 'dev',
       timeout: this.timeout,
       user_name: this.user_name,
@@ -56,7 +56,7 @@ class WordPackage {
   createFiles() {
     const name = `${this.domain}.${this.file.name}.${
       this.job_id
-    }.${moment().format('YYYY_MM_DD-h_mm_ss')}`
+    }.${moment().format('YYYY_MM_DD-hh_mm_ss')}`
     const metadataFile = this.metafileJSON(name)
     const zippedFile = this.zipFile()
 
