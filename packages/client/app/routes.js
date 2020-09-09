@@ -1,13 +1,12 @@
 import React from 'react'
 import { Route, Switch } from 'react-router-dom'
-import Login from 'pubsweet-component-login'
-
 import App from './components/App'
 import PrivateRoute from './components/PrivateRoute'
 import {
   EditOrganisations,
   OrganisationsPage,
   Signup,
+  Login,
   UsersPage,
   DashboardPage,
   BookManagerPage,
@@ -19,6 +18,7 @@ const routes = (
     <Switch>
       <Route component={Signup} exact path="/signup" />
       <Route component={Login} path="/login" />
+
       <PrivateRoute
         component={props => <DashboardPage {...props} />}
         exact

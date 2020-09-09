@@ -3,6 +3,7 @@ import { merge } from 'lodash'
 
 import cokoTheme from '@pubsweet/coko-theme'
 import { th } from '@pubsweet/ui-toolkit'
+import 'typeface-source-sans-pro'
 
 const activeTab = css`
   border: 1px solid ${th('colorPrimary')};
@@ -51,6 +52,8 @@ const Options = css`
 `
 
 const edits = {
+  fontDefault: 'Source Sans Pro',
+  fontColor: '#212121',
   cssOverrides: {
     ui: {
       Button,

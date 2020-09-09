@@ -19,7 +19,7 @@ const Root = styled.div``
 
 const MainPage = styled.div`
   margin-top: 5px;
-  margin-bottom: 80px;
+  /* margin-bottom: 80px; */
 `
 const ActionUI = styled(Action)`
   float: right;
@@ -75,9 +75,8 @@ const Navigation = ({ menu }) => {
       </ActionUI>,
     )
   }
-
-  return (
-    <>
+  if (currentUser) {
+    return (
       <AppBar
         brand="BCMS"
         navLinkComponents={menu.page.concat(global)}
@@ -85,8 +84,9 @@ const Navigation = ({ menu }) => {
         pushRightAfter={menu.pushRightAfter}
         user={currentUser}
       />
-    </>
-  )
+    )
+  }
+  return null
 }
 
 export default App
