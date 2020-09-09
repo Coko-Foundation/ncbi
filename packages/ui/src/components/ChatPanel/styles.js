@@ -14,6 +14,7 @@ export const PapperIcon = styled(Icon)`
 `
 export const ModalBody = styled(uiModalBody)`
   margin-bottom: 0 !important;
+  max-width: 700px;
   max-height: calc(100vh - 208px);
   font-family: ${th('fontReading')};
 `
@@ -44,6 +45,9 @@ export const FeedBack = styled.div`
   font-family: ${th('fontReading')};
   font-size: ${th('fontSizeBase')};
   line-height: 24px;
+  div {
+    word-break: break-all;
+  }
 `
 export const FeedBackOptions = styled.div`
   display: flex;
@@ -115,7 +119,7 @@ export const Action = styled.div`
 export const VerticalContainer = styled.div`
   display: flex;
   flex-direction: column;
-  width: ${props => (props.fullWidth ? '93%' : '67%')};
+  width: ${props => (props.fullWidth ? '100%' : '67%')};
   margin-top: 8px;
   justify-content: space-between;
   position: relative;
@@ -130,7 +134,7 @@ export const VerticalContainer = styled.div`
     outline: 0;
     height: 160px !important;
     max-height: 160px !important;
-    max-width: 500px;
+    /* max-width: 500px; */
     overflow: auto !important;
     text-rendering: geometricPrecision;
     line-height: 24px;
@@ -138,10 +142,10 @@ export const VerticalContainer = styled.div`
   textarea {
     height: 160px;
     max-height: 160px !important;
-    max-width: 500px;
     overflow: auto !important;
     padding-bottom: 40px !important;
     border-radius: 5px;
+    resize: none;
   }
   .mentions--multiLine .mentions__input {
     border: 1px solid silver;
@@ -150,7 +154,7 @@ export const VerticalContainer = styled.div`
     text-rendering: geometricPrecision;
     height: 160px !important;
     max-height: 160px !important;
-    max-width: 500px;
+    /* max-width: 500px; */
     overflow: auto !important;
     line-height: 24px;
   }

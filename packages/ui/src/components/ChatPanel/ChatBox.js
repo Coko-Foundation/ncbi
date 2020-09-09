@@ -104,7 +104,12 @@ export default ({
       variables: { channelId },
     })
   useEffect(() => {
-    modalIsOpen ? scrollToBottom() : null
+    if (modalIsOpen) {
+      scrollToBottom()
+      document.body.style.overflow = 'hidden'
+    } else {
+      document.body.style.overflow = 'unset'
+    }
   }, [modalIsOpen])
 
   useEffect(() => {

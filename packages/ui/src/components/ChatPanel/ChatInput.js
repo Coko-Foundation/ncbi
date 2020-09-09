@@ -6,7 +6,7 @@ import React, { useState } from 'react'
 import { useMutation } from '@apollo/react-hooks'
 // import styled from 'styled-components'
 // import Modal from 'react-modal'
-import { Icon, Radio } from '@pubsweet/ui'
+import { Icon, Radio, ErrorText } from '@pubsweet/ui'
 import { MentionsInput, Mention } from 'react-mentions'
 // import { th } from '@pubsweet/ui-toolkit'
 import moment from 'moment'
@@ -23,6 +23,7 @@ import {
   ChatContainer,
   Label,
 } from './'
+import { Spinner } from '../'
 
 const [colorRequestReview, colorRequestChanges, colorApprove, colorComment] = [
   '#3685e2',
@@ -90,7 +91,7 @@ export default ({
     fileList: [fileVersion],
   } = useUploadFile()
 
-  const [newMessage] = useMutation(newMessageQuery)
+  const [newMessage, { loading, error }] = useMutation(newMessageQuery)
 
   const scrollToBottom = () => {
     const main = document.getElementById('messages')
@@ -113,8 +114,13 @@ export default ({
   const [feedBack, setFeedBack] = useState([])
   // use ref for last element in the chat to make it scrollable to the end
   const [inputRef, setInputRef] = React.useState(null)
+  const [emptyComment, setEmptyComment] = React.useState()
 
   const sendMessage = () => {
+    if (checkedOption !== Approve && commentInput === '' && !fileVersion) {
+      setEmptyComment('Please write a comment')
+      return
+    }
     const obj = {
       type: checkedOption,
       user: { username: currentUser.username, id: currentUser.id },
@@ -137,6 +143,7 @@ export default ({
           type: 'remove',
         })
       : null
+
     newMessage({
       variables: {
         channelId: CHANNEL_ID,
@@ -150,6 +157,7 @@ export default ({
         type: checkedOption,
       },
     })
+
     inputRef && inputRef.focus()
   }
 
@@ -158,76 +166,84 @@ export default ({
   }, [inputRef])
 
   React.useEffect(() => {
+    commentInput ? setEmptyComment(null) : null
+  }, [commentInput])
+
+  React.useEffect(() => {
     scrollToBottom()
   })
 
   return (
-    <ChatContainer>
-      {book?.settings?.requireApprovalPreview ? (
-        <FeedBackOptions>
-          <Label color={colorRequestReview}>
-            <Radio
-              checked={checkedOption === RequestReview}
-              color={colorRequestReview}
-              name="action"
-              onChange={event => setCheckedOption(RequestReview)}
-            />
-            Request Review
-          </Label>
-          <Label color={colorRequestChanges}>
-            <Radio
-              checked={checkedOption === RequestChanges}
-              color={colorRequestChanges}
-              name="action"
-              onChange={event => setCheckedOption(RequestChanges)}
-            />
-            Request Changes
-          </Label>
-          <Label color={colorApprove}>
-            <Radio
-              checked={checkedOption === Approve}
-              color={colorApprove}
-              name="action"
-              onChange={event => setCheckedOption(Approve)}
-            />
-            Approve
-          </Label>
-          <Label color={colorComment}>
-            <Radio
-              checked={checkedOption === Comment}
-              color={colorComment}
-              name="action"
-              onChange={event => setCheckedOption(Comment)}
-            />
-            Comment
-          </Label>
-        </FeedBackOptions>
-      ) : null}
-      <VerticalContainer fullWidth={!book.settings?.requireApprovalPreview}>
-        <span />
-        <MentionsInput
-          className="mentions"
-          inputRef={node => {
-            if (props.onRef) props.onRef(node)
-            setInputRef(node)
-          }}
-          onChange={handleChange}
-          placeholder="Type comment here, mention users using @ or roles using # "
-          value={commentInput}
-        >
-          <Mention
-            allowSuggestionsAboveCursor
-            appendSpaceOnAdd
-            className="mentions--multiLine mentions__control"
-            data={OPTIONS['@']}
-            displayTransform={(id, display) => `@${display}`}
-            prefix="@"
-            style={{
-              background: 'rgb(208, 229, 242)',
+    <>
+      {loading ? <Spinner size="small" /> : ''}
+      {error ? 'An error happended during sending your message' : ''}
+      {emptyComment ? <ErrorText>{emptyComment}</ErrorText> : ''}
+      <ChatContainer>
+        {book?.settings?.requireApprovalPreview ? (
+          <FeedBackOptions>
+            <Label color={colorRequestReview}>
+              <Radio
+                checked={checkedOption === RequestReview}
+                color={colorRequestReview}
+                name="action"
+                onChange={event => setCheckedOption(RequestReview)}
+              />
+              Request Review
+            </Label>
+            <Label color={colorRequestChanges}>
+              <Radio
+                checked={checkedOption === RequestChanges}
+                color={colorRequestChanges}
+                name="action"
+                onChange={event => setCheckedOption(RequestChanges)}
+              />
+              Request Changes
+            </Label>
+            <Label color={colorApprove}>
+              <Radio
+                checked={checkedOption === Approve}
+                color={colorApprove}
+                name="action"
+                onChange={event => setCheckedOption(Approve)}
+              />
+              Approve
+            </Label>
+            <Label color={colorComment}>
+              <Radio
+                checked={checkedOption === Comment}
+                color={colorComment}
+                name="action"
+                onChange={event => setCheckedOption(Comment)}
+              />
+              Comment
+            </Label>
+          </FeedBackOptions>
+        ) : null}
+        <VerticalContainer fullWidth={!book.settings?.requireApprovalPreview}>
+          <span />
+          <MentionsInput
+            className="mentions"
+            inputRef={node => {
+              if (props.onRef) props.onRef(node)
+              setInputRef(node)
             }}
-            trigger="@"
-          />
-          {/* <Mention
+            onChange={handleChange}
+            placeholder="Type comment here, @mention to notify users"
+            value={commentInput}
+          >
+            <Mention
+              allowSuggestionsAboveCursor
+              appendSpaceOnAdd
+              className="mentions--multiLine mentions__control"
+              data={OPTIONS['@']}
+              displayTransform={(id, display) => `@${display}`}
+              prefix="@"
+              style={{
+                background: 'rgb(208, 229, 242)',
+              }}
+              trigger="@"
+            />
+            {/* <Mention
             allowSuggestionsAboveCursor
             appendSpaceOnAdd
             data={OPTIONS['#']}
@@ -239,61 +255,62 @@ export default ({
             }}
             trigger="#"
           /> */}
-        </MentionsInput>
-        <ButtonsContainer hasFileUploaded={fileVersion}>
-          <span
-            disabled={!!fileVersion}
-            {...getRootProps({
-              className: 'dropzone',
-              accept:
-                '.doc,.docx,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document',
-              multiple: false,
-            })}
-          >
-            <input {...getInputProps({ multiple: false })} type="file" />
-            <PapperIcon
+          </MentionsInput>
+          <ButtonsContainer hasFileUploaded={fileVersion}>
+            <span
+              disabled={!!fileVersion}
+              {...getRootProps({
+                className: 'dropzone',
+                accept:
+                  '.doc,.docx,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+                multiple: false,
+              })}
+            >
+              <input {...getInputProps({ multiple: false })} type="file" />
+              <PapperIcon
+                background="#eee"
+                color="#686868"
+                dataTestId="file-feedback"
+                disabled={!!fileVersion}
+                size="3"
+              >
+                paperclip
+              </PapperIcon>
+            </span>
+
+            <SendButton
               background="#eee"
               color="#686868"
-              dataTestId="file-feedback"
-              disabled={!!fileVersion}
-              size="3"
+              dataTestId="send-feedback"
+              onClick={() => sendMessage()}
+              primary
+              size="small"
             >
-              paperclip
-            </PapperIcon>
-          </span>
-
-          <SendButton
-            background="#eee"
-            color="#686868"
-            dataTestId="send-feedback"
-            onClick={() => sendMessage()}
-            primary
-            size="small"
-          >
-            Send
-          </SendButton>
-        </ButtonsContainer>{' '}
-        <File>
-          {fileVersion?.name && (
-            <>
-              {fileVersion.name}
-              <Icon
-                color="red"
-                onClick={() => {
-                  dispatch({
-                    payload: {
-                      name: fileVersion.name,
-                    },
-                    type: 'remove',
-                  })
-                }}
-              >
-                x
-              </Icon>
-            </>
-          )}
-        </File>
-      </VerticalContainer>
-    </ChatContainer>
+              Send
+            </SendButton>
+          </ButtonsContainer>{' '}
+          <File>
+            {fileVersion?.name && (
+              <>
+                {fileVersion.name}
+                <Icon
+                  color="red"
+                  onClick={() => {
+                    dispatch({
+                      payload: {
+                        name: fileVersion.name,
+                      },
+                      type: 'remove',
+                    })
+                  }}
+                >
+                  x
+                </Icon>
+              </>
+            )}
+          </File>
+        </VerticalContainer>
+      </ChatContainer>
+    </>
   )
 }

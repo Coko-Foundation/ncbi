@@ -14,7 +14,6 @@ export const HasNextPage = styled(Link)`
 export const NextPageButton = styled.span`
   display: flex;
   flex: 1;
-  margin-top: 16px;
   justify-content: center;
   padding: 8px;
   color: ${th('colorPrimary')};
