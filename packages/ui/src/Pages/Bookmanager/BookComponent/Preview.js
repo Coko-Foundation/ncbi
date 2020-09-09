@@ -92,7 +92,6 @@ const Preview = ({ book, values }) => {
         width="100%"
       />
       <ActionBar
-        pushRightAfter={3}
         items={[
           <ConfirmPublishing
             book={book}
@@ -145,6 +144,7 @@ const Preview = ({ book, values }) => {
           />,
         ]}
         position="fixed"
+        pushRightAfter={3}
       />
     </>
   )

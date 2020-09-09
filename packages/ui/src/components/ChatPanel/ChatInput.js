@@ -41,6 +41,17 @@ const getUserRole = ({ userId, teams }) => {
   })
   return userRole
 }
+const getUsersList = teams => {
+  let usersList = []
+  _.forEach(teams, item => {
+    usersList.push(...item.members)
+  })
+  usersList = usersList.map(item => ({
+    id: item.user.id,
+    display: item.user.username,
+  }))
+  return _.uniqBy(usersList, 'id')
+}
 
 export default ({
   book,
@@ -62,6 +73,12 @@ export default ({
     userId: currentUser?.id,
   })
   const [commentInput, setCommentInput] = useState('')
+  // TODO add editors of the book
+  const rolesList = bookComponents[0].teams.map(item => ({
+    id: item.id,
+    display: item.name,
+  }))
+  const usersList = getUsersList(bookComponents[0].teams)
 
   const [checkedOption, setCheckedOption] = useState(Comment)
   const [, setmentionData] = useState()
@@ -90,16 +107,7 @@ export default ({
   }
 
   const OPTIONS = {
-    '#': [
-      { id: 3, display: 'Authors' },
-      { id: 1, display: 'Editors' },
-      { id: 2, display: 'Previewrs' },
-    ],
-    '@': [
-      { id: 1, display: 'danjela' },
-      { id: 2, display: 'edi' },
-      { id: 3, display: 'gerta' },
-    ],
+    '@': [...usersList, ...rolesList],
   }
 
   const [feedBack, setFeedBack] = useState([])
@@ -219,7 +227,7 @@ export default ({
             }}
             trigger="@"
           />
-          <Mention
+          {/* <Mention
             allowSuggestionsAboveCursor
             appendSpaceOnAdd
             data={OPTIONS['#']}
@@ -230,7 +238,7 @@ export default ({
               background: 'rgb(242, 213, 208) ',
             }}
             trigger="#"
-          />
+          /> */}
         </MentionsInput>
         <ButtonsContainer hasFileUploaded={fileVersion}>
           <span
