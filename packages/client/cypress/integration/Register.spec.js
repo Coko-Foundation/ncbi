@@ -4,7 +4,7 @@ const { user } = require('../support/credentials')
 describe('Ncbi Register  ', () => {
   it('Loads sign-up page', () => {
     cy.visit('/signup')
-    cy.contains('Sign up')
+    cy.contains('Register')
   })
 
   before(() => {
@@ -38,6 +38,6 @@ describe('Ncbi Register  ', () => {
       .blur()
     cy.get('button[type="submit"]').click({ force: true })
 
-    cy.contains('Sign up')
+    cy.contains('Register')
   })
 })
