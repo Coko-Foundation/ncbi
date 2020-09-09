@@ -10,6 +10,7 @@ const {
 const {
   StreamService,
   // NcbiConnectionFactory,
+  WordPackage,
   BookComponentService,
   FileService,
   DivisionService,
