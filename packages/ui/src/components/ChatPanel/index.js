@@ -18,6 +18,7 @@ export {
   ContainerRight,
   ModalBody,
   Label,
+  FeedBackItemsContainer,
 } from './styles'
 
 export { default as ChatInput } from './ChatInput'

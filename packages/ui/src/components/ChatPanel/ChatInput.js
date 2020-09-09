@@ -256,7 +256,7 @@ export default ({
             trigger="#"
           /> */}
           </MentionsInput>
-          <ButtonsContainer hasFileUploaded={fileVersion}>
+          <ButtonsContainer>
             <span
               disabled={!!fileVersion}
               {...getRootProps({
@@ -278,6 +278,26 @@ export default ({
               </PapperIcon>
             </span>
 
+            <File>
+              {fileVersion?.name && (
+                <>
+                  {fileVersion.name}
+                  <Icon
+                    color="red"
+                    onClick={() => {
+                      dispatch({
+                        payload: {
+                          name: fileVersion.name,
+                        },
+                        type: 'remove',
+                      })
+                    }}
+                  >
+                    x
+                  </Icon>
+                </>
+              )}
+            </File>
             <SendButton
               background="#eee"
               color="#686868"
@@ -289,26 +309,6 @@ export default ({
               Send
             </SendButton>
           </ButtonsContainer>{' '}
-          <File>
-            {fileVersion?.name && (
-              <>
-                {fileVersion.name}
-                <Icon
-                  color="red"
-                  onClick={() => {
-                    dispatch({
-                      payload: {
-                        name: fileVersion.name,
-                      },
-                      type: 'remove',
-                    })
-                  }}
-                >
-                  x
-                </Icon>
-              </>
-            )}
-          </File>
         </VerticalContainer>
       </ChatContainer>
     </>

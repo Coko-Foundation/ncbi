@@ -15,10 +15,20 @@ export const PapperIcon = styled(Icon)`
 export const ModalBody = styled(uiModalBody)`
   margin-bottom: 0 !important;
   max-width: 700px;
-  max-height: calc(100vh - 208px);
+  height: inherit;
+  max-height: calc(100vh - 208px) !important;
   font-family: ${th('fontReading')};
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  overflow-y: auto !important;
+  padding-right: 0;
 `
-
+export const FeedBackItemsContainer = styled.div`
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto !important;
+`
 export const IconButton = styled(uiIconButton)`
   svg {
     max-width: 20px;

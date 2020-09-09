@@ -18,6 +18,7 @@ import {
   ChatInput,
   ChatItem,
   ContainerRight,
+  FeedBackItemsContainer,
 } from './'
 
 Modal.setAppElement('#root')
@@ -151,34 +152,42 @@ export default ({
               <Spinner />
             ) : (
               <>
-                {data?.messages?.pageInfo.hasPreviousPage && (
-                  <NextPageButton
-                    automatic={false}
-                    fetchMore={() => fetchMore(fetchMoreOptions)}
-                    isFetchingMore={false}
-                  >
-                    Show previous messages
-                  </NextPageButton>
-                )}
-                {data?.messages && !data?.messages.edges.length && (
-                  <i>No discussion for yet. Start by typing a message below.</i>
-                )}
-
-                {data?.messages?.pageInfo.hasMore ? 'Load More' : null}
-                {finalChatArray.map(item =>
-                  ChatItem(item, bookComponents && bookComponents[0].teams),
-                )}
-                <ChatInput
-                  book={book}
-                  bookComponents={bookComponents}
-                  currentUser={currentUser}
-                  newMessageQuery={newMessage}
-                  props={props}
-                  setBookComponentStatus={setBookComponentStatus}
-                />
+                <FeedBackItemsContainer>
+                  {data?.messages?.pageInfo.hasPreviousPage && (
+                    <NextPageButton
+                      automatic={false}
+                      fetchMore={() => fetchMore(fetchMoreOptions)}
+                      isFetchingMore={false}
+                    >
+                      Show previous messages
+                    </NextPageButton>
+                  )}
+                  {data?.messages && !data?.messages.edges.length && (
+                    <center>
+                      <i>
+                        No discussion here yet. Start by typing a message below.
+                      </i>
+                    </center>
+                  )}
+                  {finalChatArray.map(item =>
+                    ChatItem(item, bookComponents && bookComponents[0].teams),
+                  )}
+                  <ChatInput
+                    book={book}
+                    bookComponents={bookComponents}
+                    currentUser={currentUser}
+                    newMessageQuery={newMessage}
+                    props={props}
+                    setBookComponentStatus={setBookComponentStatus}
+                  />
+                </FeedBackItemsContainer>
               </>
             )}
-            <ContainerRight>
+            <ContainerRight
+              style={{
+                marginBottom: '-8px',
+              }}
+            >
               <IconButton
                 background="transparent"
                 color="#0B65CB"
