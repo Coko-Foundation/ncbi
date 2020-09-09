@@ -16,12 +16,12 @@ import useUploadFile from './../../common/useUploadFile'
 import {
   PapperIcon,
   FeedBackOptions,
-  Container,
   File,
   VerticalContainer,
   ButtonsContainer,
   SendButton,
   ChatContainer,
+  Label,
 } from './'
 
 const [colorRequestReview, colorRequestChanges, colorApprove, colorComment] = [
@@ -157,34 +157,42 @@ export default ({
     <ChatContainer>
       {book?.settings?.requireApprovalPreview ? (
         <FeedBackOptions>
-          <Radio
-            checked={checkedOption === RequestReview}
-            color={colorRequestReview}
-            label="Request Review"
-            name="action"
-            onChange={event => setCheckedOption(RequestReview)}
-          />
-          <Radio
-            checked={checkedOption === RequestChanges}
-            color={colorRequestChanges}
-            label="Request Changes"
-            name="action"
-            onChange={event => setCheckedOption(RequestChanges)}
-          />
-          <Radio
-            checked={checkedOption === Approve}
-            color={colorApprove}
-            label="Approve"
-            name="action"
-            onChange={event => setCheckedOption(Approve)}
-          />
-          <Radio
-            checked={checkedOption === Comment}
-            color={colorComment}
-            label="Comment"
-            name="action"
-            onChange={event => setCheckedOption(Comment)}
-          />
+          <Label color={colorRequestReview}>
+            <Radio
+              checked={checkedOption === RequestReview}
+              color={colorRequestReview}
+              name="action"
+              onChange={event => setCheckedOption(RequestReview)}
+            />
+            Request Review
+          </Label>
+          <Label color={colorRequestChanges}>
+            <Radio
+              checked={checkedOption === RequestChanges}
+              color={colorRequestChanges}
+              name="action"
+              onChange={event => setCheckedOption(RequestChanges)}
+            />
+            Request Changes
+          </Label>
+          <Label color={colorApprove}>
+            <Radio
+              checked={checkedOption === Approve}
+              color={colorApprove}
+              name="action"
+              onChange={event => setCheckedOption(Approve)}
+            />
+            Approve
+          </Label>
+          <Label color={colorComment}>
+            <Radio
+              checked={checkedOption === Comment}
+              color={colorComment}
+              name="action"
+              onChange={event => setCheckedOption(Comment)}
+            />
+            Comment
+          </Label>
         </FeedBackOptions>
       ) : null}
       <VerticalContainer fullWidth={!book.settings?.requireApprovalPreview}>

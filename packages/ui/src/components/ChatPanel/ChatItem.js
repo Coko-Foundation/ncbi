@@ -74,7 +74,7 @@ const FeedBackItem = (item, teams) => {
     teams,
     userId: user?.id,
   })
-  const userRole = !role ? currentUserRole.name : role
+  const userRole = !role ? currentUserRole.role : role
   const formatedDate = moment(created).format('DD-MM-YYYY | HH:mm')
   const formatedComment = formatComment(content)
   const author = capitalize(user?.username)

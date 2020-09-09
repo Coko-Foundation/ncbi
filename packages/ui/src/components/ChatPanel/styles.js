@@ -1,24 +1,21 @@
 import styled from 'styled-components'
 import { IconButton as uiIconButton, Icon } from '@pubsweet/ui'
-// import { MentionsInput, Mention } from 'react-mentions'
 import Modal from 'react-modal'
 import { th } from '@pubsweet/ui-toolkit'
-import { Button } from '../../components'
-
-// const [colorRequestReview, colorRequestChanges, colorApprove, colorComment] = [
-//   '#3685e2',
-//   '#d75d04',
-//   '#0f860f',
-//   '#686868',
-// ]
+import { Button, ModalBody as uiModalBody } from '../../components'
 
 export const Root = styled.div`
-  font-family: ${th('fontInterface')};
+  font-family: ${th('fontReading')};
 `
 export const PapperIcon = styled(Icon)`
   margin: 8px;
   background: #eee;
   color: #686868;
+`
+export const ModalBody = styled(uiModalBody)`
+  margin-bottom: 0 !important;
+  max-height: calc(100vh - 208px);
+  font-family: ${th('fontReading')};
 `
 
 export const IconButton = styled(uiIconButton)`
@@ -36,7 +33,7 @@ export const StyledModal = styled(Modal)`
   position: fixed;
   top: 178px;
   right: 0 !important;
-  bottom: 50px !important;
+  bottom: 0px !important;
   min-width: 30%;
 `
 export const FeedBack = styled.div`
@@ -44,7 +41,7 @@ export const FeedBack = styled.div`
   flex-direction: column;
   margin-bottom: ${th('gridUnit')};
   color: #686868;
-  font-family: ${th('fontInterface')};
+  font-family: ${th('fontReading')};
   font-size: ${th('fontSizeBase')};
   line-height: 24px;
 `
@@ -53,7 +50,7 @@ export const FeedBackOptions = styled.div`
   flex-direction: column;
   margin-bottom: ${th('gridUnit')};
   color: #686868;
-  font-family: ${th('fontInterface')};
+  font-family: ${th('fontReading')};
   font-size: ${th('fontSizeBase')};
   line-height: 24px;
   margin-top: 8px;
@@ -63,6 +60,7 @@ export const ChatContainer = styled.div`
   display: flex;
   justify-content: space-between;
   width: 100%;
+  margin-bottom: 8px;
 `
 
 export const Container = styled.div`
@@ -70,9 +68,14 @@ export const Container = styled.div`
   justify-content: space-between;
   width: 100%;
 `
+export const ContainerRight = styled.div`
+  display: flex;
+  justify-content: end;
+  width: 100%;
+`
 
 export const Author = styled.div`
-  font-weight: 500;
+  font-weight: 700;
   width: 50%;
 `
 export const Date = styled.div`
@@ -90,6 +93,11 @@ export const File = styled.div`
   text-decoration: underline;
   display: flex;
 `
+export const Label = styled.label`
+  display: flex;
+  color: ${props => props.color};
+  cursor: pointer;
+`
 
 export const Action = styled.div`
   width: 100%;
@@ -98,6 +106,7 @@ export const Action = styled.div`
   line-height: 0.1em;
   margin: 10px 0 20px;
   span {
+    font-weight: 600;
     background: #fff !important;
     padding: 0 10px;
     color: #686868;
@@ -132,6 +141,7 @@ export const VerticalContainer = styled.div`
     max-width: 500px;
     overflow: auto !important;
     padding-bottom: 40px !important;
+    border-radius: 5px;
   }
   .mentions--multiLine .mentions__input {
     border: 1px solid silver;

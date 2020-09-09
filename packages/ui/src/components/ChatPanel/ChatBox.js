@@ -6,11 +6,19 @@ import _ from 'lodash'
 import Modal from 'react-modal'
 import {
   Modal as CreateModal,
-  ModalBody,
+  // ModalBody,
   Spinner,
   NextPageButton,
 } from '../../components'
-import { Root, StyledModal, IconButton, ChatInput, ChatItem } from './'
+import {
+  Root,
+  StyledModal,
+  ModalBody,
+  IconButton,
+  ChatInput,
+  ChatItem,
+  ContainerRight,
+} from './'
 
 Modal.setAppElement('#root')
 
@@ -165,6 +173,23 @@ export default ({
                 />
               </>
             )}
+            <ContainerRight>
+              <IconButton
+                background="transparent"
+                color="#0B65CB"
+                dataTestId="show-feedback"
+                icon={modalIsOpen ? 'arrow-down' : 'arrow-up'}
+                iconPosition="end"
+                onClick={e => {
+                  setIsOpen(!modalIsOpen)
+                }}
+                outline
+                primary
+                size="small"
+              >
+                {modalIsOpen ? 'Hide feedback' : 'Show feedback'}
+              </IconButton>
+            </ContainerRight>
           </ModalBody>
         </CreateModal>
       </StyledModal>

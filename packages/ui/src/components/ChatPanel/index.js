@@ -15,6 +15,9 @@ export {
   ButtonsContainer,
   SendButton,
   ChatContainer,
+  ContainerRight,
+  ModalBody,
+  Label,
 } from './styles'
 
 export { default as ChatInput } from './ChatInput'
