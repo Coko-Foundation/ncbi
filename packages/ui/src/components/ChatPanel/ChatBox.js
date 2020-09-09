@@ -55,7 +55,6 @@ export default ({
     const { scrollHeight, clientHeight } = main
     main.scrollTop = scrollHeight - clientHeight
   }
-
   const firstMessage = data?.messages?.edges[0]
 
   const fetchMoreOptions = {
