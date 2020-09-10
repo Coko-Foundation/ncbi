@@ -37,7 +37,7 @@ class WordPackage {
       domain: this.domain,
       job_id: this.job_id,
       notification_recipients: this.recipients,
-      package: `${name}.input.zip`,
+      package: `${name}.zip`,
       target_server: 'dev',
       timeout: this.timeout,
       user_name: this.user_name,
