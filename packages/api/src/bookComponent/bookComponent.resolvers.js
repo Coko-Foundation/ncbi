@@ -27,8 +27,6 @@ const { model: Division } = require('ncbi-data-model/src/division')
 const BookComponentFile = require('ncbi-data-model/src/bookComponentFile/bookComponentFile')
 const File = require('ncbi-data-model/src/file/file')
 
-const KafkaRest = require('kafka-rest')
-
 const { ON_UPLOAD_PROGRESS } = asyncIterators
 
 const getBookComponents = async (_, { bookId }, ctx) => {
@@ -242,33 +240,6 @@ const uploadConvertFiles = async (_, { files, id: bookId }, context) => {
 
   WordPackage.sendforConversion(
     dbModels.map(async ({ source: { model: sourceFile } }) => sourceFile),
-  )
-
-  const kafka = new KafkaRest({
-    url: 'https://test.ncbi.nlm.nih.gov/books/kafka/',
-  })
-
-  kafka.consumer('my-consumer-group').join(
-    {
-      'auto.commit.enable': 'true',
-      format: 'avro',
-    },
-    (err, consumerInstance) => {
-      console.log(err)
-      const stream = consumerInstance.subscribe(
-        'convert_word_book_chapter_receipt',
-      )
-      stream.on('data', msgs => {
-        for (let i = 0; i < msgs.length; i++)
-          console.log(
-            `Got a message: key=${msgs[i].key} value=${msgs[i].value} partition=${msgs[i].partition}`,
-          )
-      })
-      stream.on('error', error => {
-        console.log(`Something broke: ${error}`)
-      })
-      // consumer_instance is a ConsumerInstance object
-    },
   )
 }
 
