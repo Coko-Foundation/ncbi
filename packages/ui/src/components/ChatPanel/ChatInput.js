@@ -280,7 +280,7 @@ export default ({
 
             <File>
               {fileVersion?.name && (
-                <>
+                <div>
                   {fileVersion.name}
                   <Icon
                     color="red"
@@ -295,7 +295,7 @@ export default ({
                   >
                     x
                   </Icon>
-                </>
+                </div>
               )}
             </File>
             <SendButton

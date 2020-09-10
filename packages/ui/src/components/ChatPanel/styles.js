@@ -106,6 +106,7 @@ export const File = styled.div`
   width: 100%;
   text-decoration: underline;
   display: flex;
+  color: #686868;
 `
 export const Label = styled.label`
   display: flex;
