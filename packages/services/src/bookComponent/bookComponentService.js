@@ -97,6 +97,7 @@ class BookComponentService {
     this.baseModel.parentId = null
     this.baseModel.bookComponentVersionId = uuid.v4()
     await this.save(trx)
+
     const clonedComponent = new BookComponent(
       Object.assign(omit(this.model, ['id']), {
         bookComponentVersionId,
@@ -113,7 +114,7 @@ class BookComponentService {
 
     await Channel.query().upsertGraphAndFetch(
       {
-        bookComponentId: bookComponentVersionId,
+        bookComponentVersionId: this.baseModel.bookComponentVersionId,
         members: [{ user: { id: userId } }],
         topic: 'feedback-channel',
       },
@@ -162,7 +163,7 @@ class BookComponentService {
 
     await Channel.query().upsertGraphAndFetch(
       {
-        bookComponentId: createdBookComponent.bookComponentVersionId,
+        bookComponentVersionId: createdBookComponent.bookComponentVersionId,
         members: [{ user: { id: userId } }],
         topic: 'feedback-channel',
       },

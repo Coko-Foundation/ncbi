@@ -1,5 +1,7 @@
 /* eslint-disable no-plusplus */
 /* eslint-disable no-bitwise */
+const Model = require('./listeners')
+
 class Observable {
   constructor() {
     this.observers = []
@@ -19,7 +21,8 @@ class Observable {
 
   notifyObservers(message) {
     for (let i = this.observers.length - 1; i >= 0; i--) {
-      this.observers[i](message)
+      const listener = new Model[this.observers[i]]()
+      listener.handle(message)
     }
   }
 }

@@ -121,6 +121,9 @@ extend type Mutation {
   publishBookComponents(
     bookComponent: [BookComponentPublishInput]
   ): [PublishedBookComponent]
+  readyToPublishComponents(
+    bookComponents: [UpdateBookComponentInput]
+  ): [BookComponent!]
   createNewPublishedVersion(id: ID!): BookComponent!
   renameSupplementaryFile(id: ID!, name: String!): String
 }

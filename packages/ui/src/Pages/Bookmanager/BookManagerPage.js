@@ -122,8 +122,9 @@ const BookManagerPage = ({
   const [updateBookComponentOrder] = useMutation(
     query.UPDATE_BOOK_COMPONENT_ORDER,
   )
-  const [updateBookComponents] = useMutation(query.UPDATE_BOOK_COMPONENTS)
-
+  const [readyToPublishComponents] = useMutation(
+    query.BOOK_COMPONENT_READY_TO_PUBLISH,
+  )
   const Publish =
     selectedRows.length > 0
       ? selectedRows.every(x => x.status === 'pre-published')
@@ -378,7 +379,7 @@ const BookManagerPage = ({
             disabled={!readyToPublish}
             icon="check"
             onClick={() => {
-              updateBookComponents({
+              readyToPublishComponents({
                 variables: {
                   bookComponents: selectedRows.map(selected => ({
                     id: selected.id,

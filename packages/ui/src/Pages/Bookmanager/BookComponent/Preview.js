@@ -28,8 +28,8 @@ const IconButton = styled(uiIconButton)`
 
 const Preview = ({ book, values }) => {
   location.hash = 'preview'
-  const [updateBookComponent, { error }] = useMutation(
-    query.UPDATE_BOOK_COMPONENT,
+  const [readyToPublishComponents, { error }] = useMutation(
+    query.BOOK_COMPONENT_READY_TO_PUBLISH,
   )
   const [previewLink, setLink] = useState(null)
 
@@ -105,8 +105,8 @@ const Preview = ({ book, values }) => {
             data-test-id="save-book-component-metadata"
             disabled={values?.status === 'published'}
             onClick={() => {
-              updateBookComponent({
-                update: (store, { data: { updateBookComponent } }) => {
+              readyToPublishComponents({
+                update: (store, { data: { readyToPublishComponents } }) => {
                   const data = store.readQuery({
                     query: query.GET_BOOK_COMPONENT,
                     variables: { id: values.bookComponentVersionId },
@@ -114,7 +114,7 @@ const Preview = ({ book, values }) => {
                   const updatedData = Object.assign(
                     {},
                     data.getBookComponent,
-                    updateBookComponent,
+                    readyToPublishComponents[0],
                   )
 
                   // Write our data back to the cache.
@@ -125,8 +125,12 @@ const Preview = ({ book, values }) => {
                   })
                 },
                 variables: {
-                  id: values.id,
-                  input: { status: 'pre-published' },
+                  bookComponents: [
+                    {
+                      id: values.id,
+                      status: 'pre-published',
+                    },
+                  ],
                 },
               })
             }}

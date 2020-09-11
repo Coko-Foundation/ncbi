@@ -454,11 +454,31 @@ const publishBookComponents = async (_, { bookComponent }, ctx) => {
   })
 }
 
+const readyToPublishComponents = async (_, { bookComponents }, ctx) => {
+  const allBookComponentServices = await Promise.all(
+    bookComponents.map(
+      async bc =>
+        await BookComponent.query()
+          .patchAndFetchById(bc.id, {
+            status: 'pre-published',
+          })
+          .returning('*'),
+    ),
+  )
+
+  ctx.connectors.Events.model.notify('readyToPublish', {
+    user: ctx.user,
+    data: allBookComponentServices,
+  })
+
+  return allBookComponentServices
+}
+
 module.exports = {
   BookComponent: {
     async channels(bookComponent, _, ctx) {
       return await Channel.query().where({
-        bookComponentId: bookComponent.bookComponentVersionId,
+        bookComponentVersionId: bookComponent.bookComponentVersionId,
       })
     },
     async divisionId(bookComponent, _, ctx) {
@@ -523,6 +543,7 @@ module.exports = {
     createNewPublishedVersion,
     deleteSupplementaryFile,
     publishBookComponents,
+    readyToPublishComponents,
     renameSupplementaryFile,
     updateBookComponent,
     updateBookComponentOrder,

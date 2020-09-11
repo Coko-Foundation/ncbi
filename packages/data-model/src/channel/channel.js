@@ -44,7 +44,7 @@ class Channel extends BaseModel {
         relation: BaseModel.BelongsToOneRelation,
         modelClass: BookComponent,
         join: {
-          from: 'channels.bookComponentId',
+          from: 'channels.bookComponentVersionId',
           to: 'bookComponent.id',
         },
       },
@@ -69,7 +69,7 @@ class Channel extends BaseModel {
       properties: {
         topic: { type: 'string' },
         teamId: { type: ['string', 'null'], format: 'uuid' },
-        bookComponentId: { type: ['string', 'null'], format: 'uuid' },
+        bookComponentVersionId: { type: ['string', 'null'], format: 'uuid' },
       },
     }
   }
