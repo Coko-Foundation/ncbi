@@ -443,6 +443,11 @@ const publishBookComponents = async (_, { bookComponent }, ctx) => {
     ),
   )
 
+  ctx.connectors.Events.model.notify('published', {
+    data: publishedVersions.map(publish => publish.updatedBookComponent),
+    user: ctx.user,
+  })
+
   return publishedVersions.map(async publish => {
     const bc = await publish.updatedBookComponent
       .getBookComponentVersions()
@@ -467,8 +472,8 @@ const readyToPublishComponents = async (_, { bookComponents }, ctx) => {
   )
 
   ctx.connectors.Events.model.notify('readyToPublish', {
-    user: ctx.user,
     data: allBookComponentServices,
+    user: ctx.user,
   })
 
   return allBookComponentServices

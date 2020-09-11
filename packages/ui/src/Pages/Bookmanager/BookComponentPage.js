@@ -116,6 +116,21 @@ const StatusView = ({ bookComponent, book }) => {
       statusName = 'Published'
       break
     }
+    case 'requestChanges': {
+      color = 'orange'
+      statusName = 'Request Changes'
+      break
+    }
+    case 'requestReview': {
+      color = 'blue'
+      statusName = 'Request Review'
+      break
+    }
+    case 'approve': {
+      color = 'green'
+      statusName = 'Approve'
+      break
+    }
     default: {
       color = 'black'
       statusName = ''

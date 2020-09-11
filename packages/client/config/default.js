@@ -77,7 +77,10 @@ module.exports = {
       cfg => `${cfg['pubsweet-server'].host}:${cfg['pubsweet-server'].port}`,
     ),
     enableExperimentalGraphql: true,
-    events: [{ readyToPublish: ['CreateBotComment'] }],
+    events: [
+      { readyToPublish: ['CreateBotComment'] },
+      { published: ['CreateBotComment'] },
+    ],
     // logger,
     pool: { idleTimeoutMillis: 1000, max: 10, min: 0 },
     tokenExpiresIn: '360 days',
