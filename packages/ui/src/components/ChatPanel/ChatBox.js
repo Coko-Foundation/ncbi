@@ -104,6 +104,7 @@ export default ({
       },
       variables: { channelId },
     })
+
   useEffect(() => {
     if (modalIsOpen) {
       scrollToBottom()
@@ -114,13 +115,7 @@ export default ({
   }, [modalIsOpen])
 
   useEffect(() => {
-    const unsubscribeToNewMessages = subscribeToNewMessages(
-      subscribeToMore,
-      CHANNEL_ID,
-    )
-    return () => {
-      unsubscribeToNewMessages()
-    }
+    subscribeToNewMessages(subscribeToMore, CHANNEL_ID)
   })
 
   return (
