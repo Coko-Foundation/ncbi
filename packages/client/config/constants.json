@@ -62,7 +62,10 @@
     "status": {
       "preview": "Previewing",
       "pre-published": "Ready to publish",
-      "published": "Published"
+      "published": "Published",
+      "requestReview": "Request Review",
+      "requestChanges": "Request Changes",
+      "approve": "Approve"
     }
   },
   "book": {

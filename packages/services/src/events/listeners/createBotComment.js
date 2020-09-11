@@ -1,3 +1,4 @@
+/* eslint-disable no-param-reassign */
 /* eslint-disable no-return-await */
 /* eslint-disable class-methods-use-this */
 const {
@@ -21,11 +22,20 @@ class CreateBotComment {
       data.map(bc => bc.bookComponentVersionId),
     )
 
+    const bookComponents = data.map(bc => {
+      bc.channels = channels.find(
+        ch =>
+          ch.bookComponentVersionId === bc.bookComponentVersionId &&
+          ch.topic === 'feedback-channel',
+      )
+      return bc
+    })
+
     await Promise.all(
-      channels.map(async channel => {
+      bookComponents.map(async bc => {
         const savedMessage = await new Message({
-          channelId: channel.id,
-          content: 'bookComponent is ready for publish',
+          channelId: bc.channels.id,
+          content: bc.status === 'published' ? 'Published' : 'Ready to publish',
           files: [],
           type: 'bot',
           userId: user,
@@ -35,7 +45,7 @@ class CreateBotComment {
           .findById(savedMessage.id)
           .eager('user')
 
-        pubsub.publish(`${MESSAGE_CREATED}.${channel.id}`, message.id)
+        pubsub.publish(`${MESSAGE_CREATED}.${bc.channels.id}`, message.id)
 
         return savedMessage
       }),
