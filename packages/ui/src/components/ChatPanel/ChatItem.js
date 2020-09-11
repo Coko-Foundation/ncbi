@@ -159,29 +159,38 @@ const FeedBackItem = (item, teams) => {
         </FeedBack>
       )
       break
-    case 'previewDate':
-      return (
-        <FeedBack>
-          <Action>
-            <span>
-              {content} Preview generated {formatedDate}
-            </span>
-          </Action>
-        </FeedBack>
-      )
-    case 'readyToPublish':
+    // case 'previewDate':
+    //   return (
+    //     <FeedBack>
+    //       <Action>
+    //         <span>
+    //           {content} Preview generated {formatedDate}
+    //         </span>
+    //       </Action>
+    //     </FeedBack>
+    //   )
+    case 'bot':
       return (
         <Action>
-          <span>Ready to publish {formatedDate}</span>
+          <span>
+            {content} {formatedDate}
+          </span>
         </Action>
       )
       break
-    case 'published':
-      return (
-        <Action>
-          <span>Published {formatedDate}</span>
-        </Action>
-      )
+    // case 'readyToPublish':
+    //   return (
+    //     <Action>
+    //       <span>Ready to publish {formatedDate}</span>
+    //     </Action>
+    //   )
+    //   break
+    // case 'published':
+    //   return (
+    //     <Action>
+    //       <span>Published {formatedDate}</span>
+    //     </Action>
+    //   )
     case 'date':
       return (
         <Action>
