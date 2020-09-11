@@ -21,7 +21,9 @@ kafka.consumer('my-consumer-group-2').join(
   },
   (err, consumerInstance) => {
     console.log(err)
-    const stream = consumerInstance.subscribe('test')
+    const stream = consumerInstance.subscribe(
+      'convert_word_book_chapter_receipt',
+    )
     stream.on('data', msgs => {
       console.log(msgs)
       for (let i = 0; i < msgs.length; i++) {
