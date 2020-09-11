@@ -13,6 +13,7 @@ export default ({ book, bookComponents, setBookComponentStatus, ...props }) => {
       bookComponents={bookComponents}
       CHANNEL_ID={CHANNEL_ID}
       currentUser={currentUser}
+      GET_BOOK_COMPONENT={query.GET_BOOK_COMPONENT}
       messagesQuery={query.FEEDBACK_PANEL_MESSAGES}
       messagesSubscription={query.MESSAGES_SUBSCRIPTION}
       newMessage={query.NEW_MESSAGE}

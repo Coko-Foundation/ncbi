@@ -30,6 +30,7 @@ export default ({
   messagesQuery,
   newMessage,
   messagesSubscription,
+  GET_BOOK_COMPONENT,
   CHANNEL_ID,
   currentUser,
   ...props
@@ -170,6 +171,7 @@ export default ({
                   book={book}
                   bookComponents={bookComponents}
                   currentUser={currentUser}
+                  GET_BOOK_COMPONENT={GET_BOOK_COMPONENT}
                   newMessageQuery={newMessage}
                   props={props}
                   setBookComponentStatus={setBookComponentStatus}

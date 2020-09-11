@@ -4,14 +4,11 @@
 /* eslint-disable no-unused-expressions */
 import React, { useState } from 'react'
 import { useMutation } from '@apollo/react-hooks'
-// import styled from 'styled-components'
-// import Modal from 'react-modal'
+import { getOperationName } from 'apollo-utilities'
 import { Icon, Radio, ErrorText } from '@pubsweet/ui'
 import { MentionsInput, Mention } from 'react-mentions'
-// import { th } from '@pubsweet/ui-toolkit'
 import moment from 'moment'
 import _ from 'lodash'
-// import { Modal as CreateModal, ModalBody, Button } from '../../components'
 import useUploadFile from './../../common/useUploadFile'
 import {
   PapperIcon,
@@ -60,6 +57,7 @@ export default ({
   setBookComponentStatus,
   newMessageQuery,
   currentUser,
+  GET_BOOK_COMPONENT,
   ...props
 }) => {
   const [RequestReview, RequestChanges, Approve, Comment] = [
@@ -69,17 +67,18 @@ export default ({
     'comment',
   ]
   const CHANNEL_ID = bookComponents && bookComponents[0].channels[0].id
+  const bookCompTeams = (bookComponents && bookComponents[0].teams) || []
   const currentUserRole = getUserRole({
-    teams: bookComponents && bookComponents[0].teams,
+    teams: bookCompTeams,
     userId: currentUser?.id,
   })
   const [commentInput, setCommentInput] = useState('')
   // TODO add editors of the book
-  const rolesList = bookComponents[0].teams.map(item => ({
+  const rolesList = bookCompTeams.map(item => ({
     id: item.id,
     display: item.name,
   }))
-  const usersList = getUsersList(bookComponents[0].teams)
+  const usersList = getUsersList(bookCompTeams)
 
   const [checkedOption, setCheckedOption] = useState(Comment)
   const [, setmentionData] = useState()
@@ -145,6 +144,7 @@ export default ({
       : null
 
     newMessage({
+      refetchQueries: [getOperationName(GET_BOOK_COMPONENT)],
       variables: {
         channelId: CHANNEL_ID,
         content: commentInput,
