@@ -45,6 +45,7 @@ const Button = css`
 const IconButton = css`
   svg {
     max-width: 20px;
+    min-width: 15px;
   }
   ${cokoTheme.cssOverrides.ui.Button};
 `

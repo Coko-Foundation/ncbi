@@ -32,6 +32,7 @@ export const FeedBackItemsContainer = styled.div`
 export const IconButton = styled(uiIconButton)`
   svg {
     max-width: 20px;
+    min-width: 15px;
   }
 `
 

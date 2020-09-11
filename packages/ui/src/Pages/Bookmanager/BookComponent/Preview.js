@@ -23,6 +23,7 @@ const Button = styled(uiButton)`
 const IconButton = styled(uiIconButton)`
   svg {
     max-width: 20px;
+    min-width: 15px;
   }
 `
 
