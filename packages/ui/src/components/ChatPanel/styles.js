@@ -85,7 +85,10 @@ export const Container = styled.div`
 export const ContainerRight = styled.div`
   display: flex;
   justify-content: end;
-  width: 100%;
+  margin-top: 5px;
+  margin-bottom: -8px;
+  max-width: 100%;
+  padding-right: 25px;
 `
 
 export const Author = styled.div`
