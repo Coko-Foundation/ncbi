@@ -129,7 +129,7 @@ export default ({
         background="transparent"
         color="#0B65CB"
         dataTestId="show-feedback"
-        icon={modalIsOpen ? 'arrow-down' : 'arrow-up'}
+        icon={modalIsOpen ? 'chevron-down' : 'chevron-up'}
         iconPosition="end"
         onClick={e => {
           setIsOpen(!modalIsOpen)
@@ -181,16 +181,12 @@ export default ({
                 />
               </FeedBackItemsContainer>
             )}
-            <ContainerRight
-              style={{
-                marginBottom: '-8px',
-              }}
-            >
+            <ContainerRight>
               <IconButton
                 background="transparent"
                 color="#0B65CB"
                 dataTestId="show-feedback"
-                icon={modalIsOpen ? 'arrow-down' : 'arrow-up'}
+                icon={modalIsOpen ? 'chevron-down' : 'chevron-up'}
                 iconPosition="end"
                 onClick={e => {
                   setIsOpen(!modalIsOpen)
