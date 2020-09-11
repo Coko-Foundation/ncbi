@@ -1,3 +1,4 @@
+/* eslint-disable object-shorthand */
 /* eslint-disable no-unused-vars */
 /* eslint-disable sort-keys */
 /* eslint-disable react/prop-types */
@@ -28,58 +29,23 @@ const [colorRequestReview, colorRequestChanges, colorApprove, colorComment] = [
   '#0f860f',
   '#686868',
 ]
-const getUserRole = ({ userId, teams }) => {
-  let userRole = {}
-  _.forEach(teams, item => {
-    _.forEach(item.members, i => {
-      i.user.id === userId
-        ? (userRole = _.pick(item, ['name', 'role', 'id']))
-        : null
-    })
-  })
-  return userRole
-}
-const getUsersList = teams => {
-  let usersList = []
-  _.forEach(teams, item => {
-    usersList.push(...item.members)
-  })
-  usersList = usersList.map(item => ({
-    id: item.user.id,
-    display: item.user.username,
-  }))
-  return _.uniqBy(usersList, 'id')
-}
+
+const [RequestReview, RequestChanges, Approve, Comment] = [
+  'requestReview',
+  'requestChanges',
+  'approve',
+  'comment',
+]
 
 export default ({
-  book,
-  bookComponents,
-  setBookComponentStatus,
-  newMessageQuery,
-  currentUser,
-  GET_BOOK_COMPONENT,
+  channelId,
+  newComment,
+  refetchQueries,
+  showChatOptions,
+  users,
   ...props
 }) => {
-  const [RequestReview, RequestChanges, Approve, Comment] = [
-    'requestReview',
-    'requestChanges',
-    'approve',
-    'comment',
-  ]
-  const CHANNEL_ID = bookComponents && bookComponents[0].channels[0].id
-  const bookCompTeams = (bookComponents && bookComponents[0].teams) || []
-  const currentUserRole = getUserRole({
-    teams: bookCompTeams,
-    userId: currentUser?.id,
-  })
   const [commentInput, setCommentInput] = useState('')
-  // TODO add editors of the book
-  const rolesList = bookCompTeams.map(item => ({
-    id: item.id,
-    display: item.name,
-  }))
-  const usersList = getUsersList(bookCompTeams)
-
   const [checkedOption, setCheckedOption] = useState(Comment)
   const [, setmentionData] = useState()
 
@@ -90,7 +56,7 @@ export default ({
     fileList: [fileVersion],
   } = useUploadFile()
 
-  const [newMessage, { loading, error }] = useMutation(newMessageQuery)
+  const [newMessage, { loading, error }] = useMutation(newComment)
 
   const scrollToBottom = () => {
     const main = document.getElementById('messages')
@@ -107,10 +73,9 @@ export default ({
   }
 
   const OPTIONS = {
-    '@': [...usersList, ...rolesList],
+    '@': [...users.usersList, ...users.rolesList],
   }
 
-  const [feedBack, setFeedBack] = useState([])
   // use ref for last element in the chat to make it scrollable to the end
   const [inputRef, setInputRef] = React.useState(null)
   const [emptyComment, setEmptyComment] = React.useState()
@@ -120,16 +85,7 @@ export default ({
       setEmptyComment('Please write a comment')
       return
     }
-    const obj = {
-      type: checkedOption,
-      user: { username: currentUser.username, id: currentUser.id },
-      role: currentUserRole?.name,
-      content: commentInput,
-      files: fileVersion ? [fileVersion] : null,
-      created: moment().format(),
-    }
-    feedBack.push(obj)
-    setFeedBack([...feedBack])
+
     setCommentInput('')
     setmentionData({ newValue: null, newPlainTextValue: null, mentions: null })
     setCheckedOption(Comment)
@@ -144,9 +100,11 @@ export default ({
       : null
 
     newMessage({
-      refetchQueries: [getOperationName(GET_BOOK_COMPONENT)],
+      refetchQueries: refetchQueries.map(queryName =>
+        getOperationName(queryName),
+      ),
       variables: {
-        channelId: CHANNEL_ID,
+        channelId: channelId,
         content: commentInput,
         files: fileVersion && [
           Object.assign({
@@ -179,7 +137,7 @@ export default ({
       {error ? 'An error happended during sending your message' : ''}
       {emptyComment ? <ErrorText>{emptyComment}</ErrorText> : ''}
       <ChatContainer>
-        {book?.settings?.requireApprovalPreview ? (
+        {showChatOptions ? (
           <FeedBackOptions>
             <Label color={colorRequestReview}>
               <Radio
@@ -219,7 +177,7 @@ export default ({
             </Label>
           </FeedBackOptions>
         ) : null}
-        <VerticalContainer fullWidth={!book.settings?.requireApprovalPreview}>
+        <VerticalContainer fullWidth={!showChatOptions}>
           <span />
           <MentionsInput
             className="mentions"
@@ -308,7 +266,7 @@ export default ({
             >
               Send
             </SendButton>
-          </ButtonsContainer>{' '}
+          </ButtonsContainer>
         </VerticalContainer>
       </ChatContainer>
     </>

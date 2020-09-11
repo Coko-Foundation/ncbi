@@ -1,23 +1,108 @@
+/* eslint-disable sort-keys */
 /* eslint-disable react/prop-types */
 import React, { useContext } from 'react'
+import _ from 'lodash'
 import { ChatBox } from '../../../components'
 import query from '../graphql'
 import CurrentUserContext from '../../../../../client/app/userContext'
 
-export default ({ book, bookComponents, setBookComponentStatus, ...props }) => {
-  const CHANNEL_ID = bookComponents && bookComponents[0].channels[0].id
+const getBookComponentUsers = teams => {
+  let usersList = []
+  _.forEach(teams, item => {
+    usersList.push(
+      ...item.members.map(itm => ({
+        ...itm,
+        role: teams[0].role,
+        roleId: teams[0].id,
+        roleName: teams[0].name,
+      })),
+    )
+  })
+
+  usersList = usersList.map(item => {
+    const displayName =
+      item.user.givenName || item.user.surname
+        ? `${item.user.givenName || ''} ${item.user.surname || ''}`
+        : item.user.username
+
+    return {
+      display: displayName,
+      id: item.user.id,
+      role: item.role,
+      roleId: item.roleId,
+      roleName: item.roleName,
+    }
+  })
+  return _.uniqBy(usersList, 'id')
+}
+const getAllUsers = (book, bookComponent) => {
+  const bookEditors = book && book?.teams?.find(item => item.role === 'editor')
+
+  const bookOrgAdmins =
+    book &&
+    book.organisation?.teams?.find(item => item.role === 'adminOrganisation')
+  const bookComponentUsers =
+    (bookComponent &&
+      bookComponent.teams &&
+      getBookComponentUsers(bookComponent.teams)) ||
+    []
+  const bookEditorUsers =
+    (bookEditors && getBookComponentUsers([bookEditors])) || []
+  const bookOrgAdminUsers =
+    (bookOrgAdmins && getBookComponentUsers([bookOrgAdmins])) || []
+  return _.uniqBy(
+    [...bookComponentUsers, ...bookEditorUsers, ...bookOrgAdminUsers],
+    'id',
+  )
+}
+const getAllRoles = (book, bookComponent) => {
+  const bookCompRoles =
+    (bookComponent.teams &&
+      bookComponent?.teams?.map(({ id, role, name }) => ({
+        display: `${name}s`,
+        id,
+        name,
+        role,
+      }))) ||
+    []
+  const bookEditor =
+    book?.teams
+      ?.filter(x => x.role === 'editor')
+      ?.map(({ id, role, name }) => ({
+        display: `${name}s`,
+        id,
+        name,
+        role,
+      })) || []
+  const orgAdmin =
+    book?.organisation?.teams
+      .filter(x => x.role === 'adminOrganisation')
+      ?.map(({ id, role, name }) => ({
+        display: `${name}s`,
+        id,
+        name,
+        role,
+      })) || []
+  return _.uniqBy([...bookCompRoles, ...bookEditor, ...orgAdmin], 'id')
+}
+
+export default ({ book, bookComponent, setBookComponentStatus, ...props }) => {
+  if (!(book && bookComponent)) return null
+
+  const CHANNEL_ID = bookComponent && bookComponent.channels[0].id
   const { currentUser } = useContext(CurrentUserContext)
+  const usersList = getAllUsers(book, bookComponent) || []
+  const rolesList = getAllRoles(book, bookComponent) || []
+  const userObj = { currentUser, usersList, rolesList }
   return (
     <ChatBox
-      book={book}
-      bookComponents={bookComponents}
-      CHANNEL_ID={CHANNEL_ID}
-      currentUser={currentUser}
-      GET_BOOK_COMPONENT={query.GET_BOOK_COMPONENT}
-      messagesQuery={query.FEEDBACK_PANEL_MESSAGES}
-      messagesSubscription={query.MESSAGES_SUBSCRIPTION}
-      newMessage={query.NEW_MESSAGE}
-      setBookComponentStatus={setBookComponentStatus}
+      channelId={CHANNEL_ID}
+      commentsList={query.FEEDBACK_PANEL_MESSAGES}
+      commentSubscription={query.MESSAGES_SUBSCRIPTION}
+      newComment={query.NEW_MESSAGE}
+      refetchQueries={[query.GET_BOOK_COMPONENT]}
+      showChatOptions={book?.settings?.requireApprovalPreview}
+      users={userObj}
     />
   )
 }

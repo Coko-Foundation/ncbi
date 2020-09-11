@@ -93,6 +93,8 @@ const bookComponent = `
       id
       user {
         username
+        givenName
+        surname
         id
         status
       }
@@ -149,6 +151,8 @@ const GET_BOOK_USERS = gql`
             id
             user {
               username
+              givenName
+              surname
               id
               status
             }
@@ -219,6 +223,8 @@ const GET_BOOK_USERS = gql`
           id
           user {
             username
+            givenName
+            surname
             id
             status
           }

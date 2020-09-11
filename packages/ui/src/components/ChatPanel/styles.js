@@ -85,6 +85,7 @@ export const Container = styled.div`
 `
 export const ContainerRight = styled.div`
   display: flex;
+  flex-direction: row-reverse;
   justify-content: end;
   margin-top: 5px;
   margin-bottom: -8px;

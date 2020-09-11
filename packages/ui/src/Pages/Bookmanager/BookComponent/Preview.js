@@ -143,7 +143,7 @@ const Preview = ({ book, values }) => {
 
           <FeedBack
             book={book}
-            bookComponents={values ? [values] : []}
+            bookComponent={values}
             data-test-id="book-component-feedback"
             primary
           />,

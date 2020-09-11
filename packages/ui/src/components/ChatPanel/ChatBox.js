@@ -1,15 +1,12 @@
+/* eslint-disable spaced-comment */
+/* eslint-disable object-shorthand */
 /* eslint-disable no-unused-expressions */
 /* eslint-disable react/prop-types */
 import React, { useState, useEffect } from 'react'
 import { useQuery } from '@apollo/react-hooks'
 import _ from 'lodash'
 import Modal from 'react-modal'
-import {
-  Modal as CreateModal,
-  // ModalBody,
-  Spinner,
-  NextPageButton,
-} from '../../components'
+import { Modal as CreateModal, Spinner, NextPageButton } from '../../components'
 import {
   Root,
   StyledModal,
@@ -24,27 +21,22 @@ import {
 Modal.setAppElement('#root')
 
 export default ({
-  book,
-  bookComponents,
-  setBookComponentStatus,
-  messagesQuery,
-  newMessage,
-  messagesSubscription,
-  GET_BOOK_COMPONENT,
-  CHANNEL_ID,
-  currentUser,
-  ...props
+  channelId,
+  commentsList,
+  commentSubscription,
+  newComment,
+  refetchQueries,
+  showChatOptions,
+  users,
 }) => {
   const [modalIsOpen, setIsOpen] = useState(false)
-  // eslint-disable-next-line no-unused-vars
-  const { loading, error, data, subscribeToMore, fetchMore } = useQuery(
-    messagesQuery,
-    {
-      variables: {
-        channelId: CHANNEL_ID,
-      },
+  const { loading, data, subscribeToMore, fetchMore } = useQuery(commentsList, {
+    variables: {
+      channelId,
     },
-  )
+  })
+
+  //#region add group messages by days
   const groupedArray = _.map(
     _.groupBy(data?.messages?.edges, props1 => props1.created.substring(0, 10)),
   )
@@ -56,6 +48,7 @@ export default ({
     item.unshift(newItemDate)
   })
   const finalChatArray = [...new Set([].concat(...groupedArray))]
+  //#endregion
 
   const scrollToBottom = () => {
     const main = document.getElementById('messages')
@@ -66,7 +59,6 @@ export default ({
     main.scrollTop = scrollHeight - clientHeight
   }
   const firstMessage = data?.messages?.edges[0]
-
   const fetchMoreOptions = {
     updateQuery: (prev, { fetchMoreResult }) => {
       if (!fetchMoreResult) return prev
@@ -80,14 +72,14 @@ export default ({
     },
     variables: {
       before: firstMessage && firstMessage.id,
-      channelId: CHANNEL_ID,
+      channelId: channelId,
     },
   }
 
   // eslint-disable-next-line no-shadow
   const subscribeToNewMessages = (subscribeToMore, channelId) =>
     subscribeToMore({
-      document: messagesSubscription,
+      document: commentSubscription,
       updateQuery: (prev, { subscriptionData }) => {
         if (!subscriptionData.data) return prev
         const { messageCreated } = subscriptionData.data
@@ -103,7 +95,7 @@ export default ({
           },
         })
       },
-      variables: { channelId },
+      variables: { channelId: channelId },
     })
 
   useEffect(() => {
@@ -116,7 +108,7 @@ export default ({
   }, [modalIsOpen])
 
   useEffect(() => {
-    subscribeToNewMessages(subscribeToMore, CHANNEL_ID)
+    subscribeToNewMessages(subscribeToMore, channelId)
   })
 
   return (
@@ -159,22 +151,16 @@ export default ({
                 )}
                 {data?.messages && !data?.messages.edges.length && (
                   <center>
-                    <i>
-                      No discussion here yet. Start by typing a message below.
-                    </i>
+                    No discussion here yet. Start by typing a message below.
                   </center>
                 )}
-                {finalChatArray.map(item =>
-                  ChatItem(item, bookComponents && bookComponents[0].teams),
-                )}
+                {finalChatArray.map(item => ChatItem(item, users))}
                 <ChatInput
-                  book={book}
-                  bookComponents={bookComponents}
-                  currentUser={currentUser}
-                  GET_BOOK_COMPONENT={GET_BOOK_COMPONENT}
-                  newMessageQuery={newMessage}
-                  props={props}
-                  setBookComponentStatus={setBookComponentStatus}
+                  channelId={channelId}
+                  newComment={newComment}
+                  refetchQueries={refetchQueries}
+                  showChatOptions={showChatOptions}
+                  users={users}
                 />
               </FeedBackItemsContainer>
             )}

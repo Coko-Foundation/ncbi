@@ -4,7 +4,7 @@
 import React from 'react'
 import moment from 'moment'
 import { Icon } from '@pubsweet/ui'
-import _, { capitalize } from 'lodash'
+import { capitalize } from 'lodash'
 import { Container, FeedBack, Author, Date, Type, File, Action } from '.'
 // eslint-disable-next-line consistent-return
 const formatComment = comment => {
@@ -50,17 +50,7 @@ const formatComment = comment => {
     return output.replace(/\n\r?/g, '<br />')
   }
 }
-const getUserRole = ({ userId, teams }) => {
-  let userRole = {}
-  _.forEach(teams, item => {
-    _.forEach(item.members, i => {
-      i.user.id === userId
-        ? (userRole = _.pick(item, ['name', 'role', 'id']))
-        : null
-    })
-  })
-  return userRole
-}
+
 const [colorRequestReview, colorRequestChanges, colorApprove, colorComment] = [
   '#3685e2',
   '#d75d04',
@@ -68,13 +58,12 @@ const [colorRequestReview, colorRequestChanges, colorApprove, colorComment] = [
   '#686868',
 ]
 
-const FeedBackItem = (item, teams) => {
+const FeedBackItem = (item, users) => {
   const { type, user, role, content, files, created } = item
-  const currentUserRole = getUserRole({
-    teams,
-    userId: user?.id,
-  })
-  const userRole = !role ? currentUserRole.role : role
+
+  const foundRole =
+    users?.usersList?.find(u => u.id === user?.id)?.roleName || ''
+  const userRole = !role ? foundRole : role
   const formatedDate = moment(created).format('DD-MM-YYYY | HH:mm')
   const formatedComment = formatComment(content)
   const author = capitalize(user?.username)
@@ -159,16 +148,7 @@ const FeedBackItem = (item, teams) => {
         </FeedBack>
       )
       break
-    // case 'previewDate':
-    //   return (
-    //     <FeedBack>
-    //       <Action>
-    //         <span>
-    //           {content} Preview generated {formatedDate}
-    //         </span>
-    //       </Action>
-    //     </FeedBack>
-    //   )
+
     case 'bot':
       return (
         <Action>
@@ -178,19 +158,6 @@ const FeedBackItem = (item, teams) => {
         </Action>
       )
       break
-    // case 'readyToPublish':
-    //   return (
-    //     <Action>
-    //       <span>Ready to publish {formatedDate}</span>
-    //     </Action>
-    //   )
-    //   break
-    // case 'published':
-    //   return (
-    //     <Action>
-    //       <span>Published {formatedDate}</span>
-    //     </Action>
-    //   )
     case 'date':
       return (
         <Action>
