@@ -37,5 +37,8 @@
     "sanitize-html": "^1.27.0",
     "uuid": "^8.2.0",
     "file-type": "^14.6.2"
+  },
+  "scripts": {
+    "lint:js:fix": "npm run eslint . --ext .js,.jsx --fix"
   }
 }

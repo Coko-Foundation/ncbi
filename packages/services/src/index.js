@@ -14,6 +14,8 @@ const BookComponentService = require('./bookComponent/bookComponentService')
 const FileService = require('./file/fileService')
 const BookPart = require('./xmlBaseModel/bookPart')
 const XmlFactory = require('./xmlBaseModel/xmlFactory')
+const ParseMessage = require('./review/parseMessage')
+const ReviewService = require('./review/review')
 
 module.exports = {
   BookComponentService,
@@ -25,6 +27,8 @@ module.exports = {
   NcbiConnectionFactory,
   OrganisationCreateService,
   OrganisationService,
+  ParseMessage,
+  ReviewService,
   SearchService,
   StreamService,
   TeamMemberFactory,

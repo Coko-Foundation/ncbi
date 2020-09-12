@@ -55,6 +55,7 @@
     "uuid": "7.0.2"
   },
   "scripts": {
-    "storybook": "start-storybook"
+    "storybook": "start-storybook",
+    "lint:js:fix": "npm run eslint . --ext .js,.jsx --fix"
   }
 }

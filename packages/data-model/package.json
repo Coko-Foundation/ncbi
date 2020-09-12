@@ -31,5 +31,8 @@
     "pubsweet-server": "^13.11.0",
     "regenerator-runtime": "^0.13.3",
     "uuid": "^8.2.0"
+  },
+  "scripts": {
+    "lint:js:fix": "npm run eslint . --ext .js,.jsx --fix"
   }
 }

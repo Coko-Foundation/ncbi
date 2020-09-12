@@ -34,13 +34,13 @@
     "eslint-plugin-react": "^7.8.2",
     "eslint-plugin-standard": "^3.1.0",
     "jest": "^25.1.0",
+    "lerna": "^3.20.2",
     "lint-staged": "^7.2.0",
     "prettier": "^1.13.2",
     "prop-types": "^15.7.2",
     "regenerator-runtime": "^0.13.3",
     "standard-version": "5.0.1",
-    "supertest": "^4.0.2",
-    "lerna": "^3.20.2"
+    "supertest": "^4.0.2"
   },
   "scripts": {
     "cypress:open": "yarn workspace ncbi cypress:open",
@@ -67,6 +67,42 @@
   "config": {
     "commitizen": {
       "path": "cz-customizable"
+    }
+  },
+  "devDependencies": {
+    "husky": "^4.3.0",
+    "stylelint": "^13.7.1"
+  },
+  "lint-staged": {
+    "packages/client/**/*.{js,jsx}": [
+      "yarn --silent lint:client:js",
+      "prettier --write",
+      "git add"
+    ],
+    "packages/api/**/*.{js,jsx}": [
+      "yarn --silent lint:api:js",
+      "prettier --write",
+      "git add"
+    ],
+    "packages/services/**/*.{js,jsx}": [
+      "yarn --silent lint:services:js",
+      "prettier --write",
+      "git add"
+    ],
+    "packages/data-model/**/*.{js,jsx}": [
+      "yarn --silent lint:dataModel:js",
+      "prettier --write",
+      "git add"
+    ],
+    "packages/ui/**/*.{js,jsx}": [
+      "yarn --silent lint:ui:js",
+      "prettier --write",
+      "git add"
+    ]
+  },
+  "husky": {
+    "hooks": {
+      "pre-commit": "lint-staged"
     }
   }
 }

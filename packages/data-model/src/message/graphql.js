@@ -1,12 +1,14 @@
 /* eslint-disable no-return-await */
 const { pubsubManager } = require('pubsweet-server')
 
-const { StreamService, FileService } = require('ncbi-data-services')
+const {
+  StreamService,
+  FileService,
+  ReviewService,
+  ParseMessage,
+} = require('ncbi-data-services')
 
 const { model: File } = require('../file')
-const { model: BookComponentVersion } = require('../bookComponentVersion')
-
-const { model: BookComponent } = require('../bookComponent')
 
 const { getPubsub, asyncIterators } = pubsubManager
 
@@ -19,6 +21,11 @@ const Message = require('./message')
 const {
   models: [{ model: Channel }],
 } = require('../channel')
+
+const {
+  model: BookComponentVersion,
+} = '../bookComponentVersion/bookComponentVersion'
+const { model: BookComponent } = '../bookComponent/bookComponent'
 
 const resolvers = {
   Mutation: {
@@ -64,16 +71,22 @@ const resolvers = {
         userId: context.user,
       }).save()
 
-      if (type !== 'comment') {
+      const parseMessage = new ParseMessage(savedMessage)
+      const review = new ReviewService(parseMessage)
+      const response = review.doReview()
+
+      if (
+        (response.status === 'requestReview' && type === 'requestReview') ||
+        type === 'requestChanges' ||
+        (response.status === 'approve' && type === 'approve')
+      ) {
         const { bookComponentVersionId } = await Channel.findOneByField(
           'id',
           channelId,
         )
-
         const latestFileVersion = await BookComponentVersion.query()
           .findOne({ bookComponentId: bookComponentVersionId })
           .orderBy('versionName', 'desc')
-
         if (latestFileVersion) {
           await BookComponent.query()
             .patch({

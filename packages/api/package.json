@@ -34,5 +34,8 @@
     "uuid": "^8.2.0",
     "regenerator-runtime": "^0.13.3",
     "supertest": "^4.0.2"
+  },
+  "scripts": {
+    "lint:js:fix": "npm run eslint . --ext .js,.jsx --fix"
   }
 }
