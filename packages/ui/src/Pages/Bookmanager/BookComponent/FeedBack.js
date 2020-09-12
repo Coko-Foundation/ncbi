@@ -101,7 +101,10 @@ export default ({ book, bookComponent, setBookComponentStatus, ...props }) => {
       commentSubscription={query.MESSAGES_SUBSCRIPTION}
       newComment={query.NEW_MESSAGE}
       refetchQueries={[query.GET_BOOK_COMPONENT]}
-      showChatOptions={book?.settings?.requireApprovalPreview}
+      showChatOptions={
+        book?.settings?.requireApprovalPreview &&
+        bookComponent.status !== 'published'
+      }
       users={userObj}
     />
   )
