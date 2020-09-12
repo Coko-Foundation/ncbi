@@ -75,7 +75,8 @@
   },
   "lint-staged": {
     "packages/**/*.{js,jsx}": [
-      "npx eslint . --ext .js,.jsx --fix",
+      "eslint",
+      "prettier -w",
       "git add"
     ]
   },
