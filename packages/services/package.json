@@ -39,6 +39,6 @@
     "file-type": "^14.6.2"
   },
   "scripts": {
-    "lint:js:fix": "npm run eslint . --ext .js,.jsx --fix"
+    "lint:js:fix": "npx eslint . --ext .js,.jsx --fix"
   }
 }

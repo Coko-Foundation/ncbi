@@ -53,7 +53,7 @@
     "storybook": "yarn workspace ncbi-ui start-storybook",
     "commitmsg": "commitlint -E GIT_PARAMS",
     "cz": "git-cz",
-    "lint": "eslint '**/*.js' && stylelint '**/*.js'",
+    "lerna:lint:js": "echo test linting",
     "precommit": "lint-staged",
     "release": "standard-version"
   },
@@ -74,29 +74,8 @@
     "stylelint": "^13.7.1"
   },
   "lint-staged": {
-    "packages/client/**/*.{js,jsx}": [
-      "yarn --silent lint:client:js",
-      "prettier --write",
-      "git add"
-    ],
-    "packages/api/**/*.{js,jsx}": [
-      "yarn --silent lint:api:js",
-      "prettier --write",
-      "git add"
-    ],
-    "packages/services/**/*.{js,jsx}": [
-      "yarn --silent lint:services:js",
-      "prettier --write",
-      "git add"
-    ],
-    "packages/data-model/**/*.{js,jsx}": [
-      "yarn --silent lint:dataModel:js",
-      "prettier --write",
-      "git add"
-    ],
-    "packages/ui/**/*.{js,jsx}": [
-      "yarn --silent lint:ui:js",
-      "prettier --write",
+    "packages/**/*.{js,jsx}": [
+      "npx eslint . --ext .js,.jsx --fix",
       "git add"
     ]
   },
