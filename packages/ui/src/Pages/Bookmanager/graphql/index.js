@@ -122,6 +122,10 @@ const bookComponent = `
     id
     topic
   }
+  reviewsFiles {
+    id
+    name
+  }
 `
 
 const GET_BOOK_USERS = gql`

@@ -14,6 +14,7 @@ type BookComponent {
   metadata: MetadataBookComponent
   bookComponentVersionId: ID!
   fileVersions: [BookComponentVersion]
+  reviewsFiles: [File]
   supplementaryFiles: [BookComponentFile]
   publishedVersions: [BookComponent]
   teams: [BookComponentTeam]

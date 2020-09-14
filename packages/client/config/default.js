@@ -80,6 +80,7 @@ module.exports = {
     events: [
       { readyToPublish: ['CreateBotComment'] },
       { published: ['CreateBotComment'] },
+      { newFileVersion: ['CreateBotComment'] },
     ],
     // logger,
     pool: { idleTimeoutMillis: 1000, max: 10, min: 0 },

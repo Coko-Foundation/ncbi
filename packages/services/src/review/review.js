@@ -11,23 +11,34 @@ class ReviewService {
   async checkResponses() {
     const usersReview = await this.loadReview()
 
-    let status = 'requestReview'
-    status =
+    let decision = 'requestReview'
+    decision =
       usersReview.length > 0 &&
-      usersReview.every(review => review.status === 'approve')
+      usersReview.every(review => review.decision === 'approve')
         ? 'approve'
-        : status
+        : decision
 
-    status = usersReview.some(review => review.status === 'requestChanges')
+    decision = usersReview.some(review => review.decision === 'requestChanges')
       ? 'requestChanges'
-      : status
+      : decision
 
     return {
-      status,
+      decision,
       usersReview: usersReview.map(userReview =>
-        pick(userReview, ['id', 'status', 'userId']),
+        pick(userReview, ['id', 'decision', 'userId']),
       ),
     }
+  }
+
+  async userHasReview(userId, decision = undefined) {
+    const usersReview = await this.loadReview()
+    return usersReview.find(review => {
+      let found = review.userId === userId
+      if (decision !== undefined) {
+        found = found && review.decision === decision
+      }
+      return found
+    })
   }
 
   async loadReview() {
@@ -38,18 +49,14 @@ class ReviewService {
     return usersReview || []
   }
 
-  async userHasReview(userId) {
-    const usersReview = await this.loadReview()
-    return usersReview.find(review => review.userId === userId)
-  }
-
   async doReview() {
     if (this.message.type === 'requestReview') {
       Promise.all(
         this.message.users.map(async user => {
-          if (!(await this.userHasReview(user.id))) {
+          if (!(await this.userHasReview(user.id, null))) {
             const reviewCreated = new Review({
               bookComponentVersionId: this.message.bookComponentVersionId,
+              fileVersionId: this.message.fileVersionId,
               messageId: this.message.id,
               userId: user.id,
             })
@@ -64,10 +71,11 @@ class ReviewService {
       await Review.query()
         .findOne({
           bookComponentVersionId: this.message.bookComponentVersionId,
+          decision: null,
           userId: this.message.currentUser,
         })
         .patch({
-          status: this.message.type,
+          decision: this.message.type,
         })
     }
     return await this.checkResponses()

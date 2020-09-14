@@ -75,33 +75,36 @@ const resolvers = {
       }).save()
 
       const parseMessage = new ParseMessage(savedMessage)
-      const review = new ReviewService(await parseMessage.getData())
-      const response = await review.doReview()
+      const parsedMessage = await parseMessage.getData()
+      if (parsedMessage.type !== 'comment') {
+        const review = new ReviewService(parsedMessage)
+        const response = await review.doReview()
 
-      if (
-        (response.status === 'requestReview' && type === 'requestReview') ||
-        type === 'requestChanges' ||
-        (response.status === 'approve' && type === 'approve')
-      ) {
-        const { bookComponentVersionId } = await Channel.findOneByField(
-          'id',
-          channelId,
-        )
+        if (
+          (response.status === 'requestReview' && type === 'requestReview') ||
+          type === 'requestChanges' ||
+          (response.status === 'approve' && type === 'approve')
+        ) {
+          const { bookComponentVersionId } = await Channel.findOneByField(
+            'id',
+            channelId,
+          )
 
-        const latestFileVersion = await BookComponentVersion.query()
-          .findOne({ bookComponentId: bookComponentVersionId })
-          .orderBy('versionName', 'desc')
-        if (latestFileVersion) {
-          await BookComponent.query()
-            .patch({
-              status: type,
-            })
-            .findOne({ bookComponentVersionId })
-          await BookComponentVersion.query()
-            .patch({
-              status: type,
-            })
-            .findOne({ id: latestFileVersion.id })
+          const latestFileVersion = await BookComponentVersion.query()
+            .findOne({ bookComponentId: bookComponentVersionId })
+            .orderBy('versionName', 'desc')
+          if (latestFileVersion) {
+            await BookComponent.query()
+              .patch({
+                status: type,
+              })
+              .findOne({ bookComponentVersionId })
+            await BookComponentVersion.query()
+              .patch({
+                status: type,
+              })
+              .findOne({ id: latestFileVersion.id })
+          }
         }
       }
 
@@ -166,6 +169,7 @@ const typeDefs = `
     content: String
     user: User
     id: String
+    fileVersionId: ID
     created: DateTime
     updated: DateTime
     files: [File]

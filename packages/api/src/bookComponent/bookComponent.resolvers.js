@@ -22,7 +22,7 @@ const { model: Book } = require('ncbi-data-model/src/book')
 const {
   models: [{ model: Channel }],
 } = require('ncbi-data-model/src/channel')
-
+const { model: Message } = require('ncbi-data-model/src/message')
 const { model: Division } = require('ncbi-data-model/src/division')
 const BookComponentFile = require('ncbi-data-model/src/bookComponentFile/bookComponentFile')
 const File = require('ncbi-data-model/src/file/file')
@@ -529,6 +529,33 @@ module.exports = {
         })
         .orderByRaw('book_component.version_name::int asc')
       return bookComponentModel
+    },
+    async reviewsFiles(bookComponent, _, ctx) {
+      const channel = await Channel.query().findOne({
+        bookComponentVersionId: bookComponent.bookComponentVersionId,
+      })
+
+      console.log(bookComponent.bookComponentVersionId, '$$$$$$$$$$$$$$$$$$')
+
+      const messages = await Message.query().whereIn('channelId', [channel.id])
+
+      // console.log(flatten(messages.map(message => message.id)), 1)
+
+      const files = await File.query()
+        .select([
+          'files.id',
+          'files.created',
+          'files.updated',
+          'files.fileSize',
+          'files.mimeType',
+          'files.name',
+          'files.category',
+        ])
+        .whereIn('id', flatten(messages.map(message => message.files)))
+        .debug()
+
+      // console.log(files)
+      return files
     },
     async supplementaryFiles(bookComponent, _, ctx) {
       const parentId = bookComponent.parentId
