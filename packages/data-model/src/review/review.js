@@ -23,7 +23,7 @@ class Review extends BaseModel {
           type: ['string', 'null'],
         },
         status: {
-          enum: ['requestReview', 'requestChanges', 'approved'],
+          enum: ['requestReview', 'requestChanges', 'approve'],
           type: ['string', 'requestReview'],
         },
         userId: {

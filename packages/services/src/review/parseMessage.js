@@ -45,7 +45,7 @@ class ParseMessage {
   parseMentions() {
     // Get Users
     const removeNewLine = /(\r\n|\n|\r)/gm
-    const regexMentions = /(?:^|[ ])@([0-9a-zA-Z[()\]-]+)/gi
+    const regexMentions = /(?:^|[ ])@\[[0-9a-zA-Z ]+\]\(([0-9a-z-]+)\)/gi
 
     const content = this.message.content.replace(removeNewLine, '')
     const mentions = content.match(regexMentions)
