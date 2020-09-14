@@ -2,6 +2,8 @@ export { default as Button } from './Button'
 export { default as Notification } from './Notification'
 
 export { default as Dropdown } from './Dropdown'
+export { default as UserMenuItem } from './UserMenuItem'
+
 export { default as Section } from './Section'
 export { default as SectionItem } from './SectionItem'
 export { default as Toggle } from './Toggle'
@@ -24,6 +26,11 @@ export { default as SelectInformation } from './SelectInformation'
 export { default as UpdateConfirmation } from './UpdateConfirmation'
 
 export { default as AppBar } from './AppBar'
+export { default as NavBar } from './NavBar'
+export { default as IconButton } from './IconButton'
+export { default as ActionButtonUI } from './ActionButtonUI'
+export { default as BookIcon } from './BookIcon'
+
 export { default as SecondaryMenu } from './SecondaryMenu'
 
 export { default as TableWithToolbar } from './TableWithToolbar'

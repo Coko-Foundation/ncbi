@@ -35,9 +35,10 @@ const Item = styled.div`
  */
 const ActionBar = ({ items, pushRightAfter, position }) => (
   <Root pushRightAfter={pushRightAfter} position={position}>
+    {/* // TODO: middle component */}
     <Center>
-      {items.map(item => (
-        <Item>{item}</Item>
+      {items.map((item, index) => (
+        <Item key={`act_comp_${index + 1}`}>{item}</Item>
       ))}
     </Center>
   </Root>

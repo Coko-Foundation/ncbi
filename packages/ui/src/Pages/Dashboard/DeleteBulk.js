@@ -7,12 +7,16 @@ import styled from 'styled-components'
 import { Icon } from '@pubsweet/ui'
 
 import query from './graphql'
-import { DeleteConfirmation, SelectInformation } from '../../components'
+import {
+  DeleteConfirmation,
+  SelectInformation,
+  IconButton,
+} from '../../components'
 
 const ActionIcon = styled(Icon)`
   padding: 5px 5px;
   vertical-align: text-top;
-  background: #e76218;
+  background: #e31c3d;
   cursor: pointer;
   margin-left: 10px;
   border-radius: 3px;
@@ -27,16 +31,13 @@ export default ({ selectedRows, setSelectedRows }) => {
 
   return (
     <div>
-      <ActionIcon
-        color="#fff"
+      <IconButton
         icon="trash"
         onClick={e => {
           setIsOpen(true)
         }}
-        primary
-      >
-        trash
-      </ActionIcon>
+        danger
+      />
       {selectedRows.length ? (
         <DeleteConfirmation
           confirmAction={() => {

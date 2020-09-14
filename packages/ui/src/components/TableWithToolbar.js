@@ -55,6 +55,7 @@ export default ({
     width: '150',
   }
 
+  // TODO: add pagination component
   return (
     <>
       {children({ checkboxColumn, selectedRows, setSelectedRows })}
@@ -71,6 +72,7 @@ export default ({
               />
             ))
           }
+          // TODO: pagination
           pushRightAfter={pushRightAfter}
         />
       )}

@@ -8,24 +8,16 @@ import ReactNotification from 'react-notifications-component'
 import 'react-notifications-component/dist/theme.css'
 import { useRouteMatch } from 'react-router-dom'
 import { ModalProvider } from '@pubsweet/ui/src/molecules/modal'
-import { Action } from '@pubsweet/ui'
+// import { Action } from '@pubsweet/ui'
 import * as constants from '../../config/constants.json'
 import { MenuProvider } from '../menuContext'
-import { AppBar } from '../../../ui/src/components'
+import { AppBar, ActionButtonUI } from '../../../ui/src/components'
 import CurrentUserContext, { CurrentUserProvider } from '../userContext'
 import { ConstantsProvider } from '../constantsContext'
 
 const Root = styled.div``
 
-const MainPage = styled.div`
-  margin-top: 5px;
-  /* margin-bottom: 80px; */
-`
-const ActionUI = styled(Action)`
-  float: right;
-  text-align: right;
-  padding: 3px;
-`
+const MainPage = styled.div``
 
 const localStorage = window.localStorage || undefined
 
@@ -70,9 +62,9 @@ const Navigation = ({ menu }) => {
   const global = []
   if (currentUser && currentUser.admin) {
     global.push(
-      <ActionUI active={location || false} to="/admin/organization">
+      <ActionButtonUI active={location || false} to="/admin/organization">
         Admin
-      </ActionUI>,
+      </ActionButtonUI>,
     )
   }
   if (currentUser) {

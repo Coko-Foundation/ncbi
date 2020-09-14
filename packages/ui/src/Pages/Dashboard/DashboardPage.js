@@ -13,23 +13,39 @@ import query from './graphql'
 import { Table } from './../../components/Datatable'
 // import PublishBulk from './PublishBulk'
 import DeleteBulk from './DeleteBulk'
+import PublishBulk from './PublishBulk'
+
 import CreateBook from './CreateBook'
-import { Document, TableWithToolbar, SecondaryMenu } from './../../components'
+import {
+  Document,
+  TableWithToolbar,
+  SecondaryMenu,
+  IconButton as Button,
+  NavBar,
+  ActionBar,
+  BookIcon,
+} from './../../components'
 
 import useMenu from './../../common/useMenu'
 
 const Root = styled.div`
   display: flex;
+  flex-direction: column;
   ${override('ui.Organization')};
 `
 const TextField = styled(uiTextField)`
   margin: 0;
-  max-height: 20px;
-  padding-left: 10px;
-`
-
-const BookIcon = styled(Icon)`
-  width: 30px;
+  height: 100%;
+  max-width: 220px;
+  > input {
+    border: none;
+    padding-left: 12px;
+  }
+  > input::placeholder {
+    line-height: 32px;
+    color: ${th('fontColor')};
+    opacity: 1;
+  }
 `
 
 const SearchMenu = ({ triggerSearch }) => {
@@ -38,10 +54,28 @@ const SearchMenu = ({ triggerSearch }) => {
     <TextField
       onChange={event => {
         setTextSearch(event.target.value)
-        triggerSearch(event.target.value)
+        console.log(event.target.value)
+        // setSearchValue(event.target.value)
       }}
-      placeholder="search"
+      placeholder="Search"
       value={textSearch}
+    />
+  )
+}
+
+const HideArchive = () => <Button>Hide archived</Button>
+const Archive = () => <Button icon="filter" />
+
+const NavigationBar = () => {
+  const title = 'Collections and books'
+  return (
+    <NavBar
+      navComponents={[
+        <SearchMenu triggerSearch />,
+        <HideArchive />,
+        <Archive lastItem />,
+      ]}
+      title={title}
     />
   )
 }
@@ -66,17 +100,15 @@ const DashboardPage = props => {
       cellRenderer: () => ({ cellData }) => <Document format={cellData} />,
       dataKey: 'workflow',
       disableSort: true,
-      width: 80,
-      label: '',
+      width: 100,
+      label: 'Source',
     },
     {
-      cellRenderer: () => ({ cellData }) => (
-        <BookIcon color="#05b8cf">book-open</BookIcon>
-      ),
-      dataKey: 'id',
+      cellRenderer: () => ({ cellData }) => <BookIcon type={cellData} />,
+      dataKey: 'workflow',
       disableSort: true,
       width: 70,
-      label: '',
+      label: '|-|',
     },
     {
       cellRenderer: () => ({ cellData, rowData }) => (
@@ -89,6 +121,7 @@ const DashboardPage = props => {
     },
   ]
 
+  const tools = [DeleteBulk]
   useMenu({
     pushRightAfter: 2,
     page: [<CreateBook />],
@@ -96,7 +129,8 @@ const DashboardPage = props => {
 
   return (
     <Root>
-      <TableWithToolbar pushRightAfter={1} tools={[DeleteBulk]}>
+      <NavigationBar />
+      <TableWithToolbar pushRightAfter={1} tools={tools}>
         {({ checkboxColumn, selectedRows, setSelectedRows }) => (
           <Table
             columns={[checkboxColumn].concat(columns)}

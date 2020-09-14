@@ -1,8 +1,5 @@
 import React from 'react'
-import {
-  RegisterForm as Form,
-  RegisterPage as Register,
-} from '../Pages/Register'
+import { RegisterForm as Form, Signup as Register } from '../Pages/Register'
 
 export const RegisterForm = () => <Form />
 

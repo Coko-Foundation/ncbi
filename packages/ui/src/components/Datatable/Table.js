@@ -29,19 +29,20 @@ import Pagination from './Pagination'
 // #region styled-components
 const Root = styled.div`
   display: flex;
+  padding: 0;
   flex: auto;
   flex-direction: column;
-  font-family: ${th('fontInterface')};
+  font-family: ${th('fontDefault')};
   font-size: ${th('fontSizeBase')};
   .current-page {
-    font-size: 1.5rem;
+    font-size: 12pt;
     vertical-align: middle;
   }
 `
 const NoData = styled.div`
   margin: 20px;
   text-align: center;
-  font-family: ${th('fontInterface')};
+  font-family: ${th('fontDefault')};
   font-size: ${th('fontSizeBase')};
   text-transform: capitalize;
   color: #939393;
@@ -53,23 +54,21 @@ const TableWrapper = styled.div`
     margin-bottom: 20px;
     background-color: ${th('colorBackground')};
     color: ${th('colorText')};
-    font-family: ${th('fontReading')};
-    display: 'flex';
   }
 
+  .ReactVirtualized__Table__headerRow {
+    font-family: ${th('fontDefault')};
+    font-size: 11pt;
+    font-weight: 600;
+    text-transform: none;
+    border-bottom: 2px solid #212121;
+  }
   .ReactVirtualized__Table__headerColumn {
-    border-bottom: 2px solid #eee;
     margin-right: 0;
-    justify-content: left !important;
-    font-family: ${th('fontInterface')};
-    font-size: ${th('fontSizeBase')};
+    margin-left: 0;
+    padding-left: calc(${th('gridUnit')} * 2);
   }
 
-  .ReactVirtualized__Table__rowColumn {
-    justify-content: left !important;
-    font-family: ${th('fontInterface')};
-    font-size: ${th('fontSizeBase')};
-  }
   .ReactVirtualized__Table__row :hover {
     cursor: pointer;
     background: #f4f4f4b5;
@@ -77,23 +76,29 @@ const TableWrapper = styled.div`
 `
 
 const TableContainer = styled.div`
-  margin-top: 15px;
-  /* border: 1px solid #e0e0e0; */
+  margin-top: ${th('gridUnit')};
   .ReactVirtualized__Table__headerColumn,
   .ReactVirtualized__Table__rowColumn {
     width: 100%;
     height: 100%;
-    display: flex;
-    flex-direction: row;
-    align-items: center;
-    justify-content: center;
-    padding: 0 0.5em;
-    font-family: ${th('fontInterface')};
-    font-size: ${th('fontSizeBase')};
     margin: 0;
+    border-left: none;
+    padding-left: calc(${th('gridUnit')} * 2);
+  }
+  .ReactVirtualized__Table__rowColumn > div {
+    justify-content: left;
   }
   .ReactVirtualized__Table__rowColumn {
-    border-left: none;
+    display: flex;
+    align-items: center;
+  }
+  .ReactVirtualized__Table__rowColumn > span {
+    padding-left: 0;
+  }
+  .ReactVirtualized__Table__headerColumn:first-of-type,
+  .ReactVirtualized__Table__rowColumn:first-of-type {
+    max-width: 52px;
+    margin-left: 0;
   }
 
   .noCells {
@@ -114,15 +119,14 @@ const TableContainer = styled.div`
     outline: none;
   }
 
-  .ReactVirtualized__Table__row :hover {
-    cursor: pointer;
-    background: #f4f4f4b5;
+  .ReactVirtualized__Table__row {
+    border-bottom: 1px solid #e4e4e4;
   }
 `
 
 // #endregion
 
-const ROW_HEIGHT = 40
+const ROW_HEIGHT = 44
 const deferredMeasurementCache = new CellMeasurerCache({
   fixedWidth: true,
   minHeight: ROW_HEIGHT,

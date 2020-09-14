@@ -61,6 +61,11 @@ const Options = css`
 const edits = {
   fontDefault: 'Source Sans Pro',
   fontColor: '#212121',
+  primaryColor: '#205493',
+  borderRadius: '2px',
+  buttonBorderColor: '#ffffff',
+  menuItemHeight: '32px',
+  navColor: '#eeeeee',
   cssOverrides: {
     ui: {
       IconButton,

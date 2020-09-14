@@ -32,10 +32,8 @@ const NewButton = styled(Dropdown)`
   margin: 0;
   padding-top: 0;
   padding-bottom: 0;
-  height: 20px;
+  line-height: calc(${th('gridUnit')} * 3);
   color: ${th('colorPrimary')};
-  border: ${th('borderWidth')} ${th('borderStyle')} ${th('colorPrimary')};
-  border-radius: ${th('borderRadius')};
 
   &:hover {
     background: transparent;
