@@ -1,0 +1,30 @@
+/* eslint-disable no-plusplus */
+/* eslint-disable no-bitwise */
+const Model = require('./listeners')
+
+class Observable {
+  constructor() {
+    this.observers = []
+  }
+
+  subscribe(observer) {
+    this.observers.push(observer)
+  }
+
+  unsubscribe(observer) {
+    const index = this.observers.indexOf(observer)
+
+    if (~index) {
+      this.observers.splice(index, 1)
+    }
+  }
+
+  notifyObservers(message) {
+    for (let i = this.observers.length - 1; i >= 0; i--) {
+      const listener = new Model[this.observers[i]]()
+      listener.handle(message)
+    }
+  }
+}
+
+module.exports = Observable

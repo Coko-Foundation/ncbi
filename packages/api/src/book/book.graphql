@@ -6,14 +6,31 @@ type Book {
   divisions: [Division]!
   file: File
   organisation: Organisation
-  teams: [Team]
-  users: UserSearchInput
+  teams: [BookTeam]
   title: String!
   status: String
   workflow: String
   edition: String
   metadata: MetadataBook
   settings: SettingsBook
+}
+
+type BookTeam {
+  id: ID!
+  type: String!
+  role: String!
+  name: String!
+  object: TeamObject
+  members: [BookTeamMember!]
+  owners: [User]
+  global: Boolean
+}
+
+type BookTeamMember {
+  id: ID
+  user: User
+  status: String
+  alias: Alias
 }
 
 type MetadataBook {

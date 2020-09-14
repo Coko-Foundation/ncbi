@@ -53,7 +53,7 @@
     "storybook": "yarn workspace ncbi-ui start-storybook",
     "commitmsg": "commitlint -E GIT_PARAMS",
     "cz": "git-cz",
-    "lint": "eslint '**/*.js' && stylelint '**/*.js'",
+    "lerna:lint:js": "echo test linting",
     "precommit": "lint-staged",
     "release": "standard-version"
   },
@@ -67,6 +67,22 @@
   "config": {
     "commitizen": {
       "path": "cz-customizable"
+    }
+  },
+  "devDependencies": {
+    "husky": "^4.3.0",
+    "stylelint": "^13.7.1"
+  },
+  "lint-staged": {
+    "packages/**/*.{js,jsx}": [
+      "eslint",
+      "prettier -w",
+      "git add"
+    ]
+  },
+  "husky": {
+    "hooks": {
+      "pre-commit": "lint-staged"
     }
   }
 }

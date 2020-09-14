@@ -116,6 +116,21 @@ const StatusView = ({ bookComponent, book }) => {
       statusName = 'Published'
       break
     }
+    case 'requestChanges': {
+      color = 'orange'
+      statusName = 'Request Changes'
+      break
+    }
+    case 'requestReview': {
+      color = 'blue'
+      statusName = 'Request Review'
+      break
+    }
+    case 'approve': {
+      color = 'green'
+      statusName = 'Approve'
+      break
+    }
     default: {
       color = 'black'
       statusName = ''
@@ -186,7 +201,6 @@ const BookComponentPage = props => {
     variables: { id: bookComponentId },
   })
   const bookCompId = bookComponent && bookComponent.getBookComponent.id
-
   const setPageMenu = useMenu()
   const bookurl = `/bookmanager/${bookId}`
 

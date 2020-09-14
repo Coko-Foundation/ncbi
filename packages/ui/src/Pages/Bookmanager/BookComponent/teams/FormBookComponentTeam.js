@@ -7,14 +7,12 @@ import React, { useImperativeHandle } from 'react'
 import { withFormik, Form, Field, ErrorMessage } from 'formik'
 import { ErrorText, Button } from '@pubsweet/ui'
 import { th } from '@pubsweet/ui-toolkit'
-import { isEmpty, groupBy, map } from 'lodash'
+import { isEmpty, groupBy, map, flatten, uniqBy } from 'lodash'
 import styled from 'styled-components'
-import query from '../../graphql'
 import OrganisationUsersInput from './OrganisationUsersInput'
 import RolesInput from './RolesInput'
 import UsersTable from './UsersTable'
 
-//#region styled components
 const Wraper = styled.div`
   display: flex;
   padding: ${th('gridUnit')};
@@ -48,34 +46,17 @@ const ButtonAddMember = styled(Button)`
     background: transparent;
   }
 `
-//#endregion
 
-const refactorTeams = teamsArray => {
-  const newArray = []
-  teamsArray.map(role => {
-    if (
-      role.name === 'Editor' ||
-      role.label === 'Editor' ||
-      role.role === 'editor'
-    ) {
-      return newArray.push({
-        value: role.id,
-        label: role.name,
-        isFixed: true,
-        role: role.role,
-        ...role,
-      })
-    }
+const findSpecifiedTeam = (teams, teamId) => {
+  const foundTeam = teams.filter(team => teamId.includes(team.id))
+  if (foundTeam) {
+    return foundTeam.map(tm => ({
+      value: tm.id,
+      label: tm.name,
+    }))
+  }
 
-    return newArray.push({
-      value: role.id,
-      label: role.name,
-      isFixed: false,
-      role: role.role,
-      ...role,
-    })
-  })
-  return newArray
+  return null
 }
 
 const Basic = ({
@@ -90,6 +71,7 @@ const Basic = ({
   validateForm,
   bookComponent,
   tableProps,
+  teamBookMembers = [],
   ...props
 }) => {
   useImperativeHandle(props.formikFormRef, () => ({
@@ -106,43 +88,19 @@ const Basic = ({
         ...values.teamMembers.filter(tm => !selected.includes(tm.id)),
       ])
     },
-    includesEditor: async selected => {
-      const selectedUsers = values.teamMembers.filter(tm =>
-        selected.includes(tm.id),
-      )
-      let containsEditor = false
-
-      selectedUsers.forEach(item => {
-        if (item.teams.find(x => x.name === 'Editor')) {
-          containsEditor = containsEditor || true
-        }
-      })
-      return containsEditor
-    },
   }))
-  let groupTeamsByUsers = []
-  values.teamMembers.forEach(item => {
-    const userTeams =
-      item.teams && item.teams.length ? refactorTeams(item.teams) : []
 
-    const possibleTeams = values.possibleTeams.filter(
-      element => element.userId === item.id,
-    )
-    const fetchAllTeams = []
-    possibleTeams.forEach(team => {
-      team.teams.map(role => fetchAllTeams.push(role))
-    })
-    // eslint-disable-next-line no-param-reassign
-    item.possibleTeams =
-      possibleTeams.length > 1
-        ? [...userTeams, ...refactorTeams(fetchAllTeams)]
-        : [...userTeams]
+  const groupTeamsByUsers = map(
+    groupBy(values.teamMembers, data => data.id),
+    grouped => {
+      const teamId = grouped.map(group => group.teamId)
 
-    groupTeamsByUsers = groupTeamsByUsers.concat({
-      ...item,
-      userTeams,
-    })
-  })
+      return {
+        ...grouped[0],
+        teamId,
+      }
+    },
+  )
 
   return (
     <div>
@@ -151,131 +109,69 @@ const Basic = ({
           <AddMember>
             <UiField
               component={OrganisationUsersInput}
-              mappings={data => {
-                if (bookComponent && bookComponent.users) {
-                  const userOptionTeams = map(
-                    groupBy(bookComponent.users, dt => dt.userId),
-                    grouped => {
-                      let allteams = []
-                      const teams = grouped.map(roles => roles.teams)
-                      allteams = allteams.concat(...teams)
-                      const { username, givenName } = grouped[0]
-                      return {
-                        id: grouped[0].userId,
-                        userId: grouped[0].userId,
-                        teams: allteams,
-                        username,
-                        givenName,
-                      }
-                    },
-                  )
-
-                  const bookUsers = userOptionTeams
-                    .filter(o => o.teams !== null && o.teams !== [])
-                    .map(({ userId, username, teams }) => ({
-                      value: userId,
-                      label: username,
-                      possibleTeams: teams.map(x => ({
-                        label: x.name,
-                        value: x.id,
-                      })),
-                    }))
-
-                  // return only userrsof the book that are not already displayd in the table
-                  return bookUsers.filter(
-                    o => !values.teamMembers.some(i => i.id === o.value),
-                  )
-                }
-
-                return []
-              }}
               onChange={selected => {
                 setFieldValue(`added.id`, selected.value)
                 setFieldValue(`added.userId`, selected.value)
                 setFieldValue(`added.username`, selected.label)
-                setFieldValue(
-                  `added.possibleTeams`,
-                  selected.possibleTeams || [{}],
-                )
+                setFieldValue(`added.teamId`, [])
               }}
+              options={uniqBy(
+                flatten(
+                  teamBookMembers.map(team =>
+                    team.members
+                      .filter(tm => tm.status === 'enabled')
+                      .map(member => member.user),
+                  ),
+                ).map(user => ({ value: user.id, label: user.username })),
+                'value',
+              )}
               placeholder="Username"
-              query={query.GET_BOOK_USERS}
-              variables={{
-                id: values.id,
-                input: {
-                  skip: 0,
-                  sort: { direction: 'asc', field: ['username'] },
-                  take: 10,
-                },
-              }}
             />
-            <ErrorMessage component={ErrorText} name="added.userId" />
+            <ErrorMessage component={ErrorText} name="organisationId" />
+
             <UiField
               component={RolesInput}
               isMulti
-              isTopInput
               onChange={selected => {
-                if (!selected) {
-                  // eslint-disable-next-line no-param-reassign
-                  selected = []
-                }
                 setFieldValue(
                   `added.teamId`,
                   selected.map(sel => sel.value),
                 )
-                setFieldValue(
-                  `added.teamName`,
-                  selected.map(sel => sel.label),
-                )
               }}
-              options={
-                values.added.possibleTeams && values.added.possibleTeams.length
-                  ? values.added.possibleTeams
-                  : [{}]
-              }
-              value={
-                values.added.teamId.map((input, index) => ({
-                  id: input,
-                  value: input,
-                  label: values.added.teamName[index],
-                })) || null
-              }
+              options={teamBookMembers
+                .filter(team =>
+                  team.members.find(
+                    member => member.user.id === values.added.id,
+                  ),
+                )
+                .map(tm => ({ value: tm.id, label: tm.name }))}
+              value={findSpecifiedTeam(teamBookMembers, values.added.teamId)}
             />
             <ErrorMessage component={ErrorText} name="organisationId" />
             <ButtonAddMember
               icon="add"
               onClick={() => {
-                if (values.added.userId && values.added.teamId) {
-                  const newTeamMemeber = {
-                    id: values.added.userId,
-                    username: values.added.username,
-                    teams: values.added.teamId.map((input, index) => ({
-                      id: input,
-                      value: input,
-                      // role: values.added.teamName[index],
-                      label: values.added.teamName[index],
-                    })),
-                  }
-                  values.teamMembers.push(newTeamMemeber)
-                  setFieldValue('teamMembers', values.teamMembers)
-
-                  // values.added.teamId.forEach((input, index) => {
-                  //   setFieldValue(
-                  //     `teamMembers.[${values.teamMembers.length + index}]`,
-                  //     {
-                  //       ...values.added,
-                  //       teams: input,
-                  //       teamId: input,
-                  //     },
-                  //   )
-                  // })
+                const found = values.teamMembers.find(
+                  team =>
+                    team.userId === values.added.userId &&
+                    values.added.teamId.includes(team.teamId),
+                )
+                if (values.added.userId && values.added.teamId && !found) {
+                  values.added.teamId.forEach((input, index) => {
+                    setFieldValue(
+                      `teamMembers.[${values.teamMembers.length + index}]`,
+                      {
+                        ...values.added,
+                        teamId: input,
+                      },
+                    )
+                  })
 
                   setFieldValue(`added`, {
                     id: null,
                     userId: null,
                     teamId: [],
                     username: null,
-                    teamName: null,
                   })
                 }
               }}
@@ -291,6 +187,7 @@ const Basic = ({
               data={groupTeamsByUsers}
               errors={errors}
               setFieldValue={setFieldValue}
+              teams={bookComponent.teams}
               {...tableProps}
             />
           </>
@@ -300,25 +197,25 @@ const Basic = ({
   )
 }
 
-const FormBookComponentTeam = withFormik({
+const FormBookMetadata = withFormik({
+  enableReinitialize: true,
   handleSubmit: (values, { setSubmitting }) => {
     setSubmitting(false)
   },
-  mapPropsToValues: ({ values, teamMembers, possibleTeams }) => ({
+  mapPropsToValues: ({ values, teamMembers }) => ({
     teamMembers: (values || {}).teamMembers || teamMembers,
-    possibleTeams,
     added: {
       id: null,
       userId: null,
       teamId: [],
       username: null,
-      possibleTeams: [],
     },
   }),
-
   validate: values => {
     const errors = {}
-    const teamUsers = values.teamMembers.filter(tm => tm.teamId === null)
+    const teamUsers = (values.teamMembers || []).filter(
+      tm => tm.teamId === null,
+    )
     if (teamUsers.length > 0) {
       teamUsers.forEach(tm => {
         if (!errors[tm.id]) {
@@ -332,4 +229,4 @@ const FormBookComponentTeam = withFormik({
   },
 })(Basic)
 
-export default FormBookComponentTeam
+export default FormBookMetadata

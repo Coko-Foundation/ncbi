@@ -92,7 +92,8 @@
     "test:setup:client": "pubsweet start:client",
     "test:setup:server-and-client": "yarn test:setup:seed && yarn start-test test:setup:server 'http://localhost:3000/' test:setup:client",
     "test:integration": "start-test test:setup:server-and-client 3010 test:chrome",
-    "test:chrome": "cypress run --browser chrome"
+    "test:chrome": "cypress run --browser chrome",
+    "lint:js:fix": "npx eslint . --ext .js,.jsx --fix"
   },
   "resolutions": {
     "hoist-non-react-statics": "2.5.5"

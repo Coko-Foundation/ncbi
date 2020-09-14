@@ -6,10 +6,10 @@
 import React, { useEffect, useState } from 'react'
 import { useMutation } from '@apollo/react-hooks'
 import styled from 'styled-components'
-import { Button as uiButton } from '@pubsweet/ui'
+import { Button as uiButton, IconButton as uiIconButton } from '@pubsweet/ui'
 import query from '../graphql'
 import { ActionBar } from '../../../components'
-import { ConfirmPublishing } from './index'
+import { ConfirmPublishing, FeedBack } from './'
 
 const Button = styled(uiButton)`
   background: grey;
@@ -20,11 +20,17 @@ const Button = styled(uiButton)`
     background: grey;
   }
 `
+const IconButton = styled(uiIconButton)`
+  svg {
+    max-width: 20px;
+    min-width: 15px;
+  }
+`
 
 const Preview = ({ book, values }) => {
   location.hash = 'preview'
-  const [updateBookComponent, { error }] = useMutation(
-    query.UPDATE_BOOK_COMPONENT,
+  const [readyToPublishComponents, { error }] = useMutation(
+    query.BOOK_COMPONENT_READY_TO_PUBLISH,
   )
   const [previewLink, setLink] = useState(null)
 
@@ -100,8 +106,8 @@ const Preview = ({ book, values }) => {
             data-test-id="save-book-component-metadata"
             disabled={values?.status === 'published'}
             onClick={() => {
-              updateBookComponent({
-                update: (store, { data: { updateBookComponent } }) => {
+              readyToPublishComponents({
+                update: (store, { data: { readyToPublishComponents } }) => {
                   const data = store.readQuery({
                     query: query.GET_BOOK_COMPONENT,
                     variables: { id: values.bookComponentVersionId },
@@ -109,7 +115,7 @@ const Preview = ({ book, values }) => {
                   const updatedData = Object.assign(
                     {},
                     data.getBookComponent,
-                    updateBookComponent,
+                    readyToPublishComponents[0],
                   )
 
                   // Write our data back to the cache.
@@ -120,8 +126,12 @@ const Preview = ({ book, values }) => {
                   })
                 },
                 variables: {
-                  id: values.id,
-                  input: { status: 'pre-published' },
+                  bookComponents: [
+                    {
+                      id: values.id,
+                      status: 'pre-published',
+                    },
+                  ],
                 },
               })
             }}
@@ -130,8 +140,16 @@ const Preview = ({ book, values }) => {
           >
             Ready to publish
           </Button>,
+
+          <FeedBack
+            book={book}
+            bookComponent={values}
+            data-test-id="book-component-feedback"
+            primary
+          />,
         ]}
         position="fixed"
+        pushRightAfter={3}
       />
     </>
   )

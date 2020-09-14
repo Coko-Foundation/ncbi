@@ -80,13 +80,11 @@ const updateNcbiUser = async (_, { id, input }, ctx) => {
       await Promise.all(
         teams.assign.map(
           async teamId =>
-            await TeamMember.query()
-              .insert({
-                status,
-                teamId,
-                userId: id,
-              })
-              .debug(),
+            await TeamMember.query().insert({
+              status,
+              teamId,
+              userId: id,
+            }),
         ),
       )
     }

@@ -69,7 +69,7 @@ const reducer = (state, action) => {
     case 'replace':
       return {
         files: [
-          ...state.files.map(file => {
+          ...state?.files.map(file => {
             if (file.name === action.payload.name) {
               file = Object.assign(
                 action.payload.files[0],
@@ -124,6 +124,11 @@ export default () => {
       )
     })
     if (filesArray.length > 0) {
+      if (!getInputProps()?.ref.current.multiple) {
+        dispatch({
+          type: 'reset',
+        })
+      }
       dispatch({
         payload: {
           files: filesArray,

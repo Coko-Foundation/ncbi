@@ -4,6 +4,9 @@
 /* eslint-disable no-return-await */
 const omit = require('lodash/omit')
 const { model: BookComponent } = require('ncbi-data-model/src/bookComponent')
+const {
+  models: [{ model: Channel }],
+} = require('ncbi-data-model/src/channel')
 const uuid = require('uuid')
 const {
   model: BookComponentVersion,
@@ -76,7 +79,7 @@ class BookComponentService {
     return bookComponentVersions
   }
 
-  async clone() {
+  async clone(userId) {
     const {
       bookComponentVersionId,
       versionName,
@@ -94,6 +97,7 @@ class BookComponentService {
     this.baseModel.parentId = null
     this.baseModel.bookComponentVersionId = uuid.v4()
     await this.save(trx)
+
     const clonedComponent = new BookComponent(
       Object.assign(omit(this.model, ['id']), {
         bookComponentVersionId,
@@ -107,6 +111,15 @@ class BookComponentService {
     await clonedComponent.save(trx)
 
     await trx.commit()
+
+    await Channel.query().upsertGraphAndFetch(
+      {
+        bookComponentVersionId: this.baseModel.bookComponentVersionId,
+        members: [{ user: { id: userId } }],
+        topic: 'feedback-channel',
+      },
+      { relate: true },
+    )
   }
 
   static async getBookComponent(data) {
@@ -134,7 +147,7 @@ class BookComponentService {
   static async create(data, userId) {
     const bookComponentService = new BookComponentService(omit(data, ['files']))
 
-    await bookComponentService.save()
+    const createdBookComponent = await bookComponentService.save()
     const teamServices = await TeamService.create(bookComponentService)
 
     /* find Author Team and assigning current user to the created BookComponent */
@@ -147,6 +160,15 @@ class BookComponentService {
       teamId: teamServiceEditor.teamModel.id,
       userId,
     })
+
+    await Channel.query().upsertGraphAndFetch(
+      {
+        bookComponentVersionId: createdBookComponent.bookComponentVersionId,
+        members: [{ user: { id: userId } }],
+        topic: 'feedback-channel',
+      },
+      { relate: true },
+    )
 
     return bookComponentService
   }
@@ -205,7 +227,7 @@ class BookComponentService {
 
     if (componentService) {
       if (componentService.model.publishedDate) {
-        await componentService.clone()
+        await componentService.clone(user)
       } else {
         componentService = new BookComponentService(
           omit(

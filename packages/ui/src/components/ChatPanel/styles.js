@@ -1,0 +1,219 @@
+import styled from 'styled-components'
+import { IconButton as uiIconButton, Icon } from '@pubsweet/ui'
+import Modal from 'react-modal'
+import { th } from '@pubsweet/ui-toolkit'
+import { Button, ModalBody as uiModalBody } from '../../components'
+
+export const Root = styled.div`
+  font-family: ${th('fontReading')};
+`
+export const PapperIcon = styled(Icon)`
+  margin: 8px;
+  background: #eee;
+  color: #686868;
+`
+export const ModalBody = styled(uiModalBody)`
+  margin-bottom: 0 !important;
+  max-width: 700px;
+  height: inherit;
+  max-height: calc(100vh - 208px) !important;
+  font-family: ${th('fontReading')};
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  overflow-y: auto !important;
+  padding-right: 0;
+`
+export const FeedBackItemsContainer = styled.div`
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto !important;
+`
+export const IconButton = styled(uiIconButton)`
+  svg {
+    max-width: 20px;
+    min-width: 15px;
+  }
+`
+
+export const StyledModal = styled(Modal)`
+  > div {
+    width: 100%;
+    height: 100%;
+  }
+  border: 1px solid #eee;
+  position: fixed;
+  top: 178px;
+  right: 0 !important;
+  bottom: 0px !important;
+  min-width: 30%;
+`
+export const FeedBack = styled.div`
+  display: flex;
+  flex-direction: column;
+  margin-bottom: ${th('gridUnit')};
+  color: #686868;
+  font-family: ${th('fontReading')};
+  font-size: ${th('fontSizeBase')};
+  line-height: 24px;
+  div {
+    word-break: break-all;
+  }
+`
+export const FeedBackOptions = styled.div`
+  display: flex;
+  flex-direction: column;
+  margin-bottom: ${th('gridUnit')};
+  color: #686868;
+  font-family: ${th('fontReading')};
+  font-size: ${th('fontSizeBase')};
+  line-height: 24px;
+  margin-top: 8px;
+`
+export const ChatContainer = styled.div`
+  border-top: 2px solid #eee;
+  display: flex;
+  justify-content: space-between;
+  width: 100%;
+  margin-bottom: 8px;
+`
+
+export const Container = styled.div`
+  display: flex;
+  justify-content: space-between;
+  width: 100%;
+`
+export const ContainerRight = styled.div`
+  display: flex;
+  flex-direction: row-reverse;
+  justify-content: end;
+  margin-top: 5px;
+  margin-bottom: -8px;
+  max-width: 100%;
+  padding-right: 25px;
+`
+
+export const Author = styled.div`
+  font-weight: 700;
+  width: 50%;
+`
+export const Date = styled.div`
+  width: 50%;
+  display: flex;
+  justify-content: flex-end;
+`
+
+export const Type = styled.div`
+  width: 100%;
+  color: ${props => props.color};
+`
+export const File = styled.div`
+  width: 100%;
+  text-decoration: underline;
+  display: flex;
+  color: #686868;
+`
+export const Label = styled.label`
+  display: flex;
+  color: ${props => props.color};
+  cursor: pointer;
+`
+
+export const Action = styled.div`
+  width: 100%;
+  text-align: center;
+  border-bottom: 1px solid #686868;
+  line-height: 0.1em;
+  margin: 10px 0 20px;
+  span {
+    font-weight: 600;
+    background: #fff !important;
+    padding: 0 10px;
+    color: #686868;
+  }
+`
+export const VerticalContainer = styled.div`
+  display: flex;
+  flex-direction: column;
+  width: ${props => (props.fullWidth ? '100%' : '67%')};
+  margin-top: 8px;
+  justify-content: space-between;
+  position: relative;
+
+  .mentions--multiLine .mentions__control {
+    font-size: 14pt;
+  }
+  .mentions--multiLine .mentions__highlighter {
+    border: 1px solid transparent;
+    padding: 9px;
+    padding-bottom: 40px !important;
+    outline: 0;
+    height: 160px !important;
+    max-height: 160px !important;
+    /* max-width: 500px; */
+    overflow: auto !important;
+    text-rendering: geometricPrecision;
+    line-height: 24px;
+  }
+  textarea {
+    height: 160px;
+    max-height: 160px !important;
+    overflow: auto !important;
+    padding-bottom: 40px !important;
+    border-radius: 5px;
+    resize: none;
+  }
+  .mentions--multiLine .mentions__input {
+    border: 1px solid silver;
+    padding: 9px;
+    outline: 0;
+    text-rendering: geometricPrecision;
+    height: 160px !important;
+    max-height: 160px !important;
+    /* max-width: 500px; */
+    overflow: auto !important;
+    line-height: 24px;
+  }
+
+  .mentions__suggestions__list {
+    background-color: white;
+    border: 1px solid rgba(0, 0, 0, 0.15);
+    font-size: 10pt;
+  }
+
+  .mentions__suggestions__item {
+    padding: 5px 15px;
+    border-bottom: 1px solid rgba(0, 0, 0, 0.15);
+  }
+
+  .mentions__suggestions__item--focused {
+    background-color: #cee4e5;
+  }
+
+  .mentions__mention {
+    position: relative;
+    z-index: 1;
+    color: blue;
+    text-shadow: 1px 1px 1px white, 1px -1px 1px white, -1px 1px 1px white,
+      -1px -1px 1px white;
+    text-decoration: underline;
+    pointer-events: none;
+  }
+`
+
+export const ButtonsContainer = styled.div`
+  bottom: 10px;
+  width: 100%;
+  display: flex;
+  position: absolute;
+  right: 4;
+  bottom: ${props => (props.hasFileUploaded ? '30px' : ' 0px')};
+  width: 100%;
+  justify-content: space-between;
+  align-content: flex-end;
+`
+export const SendButton = styled(Button)`
+  height: 36px;
+  padding: 0 8px;
+  margin-right: 10px;
+`

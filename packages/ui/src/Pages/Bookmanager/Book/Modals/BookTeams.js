@@ -4,7 +4,7 @@
 /* eslint-disable react/prop-types */
 import React, { useState, useRef } from 'react'
 import { groupBy, map } from 'lodash'
-import { useMutation, useQuery } from '@apollo/react-hooks'
+import { useMutation } from '@apollo/react-hooks'
 import { getOperationName } from 'apollo-utilities'
 import styled from 'styled-components'
 import Modal from 'react-modal'
@@ -80,25 +80,15 @@ export default ({ book }) => {
   const modalRef = useRef(null)
   const [updateBookTeam] = useMutation(query.UPDATE_BOOK_TEAM)
 
-  const { data: teamMembers } = useQuery(query.GET_BOOK_TEAMS, {
-    variables: {
-      where: {
-        objectId: book.id,
-      },
-    },
-  })
-
   let verifiedUsers = []
-  ;((teamMembers || {}).teams || []).forEach(team => {
+  ;((book || {}).teams || []).forEach(team => {
     if (team.members.length) {
-      const flatMembers = team.members
-        .filter(member => member.status === 'enabled')
-        .map(member => ({
-          id: member.user.id,
-          teamId: team.id,
-          userId: member.user.id,
-          username: member.user.username,
-        }))
+      const flatMembers = team.members.map(member => ({
+        id: member.user.id,
+        teamId: team.id,
+        userId: member.user.id,
+        username: member.user.username,
+      }))
       verifiedUsers = verifiedUsers.concat(flatMembers)
     }
   })
@@ -172,11 +162,10 @@ export default ({ book }) => {
                         )
 
                         updateBookTeam({
+                          awaitRefetchQueries: true,
                           refetchQueries: [
-                            getOperationName(query.GET_BOOK_TEAMS),
                             getOperationName(query.GET_BOOK_COMPONENT),
                           ],
-                          awaitRefetchQueries: true,
                           variables: {
                             input: updatedTeams,
                           },
@@ -198,11 +187,11 @@ export default ({ book }) => {
                     Cancel
                   </OutlinedButton>
                   <IconButton
+                    icon="trash-2"
                     onClick={async () => {
                       modalRef.current.unassign(tableProps.selectedRows)
                     }}
                     primary
-                    icon="trash-2"
                   >
                     Remove from team
                   </IconButton>

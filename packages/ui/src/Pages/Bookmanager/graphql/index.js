@@ -86,6 +86,26 @@ const bookComponent = `
   versionName
   isReplacement
   status
+  teams {
+    id
+    role
+    members {
+      id
+      user {
+        username
+        givenName
+        surname
+        id
+        status
+      }
+      status
+    }
+    object {
+      objectId
+      objectType
+    }
+    name
+  }
   metadata {
     author {
       ${editorAuthor}
@@ -97,6 +117,10 @@ const bookComponent = `
     date_created
     date_updated
     section_titles
+  }
+  channels {
+    id
+    topic
   }
 `
 
@@ -114,6 +138,32 @@ const GET_BOOK_USERS = gql`
       }
       organisation {
         id
+        users {
+          results {
+            id
+            username
+          }
+        }
+        teams {
+          id
+          role
+          members {
+            id
+            user {
+              username
+              givenName
+              surname
+              id
+              status
+            }
+          status
+          }
+          object {
+            objectId
+            objectType
+          }
+          name
+        }
       }
       divisions {
         id
@@ -169,31 +219,22 @@ const GET_BOOK_USERS = gql`
       teams {
         id
         role
+        members {
+          id
+          user {
+            username
+            givenName
+            surname
+            id
+            status
+          }
+        status
+        }
         object {
           objectId
           objectType
         }
         name
-      }
-      users {
-        metadata {
-          total
-          skip
-          take
-        }
-        results {
-          id
-          username
-          email
-          givenName
-          surname
-          status
-          teams {
-            id
-            role
-            name
-          }
-        }
       }
       metadata {
         author {
@@ -282,25 +323,6 @@ const CHECKALL_BOOK = gql`
   }
 `
 
-const GET_BOOK_TEAMS = gql`
-  query getBookTeams($where: TeamWhereInput) {
-    teams(where: $where) {
-      members {
-        id
-        user {
-          username
-          id
-          status
-        }
-        status
-      }
-      id
-      role
-      name
-    }
-  }
-`
-
 const UPDATE_BOOK_TEAM = gql`
   mutation updateBookTeamMembers($input: [BookTeamMemberInput]) {
     updateBookTeamMembers(input: $input) {
@@ -317,7 +339,7 @@ const UPDATE_BOOK_TEAM = gql`
 `
 
 const UPLOAD_CONVERT_FILE = gql`
-  mutation uploadConvertFiles($files: [UploadConvertFiles!], $id: ID!) {
+  mutation uploadConvertFiles($files: [FileUploadInput!], $id: ID!) {
     uploadConvertFiles(files: $files, id: $id) {
       id
       title
@@ -377,32 +399,6 @@ const GET_BOOK_COMPONENT = gql`
   query getBookComponent($id: ID!) {
     getBookComponent(id: $id) {
       ${bookComponent}
-      users {
-        userId
-        username
-        surname
-        givenName
-        teams {
-          id
-          role
-          name
-        }
-      }
-      bookComponentUsers {
-        results {
-          id
-          username
-          email
-          givenName
-          surname
-          status
-          teams {
-            id
-            role
-            name
-          }
-        }
-      }
       publishedVersions {
         id
         bookId
@@ -474,7 +470,7 @@ const UPDATE_BOOK_COMPONENT_ORDER = gql`
   }
 `
 const UPLOAD_FILE_VERSION = gql`
-  mutation($file: UploadVersionFile, $id: ID!) {
+  mutation($file: FileUploadInput, $id: ID!) {
     uploadFileVersion(file: $file, id: $id) {
       ${bookComponentVersion}
     }
@@ -482,7 +478,7 @@ const UPLOAD_FILE_VERSION = gql`
 `
 
 const UPLOAD_SUPPLEMENTARY_FILE = gql`
-  mutation($files: [UploadVersionFile], $id: ID!) {
+  mutation($files: [FileUploadInput], $id: ID!) {
     uploadSupplementaryFile(files: $files, id: $id) {
       ${bookComponentFile}
     }
@@ -490,7 +486,7 @@ const UPLOAD_SUPPLEMENTARY_FILE = gql`
 `
 
 const UPLOAD_REPLACE_SUPPLEMENTARY_FILE = gql`
-mutation($file: UploadVersionFile, $id: ID!) {
+mutation($file: FileUploadInput, $id: ID!) {
   uploadReplaceSupplementaryFile(file: $file, id: $id) {
     ${bookComponentFile}
   }
@@ -523,12 +519,104 @@ mutation publishBookComponents(
     }
   }
 `
+
+const BOOK_COMPONENT_READY_TO_PUBLISH = gql`
+  mutation readyToPublishComponents(
+    $bookComponents: [UpdateBookComponentInput]
+  ) {
+    readyToPublishComponents(bookComponents: $bookComponents) {
+      id
+      status
+    }
+  }
+`
+
 const NEW_BOOK_COMPONENT_VERSION = gql`
 mutation createNewPublishedVersion($id: ID!) {
   createNewPublishedVersion(id:$id){
     ${bookComponent}
   }
 }
+`
+
+const NEW_MESSAGE = gql`
+  mutation(
+    $content: String
+    $type: String
+    $channelId: String
+    $files: [FileUploadInput]
+  ) {
+    createMessage(
+      content: $content
+      type: $type
+      channelId: $channelId
+      files: $files
+    ) {
+      content
+      user {
+        id
+      }
+      id
+      created
+      updated
+      files {
+        id
+        name
+      }
+      type
+    }
+  }
+`
+
+const FEEDBACK_PANEL_MESSAGES = gql`
+  query messages($channelId: ID, $first: Int, $after: String, $before: String) {
+    messages(
+      channelId: $channelId
+      first: $first
+      after: $after
+      before: $before
+    ) {
+      edges {
+        content
+        user {
+          id
+          username
+        }
+        id
+        created
+        updated
+        files {
+          id
+          name
+        }
+        type
+      }
+      pageInfo {
+        startCursor
+        hasPreviousPage
+        hasNextPage
+      }
+    }
+  }
+`
+const MESSAGES_SUBSCRIPTION = gql`
+  subscription messageCreated($channelId: ID) {
+    messageCreated(channelId: $channelId) {
+      id
+      created
+      updated
+      content
+      type
+      files {
+        id
+        name
+      }
+      user {
+        id
+        username
+      }
+    }
+  }
 `
 
 export default {
@@ -542,7 +630,6 @@ export default {
   GET_BOOK_DIVISIONS,
   DELETE_BOOKS,
   CHECKALL_BOOK,
-  GET_BOOK_TEAMS,
   GET_BOOK_COMPONENTS,
   GET_BOOK_COMPONENT,
   UPDATE_BOOK_TEAM,
@@ -553,6 +640,10 @@ export default {
   UPLOAD_REPLACE_SUPPLEMENTARY_FILE,
   DELETE_SUPPLEMENTARY_FILE,
   BOOK_COMPONENT_PUBLISH,
+  BOOK_COMPONENT_READY_TO_PUBLISH,
   RENAME_SUPPLEMENTARY_FILE,
   NEW_BOOK_COMPONENT_VERSION,
+  NEW_MESSAGE,
+  FEEDBACK_PANEL_MESSAGES,
+  MESSAGES_SUBSCRIPTION,
 }

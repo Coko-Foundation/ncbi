@@ -99,23 +99,6 @@ class DivisionService {
     const divisionService = new DivisionService(division)
     return divisionService
   }
-
-  static Teams() {
-    return {
-      author: {
-        name: 'Author',
-      },
-      // copyeditor: {
-      //   name: 'Copy Editor',
-      // },
-      // peerReviewer: {
-      //   name: 'Peer Reviewer',
-      // },
-      Previewer: {
-        name: 'Previewer',
-      },
-    }
-  }
 }
 
 module.exports = DivisionService

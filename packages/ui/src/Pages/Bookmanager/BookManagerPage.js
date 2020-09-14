@@ -32,6 +32,7 @@ const Root = styled.div`
   margin-left: 20px;
   margin-right: 20px;
 `
+
 const Header = styled.div`
   display: flex;
   flex-direction: row;
@@ -121,8 +122,9 @@ const BookManagerPage = ({
   const [updateBookComponentOrder] = useMutation(
     query.UPDATE_BOOK_COMPONENT_ORDER,
   )
-  const [updateBookComponents] = useMutation(query.UPDATE_BOOK_COMPONENTS)
-
+  const [readyToPublishComponents] = useMutation(
+    query.BOOK_COMPONENT_READY_TO_PUBLISH,
+  )
   const Publish =
     selectedRows.length > 0
       ? selectedRows.every(x => x.status === 'pre-published')
@@ -224,7 +226,6 @@ const BookManagerPage = ({
               </Column>
             </Row>
             <DivisionContainer
-              testId={section.label}
               bookComponents={section.bookComponents}
               disableDnd={
                 data.getBook.settings?.toc?.order_chapters_by === 'manual'
@@ -348,6 +349,7 @@ const BookManagerPage = ({
               }}
               selectedRows={selectedRows}
               setSelectedRows={setSelectedRows}
+              testId={section.label}
               updateOrder={({ listId: divisionId, index, row: { id } }) => {
                 updateBookComponentOrder({
                   variables: {
@@ -377,7 +379,7 @@ const BookManagerPage = ({
             disabled={!readyToPublish}
             icon="check"
             onClick={() => {
-              updateBookComponents({
+              readyToPublishComponents({
                 variables: {
                   bookComponents: selectedRows.map(selected => ({
                     id: selected.id,

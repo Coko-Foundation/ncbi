@@ -29,7 +29,7 @@ const RowItemCounter = styled.div`
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  width: 2%;
+  width: 1%;
   height: 36px;
   align-items: center;
   min-width: 50px;
@@ -71,6 +71,7 @@ const TextField = styled(uiTextField)`
   margin-bottom: 0 !important;
   width: 100%;
 `
+// #endregion
 
 const TextFieldComponent = ({ field, form, ...props }) => (
   <TextField {...field} {...props} />
@@ -101,14 +102,9 @@ const Card = React.forwardRef(
     }))
 
     return (
-      <div>
+      <div ref={elementRef} style={{ ...style }}>
         <FlexRow>
-          <RowItemCounter style={{ ...style }} ref={elementRef}>
-            <Icon size="2" color="#686868">
-              move
-            </Icon>
-            {index + 1}
-          </RowItemCounter>
+          <RowItemCounter>{index + 1}</RowItemCounter>
           <RowItem>
             <UiTableField name={`${name}[${index}].id`} type="hidden" />
 

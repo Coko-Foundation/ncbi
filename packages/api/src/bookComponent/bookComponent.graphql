@@ -16,16 +16,26 @@ type BookComponent {
   fileVersions: [BookComponentVersion]
   supplementaryFiles: [BookComponentFile]
   publishedVersions: [BookComponent]
-  users: [AvailableUser]
-  bookComponentUsers: UserSearchInput
+  teams: [BookComponentTeam]
+  channels: [Channel!]
 }
 
-type AvailableUser {
-  userId: ID
-  username: String
-  givenName: String
-  surname: String
-  teams: [Team]
+type BookComponentTeam {
+  id: ID!
+  type: String!
+  role: String!
+  name: String!
+  object: TeamObject
+  members: [BookComponentTeamMember!]
+  owners: [User]
+  global: Boolean
+}
+
+type BookComponentTeamMember {
+  id: ID
+  user: User
+  status: String
+  alias: Alias
 }
 
 type MetadataBookComponent {
@@ -60,19 +70,9 @@ input MetadataBookComponentInput {
   section_titles: [String]
 }
 
-input UploadConvertFiles {
-  data: Upload!
-  fileSize: Int
-}
-
 input BookComponentPublishInput {
   id: ID!
   type: PublishType
-}
-
-input UploadVersionFile {
-  data: Upload!
-  fileSize: Int
 }
 
 type PublishedBookComponent {
@@ -98,14 +98,14 @@ extend type Query {
 }
 
 extend type Mutation {
-  uploadConvertFiles(files: [UploadConvertFiles!], id: ID!): Book!
+  uploadConvertFiles(files: [FileUploadInput!], id: ID!): Book!
   deleteSupplementaryFile(versionName: String, parentId: ID!): String
   uploadSupplementaryFile(
-    files: [UploadVersionFile]
+    files: [FileUploadInput]
     id: ID!
   ): [BookComponentFile]
   uploadReplaceSupplementaryFile(
-    file: UploadVersionFile
+    file: FileUploadInput
     id: ID!
   ): BookComponentFile
   updateBookComponent(id: ID!, input: UpdateBookComponentInput): BookComponent!
@@ -121,6 +121,9 @@ extend type Mutation {
   publishBookComponents(
     bookComponent: [BookComponentPublishInput]
   ): [PublishedBookComponent]
+  readyToPublishComponents(
+    bookComponents: [UpdateBookComponentInput]
+  ): [BookComponent!]
   createNewPublishedVersion(id: ID!): BookComponent!
   renameSupplementaryFile(id: ID!, name: String!): String
 }

@@ -98,7 +98,7 @@ class SearchService {
       .limit()
       .order()
 
-    return await this.query.debug()
+    return await this.query
   }
 }
 

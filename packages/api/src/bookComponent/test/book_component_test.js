@@ -1,8 +1,8 @@
 /* eslint-disable jest/no-disabled-tests */
 const { model: User } = require('@pubsweet/model-user')
 const { createBookAndOrganization } = require('../../book/test/book_test')
-const { BookComponentService } = require('ncbi-data-services')
-const { model: FileVersion } = require('ncbi-data-model/src/fileVersion')
+// const { BookComponentService } = require('ncbi-data-services')
+// const { model: FileVersion } = require('ncbi-data-model/src/fileVersion')
 
 const { startServer } = require('pubsweet-server')
 const supertest = require('supertest')
@@ -111,7 +111,7 @@ describe('BookComponent GraphQL', () => {
   //   })
 
   //   const { body } = await graphqlQueryUpload(
-  //     `mutation($file: UploadVersionFile, $id: ID!) {
+  //     `mutation($file: FileUploadInput, $id: ID!) {
   //       uploadFileVersion(file: $file, id: $id) {
   //           id
   //           title
@@ -159,7 +159,7 @@ describe('BookComponent GraphQL', () => {
     )
 
     const { body } = await graphqlQueryUpload(
-      `mutation($files: [UploadConvertFiles!], $id: ID!) {
+      `mutation($files: [FileUploadInput!], $id: ID!) {
         uploadConvertFiles(files: $files, id: $id) {
             id
             title
@@ -172,6 +172,6 @@ describe('BookComponent GraphQL', () => {
       },
     )
 
-    // console.log(body)
+    console.log(body)
   })
 })

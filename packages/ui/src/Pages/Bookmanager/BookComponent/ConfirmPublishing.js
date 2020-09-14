@@ -221,7 +221,12 @@ export default ({ book, bookComponents, setBookComponentStatus, ...props }) => {
       >
         Publish
       </Button>
-      <StyledModal isOpen={modalIsOpen}>
+      <StyledModal
+        isOpen={modalIsOpen}
+        style={{
+          overlay: { zIndex: 1 },
+        }}
+      >
         <CreateModal width="90%">
           <ModalHeader hideModal={() => setIsOpen(false)}>
             {bookComponents.length === 1 ? (
