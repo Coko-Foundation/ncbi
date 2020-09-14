@@ -1,19 +1,38 @@
+/* eslint-disable no-return-await */
 /* eslint-disable no-plusplus */
 /* eslint-disable no-cond-assign */
 const {
   models: [{ model: Channel }],
 } = require('ncbi-data-model/src/channel')
 
+const {
+  models: [{ model: Team }],
+} = require('@pubsweet/model-team')
+
+const User = require('ncbi-data-model/src/user/user')
+
+const { flatten, uniqBy } = require('lodash')
+
 class ParseMessage {
   constructor(message) {
     this.message = message
-    this.parseUsers()
+    this.users = []
+    this.parseMentions()
   }
 
   async getData() {
     const { bookComponentVersionId } = await Channel.query().findById(
       this.message.channelId,
     )
+
+    await this.getUsers()
+    await this.getTeams()
+
+    // Filter user of the filter
+    this.users = this.users.filter(user => user.id !== this.message.userId)
+
+    this.users = uniqBy(this.users, 'id')
+
     return {
       bookComponentVersionId,
       currentUser: this.message.userId,
@@ -23,15 +42,48 @@ class ParseMessage {
     }
   }
 
-  async parseUsers() {
+  parseMentions() {
     // Get Users
-    const re = /(?:^|[ ])@([a-zA-Z]+)/gm
-    let m
-    while ((this.users = re.exec(this.message.content)) != null) {
-      if (m.index === re.lastIndex) {
-        re.lastIndex++
-      }
-    }
+    const removeNewLine = /(\r\n|\n|\r)/gm
+    const regexMentions = /(?:^|[ ])@([0-9a-zA-Z[()\]-]+)/gi
+
+    const content = this.message.content.replace(removeNewLine, '')
+    const mentions = content.match(regexMentions)
+
+    this.mentionsIds = (mentions || []).map(
+      mention => mention.match(/\(([^)]+)\)/)[1],
+    )
+  }
+
+  async getUsers() {
+    this.users = this.users.concat(
+      flatten(
+        await Promise.all(
+          this.mentionsIds.map(
+            async mention => await User.query().findOne({ id: mention }),
+          ),
+        ),
+      ).filter(user => user !== undefined),
+    )
+  }
+
+  async getTeams() {
+    this.users = this.users.concat(
+      flatten(
+        (
+          await Promise.all(
+            this.mentionsIds.map(
+              async mention =>
+                await Team.query()
+                  .findOne({ id: mention })
+                  .eager('[members.[user, alias]]'),
+            ),
+          )
+        )
+          .filter(team => team !== undefined)
+          .map(team => team.members.map(teamMember => teamMember.user)),
+      ),
+    )
   }
 }
 

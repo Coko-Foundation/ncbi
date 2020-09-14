@@ -22,12 +22,15 @@ const {
   models: [{ model: Channel }],
 } = require('../channel')
 
-const {
-  model: BookComponentVersion,
-} = '../bookComponentVersion/bookComponentVersion'
-const { model: BookComponent } = '../bookComponent/bookComponent'
+const { model: BookComponentVersion } = require('../bookComponentVersion/')
+const { model: BookComponent } = require('../bookComponent/')
 
 const resolvers = {
+  Message: {
+    async files(message, _, ctx) {
+      return (await File.query().whereIn('id', message.files)) || []
+    },
+  },
   Mutation: {
     createMessage: async (
       _,
@@ -72,8 +75,8 @@ const resolvers = {
       }).save()
 
       const parseMessage = new ParseMessage(savedMessage)
-      const review = new ReviewService(parseMessage)
-      const response = review.doReview()
+      const review = new ReviewService(await parseMessage.getData())
+      const response = await review.doReview()
 
       if (
         (response.status === 'requestReview' && type === 'requestReview') ||
@@ -84,6 +87,7 @@ const resolvers = {
           'id',
           channelId,
         )
+
         const latestFileVersion = await BookComponentVersion.query()
           .findOne({ bookComponentId: bookComponentVersionId })
           .orderBy('versionName', 'desc')
@@ -153,11 +157,6 @@ const resolvers = {
         const pubsub = await getPubsub()
         return pubsub.asyncIterator(`${MESSAGE_CREATED}.${vars.channelId}`)
       },
-    },
-  },
-  Message: {
-    async files(message, _, ctx) {
-      return (await File.query().whereIn('id', message.files)) || []
     },
   },
 }

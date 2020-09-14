@@ -1,19 +1,22 @@
+/* eslint-disable consistent-return */
 /* eslint-disable no-return-await */
 const { model: Review } = require('ncbi-data-model/src/review')
 const pick = require('lodash/pick')
 
 class ReviewService {
   constructor(message = {}) {
-    this.message = message.getData ? message.getData() : message
+    this.message = message
   }
 
   async checkResponses() {
     const usersReview = await this.loadReview()
 
     let status = 'requestReview'
-    status = usersReview.every(review => review.status === 'approve')
-      ? 'approve'
-      : status
+    status =
+      usersReview.length > 0 &&
+      usersReview.every(review => review.status === 'approve')
+        ? 'approve'
+        : status
 
     status = usersReview.some(review => review.status === 'requestChanges')
       ? 'requestChanges'
@@ -21,7 +24,9 @@ class ReviewService {
 
     return {
       status,
-      usersReview: pick(usersReview, ['id', 'status', 'userId']),
+      usersReview: usersReview.map(userReview =>
+        pick(userReview, ['id', 'status', 'userId']),
+      ),
     }
   }
 
@@ -42,11 +47,11 @@ class ReviewService {
     if (this.message.type === 'requestReview') {
       Promise.all(
         this.message.users.map(async user => {
-          if (!this.userHasReview(user)) {
+          if (!(await this.userHasReview(user.id))) {
             const reviewCreated = new Review({
               bookComponentVersionId: this.message.bookComponentVersionId,
               messageId: this.message.id,
-              userId: user,
+              userId: user.id,
             })
             return await reviewCreated.save()
           }

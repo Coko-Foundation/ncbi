@@ -9,8 +9,8 @@ create table reviews (
   -- foreign
   book_component_version_id uuid REFERENCES book_component(book_component_version_id) INITIALLY DEFERRED,
   user_id uuid NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-  message_id uuid NOT NULL REFERENCES messages(id)
+  message_id uuid NOT NULL REFERENCES messages(id),
   
   -- own
-  status text default 'reviewRequest',
+  status text default 'requestReview'
 );
