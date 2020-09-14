@@ -13,9 +13,25 @@ const { getPubsub } = pubsubManager
 
 const MESSAGE_CREATED = 'MESSAGE_CREATED'
 
+const getContentFromStatus = bookComponentVersion => {
+  const status = {
+    'pre-publish': 'Ready to publish',
+    preview: `${bookComponentVersion.metadata.filename} (V${bookComponentVersion.versionName}) preview generated`,
+    published: 'Published',
+  }
+
+  return status[bookComponentVersion.status]
+}
+
 class CreateBotComment {
   async handle({ user, data }) {
     const pubsub = await getPubsub()
+
+    data = data.map(bc => {
+      bc.bookComponentVersionId =
+        bc.bookComponentVersionId || bc.bookComponentId
+      return bc
+    })
 
     const channels = await Channel.query().whereIn(
       'bookComponentVersionId',
@@ -35,7 +51,7 @@ class CreateBotComment {
       bookComponents.map(async bc => {
         const savedMessage = await new Message({
           channelId: bc.channels.id,
-          content: bc.status === 'published' ? 'Published' : 'Ready to publish',
+          content: getContentFromStatus(bc),
           files: [],
           type: 'bot',
           userId: user,

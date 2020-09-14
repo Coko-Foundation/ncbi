@@ -3,6 +3,7 @@
 /* eslint-disable arrow-body-style */
 /* eslint-disable no-param-reassign */
 // const pubsweetServer = require('pubsweet-server')
+
 const {
   getPubsub,
   asyncIterators,
@@ -166,6 +167,11 @@ const uploadFileVersion = async (_, { file, id }, context) => {
     .orderBy('created', 'desc')
 
   bookComponentVersionResult.files = await bookComponentVersionResult.getFiles()
+
+  context.connectors.Events.model.notify('newFileVersion', {
+    data: [bookComponentVersionResult],
+    user: context.user,
+  })
 
   return bookComponentVersionResult
 }
