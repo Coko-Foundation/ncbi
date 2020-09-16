@@ -26,10 +26,10 @@ startApp () {
       fi
 
       #run kafka Service
-      # if [ -d "../services/src/kafkaService/" ]; then
-      #   BoldLog "Kafka client has started"
-      # node ../services/src/kafkaService/index.js
-      # fi
+      if [ -d "../services/src/kafkaService/" ]; then
+        BoldLog "Kafka client has started"
+      node ../services/src/kafkaService/index.js
+      fi
 
       # run pubsweet app
       if [ "$NODE_ENV" == "production" ]; then
