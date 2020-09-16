@@ -9,12 +9,12 @@ const kafka = new KafkaRest({
   url: 'https://test.ncbi.nlm.nih.gov/books/kafka',
 })
 
-// kafka.topics.list((err, topic) => {
-//   console.log(err, topic)
-//   // topic is a Topic object
-// })
+kafka.topics.list((err, topic) => {
+  console.log(err, topic)
+  // topic is a Topic object
+})
 
-kafka.consumer('my-consumer-group-2').join(
+kafka.consumer('my-consumer-group-3').join(
   {
     'auto.offset.reset': 'smallest',
     format: 'binary',
