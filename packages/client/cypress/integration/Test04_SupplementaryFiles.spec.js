@@ -58,14 +58,28 @@ describe('Supplementary files', () => {
     cy.wait(30)
     cy.contains('New name edited')
   })
-  it('Upload new version of supplementary file', () => {
-    const newFile = 'appg-et1.xlsx'
-    cy.contains('Replace')
-    cy.get('[type="file-input"]')
-      .attachFile(newFile)
-      .trigger('change', { force: true })
-
-    cy.wait(2500)
-    cy.get('.ReactVirtualized__Table__row').should('contain', 'V2')
+  // it('Upload new version of supplementary file', () => {
+  //   const newFile = 'appg-et1.xlsx'
+  //   cy.contains('Replace')
+  //   cy.get('[type="file-input"]')
+  //     .attachFile(newFile)
+  //     .trigger('change', { force: true })
+  //
+  //   cy.wait(2500)
+  //   cy.get('.ReactVirtualized__Table__row').should('contain', 'V2')
+  // })
+  it('Supp files buttons should be disabled after chapter is published', () => {
+    cy.get('[data-test-id="tab-container"]:first').click()
+    cy.get('[data-test-id="save-book-component-metadata"]')
+      .contains('Ready to publish')
+      .click()
+    cy.contains('Publish').click()
+    cy.wait(20)
+    cy.get('[data-test-id="save-book-comp-publish"]').click()
+    cy.contains('Files').click()
+    cy.wait(30)
+    cy.contains('Book Component').click()
+    cy.contains('Supplementary').click()
+    cy.get('button').should('be.disabled')
   })
 })
