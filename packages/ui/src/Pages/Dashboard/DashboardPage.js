@@ -105,8 +105,9 @@ const NavigationBar = () => {
             // />,
           ]
         }
-        title={title}
-      />
+      >
+        {title}
+      </NavBar>
       <Filter isOpened={filterOpened} items={filterItems} />
     </div>
   )

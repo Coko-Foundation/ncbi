@@ -79,7 +79,7 @@ const Button = css`
   margin: 0 calc(${th('gridUnit')} / 3);
   padding: 0;
   width: ${props => (props.fullWidth ? '100%' : 'auto')};
-  height: ${props => (props.submit ? '40px' : '100%')};
+  height: ${props => (props.submit ? '40px' : 'auto')};
   span {
     text-transform: none !important;
   }
@@ -132,7 +132,6 @@ const edits = {
   colorApprove: '#578000',
   colorPrimary: '#205493',
   colorSecondary: '#5792D8',
-  colorGreyLight: '#EEEEEE',
   colorGreyDark: '#BDBDBD',
   borderColor: '#aeb0b5',
   colorErrorLight: '#B40422',
@@ -151,6 +150,8 @@ const edits = {
   colorPrimaryDarker: '#205493;',
   colorWhite: '#ffffff;',
   colorGrey: '#aeb0B5;',
+  colorGreyLight: '#aeb0b5;',
+  colorRedPrimary: '#E31C3D;',
   cssOverrides: {
     ui: {
       Accordion,

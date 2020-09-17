@@ -10,6 +10,7 @@ import { th } from '@pubsweet/ui-toolkit'
 const Root = styled.nav`
   display: flex;
   align-items: center;
+  align-content: center;
   padding: ${th('gridUnit')} calc(${th('gridUnit')} * 2);
   background: #eeeeee;
   justify-content: space-between;
@@ -20,7 +21,8 @@ const Section = styled.div`
   display: flex;
   align-items: left;
 `
-const Title = styled.p`
+const Title = styled.div`
+  display: flex;
   align-items: left;
   flex-grow: 1;
   margin: 0;
@@ -48,9 +50,9 @@ const Item = styled.div`
 
 // #endregion
 
-const NavBar = ({ title, className, pushRightAfter, navComponents }) => (
+const NavBar = ({ children, className, pushRightAfter, navComponents }) => (
   <Root className={className}>
-    <Title>{title} </Title>
+    <Title>{children}</Title>
     <Section>
       <MenuItems pushRightAfter={pushRightAfter}>
         {navComponents &&
@@ -65,6 +67,7 @@ const NavBar = ({ title, className, pushRightAfter, navComponents }) => (
 )
 
 NavBar.propTypes = {
+  children: PropTypes.node,
   navComponents: PropTypes.arrayOf(PropTypes.element),
 }
 
