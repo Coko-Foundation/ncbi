@@ -399,7 +399,7 @@ const BookManagerPage = ({
               })
             }}
             primary
-            size="2"
+            size="small"
           >
             Ready to publish
           </IconButton>,

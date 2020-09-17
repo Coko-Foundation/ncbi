@@ -297,3 +297,19 @@ export const Column = styled.div`
   padding-right: calc(${th('gridUnit')} * 5);
   display: inline-block;
 `
+export const Line = styled.div`
+  height: 1px;
+  border: 1px solid ${th('colorPrimaryDark')};
+  margin-bottom: ${th('gridUnit')};
+`
+export const IconButton = styled(uiIconButton)`
+  padding: 0 8px;
+  border-radius: ${th('borderRadius')};
+  span {
+    padding: 0 2px;
+  }
+  svg {
+    max-width: 20px;
+    min-width: 15px;
+  }
+`
