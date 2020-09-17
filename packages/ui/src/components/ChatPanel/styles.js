@@ -29,12 +29,6 @@ export const FeedBackItemsContainer = styled.div`
   flex-direction: column;
   overflow-y: auto !important;
 `
-export const IconButton = styled(uiIconButton)`
-  svg {
-    max-width: 20px;
-    min-width: 15px;
-  }
-`
 
 export const StyledModal = styled(Modal)`
   > div {
@@ -216,4 +210,20 @@ export const SendButton = styled(Button)`
   height: 36px;
   padding: 0 8px;
   margin-right: 10px;
+`
+export const Line = styled.div`
+  height: 1px;
+  border: 1px solid ${th('colorPrimaryDark')};
+  margin-bottom: ${th('gridUnit')};
+`
+export const IconButton = styled(uiIconButton)`
+  padding: 0 8px;
+  border-radius: ${th('borderRadius')};
+  span {
+    padding: 0 2px;
+  }
+  svg {
+    max-width: 20px;
+    min-width: 15px;
+  }
 `
