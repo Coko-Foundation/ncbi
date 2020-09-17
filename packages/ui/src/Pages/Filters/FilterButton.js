@@ -13,6 +13,7 @@ const Icon = styled(uiIcon)`
   background: ${th('colorPrimaryDarker')};
   color: ${th('colorWhite')};
   cursor: pointer;
+  border-radius: ${th('borderRadius')};
   &&:hover {
     background: ${th('colorPrimary')};
   }

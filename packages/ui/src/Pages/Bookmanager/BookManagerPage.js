@@ -8,8 +8,8 @@
 import React, { useEffect, useState } from 'react'
 import styled from 'styled-components'
 import { useQuery, useMutation, useApolloClient } from '@apollo/react-hooks'
-import { Accordion, Checkbox, TextField } from '@pubsweet/ui'
-import { lighten } from '@pubsweet/ui-toolkit'
+import { Accordion, Checkbox, TextField, Button } from '@pubsweet/ui'
+import { th } from '@pubsweet/ui-toolkit'
 import { cloneDeep } from 'lodash'
 import DivisionContainer from './Book/DivisionContainer'
 import query from './graphql'
@@ -19,6 +19,7 @@ import {
   NavBar,
   Document,
   IconButton,
+  Line,
 } from '../../components'
 import { FilterButton } from '../Filters'
 import useMenu from './../../common/useMenu'
@@ -37,18 +38,6 @@ const Root = styled.div`
   flex-direction: column;
   margin-left: 20px;
   margin-right: 20px;
-`
-
-const Header = styled.div`
-  display: flex;
-  flex-direction: row;
-  align-content: space-between;
-  justify-content: space-between;
-`
-
-const Line = styled.div`
-  height: 1px;
-  border: 1px solid ${lighten('colorPrimaryDark', 0.8)};
 `
 
 const Column = styled.div`
@@ -80,15 +69,12 @@ const Row = styled.div`
     align-content: left;
     font-weight: 900;
   }
-  /* margin-left: 10px; */
   height: ${props => props.height || '40px'};
 `
-// const IconButton = styled(uiIconButton)`
-//   padding-right: 8px;
-//   svg {
-//     max-width: 20px;
-//   }
-// `
+const HeaderAccorddion = styled.div`
+  position: absolute;
+  left: 100px;
+`
 
 const arrayMove = (arr, oldIndex, newIndex) => {
   if (newIndex >= arr.length) {
@@ -184,17 +170,30 @@ const BookManagerPage = ({
         ]}
         pushRightAfter={1}
       >
-        <Document format={data.getBook.workflow} /> {data.getBook.title}
+        <Document format={data.getBook.workflow} />
+        <div>{data.getBook.title}</div>
       </NavBar>
       <Root>
-        <Header>{/* <Title>{data.getBook.title}</Title> */}</Header>
+        {/* <Header><Title>{data.getBook.title}</Title></Header> */}
         {data.getBook.divisions.map(section => [
           <Accordion
-            label={section.label
-              .replace(/([a-z0-9])([A-Z])/g, '$1 $2')
-              .toUpperCase()}
+            label={section.label.replace(/([a-z0-9])([A-Z])/g, '$1 $2')}
             startExpanded
           >
+            <HeaderAccorddion>
+              {section.label === 'body' ? (
+                <>
+                  <IconButton icon="plus" primary size="small">
+                    Add Part
+                  </IconButton>
+                  <Button color={th('colorPrimaryDarker')} outline size="small">
+                    Collapse all
+                  </Button>
+                </>
+              ) : (
+                ''
+              )}
+            </HeaderAccorddion>
             <Row height="40px">
               <Column width="15px">
                 <Checkbox
@@ -230,9 +229,7 @@ const BookManagerPage = ({
               </Column>
               <ColumnTitle className="header">TITLE</ColumnTitle>
               <Column className="header">VERSION</Column>
-              <Column className="header" width="150px">
-                LAST PUBLISHED
-              </Column>
+
               <Column className="header">STATUS </Column>
               <Column className="header" width="200px">
                 LAST UPDATED
@@ -402,7 +399,7 @@ const BookManagerPage = ({
               })
             }}
             primary
-            size="2"
+            size="small"
           >
             Ready to publish
           </IconButton>,

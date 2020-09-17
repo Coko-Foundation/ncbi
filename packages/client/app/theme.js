@@ -62,13 +62,23 @@ const TextField = css`
 const Button = css`
   /* stylelint-disable-next-line order/properties-alphabetical-order */
   cursor: pointer;
+  border-radius: ${th('borderRadius')};
   line-height: calc(${th('gridUnit')} * 3);
   text-transform: none !important;
+  margin: 0 calc(${th('gridUnit')} / 3);
   span {
     text-transform: none !important;
   }
 
   ${cokoTheme.cssOverrides.ui.Button};
+`
+const Accordion = css`
+  > div > span {
+    color: ${th('colorPrimaryDarker')};
+    text-transform: capitalize;
+    font-weight: 500;
+    font-style: normal;
+  }
 `
 
 // this cant get the styles from here
@@ -83,7 +93,6 @@ const IconButton = css`
     text-transform: none;
   }
   svg {
-    background: red;
     max-width: 20px !important;
     min-width: 15px;
   }
@@ -112,8 +121,10 @@ const edits = {
   colorWhite: '#ffffff;',
   colorRedPrimary: '#E31C3D;',
   colorGreyLight: '#aeb0b5;',
+  borderRadius: '5px',
   cssOverrides: {
     ui: {
+      Accordion,
       IconButton,
       Button,
       Tabs,
