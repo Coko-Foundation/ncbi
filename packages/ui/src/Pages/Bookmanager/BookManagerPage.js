@@ -193,7 +193,6 @@ const BookManagerPage = ({
             ) : (
               ''
             )}
-
             <Row height="40px">
               <Column width="15px">
                 <Checkbox
@@ -400,7 +399,7 @@ const BookManagerPage = ({
               })
             }}
             primary
-            size="2"
+            size="small"
           >
             Ready to publish
           </IconButton>,
