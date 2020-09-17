@@ -76,11 +76,10 @@ const Button = css`
   line-height: calc(${th('gridUnit')} * 3);
   text-transform: none !important;
   margin: 0 calc(${th('gridUnit')} / 3);
-  <<<<<<<headpadding: 0;
+  padding: 0;
   width: ${props => (props.fullWidth ? '100%' : 'auto')};
   height: ${props => (props.submit ? '40px' : 'auto')};
-  =======
->>>>>>> improvement(client): styling and refactor
+
   span {
     text-transform: none !important;
   }

@@ -23,7 +23,7 @@ const Section = styled.div`
 `
 const Title = styled.div`
   display: flex;
-  align-items: center;
+  align-items: left;
   flex-grow: 1;
   margin: 0;
   font-family: ${th('fontInterface')};
