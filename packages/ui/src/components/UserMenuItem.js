@@ -48,7 +48,7 @@ const DropdownTitle = styled(UIButton)`
 `
 const DropdownMenu = styled.ul`
   background-color: ${th('colorBackground')};
-  border: ${th('borderWidth')} ${th('borderStyle')} ${th('primaryColor')};
+  border: ${th('borderWidth')} ${th('borderStyle')} ${th('colorPrimary')};
   border-radius: ${props => props.theme.borderRadius};
   color: ${th('colorText')};
   display: ${props => (props.menuIsOpen ? 'block' : 'none')};

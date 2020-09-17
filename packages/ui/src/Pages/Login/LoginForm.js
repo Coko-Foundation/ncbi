@@ -19,7 +19,7 @@ const RemeberMeWrapper = styled.div`
   span,
   a {
     font-size: 12pt;
-    color: ${th('fontColor')};
+    color: ${th('colorText')};
     font-style: normal;
     text-decoration: none;
   }
@@ -31,7 +31,7 @@ const RemeberMeCheckbox = styled(Checkbox)`
 
 const NoAccountNote = styled.p`
   margin-bottom: 0;
-  color: ${th('fontColor')};
+  color: ${th('colorText')};
 `
 
 const UsernameInput = props => (

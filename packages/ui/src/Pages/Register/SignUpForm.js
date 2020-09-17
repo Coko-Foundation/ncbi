@@ -20,7 +20,7 @@ const FormNotes = styled.div`
   margin-bottom: 0;
   margin-top: 12px;
   display: flex;
-  color: ${th('fontColor')};
+  color: ${th('colorText')};
 `
 const RegisterNcbi = styled.div`
   text-align: left;

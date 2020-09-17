@@ -1,6 +1,8 @@
 /* eslint-disable react/prop-types */
 import React, { useState } from 'react'
 import ActionBar from './ActionBar'
+// import IconButton from './IconButton'
+import Pagination from '../components/Datatable/Pagination'
 
 export default ({
   tools = [],
@@ -55,7 +57,38 @@ export default ({
     width: '150',
   }
 
+  // const Pagination = (initVariables, variables, count) => {
+  //   return (
+  //     <Pagination
+  //       currentPage={
+  //         variables ? variables.input.skip / variables.input.take + 1 : 1
+  //       }
+  //       key="pagination"
+  //       onPageChanged={pagination => {
+  //         const { currentPage } = pagination
+  //         setSelectedRows([])
+  //         const variable = variables || initVariables
+  //         getData({
+  //           variables: merge(variable, {
+  //             input: {
+  //               skip: variable.input.take * currentPage - variable.input.take,
+  //               take: variable.input.take,
+  //             },
+  //           }),
+  //         })
+  //       }}
+  //       pageLimit={
+  //         variables
+  //           ? parseInt(variables.input.take, 10)
+  //           : parseInt(initVariables.input.take, 10)
+  //       }
+  //       pageNeighbours={1}
+  //       totalRecords={parseInt(count, 10)}
+  //     />
+  //   )
+  // }
   // TODO: add pagination component
+
   return (
     <>
       {children({ checkboxColumn, selectedRows, setSelectedRows })}
@@ -72,7 +105,7 @@ export default ({
               />
             ))
           }
-          // TODO: pagination
+          middleComponents={[]}
           pushRightAfter={pushRightAfter}
         />
       )}

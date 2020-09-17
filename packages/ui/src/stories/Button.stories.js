@@ -16,6 +16,12 @@ export const PrimaryWithIcon = () => (
 )
 
 export const DefaultButton = () => <IconButton>Hide archived</IconButton>
+export const DefaultPrimaryButton = () => (
+  <IconButton primary>Primary default</IconButton>
+)
+export const DefaultSecondaryButton = () => (
+  <IconButton secondary>Secondary default</IconButton>
+)
 export const StartIconButton = () => (
   <IconButton icon="archive">Archive</IconButton>
 )

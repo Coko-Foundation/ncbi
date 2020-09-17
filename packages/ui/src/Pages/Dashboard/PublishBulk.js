@@ -9,12 +9,13 @@ import {
   SelectInformation,
   UpdateConfirmation,
   Dropdown,
+  IconButton,
 } from '../../components'
 
 export default ({ refetchData, selectedRows = [] }) => {
   const [modalIsOpen, setIsOpen] = useState(false)
   const [agreement, setagreementStatus] = useState(false)
-  const [updateOrg] = useMutation(query.UPDATE_ORGANISATION)
+  // const [updateOrg] = useMutation(query.UPDATE_ORGANISATION)
 
   const options = [
     {
@@ -37,14 +38,23 @@ export default ({ refetchData, selectedRows = [] }) => {
 
   return (
     <>
-      <Dropdown
+      {/* <Dropdown
         itemsList={options}
         primary
         value={agreement || false}
         direction="up"
       >
         Publish
-      </Dropdown>
+      </Dropdown> */}
+      <IconButton
+        primary
+        onClick={e => {
+          setIsOpen(true)
+        }}
+      >
+        {' '}
+        Publish
+      </IconButton>
 
       {selectedRows.length ? (
         <UpdateConfirmation

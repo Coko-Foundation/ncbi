@@ -30,6 +30,7 @@ export { default as NavBar } from './NavBar'
 export { default as IconButton } from './IconButton'
 export { default as ActionButtonUI } from './ActionButtonUI'
 export { default as BookIcon } from './BookIcon'
+export { default as Filter } from './Filter'
 
 export { default as SecondaryMenu } from './SecondaryMenu'
 

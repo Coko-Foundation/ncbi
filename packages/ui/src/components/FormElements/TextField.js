@@ -20,7 +20,7 @@ const StyledTextField = styled(UiTextField)`
   input {
     height: calc(${th('gridUnit')} * 4);
     ${props => props.readOnly && readOnly};
-    color: ${th('fontColor')};
+    color: ${th('colorText')};
     border: 1px solid #aeb0b5;
     border-radius: 2px;
     border-color: ${props => (props.hasError ? '#e31c3d' : '#aeb0b5')};
@@ -28,7 +28,7 @@ const StyledTextField = styled(UiTextField)`
   > label {
     text-align: start;
     font-size: 12pt;
-    color: ${th('fontColor')};
+    color: ${th('colorText')};
     margin-bottom: 4px;
   }
 `

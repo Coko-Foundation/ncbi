@@ -29,7 +29,7 @@ const StyledDropdown = styled.div`
 const DropdownTitle = styled(UIButton)`
   cursor: pointer;
   display: inline-block;
-  background: ${th('primaryColor')};
+  background: ${th('colorPrimary')};
   border: ${th('borderWidth')} ${th('borderStyle')} ${th('buttonBorderColor')};
   min-width: calc(${th('gridUnit')} * 12);
   /* line-height: calc(${th('gridUnit')} * 3); */
@@ -51,7 +51,7 @@ const DropdownTitle = styled(UIButton)`
 `
 const DropdownMenu = styled.ul`
   background-color: ${th('colorBackground')};
-  border: ${th('borderWidth')} ${th('borderStyle')} ${th('primaryColor')};
+  border: ${th('borderWidth')} ${th('borderStyle')} ${th('colorPrimary')};
   border-radius: ${th('borderRadius')};
   color: ${th('colorText')};
   display: ${props => (props.menuIsOpen ? 'block' : 'none')};

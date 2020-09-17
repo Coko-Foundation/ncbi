@@ -1,4 +1,3 @@
-/* eslint-disable no-nested-ternary */
 import React from 'react'
 import PropTypes from 'prop-types'
 import styled from 'styled-components'
@@ -7,20 +6,17 @@ import { override, th } from '@pubsweet/ui-toolkit'
 
 const Icon = styled(UIIcon)`
   width: 20px;
-  margin: 0 auto;
-  padding: ${props => (props.paddingRight ? '0 4px' : 0)};
+  margin: ${props => (props.marginRight ? '0 4px 0 0' : '0 auto')};
+  padding: 0;
   ${override('ui.Button.Icon')};
 `
 
 const StyledButtonIcon = styled(UIButton)`
+  background-color: ${props =>
+    props.primary ? '#205493' : props.secondary ? '#5792D8' : 'transparent'};
+  border: ${th('borderWidth')} ${th('borderStyle')};
   border-color: ${props =>
-    props.primary
-      ? th('colorSecondary')
-      : props.danger
-      ? '#E31C3D'
-      : th('colorPrimary')};
-  border-style: ${th('borderStyle')};
-  border-width: ${th('borderWidth')};
+    props.danger ? '#E31C3D' : props.secondary ? '#5792D8' : '#205493'};
   border-radius: 2px;
   font-family: ${th('fontDefault')};
   font-size: ${th('fontSizeBase')};
@@ -37,11 +33,7 @@ const StyledButtonIcon = styled(UIButton)`
   &:active,
   &:focus {
     border-color: ${props =>
-      props.primary
-        ? th('colorSecondary')
-        : props.danger
-        ? '#B40422'
-        : th('colorPrimary')};
+      props.danger ? '#B40422' : props.secondary ? '#5792D8' : '#205493'};
     border-style: ${th('borderStyle')};
     border-width: ${th('borderWidth')};
   }
@@ -49,17 +41,18 @@ const StyledButtonIcon = styled(UIButton)`
     cursor: pointer;
   }
 `
+
 const StyledButton = styled(UIButton)`
+  background: ${props =>
+    props.primary ? '#205493' : props.secondary ? '#5792D8' : 'transparent'};
+  border: ${th('borderWidth')} ${th('borderStyle')};
   border-color: ${props =>
-    props.primary ? th('colorSecondary') : th('primaryColor')};
-  border-style: ${th('borderStyle')};
-  border-width: ${th('borderWidth')};
+    props.danger ? '#B40422' : props.secondary ? '#5792D8' : '#205493'};
   border-radius: 2px;
   padding: 0 ${th('gridUnit')};
   font-family: ${th('fontDefault')};
   font-size: ${th('fontSizeBase')};
-  /* font-weight: 600; */
-  color: ${th('primaryColor')};
+  color: ${props => (props.primary || props.secondary ? '#fff' : '#205493')};
   text-transform: none;
   text-decoration: none;
   min-height: calc(${th('gridUnit')} * 4);
@@ -73,6 +66,11 @@ const StyledButton = styled(UIButton)`
   &:hover,
   &:active,
   &:focus {
+    background: ${props =>
+      props.primary ? '#205493' : props.secondary ? '#5792D8' : 'transparent'};
+    color: ${props => (props.primary || props.secondary ? '#fff' : '#205493')};
+    border-color: ${props =>
+      props.danger ? '#B40422' : props.secondary ? '#5792D8' : '#205493'};
     border-style: ${th('borderStyle')};
     border-width: ${th('borderWidth')};
   }
@@ -90,13 +88,7 @@ const IconButton = ({ children, icon, iconPosition, ...props }) =>
   children == null && icon !== null ? (
     <StyledButtonIcon {...props}>
       <Icon
-        color={
-          props.primary
-            ? th('colorTextReverse')
-            : props.danger
-            ? '#e31c3d'
-            : th('colorPrimary')
-        }
+        color={props.danger ? '#e31c3d' : '#205493'}
         data-testid="iconButton"
         primary={props.primary}
         {...props}
@@ -108,15 +100,9 @@ const IconButton = ({ children, icon, iconPosition, ...props }) =>
     <StyledButton {...props} data-test-id="iconButton">
       {icon && iconPosition === 'start' && (
         <Icon
-          color={
-            props.primary
-              ? th('colorTextReverse')
-              : props.danger
-              ? '#E31C3D'
-              : th('colorPrimary')
-          }
+          color={props.danger ? '#E31C3D' : '#205493'}
           data-testid="leftIconButton"
-          paddingRight
+          marginRight
           primary={props.primary}
           {...props}
         >
@@ -128,7 +114,7 @@ const IconButton = ({ children, icon, iconPosition, ...props }) =>
         <Icon
           data-testid="rightIconButton"
           {...props}
-          color={props.primary ? th('colorTextReverse') : th('colorPrimary')}
+          color={props.danger ? '#E31C3D' : '#205493'}
         >
           {icon}{' '}
         </Icon>

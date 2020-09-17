@@ -12,18 +12,25 @@ import { v4 as uuidv4 } from 'uuid'
 import query from './graphql'
 import { Table } from './../../components/Datatable'
 // import PublishBulk from './PublishBulk'
-import DeleteBulk from './DeleteBulk'
-import PublishBulk from './PublishBulk'
+import {
+  DeleteBulk,
+  ArchiveBulk,
+  DownloadBulk,
+  ApproveBulk,
+  ReadyPublishBulk,
+  PublishBulk,
+} from './'
 
 import CreateBook from './CreateBook'
 import {
   Document,
   TableWithToolbar,
   SecondaryMenu,
-  IconButton as Button,
+  IconButton as ButtonIcon,
   NavBar,
   ActionBar,
   BookIcon,
+  Filter,
 } from './../../components'
 
 import useMenu from './../../common/useMenu'
@@ -43,7 +50,7 @@ const TextField = styled(uiTextField)`
   }
   > input::placeholder {
     line-height: 32px;
-    color: ${th('fontColor')};
+    color: ${th('colorText')};
     opacity: 1;
   }
 `
@@ -63,20 +70,46 @@ const SearchMenu = ({ triggerSearch }) => {
   )
 }
 
-const HideArchive = () => <Button>Hide archived</Button>
-const Archive = () => <Button icon="filter" />
+const HideArchive = () => <ButtonIcon>Hide archived</ButtonIcon>
+const FilterButton = () => <ButtonIcon icon="filter" />
+const filterItems = [
+  {
+    label: 'Organization',
+    elements: [
+      { label: 'organization X', isChecked: false },
+      { label: 'organization Y', isChecked: false },
+      { label: 'organization Z', isChecked: false },
+    ],
+  },
+  {
+    label: 'Edition',
+    elements: [
+      { label: '1st Edition', isChecked: false },
+      { label: '2nd Edition', isChecked: false },
+    ],
+  },
+]
 
 const NavigationBar = () => {
   const title = 'Collections and books'
+  const [filterOpened, setFilterOpened] = useState(false)
   return (
-    <NavBar
-      navComponents={[
-        <SearchMenu triggerSearch />,
-        <HideArchive />,
-        <Archive lastItem />,
-      ]}
-      title={title}
-    />
+    <div>
+      <NavBar
+        navComponents={[
+          <SearchMenu triggerSearch />,
+          <HideArchive />,
+          <FilterButton
+            lastItem
+            onClick={event => {
+              setFilterOpened(prevState => !filterOpened)
+            }}
+          />,
+        ]}
+        title={title}
+      />
+      <Filter isOpened={filterOpened} items={filterItems} />
+    </div>
   )
 }
 
@@ -121,7 +154,15 @@ const DashboardPage = props => {
     },
   ]
 
-  const tools = [DeleteBulk]
+  const tools = [
+    PublishBulk,
+    ReadyPublishBulk,
+    ApproveBulk,
+    DownloadBulk,
+    ArchiveBulk,
+    DeleteBulk,
+  ]
+
   useMenu({
     pushRightAfter: 2,
     page: [<CreateBook />],
@@ -130,7 +171,7 @@ const DashboardPage = props => {
   return (
     <Root>
       <NavigationBar />
-      <TableWithToolbar pushRightAfter={1} tools={tools}>
+      <TableWithToolbar pushRightAfter={3} tools={tools}>
         {({ checkboxColumn, selectedRows, setSelectedRows }) => (
           <Table
             columns={[checkboxColumn].concat(columns)}

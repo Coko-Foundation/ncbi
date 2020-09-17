@@ -23,7 +23,7 @@ const IconWrapper = styled.div`
 `
 
 const DocIcon = styled.span`
-  color: ${th('fontColor')};
+  color: ${th('colorText')};
   font-size: 10px;
   font-weight: 600;
   text-transform: uppercase;

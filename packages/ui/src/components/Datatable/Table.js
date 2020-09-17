@@ -145,6 +145,7 @@ const Table = ({
   onColumnClick,
   dataTable,
   rowStyle,
+  queryData,
 }) => {
   const [getData, { data, loading, variables }] = useLazyQuery(query, {
     fetchPolicy: 'no-cache',
@@ -311,7 +312,7 @@ const Table = ({
               )}
             </AutoSizer>
           </TableWrapper>
-          <Pagination
+          {/* <Pagination
             currentPage={
               variables ? variables.input.skip / variables.input.take + 1 : 1
             }
@@ -337,7 +338,7 @@ const Table = ({
             }
             pageNeighbours={1}
             totalRecords={parseInt(count, 10)}
-          />
+          /> */}
         </>
       )}
     </Root>

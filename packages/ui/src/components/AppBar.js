@@ -70,7 +70,7 @@ const Item = styled.div`
   height: ${th('menuItemHeight')};
   min-width: calc(${th('gridUnit')} * 12);
   font-family: ${th('fontDefault')};
-  background: ${th('primaryColor')};
+  background: ${th('colorPrimary')};
 `
 
 // #endregion
