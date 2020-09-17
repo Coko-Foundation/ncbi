@@ -71,3 +71,4 @@ export {
   ToggleComponent,
   TextAreaFieldComponent,
 } from './FormElements/FormikElements'
+export { Line } from './ChatPanel/styles'

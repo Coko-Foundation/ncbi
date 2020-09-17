@@ -27,6 +27,7 @@ Modal.defaultStyles.overlay.backgroundColor = 'rgba(0,0,0,0.8)'
 const BookTitle = styled.div`
   color: ${th('colorText')};
   font-family: ${th('fontInterface')};
+  font-size: ${th('fontSizeHeading5')};
   font-weight: bold;
   margin: 0;
 `
