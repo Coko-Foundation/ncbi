@@ -10,6 +10,7 @@ import { th } from '@pubsweet/ui-toolkit'
 const Root = styled.nav`
   display: flex;
   align-items: center;
+  align-content: center;
   padding: ${th('gridUnit')} calc(${th('gridUnit')} * 2);
   background: #eeeeee;
   justify-content: space-between;
@@ -20,7 +21,8 @@ const Section = styled.div`
   display: flex;
   align-items: left;
 `
-const Title = styled.p`
+const Title = styled.div`
+  display: flex;
   align-items: left;
   flex-grow: 1;
   margin: 0;
@@ -48,26 +50,25 @@ const Item = styled.div`
 
 // #endregion
 
-const NavBar = ({ title, className, pushRightAfter, navComponents }) => {
-  return (
-    <Root className={className}>
-      <Title>{title} </Title>
-      <Section>
-        <MenuItems pushRightAfter={pushRightAfter}>
-          {navComponents &&
-            navComponents.map((NavLinkComponent, index) => (
-              <Item key={`nav_comp_${index + 1}`} {...NavLinkComponent.props}>
-                {NavLinkComponent}
-              </Item>
-            ))}
-        </MenuItems>
-      </Section>
-    </Root>
-  )
-}
+const NavBar = ({ children, className, pushRightAfter, navComponents }) => (
+  <Root className={className}>
+    <Title>{children}</Title>
+    <Section>
+      <MenuItems pushRightAfter={pushRightAfter}>
+        {navComponents &&
+          navComponents.map((NavLinkComponent, index) => (
+            <Item key={`nav_comp_${index + 1}`} {...NavLinkComponent.props}>
+              {NavLinkComponent}
+            </Item>
+          ))}
+      </MenuItems>
+    </Section>
+  </Root>
+)
 
 NavBar.propTypes = {
   navComponents: PropTypes.arrayOf(PropTypes.element),
+  children: PropTypes.element.isRequired,
 }
 
 export default NavBar

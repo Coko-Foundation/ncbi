@@ -8,13 +8,19 @@
 import React, { useEffect, useState } from 'react'
 import styled from 'styled-components'
 import { useQuery, useMutation, useApolloClient } from '@apollo/react-hooks'
-import { Accordion, Checkbox, IconButton as uiIconButton } from '@pubsweet/ui'
-
-import { th, lighten } from '@pubsweet/ui-toolkit'
+import { Accordion, Checkbox, TextField } from '@pubsweet/ui'
+import { lighten } from '@pubsweet/ui-toolkit'
 import { cloneDeep } from 'lodash'
 import DivisionContainer from './Book/DivisionContainer'
 import query from './graphql'
-import { ActionBar, DragAndDrop } from '../../components'
+import {
+  ActionBar,
+  DragAndDrop,
+  NavBar,
+  Document,
+  IconButton,
+} from '../../components'
+import { FilterButton } from '../Filters'
 import useMenu from './../../common/useMenu'
 import { ConfirmPublishing } from './BookComponent'
 
@@ -39,15 +45,10 @@ const Header = styled.div`
   align-content: space-between;
   justify-content: space-between;
 `
-const Title = styled.div`
-  color: ${th('colorText')};
-  font-family: ${th('fontInterface')};
-  font-size: ${th('fontSizeHeading5')};
-  line-height: 52px;
-`
+
 const Line = styled.div`
   height: 1px;
-  border: 1px solid ${lighten('colorPrimary', 0.8)};
+  border: 1px solid ${lighten('colorPrimaryDark', 0.8)};
 `
 
 const Column = styled.div`
@@ -82,12 +83,12 @@ const Row = styled.div`
   /* margin-left: 10px; */
   height: ${props => props.height || '40px'};
 `
-const IconButton = styled(uiIconButton)`
-  padding-right: 8px;
-  svg {
-    max-width: 20px;
-  }
-`
+// const IconButton = styled(uiIconButton)`
+//   padding-right: 8px;
+//   svg {
+//     max-width: 20px;
+//   }
+// `
 
 const arrayMove = (arr, oldIndex, newIndex) => {
   if (newIndex >= arr.length) {
@@ -134,7 +135,7 @@ const BookManagerPage = ({
     selectedRows.length > 0
       ? selectedRows.every(x => x.status === 'preview')
       : false
-
+  const [search, setSearch] = React.useState({ value: '' })
   const setPageMenu = useMenu()
   useEffect(() => {
     if (data && data.getBook) {
@@ -167,14 +168,26 @@ const BookManagerPage = ({
   }, [JSON.stringify(data)])
   const checker = (arr, target) => target.every(v => arr.includes(v))
   if (loading) return null
-
   return (
     <>
+      <NavBar
+        navComponents={[
+          <TextField
+            name="search"
+            onChange={event => setSearch({ value: event.target.value })}
+            placeholder="search"
+            value={search.value}
+            width="50px!important"
+          />,
+          <BookTOC book={data.getBook} divisions={data.getBook.divisions} />,
+          <FilterButton />,
+        ]}
+        pushRightAfter={1}
+      >
+        <Document format={data.getBook.workflow} /> {data.getBook.title}
+      </NavBar>
       <Root>
-        <Header>
-          <Title>{data.getBook.title}</Title>
-          <BookTOC book={data.getBook} divisions={data.getBook.divisions} />
-        </Header>
+        <Header>{/* <Title>{data.getBook.title}</Title> */}</Header>
         {data.getBook.divisions.map(section => [
           <Accordion
             label={section.label
@@ -389,7 +402,7 @@ const BookManagerPage = ({
               })
             }}
             primary
-            size="small"
+            size="2"
           >
             Ready to publish
           </IconButton>,
