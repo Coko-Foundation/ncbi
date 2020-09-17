@@ -37,19 +37,57 @@ const Tab = css`
 
   ${cokoTheme.cssOverrides.ui.Tab};
 `
+const TextField = css`
+  line-height: ${th('lineHeightBase')};
+  margin-bottom: 0;
+  width: ${props => (props.width ? props.width : '100%')};
+  border-style: solid !important;
+  border: 0px;
+  input {
+    height: calc(${th('gridUnit')} * 4);
+    color: ${th('fontColor')};
+    border: 1px solid #aeb0b5;
+    border-radius: 2px;
+    border-color: ${props => (props.hasError ? '#e31c3d' : '#aeb0b5')};
+  }
+  > label {
+    text-align: start;
+    font-size: 12pt;
+    color: ${th('fontColor')};
+    margin-bottom: 4px;
+  }
+  ${cokoTheme.cssOverrides.ui.TextField};
+`
 
 const Button = css`
   /* stylelint-disable-next-line order/properties-alphabetical-order */
   cursor: pointer;
   line-height: calc(${th('gridUnit')} * 3);
+  text-transform: none !important;
+  span {
+    text-transform: none !important;
+  }
+
   ${cokoTheme.cssOverrides.ui.Button};
 `
+
+// this cant get the styles from here
 const IconButton = css`
+  padding-right: 8px;
+
+  span {
+    text-transform: none;
+    max-width: 20px !important;
+  }
+  button {
+    text-transform: none;
+  }
   svg {
-    max-width: 20px;
+    background: red;
+    max-width: 20px !important;
     min-width: 15px;
   }
-  ${cokoTheme.cssOverrides.ui.Button};
+  ${cokoTheme.cssOverrides.ui.IconButton};
 `
 
 const Options = css`
@@ -62,7 +100,6 @@ const Options = css`
 const edits = {
   fontDefault: 'Source Sans Pro',
   colorText: '#212121',
-  colorPrimary: '#205493',
   borderRadius: '2px',
   buttonBorderColor: '#ffffff',
   menuItemHeight: '32px',
@@ -77,6 +114,13 @@ const edits = {
   colorArchive: '#BEBEBE',
   // -end- colors for statuses
 
+  fontInterface: 'Source Sans Pro',
+  fontColor: '#212121',
+  colorPrimary: '#0071BC',
+  colorPrimaryDark: '#212121',
+  colorPrimaryDarker: '#205493;',
+  colorWhite: '#ffffff;',
+  colorRedPrimary: '#E31C3D;',
   cssOverrides: {
     ui: {
       IconButton,
@@ -84,6 +128,7 @@ const edits = {
       Tabs,
       Tab,
       TabContainer,
+      TextField,
       Menu: {
         Options,
       },
@@ -92,5 +137,4 @@ const edits = {
 }
 
 const editedTheme = merge(cokoTheme, edits)
-
 export default editedTheme
