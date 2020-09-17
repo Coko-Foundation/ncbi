@@ -8,11 +8,10 @@ import config from 'config'
 import React, { useState } from 'react'
 import TreeMenu, { ItemComponent } from 'react-simple-tree-menu'
 import 'react-simple-tree-menu/dist/main.css'
-
 import styled from 'styled-components'
 import { flattenDeep } from 'lodash'
 import Modal from 'react-modal'
-import { Button, H3, H5 } from '@pubsweet/ui'
+import { Button } from '@pubsweet/ui'
 import { th, darken } from '@pubsweet/ui-toolkit'
 import moment from 'moment'
 
@@ -25,15 +24,15 @@ import {
 
 Modal.setAppElement('#root')
 Modal.defaultStyles.overlay.backgroundColor = 'rgba(0,0,0,0.8)'
-const BookTitle = styled(H3)`
-  color: #686868;
+const BookTitle = styled.div`
+  color: ${th('colorText')};
   font-family: ${th('fontInterface')};
   font-weight: bold;
   margin: 0;
 `
-const Title = styled(H5)`
-  color: #686868;
-  font-family: ${props => props.theme.fontReading};
+const Title = styled.div`
+  color: ${th('colorText')};
+  font-family: ${th('fontInterface')};
   margin: 0;
 `
 
@@ -55,12 +54,6 @@ const Authors = styled.div`
 const Root = styled.div`
   font-family: ${th('fontInterface')};
 `
-const NewButton = styled(Button)`
-  margin: 0;
-  padding-top: 0;
-  padding-bottom: 0;
-  height: 35px;
-`
 
 const StyledModal = styled(Modal)`
   > div {
@@ -78,7 +71,7 @@ const StyledModal = styled(Modal)`
 const UlStyled = styled.ul`
   margin-left: ${props => props.theme.gridUnit};
   line-height: ${props => props.theme.lineHeightBase};
-  font-size: ${props => props.theme.fontSizeHeading5};
+  font-size: ${props => props.theme.fontSizeHeading6};
   text-transform: capitalize;
   padding-inline-start: 0px;
 `
@@ -103,6 +96,9 @@ const LiStyled = styled.div`
     background: none;
     box-shadow: none;
     color: #333;
+  }
+  .rstm-tree-item-level1 {
+    font-size: ${props => props.theme.fontSizeBaseSmall}!important;
   }
   border-bottom: 1px solid #ccc;
 `
@@ -132,16 +128,17 @@ export default ({ book, divisions }) => {
 
   return (
     <Root>
-      <NewButton
+      <Button
+        color={th('colorPrimaryDarker')}
         data-test-id="book-toc"
         onClick={e => {
           setIsOpen(true)
         }}
-        primary
+        outline
         size="small"
       >
         Preview TOC
-      </NewButton>
+      </Button>
 
       <StyledModal isOpen={modalIsOpen}>
         <CreateModal>
