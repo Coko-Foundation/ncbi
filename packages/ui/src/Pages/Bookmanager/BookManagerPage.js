@@ -24,13 +24,13 @@ import {
 import { FilterButton } from '../Filters'
 import useMenu from './../../common/useMenu'
 import { ConfirmPublishing } from './BookComponent'
-
 import {
   BookMetadata,
   BookSettings,
   BookTeams,
   BookUpload,
   BookTOC,
+  BookPart,
 } from './Book/Modals'
 
 const Root = styled.div`
@@ -73,6 +73,7 @@ const Row = styled.div`
 `
 const HeaderAccorddion = styled.div`
   position: absolute;
+  display: flex;
   left: 100px;
 `
 
@@ -182,9 +183,8 @@ const BookManagerPage = ({
             {section.label === 'body' &&
             data?.getBook?.settings.group_chapters_in_parts ? (
               <HeaderAccorddion>
-                <IconButton icon="plus" primary size="small">
-                  Add Part
-                </IconButton>
+                <BookPart book={data.getBook} />
+
                 <Button color={th('colorPrimaryDarker')} outline size="small">
                   Collapse all
                 </Button>

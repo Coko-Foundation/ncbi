@@ -1,6 +1,6 @@
 /* eslint-disable react/prop-types */
 import React from 'react'
-import { TextField, Checkbox, Select } from '@pubsweet/ui'
+import { TextField, Checkbox, Select, TextArea } from '@pubsweet/ui'
 import { Toggle } from './../'
 
 export const TextFieldComponent = ({ field, ...props }) => (
@@ -67,4 +67,8 @@ export const CheckBoxComponent = ({
       }
     }}
   />
+)
+
+export const TextAreaFieldComponent = ({ field, form, ...props }) => (
+  <TextArea {...field} {...props} />
 )
