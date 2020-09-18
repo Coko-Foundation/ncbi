@@ -1,0 +1,147 @@
+/* eslint-disable camelcase */
+/* eslint-disable no-debugger */
+/* eslint-disable prettier/prettier */
+/* eslint-disable react/prop-types */
+import React, { useState, useRef } from 'react'
+import { useMutation } from '@apollo/react-hooks'
+import styled from 'styled-components'
+import Modal from 'react-modal'
+import { Button } from '@pubsweet/ui'
+import { th, darken } from '@pubsweet/ui-toolkit'
+import { omit } from 'lodash'
+import {
+  Modal as CreateModal,
+  ModalBody,
+  ModalFooter,
+  ModalHeader,
+  DragAndDrop,
+  IconButton,
+} from '../../../../components'
+import { FormBookPart } from '../Form'
+
+import query from '../../graphql'
+
+Modal.setAppElement('#root')
+Modal.defaultStyles.overlay.backgroundColor = 'rgba(0,0,0,0.8)'
+const BookTitle = styled.span`
+  color: ${darken('colorPrimary', 0.5)};
+  font-family: ${th('fontInterface')};
+`
+const Root = styled.div`
+  font-family: ${th('fontInterface')};
+`
+// const NewButton = styled(Button)`
+//   color: ${th('colorPrimary')};
+//   border: ${th('borderWidth')} ${th('borderStyle')} ${th('colorPrimary')};
+//   border-radius: ${th('borderRadius')};
+
+//   background: white;
+//   margin: 0;
+//   padding-top: 0;
+//   padding-bottom: 0;
+//   height: 35px;
+
+//   &:hover {
+//     background: transparent;
+//   }
+//   &:focus {
+//     background: transparent;
+//   }
+// `
+
+// const OutlinedButton = styled(Button)`
+//   color: ${th('colorPrimary')};
+//   border: ${th('borderWidth')} ${th('borderStyle')} ${th('colorPrimary')};
+//   border-radius: ${th('borderRadius')};
+
+//   background: transparent;
+//   margin: 0 10px;
+
+//   &:hover {
+//     background: transparent;
+//   }
+//   &:focus {
+//     background: transparent;
+//   }
+// `
+
+const StyledModal = styled(Modal)`
+  @media (max-width: '1024px') {
+    width: 75%;
+  }
+  width: 95%;
+  > div {
+    width: 100%;
+  }
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  -webkit-transform: translate(-50%, -50%);
+  transform: translate(-50%, -50%);
+`
+
+export default ({ book }) => {
+  const [modalIsOpen, setIsOpen] = useState(false)
+  const modalRef = useRef(null)
+  const [updateBookMetadata] = useMutation(query.UPDATE_BOOK, {})
+  return (
+    <>
+      <IconButton
+        data-test-id="bookMetadata"
+        icon="plus"
+        onClick={e => {
+          setIsOpen(true)
+        }}
+        primary
+        size="small"
+      >
+        Add Part
+      </IconButton>
+      <Root>
+        <StyledModal isOpen={modalIsOpen}>
+          <CreateModal width="90%">
+            <ModalHeader hideModal={() => setIsOpen(false)}>
+              Add new part: <BookTitle>{book.title}</BookTitle>
+            </ModalHeader>
+            <ModalBody>
+              <DragAndDrop>
+                <FormBookPart formikFormRef={modalRef} values={book} />
+              </DragAndDrop>
+            </ModalBody>
+            <ModalFooter>
+              <Button
+                data-test-id="save-book-metadata"
+                onClick={async () => {
+                  const formData = await modalRef.current.triggerSave()
+                  formData.metadata.editor = formData.metadata.editor.map(
+                    item => omit(item, ['__typename', 'id']),
+                  )
+                  if (formData) {
+                    updateBookMetadata({
+                      update: (store, { data: { updateBook } }) => {},
+                      variables: { id: book.id, input: formData },
+                    })
+                    setIsOpen(false)
+                    Object.assign(book.settings, formData.settings)
+                  }
+                }}
+                primary
+              >
+                Save
+              </Button>
+
+              <Button
+                color={th('colorPrimary')}
+                data-test-id="cancel-book-metadata"
+                onClick={() => setIsOpen(false)}
+                outline
+              >
+                Cancel
+              </Button>
+            </ModalFooter>
+          </CreateModal>
+        </StyledModal>
+      </Root>
+    </>
+  )
+}

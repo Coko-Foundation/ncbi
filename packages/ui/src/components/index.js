@@ -49,4 +49,5 @@ export {
   SelectComponent,
   CheckBoxComponent,
   ToggleComponent,
+  TextAreaFieldComponent,
 } from './FormElements/FormikElements'
