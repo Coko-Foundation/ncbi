@@ -52,14 +52,13 @@ const TextField = css`
     ${props => props.readOnly && readOnly};
     height: calc(${th('gridUnit')} * 4);
     color: ${th('fontColor')};
-    border-width: 1px;
-    border-style: solid !important;
-    border-radius: ${th('borderRadius')};
+    border: 2px solid ${th('colorGreyLight')};
+    border-radius: 2px;
+    border-color: ${props =>
+      props.hasError ? '#e31c3d' : th('colorGreyLight')};
   }
   input :focus {
-    box-shadow: 0 0 1px ${th('colorPrimary')};
-    border: 1px solid ${th('borderColor')};
-    outline: none;
+    box-shadow: 0 0 2px ${th('colorPrimary')};
   }
   > label {
     text-align: start;

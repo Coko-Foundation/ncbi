@@ -64,6 +64,9 @@ export {
   LockIcon,
   UnLockIcon,
 } from './Icons'
+
+export { Line, InputWrapper } from './ChatPanel/styles'
+
 export {
   TextFieldComponent,
   SelectComponent,
@@ -71,4 +74,3 @@ export {
   ToggleComponent,
   TextAreaFieldComponent,
 } from './FormElements/FormikElements'
-export { Line } from './ChatPanel/styles'

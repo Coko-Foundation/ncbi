@@ -216,8 +216,8 @@ export const SendButton = styled(Button)`
   border-radius: ${th('borderRadius')};
 `
 export const Line = styled.div`
-  height: 1px;
-  border: 1px solid ${th('colorPrimaryDark')};
+  height: 0px;
+  border: 1px solid ${th('colorPrimaryDarker')};
   margin-bottom: ${th('gridUnit')};
 `
 export const IconButton = styled(uiIconButton)`
@@ -229,5 +229,18 @@ export const IconButton = styled(uiIconButton)`
   svg {
     max-width: 20px;
     min-width: 15px;
+  }
+`
+export const InputWrapper = styled.div`
+  display: ${props => (props.hidden ? 'none' : 'flex')};
+  align-items: flex-start;
+  margin-bottom: calc(${th('gridUnit')} / 2);
+  label {
+    padding: 10px;
+    color: ${th('colorText')};
+    width: 55%;
+  }
+  > div {
+    width: 45%;
   }
 `
