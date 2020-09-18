@@ -1,3 +1,4 @@
+/* eslint-disable no-param-reassign */
 /* eslint-disable no-unused-expressions */
 /* eslint-disable sort-keys */
 /* eslint-disable jsx-a11y/label-has-for */
@@ -7,6 +8,7 @@ import { withFormik, Form, Field, ErrorMessage } from 'formik'
 import { ErrorText } from '@pubsweet/ui'
 import { isEmpty } from 'lodash'
 import { useLazyQuery } from '@apollo/react-hooks'
+
 import query from '../../Admin/graphql'
 import {
   InputWrapper,
