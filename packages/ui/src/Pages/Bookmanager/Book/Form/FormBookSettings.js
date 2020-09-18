@@ -4,11 +4,18 @@
 /* eslint-disable react/prop-types */
 import React, { useImperativeHandle, useContext } from 'react'
 import { withFormik, Form, Field, ErrorMessage } from 'formik'
-import { ErrorText, Select } from '@pubsweet/ui'
-import { th, lighten } from '@pubsweet/ui-toolkit'
+import { ErrorText } from '@pubsweet/ui'
+import { th } from '@pubsweet/ui-toolkit'
 import { isEmpty } from 'lodash'
 import styled from 'styled-components'
-import { Toggle } from '../../../../components'
+import {
+  ToggleComponent,
+  SelectComponent,
+  Line,
+  InputWrapper,
+  ColumnWraper,
+  Column,
+} from '../../../../components'
 import ConstantsContext from '../../../../../../client/app/constantsContext'
 
 const Wraper = styled.div`
@@ -19,93 +26,19 @@ const Wraper = styled.div`
 const SelectWraper = styled.div`
   max-width: 350px;
 `
-const WraperColumn = styled.div`
-  display: flex;
-  padding: ${th('gridUnit')};
-`
-const Column = styled.div`
-  width: 33.3%;
-  padding-right: calc(${th('gridUnit')} * 5);
-  display: inline-block;
-`
-const Line = styled.div`
-  height: 1px;
-  border-bottom: 1px solid ${lighten('colorBorder', 0.1)};
-`
-const InputWrapper = styled.div`
-  display: ${props => (props.hidden ? 'none' : 'flex')};
-  align-items: flex-start;
-  margin-bottom: calc(${th('gridUnit')} / 2);
-  label {
-    padding: 10px;
-    color: ${th('colorText')};
-    width: 40%;
-  }
-  > div {
-    width: 60%;
-  }
-`
+
 const ChildInput = styled.div`
   label {
     padding-left: calc(${th('gridUnit')} * 4);
-    color: #404040;
+    color: ${th('colorText')};
     width: 38%;
   }
 `
 
-const UiField = styled(Field)`
-  width: 70%;
-  height: calc(${th('gridUnit')} * 4);
-`
 const UiText = styled.div`
   width: 70%;
   height: calc(${th('gridUnit')} * 4);
 `
-const NewLine = styled.div`
-  width: 100%;
-  height: ${th('gridUnit')};
-`
-
-const ToggleField = ({
-  field,
-  form: { setFieldValue, values },
-  team,
-  onClick,
-  ...props
-}) => (
-  <>
-    <Toggle
-      dataTestId={field.name}
-      onClick={
-        onClick ||
-        (value => {
-          setFieldValue(field.name, value)
-        })
-      }
-      value={field.value}
-      {...field}
-      disabled={props.disabled}
-      locked={props.locked}
-      title={props.locked ? 'Only System Admins can change this setting' : ''}
-    />
-  </>
-)
-
-const MenuComponent = ({ field, form: { setFieldValue }, team, ...props }) => (
-  <Select
-    menuPortalTarget={document.body}
-    className={props.dataTestId}
-    onChange={selected => {
-      if (selected) {
-        setFieldValue(field.name, selected.value)
-      } else {
-        setFieldValue(field.name, null)
-      }
-    }}
-    options={props.options}
-    value={props.options.filter(option => option.value === field.value)}
-  />
-)
 
 const Basic = ({
   setValidationAction,
@@ -198,8 +131,8 @@ const Basic = ({
             <label htmlFor="settings.chapterIndependently">
               {s('book.publishChaptersIndependently')}
             </label>
-            <UiField
-              component={ToggleField}
+            <Field
+              component={ToggleComponent}
               locked
               name="settings.chapterIndependently"
             />
@@ -214,8 +147,8 @@ const Basic = ({
               {s('book.supportMultiplePublishedVersions')}
             </label>
 
-            <UiField
-              component={ToggleField}
+            <Field
+              component={ToggleComponent}
               locked
               name="settings.multiplePublishedVersions"
               readonly={editMode}
@@ -230,8 +163,8 @@ const Basic = ({
             <label htmlFor="settings.publishPdfDownload">
               {s('book.displayPDF')}
             </label>
-            <UiField
-              component={ToggleField}
+            <Field
+              component={ToggleComponent}
               name="settings.publishPdfDownload"
               onClick={value => {
                 setFieldValue('settings.publishPdfDownload', value)
@@ -253,8 +186,8 @@ const Basic = ({
               <label htmlFor="settings.eachChapter">
                 {s('book.eachChapter')}
               </label>
-              <UiField
-                component={ToggleField}
+              <Field
+                component={ToggleComponent}
                 disabled={!values.settings.publishPdfDownload}
                 name="settings.eachChapter"
               />
@@ -265,8 +198,8 @@ const Basic = ({
               <label htmlFor="settings.completeBook">
                 {s('book.completeBook')}
               </label>
-              <UiField
-                component={ToggleField}
+              <Field
+                component={ToggleComponent}
                 disabled={!values.settings.publishPdfDownload}
                 name="settings.completeBook"
               />
@@ -276,13 +209,13 @@ const Basic = ({
             ) : null}
             <ErrorMessage component={ErrorText} name="settings.completeBook" />
           </ChildInput>
-          <NewLine />
+          <br />
           <InputWrapper>
             <label htmlFor="settings.requireApprovalPreview">
               {s('book.requireApprovalPreview')}
             </label>
-            <UiField
-              component={ToggleField}
+            <Field
+              component={ToggleComponent}
               name="settings.requireApprovalPreview"
               readonly={editMode}
             />
@@ -296,8 +229,8 @@ const Basic = ({
               {s('book.citationType.name')}
             </label>
             <SelectWraper>
-              <UiField
-                component={MenuComponent}
+              <Field
+                component={SelectComponent}
                 name="settings.citationType"
                 options={citationTypeOptions}
                 readonly={editMode}
@@ -310,70 +243,69 @@ const Basic = ({
           <InputWrapper>
             <label>{s('book.formatPublicationDate')}</label>
             <SelectWraper>
-              <UiField
+              <Field
+                component={SelectComponent}
                 name="settings.formatPublicationDate"
-                component={MenuComponent}
                 options={publicationDateOptions}
               />
             </SelectWraper>
           </InputWrapper>
           <ErrorMessage
-            name="settings.formatPublicationDate"
             component={ErrorText}
+            name="settings.formatPublicationDate"
           />
           <InputWrapper>
             <label>{s('book.formatChapterDate')}</label>
             <SelectWraper>
-              <UiField
+              <Field
+                component={SelectComponent}
                 name="settings.formatChapterDate"
-                component={MenuComponent}
                 options={chapterDateOptions}
               />
             </SelectWraper>
           </InputWrapper>
           <ErrorMessage
-            name="settings.formatChapterDate"
             component={ErrorText}
+            name="settings.formatChapterDate"
           />
         </Wraper>
         <strong>{s('book.tableOfContents')}</strong>
         <Line />
-        <WraperColumn>
+        <ColumnWraper>
           <Column>
-            <InputWrapper hidden>
+            <InputWrapper>
               <label htmlFor="settings.toc.group_chapters_in_parts">
                 {s('book.groupChaptersIntoParts')}
               </label>
-              <UiField
-                component={ToggleField}
-                name="settings.toc.group_chapters_in_parts"
-                readonly={editMode}
+              <Field
+                component={ToggleComponent}
+                locked
+                name="settings.group_chapters_in_parts"
+                onClick={value => {
+                  if (!value) {
+                    setFieldValue('settings.add_body_to_parts', value)
+                  }
+                }}
               />
             </InputWrapper>
-            <InputWrapper hidden>
-              <label htmlFor="settings.toc.order_parts_by">
-                {s('book.orderPartsBy')}
+            <InputWrapper>
+              <label htmlFor="settings.toc.add_body_to_parts">
+                {s('book.addBodyContentToParts')}
               </label>
-              <UiField
-                component={MenuComponent}
-                dataTestId="order_parts_by"
-                name="settings.toc.order_parts_by"
-                options={[
-                  {
-                    label: s('book.orderChapters.az'),
-                    value: 'a-z',
-                    selected: true,
-                  },
-                ]}
-                readonly={editMode}
+              <Field
+                component={ToggleComponent}
+                disabled={!values.settings.group_chapters_in_parts}
+                locked
+                name="settings.add_body_to_parts"
+                value={values.settings.add_body_to_parts} // this is to ecpicitly set value if we change from another component
               />
             </InputWrapper>
             <InputWrapper>
               <label htmlFor="settings.toc.order_chapters_by">
                 {s('book.orderChaptersBy')}
               </label>
-              <UiField
-                component={MenuComponent}
+              <Field
+                component={SelectComponent}
                 dataTestId="order_chapters_by"
                 name="settings.toc.order_chapters_by"
                 options={orderChapterOptions}
@@ -385,8 +317,8 @@ const Basic = ({
               <label htmlFor="settings.toc.display_headings">
                 {s('book.displayHeadings.name')}
               </label>
-              <UiField
-                component={MenuComponent}
+              <Field
+                component={SelectComponent}
                 dataTestId="display_headings"
                 name="settings.toc.display_headings"
                 options={displayheadingsOptions}
@@ -400,8 +332,8 @@ const Basic = ({
             </div>
             <InputWrapper>
               <label htmlFor="settings.toc.author">{s('book.authors')}</label>
-              <UiField
-                component={ToggleField}
+              <Field
+                component={ToggleComponent}
                 name="settings.toc.author"
                 readonly={editMode}
               />
@@ -410,8 +342,8 @@ const Basic = ({
               <label htmlFor="settings.toc.date_created">
                 {s('book.orderChapters.dateCreated')}
               </label>
-              <UiField
-                component={ToggleField}
+              <Field
+                component={ToggleComponent}
                 name="settings.toc.date_created"
                 readonly={editMode}
               />
@@ -420,20 +352,21 @@ const Basic = ({
               <label htmlFor="settings.toc.date_updated">
                 {s('book.orderChapters.dateUpdated')}
               </label>
-              <UiField
-                component={ToggleField}
+              <Field
+                component={ToggleComponent}
                 name="settings.toc.date_updated"
                 readonly={editMode}
               />
             </InputWrapper>
           </Column>
           <Column>
+            <br />
             <InputWrapper>
               <label htmlFor="settings.toc.subtitle">
                 {s('book.subtitle')}
               </label>
-              <UiField
-                component={ToggleField}
+              <Field
+                component={ToggleComponent}
                 name="settings.toc.subtitle"
                 readonly={editMode}
               />
@@ -442,14 +375,14 @@ const Basic = ({
               <label htmlFor="settings.toc.alt_title">
                 {s('book.altTitle')}
               </label>
-              <UiField
-                component={ToggleField}
+              <Field
+                component={ToggleComponent}
                 name="settings.toc.alt_title"
                 readonly={editMode}
               />
             </InputWrapper>
           </Column>
-        </WraperColumn>
+        </ColumnWraper>
       </Form>
     </div>
   )
@@ -474,6 +407,9 @@ const FormBookMetadata = withFormik({
       formatPublicationDate:
         (values || {}).settings.formatPublicationDate || false,
       formatChapterDate: (values || {}).settings.formatChapterDate || false,
+      group_chapters_in_parts:
+        (values || {}).settings.group_chapters_in_parts || false,
+      add_body_to_parts: (values || {}).settings.add_body_to_parts || false,
       toc: {
         group_chapters_in_parts:
           (((values || {}).settings || {}).toc || {}).group_chapters_in_parts ||
