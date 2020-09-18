@@ -47,6 +47,7 @@ export const ToggleComponent = ({
         onClick(!field.value)
       }
     }}
+    value={field.value}
     {...props}
   />
 )

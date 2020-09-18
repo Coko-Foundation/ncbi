@@ -5,10 +5,8 @@
 import React, { useImperativeHandle, useEffect, useContext } from 'react'
 import { withFormik, Form, Field, ErrorMessage } from 'formik'
 import { ErrorText } from '@pubsweet/ui'
-import { th } from '@pubsweet/ui-toolkit'
 import { isEmpty } from 'lodash'
 import { useLazyQuery } from '@apollo/react-hooks'
-import styled from 'styled-components'
 import query from '../../Admin/graphql'
 import {
   InputWrapper,
@@ -17,19 +15,11 @@ import {
   SelectComponent,
   CheckBoxComponent,
   ToggleComponent,
+  ColumnWraper,
+  Column,
 } from '../../../components'
 import { OrganisationInput } from './'
 import ConstantsContext from '../../../../../client/app/constantsContext'
-
-const Wraper = styled.div`
-  display: flex;
-  padding: ${th('gridUnit')};
-`
-const Column = styled.div`
-  width: 50%;
-  display: inline-block;
-  padding-right: calc(${th('gridUnit')}*2);
-`
 
 const menuoptions = [{ value: 'Word', label: 'Word to  XML' }]
 
@@ -125,7 +115,7 @@ const Basic = ({
   return (
     <div>
       <Form onSubmit={handleSubmit}>
-        <Wraper>
+        <ColumnWraper>
           <Column>
             <br />
             <label htmlFor="title">{s('book.title')} *</label>
@@ -276,11 +266,11 @@ const Basic = ({
               name="settings.formatChapterDate"
             />
           </Column>
-        </Wraper>
+        </ColumnWraper>
         <br />
         <strong>{s('book.tableOfContents')}</strong>
         <Line />
-        <Wraper>
+        <ColumnWraper>
           <Column>
             <InputWrapper>
               <label htmlFor="settings.toc.group_chapters_in_parts">
@@ -291,20 +281,20 @@ const Basic = ({
                 name="settings.group_chapters_in_parts"
                 onClick={value => {
                   if (!value) {
-                    setFieldValue('settings.addBodyContentToParts', value)
+                    setFieldValue('settings.add_body_to_parts', value)
                   }
                 }}
               />
             </InputWrapper>
             <InputWrapper>
-              <label htmlFor="settings.toc.addBodyContentToParts">
+              <label htmlFor="settings.toc.add_body_to_parts">
                 {s('book.addBodyContentToParts')}
               </label>
               <Field
                 component={ToggleComponent}
                 disabled={!values.settings.group_chapters_in_parts}
-                name="settings.addBodyContentToParts"
-                value={values.settings.addBodyContentToParts} // this is to ecpicitly set value if we change from another component
+                name="settings.add_body_to_parts"
+                value={values.settings.add_body_to_parts} // this is to ecpicitly set value if we change from another component
               />
             </InputWrapper>
             <InputWrapper>
@@ -374,7 +364,7 @@ const Basic = ({
               />
             </InputWrapper>
           </Column>
-        </Wraper>
+        </ColumnWraper>
       </Form>
     </div>
   )
@@ -400,7 +390,7 @@ const FormBook = withFormik({
       formatPublicationDate: publicationDateOptions[3].value,
       formatChapterDate: chapterDateOptions[1].value,
       group_chapters_in_parts: false,
-      addBodyContentToParts: false,
+      add_body_to_parts: false,
       toc: {
         order_chapters_by: 'number',
         display_headings: 'chapterTitle',

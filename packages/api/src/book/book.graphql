@@ -76,6 +76,8 @@ type SettingsBook {
   citationType: Int
   formatPublicationDate: String
   formatChapterDate: String
+  group_chapters_in_parts: Boolean
+  add_body_to_parts: Boolean
 }
 
 input SettingsBookInput {
@@ -89,6 +91,8 @@ input SettingsBookInput {
   citationType: Int
   formatPublicationDate: String
   formatChapterDate: String
+  group_chapters_in_parts: Boolean
+  add_body_to_parts: Boolean
 }
 
 input TocSettingsInput {
