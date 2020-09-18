@@ -30,7 +30,7 @@ const ToggleButton = styled.div`
   right: ${props => (props.checked ? '-2px' : '50% ')};
   width: 21px;
   height: 21px;
-  background: ${props => (props.checked ? '#66CC99' : '#D5D5D5')};
+  background: ${props => (props.checked ? th('colorPrimary') : '#D5D5D5')};
   border-radius: 50%;
   transition: right 0.3s;
 `
