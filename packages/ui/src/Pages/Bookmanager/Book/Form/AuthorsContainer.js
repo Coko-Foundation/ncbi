@@ -1,13 +1,13 @@
+/* eslint-disable react/prop-types */
 /* eslint-disable import/prefer-default-export */
 /* eslint-disable no-unused-expressions */
-import React, { useState } from 'react'
-import { Field, FieldArray } from 'formik'
-import { TextField as uiTextField, Icon, Button } from '@pubsweet/ui'
+import React from 'react'
+import { FieldArray } from 'formik'
+import { Button } from '@pubsweet/ui'
 import { th } from '@pubsweet/ui-toolkit'
-import update from 'immutability-helper'
 import styled from 'styled-components'
 import Card from './Card'
-//#region styled components
+// #region styled components
 const style = {
   width: '100%',
 }
@@ -85,12 +85,12 @@ const ButtonNew = styled(Button)`
     background: transparent;
   }
 `
-//#endregion
+// #endregion
 
-export const AuthorsContainer = ({ values, errors, type, key }) => {
+export const AuthorsContainer = ({ values, type, key }) => {
   let name = 'metadata.author'
   let formName = 'Author'
-  let arrayValues = values.metadata.author || []
+  let arrayValues = values?.metadata?.author || []
   const emptyRow = {
     __typename: '',
     id: '',
@@ -103,14 +103,14 @@ export const AuthorsContainer = ({ values, errors, type, key }) => {
     email: '',
   }
   if (type === 'editor') {
-    values.metadata.editor.length < 1
+    values?.metadata?.editor.length < 1
       ? values.metadata.editor.push(emptyRow)
       : null
     name = 'metadata.editor'
     formName = 'Editor'
-    arrayValues = values.metadata.editor || []
+    arrayValues = values?.metadata?.editor || []
   } else {
-    values.metadata.author.length < 1
+    values?.metadata?.author.length < 1
       ? values.metadata.author.push(emptyRow)
       : null
   }
@@ -128,11 +128,11 @@ export const AuthorsContainer = ({ values, errors, type, key }) => {
             return (
               <>
                 <ButtonNew
+                  data-test-id="addAuthor"
                   icon="add"
                   onClick={() => arrayHelpers.push(emptyRow)}
                   primary
                   size="small"
-                  data-test-id="addAuthor"
                 >
                   Add {formName}
                 </ButtonNew>

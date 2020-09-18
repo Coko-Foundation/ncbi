@@ -8,4 +8,5 @@ export {
   SelectComponent,
   CheckBoxComponent,
   ToggleComponent,
+  TextAreaFieldComponent,
 } from './FormikElements'
