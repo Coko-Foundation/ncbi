@@ -285,3 +285,15 @@ export const InputWrapper = styled.div`
     width: 45%;
   }
 `
+
+export const ColumnWraper = styled.div`
+  display: flex;
+  flex-wrap: nowrap;
+  padding: ${th('gridUnit')};
+`
+export const Column = styled.div`
+  flex-grow: 1;
+  flex-shrink: 1;
+  padding-right: calc(${th('gridUnit')} * 5);
+  display: inline-block;
+`
