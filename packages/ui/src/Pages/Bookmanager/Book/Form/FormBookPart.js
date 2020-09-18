@@ -80,12 +80,7 @@ const Basic = ({
         </div>
         <br />
         <TabContainer>
-          <TabTitle>
-            Editors{' '}
-            <IconButton icon="plus" primary size="small">
-              Add editor
-            </IconButton>
-          </TabTitle>
+          <TabTitle>Editors </TabTitle>
         </TabContainer>
         <AuthorsContainer errors={errors} type="editor" values={values} />
       </Form>
