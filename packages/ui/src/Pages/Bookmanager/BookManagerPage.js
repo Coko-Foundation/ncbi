@@ -174,26 +174,25 @@ const BookManagerPage = ({
         <div>{data.getBook.title}</div>
       </NavBar>
       <Root>
-        {/* <Header><Title>{data.getBook.title}</Title></Header> */}
         {data.getBook.divisions.map(section => [
           <Accordion
             label={section.label.replace(/([a-z0-9])([A-Z])/g, '$1 $2')}
             startExpanded
           >
-            <HeaderAccorddion>
-              {section.label === 'body' ? (
-                <>
-                  <IconButton icon="plus" primary size="small">
-                    Add Part
-                  </IconButton>
-                  <Button color={th('colorPrimaryDarker')} outline size="small">
-                    Collapse all
-                  </Button>
-                </>
-              ) : (
-                ''
-              )}
-            </HeaderAccorddion>
+            {section.label === 'body' &&
+            data?.getBook?.settings.group_chapters_in_parts ? (
+              <HeaderAccorddion>
+                <IconButton icon="plus" primary size="small">
+                  Add Part
+                </IconButton>
+                <Button color={th('colorPrimaryDarker')} outline size="small">
+                  Collapse all
+                </Button>
+              </HeaderAccorddion>
+            ) : (
+              ''
+            )}
+
             <Row height="40px">
               <Column width="15px">
                 <Checkbox
