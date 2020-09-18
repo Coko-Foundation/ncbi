@@ -43,6 +43,7 @@ export { default as Spinner } from './Spinner'
 export { default as NextPageButton } from './NextPageButton'
 export { default as ChatBox } from './ChatPanel/ChatBox'
 <<<<<<< HEAD
+<<<<<<< HEAD
 export {
   LetterIcon,
   WarningIcon,
@@ -63,3 +64,14 @@ export {
 // export { IconButton } from './ChatPanel/styles'
 export { Line } from './ChatPanel/styles'
 >>>>>>> improvement(client): styling and refactor
+=======
+
+export { Line, InputWrapper } from './ChatPanel/styles'
+
+export {
+  TextFieldComponent,
+  SelectComponent,
+  CheckBoxComponent,
+  ToggleComponent,
+} from './FormElements/FormikElements'
+>>>>>>> refactor(client): book form

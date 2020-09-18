@@ -46,9 +46,13 @@ const TextField = css`
   input {
     height: calc(${th('gridUnit')} * 4);
     color: ${th('fontColor')};
-    border: 1px solid #aeb0b5;
+    border: 2px solid ${th('colorGreyLight')};
     border-radius: 2px;
-    border-color: ${props => (props.hasError ? '#e31c3d' : '#aeb0b5')};
+    border-color: ${props =>
+      props.hasError ? '#e31c3d' : th('colorGreyLight')};
+  }
+  input :focus {
+    box-shadow: 0 0 2px ${th('colorPrimary')};
   }
   > label {
     text-align: start;
@@ -130,7 +134,7 @@ const edits = {
   colorPrimaryDarker: '#205493;',
   colorWhite: '#ffffff;',
   colorRedPrimary: '#E31C3D;',
-
+  colorGrey: '#aeb0b5;',
   cssOverrides: {
     ui: {
       Accordion,

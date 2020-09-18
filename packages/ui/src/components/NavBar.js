@@ -12,7 +12,7 @@ const Root = styled.nav`
   align-items: center;
   align-content: center;
   padding: ${th('gridUnit')} calc(${th('gridUnit')} * 2);
-  background: #eeeeee;
+  background: ${th('colorGreyLight')};
   justify-content: space-between;
   min-height: calc(${th('gridUnit')} * 6);
 `
