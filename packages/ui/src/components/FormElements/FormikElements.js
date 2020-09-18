@@ -1,9 +1,6 @@
-/* eslint-disable import/prefer-default-export */
 /* eslint-disable react/prop-types */
 import React from 'react'
-// import { withFormik, Form, Field, ErrorMessage } from 'formik'
 import { TextField, Checkbox, Select } from '@pubsweet/ui'
-// import { th, lighten } from '@pubsweet/ui-toolkit'
 import { Toggle } from './../'
 
 export const TextFieldComponent = ({ field, ...props }) => (
