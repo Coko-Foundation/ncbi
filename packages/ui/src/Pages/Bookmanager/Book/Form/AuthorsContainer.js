@@ -3,15 +3,18 @@
 /* eslint-disable no-unused-expressions */
 import React from 'react'
 import { FieldArray } from 'formik'
-import { Button } from '@pubsweet/ui'
-import { th } from '@pubsweet/ui-toolkit'
+// import { IconButton } from '@pubsweet/ui'
+// import { th } from '@pubsweet/ui-toolkit'
 import styled from 'styled-components'
 import Card from './Card'
+import { IconButton } from '../../../../components'
 // #region styled components
 const style = {
   width: '100%',
 }
-
+const Flex = styled.div`
+  display: flex;
+`
 const ContentRoot = styled.div`
   display: flex;
   flex-direction: column;
@@ -67,24 +70,6 @@ const RowItem = styled.div`
   height: 36px;
 `
 
-const ButtonNew = styled(Button)`
-  color: ${th('colorPrimary')};
-  border: ${th('borderWidth')} ${th('borderStyle')} ${th('colorPrimary')};
-  border-radius: ${th('borderRadius')};
-  cursor: pointer;
-  background: white;
-  margin: 0;
-  padding-top: 0;
-  padding-bottom: 0;
-  height: calc(${th('gridUnit')} * 5);
-  width: 100px;
-  &:hover {
-    background: transparent;
-  }
-  &:focus {
-    background: transparent;
-  }
-`
 // #endregion
 
 export const AuthorsContainer = ({ values, type, key }) => {
@@ -93,14 +78,14 @@ export const AuthorsContainer = ({ values, type, key }) => {
   let arrayValues = values?.metadata?.author || []
   const emptyRow = {
     __typename: '',
-    id: '',
-    surname: '',
-    givenName: '',
-    suffix: '',
-    degrees: '',
     affiliation: '',
-    role: '',
+    degrees: '',
     email: '',
+    givenName: '',
+    id: '',
+    role: '',
+    suffix: '',
+    surname: '',
   }
   if (type === 'editor') {
     values?.metadata?.editor.length < 1
@@ -127,15 +112,18 @@ export const AuthorsContainer = ({ values, type, key }) => {
             }
             return (
               <>
-                <ButtonNew
-                  data-test-id="addAuthor"
-                  icon="add"
-                  onClick={() => arrayHelpers.push(emptyRow)}
-                  primary
-                  size="small"
-                >
-                  Add {formName}
-                </ButtonNew>
+                <Flex>
+                  <IconButton
+                    data-test-id="addAuthor"
+                    icon="plus"
+                    onClick={() => arrayHelpers.push(emptyRow)}
+                    primary
+                    size="small"
+                  >
+                    Add {formName}
+                  </IconButton>
+                </Flex>
+
                 <br />
                 <FlexColumn>
                   <FlexRow>
