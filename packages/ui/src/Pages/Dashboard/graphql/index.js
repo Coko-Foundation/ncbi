@@ -22,6 +22,10 @@ const GET_BOOK = gql`
     getBook(id: $id) {
       id
       title
+      settings {
+        group_chapters_in_parts
+        add_body_to_parts
+      }
     }
   }
 `
@@ -40,6 +44,10 @@ const GET_BOOKS = gql`
         status
         workflow
         updated
+        settings {
+          group_chapters_in_parts
+          add_body_to_parts
+        }
       }
     }
   }

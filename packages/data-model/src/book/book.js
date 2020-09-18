@@ -239,11 +239,11 @@ class Book extends BaseModel {
                 group_chapters_in_parts: {
                   type: ['boolean', false],
                 },
+                add_body_to_parts: {
+                  type: ['boolean', false],
+                },
                 order_chapters_by: {
                   default: 'manual',
-                  type: ['string', 'null'],
-                },
-                order_parts_by: {
                   type: ['string', 'null'],
                 },
                 subtitle: {

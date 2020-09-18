@@ -65,7 +65,7 @@ export {
   UnLockIcon,
 } from './Icons'
 
-export { Line, InputWrapper } from './ChatPanel/styles'
+export { Line, InputWrapper, ColumnWraper, Column } from './ChatPanel/styles'
 
 export {
   TextFieldComponent,

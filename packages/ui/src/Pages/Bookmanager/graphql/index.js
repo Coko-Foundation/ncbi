@@ -217,6 +217,8 @@ const GET_BOOK_USERS = gql`
         multiplePublishedVersions
         publishPdfDownload
         requireApprovalPreview
+        group_chapters_in_parts
+        add_body_to_parts
         toc {
           group_chapters_in_parts
           order_parts_by
@@ -287,6 +289,8 @@ const UPDATE_BOOK = gql`
         citationType
         formatPublicationDate 
         formatChapterDate 
+        group_chapters_in_parts
+        add_body_to_parts
       }
       metadata {
         author {
