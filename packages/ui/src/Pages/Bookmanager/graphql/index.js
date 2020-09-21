@@ -556,6 +556,14 @@ mutation createNewPublishedVersion($id: ID!) {
 }
 `
 
+const NEW_PART = gql`
+  mutation addBookPart($id: ID!, $input: BookPart) {
+    addBookPart(id: $id, input: $input) {
+      id
+    }
+  }
+`
+
 const NEW_MESSAGE = gql`
   mutation(
     $content: String
@@ -663,4 +671,5 @@ export default {
   NEW_MESSAGE,
   FEEDBACK_PANEL_MESSAGES,
   MESSAGES_SUBSCRIPTION,
+  NEW_PART,
 }
