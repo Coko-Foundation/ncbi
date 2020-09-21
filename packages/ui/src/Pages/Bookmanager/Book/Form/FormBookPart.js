@@ -51,6 +51,8 @@ const Basic = ({
   useImperativeHandle(props.formikFormRef, () => ({
     triggerSave: async () => {
       submitForm()
+      return values
+      // eslint-disable-next-line no-unreachable
       const isValid = await validateForm()
       return isEmpty(isValid) ? values : false
     },
@@ -63,20 +65,20 @@ const Basic = ({
           <Field
             component={TextFieldComponent}
             label="title"
-            name="title"
+            name="name"
             readonly={editMode}
           />
 
-          <ErrorMessage component={ErrorText} name="title" />
+          <ErrorMessage component={ErrorText} name="name" />
           <br />
           <Field
             component={TextAreaFieldComponent}
             label="Content"
-            name="Content"
+            name="content"
             readonly={editMode}
           />
 
-          <ErrorMessage component={ErrorText} name="Content" />
+          <ErrorMessage component={ErrorText} name="content" />
         </div>
         <br />
         <TabContainer>
@@ -93,12 +95,13 @@ const FormBookPart = withFormik({
     setSubmitting(false)
   },
   mapPropsToValues: ({ values }) => ({
-    title: values.title || '',
-    description: values.description || '',
+    name: values.name || '',
+    // content: 'part',
+    content: values.content || '',
   }),
   validate: (values, ...props) => {
     const errors = {}
-    !values.title ? (errors.title = 'Title is required') : null
+    !values.name ? (errors.name = 'Title is required') : null
     return errors
   },
 })(Basic)

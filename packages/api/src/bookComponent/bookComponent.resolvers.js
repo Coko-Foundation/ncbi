@@ -479,6 +479,28 @@ const readyToPublishComponents = async (_, { bookComponents }, ctx) => {
   return allBookComponentServices
 }
 
+const addBookPart = async (_, { id: bookId, input }, context) => {
+  const bookCompService = await BookComponentService.create(
+    {
+      bookId,
+      componentType: 'part',
+      // divisionId: division.baseModel.id,
+      metadata: {
+        abstract: input.content,
+      },
+      title: input.name,
+    },
+    context.user,
+  )
+  const divisionService = await DivisionService.getDivision({
+    bookId,
+    label: 'body',
+  })
+  await divisionService.addBookComponents([bookCompService])
+
+  return bookCompService.model
+}
+
 module.exports = {
   BookComponent: {
     async channels(bookComponent, _, ctx) {
@@ -572,6 +594,7 @@ module.exports = {
     },
   },
   Mutation: {
+    addBookPart,
     createNewPublishedVersion,
     deleteSupplementaryFile,
     publishBookComponents,
