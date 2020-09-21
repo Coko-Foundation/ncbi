@@ -88,12 +88,12 @@ describe('Book Manager', () => {
 
     cy.get('.order_chapters_by')
       .type('Manual order')
-      .type('{enter}')
+      .type('{downarrow}{enter}')
       .blur({ force: true })
 
     cy.get('.display_headings')
       .type('Chapter title only')
-      .type('{enter}')
+      .type('{downarrow}{enter}')
       .blur({ force: true })
     cy.wait(500)
     cy.get('[data-test-id="save-book-metadata"]').click()
@@ -113,7 +113,7 @@ describe('Book Manager', () => {
     cy.get('input[name="confirmpassword"]').type(testUserBookTeam.password)
     cy.get('.select__control')
       .type(organisation.name)
-      .type('{enter}')
+      .type('{downarrow}{enter}')
       .blur({ force: true })
     cy.get('button[type="submit"]').click({ force: true })
     cy.wait(3000)
@@ -142,23 +142,18 @@ describe('Book Manager', () => {
     cy.contains(book.title)
     // todo here logic of team
     cy.get('[data-test-id="bookTeams"]').click()
-
     cy.get('.select-username').type(testUserBookTeam.username)
-
     cy.get('#react-select-2-option-0').click({ force: true })
-
     cy.get('.select-user-role-top').type('Editor')
-
     cy.get('#react-select-3-option-1').click({ force: true })
-
     cy.wait(100)
     cy.get('[ data-test-id="add-member"]').click({ force: true })
     cy.get('[data-test-id="save-book-team"]').click({ force: true })
     cy.wait(500)
-    cy.get('[data-test-id="bookTeams"]').click()
+    cy.get('[data-test-id="bookTeams"]').click({ force: true })
+    cy.wait(100)
     cy.contains(testUserBookTeam.username)
   })
-
   it('Bulk upload chapter docx files', () => {
     cy.login(admin)
     cy.contains(book.title)
