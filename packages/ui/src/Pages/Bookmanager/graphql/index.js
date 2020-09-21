@@ -129,8 +129,8 @@ const bookComponent = `
 `
 
 const GET_BOOK_USERS = gql`
-  query getBook($input: SearchModelInput, $id: ID!) {
-    getBook(input: $input, id: $id) {
+  query getBook($id: ID!, $limit: Int, $before: ID) {
+    getBook(id: $id, limit: $limit, before: $before) {
       id
       title
       abstract

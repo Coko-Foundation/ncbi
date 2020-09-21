@@ -4,6 +4,7 @@ type Book {
   updated: DateTime
   #collections: [Collections!]
   divisions: [Division]!
+  bookComponents: [BookComponent]
   file: File
   organisation: Organisation
   teams: [BookTeam]
@@ -156,7 +157,7 @@ type BookOutput {
 }
 
 extend type Query {
-  getBook(id: ID!, input: SearchModelInput): Book!
+  getBook(id: ID!, limit: Int, before: ID): Book!
   getBooks(input: SearchModelInput): BookOutput!
   getBookDivisions(bookId: ID!): [Division!]
 }
