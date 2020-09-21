@@ -12,6 +12,7 @@ export { default as Datatable } from './Datatable/Table'
 
 export { default as ActionBar } from './ActionBar'
 export { default as Document } from './Document'
+export { default as Status } from './Status'
 
 export { default as Modal } from './Modal/Modal'
 export { default as ModalHeader } from './Modal/ModalHeader'
