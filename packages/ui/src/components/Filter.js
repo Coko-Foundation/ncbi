@@ -27,6 +27,7 @@ const Item = styled.div`
 `
 
 const Filter = ({ items, isOpened }) => (
+  // const [filterItem , setFilterItem] = useState
   <Wrapper isOpened={isOpened}>
     {items.map(item => {
       const component = []
@@ -39,6 +40,7 @@ const Filter = ({ items, isOpened }) => (
                 checked={element.isChecked}
                 label={element.label}
                 onChange={event => {
+                  // todo: set Item checked state
                   console.log('isChecked', event.target.checked)
                 }}
               />
