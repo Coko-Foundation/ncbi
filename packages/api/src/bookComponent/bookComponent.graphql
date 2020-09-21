@@ -59,6 +59,12 @@ input UpdateBookComponentInput {
   status: String
   metadata: MetadataBookComponentInput
 }
+input BookPart {
+  name: String
+  content: String
+  divisionId: ID
+  metadata: MetadataBookComponentInput
+}
 
 input MetadataBookComponentInput {
   author: [MetadataBookUserInput]
@@ -126,6 +132,7 @@ extend type Mutation {
     bookComponents: [UpdateBookComponentInput]
   ): [BookComponent!]
   createNewPublishedVersion(id: ID!): BookComponent!
+  addBookPart(id: ID!, input: BookPart): BookComponent!
   renameSupplementaryFile(id: ID!, name: String!): String
 }
 

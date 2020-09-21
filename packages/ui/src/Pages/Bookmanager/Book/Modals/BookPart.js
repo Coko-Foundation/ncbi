@@ -8,7 +8,7 @@ import styled from 'styled-components'
 import Modal from 'react-modal'
 import { Button } from '@pubsweet/ui'
 import { th, darken } from '@pubsweet/ui-toolkit'
-import { omit } from 'lodash'
+// import { omit } from 'lodash'
 import {
   Modal as CreateModal,
   ModalBody,
@@ -30,40 +30,6 @@ const BookTitle = styled.span`
 const Root = styled.div`
   font-family: ${th('fontInterface')};
 `
-// const NewButton = styled(Button)`
-//   color: ${th('colorPrimary')};
-//   border: ${th('borderWidth')} ${th('borderStyle')} ${th('colorPrimary')};
-//   border-radius: ${th('borderRadius')};
-
-//   background: white;
-//   margin: 0;
-//   padding-top: 0;
-//   padding-bottom: 0;
-//   height: 35px;
-
-//   &:hover {
-//     background: transparent;
-//   }
-//   &:focus {
-//     background: transparent;
-//   }
-// `
-
-// const OutlinedButton = styled(Button)`
-//   color: ${th('colorPrimary')};
-//   border: ${th('borderWidth')} ${th('borderStyle')} ${th('colorPrimary')};
-//   border-radius: ${th('borderRadius')};
-
-//   background: transparent;
-//   margin: 0 10px;
-
-//   &:hover {
-//     background: transparent;
-//   }
-//   &:focus {
-//     background: transparent;
-//   }
-// `
 
 const StyledModal = styled(Modal)`
   @media (max-width: '1024px') {
@@ -83,7 +49,7 @@ const StyledModal = styled(Modal)`
 export default ({ book }) => {
   const [modalIsOpen, setIsOpen] = useState(false)
   const modalRef = useRef(null)
-  const [updateBookMetadata] = useMutation(query.UPDATE_BOOK, {})
+  const [addPart] = useMutation(query.NEW_PART, {})
   return (
     <>
       <IconButton
@@ -113,12 +79,13 @@ export default ({ book }) => {
                 data-test-id="save-book-metadata"
                 onClick={async () => {
                   const formData = await modalRef.current.triggerSave()
-                  formData.metadata.editor = formData.metadata.editor.map(
-                    item => omit(item, ['__typename', 'id']),
-                  )
+                  // formData.metadata.editor = formData.metadata.editor.map(
+                  //   item => omit(item, ['__typename', 'id']),
+                  // )
+                  console.log(formData)
                   if (formData) {
-                    updateBookMetadata({
-                      update: (store, { data: { updateBook } }) => {},
+                    addPart({
+                      // update: (store, { data: { updateBook } }) => {},
                       variables: { id: book.id, input: formData },
                     })
                     setIsOpen(false)
