@@ -73,7 +73,12 @@ const Button = css`
   span {
     text-transform: none !important;
   }
-
+  &:hover {
+    color: ${props => props.color || '#ffffff'};
+  }
+  &:focus {
+    color: ${props => props.color || '#ffffff'};
+  }
   ${cokoTheme.cssOverrides.ui.Button};
 `
 const Accordion = css`
@@ -126,7 +131,7 @@ const edits = {
   colorRedPrimary: '#E31C3D;',
   colorGrey: '#aeb0b5;',
   colorGreyLight: '#eeeeee;',
-  borderRadius: '5px',
+  // borderRadius: '5px',
   cssOverrides: {
     ui: {
       Accordion,
@@ -141,6 +146,7 @@ const edits = {
       },
     },
   },
+  Modal: { defaultStyles: { overlay: { backgroundColor: 'rgba(0,0,0,0.8)' } } },
 }
 
 const editedTheme = merge(cokoTheme, edits)

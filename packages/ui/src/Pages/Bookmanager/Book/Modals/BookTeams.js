@@ -30,39 +30,6 @@ const BookTitle = styled.span`
 const Root = styled.div`
   font-family: ${th('fontInterface')};
 `
-const NewButton = styled(Button)`
-  color: ${th('colorPrimary')};
-  border: ${th('borderWidth')} ${th('borderStyle')} ${th('colorPrimary')};
-  border-radius: ${th('borderRadius')};
-
-  background: white;
-  margin: 0;
-  padding-top: 0;
-  padding-bottom: 0;
-  height: 35px;
-
-  &:hover {
-    background: transparent;
-  }
-  &:focus {
-    background: transparent;
-  }
-`
-const OutlinedButton = styled(Button)`
-  color: ${th('colorPrimary')};
-  border: ${th('borderWidth')} ${th('borderStyle')} ${th('colorPrimary')};
-  border-radius: ${th('borderRadius')};
-
-  background: transparent;
-  margin: 0 10px;
-
-  &:hover {
-    background: transparent;
-  }
-  &:focus {
-    background: transparent;
-  }
-`
 
 const StyledModal = styled(Modal)`
   > div {
@@ -95,16 +62,17 @@ export default ({ book }) => {
 
   return (
     <Root>
-      <NewButton
+      <Button
+        color={th('colorWhite')}
         data-test-id="bookTeams"
         onClick={e => {
           setIsOpen(true)
         }}
-        primary
+        outline
         size="small"
       >
         Team
-      </NewButton>
+      </Button>
 
       <StyledModal isOpen={modalIsOpen}>
         <CreateModal>
@@ -179,13 +147,14 @@ export default ({ book }) => {
                     Save
                   </Button>
 
-                  <OutlinedButton
+                  <Button
+                    color={th('colorPrimary')}
                     data-test-id="cancel-book-metadata"
                     onClick={() => setIsOpen(false)}
-                    primary
+                    outline
                   >
                     Cancel
-                  </OutlinedButton>
+                  </Button>
                   <IconButton
                     icon="trash-2"
                     onClick={async () => {
