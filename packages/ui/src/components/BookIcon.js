@@ -1,3 +1,5 @@
+/* eslint-disable default-case */
+/* eslint-disable react/prop-types */
 import React from 'react'
 import PropTypes from 'prop-types'
 import styled from 'styled-components'
@@ -7,26 +9,32 @@ import booksPath from '../../../client/public/books-icon.png'
 import multiBooksPath from '../../../client/public/multi-books-icon.png'
 
 const Icon = styled.img`
-  max-width: 24px;
-  max-height: 24px;
+  max-width: 35px;
+  max-height: 35px;
+  margin-right: 8px;
+  margin-left: 8px;
 `
-const BookIcon = ({ type }) => {
+const BookIcon = ({ book }) => {
+  let type = 'collection'
+
+  if (book.workflow === 'Word') {
+    type = 'book_chapter'
+  } else if (book.workflow === 'Pdf' && book.setting.publishIndipendently) {
+    type = 'book'
+  }
+
   let path
   switch (type) {
-    case 'word':
-    case 'Word':
+    case 'collection':
+    case 'collections':
       path = bookPath
       break
-    case 'pdf':
-    case 'Pdf':
+    case 'book_chapter':
       path = multiBooksPath
       break
-    case 'xml':
-    case 'Xml':
+    case 'book':
       path = booksPath
       break
-    default:
-      path = bookPath
   }
 
   return <Icon src={path} />

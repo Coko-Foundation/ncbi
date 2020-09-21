@@ -20,6 +20,7 @@ import {
   Document,
   IconButton,
   Line,
+  BookIcon,
 } from '../../components'
 import { FilterButton } from '../Filters'
 import useMenu from './../../common/useMenu'
@@ -172,8 +173,8 @@ const BookManagerPage = ({
         ]}
         pushRightAfter={1}
       >
-        <Document format={data.getBook.workflow} />
-        <div>{data.getBook.title}</div>
+        <Document format={data.getBook.workflow} />{' '}
+        <BookIcon book={data.getBook} /> <div> {data.getBook.title}</div>
       </NavBar>
       <Root>
         {data.getBook.divisions.map(section => [
@@ -406,6 +407,7 @@ const BookManagerPage = ({
           <MoveBookComponents book={data?.getBook} values={selectedRows} />,
         ]}
         position="fixed"
+        pushRightAfter={3}
       />
     </>
   )

@@ -27,41 +27,6 @@ const BookTitle = styled.span`
 const Root = styled.div`
   font-family: ${th('fontInterface')};
 `
-const NewButton = styled(Button)`
-  color: ${th('colorPrimary')};
-  border: ${th('borderWidth')} ${th('borderStyle')} ${th('colorPrimary')};
-  border-radius: ${th('borderRadius')};
-
-  background: white;
-  margin: 0;
-  padding-top: 0;
-  padding-bottom: 0;
-  height: 35px;
-
-  &:hover {
-    background: transparent;
-  }
-  &:focus {
-    background: transparent;
-  }
-`
-
-const OutlinedButton = styled(Button)`
-  color: ${th('colorPrimary')};
-  border: ${th('borderWidth')} ${th('borderStyle')} ${th('colorPrimary')};
-  border-radius: ${th('borderRadius')};
-
-  background: transparent;
-  margin: 0 10px;
-
-  &:hover {
-    background: transparent;
-  }
-  &:focus {
-    background: transparent;
-  }
-`
-
 const StyledModal = styled(Modal)`
   > div {
     width: 100%;
@@ -81,16 +46,17 @@ export default ({ refetchData, book }) => {
   const [updateBookMetadata] = useMutation(query.UPDATE_BOOK)
   return (
     <Root>
-      <NewButton
+      <Button
+        color={th('colorWhite')}
         data-test-id="bookSettings"
         onClick={e => {
           setIsOpen(true)
         }}
-        primary
+        outline
         size="small"
       >
         Settings
-      </NewButton>
+      </Button>
       <StyledModal isOpen={modalIsOpen}>
         <CreateModal width="90%">
           <ModalHeader hideModal={() => setIsOpen(false)}>
@@ -119,13 +85,14 @@ export default ({ refetchData, book }) => {
               Save
             </Button>
 
-            <OutlinedButton
+            <Button
+              color={th('colorPrimary')}
               data-test-id="cancel-book-metadata"
               onClick={() => setIsOpen(false)}
-              primary
+              outline
             >
               Cancel
-            </OutlinedButton>
+            </Button>
           </ModalFooter>
         </CreateModal>
       </StyledModal>

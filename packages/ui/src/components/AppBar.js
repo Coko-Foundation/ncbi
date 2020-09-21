@@ -69,8 +69,8 @@ const Item = styled.div`
   display: inline-flex;
   height: ${th('menuItemHeight')};
   min-width: calc(${th('gridUnit')} * 12);
-  font-family: ${th('fontInterface')};
-  background: ${th('colorPrimary')};
+  font-family: ${th('fontDefault')};
+  /* background: ${th('colorPrimary')}; */
 `
 
 // #endregion
