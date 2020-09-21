@@ -82,7 +82,6 @@ export default ({ book }) => {
                   // formData.metadata.editor = formData.metadata.editor.map(
                   //   item => omit(item, ['__typename', 'id']),
                   // )
-                  console.log(formData)
                   if (formData) {
                     addPart({
                       // update: (store, { data: { updateBook } }) => {},
