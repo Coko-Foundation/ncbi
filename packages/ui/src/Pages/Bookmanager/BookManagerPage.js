@@ -31,6 +31,7 @@ import {
   BookUpload,
   BookTOC,
   BookPart,
+  MoveBookComponents,
 } from './Book/Modals'
 
 const Root = styled.div`
@@ -384,6 +385,7 @@ const BookManagerPage = ({
           />,
 
           <IconButton
+            background={th('colorPrimary')}
             data-test-id="update-book-component-status"
             disabled={!readyToPublish}
             icon="check"
@@ -402,6 +404,7 @@ const BookManagerPage = ({
           >
             Ready to publish
           </IconButton>,
+          <MoveBookComponents book={data?.getBook} values={selectedRows} />,
         ]}
         position="fixed"
       />
