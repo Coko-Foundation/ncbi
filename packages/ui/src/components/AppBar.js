@@ -5,18 +5,19 @@ import React from 'react'
 import styled from 'styled-components'
 import PropTypes from 'prop-types'
 import { useHistory } from 'react-router-dom'
-import { override, th } from '@pubsweet/ui-toolkit'
+import { th } from '@pubsweet/ui-toolkit'
 import { Action, Icon } from '@pubsweet/ui'
-import { Dropdown } from './'
+import { UserMenuItem } from './'
+import Logo from '../../../client/public/bcms-logo.png'
 
 // #region styled-components
 const Root = styled.nav`
   display: flex;
   align-items: center;
+  padding: ${th('gridUnit')} calc(${th('gridUnit')} * 2);
+  background: #205493;
   justify-content: space-between;
   min-height: calc(${th('gridUnit')} * 6);
-
-  ${override('ui.AppBar')};
 `
 
 const Section = styled.div`
@@ -25,30 +26,35 @@ const Section = styled.div`
   flex-grow: 1;
 `
 const BackIcon = styled.div`
+  display: ${props => (props.hide ? 'none' : 'flex')};
+  margin-right: calc(${th('gridUnit')} * 2);
   width: calc(${th('gridUnit')} * 3);
+  color: #ffffff;
+  flex-basis: 0;
   cursor: pointer;
+  > span {
+    padding: 0;
+    font-size: 12pt;
+    font-family: ${th('fontDefault')};
+    font-weight: 400;
+  }
 `
-const Logo = styled.span`
-  margin: calc(${th('gridUnit')} * 2) 1rem calc(${th('gridUnit')} * 2) 1rem;
-
-  ${override('ui.AppBar.Logo')};
+const TopLogo = styled.img`
+  max-height: 20px;
 `
 
-const LogoLink = styled(Action)`
+const LogoLink = styled.a`
+  padding-top: calc(${th('gridUnit')} / 2);
   &:hover {
     color: black;
   }
   &:focus {
     color: black;
   }
-  & > * {
-    height: calc(${th('gridUnit')} * 6);
-  }
-
-  ${override('ui.AppBar.LogoLink')};
 `
 const MenuItems = styled.div`
   display: flex;
+  padding: 0 calc(${th('gridUnit')} * 2);
   flex-grow: 1;
   div {
     align-self: center;
@@ -61,11 +67,13 @@ const MenuItems = styled.div`
 const Item = styled.div`
   align-items: center;
   display: inline-flex;
-  margin: calc(${th('gridUnit')} * 3) 1rem calc(${th('gridUnit')} * 3) 0;
+  height: ${th('menuItemHeight')};
+  min-width: calc(${th('gridUnit')} * 12);
+  font-family: ${th('fontDefault')};
+  background: ${th('colorPrimary')};
 `
 
 // #endregion
-const colorPrimary = th('colorPrimary')
 
 const AppBar = ({
   brandLink = '/',
@@ -83,28 +91,29 @@ const AppBar = ({
 
   return (
     <Root className={className}>
-      {user && (
+      {user && history && (
         <BackIcon
+          hide={history.location.pathname !== '/' ? null : true}
           onClick={() =>
             history.location.pathname !== '/' ? history.goBack() : null
           }
-          title="Go back"
         >
           {history.location.pathname !== '/' ? (
-            <Icon color={colorPrimary}>chevron-left</Icon>
+            <Icon color="#ffffff">chevron-left</Icon>
           ) : null}
+          <span>Back</span>
         </BackIcon>
       )}
       {brand && (
-        <Logo>
-          <LogoLink to={brandLink}>{brand}</LogoLink>
-        </Logo>
+        <LogoLink to={brandLink}>
+          <TopLogo src={Logo} />
+        </LogoLink>
       )}
       <Section>
         <MenuItems pushRightAfter={pushRightAfter}>
           {navLinkComponents &&
-            navLinkComponents.map(NavLinkComponent => (
-              <div key={NavLinkComponent.props.to}>
+            navLinkComponents.map((NavLinkComponent, index) => (
+              <div key={`act_comp_${index + 1}`}>
                 <Item>{NavLinkComponent}</Item>
               </div>
             ))}
@@ -121,15 +130,13 @@ const AppBar = ({
 const DefaultRightComponent = ({ user, onLogoutClick, loginLink }) => (
   <>
     {user && (
-      <Dropdown
-        color="black"
-        icon="user"
+      <UserMenuItem
         itemsList={[{ id: 1, title: 'Log out', onClick: onLogoutClick }]}
         size="small"
       >
         {user ? user.username : ''}
         {user.admin ? ' (admin)' : ''}
-      </Dropdown>
+      </UserMenuItem>
     )}
 
     {!user && (

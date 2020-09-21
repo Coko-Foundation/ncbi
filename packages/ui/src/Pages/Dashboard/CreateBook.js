@@ -32,10 +32,8 @@ const NewButton = styled(Dropdown)`
   margin: 0;
   padding-top: 0;
   padding-bottom: 0;
-  height: 20px;
+  line-height: calc(${th('gridUnit')} * 3);
   color: ${th('colorPrimary')};
-  border: ${th('borderWidth')} ${th('borderStyle')} ${th('colorPrimary')};
-  border-radius: ${th('borderRadius')};
 
   &:hover {
     background: transparent;
@@ -72,7 +70,7 @@ const StyledModal = styled(Modal)`
   transform: translate(-50%, -50%);
 `
 
-export default ({ searchValue }) => {
+export default () => {
   const [modalIsOpen, setIsOpen] = useState(false)
   const modalRef = useRef(null)
   const [createBook] = useMutation(query.CREATE_BOOK)

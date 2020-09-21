@@ -22,16 +22,21 @@ const StyledDropdown = styled.div`
   display: inline-block;
   position: relative;
   margin: 0;
-
+  height: 100%;
   /* stylelint-disable-next-line order/properties-alphabetical-order */
   ${override('ui.Dropdown.Wrapper')}
 `
 const DropdownTitle = styled(UIButton)`
   cursor: pointer;
   display: inline-block;
+  background: ${th('colorPrimary')};
+  border: ${th('borderWidth')} ${th('borderStyle')} ${th('buttonBorderColor')};
+  min-width: calc(${th('gridUnit')} * 12);
+  /* line-height: calc(${th('gridUnit')} * 3); */
   white-space: nowrap;
   text-decoration: none;
-  padding: ${props => (props.size === 'small' ? '2px' : '8px')};
+  font-family: ${th('fontDefault')};
+  /* padding: ${props => (props.size === 'small' ? '2px' : '8px')}; */
   color: ${props => props.color};
   &:hover {
     color: ${props => props.color};
@@ -46,19 +51,18 @@ const DropdownTitle = styled(UIButton)`
 `
 const DropdownMenu = styled.ul`
   background-color: ${th('colorBackground')};
-  border-color: ${th('colorBorder')};
-  border-style: ${th('borderStyle')};
-  border-width: ${th('borderWidth')};
+  border: ${th('borderWidth')} ${th('borderStyle')} ${th('colorPrimary')};
+  border-radius: ${th('borderRadius')};
   color: ${th('colorText')};
   display: ${props => (props.menuIsOpen ? 'block' : 'none')};
-  font-family: ${th('fontInterface')};
+  font-family: ${th('fontDefault')};
   font-size: ${th('fontSizeBase')};
   list-style-type: none;
-  margin: calc(${th('gridUnit')} / 4) 0 0 0;
-  padding: 0;
+  margin: calc(${th('gridUnit')} / 2) 0 0 0;
+  padding: 4px 0 0 0;
   position: absolute;
   top: ${props => (props.direction === 'down' ? '100%' : '-')};
-  bottom: ${props => (props.direction === 'down' ? '-' : '100%')};
+  /* bottom: ${props => (props.direction === 'down' ? '-' : '100%')}; */
   width: 100%;
   z-index: 9;
 
@@ -68,9 +72,9 @@ const DropdownMenu = styled.ul`
 
 const Item = styled.li`
   cursor: pointer;
-  font-family: ${th('fontInterface')};
+  font-family: ${th('fontDefault')};
   font-size: ${th('fontSizeBase')};
-  padding: ${th('gridUnit')};
+  padding: ${th('gridUnit')} calc(${th('gridUnit')} / 2);
   white-space: normal;
   word-break: break-word;
 
@@ -112,7 +116,7 @@ const Dropdown = ({
   }
 
   return (
-    <StyledDropdown size={size}>
+    <StyledDropdown isDropdown size={size}>
       <DropdownTitle
         color={color}
         data-test-id={dataTestId}

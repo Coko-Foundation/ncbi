@@ -2,7 +2,7 @@
 import React from 'react'
 import PropTypes from 'prop-types'
 import styled from 'styled-components'
-import { override } from '@pubsweet/ui-toolkit'
+import { override, th } from '@pubsweet/ui-toolkit'
 
 const Root = styled.div`
   display: flex;
@@ -10,21 +10,36 @@ const Root = styled.div`
   justify-content: center;
   ${override('ui.Document')};
 `
-
-const DocIcon = styled.span`
+const IconWrapper = styled.div`
   display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
   height: 30px;
-  width: 35px;
-  text-align: center;
-  color: #fff;
+  width: 40px;
   border-radius: 5px;
-  font-size: 13px;
-  /* padding-top: 4px; */
-  color: #fff;
-  background: ${props => props.color};
+  text-align: center;
+  overflow: hidden;
+`
+
+const DocIcon = styled.span`
+  color: ${th('colorText')};
+  font-size: 10px;
+  font-weight: 600;
+  text-transform: uppercase;
+  background-color: #e7e7e7;
+  display: flex;
+  flex-grow: 1;
+  justify-content: center;
+  text-align: center;
+  line-height: 26px;
+  width: 100%;
   ${override('ui.DocIcon')};
+`
+const DocFooter = styled.span`
+  height: 6px;
+  width: 100%;
+  background-color: ${props => props.color};
 `
 /**
  * A component that can shows Word, Pdf , Execel or onother word document
@@ -35,15 +50,15 @@ const Document = ({ format }) => {
   switch (format) {
     case 'word':
     case 'Word':
-      iconBackground = '#09b7cb'
+      iconBackground = '#205493'
       break
     case 'pdf':
     case 'Pdf':
-      iconBackground = '#f15d13'
+      iconBackground = '#FDB81E'
       break
     case 'xml':
     case 'Xml':
-      iconBackground = '#92d108'
+      iconBackground = '#2E8540'
       break
     default:
       iconBackground = 'grey'
@@ -51,7 +66,10 @@ const Document = ({ format }) => {
 
   return (
     <Root format={format}>
-      <DocIcon color={iconBackground}>{format}</DocIcon>
+      <IconWrapper>
+        <DocIcon>{format}</DocIcon>
+        <DocFooter color={iconBackground} />
+      </IconWrapper>
     </Root>
   )
 }

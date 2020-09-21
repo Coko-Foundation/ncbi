@@ -12,71 +12,123 @@ import { v4 as uuidv4 } from 'uuid'
 import query from './graphql'
 import { Table } from './../../components/Datatable'
 // import PublishBulk from './PublishBulk'
-import DeleteBulk from './DeleteBulk'
+import {
+  DeleteBulk,
+  ArchiveBulk,
+  DownloadBulk,
+  ApproveBulk,
+  ReadyPublishBulk,
+  PublishBulk,
+} from './'
+
 import CreateBook from './CreateBook'
-import { Document, TableWithToolbar, SecondaryMenu } from './../../components'
+import {
+  Document,
+  TableWithToolbar,
+  SecondaryMenu,
+  IconButton as ButtonIcon,
+  NavBar,
+  ActionBar,
+  BookIcon,
+  Filter,
+} from './../../components'
 
 import useMenu from './../../common/useMenu'
 
 const Root = styled.div`
   display: flex;
+  flex-direction: column;
   ${override('ui.Organization')};
 `
+// todo: put this into theme
 const TextField = styled(uiTextField)`
   margin: 0;
-  max-height: 20px;
-  padding-left: 10px;
-`
-
-const BookIcon = styled(Icon)`
-  width: 30px;
+  height: 100%;
+  max-width: 220px;
+  > input {
+    border: none;
+    padding-left: 12px;
+  }
+  > input::placeholder {
+    line-height: calc(${th('gridUnit')}*4);
+    color: ${th('colorText')};
+    opacity: 1;
+  }
 `
 
 const SearchMenu = ({ triggerSearch }) => {
   const [textSearch, setTextSearch] = useState('')
   return (
     <TextField
-      onChange={event => {
-        setTextSearch(event.target.value)
-        triggerSearch(event.target.value)
-      }}
-      placeholder="search"
+      onChange={event => setTextSearch(event.target.value)}
+      placeholder="Search"
       value={textSearch}
     />
+  )
+}
+
+const HideArchive = () => <ButtonIcon>Hide archived</ButtonIcon>
+const FilterButton = () => <ButtonIcon icon="filter" />
+const filterItems = [
+  {
+    label: 'Organization',
+    elements: [
+      { label: 'organization X', isChecked: false },
+      { label: 'organization Y', isChecked: false },
+      { label: 'organization Z', isChecked: false },
+    ],
+  },
+  {
+    label: 'Edition',
+    elements: [
+      { label: '1st Edition', isChecked: false },
+      { label: '2nd Edition', isChecked: false },
+    ],
+  },
+]
+
+const NavigationBar = () => {
+  const title = 'Collections and books'
+  const [filterOpened, setFilterOpened] = useState(false)
+  return (
+    <div>
+      <NavBar
+        navComponents={
+          [
+            // <SearchMenu triggerSearch />,
+            // <HideArchive />,
+            // <FilterButton
+            //   lastItem
+            //   onClick={event => {
+            //     setFilterOpened(prevState => !filterOpened)
+            //   }}
+            // />,
+          ]
+        }
+        title={title}
+      />
+      <Filter isOpened={filterOpened} items={filterItems} />
+    </div>
   )
 }
 
 const DashboardPage = props => {
   const [searchValue, setSearchValue] = useState('')
 
-  // const setPageMenu = useMenu()
-
-  // useEffect(() => {
-  //   setPageMenu({
-  //     type: 'update',
-  //     payload: {
-  //       page: [<CreateBook searchValue={searchValue} />],
-  //       pushRightAfter: 2,
-  //     },
-  //   })
-  // }, [searchValue])
-
   const columns = [
     {
       cellRenderer: () => ({ cellData }) => <Document format={cellData} />,
       dataKey: 'workflow',
       disableSort: true,
-      width: 80,
-      label: '',
+      width: 100,
+      label: 'Source',
     },
     {
-      cellRenderer: () => ({ cellData }) => (
-        <BookIcon color="#05b8cf">book-open</BookIcon>
-      ),
-      dataKey: 'id',
+      cellRenderer: () => ({ cellData }) => <BookIcon type={cellData} />,
+      dataKey: 'workflow',
       disableSort: true,
       width: 70,
-      label: '',
+      label: '|-|',
     },
     {
       cellRenderer: () => ({ cellData, rowData }) => (
@@ -89,6 +141,15 @@ const DashboardPage = props => {
     },
   ]
 
+  const tools = [
+    // PublishBulk,
+    // ReadyPublishBulk,
+    // ApproveBulk,
+    // DownloadBulk,
+    // ArchiveBulk,
+    DeleteBulk,
+  ]
+
   useMenu({
     pushRightAfter: 2,
     page: [<CreateBook />],
@@ -96,7 +157,8 @@ const DashboardPage = props => {
 
   return (
     <Root>
-      <TableWithToolbar pushRightAfter={1} tools={[DeleteBulk]}>
+      <NavigationBar />
+      <TableWithToolbar pushRightAfter={0} tools={tools}>
         {({ checkboxColumn, selectedRows, setSelectedRows }) => (
           <Table
             columns={[checkboxColumn].concat(columns)}
