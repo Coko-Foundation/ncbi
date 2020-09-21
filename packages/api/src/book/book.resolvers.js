@@ -1,11 +1,12 @@
+/* eslint-disable no-const-assign */
 /* eslint-disable camelcase */
 /* eslint-disable consistent-return */
 /* eslint-disable no-shadow */
 /* eslint-disable no-param-reassign */
 /* eslint-disable no-return-await */
+const flatten = require('lodash/flatten')
 const {
   BookCreateService,
-  BookService,
   SearchService,
   TeamService,
   StreamService,
@@ -14,6 +15,7 @@ const {
   models: [, { model: TeamMember }],
 } = require('@pubsweet/model-team')
 const { model: Book } = require('ncbi-data-model/src/book')
+const { model: BookComponent } = require('ncbi-data-model/src/bookComponent')
 const { model: File } = require('ncbi-data-model/src/file')
 const DivisionService = require('ncbi-data-services/src/division/divisionService')
 
@@ -52,21 +54,26 @@ const createBook = async (_, { input }, ctx) => {
 }
 
 const getBook = async (_, args, ctx) => {
-  const { id } = args
+  const { id, limit = 50, before } = args
 
-  const bookModel = await Book.query().findOne({ id })
+  const book = await (await Book.query().findOne({ id })).getDivisions()
 
-  const book = await bookModel.getFile()
-
-  const teams = await ctx.connectors.Team.fetchAll(
-    {
-      objectId: id,
-    },
-    ctx,
-    { eager: '[members.[user, alias]]' },
+  const { file } = await book.getFile()
+  book.file = file
+  const bookComponents = flatten(
+    book.divisions.map(division => division.book_components),
   )
 
-  return Object.assign({}, book, { teams })
+  let start = 0
+  if (before) {
+    start =
+      bookComponents.indexOf(before) >= 0
+        ? bookComponents.indexOf(before)
+        : limit
+  }
+  bookComponents = bookComponents.slice(start, limit)
+
+  return Object.assign({}, book, { bookComponents })
 }
 
 const updateBook = async (_, { id, input }, ctx) => {
@@ -165,10 +172,8 @@ const getBookDivisions = async (_, { bookId }, ctx) => {}
 
 module.exports = {
   Book: {
-    async divisions(book, _, ctx) {
-      const service = await BookService.getBook({ id: book.id })
-      const divisions = await service.getBookComponentsByDivision()
-      return divisions
+    async bookComponents(book, _, ctx) {
+      return await BookComponent.query().whereIn('id', book.bookComponents)
     },
     async organisation(book, _, ctx) {
       const teams = await ctx.connectors.Team.fetchAll(
@@ -194,6 +199,15 @@ module.exports = {
             .members.map(member => member.user),
         },
       })
+    },
+    async teams(book, _, ctx) {
+      return await ctx.connectors.Team.fetchAll(
+        {
+          objectId: book.id,
+        },
+        ctx,
+        { eager: '[members.[user, alias]]' },
+      )
     },
   },
   Mutation: {

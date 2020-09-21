@@ -13,6 +13,7 @@ type BookComponent {
   componentType: String!
   metadata: MetadataBookComponent
   bookComponentVersionId: ID!
+  bookComponents: [ID]!
   fileVersions: [BookComponentVersion]
   reviewsFiles: [File]
   reviewsResponse: [ReviewResponse]

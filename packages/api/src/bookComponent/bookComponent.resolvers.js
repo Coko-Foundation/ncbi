@@ -486,6 +486,7 @@ const addBookPart = async (_, { id: bookId, input }, context) => {
       // divisionId: division.baseModel.id,
       metadata: {
         abstract: input.content,
+        title: input.name,
       },
       title: input.name,
     },
