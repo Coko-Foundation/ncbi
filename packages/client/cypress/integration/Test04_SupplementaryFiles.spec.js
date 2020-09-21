@@ -1,7 +1,5 @@
-const {
-  admin,
-  book,
-} = require('../support/credentials')
+/* eslint-disable no-undef */
+const { admin, book } = require('../support/credentials')
 
 describe('Supplementary files', () => {
   beforeEach(() => {
@@ -58,17 +56,31 @@ describe('Supplementary files', () => {
     cy.wait(30)
     cy.contains('New name edited')
   })
-  // it('Upload new version of supplementary file', () => {
-  //   const newFile = 'appg-et1.xlsx'
-  //   cy.contains('Replace')
-  //   cy.get('[type="file-input"]')
-  //     .attachFile(newFile)
-  //     .trigger('change', { force: true })
-  //
-  //   cy.wait(2500)
-  //   cy.get('.ReactVirtualized__Table__row').should('contain', 'V2')
-  // })
+  it('Upload new version of supplementary file', () => {
+    const fileName = 'appg-et1.xlsx'
+    cy.contains('Replace')
+    cy.get('[type="file"]:last').attachFile(fileName, { force: true })
+
+    cy.wait(2500)
+    cy.get('.ReactVirtualized__Table__row').should('contain', 'V2')
+  })
+  it('Delete all versions of supplementary file', () => {
+    cy.get(
+      '[aria-rowindex="1"] > [aria-colindex="4"] > .supplementaryFiles__Actions-sc-1ghx6ud-2 > .icytYJ > .sc-htoDjs > svg',
+    ).click()
+    cy.get('.react-select__value-container').click()
+    cy.get('#react-select-2-option-1').click()
+    cy.get('button')
+      .get('[data-test-id="confirm"]')
+      .click()
+    cy.wait(100)
+    cy.wait(2500)
+    cy.get('.ReactVirtualized__Table__row').should('be.empty')
+  })
   it('Supp files buttons should be disabled after chapter is published', () => {
+    const fileName = 'appg-et1.xlsx'
+    cy.get('[type="file"]:first').attachFile(fileName, { force: true })
+    cy.wait(30)
     cy.get('[data-test-id="tab-container"]:first').click()
     cy.get('[data-test-id="save-book-component-metadata"]')
       .contains('Ready to publish')
