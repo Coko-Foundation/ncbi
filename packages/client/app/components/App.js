@@ -1,23 +1,17 @@
 /* eslint-disable no-debugger */
 /* eslint-disable react/prop-types */
 import React, { useContext, useState } from 'react'
-import styled from 'styled-components'
 import { get } from 'lodash'
 import { useApolloClient } from '@apollo/react-hooks'
 import ReactNotification from 'react-notifications-component'
 import 'react-notifications-component/dist/theme.css'
 import { useRouteMatch } from 'react-router-dom'
 import { ModalProvider } from '@pubsweet/ui/src/molecules/modal'
-// import { Action } from '@pubsweet/ui'
 import * as constants from '../../config/constants.json'
 import { MenuProvider } from '../menuContext'
 import { AppBar, ActionButtonUI } from '../../../ui/src/components'
 import CurrentUserContext, { CurrentUserProvider } from '../userContext'
 import { ConstantsProvider } from '../constantsContext'
-
-const Root = styled.div``
-
-const MainPage = styled.div``
 
 const localStorage = window.localStorage || undefined
 
@@ -28,17 +22,17 @@ const App = ({ children }) => {
 
   return (
     <ModalProvider>
-      <Root>
+      <div>
         <ReactNotification />
         <CurrentUserProvider value={{ currentUser, setCurrentUser }}>
           <ConstantsProvider value={{ s: str => get(constants.default, str) }}>
             <MenuProvider value={{ menu, setMenu }}>
               <Navigation {...menu} />
-              <MainPage>{children}</MainPage>
+              <div>{children}</div>
             </MenuProvider>
           </ConstantsProvider>
         </CurrentUserProvider>
-      </Root>
+      </div>
     </ModalProvider>
   )
 }

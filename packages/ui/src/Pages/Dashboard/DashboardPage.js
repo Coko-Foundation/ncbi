@@ -40,6 +40,7 @@ const Root = styled.div`
   flex-direction: column;
   ${override('ui.Organization')};
 `
+// todo: put this into theme
 const TextField = styled(uiTextField)`
   margin: 0;
   height: 100%;
@@ -49,7 +50,7 @@ const TextField = styled(uiTextField)`
     padding-left: 12px;
   }
   > input::placeholder {
-    line-height: 32px;
+    line-height: calc(${th('gridUnit')}*4);
     color: ${th('colorText')};
     opacity: 1;
   }
@@ -59,11 +60,7 @@ const SearchMenu = ({ triggerSearch }) => {
   const [textSearch, setTextSearch] = useState('')
   return (
     <TextField
-      onChange={event => {
-        setTextSearch(event.target.value)
-        console.log(event.target.value)
-        // setSearchValue(event.target.value)
-      }}
+      onChange={event => setTextSearch(event.target.value)}
       placeholder="Search"
       value={textSearch}
     />
@@ -96,16 +93,18 @@ const NavigationBar = () => {
   return (
     <div>
       <NavBar
-        navComponents={[
-          <SearchMenu triggerSearch />,
-          <HideArchive />,
-          <FilterButton
-            lastItem
-            onClick={event => {
-              setFilterOpened(prevState => !filterOpened)
-            }}
-          />,
-        ]}
+        navComponents={
+          [
+            // <SearchMenu triggerSearch />,
+            // <HideArchive />,
+            // <FilterButton
+            //   lastItem
+            //   onClick={event => {
+            //     setFilterOpened(prevState => !filterOpened)
+            //   }}
+            // />,
+          ]
+        }
         title={title}
       />
       <Filter isOpened={filterOpened} items={filterItems} />
@@ -115,18 +114,6 @@ const NavigationBar = () => {
 
 const DashboardPage = props => {
   const [searchValue, setSearchValue] = useState('')
-
-  // const setPageMenu = useMenu()
-
-  // useEffect(() => {
-  //   setPageMenu({
-  //     type: 'update',
-  //     payload: {
-  //       page: [<CreateBook searchValue={searchValue} />],
-  //       pushRightAfter: 2,
-  //     },
-  //   })
-  // }, [searchValue])
 
   const columns = [
     {
@@ -155,11 +142,11 @@ const DashboardPage = props => {
   ]
 
   const tools = [
-    PublishBulk,
-    ReadyPublishBulk,
-    ApproveBulk,
-    DownloadBulk,
-    ArchiveBulk,
+    // PublishBulk,
+    // ReadyPublishBulk,
+    // ApproveBulk,
+    // DownloadBulk,
+    // ArchiveBulk,
     DeleteBulk,
   ]
 
@@ -171,7 +158,7 @@ const DashboardPage = props => {
   return (
     <Root>
       <NavigationBar />
-      <TableWithToolbar pushRightAfter={3} tools={tools}>
+      <TableWithToolbar pushRightAfter={0} tools={tools}>
         {({ checkboxColumn, selectedRows, setSelectedRows }) => (
           <Table
             columns={[checkboxColumn].concat(columns)}

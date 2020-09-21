@@ -70,7 +70,7 @@ const StyledModal = styled(Modal)`
   transform: translate(-50%, -50%);
 `
 
-export default ({ searchValue }) => {
+export default () => {
   const [modalIsOpen, setIsOpen] = useState(false)
   const modalRef = useRef(null)
   const [createBook] = useMutation(query.CREATE_BOOK)

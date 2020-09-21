@@ -3,44 +3,50 @@
 import React, { useState } from 'react'
 import { useMutation } from '@apollo/react-hooks'
 import { getOperationName } from 'apollo-utilities'
-import styled from 'styled-components'
-import { Icon } from '@pubsweet/ui'
+// import styled from 'styled-components'
+// import { th } from '@pubsweet/ui-toolkit'
 
 import query from './graphql'
 import {
   DeleteConfirmation,
   SelectInformation,
   IconButton,
+  Notification,
 } from '../../components'
-
-const ActionIcon = styled(Icon)`
-  padding: 5px 5px;
-  vertical-align: text-top;
-  background: #e31c3d;
-  cursor: pointer;
-  margin-left: 10px;
-  border-radius: 3px;
-  margin-top: 6px;
-`
 
 export default ({ selectedRows, setSelectedRows }) => {
   const [modalIsOpen, setIsOpen] = useState(false)
+  const [ErrorMutation, setErrorMutation] = useState(false)
 
-  const [deleteOrg] = useMutation(query.DELETE_BOOKS)
+  const [deleteMutation, { error }] = useMutation(query.DELETE_BOOKS)
   const [checkAll] = useMutation(query.CHECKALL_BOOK)
+
+  React.useEffect(() => {
+    // eslint-disable-next-line no-unused-expressions
+    error ? setErrorMutation(error) : setErrorMutation(null)
+  }, [modalIsOpen])
+
+  if (ErrorMutation) {
+    setErrorMutation(null)
+    return Notification({
+      message: 'Books can`t be deleted',
+      type: 'danger',
+    })
+  }
 
   return (
     <div>
       <IconButton
+        danger
         icon="trash"
         onClick={e => {
           setIsOpen(true)
         }}
-        danger
       />
+
       {selectedRows.length ? (
         <DeleteConfirmation
-          confirmAction={() => {
+          confirmAction={async () => {
             const selectedAll = selectedRows.includes('all')
             if (selectedAll) {
               checkAll({
@@ -52,15 +58,14 @@ export default ({ selectedRows, setSelectedRows }) => {
                 setSelectedRows([])
                 setIsOpen(false)
               })
-            } else {
-              deleteOrg({
-                refetchQueries: [getOperationName(query.GET_BOOKS)],
-                variables: { id: selectedRows },
-              }).then(() => {
-                setSelectedRows([])
-                setIsOpen(false)
-              })
             }
+            deleteMutation({
+              refetchQueries: [getOperationName(query.GET_BOOKS)],
+              variables: { id: selectedRows },
+            }).finally(() => {
+              setSelectedRows([])
+              setIsOpen(false)
+            })
           }}
           modalIsOpen={modalIsOpen}
           setIsOpen={setIsOpen}
