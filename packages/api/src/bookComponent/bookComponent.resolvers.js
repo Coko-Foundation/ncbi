@@ -403,7 +403,7 @@ const updateBookComponents = async (_, { bookComponents }, ctx) =>
 
 const updateBookComponentOrder = async (
   _,
-  { divisionId, index, id, bookId },
+  { divisionId, index = 0, id, partId, bookId },
   ctx,
 ) => {
   const divisions = await Division.query().where({ bookId })
@@ -418,6 +418,14 @@ const updateBookComponentOrder = async (
       .patch({ bookComponents: division.bookComponents })
       .findOne({ id: division.id })
   })
+
+  if (partId) {
+    const bookPart = await BookComponent.query().findOne({ id: partId })
+    bookPart.bookComponents.splice(index, 0, id)
+    await BookComponent.query()
+      .patch({ bookComponents: bookPart.bookComponents })
+      .findOne({ id: partId })
+  }
 
   const book = await Book.query().findOne({ id: bookId })
   return book
@@ -478,12 +486,12 @@ const readyToPublishComponents = async (_, { bookComponents }, ctx) => {
   return allBookComponentServices
 }
 
-const addBookPart = async (_, { id: bookId, input }, context) => {
+const addBookComponent = async (_, { id: bookId, input }, context) => {
   const bookCompService = await BookComponentService.create(
     {
+      abstract: input.content,
       bookId,
       componentType: 'part',
-      // divisionId: division.baseModel.id,
       metadata: {
         abstract: input.content,
         title: input.name,
@@ -598,7 +606,7 @@ module.exports = {
     },
   },
   Mutation: {
-    addBookPart,
+    addBookComponent,
     createNewPublishedVersion,
     deleteSupplementaryFile,
     publishBookComponents,
