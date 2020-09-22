@@ -1,11 +1,7 @@
 /* eslint-disable react/prop-types */
-/* eslint-disable no-unused-vars */
-/* eslint-disable react/no-array-index-key */
-import React from 'react'
+import React, { useContext } from 'react'
 import PropTypes from 'prop-types'
 import styled from 'styled-components'
-import { Icon } from '@pubsweet/ui'
-import { override, th } from '@pubsweet/ui-toolkit'
 import {
   WarningIcon,
   QueryIcon,
@@ -21,111 +17,107 @@ import {
   InProductionIcon,
   NewFtpIcon,
 } from '../components'
+import ConstantsContext from '../../../client/app/constantsContext'
 
 const Root = styled.div`
   display: flex;
   align-items: center;
   justify-content: center;
-  ${override('ui.Status')};
 `
 
-const [
-  Error,
-  Errors,
-  Query,
-  Warning,
-  Submitter,
-  Bookshelf,
-  BookshelfSubmitter,
-  TechnicalReview,
-  InProduction,
-  NewFtp,
-  Preview,
-  RequestReview,
-  InReview,
-  Revise,
-  Approve,
-  Published,
-  ReadyToPublish,
-  Archived,
-] = [
-  'error',
-  'errors',
-  'query',
-  'warning',
-  'submitter',
-  'bookshelf',
-  'bookshelfSubmitter',
-  'technicalReview',
-  'inProduction',
-  'newFtp',
-  'preview',
-  'requestReview',
-  'in-review',
-  'revise',
-  'approve',
-  'published',
-  'readyToPublish',
-  'archived',
-]
 /**
  * A component that can shows  Status of book and book components
  */
 const Status = ({ status, ...props }) => {
   let icon, text
+  const { s } = useContext(ConstantsContext)
+  const [
+    Error, // 1
+    Errors, // 2
+    Query, // 3
+    Warning, // 4
+    Submitter, // 5
+    Bookshelf, // 6
+    BookshelfSubmitter, // 7
+    TechnicalReview, // 8
+    InProduction, // 9
+    NewFtp, // 10
+    Preview, // 11
+    InReview, // 12
+    Revise, // 13
+    Approve, // 14
+    Published, // 15
+    ReadyToPublish, // 16
+    Archived, // 17
+  ] = [
+    ['error', 'status.error'], // 1
+    ['errors', 'status.errors'], // 2
+    ['query', 'status.query'], // 3
+    ['warning', 'status.warning'], // 4
+    ['submitter', 'status.submitter'], // 5
+    ['bookshelf', 'status.bookshelf'], // 6
+    ['bookshelfSubmitter', 'status.bookshelfSubmitter'], // 7
+    ['technicalReview', 'status.technicalReview'], // 8
+    ['inProduction', 'status.inProduction'], // 9
+    ['newFtp', 'status.newFtp'], // 10
+    ['preview', 'status.preview'], // 11
+    ['in-review', 'status.inReview'], // 12
+    ['revise', 'status.revise'], // 13
+    ['approve', 'status.approve'], // 14
+    ['published', 'status.published'], // 15
+    ['pre-published', 'status.pre-published'], // 16
+    ['archived', 'status.archived'], // 17
+  ]
 
   switch (status) {
-    case Error:
+    case Error[0]:
       icon = <ErrorIcon />
-      text = 'Error'
+      text = s(Error[1])
       break
-    case Errors:
+    case Errors[0]:
       icon = <ErrorIcon />
-      text = 'Errors'
+      text = s(Query[1])
       break
 
-    case Query:
+    case Query[0]:
       icon = <QueryIcon />
-      text = 'Query'
+      text = s(Query[1])
       break
-    case Warning:
+    case Warning[0]:
       icon = <WarningIcon />
-      text = 'Warning'
+      text = s(Warning[1])
       break
-    case Submitter:
+    case Submitter[0]:
       icon = <ErrorIcon />
-      text = 'Submitter'
+      text = s(Submitter[1])
       break
-    case Bookshelf:
+    case Bookshelf[0]:
       icon = <ErrorIcon />
-      text = 'Bookshelf'
+      text = s(Bookshelf[1])
       break
-    case BookshelfSubmitter:
+    case BookshelfSubmitter[0]:
       icon = <ErrorIcon />
-      text = 'Bookshelf/Submitter'
+      text = s(BookshelfSubmitter[1])
       break
-    case TechnicalReview:
+    case TechnicalReview[0]:
       icon = <TechnicalReviewIcon />
-      text = 'Technical Review'
+      text = s(TechnicalReview[1])
       break
-    case InProduction:
+    case InProduction[0]:
       icon = <InProductionIcon />
-      text = 'In Production'
+      text = s(InProduction[1])
       break
-    case NewFtp:
+    case NewFtp[0]:
       icon = <NewFtpIcon />
-      text = 'New FTP'
+      text = s(NewFtp[1])
       break
-    case Preview:
+    case Preview[0]:
       icon = <PreviewIcon />
-      text = 'Previewing'
+      text = s(Preview[1])
       break
-    case RequestReview:
-      icon = <ReviewIcon />
-      text = 'Review Requested'
-      break
-    case InReview:
-      text = 'In Review'
+
+    case InReview[0]:
+      text = s(InReview[1])
       icon =
         props.revise && props.approved ? (
           <>
@@ -138,25 +130,25 @@ const Status = ({ status, ...props }) => {
           <ReviewIcon />
         )
       break
-    case Revise:
+    case Revise[0]:
       icon = <ReviseIcon />
-      text = 'Revise'
+      text = s(Revise[1])
       break
-    case Approve:
+    case Approve[0]:
       icon = <ApproveIcon />
-      text = 'Approved'
+      text = s(Approve[1])
       break
-    case Published:
+    case Published[0]:
       icon = <PublishedIcon />
-      text = 'Published'
+      text = s(Published[1])
       break
-    case ReadyToPublish:
+    case ReadyToPublish[0]:
       icon = <ReadyToPublishIcon />
-      text = 'Ready To Publish'
+      text = s(ReadyToPublish[1])
       break
-    case Archived:
+    case Archived[0]:
       icon = <ArchivedIcon />
-      text = 'Archived'
+      text = s(Archived[1])
       break
     default:
       icon = ''

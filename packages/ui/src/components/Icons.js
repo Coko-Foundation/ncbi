@@ -3,21 +3,21 @@ import styled from 'styled-components'
 import { Icon } from '@pubsweet/ui'
 import { th } from '@pubsweet/ui-toolkit'
 
-// the list of icons :
-// Warning Icon
-// Query Icon
-// Error Icon
-// Approve Icon
-// Review Icon
-// Revise Icon
-// Preview Icon
-// Technical Review Icon
-// Published Icon
-// Ready To Publish Icon
-// Archived Icon
-// In Production Icon
-// New Ftp Icon
-
+/* List of icons :
+      Warning Icon
+      Query Icon
+      Error Icon
+      Approve Icon
+      Review Icon
+      Revise Icon
+      Preview Icon
+      Technical Review Icon
+      Published Icon
+      Ready To Publish Icon
+      Archived Icon
+      In Production Icon
+      New Ftp Icon
+ */
 export const LetterIcon = styled.div`
   width: 23px;
   height: 23px;
@@ -37,9 +37,10 @@ export const CircleIcon = styled.div`
   height: 23px;
   border-radius: 50%;
   display: inline-block;
-  margin-right: 8px;
-  border-width: 2px;
-  border-color: ${props => props.background || th('colorArchive')};
+  margin-right: ${th('gridUnit')};
+  margin-left: ${th('gridUnit')};
+  border: calc(${th('gridUnit')} / 2) solid
+    ${props => props.background || th('colorArchive')};
   background-color: ${props =>
     props.fill ? props.background : 'rgba(0, 0, 0, 0)'};
   span {
@@ -111,10 +112,10 @@ export const ReviseIcon = () => (
   <LetterIcon background={th('colorRevise')}>X</LetterIcon>
 )
 export const PreviewIcon = () => (
-  <LetterIcon background={th('colorRevise')}>P</LetterIcon>
+  <LetterIcon background={th('colorReview')}>P</LetterIcon>
 )
 export const TechnicalReviewIcon = () => (
-  <LetterIcon background={th('colorRevise')}>T</LetterIcon>
+  <LetterIcon background={th('colorReview')}>T</LetterIcon>
 )
 export const PublishedIcon = () => (
   <LetterIcon background={th('colorApprove')}> </LetterIcon>
@@ -126,8 +127,8 @@ export const ArchivedIcon = () => (
   <CircleIcon background={th('colorArchive')} fill />
 )
 export const InProductionIcon = () => (
-  <CircleIcon background={th('colorRevise')} fill />
+  <CircleIcon background={th('colorReview')} fill />
 )
 export const NewFtpIcon = () => (
-  <LetterIcon background={th('colorRevise')}>F</LetterIcon>
+  <LetterIcon background={th('colorReview')}>F</LetterIcon>
 )
