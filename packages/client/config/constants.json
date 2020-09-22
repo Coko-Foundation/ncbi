@@ -116,5 +116,24 @@
     "uploaded": "File Uploaded",
     "converting": "Start File Converting",
     "converted": "Uploaded and Converted Successfully"
+  },
+  "status": {
+    "error": "Error",
+    "errors": "Errors",
+    "query": "Query",
+    "warning": "Warning",
+    "submitter": "Submitter",
+    "bookshelf": "Bookshelf",
+    "bookshelfSubmitter": "Bookshelf/Submitter",
+    "technicalReview": "Technical Review",
+    "inProduction": "In Production",
+    "newFtp": "New FTP",
+    "preview": "Previewing",
+    "inReview": "In Review",
+    "revise": "Revise",
+    "approve": "Approved",
+    "published": "Published",
+    "pre-published": "Ready To Publish",
+    "archived": "Archived"
   }
 }
