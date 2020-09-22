@@ -80,6 +80,14 @@ class BookComponent extends BaseModel {
         abstract: {
           type: ['string', 'null'],
         },
+        bookComponents: {
+          default: [],
+          items: {
+            format: 'uuid',
+            type: 'string',
+          },
+          type: 'array',
+        },
         bookComponentVersionId: {
           format: 'uuid',
           type: ['string', 'null'],

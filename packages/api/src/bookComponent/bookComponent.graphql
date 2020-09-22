@@ -124,6 +124,7 @@ extend type Mutation {
     divisionId: ID
     index: Int
     id: ID
+    partId: ID
     bookId: ID
   ): Book!
   publishBookComponents(
@@ -133,7 +134,7 @@ extend type Mutation {
     bookComponents: [UpdateBookComponentInput]
   ): [BookComponent!]
   createNewPublishedVersion(id: ID!): BookComponent!
-  addBookPart(id: ID!, input: BookPart): BookComponent!
+  addBookComponent(id: ID!, input: BookPart): BookComponent!
   renameSupplementaryFile(id: ID!, name: String!): String
 }
 

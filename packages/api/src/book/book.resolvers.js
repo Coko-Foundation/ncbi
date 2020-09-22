@@ -200,6 +200,12 @@ module.exports = {
         },
       })
     },
+    async parts(book, _, ctx) {
+      return await BookComponent.query().where({
+        bookId: book.bookId,
+        componentType: 'part',
+      })
+    },
     async teams(book, _, ctx) {
       return await ctx.connectors.Team.fetchAll(
         {

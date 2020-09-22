@@ -5,6 +5,7 @@ type Book {
   #collections: [Collections!]
   divisions: [Division]!
   bookComponents: [BookComponent]
+  parts: [BookComponent]
   file: File
   organisation: Organisation
   teams: [BookTeam]

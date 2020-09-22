@@ -169,33 +169,46 @@ const GET_BOOK_USERS = gql`
           name
         }
       }
+      bookComponents {
+        id
+        bookId
+        bookComponents
+        bookComponentVersionId
+        title
+        updated
+        created
+        publishedDate
+        abstract
+        divisionId
+        versionName
+        status
+        metadata {
+          author {
+            ${editorAuthor}
+          }
+          book_component_id
+          language
+          alt_title
+          sub_title
+          date_created
+          date_updated
+          section_titles
+        }
+      }
+      parts {
+        id
+        bookId
+        bookComponentVersionId
+         title
+        updated
+        created
+        publishedDate
+        abstract
+        divisionId
+      }
       divisions {
         id
-        bookComponents {
-          id
-          bookId
-          bookComponentVersionId
-          title
-          updated
-          created
-          publishedDate
-          abstract
-          divisionId
-          versionName
-          status
-          metadata {
-            author {
-              ${editorAuthor}
-            }
-            book_component_id
-            language
-            alt_title
-            sub_title
-            date_created
-            date_updated
-            section_titles
-          }
-        }
+        bookComponents
         label
       }
       settings {
@@ -465,12 +478,14 @@ const UPDATE_BOOK_COMPONENT_ORDER = gql`
     $divisionId: ID
     $index: Int
     $id: ID
+    $partId: ID
     $bookId: ID
   ) {
     updateBookComponentOrder(
       divisionId: $divisionId
       index: $index
       id: $id
+      partId: $partId
       bookId: $bookId
     ) {
       id
