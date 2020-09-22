@@ -53,7 +53,7 @@ describe('Create Book workflow', () => {
 
     cy.contains('Title is required')
     cy.contains('Organization is required')
-    cy.contains('Conversion  workflow  is required')
+    cy.contains('Conversion workflow is required')
 
     // cy.get(':nth-child(8) > .Toggle__ToggleUI-sc-1rl240e-1').click()
     // cy.get('[data-test-id="save-new-book"]').click()
