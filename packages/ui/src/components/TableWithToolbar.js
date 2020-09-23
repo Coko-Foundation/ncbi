@@ -137,11 +137,6 @@ export default ({
                 variables ? variables.input.skip / variables.input.take + 1 : 1
               }
               key="pagination"
-              pageLimit={
-                variables
-                  ? parseInt(variables.input.take, 10)
-                  : parseInt(initVariables.input.take, 10)
-              }
               onPageChanged={page => {
                 const { currentPage } = page
                 setSelectedRows([])
@@ -156,7 +151,13 @@ export default ({
                   }),
                 })
               }}
+              pageLimit={
+                variables
+                  ? parseInt(variables.input.take, 10)
+                  : parseInt(initVariables.input.take, 10)
+              }
               pageNeighbours={1}
+              showFirstPage={false}
               totalRecords={parseInt(count, 10)}
             />,
           ]}

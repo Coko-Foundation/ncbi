@@ -48,7 +48,7 @@ const Right = styled.div`
 const Item = styled.div`
   margin-right: 8px;
   margin-left: 8px;
-  z-index: 999;
+  z-index: 1;
   margin: ${props =>
     props.right ? '0 0 0 8px' : props.left ? '0 8px 0 0' : '0 8px'};
 `

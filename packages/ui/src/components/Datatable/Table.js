@@ -50,7 +50,7 @@ const NoData = styled.div`
 `
 
 const TableWrapper = styled.div`
-  min-height: 55vh;
+  min-height: 74vh;
   .ReactVirtualized__Table {
     margin-bottom: 20px;
     background-color: ${th('colorBackground')};

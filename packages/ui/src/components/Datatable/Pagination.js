@@ -6,16 +6,18 @@ import React, { Component, Fragment } from 'react'
 import styled from 'styled-components'
 
 import { Button as UiButton } from '@pubsweet/ui'
+import { th } from '@pubsweet/ui-toolkit'
 
 const Button = styled(UiButton)`
-  min-width: 40px;
+  min-width: calc(${th('gridUnit')} * 5);
   padding: 0;
   margin: 0;
-  height: 40px;
+  height: calc(${th('gridUnit')} * 5);
   flex-wrap: wrap;
   justify-content: center;
   align-items: center;
   flex-grow: 0;
+  font-size: 12pt;
 `
 
 const Ul = styled.ul`
@@ -23,10 +25,14 @@ const Ul = styled.ul`
   padding-left: 0;
   list-style: none;
   background: #fff;
-  margin-left: 8px;
+
+  > li.page-item {
+    margin: 0 calc(${th('gridUnit')} / 2);
+  }
 
   > li.page-item.active button.page-link {
-    background-color: #e7e7e7 !important;
+    background-color: ${th('colorPrimary')} !important;
+    color: #ffffff !important;
     text-decoration: none;
     font-weight: bold;
   }
@@ -36,12 +42,27 @@ const Ul = styled.ul`
     text-align: center;
     box-shadow: none !important;
     text-decoration: none;
-    border: 2px solid #d4d4d4;
-    color: #686868 !important;
-    margin-right: -1px;
+    border: 2px solid ${th('colorPrimary')};
+    color: ${th('colorPrimary')} !important;
+    /* margin-right: -1px; */
   }
   button.page-link:hover {
     background-color: #e7e7e7;
+  }
+  button.elipsis {
+    border: none;
+    color: ${th('colorPrimary')} !important;
+    font-size: 16pt;
+    /* margin-right: -1px; */
+  }
+  button.elipsis:hover {
+    background-color: #ffffff;
+    cursor: default;
+  }
+  button.navigation {
+    width: auto;
+    text-transform: none;
+    padding: 0 calc(${th('gridUnit')} / 2);
   }
 `
 
@@ -83,6 +104,8 @@ class Pagination extends Component {
 
     this.state = {
       currentPage,
+      next: true,
+      previous: false,
       totalPages: this.totalPages,
       totalRecords: this.totalRecords,
     }
@@ -109,6 +132,18 @@ class Pagination extends Component {
       this.setState({
         currentPage: nextProps.currentPage,
       })
+
+      if (nextProps.currentPage === 1) {
+        this.setState({ previous: false })
+        this.setState({ next: true })
+      } else if (nextProps.currentPage === this.state.totalPages) {
+        this.setState({ next: false })
+        this.setState({ previous: true })
+      } else {
+        this.setState({ next: true, previous: true })
+      }
+      console.log('prev:', this.state.previous)
+      console.log('next:', this.state.next)
     }
   }
 
@@ -134,12 +169,14 @@ class Pagination extends Component {
 
   handleMoveLeft = evt => {
     evt.preventDefault()
-    this.gotoPage(this.state.currentPage - this.pageNeighbours * 2 - 1)
+    if (this.state.previous) {
+      this.gotoPage(this.state.currentPage - 1)
+    }
   }
 
   handleMoveRight = evt => {
     evt.preventDefault()
-    this.gotoPage(this.state.currentPage + this.pageNeighbours * 2 + 1)
+    this.gotoPage(this.state.currentPage + 1)
   }
 
   fetchPageNumbers = () => {
@@ -149,6 +186,8 @@ class Pagination extends Component {
     } = this
 
     const totalNumbers = this.pageNeighbours * 2 + 3
+    // total page numbers to be shown plus two additional blocks for the left
+    // and right page indicators
     const totalBlocks = totalNumbers + 2
 
     if (totalPages > totalBlocks) {
@@ -200,17 +239,23 @@ class Pagination extends Component {
       <Fragment>
         <nav aria-label="Countries Pagination">
           <Ul className="pagination">
+            <li className="page-item" key="pagination-prev">
+              <Button
+                aria-label="Previous"
+                className="page-link navigation"
+                disabled={!this.state.previous}
+                href="#"
+                onClick={this.handleMoveLeft}
+              >
+                <span className="">Previous</span>
+              </Button>
+            </li>
             {pages.map((page, index) => {
               if (page === LEFT_PAGE)
                 return (
                   <li className="page-item" key={`pagination-${index}`}>
-                    <Button
-                      aria-label="Previous"
-                      className="page-link"
-                      href="#"
-                      onClick={this.handleMoveLeft}
-                    >
-                      <span aria-hidden="true">&laquo;</span>
+                    <Button className="page-link elipsis" href="#">
+                      <span aria-hidden="true">&#8230;</span>
                     </Button>
                   </li>
                 )
@@ -218,13 +263,8 @@ class Pagination extends Component {
               if (page === RIGHT_PAGE)
                 return (
                   <li className="page-item" key={`pagination-${index}`}>
-                    <Button
-                      aria-label="Next"
-                      className="page-link"
-                      href="#"
-                      onClick={this.handleMoveRight}
-                    >
-                      <span aria-hidden="true">&raquo;</span>
+                    <Button className="page-link elipsis" href="#">
+                      <span aria-hidden="true">&#8230;</span>
                     </Button>
                   </li>
                 )
@@ -246,6 +286,17 @@ class Pagination extends Component {
                 </li>
               )
             })}
+            <li className="page-item" key="pagination-next">
+              <Button
+                aria-label="Next"
+                className="page-link navigation"
+                disabled={!this.state.next}
+                href="#"
+                onClick={this.handleMoveRight}
+              >
+                <span className="sr-only">Next</span>
+              </Button>
+            </li>
           </Ul>
         </nav>
       </Fragment>

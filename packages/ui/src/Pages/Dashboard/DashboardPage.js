@@ -93,18 +93,16 @@ const NavigationBar = () => {
   return (
     <div>
       <NavBar
-        navComponents={
-          [
-            // <SearchMenu triggerSearch />,
-            // <HideArchive />,
-            // <FilterButton
-            //   lastItem
-            //   onClick={event => {
-            //     setFilterOpened(prevState => !filterOpened)
-            //   }}
-            // />,
-          ]
-        }
+        navComponents={[
+          <SearchMenu triggerSearch />,
+          <HideArchive />,
+          <FilterButton
+            lastItem
+            onClick={event => {
+              setFilterOpened(prevState => !filterOpened)
+            }}
+          />,
+        ]}
         title={title}
       />
       <Filter isOpened={filterOpened} items={filterItems} />
@@ -154,11 +152,11 @@ const DashboardPage = props => {
   ]
 
   const tools = [
-    // PublishBulk,
-    // ReadyPublishBulk,
-    // ApproveBulk,
-    // DownloadBulk,
-    // ArchiveBulk,
+    PublishBulk,
+    ReadyPublishBulk,
+    ApproveBulk,
+    DownloadBulk,
+    ArchiveBulk,
     DeleteBulk,
   ]
 
