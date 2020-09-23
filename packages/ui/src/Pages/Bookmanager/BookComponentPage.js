@@ -9,7 +9,7 @@ import moment from 'moment'
 import { useQuery, useMutation } from '@apollo/react-hooks'
 import { Icon, Link, Button } from '@pubsweet/ui'
 import { th } from '@pubsweet/ui-toolkit'
-import { DragAndDrop, Pagination } from '../../components'
+import { DragAndDrop, Pagination, Status } from '../../components'
 
 import query from './graphql'
 import useMenu from '../../common/useMenu'
@@ -82,15 +82,15 @@ const OutlinedButton = styled(Button)`
   }
 `
 
-const Status = styled.div`
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  border: 1px solid ${props => props.color};
-  color: ${props => props.color};
-  padding: 4px 8px 4px 8px;
-  margin-left: 10px;
-`
+// const Status = styled.div`
+//   display: flex;
+//   align-items: center;
+//   justify-content: flex-end;
+//   border: 1px solid ${props => props.color};
+//   color: ${props => props.color};
+//   padding: 4px 8px 4px 8px;
+//   margin-left: 10px;
+// `
 const Separator = styled.div`
   border-right: 2px solid #eee;
   height: 35px;
@@ -98,45 +98,6 @@ const Separator = styled.div`
 `
 
 const StatusView = ({ bookComponent, book }) => {
-  let color = 'black'
-  let statusName = ''
-  switch (bookComponent.status) {
-    case 'preview': {
-      color = 'black'
-      statusName = 'Previewing'
-      break
-    }
-    case 'pre-published': {
-      color = 'orange'
-      statusName = 'Ready to publish'
-      break
-    }
-    case 'published': {
-      color = 'green'
-      statusName = 'Published'
-      break
-    }
-    case 'requestChanges': {
-      color = 'orange'
-      statusName = 'Request Changes'
-      break
-    }
-    case 'requestReview': {
-      color = 'blue'
-      statusName = 'Request Review'
-      break
-    }
-    case 'approve': {
-      color = 'green'
-      statusName = 'Approve'
-      break
-    }
-    default: {
-      color = 'black'
-      statusName = ''
-    }
-  }
-
   const multiplePublishedVersions =
     book?.settings?.multiplePublishedVersions || false
 
@@ -162,8 +123,8 @@ const StatusView = ({ bookComponent, book }) => {
   ) {
     return null
   }
-
-  return <Status color={color}>{statusName}</Status>
+  console.log(bookComponent.status)
+  return <Status status={bookComponent.status} />
 }
 
 const LastPublishedDate = ({ bookComponent }) => {

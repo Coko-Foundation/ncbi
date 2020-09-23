@@ -42,6 +42,24 @@ export { default as DateFields } from './DateFields'
 export { default as Spinner } from './Spinner'
 export { default as NextPageButton } from './NextPageButton'
 export { default as ChatBox } from './ChatPanel/ChatBox'
+
+export {
+  LetterIcon,
+  WarningIcon,
+  QueryIcon,
+  ErrorIcon,
+  ApproveIcon,
+  ReviewIcon,
+  ReviseIcon,
+  PreviewIcon,
+  TechnicalReviewIcon,
+  PublishedIcon,
+  ReadyToPublishIcon,
+  ArchivedIcon,
+  InProductionIcon,
+  NewFtpIcon,
+} from './Icons'
+
 export { Line, InputWrapper, ColumnWraper, Column } from './ChatPanel/styles'
 
 export {

@@ -122,6 +122,15 @@ const edits = {
   buttonBorderColor: '#ffffff',
   menuItemHeight: '32px',
   navColor: '#eeeeee',
+  colorApprove: '#578000',
+  colorGreyLight: '#EEEEEE',
+  // colors for statuses
+  colorRevise: '#FDB81E',
+  colorReview: '#5792D8',
+  colorError: '#E31C3D',
+  colorWarning: '#FDB81E',
+  colorArchive: '#BEBEBE',
+  // -end- colors for statuses
   fontInterface: 'Source Sans Pro',
   fontColor: '#212121',
   colorPrimary: '#0071BC',
@@ -130,8 +139,6 @@ const edits = {
   colorWhite: '#ffffff;',
   colorRedPrimary: '#E31C3D;',
   colorGrey: '#aeb0b5;',
-  colorGreyLight: '#eeeeee;',
-  // borderRadius: '5px',
   cssOverrides: {
     ui: {
       Accordion,
