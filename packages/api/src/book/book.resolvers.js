@@ -59,9 +59,9 @@ const getBook = async (_, args, ctx) => {
   const book = await (await Book.query().findOne({ id })).getDivisions()
 
   const { file } = await book.getFile()
-  book.file = file
-  const bookComponents = flatten(
-    book.divisions.map(division => division.book_components),
+
+  let bookComponents = flatten(
+    book.divisions.map(division => division.bookComponents),
   )
 
   let start = 0
@@ -73,7 +73,7 @@ const getBook = async (_, args, ctx) => {
   }
   bookComponents = bookComponents.slice(start, limit)
 
-  return Object.assign({}, book, { bookComponents })
+  return Object.assign({}, book, { bookComponents, file })
 }
 
 const updateBook = async (_, { id, input }, ctx) => {
@@ -202,7 +202,7 @@ module.exports = {
     },
     async parts(book, _, ctx) {
       return await BookComponent.query().where({
-        bookId: book.bookId,
+        bookId: book.id,
         componentType: 'part',
       })
     },
