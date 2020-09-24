@@ -1,3 +1,4 @@
+/* eslint-disable no-return-await */
 /* eslint-disable no-plusplus */
 /* eslint-disable class-methods-use-this */
 class StreamConsumer {
@@ -8,23 +9,30 @@ class StreamConsumer {
         Math.random() * 100000,
       )}`
     }
-    this.topic = this.options.topic
+
     this.kafkaRest = kafkaRest
   }
 
-  subscribeConsumer() {
+  subscribeConsumer(topic) {
+    this.topic = topic
+    const promise = new Promise()
     this.kafkaRest.consumer(this.options.consumerGroup).join(
       {
         'auto.offset.reset': 'smallest',
         format: 'binary',
       },
-      this.consumeFn,
+      (err, consumerInstance) => {
+        if (err) throw Error(`Error : ${err}`)
+
+        promise.resolve(this.consumeFn(consumerInstance))
+      },
     )
+
+    return promise
   }
 
-  consumeFn(err, consumerInstance) {
-    if (err) throw Error(`Error : ${err}`)
-
+  consumeFn(consumerInstance) {
+    console.log(consumerInstance)
     this.stream = consumerInstance.subscribe(this.topic)
 
     process.on('SIGINT', () => {

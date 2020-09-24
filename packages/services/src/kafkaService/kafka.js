@@ -6,12 +6,14 @@ const KafkaRest = require('kafka-rest')
 const StreamConsumer = require('./StreamConsumer')
 const BookComponentConversion = require('../bookComponent/bookComponentConversion')
 
-const kafka = new KafkaRest({
-  url: 'https://test.ncbi.nlm.nih.gov/books/kafka',
-})
+// eslint-disable-next-line import/newline-after-import
+;(async () => {
+  const kafka = new KafkaRest({
+    url: 'https://test.ncbi.nlm.nih.gov/books/kafka',
+  })
+  const streamConsumer = new StreamConsumer(kafka)
 
-const streamConsumer = new StreamConsumer(kafka, {
-  topic: 'convert_word_book_chapter_receipt',
-})
+  await streamConsumer.subscribeConsumer('convert_word_book_chapter_receipt')
 
-const entity = streamConsumer.setupStreamToEntity(BookComponentConversion)
+  const entity = streamConsumer.setupStreamToEntity(BookComponentConversion)
+})()
