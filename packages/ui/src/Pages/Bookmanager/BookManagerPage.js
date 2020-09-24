@@ -10,7 +10,8 @@ import styled from 'styled-components'
 import { useQuery, useMutation, useApolloClient } from '@apollo/react-hooks'
 import { Accordion, TextField, Button } from '@pubsweet/ui'
 import { th } from '@pubsweet/ui-toolkit'
-import { cloneDeep } from 'lodash'
+import _, { cloneDeep } from 'lodash'
+
 import DivisionContainer from './Book/DivisionContainer'
 import query from './graphql'
 import {
@@ -57,6 +58,36 @@ const arrayMove = (arr, oldIndex, newIndex) => {
   }
   arr.splice(newIndex, 0, arr.splice(oldIndex, 1)[0])
   return arr // for testing
+}
+const unflatten = arr => {
+  const tree = []
+  const mappedArr = {}
+  let arrElem
+  let mappedElem
+
+  // First map the nodes of the array to an object -> create a hash table.
+  for (let i = 0, len = arr.length; i < len; i++) {
+    arrElem = arr[i]
+    mappedArr[arrElem.id] = arrElem
+    mappedArr[arrElem.id].children = []
+  }
+
+  // eslint-disable-next-line no-restricted-syntax
+  for (const id in mappedArr) {
+    // eslint-disable-next-line no-prototype-builtins
+    if (mappedArr.hasOwnProperty(id)) {
+      mappedElem = mappedArr[id]
+      // If the element is not at the root level, add it to its parent array of children.
+      if (mappedElem.parentid) {
+        mappedArr[mappedElem.parentid].children.push(mappedElem)
+      }
+      // If the element is at the root level, add it to first level elements array.
+      else {
+        tree.push(mappedElem)
+      }
+    }
+  }
+  return tree
 }
 
 const BookManagerPage = ({
@@ -127,8 +158,19 @@ const BookManagerPage = ({
   // eslint-disable-next-line no-unused-vars
   const checker = (arr, target) => target.every(v => arr.includes(v))
   if (loading) return null
+  const bcFullList = [...data?.getBook.bookComponents]
 
-  console.log('--', data?.getBook)
+  _.forEach(bcFullList, item => {
+    _.forEach(bcFullList, i => {
+      if (i.bookComponents.findIndex(el => el === item.id) > -1) {
+        item.parentid = i.id
+        return false
+      }
+      return true
+    })
+  })
+  const treeListBookComponents = unflatten(bcFullList)
+  console.log('--', treeListBookComponents)
 
   return (
     <>
@@ -169,8 +211,10 @@ const BookManagerPage = ({
             )}
 
             <DivisionContainer
-              bookComponents={data.getBook.bookComponents.filter(
-                item => item.divisionId === section.id,
+              bookComponents={unflatten(
+                data.getBook.bookComponents.filter(
+                  item => item.divisionId === section.id,
+                ),
               )}
               disableDnd={
                 data.getBook.settings?.toc?.order_chapters_by === 'manual'

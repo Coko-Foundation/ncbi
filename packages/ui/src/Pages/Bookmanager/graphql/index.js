@@ -377,14 +377,10 @@ const UPLOAD_CONVERT_FILE = gql`
     uploadConvertFiles(files: $files, id: $id) {
       id
       title
-      divisions {
-        id
-        bookComponents {
+      bookComponents {
           id
           bookId
-          bookComponents{
-            id
-          }
+          bookComponents
           bookComponentVersionId
           title
           updated
@@ -410,6 +406,8 @@ const UPLOAD_CONVERT_FILE = gql`
             section_titles
           }
         }
+      divisions {
+        id
         label
       }
     }
