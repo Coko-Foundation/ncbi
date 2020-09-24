@@ -6,6 +6,8 @@ const {
   FileService,
   ReviewService,
   ParseMessage,
+  BookComponentStatus,
+  FileVersionStatus,
 } = require('ncbi-data-services')
 
 const { model: File } = require('../file')
@@ -18,12 +20,6 @@ const MESSAGE_CREATED = 'MESSAGE_CREATED'
 const { ON_UPLOAD_PROGRESS } = asyncIterators
 
 const Message = require('./message')
-const {
-  models: [{ model: Channel }],
-} = require('../channel')
-
-const { model: BookComponentVersion } = require('../bookComponentVersion/')
-const { model: BookComponent } = require('../bookComponent/')
 
 const resolvers = {
   Message: {
@@ -74,38 +70,27 @@ const resolvers = {
         userId: context.user,
       }).save()
 
+      // Parse Mentioned Users from Message
       const parseMessage = new ParseMessage(savedMessage)
       const parsedMessage = await parseMessage.getData()
-      if (parsedMessage.type !== 'comment') {
-        const review = new ReviewService(parsedMessage)
-        const response = await review.doReview()
 
-        if (
-          (response.status === 'requestReview' && type === 'requestReview') ||
-          type === 'requestChanges' ||
-          (response.status === 'approve' && type === 'approve')
-        ) {
-          const { bookComponentVersionId } = await Channel.findOneByField(
-            'id',
-            channelId,
-          )
+      // Do Review
+      const review = new ReviewService(parsedMessage)
+      await review.doReview(context.user)
 
-          const latestFileVersion = await BookComponentVersion.query()
-            .findOne({ bookComponentId: bookComponentVersionId })
-            .orderBy('versionName', 'desc')
-          if (latestFileVersion) {
-            await BookComponent.query()
-              .patch({
-                status: type,
-              })
-              .findOne({ bookComponentVersionId })
-            await BookComponentVersion.query()
-              .patch({
-                status: type,
-              })
-              .findOne({ id: latestFileVersion.id })
-          }
-        }
+      if (type !== 'comment' && type !== 'requestChanges') {
+        // Change Status
+        const bookComponentStatus = await BookComponentStatus.startInstance(
+          parsedMessage.channel.bookComponentVersionId,
+        )
+
+        await bookComponentStatus.setStatus({ status: type }, context.user)
+
+        const fileVersionStatus = await FileVersionStatus.startInstance(
+          parsedMessage.channel.bookComponentVersionId,
+        )
+
+        await fileVersionStatus.setStatus({ status: type }, context.user)
       }
 
       const message = await Message.query()

@@ -4,6 +4,9 @@
 /* eslint-disable no-return-await */
 const omit = require('lodash/omit')
 const { model: BookComponent } = require('ncbi-data-model/src/bookComponent')
+const BookComponentStatus = require('./bookComponentStatus')
+const FileVersionStatus = require('./fileVersionStatus')
+
 const {
   models: [{ model: Channel }],
 } = require('ncbi-data-model/src/channel')
@@ -173,37 +176,32 @@ class BookComponentService {
     return bookComponentService
   }
 
-  async newPublishedVersion(isReplacement) {
-    const updatedBookComponent = await BookComponent.query()
-      .patch({
+  async newPublishedVersion(isReplacement, userId) {
+    const bookComponentStatus = await BookComponentStatus.startInstance(
+      this.model.bookComponentVersionId,
+    )
+    const bookComponent = await bookComponentStatus.setPublishStatus(
+      {
         isReplacement,
         publishedDate: new Date().toISOString(),
         status: 'published',
-      })
-      .findOne({ id: this.model.id, status: 'pre-published' })
-      .returning('*')
+      },
+      userId,
+    )
 
-    const latestFileVersion = await BookComponentVersion.query()
-      .findOne({ bookComponentId: this.model.bookComponentVersionId })
-      .orderBy('versionName', 'desc')
+    const fileVersionStatus = await FileVersionStatus.startInstance(
+      this.model.bookComponentVersionId,
+    )
+    fileVersionStatus.setPublishStatus(
+      {
+        isReplacement,
+        publishedDate: new Date().toISOString(),
+        status: 'published',
+      },
+      userId,
+    )
 
-    let updatedFileVersion = {}
-    if (latestFileVersion) {
-      updatedFileVersion = await BookComponentVersion.query()
-        .patch({
-          isReplacement,
-          publishedDate: new Date().toISOString(),
-          status: 'published',
-        })
-        .findOne({ id: latestFileVersion.id })
-        .returning('*')
-    }
-
-    return {
-      oldBookComponent: this.model,
-      updatedBookComponent,
-      updatedFileVersion,
-    }
+    return bookComponent
   }
 
   static async CreateNewVersion(data, user) {

@@ -1,9 +1,12 @@
+/* eslint-disable no-return-await */
 /* eslint-disable jest/no-disabled-tests */
 const omit = require('lodash/omit')
 const { model: User } = require('@pubsweet/model-user')
 const { startServer } = require('pubsweet-server')
 const supertest = require('supertest')
-const { OrganisationService } = require('ncbi-data-services')
+const {
+  models: [{ model: Team }],
+} = require('@pubsweet/model-team')
 
 const authentication = require('pubsweet-server/src/authentication')
 const dbCleaner = require('../../helpers/db_cleaner')
@@ -47,6 +50,13 @@ const fixtures = {
     username: 'testuser',
   },
 }
+
+const getOrganizationTeams = async id =>
+  await Team.query()
+    .findOne({
+      objectId: id,
+    })
+    .eager('[members.[user, alias]]')
 
 describe.skip('Users queries for Teams GraphQL', () => {
   let token
@@ -169,14 +179,11 @@ describe.skip('Users queries for Teams GraphQL', () => {
   it('can create user and assigned to organisation', async () => {
     const { body, organisation, organisation1 } = await createUser()
 
-    const service = await OrganisationService.getWithTeamsAndUsers({
-      id: organisation.id,
-    })
-    const userTeam = service.teams.find(team => team.role === 'user')
-    const service1 = await OrganisationService.getWithTeamsAndUsers({
-      id: organisation1.id,
-    })
-    const userTeam1 = service1.teams.find(team => team.role === 'user')
+    const teams = getOrganizationTeams(organisation.id)
+    const userTeam = teams.find(team => team.role === 'user')
+
+    const teams1 = getOrganizationTeams(organisation1.id)
+    const userTeam1 = teams1.find(team => team.role === 'user')
     expect(userTeam.members[0]).toMatchObject({
       status: 'unverified',
       userId: body.data.createNcbiUser.id,
@@ -201,15 +208,11 @@ describe.skip('Users queries for Teams GraphQL', () => {
       'verifyUsers',
     )
 
-    const service = await OrganisationService.getWithTeamsAndUsers({
-      id: organisation.id,
-    })
-    const userTeam = service.teams.find(team => team.role === 'user')
+    const teams = getOrganizationTeams(organisation.id)
+    const userTeam = teams.find(team => team.role === 'user')
 
-    const service1 = await OrganisationService.getWithTeamsAndUsers({
-      id: organisation1.id,
-    })
-    const userTeam1 = service1.teams.find(team => team.role === 'user')
+    const teams1 = getOrganizationTeams(organisation1.id)
+    const userTeam1 = teams1.find(team => team.role === 'user')
 
     expect(userTeam.members[0]).toMatchObject({
       status: 'enabled',
@@ -235,15 +238,11 @@ describe.skip('Users queries for Teams GraphQL', () => {
       'rejectUsers',
     )
 
-    const service = await OrganisationService.getWithTeamsAndUsers({
-      id: organisation.id,
-    })
-    const userTeam = service.teams.find(team => team.role === 'user')
+    const teams = getOrganizationTeams(organisation.id)
+    const userTeam = teams.find(team => team.role === 'user')
 
-    const service1 = await OrganisationService.getWithTeamsAndUsers({
-      id: organisation1.id,
-    })
-    const userTeam1 = service1.teams.find(team => team.role === 'user')
+    const teams1 = getOrganizationTeams(organisation1.id)
+    const userTeam1 = teams1.find(team => team.role === 'user')
 
     expect(userTeam.members).toHaveLength(0)
     expect(userTeam1.members[0]).toMatchObject({
@@ -271,15 +270,12 @@ describe.skip('Users queries for Teams GraphQL', () => {
       organisation1.id,
       'rejectUsers',
     )
-    const service = await OrganisationService.getWithTeamsAndUsers({
-      id: organisation.id,
-    })
-    const userTeam = service.teams.find(team => team.role === 'user')
 
-    const service1 = await OrganisationService.getWithTeamsAndUsers({
-      id: organisation1.id,
-    })
-    const userTeam1 = service1.teams.find(team => team.role === 'user')
+    const teams = getOrganizationTeams(organisation.id)
+    const userTeam = teams.find(team => team.role === 'user')
+
+    const teams1 = getOrganizationTeams(organisation1.id)
+    const userTeam1 = teams1.find(team => team.role === 'user')
 
     expect(userTeam.members).toHaveLength(0)
     expect(userTeam1.members).toHaveLength(0)
@@ -307,15 +303,11 @@ describe.skip('Users queries for Teams GraphQL', () => {
 
     await changeStatus(body.data.createNcbiUser.id, organisation.id, false)
 
-    let service = await OrganisationService.getWithTeamsAndUsers({
-      id: organisation.id,
-    })
-    let userTeam = service.teams.find(team => team.role === 'user')
+    let teams = getOrganizationTeams(organisation.id)
+    let userTeam = teams.find(team => team.role === 'user')
 
-    let service1 = await OrganisationService.getWithTeamsAndUsers({
-      id: organisation1.id,
-    })
-    let userTeam1 = service1.teams.find(team => team.role === 'user')
+    let teams1 = getOrganizationTeams(organisation1.id)
+    let userTeam1 = teams1.find(team => team.role === 'user')
 
     expect(userTeam.members[0]).toMatchObject({
       status: 'disabled',
@@ -328,15 +320,11 @@ describe.skip('Users queries for Teams GraphQL', () => {
 
     await changeStatus(body.data.createNcbiUser.id, organisation.id, true)
 
-    service = await OrganisationService.getWithTeamsAndUsers({
-      id: organisation.id,
-    })
-    userTeam = service.teams.find(team => team.role === 'user')
+    teams = getOrganizationTeams(organisation.id)
+    userTeam = teams.find(team => team.role === 'user')
 
-    service1 = await OrganisationService.getWithTeamsAndUsers({
-      id: organisation1.id,
-    })
-    userTeam1 = service1.teams.find(team => team.role === 'user')
+    teams1 = getOrganizationTeams(organisation1.id)
+    userTeam1 = teams1.find(team => team.role === 'user')
 
     expect(userTeam.members[0]).toMatchObject({
       status: 'enabled',
@@ -353,16 +341,11 @@ describe.skip('Users queries for Teams GraphQL', () => {
 
     await changeStatus(body.data.createNcbiUser.id, organisation.id, false)
 
-    const service = await OrganisationService.getWithTeamsAndUsers({
-      id: organisation.id,
-    })
+    const teams = getOrganizationTeams(organisation.id)
+    const userTeam = teams.find(team => team.role === 'user')
 
-    const userTeam = service.teams.find(team => team.role === 'user')
-
-    const service1 = await OrganisationService.getWithTeamsAndUsers({
-      id: organisation1.id,
-    })
-    const userTeam1 = service1.teams.find(team => team.role === 'user')
+    const teams1 = getOrganizationTeams(organisation1.id)
+    const userTeam1 = teams1.find(team => team.role === 'user')
 
     expect(userTeam.members[0]).toMatchObject({
       status: 'unverified',
@@ -395,23 +378,19 @@ describe.skip('Users queries for Teams GraphQL', () => {
       },
     )
 
-    const service = await OrganisationService.getWithTeamsAndUsers({
-      id: organisation.id,
-    })
+    const teams = getOrganizationTeams(organisation.id)
 
-    const service1 = await OrganisationService.getWithTeamsAndUsers({
-      id: organisation1.id,
-    })
+    const teams1 = getOrganizationTeams(organisation1.id)
 
-    const adminOrganisation = service.teams.find(
+    const adminOrganisation = teams.find(
       team => team.role === 'adminOrganisation',
     )
 
-    const adminOrganisation1 = service1.teams.find(
+    const adminOrganisation1 = teams1.find(
       team => team.role === 'adminOrganisation',
     )
 
-    const unverified = service1.teams.find(team => team.role === 'user')
+    const unverified = teams1.find(team => team.role === 'user')
 
     expect(adminOrganisation.members[0]).toMatchObject({
       status: 'enabled',

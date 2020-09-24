@@ -1,3 +1,4 @@
+/* eslint-disable no-param-reassign */
 /* eslint-disable object-shorthand */
 /* eslint-disable no-unused-vars */
 /* eslint-disable sort-keys */
@@ -7,8 +8,9 @@ import React, { useState } from 'react'
 import { useMutation } from '@apollo/react-hooks'
 import { getOperationName } from 'apollo-utilities'
 import { Icon, Radio, ErrorText } from '@pubsweet/ui'
+import { th } from '@pubsweet/ui-toolkit'
 import { MentionsInput, Mention } from 'react-mentions'
-import moment from 'moment'
+// import moment from 'moment'
 import _ from 'lodash'
 import useUploadFile from './../../common/useUploadFile'
 import {
@@ -21,17 +23,11 @@ import {
   ChatContainer,
   Label,
 } from './'
-import { Spinner } from '../'
 
-const [colorRequestReview, colorRequestChanges, colorApprove, colorComment] = [
-  '#3685e2',
-  '#d75d04',
-  '#0f860f',
-  '#686868',
-]
+import { Spinner, LetterIcon, ApproveIcon, ReviewIcon, ReviseIcon } from '../'
 
 const [RequestReview, RequestChanges, Approve, Comment] = [
-  'requestReview',
+  'in-review',
   'requestChanges',
   'approve',
   'comment',
@@ -42,6 +38,7 @@ export default ({
   newComment,
   refetchQueries,
   showChatOptions,
+  reviewStatus,
   users,
   ...props
 }) => {
@@ -71,9 +68,9 @@ export default ({
     setCommentInput(newValue)
     setmentionData({ newValue, newPlainTextValue, mentions })
   }
-
+  const uniqueUsers = _.uniqBy(users.usersList, 'id')
   const OPTIONS = {
-    '@': [...users.usersList, ...users.rolesList],
+    '@': [...uniqueUsers, ...users.rolesList],
   }
 
   // use ref for last element in the chat to make it scrollable to the end
@@ -131,6 +128,32 @@ export default ({
     scrollToBottom()
   })
 
+  const showReviewRequest =
+    users.currentUser.rolesList.findIndex(
+      item => item.role === 'editor' || item.role === 'admin',
+    ) > -1
+  const currentUserResponse =
+    reviewStatus.reviewsResponse &&
+    reviewStatus.reviewsResponse.find(
+      item => item.userId === users.currentUser.id,
+    )
+
+  const hasRequestedChanges =
+    currentUserResponse?.decision === null ||
+    currentUserResponse?.decision === 'requestChanges'
+
+  const showRevise =
+    !showReviewRequest &&
+    users.currentUser.rolesList.findIndex(
+      item => item.role === 'previewer' || item.role === 'Previewer',
+    ) > -1 &&
+    reviewStatus.status === 'in-review' &&
+    hasRequestedChanges
+
+  const showApprove = showRevise
+
+  showChatOptions =
+    showChatOptions && (showReviewRequest || showRevise || showApprove)
   return (
     <>
       {loading ? <Spinner size="small" /> : ''}
@@ -139,37 +162,42 @@ export default ({
       <ChatContainer>
         {showChatOptions ? (
           <FeedBackOptions>
-            <Label color={colorRequestReview}>
-              <Radio
-                checked={checkedOption === RequestReview}
-                color={colorRequestReview}
-                name="action"
-                onChange={event => setCheckedOption(RequestReview)}
-              />
-              Request Review
-            </Label>
-            <Label color={colorRequestChanges}>
-              <Radio
-                checked={checkedOption === RequestChanges}
-                color={colorRequestChanges}
-                name="action"
-                onChange={event => setCheckedOption(RequestChanges)}
-              />
-              Request Changes
-            </Label>
-            <Label color={colorApprove}>
-              <Radio
-                checked={checkedOption === Approve}
-                color={colorApprove}
-                name="action"
-                onChange={event => setCheckedOption(Approve)}
-              />
-              Approve
-            </Label>
-            <Label color={colorComment}>
+            {showReviewRequest && (
+              <Label>
+                <Radio
+                  checked={checkedOption === RequestReview}
+                  name="action"
+                  onChange={event => setCheckedOption(RequestReview)}
+                />
+                <ReviewIcon /> Request Review
+              </Label>
+            )}
+            {showRevise && (
+              <Label>
+                <Radio
+                  checked={checkedOption === RequestChanges}
+                  name="action"
+                  onChange={event => setCheckedOption(RequestChanges)}
+                />
+                <ReviseIcon />
+                Revise
+              </Label>
+            )}
+
+            {showApprove && (
+              <Label>
+                <Radio
+                  checked={checkedOption === Approve}
+                  name="action"
+                  onChange={event => setCheckedOption(Approve)}
+                />
+                <ApproveIcon />
+                Approve
+              </Label>
+            )}
+            <Label>
               <Radio
                 checked={checkedOption === Comment}
-                color={colorComment}
                 name="action"
                 onChange={event => setCheckedOption(Comment)}
               />

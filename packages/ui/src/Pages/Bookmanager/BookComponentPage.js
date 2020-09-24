@@ -60,7 +60,7 @@ const RightComponent = styled.div`
   justify-content: flex-end;
   position: absolute;
   right: 50px;
-  top: 95px;
+  top: 60px;
 `
 
 const OutlinedButton = styled(Button)`
@@ -82,15 +82,6 @@ const OutlinedButton = styled(Button)`
   }
 `
 
-// const Status = styled.div`
-//   display: flex;
-//   align-items: center;
-//   justify-content: flex-end;
-//   border: 1px solid ${props => props.color};
-//   color: ${props => props.color};
-//   padding: 4px 8px 4px 8px;
-//   margin-left: 10px;
-// `
 const Separator = styled.div`
   border-right: 2px solid #eee;
   height: 35px;
@@ -123,8 +114,21 @@ const StatusView = ({ bookComponent, book }) => {
   ) {
     return null
   }
-  console.log(bookComponent.status)
-  return <Status status={bookComponent.status} />
+  const revise = bookComponent.reviewsResponse.filter(
+    item => item.decision === 'requestChanges',
+  ).length
+  const approved = bookComponent.reviewsResponse.filter(
+    item => item.decision === 'approve',
+  ).length
+
+  return (
+    <Status
+      approved={approved}
+      hasBackground
+      revise={revise}
+      status={bookComponent.status}
+    />
+  )
 }
 
 const LastPublishedDate = ({ bookComponent }) => {

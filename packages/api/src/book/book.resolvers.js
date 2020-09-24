@@ -54,8 +54,9 @@ const createBook = async (_, { input }, ctx) => {
 const getBook = async (_, args, ctx) => {
   const { id } = args
 
-  const bookService = await BookService.getBook({ id })
-  const book = await bookService.model.getFile()
+  const bookModel = await Book.query().findOne({ id })
+
+  const book = await bookModel.getFile()
 
   const teams = await ctx.connectors.Team.fetchAll(
     {

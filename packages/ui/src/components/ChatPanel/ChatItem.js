@@ -5,7 +5,8 @@ import React from 'react'
 import moment from 'moment'
 import { Icon } from '@pubsweet/ui'
 import { capitalize } from 'lodash'
-import { Container, FeedBack, Author, Date, Type, File, Action } from '.'
+import { Container, FeedBack, Author, Date, File, Action } from '.'
+import { Status } from '../'
 // eslint-disable-next-line consistent-return
 const formatComment = comment => {
   if (comment && comment !== '') {
@@ -51,12 +52,7 @@ const formatComment = comment => {
   }
 }
 
-const [colorRequestReview, colorRequestChanges, colorApprove, colorComment] = [
-  '#3685e2',
-  '#d75d04',
-  '#0f860f',
-  '#686868',
-]
+const [colorComment] = ['#686868']
 
 const FeedBackItem = (item, users) => {
   const { type, user, role, content, files, created } = item
@@ -95,6 +91,7 @@ const FeedBackItem = (item, users) => {
         </FeedBack>
       )
       break
+    case 'revise':
     case 'requestChanges':
       return (
         <FeedBack>
@@ -104,8 +101,7 @@ const FeedBackItem = (item, users) => {
             </Author>
             <Date>{formatedDate}</Date>
           </Container>
-
-          <Type color={colorRequestChanges}>Changes Requested</Type>
+          <Status status={type} />
           <div
             dangerouslySetInnerHTML={{
               __html: formatedComment,
@@ -115,7 +111,7 @@ const FeedBackItem = (item, users) => {
         </FeedBack>
       )
       break
-    case 'requestReview':
+    case 'in-review':
       return (
         <FeedBack>
           <Container>
@@ -124,8 +120,7 @@ const FeedBackItem = (item, users) => {
             </Author>
             <Date>{formatedDate}</Date>
           </Container>
-
-          <Type color={colorRequestReview}>Review Requested</Type>
+          <Status status={type} />
           <div
             dangerouslySetInnerHTML={{
               __html: formatedComment,
@@ -144,7 +139,7 @@ const FeedBackItem = (item, users) => {
             </Author>
             <Date>{formatedDate}</Date>
           </Container>
-          <Type color={colorApprove}>Approved</Type>
+          <Status status={type} />
         </FeedBack>
       )
       break

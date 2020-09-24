@@ -63,7 +63,7 @@
       "preview": "Previewing",
       "pre-published": "Ready to publish",
       "published": "Published",
-      "requestReview": "Request Review",
+      "in-review": "Request Review",
       "requestChanges": "Request Changes",
       "approve": "Approve"
     }
@@ -130,6 +130,7 @@
     "newFtp": "New FTP",
     "preview": "Previewing",
     "inReview": "In Review",
+    "reviewRequested": "Review Requested",
     "revise": "Revise",
     "approve": "Approved",
     "published": "Published",

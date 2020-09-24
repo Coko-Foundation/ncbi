@@ -1,16 +1,15 @@
 /* eslint-disable no-param-reassign */
 /* eslint-disable no-return-await */
 const {
-  OrganisationService,
   OrganisationCreateService,
   SearchService,
-  TeamMemberService,
-  TeamUserService,
 } = require('ncbi-data-services')
 const { model: Organisation } = require('ncbi-data-model/src/organisation')
 const {
   models: [{ model: Team }],
 } = require('@pubsweet/model-team')
+
+const flatten = require('lodash/flatten')
 
 const getOrganisations = async (_, args, ctx) => {
   const { input } = args
@@ -43,47 +42,53 @@ const createOrganisation = async (_, { input }, ctx) => {
     ...input,
   })
 
-  return await OrganisationService.getWithTeamsAndUsers({ id: organisation.id })
+  organisation.teams = await ctx.connectors.Team.fetchAll(
+    {
+      objectId: organisation.id,
+    },
+    ctx,
+    { eager: '[members.[user, alias]]' },
+  )
+
+  return organisation
 }
 
 const getOrganisation = async (_, args, ctx) => {
   const { id } = args
 
-  const service = await OrganisationService.getOrganization({ id })
-  const teams = await service.getTeams()
+  const organization = await Organisation.query().findOne({ id })
 
-  let users = {}
+  const users = []
 
-  const teamUser = new TeamUserService(
+  const teams = await ctx.connectors.Team.fetchAll(
     {
-      object_id: id,
-      object_type: 'Organisation',
-      role: 'user',
+      objectId: id,
     },
-    { take: 10 },
+    ctx,
+    { eager: '[members(allButRejectedUsers).[user, alias]]' },
   )
-  users = await teamUser.find({
-    filter: [
-      {
-        whereNot: ['status', 'rejected'],
-      },
-    ],
-  })
 
-  const teamMemberService = new TeamMemberService()
-  teamMemberService.setUsers(users.results)
-  teamMemberService.setTeams(teams)
-  const teamOfUsers = await teamMemberService.getTeamsOfUsers()
-  users.results.map(usr => {
-    usr.teams = teamOfUsers[usr.id]
-    return usr
+  const teamMembers = flatten(teams.map(team => team.members))
+  teamMembers.forEach(tm => {
+    const foundUserIndex = users.findIndex(user => user.id === tm.user.id)
+    const findTeam = teams.find(team => team.id === tm.teamId)
+    if (foundUserIndex) {
+      users.push({ ...tm.user, status: tm.status, teams: [findTeam] })
+    } else {
+      users[foundUserIndex].teams.push(findTeam)
+    }
   })
 
   return Object.assign(
     {},
-    service.organisationModel,
-    { users },
-    { teams: teams.map(tm => tm.teamModel) },
+    organization,
+    {
+      users: {
+        metadata: { skip: 0, take: 10, total: users.length },
+        results: users,
+      },
+    },
+    { teams },
   )
 }
 

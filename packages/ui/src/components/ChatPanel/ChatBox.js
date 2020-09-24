@@ -1,3 +1,4 @@
+/* eslint-disable no-param-reassign */
 /* eslint-disable spaced-comment */
 /* eslint-disable object-shorthand */
 /* eslint-disable no-unused-expressions */
@@ -27,8 +28,14 @@ export default ({
   newComment,
   refetchQueries,
   showChatOptions,
+  reviewStatus,
   users,
 }) => {
+  if (users.currentUser)
+    users.currentUser.rolesList = users.usersList
+      .filter(i => i.id === users.currentUser.id)
+      .map(i => ({ role: i.role }))
+
   const [modalIsOpen, setIsOpen] = useState(false)
   const { loading, data, subscribeToMore, fetchMore } = useQuery(commentsList, {
     variables: {
@@ -36,7 +43,7 @@ export default ({
     },
   })
 
-  //#region add group messages by days
+  //#region Add group messages by days
   const groupedArray = _.map(
     _.groupBy(data?.messages?.edges, props1 => props1.created.substring(0, 10)),
   )
@@ -159,6 +166,7 @@ export default ({
                   channelId={channelId}
                   newComment={newComment}
                   refetchQueries={refetchQueries}
+                  reviewStatus={reviewStatus}
                   showChatOptions={showChatOptions}
                   users={users}
                 />
