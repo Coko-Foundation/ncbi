@@ -83,11 +83,36 @@ const OrganisationsPage = props => {
         ]}
       />
       <Root>
-        <TableWithToolbar pushRightAfter={1} tools={[DeleteBulk]}>
-          {({ checkboxColumn, selectedRows, setSelectedRows }) => (
+        <TableWithToolbar
+          pushRightAfter={0}
+          query={query.GET_ORGANISATIONS}
+          target="getOrganisations"
+          tools={[DeleteBulk]}
+          variables={{
+            input: {
+              skip: 0,
+              sort: { direction: 'asc', field: ['title'] },
+              take: 10,
+              search: {
+                criteria: [
+                  { field: 'title', operator: { fullSearch: searchValue } },
+                ],
+              },
+            },
+          }}
+        >
+          {({
+            checkboxColumn,
+            selectedRows,
+            setSelectedRows,
+            loadedData,
+            count,
+          }) => (
             <Table
               columns={[checkboxColumn].concat(columns)}
+              count={count}
               key="table"
+              loadedData={loadedData}
               noDataMessage={s('pages.noOrg')}
               onColumnClick={props => {
                 if (props.dataKey === 'id') props.event.stopPropagation()
@@ -95,25 +120,8 @@ const OrganisationsPage = props => {
               onRowClick={({ rowData }) =>
                 props.history.push(`/admin/organization/${rowData.id}`)
               }
-              query={query.GET_ORGANISATIONS}
               selectedRows={selectedRows}
               setSelectedRows={setSelectedRows}
-              target="getOrganisations"
-              variables={{
-                input: {
-                  skip: 0,
-                  sort: { direction: 'asc', field: ['name'] },
-                  take: 10,
-                  search: {
-                    criteria: [
-                      {
-                        field: 'document',
-                        operator: { fullSearch: searchValue },
-                      },
-                    ],
-                  },
-                },
-              }}
             />
           )}
         </TableWithToolbar>

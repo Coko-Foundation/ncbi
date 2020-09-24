@@ -93,16 +93,18 @@ const NavigationBar = () => {
   return (
     <div>
       <NavBar
-        navComponents={[
-          <SearchMenu triggerSearch />,
-          <HideArchive />,
-          <FilterButton
-            lastItem
-            onClick={event => {
-              setFilterOpened(prevState => !filterOpened)
-            }}
-          />,
-        ]}
+        navComponents={
+          [
+            // <SearchMenu triggerSearch />,
+            // <HideArchive />,
+            // <FilterButton
+            //   lastItem
+            //   onClick={event => {
+            //     setFilterOpened(prevState => !filterOpened)
+            //   }}
+            // />,
+          ]
+        }
         title={title}
       />
       <Filter isOpened={filterOpened} items={filterItems} />
@@ -149,14 +151,33 @@ const DashboardPage = props => {
       disableSort: true,
       label: 'Title',
     },
+    // {
+    //   cellRenderer: () => ({ cellData, rowData }) => (
+    //     <span title={cellData}>{new Date(cellData).toLocaleDateString()}</span>
+    //   ),
+    //   dynamicHeight: true,
+    //   dataKey: 'updated',
+    //   disableSort: true,
+    //   label: 'Last Updated',
+    // },
+
+    // {
+    //   cellRenderer: () => ({ cellData, rowData }) => (
+    //     <span title={cellData}>{new Date(cellData).toLocaleDateString()}</span>
+    //   ),
+    //   dynamicHeight: true,
+    //   dataKey: 'updated',
+    //   disableSort: true,
+    //   label: 'Last Published',
+    // },
   ]
 
   const tools = [
-    PublishBulk,
-    ReadyPublishBulk,
-    ApproveBulk,
-    DownloadBulk,
-    ArchiveBulk,
+    // PublishBulk,
+    // ReadyPublishBulk,
+    // ApproveBulk,
+    // DownloadBulk,
+    // ArchiveBulk,
     DeleteBulk,
   ]
 
@@ -169,7 +190,7 @@ const DashboardPage = props => {
     <Root>
       <NavigationBar />
       <TableWithToolbar
-        pushRightAfter={3}
+        pushRightAfter={0}
         query={bookQuery}
         target="getBooks"
         tools={tools}
