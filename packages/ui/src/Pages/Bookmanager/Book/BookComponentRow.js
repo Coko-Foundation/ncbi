@@ -3,74 +3,11 @@
 /* eslint-disable react/prop-types */
 import React, { Component } from 'react'
 import { findDOMNode } from 'react-dom'
-import styled from 'styled-components'
-import moment from 'moment'
-import { Checkbox, Icon } from '@pubsweet/ui'
-import { th } from '@pubsweet/ui-toolkit'
+import _, { cloneDeep } from 'lodash'
 import { DragSource, DropTarget } from 'react-dnd'
-import { cloneDeep } from 'lodash'
 import flow from 'lodash/flow'
 import ConstantsContext from '../../../../../client/app/constantsContext'
-import { Status } from '../../../components'
-
-const BookComponentStyled = styled.div`
-  background-color: ${props =>
-    props.checked ? th('colorGreyLight') : 'white'};
-  display: flex;
-  min-height: 50px;
-  border-bottom: 1px solid ${th('colorGreyLight')};
-  opacity: ${props => props.opacity};
-  flex-direction: column;
-  justify-content: space-between;
-  :hover {
-    cursor: pointer;
-  }
-`
-const Row = styled.div`
-  display: flex;
-  text-align: left;
-  margin-left: ${props => (props.secondData ? '80px' : '0')};
-  margin-bottom: ${props => (props.secondData ? '8px' : '0')};
-`
-const Flex = styled.div`
-  display: flex;
-`
-
-const Column = styled.div`
-  flex-grow: ${props => props.flexgrow};
-  flex-basis: 0;
-  margin: 0px;
-  align-self: center;
-  display: flex;
-  justify-content: flex-start;
-`
-
-const CenterSpan = styled.span`
-  margin: 0 8px;
-`
-const Version = styled.span`
-  margin-right: ${th('gridUnit')};
-  padding: calc(${th('gridUnit')} / 2);
-  background: ${th('colorGreyLight')};
-  border-radius: ${th('borderRadius')};
-  font-size: ${th('fontSizeBaseSmall')};
-`
-const Label = styled.span`
-  font-size: ${th('fontSizeBaseSmall')};
-  span {
-    font-weight: 600;
-  }
-`
-
-const ColumnTitle = styled.div`
-  flex: 1 1;
-  display: flex;
-  justify-content: center;
-  flex-direction: column;
-  text-align: left;
-  padding: 0 0.5em;
-  margin: 0px;
-`
+import Row from './Row'
 
 class BookComponentRow extends Component {
   // eslint-disable-next-line no-useless-constructor
@@ -100,82 +37,46 @@ class BookComponentRow extends Component {
       onRowClick,
     } = this.props
     const opacity = isDragging ? 0 : 1
-
+    console.log(opacity, row)
     return connectDragSource(
       connectDropTarget(
-        <div style={{ opacity }}>
-          <BookComponentStyled
-            checked={
-              this.props.selectedRows.length &&
-              this.props.selectedRows.find(x => x.id === row.id)
-            }
-          >
-            <Row>
-              <Flex>
-                <Icon> move</Icon>
-                <CenterSpan>
-                  <Checkbox
-                    checked={
-                      this.props.selectedRows.length &&
-                      this.props.selectedRows.find(x => x.id === row.id)
-                    }
-                    name="checkbox"
-                    onChange={event => {
-                      if (event.target.checked) {
-                        this.check(row)
-                      } else {
-                        this.unCheck(row)
-                      }
-                    }}
-                  />
-                </CenterSpan>
-              </Flex>
-              <ColumnTitle
-                data-test-id="chapter-title"
-                onClick={() => onRowClick(row)}
-              >
-                {(row.title || '').replace(/<[^>]+>/g, '')}
-              </ColumnTitle>
-            </Row>
-            <Row secondData>
-              <Column flexgrow={0}>
-                <Version>
-                  V{row.versionName}.{row.fileVersions.length + 1}
-                </Version>{' '}
-              </Column>
-              <Column flexgrow={1}>
-                <Status status={row.status} />{' '}
-              </Column>
-              <Column flexgrow={1}>
-                <Label>
-                  <span> Last Updated: </span>
-                  {moment
-                    .utc(row.updated)
-                    .utcOffset(moment().utcOffset())
-                    .format('L LT')}
-                </Label>
-              </Column>{' '}
-              <Column flexgrow={1} onClick={() => onRowClick(row)}>
-                <CenterSpan>
-                  <Label>
-                    <span>Last Published:</span>
-                    {row.publishedDate
-                      ? moment
-                          .utc(row.publishedDate)
-                          .utcOffset(moment().utcOffset())
-                          .format('L LT')
-                      : '-'}
-                  </Label>
-                </CenterSpan>
-              </Column>
-              <Column flexgrow={2}>
-                <Label>
-                  <span> File Name: </span>
-                  {'test.doc '}
-                </Label>
-              </Column>
-            </Row>
-          </BookComponentStyled>
+        <div>
+          <Row
+            check={this.check}
+            onRowClick={onRowClick}
+            opacity={opacity}
+            row={row}
+            selectedRows={this.props.selectedRows}
+            unCheck={this.unCheck}
+          />
+          {row.children &&
+            _.map(row.children, rowL1 => (
+              <>
+                <Row
+                  check={this.check}
+                  marginChildren="30px"
+                  onRowClick={onRowClick}
+                  opacity={opacity}
+                  row={rowL1}
+                  selectedRows={this.props.selectedRows}
+                  unCheck={this.unCheck}
+                />
+                {rowL1.children &&
+                  _.map(row.children, rowL2 => (
+                    <>
+                      <Row
+                        check={this.check}
+                        marginChildren="60px"
+                        onRowClick={onRowClick}
+                        opacity={opacity}
+                        row={rowL2}
+                        selectedRows={this.props.selectedRows}
+                        unCheck={this.unCheck}
+                      />
+                    </>
+                  ))}
+              </>
+            ))}
         </div>,
       ),
     )

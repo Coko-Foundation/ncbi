@@ -72,19 +72,21 @@ class Container extends Component {
           // console.log(bookComponents, this.props.id)
           // debugger
           bookComponent.title ? (
-            <BookComponentRow
-              canDrag={this.props.disableDnd}
-              changeSection={this.props.pushCard}
-              index={i}
-              key={bookComponent.id}
-              listId={this.props.id}
-              moveCard={this.props.moveCard}
-              onRowClick={this.props.onRowClick}
-              removeCard={this.props.removeCard}
-              row={bookComponent}
-              selectedRows={this.props.selectedRows}
-              setSelectedRows={this.props.setSelectedRows}
-            />
+            <>
+              <BookComponentRow
+                canDrag={this.props.disableDnd}
+                changeSection={this.props.pushCard}
+                index={i}
+                key={bookComponent.id}
+                listId={this.props.id}
+                moveCard={this.props.moveCard}
+                onRowClick={this.props.onRowClick}
+                removeCard={this.props.removeCard}
+                row={bookComponent}
+                selectedRows={this.props.selectedRows}
+                setSelectedRows={this.props.setSelectedRows}
+              />
+            </>
           ) : (
             <Line />
           ),
