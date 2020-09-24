@@ -1,13 +1,15 @@
+/* eslint-disable no-return-await */
 /* eslint-disable jest/no-disabled-tests */
 const config = require('config')
 const { model: User } = require('@pubsweet/model-user')
 const { startServer } = require('pubsweet-server')
 const supertest = require('supertest')
 const { model: Organisation } = require('ncbi-data-model/src/organisation')
+const { OrganisationCreateService } = require('ncbi-data-services')
+
 const {
-  OrganisationService,
-  OrganisationCreateService,
-} = require('ncbi-data-services')
+  models: [{ model: Team }],
+} = require('@pubsweet/model-team')
 
 const authentication = require('pubsweet-server/src/authentication')
 const dbCleaner = require('../../helpers/db_cleaner')
@@ -30,6 +32,13 @@ const fixtures = {
     username: 'testuser',
   },
 }
+
+const getOrganizationTeams = async id =>
+  await Team.query()
+    .findOne({
+      objectId: id,
+    })
+    .eager('[members.[user, alias]]')
 
 describe.skip('Organisation GraphQL', () => {
   let token
@@ -112,13 +121,11 @@ describe.skip('Organisation GraphQL', () => {
       },
     )
 
-    const service = await OrganisationService.getWithTeamsAndUsers({
-      id: body.data.createOrganisation.id,
-    })
+    const teams = getOrganizationTeams(body.data.createOrganisation.id)
 
     const configTeams = Object.keys(config.authsome.teams)
 
-    service.teams.map(team => expect(configTeams).toContain(team.role))
+    teams.map(team => expect(configTeams).toContain(team.role))
 
     expect(body).toEqual({
       data: {

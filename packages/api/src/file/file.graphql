@@ -3,6 +3,7 @@ type File {
   name: String!
   source: String!
   mimeType: String!
+  created: DateTime
 }
 
 input NewFileInput {

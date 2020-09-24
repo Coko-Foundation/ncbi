@@ -11,14 +11,13 @@ const {
   StreamService,
   // NcbiConnectionFactory,
   BookComponentService,
-  BookService,
   FileService,
   DivisionService,
 } = require('ncbi-data-services')
 
 const { model: BookComponent } = require('ncbi-data-model/src/bookComponent')
 const { model: Book } = require('ncbi-data-model/src/book')
-
+const { model: Review } = require('ncbi-data-model/src/review')
 const {
   models: [{ model: Channel }],
 } = require('ncbi-data-model/src/channel')
@@ -364,8 +363,7 @@ const uploadConvertFiles = async (_, { files, id: bookId }, context) => {
     }),
   )
 
-  const bookService = await BookService.getBook({ id: bookId })
-  return bookService.model
+  return await Book.query().findOne({ id: bookId })
 }
 
 const updateBookComponent = async (_, { id, input }, ctx) => {
@@ -447,17 +445,18 @@ const publishBookComponents = async (_, { bookComponent }, ctx) => {
       async bc =>
         await bc.newPublishedVersion(
           bookComponent.find(bcs => bcs.id === bc.model.id).type !== 'new',
+          ctx.user,
         ),
     ),
   )
 
   ctx.connectors.Events.model.notify('published', {
-    data: publishedVersions.map(publish => publish.updatedBookComponent),
+    data: publishedVersions,
     user: ctx.user,
   })
 
   return publishedVersions.map(async publish => {
-    const bc = await publish.updatedBookComponent
+    const bc = await publish
       .getBookComponentVersions()
       .orderByRaw('file_versions.version_name::int desc')
 
@@ -581,6 +580,16 @@ module.exports = {
         .whereIn('id', flatten(messages.map(message => message.files)))
 
       return files
+    },
+    async reviewsResponse(bookComponent, _, ctx) {
+      const fileVersions = await bookComponent.fileVersions
+
+      return fileVersions.length > 0 && fileVersions[0].bookComponentId
+        ? await Review.query().where({
+            bookComponentVersionId: fileVersions[0].bookComponentId,
+            fileVersionId: fileVersions[0].id,
+          })
+        : []
     },
     async supplementaryFiles(bookComponent, _, ctx) {
       const parentId = bookComponent.parentId

@@ -125,6 +125,15 @@ const bookComponent = `
   reviewsFiles {
     id
     name
+    created
+  }
+  reviewsResponse {
+    id
+    messageId
+    bookComponentVersionId
+    userId
+    fileVersionId
+    decision
   }
 `
 

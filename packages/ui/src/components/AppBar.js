@@ -6,7 +6,7 @@ import styled from 'styled-components'
 import PropTypes from 'prop-types'
 import { useHistory } from 'react-router-dom'
 import { th } from '@pubsweet/ui-toolkit'
-import { Action, Icon } from '@pubsweet/ui'
+import { Action, Icon, Link } from '@pubsweet/ui'
 import { UserMenuItem } from './'
 import Logo from '../../../client/public/bcms-logo.png'
 
@@ -43,7 +43,7 @@ const TopLogo = styled.img`
   max-height: 20px;
 `
 
-const LogoLink = styled.a`
+const LogoLink = styled(Link)`
   padding-top: calc(${th('gridUnit')} / 2);
   &:hover {
     color: black;

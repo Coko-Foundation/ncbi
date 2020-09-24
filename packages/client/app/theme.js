@@ -120,8 +120,6 @@ const edits = {
   colorText: '#212121',
   borderRadius: '2px',
   buttonBorderColor: '#ffffff',
-  menuItemHeight: '32px',
-  navColor: '#eeeeee',
   colorApprove: '#578000',
   colorGreyLight: '#EEEEEE',
   // colors for statuses
@@ -139,6 +137,8 @@ const edits = {
   colorWhite: '#ffffff;',
   colorRedPrimary: '#E31C3D;',
   colorGrey: '#aeb0b5;',
+  menuItemHeight: '32px',
+  navColor: '#eeeeee',
   cssOverrides: {
     ui: {
       Accordion,

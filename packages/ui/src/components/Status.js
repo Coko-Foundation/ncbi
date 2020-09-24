@@ -1,5 +1,6 @@
 /* eslint-disable react/prop-types */
 import React, { useContext } from 'react'
+import { th } from '@pubsweet/ui-toolkit'
 import PropTypes from 'prop-types'
 import styled from 'styled-components'
 import {
@@ -23,6 +24,19 @@ const Root = styled.div`
   display: flex;
   align-items: center;
   justify-content: center;
+  background: ${props => (props.hasBackground ? '#eee' : 'transparent')};
+  padding: 8px;
+`
+
+const VerticalSeparator = styled.div`
+  margin-left: 4px;
+  margin-right: 4px;
+  border-left: 2px solid ${th('colorArchive')};
+  align-self: stretch;
+`
+const Number = styled.div`
+  margin-left: 4px;
+  margin-right: 4px;
 `
 
 /**
@@ -49,6 +63,8 @@ const Status = ({ status, ...props }) => {
     Published, // 15
     ReadyToPublish, // 16
     Archived, // 17
+    ReviewRequested,
+    RequestChanges,
   ] = [
     ['error', 'status.error'], // 1
     ['errors', 'status.errors'], // 2
@@ -67,6 +83,8 @@ const Status = ({ status, ...props }) => {
     ['published', 'status.published'], // 15
     ['pre-published', 'status.pre-published'], // 16
     ['archived', 'status.archived'], // 17
+    ['reviewRequested', 'status.reviewRequested'], // 18
+    ['requestChanges', 'status.revise'], // 19
   ]
 
   switch (status) {
@@ -115,22 +133,29 @@ const Status = ({ status, ...props }) => {
       icon = <PreviewIcon />
       text = s(Preview[1])
       break
-
+    case ReviewRequested[0]:
+      icon = <ReviewIcon />
+      text = s(ReviewRequested[1])
+      break
     case InReview[0]:
       text = s(InReview[1])
       icon =
-        props.revise && props.approved ? (
+        props.revise || props.approved ? (
           <>
-            {<ReviewIcon />} {text}
-            {' | '}
-            {props.approved} <ApproveIcon />
-            {props.revise} <ReviewIcon />
+            <ReviewIcon /> <div>{text}</div> <VerticalSeparator />
+            <Number>{props.approved}</Number> <ApproveIcon />
+            <Number>{props.revise}</Number> <ReviseIcon />
           </>
         ) : (
-          <ReviewIcon />
+          <>
+            <ReviewIcon />
+            {text}
+          </>
         )
+      text = ''
       break
     case Revise[0]:
+    case RequestChanges[0]:
       icon = <ReviseIcon />
       text = s(Revise[1])
       break
@@ -156,7 +181,7 @@ const Status = ({ status, ...props }) => {
   }
 
   return (
-    <Root>
+    <Root {...props}>
       {icon}
       {text}
     </Root>

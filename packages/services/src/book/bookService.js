@@ -5,9 +5,7 @@
 const { model: Book } = require('ncbi-data-model/src/book')
 const { model: BookComponent } = require('ncbi-data-model/src/bookComponent')
 
-const TeamService = require('../team/teamService')
 const BookComponentService = require('../bookComponent/bookComponentService')
-// const BookComponentService = require('../bookComponent/bookComponentService')
 
 class BookService {
   constructor(data) {
@@ -20,16 +18,6 @@ class BookService {
   }
   get model() {
     return this.baseModel
-  }
-
-  async getTeams(role) {
-    this.teams = await TeamService.findByObject({
-      object_id: this.baseModel.id,
-      object_type: 'book',
-      role,
-    })
-
-    return this.teams
   }
 
   async getBookComponentsByDivision(options) {
@@ -71,10 +59,6 @@ class BookService {
       }),
     )
   }
-
-  //
-  // console.log(bcService)
-  // return bcService.model
 
   static async getBook(data) {
     const book = await Book.query().findOne(data)

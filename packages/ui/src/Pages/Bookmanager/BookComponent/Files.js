@@ -18,6 +18,7 @@ import SupplementaryFiles from './bookComponentFiles/supplementaryFiles'
 
 import SupportFiles from './bookComponentFiles/supportFiles'
 import ImageFiles from './bookComponentFiles/imageFiles'
+import ReviewFiles from './bookComponentFiles/reviewFiles'
 import { ProgressBar, Notification } from './../../../components'
 import useUploadFile from './../../../common/useUploadFile'
 import query from '../graphql'
@@ -193,6 +194,11 @@ const Files = ({ values = {} }) => {
       <Accordion label="Support">
         <SupportFiles files={values?.fileVersions || []} />
       </Accordion>
+      <Line />
+      <Accordion label="Review">
+        <ReviewFiles files={values?.reviewsFiles || []} />
+      </Accordion>
+      <Line />
     </Wraper>
   )
 }

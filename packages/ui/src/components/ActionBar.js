@@ -1,7 +1,7 @@
 /* eslint-disable no-nested-ternary */
 /* eslint-disable react/no-array-index-key */
 import React from 'react'
-import PropTypes, { object } from 'prop-types'
+import PropTypes from 'prop-types'
 import styled from 'styled-components'
 import { override, th } from '@pubsweet/ui-toolkit'
 
@@ -57,7 +57,12 @@ const Item = styled.div`
  * A component that can acts as footer action bar for the  bulk actions.
  * Often useful in dashboards, but not limited to them.
  */
-const ActionBar = ({ items, pushRightAfter, position, middleComponents }) => {
+const ActionBar = ({
+  items,
+  pushRightAfter = 0,
+  position,
+  middleComponents,
+}) => {
   const getItems = (start, to) => {
     const itemList = []
     if (start <= to <= items.length) {
@@ -67,26 +72,27 @@ const ActionBar = ({ items, pushRightAfter, position, middleComponents }) => {
     }
     return itemList
   }
-
+  // eslint-disable-next-line no-param-reassign
+  pushRightAfter = pushRightAfter || items.length
   return (
-    <Root pushRightAfter={pushRightAfter} position={position}>
+    <Root position={position} pushRightAfter={pushRightAfter}>
       <div>
         <Left>
-          {getItems(0, pushRightAfter).map((item, index) => (
-            <Item left key={`act_left_${index + 1}`}>
+          {getItems(0, pushRightAfter)?.map((item, index) => (
+            <Item key={`act_left_${index + 1}`} left>
               {item}
             </Item>
           ))}
         </Left>
         <Center>
           {middleComponents &&
-            middleComponents.map((component, index) => (
+            middleComponents?.map((component, index) => (
               <Item key={`act_middle_${index + 1}`}>{component}</Item>
             ))}
         </Center>
         <Right>
-          {getItems(pushRightAfter, items.length).map((item, index) => (
-            <Item right key={`act_right_${index + 1}`}>
+          {getItems(pushRightAfter, items.length)?.map((item, index) => (
+            <Item key={`act_right_${index + 1}`} right>
               {item}
             </Item>
           ))}
@@ -97,17 +103,18 @@ const ActionBar = ({ items, pushRightAfter, position, middleComponents }) => {
 }
 
 ActionBar.propTypes = {
-  items: PropTypes.arrayOf(object),
+  items: PropTypes.arrayOf(PropTypes.element),
   middleComponents: PropTypes.arrayOf(PropTypes.element),
   position: PropTypes.string,
+  // eslint-disable-next-line react/require-default-props
   pushRightAfter: PropTypes.number,
 }
 
 ActionBar.defaultProps = {
   items: [],
   middleComponents: [],
-  pushRightAfter: 0,
   position: 'absolute',
+  // pushRightAfter: 0,
 }
 
 export default ActionBar

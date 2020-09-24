@@ -8,21 +8,22 @@ export const Root = styled.div`
   font-family: ${th('fontReading')};
 `
 export const PapperIcon = styled(Icon)`
-  margin: 8px;
+  margin: ${th('gridUnit')};
   background: #eee;
-  color: #686868;
+  color: ${th('colorArchive')};
 `
 export const ModalBody = styled(uiModalBody)`
   margin-bottom: 0 !important;
   max-width: 700px;
   height: inherit;
-  max-height: calc(100vh - 208px) !important;
+  max-height: calc(100vh - 170px) !important;
   font-family: ${th('fontReading')};
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
   overflow-y: auto !important;
   padding-right: 0;
+  box-shadow: -15px 0px calc(${th('gridUnit')}*3) 0px rgba(33, 33, 33, 0.15);
 `
 export const FeedBackItemsContainer = styled.div`
   display: flex;
@@ -37,19 +38,20 @@ export const StyledModal = styled(Modal)`
   }
   border: 1px solid #eee;
   position: fixed;
-  top: 178px;
+  top: 143px;
   right: 0 !important;
   bottom: 0px !important;
-  min-width: 30%;
+  min-width: 35%;
 `
 export const FeedBack = styled.div`
   display: flex;
   flex-direction: column;
   margin-bottom: ${th('gridUnit')};
-  color: #686868;
+  color: ${th('colorText')};
   font-family: ${th('fontReading')};
   font-size: ${th('fontSizeBase')};
-  line-height: 24px;
+  line-height: calc(${th('gridUnit')}*3);
+  align-items: start;
   div {
     word-break: break-all;
   }
@@ -58,18 +60,19 @@ export const FeedBackOptions = styled.div`
   display: flex;
   flex-direction: column;
   margin-bottom: ${th('gridUnit')};
-  color: #686868;
+  color: ${th('colorText')};
   font-family: ${th('fontReading')};
   font-size: ${th('fontSizeBase')};
-  line-height: 24px;
-  margin-top: 8px;
+  line-height: calc(${th('gridUnit')}*3);
+  margin-top: ${th('gridUnit')};
+  margin-right: ${th('gridUnit')};
 `
 export const ChatContainer = styled.div`
-  border-top: 2px solid #eee;
+  border-top: calc(${th('gridUnit')} / 4) solid #eee;
   display: flex;
   justify-content: space-between;
   width: 100%;
-  margin-bottom: 8px;
+  margin-bottom: ${th('gridUnit')};
 `
 
 export const Container = styled.div`
@@ -82,9 +85,9 @@ export const ContainerRight = styled.div`
   flex-direction: row-reverse;
   justify-content: end;
   margin-top: 5px;
-  margin-bottom: -8px;
+  margin-bottom: -${th('gridUnit')};
   max-width: 100%;
-  padding-right: 25px;
+  padding-right: calc(${th('gridUnit')}*3);
 `
 
 export const Author = styled.div`
@@ -95,6 +98,7 @@ export const Date = styled.div`
   width: 50%;
   display: flex;
   justify-content: flex-end;
+  margin-right: ${th('gridUnit')};
 `
 
 export const Type = styled.div`
@@ -109,28 +113,28 @@ export const File = styled.div`
 `
 export const Label = styled.label`
   display: flex;
-  color: ${props => props.color};
+  color: ${th('colorText')};
   cursor: pointer;
 `
 
 export const Action = styled.div`
   width: 100%;
   text-align: center;
-  border-bottom: 1px solid #686868;
+  border-bottom: 1px solid ${th('colorPrimary')};
   line-height: 0.1em;
-  margin: 10px 0 20px;
+  margin: ${th('gridUnit')} 0 calc(${th('gridUnit')}*4);
   span {
     font-weight: 600;
-    background: #fff !important;
-    padding: 0 10px;
-    color: #686868;
+    background: ${th('colorGreyLight')} !important;
+    color: ${th('colorPrimary')};
+    padding: ${th('gridUnit')};
   }
 `
 export const VerticalContainer = styled.div`
   display: flex;
   flex-direction: column;
-  width: ${props => (props.fullWidth ? '100%' : '67%')};
-  margin-top: 8px;
+  flex-grow: 1;
+  margin-top: ${th('gridUnit')};
   justify-content: space-between;
   position: relative;
 
@@ -139,34 +143,33 @@ export const VerticalContainer = styled.div`
   }
   .mentions--multiLine .mentions__highlighter {
     border: 1px solid transparent;
-    padding: 9px;
+    padding: ${th('gridUnit')};
     padding-bottom: 40px !important;
     outline: 0;
     height: 160px !important;
     max-height: 160px !important;
-    /* max-width: 500px; */
     overflow: auto !important;
     text-rendering: geometricPrecision;
-    line-height: 24px;
+    line-height: calc(${th('gridUnit')}*3);
   }
   textarea {
     height: 160px;
     max-height: 160px !important;
     overflow: auto !important;
     padding-bottom: 40px !important;
-    border-radius: 5px;
+    border-radius: ${th('borderRadius')};
     resize: none;
   }
   .mentions--multiLine .mentions__input {
     border: 1px solid silver;
-    padding: 9px;
+    padding: ${th('gridUnit')};
     outline: 0;
     text-rendering: geometricPrecision;
     height: 160px !important;
     max-height: 160px !important;
     /* max-width: 500px; */
     overflow: auto !important;
-    line-height: 24px;
+    line-height: calc(${th('gridUnit')}*3);
   }
 
   .mentions__suggestions__list {
@@ -196,7 +199,7 @@ export const VerticalContainer = styled.div`
 `
 
 export const ButtonsContainer = styled.div`
-  bottom: 10px;
+  bottom: ${th('gridUnit')};
   width: 100%;
   display: flex;
   position: absolute;
@@ -208,8 +211,9 @@ export const ButtonsContainer = styled.div`
 `
 export const SendButton = styled(Button)`
   height: 36px;
-  padding: 0 8px;
-  margin-right: 10px;
+  padding: 0 3px;
+  margin-right: ${th('gridUnit')};
+  border-radius: ${th('borderRadius')};
 `
 export const Line = styled.div`
   height: 0px;

@@ -16,10 +16,20 @@ type BookComponent {
   bookComponents: [ID]
   fileVersions: [BookComponentVersion]
   reviewsFiles: [File]
+  reviewsResponse: [ReviewResponse]
   supplementaryFiles: [BookComponentFile]
   publishedVersions: [BookComponent]
   teams: [BookComponentTeam]
   channels: [Channel!]
+}
+
+type ReviewResponse {
+  id: ID!
+  messageId: ID!
+  bookComponentVersionId: ID!
+  userId: ID!
+  fileVersionId: ID!
+  decision: String
 }
 
 type BookComponentTeam {

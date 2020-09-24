@@ -6,10 +6,6 @@ const {
 } = require('ncbi-data-model/src/channel')
 
 const {
-  model: BookComponentVersion,
-} = require('ncbi-data-model/src/bookComponentVersion/')
-
-const {
   models: [{ model: Team }],
 } = require('@pubsweet/model-team')
 
@@ -25,13 +21,7 @@ class ParseMessage {
   }
 
   async getData() {
-    const { bookComponentVersionId } = await Channel.query().findById(
-      this.message.channelId,
-    )
-
-    const latestFileVersion = await BookComponentVersion.query()
-      .findOne({ bookComponentId: bookComponentVersionId })
-      .orderBy('versionName', 'desc')
+    const channel = await Channel.query().findById(this.message.channelId)
 
     await this.getUsers()
     await this.getTeams()
@@ -39,9 +29,7 @@ class ParseMessage {
     this.users = uniqBy(this.users, 'id')
 
     return {
-      bookComponentVersionId,
-      currentUser: this.message.userId,
-      fileVersionId: latestFileVersion.id,
+      channel,
       id: this.message.id,
       type: this.message.type,
       users: this.users,

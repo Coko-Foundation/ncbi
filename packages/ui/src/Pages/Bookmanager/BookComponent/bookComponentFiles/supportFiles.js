@@ -64,6 +64,7 @@ const SupportFiles = ({ files = [] }) => {
       dataKey: 'versionName',
       disableSort: true,
       label: 'File Version',
+      width: 250,
     },
     {
       cellRenderer: () => ({ cellData }) => (
@@ -79,11 +80,13 @@ const SupportFiles = ({ files = [] }) => {
       dataKey: 'created',
       disableSort: true,
       label: 'Uploaded ',
+      width: 800,
     },
   ]
 
   const groupByName = {}
 
+  // eslint-disable-next-line no-unused-expressions
   support?.files?.forEach(file => {
     if (groupByName[file.name]) {
       groupByName[file.name].push(file)
@@ -106,7 +109,6 @@ const SupportFiles = ({ files = [] }) => {
         columns={columns}
         dataTable={dataTable}
         headerHeight="50"
-        highlightFirstRow
         key="book-component-files"
         noDataMessage="No files available"
         onRowClick={props => {

@@ -31,10 +31,12 @@ const SourceConvertedFiles = ({ files = [] }) => {
       label: 'Source ',
     },
     {
-      cellRenderer: () => ({ cellData }) => <>V{cellData}</>,
-      dataKey: 'versionName',
+      cellRenderer: () => ({ cellData }) => (
+        <>{s(`bookComponent.status.${cellData}`)}</>
+      ),
+      dataKey: 'status',
       disableSort: true,
-      label: 'File Version',
+      label: 'Status',
       width: 350,
     },
     {
@@ -44,16 +46,15 @@ const SourceConvertedFiles = ({ files = [] }) => {
       dataKey: 'convertedFile',
       disableSort: true,
       label: 'Converted ',
+      width: 600,
     },
 
     {
-      cellRenderer: () => ({ cellData }) => (
-        <>{s(`bookComponent.status.${cellData}`)}</>
-      ),
-      dataKey: 'status',
+      cellRenderer: () => ({ cellData }) => <>V{cellData}</>,
+      dataKey: 'versionName',
       disableSort: true,
-      label: 'Status',
-      width: 450,
+      label: 'File Version',
+      width: 350,
     },
     {
       cellRenderer: () => ({ cellData }) => (
@@ -66,10 +67,9 @@ const SourceConvertedFiles = ({ files = [] }) => {
         </>
       ),
       dataKey: 'created',
-      width: 550,
-
       disableSort: true,
       label: 'Uploaded ',
+      width: 1150,
     },
   ]
   return (
@@ -88,6 +88,7 @@ const SourceConvertedFiles = ({ files = [] }) => {
         } else if (props.columnField === 'convertedFile') {
           link = `${config['pubsweet-client'].baseUrl}/downloadFileVersion?id=${rowData.convertedFile.id}&category=converted`
         }
+        // eslint-disable-next-line no-unused-expressions
         link ? (window.location.href = link) : null
       }}
       rowHeight="40"
