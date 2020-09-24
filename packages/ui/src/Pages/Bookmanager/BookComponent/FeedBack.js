@@ -12,9 +12,9 @@ const getBookComponentUsers = teams => {
     usersList.push(
       ...item.members.map(itm => ({
         ...itm,
-        role: teams[0].role,
-        roleId: teams[0].id,
-        roleName: teams[0].name,
+        role: item?.role,
+        roleId: item?.id,
+        roleName: item?.name,
       })),
     )
   })
@@ -50,10 +50,11 @@ const getAllUsers = (book, bookComponent) => {
     (bookEditors && getBookComponentUsers([bookEditors])) || []
   const bookOrgAdminUsers =
     (bookOrgAdmins && getBookComponentUsers([bookOrgAdmins])) || []
-  return _.uniqBy(
-    [...bookComponentUsers, ...bookEditorUsers, ...bookOrgAdminUsers],
-    'id',
-  )
+  return [...bookComponentUsers, ...bookEditorUsers, ...bookOrgAdminUsers]
+  // return _.uniqBy(
+  //   [...bookComponentUsers, ...bookEditorUsers, ...bookOrgAdminUsers],
+  //   'id',
+  // )
 }
 const getAllRoles = (book, bookComponent) => {
   const bookCompRoles =
@@ -91,9 +92,11 @@ export default ({ book, bookComponent, setBookComponentStatus, ...props }) => {
 
   const CHANNEL_ID = bookComponent && bookComponent.channels[0].id
   const { currentUser } = useContext(CurrentUserContext)
+
   const usersList = getAllUsers(book, bookComponent) || []
   const rolesList = getAllRoles(book, bookComponent) || []
   const userObj = { currentUser, usersList, rolesList }
+
   return (
     <ChatBox
       channelId={CHANNEL_ID}
@@ -101,6 +104,10 @@ export default ({ book, bookComponent, setBookComponentStatus, ...props }) => {
       commentSubscription={query.MESSAGES_SUBSCRIPTION}
       newComment={query.NEW_MESSAGE}
       refetchQueries={[query.GET_BOOK_COMPONENT]}
+      reviewStatus={{
+        status: bookComponent.status,
+        reviewsResponse: bookComponent.reviewsResponse || [],
+      }}
       showChatOptions={
         book?.settings?.requireApprovalPreview &&
         bookComponent.status !== 'published'

@@ -1,4 +1,3 @@
-const OrganisationService = require('./organisation/organisationService')
 const OrganisationCreateService = require('./organisation/organisationCreateService')
 const TeamMemberFactory = require('./team/teamMemberFactory')
 const TeamService = require('./team/teamService')
@@ -16,17 +15,20 @@ const BookPart = require('./xmlBaseModel/bookPart')
 const XmlFactory = require('./xmlBaseModel/xmlFactory')
 const ParseMessage = require('./review/parseMessage')
 const ReviewService = require('./review/review')
+const BookComponentStatus = require('./bookComponent/bookComponentStatus')
+const FileVersionStatus = require('./bookComponent/fileVersionStatus')
 
 module.exports = {
   BookComponentService,
+  BookComponentStatus,
   BookCreateService,
   BookPart,
   BookService,
   DivisionService,
   FileService,
+  FileVersionStatus,
   NcbiConnectionFactory,
   OrganisationCreateService,
-  OrganisationService,
   ParseMessage,
   ReviewService,
   SearchService,

@@ -3,7 +3,6 @@ const path = require('path')
 const {
   models: [{ model: Team }],
 } = require('@pubsweet/model-team')
-const { OrganisationService } = require('ncbi-data-services')
 
 const pathToComponent = path.resolve(__dirname, '..', 'organisation')
 const pathToBook = path.resolve(__dirname, '..', '..', 'book')
@@ -144,9 +143,6 @@ describe('Organisation', () => {
         unrelate: true,
       },
     )
-
-    // const organisationService = new OrganisationService({ id })
-    // const users = await organisationService.getUsers()
 
     // members.forEach(mem => {
     //   expect(users.map(u => u.userId)).toContain(mem.user.id)

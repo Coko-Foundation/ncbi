@@ -60,14 +60,11 @@ const Options = css`
 `
 
 const edits = {
-  fontDefault: 'Source Sans Pro',
-  colorText: '#212121',
-  colorPrimary: '#205493',
   borderRadius: '2px',
   buttonBorderColor: '#ffffff',
-  menuItemHeight: '32px',
-  navColor: '#eeeeee',
   colorApprove: '#578000',
+  colorText: '#212121',
+  colorPrimary: '#205493',
   colorGreyLight: '#EEEEEE',
   // colors for statuses
   colorRevise: '#FDB81E',
@@ -76,7 +73,9 @@ const edits = {
   colorWarning: '#FDB81E',
   colorArchive: '#BEBEBE',
   // -end- colors for statuses
-
+  fontDefault: 'Source Sans Pro',
+  menuItemHeight: '32px',
+  navColor: '#eeeeee',
   cssOverrides: {
     ui: {
       IconButton,

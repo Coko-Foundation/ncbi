@@ -79,7 +79,6 @@ const Preview = ({ book, values }) => {
   }, [values?.fileVersions])
 
   if (!previewLink) return null
-
   return (
     <>
       <iframe
@@ -149,7 +148,7 @@ const Preview = ({ book, values }) => {
           />,
         ]}
         position="fixed"
-        pushRightAfter={3}
+        pushRightAfter={2}
       />
     </>
   )

@@ -1,3 +1,4 @@
+/* eslint-disable no-unused-expressions */
 /* eslint-disable react/prop-types */
 import React, { useState, useEffect } from 'react'
 import { map } from 'lodash'
@@ -59,16 +60,18 @@ const ImageFiles = ({ files = [] }) => {
       label: 'Filename ',
     },
     {
-      cellRenderer: () => ({ cellData }) => <>V{cellData}</>,
-      dataKey: 'versionName',
-      disableSort: true,
-      label: 'File Version',
-    },
-    {
       cellRenderer: () => ({ cellData }) => cellData.replace('image/', ''),
       dataKey: 'mimeType',
       disableSort: true,
       label: 'Type',
+      width: 250,
+    },
+    {
+      cellRenderer: () => ({ cellData }) => <>V{cellData}</>,
+      dataKey: 'versionName',
+      disableSort: true,
+      label: 'File Version',
+      width: 280,
     },
     {
       cellRenderer: () => ({ cellData }) => (
@@ -84,6 +87,7 @@ const ImageFiles = ({ files = [] }) => {
       dataKey: 'created',
       disableSort: true,
       label: 'Uploaded ',
+      width: 900,
     },
   ]
 
@@ -111,7 +115,6 @@ const ImageFiles = ({ files = [] }) => {
         columns={columns}
         dataTable={dataTable}
         headerHeight="50"
-        highlightFirstRow
         key="book-component-files"
         noDataMessage="No files available"
         onRowClick={props => {

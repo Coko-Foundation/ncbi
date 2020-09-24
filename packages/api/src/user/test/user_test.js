@@ -3,7 +3,6 @@ const omit = require('lodash/omit')
 const { model: User } = require('@pubsweet/model-user')
 const { startServer } = require('pubsweet-server')
 const supertest = require('supertest')
-// const { OrganisationService } = require('ncbi-data-services')
 
 const authentication = require('pubsweet-server/src/authentication')
 const dbCleaner = require('../../helpers/db_cleaner')
@@ -169,13 +168,6 @@ describe.skip('Users queries for NCBI', () => {
       },
       username: 'updatedUsername',
     })
-
-    // const service = await OrganisationService.getWithTeamsAndUsers({
-    //   id: organisation.id,
-    // })
-    // const userTeam = service.teams.find(team => team.role === 'user')
-
-    // // console.log(updatedUser, userTeam)
 
     expect(body).toMatchObject({
       data: {

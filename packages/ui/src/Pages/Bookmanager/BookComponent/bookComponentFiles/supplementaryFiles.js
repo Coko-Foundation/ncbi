@@ -39,11 +39,6 @@ const Actions = styled.div`
   width: 100%;
   justify-content: flex-end;
 `
-const Center = styled.div`
-  display: flex;
-  width: 100%;
-  justify-content: center;
-`
 
 const StyledButton = styled(Button)`
   text-transform: none;
@@ -71,6 +66,9 @@ const RightButton = styled(Button)`
   &:focus {
     background: transparent;
   }
+`
+const RenameButton = styled(RightButton)`
+  margin-right: 30px;
 `
 
 const ColumnRenameTitle = ({
@@ -115,14 +113,14 @@ const ColumnRenameTitle = ({
           >
             {newName}
           </StyledButton>
-          <RightButton
+          <RenameButton
             disabled={!!bookComponent.publishedDate}
             onClick={e => openRename(true)}
             primary
             size="small"
           >
             Rename
-          </RightButton>
+          </RenameButton>
         </>
       )}
     </>
@@ -273,14 +271,14 @@ const SupplementaryFiles = ({ files = [], bookComponent }) => {
       dataKey: 'name',
       disableSort: true,
       label: 'Filename ',
-      width: 900,
     },
+
     {
-      cellRenderer: () => ({ cellData }) => <Center>V{cellData}</Center>,
+      cellRenderer: () => ({ cellData }) => <>V{cellData}</>,
       dataKey: 'versionName',
       disableSort: true,
       label: 'File Version',
-      width: 200,
+      width: 250,
     },
     {
       cellRenderer: () => ({ cellData }) => (
@@ -296,7 +294,7 @@ const SupplementaryFiles = ({ files = [], bookComponent }) => {
       dataKey: 'created',
       disableSort: true,
       label: 'Uploaded ',
-      width: 450,
+      width: 400,
     },
     {
       cellRenderer: () => ({ cellData, rowData }) => (
@@ -312,7 +310,7 @@ const SupplementaryFiles = ({ files = [], bookComponent }) => {
       ),
       dataKey: 'bcfId',
       disableSort: true,
-      width: 600,
+      width: 400,
     },
   ]
 
@@ -420,7 +418,6 @@ const SupplementaryFiles = ({ files = [], bookComponent }) => {
           columns={columns}
           dataTable={dataTable}
           headerHeight="50"
-          highlightFirstRow
           key="book-component-files"
           noDataMessage="No files available"
           rowHeight="45"
