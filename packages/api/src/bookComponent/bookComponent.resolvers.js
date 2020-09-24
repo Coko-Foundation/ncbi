@@ -363,7 +363,15 @@ const uploadConvertFiles = async (_, { files, id: bookId }, context) => {
     }),
   )
 
-  return await Book.query().findOne({ id: bookId })
+  const book = await (await Book.query().findOne({ id: bookId })).getDivisions()
+
+  let bookComponentsDiv = flatten(
+    book.divisions.map(division => division.bookComponents),
+  )
+
+  bookComponentsDiv = bookComponentsDiv.slice(0, 50)
+
+  return Object.assign({}, book, { bookComponents: bookComponentsDiv })
 }
 
 const updateBookComponent = async (_, { id, input }, ctx) => {
