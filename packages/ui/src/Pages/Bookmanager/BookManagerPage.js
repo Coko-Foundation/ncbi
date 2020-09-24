@@ -8,7 +8,7 @@
 import React, { useEffect, useState } from 'react'
 import styled from 'styled-components'
 import { useQuery, useMutation, useApolloClient } from '@apollo/react-hooks'
-import { Accordion, Checkbox, TextField, Button } from '@pubsweet/ui'
+import { Accordion, TextField, Button } from '@pubsweet/ui'
 import { th } from '@pubsweet/ui-toolkit'
 import { cloneDeep } from 'lodash'
 import DivisionContainer from './Book/DivisionContainer'
@@ -42,37 +42,6 @@ const Root = styled.div`
   margin-right: 20px;
 `
 
-const Column = styled.div`
-  flex: 0 0 ${props => props.width || '100px'};
-  display: flex;
-  justify-content: center;
-  flex-direction: column;
-  text-align: left;
-  padding: 0 0.5em;
-  margin: 0px;
-`
-
-const ColumnTitle = styled.div`
-  flex: 1 1;
-  display: flex;
-  justify-content: center;
-  flex-direction: column;
-  text-align: left;
-  padding: 0 0.5em;
-  margin: 0px;
-`
-
-const Row = styled.div`
-  display: flex;
-  flex-direction: row;
-  flex-wrap: wrap;
-  width: 100%;
-  > .header {
-    align-content: left;
-    font-weight: 900;
-  }
-  height: ${props => props.height || '40px'};
-`
 const HeaderAccorddion = styled.div`
   position: absolute;
   display: flex;
@@ -155,8 +124,10 @@ const BookManagerPage = ({
       setSelectedRows([...updatedSelection])
     }
   }, [JSON.stringify(data)])
+  // eslint-disable-next-line no-unused-vars
   const checker = (arr, target) => target.every(v => arr.includes(v))
   if (loading) return null
+
   return (
     <>
       <NavBar
@@ -194,49 +165,10 @@ const BookManagerPage = ({
             ) : (
               ''
             )}
-            <Row height="40px">
-              <Column width="15px">
-                <Checkbox
-                  checked={
-                    checker(selectedRows, section.bookComponents) &&
-                    selectedRows.length &&
-                    section.bookComponents.length
-                  }
-                  name="checkbox"
-                  onChange={event => {
-                    if (event.target.checked) {
-                      setSelectedRows(
-                        section.bookComponents.concat(selectedRows),
-                      )
-                    } else {
-                      const removeIndex = []
-                      section.bookComponents.forEach(bc => {
-                        selectedRows.forEach((selectedBc, index) => {
-                          if (bc.id === selectedBc.id) {
-                            removeIndex.push(selectedBc.id)
-                          }
-                        })
-                      })
-
-                      const updatedSelectedRows = selectedRows.filter(
-                        sel => !removeIndex.includes(sel.id),
-                      )
-
-                      setSelectedRows([...updatedSelectedRows])
-                    }
-                  }}
-                />
-              </Column>
-              <ColumnTitle className="header">TITLE</ColumnTitle>
-              <Column className="header">VERSION</Column>
-
-              <Column className="header">STATUS </Column>
-              <Column className="header" width="200px">
-                LAST UPDATED
-              </Column>
-            </Row>
             <DivisionContainer
-              bookComponents={section.bookComponents}
+              bookComponents={data.getBook.bookComponents.filter(
+                item => item.divisionId === section.id,
+              )}
               disableDnd={
                 data.getBook.settings?.toc?.order_chapters_by === 'manual'
               }

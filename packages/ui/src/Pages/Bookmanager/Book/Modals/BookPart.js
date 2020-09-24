@@ -5,6 +5,7 @@
 import React, { useState, useRef } from 'react'
 import { useMutation } from '@apollo/react-hooks'
 import styled from 'styled-components'
+import cloneDeep from 'lodash/cloneDeep'
 import Modal from 'react-modal'
 import { Button } from '@pubsweet/ui'
 import { th, darken } from '@pubsweet/ui-toolkit'
@@ -84,7 +85,35 @@ export default ({ book }) => {
                   // )
                   if (formData) {
                     addPart({
-                      // update: (store, { data: { updateBook } }) => {},
+                      update: (store, { data: { addBookComponent } }) => {
+                        // Read the data from our cache for this query.
+                        const data = cloneDeep(
+                          store.readQuery({
+                            query: query.GET_BOOK_USERS,
+                            variables: {
+                              id: book.id,
+                              input: {
+                                skip: 0,
+                                sort: { direction: 'asc', field: ['username'] },
+                                take: 10,
+                              },
+                            },
+                          }),
+                        )
+                        data.getBook.divisions = addBookComponent.divisions
+                        store.writeQuery({
+                          data,
+                          query: query.GET_BOOK_USERS,
+                          variables: {
+                            id: book.id,
+                            input: {
+                              skip: 0,
+                              sort: { direction: 'asc', field: ['username'] },
+                              take: 10,
+                            },
+                          },
+                        })
+                      },
                       variables: { id: book.id, input: formData },
                     })
                     setIsOpen(false)

@@ -1,44 +1,65 @@
-/* eslint-disable react/no-find-dom-node */
-/* eslint-disable no-plusplus */
-/* eslint-disable no-debugger */
 /* eslint-disable no-param-reassign */
+/* eslint-disable react/no-find-dom-node */
 /* eslint-disable react/prop-types */
 import React, { Component } from 'react'
 import { findDOMNode } from 'react-dom'
 import styled from 'styled-components'
 import moment from 'moment'
-import { Checkbox } from '@pubsweet/ui'
+import { Checkbox, Icon } from '@pubsweet/ui'
+import { th } from '@pubsweet/ui-toolkit'
 import { DragSource, DropTarget } from 'react-dnd'
 import { cloneDeep } from 'lodash'
 import flow from 'lodash/flow'
 import ConstantsContext from '../../../../../client/app/constantsContext'
+import { Status } from '../../../components'
 
 const BookComponentStyled = styled.div`
-  background-color: white;
-  cursor: move;
+  background-color: ${props =>
+    props.checked ? th('colorGreyLight') : 'white'};
   display: flex;
-  height: 50px;
-  border-bottom: 1px solid #eee;
+  min-height: 50px;
+  border-bottom: 1px solid ${th('colorGreyLight')};
   opacity: ${props => props.opacity};
-
+  flex-direction: column;
+  justify-content: space-between;
   :hover {
     cursor: pointer;
-    background: rgba(244, 244, 244, 0.71);
   }
+`
+const Row = styled.div`
+  display: flex;
+  text-align: left;
+  margin-left: ${props => (props.secondData ? '80px' : '0')};
+  margin-bottom: ${props => (props.secondData ? '8px' : '0')};
+`
+const Flex = styled.div`
+  display: flex;
 `
 
 const Column = styled.div`
-  flex: 0 0 ${props => props.width || '100px'};
-  display: flex;
-  justify-content: center;
-  flex-direction: column;
-  text-align: left;
-  padding: 0 0.5em;
+  flex-grow: ${props => props.flexgrow};
+  flex-basis: 0;
   margin: 0px;
+  align-self: center;
+  display: flex;
+  justify-content: flex-start;
 `
 
 const CenterSpan = styled.span`
-  margin: auto;
+  margin: 0 8px;
+`
+const Version = styled.span`
+  margin-right: ${th('gridUnit')};
+  padding: calc(${th('gridUnit')} / 2);
+  background: ${th('colorGreyLight')};
+  border-radius: ${th('borderRadius')};
+  font-size: ${th('fontSizeBaseSmall')};
+`
+const Label = styled.span`
+  font-size: ${th('fontSizeBaseSmall')};
+  span {
+    font-weight: 600;
+  }
 `
 
 const ColumnTitle = styled.div`
@@ -83,55 +104,77 @@ class BookComponentRow extends Component {
     return connectDragSource(
       connectDropTarget(
         <div style={{ opacity }}>
-          <BookComponentStyled>
-            <Column width="25px">
-              <CenterSpan>
-                <Checkbox
-                  checked={
-                    this.props.selectedRows.length &&
-                    this.props.selectedRows.find(x => x.id === row.id)
-                  }
-                  name="checkbox"
-                  onChange={event => {
-                    if (event.target.checked) {
-                      this.check(row)
-                    } else {
-                      this.unCheck(row)
+          <BookComponentStyled
+            checked={
+              this.props.selectedRows.length &&
+              this.props.selectedRows.find(x => x.id === row.id)
+            }
+          >
+            <Row>
+              <Flex>
+                <Icon> move</Icon>
+                <CenterSpan>
+                  <Checkbox
+                    checked={
+                      this.props.selectedRows.length &&
+                      this.props.selectedRows.find(x => x.id === row.id)
                     }
-                  }}
-                />
-              </CenterSpan>
-            </Column>
-            <ColumnTitle
-              onClick={() => onRowClick(row)}
-              data-test-id="chapter-title"
-            >
-              {(row.title || '').replace(/<[^>]+>/g, '')}
-            </ColumnTitle>
-            <Column onClick={() => onRowClick(row)}>
-              <CenterSpan>{row.versionName}</CenterSpan>
-            </Column>
-            <Column onClick={() => onRowClick(row)} width="150px">
-              <CenterSpan>
-                {row.publishedDate
-                  ? moment
-                      .utc(row.publishedDate)
-                      .utcOffset(moment().utcOffset())
-                      .format('L LT')
-                  : '-'}
-              </CenterSpan>
-            </Column>
-            <Column onClick={() => onRowClick(row)}>
-              <CenterSpan>
-                {this.context.s(`bookComponent.status.${row.status}`)}
-              </CenterSpan>
-            </Column>
-            <Column width="200px">
-              {moment
-                .utc(row.updated)
-                .utcOffset(moment().utcOffset())
-                .format('L LT')}
-            </Column>
+                    name="checkbox"
+                    onChange={event => {
+                      if (event.target.checked) {
+                        this.check(row)
+                      } else {
+                        this.unCheck(row)
+                      }
+                    }}
+                  />
+                </CenterSpan>
+              </Flex>
+              <ColumnTitle
+                data-test-id="chapter-title"
+                onClick={() => onRowClick(row)}
+              >
+                {(row.title || '').replace(/<[^>]+>/g, '')}
+              </ColumnTitle>
+            </Row>
+            <Row secondData>
+              <Column flexgrow={0}>
+                <Version>
+                  V{row.versionName}.{row.fileVersions.length + 1}
+                </Version>{' '}
+              </Column>
+              <Column flexgrow={1}>
+                <Status status={row.status} />{' '}
+              </Column>
+              <Column flexgrow={1}>
+                <Label>
+                  <span> Last Updated: </span>
+                  {moment
+                    .utc(row.updated)
+                    .utcOffset(moment().utcOffset())
+                    .format('L LT')}
+                </Label>
+              </Column>{' '}
+              <Column flexgrow={1} onClick={() => onRowClick(row)}>
+                <CenterSpan>
+                  <Label>
+                    <span>Last Published:</span>
+                    {row.publishedDate
+                      ? moment
+                          .utc(row.publishedDate)
+                          .utcOffset(moment().utcOffset())
+                          .format('L LT')
+                      : '-'}
+                  </Label>
+                </CenterSpan>
+              </Column>
+              <Column flexgrow={2}>
+                <Label>
+                  <span> File Name: </span>
+                  {'test.doc '}
+                </Label>
+              </Column>
+            </Row>
           </BookComponentStyled>
         </div>,
       ),
