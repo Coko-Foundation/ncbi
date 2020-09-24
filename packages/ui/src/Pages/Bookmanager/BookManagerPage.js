@@ -143,7 +143,7 @@ const BookManagerPage = ({
 
       const updatedSelection = selectedRows.map(sel => {
         data.getBook.divisions.forEach(div => {
-          div.bookComponents.forEach(bc => {
+          ;(div.bookComponents || []).forEach(bc => {
             if (sel.id === bc.id) {
               sel = bc
             }
@@ -162,7 +162,7 @@ const BookManagerPage = ({
 
   _.forEach(bcFullList, item => {
     _.forEach(bcFullList, i => {
-      if (i.bookComponents.findIndex(el => el === item.id) > -1) {
+      if ((i.bookComponents || []).findIndex(el => el === item.id) > -1) {
         item.parentid = i.id
         return false
       }

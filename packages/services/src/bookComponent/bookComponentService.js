@@ -67,6 +67,7 @@ class BookComponentService {
           'componentType',
           'parentId',
           'bookComponentVersionId',
+          'bookComponents',
           'versionName',
         ]),
       ),
