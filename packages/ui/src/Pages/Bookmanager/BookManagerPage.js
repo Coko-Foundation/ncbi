@@ -59,6 +59,7 @@ const arrayMove = (arr, oldIndex, newIndex) => {
   arr.splice(newIndex, 0, arr.splice(oldIndex, 1)[0])
   return arr // for testing
 }
+
 const unflatten = arr => {
   const tree = []
   const mappedArr = {}
@@ -98,6 +99,7 @@ const BookManagerPage = ({
 }) => {
   const client = useApolloClient()
   const [selectedRows, setSelectedRows] = useState([])
+  const [collapseAll, setcollapseAll] = useState(false)
   const { data, loading } = useQuery(query.GET_BOOK_USERS, {
     variables: {
       id: bookId,
@@ -143,7 +145,7 @@ const BookManagerPage = ({
 
       const updatedSelection = selectedRows.map(sel => {
         data.getBook.divisions.forEach(div => {
-          ;(div.bookComponents || []).forEach(bc => {
+          div.bookComponents.forEach(bc => {
             if (sel.id === bc.id) {
               sel = bc
             }
@@ -162,15 +164,15 @@ const BookManagerPage = ({
 
   _.forEach(bcFullList, item => {
     _.forEach(bcFullList, i => {
-      if ((i.bookComponents || []).findIndex(el => el === item.id) > -1) {
+      if (i.bookComponents.findIndex(el => el === item.id) > -1) {
         item.parentid = i.id
         return false
       }
       return true
     })
   })
-  const treeListBookComponents = unflatten(bcFullList)
-  console.log('--', treeListBookComponents)
+  // const f = unflatten(bcFullList)
+  // console.log('--', bcFullList)
 
   return (
     <>
@@ -201,9 +203,13 @@ const BookManagerPage = ({
             data?.getBook?.settings.group_chapters_in_parts ? (
               <HeaderAccorddion>
                 <BookPart book={data.getBook} />
-
-                <Button color={th('colorPrimaryDarker')} outline size="small">
-                  Collapse all
+                <Button
+                  color={th('colorPrimaryDarker')}
+                  onClick={() => setcollapseAll(!collapseAll)}
+                  outline
+                  size="small"
+                >
+                  {collapseAll ? 'Expand' : 'Collapse all'}
                 </Button>
               </HeaderAccorddion>
             ) : (
@@ -216,6 +222,7 @@ const BookManagerPage = ({
                   item => item.divisionId === section.id,
                 ),
               )}
+              collapseAll={collapseAll}
               disableDnd={
                 data.getBook.settings?.toc?.order_chapters_by === 'manual'
               }
@@ -234,6 +241,9 @@ const BookManagerPage = ({
                     },
                   }),
                 )
+                const divisionIndex = dataUpdate.getBook.divisions.findIndex(
+                  item => item.id === section.id,
+                )
 
                 dataUpdate.getBook.divisions = cloneDeep(
                   dataUpdate.getBook.divisions,
@@ -248,6 +258,22 @@ const BookManagerPage = ({
                   return div
                 })
 
+                const sorting =
+                  dataUpdate.getBook.divisions[divisionIndex].bookComponents
+                const result = []
+
+                sorting.forEach(key => {
+                  let found = false
+                  dataUpdate.getBook.bookComponents.filter(item => {
+                    if (!found && item.id === key) {
+                      result.push(item)
+                      found = true
+                      return false
+                    }
+                    return true
+                  })
+                })
+                dataUpdate.getBook.bookComponents = result
                 client.writeQuery({
                   data: dataUpdate,
                   query: query.GET_BOOK_USERS,
@@ -266,6 +292,7 @@ const BookManagerPage = ({
                 history.push(bookComponentUrl)
               }}
               pushCard={(bookComponent, index, sectionId) => {
+                console.log('pushCard--', index, sectionId)
                 const dataUpdate = cloneDeep(
                   client.readQuery({
                     query: query.GET_BOOK_USERS,
@@ -281,7 +308,7 @@ const BookManagerPage = ({
                 )
 
                 const foundDivision = section
-
+                console.log('foundDivision--', foundDivision)
                 const previousDivision = data.getBook.divisions.find(
                   div => div.id === bookComponent.listId,
                 )
@@ -322,7 +349,7 @@ const BookManagerPage = ({
                   }
                   return div
                 })
-
+                console.log('dataUpdate', dataUpdate)
                 client.writeQuery({
                   data: dataUpdate,
                   query: query.GET_BOOK_USERS,

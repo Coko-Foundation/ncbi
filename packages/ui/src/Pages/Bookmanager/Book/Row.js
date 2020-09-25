@@ -67,6 +67,7 @@ const ColumnTitle = styled.div`
   text-align: left;
   padding: 0 0.5em;
   margin: 0px;
+  font-weight: ${props => (props.type === 'part' ? 700 : 400)};
 `
 
 const RowElement = ({
@@ -77,6 +78,9 @@ const RowElement = ({
   onRowClick,
   opacity,
   marginChildren,
+  children,
+  collapsed,
+  setCollapsed,
 }) => (
   <div style={{ opacity }}>
     <BookComponentStyled
@@ -85,69 +89,80 @@ const RowElement = ({
     >
       <Row>
         <Flex>
-          <Icon> move</Icon>
+          {row.componentType === 'part' && (
+            <Icon color={th('colorText')} onClick={() => setCollapsed()}>
+              {collapsed ? 'chevron-right' : 'chevron-down'}
+            </Icon>
+          )}
+          <Icon color={th('colorText')}> move</Icon>
           <CenterSpan>
-            <Checkbox
-              checked={
-                selectedRows.length && selectedRows.find(x => x.id === row.id)
-              }
-              name="checkbox"
-              onChange={event => {
-                if (event.target.checked) {
-                  check(row)
-                } else {
-                  unCheck(row)
+            {row.componentType !== 'part' && (
+              <Checkbox
+                checked={
+                  selectedRows.length && selectedRows.find(x => x.id === row.id)
                 }
-              }}
-            />
+                name="checkbox"
+                onChange={event => {
+                  if (event.target.checked) {
+                    check(row)
+                  } else {
+                    unCheck(row)
+                  }
+                }}
+              />
+            )}
           </CenterSpan>
         </Flex>
         <ColumnTitle
           data-test-id="chapter-title"
           onClick={() => onRowClick(row)}
+          type={row.componentType}
         >
           {(row.title || '').replace(/<[^>]+>/g, '')}
         </ColumnTitle>
       </Row>
-      <Row secondData>
-        <Column flexgrow={0}>
-          <Version>
-            V{row.versionName}.{row.fileVersions.length + 1}
-          </Version>{' '}
-        </Column>
-        <Column flexgrow={1}>
-          <Status status={row.status} />{' '}
-        </Column>
-        <Column flexgrow={1}>
-          <Label>
-            <span> Last Updated: </span>
-            {moment
-              .utc(row.updated)
-              .utcOffset(moment().utcOffset())
-              .format('L LT')}
-          </Label>
-        </Column>{' '}
-        <Column flexgrow={1} onClick={() => onRowClick(row)}>
-          <CenterSpan>
+      {row.componentType !== 'part' && (
+        <Row secondData>
+          <Column flexgrow={0}>
+            <Version>
+              V{row.versionName}.{row.fileVersions.length + 1}
+            </Version>{' '}
+          </Column>
+          <Column flexgrow={1}>
+            <Status status={row.status} />{' '}
+          </Column>
+          <Column flexgrow={1}>
             <Label>
-              <span>Last Published:</span>
-              {row.publishedDate
-                ? moment
-                    .utc(row.publishedDate)
-                    .utcOffset(moment().utcOffset())
-                    .format('L LT')
-                : '-'}
+              <span> Last Updated: </span>
+              {moment
+                .utc(row.updated)
+                .utcOffset(moment().utcOffset())
+                .format('L LT')}
             </Label>
-          </CenterSpan>
-        </Column>
-        <Column flexgrow={2}>
-          <Label>
-            <span> File Name: </span>
-            {'test.doc '}
-          </Label>
-        </Column>
-      </Row>
+          </Column>{' '}
+          <Column flexgrow={1} onClick={() => onRowClick(row)}>
+            <CenterSpan>
+              <Label>
+                <span>Last Published:</span>
+                {row.publishedDate
+                  ? moment
+                      .utc(row.publishedDate)
+                      .utcOffset(moment().utcOffset())
+                      .format('L LT')
+                  : '-'}
+              </Label>
+            </CenterSpan>
+          </Column>
+          <Column flexgrow={2}>
+            <Label>
+              <span> File Name: </span>
+              {'test.doc '}
+            </Label>
+          </Column>
+        </Row>
+      )}
     </BookComponentStyled>
+    {!collapsed ? children : null}
   </div>
 )
 

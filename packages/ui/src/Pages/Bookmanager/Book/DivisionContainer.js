@@ -12,6 +12,11 @@ const Line = styled.hr`
   border: 1px solid #0b65cb;
 `
 class Container extends Component {
+  // eslint-disable-next-line no-useless-constructor
+  constructor(props) {
+    super(props)
+    // this.state = { collapsed: false }
+  }
   pushCard(bookComponent, index) {
     this.state.bookComponents.splice(index, 0, bookComponent.row)
 
@@ -37,7 +42,7 @@ class Container extends Component {
   moveCard(dragIndex, hoverIndex) {
     const { bookComponents } = this.state
     const dragCard = bookComponents[dragIndex]
-
+    console.log('dragCard', dragCard)
     this.setState(
       update(this.state, {
         bookComponents: {
@@ -52,11 +57,10 @@ class Container extends Component {
 
   render() {
     // const { bookComponents } = this.state
-    const { connectDropTarget, bookComponents } = this.props
+    const { connectDropTarget, bookComponents, collapseAll } = this.props
     let style = {
       minHeight: '80px',
     }
-
     if (this.props.isOver) {
       style = Object.assign(style, {
         // backgroundColor: '#0B65CB',
@@ -68,6 +72,7 @@ class Container extends Component {
 
     return connectDropTarget(
       <div data-test-id={this.props.testId} style={{ ...style }}>
+        {console.log(bookComponents)}
         {bookComponents.map((bookComponent, i) =>
           // console.log(bookComponents, this.props.id)
           // debugger
@@ -76,8 +81,9 @@ class Container extends Component {
               <BookComponentRow
                 canDrag={this.props.disableDnd}
                 changeSection={this.props.pushCard}
+                collapseAll={collapseAll}
                 index={i}
-                key={bookComponent.id}
+                // key={bookComponent.id}
                 listId={this.props.id}
                 moveCard={this.props.moveCard}
                 onRowClick={this.props.onRowClick}

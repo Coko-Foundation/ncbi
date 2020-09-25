@@ -1,3 +1,7 @@
+/* eslint-disable no-restricted-syntax */
+/* eslint-disable no-labels */
+/* eslint-disable no-unused-labels */
+/* eslint-disable no-unused-expressions */
 /* eslint-disable no-param-reassign */
 /* eslint-disable react/no-find-dom-node */
 /* eslint-disable react/prop-types */
@@ -13,8 +17,19 @@ class BookComponentRow extends Component {
   // eslint-disable-next-line no-useless-constructor
   constructor(props) {
     super(props)
+    this.state = { collapsed: false }
   }
   static contextType = ConstantsContext
+
+  componentDidUpdate(prevProps) {
+    // Typical usage (don't forget to compare props):
+    if (this.props.collapseAll !== prevProps.collapseAll) {
+      // eslint-disable-next-line react/no-did-update-set-state
+      this.setState(state => ({
+        collapsed: this.props.collapseAll,
+      }))
+    }
+  }
 
   check = selectedItem => {
     this.props.setSelectedRows([...this.props.selectedRows, selectedItem])
@@ -36,47 +51,59 @@ class BookComponentRow extends Component {
       connectDropTarget,
       onRowClick,
     } = this.props
-    const opacity = isDragging ? 0 : 1
-    console.log(opacity, row)
+
+    const opacity = isDragging ? 1 : 1
+    const borderTop = isDragging ? '2px solid green' : ''
+    const setCollapsed = () => {
+      this.setState(state => ({
+        collapsed: !state.collapsed,
+      }))
+    }
+
     return connectDragSource(
       connectDropTarget(
-        <div>
+        <div style={{ opacity, borderTop }}>
           <Row
             check={this.check}
+            collapsed={this.state.collapsed}
+            key={row.id}
             onRowClick={onRowClick}
             opacity={opacity}
             row={row}
             selectedRows={this.props.selectedRows}
+            setCollapsed={setCollapsed}
             unCheck={this.unCheck}
-          />
-          {row.children &&
-            _.map(row.children, rowL1 => (
-              <>
-                <Row
-                  check={this.check}
-                  marginChildren="30px"
-                  onRowClick={onRowClick}
-                  opacity={opacity}
-                  row={rowL1}
-                  selectedRows={this.props.selectedRows}
-                  unCheck={this.unCheck}
-                />
-                {rowL1.children &&
-                  _.map(row.children, rowL2 => (
-                    <>
-                      <Row
-                        check={this.check}
-                        marginChildren="60px"
-                        onRowClick={onRowClick}
-                        opacity={opacity}
-                        row={rowL2}
-                        selectedRows={this.props.selectedRows}
-                        unCheck={this.unCheck}
-                      />
-                    </>
-                  ))}
-              </>
-            ))}
+          >
+            {row.children &&
+              _.map(row.children, rowL1 => (
+                <>
+                  <Row
+                    check={this.check}
+                    marginChildren="30px"
+                    onRowClick={onRowClick}
+                    opacity={opacity}
+                    row={rowL1}
+                    selectedRows={this.props.selectedRows}
+                    unCheck={this.unCheck}
+                  >
+                    {rowL1.children &&
+                      _.map(row.children, rowL2 => (
+                        <>
+                          <Row
+                            check={this.check}
+                            marginChildren="60px"
+                            onRowClick={onRowClick}
+                            opacity={opacity}
+                            row={rowL2}
+                            selectedRows={this.props.selectedRows}
+                            unCheck={this.unCheck}
+                          />
+                        </>
+                      ))}
+                  </Row>
+                </>
+              ))}
+          </Row>
         </div>,
       ),
     )
@@ -85,6 +112,7 @@ class BookComponentRow extends Component {
 
 const cardSource = {
   beginDrag(props) {
+    console.log(props.index)
     return {
       index: props.index,
       listId: props.listId,
@@ -111,7 +139,7 @@ const cardTarget = {
     const dragIndex = monitor.getItem().index
     const hoverIndex = props.index
     const sourceListId = monitor.getItem().listId
-
+    console.log(dragIndex, hoverIndex)
     // Don't replace items with themselves
     if (dragIndex === hoverIndex && sourceListId === props.listId) {
       return
