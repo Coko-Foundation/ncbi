@@ -184,6 +184,7 @@ const GET_BOOK_USERS = gql`
         bookComponents
         bookComponentVersionId
         title
+        componentType
         updated
         created
         publishedDate
@@ -194,7 +195,7 @@ const GET_BOOK_USERS = gql`
         fileVersions {
           ${bookComponentVersion}
         }
-        
+    
         metadata {
           author {
             ${editorAuthor}
