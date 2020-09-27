@@ -161,6 +161,7 @@ const BookManagerPage = ({
   const checker = (arr, target) => target.every(v => arr.includes(v))
   if (loading) return null
   const bcFullList = [...data?.getBook.bookComponents]
+  const bcFullList1 = [...data?.getBook.bookComponents]
 
   return (
     <>

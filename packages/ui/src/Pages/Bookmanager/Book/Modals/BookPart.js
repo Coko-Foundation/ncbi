@@ -5,11 +5,10 @@
 import React, { useState, useRef } from 'react'
 import { useMutation } from '@apollo/react-hooks'
 import styled from 'styled-components'
-// import cloneDeep from 'lodash/cloneDeep'
+import cloneDeep from 'lodash/cloneDeep'
 import Modal from 'react-modal'
 import { Button } from '@pubsweet/ui'
 import { th, darken } from '@pubsweet/ui-toolkit'
-// import { omit } from 'lodash'
 import {
   Modal as CreateModal,
   ModalBody,
@@ -85,36 +84,38 @@ export default ({ book }) => {
                   // )
                   if (formData) {
                     addPart({
-                      refetchQueries: [query.GET_BOOK_USERS],
-                      // update: (store, { data: { addBookComponent } }) => {
-                      //   // Read the data from our cache for this query.
-                      //   const data = cloneDeep(
-                      //     store.readQuery({
-                      //       query: query.GET_BOOK_USERS,
-                      //       variables: {
-                      //         id: book.id,
-                      //         input: {
-                      //           skip: 0,
-                      //           sort: { direction: 'asc', field: ['username'] },
-                      //           take: 10,
-                      //         },
-                      //       },
-                      //     }),
-                      //   )
-                      //   data.getBook.divisions = addBookComponent.divisions
-                      //   store.writeQuery({
-                      //     data,
-                      //     query: query.GET_BOOK_USERS,
-                      //     variables: {
-                      //       id: book.id,
-                      //       input: {
-                      //         skip: 0,
-                      //         sort: { direction: 'asc', field: ['username'] },
-                      //         take: 10,
-                      //       },
-                      //     },
-                      //   })
-                      // },
+                      update: (store, { data: { addBookComponent } }) => {
+                        // eslint-disable-next-line no-param-reassign
+                        addBookComponent.bookComponents = []
+                        // Read the data from our cache for this query.
+                        const data = cloneDeep(
+                          store.readQuery({
+                            query: query.GET_BOOK_USERS,
+                            variables: {
+                              id: book.id,
+                              input: {
+                                skip: 0,
+                                sort: { direction: 'asc', field: ['username'] },
+                                take: 10,
+                              },
+                            },
+                          }),
+                        )
+                        data.getBook.parts.push(addBookComponent)
+                        data.getBook.bookComponents.push(addBookComponent)
+                        store.writeQuery({
+                          data,
+                          query: query.GET_BOOK_USERS,
+                          variables: {
+                            id: book.id,
+                            input: {
+                              skip: 0,
+                              sort: { direction: 'asc', field: ['username'] },
+                              take: 10,
+                            },
+                          },
+                        })
+                      },
                       variables: { id: book.id, input: formData },
                     })
                     setIsOpen(false)

@@ -82,7 +82,11 @@ const RowElement = ({
   collapsed,
   setCollapsed,
 }) => (
-  <div style={{ opacity }}>
+  <div
+    style={{
+      opacity,
+    }}
+  >
     <BookComponentStyled
       checked={selectedRows.length && selectedRows.find(x => x.id === row.id)}
       marginChildren={marginChildren}

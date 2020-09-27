@@ -32,6 +32,7 @@ class BookComponentRow extends Component {
   }
 
   check = selectedItem => {
+    console.log('selectedItem--', selectedItem)
     this.props.setSelectedRows([...this.props.selectedRows, selectedItem])
   }
   unCheck = selectedItem => {
@@ -53,7 +54,7 @@ class BookComponentRow extends Component {
     } = this.props
 
     const opacity = isDragging ? 1 : 1
-    const borderTop = isDragging ? '2px solid green' : ''
+
     const setCollapsed = () => {
       this.setState(state => ({
         collapsed: !state.collapsed,
@@ -62,7 +63,7 @@ class BookComponentRow extends Component {
 
     return connectDragSource(
       connectDropTarget(
-        <div style={{ opacity, borderTop }}>
+        <div style={{ opacity }}>
           <Row
             check={this.check}
             collapsed={this.state.collapsed}
@@ -112,7 +113,6 @@ class BookComponentRow extends Component {
 
 const cardSource = {
   beginDrag(props) {
-    console.log(props.index)
     return {
       index: props.index,
       listId: props.listId,
@@ -120,6 +120,7 @@ const cardSource = {
     }
   },
   canDrag(props, monitor) {
+    console.log(monitor)
     return props.canDrag
   },
 
