@@ -581,148 +581,67 @@ const NEW_PART = gql`
   mutation addBookComponent($id: ID!, $input: BookPart) {
     addBookComponent(id: $id, input: $input) {
       id
-      title
-      abstract
-      edition
-      workflow
-      file {
-        id
-        name
-      }
-      organisation {
-        id
-        users {
-          results {
-            id
-            username
-          }
-        }
-        teams {
-          id
-          role
-          members {
-            id
-            user {
-              username
-              givenName
-              surname
-              id
-              status
-            }
-          status
-          }
-          object {
-            objectId
-            objectType
-          }
-          name
-        }
-      }
-      bookComponents {
-        id
-        bookId
-        bookComponents
-        bookComponentVersionId
-        title
-        updated
-        created
-        publishedDate
-        abstract
-        divisionId
-        versionName
-        status
-        fileVersions {
-          ${bookComponentVersion}
-        }
-        
-        metadata {
-          author {
-            ${editorAuthor}
-          }
-          book_component_id
-          language
-          alt_title
-          sub_title
-          date_created
-          date_updated
-          section_titles
-        }
-      }
-      parts {
-        id
-        bookId
-        bookComponentVersionId
-         title
-        updated
-        created
-        publishedDate
-        abstract
-        divisionId
-      }
-      divisions {
-        id
-        bookComponents
-        label
-      }
-      settings {
-        chapterIndependently
-        citationType
-        formatPublicationDate 
-        formatChapterDate 
-        completeBook
-        eachChapter
-        multiplePublishedVersions
-        publishPdfDownload
-        requireApprovalPreview
-        group_chapters_in_parts
-        add_body_to_parts
-        toc {
-          group_chapters_in_parts
-          order_parts_by
-          order_chapters_by
-          display_headings
-          author
-          date_created
-          date_updated
-          subtitle
-          alt_title
-        }
-      }
-      teams {
-        id
-        role
-        members {
-          id
-          user {
-            username
-            givenName
-            surname
-            id
-            status
-          }
-        status
-        }
-        object {
-          objectId
-          objectType
-        }
-        name
-      }
-      metadata {
-        author {
-          ${editorAuthor}
-        }
-        book_id
-        editor {
-          ${editorAuthor}
-        }
-        language
-        pub_date
-        pub_loc
-        pub_name
-      }
-    }
+  bookId
+  bookComponentVersionId
+  fileVersions {
+    ${bookComponentVersion}
   }
+  componentType
+  title
+  updated
+  created
+  publishedDate
+  abstract
+  divisionId
+  versionName
+  isReplacement
+  status
+  teams {
+    id
+    role
+    members {
+      id
+      user {
+        username
+        givenName
+        surname
+        id
+        status
+      }
+      status
+    }
+    object {
+      objectId
+      objectType
+    }
+    name
+  }
+  metadata {
+    author {
+      ${editorAuthor}
+    }
+    book_component_id
+    language
+    alt_title
+    sub_title
+    date_created
+    date_updated
+    section_titles
+  }
+  channels {
+    id
+    topic
+  }
+ 
+  reviewsResponse {
+    id
+    messageId
+    bookComponentVersionId
+    userId
+    fileVersionId
+    decision
+  }
+  }}
 `
 
 const NEW_MESSAGE = gql`

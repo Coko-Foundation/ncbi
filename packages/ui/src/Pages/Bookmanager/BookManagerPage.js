@@ -161,10 +161,20 @@ const BookManagerPage = ({
   const checker = (arr, target) => target.every(v => arr.includes(v))
   if (loading) return null
   const bcFullList = [...data?.getBook.bookComponents]
+  const bcFullList1 = [...data?.getBook.bookComponents]
 
   _.forEach(bcFullList, item => {
-    _.forEach(bcFullList, i => {
-      if (i.bookComponents.findIndex(el => el === item.id) > -1) {
+    _.forEach(bcFullList1, i => {
+      console.log(
+        item.id !== i.id &&
+          i.bookComponents.findIndex(el => el === item.id) > -1
+          ? item
+          : 'no match',
+      )
+      if (
+        item.id !== i.id &&
+        i.bookComponents.findIndex(el => el === item.id) > -1
+      ) {
         item.parentid = i.id
         return false
       }
