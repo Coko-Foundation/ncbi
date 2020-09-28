@@ -133,7 +133,11 @@ export default ({
 
   React.useEffect(() => {
     if (checkedOption === RequestReview) {
-      if (users.usersList.filter(x => x.role === 'previewer')?.length === 0) {
+      if (
+        users.usersList.filter(
+          x => x.role === 'previewer' || x.role === 'Previewer',
+        )?.length === 0
+      ) {
         setCheckedOption(Comment)
         Notification({
           title: 'Can`t request review',
@@ -161,22 +165,30 @@ export default ({
       item => item.userId === users.currentUser.id,
     )
 
-  const hasRequestedChanges =
+  const hasNotRequestedChanges = currentUserResponse?.decision === null
+  const hasNotApproved =
     currentUserResponse?.decision === null ||
     currentUserResponse?.decision === 'requestChanges'
 
   const showRevise =
+    reviewStatus.status === 'in-review' &&
     !showReviewRequest &&
     users.currentUser.rolesList.findIndex(
       item => item.role === 'previewer' || item.role === 'Previewer',
     ) > -1 &&
-    reviewStatus.status === 'in-review' &&
-    hasRequestedChanges
+    hasNotRequestedChanges
 
-  const showApprove = showRevise
+  const showApprove =
+    reviewStatus.status === 'in-review' &&
+    !showReviewRequest &&
+    users.currentUser.rolesList.findIndex(
+      item => item.role === 'previewer' || item.role === 'Previewer',
+    ) > -1 &&
+    hasNotApproved
 
   showChatOptions =
     showChatOptions && (showReviewRequest || showRevise || showApprove)
+
   return (
     <>
       {loading ? <Spinner size="small" /> : ''}

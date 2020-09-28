@@ -158,8 +158,9 @@ const Status = ({ status, ...props }) => {
               {text}
             </>
           )
+        text = ''
       }
-      text = ''
+
       break
     case Revise[0]:
     case RequestChanges[0]:
