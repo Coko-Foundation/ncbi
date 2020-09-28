@@ -17,6 +17,7 @@ import { th } from '@pubsweet/ui-toolkit'
       Archived Icon
       In Production Icon
       New Ftp Icon
+      Lock
  */
 export const LetterIcon = styled.div`
   width: 23px;
@@ -131,4 +132,15 @@ export const InProductionIcon = () => (
 )
 export const NewFtpIcon = () => (
   <LetterIcon background={th('colorReview')}>F</LetterIcon>
+)
+
+export const LockIcon = () => (
+  <Icon color="#9d9d9d" size={2}>
+    lock
+  </Icon>
+)
+export const UnLockIcon = () => (
+  <Icon color="#212121" size={2}>
+    unlock
+  </Icon>
 )

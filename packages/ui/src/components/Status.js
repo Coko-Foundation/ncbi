@@ -17,6 +17,8 @@ import {
   ArchivedIcon,
   InProductionIcon,
   NewFtpIcon,
+  LockIcon,
+  UnLockIcon,
 } from '../components'
 import ConstantsContext from '../../../client/app/constantsContext'
 
@@ -44,6 +46,9 @@ const Number = styled.div`
  */
 const Status = ({ status, ...props }) => {
   let icon, text
+  if (props.type === 'file') {
+    icon = props.locked ? <LockIcon /> : <UnLockIcon />
+  }
   const { s } = useContext(ConstantsContext)
   const [
     Error, // 1
@@ -89,90 +94,92 @@ const Status = ({ status, ...props }) => {
 
   switch (status) {
     case Error[0]:
-      icon = <ErrorIcon />
+      icon = !icon ? <ErrorIcon /> : icon
       text = s(Error[1])
       break
     case Errors[0]:
-      icon = <ErrorIcon />
+      icon = !icon ? <ErrorIcon /> : icon
       text = s(Query[1])
       break
 
     case Query[0]:
-      icon = <QueryIcon />
+      icon = !icon ? <QueryIcon /> : icon
       text = s(Query[1])
       break
     case Warning[0]:
-      icon = <WarningIcon />
+      icon = !icon ? <WarningIcon /> : icon
       text = s(Warning[1])
       break
     case Submitter[0]:
-      icon = <ErrorIcon />
+      icon = !icon ? <ErrorIcon /> : icon
       text = s(Submitter[1])
       break
     case Bookshelf[0]:
-      icon = <ErrorIcon />
+      icon = !icon ? <ErrorIcon /> : icon
       text = s(Bookshelf[1])
       break
     case BookshelfSubmitter[0]:
-      icon = <ErrorIcon />
+      icon = !icon ? <ErrorIcon /> : icon
       text = s(BookshelfSubmitter[1])
       break
     case TechnicalReview[0]:
-      icon = <TechnicalReviewIcon />
+      icon = !icon ? <TechnicalReviewIcon /> : icon
       text = s(TechnicalReview[1])
       break
     case InProduction[0]:
-      icon = <InProductionIcon />
+      icon = !icon ? <InProductionIcon /> : icon
       text = s(InProduction[1])
       break
     case NewFtp[0]:
-      icon = <NewFtpIcon />
+      icon = !icon ? <NewFtpIcon /> : icon
       text = s(NewFtp[1])
       break
     case Preview[0]:
-      icon = <PreviewIcon />
+      icon = !icon ? <PreviewIcon /> : icon
       text = s(Preview[1])
       break
     case ReviewRequested[0]:
-      icon = <ReviewIcon />
+      icon = !icon ? <ReviewIcon /> : icon
       text = s(ReviewRequested[1])
       break
     case InReview[0]:
       text = s(InReview[1])
-      icon =
-        props.revise || props.approved ? (
-          <>
-            <ReviewIcon /> <div>{text}</div> <VerticalSeparator />
-            <Number>{props.approved}</Number> <ApproveIcon />
-            <Number>{props.revise}</Number> <ReviseIcon />
-          </>
-        ) : (
-          <>
-            <ReviewIcon />
-            {text}
-          </>
-        )
+      if (!icon) {
+        icon =
+          props.revise || props.approved ? (
+            <>
+              <ReviewIcon /> <div>{text}</div> <VerticalSeparator />
+              <Number>{props.approved}</Number> <ApproveIcon />
+              <Number>{props.revise}</Number> <ReviseIcon />
+            </>
+          ) : (
+            <>
+              <ReviewIcon />
+              {text}
+            </>
+          )
+      }
       text = ''
       break
     case Revise[0]:
     case RequestChanges[0]:
-      icon = <ReviseIcon />
+      icon = !icon ? <ReviseIcon /> : icon
       text = s(Revise[1])
       break
     case Approve[0]:
-      icon = <ApproveIcon />
+      icon = !icon ? <ApproveIcon /> : icon
       text = s(Approve[1])
       break
     case Published[0]:
-      icon = <PublishedIcon />
+      icon = !icon ? <PublishedIcon /> : icon
       text = s(Published[1])
       break
     case ReadyToPublish[0]:
-      icon = <ReadyToPublishIcon />
+      icon = !icon ? <ReadyToPublishIcon /> : icon
       text = s(ReadyToPublish[1])
       break
     case Archived[0]:
-      icon = <ArchivedIcon />
+      icon = !icon ? <ArchivedIcon /> : icon
       text = s(Archived[1])
       break
     default:

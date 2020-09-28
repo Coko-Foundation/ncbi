@@ -1,11 +1,12 @@
 /* eslint-disable react/prop-types */
-import React, { useContext } from 'react'
+import React from 'react'
 import { Button } from '@pubsweet/ui'
 import moment from 'moment'
 import config from 'config'
 import styled from 'styled-components'
+import { Status } from './../../../../components'
 import { TableLocalData } from './../../../../components/Datatable'
-import ConstantsContext from '../../../../../../client/app/constantsContext'
+// import ConstantsContext from '../../../../../../client/app/constantsContext'
 
 const StyledTableLocalData = styled(TableLocalData)`
   .ReactVirtualized__Table__rowColumn {
@@ -19,7 +20,7 @@ const StyledButton = styled(Button)`
 `
 
 const SourceConvertedFiles = ({ files = [] }) => {
-  const { s } = useContext(ConstantsContext)
+  // const { s } = useContext(ConstantsContext)
 
   const columns = [
     {
@@ -31,8 +32,12 @@ const SourceConvertedFiles = ({ files = [] }) => {
       label: 'Source ',
     },
     {
-      cellRenderer: () => ({ cellData }) => (
-        <>{s(`bookComponent.status.${cellData}`)}</>
+      cellRenderer: () => ({ cellData, rowData }) => (
+        <Status
+          locked={files[0]?.id !== rowData.id}
+          status={cellData}
+          type="file"
+        />
       ),
       dataKey: 'status',
       disableSort: true,
