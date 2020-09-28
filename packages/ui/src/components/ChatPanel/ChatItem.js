@@ -120,7 +120,7 @@ const FeedBackItem = (item, users) => {
             </Author>
             <Date>{formatedDate}</Date>
           </Container>
-          <Status status={type} />
+          <Status status="reviewRequested" />
           <div
             dangerouslySetInnerHTML={{
               __html: formatedComment,

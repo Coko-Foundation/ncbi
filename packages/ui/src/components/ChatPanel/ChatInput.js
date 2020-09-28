@@ -24,7 +24,14 @@ import {
   Label,
 } from './'
 
-import { Spinner, LetterIcon, ApproveIcon, ReviewIcon, ReviseIcon } from '../'
+import {
+  Spinner,
+  LetterIcon,
+  ApproveIcon,
+  ReviewIcon,
+  ReviseIcon,
+  Notification,
+} from '../'
 
 const [RequestReview, RequestChanges, Approve, Comment] = [
   'in-review',
@@ -125,13 +132,29 @@ export default ({
   }, [commentInput])
 
   React.useEffect(() => {
+    if (checkedOption === RequestReview) {
+      if (users.usersList.filter(x => x.role === 'previewer')?.length === 0) {
+        setCheckedOption(Comment)
+        Notification({
+          title: 'Can`t request review',
+          message: 'Assign Previewers before requesting a review',
+          type: 'danger',
+        })
+      }
+    }
+  }, [checkedOption])
+
+  React.useEffect(() => {
     scrollToBottom()
   })
 
   const showReviewRequest =
     users.currentUser.rolesList.findIndex(
-      item => item.role === 'editor' || item.role === 'admin',
-    ) > -1
+      item =>
+        item.role === 'editor' ||
+        item.role === 'admin' ||
+        item.role === 'author',
+    ) > -1 && reviewStatus.status !== 'in-review'
   const currentUserResponse =
     reviewStatus.reviewsResponse &&
     reviewStatus.reviewsResponse.find(

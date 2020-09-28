@@ -30,6 +30,7 @@ export default ({
   showChatOptions,
   reviewStatus,
   users,
+  title,
 }) => {
   if (users.currentUser)
     users.currentUser.rolesList = users.usersList
@@ -133,7 +134,7 @@ export default ({
         primary
         size="small"
       >
-        {modalIsOpen ? 'Hide feedback' : 'Show feedback'}
+        {modalIsOpen ? `Hide ${title}` : `Show ${title}`}
       </IconButton>
       <StyledModal
         isOpen={modalIsOpen}
@@ -186,7 +187,7 @@ export default ({
                 primary
                 size="small"
               >
-                {modalIsOpen ? 'Hide feedback' : 'Show feedback'}
+                {modalIsOpen ? `Hide ${title}` : `Show ${title}`}
               </IconButton>
             </ContainerRight>
           </ModalBody>
