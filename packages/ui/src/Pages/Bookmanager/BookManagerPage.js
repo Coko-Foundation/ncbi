@@ -206,9 +206,7 @@ const BookManagerPage = ({
             )}
             <DivisionContainer
               bookComponents={unflatten(
-                data.getBook.bookComponents.filter(
-                  item => item.divisionId === section.id,
-                ),
+                bcFullList.filter(item => item.divisionId === section.id),
               )}
               collapseAll={collapseAll}
               disableDnd={
@@ -280,7 +278,6 @@ const BookManagerPage = ({
                 history.push(bookComponentUrl)
               }}
               pushCard={(bookComponent, index, sectionId) => {
-                console.log('pushCard--', index, sectionId)
                 const dataUpdate = cloneDeep(
                   client.readQuery({
                     query: query.GET_BOOK_USERS,
@@ -296,7 +293,7 @@ const BookManagerPage = ({
                 )
 
                 const foundDivision = section
-                console.log('foundDivision--', foundDivision)
+
                 const previousDivision = data.getBook.divisions.find(
                   div => div.id === bookComponent.listId,
                 )
@@ -354,13 +351,25 @@ const BookManagerPage = ({
               selectedRows={selectedRows}
               setSelectedRows={setSelectedRows}
               testId={section.label}
-              updateOrder={({ listId: divisionId, index, row: { id } }) => {
+              updateOrder={({
+                listId: divisionId,
+                index,
+                row: { id, partId },
+              }) => {
+                console.log('update order in backend', {
+                  bookId: data.getBook.id,
+                  divisionId,
+                  id,
+                  index,
+                  partId,
+                })
                 updateBookComponentOrder({
                   variables: {
                     bookId: data.getBook.id,
                     divisionId,
                     id,
                     index,
+                    partId,
                   },
                 })
               }}
@@ -377,7 +386,6 @@ const BookManagerPage = ({
             data-test-id="update-book-component-status"
             disabled={!Publish}
           />,
-
           <IconButton
             background={th('colorPrimary')}
             data-test-id="update-book-component-status"

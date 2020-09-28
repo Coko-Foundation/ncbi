@@ -32,7 +32,6 @@ class BookComponentRow extends Component {
   }
 
   check = selectedItem => {
-    console.log('selectedItem--', selectedItem)
     this.props.setSelectedRows([...this.props.selectedRows, selectedItem])
   }
   unCheck = selectedItem => {
@@ -60,7 +59,7 @@ class BookComponentRow extends Component {
         collapsed: !state.collapsed,
       }))
     }
-
+    row.componentType === 'part' ? (row.onRowClick = null) : null
     return connectDragSource(
       connectDropTarget(
         <div style={{ opacity }}>
@@ -68,7 +67,7 @@ class BookComponentRow extends Component {
             check={this.check}
             collapsed={this.state.collapsed}
             key={row.id}
-            onRowClick={onRowClick}
+            onRowClick={row.componentType === 'part' ? null : onRowClick}
             opacity={opacity}
             row={row}
             selectedRows={this.props.selectedRows}
@@ -78,22 +77,29 @@ class BookComponentRow extends Component {
             {row.children &&
               _.map(row.children, rowL1 => (
                 <>
+                  {rowL1.componentType === 'part'
+                    ? (row.onRowClick = null)
+                    : null}
                   <Row
                     check={this.check}
                     marginChildren="30px"
-                    onRowClick={onRowClick}
+                    onRowClick={
+                      rowL1.componentType === 'part' ? null : onRowClick
+                    }
                     opacity={opacity}
                     row={rowL1}
                     selectedRows={this.props.selectedRows}
                     unCheck={this.unCheck}
                   >
                     {rowL1.children &&
-                      _.map(row.children, rowL2 => (
+                      _.map(rowL1.children, rowL2 => (
                         <>
                           <Row
                             check={this.check}
                             marginChildren="60px"
-                            onRowClick={onRowClick}
+                            onRowClick={
+                              rowL2.componentType === 'part' ? null : onRowClick
+                            }
                             opacity={opacity}
                             row={rowL2}
                             selectedRows={this.props.selectedRows}
@@ -120,7 +126,6 @@ const cardSource = {
     }
   },
   canDrag(props, monitor) {
-    console.log(monitor)
     return props.canDrag
   },
 
@@ -140,7 +145,7 @@ const cardTarget = {
     const dragIndex = monitor.getItem().index
     const hoverIndex = props.index
     const sourceListId = monitor.getItem().listId
-    console.log(dragIndex, hoverIndex)
+
     // Don't replace items with themselves
     if (dragIndex === hoverIndex && sourceListId === props.listId) {
       return
@@ -180,7 +185,15 @@ const cardTarget = {
     // Only perform the move when the mouse has crossed half of the items height
     // When dragging downwards, only move when the cursor is below 50%
     // When dragging upwards, only move when the cursor is above 50%
-
+    // console.log(
+    //   '---',
+    //   dragIndex,
+    //   hoverIndex,
+    //   monitor.getItem().row.componentType,
+    //   props?.row?.componentType,
+    //   hoverClientY,
+    //   hoverMiddleY1,
+    // )
     // Dragging downwards
     if (dragIndex < hoverIndex && hoverClientY < hoverMiddleY1) {
       return
@@ -193,8 +206,16 @@ const cardTarget = {
 
     // Time to actually perform the action
     if (props.listId === sourceListId) {
+      if (props?.row?.componentType === 'part') {
+        monitor.getItem().row.parentid = props?.row.id
+        monitor.getItem().row.partId = props?.row.id
+        props.row.bookComponents.push(monitor.getItem().row.id)
+        console.log(monitor.getItem())
+        // props.moveCard()
+      } else {
+        props.moveCard(dragIndex, hoverIndex)
+      }
       // debugger
-      props.moveCard(dragIndex, hoverIndex)
 
       // Note: we're mutating the monitor item here!
       // Generally it's better to avoid mutations,
