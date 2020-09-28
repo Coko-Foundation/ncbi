@@ -123,7 +123,6 @@ const bookComponent = `
     topic
   }
   reviewsFiles {
-    id
     name
     created
   }

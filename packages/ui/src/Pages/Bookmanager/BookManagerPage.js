@@ -165,12 +165,7 @@ const BookManagerPage = ({
 
   _.forEach(bcFullList, item => {
     _.forEach(bcFullList1, i => {
-      console.log(
-        item.id !== i.id &&
-          i.bookComponents.findIndex(el => el === item.id) > -1
-          ? item
-          : 'no match',
-      )
+      if (item.id === i.id) return false
       if (
         item.id !== i.id &&
         i.bookComponents.findIndex(el => el === item.id) > -1
@@ -181,8 +176,6 @@ const BookManagerPage = ({
       return true
     })
   })
-  // const f = unflatten(bcFullList)
-  // console.log('--', bcFullList)
 
   return (
     <>
@@ -228,9 +221,7 @@ const BookManagerPage = ({
 
             <DivisionContainer
               bookComponents={unflatten(
-                data.getBook.bookComponents.filter(
-                  item => item.divisionId === section.id,
-                ),
+                bcFullList.filter(item => item.divisionId === section.id),
               )}
               collapseAll={collapseAll}
               disableDnd={
@@ -302,7 +293,6 @@ const BookManagerPage = ({
                 history.push(bookComponentUrl)
               }}
               pushCard={(bookComponent, index, sectionId) => {
-                console.log('pushCard--', index, sectionId)
                 const dataUpdate = cloneDeep(
                   client.readQuery({
                     query: query.GET_BOOK_USERS,
@@ -318,7 +308,7 @@ const BookManagerPage = ({
                 )
 
                 const foundDivision = section
-                console.log('foundDivision--', foundDivision)
+
                 const previousDivision = data.getBook.divisions.find(
                   div => div.id === bookComponent.listId,
                 )
@@ -376,13 +366,25 @@ const BookManagerPage = ({
               selectedRows={selectedRows}
               setSelectedRows={setSelectedRows}
               testId={section.label}
-              updateOrder={({ listId: divisionId, index, row: { id } }) => {
+              updateOrder={({
+                listId: divisionId,
+                index,
+                row: { id, partId },
+              }) => {
+                console.log('update order in backend', {
+                  bookId: data.getBook.id,
+                  divisionId,
+                  id,
+                  index,
+                  partId,
+                })
                 updateBookComponentOrder({
                   variables: {
                     bookId: data.getBook.id,
                     divisionId,
                     id,
                     index,
+                    partId,
                   },
                 })
               }}
@@ -399,7 +401,6 @@ const BookManagerPage = ({
             data-test-id="update-book-component-status"
             disabled={!Publish}
           />,
-
           <IconButton
             background={th('colorPrimary')}
             data-test-id="update-book-component-status"

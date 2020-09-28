@@ -72,7 +72,7 @@ class Container extends Component {
 
     return connectDropTarget(
       <div data-test-id={this.props.testId} style={{ ...style }}>
-        {console.log(bookComponents)}
+        {/* {console.log(bookComponents)} */}
         {bookComponents.map((bookComponent, i) =>
           // console.log(bookComponents, this.props.id)
           // debugger
