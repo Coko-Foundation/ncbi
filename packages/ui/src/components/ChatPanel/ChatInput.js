@@ -104,9 +104,9 @@ export default ({
       : null
 
     newMessage({
-      refetchQueries: refetchQueries.map(queryName =>
-        getOperationName(queryName),
-      ),
+      refetchQueries:
+        refetchQueries &&
+        refetchQueries.map(queryName => getOperationName(queryName)),
       variables: {
         channelId: channelId,
         content: commentInput,
