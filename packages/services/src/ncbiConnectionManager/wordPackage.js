@@ -1,3 +1,6 @@
+/* eslint-disable no-await-in-loop */
+/* eslint-disable no-restricted-syntax */
+/* eslint-disable no-return-await */
 const NcbiService = require('./ncbiService')
 const StreamService = require('../stream/streamService')
 const FtpAdapter = require('./ftpAdapter')
@@ -6,6 +9,9 @@ const moment = require('moment')
 const Zip = require('adm-zip')
 // const fs = require('fs')
 const crypto = require('crypto')
+const {
+  model: NcbiNotificationMessage,
+} = require('ncbi-data-model/src/ncbiNotificationMessage')
 
 const TIMEOUT = 720
 const USER = 'coko'
@@ -70,21 +76,46 @@ class WordPackage {
 
     await this.service.connection()
 
-    await Promise.all(
+    const wordPackages = await Promise.all(
       files.map(async file => {
         const wordPackage = new WordPackage(await file)
-
-        const { metadataFile, name, zippedFile } = wordPackage.createFiles()
-
-        let data = StreamService.bufferToStream(metadataFile)
-        await this.service.send(data, `${FTP_WORD_INPUT_PATH}/${name}.json`)
-
-        data = StreamService.bufferToStream(zippedFile)
-        await this.service.send(data, `${FTP_WORD_INPUT_PATH}/${name}.zip`)
+        return wordPackage
       }),
     )
 
+    const dataForSend = wordPackages.map(wordPackage => {
+      const { metadataFile, name, zippedFile } = wordPackage.createFiles()
+
+      let data = StreamService.bufferToStream(metadataFile)
+
+      const json = { data, name: `${FTP_WORD_INPUT_PATH}/${name}.json` }
+
+      data = StreamService.bufferToStream(zippedFile)
+      const zip = { data, name: `${FTP_WORD_INPUT_PATH}/${name}.zip` }
+      return [json, zip, { job_id: wordPackage.job_id }]
+    })
+
+    for (const val of dataForSend) {
+      try {
+        const jobQueue = new NcbiNotificationMessage({
+          jobId: val[2].job_id,
+        })
+        const savedJobQueue = await jobQueue.save()
+        await await this.service.send(val[0].data, val[0].name)
+        await this.service.send(val[1].data, val[1].name)
+        await NcbiNotificationMessage.query()
+          .patch({ uploaded: true })
+          .findOne({
+            id: savedJobQueue.id,
+          })
+      } catch (e) {
+        console.log(`There was an error sending files to ncbi : ${e}`)
+      }
+    }
+
     this.service.close()
+
+    return wordPackages
   }
 }
 

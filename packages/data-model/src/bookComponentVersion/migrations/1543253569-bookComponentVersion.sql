@@ -10,6 +10,7 @@ create table book_component_version (
   book_component_id uuid not null references book_component(book_component_version_id) INITIALLY DEFERRED,
 
   -- own
+  jobId text default null,
   abstract text,
   is_replacement boolean default false,
   status text,

@@ -25,18 +25,12 @@ startApp () {
         node ./scripts/seeds/index.js
       fi
 
-      #run kafka Service
-      if [ -d "../services/src/kafkaService/" ]; then
-        BoldLog "Kafka client has started"
-      node ../services/src/kafkaService/index.js
-      fi
-
       # run pubsweet app
       if [ "$NODE_ENV" == "production" ]; then
         array=("npx pubsweet server &")
         runApp "${array[@]}"
       else
-        array=("npx pubsweet start:client" "npx pubsweet start:server")
+        array=("npx pubsweet start:client" "npx pubsweet start:server" "node ../services/src/kafkaService/index.js")
         runApp "${array[@]}"
       fi
     else

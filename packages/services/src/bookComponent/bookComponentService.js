@@ -219,6 +219,7 @@ class BookComponentService {
 
     if (!componentService) {
       const source = data.files.find(f => f.category === 'source')
+
       const file = await File.query().findOne({ id: source.fileId })
       componentService = await BookComponentService.getBookComponentByFilename(
         { bookId: data.bookId, parentId: null },

@@ -14,6 +14,7 @@
   "ncbi-data-model/src/activityLog",
   "ncbi-data-model/src/channel",
   "ncbi-data-model/src/message",
+  "ncbi-data-model/src/ncbiNotificationMessage",
   "ncbi-api",
   "ncbi-data-services/src/events/eventService"
 ]

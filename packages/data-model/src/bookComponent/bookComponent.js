@@ -104,6 +104,9 @@ class BookComponent extends BaseModel {
           default: false,
           type: ['boolean', false],
         },
+        jobId: {
+          type: ['string', 'null'],
+        },
         metadata: {
           default: {
             alt_title: '',

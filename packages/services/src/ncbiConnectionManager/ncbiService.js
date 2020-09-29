@@ -8,8 +8,8 @@ class NcbiService {
     return await this.ncbiInterface.send(data, to)
   }
 
-  receive() {
-    return this.ncbiInterface.receive()
+  async receive(local, remote) {
+    await this.ncbiInterface.receive(local, remote)
   }
 
   async connection() {
