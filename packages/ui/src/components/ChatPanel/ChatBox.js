@@ -30,6 +30,7 @@ export default ({
   showChatOptions,
   reviewStatus,
   users,
+  title,
 }) => {
   if (users.currentUser)
     users.currentUser.rolesList = users.usersList
@@ -38,6 +39,7 @@ export default ({
 
   const [modalIsOpen, setIsOpen] = useState(false)
   const { loading, data, subscribeToMore, fetchMore } = useQuery(commentsList, {
+    fetchPolicy: 'network-only',
     variables: {
       channelId,
     },
@@ -133,7 +135,7 @@ export default ({
         primary
         size="small"
       >
-        {modalIsOpen ? 'Hide feedback' : 'Show feedback'}
+        {modalIsOpen ? `Hide ${title}` : `Show ${title}`}
       </IconButton>
       <StyledModal
         isOpen={modalIsOpen}
@@ -186,7 +188,7 @@ export default ({
                 primary
                 size="small"
               >
-                {modalIsOpen ? 'Hide feedback' : 'Show feedback'}
+                {modalIsOpen ? `Hide ${title}` : `Show ${title}`}
               </IconButton>
             </ContainerRight>
           </ModalBody>

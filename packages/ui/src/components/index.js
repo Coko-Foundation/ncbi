@@ -57,4 +57,6 @@ export {
   ArchivedIcon,
   InProductionIcon,
   NewFtpIcon,
+  LockIcon,
+  UnLockIcon,
 } from './Icons'

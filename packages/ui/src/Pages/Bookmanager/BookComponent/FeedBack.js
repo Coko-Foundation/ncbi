@@ -112,6 +112,7 @@ export default ({ book, bookComponent, setBookComponentStatus, ...props }) => {
         book?.settings?.requireApprovalPreview &&
         bookComponent.status !== 'published'
       }
+      title="review"
       users={userObj}
     />
   )

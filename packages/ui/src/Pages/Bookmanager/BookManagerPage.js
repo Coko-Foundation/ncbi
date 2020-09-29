@@ -172,7 +172,7 @@ const BookManagerPage = ({
     <>
       <Root>
         <Header>
-          <Title>{data.getBook.title}</Title>
+          <Title>{data?.getBook.title}</Title>
           <BookTOC book={data.getBook} divisions={data.getBook.divisions} />
         </Header>
         {data.getBook.divisions.map(section => [

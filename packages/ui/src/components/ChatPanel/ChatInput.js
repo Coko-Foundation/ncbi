@@ -24,7 +24,14 @@ import {
   Label,
 } from './'
 
-import { Spinner, LetterIcon, ApproveIcon, ReviewIcon, ReviseIcon } from '../'
+import {
+  Spinner,
+  LetterIcon,
+  ApproveIcon,
+  ReviewIcon,
+  ReviseIcon,
+  Notification,
+} from '../'
 
 const [RequestReview, RequestChanges, Approve, Comment] = [
   'in-review',
@@ -97,9 +104,9 @@ export default ({
       : null
 
     newMessage({
-      refetchQueries: refetchQueries.map(queryName =>
-        getOperationName(queryName),
-      ),
+      refetchQueries:
+        refetchQueries &&
+        refetchQueries.map(queryName => getOperationName(queryName)),
       variables: {
         channelId: channelId,
         content: commentInput,
@@ -125,35 +132,63 @@ export default ({
   }, [commentInput])
 
   React.useEffect(() => {
+    if (checkedOption === RequestReview) {
+      if (
+        users.usersList.filter(
+          x => x.role === 'previewer' || x.role === 'Previewer',
+        )?.length === 0
+      ) {
+        setCheckedOption(Comment)
+        Notification({
+          title: 'Can`t request review',
+          message: 'Assign Previewers before requesting a review',
+          type: 'danger',
+        })
+      }
+    }
+  }, [checkedOption])
+
+  React.useEffect(() => {
     scrollToBottom()
   })
 
   const showReviewRequest =
     users.currentUser.rolesList.findIndex(
-      item => item.role === 'editor' || item.role === 'admin',
-    ) > -1
+      item =>
+        item.role === 'editor' ||
+        item.role === 'admin' ||
+        item.role === 'author',
+    ) > -1 && reviewStatus.status !== 'in-review'
   const currentUserResponse =
     reviewStatus.reviewsResponse &&
     reviewStatus.reviewsResponse.find(
       item => item.userId === users.currentUser.id,
     )
 
-  const hasRequestedChanges =
+  const hasNotRequestedChanges = currentUserResponse?.decision === null
+  const hasNotApproved =
     currentUserResponse?.decision === null ||
     currentUserResponse?.decision === 'requestChanges'
 
   const showRevise =
+    reviewStatus.status === 'in-review' &&
     !showReviewRequest &&
     users.currentUser.rolesList.findIndex(
       item => item.role === 'previewer' || item.role === 'Previewer',
     ) > -1 &&
-    reviewStatus.status === 'in-review' &&
-    hasRequestedChanges
+    hasNotRequestedChanges
 
-  const showApprove = showRevise
+  const showApprove =
+    reviewStatus.status === 'in-review' &&
+    !showReviewRequest &&
+    users.currentUser.rolesList.findIndex(
+      item => item.role === 'previewer' || item.role === 'Previewer',
+    ) > -1 &&
+    hasNotApproved
 
   showChatOptions =
     showChatOptions && (showReviewRequest || showRevise || showApprove)
+
   return (
     <>
       {loading ? <Spinner size="small" /> : ''}
