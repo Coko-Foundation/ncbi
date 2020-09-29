@@ -39,6 +39,7 @@ export default ({
 
   const [modalIsOpen, setIsOpen] = useState(false)
   const { loading, data, subscribeToMore, fetchMore } = useQuery(commentsList, {
+    fetchPolicy: 'network-only',
     variables: {
       channelId,
     },
