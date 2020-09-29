@@ -1,6 +1,12 @@
+/* eslint-disable no-console */
+/* eslint-disable no-empty */
+/* eslint-disable no-await-in-loop */
 /* eslint-disable no-return-await */
 /* eslint-disable no-plusplus */
 /* eslint-disable class-methods-use-this */
+const NcbiParse = require('../ncbiConnectionManager/ncbiParse')
+const ExtractFiles = require('../ncbiConnectionManager/ExtractFiles')
+
 class StreamConsumer {
   constructor(kafkaRest, options = {}) {
     this.options = options
@@ -15,24 +21,23 @@ class StreamConsumer {
 
   subscribeConsumer(topic) {
     this.topic = topic
-    const promise = new Promise()
-    this.kafkaRest.consumer(this.options.consumerGroup).join(
-      {
-        'auto.offset.reset': 'smallest',
-        format: 'binary',
-      },
-      (err, consumerInstance) => {
-        if (err) throw Error(`Error : ${err}`)
+    const promise = new Promise((resolve, reject) => {
+      this.kafkaRest.consumer(this.options.consumerGroup).join(
+        {
+          format: 'binary',
+        },
+        (err, consumerInstance) => {
+          if (err) throw Error(`Error : ${err}`)
 
-        promise.resolve(this.consumeFn(consumerInstance))
-      },
-    )
+          resolve(this.consumeFn(consumerInstance))
+        },
+      )
+    })
 
     return promise
   }
 
   consumeFn(consumerInstance) {
-    console.log(consumerInstance)
     this.stream = consumerInstance.subscribe(this.topic)
 
     process.on('SIGINT', () => {
@@ -44,6 +49,7 @@ class StreamConsumer {
       console.log(`Consumer instance reported an error: ${error}`)
       console.log('Attempting to shut down consumer instance...')
       consumerInstance.shutdown(this.logShutdown)
+      process.exit()
     })
   }
 
@@ -54,16 +60,27 @@ class StreamConsumer {
 
   setupStreamToEntity(Entity) {
     const entity = new Entity()
-
-    console.log(this.stream)
-    this.stream.on('data', msgs => {
+    const notifications = []
+    this.stream.on('data', async msgs => {
       for (let i = 0; i < msgs.length; i++) {
-        entity.parseMessage(msgs[i].value.toString('utf8'))
-        entity.getMessages()
+        const data = msgs[i].value.toString('utf8')
+
+        // Parse Message
+        const ncbiParse = new NcbiParse(this.topic)
+        const parsed = await ncbiParse.parseMessage(data)
+
+        if (parsed) {
+          notifications.push(ncbiParse)
+        }
       }
+      const extractFiles = new ExtractFiles(notifications)
+      entity.setFiles(await extractFiles.start())
+      entity.setNotifications(notifications)
+
+      entity.handleMessage()
     })
 
-    this.stream.on('end', entity.finished())
+    this.stream.on('end', props => entity.finished(props))
   }
 }
 

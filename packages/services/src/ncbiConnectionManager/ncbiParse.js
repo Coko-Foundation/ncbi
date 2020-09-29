@@ -1,0 +1,56 @@
+/* eslint-disable no-plusplus */
+/* eslint-disable no-restricted-syntax */
+/* eslint-disable no-await-in-loop */
+const pick = require('lodash/pick')
+const {
+  model: NcbiNotificationMessage,
+} = require('ncbi-data-model/src/ncbiNotificationMessage')
+
+class NcbiParse {
+  constructor(topic) {
+    this.data = {}
+    this.topic = topic
+  }
+
+  async parseMessage(message) {
+    try {
+      if (message) {
+        this.data = pick(JSON.parse(message), [
+          'job_id',
+          'status',
+          'converted_files',
+          'notices',
+          'timestamp',
+        ])
+      }
+    } catch (error) {
+      throw Error('could not read message')
+    }
+
+    const notification = await NcbiNotificationMessage.query().findOne({
+      jobId: this.data.job_id,
+      uploaded: true,
+    })
+
+    if (notification) {
+      await this.saveNotification()
+
+      return this.data
+    }
+    return false
+  }
+
+  async saveNotification() {
+    await NcbiNotificationMessage.query()
+      .patch({
+        data: this.data,
+        topic: this.topic,
+      })
+      .findOne({
+        jobId: this.data.job_id,
+        uploaded: true,
+      })
+  }
+}
+
+module.exports = NcbiParse

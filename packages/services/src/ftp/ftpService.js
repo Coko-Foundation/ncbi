@@ -1,3 +1,4 @@
+/* eslint-disable no-console */
 /* eslint-disable no-return-await */
 const ftp = require('basic-ftp')
 
@@ -21,8 +22,13 @@ class FtpService {
     }
   }
 
-  async send(command) {
-    this.client.send(command)
+  async downloadTo(writeStream, remotePath) {
+    try {
+      return await this.client.downloadTo(writeStream, remotePath)
+    } catch (error) {
+      console.log(error)
+      return false
+    }
   }
 
   close() {

@@ -24,6 +24,10 @@ class FtpAdapter {
     return await this.ftpConn.uploadFile(localPath, remotePath)
   }
 
+  async receive(localPath, remotePath) {
+    return await this.ftpConn.downloadTo(localPath, remotePath)
+  }
+
   close() {
     this.ftpConn.close()
   }

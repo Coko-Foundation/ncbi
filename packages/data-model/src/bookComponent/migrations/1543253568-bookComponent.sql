@@ -11,6 +11,7 @@ create table book_component (
   parent_id uuid,
 
   -- own
+  jobId text default null,
   abstract text,
   status text,
   is_replacement boolean default false,

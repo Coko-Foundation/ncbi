@@ -10,6 +10,7 @@ const {
 const {
   StreamService,
   // NcbiConnectionFactory,
+  BookService,
   WordPackage,
   BookComponentService,
   FileService,
@@ -238,9 +239,55 @@ const uploadConvertFiles = async (_, { files, id: bookId }, context) => {
     ),
   )
 
-  WordPackage.sendforConversion(
-    dbModels.map(async ({ source: { model: sourceFile } }) => sourceFile),
+  const wordPackages = await WordPackage.sendforConversion(
+    dbModels.map(({ source: { model: sourceFile } }) => sourceFile),
   )
+
+  const bookComponents = await Promise.all(
+    wordPackages.map(async pkg => {
+      pkg.file = {
+        bookComponentId: null,
+        category: pkg.file.category,
+        fileId: pkg.file.id,
+      }
+
+      const data = {
+        bookId,
+        files: [pkg.file],
+        jobId: pkg.job_id,
+        metadata: { filename: pkg.file.name },
+        title: 'Untitled',
+      }
+      return await BookComponentService.CreateNewVersion(data, context.user)
+    }),
+  )
+
+  const divisions = await Division.query().where({
+    bookId,
+  })
+
+  const bookComponentPerDivision = groupBy(bookComponents, bc => {
+    const division = divisions.find(div =>
+      BookComponent.typesPerDivision()[div.label].includes(
+        bc.model.componentType,
+      ),
+    )
+    return division.id
+  })
+
+  await Promise.all(
+    map(bookComponentPerDivision, async (key, value) => {
+      const divisionService = new DivisionService(
+        divisions.find(div => div.id === value),
+      )
+      await divisionService.addBookComponents(key)
+
+      return flatten(value)
+    }),
+  )
+
+  const bookService = await BookService.getBook({ id: bookId })
+  return bookService.model
 }
 
 // const uploadConvertFiles1 = async (_, { files, id: bookId }, context) => {

@@ -1,7 +1,3 @@
-/* eslint-disable no-console */
-/* eslint-disable no-unused-vars */
-/* eslint-disable no-plusplus */
-
 const KafkaRest = require('kafka-rest')
 const StreamConsumer = require('./StreamConsumer')
 const BookComponentConversion = require('../bookComponent/bookComponentConversion')
@@ -15,5 +11,5 @@ const BookComponentConversion = require('../bookComponent/bookComponentConversio
 
   await streamConsumer.subscribeConsumer('convert_word_book_chapter_receipt')
 
-  const entity = streamConsumer.setupStreamToEntity(BookComponentConversion)
+  streamConsumer.setupStreamToEntity(BookComponentConversion)
 })()

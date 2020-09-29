@@ -8,6 +8,7 @@ const Division = require('./division')
 const File = require('./file')
 const User = require('./user')
 const TeamMember = require('./team')
+const NcbiNotificationMessage = require('./ncbiNotificationMessage')
 
 module.exports = {
   ActivityLog,
@@ -17,6 +18,7 @@ module.exports = {
   BookComponentVersion,
   Division,
   File,
+  NcbiNotificationMessage,
   Organisation,
   TeamMember,
   User,

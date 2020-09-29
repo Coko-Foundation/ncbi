@@ -18,6 +18,7 @@ const ParseMessage = require('./review/parseMessage')
 const ReviewService = require('./review/review')
 const BookComponentStatus = require('./bookComponent/bookComponentStatus')
 const FileVersionStatus = require('./bookComponent/fileVersionStatus')
+const NcbiParser = require('./ncbiConnectionManager/ncbiParse')
 
 module.exports = {
   BookComponentService,
@@ -29,6 +30,7 @@ module.exports = {
   FileService,
   FileVersionStatus,
   NcbiConnectionFactory,
+  NcbiParser,
   OrganisationCreateService,
   ParseMessage,
   ReviewService,
