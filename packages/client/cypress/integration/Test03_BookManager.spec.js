@@ -89,8 +89,28 @@ describe('Book Manager', () => {
       'have.value',
       'author 2 surname',
     )
+    cy.get('[data-test-id="tab-container"]:last').click()
+    cy.get("[data-test-id='addAuthor']").click()
+    cy.get('[name="metadata.editor[0].surname"]')
+      .clear()
+      .type('editor 1 surname')
+    cy.get('[name="metadata.editor[1].surname"]')
+      .clear()
+      .type('editor 2 surname')
+    cy.get('[data-test-id="save-book-metadata"]').click()
+    cy.wait(500)
+    cy.get('[data-test-id="bookMetadata"]').click()
+    cy.get('[data-test-id="tab-container"]:last').click()
+    cy.get('[data-test-id="modalBody"]').scrollTo(0, 500)
+    cy.get('[name="metadata.editor[0].surname"]').should(
+      'have.value',
+      'editor 1 surname',
+    )
+    cy.get('[name="metadata.editor[1].surname"]').should(
+      'have.value',
+      'editor 2 surname',
+    )
   })
-
   it('User signs up at the organisation', () => {
     cy.visit('/signup')
     cy.get('input[name="givenName"]').type(testUserBookTeam.username)
@@ -185,6 +205,35 @@ describe('Book Manager', () => {
     cy.contains('Lesinurad Therapy and CYP2C9 Genotype').click()
     cy.contains('Files').click()
     cy.wait(30)
+    cy.contains('V2')
+  })
+  it('Publish chapter and check that file version upload is disabled', () => {
+    cy.login(admin)
+    cy.get('[aria-colindex="4"]:first').click()
+    cy.get('[data-test-id="body"] > :nth-child(1) :first :first').click()
+    cy.get('[data-test-id="update-book-component-status"]:last').click()
+    cy.wait(30)
+    cy.get('[data-test-id="update-book-component-status"]:first').click()
+    cy.get('[data-test-id="save-book-comp-publish"').click()
+    cy.wait(50)
+    cy.get('[data-test-id="body"] > :nth-child(1)').should(
+      'contain',
+      'Published',
+    )
+    cy.contains('Lesinurad Therapy and CYP2C9 Genotype').click()
+    cy.contains('Files').click()
+    cy.get('.dropzone > button').should('be.disabled')
+  })
+  it('Publish chapter and bulk upload file again to create V2', () => {
+    cy.login(admin)
+    cy.get('[aria-colindex="4"]:first').click()
+    const nameFile = 'lesinurad.docx'
+    cy.get('[data-test-id="bookUpload"]').click({ force: true })
+    cy.get('[type="file"]').attachFile(nameFile)
+    cy.wait(500)
+    cy.get('[data-test-id="book-uplaod"]').click()
+    cy.wait(500)
+    cy.contains('Lesinurad Therapy and CYP2C9 Genotype').click()
     cy.contains('V2')
   })
   it('Drag and drop chapters', () => {
@@ -354,5 +403,19 @@ describe('Book Manager', () => {
     cy.wait(30)
     const newFile = 'lesinurad.docx'
     cy.get('[type="file"]').attachFile(newFile, { force: true })
+    cy.contains('Save').click()
+    cy.wait(500)
+    cy.get('[aria-rowindex="1"] > [aria-colindex="2"]').should('contain', 'V2')
+  })
+  it('Upload wrong file from the Files tab', () => {
+    cy.login(admin)
+    cy.contains(book.title)
+    cy.get('[aria-colindex="4"]:first').click()
+    cy.contains('Lesinurad Therapy and CYP2C9 Genotype').click()
+    cy.contains('Files').click()
+    cy.wait(30)
+    const fileName = 'ack.docx'
+    cy.get('[type="file"]').attachFile(fileName, { force: true })
+    cy.contains('Filename does not match previous version')
   })
 })
