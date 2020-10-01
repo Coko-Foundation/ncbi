@@ -272,6 +272,7 @@ const cardTarget = {
       return
     }
 
+    console.log(props.listId === sourceListId, props.props, monitor.getItem())
     // Time to actually perform the action
     if (props.listId === sourceListId) {
       if (props?.row?.componentType === 'part') {
@@ -281,7 +282,7 @@ const cardTarget = {
 
         // props.moveCard()
       } else {
-        props.moveCard(dragIndex, hoverIndex)
+        props.props.moveCard(dragIndex, hoverIndex)
       }
       // debugger
 

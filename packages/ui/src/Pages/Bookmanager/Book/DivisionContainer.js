@@ -61,12 +61,7 @@ class Container extends Component {
       minHeight: '80px',
     }
     if (this.props.isOver) {
-      style = Object.assign(style, {
-        // backgroundColor: '#0B65CB',
-        // border: '2px solid #0B65CB',
-        // opacity: 0.5,
-        // margin: '10px',
-      })
+      style = Object.assign(style, {})
     }
 
     return connectDropTarget(
@@ -83,7 +78,7 @@ class Container extends Component {
                 collapseAll={collapseAll}
                 index={i}
                 // key={bookComponent.id}
-                listId={this.props.id}
+                listId={this.props.divisionId}
                 moveCard={this.props.moveCard}
                 onRowClick={this.props.onRowClick}
                 removeCard={this.props.removeCard}
