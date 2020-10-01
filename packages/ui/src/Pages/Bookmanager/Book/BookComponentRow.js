@@ -61,14 +61,15 @@ class BookComponentRow extends Component {
     return (
       <Row
         canDrag
-        changeSection={this.props.changeSection}
         check={this.check}
+        // changeSection={this.props.changeSection}
         collapsed={this.state.collapsed}
         index={index}
         key={row.id}
         listId={this.props.listId}
         onRowClick={row.componentType === 'part' ? null : onRowClick}
         props={this.props}
+        // props={this.props}
         row={row}
         selectedRows={this.props.selectedRows}
         setCollapsed={setCollapsed}
@@ -101,6 +102,7 @@ class BookComponentRow extends Component {
                         onRowClick={
                           rowL2.componentType === 'part' ? null : onRowClick
                         }
+                        props={this.props}
                         row={rowL2}
                         selectedRows={this.props.selectedRows}
                         unCheck={this.unCheck}

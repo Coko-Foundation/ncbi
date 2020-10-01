@@ -226,6 +226,7 @@ const BookManagerPage = ({
               disableDnd={
                 data.getBook.settings?.toc?.order_chapters_by === 'manual'
               }
+              divisionId={section.id}
               id={section.id}
               moveCard={(dragIndex, moveIndex) => {
                 const dataUpdate = cloneDeep(
@@ -292,6 +293,7 @@ const BookManagerPage = ({
                 history.push(bookComponentUrl)
               }}
               pushCard={(bookComponent, index, sectionId) => {
+                console.log('push card', bookComponent, index, sectionId)
                 const dataUpdate = cloneDeep(
                   client.readQuery({
                     query: query.GET_BOOK_USERS,
@@ -307,7 +309,6 @@ const BookManagerPage = ({
                 )
 
                 const foundDivision = section
-                console.log('1', bookComponent, data.getBook.divisions)
                 const previousDivision = data.getBook.divisions.find(
                   div => div.id === bookComponent.listId,
                 )
@@ -369,13 +370,13 @@ const BookManagerPage = ({
                 index,
                 row: { id, partId },
               }) => {
-                // console.log('update order in backend', {
-                //   bookId: data.getBook.id,
-                //   divisionId,
-                //   id,
-                //   index,
-                //   partId,
-                // })
+                console.log('update order in backend', {
+                  bookId: data.getBook.id,
+                  divisionId,
+                  id,
+                  index,
+                  partId,
+                })
                 updateBookComponentOrder({
                   variables: {
                     bookId: data.getBook.id,
