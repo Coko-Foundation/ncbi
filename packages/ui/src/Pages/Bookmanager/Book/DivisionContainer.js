@@ -42,7 +42,6 @@ class Container extends Component {
   moveCard(dragIndex, hoverIndex) {
     const { bookComponents } = this.state
     const dragCard = bookComponents[dragIndex]
-    console.log('dragCard', dragCard)
     this.setState(
       update(this.state, {
         bookComponents: {

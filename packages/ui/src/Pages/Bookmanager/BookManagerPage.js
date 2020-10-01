@@ -11,7 +11,6 @@ import { useQuery, useMutation, useApolloClient } from '@apollo/react-hooks'
 import { Accordion, TextField, Button } from '@pubsweet/ui'
 import { th } from '@pubsweet/ui-toolkit'
 import _, { cloneDeep } from 'lodash'
-
 import DivisionContainer from './Book/DivisionContainer'
 import query from './graphql'
 import {
@@ -293,7 +292,7 @@ const BookManagerPage = ({
                 )
 
                 const foundDivision = section
-
+                console.log('1', bookComponent, data.getBook.divisions)
                 const previousDivision = data.getBook.divisions.find(
                   div => div.id === bookComponent.listId,
                 )
@@ -334,7 +333,6 @@ const BookManagerPage = ({
                   }
                   return div
                 })
-                console.log('dataUpdate', dataUpdate)
                 client.writeQuery({
                   data: dataUpdate,
                   query: query.GET_BOOK_USERS,
@@ -356,13 +354,13 @@ const BookManagerPage = ({
                 index,
                 row: { id, partId },
               }) => {
-                console.log('update order in backend', {
-                  bookId: data.getBook.id,
-                  divisionId,
-                  id,
-                  index,
-                  partId,
-                })
+                // console.log('update order in backend', {
+                //   bookId: data.getBook.id,
+                //   divisionId,
+                //   id,
+                //   index,
+                //   partId,
+                // })
                 updateBookComponentOrder({
                   variables: {
                     bookId: data.getBook.id,
