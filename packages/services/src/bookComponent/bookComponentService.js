@@ -153,29 +153,28 @@ class BookComponentService {
 
     const createdBookComponent = await bookComponentService.save()
 
-    if (this.baseModel === 'chapter') {
-      const teamServices = await TeamService.create(bookComponentService)
+    if (data.componentType === 'part') return bookComponentService
+    const teamServices = await TeamService.create(bookComponentService)
 
-      /* find Author Team and assigning current user to the created BookComponent */
-      const teamServiceEditor = teamServices.find(
-        teamService => teamService.teamModel.role === 'author',
-      )
+    /* find Author Team and assigning current user to the created BookComponent */
+    const teamServiceEditor = teamServices.find(
+      teamService => teamService.teamModel.role === 'author',
+    )
 
-      await TeamMember.query().insert({
-        status: 'enabled',
-        teamId: teamServiceEditor.teamModel.id,
-        userId,
-      })
+    await TeamMember.query().insert({
+      status: 'enabled',
+      teamId: teamServiceEditor.teamModel.id,
+      userId,
+    })
 
-      await Channel.query().upsertGraphAndFetch(
-        {
-          bookComponentVersionId: createdBookComponent.bookComponentVersionId,
-          members: [{ user: { id: userId } }],
-          topic: 'feedback-channel',
-        },
-        { relate: true },
-      )
-    }
+    await Channel.query().upsertGraphAndFetch(
+      {
+        bookComponentVersionId: createdBookComponent.bookComponentVersionId,
+        members: [{ user: { id: userId } }],
+        topic: 'feedback-channel',
+      },
+      { relate: true },
+    )
 
     return bookComponentService
   }

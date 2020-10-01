@@ -545,11 +545,10 @@ module.exports = {
     async fileVersions(bookComponent) {
       bookComponent.fileVersions = Promise.all(
         (bookComponent.fileVersions || []).map(async fv => {
-          fv.files = await fv.getFiles()
+          fv.files = await fv.getFiles().debug()
           return fv
         }),
       )
-
       return await bookComponent.fileVersions
     },
     async publishedVersions(bookComponent, _, ctx) {
