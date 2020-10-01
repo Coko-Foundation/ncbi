@@ -25,6 +25,9 @@ class BookComponent extends BaseModel {
     const { model: bookComponentFileModel } = require('../bookComponentFile')
     const { model: FileModel } = require('../file')
     const { model: Division } = require('../division')
+    const {
+      models: [{ model: User }],
+    } = require('@pubsweet/model-user')
 
     return {
       book: {
@@ -42,6 +45,14 @@ class BookComponent extends BaseModel {
         },
         modelClass: Division,
         relation: Model.BelongsToOneRelation,
+      },
+      owner: {
+        join: {
+          from: 'book_component.owner_id',
+          to: 'users.id',
+        },
+        modelClass: User,
+        relation: Model.HasOneRelation,
       },
       files: {
         join: {
@@ -177,6 +188,9 @@ class BookComponent extends BaseModel {
             type: ['object'],
           },
           type: ['object'],
+        },
+        ownerId: {
+          type: ['string', 'null'],
         },
         parentId: {
           type: ['string', 'null'],

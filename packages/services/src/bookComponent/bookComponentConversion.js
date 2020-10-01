@@ -1,54 +1,74 @@
+/* eslint-disable consistent-return */
+/* eslint-disable no-return-await */
 /* eslint-disable no-console */
 /* eslint-disable no-await-in-loop */
 /* eslint-disable no-restricted-syntax */
 const InputMessage = require('../ncbiConnectionManager/inputMessage')
-// const BookPart = require('../xmlBaseModel/bookPart')
+const BookPart = require('../xmlBaseModel/bookPart')
+const BookComponentService = require('./bookComponentService')
 
 class BookComponentConversion extends InputMessage {
   async handleMessage() {
-    // for (const val of this.notifications) {
-    // const source = this.getConvertedXmlFile(val.data.jobId)
-    // try {
-    //   parsedData = new BookPart(source)
-    // } catch (e) {
-    //   console.log(e)
-    // }
-    //         if (parsedData) {
-    //           return await BookComponentService.CreateNewVersion(
-    //             {
-    //               abstract: parsedData.metadata.abstract,
-    //               bookId,
-    //               componentType: parsedData.type,
-    //               files: filesModel,
-    //               metadata: {
-    //                 ...parsedData.metadata,
-    //                 book_component_id: parsedData.id,
-    //                 date_created: await parsedData.metadata.date_created,
-    //                 date_updated: await parsedData.metadata.date_updated,
-    //                 filename: sourceFile.name,
-    //                 section_titles: (
-    //                   (parsedData.body || parsedData.namedBookPartBody || {})
-    //                     .section || []
-    //                 ).map(sec => sec.title),
-    //               },
-    //               title: parsedData.metadata.title,
-    //             },
-    //             context.user,
-    //           )
-    //         }
-    // BookComponent.query()
-    //   .patch({})
-    //   .findOne({ jobId: val.data.job_id })
-    // }
+    for (const val of this.notifications) {
+      let parsedData = {}
+      console.log(this.files[val.data.job_id])
+      const { source, filename } = this.files[val.data.job_id].convertedFile
+      try {
+        parsedData = new BookPart(source.toString())
+      } catch (e) {
+        console.log(e)
+      }
 
-    console.log('------------------------------------')
-    console.log(this.notifications)
-    console.log('------------------------------------')
-    console.log(this.files)
+      const {
+        model: { id, bookId },
+      } = await BookComponentService.getBookComponent({
+        job_id: val.data.job_id,
+      })
+
+      if (parsedData) {
+        return await BookComponentService.CreateNewVersion({
+          abstract: parsedData.metadata.abstract,
+          bookId,
+          componentType: parsedData.type,
+          files: this.transformFiles(val.data.job_id),
+          id,
+          metadata: {
+            ...parsedData.metadata,
+            book_component_id: parsedData.id,
+            date_created: await parsedData.metadata.date_created,
+            date_updated: await parsedData.metadata.date_updated,
+            filename,
+            section_titles: (
+              (parsedData.body || parsedData.namedBookPartBody || {}).section ||
+              []
+            ).map(sec => sec.title),
+          },
+          title: parsedData.metadata.title,
+        })
+      }
+
+      return false
+    }
   }
 
-  getConvertedXmlFile(jobId) {
-    this.files[jobId].find()
+  transformFiles(jobId) {
+    return [
+      {
+        bookComponentId: null,
+        category: 'converted',
+        fileId: this.files[jobId].convertedFile.id,
+      },
+      ...this.files[jobId].supportFiles.map(support => ({
+        bookComponentId: null,
+        category: support.category,
+        fileId: support.id,
+      })),
+      ...this.files[jobId].imageFiles.map(image => ({
+        bookComponentId: null,
+        category: image.category,
+        fileId: image.id,
+      })),
+    ]
   }
 }
 

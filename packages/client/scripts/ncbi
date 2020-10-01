@@ -41,6 +41,11 @@ startApp () {
   fi
 }
 
+loadJobMessage () {
+  array=("node ../services/src/kafkaService/reRunNcbiJob.js")
+  runApp "${array[@]}"
+}
+
 restartApp () {
   stopApp
   startApp
@@ -181,6 +186,12 @@ while test $# -gt 0; do
     -s|--start)
       if test $# -gt 0; then
         startApp
+      fi
+      shift
+      ;;
+    -l|--load-data)
+      if test $# -gt 0; then
+        loadJobMessage
       fi
       shift
       ;;

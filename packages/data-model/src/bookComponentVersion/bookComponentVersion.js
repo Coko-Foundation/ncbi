@@ -19,6 +19,10 @@ class BookComponentVersion extends BaseModel {
     const { model: BookComponentModel } = require('../bookComponent')
     const { model: bookComponentFileModel } = require('../bookComponentFile')
     const { model: FileModel } = require('../file')
+    const {
+      models: [{ model: User }],
+    } = require('@pubsweet/model-user')
+
     return {
       book: {
         join: {
@@ -57,6 +61,14 @@ class BookComponentVersion extends BaseModel {
         modelClass: FileModel,
         relation: BaseModel.ManyToManyRelation,
       },
+      owner: {
+        join: {
+          from: 'book_component_version.owner_id',
+          to: 'users.id',
+        },
+        modelClass: User,
+        relation: Model.HasOneRelation,
+      },
     }
   }
 
@@ -68,6 +80,7 @@ class BookComponentVersion extends BaseModel {
       'bookId',
       'metadata',
       'jobId',
+      'ownerId',
       'publishedDate',
       'isReplacement',
       'status',

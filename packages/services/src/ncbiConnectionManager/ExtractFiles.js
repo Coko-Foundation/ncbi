@@ -1,9 +1,13 @@
+/* eslint-disable no-return-await */
+/* eslint-disable class-methods-use-this */
 /* eslint-disable no-restricted-syntax */
 /* eslint-disable no-await-in-loop */
 const config = require('config')
 const Zip = require('adm-zip')
 const NcbiService = require('./ncbiService')
 const FtpAdapter = require('./ftpAdapter')
+const { model: File } = require('ncbi-data-model/src/file')
+const FileType = require('file-type')
 
 const FTP_WORD_OUTPUT_PATH = '/convert/word/out'
 
@@ -40,10 +44,111 @@ class ExtractFiles {
   async unzipFile(file, jobId) {
     const zip = new Zip(file)
     this.files[jobId] = {}
+    const allFiles = {}
     zip.getEntries().forEach(async entry => {
       const { entryName } = entry
-      this.files[jobId][entryName] = zip.readFile(entry)
+      allFiles[entryName] = zip.readFile(entry)
     })
+
+    this.files[jobId].convertedFile = await this.getConvertedXmlFile(allFiles)
+    this.files[jobId].supportFiles = await this.getSupportFiles(allFiles)
+    this.files[jobId].imageFiles = await this.getImageFiles(allFiles)
+    this.files[jobId].supplementaryFiles = await this.supplementaryFiles(
+      allFiles,
+    )
+  }
+
+  async getConvertedXmlFile(files) {
+    const fileNames = Object.keys(files)
+    const filename = fileNames.find(
+      file => file.includes('.xml') && !file.includes('eXtyles'),
+    )
+
+    const source = files[filename]
+    delete files[filename]
+
+    return await this.fileSave({
+      category: 'converted',
+      filename,
+      source,
+    })
+  }
+
+  async getSupportFiles(files) {
+    const fileNames = Object.keys(files)
+    const filenames = fileNames.filter(file => file.includes('eXtyles'))
+
+    const source = {}
+    filenames.forEach(file => {
+      source[file] = files[file]
+      delete files[file]
+    })
+
+    return await Promise.all(
+      filenames.map(
+        async filename =>
+          await this.fileSave({
+            category: 'support',
+            filename,
+            source: source[filename],
+          }),
+      ),
+    )
+  }
+
+  async getImageFiles(files) {
+    const fileNames = Object.keys(files)
+    const filenames = fileNames.filter(
+      file =>
+        file.toLowerCase().endsWith('.jpg') ||
+        file.toLowerCase().endsWith('.jpeg') ||
+        file.toLowerCase().endsWith('.png') ||
+        file.toLowerCase().endsWith('.gif') ||
+        file.toLowerCase().endsWith('.tiff'),
+    )
+
+    const source = {}
+    filenames.forEach(file => {
+      source[file] = files[file]
+      delete files[file]
+    })
+
+    return await Promise.all(
+      filenames.map(
+        async filename =>
+          await this.fileSave({
+            category: 'image',
+            filename,
+            source: source[filename],
+          }),
+      ),
+    )
+  }
+
+  async supplementaryFiles(files) {
+    const filenames = Object.keys(files)
+
+    return await Promise.all(
+      filenames.map(
+        async filename =>
+          await this.fileSave({
+            category: 'supplementary',
+            filename,
+            source: files[filename],
+          }),
+      ),
+    )
+  }
+
+  async fileSave(data) {
+    const fileService = new File({
+      category: data.category,
+      fileSize: Buffer.byteLength(data.source),
+      mimeType: await FileType.fromBuffer(data.source).mime,
+      name: data.filename,
+      source: data.source,
+    })
+    return await fileService.save()
   }
 }
 

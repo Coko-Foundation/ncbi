@@ -10,7 +10,6 @@ const FileVersionStatus = require('./fileVersionStatus')
 const {
   models: [{ model: Channel }],
 } = require('ncbi-data-model/src/channel')
-const uuid = require('uuid')
 const {
   model: BookComponentVersion,
 } = require('ncbi-data-model/src/bookComponentVersion')
@@ -50,6 +49,7 @@ class BookComponentService {
         bookComponentId: this.model.bookComponentVersionId,
       })
       .orderBy('created', 'desc')
+      .debug()
 
     let bookComponentVersions = bookComponentLatestVersion
 
@@ -72,22 +72,23 @@ class BookComponentService {
       ),
     )
     bookComponentVersions = await bookComponentVersion.save()
-
+    console.log(files)
     if (files.length > 0) {
       await BookComponentVersion.relatedQuery('files')
         .for(bookComponentVersions)
         .insert(files)
+        .debug()
     }
 
     return bookComponentVersions
   }
 
   async clone(userId) {
-    const {
-      bookComponentVersionId,
-      versionName,
-      isReplacement,
-    } = this.baseModel
+    // const {
+    //   bookComponentVersionId,
+    //   versionName,
+    //   isReplacement,
+    // } = this.baseModel
 
     const trx = await BookComponent.startTransaction()
 
@@ -98,20 +99,20 @@ class BookComponentService {
     this.baseModel.isReplacement = false
     this.baseModel.publishedDate = null
     this.baseModel.parentId = null
-    this.baseModel.bookComponentVersionId = uuid.v4()
+    // this.baseModel.bookComponentVersionId = uuid.v4()
     await this.save(trx)
 
-    const clonedComponent = new BookComponent(
-      Object.assign(omit(this.model, ['id']), {
-        bookComponentVersionId,
-        isReplacement,
-        parentId: this.model.id,
-        publishedDate: new Date().toISOString(),
-        status: 'published',
-        versionName,
-      }),
-    )
-    await clonedComponent.save(trx)
+    // const clonedComponent = new BookComponent(
+    //   Object.assign(omit(this.model, ['id']), {
+    //     bookComponentVersionId,
+    //     isReplacement,
+    //     parentId: this.model.id,
+    //     publishedDate: new Date().toISOString(),
+    //     status: 'published',
+    //     versionName,
+    //   }),
+    // )
+    // await clonedComponent.save(trx)
 
     await trx.commit()
 
@@ -204,7 +205,31 @@ class BookComponentService {
     return bookComponent
   }
 
-  static async CreateNewVersion(data, user) {
+  static async CreateNewVersion(data) {
+    let componentService = null
+    const user = data.ownerId
+
+    if (data.id) {
+      if (data.publishedDate) {
+        await componentService.clone(user)
+      } else {
+        componentService = new BookComponentService(
+          omit(data, ['files', 'bookComponentId']),
+        )
+        await componentService.save()
+      }
+    } else {
+      componentService = await BookComponentService.create(data, user)
+    }
+
+    if (data.files && data.files.length > 0) {
+      await componentService.createVersion(data.files || [])
+    }
+
+    return componentService
+  }
+
+  static async CreateNewVersionTemp(data, user) {
     let componentService = null
     if (data.bookComponentId) {
       componentService = await BookComponentService.getBookComponent({

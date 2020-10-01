@@ -9,9 +9,10 @@ create table book_component (
   book_id uuid not null references books,
   book_component_version_id uuid not null,
   parent_id uuid,
+  owner_id uuid not null references users,
 
   -- own
-  jobId text default null,
+  job_id text default null,
   abstract text,
   status text,
   is_replacement boolean default false,
