@@ -1,7 +1,7 @@
 /* eslint-disable no-return-await */
 /* eslint-disable no-param-reassign */
 const uuid = require('uuid')
-const { map, groupBy, flatten } = require('lodash')
+const { map, groupBy, flatten, uniq } = require('lodash')
 const {
   getPubsub,
   asyncIterators,
@@ -431,8 +431,9 @@ const updateBookComponentOrder = async (
     const bookPart = await BookComponent.query().findOne({ id: partId })
     bookPart.bookComponents.splice(index, 0, id)
     await BookComponent.query()
-      .patch({ bookComponents: bookPart.bookComponents })
+      .patch({ bookComponents: uniq(bookPart.bookComponents) })
       .findOne({ id: partId })
+      .debug()
   }
 
   const book = await Book.query().findOne({ id: bookId })
