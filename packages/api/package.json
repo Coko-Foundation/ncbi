@@ -33,7 +33,8 @@
     "pubsweet-server": "^13.11.0",
     "uuid": "^8.2.0",
     "regenerator-runtime": "^0.13.3",
-    "kafka-rest": "^0.0.5",
+    "file-type": "^14.6.2",
+    "concat-stream": "^2.0.0",
     "supertest": "^4.0.2"
   },
   "scripts": {
