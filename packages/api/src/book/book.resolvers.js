@@ -173,7 +173,19 @@ const getBookDivisions = async (_, { bookId }, ctx) => {}
 module.exports = {
   Book: {
     async bookComponents(book, _, ctx) {
-      return await BookComponent.query().whereIn('id', book.bookComponents)
+      const bookComponents = await BookComponent.query().whereIn(
+        'id',
+        book.bookComponents,
+      )
+
+      return await Promise.all(
+        bookComponents.map(async bookComponent => {
+          const bc = new BookComponent(bookComponent)
+          return await bc
+            .getBookComponentVersions()
+            .orderByRaw('file_versions.version_name::int desc')
+        }),
+      )
     },
     async organisation(book, _, ctx) {
       const teams = await ctx.connectors.Team.fetchAll(

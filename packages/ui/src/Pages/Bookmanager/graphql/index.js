@@ -117,6 +117,7 @@ const bookComponent = `
     date_created
     date_updated
     section_titles
+    filename
   }
   channels {
     id
@@ -206,6 +207,7 @@ const GET_BOOK_USERS = gql`
           date_created
           date_updated
           section_titles
+          filename
         }
       }
       parts {
