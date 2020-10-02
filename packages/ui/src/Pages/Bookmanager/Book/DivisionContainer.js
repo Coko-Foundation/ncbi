@@ -1,10 +1,11 @@
+/* eslint-disable class-methods-use-this */
 /* eslint-disable no-param-reassign */
 /* eslint-disable no-debugger */
 /* eslint-disable react/jsx-no-bind */
 /* eslint-disable react/prop-types */
 import React, { Component } from 'react'
 import styled from 'styled-components'
-import update from 'immutability-helper'
+// import update from 'immutability-helper'
 import { DropTarget } from 'react-dnd'
 import BookComponentRow from './BookComponentRow'
 
@@ -18,40 +19,45 @@ class Container extends Component {
     // this.state = { collapsed: false }
   }
   pushCard(bookComponent, index) {
-    this.state.bookComponents.splice(index, 0, bookComponent.row)
+    console.log('pushCard', bookComponent, index)
 
-    this.setState(
-      update(this.state, {
-        bookComponents: {
-          $set: this.state.bookComponents,
-        },
-      }),
-    )
+    // this.state.bookComponents.splice(index, 0, bookComponent.row)
+    // this.setState(
+    //   update(this.state, {
+    //     bookComponents: {
+    //       $set: this.state.bookComponents,
+    //     },
+    //   }),
+    // )
   }
 
   removeCard(index) {
-    this.setState(
-      update(this.state, {
-        bookComponents: {
-          $splice: [[index, 1]],
-        },
-      }),
-    )
+    console.log('removeCard')
+
+    // this.setState(
+    //   update(this.state, {
+    //     bookComponents: {
+    //       $splice: [[index, 1]],
+    //     },
+    //   }),
+    // )
   }
 
+  // eslint-disable-next-line class-methods-use-this
   moveCard(dragIndex, hoverIndex) {
-    const { bookComponents } = this.state
-    const dragCard = bookComponents[dragIndex]
-    this.setState(
-      update(this.state, {
-        bookComponents: {
-          $splice: [
-            [dragIndex, 1],
-            [hoverIndex, 0, dragCard],
-          ],
-        },
-      }),
-    )
+    console.log('moveCard', dragIndex, hoverIndex)
+    // const { bookComponents } = this.state
+    // const dragCard = bookComponents[dragIndex]
+    // this.setState(
+    //   update(this.state, {
+    //     bookComponents: {
+    //       $splice: [
+    //         [dragIndex, 1],
+    //         [hoverIndex, 0, dragCard],
+    //       ],
+    //     },
+    //   }),
+    // )
   }
 
   render() {
@@ -66,7 +72,6 @@ class Container extends Component {
 
     return connectDropTarget(
       <div data-test-id={this.props.testId} style={{ ...style }}>
-        {/* {console.log(bookComponents)} */}
         {bookComponents.map((bookComponent, i) =>
           // console.log(bookComponents, this.props.id)
           // debugger
@@ -77,7 +82,7 @@ class Container extends Component {
                 changeSection={this.props.pushCard}
                 collapseAll={collapseAll}
                 index={i}
-                // key={bookComponent.id}
+                key={bookComponent.id}
                 listId={this.props.divisionId}
                 moveCard={this.props.moveCard}
                 onRowClick={this.props.onRowClick}
@@ -85,6 +90,7 @@ class Container extends Component {
                 row={bookComponent}
                 selectedRows={this.props.selectedRows}
                 setSelectedRows={this.props.setSelectedRows}
+                updateOrder={this.props.updateOrder}
               />
             </>
           ) : (
@@ -98,15 +104,19 @@ class Container extends Component {
 
 const bookComponentTarget = {
   drop(props, monitor, component) {
+    // const sourceObj = monitor.getItem()
+    // props.updateOrder(sourceObj)
     const sourceObj = monitor.getItem()
-    props.updateOrder(sourceObj)
+    console.log('change division drop', sourceObj)
   },
   hover(props, monitor, component) {
-    const { id } = props
+    const { divisionId } = props
+    console.log(props)
     const sourceObj = monitor.getItem()
-    if (id !== sourceObj.listId && props.bookComponents.length === 0) {
+    console.log('change division hover', sourceObj)
+    if (divisionId !== sourceObj.listId && props.bookComponents.length === 0) {
       sourceObj.index = props.bookComponents.length
-      props.pushCard(sourceObj, 0, id)
+      props.pushCard(sourceObj, 0, divisionId)
     }
   },
 }

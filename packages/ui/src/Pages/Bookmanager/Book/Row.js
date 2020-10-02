@@ -1,3 +1,6 @@
+/* eslint-disable no-unused-vars */
+/* eslint-disable no-debugger */
+/* eslint-disable prettier/prettier */
 /* eslint-disable spaced-comment */
 /* eslint-disable no-param-reassign */
 /* eslint-disable react/no-find-dom-node */
@@ -106,6 +109,7 @@ const RowElement = React.forwardRef(
 
     return (
       <div
+        data-type={row.componentType}
         ref={elementRef}
         style={{
           opacity: isDragging ? 0.7 : 1,
@@ -156,7 +160,7 @@ const RowElement = React.forwardRef(
             <Row secondData>
               <Column flexgrow={0}>
                 <Version>
-                  V{row.versionName}.{row.fileVersions.length + 1}
+                  V{row.versionName}.{row.fileVersions.length}
                 </Version>{' '}
               </Column>
               <Column flexgrow={1}>
@@ -187,7 +191,7 @@ const RowElement = React.forwardRef(
               <Column flexgrow={2}>
                 <Label>
                   <span> File Name: </span>
-                  {'test.doc '}
+                  {row.metadata?.filename}
                 </Label>
               </Column>
             </Row>
@@ -199,12 +203,13 @@ const RowElement = React.forwardRef(
   },
 )
 const cardSource = {
-  beginDrag(props) {
-    console.log('begin drag')
+  beginDrag(props, monitor, component) {
     return {
       index: props.index,
       listId: props.listId,
       row: cloneDeep(props.row),
+      sorceParentType: component.getNode().parentNode?.dataset?.type,
+      sourceType: component.getNode().dataset?.type,
     }
   },
   canDrag(props, monitor) {
@@ -213,18 +218,26 @@ const cardSource = {
 }
 
 const cardTarget = {
+  drop(props, monitor, component) {
+    props.props.updateOrder(monitor.getItem())
+  },
   hover(props, monitor, component) {
     const dragIndex = monitor.getItem().index
     const hoverIndex = props.index
     const sourceListId = monitor.getItem().listId
+    // Determine rectangle on screen
+    const hoverBoundingRect = component.getNode().getBoundingClientRect()
 
+    // item we are draging type and its parent
+    const { sorceParentType, sourceType } = monitor.getItem()
+
+    const targetType = component.getNode().dataset?.type
+    const targetParentType = component.getNode().parentNode?.dataset?.type
     // Don't replace items with themselves
     if (dragIndex === hoverIndex && sourceListId === props.listId) {
       return
     }
 
-    // Determine rectangle on screen
-    const hoverBoundingRect = component.getNode().getBoundingClientRect()
     // Get vertical middle
     const hoverMiddleY1 =
       (hoverBoundingRect.bottom - hoverBoundingRect.top) / 2 - 10
@@ -238,7 +251,7 @@ const cardTarget = {
     const hoverClientY = clientOffset.y - hoverBoundingRect.top
 
     if (sourceListId !== props.listId) {
-      console.log(sourceListId, props.listId)
+      // console.log(sourceListId, props.listId)
       let updateIndex =
         hoverClientY > hoverMiddleY1
           ? monitor.getItem().index + 1
@@ -253,15 +266,7 @@ const cardTarget = {
     // Only perform the move when the mouse has crossed half of the items height
     // When dragging downwards, only move when the cursor is below 50%
     // When dragging upwards, only move when the cursor is above 50%
-    // console.log(
-    //   '---',
-    //   dragIndex,
-    //   hoverIndex,
-    //   monitor.getItem().row.componentType,
-    //   props?.row?.componentType,
-    //   hoverClientY,
-    //   hoverMiddleY1,
-    // )
+
     // Dragging downwards
     if (dragIndex < hoverIndex && hoverClientY < hoverMiddleY1) {
       return
@@ -272,18 +277,35 @@ const cardTarget = {
       return
     }
 
-    console.log(props.listId === sourceListId, props.props, monitor.getItem())
+    //not allow to nest 3 levels of part
+    if (
+      sourceType === 'part' &&
+      targetType === 'part' &&
+      targetParentType === 'part'
+    ) {
+      return
+    }
+
     // Time to actually perform the action
     if (props.listId === sourceListId) {
-      if (props?.row?.componentType === 'part') {
+      if (targetType === 'part') {
+        // debugger
         monitor.getItem().row.parentid = props?.row.id
         monitor.getItem().row.partId = props?.row.id
         props.row.bookComponents.push(monitor.getItem().row.id)
-
-        // props.moveCard()
-      } else {
+        console.log('--- 1', monitor.getItem().row)
         props.props.moveCard(dragIndex, hoverIndex)
+        // props.moveCard()
+      } else if (props?.row.parentid) {
+        console.log('--- 2', monitor.getItem().row)
+        monitor.getItem().row.parentid = props?.row.parentid
+        monitor.getItem().row.partId = props?.row.parentid
+        props.row.bookComponents.push(monitor.getItem().row.id)
+        props.props.moveCard(dragIndex, hoverIndex)
+      } else {
+        console.log('--- 3', monitor.getItem().row)
       }
+      props.props.moveCard(dragIndex, hoverIndex)
       // debugger
 
       // Note: we're mutating the monitor item here!

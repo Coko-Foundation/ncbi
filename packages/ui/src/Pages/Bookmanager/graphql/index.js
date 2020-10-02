@@ -213,6 +213,7 @@ const GET_BOOK_USERS = gql`
       parts {
         id
         bookId
+        bookComponents
         bookComponentVersionId
          title
         updated
@@ -385,6 +386,7 @@ const UPLOAD_CONVERT_FILE = gql`
           bookComponents
           bookComponentVersionId
           title
+          componentType
           updated
           created
           publishedDate
@@ -406,11 +408,13 @@ const UPLOAD_CONVERT_FILE = gql`
             date_created
             date_updated
             section_titles
+            filename 
           }
         }
       divisions {
         id
         label
+        bookComponents
       }
     }
   }
@@ -628,6 +632,7 @@ const NEW_PART = gql`
     date_created
     date_updated
     section_titles
+    filename
   }
   channels {
     id

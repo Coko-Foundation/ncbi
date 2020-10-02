@@ -62,14 +62,12 @@ class BookComponentRow extends Component {
       <Row
         canDrag
         check={this.check}
-        // changeSection={this.props.changeSection}
         collapsed={this.state.collapsed}
         index={index}
         key={row.id}
         listId={this.props.listId}
         onRowClick={row.componentType === 'part' ? null : onRowClick}
         props={this.props}
-        // props={this.props}
         row={row}
         selectedRows={this.props.selectedRows}
         setCollapsed={setCollapsed}
@@ -117,122 +115,3 @@ class BookComponentRow extends Component {
   }
 }
 export default BookComponentRow
-
-// const cardSource = {
-//   beginDrag(props) {
-//     return {
-//       index: props.index,
-//       listId: props.listId,
-//       row: cloneDeep(props.row),
-//     }
-//   },
-//   canDrag(props, monitor) {
-//     return props.canDrag
-//   },
-
-//   // endDrag(props, monitor) {
-//   //   const item = monitor.getItem()
-//   //   const dropResult = monitor.getDropResult()
-
-//   //   console.log(item, dropResult)
-//   //   // if (dropResult && dropResult.listId !== item.listId) {
-//   //   //   props.removeCard(item.index)
-//   //   // }
-//   // },
-// }
-
-// const cardTarget = {
-//   hover(props, monitor, component) {
-//     const dragIndex = monitor.getItem().index
-//     const hoverIndex = props.index
-//     const sourceListId = monitor.getItem().listId
-
-//     // Don't replace items with themselves
-//     if (dragIndex === hoverIndex && sourceListId === props.listId) {
-//       return
-//     }
-
-//     // Determine rectangle on screen
-//     const hoverBoundingRect = findDOMNode(component).getBoundingClientRect()
-
-//     // Get vertical middle
-//     const hoverMiddleY1 =
-//       (hoverBoundingRect.bottom - hoverBoundingRect.top) / 2 - 10
-//     const hoverMiddleY2 =
-//       (hoverBoundingRect.bottom - hoverBoundingRect.top) / 2 + 10
-
-//     // Determine mouse position
-//     const clientOffset = monitor.getClientOffset()
-
-//     // Get pixels to the top
-//     const hoverClientY = clientOffset.y - hoverBoundingRect.top
-
-//     if (sourceListId !== props.listId) {
-//       let updateIndex =
-//         hoverClientY > hoverMiddleY1
-//           ? component.props.index + 1
-//           : component.props.index - 1
-//       updateIndex = updateIndex < 0 ? 0 : updateIndex
-//       monitor.getItem().index = updateIndex
-
-//       component.props.changeSection(
-//         monitor.getItem(),
-//         updateIndex,
-//         props.listId,
-//       )
-//       return
-//     }
-
-//     // Only perform the move when the mouse has crossed half of the items height
-//     // When dragging downwards, only move when the cursor is below 50%
-//     // When dragging upwards, only move when the cursor is above 50%
-//     // console.log(
-//     //   '---',
-//     //   dragIndex,
-//     //   hoverIndex,
-//     //   monitor.getItem().row.componentType,
-//     //   props?.row?.componentType,
-//     //   hoverClientY,
-//     //   hoverMiddleY1,
-//     // )
-//     // Dragging downwards
-//     if (dragIndex < hoverIndex && hoverClientY < hoverMiddleY1) {
-//       return
-//     }
-
-//     // Dragging upwards
-//     if (dragIndex > hoverIndex && hoverClientY > hoverMiddleY2) {
-//       return
-//     }
-
-//     // Time to actually perform the action
-//     if (props.listId === sourceListId) {
-//       if (props?.row?.componentType === 'part') {
-//         monitor.getItem().row.parentid = props?.row.id
-//         monitor.getItem().row.partId = props?.row.id
-//         props.row.bookComponents.push(monitor.getItem().row.id)
-//         console.log(monitor.getItem())
-//         // props.moveCard()
-//       } else {
-//         props.moveCard(dragIndex, hoverIndex)
-//       }
-//       // debugger
-
-//       // Note: we're mutating the monitor item here!
-//       // Generally it's better to avoid mutations,
-//       // but it's good here for the sake of performance
-//       // to avoid expensive index searches.
-//       monitor.getItem().index = hoverIndex
-//     }
-//   },
-// }
-
-// export default flow(
-//   DropTarget('BOOK_COMPONENT', cardTarget, connect => ({
-//     connectDropTarget: connect.dropTarget(),
-//   })),
-//   DragSource('BOOK_COMPONENT', cardSource, (connect, monitor) => ({
-//     connectDragSource: connect.dragSource(),
-//     isDragging: monitor.isDragging(),
-//   })),
-// )(BookComponentRow)
