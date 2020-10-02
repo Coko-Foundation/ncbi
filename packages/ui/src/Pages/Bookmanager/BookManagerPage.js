@@ -47,7 +47,7 @@ const HeaderAccorddion = styled.div`
   display: flex;
   left: 100px;
 `
-
+// eslint-disable-next-line no-unused-vars
 const arrayMove = (arr, oldIndex, newIndex) => {
   if (newIndex >= arr.length) {
     let k = newIndex - arr.length + 1
@@ -57,6 +57,23 @@ const arrayMove = (arr, oldIndex, newIndex) => {
   }
   arr.splice(newIndex, 0, arr.splice(oldIndex, 1)[0])
   return arr // for testing
+}
+// eslint-disable-next-line no-unused-vars
+const array_move = (arr, old_index, new_index) => {
+  if (new_index >= arr.length) {
+    let k = new_index - arr.length + 1
+    while (k--) {
+      arr.push(undefined)
+    }
+  }
+  arr.splice(new_index, 0, arr.splice(old_index, 1)[0])
+  return arr // for testing
+}
+const sortedBookComponents = (collection, orderdIds) => {
+  const sortedCollection = _.sortBy(collection, item =>
+    orderdIds.indexOf(item.id),
+  )
+  return unflatten(sortedCollection)
 }
 
 const unflatten = arr => {
@@ -219,8 +236,9 @@ const BookManagerPage = ({
             )}
 
             <DivisionContainer
-              bookComponents={unflatten(
+              bookComponents={sortedBookComponents(
                 bcFullList.filter(item => item.divisionId === section.id),
+                section.bookComponents,
               )}
               collapseAll={collapseAll}
               disableDnd={
@@ -229,6 +247,8 @@ const BookManagerPage = ({
               divisionId={section.id}
               id={section.id}
               moveCard={(dragIndex, moveIndex) => {
+                console.log('move card book manager', dragIndex, moveIndex)
+                // get old data from main query
                 const dataUpdate = cloneDeep(
                   client.readQuery({
                     query: query.GET_BOOK_USERS,
@@ -242,13 +262,11 @@ const BookManagerPage = ({
                     },
                   }),
                 )
-                const divisionIndex = dataUpdate.getBook.divisions.findIndex(
-                  item => item.id === section.id,
-                )
 
-                dataUpdate.getBook.divisions = cloneDeep(
-                  dataUpdate.getBook.divisions,
-                ).map(div => {
+                const divisions = cloneDeep(dataUpdate.getBook.divisions)
+
+                // move book component in division
+                dataUpdate.getBook.divisions = divisions.map(div => {
                   if (div.id === section.id) {
                     div.bookComponents = arrayMove(
                       div.bookComponents,
@@ -259,21 +277,21 @@ const BookManagerPage = ({
                   return div
                 })
 
-                const sorting =
-                  dataUpdate.getBook.divisions[divisionIndex].bookComponents
                 const result = []
-
-                sorting.forEach(key => {
-                  let found = false
-                  dataUpdate.getBook.bookComponents.filter(item => {
-                    if (!found && item.id === key) {
-                      result.push(item)
-                      found = true
-                      return false
-                    }
-                    return true
-                  })
+                // sort bookComponents[] of book according  each division bookComponents[] field
+                _.forEach(dataUpdate.getBook.divisions, division => {
+                  const sorting = cloneDeep(division.bookComponents)
+                  const res = sortedBookComponents(
+                    data.getBook.bookComponents.filter(
+                      x => x.divisionId === division.id,
+                    ),
+                    sorting,
+                  )
+                  result.push(...res)
                 })
+
+                console.log('result ordered', result)
+
                 dataUpdate.getBook.bookComponents = result
                 client.writeQuery({
                   data: dataUpdate,
@@ -307,37 +325,42 @@ const BookManagerPage = ({
                     },
                   }),
                 )
-
+                // division where book compoennt is moved to
                 const foundDivision = section
+                const foundDivisionComponents = foundDivision.bookComponents
+                // previous devision
                 const previousDivision = data.getBook.divisions.find(
                   div => div.id === bookComponent.listId,
                 )
+                const previousDivisionComponents =
+                  previousDivision.bookComponents
+
+                const componentId = bookComponent.row.id
                 bookComponent.listId = sectionId
+
                 const foundIndex = previousDivision.bookComponents.findIndex(
-                  div => div.id === bookComponent.row.id,
+                  b => b === componentId,
                 )
-                previousDivision.bookComponents.splice(foundIndex, 1)
-                ;(foundDivision?.bookComponents || []).splice(
-                  index,
-                  0,
-                  bookComponent.row,
-                )
+
+                if (foundIndex > -1) {
+                  // we are removing from one section, and puting in another one
+                  previousDivisionComponents.splice(foundIndex, 1)
+
+                  foundDivisionComponents.push(bookComponent.row.id)
+                }
 
                 client.writeData({
                   data: previousDivision,
                   id: `Division:${previousDivision.id}`,
                 })
-
                 client.writeData({
                   data: bookComponent.row,
                   id: `BookComponent:${bookComponent.row.id}`,
                 })
-
                 client.writeData({
                   data: foundDivision,
                   id: `Division:${sectionId}`,
                 })
-
                 dataUpdate.getBook.divisions = cloneDeep(
                   dataUpdate.getBook.divisions,
                 ).map(div => {
@@ -349,6 +372,23 @@ const BookManagerPage = ({
                   }
                   return div
                 })
+
+                const result = []
+                // sort bookComponents[] of book according  each division bookComponents[] field
+                _.forEach(dataUpdate.getBook.divisions, division => {
+                  const sorting = cloneDeep(division.bookComponents)
+                  const res = sortedBookComponents(
+                    data.getBook.bookComponents.filter(
+                      x => x.divisionId === division.id,
+                    ),
+                    sorting,
+                  )
+                  result.push(...res)
+                })
+
+                dataUpdate.getBook.bookComponents = result
+
+                console.log('---', dataUpdate)
                 client.writeQuery({
                   data: dataUpdate,
                   query: query.GET_BOOK_USERS,
