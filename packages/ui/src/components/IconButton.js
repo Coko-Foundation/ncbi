@@ -78,6 +78,10 @@ const StyledButton = styled(UIButton)`
   &:hover {
     cursor: pointer;
   }
+
+  &:disabled {
+    cursor: not-allowed;
+  }
 `
 
 /**

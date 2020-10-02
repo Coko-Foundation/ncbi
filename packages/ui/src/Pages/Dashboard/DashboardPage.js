@@ -140,7 +140,7 @@ const DashboardPage = props => {
       dataKey: 'workflow',
       disableSort: true,
       width: 70,
-      label: '|-|',
+      label: 'Type',
     },
     {
       cellRenderer: () => ({ cellData, rowData }) => (
@@ -173,11 +173,11 @@ const DashboardPage = props => {
   ]
 
   const tools = [
-    // PublishBulk,
-    // ReadyPublishBulk,
-    // ApproveBulk,
-    // DownloadBulk,
-    // ArchiveBulk,
+    PublishBulk,
+    ReadyPublishBulk,
+    ApproveBulk,
+    DownloadBulk,
+    ArchiveBulk,
     DeleteBulk,
   ]
 
@@ -190,7 +190,7 @@ const DashboardPage = props => {
     <Root>
       <NavigationBar />
       <TableWithToolbar
-        pushRightAfter={0}
+        pushRightAfter={3}
         query={bookQuery}
         target="getBooks"
         tools={tools}
