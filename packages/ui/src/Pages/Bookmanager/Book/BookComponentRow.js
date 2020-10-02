@@ -13,6 +13,10 @@ import _ from 'lodash'
 // import ConstantsContext from '../../../../../client/app/constantsContext'
 import Row from './Row'
 
+const canDragComp = (comp, canDrag, divisionName) => {
+  if (divisionName !== 'body' || comp.componentType === 'part') return true
+  return canDrag
+}
 class BookComponentRow extends Component {
   // eslint-disable-next-line no-useless-constructor
   constructor(props) {
@@ -60,9 +64,10 @@ class BookComponentRow extends Component {
 
     return (
       <Row
-        canDrag
+        canDrag={canDragComp(row, this.props.canDrag, this.props.divisionName)}
         check={this.check}
         collapsed={this.state.collapsed}
+        // divisionName={this.props.divisionName}
         index={index}
         key={row.id}
         listId={this.props.listId}
