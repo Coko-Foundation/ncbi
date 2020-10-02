@@ -19,7 +19,7 @@ class Container extends Component {
     // this.state = { collapsed: false }
   }
   pushCard(bookComponent, index) {
-    console.log('pushCard', bookComponent, index)
+    console.log('push dc 2')
 
     // this.state.bookComponents.splice(index, 0, bookComponent.row)
     // this.setState(
@@ -45,7 +45,7 @@ class Container extends Component {
 
   // eslint-disable-next-line class-methods-use-this
   moveCard(dragIndex, hoverIndex) {
-    console.log('moveCard', dragIndex, hoverIndex)
+    console.log('move Card dc', dragIndex, hoverIndex)
     // const { bookComponents } = this.state
     // const dragCard = bookComponents[dragIndex]
     // this.setState(
@@ -67,9 +67,8 @@ class Container extends Component {
       minHeight: '80px',
     }
     if (this.props.isOver) {
-      style = Object.assign(style, {})
+      style = Object.assign(style, { border: '1px dashed grey' })
     }
-
     return connectDropTarget(
       <div data-test-id={this.props.testId} style={{ ...style }}>
         {bookComponents.map((bookComponent, i) =>
@@ -78,9 +77,10 @@ class Container extends Component {
           bookComponent.title ? (
             <>
               <BookComponentRow
-                canDrag={this.props.disableDnd}
+                canDrag={this.props.canDrag}
                 changeSection={this.props.pushCard}
                 collapseAll={collapseAll}
+                divisionName={this.props.divisionName}
                 index={i}
                 key={bookComponent.id}
                 listId={this.props.divisionId}
@@ -104,18 +104,17 @@ class Container extends Component {
 
 const bookComponentTarget = {
   drop(props, monitor, component) {
-    // const sourceObj = monitor.getItem()
-    // props.updateOrder(sourceObj)
     const sourceObj = monitor.getItem()
-    console.log('change division drop', sourceObj)
+    props.updateOrder(sourceObj)
+    // console.log('change division drop', sourceObj)
   },
   hover(props, monitor, component) {
     const { divisionId } = props
-    console.log(props)
     const sourceObj = monitor.getItem()
-    console.log('change division hover', sourceObj)
     if (divisionId !== sourceObj.listId && props.bookComponents.length === 0) {
       sourceObj.index = props.bookComponents.length
+      console.log('hover')
+
       props.pushCard(sourceObj, 0, divisionId)
     }
   },

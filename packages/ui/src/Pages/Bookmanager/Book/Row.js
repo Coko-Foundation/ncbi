@@ -1,3 +1,4 @@
+/* eslint-disable sort-keys */
 /* eslint-disable no-unused-vars */
 /* eslint-disable no-debugger */
 /* eslint-disable prettier/prettier */
@@ -14,12 +15,11 @@ import { cloneDeep } from 'lodash'
 import { DragSource, DropTarget } from 'react-dnd'
 // import flow from 'lodash/flow'
 import { th } from '@pubsweet/ui-toolkit'
-import { Status } from '../../../components'
+import { Status, Notification } from '../../../components'
 
 //#region  Styles
 const BookComponentStyled = styled.div`
-  background-color: ${props =>
-    props.checked ? th('colorGreyLight') : 'white'};
+  background-color: ${props => (props.checked ? th('colorGreyLight') : 'none')};
   display: flex;
   min-height: 50px;
   border-bottom: 1px solid ${th('colorGreyLight')};
@@ -94,6 +94,7 @@ const RowElement = React.forwardRef(
       setCollapsed,
       props,
       isDragging,
+      isOver,
       connectDropTarget,
       connectDragSource,
     },
@@ -121,7 +122,12 @@ const RowElement = React.forwardRef(
           }
           marginChildren={marginChildren}
         >
-          <Row>
+          <Row
+            style={{
+              background:
+                isOver && row.componentType === 'part' ? '#eee' : 'none',
+            }}
+          >
             <Flex>
               {row.componentType === 'part' && (
                 <Icon color={th('colorText')} onClick={() => setCollapsed()}>
@@ -222,106 +228,109 @@ const cardTarget = {
     props.props.updateOrder(monitor.getItem())
   },
   hover(props, monitor, component) {
-    const dragIndex = monitor.getItem().index
-    const hoverIndex = props.index
-    const sourceListId = monitor.getItem().listId
-    // Determine rectangle on screen
-    const hoverBoundingRect = component.getNode().getBoundingClientRect()
+    try {
+      const dragIndex = monitor.getItem().index
+      const hoverIndex = props.index
+      const sourceListId = monitor.getItem().listId
+      // Determine rectangle on screen
+      const hoverBoundingRect = component.getNode().getBoundingClientRect()
 
-    // item we are draging type and its parent
-    const { sorceParentType, sourceType } = monitor.getItem()
+      // item we are draging type and its parent
+      const { sorceParentType, sourceType } = monitor.getItem()
 
-    const targetType = component.getNode().dataset?.type
-    const targetParentType = component.getNode().parentNode?.dataset?.type
-    // Don't replace items with themselves
-    if (dragIndex === hoverIndex && sourceListId === props.listId) {
-      return
-    }
-
-    // Get vertical middle
-    const hoverMiddleY1 =
-      (hoverBoundingRect.bottom - hoverBoundingRect.top) / 2 - 10
-    const hoverMiddleY2 =
-      (hoverBoundingRect.bottom - hoverBoundingRect.top) / 2 + 10
-
-    // Determine mouse position
-    const clientOffset = monitor.getClientOffset()
-
-    // Get pixels to the top
-    const hoverClientY = clientOffset.y - hoverBoundingRect.top
-
-    if (sourceListId !== props.listId) {
-      // console.log(sourceListId, props.listId)
-      let updateIndex =
-        hoverClientY > hoverMiddleY1
-          ? monitor.getItem().index + 1
-          : monitor.getItem().index - 1
-      updateIndex = updateIndex < 0 ? 0 : updateIndex
-      monitor.getItem().index = updateIndex
-
-      props.props.changeSection(monitor.getItem(), updateIndex, props.listId)
-      return
-    }
-
-    // Only perform the move when the mouse has crossed half of the items height
-    // When dragging downwards, only move when the cursor is below 50%
-    // When dragging upwards, only move when the cursor is above 50%
-
-    // Dragging downwards
-    if (dragIndex < hoverIndex && hoverClientY < hoverMiddleY1) {
-      return
-    }
-
-    // Dragging upwards
-    if (dragIndex > hoverIndex && hoverClientY > hoverMiddleY2) {
-      return
-    }
-
-    //not allow to nest 3 levels of part
-    if (
-      sourceType === 'part' &&
-      targetType === 'part' &&
-      targetParentType === 'part'
-    ) {
-      return
-    }
-
-    // Time to actually perform the action
-    if (props.listId === sourceListId) {
-      if (targetType === 'part') {
-        // debugger
-        monitor.getItem().row.parentid = props?.row.id
-        monitor.getItem().row.partId = props?.row.id
-        props.row.bookComponents.push(monitor.getItem().row.id)
-        console.log('--- 1', monitor.getItem().row)
-        props.props.moveCard(dragIndex, hoverIndex)
-        // props.moveCard()
-      } else if (props?.row.parentid) {
-        console.log('--- 2', monitor.getItem().row)
-        monitor.getItem().row.parentid = props?.row.parentid
-        monitor.getItem().row.partId = props?.row.parentid
-        props.row.bookComponents.push(monitor.getItem().row.id)
-        props.props.moveCard(dragIndex, hoverIndex)
-      } else {
-        console.log('--- 3', monitor.getItem().row)
+      const targetType = component.getNode().dataset?.type
+      const targetParentType = component.getNode().parentNode?.dataset?.type
+      // Don't replace items with themselves
+      if (dragIndex === hoverIndex && sourceListId === props.listId) {
+        return
       }
-      props.props.moveCard(dragIndex, hoverIndex)
-      // debugger
 
-      // Note: we're mutating the monitor item here!
-      // Generally it's better to avoid mutations,
-      // but it's good here for the sake of performance
-      // to avoid expensive index searches.
-      monitor.getItem().index = hoverIndex
+      // Get vertical middle
+      const hoverMiddleY1 =
+        (hoverBoundingRect.bottom - hoverBoundingRect.top) / 2 - 10
+      const hoverMiddleY2 =
+        (hoverBoundingRect.bottom - hoverBoundingRect.top) / 2 + 10
+
+      // Determine mouse position
+      const clientOffset = monitor.getClientOffset()
+
+      // Get pixels to the top
+      const hoverClientY = clientOffset.y - hoverBoundingRect.top
+      // changing section
+      if (sourceListId !== props.listId) {
+        // console.log(sourceListId, props.listId)
+        let updateIndex =
+          hoverClientY > hoverMiddleY1
+            ? monitor.getItem().index + 1
+            : monitor.getItem().index - 1
+        updateIndex = updateIndex < 0 ? 0 : updateIndex
+        monitor.getItem().index = updateIndex
+
+        props.props.changeSection(monitor.getItem(), updateIndex, props.listId)
+        return
+      }
+
+      // Only perform the move when the mouse has crossed half of the items height
+      // When dragging downwards, only move when the cursor is below 50%
+      // When dragging upwards, only move when the cursor is above 50%
+
+      // Dragging downwards
+      if (dragIndex < hoverIndex && hoverClientY < hoverMiddleY1) {
+        return
+      }
+
+      // Dragging upwards
+      if (dragIndex > hoverIndex && hoverClientY > hoverMiddleY2) {
+        return
+      }
+
+      //not allow to nest 3 levels of part
+      if (
+        sourceType === 'part' &&
+        targetType === 'part' &&
+        targetParentType === 'part'
+      ) {
+        return
+      }
+
+      // Time to actually perform the action
+      if (props.listId === sourceListId) {
+        if (targetType === 'part') {
+          // debugger
+          monitor.getItem().row.parentid = props?.row.id
+          monitor.getItem().row.partId = props?.row.id
+          props.row.bookComponents.push(monitor.getItem().row.id)
+          console.log('--- 1', monitor.getItem().row)
+        } else if (props?.row.parentid) {
+          console.log('--- 2', monitor.getItem().row)
+          monitor.getItem().row.parentid = props?.row.parentid
+          monitor.getItem().row.partId = props?.row.parentid
+          props.row.bookComponents.push(monitor.getItem().row.id)
+        }
+
+        props.props.moveCard(dragIndex, hoverIndex)
+        // debugger
+
+        // Note: we're mutating the monitor item here!
+        // Generally it's better to avoid mutations,
+        // but it's good here for the sake of performance
+        // to avoid expensive index searches.
+        monitor.getItem().index = hoverIndex
+      }
+    } catch (e) {
+      Notification({ type: 'danger', message: 'An error happened' })
     }
   },
 }
 
-export default DropTarget('BOOK_COMPONENT', cardTarget, connect => ({
+export default DropTarget('BOOK_COMPONENT', cardTarget, (connect, monitor) => ({
   connectDropTarget: connect.dropTarget(),
+  isOver: monitor.isOver(),
 }))(
   DragSource('BOOK_COMPONENT', cardSource, (connect, monitor) => ({
     connectDragSource: connect.dragSource(),
     isDragging: monitor.isDragging(),
+    borderTop: monitor.borderTop,
+    borderBottom: monitor.borderBottom,
   }))(RowElement),
 )
