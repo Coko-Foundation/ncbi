@@ -28,7 +28,3 @@ type BookComponentFile {
   bcfId: ID
   parentId: ID
 }
-
-extend type Mutation {
-  uploadFileVersion(file: FileUploadInput, id: ID!): BookComponentVersion
-}

@@ -3,6 +3,7 @@
 /* eslint-disable no-param-reassign */
 /* eslint-disable no-return-await */
 const omit = require('lodash/omit')
+const pick = require('lodash/pick')
 const { model: BookComponent } = require('ncbi-data-model/src/bookComponent')
 const BookComponentStatus = require('./bookComponentStatus')
 const FileVersionStatus = require('./fileVersionStatus')
@@ -43,15 +44,12 @@ class BookComponentService {
     return this.teams
   }
 
-  async createVersion(files = []) {
+  async createFileVersion(data = []) {
     const bookComponentLatestVersion = await BookComponentVersion.query()
       .findOne({
         bookComponentId: this.model.bookComponentVersionId,
       })
       .orderBy('created', 'desc')
-      .debug()
-
-    let bookComponentVersions = bookComponentLatestVersion
 
     const versionName = bookComponentLatestVersion
       ? (
@@ -61,23 +59,23 @@ class BookComponentService {
 
     const bookComponentVersion = new BookComponentVersion(
       Object.assign(
-        { bookComponentId: this.model.bookComponentVersionId, versionName },
-        omit(this.model, [
-          'id',
-          'componentType',
-          'parentId',
-          'bookComponentVersionId',
-          'versionName',
-        ]),
+        {
+          abstract: data.abstract,
+          bookComponentId: this.model.bookComponentVersionId,
+          metadata: data.metadata,
+          status: 'preview',
+          title: data.title,
+          versionName,
+        },
+        pick(this.model, ['ownerId', 'jobId', 'bookId']),
       ),
     )
-    bookComponentVersions = await bookComponentVersion.save()
-    console.log(files)
-    if (files.length > 0) {
+    const bookComponentVersions = await bookComponentVersion.save()
+
+    if (data.files.length > 0) {
       await BookComponentVersion.relatedQuery('files')
         .for(bookComponentVersions)
-        .insert(files)
-        .debug()
+        .insert(data.files)
     }
 
     return bookComponentVersions
@@ -135,10 +133,11 @@ class BookComponentService {
 
   static async getBookComponentByFilename(data, file) {
     const bookComponents = await BookComponent.query().where(data)
+
     const bookComponent = (bookComponents || []).find(
       bc =>
         bc.metadata.filename.replace(/\.[^/.]+$/, '') ===
-        file.name.replace(/\.[^/.]+$/, ''),
+        file.replace(/\.[^/.]+$/, ''),
     )
 
     if (bookComponent) {
@@ -148,7 +147,7 @@ class BookComponentService {
     return null
   }
 
-  static async create(data, userId) {
+  static async create(data) {
     const bookComponentService = new BookComponentService(omit(data, ['files']))
 
     const createdBookComponent = await bookComponentService.save()
@@ -162,13 +161,13 @@ class BookComponentService {
     await TeamMember.query().insert({
       status: 'enabled',
       teamId: teamServiceEditor.teamModel.id,
-      userId,
+      userId: data.ownerId,
     })
 
     await Channel.query().upsertGraphAndFetch(
       {
         bookComponentVersionId: createdBookComponent.bookComponentVersionId,
-        members: [{ user: { id: userId } }],
+        members: [{ user: { id: data.ownerId } }],
         topic: 'feedback-channel',
       },
       { relate: true },
@@ -206,27 +205,28 @@ class BookComponentService {
   }
 
   static async CreateNewVersion(data) {
-    let componentService = null
-    const user = data.ownerId
+    const bookComponent = await BookComponent.query()
+      .patch({ status: 'converting' })
+      .findOne({ jobId: data.job_id })
+      .returning('*')
 
-    if (data.id) {
-      if (data.publishedDate) {
-        await componentService.clone(user)
-      } else {
-        componentService = new BookComponentService(
-          omit(data, ['files', 'bookComponentId']),
-        )
-        await componentService.save()
-      }
-    } else {
-      componentService = await BookComponentService.create(data, user)
-    }
+    const componentService = new BookComponentService(bookComponent)
 
-    if (data.files && data.files.length > 0) {
-      await componentService.createVersion(data.files || [])
-    }
+    await componentService.createFileVersion(data)
 
-    return componentService
+    return new BookComponentService(
+      await BookComponent.query()
+        .patch({
+          abstract: data.abstract,
+          componentType: data.componentType,
+          metadata: data.metadata,
+          status: 'preview',
+          title: data.title,
+        })
+        .findOne({ jobId: data.job_id })
+        .returning('*')
+        .debug(),
+    )
   }
 
   static async CreateNewVersionTemp(data, user) {
@@ -268,9 +268,7 @@ class BookComponentService {
       componentService = await BookComponentService.create(data, user)
     }
 
-    if (data.files && data.files.length > 0) {
-      await componentService.createVersion(data.files || [])
-    }
+    await componentService.createFileVersion(data)
 
     return componentService
   }

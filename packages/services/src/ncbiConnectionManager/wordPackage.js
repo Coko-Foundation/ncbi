@@ -1,3 +1,4 @@
+/* eslint-disable standard/no-callback-literal */
 /* eslint-disable no-await-in-loop */
 /* eslint-disable no-restricted-syntax */
 /* eslint-disable no-return-await */
@@ -69,7 +70,7 @@ class WordPackage {
     return { metadataFile, name, zippedFile }
   }
 
-  static async sendforConversion(files) {
+  static async *sendforConversion(files, cb) {
     // Create FTP Adapter to sent Files
     const ftpAdapter = new FtpAdapter(config)
     this.service = new NcbiService(ftpAdapter)
@@ -92,30 +93,33 @@ class WordPackage {
 
       data = StreamService.bufferToStream(zippedFile)
       const zip = { data, name: `${FTP_WORD_INPUT_PATH}/${name}.zip` }
-      return [json, zip, { job_id: wordPackage.job_id }]
+      return [json, zip, { wordPackage }]
     })
 
     for (const val of dataForSend) {
       try {
         const jobQueue = new NcbiNotificationMessage({
-          jobId: val[2].job_id,
+          jobId: val[2].wordPackage.job_id,
         })
         const savedJobQueue = await jobQueue.save()
-        await await this.service.send(val[0].data, val[0].name)
-        await this.service.send(val[1].data, val[1].name)
-        await NcbiNotificationMessage.query()
-          .patch({ uploaded: true })
-          .findOne({
-            id: savedJobQueue.id,
-          })
+        await this.service.send(val[0].data, val[0].name)
+        const uploaded = await this.service.send(val[1].data, val[1].name)
+
+        if (uploaded) {
+          await NcbiNotificationMessage.query()
+            .patch({ uploaded: true })
+            .findOne({
+              id: savedJobQueue.id,
+            })
+
+          yield val[2].wordPackage
+        }
       } catch (e) {
-        console.log(`There was an error sending files to ncbi : ${e}`)
+        yield { error: `There was an error sending files to ncbi : ${e}` }
       }
     }
 
     this.service.close()
-
-    return wordPackages
   }
 }
 

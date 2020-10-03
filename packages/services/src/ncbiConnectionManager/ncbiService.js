@@ -13,7 +13,7 @@ class NcbiService {
   }
 
   async connection() {
-    await this.ncbiInterface.connection()
+    return await this.ncbiInterface.connection()
   }
 
   close() {

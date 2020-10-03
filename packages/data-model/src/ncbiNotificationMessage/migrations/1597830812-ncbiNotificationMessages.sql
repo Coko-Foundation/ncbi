@@ -9,6 +9,6 @@ create table ncbi_notification_messages (
   data jsonb,
   topic text,
   job_id text,
-  proccessed boolean,
+  proccessed boolean default false,
   uploaded boolean
 );

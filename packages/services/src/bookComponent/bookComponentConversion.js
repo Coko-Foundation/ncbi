@@ -11,8 +11,7 @@ class BookComponentConversion extends InputMessage {
   async handleMessage() {
     for (const val of this.notifications) {
       let parsedData = {}
-      console.log(this.files[val.data.job_id])
-      const { source, filename } = this.files[val.data.job_id].convertedFile
+      const { source, name } = this.files[val.data.job_id].convertedFile
       try {
         parsedData = new BookPart(source.toString())
       } catch (e) {
@@ -20,7 +19,7 @@ class BookComponentConversion extends InputMessage {
       }
 
       const {
-        model: { id, bookId },
+        model: { bookId, metadata },
       } = await BookComponentService.getBookComponent({
         job_id: val.data.job_id,
       })
@@ -30,14 +29,15 @@ class BookComponentConversion extends InputMessage {
           abstract: parsedData.metadata.abstract,
           bookId,
           componentType: parsedData.type,
-          files: this.transformFiles(val.data.job_id),
-          id,
+          files: await this.transformFiles(val.data.job_id),
+          job_id: val.data.job_id,
           metadata: {
             ...parsedData.metadata,
             book_component_id: parsedData.id,
             date_created: await parsedData.metadata.date_created,
             date_updated: await parsedData.metadata.date_updated,
-            filename,
+            fileId: metadata.fileId,
+            filename: name,
             section_titles: (
               (parsedData.body || parsedData.namedBookPartBody || {}).section ||
               []
@@ -51,8 +51,19 @@ class BookComponentConversion extends InputMessage {
     }
   }
 
-  transformFiles(jobId) {
+  async transformFiles(jobId) {
+    const {
+      model: { metadata },
+    } = await BookComponentService.getBookComponent({
+      job_id: jobId,
+    })
+
     return [
+      {
+        bookComponentId: null,
+        category: 'source',
+        fileId: metadata.fileId,
+      },
       {
         bookComponentId: null,
         category: 'converted',

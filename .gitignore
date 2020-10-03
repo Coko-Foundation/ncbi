@@ -3,6 +3,7 @@ packages/client/config/local*
 packages/client/uploads
 packages/client/logs
 packages/client/*.env
+packages/client/tmp
 packages/client/app.pid
 .env
 .devcontainer

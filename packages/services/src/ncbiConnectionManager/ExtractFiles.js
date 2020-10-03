@@ -29,7 +29,6 @@ class ExtractFiles {
 
   async downLoadFile() {
     await this.service.connection()
-
     for (const val of this.notifications) {
       await this.service.receive(
         `tmp/${val.data.converted_files}`,
