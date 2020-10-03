@@ -19,7 +19,7 @@ const StyledButtonIcon = styled(UIButton)`
   border-color: ${props =>
     props.danger ? '#E31C3D' : props.secondary ? '#5792D8' : '#205493'};
   border-radius: 2px;
-  font-family: ${th('fontDefault')};
+  font-family: ${th('fontInterface')};
   font-size: ${th('fontSizeBase')};
   height: calc(${th('gridUnit')} * 4);
   line-height: 100%;
@@ -51,7 +51,7 @@ const StyledButton = styled(UIButton)`
     props.danger ? '#B40422' : props.secondary ? '#5792D8' : '#205493'};
   border-radius: 2px;
   padding: 0 ${th('gridUnit')};
-  font-family: ${th('fontDefault')};
+  font-family: ${th('fontInterface')};
   font-size: ${th('fontSizeBase')};
   color: ${props => (props.primary || props.secondary ? '#fff' : '#205493')};
   text-transform: none;

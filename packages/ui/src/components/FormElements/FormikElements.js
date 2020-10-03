@@ -1,11 +1,117 @@
+/* eslint-disable jsx-a11y/label-has-for */
 /* eslint-disable react/prop-types */
 import React from 'react'
-import { TextField, Checkbox, Select, TextArea } from '@pubsweet/ui'
+import styled, { css } from 'styled-components'
+import { ErrorMessage } from 'formik'
+
+import { TextField, Checkbox, TextArea } from '@pubsweet/ui'
+import Select from 'react-select'
+import { fadeIn, th } from '@pubsweet/ui-toolkit'
+import { get } from 'lodash'
+
 import { Toggle } from '..'
 
-export const TextFieldComponent = ({ field, ...props }) => (
-  <TextField {...field} {...props} />
-)
+const Error = styled.div.attrs(props => ({ role: 'alert' }))`
+  animation: ${fadeIn} 0.2s;
+  color: ${th('colorError')};
+  line-height: ${th('lineHeightBaseSmall')};
+  text-align: left;
+  margin-top: -12px;
+  margin-bottom: 18px;
+  color: #e31c3d;
+`
+const Wrapper = styled.div`
+  display: flex;
+  ${props =>
+    props.inline &&
+    css`
+      justify-content: space-between;
+    `};
+`
+
+const FieldWithError = styled.div`
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  padding: 0;
+`
+
+export const TextFieldComponent = ({
+  field,
+  form: { errors, touched },
+  ...props
+}) => {
+  const { className, inline, label, value, required } = props
+  const { name } = { ...field }
+
+  const fieldLabel = `${label}${required ? ' *' : ' *'}`
+
+  const isTouched = get(touched, name)
+  const error = get(errors, name)
+
+  const showError = () => {
+    if (!error) return false
+    if (isTouched) return true
+    return false
+  }
+  const validationStatus = () => {
+    if (showError()) return 'error'
+    return 'default'
+  }
+  return (
+    <Wrapper className={className} inline={inline}>
+      {inline && <label>{fieldLabel}</label>}
+      <FieldWithError>
+        <TextField
+          label={inline ? null : fieldLabel}
+          validationStatus={validationStatus()}
+          value={value}
+          {...props}
+          {...field}
+        />
+        <ErrorMessage component={Error} name={name} />
+      </FieldWithError>
+    </Wrapper>
+  )
+}
+
+const customStyles = {
+  control: (provided, state) => ({
+    ...provided,
+    border: '1px solid #aeb0b5',
+    borderRadius: '2px',
+    boxShadow: '0px 0px 4px rgba(0, 0, 0, 0.25)',
+  }),
+  dropdownIndicator: (provided, state) => ({
+    ...provided,
+    border: 'none',
+  }),
+  indicatorSeparator: (provided, state) => ({
+    ...provided,
+    display: 'none',
+  }),
+  menu: (provided, state) => ({
+    ...provided,
+    border: `1px solid ${th('borderColor')}`,
+    borderRadius: '2px',
+    boxShadow: '0px 0px 4px rgba(0, 0, 0, 0.25)',
+    boxSizing: 'border-box',
+    marginTop: '6px',
+  }),
+  menuList: (provided, state) => ({
+    ...provided,
+    padding: 0,
+  }),
+  option: (styles, { data, isDisabled, isFocused, isSelected }) => ({
+    ...styles,
+    backgroundColor: isFocused || isSelected ? '#d2dde9' : 'transparent',
+    borderBottom: '1px solid #aeb0b5',
+    color: `${th('colorText')}`,
+    paddingLeft: '24px',
+    textAlign: 'start',
+  }),
+}
+
 export const SelectComponent = ({
   field,
   form: { setFieldValue },
@@ -27,6 +133,7 @@ export const SelectComponent = ({
       }
     }}
     options={props.options}
+    styles={customStyles}
     value={props.options.filter(option => option.value === field.value)}
   />
 )
@@ -66,6 +173,7 @@ export const CheckBoxComponent = ({
         setFieldValue(field.name, !field.value)
       }
     }}
+    {...props}
   />
 )
 

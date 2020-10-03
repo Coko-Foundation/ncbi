@@ -1,20 +1,16 @@
 /* eslint-disable react/prop-types */
 import React, { useEffect } from 'react'
 import styled from 'styled-components'
-import { Link, ErrorText } from '@pubsweet/ui'
+import { Link, ErrorText, Button } from '@pubsweet/ui'
 import { th } from '@pubsweet/ui-toolkit'
 import { Field } from 'formik'
 import { useLazyQuery } from '@apollo/react-hooks'
+import userquery from './graphql'
 import query from '../Admin/graphql'
-import userquery from './graphql/mutations'
 
-import {
-  SubmitButton,
-  TextField,
-  SelectField,
-  FormWrapper,
-  SuccessText,
-} from '../../components/FormElements/'
+import { FormWrapper, SuccessText } from '../../components/FormElements/'
+
+import { TextFieldComponent, SelectComponent } from '../../components'
 
 const FormNotes = styled.div`
   margin-bottom: 0;
@@ -25,110 +21,16 @@ const FormNotes = styled.div`
 const RegisterNcbi = styled.div`
   text-align: left;
   > a {
-    color: #205493;
+    color: ${th('colorPrimary')};
   }
 `
 const Login = styled.div`
   text-align: right;
   flex-grow: 1;
   > a {
-    color: #205493;
+    color: ${th('colorPrimary')};
   }
 `
-const OrgSelection = styled.div`
-  display: flex;
-  flex-direction: column;
-  margin-bottom: calc(8px * 3);
-  label {
-    text-align: start;
-  }
-`
-
-const Label = styled.label``
-
-const NameInput = props => (
-  <TextField label="Given name" {...props} {...props.field} />
-)
-const SurnameInput = props => (
-  <TextField {...props} label="Surname" {...props.field} />
-)
-const UsernameInput = ({
-  form: { touched, setTouched },
-  field,
-  checkUser,
-  ...props
-}) => (
-  <TextField
-    {...field}
-    error={props.error}
-    label="Username"
-    onBlur={event => {
-      setTouched({ ...touched, username: true })
-      checkUser({ variables: { search: event.target.value } })
-    }}
-    touched={touched}
-  />
-)
-const EmailInput = props => (
-  <TextField {...props} label="Email" {...props.field} />
-)
-const PasswordInput = props => (
-  <TextField {...props} {...props.field} label="Password" type="password" />
-)
-const ConfirmPasswordInput = props => (
-  <TextField
-    {...props}
-    {...props.field}
-    label="Confirm Password"
-    type="password"
-  />
-)
-const OrganisationInput = ({
-  form: { setFieldValue, validateField, touched, setTouched },
-  options,
-  getOrganisations,
-  ...props
-}) => (
-  <OrgSelection>
-    <Label>Select Organization</Label>
-    <SelectField
-      cacheOptions
-      className="basic-single"
-      classNamePrefix="select"
-      defaultOptions
-      error={props.error}
-      isClearable
-      isMulti
-      name="search"
-      onChange={selected => {
-        setFieldValue(
-          'organisations',
-          (selected || []).map(select => select.value),
-        )
-      }}
-      onInputChange={value =>
-        getOrganisations({
-          variables: {
-            input: {
-              search: {
-                criteria: [{ field: 'name', operator: { contains: value } }],
-              },
-              skip: 0,
-              take: -1,
-            },
-          },
-        })
-      }
-      onMenuClose={() => {
-        setTouched({ ...touched, organisations: true })
-        validateField('organisations')
-      }}
-      options={options}
-      placeholder=""
-      touched={touched}
-    />
-  </OrgSelection>
-)
 
 const InlineInputs = styled.div`
   display: flex;
@@ -137,6 +39,22 @@ const InlineInputs = styled.div`
     width: 50%;
   }
 `
+const OrgSelection = styled.div`
+  display: flex;
+  flex-direction: column;
+  margin-bottom: calc(${th('gridUnit')} * 3);
+  label {
+    text-align: start;
+  }
+`
+const Label = styled.label``
+
+const OrganisationInput = ({ getOrganisations, ...props }) => (
+  <OrgSelection>
+    <Label>Select Organization</Label>
+    <SelectComponent {...props} />
+  </OrgSelection>
+)
 
 const SignupForm = ({
   handleSubmit,
@@ -146,12 +64,13 @@ const SignupForm = ({
   status,
   setFieldValue,
 }) => {
-  const [getOrganisations, { data }] = useLazyQuery(query.GET_ORGANISATIONS)
   const [checkUser] = useLazyQuery(userquery.CHECK_USER, {
     onCompleted: res => {
       setFieldValue('validUsername', !res.checkUser)
     },
   })
+
+  const [getOrganisations, { data }] = useLazyQuery(query.GET_ORGANISATIONS)
 
   useEffect(() => {
     getOrganisations({
@@ -163,74 +82,95 @@ const SignupForm = ({
       },
     })
   }, [])
+  const validateUsername = value => {
+    if (value != null) {
+      checkUser({ variables: { search: value } })
+    }
+  }
 
   return (
     <FormWrapper>
       <form onSubmit={handleSubmit}>
         <InlineInputs>
           <Field
-            component={NameInput}
-            error={errors.givenName}
+            component={TextFieldComponent}
+            label="Given name"
             name="givenName"
-            touched={touched}
           />
           <Field
-            component={SurnameInput}
-            error={errors.surname}
+            component={TextFieldComponent}
+            label="Surname"
             name="surname"
-            touched={touched}
           />
         </InlineInputs>
         <Field
-          checkUser={checkUser}
-          component={UsernameInput}
-          error={errors.username}
+          component={TextFieldComponent}
+          label="Username"
           name="username"
-          touched={touched}
+          validate={validateUsername}
         />
+        <Field component={TextFieldComponent} label="Email" name="email" />
         <Field
-          component={EmailInput}
-          error={errors.email}
-          name="email"
-          touched={touched}
-        />
-        <Field
-          component={PasswordInput}
-          error={errors.password}
+          component={TextFieldComponent}
+          label="Password"
           name="password"
-          touched={touched}
+          type="password"
         />
         <Field
-          component={ConfirmPasswordInput}
-          error={errors.confirmpassword}
+          component={TextFieldComponent}
+          label="Confirm Password"
           name="confirmpassword"
-          touched={touched}
+          type="password"
         />
         <Field
+          cacheOptions
+          className="basic-single"
+          classNamePrefix="select"
           component={OrganisationInput}
-          error={errors.organisations}
-          getOrganisations={getOrganisations}
+          defaultOptions
+          isClearable
+          label="Organisation"
+          multiple
           name="organisations"
-          options={
-            data &&
-            data.getOrganisations &&
-            data.getOrganisations.results.map(({ id, name }) => ({
-              label: name,
-              value: id,
-            }))
+          onInputChange={value =>
+            getOrganisations({
+              variables: {
+                input: {
+                  search: {
+                    criteria: [
+                      { field: 'name', operator: { contains: value } },
+                    ],
+                  },
+                  skip: 0,
+                  take: -1,
+                },
+              },
+            })
           }
-          touched={touched}
+          options={
+            (data &&
+              data.getOrganisations &&
+              data.getOrganisations.results.map(({ id, name }) => ({
+                label: name,
+                value: id,
+              }))) ||
+            []
+          }
+          placeholder=""
         />
         {status && status.success && (
           <SuccessText>{status.success}</SuccessText>
         )}
         {status && status.error && <ErrorText>{status.error}</ErrorText>}
-        <SubmitButton
+        <Button
           disabled={!isValid}
+          fullWidth
           label="Register"
           primary
           type="submit"
-        />
+        >
+          Register
+        </Button>
       </form>
       <FormNotes>
         <RegisterNcbi>

@@ -3,7 +3,7 @@ import { withFormik } from 'formik'
 
 import { graphql } from '@apollo/react-hoc'
 import config from 'config'
-import { LOGIN_USER } from './graphql/mutations'
+import LOGIN_USER from './graphql'
 import Login from './LoginForm'
 
 const getNextUrl = () => {

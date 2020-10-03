@@ -36,7 +36,7 @@ const DropdownTitle = styled(UIButton)`
     color: #205493;
   }
   text-transform: capitalize;
-  font-family: ${props => props.theme.fontDefault};
+  font-family: ${props => props.theme.fontInterface};
   font-weight: 400;
   font-size: ${th('fontSizeBase')};
   [disabled] {
@@ -52,7 +52,7 @@ const DropdownMenu = styled.ul`
   border-radius: ${props => props.theme.borderRadius};
   color: ${th('colorText')};
   display: ${props => (props.menuIsOpen ? 'block' : 'none')};
-  font-family: ${props => props.theme.fontDefault};
+  font-family: ${props => props.theme.fontInterface};
   font-weight: 400;
   font-size: ${th('fontSizeBase')};
   list-style-type: none;

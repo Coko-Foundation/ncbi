@@ -35,7 +35,7 @@ const DropdownTitle = styled(UIButton)`
   /* line-height: calc(${th('gridUnit')} * 3); */
   white-space: nowrap;
   text-decoration: none;
-  font-family: ${th('fontDefault')};
+  font-family: ${th('fontInterface')};
   /* padding: ${props => (props.size === 'small' ? '2px' : '8px')}; */
   color: ${props => props.color};
   &:hover {
@@ -55,7 +55,7 @@ const DropdownMenu = styled.ul`
   border-radius: ${th('borderRadius')};
   color: ${th('colorText')};
   display: ${props => (props.menuIsOpen ? 'block' : 'none')};
-  font-family: ${th('fontDefault')};
+  font-family: ${th('fontInterface')};
   font-size: ${th('fontSizeBase')};
   list-style-type: none;
   margin: calc(${th('gridUnit')} / 2) 0 0 0;
@@ -72,7 +72,7 @@ const DropdownMenu = styled.ul`
 
 const Item = styled.li`
   cursor: pointer;
-  font-family: ${th('fontDefault')};
+  font-family: ${th('fontInterface')};
   font-size: ${th('fontSizeBase')};
   padding: ${th('gridUnit')} calc(${th('gridUnit')} / 2);
   white-space: normal;

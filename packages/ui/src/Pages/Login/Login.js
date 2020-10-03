@@ -7,7 +7,7 @@ import LoginContainer from './LoginContainer'
 import Footer from '../../components/LayoutElement/PageFooter'
 
 const PageWrapper = styled.div`
-  font-family: ${th('fontDefault')};
+  font-family: ${th('fontInterface')};
   font-weight: 400;
 `
 

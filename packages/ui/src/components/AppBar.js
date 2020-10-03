@@ -35,7 +35,7 @@ const BackIcon = styled.div`
   > span {
     padding: 0;
     font-size: 12pt;
-    font-family: ${th('fontDefault')};
+    font-family: ${th('fontInterface')};
     font-weight: 400;
   }
 `
@@ -69,7 +69,7 @@ const Item = styled.div`
   display: inline-flex;
   height: ${th('menuItemHeight')};
   min-width: calc(${th('gridUnit')} * 12);
-  font-family: ${th('fontDefault')};
+  font-family: ${th('fontInterface')};
   background: ${th('colorPrimary')};
 `
 
@@ -105,7 +105,7 @@ const AppBar = ({
         </BackIcon>
       )}
       {brand && (
-        <LogoLink to={brandLink}>
+        <LogoLink href={brandLink}>
           <TopLogo src={Logo} />
         </LogoLink>
       )}
