@@ -24,7 +24,7 @@ const Title = styled.p`
   align-items: left;
   flex-grow: 1;
   margin: 0;
-  font-family: ${th('fontDefault')};
+  font-family: ${th('fontInterface')};
   font-weight: 600;
   font-size: 12pt;
   color: ${th('colorText')};
@@ -48,23 +48,21 @@ const Item = styled.div`
 
 // #endregion
 
-const NavBar = ({ title, className, pushRightAfter, navComponents }) => {
-  return (
-    <Root className={className}>
-      <Title>{title} </Title>
-      <Section>
-        <MenuItems pushRightAfter={pushRightAfter}>
-          {navComponents &&
-            navComponents.map((NavLinkComponent, index) => (
-              <Item key={`nav_comp_${index + 1}`} {...NavLinkComponent.props}>
-                {NavLinkComponent}
-              </Item>
-            ))}
-        </MenuItems>
-      </Section>
-    </Root>
-  )
-}
+const NavBar = ({ title, className, pushRightAfter, navComponents }) => (
+  <Root className={className}>
+    <Title>{title} </Title>
+    <Section>
+      <MenuItems pushRightAfter={pushRightAfter}>
+        {navComponents &&
+          navComponents.map((NavLinkComponent, index) => (
+            <Item key={`nav_comp_${index + 1}`} {...NavLinkComponent.props}>
+              {NavLinkComponent}
+            </Item>
+          ))}
+      </MenuItems>
+    </Section>
+  </Root>
+)
 
 NavBar.propTypes = {
   navComponents: PropTypes.arrayOf(PropTypes.element),

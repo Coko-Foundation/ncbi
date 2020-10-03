@@ -32,7 +32,7 @@ const Root = styled.div`
   padding: 0;
   flex: auto;
   flex-direction: column;
-  font-family: ${th('fontDefault')};
+  font-family: ${th('fontInterface')};
   font-size: ${th('fontSizeBase')};
   .current-page {
     font-size: 12pt;
@@ -42,7 +42,7 @@ const Root = styled.div`
 const NoData = styled.div`
   margin: 20px;
   text-align: center;
-  font-family: ${th('fontDefault')};
+  font-family: ${th('fontInterface')};
   font-size: ${th('fontSizeBase')};
   text-transform: capitalize;
   color: #939393;
@@ -57,7 +57,7 @@ const TableWrapper = styled.div`
   }
 
   .ReactVirtualized__Table__headerRow {
-    font-family: ${th('fontDefault')};
+    font-family: ${th('fontInterface')};
     font-size: 11pt;
     font-weight: 600;
     text-transform: none;

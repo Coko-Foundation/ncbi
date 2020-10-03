@@ -1,7 +1,7 @@
 import React from 'react'
 import { withFormik } from 'formik'
 import { useMutation } from '@apollo/react-hooks'
-import query from './graphql/mutations'
+import query from './graphql'
 import Signup from '../Register/SignUpForm'
 
 const handleSubmit = (
@@ -83,8 +83,8 @@ const SignupFormik = withFormik({
 
     if (!values.validUsername && !errors.username)
       errors.username = 'Choose another username, this is already taken'
-    if (values.organisations.length === 0)
-      errors.organisations = 'At least one organization should be selected'
+    // if (values.organisations.length === 0)
+    //   errors.organisations = 'At least one organization should be selected'
 
     return errors
   },
