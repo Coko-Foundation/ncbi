@@ -7,7 +7,7 @@ const child = new forever.Monitor(`${__dirname}/kafka.js`, {
 })
 
 child.on('exit', () => {
-  console.log('kafka consumer restart 3 times but exited')
+  console.log('kafka consumer restart 10 times but exited')
 })
 
 child.on('start', () => {

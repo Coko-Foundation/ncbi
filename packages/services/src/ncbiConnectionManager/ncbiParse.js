@@ -24,11 +24,12 @@ class NcbiParse {
         ])
       }
     } catch (error) {
-      throw Error('could not read message')
+      throw Error(`could not read message ${error}`)
     }
 
     const notification = await NcbiNotificationMessage.query().findOne({
       jobId: this.data.job_id,
+      proccessed: false,
       uploaded: true,
     })
 

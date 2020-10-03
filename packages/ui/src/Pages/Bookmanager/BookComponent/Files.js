@@ -51,10 +51,10 @@ const checkFileNames = (file1, file2) =>
 
 const Files = ({ values = {} }) => {
   location.hash = 'files'
-  const [
-    uploadBookComponentVersion,
-    { loading, error: uploadError },
-  ] = useMutation(query.UPLOAD_FILE_VERSION)
+
+  const [uploadBookComponent, { loading, error: uploadError }] = useMutation(
+    query.UPLOAD_CONVERT_FILE,
+  )
 
   const {
     dispatch,
@@ -64,17 +64,19 @@ const Files = ({ values = {} }) => {
   } = useUploadFile()
 
   const saveFileVersion = () => {
-    uploadBookComponentVersion({
+    uploadBookComponent({
       refetchQueries: [
         getOperationName(query.GET_BOOK_USERS),
         getOperationName(query.GET_BOOK_COMPONENT),
       ],
       variables: {
-        file: Object.assign({
-          fileSize: fileVersion.size,
-          data: fileVersion,
-        }),
-        id: values.bookComponentVersionId,
+        files: [
+          Object.assign({
+            fileSize: fileVersion.size,
+            data: fileVersion,
+          }),
+        ],
+        id: values.bookId,
       },
     }).then(() => {
       dispatch({

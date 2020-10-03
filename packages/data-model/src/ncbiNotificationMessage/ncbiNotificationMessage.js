@@ -3,7 +3,7 @@ const BaseModel = require('@pubsweet/base-model')
 class NcbiNotificationMessage extends BaseModel {
   constructor(properties) {
     super(properties)
-    this.type = 'activityLog'
+    this.type = 'ncbiNotificationMessage'
   }
 
   static get tableName() {

@@ -11,6 +11,7 @@ class FtpService {
     this.client = new ftp.Client()
     this.client.ftp.verbose = true
     await this.client.access(this.connection)
+    return this.client
   }
 
   async uploadFile(localPath, remotePath) {

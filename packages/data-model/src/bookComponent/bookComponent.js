@@ -178,6 +178,10 @@ class BookComponent extends BaseModel {
               default: '',
               type: ['string', 'null'],
             },
+            fileId: {
+              format: 'uuid',
+              type: ['string', 'null'],
+            },
             filename: {
               default: '',
               type: ['string', 'null'],

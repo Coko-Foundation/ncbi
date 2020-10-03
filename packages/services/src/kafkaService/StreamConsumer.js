@@ -6,6 +6,9 @@
 /* eslint-disable class-methods-use-this */
 const NcbiParse = require('../ncbiConnectionManager/ncbiParse')
 const ExtractFiles = require('../ncbiConnectionManager/ExtractFiles')
+const {
+  model: NcbiNotificationMessage,
+} = require('ncbi-data-model/src/ncbiNotificationMessage')
 
 class StreamConsumer {
   constructor(kafkaRest, options = {}) {
@@ -60,8 +63,8 @@ class StreamConsumer {
 
   setupStreamToEntity(Entity) {
     const entity = new Entity()
-    const notifications = []
     this.stream.on('data', async msgs => {
+      const notifications = []
       for (let i = 0; i < msgs.length; i++) {
         const data = msgs[i].value.toString('utf8')
 
@@ -77,7 +80,19 @@ class StreamConsumer {
       entity.setFiles(await extractFiles.start())
       entity.setNotifications(notifications)
 
-      entity.handleMessage()
+      const messageProccessed = await entity.handleMessage()
+
+      if (messageProccessed) {
+        await NcbiNotificationMessage.query()
+          .patch({
+            proccessed: true,
+          })
+          .findOne({
+            jobId: messageProccessed.baseModel.jobId,
+            proccessed: false,
+            uploaded: true,
+          })
+      }
     })
 
     this.stream.on('end', props => entity.finished(props))

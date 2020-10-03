@@ -60,6 +60,7 @@ type MetadataBookComponent {
   date_created: DateTime
   date_updated: DateTime
   filename: String
+  fileId: ID
   section_titles: [String]
 }
 

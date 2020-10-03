@@ -60,6 +60,7 @@
   },
   "bookComponent": {
     "status": {
+      "converting": "Converting",
       "preview": "Previewing",
       "pre-published": "Ready to publish",
       "published": "Published",
@@ -114,9 +115,7 @@
   "upload": {
     "readyToUpload": "Ready for Upload",
     "uploading": "Uploading File ...",
-    "uploaded": "File Uploaded",
-    "converting": "Start File Converting",
-    "converted": "Uploaded and Converted Successfully"
+    "uploaded": "File Uploaded"
   },
   "status": {
     "error": "Error",
