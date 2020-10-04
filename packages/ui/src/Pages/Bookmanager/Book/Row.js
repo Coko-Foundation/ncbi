@@ -107,13 +107,13 @@ const RowElement = React.forwardRef(
     useImperativeHandle(ref, () => ({
       getNode: () => elementRef.current,
     }))
-
     return (
       <div
         data-type={row.componentType}
         ref={elementRef}
         style={{
-          opacity: isDragging ? 0.7 : 1,
+          opacity: isDragging ? 0.9 : 1,
+          background: isDragging ? '#eee' : '',
         }}
       >
         <BookComponentStyled
@@ -225,13 +225,37 @@ const cardSource = {
 
 const cardTarget = {
   drop(props, monitor, component) {
-    props.props.updateOrder(monitor.getItem())
+    const targetRow = props?.row
+    console.log(
+      'drop row',
+      targetRow.parentid || targetRow.partId,
+      targetRow,
+      monitor.getItem(),
+    )
+    const sourceObj = monitor.getItem()
+    const moveCordinates = monitor.getDifferenceFromInitialOffset()
+    if (sourceObj.parentid && moveCordinates.y === 0 && moveCordinates.x <= 0) {
+      // props.props.pushOneLevelUp(sourceObj)
+      return
+    }
+    if (targetRow.componentType === 'part') {
+      console.log('drop into a part')
+      monitor.getItem().row.partId = targetRow.id
+      props.props.updateOrder(monitor.getItem())
+      return
+    }
+    // eslint-disable-next-line no-unused-expressions
+    targetRow.parentid || targetRow.partId
+      ? props.props.reorderPartComponent(monitor.getItem(), targetRow, 0)
+      : props.props.updateOrder(monitor.getItem())
   },
   hover(props, monitor, component) {
     try {
+      // debugger
       const dragIndex = monitor.getItem().index
       const hoverIndex = props.index
       const sourceListId = monitor.getItem().listId
+      const sourceObj = monitor.getItem().row
       // Determine rectangle on screen
       const hoverBoundingRect = component.getNode().getBoundingClientRect()
 
@@ -240,6 +264,18 @@ const cardTarget = {
 
       const targetType = component.getNode().dataset?.type
       const targetParentType = component.getNode().parentNode?.dataset?.type
+
+      const moveCordinates = monitor.getDifferenceFromInitialOffset()
+      // debugger
+      if (
+        sourceObj.parentid &&
+        moveCordinates.y === 0 &&
+        moveCordinates.x <= 0
+      ) {
+        props.props.pushOneLevelUp(sourceObj)
+        return
+      }
+
       // Don't replace items with themselves
       if (dragIndex === hoverIndex && sourceListId === props.listId) {
         return
@@ -253,12 +289,12 @@ const cardTarget = {
 
       // Determine mouse position
       const clientOffset = monitor.getClientOffset()
-
       // Get pixels to the top
       const hoverClientY = clientOffset.y - hoverBoundingRect.top
-      // changing section
+
+      // CHANGE SECTION
       if (sourceListId !== props.listId) {
-        // console.log(sourceListId, props.listId)
+        console.log('change division')
         let updateIndex =
           hoverClientY > hoverMiddleY1
             ? monitor.getItem().index + 1
@@ -267,58 +303,65 @@ const cardTarget = {
         monitor.getItem().index = updateIndex
 
         props.props.changeSection(monitor.getItem(), updateIndex, props.listId)
-        return
-      }
-
-      // Only perform the move when the mouse has crossed half of the items height
-      // When dragging downwards, only move when the cursor is below 50%
-      // When dragging upwards, only move when the cursor is above 50%
-
-      // Dragging downwards
-      if (dragIndex < hoverIndex && hoverClientY < hoverMiddleY1) {
-        return
-      }
-
-      // Dragging upwards
-      if (dragIndex > hoverIndex && hoverClientY > hoverMiddleY2) {
-        return
       }
 
       //not allow to nest 3 levels of part
       if (
         sourceType === 'part' &&
-        targetType === 'part' &&
+        (targetType === 'part' || targetType === 'apendix') &&
         targetParentType === 'part'
       ) {
-        return
+        Notification({
+          type: 'danger',
+          title: '',
+          message: 'can`t nest more than 2 levels of parts',
+        })
       }
+      const targetRow = props?.row
+      const source = monitor.getItem().row
+      console.log(sourceType, targetType, targetParentType)
 
       // Time to actually perform the action
       if (props.listId === sourceListId) {
-        if (targetType === 'part') {
-          // debugger
-          monitor.getItem().row.parentid = props?.row.id
-          monitor.getItem().row.partId = props?.row.id
-          props.row.bookComponents.push(monitor.getItem().row.id)
-          console.log('--- 1', monitor.getItem().row)
-        } else if (props?.row.parentid) {
-          console.log('--- 2', monitor.getItem().row)
-          monitor.getItem().row.parentid = props?.row.parentid
-          monitor.getItem().row.partId = props?.row.parentid
-          props.row.bookComponents.push(monitor.getItem().row.id)
+        if (
+          (targetType === 'part' || targetType === 'apendix') &&
+          targetParentType !== 'part'
+        ) {
+          monitor.getItem().index = 0
+          if (sorceParentType !== 'part') {
+            props.props.setCardChild(monitor.getItem(), targetRow, 0)
+          }
+        }
+
+        // Only perform the move when the mouse has crossed half of the items height
+        // When dragging downwards, only move when the cursor is below 50%
+        // When dragging upwards, only move when the cursor is above 50%
+
+        // Dragging downwards
+        if (dragIndex < hoverIndex && hoverClientY < hoverMiddleY1) {
+          return
+        }
+
+        // Dragging upwards
+        if (dragIndex > hoverIndex && hoverClientY > hoverMiddleY2) {
+          return
         }
 
         props.props.moveCard(dragIndex, hoverIndex)
         // debugger
-
-        // Note: we're mutating the monitor item here!
-        // Generally it's better to avoid mutations,
-        // but it's good here for the sake of performance
-        // to avoid expensive index searches.
-        monitor.getItem().index = hoverIndex
       }
+      // Note: we're mutating the monitor item here!
+      // Generally it's better to avoid mutations,
+      // but it's good here for the sake of performance
+      // to avoid expensive index searches.
+      monitor.getItem().index = hoverIndex
     } catch (e) {
-      Notification({ type: 'danger', message: 'An error happened' })
+      console.log(e)
+      Notification({
+        type: 'danger',
+        title: 'An error happened',
+        message: `cant drop  Row`,
+      })
     }
   },
 }

@@ -1,3 +1,5 @@
+/* eslint-disable no-unreachable */
+/* eslint-disable no-unused-vars */
 /* eslint-disable class-methods-use-this */
 /* eslint-disable no-param-reassign */
 /* eslint-disable no-debugger */
@@ -82,13 +84,16 @@ class Container extends Component {
                 collapseAll={collapseAll}
                 divisionName={this.props.divisionName}
                 index={i}
-                key={bookComponent.id}
+                key={`BookComponentRow${bookComponent.id}`}
                 listId={this.props.divisionId}
                 moveCard={this.props.moveCard}
                 onRowClick={this.props.onRowClick}
+                pushOneLevelUp={this.props.pushOneLevelUp}
                 removeCard={this.props.removeCard}
+                reorderPartComponent={this.props.reorderPartComponent}
                 row={bookComponent}
                 selectedRows={this.props.selectedRows}
+                setCardChild={this.props.setCardChild}
                 setSelectedRows={this.props.setSelectedRows}
                 updateOrder={this.props.updateOrder}
               />
@@ -105,18 +110,34 @@ class Container extends Component {
 const bookComponentTarget = {
   drop(props, monitor, component) {
     const sourceObj = monitor.getItem()
-    props.updateOrder(sourceObj)
+    const targetRow = props?.row
+
+    console.log('division drop')
+    // eslint-disable-next-line no-unused-expressions
+    // targetRow?.parentid
+    //   ? props.props.reorderPartComponent(monitor.getItem(), targetRow, 0)
+    //   : props.props.updateOrder(sourceObj)
+
     // console.log('change division drop', sourceObj)
   },
   hover(props, monitor, component) {
     const { divisionId } = props
     const sourceObj = monitor.getItem()
+    const moveCordinates = monitor.getDifferenceFromInitialOffset()
+    console.log('division hover', sourceObj.parentid, moveCordinates)
+    if (sourceObj.parentid && moveCordinates.y === 0 && moveCordinates.x < 0) {
+      console.log('division pushOneLevelUp', sourceObj.parentid, moveCordinates)
+
+      props.pushOneLevelUp(sourceObj)
+      return
+    }
+    return
     if (divisionId !== sourceObj.listId && props.bookComponents.length === 0) {
       sourceObj.index = props.bookComponents.length
-      console.log('hover')
-
       props.pushCard(sourceObj, 0, divisionId)
     }
+    // eslint-disable-next-line no-useless-return
+    return
   },
 }
 

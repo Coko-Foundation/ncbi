@@ -60,16 +60,27 @@ class BookComponentRow extends Component {
         collapsed: !state.collapsed,
       }))
     }
+    const setCollapsedL1 = () => {
+      this.setState(state => ({
+        collapsedL1: !state.collapsedL1,
+      }))
+    }
+    const setCollapsedL2 = () => {
+      this.setState(state => ({
+        collapsedL2: !state.collapsedL2,
+      }))
+    }
     row.componentType === 'part' ? (row.onRowClick = null) : null
 
     return (
       <Row
         canDrag={canDragComp(row, this.props.canDrag, this.props.divisionName)}
+        changeSection={this.props.changeSection}
         check={this.check}
-        collapsed={this.state.collapsed}
         // divisionName={this.props.divisionName}
+        collapsed={this.state.collapsed}
         index={index}
-        key={row.id}
+        key={`l0${row.id}`}
         listId={this.props.listId}
         onRowClick={row.componentType === 'part' ? null : onRowClick}
         props={this.props}
@@ -86,12 +97,15 @@ class BookComponentRow extends Component {
                 canDrag
                 changeSection={this.props.changeSection}
                 check={this.check}
-                listId={rowL1.id}
+                collapsed={this.state.collapsedL1}
+                key={`l1${rowL1.id}`}
+                listId={this.props.listId}
                 marginChildren="30px"
                 onRowClick={rowL1.componentType === 'part' ? null : onRowClick}
                 props={this.props}
                 row={rowL1}
                 selectedRows={this.props.selectedRows}
+                setCollapsed={setCollapsedL1}
                 unCheck={this.unCheck}
               >
                 {rowL1.children &&
@@ -100,7 +114,9 @@ class BookComponentRow extends Component {
                       <Row
                         changeSection={this.props.changeSection}
                         check={this.check}
-                        listId={rowL2.id}
+                        collapsed={this.state.collapsedL2}
+                        key={`l2${rowL2.id}`}
+                        listId={this.props.listId}
                         marginChildren="60px"
                         onRowClick={
                           rowL2.componentType === 'part' ? null : onRowClick
@@ -108,6 +124,7 @@ class BookComponentRow extends Component {
                         props={this.props}
                         row={rowL2}
                         selectedRows={this.props.selectedRows}
+                        setCollapsed={setCollapsedL2}
                         unCheck={this.unCheck}
                       />
                     </div>
