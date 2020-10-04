@@ -1,3 +1,5 @@
+/* eslint-disable react/jsx-sort-props */
+/* eslint-disable no-unused-expressions */
 /* eslint-disable sort-keys */
 /* eslint-disable camelcase */
 /* eslint-disable no-param-reassign */
@@ -60,23 +62,6 @@ const arrayMove = (arr, oldIndex, newIndex) => {
   arr.splice(newIndex, 0, arr.splice(oldIndex, 1)[0])
   return arr // for testing
 }
-// eslint-disable-next-line no-unused-vars
-const array_move = (arr, old_index, new_index) => {
-  if (new_index >= arr.length) {
-    let k = new_index - arr.length + 1
-    while (k--) {
-      arr.push(undefined)
-    }
-  }
-  arr.splice(new_index, 0, arr.splice(old_index, 1)[0])
-  return arr // for testing
-}
-const sortedBookComponents = (collection, orderdIds) => {
-  const sortedCollection = _.sortBy(collection, item =>
-    orderdIds.indexOf(item.id),
-  )
-  return unflatten(sortedCollection)
-}
 
 const unflatten = arr => {
   const tree = []
@@ -98,7 +83,10 @@ const unflatten = arr => {
       mappedElem = mappedArr[id]
       // If the element is not at the root level, add it to its parent array of children.
       if (mappedElem.parentid) {
-        mappedArr[mappedElem.parentid].children.push(mappedElem)
+        // eslint-disable-next-line no-unused-expressions
+        mappedElem?.parentid && mappedArr[mappedElem?.parentid]?.children
+          ? mappedArr[mappedElem?.parentid].children.push(mappedElem)
+          : null
       }
       // If the element is at the root level, add it to first level elements array.
       else {
@@ -107,6 +95,13 @@ const unflatten = arr => {
     }
   }
   return tree
+}
+
+const sortedBookComponents = (collection, orderdIds) => {
+  const sortedCollection = _.sortBy(collection, item =>
+    orderdIds.indexOf(item.id),
+  )
+  return unflatten(sortedCollection)
 }
 
 const BookManagerPage = ({
@@ -146,6 +141,7 @@ const BookManagerPage = ({
       : false
   const [search, setSearch] = React.useState({ value: '' })
   const setPageMenu = useMenu()
+  const [treeList, setTreeList] = useState()
   useEffect(() => {
     if (data && data.getBook) {
       setPageMenu({
@@ -173,13 +169,28 @@ const BookManagerPage = ({
       })
 
       setSelectedRows([...updatedSelection])
+      const bcFullList = [...data?.getBook.bookComponents]
+      const bcFullList1 = [...data?.getBook.bookComponents]
+
+      _.forEach(bcFullList, item => {
+        _.forEach(bcFullList1, i => {
+          if (item.id === i.id) return false
+          if (
+            item.id !== i.id &&
+            i.bookComponents.findIndex(el => el === item.id) > -1
+          ) {
+            item.parentid = i.id
+            return false
+          }
+          return true
+        })
+      })
+      setTreeList(bcFullList)
     }
   }, [JSON.stringify(data)])
   // eslint-disable-next-line no-unused-vars
   const checker = (arr, target) => target.every(v => arr.includes(v))
   if (loading) return null
-  const bcFullList = [...data?.getBook.bookComponents]
-  const bcFullList1 = [...data?.getBook.bookComponents]
 
   return (
     <>
@@ -224,12 +235,13 @@ const BookManagerPage = ({
             )}
             <DivisionContainer
               bookComponents={sortedBookComponents(
-                bcFullList.filter(item => item.divisionId === section.id),
+                treeList?.filter(item => item.divisionId === section.id),
                 section.bookComponents,
               )}
               canDrag={
                 data.getBook.settings?.toc?.order_chapters_by === 'manual'
               }
+              key={`division${section.id}`}
               collapseAll={collapseAll}
               divisionId={section.id}
               divisionName={section.label}
@@ -276,9 +288,7 @@ const BookManagerPage = ({
                   )
                   result.push(...res)
                 })
-
                 // console.log('result ordered', result)
-
                 dataUpdate.getBook.bookComponents = result
                 client.writeQuery({
                   data: dataUpdate,
@@ -292,6 +302,7 @@ const BookManagerPage = ({
                     },
                   },
                 })
+                // eslint-disable-next-line no-console
                 console.log('moved Card', dataUpdate)
               }}
               onRowClick={item => {
@@ -300,7 +311,6 @@ const BookManagerPage = ({
               }}
               pushCard={(bookComponent, index, sectionId) => {
                 try {
-                  console.log('push bm 1')
                   const dataUpdate = cloneDeep(
                     client.readQuery({
                       query: query.GET_BOOK_USERS,
@@ -335,22 +345,21 @@ const BookManagerPage = ({
                   if (foundIndex > -1) {
                     // we are removing from one section, and puting in another one
                     previousDivisionComponents.splice(foundIndex, 1)
-
                     foundDivisionComponents.push(bookComponent.row.id)
                   }
 
-                  // client.writeData({
-                  //   data: previousDivision,
-                  //   id: `Division:${previousDivision.id}`,
-                  // })
-                  // client.writeData({
-                  //   data: bookComponent.row,
-                  //   id: `BookComponent:${bookComponent.row.id}`,
-                  // })
-                  // client.writeData({
-                  //   data: foundDivision,
-                  //   id: `Division:${sectionId}`,
-                  // })
+                  client.writeData({
+                    data: previousDivision,
+                    id: `Division:${previousDivision.id}`,
+                  })
+                  client.writeData({
+                    data: bookComponent.row,
+                    id: `BookComponent:${bookComponent.row.id}`,
+                  })
+                  client.writeData({
+                    data: foundDivision,
+                    id: `Division:${sectionId}`,
+                  })
                   dataUpdate.getBook.divisions = cloneDeep(
                     dataUpdate.getBook.divisions,
                   ).map(div => {
@@ -363,25 +372,26 @@ const BookManagerPage = ({
                     return div
                   })
 
-                  const result = []
-                  // sort bookComponents[] of book according  each division bookComponents[] field
-                  _.forEach(dataUpdate.getBook.divisions, division => {
-                    const sorting = cloneDeep(division.bookComponents)
-                    const res = sortedBookComponents(
-                      data.getBook.bookComponents.filter(
-                        x => x.divisionId === division.id,
-                      ),
-                      sorting,
-                    )
-                    result.push(...res)
+                  const bcOrdered = []
+                  _.forEach(dataUpdate.getBook.divisions, item => {
+                    bcOrdered.push(...item.bookComponents)
                   })
+                  const result = sortedBookComponents(
+                    data.getBook.bookComponents,
+                    bcOrdered,
+                  )
 
-                  dataUpdate.getBook.bookComponents = result
+                  dataUpdate.getBook.bookComponents = _.set(result)
+
+                  console.log(
+                    bcOrdered,
+                    dataUpdate.getBook.bookComponents.map(item => item.id),
+                  )
                   client.writeQuery({
                     data: dataUpdate,
                     query: query.GET_BOOK_USERS,
                     variables: {
-                      id: data.getBook.id,
+                      id: bookId,
                       input: {
                         skip: 0,
                         sort: { direction: 'asc', field: ['username'] },
@@ -389,12 +399,280 @@ const BookManagerPage = ({
                       },
                     },
                   })
-                  console.log('pushCard', dataUpdate)
                 } catch (e) {
-                  Notification({ type: 'danger', message: 'An error happened' })
+                  Notification({
+                    type: 'danger',
+                    title: 'An error happened',
+                    message: 'cant drop',
+                  })
                 }
               }}
               selectedRows={selectedRows}
+              reorderPartComponent={(children, siblling) => {
+                const dataUpdate = cloneDeep(
+                  client.readQuery({
+                    query: query.GET_BOOK_USERS,
+                    variables: {
+                      id: bookId,
+                      input: {
+                        skip: 0,
+                        sort: { direction: 'asc', field: ['username'] },
+                        take: 10,
+                      },
+                    },
+                  }),
+                )
+
+                const partBc = dataUpdate.getBook.parts.find(
+                  x => x.id === siblling.parentid,
+                )
+                const newIndex = partBc.bookComponents.findIndex(
+                  x => x === siblling.id,
+                )
+                const oldIndex = partBc.bookComponents.findIndex(
+                  x => x === children.row.id,
+                )
+                partBc.bookComponents =
+                  partBc.bookComponents &&
+                  arrayMove(partBc.bookComponents, oldIndex, newIndex)
+                dataUpdate.getBook.parts.map(i => {
+                  if (i.id === partBc.id) {
+                    return partBc
+                  }
+                  return i
+                })
+                client.writeQuery({
+                  data: dataUpdate,
+                  query: query.GET_BOOK_USERS,
+                  variables: {
+                    id: bookId,
+                    input: {
+                      skip: 0,
+                      sort: { direction: 'asc', field: ['username'] },
+                      take: 10,
+                    },
+                  },
+                })
+
+                partBc &&
+                  updateBookComponentOrder({
+                    variables: {
+                      bookId: data.getBook.id,
+                      divisionId: children.listId,
+                      id: children.row.id,
+                      index: newIndex,
+                      partId: partBc.id,
+                    },
+                  })
+              }}
+              setCardChild={(children, parent, index) => {
+                try {
+                  const dataUpdate = cloneDeep(
+                    client.readQuery({
+                      query: query.GET_BOOK_USERS,
+                      variables: {
+                        id: bookId,
+                        input: {
+                          skip: 0,
+                          sort: { direction: 'asc', field: ['username'] },
+                          take: 10,
+                        },
+                      },
+                    }),
+                  )
+                  console.log('setCardChild', children, parent, index)
+                  // debugger
+                  // children.row.parentid = parent.id
+                  // children.row.partId = parent.id
+                  // props.row.bookComponents.push(monitor.getItem().row.id)
+                  // console.log('--- 1', children.row)
+                  const divisin = data.getBook.divisions.find(
+                    div => div.id === children.listId,
+                  )
+                  const previousDivision = cloneDeep(divisin)
+
+                  previousDivision.bookComponents.map(itm => {
+                    if (itm.id === children.row.id) {
+                      itm.partId = parent.id
+                    }
+                    return itm
+                  })
+                  previousDivision.bookComponents.map(itm => {
+                    if (itm.id === parent.id) {
+                      itm.bookComponents.push(children.row.id)
+                    }
+                    return itm
+                  })
+
+                  dataUpdate.getBook.divisions = cloneDeep(
+                    dataUpdate.getBook.divisions,
+                  ).map(div => {
+                    if (div.id === previousDivision.id) {
+                      return previousDivision
+                    }
+                    return div
+                  })
+
+                  const bcOrdered = []
+                  _.forEach(dataUpdate.getBook.divisions, item => {
+                    bcOrdered.push(...item.bookComponents)
+                  })
+                  const result = sortedBookComponents(
+                    data.getBook.bookComponents,
+                    bcOrdered,
+                  )
+                  dataUpdate.getBook.bookComponents = _.set(result)
+
+                  client.writeQuery({
+                    data: dataUpdate,
+                    query: query.GET_BOOK_USERS,
+                    variables: {
+                      id: bookId,
+                      input: {
+                        skip: 0,
+                        sort: { direction: 'asc', field: ['username'] },
+                        take: 10,
+                      },
+                    },
+                  })
+                } catch (e) {
+                  console.log('Error setCardChild')
+                  Notification({
+                    type: 'danger',
+                    title: 'An error happened',
+                    message: 'cant drop',
+                  })
+                }
+              }}
+              pushOneLevelUp={children => {
+                try {
+                  const dataUpdate = cloneDeep(
+                    client.readQuery({
+                      query: query.GET_BOOK_USERS,
+                      variables: {
+                        id: bookId,
+                        input: {
+                          skip: 0,
+                          sort: { direction: 'asc', field: ['username'] },
+                          take: 10,
+                        },
+                      },
+                    }),
+                  )
+                  const source = children
+                  // things  to be changed
+                  // 1. remove item from part
+                  // 2. update item parentid to part parentid
+                  // 3. update book bookCompoent order
+                  console.log('pushOneLevelUp', children)
+                  // debugger
+                  const divisin = data.getBook.divisions.find(
+                    div => div.id === children.divisionId,
+                  )
+                  const thisDivision = cloneDeep(divisin)
+
+                  const currPart = data.getBook.parts.find(
+                    x => x.id === source.parentid,
+                  )
+                  // 1
+                  if (!currPart) return
+                  const bcPartIndex = currPart.bookComponents.findIndex(
+                    x => x === source.id,
+                  )
+                  currPart.bookComponents.splice(bcPartIndex, 1)
+                  const parentComponent = data.getBook.bookComponents.find(
+                    x => x.id === source.parentid,
+                  )
+                  // 2
+                  dataUpdate.getBook.bookComponents.map(x => {
+                    if (x.id === source.id) {
+                      x.parentid = parentComponent.parentid
+                    }
+                    return x
+                  })
+
+                  const partIndex = thisDivision.bookComponents.findIndex(
+                    x => x === currPart.id,
+                  )
+                  const bcIndex = thisDivision.bookComponents.findIndex(
+                    x => x === source.id,
+                  )
+                  // 3
+                  thisDivision.bookComponents = arrayMove(
+                    thisDivision.bookComponents,
+                    bcIndex,
+                    partIndex + 1,
+                  )
+                  const index = partIndex + 1
+
+                  dataUpdate.getBook.divisions = cloneDeep(
+                    dataUpdate.getBook.divisions,
+                  ).map(div => {
+                    if (div.id === thisDivision.id) {
+                      return thisDivision
+                    }
+                    return div
+                  })
+
+                  const bcOrdered = []
+                  _.forEach(dataUpdate.getBook.divisions, item => {
+                    bcOrdered.push(...item.bookComponents)
+                  })
+                  const result = sortedBookComponents(
+                    data.getBook.bookComponents,
+                    bcOrdered,
+                  )
+                  dataUpdate.getBook.bookComponents = _.set(result)
+                  const divisionId = thisDivision.id
+                  const partId = currPart.id
+                  const correctDivision =
+                    divisionId &&
+                    data.getBook.divisions.findIndex(x => x.id === divisionId) >
+                      -1
+                  const correctPart =
+                    !partId ||
+                    (partId &&
+                      data.getBook.parts.findIndex(x => x.id === partId) > -1)
+                  if (correctDivision && correctPart) {
+                    console.log('---', currPart.parentid, {
+                      bookId: data.getBook.id,
+                      divisionId,
+                      id: source.id,
+                      index,
+                      partId: currPart.parentid || null,
+                    })
+                    updateBookComponentOrder({
+                      variables: {
+                        bookId: data.getBook.id,
+                        divisionId,
+                        id: source.id,
+                        index,
+                        partId: currPart.parentid,
+                      },
+                    })
+                  }
+
+                  client.writeQuery({
+                    data: dataUpdate,
+                    query: query.GET_BOOK_USERS,
+                    variables: {
+                      id: bookId,
+                      input: {
+                        skip: 0,
+                        sort: { direction: 'asc', field: ['username'] },
+                        take: 10,
+                      },
+                    },
+                  })
+                } catch (e) {
+                  console.log('Error push one level up')
+                  Notification({
+                    type: 'danger',
+                    title: 'An error happened',
+                    message: 'cant drop',
+                  })
+                }
+              }}
               setSelectedRows={setSelectedRows}
               testId={section.label}
               updateOrder={({
@@ -409,20 +687,39 @@ const BookManagerPage = ({
                   index,
                   partId,
                 })
-                divisionId && divisionId !== 0
-                  ? updateBookComponentOrder({
-                      variables: {
-                        bookId: data.getBook.id,
-                        divisionId,
-                        id,
-                        index,
-                        partId,
-                      },
-                    })
-                  : Notification({
-                      type: 'warning',
-                      message: 'Cant drop outside divisions',
-                    })
+
+                const correctDivision =
+                  divisionId &&
+                  data.getBook.divisions.findIndex(x => x.id === divisionId) >
+                    -1
+                const correctPart =
+                  !partId ||
+                  (partId &&
+                    data.getBook.parts.findIndex(x => x.id === partId) > -1)
+                if (correctDivision && correctPart) {
+                  updateBookComponentOrder({
+                    variables: {
+                      bookId: data.getBook.id,
+                      divisionId,
+                      id,
+                      index,
+                      partId,
+                    },
+                  })
+                } else {
+                  !correctDivision
+                    ? Notification({
+                        type: 'warning',
+                        message: 'Cant drop outside divisions',
+                      })
+                    : null
+                  !correctPart
+                    ? Notification({
+                        type: 'warning',
+                        message: 'Cant drop in a chapter',
+                      })
+                    : null
+                }
               }}
             />
           </Accordion>,
