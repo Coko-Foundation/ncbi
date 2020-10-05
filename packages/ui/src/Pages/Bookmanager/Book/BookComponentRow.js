@@ -94,7 +94,11 @@ class BookComponentRow extends Component {
             <>
               {rowL1.componentType === 'part' ? (row.onRowClick = null) : null}
               <Row
-                canDrag
+                canDrag={canDragComp(
+                  rowL1,
+                  this.props.canDrag,
+                  this.props.divisionName,
+                )}
                 changeSection={this.props.changeSection}
                 check={this.check}
                 collapsed={this.state.collapsedL1}
@@ -112,6 +116,11 @@ class BookComponentRow extends Component {
                   _.map(rowL1.children, rowL2 => (
                     <div>
                       <Row
+                        canDrag={canDragComp(
+                          rowL2,
+                          this.props.canDrag,
+                          this.props.divisionName,
+                        )}
                         changeSection={this.props.changeSection}
                         check={this.check}
                         collapsed={this.state.collapsedL2}

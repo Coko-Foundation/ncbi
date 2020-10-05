@@ -1,3 +1,4 @@
+/* eslint-disable sort-keys */
 /* eslint-disable camelcase */
 /* eslint-disable no-debugger */
 /* eslint-disable prettier/prettier */
@@ -6,8 +7,9 @@ import React, { useState, useRef } from 'react'
 import { useMutation } from '@apollo/react-hooks'
 import styled from 'styled-components'
 import Modal from 'react-modal'
-import { Button } from '@pubsweet/ui'
+import { Button, Accordion } from '@pubsweet/ui'
 import { th } from '@pubsweet/ui-toolkit'
+import Select from 'react-select'
 import {
   Modal as CreateModal,
   ModalBody,
@@ -32,6 +34,7 @@ const StyledModal = styled(Modal)`
   }
   width: 95%;
   > div {
+    min-height: 800px;
     width: 100%;
   }
   position: fixed;
@@ -41,10 +44,63 @@ const StyledModal = styled(Modal)`
   transform: translate(-50%, -50%);
 `
 
-export default ({ book }) => {
+export default ({ book, treeList, bookComponents }) => {
   const [modalIsOpen, setIsOpen] = useState(false)
   const modalRef = useRef(null)
   const [addPart] = useMutation(query.NEW_PART, {})
+  const customStyles = {
+    option: (provided, state) => ({
+      ...provided,
+      color: state.data.type === 'section' ? 'blue' : 'black',
+      fontWeight: state.data.type === 'part' ? '700' : '500',
+      paddingLeft: `${(state.data.level + 1) * 10}px`,
+    }),
+
+    singleValue: (provided, state) => {
+      const opacity = state.isDisabled ? 0.5 : 1
+      const transition = 'opacity 300ms'
+
+      return { ...provided, opacity, transition }
+    },
+  }
+
+  const getLevel = item => {
+    let level = 1
+    if (item.parentid) {
+      level = 2
+    }
+    const l2PArentid =
+      item.parentid && treeList.find(x => x.id === item.parentid)
+    if (l2PArentid && l2PArentid.parentid) {
+      level = 3
+    }
+    return level
+  }
+
+  const optionsList = []
+  book.divisions.map(section => {
+    optionsList.push({
+      label: section.label,
+      value: section.id,
+      type: 'section',
+      level: 0,
+    })
+
+    treeList &&
+      treeList
+        .filter(x => x.divisionId === section.id)
+        .map(item =>
+          optionsList.push({
+            label: item.title,
+            value: item.id,
+            type: item.componentType,
+            level: getLevel(item),
+          }),
+        )
+
+    return section
+  })
+
   return (
     <>
       <IconButton
@@ -66,6 +122,33 @@ export default ({ book }) => {
               Move chapters to
             </ModalHeader>
             <ModalBody>
+              {book.divisions.map(section => [
+                bookComponents.filter(x => x.divisionId === section.id)
+                  .length ? (
+                  <Accordion
+                    label={section.label.replace(/([a-z0-9])([A-Z])/g, '$1 $2')}
+                    startExpanded
+                  >
+                    {bookComponents.filter(x => x.divisionId === section.id)
+                      .length ? (
+                      <>
+                        {bookComponents
+                          .filter(x => x.divisionId === section.id)
+                          .map(item =>
+                            (item.title || '').replace(/<[^>]+>/g, ''),
+                          )}
+                      </>
+                    ) : null}
+                  </Accordion>
+                ) : null,
+              ])}
+              <br />
+              <div>Search or select section or part</div>
+              <Select
+                menuPortalTarget={document.body}
+                options={optionsList}
+                styles={customStyles}
+              />
               {/* <FormBookPart formikFormRef={modalRef} values={book} /> */}
             </ModalBody>
             <ModalFooter>
