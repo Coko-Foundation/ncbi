@@ -11,6 +11,7 @@
 import React, { useEffect, useState } from 'react'
 import styled from 'styled-components'
 import { useQuery, useMutation, useApolloClient } from '@apollo/react-hooks'
+import { getOperationName } from 'apollo-utilities'
 import { Accordion, TextField, Button } from '@pubsweet/ui'
 import { th } from '@pubsweet/ui-toolkit'
 import _, { cloneDeep } from 'lodash'
@@ -384,15 +385,13 @@ const BookManagerPage = ({
 
                   dataUpdate.getBook.bookComponents = _.set(result)
 
-                  console.log(
-                    bcOrdered,
-                    dataUpdate.getBook.bookComponents.map(item => item.id),
-                  )
+                  console.log('pushed Card', dataUpdate)
+
                   client.writeQuery({
                     data: dataUpdate,
                     query: query.GET_BOOK_USERS,
                     variables: {
-                      id: bookId,
+                      id: data.getBook.id,
                       input: {
                         skip: 0,
                         sort: { direction: 'asc', field: ['username'] },
@@ -427,47 +426,44 @@ const BookManagerPage = ({
                 const partBc = dataUpdate.getBook.parts.find(
                   x => x.id === siblling.parentid,
                 )
-                const newIndex = partBc.bookComponents.findIndex(
-                  x => x === siblling.id,
-                )
-                const oldIndex = partBc.bookComponents.findIndex(
-                  x => x === children.row.id,
-                )
-                partBc.bookComponents =
-                  partBc.bookComponents &&
-                  arrayMove(partBc.bookComponents, oldIndex, newIndex)
-                dataUpdate.getBook.parts.map(i => {
-                  if (i.id === partBc.id) {
-                    return partBc
-                  }
-                  return i
-                })
-                client.writeQuery({
-                  data: dataUpdate,
-                  query: query.GET_BOOK_USERS,
-                  variables: {
-                    id: bookId,
-                    input: {
-                      skip: 0,
-                      sort: { direction: 'asc', field: ['username'] },
-                      take: 10,
-                    },
-                  },
-                })
+                if (partBc) {
+                  const newIndex = partBc.bookComponents.findIndex(
+                    x => x === siblling.id,
+                  )
+                  const oldIndex = partBc.bookComponents.findIndex(
+                    x => x === children.row.id,
+                  )
+                  partBc.bookComponents = arrayMove(
+                    partBc.bookComponents,
+                    oldIndex,
+                    newIndex,
+                  )
 
-                partBc &&
-                  updateBookComponentOrder({
+                  dataUpdate.getBook.parts.map(i => {
+                    if (i.id === partBc.id) {
+                      return partBc
+                    }
+                    return i
+                  })
+                  client.writeQuery({
+                    data: dataUpdate,
+                    query: query.GET_BOOK_USERS,
                     variables: {
-                      bookId: data.getBook.id,
-                      divisionId: children.listId,
-                      id: children.row.id,
-                      index: newIndex,
-                      partId: partBc.id,
+                      id: data.getBook.id,
+                      input: {
+                        skip: 0,
+                        sort: { direction: 'asc', field: ['username'] },
+                        take: 10,
+                      },
                     },
                   })
+                  console.log('reorder child Card', dataUpdate)
+                }
               }}
-              setCardChild={(children, parent, index) => {
+              setCardChild={(children, parent) => {
                 try {
+                  // set id in part book compoennts
+                  // update book component part id
                   const dataUpdate = cloneDeep(
                     client.readQuery({
                       query: query.GET_BOOK_USERS,
@@ -481,29 +477,29 @@ const BookManagerPage = ({
                       },
                     }),
                   )
-                  console.log('setCardChild', children, parent, index)
-                  // debugger
-                  // children.row.parentid = parent.id
-                  // children.row.partId = parent.id
-                  // props.row.bookComponents.push(monitor.getItem().row.id)
-                  // console.log('--- 1', children.row)
+
                   const divisin = data.getBook.divisions.find(
                     div => div.id === children.listId,
                   )
-                  const previousDivision = cloneDeep(divisin)
+                  const part = data.getBook.parts.find(x => x.id === parent.id)
+                  // 1.
+                  part.bookComponents.push(children.row.id)
 
+                  const previousDivision = cloneDeep(divisin)
+                  // 2.
                   previousDivision.bookComponents.map(itm => {
                     if (itm.id === children.row.id) {
                       itm.partId = parent.id
+                      itm.parentid = parent.id
                     }
                     return itm
                   })
-                  previousDivision.bookComponents.map(itm => {
-                    if (itm.id === parent.id) {
-                      itm.bookComponents.push(children.row.id)
-                    }
-                    return itm
-                  })
+                  // previousDivision.bookComponents.map(itm => {
+                  //   if (itm.id === parent.id) {
+                  //     itm.bookComponents.push(children.row.id)
+                  //   }
+                  //   return itm
+                  // })
 
                   dataUpdate.getBook.divisions = cloneDeep(
                     dataUpdate.getBook.divisions,
@@ -524,20 +520,29 @@ const BookManagerPage = ({
                   )
                   dataUpdate.getBook.bookComponents = _.set(result)
 
-                  client.writeQuery({
-                    data: dataUpdate,
-                    query: query.GET_BOOK_USERS,
-                    variables: {
-                      id: bookId,
-                      input: {
-                        skip: 0,
-                        sort: { direction: 'asc', field: ['username'] },
-                        take: 10,
-                      },
-                    },
+                  dataUpdate.getBook.parts = cloneDeep(
+                    dataUpdate.getBook.parts,
+                  ).map(p => {
+                    if (p.id === part.id) {
+                      return part
+                    }
+                    return p
                   })
+
+                  // client.writeQuery({
+                  //   data: dataUpdate,
+                  //   query: query.GET_BOOK_USERS,
+                  //   variables: {
+                  //     id: data.getBook.id,
+                  //     input: {
+                  //       skip: 0,
+                  //       sort: { direction: 'asc', field: ['username'] },
+                  //       take: 10,
+                  //     },
+                  //   },
+                  // })
                 } catch (e) {
-                  console.log('Error setCardChild')
+                  console.log('Error setCardChild', e)
                   Notification({
                     type: 'danger',
                     title: 'An error happened',
@@ -657,7 +662,7 @@ const BookManagerPage = ({
                     data: dataUpdate,
                     query: query.GET_BOOK_USERS,
                     variables: {
-                      id: bookId,
+                      id: data.getBook.id,
                       input: {
                         skip: 0,
                         sort: { direction: 'asc', field: ['username'] },
@@ -681,13 +686,19 @@ const BookManagerPage = ({
                 index,
                 row: { id, partId },
               }) => {
-                console.log('update order in backend', {
-                  bookId: data.getBook.id,
-                  divisionId,
-                  id,
-                  index,
-                  partId,
-                })
+                console.log(
+                  'update order in backend',
+                  {
+                    bookId: data.getBook.id,
+                    divisionId,
+                    id,
+                    index,
+                    partId,
+                  },
+                  // data.getBook.bookComponents.find(x => x.id === id),
+                  // data.getBook.parts.find(x => x.id === partId),
+                  // data.getBook.divisions.find(x => x.id === divisionId).label,
+                )
 
                 const correctDivision =
                   divisionId &&
@@ -699,6 +710,7 @@ const BookManagerPage = ({
                     data.getBook.parts.findIndex(x => x.id === partId) > -1)
                 if (correctDivision && correctPart) {
                   updateBookComponentOrder({
+                    refetchQueries: [getOperationName(query.GET_BOOK_USERS)],
                     variables: {
                       bookId: data.getBook.id,
                       divisionId,
@@ -755,7 +767,11 @@ const BookManagerPage = ({
           >
             Ready to publish
           </IconButton>,
-          <MoveBookComponents book={data?.getBook} values={selectedRows} />,
+          <MoveBookComponents
+            book={data?.getBook}
+            treeList={treeList}
+            bookComponents={selectedRows}
+          />,
         ]}
         position="fixed"
         pushRightAfter={3}

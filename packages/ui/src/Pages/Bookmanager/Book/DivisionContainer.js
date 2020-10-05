@@ -112,29 +112,30 @@ const bookComponentTarget = {
     const sourceObj = monitor.getItem()
     const targetRow = props?.row
 
-    console.log('division drop')
+    console.log('division drop', sourceObj.listId, component.props.divisionId)
     // eslint-disable-next-line no-unused-expressions
     // targetRow?.parentid
     //   ? props.props.reorderPartComponent(monitor.getItem(), targetRow, 0)
-    //   : props.props.updateOrder(sourceObj)
-
+    //   :
+    if (sourceObj.listId !== component.props.divisionId) {
+      sourceObj.listId = component.props.divisionId
+      props.updateOrder(sourceObj)
+    }
     // console.log('change division drop', sourceObj)
   },
   hover(props, monitor, component) {
     const { divisionId } = props
     const sourceObj = monitor.getItem()
     const moveCordinates = monitor.getDifferenceFromInitialOffset()
-    console.log('division hover', sourceObj.parentid, moveCordinates)
-    if (sourceObj.parentid && moveCordinates.y === 0 && moveCordinates.x < 0) {
-      console.log('division pushOneLevelUp', sourceObj.parentid, moveCordinates)
 
-      props.pushOneLevelUp(sourceObj)
-      return
-    }
-    return
-    if (divisionId !== sourceObj.listId && props.bookComponents.length === 0) {
+    console.log(
+      'division push card',
+      props.divisionId,
+      sourceObj.row.divisionId,
+    )
+    if (divisionId !== sourceObj.row.divisionId) {
       sourceObj.index = props.bookComponents.length
-      props.pushCard(sourceObj, 0, divisionId)
+      // props.pushCard(sourceObj, props.bookComponents.length, divisionId)
     }
     // eslint-disable-next-line no-useless-return
     return

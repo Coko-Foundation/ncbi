@@ -222,146 +222,213 @@ const cardSource = {
     return props.canDrag
   },
 }
-
+const operationHover = (
+  CASE,
+  monitor,
+  targetRow,
+  updateIndex,
+  dragIndex,
+  hoverIndex,
+  props,
+) => {
+  const {
+    moveCard,
+    reorderPartComponent,
+    setCardChild,
+    pushOneLevelUp,
+    changeSection,
+    reorderParts,
+  } = props.props
+  const source = monitor.getItem()
+  console.log('CASE', CASE)
+  switch (CASE) {
+    case 'moveCard':
+      moveCard(dragIndex, hoverIndex)
+      break
+    case 'reorderPartComponent':
+      reorderPartComponent(source, targetRow)
+      break
+    case 'reorderParts':
+      reorderParts(source, targetRow)
+      break
+    case 'setCardChild':
+      source.row.parentid = targetRow.id
+      source.row.partId = targetRow.id
+      monitor.getItem().index = targetRow.children?.length || 0
+      setCardChild(source, targetRow, targetRow.children?.length || 0)
+      break
+    case 'pushOneLevelUp':
+      pushOneLevelUp(source.row)
+      break
+    case 'changeSection': // maybe we let this to be handled in the divisionContainer
+      changeSection(source, updateIndex, props.listId)
+      break
+    case 'nest3Levels':
+      Notification({
+        type: 'danger',
+        title: '',
+        message: 'can`t nest more than 2 levels of parts',
+      })
+      break
+    default:
+    // code block
+  }
+}
 const cardTarget = {
   drop(props, monitor, component) {
-    const targetRow = props?.row
-    console.log(
-      'drop row',
-      targetRow.parentid || targetRow.partId,
-      targetRow,
-      monitor.getItem(),
-    )
-    const sourceObj = monitor.getItem()
-    const moveCordinates = monitor.getDifferenceFromInitialOffset()
-    if (sourceObj.parentid && moveCordinates.y === 0 && moveCordinates.x <= 0) {
-      // props.props.pushOneLevelUp(sourceObj)
-      return
-    }
-    if (targetRow.componentType === 'part') {
-      console.log('drop into a part')
-      monitor.getItem().row.partId = targetRow.id
-      props.props.updateOrder(monitor.getItem())
-      return
-    }
-    // eslint-disable-next-line no-unused-expressions
-    targetRow.parentid || targetRow.partId
-      ? props.props.reorderPartComponent(monitor.getItem(), targetRow, 0)
-      : props.props.updateOrder(monitor.getItem())
+    console.log('drop row')
+    props.props.updateOrder(monitor.getItem())
   },
   hover(props, monitor, component) {
     try {
-      // debugger
+      const targetRow = props?.row
+      const source = monitor.getItem().row
       const dragIndex = monitor.getItem().index
       const hoverIndex = props.index
       const sourceListId = monitor.getItem().listId
-      const sourceObj = monitor.getItem().row
+      const sourceObj = source
       // Determine rectangle on screen
       const hoverBoundingRect = component.getNode().getBoundingClientRect()
 
       // item we are draging type and its parent
       const { sorceParentType, sourceType } = monitor.getItem()
-
-      const targetType = component.getNode().dataset?.type
-      const targetParentType = component.getNode().parentNode?.dataset?.type
-
-      const moveCordinates = monitor.getDifferenceFromInitialOffset()
-      // debugger
-      if (
-        sourceObj.parentid &&
-        moveCordinates.y === 0 &&
-        moveCordinates.x <= 0
-      ) {
-        props.props.pushOneLevelUp(sourceObj)
-        return
-      }
-
-      // Don't replace items with themselves
-      if (dragIndex === hoverIndex && sourceListId === props.listId) {
-        return
-      }
+      const [targetType, targetParentType, moveCordinates] = [
+        component.getNode().dataset?.type,
+        component.getNode().parentNode?.dataset?.type,
+        monitor.getDifferenceFromInitialOffset(),
+      ]
 
       // Get vertical middle
-      const hoverMiddleY1 =
-        (hoverBoundingRect.bottom - hoverBoundingRect.top) / 2 - 10
-      const hoverMiddleY2 =
-        (hoverBoundingRect.bottom - hoverBoundingRect.top) / 2 + 10
+
+      const [hoverMiddleY1, hoverMiddleY2] = [
+        (hoverBoundingRect.bottom - hoverBoundingRect.top) / 2 - 25,
+        (hoverBoundingRect.bottom - hoverBoundingRect.top) / 2 + 25,
+      ]
 
       // Determine mouse position
       const clientOffset = monitor.getClientOffset()
       // Get pixels to the top
       const hoverClientY = clientOffset.y - hoverBoundingRect.top
-
+      // Dragging downwards
+      if (dragIndex < hoverIndex && hoverClientY < hoverMiddleY1) return
+      // Dragging upwards
+      if (dragIndex > hoverIndex && hoverClientY > hoverMiddleY2) return
+      let CASE = 'moveCard'
+      let updateIndex = 0
+      // const test = getCase()
       // CHANGE SECTION
       if (sourceListId !== props.listId) {
-        console.log('change division')
-        let updateIndex =
+        updateIndex =
           hoverClientY > hoverMiddleY1
             ? monitor.getItem().index + 1
             : monitor.getItem().index - 1
         updateIndex = updateIndex < 0 ? 0 : updateIndex
         monitor.getItem().index = updateIndex
-
-        props.props.changeSection(monitor.getItem(), updateIndex, props.listId)
+        CASE = 'changeSection'
+        operationHover(
+          CASE,
+          monitor,
+          targetRow,
+          updateIndex,
+          dragIndex,
+          hoverIndex,
+          props,
+        )
+        return
       }
-
-      //not allow to nest 3 levels of part
+      // draging part inside 2nd level part
       if (
-        sourceType === 'part' &&
+        (sourceType === 'part' || sourceType === 'apendix') &&
         (targetType === 'part' || targetType === 'apendix') &&
         targetParentType === 'part'
       ) {
-        Notification({
-          type: 'danger',
-          title: '',
-          message: 'can`t nest more than 2 levels of parts',
-        })
+        CASE = 'nest3Levels' //  maybe notificcation here
+        operationHover(
+          CASE,
+          monitor,
+          targetRow,
+          updateIndex,
+          dragIndex,
+          hoverIndex,
+          props,
+        )
+        return
       }
-      const targetRow = props?.row
-      const source = monitor.getItem().row
-      console.log(sourceType, targetType, targetParentType)
+      // if drag items left, put one level up
+      if (
+        sourceObj.parentid &&
+        moveCordinates.y === 0 &&
+        moveCordinates.x < 0
+      ) {
+        CASE = 'pushOneLevelUp'
+        operationHover(
+          CASE,
+          monitor,
+          targetRow,
+          updateIndex,
+          dragIndex,
+          hoverIndex,
+          props,
+        )
+        return
+      } else if (
+        // Drag into parts 1st and 2ndLevel
+        (targetType === 'part' && targetParentType !== 'part') ||
+        (targetType === 'part' &&
+          targetParentType === 'part' &&
+          sourceType !== 'part')
+      ) {
+        monitor.getItem().index = targetRow.bookComponents?.length || 0
+        CASE = 'setCardChild'
+        operationHover(
+          CASE,
+          monitor,
+          targetRow,
+          updateIndex,
+          dragIndex,
+          hoverIndex,
+          props,
+        )
+        return
+      }
+      if (sourceType !== 'part' && targetType !== 'part') {
+        // reordering  chapters inside a part
+        CASE = 'reorderPartComponent'
+        operationHover(
+          CASE,
+          monitor,
+          targetRow,
+          updateIndex,
+          dragIndex,
+          hoverIndex,
+          props,
+        )
+        return
+      }
 
+      // Only perform the move when the mouse has crossed half of the items height
+      // When dragging downwards, only move when the cursor is below 50%
+      // When dragging upwards, only move when the cursor is above 50%
+      if (dragIndex === hoverIndex && sourceListId === props.listId) return
       // Time to actually perform the action
-      if (props.listId === sourceListId) {
-        if (
-          (targetType === 'part' || targetType === 'apendix') &&
-          targetParentType !== 'part'
-        ) {
-          monitor.getItem().index = 0
-          if (sorceParentType !== 'part') {
-            props.props.setCardChild(monitor.getItem(), targetRow, 0)
-          }
-        }
-
-        // Only perform the move when the mouse has crossed half of the items height
-        // When dragging downwards, only move when the cursor is below 50%
-        // When dragging upwards, only move when the cursor is above 50%
-
-        // Dragging downwards
-        if (dragIndex < hoverIndex && hoverClientY < hoverMiddleY1) {
-          return
-        }
-
-        // Dragging upwards
-        if (dragIndex > hoverIndex && hoverClientY > hoverMiddleY2) {
-          return
-        }
-
-        props.props.moveCard(dragIndex, hoverIndex)
-        // debugger
-      }
+      console.log(CASE)
+      operationHover(
+        CASE,
+        monitor,
+        targetRow,
+        updateIndex,
+        dragIndex,
+        hoverIndex,
+        props,
+      )
+      return
       // Note: we're mutating the monitor item here!
       // Generally it's better to avoid mutations,
       // but it's good here for the sake of performance
       // to avoid expensive index searches.
-      monitor.getItem().index = hoverIndex
+      // monitor.getItem().index = hoverIndex
     } catch (e) {
-      console.log(e)
-      Notification({
-        type: 'danger',
-        title: 'An error happened',
-        message: `cant drop  Row`,
-      })
+      console.error(e)
     }
   },
 }
@@ -369,6 +436,7 @@ const cardTarget = {
 export default DropTarget('BOOK_COMPONENT', cardTarget, (connect, monitor) => ({
   connectDropTarget: connect.dropTarget(),
   isOver: monitor.isOver(),
+  isOverCurrent: monitor.isOver({ shallow: true }),
 }))(
   DragSource('BOOK_COMPONENT', cardSource, (connect, monitor) => ({
     connectDragSource: connect.dragSource(),
