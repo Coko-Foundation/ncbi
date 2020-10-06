@@ -30,11 +30,13 @@ class ExtractFiles {
   async downLoadFile() {
     await this.service.connection()
     for (const val of this.notifications) {
-      await this.service.receive(
-        `tmp/${val.data.converted_files}`,
-        `${FTP_WORD_OUTPUT_PATH}/${val.data.converted_files}`,
-      )
-      await this.unzipFile(`tmp/${val.data.converted_files}`, val.data.job_id)
+      if (val.data.converted_files) {
+        await this.service.receive(
+          `tmp/${val.data.converted_files}`,
+          `${FTP_WORD_OUTPUT_PATH}/${val.data.converted_files}`,
+        )
+        await this.unzipFile(`tmp/${val.data.converted_files}`, val.data.job_id)
+      }
     }
 
     await this.service.close()
