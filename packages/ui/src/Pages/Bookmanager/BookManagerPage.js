@@ -713,7 +713,7 @@ const BookManagerPage = ({
                     variables: {
                       bookId: data.getBook.id,
                       divisionId,
-                      id: [id],
+                      ids: [id],
                       index,
                       partId,
                     },

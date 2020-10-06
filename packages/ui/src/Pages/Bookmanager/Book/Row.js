@@ -103,7 +103,7 @@ const RowElement = React.forwardRef(
     const elementRef = useRef(null)
     connectDragSource(elementRef)
     connectDropTarget(elementRef)
-    // const opacity = isDragging ? 0 : 1
+    const opacity = isDragging ? 0 : 1
     useImperativeHandle(ref, () => ({
       getNode: () => elementRef.current,
     }))
@@ -112,7 +112,7 @@ const RowElement = React.forwardRef(
         data-type={row.componentType}
         ref={elementRef}
         style={{
-          opacity: isDragging ? 0.9 : 1,
+          opacity,
           background: isDragging ? '#eee' : '',
         }}
       >

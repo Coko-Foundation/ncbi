@@ -64,7 +64,7 @@ const Basic = ({
         <div>
           <Field
             component={TextFieldComponent}
-            label="title"
+            label="Title"
             name="name"
             readonly={editMode}
           />
@@ -96,8 +96,10 @@ const FormBookPart = withFormik({
   },
   mapPropsToValues: ({ values }) => ({
     name: values.name || '',
-    // content: 'part',
     content: values.content || '',
+    metadata: {
+      editor: [],
+    },
   }),
   validate: (values, ...props) => {
     const errors = {}

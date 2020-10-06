@@ -75,7 +75,7 @@ const RowItem = styled.div`
 export const AuthorsContainer = ({ values, type, key }) => {
   let name = 'metadata.author'
   let formName = 'Author'
-  let arrayValues = values?.metadata?.author || []
+  let arrayValues = values?.metadata?.author || values?.metadata?.editor || []
   const emptyRow = {
     __typename: '',
     affiliation: '',
@@ -88,7 +88,7 @@ export const AuthorsContainer = ({ values, type, key }) => {
     surname: '',
   }
   if (type === 'editor') {
-    values?.metadata?.editor.length < 1
+    !values?.metadata?.editor?.length
       ? values.metadata.editor.push(emptyRow)
       : null
     name = 'metadata.editor'
