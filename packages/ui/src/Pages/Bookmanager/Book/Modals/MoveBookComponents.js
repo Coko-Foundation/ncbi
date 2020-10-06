@@ -5,6 +5,8 @@
 /* eslint-disable react/prop-types */
 import React, { useState } from 'react'
 import { useMutation } from '@apollo/react-hooks'
+// import { getOperationName } from 'apollo-utilities'
+
 import styled from 'styled-components'
 import _ from 'lodash'
 import Modal from 'react-modal'
@@ -53,10 +55,6 @@ export default ({ book, treeList, bookComponents }) => {
   const [modalIsOpen, setIsOpen] = useState(false)
   const [selectedOption, setSelectedOption] = useState()
   const [type, setType] = useState()
-
-  // const modalRef = useRef(null)
-  // const [addPart] = useMutation(query.NEW_PART, {})
-
   const [updateBookComponentOrder] = useMutation(
     query.UPDATE_BOOK_COMPONENT_ORDER,
   )
@@ -111,14 +109,15 @@ export default ({ book, treeList, bookComponents }) => {
 
     return section
   })
+
   // eslint-disable-next-line no-shadow
-  const getPostObject = (type, item) => {
+  const getPostObject = (type, divisionId, bookComponents) => {
     const postObject = {
       bookId: book.id,
       divisionId: null,
-      id: null,
+      ids: bookComponents.map(i => i.id),
       index: 0,
-      partId: 0,
+      partId: null,
     }
     if (type) {
       if (type === 'section') {
@@ -127,20 +126,22 @@ export default ({ book, treeList, bookComponents }) => {
           book.divisions.find(x => x.id === selectedOption).bookComponents
             .length || 0
         postObject.partId = null
-        postObject.id = item.id
+        // postObject.id = item.id
         return postObject
       }
       if (type === 'part') {
         postObject.partId = selectedOption
-        postObject.divisionId = item.divisionId
-        postObject.id = item.id
+        postObject.divisionId = divisionId
+        // postObject.id = item.id
         postObject.index =
           book.parts.find(x => x.id === selectedOption).bookComponents.length ||
           0
       }
     }
+
     return postObject
   }
+
   return (
     <>
       <IconButton
@@ -205,11 +206,17 @@ export default ({ book, treeList, bookComponents }) => {
             <ModalFooter>
               <Button
                 data-test-id="save-book-metadata"
+                disabled={!selectedOption}
+                isClearable
                 onClick={async () => {
                   if (bookComponents.length) {
-                    _.forEach(bookComponents, item => {
-                      const postObject = getPostObject(type, item)
-                      console.log('-', postObject)
+                    const grouped = _.mapValues(
+                      _.groupBy(bookComponents, 'divisionId'),
+                      // clist => clist.map(car => _.omit(car, 'divisionId')),
+                    )
+                    _.forEach(grouped, (itm, key) => {
+                      const postObject = getPostObject(type, key, itm)
+                      // console.log('-', postObject)
                       updateBookComponentOrder({
                         // refetchQueries: [
                         //   getOperationName(query.GET_BOOK_USERS),
@@ -217,7 +224,6 @@ export default ({ book, treeList, bookComponents }) => {
                         variables: postObject,
                       })
                     })
-
                     setIsOpen(false)
                   }
                 }}
