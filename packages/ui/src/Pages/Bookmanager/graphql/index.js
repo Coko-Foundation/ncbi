@@ -497,14 +497,14 @@ const UPDATE_BOOK_COMPONENT_ORDER = gql`
   mutation updateBookComponentOrder(
     $divisionId: ID
     $index: Int
-    $id: ID
+    $ids: [ID]
     $partId: ID
     $bookId: ID
   ) {
     updateBookComponentOrder(
       divisionId: $divisionId
       index: $index
-      id: $id
+      ids: $ids
       partId: $partId
       bookId: $bookId
     ) {

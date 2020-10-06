@@ -133,7 +133,7 @@ extend type Mutation {
   updateBookComponentOrder(
     divisionId: ID
     index: Int
-    id: ID
+    ids: [ID]
     partId: ID
     bookId: ID
   ): Book!
