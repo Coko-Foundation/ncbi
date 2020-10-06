@@ -405,7 +405,7 @@ describe('Book Manager', () => {
     cy.get('[type="file"]').attachFile(newFile, { force: true })
     cy.contains('Save').click()
     cy.wait(500)
-    cy.get('[aria-rowindex="1"] > [aria-colindex="2"]').should('contain', 'V2')
+    cy.get('[aria-rowindex="1"] > [aria-colindex="4"]').should('contain', 'V2')
   })
   it('Upload wrong file from the Files tab', () => {
     cy.login(admin)

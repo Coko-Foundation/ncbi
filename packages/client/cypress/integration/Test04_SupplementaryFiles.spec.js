@@ -144,7 +144,7 @@ describe('Supplementary files', () => {
     cy.get('[data-test-id="save-book-component-metadata"]')
       .contains('Ready to publish')
       .click()
-    cy.contains('Publish').click()
+    cy.get('[data-test-id="save-book-component-metadata"]:first').click()
     cy.wait(20)
     cy.get('[data-test-id="save-book-comp-publish"]').click()
     cy.contains('Files').click()
