@@ -2,7 +2,6 @@ const forever = require('forever-monitor')
 
 const child = new forever.Monitor(`${__dirname}/kafka.js`, {
   args: [],
-  max: 10,
   silent: false,
 })
 

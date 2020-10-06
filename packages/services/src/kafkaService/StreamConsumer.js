@@ -10,6 +10,8 @@ const {
   model: NcbiNotificationMessage,
 } = require('ncbi-data-model/src/ncbiNotificationMessage')
 
+const PreviewCreate = require('../bookComponent/previewCreate')
+
 class StreamConsumer {
   constructor(kafkaRest, options = {}) {
     this.options = options
@@ -93,6 +95,9 @@ class StreamConsumer {
             uploaded: true,
           })
       }
+      const previewCreate = new PreviewCreate(messageProccessed)
+
+      await previewCreate.start()
     })
 
     this.stream.on('end', props => entity.finished(props))

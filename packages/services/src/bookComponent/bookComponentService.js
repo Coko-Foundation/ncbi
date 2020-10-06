@@ -16,8 +16,6 @@ const {
 } = require('ncbi-data-model/src/bookComponentVersion')
 const TeamService = require('../team/teamService')
 
-const { model: File } = require('ncbi-data-model/src/file')
-
 const {
   models: [, { model: TeamMember }],
 } = require('@pubsweet/model-team')
@@ -222,7 +220,6 @@ class BookComponentService {
           abstract: data.abstract,
           componentType: data.componentType,
           metadata: data.metadata,
-          status: 'preview',
           title: data.title,
         })
         .findOne({ jobId: data.job_id })
@@ -231,51 +228,7 @@ class BookComponentService {
     )
   }
 
-  static async CreateNewVersionTemp(data, user) {
-    let componentService = null
-    if (data.bookComponentId) {
-      componentService = await BookComponentService.getBookComponent({
-        bookComponentVersionId: data.bookComponentId,
-      })
-    } else if (data instanceof BookComponentService) {
-      componentService = data
-    }
-
-    if (!componentService) {
-      const source = data.files.find(f => f.category === 'source')
-
-      const file = await File.query().findOne({ id: source.fileId })
-      componentService = await BookComponentService.getBookComponentByFilename(
-        { bookId: data.bookId, parentId: null },
-        file,
-      )
-    }
-
-    if (componentService) {
-      if (componentService.model.publishedDate) {
-        await componentService.clone(user)
-      } else {
-        componentService = new BookComponentService(
-          omit(
-            Object.assign(data, {
-              id: componentService.model.id,
-              versionName: componentService.model.versionName,
-            }),
-            ['files', 'bookComponentId'],
-          ),
-        )
-        await componentService.save()
-      }
-    } else {
-      componentService = await BookComponentService.create(data, user)
-    }
-
-    await componentService.createFileVersion(data)
-
-    return componentService
-  }
-
-  async latestBookComponentVersion() {
+  async latestBookComponentVersion({ addSource = false }) {
     const bookComponentVersions = await this.baseModel
       .getBookComponentVersions()
       .orderByRaw('file_versions.version_name::int desc')
@@ -284,7 +237,7 @@ class BookComponentService {
       bookComponentVersions.fileVersions[0],
     )
 
-    bcVersion.files = await bcVersion.getFiles()
+    bcVersion.files = await bcVersion.getFiles({ addSource })
     return bcVersion
   }
 
