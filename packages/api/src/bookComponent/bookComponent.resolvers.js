@@ -411,29 +411,47 @@ const updateBookComponents = async (_, { bookComponents }, ctx) =>
 
 const updateBookComponentOrder = async (
   _,
-  { divisionId, index = 0, id, partId, bookId },
+  { divisionId, index = 0, ids, partId, bookId },
   ctx,
 ) => {
+  // Clear divisions of bookComponents
   const divisions = await Division.query().where({ bookId })
 
-  divisions.forEach(async division => {
-    division.bookComponents = division.bookComponents.filter(bc => bc !== id)
-    if (division.id === divisionId) {
-      division.bookComponents.splice(index, 0, id)
-    }
+  await Promise.all(
+    ids.map(async id => {
+      divisions.forEach(async division => {
+        division.bookComponents = division.bookComponents.filter(
+          bc => bc !== id,
+        )
+        if (division.id === divisionId) {
+          division.bookComponents.splice(index, 0, id)
+        }
 
-    await Division.query()
-      .patch({ bookComponents: division.bookComponents })
-      .findOne({ id: division.id })
-  })
+        await Division.query()
+          .patch({ bookComponents: division.bookComponents })
+          .findOne({ id: division.id })
+      })
 
+      // Clear bookComponents of bookComponents
+      const bookComponent = (
+        await BookComponent.query().where({ bookId })
+      ).find(bc => bc.bookComponents.indexOf(id) >= 0)
+
+      bookComponent.bookComponents = bookComponent.bookComponents.filter(
+        bc => bc !== id,
+      )
+
+      await BookComponent.query()
+        .patch({ bookComponents: bookComponent.bookComponents })
+        .findOne({ id: bookComponent.id })
+    }),
+  )
   if (partId) {
     const bookPart = await BookComponent.query().findOne({ id: partId })
-    bookPart.bookComponents.splice(index, 0, id)
+    bookPart.bookComponents.splice(index, 0, ...ids)
     await BookComponent.query()
       .patch({ bookComponents: uniq(bookPart.bookComponents) })
       .findOne({ id: partId })
-      .debug()
   }
 
   const book = await Book.query().findOne({ id: bookId })
