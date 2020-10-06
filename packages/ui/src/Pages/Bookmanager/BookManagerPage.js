@@ -650,7 +650,7 @@ const BookManagerPage = ({
                       variables: {
                         bookId: data.getBook.id,
                         divisionId,
-                        id: source.id,
+                        id: [source.id],
                         index,
                         partId: currPart.parentid,
                       },
@@ -713,7 +713,7 @@ const BookManagerPage = ({
                     variables: {
                       bookId: data.getBook.id,
                       divisionId,
-                      id,
+                      id: [id],
                       index,
                       partId,
                     },
