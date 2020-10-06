@@ -771,6 +771,7 @@ const BookManagerPage = ({
             book={data?.getBook}
             treeList={treeList}
             bookComponents={selectedRows}
+            disabled={selectedRows.length}
           />,
         ]}
         position="fixed"
