@@ -8,6 +8,10 @@ const {
   model: BookComponentVersion,
 } = require('ncbi-data-model/src/bookComponentVersion')
 
+// const reconvertBookComponent = async (_, { id }, ctx) => {
+
+// }
+
 module.exports = {
   BookComponentVersion: {
     async convertedFile(bookComponentVersion, _, ctx) {
@@ -42,5 +46,8 @@ module.exports = {
           versionName: bookComponentVersionModel.versionName,
         }))
     },
+  },
+  Query: {
+    // reconvertBookComponent,
   },
 }
