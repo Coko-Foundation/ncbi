@@ -32,6 +32,7 @@ class StreamConsumer {
           format: 'binary',
         },
         (err, consumerInstance) => {
+          console.log(err)
           if (err) throw Error(`Error : ${err}`)
 
           resolve(this.consumeFn(consumerInstance))
@@ -51,6 +52,7 @@ class StreamConsumer {
     })
 
     this.stream.on('error', error => {
+      console.log(this.topic)
       console.log(`Consumer instance reported an error: ${error}`)
       console.log('Attempting to shut down consumer instance...')
       consumerInstance.shutdown(this.logShutdown)
