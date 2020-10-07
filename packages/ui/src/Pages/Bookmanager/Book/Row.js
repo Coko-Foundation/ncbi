@@ -16,6 +16,7 @@ import { DragSource, DropTarget } from 'react-dnd'
 // import flow from 'lodash/flow'
 import { th } from '@pubsweet/ui-toolkit'
 import { Status, Notification } from '../../../components'
+import { BookPart } from '../Book/Modals'
 
 //#region  Styles
 const BookComponentStyled = styled.div`
@@ -84,6 +85,7 @@ const RowElement = React.forwardRef(
   (
     {
       row,
+      book,
       selectedRows = [],
       check,
       unCheck,
@@ -159,7 +161,11 @@ const RowElement = React.forwardRef(
               onClick={() => onRowClick(row)}
               type={row.componentType}
             >
-              {(row.title || '').replace(/<[^>]+>/g, '')}
+              {row.componentType === 'part' ? (
+                <BookPart book={book} values={row} />
+              ) : (
+                (row.title || '').replace(/<[^>]+>/g, '')
+              )}
             </ColumnTitle>
           </Row>
           {row.componentType !== 'part' && (

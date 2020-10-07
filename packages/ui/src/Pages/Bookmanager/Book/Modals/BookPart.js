@@ -1,3 +1,4 @@
+/* eslint-disable jsx-a11y/no-static-element-interactions */
 /* eslint-disable camelcase */
 /* eslint-disable no-debugger */
 /* eslint-disable prettier/prettier */
@@ -5,6 +6,7 @@
 import React, { useState, useRef } from 'react'
 import { useMutation } from '@apollo/react-hooks'
 import styled from 'styled-components'
+import { omit } from 'lodash'
 import cloneDeep from 'lodash/cloneDeep'
 import Modal from 'react-modal'
 import { Button } from '@pubsweet/ui'
@@ -46,32 +48,46 @@ const StyledModal = styled(Modal)`
   transform: translate(-50%, -50%);
 `
 
-export default ({ book }) => {
+export default ({ book, values = {} }) => {
   const [modalIsOpen, setIsOpen] = useState(false)
   const modalRef = useRef(null)
   const [addPart] = useMutation(query.NEW_PART, {})
   return (
     <>
-      <IconButton
-        data-test-id="bookMetadata"
-        icon="plus"
-        onClick={e => {
-          setIsOpen(true)
-        }}
-        primary
-        size="small"
-      >
-        Add Part
-      </IconButton>
+      {values.title ? (
+        // eslint-disable-next-line jsx-a11y/click-events-have-key-events
+        <span
+          data-test-id="addBookPart"
+          data-test-modify={values.title}
+          onClick={() => {
+            setIsOpen(true)
+          }}
+        >
+          {values.title}
+        </span>
+      ) : (
+        <IconButton
+          data-test-id="addBookPart"
+          icon="plus"
+          onClick={e => {
+            setIsOpen(true)
+          }}
+          primary
+          size="small"
+        >
+          Add Part
+        </IconButton>
+      )}
       <Root>
         <StyledModal isOpen={modalIsOpen}>
           <CreateModal width="90%">
             <ModalHeader hideModal={() => setIsOpen(false)}>
-              Add new part: <BookTitle>{book.title}</BookTitle>
+              {values.title ? 'Modify part' : 'Add new part:'}{' '}
+              <BookTitle>{book.title}</BookTitle>
             </ModalHeader>
             <ModalBody>
               <DragAndDrop>
-                <FormBookPart formikFormRef={modalRef} values={book} />
+                <FormBookPart formikFormRef={modalRef} values={values} />
               </DragAndDrop>
             </ModalBody>
             <ModalFooter>
@@ -79,9 +95,9 @@ export default ({ book }) => {
                 data-test-id="save-book-metadata"
                 onClick={async () => {
                   const formData = await modalRef.current.triggerSave()
-                  // formData.metadata.editor = formData.metadata.editor.map(
-                  //   item => omit(item, ['__typename', 'id']),
-                  // )
+                  formData.metadata.editor = formData.metadata.editor.map(
+                    item => omit(item, ['__typename', 'id']),
+                  )
                   if (formData) {
                     addPart({
                       update: (store, { data: { addBookComponent } }) => {
@@ -126,7 +142,6 @@ export default ({ book }) => {
               >
                 Save
               </Button>
-
               <Button
                 color={th('colorPrimary')}
                 data-test-id="cancel-book-metadata"

@@ -79,7 +79,7 @@ input BookPart {
 }
 
 input MetadataBookComponentInput {
-  author: [MetadataBookUserInput]
+  editor: [MetadataBookUserInput]
   book_component_id: String
   language: String
   alt_title: String

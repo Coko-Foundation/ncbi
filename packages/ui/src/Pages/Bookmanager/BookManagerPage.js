@@ -235,6 +235,7 @@ const BookManagerPage = ({
               ''
             )}
             <DivisionContainer
+              book={data && data.getBook}
               bookComponents={sortedBookComponents(
                 treeList?.filter(item => item.divisionId === section.id),
                 section.bookComponents,

@@ -64,7 +64,7 @@ class Container extends Component {
 
   render() {
     // const { bookComponents } = this.state
-    const { connectDropTarget, bookComponents, collapseAll } = this.props
+    const { connectDropTarget, bookComponents, collapseAll, book } = this.props
     let style = {
       minHeight: '80px',
     }
@@ -79,6 +79,7 @@ class Container extends Component {
           bookComponent.title ? (
             <>
               <BookComponentRow
+                book={book}
                 canDrag={this.props.canDrag}
                 changeSection={this.props.pushCard}
                 collapseAll={collapseAll}
