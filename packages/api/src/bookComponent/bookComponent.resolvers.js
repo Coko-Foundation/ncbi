@@ -521,6 +521,7 @@ const addBookComponent = async (_, { id: bookId, input }, context) => {
       componentType: 'part',
       metadata: {
         abstract: input.content,
+        author: input.metadata.editor,
         title: input.name,
       },
       title: input.name,

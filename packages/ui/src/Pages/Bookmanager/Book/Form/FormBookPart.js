@@ -95,10 +95,11 @@ const FormBookPart = withFormik({
     setSubmitting(false)
   },
   mapPropsToValues: ({ values }) => ({
-    name: values.name || '',
-    content: values.content || '',
+    name: values.title || '',
+    content: values.abstract || '',
     metadata: {
-      editor: [],
+      abstract: values.metadata?.abstract || '',
+      editor: values.metadata?.author || [],
     },
   }),
   validate: (values, ...props) => {
