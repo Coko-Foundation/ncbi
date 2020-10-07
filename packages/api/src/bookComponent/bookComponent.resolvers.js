@@ -437,13 +437,15 @@ const updateBookComponentOrder = async (
         await BookComponent.query().where({ bookId })
       ).find(bc => bc.bookComponents.indexOf(id) >= 0)
 
-      bookComponent.bookComponents = bookComponent.bookComponents.filter(
-        bc => bc !== id,
-      )
+      if (bookComponent) {
+        bookComponent.bookComponents = bookComponent.bookComponents.filter(
+          bc => bc !== id,
+        )
 
-      await BookComponent.query()
-        .patch({ bookComponents: bookComponent.bookComponents })
-        .findOne({ id: bookComponent.id })
+        await BookComponent.query()
+          .patch({ bookComponents: bookComponent.bookComponents })
+          .findOne({ id: bookComponent.id })
+      }
     }),
   )
   if (partId) {
