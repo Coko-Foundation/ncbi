@@ -19,6 +19,7 @@ import {
   ApproveBulk,
   ReadyPublishBulk,
   PublishBulk,
+  OrganizationAccess,
 } from './'
 
 import CreateBook from './CreateBook'
@@ -182,8 +183,8 @@ const DashboardPage = props => {
   ]
 
   useMenu({
-    pushRightAfter: 2,
-    page: [<CreateBook />],
+    pushRightAfter: 3,
+    page: [<CreateBook />, <OrganizationAccess />],
   })
 
   return (
