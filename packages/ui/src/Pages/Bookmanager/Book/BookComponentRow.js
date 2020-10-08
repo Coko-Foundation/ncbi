@@ -23,7 +23,7 @@ class BookComponentRow extends Component {
   // eslint-disable-next-line no-useless-constructor
   constructor(props) {
     super(props)
-    this.state = { parts: [] }
+    // this.state = { parts: [] }
   }
 
   componentDidUpdate(prevProps) {
@@ -52,21 +52,14 @@ class BookComponentRow extends Component {
   }
 
   render() {
-    const { row, onRowClick, index, book } = this.props
-
-    const setCollapsed1 = partId => {
-      this.setState(state => {
-        const indx = state.parts.findIndex(x => x === partId)
-        if (indx < 0) {
-          state.parts.push(partId)
-        } else {
-          state.parts.splice(indx, 1)
-        }
-        return {
-          parts: state.parts,
-        }
-      })
-    }
+    const {
+      row,
+      onRowClick,
+      index,
+      book,
+      collapsedParts,
+      setCollapsed,
+    } = this.props
 
     return (
       <Row
@@ -80,8 +73,10 @@ class BookComponentRow extends Component {
         props={this.props}
         row={row}
         selectedRows={this.props.selectedRows}
-        collapsed={this.state.parts?.findIndex(x => x === row.id) > -1}
-        setCollapsed={() => setCollapsed1(row.id)}
+        collapsed={
+          collapsedParts && collapsedParts.findIndex(x => x === row.id) > -1
+        }
+        setCollapsed={() => setCollapsed(row.id)}
         unCheck={this.unCheck}
         book={book}
       >
@@ -106,9 +101,10 @@ class BookComponentRow extends Component {
                 row={rowL1}
                 selectedRows={this.props.selectedRows}
                 collapsed={
-                  this.state.parts?.findIndex(x => x === rowL1.id) > -1
+                  collapsedParts &&
+                  collapsedParts.findIndex(x => x === rowL1.id) > -1
                 }
-                setCollapsed={() => setCollapsed1(rowL1.id)}
+                setCollapsed={() => setCollapsed(rowL1.id)}
                 unCheck={this.unCheck}
                 book={book}
               >
@@ -135,9 +131,10 @@ class BookComponentRow extends Component {
                         row={rowL2}
                         selectedRows={this.props.selectedRows}
                         collapsed={
-                          this.state.parts?.findIndex(x => x === rowL2.id) > -1
+                          collapsedParts &&
+                          collapsedParts.findIndex(x => x === rowL2.id) > -1
                         }
-                        setCollapsed={() => setCollapsed1(rowL2.id)}
+                        setCollapsed={() => setCollapsed(rowL2.id)}
                         unCheck={this.unCheck}
                         book={book}
                       />

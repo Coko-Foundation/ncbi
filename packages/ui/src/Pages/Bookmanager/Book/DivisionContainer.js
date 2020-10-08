@@ -1,3 +1,5 @@
+/* eslint-disable react/jsx-sort-props */
+/* eslint-disable sort-keys */
 /* eslint-disable no-unreachable */
 /* eslint-disable no-unused-vars */
 /* eslint-disable class-methods-use-this */
@@ -10,6 +12,7 @@ import styled from 'styled-components'
 // import update from 'immutability-helper'
 import { DropTarget } from 'react-dnd'
 import BookComponentRow from './BookComponentRow'
+import { Notification } from '../../../components'
 
 const Line = styled.hr`
   border: 1px solid #0b65cb;
@@ -47,7 +50,7 @@ class Container extends Component {
 
   // eslint-disable-next-line class-methods-use-this
   moveCard(dragIndex, hoverIndex) {
-    console.log('move Card dc', dragIndex, hoverIndex)
+    // console.log('move Card dc', dragIndex, hoverIndex)
     // const { bookComponents } = this.state
     // const dragCard = bookComponents[dragIndex]
     // this.setState(
@@ -76,6 +79,7 @@ class Container extends Component {
         {bookComponents.map((bookComponent, i) =>
           // console.log(bookComponents, this.props.id)
           // debugger
+
           bookComponent.title ? (
             <>
               <BookComponentRow
@@ -96,6 +100,8 @@ class Container extends Component {
                 row={bookComponent}
                 selectedRows={this.props.selectedRows}
                 setCardChild={this.props.setCardChild}
+                collapsedParts={this.props.collapsed}
+                setCollapsed={this.props.setCollapsedPart}
                 setSelectedRows={this.props.setSelectedRows}
                 updateOrder={this.props.updateOrder}
               />
@@ -112,36 +118,33 @@ class Container extends Component {
 const bookComponentTarget = {
   drop(props, monitor, component) {
     const sourceObj = monitor.getItem()
-    const targetRow = props?.row
 
-    // console.log('division drop', sourceObj.listId, component.props.divisionId)
-    // eslint-disable-next-line no-unused-expressions
-    // targetRow?.parentid
-    //   ? props.props.reorderPartComponent(monitor.getItem(), targetRow, 0)
-    //   :
     if (sourceObj.listId !== component.props.divisionId) {
       sourceObj.listId = component.props.divisionId
-      props.updateOrder(sourceObj)
+      if (sourceObj.row.componentType === 'part') {
+        Notification({ type: 'danger', message: "Can't change parts division" })
+      } else {
+        props.updateOrder(sourceObj)
+      }
     }
-    // console.log('change division drop', sourceObj)
   },
-  hover(props, monitor, component) {
-    const { divisionId } = props
-    const sourceObj = monitor.getItem()
-    const moveCordinates = monitor.getDifferenceFromInitialOffset()
+  // hover(props, monitor, component) {
+  //   const { divisionId } = props
+  //   const sourceObj = monitor.getItem()
+  //   const moveCordinates = monitor.getDifferenceFromInitialOffset()
 
-    // console.log(
-    //   'division push card',
-    //   props.divisionId,
-    //   sourceObj.row.divisionId,
-    // )
-    // if (divisionId !== sourceObj.row.divisionId) {
-    //   sourceObj.index = props.bookComponents.length
-    //   // props.pushCard(sourceObj, props.bookComponents.length, divisionId)
-    // }
-    // eslint-disable-next-line no-useless-return
-    return
-  },
+  //   // console.log(
+  //   //   'division push card',
+  //   //   props.divisionId,
+  //   //   sourceObj.row.divisionId,
+  //   // )
+  //   // if (divisionId !== sourceObj.row.divisionId) {
+  //   //   sourceObj.index = props.bookComponents.length
+  //   //   // props.pushCard(sourceObj, props.bookComponents.length, divisionId)
+  //   // }
+  //   // eslint-disable-next-line no-useless-return
+  //   return
+  // },
 }
 
 export default DropTarget(
