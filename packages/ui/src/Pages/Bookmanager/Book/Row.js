@@ -1,3 +1,4 @@
+/* eslint-disable no-unreachable */
 /* eslint-disable sort-keys */
 /* eslint-disable no-unused-vars */
 /* eslint-disable no-debugger */
@@ -17,6 +18,7 @@ import { DragSource, DropTarget } from 'react-dnd'
 import { th } from '@pubsweet/ui-toolkit'
 import { Status, Notification } from '../../../components'
 import { BookPart } from '../Book/Modals'
+// import { move } from 'formik'
 
 //#region  Styles
 const BookComponentStyled = styled.div`
@@ -283,7 +285,7 @@ const operationHover = (
 const cardTarget = {
   drop(props, monitor, component) {
     console.log('drop row')
-    props.props.updateOrder(monitor.getItem())
+    // props.props.updateOrder(monitor.getItem())
   },
   hover(props, monitor, component) {
     try {
@@ -293,6 +295,7 @@ const cardTarget = {
       const hoverIndex = props.index
       const sourceListId = monitor.getItem().listId
       const sourceObj = source
+
       // Determine rectangle on screen
       const hoverBoundingRect = component.getNode().getBoundingClientRect()
 
@@ -304,8 +307,8 @@ const cardTarget = {
         monitor.getDifferenceFromInitialOffset(),
       ]
 
+      console.log('types', sourceType, targetType)
       // Get vertical middle
-
       const [hoverMiddleY1, hoverMiddleY2] = [
         (hoverBoundingRect.bottom - hoverBoundingRect.top) / 2 - 25,
         (hoverBoundingRect.bottom - hoverBoundingRect.top) / 2 + 25,
@@ -316,11 +319,71 @@ const cardTarget = {
       // Get pixels to the top
       const hoverClientY = clientOffset.y - hoverBoundingRect.top
       // Dragging downwards
-      if (dragIndex < hoverIndex && hoverClientY < hoverMiddleY1) return
+      // if (dragIndex < hoverIndex && hoverClientY < hoverMiddleY1) return
       // Dragging upwards
-      if (dragIndex > hoverIndex && hoverClientY > hoverMiddleY2) return
+      // if (dragIndex > hoverIndex && hoverClientY > hoverMiddleY2) return
       let CASE = 'moveCard'
+
       let updateIndex = 0
+      //1.  when drop target and source are both PARTS
+      if (sourceType === 'part' && targetType === 'part') {
+        if (
+          targetRow.parentid === source.parentid &&
+          (moveCordinates.x > -40 || moveCordinates.x < 40) &&
+          moveCordinates.y !== 0
+        ) {
+          //   both have same parent id &&   x in [-40, 40]  , y != 0 => reorder
+          CASE = 'moveCard'
+        }
+
+        if (moveCordinates.x > 40 && moveCordinates.y !== 0) {
+          //   x > 40  , y != 0 => put element as child (if not possible, reorder)
+          if (targetParentType === 'part') {
+            CASE = 'nest3Levels' //  maybe notificcation here
+          } else {
+            CASE = 'setCardChild'
+          }
+        }
+
+        if (
+          moveCordinates.x < -40 &&
+          (moveCordinates.y < -40 || moveCordinates.y > 40)
+        ) {
+          //  x  out of [-40 , 40] , y [-20, 20] => push one level up
+          CASE = 'pushOneLevelUp'
+        }
+      }
+
+      // 2 source chapter or apendix , target Part => put element as child
+      if (sourceType !== 'part' && targetType === 'part') {
+        console.log('target ----', targetRow)
+        if (
+          (moveCordinates.x === moveCordinates.y && moveCordinates.x === 0) ||
+          (moveCordinates.x < -30 &&
+            (moveCordinates.y < -30 || moveCordinates.y > 30))
+        ) {
+          //  x  out of [-40 , 40] , y [-20, 20] => push one level up
+          CASE = 'pushOneLevelUp'
+        } else {
+          CASE = 'setCardChild'
+        }
+      }
+
+      // 3 source hapter or apendix , target hapter or apendix => reorder
+      if (sourceType !== 'part' && targetType !== 'part') {
+        CASE = 'moveCard'
+      }
+      const { dragComponent } = props.props
+      console.log('CASE', CASE)
+      dragComponent({
+        operation: CASE,
+        monitor,
+        targetRow,
+        updateIndex,
+        dragIndex,
+        moveIndex: hoverIndex,
+      })
+      return
       // const test = getCase()
       // CHANGE SECTION
       if (sourceListId !== props.listId) {
@@ -340,7 +403,6 @@ const cardTarget = {
           hoverIndex,
           props,
         )
-        return
       }
       // draging part inside 2nd level part
       if (
@@ -358,7 +420,6 @@ const cardTarget = {
           hoverIndex,
           props,
         )
-        return
       }
       // if drag items left, put one level up
       if (
@@ -376,7 +437,6 @@ const cardTarget = {
           hoverIndex,
           props,
         )
-        return
       } else if (
         // Drag into parts 1st and 2ndLevel
         (targetType === 'part' && targetParentType !== 'part') ||
@@ -395,7 +455,6 @@ const cardTarget = {
           hoverIndex,
           props,
         )
-        return
       }
       if (sourceType !== 'part' && targetType !== 'part') {
         // reordering  chapters inside a part
@@ -409,7 +468,6 @@ const cardTarget = {
           hoverIndex,
           props,
         )
-        return
       }
 
       // Only perform the move when the mouse has crossed half of the items height
@@ -427,7 +485,7 @@ const cardTarget = {
         hoverIndex,
         props,
       )
-      return
+
       // Note: we're mutating the monitor item here!
       // Generally it's better to avoid mutations,
       // but it's good here for the sake of performance

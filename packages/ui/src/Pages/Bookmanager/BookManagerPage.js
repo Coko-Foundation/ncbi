@@ -1,3 +1,4 @@
+/* eslint-disable spaced-comment */
 /* eslint-disable react/jsx-sort-props */
 /* eslint-disable no-unused-expressions */
 /* eslint-disable sort-keys */
@@ -53,7 +54,8 @@ const HeaderAccorddion = styled.div`
   left: 100px;
 `
 // eslint-disable-next-line no-unused-vars
-const arrayMove = (arr, oldIndex, newIndex) => {
+const arrayMove = (array, oldIndex, newIndex) => {
+  const arr = cloneDeep(array)
   if (newIndex >= arr.length) {
     let k = newIndex - arr.length + 1
     while (k--) {
@@ -141,6 +143,8 @@ const BookManagerPage = ({
       ? selectedRows.every(x => x.status === 'preview')
       : false
   const [search, setSearch] = React.useState({ value: '' })
+
+  //#region  Tree and hande data change
   const setPageMenu = useMenu()
   const [treeList, setTreeList] = useState()
   useEffect(() => {
@@ -189,10 +193,9 @@ const BookManagerPage = ({
       setTreeList(bcFullList)
     }
   }, [JSON.stringify(data)])
-  // eslint-disable-next-line no-unused-vars
-  const checker = (arr, target) => target.every(v => arr.includes(v))
-  if (loading) return null
+  ////#endregion
 
+  if (loading) return null
   return (
     <>
       <NavBar
@@ -248,6 +251,172 @@ const BookManagerPage = ({
               divisionId={section.id}
               divisionName={section.label}
               id={section.id}
+              dragComponent={({
+                operation,
+                monitor,
+                targetRow,
+                updateIndex,
+                dragIndex,
+                moveIndex,
+              }) => {
+                const source = monitor.getItem()
+                const sourceRow = source.row
+                console.log('bm', operation, sourceRow, targetRow)
+                // get old data from main query
+                const dataUpdate = cloneDeep(
+                  client.readQuery({
+                    query: query.GET_BOOK_USERS,
+                    variables: {
+                      id: bookId,
+                      input: {
+                        skip: 0,
+                        sort: { direction: 'asc', field: ['username'] },
+                        take: 10,
+                      },
+                    },
+                  }),
+                )
+                const divisions = cloneDeep(dataUpdate.getBook.divisions)
+                const parts = cloneDeep(dataUpdate.getBook.parts)
+                const sourceDivision = cloneDeep(
+                  divisions.find(x => x.id === sourceRow.divisionId),
+                )
+                const partBc = dataUpdate.getBook.parts.find(
+                  x => x.id === targetRow.parentid,
+                )
+                console.log(operation)
+                // pushOneLevelUp
+                //  changeSection
+                switch (operation) {
+                  case 'moveCard':
+                    // if nested rows reorderPartComponent
+                    if (targetRow.parentid) {
+                      if (partBc) {
+                        const newIndex = partBc.bookComponents.findIndex(
+                          x => x === targetRow.id,
+                        )
+                        const oldIndex = partBc.bookComponents.findIndex(
+                          x => x === sourceRow.id,
+                        )
+                        partBc.bookComponents = arrayMove(
+                          partBc.bookComponents,
+                          oldIndex,
+                          newIndex,
+                        )
+
+                        dataUpdate.getBook.parts.map(i => {
+                          if (i.id === partBc.id) {
+                            return partBc
+                          }
+                          return i
+                        })
+                      }
+                    }
+                    // move book component insede  division (first level)
+                    dataUpdate.getBook.divisions = divisions.map(div => {
+                      if (div.id === targetRow.divisionId) {
+                        const dIndex = div.bookComponents.findIndex(
+                          x => x === sourceRow.id,
+                        )
+                        const mIndex = div.bookComponents.findIndex(
+                          x => x === targetRow.id,
+                        )
+                        const updatedBC = arrayMove(
+                          div.bookComponents,
+                          dIndex,
+                          mIndex,
+                        )
+                        div.bookComponents = cloneDeep(updatedBC)
+                        return div
+                      }
+                      return div
+                    })
+                    break
+                  case 'setCardChild':
+                    // 1.set book component id in target part
+                    dataUpdate.getBook.parts = cloneDeep(
+                      parts.map(p => {
+                        const bc = cloneDeep(p.bookComponents)
+
+                        if (p.id === targetRow.id) {
+                          const index = bc.findIndex(x => x === sourceRow.id)
+                          if (index === -1) {
+                            bc.push(sourceRow.id)
+                            p.bookComponents = bc
+                          }
+                        } else {
+                          const index = bc.findIndex(x => x === sourceRow.id)
+                          if (index > -1) {
+                            bc.splice(index, 1)
+                          }
+                          p.bookComponents = bc
+                        }
+                        return p
+                      }),
+                    )
+
+                    // 2. update book component part id
+                    dataUpdate.getBook.bookComponents = cloneDeep(
+                      dataUpdate.getBook.bookComponents.map(itm => {
+                        if (itm.id === sourceRow.id) {
+                          itm.parentid = targetRow.id
+                        }
+                        return itm
+                      }),
+                    )
+                    break
+                  default:
+                    break
+                }
+                // const result = []
+                // // sort bookComponents[] of book according  each division bookComponents[] field
+                // _.forEach(dataUpdate.getBook.divisions, division => {
+                //   const sorting = cloneDeep(division.bookComponents)
+                //   const res = sortedBookComponents(
+                //     data.getBook.bookComponents.filter(
+                //       x => x.divisionId === division.id,
+                //     ),
+                //     sorting,
+                //   )
+                //   result.push(...res)
+                // })
+
+                // dataUpdate.getBook.bookComponents = result
+                client.writeQuery({
+                  data: dataUpdate,
+                  query: query.GET_BOOK_USERS,
+                  variables: {
+                    id: data.getBook.id,
+                    input: {
+                      skip: 0,
+                      sort: { direction: 'asc', field: ['username'] },
+                      take: 10,
+                    },
+                  },
+                })
+                console.log(
+                  'result ordered',
+                  dataUpdate.getBook.bookComponents
+                    .filter(x => x.componentType === 'part')
+                    .map(
+                      ({
+                        id,
+                        title,
+                        children,
+                        componentType,
+                        parentid,
+                        bookComponents,
+                      }) => ({
+                        id,
+                        parentid,
+                        children,
+                        componentType,
+                        title,
+                        bookComponents,
+                      }),
+                    ),
+                )
+              }}
               moveCard={(dragIndex, moveIndex) => {
                 // get old data from main query
                 const dataUpdate = cloneDeep(
@@ -772,6 +941,7 @@ const BookManagerPage = ({
             treeList={treeList}
             bookComponents={selectedRows}
             disabled={selectedRows.length}
+            setSelectedRows={setSelectedRows}
           />,
         ]}
         position="fixed"

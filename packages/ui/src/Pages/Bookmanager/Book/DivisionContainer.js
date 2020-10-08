@@ -84,6 +84,7 @@ class Container extends Component {
                 changeSection={this.props.pushCard}
                 collapseAll={collapseAll}
                 divisionName={this.props.divisionName}
+                dragComponent={this.props.dragComponent}
                 index={i}
                 key={`BookComponentRow${bookComponent.id}`}
                 listId={this.props.divisionId}
@@ -113,7 +114,7 @@ const bookComponentTarget = {
     const sourceObj = monitor.getItem()
     const targetRow = props?.row
 
-    console.log('division drop', sourceObj.listId, component.props.divisionId)
+    // console.log('division drop', sourceObj.listId, component.props.divisionId)
     // eslint-disable-next-line no-unused-expressions
     // targetRow?.parentid
     //   ? props.props.reorderPartComponent(monitor.getItem(), targetRow, 0)
@@ -129,15 +130,15 @@ const bookComponentTarget = {
     const sourceObj = monitor.getItem()
     const moveCordinates = monitor.getDifferenceFromInitialOffset()
 
-    console.log(
-      'division push card',
-      props.divisionId,
-      sourceObj.row.divisionId,
-    )
-    if (divisionId !== sourceObj.row.divisionId) {
-      sourceObj.index = props.bookComponents.length
-      // props.pushCard(sourceObj, props.bookComponents.length, divisionId)
-    }
+    // console.log(
+    //   'division push card',
+    //   props.divisionId,
+    //   sourceObj.row.divisionId,
+    // )
+    // if (divisionId !== sourceObj.row.divisionId) {
+    //   sourceObj.index = props.bookComponents.length
+    //   // props.pushCard(sourceObj, props.bookComponents.length, divisionId)
+    // }
     // eslint-disable-next-line no-useless-return
     return
   },
