@@ -5,8 +5,7 @@
 /* eslint-disable react/prop-types */
 import React, { useState } from 'react'
 import { useMutation } from '@apollo/react-hooks'
-// import { getOperationName } from 'apollo-utilities'
-
+import { getOperationName } from 'apollo-utilities'
 import styled from 'styled-components'
 import _ from 'lodash'
 import Modal from 'react-modal'
@@ -51,7 +50,7 @@ const StyledModal = styled(Modal)`
   transform: translate(-50%, -50%);
 `
 
-export default ({ book, treeList, bookComponents }) => {
+export default ({ book, treeList, bookComponents, setSelectedRows }) => {
   const [modalIsOpen, setIsOpen] = useState(false)
   const [selectedOption, setSelectedOption] = useState()
   const [type, setType] = useState()
@@ -212,18 +211,17 @@ export default ({ book, treeList, bookComponents }) => {
                   if (bookComponents.length) {
                     const grouped = _.mapValues(
                       _.groupBy(bookComponents, 'divisionId'),
-                      // clist => clist.map(car => _.omit(car, 'divisionId')),
                     )
                     _.forEach(grouped, (itm, key) => {
                       const postObject = getPostObject(type, key, itm)
-                      // console.log('-', postObject)
                       updateBookComponentOrder({
-                        // refetchQueries: [
-                        //   getOperationName(query.GET_BOOK_USERS),
-                        // ],
+                        refetchQueries: [
+                          getOperationName(query.GET_BOOK_USERS),
+                        ],
                         variables: postObject,
                       })
                     })
+                    setSelectedRows([])
                     setIsOpen(false)
                   }
                 }}

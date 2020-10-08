@@ -98,7 +98,6 @@ const FormBookPart = withFormik({
     name: values.title || '',
     content: values.abstract || '',
     metadata: {
-      abstract: values.metadata?.abstract || '',
       editor: values.metadata?.author || [],
     },
   }),
