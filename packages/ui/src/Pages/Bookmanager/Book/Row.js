@@ -1,26 +1,18 @@
-/* eslint-disable no-unreachable */
-/* eslint-disable sort-keys */
-/* eslint-disable no-unused-vars */
 /* eslint-disable no-debugger */
 /* eslint-disable prettier/prettier */
-/* eslint-disable spaced-comment */
-/* eslint-disable no-param-reassign */
-/* eslint-disable react/no-find-dom-node */
 /* eslint-disable react/prop-types */
+/* eslint-disable no-param-reassign */
 import React, { useImperativeHandle, useRef } from 'react'
 import styled from 'styled-components'
 import moment from 'moment'
 import { Checkbox, Icon } from '@pubsweet/ui'
-// import { findDOMNode } from 'react-dom'
 import { cloneDeep } from 'lodash'
 import { DragSource, DropTarget } from 'react-dnd'
-// import flow from 'lodash/flow'
 import { th } from '@pubsweet/ui-toolkit'
-import { Status, Notification } from '../../../components'
+import { Status } from '../../../components'
 import { BookPart } from '../Book/Modals'
-// import { move } from 'formik'
 
-//#region  Styles
+// #region  Styles
 const BookComponentStyled = styled.div`
   background-color: ${props => (props.checked ? th('colorGreyLight') : 'none')};
   display: flex;
@@ -44,7 +36,6 @@ const Row = styled.div`
 const Flex = styled.div`
   display: flex;
 `
-
 const Column = styled.div`
   flex-grow: ${props => props.flexgrow};
   flex-basis: 0;
@@ -53,7 +44,6 @@ const Column = styled.div`
   display: flex;
   justify-content: flex-start;
 `
-
 const CenterSpan = styled.span`
   margin: 0 8px;
 `
@@ -81,7 +71,7 @@ const ColumnTitle = styled.div`
   margin: 0px;
   font-weight: ${props => (props.type === 'part' ? 700 : 400)};
 `
-//#endregion
+// #endregion
 
 const RowElement = React.forwardRef(
   (
@@ -117,7 +107,6 @@ const RowElement = React.forwardRef(
         ref={elementRef}
         style={{
           opacity,
-          background: isDragging ? '#eee' : '',
         }}
       >
         <BookComponentStyled
@@ -129,7 +118,7 @@ const RowElement = React.forwardRef(
           <Row
             style={{
               background:
-                isOver && row.componentType === 'part' ? '#eee' : 'none',
+                isOver && row.componentType === 'part' ? '#efeaea8a' : 'none',
             }}
           >
             <Flex>
@@ -138,7 +127,9 @@ const RowElement = React.forwardRef(
                   {collapsed ? 'chevron-right' : 'chevron-down'}
                 </Icon>
               )}
-              <Icon color={th('colorText')}> move</Icon>
+              {props.canDrag ? (
+                <Icon color={th('colorText')}> move</Icon>
+              ) : null}
               <CenterSpan>
                 {row.componentType !== 'part' && (
                   <Checkbox
@@ -230,62 +221,10 @@ const cardSource = {
     return props.canDrag
   },
 }
-const operationHover = (
-  CASE,
-  monitor,
-  targetRow,
-  updateIndex,
-  dragIndex,
-  hoverIndex,
-  props,
-) => {
-  const {
-    moveCard,
-    reorderPartComponent,
-    setCardChild,
-    pushOneLevelUp,
-    changeSection,
-    reorderParts,
-  } = props.props
-  const source = monitor.getItem()
-  console.log('CASE', CASE)
-  switch (CASE) {
-    case 'moveCard':
-      moveCard(dragIndex, hoverIndex)
-      break
-    case 'reorderPartComponent':
-      reorderPartComponent(source, targetRow)
-      break
-    case 'reorderParts':
-      reorderParts(source, targetRow)
-      break
-    case 'setCardChild':
-      source.row.parentid = targetRow.id
-      source.row.partId = targetRow.id
-      monitor.getItem().index = targetRow.children?.length || 0
-      setCardChild(source, targetRow, targetRow.children?.length || 0)
-      break
-    case 'pushOneLevelUp':
-      pushOneLevelUp(source.row)
-      break
-    case 'changeSection': // maybe we let this to be handled in the divisionContainer
-      changeSection(source, updateIndex, props.listId)
-      break
-    case 'nest3Levels':
-      Notification({
-        type: 'danger',
-        title: '',
-        message: 'can`t nest more than 2 levels of parts',
-      })
-      break
-    default:
-    // code block
-  }
-}
+
 const cardTarget = {
   drop(props, monitor, component) {
-    console.log('drop row')
-    // props.props.updateOrder(monitor.getItem())
+    props.props.updateOrder(monitor.getItem())
   },
   hover(props, monitor, component) {
     try {
@@ -293,11 +232,9 @@ const cardTarget = {
       const source = monitor.getItem().row
       const dragIndex = monitor.getItem().index
       const hoverIndex = props.index
-      const sourceListId = monitor.getItem().listId
-      const sourceObj = source
 
       // Determine rectangle on screen
-      const hoverBoundingRect = component.getNode().getBoundingClientRect()
+      // const hoverBoundingRect = component.getNode().getBoundingClientRect()
 
       // item we are draging type and its parent
       const { sorceParentType, sourceType } = monitor.getItem()
@@ -307,25 +244,31 @@ const cardTarget = {
         monitor.getDifferenceFromInitialOffset(),
       ]
 
-      console.log('types', sourceType, targetType)
       // Get vertical middle
-      const [hoverMiddleY1, hoverMiddleY2] = [
-        (hoverBoundingRect.bottom - hoverBoundingRect.top) / 2 - 25,
-        (hoverBoundingRect.bottom - hoverBoundingRect.top) / 2 + 25,
-      ]
+      // const [hoverMiddleY1, hoverMiddleY2] = [
+      //   (hoverBoundingRect.bottom - hoverBoundingRect.top) / 2 - 25,
+      //   (hoverBoundingRect.bottom - hoverBoundingRect.top) / 2 + 25,
+      // ]
 
       // Determine mouse position
-      const clientOffset = monitor.getClientOffset()
+      // const clientOffset = monitor.getClientOffset()
       // Get pixels to the top
-      const hoverClientY = clientOffset.y - hoverBoundingRect.top
+      // const hoverClientY = clientOffset.y - hoverBoundingRect.top
       // Dragging downwards
       // if (dragIndex < hoverIndex && hoverClientY < hoverMiddleY1) return
       // Dragging upwards
       // if (dragIndex > hoverIndex && hoverClientY > hoverMiddleY2) return
-      let CASE = 'moveCard'
+      if (
+        sourceType === 'part' &&
+        sorceParentType === 'part' &&
+        targetType === 'part'
+      ) {
+        return
+      }
 
-      let updateIndex = 0
-      //1.  when drop target and source are both PARTS
+      let CASE = ''
+      const updateIndex = 0
+      // 1.  when drop target and source are both PARTS
       if (sourceType === 'part' && targetType === 'part') {
         if (
           targetRow.parentid === source.parentid &&
@@ -356,11 +299,10 @@ const cardTarget = {
 
       // 2 source chapter or apendix , target Part => put element as child
       if (sourceType !== 'part' && targetType === 'part') {
-        console.log('target ----', targetRow)
         if (
           (moveCordinates.x === moveCordinates.y && moveCordinates.x === 0) ||
-          (moveCordinates.x < -30 &&
-            (moveCordinates.y < -30 || moveCordinates.y > 30))
+          (moveCordinates.x < -5 &&
+            (moveCordinates.y > -30 || moveCordinates.y < 30))
         ) {
           //  x  out of [-40 , 40] , y [-20, 20] => push one level up
           CASE = 'pushOneLevelUp'
@@ -371,11 +313,19 @@ const cardTarget = {
 
       // 3 source hapter or apendix , target hapter or apendix => reorder
       if (sourceType !== 'part' && targetType !== 'part') {
+        if (
+          (moveCordinates.x === moveCordinates.y && moveCordinates.x === 0) ||
+          (moveCordinates.x < -5 &&
+            (moveCordinates.y > -30 || moveCordinates.y < 30))
+        ) {
+          return
+        }
+
         CASE = 'moveCard'
       }
       const { dragComponent } = props.props
-      console.log('CASE', CASE)
-      dragComponent({
+      console.log('----', CASE)
+      const sourceChanged = dragComponent({
         operation: CASE,
         monitor,
         targetRow,
@@ -383,114 +333,16 @@ const cardTarget = {
         dragIndex,
         moveIndex: hoverIndex,
       })
-      return
-      // const test = getCase()
-      // CHANGE SECTION
-      if (sourceListId !== props.listId) {
-        updateIndex =
-          hoverClientY > hoverMiddleY1
-            ? monitor.getItem().index + 1
-            : monitor.getItem().index - 1
-        updateIndex = updateIndex < 0 ? 0 : updateIndex
-        monitor.getItem().index = updateIndex
-        CASE = 'changeSection'
-        operationHover(
-          CASE,
-          monitor,
-          targetRow,
-          updateIndex,
-          dragIndex,
-          hoverIndex,
-          props,
-        )
-      }
-      // draging part inside 2nd level part
-      if (
-        (sourceType === 'part' || sourceType === 'apendix') &&
-        (targetType === 'part' || targetType === 'apendix') &&
-        targetParentType === 'part'
-      ) {
-        CASE = 'nest3Levels' //  maybe notificcation here
-        operationHover(
-          CASE,
-          monitor,
-          targetRow,
-          updateIndex,
-          dragIndex,
-          hoverIndex,
-          props,
-        )
-      }
-      // if drag items left, put one level up
-      if (
-        sourceObj.parentid &&
-        moveCordinates.y === 0 &&
-        moveCordinates.x < 0
-      ) {
-        CASE = 'pushOneLevelUp'
-        operationHover(
-          CASE,
-          monitor,
-          targetRow,
-          updateIndex,
-          dragIndex,
-          hoverIndex,
-          props,
-        )
-      } else if (
-        // Drag into parts 1st and 2ndLevel
-        (targetType === 'part' && targetParentType !== 'part') ||
-        (targetType === 'part' &&
-          targetParentType === 'part' &&
-          sourceType !== 'part')
-      ) {
-        monitor.getItem().index = targetRow.bookComponents?.length || 0
-        CASE = 'setCardChild'
-        operationHover(
-          CASE,
-          monitor,
-          targetRow,
-          updateIndex,
-          dragIndex,
-          hoverIndex,
-          props,
-        )
-      }
-      if (sourceType !== 'part' && targetType !== 'part') {
-        // reordering  chapters inside a part
-        CASE = 'reorderPartComponent'
-        operationHover(
-          CASE,
-          monitor,
-          targetRow,
-          updateIndex,
-          dragIndex,
-          hoverIndex,
-          props,
-        )
-      }
-
-      // Only perform the move when the mouse has crossed half of the items height
-      // When dragging downwards, only move when the cursor is below 50%
-      // When dragging upwards, only move when the cursor is above 50%
-      if (dragIndex === hoverIndex && sourceListId === props.listId) return
-      // Time to actually perform the action
-      console.log(CASE)
-      operationHover(
-        CASE,
-        monitor,
-        targetRow,
-        updateIndex,
-        dragIndex,
-        hoverIndex,
-        props,
-      )
-
+      console.log('returned', CASE, sourceChanged)
+      monitor.getItem().row.partId = sourceChanged.row.parentid
+      monitor.getItem().index = sourceChanged.row.index || 0
       // Note: we're mutating the monitor item here!
       // Generally it's better to avoid mutations,
       // but it's good here for the sake of performance
       // to avoid expensive index searches.
       // monitor.getItem().index = hoverIndex
+      // if (dragIndex === hoverIndex && sourceListId === props.listId) return
+      return
     } catch (e) {
       console.error(e)
     }
