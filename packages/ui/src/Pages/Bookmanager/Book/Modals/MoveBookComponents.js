@@ -1,3 +1,4 @@
+/* eslint-disable array-callback-return */
 /* eslint-disable sort-keys */
 /* eslint-disable camelcase */
 /* eslint-disable no-debugger */
@@ -102,15 +103,32 @@ export default ({
 
     treeList &&
       treeList
-        .filter(x => x.divisionId === section.id && x.componentType === 'part')
-        .map(item =>
+        .filter(
+          x =>
+            x.divisionId === section.id &&
+            x.componentType === 'part' &&
+            !x.parentid,
+        )
+        .map(item => {
           optionsList.push({
             label: item.title,
             value: item.id,
             type: item.componentType,
             level: getLevel(item),
-          }),
-        )
+          })
+
+          item.children &&
+            item.children
+              .filter(x => x.componentType === 'part')
+              .map(itm =>
+                optionsList.push({
+                  label: itm.title,
+                  value: itm.id,
+                  type: itm.componentType,
+                  level: getLevel(itm),
+                }),
+              )
+        })
 
     return section
   })
