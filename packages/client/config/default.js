@@ -4,6 +4,7 @@ const path = require('path')
 const mailgun = require('nodemailer-mailgun-transport')
 
 const components = require('./components.json')
+const permissions = require('../permissions')
 
 const mailTransport = mailgun({
   auth: {
@@ -65,6 +66,7 @@ module.exports = {
     'login-redirect': '/',
   },
   'pubsweet-server': {
+    app: path.resolve(__dirname, '..', 'server.js'),
     db: {
       database: 'ncbi_dev',
       host: 'localhost',
@@ -90,4 +92,5 @@ module.exports = {
     secret: 'secret-string',
   },
   validations: path.join(__dirname, 'validations'),
+  permissions,
 }

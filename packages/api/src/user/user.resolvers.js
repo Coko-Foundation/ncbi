@@ -15,6 +15,16 @@ const {
   models: [{ model: Team }, { model: TeamMember }],
 } = require('@pubsweet/model-team')
 
+const clientAuth = (parent, __, ctx) => {
+  const user = parent
+
+  return {
+    isSysAdmin: user.admin,
+    sysAdminFor: [],
+    orgAdminFor: [],
+  }
+}
+
 const validateUser = async (
   allUsers,
   { username, givenName, surname, email },
@@ -273,6 +283,7 @@ module.exports = {
     checkUser,
   },
   User: {
+    auth: clientAuth,
     teams: (parent, _, ctx) => parent.teams,
   },
 }
