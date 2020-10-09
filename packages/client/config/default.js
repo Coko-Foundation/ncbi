@@ -25,26 +25,6 @@ const mailTransport = mailgun({
 module.exports = {
   authsome: {
     mode: path.join(__dirname, 'authsome.js'),
-    teams: {
-      adminOrganisation: {
-        name: 'Admin',
-      },
-      author: {
-        name: 'Author',
-      },
-      dataSupplier: {
-        name: 'Data Supplier',
-      },
-      editor: {
-        name: 'Editor',
-      },
-      reviewer: {
-        name: 'Reviewer',
-      },
-      user: {
-        name: 'General User',
-      },
-    },
   },
   mailer: {
     from: '',
@@ -60,7 +40,7 @@ module.exports = {
       user: '',
     },
   },
-  publicKeys: ['pubsweet-client', 'authsome', 'pubsweet'],
+  publicKeys: ['pubsweet-client', 'pubsweet'],
   pubsweet: { components },
   'pubsweet-client': {
     'login-redirect': '/',
@@ -91,6 +71,6 @@ module.exports = {
     uploads: 'uploads',
     secret: 'secret-string',
   },
-  validations: path.join(__dirname, 'validations'),
+  // validations: path.join(__dirname, 'validations'),
   permissions,
 }

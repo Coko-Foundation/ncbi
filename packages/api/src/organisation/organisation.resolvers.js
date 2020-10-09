@@ -1,13 +1,11 @@
 /* eslint-disable no-param-reassign */
 /* eslint-disable no-return-await */
-const {
-  OrganisationCreateService,
-  SearchService,
-} = require('ncbi-data-services')
-const { model: Organisation } = require('ncbi-data-model/src/organisation')
+const { SearchService } = require('ncbi-data-services')
 const {
   models: [{ model: Team }],
 } = require('@pubsweet/model-team')
+
+const { Organisation } = require('@pubsweet/models')
 
 const flatten = require('lodash/flatten')
 
@@ -38,20 +36,15 @@ const getOrganisations = async (_, args, ctx) => {
 }
 
 const createOrganisation = async (_, { input }, ctx) => {
-  const organisation = await OrganisationCreateService.create({
-    ...input,
-  })
-
-  organisation.teams = await ctx.connectors.Team.fetchAll(
-    {
-      objectId: organisation.id,
-    },
-    ctx,
-    { eager: '[members.[user, alias]]' },
-  )
+  const organisation = await Organisation.create(input)
 
   return organisation
 }
+
+const organisationTeams = async (organisation, __, ctx) =>
+  ctx.connectors.Team.model.query().where({
+    objectId: organisation.id,
+  })
 
 const getOrganisation = async (_, args, ctx) => {
   const { id } = args
@@ -151,5 +144,8 @@ module.exports = {
   Query: {
     getOrganisation,
     getOrganisations,
+  },
+  Organisation: {
+    teams: organisationTeams,
   },
 }

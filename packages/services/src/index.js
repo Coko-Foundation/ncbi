@@ -1,4 +1,4 @@
-const OrganisationCreateService = require('./organisation/organisationCreateService')
+// const OrganisationCreateService = require('./organisation/organisationCreateService')
 const TeamMemberFactory = require('./team/teamMemberFactory')
 const TeamService = require('./team/teamService')
 const TeamUserService = require('./team/teamUserService')
@@ -28,7 +28,7 @@ module.exports = {
   FileService,
   FileVersionStatus,
   NcbiConnectionFactory,
-  OrganisationCreateService,
+  // OrganisationCreateService,
   ParseMessage,
   ReviewService,
   SearchService,

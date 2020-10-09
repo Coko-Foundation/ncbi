@@ -1,7 +1,10 @@
 /* eslint-disable global-require */
 const BaseModel = require('@pubsweet/base-model')
+// const { Team } = require('@pubsweet/models')
 
 const { Model } = require('objection')
+
+const useTransaction = require('../helpers/useTransaction')
 
 class Organisation extends BaseModel {
   constructor(properties) {
@@ -33,9 +36,10 @@ class Organisation extends BaseModel {
 
   static get relationMappings() {
     const { model: Book } = require('../book') // avoid require loop
-    const {
-      models: [{ model: Team }],
-    } = require('@pubsweet/model-team')
+    // const {
+    //   models: [{ model: Team }],
+    // } = require('@pubsweet/model-team')
+    const { Team } = require('@pubsweet/models')
 
     return {
       books: {
@@ -66,6 +70,27 @@ class Organisation extends BaseModel {
 
   getTeams() {
     return this.$query().joinEager('teams')
+  }
+
+  static async create(data) {
+    const { Team } = require('@pubsweet/models')
+    const newOrg = await useTransaction(async trx => {
+      const organisation = await Organisation.query(trx).insert(data)
+
+      const teams = [
+        {
+          role: 'orgAdmin',
+          name: 'Org Admin',
+          objectType: 'Organisation',
+          objectId: organisation.id,
+        },
+      ]
+
+      await Team.query(trx).insert(teams)
+      return organisation
+    })
+
+    return newOrg
   }
 }
 
