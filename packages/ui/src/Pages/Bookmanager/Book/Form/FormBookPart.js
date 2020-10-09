@@ -46,6 +46,7 @@ const Basic = ({
   editMode,
   values,
   validateForm,
+  showContent,
   ...props
 }) => {
   useImperativeHandle(props.formikFormRef, () => ({
@@ -68,17 +69,19 @@ const Basic = ({
             name="name"
             readonly={editMode}
           />
-
           <ErrorMessage component={ErrorText} name="name" />
-          <br />
-          <Field
-            component={TextAreaFieldComponent}
-            label="Content"
-            name="content"
-            readonly={editMode}
-          />
-
-          <ErrorMessage component={ErrorText} name="content" />
+          {showContent && (
+            <>
+              <br />
+              <Field
+                component={TextAreaFieldComponent}
+                label="Content"
+                name="content"
+                readonly={editMode}
+              />
+              <ErrorMessage component={ErrorText} name="content" />
+            </>
+          )}
         </div>
         <br />
         <TabContainer>

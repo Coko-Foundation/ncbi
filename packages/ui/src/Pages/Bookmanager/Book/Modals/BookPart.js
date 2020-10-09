@@ -95,7 +95,11 @@ export default ({ book, values = {} }) => {
             </ModalHeader>
             <ModalBody>
               <DragAndDrop>
-                <FormBookPart formikFormRef={modalRef} values={values} />
+                <FormBookPart
+                  formikFormRef={modalRef}
+                  showContent={book.settings.add_body_to_parts}
+                  values={values}
+                />
               </DragAndDrop>
             </ModalBody>
             <ModalFooter>
