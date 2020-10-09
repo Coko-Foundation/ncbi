@@ -50,7 +50,13 @@ const StyledModal = styled(Modal)`
   transform: translate(-50%, -50%);
 `
 
-export default ({ book, treeList, bookComponents, setSelectedRows }) => {
+export default ({
+  book,
+  treeList,
+  bookComponents,
+  setSelectedRows,
+  setSelectAll,
+}) => {
   const [modalIsOpen, setIsOpen] = useState(false)
   const [selectedOption, setSelectedOption] = useState()
   const [type, setType] = useState()
@@ -221,7 +227,9 @@ export default ({ book, treeList, bookComponents, setSelectedRows }) => {
                         variables: postObject,
                       })
                     })
+
                     setSelectedRows([])
+                    setSelectAll(false)
                     setIsOpen(false)
                   }
                 }}

@@ -91,6 +91,7 @@ const RowElement = React.forwardRef(
       isOver,
       connectDropTarget,
       connectDragSource,
+      canDrag,
     },
     ref,
   ) => {
@@ -127,9 +128,7 @@ const RowElement = React.forwardRef(
                   {collapsed ? 'chevron-right' : 'chevron-down'}
                 </Icon>
               )}
-              {props.canDrag ? (
-                <Icon color={th('colorText')}> move</Icon>
-              ) : null}
+              {canDrag ? <Icon color={th('colorText')}> move</Icon> : null}
               <CenterSpan>
                 {row.componentType !== 'part' && (
                   <Checkbox

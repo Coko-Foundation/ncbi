@@ -1,3 +1,4 @@
+/* eslint-disable consistent-return */
 /* eslint-disable spaced-comment */
 /* eslint-disable react/jsx-sort-props */
 /* eslint-disable no-unused-expressions */
@@ -13,7 +14,7 @@ import React, { useEffect, useState } from 'react'
 import styled from 'styled-components'
 import { useQuery, useMutation, useApolloClient } from '@apollo/react-hooks'
 import { getOperationName } from 'apollo-utilities'
-import { Accordion, TextField, Button } from '@pubsweet/ui'
+import { Accordion, TextField, Button, Checkbox } from '@pubsweet/ui'
 import { th } from '@pubsweet/ui-toolkit'
 import _, { cloneDeep } from 'lodash'
 import DivisionContainer from './Book/DivisionContainer'
@@ -47,7 +48,9 @@ const Root = styled.div`
   margin-left: 20px;
   margin-right: 20px;
 `
-
+const SelectAll = styled.div`
+  margin-left: 40px;
+`
 const HeaderAccorddion = styled.div`
   position: absolute;
   display: flex;
@@ -126,6 +129,7 @@ const BookManagerPage = ({
       },
     },
   })
+  const [selectAll, setSelectAll] = useState(false)
 
   const [updateBookComponentOrder] = useMutation(
     query.UPDATE_BOOK_COMPONENT_ORDER,
@@ -142,8 +146,41 @@ const BookManagerPage = ({
     selectedRows.length > 0
       ? selectedRows.every(x => x.status === 'preview')
       : false
+
   const [search, setSearch] = React.useState({ value: '' })
   const [collapsed, setCollapsed] = useState([])
+
+  useEffect(() => {
+    if (collapseAll) {
+      setCollapsed(
+        cloneDeep(
+          // eslint-disable-next-line array-callback-return
+          data?.getBook?.bookComponents.map(itm => {
+            if (itm.componentType === 'part') {
+              return itm.id
+            }
+          }),
+        ),
+      )
+    } else {
+      setCollapsed([])
+    }
+  }, [collapseAll])
+
+  useEffect(() => {
+    if (selectAll) {
+      const body = data.getBook.divisions.find(div => div.label === 'body')
+      setSelectedRows(
+        cloneDeep(
+          data?.getBook?.bookComponents.filter(
+            itm => itm.componentType !== 'part' && itm.divisionId === body.id,
+          ),
+        ),
+      )
+    } else {
+      setSelectedRows([])
+    }
+  }, [selectAll])
 
   const setCollapsedPart = partId => {
     const indx = collapsed.findIndex(x => x === partId)
@@ -246,13 +283,21 @@ const BookManagerPage = ({
                   outline
                   size="small"
                 >
-                  {collapseAll ? 'Expand' : 'Collapse all'}
+                  {collapseAll ? 'Expand all' : 'Collapse all'}
                 </Button>
               </HeaderAccorddion>
             ) : (
               ''
             )}
-
+            {section.label === 'body' && (
+              <SelectAll>
+                <Checkbox
+                  label="Select All "
+                  checked={selectAll}
+                  onChange={event => setSelectAll(event.target.checked)}
+                />
+              </SelectAll>
+            )}
             <DivisionContainer
               book={data && data.getBook}
               bookComponents={sortedBookComponents(
@@ -263,7 +308,6 @@ const BookManagerPage = ({
                 data.getBook.settings?.toc?.order_chapters_by === 'manual'
               }
               key={`division${section.id}`}
-              collapseAll={collapseAll}
               divisionId={section.id}
               divisionName={section.label}
               id={section.id}
@@ -706,6 +750,7 @@ const BookManagerPage = ({
             bookComponents={selectedRows}
             disabled={selectedRows.length}
             setSelectedRows={setSelectedRows}
+            setSelectAll={setSelectAll}
           />,
         ]}
         position="fixed"
