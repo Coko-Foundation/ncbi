@@ -24,8 +24,6 @@ class Container extends Component {
     // this.state = { collapsed: false }
   }
   pushCard(bookComponent, index) {
-    console.log('push dc 2')
-
     // this.state.bookComponents.splice(index, 0, bookComponent.row)
     // this.setState(
     //   update(this.state, {
@@ -37,8 +35,6 @@ class Container extends Component {
   }
 
   removeCard(index) {
-    console.log('removeCard')
-
     // this.setState(
     //   update(this.state, {
     //     bookComponents: {
@@ -48,7 +44,6 @@ class Container extends Component {
     // )
   }
 
-  // eslint-disable-next-line class-methods-use-this
   moveCard(dragIndex, hoverIndex) {
     // console.log('move Card dc', dragIndex, hoverIndex)
     // const { bookComponents } = this.state
@@ -67,7 +62,7 @@ class Container extends Component {
 
   render() {
     // const { bookComponents } = this.state
-    const { connectDropTarget, bookComponents, collapseAll, book } = this.props
+    const { connectDropTarget, bookComponents, book } = this.props
     let style = {
       minHeight: '80px',
     }
@@ -77,16 +72,13 @@ class Container extends Component {
     return connectDropTarget(
       <div data-test-id={this.props.testId} style={{ ...style }}>
         {bookComponents.map((bookComponent, i) =>
-          // console.log(bookComponents, this.props.id)
-          // debugger
-
           bookComponent.title ? (
             <>
               <BookComponentRow
                 book={book}
                 canDrag={this.props.canDrag}
                 changeSection={this.props.pushCard}
-                collapseAll={collapseAll}
+                // collapseAll={collapseAll}
                 divisionName={this.props.divisionName}
                 dragComponent={this.props.dragComponent}
                 index={i}

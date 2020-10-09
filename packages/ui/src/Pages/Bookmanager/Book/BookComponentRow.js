@@ -26,18 +26,18 @@ class BookComponentRow extends Component {
     // this.state = { parts: [] }
   }
 
-  componentDidUpdate(prevProps) {
-    if (this.props.collapseAll !== prevProps.collapseAll) {
-      this.props.collapseAll
-        ? // eslint-disable-next-line react/no-did-update-set-state
-          this.setState(state => ({
-            parts: [this.props.row.id],
-          })) // eslint-disable-next-line react/no-did-update-set-state
-        : this.setState(state => ({
-            parts: [],
-          }))
-    }
-  }
+  // componentDidUpdate(prevProps) {
+  //   if (this.props.collapseAll !== prevProps.collapseAll) {
+  //     this.props.collapseAll
+  //       ? // eslint-disable-next-line react/no-did-update-set-state
+  //         this.setState(state => ({
+  //           parts: [this.props.row.id],
+  //         })) // eslint-disable-next-line react/no-did-update-set-state
+  //       : this.setState(state => ({
+  //           parts: [],
+  //         }))
+  //   }
+  // }
 
   check = selectedItem => {
     this.props.setSelectedRows([...this.props.selectedRows, selectedItem])
