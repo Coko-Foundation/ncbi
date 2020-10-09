@@ -49,7 +49,8 @@ const Root = styled.div`
   margin-right: 20px;
 `
 const SelectAll = styled.div`
-  margin-left: 40px;
+  margin-left: 32px;
+  padding: 8px;
 `
 const HeaderAccorddion = styled.div`
   position: absolute;

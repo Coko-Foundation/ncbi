@@ -52,6 +52,8 @@ export default ({ book, values = {} }) => {
   const [modalIsOpen, setIsOpen] = useState(false)
   const modalRef = useRef(null)
   const [addPart] = useMutation(query.NEW_PART, {})
+  const [updateBookComponent] = useMutation(query.UPDATE_BOOK_COMPONENT)
+
   return (
     <>
       {values.title ? (
@@ -82,8 +84,14 @@ export default ({ book, values = {} }) => {
         <StyledModal isOpen={modalIsOpen}>
           <CreateModal width="90%">
             <ModalHeader hideModal={() => setIsOpen(false)}>
-              {values.title ? 'Modify part' : 'Add new part:'}{' '}
-              <BookTitle>{book.title}</BookTitle>
+              {values.title ? (
+                'Modify part'
+              ) : (
+                <>
+                  Add new part
+                  <BookTitle>{book.title}</BookTitle>
+                </>
+              )}
             </ModalHeader>
             <ModalBody>
               <DragAndDrop>
@@ -99,13 +107,48 @@ export default ({ book, values = {} }) => {
                     item => omit(item, ['__typename', 'id']),
                   )
                   if (formData) {
-                    addPart({
-                      update: (store, { data: { addBookComponent } }) => {
-                        // eslint-disable-next-line no-param-reassign
-                        addBookComponent.bookComponents = []
-                        // Read the data from our cache for this query.
-                        const data = cloneDeep(
-                          store.readQuery({
+                    if (values.id) {
+                      const input = {
+                        id: values.id,
+                        title: formData.name,
+                        abstract: formData.content,
+                        metadata: {
+                          editor: formData.metadata.editor,
+                        },
+                      }
+
+                      await updateBookComponent({
+                        variables: {
+                          id: values.id,
+                          input,
+                        },
+                      })
+                    } else {
+                      addPart({
+                        update: (store, { data: { addBookComponent } }) => {
+                          // eslint-disable-next-line no-param-reassign
+                          addBookComponent.bookComponents = []
+                          // Read the data from our cache for this query.
+                          const data = cloneDeep(
+                            store.readQuery({
+                              query: query.GET_BOOK_USERS,
+                              variables: {
+                                id: book.id,
+                                input: {
+                                  skip: 0,
+                                  sort: {
+                                    direction: 'asc',
+                                    field: ['username'],
+                                  },
+                                  take: 10,
+                                },
+                              },
+                            }),
+                          )
+                          data.getBook.parts.push(addBookComponent)
+                          data.getBook.bookComponents.push(addBookComponent)
+                          store.writeQuery({
+                            data,
                             query: query.GET_BOOK_USERS,
                             variables: {
                               id: book.id,
@@ -115,25 +158,11 @@ export default ({ book, values = {} }) => {
                                 take: 10,
                               },
                             },
-                          }),
-                        )
-                        data.getBook.parts.push(addBookComponent)
-                        data.getBook.bookComponents.push(addBookComponent)
-                        store.writeQuery({
-                          data,
-                          query: query.GET_BOOK_USERS,
-                          variables: {
-                            id: book.id,
-                            input: {
-                              skip: 0,
-                              sort: { direction: 'asc', field: ['username'] },
-                              take: 10,
-                            },
-                          },
-                        })
-                      },
-                      variables: { id: book.id, input: formData },
-                    })
+                          })
+                        },
+                        variables: { id: book.id, input: formData },
+                      })
+                    }
                     setIsOpen(false)
                     Object.assign(book.settings, formData.settings)
                   }
