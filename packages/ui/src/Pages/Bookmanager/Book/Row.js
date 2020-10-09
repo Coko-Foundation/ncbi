@@ -1,3 +1,4 @@
+/* eslint-disable sort-keys */
 /* eslint-disable no-debugger */
 /* eslint-disable prettier/prettier */
 /* eslint-disable react/prop-types */
@@ -269,6 +270,9 @@ const cardTarget = {
       const updateIndex = 0
       // 1.  when drop target and source are both PARTS
       if (sourceType === 'part' && targetType === 'part') {
+        if (source.children.filter(x => x.componentType === 'part').length) {
+          return
+        }
         if (
           targetRow.parentid === source.parentid &&
           (moveCordinates.x > -40 || moveCordinates.x < 40) &&
@@ -281,10 +285,10 @@ const cardTarget = {
         if (moveCordinates.x > 40 && moveCordinates.y !== 0) {
           //   x > 40  , y != 0 => put element as child (if not possible, reorder)
           if (targetParentType === 'part') {
-            CASE = 'nest3Levels' //  maybe notificcation here
-          } else {
-            CASE = 'setCardChild'
+            CASE = 'nest3Levels'
+            return
           }
+          CASE = 'setCardChild'
         }
 
         if (
