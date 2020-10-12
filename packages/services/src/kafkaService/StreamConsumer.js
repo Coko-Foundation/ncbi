@@ -10,8 +10,6 @@ const {
   model: NcbiNotificationMessage,
 } = require('ncbi-data-model/src/ncbiNotificationMessage')
 
-const PreviewCreate = require('../bookComponent/previewCreate')
-
 class StreamConsumer {
   constructor(kafkaRest, options = {}) {
     this.options = options
@@ -31,11 +29,14 @@ class StreamConsumer {
         {
           format: 'binary',
         },
-        (err, consumerInstance) => {
-          console.log(err)
-          if (err) throw Error(`Error : ${err}`)
+        // eslint-disable-next-line consistent-return
+        async (err, consumerInstance) => {
+          if (err)
+            return console.log(
+              `Failed to create instance in consumer group: ${err}`,
+            )
 
-          resolve(this.consumeFn(consumerInstance))
+          resolve(await this.consumeFn(consumerInstance))
         },
       )
     })
@@ -43,8 +44,10 @@ class StreamConsumer {
     return promise
   }
 
-  consumeFn(consumerInstance) {
-    this.stream = consumerInstance.subscribe(this.topic)
+  async consumeFn(consumerInstance) {
+    this.stream = await consumerInstance.subscription({
+      topics: [this.topic],
+    })
 
     process.on('SIGINT', () => {
       console.log('Attempting to shut down consumer instance...')
@@ -52,7 +55,6 @@ class StreamConsumer {
     })
 
     this.stream.on('error', error => {
-      console.log(this.topic)
       console.log(`Consumer instance reported an error: ${error}`)
       console.log('Attempting to shut down consumer instance...')
       consumerInstance.shutdown(this.logShutdown)
@@ -71,7 +73,6 @@ class StreamConsumer {
       const notifications = []
       for (let i = 0; i < msgs.length; i++) {
         const data = msgs[i].value.toString('utf8')
-
         // Parse Message
         const ncbiParse = new NcbiParse(this.topic)
         const parsed = await ncbiParse.parseMessage(data)
@@ -80,10 +81,10 @@ class StreamConsumer {
           notifications.push(ncbiParse)
         }
       }
+
       const extractFiles = new ExtractFiles(notifications)
       entity.setFiles(await extractFiles.start())
       entity.setNotifications(notifications)
-
       const messageProccessed = await entity.handleMessage()
 
       if (messageProccessed) {
@@ -97,9 +98,6 @@ class StreamConsumer {
             uploaded: true,
           })
       }
-      const previewCreate = new PreviewCreate(messageProccessed)
-
-      await previewCreate.start()
     })
 
     this.stream.on('end', props => entity.finished(props))

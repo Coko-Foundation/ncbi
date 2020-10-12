@@ -116,7 +116,7 @@ class BookComponentVersion extends BaseModel {
     return this.$relatedQuery('book')
   }
 
-  getFiles({ addSource }) {
+  getFiles({ addSource = null }) {
     const fields = [
       'files.id',
       'files.created',

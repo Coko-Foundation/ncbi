@@ -4,12 +4,11 @@ const {
 } = require('ncbi-data-model/src/ncbiNotificationMessage')
 const NcbiParse = require('../ncbiConnectionManager/ncbiParse')
 const ExtractFiles = require('../ncbiConnectionManager/ExtractFiles')
-const PreviewCreate = require('../bookComponent/previewCreate')
 
 // eslint-disable-next-line import/newline-after-import
 ;(async () => {
   const notification = await NcbiNotificationMessage.query().findOne({
-    job_id: 'aef833',
+    job_id: '810c83',
   })
 
   const entity = new BookComponentConversion()
@@ -40,8 +39,4 @@ const PreviewCreate = require('../bookComponent/previewCreate')
         uploaded: true,
       })
   }
-
-  const previewCreate = new PreviewCreate(messageProccessed)
-
-  await previewCreate.start()
 })()

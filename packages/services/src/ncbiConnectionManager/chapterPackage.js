@@ -102,19 +102,19 @@ class ChapterPackage {
 
     for (const val of dataForSend) {
       try {
-        // const jobQueue = new NcbiNotificationMessage({
-        //   packageId: val[2].chapterPackage.package_id,
-        // })
-        // const savedJobQueue = await jobQueue.save()
+        const jobQueue = new NcbiNotificationMessage({
+          jobId: val[2].chapterPackage.package_id,
+        })
+        const savedJobQueue = await jobQueue.save()
         await this.service.send(val[0].data, val[0].name)
         const uploaded = await this.service.send(val[1].data, val[1].name)
 
         if (uploaded) {
-          // await NcbiNotificationMessage.query()
-          //   .patch({ uploaded: true })
-          //   .findOne({
-          //     id: savedJobQueue.id,
-          //   })
+          await NcbiNotificationMessage.query()
+            .patch({ uploaded: true })
+            .findOne({
+              id: savedJobQueue.id,
+            })
 
           yield val[2].chapterPackage
         }

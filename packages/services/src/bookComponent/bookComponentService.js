@@ -57,15 +57,15 @@ class BookComponentService {
 
     const bookComponentVersion = new BookComponentVersion(
       Object.assign(
-        { bookComponentId: this.model.bookComponentVersionId, versionName },
-        omit(this.model, [
-          'id',
-          'componentType',
-          'parentId',
-          'bookComponentVersionId',
-          'bookComponents',
-          'versionName',
-        ]),
+        {
+          abstract: data.abstract,
+          bookComponentId: this.model.bookComponentVersionId,
+          metadata: data.metadata,
+          status: data.status,
+          title: data.title,
+          versionName,
+        },
+        pick(this.model, ['ownerId', 'jobId', 'bookId']),
       ),
     )
     const bookComponentVersions = await bookComponentVersion.save()
@@ -220,11 +220,11 @@ class BookComponentService {
           abstract: data.abstract,
           componentType: data.componentType,
           metadata: data.metadata,
+          status: data.status,
           title: data.title,
         })
         .findOne({ jobId: data.job_id })
-        .returning('*')
-        .debug(),
+        .returning('*'),
     )
   }
 

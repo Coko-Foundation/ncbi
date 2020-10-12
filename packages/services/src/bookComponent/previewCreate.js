@@ -1,4 +1,7 @@
+const Book = require('ncbi-data-model/src/book/book')
 const ChapterPackage = require('../ncbiConnectionManager/chapterPackage')
+const BookMeta = require('../xmlBaseModel/builder/bookMeta')
+const XmlFactory = require('../xmlBaseModel/xmlFactory')
 
 class PreviewCreate {
   constructor(bookComponentService) {
@@ -10,6 +13,22 @@ class PreviewCreate {
       { addSource: true },
     )
 
+    const convertedXml = fileVersion.files.find(
+      file => file.category === 'converted',
+    )
+
+    const bookMeta = new BookMeta(
+      await Book.query().findOne({
+        id: this.bookComponentService.model.bookId,
+      }),
+    )
+
+    const bookMetadata = bookMeta.build()
+
+    const convertedSource = XmlFactory.replaceXmlTags(convertedXml.source, {
+      'book-part-wrapper book-meta': bookMetadata,
+    })
+
     const packageFiles = fileVersion.files
       .filter(
         file =>
@@ -20,12 +39,12 @@ class PreviewCreate {
       .map(file => ({
         ...file,
         chapter: fileVersion.metadata.book_component_id,
+        source: file.category === 'converted' ? convertedSource : file.source,
         versionName: fileVersion.versionName,
       }))
 
     const iteration = await ChapterPackage.sendforConversion([packageFiles])
-    const msg = await iteration.next()
-    console.log(msg)
+    await iteration.next()
   }
 }
 

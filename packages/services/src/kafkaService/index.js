@@ -1,21 +1,38 @@
+/* eslint-disable no-console */
+/* eslint-disable no-restricted-syntax */
 const forever = require('forever-monitor')
 
-const child = new forever.Monitor(`${__dirname}/kafka.js`, {
-  args: [],
-  max: 5,
-  silent: false,
-})
+const argsProcess = [
+  [
+    'https://test.ncbi.nlm.nih.gov/books/kafka',
+    'convert_word_book_chapter_receipt',
+    'BookComponentConversion',
+  ],
+  [
+    'https://test.ncbi.nlm.nih.gov/books/kafka',
+    'ingest_book_chapter_receipt',
+    'BookComponentPreview',
+  ],
+]
 
-child.on('exit', () => {
-  console.log('kafka consumer restart 10 times but exited')
-})
+for (const args of argsProcess) {
+  const child = new forever.Monitor(`${__dirname}/kafka.js`, {
+    args,
+    max: 5,
+    silent: false,
+  })
 
-child.on('start', () => {
-  console.log(`Forever start script`)
-})
+  child.on('exit', () => {
+    console.log(`kafka consumer restart ${child.times} times but exited`)
+  })
 
-child.on('restart', () => {
-  console.error(`Forever restarting script for ${child.times} time`)
-})
+  child.on('start', () => {
+    console.log(`Forever start script`)
+  })
 
-child.start()
+  child.on('restart', () => {
+    console.error(`Forever restarting script for ${child.times} time`)
+  })
+
+  child.start()
+}

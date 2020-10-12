@@ -13890,10 +13890,9 @@ jws@^3.2.2:
     jwa "^1.4.1"
     safe-buffer "^5.0.1"
 
-kafka-rest@^0.0.5:
+kafka-rest@jkopanas/kafka-rest-node#master:
   version "0.0.5"
-  resolved "https://registry.yarnpkg.com/kafka-rest/-/kafka-rest-0.0.5.tgz#7b8ff99bd259e6b4b14c266884424d81a6ffdd9f"
-  integrity sha1-e4/5m9JZ5rSxTCZohEJNgab/3Z8=
+  resolved "https://codeload.github.com/jkopanas/kafka-rest-node/tar.gz/57665aed9d3f0ed262a6873b5d2afa56525c73ea"
   dependencies:
     async "~0.9.0"
 
