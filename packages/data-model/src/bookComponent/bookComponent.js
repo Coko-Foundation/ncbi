@@ -125,6 +125,7 @@ class BookComponent extends BaseModel {
             book_component_id: '',
             date_created: null,
             date_updated: null,
+            editor: [],
             language: 'en',
             section_titles: [],
             sub_title: '',
