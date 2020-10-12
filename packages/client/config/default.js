@@ -65,6 +65,9 @@ module.exports = {
     'login-redirect': '/',
   },
   'pubsweet-server': {
+    baseUrl: deferConfig(
+      cfg => `${cfg['pubsweet-server'].host}:${cfg['pubsweet-server'].port}`,
+    ),
     db: {
       database: 'ncbi_dev',
       host: 'localhost',
@@ -72,22 +75,20 @@ module.exports = {
       port: 5400,
       user: 'dev',
     },
-    port: 3000,
-    baseUrl: deferConfig(
-      cfg => `${cfg['pubsweet-server'].host}:${cfg['pubsweet-server'].port}`,
-    ),
     enableExperimentalGraphql: true,
     events: [
       { readyToPublish: ['CreateBotComment'] },
       { published: ['CreateBotComment'] },
       { newFileVersion: ['CreateBotComment'] },
       { messageSend: ['NotifyUsers'] },
+      { BookComponentUpdated: ['UpdateXmlFile'] },
     ],
     // logger,
     pool: { idleTimeoutMillis: 1000, max: 10, min: 0 },
+    port: 3000,
+    secret: 'secret-string',
     tokenExpiresIn: '360 days',
     uploads: 'uploads',
-    secret: 'secret-string',
   },
   validations: path.join(__dirname, 'validations'),
 }

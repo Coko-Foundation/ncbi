@@ -324,6 +324,10 @@ const updateBookComponent = async (_, { id, input }, ctx) => {
 
   await divisionService.orderDivisionBy()
 
+  ctx.connectors.Events.model.notify('BookComponentUpdated', {
+    data: bookComponent,
+  })
+
   return updatedBookComponent
 }
 
@@ -445,7 +449,7 @@ module.exports = {
     async fileVersions(bookComponent) {
       bookComponent.fileVersions = Promise.all(
         (bookComponent.fileVersions || []).map(async fv => {
-          fv.files = await fv.getFiles()
+          fv.files = await fv.getFiles({})
           return fv
         }),
       )
@@ -508,7 +512,7 @@ module.exports = {
         .where({ parentId })
         .orWhere({ id: parentId, parentId: null })
 
-      return await BookComponent.getFiles().for(
+      return await BookComponent.getFiles({}).for(
         publishedBookComponents.map(bc => bc.id),
       )
     },

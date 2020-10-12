@@ -61,7 +61,7 @@ class BookComponentService {
           abstract: data.abstract,
           bookComponentId: this.model.bookComponentVersionId,
           metadata: data.metadata,
-          status: 'preview',
+          status: data.status,
           title: data.title,
           versionName,
         },
@@ -218,11 +218,11 @@ class BookComponentService {
           abstract: data.abstract,
           componentType: data.componentType,
           metadata: data.metadata,
+          status: data.status,
           title: data.title,
         })
         .findOne({ jobId: data.job_id })
-        .returning('*')
-        .debug(),
+        .returning('*'),
     )
   }
 

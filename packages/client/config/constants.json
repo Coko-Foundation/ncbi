@@ -61,6 +61,7 @@
   "bookComponent": {
     "status": {
       "converting": "Converting",
+      "error": "errors",
       "preview": "Previewing",
       "pre-published": "Ready to publish",
       "published": "Published",

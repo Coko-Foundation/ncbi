@@ -40,7 +40,8 @@
     "file-type": "^14.6.2",
     "moment": "^2.27.0",
     "adm-zip": "^0.4.16",
-    "kafka-rest": "^0.0.5"
+    "kafka-rest": "jkopanas/kafka-rest-node#master",
+    "minimist": "^1.2.5"
   },
   "scripts": {
     "lint:js:fix": "npx eslint . --ext .js,.jsx --fix"

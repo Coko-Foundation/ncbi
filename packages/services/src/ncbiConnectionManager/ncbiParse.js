@@ -17,6 +17,7 @@ class NcbiParse {
       if (message) {
         this.data = pick(JSON.parse(message), [
           'job_id',
+          'package_id',
           'status',
           'converted_files',
           'notices',
@@ -28,7 +29,7 @@ class NcbiParse {
     }
 
     const notification = await NcbiNotificationMessage.query().findOne({
-      jobId: this.data.job_id,
+      job_id: this.data.job_id || this.data.package_id,
       proccessed: false,
       uploaded: true,
     })
@@ -51,6 +52,14 @@ class NcbiParse {
         jobId: this.data.job_id,
         uploaded: true,
       })
+  }
+
+  hasErrors() {
+    return (
+      this.data.notices.findIndex(
+        notice => notice.severity.toLowerCase() === 'error',
+      ) > -1
+    )
   }
 }
 

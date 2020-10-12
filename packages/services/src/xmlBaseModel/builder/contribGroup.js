@@ -1,0 +1,46 @@
+/* eslint-disable class-methods-use-this */
+const XmlBuilder = require('./xmlBuilder')
+const Contrib = require('./contrib')
+
+class ContribGroup extends XmlBuilder {
+  get isFragment() {
+    return true
+  }
+  get mainTag() {
+    return 'contrib-group'
+  }
+
+  get children() {
+    let authors = []
+    let editors = []
+    if (this.data.author) {
+      authors = this.data.author.map(
+        author =>
+          new Contrib(
+            {
+              attributes: { type: 'author' },
+              user: author,
+            },
+            this.context,
+          ),
+      )
+    }
+
+    if (this.data.editor) {
+      editors = this.data.author.map(
+        editor =>
+          new Contrib(
+            {
+              attributes: { type: 'editor' },
+              user: editor,
+            },
+            this.context,
+          ),
+      )
+    }
+
+    return authors.concat(editors)
+  }
+}
+
+module.exports = ContribGroup

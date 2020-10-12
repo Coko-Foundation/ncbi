@@ -46,14 +46,6 @@ class BookComponent extends BaseModel {
         modelClass: Division,
         relation: Model.BelongsToOneRelation,
       },
-      owner: {
-        join: {
-          from: 'book_component.owner_id',
-          to: 'users.id',
-        },
-        modelClass: User,
-        relation: Model.HasOneRelation,
-      },
       files: {
         join: {
           from: 'book_component.id',
@@ -69,6 +61,14 @@ class BookComponent extends BaseModel {
         },
         modelClass: BookComponentVersion,
         relation: Model.HasManyRelation,
+      },
+      owner: {
+        join: {
+          from: 'book_component.owner_id',
+          to: 'users.id',
+        },
+        modelClass: User,
+        relation: Model.HasOneRelation,
       },
       supplementaryFiles: {
         join: {
@@ -180,7 +180,7 @@ class BookComponent extends BaseModel {
             },
             language: {
               default: 'en',
-              type: ['string', 'en'],
+              type: ['string', 'null'],
             },
             section_titles: {
               default: [],

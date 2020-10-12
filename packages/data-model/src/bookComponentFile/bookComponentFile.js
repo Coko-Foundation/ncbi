@@ -18,7 +18,7 @@ class BookComponentFile extends BaseModel {
     return {
       file: {
         join: {
-          from: 'book_component_files.file_id',
+          from: 'book_component_files.fileId',
           to: 'files.id',
         },
         modelClass: File,
@@ -60,18 +60,20 @@ class BookComponentFile extends BaseModel {
   }
 
   getFile() {
-    return this.$relatedQuery('file').select([
-      'files.id',
-      'files.created',
-      'files.updated',
-      'files.fileSize',
-      'files.mimeType',
-      'files.name',
-      'files.category',
-      'book_component_files.version_name',
-      'book_component_files.id as bcfId',
-      'book_component_files.parentId',
-    ])
+    return this.$query()
+      .joinEager('file')
+      .select([
+        'files.id',
+        'files.created',
+        'files.updated',
+        'files.fileSize',
+        'files.mimeType',
+        'files.name',
+        'files.category',
+        'book_component_files.version_name',
+        'book_component_files.id as bcfId',
+        'book_component_files.parentId',
+      ])
   }
 }
 
