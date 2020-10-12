@@ -29,41 +29,6 @@ const BookTitle = styled.span`
 const Root = styled.div`
   font-family: ${th('fontInterface')};
 `
-const NewButton = styled(Button)`
-  color: ${th('colorPrimary')};
-  border: ${th('borderWidth')} ${th('borderStyle')} ${th('colorPrimary')};
-  border-radius: ${th('borderRadius')};
-
-  background: white;
-  margin: 0;
-  padding-top: 0;
-  padding-bottom: 0;
-  height: 35px;
-
-  &:hover {
-    background: transparent;
-  }
-  &:focus {
-    background: transparent;
-  }
-`
-
-const OutlinedButton = styled(Button)`
-  color: ${th('colorPrimary')};
-  border: ${th('borderWidth')} ${th('borderStyle')} ${th('colorPrimary')};
-  border-radius: ${th('borderRadius')};
-
-  background: transparent;
-  margin: 0 10px;
-
-  &:hover {
-    background: transparent;
-  }
-  &:focus {
-    background: transparent;
-  }
-`
-
 const StyledModal = styled(Modal)`
   @media (max-width: '1024px') {
     width: 75%;
@@ -87,16 +52,17 @@ export default ({ book }) => {
   const [updateBookMetadata] = useMutation(query.UPDATE_BOOK, {})
   return (
     <Root>
-      <NewButton
+      <Button
+        color={th('colorWhite')}
         data-test-id="bookMetadata"
         onClick={e => {
           setIsOpen(true)
         }}
-        primary
+        outline
         size="small"
       >
         <span>Metadata</span>
-      </NewButton>
+      </Button>
       <StyledModal isOpen={modalIsOpen}>
         <CreateModal width="90%">
           <ModalHeader hideModal={() => setIsOpen(false)}>
@@ -105,10 +71,10 @@ export default ({ book }) => {
           <ModalBody>
             <DragAndDrop>
               <FormBookMetadata
+                dateformat={book.settings.formatPublicationDate}
                 file={book.file}
                 formikFormRef={modalRef}
                 values={book}
-                dateformat={book.settings.formatPublicationDate}
               />
             </DragAndDrop>
           </ModalBody>
@@ -117,8 +83,12 @@ export default ({ book }) => {
               data-test-id="save-book-metadata"
               onClick={async () => {
                 const formData = await modalRef.current.triggerSave()
-                formData.metadata.author = formData.metadata.author.map(item => omit(item, ["__typename", "id"]))
-                formData.metadata.editor = formData.metadata.editor.map(item => omit(item, ["__typename", "id"]))
+                formData.metadata.author = formData.metadata.author.map(item =>
+                  omit(item, ['__typename', 'id']),
+                )
+                formData.metadata.editor = formData.metadata.editor.map(item =>
+                  omit(item, ['__typename', 'id']),
+                )
                 if (formData) {
                   updateBookMetadata({
                     update: (store, { data: { updateBook } }) => {
@@ -161,13 +131,14 @@ export default ({ book }) => {
               Save
             </Button>
 
-            <OutlinedButton
+            <Button
+              color={th('colorPrimary')}
               data-test-id="cancel-book-metadata"
               onClick={() => setIsOpen(false)}
-              primary
+              outline
             >
               Cancel
-            </OutlinedButton>
+            </Button>
           </ModalFooter>
         </CreateModal>
       </StyledModal>

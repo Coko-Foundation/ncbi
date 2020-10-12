@@ -42,6 +42,7 @@ export { default as DateFields } from './DateFields'
 export { default as Spinner } from './Spinner'
 export { default as NextPageButton } from './NextPageButton'
 export { default as ChatBox } from './ChatPanel/ChatBox'
+
 export {
   LetterIcon,
   WarningIcon,
@@ -60,6 +61,9 @@ export {
   LockIcon,
   UnLockIcon,
 } from './Icons'
+
+export { Line, InputWrapper, ColumnWraper, Column } from './ChatPanel/styles'
+
 export {
   TextFieldComponent,
   SelectComponent,

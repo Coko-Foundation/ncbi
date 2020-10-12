@@ -20,7 +20,6 @@ import {
   ModalHeader,
   ProgressBar,
 } from '../../../../components'
-
 import query from '../../graphql'
 
 Modal.setAppElement('#root')
@@ -29,26 +28,6 @@ Modal.defaultStyles.overlay.backgroundColor = 'rgba(0,0,0,0.8)'
 const Root = styled.div`
   font-family: ${th('fontInterface')};
 `
-
-const NewButton = styled(Button)`
-  color: ${th('colorPrimary')};
-  border: ${th('borderWidth')} ${th('borderStyle')} ${th('colorPrimary')};
-  border-radius: ${th('borderRadius')};
-
-  background: white;
-  margin: 0;
-  padding-top: 0;
-  padding-bottom: 0;
-  height: 35px;
-
-  &:hover {
-    background: transparent;
-  }
-  &:focus {
-    background: transparent;
-  }
-`
-
 const Wrapper = styled.div`
   min-height: 300px;
 `
@@ -152,16 +131,17 @@ export default ({ book }) => {
   }, [conversionBulkFinished])
   return (
     <Root>
-      <NewButton
+      <Button
+        color={th('colorWhite')}
         data-test-id="bookUpload"
         onClick={e => {
           setIsOpen(true)
         }}
-        primary
+        outline
         size="small"
       >
         Bulk upload
-      </NewButton>
+      </Button>
       {!conversionBulkFinished && !modalIsOpen && !isEmpty(currentFile) && (
         <FixedUploadConvertLoader>
           <ProgressBar
@@ -187,7 +167,7 @@ export default ({ book }) => {
             }}
             minimize
           >
-            Bulk upload
+            Upload
           </ModalHeader>
           <ModalBody>
             <>
@@ -238,7 +218,7 @@ export default ({ book }) => {
                     })}
                     multiple
                   />
-                  <NewButton primary>Select files</NewButton>{' '}
+                  <Button primary>Select files</Button>{' '}
                   <span> or drop files here</span>
                 </Dropzone>
                 <FileList>

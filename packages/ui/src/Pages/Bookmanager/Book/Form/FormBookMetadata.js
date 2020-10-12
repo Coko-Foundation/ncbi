@@ -11,7 +11,7 @@ import React, { useImperativeHandle, useEffect, useState } from 'react'
 import { withFormik, Form, Field, ErrorMessage } from 'formik'
 import {
   ErrorText,
-  TextField as uiTextField,
+  TextField,
   TextArea as uiTextArea,
   IconButton,
 } from '@pubsweet/ui'
@@ -43,11 +43,6 @@ const InputWrapper = styled.div`
 const CoverInputWrapper = styled.div`
   display: flex;
   margin-bottom: calc(${th('gridUnit')} * 3);
-`
-
-const TextField = styled(uiTextField)`
-  margin-bottom: 0 !important;
-  width: 100%;
 `
 
 const TextArea = styled(uiTextArea)`

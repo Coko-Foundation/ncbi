@@ -3,6 +3,6 @@ type Division {
   created: DateTime
   updated: DateTime
   bookId: ID!
-  bookComponents: [BookComponent!]
+  bookComponents: [ID]
   label: String
 }

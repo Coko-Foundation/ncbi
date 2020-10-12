@@ -13,6 +13,7 @@ type BookComponent {
   componentType: String!
   metadata: MetadataBookComponent
   bookComponentVersionId: ID!
+  bookComponents: [ID]
   fileVersions: [BookComponentVersion]
   reviewsFiles: [File]
   reviewsResponse: [ReviewResponse]
@@ -70,9 +71,15 @@ input UpdateBookComponentInput {
   status: String
   metadata: MetadataBookComponentInput
 }
+input BookPart {
+  name: String
+  content: String
+  divisionId: ID
+  metadata: MetadataBookComponentInput
+}
 
 input MetadataBookComponentInput {
-  author: [MetadataBookUserInput]
+  editor: [MetadataBookUserInput]
   book_component_id: String
   language: String
   alt_title: String
@@ -127,7 +134,8 @@ extend type Mutation {
   updateBookComponentOrder(
     divisionId: ID
     index: Int
-    id: ID
+    ids: [ID]
+    partId: ID
     bookId: ID
   ): Book!
   publishBookComponents(
@@ -137,6 +145,7 @@ extend type Mutation {
     bookComponents: [UpdateBookComponentInput]
   ): [BookComponent!]
   createNewPublishedVersion(id: ID!): BookComponent!
+  addBookComponent(id: ID!, input: BookPart): BookComponent!
   renameSupplementaryFile(id: ID!, name: String!): String
 }
 

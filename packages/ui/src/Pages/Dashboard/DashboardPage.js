@@ -124,7 +124,7 @@ const DashboardPage = props => {
       label: 'Source',
     },
     {
-      cellRenderer: () => ({ cellData }) => <BookIcon type={cellData} />,
+      cellRenderer: () => ({ rowData }) => <BookIcon book={rowData} />,
       dataKey: 'workflow',
       disableSort: true,
       width: 70,

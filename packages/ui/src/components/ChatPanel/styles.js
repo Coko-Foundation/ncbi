@@ -30,12 +30,6 @@ export const FeedBackItemsContainer = styled.div`
   flex-direction: column;
   overflow-y: auto !important;
 `
-export const IconButton = styled(uiIconButton)`
-  svg {
-    max-width: 20px;
-    min-width: 15px;
-  }
-`
 
 export const StyledModal = styled(Modal)`
   > div {
@@ -220,4 +214,45 @@ export const SendButton = styled(Button)`
   padding: 0 3px;
   margin-right: ${th('gridUnit')};
   border-radius: ${th('borderRadius')};
+`
+export const Line = styled.div`
+  height: 0px;
+  border: 1px solid ${th('colorPrimaryDarker')};
+  margin-bottom: ${th('gridUnit')};
+`
+export const IconButton = styled(uiIconButton)`
+  padding: 0 8px;
+  border-radius: ${th('borderRadius')};
+  span {
+    padding: 0 2px;
+  }
+  svg {
+    max-width: 20px;
+    min-width: 15px;
+  }
+`
+export const InputWrapper = styled.div`
+  display: ${props => (props.hidden ? 'none' : 'flex')};
+  align-items: flex-start;
+  margin-bottom: calc(${th('gridUnit')} / 2);
+  label {
+    padding: 10px;
+    color: ${th('colorText')};
+    width: 55%;
+  }
+  > div {
+    width: 45%;
+  }
+`
+
+export const ColumnWraper = styled.div`
+  display: flex;
+  flex-wrap: nowrap;
+  padding: ${th('gridUnit')};
+`
+export const Column = styled.div`
+  flex-grow: 1;
+  flex-shrink: 1;
+  padding-right: calc(${th('gridUnit')} * 5);
+  display: inline-block;
 `

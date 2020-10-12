@@ -13,6 +13,7 @@ create table book_component (
 
   -- own
   job_id text default null,
+  book_components jsonb not null,
   abstract text,
   status text,
   is_replacement boolean default false,

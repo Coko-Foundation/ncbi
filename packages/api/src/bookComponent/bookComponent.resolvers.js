@@ -2,7 +2,7 @@
 /* eslint-disable no-return-await */
 /* eslint-disable no-param-reassign */
 const uuid = require('uuid')
-const { map, groupBy, flatten } = require('lodash')
+const { map, groupBy, flatten, uniq } = require('lodash')
 const FileType = require('file-type')
 const concat = require('concat-stream')
 const {
@@ -12,8 +12,6 @@ const {
 
 const {
   StreamService,
-  // NcbiConnectionFactory,
-  BookService,
   WordPackage,
   BookComponentService,
   FileService,
@@ -301,8 +299,15 @@ const uploadConvertFiles = async (_, { files, id: bookId }, context) => {
     }),
   )
 
-  const bookService = await BookService.getBook({ id: bookId })
-  return bookService.model
+  const book = await (await Book.query().findOne({ id: bookId })).getDivisions()
+
+  let bookComponentsDiv = flatten(
+    book.divisions.map(division => division.bookComponents),
+  )
+
+  bookComponentsDiv = bookComponentsDiv.slice(0, 50)
+
+  return Object.assign({}, book, { bookComponents: bookComponentsDiv })
 }
 
 const updateBookComponent = async (_, { id, input }, ctx) => {
@@ -346,21 +351,50 @@ const updateBookComponents = async (_, { bookComponents }, ctx) =>
 
 const updateBookComponentOrder = async (
   _,
-  { divisionId, index, id, bookId },
+  { divisionId, index = 0, ids, partId, bookId },
   ctx,
 ) => {
+  // Clear divisions of bookComponents
   const divisions = await Division.query().where({ bookId })
 
-  divisions.forEach(async division => {
-    division.bookComponents = division.bookComponents.filter(bc => bc !== id)
-    if (division.id === divisionId) {
-      division.bookComponents.splice(index, 0, id)
-    }
+  await Promise.all(
+    ids.map(async id => {
+      divisions.forEach(async division => {
+        division.bookComponents = division.bookComponents.filter(
+          bc => bc !== id,
+        )
+        if (division.id === divisionId) {
+          division.bookComponents.splice(index, 0, id)
+        }
 
-    await Division.query()
-      .patch({ bookComponents: division.bookComponents })
-      .findOne({ id: division.id })
-  })
+        await Division.query()
+          .patch({ bookComponents: division.bookComponents })
+          .findOne({ id: division.id })
+      })
+
+      // Clear bookComponents of bookComponents
+      const bookComponent = (
+        await BookComponent.query().where({ bookId })
+      ).find(bc => bc.bookComponents.indexOf(id) >= 0)
+
+      if (bookComponent) {
+        bookComponent.bookComponents = bookComponent.bookComponents.filter(
+          bc => bc !== id,
+        )
+
+        await BookComponent.query()
+          .patch({ bookComponents: bookComponent.bookComponents })
+          .findOne({ id: bookComponent.id })
+      }
+    }),
+  )
+  if (partId) {
+    const bookPart = await BookComponent.query().findOne({ id: partId })
+    bookPart.bookComponents.splice(index, 0, ...ids)
+    await BookComponent.query()
+      .patch({ bookComponents: uniq(bookPart.bookComponents) })
+      .findOne({ id: partId })
+  }
 
   const book = await Book.query().findOne({ id: bookId })
   return book
@@ -421,6 +455,31 @@ const readyToPublishComponents = async (_, { bookComponents }, ctx) => {
   return allBookComponentServices
 }
 
+const addBookComponent = async (_, { id: bookId, input }, context) => {
+  const bookCompService = await BookComponentService.create(
+    {
+      abstract: input.content,
+      bookId,
+      componentType: 'part',
+      metadata: {
+        abstract: input.content,
+        author: input.metadata.editor,
+        title: input.name,
+      },
+      ownerId: context.user,
+      title: input.name,
+    },
+    context.user,
+  )
+  const divisionService = await DivisionService.getDivision({
+    bookId,
+    label: 'body',
+  })
+  await divisionService.addBookComponents([bookCompService])
+
+  return bookCompService.model
+}
+
 module.exports = {
   BookComponent: {
     async channels(bookComponent, _, ctx) {
@@ -453,7 +512,6 @@ module.exports = {
           return fv
         }),
       )
-
       return await bookComponent.fileVersions
     },
     async publishedVersions(bookComponent, _, ctx) {
@@ -518,6 +576,7 @@ module.exports = {
     },
   },
   Mutation: {
+    addBookComponent,
     createNewPublishedVersion,
     deleteSupplementaryFile,
     publishBookComponents,

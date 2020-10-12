@@ -126,6 +126,7 @@ const Options = css`
 `
 
 const edits = {
+  fontDefault: 'Source Sans Pro',
   colorText: '#212121',
   borderRadius: '2px',
   buttonBorderColor: '#ffffff',
@@ -140,13 +141,15 @@ const edits = {
   colorWarning: '#FDB81E',
   colorArchive: '#BEBEBE',
   // -end- colors for statuses
+  fontColor: '#212121',
+  colorRedPrimary: '#E31C3D',
   menuItemHeight: '32px',
   navColor: '#eeeeee',
   fontInterface: 'Source Sans Pro',
   colorPrimaryDark: '#212121',
   colorPrimaryDarker: '#205493;',
-  colorWhite: '#ffffff;',
-  colorGrey: '#aeb0B5;',
+  colorWhite: '#ffffff',
+  colorGrey: '#aeb0B5',
   cssOverrides: {
     ui: {
       Accordion,

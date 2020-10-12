@@ -61,7 +61,7 @@
   "bookComponent": {
     "status": {
       "converting": "Converting",
-      "error": "errors",
+      "error": "Errors",
       "preview": "Previewing",
       "pre-published": "Ready to publish",
       "published": "Published",
@@ -84,6 +84,7 @@
     "requireApprovalPreview": "Require approval of preview before publishing",
     "tableOfContents": "Table of Contents",
     "groupChaptersIntoParts": "Group chapters into parts",
+    "addBodyContentToParts": "Add body content to Parts",
     "orderPartsBy": "Order parts by",
     "orderChaptersBy": "Order chapters by",
     "displayChapterMetadata": "Display chapter metadata",

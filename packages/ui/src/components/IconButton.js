@@ -89,9 +89,10 @@ const IconButton = ({ children, icon, iconPosition, ...props }) =>
   children == null && icon !== null ? (
     <StyledButtonIcon {...props}>
       <Icon
-        color={props.danger ? '#e31c3d' : '#205493'}
+        // color={props.danger ? '#e31c3d' : '#fff'}
+        // color="#fff"
         data-testid="iconButton"
-        primary={props.primary}
+        // primary={props.primary}
         {...props}
       >
         {icon}{' '}
@@ -101,10 +102,10 @@ const IconButton = ({ children, icon, iconPosition, ...props }) =>
     <StyledButton {...props} data-test-id="iconButton">
       {icon && iconPosition === 'start' && (
         <Icon
-          color={props.danger ? '#E31C3D' : '#205493'}
+          color={props.danger ? '#E31C3D' : '#ffffff'}
           data-testid="leftIconButton"
           marginRight
-          primary={props.primary}
+          // primary={props.primary}
           {...props}
         >
           {icon}{' '}
@@ -115,7 +116,7 @@ const IconButton = ({ children, icon, iconPosition, ...props }) =>
         <Icon
           data-testid="rightIconButton"
           {...props}
-          color={props.danger ? '#E31C3D' : '#205493'}
+          color={props.danger ? '#E31C3D' : '#ffffff'}
         >
           {icon}{' '}
         </Icon>

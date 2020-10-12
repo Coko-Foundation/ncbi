@@ -149,6 +149,8 @@ class BookComponentService {
     const bookComponentService = new BookComponentService(omit(data, ['files']))
 
     const createdBookComponent = await bookComponentService.save()
+
+    if (data.componentType === 'part') return bookComponentService
     const teamServices = await TeamService.create(bookComponentService)
 
     /* find Author Team and assigning current user to the created BookComponent */
