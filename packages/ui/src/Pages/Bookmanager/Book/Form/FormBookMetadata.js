@@ -9,12 +9,7 @@
 import config from 'config'
 import React, { useImperativeHandle, useEffect, useState } from 'react'
 import { withFormik, Form, Field, ErrorMessage } from 'formik'
-import {
-  ErrorText,
-  TextField,
-  TextArea as uiTextArea,
-  IconButton,
-} from '@pubsweet/ui'
+import { ErrorText, TextField, TextArea as uiTextArea } from '@pubsweet/ui'
 import DatePicker from 'react-datepicker'
 import { useDropzone } from 'react-dropzone'
 import 'react-datepicker/dist/react-datepicker.css'
@@ -23,7 +18,7 @@ import { isEmpty } from 'lodash'
 import moment from 'moment'
 import styled from 'styled-components'
 import { MetadataTabs } from '.'
-import { DateFields } from '../../../../components'
+import { DateFields, IconButton } from '../../../../components'
 
 // #region  Styled Components
 const Wraper = styled.div`
@@ -97,8 +92,10 @@ const Dropzone = styled.div`
 const ButtonsContainer = styled.div`
   display: flex;
   flex-direction: column;
-  align-content: center;
-  justify-content: center;
+  justify-content: space-around;
+  button {
+    height: auto;
+  }
 `
 const Filename = styled.div`
   float: right;
@@ -202,20 +199,24 @@ const Basic = ({
                     </Dropzone>
                     <ButtonsContainer>
                       <IconButton
+                        color={th('colorPrimary')}
                         icon="upload-cloud"
-                        primary
+                        outline
                         {...getRootProps({ className: 'dropzone' })}
+                        size="small"
                       >
                         Upload
                       </IconButton>
                       <IconButton
+                        color={th('colorPrimary')}
                         icon="x"
                         onClick={() => {
                           setFileList([])
                           setUrl('')
                           setFieldValue('fileId', null)
                         }}
-                        primary
+                        outline
+                        size="small"
                       >
                         Remove
                       </IconButton>

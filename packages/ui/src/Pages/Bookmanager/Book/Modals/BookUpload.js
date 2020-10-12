@@ -218,8 +218,13 @@ export default ({ book }) => {
                     })}
                     multiple
                   />
-                  <Button primary>Select files</Button>{' '}
-                  <span> or drop files here</span>
+                  <div>
+                    <Button primary size="small">
+                      Select files
+                    </Button>
+                    <br />
+                    <span> or drop files here</span>
+                  </div>
                 </Dropzone>
                 <FileList>
                   {fileList.map((item, index) => (
@@ -333,6 +338,7 @@ export default ({ book }) => {
                 })
               }}
               primary
+              size="small"
             >
               Upload
             </Button>

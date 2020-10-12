@@ -21,7 +21,10 @@ const TextFieldUI = styled(TextField)`
   margin-right: ${th('gridUnit')};
   margin-left: ${th('gridUnit')};
   height: calc(${th('gridUnit')} * 4);
-  max-width: 50px;
+  max-width: 60px;
+  input {
+    text-align: right;
+  }
 `
 const Icon = styled(uiIcon)`
   cursor: pointer;

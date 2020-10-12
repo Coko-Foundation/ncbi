@@ -21,6 +21,7 @@ const FlexRow = styled.div`
   flex-flow: row nowrap;
   font-family: ${props => props.theme.fontInterface};
   align-items: center;
+  justify-content: space-between;
 `
 
 const RowItemCounter = styled.div`
@@ -43,18 +44,16 @@ const RowItemDelete = styled.div`
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+  align-items: right;
   width: 3%;
+  margin-left: calc(${th('gridUnit')} * 2);
 `
 
 const RowItem = styled.div`
   display: flex;
-  flex-flow: row nowrap;
-  flex-grow: 1;
-  flex-basis: 0;
   padding: 0.5em;
   word-break: break-word;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  margin: 2px;
   min-width: 0px;
   white-space: nowrap;
   height: 36px;
@@ -63,6 +62,12 @@ const RowItem = styled.div`
 const UiTableField = styled(Field)`
   width: ${props => props.width};
   height: calc(${th('gridUnit')} * 4);
+  display: flex;
+  flex-flow: row wrap;
+  input {
+    display: block !important;
+    width: 100% !important;
+  }
 `
 
 const style = {

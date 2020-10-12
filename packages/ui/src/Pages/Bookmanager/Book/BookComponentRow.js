@@ -60,6 +60,8 @@ class BookComponentRow extends Component {
       collapsedParts,
       setCollapsed,
     } = this.props
+    const allowClick = rowData =>
+      rowData.componentType === 'part' || rowData.status === 'converting'
 
     return (
       <Row
@@ -69,7 +71,7 @@ class BookComponentRow extends Component {
         index={index}
         key={`l0${row.id}`}
         listId={this.props.listId}
-        onRowClick={row.componentType === 'part' ? nullfunction : onRowClick}
+        onRowClick={allowClick(row) ? nullfunction : onRowClick}
         props={this.props}
         row={row}
         selectedRows={this.props.selectedRows}
@@ -94,9 +96,7 @@ class BookComponentRow extends Component {
                 key={`l1${rowL1.id}`}
                 listId={this.props.listId}
                 marginChildren="30px"
-                onRowClick={
-                  rowL1.componentType === 'part' ? nullfunction : onRowClick
-                }
+                onRowClick={allowClick(rowL1) ? nullfunction : onRowClick}
                 props={this.props}
                 row={rowL1}
                 selectedRows={this.props.selectedRows}
@@ -123,9 +123,7 @@ class BookComponentRow extends Component {
                         listId={this.props.listId}
                         marginChildren="60px"
                         onRowClick={
-                          rowL2.componentType === 'part'
-                            ? nullfunction
-                            : onRowClick
+                          allowClick(rowL2) ? nullfunction : onRowClick
                         }
                         props={this.props}
                         row={rowL2}

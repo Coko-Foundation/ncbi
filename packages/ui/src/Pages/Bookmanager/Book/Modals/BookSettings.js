@@ -90,6 +90,7 @@ export default ({ refetchData, book }) => {
               data-test-id="cancel-book-metadata"
               onClick={() => setIsOpen(false)}
               outline
+              size="small"
             >
               Cancel
             </Button>
