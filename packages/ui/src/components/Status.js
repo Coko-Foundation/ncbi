@@ -68,8 +68,9 @@ const Status = ({ status, ...props }) => {
     Published, // 15
     ReadyToPublish, // 16
     Archived, // 17
-    ReviewRequested,
-    RequestChanges,
+    ReviewRequested, // 18
+    RequestChanges, // 19
+    Converting, // 20
   ] = [
     ['error', 'status.error'], // 1
     ['errors', 'status.errors'], // 2
@@ -90,6 +91,7 @@ const Status = ({ status, ...props }) => {
     ['archived', 'status.archived'], // 17
     ['reviewRequested', 'status.reviewRequested'], // 18
     ['requestChanges', 'status.revise'], // 19
+    ['converting', 'bookComponent.status.converting'], // 20
   ]
 
   switch (status) {
@@ -182,6 +184,10 @@ const Status = ({ status, ...props }) => {
     case Archived[0]:
       icon = !icon ? <ArchivedIcon /> : icon
       text = s(Archived[1])
+      break
+    case Converting[0]:
+      // icon = !icon ? <ArchivedIcon /> : icon
+      text = s(Converting[1])
       break
     default:
       icon = ''
