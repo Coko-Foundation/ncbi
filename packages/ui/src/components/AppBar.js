@@ -105,7 +105,7 @@ const AppBar = ({
         </BackIcon>
       )}
       {brand && (
-        <LogoLink href={brandLink}>
+        <LogoLink to={brandLink}>
           <TopLogo src={Logo} />
         </LogoLink>
       )}
