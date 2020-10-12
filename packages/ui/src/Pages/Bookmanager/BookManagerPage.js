@@ -1,3 +1,4 @@
+/* eslint-disable no-unused-vars */
 /* eslint-disable consistent-return */
 /* eslint-disable spaced-comment */
 /* eslint-disable react/jsx-sort-props */
@@ -253,13 +254,13 @@ const BookManagerPage = ({
     <>
       <NavBar
         navComponents={[
-          <TextField
-            name="search"
-            onChange={event => setSearch({ value: event.target.value })}
-            placeholder="search"
-            value={search.value}
-            width="50px!important"
-          />,
+          // <TextField
+          //   name="search"
+          //   onChange={event => setSearch({ value: event.target.value })}
+          //   placeholder="search"
+          //   value={search.value}
+          //   width="50px!important"
+          // />,
           <BookTOC book={data.getBook} divisions={data.getBook.divisions} />,
           <FilterButton />,
         ]}

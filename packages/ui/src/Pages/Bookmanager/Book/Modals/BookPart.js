@@ -26,7 +26,7 @@ import query from '../../graphql'
 Modal.setAppElement('#root')
 Modal.defaultStyles.overlay.backgroundColor = 'rgba(0,0,0,0.8)'
 const BookTitle = styled.span`
-  color: ${darken('colorPrimary', 0.5)};
+  color: ${darken('colorPrimary', 0.1)};
   font-family: ${th('fontInterface')};
 `
 const Root = styled.div`
@@ -65,6 +65,7 @@ export default ({ book, values = {} }) => {
             setIsOpen(true)
           }}
         >
+          {' '}
           {values.title}
         </span>
       ) : (
@@ -89,7 +90,7 @@ export default ({ book, values = {} }) => {
               ) : (
                 <>
                   Add new part
-                  <BookTitle>{book.title}</BookTitle>
+                  <BookTitle> {book.title}</BookTitle>
                 </>
               )}
             </ModalHeader>
@@ -180,6 +181,7 @@ export default ({ book, values = {} }) => {
                 data-test-id="cancel-book-metadata"
                 onClick={() => setIsOpen(false)}
                 outline
+                size="small"
               >
                 Cancel
               </Button>

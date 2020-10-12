@@ -69,7 +69,6 @@ const Basic = ({
             name="name"
             readonly={editMode}
           />
-          <ErrorMessage component={ErrorText} name="name" />
           {showContent && (
             <>
               <br />
