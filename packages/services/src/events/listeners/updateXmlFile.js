@@ -17,36 +17,38 @@ class UpdateXmlFile {
       .getBookComponentVersions()
       .orderByRaw('file_versions.version_name::int desc')
 
-    const convertedFile = await BookComponentFile.query().findOne({
-      bookComponentVersionId: bookComponentVersions.fileVersions[0].id,
-      category: 'converted',
-    })
+    if (bookComponentVersions.fileVersions.length > 0) {
+      const convertedFile = await BookComponentFile.query().findOne({
+        bookComponentVersionId: bookComponentVersions.fileVersions[0].id,
+        category: 'converted',
+      })
 
-    const file = await File.query().findOne({ id: convertedFile.fileId })
+      const file = await File.query().findOne({ id: convertedFile.fileId })
 
-    const pubHistory = new PubHistory({
-      date: {
-        created: data.metadata.date_created,
-        updated: data.metadata.date_updated,
-      },
-    })
-    const date = pubHistory.build()
+      const pubHistory = new PubHistory({
+        date: {
+          created: data.metadata.date_created,
+          updated: data.metadata.date_updated,
+        },
+      })
+      const date = pubHistory.build()
 
-    const contribGroup = new ContribGroup({
-      author: data.metadata.author || [],
-      editor: data.metadata.editor || [],
-    })
+      const contribGroup = new ContribGroup({
+        author: data.metadata.author || [],
+        editor: data.metadata.editor || [],
+      })
 
-    const contrib = contribGroup.build()
+      const contrib = contribGroup.build()
 
-    const source = XmlFactory.replaceXmlTags(file.source, {
-      'book-part book-part-meta contrib-group': contrib,
-      'book-part book-part-meta pub-history': date,
-    })
+      const source = XmlFactory.replaceXmlTags(file.source, {
+        'book-part book-part-meta contrib-group': contrib,
+        'book-part book-part-meta pub-history': date,
+      })
 
-    await File.query()
-      .patch({ source: Buffer.from(source, 'utf8') })
-      .findOne({ id: file.id })
+      await File.query()
+        .patch({ source: Buffer.from(source, 'utf8') })
+        .findOne({ id: file.id })
+    }
   }
 }
 

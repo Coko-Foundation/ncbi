@@ -523,6 +523,7 @@ module.exports = {
       return bookComponentModel
     },
     async reviewsFiles(bookComponent, _, ctx) {
+      if (bookComponent.componentType === 'part') return []
       const channel = await Channel.query().findOne({
         bookComponentVersionId: bookComponent.bookComponentVersionId,
       })
