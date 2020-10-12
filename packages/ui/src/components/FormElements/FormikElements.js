@@ -44,7 +44,7 @@ export const TextFieldComponent = ({
   const { className, inline, label, value, required } = props
   const { name } = { ...field }
 
-  const fieldLabel = `${label}${required ? ' *' : ' *'}`
+  const fieldLabel = label && `${label}${required ? ' *' : ' *'}`
 
   const isTouched = get(touched, name)
   const error = get(errors, name)

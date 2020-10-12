@@ -118,9 +118,11 @@ const Basic = ({
         <ColumnWraper>
           <Column>
             <br />
-            <label htmlFor="title">{s('book.title')} *</label>
-            <Field component={TextFieldComponent} name="title" />
-            <ErrorMessage component={ErrorText} name="title" />
+            <Field
+              component={TextFieldComponent}
+              label={`${s('book.title')}*`}
+              name="title"
+            />
             <br />
             <Field
               component={OrganisationInput}
