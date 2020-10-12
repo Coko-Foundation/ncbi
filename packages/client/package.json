@@ -54,6 +54,7 @@
     "ncbi-api": "^0.1.0",
     "node-wait-for-it": "^0.2.0",
     "nodemailer-mailgun-transport": "^2.0.0",
+    "objection": "^2.2.3",
     "prop-types": "^15.7.2",
     "pubsweet-client": "^10.2.0",
     "pubsweet-component-signup": "^2.1.17",

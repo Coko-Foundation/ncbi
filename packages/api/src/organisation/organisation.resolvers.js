@@ -11,7 +11,7 @@ const flatten = require('lodash/flatten')
 
 const getOrganisations = async (_, args, ctx) => {
   const { input } = args
-  if (input.search && input.search.criteria[0].operator.fullSearch) {
+  if (input && input.search && input.search.criteria[0].operator.fullSearch) {
     input.filter = [
       {
         whereRaw: [
@@ -35,11 +35,8 @@ const getOrganisations = async (_, args, ctx) => {
   }
 }
 
-const createOrganisation = async (_, { input }, ctx) => {
-  const organisation = await Organisation.create(input)
-
-  return organisation
-}
+const createOrganisation = async (_, { input }, ctx) =>
+  Organisation.create(input)
 
 const organisationTeams = async (organisation, __, ctx) =>
   ctx.connectors.Team.model.query().where({

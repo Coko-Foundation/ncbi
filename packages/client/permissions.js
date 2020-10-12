@@ -1,19 +1,18 @@
-const { rule } = require('@coko/server/authorization')
+const { rule, isAuthenticated } = require('@coko/server/authorization')
+
+const isSysAdmin = rule()(async (parent, args, ctx, info) => {
+  const UserModel = ctx.connectors.User.model
+  const user = await UserModel.query().findById(ctx.user)
+  return user.hasRole('sysAdmin')
+})
 
 const permissions = {
-  // Query: {
-  //   myQuery: rule()(async (parent, args, ctx, info) => {
-  //     // my auth logic here
-  //   }),
-  //   // using provided helpers
-  //   anotherQuery: isAdmin,
-  //   yetAnotherQuery: isAuthenticated,
-  // },
-  // Mutation: {
-  //   myMutation: rule()(async (parent, args, ctx, info) => {
-  //     // my other auth logic here
-  //   }),
-  // },
+  Query: {
+    currentUser: isAuthenticated,
+  },
+  Mutation: {
+    createOrganisation: isSysAdmin,
+  },
 }
 
 module.exports = permissions

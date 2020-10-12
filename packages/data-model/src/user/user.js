@@ -2,7 +2,9 @@ const {
   models: [{ model: User }],
 } = require('@pubsweet/model-user')
 
+const { logger } = require('@coko/server')
 const { ValidationError } = require('@pubsweet/errors')
+const { TeamMember } = require('@pubsweet/models')
 
 class NcbiUser extends User {
   static get virtualAttributes() {
@@ -48,6 +50,22 @@ class NcbiUser extends User {
     return user.$query().patchAndFetch({
       passwordHash,
     })
+  }
+
+  async hasRole(role) {
+    try {
+      const isMember = await TeamMember.query()
+        .leftJoin('teams', 'team_members.teamId', 'teams.id')
+        .findOne({
+          role,
+          userId: this.id,
+        })
+
+      return !!isMember
+    } catch (e) {
+      logger.error('User model: hasRole failed', e)
+      throw new Error(e)
+    }
   }
 }
 
