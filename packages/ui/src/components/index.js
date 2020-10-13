@@ -64,6 +64,7 @@ export {
   NewFtpIcon,
   LockIcon,
   UnLockIcon,
+  ConvertingIcon,
 } from './Icons'
 
 export { Line, InputWrapper, ColumnWraper, Column } from './ChatPanel/styles'
