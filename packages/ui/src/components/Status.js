@@ -19,6 +19,7 @@ import {
   NewFtpIcon,
   LockIcon,
   UnLockIcon,
+  ConvertingIcon,
 } from '../components'
 import ConstantsContext from '../../../client/app/constantsContext'
 
@@ -186,7 +187,7 @@ const Status = ({ status, ...props }) => {
       text = s(Archived[1])
       break
     case Converting[0]:
-      // icon = !icon ? <ArchivedIcon /> : icon
+      icon = !icon ? <ConvertingIcon /> : icon
       text = s(Converting[1])
       break
     default:

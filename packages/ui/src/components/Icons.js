@@ -121,15 +121,19 @@ export const TechnicalReviewIcon = () => (
 export const PublishedIcon = () => (
   <LetterIcon background={th('colorApprove')}> </LetterIcon>
 )
+
 export const ReadyToPublishIcon = () => (
   <CircleIcon background={th('colorApprove')} />
 )
+
 export const ArchivedIcon = () => (
   <CircleIcon background={th('colorArchive')} fill />
 )
+
 export const InProductionIcon = () => (
   <CircleIcon background={th('colorReview')} fill />
 )
+
 export const NewFtpIcon = () => (
   <LetterIcon background={th('colorReview')}>F</LetterIcon>
 )
@@ -139,8 +143,17 @@ export const LockIcon = () => (
     lock
   </Icon>
 )
+
 export const UnLockIcon = () => (
   <Icon color="#212121" size={2}>
     unlock
   </Icon>
+)
+
+export const ConvertingIcon = () => (
+  <LetterIcon background="#0071BC">
+    <Icon color="#fff" size={2} style={{ marginTop: '3px' }}>
+      refresh-ccw
+    </Icon>
+  </LetterIcon>
 )
