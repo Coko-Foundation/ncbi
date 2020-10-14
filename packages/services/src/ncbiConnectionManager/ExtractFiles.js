@@ -42,21 +42,19 @@ class ExtractFiles {
     await this.service.close()
   }
 
-  async unzipFile(file, jobId) {
+  async unzipFile(file, id) {
     const zip = new Zip(file)
-    this.files[jobId] = {}
+    this.files[id] = {}
     const allFiles = {}
     zip.getEntries().forEach(async entry => {
       const { entryName } = entry
       allFiles[entryName] = zip.readFile(entry)
     })
 
-    this.files[jobId].convertedFile = await this.getConvertedXmlFile(allFiles)
-    this.files[jobId].supportFiles = await this.getSupportFiles(allFiles)
-    this.files[jobId].imageFiles = await this.getImageFiles(allFiles)
-    this.files[jobId].supplementaryFiles = await this.supplementaryFiles(
-      allFiles,
-    )
+    this.files[id].convertedFile = await this.getConvertedXmlFile(allFiles)
+    this.files[id].supportFiles = await this.getSupportFiles(allFiles)
+    this.files[id].imageFiles = await this.getImageFiles(allFiles)
+    this.files[id].supplementaryFiles = await this.supplementaryFiles(allFiles)
   }
 
   async getConvertedXmlFile(files) {
@@ -128,6 +126,7 @@ class ExtractFiles {
 
   async supplementaryFiles(files) {
     const filenames = Object.keys(files)
+    console.log(filenames, '3333333')
 
     return await Promise.all(
       filenames.map(

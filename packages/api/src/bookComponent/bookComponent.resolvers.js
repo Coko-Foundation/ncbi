@@ -31,6 +31,8 @@ const File = require('ncbi-data-model/src/file/file')
 
 const { ON_UPLOAD_PROGRESS } = asyncIterators
 
+const CONVERSION_COMPLETED = 'CONVERSION_COMPLETED'
+
 const getBookComponents = async (_, { bookId }, ctx) => {
   const bookComponent = await BookComponent.query().where({ bookId })
   return bookComponent
@@ -248,10 +250,11 @@ const uploadConvertFiles = async (_, { files, id: bookId }, context) => {
       data.file.name,
     )
 
+    const id = componentService ? componentService.model.id : uuid.v4()
+
     if (componentService) {
       await BookComponent.query()
         .patch({
-          jobId: data.job_id,
           metadata: Object.assign({}, componentService.model.metadata, {
             fileId: data.file.id,
             filename: data.file.name,
@@ -262,7 +265,7 @@ const uploadConvertFiles = async (_, { files, id: bookId }, context) => {
     } else {
       const newBookComponent = await BookComponentService.create({
         bookId,
-        jobId: data.job_id,
+        id,
         metadata: { fileId: data.file.id, filename: data.file.name },
         ownerId: context.user,
         status: 'converting',
@@ -272,6 +275,7 @@ const uploadConvertFiles = async (_, { files, id: bookId }, context) => {
       bookComponents.push(newBookComponent)
     }
 
+    data.bookComponentId = id
     msg = await iteration.next()
   }
 
@@ -595,6 +599,13 @@ module.exports = {
     getBookComponents,
   },
   Subscription: {
+    conversionCompleted: {
+      resolve: async (bookComponent, _, context) => bookComponent,
+      subscribe: async (_, vars, context) => {
+        const pubsub = await getPubsub()
+        return pubsub.asyncIterator(`${CONVERSION_COMPLETED}.${vars.bookId}`)
+      },
+    },
     uploadConvertFileProgress: {
       subscribe: async (_, vars, context) => {
         const pubsub = await getPubsub()

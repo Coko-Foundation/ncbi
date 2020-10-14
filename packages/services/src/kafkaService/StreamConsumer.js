@@ -85,19 +85,23 @@ class StreamConsumer {
       const extractFiles = new ExtractFiles(notifications)
       entity.setFiles(await extractFiles.start())
       entity.setNotifications(notifications)
-      const messageProccessed = await entity.handleMessage()
+      const messagesProccessed = await entity.handleMessage()
 
-      if (messageProccessed) {
-        await NcbiNotificationMessage.query()
-          .patch({
-            proccessed: true,
-          })
-          .findOne({
-            jobId: messageProccessed.baseModel.jobId,
-            proccessed: false,
-            uploaded: true,
-          })
-      }
+      await Promise.all(
+        messagesProccessed.map(async message => {
+          if (message.bookComponent) {
+            await NcbiNotificationMessage.query()
+              .patch({
+                proccessed: true,
+              })
+              .findOne({
+                jobId: message.jobId,
+                proccessed: false,
+                uploaded: true,
+              })
+          }
+        }),
+      )
     })
 
     this.stream.on('end', props => entity.finished(props))

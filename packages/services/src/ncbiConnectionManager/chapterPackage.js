@@ -29,7 +29,8 @@ class ChapterPackage {
     this.release = false
     this.target_database = 'dev'
     this.recipients = { failure: [USER_EMAIL], success: [USER_EMAIL] }
-    this.domain = options.domain || 'assaygui'
+    this.domain = options.domain || 'cokotestword3'
+    this.bookComponentId = null
   }
 
   zipFile() {
@@ -111,7 +112,10 @@ class ChapterPackage {
 
         if (uploaded) {
           await NcbiNotificationMessage.query()
-            .patch({ uploaded: true })
+            .patch({
+              bookComponentId: val[2].chapterPackage.bookComponentId,
+              uploaded: true,
+            })
             .findOne({
               id: savedJobQueue.id,
             })

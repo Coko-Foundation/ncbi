@@ -730,6 +730,14 @@ const MESSAGES_SUBSCRIPTION = gql`
   }
 `
 
+const CONVERT_SUBSCRIPTION = gql`
+  subscription conversionCompleted($bookId: ID) {
+    conversionCompleted(bookId: $bookId) {
+      ${bookComponent}
+    }
+  }
+`
+
 export default {
   UPDATE_BOOK,
   UPDATE_BOOK_COMPONENT,
@@ -757,5 +765,6 @@ export default {
   NEW_MESSAGE,
   FEEDBACK_PANEL_MESSAGES,
   MESSAGES_SUBSCRIPTION,
+  CONVERT_SUBSCRIPTION,
   NEW_PART,
 }
