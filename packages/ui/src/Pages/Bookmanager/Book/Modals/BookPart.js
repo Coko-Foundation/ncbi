@@ -118,7 +118,7 @@ export default ({ book, values = {} }) => {
                         title: formData.name,
                         abstract: formData.content,
                         metadata: {
-                          editor: formData.metadata.editor,
+                          author: formData.metadata.editor,
                         },
                       }
 
