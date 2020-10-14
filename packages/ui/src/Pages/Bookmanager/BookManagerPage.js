@@ -1,6 +1,5 @@
 /* eslint-disable no-unused-vars */
 /* eslint-disable consistent-return */
-/* eslint-disable spaced-comment */
 /* eslint-disable react/jsx-sort-props */
 /* eslint-disable no-unused-expressions */
 /* eslint-disable sort-keys */
@@ -8,7 +7,6 @@
 /* eslint-disable no-param-reassign */
 /* eslint-disable no-plusplus */
 /* eslint-disable no-shadow */
-/* eslint-disable prettier/prettier */
 /* eslint-disable react/prop-types */
 import React, { useEffect, useState } from 'react'
 import styled from 'styled-components'
@@ -79,10 +77,10 @@ const BookManagerPage = ({
   const [search, setSearch] = useState({ value: '' })
   const [collapsed, setCollapsed] = useState([])
   const [treeList, setTreeList] = useState()
-  //#region  Tree and hande data change
+  // #region  Tree and hande data change
   const setPageMenu = useMenu()
 
-  const { data, loading } = useQuery(query.GET_BOOK_USERS, {
+  const { data, loading, subscribeToMore } = useQuery(query.GET_BOOK_USERS, {
     variables: {
       id: bookId,
       input: {
@@ -185,7 +183,18 @@ const BookManagerPage = ({
       setTreeList(bcFullList)
     }
   }, [JSON.stringify(data)])
-  //#endregion
+  // #endregion
+
+  useEffect(() => {
+    subscribeToMore({
+      document: query.CONVERT_SUBSCRIPTION,
+      updateQuery: (prev, { subscriptionData }) => {
+        if (!subscriptionData.data) return prev
+        console.log(subscriptionData)
+      },
+      variables: { bookId },
+    })
+  }, [])
 
   if (loading) return null
   return (

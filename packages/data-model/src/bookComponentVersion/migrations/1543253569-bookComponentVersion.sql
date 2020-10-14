@@ -11,7 +11,6 @@ create table book_component_version (
   owner_id uuid not null references users,
 
   -- own
-  job_id text default null,
   abstract text,
   is_replacement boolean default false,
   status text,

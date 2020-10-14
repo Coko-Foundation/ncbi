@@ -7,9 +7,20 @@ const InputMessage = require('../ncbiConnectionManager/inputMessage')
 const BookPart = require('../xmlBaseModel/bookPart')
 const BookComponentService = require('./bookComponentService')
 const PreviewCreate = require('../bookComponent/previewCreate')
+const {
+  model: NcbiNotificationMessage,
+} = require('ncbi-data-model/src/ncbiNotificationMessage')
+
+const { pubsubManager } = require('pubsweet-server')
+
+const { getPubsub } = pubsubManager
+
+const CONVERSION_COMPLETED = 'CONVERSION_COMPLETED'
 
 class BookComponentConversion extends InputMessage {
   async handleMessage() {
+    const pubsub = await getPubsub()
+    const bookComponents = []
     for (const val of this.notifications) {
       let parsedData = {}
       const { source, name } = this.files[val.data.job_id].convertedFile
@@ -19,55 +30,66 @@ class BookComponentConversion extends InputMessage {
         console.log(e)
       }
 
+      const { bookComponentId } = await NcbiNotificationMessage.query().findOne(
+        {
+          job_id: val.data.job_id,
+        },
+      )
+
       const {
         model: { bookId, metadata },
       } = await BookComponentService.getBookComponent({
-        job_id: val.data.job_id,
+        id: bookComponentId,
       })
 
+      let createdBookComponent = null
       if (parsedData) {
-        const createdBookComponent = await BookComponentService.CreateNewVersion(
-          {
-            abstract: parsedData.metadata.abstract,
-            bookId,
-            componentType: parsedData.type,
-            files: await this.transformFiles(val.data.job_id),
-            job_id: val.data.job_id,
-            metadata: {
-              ...parsedData.metadata,
-              book_component_id: parsedData.id,
-              date_created: await parsedData.metadata.date_created,
-              date_updated: await parsedData.metadata.date_updated,
-              fileId: metadata.fileId,
-              filename: name,
-              section_titles: (
-                (parsedData.body || parsedData.namedBookPartBody || {})
-                  .section || []
-              ).map(sec => sec.title),
-            },
-            status: val.hasErrors() ? 'error' : 'converting',
-            title: parsedData.metadata.title,
+        createdBookComponent = await BookComponentService.CreateNewVersion({
+          abstract: parsedData.metadata.abstract,
+          bookId,
+          componentType: parsedData.type,
+          files: await this.transformFiles(bookComponentId, val.data.job_id),
+          id: bookComponentId,
+          metadata: {
+            ...parsedData.metadata,
+            book_component_id: parsedData.id,
+            date_created: await parsedData.metadata.date_created,
+            date_updated: await parsedData.metadata.date_updated,
+            fileId: metadata.fileId,
+            filename: name,
+            section_titles: (
+              (parsedData.body || parsedData.namedBookPartBody || {}).section ||
+              []
+            ).map(sec => sec.title),
           },
-        )
+          status: val.hasErrors() ? 'error' : 'converting',
+          title: parsedData.metadata.title,
+        })
 
         // if (!val.hasErrors()) {
         const previewCreate = new PreviewCreate(createdBookComponent)
         await previewCreate.start()
         // }
-
-        return createdBookComponent
       }
+      bookComponents.push({
+        bookComponent: parsedData ? createdBookComponent : null,
+        jobId: val.data.job_id,
+      })
 
-      return false
+      if (createdBookComponent) {
+        pubsub.publish(
+          `${CONVERSION_COMPLETED}.${bookId}`,
+          createdBookComponent.model,
+        )
+      }
     }
+    return bookComponents
   }
 
-  async transformFiles(jobId) {
+  async transformFiles(bookComponentId, id) {
     const {
       model: { metadata },
-    } = await BookComponentService.getBookComponent({
-      job_id: jobId,
-    })
+    } = await BookComponentService.getBookComponent({ id: bookComponentId })
 
     return [
       {
@@ -78,14 +100,14 @@ class BookComponentConversion extends InputMessage {
       {
         bookComponentId: null,
         category: 'converted',
-        fileId: this.files[jobId].convertedFile.id,
+        fileId: this.files[id].convertedFile.id,
       },
-      ...this.files[jobId].supportFiles.map(support => ({
+      ...this.files[id].supportFiles.map(support => ({
         bookComponentId: null,
         category: support.category,
         fileId: support.id,
       })),
-      ...this.files[jobId].imageFiles.map(image => ({
+      ...this.files[id].imageFiles.map(image => ({
         bookComponentId: null,
         category: image.category,
         fileId: image.id,

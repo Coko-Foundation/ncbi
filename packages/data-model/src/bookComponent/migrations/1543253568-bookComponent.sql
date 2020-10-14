@@ -12,7 +12,6 @@ create table book_component (
   owner_id uuid not null references users,
 
   -- own
-  job_id text default null,
   book_components jsonb not null,
   abstract text,
   status text,
