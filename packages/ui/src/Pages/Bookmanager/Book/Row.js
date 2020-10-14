@@ -327,7 +327,6 @@ const cardTarget = {
         CASE = 'moveCard'
       }
       const { dragComponent } = props.props
-      console.log('----', CASE)
       const sourceChanged = dragComponent({
         operation: CASE,
         monitor,
@@ -338,7 +337,7 @@ const cardTarget = {
       })
       console.log('returned', CASE, sourceChanged)
       monitor.getItem().row.partId = sourceChanged.row.parentid
-      monitor.getItem().index = sourceChanged.row.index || 0
+      monitor.getItem().index = sourceChanged.index
       // Note: we're mutating the monitor item here!
       // Generally it's better to avoid mutations,
       // but it's good here for the sake of performance
