@@ -13,6 +13,10 @@ class NcbiNotificationMessage extends BaseModel {
   static get schema() {
     return {
       properties: {
+        bookComponentId: {
+          minLength: 1,
+          type: 'string',
+        },
         data: {
           default: {
             converted_files: null,

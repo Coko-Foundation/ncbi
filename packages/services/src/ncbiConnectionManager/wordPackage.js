@@ -8,8 +8,8 @@ const FtpAdapter = require('./ftpAdapter')
 const config = require('config')
 const moment = require('moment')
 const Zip = require('adm-zip')
-// const fs = require('fs')
 const crypto = require('crypto')
+
 const {
   model: NcbiNotificationMessage,
 } = require('ncbi-data-model/src/ncbiNotificationMessage')
@@ -29,7 +29,8 @@ class WordPackage {
     this.citation_type = options.citation_type || 0
     this.user_name = USER
     this.recipients = { failure: [USER_EMAIL], success: [USER_EMAIL] }
-    this.domain = options.domain || 'assaygui'
+    this.domain = options.domain || 'cokotestword3'
+    this.bookComponentId = null
   }
 
   zipFile() {
@@ -70,7 +71,7 @@ class WordPackage {
     return { metadataFile, name, zippedFile }
   }
 
-  static async *sendforConversion(files, cb) {
+  static async *sendforConversion(files) {
     // Create FTP Adapter to sent Files
     const ftpAdapter = new FtpAdapter(config)
     this.service = new NcbiService(ftpAdapter)
@@ -106,14 +107,16 @@ class WordPackage {
         const uploaded = await this.service.send(val[1].data, val[1].name)
 
         if (uploaded) {
-          await NcbiNotificationMessage.query()
-            .patch({ uploaded: true })
-            .findOne({
-              id: savedJobQueue.id,
-            })
-
           yield val[2].wordPackage
         }
+        await NcbiNotificationMessage.query()
+          .patch({
+            bookComponentId: val[2].wordPackage.bookComponentId,
+            uploaded: true,
+          })
+          .findOne({
+            id: savedJobQueue.id,
+          })
       } catch (e) {
         yield { error: `There was an error sending files to ncbi : ${e}` }
       }

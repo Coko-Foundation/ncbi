@@ -65,7 +65,7 @@ class BookComponentService {
           title: data.title,
           versionName,
         },
-        pick(this.model, ['ownerId', 'jobId', 'bookId']),
+        pick(this.model, ['ownerId', 'bookId']),
       ),
     )
     const bookComponentVersions = await bookComponentVersion.save()
@@ -207,7 +207,7 @@ class BookComponentService {
   static async CreateNewVersion(data) {
     const bookComponent = await BookComponent.query()
       .patch({ status: 'converting' })
-      .findOne({ jobId: data.job_id })
+      .findOne({ id: data.id })
       .returning('*')
 
     const componentService = new BookComponentService(bookComponent)
@@ -223,7 +223,7 @@ class BookComponentService {
           status: data.status,
           title: data.title,
         })
-        .findOne({ jobId: data.job_id })
+        .findOne({ id: data.id })
         .returning('*'),
     )
   }
