@@ -1,12 +1,8 @@
+/* eslint-disable no-unused-expressions */
 /* eslint-disable no-unused-vars */
 /* eslint-disable consistent-return */
 /* eslint-disable react/jsx-sort-props */
-/* eslint-disable no-unused-expressions */
 /* eslint-disable sort-keys */
-/* eslint-disable camelcase */
-/* eslint-disable no-param-reassign */
-/* eslint-disable no-plusplus */
-/* eslint-disable no-shadow */
 /* eslint-disable react/prop-types */
 import React, { useEffect, useState } from 'react'
 import styled from 'styled-components'
@@ -40,8 +36,6 @@ import {
   MoveBookComponents,
 } from './Book/Modals'
 import {
-  arrayMove,
-  unflatten,
   sortedBookComponents,
   pushCardFn,
   dragComponentFn,
