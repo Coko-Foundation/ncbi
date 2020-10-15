@@ -91,11 +91,11 @@ const OrganisationsPage = props => {
           variables={{
             input: {
               skip: 0,
-              sort: { direction: 'asc', field: ['title'] },
+              sort: { direction: 'asc', field: ['name'] },
               take: 10,
               search: {
                 criteria: [
-                  { field: 'title', operator: { fullSearch: searchValue } },
+                  { field: 'name', operator: { fullSearch: searchValue } },
                 ],
               },
             },

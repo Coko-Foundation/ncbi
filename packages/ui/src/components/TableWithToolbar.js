@@ -27,7 +27,6 @@ export default ({
 }) => {
   const [getData, { data, variables }] = useCustomQuery(query)
 
-  // const [pagination, setPagination] = useState({})
   const [selectedRows, setSelectedRows] = useState(selected || [])
 
   useEffect(() => {
