@@ -1,0 +1,25 @@
+const {
+  model: BookComponentVersion,
+} = require('ncbi-data-model/src/bookComponentVersion')
+const { model: Errors } = require('ncbi-data-model/src/error')
+
+const getErrors = async (_, { bookComponentVersionId, showHistory }, ctx) => {
+  let errors = []
+  if (showHistory) {
+    errors = await Errors.query().where({ bookComponentVersionId })
+  } else {
+    const bookComponentVersion = await BookComponentVersion.query().findOne({
+      id: bookComponentVersionId,
+    })
+    errors = await Errors.query().where({
+      bookComponentId: bookComponentVersion.bookComponentVersionId,
+    })
+  }
+  return errors
+}
+
+module.exports = {
+  Query: {
+    getErrors,
+  },
+}

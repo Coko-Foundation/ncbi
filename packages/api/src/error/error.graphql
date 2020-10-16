@@ -1,0 +1,12 @@
+type Error {
+  id: ID!
+  name: String
+  category: String
+  severity: String
+  assignee: String
+  message: String
+}
+
+extend type Query {
+  getErrors(bookComponentVersionId: ID, showHistory: Boolean): [Error]
+}

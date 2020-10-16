@@ -66,10 +66,10 @@ class BookComponentConversion extends InputMessage {
           title: parsedData.metadata.title,
         })
 
-        // if (!val.hasErrors()) {
-        const previewCreate = new PreviewCreate(createdBookComponent)
-        await previewCreate.start()
-        // }
+        if (!val.hasErrors()) {
+          const previewCreate = new PreviewCreate(createdBookComponent)
+          await previewCreate.start()
+        }
       }
       bookComponents.push({
         bookComponent: parsedData ? createdBookComponent : null,

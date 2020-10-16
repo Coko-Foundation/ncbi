@@ -21,7 +21,7 @@ const FTP_WORD_INPUT_PATH = '/ingest/chapter'
 class ChapterPackage {
   constructor(fileModel, options = {}) {
     this.file = fileModel
-
+    console.log(options)
     // Set Options for the Word Conversion
     this.chapter = fileModel[0].chapter
     this.package_id = crypto.randomBytes(3).toString('hex')
@@ -75,7 +75,7 @@ class ChapterPackage {
     return { metadataFile, name, zippedFile }
   }
 
-  static async *sendforConversion(files, cb) {
+  static async *sendforConversion(files, options = {}) {
     // Create FTP Adapter to sent Files
     const ftpAdapter = new FtpAdapter(config)
     this.service = new NcbiService(ftpAdapter)
@@ -84,7 +84,7 @@ class ChapterPackage {
 
     const chapterPackages = await Promise.all(
       files.map(async file => {
-        const chapterPackage = new ChapterPackage(await file)
+        const chapterPackage = new ChapterPackage(await file, options)
         return chapterPackage
       }),
     )

@@ -230,8 +230,12 @@ const uploadConvertFiles = async (_, { files, id: bookId }, context) => {
     ),
   )
 
+  let book = await await Book.query().findOne({ id: bookId })
+
   const bookComponents = []
-  const iteration = await WordPackage.sendforConversion(dbFileModels)
+  const iteration = await WordPackage.sendforConversion(dbFileModels, {
+    domain: book.metadata.book_id,
+  })
   let msg = await iteration.next()
   while (!msg.done) {
     const data = msg.value
@@ -303,8 +307,15 @@ const uploadConvertFiles = async (_, { files, id: bookId }, context) => {
     }),
   )
 
-  const bookService = await BookService.getBook({ id: bookId })
-  return bookService.model
+  book = await book.getDivisions()
+
+  let bookComponentsDiv = flatten(
+    book.divisions.map(division => division.bookComponents),
+  )
+
+  bookComponentsDiv = bookComponentsDiv.slice(0, 50)
+
+  return Object.assign({}, book, { bookComponents: bookComponentsDiv })
 }
 
 const updateBookComponent = async (_, { id, input }, ctx) => {

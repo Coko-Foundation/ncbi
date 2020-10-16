@@ -17,11 +17,11 @@ class PreviewCreate {
       file => file.category === 'converted',
     )
 
-    const bookMeta = new BookMeta(
-      await Book.query().findOne({
-        id: this.bookComponentService.model.bookId,
-      }),
-    )
+    const book = await Book.query().findOne({
+      id: this.bookComponentService.model.bookId,
+    })
+
+    const bookMeta = new BookMeta(book)
 
     const bookMetadata = bookMeta.build()
 
@@ -43,7 +43,9 @@ class PreviewCreate {
         versionName: fileVersion.versionName,
       }))
 
-    const iteration = await ChapterPackage.sendforConversion([packageFiles])
+    const iteration = await ChapterPackage.sendforConversion([packageFiles], {
+      domain: book.metadata.book_id,
+    })
     await iteration.next()
   }
 }

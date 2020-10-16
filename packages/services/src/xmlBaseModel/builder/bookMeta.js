@@ -15,14 +15,35 @@ class BookMeta extends XmlBuilder {
   }
 
   get children() {
-    const contribGroup = new ContribGroup({
-      author: this.data.metadata.author || [],
-      editor: this.data.metadata.editor || [],
-    })
+    let contribGroup = ''
+    let bookTitleGroup = ''
+    let pubDate = ''
+    let publisher = ''
 
-    const bookTitleGroup = new BookTitleGroup(this.data)
-    const pubDate = new PubDate({ date: this.data.metadata.pub_date })
-    const publisher = new Publisher(this.data.metadata)
+    if (
+      this.data.metadata.author &&
+      this.hasAuthors(this.data.metadata.author)
+    ) {
+      contribGroup = new ContribGroup({
+        author: this.data.metadata.author,
+        editor: this.data.metadata.editor,
+      })
+    }
+
+    if (this.data.title) {
+      bookTitleGroup = new BookTitleGroup(this.data)
+    }
+
+    if (this.data.metadata.pub_date !== '') {
+      pubDate = new PubDate({ date: this.data.metadata.pub_date })
+    }
+
+    if (
+      this.data.metadata.pub_loc !== '' ||
+      this.data.metadata.pub_name !== ''
+    ) {
+      publisher = new Publisher(this.data.metadata)
+    }
     return [bookTitleGroup, contribGroup, pubDate, publisher]
   }
 
@@ -30,6 +51,17 @@ class BookMeta extends XmlBuilder {
     return `<book-id book-id-type="pmc-domain-name">${
       this.data.metadata.book_id
     }</book-id>${content.join('')}`
+  }
+
+  hasAuthors(authors) {
+    let exist = false
+    authors.forEach(author => {
+      exist =
+        Object.keys(author).some(prop => author[prop] !== '') && exist === false
+          ? true
+          : exist
+    })
+    return exist
   }
 }
 

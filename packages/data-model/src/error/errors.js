@@ -1,0 +1,89 @@
+const BaseModel = require('@pubsweet/base-model')
+
+class Errors extends BaseModel {
+  constructor(properties) {
+    super(properties)
+    this.type = 'ncbiNotificationMessage'
+  }
+
+  static get tableName() {
+    return 'errors'
+  }
+
+  static get schema() {
+    return {
+      properties: {
+        bookComponentId: {
+          minLength: 1,
+          type: 'string',
+        },
+        data: {
+          default: {
+            converted_files: null,
+            job_id: '',
+            notices: [],
+            status: 0,
+            timestamp: '',
+          },
+          properties: {
+            converted_files: {
+              type: ['string', 'null'],
+            },
+            job_id: {
+              type: ['string', 'null'],
+            },
+            notices: {
+              default: [],
+              items: {
+                properties: {
+                  assignee: {
+                    type: ['string', 'null'],
+                  },
+                  filename: {
+                    type: ['string', 'null'],
+                  },
+                  message: {
+                    type: ['string', 'null'],
+                  },
+                  name: {
+                    type: ['string', 'null'],
+                  },
+                  severity: {
+                    type: ['string', 'null'],
+                  },
+                },
+                type: ['object'],
+              },
+              type: 'array',
+            },
+            status: {
+              type: 'integer',
+            },
+            timestamp: {
+              type: ['string', 'null'],
+            },
+          },
+        },
+        jobId: {
+          minLength: 1,
+          type: 'string',
+        },
+        proccessed: {
+          default: false,
+          type: ['boolean', false],
+        },
+        topic: {
+          minLength: 1,
+          type: 'string',
+        },
+        uploaded: {
+          default: false,
+          type: ['boolean', false],
+        },
+      },
+      type: 'object',
+    }
+  }
+}
+
+module.exports = Errors

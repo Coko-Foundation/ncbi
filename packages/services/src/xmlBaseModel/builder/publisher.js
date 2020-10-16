@@ -11,9 +11,15 @@ class Publisher extends XmlBuilder {
   }
 
   content() {
-    return `
-    <publisher-name>${this.data.pub_name}</publisher-name>
-    <publisher-loc>${this.data.pub_loc}</publisher-loc>`
+    const name =
+      this.data.pub_name !== ''
+        ? `<publisher-name>${this.data.pub_name}</publisher-name>`
+        : ''
+    const loc =
+      this.data.pub_loc !== ''
+        ? `<publisher-loc>${this.data.pub_loc}</publisher-loc>`
+        : ''
+    return `${name}${loc}`
   }
 }
 
