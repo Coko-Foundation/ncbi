@@ -173,6 +173,15 @@ class BookComponentService {
       { relate: true },
     )
 
+    await Channel.query().upsertGraphAndFetch(
+      {
+        bookComponentVersionId: createdBookComponent.bookComponentVersionId,
+        members: [{ user: { id: data.ownerId } }],
+        topic: 'error-channel',
+      },
+      { relate: true },
+    )
+
     return bookComponentService
   }
 

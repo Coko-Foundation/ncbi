@@ -730,6 +730,22 @@ const MESSAGES_SUBSCRIPTION = gql`
   }
 `
 
+const GET_BOOK_COMPONENT_ERRORS = gql`
+  query getErrors($bookComponentVersionId: ID, $showHistory: Boolean) {
+    getErrors(
+      bookComponentVersionId: $bookComponentVersionId
+      showHistory: $showHistory
+    ) {
+      id
+      name
+      category
+      severity
+      assignee
+      message
+    }
+  }
+`
+
 const CONVERT_SUBSCRIPTION = gql`
   subscription conversionCompleted($bookId: ID) {
     conversionCompleted(bookId: $bookId) {
@@ -744,6 +760,7 @@ export default {
   UPDATE_BOOK_COMPONENTS,
   UPDATE_FILE_VERSION,
   UPDATE_BOOK_COMPONENT_ORDER,
+  GET_BOOK_COMPONENT_ERRORS,
   GET_BOOK_USERS,
   GET_BOOKS,
   GET_BOOK_DIVISIONS,
