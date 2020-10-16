@@ -5,6 +5,7 @@ packages/client/logs
 packages/client/*.env
 packages/client/tmp
 packages/client/app.pid
+packages/client/tmp
 .env
 .devcontainer
 .vscode
