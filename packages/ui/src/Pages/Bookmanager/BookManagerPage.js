@@ -173,7 +173,6 @@ const BookManagerPage = ({
 
       setSelectedRows([...updatedSelection])
       const bcFullList = bcListFlat(data)
-
       setTreeList(bcFullList)
     }
   }, [JSON.stringify(data)])
@@ -184,11 +183,10 @@ const BookManagerPage = ({
       document: query.CONVERT_SUBSCRIPTION,
       updateQuery: (prev, { subscriptionData }) => {
         if (!subscriptionData.data) return prev
-        console.log(subscriptionData)
       },
       variables: { bookId },
     })
-  }, [])
+  })
 
   if (loading) return null
   return (
