@@ -8,6 +8,7 @@
 /* eslint-disable react/prop-types */
 import React, { useContext } from 'react'
 import { Button, Icon } from '@pubsweet/ui'
+import { useQuery } from '@apollo/react-hooks'
 import DatePicker from 'react-datepicker'
 import 'react-datepicker/dist/react-datepicker.css'
 import { th } from '@pubsweet/ui-toolkit'
@@ -51,13 +52,12 @@ const getSeverityIcon = errorType => {
   switch (errorType) {
     case 'Error':
       return <ErrorIcon background="red" />
-      break
     case 'Warning':
       return <WarningIcon />
-      break
     case 'Query':
       return <QueryIcon />
     default:
+      return ''
     // code block
   }
 }
@@ -65,6 +65,13 @@ const getSeverityIcon = errorType => {
 const Errors = ({ values }) => {
   location.hash = 'errors'
   const { s } = useContext(ConstantsContext)
+  const { data } = useQuery(query.GET_BOOK_COMPONENT_ERRORS, {
+    variables: {
+      bookComponentVersionId: values.fileVersions[0].id,
+      showHistory: false,
+    },
+  })
+
   const columns = [
     {
       dataKey: 'name',
@@ -147,14 +154,13 @@ const Errors = ({ values }) => {
           noDataMessage="No errors available"
         />
         <ShowMore>
-          <Button size="small" outline primary>
+          <Button outline primary size="small">
             show more
           </Button>
         </ShowMore>
       </Wraper>
 
       <ActionBar
-        pushRightAfter={1}
         items={[
           <Button
             data-test-id="save-book-component-metadata"
@@ -166,6 +172,7 @@ const Errors = ({ values }) => {
           </Button>,
         ]}
         position="fixed"
+        pushRightAfter={1}
       />
     </>
   )

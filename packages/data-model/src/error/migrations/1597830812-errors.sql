@@ -12,5 +12,5 @@ create table errors (
   assignee text,
   message text,
   book_component_id uuid REFERENCES book_component(id) INITIALLY DEFERRED, 
-  book_component_version_id uuid REFERENCES book_component_version(id) INITIALLY DEFERRED, 
+  book_component_version_id uuid REFERENCES book_component_version(id) INITIALLY DEFERRED
 );

@@ -3,6 +3,8 @@
 /* eslint-disable no-console */
 /* eslint-disable no-await-in-loop */
 /* eslint-disable no-restricted-syntax */
+const { model: Errors } = require('ncbi-data-model/src/error')
+
 const InputMessage = require('../ncbiConnectionManager/inputMessage')
 const BookPart = require('../xmlBaseModel/bookPart')
 const BookComponentService = require('./bookComponentService')
@@ -11,6 +13,7 @@ const {
   model: NcbiNotificationMessage,
 } = require('ncbi-data-model/src/ncbiNotificationMessage')
 
+const pick = require('lodash/pick')
 const { pubsubManager } = require('pubsweet-server')
 
 const { getPubsub } = pubsubManager
@@ -70,6 +73,8 @@ class BookComponentConversion extends InputMessage {
           const previewCreate = new PreviewCreate(createdBookComponent)
           await previewCreate.start()
         }
+
+        this.logErrors(val.data.notices, createdBookComponent)
       }
       bookComponents.push({
         bookComponent: parsedData ? createdBookComponent : null,
@@ -84,6 +89,32 @@ class BookComponentConversion extends InputMessage {
       }
     }
     return bookComponents
+  }
+
+  // eslint-disable-next-line class-methods-use-this
+  async logErrors(notices, bookComponentService) {
+    if (bookComponentService) {
+      const fileVersions = await bookComponentService.latestBookComponentVersion(
+        {},
+      )
+      await Errors.query().insert(
+        notices.map(notice =>
+          Object.assign(
+            pick(notice, [
+              'assignee',
+              'category',
+              'name',
+              'severity',
+              'message',
+            ]),
+            {
+              bookComponentId: bookComponentService.model.id,
+              bookComponentVersionId: fileVersions.id,
+            },
+          ),
+        ),
+      )
+    }
   }
 
   async transformFiles(bookComponentId, id) {

@@ -13,72 +13,28 @@ class Errors extends BaseModel {
   static get schema() {
     return {
       properties: {
+        assignee: {
+          type: ['string', 'null'],
+        },
         bookComponentId: {
-          minLength: 1,
-          type: 'string',
+          format: 'uuid',
+          type: ['string'],
         },
-        data: {
-          default: {
-            converted_files: null,
-            job_id: '',
-            notices: [],
-            status: 0,
-            timestamp: '',
-          },
-          properties: {
-            converted_files: {
-              type: ['string', 'null'],
-            },
-            job_id: {
-              type: ['string', 'null'],
-            },
-            notices: {
-              default: [],
-              items: {
-                properties: {
-                  assignee: {
-                    type: ['string', 'null'],
-                  },
-                  filename: {
-                    type: ['string', 'null'],
-                  },
-                  message: {
-                    type: ['string', 'null'],
-                  },
-                  name: {
-                    type: ['string', 'null'],
-                  },
-                  severity: {
-                    type: ['string', 'null'],
-                  },
-                },
-                type: ['object'],
-              },
-              type: 'array',
-            },
-            status: {
-              type: 'integer',
-            },
-            timestamp: {
-              type: ['string', 'null'],
-            },
-          },
+        bookComponentVersionId: {
+          format: 'uuid',
+          type: ['string'],
         },
-        jobId: {
-          minLength: 1,
-          type: 'string',
+        category: {
+          type: ['string', 'null'],
         },
-        proccessed: {
-          default: false,
-          type: ['boolean', false],
+        message: {
+          type: ['string', 'null'],
         },
-        topic: {
-          minLength: 1,
-          type: 'string',
+        name: {
+          type: ['string', 'null'],
         },
-        uploaded: {
-          default: false,
-          type: ['boolean', false],
+        severity: {
+          type: ['string', 'null'],
         },
       },
       type: 'object',
