@@ -71,7 +71,7 @@ class WordPackage {
     return { metadataFile, name, zippedFile }
   }
 
-  static async *sendforConversion(files) {
+  static async *sendforConversion(files, options = {}) {
     // Create FTP Adapter to sent Files
     const ftpAdapter = new FtpAdapter(config)
     this.service = new NcbiService(ftpAdapter)
@@ -80,7 +80,7 @@ class WordPackage {
 
     const wordPackages = await Promise.all(
       files.map(async file => {
-        const wordPackage = new WordPackage(await file)
+        const wordPackage = new WordPackage(await file, options)
         return wordPackage
       }),
     )
