@@ -62,6 +62,7 @@ type MetadataBookComponent {
   filename: String
   fileId: ID
   section_titles: [String]
+  url: String
 }
 
 input UpdateBookComponentInput {

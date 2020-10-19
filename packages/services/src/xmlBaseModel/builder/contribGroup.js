@@ -27,7 +27,7 @@ class ContribGroup extends XmlBuilder {
     }
 
     if (this.data.editor) {
-      editors = this.data.author.map(
+      editors = this.data.editor.map(
         editor =>
           new Contrib(
             {
