@@ -49,7 +49,7 @@ class NcbiParse {
         topic: this.topic,
       })
       .findOne({
-        jobId: this.data.job_id,
+        jobId: this.data.job_id || this.data.package_id,
         uploaded: true,
       })
   }

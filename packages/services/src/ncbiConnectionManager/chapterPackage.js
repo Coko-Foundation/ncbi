@@ -21,7 +21,6 @@ const FTP_WORD_INPUT_PATH = '/ingest/chapter'
 class ChapterPackage {
   constructor(fileModel, options = {}) {
     this.file = fileModel
-    console.log(options)
     // Set Options for the Word Conversion
     this.chapter = fileModel[0].chapter
     this.package_id = crypto.randomBytes(3).toString('hex')
@@ -111,17 +110,16 @@ class ChapterPackage {
         const uploaded = await this.service.send(val[1].data, val[1].name)
 
         if (uploaded) {
-          await NcbiNotificationMessage.query()
-            .patch({
-              bookComponentId: val[2].chapterPackage.bookComponentId,
-              uploaded: true,
-            })
-            .findOne({
-              id: savedJobQueue.id,
-            })
-
           yield val[2].chapterPackage
         }
+        await NcbiNotificationMessage.query()
+          .patch({
+            bookComponentId: val[2].chapterPackage.bookComponentId,
+            uploaded: true,
+          })
+          .findOne({
+            id: savedJobQueue.id,
+          })
       } catch (e) {
         yield { error: `There was an error sending files to ncbi : ${e}` }
       }
