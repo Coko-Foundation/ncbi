@@ -14,6 +14,7 @@ const {
   BookService,
   WordPackage,
   BookComponentService,
+  BookComponentOrder,
   FileService,
   DivisionService,
 } = require('ncbi-data-services')
@@ -335,7 +336,8 @@ const updateBookComponent = async (_, { id, input }, ctx) => {
     label: 'body',
   })
 
-  await divisionService.orderDivisionBy()
+  const orderService = new BookComponentOrder(divisionService)
+  await orderService.orderBy()
 
   ctx.connectors.Events.model.notify('BookComponentUpdated', {
     data: bookComponent,
