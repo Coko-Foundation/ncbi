@@ -1,3 +1,4 @@
+/* eslint-disable no-await-in-loop */
 const Book = require('ncbi-data-model/src/book/book')
 const ChapterPackage = require('../ncbiConnectionManager/chapterPackage')
 const BookMeta = require('../xmlBaseModel/builder/bookMeta')
@@ -46,7 +47,12 @@ class PreviewCreate {
     const iteration = await ChapterPackage.sendforConversion([packageFiles], {
       domain: book.metadata.book_id,
     })
-    await iteration.next()
+    let msg = await iteration.next()
+    while (!msg.done) {
+      const data = msg.value
+      data.bookComponentId = this.bookComponentService.model.id
+      msg = await iteration.next()
+    }
   }
 }
 
