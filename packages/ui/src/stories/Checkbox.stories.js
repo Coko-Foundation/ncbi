@@ -1,11 +1,15 @@
 import React from 'react'
 import { withKnobs, boolean } from '@storybook/addon-knobs'
-import { Checkbox } from '@pubsweet/ui'
+import { Checkbox as DefaultCheckbox } from '@pubsweet/ui'
+import { Checkbox } from '../components'
 
 export const Checked = () => (
-  <Checkbox checked={boolean('checked', false)} label="Label" />
+  <Checkbox disabled={boolean('Disabled', false)} label="Label" />
 )
 
+export const CheckboxDefault = () => (
+  <DefaultCheckbox checked={boolean('checked', false)} label="Label" />
+)
 export default {
   component: Checkbox,
   decorators: [withKnobs],
