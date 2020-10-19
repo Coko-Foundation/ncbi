@@ -20,9 +20,11 @@ import {
   WarningIcon,
   QueryIcon,
   ErrorIcon,
+  Status,
 } from '../../../components'
 import ConstantsContext from '../../../../../client/app/constantsContext'
 import { TableLocalData } from './../../../components/Datatable'
+import { ErrorsHelp } from './'
 
 const Wraper = styled.div`
   display: flex;
@@ -48,26 +50,12 @@ const ShowMore = styled.div`
   }
 `
 
-const getSeverityIcon = errorType => {
-  switch (errorType) {
-    case 'Error':
-      return <ErrorIcon background="red" />
-    case 'Warning':
-      return <WarningIcon />
-    case 'Query':
-      return <QueryIcon />
-    default:
-      return ''
-    // code block
-  }
-}
-
-const Errors = ({ values }) => {
+const Errors = ({ book, values }) => {
   location.hash = 'errors'
   const { s } = useContext(ConstantsContext)
   const { data } = useQuery(query.GET_BOOK_COMPONENT_ERRORS, {
     variables: {
-      bookComponentVersionId: values.fileVersions[0].id,
+      bookComponentVersionId: values?.fileVersions[0]?.id,
       showHistory: false,
     },
   })
@@ -86,11 +74,8 @@ const Errors = ({ values }) => {
       width: 550,
     },
     {
-      cellRenderer: () => ({ cellData, rowData }) => (
-        <span>
-          {getSeverityIcon(cellData)}
-          {cellData}
-        </span>
+      cellRenderer: () => ({ cellData }) => (
+        <Status status={cellData.toLowerCase()} />
       ),
       dataKey: 'severity',
       disableSort: true,
@@ -162,17 +147,15 @@ const Errors = ({ values }) => {
 
       <ActionBar
         items={[
-          <Button
-            data-test-id="save-book-component-metadata"
+          <ErrorsHelp
+            book={book}
+            bookComponent={values}
+            data-test-id="book-component-feedback"
             primary
-            size="small"
-            type="submit"
-          >
-            {s('form.showHelp')}
-          </Button>,
+          />,
         ]}
         position="fixed"
-        pushRightAfter={1}
+        pushRightAfter={-1}
       />
     </>
   )

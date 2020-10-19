@@ -60,7 +60,7 @@ const BookComponentTabs = ({ book, bookComponent }) => {
       key: '#errors',
       content: (
         <TabContainer>
-          <Errors values={bookComponent} />
+          <Errors book={book} values={bookComponent} />
         </TabContainer>
       ),
     },
