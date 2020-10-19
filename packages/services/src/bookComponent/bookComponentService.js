@@ -129,6 +129,12 @@ class BookComponentService {
     return bookService
   }
 
+  static async getParts(data) {
+    const bookComponents = await BookComponent.query().where(data)
+
+    return bookComponents.map(bc => new BookComponentService(bc))
+  }
+
   static async getBookComponentByFilename(data, file) {
     const bookComponents = await BookComponent.query().where(data)
 

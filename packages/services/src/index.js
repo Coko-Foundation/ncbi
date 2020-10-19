@@ -5,6 +5,7 @@ const TeamUserService = require('./team/teamUserService')
 const TeamMemberService = require('./team/teamMemberService')
 const BookCreateService = require('./book/bookCreateService')
 const BookService = require('./book/bookService')
+const BookComponentOrder = require('./bookComponent/bookComponentOrder')
 const DivisionService = require('./division/divisionService')
 const SearchService = require('./search/searchService')
 const StreamService = require('./stream/streamService')
@@ -24,6 +25,7 @@ module.exports = {
   BookComponentService,
   BookComponentStatus,
   BookCreateService,
+  BookComponentOrder,
   BookPart,
   BookService,
   DivisionService,
