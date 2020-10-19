@@ -152,7 +152,6 @@ const edits = {
   colorGrey: '#aeb0B5;',
   colorGreyLight: '#aeb0b5;',
   colorRedPrimary: '#E31C3D;',
-  colorGrey: '#aeb0b5;',
   cssOverrides: {
     ui: {
       Accordion,

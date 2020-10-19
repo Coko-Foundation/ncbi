@@ -6,7 +6,7 @@
 /* eslint-disable jsx-a11y/label-has-for */
 /* eslint-disable no-unused-expressions */
 /* eslint-disable react/prop-types */
-import React, { useContext } from 'react'
+import React, { useContext, useState } from 'react'
 import { Button, Icon } from '@pubsweet/ui'
 import { useQuery } from '@apollo/react-hooks'
 import DatePicker from 'react-datepicker'
@@ -31,6 +31,7 @@ const Wraper = styled.div`
   flex-direction: column;
   padding: ${th('gridUnit')};
   width: 100%;
+  margin-bottom: 100px;
 `
 const TextWrapper = styled.div`
   background: #eee;
@@ -52,14 +53,14 @@ const ShowMore = styled.div`
 
 const Errors = ({ book, values }) => {
   location.hash = 'errors'
+  const [showHistory, setShowHistory] = useState(false)
   const { s } = useContext(ConstantsContext)
   const { data } = useQuery(query.GET_BOOK_COMPONENT_ERRORS, {
     variables: {
       bookComponentVersionId: values?.fileVersions[0]?.id,
-      showHistory: false,
+      showHistory,
     },
   })
-
   const columns = [
     {
       dataKey: 'name',
@@ -85,41 +86,21 @@ const Errors = ({ book, values }) => {
 
     {
       dataKey: 'assignee',
+      cellRenderer: () => ({ cellData }) =>
+        cellData.charAt(0).toUpperCase() + cellData.slice(1),
       disableSort: true,
       label: 'Assignee',
       width: 450,
     },
     {
-      cellRenderer: () => ({ cellData, rowData }) => <span>{cellData}</span>,
+      cellRenderer: () => ({ cellData }) => <span>{cellData}</span>,
       dynamicHeight: true,
       dataKey: 'message',
       disableSort: true,
       label: 'Message ',
     },
   ]
-  const dummyData = [
-    {
-      name: 'Task monitor',
-      category: 'Task monitor',
-      severity: 'Error',
-      assignee: 'Bookshelf',
-      message:
-        'Mismatched end tag: expected </td>, got </list-item> in unnamed entity at line 79 char 155 of file:///Users/msword/AppData/Local/Temp/EXTYLES/TMP/RXPin.xml',
-    },
-    {
-      name: 'Antivirus',
-      category: 'Antivirus',
-      severity: 'Warning',
-      assignee: 'Bookshelf',
-      message: 'Mismatched end tag: expected </td>, got </list-item> in un',
-    },
-    {
-      name: 'Cross Reference',
-      category: 'Cross Reference',
-      severity: 'Query',
-      assignee: 'Submitter',
-    },
-  ]
+
   return (
     <>
       <Wraper>
@@ -129,18 +110,29 @@ const Errors = ({ book, values }) => {
           errors or select ‘Show help’ below.
         </TextWrapper>
         <div>
-          <strong>Errors in filename.docx (V1) on 2020-07-27 09:30:19</strong>
+          <strong>
+            {`Errors in  ${values.fileVersions[0].sourceFile.name}(V${
+              values.fileVersions.length
+            }) on ${moment(values.updated).format('YYYY-MM-DD hh:mm:ss')}`}
+          </strong>
         </div>
         <TableLocalData
           columns={columns}
-          dataTable={dummyData || []}
+          dataTable={data?.getErrors || []}
           headerHeight="50"
           key="book-component-errors"
           noDataMessage="No errors available"
         />
         <ShowMore>
-          <Button outline primary size="small">
-            show more
+          <Button
+            onClick={() => {
+              setShowHistory(!showHistory)
+            }}
+            outline
+            primary
+            size="small"
+          >
+            {`show ${showHistory ? 'less' : 'more'}`}
           </Button>
         </ShowMore>
       </Wraper>

@@ -90,7 +90,9 @@ const getAllRoles = (book, bookComponent) => {
 export default ({ book, bookComponent, setBookComponentStatus, ...props }) => {
   if (!(book && bookComponent)) return null
 
-  const CHANNEL_ID = bookComponent && bookComponent?.channels[0]?.id
+  const CHANNEL_ID =
+    bookComponent &&
+    bookComponent?.channels.find(x => x.topic === 'error-channel').id
   const { currentUser } = useContext(CurrentUserContext)
 
   const usersList = getAllUsers(book, bookComponent) || []
@@ -102,16 +104,14 @@ export default ({ book, bookComponent, setBookComponentStatus, ...props }) => {
       channelId={CHANNEL_ID}
       commentsList={query.FEEDBACK_PANEL_MESSAGES}
       commentSubscription={query.MESSAGES_SUBSCRIPTION}
+      hideFiles
       newComment={query.NEW_MESSAGE}
       refetchQueries={[query.GET_BOOK_COMPONENT]}
       reviewStatus={{
         status: bookComponent.status,
         reviewsResponse: bookComponent.reviewsResponse || [],
       }}
-      showChatOptions={
-        book?.settings?.requireApprovalPreview &&
-        bookComponent.status !== 'published'
-      }
+      showChatOptions={false}
       title="Help"
       users={userObj}
     />
