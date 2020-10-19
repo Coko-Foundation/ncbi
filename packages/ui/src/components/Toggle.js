@@ -1,3 +1,4 @@
+/* eslint-disable no-nested-ternary */
 /* eslint-disable sort-keys */
 /* eslint-disable react/prop-types */
 import React, { useState, useEffect } from 'react'
@@ -12,13 +13,17 @@ const Root = styled.div`
   ${override('ui.Toggle')};
 `
 
+const StyledIcon = styled(Icon)`
+  padding: 2px;
+`
+
 const ToggleUI = styled.div`
   color: #171717;
   width: 37.71px;
   height: 6.08px;
   border-radius: 10px;
-  background: #e4e4e4;
-  border: 1px solid #e4e4e4;
+  background: ${props => (props.disabled ? '#E0E0E0' : '#bdbdbd')};
+  border: 1px solid ${props => (props.disabled ? '#E0E0E0' : '#bdbdbd')};
   position: relative;
   cursor: ${props => (props.disabled ? 'not-allowed' : 'pointer')};
   margin: 10px;
@@ -26,11 +31,16 @@ const ToggleUI = styled.div`
 
 const ToggleButton = styled.div`
   position: absolute;
-  top: -7px;
+  top: -9px;
   right: ${props => (props.checked ? '-2px' : '50% ')};
-  width: 21px;
-  height: 21px;
-  background: ${props => (props.checked ? '#66CC99' : '#D5D5D5')};
+  width: 24px;
+  height: 24px;
+  background: ${props =>
+    props.disabled
+      ? '#F2F2F2'
+      : props.checked
+      ? th('colorPrimary')
+      : '#E0E0E0'};
   border-radius: 50%;
   transition: right 0.3s;
 `
@@ -103,7 +113,21 @@ const Toggle = ({
           }
         }}
       >
-        <ToggleButton checked={ischecked} />
+        <ToggleButton checked={ischecked} disabled={disabled}>
+          {!disabled ? (
+            ischecked ? (
+              <StyledIcon size="5/2" color="#fff">
+                check
+              </StyledIcon>
+            ) : (
+              <StyledIcon size="5/2" color={th('colorPrimary')}>
+                x
+              </StyledIcon>
+            )
+          ) : (
+            ''
+          )}
+        </ToggleButton>
       </ToggleUI>
       {lock}
       {labelChecked && ischecked ? (

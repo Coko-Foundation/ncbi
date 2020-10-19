@@ -1,50 +1,78 @@
 import React from 'react'
-import { withKnobs, text, boolean } from '@storybook/addon-knobs'
+import { withKnobs, text, boolean, radios } from '@storybook/addon-knobs'
 import { Button, IconButton } from '../components'
 
-export const Primary = () => <Button primary>Hello th sdfgzsdfgdgsfis</Button>
+export const Primary = () => (
+  <IconButton disabled={boolean('Disabled', false)} primary>
+    {text('Label', 'Publish')}
+  </IconButton>
+)
 
-export const PrimaryDisabled = () => (
-  <Button disabled={boolean('Disabled', true)} primary>
-    {text('Label', 'Hello disabled')}
-  </Button>
+export const Secondary = () => (
+  <IconButton disabled={boolean('Disabled', false)} secondary>
+    {text('Label', 'Ready to publish')}
+  </IconButton>
 )
 export const PrimaryWithIcon = () => (
-  <Button icon="plus-circle" primary>
-    Add
-  </Button>
+  <IconButton
+    disabled={boolean('Disabled', false)}
+    icon={text('Icon', 'plus-circle')}
+    iconPosition={radios('Icon position', ['start', 'end'])}
+    primary
+  >
+    {text('Label', 'Add')}
+  </IconButton>
 )
 
-export const DefaultButton = () => <IconButton>Hide archived</IconButton>
-export const DefaultPrimaryButton = () => (
-  <IconButton primary>Primary default</IconButton>
-)
-export const DefaultSecondaryButton = () => (
-  <IconButton secondary>Secondary default</IconButton>
-)
-export const StartIconButton = () => (
-  <IconButton icon="archive">Archive</IconButton>
-)
-
-export const IconOnlyButton = () => <IconButton icon="archive" />
-export const IconOnlyButtonDanger = () => <IconButton danger icon="trash" />
-
-export const Secondary = () => <Button>Hello</Button>
-export const SecondaryDisabled = () => <Button disabled>Hello</Button>
-export const SecondaryWithIcon = () => (
-  <Button icon="arrow_right" secondary>
-    Hello
-  </Button>
+export const Danger = () => (
+  <IconButton
+    danger
+    disabled={boolean('Disabled', false)}
+    icon={text('Icon', 'x')}
+    iconPosition={radios('Icon position', ['start', 'end'])}
+  >
+    {text('Label', 'Reject user')}
+  </IconButton>
 )
 
-// When we pass only an icon parameter we get a round button
-export const IconOnlyButtonPrimary = () => <Button icon="plus" primary />
-export const IconOnlyButtonSecondary = () => <Button icon="plus" secondary />
+export const OutlinedPrimary = () => (
+  <IconButton disabled={boolean('Disabled', false)} outlined>
+    {text('Label', 'Collapse all')}
+  </IconButton>
+)
+export const OutlinedWithIcon = () => (
+  <IconButton
+    disabled={boolean('Disabled', false)}
+    icon={text('Icon', 'download')}
+    iconPosition={radios('Icon position', ['start', 'end'])}
+    outlined
+  >
+    {text('Label', 'Download')}
+  </IconButton>
+)
+export const IconOnlyButton = () => (
+  <IconButton
+    disabled={boolean('Disabled', false)}
+    icon={text('Icon', 'download')}
+    iconPosition={radios('Icon position', ['start', 'end'])}
+    outlined
+  />
+)
+export const FilterButton = () => (
+  <IconButton
+    disabled={boolean('Disabled', false)}
+    icon={text('Icon', 'filter')}
+    outlined={boolean('Outlined', true)}
+  />
+)
 
-export const IconAtTheEnd = () => (
-  <Button icon="plus" iconPosition="end" primary>
-    Add
-  </Button>
+export const IconOnlyButtonDanger = () => (
+  <IconButton
+    danger
+    disabled={boolean('Disabled', false)}
+    icon="trash"
+    outlined
+  />
 )
 
 export default { component: Button, decorators: [withKnobs], title: 'Button' }
