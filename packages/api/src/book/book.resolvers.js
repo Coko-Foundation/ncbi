@@ -10,6 +10,8 @@ const {
   SearchService,
   TeamService,
   StreamService,
+  BookComponentOrder,
+  BookComponentService,
 } = require('ncbi-data-services')
 const {
   models: [, { model: TeamMember }],
@@ -113,8 +115,21 @@ const updateBook = async (_, { id, input }, ctx) => {
       label: 'body',
     })
 
-    await divisionService.orderDivisionBy(
-      restUpdate.settings.toc.order_chapters_by,
+    const orderService = new BookComponentOrder(divisionService)
+    await orderService.orderBy(restUpdate.settings.toc.order_chapters_by)
+
+    const bookComponentServices = await BookComponentService.getParts({
+      bookId: id,
+      componentType: 'part',
+    })
+
+    await Promise.all(
+      bookComponentServices.map(async bcService => {
+        const orderService = new BookComponentOrder(bcService)
+        return await orderService.orderBy(
+          restUpdate.settings.toc.order_chapters_by,
+        )
+      }),
     )
   }
 
