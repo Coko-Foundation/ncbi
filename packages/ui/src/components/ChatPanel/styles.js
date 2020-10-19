@@ -204,7 +204,8 @@ export const ButtonsContainer = styled.div`
   display: flex;
   position: absolute;
   right: 4;
-  bottom: ${props => (props.hasFileUploaded ? '30px' : ' 0px')};
+  bottom: ${props =>
+    props.hasFileUploaded && !props.hideFiles ? '30px' : ' 4px'};
   width: 100%;
   justify-content: space-between;
   align-content: flex-end;

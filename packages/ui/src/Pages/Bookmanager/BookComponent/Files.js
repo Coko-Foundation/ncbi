@@ -121,7 +121,6 @@ const Files = ({ values = {} }) => {
               color="#0B65CB"
               disabled={disableUploadButton}
               outline
-              // primary
               size="small"
             >
               Upload file version

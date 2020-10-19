@@ -31,6 +31,7 @@ export default ({
   reviewStatus,
   users,
   title,
+  hideFiles,
 }) => {
   if (users.currentUser)
     users.currentUser.rolesList = users.usersList
@@ -166,6 +167,7 @@ export default ({
                 {finalChatArray.map(item => ChatItem(item, users))}
                 <ChatInput
                   channelId={channelId}
+                  hideFiles={hideFiles}
                   newComment={newComment}
                   refetchQueries={refetchQueries}
                   reviewStatus={reviewStatus}

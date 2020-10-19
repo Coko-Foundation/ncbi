@@ -79,7 +79,7 @@ const Button = css`
   margin: 0 calc(${th('gridUnit')} / 3);
   padding: 0;
   width: ${props => (props.fullWidth ? '100%' : 'auto')};
-  height: ${props => (props.submit ? '40px' : '100%')};
+  height: ${props => (props.submit ? '40px' : '')};
   span {
     text-transform: none !important;
   }

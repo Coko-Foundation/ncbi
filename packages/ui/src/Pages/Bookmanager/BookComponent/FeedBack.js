@@ -90,7 +90,9 @@ const getAllRoles = (book, bookComponent) => {
 export default ({ book, bookComponent, setBookComponentStatus, ...props }) => {
   if (!(book && bookComponent)) return null
 
-  const CHANNEL_ID = bookComponent && bookComponent?.channels[0]?.id
+  const CHANNEL_ID =
+    bookComponent &&
+    bookComponent?.channels.find(x => x.topic === 'feedback-channel').id
   const { currentUser } = useContext(CurrentUserContext)
 
   const usersList = getAllUsers(book, bookComponent) || []

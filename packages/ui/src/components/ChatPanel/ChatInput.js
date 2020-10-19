@@ -47,6 +47,7 @@ export default ({
   showChatOptions,
   reviewStatus,
   users,
+  hideFiles,
   ...props
 }) => {
   const [commentInput, setCommentInput] = useState('')
@@ -277,7 +278,7 @@ export default ({
             trigger="#"
           /> */}
           </MentionsInput>
-          <ButtonsContainer>
+          <ButtonsContainer hideFiles={hideFiles}>
             <span
               disabled={!!fileVersion}
               {...getRootProps({
@@ -287,16 +288,21 @@ export default ({
                 multiple: false,
               })}
             >
+              {' '}
               <input {...getInputProps({ multiple: false })} type="file" />
-              <PapperIcon
-                background="#eee"
-                color="#686868"
-                dataTestId="file-feedback"
-                disabled={!!fileVersion}
-                size="3"
-              >
-                paperclip
-              </PapperIcon>
+              {!hideFiles ? (
+                <PapperIcon
+                  background="#eee"
+                  color="#686868"
+                  dataTestId="file-feedback"
+                  disabled={!!fileVersion}
+                  size="3"
+                >
+                  paperclip
+                </PapperIcon>
+              ) : (
+                <span> </span>
+              )}
             </span>
 
             <File>

@@ -60,7 +60,7 @@ export const WarningIcon = styled.span`
   &::after {
     content: '!';
     position: absolute;
-    left: -2px;
+    left: -4px;
     color: ${props => props.color || 'black'};
     font-weight: bold;
   }
@@ -92,11 +92,12 @@ export const ErrorIcon = styled.div`
   display: inline-block;
   margin-right: 8px;
   &::after {
-    content: '!';
+    content: '! ';
     position: absolute;
     color: ${props => props.color || 'white'};
-    left: 8px;
+    left: 6px;
     top: -2px;
+    font-size: 19px;
   }
 `
 export const ApproveIcon = () => (
