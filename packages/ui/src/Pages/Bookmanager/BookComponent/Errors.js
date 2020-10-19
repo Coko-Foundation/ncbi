@@ -125,6 +125,8 @@ const Errors = ({ book, values }) => {
         />
         <ShowMore>
           <Button
+            background="#ffffff"
+            color={th('colorPrimary')}
             onClick={() => {
               setShowHistory(!showHistory)
             }}
@@ -132,7 +134,7 @@ const Errors = ({ book, values }) => {
             primary
             size="small"
           >
-            {`show ${showHistory ? 'less' : 'more'}`}
+            {`${showHistory ? 'hide history' : ' show history'}`}
           </Button>
         </ShowMore>
       </Wraper>
