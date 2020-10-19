@@ -22,6 +22,7 @@ class NcbiNotificationMessage extends BaseModel {
             converted_files: null,
             job_id: '',
             notices: [],
+            package_id: '',
             status: 0,
             timestamp: '',
           },
@@ -55,6 +56,9 @@ class NcbiNotificationMessage extends BaseModel {
                 type: ['object'],
               },
               type: 'array',
+            },
+            package_id: {
+              type: ['string', 'null'],
             },
             status: {
               type: 'integer',
