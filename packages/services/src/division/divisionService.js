@@ -1,6 +1,6 @@
 /* eslint-disable no-return-await */
 const { model: Division } = require('ncbi-data-model/src/division')
-const { BookComponentOrder } = require('..')
+const BookComponentOrder = require('../bookComponent/bookComponentOrder')
 
 class DivisionService {
   constructor(data) {
