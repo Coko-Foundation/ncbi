@@ -42,6 +42,7 @@ export default ({ selectedRows, setSelectedRows }) => {
         onClick={e => {
           setIsOpen(true)
         }}
+        outlined
       />
 
       {selectedRows.length ? (

@@ -52,14 +52,13 @@ const TextField = css`
     ${props => props.readOnly && readOnly};
     height: calc(${th('gridUnit')} * 4);
     color: ${th('fontColor')};
-    border-width: 1px;
-    border-style: solid !important;
-    border-radius: ${th('borderRadius')};
+    border: 2px solid ${th('colorGreyLight')};
+    border-radius: 2px;
+    border-color: ${props =>
+      props.hasError ? '#e31c3d' : th('colorGreyLight')};
   }
   input :focus {
-    box-shadow: 0 0 1px ${th('colorPrimary')};
-    border: 1px solid ${th('borderColor')};
-    outline: none;
+    box-shadow: 0 0 2px ${th('colorPrimary')};
   }
   > label {
     text-align: start;
@@ -79,8 +78,10 @@ const Button = css`
   margin: 0 calc(${th('gridUnit')} / 3);
   padding: 0;
   width: ${props => (props.fullWidth ? '100%' : 'auto')};
-  height: ${props => (props.submit ? '40px' : '')};
-  span {
+  <<<<<<<headheight: ${props => (props.submit ? '40px' : '')};
+  =======height: ${props => (props.submit ? '40px' : 'auto')};
+
+  >>>>>>>4cd126cefc4de61e30709f128df1ab3aaff7c97e span {
     text-transform: none !important;
   }
   &:hover {
@@ -132,8 +133,11 @@ const edits = {
   buttonBorderColor: '#ffffff',
   colorApprove: '#578000',
   colorPrimary: '#205493',
-  colorGreyLight: '#EEEEEE',
+  colorSecondary: '#5792D8',
+  colorGreyDark: '#BDBDBD',
   borderColor: '#aeb0b5',
+  colorErrorLight: '#B40422',
+
   // colors for statuses
   colorRevise: '#FDB81E',
   colorReview: '#5792D8',
@@ -145,11 +149,12 @@ const edits = {
   colorRedPrimary: '#E31C3D',
   menuItemHeight: '32px',
   navColor: '#eeeeee',
-  fontInterface: 'Source Sans Pro',
+  fontInterface: "'Source Sans Pro'",
   colorPrimaryDark: '#212121',
   colorPrimaryDarker: '#205493;',
-  colorWhite: '#ffffff',
-  colorGrey: '#aeb0B5',
+  colorWhite: '#ffffff;',
+  colorGrey: '#aeb0B5;',
+  colorGreyLight: '#aeb0b5;',
   cssOverrides: {
     ui: {
       Accordion,

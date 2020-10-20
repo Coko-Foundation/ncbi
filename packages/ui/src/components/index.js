@@ -1,5 +1,6 @@
 export { default as Button } from './Button'
 export { default as Notification } from './Notification'
+export { default as Checkbox } from './Checkbox'
 
 export { default as Dropdown } from './Dropdown'
 export { default as UserMenuItem } from './UserMenuItem'
@@ -32,6 +33,9 @@ export { default as IconButton } from './IconButton'
 export { default as ActionButtonUI } from './ActionButtonUI'
 export { default as BookIcon } from './BookIcon'
 export { default as Filter } from './Filter'
+export { default as Tabs } from './Tabs'
+export { default as Tab } from './Tab'
+export { default as Accordion } from './Accordion'
 
 export { default as SecondaryMenu } from './SecondaryMenu'
 

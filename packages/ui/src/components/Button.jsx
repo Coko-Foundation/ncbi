@@ -1,3 +1,4 @@
+/* eslint-disable no-nested-ternary */
 import React from 'react'
 import PropTypes from 'prop-types'
 import styled from 'styled-components'
@@ -32,25 +33,52 @@ const StyledButtonIcon = styled(UIButton)`
   }
 `
 const StyledButton = styled(UIButton)`
+  background: ${props =>
+    props.disabled
+      ? '#BDBDBD'
+      : props.secondary
+      ? th('colorSecondary')
+      : props.danger
+      ? th('colorError')
+      : th('colorPrimary')};
+  border: ${th('borderWidth')} ${th('borderStyle')};
   border-color: ${props =>
-    props.primary ? th('colorSecondary') : th('colorPrimary')};
-  border-style: ${th('borderStyle')};
-  border-width: ${th('borderWidth')};
+    props.disabled
+      ? th('colorGreyDark')
+      : props.secondary
+      ? th('colorSecondary')
+      : props.danger
+      ? th('colorError')
+      : th('colorPrimary')};
+  border-radius: 2px;
+  padding: 0 ${th('gridUnit')};
   font-family: ${th('fontInterface')};
   font-size: ${th('fontSizeBase')};
+  color: ${th('colorWhite')};
   text-transform: none;
-  height: calc(${th('gridUnit')} * 6);
-  line-height: calc(${th('gridUnit')} * 4);
+  text-decoration: none;
+  min-height: calc(${th('gridUnit')} * 4);
+  line-height: 100%;
   min-width: calc(${th('gridUnit')} * 6);
-  /* padding-top: ${props => (props.size === 'small' ? '4px' : '8px')};
-  padding-bottom: ${props => (props.size === 'small' ? '4px' : '8px')}; */
   text-align: center;
   display: flex;
   align-content: center;
+  align-items: center;
 
   &:hover {
+    cursor: ${props => (props.disabled ? 'not-allowed' : 'pointer')};
+    opacity: ${props => (props.disabled ? 1 : 0.9)};
+    background: ${props =>
+      props.disabled
+        ? '#BDBDBD'
+        : props.secondary
+        ? th('colorSecondary')
+        : props.danger
+        ? th('colorError')
+        : th('colorPrimary')} !important;
     border-style: ${th('borderStyle')};
     border-width: ${th('borderWidth')};
+    border-radius: 2px;
   }
 `
 
