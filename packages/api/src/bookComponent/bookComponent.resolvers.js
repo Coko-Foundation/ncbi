@@ -3,6 +3,8 @@
 /* eslint-disable no-param-reassign */
 const uuid = require('uuid')
 const { map, groupBy, flatten, uniq } = require('lodash')
+const FileType = require('file-type')
+const concat = require('concat-stream')
 const {
   getPubsub,
   asyncIterators,
@@ -10,8 +12,6 @@ const {
 
 const {
   StreamService,
-  // NcbiConnectionFactory,
-  BookService,
   WordPackage,
   BookComponentService,
   BookComponentOrder,
@@ -476,6 +476,7 @@ const addBookComponent = async (_, { id: bookId, input }, context) => {
         author: input.metadata.editor,
         title: input.name,
       },
+      ownerId: context.user,
       title: input.name,
     },
     context.user,
