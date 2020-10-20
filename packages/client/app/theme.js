@@ -78,10 +78,8 @@ const Button = css`
   margin: 0 calc(${th('gridUnit')} / 3);
   padding: 0;
   width: ${props => (props.fullWidth ? '100%' : 'auto')};
-  <<<<<<<headheight: ${props => (props.submit ? '40px' : '')};
-  =======height: ${props => (props.submit ? '40px' : 'auto')};
-
-  >>>>>>>4cd126cefc4de61e30709f128df1ab3aaff7c97e span {
+  height: ${props => (props.submit ? '40px' : 'auto')};
+  span {
     text-transform: none !important;
   }
   &:hover {
@@ -154,7 +152,7 @@ const edits = {
   colorPrimaryDarker: '#205493;',
   colorWhite: '#ffffff;',
   colorGrey: '#aeb0B5;',
-  colorGreyLight: '#aeb0b5;',
+  colorGreyLight: '#eeeeee;',
   cssOverrides: {
     ui: {
       Accordion,
