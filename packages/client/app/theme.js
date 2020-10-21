@@ -83,10 +83,10 @@ const Button = css`
     text-transform: none !important;
   }
   &:hover {
-    color: ${props => props.color || '#ffffff'};
+    color: ${props => props.color};
   }
   &:focus {
-    color: ${props => props.color || '#ffffff'};
+    color: ${props => props.color};
   }
   ${cokoTheme.cssOverrides.ui.Button};
 `
