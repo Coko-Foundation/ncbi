@@ -69,7 +69,6 @@ const NavBar = ({ children, className, pushRightAfter, navComponents }) => (
 NavBar.propTypes = {
   children: PropTypes.node,
   navComponents: PropTypes.arrayOf(PropTypes.element),
-  children: PropTypes.element.isRequired,
 }
 
 export default NavBar
