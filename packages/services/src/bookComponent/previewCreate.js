@@ -1,4 +1,5 @@
 /* eslint-disable no-await-in-loop */
+const fs = require('fs')
 const Book = require('ncbi-data-model/src/book/book')
 const ChapterPackage = require('../ncbiConnectionManager/chapterPackage')
 const BookMeta = require('../xmlBaseModel/builder/bookMeta')
@@ -29,6 +30,14 @@ class PreviewCreate {
     const convertedSource = XmlFactory.replaceXmlTags(convertedXml.source, {
       'book-part-wrapper book-meta': bookMetadata,
     })
+
+    fs.writeFile(
+      `tmp/${new Date()}-${convertedXml.name}`,
+      Buffer.from(convertedSource).toString(),
+      err => {
+        if (!err) console.log('Data written')
+      },
+    )
 
     const packageFiles = fileVersion.files
       .filter(

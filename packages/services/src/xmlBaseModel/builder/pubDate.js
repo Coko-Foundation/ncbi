@@ -13,13 +13,13 @@ class PubDate extends XmlBuilder {
   get attributes() {
     return {
       'date-type': 'pubr',
-      'publication-format': 'electornic',
+      'publication-format': 'electronic',
     }
   }
 
   content() {
-    const date = (this.data.date || '').split('-')
-    return `<year>${date[2]}</year>`
+    const date = new Date(this.data.date || '')
+    return `<year>${date.getFullYear()}</year>`
   }
 }
 
