@@ -1,3 +1,4 @@
+/* eslint-disable import/no-cycle */
 export { default as Button } from './Button'
 export { default as Notification } from './Notification'
 export { default as Checkbox } from './Checkbox'
@@ -66,9 +67,7 @@ export {
   UnLockIcon,
   ConvertingIcon,
 } from './Icons'
-
 export { Line, InputWrapper, ColumnWraper, Column } from './ChatPanel/styles'
-
 export {
   TextFieldComponent,
   SelectComponent,

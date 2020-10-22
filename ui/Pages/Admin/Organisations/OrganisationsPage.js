@@ -58,6 +58,15 @@ const OrganisationsPage = props => {
       label: 'Organization',
     },
     {
+      cellRenderer: () => ({ cellData }) => (
+        <span>
+          {cellData ? cellData[0].toUpperCase() + cellData.slice(1) : ''}
+        </span>
+      ),
+      dataKey: 'organizationType',
+      label: 'Type',
+    },
+    {
       dataKey: 'email',
       disableSort: true,
       label: 'E-mail',

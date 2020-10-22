@@ -39,7 +39,7 @@ const ModalHeader = ({ children, hideModal, minimize }) => (
     <Title> {children}</Title>
     <CloseModal>
       <Icon color="#c1c1c1" data-test-id="close-modal" onClick={hideModal}>
-        x-square
+        x-circle
       </Icon>
       {minimize && (
         <Icon color="#c1c1c1" onClick={hideModal}>

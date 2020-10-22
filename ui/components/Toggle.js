@@ -1,3 +1,4 @@
+/* eslint-disable react/jsx-sort-props */
 /* eslint-disable no-nested-ternary */
 /* eslint-disable sort-keys */
 /* eslint-disable react/prop-types */
@@ -44,7 +45,7 @@ const Label = styled.div`
   padding-top: 10px;
   font-family: ${th('fontInterface')};
   font-size: ${th('fontSizeBase')};
-  line-height: ${th('gridUnit')};
+  line-height: calc(${th('gridUnit')}*2);
 `
 
 const Input = styled.input`

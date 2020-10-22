@@ -30,6 +30,20 @@ const GET_ORGANISATION = gql`
       name
       email
       agreement
+      organizationType
+      acceptedSourceSubmissions {
+        pdf {
+          bookCompProcessing
+          bookProcessing
+        }
+        xml {
+          bookCompProcessing
+          bookProcessing
+        }
+        word {
+          bookCompProcessing
+        }
+      }
       teams {
         id
         role
@@ -56,6 +70,7 @@ const GET_ORGANISATIONS = gql`
       results {
         id
         name
+        organizationType
         email
         agreement
       }

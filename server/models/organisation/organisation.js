@@ -26,6 +26,33 @@ class Organisation extends BaseModel {
         name: {
           type: ['string', 'null'],
         },
+        organizationType: ['string', 'publisher'],
+        acceptedSourceSubmissions: {
+          type: ['object'],
+          properties: {
+            pdf: {
+              bookCompProcessing: {
+                type: ['boolean', false],
+              },
+              bookProcessing: {
+                type: ['boolean', false],
+              },
+            },
+            xml: {
+              bookCompProcessing: {
+                type: ['boolean', false],
+              },
+              bookProcessing: {
+                type: ['boolean', false],
+              },
+              word: {
+                bookCompProcessing: {
+                  type: ['boolean', false],
+                },
+              },
+            },
+          },
+        },
       },
       required: ['name'],
       type: 'object',

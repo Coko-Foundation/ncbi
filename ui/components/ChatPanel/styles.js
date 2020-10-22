@@ -2,7 +2,7 @@ import styled from 'styled-components'
 import { IconButton as uiIconButton, Icon } from '@pubsweet/ui'
 import Modal from 'react-modal'
 import { th } from '@pubsweet/ui-toolkit'
-import { Button, ModalBody as uiModalBody } from '../../components'
+import { Button, ModalBody as uiModalBody } from '..'
 
 export const Root = styled.div`
   font-family: ${th('fontReading')};
@@ -253,6 +253,7 @@ export const ColumnWraper = styled.div`
 `
 export const Column = styled.div`
   flex-grow: 1;
+  flex: ${props => (props.grow === 0 ? '1 auto' : '0 30%')};
   flex-shrink: 1;
   padding-right: calc(${th('gridUnit')} * 5);
   display: inline-block;
