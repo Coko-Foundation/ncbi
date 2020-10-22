@@ -92,6 +92,7 @@ const OrganisationsPage = props => {
         ]}
       />
       <Root>
+        {' '}
         <TableWithToolbar
           pushRightAfter={0}
           query={query.GET_ORGANISATIONS}

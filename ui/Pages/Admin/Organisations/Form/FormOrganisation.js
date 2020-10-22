@@ -50,7 +50,6 @@ const Basic = ({
       return false
     },
   }))
-  console.log(values)
   const { s } = useContext(ConstantsContext)
   const [checkedOption, setCheckedOption] = useState(
     values.organizationType || 'publisher',
@@ -62,8 +61,8 @@ const Basic = ({
     }
   }, [checkedOption])
   return (
-    <div>
-      <Form onSubmit={handleSubmit}>
+    <>
+      <Form onSubmit={handleSubmit} style={{ width: '100%' }}>
         <ColumnWraper>
           <Column>
             <Field
@@ -155,7 +154,7 @@ const Basic = ({
           </Column>
         </ColumnWraper>
       </Form>
-    </div>
+    </>
   )
 }
 
