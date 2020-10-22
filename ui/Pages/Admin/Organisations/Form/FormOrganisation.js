@@ -62,7 +62,6 @@ const Basic = ({
       return false
     },
   }))
-
   const { s } = useContext(ConstantsContext)
   const [checkedOption, setCheckedOption] = useState(
     values.settings.type || 'publisher',
