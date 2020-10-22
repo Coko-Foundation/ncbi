@@ -1,0 +1,210 @@
+/* eslint-disable camelcase */
+/* eslint-disable consistent-return */
+/* eslint-disable no-shadow */
+/* eslint-disable no-param-reassign */
+/* eslint-disable no-return-await */
+
+const { Book, File, TeamMember } = require('@pubsweet/models')
+
+const {
+  BookCreateService,
+  BookService,
+  SearchService,
+  TeamService,
+  StreamService,
+} = require('../../../services')
+
+const DivisionService = require('../../../services/division/divisionService')
+
+const getBooks = async (_, args, ctx) => {
+  const { input } = args
+  const searchedBooks = new SearchService(Book, input)
+  const results = await searchedBooks.search()
+
+  return {
+    metadata: searchedBooks.metadata,
+    results,
+  }
+}
+
+const createBook = async (_, { input }, ctx) => {
+  // create book
+  const bookService = await BookCreateService.create({
+    ...input,
+  })
+
+  // create teams for that book
+  const teamServices = await TeamService.create(bookService)
+
+  /* find Editor Team and assigning current user to the created Book */
+  const teamServiceEditor = teamServices.find(
+    teamService => teamService.teamModel.role === 'editor',
+  )
+
+  await TeamMember.query().insert({
+    status: 'enabled',
+    teamId: teamServiceEditor.teamModel.id,
+    userId: ctx.user,
+  })
+
+  return bookService.model
+}
+
+const getBook = async (_, args, ctx) => {
+  const { id } = args
+
+  const bookModel = await Book.query().findOne({ id })
+
+  const book = await bookModel.getFile()
+
+  const teams = await ctx.connectors.Team.fetchAll(
+    {
+      objectId: id,
+    },
+    ctx,
+    { eager: '[members.[user, alias]]' },
+  )
+
+  return Object.assign({}, book, { teams })
+}
+
+const updateBook = async (_, { id, input }, ctx) => {
+  const { file, ...restUpdate } = input
+  let book = await Book.query().findOne({ id })
+
+  let bookUpdate = Object.assign({}, restUpdate)
+  if (file instanceof Promise) {
+    const { stream, filename } = await file
+    const data = await StreamService.fileToDatabase({ filename, stream })
+
+    /* Save File to Database */
+    const fileModelSource = new File({
+      category: 'bookCover',
+      fileSize: 1,
+      name: data.filename,
+      source: data.source,
+    })
+
+    const savedBookCover = await fileModelSource.save()
+    bookUpdate = Object.assign({}, bookUpdate, { fileId: savedBookCover.id })
+  }
+
+  await Book.query()
+    .patch(bookUpdate)
+    .findOne({ id })
+    .returning('*')
+
+  if (
+    restUpdate.settings &&
+    restUpdate.settings.toc &&
+    restUpdate.settings.toc.order_chapters_by !==
+      book.settings.toc.order_chapters_by
+  ) {
+    const divisionService = await DivisionService.getDivision({
+      bookId: id,
+      label: 'body',
+    })
+
+    await divisionService.orderDivisionBy(
+      restUpdate.settings.toc.order_chapters_by,
+    )
+  }
+
+  // remove image from Files if null
+  // use relations to delete automatically
+  if (restUpdate.fileId === null && book.fileId !== null) {
+    await File.query().deleteById(book.fileId)
+  }
+
+  book = await book.getFile()
+
+  return book
+}
+
+const deleteBook = async (_, { id }, ctx) => {
+  await Book.relatedQuery('divisions')
+    .delete()
+    .whereIn('book_id', id)
+
+  await Book.query()
+    .delete()
+    .whereIn('id', id)
+  return id
+}
+
+const checkAllBook = async (_, { action }, ctx) => {
+  if (action === 'DELETE') {
+    await Book.relatedQuery('divisions').delete()
+
+    await Book.query().delete()
+
+    return 'deleted'
+  }
+  return true
+}
+
+const updateBookTeamMembers = async (_, { input }, ctx) =>
+  await Promise.all(
+    input.map(async inpt => {
+      const { id, team } = inpt
+      if (team.members.includes(null)) {
+        await TeamMember.query()
+          .delete()
+          .whereIn('team_id', [id])
+      } else {
+        return ctx.connectors.Team.update(id, team, ctx, {
+          eager: 'members.user.teams',
+          unrelate: false,
+        })
+      }
+    }),
+  )
+
+const getBookDivisions = async (_, { bookId }, ctx) => {}
+
+module.exports = {
+  Book: {
+    async divisions(book, _, ctx) {
+      const service = await BookService.getBook({ id: book.id })
+      const divisions = await service.getBookComponentsByDivision()
+      return divisions
+    },
+    async organisation(book, _, ctx) {
+      const teams = await ctx.connectors.Team.fetchAll(
+        {
+          objectId: book.organisationId,
+          objectType: 'Organisation',
+        },
+        ctx,
+        { eager: '[members(onlyEnabledUsers).[user, alias]]' },
+      )
+
+      const organisation = await ctx.connectors.Organisation.fetchOne(
+        book.organisationId,
+        ctx,
+      )
+
+      return Object.assign(organisation, {
+        teams,
+        users: {
+          metadata: {},
+          results: teams
+            .find(tm => tm.role === 'user')
+            .members.map(member => member.user),
+        },
+      })
+    },
+  },
+  Mutation: {
+    checkAllBook,
+    createBook,
+    deleteBook,
+    updateBook,
+    updateBookTeamMembers,
+  },
+  Query: {
+    getBook,
+    getBookDivisions,
+    getBooks,
+  },
+}
