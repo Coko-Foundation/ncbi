@@ -1,0 +1,44 @@
+type Message {
+  content: String
+  user: User
+  id: String
+  fileVersionId: ID
+  created: DateTime
+  updated: DateTime
+  files: [File]
+  type: String
+}
+
+type PageInfo {
+  startCursor: String
+  hasPreviousPage: Boolean
+  hasNextPage: Boolean
+}
+
+type MessagesRelay {
+  edges: [Message]
+  pageInfo: PageInfo
+}
+
+extend type Query {
+  message(messageId: ID): Message
+  messages(
+    channelId: ID
+    first: Int
+    after: String
+    before: String
+  ): MessagesRelay
+}
+
+extend type Mutation {
+  createMessage(
+    content: String
+    type: String
+    channelId: String
+    files: [FileUploadInput]
+  ): Message
+}
+
+extend type Subscription {
+  messageCreated(channelId: ID): Message
+}
