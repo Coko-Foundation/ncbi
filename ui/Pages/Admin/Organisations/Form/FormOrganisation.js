@@ -62,6 +62,7 @@ const Basic = ({
       return false
     },
   }))
+
   const { s } = useContext(ConstantsContext)
   const [checkedOption, setCheckedOption] = useState(
     values.settings.type || 'publisher',
@@ -77,6 +78,11 @@ const Basic = ({
 
   if (loading) return null
 
+  useEffect(() => {
+    if (checkedOption) {
+      setFieldValue('organizationType', checkedOption)
+    }
+  }, [checkedOption])
   return (
     <>
       <Form onSubmit={handleSubmit} style={{ width: '100%' }}>

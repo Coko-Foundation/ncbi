@@ -75,6 +75,7 @@ const GET_ORGANISATIONS = gql`
       results {
         id
         name
+        organizationType
         email
         agreement
         settings {
