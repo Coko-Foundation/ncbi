@@ -1,4 +1,6 @@
 !.cz-config.js
+!.eslintrc.js
+!.prettierrc.js
 !.storybook
 node_modules
 _build
