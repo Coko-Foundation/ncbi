@@ -3,18 +3,14 @@
 /* eslint-disable no-console */
 /* eslint-disable no-await-in-loop */
 /* eslint-disable no-restricted-syntax */
-const { model: Errors } = require('ncbi-data-model/src/error')
+const { Errors, NcbiNotificationMessage } = require('@pubsweet/models')
+const pick = require('lodash/pick')
+const { pubsubManager } = require('pubsweet-server')
 
 const InputMessage = require('../ncbiConnectionManager/inputMessage')
 const BookPart = require('../xmlBaseModel/bookPart')
 const BookComponentService = require('./bookComponentService')
 const PreviewCreate = require('../bookComponent/previewCreate')
-const {
-  model: NcbiNotificationMessage,
-} = require('ncbi-data-model/src/ncbiNotificationMessage')
-
-const pick = require('lodash/pick')
-const { pubsubManager } = require('pubsweet-server')
 
 const { getPubsub } = pubsubManager
 

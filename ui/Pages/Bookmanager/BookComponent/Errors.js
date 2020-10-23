@@ -22,7 +22,7 @@ import {
   ErrorIcon,
   Status,
 } from '../../../components'
-import ConstantsContext from '../../../../../client/app/constantsContext'
+import ConstantsContext from '../../../../app/constantsContext'
 import { TableLocalData } from './../../../components/Datatable'
 import { ErrorsHelp } from './'
 

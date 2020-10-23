@@ -1,8 +1,8 @@
 /* eslint-disable global-require */
-const models = require('ncbi-data-model')
+const { Errors } = require('@pubsweet/models')
 
 module.exports = {
-  model: models.Errors,
+  model: Errors,
   resolvers: require('./error.resolvers'),
   typeDefs: require('../graphqlLoaderUtil')('error/error.graphql'),
 }

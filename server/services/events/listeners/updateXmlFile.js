@@ -1,15 +1,10 @@
 /* eslint-disable no-param-reassign */
 /* eslint-disable no-return-await */
 /* eslint-disable class-methods-use-this */
-const {
-  model: BookComponentFile,
-} = require('ncbi-data-model/src/bookComponentFile')
+const { File, BookComponent, BookComponentFile } = require('@pubsweet/models')
 const XmlFactory = require('../../xmlBaseModel/xmlFactory')
 const PubHistory = require('../../xmlBaseModel/builder/pubHistory')
 const ContribGroup = require('../../xmlBaseModel/builder/contribGroup')
-
-const { model: File } = require('ncbi-data-model/src/file')
-const { model: BookComponent } = require('ncbi-data-model/src/bookComponent')
 
 class UpdateXmlFile {
   async handle({ data }) {

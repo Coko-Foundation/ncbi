@@ -1,6 +1,6 @@
 /* eslint-disable no-await-in-loop */
 const fs = require('fs')
-const Book = require('ncbi-data-model/src/book/book')
+const { Book } = require('@pubsweet/models')
 const ChapterPackage = require('../ncbiConnectionManager/chapterPackage')
 const BookMeta = require('../xmlBaseModel/builder/bookMeta')
 const XmlFactory = require('../xmlBaseModel/xmlFactory')
@@ -35,6 +35,7 @@ class PreviewCreate {
       `tmp/${new Date()}-${convertedXml.name}`,
       Buffer.from(convertedSource).toString(),
       err => {
+        // eslint-disable-next-line no-console
         if (!err) console.log('Data written')
       },
     )

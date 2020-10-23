@@ -1,8 +1,8 @@
 const {
-  model: BookComponentVersion,
-} = require('ncbi-data-model/src/bookComponentVersion')
-const { model: BookComponent } = require('ncbi-data-model/src/bookComponent')
-const { model: Errors } = require('ncbi-data-model/src/error')
+  BookComponentVersion,
+  BookComponent,
+  Errors,
+} = require('@pubsweet/models')
 
 const getErrors = async (_, { bookComponentVersionId, showHistory }, ctx) => {
   let errors = []

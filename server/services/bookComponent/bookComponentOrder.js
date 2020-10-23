@@ -1,6 +1,5 @@
 /* eslint-disable no-return-await */
-const { model: BookComponent } = require('ncbi-data-model/src/bookComponent')
-const { model: Book } = require('ncbi-data-model/src/book')
+const { Book, BookComponent } = require('@pubsweet/models')
 
 class BookComponentOrder {
   constructor(entity) {

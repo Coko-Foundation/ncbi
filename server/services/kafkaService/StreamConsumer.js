@@ -4,11 +4,9 @@
 /* eslint-disable no-return-await */
 /* eslint-disable no-plusplus */
 /* eslint-disable class-methods-use-this */
+const { NcbiNotificationMessage } = require('@pubsweet/models')
 const NcbiParse = require('../ncbiConnectionManager/ncbiParse')
 const ExtractFiles = require('../ncbiConnectionManager/ExtractFiles')
-const {
-  model: NcbiNotificationMessage,
-} = require('ncbi-data-model/src/ncbiNotificationMessage')
 
 class StreamConsumer {
   constructor(kafkaRest, options = {}) {

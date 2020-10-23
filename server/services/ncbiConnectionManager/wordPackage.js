@@ -10,9 +10,7 @@ const moment = require('moment')
 const Zip = require('adm-zip')
 const crypto = require('crypto')
 
-const {
-  model: NcbiNotificationMessage,
-} = require('ncbi-data-model/src/ncbiNotificationMessage')
+const { NcbiNotificationMessage } = require('@pubsweet/models')
 
 const TIMEOUT = 720
 const USER = 'coko'

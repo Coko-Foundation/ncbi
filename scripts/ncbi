@@ -30,7 +30,7 @@ startApp () {
         array=("npx pubsweet server &")
         runApp "${array[@]}"
       else
-        array=("npx pubsweet start:client" "npx pubsweet start:server" "node ../services/src/kafkaService/index.js")
+        array=("npx pubsweet start:client" "npx pubsweet start:server" "node ./server/services/kafkaService/index.js")
         runApp "${array[@]}"
       fi
     else
@@ -42,7 +42,7 @@ startApp () {
 }
 
 loadJobMessage () {
-  array=("node ../services/src/kafkaService/reRunNcbiJob.js")
+  array=("node ./server/services/kafkaService/reRunNcbiJob.js")
   runApp "${array[@]}"
 }
 

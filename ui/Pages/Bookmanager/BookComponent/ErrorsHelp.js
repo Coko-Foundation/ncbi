@@ -4,7 +4,7 @@ import React, { useContext } from 'react'
 import _ from 'lodash'
 import { ChatBox } from '../../../components'
 import query from '../graphql'
-import CurrentUserContext from '../../../../../client/app/userContext'
+import CurrentUserContext from '../../../../app/userContext'
 
 const getBookComponentUsers = teams => {
   let usersList = []

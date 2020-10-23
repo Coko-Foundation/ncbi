@@ -16,7 +16,7 @@ import {
   ColumnWraper,
   Column,
 } from '../../../../components'
-import ConstantsContext from '../../../../../../app/constantsContext'
+import ConstantsContext from '../../../../../app/constantsContext'
 
 const Wraper = styled.div`
   display: flex;
@@ -166,7 +166,7 @@ const Basic = ({
             <Field
               component={ToggleComponent}
               name="settings.publishPdfDownload"
-              onClick={(value) => {
+              onClick={value => {
                 setFieldValue('settings.publishPdfDownload', value)
                 if (!value) {
                   setFieldValue('settings.eachChapter', value)
@@ -281,7 +281,7 @@ const Basic = ({
                 component={ToggleComponent}
                 locked
                 name="settings.group_chapters_in_parts"
-                onClick={(value) => {
+                onClick={value => {
                   if (!value) {
                     setFieldValue('settings.add_body_to_parts', value)
                   }
@@ -432,7 +432,7 @@ const FormBookMetadata = withFormik({
     },
     workflow: `${(values || {}).workflow} to XML`,
   }),
-  validate: (values) => {
+  validate: values => {
     const errors = {}
     const { publishPdfDownload, eachChapter, completeBook } = values.settings
     const hasSelectedOne = eachChapter || completeBook

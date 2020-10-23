@@ -2,9 +2,7 @@
 /* eslint-disable no-restricted-syntax */
 /* eslint-disable no-await-in-loop */
 const pick = require('lodash/pick')
-const {
-  model: NcbiNotificationMessage,
-} = require('ncbi-data-model/src/ncbiNotificationMessage')
+const { NcbiNotificationMessage } = require('@pubsweet/models')
 
 class NcbiParse {
   constructor(topic) {

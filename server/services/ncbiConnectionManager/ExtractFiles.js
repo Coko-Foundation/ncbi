@@ -1,3 +1,4 @@
+/* eslint-disable no-param-reassign */
 /* eslint-disable no-return-await */
 /* eslint-disable class-methods-use-this */
 /* eslint-disable no-restricted-syntax */
@@ -6,7 +7,7 @@ const config = require('config')
 const Zip = require('adm-zip')
 const NcbiService = require('./ncbiService')
 const FtpAdapter = require('./ftpAdapter')
-const { model: File } = require('ncbi-data-model/src/file')
+const { File } = require('@pubsweet/models')
 const FileType = require('file-type')
 
 const FTP_WORD_OUTPUT_PATH = '/convert/word/out'
@@ -126,7 +127,6 @@ class ExtractFiles {
 
   async supplementaryFiles(files) {
     const filenames = Object.keys(files)
-    console.log(filenames, '3333333')
 
     return await Promise.all(
       filenames.map(
