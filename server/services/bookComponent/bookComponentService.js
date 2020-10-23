@@ -2,14 +2,13 @@
 /* eslint-disable camelcase */
 /* eslint-disable no-param-reassign */
 /* eslint-disable no-return-await */
-const uuid = require('uuid')
 const omit = require('lodash/omit')
+const pick = require('lodash/pick')
 
 const {
   BookComponent,
   BookComponentVersion,
   Channel,
-  File,
   TeamMember,
 } = require('@pubsweet/models')
 
@@ -65,6 +64,7 @@ class BookComponentService {
         pick(this.model, ['ownerId', 'bookId']),
       ),
     )
+
     const bookComponentVersions = await bookComponentVersion.save()
 
     if (data.files.length > 0) {
@@ -129,14 +129,14 @@ class BookComponentService {
   static async getParts(data) {
     const bookComponents = await BookComponent.query().where(data)
 
-    return bookComponents.map((bc) => new BookComponentService(bc))
+    return bookComponents.map(bc => new BookComponentService(bc))
   }
 
   static async getBookComponentByFilename(data, file) {
     const bookComponents = await BookComponent.query().where(data)
 
     const bookComponent = (bookComponents || []).find(
-      (bc) =>
+      bc =>
         bc.metadata.filename.replace(/\.[^/.]+$/, '') ===
         file.replace(/\.[^/.]+$/, ''),
     )
@@ -158,7 +158,7 @@ class BookComponentService {
 
     /* find Author Team and assigning current user to the created BookComponent */
     const teamServiceEditor = teamServices.find(
-      (teamService) => teamService.teamModel.role === 'author',
+      teamService => teamService.teamModel.role === 'author',
     )
 
     await TeamMember.query().insert({

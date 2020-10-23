@@ -6,7 +6,7 @@ const ExtractFiles = require('../ncbiConnectionManager/ExtractFiles')
 // eslint-disable-next-line import/newline-after-import
 ;(async () => {
   const notification = await NcbiNotificationMessage.query().findOne({
-    job_id: '536216',
+    job_id: 'b8ca0e',
   })
 
   const entity = new BookComponentConversion()

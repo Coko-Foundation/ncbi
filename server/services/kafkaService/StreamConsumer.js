@@ -71,6 +71,7 @@ class StreamConsumer {
       const notifications = []
       for (let i = 0; i < msgs.length; i++) {
         const data = msgs[i].value.toString('utf8')
+
         // Parse Message
         const ncbiParse = new NcbiParse(this.topic)
         const parsed = await ncbiParse.parseMessage(data)
@@ -83,6 +84,7 @@ class StreamConsumer {
       const extractFiles = new ExtractFiles(notifications)
       entity.setFiles(await extractFiles.start())
       entity.setNotifications(notifications)
+
       const messagesProccessed = await entity.handleMessage()
 
       await Promise.all(
@@ -97,6 +99,7 @@ class StreamConsumer {
                 proccessed: false,
                 uploaded: true,
               })
+              .debug()
           }
         }),
       )

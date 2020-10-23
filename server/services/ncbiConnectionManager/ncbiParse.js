@@ -20,7 +20,9 @@ class NcbiParse {
           'converted_files',
           'notices',
           'timestamp',
+          'url',
         ])
+        this.data.status = parseInt(this.data.status, 10)
       }
     } catch (error) {
       throw Error(`could not read message ${error}`)
@@ -54,7 +56,7 @@ class NcbiParse {
 
   hasErrors() {
     return (
-      this.data.notices.findIndex(
+      (this.data.notices || []).findIndex(
         notice => notice.severity.toLowerCase() === 'error',
       ) > -1
     )

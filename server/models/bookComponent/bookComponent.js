@@ -126,6 +126,7 @@ class BookComponent extends BaseModel {
             language: 'en',
             section_titles: [],
             sub_title: '',
+            url: null,
           },
           properties: {
             alt_title: {
@@ -193,6 +194,9 @@ class BookComponent extends BaseModel {
               type: 'array',
             },
             sub_title: {
+              type: ['string', 'null'],
+            },
+            url: {
               type: ['string', 'null'],
             },
             type: ['object'],
