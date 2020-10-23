@@ -25,14 +25,18 @@ export default ({
   variables: initVariables,
   ...props
 }) => {
-  const [getData, { data, variables }] = useCustomQuery(query)
+  const [getData, { data, variables }] = query
+    ? useCustomQuery(query)
+    : [null, [null, null]]
 
   const [selectedRows, setSelectedRows] = useState(selected || [])
 
   useEffect(() => {
-    getData({
-      variables: Object.assign({}, variables, initVariables),
-    })
+    if (getData != null) {
+      getData({
+        variables: Object.assign({}, variables, initVariables),
+      })
+    }
   }, [JSON.stringify(initVariables)])
 
   const rootResults = get(data || [], target) || {
