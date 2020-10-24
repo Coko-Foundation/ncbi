@@ -3,7 +3,7 @@ ALTER TABLE public.users ADD "document" tsvector;
 CREATE FUNCTION update_search_document()
 RETURNS trigger AS $$
 BEGIN
-  NEW.document := to_tsvector(NEW."given_name" || ' ' || NEW.email || ' ' || NEW.surname || ' ' || NEW.username);
+  NEW.document := to_tsvector(NEW."given_name" || ' ' || NEW.email || ' ' || NEW.surname || ' ' || NEW.username ' ' || NEW.verificationAwardNumber);
   RETURN NEW;
 END $$ LANGUAGE 'plpgsql';
 CREATE TRIGGER update_search_document
@@ -19,6 +19,7 @@ exports.up = async knex =>
       .table('users', table => {
         table.string('givenName')
         table.string('surname')
+        table.string('verificationAwardNumber')
       })
       .then(() => knex.schema.raw(addUserIndex)),
   ])
