@@ -76,12 +76,15 @@ const Search = ({ setSearchValue, searchValue }) => (
   />
 )
 
-const UsersTab = ({ organization }) => {
+const UsersTab = ({ organisation }) => {
   // const { organization } = props.match.params
   const [searchValue, setSearchValue] = useState('')
   const [rowModal, setRowModal] = useState()
 
-  const variables = initialValues({ organization, searchValue })
+  const variables = initialValues({
+    organization: organisation.id,
+    searchValue,
+  })
 
   const { loading, data } = useQuery(query.GET_ORGANISATION_USERS, {
     notifyOnNetworkStatusChange: true,
@@ -208,7 +211,7 @@ const UsersTab = ({ organization }) => {
         {!loading && (
           <TableWithToolbar
             toolBarProps={{
-              organisationId: organization,
+              organisationId: organisation.id,
               teams,
               users:
                 data &&
@@ -252,9 +255,10 @@ const UsersTab = ({ organization }) => {
         {rowModal ? (
           <UsersModal
             editMode
-            organizationName={
-              data && data.getOrganisation && data.getOrganisation.name
-            }
+            organisation={organisation}
+            // organizationName={
+            //   data && data.getOrganisation && data.getOrganisation.name
+            // }
             rowData={rowModal}
             setRowData={setRowModal}
             teams={teams}

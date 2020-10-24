@@ -15,6 +15,7 @@ import {
   ModalHeader,
   ModalMenu,
   Notification,
+  IconButton,
 } from '../../../../components'
 import { UserForm } from '../Form'
 import query from '../../graphql'
@@ -34,23 +35,17 @@ const StyledModal = styled(Modal)`
   -webkit-transform: translate(-50%, -50%);
   transform: translate(-50%, -50%);
 `
-const OutlinedButton = styled(Button)`
-  color: ${th('colorPrimary')};
-  border: ${th('borderWidth')} ${th('borderStyle')} ${th('colorPrimary')};
-  border-radius: ${th('borderRadius')};
 
-  background: transparent;
-  margin: 0;
+const [UNVERIFIED, REJECTED, ENABLED] = ['unverified', 'rejected', 'enabled']
 
-  &:hover {
-    background: transparent;
-  }
-  &:focus {
-    background: transparent;
-  }
-`
-
-export default ({ editMode, rowData, setRowData, teams, organizationName }) => {
+export default ({
+  editMode,
+  rowData,
+  setRowData,
+  teams,
+  organisation,
+  // organizationName,
+}) => {
   const [modalIsOpen, setIsOpen] = useState(true)
   const modalRef = useRef(null)
   const [userForm, setFormData] = useState(rowData)
@@ -90,13 +85,12 @@ export default ({ editMode, rowData, setRowData, teams, organizationName }) => {
           )
         }
       : null
-
   return (
     <>
       <StyledModal isOpen={modalIsOpen}>
         <CreateModal>
           <ModalHeader hideModal={() => closeModal()}>
-            {organizationName}:{' '}
+            {organisation?.name}:{' '}
             {editMode ? s('form.editUser') : s('form.addUser')}
           </ModalHeader>
           <ModalMenu
@@ -117,39 +111,93 @@ export default ({ editMode, rowData, setRowData, teams, organizationName }) => {
           <ModalBody>
             <UserForm
               formikFormRef={modalRef}
+              organisation={organisation}
               teams={teams}
               values={userForm}
             />
           </ModalBody>
           <ModalFooter>
-            <Button
-              data-test-id="saveUserModal"
-              onClick={() => {
-                const formData = modalRef.current.triggerSave()
-                if (formData) {
-                  const { allTeams, ...savingValues } = formData
+            {userForm?.status === UNVERIFIED ? (
+              <>
+                <IconButton
+                  icon="check"
+                  onClick={() => {
+                    const formData = modalRef.current.triggerSave()
+                    if (formData) {
+                      const { allTeams, ...savingValues } = formData
+                      savingValues.teams.status = ENABLED
+                      userForm.status = ENABLED
+                      updateNcbiUser({
+                        refetchQueries: [
+                          getOperationName(query.GET_ORGANISATION_USERS),
+                        ],
+                        variables: { id: userForm.id, input: savingValues },
+                      })
+                    }
+                  }}
+                  primary
+                >
+                  Accept user
+                </IconButton>
+                <IconButton
+                  danger
+                  icon="x"
+                  onClick={() => {
+                    const formData = modalRef.current.triggerSave()
+                    if (formData) {
+                      const { allTeams, ...savingValues } = formData
+                      savingValues.teams.status = REJECTED
+                      userForm.status = REJECTED
 
-                  updateNcbiUser({
-                    refetchQueries: [
-                      getOperationName(query.GET_ORGANISATION_USERS),
-                    ],
-                    variables: { id: userForm.id, input: savingValues },
-                  })
-                  closeModal()
-                  const message = s('notifications.succesUpdateUser').replace(
-                    '$name',
-                    savingValues.givenName,
-                  )
-                  Notification({ message })
-                }
-              }}
-              primary
+                      updateNcbiUser({
+                        refetchQueries: [
+                          getOperationName(query.GET_ORGANISATION_USERS),
+                        ],
+                        variables: { id: userForm.id, input: savingValues },
+                      })
+                      closeModal()
+                    }
+                  }}
+                >
+                  Reject user
+                </IconButton>
+              </>
+            ) : (
+              <>
+                <Button
+                  data-test-id="saveUserModal"
+                  onClick={() => {
+                    const formData = modalRef.current.triggerSave()
+                    if (formData) {
+                      const { allTeams, ...savingValues } = formData
+                      // console.log
+                      updateNcbiUser({
+                        refetchQueries: [
+                          getOperationName(query.GET_ORGANISATION_USERS),
+                        ],
+                        variables: { id: userForm.id, input: savingValues },
+                      })
+                      // closeModal()
+                      const message = s(
+                        'notifications.succesUpdateUser',
+                      ).replace('$name', savingValues.givenName)
+                      Notification({ message })
+                    }
+                  }}
+                  primary
+                >
+                  {s('form.save')}
+                </Button>
+              </>
+            )}
+            <Button
+              color={th('colorPrimary')}
+              onClick={() => closeModal()}
+              outline
+              size="small"
             >
-              {s('form.save')}
-            </Button>
-            <OutlinedButton onClick={() => closeModal()} primary>
               {s('form.cancel')}
-            </OutlinedButton>
+            </Button>
           </ModalFooter>
         </CreateModal>
       </StyledModal>

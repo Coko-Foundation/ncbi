@@ -101,7 +101,7 @@ const EditOrganisationPage = props => {
     {
       key: '2',
       label: 'Users',
-      content: <UsersTab organization={organisationId} />,
+      content: <UsersTab organisation={data && data.getOrganisation} />,
     },
   ]
 

@@ -108,6 +108,7 @@ const GET_ORGANISATION_USERS = gql`
           givenName
           surname
           status
+          verificationAwardNumber
           teams {
             id
             role
@@ -127,6 +128,7 @@ const CREATE_USER = gql`
       email
       givenName
       surname
+      verificationAwardNumber
     }
   }
 `
@@ -139,6 +141,7 @@ const UPDATE_USER = gql`
       email
       givenName
       surname
+      verificationAwardNumber
     }
   }
 `
@@ -150,6 +153,7 @@ const VERIFY_USER = gql`
       email
       givenName
       surname
+      verificationAwardNumber
     }
   }
 `
@@ -162,6 +166,7 @@ const REJECT_USER = gql`
       email
       givenName
       surname
+      verificationAwardNumber
     }
   }
 `

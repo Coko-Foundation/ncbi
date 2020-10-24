@@ -7,30 +7,13 @@
 /* eslint-disable no-unused-expressions */
 /* eslint-disable jsx-a11y/label-has-for */
 import React, { useImperativeHandle } from 'react'
-import { withFormik, Form, Field, ErrorMessage } from 'formik'
-import { ErrorText, TextField } from '@pubsweet/ui'
-import styled from 'styled-components'
-import Select from 'react-select'
-
-import { Toggle } from '../../../../components'
-
-const Wraper = styled.div`
-  display: flex;
-  padding: 10px;
-`
-const Column = styled.div`
-  width: 50%;
-  display: inline-block;
-`
-
-const UiField = styled(Field)`
-  width: 90%;
-  margin-bottom: 15px;
-`
-
-const TextFieldComponent = ({ field, form, ...props }) => (
-  <TextField {...field} {...props} />
-)
+import { withFormik, Form, Field } from 'formik'
+import {
+  Toggle,
+  Column,
+  ColumnWraper,
+  TextFieldComponent,
+} from '../../../../components'
 
 const ToggleTeam = ({
   field,
@@ -74,20 +57,6 @@ const ToggleStatus = ({ field, form: { setFieldValue } }) => (
   />
 )
 
-const opt = [
-  { id: 1, label: 'Accepted', value: 'enabled' },
-  { id: 2, label: 'Rejected', value: 'rejected' },
-]
-const MenuComponent = ({ field, form: { setFieldValue }, team }) => (
-  <Select
-    options={opt}
-    placeholder="Pending"
-    onChange={item => {
-      setFieldValue(field.name, item.value)
-    }}
-  />
-)
-
 const Basic = ({
   submitForm,
   handleSubmit,
@@ -95,6 +64,7 @@ const Basic = ({
   values,
   errors,
   isValid,
+  organisation,
 }) => {
   useImperativeHandle(formikFormRef, () => ({
     triggerSave: () => {
@@ -109,65 +79,65 @@ const Basic = ({
   return (
     <div>
       <Form onSubmit={handleSubmit}>
-        <Wraper>
+        <ColumnWraper>
           <Column>
-            <label htmlFor="givenName">Given Name *</label>
-            <UiField name="givenName" component={TextFieldComponent} />
-            {errors.givenName && (
-              <ErrorMessage name="givenName" component={ErrorText} />
-            )}
+            <Field
+              name="givenName"
+              label="Given Name *"
+              component={TextFieldComponent}
+            />
 
-            <label htmlFor="surname">Surname *</label>
-            <UiField name="surname" component={TextFieldComponent} />
-            {errors.surname && (
-              <ErrorMessage name="surname" component={ErrorText} />
-            )}
+            <Field
+              name="username"
+              label="Username *"
+              component={TextFieldComponent}
+            />
 
-            <label htmlFor="username">Username *</label>
-            <UiField name="username" component={TextFieldComponent} />
-            {errors.username && (
-              <ErrorMessage name="username" component={ErrorText} />
-            )}
-
-            <label htmlFor="email">Email *</label>
-            <UiField name="email" component={TextFieldComponent} />
-            {errors.email && (
-              <ErrorMessage name="email" component={ErrorText} />
-            )}
+            <label htmlFor="team">Organization Roles</label>
+            {values.allTeams
+              .filter(
+                team =>
+                  team.role === 'adminOrganisation' || team.role === 'editor',
+              )
+              .map(item => (
+                <Field
+                  team={item}
+                  name={item.role}
+                  component={ToggleTeam}
+                  disabled={values.teams.status === 'disabled'}
+                  value={
+                    values.teams.assign.find(id => id === item.id) !== undefined
+                  }
+                />
+              ))}
           </Column>
-          {values.teams.status === 'enabled' ||
-          values.teams.status === 'disabled' ? (
-            <Column>
-              <label htmlFor="teams.status">Organization Membership</label>
-              <UiField name="teams.status" component={ToggleStatus} />
+          <Column>
+            <Field
+              name="surname"
+              label="Surname *"
+              component={TextFieldComponent}
+            />
+            <Field
+              name="email"
+              label="Email *"
+              component={TextFieldComponent}
+            />
 
-              <label htmlFor="team">Organization Roles</label>
-              {values.allTeams
-                .filter(
-                  team =>
-                    team.role === 'adminOrganisation' || team.role === 'editor',
-                )
-                .map(item => (
-                  <UiField
-                    team={item}
-                    name={item.role}
-                    component={ToggleTeam}
-                    disabled={values.teams.status === 'disabled'}
-                    value={
-                      values.teams.assign.find(id => id === item.id) !==
-                      undefined
-                    }
-                  />
-                ))}
-            </Column>
-          ) : (
-            <Column>
-              <label>Accept user</label>
-              <UiField name="teams.status" component={MenuComponent} />
-              {errors.email && <ErrorMessage component={ErrorText} />}
-            </Column>
-          )}
-        </Wraper>
+            <label htmlFor="teams.status">Organization Membership</label>
+            <Field name="teams.status" component={ToggleStatus} />
+          </Column>
+          <Column>
+            {organisation.organizationType === 'founder' ? (
+              <>
+                <Field
+                  name="verificationAwardNumber"
+                  label="Verification award number"
+                  component={TextFieldComponent}
+                />
+              </>
+            ) : null}
+          </Column>
+        </ColumnWraper>
       </Form>
     </div>
   )
@@ -195,6 +165,7 @@ const UserForm = withFormik({
       email: values.email || '',
       givenName: values.givenName || '',
       surname: values.surname || '',
+      verificationAwardNumber: values.verificationAwardNumber || '',
       teams: {
         assign,
         remove,
@@ -211,13 +182,13 @@ const UserForm = withFormik({
 
     !values.surname ? (errors.surname = 'Surname is Required') : null
 
-    !values.username ? (errors.username = 'username is Required') : null
+    !values.username ? (errors.username = 'Username is Required') : null
 
-    !values.email ? (errors.email = 'Email is Required') : null
     !/^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}$/i.test(values.email)
       ? (errors.email = 'Invalid email address')
       : null
 
+    !values.email ? (errors.email = 'Email is Required') : null
     return errors
   },
 
