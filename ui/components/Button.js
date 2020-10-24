@@ -125,9 +125,9 @@ const Button = ({ children, icon, iconPosition, ...props }) =>
   )
 
 Button.propTypes = {
-  /** The contents of the button (text, icon etc.) */
+  /** @ignore */
   children: PropTypes.node,
-  /** ID to be used in test selectors */
+  /** @ignore */
   'data-test-id': PropTypes.string,
   /** Icon name (An icon name, from the Feather icon set.) */
   icon: PropTypes.string,
