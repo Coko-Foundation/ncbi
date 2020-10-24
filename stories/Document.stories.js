@@ -1,5 +1,4 @@
 import React from 'react'
-// import { withKnobs, text, boolean } from '@storybook/addon-knobs'
 import { Document } from '../ui/components'
 
 export const Word = () => <Document format="word" />

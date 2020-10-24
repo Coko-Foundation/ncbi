@@ -1,10 +1,5 @@
-module.exports = {
-  addons: [
-    '@storybook/addon-knobs/register',
-    '@storybook/addon-actions',
-    'storybook-addon-styled-component-theme/dist/register',
-    '@storybook/addon-docs/register',
-    '@storybook/addon-viewport/register',
-  ],
-  stories: ['../src/stories/*.stories.js'],
-}
+const { main } = require('@coko/storybook')
+
+main.stories = ['../stories/**/*.stories.js']
+
+module.exports = main
