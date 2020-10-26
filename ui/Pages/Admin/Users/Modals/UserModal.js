@@ -90,8 +90,9 @@ export default ({
       <StyledModal isOpen={modalIsOpen}>
         <CreateModal>
           <ModalHeader hideModal={() => closeModal()}>
-            {organisation?.name}:{' '}
-            {editMode ? s('form.editUser') : s('form.addUser')}
+            {editMode && userForm?.status === UNVERIFIED
+              ? s('form.pendingUserRequest')
+              : `${userForm.givenName} ${userForm.surname}`}
           </ModalHeader>
           <ModalMenu
             current={userForm.data[userForm.index].givenName}
@@ -120,6 +121,7 @@ export default ({
             {userForm?.status === UNVERIFIED ? (
               <>
                 <IconButton
+                  data-test-id="accept-user-modal"
                   icon="check"
                   onClick={() => {
                     const formData = modalRef.current.triggerSave()
@@ -141,6 +143,7 @@ export default ({
                 </IconButton>
                 <IconButton
                   danger
+                  data-test-id="reject-user-modal"
                   icon="x"
                   onClick={() => {
                     const formData = modalRef.current.triggerSave()

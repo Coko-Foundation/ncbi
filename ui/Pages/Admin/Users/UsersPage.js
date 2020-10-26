@@ -97,6 +97,7 @@ const UsersPage = props => {
   const { organization } = props.match.params
   const [searchValue, setSearchValue] = useState('')
   const [rowModal, setRowModal] = useState()
+  const { s } = useContext(ConstantsContext)
 
   const variables = initialValues({ organization, searchValue })
 
@@ -193,7 +194,6 @@ const UsersPage = props => {
       width: 500,
     },
   ]
-  const { s } = useContext(ConstantsContext)
 
   useMenu({
     pushRightAfter: 1,

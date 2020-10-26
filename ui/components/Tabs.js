@@ -40,6 +40,7 @@ const Tabs = ({ activeKey, tabItems, dynamic }) => {
         {tabItems &&
           tabItems.map((tabItem, index) => (
             <Tab
+              dataTestId={tabItem.dataTestId}
               dynamic={dynamic}
               isActive={activeTab === tabItem.key}
               key={tabItem.key}

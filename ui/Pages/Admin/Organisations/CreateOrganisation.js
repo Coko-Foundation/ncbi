@@ -44,7 +44,7 @@ export default ({ refetchData }) => {
   return (
     <>
       <Button
-        color={th('colorWhite')}
+        color={th('colorPrimary')}
         data-test-id="create-organisation"
         onClick={e => {
           setIsOpen(true)

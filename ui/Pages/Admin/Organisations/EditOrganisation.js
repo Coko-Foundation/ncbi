@@ -1,6 +1,6 @@
 /* eslint-disable react/prop-types */
-import React, { useRef, useContext } from 'react'
-import { Button as UIButton } from '@pubsweet/ui'
+import React, { useRef, useContext, useEffect } from 'react'
+import { Button } from '@pubsweet/ui'
 import { th } from '@pubsweet/ui-toolkit'
 import styled from 'styled-components'
 import { useQuery, useMutation } from '@apollo/react-hooks'
@@ -12,8 +12,9 @@ import ConstantsContext from '../../../../app/constantsContext'
 import { ActionBar, Notification, Tabs } from '../../../components'
 import { UsersTab } from '../Users'
 
-const Button = styled(UIButton)`
-  padding: ${props => (props.size === 'small' ? '2px' : '8px')};
+const Title = styled.div`
+  color: ${th('colorWhite')};
+  font-weight: 600;
 `
 
 const EditOrganisationPage = props => {
@@ -28,13 +29,22 @@ const EditOrganisationPage = props => {
   })
   const { s } = useContext(ConstantsContext)
 
-  useMenu({
-    pushRightAfter: 1,
-  })
+  const setPageMenu = useMenu()
+  useEffect(() => {
+    setPageMenu({
+      payload: {
+        page: [<Title>{data?.getOrganisation?.name}</Title>],
+        pushRightAfter: 2,
+      },
+      type: 'update',
+    })
+  }, [JSON.stringify(data)])
+
   const sections = [
     {
       key: '1',
       label: 'Settings',
+      dataTestId: 'settings-tab',
       content: !loading ? (
         <>
           <FormOrganisation
@@ -100,7 +110,14 @@ const EditOrganisationPage = props => {
     },
     {
       key: '2',
+      label: 'Metadata templates',
+      dataTestId: 'metadata-templates-tab',
+      content: <div />,
+    },
+    {
+      key: '3',
       label: 'Users',
+      dataTestId: 'users-tab',
       content: <UsersTab organisation={data && data.getOrganisation} />,
     },
   ]

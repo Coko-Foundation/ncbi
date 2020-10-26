@@ -2,8 +2,6 @@
 import React, { useState, useContext } from 'react'
 import { useMutation } from '@apollo/react-hooks'
 import { getOperationName } from 'apollo-utilities'
-import styled from 'styled-components'
-import { Icon } from '@pubsweet/ui'
 import ConstantsContext from '../../../../app/constantsContext'
 import query from '../graphql'
 
@@ -25,7 +23,7 @@ export default ({ selectedRows, setSelectedRows }) => {
       <IconButton
         danger
         data-test-id="bulk-delete-organisations"
-        icon="trash"
+        icon="trash-2"
         onClick={e => {
           setIsOpen(true)
         }}
@@ -36,7 +34,6 @@ export default ({ selectedRows, setSelectedRows }) => {
         <DeleteConfirmation
           confirmAction={async () => {
             try {
-              // let message = ''
               const selectedAll = selectedRows.includes('all')
               if (selectedAll) {
                 checkAll({

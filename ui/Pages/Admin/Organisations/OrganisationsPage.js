@@ -6,29 +6,23 @@ import React, { useContext, useState } from 'react'
 import styled from 'styled-components'
 import { override } from '@pubsweet/ui-toolkit'
 import { TextField as uiTextField } from '@pubsweet/ui'
-
 import query from '../graphql'
-
 import { TableWithToolbar, SecondaryMenu } from '../../../components'
 import { Table } from '../../../components/Datatable'
-// import UpdateBulk from './UpdateBulk'
 import DeleteBulk from './DeleteBulk'
 import CreateOrganisation from './CreateOrganisation'
-import useMenu from '../../../common/useMenu'
 import ConstantsContext from '../../../../app/constantsContext'
 
 // #region styled-components
 const Root = styled.div`
-  display: flex;
+  width: 100%;
   ${override('ui.Organization')};
 `
-
 const TextField = styled(uiTextField)`
   margin: 0;
   max-height: 30px;
   padding-left: 10px;
 `
-
 // #endregion
 
 const SearchMenu = ({ triggerSearch }) => {
@@ -46,9 +40,8 @@ const SearchMenu = ({ triggerSearch }) => {
   )
 }
 
-const OrganisationsPage = props => {
+const OrganisationsPage = ({ props }) => {
   const [searchValue, setSearchValue] = useState('')
-
   const columns = [
     {
       cellRenderer: () => ({ cellData, rowData }) => <span>{cellData}</span>,
@@ -75,14 +68,10 @@ const OrganisationsPage = props => {
 
   const { s } = useContext(ConstantsContext)
 
-  useMenu({
-    pushRightAfter: 2,
-    page: [<CreateOrganisation />],
-  })
-
   return (
-    <>
+    <Root>
       <SecondaryMenu
+        navLinkComponents={[<CreateOrganisation />]}
         navLinkComponentsRight={[
           <SearchMenu
             triggerSearch={value => {
@@ -136,7 +125,7 @@ const OrganisationsPage = props => {
           )}
         </TableWithToolbar>
       </Root>
-    </>
+    </Root>
   )
 }
 

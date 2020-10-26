@@ -23,12 +23,7 @@ import ConstantsContext from '../../../../app/constantsContext'
 const Root = styled.div`
   display: flex;
 `
-const Title = styled.span`
-  font-weight: bold;
-`
-const Wrapper = styled.div`
-  width: 200px;
-`
+
 const TextField = styled(uiTextField)`
   margin: 0;
   max-height: 30px;
@@ -38,6 +33,7 @@ const TextField = styled(uiTextField)`
 const RoundIcon = styled(Icon)`
   border-radius: 50%;
   background: ${props => props.background};
+  padding-left: 4px !important;
 `
 
 //#endregion
@@ -82,7 +78,7 @@ const UsersTab = ({ organisation }) => {
   const [rowModal, setRowModal] = useState()
 
   const variables = initialValues({
-    organization: organisation.id,
+    organization: organisation?.id,
     searchValue,
   })
 
@@ -198,7 +194,6 @@ const UsersTab = ({ organisation }) => {
         }
     }
   }
-  // query.GET_ORGANISATION
 
   return (
     <>
@@ -211,7 +206,7 @@ const UsersTab = ({ organisation }) => {
         {!loading && (
           <TableWithToolbar
             toolBarProps={{
-              organisationId: organisation.id,
+              organisationId: organisation?.id,
               teams,
               users:
                 data &&
@@ -256,9 +251,6 @@ const UsersTab = ({ organisation }) => {
           <UsersModal
             editMode
             organisation={organisation}
-            // organizationName={
-            //   data && data.getOrganisation && data.getOrganisation.name
-            // }
             rowData={rowModal}
             setRowData={setRowModal}
             teams={teams}
