@@ -170,14 +170,13 @@ export default ({
                     const formData = modalRef.current.triggerSave()
                     if (formData) {
                       const { allTeams, ...savingValues } = formData
-                      // console.log
                       updateNcbiUser({
                         refetchQueries: [
                           getOperationName(query.GET_ORGANISATION_USERS),
                         ],
                         variables: { id: userForm.id, input: savingValues },
                       })
-                      // closeModal()
+                      closeModal()
                       const message = s(
                         'notifications.succesUpdateUser',
                       ).replace('$name', savingValues.givenName)
