@@ -28,3 +28,7 @@ type BookComponentFile {
   bcfId: ID
   parentId: ID
 }
+
+extend type Mutation {
+  reconvertBookComponent(id: ID!): BookComponent
+}

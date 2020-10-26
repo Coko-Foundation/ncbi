@@ -4,8 +4,13 @@ import { Button } from '@pubsweet/ui'
 import moment from 'moment'
 import config from 'config'
 import styled from 'styled-components'
+import { useMutation } from '@apollo/react-hooks'
+import { getOperationName } from 'apollo-utilities'
+
 import { Status } from './../../../../components'
 import { TableLocalData } from './../../../../components/Datatable'
+
+import query from '../../graphql'
 
 const StyledTableLocalData = styled(TableLocalData)`
   .ReactVirtualized__Table__rowColumn {
@@ -18,8 +23,8 @@ const StyledButton = styled(Button)`
   min-width: 0;
 `
 
-const SourceConvertedFiles = ({ files = [] }) => {
-  // const { s } = useContext(ConstantsContext)
+const SourceConvertedFiles = ({ bookComponent, files = [] }) => {
+  const [reconvertBookComponent] = useMutation(query.RECONVERT_FILE)
 
   const columns = [
     {
@@ -34,7 +39,12 @@ const SourceConvertedFiles = ({ files = [] }) => {
             {rowData.id === files[0].id && (
               <Button
                 onClick={() => {
-                  console.log('convert again')
+                  reconvertBookComponent({
+                    refetchQueries: [getOperationName(query.GET_BOOK_USERS)],
+                    variables: {
+                      id: bookComponent.id,
+                    },
+                  })
                 }}
                 primary
                 size="small"

@@ -1,6 +1,9 @@
 /* eslint-disable no-await-in-loop */
-const fs = require('fs')
-const { Book } = require('@pubsweet/models')
+const {
+  Book,
+  BookComponentVersion,
+  BookComponent,
+} = require('@pubsweet/models')
 const ChapterPackage = require('../ncbiConnectionManager/chapterPackage')
 const BookMeta = require('../xmlBaseModel/builder/bookMeta')
 const XmlFactory = require('../xmlBaseModel/xmlFactory')
@@ -14,6 +17,8 @@ class PreviewCreate {
     const fileVersion = await this.bookComponentService.latestBookComponentVersion(
       { addSource: true },
     )
+
+    await this.updateStatus(fileVersion)
 
     const convertedXml = fileVersion.files.find(
       file => file.category === 'converted',
@@ -30,15 +35,6 @@ class PreviewCreate {
     const convertedSource = XmlFactory.replaceXmlTags(convertedXml.source, {
       'book-part-wrapper book-meta': bookMetadata,
     })
-
-    fs.writeFile(
-      `tmp/${new Date()}-${convertedXml.name}`,
-      Buffer.from(convertedSource).toString(),
-      err => {
-        // eslint-disable-next-line no-console
-        if (!err) console.log('Data written')
-      },
-    )
 
     const packageFiles = fileVersion.files
       .filter(
@@ -63,6 +59,16 @@ class PreviewCreate {
       data.bookComponentId = this.bookComponentService.model.id
       msg = await iteration.next()
     }
+  }
+
+  async updateStatus(latestVersion) {
+    await BookComponent.query()
+      .patch({ status: 'converting' })
+      .findOne({ id: this.bookComponentService.model.id })
+
+    await BookComponentVersion.query()
+      .patch({ status: 'converting' })
+      .findOne({ id: latestVersion.id })
   }
 }
 

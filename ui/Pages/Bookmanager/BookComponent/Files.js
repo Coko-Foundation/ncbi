@@ -177,7 +177,10 @@ const Files = ({ values = {} }) => {
               ) : null}
             </>
           )}
-          <SourceConvertedFiles files={values.fileVersions} />
+          <SourceConvertedFiles
+            bookComponent={values}
+            files={values.fileVersions}
+          />
         </AccordionWraper>
       </Accordion>
       <Line />

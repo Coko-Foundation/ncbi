@@ -754,6 +754,14 @@ const CONVERT_SUBSCRIPTION = gql`
   }
 `
 
+const RECONVERT_FILE = gql`
+  mutation reconvertBookComponent($id: ID!) {
+    reconvertBookComponent(id: $id) {
+      ${bookComponent}
+    }
+  }
+`
+
 export default {
   UPDATE_BOOK,
   UPDATE_BOOK_COMPONENT,
@@ -777,6 +785,7 @@ export default {
   DELETE_SUPPLEMENTARY_FILE,
   BOOK_COMPONENT_PUBLISH,
   BOOK_COMPONENT_READY_TO_PUBLISH,
+  RECONVERT_FILE,
   RENAME_SUPPLEMENTARY_FILE,
   NEW_BOOK_COMPONENT_VERSION,
   NEW_MESSAGE,
