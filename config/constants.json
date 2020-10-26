@@ -12,8 +12,8 @@
     "ncbiSysAdmins":"NCBI System Admins",
     "assignNcbiSysAdmins":"Assign NCBI System Admins to the organisation. Notifications are sent to these users.",
     "orgSettings":"Organization Settings",
-    "pendingUserRequest":"Pending user request",
     "acceptedSourceSubmissions":"Accepted Source Submissions",
+    "pendingUserRequest":"Pending user request",
     "validation": {
       "reqTitle": "Title is required",
       "reqOrgName": "Organization name is required",
