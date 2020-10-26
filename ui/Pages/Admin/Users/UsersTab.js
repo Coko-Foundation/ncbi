@@ -23,7 +23,6 @@ import ConstantsContext from '../../../../app/constantsContext'
 const Root = styled.div`
   display: flex;
 `
-
 const TextField = styled(uiTextField)`
   margin: 0;
   max-height: 30px;
@@ -81,7 +80,7 @@ const UsersTab = ({ organisation }) => {
     organization: organisation?.id,
     searchValue,
   })
-  console.log(variables)
+
   const { loading, data } = useQuery(query.GET_ORGANISATION_USERS, {
     notifyOnNetworkStatusChange: true,
     variables,
@@ -236,15 +235,11 @@ const UsersTab = ({ organisation }) => {
                   if (props.dataKey === 'id') props.event.stopPropagation()
                 }}
                 onRowClick={({ rowData, index, data }) => {
-                  setRowModal(
-                    Object.assign(
-                      {
-                        index,
-                        data,
-                      },
-                      rowData,
-                    ),
-                  )
+                  setRowModal({
+                    index,
+                    data,
+                    ...rowData,
+                  })
                 }}
                 query={query.GET_ORGANISATION_USERS}
                 rowStyle={setRowStyle}
