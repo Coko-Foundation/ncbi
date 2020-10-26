@@ -1,18 +1,14 @@
 /* eslint-disable no-param-reassign */
-/* eslint-disable no-return-await */
-
-const {
-  OrganisationCreateService,
-  SearchService,
-} = require('../../../services')
-
-const { Organisation, Team } = require('@pubsweet/models')
 
 const flatten = require('lodash/flatten')
 
+const { Organisation, Team } = require('@pubsweet/models')
+
+const { SearchService } = require('../../../services')
+
 const getOrganisations = async (_, args, ctx) => {
   const { input } = args
-  if (input.search && input.search.criteria[0].operator.fullSearch) {
+  if (input && input.search && input.search.criteria[0].operator.fullSearch) {
     input.filter = [
       {
         whereRaw: [
@@ -37,21 +33,13 @@ const getOrganisations = async (_, args, ctx) => {
   }
 }
 
-const createOrganisation = async (_, { input }, ctx) => {
-  const organisation = await OrganisationCreateService.create({
-    ...input,
+const createOrganisation = async (_, { input }, ctx) =>
+  Organisation.create(input)
+
+const organisationTeams = async (organisation, __, ctx) =>
+  ctx.connectors.Team.model.query().where({
+    objectId: organisation.id,
   })
-
-  organisation.teams = await ctx.connectors.Team.fetchAll(
-    {
-      objectId: organisation.id,
-    },
-    ctx,
-    { eager: '[members.[user, alias]]' },
-  )
-
-  return organisation
-}
 
 const getOrganisation = async (_, args, ctx) => {
   const { id } = args
@@ -102,7 +90,7 @@ const updateOrganisation = async (_, { input }, ctx) => {
     }),
   )
 
-  return await Organisation.query().whereIn('id', updatedOrg)
+  return Organisation.query().whereIn('id', updatedOrg)
 }
 
 const deleteOrganisation = async (_, { id }, ctx) => {
@@ -150,5 +138,8 @@ module.exports = {
   Query: {
     getOrganisation,
     getOrganisations,
+  },
+  Organisation: {
+    teams: organisationTeams,
   },
 }

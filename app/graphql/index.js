@@ -7,6 +7,11 @@ export default {
         id
         username
         admin
+        auth {
+          isSysAdmin
+          sysAdminFor
+          orgAdminFor
+        }
       }
     }
   `,

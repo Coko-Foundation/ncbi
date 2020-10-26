@@ -2,6 +2,13 @@ extend type User {
   givenName: String
   surname: String
   status: String
+  auth: Auth!
+}
+
+type Auth {
+  isSysAdmin: Boolean!
+  sysAdminFor: [ID!]!
+  orgAdminFor: [ID!]!
 }
 
 input NcbiUserCreateInput {

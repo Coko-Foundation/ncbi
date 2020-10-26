@@ -1,15 +1,10 @@
 /* eslint-disable no-return-await */
 /* eslint-disable jest/no-disabled-tests */
+
 const config = require('config')
-const { model: User } = require('@pubsweet/model-user')
 const { startServer } = require('pubsweet-server')
 const supertest = require('supertest')
-const { Organisation } = require('@pubsweet/models')
-const { OrganisationCreateService } = require('../../../../services')
-
-const {
-  models: [{ model: Team }],
-} = require('@pubsweet/model-team')
+const { Organisation, Team, User } = require('@pubsweet/models')
 
 const authentication = require('pubsweet-server/src/authentication')
 const dbCleaner = require('../../helpers/db_cleaner')
@@ -187,56 +182,56 @@ describe.skip('Organisation GraphQL', () => {
     })
   })
 
-  it('can get organisation and users Teams', async () => {
-    const otherUser = await new User(fixtures.otherUser).save()
-    const otherUser1 = await new User(fixtures.otherUser1).save()
-    const members = [
-      { status: 'unverified', user: { id: otherUser1.id } },
-      { status: 'enabled', user: { id: otherUser.id } },
-    ]
-    const { id } = await OrganisationCreateService.createWithMembers(
-      {
-        email: 'test@test.com',
-        name: 'Test',
-      },
-      members,
-    )
+  // it('can get organisation and users Teams', async () => {
+  //   const otherUser = await new User(fixtures.otherUser).save()
+  //   const otherUser1 = await new User(fixtures.otherUser1).save()
+  //   const members = [
+  //     { status: 'unverified', user: { id: otherUser1.id } },
+  //     { status: 'enabled', user: { id: otherUser.id } },
+  //   ]
+  //   const { id } = await OrganisationCreateService.createWithMembers(
+  //     {
+  //       email: 'test@test.com',
+  //       name: 'Test',
+  //     },
+  //     members,
+  //   )
 
-    await new Organisation({ name: 'other Test' }).save()
+  //   await new Organisation({ name: 'other Test' }).save()
 
-    const { body } = await graphqlQuery(
-      `query ($id: ID!, $input: SearchModelInput)
-        {
-          getOrganisation (id: $id, input: $input) {
-            id
-            name
-            email
-            teams {
-              id
-              role
-            }
-            users {
-              metadata {
-                total
-                skip
-                take
-              }
-              results {
-                id
-              
-              }
-            }
-        }
-      }`,
-      {
-        id,
-        input: {
-          skip: 0,
-          take: 10,
-        },
-      },
-    )
+  //   const { body } = await graphqlQuery(
+  //     `query ($id: ID!, $input: SearchModelInput)
+  //       {
+  //         getOrganisation (id: $id, input: $input) {
+  //           id
+  //           name
+  //           email
+  //           teams {
+  //             id
+  //             role
+  //           }
+  //           users {
+  //             metadata {
+  //               total
+  //               skip
+  //               take
+  //             }
+  //             results {
+  //               id
 
-    expect(body.data.getOrganisation.users.metadata.total).toBe('2')
-  })
+  //             }
+  //           }
+  //       }
+  //     }`,
+  //     {
+  //       id,
+  //       input: {
+  //         skip: 0,
+  //         take: 10,
+  //       },
+  //     },
+  //   )
+
+  //   expect(body.data.getOrganisation.users.metadata.total).toBe('2')
+  // })
 })
