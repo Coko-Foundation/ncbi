@@ -606,7 +606,12 @@ module.exports = {
   },
   Subscription: {
     conversionCompleted: {
-      resolve: async (bookComponent, _, context) => bookComponent,
+      resolve: async (bookComponent, _, context) => {
+        const bc = new BookComponent(bookComponent)
+        return await bc
+          .getBookComponentVersions()
+          .orderByRaw('file_versions.version_name::int desc')
+      },
       subscribe: async (_, vars, context) => {
         const pubsub = await getPubsub()
         return pubsub.asyncIterator(`${CONVERSION_COMPLETED}.${vars.bookId}`)

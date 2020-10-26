@@ -75,6 +75,7 @@
     "buffer-from": "^1.1.1",
     "cheerio": "^1.0.0-rc.3",
     "compression-webpack-plugin": "^1.1.11",
+    "concat-stream": "^2.0.0",
     "config": "^3.2.5",
     "deepmerge": "^4.2.2",
     "faker": "^4.1.0",

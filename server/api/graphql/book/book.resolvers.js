@@ -40,7 +40,7 @@ const createBook = async (_, { input }, ctx) => {
 
   /* find Editor Team and assigning current user to the created Book */
   const teamServiceEditor = teamServices.find(
-    (teamService) => teamService.teamModel.role === 'editor',
+    teamService => teamService.teamModel.role === 'editor',
   )
 
   await TeamMember.query().insert({
@@ -60,7 +60,7 @@ const getBook = async (_, args, ctx) => {
   const { file } = await book.getFile()
 
   let bookComponents = flatten(
-    book.divisions.map((division) => division.bookComponents),
+    book.divisions.map(division => division.bookComponents),
   )
 
   let start = 0
@@ -96,7 +96,10 @@ const updateBook = async (_, { id, input }, ctx) => {
     bookUpdate = Object.assign({}, bookUpdate, { fileId: savedBookCover.id })
   }
 
-  await Book.query().patch(bookUpdate).findOne({ id }).returning('*')
+  await Book.query()
+    .patch(bookUpdate)
+    .findOne({ id })
+    .returning('*')
 
   if (
     restUpdate.settings &&
@@ -118,7 +121,7 @@ const updateBook = async (_, { id, input }, ctx) => {
     })
 
     await Promise.all(
-      bookComponentServices.map(async (bcService) => {
+      bookComponentServices.map(async bcService => {
         const orderService = new BookComponentOrder(bcService)
         return await orderService.orderBy(
           restUpdate.settings.toc.order_chapters_by,
@@ -139,9 +142,13 @@ const updateBook = async (_, { id, input }, ctx) => {
 }
 
 const deleteBook = async (_, { id }, ctx) => {
-  await Book.relatedQuery('divisions').delete().whereIn('book_id', id)
+  await Book.relatedQuery('divisions')
+    .delete()
+    .whereIn('book_id', id)
 
-  await Book.query().delete().whereIn('id', id)
+  await Book.query()
+    .delete()
+    .whereIn('id', id)
   return id
 }
 
@@ -158,10 +165,12 @@ const checkAllBook = async (_, { action }, ctx) => {
 
 const updateBookTeamMembers = async (_, { input }, ctx) =>
   await Promise.all(
-    input.map(async (inpt) => {
+    input.map(async inpt => {
       const { id, team } = inpt
       if (team.members.includes(null)) {
-        await TeamMember.query().delete().whereIn('team_id', [id])
+        await TeamMember.query()
+          .delete()
+          .whereIn('team_id', [id])
       } else {
         return ctx.connectors.Team.update(id, team, ctx, {
           eager: 'members.user.teams',
@@ -182,7 +191,7 @@ module.exports = {
       )
 
       return await Promise.all(
-        bookComponents.map(async (bookComponent) => {
+        bookComponents.map(async bookComponent => {
           const bc = new BookComponent(bookComponent)
           return await bc
             .getBookComponentVersions()
@@ -210,8 +219,8 @@ module.exports = {
         users: {
           metadata: {},
           results: teams
-            .find((tm) => tm.role === 'user')
-            .members.map((member) => member.user),
+            .find(tm => tm.role === 'user')
+            .members.map(member => member.user),
         },
       })
     },
