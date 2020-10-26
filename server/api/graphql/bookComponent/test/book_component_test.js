@@ -1,5 +1,5 @@
 /* eslint-disable jest/no-disabled-tests */
-const { model: User } = require('@pubsweet/model-user')
+const { User } = require('@pubsweet/models')
 const { createBookAndOrganization } = require('../../book/test/book_test')
 
 const { startServer } = require('pubsweet-server')

@@ -1,8 +1,6 @@
 /* eslint-disable no-return-await */
 const path = require('path')
-const {
-  models: [{ model: Team }],
-} = require('@pubsweet/model-team')
+const { Book, Organisation, Team, User } = require('@pubsweet/models')
 
 const pathToComponent = path.resolve(__dirname, '..', 'organisation')
 const pathToBook = path.resolve(__dirname, '..', '..', 'book')
@@ -14,12 +12,6 @@ process.env.NODE_CONFIG = `{"pubsweet":{
     "${pathToComponent}"
   ]
 }}`
-
-const Organisation = require('../organisation')
-
-const { model: Book } = require('../../book')
-
-const { model: User } = require('@pubsweet/model-user')
 
 const dbCleaner = require('../../helpers/db_cleaner')
 

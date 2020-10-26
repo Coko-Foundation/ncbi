@@ -3,7 +3,7 @@
 const forEach = require('lodash/forEach')
 const config = require('config')
 
-const { User } = require('@pubsweet/models')
+const { Team, TeamMember, User } = require('@pubsweet/models')
 
 const {
   TeamMemberFactory,
@@ -11,9 +11,15 @@ const {
   TeamMemberService,
 } = require('../../../services')
 
-const {
-  models: [{ model: Team }, { model: TeamMember }],
-} = require('@pubsweet/model-team')
+const clientAuth = (parent, __, ctx) => {
+  const user = parent
+
+  return {
+    isSysAdmin: user.admin,
+    sysAdminFor: [],
+    orgAdminFor: [],
+  }
+}
 
 const validateUser = async (
   allUsers,
@@ -273,6 +279,7 @@ module.exports = {
     checkUser,
   },
   User: {
+    auth: clientAuth,
     teams: (parent, _, ctx) => parent.teams,
   },
 }

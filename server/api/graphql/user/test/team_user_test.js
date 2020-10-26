@@ -1,13 +1,9 @@
 /* eslint-disable no-return-await */
 /* eslint-disable jest/no-disabled-tests */
 const omit = require('lodash/omit')
-const { model: User } = require('@pubsweet/model-user')
 const { startServer } = require('pubsweet-server')
 const supertest = require('supertest')
-const {
-  models: [{ model: Team }],
-} = require('@pubsweet/model-team')
-
+const { Team, User } = require('@pubsweet/models')
 const authentication = require('pubsweet-server/src/authentication')
 const dbCleaner = require('../../helpers/db_cleaner')
 

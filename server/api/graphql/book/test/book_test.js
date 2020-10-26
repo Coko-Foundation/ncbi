@@ -1,10 +1,9 @@
 /* eslint-disable no-shadow */
 /* eslint-disable jest/no-disabled-tests */
-const { model: User } = require('@pubsweet/model-user')
 const { startServer } = require('pubsweet-server')
 const supertest = require('supertest')
 
-const { Book } = require('@pubsweet/models')
+const { Book, User } = require('@pubsweet/models')
 
 const authentication = require('pubsweet-server/src/authentication')
 const dbCleaner = require('../../helpers/db_cleaner')

@@ -127,25 +127,30 @@ const AppBar = ({
     </Root>
   )
 }
-const DefaultRightComponent = ({ user, onLogoutClick, loginLink }) => (
-  <>
-    {user && (
-      <UserMenuItem
-        itemsList={[{ id: 1, title: 'Log out', onClick: onLogoutClick }]}
-        size="small"
-      >
-        {user ? user.username : ''}
-        {user.admin ? ' (admin)' : ''}
-      </UserMenuItem>
-    )}
 
-    {!user && (
-      <Item>
-        <Action to={loginLink}>Login</Action>
-      </Item>
-    )}
-  </>
-)
+const DefaultRightComponent = ({ user, onLogoutClick, loginLink }) => {
+  const { isSysAdmim } = user.auth
+
+  return (
+    <>
+      {user && (
+        <UserMenuItem
+          itemsList={[{ id: 1, title: 'Log out', onClick: onLogoutClick }]}
+          size="small"
+        >
+          {user ? user.username : ''}
+          {isSysAdmim && ' (admin)'}
+        </UserMenuItem>
+      )}
+
+      {!user && (
+        <Item>
+          <Action to={loginLink}>Login</Action>
+        </Item>
+      )}
+    </>
+  )
+}
 
 AppBar.propTypes = {
   brand: PropTypes.node,

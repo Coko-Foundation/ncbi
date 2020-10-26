@@ -4,6 +4,7 @@ const path = require('path')
 const mailgun = require('nodemailer-mailgun-transport')
 
 const components = require('./components')
+const permissions = require('../server/api/graphql/_permissions')
 
 const mailTransport = mailgun({
   auth: {
@@ -24,26 +25,6 @@ const mailTransport = mailgun({
 module.exports = {
   authsome: {
     mode: path.join(__dirname, 'authsome.js'),
-    teams: {
-      adminOrganisation: {
-        name: 'Admin',
-      },
-      author: {
-        name: 'Author',
-      },
-      dataSupplier: {
-        name: 'Data Supplier',
-      },
-      editor: {
-        name: 'Editor',
-      },
-      reviewer: {
-        name: 'Reviewer',
-      },
-      user: {
-        name: 'General User',
-      },
-    },
   },
   mailer: {
     from: '',
@@ -59,12 +40,13 @@ module.exports = {
       user: '',
     },
   },
-  publicKeys: ['pubsweet-client', 'authsome', 'pubsweet'],
+  publicKeys: ['pubsweet-client', 'pubsweet'],
   pubsweet: { components },
   'pubsweet-client': {
     'login-redirect': '/',
   },
   'pubsweet-server': {
+    app: path.resolve(__dirname, '..', 'server', 'server.js'),
     db: {
       database: 'ncbi_dev',
       host: 'localhost',
@@ -89,5 +71,5 @@ module.exports = {
     uploads: 'uploads',
     secret: 'secret-string',
   },
-  validations: path.join(__dirname, 'validations'),
+  permissions,
 }

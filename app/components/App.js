@@ -54,7 +54,7 @@ const Navigation = ({ menu }) => {
   }
 
   const global = []
-  if (currentUser && currentUser.admin) {
+  if (currentUser && currentUser.auth.isSysAdmin) {
     global.push(
       <ActionButtonUI active={location || false} to="/admin/organization">
         Admin

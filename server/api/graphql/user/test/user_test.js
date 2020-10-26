@@ -1,6 +1,6 @@
 /* eslint-disable jest/no-disabled-tests */
 const omit = require('lodash/omit')
-const { model: User } = require('@pubsweet/model-user')
+const { User } = require('@pubsweet/models')
 const { startServer } = require('pubsweet-server')
 const supertest = require('supertest')
 
