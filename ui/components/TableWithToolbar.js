@@ -1,8 +1,18 @@
 /* eslint-disable react/prop-types */
-import React, { useState } from 'react'
+/* eslint-disable no-empty-pattern */
+/* eslint-disable react/prop-types */
+/* eslint-disable no-debugger */
+/* eslint-disable no-param-reassign */
+/* eslint-disable jsx-a11y/label-has-for */
+import React, { useState, useEffect } from 'react'
+import merge from 'deepmerge'
+import { get } from 'lodash'
+
+import useCustomQuery from '../common/useCustomQuery'
+
 import ActionBar from './ActionBar'
 // import IconButton from './IconButton'
-// import Pagination from '../components/Datatable/Pagination'
+import Pagination from '../components/Datatable/Pagination'
 
 export default ({
   tools = [],
@@ -10,9 +20,54 @@ export default ({
   pushRightAfter,
   children,
   selected,
+  query,
+  target,
+  variables: initVariables,
   ...props
 }) => {
+  const [getData, { data, variables }] = query
+    ? useCustomQuery(query)
+    : [null, [null, null]]
+
   const [selectedRows, setSelectedRows] = useState(selected || [])
+
+  useEffect(() => {
+    if (getData != null) {
+      getData({
+        variables: Object.assign({}, variables, initVariables),
+      })
+    }
+  }, [JSON.stringify(initVariables)])
+
+  const rootResults = get(data || [], target) || {
+    metadata: { total: 0 },
+    results: [],
+  }
+
+  const loadedData = rootResults.results.map(row => {
+    row.checked = selectedRows.includes(row.id)
+    return row
+  })
+
+  const count = rootResults.metadata.total
+  if (parseInt(count, 10) > 0 && loadedData.length === 0) {
+    getData({
+      variables: {
+        ...variables,
+        input: {
+          ...variables.input,
+          skip: variables.input.skip - variables.input.take,
+        },
+      },
+    })
+  }
+
+  const mergeDataVariables = input => {
+    getData({
+      variables: merge(variables, input),
+    })
+  }
+
   const rowsSelection = item => {
     if (item === true) {
       setSelectedRows(['all'])
@@ -57,41 +112,15 @@ export default ({
     width: '150',
   }
 
-  // const Pagination = (initVariables, variables, count) => {
-  //   return (
-  //     <Pagination
-  //       currentPage={
-  //         variables ? variables.input.skip / variables.input.take + 1 : 1
-  //       }
-  //       key="pagination"
-  //       onPageChanged={pagination => {
-  //         const { currentPage } = pagination
-  //         setSelectedRows([])
-  //         const variable = variables || initVariables
-  //         getData({
-  //           variables: merge(variable, {
-  //             input: {
-  //               skip: variable.input.take * currentPage - variable.input.take,
-  //               take: variable.input.take,
-  //             },
-  //           }),
-  //         })
-  //       }}
-  //       pageLimit={
-  //         variables
-  //           ? parseInt(variables.input.take, 10)
-  //           : parseInt(initVariables.input.take, 10)
-  //       }
-  //       pageNeighbours={1}
-  //       totalRecords={parseInt(count, 10)}
-  //     />
-  //   )
-  // }
-  // TODO: add pagination component
-
   return (
     <>
-      {children({ checkboxColumn, selectedRows, setSelectedRows })}
+      {children({
+        checkboxColumn,
+        count,
+        loadedData,
+        mergeDataVariables,
+        selectedRows,
+      })}
       {tools.length > 0 && (
         <ActionBar
           items={
@@ -105,7 +134,36 @@ export default ({
               />
             ))
           }
-          middleComponents={[]}
+          middleComponents={[
+            <Pagination
+              currentPage={
+                variables ? variables.input.skip / variables.input.take + 1 : 1
+              }
+              key="pagination"
+              onPageChanged={page => {
+                const { currentPage } = page
+                setSelectedRows([])
+                const variable = variables || initVariables
+                getData({
+                  variables: merge(variable, {
+                    input: {
+                      skip:
+                        variable.input.take * currentPage - variable.input.take,
+                      take: variable.input.take,
+                    },
+                  }),
+                })
+              }}
+              pageLimit={
+                variables
+                  ? parseInt(variables.input.take, 10)
+                  : parseInt(initVariables.input.take, 10)
+              }
+              pageNeighbours={1}
+              showFirstPage={false}
+              totalRecords={parseInt(count, 10)}
+            />,
+          ]}
           pushRightAfter={pushRightAfter}
         />
       )}

@@ -25,6 +25,7 @@ import styled from 'styled-components'
 import { calculateColumnProps } from './utils'
 import CellMeasurer from './CellMeasurer'
 import Pagination from './Pagination'
+import useCustomQuery from '../../common/useCustomQuery'
 
 // #region styled-components
 const Root = styled.div`
@@ -49,7 +50,7 @@ const NoData = styled.div`
 `
 
 const TableWrapper = styled.div`
-  min-height: 55vh;
+  min-height: 74vh;
   .ReactVirtualized__Table {
     margin-bottom: 20px;
     background-color: ${th('colorBackground')};
@@ -133,186 +134,142 @@ const deferredMeasurementCache = new CellMeasurerCache({
 })
 
 const Table = ({
-  query,
   columns,
   infinityScroll,
-  target,
-  variables: initVariables,
-  selectedRows = [],
-  setSelectedRows,
+  selectedRows,
   noDataMessage,
   onRowClick,
   onColumnClick,
-  dataTable,
   rowStyle,
-  queryData,
-}) => {
-  const [getData, { data, loading, variables }] = useLazyQuery(query, {
-    fetchPolicy: 'no-cache',
-    notifyOnNetworkStatusChange: true,
-  })
-
-  useEffect(() => {
-    getData({
-      variables: Object.assign({}, variables, initVariables),
-    })
-  }, [JSON.stringify(initVariables)])
-
-  const root = get(data || dataTable, target) || {
-    metadata: { total: 0 },
-    results: [],
-  }
-
-  const loadedData = root.results.map(row => {
-    row.checked = selectedRows.includes(row.id)
-    return row
-  })
-  const count = root.metadata.total
-  if (parseInt(count, 10) > 0 && loadedData.length === 0) {
-    getData({
-      variables: {
-        ...variables,
-        input: {
-          ...variables.input,
-          skip: variables.input.skip - variables.input.take,
-        },
-      },
-    })
-  }
-  return (
-    <Root>
-      {infinityScroll && (
-        <>
-          <InfiniteLoader
-            isRowLoaded={({ index }) => !!loadedData[index]}
-            loadMoreRows={({ startIndex, stopIndex }) => {
-              const take = stopIndex - startIndex
-              return getData({
-                variables: merge(variables, {
-                  input: { skip: startIndex, take },
-                }),
-              })
-            }}
-            rowCount={count}
-            threshold={4}
-          >
-            {({ onRowsRendered, registerChild }) => (
-              <AutoSizer>
-                <AutoSizer>
-                  {({ width, height }) => (
-                    <TableContainer>
-                      <Tablet
-                        headerHeight={ROW_HEIGHT}
-                        height={height}
-                        noRowsRenderer={() => (
-                          <NoData>
-                            {' '}
-                            {noDataMessage ||
-                              ' No data available in table'}{' '}
-                          </NoData>
-                        )}
-                        onColumnClick={onColumnClick}
-                        onRowClick={({ event, index, rowData }) => {
-                          onRowClick({
-                            data: loadedData,
-                            event,
-                            index,
-                            rowData,
-                          })
-                        }}
-                        // onRowsRendered={props => {
-                        //   handleRowsScroll(props)
-                        // }}
-                        rowCount={loadedData.length}
-                        rowGetter={({ index }) => loadedData[index]}
-                        rowHeight={
-                          deferredMeasurementCache
-                            ? deferredMeasurementCache.rowHeight
-                            : ROW_HEIGHT
-                        }
-                        rowStyle={rowStyle}
-                        width={width - 2}
-                      >
-                        {columns.map(column => {
-                          const columnProps = calculateColumnProps(
-                            loadedData,
-                            column,
-                          )
-                          if (columnProps.dynamicHeight) {
-                            columnProps.cellRenderer = CellMeasurer(
-                              columnProps.cellRenderer,
-                              deferredMeasurementCache,
-                            )
-                          }
-
-                          return <Column {...columnProps} />
-                        })}
-                      </Tablet>
-                    </TableContainer>
-                  )}
-                </AutoSizer>
-              </AutoSizer>
-            )}
-          </InfiniteLoader>
-        </>
-      )}
-      {!infinityScroll && (
-        <>
-          <TableWrapper>
+  mergeDataVariables,
+  loadedData,
+  count,
+}) => (
+  <Root>
+    {infinityScroll && (
+      <>
+        <InfiniteLoader
+          isRowLoaded={({ index }) => !!loadedData[index]}
+          loadMoreRows={({ startIndex, stopIndex }) => {
+            const take = stopIndex - startIndex
+            return mergeDataVariables({ input: { skip: startIndex, take } })
+          }}
+          rowCount={count}
+          threshold={4}
+        >
+          {({ onRowsRendered, registerChild }) => (
             <AutoSizer>
-              {({ width, height }) => (
-                <TableContainer>
-                  <Tablet
-                    headerHeight={ROW_HEIGHT}
-                    height={height}
-                    noRowsRenderer={() => (
-                      <NoData>
-                        {' '}
-                        {noDataMessage || ' No data available in table'}{' '}
-                      </NoData>
-                    )}
-                    onColumnClick={onColumnClick}
-                    onRowClick={({ event, index, rowData }) => {
-                      onRowClick({
-                        data: loadedData,
-                        event,
-                        index,
-                        rowData,
-                      })
-                    }}
-                    // onRowsRendered={props => {
-                    //   handleRowsScroll(props)
-                    // }}
-                    rowCount={loadedData.length}
-                    rowGetter={({ index }) => loadedData[index]}
-                    rowHeight={
-                      deferredMeasurementCache
-                        ? deferredMeasurementCache.rowHeight
-                        : ROW_HEIGHT
-                    }
-                    rowStyle={rowStyle}
-                    width={width - 2}
-                  >
-                    {columns.map(column => {
-                      const columnProps = calculateColumnProps(
-                        loadedData,
-                        column,
-                      )
-                      if (columnProps.dynamicHeight) {
-                        columnProps.cellRenderer = CellMeasurer(
-                          columnProps.cellRenderer,
-                          deferredMeasurementCache,
-                        )
+              <AutoSizer>
+                {({ width, height }) => (
+                  <TableContainer>
+                    <Tablet
+                      headerHeight={ROW_HEIGHT}
+                      height={height}
+                      noRowsRenderer={() => (
+                        <NoData>
+                          {' '}
+                          {noDataMessage || ' No data available in table'}{' '}
+                        </NoData>
+                      )}
+                      onColumnClick={onColumnClick}
+                      onRowClick={({ event, index, rowData }) => {
+                        onRowClick({
+                          data: loadedData,
+                          event,
+                          index,
+                          rowData,
+                        })
+                      }}
+                      rowStyle={rowStyle}
+                      // onRowsRendered={props => {
+                      //   handleRowsScroll(props)
+                      // }}
+                      rowCount={loadedData.length}
+                      rowGetter={({ index }) => loadedData[index]}
+                      rowHeight={
+                        deferredMeasurementCache
+                          ? deferredMeasurementCache.rowHeight
+                          : ROW_HEIGHT
                       }
+                      width={width - 2}
+                    >
+                      {columns.map(column => {
+                        const columnProps = calculateColumnProps(
+                          loadedData,
+                          column,
+                        )
+                        if (columnProps.dynamicHeight) {
+                          columnProps.cellRenderer = CellMeasurer(
+                            columnProps.cellRenderer,
+                            deferredMeasurementCache,
+                          )
+                        }
 
-                      return <Column {...columnProps} />
-                    })}
-                  </Tablet>
-                </TableContainer>
-              )}
+                        return <Column {...columnProps} />
+                      })}
+                    </Tablet>
+                  </TableContainer>
+                )}
+              </AutoSizer>
             </AutoSizer>
-          </TableWrapper>
-          {/* <Pagination
+          )}
+        </InfiniteLoader>
+      </>
+    )}
+    {!infinityScroll && (
+      <>
+        <TableWrapper>
+          <AutoSizer>
+            {({ width, height }) => (
+              <TableContainer>
+                <Tablet
+                  headerHeight={ROW_HEIGHT}
+                  height={height}
+                  noRowsRenderer={() => (
+                    <NoData>
+                      {' '}
+                      {noDataMessage || ' No data available in table'}{' '}
+                    </NoData>
+                  )}
+                  onColumnClick={onColumnClick}
+                  onRowClick={({ event, index, rowData }) => {
+                    onRowClick({
+                      data: loadedData,
+                      event,
+                      index,
+                      rowData,
+                    })
+                  }}
+                  // onRowsRendered={props => {
+                  //   handleRowsScroll(props)
+                  // }}
+                  rowStyle={rowStyle}
+                  rowCount={loadedData.length}
+                  rowGetter={({ index }) => loadedData[index]}
+                  rowHeight={
+                    deferredMeasurementCache
+                      ? deferredMeasurementCache.rowHeight
+                      : ROW_HEIGHT
+                  }
+                  width={width - 2}
+                >
+                  {columns.map(column => {
+                    const columnProps = calculateColumnProps(loadedData, column)
+                    if (columnProps.dynamicHeight) {
+                      columnProps.cellRenderer = CellMeasurer(
+                        columnProps.cellRenderer,
+                        deferredMeasurementCache,
+                      )
+                    }
+
+                    return <Column {...columnProps} />
+                  })}
+                </Tablet>
+              </TableContainer>
+            )}
+          </AutoSizer>
+        </TableWrapper>
+        {/* <Pagination
             currentPage={
               variables ? variables.input.skip / variables.input.take + 1 : 1
             }
@@ -339,10 +296,9 @@ const Table = ({
             pageNeighbours={1}
             totalRecords={parseInt(count, 10)}
           /> */}
-        </>
-      )}
-    </Root>
-  )
-}
+      </>
+    )}
+  </Root>
+)
 
 export default Table

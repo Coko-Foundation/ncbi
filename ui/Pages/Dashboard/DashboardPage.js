@@ -19,6 +19,7 @@ import {
   ApproveBulk,
   ReadyPublishBulk,
   PublishBulk,
+  OrganizationAccess,
 } from './'
 
 import CreateBook from './CreateBook'
@@ -114,6 +115,18 @@ const NavigationBar = () => {
 
 const DashboardPage = props => {
   const [searchValue, setSearchValue] = useState('')
+  const bookQuery = query.GET_BOOKS
+  // const setPageMenu = useMenu()
+
+  // useEffect(() => {
+  //   setPageMenu({
+  //     type: 'update',
+  //     payload: {
+  //       page: [<CreateBook searchValue={searchValue} />],
+  //       pushRightAfter: 2,
+  //     },
+  //   })
+  // }, [searchValue])
 
   const columns = [
     {
@@ -128,7 +141,7 @@ const DashboardPage = props => {
       dataKey: 'workflow',
       disableSort: true,
       width: 70,
-      label: '|-|',
+      label: 'Type',
     },
     {
       cellRenderer: () => ({ cellData, rowData }) => (
@@ -139,30 +152,74 @@ const DashboardPage = props => {
       disableSort: true,
       label: 'Title',
     },
+    // {
+    //   cellRenderer: () => ({ cellData, rowData }) => (
+    //     <span title={cellData}>{new Date(cellData).toLocaleDateString()}</span>
+    //   ),
+    //   dynamicHeight: true,
+    //   dataKey: 'updated',
+    //   disableSort: true,
+    //   label: 'Last Updated',
+    // },
+
+    // {
+    //   cellRenderer: () => ({ cellData, rowData }) => (
+    //     <span title={cellData}>{new Date(cellData).toLocaleDateString()}</span>
+    //   ),
+    //   dynamicHeight: true,
+    //   dataKey: 'updated',
+    //   disableSort: true,
+    //   label: 'Last Published',
+    // },
   ]
 
   const tools = [
-    // PublishBulk,
-    // ReadyPublishBulk,
-    // ApproveBulk,
-    // DownloadBulk,
-    // ArchiveBulk,
+    PublishBulk,
+    ReadyPublishBulk,
+    ApproveBulk,
+    DownloadBulk,
+    ArchiveBulk,
     DeleteBulk,
   ]
 
   useMenu({
-    pushRightAfter: 2,
-    page: [<CreateBook />],
+    pushRightAfter: 3,
+    page: [<CreateBook />, <OrganizationAccess />],
   })
 
   return (
     <Root>
       <NavigationBar />
-      <TableWithToolbar pushRightAfter={0} tools={tools}>
-        {({ checkboxColumn, selectedRows, setSelectedRows }) => (
+      <TableWithToolbar
+        pushRightAfter={3}
+        query={bookQuery}
+        target="getBooks"
+        tools={tools}
+        variables={{
+          input: {
+            skip: 0,
+            sort: { direction: 'asc', field: ['title'] },
+            take: 10,
+            search: {
+              criteria: [
+                { field: 'title', operator: { fullSearch: searchValue } },
+              ],
+            },
+          },
+        }}
+      >
+        {({
+          checkboxColumn,
+          selectedRows,
+          setSelectedRows,
+          loadedData,
+          count,
+        }) => (
           <Table
             columns={[checkboxColumn].concat(columns)}
+            count={count}
             key="dashbaord"
+            loadedData={loadedData}
             noDataMessage="No books available"
             onColumnClick={props => {
               if (props.dataKey === 'id') props.event.stopPropagation()
@@ -170,8 +227,8 @@ const DashboardPage = props => {
             onRowClick={({ rowData, event, index }) =>
               props.history.push(`/bookmanager/${rowData.id}`)
             }
-            query={query.GET_BOOKS}
             selectedRows={selectedRows}
+            // setPagination={setPagination}
             setSelectedRows={setSelectedRows}
             target="getBooks"
             variables={{

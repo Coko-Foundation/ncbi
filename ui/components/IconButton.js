@@ -88,6 +88,10 @@ const StyledButton = styled(Button)`
     outline: none;
     border-radius: 2px;
   }
+
+  &:disabled {
+    cursor: not-allowed;
+  }
 `
 
 /**

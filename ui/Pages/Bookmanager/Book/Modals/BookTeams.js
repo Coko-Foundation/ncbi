@@ -108,7 +108,7 @@ export default ({ book }) => {
 
       <StyledModal isOpen={modalIsOpen}>
         <CreateModal>
-          <TableWithToolbar tools={[]}>
+          <TableWithToolbar query={query.GET_BOOK_COMPONENT} tools={[]}>
             {tableProps => (
               <>
                 <ModalHeader hideModal={() => setIsOpen(false)}>
