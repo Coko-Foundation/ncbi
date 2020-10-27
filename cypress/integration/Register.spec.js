@@ -17,8 +17,7 @@ describe('Ncbi Register  ', () => {
     cy.get('input[name="email"]').type(user.email)
     cy.get('input[name="password"]').type(user.password)
     cy.get('input[name="confirmpassword"]').type(user.password)
-    cy.get('.select__control').click()
-    cy.get('.select__control').click()
+    cy.get('.basic-single').click()
     cy.get('button[type="submit"]').click({ force: true })
 
     // cy.contains('User has been created successfully!')
