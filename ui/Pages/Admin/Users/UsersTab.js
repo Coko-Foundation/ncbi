@@ -80,7 +80,7 @@ const UsersTab = ({ organisation }) => {
     organization: organisation?.id,
     searchValue,
   })
-
+  console.log(variables)
   const { loading, data } = useQuery(query.GET_ORGANISATION_USERS, {
     notifyOnNetworkStatusChange: true,
     variables,
