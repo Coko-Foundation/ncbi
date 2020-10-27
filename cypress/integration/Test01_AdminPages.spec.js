@@ -201,7 +201,7 @@ describe('System Admin pages (Organisation)', () => {
     cy.get('input[name="email"]').type(generalUser.email)
     cy.get('input[name="password"]').type(generalUser.password)
     cy.get('input[name="confirmpassword"]').type(generalUser.password)
-    cy.get('.select__control')
+    cy.get('.basic-single')
       .type(organisation.name)
       .type('{downarrow}{enter}')
       .blur({ force: true })

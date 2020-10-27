@@ -34,7 +34,7 @@ describe('Book Manager', () => {
 
     cy.get('input[name="title"]').type(book.title)
 
-    cy.get('.select__control')
+    cy.get('.basic-single')
       // .type(organisation.name)
       .type('{enter}')
       .blur({ force: true })
@@ -119,7 +119,7 @@ describe('Book Manager', () => {
     cy.get('input[name="email"]').type(testUserBookTeam.email)
     cy.get('input[name="password"]').type(testUserBookTeam.password)
     cy.get('input[name="confirmpassword"]').type(testUserBookTeam.password)
-    cy.get('.select__control')
+    cy.get('.basic-single')
       .type(organisation.name)
       .type('{downarrow}{enter}')
       .blur({ force: true })

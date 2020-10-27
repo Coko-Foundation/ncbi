@@ -67,7 +67,7 @@ describe('Create Book workflow', () => {
     cy.get('input[name="title"]').type(book.title)
     cy.should('not.contain', 'Title is required')
 
-    cy.get('.select__control')
+    cy.get('.basic-single')
       .type(organisation.name)
       .type('{enter}')
       .blur({ force: true })
@@ -105,7 +105,7 @@ describe('Create Book workflow', () => {
 
     cy.get('input[name="title"]').type(book.title)
 
-    cy.get('.select__control')
+    cy.get('.basic-single')
       // .type(organisation.name)
       .type('{enter}')
       .blur({ force: true })
