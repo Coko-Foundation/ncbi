@@ -1,9 +1,9 @@
 /* eslint-disable no-return-await */
 /* eslint-disable no-param-reassign */
 const forEach = require('lodash/forEach')
-const config = require('config')
 
-const { Team, TeamMember, User } = require('@pubsweet/models')
+const { Team, TeamMember } = require('@pubsweet/models')
+const useTransaction = require('../../../models/helpers/useTransaction')
 
 const {
   TeamMemberFactory,
@@ -54,6 +54,7 @@ const checkUser = async (_, { search, exclude }, ctx, info) =>
 const updatePassword = async (_, { input }, ctx) => {
   const userId = ctx.user
   const { currentPassword, newPassword } = input
+  const User = ctx.connectors.User.model
 
   try {
     const u = await User.updatePassword(userId, currentPassword, newPassword)
@@ -64,6 +65,7 @@ const updatePassword = async (_, { input }, ctx) => {
 }
 
 const updateNcbiUser = async (_, { id, input }, ctx) => {
+  const User = ctx.connectors.User.model
   const { givenName, surname, username, email, teams } = input
   if (teams) {
     const teamMember = await TeamMember.query()
@@ -108,52 +110,55 @@ const updateNcbiUser = async (_, { id, input }, ctx) => {
 }
 
 const createNcbiUser = async (_, { input }, ctx) => {
-  const { organisations, ...props } = input
-  const allUsers = await ctx.connectors.User.model.all()
+  // userdata = givenName, surname, username, password, email
+  const { organisations, ...userData } = input
+  const User = ctx.connectors.User.model
 
-  validateUser(allUsers, props)
-
-  if (props.password) {
-    props.passwordHash = await ctx.connectors.User.model.hashPassword(
-      props.password,
-    )
-    delete props.password
+  if (!organisations || organisations.length === 0) {
+    throw new Error('User resolver: Create user: No organizations chosen')
   }
 
-  const user = await ctx.connectors.User.create(props, ctx)
+  const allUsers = await User.all()
+  validateUser(allUsers, userData)
 
-  await Promise.all(
-    organisations.map(async organisation => {
-      const team = await Team.query().findOne({
-        object_id: organisation,
-        object_type: 'Organisation',
-        role: 'user',
-      })
-      if (team) {
-        await TeamMember.query().insert({
+  const query = async trx => {
+    if (userData.password) {
+      userData.passwordHash = await User.hashPassword(userData.password)
+      delete userData.password
+    }
+
+    // const user = await ctx.connectors.User.create(props, ctx)
+    const user = await User.query(trx).insert(userData)
+
+    await Promise.all(
+      organisations.map(async organisation => {
+        const orgUserTeam = await Team.query(trx).findOne({
+          object_id: organisation,
+          object_type: 'Organisation',
+          role: 'user',
+        })
+
+        if (!orgUserTeam) {
+          throw new Error('User resolver: Create user: No org user team found')
+        }
+
+        await TeamMember.query(trx).insert({
           status: 'unverified',
-          teamId: team.id,
+          teamId: orgUserTeam.id,
           userId: user.id,
         })
-      } else {
-        await Team.query().upsertGraphAndFetch(
-          {
-            members: [{ status: 'unverified', user: { id: user.id } }],
-            name: config.authsome.teams.user.name,
-            objectId: organisation,
-            objectType: 'Organisation',
-            role: 'user',
-          },
-          { relate: true, unrelate: true },
-        )
-      }
-    }),
-  )
+      }),
+    )
 
-  return user
+    return user
+  }
+
+  return useTransaction(query)
 }
 
 const verifyUsers = async (_, { id: users, organisationId }, ctx) => {
+  const User = ctx.connectors.User.model
+
   await TeamMemberFactory.changeStatus(
     {
       object_id: organisationId,
@@ -183,6 +188,8 @@ const verifyUsers = async (_, { id: users, organisationId }, ctx) => {
 // }
 
 const rejectUsers = async (_, { id: users, organisationId }, ctx) => {
+  const User = ctx.connectors.User.model
+
   await TeamMemberFactory.changeStatus(
     {
       object_id: organisationId,
@@ -202,6 +209,8 @@ const changeStatusUser = async (
   { id: users, organisationId, status },
   ctx,
 ) => {
+  const User = ctx.connectors.User.model
+
   const teamService = await TeamService.findByObject({
     object_id: organisationId,
     object_type: 'Organisation',
