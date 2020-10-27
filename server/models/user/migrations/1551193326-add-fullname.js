@@ -19,7 +19,6 @@ exports.up = async knex =>
       .table('users', table => {
         table.string('givenName')
         table.string('surname')
-        // table.string('verificationAwardNumber')
       })
       .then(() => knex.schema.raw(addUserIndex)),
   ])
