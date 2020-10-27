@@ -81,7 +81,7 @@ const UsersTab = ({ organisation }) => {
     organization: organisation?.id,
     searchValue,
   })
-
+  console.log(variables)
   const { loading, data } = useQuery(query.GET_ORGANISATION_USERS, {
     notifyOnNetworkStatusChange: true,
     variables,
@@ -215,13 +215,22 @@ const UsersTab = ({ organisation }) => {
                 data.getOrganisation.users.results,
             }}
             tools={[UpdateTeamsBulk, UpdateUsersBulk]}
+            variables={variables}
           >
-            {({ checkboxColumn, selectedRows, setSelectedRows }) => (
+            {({
+              checkboxColumn,
+              selectedRows,
+              setSelectedRows,
+              loadedData,
+              count,
+            }) => (
               <Table
                 columns={[checkboxColumn].concat(columns)}
+                count={count}
                 dataTable={data}
                 deferredMeasurementCache={cache}
                 key="UsersTab"
+                loadedData={loadedData}
                 noDataMessage={s('pages.noUsers')}
                 onColumnClick={props => {
                   if (props.dataKey === 'id') props.event.stopPropagation()
