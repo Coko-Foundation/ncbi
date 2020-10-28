@@ -67,6 +67,7 @@ const bookComponentVersion = `
     date_created
     date_updated
     section_titles
+    url
   }
 `
 

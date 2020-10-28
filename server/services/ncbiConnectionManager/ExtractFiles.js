@@ -9,6 +9,7 @@ const NcbiService = require('./ncbiService')
 const FtpAdapter = require('./ftpAdapter')
 const { File } = require('@pubsweet/models')
 const FileType = require('file-type')
+const fs = require('fs')
 
 const FTP_WORD_OUTPUT_PATH = '/convert/word/out'
 
@@ -21,6 +22,10 @@ class ExtractFiles {
     this.service = new NcbiService(ftpAdapter)
 
     this.files = {}
+
+    if (!fs.existsSync('tmp')) {
+      fs.mkdirSync('tmp')
+    }
   }
 
   async start() {

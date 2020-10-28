@@ -36,45 +36,7 @@ const Preview = ({ book, values }) => {
 
   useEffect(() => {
     if (values?.fileVersions.length > 0) {
-      const title = values.fileVersions[0].sourceFile?.name.split('.')[0] || ''
-      const previewLinks = [
-        'https://preview.ncbi.nlm.nih.gov/books/prevqa/n/gtrbook/ack',
-        'https://preview.ncbi.nlm.nih.gov/books/prevqa/n/gtrbook/atomoxetine',
-        'https://preview.ncbi.nlm.nih.gov/books/prevqa/n/gtrbook/clobazam',
-        'https://preview.ncbi.nlm.nih.gov/books/prevqa/n/gtrbook/deutetrabenazine',
-        'https://preview.ncbi.nlm.nih.gov/books/prevqa/n/gtrbook/esomeprazole',
-        'https://preview.ncbi.nlm.nih.gov/books/prevqa/n/gtrbook/flibanserin',
-        'https://preview.ncbi.nlm.nih.gov/books/prevqa/n/gtrbook/introduction',
-        'https://preview.ncbi.nlm.nih.gov/books/prevqa/n/gtrbook/lesinurad',
-        'https://preview.ncbi.nlm.nih.gov/books/prevqa/n/gtrbook/mgs_policy',
-        'https://preview.ncbi.nlm.nih.gov/books/prevqa/n/gtrbook/piroxicam',
-        'https://preview.ncbi.nlm.nih.gov/books/prevqa/n/gtrbook/reviewers',
-        'https://preview.ncbi.nlm.nih.gov/books/prevqa/n/gtrbook/tamoxifen',
-        'https://preview.ncbi.nlm.nih.gov/books/prevqa/n/gtrbook/venlafaxine',
-        'https://preview.ncbi.nlm.nih.gov/books/prevqa/n/gtrbook/voriconazole',
-        'https://preview.ncbi.nlm.nih.gov/books/prevqa/n/gtrbook/abacavir',
-        'https://preview.ncbi.nlm.nih.gov/books/prevqa/n/bacvir4ed/ch01',
-        'https://preview.ncbi.nlm.nih.gov/books/prevqa/n/bacvir4ed/ch02',
-        'https://preview.ncbi.nlm.nih.gov/books/prevqa/n/bacvir4ed/ch03',
-        'https://preview.ncbi.nlm.nih.gov/books/prevqa/n/bacvir4ed/ch04',
-        'https://preview.ncbi.nlm.nih.gov/books/prevqa/n/bacvir4ed/ch05',
-        'https://preview.ncbi.nlm.nih.gov/books/prevqa/n/bacvir4ed/ch06',
-        'https://preview.ncbi.nlm.nih.gov/books/prevqa/n/bacvir4ed/ch07',
-        'https://preview.ncbi.nlm.nih.gov/books/prevqa/n/bacvir4ed/ch08',
-        'https://preview.ncbi.nlm.nih.gov/books/prevqa/n/bacvir4ed/ch09',
-        'https://preview.ncbi.nlm.nih.gov/books/prevqa/n/bacvir4ed/ch10',
-        'https://preview.ncbi.nlm.nih.gov/books/prevqa/n/bacvir4ed/ch11',
-        'https://preview.ncbi.nlm.nih.gov/books/prevqa/n/bacvir4ed/ch12',
-        'https://preview.ncbi.nlm.nih.gov/books/prevqa/n/bacvir4ed/ch13',
-        'https://preview.ncbi.nlm.nih.gov/books/prevqa/n/bacvir4ed/preface',
-        'https://preview.ncbi.nlm.nih.gov/books/prevqa/n/bacvir4ed/glossary',
-      ]
-
-      previewLinks.forEach(item => {
-        if (item.toLowerCase().indexOf(title.toLowerCase()) !== -1) {
-          setLink(item)
-        }
-      })
+      setLink(values.fileVersions[0].metadata.url)
     }
   }, [values?.fileVersions])
 
@@ -103,7 +65,9 @@ const Preview = ({ book, values }) => {
 
           <Button
             data-test-id="save-book-component-metadata"
-            disabled={values?.status === 'published'}
+            disabled={
+              values?.status === 'published' || values?.status === 'converting'
+            }
             onClick={() => {
               readyToPublishComponents({
                 update: (store, { data: { readyToPublishComponents } }) => {
