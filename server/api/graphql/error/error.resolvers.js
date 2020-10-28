@@ -7,7 +7,9 @@ const {
 const getErrors = async (_, { bookComponentVersionId, showHistory }, ctx) => {
   let errors = []
   if (!showHistory) {
-    errors = await Errors.query().where({ bookComponentVersionId })
+    if (bookComponentVersionId) {
+      errors = await Errors.query().where({ bookComponentVersionId })
+    }
   } else {
     const bookComponentVersion = await BookComponentVersion.query().findOne({
       id: bookComponentVersionId,

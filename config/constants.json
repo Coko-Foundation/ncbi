@@ -121,6 +121,7 @@
     "uploaded": "File Uploaded"
   },
   "status": {
+    "newVersion": "New Version",
     "error": "Error",
     "errors": "Errors",
     "query": "Query",

@@ -4,6 +4,7 @@
 /* eslint-disable no-return-await */
 const omit = require('lodash/omit')
 const pick = require('lodash/pick')
+const uuid = require('uuid')
 
 const {
   BookComponent,
@@ -76,36 +77,36 @@ class BookComponentService {
     return bookComponentVersions
   }
 
-  async clone(userId) {
-    // const {
-    //   bookComponentVersionId,
-    //   versionName,
-    //   isReplacement,
-    // } = this.baseModel
+  async newVersion(userId) {
+    const {
+      bookComponentVersionId,
+      versionName,
+      isReplacement,
+    } = this.baseModel
 
     const trx = await BookComponent.startTransaction()
 
     this.baseModel.versionName = (
       Number.parseInt(this.model.versionName, 10) + 1
     ).toString()
-    this.baseModel.status = 'preview'
+    this.baseModel.status = 'newVersion'
     this.baseModel.isReplacement = false
     this.baseModel.publishedDate = null
     this.baseModel.parentId = null
-    // this.baseModel.bookComponentVersionId = uuid.v4()
-    await this.save(trx)
+    this.baseModel.bookComponentVersionId = uuid.v4()
+    const newVersion = await this.save(trx)
 
-    // const clonedComponent = new BookComponent(
-    //   Object.assign(omit(this.model, ['id']), {
-    //     bookComponentVersionId,
-    //     isReplacement,
-    //     parentId: this.model.id,
-    //     publishedDate: new Date().toISOString(),
-    //     status: 'published',
-    //     versionName,
-    //   }),
-    // )
-    // await clonedComponent.save(trx)
+    const clonedComponent = new BookComponent(
+      Object.assign(omit(this.model, ['id']), {
+        bookComponentVersionId,
+        isReplacement,
+        parentId: this.model.id,
+        publishedDate: new Date().toISOString(),
+        status: 'published',
+        versionName,
+      }),
+    )
+    await clonedComponent.save(trx)
 
     await trx.commit()
 
@@ -117,6 +118,8 @@ class BookComponentService {
       },
       { relate: true },
     )
+
+    return newVersion
   }
 
   static async getBookComponent(data) {

@@ -43,6 +43,7 @@ class ExtractFiles {
         )
         await this.unzipFile(`tmp/${val.data.converted_files}`, val.data.job_id)
       }
+      fs.unlinkSync(`tmp/${val.data.converted_files}`)
     }
 
     await this.service.close()

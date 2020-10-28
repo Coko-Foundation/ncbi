@@ -111,7 +111,7 @@ const Errors = ({ book, values }) => {
         </TextWrapper>
         <div>
           <strong>
-            {`Errors in  ${values.fileVersions[0].sourceFile.name}(V${
+            {`Errors in  ${values.fileVersions[0]?.sourceFile.name}(V${
               values.fileVersions.length
             }) on ${moment(values.updated).format('YYYY-MM-DD hh:mm:ss')}`}
           </strong>

@@ -52,6 +52,7 @@ const Status = ({ status, ...props }) => {
   }
   const { s } = useContext(ConstantsContext)
   const [
+    NewVersion,
     Error, // 1
     Errors, // 2
     Query, // 3
@@ -73,6 +74,7 @@ const Status = ({ status, ...props }) => {
     RequestChanges, // 19
     Converting, // 20
   ] = [
+    ['newVersion', 'status.newVersion'],
     ['error', 'status.error'], // 1
     ['errors', 'status.errors'], // 2
     ['query', 'status.query'], // 3
@@ -173,6 +175,10 @@ const Status = ({ status, ...props }) => {
     case Approve[0]:
       icon = !icon ? <ApproveIcon /> : icon
       text = s(Approve[1])
+      break
+    case NewVersion[0]:
+      icon = !icon ? <PreviewIcon /> : icon
+      text = s(NewVersion[1])
       break
     case Published[0]:
       icon = !icon ? <PublishedIcon /> : icon

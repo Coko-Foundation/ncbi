@@ -92,7 +92,7 @@ export default ({ book, bookComponent, setBookComponentStatus, ...props }) => {
 
   const CHANNEL_ID =
     bookComponent &&
-    bookComponent?.channels.find(x => x.topic === 'error-channel').id
+    bookComponent?.channels.find(x => x.topic === 'error-channel')?.id
   const { currentUser } = useContext(CurrentUserContext)
 
   const usersList = getAllUsers(book, bookComponent) || []
