@@ -83,7 +83,7 @@ const OrganisationsPage = ({ props }) => {
       <Root>
         {' '}
         <TableWithToolbar
-          pushRightAfter={0}
+          pushRightAfter={-1}
           query={query.GET_ORGANISATIONS}
           target="getOrganisations"
           tools={[DeleteBulk]}
