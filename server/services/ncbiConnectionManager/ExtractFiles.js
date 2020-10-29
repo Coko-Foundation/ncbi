@@ -5,11 +5,11 @@
 /* eslint-disable no-await-in-loop */
 const config = require('config')
 const Zip = require('adm-zip')
-const NcbiService = require('./ncbiService')
-const FtpAdapter = require('./ftpAdapter')
+const fs = require('fs')
 const { File } = require('@pubsweet/models')
 const FileType = require('file-type')
-const fs = require('fs')
+const NcbiService = require('./ncbiService')
+const FtpAdapter = require('./ftpAdapter')
 
 const FTP_WORD_OUTPUT_PATH = '/convert/word/out'
 
@@ -42,8 +42,8 @@ class ExtractFiles {
           `${FTP_WORD_OUTPUT_PATH}/${val.data.converted_files}`,
         )
         await this.unzipFile(`tmp/${val.data.converted_files}`, val.data.job_id)
+        fs.unlinkSync(`tmp/${val.data.converted_files}`)
       }
-      fs.unlinkSync(`tmp/${val.data.converted_files}`)
     }
 
     await this.service.close()
