@@ -1,89 +1,56 @@
-/* eslint-disable no-param-reassign */
-/* eslint-disable no-debugger */
-/* eslint-disable react/jsx-no-bind */
 /* eslint-disable react/prop-types */
 import React, { Component } from 'react'
 import styled from 'styled-components'
-import update from 'immutability-helper'
 import { DropTarget } from 'react-dnd'
 import BookComponentRow from './BookComponentRow'
+import { Notification } from '../../../components'
 
 const Line = styled.hr`
   border: 1px solid #0b65cb;
 `
 class Container extends Component {
-  pushCard(bookComponent, index) {
-    this.state.bookComponents.splice(index, 0, bookComponent.row)
-
-    this.setState(
-      update(this.state, {
-        bookComponents: {
-          $set: this.state.bookComponents,
-        },
-      }),
-    )
-  }
-
-  removeCard(index) {
-    this.setState(
-      update(this.state, {
-        bookComponents: {
-          $splice: [[index, 1]],
-        },
-      }),
-    )
-  }
-
-  moveCard(dragIndex, hoverIndex) {
-    const { bookComponents } = this.state
-    const dragCard = bookComponents[dragIndex]
-
-    this.setState(
-      update(this.state, {
-        bookComponents: {
-          $splice: [
-            [dragIndex, 1],
-            [hoverIndex, 0, dragCard],
-          ],
-        },
-      }),
-    )
+  // eslint-disable-next-line no-useless-constructor
+  constructor(props) {
+    super(props)
   }
 
   render() {
-    // const { bookComponents } = this.state
-    const { connectDropTarget, bookComponents } = this.props
+    const { connectDropTarget, bookComponents, book } = this.props
     let style = {
       minHeight: '80px',
     }
-
     if (this.props.isOver) {
-      style = Object.assign(style, {
-        // backgroundColor: '#0B65CB',
-        // border: '2px solid #0B65CB',
-        // opacity: 0.5,
-        // margin: '10px',
-      })
+      style = Object.assign(style, { border: '1px dashed grey' })
     }
-
     return connectDropTarget(
       <div data-test-id={this.props.testId} style={{ ...style }}>
         {bookComponents.map((bookComponent, i) =>
-          // debugger
           bookComponent.title ? (
-            <BookComponentRow
-              canDrag={this.props.disableDnd}
-              changeSection={this.props.pushCard}
-              index={i}
-              key={bookComponent.id}
-              listId={this.props.id}
-              moveCard={this.props.moveCard}
-              onRowClick={this.props.onRowClick}
-              removeCard={this.props.removeCard}
-              row={bookComponent}
-              selectedRows={this.props.selectedRows}
-              setSelectedRows={this.props.setSelectedRows}
-            />
+            <>
+              <BookComponentRow
+                book={book}
+                canDrag={this.props.canDrag}
+                changeSection={this.props.pushCard}
+                // collapseAll={collapseAll}
+                collapsedParts={this.props.collapsed}
+                divisionName={this.props.divisionName}
+                dragComponent={this.props.dragComponent}
+                index={i}
+                key={`BookComponentRow${bookComponent.id}`}
+                listId={this.props.divisionId}
+                moveCard={this.props.moveCard}
+                onRowClick={this.props.onRowClick}
+                pushOneLevelUp={this.props.pushOneLevelUp}
+                removeCard={this.props.removeCard}
+                reorderPartComponent={this.props.reorderPartComponent}
+                row={bookComponent}
+                selectedRows={this.props.selectedRows}
+                setCardChild={this.props.setCardChild}
+                setCollapsed={this.props.setCollapsedPart}
+                setSelectedRows={this.props.setSelectedRows}
+                updateOrder={this.props.updateOrder}
+              />
+            </>
           ) : (
             <Line />
           ),
@@ -96,14 +63,14 @@ class Container extends Component {
 const bookComponentTarget = {
   drop(props, monitor, component) {
     const sourceObj = monitor.getItem()
-    props.updateOrder(sourceObj)
-  },
-  hover(props, monitor, component) {
-    const { id } = props
-    const sourceObj = monitor.getItem()
-    if (id !== sourceObj.listId && props.bookComponents.length === 0) {
-      sourceObj.index = props.bookComponents.length
-      props.pushCard(sourceObj, 0, id)
+
+    if (sourceObj.listId !== component.props.divisionId) {
+      sourceObj.listId = component.props.divisionId
+      if (sourceObj.row.componentType === 'part') {
+        Notification({ type: 'danger', message: "Can't change parts division" })
+      } else {
+        props.updateOrder(sourceObj)
+      }
     }
   },
 }

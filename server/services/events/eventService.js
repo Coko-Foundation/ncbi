@@ -18,7 +18,7 @@ class EventService {
     try {
       this.events[event].notifyObservers(data)
     } catch (e) {
-      throw Error('Could not find a registered event with that name')
+      throw Error(`Could not find a registered event with that name: ${event}`)
     }
   }
 }

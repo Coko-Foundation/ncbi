@@ -1,27 +1,20 @@
+/* eslint-disable react/prop-types */
 /* eslint-disable import/prefer-default-export */
 /* eslint-disable no-unused-expressions */
-/* eslint-disable react/prop-types */
-
 import React from 'react'
-import {
-  // Field,
-  FieldArray,
-} from 'formik'
-import {
-  // TextField as uiTextField,
-  // Icon,
-  Button,
-} from '@pubsweet/ui'
-import { th } from '@pubsweet/ui-toolkit'
-// import update from 'immutability-helper'
+import { FieldArray } from 'formik'
+// import { IconButton } from '@pubsweet/ui'
+// import { th } from '@pubsweet/ui-toolkit'
 import styled from 'styled-components'
 import Card from './Card'
-
-// region styled components
+import { IconButton } from '../../../../components'
+// #region styled components
 const style = {
   width: '100%',
 }
-
+const Flex = styled.div`
+  display: flex;
+`
 const ContentRoot = styled.div`
   display: flex;
   flex-direction: column;
@@ -36,7 +29,7 @@ const FlexRow = styled.div`
   width: 100%;
   display: flex;
   flex-flow: row nowrap;
-  font-family: ${props => props.theme.fontInterface};
+  font-family: ${(props) => props.theme.fontInterface};
   align-items: center;
 `
 
@@ -77,50 +70,32 @@ const RowItem = styled.div`
   height: 36px;
 `
 
-const ButtonNew = styled(Button)`
-  color: ${th('colorPrimary')};
-  border: ${th('borderWidth')} ${th('borderStyle')} ${th('colorPrimary')};
-  border-radius: ${th('borderRadius')};
-  cursor: pointer;
-  background: white;
-  margin: 0;
-  padding-top: 0;
-  padding-bottom: 0;
-  height: calc(${th('gridUnit')} * 5);
-  width: 100px;
-  &:hover {
-    background: transparent;
-  }
-  &:focus {
-    background: transparent;
-  }
-`
-// endregion
+// #endregion
 
-export const AuthorsContainer = ({ values, errors, type, key }) => {
+export const AuthorsContainer = ({ values, type, key }) => {
   let name = 'metadata.author'
   let formName = 'Author'
-  let arrayValues = values.metadata.author || []
+  let arrayValues = values?.metadata?.author || values?.metadata?.editor || []
   const emptyRow = {
     __typename: '',
-    id: '',
-    surname: '',
-    givenName: '',
-    suffix: '',
-    degrees: '',
     affiliation: '',
-    role: '',
+    degrees: '',
     email: '',
+    givenName: '',
+    id: '',
+    role: '',
+    suffix: '',
+    surname: '',
   }
   if (type === 'editor') {
-    values.metadata.editor.length < 1
+    !values?.metadata?.editor?.length
       ? values.metadata.editor.push(emptyRow)
       : null
     name = 'metadata.editor'
     formName = 'Editor'
-    arrayValues = values.metadata.editor || []
+    arrayValues = values?.metadata?.editor || []
   } else {
-    values.metadata.author.length < 1
+    values?.metadata?.author.length < 1
       ? values.metadata.author.push(emptyRow)
       : null
   }
@@ -131,21 +106,24 @@ export const AuthorsContainer = ({ values, errors, type, key }) => {
         <FieldArray
           key={key}
           name={name}
-          render={arrayHelpers => {
+          render={(arrayHelpers) => {
             const moveCard = (dragIndex, hoverIndex) => {
               arrayHelpers.swap(dragIndex, hoverIndex)
             }
             return (
               <>
-                <ButtonNew
-                  data-test-id="addAuthor"
-                  icon="add"
-                  onClick={() => arrayHelpers.push(emptyRow)}
-                  primary
-                  size="small"
-                >
-                  Add {formName}
-                </ButtonNew>
+                <Flex>
+                  <IconButton
+                    data-test-id="addAuthor"
+                    icon="plus"
+                    onClick={() => arrayHelpers.push(emptyRow)}
+                    primary
+                    size="small"
+                  >
+                    Add {formName}
+                  </IconButton>
+                </Flex>
+
                 <br />
                 <FlexColumn>
                   <FlexRow>

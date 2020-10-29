@@ -106,8 +106,9 @@ const NavigationBar = () => {
             // />,
           ]
         }
-        title={title}
-      />
+      >
+        {title}
+      </NavBar>
       <Filter isOpened={filterOpened} items={filterItems} />
     </div>
   )
@@ -137,7 +138,7 @@ const DashboardPage = props => {
       label: 'Source',
     },
     {
-      cellRenderer: () => ({ cellData }) => <BookIcon type={cellData} />,
+      cellRenderer: () => ({ rowData }) => <BookIcon book={rowData} />,
       dataKey: 'workflow',
       disableSort: true,
       width: 70,

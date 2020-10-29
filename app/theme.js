@@ -90,17 +90,16 @@ const Button = css`
   padding: 0;
   text-transform: none !important;
   width: ${props => (props.fullWidth ? '100%' : 'auto')};
-
   span {
     text-transform: none !important;
   }
 
   &:hover {
-    color: ${props => props.color || '#ffffff'};
+    color: ${props => props.color};
   }
 
   &:focus {
-    color: ${props => props.color || '#ffffff'};
+    color: ${props => props.color};
   }
 
   /* stylelint-disable-next-line order/properties-alphabetical-order */
@@ -146,13 +145,13 @@ const Options = css`
 `
 
 const edits = {
+  fontDefault: 'Source Sans Pro',
   colorText: '#212121',
   borderRadius: '2px',
   buttonBorderColor: '#ffffff',
   colorApprove: '#578000',
   colorPrimary: '#205493',
   colorSecondary: '#5792D8',
-  colorGreyLight: '#EEEEEE',
   colorGreyDark: '#BDBDBD',
   borderColor: '#aeb0b5',
   colorErrorLight: '#B40422',
@@ -164,6 +163,8 @@ const edits = {
   colorWarning: '#FDB81E',
   colorArchive: '#BEBEBE',
   // -end- colors for statuses
+  fontColor: '#212121',
+  colorRedPrimary: '#E31C3D',
   menuItemHeight: '32px',
   navColor: '#eeeeee',
   fontInterface: "'Source Sans Pro'",
@@ -171,6 +172,7 @@ const edits = {
   colorPrimaryDarker: '#205493;',
   colorWhite: '#ffffff;',
   colorGrey: '#aeb0B5;',
+  colorGreyLight: '#eeeeee;',
   cssOverrides: {
     ui: {
       Accordion,

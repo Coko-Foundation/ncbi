@@ -25,6 +25,9 @@ class BookComponent extends BaseModel {
     const { model: bookComponentFileModel } = require('../bookComponentFile')
     const { model: FileModel } = require('../file')
     const { model: Division } = require('../division')
+    const {
+      models: [{ model: User }],
+    } = require('@pubsweet/model-user')
 
     return {
       book: {
@@ -59,6 +62,14 @@ class BookComponent extends BaseModel {
         modelClass: BookComponentVersion,
         relation: Model.HasManyRelation,
       },
+      owner: {
+        join: {
+          from: 'book_component.owner_id',
+          to: 'users.id',
+        },
+        modelClass: User,
+        relation: Model.HasOneRelation,
+      },
       supplementaryFiles: {
         join: {
           from: 'book_component.id',
@@ -79,6 +90,14 @@ class BookComponent extends BaseModel {
       properties: {
         abstract: {
           type: ['string', 'null'],
+        },
+        bookComponents: {
+          default: [],
+          items: {
+            format: 'uuid',
+            type: 'string',
+          },
+          type: 'array',
         },
         bookComponentVersionId: {
           format: 'uuid',
@@ -103,9 +122,11 @@ class BookComponent extends BaseModel {
             book_component_id: '',
             date_created: null,
             date_updated: null,
+            editor: [],
             language: 'en',
             section_titles: [],
             sub_title: '',
+            url: null,
           },
           properties: {
             alt_title: {
@@ -156,13 +177,17 @@ class BookComponent extends BaseModel {
               default: '',
               type: ['string', 'null'],
             },
+            fileId: {
+              format: 'uuid',
+              type: ['string', 'null'],
+            },
             filename: {
               default: '',
               type: ['string', 'null'],
             },
             language: {
               default: 'en',
-              type: ['string', 'en'],
+              type: ['string', 'null'],
             },
             section_titles: {
               default: [],
@@ -171,9 +196,15 @@ class BookComponent extends BaseModel {
             sub_title: {
               type: ['string', 'null'],
             },
+            url: {
+              type: ['string', 'null'],
+            },
             type: ['object'],
           },
           type: ['object'],
+        },
+        ownerId: {
+          type: ['string', 'null'],
         },
         parentId: {
           type: ['string', 'null'],

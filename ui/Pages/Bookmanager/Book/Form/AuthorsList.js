@@ -69,8 +69,16 @@ const RowItem = styled.div`
 const UiTableField = styled(Field)`
   width: ${props => props.width};
   height: calc(${th('gridUnit')} * 4);
+  display: flex;
+  flex-flow: row wrap;
+  border: 1px solid red;
+  /* di splay: block !important; */
+  max-width: 100% !important;
   input {
-    margin: 5px;
+    margin: 5px !important;
+    display: block !important;
+    max-width: 100% !important;
+    border: 1px solid red;
   }
 `
 

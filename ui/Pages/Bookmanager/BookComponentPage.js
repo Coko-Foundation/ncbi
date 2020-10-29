@@ -1,7 +1,5 @@
 /* eslint-disable no-restricted-globals */
 /* eslint-disable no-shadow */
-/* eslint-disable no-debugger */
-/* eslint-disable prettier/prettier */
 /* eslint-disable react/prop-types */
 import React, { useEffect } from 'react'
 import styled from 'styled-components'
@@ -87,7 +85,10 @@ const Separator = styled.div`
   height: 35px;
   margin: 8px;
 `
-
+const MenuLink = styled(Link)`
+  color: white;
+  text-decoration: none;
+`
 const StatusView = ({ bookComponent, book }) => {
   const multiplePublishedVersions =
     book?.settings?.multiplePublishedVersions || false
@@ -174,9 +175,9 @@ const BookComponentPage = props => {
       setPageMenu({
         payload: {
           page: [
-            <Link to={bookurl}>
+            <MenuLink to={bookurl}>
               {data && data.getBook && data.getBook.title}
-            </Link>,
+            </MenuLink>,
             <BookMetadata book={data.getBook} />,
             <BookSettings book={data.getBook} />,
             <BookTeams book={data.getBook} />,

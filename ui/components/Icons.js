@@ -60,7 +60,7 @@ export const WarningIcon = styled.span`
   &::after {
     content: '!';
     position: absolute;
-    left: -2px;
+    left: -4px;
     color: ${props => props.color || 'black'};
     font-weight: bold;
   }
@@ -92,11 +92,12 @@ export const ErrorIcon = styled.div`
   display: inline-block;
   margin-right: 8px;
   &::after {
-    content: '!';
+    content: '! ';
     position: absolute;
     color: ${props => props.color || 'white'};
-    left: 8px;
+    left: 6px;
     top: -2px;
+    font-size: 19px;
   }
 `
 export const ApproveIcon = () => (
@@ -121,15 +122,19 @@ export const TechnicalReviewIcon = () => (
 export const PublishedIcon = () => (
   <LetterIcon background={th('colorApprove')}> </LetterIcon>
 )
+
 export const ReadyToPublishIcon = () => (
   <CircleIcon background={th('colorApprove')} />
 )
+
 export const ArchivedIcon = () => (
   <CircleIcon background={th('colorArchive')} fill />
 )
+
 export const InProductionIcon = () => (
   <CircleIcon background={th('colorReview')} fill />
 )
+
 export const NewFtpIcon = () => (
   <LetterIcon background={th('colorReview')}>F</LetterIcon>
 )
@@ -139,8 +144,17 @@ export const LockIcon = () => (
     lock
   </Icon>
 )
+
 export const UnLockIcon = () => (
   <Icon color="#212121" size={2}>
     unlock
   </Icon>
+)
+
+export const ConvertingIcon = () => (
+  <LetterIcon background="#0071BC">
+    <Icon color="#fff" size={2} style={{ marginTop: '3px' }}>
+      refresh-ccw
+    </Icon>
+  </LetterIcon>
 )

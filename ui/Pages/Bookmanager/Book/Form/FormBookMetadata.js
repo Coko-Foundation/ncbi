@@ -1,3 +1,5 @@
+/* eslint-disable jsx-a11y/label-has-associated-control */
+/* eslint-disable react/jsx-props-no-spreading */
 /* eslint-disable no-unused-vars */
 /* eslint-disable no-debugger */
 /* eslint-disable sort-keys */
@@ -9,12 +11,7 @@
 import config from 'config'
 import React, { useImperativeHandle, useEffect, useState } from 'react'
 import { withFormik, Form, Field, ErrorMessage } from 'formik'
-import {
-  ErrorText,
-  TextField as uiTextField,
-  TextArea as uiTextArea,
-  IconButton,
-} from '@pubsweet/ui'
+import { ErrorText, TextField, TextArea as uiTextArea } from '@pubsweet/ui'
 import DatePicker from 'react-datepicker'
 import { useDropzone } from 'react-dropzone'
 import 'react-datepicker/dist/react-datepicker.css'
@@ -23,7 +20,7 @@ import { isEmpty } from 'lodash'
 import moment from 'moment'
 import styled from 'styled-components'
 import { MetadataTabs } from '.'
-import { DateFields } from '../../../../components'
+import { DateFields, IconButton } from '../../../../components'
 
 // #region  Styled Components
 const Wraper = styled.div`
@@ -43,11 +40,6 @@ const InputWrapper = styled.div`
 const CoverInputWrapper = styled.div`
   display: flex;
   margin-bottom: calc(${th('gridUnit')} * 3);
-`
-
-const TextField = styled(uiTextField)`
-  margin-bottom: 0 !important;
-  width: 100%;
 `
 
 const TextArea = styled(uiTextArea)`
@@ -102,8 +94,10 @@ const Dropzone = styled.div`
 const ButtonsContainer = styled.div`
   display: flex;
   flex-direction: column;
-  align-content: center;
-  justify-content: center;
+  justify-content: space-around;
+  button {
+    height: auto;
+  }
 `
 const Filename = styled.div`
   float: right;
@@ -148,6 +142,7 @@ const Basic = ({
   dateformat,
   validateForm,
   file,
+  formikFormRef,
   ...props
 }) => {
   const { acceptedFiles, getRootProps, getInputProps } = useDropzone()
@@ -172,7 +167,7 @@ const Basic = ({
     }
   }, [acceptedFiles])
 
-  useImperativeHandle(props.formikFormRef, () => ({
+  useImperativeHandle(formikFormRef, () => ({
     triggerSave: async () => {
       submitForm()
       const isValid = await validateForm()
@@ -202,25 +197,29 @@ const Basic = ({
                       {url ? (
                         <img alt="preview" height="154" src={url} />
                       ) : (
-                        <span> drop cover here</span>
-                      )}
+                          <span> drop cover here</span>
+                        )}
                     </Dropzone>
                     <ButtonsContainer>
                       <IconButton
+                        color={th('colorPrimary')}
                         icon="upload-cloud"
-                        primary
+                        outline
                         {...getRootProps({ className: 'dropzone' })}
+                        size="small"
                       >
                         Upload
                       </IconButton>
                       <IconButton
+                        color={th('colorPrimary')}
                         icon="x"
                         onClick={() => {
                           setFileList([])
                           setUrl('')
                           setFieldValue('fileId', null)
                         }}
-                        primary
+                        outline
+                        size="small"
                       >
                         Remove
                       </IconButton>

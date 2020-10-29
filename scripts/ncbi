@@ -30,7 +30,7 @@ startApp () {
         array=("npx pubsweet server &")
         runApp "${array[@]}"
       else
-        array=("npx pubsweet start:client" "npx pubsweet start:server")
+        array=("npx pubsweet start:client" "npx pubsweet start:server" "node ./server/services/kafkaService/index.js")
         runApp "${array[@]}"
       fi
     else
@@ -39,6 +39,11 @@ startApp () {
   else
     BoldLog "app is already running"
   fi
+}
+
+loadJobMessage () {
+  array=("node ./server/services/kafkaService/reRunNcbiJob.js")
+  runApp "${array[@]}"
 }
 
 restartApp () {
@@ -182,6 +187,12 @@ while test $# -gt 0; do
     -s|--start)
       if test $# -gt 0; then
         startApp
+      fi
+      shift
+      ;;
+    -l|--load-data)
+      if test $# -gt 0; then
+        loadJobMessage
       fi
       shift
       ;;

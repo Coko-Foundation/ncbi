@@ -19,6 +19,7 @@ import {
   NewFtpIcon,
   LockIcon,
   UnLockIcon,
+  ConvertingIcon,
 } from '../components'
 import ConstantsContext from '../../app/constantsContext'
 
@@ -51,6 +52,7 @@ const Status = ({ status, ...props }) => {
   }
   const { s } = useContext(ConstantsContext)
   const [
+    NewVersion,
     Error, // 1
     Errors, // 2
     Query, // 3
@@ -68,9 +70,11 @@ const Status = ({ status, ...props }) => {
     Published, // 15
     ReadyToPublish, // 16
     Archived, // 17
-    ReviewRequested,
-    RequestChanges,
+    ReviewRequested, // 18
+    RequestChanges, // 19
+    Converting, // 20
   ] = [
+    ['newVersion', 'status.newVersion'],
     ['error', 'status.error'], // 1
     ['errors', 'status.errors'], // 2
     ['query', 'status.query'], // 3
@@ -90,6 +94,7 @@ const Status = ({ status, ...props }) => {
     ['archived', 'status.archived'], // 17
     ['reviewRequested', 'status.reviewRequested'], // 18
     ['requestChanges', 'status.revise'], // 19
+    ['converting', 'bookComponent.status.converting'], // 20
   ]
 
   switch (status) {
@@ -171,6 +176,10 @@ const Status = ({ status, ...props }) => {
       icon = !icon ? <ApproveIcon /> : icon
       text = s(Approve[1])
       break
+    case NewVersion[0]:
+      icon = !icon ? <PreviewIcon /> : icon
+      text = s(NewVersion[1])
+      break
     case Published[0]:
       icon = !icon ? <PublishedIcon /> : icon
       text = s(Published[1])
@@ -182,6 +191,10 @@ const Status = ({ status, ...props }) => {
     case Archived[0]:
       icon = !icon ? <ArchivedIcon /> : icon
       text = s(Archived[1])
+      break
+    case Converting[0]:
+      icon = !icon ? <ConvertingIcon /> : icon
+      text = s(Converting[1])
       break
     default:
       icon = ''

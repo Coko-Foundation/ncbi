@@ -1,3 +1,4 @@
+/* eslint-disable no-console */
 /* eslint-disable no-return-await */
 const ftp = require('basic-ftp')
 const logger = require('@pubsweet/logger')
@@ -11,6 +12,7 @@ class FtpService {
     this.client = new ftp.Client()
     this.client.ftp.verbose = true
     await this.client.access(this.connection)
+    return this.client
   }
 
   async uploadFile(localPath, remotePath) {
@@ -22,8 +24,13 @@ class FtpService {
     }
   }
 
-  async send(command) {
-    this.client.send(command)
+  async downloadTo(writeStream, remotePath) {
+    try {
+      return await this.client.downloadTo(writeStream, remotePath)
+    } catch (error) {
+      console.log(error)
+      return false
+    }
   }
 
   close() {

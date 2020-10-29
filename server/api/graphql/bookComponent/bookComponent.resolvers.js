@@ -1,19 +1,14 @@
+/* eslint-disable no-await-in-loop */
 /* eslint-disable no-return-await */
 /* eslint-disable no-param-reassign */
 const uuid = require('uuid')
-const { map, groupBy, flatten } = require('lodash')
+const { map, groupBy, flatten, uniq } = require('lodash')
+const FileType = require('file-type')
+const concat = require('concat-stream')
 const {
   getPubsub,
   asyncIterators,
 } = require('pubsweet-server/src/graphql/pubsub')
-
-const {
-  StreamService,
-  // NcbiConnectionFactory,
-  BookComponentService,
-  FileService,
-  DivisionService,
-} = require('../../../services')
 
 const {
   Book,
@@ -26,7 +21,18 @@ const {
   Review,
 } = require('@pubsweet/models')
 
+const {
+  StreamService,
+  WordPackage,
+  BookComponentService,
+  BookComponentOrder,
+  FileService,
+  DivisionService,
+} = require('../../../services')
+
 const { ON_UPLOAD_PROGRESS } = asyncIterators
+
+const CONVERSION_COMPLETED = 'CONVERSION_COMPLETED'
 
 const getBookComponents = async (_, { bookId }, ctx) => {
   const bookComponent = await BookComponent.query().where({ bookId })
@@ -50,20 +56,15 @@ const getBookComponent = async (_, { id }, ctx) => {
     { eager: '[members.[user, alias]]' },
   )
 
-  return Object.assign({}, bookComponent, {
-    teams,
-  })
+  return { ...bookComponent, teams }
 }
 
 const createNewPublishedVersion = async (_, { id }, context) => {
   const bookComponentService = await BookComponentService.getBookComponent({
     id,
   })
-  const { model } = await BookComponentService.CreateNewVersion(
-    bookComponentService,
-    context.user,
-  )
-  return model
+
+  return bookComponentService.newVersion(context.user)
 }
 
 const uploadReplaceSupplementaryFile = async (_, { file, id }, context) => {
@@ -195,149 +196,90 @@ const renameSupplementaryFile = async (_, { name, id }, context) => {
 const uploadConvertFiles = async (_, { files, id: bookId }, context) => {
   const pubsub = await getPubsub()
 
-  const dbModels = await Promise.all(
+  const dbFileModels = await Promise.all(
     files.map(
       async file =>
+        // eslint-disable-next-line no-async-promise-executor
         new Promise(async (resolve, reject) => {
           const { fileSize } = file
           const { stream, filename } = await file.data
-
-          /* Save File to Database */
-          StreamService.fileToDatabase(
-            { filename, fileSize, stream },
-            {
-              finish: async data => {
-                const {
-                  fileServiceConverted,
-                  fileServiceSource,
-                  fileServiceSupport,
-                  fileServiceImage,
-                } = await FileService.saveSourceConvertedFile(data)
-
-                resolve({
-                  converted: fileServiceConverted,
-                  images: fileServiceImage,
-                  source: fileServiceSource,
-                  supportFiles: fileServiceSupport,
-                })
-              },
-              uploadProgress: percentage => {
-                pubsub.publish(`${ON_UPLOAD_PROGRESS}.${context.user}`, {
-                  uploadConvertFileProgress: {
-                    file: filename,
-                    percentage,
-                    status: percentage === 100 ? 'uploaded' : 'uploading',
-                    total: files.length,
-                  },
-                })
-              },
+          pubsub.publish(`${ON_UPLOAD_PROGRESS}.${context.user}`, {
+            uploadConvertFileProgress: {
+              file: filename,
+              percentage: 1,
+              status: 'uploading',
+              total: files.length,
             },
+          })
+          stream.pipe(
+            concat(async sourceBuffer => {
+              const fileServiceSource = new FileService({
+                category: 'source',
+                fileSize,
+                mimeType: (await FileType.fromBuffer(sourceBuffer)).mime,
+                name: filename,
+                source: sourceBuffer,
+              })
+              resolve(await fileServiceSource.save())
+            }),
           )
         }),
     ),
   )
 
-  const bookComponents = await Promise.all(
-    dbModels.map(
-      async ({
-        converted,
-        source: { model: sourceFile },
-        supportFiles,
-        images,
-      }) => {
-        const { model: convertedFile } = converted
-        pubsub.publish(`${ON_UPLOAD_PROGRESS}.${context.user}`, {
-          uploadConvertFileProgress: {
-            file: sourceFile.name,
-            percentage: 80,
-            status: 'converting',
-            total: files.length,
-          },
-        })
-        /* Send Stream File to NCBI */
-        // NcbiConnectionFactory.SendWordFile(sourceFile.source, sourceFile.name, {
-        //   finish: () => {
-        //     pubsub.publish(`${ON_UPLOAD_PROGRESS}.${context.user}`, {
-        //       uploadConvertFileProgress: {
-        //         file: sourceFile.name,
-        //         percentage: 100,
-        //         status: 'converted',
-        //         total: files.length,
-        //       },
-        //     })
-        //   },
-        // })
+  let book = await await Book.query().findOne({ id: bookId })
 
-        pubsub.publish(`${ON_UPLOAD_PROGRESS}.${context.user}`, {
-          uploadConvertFileProgress: {
-            file: sourceFile.name,
-            percentage: 100,
-            status: 'converted',
-            total: files.length,
-          },
-        })
+  const bookComponents = []
+  const iteration = await WordPackage.sendforConversion(dbFileModels, {
+    domain: book.metadata.book_id,
+  })
+  let msg = await iteration.next()
+  while (!msg.done) {
+    const data = msg.value
 
-        const filesModel = [
-          {
-            bookComponentId: null,
-            category: 'converted',
-            fileId: convertedFile.id,
-          },
-          {
-            bookComponentId: null,
-            category: 'source',
-            fileId: sourceFile.id,
-          },
-          ...supportFiles.map(support => ({
-            bookComponentId: null,
-            category: support.category,
-            fileId: support.id,
-          })),
-          ...images.map(image => ({
-            bookComponentId: null,
-            category: image.category,
-            fileId: image.id,
-          })),
-        ]
-
-        const parsedData = await converted.parseXML()
-        if (parsedData) {
-          return await BookComponentService.CreateNewVersion(
-            {
-              abstract: parsedData.metadata.abstract,
-              bookId,
-              componentType: parsedData.type,
-              files: filesModel,
-              metadata: {
-                ...parsedData.metadata,
-                book_component_id: parsedData.id,
-                date_created: await parsedData.metadata.date_created,
-                date_updated: await parsedData.metadata.date_updated,
-                filename: sourceFile.name,
-                section_titles: (
-                  (parsedData.body || parsedData.namedBookPartBody || {})
-                    .section || []
-                ).map(sec => sec.title),
-              },
-              title: parsedData.metadata.title,
-            },
-            context.user,
-          )
-        }
-        return await BookComponentService.CreateNewVersion(
-          {
-            bookId,
-            files: filesModel,
-            metadata: {
-              filename: sourceFile.name,
-            },
-            title: sourceFile.name,
-          },
-          context.user,
-        )
+    pubsub.publish(`${ON_UPLOAD_PROGRESS}.${context.user}`, {
+      uploadConvertFileProgress: {
+        file: data.file.name,
+        percentage: 100,
+        status: 'uploaded',
+        total: files.length,
       },
-    ),
-  )
+    })
+
+    const componentService = await BookComponentService.getBookComponentByFilename(
+      { bookId, parentId: null },
+      data.file.name,
+    )
+
+    const id = componentService ? componentService.model.id : uuid.v4()
+
+    if (componentService) {
+      await BookComponent.query()
+        .patch({
+          metadata: {
+            ...componentService.model.metadata,
+            fileId: data.file.id,
+            filename: data.file.name,
+          },
+          status: 'converting',
+        })
+        .findOne({ id: componentService.model.id })
+    } else {
+      const newBookComponent = await BookComponentService.create({
+        bookId,
+        id,
+        metadata: { fileId: data.file.id, filename: data.file.name },
+        ownerId: context.user,
+        status: 'converting',
+        title: 'Untitled',
+      })
+
+      bookComponents.push(newBookComponent)
+    }
+
+    data.bookComponentId = id
+    msg = await iteration.next()
+  }
 
   const divisions = await Division.query().where({
     bookId,
@@ -363,13 +305,21 @@ const uploadConvertFiles = async (_, { files, id: bookId }, context) => {
     }),
   )
 
-  return await Book.query().findOne({ id: bookId })
+  book = await book.getDivisions()
+
+  let bookComponentsDiv = flatten(
+    book.divisions.map(division => division.bookComponents),
+  )
+
+  bookComponentsDiv = bookComponentsDiv.slice(0, 50)
+
+  return { ...book, bookComponents: bookComponentsDiv }
 }
 
 const updateBookComponent = async (_, { id, input }, ctx) => {
   if (input.metadata) {
     const { metadata } = await BookComponent.query().findById(id)
-    input.metadata = Object.assign({}, metadata, input.metadata)
+    input.metadata = { ...metadata, ...input.metadata }
   }
   const bookComponent = await BookComponent.query().patchAndFetchById(id, input)
 
@@ -383,7 +333,12 @@ const updateBookComponent = async (_, { id, input }, ctx) => {
     label: 'body',
   })
 
-  await divisionService.orderDivisionBy()
+  const orderService = new BookComponentOrder(divisionService)
+  await orderService.orderBy()
+
+  ctx.connectors.Events.model.notify('BookComponentUpdated', {
+    data: bookComponent,
+  })
 
   return updatedBookComponent
 }
@@ -403,21 +358,50 @@ const updateBookComponents = async (_, { bookComponents }, ctx) =>
 
 const updateBookComponentOrder = async (
   _,
-  { divisionId, index, id, bookId },
+  { divisionId, index = 0, ids, partId, bookId },
   ctx,
 ) => {
+  // Clear divisions of bookComponents
   const divisions = await Division.query().where({ bookId })
 
-  divisions.forEach(async division => {
-    division.bookComponents = division.bookComponents.filter(bc => bc !== id)
-    if (division.id === divisionId) {
-      division.bookComponents.splice(index, 0, id)
-    }
+  await Promise.all(
+    ids.map(async id => {
+      divisions.forEach(async division => {
+        division.bookComponents = division.bookComponents.filter(
+          bc => bc !== id,
+        )
+        if (division.id === divisionId) {
+          division.bookComponents.splice(index, 0, id)
+        }
 
-    await Division.query()
-      .patch({ bookComponents: division.bookComponents })
-      .findOne({ id: division.id })
-  })
+        await Division.query()
+          .patch({ bookComponents: division.bookComponents })
+          .findOne({ id: division.id })
+      })
+
+      // Clear bookComponents of bookComponents
+      const bookComponent = (
+        await BookComponent.query().where({ bookId })
+      ).find(bc => bc.bookComponents.indexOf(id) >= 0)
+
+      if (bookComponent) {
+        bookComponent.bookComponents = bookComponent.bookComponents.filter(
+          bc => bc !== id,
+        )
+
+        await BookComponent.query()
+          .patch({ bookComponents: bookComponent.bookComponents })
+          .findOne({ id: bookComponent.id })
+      }
+    }),
+  )
+  if (partId) {
+    const bookPart = await BookComponent.query().findOne({ id: partId })
+    bookPart.bookComponents.splice(index, 0, ...ids)
+    await BookComponent.query()
+      .patch({ bookComponents: uniq(bookPart.bookComponents) })
+      .findOne({ id: partId })
+  }
 
   const book = await Book.query().findOne({ id: bookId })
   return book
@@ -478,6 +462,31 @@ const readyToPublishComponents = async (_, { bookComponents }, ctx) => {
   return allBookComponentServices
 }
 
+const addBookComponent = async (_, { id: bookId, input }, context) => {
+  const bookCompService = await BookComponentService.create(
+    {
+      abstract: input.content,
+      bookId,
+      componentType: 'part',
+      metadata: {
+        abstract: input.content,
+        author: input.metadata.editor,
+        title: input.name,
+      },
+      ownerId: context.user,
+      title: input.name,
+    },
+    context.user,
+  )
+  const divisionService = await DivisionService.getDivision({
+    bookId,
+    label: 'body',
+  })
+  await divisionService.addBookComponents([bookCompService])
+
+  return bookCompService.model
+}
+
 module.exports = {
   BookComponent: {
     async channels(bookComponent, _, ctx) {
@@ -506,11 +515,10 @@ module.exports = {
     async fileVersions(bookComponent) {
       bookComponent.fileVersions = Promise.all(
         (bookComponent.fileVersions || []).map(async fv => {
-          fv.files = await fv.getFiles()
+          fv.files = await fv.getFiles({})
           return fv
         }),
       )
-
       return await bookComponent.fileVersions
     },
     async publishedVersions(bookComponent, _, ctx) {
@@ -530,6 +538,7 @@ module.exports = {
       return bookComponentModel
     },
     async reviewsFiles(bookComponent, _, ctx) {
+      if (bookComponent.componentType === 'part') return []
       const channel = await Channel.query().findOne({
         bookComponentVersionId: bookComponent.bookComponentVersionId,
       })
@@ -555,9 +564,9 @@ module.exports = {
 
       return fileVersions.length > 0 && fileVersions[0].bookComponentId
         ? await Review.query().where({
-            bookComponentVersionId: fileVersions[0].bookComponentId,
-            fileVersionId: fileVersions[0].id,
-          })
+          bookComponentVersionId: fileVersions[0].bookComponentId,
+          fileVersionId: fileVersions[0].id,
+        })
         : []
     },
     async supplementaryFiles(bookComponent, _, ctx) {
@@ -569,12 +578,13 @@ module.exports = {
         .where({ parentId })
         .orWhere({ id: parentId, parentId: null })
 
-      return await BookComponent.getFiles().for(
+      return await BookComponent.getFiles({}).for(
         publishedBookComponents.map(bc => bc.id),
       )
     },
   },
   Mutation: {
+    addBookComponent,
     createNewPublishedVersion,
     deleteSupplementaryFile,
     publishBookComponents,
@@ -592,6 +602,18 @@ module.exports = {
     getBookComponents,
   },
   Subscription: {
+    conversionCompleted: {
+      resolve: async (bookComponent, _, context) => {
+        const bc = new BookComponent(bookComponent)
+        return await bc
+          .getBookComponentVersions()
+          .orderByRaw('file_versions.version_name::int desc')
+      },
+      subscribe: async (_, vars, context) => {
+        const pubsub = await getPubsub()
+        return pubsub.asyncIterator(`${CONVERSION_COMPLETED}.${vars.bookId}`)
+      },
+    },
     uploadConvertFileProgress: {
       subscribe: async (_, vars, context) => {
         const pubsub = await getPubsub()

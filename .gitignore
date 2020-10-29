@@ -4,7 +4,7 @@ uploads
 logs
 *.env
 app.pid
-
+tmp
 .env
 .devcontainer
 .vscode

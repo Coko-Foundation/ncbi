@@ -20,7 +20,6 @@ import {
   ModalHeader,
   ProgressBar,
 } from '../../../../components'
-
 import query from '../../graphql'
 
 Modal.setAppElement('#root')
@@ -29,26 +28,6 @@ Modal.defaultStyles.overlay.backgroundColor = 'rgba(0,0,0,0.8)'
 const Root = styled.div`
   font-family: ${th('fontInterface')};
 `
-
-const NewButton = styled(Button)`
-  color: ${th('colorPrimary')};
-  border: ${th('borderWidth')} ${th('borderStyle')} ${th('colorPrimary')};
-  border-radius: ${th('borderRadius')};
-
-  background: white;
-  margin: 0;
-  padding-top: 0;
-  padding-bottom: 0;
-  height: 35px;
-
-  &:hover {
-    background: transparent;
-  }
-  &:focus {
-    background: transparent;
-  }
-`
-
 const Wrapper = styled.div`
   min-height: 300px;
 `
@@ -143,7 +122,7 @@ export default ({ book }) => {
   const [uploadBookComponent] = useMutation(query.UPLOAD_CONVERT_FILE)
   const { s } = useContext(ConstantsContext)
 
-  const conversionBulkFinished = fileList.every(f => f.status === 'converted')
+  const conversionBulkFinished = fileList.every(f => f.status === 'uploaded')
   useEffect(() => {
     if (conversionBulkFinished) {
       setIsOpen(false)
@@ -152,16 +131,17 @@ export default ({ book }) => {
   }, [conversionBulkFinished])
   return (
     <Root>
-      <NewButton
+      <Button
+        color={th('colorWhite')}
         data-test-id="bookUpload"
         onClick={e => {
           setIsOpen(true)
         }}
-        primary
+        outline
         size="small"
       >
         Bulk upload
-      </NewButton>
+      </Button>
       {!conversionBulkFinished && !modalIsOpen && !isEmpty(currentFile) && (
         <FixedUploadConvertLoader>
           <ProgressBar
@@ -187,7 +167,7 @@ export default ({ book }) => {
             }}
             minimize
           >
-            Bulk upload
+            Upload
           </ModalHeader>
           <ModalBody>
             <>
@@ -238,8 +218,13 @@ export default ({ book }) => {
                     })}
                     multiple
                   />
-                  <NewButton primary>Select files</NewButton>{' '}
-                  <span> or drop files here</span>
+                  <div>
+                    <Button primary size="small">
+                      Select files
+                    </Button>
+                    <br />
+                    <span> or drop files here</span>
+                  </div>
                 </Dropzone>
                 <FileList>
                   {fileList.map((item, index) => (
@@ -344,7 +329,7 @@ export default ({ book }) => {
                   },
                   variables: {
                     files: fileList
-                      .filter(f => f.status !== 'converted')
+                      .filter(f => f.status !== 'uploaded')
                       .map(file =>
                         Object.assign({ data: file }, { fileSize: file.size }),
                       ),
@@ -353,6 +338,7 @@ export default ({ book }) => {
                 })
               }}
               primary
+              size="small"
             >
               Upload
             </Button>

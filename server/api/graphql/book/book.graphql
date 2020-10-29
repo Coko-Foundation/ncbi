@@ -4,6 +4,8 @@ type Book {
   updated: DateTime
   #collections: [Collections!]
   divisions: [Division]!
+  bookComponents: [BookComponent]
+  parts: [BookComponent]
   file: File
   organisation: Organisation
   teams: [BookTeam]
@@ -76,6 +78,8 @@ type SettingsBook {
   citationType: Int
   formatPublicationDate: String
   formatChapterDate: String
+  group_chapters_in_parts: Boolean
+  add_body_to_parts: Boolean
 }
 
 input SettingsBookInput {
@@ -89,6 +93,8 @@ input SettingsBookInput {
   citationType: Int
   formatPublicationDate: String
   formatChapterDate: String
+  group_chapters_in_parts: Boolean
+  add_body_to_parts: Boolean
 }
 
 input TocSettingsInput {
@@ -152,7 +158,7 @@ type BookOutput {
 }
 
 extend type Query {
-  getBook(id: ID!, input: SearchModelInput): Book!
+  getBook(id: ID!, limit: Int, before: ID): Book!
   getBooks(input: SearchModelInput): BookOutput!
   getBookDivisions(bookId: ID!): [Division!]
 }

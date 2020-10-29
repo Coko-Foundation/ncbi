@@ -6,7 +6,13 @@ import React from 'react'
 import styled from 'styled-components'
 import 'react-datepicker/dist/react-datepicker.css'
 import { Tabs } from '@pubsweet/ui'
-import { BookComponentMetadata, Files, Preview, ManageTeams } from './index'
+import {
+  BookComponentMetadata,
+  Files,
+  Preview,
+  ManageTeams,
+  Errors,
+} from './index'
 
 const TabContainer = styled.div`
   width: 100%;
@@ -52,7 +58,11 @@ const BookComponentTabs = ({ book, bookComponent }) => {
     {
       label: 'Errors',
       key: '#errors',
-      content: <TabContainer>Errors</TabContainer>,
+      content: (
+        <TabContainer>
+          <Errors book={book} values={bookComponent} />
+        </TabContainer>
+      ),
     },
   ]
 

@@ -4,10 +4,12 @@ const TeamUserService = require('./team/teamUserService')
 const TeamMemberService = require('./team/teamMemberService')
 const BookCreateService = require('./book/bookCreateService')
 const BookService = require('./book/bookService')
+const BookComponentOrder = require('./bookComponent/bookComponentOrder')
 const DivisionService = require('./division/divisionService')
 const SearchService = require('./search/searchService')
 const StreamService = require('./stream/streamService')
 const NcbiConnectionFactory = require('./ncbiConnectionManager/ncbiConnectionFactory')
+const WordPackage = require('./ncbiConnectionManager/wordPackage')
 const BookComponentService = require('./bookComponent/bookComponentService')
 const FileService = require('./file/fileService')
 const BookPart = require('./xmlBaseModel/bookPart')
@@ -21,6 +23,7 @@ module.exports = {
   BookComponentService,
   BookComponentStatus,
   BookCreateService,
+  BookComponentOrder,
   BookPart,
   BookService,
   DivisionService,
@@ -35,5 +38,6 @@ module.exports = {
   TeamMemberService,
   TeamService,
   TeamUserService,
+  WordPackage,
   XmlFactory,
 }

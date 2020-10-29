@@ -1,147 +1,29 @@
+/* eslint-disable jsx-a11y/label-has-associated-control */
 /* eslint-disable no-unused-expressions */
 /* eslint-disable sort-keys */
-/* eslint-disable no-debugger */
-/* eslint-disable react/prop-types */
-/* eslint-disable  no-unused-vars */
-/* eslint-disable react/jsx-sort-props */
 /* eslint-disable jsx-a11y/label-has-for */
+/* eslint-disable react/prop-types */
 import React, { useImperativeHandle, useEffect, useContext } from 'react'
 import { withFormik, Form, Field, ErrorMessage } from 'formik'
-import { ErrorText, TextField, Checkbox, Select } from '@pubsweet/ui'
-import { th, lighten } from '@pubsweet/ui-toolkit'
+import { ErrorText } from '@pubsweet/ui'
 import { isEmpty } from 'lodash'
 import { useLazyQuery } from '@apollo/react-hooks'
-import styled from 'styled-components'
-import { Toggle } from '../../../components'
 import query from '../../Admin/graphql'
-import { OrganisationInput } from './'
+import {
+  InputWrapper,
+  Line,
+  TextFieldComponent,
+  SelectComponent,
+  CheckBoxComponent,
+  ToggleComponent,
+  ColumnWraper,
+  Column,
+} from '../../../components'
+import OrganisationInput from './OrganisationInput'
 import ConstantsContext from '../../../../app/constantsContext'
 
-const Wraper = styled.div`
-  display: flex;
-  padding: 10px;
-`
-
-const Column = styled.div`
-  width: 50%;
-  display: inline-block;
-  padding-right: 10px;
-`
-
-const UiField = styled(Field)`
-  width: 90%;
-  margin-bottom: 15px;
-`
-const Children = styled.div`
-  margin-left: 70px;
-`
-const InputWrapper = styled.div`
-  display: ${props => (props.hidden ? 'none' : 'flex')};
-  align-items: flex-start;
-  margin-bottom: calc(${th('gridUnit')} / 2);
-  label {
-    padding: 10px;
-    color: ${th('colorText')};
-    width: 40%;
-  }
-  > div {
-    width: 60%;
-  }
-`
-
-const Line = styled.div`
-  height: 1px;
-  border-bottom: 1px solid ${lighten('colorBorder', 0.1)};
-`
-
-const TextFieldComponent = ({ field, form, ...props }) => (
-  <TextField {...field} {...props} />
-)
 const menuoptions = [{ value: 'Word', label: 'Word to  XML' }]
 
-const MenuComponent = ({ field, form: { setFieldValue }, team, ...props }) => (
-  <Select
-    menuPortalTarget={document.body}
-    onChange={selected => {
-      if (selected) {
-        if (selected.value === 'Word') {
-          setFieldValue('settings.chapterIndependently', true)
-        }
-        setFieldValue(field.name, selected.value)
-      } else {
-        setFieldValue(field.name, null)
-      }
-    }}
-    className={props.className || 'select-test'}
-    options={props.options}
-    value={props.options.filter(option => option.value === field.value)}
-  />
-)
-
-const ToggleComponent = ({ field, form: { setFieldValue }, ...props }) => (
-  <Toggle
-    label={props.label}
-    field={field}
-    value={field.value}
-    onClick={value => {
-      setFieldValue(field.name, value)
-    }}
-    name={field.name}
-    {...props}
-  />
-)
-
-const TogglePublish = ({ field, form: { setFieldValue }, ...props }) => (
-  <Toggle
-    label={props.label}
-    field={field}
-    onClick={value => {
-      if (!value) {
-        setFieldValue(`settings.eachChapter`, false)
-        setFieldValue(`settings.completeBook`, false)
-      }
-      setFieldValue(field.name, value)
-    }}
-    {...props}
-  />
-)
-
-const ToggleField = ({
-  field,
-  form: { setFieldValue, values },
-  team,
-  onClick,
-  ...props
-}) => (
-  <>
-    <Toggle
-      onClick={
-        onClick ||
-        (value => {
-          setFieldValue(field.name, value)
-        })
-      }
-      value={field.value}
-      {...field}
-      disabled={props.disabled}
-      locked={props.locked}
-      title={props.locked ? 'Only System Admins can change this setting' : ''}
-    />
-  </>
-)
-
-const CheckboxComponent = ({ field, form: { setFieldValue }, ...props }) => (
-  <Checkbox
-    name={field.name}
-    label={props.label}
-    checked={field.value}
-    onChange={value => {
-      if (!props.disabled) {
-        setFieldValue(field.name, !field.value)
-      }
-    }}
-  />
-)
 const publicationDateOptions = [
   { label: 'Year (YYYY)', value: 'YYYY' },
   { label: 'Year range (YYYY-YYYY)', value: 'YYYY-YYYY' },
@@ -162,9 +44,11 @@ const Basic = ({
   editMode,
   values,
   validateForm,
+  setFieldValue,
+  formikFormRef,
   ...props
 }) => {
-  useImperativeHandle(props.formikFormRef, () => ({
+  useImperativeHandle(formikFormRef, () => ({
     triggerSave: async () => {
       submitForm()
       const isValid = await validateForm()
@@ -233,14 +117,16 @@ const Basic = ({
   return (
     <div>
       <Form onSubmit={handleSubmit}>
-        <Wraper>
+        <ColumnWraper>
           <Column>
             <br />
-            <label htmlFor="title">{s('book.title')} *</label>
-            <UiField name="title" component={TextFieldComponent} />
-            <ErrorMessage name="title" component={ErrorText} />
+            <Field
+              component={TextFieldComponent}
+              label={`${s('book.title')}*`}
+              name="title"
+            />
             <br />
-            <UiField
+            <Field
               component={OrganisationInput}
               getOrganisations={getOrganisations}
               name="organisationId"
@@ -253,18 +139,7 @@ const Basic = ({
                 }))
               }
             />
-            <ErrorMessage name="organisationId" component={ErrorText} />
-            <label htmlFor="workflow">Conversion workflow *</label>
-            <UiField
-              name="workflow"
-              component={MenuComponent}
-              options={menuoptions}
-              readonly={editMode}
-              className="test-conversion-workflow"
-              placeholder="Select conversion workflow "
-            />
-
-            <ErrorMessage name="workflow" component={ErrorText} />
+            <ErrorMessage component={ErrorText} name="organisationId" />
           </Column>
           <Column>
             <br />
@@ -272,55 +147,73 @@ const Basic = ({
             <Line />
             <InputWrapper>
               <label htmlFor="workflow">{s('book.conversionWorkflow')} *</label>
-              <UiField
+              <Field
+                component={SelectComponent}
                 name="workflow"
-                component={MenuComponent}
+                onChange={selected => {
+                  if (selected.value === 'Word') {
+                    setFieldValue('settings.chapterIndependently', true)
+                  }
+                }}
                 options={menuoptions}
                 placeholder="Select conversion workflow "
               />
             </InputWrapper>
-            <ErrorMessage name="workflow" component={ErrorText} />
+            <ErrorMessage component={ErrorText} name="workflow" />
             <InputWrapper>
-              <label>{s('book.publishChaptersIndependently')}</label>
-              <UiField
-                name="settings.chapterIndependently"
+              <label htmlFor="publishChaptersIndependently">
+                {s('book.publishChaptersIndependently')}
+              </label>
+              <Field
+                checked
                 component={ToggleComponent}
                 disabled={values.workflow === 'Word'}
-                checked
+                name="settings.chapterIndependently"
+                value={values.settings.chapterIndependently}
               />
             </InputWrapper>
             <InputWrapper>
-              <label>{s('book.supportMultiplePublishedVersions')}</label>
-              <UiField
-                name="settings.multiplePublishedVersions"
+              <label htmlFor="supportMultiplePublishedVersions">
+                {s('book.supportMultiplePublishedVersions')}
+              </label>
+              <Field
+                checked
                 component={ToggleComponent}
-                checked
+                name="settings.multiplePublishedVersions"
               />
             </InputWrapper>
             <InputWrapper>
-              <label> {s('book.displayPDF')}</label>
-              <UiField
+              <label htmlFor="displayPDF"> {s('book.displayPDF')}</label>
+              <Field
+                component={ToggleComponent}
                 name="settings.publishPdfDownload"
-                component={TogglePublish}
+                onClick={value => {
+                  if (!value) {
+                    setFieldValue(`settings.eachChapter`, false)
+                    setFieldValue(`settings.completeBook`, false)
+                  }
+                }}
               />
             </InputWrapper>
             <>
               <InputWrapper>
                 <label />
-                <UiField
-                  name="settings.eachChapter"
-                  label={s('book.eachChapter')}
-                  component={CheckboxComponent}
+                <Field
+                  component={CheckBoxComponent}
                   disabled={!values.settings.publishPdfDownload}
+                  label={s('book.eachChapter')}
+                  name="settings.eachChapter"
+                  value={!values.settings.eachChapter}
                 />
               </InputWrapper>
               <InputWrapper>
                 <label />
-                <UiField
-                  name="settings.completeBook"
-                  label={s('book.completeBook')}
-                  component={CheckboxComponent}
+                <Field
+                  component={CheckBoxComponent}
                   disabled={!values.settings.publishPdfDownload}
+                  label={s('book.completeBook')}
+                  name="settings.completeBook"
+                  value={!values.settings.completeBook}
                 />
               </InputWrapper>
               <InputWrapper>
@@ -333,8 +226,10 @@ const Basic = ({
               </InputWrapper>
             </>
             <InputWrapper>
-              <label>{s('book.requireApprovalPreview')}</label>
-              <UiField
+              <label htmlFor="approvalPreview">
+                {s('book.requireApprovalPreview')}
+              </label>
+              <Field
                 component={ToggleComponent}
                 name="settings.requireApprovalPreview"
               />
@@ -347,8 +242,8 @@ const Basic = ({
               <label htmlFor="settings.citationType">
                 {s('book.citationType.name')}
               </label>
-              <UiField
-                component={MenuComponent}
+              <Field
+                component={SelectComponent}
                 name="settings.citationType"
                 options={citationTypeOptions}
               />
@@ -357,78 +252,79 @@ const Basic = ({
             <strong>{s('book.dateFormats')}</strong>
             <Line />
             <InputWrapper>
-              <label>{s('book.formatPublicationDate')}</label>
-              <UiField
+              <label htmlFor="publicationDate">
+                {s('book.formatPublicationDate')}
+              </label>
+              <Field
+                component={SelectComponent}
                 name="settings.formatPublicationDate"
-                component={MenuComponent}
                 options={publicationDateOptions}
               />
             </InputWrapper>
             <ErrorMessage
-              name="settings.formatPublicationDate"
               component={ErrorText}
+              name="settings.formatPublicationDate"
             />
             <InputWrapper>
-              <label>{s('book.formatChapterDate')}</label>
-              <UiField
+              <label htmlFor="chapterDate">{s('book.formatChapterDate')}</label>
+              <Field
+                component={SelectComponent}
                 name="settings.formatChapterDate"
-                component={MenuComponent}
                 options={chapterDateOptions}
               />
             </InputWrapper>
             <ErrorMessage
-              name="settings.formatChapterDate"
               component={ErrorText}
+              name="settings.formatChapterDate"
             />
           </Column>
-        </Wraper>
+        </ColumnWraper>
         <br />
         <strong>{s('book.tableOfContents')}</strong>
         <Line />
-        <Wraper>
+        <ColumnWraper>
           <Column>
-            <InputWrapper hidden>
+            <InputWrapper>
               <label htmlFor="settings.toc.group_chapters_in_parts">
                 {s('book.groupChaptersIntoParts')}
               </label>
-              <UiField
-                component={ToggleField}
-                name="settings.toc.group_chapters_in_parts"
+              <Field
+                component={ToggleComponent}
+                name="settings.group_chapters_in_parts"
+                onClick={value => {
+                  if (!value) {
+                    setFieldValue('settings.add_body_to_parts', value)
+                  }
+                }}
               />
             </InputWrapper>
-            <InputWrapper hidden>
-              <label htmlFor="settings.toc.order_parts_by">
-                {s('book.orderPartsBy')}
+            <InputWrapper>
+              <label htmlFor="settings.toc.add_body_to_parts">
+                {s('book.addBodyContentToParts')}
               </label>
-              <UiField
-                component={MenuComponent}
-                name="settings.toc.order_parts_by"
-                options={[
-                  {
-                    label: s('book.orderChapters.az'),
-                    value: 'a-z',
-                    selected: true,
-                  },
-                ]}
+              <Field
+                component={ToggleComponent}
+                disabled={!values.settings.group_chapters_in_parts}
+                name="settings.add_body_to_parts"
+                value={values.settings.add_body_to_parts} // this is to ecpicitly set value if we change from another component
               />
             </InputWrapper>
             <InputWrapper>
               <label htmlFor="settings.toc.order_chapters_by">
                 {s('book.orderChaptersBy')}
               </label>
-              <UiField
-                component={MenuComponent}
+              <Field
+                component={SelectComponent}
                 name="settings.toc.order_chapters_by"
                 options={orderChapterOptions}
-                value="number"
               />
             </InputWrapper>
             <InputWrapper>
               <label htmlFor="settings.toc.display_headings">
                 {s('book.displayHeadings.name')}
               </label>
-              <UiField
-                component={MenuComponent}
+              <Field
+                component={SelectComponent}
                 name="settings.toc.display_headings"
                 options={displayheadingsOptions}
               />
@@ -440,14 +336,14 @@ const Basic = ({
             </div>
             <InputWrapper>
               <label htmlFor="settings.toc.author">{s('book.authors')}</label>
-              <UiField component={ToggleField} name="settings.toc.author" />
+              <Field component={ToggleComponent} name="settings.toc.author" />
             </InputWrapper>
             <InputWrapper>
               <label htmlFor="settings.toc.date_created">
                 {s('book.orderChapters.dateCreated')}
               </label>
-              <UiField
-                component={ToggleField}
+              <Field
+                component={ToggleComponent}
                 name="settings.toc.date_created"
               />
             </InputWrapper>
@@ -455,27 +351,31 @@ const Basic = ({
               <label htmlFor="settings.toc.date_updated">
                 {s('book.orderChapters.dateUpdated')}
               </label>
-              <UiField
-                component={ToggleField}
+              <Field
+                component={ToggleComponent}
                 name="settings.toc.date_updated"
               />
             </InputWrapper>
           </Column>
           <Column>
+            <br />
             <InputWrapper>
               <label htmlFor="settings.toc.subtitle">
                 {s('book.subtitle')}
               </label>
-              <UiField component={ToggleField} name="settings.toc.subtitle" />
+              <Field component={ToggleComponent} name="settings.toc.subtitle" />
             </InputWrapper>
             <InputWrapper>
               <label htmlFor="settings.toc.alt_title">
                 {s('book.altTitle')}
               </label>
-              <UiField component={ToggleField} name="settings.toc.alt_title" />
+              <Field
+                component={ToggleComponent}
+                name="settings.toc.alt_title"
+              />
             </InputWrapper>
           </Column>
-        </Wraper>
+        </ColumnWraper>
       </Form>
     </div>
   )
@@ -500,18 +400,21 @@ const FormBook = withFormik({
       requireApprovalPreview: (values || {}).requireApprovalPreview || false,
       formatPublicationDate: publicationDateOptions[3].value,
       formatChapterDate: chapterDateOptions[1].value,
+      group_chapters_in_parts: false,
+      add_body_to_parts: false,
+      toc: {
+        order_chapters_by: 'number',
+        display_headings: 'chapterTitle',
+      },
     },
   }),
 
   validate: values => {
     const errors = {}
-
     !values.title ? (errors.title = 'Title is required') : null
-
     !values.workflow
       ? (errors.workflow = 'Conversion  workflow  is required')
       : null
-
     !values.organisationId
       ? (errors.organisationId = 'Organization is required')
       : null

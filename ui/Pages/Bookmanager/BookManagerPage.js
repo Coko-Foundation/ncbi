@@ -1,30 +1,46 @@
-/* eslint-disable camelcase */
+/* eslint-disable no-unused-expressions */
 /* eslint-disable no-param-reassign */
-/* eslint-disable no-plusplus */
-/* eslint-disable no-shadow */
-/* eslint-disable no-debugger */
-/* eslint-disable prettier/prettier */
+/* eslint-disable consistent-return */
+/* eslint-disable react/jsx-sort-props */
+/* eslint-disable sort-keys */
 /* eslint-disable react/prop-types */
 import React, { useEffect, useState } from 'react'
 import styled from 'styled-components'
 import { useQuery, useMutation, useApolloClient } from '@apollo/react-hooks'
-import { Accordion, Checkbox, IconButton as uiIconButton } from '@pubsweet/ui'
-
-import { th, lighten } from '@pubsweet/ui-toolkit'
+import { getOperationName } from 'apollo-utilities'
+import { Accordion, Button, Checkbox } from '@pubsweet/ui'
+import { th } from '@pubsweet/ui-toolkit'
 import { cloneDeep } from 'lodash'
 import DivisionContainer from './Book/DivisionContainer'
 import query from './graphql'
-import { ActionBar, DragAndDrop } from '../../components'
+import {
+  ActionBar,
+  DragAndDrop,
+  NavBar,
+  Document,
+  IconButton,
+  Line,
+  BookIcon,
+  Notification,
+} from '../../components'
+import { FilterButton } from '../Filters'
 import useMenu from './../../common/useMenu'
 import { ConfirmPublishing } from './BookComponent'
-
 import {
   BookMetadata,
   BookSettings,
   BookTeams,
   BookUpload,
   BookTOC,
+  BookPart,
+  MoveBookComponents,
 } from './Book/Modals'
+import {
+  sortedBookComponents,
+  pushCardFn,
+  dragComponentFn,
+  bcListFlat,
+} from './bookManagerFunctions'
 
 const Root = styled.div`
   display: flex;
@@ -32,74 +48,16 @@ const Root = styled.div`
   margin-left: 20px;
   margin-right: 20px;
 `
-
-const Header = styled.div`
+const SelectAll = styled.div`
+  margin-left: 32px;
+  padding: 8px;
+`
+const HeaderAccorddion = styled.div`
+  position: absolute;
   display: flex;
-  flex-direction: row;
-  align-content: space-between;
-  justify-content: space-between;
+  left: 100px;
 `
-const Title = styled.div`
-  color: ${th('colorText')};
-  font-family: ${th('fontInterface')};
-  font-size: ${th('fontSizeHeading5')};
-  line-height: 52px;
-`
-const Line = styled.div`
-  height: 1px;
-  border: 1px solid ${lighten('colorPrimary', 0.8)};
-`
-
-const Column = styled.div`
-  flex: 0 0 ${props => props.width || '100px'};
-  display: flex;
-  justify-content: center;
-  flex-direction: column;
-  text-align: left;
-  padding: 0 0.5em;
-  margin: 0px;
-`
-
-const ColumnTitle = styled.div`
-  flex: 1 1;
-  display: flex;
-  justify-content: center;
-  flex-direction: column;
-  text-align: left;
-  padding: 0 0.5em;
-  margin: 0px;
-`
-
-const Row = styled.div`
-  display: flex;
-  flex-direction: row;
-  flex-wrap: wrap;
-  width: 100%;
-  > .header {
-    align-content: left;
-    font-weight: 900;
-  }
-  /* margin-left: 10px; */
-  height: ${props => props.height || '40px'};
-`
-const IconButton = styled(uiIconButton)`
-  padding-right: 8px;
-  svg {
-    max-width: 20px;
-  }
-`
-
-const arrayMove = (arr, oldIndex, newIndex) => {
-  if (newIndex >= arr.length) {
-    let k = newIndex - arr.length + 1
-    while (k--) {
-      arr.push(undefined)
-    }
-  }
-  arr.splice(newIndex, 0, arr.splice(oldIndex, 1)[0])
-  return arr // for testing
-}
-
+const PART = 'part'
 const BookManagerPage = ({
   history,
   match: {
@@ -108,7 +66,14 @@ const BookManagerPage = ({
 }) => {
   const client = useApolloClient()
   const [selectedRows, setSelectedRows] = useState([])
-  const { data, loading } = useQuery(query.GET_BOOK_USERS, {
+  const [collapseAll, setcollapseAll] = useState(false)
+  const [selectAll, setSelectAll] = useState(false)
+  const [collapsed, setCollapsed] = useState([])
+  const [treeList, setTreeList] = useState()
+  // #region  Tree and hande data change
+  const setPageMenu = useMenu()
+
+  const { data, loading, subscribeToMore } = useQuery(query.GET_BOOK_USERS, {
     variables: {
       id: bookId,
       input: {
@@ -135,7 +100,50 @@ const BookManagerPage = ({
       ? selectedRows.every(x => x.status === 'preview')
       : false
 
-  const setPageMenu = useMenu()
+  const setCollapsedPart = partId => {
+    const indx = collapsed.findIndex(x => x === partId)
+    if (indx < 0) {
+      const arr = cloneDeep(collapsed)
+      arr.push(partId)
+      setCollapsed(arr)
+    } else {
+      const arr = cloneDeep(collapsed)
+      arr.splice(indx, 1)
+      setCollapsed(arr)
+    }
+  }
+  useEffect(() => {
+    if (collapseAll) {
+      setCollapsed(
+        cloneDeep(
+          // eslint-disable-next-line array-callback-return
+          data?.getBook?.bookComponents.map(itm => {
+            if (itm.componentType === PART) {
+              return itm.id
+            }
+          }),
+        ),
+      )
+    } else {
+      setCollapsed([])
+    }
+  }, [collapseAll])
+
+  useEffect(() => {
+    if (selectAll) {
+      const body = data.getBook.divisions.find(div => div.label === 'body')
+      setSelectedRows(
+        cloneDeep(
+          data?.getBook?.bookComponents.filter(
+            itm => itm.componentType !== PART && itm.divisionId === body.id,
+          ),
+        ),
+      )
+    } else {
+      setSelectedRows([])
+    }
+  }, [selectAll])
+
   useEffect(() => {
     if (data && data.getBook) {
       setPageMenu({
@@ -163,100 +171,94 @@ const BookManagerPage = ({
       })
 
       setSelectedRows([...updatedSelection])
+      const bcFullList = bcListFlat(data)
+      setTreeList(bcFullList)
     }
   }, [JSON.stringify(data)])
-  const checker = (arr, target) => target.every(v => arr.includes(v))
-  if (loading) return null
+  // #endregion
 
+  useEffect(() => {
+    subscribeToMore({
+      document: query.CONVERT_SUBSCRIPTION,
+      updateQuery: (prev, { subscriptionData }) => {
+        if (!subscriptionData.data) return prev
+      },
+      variables: { bookId },
+    })
+  })
+
+  if (loading) return null
   return (
     <>
+      <NavBar
+        navComponents={[
+          // <TextField
+          //   name="search"
+          //   onChange={event => setSearch({ value: event.target.value })}
+          //   placeholder="search"
+          //   value={search.value}
+          //   width="50px!important"
+          // />,
+          <BookTOC book={data?.getBook} divisions={data?.getBook.divisions} />,
+          <FilterButton />,
+        ]}
+        pushRightAfter={1}
+      >
+        <Document format={data?.getBook.workflow} />{' '}
+        <BookIcon book={data?.getBook} /> <div> {data?.getBook.title}</div>
+      </NavBar>
       <Root>
-        <Header>
-          <Title>{data?.getBook.title}</Title>
-          <BookTOC book={data.getBook} divisions={data.getBook.divisions} />
-        </Header>
         {data.getBook.divisions.map(section => [
           <Accordion
-            label={section.label
-              .replace(/([a-z0-9])([A-Z])/g, '$1 $2')
-              .toUpperCase()}
+            label={section.label.replace(/([a-z0-9])([A-Z])/g, '$1 $2')}
             startExpanded
           >
-            <Row height="40px">
-              <Column width="15px">
+            {section.label === 'body' &&
+            data?.getBook?.settings.group_chapters_in_parts ? (
+              <HeaderAccorddion>
+                <BookPart book={data.getBook} />
+                <Button
+                  color={th('colorPrimaryDarker')}
+                  onClick={() => setcollapseAll(!collapseAll)}
+                  outline
+                  size="small"
+                >
+                  {collapseAll ? 'Expand all' : 'Collapse all'}
+                </Button>
+              </HeaderAccorddion>
+            ) : (
+              ''
+            )}
+            {section.label === 'body' && (
+              <SelectAll>
                 <Checkbox
-                  checked={
-                    checker(selectedRows, section.bookComponents) &&
-                    selectedRows.length &&
-                    section.bookComponents.length
-                  }
-                  name="checkbox"
-                  onChange={event => {
-                    if (event.target.checked) {
-                      setSelectedRows(
-                        section.bookComponents.concat(selectedRows),
-                      )
-                    } else {
-                      const removeIndex = []
-                      section.bookComponents.forEach(bc => {
-                        selectedRows.forEach((selectedBc, index) => {
-                          if (bc.id === selectedBc.id) {
-                            removeIndex.push(selectedBc.id)
-                          }
-                        })
-                      })
-
-                      const updatedSelectedRows = selectedRows.filter(
-                        sel => !removeIndex.includes(sel.id),
-                      )
-
-                      setSelectedRows([...updatedSelectedRows])
-                    }
-                  }}
+                  label="Select All "
+                  checked={selectAll}
+                  onChange={event => setSelectAll(event.target.checked)}
                 />
-              </Column>
-              <ColumnTitle className="header">TITLE</ColumnTitle>
-              <Column className="header">VERSION</Column>
-              <Column className="header" width="150px">
-                LAST PUBLISHED
-              </Column>
-              <Column className="header">STATUS </Column>
-              <Column className="header" width="200px">
-                LAST UPDATED
-              </Column>
-            </Row>
+              </SelectAll>
+            )}
             <DivisionContainer
-              bookComponents={section.bookComponents}
-              disableDnd={
+              book={data && data.getBook}
+              bookComponents={sortedBookComponents(
+                treeList?.filter(item => item.divisionId === section.id),
+                section.bookComponents,
+              )}
+              canDrag={
                 data.getBook.settings?.toc?.order_chapters_by === 'manual'
               }
+              key={`division${section.id}`}
+              divisionId={section.id}
+              divisionName={section.label}
               id={section.id}
-              moveCard={(dragIndex, moveIndex) => {
-                const dataUpdate = cloneDeep(
-                  client.readQuery({
-                    query: query.GET_BOOK_USERS,
-                    variables: {
-                      id: bookId,
-                      input: {
-                        skip: 0,
-                        sort: { direction: 'asc', field: ['username'] },
-                        take: 10,
-                      },
-                    },
-                  }),
-                )
-
-                dataUpdate.getBook.divisions = cloneDeep(
-                  dataUpdate.getBook.divisions,
-                ).map(div => {
-                  if (div.id === section.id) {
-                    div.bookComponents = arrayMove(
-                      div.bookComponents,
-                      dragIndex,
-                      moveIndex,
-                    )
-                  }
-                  return div
+              dragComponent={({ operation, monitor, targetRow, moveIndex }) => {
+                const { returnObj, dataUpdate } = dragComponentFn({
+                  operation,
+                  monitor,
+                  targetRow,
+                  moveIndex,
+                  client,
+                  data,
                 })
 
                 client.writeQuery({
@@ -271,94 +273,87 @@ const BookManagerPage = ({
                     },
                   },
                 })
+
+                return returnObj
               }}
               onRowClick={item => {
                 const bookComponentUrl = `/bookmanager/${bookId}/${item.bookComponentVersionId}`
                 history.push(bookComponentUrl)
               }}
               pushCard={(bookComponent, index, sectionId) => {
-                const dataUpdate = cloneDeep(
-                  client.readQuery({
+                try {
+                  const dataUpdate = pushCardFn(
+                    bookComponent,
+                    index,
+                    sectionId,
+                    client,
+                    data,
+                    section,
+                  )
+                  client.writeQuery({
+                    data: dataUpdate,
                     query: query.GET_BOOK_USERS,
                     variables: {
-                      id: bookId,
+                      id: data.getBook.id,
                       input: {
                         skip: 0,
                         sort: { direction: 'asc', field: ['username'] },
                         take: 10,
                       },
                     },
-                  }),
-                )
-
-                const foundDivision = section
-
-                const previousDivision = data.getBook.divisions.find(
-                  div => div.id === bookComponent.listId,
-                )
-                bookComponent.listId = sectionId
-                const foundIndex = previousDivision.bookComponents.findIndex(
-                  div => div.id === bookComponent.row.id,
-                )
-                previousDivision.bookComponents.splice(foundIndex, 1)
-                ;(foundDivision?.bookComponents || []).splice(
-                  index,
-                  0,
-                  bookComponent.row,
-                )
-
-                client.writeData({
-                  data: previousDivision,
-                  id: `Division:${previousDivision.id}`,
-                })
-
-                client.writeData({
-                  data: bookComponent.row,
-                  id: `BookComponent:${bookComponent.row.id}`,
-                })
-
-                client.writeData({
-                  data: foundDivision,
-                  id: `Division:${sectionId}`,
-                })
-
-                dataUpdate.getBook.divisions = cloneDeep(
-                  dataUpdate.getBook.divisions,
-                ).map(div => {
-                  if (div.id === previousDivision.id) {
-                    return previousDivision
-                  }
-                  if (div.id === sectionId) {
-                    return foundDivision
-                  }
-                  return div
-                })
-
-                client.writeQuery({
-                  data: dataUpdate,
-                  query: query.GET_BOOK_USERS,
-                  variables: {
-                    id: data.getBook.id,
-                    input: {
-                      skip: 0,
-                      sort: { direction: 'asc', field: ['username'] },
-                      take: 10,
-                    },
-                  },
-                })
+                  })
+                } catch (e) {
+                  Notification({
+                    type: 'danger',
+                    title: 'An error happened',
+                    message: 'cant drop',
+                  })
+                }
               }}
               selectedRows={selectedRows}
               setSelectedRows={setSelectedRows}
+              collapsed={collapsed}
+              setCollapsedPart={setCollapsedPart}
               testId={section.label}
-              updateOrder={({ listId: divisionId, index, row: { id } }) => {
-                updateBookComponentOrder({
-                  variables: {
-                    bookId: data.getBook.id,
-                    divisionId,
-                    id,
-                    index,
-                  },
-                })
+              updateOrder={({
+                listId: divisionId,
+                index,
+                row: { id, partId },
+              }) => {
+                const correctDivision =
+                  divisionId &&
+                  data.getBook.divisions.findIndex(x => x.id === divisionId) >
+                    -1
+
+                const correctPart =
+                  !partId ||
+                  (partId &&
+                    data.getBook.parts.findIndex(x => x.id === partId) > -1)
+                if (correctDivision && correctPart) {
+                  updateBookComponentOrder({
+                    refetchQueries: [getOperationName(query.GET_BOOK_USERS)],
+                    variables: {
+                      bookId: data.getBook.id,
+                      divisionId,
+                      ids: [id],
+                      index,
+                      partId,
+                    },
+                  })
+                } else {
+                  !correctDivision
+                    ? Notification({
+                        type: 'warning',
+                        message: 'Cant drop outside divisions',
+                      })
+                    : null
+                  !correctPart
+                    ? Notification({
+                        type: 'warning',
+                        message: 'Cant drop in a chapter',
+                      })
+                    : null
+                }
               }}
             />
           </Accordion>,
@@ -373,8 +368,8 @@ const BookManagerPage = ({
             data-test-id="update-book-component-status"
             disabled={!Publish}
           />,
-
           <IconButton
+            background={th('colorPrimary')}
             data-test-id="update-book-component-status"
             disabled={!readyToPublish}
             icon="check"
@@ -393,8 +388,17 @@ const BookManagerPage = ({
           >
             Ready to publish
           </IconButton>,
+          <MoveBookComponents
+            book={data?.getBook}
+            treeList={treeList}
+            bookComponents={selectedRows}
+            disabled={selectedRows.length}
+            setSelectedRows={setSelectedRows}
+            setSelectAll={setSelectAll}
+          />,
         ]}
         position="fixed"
+        pushRightAfter={3}
       />
     </>
   )

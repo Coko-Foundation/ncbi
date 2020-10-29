@@ -6,7 +6,6 @@ import { th } from '@pubsweet/ui-toolkit'
 const ModalFooterStyled = styled.div`
   margin-top: ${th('gridUnit')};
   min-height: 50px;
-  background: #eeeeee;
   display: flex;
   margin-top: auto;
   padding: ${th('gridUnit')};

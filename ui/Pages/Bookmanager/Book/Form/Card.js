@@ -4,10 +4,11 @@
 import React, { useImperativeHandle, useRef } from 'react'
 import { DragSource, DropTarget } from 'react-dnd'
 import { Field } from 'formik'
-import { TextField as uiTextField, Icon } from '@pubsweet/ui'
+import { Icon } from '@pubsweet/ui'
 import { th } from '@pubsweet/ui-toolkit'
 
 import styled from 'styled-components'
+import { TextFieldComponent } from '../../../../components'
 
 const DeleteIcon = styled(Icon)`
   background: #b80d40;
@@ -20,6 +21,7 @@ const FlexRow = styled.div`
   flex-flow: row nowrap;
   font-family: ${props => props.theme.fontInterface};
   align-items: center;
+  justify-content: space-between;
 `
 
 const RowItemCounter = styled.div`
@@ -29,7 +31,7 @@ const RowItemCounter = styled.div`
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  width: 1%;
+  width: 2%;
   height: 36px;
   align-items: center;
   min-width: 50px;
@@ -42,18 +44,16 @@ const RowItemDelete = styled.div`
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+  align-items: right;
   width: 3%;
+  margin-left: calc(${th('gridUnit')} * 2);
 `
 
 const RowItem = styled.div`
   display: flex;
-  flex-flow: row nowrap;
-  flex-grow: 1;
-  flex-basis: 0;
   padding: 0.5em;
   word-break: break-word;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  margin: 2px;
   min-width: 0px;
   white-space: nowrap;
   height: 36px;
@@ -62,20 +62,13 @@ const RowItem = styled.div`
 const UiTableField = styled(Field)`
   width: ${props => props.width};
   height: calc(${th('gridUnit')} * 4);
+  display: flex;
+  flex-flow: row wrap;
   input {
-    margin: 5px;
+    display: block !important;
+    width: 100% !important;
   }
 `
-
-const TextField = styled(uiTextField)`
-  margin-bottom: 0 !important;
-  width: 100%;
-`
-// #endregion
-
-const TextFieldComponent = ({ field, form, ...props }) => (
-  <TextField {...field} {...props} />
-)
 
 const style = {
   cursor: 'move',
@@ -102,9 +95,14 @@ const Card = React.forwardRef(
     }))
 
     return (
-      <div ref={elementRef} style={{ ...style }}>
+      <div>
         <FlexRow>
-          <RowItemCounter>{index + 1}</RowItemCounter>
+          <RowItemCounter ref={elementRef} style={{ ...style }}>
+            <Icon color="#686868" size="2">
+              move
+            </Icon>
+            {index + 1}
+          </RowItemCounter>
           <RowItem>
             <UiTableField name={`${name}[${index}].id`} type="hidden" />
 

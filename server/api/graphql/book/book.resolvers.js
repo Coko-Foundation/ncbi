@@ -1,20 +1,22 @@
+/* eslint-disable no-const-assign */
 /* eslint-disable camelcase */
 /* eslint-disable consistent-return */
 /* eslint-disable no-shadow */
 /* eslint-disable no-param-reassign */
 /* eslint-disable no-return-await */
+const flatten = require('lodash/flatten')
 
-const { Book, File, TeamMember } = require('@pubsweet/models')
+const { Book, File, TeamMember, BookComponent } = require('@pubsweet/models')
 
 const {
   BookCreateService,
-  BookService,
   SearchService,
   TeamService,
   StreamService,
+  DivisionService,
+  BookComponentOrder,
+  BookComponentService,
 } = require('../../../services')
-
-const DivisionService = require('../../../services/division/divisionService')
 
 const getBooks = async (_, args, ctx) => {
   const { input } = args
@@ -51,21 +53,26 @@ const createBook = async (_, { input }, ctx) => {
 }
 
 const getBook = async (_, args, ctx) => {
-  const { id } = args
+  const { id, limit = 50, before } = args
 
-  const bookModel = await Book.query().findOne({ id })
+  const book = await (await Book.query().findOne({ id })).getDivisions()
 
-  const book = await bookModel.getFile()
+  const { file } = await book.getFile()
 
-  const teams = await ctx.connectors.Team.fetchAll(
-    {
-      objectId: id,
-    },
-    ctx,
-    { eager: '[members.[user, alias]]' },
+  let bookComponents = flatten(
+    book.divisions.map(division => division.bookComponents),
   )
 
-  return Object.assign({}, book, { teams })
+  let start = 0
+  if (before) {
+    start =
+      bookComponents.indexOf(before) >= 0
+        ? bookComponents.indexOf(before)
+        : limit
+  }
+  bookComponents = bookComponents.slice(start, limit)
+
+  return Object.assign({}, book, { bookComponents, file })
 }
 
 const updateBook = async (_, { id, input }, ctx) => {
@@ -105,8 +112,21 @@ const updateBook = async (_, { id, input }, ctx) => {
       label: 'body',
     })
 
-    await divisionService.orderDivisionBy(
-      restUpdate.settings.toc.order_chapters_by,
+    const orderService = new BookComponentOrder(divisionService)
+    await orderService.orderBy(restUpdate.settings.toc.order_chapters_by)
+
+    const bookComponentServices = await BookComponentService.getParts({
+      bookId: id,
+      componentType: 'part',
+    })
+
+    await Promise.all(
+      bookComponentServices.map(async bcService => {
+        const orderService = new BookComponentOrder(bcService)
+        return await orderService.orderBy(
+          restUpdate.settings.toc.order_chapters_by,
+        )
+      }),
     )
   }
 
@@ -164,10 +184,20 @@ const getBookDivisions = async (_, { bookId }, ctx) => {}
 
 module.exports = {
   Book: {
-    async divisions(book, _, ctx) {
-      const service = await BookService.getBook({ id: book.id })
-      const divisions = await service.getBookComponentsByDivision()
-      return divisions
+    async bookComponents(book, _, ctx) {
+      const bookComponents = await BookComponent.query().whereIn(
+        'id',
+        book.bookComponents,
+      )
+
+      return await Promise.all(
+        bookComponents.map(async bookComponent => {
+          const bc = new BookComponent(bookComponent)
+          return await bc
+            .getBookComponentVersions()
+            .orderByRaw('file_versions.version_name::int desc')
+        }),
+      )
     },
     async organisation(book, _, ctx) {
       const teams = await ctx.connectors.Team.fetchAll(
@@ -193,6 +223,21 @@ module.exports = {
             .members.map(member => member.user),
         },
       })
+    },
+    async parts(book, _, ctx) {
+      return await BookComponent.query().where({
+        bookId: book.id,
+        componentType: 'part',
+      })
+    },
+    async teams(book, _, ctx) {
+      return await ctx.connectors.Team.fetchAll(
+        {
+          objectId: book.id,
+        },
+        ctx,
+        { eager: '[members.[user, alias]]' },
+      )
     },
   },
   Mutation: {

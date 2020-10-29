@@ -7,12 +7,10 @@ export const NavBarEmpty = () => {
   const global = []
   const title = 'Collections and books'
   return (
-    <NavBar
-      navLinkComponents={menu.page.concat(global)}
-      pushRightAfter={2}
-      title={title}
-    />
+    <NavBar navLinkComponents={menu.page.concat(global)} pushRightAfter={2}>
+      {title}
+    </NavBar>
   )
 }
 
-export default { component: NavBar, title: 'NavBar' }
+export default { component: NavBar }

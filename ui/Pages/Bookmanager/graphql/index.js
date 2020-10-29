@@ -67,6 +67,7 @@ const bookComponentVersion = `
     date_created
     date_updated
     section_titles
+    url
   }
 `
 
@@ -117,13 +118,13 @@ const bookComponent = `
     date_created
     date_updated
     section_titles
+    filename
   }
   channels {
     id
     topic
   }
   reviewsFiles {
-    id
     name
     created
   }
@@ -138,8 +139,8 @@ const bookComponent = `
 `
 
 const GET_BOOK_USERS = gql`
-  query getBook($input: SearchModelInput, $id: ID!) {
-    getBook(input: $input, id: $id) {
+  query getBook($id: ID!, $limit: Int, $before: ID) {
+    getBook(id: $id, limit: $limit, before: $before) {
       id
       title
       abstract
@@ -178,33 +179,53 @@ const GET_BOOK_USERS = gql`
           name
         }
       }
+      bookComponents {
+        id
+        bookId
+        bookComponents
+        bookComponentVersionId
+        title
+        componentType
+        updated
+        created
+        publishedDate
+        abstract
+        divisionId
+        versionName
+        status
+        fileVersions {
+          ${bookComponentVersion}
+        }
+    
+        metadata {
+          author {
+            ${editorAuthor}
+          }
+          book_component_id
+          language
+          alt_title
+          sub_title
+          date_created
+          date_updated
+          section_titles
+          filename
+        }
+      }
+      parts {
+        id
+        bookId
+        bookComponents
+        bookComponentVersionId
+         title
+        updated
+        created
+        publishedDate
+        abstract
+        divisionId
+      }
       divisions {
         id
-        bookComponents {
-          id
-          bookId
-          bookComponentVersionId
-          title
-          updated
-          created
-          publishedDate
-          abstract
-          divisionId
-          versionName
-          status
-          metadata {
-            author {
-              ${editorAuthor}
-            }
-            book_component_id
-            language
-            alt_title
-            sub_title
-            date_created
-            date_updated
-            section_titles
-          }
-        }
+        bookComponents
         label
       }
       settings {
@@ -217,6 +238,8 @@ const GET_BOOK_USERS = gql`
         multiplePublishedVersions
         publishPdfDownload
         requireApprovalPreview
+        group_chapters_in_parts
+        add_body_to_parts
         toc {
           group_chapters_in_parts
           order_parts_by
@@ -287,6 +310,8 @@ const UPDATE_BOOK = gql`
         citationType
         formatPublicationDate 
         formatChapterDate 
+        group_chapters_in_parts
+        add_body_to_parts
       }
       metadata {
         author {
@@ -356,13 +381,13 @@ const UPLOAD_CONVERT_FILE = gql`
     uploadConvertFiles(files: $files, id: $id) {
       id
       title
-      divisions {
-        id
-        bookComponents {
+      bookComponents {
           id
           bookId
+          bookComponents
           bookComponentVersionId
           title
+          componentType
           updated
           created
           publishedDate
@@ -384,9 +409,13 @@ const UPLOAD_CONVERT_FILE = gql`
             date_created
             date_updated
             section_titles
+            filename 
           }
         }
+      divisions {
+        id
         label
+        bookComponents
       }
     }
   }
@@ -469,13 +498,15 @@ const UPDATE_BOOK_COMPONENT_ORDER = gql`
   mutation updateBookComponentOrder(
     $divisionId: ID
     $index: Int
-    $id: ID
+    $ids: [ID]
+    $partId: ID
     $bookId: ID
   ) {
     updateBookComponentOrder(
       divisionId: $divisionId
       index: $index
-      id: $id
+      ids: $ids
+      partId: $partId
       bookId: $bookId
     ) {
       id
@@ -550,6 +581,74 @@ mutation createNewPublishedVersion($id: ID!) {
     ${bookComponent}
   }
 }
+`
+
+const NEW_PART = gql`
+  mutation addBookComponent($id: ID!, $input: BookPart) {
+    addBookComponent(id: $id, input: $input) {
+      id
+  bookId
+  bookComponentVersionId
+  fileVersions {
+    ${bookComponentVersion}
+  }
+  componentType
+  title
+  updated
+  created
+  publishedDate
+  abstract
+  divisionId
+  versionName
+  isReplacement
+  status
+  teams {
+    id
+    role
+    members {
+      id
+      user {
+        username
+        givenName
+        surname
+        id
+        status
+      }
+      status
+    }
+    object {
+      objectId
+      objectType
+    }
+    name
+  }
+  metadata {
+    author {
+      ${editorAuthor}
+    }
+    book_component_id
+    language
+    alt_title
+    sub_title
+    date_created
+    date_updated
+    section_titles
+    filename
+  }
+  channels {
+    id
+    topic
+  }
+ 
+  reviewsResponse {
+    id
+    messageId
+    bookComponentVersionId
+    userId
+    fileVersionId
+    decision
+  }
+  }}
 `
 
 const NEW_MESSAGE = gql`
@@ -632,12 +731,45 @@ const MESSAGES_SUBSCRIPTION = gql`
   }
 `
 
+const GET_BOOK_COMPONENT_ERRORS = gql`
+  query getErrors($bookComponentVersionId: ID, $showHistory: Boolean) {
+    getErrors(
+      bookComponentVersionId: $bookComponentVersionId
+      showHistory: $showHistory
+    ) {
+      id
+      name
+      category
+      severity
+      assignee
+      message
+    }
+  }
+`
+
+const CONVERT_SUBSCRIPTION = gql`
+  subscription conversionCompleted($bookId: ID) {
+    conversionCompleted(bookId: $bookId) {
+      ${bookComponent}
+    }
+  }
+`
+
+const RECONVERT_FILE = gql`
+  mutation reconvertBookComponent($id: ID!) {
+    reconvertBookComponent(id: $id) {
+      ${bookComponent}
+    }
+  }
+`
+
 export default {
   UPDATE_BOOK,
   UPDATE_BOOK_COMPONENT,
   UPDATE_BOOK_COMPONENTS,
   UPDATE_FILE_VERSION,
   UPDATE_BOOK_COMPONENT_ORDER,
+  GET_BOOK_COMPONENT_ERRORS,
   GET_BOOK_USERS,
   GET_BOOKS,
   GET_BOOK_DIVISIONS,
@@ -654,9 +786,12 @@ export default {
   DELETE_SUPPLEMENTARY_FILE,
   BOOK_COMPONENT_PUBLISH,
   BOOK_COMPONENT_READY_TO_PUBLISH,
+  RECONVERT_FILE,
   RENAME_SUPPLEMENTARY_FILE,
   NEW_BOOK_COMPONENT_VERSION,
   NEW_MESSAGE,
   FEEDBACK_PANEL_MESSAGES,
   MESSAGES_SUBSCRIPTION,
+  CONVERT_SUBSCRIPTION,
+  NEW_PART,
 }
