@@ -1,4 +1,3 @@
-/* eslint-disable no-undef */
 import 'cypress-file-upload'
 // ***********************************************
 // This example commands.js shows you how to
@@ -23,9 +22,7 @@ Cypress.Commands.add('login', ({ username, password }) => {
 })
 
 Cypress.Commands.add('logout', () => {
-  cy.get('.sc-kGXeez')
-    .contains('Logout')
-    .click()
+  cy.get('.sc-kGXeez').contains('Logout').click()
   //   cy.url().contains(`${Cypress.config().baseUrl}/login`)
 })
 

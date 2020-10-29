@@ -1,5 +1,11 @@
-module.exports = {
-  semi: false,
-  singleQuote: true,
-  trailingComma: 'all',
-}
+const { prettier } = require('@coko/lint')
+
+/**
+ * You can edit the config here:
+ *
+ * eg.
+ * prettier.semi = true
+ *
+ */
+
+module.exports = prettier

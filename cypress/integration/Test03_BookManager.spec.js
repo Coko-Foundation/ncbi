@@ -1,4 +1,3 @@
-/* eslint-disable no-undef */
 const {
   admin,
   book,
@@ -19,7 +18,6 @@ describe('Book Manager', () => {
     cy.get('button[data-test-id="create-organisation"]').click()
     cy.contains('New Organization')
     cy.get('input[name="name"]').type(organisation.name)
-    cy.wait(10)
     cy.get('input[name="email"]').type(organisation.email)
     cy.get('button[data-test-id="save-new-organisation"]').click()
     cy.contains(organisation.name)
@@ -39,9 +37,7 @@ describe('Book Manager', () => {
       .type('{enter}')
       .blur({ force: true })
 
-    cy.get('.test-conversion-workflow')
-      .type('{enter}')
-      .blur({ force: true })
+    cy.get('.test-conversion-workflow').type('{enter}').blur({ force: true })
 
     cy.get('input[name="settings.chapterIndependently"]').should(
       'have.value',
@@ -52,7 +48,6 @@ describe('Book Manager', () => {
     cy.get('.react-confirm-alert-button-group button:first').click({
       force: true,
     })
-    cy.wait(300)
     cy.contains(book.title)
     cy.get('[aria-colindex="4"]:first').click()
     cy.contains(book.title)
@@ -77,7 +72,6 @@ describe('Book Manager', () => {
       .clear()
       .type('author 2 surname')
     cy.get('[data-test-id="save-book-metadata"]').click()
-    cy.wait(500)
     cy.get('[data-test-id="bookMetadata"]').click()
     cy.contains(abstract)
     cy.get('[data-test-id="modalBody"]').scrollTo(0, 500)
@@ -98,7 +92,6 @@ describe('Book Manager', () => {
       .clear()
       .type('editor 2 surname')
     cy.get('[data-test-id="save-book-metadata"]').click()
-    cy.wait(500)
     cy.get('[data-test-id="bookMetadata"]').click()
     cy.get('[data-test-id="tab-container"]:last').click()
     cy.get('[data-test-id="modalBody"]').scrollTo(0, 500)
@@ -124,22 +117,17 @@ describe('Book Manager', () => {
       .type('{downarrow}{enter}')
       .blur({ force: true })
     cy.get('button[type="submit"]').click({ force: true })
-    cy.wait(3000)
     cy.contains('User has been created successfully!')
     cy.login(admin)
 
     cy.visit('/admin/organization')
 
-    cy.get('.ReactVirtualized__Table__row')
-      .contains(organisation.name)
-      .click()
+    cy.get('.ReactVirtualized__Table__row').contains(organisation.name).click()
     cy.get('input[name="name"]').should('have.value', organisation.name)
     cy.get('[data-test-id="users-page"]').click()
     cy.get('[data-test-id="select-all"]').click()
     cy.get('[data-test-id="bulk-update-accept"]').click({ force: true })
-    cy.get('li')
-      .contains('Accept')
-      .click({ force: true })
+    cy.get('li').contains('Accept').click({ force: true })
     cy.get('[data-test-id="confirmation-confirm"]').click({ force: true })
   })
 
@@ -154,12 +142,9 @@ describe('Book Manager', () => {
     cy.get('#react-select-2-option-0').click({ force: true })
     cy.get('.select-user-role-top').type('Editor')
     cy.get('#react-select-3-option-1').click({ force: true })
-    cy.wait(100)
     cy.get('[ data-test-id="add-member"]').click({ force: true })
     cy.get('[data-test-id="save-book-team"]').click({ force: true })
-    cy.wait(500)
     cy.get('[data-test-id="bookTeams"]').click({ force: true })
-    cy.wait(100)
     cy.contains(testUserBookTeam.username)
   })
   it('Bulk upload chapter docx files', () => {
@@ -172,7 +157,6 @@ describe('Book Manager', () => {
     cy.get('[type="file"]').attachFile(chapterFile, { force: true })
     cy.get('[data-test-id="modalBody"]').scrollTo(0, 500)
     cy.get('[data-test-id="book-uplaod"]').click()
-    cy.wait(2000)
     cy.contains('Lesinurad Therapy and CYP2C9 Genotype')
   })
 
@@ -201,10 +185,8 @@ describe('Book Manager', () => {
       force: true,
     })
     cy.get('[data-test-id="book-uplaod"]').click()
-    cy.wait(1000)
     cy.contains('Lesinurad Therapy and CYP2C9 Genotype').click()
     cy.contains('Files').click()
-    cy.wait(30)
     cy.contains('V2')
   })
   it('Publish chapter and check that file version upload is disabled', () => {
@@ -212,10 +194,8 @@ describe('Book Manager', () => {
     cy.get('[aria-colindex="4"]:first').click()
     cy.get('[data-test-id="body"] > :nth-child(1) :first :first').click()
     cy.get('[data-test-id="update-book-component-status"]:last').click()
-    cy.wait(30)
     cy.get('[data-test-id="update-book-component-status"]:first').click()
     cy.get('[data-test-id="save-book-comp-publish"').click()
-    cy.wait(50)
     cy.get('[data-test-id="body"] > :nth-child(1)').should(
       'contain',
       'Published',
@@ -230,9 +210,7 @@ describe('Book Manager', () => {
     const nameFile = 'lesinurad.docx'
     cy.get('[data-test-id="bookUpload"]').click({ force: true })
     cy.get('[type="file"]').attachFile(nameFile)
-    cy.wait(500)
     cy.get('[data-test-id="book-uplaod"]').click()
-    cy.wait(500)
     cy.contains('Lesinurad Therapy and CYP2C9 Genotype').click()
     cy.contains('V2')
   })
@@ -245,7 +223,6 @@ describe('Book Manager', () => {
     cy.get('[data-test-id="chapter-title"]')
       .trigger('mousedown', { button: 0 })
       .trigger('dragstart')
-    cy.wait(500)
     cy.get('[data-test-id="frontMatter"]')
       .trigger('drop')
       .trigger('mouseup')
@@ -273,9 +250,7 @@ describe('Book Manager', () => {
       .attachFile(chapterFile[0])
       .attachFile(chapterFile[2])
       .attachFile(chapterFile[3])
-    cy.wait(100)
     cy.get('[data-test-id="book-uplaod"]').click()
-    cy.wait(1000)
     cy.contains('Introduction')
   })
 
@@ -293,11 +268,8 @@ describe('Book Manager', () => {
     cy.contains('Table of contents')
     cy.get('[data-test-id="modalBody"]').contains('Venlafaxine Therapy')
     cy.contains('Close').click()
-    cy.wait(30)
     cy.get('[data-test-id="bookSettings"]').click()
-    cy.get('[data-test-id="modalBody"]')
-      .scrollTo(0, 500)
-      .blur({ force: true })
+    cy.get('[data-test-id="modalBody"]').scrollTo(0, 500).blur({ force: true })
     cy.get('.display_headings')
       .type('Chapter title and main section headings')
       .type('{downarrow}{enter}')
@@ -343,9 +315,7 @@ describe('Book Manager', () => {
       .type('Chapter title only')
       .type('{downarrow}{enter}')
       .blur({ force: true })
-    cy.wait(500)
     cy.get('[data-test-id="save-book-metadata"]').click()
-    cy.wait(500)
     cy.get('[data-test-id="bookSettings"]').click()
     cy.get('[data-test-id="modalBody"]').scrollTo(0, 500)
     cy.get('.order_chapters_by').contains('Manual order')
@@ -400,11 +370,9 @@ describe('Book Manager', () => {
     cy.contains(book.title)
     cy.contains('Lesinurad Therapy and CYP2C9 Genotype').click()
     cy.contains('Files').click()
-    cy.wait(30)
     const newFile = 'lesinurad.docx'
     cy.get('[type="file"]').attachFile(newFile, { force: true })
     cy.contains('Save').click()
-    cy.wait(500)
     cy.get('[aria-rowindex="1"] > [aria-colindex="4"]').should('contain', 'V2')
   })
   it('Upload wrong file from the Files tab', () => {
@@ -413,7 +381,6 @@ describe('Book Manager', () => {
     cy.get('[aria-colindex="4"]:first').click()
     cy.contains('Lesinurad Therapy and CYP2C9 Genotype').click()
     cy.contains('Files').click()
-    cy.wait(30)
     const fileName = 'ack.docx'
     cy.get('[type="file"]').attachFile(fileName, { force: true })
     cy.contains('Filename does not match previous version')

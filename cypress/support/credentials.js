@@ -1,4 +1,3 @@
-/* eslint-disable sort-keys */
 const credentials = {
   admin: {
     username: 'admin',
