@@ -1,10 +1,3 @@
-/* eslint-disable react/jsx-sort-props */
-/* eslint-disable no-restricted-syntax */
-/* eslint-disable no-labels */
-/* eslint-disable no-unused-labels */
-/* eslint-disable no-unused-expressions */
-/* eslint-disable no-param-reassign */
-/* eslint-disable react/no-find-dom-node */
 /* eslint-disable react/prop-types */
 import React, { Component } from 'react'
 import _ from 'lodash'
@@ -15,24 +8,21 @@ const canDragComp = (comp, canDrag, divisionName) => {
   return canDrag
 }
 
-const nullfunction = () => {
-  return
-}
+const nullfunction = () => null
 
 class BookComponentRow extends Component {
   // eslint-disable-next-line no-useless-constructor
   constructor(props) {
     super(props)
-    // this.state = { parts: [] }
   }
 
-  check = (selectedItem) => {
+  check = selectedItem => {
     this.props.setSelectedRows([...this.props.selectedRows, selectedItem])
   }
-  unCheck = (selectedItem) => {
+  unCheck = selectedItem => {
     const selectedRows = [...this.props.selectedRows]
     selectedRows.splice(
-      selectedRows.findIndex((x) => x.id === selectedItem.id),
+      selectedRows.findIndex(x => x.id === selectedItem.id),
       1,
     )
     this.props.setSelectedRows(selectedRows)
@@ -47,14 +37,18 @@ class BookComponentRow extends Component {
       collapsedParts,
       setCollapsed,
     } = this.props
-    const allowClick = (rowData) =>
+    const allowClick = rowData =>
       rowData.componentType === 'part' || rowData.status === 'converting'
 
     return (
       <Row
+        book={book}
         canDrag={canDragComp(row, this.props.canDrag, this.props.divisionName)}
         changeSection={this.props.changeSection}
         check={this.check}
+        collapsed={
+          collapsedParts && collapsedParts.findIndex(x => x === row.id) > -1
+        }
         index={index}
         key={`l0${row.id}`}
         listId={this.props.listId}
@@ -62,17 +56,14 @@ class BookComponentRow extends Component {
         props={this.props}
         row={row}
         selectedRows={this.props.selectedRows}
-        collapsed={
-          collapsedParts && collapsedParts.findIndex((x) => x === row.id) > -1
-        }
         setCollapsed={() => setCollapsed(row.id)}
         unCheck={this.unCheck}
-        book={book}
       >
         {row.children &&
-          _.map(row.children, (rowL1) => (
+          _.map(row.children, rowL1 => (
             <>
               <Row
+                book={book}
                 canDrag={canDragComp(
                   rowL1,
                   this.props.canDrag,
@@ -80,6 +71,10 @@ class BookComponentRow extends Component {
                 )}
                 changeSection={this.props.changeSection}
                 check={this.check}
+                collapsed={
+                  collapsedParts &&
+                  collapsedParts.findIndex(x => x === rowL1.id) > -1
+                }
                 key={`l1${rowL1.id}`}
                 listId={this.props.listId}
                 marginChildren="30px"
@@ -87,18 +82,14 @@ class BookComponentRow extends Component {
                 props={this.props}
                 row={rowL1}
                 selectedRows={this.props.selectedRows}
-                collapsed={
-                  collapsedParts &&
-                  collapsedParts.findIndex((x) => x === rowL1.id) > -1
-                }
                 setCollapsed={() => setCollapsed(rowL1.id)}
                 unCheck={this.unCheck}
-                book={book}
               >
                 {rowL1.children &&
-                  _.map(rowL1.children, (rowL2) => (
+                  _.map(rowL1.children, rowL2 => (
                     <div>
                       <Row
+                        book={book}
                         canDrag={canDragComp(
                           rowL2,
                           this.props.canDrag,
@@ -106,6 +97,10 @@ class BookComponentRow extends Component {
                         )}
                         changeSection={this.props.changeSection}
                         check={this.check}
+                        collapsed={
+                          collapsedParts &&
+                          collapsedParts.findIndex(x => x === rowL2.id) > -1
+                        }
                         key={`l2${rowL2.id}`}
                         listId={this.props.listId}
                         marginChildren="60px"
@@ -115,13 +110,8 @@ class BookComponentRow extends Component {
                         props={this.props}
                         row={rowL2}
                         selectedRows={this.props.selectedRows}
-                        collapsed={
-                          collapsedParts &&
-                          collapsedParts.findIndex((x) => x === rowL2.id) > -1
-                        }
                         setCollapsed={() => setCollapsed(rowL2.id)}
                         unCheck={this.unCheck}
-                        book={book}
                       />
                     </div>
                   ))}

@@ -1,6 +1,5 @@
 /* eslint-disable sort-keys */
 /* eslint-disable no-debugger */
-/* eslint-disable prettier/prettier */
 /* eslint-disable react/prop-types */
 /* eslint-disable no-param-reassign */
 import React, { useImperativeHandle, useRef } from 'react'
@@ -244,20 +243,6 @@ const cardTarget = {
         monitor.getDifferenceFromInitialOffset(),
       ]
 
-      // Get vertical middle
-      // const [hoverMiddleY1, hoverMiddleY2] = [
-      //   (hoverBoundingRect.bottom - hoverBoundingRect.top) / 2 - 25,
-      //   (hoverBoundingRect.bottom - hoverBoundingRect.top) / 2 + 25,
-      // ]
-
-      // Determine mouse position
-      // const clientOffset = monitor.getClientOffset()
-      // Get pixels to the top
-      // const hoverClientY = clientOffset.y - hoverBoundingRect.top
-      // Dragging downwards
-      // if (dragIndex < hoverIndex && hoverClientY < hoverMiddleY1) return
-      // Dragging upwards
-      // if (dragIndex > hoverIndex && hoverClientY > hoverMiddleY2) return
       if (
         sourceType === 'part' &&
         sorceParentType === 'part' &&
@@ -335,17 +320,15 @@ const cardTarget = {
         dragIndex,
         moveIndex: hoverIndex,
       })
-      console.log('returned', CASE, sourceChanged)
       monitor.getItem().row.partId = sourceChanged.row.parentid
-      monitor.getItem().index = sourceChanged.index
       // Note: we're mutating the monitor item here!
       // Generally it's better to avoid mutations,
       // but it's good here for the sake of performance
       // to avoid expensive index searches.
-      // monitor.getItem().index = hoverIndex
-      // if (dragIndex === hoverIndex && sourceListId === props.listId) return
+      monitor.getItem().index = sourceChanged.index
       return
     } catch (e) {
+      // eslint-disable-next-line no-console
       console.error(e)
     }
   },

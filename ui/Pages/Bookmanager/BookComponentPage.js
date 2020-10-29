@@ -1,7 +1,5 @@
 /* eslint-disable no-restricted-globals */
 /* eslint-disable no-shadow */
-/* eslint-disable no-debugger */
-/* eslint-disable prettier/prettier */
 /* eslint-disable react/prop-types */
 import React, { useEffect } from 'react'
 import styled from 'styled-components'

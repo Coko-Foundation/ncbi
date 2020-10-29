@@ -1,15 +1,6 @@
-/* eslint-disable react/jsx-sort-props */
-/* eslint-disable sort-keys */
-/* eslint-disable no-unreachable */
-/* eslint-disable no-unused-vars */
-/* eslint-disable class-methods-use-this */
-/* eslint-disable no-param-reassign */
-/* eslint-disable no-debugger */
-/* eslint-disable react/jsx-no-bind */
 /* eslint-disable react/prop-types */
 import React, { Component } from 'react'
 import styled from 'styled-components'
-// import update from 'immutability-helper'
 import { DropTarget } from 'react-dnd'
 import BookComponentRow from './BookComponentRow'
 import { Notification } from '../../../components'
@@ -21,47 +12,9 @@ class Container extends Component {
   // eslint-disable-next-line no-useless-constructor
   constructor(props) {
     super(props)
-    // this.state = { collapsed: false }
-  }
-  pushCard(bookComponent, index) {
-    // this.state.bookComponents.splice(index, 0, bookComponent.row)
-    // this.setState(
-    //   update(this.state, {
-    //     bookComponents: {
-    //       $set: this.state.bookComponents,
-    //     },
-    //   }),
-    // )
-  }
-
-  removeCard(index) {
-    // this.setState(
-    //   update(this.state, {
-    //     bookComponents: {
-    //       $splice: [[index, 1]],
-    //     },
-    //   }),
-    // )
-  }
-
-  moveCard(dragIndex, hoverIndex) {
-    // console.log('move Card dc', dragIndex, hoverIndex)
-    // const { bookComponents } = this.state
-    // const dragCard = bookComponents[dragIndex]
-    // this.setState(
-    //   update(this.state, {
-    //     bookComponents: {
-    //       $splice: [
-    //         [dragIndex, 1],
-    //         [hoverIndex, 0, dragCard],
-    //       ],
-    //     },
-    //   }),
-    // )
   }
 
   render() {
-    // const { bookComponents } = this.state
     const { connectDropTarget, bookComponents, book } = this.props
     let style = {
       minHeight: '80px',
@@ -79,6 +32,7 @@ class Container extends Component {
                 canDrag={this.props.canDrag}
                 changeSection={this.props.pushCard}
                 // collapseAll={collapseAll}
+                collapsedParts={this.props.collapsed}
                 divisionName={this.props.divisionName}
                 dragComponent={this.props.dragComponent}
                 index={i}
@@ -92,7 +46,6 @@ class Container extends Component {
                 row={bookComponent}
                 selectedRows={this.props.selectedRows}
                 setCardChild={this.props.setCardChild}
-                collapsedParts={this.props.collapsed}
                 setCollapsed={this.props.setCollapsedPart}
                 setSelectedRows={this.props.setSelectedRows}
                 updateOrder={this.props.updateOrder}
@@ -120,23 +73,6 @@ const bookComponentTarget = {
       }
     }
   },
-  // hover(props, monitor, component) {
-  //   const { divisionId } = props
-  //   const sourceObj = monitor.getItem()
-  //   const moveCordinates = monitor.getDifferenceFromInitialOffset()
-
-  //   // console.log(
-  //   //   'division push card',
-  //   //   props.divisionId,
-  //   //   sourceObj.row.divisionId,
-  //   // )
-  //   // if (divisionId !== sourceObj.row.divisionId) {
-  //   //   sourceObj.index = props.bookComponents.length
-  //   //   // props.pushCard(sourceObj, props.bookComponents.length, divisionId)
-  //   // }
-  //   // eslint-disable-next-line no-useless-return
-  //   return
-  // },
 }
 
 export default DropTarget(

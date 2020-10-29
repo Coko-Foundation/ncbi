@@ -1,5 +1,5 @@
 /* eslint-disable no-unused-expressions */
-/* eslint-disable no-unused-vars */
+/* eslint-disable no-param-reassign */
 /* eslint-disable consistent-return */
 /* eslint-disable react/jsx-sort-props */
 /* eslint-disable sort-keys */
@@ -8,9 +8,9 @@ import React, { useEffect, useState } from 'react'
 import styled from 'styled-components'
 import { useQuery, useMutation, useApolloClient } from '@apollo/react-hooks'
 import { getOperationName } from 'apollo-utilities'
-import { Accordion, TextField, Button, Checkbox } from '@pubsweet/ui'
+import { Accordion, Button, Checkbox } from '@pubsweet/ui'
 import { th } from '@pubsweet/ui-toolkit'
-import _, { cloneDeep } from 'lodash'
+import { cloneDeep } from 'lodash'
 import DivisionContainer from './Book/DivisionContainer'
 import query from './graphql'
 import {
@@ -68,7 +68,6 @@ const BookManagerPage = ({
   const [selectedRows, setSelectedRows] = useState([])
   const [collapseAll, setcollapseAll] = useState(false)
   const [selectAll, setSelectAll] = useState(false)
-  const [search, setSearch] = useState({ value: '' })
   const [collapsed, setCollapsed] = useState([])
   const [treeList, setTreeList] = useState()
   // #region  Tree and hande data change
@@ -200,13 +199,13 @@ const BookManagerPage = ({
           //   value={search.value}
           //   width="50px!important"
           // />,
-          <BookTOC book={data.getBook} divisions={data.getBook.divisions} />,
+          <BookTOC book={data?.getBook} divisions={data?.getBook.divisions} />,
           <FilterButton />,
         ]}
         pushRightAfter={1}
       >
-        <Document format={data.getBook.workflow} />{' '}
-        <BookIcon book={data.getBook} /> <div> {data.getBook.title}</div>
+        <Document format={data?.getBook.workflow} />{' '}
+        <BookIcon book={data?.getBook} /> <div> {data?.getBook.title}</div>
       </NavBar>
       <Root>
         {data.getBook.divisions.map(section => [
