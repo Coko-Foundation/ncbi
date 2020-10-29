@@ -1,103 +1,110 @@
-/* eslint-disable sort-keys */
+/* stylelint-disable declaration-no-important */
+
 import { css } from 'styled-components'
 import { merge } from 'lodash'
 
 import cokoTheme from '@pubsweet/coko-theme'
 import { th } from '@pubsweet/ui-toolkit'
-import 'typeface-source-sans-pro'
+import 'fontsource-source-sans-pro'
 
 const activeTab = css`
+  background: #fff;
   border: 1px solid ${th('colorPrimary')};
   border-bottom: none;
-  background: #fff;
   font-weight: bold;
 `
+
 const Tabs = css`
   border-bottom: 1px solid ${th('colorPrimary')};
 
   ${cokoTheme.cssOverrides.ui.Tabs};
 `
+
 const TabContainer = css`
-  border-left: none;
   border: 5px solid grey;
+  border-left: none;
 
   ${cokoTheme.cssOverrides.ui.TabContainer};
 `
 
 const Tab = css`
-  border-left: none;
-  border: none;
   background: #eee;
-  margin: 5px;
+  border: none;
+  border-left: none;
   color: ${th('colorText')};
   cursor: pointer;
+  margin: 5px;
   transition: all 0.1s ease-in;
-  /* stylelint-disable-next-line order/properties-alphabetical-order, order/order */
+
+  /* stylelint-disable-next-line order/properties-alphabetical-order */
   ${props => props.active && activeTab}
 
   ${cokoTheme.cssOverrides.ui.Tab};
 `
+
 const readOnly = css`
   background: ${th('colorBackgroundHue')};
   cursor: not-allowed;
 `
 
 const TextField = css`
+  border-width: 0px;
   line-height: ${th('lineHeightBase')};
   margin-bottom: calc(${th('gridUnit')} * 2);
-  width: ${props => (props.width ? props.width : '100%')};
-  border-width: 0px;
   padding: 0 !important;
+  width: ${props => (props.width ? props.width : '100%')};
+
   input {
-    ${props => props.readOnly && readOnly};
-    height: calc(${th('gridUnit')} * 4);
-    color: ${th('fontColor')};
-    border-width: 1px;
-    border-style: solid !important;
     border-radius: ${th('borderRadius')};
+    border-style: solid !important;
+    border-width: 1px;
+    color: ${th('fontColor')};
+    height: calc(${th('gridUnit')} * 4);
+
+    ${props => props.readOnly && readOnly};
   }
+
   input :focus {
-    box-shadow: 0 0 1px ${th('colorPrimary')};
     border: 1px solid ${th('borderColor')};
+    box-shadow: 0 0 1px ${th('colorPrimary')};
     outline: none;
   }
+
   > label {
-    text-align: start;
-    font-size: 12pt;
     color: ${th('fontColor')};
+    font-size: 12pt;
     margin-bottom: calc(${th('gridUnit')} / 2);
+    text-align: start;
   }
+
+  /* stylelint-disable-next-line order/properties-alphabetical-order */
   ${cokoTheme.cssOverrides.ui.TextField};
 `
 
 const Button = css`
-  /* stylelint-disable-next-line order/properties-alphabetical-order */
-  cursor: pointer;
   border-radius: ${th('borderRadius')};
+  cursor: pointer;
+  height: ${props => (props.submit ? '40px' : '100%')};
   line-height: calc(${th('gridUnit')} * 3);
-  text-transform: none !important;
   margin: 0 calc(${th('gridUnit')} / 3);
   padding: 0;
+  text-transform: none !important;
   width: ${props => (props.fullWidth ? '100%' : 'auto')};
-  height: ${props => (props.submit ? '40px' : '100%')};
+
   span {
     text-transform: none !important;
   }
+
   &:hover {
     color: ${props => props.color || '#ffffff'};
   }
+
   &:focus {
     color: ${props => props.color || '#ffffff'};
   }
+
+  /* stylelint-disable-next-line order/properties-alphabetical-order */
   ${cokoTheme.cssOverrides.ui.Button};
-`
-const Accordion = css`
-  > div > span {
-    color: ${th('colorPrimaryDarker')};
-    text-transform: capitalize;
-    font-weight: 500;
-    font-style: normal;
-  }
 `
 
 // this cant get the styles from here
@@ -105,23 +112,36 @@ const IconButton = css`
   padding-right: ${th('gridUnit')};
 
   span {
-    text-transform: none;
     max-width: 20px !important;
+    text-transform: none;
   }
+
   button {
     text-transform: none;
   }
+
   svg {
     max-width: 20px !important;
     min-width: 15px;
   }
+
+  /* stylelint-disable-next-line order/properties-alphabetical-order */
   ${cokoTheme.cssOverrides.ui.IconButton};
 `
 
+const Accordion = css`
+  > div > span {
+    color: ${th('colorPrimaryDarker')};
+    font-style: normal;
+    font-weight: 500;
+    text-transform: capitalize;
+  }
+`
+
 const Options = css`
-  position: absolute;
   bottom: 45px;
   left: 0;
+  position: absolute;
   right: 0;
 `
 
