@@ -1,4 +1,3 @@
-/* eslint-disable no-undef */
 const { admin, book, organisation } = require('../support/credentials')
 
 describe('Book creation', () => {
@@ -14,7 +13,6 @@ describe('Book creation', () => {
     cy.get('button[data-test-id="create-organisation"]').click()
     cy.contains('New Organization')
     cy.get('input[name="name"]').type(organisation.name)
-    cy.wait(10)
     cy.get('input[name="email"]').type(organisation.email)
     cy.get('button[data-test-id="save-new-organisation"]').click()
     cy.contains(organisation.name)
@@ -34,9 +32,7 @@ describe('Book creation', () => {
       .type('{enter}')
       .blur({ force: true })
 
-    cy.get('.test-conversion-workflow')
-      .type('{enter}')
-      .blur({ force: true })
+    cy.get('.test-conversion-workflow').type('{enter}').blur({ force: true })
 
     cy.get('input[name="settings.chapterIndependently"]').should(
       'have.value',
@@ -47,7 +43,6 @@ describe('Book creation', () => {
     cy.get('.react-confirm-alert-button-group button:first').click({
       force: true,
     })
-    cy.wait(300)
     cy.contains(book.title)
     cy.get('[aria-colindex="4"]:first').click()
     cy.contains(book.title)
@@ -57,7 +52,6 @@ describe('Book creation', () => {
     cy.get('[type="file"]').attachFile(chapterFile, { force: true })
     cy.get('[data-test-id="modalBody"]').scrollTo(0, 500)
     cy.get('[data-test-id="book-uplaod"]').click()
-    cy.wait(2000)
   })
 })
 describe('Supplementary files', () => {
@@ -68,10 +62,8 @@ describe('Supplementary files', () => {
     cy.contains(book.title)
     cy.contains('Lesinurad Therapy and CYP2C9 Genotype').click()
     cy.contains('Files').click()
-    cy.wait(30)
     cy.contains('Book Component').click()
     cy.contains('Supplementary').click()
-    cy.wait(30)
   })
   it('Add supplementary files to book', () => {
     cy.contains('Upload files')
@@ -79,7 +71,6 @@ describe('Supplementary files', () => {
     cy.get('[type="file"]')
       .attachFile(supplFiles[0], { force: true })
       .attachFile(supplFiles[2], { force: true })
-    cy.wait(1500)
     cy.contains('app5-Table3.pdf')
     cy.contains('appg-et1.xlsx')
   })
@@ -87,11 +78,7 @@ describe('Supplementary files', () => {
     cy.get(
       '[aria-rowindex="3"] > [aria-colindex="4"] [type="button"]:last',
     ).click()
-    cy.wait(50)
-    cy.get('button')
-      .get('[data-test-id="confirm"]')
-      .click()
-    cy.wait(100)
+    cy.get('button').get('[data-test-id="confirm"]').click()
     // cy.contains('Replace')
     cy.get('.ReactVirtualized__Table__row').should(
       'not.contain',
@@ -100,19 +87,12 @@ describe('Supplementary files', () => {
     cy.get(
       '[aria-rowindex="2"] > [aria-colindex="4"] [type="button"]:last',
     ).click()
-    cy.wait(30)
-    cy.get('button')
-      .get('[data-test-id="confirm"]')
-      .click()
-    cy.wait(100)
+    cy.get('button').get('[data-test-id="confirm"]').click()
   })
   it('Rename filename', () => {
     cy.contains('Rename').click()
-    cy.get('input[value="appg-et1.xlsx"]')
-      .clear()
-      .type(`New name edited`)
+    cy.get('input[value="appg-et1.xlsx"]').clear().type(`New name edited`)
     cy.contains('Save').click()
-    cy.wait(30)
     cy.contains('New name edited')
   })
   it('Upload new version of supplementary file', () => {
@@ -120,7 +100,6 @@ describe('Supplementary files', () => {
     cy.contains('Replace')
     cy.get('[type="file"]:last').attachFile(fileName, { force: true })
 
-    cy.wait(2500)
     cy.get('.ReactVirtualized__Table__row').should('contain', 'V2')
   })
   it('Delete all versions of supplementary file', () => {
@@ -129,43 +108,32 @@ describe('Supplementary files', () => {
     ).click()
     cy.get('.react-select__value-container').click()
     cy.get('#react-select-2-option-1').click()
-    cy.get('button')
-      .get('[data-test-id="confirm"]')
-      .click()
-    cy.wait(100)
-    cy.wait(2500)
+    cy.get('button').get('[data-test-id="confirm"]').click()
     cy.get('.ReactVirtualized__Table__row').should('be.empty')
   })
   it('Supp files buttons should be disabled after chapter is published', () => {
     const fileName = 'appg-et1.xlsx'
     cy.get('[type="file"]:first').attachFile(fileName, { force: true })
-    cy.wait(30)
     cy.get('[data-test-id="tab-container"]:first').click()
     cy.get('[data-test-id="save-book-component-metadata"]')
       .contains('Ready to publish')
       .click()
     cy.get('[data-test-id="save-book-component-metadata"]:first').click()
-    cy.wait(20)
     cy.get('[data-test-id="save-book-comp-publish"]').click()
     cy.contains('Files').click()
-    cy.wait(30)
     cy.contains('Book Component').click()
     cy.contains('Supplementary').click()
     cy.get('button').should('be.disabled')
   })
   it('Upload suplementary files to V2', () => {
     cy.contains('New Version').click({ force: true })
-    cy.wait(500)
     const chapterFile = 'lesinurad.docx'
     cy.get('[type="file"]').attachFile(chapterFile, { force: true })
     cy.contains('Save').click()
-    cy.wait(1000)
     cy.contains('Book Component').click()
     cy.contains('Supplementary').click()
-    cy.wait(30)
     const fileName = 'appg-et1.xlsx'
     cy.get('[type="file"]:first').attachFile(fileName, { force: true })
-    cy.wait(100)
     cy.contains('appg-et1.xlsx')
   })
 })

@@ -1,5 +1,4 @@
 const { user } = require('../support/credentials')
-/* eslint-disable no-undef */
 
 describe('Ncbi Register  ', () => {
   it('Loads sign-up page', () => {
@@ -26,15 +25,9 @@ describe('Ncbi Register  ', () => {
   it('Fails if required fields not filled in', () => {
     cy.visit('/signup')
 
-    cy.get('input[name="username"]')
-      .focus()
-      .blur()
-    cy.get('input[name="email"]')
-      .focus()
-      .blur()
-    cy.get('input[name="password"]')
-      .focus()
-      .blur()
+    cy.get('input[name="username"]').focus().blur()
+    cy.get('input[name="email"]').focus().blur()
+    cy.get('input[name="password"]').focus().blur()
     cy.get('button[type="submit"]').click({ force: true })
 
     cy.contains('Register')

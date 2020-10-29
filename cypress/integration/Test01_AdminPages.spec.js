@@ -1,4 +1,3 @@
-/* eslint-disable no-undef */
 const {
   admin,
   generalUser,
@@ -26,12 +25,8 @@ describe('System Admin pages (Organisation)', () => {
 
     cy.get('button[data-test-id="create-organisation"]').click()
     cy.contains('New Organization')
-    cy.get('input[name="name"]')
-      .focus()
-      .blur()
-    cy.get('input[name="email"]')
-      .focus()
-      .blur()
+    cy.get('input[name="name"]').focus().blur()
+    cy.get('input[name="email"]').focus().blur()
     cy.get('button[data-test-id="save-new-organisation"]').click()
     cy.contains('Name is required')
     cy.contains('Invalid email address')
@@ -47,7 +42,6 @@ describe('System Admin pages (Organisation)', () => {
     cy.get('button[data-test-id="create-organisation"]').click()
     cy.contains('New Organization')
     cy.get('input[name="name"]').type(organisation.name)
-    cy.wait(10)
     cy.get('input[name="email"]').type(organisation.email)
     cy.get('button[data-test-id="save-new-organisation"]').click()
     cy.contains(organisation.name)
@@ -109,7 +103,6 @@ describe('System Admin pages (Organisation)', () => {
   it('Delete organisation bulk', () => {
     cy.login(admin)
 
-    cy.wait(1000)
     cy.visit('/admin/organization')
 
     cy.get('.ReactVirtualized__Table__rowColumn:first label').click({
@@ -125,7 +118,6 @@ describe('System Admin pages (Organisation)', () => {
     cy.get('input[name="username"]').type(admin.username)
     cy.get('input[name="password"]').type(admin.password)
     cy.get('button[type="submit"]').click({ force: true })
-    cy.wait(1000)
     cy.visit('/admin/organization')
 
     cy.get('button[data-test-id="create-organisation"]').click()
@@ -133,7 +125,6 @@ describe('System Admin pages (Organisation)', () => {
     cy.get('input[name="name"]').type(organisation.name)
     cy.get('input[name="email"]').type(organisation.email)
     cy.get('button[data-test-id="save-new-organisation"]').click()
-    cy.wait(1000)
 
     cy.get('[aria-colindex="2"]').click({
       force: true,
@@ -170,7 +161,6 @@ describe('System Admin pages (Organisation)', () => {
     cy.get('.ReactVirtualized__Table__row [aria-colindex="2"]').click({
       force: true,
     })
-    cy.wait(500)
     cy.get('[data-test-id="delete-edit-organisation"]').click()
     cy.get('[data-test-id="confirmation-confirm"]').click()
     cy.url().should('eq', `${Cypress.config().baseUrl}/admin/organization`)
@@ -206,7 +196,6 @@ describe('System Admin pages (Organisation)', () => {
       .type('{downarrow}{enter}')
       .blur({ force: true })
     cy.get('button[type="submit"]').click({ force: true })
-    cy.wait(3000)
     cy.contains('User has been created successfully!')
   })
 
@@ -214,9 +203,7 @@ describe('System Admin pages (Organisation)', () => {
     cy.login(admin)
 
     cy.visit('/admin/organization')
-    cy.get('.ReactVirtualized__Table__row')
-      .contains(organisation.name)
-      .click()
+    cy.get('.ReactVirtualized__Table__row').contains(organisation.name).click()
     cy.get('input[name="name"]').should('have.value', organisation.name)
     cy.get('[data-test-id="users-page"]').click()
 
@@ -230,9 +217,7 @@ describe('System Admin pages (Organisation)', () => {
     cy.url().should('eq', `${Cypress.config().baseUrl}/admin/organization`)
 
     cy.visit('/admin/organization')
-    cy.get('.ReactVirtualized__Table__row')
-      .contains(organisation.name)
-      .click()
+    cy.get('.ReactVirtualized__Table__row').contains(organisation.name).click()
 
     cy.get('[data-test-id="users-page"]').click()
     cy.get('.ReactVirtualized__Table__row').contains(generalUser.username)
@@ -249,18 +234,13 @@ describe('System Admin pages (Organisation)', () => {
 
     cy.visit('/admin/organization')
 
-    cy.get('.ReactVirtualized__Table__row')
-      .contains(organisation.name)
-      .click()
+    cy.get('.ReactVirtualized__Table__row').contains(organisation.name).click()
     cy.get('input[name="name"]').should('have.value', organisation.name)
     cy.get('[data-test-id="users-page"]').click()
     cy.get('[data-test-id="select-all"]').click()
     cy.get('[data-test-id="bulk-update-accept"]').click({ force: true })
-    cy.get('li')
-      .contains('Accept')
-      .click({ force: true })
+    cy.get('li').contains('Accept').click({ force: true })
     cy.get('[data-test-id="confirmation-confirm"]').click({ force: true })
-    cy.wait(500)
     cy.get('[aria-colindex="7"] span')
       .invoke('attr', 'title')
       .should('contain', 'Accepted')
@@ -271,20 +251,14 @@ describe('System Admin pages (Organisation)', () => {
 
     cy.visit('/admin/organization')
 
-    cy.get('.ReactVirtualized__Table__row')
-      .contains(organisation.name)
-      .click()
+    cy.get('.ReactVirtualized__Table__row').contains(organisation.name).click()
     cy.get('[data-test-id="users-page"]').click()
 
-    cy.wait(500)
     cy.get('[data-test-id="select-all"]').click()
 
     cy.get('[data-test-id="bulk-update-teams"]').click({ force: true })
-    cy.get('li')
-      .contains('Editor')
-      .click({ force: true })
+    cy.get('li').contains('Editor').click({ force: true })
     cy.get('[data-test-id="confirmation-confirm"]').click({ force: true })
-    cy.wait(1000)
     cy.get('[aria-colindex="6"] ').contains('Editor')
   })
   it('User modal, change data and make Org Admin', () => {
@@ -292,9 +266,7 @@ describe('System Admin pages (Organisation)', () => {
 
     cy.visit('/admin/organization')
 
-    cy.get('.ReactVirtualized__Table__row')
-      .contains(organisation.name)
-      .click()
+    cy.get('.ReactVirtualized__Table__row').contains(organisation.name).click()
     cy.get('input[name="name"]').should('have.value', organisation.name)
     cy.get('[data-test-id="users-page"]').click()
     cy.get('[aria-colindex="2"]').click({
@@ -308,7 +280,6 @@ describe('System Admin pages (Organisation)', () => {
     cy.get(':nth-child(4) > .Toggle__ToggleUI-sc-1rl240e-1').click()
     cy.get("[name='givenName']").type('-Admin')
     cy.get("[data-test-id='saveUserModal']").click({ force: true })
-    cy.wait(1000)
     cy.get('[aria-colindex="2"]').contains('-Admin')
     cy.get('[aria-colindex="7"] span')
       .invoke('attr', 'title')

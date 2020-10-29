@@ -1,4 +1,3 @@
-/* eslint-disable no-undef */
 const { admin, book, organisation } = require('../support/credentials')
 
 describe('Create Book workflow', () => {
@@ -15,7 +14,6 @@ describe('Create Book workflow', () => {
     cy.get('button[data-test-id="create-organisation"]').click()
     cy.contains('New Organization')
     cy.get('input[name="name"]').type(organisation.name)
-    cy.wait(10)
     cy.get('input[name="email"]').type(organisation.email)
     cy.get('button[data-test-id="save-new-organisation"]').click()
     cy.contains(organisation.name)
@@ -73,9 +71,7 @@ describe('Create Book workflow', () => {
       .blur({ force: true })
     cy.should('not.contain', 'Organization is required')
 
-    cy.get('.test-conversion-workflow')
-      .type('{enter}')
-      .blur({ force: true })
+    cy.get('.test-conversion-workflow').type('{enter}').blur({ force: true })
 
     // cy.get('input[name="settings.chapterIndependently"]').should(
     //   'have.value',
@@ -110,9 +106,7 @@ describe('Create Book workflow', () => {
       .type('{enter}')
       .blur({ force: true })
 
-    cy.get('.test-conversion-workflow')
-      .type('{enter}')
-      .blur({ force: true })
+    cy.get('.test-conversion-workflow').type('{enter}').blur({ force: true })
 
     cy.get('input[name="settings.chapterIndependently"]').should(
       'have.value',
@@ -125,7 +119,6 @@ describe('Create Book workflow', () => {
     })
     cy.contains(book.title)
     cy.get('[aria-colindex="4"]:first').click()
-    cy.wait(300)
     cy.contains(book.title)
   })
 })

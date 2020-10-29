@@ -1,6 +1,5 @@
 const { admin } = require('../support/credentials')
 
-/* eslint-disable no-undef */
 describe('Ncbi Sign in  ', () => {
   before(() => {
     cy.exec('node ./scripts/seeds/index.js')
