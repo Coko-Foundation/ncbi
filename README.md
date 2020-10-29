@@ -25,7 +25,9 @@ You can try newer versions of these dependencies (or use `npm` instead of `yarn`
 # Installation / Start Application
 
 ### 1. Cloning the repository
-----
+
+---
+
 First, you'll need to clone the repository:
 
 ```sh
@@ -33,14 +35,16 @@ git clone https://gitlab.coko.foundation/ncbi/ncbi.git ncbi
 ```
 
 ### 2. Running installation script
-----
 
-Installation script is located under `packages/client/scripts` folder.
+---
+
+Installation script is located under `/scripts` folder.
 Main job of this script is:
-   - install yarn locally if you don't have it already.
-   - install all npm package you need for the application
-   - configure your database (see configuration section)
-   - start your application fro the first time (see configuration section)
+
+- install yarn locally if you don't have it already.
+- install all npm package you need for the application
+- configure your database (see configuration section)
+- start your application fro the first time (see configuration section)
 
 - if you have `yarn` already installed at your system, just make use of scripts at package.json file which will execute the installation script.
 
@@ -51,22 +55,23 @@ yarn install:ncbi
 - if you don't have yarn installed. you can first install it locally using the script and then install the app
 
 ```sh
-$ ./packages/client/scripts/ncbi --install-yarn
+$ ./scripts/ncbi --install-yarn
 $ source ~/.bashrc
 $ yarn install:ncbi
 ```
 
-or you can just leave it to script take care of installing  automatically both application dependencies and yarn if cannot find it. 
+or you can just leave it to script take care of installing automatically both application dependencies and yarn if cannot find it.
 
 ```sh
-$ ./packages/client/scripts/ncbi --install
+$ ./scripts/ncbi --install
 $ source ~/.bashrc
 ```
 
 In case you need to specify certain yarn version to install, you can specify it to configuration. see more below on configuration section
 
 ### 3. Start Application
-----
+
+---
 
 Now we are ready to start the application.
 
@@ -76,30 +81,30 @@ $  yarn start
 
 # Application Configuration
 
-In the packages/client folder there is a sample environmental variable file .env.example. By default application will make use of that file, unless finds
-an .env file 
+In the main folder there is a sample environmental variable file .env.example. By default application will make use of that file, unless finds
+an .env file
 
 Below you can see the variables currently exist table explaining and a short explanation.
 
-| Variable | Default Value | Description |
-| ---      |  ------  |---------:|
-| PUBSWEET_SECRET | dev_secret | unique key of the pubsweet. Security reasons|
-| POSTGRES_USER | dev | postgres user to be used during installation of postgres either with docker or installation script|
-| POSTGRES_PASSWORD   | secretpassword | postgres password of user to be used during installation of postgres either with docker or installation script|
-| POSTGRES_HOST   | localhost | postgres host to be used during installation of postgres either with docker or installation script|
-| POSTGRES_DB   | ncbi_dev | postgres database to be used during installation of postgres either with docker or installation script|
-| POSTGRES_PORT  | 5432 | postgres port to be used during installation of postgres either with docker or installation script|
-| DATABASE_URL   | postgres://dev:secretpassword@localhost:5432/ncbi_dev | postgres connection string to be used from the app|
-| WAIT_POSTGRES_PORT   | localhost:5432 | needed from installation script and app to check the availability of database|
-| WAIT_POSTGRES_TIMEOUT   | 300 | how long to wait before throwing error if database is not running|
-| http_proxy=  | null | by default this is null. you can specify this variable in order to be used by yarn.|
-| DEV_SERVER_HOST   | localhost | if NODE_ENV is set to `development` specifies in which host the application is running|
-| DEV_SERVER_PORT   | 3020 | if NODE_ENV is set to `development` specifies in which port the application is running|
-| NODE_ENV | development | specifies the running mode of the app. other options are: `production`, `test` needs especially for webpack to build the app|
-| ADMIN_USERNAME   | admin | the first username of the app in order to login|
-| ADMIN_EMAIL   | admin@example.com | the email fo the first user|
-| ADMIN_PASSWORD   | password |  the first password of the app in order to login|
-| YARN_VERSION   | 1.22.4   | the version of yarn to be installed by installation script in order yarn is missing of the system|
+| Variable              | Default Value                                         |                                                                                                                  Description |
+| --------------------- | ----------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------: |
+| PUBSWEET_SECRET       | dev_secret                                            |                                                                                 unique key of the pubsweet. Security reasons |
+| POSTGRES_USER         | dev                                                   |                           postgres user to be used during installation of postgres either with docker or installation script |
+| POSTGRES_PASSWORD     | secretpassword                                        |               postgres password of user to be used during installation of postgres either with docker or installation script |
+| POSTGRES_HOST         | localhost                                             |                           postgres host to be used during installation of postgres either with docker or installation script |
+| POSTGRES_DB           | ncbi_dev                                              |                       postgres database to be used during installation of postgres either with docker or installation script |
+| POSTGRES_PORT         | 5432                                                  |                           postgres port to be used during installation of postgres either with docker or installation script |
+| DATABASE_URL          | postgres://dev:secretpassword@localhost:5432/ncbi_dev |                                                                           postgres connection string to be used from the app |
+| WAIT_POSTGRES_PORT    | localhost:5432                                        |                                                needed from installation script and app to check the availability of database |
+| WAIT_POSTGRES_TIMEOUT | 300                                                   |                                                            how long to wait before throwing error if database is not running |
+| http_proxy=           | null                                                  |                                          by default this is null. you can specify this variable in order to be used by yarn. |
+| DEV_SERVER_HOST       | localhost                                             |                                       if NODE_ENV is set to `development` specifies in which host the application is running |
+| DEV_SERVER_PORT       | 3020                                                  |                                       if NODE_ENV is set to `development` specifies in which port the application is running |
+| NODE_ENV              | development                                           | specifies the running mode of the app. other options are: `production`, `test` needs especially for webpack to build the app |
+| ADMIN_USERNAME        | admin                                                 |                                                                              the first username of the app in order to login |
+| ADMIN_EMAIL           | admin@example.com                                     |                                                                                                  the email fo the first user |
+| ADMIN_PASSWORD        | password                                              |                                                                              the first password of the app in order to login |
+| YARN_VERSION          | 1.22.4                                                |                            the version of yarn to be installed by installation script in order yarn is missing of the system |
 
 # Local development with Docker
 
@@ -127,7 +132,6 @@ if you need to reinstall the dependencies you can re-build the image by `docker-
 3. Since node_modules isn't available from the host . you are going to miss helpful executable features like eslint or prettier which are placed inside node_modules. One workaround is to access them through Remote Container plugins of your favorite editor. For
    VsCode you can use Remote Containers plugin (https://code.visualstudio.com/docs/remote/containers)
 
-
 # FAQ
 
 In case you have problems with installation , try restarting and rebuilding application with docker <br />
@@ -138,7 +142,7 @@ Try following commands : <br />
 docker ps # then kill the docker process that is running for the ncbi
 
 docker-compose down
-sudo rm -rf data # be carefull to be inside /packages/client
+sudo rm -rf data
 
 docker-compose build --no-cache
 docker-compose up app
