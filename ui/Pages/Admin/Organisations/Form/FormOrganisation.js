@@ -53,14 +53,15 @@ const Basic = ({
   }))
   const { s } = useContext(ConstantsContext)
   const [checkedOption, setCheckedOption] = useState(
-    values.organizationType || 'publisher',
+    values.settings.type || 'publisher',
   )
 
   useEffect(() => {
     if (checkedOption) {
-      setFieldValue('organizationType', checkedOption)
+      setFieldValue('settings.type', checkedOption)
     }
   }, [checkedOption])
+
   return (
     <>
       <Form onSubmit={handleSubmit} style={{ width: '100%' }}>
@@ -93,13 +94,13 @@ const Basic = ({
             <Radio
               label={s('form.label.publisher')}
               checked={checkedOption === 'publisher'}
-              name="orgType"
+              name="settings.type"
               onChange={() => setCheckedOption('publisher')}
             />
             <Radio
               label={s('form.label.founder')}
               checked={checkedOption === 'founder'}
-              name="organizationType"
+              name="settings.type"
               onChange={() => setCheckedOption('founder')}
             />
           </Column>
@@ -114,7 +115,7 @@ const Basic = ({
                 <br />
                 <br />
                 <Field
-                  name="acceptedSourceSubmissions.word.bookCompProcessing"
+                  name="settings.bookCompProcessing.word"
                   label={s('form.label.bookCompProcessing')}
                   component={ToggleComponent}
                   readonly={editMode}
@@ -123,13 +124,13 @@ const Basic = ({
               <Column>
                 <SubTitle>PDF</SubTitle>
                 <Field
-                  name="acceptedSourceSubmissions.pdf.bookProcessing"
+                  name="settings.bookProcessing.pdf"
                   label={s('form.label.bookProcessing')}
                   component={ToggleComponent}
                   readonly={editMode}
                 />
                 <Field
-                  name="acceptedSourceSubmissions.pdf.bookCompProcessing"
+                  name="settings.bookCompProcessing.pdf"
                   label={s('form.label.bookCompProcessing')}
                   component={ToggleComponent}
                   readonly={editMode}
@@ -139,13 +140,13 @@ const Basic = ({
                 <SubTitle>XML</SubTitle>
 
                 <Field
-                  name="acceptedSourceSubmissions.xml.bookProcessing"
+                  name="settings.bookProcessing.xml"
                   label={s('form.label.bookProcessing')}
                   component={ToggleComponent}
                   readonly={editMode}
                 />
                 <Field
-                  name="acceptedSourceSubmissions.xml.bookCompProcessing"
+                  name="settings.bookCompProcessing.xml"
                   label={s('form.label.bookCompProcessing')}
                   component={ToggleComponent}
                   readonly={editMode}
@@ -177,27 +178,17 @@ const FormOrganisation = withFormik({
   mapPropsToValues: ({ values }) => ({
     email: (values || {}).email || null,
     name: (values || {}).name || null,
-    organizationType: (values || {}).organizationType || null,
-    acceptedSourceSubmissions: {
-      pdf: {
-        bookCompProcessing:
-          (values || {}).acceptedSourceSubmissions?.pdf.bookCompProcessing ||
-          false,
-        bookProcessing:
-          (values || {}).acceptedSourceSubmissions?.pdf.bookProcessing || false,
+    settings: {
+      bookCompProcessing: {
+        xml: values?.settings?.bookCompProcessing?.xml || false,
+        pdf: values?.settings?.bookCompProcessing?.pdf || false,
+        word: values?.settings?.bookCompProcessing?.word || false,
       },
-      word: {
-        bookCompProcessing:
-          (values || {}).acceptedSourceSubmissions?.word.bookCompProcessing ||
-          false,
+      bookProcessing: {
+        xml: values?.settings?.bookProcessing?.xml || false,
+        pdf: values?.settings?.bookProcessing?.pdf || false,
       },
-      xml: {
-        bookCompProcessing:
-          (values || {}).acceptedSourceSubmissions?.xml.bookCompProcessing ||
-          false,
-        bookProcessing:
-          (values || {}).acceptedSourceSubmissions?.xml.bookProcessing || false,
-      },
+      type: values?.settings?.type || null,
     },
   }),
 

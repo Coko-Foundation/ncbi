@@ -17,9 +17,12 @@ const Title = styled.div`
   font-weight: 600;
 `
 
-const EditOrganisationPage = props => {
+const EditOrganisationPage = ({
+  match: {
+    params: { organisationId },
+  },
+}) => {
   const modalRef = useRef(null)
-  const { organisationId } = props.match.params
 
   const [updateOrg, { error }] = useMutation(query.UPDATE_ORGANISATION)
 
@@ -33,7 +36,7 @@ const EditOrganisationPage = props => {
   useEffect(() => {
     setPageMenu({
       payload: {
-        page: [<Title>{data?.getOrganisation?.name}</Title>],
+        page: [<Title key="title">{data?.getOrganisation?.name}</Title>],
         pushRightAfter: 2,
       },
       type: 'update',
@@ -54,7 +57,7 @@ const EditOrganisationPage = props => {
           />
           <ActionBar
             items={[
-              <div>
+              <div key="save">
                 <Button
                   data-test-id="save-edit-organisation"
                   onClick={async () => {
@@ -85,7 +88,7 @@ const EditOrganisationPage = props => {
                   {s('form.save')}
                 </Button>
               </div>,
-              <div>
+              <div key="cancel">
                 <Button
                   color={th('colorPrimary')}
                   data-test-id="cancel-edit-organisation"

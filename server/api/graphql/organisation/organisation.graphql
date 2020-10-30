@@ -8,7 +8,7 @@ type Organisation {
   settings: OrganisationSettings
 }
 
-type OrganizationSettings {
+type OrganisationSettings {
   bookCompProcessing: bookCompProcessing
   bookProcessing: bookProcessing
   type: String

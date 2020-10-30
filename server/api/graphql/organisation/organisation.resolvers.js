@@ -1,3 +1,4 @@
+/* eslint-disable no-return-await */
 /* eslint-disable no-param-reassign */
 
 const flatten = require('lodash/flatten')
@@ -79,15 +80,14 @@ const getOrganisation = async (_, args, ctx) => {
 const updateOrganisation = async (_, { input }, ctx) => {
   const updatedOrg = await Promise.all(
     input.map(async organisation => {
-      await Organisation.query()
+      return await Organisation.query()
         .patch(organisation)
         .where('id', '=', organisation.id)
-
-      return organisation.id
+        .returning('*')
     }),
   )
 
-  return Organisation.query().whereIn('id', updatedOrg)
+  return flatten(updatedOrg)
 }
 
 const deleteOrganisation = async (_, { id }, ctx) => {

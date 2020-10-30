@@ -1,7 +1,4 @@
-/* eslint-disable no-shadow */
-/* eslint-disable no-debugger */
 /* eslint-disable react/prop-types */
-/* eslint-disable sort-keys */
 import React, { useContext, useState } from 'react'
 import styled from 'styled-components'
 import { override } from '@pubsweet/ui-toolkit'
@@ -71,9 +68,10 @@ const OrganisationsPage = ({ props }) => {
   return (
     <Root>
       <SecondaryMenu
-        navLinkComponents={[<CreateOrganisation />]}
+        navLinkComponents={[<CreateOrganisation key="create-organization" />]}
         navLinkComponentsRight={[
           <SearchMenu
+            key="search"
             triggerSearch={value => {
               setSearchValue(value)
             }}
@@ -106,23 +104,25 @@ const OrganisationsPage = ({ props }) => {
             setSelectedRows,
             loadedData,
             count,
-          }) => (
-            <Table
-              columns={[checkboxColumn].concat(columns)}
-              count={count}
-              key="table"
-              loadedData={loadedData}
-              noDataMessage={s('pages.noOrg')}
-              onColumnClick={props => {
-                if (props.dataKey === 'id') props.event.stopPropagation()
-              }}
-              onRowClick={({ rowData }) =>
-                props.history.push(`/admin/organization/${rowData.id}`)
-              }
-              selectedRows={selectedRows}
-              setSelectedRows={setSelectedRows}
-            />
-          )}
+          }) => {
+            return (
+              <Table
+                columns={[checkboxColumn].concat(columns)}
+                count={count}
+                key="table"
+                loadedData={loadedData}
+                noDataMessage={s('pages.noOrg')}
+                onColumnClick={prop => {
+                  if (prop.dataKey === 'id') prop.event.stopPropagation()
+                }}
+                onRowClick={({ rowData }) =>
+                  props.history.push(`/admin/organization/${rowData.id}`)
+                }
+                selectedRows={selectedRows}
+                setSelectedRows={setSelectedRows}
+              />
+            )
+          }}
         </TableWithToolbar>
       </Root>
     </Root>

@@ -33,6 +33,9 @@ class Organisation extends BaseModel {
             type: '',
           },
           properties: {
+            type: {
+              type: ['string', 'null'],
+            },
             bookCompProcessing: {
               default: {
                 xml: false,
@@ -68,10 +71,11 @@ class Organisation extends BaseModel {
               type: ['object'],
             },
           },
-          required: ['name'],
           type: 'object',
         },
+        required: ['name'],
       },
+      type: 'object',
     }
   }
 

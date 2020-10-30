@@ -197,8 +197,8 @@ const Basic = ({
                       {url ? (
                         <img alt="preview" height="154" src={url} />
                       ) : (
-                          <span> drop cover here</span>
-                        )}
+                        <span> drop cover here</span>
+                      )}
                     </Dropzone>
                     <ButtonsContainer>
                       <IconButton
