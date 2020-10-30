@@ -1,3 +1,6 @@
+/* stylelint-disable order/properties-alphabetical-order */
+/* stylelint-disable declaration-no-important */
+
 import styled from 'styled-components'
 import { IconButton as uiIconButton, Icon } from '@pubsweet/ui'
 import Modal from 'react-modal'
@@ -8,9 +11,9 @@ export const Root = styled.div`
   font-family: ${th('fontReading')};
 `
 export const PapperIcon = styled(Icon)`
-  margin: ${th('gridUnit')};
   background: #eee;
   color: ${th('colorArchive')};
+  margin: ${th('gridUnit')};
 `
 export const ModalBody = styled(uiModalBody)`
   margin-bottom: 0 !important;
@@ -52,6 +55,7 @@ export const FeedBack = styled.div`
   font-size: ${th('fontSizeBase')};
   line-height: calc(${th('gridUnit')}*3);
   align-items: start;
+
   div {
     word-break: break-all;
   }
@@ -123,6 +127,7 @@ export const Action = styled.div`
   border-bottom: 1px solid ${th('colorPrimary')};
   line-height: 0.1em;
   margin: ${th('gridUnit')} 0 calc(${th('gridUnit')}*4);
+
   span {
     font-weight: 600;
     background: ${th('colorGreyLight')} !important;
@@ -141,6 +146,7 @@ export const VerticalContainer = styled.div`
   .mentions--multiLine .mentions__control {
     font-size: 14pt;
   }
+
   .mentions--multiLine .mentions__highlighter {
     border: 1px solid transparent;
     padding: ${th('gridUnit')};
@@ -152,6 +158,7 @@ export const VerticalContainer = styled.div`
     text-rendering: geometricPrecision;
     line-height: calc(${th('gridUnit')}*3);
   }
+
   textarea {
     height: 160px;
     max-height: 160px !important;
@@ -160,6 +167,7 @@ export const VerticalContainer = styled.div`
     border-radius: ${th('borderRadius')};
     resize: none;
   }
+
   .mentions--multiLine .mentions__input {
     border: 1px solid silver;
     padding: ${th('gridUnit')};
@@ -199,8 +207,6 @@ export const VerticalContainer = styled.div`
 `
 
 export const ButtonsContainer = styled.div`
-  bottom: ${th('gridUnit')};
-  width: 100%;
   display: flex;
   position: absolute;
   right: 4;
@@ -224,9 +230,11 @@ export const Line = styled.div`
 export const IconButton = styled(uiIconButton)`
   padding: 0 8px;
   border-radius: ${th('borderRadius')};
+
   span {
     padding: 0 2px;
   }
+
   svg {
     max-width: 20px;
     min-width: 15px;
@@ -236,11 +244,13 @@ export const InputWrapper = styled.div`
   display: ${props => (props.hidden ? 'none' : 'flex')};
   align-items: flex-start;
   margin-bottom: calc(${th('gridUnit')} / 2);
+
   label {
     padding: 10px;
     color: ${th('colorText')};
     width: 55%;
   }
+
   > div {
     width: 45%;
   }
@@ -252,7 +262,7 @@ export const ColumnWraper = styled.div`
   padding: ${th('gridUnit')};
 `
 export const Column = styled.div`
-  flex-grow: 1;
+  /* flex-grow: 1; */
   flex: ${props => (props.grow === 0 ? '1 auto' : '0 30%')};
   flex-shrink: 1;
   padding-right: calc(${th('gridUnit')} * 5);
