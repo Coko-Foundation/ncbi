@@ -79,9 +79,10 @@ const Basic = ({
 
   useEffect(() => {
     if (checkedOption) {
-      setFieldValue('organizationType', checkedOption)
+      setFieldValue('settings.type', checkedOption)
     }
   }, [checkedOption])
+
   return (
     <>
       <Form onSubmit={handleSubmit} style={{ width: '100%' }}>
