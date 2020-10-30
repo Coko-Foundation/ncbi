@@ -66,17 +66,14 @@ const getOrganisation = async (_, args, ctx) => {
     }
   })
 
-  return Object.assign(
-    {},
-    organization,
-    {
-      users: {
-        metadata: { skip: 0, take: 10, total: users.length },
-        results: users,
-      },
+  return {
+    ...organization,
+    users: {
+      metadata: { skip: 0, take: 10, total: users.length },
+      results: users,
     },
-    { teams },
-  )
+    teams,
+  }
 }
 
 const updateOrganisation = async (_, { input }, ctx) => {
@@ -101,9 +98,7 @@ const deleteOrganisation = async (_, { id }, ctx) => {
       query.where('object_type', '=', 'Organisation')
     })
 
-  await Organisation.query()
-    .delete()
-    .whereIn('id', id)
+  await Organisation.query().delete().whereIn('id', id)
   return id
 }
 
@@ -118,10 +113,9 @@ const checkAll = async (_, { input, action }, ctx) => {
     await Organisation.query().delete()
 
     return 'deleted'
-  } else if (action === 'UPDATE') {
-    await Organisation.query()
-      .skipUndefined()
-      .patch(input)
+  }
+  if (action === 'UPDATE') {
+    await Organisation.query().skipUndefined().patch(input)
 
     return 'updated'
   }

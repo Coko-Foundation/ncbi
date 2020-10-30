@@ -6,7 +6,6 @@ create table organisations (
   name varchar(255),
   email varchar(255),
   agreement Boolean NOT NULL default false,
-  document tsvector,
-  organization_type varchar(255),
-  accepted_source_submissions varchar(255)
+  settings jsonb,
+  document tsvector
 );

@@ -1,27 +1,3 @@
-input ProcessingInp {
-  bookCompProcessing: Boolean
-  bookProcessing: Boolean
-}
-input WordProcessingInp {
-  bookCompProcessing: Boolean
-}
-type Processing {
-  bookCompProcessing: Boolean
-  bookProcessing: Boolean
-}
-type WordProcessing {
-  bookCompProcessing: Boolean
-}
-type AcceptedSourceSubmissions {
-  pdf: Processing
-  xml: Processing
-  word: WordProcessing
-}
-input AcceptedSourceSubmissionsInput {
-  pdf: ProcessingInp
-  xml: ProcessingInp
-  word: WordProcessingInp
-}
 type Organisation {
   id: ID!
   name: String!
@@ -29,8 +5,24 @@ type Organisation {
   agreement: Boolean
   teams: [Team]
   users: UserSearchInput
-  organizationType: String
-  acceptedSourceSubmissions: AcceptedSourceSubmissions
+  settings: OrganisationSettings
+}
+
+type OrganizationSettings {
+  bookCompProcessing: bookCompProcessing
+  bookProcessing: bookProcessing
+  type: String
+}
+
+type bookCompProcessing {
+  word: Boolean
+  xml: Boolean
+  pdf: Boolean
+}
+
+type bookProcessing {
+  xml: Boolean
+  pdf: Boolean
 }
 
 input CreateOrganisationInput {
@@ -38,8 +30,7 @@ input CreateOrganisationInput {
   email: String!
   agreement: Boolean
   users: [CreateTeamUserInput]
-  organizationType: String
-  acceptedSourceSubmissions: AcceptedSourceSubmissionsInput
+  settings: OrganisationSettingsInput
 }
 
 input UpdateOrganisationInput {
@@ -48,13 +39,29 @@ input UpdateOrganisationInput {
   email: String
   agreement: Boolean
   users: [ID]
-  organizationType: String
-  acceptedSourceSubmissions: AcceptedSourceSubmissionsInput
+  settings: OrganisationSettingsInput
 }
 
 type OrganisationOutput {
   metadata: MetadataOutput!
   results: [Organisation!]
+}
+
+input OrganisationSettingsInput {
+  bookCompProcessing: bookCompProcessingInput
+  bookProcessing: bookProcessingInput
+  type: String
+}
+
+input bookCompProcessingInput {
+  word: Boolean
+  xml: Boolean
+  pdf: Boolean
+}
+
+input bookProcessingInput {
+  xml: Boolean
+  pdf: Boolean
 }
 
 input CheckAllOrganisationInput {
