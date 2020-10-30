@@ -13,7 +13,7 @@ import { ErrorText } from '@pubsweet/ui'
 import { th } from '@pubsweet/ui-toolkit'
 import { isEmpty } from 'lodash'
 import styled from 'styled-components'
-
+import { Wax } from 'wax-prosemirror-core'
 import {
   TextFieldComponent,
   TextAreaFieldComponent,
@@ -27,13 +27,13 @@ const TabContainer = styled.div`
   display: flex;
 `
 const TabTitle = styled.div`
+  background: #fff;
   border: 1px solid ${th('colorGrey')};
   border-bottom: 0;
-  margin-bottom: -1px;
-  border-top-right-radius: ${th('borderRadius')};
   border-top-left-radius: ${th('borderRadius')};
+  border-top-right-radius: ${th('borderRadius')};
+  margin-bottom: -1px;
   padding: 10px;
-  background: #fff;
 `
 // #endregion
 
@@ -75,6 +75,8 @@ const Basic = ({
           {showContent && (
             <>
               <br />
+              <Wax value="This is some content" />
+
               <Field
                 component={TextAreaFieldComponent}
                 label="Content"

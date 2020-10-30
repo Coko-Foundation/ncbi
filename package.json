@@ -44,7 +44,8 @@
   },
   "resolutions": {
     "hoist-non-react-statics": "2.5.5",
-    "objection": "^2.1.3"
+    "objection": "^2.1.3",
+    "prosemirror-model": "1.11.0"
   },
   "dependencies": {
     "@apollo/react-hoc": "^3.1.3",
