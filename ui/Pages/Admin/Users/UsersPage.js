@@ -1,3 +1,5 @@
+/* eslint-disable react/destructuring-assignment */
+/* eslint-disable react/jsx-key */
 /* eslint-disable no-shadow */
 /* eslint-disable spaced-comment */
 /* eslint-disable no-unused-vars */
@@ -270,15 +272,11 @@ const UsersPage = props => {
                   if (props.dataKey === 'id') props.event.stopPropagation()
                 }}
                 onRowClick={({ rowData, index, data }) => {
-                  setRowModal(
-                    Object.assign(
-                      {
-                        index,
-                        data,
-                      },
-                      rowData,
-                    ),
-                  )
+                  setRowModal({
+                    index,
+                    data,
+                    ...rowData,
+                  })
                 }}
                 rowStyle={setRowStyle}
                 selectedRows={selectedRows}
