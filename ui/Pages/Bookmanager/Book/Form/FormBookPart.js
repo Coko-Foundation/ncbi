@@ -13,6 +13,7 @@ import { ErrorText } from '@pubsweet/ui'
 import { th } from '@pubsweet/ui-toolkit'
 import { isEmpty } from 'lodash'
 import styled from 'styled-components'
+
 import {
   TextFieldComponent,
   TextAreaFieldComponent,
@@ -49,6 +50,7 @@ const Basic = ({
   showContent,
   ...props
 }) => {
+  // eslint-disable-next-line react/destructuring-assignment
   useImperativeHandle(props.formikFormRef, () => ({
     triggerSave: async () => {
       submitForm()
@@ -69,6 +71,7 @@ const Basic = ({
             name="name"
             readonly={editMode}
           />
+
           {showContent && (
             <>
               <br />

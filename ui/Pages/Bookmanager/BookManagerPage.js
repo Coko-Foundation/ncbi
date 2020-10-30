@@ -10,6 +10,7 @@ import styled from 'styled-components'
 import { useQuery, useMutation, useApolloClient } from '@apollo/react-hooks'
 import { getOperationName } from 'apollo-utilities'
 import { Accordion, Button, Checkbox } from '@pubsweet/ui'
+import { Wax } from 'wax-prosemirror-core'
 import { th } from '@pubsweet/ui-toolkit'
 import { cloneDeep } from 'lodash'
 import DivisionContainer from './Book/DivisionContainer'
@@ -278,7 +279,7 @@ const BookManagerPage = ({
       variables: { bookId },
     })
   })
-
+  console.log(Wax)
   if (loading) return null
   return (
     <>
@@ -304,6 +305,8 @@ const BookManagerPage = ({
         <BookIcon book={data?.getBook} /> <div> {data?.getBook.title}</div>
       </NavBar>
       <Root>
+        <Wax value="This is some content" />
+
         {data.getBook.divisions.map(section => [
           <Accordion
             key="acc_1"
