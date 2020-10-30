@@ -20,6 +20,7 @@ import {
   ToggleComponent,
   ColumnWraper,
   Column,
+  SelectList,
 } from '../../../../components'
 
 const Title = styled.div`
@@ -151,6 +152,17 @@ const Basic = ({
                 />
               </Column>
             </ColumnWraper>
+          </Column>
+        </ColumnWraper>
+        <ColumnWraper>
+          <Column>
+            <SelectList
+              description="Assign System Admins to the organization. Notifications are send to these users"
+              label="NCBI System Admins"
+              options={[{ value: '1', label: 'test user' }]}
+              placeholder="Select users"
+              secondaryLabel="Username"
+            />
           </Column>
         </ColumnWraper>
       </Form>
