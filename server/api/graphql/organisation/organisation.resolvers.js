@@ -34,8 +34,27 @@ const getOrganisations = async (_, args, ctx) => {
   }
 }
 
-const createOrganisation = async (_, { input }, ctx) =>
-  Organisation.create(input)
+const createOrganisation = async (_, { input }, ctx) => {
+  const organisation = await Organisation.create(input)
+
+  if (input.teams) {
+    await Promise.all(
+      input.teams.map(async team => {
+        const foundTeam = await ctx.connectors.Team.model.query().findOne({
+          objectId: organisation.id,
+          objectType: 'Organisation',
+          role: team.role,
+        })
+
+        return ctx.connectors.Team.update(foundTeam.id, team, ctx, {
+          eager: 'members.user.teams',
+          unrelate: false,
+        })
+      }),
+    )
+  }
+  return organisation
+}
 
 const organisationTeams = async (organisation, __, ctx) =>
   ctx.connectors.Team.model.query().where({
@@ -80,10 +99,28 @@ const getOrganisation = async (_, args, ctx) => {
 const updateOrganisation = async (_, { input }, ctx) => {
   const updatedOrg = await Promise.all(
     input.map(async organisation => {
-      return await Organisation.query()
+      const organization = await Organisation.query()
         .patch(organisation)
         .where('id', '=', organisation.id)
         .returning('*')
+
+      if (organisation.teams) {
+        await Promise.all(
+          organisation.teams.map(async team => {
+            const foundTeam = await ctx.connectors.Team.model.query().findOne({
+              objectId: organisation.id,
+              objectType: 'Organisation',
+              role: team.role,
+            })
+            return ctx.connectors.Team.update(foundTeam.id, team, ctx, {
+              eager: 'members.user.teams',
+              unrelate: false,
+            })
+          }),
+        )
+      }
+
+      return organization
     }),
   )
 

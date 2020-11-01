@@ -3,6 +3,16 @@
 const eager = '[members.[user, alias]]'
 module.exports = {
   Query: {
+    async sysAdmins(_, { status }, ctx) {
+      status = status === undefined ? 'onlyEnabledUsers' : status
+      return ctx.connectors.Team.fetchAll(
+        {
+          role: 'sysAdmin',
+        },
+        ctx,
+        { eager: `[members(${status}).[user, alias]]` },
+      )
+    },
     teams(_, { where }, ctx) {
       where = where || {}
       if (where.users) {

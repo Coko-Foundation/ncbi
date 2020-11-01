@@ -32,8 +32,8 @@ const Column = styled.div`
 `
 
 const InputWrapper = styled.div`
-  display: flex;
   align-items: flex-start;
+  display: flex;
   justify-content: space-between;
   margin-bottom: calc(${th('gridUnit')} * 3);
 `
@@ -143,7 +143,6 @@ const Basic = ({
   validateForm,
   file,
   formikFormRef,
-  ...props
 }) => {
   const { acceptedFiles, getRootProps, getInputProps } = useDropzone()
   const [fileList, setFileList] = useState([])

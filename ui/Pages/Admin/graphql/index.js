@@ -46,6 +46,13 @@ const GET_ORGANISATION = gql`
         id
         role
         name
+        members {
+          status
+          user {
+            id
+            username
+          }
+        }
       }
     }
   }
@@ -81,6 +88,27 @@ const GET_ORGANISATIONS = gql`
 const DELETE_ORGANISATION = gql`
   mutation($id: [ID]) {
     deleteOrganisation(id: $id)
+  }
+`
+
+const GET_SYSADMIN_USERS = gql`
+  query sysAdmins($status: String) {
+    sysAdmins(status: $status) {
+      id
+      role
+      name
+      members {
+        id
+        user {
+          username
+          givenName
+          surname
+          id
+          status
+        }
+        status
+      }
+    }
   }
 `
 
@@ -200,4 +228,5 @@ export default {
   REJECT_USER,
   UPDATE_USER_TEAMS,
   CHECKALL_ORGANISATION_USER,
+  GET_SYSADMIN_USERS,
 }

@@ -126,6 +126,12 @@ class Organisation extends BaseModel {
           objectId: organisation.id,
         },
         {
+          role: 'sysAdmin',
+          name: 'Sys Admin',
+          objectType: 'Organisation',
+          objectId: organisation.id,
+        },
+        {
           role: 'user',
           name: 'Org User',
           objectType: 'Organisation',

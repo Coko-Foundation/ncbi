@@ -35,7 +35,7 @@ const StyledModal = styled(Modal)`
   transform: translate(-50%, -50%);
 `
 
-export default ({ refetchData }) => {
+export default () => {
   const [modalIsOpen, setIsOpen] = useState(false)
   const modalRef = useRef(null)
   const [createOrg, { error }] = useMutation(query.CREATE_ORGANISATION)

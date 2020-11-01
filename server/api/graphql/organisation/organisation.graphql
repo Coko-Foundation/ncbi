@@ -29,7 +29,7 @@ input CreateOrganisationInput {
   name: String!
   email: String!
   agreement: Boolean
-  users: [CreateTeamUserInput]
+  teams: [TeamInput]
   settings: OrganisationSettingsInput
 }
 
@@ -38,7 +38,7 @@ input UpdateOrganisationInput {
   name: String
   email: String
   agreement: Boolean
-  users: [ID]
+  teams: [TeamInput]
   settings: OrganisationSettingsInput
 }
 

@@ -10,10 +10,12 @@ import React, {
   useState,
   useEffect,
 } from 'react'
+import { useQuery } from '@apollo/react-hooks'
 import { withFormik, Form, Field, ErrorMessage } from 'formik'
-import { isEmpty } from 'lodash'
+import { isEmpty, pick } from 'lodash'
 import { Radio } from '@pubsweet/ui'
 import styled from 'styled-components'
+import query from '../../graphql'
 import ConstantsContext from '../../../../../app/constantsContext'
 import {
   TextFieldComponent,
@@ -46,6 +48,13 @@ const Basic = ({
       submitForm()
       const isValid = await validateForm()
       if (isEmpty(isValid)) {
+        // eslint-disable-next-line no-param-reassign
+        values.teams[0].members = values.teams[0].members.map(member => ({
+          ...member,
+          user: pick(member.user, ['id']),
+        }))
+        // eslint-disable-next-line no-param-reassign
+        delete values.teams[0].id
         return values
       }
       return false
@@ -56,11 +65,15 @@ const Basic = ({
     values.settings.type || 'publisher',
   )
 
+  const { data, loading } = useQuery(query.GET_SYSADMIN_USERS)
+
   useEffect(() => {
     if (checkedOption) {
       setFieldValue('settings.type', checkedOption)
     }
   }, [checkedOption])
+
+  if (loading) return null
 
   return (
     <>
@@ -160,9 +173,39 @@ const Basic = ({
             <SelectList
               description="Assign System Admins to the organization. Notifications are send to these users"
               label="NCBI System Admins"
-              options={[{ value: '1', label: 'test user' }]}
+              options={data.sysAdmins[0]?.members.map(member => ({
+                value: member.user.id,
+                label: member.user.username,
+              }))}
               placeholder="Select users"
               secondaryLabel="Username"
+              defaultSelection={values.teams[0]?.members?.map(member => ({
+                value: member.user.id,
+                label: member.user.username,
+              }))}
+              onChange={value => {
+                if (values.teams.length > 0) {
+                  setFieldValue('teams', [
+                    {
+                      ...values.teams[0],
+                      members: value.map(v => ({
+                        status: 'enabled',
+                        user: { id: v.value },
+                      })),
+                    },
+                  ])
+                } else {
+                  setFieldValue('teams', [
+                    {
+                      role: 'sysAdmin',
+                      members: value.map(v => ({
+                        status: 'enabled',
+                        user: { id: v.value },
+                      })),
+                    },
+                  ])
+                }
+              }}
             />
           </Column>
         </ColumnWraper>
@@ -178,6 +221,7 @@ const FormOrganisation = withFormik({
   mapPropsToValues: ({ values }) => ({
     email: (values || {}).email || null,
     name: (values || {}).name || null,
+    teams: ((values || {}).teams || []).filter(tm => tm.role === 'sysAdmin'),
     settings: {
       bookCompProcessing: {
         xml: values?.settings?.bookCompProcessing?.xml || false,
@@ -191,7 +235,6 @@ const FormOrganisation = withFormik({
       type: values?.settings?.type || null,
     },
   }),
-
   validate: values => {
     const errors = {}
 

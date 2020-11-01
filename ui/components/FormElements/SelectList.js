@@ -42,9 +42,11 @@ const SelectList = ({
   placeholder,
   options,
   field,
+  onChange,
+  defaultSelection,
   ...props
 }) => {
-  const [selectedOpt, setSelectedOpt] = useState([])
+  const [selectedOpt, setSelectedOpt] = useState(defaultSelection || [])
   return (
     <>
       <Label>{label}</Label>
@@ -59,6 +61,7 @@ const SelectList = ({
             selectedOpt.push(selected)
             setSelectedOpt([...selectedOpt])
           }
+          onChange(selectedOpt)
         }}
         options={options}
         placeholder={placeholder || ''}
@@ -72,7 +75,7 @@ const SelectList = ({
         <SecondaryText>Nothing selected</SecondaryText>
       ) : null}
       {selectedOpt.map((x, index) => (
-        <Row>
+        <Row key={x.value}>
           <Column flex={1}> {x.label}</Column>
           <Column flex={0}>
             <Icon
@@ -80,6 +83,7 @@ const SelectList = ({
               onClick={() => {
                 selectedOpt.splice(index, 1)
                 setSelectedOpt([...selectedOpt])
+                onChange(selectedOpt)
               }}
             >
               x

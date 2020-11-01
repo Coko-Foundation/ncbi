@@ -46,7 +46,7 @@ input UpdatePasswordInput {
   newPassword: String!
 }
 
-input CreateTeamUserInput {
+input TeamUserInput {
   role: String!
   userId: ID!
 }
