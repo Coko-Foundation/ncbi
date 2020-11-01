@@ -83,6 +83,8 @@ const Basic = ({
     }
   }, [checkedOption])
 
+  if (loading) return null
+
   return (
     <>
       <Form onSubmit={handleSubmit} style={{ width: '100%' }}>
