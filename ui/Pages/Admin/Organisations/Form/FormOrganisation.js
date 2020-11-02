@@ -48,13 +48,15 @@ const Basic = ({
       submitForm()
       const isValid = await validateForm()
       if (isEmpty(isValid)) {
-        // eslint-disable-next-line no-param-reassign
-        values.teams[0].members = values.teams[0].members.map(member => ({
-          ...member,
-          user: pick(member.user, ['id']),
-        }))
-        // eslint-disable-next-line no-param-reassign
-        delete values.teams[0].id
+        if (values.teams.length > 0) {
+          // eslint-disable-next-line no-param-reassign
+          values.teams[0].members = values.teams[0].members.map(member => ({
+            ...member,
+            user: pick(member.user, ['id']),
+          }))
+          // eslint-disable-next-line no-param-reassign
+          delete values.teams[0].id
+        }
         return values
       }
       return false
