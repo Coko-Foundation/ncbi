@@ -24,6 +24,8 @@ import ConstantsContext from '../../../../app/constantsContext'
 //#region Styles
 const Root = styled.div`
   display: flex;
+  flex-direction: column;
+  width: 100%;
 `
 const Title = styled.span`
   font-weight: bold;
@@ -164,17 +166,17 @@ const UsersPage = props => {
   })
 
   return (
-    <>
+    <Root>
       <SecondaryMenu
         navLinkComponentsRight={[
           <Search searchValue={searchValue} setSearchValue={setSearchValue} />,
         ]}
       />
-      <Root>
+      <>
         {!loading && (
           <TableWithToolbar
             query={query.GET_ALL_USERS}
-            target="getOrganisation.users"
+            target="users"
             toolBarProps={{
               users: data.users,
             }}
@@ -223,8 +225,8 @@ const UsersPage = props => {
             setRowData={setRowModal}
           />
         ) : null}
-      </Root>
-    </>
+      </>
+    </Root>
   )
 }
 

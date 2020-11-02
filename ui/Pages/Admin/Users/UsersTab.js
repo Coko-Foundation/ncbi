@@ -24,6 +24,8 @@ import ConstantsContext from '../../../../app/constantsContext'
 //#region Styles
 const Root = styled.div`
   display: flex;
+  flex-direction: column;
+  width: 100%;
 `
 const TextField = styled(uiTextField)`
   margin: 0;
@@ -195,7 +197,7 @@ const UsersTab = ({ organisation, props }) => {
   }
 
   return (
-    <>
+    <Root>
       <SecondaryMenu
         navLinkComponents={[
           <OrganizationFilter
@@ -209,69 +211,69 @@ const UsersTab = ({ organisation, props }) => {
           <Search searchValue={searchValue} setSearchValue={setSearchValue} />,
         ]}
       />
-      <Root>
-        {!loading && (
-          <TableWithToolbar
-            toolBarProps={{
-              organisationId: organisation.id,
-              teams,
-              users:
-                data &&
-                data.getOrganisation &&
-                data.getOrganisation.users &&
-                data.getOrganisation.users.results,
-            }}
-            // tools={[UpdateTeamsBulk, UpdateUsersBulk]}
-            variables={variables}
-          >
-            {({
-              checkboxColumn,
-              selectedRows,
-              setSelectedRows,
-              loadedData,
-              count,
-            }) => (
-              <Table
-                columns={[checkboxColumn].concat(columns)}
-                count={count}
-                dataTable={data}
-                deferredMeasurementCache={cache}
-                key="usersPage"
-                loadedData={loadedData}
-                noDataMessage={s('pages.noUsers')}
-                onColumnClick={props => {
-                  if (props.dataKey === 'id') props.event.stopPropagation()
-                }}
-                onRowClick={({ rowData, index, data }) => {
-                  setRowModal({
-                    index,
-                    data,
-                    ...rowData,
-                  })
-                }}
-                query={query.GET_ORGANISATION_USERS}
-                rowStyle={setRowStyle}
-                selectedRows={selectedRows}
-                setSelectedRows={setSelectedRows}
-                target="getOrganisation.users"
-                variables={variables}
-              />
-            )}
-          </TableWithToolbar>
-        )}
-        {rowModal ? (
-          <UsersModal
-            editMode
-            organizationName={
-              data && data.getOrganisation && data.getOrganisation.name
-            }
-            rowData={rowModal}
-            setRowData={setRowModal}
-            teams={teams}
-          />
-        ) : null}
-      </Root>
-    </>
+      <br />
+
+      {!loading && (
+        <TableWithToolbar
+          query={query.GET_ORGANISATION_USERS}
+          target="getOrganisation.users"
+          toolBarProps={{
+            organisationId: organisation.id,
+            teams,
+            users:
+              data &&
+              data.getOrganisation &&
+              data.getOrganisation.users &&
+              data.getOrganisation.users.results,
+          }}
+          // tools={[UpdateTeamsBulk, UpdateUsersBulk]}
+          variables={variables}
+        >
+          {({
+            checkboxColumn,
+            selectedRows,
+            setSelectedRows,
+            loadedData,
+            count,
+          }) => (
+            <Table
+              columns={[checkboxColumn].concat(columns)}
+              count={count}
+              dataTable={data}
+              deferredMeasurementCache={cache}
+              key="usersPage"
+              loadedData={loadedData}
+              noDataMessage={s('pages.noUsers')}
+              onColumnClick={props => {
+                if (props.dataKey === 'id') props.event.stopPropagation()
+              }}
+              onRowClick={({ rowData, index, data }) => {
+                setRowModal({
+                  index,
+                  data,
+                  ...rowData,
+                })
+              }}
+              query={query.GET_ORGANISATION_USERS}
+              rowStyle={setRowStyle}
+              selectedRows={selectedRows}
+              setSelectedRows={setSelectedRows}
+              target="getOrganisation.users"
+              variables={variables}
+            />
+          )}
+        </TableWithToolbar>
+      )}
+      {rowModal ? (
+        <UsersModal
+          editMode
+          organisation={data?.getOrganisation}
+          rowData={rowModal}
+          setRowData={setRowModal}
+          teams={teams}
+        />
+      ) : null}
+    </Root>
   )
 }
 
