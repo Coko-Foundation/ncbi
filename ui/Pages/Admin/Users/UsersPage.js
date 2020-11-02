@@ -12,7 +12,7 @@ import { Icon, TextField as uiTextField, Action } from '@pubsweet/ui'
 import { CellMeasurerCache } from 'react-virtualized'
 import { useQuery } from '@apollo/react-hooks'
 import query from '../graphql'
-import { Table } from '../../../components/Datatable'
+import { Table, TableLocalData } from '../../../components/Datatable'
 import UpdateUsersBulk from './UpdateBulk'
 import UpdateTeamsBulk from './UpdateTeamsBulk'
 import UsersModal from './Modals/UserModal'
@@ -102,62 +102,16 @@ const UsersPage = props => {
       label: 'Email',
     },
     {
-      cellRenderer: () => ({ ...params }) => {
-        const admin =
-          (params.cellData || []).filter(
-            cell => cell.role === 'adminOrganisation',
-          ).length === 1
-            ? 'Admin '
-            : ''
-        const editor =
-          (params.cellData || []).filter(cell => cell.role === 'editor')
-            .length === 1
-            ? 'Editor'
-            : ''
-        const separator = (params.cellData || []).length === 3 ? ', ' : ''
-        return (
-          <>
-            <strong>{admin}</strong>
-            {` ${separator}${editor}`}
-          </>
-        )
-      },
       dynamicHeight: true,
       dataKey: 'teams',
       disableSort: true,
-      label: 'Organization Roles',
+      label: 'System Admin',
     },
     {
-      cellRenderer: () => ({ cellData, rowData }) => {
-        if (cellData === 'disabled') {
-          return (
-            <RoundIcon background="#E76218" color="#fff" title="Disabled">
-              x
-            </RoundIcon>
-          )
-        }
-
-        if (cellData === 'enabled') {
-          return (
-            <RoundIcon background="#90D006" color="#fff" title="Accepted">
-              check
-            </RoundIcon>
-          )
-        }
-
-        if (cellData === 'unverified') {
-          return (
-            <RoundIcon background="#FFB800" color="#fff" title="Pending">
-              more-horizontal
-            </RoundIcon>
-          )
-        }
-        return null
-      },
-      dataKey: 'status',
+      dynamicHeight: true,
+      dataKey: 'teams',
       disableSort: true,
-      label: 'Status',
-      width: 500,
+      label: 'PDF2XML Vendor',
     },
   ]
 
@@ -174,53 +128,29 @@ const UsersPage = props => {
       />
       <>
         {!loading && (
-          <TableWithToolbar
-            query={query.GET_ALL_USERS}
-            target="users"
-            toolBarProps={{
-              users: data.users,
+          <TableLocalData
+            columns={columns}
+            dataTable={data?.users || []}
+            headerHeight={40}
+            key="usersPage"
+            noDataMessage={s('pages.noUsers')}
+            onColumnClick={props => {
+              if (props.dataKey === 'id') props.event.stopPropagation()
             }}
-            // tools={[UpdateTeamsBulk, UpdateUsersBulk]}
-            variables={variables}
-          >
-            {({
-              checkboxColumn,
-              selectedRows,
-              setSelectedRows,
-              loadedData,
-              count,
-            }) => (
-              <Table
-                columns={[checkboxColumn].concat(columns)}
-                count={count}
-                dataTable={data}
-                deferredMeasurementCache={cache}
-                key="usersPage"
-                loadedData={loadedData}
-                noDataMessage={s('pages.noUsers')}
-                onColumnClick={props => {
-                  if (props.dataKey === 'id') props.event.stopPropagation()
-                }}
-                onRowClick={({ rowData, index, data }) => {
-                  setRowModal({
-                    index,
-                    data,
-                    ...rowData,
-                  })
-                }}
-                selectedRows={selectedRows}
-                setSelectedRows={setSelectedRows}
-                target="users"
-              />
-            )}
-          </TableWithToolbar>
+            // onRowClick={({ rowData, index, data }) => {
+            //   setRowModal({
+            //     index,
+            //     data,
+            //     ...rowData,
+            //   })
+            // }}
+            rowHeight={40}
+          />
         )}
         {rowModal ? (
           <UsersModal
             editMode
-            organizationName={
-              data && data.getOrganisation && data.getOrganisation.name
-            }
+            organization={null}
             rowData={rowModal}
             setRowData={setRowModal}
           />
