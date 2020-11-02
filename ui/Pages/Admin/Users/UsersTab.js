@@ -1,9 +1,11 @@
+/* eslint-disable react/jsx-key */
 /* eslint-disable no-shadow */
 /* eslint-disable spaced-comment */
 /* eslint-disable no-unused-vars */
 /* eslint-disable no-debugger */
 /* eslint-disable react/prop-types */
 /* eslint-disable sort-keys */
+/* stylelint-disable declaration-no-important */
 import React, { useState, useContext } from 'react'
 import styled from 'styled-components'
 import { Icon, TextField as uiTextField, Action } from '@pubsweet/ui'
@@ -30,8 +32,8 @@ const TextField = styled(uiTextField)`
 `
 
 const RoundIcon = styled(Icon)`
-  border-radius: 50%;
   background: ${props => props.background};
+  border-radius: 50%;
   padding-left: 4px !important;
 `
 
@@ -71,16 +73,32 @@ const Search = ({ setSearchValue, searchValue }) => (
   />
 )
 
-const UsersTab = ({ organisation }) => {
+const UsersTab = ({ organisation, props }) => {
   // const { organization } = props.match.params
   const [searchValue, setSearchValue] = useState('')
   const [rowModal, setRowModal] = useState()
+
+  const initialValues = () => ({
+    id: organisation?.id,
+    input: {
+      skip: 0,
+      sort: { direction: 'asc', field: ['username'] },
+      take: 10,
+      search: {
+        criteria: [
+          {
+            field: 'document',
+            operator: { fullSearch: searchValue.searchValue },
+          },
+        ],
+      },
+    },
+  })
 
   const variables = initialValues({
     organization: organisation?.id,
     searchValue,
   })
-  console.log(variables)
   const { loading, data } = useQuery(query.GET_ORGANISATION_USERS, {
     notifyOnNetworkStatusChange: true,
     variables,
@@ -196,16 +214,25 @@ const UsersTab = ({ organisation }) => {
 
   return (
     <>
-      {/* <SecondaryMenu
+      <SecondaryMenu
+        navLinkComponents={[
+          <OrganizationFilter
+            changeFilterValue={organisationId => {
+              props.history.push(`/admin/users/${organisationId}`)
+            }}
+            organisationId={organisation.id}
+          />,
+        ]}
         navLinkComponentsRight={[
           <Search searchValue={searchValue} setSearchValue={setSearchValue} />,
         ]}
-      /> */}
-      <>
+      />
+      <Root>
         {!loading && (
           <TableWithToolbar
+            initVariables={variables}
             toolBarProps={{
-              organisationId: organisation?.id,
+              organisationId: organisation.id,
               teams,
               users:
                 data &&
@@ -214,22 +241,13 @@ const UsersTab = ({ organisation }) => {
                 data.getOrganisation.users.results,
             }}
             tools={[UpdateTeamsBulk, UpdateUsersBulk]}
-            variables={variables}
           >
-            {({
-              checkboxColumn,
-              selectedRows,
-              setSelectedRows,
-              loadedData,
-              count,
-            }) => (
+            {({ checkboxColumn, selectedRows, setSelectedRows }) => (
               <Table
                 columns={[checkboxColumn].concat(columns)}
-                count={count}
                 dataTable={data}
                 deferredMeasurementCache={cache}
-                key="UsersTab"
-                loadedData={loadedData}
+                key="usersPage"
                 noDataMessage={s('pages.noUsers')}
                 onColumnClick={props => {
                   if (props.dataKey === 'id') props.event.stopPropagation()
@@ -254,13 +272,15 @@ const UsersTab = ({ organisation }) => {
         {rowModal ? (
           <UsersModal
             editMode
-            organisation={organisation}
+            organizationName={
+              data && data.getOrganisation && data.getOrganisation.name
+            }
             rowData={rowModal}
             setRowData={setRowModal}
             teams={teams}
           />
         ) : null}
-      </>
+      </Root>
     </>
   )
 }

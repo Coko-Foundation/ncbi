@@ -38,8 +38,8 @@ const TextField = styled(uiTextField)`
 `
 
 const RoundIcon = styled(Icon)`
-  border-radius: 50%;
   background: ${props => props.background};
+  border-radius: 50%;
 `
 
 //#endregion
