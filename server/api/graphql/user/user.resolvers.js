@@ -15,7 +15,7 @@ const clientAuth = (parent, __, ctx) => {
   const user = parent
 
   return {
-    isSysAdmin: user.admin,
+    isSysAdmin: !!user.admin,
     sysAdminFor: [],
     orgAdminFor: [],
   }
@@ -173,20 +173,6 @@ const verifyUsers = async (_, { id: users, organisationId }, ctx) => {
   return await User.query().whereIn('id', users)
 }
 
-// const rejectUsers = async (_, { id: users, organisationId }, ctx) => {
-//   const usersForDeletion = await TeamMemberFactory.rejectUsers(
-//     organisationId,
-//     users,
-//   )
-
-//   return (
-//     (await User.query().whereIn(
-//       'id',
-//       users.filter(x => !usersForDeletion.includes(x)),
-//     )) || []
-//   )
-// }
-
 const rejectUsers = async (_, { id: users, organisationId }, ctx) => {
   const User = ctx.connectors.User.model
 
@@ -252,7 +238,8 @@ const checkAllOrganizationUsers = async (
       'enabled',
     )
     return 'verify'
-  } else if (action === 'REJECT') {
+  }
+  if (action === 'REJECT') {
     await TeamMemberFactory.changeStatus(
       {
         object_id: organisationId,
@@ -265,7 +252,8 @@ const checkAllOrganizationUsers = async (
     )
 
     return 'reject'
-  } else if (action === 'ASSIGNTEAM') {
+  }
+  if (action === 'ASSIGNTEAM') {
     const team = { object_id: organisationId, objectType: 'Organisation', role }
     await TeamMemberFactory.assign(team, [])
     return 'assignteam'
