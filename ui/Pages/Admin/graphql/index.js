@@ -212,26 +212,19 @@ const CHECKALL_ORGANISATION_USER = gql`
     checkAllOrganizationUsers(input: $input, action: $action)
   }
 `
-// const GET_ALL_USERS = gql`
-//   query users() {
-//     users() {
-//       users {
-//           id
-//           username
-//           email
-//           givenName
-//           surname
-//           status
-//           verificationAwardNumber
-//           teams {
-//             id
-//             role
-//             name
-//           }
-//       }
-//     }
-//   }
-// `
+const GET_ALL_USERS = gql`
+  query users {
+    users {
+      id
+      username
+      email
+      givenName
+      surname
+      status
+      verificationAwardNumber
+    }
+  }
+`
 
 export default {
   CREATE_ORGANISATION,
@@ -240,7 +233,7 @@ export default {
   UPDATE_ORGANISATION,
   DELETE_ORGANISATION,
   CHECKALL_ORGANISATION,
-  // GET_ALL_USERS,
+  GET_ALL_USERS,
   GET_ORGANISATION_USERS,
   CREATE_USER,
   UPDATE_USER,

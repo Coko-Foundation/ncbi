@@ -44,41 +44,9 @@ const RoundIcon = styled(Icon)`
 
 //#endregion
 
-const SearchMenu = ({ triggerSearch }) => {
-  const [textSearch, setTextSearch] = useState('')
-  return (
-    <TextField
-      data-test-id="search"
-      onChange={event => {
-        setTextSearch(event.target.value)
-        triggerSearch(event.target.value)
-      }}
-      placeholder="search"
-      value={textSearch}
-    />
-  )
-}
-
 const cache = new CellMeasurerCache({
   fixedWidth: true,
   minHeight: 40,
-})
-
-const initialValues = params => ({
-  id: params.organization,
-  input: {
-    skip: 0,
-    sort: { direction: 'asc', field: ['username'] },
-    take: 10,
-    search: {
-      criteria: [
-        {
-          field: 'document',
-          operator: { fullSearch: params.searchValue },
-        },
-      ],
-    },
-  },
 })
 
 const Search = ({ setSearchValue, searchValue }) => (
@@ -94,20 +62,16 @@ const Search = ({ setSearchValue, searchValue }) => (
 )
 
 const UsersPage = props => {
-  const { organization } = props.match.params
   const [searchValue, setSearchValue] = useState('')
   const [rowModal, setRowModal] = useState()
   const { s } = useContext(ConstantsContext)
 
-  const variables = initialValues({ organization, searchValue })
+  const variables = {}
 
-  const { loading, data } = useQuery(query.GET_ORGANISATION_USERS, {
+  const { loading, data } = useQuery(query.GET_ALL_USERS, {
     notifyOnNetworkStatusChange: true,
     variables,
   })
-
-  const teams =
-    data && data.getOrganisation.teams.filter(team => team.role !== 'user')
 
   const columns = [
     {
@@ -197,41 +161,11 @@ const UsersPage = props => {
 
   useMenu({
     pushRightAfter: 1,
-    page: [
-      <Action active to={`/admin/users/${organization}`}>
-        {s('pages.users')}
-      </Action>,
-    ],
   })
-  // eslint-disable-next-line consistent-return
-  const setRowStyle = ({ index }) => {
-    if (
-      data &&
-      data.getOrganisation &&
-      data.getOrganisation.users &&
-      data.getOrganisation.users.results[index]
-    ) {
-      const { status } = data.getOrganisation.users.results[index]
-
-      if (status === 'disabled')
-        return {
-          color: '#616161',
-          background: 'rgb(247, 247, 247)',
-        }
-    }
-  }
 
   return (
     <>
       <SecondaryMenu
-        navLinkComponents={[
-          <OrganizationFilter
-            changeFilterValue={organisationId => {
-              props.history.push(`/admin/users/${organisationId}`)
-            }}
-            organisationId={organization}
-          />,
-        ]}
         navLinkComponentsRight={[
           <Search searchValue={searchValue} setSearchValue={setSearchValue} />,
         ]}
@@ -239,18 +173,12 @@ const UsersPage = props => {
       <Root>
         {!loading && (
           <TableWithToolbar
-            query={query.GET_ORGANISATION_USERS}
+            query={query.GET_ALL_USERS}
             target="getOrganisation.users"
             toolBarProps={{
-              organisationId: organization,
-              teams,
-              users:
-                data &&
-                data.getOrganisation &&
-                data.getOrganisation.users &&
-                data.getOrganisation.users.results,
+              users: data.users,
             }}
-            tools={[UpdateTeamsBulk, UpdateUsersBulk]}
+            // tools={[UpdateTeamsBulk, UpdateUsersBulk]}
             variables={variables}
           >
             {({
@@ -278,9 +206,9 @@ const UsersPage = props => {
                     ...rowData,
                   })
                 }}
-                rowStyle={setRowStyle}
                 selectedRows={selectedRows}
                 setSelectedRows={setSelectedRows}
+                target="users"
               />
             )}
           </TableWithToolbar>
@@ -293,7 +221,6 @@ const UsersPage = props => {
             }
             rowData={rowModal}
             setRowData={setRowModal}
-            teams={teams}
           />
         ) : null}
       </Root>

@@ -74,31 +74,13 @@ const Search = ({ setSearchValue, searchValue }) => (
 )
 
 const UsersTab = ({ organisation, props }) => {
-  // const { organization } = props.match.params
   const [searchValue, setSearchValue] = useState('')
   const [rowModal, setRowModal] = useState()
-
-  const initialValues = () => ({
-    id: organisation?.id,
-    input: {
-      skip: 0,
-      sort: { direction: 'asc', field: ['username'] },
-      take: 10,
-      search: {
-        criteria: [
-          {
-            field: 'document',
-            operator: { fullSearch: searchValue.searchValue },
-          },
-        ],
-      },
-    },
-  })
-
   const variables = initialValues({
-    organization: organisation?.id,
+    organization: organisation.id,
     searchValue,
   })
+
   const { loading, data } = useQuery(query.GET_ORGANISATION_USERS, {
     notifyOnNetworkStatusChange: true,
     variables,
@@ -230,7 +212,6 @@ const UsersTab = ({ organisation, props }) => {
       <Root>
         {!loading && (
           <TableWithToolbar
-            initVariables={variables}
             toolBarProps={{
               organisationId: organisation.id,
               teams,
@@ -240,14 +221,23 @@ const UsersTab = ({ organisation, props }) => {
                 data.getOrganisation.users &&
                 data.getOrganisation.users.results,
             }}
-            tools={[UpdateTeamsBulk, UpdateUsersBulk]}
+            // tools={[UpdateTeamsBulk, UpdateUsersBulk]}
+            variables={variables}
           >
-            {({ checkboxColumn, selectedRows, setSelectedRows }) => (
+            {({
+              checkboxColumn,
+              selectedRows,
+              setSelectedRows,
+              loadedData,
+              count,
+            }) => (
               <Table
                 columns={[checkboxColumn].concat(columns)}
+                count={count}
                 dataTable={data}
                 deferredMeasurementCache={cache}
                 key="usersPage"
+                loadedData={loadedData}
                 noDataMessage={s('pages.noUsers')}
                 onColumnClick={props => {
                   if (props.dataKey === 'id') props.event.stopPropagation()
