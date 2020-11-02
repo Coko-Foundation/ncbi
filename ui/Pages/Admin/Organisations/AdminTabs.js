@@ -16,7 +16,7 @@ const AdminTabs = props => {
   const { currentUser } = useContext(CurrentUserContext)
   let sections = [
     {
-      key: '1',
+      key: '#main',
       label: 'Organisations',
       content: <OrganisationsPage props={props} />,
     },
@@ -25,19 +25,19 @@ const AdminTabs = props => {
   if (currentUser?.admin) {
     sections = [
       {
-        key: '1',
+        key: '#main',
         label: 'Organizations',
         dataTestId: 'urganizations-tab',
         content: <OrganisationsPage props={props} />,
       },
       {
-        key: '2',
+        key: '#users',
         label: 'Users',
         dataTestId: 'users-tab',
         content: <UsersPage />,
       },
       {
-        key: '3',
+        key: '#errors',
         dataTestId: 'error-management-tab',
         label: 'Error management',
         content: <div />,
@@ -49,7 +49,11 @@ const AdminTabs = props => {
   })
   return (
     <>
-      <Tabs activeKey="1" tabItems={sections} />
+      <Tabs
+        // eslint-disable-next-line no-restricted-globals
+        activeKey={location.hash === '' ? '#main' : location.hash}
+        tabItems={sections}
+      />
     </>
   )
 }

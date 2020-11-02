@@ -64,6 +64,8 @@ const Search = ({ setSearchValue, searchValue }) => (
 )
 
 const UsersPage = props => {
+  // eslint-disable-next-line no-restricted-globals
+  location.hash = 'users'
   const [searchValue, setSearchValue] = useState('')
   const [rowModal, setRowModal] = useState()
   const { s } = useContext(ConstantsContext)

@@ -75,11 +75,13 @@ const Search = ({ setSearchValue, searchValue }) => (
   />
 )
 
-const UsersTab = ({ organisation, props }) => {
+const UsersTab = ({ organisationId, props }) => {
+  // eslint-disable-next-line no-restricted-globals
+  location.hash = 'users'
   const [searchValue, setSearchValue] = useState('')
   const [rowModal, setRowModal] = useState()
   const variables = initialValues({
-    organization: organisation.id,
+    organization: organisationId,
     searchValue,
   })
 
@@ -204,7 +206,7 @@ const UsersTab = ({ organisation, props }) => {
             changeFilterValue={organisationId => {
               props.history.push(`/admin/users/${organisationId}`)
             }}
-            organisationId={organisation.id}
+            organisationId={organisationId}
           />,
         ]}
         navLinkComponentsRight={[
@@ -218,7 +220,7 @@ const UsersTab = ({ organisation, props }) => {
           query={query.GET_ORGANISATION_USERS}
           target="getOrganisation.users"
           toolBarProps={{
-            organisationId: organisation.id,
+            organisationId,
             teams,
             users:
               data &&

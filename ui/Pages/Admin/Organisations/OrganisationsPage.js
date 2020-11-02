@@ -12,8 +12,8 @@ import ConstantsContext from '../../../../app/constantsContext'
 
 // #region styled-components
 const Root = styled.div`
-  width: 100%;
   ${override('ui.Organization')};
+  width: 100%;
 `
 const TextField = styled(uiTextField)`
   margin: 0;
@@ -38,6 +38,8 @@ const SearchMenu = ({ triggerSearch }) => {
 }
 
 const OrganisationsPage = ({ props }) => {
+  // eslint-disable-next-line no-restricted-globals
+  location.hash = 'main'
   const [searchValue, setSearchValue] = useState('')
   const columns = [
     {

@@ -77,14 +77,6 @@ const Basic = ({
 
   if (loading) return null
 
-  useEffect(() => {
-    if (checkedOption) {
-      setFieldValue('settings.type', checkedOption)
-    }
-  }, [checkedOption])
-
-  if (loading) return null
-
   return (
     <>
       <Form onSubmit={handleSubmit} style={{ width: '100%' }}>
