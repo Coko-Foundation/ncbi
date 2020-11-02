@@ -10,7 +10,7 @@ const { pubsubManager } = require('pubsweet-server')
 const InputMessage = require('../ncbiConnectionManager/inputMessage')
 const BookPart = require('../xmlBaseModel/bookPart')
 const BookComponentService = require('./bookComponentService')
-const PreviewCreate = require('../bookComponent/previewCreate')
+const PreviewCreate = require('./previewCreate')
 
 const { getPubsub } = pubsubManager
 

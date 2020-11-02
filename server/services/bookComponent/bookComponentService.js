@@ -52,19 +52,15 @@ class BookComponentService {
         ).toString()
       : '1'
 
-    const bookComponentVersion = new BookComponentVersion(
-      Object.assign(
-        {
-          abstract: data.abstract,
-          bookComponentId: this.model.bookComponentVersionId,
-          metadata: data.metadata,
-          status: data.status,
-          title: data.title,
-          versionName,
-        },
-        pick(this.model, ['ownerId', 'bookId']),
-      ),
-    )
+    const bookComponentVersion = new BookComponentVersion({
+      abstract: data.abstract,
+      bookComponentId: this.model.bookComponentVersionId,
+      metadata: data.metadata,
+      status: data.status,
+      title: data.title,
+      versionName,
+      ...pick(this.model, ['ownerId', 'bookId']),
+    })
 
     const bookComponentVersions = await bookComponentVersion.save()
 

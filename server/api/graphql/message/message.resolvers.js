@@ -1,6 +1,8 @@
 /* eslint-disable no-return-await */
 const { pubsubManager } = require('pubsweet-server')
 
+const { File } = require('@pubsweet/models')
+
 const {
   StreamService,
   FileService,
@@ -9,8 +11,6 @@ const {
   BookComponentStatus,
   FileVersionStatus,
 } = require('../../../services')
-
-const { model: File } = require('../file')
 
 const { getPubsub, asyncIterators } = pubsubManager
 
@@ -23,8 +23,8 @@ const Message = require('../../../models/message/message')
 
 const resolvers = {
   Message: {
-    async files(message, _, ctx) {
-      return (await File.query().whereIn('id', message.files)) || []
+    files(message, _, ctx) {
+      return File.query().whereIn('id', message.files) || []
     },
   },
   Mutation: {
@@ -124,6 +124,7 @@ const resolvers = {
       const messages = (await messagesQuery).reverse()
       const total = await messagesQuery.resultSize()
 
+      console.log(messages, 444)
       return {
         edges: messages,
         pageInfo: {
@@ -136,9 +137,7 @@ const resolvers = {
   Subscription: {
     messageCreated: {
       resolve: async (messageId, _, context) => {
-        const message = await Message.query()
-          .findById(messageId)
-          .eager('user')
+        const message = await Message.query().findById(messageId).eager('user')
         return message
       },
       subscribe: async (_, vars, context) => {
