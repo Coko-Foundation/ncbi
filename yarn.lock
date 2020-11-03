@@ -20071,10 +20071,10 @@ watchpack@^1.7.4:
     chokidar "^3.4.1"
     watchpack-chokidar2 "^2.0.0"
 
-wax-prosemirror-components@^0.0.23:
-  version "0.0.23"
-  resolved "https://registry.yarnpkg.com/wax-prosemirror-components/-/wax-prosemirror-components-0.0.23.tgz#445c6abf964f09353c2c6392a703b8082f778840"
-  integrity sha512-SlMmSIAOBpuF5Ssbh//F/oYQFc9pQABRjZnRmZZE8E2axpS+QlA1ERZy8P1eA5KTJv4yXYOcTZ4YCbfAUBp3GA==
+wax-prosemirror-components@^0.0.24:
+  version "0.0.24"
+  resolved "https://registry.yarnpkg.com/wax-prosemirror-components/-/wax-prosemirror-components-0.0.24.tgz#bceb8647068fa4d12672d4bd50cec5825ff328ae"
+  integrity sha512-MWj1Ex+IesU1w06Gz88ByQYaxZiVKT3dt+KPnS1nA/qU0UsM3L9+/e018f9aCelttH3oF93brvIzDR140YkGDA==
   dependencies:
     "@fortawesome/fontawesome" "^1.1.2"
     "@fortawesome/free-solid-svg-icons" "^5.12.0"
@@ -20090,13 +20090,13 @@ wax-prosemirror-components@^0.0.23:
     styled-components "^4.2.0"
     use-deep-compare-effect "^1.3.1"
     uuid "^7.0.3"
-    wax-prosemirror-core "^0.0.23"
-    wax-prosemirror-utilities "^0.0.23"
+    wax-prosemirror-core "^0.0.24"
+    wax-prosemirror-utilities "^0.0.24"
 
-wax-prosemirror-core@^0.0.23:
-  version "0.0.23"
-  resolved "https://registry.yarnpkg.com/wax-prosemirror-core/-/wax-prosemirror-core-0.0.23.tgz#d3f02b941739f1b71d1bf3c07f2a30bd26c0496f"
-  integrity sha512-RVLjJMcf83+1jH7OloEAvC4JA1IohMBA9mcxrogdHRnKDBFzm5rWARG+Z97h9uHsH2ieLREji0LoaAe8x6r5dw==
+wax-prosemirror-core@^0.0.24:
+  version "0.0.24"
+  resolved "https://registry.yarnpkg.com/wax-prosemirror-core/-/wax-prosemirror-core-0.0.24.tgz#ff12625aeacd18739b6101d5dd88878bd42b2e3d"
+  integrity sha512-NNxlv3WNJvozdDDec6xluKRDoboDNoYzirjW2qK4yZLpt/U1DRIuxHzFdMjWArtGpOSS1hVLFA4OZA3S6sfVGQ==
   dependencies:
     deepmerge "^4.2.2"
     inversify "^5.0.1"
@@ -20116,13 +20116,13 @@ wax-prosemirror-core@^0.0.23:
     reflect-metadata "^0.1.13"
     styled-components "^4.2.0"
     uuid "^7.0.3"
-    wax-prosemirror-services "^0.0.23"
-    wax-prosemirror-utilities "^0.0.23"
+    wax-prosemirror-services "^0.0.24"
+    wax-prosemirror-utilities "^0.0.24"
 
-wax-prosemirror-plugins@^0.0.23:
-  version "0.0.23"
-  resolved "https://registry.yarnpkg.com/wax-prosemirror-plugins/-/wax-prosemirror-plugins-0.0.23.tgz#957b06bcb5c7e3d853e10583a7496fdd8b20ecea"
-  integrity sha512-hc422/YhLA1k7hfW3dVC1ZWCfRI/bGuTt+pt13WZ1t+rhGvPW4dgRPSfgt7H+oyNHRfCoEiqZzfFpDORFw7ODg==
+wax-prosemirror-plugins@^0.0.24:
+  version "0.0.24"
+  resolved "https://registry.yarnpkg.com/wax-prosemirror-plugins/-/wax-prosemirror-plugins-0.0.24.tgz#f86026e202848bcfde47fd032b01d63128821827"
+  integrity sha512-OeyD5ms2xjE9DR1sYcbEOm3gbUP3jzpMgbGBx3zdKmxJZmaqDzP2ecestPaq3svdcXEg4YUbBHM3wyj3NlKLFw==
   dependencies:
     highlight.js "^10.1.1"
     katex "^0.12.0"
@@ -20133,23 +20133,23 @@ wax-prosemirror-plugins@^0.0.23:
     prosemirror-state "1.3.3"
     prosemirror-transform "1.2.6"
     prosemirror-view "1.15.2"
-    wax-prosemirror-components "^0.0.23"
-    wax-prosemirror-core "^0.0.23"
-    wax-prosemirror-utilities "^0.0.23"
+    wax-prosemirror-components "^0.0.24"
+    wax-prosemirror-core "^0.0.24"
+    wax-prosemirror-utilities "^0.0.24"
 
-wax-prosemirror-schema@^0.0.23:
-  version "0.0.23"
-  resolved "https://registry.yarnpkg.com/wax-prosemirror-schema/-/wax-prosemirror-schema-0.0.23.tgz#ed9eb19e3005ceeb19a06a4d7bb14d452e2c34bd"
-  integrity sha512-IBoG7pfkzY2WzVHOeehiKnWM/5nhx6wawIcLsQEKCFzmzoFj3QQK0Rn9BJ2xTFh9Pe0TYJAI512ML+/7Rqx5Jw==
+wax-prosemirror-schema@^0.0.24:
+  version "0.0.24"
+  resolved "https://registry.yarnpkg.com/wax-prosemirror-schema/-/wax-prosemirror-schema-0.0.24.tgz#4d1c745ead9817e9afce7f814a96eb1f0adf9e26"
+  integrity sha512-xgete1tUnjVGAees2n/duVMaKewSk8u6ZKwy9W4hKnzzv8ZPNdzdxfLy+HvRQaiQzlKA/d7FVcqH4/w2fneyhw==
   dependencies:
     prosemirror-schema-list "^1.1.4"
     prosemirror-tables "^1.1.1"
-    wax-prosemirror-utilities "^0.0.23"
+    wax-prosemirror-utilities "^0.0.24"
 
-wax-prosemirror-services@^0.0.23:
-  version "0.0.23"
-  resolved "https://registry.yarnpkg.com/wax-prosemirror-services/-/wax-prosemirror-services-0.0.23.tgz#4dd4c153a244df3114f00dd0ac5dbeb84110b8d5"
-  integrity sha512-wM9GZzsixbkkmPdkVX1j7/EHB1u565iheJk6KhzCqNmx1pP0K90LFgRnYcNodxdbmzqNC0N7WWS5Ht/RFv6xPw==
+wax-prosemirror-services@^0.0.24:
+  version "0.0.24"
+  resolved "https://registry.yarnpkg.com/wax-prosemirror-services/-/wax-prosemirror-services-0.0.24.tgz#e38d7345c00043e9dc488e34f63096655d0c5eab"
+  integrity sha512-ESRGULps/zMbx1tc9P3Y7xIAtXkhTx0/SgNcGjGKuVItZQCFO0RxzRJX3pmANGNUb3Ik+DEdNyebZYJEadjFCQ==
   dependencies:
     inversify "^5.0.1"
     inversify-inject-decorators "^3.1.0"
@@ -20166,16 +20166,16 @@ wax-prosemirror-services@^0.0.23:
     styled-components "^4.2.0"
     use-deep-compare-effect "^1.3.1"
     uuid "^7.0.3"
-    wax-prosemirror-components "^0.0.23"
-    wax-prosemirror-core "^0.0.23"
-    wax-prosemirror-plugins "^0.0.23"
-    wax-prosemirror-schema "^0.0.23"
-    wax-prosemirror-utilities "^0.0.23"
+    wax-prosemirror-components "^0.0.24"
+    wax-prosemirror-core "^0.0.24"
+    wax-prosemirror-plugins "^0.0.24"
+    wax-prosemirror-schema "^0.0.24"
+    wax-prosemirror-utilities "^0.0.24"
 
-wax-prosemirror-utilities@^0.0.23:
-  version "0.0.23"
-  resolved "https://registry.yarnpkg.com/wax-prosemirror-utilities/-/wax-prosemirror-utilities-0.0.23.tgz#c30fe4d3bdabf9f63d9361805fd6896be8fd9363"
-  integrity sha512-ao8ch+DPp8gdx+9fhsSiHU1iR452V6iKT9bVQOop2JFmFiCziBqv7kgLc+MqacRJuyJF2M6pKFuCZKrhqb9zmQ==
+wax-prosemirror-utilities@^0.0.24:
+  version "0.0.24"
+  resolved "https://registry.yarnpkg.com/wax-prosemirror-utilities/-/wax-prosemirror-utilities-0.0.24.tgz#5f195457904944617130d4ed22b73b8a448ebd34"
+  integrity sha512-pZk8vSBT38/Ga8Mm3v7HIpySrhdBWIkwFV00qUd/1SsBQQvycYVyvNQlRatuJPQIW7PcVn9xJuuYTbTwQ9oAYA==
   dependencies:
     prosemirror-commands "1.1.4"
     prosemirror-utils "^0.9.6"

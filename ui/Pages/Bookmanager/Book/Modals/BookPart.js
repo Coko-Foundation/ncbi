@@ -11,7 +11,6 @@ import { omit } from 'lodash'
 import cloneDeep from 'lodash/cloneDeep'
 import { Button } from '@pubsweet/ui'
 import { th, darken } from '@pubsweet/ui-toolkit'
-
 import {
   Modal,
   ModalBody,

@@ -1,3 +1,5 @@
+/* eslint-disable no-console */
+/* eslint-disable jsx-a11y/label-has-associated-control */
 /* eslint-disable no-unused-vars */
 /* eslint-disable no-debugger */
 /* eslint-disable sort-keys */
@@ -6,7 +8,6 @@
 /* eslint-disable react/prop-types */
 /* eslint-disable camelcase */
 /* eslint-disable prefer-destructuring */
-import config from 'config'
 import React, { useImperativeHandle, useEffect, useState } from 'react'
 import { withFormik, Form, Field, ErrorMessage } from 'formik'
 import { ErrorText } from '@pubsweet/ui'
@@ -14,6 +15,9 @@ import { th } from '@pubsweet/ui-toolkit'
 import { isEmpty } from 'lodash'
 import styled from 'styled-components'
 import { Wax } from 'wax-prosemirror-core'
+import config from '../../../../components/wax/config'
+import layout from '../../../../components/wax/layout'
+
 import {
   TextFieldComponent,
   TextAreaFieldComponent,
@@ -25,6 +29,9 @@ import { AuthorsContainer } from './AuthorsContainer'
 const TabContainer = styled.div`
   border-bottom: 1px solid ${th('colorGrey')};
   display: flex;
+`
+const Block = styled.div`
+  display: block;
 `
 const TabTitle = styled.div`
   background: #fff;
@@ -50,6 +57,8 @@ const Basic = ({
   showContent,
   ...props
 }) => {
+  const test = values.content
+  const [contentVal, setContentVal] = useState()
   // eslint-disable-next-line react/destructuring-assignment
   useImperativeHandle(props.formikFormRef, () => ({
     triggerSave: async () => {
@@ -61,8 +70,12 @@ const Basic = ({
     },
   }))
 
+  console.log('contentVal---', contentVal)
+  // useEffect(() => {
+  // }, [contentVal])
+
   return (
-    <div>
+    <>
       <Form onSubmit={handleSubmit}>
         <div>
           <Field
@@ -73,27 +86,31 @@ const Basic = ({
           />
 
           {showContent && (
-            <>
+            <Block>
               <br />
-              <Wax value="This is some content" />
-
-              <Field
-                component={TextAreaFieldComponent}
-                label="Content"
-                name="content"
-                readonly={editMode}
+              <label>Content</label>
+              <Wax
+                config={config}
+                layout={layout}
+                onChange={data => {
+                  console.log('inside--', data)
+                  setContentVal(data)
+                }}
+                value={contentVal}
               />
+
               <ErrorMessage component={ErrorText} name="content" />
-            </>
+            </Block>
           )}
         </div>
+        <br />
         <br />
         <TabContainer>
           <TabTitle>Editors </TabTitle>
         </TabContainer>
         <AuthorsContainer errors={errors} type="editor" values={values} />
       </Form>
-    </div>
+    </>
   )
 }
 
