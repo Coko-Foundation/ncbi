@@ -1,21 +1,3 @@
-type SysAdminTeam {
-  id: ID!
-  type: String!
-  role: String!
-  name: String!
-  object: TeamObject
-  members: [SysAdminTeamMember!]
-  owners: [User]
-  global: Boolean
-}
-
-type SysAdminTeamMember {
-  id: ID
-  user: User
-  status: String
-  alias: Alias
-}
-
 extend type Query {
-  sysAdmins(status: String): [SysAdminTeam]
+  sysAdmins(status: String): [Team]
 }
