@@ -8,7 +8,7 @@
 /* eslint-disable react/prop-types */
 /* eslint-disable camelcase */
 /* eslint-disable prefer-destructuring */
-import React, { useImperativeHandle, useEffect, useState } from 'react'
+import React, { useImperativeHandle, useMemo, useEffect, useState } from 'react'
 import { withFormik, Form, Field, ErrorMessage } from 'formik'
 import { ErrorText } from '@pubsweet/ui'
 import { th } from '@pubsweet/ui-toolkit'
@@ -16,6 +16,7 @@ import { isEmpty } from 'lodash'
 import styled from 'styled-components'
 import { Wax } from 'wax-prosemirror-core'
 import config from '../../../../components/wax/config'
+import configInline from '../../../../components/wax/configInline'
 import layout from '../../../../components/wax/layout'
 
 import {
@@ -57,8 +58,6 @@ const Basic = ({
   showContent,
   ...props
 }) => {
-  const test = values.content
-  const [contentVal, setContentVal] = useState()
   // eslint-disable-next-line react/destructuring-assignment
   useImperativeHandle(props.formikFormRef, () => ({
     triggerSave: async () => {
@@ -70,10 +69,35 @@ const Basic = ({
     },
   }))
 
-  console.log('contentVal---', contentVal)
-  // useEffect(() => {
-  // }, [contentVal])
+  const MemorizedWax = useMemo(
+    () => (
+      <>
+        <Wax
+          config={config}
+          layout={layout}
+          onChange={data => {
+            setFieldValue('content', data)
+          }}
+          value={values.content}
+        />
+      </>
+    ),
+    [],
+  )
 
+  // const MemorizedWaxTitle = useMemo(
+  //   () => (
+  //     <Wax
+  //       config={configInline}
+  //       layout={layout}
+  //       onChange={data => {
+  //         setFieldValue('name', data)
+  //       }}
+  //       value={values.name}
+  //     />
+  //   ),
+  //   [values],
+  // )
   return (
     <>
       <Form onSubmit={handleSubmit}>
@@ -84,21 +108,14 @@ const Basic = ({
             name="name"
             readonly={editMode}
           />
+          {/* <label>Title</label>
+          {MemorizedWaxTitle} */}
 
           {showContent && (
             <Block>
               <br />
               <label>Content</label>
-              <Wax
-                config={config}
-                layout={layout}
-                onChange={data => {
-                  console.log('inside--', data)
-                  setContentVal(data)
-                }}
-                value={contentVal}
-              />
-
+              {MemorizedWax}
               <ErrorMessage component={ErrorText} name="content" />
             </Block>
           )}
