@@ -1,3 +1,4 @@
+/* eslint-disable no-return-await */
 /* eslint-disable no-param-reassign */
 
 const flatten = require('lodash/flatten')
@@ -33,8 +34,27 @@ const getOrganisations = async (_, args, ctx) => {
   }
 }
 
-const createOrganisation = async (_, { input }, ctx) =>
-  Organisation.create(input)
+const createOrganisation = async (_, { input }, ctx) => {
+  const organisation = await Organisation.create(input)
+
+  if (input.teams) {
+    await Promise.all(
+      input.teams.map(async team => {
+        const foundTeam = await ctx.connectors.Team.model.query().findOne({
+          objectId: organisation.id,
+          objectType: 'Organisation',
+          role: team.role,
+        })
+
+        return ctx.connectors.Team.update(foundTeam.id, team, ctx, {
+          eager: 'members.user.teams',
+          unrelate: false,
+        })
+      }),
+    )
+  }
+  return organisation
+}
 
 const organisationTeams = async (organisation, __, ctx) =>
   ctx.connectors.Team.model.query().where({
@@ -66,31 +86,45 @@ const getOrganisation = async (_, args, ctx) => {
     }
   })
 
-  return Object.assign(
-    {},
-    organization,
-    {
-      users: {
-        metadata: { skip: 0, take: 10, total: users.length },
-        results: users,
-      },
+  return {
+    ...organization,
+    users: {
+      metadata: { skip: 0, take: 10, total: users.length },
+      results: users,
     },
-    { teams },
-  )
+    teams,
+  }
 }
 
 const updateOrganisation = async (_, { input }, ctx) => {
   const updatedOrg = await Promise.all(
     input.map(async organisation => {
-      await Organisation.query()
+      const organization = await Organisation.query()
         .patch(organisation)
         .where('id', '=', organisation.id)
+        .returning('*')
 
-      return organisation.id
+      if (organisation.teams) {
+        await Promise.all(
+          organisation.teams.map(async team => {
+            const foundTeam = await ctx.connectors.Team.model.query().findOne({
+              objectId: organisation.id,
+              objectType: 'Organisation',
+              role: team.role,
+            })
+            return ctx.connectors.Team.update(foundTeam.id, team, ctx, {
+              eager: 'members.user.teams',
+              unrelate: false,
+            })
+          }),
+        )
+      }
+
+      return organization
     }),
   )
 
-  return Organisation.query().whereIn('id', updatedOrg)
+  return flatten(updatedOrg)
 }
 
 const deleteOrganisation = async (_, { id }, ctx) => {
@@ -101,9 +135,7 @@ const deleteOrganisation = async (_, { id }, ctx) => {
       query.where('object_type', '=', 'Organisation')
     })
 
-  await Organisation.query()
-    .delete()
-    .whereIn('id', id)
+  await Organisation.query().delete().whereIn('id', id)
   return id
 }
 
@@ -118,10 +150,9 @@ const checkAll = async (_, { input, action }, ctx) => {
     await Organisation.query().delete()
 
     return 'deleted'
-  } else if (action === 'UPDATE') {
-    await Organisation.query()
-      .skipUndefined()
-      .patch(input)
+  }
+  if (action === 'UPDATE') {
+    await Organisation.query().skipUndefined().patch(input)
 
     return 'updated'
   }

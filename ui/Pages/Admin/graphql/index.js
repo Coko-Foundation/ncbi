@@ -30,10 +30,29 @@ const GET_ORGANISATION = gql`
       name
       email
       agreement
+      settings {
+        type
+        bookCompProcessing {
+          xml
+          pdf
+          word
+        }
+        bookProcessing {
+          xml
+          pdf
+        }
+      }
       teams {
         id
         role
         name
+        members {
+          status
+          user {
+            id
+            username
+          }
+        }
       }
     }
   }
@@ -58,6 +77,9 @@ const GET_ORGANISATIONS = gql`
         name
         email
         agreement
+        settings {
+          type
+        }
       }
     }
   }
@@ -66,6 +88,27 @@ const GET_ORGANISATIONS = gql`
 const DELETE_ORGANISATION = gql`
   mutation($id: [ID]) {
     deleteOrganisation(id: $id)
+  }
+`
+
+const GET_SYSADMIN_USERS = gql`
+  query sysAdmins($status: String) {
+    sysAdmins(status: $status) {
+      id
+      role
+      name
+      members {
+        id
+        user {
+          username
+          givenName
+          surname
+          id
+          status
+        }
+        status
+      }
+    }
   }
 `
 
@@ -93,6 +136,7 @@ const GET_ORGANISATION_USERS = gql`
           givenName
           surname
           status
+          verificationAwardNumber
           teams {
             id
             role
@@ -112,6 +156,7 @@ const CREATE_USER = gql`
       email
       givenName
       surname
+      verificationAwardNumber
     }
   }
 `
@@ -124,6 +169,7 @@ const UPDATE_USER = gql`
       email
       givenName
       surname
+      verificationAwardNumber
     }
   }
 `
@@ -135,6 +181,7 @@ const VERIFY_USER = gql`
       email
       givenName
       surname
+      verificationAwardNumber
     }
   }
 `
@@ -147,6 +194,7 @@ const REJECT_USER = gql`
       email
       givenName
       surname
+      verificationAwardNumber
     }
   }
 `
@@ -164,6 +212,19 @@ const CHECKALL_ORGANISATION_USER = gql`
     checkAllOrganizationUsers(input: $input, action: $action)
   }
 `
+const GET_ALL_USERS = gql`
+  query users {
+    users {
+      id
+      username
+      email
+      givenName
+      surname
+      status
+      verificationAwardNumber
+    }
+  }
+`
 
 export default {
   CREATE_ORGANISATION,
@@ -172,7 +233,7 @@ export default {
   UPDATE_ORGANISATION,
   DELETE_ORGANISATION,
   CHECKALL_ORGANISATION,
-
+  GET_ALL_USERS,
   GET_ORGANISATION_USERS,
   CREATE_USER,
   UPDATE_USER,
@@ -180,4 +241,5 @@ export default {
   REJECT_USER,
   UPDATE_USER_TEAMS,
   CHECKALL_ORGANISATION_USER,
+  GET_SYSADMIN_USERS,
 }

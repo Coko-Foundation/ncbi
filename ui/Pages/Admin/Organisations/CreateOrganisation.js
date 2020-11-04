@@ -6,7 +6,7 @@ import { useMutation } from '@apollo/react-hooks'
 import { getOperationName } from 'apollo-utilities'
 import styled from 'styled-components'
 import Modal from 'react-modal'
-import { Button as UIButton, Button } from '@pubsweet/ui'
+import { Button } from '@pubsweet/ui'
 import { th } from '@pubsweet/ui-toolkit'
 import {
   Modal as CreateModal,
@@ -23,19 +23,11 @@ import query from '../graphql'
 Modal.setAppElement('#root')
 Modal.defaultStyles.overlay.backgroundColor = 'rgba(0,0,0,0.8)'
 
-const NewButton = styled(UIButton)`
-  margin: 0;
-  padding-top: 0;
-  padding-bottom: 0;
-  border: ${th('borderWidth')} ${th('borderStyle')} ${th('colorPrimary')};
-  border-radius: ${th('borderRadius')};
-`
-
 const StyledModal = styled(Modal)`
   > div {
     width: 100%;
   }
-  width: 80%;
+  width: 90%;
   position: fixed;
   top: 50%;
   left: 50%;
@@ -43,7 +35,7 @@ const StyledModal = styled(Modal)`
   transform: translate(-50%, -50%);
 `
 
-export default ({ refetchData }) => {
+export default () => {
   const [modalIsOpen, setIsOpen] = useState(false)
   const modalRef = useRef(null)
   const [createOrg, { error }] = useMutation(query.CREATE_ORGANISATION)
@@ -51,15 +43,17 @@ export default ({ refetchData }) => {
 
   return (
     <>
-      <NewButton
+      <Button
+        color={th('colorPrimary')}
         data-test-id="create-organisation"
         onClick={e => {
           setIsOpen(true)
         }}
-        primary
+        outline
+        size="small"
       >
         {s('pages.button.newOrg')}
-      </NewButton>
+      </Button>
       <StyledModal isOpen={modalIsOpen}>
         <CreateModal>
           <ModalHeader hideModal={() => setIsOpen(false)}>

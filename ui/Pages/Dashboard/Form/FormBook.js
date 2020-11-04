@@ -118,7 +118,7 @@ const Basic = ({
     <div>
       <Form onSubmit={handleSubmit}>
         <ColumnWraper>
-          <Column>
+          <Column grow={0}>
             <br />
             <Field
               component={TextFieldComponent}
@@ -141,7 +141,7 @@ const Basic = ({
             />
             <ErrorMessage component={ErrorText} name="organisationId" />
           </Column>
-          <Column>
+          <Column grow={0}>
             <br />
             <strong>{s('book.publishingSettings')}*</strong>
             <Line />

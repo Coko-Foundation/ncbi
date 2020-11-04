@@ -2,8 +2,6 @@
 import React, { useState, useContext } from 'react'
 import { useMutation } from '@apollo/react-hooks'
 import { getOperationName } from 'apollo-utilities'
-import styled from 'styled-components'
-import { Icon } from '@pubsweet/ui'
 import ConstantsContext from '../../../../app/constantsContext'
 import query from '../graphql'
 
@@ -11,16 +9,8 @@ import {
   Notification,
   DeleteConfirmation,
   SelectInformation,
+  IconButton,
 } from '../../../components'
-// import { SelectInformation } from './Modals'
-
-const ActionIcon = styled(Icon)`
-  padding: 5px 5px;
-  vertical-align: text-top;
-  background: #e76218;
-  cursor: pointer;
-  border-radius: 3px;
-`
 
 export default ({ selectedRows, setSelectedRows }) => {
   const [modalIsOpen, setIsOpen] = useState(false)
@@ -30,22 +20,20 @@ export default ({ selectedRows, setSelectedRows }) => {
 
   return (
     <div>
-      <ActionIcon
-        color="#fff"
+      <IconButton
+        danger
         data-test-id="bulk-delete-organisations"
-        icon="trash"
+        icon="trash-2"
         onClick={e => {
           setIsOpen(true)
         }}
-        primary
-      >
-        trash
-      </ActionIcon>
+        outlined
+      />
+
       {selectedRows.length ? (
         <DeleteConfirmation
           confirmAction={async () => {
             try {
-              // let message = ''
               const selectedAll = selectedRows.includes('all')
               if (selectedAll) {
                 checkAll({

@@ -1,32 +1,36 @@
+/* eslint-disable no-unused-vars */
 /* eslint-disable no-debugger */
 /* eslint-disable react/prop-types */
 /* eslint-disable react/jsx-sort-props */
 /* eslint-disable no-unused-expressions */
 /* eslint-disable jsx-a11y/label-has-for */
-import React, { useContext, useImperativeHandle } from 'react'
+import React, {
+  useContext,
+  useImperativeHandle,
+  useState,
+  useEffect,
+} from 'react'
+import { useQuery } from '@apollo/react-hooks'
 import { withFormik, Form, Field, ErrorMessage } from 'formik'
-import { isEmpty } from 'lodash'
-import { ErrorText, TextField } from '@pubsweet/ui'
+import { isEmpty, pick } from 'lodash'
+import { Radio } from '@pubsweet/ui'
 import styled from 'styled-components'
+import query from '../../graphql'
 import ConstantsContext from '../../../../../app/constantsContext'
+import {
+  TextFieldComponent,
+  ToggleComponent,
+  ColumnWraper,
+  Column,
+  SelectList,
+} from '../../../../components'
 
-const Wraper = styled.div`
-  display: flex;
-  padding: 10px;
+const Title = styled.div`
+  font-weight: 700;
 `
-const Column = styled.div`
-  width: 50%;
-  display: inline-block;
+const SubTitle = styled.div`
+  font-weight: 600;
 `
-
-const UiField = styled(Field)`
-  width: 90%;
-  margin-bottom: 15px;
-`
-
-const TextFieldComponent = ({ field, form, ...props }) => (
-  <TextField {...field} {...props} />
-)
 
 const Basic = ({
   submitForm,
@@ -37,66 +41,178 @@ const Basic = ({
   values,
   validateForm,
   formikFormRef,
+  setFieldValue,
 }) => {
   useImperativeHandle(formikFormRef, () => ({
     triggerSave: async () => {
       submitForm()
       const isValid = await validateForm()
       if (isEmpty(isValid)) {
+        if (values.teams.length > 0) {
+          // eslint-disable-next-line no-param-reassign
+          values.teams[0].members = values.teams[0].members.map(member => ({
+            ...member,
+            user: pick(member.user, ['id']),
+          }))
+          // eslint-disable-next-line no-param-reassign
+          delete values.teams[0].id
+        }
         return values
       }
       return false
     },
   }))
   const { s } = useContext(ConstantsContext)
+  const [checkedOption, setCheckedOption] = useState(
+    values.settings.type || 'publisher',
+  )
+
+  const { data, loading } = useQuery(query.GET_SYSADMIN_USERS)
+
+  useEffect(() => {
+    if (checkedOption) {
+      setFieldValue('settings.type', checkedOption)
+    }
+  }, [checkedOption])
+
+  if (loading) return null
 
   return (
-    <div>
-      <Form onSubmit={handleSubmit}>
-        <Wraper>
+    <>
+      <Form onSubmit={handleSubmit} style={{ width: '100%' }}>
+        <ColumnWraper>
           <Column>
-            <label htmlFor="name">{s('form.label.orgName')} *</label>
-
-            <UiField
+            <Field
               name="name"
+              label={s('form.label.orgName')}
               component={TextFieldComponent}
               readonly={editMode}
             />
-            {errors.name && <ErrorMessage name="name" component={ErrorText} />}
-
-            {!editForm && (
-              <>
-                <label htmlFor="email">{s('form.label.orgEmail')} *</label>
-                <UiField
-                  name="email"
-                  component={TextFieldComponent}
-                  readonly={editMode}
-                />
-                {errors.email && (
-                  <ErrorMessage name="email" component={ErrorText} />
-                )}
-              </>
-            )}
           </Column>
 
           <Column>
-            {editForm && (
-              <>
-                <label htmlFor="email">{s('form.label.orgEmail')} *</label>
-                <UiField
-                  name="email"
-                  component={TextFieldComponent}
+            <Field
+              name="email"
+              label={s('form.label.orgEmail')}
+              component={TextFieldComponent}
+              readonly={editMode}
+            />
+          </Column>
+          <Column />
+        </ColumnWraper>
+        <ColumnWraper>
+          <Column>
+            <Title> {s('form.orgSettings')}</Title>
+            <br />
+            {s('form.typesOrganisation')}
+
+            <Radio
+              label={s('form.label.publisher')}
+              checked={checkedOption === 'publisher'}
+              name="settings.type"
+              onChange={() => setCheckedOption('publisher')}
+            />
+            <Radio
+              label={s('form.label.founder')}
+              checked={checkedOption === 'founder'}
+              name="settings.type"
+              onChange={() => setCheckedOption('founder')}
+            />
+          </Column>
+
+          <Column grow={0}>
+            <br />
+            <br />
+            {s('form.acceptedSourceSubmissions')}
+            <ColumnWraper>
+              <Column>
+                <SubTitle>Word</SubTitle>
+                <br />
+                <br />
+                <Field
+                  name="settings.bookCompProcessing.word"
+                  label={s('form.label.bookCompProcessing')}
+                  component={ToggleComponent}
                   readonly={editMode}
                 />
-                {errors.email && (
-                  <ErrorMessage name="email" component={ErrorText} />
-                )}
-              </>
-            )}
+              </Column>
+              <Column>
+                <SubTitle>PDF</SubTitle>
+                <Field
+                  name="settings.bookProcessing.pdf"
+                  label={s('form.label.bookProcessing')}
+                  component={ToggleComponent}
+                  readonly={editMode}
+                />
+                <Field
+                  name="settings.bookCompProcessing.pdf"
+                  label={s('form.label.bookCompProcessing')}
+                  component={ToggleComponent}
+                  readonly={editMode}
+                />
+              </Column>
+              <Column>
+                <SubTitle>XML</SubTitle>
+
+                <Field
+                  name="settings.bookProcessing.xml"
+                  label={s('form.label.bookProcessing')}
+                  component={ToggleComponent}
+                  readonly={editMode}
+                />
+                <Field
+                  name="settings.bookCompProcessing.xml"
+                  label={s('form.label.bookCompProcessing')}
+                  component={ToggleComponent}
+                  readonly={editMode}
+                />
+              </Column>
+            </ColumnWraper>
           </Column>
-        </Wraper>
+        </ColumnWraper>
+        <ColumnWraper>
+          <Column>
+            <SelectList
+              description="Assign System Admins to the organization. Notifications are send to these users"
+              label="NCBI System Admins"
+              options={data.sysAdmins[0]?.members.map(member => ({
+                value: member.user.id,
+                label: member.user.username,
+              }))}
+              placeholder="Select users"
+              secondaryLabel="Username"
+              defaultSelection={values.teams[0]?.members?.map(member => ({
+                value: member.user.id,
+                label: member.user.username,
+              }))}
+              onChange={value => {
+                if (values.teams.length > 0) {
+                  setFieldValue('teams', [
+                    {
+                      ...values.teams[0],
+                      members: value.map(v => ({
+                        status: 'enabled',
+                        user: { id: v.value },
+                      })),
+                    },
+                  ])
+                } else {
+                  setFieldValue('teams', [
+                    {
+                      role: 'sysAdmin',
+                      members: value.map(v => ({
+                        status: 'enabled',
+                        user: { id: v.value },
+                      })),
+                    },
+                  ])
+                }
+              }}
+            />
+          </Column>
+        </ColumnWraper>
       </Form>
-    </div>
+    </>
   )
 }
 
@@ -107,17 +223,29 @@ const FormOrganisation = withFormik({
   mapPropsToValues: ({ values }) => ({
     email: (values || {}).email || null,
     name: (values || {}).name || null,
+    teams: ((values || {}).teams || []).filter(tm => tm.role === 'sysAdmin'),
+    settings: {
+      bookCompProcessing: {
+        xml: values?.settings?.bookCompProcessing?.xml || false,
+        pdf: values?.settings?.bookCompProcessing?.pdf || false,
+        word: values?.settings?.bookCompProcessing?.word || false,
+      },
+      bookProcessing: {
+        xml: values?.settings?.bookProcessing?.xml || false,
+        pdf: values?.settings?.bookProcessing?.pdf || false,
+      },
+      type: values?.settings?.type || null,
+    },
   }),
-
   validate: values => {
     const errors = {}
 
     !values.name ? (errors.name = 'Name is required') : null
-    !values.email ? (errors.email = 'Email is required') : null
 
     !/^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}$/i.test(values.email)
       ? (errors.email = 'Invalid email address')
       : null
+    !values.email ? (errors.email = 'Email is required') : null
 
     return errors
   },

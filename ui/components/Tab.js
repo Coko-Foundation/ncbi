@@ -23,8 +23,14 @@ const Item = styled.div`
   }
 `
 
-const Tab = ({ key, isActive, label, onClick, dynamic }) => (
-  <Item dynamic={dynamic} isActive={isActive} key={key} onClick={onClick}>
+const Tab = ({ key, isActive, label, onClick, dynamic, dataTestId }) => (
+  <Item
+    data-test-id={dataTestId}
+    dynamic={dynamic}
+    isActive={isActive}
+    key={key}
+    onClick={onClick}
+  >
     {label}
   </Item>
 )

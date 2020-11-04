@@ -5,13 +5,32 @@ type Organisation {
   agreement: Boolean
   teams: [Team]
   users: UserSearchInput
+  settings: OrganisationSettings
+}
+
+type OrganisationSettings {
+  bookCompProcessing: bookCompProcessing
+  bookProcessing: bookProcessing
+  type: String
+}
+
+type bookCompProcessing {
+  word: Boolean
+  xml: Boolean
+  pdf: Boolean
+}
+
+type bookProcessing {
+  xml: Boolean
+  pdf: Boolean
 }
 
 input CreateOrganisationInput {
   name: String!
   email: String!
   agreement: Boolean
-  users: [CreateTeamUserInput]
+  teams: [TeamInput]
+  settings: OrganisationSettingsInput
 }
 
 input UpdateOrganisationInput {
@@ -19,12 +38,30 @@ input UpdateOrganisationInput {
   name: String
   email: String
   agreement: Boolean
-  users: [ID]
+  teams: [TeamInput]
+  settings: OrganisationSettingsInput
 }
 
 type OrganisationOutput {
   metadata: MetadataOutput!
   results: [Organisation!]
+}
+
+input OrganisationSettingsInput {
+  bookCompProcessing: bookCompProcessingInput
+  bookProcessing: bookProcessingInput
+  type: String
+}
+
+input bookCompProcessingInput {
+  word: Boolean
+  xml: Boolean
+  pdf: Boolean
+}
+
+input bookProcessingInput {
+  xml: Boolean
+  pdf: Boolean
 }
 
 input CheckAllOrganisationInput {

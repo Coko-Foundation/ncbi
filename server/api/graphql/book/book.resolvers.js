@@ -72,14 +72,14 @@ const getBook = async (_, args, ctx) => {
   }
   bookComponents = bookComponents.slice(start, limit)
 
-  return Object.assign({}, book, { bookComponents, file })
+  return { ...book, bookComponents, file }
 }
 
 const updateBook = async (_, { id, input }, ctx) => {
   const { file, ...restUpdate } = input
   let book = await Book.query().findOne({ id })
 
-  let bookUpdate = Object.assign({}, restUpdate)
+  let bookUpdate = { ...restUpdate }
   if (file instanceof Promise) {
     const { stream, filename } = await file
     const data = await StreamService.fileToDatabase({ filename, stream })
@@ -93,13 +93,10 @@ const updateBook = async (_, { id, input }, ctx) => {
     })
 
     const savedBookCover = await fileModelSource.save()
-    bookUpdate = Object.assign({}, bookUpdate, { fileId: savedBookCover.id })
+    bookUpdate = { ...bookUpdate, fileId: savedBookCover.id }
   }
 
-  await Book.query()
-    .patch(bookUpdate)
-    .findOne({ id })
-    .returning('*')
+  await Book.query().patch(bookUpdate).findOne({ id }).returning('*')
 
   if (
     restUpdate.settings &&
@@ -142,13 +139,9 @@ const updateBook = async (_, { id, input }, ctx) => {
 }
 
 const deleteBook = async (_, { id }, ctx) => {
-  await Book.relatedQuery('divisions')
-    .delete()
-    .whereIn('book_id', id)
+  await Book.relatedQuery('divisions').delete().whereIn('book_id', id)
 
-  await Book.query()
-    .delete()
-    .whereIn('id', id)
+  await Book.query().delete().whereIn('id', id)
   return id
 }
 
@@ -168,9 +161,7 @@ const updateBookTeamMembers = async (_, { input }, ctx) =>
     input.map(async inpt => {
       const { id, team } = inpt
       if (team.members.includes(null)) {
-        await TeamMember.query()
-          .delete()
-          .whereIn('team_id', [id])
+        await TeamMember.query().delete().whereIn('team_id', [id])
       } else {
         return ctx.connectors.Team.update(id, team, ctx, {
           eager: 'members.user.teams',

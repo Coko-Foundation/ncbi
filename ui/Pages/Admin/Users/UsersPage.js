@@ -12,7 +12,7 @@ import { Icon, TextField as uiTextField, Action } from '@pubsweet/ui'
 import { CellMeasurerCache } from 'react-virtualized'
 import { useQuery } from '@apollo/react-hooks'
 import query from '../graphql'
-import { Table } from '../../../components/Datatable'
+import { Table, TableLocalData } from '../../../components/Datatable'
 import UpdateUsersBulk from './UpdateBulk'
 import UpdateTeamsBulk from './UpdateTeamsBulk'
 import UsersModal from './Modals/UserModal'
@@ -24,6 +24,8 @@ import ConstantsContext from '../../../../app/constantsContext'
 //#region Styles
 const Root = styled.div`
   display: flex;
+  flex-direction: column;
+  width: 100%;
 `
 const Title = styled.span`
   font-weight: bold;
@@ -38,47 +40,15 @@ const TextField = styled(uiTextField)`
 `
 
 const RoundIcon = styled(Icon)`
-  border-radius: 50%;
   background: ${props => props.background};
+  border-radius: 50%;
 `
 
 //#endregion
 
-const SearchMenu = ({ triggerSearch }) => {
-  const [textSearch, setTextSearch] = useState('')
-  return (
-    <TextField
-      data-test-id="search"
-      onChange={event => {
-        setTextSearch(event.target.value)
-        triggerSearch(event.target.value)
-      }}
-      placeholder="search"
-      value={textSearch}
-    />
-  )
-}
-
 const cache = new CellMeasurerCache({
   fixedWidth: true,
   minHeight: 40,
-})
-
-const initialValues = params => ({
-  id: params.organization,
-  input: {
-    skip: 0,
-    sort: { direction: 'asc', field: ['username'] },
-    take: 10,
-    search: {
-      criteria: [
-        {
-          field: 'document',
-          operator: { fullSearch: params.searchValue },
-        },
-      ],
-    },
-  },
 })
 
 const Search = ({ setSearchValue, searchValue }) => (
@@ -94,19 +64,18 @@ const Search = ({ setSearchValue, searchValue }) => (
 )
 
 const UsersPage = props => {
-  const { organization } = props.match.params
+  // eslint-disable-next-line no-restricted-globals
+  location.hash = 'users'
   const [searchValue, setSearchValue] = useState('')
   const [rowModal, setRowModal] = useState()
+  const { s } = useContext(ConstantsContext)
 
-  const variables = initialValues({ organization, searchValue })
+  const variables = {}
 
-  const { loading, data } = useQuery(query.GET_ORGANISATION_USERS, {
+  const { loading, data } = useQuery(query.GET_ALL_USERS, {
     notifyOnNetworkStatusChange: true,
     variables,
   })
-
-  const teams =
-    data && data.getOrganisation.teams.filter(team => team.role !== 'user')
 
   const columns = [
     {
@@ -135,169 +104,61 @@ const UsersPage = props => {
       label: 'Email',
     },
     {
-      cellRenderer: () => ({ ...params }) => {
-        const admin =
-          (params.cellData || []).filter(
-            cell => cell.role === 'adminOrganisation',
-          ).length === 1
-            ? 'Admin '
-            : ''
-        const editor =
-          (params.cellData || []).filter(cell => cell.role === 'editor')
-            .length === 1
-            ? 'Editor'
-            : ''
-        const separator = (params.cellData || []).length === 3 ? ', ' : ''
-        return (
-          <>
-            <strong>{admin}</strong>
-            {` ${separator}${editor}`}
-          </>
-        )
-      },
       dynamicHeight: true,
       dataKey: 'teams',
       disableSort: true,
-      label: 'Organization Roles',
+      label: 'System Admin',
     },
     {
-      cellRenderer: () => ({ cellData, rowData }) => {
-        if (cellData === 'disabled') {
-          return (
-            <RoundIcon background="#E76218" color="#fff" title="Disabled">
-              x
-            </RoundIcon>
-          )
-        }
-
-        if (cellData === 'enabled') {
-          return (
-            <RoundIcon background="#90D006" color="#fff" title="Accepted">
-              check
-            </RoundIcon>
-          )
-        }
-
-        if (cellData === 'unverified') {
-          return (
-            <RoundIcon background="#FFB800" color="#fff" title="Pending">
-              more-horizontal
-            </RoundIcon>
-          )
-        }
-        return null
-      },
-      dataKey: 'status',
+      dynamicHeight: true,
+      dataKey: 'teams',
       disableSort: true,
-      label: 'Status',
-      width: 500,
+      label: 'PDF2XML Vendor',
     },
   ]
-  const { s } = useContext(ConstantsContext)
 
   useMenu({
     pushRightAfter: 1,
-    page: [
-      <Action active to={`/admin/users/${organization}`}>
-        {s('pages.users')}
-      </Action>,
-    ],
   })
-  // eslint-disable-next-line consistent-return
-  const setRowStyle = ({ index }) => {
-    if (
-      data &&
-      data.getOrganisation &&
-      data.getOrganisation.users &&
-      data.getOrganisation.users.results[index]
-    ) {
-      const { status } = data.getOrganisation.users.results[index]
-
-      if (status === 'disabled')
-        return {
-          color: '#616161',
-          background: 'rgb(247, 247, 247)',
-        }
-    }
-  }
 
   return (
-    <>
+    <Root>
       <SecondaryMenu
-        navLinkComponents={[
-          <OrganizationFilter
-            changeFilterValue={organisationId => {
-              props.history.push(`/admin/users/${organisationId}`)
-            }}
-            organisationId={organization}
-          />,
-        ]}
         navLinkComponentsRight={[
           <Search searchValue={searchValue} setSearchValue={setSearchValue} />,
         ]}
       />
-      <Root>
+      <>
         {!loading && (
-          <TableWithToolbar
-            query={query.GET_ORGANISATION_USERS}
-            target="getOrganisation.users"
-            toolBarProps={{
-              organisationId: organization,
-              teams,
-              users:
-                data &&
-                data.getOrganisation &&
-                data.getOrganisation.users &&
-                data.getOrganisation.users.results,
+          <TableLocalData
+            columns={columns}
+            dataTable={data?.users || []}
+            headerHeight={40}
+            key="usersPage"
+            noDataMessage={s('pages.noUsers')}
+            onColumnClick={props => {
+              if (props.dataKey === 'id') props.event.stopPropagation()
             }}
-            tools={[UpdateTeamsBulk, UpdateUsersBulk]}
-            variables={variables}
-          >
-            {({
-              checkboxColumn,
-              selectedRows,
-              setSelectedRows,
-              loadedData,
-              count,
-            }) => (
-              <Table
-                columns={[checkboxColumn].concat(columns)}
-                count={count}
-                dataTable={data}
-                deferredMeasurementCache={cache}
-                key="usersPage"
-                loadedData={loadedData}
-                noDataMessage={s('pages.noUsers')}
-                onColumnClick={props => {
-                  if (props.dataKey === 'id') props.event.stopPropagation()
-                }}
-                onRowClick={({ rowData, index, data }) => {
-                  setRowModal({
-                    index,
-                    data,
-                    ...rowData,
-                  })
-                }}
-                rowStyle={setRowStyle}
-                selectedRows={selectedRows}
-                setSelectedRows={setSelectedRows}
-              />
-            )}
-          </TableWithToolbar>
+            // onRowClick={({ rowData, index, data }) => {
+            //   setRowModal({
+            //     index,
+            //     data,
+            //     ...rowData,
+            //   })
+            // }}
+            rowHeight={40}
+          />
         )}
         {rowModal ? (
           <UsersModal
             editMode
-            organizationName={
-              data && data.getOrganisation && data.getOrganisation.name
-            }
+            organization={null}
             rowData={rowModal}
             setRowData={setRowModal}
-            teams={teams}
           />
         ) : null}
-      </Root>
-    </>
+      </>
+    </Root>
   )
 }
 

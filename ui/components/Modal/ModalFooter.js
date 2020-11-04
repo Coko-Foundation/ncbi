@@ -10,6 +10,7 @@ const ModalFooterStyled = styled.div`
   margin-top: auto;
   padding: ${th('gridUnit')};
   display: flex;
+  align-items: center;
 `
 
 const ModalFooter = ({ children }) => (

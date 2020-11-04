@@ -9,3 +9,4 @@ export {
   ToggleComponent,
   TextAreaFieldComponent,
 } from './FormikElements'
+export { default as SelectList } from './SelectList'

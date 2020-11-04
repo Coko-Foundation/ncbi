@@ -56,7 +56,11 @@ const Navigation = ({ menu }) => {
   const global = []
   if (currentUser && currentUser.auth.isSysAdmin) {
     global.push(
-      <ActionButtonUI active={location || false} to="/admin/organization">
+      <ActionButtonUI
+        active={!!location}
+        data-test-id="admin-page"
+        to="/admin/organization"
+      >
         Admin
       </ActionButtonUI>,
     )

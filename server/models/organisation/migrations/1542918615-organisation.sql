@@ -6,5 +6,6 @@ create table organisations (
   name varchar(255),
   email varchar(255),
   agreement Boolean NOT NULL default false,
+  settings jsonb,
   document tsvector
 );

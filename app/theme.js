@@ -78,7 +78,7 @@ const TextField = css`
   }
 
   /* stylelint-disable-next-line order/properties-alphabetical-order */
-  ${cokoTheme.cssOverrides.ui.TextField};
+  ${cokoTheme.cssOverrides.ui.TextField}
 `
 
 const Button = css`
@@ -89,6 +89,8 @@ const Button = css`
   margin: 0 calc(${th('gridUnit')} / 3);
   padding: 0;
   text-transform: none !important;
+  padding-right: ${th('gridUnit')}!important;
+  padding-left: ${th('gridUnit')}!important;
   width: ${props => (props.fullWidth ? '100%' : 'auto')};
   span {
     text-transform: none !important;
@@ -103,7 +105,7 @@ const Button = css`
   }
 
   /* stylelint-disable-next-line order/properties-alphabetical-order */
-  ${cokoTheme.cssOverrides.ui.Button};
+  ${cokoTheme.cssOverrides.ui.Button}
 `
 
 // this cant get the styles from here
@@ -125,7 +127,7 @@ const IconButton = css`
   }
 
   /* stylelint-disable-next-line order/properties-alphabetical-order */
-  ${cokoTheme.cssOverrides.ui.IconButton};
+  ${cokoTheme.cssOverrides.ui.IconButton}
 `
 
 const Accordion = css`

@@ -8,6 +8,12 @@
     "addUser": "Add User",
     "showHelp": "Show Help",
     "hideHelp": "Hide Help",
+    "typesOrganisation":"Types of Organizations",
+    "ncbiSysAdmins":"NCBI System Admins",
+    "assignNcbiSysAdmins":"Assign NCBI System Admins to the organisation. Notifications are sent to these users.",
+    "orgSettings":"Organization Settings",
+    "acceptedSourceSubmissions":"Accepted Source Submissions",
+    "pendingUserRequest":"Pending user request",
     "validation": {
       "reqTitle": "Title is required",
       "reqOrgName": "Organization name is required",
@@ -15,8 +21,13 @@
       "reqName": "Name is required"
     },
     "label": {
-      "orgEmail": "Organization Email",
-      "orgName": "Organization Name"
+      "orgEmail": "Email",
+      "orgName": "Name",
+      "publisher": "Publisher",
+      "founder": "Founder",
+      "bookProcessing":"Book processing",
+      "bookCompProcessing":"Book component processing",
+      "username":"Username"
     }
   },
   "utils": {

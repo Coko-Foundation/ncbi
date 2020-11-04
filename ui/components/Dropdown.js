@@ -61,8 +61,8 @@ const DropdownMenu = styled.ul`
   margin: calc(${th('gridUnit')} / 2) 0 0 0;
   padding: 4px 0 0 0;
   position: absolute;
-  top: ${props => (props.direction === 'down' ? '100%' : '-')};
-  /* bottom: ${props => (props.direction === 'down' ? '-' : '100%')}; */
+  top: ${props => (props.direction === 'down' ? '100%' : '')};
+  bottom: ${props => (props.direction === 'up' ? '35px' : '-')};
   width: 100%;
   z-index: 9;
 

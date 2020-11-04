@@ -1,3 +1,4 @@
+/* eslint-disable react/jsx-props-no-spreading */
 /* eslint-disable jsx-a11y/label-has-for */
 /* eslint-disable react/prop-types */
 import React from 'react'
@@ -60,7 +61,7 @@ export const TextFieldComponent = ({
   }
   return (
     <Wrapper className={className} inline={inline}>
-      {inline && <label>{fieldLabel}</label>}
+      {inline && <label htmlFor="fieldLabel">{fieldLabel}</label>}
       <FieldWithError>
         <TextField
           label={inline ? null : fieldLabel}
@@ -116,25 +117,29 @@ export const SelectComponent = ({
   field,
   form: { setFieldValue },
   team,
-  ...props
+  menuPortalTarget,
+  className,
+  multiple,
+  onChange,
+  options,
 }) => (
   <Select
-    className={props.className || 'select-test'}
-    menuPortalTarget={props.menuPortalTarget || document.body}
-    multiple={props.multiple}
+    className={className || 'select-test'}
+    menuPortalTarget={menuPortalTarget || document.body}
+    multiple={multiple}
     onChange={selected => {
       if (selected) {
         setFieldValue(field.name, selected.value)
       } else {
         setFieldValue(field.name, null)
       }
-      if (props.onChange) {
-        props.onChange(selected)
+      if (onChange) {
+        onChange(selected)
       }
     }}
-    options={props.options}
+    options={options}
     styles={customStyles}
-    value={props.options.filter(option => option.value === field.value)}
+    value={options.filter(option => option.value === field.value)}
   />
 )
 
@@ -142,11 +147,12 @@ export const ToggleComponent = ({
   field,
   form: { setFieldValue },
   onClick,
+  label,
   ...props
 }) => (
   <Toggle
     field={field}
-    label={props.label}
+    label={label}
     name={field.name}
     onClick={value => {
       setFieldValue(field.name, !field.value)
@@ -162,11 +168,12 @@ export const ToggleComponent = ({
 export const CheckBoxComponent = ({
   field,
   form: { setFieldValue },
+  label,
   ...props
 }) => (
   <Checkbox
     checked={field.value}
-    label={props.label}
+    label={label}
     name={field.name}
     onChange={() => {
       if (!props.disabled) {

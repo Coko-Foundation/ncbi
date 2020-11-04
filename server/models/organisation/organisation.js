@@ -26,8 +26,55 @@ class Organisation extends BaseModel {
         name: {
           type: ['string', 'null'],
         },
+        settings: {
+          default: {
+            bookCompProcessing: {},
+            bookProcessing: {},
+            type: '',
+          },
+          properties: {
+            type: {
+              type: ['string', 'null'],
+            },
+            bookCompProcessing: {
+              default: {
+                xml: false,
+                pdf: false,
+                word: false,
+              },
+              properties: {
+                xml: {
+                  type: ['boolean', false],
+                },
+                pdf: {
+                  type: ['boolean', false],
+                },
+                word: {
+                  type: ['boolean', false],
+                },
+              },
+              type: ['object'],
+            },
+            bookProcessing: {
+              default: {
+                xml: false,
+                pdf: false,
+              },
+              properties: {
+                xml: {
+                  type: ['boolean', false],
+                },
+                pdf: {
+                  type: ['boolean', false],
+                },
+              },
+              type: ['object'],
+            },
+          },
+          type: 'object',
+        },
+        required: ['name'],
       },
-      required: ['name'],
       type: 'object',
     }
   }
@@ -75,6 +122,12 @@ class Organisation extends BaseModel {
         {
           role: 'orgAdmin',
           name: 'Org Admin',
+          objectType: 'Organisation',
+          objectId: organisation.id,
+        },
+        {
+          role: 'sysAdmin',
+          name: 'Sys Admin',
           objectType: 'Organisation',
           objectId: organisation.id,
         },

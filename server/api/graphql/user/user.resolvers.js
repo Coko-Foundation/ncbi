@@ -66,7 +66,14 @@ const updatePassword = async (_, { input }, ctx) => {
 
 const updateNcbiUser = async (_, { id, input }, ctx) => {
   const User = ctx.connectors.User.model
-  const { givenName, surname, username, email, teams } = input
+  const {
+    givenName,
+    surname,
+    username,
+    email,
+    teams,
+    verificationAwardNumber,
+  } = input
   if (teams) {
     const teamMember = await TeamMember.query()
       .whereIn('team_id', (teams.remove || []).concat(teams.assign || []))
@@ -102,6 +109,7 @@ const updateNcbiUser = async (_, { id, input }, ctx) => {
     email,
     givenName,
     surname,
+    verificationAwardNumber,
     username,
   })
 

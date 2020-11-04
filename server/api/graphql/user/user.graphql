@@ -3,6 +3,7 @@ extend type User {
   surname: String
   status: String
   auth: Auth!
+  verificationAwardNumber: String
 }
 
 type Auth {
@@ -26,6 +27,7 @@ input NcbiUserUpdateInput {
   surname: String
   givenName: String
   teams: UpdateUserTeam
+  verificationAwardNumber: String
 }
 
 input UpdateUserTeam {
@@ -44,7 +46,7 @@ input UpdatePasswordInput {
   newPassword: String!
 }
 
-input CreateTeamUserInput {
+input TeamUserInput {
   role: String!
   userId: ID!
 }

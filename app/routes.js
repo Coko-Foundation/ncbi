@@ -4,7 +4,7 @@ import App from './components/App'
 import PrivateRoute from './components/PrivateRoute'
 import {
   EditOrganisations,
-  OrganisationsPage,
+  AdminTabs,
   Signup,
   Login,
   UsersPage,
@@ -30,7 +30,7 @@ const routes = (
       />
 
       <PrivateRoute
-        component={props => <OrganisationsPage {...props} />}
+        component={props => <AdminTabs {...props} />}
         exact
         path="/admin/organization"
       />
