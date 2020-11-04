@@ -17,7 +17,13 @@ const configInline = {
         'Base',
         {
           name: 'Annotations',
-          exclude: ['Code', 'Link', 'StrikeThrough', 'Underline', 'SmallCaps'],
+          exclude: [
+            'Code',
+            'LinkTool',
+            'StrikeThrough',
+            'Underline',
+            'SmallCaps',
+          ],
         },
       ],
     },
@@ -31,8 +37,6 @@ const configInline = {
       text: {
         group: 'inline',
       },
-      paragraph: null,
-      hard_break: null,
       title: {
         group: 'inline',
         content: 'inline*',

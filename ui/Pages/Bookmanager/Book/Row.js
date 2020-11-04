@@ -1,3 +1,9 @@
+<<<<<<< HEAD
+=======
+/* eslint-disable react/no-danger */
+/* eslint-disable sort-keys */
+/* eslint-disable no-debugger */
+>>>>>>> refactor(client): refactor(client): wax content
 /* eslint-disable react/prop-types */
 import React, { forwardRef, useImperativeHandle, useRef } from 'react'
 import styled from 'styled-components'
@@ -202,7 +208,7 @@ const RowElement = forwardRef(
               {row.componentType === 'part' ? (
                 <BookPart book={book} values={row} />
               ) : (
-                (row.title || '').replace(/<[^>]+>/g, '')
+                <div dangerouslySetInnerHTML={row.title || ''} />
               )}
             </ColumnTitle>
           </Row>

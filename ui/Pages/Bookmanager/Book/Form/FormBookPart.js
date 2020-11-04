@@ -15,15 +15,9 @@ import { th } from '@pubsweet/ui-toolkit'
 import { isEmpty } from 'lodash'
 import styled from 'styled-components'
 import { Wax } from 'wax-prosemirror-core'
-import config from '../../../../components/wax/config'
 import configInline from '../../../../components/wax/configInline'
+import config from '../../../../components/wax/config'
 import layout from '../../../../components/wax/layout'
-
-import {
-  TextFieldComponent,
-  TextAreaFieldComponent,
-  IconButton,
-} from '../../../../components'
 import { AuthorsContainer } from './AuthorsContainer'
 
 // #region  Styled Components
@@ -68,8 +62,21 @@ const Basic = ({
       return isEmpty(isValid) ? values : false
     },
   }))
+  const MemorizedWaxTitle = useMemo(
+    () => (
+      <Wax
+        config={configInline}
+        layout={layout}
+        onChange={data => {
+          setFieldValue('name', data)
+        }}
+        value={values.name}
+      />
+    ),
+    [],
+  )
 
-  const MemorizedWax = useMemo(
+  const MemorizedWaxContent = useMemo(
     () => (
       <>
         <Wax
@@ -85,37 +92,18 @@ const Basic = ({
     [],
   )
 
-  // const MemorizedWaxTitle = useMemo(
-  //   () => (
-  //     <Wax
-  //       config={configInline}
-  //       layout={layout}
-  //       onChange={data => {
-  //         setFieldValue('name', data)
-  //       }}
-  //       value={values.name}
-  //     />
-  //   ),
-  //   [values],
-  // )
   return (
     <>
       <Form onSubmit={handleSubmit}>
         <div>
-          <Field
-            component={TextFieldComponent}
-            label="Title"
-            name="name"
-            readonly={editMode}
-          />
-          {/* <label>Title</label>
-          {MemorizedWaxTitle} */}
+          <label>Title</label>
+          {MemorizedWaxTitle}
 
           {showContent && (
             <Block>
               <br />
-              <label>Content</label>
-              {MemorizedWax}
+              <label>Body content</label>
+              {MemorizedWaxContent}
               <ErrorMessage component={ErrorText} name="content" />
             </Block>
           )}

@@ -1,14 +1,14 @@
+import { DefaultSchema } from 'wax-prosemirror-utilities'
 import {
   InlineAnnotationsService,
   AnnotationToolGroupService,
   PlaceholderService,
-  // ListsService,
-  // ListToolGroupService,
+  ListsService,
+  ListToolGroupService,
   BaseService,
   BaseToolGroupService,
   LinkService,
 } from 'wax-prosemirror-services'
-
 import { WaxSelectionPlugin } from 'wax-prosemirror-plugins'
 
 const config = {
@@ -19,42 +19,17 @@ const config = {
         'Base',
         {
           name: 'Annotations',
-          exclude: ['Code', 'Link', 'StrikeThrough', 'Underline', 'SmallCaps'],
+          exclude: ['Code', 'StrikeThrough', 'Underline', 'SmallCaps'],
         },
+        'Lists',
       ],
     },
   ],
 
-  // SchemaService: {
-  //   nodes: {
-  //     doc: {
-  //       content: 'inline*',
-  //     },
-  //     text: {
-  //       group: 'inline',
-  //     },
-  //     paragraph: null,
-  //     hard_break: null,
-  //     title: {
-  //       group: 'inline',
-  //       content: 'inline*',
-  //       inline: true,
-  //       parseDOM: [
-  //         {
-  //           tag: 'title',
-  //         },
-  //       ],
-  //       toDOM(node) {
-  //         return ['title', node.attrs, 0]
-  //       },
-  //     },
-  //   },
-  //   marks: {},
-  // },
-
   RulesService: [],
   ShortCutsService: {},
-
+  LinkService: {},
+  SchemaService: DefaultSchema,
   PmPlugins: [WaxSelectionPlugin],
 
   services: [
@@ -62,7 +37,9 @@ const config = {
     new AnnotationToolGroupService(),
     new PlaceholderService(),
     new LinkService(),
+    new ListToolGroupService(),
     new BaseService(),
+    new ListsService(),
     new BaseToolGroupService(),
   ],
 }

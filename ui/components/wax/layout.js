@@ -25,8 +25,7 @@ const Main = styled.div`
 `
 
 const TopMenu = styled.div`
-  background: ${th('colorWhite')};
-  border-bottom: ${th('borderWidth')} ${th('borderStyle')} ${th('colorBorder')};
+  background: ${th('colorGreyLight')};
   margin-right: 1px;
   display: inline-flex;
   height: 32px;
@@ -63,7 +62,7 @@ const EditorContainer = styled.div`
   .ProseMirror {
     border-top: none;
     padding: ${grid(1)};
-    padding-top: 0;
+    /* padding-top: 0; */
     margin-right: ${grid(1)};
   }
 `

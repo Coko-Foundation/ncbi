@@ -127,10 +127,11 @@
     "xml2js": "^0.4.23",
     "xmlbuilder2": "^2.1.5",
     "xpub-with-context": "^0.2.0",
-    "wax-prosemirror-components": "^0.0.24",
-    "wax-prosemirror-core": "^0.0.24",
-    "wax-prosemirror-plugins": "^0.0.24",
-    "wax-prosemirror-services": "^0.0.24"
+    "wax-prosemirror-components": "^0.0.26",
+    "wax-prosemirror-core": "^0.0.26",
+    "wax-prosemirror-plugins": "^0.0.26",
+    "wax-prosemirror-services": "^0.0.26",
+    "wax-prosemirror-utilities": "^0.0.26"
   },
   "devDependencies": {
     "@babel/core": "^7.0.0",
