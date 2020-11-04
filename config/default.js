@@ -1,6 +1,10 @@
 const { deferConfig } = require('config/defer')
+const { raw } = require('config/raw')
+const fs = require('fs')
 const path = require('path')
-// const winston = require('winston')
+const winston = require('winston')
+
+const { splat, combine, timestamp, printf, colorize } = winston.format
 const mailgun = require('nodemailer-mailgun-transport')
 
 const components = require('./components')
@@ -13,14 +17,42 @@ const mailTransport = mailgun({
   },
 })
 
-// const logger = new winston.createLogger({
-//   transports: [
-//     new winston.transports.Console({
-//       colorize: true,
-//       // level: 'debug',
-//     }),
-//   ],
-// })
+const logDir = `logs/${process.env.NODE_ENV}`
+if (!fs.existsSync(logDir)) {
+  fs.mkdirSync(logDir, { recursive: true })
+}
+
+const date = new Date()
+const logDate = `${date.getDate()}-${date.getMonth() + 1}-${date.getFullYear()}`
+const logger = winston.createLogger({
+  format: combine(
+    colorize(),
+    timestamp(),
+    splat(),
+    printf(info => {
+      return `${info.timestamp} [${info.level}] : ${JSON.stringify(
+        info.message,
+      )} ${(info[Symbol.for('splat')] || []).join(' ')}`
+    }),
+  ),
+  transports: [
+    new winston.transports.File({
+      level: 'info',
+      filename: `${logDir}/app-${logDate}.log`,
+      handleExceptions: true,
+      json: true,
+      maxsize: 5242880, // 5MB
+      maxFiles: 5,
+      colorize: 'all',
+    }),
+    new winston.transports.Console(),
+  ],
+  exceptionHandlers: [
+    new winston.transports.File({
+      filename: `${logDir}/exceptions-${logDate}.log`,
+    }),
+  ],
+})
 
 module.exports = {
   authsome: {
@@ -62,7 +94,7 @@ module.exports = {
       { messageSend: ['NotifyUsers'] },
       { BookComponentUpdated: ['UpdateXmlFile'] },
     ],
-    // logger,
+    logger: raw(logger),
     pool: { idleTimeoutMillis: 1000, max: 10, min: 0 },
     port: 3000,
     secret: 'secret-string',

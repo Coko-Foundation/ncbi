@@ -5,6 +5,7 @@
 /* eslint-disable no-plusplus */
 /* eslint-disable class-methods-use-this */
 const { NcbiNotificationMessage } = require('@pubsweet/models')
+const { logger } = require('@coko/server')
 const NcbiParse = require('../ncbiConnectionManager/ncbiParse')
 const ExtractFiles = require('../ncbiConnectionManager/ExtractFiles')
 
@@ -71,6 +72,7 @@ class StreamConsumer {
       const notifications = []
       for (let i = 0; i < msgs.length; i++) {
         const data = msgs[i].value.toString('utf8')
+        logger.info(`Got Message from ncbi server: ${data}`)
 
         // Parse Message
         const ncbiParse = new NcbiParse(this.topic)
