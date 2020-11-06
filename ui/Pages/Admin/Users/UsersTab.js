@@ -20,6 +20,7 @@ import { TableWithToolbar, SecondaryMenu } from '../../../components'
 import useMenu from '../../../common/useMenu'
 import { OrganizationFilter } from '../../Filters'
 import ConstantsContext from '../../../../app/constantsContext'
+import InviteUser from './Modals/InviteUser'
 
 //#region Styles
 const Root = styled.div`
@@ -182,12 +183,7 @@ const UsersTab = ({ organisationId, props }) => {
 
   // eslint-disable-next-line consistent-return
   const setRowStyle = ({ index }) => {
-    if (
-      data &&
-      data.getOrganisation &&
-      data.getOrganisation.users &&
-      data.getOrganisation.users.results[index]
-    ) {
+    if (data?.getOrganisation?.users?.results[index]) {
       const { status } = data.getOrganisation.users.results[index]
 
       if (status === 'disabled')
@@ -201,14 +197,15 @@ const UsersTab = ({ organisationId, props }) => {
   return (
     <Root>
       <SecondaryMenu
-        navLinkComponents={[
-          <OrganizationFilter
-            changeFilterValue={organisationId => {
-              props.history.push(`/admin/users/${organisationId}`)
-            }}
-            organisationId={organisationId}
-          />,
-        ]}
+        navLinkComponents={[<InviteUser organization={organisationId} />]}
+        // navLinkComponents={[
+        //   <OrganizationFilter
+        //     changeFilterValue={organisationId => {
+        //       props.history.push(`/admin/users/${organisationId}`)
+        //     }}
+        //     organisationId={organisationId}
+        //   />,
+        // ]}
         navLinkComponentsRight={[
           <Search searchValue={searchValue} setSearchValue={setSearchValue} />,
         ]}

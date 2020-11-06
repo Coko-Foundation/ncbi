@@ -8,12 +8,14 @@
     "addUser": "Add User",
     "showHelp": "Show Help",
     "hideHelp": "Hide Help",
-    "typesOrganisation":"Types of Organizations",
-    "ncbiSysAdmins":"NCBI System Admins",
-    "assignNcbiSysAdmins":"Assign NCBI System Admins to the organisation. Notifications are sent to these users.",
-    "orgSettings":"Organization Settings",
-    "acceptedSourceSubmissions":"Accepted Source Submissions",
-    "pendingUserRequest":"Pending user request",
+    "typesOrganisation": "Types of Organizations",
+    "ncbiSysAdmins": "NCBI System Admins",
+    "sysAdmin": "System admin",
+    "pdf2xmlVendor": "PDF2XML vendor",
+    "assignNcbiSysAdmins": "Assign NCBI System Admins to the organisation. Notifications are sent to these users.",
+    "orgSettings": "Organization Settings",
+    "acceptedSourceSubmissions": "Accepted Source Submissions",
+    "pendingUserRequest": "Pending user request",
     "validation": {
       "reqTitle": "Title is required",
       "reqOrgName": "Organization name is required",
@@ -25,9 +27,9 @@
       "orgName": "Name",
       "publisher": "Publisher",
       "founder": "Founder",
-      "bookProcessing":"Book processing",
-      "bookCompProcessing":"Book component processing",
-      "username":"Username"
+      "bookProcessing": "Book processing",
+      "bookCompProcessing": "Book component processing",
+      "username": "Username"
     }
   },
   "utils": {

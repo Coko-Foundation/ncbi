@@ -6,33 +6,33 @@ import { th } from '@pubsweet/ui-toolkit'
 import styled from 'styled-components'
 
 const Row = styled.div`
+  align-items: center;
+  border-bottom: 1px solid ${th('colorGrey')};
   display: flex;
   flex-direction: row;
   flex-wrap: wrap;
-  width: 100%;
-  border-bottom: 1px solid ${th('colorGrey')};
+  justify-content: space-between;
   margin-bottom: ${th('gridUnit')};
   padding: 0 0 ${th('gridUnit')} ${th('gridUnit')};
-  align-items: center;
+  width: 100%;
 `
 
-const Column = styled.div`
-  display: flex;
-  flex-direction: column;
-  flex-basis: 100%;
-  flex: ${props => props.flex};
-`
 const Label = styled.div`
   font-weight: 600;
 `
 const ListLabel = styled.div`
-  font-weight: 600;
-  padding-bottom: ${th('gridUnit')};
-  margin-bottom: ${th('gridUnit')};
   border-bottom: 1px solid ${th('colorText')};
+  font-weight: 600;
+  margin-bottom: ${th('gridUnit')};
+  padding-bottom: ${th('gridUnit')};
 `
 const SecondaryText = styled.div`
   color: ${th('colorGrey')};
+`
+const Selection = styled.div`
+  display: flex;
+  flex-direction: column;
+  max-width: 500px;
 `
 
 const SelectList = ({
@@ -51,33 +51,32 @@ const SelectList = ({
     <>
       <Label>{label}</Label>
       <div>{description}</div>
-      <Select
-        multiple
-        onChange={selected => {
-          const exists = selectedOpt.filter(
-            item => item.value === selected.value,
-          )
-          if (!exists.length) {
-            selectedOpt.push(selected)
-            setSelectedOpt([...selectedOpt])
-          }
-          onChange(selectedOpt)
-        }}
-        options={options}
-        placeholder={placeholder || ''}
-        props={props}
-        value={null}
-      />
-      <br />
-
-      {secondaryLabel ? <ListLabel>{secondaryLabel}</ListLabel> : null}
-      {selectedOpt.length === 0 && secondaryLabel ? (
-        <SecondaryText>Nothing selected</SecondaryText>
-      ) : null}
-      {selectedOpt.map((x, index) => (
-        <Row key={x.value}>
-          <Column flex={1}> {x.label}</Column>
-          <Column flex={0}>
+      <Selection>
+        <Select
+          multiple
+          onChange={selected => {
+            const exists = selectedOpt.filter(
+              item => item.value === selected.value,
+            )
+            if (!exists.length) {
+              selectedOpt.push(selected)
+              setSelectedOpt([...selectedOpt])
+            }
+            onChange(selectedOpt)
+          }}
+          options={options}
+          placeholder={placeholder || ''}
+          props={props}
+          value={null}
+        />
+        <br />
+        {secondaryLabel ? <ListLabel>{secondaryLabel}</ListLabel> : null}
+        {selectedOpt.length === 0 && secondaryLabel ? (
+          <SecondaryText>Nothing selected</SecondaryText>
+        ) : null}
+        {selectedOpt.map((x, index) => (
+          <Row key={x.value}>
+            {x.label}
             <Icon
               color={th('colorError')}
               onClick={() => {
@@ -88,9 +87,9 @@ const SelectList = ({
             >
               x
             </Icon>
-          </Column>
-        </Row>
-      ))}
+          </Row>
+        ))}
+      </Selection>
     </>
   )
 }

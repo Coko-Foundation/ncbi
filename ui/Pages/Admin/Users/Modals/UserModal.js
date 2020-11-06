@@ -1,6 +1,7 @@
 /* eslint-disable no-debugger */
 /* eslint-disable prettier/prettier */
 /* eslint-disable react/prop-types */
+/* stylelint-disable property-no-vendor-prefix */
 import React, { useState, useRef, useContext } from 'react'
 import { useMutation } from '@apollo/react-hooks'
 import { getOperationName } from 'apollo-utilities'
@@ -25,15 +26,16 @@ Modal.setAppElement('#root')
 Modal.defaultStyles.overlay.backgroundColor = 'rgba(0,0,0,0.8)'
 
 const StyledModal = styled(Modal)`
+  left: 50%;
+  position: fixed;
+  top: 50%;
+  -webkit-transform: translate(-50%, -50%);
+  transform: translate(-50%, -50%);
+  width: 80%;
+
   > div {
     width: 100%;
   }
-  width: 80%;
-  position: fixed;
-  top: 50%;
-  left: 50%;
-  -webkit-transform: translate(-50%, -50%);
-  transform: translate(-50%, -50%);
 `
 
 const [UNVERIFIED, REJECTED, ENABLED] = ['unverified', 'rejected', 'enabled']

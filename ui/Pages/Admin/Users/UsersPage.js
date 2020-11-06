@@ -13,13 +13,11 @@ import { CellMeasurerCache } from 'react-virtualized'
 import { useQuery } from '@apollo/react-hooks'
 import query from '../graphql'
 import { Table, TableLocalData } from '../../../components/Datatable'
-import UpdateUsersBulk from './UpdateBulk'
-import UpdateTeamsBulk from './UpdateTeamsBulk'
-import UsersModal from './Modals/UserModal'
 import { TableWithToolbar, SecondaryMenu } from '../../../components'
 import useMenu from '../../../common/useMenu'
 import { OrganizationFilter } from '../../Filters'
 import ConstantsContext from '../../../../app/constantsContext'
+import InviteUser from './Modals/InviteUser'
 
 //#region Styles
 const Root = styled.div`
@@ -124,6 +122,7 @@ const UsersPage = props => {
   return (
     <Root>
       <SecondaryMenu
+        navLinkComponents={[<InviteUser />]}
         navLinkComponentsRight={[
           <Search searchValue={searchValue} setSearchValue={setSearchValue} />,
         ]}
@@ -149,14 +148,14 @@ const UsersPage = props => {
             rowHeight={40}
           />
         )}
-        {rowModal ? (
+        {/* {rowModal ? (
           <UsersModal
             editMode
             organization={null}
             rowData={rowModal}
             setRowData={setRowModal}
           />
-        ) : null}
+        ) : null} */}
       </>
     </Root>
   )
