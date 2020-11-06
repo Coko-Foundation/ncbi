@@ -52,12 +52,12 @@ export default ({ organization }) => {
         outline
         size="small"
       >
-        {organization ? 'Invite Admin' : 'Invite user'}
+        {organization ? s('form.inviteOrgAdmin') : s('form.inviteUser')}
       </Button>
       <StyledModal isOpen={modalIsOpen}>
         <CreateModal>
           <ModalHeader hideModal={() => closeModal()}>
-            {organization ? 'Invite Admin' : 'Invite user'}
+            {organization ? s('form.inviteOrgAdmin') : s('form.inviteUser')}
           </ModalHeader>
 
           <ModalBody>
@@ -84,7 +84,7 @@ export default ({ organization }) => {
               }}
               primary
             >
-              Send invitation
+              {s('form.sendInvitation')}
             </Button>
 
             <Button
