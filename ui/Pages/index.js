@@ -6,6 +6,6 @@ export { default as BookManagerPage } from './Bookmanager/BookManagerPage'
 export { default as BookComponentPage } from './Bookmanager/BookComponentPage'
 
 export { default as DashboardPage } from './Dashboard/DashboardPage'
-export { default as UsersPage } from './Admin/Users/UsersPage'
+export { default as UsersPage } from './Admin/Users/AllUsersTab'
 export { Login } from './Login'
-export { Signup } from './Register/'
+export { Signup } from './Register'

@@ -1,7 +1,7 @@
 /* eslint-disable react/prop-types */
 import React from 'react'
 import { Tabs } from '../../../components'
-import UsersTab from '../Users/UsersTab'
+import { OrganizationUsersTab } from '../Users'
 import SettingsOrganisation from './SettingsOrganisation'
 
 const EditOrganisationPage = ({
@@ -26,7 +26,7 @@ const EditOrganisationPage = ({
       key: '#users',
       label: 'Users',
       dataTestId: 'users-tab',
-      content: <UsersTab organisationId={organisationId} />,
+      content: <OrganizationUsersTab organisationId={organisationId} />,
     },
   ]
 

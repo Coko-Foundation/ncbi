@@ -6,7 +6,7 @@
 import React, { useContext } from 'react'
 import { Tabs } from '../../../components'
 import ConstantsContext from '../../../../app/constantsContext'
-import { UsersPage } from '../Users'
+import { AllUsersTab } from '../Users'
 import OrganisationsPage from './OrganisationsPage'
 import useMenu from '../../../common/useMenu'
 import CurrentUserContext from '../../../../app/userContext'
@@ -34,7 +34,7 @@ const AdminTabs = props => {
         key: '#users',
         label: 'Users',
         dataTestId: 'users-tab',
-        content: <UsersPage />,
+        content: <AllUsersTab />,
       },
       {
         key: '#errors',
