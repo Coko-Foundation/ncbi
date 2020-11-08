@@ -1,68 +1,87 @@
+/* eslint-disable no-unused-expressions */
+/* eslint-disable react/no-access-state-in-setstate */
+/* eslint-disable react/destructuring-assignment */
 /* eslint-disable react/no-did-mount-set-state */
 /* eslint-disable react/prop-types */
-/* eslint-disable no-debugger */
 /* eslint-disable react/no-array-index-key */
+/* stylelint-disable declaration-no-important */
 import React, { Component, Fragment } from 'react'
 import styled from 'styled-components'
 
-import { Button as UiButton } from '@pubsweet/ui'
+import { Button as UiButton, Icon } from '@pubsweet/ui'
 import { th } from '@pubsweet/ui-toolkit'
 
 const Button = styled(UiButton)`
-  min-width: calc(${th('gridUnit')} * 5);
-  padding: 0;
-  margin: 0;
-  height: calc(${th('gridUnit')} * 5);
-  flex-wrap: wrap;
-  justify-content: center;
   align-items: center;
   flex-grow: 0;
+  flex-wrap: wrap;
   font-size: 12pt;
+  height: calc(${th('gridUnit')} * 5);
+  justify-content: center;
+  margin: 0;
+  min-width: calc(${th('gridUnit')} * 5);
+  padding: 0;
 `
 
 const Ul = styled.ul`
-  display: flex;
-  padding-left: 0;
-  list-style: none;
   background: #fff;
+  display: flex;
+  list-style: none;
+  padding-left: 0;
 
-  > li.page-item {
-    margin: 0 calc(${th('gridUnit')} / 2);
-  }
-
-  > li.page-item.active button.page-link {
-    background-color: ${th('colorPrimary')} !important;
-    color: #ffffff !important;
-    text-decoration: none;
-    font-weight: bold;
-  }
   button.page-link {
-    width: 24px;
+    border: 2px solid
+      ${props => (props.versionStyle ? th('colorGrey') : th('colorPrimary'))};
+    box-shadow: none !important;
+    color: ${props =>
+      props.versionStyle ? th('colorText') : th('colorPrimary')} !important;
     height: 35px;
     text-align: center;
-    box-shadow: none !important;
     text-decoration: none;
-    border: 2px solid ${th('colorPrimary')};
-    color: ${th('colorPrimary')} !important;
+    width: 24px;
     /* margin-right: -1px; */
   }
+
   button.page-link:hover {
     background-color: #e7e7e7;
   }
+
   button.elipsis {
     border: none;
-    color: ${th('colorPrimary')} !important;
+    color: ${props =>
+      props.versionStyle
+        ? th('colorInterface')
+        : th('colorPrimary')} !important;
     font-size: 16pt;
     /* margin-right: -1px; */
   }
+
   button.elipsis:hover {
     background-color: #ffffff;
     cursor: default;
   }
+
   button.navigation {
-    width: auto;
-    text-transform: none;
     padding: 0 calc(${th('gridUnit')} / 2);
+    text-transform: none;
+    width: auto;
+  }
+
+  > li.page-item {
+    margin: 0 ${props => (props.versionStyle ? '-1px' : '4px')};
+  }
+
+  > li.page-item:first-child {
+    margin-left: 8px;
+  }
+
+  > li.page-item.active button.page-link {
+    background-color: ${props =>
+      props.versionStyle ? th('colorGrey') : th('colorPrimary')}!important;
+    color: ${props =>
+      props.versionStyle ? th('colorText') : '#fff'} !important;
+    font-weight: bold;
+    text-decoration: none;
   }
 `
 
@@ -90,24 +109,28 @@ class Pagination extends Component {
       pageLimit = 30,
       pageNeighbours = 0,
       currentPage = 1,
+      navigationIcons = false,
+      versionStyle = false,
     } = props
 
+    this.currentPage = currentPage
     this.pageLimit = typeof pageLimit === 'number' ? pageLimit : 30
     this.totalRecords = typeof totalRecords === 'number' ? totalRecords : 0
-
+    this.navigationIcons = navigationIcons
+    this.versionStyle = versionStyle
     this.pageNeighbours =
       typeof pageNeighbours === 'number'
         ? Math.max(0, Math.min(pageNeighbours, 2))
         : 0
-
     this.totalPages = Math.ceil(this.totalRecords / this.pageLimit)
 
     this.state = {
       currentPage,
-      next: true,
-      previous: false,
+      next: this.totalPages < 1 || this.currentPage < this.totalPages,
+      previous: this.currentPage > 1,
       totalPages: this.totalPages,
       totalRecords: this.totalRecords,
+      navigationIcons: this.navigationIcons,
     }
   }
 
@@ -117,7 +140,8 @@ class Pagination extends Component {
     this.setState({ currentPage })
   }
 
-  componentWillReceiveProps(nextProps) {
+  // eslint-disable-next-line camelcase
+  UNSAFE_componentWillReceiveProps(nextProps) {
     if (nextProps.totalRecords !== this.props.totalRecords) {
       // Perform some operation
       this.setState({
@@ -131,7 +155,6 @@ class Pagination extends Component {
       this.setState({
         currentPage: nextProps.currentPage,
       })
-
       if (nextProps.currentPage === 1) {
         this.setState({ previous: false })
         this.setState({ next: true })
@@ -141,8 +164,6 @@ class Pagination extends Component {
       } else {
         this.setState({ next: true, previous: true })
       }
-      console.log('prev:', this.state.previous)
-      console.log('next:', this.state.next)
     }
   }
 
@@ -163,7 +184,7 @@ class Pagination extends Component {
 
   handleClick = (page, evt) => {
     evt.preventDefault()
-    this.gotoPage(page)
+    this.state.currentPage !== page ? this.gotoPage(page) : null
   }
 
   handleMoveLeft = evt => {
@@ -175,7 +196,9 @@ class Pagination extends Component {
 
   handleMoveRight = evt => {
     evt.preventDefault()
-    this.gotoPage(this.state.currentPage + 1)
+    if (this.state.next) {
+      this.gotoPage(this.state.currentPage + 1)
+    }
   }
 
   fetchPageNumbers = () => {
@@ -235,19 +258,25 @@ class Pagination extends Component {
     const pages = this.fetchPageNumbers()
 
     return (
-      <Fragment>
-        <nav aria-label="Countries Pagination">
-          <Ul className="pagination">
+      <>
+        <nav aria-label="Pagination">
+          <Ul className="pagination" versionStyle={this.versionStyle}>
             <li className="page-item" key="pagination-prev">
-              <Button
-                aria-label="Previous"
-                className="page-link navigation"
-                disabled={!this.state.previous}
-                href="#"
-                onClick={this.handleMoveLeft}
-              >
-                <span className="">Previous</span>
-              </Button>
+              {this.state.totalPages > 1 && (
+                <Button
+                  aria-label="Previous"
+                  className="page-link navigation"
+                  disabled={!this.state.previous}
+                  href="#"
+                  onClick={this.handleMoveLeft}
+                >
+                  {this.state.navigationIcons ? (
+                    <Icon color={th('colorGrey')}>chevrons-left</Icon>
+                  ) : (
+                    <span className="">Previous</span>
+                  )}
+                </Button>
+              )}
             </li>
             {pages.map((page, index) => {
               if (page === LEFT_PAGE)
@@ -286,19 +315,25 @@ class Pagination extends Component {
               )
             })}
             <li className="page-item" key="pagination-next">
-              <Button
-                aria-label="Next"
-                className="page-link navigation"
-                disabled={!this.state.next}
-                href="#"
-                onClick={this.handleMoveRight}
-              >
-                <span className="sr-only">Next</span>
-              </Button>
+              {this.state.totalPages > 1 && (
+                <Button
+                  aria-label="Next"
+                  className="page-link navigation"
+                  disabled={!this.state.next}
+                  href="#"
+                  onClick={this.handleMoveRight}
+                >
+                  {this.state.navigationIcons ? (
+                    <Icon color={th('colorGrey')}>chevrons-right</Icon>
+                  ) : (
+                    <span className="">Next</span>
+                  )}
+                </Button>
+              )}
             </li>
           </Ul>
         </nav>
-      </Fragment>
+      </>
     )
   }
 }

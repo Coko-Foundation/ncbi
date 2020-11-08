@@ -1,3 +1,5 @@
+/* eslint-disable react/jsx-key */
+/* eslint-disable react/destructuring-assignment */
 /* eslint-disable no-restricted-globals */
 /* eslint-disable no-shadow */
 /* eslint-disable react/prop-types */
@@ -23,38 +25,38 @@ const Root = styled.div`
 `
 
 const PageMenu = styled.a`
+  align-items: center;
+  background: #eeeeee;
+  display: flex;
   font-family: ${th('fontInterface')};
   font-size: ${th('fontSizeBase')};
   height: 25px;
-  background: #eeeeee;
-  max-width: 100%;
-  display: flex;
-  padding: 2px 8px;
-  align-items: center;
   margin-top: -5px;
+  max-width: 100%;
+  padding: 2px 8px;
 `
 const Part = styled.div`
-  width: 33%;
-  text-align: ${props => props.align};
   align-items: center;
+  text-align: ${props => props.align};
+  width: 33%;
 `
 const Center = styled.div`
-  display: flex;
   align-items: center;
-  height: 100%;
   cursor: pointer;
+  display: flex;
+  height: 100%;
 `
 
 const Right = styled.div`
-  display: flex;
   align-items: center;
+  cursor: pointer;
+  display: flex;
   height: 100%;
   justify-content: flex-end;
-  cursor: pointer;
 `
 const RightComponent = styled.div`
-  display: flex;
   align-items: center;
+  display: flex;
   justify-content: flex-end;
   position: absolute;
   right: 50px;
@@ -62,19 +64,19 @@ const RightComponent = styled.div`
 `
 
 const OutlinedButton = styled(Button)`
-  color: ${th('colorPrimary')};
+  background: white;
   border: ${th('borderWidth')} ${th('borderStyle')} ${th('colorPrimary')};
   border-radius: ${th('borderRadius')};
-
-  background: white;
-  margin: 0;
-  padding-top: 0;
-  padding-bottom: 0;
+  color: ${th('colorPrimary')};
   height: 35px;
+  margin: 0;
+  padding-bottom: 0;
+  padding-top: 0;
 
   &:hover {
     background: transparent;
   }
+
   &:focus {
     background: transparent;
   }
@@ -281,11 +283,13 @@ const BookComponentPage = props => {
               </OutlinedButton>
               <Pagination
                 currentPage={activeBookComponentVersion}
+                navigationIcons
                 onPageChanged={onPageClick}
                 pageLimit={1}
                 renderPage={page => `V${page}`}
                 showFirstPage
                 totalRecords={bookComponentVersions}
+                versionStyle
               />
             </RightComponent>
             <BookComponentTabs
@@ -302,6 +306,7 @@ const BookComponentPage = props => {
 
 export default props => (
   <DragAndDrop>
+    {/* eslint-disable-next-line react/jsx-props-no-spreading */}
     <BookComponentPage {...props} />
   </DragAndDrop>
 )
