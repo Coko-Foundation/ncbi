@@ -46,14 +46,14 @@ export default ({ organization }) => {
 
   return (
     <>
-      <Button
+      {/* <Button
         color={th('colorPrimary')}
         onClick={() => setIsOpen(true)}
         outline
         size="small"
       >
         {organization ? s('form.inviteOrgAdmin') : s('form.inviteUser')}
-      </Button>
+      </Button> */}
       <StyledModal isOpen={modalIsOpen}>
         <CreateModal>
           <ModalHeader hideModal={() => closeModal()}>
