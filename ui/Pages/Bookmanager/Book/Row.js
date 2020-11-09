@@ -10,18 +10,18 @@ import { cloneDeep } from 'lodash'
 import { DragSource, DropTarget } from 'react-dnd'
 import { th } from '@pubsweet/ui-toolkit'
 import { Status } from '../../../components'
-import { BookPart } from '../Book/Modals'
+import { BookPart } from './Modals'
 
 // #region  Styles
 const BookComponentStyled = styled.div`
   background-color: ${props => (props.checked ? th('colorGreyLight') : 'none')};
-  display: flex;
-  min-height: 50px;
   border-bottom: 1px solid ${th('colorGreyLight')};
-  opacity: ${props => props.opacity};
+  display: flex;
   flex-direction: column;
   justify-content: space-between;
   margin-left: ${props => (props.marginChildren ? props.marginChildren : '0')};
+  min-height: 50px;
+  opacity: ${props => props.opacity};
 
   :hover {
     cursor: pointer;
@@ -29,47 +29,48 @@ const BookComponentStyled = styled.div`
 `
 const Row = styled.div`
   display: flex;
-  text-align: left;
-  margin-left: ${props => (props.secondData ? '80px' : '0')};
   margin-bottom: ${props => (props.secondData ? '8px' : '0')};
+  margin-left: ${props => (props.secondData ? '80px' : '0')};
+  text-align: left;
 `
 const Flex = styled.div`
   display: flex;
 `
 const Column = styled.div`
-  flex-grow: ${props => props.flexgrow};
-  flex-basis: 0;
-  margin: 0px;
   align-self: center;
   display: flex;
+  flex-basis: 0;
+  flex-grow: ${props => props.flexgrow};
   justify-content: flex-start;
+  margin: 0px;
 `
 const CenterSpan = styled.span`
   margin: 0 8px;
 `
 const Version = styled.span`
-  margin-right: ${th('gridUnit')};
-  padding: calc(${th('gridUnit')} / 2);
   background: ${th('colorGreyLight')};
   border-radius: ${th('borderRadius')};
   font-size: ${th('fontSizeBaseSmall')};
+  margin-right: ${th('gridUnit')};
+  padding: calc(${th('gridUnit')} / 2);
 `
 const Label = styled.span`
   font-size: ${th('fontSizeBaseSmall')};
+
   span {
     font-weight: 600;
   }
 `
 
 const ColumnTitle = styled.div`
-  flex: 1 1;
   display: flex;
-  justify-content: center;
+  flex: 1 1;
   flex-direction: column;
-  text-align: left;
-  padding: 0 0.5em;
-  margin: 0px;
   font-weight: ${props => (props.type === 'part' ? 700 : 400)};
+  justify-content: center;
+  margin: 0px;
+  padding: 0 0.5em;
+  text-align: left;
 `
 // #endregion
 
@@ -168,7 +169,9 @@ const RowElement = React.forwardRef(
                 </Version>{' '}
               </Column>
               <Column flexgrow={1}>
-                <Status status={row.status} />{' '}
+                <Status
+                  status={row.status === 'error' ? 'errors' : row.status}
+                />{' '}
               </Column>
               <Column flexgrow={1}>
                 <Label>

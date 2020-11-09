@@ -123,13 +123,14 @@ const StatusView = ({ bookComponent, book }) => {
   const approved = bookComponent.reviewsResponse.filter(
     item => item.decision === 'approve',
   ).length
-
+  let bcStatus = bookComponent.status
+  if (bookComponent.status === 'error') bcStatus = 'errors'
   return (
     <Status
       approved={approved}
       hasBackground
       revise={revise}
-      status={bookComponent.status}
+      status={bcStatus}
     />
   )
 }
