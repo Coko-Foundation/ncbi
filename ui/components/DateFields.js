@@ -9,7 +9,7 @@
 import React, { useState, useEffect } from 'react'
 import styled from 'styled-components'
 import { TextField, Icon as uiIcon } from '@pubsweet/ui'
-import { th } from '@pubsweet/ui-toolkit'
+import { th, override } from '@pubsweet/ui-toolkit'
 import moment from 'moment'
 
 // #region Styled components
@@ -25,14 +25,16 @@ const SeparatourUi = styled.div`
 const TextFieldUI = styled(TextField)`
   border-width: 0px;
   height: calc(${th('gridUnit')} * 4);
+  margin-bottom: calc(${th('gridUnit')} * 2);
   max-width: 64px;
+  width: ${props => (props.width ? props.width : '100%')};
 
-  input {
+  [type='text'] {
     border-color: ${th('colorGrey')};
     border-radius: ${th('borderRadius')};
     border-style: solid;
     border-width: 1px;
-    text-align: right;
+    color: ${th('fontColor')};
   }
 `
 const Icon = styled(uiIcon)`
