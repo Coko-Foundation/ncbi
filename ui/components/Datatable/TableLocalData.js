@@ -1,9 +1,12 @@
+/* eslint-disable react/jsx-props-no-spreading */
+/* eslint-disable react/jsx-key */
 /* eslint-disable no-empty-pattern */
 /* eslint-disable react/prop-types */
 /* eslint-disable no-debugger */
 /* eslint-disable no-unused-vars */
 /* eslint-disable no-param-reassign */
 /* eslint-disable jsx-a11y/label-has-for */
+/* stylelint-disable declaration-no-important */
 import React, { useEffect, useState } from 'react'
 import merge from 'deepmerge'
 import { useLazyQuery } from '@apollo/react-hooks'
@@ -33,46 +36,49 @@ const Root = styled.div`
   flex-direction: column;
   font-family: ${th('fontInterface')};
   font-size: ${th('fontSizeBase')};
+
   .current-page {
     font-size: 1.5rem;
     vertical-align: middle;
   }
 `
 const NoData = styled.div`
-  margin: 20px;
-  text-align: center;
+  color: #939393;
   font-family: ${th('fontInterface')};
   font-size: ${th('fontSizeBase')};
+  margin: 20px;
+  text-align: center;
   text-transform: capitalize;
-  color: #939393;
 `
 
 const TableWrapper = styled.div`
   height: ${props => props.minHeight}px;
+  min-height: ${props => props.minHeight}px;
+
   .ReactVirtualized__Table {
-    margin-bottom: 20px;
     background-color: ${th('colorBackground')};
     color: ${th('colorText')};
-    font-family: ${th('fontReading')};
     display: 'flex';
+    font-family: ${th('fontReading')};
+    margin-bottom: 20px;
   }
 
   .ReactVirtualized__Table__headerColumn {
     border-bottom: 2px solid #eee;
-    margin-right: 0;
-    justify-content: left !important;
     font-family: ${th('fontInterface')};
     font-size: ${th('fontSizeBase')};
+    justify-content: left !important;
+    margin-right: 0;
   }
 
   .ReactVirtualized__Table__rowColumn {
-    justify-content: left !important;
     font-family: ${th('fontInterface')};
     font-size: ${th('fontSizeBase')};
+    justify-content: left !important;
   }
   .ReactVirtualized__Table__row :hover {
-    cursor: pointer;
     background: #f4f4f4b5;
+    cursor: pointer;
   }
 `
 
@@ -81,22 +87,25 @@ const TableContainer = styled.div`
   /* border: 1px solid #e0e0e0; */
   .ReactVirtualized__Table__headerColumn,
   .ReactVirtualized__Table__rowColumn {
-    width: 100%;
-    height: 100%;
+    align-items: center;
     display: flex;
     flex-direction: row;
-    align-items: center;
-    justify-content: center;
-    padding: 0 0.5em;
     font-family: ${th('fontInterface')};
     font-size: ${th('fontSizeBase')};
+    height: 100%;
+    justify-content: center;
     margin: 0;
+    padding: 0 0.5em;
+    width: 100%;
   }
+
   .ReactVirtualized__Table__rowColumn {
     border-left: none;
   }
+
   .ReactVirtualized__Grid__innerScrollContainer {
     height: 100% !important;
+
     .ReactVirtualized__Table__row {
       &:nth-child(1) {
         font-weight: ${props => (props.highlightFirstRow ? 'bold' : '')};
@@ -105,28 +114,34 @@ const TableContainer = styled.div`
   }
 
   .noCells {
-    position: absolute;
-    top: 0;
-    bottom: 0;
-    left: 0;
-    right: 0;
-    display: flex;
     align-items: center;
-    justify-content: center;
-    font-size: 1em;
+    bottom: 0;
     color: #bdbdbd;
+    display: flex;
+    font-size: 1em;
+    justify-content: center;
+    left: 0;
+    position: absolute;
+    right: 0;
+    top: 0;
   }
+
   .ReactVirtualized__Table__headerColumn {
     min-height: 27px !important;
   }
+
+  .ReactVirtualized__Table__Grid {
+    min-height: 50px;
+  }
+
   .ReactVirtualized__Table__row,
   .ReactVirtualized__Table__Grid {
     outline: none;
   }
 
   .ReactVirtualized__Table__row :hover {
-    cursor: pointer;
     background: #f4f4f4b5;
+    cursor: pointer;
   }
 `
 
