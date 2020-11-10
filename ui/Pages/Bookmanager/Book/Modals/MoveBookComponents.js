@@ -1,9 +1,7 @@
 /* eslint-disable array-callback-return */
-/* eslint-disable sort-keys */
 /* eslint-disable camelcase */
-/* eslint-disable no-debugger */
-/* eslint-disable prettier/prettier */
 /* eslint-disable react/prop-types */
+/* stylelint-disable property-no-vendor-prefix */
 import React, { useState } from 'react'
 import { useMutation } from '@apollo/react-hooks'
 import { getOperationName } from 'apollo-utilities'
@@ -30,8 +28,8 @@ const Root = styled.div`
   font-family: ${th('fontInterface')};
 `
 const BookComponents = styled.div`
-  font-family: ${th('fontInterface')};
   display: block;
+  font-family: ${th('fontInterface')};
   margin-left: 30px;
 `
 
@@ -39,16 +37,17 @@ const StyledModal = styled(Modal)`
   @media (max-width: '1024px') {
     width: 75%;
   }
-  width: 95%;
-  > div {
-    min-height: 800px;
-    width: 100%;
-  }
+  left: 50%;
   position: fixed;
   top: 50%;
-  left: 50%;
   -webkit-transform: translate(-50%, -50%);
   transform: translate(-50%, -50%);
+  width: 95%;
+
+  > div {
+    min-height: 70vh;
+    width: 100%;
+  }
 `
 
 export default ({
@@ -200,7 +199,7 @@ export default ({
                         {bookComponents
                           .filter(x => x.divisionId === section.id)
                           .map(item => (
-                            <BookComponents>
+                            <BookComponents key={item.title}>
                               {(item.title || '').replace(/<[^>]+>/g, '')}
                             </BookComponents>
                           ))}
