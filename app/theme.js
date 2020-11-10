@@ -84,14 +84,15 @@ const TextField = css`
 const Button = css`
   border-radius: ${th('borderRadius')};
   cursor: pointer;
-  height: ${props => (props.submit ? '40px' : '100%')};
+  height: ${props => (props.submit ? '40px' : 'auto')};
   line-height: calc(${th('gridUnit')} * 3);
   margin: 0 calc(${th('gridUnit')} / 3);
   padding: 0;
-  text-transform: none !important;
-  padding-right: ${th('gridUnit')}!important;
   padding-left: ${th('gridUnit')}!important;
+  padding-right: ${th('gridUnit')}!important;
+  text-transform: none !important;
   width: ${props => (props.fullWidth ? '100%' : 'auto')};
+
   span {
     text-transform: none !important;
   }

@@ -20,22 +20,22 @@ import {
   LockIcon,
   UnLockIcon,
   ConvertingIcon,
-} from '../components'
+} from '.'
 import ConstantsContext from '../../app/constantsContext'
 
 const Root = styled.div`
-  display: flex;
   align-items: center;
-  justify-content: center;
   background: ${props => (props.hasBackground ? '#eee' : 'transparent')};
+  display: flex;
+  justify-content: center;
   padding: 8px;
 `
 
 const VerticalSeparator = styled.div`
+  align-self: stretch;
+  border-left: 2px solid ${th('colorArchive')};
   margin-left: 4px;
   margin-right: 4px;
-  border-left: 2px solid ${th('colorArchive')};
-  align-self: stretch;
 `
 const Number = styled.div`
   margin-left: 4px;
@@ -47,6 +47,7 @@ const Number = styled.div`
  */
 const Status = ({ status, ...props }) => {
   let icon, text
+  // eslint-disable-next-line react/destructuring-assignment
   if (props.type === 'file') {
     icon = props.locked ? <LockIcon /> : <UnLockIcon />
   }
@@ -104,7 +105,7 @@ const Status = ({ status, ...props }) => {
       break
     case Errors[0]:
       icon = !icon ? <ErrorIcon /> : icon
-      text = s(Query[1])
+      text = s(Errors[1])
       break
 
     case Query[0]:
@@ -202,6 +203,7 @@ const Status = ({ status, ...props }) => {
   }
 
   return (
+    // eslint-disable-next-line react/jsx-props-no-spreading
     <Root {...props}>
       {icon}
       {text}

@@ -20,84 +20,90 @@ import { th } from '@pubsweet/ui-toolkit'
       Lock
  */
 export const LetterIcon = styled.div`
-  width: 23px;
-  height: 23px;
   background: ${props => props.background || th('colorArchive')};
   border-radius: 50%;
-  position: relative;
-  display: inline-block;
-  margin-right: 8px;
   color: ${props => props.color || 'white'};
+  display: inline-block;
+  height: 23px;
+  margin-right: 8px;
+  position: relative;
   text-align: center;
+  width: 23px;
+
   span {
     padding: 0;
   }
 `
 export const CircleIcon = styled.div`
-  width: 23px;
-  height: 23px;
-  border-radius: 50%;
-  display: inline-block;
-  margin-right: ${th('gridUnit')};
-  margin-left: ${th('gridUnit')};
-  border: calc(${th('gridUnit')} / 2) solid
-    ${props => props.background || th('colorArchive')};
   background-color: ${props =>
     props.fill ? props.background : 'rgba(0, 0, 0, 0)'};
+  border: calc(${th('gridUnit')} / 2) solid
+    ${props => props.background || th('colorArchive')};
+  border-radius: 50%;
+  display: inline-block;
+  height: 23px;
+  margin-left: ${th('gridUnit')};
+  margin-right: ${th('gridUnit')};
+  width: 23px;
+
   span {
     padding: 0;
   }
 `
 export const WarningIcon = styled.span`
-  width: 0;
-  height: 0;
+  border-bottom: 20px solid ${props => props.background || th('colorWarning')};
   border-left: 12px solid transparent;
   border-right: 12px solid transparent;
-  border-bottom: 20px solid ${props => props.background || th('colorWarning')};
-  position: relative;
   display: inline-block;
+  height: 0;
   margin-right: 8px;
+  position: relative;
+  width: 0;
+
   &::after {
-    content: '!';
-    position: absolute;
-    left: -4px;
     color: ${props => props.color || 'black'};
+    content: '!';
     font-weight: bold;
+    left: -4px;
+    position: absolute;
   }
 `
 export const QueryIcon = styled.span`
-  width: 0;
-  height: 0;
+  border-bottom: 20px solid ${props => props.background || th('colorWarning')};
   border-left: 12px solid transparent;
   border-right: 12px solid transparent;
-  border-bottom: 20px solid ${props => props.background || th('colorWarning')};
-  position: relative;
   display: inline-block;
+  height: 0;
   margin-right: 8px;
+  position: relative;
+  width: 0;
+
   &::after {
-    content: '?';
-    position: absolute;
-    right: -3px;
     color: ${props => props.color || 'black'};
+    content: '?';
     font-size: 12px;
     font-weight: bold;
+    position: absolute;
+    right: -3px;
   }
 `
 export const ErrorIcon = styled.div`
-  width: 20px;
-  height: 20px;
   background: ${props => props.background || th('colorError')};
   border-radius: 50%;
-  position: relative;
   display: inline-block;
+  height: 20px;
   margin-right: 8px;
+  position: relative;
+  width: 20px;
+
   &::after {
-    content: '! ';
-    position: absolute;
+    align-content: center;
     color: ${props => props.color || 'white'};
-    left: 6px;
-    top: -2px;
+    content: '! ';
+    display: flex;
     font-size: 19px;
+    justify-content: center;
+    margin-top: -1px;
   }
 `
 export const ApproveIcon = () => (

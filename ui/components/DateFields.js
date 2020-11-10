@@ -9,21 +9,32 @@
 import React, { useState, useEffect } from 'react'
 import styled from 'styled-components'
 import { TextField, Icon as uiIcon } from '@pubsweet/ui'
-import { th } from '@pubsweet/ui-toolkit'
+import { th, override } from '@pubsweet/ui-toolkit'
 import moment from 'moment'
 
 // #region Styled components
 const Root = styled.div`
-  display: flex;
   align-content: center;
+  display: flex;
 `
-const TextFieldUI = styled(TextField)`
-  margin-right: ${th('gridUnit')};
+const SeparatourUi = styled.div`
   margin-left: ${th('gridUnit')};
+  margin-right: ${th('gridUnit')};
+`
+
+const TextFieldUI = styled(TextField)`
+  border-width: 0px;
   height: calc(${th('gridUnit')} * 4);
-  max-width: 60px;
-  input {
-    text-align: right;
+  margin-bottom: calc(${th('gridUnit')} * 2);
+  max-width: 64px;
+  width: ${props => (props.width ? props.width : '100%')};
+
+  [type='text'] {
+    border-color: ${th('colorGrey')};
+    border-radius: ${th('borderRadius')};
+    border-style: solid;
+    border-width: 1px;
+    color: ${th('fontColor')};
   }
 `
 const Icon = styled(uiIcon)`
@@ -268,7 +279,7 @@ const DateFields = ({
           />
         ) : null}
 
-        {showDay && showMonth ? separator : ''}
+        {showDay && showMonth ? <SeparatourUi>{separator}</SeparatourUi> : ''}
         {showMonth ? (
           <TextFieldUI
             onBlur={event => onBlurMonth(event)}
@@ -277,7 +288,7 @@ const DateFields = ({
             value={month}
           />
         ) : null}
-        {showMonth && showYear ? separator : ''}
+        {showMonth && showYear ? <SeparatourUi>{separator}</SeparatourUi> : ''}
         {showYear ? (
           <TextFieldUI
             onChange={event => changeYear(event)}
@@ -285,7 +296,7 @@ const DateFields = ({
             value={year}
           />
         ) : null}
-        {showYear && showYear2 ? '-' : ''}
+        {showYear && showYear2 ? <SeparatourUi>-</SeparatourUi> : ''}
         {showYear2 ? (
           <TextFieldUI
             onChange={event => changeYear2(event)}
