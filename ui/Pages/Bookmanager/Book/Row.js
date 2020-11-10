@@ -1,79 +1,118 @@
-/* eslint-disable sort-keys */
-/* eslint-disable no-debugger */
 /* eslint-disable react/prop-types */
-/* eslint-disable no-param-reassign */
-import React, { useImperativeHandle, useRef } from 'react'
+import React, { forwardRef, useImperativeHandle, useRef } from 'react'
 import styled from 'styled-components'
 import moment from 'moment'
 import { Checkbox, Icon } from '@pubsweet/ui'
 import { cloneDeep } from 'lodash'
 import { DragSource, DropTarget } from 'react-dnd'
 import { th } from '@pubsweet/ui-toolkit'
+import * as icons from 'react-feather'
+
 import { Status } from '../../../components'
-import { BookPart } from '../Book/Modals'
+import { BookPart } from './Modals'
 
 // #region  Styles
+const Wrapper = styled.div`
+  opacity: ${props => (props.hide ? 0 : 1)};
+`
+
 const BookComponentStyled = styled.div`
   background-color: ${props => (props.checked ? th('colorGreyLight') : 'none')};
-  display: flex;
-  min-height: 50px;
   border-bottom: 1px solid ${th('colorGreyLight')};
-  opacity: ${props => props.opacity};
+  display: flex;
   flex-direction: column;
   justify-content: space-between;
   margin-left: ${props => (props.marginChildren ? props.marginChildren : '0')};
+  min-height: 50px;
+  opacity: ${props => props.opacity};
 
   :hover {
     cursor: pointer;
   }
 `
+
 const Row = styled.div`
   display: flex;
-  text-align: left;
-  margin-left: ${props => (props.secondData ? '80px' : '0')};
   margin-bottom: ${props => (props.secondData ? '8px' : '0')};
+  margin-left: ${props => (props.secondData ? '80px' : '0')};
+  text-align: left;
 `
+
 const Flex = styled.div`
   display: flex;
 `
+
 const Column = styled.div`
-  flex-grow: ${props => props.flexgrow};
-  flex-basis: 0;
-  margin: 0px;
   align-self: center;
   display: flex;
+  flex-basis: 0;
+  flex-grow: ${props => props.flexgrow};
   justify-content: flex-start;
+  margin: 0px;
 `
+
 const CenterSpan = styled.span`
   margin: 0 8px;
 `
+
 const Version = styled.span`
-  margin-right: ${th('gridUnit')};
-  padding: calc(${th('gridUnit')} / 2);
   background: ${th('colorGreyLight')};
   border-radius: ${th('borderRadius')};
   font-size: ${th('fontSizeBaseSmall')};
+  margin-right: ${th('gridUnit')};
+  padding: calc(${th('gridUnit')} / 2);
 `
+
 const Label = styled.span`
   font-size: ${th('fontSizeBaseSmall')};
+
   span {
     font-weight: 600;
   }
 `
 
 const ColumnTitle = styled.div`
-  flex: 1 1;
   display: flex;
-  justify-content: center;
+  flex: 1 1;
   flex-direction: column;
-  text-align: left;
-  padding: 0 0.5em;
-  margin: 0px;
   font-weight: ${props => (props.type === 'part' ? 700 : 400)};
+  justify-content: center;
+  margin: 0px;
+  padding: 0 0.5em;
+  text-align: left;
 `
+
+const MoveIconContainer = styled.span`
+  display: inline-flex;
+  padding: calc(${th('gridUnit')} / 2);
+
+  svg {
+    height: calc(${props => props.size} * ${th('gridUnit')});
+    stroke: ${props => props.color || props.theme.colorText};
+    width: calc(${props => props.size} * ${th('gridUnit')});
+  }
+`
+
 // #endregion
 
-const RowElement = React.forwardRef(
+const MoveIcon = forwardRef(
+  ({ children, color, size = 3, theme, ...props }, ref) => {
+    const icon = icons.Move
+
+    return (
+      <MoveIconContainer
+        color={th('colorText')}
+        ref={ref}
+        role="img"
+        size={size}
+      >
+        {icon ? icon({}) : ''}
+      </MoveIconContainer>
+    )
+  },
+)
+
+const RowElement = forwardRef(
   (
     {
       row,
@@ -89,26 +128,31 @@ const RowElement = React.forwardRef(
       props,
       isDragging,
       isOver,
-      connectDropTarget,
+      isOverCurrent,
+      connectDragPreview,
       connectDragSource,
+      connectDropTarget,
       canDrag,
     },
     ref,
   ) => {
     const elementRef = useRef(null)
-    connectDragSource(elementRef)
+    const dragHandlerRef = useRef(null)
+
+    connectDragSource(dragHandlerRef)
+    connectDragPreview(elementRef)
     connectDropTarget(elementRef)
-    const opacity = isDragging ? 0 : 1
+
     useImperativeHandle(ref, () => ({
       getNode: () => elementRef.current,
     }))
+
     return (
-      <div
+      <Wrapper
         data-type={row.componentType}
+        // hide={isDragging || isOverCurrent}
+        hide={isDragging}
         ref={elementRef}
-        style={{
-          opacity,
-        }}
       >
         <BookComponentStyled
           checked={
@@ -128,7 +172,9 @@ const RowElement = React.forwardRef(
                   {collapsed ? 'chevron-right' : 'chevron-down'}
                 </Icon>
               )}
-              {canDrag ? <Icon color={th('colorText')}> move</Icon> : null}
+
+              {canDrag && <MoveIcon ref={dragHandlerRef} />}
+
               <CenterSpan>
                 {row.componentType !== 'part' && (
                   <Checkbox
@@ -202,10 +248,11 @@ const RowElement = React.forwardRef(
           )}
         </BookComponentStyled>
         {!collapsed ? children : null}
-      </div>
+      </Wrapper>
     )
   },
 )
+
 const cardSource = {
   beginDrag(props, monitor, component) {
     return {
@@ -227,16 +274,17 @@ const cardTarget = {
   },
   hover(props, monitor, component) {
     try {
+      const item = monitor.getItem()
       const targetRow = props?.row
-      const source = monitor.getItem().row
-      const dragIndex = monitor.getItem().index
+      const source = item.row
+      const dragIndex = item.index
       const hoverIndex = props.index
 
       // Determine rectangle on screen
       // const hoverBoundingRect = component.getNode().getBoundingClientRect()
 
       // item we are draging type and its parent
-      const { sorceParentType, sourceType } = monitor.getItem()
+      const { sorceParentType, sourceType } = item
       const [targetType, targetParentType, moveCordinates] = [
         component.getNode().dataset?.type,
         component.getNode().parentNode?.dataset?.type,
@@ -320,12 +368,12 @@ const cardTarget = {
         dragIndex,
         moveIndex: hoverIndex,
       })
-      monitor.getItem().row.partId = sourceChanged.row.parentid
+      item.row.partId = sourceChanged.row.parentid
       // Note: we're mutating the monitor item here!
       // Generally it's better to avoid mutations,
       // but it's good here for the sake of performance
       // to avoid expensive index searches.
-      monitor.getItem().index = sourceChanged.index
+      item.index = sourceChanged.index
       return
     } catch (e) {
       // eslint-disable-next-line no-console
@@ -340,6 +388,7 @@ export default DropTarget('BOOK_COMPONENT', cardTarget, (connect, monitor) => ({
   isOverCurrent: monitor.isOver({ shallow: true }),
 }))(
   DragSource('BOOK_COMPONENT', cardSource, (connect, monitor) => ({
+    connectDragPreview: connect.dragPreview(),
     connectDragSource: connect.dragSource(),
     isDragging: monitor.isDragging(),
     borderTop: monitor.borderTop,
