@@ -1,3 +1,6 @@
+/* eslint-disable react/jsx-props-no-spreading */
+/* eslint-disable react/jsx-key */
+/* eslint-disable jsx-a11y/label-has-associated-control */
 /* eslint-disable no-param-reassign */
 /* eslint-disable consistent-return */
 /* eslint-disable array-callback-return */
@@ -21,7 +24,7 @@ const ToggleTeam = ({
   team,
   ...props
 }) => {
-  const teamName = team.name === 'Admin Organisation' ? 'Admin' : team.name
+  const teamName = team.name === 'Org Admin' ? 'Organization Admin' : team.name
   return (
     <Toggle
       label={teamName}
@@ -96,8 +99,7 @@ const Basic = ({
             <label htmlFor="team">Organization Roles</label>
             {values.allTeams
               .filter(
-                team =>
-                  team.role === 'adminOrganisation' || team.role === 'editor',
+                team => team.role === 'orgAdmin' || team.role === 'editor',
               )
               .map(item => (
                 <Field
@@ -159,7 +161,7 @@ const UserForm = withFormik({
         return false
       })
       .map(tm => tm.id)
-
+    console.log(assign, teams)
     return {
       allTeams: teams,
       email: values.email || '',

@@ -84,7 +84,7 @@ const Basic = ({
           <Column>
             <Field
               name="name"
-              label={s('form.label.orgName')}
+              label={`${s('form.label.orgName')} *`}
               component={TextFieldComponent}
               readonly={editMode}
             />
@@ -93,7 +93,7 @@ const Basic = ({
           <Column>
             <Field
               name="email"
-              label={s('form.label.orgEmail')}
+              label={`${s('form.label.orgEmail')} *`}
               component={TextFieldComponent}
               readonly={editMode}
             />

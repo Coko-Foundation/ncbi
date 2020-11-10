@@ -3,7 +3,10 @@
 /* eslint-disable react/prop-types */
 import React, { useState, useContext } from 'react'
 import { useMutation } from '@apollo/react-hooks'
+import { th } from '@pubsweet/ui-toolkit'
+import { ErrorText as uiErrorText, Icon } from '@pubsweet/ui'
 import { getOperationName } from 'apollo-utilities'
+import styled from 'styled-components'
 import query from '../graphql'
 
 import {
@@ -12,6 +15,18 @@ import {
   Dropdown,
 } from '../../../components'
 import ConstantsContext from '../../../../app/constantsContext'
+
+const SuccessText = styled.div`
+  align-content: center;
+  align-items: center;
+  color: ${props => props.theme.colorPrimary};
+  display: flex;
+`
+const ErrorText = styled(uiErrorText)`
+  align-content: center;
+  align-items: center;
+  display: flex;
+`
 
 export default ({
   organisationId,
@@ -29,7 +44,11 @@ export default ({
 
   const options = [
     {
-      title: 'Accept',
+      title: (
+        <SuccessText>
+          <Icon color={th('colorPrimary')}>check</Icon> Accept user
+        </SuccessText>
+      ),
       value: true,
       onClick: e => {
         setQuery('accept')
@@ -37,7 +56,11 @@ export default ({
       },
     },
     {
-      title: 'Reject',
+      title: (
+        <ErrorText>
+          <Icon color={th('colorError')}>x</Icon> Reject user
+        </ErrorText>
+      ),
       value: false,
       onClick: e => {
         setQuery('reject')

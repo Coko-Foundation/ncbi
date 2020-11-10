@@ -1,5 +1,6 @@
+/* eslint-disable import/no-cycle */
 /* eslint-disable import/prefer-default-export */
-export { default as UsersPage } from './UsersPage'
-export { default as UsersTab } from './UsersTab'
-export { default as UpdateUsersBulk } from './UpdateBulk'
+export { default as AllUsersTab } from './AllUsersTab'
+export { default as OrganizationUsersTab } from './OrganizationUsersTab'
+export { default as UpdateStatusBulk } from './UpdateStatusBulk'
 export { default as UpdateTeamsBulk } from './UpdateTeamsBulk'

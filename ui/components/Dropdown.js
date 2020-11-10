@@ -1,3 +1,4 @@
+/* eslint-disable react/jsx-props-no-spreading */
 /* eslint-disable react/prop-types */
 import React, { useState } from 'react'
 import PropTypes from 'prop-types'
@@ -20,28 +21,28 @@ const ChevronIcon = styled(Icon)`
 
 const StyledDropdown = styled.div`
   display: inline-block;
-  position: relative;
-  margin: 0;
   height: 100%;
+  margin: 0;
+  position: relative;
   /* stylelint-disable-next-line order/properties-alphabetical-order */
   ${override('ui.Dropdown.Wrapper')}
 `
 const DropdownTitle = styled(UIButton)`
-  cursor: pointer;
-  display: inline-block;
   background: ${th('colorPrimary')};
   border: ${th('borderWidth')} ${th('borderStyle')} ${th('buttonBorderColor')};
-  min-width: calc(${th('gridUnit')} * 12);
-  /* line-height: calc(${th('gridUnit')} * 3); */
-  white-space: nowrap;
-  text-decoration: none;
-  font-family: ${th('fontInterface')};
-  /* padding: ${props => (props.size === 'small' ? '2px' : '8px')}; */
   color: ${props => props.color};
+  cursor: pointer;
+  display: inline-block;
+  font-family: ${th('fontInterface')};
+  min-width: calc(${th('gridUnit')} * 12);
+  text-decoration: none;
+  text-transform: capitalize;
+  white-space: nowrap;
+
   &:hover {
     color: ${props => props.color};
   }
-  text-transform: capitalize;
+
   [disabled] {
     background-color: #f1f1f1;
   }
@@ -53,6 +54,7 @@ const DropdownMenu = styled.ul`
   background-color: ${th('colorBackground')};
   border: ${th('borderWidth')} ${th('borderStyle')} ${th('colorPrimary')};
   border-radius: ${th('borderRadius')};
+  bottom: ${props => (props.direction === 'up' ? '35px' : '-')};
   color: ${th('colorText')};
   display: ${props => (props.menuIsOpen ? 'block' : 'none')};
   font-family: ${th('fontInterface')};
@@ -62,7 +64,6 @@ const DropdownMenu = styled.ul`
   padding: 4px 0 0 0;
   position: absolute;
   top: ${props => (props.direction === 'down' ? '100%' : '')};
-  bottom: ${props => (props.direction === 'up' ? '35px' : '-')};
   width: 100%;
   z-index: 9;
 
@@ -71,7 +72,10 @@ const DropdownMenu = styled.ul`
 `
 
 const Item = styled.li`
+  align-content: center;
+  align-items: center;
   cursor: pointer;
+  display: flex;
   font-family: ${th('fontInterface')};
   font-size: ${th('fontSizeBase')};
   padding: ${th('gridUnit')} calc(${th('gridUnit')} / 2);
