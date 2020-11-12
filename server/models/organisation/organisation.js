@@ -137,6 +137,18 @@ class Organisation extends BaseModel {
           objectType: 'Organisation',
           objectId: organisation.id,
         },
+        {
+          role: 'editor',
+          name: 'Editor',
+          objectType: 'Organisation',
+          objectId: organisation.id,
+        },
+        {
+          role: 'awardee',
+          name: 'Awardee',
+          objectType: 'Organisation',
+          objectId: organisation.id,
+        },
       ]
 
       await Team.query(trx).insert(teams)
