@@ -126,14 +126,17 @@ const Preview = ({ book, values }) => {
     }
   }, [values?.fileVersions])
 
-  const isNewVersion = values?.status === 'newVersion'
-  let previewContent = (
-    <NoPreviewNote>
-      {isNewVersion
-        ? 'Upload a file to generate a preview'
-        : 'Preview will display when file converts successfully'}
-    </NoPreviewNote>
-  )
+  let previewTabText = ''
+  if (values.status === 'converting') {
+    previewTabText = 'Preview will display when file converts successfully.'
+  } else if (values?.status === 'error') {
+    previewTabText =
+      'No preview available. Resolve errors to generate the preview.'
+  } else if (values?.status === 'newVersion') {
+    previewTabText = 'Upload a file to generate a preview.'
+  }
+
+  let previewContent = <NoPreviewNote>{previewTabText}</NoPreviewNote>
   let preventActions = true
 
   if (previewLink) {
