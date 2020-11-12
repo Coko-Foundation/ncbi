@@ -4,11 +4,12 @@ import PropTypes from 'prop-types'
 import { th } from '@pubsweet/ui-toolkit'
 
 const ModalBodyStyled = styled.div`
-  padding: calc(${th('gridUnit')} * 2);
+  height: calc(100vh - 225px);
   margin-bottom: 10px;
-  min-height: ${props => (props.height ? props.height : 'none')};
   max-height: calc(100vh - 225px);
+  min-height: ${props => (props.height ? props.height : 'none')};
   overflow: auto;
+  padding: calc(${th('gridUnit')} * 2);
 `
 
 const ModalBody = ({ children, type, ...props }) => (

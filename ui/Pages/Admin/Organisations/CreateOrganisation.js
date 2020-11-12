@@ -46,46 +46,46 @@ export default ({ refetchData }) => {
       >
         {s('pages.button.newOrg')}
       </Button>
-        <Modal isOpen={modalIsOpen}>
-          <ModalHeader hideModal={() => setIsOpen(false)}>
-            {s('pages.button.newOrg')}
-          </ModalHeader>
-          <ModalBody>
-            <FormOrganisation formikFormRef={modalRef} />
-          </ModalBody>
-          <ModalFooter>
-            <Button
-              data-test-id="save-new-organisation"
-              onClick={async () => {
-                const data = await modalRef.current.triggerSave()
-                if (data) {
-                  createOrg({
-                    refetchQueries: [getOperationName(query.GET_ORGANISATIONS)],
-                    variables: { input: data },
-                  })
-                  setIsOpen(false)
-                  const notification = {
-                    message: error
-                      ? s('notifications.errorNewOrg')
-                      : s('notifications.successNewOrg'),
-                    type: error ? 'danger' : 'success',
-                  }
-                  Notification(notification)
+      <Modal isOpen={modalIsOpen}>
+        <ModalHeader hideModal={() => setIsOpen(false)}>
+          {s('pages.button.newOrg')}
+        </ModalHeader>
+        <ModalBody>
+          <FormOrganisation formikFormRef={modalRef} />
+        </ModalBody>
+        <ModalFooter>
+          <Button
+            data-test-id="save-new-organisation"
+            onClick={async () => {
+              const data = await modalRef.current.triggerSave()
+              if (data) {
+                createOrg({
+                  refetchQueries: [getOperationName(query.GET_ORGANISATIONS)],
+                  variables: { input: data },
+                })
+                setIsOpen(false)
+                const notification = {
+                  message: error
+                    ? s('notifications.errorNewOrg')
+                    : s('notifications.successNewOrg'),
+                  type: error ? 'danger' : 'success',
                 }
-              }}
-              primary
-            >
-              {s('form.save')}
-            </Button>
+                Notification(notification)
+              }
+            }}
+            primary
+          >
+            {s('form.save')}
+          </Button>
 
-            <Button
-              data-test-id="cancel-new-organisation"
-              onClick={() => setIsOpen(false)}
-            >
-              {s('form.cancel')}
-            </Button>
-          </ModalFooter>
-        </Modal>
+          <Button
+            data-test-id="cancel-new-organisation"
+            onClick={() => setIsOpen(false)}
+          >
+            {s('form.cancel')}
+          </Button>
+        </ModalFooter>
+      </Modal>
     </>
   )
 }

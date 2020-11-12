@@ -1,19 +1,10 @@
-/* eslint-disable react/jsx-props-no-spreading */
-/* eslint-disable react/jsx-key */
-/* eslint-disable no-empty-pattern */
 /* eslint-disable react/prop-types */
-/* eslint-disable no-debugger */
-/* eslint-disable no-unused-vars */
 /* eslint-disable no-param-reassign */
-/* eslint-disable jsx-a11y/label-has-for */
-/* stylelint-disable declaration-no-important */
-import React, { useEffect, useState } from 'react'
-import merge from 'deepmerge'
-import { useLazyQuery } from '@apollo/react-hooks'
+/* eslint-disable react/jsx-props-no-spreading */
+import React from 'react'
+import PropTypes from 'prop-types'
 import { th } from '@pubsweet/ui-toolkit'
 import {
-  InfiniteLoader,
-  SortDirection,
   Table as Tablet,
   AutoSizer,
   Column,
@@ -21,13 +12,10 @@ import {
 } from 'react-virtualized'
 import 'react-virtualized/styles.css'
 
-import { get, clone } from 'lodash'
-
 import styled from 'styled-components'
 
 import { calculateColumnProps } from './utils'
 import CellMeasurer from './CellMeasurer'
-import Pagination from './Pagination'
 
 // #region styled-components
 const Root = styled.div`
@@ -53,7 +41,6 @@ const NoData = styled.div`
 
 const TableWrapper = styled.div`
   height: ${props => props.minHeight}px;
-  min-height: ${props => props.minHeight}px;
 
   .ReactVirtualized__Table {
     background-color: ${th('colorBackground')};
@@ -63,8 +50,11 @@ const TableWrapper = styled.div`
     margin-bottom: 20px;
   }
 
+  .ReactVirtualized__Table__headerRow {
+    border-bottom: 2px solid ${th('colorPrimaryDark')};
+  }
+
   .ReactVirtualized__Table__headerColumn {
-    border-bottom: 2px solid #eee;
     font-family: ${th('fontInterface')};
     font-size: ${th('fontSizeBase')};
     justify-content: left !important;
@@ -76,6 +66,7 @@ const TableWrapper = styled.div`
     font-size: ${th('fontSizeBase')};
     justify-content: left !important;
   }
+
   .ReactVirtualized__Table__row :hover {
     background: #f4f4f4b5;
     cursor: pointer;
@@ -101,6 +92,8 @@ const TableContainer = styled.div`
 
   .ReactVirtualized__Table__rowColumn {
     border-left: none;
+  .ReactVirtualized__Table__headerRow {
+    text-transform: none;
   }
 
   .ReactVirtualized__Grid__innerScrollContainer {
@@ -130,12 +123,10 @@ const TableContainer = styled.div`
     min-height: 27px !important;
   }
 
-  .ReactVirtualized__Table__Grid {
-    min-height: 50px;
-  }
-
   .ReactVirtualized__Table__row,
   .ReactVirtualized__Table__Grid {
+    border-bottom: 1px solid ${th('bottomBorderColor')};
+    height: 100%;
     outline: none;
   }
 
@@ -148,11 +139,7 @@ const TableContainer = styled.div`
 // #endregion
 let columnField = ''
 const Table = ({
-  query,
   columns,
-  infinityScroll,
-  target,
-  variables: initVariables,
   selectedRows,
   setSelectedRows,
   noDataMessage,
@@ -162,6 +149,7 @@ const Table = ({
   rowHeight = 80,
   headerHeight = 80,
   rowRenderer,
+  rowStyle,
   highlightFirstRow,
 }) => {
   const deferredMeasurementCache = new CellMeasurerCache({
@@ -225,10 +213,11 @@ const Table = ({
                     : rowHeight
                 }
                 rowRenderer={rowRenderer}
+                rowStyle={rowStyle}
                 setSelectedRows={setSelectedRows}
                 width={width - 2}
               >
-                {columns.map(column => {
+                {columns.map((column, index) => {
                   const columnProps = calculateColumnProps(loadedData, column)
                   if (columnProps.dynamicHeight) {
                     columnProps.cellRenderer = CellMeasurer(
@@ -237,7 +226,7 @@ const Table = ({
                     )
                   }
 
-                  return <Column {...columnProps} />
+                  return <Column key={`column_${index + 1}`} {...columnProps} />
                 })}
               </Tablet>
             </TableContainer>
@@ -248,4 +237,29 @@ const Table = ({
   )
 }
 
+Table.propTypes = {
+  selectedRows: PropTypes.arrayOf(Object),
+  setSelectedRows: PropTypes.func,
+  noDataMessage: PropTypes.string,
+  onRowClick: PropTypes.func,
+  onColumnClick: PropTypes.func,
+  dataTable: PropTypes.arrayOf(Object),
+  rowHeight: PropTypes.string,
+  headerHeight: PropTypes.string,
+  rowStyle: PropTypes.string,
+  highlightFirstRow: PropTypes.bool,
+}
+
+Table.defaultProps = {
+  selectedRows: [],
+  setSelectedRows: null,
+  noDataMessage: '',
+  onRowClick: null,
+  onColumnClick: null,
+  dataTable: [],
+  rowHeight: 80,
+  headerHeight: 80,
+  rowStyle: '',
+  highlightFirstRow: false,
+}
 export default Table

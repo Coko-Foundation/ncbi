@@ -1,3 +1,4 @@
+/* eslint-disable react/jsx-props-no-spreading */
 /* eslint-disable no-unused-expressions */
 /* eslint-disable no-param-reassign */
 /* eslint-disable consistent-return */
@@ -24,8 +25,8 @@ import {
   Notification,
 } from '../../components'
 import { FilterButton } from '../Filters'
-import useMenu from './../../common/useMenu'
-import { ConfirmPublishing } from './BookComponent'
+import useMenu from '../../common/useMenu'
+import { ConfirmPublishing, ReadyToPublishModal } from './BookComponent'
 import {
   BookMetadata,
   BookSettings,
@@ -53,9 +54,9 @@ const SelectAll = styled.div`
   padding: 8px;
 `
 const HeaderAccorddion = styled.div`
-  position: absolute;
   display: flex;
   left: 100px;
+  position: absolute;
 `
 const PART = 'part'
 const BookManagerPage = ({
@@ -70,6 +71,8 @@ const BookManagerPage = ({
   const [selectAll, setSelectAll] = useState(false)
   const [collapsed, setCollapsed] = useState([])
   const [treeList, setTreeList] = useState()
+  const [modalIsOpen, setIsOpen] = useState(false)
+
   // #region  Tree and hande data change
   const setPageMenu = useMenu()
 
@@ -90,6 +93,17 @@ const BookManagerPage = ({
   const [readyToPublishComponents] = useMutation(
     query.BOOK_COMPONENT_READY_TO_PUBLISH,
   )
+
+  const setReadyToPublish = () => {
+    readyToPublishComponents({
+      variables: {
+        bookComponents: selectedRows.map(selected => ({
+          id: selected.id,
+          status: 'pre-published',
+        })),
+      },
+    })
+  }
   const Publish =
     selectedRows.length > 0
       ? selectedRows.every(x => x.status === 'pre-published')
@@ -97,8 +111,86 @@ const BookManagerPage = ({
 
   const readyToPublish =
     selectedRows.length > 0
-      ? selectedRows.every(x => x.status === 'preview')
+      ? selectedRows.every(
+          x => x.status === 'preview' || x.status === 'approve',
+        )
       : false
+
+  const inReview =
+    selectedRows.length > 0
+      ? selectedRows.every(x => x.status === 'in-review')
+      : false
+
+  // Data and columns for Ready to publish
+  const columns = [
+    {
+      dataKey: 'title',
+      dynamicHeight: true,
+      label: 'Title',
+    },
+    {
+      dataKey: 'approved',
+      label: 'Approved',
+    },
+    {
+      dataKey: 'revise',
+      label: 'Revise',
+    },
+    {
+      dataKey: 'pending',
+      label: 'Pending',
+    },
+  ]
+
+  const getReviewData = () => {
+    const userRoles = data?.getBook.teams.filter(
+      item => item.role === 'Previewer',
+    )
+    const users = userRoles[0].members.filter(user => user.status === 'enabled')
+    const previewers = users.map(function getUser(item) {
+      return {
+        id: item.user.id,
+        name: `${item.user.givenName} ${item.user.surname}`,
+      }
+    })
+
+    const reviewData = selectedRows.map((component, index) => {
+      const approved = component.reviewsResponse.filter(
+        item => item.decision === 'approve',
+      )
+      const revised = component.reviewsResponse.filter(
+        item => item.decision === 'requestChanges',
+      )
+      const pending = component.reviewsResponse.filter(
+        item => item.decision === null,
+      )
+
+      const approvedUsers = getUserList(approved, previewers)
+      const pendingUsers = getUserList(pending, previewers)
+      const revisedUsers = getUserList(revised, previewers)
+
+      return {
+        title: component.title,
+        approved: approvedUsers,
+        revise: revisedUsers,
+        pending: pendingUsers,
+      }
+    })
+    return reviewData
+  }
+
+  const getUserList = (users, previewers) => {
+    let userList = ''
+    for (let i = 0; i < users.length; i += 1) {
+      const name = previewers.find(x => x.id === users[i].userId).name || ''
+      if (users.length > 1 && i < users.length - 1) {
+        userList += `${name}, `
+      } else {
+        userList += `${name} `
+      }
+    }
+    return userList
+  }
 
   const setCollapsedPart = partId => {
     const indx = collapsed.findIndex(x => x === partId)
@@ -149,10 +241,10 @@ const BookManagerPage = ({
       setPageMenu({
         payload: {
           page: [
-            <BookUpload book={data && data.getBook} />,
-            <BookMetadata book={data && data.getBook} />,
-            <BookSettings book={data && data.getBook} />,
-            <BookTeams book={data && data.getBook} />,
+            <BookUpload key="book_upload" book={data && data.getBook} />,
+            <BookMetadata key="book_meta" book={data && data.getBook} />,
+            <BookSettings key="book_settings" book={data && data.getBook} />,
+            <BookTeams key="book_teams" book={data && data.getBook} />,
           ],
           pushRightAfter: 2,
         },
@@ -199,8 +291,12 @@ const BookManagerPage = ({
           //   value={search.value}
           //   width="50px!important"
           // />,
-          <BookTOC book={data?.getBook} divisions={data?.getBook.divisions} />,
-          <FilterButton />,
+          <BookTOC
+            key="nav_1"
+            book={data?.getBook}
+            divisions={data?.getBook.divisions}
+          />,
+          <FilterButton key="nav_2" />,
         ]}
         pushRightAfter={1}
       >
@@ -210,6 +306,7 @@ const BookManagerPage = ({
       <Root>
         {data.getBook.divisions.map(section => [
           <Accordion
+            key="acc_1"
             label={section.label.replace(/([a-z0-9])([A-Z])/g, '$1 $2')}
             startExpanded
           >
@@ -357,31 +454,30 @@ const BookManagerPage = ({
               }}
             />
           </Accordion>,
-          <Line />,
+          <Line key="line" />,
         ])}
       </Root>{' '}
       <ActionBar
         items={[
           <ConfirmPublishing
+            key="1-update-book-component-status"
             book={data && data.getBook}
             bookComponents={selectedRows}
             data-test-id="update-book-component-status"
             disabled={!Publish}
           />,
           <IconButton
+            key="2-update-book-component-status"
             background={th('colorPrimary')}
             data-test-id="update-book-component-status"
-            disabled={!readyToPublish}
+            disabled={!(readyToPublish || inReview)}
             icon="check"
             onClick={() => {
-              readyToPublishComponents({
-                variables: {
-                  bookComponents: selectedRows.map(selected => ({
-                    id: selected.id,
-                    status: 'pre-published',
-                  })),
-                },
-              })
+              if (inReview) {
+                setIsOpen(true)
+              } else {
+                setReadyToPublish()
+              }
             }}
             primary
             size="small"
@@ -389,6 +485,7 @@ const BookManagerPage = ({
             Ready to publish
           </IconButton>,
           <MoveBookComponents
+            key="3-update-book-component-status"
             book={data?.getBook}
             treeList={treeList}
             bookComponents={selectedRows}
@@ -399,6 +496,15 @@ const BookManagerPage = ({
         ]}
         position="fixed"
         pushRightAfter={3}
+      />
+      <ReadyToPublishModal
+        hideModal={() => setIsOpen(false)}
+        modalIsOpen={modalIsOpen}
+        setIsOpen={setIsOpen}
+        confirmAction={setReadyToPublish}
+        data={getReviewData() || []}
+        columns={columns}
+        title="Ready to publish"
       />
     </>
   )

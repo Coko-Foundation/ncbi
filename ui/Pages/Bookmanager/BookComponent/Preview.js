@@ -6,24 +6,20 @@
 import React, { useEffect, useState } from 'react'
 import { useMutation } from '@apollo/react-hooks'
 import styled from 'styled-components'
-import { Button as uiButton, IconButton as uiIconButton } from '@pubsweet/ui'
+import { Button as uiButton } from '@pubsweet/ui'
 import query from '../graphql'
-import { ActionBar } from '../../../components'
-import { ConfirmPublishing, FeedBack } from './'
+import { ActionBar, IconButton } from '../../../components'
+import { ConfirmPublishing, FeedBack, ReadyToPublishModal } from '.'
 
 const Button = styled(uiButton)`
   background: grey;
+
   &:hover {
     background: grey;
   }
+
   &:focus {
     background: grey;
-  }
-`
-const IconButton = styled(uiIconButton)`
-  svg {
-    max-width: 20px;
-    min-width: 15px;
   }
 `
 
@@ -33,6 +29,98 @@ const Preview = ({ book, values }) => {
     query.BOOK_COMPONENT_READY_TO_PUBLISH,
   )
   const [previewLink, setLink] = useState(null)
+
+  const [modalIsOpen, setIsOpen] = useState(false)
+
+  const bookReview = values.reviewsResponse
+  const userRoles = values.teams.filter(item => item.role === 'Previewer')
+  const users = userRoles[0].members.filter(user => user.status === 'enabled')
+  const previewers = users.map(function getUser(item) {
+    return {
+      id: item.user.id,
+      name: `${item.user.givenName} ${item.user.surname}`,
+    }
+  })
+  const approved = bookReview.filter(item => item.decision === 'approve')
+  const revised = bookReview.filter(item => item.decision === 'requestChanges')
+  const pending = bookReview.filter(item => item.decision === null)
+
+  const approvedUsers = approved.map(item => ({
+    name: previewers.find(x => x.id === item.userId).name || '',
+  }))
+  const revisedUsers = revised.map(item => ({
+    name: previewers.find(x => x.id === item.userId).name || '',
+  }))
+  const pendingUsers = pending.map(item => ({
+    name: previewers.find(x => x.id === item.userId).name || '',
+  }))
+  const blockingLength =
+    revisedUsers.length >= pendingUsers.length
+      ? revisedUsers.length
+      : pendingUsers.length
+
+  // Data and columns for Ready to publish
+  const columns = [
+    {
+      dataKey: 'approved',
+      label: 'Approved',
+    },
+    {
+      dataKey: 'revise',
+      label: 'Revise',
+    },
+    {
+      dataKey: 'pending',
+      label: 'Pending decision',
+    },
+  ]
+
+  const getReviewData = () => {
+    const reviewData = []
+
+    const approvedLength = approvedUsers.length
+
+    const dataLenth =
+      approvedLength >= blockingLength ? approvedLength : blockingLength
+
+    for (let i = 0; i < dataLenth; i += 1) {
+      reviewData.push({
+        approved: approvedUsers[i]?.name || '',
+        revise: revisedUsers[i]?.name || '',
+        pending: pendingUsers[i]?.name || '',
+      })
+    }
+    return reviewData
+  }
+
+  const setReadyToPublish = () => {
+    readyToPublishComponents({
+      update: (store, { data: { readyToPublishComponents } }) => {
+        const data = store.readQuery({
+          query: query.GET_BOOK_COMPONENT,
+          variables: { id: values.bookComponentVersionId },
+        })
+        const updatedData = {
+          ...data.getBookComponent,
+          ...readyToPublishComponents[0],
+        }
+        // Write our data back to the cache.
+        store.writeQuery({
+          data: { getBookComponent: updatedData },
+          query: query.GET_BOOK_COMPONENT,
+          variables: { id: values.id },
+        })
+      },
+      variables: {
+        bookComponents: [
+          {
+            id: values.id,
+            status: 'pre-published',
+          },
+        ],
+      },
+    })
+  }
 
   useEffect(() => {
     if (values?.fileVersions.length > 0) {
@@ -60,59 +148,57 @@ const Preview = ({ book, values }) => {
             bookComponents={values ? [values] : []}
             data-test-id="save-book-component-metadata"
             disabled={!(values?.status === 'pre-published')}
+            key="1"
             primary
           />,
 
-          <Button
+          <IconButton
             data-test-id="save-book-component-metadata"
             disabled={
               values?.status === 'published' || values?.status === 'converting'
             }
+            key="2"
             onClick={() => {
-              readyToPublishComponents({
-                update: (store, { data: { readyToPublishComponents } }) => {
-                  const data = store.readQuery({
-                    query: query.GET_BOOK_COMPONENT,
-                    variables: { id: values.bookComponentVersionId },
-                  })
-                  const updatedData = Object.assign(
-                    {},
-                    data.getBookComponent,
-                    readyToPublishComponents[0],
-                  )
-
-                  // Write our data back to the cache.
-                  store.writeQuery({
-                    data: { getBookComponent: updatedData },
-                    query: query.GET_BOOK_COMPONENT,
-                    variables: { id: values.id },
-                  })
-                },
-                variables: {
-                  bookComponents: [
-                    {
-                      id: values.id,
-                      status: 'pre-published',
-                    },
-                  ],
-                },
-              })
+              if (values?.status === 'in-review') {
+                if (blockingLength > 0) {
+                  setIsOpen(true)
+                } else {
+                  setReadyToPublish()
+                }
+              } else if (
+                values?.status !== 'published' ||
+                values?.status !== 'converting'
+              ) {
+                setReadyToPublish()
+              }
             }}
-            primary
+            secondary
             size="small"
           >
             Ready to publish
-          </Button>,
+          </IconButton>,
 
           <FeedBack
             book={book}
             bookComponent={values}
             data-test-id="book-component-feedback"
+            key="3"
             primary
           />,
         ]}
         position="fixed"
         pushRightAfter={2}
+      />
+
+      <ReadyToPublishModal
+        columns={columns}
+        componentTitle={values?.title}
+        confirmAction={setReadyToPublish}
+        data={getReviewData()}
+        hideModal={() => setIsOpen(false)}
+        modalIsOpen={modalIsOpen}
+        setIsOpen={setIsOpen}
+        title="Ready to publish"
       />
     </>
   )

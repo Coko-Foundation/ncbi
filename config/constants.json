@@ -47,6 +47,7 @@
     "organization": "Organization",
     "organizations": "Organizations",
     "noOrg": "No organizations available",
+    "noData": "No data available",
     "publish": "Publish",
     "version": "Version",
     "status": "Status",

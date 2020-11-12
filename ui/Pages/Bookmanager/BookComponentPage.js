@@ -125,6 +125,7 @@ const StatusView = ({ bookComponent, book }) => {
   ).length
   let bcStatus = bookComponent.status
   if (bookComponent.status === 'error') bcStatus = 'errors'
+
   return (
     <Status
       approved={approved}
@@ -148,6 +149,8 @@ const LastPublishedDate = ({ bookComponent }) => {
   )
 }
 
+
+
 const BookComponentPage = props => {
   const { bookId, bookComponentId } = props.match.params
   const { prev, next } = props
@@ -169,6 +172,7 @@ const BookComponentPage = props => {
   const { data: bookComponent } = useQuery(query.GET_BOOK_COMPONENT, {
     variables: { id: bookComponentId },
   })
+
   const bookCompId = bookComponent && bookComponent.getBookComponent.id
   const setPageMenu = useMenu()
   const bookurl = `/bookmanager/${bookId}`

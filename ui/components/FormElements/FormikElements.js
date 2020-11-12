@@ -145,8 +145,8 @@ export const SelectComponent = ({
         onChange(selected)
       }
     }}
-    placeholder={placeholder ? placeholder : 'Select...'}
     options={options}
+    placeholder={placeholder != null ? placeholder : 'Select...'}
     styles={customStyles}
     value={options.filter(option => option.value === field.value)}
   />
