@@ -7,27 +7,11 @@ import React, { useState, useEffect } from 'react'
 import { getOperationName } from 'apollo-utilities'
 import { useMutation } from '@apollo/react-hooks'
 import { Button, SelectDropdown, IconButton } from '@pubsweet/ui'
-import Modal from 'react-modal'
 import styled from 'styled-components'
 // import { th } from '@pubsweet/ui-toolkit'
-import { Modal as CreateModal, ModalFooter } from '../../../../components'
+import { Modal, ModalFooter } from '../../../../components'
 import query from '../../graphql'
 
-Modal.setAppElement('#root')
-Modal.defaultStyles.overlay.backgroundColor = 'rgba(0,0,0,0.8)'
-
-const StyledModal = styled(Modal)`
-  > div {
-    width: 100%;
-  }
-
-  position: fixed;
-  top: 50%;
-  left: 50%;
-  -webkit-transform: translate(-50%, -50%);
-  transform: translate(-50%, -50%);
-  width: 50%;
-`
 const ModalBody = styled.div`
   display: flex;
   align-items: center;
@@ -80,8 +64,7 @@ const ConfirmDeleteSupplementaryFile = ({
         }}
         size={3}
       />
-      <StyledModal isOpen={modalIsOpen}>
-        <CreateModal>
+        <Modal isOpen={modalIsOpen}>
           <ModalBody>
             {hasMultipleVersions ? (
               <>
@@ -143,8 +126,7 @@ const ConfirmDeleteSupplementaryFile = ({
               cancel
             </Button>
           </ModalFooter>
-        </CreateModal>
-      </StyledModal>
+        </Modal>
     </>
   )
 }

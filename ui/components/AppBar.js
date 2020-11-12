@@ -28,7 +28,6 @@ const Section = styled.div`
 const BackIcon = styled.div`
   display: ${props => (props.hide ? 'none' : 'flex')};
   margin-right: calc(${th('gridUnit')} * 2);
-  width: calc(${th('gridUnit')} * 3);
   color: #ffffff;
   flex-basis: 0;
   cursor: pointer;

@@ -1,3 +1,5 @@
+/* eslint-disable react/jsx-props-no-spreading */
+/* eslint-disable import/no-useless-path-segments */
 /* eslint-disable no-debugger */
 /* eslint-disable prettier/prettier */
 /* eslint-disable react/no-unescaped-entities */
@@ -8,12 +10,11 @@ import React, { useState, useContext, useEffect } from 'react'
 import { useMutation } from '@apollo/react-hooks'
 import styled from 'styled-components'
 import cloneDeep from 'lodash/cloneDeep'
-import Modal from 'react-modal'
 import { Button, Checkbox } from '@pubsweet/ui'
 import { th } from '@pubsweet/ui-toolkit'
 import Select from 'react-select'
 import {
-  Modal as CreateModal,
+  Modal,
   ModalBody,
   ModalFooter,
   ModalHeader,
@@ -22,9 +23,6 @@ import {
 import query from '../graphql'
 import ConstantsContext from '../../../../app/constantsContext'
 import { TableLocalData } from './../../../components/Datatable'
-
-Modal.setAppElement('#root')
-Modal.defaultStyles.overlay.backgroundColor = 'rgba(0,0,0,0.8)'
 
 const Root = styled.div`
   font-family: ${th('fontInterface')};
@@ -227,7 +225,7 @@ export default ({ book, bookComponents, setBookComponentStatus, ...props }) => {
           overlay: { zIndex: 1 },
         }}
       >
-        <CreateModal width="90%">
+        <Modal>
           <ModalHeader hideModal={() => setIsOpen(false)}>
             {bookComponents.length === 1 ? (
               <>
@@ -394,7 +392,7 @@ export default ({ book, bookComponents, setBookComponentStatus, ...props }) => {
               {s('form.cancel')}
             </OutlinedButton>
           </ModalFooter>
-        </CreateModal>
+        </Modal>
       </StyledModal>
     </Root>
   )

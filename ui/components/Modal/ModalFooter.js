@@ -5,12 +5,14 @@ import { th } from '@pubsweet/ui-toolkit'
 
 const ModalFooterStyled = styled.div`
   margin-top: ${th('gridUnit')};
-  min-height: 50px;
+  height: calc(${th('gridUnit')}* 5);
   display: flex;
   margin-top: auto;
-  padding: ${th('gridUnit')};
+  padding: calc(${th('gridUnit')}*2);
   display: flex;
-  align-items: center;
+  button {
+    margin-right: 12px;
+  }
 `
 
 const ModalFooter = ({ children }) => (

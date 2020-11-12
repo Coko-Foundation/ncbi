@@ -5,12 +5,11 @@
 import React, { useState, useRef } from 'react'
 import { useMutation } from '@apollo/react-hooks'
 import styled from 'styled-components'
-import Modal from 'react-modal'
 import { Button } from '@pubsweet/ui'
 import { th, darken } from '@pubsweet/ui-toolkit'
 import { omit } from 'lodash'
 import {
-  Modal as CreateModal,
+  Modal,
   ModalBody,
   ModalFooter,
   ModalHeader,
@@ -20,8 +19,6 @@ import { FormBookMetadata } from '../Form'
 
 import query from '../../graphql'
 
-Modal.setAppElement('#root')
-Modal.defaultStyles.overlay.backgroundColor = 'rgba(0,0,0,0.8)'
 const BookTitle = styled.span`
   color: ${darken('colorPrimary', 0.5)};
   font-family: ${th('fontInterface')};
@@ -29,21 +26,39 @@ const BookTitle = styled.span`
 const Root = styled.div`
   font-family: ${th('fontInterface')};
 `
-const StyledModal = styled(Modal)`
-  @media (max-width: '1024px') {
-    width: 75%;
-  }
+const NewButton = styled(Button)`
+  color: ${th('colorPrimary')};
+  border: ${th('borderWidth')} ${th('borderStyle')} ${th('colorPrimary')};
+  border-radius: ${th('borderRadius')};
 
-  width: 95%;
-  > div {
-    width: 100%;
-  }
+  background: white;
+  margin: 0;
+  padding-top: 0;
+  padding-bottom: 0;
+  height: 35px;
 
-  position: fixed;
-  top: 50%;
-  left: 50%;
-  -webkit-transform: translate(-50%, -50%);
-  transform: translate(-50%, -50%);
+  &:hover {
+    background: transparent;
+  }
+  &:focus {
+    background: transparent;
+  }
+`
+
+const OutlinedButton = styled(Button)`
+  color: ${th('colorPrimary')};
+  border: ${th('borderWidth')} ${th('borderStyle')} ${th('colorPrimary')};
+  border-radius: ${th('borderRadius')};
+
+  background: transparent;
+  margin: 0 10px;
+
+  &:hover {
+    background: transparent;
+  }
+  &:focus {
+    background: transparent;
+  }
 `
 
 export default ({ book }) => {
@@ -63,8 +78,7 @@ export default ({ book }) => {
       >
         <span>Metadata</span>
       </Button>
-      <StyledModal isOpen={modalIsOpen}>
-        <CreateModal width="90%">
+        <Modal fullSize isOpen={modalIsOpen}>
           <ModalHeader hideModal={() => setIsOpen(false)}>
             Metadata: <BookTitle>{book.title}</BookTitle>
           </ModalHeader>
@@ -141,8 +155,7 @@ export default ({ book }) => {
               Cancel
             </Button>
           </ModalFooter>
-        </CreateModal>
-      </StyledModal>
+        </Modal>
     </Root>
   )
 }

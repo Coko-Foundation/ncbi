@@ -6,14 +6,13 @@ import React, { useState, useRef } from 'react'
 import { useMutation } from '@apollo/react-hooks'
 import styled from 'styled-components'
 import { getOperationName } from 'apollo-utilities'
-import Modal from 'react-modal'
 import { Button } from '@pubsweet/ui'
 import { th } from '@pubsweet/ui-toolkit'
 import { confirmAlert } from 'react-confirm-alert' // Import
 import 'react-confirm-alert/src/react-confirm-alert.css' // Import css
 
 import {
-  Modal as CreateModal,
+  Modal,
   ModalBody,
   ModalFooter,
   ModalHeader,
@@ -23,9 +22,6 @@ import {
 import { FormBook } from './Form'
 
 import query from './graphql'
-
-Modal.setAppElement('#root')
-Modal.defaultStyles.overlay.backgroundColor = 'rgba(0,0,0,0.8)'
 
 const NewButton = styled(Dropdown)`
   background: white;
@@ -58,18 +54,6 @@ const OutlinedButton = styled(Button)`
   }
 `
 
-const StyledModal = styled(Modal)`
-  > div {
-    width: 100%;
-  }
-  width: 80%;
-  position: fixed;
-  top: 50%;
-  left: 50%;
-  -webkit-transform: translate(-50%, -50%);
-  transform: translate(-50%, -50%);
-`
-
 export default () => {
   const [modalIsOpen, setIsOpen] = useState(false)
   const modalRef = useRef(null)
@@ -99,9 +83,8 @@ export default () => {
         size="small"
       >
         New
-      </NewButton>
-      <StyledModal isOpen={modalIsOpen}>
-        <CreateModal>
+      </NewButton> 
+        <Modal isOpen={modalIsOpen}>
           <ModalHeader hideModal={() => setIsOpen(false)}>New Book</ModalHeader>
           <ModalBody>
             <FormBook formikFormRef={modalRef} />
@@ -156,8 +139,7 @@ export default () => {
               Cancel
             </OutlinedButton>
           </ModalFooter>
-        </CreateModal>
-      </StyledModal>
+        </Modal> 
     </>
   )
 }

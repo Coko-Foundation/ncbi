@@ -7,11 +7,10 @@ import { groupBy, map } from 'lodash'
 import { useMutation } from '@apollo/react-hooks'
 import { getOperationName } from 'apollo-utilities'
 import styled from 'styled-components'
-import Modal from 'react-modal'
 import { Button, IconButton } from '@pubsweet/ui'
 import { th, darken } from '@pubsweet/ui-toolkit'
 import {
-  Modal as CreateModal,
+  Modal,
   ModalBody,
   ModalFooter,
   ModalHeader,
@@ -21,25 +20,12 @@ import { FormBookTeam } from '../Form'
 
 import query from '../../graphql'
 
-Modal.setAppElement('#root')
-Modal.defaultStyles.overlay.backgroundColor = 'rgba(0,0,0,0.8)'
 const BookTitle = styled.span`
   color: ${darken('colorPrimary', 0.5)};
   font-family: ${th('fontInterface')};
 `
 const Root = styled.div`
   font-family: ${th('fontInterface')};
-`
-
-const StyledModal = styled(Modal)`
-  > div {
-    width: 100%;
-  }
-  position: fixed;
-  top: 50%;
-  left: 50%;
-  -webkit-transform: translate(-50%, -50%);
-  transform: translate(-50%, -50%);
 `
 
 export default ({ book }) => {
@@ -74,8 +60,7 @@ export default ({ book }) => {
         Team
       </Button>
 
-      <StyledModal isOpen={modalIsOpen}>
-        <CreateModal>
+        <Modal isOpen={modalIsOpen}>
           <TableWithToolbar query={query.GET_BOOK_COMPONENT} tools={[]}>
             {tableProps => (
               <>
@@ -169,8 +154,7 @@ export default ({ book }) => {
               </>
             )}
           </TableWithToolbar>
-        </CreateModal>
-      </StyledModal>
+        </Modal>
     </Root>
   )
 }

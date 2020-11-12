@@ -184,8 +184,8 @@ const DashboardPage = props => {
   ]
 
   useMenu({
-    pushRightAfter: 3,
-    page: [<CreateBook />, <OrganizationAccess />],
+    pushRightAfter: 2,
+    page: [<CreateBook />],
   })
 
   return (
