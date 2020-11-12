@@ -13,17 +13,6 @@ import ConfirmPublishing from './ConfirmPublishing'
 import FeedBack from './FeedBack'
 import ReadyToPublishModal from './ReadyToPublishModal'
 
-const Button = styled(uiButton)`
-  background: grey;
-
-  &:hover {
-    background: grey;
-  }
-
-  &:focus {
-    background: grey;
-  }
-`
 const NoPreviewNote = styled.div`
   align-content: center;
   align-items: center;
@@ -137,15 +126,18 @@ const Preview = ({ book, values }) => {
     }
   }, [values?.fileVersions])
 
+  const isNewVersion = values?.status === 'newVersion'
   let previewContent = (
     <NoPreviewNote>
-      Preview will display when file converts successfully
+      {isNewVersion
+        ? 'Upload a file to generate a preview'
+        : 'Preview will display when file converts successfully'}
     </NoPreviewNote>
   )
-  let isConverting = true
+  let preventActions = true
 
   if (previewLink) {
-    isConverting = false
+    preventActions = false
     previewContent = (
       <iframe
         frameBorder="0"
@@ -168,7 +160,7 @@ const Preview = ({ book, values }) => {
             book={book}
             bookComponents={values ? [values] : []}
             data-test-id="save-book-component-metadata"
-            disabled={isConverting || !(values?.status === 'pre-published')}
+            disabled={preventActions || !(values?.status === 'pre-published')}
             key="1"
             primary
           />,
@@ -176,7 +168,7 @@ const Preview = ({ book, values }) => {
           <IconButton
             data-test-id="save-book-component-metadata"
             disabled={
-              isConverting ||
+              preventActions ||
               values?.status === 'published' ||
               values?.status === 'converting'
             }
@@ -205,7 +197,7 @@ const Preview = ({ book, values }) => {
             book={book}
             bookComponent={values}
             data-test-id="book-component-feedback"
-            disabled={isConverting}
+            disabled={preventActions}
             key="3"
             primary
           />,
