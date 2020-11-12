@@ -5,12 +5,13 @@
 /* eslint-disable react/prop-types */
 import React, { useState, useEffect } from 'react'
 import { useQuery } from '@apollo/react-hooks'
+import styled from 'styled-components'
 import _ from 'lodash'
-import Modal from 'react-modal'
-import { Modal as CreateModal, Spinner, NextPageButton } from '../../components'
+// import Modal from 'react-modal'
+import { Modal, Spinner, NextPageButton } from '../../components'
 import {
   Root,
-  StyledModal,
+  // StyledModal,
   ModalBody,
   IconButton,
   ChatInput,
@@ -19,7 +20,22 @@ import {
   FeedBackItemsContainer,
 } from './'
 
-Modal.setAppElement('#root')
+// Modal.setAppElement('#root')
+
+ 
+
+export const StyledModal = styled(Modal)`
+  /* > div {
+    width: 100%;
+    height: 100%;
+  } */
+  border: 1px solid #eee;
+  position: fixed;
+  top: 143px;
+  right: 0 !important;
+  bottom: 0px !important;
+  min-width: 35%;
+`
 
 export default ({
   channelId,
@@ -138,64 +154,70 @@ export default ({
       >
         {modalIsOpen ? `Hide ${title}` : `Show ${title}`}
       </IconButton>
+      {/* <StyledModal
+        isOpen={modalIsOpen}
+        style={{
+          overlay: { position: 'static' },
+        }}
+      > */}
       <StyledModal
         isOpen={modalIsOpen}
         style={{
           overlay: { position: 'static' },
         }}
+        width="90%"
       >
-        <CreateModal width="90%">
-          <ModalBody>
-            {loading ? (
-              <Spinner />
-            ) : (
-              <FeedBackItemsContainer id="messages">
-                {data?.messages?.pageInfo.hasPreviousPage && (
-                  <NextPageButton
-                    automatic={false}
-                    fetchMore={() => fetchMore(fetchMoreOptions)}
-                    isFetchingMore={false}
-                  >
-                    Show previous messages
-                  </NextPageButton>
-                )}
-                {data?.messages && !data?.messages.edges.length && (
-                  <center>
-                    No discussion here yet. Start by typing a message below.
-                  </center>
-                )}
-                {finalChatArray.map(item => ChatItem(item, users))}
-                <ChatInput
-                  channelId={channelId}
-                  hideFiles={hideFiles}
-                  newComment={newComment}
-                  refetchQueries={refetchQueries}
-                  reviewStatus={reviewStatus}
-                  showChatOptions={showChatOptions}
-                  users={users}
-                />
-              </FeedBackItemsContainer>
-            )}
-            <ContainerRight>
-              <IconButton
-                background="transparent"
-                color="#0B65CB"
-                dataTestId="show-feedback"
-                icon={modalIsOpen ? 'chevron-down' : 'chevron-up'}
-                iconPosition="end"
-                onClick={e => {
-                  setIsOpen(!modalIsOpen)
-                }}
-                outline
-                primary
-                size="small"
-              >
-                {modalIsOpen ? `Hide ${title}` : `Show ${title}`}
-              </IconButton>
-            </ContainerRight>
-          </ModalBody>
-        </CreateModal>
+        <ModalBody>
+          {loading ? (
+            <Spinner />
+          ) : (
+            <FeedBackItemsContainer id="messages">
+              {data?.messages?.pageInfo.hasPreviousPage && (
+                <NextPageButton
+                  automatic={false}
+                  fetchMore={() => fetchMore(fetchMoreOptions)}
+                  isFetchingMore={false}
+                >
+                  Show previous messages
+                </NextPageButton>
+              )}
+              {data?.messages && !data?.messages.edges.length && (
+                <center>
+                  No discussion here yet. Start by typing a message below.
+                </center>
+              )}
+              {finalChatArray.map(item => ChatItem(item, users))}
+              <ChatInput
+                channelId={channelId}
+                hideFiles={hideFiles}
+                newComment={newComment}
+                refetchQueries={refetchQueries}
+                reviewStatus={reviewStatus}
+                showChatOptions={showChatOptions}
+                users={users}
+              />
+            </FeedBackItemsContainer>
+          )}
+          <ContainerRight>
+            <IconButton
+              background="transparent"
+              color="#0B65CB"
+              dataTestId="show-feedback"
+              icon={modalIsOpen ? 'chevron-down' : 'chevron-up'}
+              iconPosition="end"
+              onClick={e => {
+                setIsOpen(!modalIsOpen)
+              }}
+              outline
+              primary
+              size="small"
+            >
+              {modalIsOpen ? `Hide ${title}` : `Show ${title}`}
+            </IconButton>
+          </ContainerRight>
+        </ModalBody>
       </StyledModal>
+      {/* </StyledModal> */}
     </Root>
   )
 }

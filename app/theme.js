@@ -152,6 +152,7 @@ const edits = {
   colorText: '#212121',
   borderRadius: '2px',
   buttonBorderColor: '#ffffff',
+  bottomBorderColor: '#C4C4C4',
   colorApprove: '#578000',
   colorPrimary: '#205493',
   colorSecondary: '#5792D8',

@@ -196,7 +196,15 @@ const GET_BOOK_USERS = gql`
         fileVersions {
           ${bookComponentVersion}
         }
-    
+        reviewsResponse {
+          id
+          messageId
+          bookComponentVersionId
+          userId
+          fileVersionId
+          decision
+        }
+
         metadata {
           author {
             ${editorAuthor}

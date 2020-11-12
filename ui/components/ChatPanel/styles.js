@@ -3,9 +3,9 @@
 
 import styled from 'styled-components'
 import { IconButton as uiIconButton, Icon } from '@pubsweet/ui'
-import Modal from 'react-modal'
+// import Modal from 'react-modal'
 import { th } from '@pubsweet/ui-toolkit'
-import { Button, ModalBody as uiModalBody } from '..'
+import { Modal, Button, ModalBody as uiModalBody } from '..'
 
 export const Root = styled.div`
   font-family: ${th('fontReading')};

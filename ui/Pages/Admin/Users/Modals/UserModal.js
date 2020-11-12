@@ -6,7 +6,7 @@ import React, { useState, useRef, useContext } from 'react'
 import { useMutation } from '@apollo/react-hooks'
 import { getOperationName } from 'apollo-utilities'
 import styled from 'styled-components'
-import Modal from 'react-modal'
+// import Modal from 'react-modal'
 import { Button } from '@pubsweet/ui'
 import { th } from '@pubsweet/ui-toolkit'
 import {
@@ -22,25 +22,25 @@ import { UserForm } from '../Form'
 import query from '../../graphql'
 import ConstantsContext from '../../../../../app/constantsContext'
 
-Modal.setAppElement('#root')
-Modal.defaultStyles.overlay.backgroundColor = 'rgba(0,0,0,0.8)'
+// Modal.setAppElement('#root')
+// Modal.defaultStyles.overlay.backgroundColor = 'rgba(0,0,0,0.8)'
 
-const StyledModal = styled(Modal)`
-  > div {
-    width: 100%;
-  }
-  width: 80%;
-  position: fixed;
-  top: 50%;
-  left: 50%;
-  -webkit-transform: translate(-50%, -50%);
-  transform: translate(-50%, -50%);
-`
+// const StyledModal = styled(Modal)`
+//   > div {
+//     width: 100%;
+//   }
+//   width: 80%;
+//   position: fixed;
+//   top: 50%;
+//   left: 50%;
+//   -webkit-transform: translate(-50%, -50%);
+//   transform: translate(-50%, -50%);
+// `
 const OutlinedButton = styled(Button)`
   color: ${th('colorPrimary')};
   border: ${th('borderWidth')} ${th('borderStyle')} ${th('colorPrimary')};
   border-radius: ${th('borderRadius')};
-`
+  `
 
 const [UNVERIFIED, REJECTED, ENABLED] = ['unverified', 'rejected', 'enabled']
 
@@ -93,8 +93,8 @@ export default ({
       : null
   return (
     <>
-      <StyledModal isOpen={modalIsOpen}>
-        <CreateModal>
+      {/* <StyledModal isOpen={modalIsOpen}> */}
+        <CreateModal isOpen={modalIsOpen}>
           <ModalHeader hideModal={() => closeModal()}>
             {editMode && userForm?.status === UNVERIFIED
               ? s('form.pendingUserRequest')
@@ -208,7 +208,7 @@ export default ({
             </Button>
           </ModalFooter>
         </CreateModal>
-      </StyledModal>
+      {/* </StyledModal> */}
     </>
   )
 }
