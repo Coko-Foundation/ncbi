@@ -88,9 +88,9 @@ const UsersTab = ({ organisationId, props }) => {
     variables,
   })
 
-  const teams =
-    data && data.getOrganisation.teams.filter(team => team.role !== 'user')
-
+  const teams = data?.getOrganisation?.teams.filter(
+    team => team.role !== 'user',
+  )
   const columns = [
     {
       cellRenderer: () => ({ ...params }) => params.cellData,
@@ -216,11 +216,7 @@ const UsersTab = ({ organisationId, props }) => {
           toolBarProps={{
             organisationId,
             teams,
-            users:
-              data &&
-              data.getOrganisation &&
-              data.getOrganisation.users &&
-              data.getOrganisation.users.results,
+            users: data?.getOrganisation?.users?.results,
           }}
           tools={[UpdateStatusBulk, UpdateTeamsBulk]}
           variables={variables}
