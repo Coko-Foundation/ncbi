@@ -24,6 +24,13 @@ const Button = styled(uiButton)`
     background: grey;
   }
 `
+const NoPreviewNote = styled.div`
+  align-content: center;
+  align-items: center;
+  align-self: center;
+  display: flex;
+  justify-content: center;
+`
 
 const Preview = ({ book, values }) => {
   location.hash = 'preview'
@@ -130,9 +137,16 @@ const Preview = ({ book, values }) => {
     }
   }, [values?.fileVersions])
 
-  if (!previewLink) return null
-  return (
-    <>
+  let previewContent = (
+    <NoPreviewNote>
+      Preview will display when file converts successfully
+    </NoPreviewNote>
+  )
+  let isConverting = true
+
+  if (previewLink) {
+    isConverting = false
+    previewContent = (
       <iframe
         frameBorder="0"
         height="700"
@@ -143,13 +157,18 @@ const Preview = ({ book, values }) => {
         title="prev"
         width="100%"
       />
+    )
+  }
+  return (
+    <>
+      {previewContent}
       <ActionBar
         items={[
           <ConfirmPublishing
             book={book}
             bookComponents={values ? [values] : []}
             data-test-id="save-book-component-metadata"
-            disabled={!(values?.status === 'pre-published')}
+            disabled={isConverting || !(values?.status === 'pre-published')}
             key="1"
             primary
           />,
@@ -157,7 +176,9 @@ const Preview = ({ book, values }) => {
           <IconButton
             data-test-id="save-book-component-metadata"
             disabled={
-              values?.status === 'published' || values?.status === 'converting'
+              isConverting ||
+              values?.status === 'published' ||
+              values?.status === 'converting'
             }
             key="2"
             onClick={() => {
@@ -184,6 +205,7 @@ const Preview = ({ book, values }) => {
             book={book}
             bookComponent={values}
             data-test-id="book-component-feedback"
+            disabled={isConverting}
             key="3"
             primary
           />,

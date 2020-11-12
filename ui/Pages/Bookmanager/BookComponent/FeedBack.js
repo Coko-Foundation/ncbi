@@ -87,7 +87,13 @@ const getAllRoles = (book, bookComponent) => {
   return _.uniqBy([...bookCompRoles, ...bookEditor, ...orgAdmin], 'id')
 }
 
-export default ({ book, bookComponent, setBookComponentStatus, ...props }) => {
+export default ({
+  book,
+  bookComponent,
+  setBookComponentStatus,
+  disabled,
+  ...props
+}) => {
   if (!(book && bookComponent)) return null
 
   const CHANNEL_ID =
@@ -104,6 +110,7 @@ export default ({ book, bookComponent, setBookComponentStatus, ...props }) => {
       channelId={CHANNEL_ID}
       commentsList={query.FEEDBACK_PANEL_MESSAGES}
       commentSubscription={query.MESSAGES_SUBSCRIPTION}
+      disabled={disabled}
       newComment={query.NEW_MESSAGE}
       refetchQueries={[query.GET_BOOK_COMPONENT]}
       reviewStatus={{
