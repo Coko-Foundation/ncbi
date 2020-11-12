@@ -36,13 +36,16 @@ const FieldWithError = styled.div`
   width: 100%;
   padding: 0;
 `
+const Label = styled.label`
+  font-weight: ${props => (props.strong ? '600' : '400')};
+`
 
 export const TextFieldComponent = ({
   field,
   form: { errors, touched },
   ...props
 }) => {
-  const { className, inline, label, value, required } = props
+  const { className, inline, label, value, required, strong } = props
   const { name } = { ...field }
 
   const fieldLabel = label && `${label}${required ? ' *' : ' *'}`
@@ -61,7 +64,11 @@ export const TextFieldComponent = ({
   }
   return (
     <Wrapper className={className} inline={inline}>
-      {inline && <label htmlFor="fieldLabel">{fieldLabel}</label>}
+      {inline && (
+        <Label htmlFor="fieldLabel" strong={strong}>
+          {fieldLabel}
+        </Label>
+      )}
       <FieldWithError>
         <TextField
           label={inline ? null : fieldLabel}
@@ -122,6 +129,7 @@ export const SelectComponent = ({
   multiple,
   onChange,
   options,
+  placeholder,
 }) => (
   <Select
     className={className || 'select-test'}
@@ -137,6 +145,7 @@ export const SelectComponent = ({
         onChange(selected)
       }
     }}
+    placeholder={placeholder ? placeholder : 'Select...'}
     options={options}
     styles={customStyles}
     value={options.filter(option => option.value === field.value)}

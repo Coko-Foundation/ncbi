@@ -1,10 +1,10 @@
 import React from 'react'
 import styled from 'styled-components'
 import PropTypes from 'prop-types'
-// import { th } from '@pubsweet/ui-toolkit'
+import { th } from '@pubsweet/ui-toolkit'
 
 const ModalBodyStyled = styled.div`
-  padding: 10px;
+  padding: calc(${th('gridUnit')} * 2);
   margin-bottom: 10px;
   min-height: ${props => (props.height ? props.height : 'none')};
   max-height: calc(100vh - 225px);

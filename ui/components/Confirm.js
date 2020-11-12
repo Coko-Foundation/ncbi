@@ -2,7 +2,6 @@
 import React from 'react'
 import styled from 'styled-components'
 import PropTypes from 'prop-types'
-// import { th } from '@pubsweet/ui-toolkit'
 import { Button } from '@pubsweet/ui'
 
 import { Modal, ModalBody, ModalHeader, ModalFooter } from '../index'
@@ -16,13 +15,14 @@ const ButtonRight = styled(Button)`
 
 const Confirm = ({
   title,
+  isOpen,
   description,
   confirmAction,
   hideModal,
   confirmText,
   cancelText,
 }) => (
-  <Modal role="dialog" width="500px">
+  <Modal isOpen={isOpen} role="dialog" width="500px">
     <ModalHeader hideModal={hideModal} />
     <ModalBody>
       <Center>
@@ -55,6 +55,7 @@ Confirm.propTypes = {
   description: PropTypes.node,
   confirmAction: PropTypes.func.isRequired,
   hideModal: PropTypes.func.isRequired,
+  isOpen: PropTypes.bool,
   confirmText: PropTypes.node,
   cancelText: PropTypes.node,
 }
@@ -64,6 +65,7 @@ Confirm.defaultProps = {
   description: null,
   confirmText: 'Yes',
   cancelText: 'Cancel',
+  isOpen: false,
 }
 
 export default Confirm

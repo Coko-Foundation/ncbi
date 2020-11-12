@@ -5,26 +5,23 @@ import { Icon as UIIcon } from '@pubsweet/ui'
 import { th } from '@pubsweet/ui-toolkit'
 
 const ModalHeaderStyled = styled.div`
-  font-family: ${th('fontReading')};
+  font-family: 'Source Sans Pro';
+  font-weight: 600;
+  font-size: 12pt;
   line-height: ${th('lineHeightBase')};
   color: ${th('colorText')};
   padding: ${th('gridUnit')};
-  border-bottom: 1px solid #eee;
+  border-bottom: 1px solid rgba(104, 104, 104, 0.3);
   display: flex;
-  align-items: flex-start;
+  align-items: center;
 `
 const Title = styled.div`
   padding: ${th('gridUnit')};
-
   flex-grow: 1;
-  font-family: ${th('fontReading')};
-
-  font-size: ${th('fontSizeHeading4')};
   line-height: ${th('lineHeightBase')};
 `
 const CloseModal = styled.div`
   flex-grow: 0;
-  font-family: ${th('fontReading')};
 `
 const Icon = styled(UIIcon)`
   height: 30px;
@@ -32,17 +29,20 @@ const Icon = styled(UIIcon)`
   float: right;
   justify-content: flex-end;
   cursor: pointer;
+  > svg {
+    stroke-width: 1px;
+  }
 `
 
 const ModalHeader = ({ children, hideModal, minimize }) => (
   <ModalHeaderStyled>
     <Title> {children}</Title>
     <CloseModal>
-      <Icon color="#c1c1c1" data-test-id="close-modal" onClick={hideModal}>
+      <Icon color="#686868" data-test-id="close-modal" onClick={hideModal}>
         x-circle
       </Icon>
       {minimize && (
-        <Icon color="#c1c1c1" onClick={hideModal}>
+        <Icon color="#686868" onClick={hideModal}>
           minimize
         </Icon>
       )}

@@ -1,3 +1,5 @@
+/* eslint-disable react/jsx-props-no-spreading */
+/* eslint-disable react/jsx-key */
 /* eslint-disable import/no-unresolved */
 /* eslint-disable camelcase */
 /* eslint-disable no-param-reassign */
@@ -10,22 +12,19 @@ import TreeMenu, { ItemComponent } from 'react-simple-tree-menu'
 import 'react-simple-tree-menu/dist/main.css'
 import styled from 'styled-components'
 import { flattenDeep } from 'lodash'
-import Modal from 'react-modal'
-import { Button } from '@pubsweet/ui'
+import { Button, H3 } from '@pubsweet/ui'
 import { th, darken } from '@pubsweet/ui-toolkit'
 import moment from 'moment'
 
 import {
-  Modal as CreateModal,
+  Modal,
   ModalBody,
   ModalFooter,
   ModalHeader,
 } from '../../../../components'
 
-Modal.setAppElement('#root')
-Modal.defaultStyles.overlay.backgroundColor = 'rgba(0,0,0,0.8)'
-const BookTitle = styled.div`
-  color: ${th('colorText')};
+const BookTitle = styled(H3)`
+  color: #686868;
   font-family: ${th('fontInterface')};
   font-size: ${th('fontSizeHeading5')};
   font-weight: bold;
@@ -54,19 +53,6 @@ const Authors = styled.div`
 
 const Root = styled.div`
   font-family: ${th('fontInterface')};
-`
-
-const StyledModal = styled(Modal)`
-  > div {
-    width: 100%;
-  }
-  width: 70%;
-
-  position: fixed;
-  top: 50%;
-  left: 50%;
-  -webkit-transform: translate(-50%, -50%);
-  transform: translate(-50%, -50%);
 `
 
 const UlStyled = styled.ul`
@@ -141,8 +127,7 @@ export default ({ book, divisions }) => {
         Preview TOC
       </Button>
 
-      <StyledModal isOpen={modalIsOpen}>
-        <CreateModal>
+        <Modal isOpen={modalIsOpen}>
           <ModalHeader hideModal={() => setIsOpen(false)}>
             <BookTitle>{book && book.title}</BookTitle>
           </ModalHeader>
@@ -232,8 +217,7 @@ export default ({ book, divisions }) => {
               Download
             </Button>
           </ModalFooter>
-        </CreateModal>
-      </StyledModal>
+        </Modal>
     </Root>
   )
 }

@@ -1,64 +1,50 @@
-/* eslint-disable react/prop-types */
 import React, { useState } from 'react'
 import styled from 'styled-components'
 import { Button } from '@pubsweet/ui'
 import { th } from '@pubsweet/ui-toolkit'
-import { SelectInformation, UpdateConfirmation } from '../../components'
+import { AccessModal } from './Organization'
 
 const OutlinedButton = styled(Button)`
-  color: ${th('colorPrimary')};
+  background: transparent;
   border: ${th('borderWidth')} ${th('borderStyle')} ${th('colorWhite')};
   border-radius: ${th('borderRadius')};
-  background: transparent;
+  color: ${th('colorWhite')};
   margin: 0 10px;
   padding: 0 ${th('gridUnit')};
-  color: ${th('colorWhite')};
+
   &:hover {
     background: transparent;
   }
+
   &:focus {
     background: transparent;
   }
 `
 
-export default ({ refetchData, selectedRows = [] }) => {
+export default () => {
   const [modalIsOpen, setIsOpen] = useState(false)
 
   return (
     <>
       <OutlinedButton
         onClick={e => {
-          // setAgreementStatus(true)
-          // setIsOpen(true)
+          setIsOpen(true)
         }}
         primary
       >
-        {' '}
         Organization access
       </OutlinedButton>
 
-      {selectedRows.length ? (
-        <UpdateConfirmation
-          // confirmAction={() => {
-          //   updateOrg({
-          //     variables: {
-          //       input: selectedRows.map(id => ({
-          //         agreement,
-          //         id,
-          //       })),
-          //     },
-          //   }).then(() => {
-          //     refetchData(uuidv4())
-          //   })
-          //   setIsOpen(false)
-          // }}
-          modalIsOpen={modalIsOpen}
-          setIsOpen={setIsOpen}
-          title="Are you sure ? "
-        />
-      ) : (
-        <SelectInformation modalIsOpen={modalIsOpen} setIsOpen={setIsOpen} />
-      )}
+      <AccessModal
+        confirmAction={() => {
+          setIsOpen(false)
+        }}
+        funderNotes="Provide a grant or contract number to verify your association to this funder organization"
+        hideModal={() => setIsOpen(false)}
+        modalIsOpen={modalIsOpen}
+        setIsOpen={setIsOpen}
+        title="Organization access"
+      />
     </>
   )
 }

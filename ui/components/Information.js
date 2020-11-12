@@ -3,9 +3,9 @@ import React from 'react'
 import styled from 'styled-components'
 import PropTypes from 'prop-types'
 // import { th } from '@pubsweet/ui-toolkit'
-import { Button, Icon } from '@pubsweet/ui'
+import { Icon } from '@pubsweet/ui'
 
-import { Modal, ModalBody, ModalHeader, ModalFooter } from '../index'
+import { Button, Modal, ModalBody, ModalHeader, ModalFooter } from '../index'
 
 const Center = styled.div`
   text-align: center;
@@ -14,7 +14,7 @@ const ButtonRight = styled(Button)`
   margin-left: auto;
 `
 
-const Information = ({ title, description, hideModal, type }) => {
+const Information = ({ isOpen, title, description, hideModal, type }) => {
   let color = 'white'
 
   switch (type) {
@@ -35,7 +35,7 @@ const Information = ({ title, description, hideModal, type }) => {
   }
 
   return (
-    <Modal role="dialog" width="500px">
+    <Modal isOpen={isOpen} role="dialog" width="500px">
       <ModalHeader hideModal={hideModal} />
       <ModalBody type="small">
         <Center>
@@ -60,6 +60,7 @@ Information.propTypes = {
   title: PropTypes.node,
   description: PropTypes.node,
   hideModal: PropTypes.func.isRequired,
+  isOpen: PropTypes.bool,
   // eslint-disable-next-line react/no-typos
   type: PropTypes.string, // oneOf[('info', 'warning', 'error', 'danger')],
 }
@@ -68,6 +69,7 @@ Information.defaultProps = {
   title: 'Are you sure ?',
   description: null,
   type: 'info',
+  isOpen: false,
 }
 
 export default Information
