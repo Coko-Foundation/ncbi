@@ -819,6 +819,8 @@ const GET_BOOK_COMPONENT_ERRORS = gql`
       severity
       assignee
       message
+      bookComponentVersionId
+      bookComponentId
     }
   }
 `

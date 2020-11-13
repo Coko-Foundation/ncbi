@@ -5,6 +5,8 @@ type Error {
   severity: String
   assignee: String
   message: String
+  bookComponentVersionId: ID
+  bookComponentId: ID
 }
 
 extend type Query {
