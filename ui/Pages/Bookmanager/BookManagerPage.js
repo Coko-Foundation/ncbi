@@ -182,7 +182,7 @@ const BookManagerPage = ({
   const getUserList = (users, previewers) => {
     let userList = ''
     for (let i = 0; i < users.length; i += 1) {
-      const name = previewers.find(x => x.id === users[i].userId).name || ''
+      const name = previewers.find(x => x.id === users[i].userId)?.name || ''
       if (users.length > 1 && i < users.length - 1) {
         userList += `${name}, `
       } else {

@@ -221,6 +221,10 @@ export const SendButton = styled(Button)`
   padding: 0 3px;
   margin-right: ${th('gridUnit')};
   border-radius: ${th('borderRadius')};
+  display: flex;
+  align-content: center;
+  align-items: center;
+  justify-content: center;
 `
 export const Line = styled.div`
   height: 0px;
