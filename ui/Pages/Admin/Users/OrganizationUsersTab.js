@@ -227,7 +227,7 @@ const UsersTab = ({ organisationId, props }) => {
           query={query.GET_ORGANISATION_USERS}
           target="getOrganisation.users"
           toolBarProps={{
-            organisationId,
+            organization: data?.getOrganisation,
             teams,
             users: data?.getOrganisation?.users?.results,
           }}
