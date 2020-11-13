@@ -283,7 +283,7 @@ const Basic = ({
         <strong>{s('book.tableOfContents')}</strong>
         <Line />
         <ColumnWraper>
-          <Column>
+          <Column flexBasis="40%" grow={0}>
             <InputWrapper>
               <label htmlFor="settings.toc.group_chapters_in_parts">
                 {s('book.groupChaptersIntoParts')}
@@ -330,7 +330,7 @@ const Basic = ({
               />
             </InputWrapper>
           </Column>
-          <Column>
+          <Column grow={0}>
             <div>
               <strong>{s('book.displayChapterMetadata')}</strong>
             </div>
@@ -357,7 +357,7 @@ const Basic = ({
               />
             </InputWrapper>
           </Column>
-          <Column>
+          <Column grow={0}>
             <br />
             <InputWrapper>
               <label htmlFor="settings.toc.subtitle">
