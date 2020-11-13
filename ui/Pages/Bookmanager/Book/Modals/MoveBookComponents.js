@@ -7,12 +7,12 @@ import { useMutation } from '@apollo/react-hooks'
 import { getOperationName } from 'apollo-utilities'
 import styled from 'styled-components'
 import _ from 'lodash'
-import Modal from 'react-modal'
+// import Modal from 'react-modal'
 import { Button, Accordion } from '@pubsweet/ui'
 import { th } from '@pubsweet/ui-toolkit'
 import Select from 'react-select'
 import {
-  Modal as CreateModal,
+  Modal,
   ModalBody,
   ModalFooter,
   ModalHeader,
@@ -21,8 +21,8 @@ import {
 
 import query from '../../graphql'
 
-Modal.setAppElement('#root')
-Modal.defaultStyles.overlay.backgroundColor = 'rgba(0,0,0,0.8)'
+// Modal.setAppElement('#root')
+// Modal.defaultStyles.overlay.backgroundColor = 'rgba(0,0,0,0.8)'
 
 const Root = styled.div`
   font-family: ${th('fontInterface')};
@@ -33,22 +33,22 @@ const BookComponents = styled.div`
   margin-left: 30px;
 `
 
-const StyledModal = styled(Modal)`
-  @media (max-width: '1024px') {
-    width: 75%;
-  }
-  left: 50%;
-  position: fixed;
-  top: 50%;
-  -webkit-transform: translate(-50%, -50%);
-  transform: translate(-50%, -50%);
-  width: 95%;
+// const StyledModal = styled(Modal)`
+//   @media (max-width: '1024px') {
+//     width: 75%;
+//   }
+//   left: 50%;
+//   position: fixed;
+//   top: 50%;
+//   -webkit-transform: translate(-50%, -50%);
+//   transform: translate(-50%, -50%);
+//   width: 95%;
 
-  > div {
-    min-height: 70vh;
-    width: 100%;
-  }
-`
+//   > div {
+//     min-height: 70vh;
+//     width: 100%;
+//   }
+// `
 
 export default ({
   book,
@@ -180,93 +180,88 @@ export default ({
         Move
       </IconButton>
       <Root>
-        <StyledModal isOpen={modalIsOpen}>
-          <CreateModal width="90%">
-            <ModalHeader hideModal={() => setIsOpen(false)}>
-              Move chapters to
-            </ModalHeader>
-            <ModalBody>
-              {book.divisions.map(section => [
-                bookComponents.filter(x => x.divisionId === section.id)
-                  .length ? (
-                  <Accordion
-                    label={section.label.replace(/([a-z0-9])([A-Z])/g, '$1 $2')}
-                    startExpanded
-                  >
-                    {bookComponents.filter(x => x.divisionId === section.id)
-                      .length ? (
-                      <>
-                        {bookComponents
-                          .filter(x => x.divisionId === section.id)
-                          .map(item => (
-                            <BookComponents key={item.title}>
-                              {(item.title || '').replace(/<[^>]+>/g, '')}
-                            </BookComponents>
-                          ))}
-                      </>
-                    ) : null}
-                  </Accordion>
-                ) : null,
-              ])}
-              <br />
-              <div>Search or select section or part</div>
-              <Select
-                menuPortalTarget={document.body}
-                onChange={selected => {
-                  if (selected) {
-                    setType(selected.type)
-                    setSelectedOption(selected.value)
-                  } else {
-                    setSelectedOption(null)
-                  }
-                }}
-                options={optionsList}
-                styles={customStyles}
-                // selectedOption
-              />
-            </ModalBody>
-            <ModalFooter>
-              <Button
-                data-test-id="save-book-metadata"
-                disabled={!selectedOption}
-                isClearable
-                onClick={async () => {
-                  if (bookComponents.length) {
-                    const grouped = _.mapValues(
-                      _.groupBy(bookComponents, 'divisionId'),
-                    )
-                    _.forEach(grouped, (itm, key) => {
-                      const postObject = getPostObject(type, key, itm)
-                      updateBookComponentOrder({
-                        refetchQueries: [
-                          getOperationName(query.GET_BOOK_USERS),
-                        ],
-                        variables: postObject,
-                      })
+        <Modal isOpen={modalIsOpen}>
+          <ModalHeader hideModal={() => setIsOpen(false)}>
+            Move chapters to
+          </ModalHeader>
+          <ModalBody>
+            {book.divisions.map(section => [
+              bookComponents.filter(x => x.divisionId === section.id).length ? (
+                <Accordion
+                  label={section.label.replace(/([a-z0-9])([A-Z])/g, '$1 $2')}
+                  startExpanded
+                >
+                  {bookComponents.filter(x => x.divisionId === section.id)
+                    .length ? (
+                    <>
+                      {bookComponents
+                        .filter(x => x.divisionId === section.id)
+                        .map(item => (
+                          <BookComponents key={item.title}>
+                            {(item.title || '').replace(/<[^>]+>/g, '')}
+                          </BookComponents>
+                        ))}
+                    </>
+                  ) : null}
+                </Accordion>
+              ) : null,
+            ])}
+            <br />
+            <div>Search or select section or part</div>
+            <Select
+              menuPortalTarget={document.body}
+              onChange={selected => {
+                if (selected) {
+                  setType(selected.type)
+                  setSelectedOption(selected.value)
+                } else {
+                  setSelectedOption(null)
+                }
+              }}
+              options={optionsList}
+              styles={customStyles}
+              // selectedOption
+            />
+          </ModalBody>
+          <ModalFooter>
+            <Button
+              data-test-id="save-book-metadata"
+              disabled={!selectedOption}
+              isClearable
+              onClick={async () => {
+                if (bookComponents.length) {
+                  const grouped = _.mapValues(
+                    _.groupBy(bookComponents, 'divisionId'),
+                  )
+                  _.forEach(grouped, (itm, key) => {
+                    const postObject = getPostObject(type, key, itm)
+                    updateBookComponentOrder({
+                      refetchQueries: [getOperationName(query.GET_BOOK_USERS)],
+                      variables: postObject,
                     })
+                  })
 
-                    setSelectedRows([])
-                    setSelectAll(false)
-                    setIsOpen(false)
-                  }
-                }}
-                primary
-              >
-                Save
-              </Button>
+                  setSelectedRows([])
+                  setSelectAll(false)
+                  setIsOpen(false)
+                }
+              }}
+              primary
+            >
+              Save
+            </Button>
 
-              <Button
-                color={th('colorPrimary')}
-                data-test-id="cancel-book-metadata"
-                onClick={() => setIsOpen(false)}
-                outline
-                size="small"
-              >
-                Cancel
-              </Button>
-            </ModalFooter>
-          </CreateModal>
-        </StyledModal>
+            <Button
+              color={th('colorPrimary')}
+              data-test-id="cancel-book-metadata"
+              onClick={() => setIsOpen(false)}
+              outline
+              size="small"
+            >
+              Cancel
+            </Button>
+          </ModalFooter>
+        </Modal>
       </Root>
     </>
   )

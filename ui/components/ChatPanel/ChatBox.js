@@ -7,34 +7,37 @@ import React, { useState, useEffect } from 'react'
 import { useQuery } from '@apollo/react-hooks'
 import styled from 'styled-components'
 import _ from 'lodash'
-// import Modal from 'react-modal'
-import { Modal, Spinner, NextPageButton } from '../../components'
+import Modal from 'react-modal'
+import { ModalBody as ModalBodyUi, Spinner, NextPageButton } from '..'
 import {
   Root,
-  // StyledModal,
-  ModalBody,
   IconButton,
   ChatInput,
   ChatItem,
   ContainerRight,
   FeedBackItemsContainer,
-} from './'
-
-// Modal.setAppElement('#root')
-
- 
+} from '.'
 
 export const StyledModal = styled(Modal)`
-  /* > div {
-    width: 100%;
-    height: 100%;
-  } */
+  background: #ffffff;
   border: 1px solid #eee;
-  position: fixed;
-  top: 143px;
-  right: 0 !important;
-  bottom: 0px !important;
+  bottom: 0px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  left: none;
   min-width: 35%;
+  position: fixed;
+  right: 0;
+  top: 143px;
+`
+const ModalBody = styled(ModalBodyUi)`
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  margin-bottom: 0;
+  max-height: none;
+  padding-right: 0;
 `
 
 export default ({
@@ -88,13 +91,14 @@ export default ({
   const fetchMoreOptions = {
     updateQuery: (prev, { fetchMoreResult }) => {
       if (!fetchMoreResult) return prev
-      return Object.assign({}, prev, {
+      return {
+        ...prev,
         messages: {
           ...prev.messages,
           edges: [...fetchMoreResult.messages.edges, ...prev.messages.edges],
           pageInfo: fetchMoreResult.messages.pageInfo,
         },
-      })
+      }
     },
     variables: {
       before: firstMessage && firstMessage.id,
@@ -114,12 +118,13 @@ export default ({
         )
         if (exists) return prev
 
-        return Object.assign({}, prev, {
+        return {
+          ...prev,
           messages: {
             ...prev.messages,
             edges: [...prev.messages.edges, messageCreated],
           },
-        })
+        }
       },
       variables: { channelId: channelId },
     })
@@ -154,18 +159,19 @@ export default ({
       >
         {modalIsOpen ? `Hide ${title}` : `Show ${title}`}
       </IconButton>
-      {/* <StyledModal
-        isOpen={modalIsOpen}
-        style={{
-          overlay: { position: 'static' },
-        }}
-      > */}
+
       <StyledModal
+        fullSize
         isOpen={modalIsOpen}
         style={{
           overlay: { position: 'static' },
+          transform: 'translate: (0%, -50%)',
+          right: '0px',
+          top: '0px',
+          bottom: '0px',
+          height: 'calc(100vh-200px)',
         }}
-        width="90%"
+        width="100%"
       >
         <ModalBody>
           {loading ? (
@@ -217,7 +223,6 @@ export default ({
           </ContainerRight>
         </ModalBody>
       </StyledModal>
-      {/* </StyledModal> */}
     </Root>
   )
 }
