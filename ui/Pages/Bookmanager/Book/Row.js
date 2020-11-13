@@ -1,9 +1,3 @@
-<<<<<<< HEAD
-=======
-/* eslint-disable react/no-danger */
-/* eslint-disable sort-keys */
-/* eslint-disable no-debugger */
->>>>>>> refactor(client): refactor(client): wax content
 /* eslint-disable react/prop-types */
 import React, { forwardRef, useImperativeHandle, useRef } from 'react'
 import styled from 'styled-components'

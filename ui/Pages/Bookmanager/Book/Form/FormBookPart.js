@@ -14,11 +14,8 @@ import { ErrorText } from '@pubsweet/ui'
 import { th } from '@pubsweet/ui-toolkit'
 import { isEmpty } from 'lodash'
 import styled from 'styled-components'
-import { Wax } from 'wax-prosemirror-core'
-import configInline from '../../../../components/wax/configInline'
-import config from '../../../../components/wax/config'
-import layout from '../../../../components/wax/layout'
 import { AuthorsContainer } from './AuthorsContainer'
+import { Editor } from '../../../../components'
 
 // #region  Styled Components
 const TabContainer = styled.div`
@@ -64,9 +61,8 @@ const Basic = ({
   }))
   const MemorizedWaxTitle = useMemo(
     () => (
-      <Wax
-        config={configInline}
-        layout={layout}
+      <Editor
+        inline
         onChange={data => {
           setFieldValue('name', data)
         }}
@@ -79,9 +75,7 @@ const Basic = ({
   const MemorizedWaxContent = useMemo(
     () => (
       <>
-        <Wax
-          config={config}
-          layout={layout}
+        <Editor
           onChange={data => {
             setFieldValue('content', data)
           }}
