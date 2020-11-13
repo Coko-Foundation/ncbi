@@ -28,59 +28,33 @@ const Root = styled.div`
   font-family: ${th('fontInterface')};
 `
 const StyledSelect = styled(Select)`
-  width: 500px;
-  margin-right: 10px;
-  margin-left: 10px;
   display: inline-block;
-`
-const OutlinedButton = styled(Button)`
-  color: ${th('colorPrimary')};
-  border: ${th('borderWidth')} ${th('borderStyle')} ${th('colorPrimary')};
-  border-radius: ${th('borderRadius')};
-
-  background: transparent;
-  margin: 0 10px;
-
-  &:hover {
-    background: transparent;
-  }
-  &:focus {
-    background: transparent;
-  }
+  margin-left: 10px;
+  margin-right: 10px;
+  width: 500px;
 `
 const Part = styled.span`
   font-family: ${th('fontInterface')};
-  margin-right: 20px;
   margin-left: 20px;
+  margin-right: 20px;
 `
 const Body = styled.div`
   font-family: ${th('fontInterface')};
   margin: 20px;
 `
-const StyledModal = styled(Modal)`
-  > div {
-    width: 100%;
-  }
 
-  position: fixed;
-  top: 50%;
-  left: 50%;
-  -webkit-transform: translate(-50%, -50%);
-  transform: translate(-50%, -50%);
-  width: 90%;
-`
 const Status = styled.div`
   text-transform: capitalize;
 `
 
 const Selection = styled.div`
-  font-size: 11px;
-  position: absolute;
-  right: 20px;
-  margin-top: 20px;
-  z-index: 9;
   display: flex;
   flex-direction: column;
+  font-size: 11px;
+  margin-top: 20px;
+  position: absolute;
+  right: 20px;
+  z-index: 9;
 `
 
 const isVersionHigherOne = bookComponents => {
@@ -140,6 +114,7 @@ export default ({ book, bookComponents, setBookComponentStatus, ...props }) => {
     {
       cellRenderer: () => ({ cellData, rowData }) => (
         <span
+          // eslint-disable-next-line react/no-danger
           dangerouslySetInnerHTML={{
             __html: cellData,
           }}
@@ -219,181 +194,181 @@ export default ({ book, bookComponents, setBookComponentStatus, ...props }) => {
       >
         Publish
       </Button>
-      <StyledModal
+      <Modal
         isOpen={modalIsOpen}
         style={{
           overlay: { zIndex: 1 },
         }}
       >
-        <Modal>
-          <ModalHeader hideModal={() => setIsOpen(false)}>
+        <ModalHeader hideModal={() => setIsOpen(false)}>
+          {bookComponents.length === 1 ? (
+            <>
+              <Part>
+                <strong> {s('pages.publish')}</strong>
+              </Part>
+              <Part>
+                {s('pages.version')} {bookComponents[0]?.versionName}{' '}
+              </Part>
+              <Part> {s('pages.status')}: Ready to publish </Part>
+            </>
+          ) : (
+            <>{s('pages.publish')}</>
+          )}
+        </ModalHeader>
+        <ModalBody
+          style={{ height: bookComponents.length <= 3 ? '20vh' : '70vh' }}
+        >
+          <Body>
+            <ExplainerText
+              bookComponents={bookComponents}
+              multiplePublishedVersions={multiplePublishedVersions}
+            />
             {bookComponents.length === 1 ? (
               <>
-                <Part>
-                  <strong> {s('pages.publish')}</strong>
-                </Part>
-                <Part>
-                  {s('pages.version')} {bookComponents[0]?.versionName}{' '}
-                </Part>
-                <Part> {s('pages.status')}: Ready to publish </Part>
+                {multiplePublishedVersions &&
+                isVersionHigherOne(bookComponents) ? (
+                  <>
+                    Publish{' '}
+                    <strong>
+                      {bookComponents[0].title.replace(/<[^>]+>/g, '')}
+                    </strong>{' '}
+                    as{' '}
+                    <StyledSelect
+                      className="basic-single"
+                      classNamePrefix="select"
+                      defaultOptions
+                      defaultValue={{
+                        label: 'New Published version',
+                        value: 'new',
+                      }}
+                      isSearchable={false}
+                      menuPortalTarget={document.body}
+                      onChange={selected => {
+                        latestSelection = selected
+                        selectedOptions[0].option = options.find(
+                          opt => opt.value === selected.value,
+                        )
+                        setSelectedOptions([...selectedOptions])
+                      }}
+                      options={options}
+                    />
+                  </>
+                ) : (
+                  <>
+                    {s('confirm.publishBook')}{' '}
+                    <strong>
+                      {' '}
+                      {bookComponents[0].title.replace(/<[^>]+>/g, '')}
+                    </strong>
+                  </>
+                )}
               </>
             ) : (
-              <>{s('pages.publish')}</>
-            )}
-          </ModalHeader>
-          <ModalBody>
-            <Body>
-              <ExplainerText
-                bookComponents={bookComponents}
-                multiplePublishedVersions={multiplePublishedVersions}
-              />
-              {bookComponents.length === 1 ? (
-                <>
-                  {multiplePublishedVersions &&
-                  isVersionHigherOne(bookComponents) ? (
-                    <>
-                      Publish{' '}
-                      <strong>
-                        {bookComponents[0].title.replace(/<[^>]+>/g, '')}
-                      </strong>{' '}
-                      as{' '}
-                      <StyledSelect
-                        className="basic-single"
-                        classNamePrefix="select"
-                        defaultOptions
-                        defaultValue={{
-                          label: 'New Published version',
-                          value: 'new',
-                        }}
-                        isSearchable={false}
-                        menuPortalTarget={document.body}
-                        onChange={selected => {
-                          latestSelection = selected
-                          selectedOptions[0].option = options.find(
-                            opt => opt.value === selected.value,
-                          )
-                          setSelectedOptions([...selectedOptions])
-                        }}
-                        options={options}
-                      />
-                    </>
-                  ) : (
-                    <>
-                      {s('confirm.publishBook')}{' '}
-                      <strong>
-                        {' '}
-                        {bookComponents[0].title.replace(/<[^>]+>/g, '')}
-                      </strong>
-                    </>
-                  )}
-                </>
-              ) : (
-                <div>
-                  {multiplePublishedVersions &&
-                    isVersionHigherOne(bookComponents) && (
-                      <Selection>
-                        <Checkbox
-                          checked={applySelectionAll}
-                          label="apply selection to all"
-                          name="checkbox"
-                          onChange={event => {
-                            selectedOptions.map(selected => {
-                              selected.option = options.find(
-                                opt => opt.value === latestSelection.value,
-                              )
+              <div>
+                {multiplePublishedVersions &&
+                  isVersionHigherOne(bookComponents) && (
+                    <Selection>
+                      <Checkbox
+                        checked={applySelectionAll}
+                        label="apply selection to all"
+                        name="checkbox"
+                        onChange={event => {
+                          selectedOptions.map(selected => {
+                            selected.option = options.find(
+                              opt => opt.value === latestSelection.value,
+                            )
 
-                              return selected
-                            })
-                            setSelectedOptions([...selectedOptions])
-                            setSelection(event.target.checked)
-                          }}
-                        />
-                      </Selection>
-                    )}
-                  <TableWithToolbar
-                    selected={selectedOptions.map(sel => sel.id)}
-                  >
-                    {({ checkboxColumn, selectedRows, setSelectedRows }) => (
-                      <TableLocalData
-                        columns={[checkboxColumn].concat(columns)}
-                        dataTable={selectedOptions}
-                        headerHeight={40}
-                        key="book-component-for-publish"
-                        noDataMessage="No book components  available"
-                        rowHeight={40}
-                        selectedRows={selectedRows}
-                        setSelectedRows={setSelectedRows}
+                            return selected
+                          })
+                          setSelectedOptions([...selectedOptions])
+                          setSelection(event.target.checked)
+                        }}
                       />
-                    )}
-                  </TableWithToolbar>
-                </div>
-              )}
-            </Body>
-          </ModalBody>
-          <ModalFooter>
-            <Button
-              data-test-id="save-book-comp-publish"
-              onClick={async () => {
-                publishBookComponent({
-                  update: (store, { data: { publishBookComponents } }) => {
-                    publishBookComponents.forEach(updateBookComponent => {
-                      const { current } = updateBookComponent
-                      try {
-                        const data = cloneDeep(
-                          store.readQuery({
-                            query: query.GET_BOOK_COMPONENT,
-                            variables: {
-                              id: current.id,
-                            },
-                          }),
-                        )
-                        data.getBookComponent.fileVersions = data.getBookComponent.fileVersions.map(
-                          (file, index) => {
-                            if (index === 0) {
-                              file.publishedDate = new Date().toISOString()
-                              file.status = 'published'
-                            }
-                            return file
-                          },
-                        )
-                        // Write our data back to the cache.
-                        store.writeQuery({
-                          data,
+                    </Selection>
+                  )}
+                <TableWithToolbar selected={selectedOptions.map(sel => sel.id)}>
+                  {({ checkboxColumn, selectedRows, setSelectedRows }) => (
+                    <TableLocalData
+                      columns={[checkboxColumn].concat(columns)}
+                      dataTable={selectedOptions}
+                      headerHeight={40}
+                      key="book-component-for-publish"
+                      noDataMessage="No book components  available"
+                      rowHeight={40}
+                      selectedRows={selectedRows}
+                      setSelectedRows={setSelectedRows}
+                    />
+                  )}
+                </TableWithToolbar>
+              </div>
+            )}
+          </Body>
+        </ModalBody>
+        <ModalFooter>
+          <Button
+            data-test-id="save-book-comp-publish"
+            onClick={async () => {
+              publishBookComponent({
+                update: (store, { data: { publishBookComponents } }) => {
+                  publishBookComponents.forEach(updateBookComponent => {
+                    const { current } = updateBookComponent
+                    try {
+                      const data = cloneDeep(
+                        store.readQuery({
                           query: query.GET_BOOK_COMPONENT,
                           variables: {
                             id: current.id,
                           },
-                        })
-                      } catch (e) {}
-                    })
-                  },
-                  variables: {
-                    bookComponent: selectedOptions
-                      .filter(sel => sel.checked)
-                      .map(item => ({
-                        id: item.id,
-                        type: item.option.value,
-                      })),
-                  },
-                })
-                setIsOpen(false)
-              }}
-              primary
-              size="small"
-            >
-              {s('pages.publish')}
-            </Button>
+                        }),
+                      )
+                      data.getBookComponent.fileVersions = data.getBookComponent.fileVersions.map(
+                        (file, index) => {
+                          if (index === 0) {
+                            file.publishedDate = new Date().toISOString()
+                            file.status = 'published'
+                          }
+                          return file
+                        },
+                      )
+                      // Write our data back to the cache.
+                      store.writeQuery({
+                        data,
+                        query: query.GET_BOOK_COMPONENT,
+                        variables: {
+                          id: current.id,
+                        },
+                      })
+                    } catch (e) {}
+                  })
+                },
+                variables: {
+                  bookComponent: selectedOptions
+                    .filter(sel => sel.checked)
+                    .map(item => ({
+                      id: item.id,
+                      type: item.option.value,
+                    })),
+                },
+              })
+              setIsOpen(false)
+            }}
+            primary
+            size="small"
+          >
+            {s('pages.publish')}
+          </Button>
 
-            <OutlinedButton
-              data-test-id="cancel-book-comp-publish"
-              onClick={() => setIsOpen(false)}
-              primary
-            >
-              {s('form.cancel')}
-            </OutlinedButton>
-          </ModalFooter>
-        </Modal>
-      </StyledModal>
+          <Button
+            color={th('colorPrimary')}
+            data-test-id="cancel-book-comp-publish"
+            onClick={() => setIsOpen(false)}
+            outline
+            size="small"
+          >
+            {s('form.cancel')}
+          </Button>
+        </ModalFooter>
+      </Modal>
     </Root>
   )
 }
