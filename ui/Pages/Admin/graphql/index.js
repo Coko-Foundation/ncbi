@@ -118,6 +118,9 @@ const GET_ORGANISATION_USERS = gql`
       id
       name
       email
+      settings {
+        type
+      }
       teams {
         id
         role

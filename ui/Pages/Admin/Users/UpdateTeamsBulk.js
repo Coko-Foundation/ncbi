@@ -24,7 +24,7 @@ export default ({
   selectedRows = [],
   setSelectedRows,
   teams = [],
-  organisationId,
+  organization,
   users,
 }) => {
   const { s } = useContext(ConstantsContext)
@@ -33,11 +33,13 @@ export default ({
   const [roleName, setRoleName] = useState()
   const [updateUserTeam] = useMutation(query.UPDATE_USER_TEAMS)
   const [checkAll] = useMutation(query.CHECKALL_ORGANISATION_USER)
-
+  const organisationId = organization?.id
+  const role =
+    organization?.settings.type === 'publisher' ? 'editor' : 'awardee'
   const options = []
   // remove the first item as it is Organisation Admin
   teams
-    .filter(team => team.role === 'editor')
+    .filter(team => team.role === role)
     .forEach((item, i) => {
       options.push({
         title: item.name,
