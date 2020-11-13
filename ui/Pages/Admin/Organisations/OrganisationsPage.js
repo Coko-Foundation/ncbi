@@ -52,10 +52,12 @@ const OrganisationsPage = ({ props }) => {
     {
       cellRenderer: () => ({ cellData }) => (
         <span>
-          {cellData ? cellData[0].toUpperCase() + cellData.slice(1) : ''}
+          {cellData.type
+            ? cellData.type[0].toUpperCase() + cellData.type.slice(1)
+            : ''}
         </span>
       ),
-      dataKey: 'organizationType',
+      dataKey: 'settings',
       label: 'Type',
     },
     {

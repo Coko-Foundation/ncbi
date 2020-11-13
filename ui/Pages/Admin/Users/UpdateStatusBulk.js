@@ -29,7 +29,7 @@ const ErrorText = styled(uiErrorText)`
 `
 
 export default ({
-  organisationId,
+  organization,
   selectedRows = [],
   setSelectedRows,
   users,
@@ -41,7 +41,7 @@ export default ({
   const [verify] = useMutation(query.VERIFY_USER)
   const [reject] = useMutation(query.REJECT_USER)
   const [checkAll] = useMutation(query.CHECKALL_ORGANISATION_USER)
-
+  const organisationId = organization?.id
   const options = [
     {
       title: (

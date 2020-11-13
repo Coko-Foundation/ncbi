@@ -1,13 +1,8 @@
+/* eslint-disable no-unused-expressions */
+/* eslint-disable jsx-a11y/label-has-associated-control */
 /* eslint-disable react/jsx-props-no-spreading */
 /* eslint-disable react/jsx-key */
-/* eslint-disable jsx-a11y/label-has-associated-control */
-/* eslint-disable no-param-reassign */
-/* eslint-disable consistent-return */
-/* eslint-disable array-callback-return */
-/* eslint-disable no-debugger */
 /* eslint-disable react/prop-types */
-/* eslint-disable react/jsx-sort-props */
-/* eslint-disable no-unused-expressions */
 /* eslint-disable jsx-a11y/label-has-for */
 import React, { useImperativeHandle } from 'react'
 import { withFormik, Form, Field } from 'formik'
@@ -49,7 +44,7 @@ const ToggleTeam = ({
   )
 }
 
-const ToggleStatus = ({ field, form: { setFieldValue } }) => (
+const ToggleStatus = ({ field, form: { setFieldValue }, ...props }) => (
   <Toggle
     label="Disabled"
     labelChecked="Enabled"
@@ -57,6 +52,7 @@ const ToggleStatus = ({ field, form: { setFieldValue } }) => (
       setFieldValue(field.name, value === true ? 'enabled' : 'disabled')
     }}
     value={field.value === 'enabled'}
+    {...props}
   />
 )
 
@@ -65,9 +61,9 @@ const Basic = ({
   handleSubmit,
   formikFormRef,
   values,
-  errors,
   isValid,
   organisation,
+  readonly,
 }) => {
   useImperativeHandle(formikFormRef, () => ({
     triggerSave: () => {
@@ -78,6 +74,15 @@ const Basic = ({
       return false
     },
   }))
+  const filterRolesPublisher = team =>
+    team.role === 'orgAdmin' || team.role === 'editor'
+
+  const filterRolesFunder = team =>
+    team.role === 'orgAdmin' || team.role === 'awardee'
+  const filter =
+    organisation?.settings?.type === 'publisher'
+      ? filterRolesPublisher
+      : filterRolesFunder
 
   return (
     <div>
@@ -85,56 +90,65 @@ const Basic = ({
         <ColumnWraper>
           <Column>
             <Field
-              name="givenName"
-              label="Given Name *"
               component={TextFieldComponent}
+              label="Given Name *"
+              name="givenName"
+              readonly={readonly}
             />
 
             <Field
-              name="username"
-              label="Username *"
               component={TextFieldComponent}
+              label="Username *"
+              name="username"
+              readonly={readonly}
             />
 
             <label htmlFor="team">Organization Roles</label>
-            {values.allTeams
-              .filter(
-                team => team.role === 'orgAdmin' || team.role === 'editor',
-              )
-              .map(item => (
-                <Field
-                  team={item}
-                  name={item.role}
-                  component={ToggleTeam}
-                  disabled={values.teams.status === 'disabled'}
-                  value={
-                    values.teams.assign.find(id => id === item.id) !== undefined
-                  }
-                />
-              ))}
+            {values.allTeams.filter(filter).map(item => (
+              <Field
+                component={ToggleTeam}
+                disabled={readonly || values.teams.status === 'disabled'}
+                name={item.role}
+                team={item}
+                value={
+                  values.teams.assign.find(id => id === item.id) !== undefined
+                }
+              />
+            ))}
           </Column>
           <Column>
             <Field
-              name="surname"
+              component={TextFieldComponent}
               label="Surname *"
-              component={TextFieldComponent}
+              name="surname"
+              readonly={readonly}
             />
             <Field
-              name="email"
-              label="Email *"
               component={TextFieldComponent}
+              label="Email *"
+              name="email"
+              readonly={readonly}
             />
+            {!readonly && (
+              <>
+                <label htmlFor="teams.status">Organization Membership</label>
 
-            <label htmlFor="teams.status">Organization Membership</label>
-            <Field name="teams.status" component={ToggleStatus} />
+                <Field
+                  component={ToggleStatus}
+                  disabled={readonly}
+                  name="teams.status"
+                />
+              </>
+            )}
           </Column>
           <Column>
-            {organisation.organizationType === 'founder' ? (
+            {organisation.settings.type === 'founder' ? (
               <>
                 <Field
-                  name="verificationAwardNumber"
-                  label="Verification award number"
                   component={TextFieldComponent}
+                  label="Verification award number"
+                  name="verificationAwardNumber"
+                  readonly={readonly}
                 />
               </>
             ) : null}
@@ -161,7 +175,7 @@ const UserForm = withFormik({
         return false
       })
       .map(tm => tm.id)
-    console.log(assign, teams)
+
     return {
       allTeams: teams,
       email: values.email || '',

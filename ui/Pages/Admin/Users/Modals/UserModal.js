@@ -87,6 +87,7 @@ export default ({ editMode, rowData, setRowData, teams, organisation }) => {
           <UserForm
             formikFormRef={modalRef}
             organisation={organisation}
+            readonly={userForm?.status === UNVERIFIED}
             teams={teams}
             values={userForm}
           />

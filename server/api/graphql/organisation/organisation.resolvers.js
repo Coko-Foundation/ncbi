@@ -79,7 +79,7 @@ const getOrganisation = async (_, args, ctx) => {
   teamMembers.forEach(tm => {
     const foundUserIndex = users.findIndex(user => user.id === tm.user.id)
     const findTeam = teams.find(team => team.id === tm.teamId)
-    if (foundUserIndex) {
+    if (foundUserIndex < 0) {
       users.push({ ...tm.user, status: tm.status, teams: [findTeam] })
     } else {
       users[foundUserIndex].teams.push(findTeam)
