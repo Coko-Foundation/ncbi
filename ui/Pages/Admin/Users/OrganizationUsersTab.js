@@ -119,22 +119,35 @@ const UsersTab = ({ organisationId, props }) => {
     },
     {
       cellRenderer: () => ({ ...params }) => {
+        const isPublisher = data?.getOrganisation.settings.type === 'publisher'
         const admin =
-          (params.cellData || []).filter(
-            cell => cell.role === 'adminOrganisation',
-          ).length === 1
-            ? 'Admin '
-            : ''
-        const editor =
-          (params.cellData || []).filter(cell => cell.role === 'editor')
+          (params.cellData || []).filter(cell => cell.role === 'orgAdmin')
             .length === 1
-            ? 'Editor'
+            ? 'Admin'
             : ''
-        const separator = (params.cellData || []).length === 3 ? ', ' : ''
+        let secondRole = ''
+        if (isPublisher) {
+          secondRole =
+            (params.cellData || []).filter(cell => cell.role === 'editor')
+              .length === 1
+              ? (params.cellData || []).filter(
+                  cell => cell.role === 'editor',
+                )[0].name
+              : ''
+        } else {
+          secondRole =
+            (params.cellData || []).filter(cell => cell.role === 'awardee')
+              .length === 1
+              ? (params.cellData || []).filter(
+                  cell => cell.role === 'awardee',
+                )[0].name
+              : ''
+        }
+        const separator = admin && secondRole !== '' ? ', ' : ''
         return (
           <>
             <strong>{admin}</strong>
-            {` ${separator}${editor}`}
+            {`${separator}${secondRole}`}
           </>
         )
       },

@@ -113,10 +113,10 @@ const Basic = ({
               onChange={() => setCheckedOption('publisher')}
             />
             <Radio
-              label={s('form.label.founder')}
-              checked={checkedOption === 'founder'}
+              label={s('form.label.funder')}
+              checked={checkedOption === 'funder'}
               name="settings.type"
-              onChange={() => setCheckedOption('founder')}
+              onChange={() => setCheckedOption('funder')}
             />
           </Column>
 

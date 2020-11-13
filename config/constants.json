@@ -31,7 +31,7 @@
       "orgEmail": "Email",
       "orgName": "Name",
       "publisher": "Publisher",
-      "founder": "Founder",
+      "funder": "Funder",
       "bookProcessing": "Book processing",
       "bookCompProcessing": "Book component processing",
       "username": "Username"

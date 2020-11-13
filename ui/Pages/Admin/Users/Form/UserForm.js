@@ -44,7 +44,7 @@ const ToggleTeam = ({
   )
 }
 
-const ToggleStatus = ({ field, form: { setFieldValue } }) => (
+const ToggleStatus = ({ field, form: { setFieldValue }, ...props }) => (
   <Toggle
     label="Disabled"
     labelChecked="Enabled"
@@ -52,6 +52,7 @@ const ToggleStatus = ({ field, form: { setFieldValue } }) => (
       setFieldValue(field.name, value === true ? 'enabled' : 'disabled')
     }}
     value={field.value === 'enabled'}
+    {...props}
   />
 )
 
@@ -60,9 +61,9 @@ const Basic = ({
   handleSubmit,
   formikFormRef,
   values,
-  errors,
   isValid,
   organisation,
+  readonly,
 }) => {
   useImperativeHandle(formikFormRef, () => ({
     triggerSave: () => {
@@ -92,19 +93,21 @@ const Basic = ({
               component={TextFieldComponent}
               label="Given Name *"
               name="givenName"
+              readonly={readonly}
             />
 
             <Field
               component={TextFieldComponent}
               label="Username *"
               name="username"
+              readonly={readonly}
             />
 
             <label htmlFor="team">Organization Roles</label>
             {values.allTeams.filter(filter).map(item => (
               <Field
                 component={ToggleTeam}
-                disabled={values.teams.status === 'disabled'}
+                disabled={readonly || values.teams.status === 'disabled'}
                 name={item.role}
                 team={item}
                 value={
@@ -118,23 +121,34 @@ const Basic = ({
               component={TextFieldComponent}
               label="Surname *"
               name="surname"
+              readonly={readonly}
             />
             <Field
               component={TextFieldComponent}
               label="Email *"
               name="email"
+              readonly={readonly}
             />
+            {!readonly && (
+              <>
+                <label htmlFor="teams.status">Organization Membership</label>
 
-            <label htmlFor="teams.status">Organization Membership</label>
-            <Field component={ToggleStatus} name="teams.status" />
+                <Field
+                  component={ToggleStatus}
+                  disabled={readonly}
+                  name="teams.status"
+                />
+              </>
+            )}
           </Column>
           <Column>
-            {organisation.organizationType === 'founder' ? (
+            {organisation.settings.type === 'founder' ? (
               <>
                 <Field
                   component={TextFieldComponent}
                   label="Verification award number"
                   name="verificationAwardNumber"
+                  readonly={readonly}
                 />
               </>
             ) : null}
