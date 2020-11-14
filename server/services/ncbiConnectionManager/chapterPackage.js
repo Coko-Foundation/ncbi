@@ -3,15 +3,15 @@
 /* eslint-disable no-await-in-loop */
 /* eslint-disable no-restricted-syntax */
 /* eslint-disable no-return-await */
-const NcbiService = require('./ncbiService')
-const StreamService = require('../stream/streamService')
-const FtpAdapter = require('./ftpAdapter')
 const config = require('config')
 const moment = require('moment')
 const Zip = require('adm-zip')
 // const fs = require('fs')
 const crypto = require('crypto')
 const { NcbiNotificationMessage } = require('@pubsweet/models')
+const FtpAdapter = require('./ftpAdapter')
+const StreamService = require('../stream/streamService')
+const NcbiService = require('./ncbiService')
 
 const USER_EMAIL = 'jkopanas@gmail.com'
 const FTP_WORD_INPUT_PATH = '/ingest/chapter'

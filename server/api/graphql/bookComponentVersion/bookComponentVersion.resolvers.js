@@ -5,19 +5,16 @@
 // const pubsweetServer = require('pubsweet-server')
 
 const { BookComponentVersion } = require('@pubsweet/models')
-const { BookComponentService } = require('../../../services')
 const PreviewCreate = require('../../../services/bookComponent/previewCreate')
+const { BookComponent } = require('../bookComponent/bookComponent.resolvers')
 
 const reconvertBookComponent = async (_, { id }, ctx) => {
-  const bookComponentService = await BookComponentService.getBookComponent({
-    id,
-  })
+  const bookComponent = await BookComponent.query().findOne({ id })
 
-  const previewCreate = new PreviewCreate(bookComponentService)
+  const previewCreate = new PreviewCreate(bookComponent)
   await previewCreate.start()
 
-  // need to sent the updated version of the bookComponent so it can take advanced of the changed status
-  return bookComponentService.model
+  return bookComponent
 }
 
 module.exports = {

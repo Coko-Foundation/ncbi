@@ -18,6 +18,7 @@ const ParseMessage = require('./review/parseMessage')
 const ReviewService = require('./review/review')
 const BookComponentStatus = require('./bookComponent/bookComponentStatus')
 const FileVersionStatus = require('./bookComponent/fileVersionStatus')
+const Chapter = require('./ChapterService/chapter')
 
 module.exports = {
   BookComponentService,
@@ -26,6 +27,7 @@ module.exports = {
   BookComponentOrder,
   BookPart,
   BookService,
+  Chapter,
   DivisionService,
   FileService,
   FileVersionStatus,

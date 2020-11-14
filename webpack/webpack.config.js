@@ -35,6 +35,8 @@ module.exports = webpackEnv => {
           ws: true,
         },
         '/uploads': `http://${serverHost}:${serverPort}`,
+        '/downloadFileVersion': `http://${serverHost}:${serverPort}`,
+        '/downloadTocXml': `http://${serverHost}:${serverPort}`,
       },
       publicPath: '/',
     },

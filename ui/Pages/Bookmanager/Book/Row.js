@@ -112,7 +112,32 @@ const MoveIcon = forwardRef(
   },
 )
 
-const RowElement = forwardRef(
+const publishedDate = row => {
+  const latestBookComponent =
+    row.publishedVersions[
+      row.publishedVersions.findIndex(r => r.versionName === row.versionName) -
+        1
+    ] || {}
+
+  let latestPublishedDate = '-'
+  if (latestBookComponent.publishedDate) {
+    latestPublishedDate = `${moment
+      .utc(latestBookComponent.publishedDate)
+      .utcOffset(moment().utcOffset())
+      .format('L LT')} (V${latestBookComponent.versionName}.${
+      latestBookComponent.fileVersions.length
+    })`
+  }
+
+  return row.publishedDate
+    ? moment
+        .utc(row.publishedDate)
+        .utcOffset(moment().utcOffset())
+        .format('L LT')
+    : latestPublishedDate
+}
+
+const RowElement = React.forwardRef(
   (
     {
       row,
@@ -231,12 +256,7 @@ const RowElement = forwardRef(
                 <CenterSpan>
                   <Label>
                     <span>Last Published:</span>
-                    {row.publishedDate
-                      ? moment
-                          .utc(row.publishedDate)
-                          .utcOffset(moment().utcOffset())
-                          .format('L LT')
-                      : '-'}
+                    {publishedDate(row)}
                   </Label>
                 </CenterSpan>
               </Column>

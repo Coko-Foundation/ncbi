@@ -2,15 +2,15 @@
 /* eslint-disable no-await-in-loop */
 /* eslint-disable no-restricted-syntax */
 /* eslint-disable no-return-await */
-const NcbiService = require('./ncbiService')
-const StreamService = require('../stream/streamService')
-const FtpAdapter = require('./ftpAdapter')
 const config = require('config')
 const moment = require('moment')
 const Zip = require('adm-zip')
 const crypto = require('crypto')
 
 const { NcbiNotificationMessage } = require('@pubsweet/models')
+const FtpAdapter = require('./ftpAdapter')
+const StreamService = require('../stream/streamService')
+const NcbiService = require('./ncbiService')
 
 const TIMEOUT = 720
 const USER = 'coko'

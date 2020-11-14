@@ -16,11 +16,11 @@ class DivisionService {
   }
 
   async addBookComponents(bookComponent) {
-    bookComponent.forEach((bc) => {
+    bookComponent.forEach(bc => {
       if (bc.componentType === 'part') {
-        this.baseModel.bookComponents.unshift([bc.model.id])
+        this.baseModel.bookComponents.unshift([bc.id])
       } else {
-        this.baseModel.bookComponents.push(bc.model.id)
+        this.baseModel.bookComponents.push(bc.id)
       }
     })
 
