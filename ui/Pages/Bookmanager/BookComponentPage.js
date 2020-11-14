@@ -10,12 +10,9 @@ import { useQuery, useMutation } from '@apollo/react-hooks'
 import { Icon, Link, Button } from '@pubsweet/ui'
 import { th } from '@pubsweet/ui-toolkit'
 import { DragAndDrop, Pagination, Status } from '../../components'
-
 import query from './graphql'
 import useMenu from '../../common/useMenu'
-
 import { BookMetadata, BookSettings, BookTeams } from './Book/Modals'
-
 import { BookComponentTabs } from './BookComponent'
 
 const Root = styled.div`
@@ -24,27 +21,45 @@ const Root = styled.div`
   height: 100%;
 `
 
-const PageMenu = styled.a`
+const PageMenu = styled.div`
   align-items: center;
   background: #eeeeee;
   display: flex;
   font-family: ${th('fontInterface')};
   font-size: ${th('fontSizeBase')};
-  height: 25px;
+  height: 50px;
+  justify-content: space-between;
   margin-top: -5px;
   max-width: 100%;
   padding: 2px 8px;
 `
 const Part = styled.div`
-  align-items: center;
+  display: flex;
+  flex-direction: column;
+  flex-grow: ${props => (props.grow ? 1 : 0)};
+  justify-content: ${props => (props.grow ? 'center' : '')};
+  margin-left: ${props =>
+    props.margin ? `${props.margin}px` : th('gridUnit')};
+  margin-right: ${props =>
+    props.margin ? `${props.margin}px` : th('gridUnit')};
+  overflow: ${props => (props.grow ? 'hidden' : 'visible')};
   text-align: ${props => props.align};
-  width: 33%;
+  text-overflow: ellipsis;
+  white-space: ${props => (props.grow ? 'nowrap' : '')};
 `
+
 const Center = styled.div`
   align-items: center;
   cursor: pointer;
   display: flex;
   height: 100%;
+`
+const LinkNav = styled(Link)`
+  align-items: center;
+  color: ${th('colorText')};
+  cursor: pointer;
+  display: flex;
+  text-decoration: none;
 `
 
 const Right = styled.div`
@@ -60,26 +75,7 @@ const RightComponent = styled.div`
   justify-content: flex-end;
   position: absolute;
   right: 50px;
-  top: 60px;
-`
-
-const OutlinedButton = styled(Button)`
-  background: white;
-  border: ${th('borderWidth')} ${th('borderStyle')} ${th('colorPrimary')};
-  border-radius: ${th('borderRadius')};
-  color: ${th('colorPrimary')};
-  height: 35px;
-  margin: 0;
-  padding-bottom: 0;
-  padding-top: 0;
-
-  &:hover {
-    background: transparent;
-  }
-
-  &:focus {
-    background: transparent;
-  }
+  top: 83px;
 `
 
 const Separator = styled.div`
@@ -149,11 +145,8 @@ const LastPublishedDate = ({ bookComponent }) => {
   )
 }
 
-
-
 const BookComponentPage = props => {
   const { bookId, bookComponentId } = props.match.params
-  const { prev, next } = props
 
   const { data } = useQuery(query.GET_BOOK_USERS, {
     variables: {
@@ -168,12 +161,10 @@ const BookComponentPage = props => {
   const [newBookCompVersion] = useMutation(query.NEW_BOOK_COMPONENT_VERSION)
 
   let bookObject = (data && data.getBook) || {}
-
   const { data: bookComponent } = useQuery(query.GET_BOOK_COMPONENT, {
     variables: { id: bookComponentId },
   })
-
-  const bookCompId = bookComponent && bookComponent.getBookComponent.id
+  const bookCompId = bookComponent?.getBookComponent.id
   const setPageMenu = useMenu()
   const bookurl = `/bookmanager/${bookId}`
 
@@ -212,7 +203,6 @@ const BookComponentPage = props => {
 
   const bookComponentVersions =
     bookComponent?.getBookComponent.publishedVersions.length || 1
-
   const activeBookComponentVersion =
     bookComponent?.getBookComponent.publishedVersions.findIndex(
       x => x.bookComponentVersionId === bookComponentId,
@@ -228,35 +218,92 @@ const BookComponentPage = props => {
       `/bookmanager/${bookId}/${bookComponentVersionId}/${location.hash}`,
     )
   }
+  let [prevComp, nextComp] = [null, null]
+  if (bookObject.bookComponents) {
+    const divisionId = bookObject?.bookComponents?.find(
+      x => x.bookComponentVersionId === bookComponentId,
+    ).divisionId
+
+    const divisionBookComponents = bookObject.divisions.find(
+      x => x.id === divisionId,
+    ).bookComponents
+    const parts = bookObject.parts.map(x => x.id)
+
+    const currentOrderedList = divisionBookComponents.filter(
+      el => !parts.includes(el),
+    )
+
+    const curBvId = bookObject.bookComponents.find(
+      x => x.bookComponentVersionId === bookComponentId,
+    )?.id
+    const currentIndex = currentOrderedList?.findIndex(x => x === curBvId)
+    const previousIndex = currentIndex - 1
+    const nextIndex = currentIndex + 1
+    if (previousIndex >= 0) {
+      const previousId = currentOrderedList[previousIndex]
+      prevComp = bookObject.bookComponents.find(x => x.id === previousId)
+        ?.bookComponentVersionId
+    }
+    if (nextIndex < currentOrderedList.length) {
+      const nextId = currentOrderedList[nextIndex]
+      nextComp = bookObject.bookComponents.find(x => x.id === nextId)
+        ?.bookComponentVersionId
+    }
+  }
 
   return (
     <>
-      {/* todo: will refactor this when we make it with next and previus book component */}
       <PageMenu>
         <Part align="left">
-          {prev ? (
-            <Center onClick={prev}>
-              <Icon>chevron-left</Icon>
-              <span>Previous</span>
+          {prevComp ? (
+            <Center>
+              <LinkNav
+                data-test-id="previous-book-component"
+                to={`/bookmanager/${bookId}/${prevComp}${location.hash}`}
+              >
+                <Icon>chevron-left</Icon>
+                <span>Previous</span>
+              </LinkNav>
             </Center>
           ) : (
             ''
           )}
         </Part>
-        <Part align="center">
-          <strong>
+
+        <Part
+          align="center"
+          grow={1}
+          margin={20}
+          title={
+            bookComponent &&
+            (bookComponent.getBookComponent.title || '').replace(/<[^>]+>/g, '')
+          }
+        >
+          <div>
             {bookComponent &&
               (bookComponent.getBookComponent.title || '').replace(
                 /<[^>]+>/g,
                 '',
               )}
-          </strong>
+          </div>
+          <div>
+            {console.log(bookComponent?.getBookComponent)}
+            {bookComponent?.getBookComponent?.fileVersions.length
+              ? `File name: ${bookComponent?.getBookComponent?.fileVersions[0].sourceFile?.name}`
+              : ''}
+          </div>
         </Part>
+
         <Part align="right">
-          {next ? (
-            <Right onClick={next}>
-              <span>Next: </span>
-              <Icon>chevron-right</Icon>
+          {nextComp ? (
+            <Right>
+              <LinkNav
+                data-test-id="next-book-component"
+                to={`/bookmanager/${bookId}/${nextComp}${location.hash}`}
+              >
+                <span>Next </span>
+                <Icon>chevron-right</Icon>
+              </LinkNav>
             </Right>
           ) : (
             ''
@@ -275,17 +322,19 @@ const BookComponentPage = props => {
                 bookComponent={bookComponent && bookComponent.getBookComponent}
               />
               <Separator />
-              <OutlinedButton
+              <Button
+                color={th('colorPrimary')}
                 disabled={
                   activeBookComponentVersion !== bookComponentVersions ||
                   (bookComponent &&
                     bookComponent.getBookComponent.status !== 'published')
                 }
                 onClick={createNewBookcomponentVersion}
-                primary
+                outline
+                size="small"
               >
                 New Version
-              </OutlinedButton>
+              </Button>
               <Pagination
                 currentPage={activeBookComponentVersion}
                 navigationIcons
