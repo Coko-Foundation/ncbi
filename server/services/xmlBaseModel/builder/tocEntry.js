@@ -5,6 +5,7 @@ class TocEntry extends XmlBuilder {
   get isFragment() {
     return true
   }
+
   get mainTag() {
     return 'toc-entry'
   }
@@ -35,12 +36,14 @@ class TocEntry extends XmlBuilder {
         : ''
     }
     <nav-pointer>
-      <related-object document-id="${this.data.metadata.book_component_id ||
-        ''}" document-type="${this.data.componentType || ''}">
-        <?xml_file ${this.data.latestBookComponentVersion.files.find(
-          f => f.category === 'converted',
-        ).name || ''}?>
-        <?version ${this.data.latestBookComponentVersion.versionName}?>
+      <related-object document-id="${
+        this.data.metadata.book_component_id || ''
+      }" document-type="${this.data.componentType || ''}">
+        <?xml_file ${
+          this.data.fileVersions[0].files.find(f => f.category === 'converted')
+            .name || ''
+        }?>
+        <?version ${this.data.fileVersions[0].versionName}?>
       </related-object>
     </nav-pointer>`
   }

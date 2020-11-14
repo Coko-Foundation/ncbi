@@ -9,14 +9,20 @@ const BookMeta = require('../xmlBaseModel/builder/bookMeta')
 const XmlFactory = require('../xmlBaseModel/xmlFactory')
 
 class PreviewCreate {
-  constructor(bookComponentService) {
-    this.bookComponentService = bookComponentService
+  constructor(bookComponent) {
+    this.bookComponent = bookComponent
   }
 
   async start() {
-    const fileVersion = await this.bookComponentService.latestBookComponentVersion(
-      { addSource: true },
-    )
+    const fileVersion = await BookComponentVersion.query()
+      .findOne({
+        bookComponentId: this.bookComponent.bookComponentVersionId,
+      })
+      .orderByRaw('book_component_version.version_name::int desc')
+
+    fileVersion.files = await new BookComponentVersion(fileVersion).getFiles({
+      addSource: true,
+    })
 
     await this.updateStatus(fileVersion)
 
@@ -25,7 +31,7 @@ class PreviewCreate {
     )
 
     const book = await Book.query().findOne({
-      id: this.bookComponentService.model.bookId,
+      id: this.bookComponent.bookId,
     })
 
     const bookMeta = new BookMeta(book)
@@ -56,7 +62,7 @@ class PreviewCreate {
     let msg = await iteration.next()
     while (!msg.done) {
       const data = msg.value
-      data.bookComponentId = this.bookComponentService.model.id
+      data.bookComponentId = this.bookComponent.id
       msg = await iteration.next()
     }
   }
@@ -64,7 +70,7 @@ class PreviewCreate {
   async updateStatus(latestVersion) {
     await BookComponent.query()
       .patch({ status: 'converting' })
-      .findOne({ id: this.bookComponentService.model.id })
+      .findOne({ id: this.bookComponent.id })
 
     await BookComponentVersion.query()
       .patch({ status: 'converting' })

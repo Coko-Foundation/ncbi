@@ -7,8 +7,8 @@ import styled from 'styled-components'
 import { useMutation } from '@apollo/react-hooks'
 import { getOperationName } from 'apollo-utilities'
 
-import { Status } from './../../../../components'
-import { TableLocalData } from './../../../../components/Datatable'
+import { Status } from '../../../../components'
+import { TableLocalData } from '../../../../components/Datatable'
 
 import query from '../../graphql'
 
@@ -74,6 +74,7 @@ const SourceConvertedFiles = ({ bookComponent, files = [] }) => {
     },
     {
       cellRenderer: () => ({ cellData, rowData }) => {
+        if (!rowData.convertedFile) return '-'
         const link = `${config['pubsweet-client'].baseUrl}/downloadFileVersion?id=${rowData.convertedFile.id}&category=converted`
         return (
           <StyledButton onClick={() => (window.location.href = link)}>
@@ -97,10 +98,7 @@ const SourceConvertedFiles = ({ bookComponent, files = [] }) => {
     {
       cellRenderer: () => ({ cellData }) => (
         <>
-          {moment
-            .utc(cellData)
-            .utcOffset(moment().utcOffset())
-            .format('L LT')}{' '}
+          {moment.utc(cellData).utcOffset(moment().utcOffset()).format('L LT')}{' '}
           by Admin
         </>
       ),

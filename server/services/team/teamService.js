@@ -20,9 +20,7 @@ class TeamService {
   }
 
   static async findByObject(data) {
-    const teams = await Team.query()
-      .skipUndefined()
-      .where(data)
+    const teams = await Team.query().skipUndefined().where(data)
 
     const teamService = Promise.all(teams.map(team => new TeamService(team)))
 
