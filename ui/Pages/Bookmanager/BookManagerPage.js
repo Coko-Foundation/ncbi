@@ -278,7 +278,6 @@ const BookManagerPage = ({
       variables: { bookId },
     })
   })
-
   if (loading) return null
   return (
     <>

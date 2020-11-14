@@ -76,3 +76,4 @@ export {
   TextAreaFieldComponent,
 } from './FormElements/FormikElements'
 export { default as SelectList } from './FormElements/SelectList'
+export { default as Editor } from './wax/Editor'

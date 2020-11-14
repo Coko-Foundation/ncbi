@@ -227,7 +227,7 @@ const RowElement = React.forwardRef(
               {row.componentType === 'part' ? (
                 <BookPart book={book} values={row} />
               ) : (
-                (row.title || '').replace(/<[^>]+>/g, '')
+                <div dangerouslySetInnerHTML={row.title || ''} />
               )}
             </ColumnTitle>
           </Row>

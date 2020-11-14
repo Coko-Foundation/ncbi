@@ -1,8 +1,10 @@
+/* eslint-disable react/no-danger */
 /* eslint-disable jsx-a11y/no-static-element-interactions */
 /* eslint-disable camelcase */
 /* eslint-disable no-debugger */
 /* eslint-disable prettier/prettier */
 /* eslint-disable react/prop-types */
+/* stylelint-disable property-no-vendor-prefix */
 import React, { useState, useRef } from 'react'
 import { useMutation } from '@apollo/react-hooks'
 import styled from 'styled-components'
@@ -41,15 +43,13 @@ export default ({ book, values = {} }) => {
       {values.title ? (
         // eslint-disable-next-line jsx-a11y/click-events-have-key-events
         <span
+          dangerouslySetInnerHTML={{ __html: values.title || '' }}
           data-test-id="addBookPart"
           data-test-modify={values.title}
           onClick={() => {
             setIsOpen(true)
           }}
-        >
-          {' '}
-          {values.title}
-        </span>
+        />
       ) : (
         <IconButton
           data-test-id="addBookPart"
