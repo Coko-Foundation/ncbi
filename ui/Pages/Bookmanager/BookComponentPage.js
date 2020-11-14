@@ -258,6 +258,7 @@ const BookComponentPage = props => {
           {prevComp ? (
             <Center>
               <LinkNav
+                data-test-id="previous-book-component"
                 to={`/bookmanager/${bookId}/${prevComp}${location.hash}`}
               >
                 <Icon>chevron-left</Icon>
@@ -297,6 +298,7 @@ const BookComponentPage = props => {
           {nextComp ? (
             <Right>
               <LinkNav
+                data-test-id="next-book-component"
                 to={`/bookmanager/${bookId}/${nextComp}${location.hash}`}
               >
                 <span>Next </span>
