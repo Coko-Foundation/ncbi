@@ -2,13 +2,13 @@
 import React, { forwardRef, useImperativeHandle, useRef } from 'react'
 import styled from 'styled-components'
 import moment from 'moment'
-import { Checkbox, Icon } from '@pubsweet/ui'
+import { Icon } from '@pubsweet/ui'
 import { cloneDeep } from 'lodash'
 import { DragSource, DropTarget } from 'react-dnd'
 import { th } from '@pubsweet/ui-toolkit'
 import * as icons from 'react-feather'
 
-import { Status } from '../../../components'
+import { Status, Checkbox } from '../../../components'
 import { BookPart } from './Modals'
 
 // #region  Styles
@@ -22,9 +22,9 @@ const BookComponentStyled = styled.div`
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  margin-left: ${props => (props.marginChildren ? props.marginChildren : '0')};
   min-height: 50px;
   opacity: ${props => props.opacity};
+  padding-left: ${props => (props.marginChildren ? props.marginChildren : '0')};
 
   :hover {
     cursor: pointer;
@@ -33,7 +33,6 @@ const BookComponentStyled = styled.div`
 
 const Row = styled.div`
   display: flex;
-  margin-bottom: ${props => (props.secondData ? '8px' : '0')};
   margin-left: ${props => (props.secondData ? '80px' : '0')};
   text-align: left;
 `
@@ -83,6 +82,7 @@ const ColumnTitle = styled.div`
 `
 
 const MoveIconContainer = styled.span`
+  cursor: grab;
   display: inline-flex;
   padding: calc(${th('gridUnit')} / 2);
 
@@ -151,6 +151,7 @@ const RowElement = React.forwardRef(
       collapsed,
       setCollapsed,
       props,
+      disableCheck,
       isDragging,
       isOver,
       isOverCurrent,
@@ -173,12 +174,7 @@ const RowElement = React.forwardRef(
     }))
 
     return (
-      <Wrapper
-        data-type={row.componentType}
-        // hide={isDragging || isOverCurrent}
-        hide={isDragging}
-        ref={elementRef}
-      >
+      <Wrapper data-type={row.componentType} hide={isDragging} ref={elementRef}>
         <BookComponentStyled
           checked={
             selectedRows.length && selectedRows.find(x => x.id === row.id)
@@ -207,9 +203,10 @@ const RowElement = React.forwardRef(
                       selectedRows.length &&
                       selectedRows.find(x => x.id === row.id)
                     }
+                    disabled={disableCheck}
                     name="checkbox"
-                    onChange={event => {
-                      if (event.target.checked) {
+                    onChange={isChecked => {
+                      if (isChecked) {
                         check(row)
                       } else {
                         unCheck(row)
@@ -232,7 +229,7 @@ const RowElement = React.forwardRef(
             </ColumnTitle>
           </Row>
           {row.componentType !== 'part' && (
-            <Row secondData>
+            <Row onClick={() => onRowClick(row)} secondData>
               <Column flexgrow={0}>
                 <Version>
                   V{row.versionName}.{row.fileVersions.length}
@@ -302,9 +299,6 @@ const cardTarget = {
       const dragIndex = item.index
       const hoverIndex = props.index
 
-      // Determine rectangle on screen
-      // const hoverBoundingRect = component.getNode().getBoundingClientRect()
-
       // item we are draging type and its parent
       const { sorceParentType, sourceType } = item
       const [targetType, targetParentType, moveCordinates] = [
@@ -312,7 +306,6 @@ const cardTarget = {
         component.getNode().parentNode?.dataset?.type,
         monitor.getDifferenceFromInitialOffset(),
       ]
-
       if (
         sourceType === 'part' &&
         sorceParentType === 'part' &&
@@ -322,7 +315,7 @@ const cardTarget = {
       }
 
       let CASE = ''
-      const updateIndex = 0
+      let updateIndex
       // 1.  when drop target and source are both PARTS
       if (sourceType === 'part' && targetType === 'part') {
         if (source.children.filter(x => x.componentType === 'part').length) {
@@ -369,7 +362,7 @@ const cardTarget = {
         }
       }
 
-      // 3 source hapter or apendix , target hapter or apendix => reorder
+      // 3 source hapter or apendix , target chapter or apendix => reorder
       if (sourceType !== 'part' && targetType !== 'part') {
         if (
           (moveCordinates.x === moveCordinates.y && moveCordinates.x === 0) ||

@@ -1,5 +1,4 @@
 /* eslint-disable no-nested-ternary */
-/* eslint-disable sort-keys */
 /* eslint-disable react/prop-types */
 import React, { useState, useEffect } from 'react'
 import PropTypes from 'prop-types'
@@ -8,36 +7,44 @@ import { override, th } from '@pubsweet/ui-toolkit'
 import { Icon } from '@pubsweet/ui'
 
 const Root = styled.div`
+  align-content: center;
+  align-items: center;
   display: flex;
   ${override('ui.Checkbox')};
 `
 
 const CheckBox = styled.span`
-  content: '';
-  display: inline-block;
-  vertical-align: middle;
-  width: 14px;
-  height: 14px;
-  margin-right: 4px;
-  margin-top: -2px;
+  align-content: center;
+  align-items: center;
   background: transparent;
-  color: ${props => (props.disabled ? '#BDBDBD' : th('colorText'))};
   border: 1px solid ${props => (props.disabled ? '#BDBDBD' : th('colorText'))};
   border-radius: 2px;
+  color: ${props => (props.disabled ? '#BDBDBD' : th('colorText'))};
+  content: '';
+  display: inline-block;
+  display: flex;
+  height: 20px;
+  justify-content: center;
+  margin: calc(${th('gridUnit')} / 2);
+  width: 20px;
 `
 
 const Label = styled.div`
-  font-family: ${th('fontInterface')};
+  align-items: center;
   color: ${props => (props.disabled ? '#BDBDBD' : th('colorText'))};
+  display: flex;
+  font-family: ${th('fontInterface')};
   font-size: ${th('fontSizeBase')};
   line-height: ${th('gridUnit')};
+
   &:hover {
     color: ${props => (props.disabled ? '#BDBDBD' : th('colorPrimary'))};
     cursor: ${props => (props.disabled ? 'not-allowed' : 'pointer')};
+
     > span {
-      box-shadow: ${props => (props.disabled ? 'none' : '0 0 1px #205493')};
       border-color: ${props =>
         props.disabled ? '#BDBDBD' : th('colorPrimary')};
+      box-shadow: ${props => (props.disabled ? 'none' : '0 0 1px #205493')};
       color: ${props => (props.disabled ? '#BDBDBD' : th('colorText'))};
     }
   }
@@ -47,25 +54,38 @@ const StyledIcon = styled(Icon)`
 `
 
 const Input = styled.input`
+  position: absolute;
   visibility: hidden;
   width: 1px;
-  position: absolute;
 `
 
 /**
  * A component that can acts as switch input  .
  * Often useful in forms, but not limited to them.
  */
-const Checkbox = ({ label, name, disabled, value, onClick, dataTestId }) => {
-  const [ischecked, setChecked] = useState(value || false)
+const Checkbox = ({
+  label,
+  name,
+  disabled,
+  value,
+  onClick,
+  dataTestId,
+  onChange,
+  checked,
+}) => {
+  const [ischecked, setChecked] = useState(checked || value || false)
+  useEffect(() => {
+    setChecked(value || false)
+  }, [value])
 
   useEffect(() => {
-    setChecked(value)
-  }, [value])
+    setChecked(checked || false)
+  }, [checked])
 
   return (
     <Root>
       <Input
+        checked={checked}
         disabled={disabled}
         name={name}
         type="checkbox"
@@ -78,16 +98,13 @@ const Checkbox = ({ label, name, disabled, value, onClick, dataTestId }) => {
           if (!disabled) {
             onClick(!ischecked)
             setChecked(!ischecked)
+            onChange(!ischecked)
           }
         }}
       >
-        <CheckBox disabled={disabled}>
+        <CheckBox checked={checked} disabled={disabled}>
           {ischecked && (
-            <StyledIcon
-              color={disabled ? '#BDBDBD' : th('colorText')}
-              size="2"
-              style={{ 'max-width': '14px' }}
-            >
+            <StyledIcon color={disabled ? '#BDBDBD' : th('colorText')} size="2">
               check
             </StyledIcon>
           )}
