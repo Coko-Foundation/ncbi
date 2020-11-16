@@ -23,31 +23,34 @@ import {
   Status,
 } from '../../../components'
 import ConstantsContext from '../../../../app/constantsContext'
-import { TableLocalData } from './../../../components/Datatable'
-import { ErrorsHelp } from './'
+import { TableLocalData } from '../../../components/Datatable'
+import ErrorsHelp from './ErrorsHelp'
 
 const Wraper = styled.div`
   display: flex;
   flex-direction: column;
+  margin-bottom: 100px;
   padding: ${th('gridUnit')};
   width: 100%;
-  margin-bottom: 100px;
 `
+
 const TextWrapper = styled.div`
   background: #eee;
   padding: ${th('gridUnit')};
 `
+
 const ShowMore = styled.div`
-  width: 100%;
-  display: flex;
-  position: relative;
   border-bottom: 1px solid ${th('colorPrimary')};
+  display: flex;
   line-height: 0.1em;
   margin: 10px 0 20px;
+  position: relative;
+  width: 100%;
+
   button {
+    bottom: -17px;
     padding: 0 10px;
     position: absolute;
-    bottom: -17px;
   }
 `
 
@@ -145,6 +148,7 @@ const Errors = ({ book, values }) => {
             book={book}
             bookComponent={values}
             data-test-id="book-component-feedback"
+            key={1}
             primary
           />,
         ]}

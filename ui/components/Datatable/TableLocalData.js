@@ -1,6 +1,8 @@
 /* eslint-disable react/prop-types */
 /* eslint-disable no-param-reassign */
 /* eslint-disable react/jsx-props-no-spreading */
+/* stylelint-disable declaration-no-important */
+
 import React from 'react'
 import PropTypes from 'prop-types'
 import { th } from '@pubsweet/ui-toolkit'
@@ -92,8 +94,17 @@ const TableContainer = styled.div`
 
   .ReactVirtualized__Table__rowColumn {
     border-left: none;
-  .ReactVirtualized__Table__headerRow {
-    text-transform: none;
+
+    .ReactVirtualized__Table__headerRow {
+      text-transform: none;
+    }
+  }
+
+  .ReactVirtualized__Table__row,
+  .ReactVirtualized__Table__Grid {
+    border-bottom: 1px solid ${th('bottomBorderColor')};
+    height: 100%;
+    outline: none;
   }
 
   .ReactVirtualized__Grid__innerScrollContainer {
@@ -121,13 +132,6 @@ const TableContainer = styled.div`
 
   .ReactVirtualized__Table__headerColumn {
     min-height: 27px !important;
-  }
-
-  .ReactVirtualized__Table__row,
-  .ReactVirtualized__Table__Grid {
-    border-bottom: 1px solid ${th('bottomBorderColor')};
-    height: 100%;
-    outline: none;
   }
 
   .ReactVirtualized__Table__row :hover {

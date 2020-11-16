@@ -1,4 +1,6 @@
 /* eslint-disable react/prop-types */
+/* stylelint-disable declaration-no-important */
+
 import React from 'react'
 import { Button } from '@pubsweet/ui'
 import moment from 'moment'
@@ -19,8 +21,8 @@ const StyledTableLocalData = styled(TableLocalData)`
 `
 
 const StyledButton = styled(Button)`
-  text-transform: none;
   min-width: 0;
+  text-transform: none;
 `
 
 const SourceConvertedFiles = ({ bookComponent, files = [] }) => {

@@ -18,6 +18,7 @@ import query from '../graphql'
 
 const IconButton = styled(uiIconButton)`
   padding-right: 8px;
+
   svg {
     max-width: 20px;
   }

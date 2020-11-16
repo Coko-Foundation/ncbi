@@ -9,7 +9,9 @@ import styled from 'styled-components'
 import { Button as uiButton } from '@pubsweet/ui'
 import query from '../graphql'
 import { ActionBar, IconButton } from '../../../components'
-import { ConfirmPublishing, FeedBack, ReadyToPublishModal } from '.'
+import ConfirmPublishing from './ConfirmPublishing'
+import FeedBack from './FeedBack'
+import ReadyToPublishModal from './ReadyToPublishModal'
 
 const Button = styled(uiButton)`
   background: grey;

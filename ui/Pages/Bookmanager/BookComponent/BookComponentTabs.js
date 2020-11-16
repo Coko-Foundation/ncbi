@@ -6,13 +6,12 @@ import React from 'react'
 import styled from 'styled-components'
 import 'react-datepicker/dist/react-datepicker.css'
 import { Tabs } from '@pubsweet/ui'
-import {
-  BookComponentMetadata,
-  Files,
-  Preview,
-  ManageTeams,
-  Errors,
-} from './index'
+
+import BookComponentMetadata from './Metadata'
+import Files from './Files'
+import Preview from './Preview'
+import ManageTeams from './ManageTeams'
+import Errors from './Errors'
 
 const TabContainer = styled.div`
   width: 100%;
