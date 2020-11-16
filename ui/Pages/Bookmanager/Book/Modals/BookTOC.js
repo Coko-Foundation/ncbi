@@ -11,7 +11,7 @@ import React, { useState } from 'react'
 import TreeMenu, { ItemComponent } from 'react-simple-tree-menu'
 import 'react-simple-tree-menu/dist/main.css'
 import styled from 'styled-components'
-import { flattenDeep } from 'lodash'
+import { cloneDeep } from 'lodash'
 import { Button, H3 } from '@pubsweet/ui'
 import { th, darken } from '@pubsweet/ui-toolkit'
 import moment from 'moment'
@@ -41,13 +41,13 @@ const ChapterDate = styled.div`
 `
 const AltTitle = styled.div`
   color: ${darken('colorPrimary', 0.5)};
-  margin-left: calc(${th('gridUnit')}* 2);
   font-size: 18px;
+  margin-left: calc(${th('gridUnit')}* 2);
   text-transform: capitalize;
 `
 const Authors = styled.div`
-  margin-left: calc(${th('gridUnit')}* 2);
   font-size: 18px;
+  margin-left: calc(${th('gridUnit')}* 2);
   text-transform: capitalize;
 `
 
@@ -56,11 +56,11 @@ const Root = styled.div`
 `
 
 const UlStyled = styled.ul`
-  margin-left: ${props => props.theme.gridUnit};
-  line-height: ${props => props.theme.lineHeightBase};
   font-size: ${props => props.theme.fontSizeHeading6};
-  text-transform: capitalize;
+  line-height: ${props => props.theme.lineHeightBase};
+  margin-left: ${props => props.theme.gridUnit};
   padding-inline-start: 0px;
+  text-transform: capitalize;
 `
 
 const TreeMenuStyled = styled(TreeMenu)`
@@ -73,24 +73,52 @@ const TreeMenuStyled = styled(TreeMenu)`
 
 const LiStyled = styled.div`
   > li {
+    border-bottom: 0px;
     display: table-cell;
     padding-left: ${props => (props.level > 0 ? '4.5rem' : '0')};
-    border-bottom: 0px;
     text-align: left;
     vertical-align: middle;
   }
+
   .rstm-tree-item--active {
     background: none;
     box-shadow: none;
     color: #333;
   }
+
   .rstm-tree-item-level1 {
     font-size: ${props => props.theme.fontSizeBaseSmall}!important;
   }
+  
   border-bottom: 1px solid #ccc;
 `
 
-export default ({ book, divisions }) => {
+const createTreeStructure = (allBookComponents, bookComponent, display_headings ) => {
+  let nodes = []
+  if (bookComponent.componentType === 'part') {
+     nodes = bookComponent.bookComponents.map( bc => {
+      const foundBc = allBookComponents.find(bcall => (bcall || {}).id === bc)
+      const foundIndex = allBookComponents.findIndex(bcall => (bcall || {}).id === bc)
+      if (foundBc) {
+        allBookComponents[foundIndex] = null
+        return createTreeStructure(allBookComponents, foundBc, display_headings)
+      } 
+        return null
+    }).filter(el => el != null)
+  } else if (display_headings === 'chapterTitleMainSections') {
+    nodes = (bookComponent.metadata.section_titles || []).map(
+      (title, index) => ({ key: index, label: (title || '').replace(/<[^>]+>/g, '')})
+    )
+  }
+  return {
+    key: bookComponent.id,
+    label: (bookComponent.title || '').replace(/<[^>]+>/g, ''),
+    nodes,
+    ...bookComponent
+  }
+}
+
+export default ({ book }) => {
   const [modalIsOpen, setIsOpen] = useState(false)
 
   const {
@@ -105,13 +133,25 @@ export default ({ book, divisions }) => {
     subtitle = false,
   } = ((book || {}).settings || {}).toc || {}
 
-  const bookComponents = flattenDeep(
-    divisions.map(division =>
-      division?.bookComponents?.filter(
-        bc => bc?.status === 'pre-published' || bc?.status === 'published',
-      ),
-    ),
-  )
+  const bookComponents = []
+    book.divisions.forEach(division => {
+      return division?.bookComponents?.forEach(
+        bcId => {
+          const foundBc = book.bookComponents.find(bc => bc.id === bcId)
+          if (foundBc?.status === 'pre-published' || foundBc?.status === 'published' || foundBc.componentType === 'part') {
+            bookComponents.push(foundBc)
+          } 
+        },
+      )
+    })
+  
+
+  const allBookComponents = cloneDeep(bookComponents)
+  const tocTree = bookComponents.map( bc => {
+    return createTreeStructure(allBookComponents, bc, display_headings)
+  }).filter(tree => {
+    return ((allBookComponents.findIndex(bcall => (bcall || {}).id === tree.key) >= 0))
+  })
 
   return (
     <Root>
@@ -135,21 +175,22 @@ export default ({ book, divisions }) => {
             <Title> Table of contents</Title>
             <TreeMenuStyled
               data={
-                bookComponents &&
-                bookComponents.map(item => ({
-                  key: item.id,
-                  label: (item.title || '').replace(/<[^>]+>/g, ''),
-                  nodes:
-                    display_headings === 'chapterTitleMainSections'
-                      ? (item.metadata.section_titles || []).map(
-                          (title, index) => ({
-                            key: index,
-                            label: (title || '').replace(/<[^>]+>/g, ''),
-                          }),
-                        )
-                      : [],
-                  ...item,
-                }))
+                tocTree
+                // bookComponents &&
+                // bookComponents.map(item => ({
+                //   key: item.id,
+                //   label: (item.title || '').replace(/<[^>]+>/g, ''),
+                //   nodes:
+                //     display_headings === 'chapterTitleMainSections'
+                //       ? (item.metadata.section_titles || []).map(
+                //           (title, index) => ({
+                //             key: index,
+                //             label: (title || '').replace(/<[^>]+>/g, ''),
+                //           }),
+                //         )
+                //       : [],
+                //   ...item,
+                // }))
               }
               hasSearch={false}
             >
