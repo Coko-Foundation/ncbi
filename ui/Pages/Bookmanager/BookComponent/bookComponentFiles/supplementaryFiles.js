@@ -1,3 +1,4 @@
+/* eslint-disable react/jsx-props-no-spreading */
 /* eslint-disable no-param-reassign */
 /* eslint-disable jsx-a11y/anchor-is-valid */
 /* eslint-disable no-shadow */
@@ -16,14 +17,15 @@ import moment from 'moment'
 
 import styled from 'styled-components'
 import { TableLocalData } from '../../../../components/Datatable'
-import useUploadFile from './../../../../common/useUploadFile'
+import useUploadFile from '../../../../common/useUploadFile'
 import query from '../../graphql'
-import { ConfirmDeleteSupplementaryFile } from './'
+import { ConfirmDeleteSupplementaryFile } from '.'
 
 const StyledLoader = styled(LoadingOverlay)`
   .MyLoader_overlay {
     background: rgba(0, 0, 0, 0.2);
   }
+
   &.MyLoader_wrapper--active {
     overflow: hidden;
   }
@@ -31,38 +33,40 @@ const StyledLoader = styled(LoadingOverlay)`
 
 const StyledTableLocalData = styled(TableLocalData)`
   .ReactVirtualized__Table__rowColumn {
-    color: #eee !important;
+    color: #eee;
   }
 `
 const Actions = styled.div`
   display: flex;
-  width: 100%;
   justify-content: flex-end;
+  width: 100%;
 `
 
 const StyledButton = styled(Button)`
-  text-transform: none;
-  min-width: 0;
-  white-space: break-spaces;
   line-height: calc(${th('gridUnit')} * 2);
+  min-width: 0;
   text-align: left;
+  text-transform: none;
+  white-space: break-spaces;
 `
 
 const TextField = styled(uiTextField)`
-  margin-bottom: 0 !important;
-  width: 80%;
+  margin-bottom: 0;
   max-height: 30px;
+  width: 80%;
 `
 
 const RightButton = styled(Button)`
-  color: ${th('colorPrimary')};
+  background: white;
   border: ${th('borderWidth')} ${th('borderStyle')} ${th('colorPrimary')};
   border-radius: ${th('borderRadius')};
+  color: ${th('colorPrimary')};
   margin-left: auto;
-  background: white;
+
   &:hover {
     background: transparent;
   }
+
   &:focus {
     background: transparent;
   }
@@ -187,10 +191,10 @@ const ReplaceUploadFile = ({
                 })
               },
               variables: {
-                file: Object.assign({
+                file: {
                   data: e.currentTarget.files[0], // todo here, upload all files as now is multiple
                   fileSize: e.currentTarget.files[0].size,
-                }),
+                },
                 id: cellData,
               },
             })
@@ -358,12 +362,10 @@ const SupplementaryFiles = ({ files = [], bookComponent }) => {
             onChange: e => {
               setSupplementaryFiles({ ...supplementary, loading: true })
               // Promise.all(
-              const files = map(e.currentTarget.files, file =>
-                Object.assign({
-                  data: file,
-                  fileSize: file.size,
-                }),
-              )
+              const files = map(e.currentTarget.files, file => ({
+                data: file,
+                fileSize: file.size,
+              }))
               uploadSupplementaryFiles({
                 update: (store, { data: { uploadSupplementaryFile } }) => {
                   const data = cloneDeep(
@@ -401,7 +403,10 @@ const SupplementaryFiles = ({ files = [], bookComponent }) => {
           })}
         />
         <RightButton
-          disabled={!!bookComponent.publishedDate}
+          disabled={
+            !!bookComponent.publishedDate ||
+            bookComponent.status === 'converting'
+          }
           primary
           size="small"
         >
