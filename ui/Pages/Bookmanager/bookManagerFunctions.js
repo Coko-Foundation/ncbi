@@ -41,6 +41,10 @@ export const unflatten = arr => {
         mappedElem?.parentid && mappedArr[mappedElem?.parentid]?.children
           ? mappedArr[mappedElem?.parentid].children.push(mappedElem)
           : null
+        // eslint-disable-next-line no-loop-func
+        if (!arr.find(b => b.id === mappedElem.parentid)) {
+          tree.push(mappedElem)
+        }
       }
       // If the element is at the root level, add it to first level elements array.
       else {
@@ -160,6 +164,14 @@ export const dragComponentFn = ({
       },
     }),
   )
+
+  if (!moveIndex) {
+    const divComps = dataUpdate.getBook.divisions.find(
+      x => x.id === targetRow.divisionId,
+    )
+    moveIndex =
+      divComps.bookComponents.findIndex(x => x === targetRow.id) || null
+  }
   const divisions = cloneDeep(dataUpdate.getBook.divisions)
   const parts = cloneDeep(dataUpdate.getBook.parts)
   const partBc = dataUpdate.getBook.parts.find(x => x.id === targetRow.parentid)
