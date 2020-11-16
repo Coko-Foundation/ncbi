@@ -296,11 +296,7 @@ const BookManagerPage = ({
           //   value={search.value}
           //   width="50px!important"
           // />,
-          <BookTOC
-            key="nav_1"
-            book={data?.getBook}
-            divisions={data?.getBook.divisions}
-          />,
+          <BookTOC key="nav_1" book={data?.getBook} />,
           <FilterButton key="nav_2" />,
         ]}
         pushRightAfter={1}
