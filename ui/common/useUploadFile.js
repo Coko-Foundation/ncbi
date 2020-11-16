@@ -6,7 +6,7 @@ import { useEffect, useReducer, createRef } from 'react'
 import { useSubscription } from '@apollo/react-hooks'
 import query from '../Pages/Bookmanager/graphql'
 
-const validateFiles = (files, bookComponents = []) => {
+const validateFiles = files => {
   files.map(file => {
     const filename = file.name.replace(/\.[^/.]+$/, '')
     const regex = new RegExp('^[A-Za-z0-9-_\\.]+$')
@@ -32,9 +32,7 @@ const validateFiles = (files, bookComponents = []) => {
       // Return true
       file.errors.push('Filenames must not begin with a numeral')
     }
-    if (bookComponents.filter(x => x === file.name).length) {
-      file.errors.push('Duplicate upload. File is currently converting.')
-    }
+
     if (file.errors.length > 0) {
       file.status = 'inValid'
     }
@@ -63,10 +61,7 @@ const reducer = (state, action) => {
     }
     case 'add': {
       const stateFiles = state.files || []
-      const validatedFiles = validateFiles(
-        action.payload.files,
-        action.payload.bookComponents,
-      )
+      const validatedFiles = validateFiles(action.payload.files)
       return {
         files: [...stateFiles, ...validatedFiles],
       }
@@ -110,19 +105,9 @@ const reducer = (state, action) => {
   }
 }
 
-export default book => {
+export default () => {
   const { acceptedFiles, getRootProps, getInputProps } = useDropzone()
   const { data } = useSubscription(query.UPLOAD_PROGRESS)
-
-  let converitingBookComp = []
-  if (book?.bookComponents) {
-    converitingBookComp = book?.bookComponents.filter(
-      x => x.status === 'converting',
-    )
-  }
-  converitingBookComp = converitingBookComp.map(
-    x => x.publishedVersions[0].metadata?.filename,
-  )
 
   const [state, dispatch] = useReducer(reducer, [])
 
@@ -146,7 +131,6 @@ export default book => {
       }
       dispatch({
         payload: {
-          bookComponents: converitingBookComp,
           files: filesArray,
         },
         type: 'add',
