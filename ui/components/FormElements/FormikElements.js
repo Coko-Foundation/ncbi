@@ -16,11 +16,11 @@ const Error = styled.div.attrs(props => ({ role: 'alert' }))`
   animation: ${fadeIn} 0.2s;
   color: ${th('colorError')};
   line-height: ${th('lineHeightBaseSmall')};
-  text-align: left;
-  margin-top: -12px;
   margin-bottom: 18px;
-  color: #e31c3d;
+  margin-top: -12px;
+  text-align: left;
 `
+
 const Wrapper = styled.div`
   display: flex;
   ${props =>
@@ -33,9 +33,10 @@ const Wrapper = styled.div`
 const FieldWithError = styled.div`
   display: flex;
   flex-direction: column;
-  width: 100%;
   padding: 0;
+  width: 100%;
 `
+
 const Label = styled.label`
   font-weight: ${props => (props.strong ? '600' : '400')};
 `

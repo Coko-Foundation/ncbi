@@ -4,8 +4,7 @@
 import React, { useContext, useState, useRef } from 'react'
 import { useMutation } from '@apollo/react-hooks'
 import { getOperationName } from 'apollo-utilities'
-import styled from 'styled-components'
-import { Button as UIButton, Button } from '@pubsweet/ui'
+import { Button } from '@pubsweet/ui'
 import { th } from '@pubsweet/ui-toolkit'
 import {
   Modal,
@@ -18,14 +17,6 @@ import { FormOrganisation } from './Form'
 import ConstantsContext from '../../../../app/constantsContext'
 
 import query from '../graphql'
-
-const NewButton = styled(UIButton)`
-  margin: 0;
-  padding-top: 0;
-  padding-bottom: 0;
-  border: ${th('borderWidth')} ${th('borderStyle')} ${th('colorPrimary')};
-  border-radius: ${th('borderRadius')};
-`
 
 export default ({ refetchData }) => {
   const [modalIsOpen, setIsOpen] = useState(false)

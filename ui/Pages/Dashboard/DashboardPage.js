@@ -2,7 +2,6 @@
 /* eslint-disable no-unused-vars */
 /* eslint-disable no-debugger */
 /* eslint-disable react/prop-types */
-/* eslint-disable sort-keys */
 import React, { useState, useEffect } from 'react'
 import styled from 'styled-components'
 import { TextField as uiTextField, IconButton, Link, Icon } from '@pubsweet/ui'
@@ -10,17 +9,16 @@ import { override, th } from '@pubsweet/ui-toolkit'
 import { v4 as uuidv4 } from 'uuid'
 
 import query from './graphql'
-import { Table } from './../../components/Datatable'
+import { Table } from '../../components/Datatable'
 // import PublishBulk from './PublishBulk'
-import {
-  DeleteBulk,
-  ArchiveBulk,
-  DownloadBulk,
-  ApproveBulk,
-  ReadyPublishBulk,
-  PublishBulk,
-  OrganizationAccess,
-} from './'
+
+import DeleteBulk from './DeleteBulk'
+import ArchiveBulk from './ArchiveBulk'
+import DownloadBulk from './DownloadBulk'
+import ApproveBulk from './ApproveBulk'
+import ReadyPublishBulk from './ReadyPublishBulk'
+import PublishBulk from './PublishBulk'
+import OrganizationAccess from './OrganizationAccess'
 
 import CreateBook from './CreateBook'
 import {
@@ -32,27 +30,30 @@ import {
   ActionBar,
   BookIcon,
   Filter,
-} from './../../components'
+} from '../../components'
 
-import useMenu from './../../common/useMenu'
+import useMenu from '../../common/useMenu'
 
 const Root = styled.div`
   display: flex;
   flex-direction: column;
   ${override('ui.Organization')};
 `
+
 // todo: put this into theme
 const TextField = styled(uiTextField)`
-  margin: 0;
   height: 100%;
+  margin: 0;
   max-width: 220px;
+
   > input {
     border: none;
     padding-left: 12px;
   }
+
   > input::placeholder {
-    line-height: calc(${th('gridUnit')}*4);
     color: ${th('colorText')};
+    line-height: calc(${th('gridUnit')}*4);
     opacity: 1;
   }
 `
@@ -185,7 +186,7 @@ const DashboardPage = props => {
 
   useMenu({
     pushRightAfter: 2,
-    page: [<CreateBook />],
+    page: [<CreateBook key={1} />],
   })
 
   return (

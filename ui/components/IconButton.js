@@ -1,4 +1,3 @@
-/* eslint-disable no-nested-ternary */
 import React from 'react'
 import PropTypes from 'prop-types'
 import styled from 'styled-components'
@@ -6,87 +5,46 @@ import { Button, Icon as UIIcon } from '@pubsweet/ui'
 import { override, th } from '@pubsweet/ui-toolkit'
 
 const Icon = styled(UIIcon)`
-  width: 20px;
-  margin: ${props =>
-    props.marginRight
-      ? '0 4px 0 0'
-      : props.marginLeft
-      ? '0 0 0 4px'
-      : '0 auto'};
-  padding: 0 !important;
+  margin: ${props => props.iconMargin};
   ${override('ui.Button.Icon')};
+  padding: 0 !important;
+  width: 20px;
 `
 
 const StyledButton = styled(Button)`
-  background: ${props =>
-    props.outlined
-      ? 'transparent'
-      : props.disabled
-      ? '#BDBDBD'
-      : props.secondary
-      ? '#5792D8'
-      : props.danger
-      ? th('colorError')
-      : th('colorPrimary')};
+  align-content: center;
+  align-items: center;
+  background: ${props => props.background};
   border: ${th('borderWidth')} ${th('borderStyle')};
-  border-color: ${props =>
-    props.disabled
-      ? th('colorGreyDark')
-      : props.secondary
-      ? '#5792D8'
-      : props.danger
-      ? th('colorError')
-      : th('colorPrimary')};
+  border-color: ${props => props.borderColor};
   border-radius: 2px;
-  padding: 0 ${th('gridUnit')};
+  color: ${props => props.buttonColor} !important;
+  display: flex;
   font-family: ${th('fontInterface')};
   font-size: ${th('fontSizeBase')};
-  color: ${props =>
-    props.outlined
-      ? props.disabled
-        ? '#BDBDBD'
-        : th('colorPrimary')
-      : '#ffffff'} !important;
-  text-transform: none;
-  text-decoration: none;
   height: calc(${th('gridUnit')} * ${props => props.heightSize});
   line-height: 100%;
   min-width: calc(${th('gridUnit')} * ${props => props.widthSize});
+  padding: 0 ${th('gridUnit')};
   text-align: center;
-  display: flex;
-  align-content: center;
-  align-items: center;
+  text-decoration: none;
+  text-transform: none;
 
   &:hover,
   &:active,
   &:focus {
-    background: ${props =>
-      props.outlined
-        ? 'transparent'
-        : props.disabled
-        ? '#BDBDBD'
-        : props.secondary
-        ? '#5792D8'
-        : props.danger
-        ? th('colorError')
-        : th('colorPrimary')} !important;
-    border-color: ${props =>
-      props.disabled
-        ? th('colorGreyDark')
-        : props.secondary
-        ? '#5792D8'
-        : props.danger
-        ? th('colorError')
-        : th('colorPrimary')};
+    background: ${props => props.background} !important;
+    border-color: ${props => props.borderColor};
+    border-radius: 2px;
     border-style: ${th('borderStyle')};
     border-width: ${th('borderWidth')};
-    border-radius: 2px;
   }
+
   &:hover {
+    border-radius: 2px;
     cursor: ${props => (props.disabled ? 'not-allowed' : 'pointer')};
     opacity: ${props => !props.disabled && 0.9};
     outline: none;
-    border-radius: 2px;
   }
 
   &:disabled {
@@ -98,44 +56,111 @@ const StyledButton = styled(Button)`
  * A component that can display a Button
  */
 
-const IconButton = ({ children, icon, iconPosition, ...props }) =>
-  children == null && icon !== null ? (
-    <StyledButton heightSize={4} widthSize={4} {...props}>
-      <Icon
-        color={
-          props.outlined
-            ? props.disabled
-              ? '#BDBDBD'
-              : props.danger
-              ? th('colorError')
-              : th('colorPrimary')
-            : '#ffffff'
-        }
-        data-testid="iconButton"
-        primary={props.primary}
-      >
+const IconButton = ({ children, icon, ...props }) => {
+  const { iconPosition, primary, outlined, disabled, danger, secondary } = {
+    ...props,
+  }
+  let background = ''
+  let borderColor = ''
+  let buttonColor = ''
+  let buttonIconColor = ''
+  let iconMargin = ''
+  let iconColor = ''
+
+  // Button background
+  if (outlined) {
+    background = 'transparent'
+  } else if (disabled) {
+    background = '#BDBDBD'
+  } else if (secondary) {
+    background = '#5792D8'
+  } else if (danger) {
+    background = th('colorError')
+  } else {
+    background = th('colorPrimary')
+  }
+
+  // Button borderColor
+  if (disabled) {
+    borderColor = th('colorGreyDark')
+  } else if (secondary) {
+    borderColor = '#5792D8'
+  } else if (danger) {
+    borderColor = th('colorError')
+  } else {
+    borderColor = th('colorPrimary')
+  }
+
+  // Button color
+  if (outlined) {
+    if (disabled) {
+      buttonColor = '#BDBDBD'
+    } else {
+      buttonColor = th('colorPrimary')
+    }
+  } else {
+    buttonColor = '#ffffff'
+  }
+
+  // Button Icon Color
+  if (outlined) {
+    if (disabled) {
+      buttonIconColor = '#BDBDBD'
+    } else {
+      buttonIconColor = th('colorPrimary')
+    }
+  } else {
+    buttonIconColor = '#ffffff'
+  }
+
+  // Icon margin
+  if (iconPosition === 'start') {
+    iconMargin = '0 4px 0 0'
+  } else if (iconPosition === 'end') {
+    iconMargin = '0 0 0 4px'
+  } else {
+    iconMargin = '0 auto'
+  }
+  // Icon color
+  if (outlined) {
+    if (disabled) {
+      iconColor = '#BDBDBD'
+    } else if (danger) {
+      iconColor = th('colorError')
+    } else {
+      iconColor = th('colorPrimary')
+    }
+  } else {
+    iconColor = '#ffffff'
+  }
+
+  return children == null && icon !== null ? (
+    <StyledButton
+      background={background}
+      borderColor={borderColor}
+      buttonColor={buttonColor}
+      heightSize={4}
+      widthSize={4}
+    >
+      <Icon color={iconColor} data-testid="iconButton" primary={primary}>
         {icon}{' '}
       </Icon>
     </StyledButton>
   ) : (
     <StyledButton
+      background={background}
+      borderColor={borderColor}
+      buttonColor={buttonColor}
+      data-test-id="iconButton"
       heightSize={4}
       widthSize={6}
-      {...props}
-      data-test-id="iconButton"
     >
       {icon && iconPosition === 'start' && (
         <Icon
-          color={
-            props.outlined
-              ? props.disabled
-                ? '#BDBDBD'
-                : th('colorPrimary')
-              : '#ffffff'
-          }
+          color={buttonIconColor}
           data-testid="leftIconButton"
-          marginRight
-          primary={props.primary}
+          iconMargin={iconMargin}
+          primary={primary}
         >
           {icon}{' '}
         </Icon>
@@ -143,22 +168,16 @@ const IconButton = ({ children, icon, iconPosition, ...props }) =>
       <span>{children}</span>
       {icon && iconPosition === 'end' && (
         <Icon
-          color={
-            props.outlined
-              ? props.disabled
-                ? '#BDBDBD'
-                : th('colorPrimary')
-              : '#ffffff'
-          }
+          color={buttonIconColor}
           data-testid="rightIconButton"
-          marginLeft
+          iconMargin={iconMargin}
         >
           {icon}{' '}
         </Icon>
       )}
     </StyledButton>
   )
-
+}
 IconButton.propTypes = {
   /** The contents of the button (text, icon etc.) */
   children: PropTypes.node,

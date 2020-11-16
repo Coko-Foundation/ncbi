@@ -4,12 +4,11 @@ import PropTypes from 'prop-types'
 import { th } from '@pubsweet/ui-toolkit'
 
 const ModalFooterStyled = styled.div`
-  margin-top: ${th('gridUnit')};
-  height: calc(${th('gridUnit')}* 5);
   display: flex;
+  height: calc(${th('gridUnit')}* 5);
   margin-top: auto;
   padding: calc(${th('gridUnit')}*2);
-  display: flex;
+
   button {
     margin-right: 12px;
   }
