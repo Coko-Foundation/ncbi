@@ -21,6 +21,7 @@ import {
   ModalFooter,
   ModalHeader,
   ProgressBar,
+  ActionButton,
 } from '../../../../components'
 import query from '../../graphql'
 
@@ -104,7 +105,7 @@ export default ({ book }) => {
     fileList,
     currentFile = {},
     isValid,
-  } = useUploadFile()
+  } = useUploadFile(book)
   const [modalIsOpen, setIsOpen] = useState(false)
   const [isUploadEnabled, setUpload] = useState(false)
   const [uploadBookComponent] = useMutation(query.UPLOAD_CONVERT_FILE)
@@ -119,17 +120,14 @@ export default ({ book }) => {
   }, [conversionBulkFinished])
   return (
     <Root>
-      <Button
-        color={th('colorWhite')}
+      <ActionButton
         data-test-id="bookUpload"
         onClick={e => {
           setIsOpen(true)
         }}
-        outline
-        size="small"
       >
         Bulk upload
-      </Button>
+      </ActionButton>
       {!conversionBulkFinished && !modalIsOpen && !isEmpty(currentFile) && (
         <FixedUploadConvertLoader>
           <ProgressBar

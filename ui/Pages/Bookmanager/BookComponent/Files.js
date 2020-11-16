@@ -1,10 +1,7 @@
-/* eslint-disable no-restricted-globals */
-/* eslint-disable no-param-reassign */
+/* eslint-disable react/jsx-props-no-spreading */
 /* eslint-disable jsx-a11y/anchor-is-valid */
-/* eslint-disable no-debugger */
 /* eslint-disable sort-keys */
 /* eslint-disable jsx-a11y/label-has-for */
-/* eslint-disable no-unused-expressions */
 /* eslint-disable react/prop-types */
 import React from 'react'
 import { useMutation } from '@apollo/react-hooks'
@@ -19,25 +16,25 @@ import SupplementaryFiles from './bookComponentFiles/supplementaryFiles'
 import SupportFiles from './bookComponentFiles/supportFiles'
 import ImageFiles from './bookComponentFiles/imageFiles'
 import ReviewFiles from './bookComponentFiles/reviewFiles'
-import { ProgressBar, Notification } from './../../../components'
-import useUploadFile from './../../../common/useUploadFile'
+import { ProgressBar, Notification } from '../../../components'
+import useUploadFile from '../../../common/useUploadFile'
 import query from '../graphql'
 
 const Line = styled.div`
-  height: 1px;
   border: 1px solid ${lighten('colorPrimary', 0.8)};
+  height: 1px;
   margin: ${th('gridUnit')} 0 ${th('gridUnit')};
 `
 const FileUpload = styled.span`
-  margin: ${th('gridUnit')};
   border: 1px solid #eee;
+  margin: ${th('gridUnit')};
   padding: calc(${th('gridUnit')}*2);
 `
 
 const Wraper = styled.div`
   flex-direction: column;
-  padding: ${th('gridUnit')};
   margin-left: ${th('gridUnit')};
+  padding: ${th('gridUnit')};
 `
 const AccordionWraper = styled.div`
   display: block;
@@ -50,6 +47,7 @@ const checkFileNames = (file1, file2) =>
   file2.replace(/\.[^/.]+$/, '') !== file1.replace(/\.[^/.]+$/, '')
 
 const Files = ({ values = {} }) => {
+  // eslint-disable-next-line no-restricted-globals
   location.hash = 'files'
 
   const [uploadBookComponent, { loading, error: uploadError }] = useMutation(
@@ -70,12 +68,7 @@ const Files = ({ values = {} }) => {
         getOperationName(query.GET_BOOK_COMPONENT),
       ],
       variables: {
-        files: [
-          Object.assign({
-            fileSize: fileVersion.size,
-            data: fileVersion,
-          }),
-        ],
+        files: [{ fileSize: fileVersion.size, data: fileVersion }],
         id: values.bookId,
       },
     }).then(() => {
@@ -87,6 +80,7 @@ const Files = ({ values = {} }) => {
       })
     })
 
+    // eslint-disable-next-line no-unused-expressions
     uploadError
       ? Notification({
           message: 'Could not upload file ',
@@ -95,8 +89,8 @@ const Files = ({ values = {} }) => {
         })
       : null
   }
-
-  let disableUploadButton = values?.publishedDate
+  let disableUploadButton =
+    values?.publishedDate || values.status === 'converting'
   const checkFileName = checkFileNames(
     values?.publishedVersions[0]?.metadata.filename,
     fileVersion?.name,
