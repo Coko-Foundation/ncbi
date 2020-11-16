@@ -1,15 +1,16 @@
 /* eslint-disable react/jsx-props-no-spreading */
 /* eslint-disable no-unused-expressions */
+/* eslint-disable react/jsx-props-no-spreading */
+/* eslint-disable react/jsx-key */
 /* eslint-disable no-param-reassign */
 /* eslint-disable consistent-return */
 /* eslint-disable react/jsx-sort-props */
-/* eslint-disable sort-keys */
 /* eslint-disable react/prop-types */
 import React, { useEffect, useState } from 'react'
 import styled from 'styled-components'
 import { useQuery, useMutation, useApolloClient } from '@apollo/react-hooks'
 import { getOperationName } from 'apollo-utilities'
-import { Accordion, Button, Checkbox } from '@pubsweet/ui'
+import { Accordion, Button } from '@pubsweet/ui'
 import { th } from '@pubsweet/ui-toolkit'
 import { cloneDeep } from 'lodash'
 import DivisionContainer from './Book/DivisionContainer'
@@ -23,6 +24,7 @@ import {
   Line,
   BookIcon,
   Notification,
+  Checkbox,
 } from '../../components'
 import { FilterButton } from '../Filters'
 import useMenu from '../../common/useMenu'
@@ -227,7 +229,10 @@ const BookManagerPage = ({
       setSelectedRows(
         cloneDeep(
           data?.getBook?.bookComponents.filter(
-            itm => itm.componentType !== PART && itm.divisionId === body.id,
+            itm =>
+              itm.componentType !== PART &&
+              itm.status !== 'converting' &&
+              itm.divisionId === body.id,
           ),
         ),
       )
@@ -278,7 +283,8 @@ const BookManagerPage = ({
       variables: { bookId },
     })
   })
-  if (loading) return null
+
+  if (loading || !treeList) return null
   return (
     <>
       <NavBar
@@ -290,11 +296,7 @@ const BookManagerPage = ({
           //   value={search.value}
           //   width="50px!important"
           // />,
-          <BookTOC
-            key="nav_1"
-            book={data?.getBook}
-            divisions={data?.getBook.divisions}
-          />,
+          <BookTOC key="nav_1" book={data?.getBook} />,
           <FilterButton key="nav_2" />,
         ]}
         pushRightAfter={1}
@@ -328,9 +330,10 @@ const BookManagerPage = ({
             {section.label === 'body' && (
               <SelectAll>
                 <Checkbox
-                  label="Select All "
+                  label="Select all"
+                  name="selectAll"
                   checked={selectAll}
-                  onChange={event => setSelectAll(event.target.checked)}
+                  onChange={ischecked => setSelectAll(ischecked)}
                 />
               </SelectAll>
             )}
@@ -425,6 +428,11 @@ const BookManagerPage = ({
                   !partId ||
                   (partId &&
                     data.getBook.parts.findIndex(x => x.id === partId) > -1)
+
+                const div =
+                  divisionId &&
+                  data.getBook.divisions.find(x => x.id === divisionId)
+                div.label !== 'body' ? (partId = null) : null
                 if (correctDivision && correctPart) {
                   updateBookComponentOrder({
                     refetchQueries: [getOperationName(query.GET_BOOK_USERS)],

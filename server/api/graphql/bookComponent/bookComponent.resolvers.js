@@ -465,13 +465,11 @@ const addBookComponent = async (_, { id: bookId, input }, context) => {
 module.exports = {
   BookComponent: {
     async channels(bookComponent, _, ctx) {
-      console.log('channels')
-      return await Channel.query().where({
+      return Channel.query().where({
         bookComponentVersionId: bookComponent.bookComponentVersionId,
       })
     },
     async divisionId(bookComponent, _, ctx) {
-      console.log('divisionId')
       let divisionId = 0
       const id = bookComponent.parentId
         ? bookComponent.parentId
@@ -487,11 +485,9 @@ module.exports = {
         }
       })
 
-      console.log('divisionId - end')
       return divisionId
     },
     async fileVersions(bookComponent) {
-      console.log('fileVersions')
       bookComponent = await new BookComponent(bookComponent)
         .getBookComponentVersions()
         .orderByRaw('file_versions.version_name::int desc')
@@ -503,12 +499,9 @@ module.exports = {
         }),
       )
 
-      console.log('fileVersions - end')
-
       return await bookComponent.fileVersions
     },
     async publishedVersions(bookComponent, _, ctx) {
-      console.log('publishedVersions')
       const parentId = bookComponent.parentId
         ? bookComponent.parentId
         : bookComponent.id
@@ -523,7 +516,6 @@ module.exports = {
         })
         .orderByRaw('book_component.version_name::int asc')
 
-      console.log('publishedVersions - end')
       return bookComponentModel
     },
     async teams(bookComponent, _, ctx) {

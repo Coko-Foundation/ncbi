@@ -625,68 +625,83 @@ const NEW_PART = gql`
   mutation addBookComponent($id: ID!, $input: BookPart) {
     addBookComponent(id: $id, input: $input) {
       id
-  bookId
-  bookComponentVersionId
-  fileVersions {
-    ${bookComponentVersion}
-  }
-  componentType
-  title
-  updated
-  created
-  publishedDate
-  abstract
-  divisionId
-  versionName
-  isReplacement
-  status
-  teams {
-    id
-    role
-    members {
-      id
-      user {
-        username
-        givenName
-        surname
-        id
-        status
+      bookId
+      bookComponentVersionId
+      fileVersions {
+        ${bookComponentVersion}
       }
+      componentType
+      title
+      updated
+      created
+      publishedDate
+      abstract
+      divisionId
+      versionName
+      isReplacement
       status
+      teams {
+        id
+        role
+        members {
+          id
+          user {
+            username
+            givenName
+            surname
+            id
+            status
+          }
+          status
+        }
+        object {
+          objectId
+          objectType
+        }
+        name
+      }
+      metadata {
+        author {
+          ${editorAuthor}
+        }
+        book_component_id
+        language
+        alt_title
+        sub_title
+        date_created
+        date_updated
+        section_titles
+        filename
+      }
+      channels {
+        id
+        topic
+      }
+      reviewsResponse {
+        id
+        messageId
+        bookComponentVersionId
+        userId
+        fileVersionId
+        decision
+      }
+      publishedVersions {
+        id
+        bookId
+        bookComponentVersionId
+        metadata {
+          filename
+        }
+        publishedDate
+        status
+        isReplacement
+        versionName
+        fileVersions {
+          ${bookComponentVersion}
+        }
+      }
     }
-    object {
-      objectId
-      objectType
-    }
-    name
   }
-  metadata {
-    author {
-      ${editorAuthor}
-    }
-    book_component_id
-    language
-    alt_title
-    sub_title
-    date_created
-    date_updated
-    section_titles
-    filename
-  }
-  channels {
-    id
-    topic
-  }
- 
-  reviewsResponse {
-    id
-    messageId
-    bookComponentVersionId
-    userId
-    fileVersionId
-    decision
-  }
-  }}
 `
 
 const NEW_MESSAGE = gql`
