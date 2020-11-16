@@ -1,3 +1,4 @@
+/* eslint-disable react/jsx-props-no-spreading */
 /* eslint-disable no-debugger */
 /* eslint-disable react/prop-types */
 import React, { useContext, useState } from 'react'
@@ -9,7 +10,7 @@ import { useRouteMatch } from 'react-router-dom'
 import { ModalProvider } from '@pubsweet/ui/src/molecules/modal'
 import * as constants from '../../config/constants.json'
 import { MenuProvider } from '../menuContext'
-import { AppBar, ActionButtonUI } from '../../ui/components'
+import { AppBar, ActionButton } from '../../ui/components'
 import CurrentUserContext, { CurrentUserProvider } from '../userContext'
 import { ConstantsProvider } from '../constantsContext'
 
@@ -56,13 +57,13 @@ const Navigation = ({ menu }) => {
   const global = []
   if (currentUser && currentUser.auth.isSysAdmin) {
     global.push(
-      <ActionButtonUI
+      <ActionButton
         active={!!location}
         data-test-id="admin-page"
         to="/admin/organization"
       >
         Admin
-      </ActionButtonUI>,
+      </ActionButton>,
     )
   }
   if (currentUser) {
