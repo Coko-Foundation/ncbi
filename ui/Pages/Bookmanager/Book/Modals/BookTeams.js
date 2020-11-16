@@ -15,6 +15,7 @@ import {
   ModalFooter,
   ModalHeader,
   TableWithToolbar,
+  ActionButton,
 } from '../../../../components'
 import { FormBookTeam } from '../Form'
 
@@ -26,6 +27,7 @@ const BookTitle = styled.span`
 `
 const Root = styled.div`
   font-family: ${th('fontInterface')};
+  width: 100%;
 `
 
 export default ({ book }) => {
@@ -48,113 +50,110 @@ export default ({ book }) => {
 
   return (
     <Root>
-      <Button
-        color={th('colorWhite')}
+      <ActionButton
         data-test-id="bookTeams"
         onClick={e => {
           setIsOpen(true)
         }}
-        outline
-        size="small"
       >
         Team
-      </Button>
+      </ActionButton>
 
-        <Modal isOpen={modalIsOpen}>
-          <TableWithToolbar query={query.GET_BOOK_COMPONENT} tools={[]}>
-            {tableProps => (
-              <>
-                <ModalHeader hideModal={() => setIsOpen(false)}>
-                  Team: <BookTitle>{book.title}</BookTitle>
-                </ModalHeader>
-                <ModalBody height="60vh">
-                  <FormBookTeam
-                    book={book}
-                    formikFormRef={modalRef}
-                    tableProps={tableProps}
-                    teamMembers={verifiedUsers || []}
-                  />
-                </ModalBody>
-                <ModalFooter>
-                  <Button
-                    data-test-id="save-book-team"
-                    onClick={async () => {
-                      const formData = await modalRef.current.triggerSave()
-                      if (formData) {
-                        book.teams.forEach(team => {
-                          if (
-                            !formData.teamMembers.find(
-                              data => data.teamId === team.id,
-                            )
-                          ) {
-                            formData.teamMembers.push({
-                              teamId: team.id,
-                              userId: null,
-                            })
-                          }
-                        })
+      <Modal isOpen={modalIsOpen}>
+        <TableWithToolbar query={query.GET_BOOK_COMPONENT} tools={[]}>
+          {tableProps => (
+            <>
+              <ModalHeader hideModal={() => setIsOpen(false)}>
+                Team: <BookTitle>{book.title}</BookTitle>
+              </ModalHeader>
+              <ModalBody height="60vh">
+                <FormBookTeam
+                  book={book}
+                  formikFormRef={modalRef}
+                  tableProps={tableProps}
+                  teamMembers={verifiedUsers || []}
+                />
+              </ModalBody>
+              <ModalFooter>
+                <Button
+                  data-test-id="save-book-team"
+                  onClick={async () => {
+                    const formData = await modalRef.current.triggerSave()
+                    if (formData) {
+                      book.teams.forEach(team => {
+                        if (
+                          !formData.teamMembers.find(
+                            data => data.teamId === team.id,
+                          )
+                        ) {
+                          formData.teamMembers.push({
+                            teamId: team.id,
+                            userId: null,
+                          })
+                        }
+                      })
 
-                        const updatedTeams = map(
-                          groupBy(formData.teamMembers, data => data.teamId),
-                          grouped => {
-                            const members = grouped.map(group => {
-                              if (group.userId) {
-                                return {
-                                  status: 'enabled',
-                                  user: { id: group.userId },
-                                }
+                      const updatedTeams = map(
+                        groupBy(formData.teamMembers, data => data.teamId),
+                        grouped => {
+                          const members = grouped.map(group => {
+                            if (group.userId) {
+                              return {
+                                status: 'enabled',
+                                user: { id: group.userId },
                               }
-                              return null
-                            })
-
-                            return {
-                              id: grouped[0].teamId,
-                              team: { members },
                             }
-                          },
-                        )
+                            return null
+                          })
 
-                        updateBookTeam({
-                          awaitRefetchQueries: true,
-                          refetchQueries: [
-                            getOperationName(query.GET_BOOK_COMPONENT),
-                          ],
-                          variables: {
-                            input: updatedTeams,
-                          },
-                        })
+                          return {
+                            id: grouped[0].teamId,
+                            team: { members },
+                          }
+                        },
+                      )
 
-                        setIsOpen(false)
-                      }
-                    }}
-                    primary
-                  >
-                    Save
-                  </Button>
+                      updateBookTeam({
+                        awaitRefetchQueries: true,
+                        refetchQueries: [
+                          getOperationName(query.GET_BOOK_COMPONENT),
+                        ],
+                        variables: {
+                          input: updatedTeams,
+                        },
+                      })
 
-                  <Button
-                    color={th('colorPrimary')}
-                    data-test-id="cancel-book-metadata"
-                    onClick={() => setIsOpen(false)}
-                    outline
-                    size="small"
-                  >
-                    Cancel
-                  </Button>
-                  <IconButton
-                    icon="trash-2"
-                    onClick={async () => {
-                      modalRef.current.unassign(tableProps.selectedRows)
-                    }}
-                    primary
-                  >
-                    Remove from team
-                  </IconButton>
-                </ModalFooter>
-              </>
-            )}
-          </TableWithToolbar>
-        </Modal>
+                      setIsOpen(false)
+                    }
+                  }}
+                  primary
+                >
+                  Save
+                </Button>
+
+                <Button
+                  color={th('colorPrimary')}
+                  data-test-id="cancel-book-metadata"
+                  onClick={() => setIsOpen(false)}
+                  outline
+                  size="small"
+                >
+                  Cancel
+                </Button>
+                <IconButton
+                  icon="trash-2"
+                  onClick={async () => {
+                    modalRef.current.unassign(tableProps.selectedRows)
+                  }}
+                  primary
+                >
+                  Remove from team
+                </IconButton>
+              </ModalFooter>
+            </>
+          )}
+        </TableWithToolbar>
+      </Modal>
     </Root>
   )
 }
