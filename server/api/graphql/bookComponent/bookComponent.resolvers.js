@@ -2,7 +2,7 @@
 /* eslint-disable no-return-await */
 /* eslint-disable no-param-reassign */
 const uuid = require('uuid')
-const { map, groupBy, flatten, uniq } = require('lodash')
+const { flatten, uniq } = require('lodash')
 const FileType = require('file-type')
 const concat = require('concat-stream')
 const {
@@ -245,28 +245,6 @@ const uploadConvertFiles = async (_, { files, id: bookId }, context) => {
     data.bookComponentId = createdBookComponent.id
     msg = await iteration.next()
   }
-
-  const divisions = await Division.query().where({
-    bookId,
-  })
-
-  const bookComponentPerDivision = groupBy(bookComponents, bc => {
-    const division = divisions.find(div =>
-      BookComponent.typesPerDivision()[div.label].includes(bc.componentType),
-    )
-    return division.id
-  })
-
-  await Promise.all(
-    map(bookComponentPerDivision, async (key, value) => {
-      const divisionService = new DivisionService(
-        divisions.find(div => div.id === value),
-      )
-      await divisionService.addBookComponents(key)
-
-      return flatten(value)
-    }),
-  )
 
   book = await book.getDivisions()
 
