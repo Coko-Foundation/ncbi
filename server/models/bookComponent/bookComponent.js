@@ -264,6 +264,27 @@ class BookComponent extends BaseModel {
       frontMatter: ['dedication', 'foreword', 'front-matter-part', 'preface'],
     }
   }
+
+  async createTeams() {
+    const { Team } = require('@pubsweet/models')
+    const teams = [
+      {
+        role: 'author',
+        name: 'Author',
+        objectType: this.type,
+        objectId: this.id,
+      },
+      {
+        role: 'Previewer',
+        name: 'Previewer',
+        objectType: this.type,
+        objectId: this.id,
+      },
+    ]
+
+    // eslint-disable-next-line no-return-await
+    return await Team.query().insert(teams).returning('*')
+  }
 }
 
 module.exports = BookComponent

@@ -3,13 +3,18 @@
 /* eslint-disable no-console */
 /* eslint-disable no-await-in-loop */
 /* eslint-disable no-restricted-syntax */
-const { Errors, NcbiNotificationMessage } = require('@pubsweet/models')
+const {
+  Errors,
+  NcbiNotificationMessage,
+  BookComponentVersion,
+  BookComponent,
+} = require('@pubsweet/models')
 const pick = require('lodash/pick')
 const { pubsubManager } = require('pubsweet-server')
 
 const InputMessage = require('../ncbiConnectionManager/inputMessage')
 const BookPart = require('../xmlBaseModel/bookPart')
-const BookComponentService = require('./bookComponentService')
+const Chapter = require('../ChapterService/chapter')
 const PreviewCreate = require('./previewCreate')
 
 const { getPubsub } = pubsubManager
@@ -35,19 +40,16 @@ class BookComponentConversion extends InputMessage {
         },
       )
 
-      const {
-        model: { bookId, metadata },
-      } = await BookComponentService.getBookComponent({
+      const { bookId, metadata } = await BookComponent.query().findOne({
         id: bookComponentId,
       })
 
       let createdBookComponent = null
       if (parsedData) {
-        createdBookComponent = await BookComponentService.CreateNewVersion({
+        const chapter = new Chapter({
           abstract: parsedData.metadata.abstract,
-          bookId,
           componentType: parsedData.type,
-          files: await this.transformFiles(bookComponentId, val.data.job_id),
+          files: await this.transformFiles(val.data.job_id),
           id: bookComponentId,
           metadata: {
             ...parsedData.metadata,
@@ -65,6 +67,8 @@ class BookComponentConversion extends InputMessage {
           title: parsedData.metadata.title,
         })
 
+        createdBookComponent = await chapter.executeCommand('update')
+
         if (!val.hasErrors()) {
           const previewCreate = new PreviewCreate(createdBookComponent)
           await previewCreate.start()
@@ -80,7 +84,7 @@ class BookComponentConversion extends InputMessage {
       if (createdBookComponent) {
         pubsub.publish(
           `${CONVERSION_COMPLETED}.${bookId}`,
-          createdBookComponent.model,
+          createdBookComponent,
         )
       }
     }
@@ -88,11 +92,14 @@ class BookComponentConversion extends InputMessage {
   }
 
   // eslint-disable-next-line class-methods-use-this
-  async logErrors(notices, bookComponentService) {
-    if (bookComponentService) {
-      const fileVersions = await bookComponentService.latestBookComponentVersion(
-        {},
-      )
+  async logErrors(notices, bookComponent) {
+    if (bookComponent) {
+      const fileVersion = await BookComponentVersion.query()
+        .findOne({
+          bookComponentId: bookComponent.bookComponentVersionId,
+        })
+        .orderByRaw('book_component_version.version_name::int desc')
+
       await Errors.query().insert(
         notices.map(notice =>
           Object.assign(
@@ -104,8 +111,8 @@ class BookComponentConversion extends InputMessage {
               'message',
             ]),
             {
-              bookComponentId: bookComponentService.model.id,
-              bookComponentVersionId: fileVersions.id,
+              bookComponentId: bookComponent.id,
+              bookComponentVersionId: fileVersion.id,
             },
           ),
         ),
@@ -113,17 +120,8 @@ class BookComponentConversion extends InputMessage {
     }
   }
 
-  async transformFiles(bookComponentId, id) {
-    const {
-      model: { metadata },
-    } = await BookComponentService.getBookComponent({ id: bookComponentId })
-
+  async transformFiles(id) {
     return [
-      {
-        bookComponentId: null,
-        category: 'source',
-        fileId: metadata.fileId,
-      },
       {
         bookComponentId: null,
         category: 'converted',

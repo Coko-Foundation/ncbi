@@ -1,3 +1,4 @@
+/* eslint-disable react/destructuring-assignment */
 /* eslint-disable react/prop-types */
 import React, { Component } from 'react'
 import styled from 'styled-components'
@@ -19,36 +20,56 @@ class Container extends Component {
     let style = {
       minHeight: '80px',
     }
-    if (this.props.isOver) {
+    const {
+      isOver,
+      testId,
+      canDrag,
+      pushCard,
+      collapsed,
+      divisionName,
+      dragComponent,
+      divisionId,
+      moveCard,
+      onRowClick,
+      pushOneLevelUp,
+      removeCard,
+      reorderPartComponent,
+      selectedRows,
+      setCardChild,
+      setCollapsedPart,
+      setSelectedRows,
+      updateOrder,
+    } = this.props
+    if (isOver) {
       style = Object.assign(style, { border: '1px dashed grey' })
     }
+
     return connectDropTarget(
-      <div data-test-id={this.props.testId} style={{ ...style }}>
+      <div data-test-id={testId} style={{ ...style }}>
         {bookComponents.map((bookComponent, i) =>
           bookComponent.title ? (
             <>
               <BookComponentRow
                 book={book}
-                canDrag={this.props.canDrag}
-                changeSection={this.props.pushCard}
-                // collapseAll={collapseAll}
-                collapsedParts={this.props.collapsed}
-                divisionName={this.props.divisionName}
-                dragComponent={this.props.dragComponent}
+                canDrag={canDrag}
+                changeSection={pushCard}
+                collapsedParts={collapsed}
+                divisionName={divisionName}
+                dragComponent={dragComponent}
                 index={i}
                 key={`BookComponentRow${bookComponent.id}`}
-                listId={this.props.divisionId}
-                moveCard={this.props.moveCard}
-                onRowClick={this.props.onRowClick}
-                pushOneLevelUp={this.props.pushOneLevelUp}
-                removeCard={this.props.removeCard}
-                reorderPartComponent={this.props.reorderPartComponent}
+                listId={divisionId}
+                moveCard={moveCard}
+                onRowClick={onRowClick}
+                pushOneLevelUp={pushOneLevelUp}
+                removeCard={removeCard}
+                reorderPartComponent={reorderPartComponent}
                 row={bookComponent}
-                selectedRows={this.props.selectedRows}
-                setCardChild={this.props.setCardChild}
-                setCollapsed={this.props.setCollapsedPart}
-                setSelectedRows={this.props.setSelectedRows}
-                updateOrder={this.props.updateOrder}
+                selectedRows={selectedRows}
+                setCardChild={setCardChild}
+                setCollapsed={setCollapsedPart}
+                setSelectedRows={setSelectedRows}
+                updateOrder={updateOrder}
               />
             </>
           ) : (

@@ -13,6 +13,7 @@ const {
 const {
   Book,
   BookComponent,
+  BookComponentVersion,
   BookComponentFile,
   Channel,
   Division,
@@ -22,12 +23,13 @@ const {
 } = require('@pubsweet/models')
 
 const {
+  BookComponentOrder,
+  BookComponentService,
+  Chapter,
+  DivisionService,
+  FileService,
   StreamService,
   WordPackage,
-  BookComponentService,
-  BookComponentOrder,
-  FileService,
-  DivisionService,
 } = require('../../../services')
 
 const { ON_UPLOAD_PROGRESS } = asyncIterators
@@ -38,33 +40,16 @@ const getBookComponents = async (_, { bookId }, ctx) => {
   const bookComponent = await BookComponent.query().where({ bookId })
   return bookComponent
 }
-const getBookComponent = async (_, { id }, ctx) => {
-  // eslint-disable-next-line no-return-await
-  let bookComponent = await BookComponent.query().findOne({
+const getBookComponent = async (_, { id }, ctx) =>
+  BookComponent.query().findOne({
     bookComponentVersionId: id,
   })
 
-  bookComponent = await bookComponent
-    .getBookComponentVersions()
-    .orderByRaw('file_versions.version_name::int desc')
-
-  const teams = await ctx.connectors.Team.fetchAll(
-    {
-      objectId: bookComponent.id,
-    },
-    ctx,
-    { eager: '[members.[user, alias]]' },
-  )
-
-  return { ...bookComponent, teams }
-}
-
 const createNewPublishedVersion = async (_, { id }, context) => {
-  const bookComponentService = await BookComponentService.getBookComponent({
-    id,
-  })
+  const bookComponent = await BookComponent.query().findOne({ id })
+  const chapter = new Chapter({ ...bookComponent })
 
-  return bookComponentService.newVersion(context.user)
+  return chapter.executeCommand('newVersion')
 }
 
 const uploadReplaceSupplementaryFile = async (_, { file, id }, context) => {
@@ -246,38 +231,18 @@ const uploadConvertFiles = async (_, { files, id: bookId }, context) => {
       },
     })
 
-    const componentService = await BookComponentService.getBookComponentByFilename(
-      { bookId, parentId: null },
-      data.file.name,
-    )
+    const { data: createdBookComponent, action } = await Chapter.createVersion({
+      bookId,
+      filename: data.file.name,
+      fileId: data.file.id,
+      ownerId: context.user,
+    })
 
-    const id = componentService ? componentService.model.id : uuid.v4()
-
-    if (componentService) {
-      await BookComponent.query()
-        .patch({
-          metadata: {
-            ...componentService.model.metadata,
-            fileId: data.file.id,
-            filename: data.file.name,
-          },
-          status: 'converting',
-        })
-        .findOne({ id: componentService.model.id })
-    } else {
-      const newBookComponent = await BookComponentService.create({
-        bookId,
-        id,
-        metadata: { fileId: data.file.id, filename: data.file.name },
-        ownerId: context.user,
-        status: 'converting',
-        title: 'Untitled',
-      })
-
-      bookComponents.push(newBookComponent)
+    if (action === 'create') {
+      bookComponents.push(createdBookComponent)
     }
 
-    data.bookComponentId = id
+    data.bookComponentId = createdBookComponent.id
     msg = await iteration.next()
   }
 
@@ -287,9 +252,7 @@ const uploadConvertFiles = async (_, { files, id: bookId }, context) => {
 
   const bookComponentPerDivision = groupBy(bookComponents, bc => {
     const division = divisions.find(div =>
-      BookComponent.typesPerDivision()[div.label].includes(
-        bc.model.componentType,
-      ),
+      BookComponent.typesPerDivision()[div.label].includes(bc.componentType),
     )
     return division.id
   })
@@ -444,14 +407,26 @@ const publishBookComponents = async (_, { bookComponent }, ctx) => {
 
 const readyToPublishComponents = async (_, { bookComponents }, ctx) => {
   const allBookComponentServices = await Promise.all(
-    bookComponents.map(
-      async bc =>
-        await BookComponent.query()
-          .patchAndFetchById(bc.id, {
-            status: 'pre-published',
-          })
-          .returning('*'),
-    ),
+    bookComponents.map(async bc => {
+      const bookComponent = await BookComponent.query().patchAndFetchById(
+        bc.id,
+        {
+          status: 'pre-published',
+        },
+      )
+
+      const bcv = await BookComponentVersion.query()
+        .findOne({
+          bookComponentId: bookComponent.bookComponentVersionId,
+        })
+        .orderByRaw('book_component_version.version_name::int desc')
+
+      await BookComponentVersion.query().patchAndFetchById(bcv.id, {
+        status: 'pre-published',
+      })
+
+      return bookComponent
+    }),
   )
 
   ctx.connectors.Events.model.notify('readyToPublish', {
@@ -463,38 +438,40 @@ const readyToPublishComponents = async (_, { bookComponents }, ctx) => {
 }
 
 const addBookComponent = async (_, { id: bookId, input }, context) => {
-  const bookCompService = await BookComponentService.create(
-    {
+  const bookComponent = new BookComponent({
+    abstract: input.content,
+    bookId,
+    componentType: 'part',
+    metadata: {
       abstract: input.content,
-      bookId,
-      componentType: 'part',
-      metadata: {
-        abstract: input.content,
-        author: input.metadata.editor,
-        title: input.name,
-      },
-      ownerId: context.user,
+      author: input.metadata.editor,
       title: input.name,
     },
-    context.user,
-  )
+    ownerId: context.user,
+    title: input.name,
+  })
+
+  const createdBookComponent = await bookComponent.save()
+
   const divisionService = await DivisionService.getDivision({
     bookId,
     label: 'body',
   })
-  await divisionService.addBookComponents([bookCompService])
+  await divisionService.addBookComponents([createdBookComponent])
 
-  return bookCompService.model
+  return createdBookComponent
 }
 
 module.exports = {
   BookComponent: {
     async channels(bookComponent, _, ctx) {
+      console.log('channels')
       return await Channel.query().where({
         bookComponentVersionId: bookComponent.bookComponentVersionId,
       })
     },
     async divisionId(bookComponent, _, ctx) {
+      console.log('divisionId')
       let divisionId = 0
       const id = bookComponent.parentId
         ? bookComponent.parentId
@@ -510,18 +487,28 @@ module.exports = {
         }
       })
 
+      console.log('divisionId - end')
       return divisionId
     },
     async fileVersions(bookComponent) {
+      console.log('fileVersions')
+      bookComponent = await new BookComponent(bookComponent)
+        .getBookComponentVersions()
+        .orderByRaw('file_versions.version_name::int desc')
+
       bookComponent.fileVersions = Promise.all(
         (bookComponent.fileVersions || []).map(async fv => {
           fv.files = await fv.getFiles({})
           return fv
         }),
       )
+
+      console.log('fileVersions - end')
+
       return await bookComponent.fileVersions
     },
     async publishedVersions(bookComponent, _, ctx) {
+      console.log('publishedVersions')
       const parentId = bookComponent.parentId
         ? bookComponent.parentId
         : bookComponent.id
@@ -535,7 +522,18 @@ module.exports = {
           parentId: null,
         })
         .orderByRaw('book_component.version_name::int asc')
+
+      console.log('publishedVersions - end')
       return bookComponentModel
+    },
+    async teams(bookComponent, _, ctx) {
+      return await ctx.connectors.Team.fetchAll(
+        {
+          objectId: bookComponent.id,
+        },
+        ctx,
+        { eager: '[members.[user, alias]]' },
+      )
     },
     async reviewsFiles(bookComponent, _, ctx) {
       if (bookComponent.componentType === 'part') return []
@@ -543,7 +541,9 @@ module.exports = {
         bookComponentVersionId: bookComponent.bookComponentVersionId,
       })
 
-      const messages = await Message.query().whereIn('channelId', [channel.id])
+      const messages = await Message.query()
+        .whereIn('channelId', [channel.id])
+        .debug()
 
       const files = await File.query()
         .select([
@@ -556,17 +556,20 @@ module.exports = {
           'files.category',
         ])
         .whereIn('id', flatten(messages.map(message => message.files)))
+        .debug()
 
       return files
     },
     async reviewsResponse(bookComponent, _, ctx) {
-      const fileVersions = await bookComponent.fileVersions
+      const { fileVersions } = await new BookComponent(bookComponent)
+        .getBookComponentVersions()
+        .orderByRaw('file_versions.version_name::int desc')
 
       return fileVersions.length > 0 && fileVersions[0].bookComponentId
         ? await Review.query().where({
-          bookComponentVersionId: fileVersions[0].bookComponentId,
-          fileVersionId: fileVersions[0].id,
-        })
+            bookComponentVersionId: fileVersions[0].bookComponentId,
+            fileVersionId: fileVersions[0].id,
+          })
         : []
     },
     async supplementaryFiles(bookComponent, _, ctx) {

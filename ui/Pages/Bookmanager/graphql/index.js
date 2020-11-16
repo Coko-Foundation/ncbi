@@ -205,6 +205,21 @@ const GET_BOOK_USERS = gql`
           decision
         }
 
+        publishedVersions {
+          id
+          bookId
+          bookComponentVersionId
+          metadata {
+            filename
+          }
+          publishedDate
+          status
+          isReplacement
+          versionName
+          fileVersions {
+            ${bookComponentVersion}
+          }
+        }
         metadata {
           author {
             ${editorAuthor}
@@ -405,6 +420,21 @@ const UPLOAD_CONVERT_FILE = gql`
           status
           fileVersions {
             ${bookComponentVersion}
+          }
+          publishedVersions {
+            id
+            bookId
+            bookComponentVersionId
+            metadata {
+              filename
+            }
+            publishedDate
+            status
+            isReplacement
+            versionName
+            fileVersions {
+              ${bookComponentVersion}
+            }
           }
           metadata {
             author {
