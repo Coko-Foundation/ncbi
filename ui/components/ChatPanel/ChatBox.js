@@ -51,6 +51,7 @@ export default ({
   users,
   title,
   hideFiles,
+  disabled,
 }) => {
   if (users.currentUser)
     users.currentUser.rolesList = users.usersList
@@ -148,6 +149,7 @@ export default ({
         background="transparent"
         color="#0B65CB"
         dataTestId="show-feedback"
+        disabled={disabled}
         icon={modalIsOpen ? 'chevron-down' : 'chevron-up'}
         iconPosition="end"
         onClick={e => {

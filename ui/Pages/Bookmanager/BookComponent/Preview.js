@@ -13,16 +13,12 @@ import ConfirmPublishing from './ConfirmPublishing'
 import FeedBack from './FeedBack'
 import ReadyToPublishModal from './ReadyToPublishModal'
 
-const Button = styled(uiButton)`
-  background: grey;
-
-  &:hover {
-    background: grey;
-  }
-
-  &:focus {
-    background: grey;
-  }
+const NoPreviewNote = styled.div`
+  align-content: center;
+  align-items: center;
+  align-self: center;
+  display: flex;
+  justify-content: center;
 `
 
 const Preview = ({ book, values }) => {
@@ -130,9 +126,22 @@ const Preview = ({ book, values }) => {
     }
   }, [values?.fileVersions])
 
-  if (!previewLink) return null
-  return (
-    <>
+  let previewTabText = ''
+  if (values.status === 'converting') {
+    previewTabText = 'Preview will display when file converts successfully.'
+  } else if (values?.status === 'error') {
+    previewTabText =
+      'No preview available. Resolve errors to generate the preview.'
+  } else if (values?.status === 'newVersion') {
+    previewTabText = 'Upload a file to generate a preview.'
+  }
+
+  let previewContent = <NoPreviewNote>{previewTabText}</NoPreviewNote>
+  let preventActions = true
+
+  if (previewLink) {
+    preventActions = false
+    previewContent = (
       <iframe
         frameBorder="0"
         height="700"
@@ -143,13 +152,18 @@ const Preview = ({ book, values }) => {
         title="prev"
         width="100%"
       />
+    )
+  }
+  return (
+    <>
+      {previewContent}
       <ActionBar
         items={[
           <ConfirmPublishing
             book={book}
             bookComponents={values ? [values] : []}
             data-test-id="save-book-component-metadata"
-            disabled={!(values?.status === 'pre-published')}
+            disabled={preventActions || !(values?.status === 'pre-published')}
             key="1"
             primary
           />,
@@ -157,7 +171,9 @@ const Preview = ({ book, values }) => {
           <IconButton
             data-test-id="save-book-component-metadata"
             disabled={
-              values?.status === 'published' || values?.status === 'converting'
+              preventActions ||
+              values?.status === 'published' ||
+              values?.status === 'converting'
             }
             key="2"
             onClick={() => {
@@ -184,6 +200,7 @@ const Preview = ({ book, values }) => {
             book={book}
             bookComponent={values}
             data-test-id="book-component-feedback"
+            disabled={preventActions}
             key="3"
             primary
           />,

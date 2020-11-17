@@ -6,10 +6,11 @@
 /* eslint-disable jsx-a11y/label-has-for */
 /* eslint-disable no-unused-expressions */
 /* eslint-disable react/prop-types */
-import React, { useContext, useState } from 'react'
+import React, { useContext, useState, useEffect } from 'react'
 import { Button, Icon } from '@pubsweet/ui'
 import { useQuery } from '@apollo/react-hooks'
 import DatePicker from 'react-datepicker'
+import _ from 'lodash'
 import 'react-datepicker/dist/react-datepicker.css'
 import { th } from '@pubsweet/ui-toolkit'
 import moment from 'moment'
@@ -36,6 +37,7 @@ const Wraper = styled.div`
 
 const TextWrapper = styled.div`
   background: #eee;
+  margin-bottom: ${th('gridUnit')};
   padding: ${th('gridUnit')};
 `
 
@@ -52,11 +54,23 @@ const ShowMore = styled.div`
     padding: 0 10px;
     position: absolute;
   }
+  width: 100%;
+`
+const ErrorHeader = styled.div`
+  font-size: 12pt;
+  font-weight: 600;
+  margin-top: ${th('gridUnit')};
+`
+const Severities = styled.ul`
+  font-size: 12pt;
+  list-style: disc;
+  margin: 0;
 `
 
 const Errors = ({ book, values }) => {
   location.hash = 'errors'
   const [showHistory, setShowHistory] = useState(false)
+  const [showHistoryData, setShowHistoryData] = useState(false)
   const { s } = useContext(ConstantsContext)
   const { data } = useQuery(query.GET_BOOK_COMPONENT_ERRORS, {
     variables: {
@@ -64,6 +78,53 @@ const Errors = ({ book, values }) => {
       showHistory,
     },
   })
+  let groupedErrors = []
+  useEffect(() => {
+    groupedErrors = _.groupBy(data?.getErrors, item => {
+      return values?.fileVersions?.find(
+        version => version.id === item.bookComponentVersionId,
+      ).versionName
+    })
+    setShowHistoryData(showHistory && groupedErrors != null)
+  }, [data])
+
+  const getTablesWithErrors = () => {
+    const fileVersions = values?.fileVersions
+    groupedErrors = _.groupBy(data?.getErrors, item => {
+      return fileVersions?.find(
+        version => version.id === item.bookComponentVersionId,
+      ).versionName
+    })
+
+    const tables = []
+    Object.entries(groupedErrors).forEach(version => {
+      const [versionName, errors] = version
+      const versionDate = fileVersions?.find(
+        item => item.id === errors[0].bookComponentVersionId,
+      ).updated
+
+      tables.push(
+        <>
+          <strong>
+            {`Errors in  ${
+              fileVersions[0]?.sourceFile.name
+            }(V${versionName}) on ${moment(versionDate).format(
+              'YYYY-MM-DD hh:mm:ss',
+            )}`}
+          </strong>
+          <TableLocalData
+            columns={columns}
+            dataTable={errors || []}
+            headerHeight="50"
+            key={`book-component-errors-${versionName}`}
+            noDataMessage="No errors available"
+          />
+        </>,
+      )
+    })
+
+    return tables
+  }
   const columns = [
     {
       dataKey: 'name',
@@ -109,23 +170,40 @@ const Errors = ({ book, values }) => {
       <Wraper>
         <TextWrapper>
           Bookshelf errors are automatically reported to NCBI to resolve. View
-          the NCBI Bookshelf Author Guide for guidance on resolving submitter
-          errors or select ‘Show help’ below.
+          the{' '}
+          <a href=" https://preview.ncbi.nlm.nih.gov/books/NBK310885">
+            NCBI Bookshelf Author Guide
+          </a>{' '}
+          for guidance on resolving submitter errors or select ‘Show help’
+          below.
+          <ErrorHeader>Error Severity</ErrorHeader>
+          <Severities>
+            <li>Error: must be fixed to successfully process submissions.</li>
+            <li>Warning: should be reviewed for potential tagging issues.</li>
+            <li>Query: should be addressed to ensure quality assurance.</li>
+          </Severities>
         </TextWrapper>
-        <div>
-          <strong>
-            {`Errors in  ${values.fileVersions[0]?.sourceFile.name}(V${
-              values.fileVersions.length
-            }) on ${moment(values.updated).format('YYYY-MM-DD hh:mm:ss')}`}
-          </strong>
-        </div>
-        <TableLocalData
-          columns={columns}
-          dataTable={data?.getErrors || []}
-          headerHeight="50"
-          key="book-component-errors"
-          noDataMessage="No errors available"
-        />
+        {showHistoryData ? (
+          getTablesWithErrors()
+        ) : (
+          <>
+            <div>
+              <strong>
+                {`Errors in  ${values.fileVersions[0]?.sourceFile.name}(V${
+                  values.fileVersions.length
+                }) on ${moment(values.updated).format('YYYY-MM-DD hh:mm:ss')}`}
+              </strong>
+            </div>
+            <TableLocalData
+              columns={columns}
+              dataTable={data?.getErrors || []}
+              headerHeight="50"
+              key="book-component-errors"
+              noDataMessage="No errors available"
+            />
+          </>
+        )}
+
         <ShowMore>
           <Button
             background="#ffffff"
@@ -148,7 +226,7 @@ const Errors = ({ book, values }) => {
             book={book}
             bookComponent={values}
             data-test-id="book-component-feedback"
-            key={1}
+            key="error-help"
             primary
           />,
         ]}

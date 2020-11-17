@@ -2,7 +2,6 @@
 /* eslint-disable no-param-reassign */
 /* eslint-disable react/jsx-props-no-spreading */
 /* stylelint-disable declaration-no-important */
-
 import React from 'react'
 import PropTypes from 'prop-types'
 import { th } from '@pubsweet/ui-toolkit'
@@ -94,10 +93,10 @@ const TableContainer = styled.div`
 
   .ReactVirtualized__Table__rowColumn {
     border-left: none;
+  }
 
-    .ReactVirtualized__Table__headerRow {
-      text-transform: none;
-    }
+  .ReactVirtualized__Table__headerRow {
+    text-transform: none;
   }
 
   .ReactVirtualized__Table__row,
@@ -139,7 +138,6 @@ const TableContainer = styled.div`
     cursor: pointer;
   }
 `
-
 // #endregion
 let columnField = ''
 const Table = ({
