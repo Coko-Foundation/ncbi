@@ -436,6 +436,29 @@ const UPLOAD_CONVERT_FILE = gql`
               ${bookComponentVersion}
             }
           }
+          reviewsResponse {
+            id
+            messageId
+            bookComponentVersionId
+            userId
+            fileVersionId
+            decision
+          }
+          publishedVersions {
+            id
+            bookId
+            bookComponentVersionId
+            metadata {
+              filename
+            }
+            publishedDate
+            status
+            isReplacement
+            versionName
+            fileVersions {
+              ${bookComponentVersion}
+            }
+          }
           metadata {
             author {
               ${editorAuthor}

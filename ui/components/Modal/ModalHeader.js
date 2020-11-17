@@ -5,30 +5,34 @@ import { Icon as UIIcon } from '@pubsweet/ui'
 import { th } from '@pubsweet/ui-toolkit'
 
 const ModalHeaderStyled = styled.div`
-  font-family: 'Source Sans Pro';
-  font-weight: 600;
-  font-size: 12pt;
-  line-height: ${th('lineHeightBase')};
-  color: ${th('colorText')};
-  padding: ${th('gridUnit')};
-  border-bottom: 1px solid rgba(104, 104, 104, 0.3);
-  display: flex;
   align-items: center;
-`
-const Title = styled.div`
+  border-bottom: 1px solid rgba(104, 104, 104, 0.3);
+  color: ${th('colorText')};
+  display: flex;
+  font-family: ${th('fontInterface')};
+  font-size: 12pt;
+  font-weight: 600;
+  line-height: ${th('lineHeightBase')};
   padding: ${th('gridUnit')};
+`
+
+const Title = styled.div`
   flex-grow: 1;
   line-height: ${th('lineHeightBase')};
+  padding: ${th('gridUnit')};
 `
+
 const CloseModal = styled.div`
   flex-grow: 0;
 `
+
 const Icon = styled(UIIcon)`
-  height: 30px;
-  width: 30px;
-  float: right;
-  justify-content: flex-end;
   cursor: pointer;
+  float: right;
+  height: 30px;
+  justify-content: flex-end;
+  width: 30px;
+
   > svg {
     stroke-width: 1px;
   }

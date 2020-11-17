@@ -1,5 +1,3 @@
-/* eslint-disable no-nested-ternary */
-/* eslint-disable react/prop-types */
 import React, { useState, useEffect } from 'react'
 import PropTypes from 'prop-types'
 import styled from 'styled-components'
@@ -21,11 +19,10 @@ const CheckBox = styled.span`
   border-radius: 2px;
   color: ${props => (props.disabled ? '#BDBDBD' : th('colorText'))};
   content: '';
-  display: inline-block;
-  display: flex;
   height: 20px;
   justify-content: center;
   margin: calc(${th('gridUnit')} / 2);
+  margin-right: 4px;
   width: 20px;
 `
 
@@ -37,20 +34,28 @@ const Label = styled.div`
   font-size: ${th('fontSizeBase')};
   line-height: ${th('gridUnit')};
 
+  > span {
+    display: inline-block;
+    vertical-align: middle;
+  }
+
   &:hover {
-    color: ${props => (props.disabled ? '#BDBDBD' : th('colorPrimary'))};
     cursor: ${props => (props.disabled ? 'not-allowed' : 'pointer')};
 
     > span {
+      color: ${props => (props.disabled ? '#BDBDBD' : th('colorText'))};
+    }
+
+    > span:first-child {
       border-color: ${props =>
         props.disabled ? '#BDBDBD' : th('colorPrimary')};
       box-shadow: ${props => (props.disabled ? 'none' : '0 0 1px #205493')};
-      color: ${props => (props.disabled ? '#BDBDBD' : th('colorText'))};
     }
   }
 `
+
 const StyledIcon = styled(Icon)`
-  padding: 0px;
+  padding: 2px;
 `
 
 const Input = styled.input`
@@ -109,7 +114,7 @@ const Checkbox = ({
             </StyledIcon>
           )}
         </CheckBox>
-        {label}
+        <span>{label}</span>
       </Label>
     </Root>
   )
@@ -120,15 +125,21 @@ Checkbox.propTypes = {
   disabled: PropTypes.bool,
   label: PropTypes.string,
   onClick: PropTypes.func,
+  onChange: PropTypes.func,
   name: PropTypes.string,
+  dataTestId: PropTypes.string,
+  checked: PropTypes.bool,
 }
 
 Checkbox.defaultProps = {
   value: false,
+  dataTestId: '',
   disabled: false,
   label: '',
   name: '',
   onClick: () => {},
+  onChange: () => {},
+  checked: false,
 }
 
 export default Checkbox

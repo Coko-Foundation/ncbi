@@ -13,4 +13,4 @@ export const NavBarEmpty = () => {
   )
 }
 
-export default { component: NavBar }
+export default { component: NavBar, title: 'Nav Bar' }

@@ -25,30 +25,31 @@ import query from './graphql'
 
 const NewButton = styled(Dropdown)`
   background: white;
-  margin: 0;
-  padding-top: 0;
-  padding-bottom: 0;
-  line-height: calc(${th('gridUnit')} * 3);
   color: ${th('colorPrimary')};
+  line-height: calc(${th('gridUnit')} * 3);
+  margin: 0;
+  padding-bottom: 0;
+  padding-top: 0;
 
   &:hover {
     background: transparent;
   }
+
   &:focus {
     background: transparent;
   }
 `
 const OutlinedButton = styled(Button)`
-  color: ${th('colorPrimary')};
+  background: transparent;
   border: ${th('borderWidth')} ${th('borderStyle')} ${th('colorPrimary')};
   border-radius: ${th('borderRadius')};
-
-  background: transparent;
+  color: ${th('colorPrimary')};
   margin: 0 10px;
 
   &:hover {
     background: transparent;
   }
+
   &:focus {
     background: transparent;
   }
@@ -83,63 +84,63 @@ export default () => {
         size="small"
       >
         New
-      </NewButton> 
-        <Modal isOpen={modalIsOpen}>
-          <ModalHeader hideModal={() => setIsOpen(false)}>New Book</ModalHeader>
-          <ModalBody>
-            <FormBook formikFormRef={modalRef} />
-          </ModalBody>
-          <ModalFooter>
-            <Button
-              data-test-id="save-new-book"
-              onClick={async () => {
-                const data = await modalRef.current.triggerSave()
-                if (data) {
-                  confirmAlert({
-                    title: 'Are you sure your publishing settings are correct?',
-                    message:
-                      'Only System Admins can change these settings after the book is created',
-                    buttons: [
-                      {
-                        label: 'Yes',
-                        onClick: async () => {
-                          await createBook({
-                            refetchQueries: [getOperationName(query.GET_BOOKS)],
-                            variables: { input: data },
-                          })
-                          Notification({
-                            message: (
-                              <>
-                                Created Book: <br />
-                                <i>{data.title}</i>
-                              </>
-                            ),
-                          })
-                          setIsOpen(false)
-                        },
+      </NewButton>
+      <Modal isOpen={modalIsOpen}>
+        <ModalHeader hideModal={() => setIsOpen(false)}>New Book</ModalHeader>
+        <ModalBody>
+          <FormBook formikFormRef={modalRef} />
+        </ModalBody>
+        <ModalFooter>
+          <Button
+            data-test-id="save-new-book"
+            onClick={async () => {
+              const data = await modalRef.current.triggerSave()
+              if (data) {
+                confirmAlert({
+                  title: 'Are you sure your publishing settings are correct?',
+                  message:
+                    'Only System Admins can change these settings after the book is created',
+                  buttons: [
+                    {
+                      label: 'Yes',
+                      onClick: async () => {
+                        await createBook({
+                          refetchQueries: [getOperationName(query.GET_BOOKS)],
+                          variables: { input: data },
+                        })
+                        Notification({
+                          message: (
+                            <>
+                              Created Book: <br />
+                              <i>{data.title}</i>
+                            </>
+                          ),
+                        })
+                        setIsOpen(false)
                       },
-                      {
-                        label: 'No',
-                        onClick: () => {},
-                      },
-                    ],
-                  })
-                }
-              }}
-              primary
-            >
-              Save
-            </Button>
+                    },
+                    {
+                      label: 'No',
+                      onClick: () => {},
+                    },
+                  ],
+                })
+              }
+            }}
+            primary
+          >
+            Save
+          </Button>
 
-            <OutlinedButton
-              data-test-id="cancel-new-book"
-              onClick={() => setIsOpen(false)}
-              primary
-            >
-              Cancel
-            </OutlinedButton>
-          </ModalFooter>
-        </Modal> 
+          <OutlinedButton
+            data-test-id="cancel-new-book"
+            onClick={() => setIsOpen(false)}
+            primary
+          >
+            Cancel
+          </OutlinedButton>
+        </ModalFooter>
+      </Modal>
     </>
   )
 }

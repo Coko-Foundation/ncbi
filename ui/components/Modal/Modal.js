@@ -9,24 +9,23 @@ Modal.defaultStyles.overlay.backgroundColor = 'rgba(0,0,0,0.8)'
 Modal.defaultStyles.overlay.zIndex = '1'
 
 const StyledModal = styled(Modal)`
-  position: fixed;
   left: 50%;
+  position: fixed;
   top: 50%;
-  -webkit-transform: translate(-50%, -50%);
   transform: translate(-50%, -50%);
 `
 
 const ModalStyled = styled.div`
   background-color: ${th('colorWhite')};
-  color: ${th('colorText')};
-  font-family: ${th('fontReading')};
-  line-height: ${th('lineHeightBase')};
   border: 1px solid rgba(104, 104, 104, 0.3);
-  width: ${props => (props.width ? props.width : '50vw')};
-  min-height: ${props => (props.fullSize ? '70vh' : '40vh')};
-  overflow: hidden;
+  color: ${th('colorText')};
   display: flex;
   flex-direction: column;
+  font-family: ${th('fontReading')};
+  line-height: ${th('lineHeightBase')};
+  min-height: ${props => (props.fullSize ? '70vh' : '40vh')};
+  overflow: hidden;
+  width: ${props => (props.width ? props.width : '50vw')};
 `
 
 const ModalComponent = ({ children, width, isOpen, fullSize, style }) => (

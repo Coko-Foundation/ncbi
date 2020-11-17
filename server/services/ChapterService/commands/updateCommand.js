@@ -1,6 +1,12 @@
 const omit = require('lodash/omit')
 
-const { BookComponent, BookComponentVersion } = require('@pubsweet/models')
+const {
+  BookComponent,
+  BookComponentVersion,
+  Division,
+} = require('@pubsweet/models')
+
+const DivisionService = require('../../division/divisionService')
 
 class UpdateCommand {
   constructor(data) {
@@ -19,6 +25,8 @@ class UpdateCommand {
       })
       .findOne({ id: this.data.id })
       .returning('*')
+
+    await this.updateDivision(bookComponent)
 
     const bookComponentLatestVersion = await BookComponentVersion.query()
       .findOne({
@@ -41,6 +49,20 @@ class UpdateCommand {
     }
 
     return bookComponent
+  }
+
+  // eslint-disable-next-line class-methods-use-this
+  async updateDivision(bc) {
+    const divisions = await Division.query().where({
+      bookId: bc.bookId,
+    })
+
+    const division = divisions.find(div =>
+      BookComponent.typesPerDivision()[div.label].includes(bc.componentType),
+    )
+
+    const divisionService = new DivisionService(division)
+    await divisionService.addBookComponents([bc])
   }
 }
 

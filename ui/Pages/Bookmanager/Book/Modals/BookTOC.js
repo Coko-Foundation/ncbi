@@ -6,6 +6,7 @@
 /* eslint-disable no-debugger */
 /* eslint-disable prettier/prettier */
 /* eslint-disable react/prop-types */
+/* stylelint-disable declaration-no-important */
 import config from 'config'
 import React, { useState } from 'react'
 import TreeMenu, { ItemComponent } from 'react-simple-tree-menu'
@@ -87,34 +88,49 @@ const LiStyled = styled.div`
   }
 
   .rstm-tree-item-level1 {
-    font-size: ${props => props.theme.fontSizeBaseSmall}!important;
+    font-size: ${props => props.theme.fontSizeBaseSmall} !important;
   }
-  
+
   border-bottom: 1px solid #ccc;
 `
 
-const createTreeStructure = (allBookComponents, bookComponent, display_headings ) => {
+const createTreeStructure = (
+  allBookComponents,
+  bookComponent,
+  display_headings,
+) => {
   let nodes = []
   if (bookComponent.componentType === 'part') {
-     nodes = bookComponent.bookComponents.map( bc => {
-      const foundBc = allBookComponents.find(bcall => (bcall || {}).id === bc)
-      const foundIndex = allBookComponents.findIndex(bcall => (bcall || {}).id === bc)
-      if (foundBc) {
-        allBookComponents[foundIndex] = null
-        return createTreeStructure(allBookComponents, foundBc, display_headings)
-      } 
+    nodes = bookComponent.bookComponents
+      .map(bc => {
+        const foundBc = allBookComponents.find(bcall => (bcall || {}).id === bc)
+        const foundIndex = allBookComponents.findIndex(
+          bcall => (bcall || {}).id === bc,
+        )
+        if (foundBc) {
+          allBookComponents[foundIndex] = null
+          return createTreeStructure(
+            allBookComponents,
+            foundBc,
+            display_headings,
+          )
+        }
         return null
-    }).filter(el => el != null)
+      })
+      .filter(el => el != null)
   } else if (display_headings === 'chapterTitleMainSections') {
     nodes = (bookComponent.metadata.section_titles || []).map(
-      (title, index) => ({ key: index, label: (title || '').replace(/<[^>]+>/g, '')})
+      (title, index) => ({
+        key: index,
+        label: (title || '').replace(/<[^>]+>/g, ''),
+      }),
     )
   }
   return {
     key: bookComponent.id,
     label: (bookComponent.title || '').replace(/<[^>]+>/g, ''),
     nodes,
-    ...bookComponent
+    ...bookComponent,
   }
 }
 
@@ -134,24 +150,29 @@ export default ({ book }) => {
   } = ((book || {}).settings || {}).toc || {}
 
   const bookComponents = []
-    book.divisions.forEach(division => {
-      return division?.bookComponents?.forEach(
-        bcId => {
-          const foundBc = book.bookComponents.find(bc => bc.id === bcId)
-          if (foundBc?.status === 'pre-published' || foundBc?.status === 'published' || foundBc.componentType === 'part') {
-            bookComponents.push(foundBc)
-          } 
-        },
-      )
+  book.divisions.forEach(division => {
+    return division?.bookComponents?.forEach(bcId => {
+      const foundBc = book.bookComponents.find(bc => bc.id === bcId)
+      if (
+        foundBc?.status === 'pre-published' ||
+        foundBc?.status === 'published' ||
+        foundBc.componentType === 'part'
+      ) {
+        bookComponents.push(foundBc)
+      }
     })
-  
+  })
 
   const allBookComponents = cloneDeep(bookComponents)
-  const tocTree = bookComponents.map( bc => {
-    return createTreeStructure(allBookComponents, bc, display_headings)
-  }).filter(tree => {
-    return ((allBookComponents.findIndex(bcall => (bcall || {}).id === tree.key) >= 0))
-  })
+  const tocTree = bookComponents
+    .map(bc => {
+      return createTreeStructure(allBookComponents, bc, display_headings)
+    })
+    .filter(tree => {
+      return (
+        allBookComponents.findIndex(bcall => (bcall || {}).id === tree.key) >= 0
+      )
+    })
 
   return (
     <Root>
@@ -167,98 +188,99 @@ export default ({ book }) => {
         Preview TOC
       </Button>
 
-        <Modal isOpen={modalIsOpen}>
-          <ModalHeader hideModal={() => setIsOpen(false)}>
-            <BookTitle>{book && book.title}</BookTitle>
-          </ModalHeader>
-          <ModalBody>
-            <Title> Table of contents</Title>
-            <TreeMenuStyled
-              data={
-                tocTree
-                // bookComponents &&
-                // bookComponents.map(item => ({
-                //   key: item.id,
-                //   label: (item.title || '').replace(/<[^>]+>/g, ''),
-                //   nodes:
-                //     display_headings === 'chapterTitleMainSections'
-                //       ? (item.metadata.section_titles || []).map(
-                //           (title, index) => ({
-                //             key: index,
-                //             label: (title || '').replace(/<[^>]+>/g, ''),
-                //           }),
-                //         )
-                //       : [],
-                //   ...item,
-                // }))
-              }
-              hasSearch={false}
-            >
-              {({ items }) => (
-                <UlStyled>
-                  {(items || []).map(props => (
-                    <LiStyled level={props.level}>
-                      <ItemComponent {...props} />
-                      {props.level < 1 && (
-                        <>
-                          <AltTitle>
-                            {alt_title ? (props.metadata || {}).alt_title : ''}
-                          </AltTitle>
-                          <AltTitle>
-                            {subtitle && (props.metadata || {}).sub_title
-                              ? `Subtitle: ${props.metadata.sub_title}`
-                              : ''}
-                          </AltTitle>
+      <Modal isOpen={modalIsOpen}>
+        <ModalHeader hideModal={() => setIsOpen(false)}>
+          <BookTitle>{book && book.title}</BookTitle>
+        </ModalHeader>
+        <ModalBody>
+          <Title> Table of contents</Title>
+          <TreeMenuStyled
+            data={
+              tocTree
+              // bookComponents &&
+              // bookComponents.map(item => ({
+              //   key: item.id,
+              //   label: (item.title || '').replace(/<[^>]+>/g, ''),
+              //   nodes:
+              //     display_headings === 'chapterTitleMainSections'
+              //       ? (item.metadata.section_titles || []).map(
+              //           (title, index) => ({
+              //             key: index,
+              //             label: (title || '').replace(/<[^>]+>/g, ''),
+              //           }),
+              //         )
+              //       : [],
+              //   ...item,
+              // }))
+            }
+            hasSearch={false}
+          >
+            {({ items }) => (
+              <UlStyled>
+                {(items || []).map(props => (
+                  <LiStyled level={props.level}>
+                    <ItemComponent {...props} />
+                    {props.level < 1 && (
+                      <>
+                        <AltTitle>
+                          {alt_title ? (props.metadata || {}).alt_title : ''}
+                        </AltTitle>
+                        <AltTitle>
+                          {subtitle && (props.metadata || {}).sub_title
+                            ? `Subtitle: ${props.metadata.sub_title}`
+                            : ''}
+                        </AltTitle>
 
-                          <Authors>
-                            {author
-                              ? ((props.metadata || {}).author || [])
-                                  .map(
-                                    auth =>
-                                      `${auth.givenName || ''} ${auth.surname ||
-                                        ''}`,
-                                  )
-                                  .join(', ')
-                              : ''}
-                          </Authors>
-                          <ChapterDate>
-                            {date_created && (props.metadata || {}).date_created
-                              ? `Created: ${moment(
-                                  (props.metadata || {}).date_created,
-                                ).format('LL')} `
-                              : ' '}
-                            {date_updated && (props.metadata || {}).date_updated
-                              ? ` Last Update: ${moment(
-                                  (props.metadata || {}).date_updated,
-                                ).format('LL')}`
-                              : ' '}
-                          </ChapterDate>
-                        </>
-                      )}
-                    </LiStyled>
-                  ))}
-                </UlStyled>
-              )}
-            </TreeMenuStyled>
-          </ModalBody>
-          <ModalFooter>
-            <Button
-              data-test-id="cancel-book-toc"
-              onClick={() => setIsOpen(false)}
-            >
-              Close
-            </Button>
-            <Button
-              data-test-id="cancel-book-toc"
-              onClick={() => {
-                const link = `${config['pubsweet-client'].baseUrl}/downloadTocXml?id=${book.id}`
-                window.open(link)
-              }}
-            >
-              Download
-            </Button>
-          </ModalFooter>
-        </Modal>
+                        <Authors>
+                          {author
+                            ? ((props.metadata || {}).author || [])
+                                .map(
+                                  auth =>
+                                    `${auth.givenName || ''} ${
+                                      auth.surname || ''
+                                    }`,
+                                )
+                                .join(', ')
+                            : ''}
+                        </Authors>
+                        <ChapterDate>
+                          {date_created && (props.metadata || {}).date_created
+                            ? `Created: ${moment(
+                                (props.metadata || {}).date_created,
+                              ).format('LL')} `
+                            : ' '}
+                          {date_updated && (props.metadata || {}).date_updated
+                            ? ` Last Update: ${moment(
+                                (props.metadata || {}).date_updated,
+                              ).format('LL')}`
+                            : ' '}
+                        </ChapterDate>
+                      </>
+                    )}
+                  </LiStyled>
+                ))}
+              </UlStyled>
+            )}
+          </TreeMenuStyled>
+        </ModalBody>
+        <ModalFooter>
+          <Button
+            data-test-id="cancel-book-toc"
+            onClick={() => setIsOpen(false)}
+          >
+            Close
+          </Button>
+          <Button
+            data-test-id="cancel-book-toc"
+            onClick={() => {
+              const link = `${config['pubsweet-client'].baseUrl}/downloadTocXml?id=${book.id}`
+              window.open(link)
+            }}
+          >
+            Download
+          </Button>
+        </ModalFooter>
+      </Modal>
     </Root>
   )
 }

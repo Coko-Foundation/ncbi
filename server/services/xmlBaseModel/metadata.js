@@ -3,9 +3,9 @@
 /* eslint-disable handle-callback-err */
 /* eslint-disable camelcase */
 /* eslint-disable class-methods-use-this */
+const { parseString } = require('xml2js')
 const XmlBase = require('./xmlBase')
 const Contributor = require('./contributor')
-const { parseString } = require('xml2js')
 
 class Metadata extends XmlBase {
   get OverwriteSchema() {

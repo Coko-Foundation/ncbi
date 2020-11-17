@@ -63,20 +63,20 @@ class XmlBase {
       type: {
         path: {
           location: this.root,
-          name: `book-part-type`,
+          name: `content-type`,
           type: 'attribute',
         },
       },
     }
   }
 
-  type(value) {
-    if (this.root === 'book-app' || this.root === 'book-part') {
-      return value
-    }
+  // type(value) {
+  //   if (this.root === 'book-app' || this.root === 'book-part') {
+  //     return value
+  //   }
 
-    return this.root
-  }
+  //   return this.root
+  // }
 }
 
 module.exports = XmlBase
