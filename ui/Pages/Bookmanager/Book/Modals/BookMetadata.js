@@ -27,7 +27,7 @@ const BookTitle = styled.span`
 const Root = styled.div`
   display: flex;
   font-family: ${th('fontInterface')};
-  height: 100%;
+  width: 100%;
 `
 
 export default ({ book }) => {
