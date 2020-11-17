@@ -1,6 +1,8 @@
+/* eslint-disable react/jsx-sort-props */
 /* eslint-disable no-nested-ternary */
 /* eslint-disable sort-keys */
 /* eslint-disable react/prop-types */
+/*  stylelint-disable order/properties-alphabetical-order */
 import React, { useState, useEffect } from 'react'
 import PropTypes from 'prop-types'
 import styled from 'styled-components'
@@ -10,6 +12,7 @@ import { Icon } from '@pubsweet/ui'
 const Root = styled.div`
   display: flex;
   padding: 10px;
+
   ${override('ui.Toggle')};
 `
 
@@ -33,18 +36,22 @@ const ToggleButton = styled.div`
   position: absolute;
   top: -9px;
   right: ${props => (props.checked ? '-2px' : '50% ')};
-  width: 21px;
-  height: 21px;
+  width: 24px;
+  height: 24px;
   background: ${props => (props.checked ? th('colorPrimary') : '#D5D5D5')};
   border-radius: 50%;
   transition: right 0.3s;
+  display: flex;
+  align-items: center;
+  align-content: center;
+  justify-content: center;
 `
 
 const Label = styled.div`
   padding-top: 10px;
   font-family: ${th('fontInterface')};
   font-size: ${th('fontSizeBase')};
-  line-height: ${th('gridUnit')};
+  line-height: calc(${th('gridUnit')}*2);
 `
 
 const Input = styled.input`
