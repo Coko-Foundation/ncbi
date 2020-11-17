@@ -120,6 +120,7 @@ export default ({ values, book }) => {
                           message: 'User teams saved successfully',
                           type: 'success',
                         })
+                        window.location.reload(false)
                       }
                     } catch (e) {
                       Notification({

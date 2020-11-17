@@ -124,6 +124,7 @@ export default ({ book }) => {
                       })
 
                       setIsOpen(false)
+                      window.location.reload(false)
                     }
                   }}
                   primary
