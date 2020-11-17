@@ -46,7 +46,7 @@ export const TextFieldComponent = ({
   form: { errors, touched },
   ...props
 }) => {
-  const { className, inline, label, value, required, strong } = props
+  const { className, inline, label, value, required, strong, type } = props
   const { name } = { ...field }
 
   const fieldLabel = label && `${label}${required ? ' *' : ' *'}`
@@ -73,6 +73,8 @@ export const TextFieldComponent = ({
       <FieldWithError>
         <TextField
           label={inline ? null : fieldLabel}
+          name={name}
+          type={type}
           validationStatus={validationStatus()}
           value={value}
           {...props}
@@ -131,11 +133,13 @@ export const SelectComponent = ({
   onChange,
   options,
   placeholder,
+  name,
 }) => (
   <Select
     className={className || 'select-test'}
     menuPortalTarget={menuPortalTarget || document.body}
     multiple={multiple}
+    name={name}
     onChange={selected => {
       if (selected) {
         setFieldValue(field.name, selected.value)
