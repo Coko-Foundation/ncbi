@@ -92,7 +92,7 @@ module.exports = {
       user: '',
     },
   },
-  publicKeys: ['pubsweet-client', 'pubsweet'],
+  publicKeys: ['pubsweet-client'],
   pubsweet: { components },
   'pubsweet-client': {
     'login-redirect': '/',
@@ -109,7 +109,6 @@ module.exports = {
     ],
     logger: raw(logger),
     pool: { idleTimeoutMillis: 1000, max: 10, min: 0 },
-    port: 3000,
     tokenExpiresIn: '360 days',
     uploads: 'uploads',
   },

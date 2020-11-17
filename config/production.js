@@ -6,7 +6,4 @@ module.exports = {
       cfg => `${cfg['pubsweet-server'].host}:${cfg['pubsweet-server'].port}`,
     ),
   },
-  'pubsweet-server': {
-    port: 3010,
-  },
 }

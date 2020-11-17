@@ -1,32 +1,51 @@
-FROM node:current       
+# BUILD CLIENT ASSETS
+FROM node:12.19.0-alpine as build
 
-WORKDIR /home/node
+RUN apk add --no-cache git python make g++
 
-ARG EXPOSE_SERVER_PORT=3000
-ARG NODE_ENV=development
+WORKDIR /home/node/app
 
-ENV NODE_ENV ${NODE_ENV}
+COPY package.json .
+COPY yarn.lock .
 
-ENV EXPOSE_SERVER_PORT=${EXPOSE_SERVER_PORT}
+RUN yarn install --frozen-lockfile --production=false
+RUN yarn cache clean
 
-COPY package.json yarn.lock ./
+COPY . .
 
-RUN if [ "$NODE_ENV" = "development" ]; \
-    then yarn install; \
-    else yarn install --only=production; \
-    fi
+RUN yarn pubsweet build
 
-# Remove cache and offline mirror
-RUN [ "yarn", "cache", "clean"]
-RUN [ "rm", "-rf", "/npm-packages-offline-cache"]
+# CLIENT
+FROM nginx:1.19.4-alpine as client
+COPY --from=build /home/node/app/_build/assets /usr/share/nginx/html
 
-COPY scripts scripts
-RUN chmod +x scripts/ncbi
+######################################################################
+######################################################################
 
-#RUN [ "npx", "pubsweet", "build"]
-RUN bash -c 'echo -e ${NODE_ENV}'
-EXPOSE ${EXPOSE_SERVER_PORT}
+# SERVER
+FROM node:12.19.0-alpine as server
 
-CMD ["scripts/ncbi", "--start"]
+RUN apk add --no-cache git python make g++
 
-ENTRYPOINT ["/bin/bash"]
+WORKDIR /home/node/app
+
+ENV NODE_ENV=production
+
+RUN chown -R node:node .
+USER node
+
+COPY --chown=node:node package.json .
+COPY --chown=node:node yarn.lock .
+
+RUN yarn install --frozen-lockfile --production=true
+RUN yarn cache clean
+
+COPY --chown=node:node ./config ./config
+COPY --chown=node:node ./scripts ./scripts
+COPY --chown=node:node ./server ./server
+COPY --chown=node:node ./uploads ./uploads
+COPY --chown=node:node ./startServer.js .
+
+ENTRYPOINT ["sh", "./scripts/setupProdServer.sh"]
+
+CMD ["node", "./startServer.js"]
