@@ -2,18 +2,15 @@
 /* eslint-disable no-nested-ternary */
 /* eslint-disable sort-keys */
 /* eslint-disable react/prop-types */
-/*  stylelint-disable order/properties-alphabetical-order */
 import React, { useState, useEffect } from 'react'
 import PropTypes from 'prop-types'
 import styled from 'styled-components'
-import { override, th } from '@pubsweet/ui-toolkit'
+import { th } from '@pubsweet/ui-toolkit'
 import { Icon } from '@pubsweet/ui'
 
 const Root = styled.div`
   display: flex;
   padding: 10px;
-
-  ${override('ui.Toggle')};
 `
 
 const StyledIcon = styled(Icon)`
@@ -21,43 +18,42 @@ const StyledIcon = styled(Icon)`
 `
 
 const ToggleUI = styled.div`
-  color: #171717;
-  width: 37.71px;
-  height: 6.08px;
-  border-radius: 10px;
   background: ${props => (props.disabled ? '#E0E0E0' : '#bdbdbd')};
   border: 1px solid ${props => (props.disabled ? '#E0E0E0' : '#bdbdbd')};
-  position: relative;
+  border-radius: 10px;
+  color: #171717;
   cursor: ${props => (props.disabled ? 'not-allowed' : 'pointer')};
+  height: 6.08px;
   margin: 10px;
+  position: relative;
+  width: 37.71px;
 `
 
 const ToggleButton = styled.div`
-  position: absolute;
-  top: -9px;
-  right: ${props => (props.checked ? '-2px' : '50% ')};
-  width: 24px;
-  height: 24px;
+  align-content: center;
+  align-items: center;
   background: ${props => (props.checked ? th('colorPrimary') : '#D5D5D5')};
   border-radius: 50%;
-  transition: right 0.3s;
   display: flex;
-  align-items: center;
-  align-content: center;
+  height: 24px;
   justify-content: center;
+  position: absolute;
+  right: ${props => (props.checked ? '-2px' : '50% ')};
+  top: -9px;
+  transition: right 0.3s;
+  width: 24px;
 `
 
 const Label = styled.div`
-  padding-top: 10px;
   font-family: ${th('fontInterface')};
   font-size: ${th('fontSizeBase')};
   line-height: calc(${th('gridUnit')}*2);
+  padding-top: 10px;
 `
 
 const Input = styled.input`
   visibility: hidden;
   width: 1px;
-  position: absolute;
 `
 const LockIcon = styled(Icon)`
   cursor: pointer;
