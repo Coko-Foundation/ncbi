@@ -1,3 +1,4 @@
+/* stylelint-disable declaration-no-important */
 import React from 'react'
 import PropTypes from 'prop-types'
 import styled from 'styled-components'
@@ -57,7 +58,15 @@ const StyledButton = styled(Button)`
  */
 
 const IconButton = ({ children, icon, ...props }) => {
-  const { iconPosition, primary, outlined, disabled, danger, secondary } = {
+  const {
+    iconPosition,
+    primary,
+    outlined,
+    disabled,
+    danger,
+    secondary,
+    onClick,
+  } = {
     ...props,
   }
   let background = ''
@@ -140,6 +149,7 @@ const IconButton = ({ children, icon, ...props }) => {
       borderColor={borderColor}
       buttonColor={buttonColor}
       heightSize={4}
+      onClick={onClick}
       widthSize={4}
     >
       <Icon color={iconColor} data-testid="iconButton" primary={primary}>
@@ -153,6 +163,7 @@ const IconButton = ({ children, icon, ...props }) => {
       buttonColor={buttonColor}
       data-test-id="iconButton"
       heightSize={4}
+      onClick={onClick}
       widthSize={6}
     >
       {icon && iconPosition === 'start' && (
