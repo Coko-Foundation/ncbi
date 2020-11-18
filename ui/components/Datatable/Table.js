@@ -6,7 +6,7 @@
 /* eslint-disable jsx-a11y/label-has-for */
 import React, { useEffect, useState } from 'react'
 import merge from 'deepmerge'
-import { useLazyQuery } from '@apollo/react-hooks'
+import { useLazyQuery } from '@apollo/client'
 import { th } from '@pubsweet/ui-toolkit'
 import {
   InfiniteLoader,
@@ -18,7 +18,7 @@ import {
 } from 'react-virtualized'
 import 'react-virtualized/styles.css'
 
-import { get, clone } from 'lodash'
+import { clone, get, uniqueId } from 'lodash'
 
 import styled from 'styled-components'
 
@@ -30,89 +30,97 @@ import useCustomQuery from '../../common/useCustomQuery'
 // #region styled-components
 const Root = styled.div`
   display: flex;
-  padding: 0;
   flex: auto;
   flex-direction: column;
   font-family: ${th('fontInterface')};
   font-size: ${th('fontSizeBase')};
+  padding: 0;
+
   .current-page {
     font-size: 12pt;
     vertical-align: middle;
   }
 `
 const NoData = styled.div`
-  margin: 20px;
-  text-align: center;
+  color: #939393;
   font-family: ${th('fontInterface')};
   font-size: ${th('fontSizeBase')};
+  margin: 20px;
+  text-align: center;
   text-transform: capitalize;
-  color: #939393;
 `
 
 const TableWrapper = styled.div`
   min-height: 74vh;
+
   .ReactVirtualized__Table {
-    margin-bottom: 20px;
     background-color: ${th('colorBackground')};
     color: ${th('colorText')};
+    margin-bottom: 20px;
   }
 
   .ReactVirtualized__Table__headerRow {
+    border-bottom: 2px solid #212121;
     font-family: ${th('fontInterface')};
     font-size: 11pt;
     font-weight: 600;
     text-transform: none;
-    border-bottom: 2px solid #212121;
   }
+
   .ReactVirtualized__Table__headerColumn {
-    margin-right: 0;
     margin-left: 0;
+    margin-right: 0;
     padding-left: calc(${th('gridUnit')} * 2);
   }
 
   .ReactVirtualized__Table__row :hover {
-    cursor: pointer;
     background: #f4f4f4b5;
+    cursor: pointer;
   }
 `
 
 const TableContainer = styled.div`
   margin-top: ${th('gridUnit')};
+
   .ReactVirtualized__Table__headerColumn,
   .ReactVirtualized__Table__rowColumn {
-    width: 100%;
+    border-left: none;
     height: 100%;
     margin: 0;
-    border-left: none;
     padding-left: calc(${th('gridUnit')} * 2);
+    width: 100%;
   }
+
   .ReactVirtualized__Table__rowColumn > div {
     justify-content: left;
   }
+
   .ReactVirtualized__Table__rowColumn {
-    display: flex;
     align-items: center;
+    display: flex;
   }
+
   .ReactVirtualized__Table__rowColumn > span {
     padding-left: 0;
   }
+
   .ReactVirtualized__Table__headerColumn:first-of-type,
   .ReactVirtualized__Table__rowColumn:first-of-type {
-    max-width: 52px;
     margin-left: 0;
+    max-width: 52px;
   }
 
   .noCells {
-    position: absolute;
-    top: 0;
-    bottom: 0;
-    left: 0;
-    right: 0;
-    display: flex;
     align-items: center;
-    justify-content: center;
-    font-size: 1em;
+    bottom: 0;
     color: #bdbdbd;
+    display: flex;
+    font-size: 1em;
+    justify-content: center;
+    left: 0;
+    position: absolute;
+    right: 0;
+    top: 0;
   }
 
   .ReactVirtualized__Table__row,
@@ -180,7 +188,6 @@ const Table = ({
                           rowData,
                         })
                       }}
-                      rowStyle={rowStyle}
                       // onRowsRendered={props => {
                       //   handleRowsScroll(props)
                       // }}
@@ -191,6 +198,7 @@ const Table = ({
                           ? deferredMeasurementCache.rowHeight
                           : ROW_HEIGHT
                       }
+                      rowStyle={rowStyle}
                       width={width - 2}
                     >
                       {columns.map(column => {
@@ -205,7 +213,9 @@ const Table = ({
                           )
                         }
 
-                        return <Column {...columnProps} />
+                        return (
+                          <Column key={uniqueId('column-')} {...columnProps} />
+                        )
                       })}
                     </Tablet>
                   </TableContainer>
@@ -243,7 +253,6 @@ const Table = ({
                   // onRowsRendered={props => {
                   //   handleRowsScroll(props)
                   // }}
-                  rowStyle={rowStyle}
                   rowCount={loadedData.length}
                   rowGetter={({ index }) => loadedData[index]}
                   rowHeight={
@@ -251,6 +260,7 @@ const Table = ({
                       ? deferredMeasurementCache.rowHeight
                       : ROW_HEIGHT
                   }
+                  rowStyle={rowStyle}
                   width={width - 2}
                 >
                   {columns.map(column => {
@@ -262,7 +272,7 @@ const Table = ({
                       )
                     }
 
-                    return <Column {...columnProps} />
+                    return <Column key={uniqueId('column-')} {...columnProps} />
                   })}
                 </Tablet>
               </TableContainer>

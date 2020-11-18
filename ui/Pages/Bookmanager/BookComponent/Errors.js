@@ -8,7 +8,7 @@
 /* eslint-disable react/prop-types */
 import React, { useContext, useState, useEffect } from 'react'
 import { Button, Icon } from '@pubsweet/ui'
-import { useQuery } from '@apollo/react-hooks'
+import { useQuery } from '@apollo/client'
 import DatePicker from 'react-datepicker'
 import _ from 'lodash'
 import 'react-datepicker/dist/react-datepicker.css'
@@ -54,7 +54,6 @@ const ShowMore = styled.div`
     padding: 0 10px;
     position: absolute;
   }
-  width: 100%;
 `
 const ErrorHeader = styled.div`
   font-size: 12pt;

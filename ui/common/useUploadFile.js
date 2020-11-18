@@ -3,7 +3,7 @@
 /* eslint-disable no-param-reassign */
 import { useDropzone } from 'react-dropzone'
 import { useEffect, useReducer, createRef } from 'react'
-import { useSubscription } from '@apollo/react-hooks'
+import { useSubscription } from '@apollo/client'
 import query from '../Pages/Bookmanager/graphql'
 
 const validateFiles = (files, bookComponents = []) => {

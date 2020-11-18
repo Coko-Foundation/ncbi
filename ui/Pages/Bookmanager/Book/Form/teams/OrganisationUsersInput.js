@@ -1,17 +1,18 @@
 /* eslint-disable sort-keys */
 /* eslint-disable jsx-a11y/label-has-for */
+/* eslint-disable jsx-a11y/label-has-associated-control */
 /* eslint-disable react/prop-types */
 import React, { useEffect } from 'react'
 import Select from 'react-select'
 import styled from 'styled-components'
-import { useLazyQuery } from '@apollo/react-hooks'
+import { useLazyQuery } from '@apollo/client'
 
 const Root = styled.div``
 
 const StyledSelect = styled(Select)`
   height: calc(8px * 8);
-  width: 550px;
   margin-right: 10px;
+  width: 550px;
 `
 
 const defaultMapping = data => data

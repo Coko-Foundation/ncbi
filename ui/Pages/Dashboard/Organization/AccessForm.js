@@ -5,7 +5,7 @@ import styled from 'styled-components'
 import { th } from '@pubsweet/ui-toolkit'
 
 import { Field, withFormik } from 'formik'
-import { useLazyQuery } from '@apollo/react-hooks'
+import { useLazyQuery } from '@apollo/client'
 import ConstantsContext from '../../../../app/constantsContext'
 import query from '../../Admin/graphql'
 import {

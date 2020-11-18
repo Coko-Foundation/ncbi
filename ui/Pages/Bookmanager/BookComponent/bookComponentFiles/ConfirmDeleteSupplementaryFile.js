@@ -5,8 +5,8 @@
 /* stylelint-disable declaration-no-important */
 
 import React, { useState, useEffect } from 'react'
-import { getOperationName } from 'apollo-utilities'
-import { useMutation } from '@apollo/react-hooks'
+import { useMutation } from '@apollo/client'
+import { getOperationName } from '@apollo/client/utilities'
 import { Button, SelectDropdown, IconButton } from '@pubsweet/ui'
 import styled from 'styled-components'
 // import { th } from '@pubsweet/ui-toolkit'

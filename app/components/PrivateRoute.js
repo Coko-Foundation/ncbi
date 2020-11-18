@@ -1,7 +1,7 @@
 /* eslint-disable react/prop-types */
 import React, { useContext, useEffect } from 'react'
 import { Redirect, Route } from 'react-router-dom'
-import { useQuery } from '@apollo/react-hooks'
+import { useQuery } from '@apollo/client'
 import CurrentUserContext from '../userContext'
 
 import queries from '../graphql'

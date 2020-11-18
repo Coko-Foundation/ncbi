@@ -3,8 +3,8 @@
 /* eslint-disable react/prop-types */
 /* stylelint-disable property-no-vendor-prefix */
 import React, { useState } from 'react'
-import { useMutation } from '@apollo/react-hooks'
-import { getOperationName } from 'apollo-utilities'
+import { useMutation } from '@apollo/client'
+import { getOperationName } from '@apollo/client/utilities'
 import styled from 'styled-components'
 import _ from 'lodash'
 // import Modal from 'react-modal'

@@ -8,8 +8,8 @@
 /* eslint-disable react/prop-types */
 import React, { useEffect, useState } from 'react'
 import styled from 'styled-components'
-import { useQuery, useMutation, useApolloClient } from '@apollo/react-hooks'
-import { getOperationName } from 'apollo-utilities'
+import { useQuery, useMutation, useApolloClient } from '@apollo/client'
+import { getOperationName } from '@apollo/client/utilities'
 import { Accordion, Button } from '@pubsweet/ui'
 import { th } from '@pubsweet/ui-toolkit'
 import { cloneDeep } from 'lodash'

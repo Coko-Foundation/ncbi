@@ -9,7 +9,7 @@ import React, { useEffect, useState } from 'react'
 import config from 'config'
 import LoadingOverlay from 'react-loading-overlay'
 
-import { useMutation } from '@apollo/react-hooks'
+import { useMutation } from '@apollo/client'
 import { groupBy, cloneDeep, map } from 'lodash'
 import { Button, TextField as uiTextField } from '@pubsweet/ui'
 import { th } from '@pubsweet/ui-toolkit'

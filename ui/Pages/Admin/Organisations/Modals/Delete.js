@@ -1,6 +1,6 @@
 /* eslint-disable react/prop-types */
 import React, { useState, useContext } from 'react'
-import { useMutation } from '@apollo/react-hooks'
+import { useMutation } from '@apollo/client'
 import styled from 'styled-components'
 import { Button } from '@pubsweet/ui'
 
@@ -16,6 +16,7 @@ const DeleteButton = styled(Button)`
   &:hover {
     background: #d7611f;
   }
+
   &:focus {
     background: #d7611f;
   }

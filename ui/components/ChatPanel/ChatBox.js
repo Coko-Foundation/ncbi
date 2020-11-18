@@ -4,19 +4,14 @@
 /* eslint-disable no-unused-expressions */
 /* eslint-disable react/prop-types */
 import React, { useState, useEffect } from 'react'
-import { useQuery } from '@apollo/react-hooks'
+import { useQuery } from '@apollo/client'
 import styled from 'styled-components'
 import _ from 'lodash'
 import Modal from 'react-modal'
 import { ModalBody as ModalBodyUi, Spinner, NextPageButton } from '..'
-import {
-  Root,
-  IconButton,
-  ChatInput,
-  ChatItem,
-  ContainerRight,
-  FeedBackItemsContainer,
-} from '.'
+import { Root, IconButton, ContainerRight, FeedBackItemsContainer } from '.'
+import ChatItem from './ChatItem'
+import ChatInput from './ChatInput'
 
 export const StyledModal = styled(Modal)`
   background: #ffffff;

@@ -5,8 +5,8 @@ import React from 'react'
 import moment from 'moment'
 import { Icon } from '@pubsweet/ui'
 import { capitalize } from 'lodash'
-import { Container, FeedBack, Author, Date, File, Action } from '.'
-import { Status } from '../'
+import { Container, FeedBack, Author, Date, File, Action } from './styles'
+import { Status } from '..'
 // eslint-disable-next-line consistent-return
 const formatComment = comment => {
   if (comment && comment !== '') {
@@ -17,10 +17,7 @@ const formatComment = comment => {
     const arr = []
     matches &&
       matches.forEach(m => {
-        const id = m
-          .match(idRegex)[0]
-          .replace('(', '')
-          .replace(')', '')
+        const id = m.match(idRegex)[0].replace('(', '').replace(')', '')
         let display = m
           .match(displayRegex)[0]
           .replace('@[', '')

@@ -4,8 +4,8 @@
 /* eslint-disable react/prop-types */
 import React, { useState, useRef } from 'react'
 import { groupBy, map } from 'lodash'
-import { useMutation } from '@apollo/react-hooks'
-import { getOperationName } from 'apollo-utilities'
+import { useMutation } from '@apollo/client'
+import { getOperationName } from '@apollo/client/utilities'
 import styled from 'styled-components'
 import { Button, IconButton } from '@pubsweet/ui'
 import { th, darken } from '@pubsweet/ui-toolkit'

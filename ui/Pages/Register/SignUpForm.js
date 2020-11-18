@@ -4,29 +4,33 @@ import styled from 'styled-components'
 import { Link, ErrorText, Button } from '@pubsweet/ui'
 import { th } from '@pubsweet/ui-toolkit'
 import { Field } from 'formik'
-import { useLazyQuery } from '@apollo/react-hooks'
+import { useLazyQuery } from '@apollo/client'
 import userquery from './graphql'
 import query from '../Admin/graphql'
 
-import { FormWrapper, SuccessText } from '../../components/FormElements/'
+import { FormWrapper, SuccessText } from '../../components/FormElements'
 
 import { TextFieldComponent, SelectComponent } from '../../components'
 
 const FormNotes = styled.div`
+  color: ${th('colorText')};
+  display: flex;
   margin-bottom: 0;
   margin-top: 12px;
-  display: flex;
-  color: ${th('colorText')};
 `
+
 const RegisterNcbi = styled.div`
   text-align: left;
+
   > a {
     color: ${th('colorPrimary')};
   }
 `
+
 const Login = styled.div`
-  text-align: right;
   flex-grow: 1;
+  text-align: right;
+
   > a {
     color: ${th('colorPrimary')};
   }
@@ -35,18 +39,22 @@ const Login = styled.div`
 const InlineInputs = styled.div`
   display: flex;
   flex-direction: row;
+
   > div {
     width: 50%;
   }
 `
+
 const OrgSelection = styled.div`
   display: flex;
   flex-direction: column;
   margin-bottom: calc(${th('gridUnit')} * 3);
+
   label {
     text-align: start;
   }
 `
+
 const Label = styled.label``
 
 const OrganisationInput = ({ getOrganisations, ...props }) => (
