@@ -82,7 +82,7 @@ module.exports = webpackEnv => {
         joi: 'joi-browser',
       },
       enforceExtension: false,
-      extensions: ['.js', '.jsx', '.json', '.scss'],
+      extensions: ['.mjs', '.js', '.jsx', '.json', '.scss'],
     },
     target: 'web',
   }

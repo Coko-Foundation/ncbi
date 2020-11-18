@@ -3,7 +3,7 @@
 /* eslint-disable react/prop-types */
 import React, { useContext, useState } from 'react'
 import { get } from 'lodash'
-import { useApolloClient } from '@apollo/react-hooks'
+import { useApolloClient } from '@apollo/client'
 import ReactNotification from 'react-notifications-component'
 import 'react-notifications-component/dist/theme.css'
 import { useRouteMatch } from 'react-router-dom'
