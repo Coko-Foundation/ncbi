@@ -1,6 +1,11 @@
 /* eslint-disable no-console */
 /* eslint-disable no-restricted-syntax */
 const forever = require('forever-monitor')
+const {
+  logger: { getRawLogger },
+} = require('@coko/server')
+
+const logger = getRawLogger()
 
 const argsProcess = [
   [
@@ -23,19 +28,15 @@ for (const args of argsProcess) {
   })
 
   child.on('exit', () => {
-    console.log(`kafka consumer restart ${child.times} times but exited`)
+    logger.kafka(`kafka consumer restart ${child.times} times but exited`)
   })
 
   child.on('start', () => {
-    console.log(`Forever start script`)
+    logger.kafka(`Forever start script`)
   })
 
   child.on('restart', () => {
-    console.error(`Forever restarting script for ${child.times} time`)
-  })
-
-  child.on('error', error => {
-    console.log(error)
+    logger.kafka(`Forever restarting script for ${child.times} time`)
   })
 
   child.start()
