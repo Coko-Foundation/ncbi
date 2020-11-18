@@ -99,7 +99,10 @@ const seedAdmin = async () => {
     ADMIN_EMAIL: email,
   } = process.env
 
-  createAdmin({ username, password, email, admin: true })
+  if (!password) throw new Error('No password provided!')
+  const passwordHash = await User.hashPassword(password)
+
+  createAdmin({ username, passwordHash, email, admin: true })
 }
 
 const run = async () => {

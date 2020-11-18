@@ -1,27 +1,84 @@
-version: '3.3'
+version: '3'
 
 services:
-  app:
-    depends_on:
-      - postgres
+  client:
     build:
       context: .
-      dockerfile: ./Dockerfile
-    env_file:
-      - ./.env
+      dockerfile: ./Dockerfile-development
+    depends_on:
+      - server
+    command:
+      [
+        'node_modules/.bin/webpack-dev-server',
+        '--config',
+        './webpack/webpack.development.config.js',
+      ]
     ports:
-      - 3010:3000
+      - ${WEBPACK_DEV_SERVER_PORT:-4000}:8080
+    environment:
+      - NODE_ENV=${NODE_ENV:-development}
+      - WEBPACK_DEV_SERVER_HOST=0.0.0.0
+      - SERVER_HOST=server
+      - SERVER_PORT=3000
     volumes:
-      - .:/home/node
-      - /home/node/node_modules/
+      - ./app:/home/node/app/app
+      - ./config:/home/node/app/config
+      - ./ui:/home/node/app/ui
 
-  postgres:
-    image: postgres:12-alpine
-    restart: always
+  server:
+    build:
+      context: .
+      dockerfile: ./Dockerfile-development
+    depends_on:
+      - db
+    entrypoint:
+      [
+        'node_modules/.bin/wait-for-it',
+        'db:5432',
+        '--',
+        'sh',
+        'scripts/setupDevServer.sh',
+      ]
+    command:
+      [
+        'node_modules/.bin/nodemon',
+        'startServer.js',
+        '--watch',
+        'server',
+        '--watch',
+        'config',
+        '--ext',
+        'js,graphql',
+      ]
     ports:
-      - 5400:5432
-    env_file:
-      - ./.env
+      - ${SERVER_PORT:-3000}:3000
+    environment:
+      - NODE_ENV=${NODE_ENV:-development}
+      - POSTGRES_USER=${POSTGRES_USER:-dev}
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD:-password}
+      - POSTGRES_DB=${POSTGRES_DB:-ncbi_dev}
+      - POSTGRES_HOST=db
+      - POSTGRES_PORT=5432
+      - PUBSWEET_SECRET={PUBSWEET_SECRET:-dev_secret}
+      - MAILER_USER=${MAILER_USER}
+      - MAILER_PASSWORD=${MAILER_PASSWORD}
+      - MAILER_HOSTNAME=${MAILER_HOSTNAME}
+      - MAILER_SENDER=${MAILER_SENDER}
+      - NCBI_FTP_HOST=${NCBI_FTP_HOST}
+      - NCBI_FTP_USER=${NCBI_FTP_USER}
+      - NCBI_FTP_PASSWORD=${NCBI_FTP_PASSWORD}
+      - ADMIN_USERNAME=${ADMIN_USERNAME}
+      - ADMIN_PASSWORD=${ADMIN_PASSWORD}
+      - ADMIN_EMAIL=${ADMIN_EMAIL}
     volumes:
-      - ./data/postgres:/var/lib/postgresql
-      - ./scripts/test.sql:/docker-entrypoint-initdb.d/test.sql
+      - ./config:/home/node/app/config
+      - ./server:/home/node/app/server
+
+  db:
+    image: postgres:12-alpine
+    ports:
+      - ${POSTGRES_PORT:-5432}:5432
+    environment:
+      - POSTGRES_USER=${PUBSWEET_USER:-dev}
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD:-password}
+      - POSTGRES_DB=${POSTGRES_DB:-ncbi_dev}
