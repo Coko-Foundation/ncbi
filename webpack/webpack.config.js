@@ -28,6 +28,7 @@ module.exports = webpackEnv => {
       host: serverHost,
       hot: true,
       port: devServerPort,
+      disableHostCheck: true,
       proxy: {
         '/graphql': `http://${serverHost}:${serverPort}`,
         '/subscriptions': {
