@@ -41,8 +41,13 @@ const logger = winston.createLogger({
       filename: `${logDir}/app-${logDate}.log`,
       handleExceptions: true,
       json: true,
-      maxsize: 5242880, // 5MB
-      maxFiles: 5,
+      colorize: 'all',
+    }),
+    new winston.transports.File({
+      level: 'error',
+      filename: `${logDir}/error-${logDate}.log`,
+      handleExceptions: true,
+      json: true,
       colorize: 'all',
     }),
     new winston.transports.Console(),
