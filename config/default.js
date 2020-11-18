@@ -99,13 +99,6 @@ module.exports = {
   },
   'pubsweet-server': {
     app: path.resolve(__dirname, '..', 'server', 'server.js'),
-    db: {
-      database: 'ncbi_dev',
-      host: 'localhost',
-      password: 'secretpassword',
-      port: 5400,
-      user: 'dev',
-    },
     enableExperimentalGraphql: true,
     events: [
       { readyToPublish: ['CreateBotComment'] },
@@ -117,7 +110,6 @@ module.exports = {
     logger: raw(logger),
     pool: { idleTimeoutMillis: 1000, max: 10, min: 0 },
     port: 3000,
-    secret: 'secret-string',
     tokenExpiresIn: '360 days',
     uploads: 'uploads',
   },

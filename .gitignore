@@ -6,6 +6,7 @@ logs
 app.pid
 tmp
 .env
+.envrc
 .devcontainer
 .vscode
 coverage

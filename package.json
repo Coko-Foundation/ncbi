@@ -163,6 +163,7 @@
     "enzyme-to-json": "^3.4.4",
     "jest": "^25.1.0",
     "node-dev": "^4.0.0",
+    "nodemon": "^2.0.6",
     "standard-version": "5.0.1",
     "start-server-and-test": "^1.11.3",
     "style-loader": "^0.21.0",

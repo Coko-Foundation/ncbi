@@ -17,27 +17,33 @@ const plugins = require('./plugins')
 module.exports = webpackEnv => {
   const isEnvDevelopment = webpackEnv === 'development'
   const isEnvProduction = webpackEnv === 'production'
-  const devServerPort = process.env.DEV_SERVER_PORT
-  const serverPort = config['pubsweet-server'].port || 3000
-  const serverHost = process.env.DEV_SERVER_HOST
+
+  const serverUrl = `${config.get('pubsweet-server.host')}:${config.get(
+    'pubsweet-server.port',
+  )}`
+
+  const devServerPort = process.env.WEBPACK_DEV_SERVER_PORT
+  const devServerHost = process.env.WEBPACK_DEV_SERVER_HOST
 
   return {
     context: path.join(__dirname, '..', 'app'),
     devServer: {
       historyApiFallback: true,
-      host: serverHost,
+      host: devServerHost,
       hot: true,
       port: devServerPort,
       disableHostCheck: true,
       proxy: {
-        '/graphql': `http://${serverHost}:${serverPort}`,
+        '/api': `http://${serverUrl}`,
+        '/auth': `http://${serverUrl}`,
+        '/graphql': `http://${serverUrl}`,
         '/subscriptions': {
-          target: `ws://${serverHost}:${serverPort}`,
+          target: `ws://${serverUrl}`,
           ws: true,
         },
-        '/uploads': `http://${serverHost}:${serverPort}`,
-        '/downloadFileVersion': `http://${serverHost}:${serverPort}`,
-        '/downloadTocXml': `http://${serverHost}:${serverPort}`,
+        '/uploads': `http://${serverUrl}`,
+        '/downloadFileVersion': `http://${serverUrl}`,
+        '/downloadTocXml': `http://${serverUrl}`,
       },
       publicPath: '/',
     },
