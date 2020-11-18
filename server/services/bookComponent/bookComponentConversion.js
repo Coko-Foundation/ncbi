@@ -11,6 +11,9 @@ const {
 } = require('@pubsweet/models')
 const pick = require('lodash/pick')
 const { pubsubManager } = require('pubsweet-server')
+const {
+  logger: { getRawLogger },
+} = require('@coko/server')
 
 const InputMessage = require('../ncbiConnectionManager/inputMessage')
 const BookPart = require('../xmlBaseModel/bookPart')
@@ -18,6 +21,8 @@ const Chapter = require('../ChapterService/chapter')
 const PreviewCreate = require('./previewCreate')
 
 const { getPubsub } = pubsubManager
+
+const logger = getRawLogger()
 
 const CONVERSION_COMPLETED = 'CONVERSION_COMPLETED'
 
@@ -30,6 +35,7 @@ class BookComponentConversion extends InputMessage {
       const { source, name } = this.files[val.data.job_id].convertedFile
       try {
         parsedData = new BookPart(source.toString())
+        logger.kafka(`Parsed Message ${parsedData} job id: ${val.data.job_id}`)
       } catch (e) {
         console.log(e)
       }
@@ -45,6 +51,7 @@ class BookComponentConversion extends InputMessage {
       })
 
       let createdBookComponent = null
+
       if (parsedData) {
         const chapter = new Chapter({
           abstract: parsedData.metadata.abstract,
@@ -69,9 +76,11 @@ class BookComponentConversion extends InputMessage {
 
         createdBookComponent = await chapter.executeCommand('update')
 
-        if (!val.hasErrors()) {
+        if (val.hasErrors()) {
+          logger.kafka(`Start Preview job id: ${val.data.job_id}`)
           const previewCreate = new PreviewCreate(createdBookComponent)
           await previewCreate.start()
+          logger.kafka(`Preview has ended job id: ${val.data.job_id}`)
         }
 
         this.logErrors(val.data.notices, createdBookComponent)

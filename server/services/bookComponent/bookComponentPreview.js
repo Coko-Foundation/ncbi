@@ -9,6 +9,9 @@ const {
   BookComponentVersion,
   BookComponent,
 } = require('@pubsweet/models')
+const {
+  logger: { getRawLogger },
+} = require('@coko/server')
 const { pubsubManager } = require('pubsweet-server')
 
 const pick = require('lodash/pick')
@@ -18,13 +21,14 @@ const { getPubsub } = pubsubManager
 
 const CONVERSION_COMPLETED = 'CONVERSION_COMPLETED'
 
+const logger = getRawLogger()
+
 class BookComponentPreview extends InputMessage {
   async handleMessage() {
     const pubsub = await getPubsub()
     const bookComponents = []
     for (const val of this.notifications) {
-      console.log(val, 'notification')
-
+      logger.kafka(`Parsed Message data: ${val}`)
       const { bookComponentId } = await NcbiNotificationMessage.query().findOne(
         {
           job_id: val.data.package_id,
@@ -61,6 +65,9 @@ class BookComponentPreview extends InputMessage {
           })
           .findOne({ id: bookComponentLatestVersion.id })
       } else {
+        logger.kafka(
+          `Notification data has errors job id: ${val.data.package_id}`,
+        )
         this.logErrors(val.data.notices, bookComponentLatestVersion)
       }
 

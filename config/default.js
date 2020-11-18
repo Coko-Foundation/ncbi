@@ -4,7 +4,7 @@ const fs = require('fs')
 const path = require('path')
 const winston = require('winston')
 
-const { splat, combine, timestamp, printf, colorize } = winston.format
+const { splat, combine, timestamp, printf } = winston.format
 const mailgun = require('nodemailer-mailgun-transport')
 
 const components = require('./components')
@@ -21,12 +21,20 @@ const logDir = `logs/${process.env.NODE_ENV}`
 if (!fs.existsSync(logDir)) {
   fs.mkdirSync(logDir, { recursive: true })
 }
-
 const date = new Date()
 const logDate = `${date.getDate()}-${date.getMonth() + 1}-${date.getFullYear()}`
 const logger = winston.createLogger({
+  levels: {
+    kafka: 0,
+    error: 1,
+    warning: 2,
+    warn: 3,
+    status: 4,
+    info: 5,
+    debug: 6,
+  },
   format: combine(
-    colorize(),
+    // colorize({ all: true }),
     timestamp(),
     splat(),
     printf(info => {
@@ -36,6 +44,13 @@ const logger = winston.createLogger({
     }),
   ),
   transports: [
+    new winston.transports.File({
+      level: 'kafka',
+      filename: `${logDir}/kafka-${logDate}.log`,
+      handleExceptions: true,
+      json: true,
+      colorize: 'all',
+    }),
     new winston.transports.File({
       level: 'info',
       filename: `${logDir}/app-${logDate}.log`,

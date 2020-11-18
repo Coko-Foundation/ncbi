@@ -8,10 +8,15 @@ const Zip = require('adm-zip')
 const fs = require('fs')
 const { File } = require('@pubsweet/models')
 const FileType = require('file-type')
+const {
+  logger: { getRawLogger },
+} = require('@coko/server')
 const NcbiService = require('./ncbiService')
 const FtpAdapter = require('./ftpAdapter')
 
 const FTP_WORD_OUTPUT_PATH = '/convert/word/out'
+
+const logger = getRawLogger()
 
 class ExtractFiles {
   constructor(notifications) {
@@ -37,11 +42,22 @@ class ExtractFiles {
     await this.service.connection()
     for (const val of this.notifications) {
       if (val.data.converted_files) {
+        logger.kafka(
+          `Download file from ftp for parsing: tmp/${val.data.converted_files} ${val.data.job_id}`,
+        )
         await this.service.receive(
           `tmp/${val.data.converted_files}`,
           `${FTP_WORD_OUTPUT_PATH}/${val.data.converted_files}`,
         )
+
+        logger.kafka(
+          `Unzip file : tmp/${val.data.converted_files} ${val.data.job_id}`,
+        )
         await this.unzipFile(`tmp/${val.data.converted_files}`, val.data.job_id)
+
+        logger.kafka(
+          `Delete file  from tmp folder: tmp/${val.data.converted_files} ${val.data.job_id}`,
+        )
         fs.unlinkSync(`tmp/${val.data.converted_files}`)
       }
     }

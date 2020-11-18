@@ -1,9 +1,9 @@
+const { Duplex } = require('stream')
+const config = require('config')
+
 const NcbiService = require('./ncbiService')
 const StreamService = require('../stream/streamService')
 const FtpAdapter = require('./ftpAdapter')
-const { Duplex } = require('stream')
-
-const config = require('config')
 
 const FTP_WORD_INPUT_PATH = '/convert/word/in'
 // const FTP_CONVERTED_PATH = '/convert/word/out'

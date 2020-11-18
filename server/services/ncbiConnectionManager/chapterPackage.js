@@ -6,6 +6,9 @@
 const config = require('config')
 const moment = require('moment')
 const Zip = require('adm-zip')
+const {
+  logger: { getRawLogger },
+} = require('@coko/server')
 // const fs = require('fs')
 const crypto = require('crypto')
 const { NcbiNotificationMessage } = require('@pubsweet/models')
@@ -15,6 +18,7 @@ const NcbiService = require('./ncbiService')
 
 const USER_EMAIL = 'jkopanas@gmail.com'
 const FTP_WORD_INPUT_PATH = '/ingest/chapter'
+const logger = getRawLogger()
 
 class ChapterPackage {
   constructor(fileModel, options = {}) {
@@ -33,6 +37,7 @@ class ChapterPackage {
   zipFile() {
     const zipper = new Zip()
     for (const f in this.file) {
+      logger.kafka(`create Zip File: ${this.file[f].name}`)
       zipper.addFile(this.file[f].name, this.file[f].source)
     }
     return zipper.toBuffer()
@@ -104,7 +109,11 @@ class ChapterPackage {
           jobId: val[2].chapterPackage.package_id,
         })
         const savedJobQueue = await jobQueue.save()
+
+        logger.kafka(`send Package to ftp: ${val[0].name}`)
         await this.service.send(val[0].data, val[0].name)
+
+        logger.kafka(`send Package to ftp: ${val[1].name}`)
         const uploaded = await this.service.send(val[1].data, val[1].name)
 
         if (uploaded) {

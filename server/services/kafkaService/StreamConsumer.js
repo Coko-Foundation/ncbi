@@ -1,14 +1,15 @@
-/* eslint-disable no-console */
-/* eslint-disable no-empty */
 /* eslint-disable no-await-in-loop */
 /* eslint-disable no-return-await */
 /* eslint-disable no-plusplus */
 /* eslint-disable class-methods-use-this */
 const { NcbiNotificationMessage } = require('@pubsweet/models')
-const { logger } = require('@coko/server')
+const {
+  logger: { getRawLogger },
+} = require('@coko/server')
 const NcbiParse = require('../ncbiConnectionManager/ncbiParse')
 const ExtractFiles = require('../ncbiConnectionManager/ExtractFiles')
 
+const logger = getRawLogger()
 class StreamConsumer {
   constructor(kafkaRest, options = {}) {
     this.options = options
@@ -31,7 +32,7 @@ class StreamConsumer {
         // eslint-disable-next-line consistent-return
         async (err, consumerInstance) => {
           if (err)
-            return console.log(
+            return logger.kafka(
               `Failed to create instance in consumer group: ${err}`,
             )
 
@@ -49,21 +50,23 @@ class StreamConsumer {
     })
 
     process.on('SIGINT', () => {
-      console.log('Attempting to shut down consumer instance...')
+      logger.kafka(`Attempting to shut down consumer instance...`)
       consumerInstance.shutdown(this.logShutdown)
     })
 
     this.stream.on('error', error => {
-      console.log(`Consumer instance reported an error: ${error}`)
-      console.log('Attempting to shut down consumer instance...')
+      logger.kafka(`Consumer instance reported an error: ${error}`)
+      logger.kafka(`Attempting to shut down consumer instance...`)
       consumerInstance.shutdown(this.logShutdown)
       process.exit()
     })
+
+    logger.kafka(`Connected ${this.options.consumerGroup}`)
   }
 
   logShutdown(err) {
     if (err) throw Error(`Error while shutting down: ${err}`)
-    console.log('Shutdown cleanly.')
+    logger.kafka('Shutdown cleanly.')
   }
 
   setupStreamToEntity(Entity) {
@@ -72,7 +75,9 @@ class StreamConsumer {
       const notifications = []
       for (let i = 0; i < msgs.length; i++) {
         const data = msgs[i].value.toString('utf8')
-        logger.info(`Got Message from ncbi server: ${data}`)
+        logger.kafka(
+          `Got Message from ncbi server topic: ${this.topic} data: ${data}`,
+        )
 
         // Parse Message
         const ncbiParse = new NcbiParse(this.topic)
@@ -82,6 +87,8 @@ class StreamConsumer {
           notifications.push(ncbiParse)
         }
       }
+
+      logger.kafka(`Start extract files of notification`)
 
       const extractFiles = new ExtractFiles(notifications)
       entity.setFiles(await extractFiles.start())
