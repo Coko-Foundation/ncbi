@@ -4,7 +4,7 @@ import PropTypes from 'prop-types'
 import { th } from '@pubsweet/ui-toolkit'
 
 const ModalBodyStyled = styled.div`
-  height: calc(100vh - 225px);
+  height: auto;
   margin-bottom: 10px;
   max-height: calc(100vh - 225px);
   min-height: ${props => (props.height ? props.height : 'none')};
