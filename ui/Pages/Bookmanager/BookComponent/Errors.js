@@ -126,13 +126,13 @@ const Errors = ({ book, values }) => {
   }
   const columns = [
     {
-      dataKey: 'name',
+      dataKey: 'notice_type_name',
       disableSort: false,
       label: 'Name ',
       width: 550,
     },
     {
-      dataKey: 'category',
+      cellRenderer: () => () => <>-</>,
       disableSort: true,
       label: 'Category',
       width: 550,

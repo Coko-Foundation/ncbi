@@ -55,7 +55,9 @@ class NcbiParse {
   }
 
   hasErrors() {
-    if (this.data.status === 0) return false
+    if (this.data.status !== 0) return true
+    if (this.data && this.data.notices.length === 0) return false
+
     return (
       (this.data.notices || []).findIndex(
         notice => notice.severity.toLowerCase() === 'error',

@@ -814,8 +814,7 @@ const GET_BOOK_COMPONENT_ERRORS = gql`
       showHistory: $showHistory
     ) {
       id
-      name
-      category
+      notice_type_name
       severity
       assignee
       message
