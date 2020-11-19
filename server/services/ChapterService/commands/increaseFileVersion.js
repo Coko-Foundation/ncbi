@@ -18,7 +18,10 @@ class IncreaseFileVersionCommand {
   }
 
   async run() {
-    const bookComponent = new BookComponent(this.data)
+    const bookComponent = new BookComponent({
+      ...this.data,
+      status: this.data === 'in-review' ? 'in-review' : this.data.status,
+    })
     await bookComponent.save()
 
     const bookComponentLatestVersion = await BookComponentVersion.query()
