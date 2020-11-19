@@ -52,7 +52,7 @@ class BookComponentPreview extends InputMessage {
 
         updatedBookComponent = await BookComponent.query()
           .patch({
-            status: val.hasErrors() ? 'error' : 'preview',
+            status: 'preview',
             metadata: bookComponent.metadata,
           })
           .findOne({ id: bookComponentId })
@@ -60,7 +60,7 @@ class BookComponentPreview extends InputMessage {
 
         await BookComponentVersion.query()
           .patch({
-            status: val.hasErrors() ? 'error' : 'preview',
+            status: 'preview',
             metadata: bookComponentLatestVersion.metadata,
           })
           .findOne({ id: bookComponentLatestVersion.id })
