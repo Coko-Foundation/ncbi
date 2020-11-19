@@ -28,7 +28,11 @@ class BookComponentPreview extends InputMessage {
     const pubsub = await getPubsub()
     const bookComponents = []
     for (const val of this.notifications) {
-      logger.kafka(`Parsed Message data: ${val}`)
+      logger.kafka(
+        `Parsed Message data: ${JSON.stringify(val)} job id: ${
+          val.data.package_id
+        }`,
+      )
       const { bookComponentId } = await NcbiNotificationMessage.query().findOne(
         {
           job_id: val.data.package_id,

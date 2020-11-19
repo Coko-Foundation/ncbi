@@ -35,7 +35,11 @@ class BookComponentConversion extends InputMessage {
       const { source, name } = this.files[val.data.job_id].convertedFile
       try {
         parsedData = new BookPart(source.toString())
-        logger.kafka(`Parsed Message ${parsedData} job id: ${val.data.job_id}`)
+        logger.kafka(
+          `Parsed Message ${JSON.stringify(parsedData)} job id: ${
+            val.data.job_id
+          }`,
+        )
       } catch (e) {
         console.log(e)
       }
