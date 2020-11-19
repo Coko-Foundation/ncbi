@@ -76,7 +76,7 @@ class BookComponentConversion extends InputMessage {
 
         createdBookComponent = await chapter.executeCommand('update')
 
-        if (val.hasErrors()) {
+        if (!val.hasErrors()) {
           logger.kafka(`Start Preview job id: ${val.data.job_id}`)
           const previewCreate = new PreviewCreate(createdBookComponent)
           await previewCreate.start()
