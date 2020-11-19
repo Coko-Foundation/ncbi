@@ -35,7 +35,7 @@ const NoData = styled.div`
   color: #939393;
   font-family: ${th('fontInterface')};
   font-size: ${th('fontSizeBase')};
-  margin: 20px;
+  margin-top: ${th('gridUnit')};
   text-align: center;
   text-transform: capitalize;
 `
