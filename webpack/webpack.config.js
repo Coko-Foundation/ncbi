@@ -18,9 +18,7 @@ module.exports = webpackEnv => {
   const isEnvDevelopment = webpackEnv === 'development'
   const isEnvProduction = webpackEnv === 'production'
 
-  const serverUrl = `${config.get('pubsweet-server.host')}:${config.get(
-    'pubsweet-server.port',
-  )}`
+  const serverUrl = process.env.SERVER_URL
 
   const devServerPort = process.env.WEBPACK_DEV_SERVER_PORT
   const devServerHost = process.env.WEBPACK_DEV_SERVER_HOST
@@ -75,6 +73,7 @@ module.exports = webpackEnv => {
       hmr: isEnvDevelopment,
       html: true,
       noEmitOnErrors: true,
+      serverUrl,
     }),
     resolve: {
       alias: {
