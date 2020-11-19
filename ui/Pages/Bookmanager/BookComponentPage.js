@@ -6,7 +6,7 @@
 import React, { useEffect } from 'react'
 import styled from 'styled-components'
 import moment from 'moment'
-import { useQuery, useMutation } from '@apollo/react-hooks'
+import { useQuery, useMutation } from '@apollo/client'
 import { Icon, Link, Button } from '@pubsweet/ui'
 import { th } from '@pubsweet/ui-toolkit'
 import { DragAndDrop, Pagination, Status } from '../../components'
@@ -287,7 +287,6 @@ const BookComponentPage = props => {
               )}
           </div>
           <div>
-            {console.log(bookComponent?.getBookComponent)}
             {bookComponent?.getBookComponent?.fileVersions.length
               ? `File name: ${bookComponent?.getBookComponent?.fileVersions[0].sourceFile?.name}`
               : ''}

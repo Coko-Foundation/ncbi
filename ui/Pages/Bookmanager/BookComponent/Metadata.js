@@ -9,16 +9,18 @@
 /* eslint-disable no-unused-expressions */
 /* eslint-disable react/prop-types */
 /* eslint-disable camelcase */
+/* eslint-disable jsx-a11y/label-has-associated-control */
+/* stylelint-disable declaration-no-important */
 import React, { useContext } from 'react'
 import { Formik, Field, ErrorMessage } from 'formik'
-import { pick, omit } from 'lodash'
+import { pick, omit, uniqueId } from 'lodash'
 import {
   ErrorText,
   TextField as uiTextField,
   TextArea as uiTextArea,
   Button,
 } from '@pubsweet/ui'
-import { useMutation } from '@apollo/react-hooks'
+import { useMutation } from '@apollo/client'
 import moment from 'moment'
 import { th } from '@pubsweet/ui-toolkit'
 import styled from 'styled-components'
@@ -37,14 +39,14 @@ const FormRoot = styled.div`
   margin-left: calc(${th('gridUnit')}* 2);
 `
 const Column = styled.div`
-  width: 50%;
-  padding-right: calc(${th('gridUnit')} * 5);
   display: inline-block;
+  padding-right: calc(${th('gridUnit')} * 5);
+  width: 50%;
 `
 
 const InputWrapper = styled.div`
-  display: flex;
   align-items: flex-start;
+  display: flex;
   justify-content: space-between;
   margin-bottom: calc(${th('gridUnit')} * 3);
 `
@@ -55,17 +57,18 @@ const TextField = styled(uiTextField)`
 `
 
 const TextArea = styled(uiTextArea)`
-  margin-bottom: 0 !important;
   border: 1px dashed ${th('colorBorder')};
+  margin-bottom: 0 !important;
   margin-left: auto;
+
   &:focus {
     border: 1px dashed ${th('colorPrimary')};
   }
 `
 
 const UiField = styled(Field)`
-  width: 70%;
   height: calc(${th('gridUnit')} * 4);
+  width: 70%;
 `
 
 const TextAreaField = styled(Field)`
@@ -75,13 +78,15 @@ const TextAreaField = styled(Field)`
 
 const StyledWrapper = styled.div`
   width: 70%;
+
   input {
     border: none;
     border-bottom: 1px dashed gray;
-    overflow: hidden;
     justify-content: space-around;
+    overflow: hidden;
     width: 100%;
   }
+
   .react-datepicker-wrapper {
     width: 100%;
   }
@@ -289,6 +294,7 @@ const BookComponentMetadata = ({ values, dateformat }) => {
                 items={[
                   <Button
                     data-test-id="save-book-component-metadata"
+                    key={uniqueId()}
                     primary
                     size="small"
                     type="submit"

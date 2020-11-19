@@ -1,8 +1,8 @@
 /* eslint-disable no-debugger */
 /* eslint-disable react/prop-types */
 import React, { useState, useRef, useContext } from 'react'
-import { useMutation } from '@apollo/react-hooks'
-import { getOperationName } from 'apollo-utilities'
+import { useMutation } from '@apollo/client'
+import { getOperationName } from '@apollo/client/utilities'
 import { Button } from '@pubsweet/ui'
 import { th } from '@pubsweet/ui-toolkit'
 import {

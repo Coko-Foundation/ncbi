@@ -5,14 +5,14 @@
 /* eslint-disable react/prop-types */
 /* eslint-disable no-unused-expressions */
 import React, { useState } from 'react'
-import { useMutation } from '@apollo/react-hooks'
-import { getOperationName } from 'apollo-utilities'
+import { useMutation } from '@apollo/client'
+import { getOperationName } from '@apollo/client/utilities'
 import { Icon, Radio, ErrorText } from '@pubsweet/ui'
 import { th } from '@pubsweet/ui-toolkit'
 import { MentionsInput, Mention } from 'react-mentions'
 // import moment from 'moment'
 import _ from 'lodash'
-import useUploadFile from './../../common/useUploadFile'
+import useUploadFile from '../../common/useUploadFile'
 import {
   PapperIcon,
   FeedBackOptions,
@@ -22,7 +22,7 @@ import {
   SendButton,
   ChatContainer,
   Label,
-} from './'
+} from './styles'
 
 import {
   Spinner,
@@ -31,7 +31,7 @@ import {
   ReviewIcon,
   ReviseIcon,
   Notification,
-} from '../'
+} from '..'
 
 const [RequestReview, RequestChanges, Approve, Comment] = [
   'in-review',
@@ -112,10 +112,10 @@ export default ({
         channelId: channelId,
         content: commentInput,
         files: fileVersion && [
-          Object.assign({
+          {
             data: fileVersion,
             fileSize: fileVersion.size,
-          }),
+          },
         ],
         type: checkedOption,
       },

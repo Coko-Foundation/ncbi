@@ -3,9 +3,9 @@
 /* eslint-disable prettier/prettier */
 /* eslint-disable react/prop-types */
 import React, { useState, useRef } from 'react'
-import { useMutation } from '@apollo/react-hooks'
+import { useMutation } from '@apollo/client'
+import { getOperationName } from '@apollo/client/utilities'
 import styled from 'styled-components'
-import { getOperationName } from 'apollo-utilities'
 import { Button } from '@pubsweet/ui'
 import { th } from '@pubsweet/ui-toolkit'
 import { confirmAlert } from 'react-confirm-alert' // Import

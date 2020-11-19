@@ -7,8 +7,8 @@
 /* eslint-disable react/prop-types */
 import React, { useRef } from 'react'
 import { groupBy, map, cloneDeep } from 'lodash'
-import { useMutation, useQuery } from '@apollo/react-hooks'
-import { getOperationName } from 'apollo-utilities'
+import { useMutation, useQuery } from '@apollo/client'
+import { getOperationName } from '@apollo/client/utilities'
 import styled from 'styled-components'
 import { Button, IconButton as uiIconButton } from '@pubsweet/ui'
 import { TableWithToolbar, ActionBar, Notification } from '../../../components'

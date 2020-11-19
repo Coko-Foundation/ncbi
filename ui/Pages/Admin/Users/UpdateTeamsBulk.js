@@ -2,8 +2,8 @@
 /* eslint-disable sort-keys */
 /* eslint-disable react/prop-types */
 import React, { useState, useContext } from 'react'
-import { useMutation } from '@apollo/react-hooks'
-import { getOperationName } from 'apollo-utilities'
+import { useMutation } from '@apollo/client'
+import { getOperationName } from '@apollo/client/utilities'
 import styled from 'styled-components'
 import query from '../graphql'
 

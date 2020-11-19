@@ -4,7 +4,7 @@
 import React, { useEffect } from 'react'
 import Select from 'react-select'
 import styled from 'styled-components'
-import { useLazyQuery } from '@apollo/react-hooks'
+import { useLazyQuery } from '@apollo/client'
 import query from '../Admin/graphql'
 
 const OrgSelection = styled.div`
@@ -17,11 +17,7 @@ const StyledSelect = styled(Select)`
   /* height: calc(8px * 8); */
 `
 
-const OrganizationFilter = ({
-  organisationId,
-  changeFilterValue,
-  ...props
-}) => {
+const OrganizationFilter = ({ organisationId, changeFilterValue, isMulti }) => {
   const [getOrganisations, { data }] = useLazyQuery(query.GET_ORGANISATIONS)
 
   useEffect(() => {
@@ -47,6 +43,7 @@ const OrganizationFilter = ({
     data &&
     data.getOrganisations &&
     orgOptions.filter(option => option.value === organisationId)
+
   return (
     <OrgSelection>
       <StyledSelect
@@ -54,7 +51,7 @@ const OrganizationFilter = ({
         classNamePrefix="select"
         dataTestId="selectOrganization"
         defaultOptions
-        isMulti={props.isMulti}
+        isMulti={isMulti}
         name="search"
         onChange={selected => {
           if (selected) {

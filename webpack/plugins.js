@@ -36,6 +36,7 @@ module.exports = (opts = {}) => {
   plugins.push(
     new webpack.DefinePlugin({
       'process.env.NODE_ENV': `"${opts.env}"`,
+      'process.env.SERVER_URL': `"${opts.serverUrl}"`,
     }),
   )
 

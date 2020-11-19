@@ -2,10 +2,10 @@
 /* eslint-disable sort-keys */
 /* eslint-disable react/prop-types */
 import React, { useState, useContext } from 'react'
-import { useMutation } from '@apollo/react-hooks'
+import { useMutation } from '@apollo/client'
+import { getOperationName } from '@apollo/client/utilities'
 import { th } from '@pubsweet/ui-toolkit'
 import { ErrorText as uiErrorText, Icon } from '@pubsweet/ui'
-import { getOperationName } from 'apollo-utilities'
 import styled from 'styled-components'
 import query from '../graphql'
 

@@ -4,8 +4,8 @@
 /* eslint-disable jsx-a11y/label-has-for */
 /* eslint-disable react/prop-types */
 import React from 'react'
-import { useMutation } from '@apollo/react-hooks'
-import { getOperationName } from 'apollo-utilities'
+import { useMutation } from '@apollo/client'
+import { getOperationName } from '@apollo/client/utilities'
 import { Accordion, Button, ErrorText } from '@pubsweet/ui'
 import { th, lighten } from '@pubsweet/ui-toolkit'
 import 'react-datepicker/dist/react-datepicker.css'

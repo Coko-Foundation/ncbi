@@ -7,7 +7,7 @@
 /* eslint-disable no-param-reassign */
 /* eslint-disable react/prop-types */
 import React, { useState, useContext, useEffect } from 'react'
-import { useMutation } from '@apollo/react-hooks'
+import { useMutation } from '@apollo/client'
 import styled from 'styled-components'
 import cloneDeep from 'lodash/cloneDeep'
 import { Button, Checkbox } from '@pubsweet/ui'

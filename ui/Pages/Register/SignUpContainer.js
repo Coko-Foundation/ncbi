@@ -1,8 +1,8 @@
 import React from 'react'
 import { withFormik } from 'formik'
-import { useMutation } from '@apollo/react-hooks'
+import { useMutation } from '@apollo/client'
 import query from './graphql'
-import Signup from '../Register/SignUpForm'
+import Signup from './SignUpForm'
 
 const handleSubmit = (
   values,
@@ -11,7 +11,7 @@ const handleSubmit = (
   const { organisations, confirmpassword, validUsername, ...user } = values
 
   return registerUser({
-    variables: { input: Object.assign({}, user, { organisations }) },
+    variables: { input: { ...user, organisations } },
   })
     .then(({ errors }) => {
       if (!errors) {

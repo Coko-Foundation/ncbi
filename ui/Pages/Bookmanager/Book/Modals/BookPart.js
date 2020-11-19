@@ -6,7 +6,7 @@
 /* eslint-disable react/prop-types */
 /* stylelint-disable property-no-vendor-prefix */
 import React, { useState, useRef } from 'react'
-import { useMutation } from '@apollo/react-hooks'
+import { useMutation } from '@apollo/client'
 import styled from 'styled-components'
 import { omit } from 'lodash'
 import cloneDeep from 'lodash/cloneDeep'

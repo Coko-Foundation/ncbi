@@ -10,7 +10,7 @@ import React, {
   useState,
   useEffect,
 } from 'react'
-import { useQuery } from '@apollo/react-hooks'
+import { useQuery } from '@apollo/client'
 import { withFormik, Form, Field, ErrorMessage } from 'formik'
 import { isEmpty, pick } from 'lodash'
 import { Radio } from '@pubsweet/ui'

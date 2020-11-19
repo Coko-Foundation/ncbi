@@ -4,7 +4,7 @@
 /* eslint-disable react/prop-types */
 /* eslint-disable no-unused-vars */
 import React, { useEffect, useState } from 'react'
-import { useMutation } from '@apollo/react-hooks'
+import { useMutation } from '@apollo/client'
 import styled from 'styled-components'
 import { Button as uiButton } from '@pubsweet/ui'
 import query from '../graphql'
