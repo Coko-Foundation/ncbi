@@ -172,6 +172,18 @@ const RowElement = React.forwardRef(
     useImperativeHandle(ref, () => ({
       getNode: () => elementRef.current,
     }))
+    let reviewData = {}
+    if (row.status === 'in-review') {
+      if (row.reviewsResponse) {
+        const approved = row.reviewsResponse.filter(
+          item => item.decision === 'approve',
+        ).length
+        const revise = row.reviewsResponse.filter(
+          item => item.decision === 'requestChanges',
+        ).length
+        reviewData = { approved, revise }
+      }
+    }
 
     return (
       <Wrapper data-type={row.componentType} hide={isDragging} ref={elementRef}>
@@ -237,6 +249,8 @@ const RowElement = React.forwardRef(
               </Column>
               <Column flexgrow={1}>
                 <Status
+                  approved={reviewData?.approved}
+                  revise={reviewData?.revise}
                   status={row.status === 'error' ? 'errors' : row.status}
                 />{' '}
               </Column>
