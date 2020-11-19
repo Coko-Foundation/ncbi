@@ -148,6 +148,7 @@ const IconButton = ({ children, icon, ...props }) => {
       background={background}
       borderColor={borderColor}
       buttonColor={buttonColor}
+      disabled={disabled}
       heightSize={4}
       onClick={onClick}
       widthSize={4}
@@ -162,6 +163,7 @@ const IconButton = ({ children, icon, ...props }) => {
       borderColor={borderColor}
       buttonColor={buttonColor}
       data-test-id="iconButton"
+      disabled={disabled}
       heightSize={4}
       onClick={onClick}
       widthSize={6}

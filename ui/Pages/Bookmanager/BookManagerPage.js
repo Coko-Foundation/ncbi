@@ -114,15 +114,17 @@ const BookManagerPage = ({
   const readyToPublish =
     selectedRows.length > 0
       ? selectedRows.every(
-          x => x.status === 'preview' || x.status === 'approve',
+          x =>
+            x.status === 'preview' ||
+            x.status === 'approve' ||
+            x.status === 'in-review',
         )
       : false
 
-  const inReview =
+  const showReadyToPublishModal =
     selectedRows.length > 0
-      ? selectedRows.every(x => x.status === 'in-review')
+      ? selectedRows.find(x => x.status === 'in-review')
       : false
-
   // Data and columns for Ready to publish
   const columns = [
     {
@@ -157,6 +159,15 @@ const BookManagerPage = ({
     })
 
     const reviewData = selectedRows.map((component, index) => {
+      if (component.status === 'preview') {
+        return {
+          title: component.title,
+          approved: 'No review requested',
+          revise: '',
+          pending: '',
+        }
+      }
+
       const approved = component.reviewsResponse.filter(
         item => item.decision === 'approve',
       )
@@ -477,10 +488,10 @@ const BookManagerPage = ({
             key="2-update-book-component-status"
             background={th('colorPrimary')}
             data-test-id="update-book-component-status"
-            disabled={!(readyToPublish || inReview)}
+            disabled={!readyToPublish}
             icon="check"
             onClick={() => {
-              if (inReview) {
+              if (showReadyToPublishModal) {
                 setIsOpen(true)
               } else {
                 setReadyToPublish()
