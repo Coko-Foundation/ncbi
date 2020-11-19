@@ -24,16 +24,16 @@ class Errors extends BaseModel {
           format: 'uuid',
           type: ['string'],
         },
-        category: {
-          type: ['string', 'null'],
-        },
         message: {
           type: ['string', 'null'],
         },
-        name: {
+        notice_type_name: {
           type: ['string', 'null'],
         },
         severity: {
+          type: ['string', 'null'],
+        },
+        error_type: {
           type: ['string', 'null'],
         },
       },

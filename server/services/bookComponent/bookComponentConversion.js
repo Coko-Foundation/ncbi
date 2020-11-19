@@ -118,8 +118,8 @@ class BookComponentConversion extends InputMessage {
           Object.assign(
             pick(notice, [
               'assignee',
-              'category',
-              'name',
+              'error_type',
+              'notice_type_name',
               'severity',
               'message',
             ]),

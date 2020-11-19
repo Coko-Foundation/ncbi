@@ -54,9 +54,14 @@ class BookComponentPreview extends InputMessage {
         bookComponent.metadata.url = val.data.url
         bookComponentLatestVersion.metadata.url = val.data.url
 
+        let { status } = bookComponent
+        if (bookComponent.status !== 'in-review') {
+          status = val.hasErrors() ? 'error' : 'preview'
+        }
+
         updatedBookComponent = await BookComponent.query()
           .patch({
-            status: 'preview',
+            status,
             metadata: bookComponent.metadata,
           })
           .findOne({ id: bookComponentId })
@@ -64,7 +69,7 @@ class BookComponentPreview extends InputMessage {
 
         await BookComponentVersion.query()
           .patch({
-            status: 'preview',
+            status: val.hasErrors() ? 'error' : 'preview',
             metadata: bookComponentLatestVersion.metadata,
           })
           .findOne({ id: bookComponentLatestVersion.id })
@@ -96,8 +101,8 @@ class BookComponentPreview extends InputMessage {
           Object.assign(
             pick(notice, [
               'assignee',
-              'category',
-              'name',
+              'notice_type_name',
+              'error_type',
               'severity',
               'message',
             ]),
