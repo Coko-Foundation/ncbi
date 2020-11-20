@@ -65,7 +65,9 @@ const logger = winston.createLogger({
       json: true,
       colorize: 'all',
     }),
-    new winston.transports.Console(),
+    new winston.transports.Console({
+      handleExceptions: true,
+    }),
   ],
   exceptionHandlers: [
     new winston.transports.File({
