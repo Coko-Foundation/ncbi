@@ -18,10 +18,14 @@ module.exports = webpackEnv => {
   const isEnvDevelopment = webpackEnv === 'development'
   const isEnvProduction = webpackEnv === 'production'
 
-  const serverUrl = process.env.SERVER_URL
+  const serverProtocol = process.env.SERVER_PROTOCOL
+  const serverHost = process.env.SERVER_HOST
+  const serverPort = process.env.SERVER_PORT
+  const serverUrl = `${serverHost}${serverPort ? `:${serverPort}` : ''}`
+  const serverUrlWithProtocol = `${serverProtocol}://${serverUrl}`
 
-  const devServerPort = process.env.WEBPACK_DEV_SERVER_PORT
-  const devServerHost = process.env.WEBPACK_DEV_SERVER_HOST
+  const devServerHost = process.env.CLIENT_HOST
+  const devServerPort = process.env.CLIENT_PORT
 
   return {
     context: path.join(__dirname, '..', 'app'),
@@ -32,16 +36,16 @@ module.exports = webpackEnv => {
       port: devServerPort,
       disableHostCheck: true,
       proxy: {
-        '/api': `http://${serverUrl}`,
-        '/auth': `http://${serverUrl}`,
-        '/graphql': `http://${serverUrl}`,
+        '/api': serverUrlWithProtocol,
+        '/auth': serverUrlWithProtocol,
+        '/graphql': serverUrlWithProtocol,
         '/subscriptions': {
           target: `ws://${serverUrl}`,
           ws: true,
         },
-        '/uploads': `http://${serverUrl}`,
-        '/downloadFileVersion': `http://${serverUrl}`,
-        '/downloadTocXml': `http://${serverUrl}`,
+        '/uploads': serverUrlWithProtocol,
+        '/downloadFileVersion': serverUrlWithProtocol,
+        '/downloadTocXml': serverUrlWithProtocol,
       },
       publicPath: '/',
     },
@@ -73,7 +77,6 @@ module.exports = webpackEnv => {
       hmr: isEnvDevelopment,
       html: true,
       noEmitOnErrors: true,
-      serverUrl,
     }),
     resolve: {
       alias: {
