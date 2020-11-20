@@ -6,12 +6,15 @@ services:
       context: .
       dockerfile: ./Dockerfile
       target: client
+      args:
+        - node_env=${NODE_ENV:-production}
+        - server_protocol=${SERVER_PROTOCOL}
+        - server_host=${SERVER_HOST}
+        - server_port=${SERVER_PORT}
     ports:
       - ${CLIENT_PORT}:80
     environment:
       - NODE_ENV=${NODE_ENV:-production}
-      - SERVER_HOST=server
-      - SERVER_PORT=3000
 
   server:
     build:
@@ -28,6 +31,9 @@ services:
       - POSTGRES_HOST=${POSTGRES_HOST}
       - POSTGRES_PORT=${POSTGRES_PORT}
       - PUBSWEET_SECRET={PUBSWEET_SECRET}
+      - CLIENT_PROTOCOL=${CLIENT_PROTOCOL}
+      - CLIENT_HOST=${CLIENT_HOST}
+      - CLIENT_PORT=${CLIENT_PORT}
       - MAILER_USER=${MAILER_USER}
       - MAILER_PASSWORD=${MAILER_PASSWORD}
       - MAILER_HOSTNAME=${MAILER_HOSTNAME}

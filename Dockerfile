@@ -13,6 +13,16 @@ RUN yarn cache clean
 
 COPY . .
 
+ARG node_env
+ARG server_protocol
+ARG server_host
+ARG server_port
+
+ENV NODE_ENV=$node_env
+ENV SERVER_PROTOCOL=$server_protocol
+ENV SERVER_HOST=$server_host
+ENV SERVER_PORT=$server_port
+
 RUN yarn pubsweet build
 
 # CLIENT
