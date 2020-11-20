@@ -33,10 +33,14 @@ module.exports = (opts = {}) => {
     plugins.push(new webpack.NoEmitOnErrorsPlugin())
   }
 
+  // The EnvironmentPlugin variable values are defaults that will be applied
+  // if no corresponding value is found in process.env
   plugins.push(
-    new webpack.DefinePlugin({
-      'process.env.NODE_ENV': `"${opts.env}"`,
-      'process.env.SERVER_URL': `"${opts.serverUrl}"`,
+    new webpack.EnvironmentPlugin({
+      NODE_ENV: 'development',
+      SERVER_PROTOCOL: 'http',
+      SERVER_HOST: 'localhost',
+      SERVER_PORT: '3000',
     }),
   )
 
