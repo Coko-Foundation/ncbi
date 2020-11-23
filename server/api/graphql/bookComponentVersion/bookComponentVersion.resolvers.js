@@ -4,9 +4,8 @@
 /* eslint-disable no-param-reassign */
 // const pubsweetServer = require('pubsweet-server')
 
-const { BookComponentVersion } = require('@pubsweet/models')
+const { BookComponentVersion, BookComponent } = require('@pubsweet/models')
 const PreviewCreate = require('../../../services/bookComponent/previewCreate')
-const { BookComponent } = require('../bookComponent/bookComponent.resolvers')
 
 const reconvertBookComponent = async (_, { id }, ctx) => {
   const bookComponent = await BookComponent.query().findOne({ id })
