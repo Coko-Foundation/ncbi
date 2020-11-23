@@ -50,30 +50,30 @@ class BookComponentPreview extends InputMessage {
         .orderBy('created', 'desc')
 
       let updatedBookComponent = null
-      if (!val.hasErrors()) {
-        bookComponent.metadata.url = val.data.url
-        bookComponentLatestVersion.metadata.url = val.data.url
 
-        let { status } = bookComponent
-        if (bookComponent.status !== 'in-review') {
-          status = val.hasErrors() ? 'error' : 'preview'
-        }
+      bookComponent.metadata.url = val.data.url
+      bookComponentLatestVersion.metadata.url = val.data.url
 
-        updatedBookComponent = await BookComponent.query()
-          .patch({
-            status,
-            metadata: bookComponent.metadata,
-          })
-          .findOne({ id: bookComponentId })
-          .returning('*')
+      let { status } = bookComponent
+      if (bookComponent.status !== 'in-review') {
+        status = val.hasErrors() ? 'error' : 'preview'
+      }
 
-        await BookComponentVersion.query()
-          .patch({
-            status: val.hasErrors() ? 'error' : 'preview',
-            metadata: bookComponentLatestVersion.metadata,
-          })
-          .findOne({ id: bookComponentLatestVersion.id })
-      } else {
+      updatedBookComponent = await BookComponent.query()
+        .patch({
+          status,
+          metadata: bookComponent.metadata,
+        })
+        .findOne({ id: bookComponentId })
+        .returning('*')
+
+      await BookComponentVersion.query()
+        .patch({
+          status: val.hasErrors() ? 'error' : 'preview',
+          metadata: bookComponentLatestVersion.metadata,
+        })
+        .findOne({ id: bookComponentLatestVersion.id })
+      if (val.hasErrors()) {
         logger.kafka(
           `Notification data has errors job id: ${val.data.package_id}`,
         )
@@ -94,7 +94,7 @@ class BookComponentPreview extends InputMessage {
   }
 
   // eslint-disable-next-line class-methods-use-this
-  async logErrors(notices, bookComponentLatestVersion) {
+  async logErrors(notices = [], bookComponentLatestVersion) {
     if (bookComponentLatestVersion) {
       await Errors.query().insert(
         notices.map(notice =>

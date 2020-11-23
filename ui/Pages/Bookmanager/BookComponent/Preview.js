@@ -32,8 +32,8 @@ const Preview = ({ book, values }) => {
 
   const bookReview = values.reviewsResponse
   const userRoles = values.teams.filter(item => item.role === 'Previewer')
-  const users = userRoles[0].members.filter(user => user.status === 'enabled')
-  const previewers = users.map(function getUser(item) {
+  const users = userRoles[0]?.members.filter(user => user.status === 'enabled')
+  const previewers = (users || []).map(function getUser(item) {
     return {
       id: item.user.id,
       name: `${item.user.givenName} ${item.user.surname}`,

@@ -511,9 +511,7 @@ module.exports = {
         bookComponentVersionId: bookComponent.bookComponentVersionId,
       })
 
-      const messages = await Message.query()
-        .whereIn('channelId', [channel.id])
-        .debug()
+      const messages = await Message.query().whereIn('channelId', [channel.id])
 
       const files = await File.query()
         .select([
@@ -526,7 +524,6 @@ module.exports = {
           'files.category',
         ])
         .whereIn('id', flatten(messages.map(message => message.files)))
-        .debug()
 
       return files
     },

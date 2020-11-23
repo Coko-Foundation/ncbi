@@ -1,5 +1,4 @@
 /* eslint-disable no-useless-escape */
-/* eslint-disable no-debugger */
 /* eslint-disable no-param-reassign */
 import { useDropzone } from 'react-dropzone'
 import { useEffect, useReducer, createRef } from 'react'

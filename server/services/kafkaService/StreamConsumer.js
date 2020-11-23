@@ -84,6 +84,9 @@ class StreamConsumer {
         const parsed = await ncbiParse.parseMessage(data)
 
         if (parsed) {
+          if (parsed.status > 0) {
+            logger.kafka(`There was an error during ncbi conversion`)
+          }
           notifications.push(ncbiParse)
         }
       }
@@ -108,7 +111,6 @@ class StreamConsumer {
                 proccessed: false,
                 uploaded: true,
               })
-              .debug()
           }
         }),
       )

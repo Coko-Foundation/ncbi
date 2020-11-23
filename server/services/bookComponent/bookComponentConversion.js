@@ -105,7 +105,7 @@ class BookComponentConversion extends InputMessage {
   }
 
   // eslint-disable-next-line class-methods-use-this
-  async logErrors(notices, bookComponent) {
+  async logErrors(notices = [], bookComponent) {
     if (bookComponent) {
       const fileVersion = await BookComponentVersion.query()
         .findOne({
