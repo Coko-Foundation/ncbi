@@ -15,12 +15,14 @@ class UpdateCommand {
   }
 
   async run() {
+    const { status } = await BookComponent.query().findOne({ id: this.data.id })
+
     const bookComponent = await BookComponent.query()
       .patch({
         abstract: this.data.abstract,
         componentType: this.data.componentType,
         metadata: this.data.metadata,
-        status: this.data.status,
+        status: status === 'in-review' ? 'in-review' : this.data.status,
         title: this.data.title,
       })
       .findOne({ id: this.data.id })

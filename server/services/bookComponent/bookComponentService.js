@@ -40,22 +40,6 @@ class BookComponentService {
     return bookComponents.map(bc => new BookComponentService(bc))
   }
 
-  static async getBookComponentByFilename(data, file) {
-    const bookComponents = await BookComponent.query().where(data)
-
-    const bookComponent = (bookComponents || []).find(
-      bc =>
-        bc.metadata.filename.replace(/\.[^/.]+$/, '') ===
-        file.replace(/\.[^/.]+$/, ''),
-    )
-
-    if (bookComponent) {
-      const bookService = new BookComponentService(bookComponent)
-      return bookService
-    }
-    return null
-  }
-
   async newPublishedVersion(isReplacement, userId) {
     const bookComponentStatus = await BookComponentStatus.startInstance(
       this.model.bookComponentVersionId,

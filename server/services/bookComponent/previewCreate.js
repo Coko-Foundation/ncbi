@@ -75,8 +75,10 @@ class PreviewCreate {
   }
 
   async updateStatus(latestVersion) {
+    const status =
+      this.bookComponent.status === 'in-review' ? 'in-review' : 'converting'
     await BookComponent.query()
-      .patch({ status: 'converting' })
+      .patch({ status })
       .findOne({ id: this.bookComponent.id })
 
     await BookComponentVersion.query()
