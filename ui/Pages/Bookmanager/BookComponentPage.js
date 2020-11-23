@@ -222,11 +222,10 @@ const BookComponentPage = props => {
   if (bookObject.bookComponents) {
     const divisionId = bookObject?.bookComponents?.find(
       x => x.bookComponentVersionId === bookComponentId,
-    ).divisionId
+    )?.divisionId
 
-    const divisionBookComponents = bookObject.divisions.find(
-      x => x.id === divisionId,
-    ).bookComponents
+    const divisionBookComponents =
+      bookObject.divisions.find(x => x.id === divisionId)?.bookComponents || []
     const parts = bookObject.parts.map(x => x.id)
 
     const currentOrderedList = divisionBookComponents.filter(

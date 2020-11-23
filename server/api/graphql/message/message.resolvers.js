@@ -124,7 +124,6 @@ const resolvers = {
       const messages = (await messagesQuery).reverse()
       const total = await messagesQuery.resultSize()
 
-      console.log(messages, 444)
       return {
         edges: messages,
         pageInfo: {

@@ -23,7 +23,6 @@ const argsProcess = [
 for (const args of argsProcess) {
   const child = new forever.Monitor(`${__dirname}/kafka.js`, {
     args,
-    max: 5,
     silent: false,
   })
 
