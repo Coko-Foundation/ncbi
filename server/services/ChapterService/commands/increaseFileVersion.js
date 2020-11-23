@@ -5,7 +5,7 @@ class IncreaseFileVersionCommand {
   constructor(data) {
     this.data = {
       ...data,
-      status: 'converting',
+      status: data.status === 'in-review' ? 'in-review' : 'converting',
     }
 
     this.files = [
@@ -18,10 +18,7 @@ class IncreaseFileVersionCommand {
   }
 
   async run() {
-    const bookComponent = new BookComponent({
-      ...this.data,
-      status: this.data === 'in-review' ? 'in-review' : this.data.status,
-    })
+    const bookComponent = new BookComponent(this.data)
     await bookComponent.save()
 
     const bookComponentLatestVersion = await BookComponentVersion.query()
@@ -37,7 +34,6 @@ class IncreaseFileVersionCommand {
         'bookId',
         'abstract',
         'metadata',
-        'status',
         'title',
       ]),
       versionName: (
@@ -46,6 +42,7 @@ class IncreaseFileVersionCommand {
           10,
         ) + 1
       ).toString(),
+      status: 'converting',
     })
 
     await bookComponentVersion.save()

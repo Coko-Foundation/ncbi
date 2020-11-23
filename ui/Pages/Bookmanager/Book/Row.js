@@ -236,6 +236,7 @@ const RowElement = React.forwardRef(
               {row.componentType === 'part' ? (
                 <BookPart book={book} values={row} />
               ) : (
+                // eslint-disable-next-line react/no-danger
                 <div dangerouslySetInnerHTML={{ __html: row.title || '' }} />
               )}
             </ColumnTitle>
@@ -247,6 +248,19 @@ const RowElement = React.forwardRef(
                   V{row.versionName}.{row.fileVersions.length}
                 </Version>{' '}
               </Column>
+              {row.status === 'in-review' &&
+              row.fileVersions?.length &&
+              row.fileVersions[0].status !== row.status ? (
+                <Column flexgrow={0}>
+                  <Status
+                    status={
+                      row.fileVersions[0].status === 'error'
+                        ? 'errors'
+                        : row.fileVersions[0].status
+                    }
+                  />{' '}
+                </Column>
+              ) : null}
               <Column flexgrow={1}>
                 <Status
                   approved={reviewData?.approved}
