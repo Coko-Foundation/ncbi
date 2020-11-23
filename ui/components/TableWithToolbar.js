@@ -12,7 +12,7 @@ import useCustomQuery from '../common/useCustomQuery'
 
 import ActionBar from './ActionBar'
 // import IconButton from './IconButton'
-import Pagination from '../components/Datatable/Pagination'
+import Pagination from './Datatable/Pagination'
 
 export default ({
   tools = [],
@@ -34,7 +34,7 @@ export default ({
   useEffect(() => {
     if (getData != null) {
       getData({
-        variables: Object.assign({}, variables, initVariables),
+        variables: { ...variables, ...initVariables },
       })
     }
   }, [JSON.stringify(initVariables)])
@@ -45,7 +45,7 @@ export default ({
   }
 
   const loadedData = rootResults.results.map(row => {
-    row.checked = selectedRows.includes(row.id)
+    row = { ...row, checked: selectedRows.includes(row.id) }
     return row
   })
 
@@ -72,7 +72,8 @@ export default ({
     if (item === true) {
       setSelectedRows(['all'])
       return
-    } else if (item === false) {
+    }
+    if (item === false) {
       setSelectedRows([])
       return
     }

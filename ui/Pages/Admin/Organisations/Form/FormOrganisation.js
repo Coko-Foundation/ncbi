@@ -12,10 +12,11 @@ import React, {
 } from 'react'
 import { useQuery } from '@apollo/client'
 import { withFormik, Form, Field, ErrorMessage } from 'formik'
-import { isEmpty, pick } from 'lodash'
+import { isEmpty, pick, cloneDeep } from 'lodash'
 import { Radio } from '@pubsweet/ui'
 import styled from 'styled-components'
 import query from '../../graphql'
+
 import ConstantsContext from '../../../../../app/constantsContext'
 import {
   TextFieldComponent,
@@ -48,16 +49,19 @@ const Basic = ({
       submitForm()
       const isValid = await validateForm()
       if (isEmpty(isValid)) {
-        if (values.teams.length > 0) {
+        const formValues = cloneDeep(values)
+        if (formValues.teams.length > 0 && formValues.teams[0].members) {
           // eslint-disable-next-line no-param-reassign
-          values.teams[0].members = values.teams[0].members.map(member => ({
-            ...member,
-            user: pick(member.user, ['id']),
-          }))
+          formValues.teams[0].members = formValues.teams[0].members.map(
+            member => ({
+              ...member,
+              user: pick(member.user, ['id']),
+            }),
+          )
           // eslint-disable-next-line no-param-reassign
-          delete values.teams[0].id
+          delete formValues.teams[0].id
         }
-        return values
+        return formValues
       }
       return false
     },

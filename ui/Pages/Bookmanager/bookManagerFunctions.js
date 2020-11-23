@@ -25,7 +25,7 @@ export const unflatten = arr => {
 
   // First map the nodes of the array to an object -> create a hash table.
   for (let i = 0, len = arr.length; i < len; i++) {
-    arrElem = arr[i]
+    arrElem = { ...arr[i] }
     mappedArr[arrElem.id] = arrElem
     mappedArr[arrElem.id].children = []
   }
@@ -104,15 +104,15 @@ export const pushCardFn = (
     foundDivisionComponents.push(bookComponent.row.id)
   }
 
-  client.writeData({
+  client.writeQuery({
     data: previousDivision,
     id: `Division:${previousDivision.id}`,
   })
-  client.writeData({
+  client.writeQuery({
     data: bookComponent.row,
     id: `BookComponent:${bookComponent.row.id}`,
   })
-  client.writeData({
+  client.writeQuery({
     data: foundDivision,
     id: `Division:${sectionId}`,
   })
@@ -344,7 +344,8 @@ export const bcListFlat = data => {
   const bcFullList1 = [...data?.getBook.bookComponents]
 
   _.forEach(bcFullList, item => {
-    item.parentid = null
+    item = { ...item, parentid: null }
+    // item.parentid = null
     _.forEach(bcFullList1, i => {
       if (item.id === i.id) return null
 

@@ -1,7 +1,7 @@
 /* eslint-disable sort-keys */
 /* eslint-disable react/prop-types */
 import React, { useContext } from 'react'
-import _ from 'lodash'
+import _, { cloneDeep } from 'lodash'
 import { ChatBox } from '../../../components'
 import query from '../graphql'
 import CurrentUserContext from '../../../../app/userContext'
@@ -104,7 +104,7 @@ export default ({
   const usersList = getAllUsers(book, bookComponent) || []
   const rolesList = getAllRoles(book, bookComponent) || []
   const userObj = { currentUser, usersList, rolesList }
-
+  const bookComp = cloneDeep(bookComponent)
   return (
     <ChatBox
       channelId={CHANNEL_ID}
@@ -114,15 +114,15 @@ export default ({
       newComment={query.NEW_MESSAGE}
       refetchQueries={[query.GET_BOOK_COMPONENT]}
       reviewStatus={{
-        status: bookComponent.status,
-        reviewsResponse: bookComponent.reviewsResponse || [],
+        status: bookComp.status,
+        reviewsResponse: bookComp.reviewsResponse || [],
       }}
       showChatOptions={
         book?.settings?.requireApprovalPreview &&
-        bookComponent.status !== 'published'
+        bookComp.status !== 'published'
       }
       title="review"
-      users={userObj}
+      users={cloneDeep(userObj)}
     />
   )
 }

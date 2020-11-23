@@ -1,7 +1,7 @@
 /* eslint-disable sort-keys */
 /* eslint-disable react/prop-types */
 import React, { useContext } from 'react'
-import _ from 'lodash'
+import _, { cloneDeep } from 'lodash'
 import { ChatBox } from '../../../components'
 import query from '../graphql'
 import CurrentUserContext from '../../../../app/userContext'
@@ -89,14 +89,13 @@ const getAllRoles = (book, bookComponent) => {
 
 export default ({ book, bookComponent, setBookComponentStatus, ...props }) => {
   if (!(book && bookComponent)) return null
+  const bookComp = cloneDeep(bookComponent)
 
   const CHANNEL_ID =
-    bookComponent &&
-    bookComponent?.channels.find(x => x.topic === 'error-channel')?.id
+    bookComp && bookComp?.channels.find(x => x.topic === 'error-channel')?.id
   const { currentUser } = useContext(CurrentUserContext)
-
-  const usersList = getAllUsers(book, bookComponent) || []
-  const rolesList = getAllRoles(book, bookComponent) || []
+  const usersList = getAllUsers(book, bookComp) || []
+  const rolesList = getAllRoles(book, bookComp) || []
   const userObj = { currentUser, usersList, rolesList }
 
   return (
@@ -113,7 +112,7 @@ export default ({ book, bookComponent, setBookComponentStatus, ...props }) => {
       }}
       showChatOptions={false}
       title="Help"
-      users={userObj}
+      users={cloneDeep(userObj)}
     />
   )
 }
