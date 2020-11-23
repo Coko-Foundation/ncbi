@@ -389,6 +389,10 @@ const cardTarget = {
         CASE = 'moveCard'
       }
       const { dragComponent } = props.props
+
+      if (!CASE) {
+        CASE = 'moveCard'
+      }
       const sourceChanged = dragComponent({
         operation: CASE,
         monitor,

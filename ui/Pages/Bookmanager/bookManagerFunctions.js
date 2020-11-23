@@ -19,21 +19,23 @@ export const arrayMove = (array, oldIndex, newIndex) => {
 
 export const unflatten = arr => {
   const tree = []
-  const mappedArr = {}
+  let mappedArr = {}
   let arrElem
   let mappedElem
 
   // First map the nodes of the array to an object -> create a hash table.
   for (let i = 0, len = arr.length; i < len; i++) {
-    arrElem = { ...arr[i] }
+    arrElem = cloneDeep({ ...arr[i] })
     mappedArr[arrElem.id] = arrElem
     mappedArr[arrElem.id].children = []
+    mappedArr = cloneDeep(mappedArr)
   }
 
   // eslint-disable-next-line no-restricted-syntax
   for (const id in mappedArr) {
     // eslint-disable-next-line no-prototype-builtins
     if (mappedArr.hasOwnProperty(id)) {
+      mappedElem = {}
       mappedElem = mappedArr[id]
       // If the element is not at the root level, add it to its parent array of children.
       if (mappedElem.parentid) {
@@ -43,7 +45,7 @@ export const unflatten = arr => {
           : null
         // eslint-disable-next-line no-loop-func
         if (!arr.find(b => b.id === mappedElem.parentid)) {
-          tree.push(mappedElem)
+          tree.push(cloneDeep(mappedElem))
         }
       }
       // If the element is at the root level, add it to first level elements array.
@@ -59,7 +61,7 @@ export const sortedBookComponents = (collection, orderdIds) => {
   const sortedCollection = _.sortBy(collection, item =>
     orderdIds.indexOf(item.id),
   )
-  return unflatten(sortedCollection)
+  return cloneDeep(unflatten(sortedCollection))
 }
 export const pushCardFn = (
   bookComponent,
@@ -340,12 +342,11 @@ export const dragComponentFn = ({
 }
 
 export const bcListFlat = data => {
-  const bcFullList = [...data?.getBook.bookComponents]
-  const bcFullList1 = [...data?.getBook.bookComponents]
-
+  const bcFullList = cloneDeep([...data?.getBook.bookComponents])
+  const bcFullList1 = cloneDeep([...data?.getBook.bookComponents])
+  const returnArr = []
   _.forEach(bcFullList, item => {
-    item = { ...item, parentid: null }
-    // item.parentid = null
+    const returnItem = { ...item, parentid: null }
     _.forEach(bcFullList1, i => {
       if (item.id === i.id) return null
 
@@ -353,11 +354,12 @@ export const bcListFlat = data => {
         item.id !== i.id &&
         i.bookComponents.findIndex(el => el === item.id) > -1
       ) {
-        item.parentid = i.id
+        returnItem.parentid = i.id
         return false
       }
       return true
     })
+    returnArr.push(returnItem)
   })
-  return bcFullList
+  return returnArr
 }
