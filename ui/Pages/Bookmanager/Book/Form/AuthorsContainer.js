@@ -3,12 +3,11 @@
 /* eslint-disable no-unused-expressions */
 import React from 'react'
 import { FieldArray } from 'formik'
-// import { IconButton } from '@pubsweet/ui'
-// import { th } from '@pubsweet/ui-toolkit'
 import styled from 'styled-components'
+import { cloneDeep } from 'lodash'
 import Card from './Card'
 import { IconButton } from '../../../../components'
-// #region styled components
+
 const style = {
   width: '100%',
 }
@@ -26,56 +25,59 @@ const FlexColumn = styled.div`
 `
 
 const FlexRow = styled.div`
-  width: 100%;
+  align-items: center;
   display: flex;
   flex-flow: row nowrap;
-  font-family: ${(props) => props.theme.fontInterface};
-  align-items: center;
+  font-family: ${props => props.theme.fontInterface};
+  width: 100%;
 `
 
 const RowItemCounter = styled.div`
+  align-items: center;
   display: flex;
   flex-flow: row nowrap;
-  word-break: break-word;
+  height: 36px;
+  min-width: 50px;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
   width: 1%;
-  height: 36px;
-  align-items: center;
-  min-width: 50px;
+  word-break: break-word;
 `
 
 const RowItemDelete = styled.div`
   display: flex;
   flex-flow: row nowrap;
-  word-break: break-word;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
   width: 3%;
+  word-break: break-word;
 `
 
 const RowItem = styled.div`
   display: flex;
+  flex-basis: 0;
   flex-flow: row nowrap;
   flex-grow: 1;
-  flex-basis: 0;
-  padding: 0.5em;
-  word-break: break-word;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  min-width: 0px;
-  white-space: nowrap;
   height: 36px;
+  min-width: 0px;
+  overflow: hidden;
+  padding: 0.5em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  word-break: break-word;
 `
 
 // #endregion
 
 export const AuthorsContainer = ({ values, type, key }) => {
+  const formValues = cloneDeep(values)
   let name = 'metadata.author'
   let formName = 'Author'
-  let arrayValues = values?.metadata?.author || values?.metadata?.editor || []
+  let arrayValues = cloneDeep(
+    formValues?.metadata?.author || formValues?.metadata?.editor || [],
+  )
   const emptyRow = {
     __typename: '',
     affiliation: '',
@@ -88,15 +90,15 @@ export const AuthorsContainer = ({ values, type, key }) => {
     surname: '',
   }
   if (type === 'editor') {
-    !values?.metadata?.editor?.length
-      ? values.metadata.editor.push(emptyRow)
+    !formValues?.metadata?.editor?.length
+      ? formValues.metadata.editor.push(emptyRow)
       : null
     name = 'metadata.editor'
     formName = 'Editor'
-    arrayValues = values?.metadata?.editor || []
+    arrayValues = formValues?.metadata?.editor || []
   } else {
-    values?.metadata?.author.length < 1
-      ? values.metadata.author.push(emptyRow)
+    formValues?.metadata?.author.length < 1
+      ? formValues.metadata.author.push(emptyRow)
       : null
   }
 
@@ -106,7 +108,7 @@ export const AuthorsContainer = ({ values, type, key }) => {
         <FieldArray
           key={key}
           name={name}
-          render={(arrayHelpers) => {
+          render={arrayHelpers => {
             const moveCard = (dragIndex, hoverIndex) => {
               arrayHelpers.swap(dragIndex, hoverIndex)
             }

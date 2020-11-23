@@ -372,7 +372,7 @@ const BookManagerPage = ({
                 })
 
                 client.writeQuery({
-                  data: dataUpdate,
+                  data: cloneDeep(dataUpdate),
                   query: query.GET_BOOK_USERS,
                   variables: {
                     id: data.getBook.id,
@@ -401,7 +401,7 @@ const BookManagerPage = ({
                     section,
                   )
                   client.writeQuery({
-                    data: dataUpdate,
+                    data: cloneDeep(dataUpdate),
                     query: query.GET_BOOK_USERS,
                     variables: {
                       id: data.getBook.id,
