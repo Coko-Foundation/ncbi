@@ -1,4 +1,6 @@
 /* eslint-disable class-methods-use-this */
+import moment from 'moment'
+
 const XmlBuilder = require('./xmlBuilder')
 
 class PubDate extends XmlBuilder {
@@ -18,8 +20,10 @@ class PubDate extends XmlBuilder {
   }
 
   content() {
-    const date = new Date(this.data.date || '')
-    return `<year>${date.getFullYear()}</year>`
+    const year = this.data.date
+      ? moment(this.data.date, this.data.format).format('YYYY')
+      : ''
+    return `<year>${year}</year>`
   }
 }
 

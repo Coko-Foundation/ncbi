@@ -35,7 +35,10 @@ class BookMeta extends XmlBuilder {
     }
 
     if (this.data.metadata.pub_date !== '') {
-      pubDate = new PubDate({ date: this.data.metadata.pub_date })
+      pubDate = new PubDate({
+        date: this.data.metadata.pub_date,
+        format: this.data.settings.formatPublicationDate,
+      })
     }
 
     if (
