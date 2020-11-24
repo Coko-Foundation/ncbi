@@ -1,5 +1,5 @@
 /* eslint-disable class-methods-use-this */
-import moment from 'moment'
+const moment = require('moment')
 
 const XmlBuilder = require('./xmlBuilder')
 
