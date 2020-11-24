@@ -224,7 +224,7 @@ const assignUsersToTeam = async (
   { id: users, organisationId, role },
   ctx,
 ) => {
-  const team = { object_id: organisationId, objectType: 'Organisation', role }
+  const team = { objectId: organisationId, objectType: 'Organisation', role }
   const createdTeamMembers = await TeamMemberFactory.assign(team, users)
   return createdTeamMembers
 }
