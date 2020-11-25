@@ -6,6 +6,10 @@ class IncreaseFileVersionCommand {
     this.data = {
       ...data,
       status: data.status === 'in-review' ? 'in-review' : 'converting',
+      metadata: {
+        ...data.metadata,
+        url: '',
+      },
     }
 
     this.files = [

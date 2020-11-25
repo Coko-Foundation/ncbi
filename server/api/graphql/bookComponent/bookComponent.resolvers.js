@@ -528,16 +528,11 @@ module.exports = {
       return files
     },
     async reviewsResponse(bookComponent, _, ctx) {
-      const { fileVersions } = await new BookComponent(bookComponent)
-        .getBookComponentVersions()
-        .orderByRaw('file_versions.version_name::int desc')
-
-      return fileVersions.length > 0 && fileVersions[0].bookComponentId
-        ? await Review.query().where({
-            bookComponentVersionId: fileVersions[0].bookComponentId,
-            fileVersionId: fileVersions[0].id,
-          })
-        : []
+      return (
+        (await Review.query().where({
+          bookComponentVersionId: bookComponent.bookComponentVersionId,
+        })) || []
+      )
     },
     async supplementaryFiles(bookComponent, _, ctx) {
       const parentId = bookComponent.parentId

@@ -1,10 +1,9 @@
 /* eslint-disable class-methods-use-this */
 /* eslint-disable no-return-await */
 const { Team } = require('@pubsweet/models')
+const flatten = require('lodash/flatten')
 
 const ReviewService = require('../review/review')
-
-const flatten = require('lodash/flatten')
 
 class ValidateStatus {
   constructor(model) {

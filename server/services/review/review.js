@@ -4,12 +4,7 @@
 const pick = require('lodash/pick')
 const flatten = require('lodash/flatten')
 
-const {
-  BookComponent,
-  BookComponentVersion,
-  Review,
-  Team,
-} = require('@pubsweet/models')
+const { BookComponent, Review, Team } = require('@pubsweet/models')
 
 class ReviewService {
   constructor(message = {}) {
@@ -18,10 +13,6 @@ class ReviewService {
       bookComponentVersionId: message.channel.bookComponentVersionId,
     })
     this.type = message.type
-
-    this.fileVersion = BookComponentVersion.query()
-      .findOne({ bookComponentId: message.channel.bookComponentVersionId })
-      .orderBy('versionName', 'desc')
   }
 
   async userHasReview(userId) {
@@ -32,7 +23,6 @@ class ReviewService {
   async loadReview() {
     const usersReview = await Review.query().where({
       bookComponentVersionId: this.message.channel.bookComponentVersionId,
-      fileVersionId: this.fileVersion.id,
     })
 
     return usersReview || []
@@ -111,7 +101,6 @@ class ReviewService {
   }
 
   async validate(userId) {
-    this.fileVersion = await this.fileVersion
     this.bookComponent = await this.bookComponent
     if (
       this.userIsPreviewer(userId) &&
@@ -140,7 +129,6 @@ class ReviewService {
             const reviewCreated = new Review({
               bookComponentVersionId: this.message.channel
                 .bookComponentVersionId,
-              fileVersionId: this.fileVersion.id,
               messageId: this.message.id,
               userId: user.id,
             })
@@ -157,11 +145,9 @@ class ReviewService {
         query.decision = null
       }
 
-      await Review.query()
-        .findOne(query)
-        .patch({
-          decision: this.type,
-        })
+      await Review.query().findOne(query).patch({
+        decision: this.type,
+      })
     }
   }
 
