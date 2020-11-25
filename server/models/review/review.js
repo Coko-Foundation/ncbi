@@ -22,10 +22,6 @@ class Review extends BaseModel {
           enum: [null, 'requestChanges', 'approve'],
           type: ['string', 'null'],
         },
-        fileVersionId: {
-          format: 'uuid',
-          type: ['string', 'null'],
-        },
         messageId: {
           format: 'uuid',
           type: ['string', 'null'],
@@ -35,12 +31,7 @@ class Review extends BaseModel {
           type: ['string', 'null'],
         },
       },
-      required: [
-        'bookComponentVersionId',
-        'fileVersionId',
-        'messageId',
-        'userId',
-      ],
+      required: ['bookComponentVersionId', 'messageId', 'userId'],
       type: 'object',
     }
   }

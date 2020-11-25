@@ -39,7 +39,6 @@ class FileVersionStatus extends ValidateStatus {
 
     const review = await Review.query().where({
       bookComponentVersionId,
-      fileVersionId: bookComponentVersion.id,
     })
 
     const fileVersionStatus = new FileVersionStatus(bookComponentVersion)

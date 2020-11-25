@@ -133,7 +133,6 @@ const bookComponent = `
     messageId
     bookComponentVersionId
     userId
-    fileVersionId
     decision
   }
 `
@@ -201,7 +200,6 @@ const GET_BOOK_USERS = gql`
           messageId
           bookComponentVersionId
           userId
-          fileVersionId
           decision
         }
 
@@ -441,7 +439,6 @@ const UPLOAD_CONVERT_FILE = gql`
             messageId
             bookComponentVersionId
             userId
-            fileVersionId
             decision
           }
           publishedVersions {
@@ -705,7 +702,6 @@ const NEW_PART = gql`
         messageId
         bookComponentVersionId
         userId
-        fileVersionId
         decision
       }
       publishedVersions {

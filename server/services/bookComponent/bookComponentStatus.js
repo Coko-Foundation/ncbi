@@ -1,10 +1,6 @@
 /* eslint-disable no-return-await */
 
-const {
-  BookComponent,
-  BookComponentVersion,
-  Review,
-} = require('@pubsweet/models')
+const { BookComponent, Review } = require('@pubsweet/models')
 
 const ValidateStatus = require('./validateStatus')
 
@@ -35,15 +31,8 @@ class BookComponentStatus extends ValidateStatus {
       bookComponentVersionId,
     })
 
-    const bookComponentVersion = await BookComponentVersion.query()
-      .findOne({
-        bookComponentId: bookComponentVersionId,
-      })
-      .orderBy('versionName', 'desc')
-
     const review = await Review.query().where({
       bookComponentVersionId,
-      fileVersionId: bookComponentVersion.id,
     })
 
     const bookComponentStatus = new BookComponentStatus(bookComponent)

@@ -127,7 +127,7 @@ const Preview = ({ book, values }) => {
   }, [values?.fileVersions])
 
   let previewTabText = ''
-  if (values.status === 'converting') {
+  if (previewLink === '') {
     previewTabText = 'Preview will display when file converts successfully.'
   } else if (values?.status === 'error') {
     previewTabText =

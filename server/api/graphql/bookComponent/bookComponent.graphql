@@ -28,7 +28,6 @@ type ReviewResponse {
   messageId: ID!
   bookComponentVersionId: ID!
   userId: ID!
-  fileVersionId: ID!
   decision: String
 }
 

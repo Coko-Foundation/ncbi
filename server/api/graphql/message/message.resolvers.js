@@ -84,12 +84,6 @@ const resolvers = {
         )
 
         await bookComponentStatus.setStatus({ status: type }, context.user)
-
-        // const fileVersionStatus = await FileVersionStatus.startInstance(
-        //   parsedMessage.channel.bookComponentVersionId,
-        // )
-
-        // await fileVersionStatus.setStatus({ status: type }, context.user)
       }
 
       const message = await Message.query()
