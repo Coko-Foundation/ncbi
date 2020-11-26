@@ -23,9 +23,11 @@ const NoPreviewNote = styled.div`
 
 const Preview = ({ book, values }) => {
   location.hash = 'preview'
+
   const [readyToPublishComponents, { error }] = useMutation(
     query.BOOK_COMPONENT_READY_TO_PUBLISH,
   )
+
   const [previewLink, setLink] = useState(null)
 
   const [modalIsOpen, setIsOpen] = useState(false)
@@ -33,12 +35,14 @@ const Preview = ({ book, values }) => {
   const bookReview = values.reviewsResponse
   const userRoles = values.teams.filter(item => item.role === 'Previewer')
   const users = userRoles[0]?.members.filter(user => user.status === 'enabled')
+
   const previewers = (users || []).map(function getUser(item) {
     return {
       id: item.user.id,
       name: `${item.user.givenName} ${item.user.surname}`,
     }
   })
+
   const approved = bookReview.filter(item => item.decision === 'approve')
   const revised = bookReview.filter(item => item.decision === 'requestChanges')
   const pending = bookReview.filter(item => item.decision === null)
@@ -46,12 +50,15 @@ const Preview = ({ book, values }) => {
   const approvedUsers = approved.map(item => ({
     name: previewers.find(x => x.id === item.userId).name || '',
   }))
+
   const revisedUsers = revised.map(item => ({
     name: previewers.find(x => x.id === item.userId).name || '',
   }))
+
   const pendingUsers = pending.map(item => ({
     name: previewers.find(x => x.id === item.userId).name || '',
   }))
+
   const blockingLength =
     revisedUsers.length >= pendingUsers.length
       ? revisedUsers.length
@@ -88,6 +95,7 @@ const Preview = ({ book, values }) => {
         pending: pendingUsers[i]?.name || '',
       })
     }
+
     return reviewData
   }
 
@@ -98,11 +106,13 @@ const Preview = ({ book, values }) => {
           query: query.GET_BOOK_COMPONENT,
           variables: { id: values.bookComponentVersionId },
         })
+
         const updatedData = {
           ...data.getBookComponent,
           ...readyToPublishComponents[0],
         }
         // Write our data back to the cache.
+
         store.writeQuery({
           data: { getBookComponent: updatedData },
           query: query.GET_BOOK_COMPONENT,
@@ -127,6 +137,7 @@ const Preview = ({ book, values }) => {
   }, [values?.fileVersions])
 
   let previewTabText = ''
+
   if (values.status === 'converting') {
     previewTabText = 'Preview will display when file converts successfully.'
   } else if (values?.status === 'error') {
@@ -138,6 +149,7 @@ const Preview = ({ book, values }) => {
 
   let previewContent = <NoPreviewNote>{previewTabText}</NoPreviewNote>
   let notValidToPrePublish = true
+
   if (previewLink !== '') {
     notValidToPrePublish = false
     previewContent = (
@@ -153,6 +165,7 @@ const Preview = ({ book, values }) => {
       />
     )
   }
+
   return (
     <>
       {previewContent}
@@ -225,4 +238,5 @@ const Preview = ({ book, values }) => {
     </>
   )
 }
+
 export default Preview
