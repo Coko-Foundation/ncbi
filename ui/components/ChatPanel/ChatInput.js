@@ -141,7 +141,7 @@ export default ({
       ) {
         setCheckedOption(Comment)
         Notification({
-          title: 'Can`t request review',
+          title: "Can't request review",
           message: 'Assign Previewers before requesting a review',
           type: 'danger',
         })

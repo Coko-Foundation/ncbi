@@ -122,6 +122,9 @@ export const ReviseIcon = () => (
 export const PreviewIcon = () => (
   <LetterIcon background={th('colorReview')}>P</LetterIcon>
 )
+export const NewVersionIcon = () => (
+  <LetterIcon background={th('colorReview')}>N</LetterIcon>
+)
 export const TechnicalReviewIcon = () => (
   <LetterIcon background={th('colorReview')}>T</LetterIcon>
 )
