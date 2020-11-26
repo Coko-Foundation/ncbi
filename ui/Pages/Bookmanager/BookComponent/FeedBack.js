@@ -105,6 +105,7 @@ export default ({
   const rolesList = getAllRoles(book, bookComponent) || []
   const userObj = { currentUser, usersList, rolesList }
   const bookComp = cloneDeep(bookComponent)
+
   return (
     <ChatBox
       channelId={CHANNEL_ID}
@@ -119,7 +120,8 @@ export default ({
       }}
       showChatOptions={
         book?.settings?.requireApprovalPreview &&
-        bookComp.status !== 'published'
+        bookComp.status !== 'published' &&
+        bookComp.status !== 'converting'
       }
       title="review"
       users={cloneDeep(userObj)}

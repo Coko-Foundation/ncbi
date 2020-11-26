@@ -127,7 +127,7 @@ const Preview = ({ book, values }) => {
   }, [values?.fileVersions])
 
   let previewTabText = ''
-  if (previewLink === '') {
+  if (values.status === 'converting') {
     previewTabText = 'Preview will display when file converts successfully.'
   } else if (values?.status === 'error') {
     previewTabText =
@@ -138,8 +138,7 @@ const Preview = ({ book, values }) => {
 
   let previewContent = <NoPreviewNote>{previewTabText}</NoPreviewNote>
   let notValidToPrePublish = true
-
-  if (previewLink) {
+  if (previewLink !== '') {
     notValidToPrePublish = false
     previewContent = (
       <iframe
@@ -204,7 +203,7 @@ const Preview = ({ book, values }) => {
             book={book}
             bookComponent={values}
             data-test-id="book-component-feedback"
-            disabled={notValidToPrePublish}
+            disabled={notValidToPrePublish && values?.status !== 'converting'}
             key="3"
             primary
           />,
