@@ -10,4 +10,14 @@ const { eslint } = require('@coko/lint')
 
 eslint.rules['react/jsx-props-no-spreading'] = 0
 
+eslint.rules['padding-line-between-statements'] = [
+  'error',
+  { blankLine: 'always', prev: '*', next: 'block' },
+  { blankLine: 'always', prev: 'block', next: '*' },
+  { blankLine: 'always', prev: '*', next: 'block-like' },
+  { blankLine: 'always', prev: 'block-like', next: '*' },
+  { blankLine: 'always', prev: '*', next: 'multiline-const' },
+  { blankLine: 'always', prev: 'multiline-const', next: '*' },
+]
+
 module.exports = eslint
