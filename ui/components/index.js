@@ -55,6 +55,7 @@ export {
   ErrorIcon,
   ApproveIcon,
   ReviewIcon,
+  NewVersionIcon,
   ReviseIcon,
   PreviewIcon,
   TechnicalReviewIcon,

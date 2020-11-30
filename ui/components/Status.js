@@ -11,6 +11,7 @@ import {
   ReviewIcon,
   ReviseIcon,
   PreviewIcon,
+  NewVersionIcon,
   TechnicalReviewIcon,
   PublishedIcon,
   ReadyToPublishIcon,
@@ -178,7 +179,7 @@ const Status = ({ status, ...props }) => {
       text = s(Approve[1])
       break
     case NewVersion[0]:
-      icon = !icon ? <PreviewIcon /> : icon
+      icon = !icon ? <NewVersionIcon /> : icon
       text = s(NewVersion[1])
       break
     case Published[0]:
