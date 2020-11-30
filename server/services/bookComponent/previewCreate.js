@@ -4,9 +4,11 @@ const {
   BookComponentVersion,
   BookComponent,
 } = require('@pubsweet/models')
+
 const {
   logger: { getRawLogger },
 } = require('@coko/server')
+
 const ChapterPackage = require('../ncbiConnectionManager/chapterPackage')
 const BookMeta = require('../xmlBaseModel/builder/bookMeta')
 const XmlFactory = require('../xmlBaseModel/xmlFactory')
@@ -44,6 +46,7 @@ class PreviewCreate {
     const bookMetadata = bookMeta.build()
 
     logger.kafka(`Build and replace xml file for FileVersion ${fileVersion.id}`)
+
     const convertedSource = XmlFactory.replaceXmlTags(convertedXml.source, {
       'book-part-wrapper book-meta': bookMetadata,
     })
@@ -63,10 +66,13 @@ class PreviewCreate {
       }))
 
     logger.kafka(`Sent FileVersion ${fileVersion.id} to get the Preview`)
+
     const iteration = await ChapterPackage.sendforConversion([packageFiles], {
       domain: book.metadata.book_id,
     })
+
     let msg = await iteration.next()
+
     while (!msg.done) {
       const data = msg.value
       data.bookComponentId = this.bookComponent.id
@@ -77,6 +83,7 @@ class PreviewCreate {
   async updateStatus(latestVersion) {
     const status =
       this.bookComponent.status === 'in-review' ? 'in-review' : 'converting'
+
     await BookComponent.query()
       .patch({ status })
       .findOne({ id: this.bookComponent.id })

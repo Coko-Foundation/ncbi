@@ -9,8 +9,10 @@ const {
   BookComponentVersion,
   BookComponent,
 } = require('@pubsweet/models')
+
 const pick = require('lodash/pick')
 const { pubsubManager } = require('pubsweet-server')
+
 const {
   logger: { getRawLogger },
 } = require('@coko/server')
@@ -30,9 +32,11 @@ class BookComponentConversion extends InputMessage {
   async handleMessage() {
     const pubsub = await getPubsub()
     const bookComponents = []
+
     for (const val of this.notifications) {
       let parsedData = {}
-      const { source, name } = this.files[val.data.job_id].convertedFile
+      const { source } = this.files[val.data.job_id].convertedFile
+
       try {
         parsedData = new BookPart(source.toString())
         logger.kafka(
@@ -68,7 +72,7 @@ class BookComponentConversion extends InputMessage {
             date_created: await parsedData.metadata.date_created,
             date_updated: await parsedData.metadata.date_updated,
             fileId: metadata.fileId,
-            filename: name,
+            filename: metadata.filename,
             section_titles: (
               (parsedData.body || parsedData.namedBookPartBody || {}).section ||
               []
@@ -89,6 +93,7 @@ class BookComponentConversion extends InputMessage {
 
         this.logErrors(val.data.notices, createdBookComponent)
       }
+
       bookComponents.push({
         bookComponent: parsedData ? createdBookComponent : null,
         jobId: val.data.job_id,
@@ -101,6 +106,7 @@ class BookComponentConversion extends InputMessage {
         )
       }
     }
+
     return bookComponents
   }
 

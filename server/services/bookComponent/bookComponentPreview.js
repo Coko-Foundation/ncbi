@@ -9,9 +9,11 @@ const {
   BookComponentVersion,
   BookComponent,
 } = require('@pubsweet/models')
+
 const {
   logger: { getRawLogger },
 } = require('@coko/server')
+
 const { pubsubManager } = require('pubsweet-server')
 
 const pick = require('lodash/pick')
@@ -27,12 +29,14 @@ class BookComponentPreview extends InputMessage {
   async handleMessage() {
     const pubsub = await getPubsub()
     const bookComponents = []
+
     for (const val of this.notifications) {
       logger.kafka(
         `Parsed Message data: ${JSON.stringify(val)} job id: ${
           val.data.package_id
         }`,
       )
+
       const { bookComponentId } = await NcbiNotificationMessage.query().findOne(
         {
           job_id: val.data.package_id,
@@ -55,6 +59,7 @@ class BookComponentPreview extends InputMessage {
       bookComponentLatestVersion.metadata.url = val.data.url
 
       let { status } = bookComponent
+
       if (bookComponent.status !== 'in-review') {
         status = val.hasErrors() ? 'error' : 'preview'
       }
@@ -73,6 +78,7 @@ class BookComponentPreview extends InputMessage {
           metadata: bookComponentLatestVersion.metadata,
         })
         .findOne({ id: bookComponentLatestVersion.id })
+
       if (val.hasErrors()) {
         logger.kafka(
           `Notification data has errors job id: ${val.data.package_id}`,

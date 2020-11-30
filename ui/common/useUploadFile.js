@@ -11,11 +11,13 @@ const validateFiles = (files, bookComponents = []) => {
     const regex = new RegExp('^[A-Za-z0-9-_\\.]+$')
     const regexnumeral = /^\d/
     const whitespaceregex = /\s/
+
     if (filename.length > 20) {
       file.errors.push(
         'The filename is too long. Filenames are limited to 19 characters',
       )
     }
+
     if (whitespaceregex.test(filename)) {
       file.errors.push('Filenames must not contain spaces')
       return file
@@ -31,9 +33,11 @@ const validateFiles = (files, bookComponents = []) => {
       // Return true
       file.errors.push('Filenames must not begin with a numeral')
     }
+
     if (bookComponents.filter(x => x === file.name).length) {
       file.errors.push('Duplicate upload. File is currently converting.')
     }
+
     if (file.errors.length > 0) {
       file.status = 'inValid'
     }
@@ -53,6 +57,7 @@ const reducer = (state, action) => {
         ],
       }
     }
+
     case 'removeConverted': {
       return {
         files: [
@@ -60,16 +65,20 @@ const reducer = (state, action) => {
         ],
       }
     }
+
     case 'add': {
       const stateFiles = state.files || []
+
       const validatedFiles = validateFiles(
         action.payload.files,
         action.payload.bookComponents,
       )
+
       return {
         files: [...stateFiles, ...validatedFiles],
       }
     }
+
     case 'replace':
       return {
         files: [
@@ -82,10 +91,12 @@ const reducer = (state, action) => {
               )
               file = validateFiles([file])
             }
+
             return file
           }),
         ],
       }
+
     case 'update': {
       return {
         files: [
@@ -97,11 +108,13 @@ const reducer = (state, action) => {
             } else {
               file = Object.assign(file, action.payload.update)
             }
+
             return file
           }),
         ],
       }
     }
+
     case 'reset':
       return { files: [] }
     default:
@@ -113,15 +126,15 @@ export default book => {
   const { acceptedFiles, getRootProps, getInputProps } = useDropzone()
   const { data } = useSubscription(query.UPLOAD_PROGRESS)
 
-  let converitingBookComp = []
+  let convertingBookComp = []
+
   if (book?.bookComponents) {
-    converitingBookComp = book?.bookComponents.filter(
-      x => x.status === 'converting',
+    convertingBookComp = book?.bookComponents.filter(
+      x => x.status === 'converting' || x.status === 'in-review',
     )
   }
-  converitingBookComp = converitingBookComp.map(
-    x => x.publishedVersions[0].metadata?.filename,
-  )
+
+  convertingBookComp = convertingBookComp.map(x => x.metadata?.filename)
 
   const [state, dispatch] = useReducer(reducer, [])
 
@@ -137,15 +150,17 @@ export default book => {
         ),
       )
     })
+
     if (filesArray.length > 0) {
       if (!getInputProps()?.ref.current.multiple) {
         dispatch({
           type: 'reset',
         })
       }
+
       dispatch({
         payload: {
-          bookComponents: converitingBookComp,
+          bookComponents: convertingBookComp,
           files: filesArray,
         },
         type: 'add',
