@@ -30,7 +30,7 @@ class PubDate extends XmlBuilder {
       ? moment(this.data.date, this.data.format).format('YYYY')
       : ''
 
-    logger.log(
+    logger.info(
       `build xml pub Date: ${this.data.date}, format: ${
         this.data.format
       } : result ${moment(this.data.date, this.data.format).format('YYYY')} `,

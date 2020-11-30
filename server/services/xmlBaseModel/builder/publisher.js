@@ -27,7 +27,7 @@ class Publisher extends XmlBuilder {
         ? `<publisher-loc>${this.data.pub_loc}</publisher-loc>`
         : ''
 
-    logger.log(
+    logger.info(
       `build xml publisher loc/name: ${this.data.pub_name}, ${this.data.pub_loc} : result ${name}${loc} `,
     )
 
