@@ -64,12 +64,14 @@ const getBook = async (_, args, ctx) => {
   )
 
   let start = 0
+
   if (before) {
     start =
       bookComponents.indexOf(before) >= 0
         ? bookComponents.indexOf(before)
         : limit
   }
+
   bookComponents = bookComponents.slice(start, limit)
 
   return { ...book, bookComponents, file }
@@ -80,6 +82,7 @@ const updateBook = async (_, { id, input }, ctx) => {
   let book = await Book.query().findOne({ id })
 
   let bookUpdate = { ...restUpdate }
+
   if (file instanceof Promise) {
     const { stream, filename } = await file
     const data = await StreamService.fileToDatabase({ filename, stream })
@@ -153,6 +156,7 @@ const checkAllBook = async (_, { action }, ctx) => {
 
     return 'deleted'
   }
+
   return true
 }
 
@@ -160,6 +164,7 @@ const updateBookTeamMembers = async (_, { input }, ctx) =>
   await Promise.all(
     input.map(async inpt => {
       const { id, team } = inpt
+
       if (team.members.includes(null)) {
         await TeamMember.query().delete().whereIn('team_id', [id])
       } else {
@@ -176,9 +181,9 @@ const getBookDivisions = async (_, { bookId }, ctx) => {}
 module.exports = {
   Book: {
     async bookComponents(book, _, ctx) {
-      const bookComponents = await BookComponent.query().whereIn(
-        'id',
-        book.bookComponents,
+      const bookComponents = await BookComponent.query().where(
+        'book_id',
+        book.id,
       )
 
       return await Promise.all(

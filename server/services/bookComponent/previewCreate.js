@@ -10,6 +10,7 @@ const {
 } = require('@coko/server')
 
 const ChapterPackage = require('../ncbiConnectionManager/chapterPackage')
+
 const BookMeta = require('../xmlBaseModel/builder/bookMeta')
 const XmlFactory = require('../xmlBaseModel/xmlFactory')
 

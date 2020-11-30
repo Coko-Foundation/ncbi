@@ -65,7 +65,7 @@ class BookComponentRow extends Component {
         unCheck={this.unCheck}
       >
         {row.children &&
-          _.map(row.children, rowL1 => (
+          _.map(row.children, (rowL1, keyL1) => (
             <>
               <Row
                 book={book}
@@ -81,6 +81,8 @@ class BookComponentRow extends Component {
                   collapsedParts.findIndex(x => x === rowL1.id) > -1
                 }
                 disableCheck={disableCheck(rowL1)}
+                // index={`${index}.${keyL1}`}
+                index={keyL1}
                 key={`l1${rowL1.id}`}
                 listId={this.props.listId}
                 marginChildren="30px"
@@ -92,7 +94,7 @@ class BookComponentRow extends Component {
                 unCheck={this.unCheck}
               >
                 {rowL1.children &&
-                  _.map(rowL1.children, rowL2 => (
+                  _.map(rowL1.children, (rowL2, keyL2) => (
                     <div>
                       <Row
                         book={book}
@@ -108,6 +110,8 @@ class BookComponentRow extends Component {
                           collapsedParts.findIndex(x => x === rowL2.id) > -1
                         }
                         disableCheck={disableCheck(rowL2)}
+                        // index={`${index}.${keyL1}.${keyL2}`}
+                        index={keyL2}
                         key={`l2${rowL2.id}`}
                         listId={this.props.listId}
                         marginChildren="60px"

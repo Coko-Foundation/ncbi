@@ -27,6 +27,7 @@ import query from '../../graphql'
 const Root = styled.div`
   font-family: ${th('fontInterface')};
 `
+
 const BookComponents = styled.div`
   display: block;
   font-family: ${th('fontInterface')};
@@ -57,9 +58,11 @@ export default ({
   setSelectedRows,
   setSelectAll,
 }) => {
+  console.log(treeList)
   const [modalIsOpen, setIsOpen] = useState(false)
   const [selectedOption, setSelectedOption] = useState()
   const [type, setType] = useState()
+
   const [updateBookComponentOrder] = useMutation(
     query.UPDATE_BOOK_COMPONENT_ORDER,
   )
@@ -80,14 +83,18 @@ export default ({
 
   const getLevel = item => {
     let level = 1
+
     if (item.parentid) {
       level = 2
     }
+
     const l2PArentid =
       item.parentid && treeList.find(x => x.id === item.parentid)
+
     if (l2PArentid && l2PArentid.parentid) {
       level = 3
     }
+
     return level
   }
 
@@ -102,12 +109,7 @@ export default ({
 
     treeList &&
       treeList
-        .filter(
-          x =>
-            x.divisionId === section.id &&
-            x.componentType === 'part' &&
-            !x.parentid,
-        )
+        .filter(x => x.divisionId === section.id && x.componentType === 'part')
         .map(item => {
           optionsList.push({
             label: item.title,
@@ -141,6 +143,7 @@ export default ({
       index: 0,
       partId: null,
     }
+
     if (type) {
       if (type === 'section') {
         postObject.divisionId = selectedOption
@@ -151,6 +154,7 @@ export default ({
         // postObject.id = item.id
         return postObject
       }
+
       if (type === 'part') {
         postObject.partId = selectedOption
         postObject.divisionId = divisionId
@@ -233,6 +237,7 @@ export default ({
                   const grouped = _.mapValues(
                     _.groupBy(bookComponents, 'divisionId'),
                   )
+
                   _.forEach(grouped, (itm, key) => {
                     const postObject = getPostObject(type, key, itm)
                     updateBookComponentOrder({

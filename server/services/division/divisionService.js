@@ -1,5 +1,5 @@
 /* eslint-disable no-return-await */
-const { Division } = require('@pubsweet/models')
+const { Division, BookComponent } = require('@pubsweet/models')
 const BookComponentOrder = require('../bookComponent/bookComponentOrder')
 
 class DivisionService {
@@ -15,7 +15,43 @@ class DivisionService {
     return await this.baseModel.save(trx)
   }
 
+  // eslint-disable-next-line class-methods-use-this
+  async findAndRemoveFromDivision(bookComponent) {
+    bookComponent.map(async bc => {
+      const divisions = await Division.query().where({ bookId: bc.bookId })
+
+      await Promise.all(
+        divisions.map(async division => {
+          return division.bookComponents.indexOf(bc.id) >= 0
+            ? await Division.query()
+                .patch({
+                  bookComponents: division.bookComponents.filter(
+                    dbc => dbc !== bc.id,
+                  ),
+                })
+                .findOne({ id: division.id })
+            : Promise.resolve()
+        }),
+      )
+
+      const foundBookComponent = (
+        await BookComponent.query().where({ bookId: bc.bookId })
+      ).find(bcf => bcf.bookComponents.indexOf(bookComponent.id) >= 0)
+
+      if (foundBookComponent) {
+        foundBookComponent.bookComponents = foundBookComponent.bookComponents.filter(
+          dbc => dbc !== bc.id,
+        )
+
+        await BookComponent.query()
+          .patch({ bookComponents: foundBookComponent.bookComponents })
+          .findOne({ id: foundBookComponent.id })
+      }
+    })
+  }
+
   async addBookComponents(bookComponent) {
+    await this.findAndRemoveFromDivision(bookComponent)
     bookComponent.forEach(bc => {
       if (bc.componentType === 'part') {
         this.baseModel.bookComponents.unshift([bc.id])

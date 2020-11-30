@@ -42,14 +42,18 @@ export default ({ book, values = {} }) => {
     <>
       {values.title ? (
         // eslint-disable-next-line jsx-a11y/click-events-have-key-events
-        <span
-          dangerouslySetInnerHTML={{ __html: values.title || '' }}
-          data-test-id="addBookPart"
-          data-test-modify={values.title}
-          onClick={() => {
-            setIsOpen(true)
-          }}
-        />
+        <>
+          {' '}
+          <span
+            dangerouslySetInnerHTML={{ __html: values.title || '' }}
+            data-test-id="addBookPart"
+            data-test-modify={values.title}
+            onClick={() => {
+              setIsOpen(true)
+            }}
+          />
+          <strong style={{ color: 'red' }}>{values.id.substring(0, 4)}</strong>{' '}
+        </>
       ) : (
         <IconButton
           data-test-id="addBookPart"

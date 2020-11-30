@@ -141,6 +141,7 @@ const RowElement = React.forwardRef(
   (
     {
       row,
+      index,
       book,
       selectedRows = [],
       check,
@@ -168,7 +169,6 @@ const RowElement = React.forwardRef(
     connectDragSource(dragHandlerRef)
     connectDragPreview(elementRef)
     connectDropTarget(elementRef)
-
     useImperativeHandle(ref, () => ({
       getNode: () => elementRef.current,
     }))
@@ -184,9 +184,13 @@ const RowElement = React.forwardRef(
         reviewData = { approved, revise }
       }
     }
-
     return (
-      <Wrapper data-type={row.componentType} hide={isDragging} ref={elementRef}>
+      <Wrapper
+        data-type={row.componentType}
+        hide={isDragging}
+        index={index}
+        ref={elementRef}
+      >
         <BookComponentStyled
           checked={
             selectedRows.length && selectedRows.find(x => x.id === row.id)
@@ -234,7 +238,10 @@ const RowElement = React.forwardRef(
               type={row.componentType}
             >
               {row.componentType === 'part' ? (
-                <BookPart book={book} values={row} />
+                <>
+                  <BookPart book={book} values={row} />
+                  <strong style={{ color: 'blue' }}>{index}</strong>
+                </>
               ) : (
                 // eslint-disable-next-line react/no-danger
                 <div dangerouslySetInnerHTML={{ __html: row.title || '' }} />
@@ -244,6 +251,10 @@ const RowElement = React.forwardRef(
           {row.componentType !== 'part' && (
             <Row onClick={() => onRowClick(row)} secondData>
               <Column flexgrow={0}>
+                <strong style={{ color: 'green' }}>
+                  {row.id.substring(0, 4)}
+                </strong>{' '}
+                <strong style={{ color: 'blue' }}>{index}</strong>{' '}
                 <Version>
                   V{row.versionName}.{row.fileVersions.length}
                 </Version>{' '}
@@ -317,38 +328,59 @@ const cardSource = {
 
 const cardTarget = {
   drop(props, monitor, component) {
+    console.log(props.row.id !== monitor.getItem().row.id)
+    // if (props.row.id !== monitor.getItem().row.id) {
+    monitor.getItem().index = props.index
+    console.log(
+      '--drop',
+      props.row.id.substring(0, 4),
+      monitor.getItem().row.id.substring(0, 4),
+    )
+    console.log('-- drop index', monitor.getItem().index)
     props.props.updateOrder(monitor.getItem())
+    // }
   },
-  hover(props, monitor, component) {
+  async hover(props, monitor, component) {
     try {
       const item = monitor.getItem()
       const targetRow = props?.row
       const source = item.row
       const dragIndex = item.index
       const hoverIndex = props.index
+      if (props.row.id === monitor.getItem().row.id) {
+        return
+      }
+      // if (props.index === item.index) return
 
-      // item we are draging type and its parent
+      console.log('before hover', hoverIndex, item.index)
+      // item type we are draging  and its parent type
       const { sorceParentType, sourceType } = item
       const [targetType, targetParentType, moveCordinates] = [
         component.getNode().dataset?.type,
         component.getNode().parentNode?.dataset?.type,
         monitor.getDifferenceFromInitialOffset(),
       ]
+      let CASE = ''
+      let updateIndex
       if (
         sourceType === 'part' &&
         sorceParentType === 'part' &&
         targetType === 'part'
       ) {
-        return
+        CASE = 'moveCard'
       }
 
-      let CASE = ''
-      let updateIndex
       // 1.  when drop target and source are both PARTS
       if (sourceType === 'part' && targetType === 'part') {
-        if (source.children.filter(x => x.componentType === 'part').length) {
-          return
+        console.log('part and part', moveCordinates)
+
+        // if the part being draged contains other parts inside
+        if (
+          source.children.filter(x => x.componentType === 'part').length > 0
+        ) {
+          return false
         }
+
         if (
           targetRow.parentid === source.parentid &&
           (moveCordinates.x > -40 || moveCordinates.x < 40) &&
@@ -358,21 +390,21 @@ const cardTarget = {
           CASE = 'moveCard'
         }
 
+        if (
+          moveCordinates.x < -20 &&
+          (moveCordinates.y < -20 || moveCordinates.y > 20)
+        ) {
+          //  x  out of [-40 , 40] , y [-20, 20] => push one level up
+          CASE = 'pushOneLevelUp'
+        }
+
         if (moveCordinates.x > 40 && moveCordinates.y !== 0) {
           //   x > 40  , y != 0 => put element as child (if not possible, reorder)
           if (targetParentType === 'part') {
             CASE = 'nest3Levels'
-            return
+            return false
           }
           CASE = 'setCardChild'
-        }
-
-        if (
-          moveCordinates.x < -40 &&
-          (moveCordinates.y < -40 || moveCordinates.y > 40)
-        ) {
-          //  x  out of [-40 , 40] , y [-20, 20] => push one level up
-          CASE = 'pushOneLevelUp'
         }
       }
 
@@ -402,26 +434,36 @@ const cardTarget = {
 
         CASE = 'moveCard'
       }
-      const { dragComponent } = props.props
 
       if (!CASE) {
+        if (targetRow.parentid !== monitor.getItem().parentid) {
+          // eslint-disable-next-line no-param-reassign
+          monitor.getItem().parentid = targetRow.parentid
+        }
         CASE = 'moveCard'
       }
-      const sourceChanged = dragComponent({
-        operation: CASE,
-        monitor,
-        targetRow,
-        updateIndex,
-        dragIndex,
-        moveIndex: hoverIndex,
-      })
-      item.row.partId = sourceChanged.row.parentid
-      // Note: we're mutating the monitor item here!
-      // Generally it's better to avoid mutations,
-      // but it's good here for the sake of performance
-      // to avoid expensive index searches.
-      item.index = sourceChanged.index
-      return
+
+      const { dragComponent } = props.props
+      console.log('CASE', CASE)
+
+      if (props.row.id !== monitor.getItem().row.id) {
+        const sourceChanged = await dragComponent({
+          operation: CASE,
+          monitor,
+          targetRow,
+          updateIndex,
+          dragIndex,
+          moveIndex: hoverIndex,
+        })
+        item.row.partId = sourceChanged.row.parentid
+        // Note: we're mutating the monitor item here!
+        // Generally it's better to avoid mutations,
+        // but it's good here for the sake of performance
+        // to avoid expensive index searches.
+        console.log('hover index---', updateIndex, sourceChanged.index)
+        // item.index = sourceChanged.index
+      }
+      return false
     } catch (e) {
       // eslint-disable-next-line no-console
       console.error(e)
