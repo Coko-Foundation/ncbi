@@ -21,6 +21,24 @@ const NoPreviewNote = styled.div`
   justify-content: center;
 `
 
+const disableReadyToPublish = bc => {
+  let isDisable =
+    bc?.status === 'published' ||
+    bc?.status === 'pre-published' ||
+    bc?.status === 'newVersion' ||
+    bc?.status === 'error' ||
+    bc?.status === 'converting'
+
+  if (bc.fileVersions.length > 0) {
+    isDisable =
+      isDisable ||
+      bc.fileVersions[0].status === 'error' ||
+      bc.fileVersions[0].status === 'converting'
+  }
+
+  return isDisable
+}
+
 const Preview = ({ book, values }) => {
   location.hash = 'preview'
 
@@ -184,13 +202,7 @@ const Preview = ({ book, values }) => {
 
           <IconButton
             data-test-id="save-book-component-metadata"
-            disabled={
-              notValidToPrePublish ||
-              values?.status === 'published' ||
-              values?.status === 'pre-published' ||
-              values?.status === 'converting' ||
-              values?.status === 'newVersion'
-            }
+            disabled={disableReadyToPublish(values)}
             key="2"
             onClick={() => {
               if (values?.status === 'in-review') {

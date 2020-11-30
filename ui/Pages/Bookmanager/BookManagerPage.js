@@ -119,12 +119,21 @@ const BookManagerPage = ({
 
   const readyToPublish =
     selectedRows.length > 0
-      ? selectedRows.every(
-          x =>
+      ? selectedRows.every(x => {
+          let isReadyTopublish =
             x.status === 'preview' ||
             x.status === 'approve' ||
-            x.status === 'in-review',
-        )
+            x.status === 'in-review'
+
+          if (x.fileVersions.length > 0) {
+            isReadyTopublish =
+              isReadyTopublish &&
+              x.fileVersions[0].status !== 'error' &&
+              x.fileVersions[0].status !== 'converting'
+          }
+
+          return isReadyTopublish
+        })
       : false
 
   const showReadyToPublishModal =
