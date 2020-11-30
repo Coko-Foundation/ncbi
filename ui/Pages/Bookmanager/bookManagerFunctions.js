@@ -53,6 +53,13 @@ export const unflatten = arr => {
         if (!arr.find(b => b.id === mappedElem.parentid)) {
           tree.push(cloneDeep(mappedElem))
         }
+
+        if (mappedElem.children && mappedElem.children.length) {
+          mappedElem.children = sortedBookComponents(
+            mappedElem.children,
+            mappedElem.bookComponents,
+          )
+        }
       }
       // If the element is at the root level, add it to first level elements array.
       else {
