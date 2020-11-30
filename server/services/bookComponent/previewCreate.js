@@ -45,7 +45,7 @@ class PreviewCreate {
 
     const bookMetadata = bookMeta.build()
 
-    logger.log(`Create bookMetadata: ${JSON.stringify(bookMetadata)}`)
+    logger.info(`Create bookMetadata: ${JSON.stringify(bookMetadata)}`)
 
     logger.kafka(`Build and replace xml file for FileVersion ${fileVersion.id}`)
 
