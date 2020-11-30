@@ -28,6 +28,7 @@ const BookTitle = styled.span`
   color: ${darken('colorPrimary', 0.1)};
   font-family: ${th('fontInterface')};
 `
+
 const Root = styled.div`
   font-family: ${th('fontInterface')};
 `
@@ -42,18 +43,14 @@ export default ({ book, values = {} }) => {
     <>
       {values.title ? (
         // eslint-disable-next-line jsx-a11y/click-events-have-key-events
-        <>
-          {' '}
-          <span
-            dangerouslySetInnerHTML={{ __html: values.title || '' }}
-            data-test-id="addBookPart"
-            data-test-modify={values.title}
-            onClick={() => {
-              setIsOpen(true)
-            }}
-          />
-          <strong style={{ color: 'red' }}>{values.id.substring(0, 4)}</strong>{' '}
-        </>
+        <span
+          dangerouslySetInnerHTML={{ __html: values.title || '' }}
+          data-test-id="addBookPart"
+          data-test-modify={values.title}
+          onClick={() => {
+            setIsOpen(true)
+          }}
+        />
       ) : (
         <IconButton
           data-test-id="addBookPart"
@@ -96,6 +93,7 @@ export default ({ book, values = {} }) => {
                 formData.metadata.editor = formData.metadata.editor.map(item =>
                   omit(item, ['__typename', 'id']),
                 )
+
                 if (formData) {
                   if (values.id) {
                     const input = {
@@ -118,6 +116,7 @@ export default ({ book, values = {} }) => {
                       update: (store, { data: { addBookComponent } }) => {
                         // eslint-disable-next-line no-param-reassign
                         addBookComponent.bookComponents = []
+
                         // Read the data from our cache for this query.
                         const data = cloneDeep(
                           store.readQuery({
@@ -135,6 +134,7 @@ export default ({ book, values = {} }) => {
                             },
                           }),
                         )
+
                         data.getBook.parts.push(addBookComponent)
                         data.getBook.bookComponents.push(addBookComponent)
                         store.writeQuery({
@@ -153,6 +153,7 @@ export default ({ book, values = {} }) => {
                       variables: { id: book.id, input: formData },
                     })
                   }
+
                   setIsOpen(false)
                   Object.assign(book.settings, formData.settings)
                 }
