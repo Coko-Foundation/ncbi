@@ -51,16 +51,20 @@ const Root = styled.div`
   margin-left: 20px;
   margin-right: 20px;
 `
+
 const SelectAll = styled.div`
   margin-left: 32px;
   padding: 8px;
 `
+
 const HeaderAccorddion = styled.div`
   display: flex;
   left: 100px;
   position: absolute;
 `
+
 const PART = 'part'
+
 const BookManagerPage = ({
   history,
   match: {
@@ -92,6 +96,7 @@ const BookManagerPage = ({
   const [updateBookComponentOrder] = useMutation(
     query.UPDATE_BOOK_COMPONENT_ORDER,
   )
+
   const [readyToPublishComponents] = useMutation(
     query.BOOK_COMPONENT_READY_TO_PUBLISH,
   )
@@ -106,6 +111,7 @@ const BookManagerPage = ({
       },
     })
   }
+
   const Publish =
     selectedRows.length > 0
       ? selectedRows.every(x => x.status === 'pre-published')
@@ -125,6 +131,7 @@ const BookManagerPage = ({
     selectedRows.length > 0
       ? selectedRows.find(x => x.status === 'in-review')
       : false
+
   // Data and columns for Ready to publish
   const columns = [
     {
@@ -150,7 +157,9 @@ const BookManagerPage = ({
     const userRoles = data?.getBook.teams.filter(
       item => item.role === 'Previewer',
     )
+
     const users = userRoles[0].members.filter(user => user.status === 'enabled')
+
     const previewers = users.map(function getUser(item) {
       return {
         id: item.user.id,
@@ -171,9 +180,11 @@ const BookManagerPage = ({
       const approved = component.reviewsResponse.filter(
         item => item.decision === 'approve',
       )
+
       const revised = component.reviewsResponse.filter(
         item => item.decision === 'requestChanges',
       )
+
       const pending = component.reviewsResponse.filter(
         item => item.decision === null,
       )
@@ -189,24 +200,29 @@ const BookManagerPage = ({
         pending: pendingUsers,
       }
     })
+
     return reviewData
   }
 
   const getUserList = (users, previewers) => {
     let userList = ''
+
     for (let i = 0; i < users.length; i += 1) {
       const name = previewers.find(x => x.id === users[i].userId)?.name || ''
+
       if (users.length > 1 && i < users.length - 1) {
         userList += `${name}, `
       } else {
         userList += `${name} `
       }
     }
+
     return userList
   }
 
   const setCollapsedPart = partId => {
     const indx = collapsed.findIndex(x => x === partId)
+
     if (indx < 0) {
       const arr = cloneDeep(collapsed)
       arr.push(partId)
@@ -217,6 +233,7 @@ const BookManagerPage = ({
       setCollapsed(arr)
     }
   }
+
   useEffect(() => {
     if (collapseAll) {
       setCollapsed(
@@ -400,6 +417,7 @@ const BookManagerPage = ({
                     data,
                     section,
                   )
+
                   client.writeQuery({
                     data: cloneDeep(dataUpdate),
                     query: query.GET_BOOK_USERS,
@@ -443,7 +461,9 @@ const BookManagerPage = ({
                 const div =
                   divisionId &&
                   data.getBook.divisions.find(x => x.id === divisionId)
+
                 div.label !== 'body' ? (partId = null) : null
+
                 if (correctDivision && correctPart) {
                   updateBookComponentOrder({
                     refetchQueries: [getOperationName(query.GET_BOOK_USERS)],

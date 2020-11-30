@@ -28,6 +28,7 @@ import query from '../../graphql'
 const Root = styled.div`
   font-family: ${th('fontInterface')};
 `
+
 const Wrapper = styled.div`
   min-height: 300px;
 `
@@ -79,6 +80,7 @@ const RowItem = styled.div`
 const RowItemIcon = styled.div`
   flex: 0 1 40px;
 `
+
 const Warning = styled.div`
   color: #a56a00;
 `
@@ -106,7 +108,9 @@ export default ({ book }) => {
     currentFile = {},
     isValid,
   } = useUploadFile(book)
+
   const [modalIsOpen, setIsOpen] = useState(false)
+
   const [isUploadEnabled, setUpload] = useState(false)
   const [uploadBookComponent] = useMutation(query.UPLOAD_CONVERT_FILE)
   const { s } = useContext(ConstantsContext)
@@ -298,6 +302,7 @@ export default ({ book }) => {
                       },
                     }),
                   )
+
                   data.getBook.divisions = uploadConvertFiles.divisions
                   store.writeQuery({
                     data,

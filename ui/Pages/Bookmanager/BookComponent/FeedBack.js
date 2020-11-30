@@ -35,27 +35,33 @@ const getBookComponentUsers = teams => {
   })
   return _.uniqBy(usersList, 'id')
 }
+
 const getAllUsers = (book, bookComponent) => {
   const bookEditors = book && book?.teams?.find(item => item.role === 'editor')
 
   const bookOrgAdmins =
     book &&
     book.organisation?.teams?.find(item => item.role === 'adminOrganisation')
+
   const bookComponentUsers =
     (bookComponent &&
       bookComponent.teams &&
       getBookComponentUsers(bookComponent.teams)) ||
     []
+
   const bookEditorUsers =
     (bookEditors && getBookComponentUsers([bookEditors])) || []
+
   const bookOrgAdminUsers =
     (bookOrgAdmins && getBookComponentUsers([bookOrgAdmins])) || []
+
   return [...bookComponentUsers, ...bookEditorUsers, ...bookOrgAdminUsers]
   // return _.uniqBy(
   //   [...bookComponentUsers, ...bookEditorUsers, ...bookOrgAdminUsers],
   //   'id',
   // )
 }
+
 const getAllRoles = (book, bookComponent) => {
   const bookCompRoles =
     (bookComponent.teams &&
@@ -66,6 +72,7 @@ const getAllRoles = (book, bookComponent) => {
         role,
       }))) ||
     []
+
   const bookEditor =
     book?.teams
       ?.filter(x => x.role === 'editor')
@@ -75,6 +82,7 @@ const getAllRoles = (book, bookComponent) => {
         name,
         role,
       })) || []
+
   const orgAdmin =
     book?.organisation?.teams
       .filter(x => x.role === 'adminOrganisation')
@@ -84,6 +92,7 @@ const getAllRoles = (book, bookComponent) => {
         name,
         role,
       })) || []
+
   return _.uniqBy([...bookCompRoles, ...bookEditor, ...orgAdmin], 'id')
 }
 
@@ -99,6 +108,7 @@ export default ({
   const CHANNEL_ID =
     bookComponent &&
     bookComponent?.channels.find(x => x.topic === 'feedback-channel').id
+
   const { currentUser } = useContext(CurrentUserContext)
 
   const usersList = getAllUsers(book, bookComponent) || []
@@ -121,7 +131,8 @@ export default ({
       showChatOptions={
         book?.settings?.requireApprovalPreview &&
         bookComp.status !== 'published' &&
-        bookComp.status !== 'converting'
+        bookComp.status !== 'converting' &&
+        bookComp.status !== 'newVersion'
       }
       title="review"
       users={cloneDeep(userObj)}

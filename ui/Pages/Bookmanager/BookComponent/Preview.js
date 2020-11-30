@@ -150,7 +150,7 @@ const Preview = ({ book, values }) => {
   let previewContent = <NoPreviewNote>{previewTabText}</NoPreviewNote>
   let notValidToPrePublish = true
 
-  if (previewLink !== '') {
+  if (previewLink !== '' && previewLink !== null) {
     notValidToPrePublish = false
     previewContent = (
       <iframe
@@ -188,7 +188,8 @@ const Preview = ({ book, values }) => {
               notValidToPrePublish ||
               values?.status === 'published' ||
               values?.status === 'pre-published' ||
-              values?.status === 'converting'
+              values?.status === 'converting' ||
+              values?.status === 'newVersion'
             }
             key="2"
             onClick={() => {
@@ -201,7 +202,8 @@ const Preview = ({ book, values }) => {
               } else if (
                 values?.status !== 'published' ||
                 values?.status !== 'converting' ||
-                values?.status !== 'errors'
+                values?.status !== 'errors' ||
+                values?.status !== 'newVersion'
               ) {
                 setReadyToPublish()
               }
@@ -216,7 +218,11 @@ const Preview = ({ book, values }) => {
             book={book}
             bookComponent={values}
             data-test-id="book-component-feedback"
-            disabled={notValidToPrePublish && values?.status !== 'converting'}
+            disabled={
+              notValidToPrePublish &&
+              values?.status !== 'converting' &&
+              values?.status !== 'newVersion'
+            }
             key="3"
             primary
           />,
