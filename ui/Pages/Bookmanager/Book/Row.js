@@ -120,6 +120,7 @@ const publishedDate = row => {
     ] || {}
 
   let latestPublishedDate = '-'
+
   if (latestBookComponent.publishedDate) {
     latestPublishedDate = `${moment
       .utc(latestBookComponent.publishedDate)
@@ -173,17 +174,21 @@ const RowElement = React.forwardRef(
       getNode: () => elementRef.current,
     }))
     let reviewData = {}
+
     if (row.status === 'in-review') {
       if (row.reviewsResponse) {
         const approved = row.reviewsResponse.filter(
           item => item.decision === 'approve',
         ).length
+
         const revise = row.reviewsResponse.filter(
           item => item.decision === 'requestChanges',
         ).length
+
         reviewData = { approved, revise }
       }
     }
+
     return (
       <Wrapper
         data-type={row.componentType}
@@ -238,10 +243,7 @@ const RowElement = React.forwardRef(
               type={row.componentType}
             >
               {row.componentType === 'part' ? (
-                <>
-                  <BookPart book={book} values={row} />
-                  <strong style={{ color: 'blue' }}>{index}</strong>
-                </>
+                <BookPart book={book} values={row} />
               ) : (
                 // eslint-disable-next-line react/no-danger
                 <div dangerouslySetInnerHTML={{ __html: row.title || '' }} />
@@ -251,10 +253,6 @@ const RowElement = React.forwardRef(
           {row.componentType !== 'part' && (
             <Row onClick={() => onRowClick(row)} secondData>
               <Column flexgrow={0}>
-                <strong style={{ color: 'green' }}>
-                  {row.id.substring(0, 4)}
-                </strong>{' '}
-                <strong style={{ color: 'blue' }}>{index}</strong>{' '}
                 <Version>
                   V{row.versionName}.{row.fileVersions.length}
                 </Version>{' '}
@@ -347,6 +345,7 @@ const cardTarget = {
       const source = item.row
       const dragIndex = item.index
       const hoverIndex = props.index
+
       if (props.row.id === monitor.getItem().row.id) {
         return
       }
@@ -355,13 +354,16 @@ const cardTarget = {
       console.log('before hover', hoverIndex, item.index)
       // item type we are draging  and its parent type
       const { sorceParentType, sourceType } = item
+
       const [targetType, targetParentType, moveCordinates] = [
         component.getNode().dataset?.type,
         component.getNode().parentNode?.dataset?.type,
         monitor.getDifferenceFromInitialOffset(),
       ]
+
       let CASE = ''
       let updateIndex
+
       if (
         sourceType === 'part' &&
         sorceParentType === 'part' &&
@@ -404,6 +406,7 @@ const cardTarget = {
             CASE = 'nest3Levels'
             return false
           }
+
           CASE = 'setCardChild'
         }
       }
@@ -440,6 +443,7 @@ const cardTarget = {
           // eslint-disable-next-line no-param-reassign
           monitor.getItem().parentid = targetRow.parentid
         }
+
         CASE = 'moveCard'
       }
 
@@ -455,6 +459,7 @@ const cardTarget = {
           dragIndex,
           moveIndex: hoverIndex,
         })
+
         item.row.partId = sourceChanged.row.parentid
         // Note: we're mutating the monitor item here!
         // Generally it's better to avoid mutations,
@@ -463,6 +468,7 @@ const cardTarget = {
         console.log('hover index---', updateIndex, sourceChanged.index)
         // item.index = sourceChanged.index
       }
+
       return false
     } catch (e) {
       // eslint-disable-next-line no-console
