@@ -5,14 +5,18 @@ import _, { cloneDeep } from 'lodash'
 import query from './graphql'
 
 const PART = 'part'
+
 export const arrayMove = (array, oldIndex, newIndex) => {
   const arr = cloneDeep(array)
+
   if (newIndex >= arr.length) {
     let k = newIndex - arr.length + 1
+
     while (k--) {
       arr.push(undefined)
     }
   }
+
   arr.splice(newIndex, 0, arr.splice(oldIndex, 1)[0])
   return arr // for testing
 }
@@ -37,12 +41,14 @@ export const unflatten = arr => {
     if (mappedArr.hasOwnProperty(id)) {
       mappedElem = {}
       mappedElem = mappedArr[id]
+
       // If the element is not at the root level, add it to its parent array of children.
       if (mappedElem.parentid) {
         // eslint-disable-next-line no-unused-expressions
         mappedElem?.parentid && mappedArr[mappedElem?.parentid]?.children
           ? mappedArr[mappedElem?.parentid].children.push(mappedElem)
           : null
+
         // eslint-disable-next-line no-loop-func
         if (!arr.find(b => b.id === mappedElem.parentid)) {
           tree.push(cloneDeep(mappedElem))
@@ -54,15 +60,18 @@ export const unflatten = arr => {
       }
     }
   }
+
   return tree
 }
 
 export const sortedBookComponents = (collection, orderdIds) => {
-  const sortedCollection = _.sortBy(collection, item =>
+  const sortedCollection = _.sortBy(unflatten(collection), item =>
     orderdIds.indexOf(item.id),
   )
-  return cloneDeep(unflatten(sortedCollection))
+
+  return cloneDeep(sortedCollection)
 }
+
 export const pushCardFn = (
   bookComponent,
   index,
@@ -84,13 +93,16 @@ export const pushCardFn = (
       },
     }),
   )
+
   // division where book compoennt is moved to
   const foundDivision = section
   const foundDivisionComponents = foundDivision.bookComponents || []
+
   // previous devision
   const previousDivision = data.getBook.divisions.find(
     div => div.id === bookComponent.listId,
   )
+
   const previousDivisionComponents = previousDivision?.bookComponents || []
 
   const componentId = bookComponent.row.id
@@ -123,9 +135,11 @@ export const pushCardFn = (
       if (div.id === previousDivision.id) {
         return previousDivision
       }
+
       if (div.id === sectionId) {
         return foundDivision
       }
+
       return div
     },
   )
@@ -141,7 +155,7 @@ export const pushCardFn = (
   return dataUpdate
 }
 
-export const dragComponentFn = ({
+export const dragComponentFn = async ({
   operation,
   monitor,
   targetRow,
@@ -152,6 +166,7 @@ export const dragComponentFn = ({
   const source = monitor.getItem()
   const sourceRow = source.row
   const returnObj = source
+
   // get old data from main query
   const dataUpdate = cloneDeep(
     client.readQuery({
@@ -171,12 +186,15 @@ export const dragComponentFn = ({
     const divComps = dataUpdate.getBook.divisions.find(
       x => x.id === targetRow.divisionId,
     )
+
     moveIndex =
       divComps.bookComponents.findIndex(x => x === targetRow.id) || null
   }
+
   const divisions = cloneDeep(dataUpdate.getBook.divisions)
   const parts = cloneDeep(dataUpdate.getBook.parts)
   const partBc = dataUpdate.getBook.parts.find(x => x.id === targetRow.parentid)
+
   switch (operation) {
     case 'moveCard':
       // if nested rows reorderPartComponent
@@ -185,23 +203,30 @@ export const dragComponentFn = ({
           const newIndex = partBc.bookComponents.findIndex(
             x => x === targetRow.id,
           )
+
           const oldIndex = partBc.bookComponents.findIndex(
             x => x === sourceRow.id,
           )
+
           partBc.bookComponents = arrayMove(
             partBc.bookComponents,
             oldIndex,
             newIndex,
           )
 
-          dataUpdate.getBook.parts.map(i => {
+          await dataUpdate.getBook.parts.map(i => {
             if (i.id === partBc.id) {
               return partBc
             }
+
             return i
           })
         }
       }
+
+      //  else {
+      //   console.log('empty logic')
+      // }
       // move book component insede  division (first level)
       dataUpdate.getBook.divisions = divisions.map(div => {
         if (div.id === targetRow.divisionId) {
@@ -211,6 +236,7 @@ export const dragComponentFn = ({
           div.bookComponents = cloneDeep(updatedBC)
           return div
         }
+
         return div
       })
 
@@ -219,23 +245,27 @@ export const dragComponentFn = ({
       break
     case 'setCardChild':
       // 1.set book component id in target part
-      dataUpdate.getBook.parts = cloneDeep(
+      dataUpdate.getBook.parts = await cloneDeep(
         parts.map(p => {
           const bc = cloneDeep(p.bookComponents)
 
           if (p.id === targetRow.id) {
             const index = bc.findIndex(x => x === sourceRow.id)
+
             if (index === -1) {
               bc.push(sourceRow.id)
               p.bookComponents = bc
             }
           } else {
             const index = bc.findIndex(x => x === sourceRow.id)
+
             if (index > -1) {
               bc.splice(index, 1)
             }
+
             p.bookComponents = bc
           }
+
           return p
         }),
       )
@@ -246,12 +276,14 @@ export const dragComponentFn = ({
           if (itm.id === sourceRow.id) {
             itm.parentid = targetRow.id
           }
+
           return itm
         }),
       )
       returnObj.row.parentid = targetRow.id
       returnObj.index = targetRow.bookComponents?.length
       break
+
     case 'pushOneLevelUp': {
       // 1. remove book componentid in current part
       let parentPart = null
@@ -262,10 +294,12 @@ export const dragComponentFn = ({
         dataUpdate.getBook.parts = cloneDeep(
           parts.map((p, partIndex) => {
             const bc = cloneDeep(p.bookComponents)
+
             if (p.id === sourceRow.parentid) {
               parentIndex = partIndex
 
               const index = bc?.findIndex(x => x === sourceRow.id)
+
               if (index > -1) {
                 bc.splice(index, 1)
                 p.bookComponents = bc?.length ? bc : []
@@ -279,19 +313,23 @@ export const dragComponentFn = ({
                   ).parentid
                 }
               }
+
               return p
             }
+
             // if possible, put it in parent of parent
             if (parentPart && p.id === parentPart) {
               bc.push(sourceRow.id)
               p.bookComponents = bc
             }
+
             return p
           }),
         )
         resolve('Success!')
       })
-      myFirstPromise.then(() => {
+
+      await myFirstPromise.then(() => {
         const prevParentId = sourceRow.parentid
         // remove item from parent book camponents
         dataUpdate.getBook.bookComponents = cloneDeep(
@@ -300,13 +338,16 @@ export const dragComponentFn = ({
               const index = itm.bookComponents.findIndex(
                 x => x === sourceRow.id,
               )
-              const childrenindex = itm.children.findIndex(
-                x => x.id === sourceRow.id,
-              )
+
+              const childrenindex = itm.children
+                ? itm.children.findIndex(x => x.id === sourceRow.id)
+                : -1
+
               itm.bookComponents.splice(index, 1)
 
-              childrenindex > -1 ? itm.children.splice(childrenindex, 1) : null
+              childrenindex > -1 ? itm.children?.splice(childrenindex, 1) : null
             }
+
             // 2. bookComponents parent id update
             if (itm.id === sourceRow.id) {
               itm.parentid = parentPart
@@ -322,6 +363,7 @@ export const dragComponentFn = ({
               itm.parentid = parentPart
               return itm
             }
+
             return itm
           }),
         )
@@ -329,15 +371,18 @@ export const dragComponentFn = ({
         const partslength = dataUpdate.getBook.bookComponents.filter(
           x => x.componentType === PART,
         )
+
         returnObj.row.parentid = parentPart
         returnObj.index = (partslength.length || 0) + 1
       })
 
       break
     }
+
     default:
       break
   }
+
   return { returnObj, dataUpdate }
 }
 
@@ -357,9 +402,11 @@ export const bcListFlat = data => {
         returnItem.parentid = i.id
         return false
       }
+
       return true
     })
     returnArr.push(returnItem)
   })
+  console.log('all items', returnArr)
   return returnArr
 }

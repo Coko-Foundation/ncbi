@@ -1,12 +1,13 @@
 const { NcbiNotificationMessage } = require('@pubsweet/models')
 const BookComponentConversion = require('../bookComponent/bookComponentConversion')
 const NcbiParse = require('../ncbiConnectionManager/ncbiParse')
+
 const ExtractFiles = require('../ncbiConnectionManager/ExtractFiles')
 
 // eslint-disable-next-line import/newline-after-import
 ;(async () => {
   const notification = await NcbiNotificationMessage.query().findOne({
-    job_id: '0f68ec',
+    job_id: '1a9e36',
   })
 
   const entity = new BookComponentConversion()

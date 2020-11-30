@@ -20,7 +20,7 @@
     "release": "standard-version",
     "restart": "./scripts/ncbi --restart",
     "start": "./scripts/ncbi --start",
-    "start:postgres": "docker-compose up postgres",
+    "start:postgres": "docker-compose up db",
     "stop": "./scripts/ncbi --stop",
     "storybook": "coko-storybook",
     "test": "jest --maxWorkers=1 --config=.jest.config.js",

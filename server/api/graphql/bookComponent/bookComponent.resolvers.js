@@ -5,6 +5,7 @@ const uuid = require('uuid')
 const { flatten, uniq } = require('lodash')
 const FileType = require('file-type')
 const concat = require('concat-stream')
+
 const {
   getPubsub,
   asyncIterators,
@@ -40,6 +41,7 @@ const getBookComponents = async (_, { bookId }, ctx) => {
   const bookComponent = await BookComponent.query().where({ bookId })
   return bookComponent
 }
+
 const getBookComponent = async (_, { id }, ctx) =>
   BookComponent.query().findOne({
     bookComponentVersionId: id,
@@ -120,6 +122,7 @@ const deleteSupplementaryFile = async (_, { versionName, parentId }) => {
 
 const uploadSupplementaryFile = async (_, { files, id }, context) => {
   const pubsub = await getPubsub()
+
   const dbModels = await Promise.all(
     files.map(async file => {
       const { fileSize } = file
@@ -149,6 +152,7 @@ const uploadSupplementaryFile = async (_, { files, id }, context) => {
       const supplementaryFile = await FileService.saveSupplementaryFile(data)
 
       const parentId = uuid.v4()
+
       const bookComponentFile = await BookComponent.relatedQuery('files')
         .for(bookComponent)
         .insert({
@@ -205,6 +209,7 @@ const uploadConvertFiles = async (_, { files, id: bookId }, context) => {
                 name: filename,
                 source: sourceBuffer,
               })
+
               resolve(await fileServiceSource.save())
             }),
           )
@@ -215,10 +220,13 @@ const uploadConvertFiles = async (_, { files, id: bookId }, context) => {
   let book = await await Book.query().findOne({ id: bookId })
 
   const bookComponents = []
+
   const iteration = await WordPackage.sendforConversion(dbFileModels, {
     domain: book.metadata.book_id,
   })
+
   let msg = await iteration.next()
+
   while (!msg.done) {
     const data = msg.value
 
@@ -262,6 +270,7 @@ const updateBookComponent = async (_, { id, input }, ctx) => {
     const { metadata } = await BookComponent.query().findById(id)
     input.metadata = { ...metadata, ...input.metadata }
   }
+
   const bookComponent = await BookComponent.query().patchAndFetchById(id, input)
 
   const updatedBookComponent = await bookComponent
@@ -288,6 +297,7 @@ const updateBookComponents = async (_, { bookComponents }, ctx) =>
   await Promise.all(
     bookComponents.map(async component => {
       const { id, ...updateFields } = component
+
       const book = await BookComponent.query()
         .patch(updateFields)
         .findOne({ id })
@@ -299,43 +309,63 @@ const updateBookComponents = async (_, { bookComponents }, ctx) =>
 
 const updateBookComponentOrder = async (
   _,
-  { divisionId, index = 0, ids, partId, bookId },
+  { divisionId, index = 0, ids, partId = null, bookId },
   ctx,
 ) => {
   // Clear divisions of bookComponents
   const divisions = await Division.query().where({ bookId })
 
+  const divisionBookComponents = divisions.map(division => {
+    division.bookComponents = division.bookComponents.filter(
+      bc => !ids.includes(bc),
+    )
+
+    if (division.id === divisionId && partId === null) {
+      division.bookComponents = ids.concat(division.bookComponents)
+    }
+
+    return { id: division.id, bookComponents: division.bookComponents }
+  })
+
   await Promise.all(
-    ids.map(async id => {
-      divisions.forEach(async division => {
-        division.bookComponents = division.bookComponents.filter(
-          bc => bc !== id,
-        )
-        if (division.id === divisionId) {
-          division.bookComponents.splice(index, 0, id)
-        }
+    divisionBookComponents.map(async div => {
+      return await Division.query()
+        .patch({ bookComponents: div.bookComponents })
+        .findOne({ id: div.id })
+        .debug()
+    }),
+  )
 
-        await Division.query()
-          .patch({ bookComponents: division.bookComponents })
-          .findOne({ id: division.id })
-      })
+  const allBookComponent = await BookComponent.query().where({ bookId })
 
-      // Clear bookComponents of bookComponents
-      const bookComponent = (
-        await BookComponent.query().where({ bookId })
-      ).find(bc => bc.bookComponents.indexOf(id) >= 0)
+  const bookComponentsOrder = ids
+    .map(id => {
+      const bookComponent = allBookComponent.find(
+        bc => bc.bookComponents.indexOf(id) >= 0,
+      )
 
       if (bookComponent) {
         bookComponent.bookComponents = bookComponent.bookComponents.filter(
           bc => bc !== id,
         )
-
-        await BookComponent.query()
-          .patch({ bookComponents: bookComponent.bookComponents })
-          .findOne({ id: bookComponent.id })
+        return {
+          id: bookComponent.id,
+          bookComponents: bookComponent.bookComponents,
+        }
       }
+
+      return null
+    })
+    .filter(bc => bc != null)
+
+  await Promise.all(
+    bookComponentsOrder.map(async bc => {
+      return await BookComponent.query()
+        .patch({ bookComponents: bc.bookComponents })
+        .findOne({ id: bc.id })
     }),
   )
+
   if (partId) {
     const bookPart = await BookComponent.query().findOne({ id: partId })
     bookPart.bookComponents.splice(index, 0, ...ids)
@@ -435,6 +465,7 @@ const addBookComponent = async (_, { id: bookId, input }, context) => {
     bookId,
     label: 'body',
   })
+
   await divisionService.addBookComponents([createdBookComponent])
 
   return createdBookComponent
@@ -449,6 +480,7 @@ module.exports = {
     },
     async divisionId(bookComponent, _, ctx) {
       let divisionId = 0
+
       const id = bookComponent.parentId
         ? bookComponent.parentId
         : bookComponent.id
@@ -457,11 +489,37 @@ module.exports = {
         bookId: bookComponent.bookId,
       })
 
-      divisions.forEach(div => {
-        if (div.bookComponents.find(bc => bc === id)) {
-          divisionId = div.id
-        }
-      })
+      await Promise.all(
+        divisions.map(async div => {
+          if (div.bookComponents.find(bc => bc === id)) {
+            divisionId = div.id
+          }
+
+          const findBookComponent = async ids => {
+            if (!ids.length) return false
+            let nextIds = []
+
+            const found = (await BookComponent.query().whereIn('id', ids)).find(
+              bc => {
+                nextIds = nextIds.concat(bc.bookComponents)
+                return bc.bookComponents.indexOf(id) >= 0
+              },
+            )
+
+            if (found) {
+              return found
+            }
+
+            return await findBookComponent(nextIds)
+          }
+
+          if (!divisionId) {
+            if (await findBookComponent(div.bookComponents)) {
+              divisionId = div.id
+            }
+          }
+        }),
+      )
 
       return divisionId
     },
@@ -507,6 +565,7 @@ module.exports = {
     },
     async reviewsFiles(bookComponent, _, ctx) {
       if (bookComponent.componentType === 'part') return []
+
       const channel = await Channel.query().findOne({
         bookComponentVersionId: bookComponent.bookComponentVersionId,
       })

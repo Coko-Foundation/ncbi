@@ -374,6 +374,7 @@ const BookManagerPage = ({
                 />
               </SelectAll>
             )}
+            {console.log('treeList', treeList)}
             <DivisionContainer
               book={data && data.getBook}
               bookComponents={sortedBookComponents(
@@ -387,8 +388,13 @@ const BookManagerPage = ({
               divisionId={section.id}
               divisionName={section.label}
               id={section.id}
-              dragComponent={({ operation, monitor, targetRow, moveIndex }) => {
-                const { returnObj, dataUpdate } = dragComponentFn({
+              dragComponent={async ({
+                operation,
+                monitor,
+                targetRow,
+                moveIndex,
+              }) => {
+                const { returnObj, dataUpdate } = await dragComponentFn({
                   operation,
                   monitor,
                   targetRow,
@@ -397,19 +403,24 @@ const BookManagerPage = ({
                   data,
                 })
 
-                client.writeQuery({
-                  data: cloneDeep(dataUpdate),
-                  query: query.GET_BOOK_USERS,
-                  variables: {
-                    id: data.getBook.id,
-                    input: {
-                      skip: 0,
-                      sort: { direction: 'asc', field: ['username'] },
-                      take: 10,
-                    },
-                  },
-                })
+                console.log('move index', moveIndex)
 
+                if (operation === 'moveCard' || operation === 'setCardChild') {
+                  client.writeQuery({
+                    data: cloneDeep(dataUpdate),
+                    query: query.GET_BOOK_USERS,
+                    variables: {
+                      id: data.getBook.id,
+                      input: {
+                        skip: 0,
+                        sort: { direction: 'asc', field: ['username'] },
+                        take: 10,
+                      },
+                    },
+                  })
+                }
+
+                // console.log(operation, returnObj)
                 return returnObj
               }}
               onRowClick={item => {
@@ -457,6 +468,8 @@ const BookManagerPage = ({
                 index,
                 row: { id, partId },
               }) => {
+                console.log('-- update db index', index)
+
                 const correctDivision =
                   divisionId &&
                   data.getBook.divisions.findIndex(x => x.id === divisionId) >
@@ -484,6 +497,22 @@ const BookManagerPage = ({
                       partId,
                     },
                   })
+
+                  const dataUpdate = cloneDeep(
+                    client.readQuery({
+                      query: query.GET_BOOK_USERS,
+                      variables: {
+                        id: data.getBook.id,
+                        input: {
+                          skip: 0,
+                          sort: { direction: 'asc', field: ['username'] },
+                          take: 10,
+                        },
+                      },
+                    }),
+                  )
+
+                  // console.log('updatedObject', dataUpdate.getBook?.divisions)
                 } else {
                   !correctDivision
                     ? Notification({

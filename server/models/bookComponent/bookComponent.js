@@ -25,6 +25,7 @@ class BookComponent extends BaseModel {
     const { model: bookComponentFileModel } = require('../bookComponentFile')
     const { model: FileModel } = require('../file')
     const { model: Division } = require('../division')
+
     const {
       models: [{ model: User }],
     } = require('@pubsweet/model-user')
@@ -267,6 +268,7 @@ class BookComponent extends BaseModel {
 
   async createTeams() {
     const { Team } = require('@pubsweet/models')
+
     const teams = [
       {
         role: 'author',

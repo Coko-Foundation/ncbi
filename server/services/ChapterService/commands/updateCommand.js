@@ -59,9 +59,13 @@ class UpdateCommand {
       bookId: bc.bookId,
     })
 
-    const division = divisions.find(div =>
+    let division = divisions.find(div =>
       BookComponent.typesPerDivision()[div.label].includes(bc.componentType),
     )
+
+    if (!division) {
+      division = divisions.find(div => div.label === 'body')
+    }
 
     const divisionService = new DivisionService(division)
     await divisionService.addBookComponents([bc])
