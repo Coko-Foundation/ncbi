@@ -219,7 +219,6 @@ const RowElement = React.forwardRef(
               {canDrag && <MoveIcon ref={dragHandlerRef} />}
 
               <CenterSpan>
-                {/* <b style={{ color: 'red' }}>{row.id.substring(0, 4)}</b> */}
                 {row.componentType !== 'part' && (
                   <Checkbox
                     checked={
@@ -332,7 +331,7 @@ const cardTarget = {
     // eslint-disable-next-line no-param-reassign
     monitor.getItem().index = monitor.index
     // eslint-disable-next-line no-unused-expressions
-    monitor.getItem().index ? props.props.updateOrder(monitor.getItem()) : null
+    props.props.updateOrder(monitor.getItem())
     // }
   },
   async hover(props, monitor, component) {

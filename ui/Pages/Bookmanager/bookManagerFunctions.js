@@ -21,73 +21,43 @@ export const arrayMove = (array, oldIndex, newIndex) => {
   return arr // for testing
 }
 
-export const unflatten = arr => {
-  const tree = []
-  let mappedArr = {}
-  let arrElem
-  let mappedElem
-
-  // First map the nodes of the array to an object -> create a hash table.
-  for (let i = 0, len = arr.length; i < len; i++) {
-    arrElem = cloneDeep({ ...arr[i] })
-    mappedArr[arrElem.id] = arrElem
-    mappedArr[arrElem.id].children = []
-    mappedArr = cloneDeep(mappedArr)
-  }
-
-  // eslint-disable-next-line no-restricted-syntax
-  for (const id in mappedArr) {
-    // eslint-disable-next-line no-prototype-builtins
-    if (mappedArr.hasOwnProperty(id)) {
-      mappedElem = {}
-      mappedElem = mappedArr[id]
-
-      // If the element is not at the root level, add it to its parent array of children.
-      if (mappedElem.parentid) {
-        // eslint-disable-next-line no-unused-expressions
-        mappedElem?.parentid && mappedArr[mappedElem?.parentid]?.children
-          ? mappedArr[mappedElem?.parentid].children.push(mappedElem)
-          : null
-
-        if (mappedElem.children) {
-          mappedElem.children = cloneDeep(
-            sortedBookComponents(
-              mappedElem.children,
-              mappedElem.bookComponents,
-            ),
-          )
-        }
-
-        // eslint-disable-next-line no-loop-func
-        if (!arr.find(b => b.id === mappedElem.parentid)) {
-          tree.push(cloneDeep(mappedElem))
-        }
-      }
-      // If the element is at the root level, add it to first level elements array.
-      else {
-        if (mappedElem.children) {
-          mappedElem.children = cloneDeep(
-            sortedBookComponents(
-              mappedElem.children,
-              mappedElem.bookComponents,
-            ),
-          )
-        }
-
-        tree.push(mappedElem)
-      }
-    }
-  }
-
-  return tree
+const getSubList = (list, allList) => {
+  const returnarray = []
+  _.forEach(list, node => {
+    returnarray.push({ ...allList.find(x => x.id === node), children: [] })
+  })
+  return returnarray
 }
 
-export const sortedBookComponents = (collection, orderdIds) => {
-  const sortedCollection = _.sortBy(unflatten(collection), item =>
-    orderdIds.indexOf(item.id),
-  )
+export const getTreeList = (list, allList) => {
+  const newTree = []
+  // build the list
+  _.forEach(list, node => {
+    newTree.push({ ...allList.find(x => x.id === node), children: [] })
+  })
 
-  return cloneDeep(sortedCollection)
+  // iterate to push the children
+  _.forEach(newTree, node => {
+    if (node.bookComponents) {
+      node.children = cloneDeep(getSubList(node.bookComponents, allList)) || []
+      _.forEach(node.children, nodeL1 => {
+        if (nodeL1.bookComponents) {
+          nodeL1.children = cloneDeep(
+            getSubList(nodeL1.bookComponents, allList),
+          )
+
+          _.forEach(nodeL1.children, nodeL2 => {
+            if (nodeL2.bookComponents) {
+              nodeL2.children = cloneDeep(
+                getSubList(nodeL2.bookComponents, allList),
+              )
+            }
+          })
+        }
+      })
+    }
+  })
+  return newTree
 }
 
 export const pushCardFn = (
@@ -166,7 +136,7 @@ export const pushCardFn = (
   _.forEach(dataUpdate.getBook.divisions, item => {
     bcOrdered.push(...item.bookComponents)
   })
-  const result = sortedBookComponents(data.getBook.bookComponents, bcOrdered)
+  const result = data.getBook.bookComponents
 
   dataUpdate.getBook.bookComponents = _.set(result)
 

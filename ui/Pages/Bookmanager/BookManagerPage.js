@@ -39,7 +39,7 @@ import {
   MoveBookComponents,
 } from './Book/Modals'
 import {
-  sortedBookComponents,
+  getTreeList,
   pushCardFn,
   dragComponentFn,
   bcListFlat,
@@ -50,6 +50,10 @@ const Root = styled.div`
   flex-direction: column;
   margin-left: 20px;
   margin-right: 20px;
+`
+
+const RootPage = styled.div`
+  margin-bottom: 80px;
 `
 
 const SelectAll = styled.div`
@@ -321,9 +325,15 @@ const BookManagerPage = ({
     })
   })
 
+  const leftOverBookComponents =
+    data?.getBook?.bookComponents
+      // eslint-disable-next-line eqeqeq
+      .filter(x => x.divisionId == 0)
+      .map(x => x.id) || []
+
   if (loading || !treeList) return null
   return (
-    <>
+    <RootPage>
       <NavBar
         navComponents={[
           // <TextField
@@ -376,10 +386,17 @@ const BookManagerPage = ({
             )}
             <DivisionContainer
               book={data && data.getBook}
-              bookComponents={sortedBookComponents(
-                treeList?.filter(item => item.divisionId === section.id),
-                section.bookComponents,
-              )}
+              bookComponents={
+                section.label === 'body'
+                  ? getTreeList(
+                      section.bookComponents.concat(leftOverBookComponents),
+                      data?.getBook.bookComponents,
+                    )
+                  : getTreeList(
+                      section.bookComponents,
+                      data?.getBook.bookComponents,
+                    )
+              }
               canDrag={
                 data.getBook.settings?.toc?.order_chapters_by === 'manual'
               }
@@ -468,10 +485,6 @@ const BookManagerPage = ({
                 row: { id, partId },
               }) => {
                 if (index < 0) index = 0
-
-                console.log('-- update db index', {
-                  index,
-                })
 
                 const correctDivision =
                   divisionId &&
@@ -583,7 +596,7 @@ const BookManagerPage = ({
         columns={columns}
         title="Ready to publish"
       />
-    </>
+    </RootPage>
   )
 }
 
