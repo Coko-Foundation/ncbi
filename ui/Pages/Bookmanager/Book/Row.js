@@ -1,3 +1,4 @@
+/* eslint-disable no-param-reassign */
 /* eslint-disable react/prop-types */
 import React, { forwardRef, useImperativeHandle, useRef } from 'react'
 import styled from 'styled-components'
@@ -218,6 +219,7 @@ const RowElement = React.forwardRef(
               {canDrag && <MoveIcon ref={dragHandlerRef} />}
 
               <CenterSpan>
+                {/* <b style={{ color: 'red' }}>{row.id.substring(0, 4)}</b> */}
                 {row.componentType !== 'part' && (
                   <Checkbox
                     checked={
@@ -326,16 +328,11 @@ const cardSource = {
 
 const cardTarget = {
   drop(props, monitor, component) {
-    console.log(props.row.id !== monitor.getItem().row.id)
     // if (props.row.id !== monitor.getItem().row.id) {
-    monitor.getItem().index = props.index
-    console.log(
-      '--drop',
-      props.row.id.substring(0, 4),
-      monitor.getItem().row.id.substring(0, 4),
-    )
-    console.log('-- drop index', monitor.getItem().index)
-    props.props.updateOrder(monitor.getItem())
+    // eslint-disable-next-line no-param-reassign
+    monitor.getItem().index = monitor.index
+    // eslint-disable-next-line no-unused-expressions
+    monitor.getItem().index ? props.props.updateOrder(monitor.getItem()) : null
     // }
   },
   async hover(props, monitor, component) {
@@ -351,7 +348,6 @@ const cardTarget = {
       }
       // if (props.index === item.index) return
 
-      console.log('before hover', hoverIndex, item.index)
       // item type we are draging  and its parent type
       const { sorceParentType, sourceType } = item
 
@@ -362,7 +358,7 @@ const cardTarget = {
       ]
 
       let CASE = ''
-      let updateIndex
+      // let updateIndex
 
       if (
         sourceType === 'part' &&
@@ -374,13 +370,11 @@ const cardTarget = {
 
       // 1.  when drop target and source are both PARTS
       if (sourceType === 'part' && targetType === 'part') {
-        console.log('part and part', moveCordinates)
-
         // if the part being draged contains other parts inside
         if (
           source.children.filter(x => x.componentType === 'part').length > 0
         ) {
-          return false
+          return
         }
 
         if (
@@ -404,7 +398,7 @@ const cardTarget = {
           //   x > 40  , y != 0 => put element as child (if not possible, reorder)
           if (targetParentType === 'part') {
             CASE = 'nest3Levels'
-            return false
+            return
           }
 
           CASE = 'setCardChild'
@@ -448,14 +442,13 @@ const cardTarget = {
       }
 
       const { dragComponent } = props.props
-      console.log('CASE', CASE)
 
       if (props.row.id !== monitor.getItem().row.id) {
         const sourceChanged = await dragComponent({
           operation: CASE,
           monitor,
           targetRow,
-          updateIndex,
+          updateIndex: hoverIndex,
           dragIndex,
           moveIndex: hoverIndex,
         })
@@ -465,11 +458,11 @@ const cardTarget = {
         // Generally it's better to avoid mutations,
         // but it's good here for the sake of performance
         // to avoid expensive index searches.
-        console.log('hover index---', updateIndex, sourceChanged.index)
-        // item.index = sourceChanged.index
+        monitor.index = sourceChanged.index
+        monitor.getItem().index = sourceChanged.index
       }
 
-      return false
+      return
     } catch (e) {
       // eslint-disable-next-line no-console
       console.error(e)

@@ -58,7 +58,6 @@ export default ({
   setSelectedRows,
   setSelectAll,
 }) => {
-  console.log(treeList)
   const [modalIsOpen, setIsOpen] = useState(false)
   const [selectedOption, setSelectedOption] = useState()
   const [type, setType] = useState()
