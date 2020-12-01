@@ -22,6 +22,7 @@ class NewVersionCommand {
       parentId: null,
       bookComponentVersionId: uuid.v4(),
     })
+
     const newVersion = await bookComponent.save(trx)
 
     const clonedComponent = new BookComponent(
@@ -34,6 +35,7 @@ class NewVersionCommand {
         versionName,
       }),
     )
+
     await clonedComponent.save(trx)
 
     await trx.commit()

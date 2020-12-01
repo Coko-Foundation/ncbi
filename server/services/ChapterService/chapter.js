@@ -44,6 +44,7 @@ class Chapter {
     )
 
     const createdBookComponent = { data: {}, action: '' }
+
     if (bookComponent) {
       const chapter = new Chapter({
         ...bookComponent,

@@ -181,10 +181,10 @@ const getBookDivisions = async (_, { bookId }, ctx) => {}
 module.exports = {
   Book: {
     async bookComponents(book, _, ctx) {
-      const bookComponents = await BookComponent.query().where(
-        'book_id',
-        book.id,
-      )
+      const bookComponents = await BookComponent.query().where({
+        bookId: book.id,
+        parentId: null,
+      })
 
       return await Promise.all(
         bookComponents.map(async bookComponent => {

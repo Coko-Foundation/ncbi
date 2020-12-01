@@ -56,6 +56,7 @@ class WordPackage {
     if (Array.isArray(value)) {
       this.recipients[state] = this.recipients[state].concat(value)
     }
+
     this.recipients[state].push(value)
   }
 
@@ -63,6 +64,7 @@ class WordPackage {
     const name = `${this.domain}.${this.file.name}.${
       this.job_id
     }.${moment().format('YYYY_MM_DD-hh_mm_ss')}`
+
     const metadataFile = this.metafileJSON(name)
     const zippedFile = this.zipFile()
 
@@ -100,6 +102,7 @@ class WordPackage {
         const jobQueue = new NcbiNotificationMessage({
           jobId: val[2].wordPackage.job_id,
         })
+
         const savedJobQueue = await jobQueue.save()
         await this.service.send(val[0].data, val[0].name)
         const uploaded = await this.service.send(val[1].data, val[1].name)
@@ -107,6 +110,7 @@ class WordPackage {
         if (uploaded) {
           yield val[2].wordPackage
         }
+
         await NcbiNotificationMessage.query()
           .patch({
             bookComponentId: val[2].wordPackage.bookComponentId,
