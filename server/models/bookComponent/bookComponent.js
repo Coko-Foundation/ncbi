@@ -261,7 +261,7 @@ class BookComponent extends BaseModel {
   static typesPerDivision() {
     return {
       backMatter: ['appendix', 'glossary', 'ref-list'],
-      body: ['chapter', 'section'],
+      body: ['chapter', 'section', 'part'],
       frontMatter: ['dedication', 'foreword', 'front-matter-part', 'preface'],
     }
   }

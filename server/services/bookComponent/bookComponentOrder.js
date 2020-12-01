@@ -8,10 +8,12 @@ class BookComponentOrder {
 
   async orderBy(orderBy = null) {
     let order = orderBy
+
     if (!order) {
       const book = await Book.query().findOne({
         id: this.entity.baseModel.bookId,
       })
+
       order = book.settings.toc.order_chapters_by
     }
 
@@ -19,17 +21,20 @@ class BookComponentOrder {
       'id',
       this.entity.baseModel.bookComponents,
     )
+
     if (order === 'alphabetical') {
       bookComponents = bookComponents.sort((a, b) => {
         const bandA = a.title.replace(/<[^>]*>?/gm, '').toUpperCase()
         const bandB = b.title.replace(/<[^>]*>?/gm, '').toUpperCase()
 
         let comparison = 0
+
         if (bandA > bandB) {
           comparison = 1
         } else if (bandA < bandB) {
           comparison = -1
         }
+
         return comparison
       })
     } else if (order === 'number') {
@@ -37,9 +42,11 @@ class BookComponentOrder {
         if (a.metadata.chapter_number === null) {
           return 1
         }
+
         if (b.metadata.chapter_number === null) {
           return -1
         }
+
         return (
           parseInt(a.metadata.chapter_number, 10) -
           parseInt(b.metadata.chapter_number, 10)
@@ -50,9 +57,11 @@ class BookComponentOrder {
         if (a.metadata.date_created === null) {
           return 1
         }
+
         if (b.metadata.date_created === null) {
           return -1
         }
+
         return (
           new Date(b.metadata.date_created) - new Date(a.metadata.date_created)
         )
@@ -62,17 +71,23 @@ class BookComponentOrder {
         if (a.metadata.date_updated === null) {
           return 1
         }
+
         if (b.metadata.date_updated === null) {
           return -1
         }
+
         return (
           new Date(b.metadata.date_updated) - new Date(a.metadata.date_updated)
         )
       })
     }
 
-    this.entity.baseModel.bookComponents = bookComponents.map(bc => bc.id)
-    return await this.entity.save()
+    return await this.entity.baseModel.constructor
+      .query()
+      .patch({
+        bookComponents: bookComponents.map(bc => bc.id),
+      })
+      .findOne({ id: this.entity.baseModel.id })
   }
 }
 

@@ -44,6 +44,7 @@ class BookComponentService {
     const bookComponentStatus = await BookComponentStatus.startInstance(
       this.model.bookComponentVersionId,
     )
+
     const bookComponent = await bookComponentStatus.setPublishStatus(
       {
         isReplacement,
@@ -56,6 +57,7 @@ class BookComponentService {
     const fileVersionStatus = await FileVersionStatus.startInstance(
       this.model.bookComponentVersionId,
     )
+
     fileVersionStatus.setPublishStatus(
       {
         isReplacement,
