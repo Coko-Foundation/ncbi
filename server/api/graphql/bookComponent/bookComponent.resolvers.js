@@ -192,6 +192,7 @@ const uploadConvertFiles = async (_, { files, id: bookId }, context) => {
         new Promise(async (resolve, reject) => {
           const { fileSize } = file
           const { stream, filename } = await file.data
+
           pubsub.publish(`${ON_UPLOAD_PROGRESS}.${context.user}`, {
             uploadConvertFileProgress: {
               file: filename,
@@ -241,6 +242,7 @@ const uploadConvertFiles = async (_, { files, id: bookId }, context) => {
 
     const { data: createdBookComponent, action } = await Chapter.createVersion({
       bookId,
+      componentType: 'chapter',
       filename: data.file.name,
       fileId: data.file.id,
       ownerId: context.user,
@@ -479,49 +481,21 @@ module.exports = {
       })
     },
     async divisionId(bookComponent, _, ctx) {
-      let divisionId = 0
-
-      const id = bookComponent.parentId
-        ? bookComponent.parentId
-        : bookComponent.id
-
       const divisions = await Division.query().where({
         bookId: bookComponent.bookId,
       })
 
-      await Promise.all(
-        divisions.map(async div => {
-          if (div.bookComponents.find(bc => bc === id)) {
-            divisionId = div.id
-          }
-
-          const findBookComponent = async ids => {
-            if (!ids.length) return false
-            let nextIds = []
-
-            const found = (await BookComponent.query().whereIn('id', ids)).find(
-              bc => {
-                nextIds = nextIds.concat(bc.bookComponents)
-                return bc.bookComponents.indexOf(id) >= 0
-              },
-            )
-
-            if (found) {
-              return found
-            }
-
-            return await findBookComponent(nextIds)
-          }
-
-          if (!divisionId) {
-            if (await findBookComponent(div.bookComponents)) {
-              divisionId = div.id
-            }
-          }
-        }),
+      let division = divisions.find(div =>
+        BookComponent.typesPerDivision()[div.label].includes(
+          bookComponent.componentType,
+        ),
       )
 
-      return divisionId
+      if (!division) {
+        division = divisions.find(div => div.label === 'body')
+      }
+
+      return division.id
     },
     async fileVersions(bookComponent) {
       bookComponent = await new BookComponent(bookComponent)

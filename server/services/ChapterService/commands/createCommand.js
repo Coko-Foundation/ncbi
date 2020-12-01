@@ -4,7 +4,6 @@ const {
   BookComponent,
   BookComponentVersion,
   Channel,
-  Division,
   TeamMember,
 } = require('@pubsweet/models')
 
@@ -13,7 +12,7 @@ const DivisionService = require('../../division/divisionService')
 class CreateCommand {
   constructor(data) {
     this.data = {
-      ...pick(data, ['bookId', 'ownerId']),
+      ...pick(data, ['bookId', 'ownerId', 'componentType']),
       metadata: { ...pick(data, ['fileId', 'filename']) },
       status: 'converting',
       title: 'Untitled',
@@ -111,19 +110,11 @@ class CreateCommand {
 
   // eslint-disable-next-line class-methods-use-this
   async updateDivision(bc) {
-    const divisions = await Division.query().where({
+    const divisionService = await DivisionService.getDivision({
       bookId: bc.bookId,
+      label: 'body',
     })
 
-    let division = divisions.find(div =>
-      BookComponent.typesPerDivision()[div.label].includes(bc.componentType),
-    )
-
-    if (!division) {
-      division = divisions.find(div => div.label === 'body')
-    }
-
-    const divisionService = new DivisionService(division)
     await divisionService.addBookComponents([bc])
   }
 }
