@@ -3,9 +3,11 @@
 /* eslint-disable no-plusplus */
 /* eslint-disable class-methods-use-this */
 const { NcbiNotificationMessage } = require('@pubsweet/models')
+
 const {
   logger: { getRawLogger },
 } = require('@coko/server')
+
 const NcbiParse = require('../ncbiConnectionManager/ncbiParse')
 const ExtractFiles = require('../ncbiConnectionManager/ExtractFiles')
 
@@ -13,6 +15,7 @@ const logger = getRawLogger()
 class StreamConsumer {
   constructor(kafkaRest, options = {}) {
     this.options = options
+
     if (!options.consumerGroup) {
       this.options.consumerGroup = `console-consumer-${Math.round(
         Math.random() * 100000,
@@ -24,6 +27,7 @@ class StreamConsumer {
 
   subscribeConsumer(topic) {
     this.topic = topic
+
     const promise = new Promise((resolve, reject) => {
       this.kafkaRest.consumer(this.options.consumerGroup).join(
         {
@@ -73,6 +77,7 @@ class StreamConsumer {
     const entity = new Entity()
     this.stream.on('data', async msgs => {
       const notifications = []
+
       for (let i = 0; i < msgs.length; i++) {
         const data = msgs[i].value.toString('utf8')
         logger.kafka(
@@ -87,6 +92,7 @@ class StreamConsumer {
           if (parsed.status > 0) {
             logger.kafka(`There was an error during ncbi conversion`)
           }
+
           notifications.push(ncbiParse)
         }
       }

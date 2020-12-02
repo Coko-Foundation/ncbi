@@ -571,6 +571,7 @@ const UPDATE_BOOK_COMPONENT_ORDER = gql`
     }
   }
 `
+
 const UPLOAD_FILE_VERSION = gql`
   mutation($file: FileUploadInput, $id: ID!) {
     uploadFileVersion(file: $file, id: $id) {
@@ -783,6 +784,7 @@ const FEEDBACK_PANEL_MESSAGES = gql`
     }
   }
 `
+
 const MESSAGES_SUBSCRIPTION = gql`
   subscription messageCreated($channelId: ID) {
     messageCreated(channelId: $channelId) {
@@ -810,7 +812,7 @@ const GET_BOOK_COMPONENT_ERRORS = gql`
       showHistory: $showHistory
     ) {
       id
-      notice_type_name
+      noticeTypeName
       severity
       assignee
       message

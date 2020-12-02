@@ -4,6 +4,12 @@
 const pick = require('lodash/pick')
 const { NcbiNotificationMessage } = require('@pubsweet/models')
 
+const {
+  logger: { getRawLogger },
+} = require('@coko/server')
+
+const logger = getRawLogger()
+
 class NcbiParse {
   constructor(topic) {
     this.data = {}
@@ -25,6 +31,9 @@ class NcbiParse {
         this.data.status = parseInt(this.data.status, 10)
       }
     } catch (error) {
+      logger.kafka(
+        `Parsed Message ${JSON.stringify(error)} message: ${message}`,
+      )
       throw Error(`could not read message ${error}`)
     }
 
@@ -39,6 +48,7 @@ class NcbiParse {
 
       return this.data
     }
+
     return false
   }
 

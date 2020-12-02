@@ -55,11 +55,13 @@ const ShowMore = styled.div`
     position: absolute;
   }
 `
+
 const ErrorHeader = styled.div`
   font-size: 12pt;
   font-weight: 600;
   margin-top: ${th('gridUnit')};
 `
+
 const Severities = styled.ul`
   font-size: 12pt;
   list-style: disc;
@@ -71,12 +73,14 @@ const Errors = ({ book, values }) => {
   const [showHistory, setShowHistory] = useState(false)
   const [showHistoryData, setShowHistoryData] = useState(false)
   const { s } = useContext(ConstantsContext)
+
   const { data } = useQuery(query.GET_BOOK_COMPONENT_ERRORS, {
     variables: {
       bookComponentVersionId: values?.fileVersions[0]?.id,
       showHistory,
     },
   })
+
   let groupedErrors = []
   useEffect(() => {
     groupedErrors = _.groupBy(data?.getErrors, item => {
@@ -98,6 +102,7 @@ const Errors = ({ book, values }) => {
     const tables = []
     Object.entries(groupedErrors).forEach(version => {
       const [versionName, errors] = version
+
       const versionDate = fileVersions?.find(
         item => item.id === errors[0].bookComponentVersionId,
       ).updated
@@ -124,9 +129,10 @@ const Errors = ({ book, values }) => {
 
     return tables
   }
+
   const columns = [
     {
-      dataKey: 'notice_type_name',
+      dataKey: 'noticeTypeName',
       disableSort: false,
       label: 'Name ',
       width: 550,

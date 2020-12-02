@@ -27,13 +27,13 @@ class Errors extends BaseModel {
         message: {
           type: ['string', 'null'],
         },
-        notice_type_name: {
+        noticeTypeName: {
           type: ['string', 'null'],
         },
         severity: {
           type: ['string', 'null'],
         },
-        error_type: {
+        errorType: {
           type: ['string', 'null'],
         },
       },
