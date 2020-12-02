@@ -449,10 +449,13 @@ const readyToPublishComponents = async (_, { bookComponents }, ctx) => {
 }
 
 const addBookComponent = async (_, { id: bookId, input }, context) => {
+  const division = await Division.query().findOne({ bookId, label: 'body' })
+
   const bookComponent = new BookComponent({
     abstract: input.content,
     bookId,
     componentType: 'part',
+    divisionId: division.id,
     metadata: {
       abstract: input.content,
       author: input.metadata.editor,
@@ -481,23 +484,23 @@ module.exports = {
         bookComponentVersionId: bookComponent.bookComponentVersionId,
       })
     },
-    async divisionId(bookComponent, _, ctx) {
-      const divisions = await Division.query().where({
-        bookId: bookComponent.bookId,
-      })
+    // async divisionId(bookComponent, _, ctx) {
+    //   const divisions = await Division.query().where({
+    //     bookId: bookComponent.bookId,
+    //   })
 
-      let division = divisions.find(div =>
-        BookComponent.typesPerDivision()[div.label].includes(
-          bookComponent.componentType,
-        ),
-      )
+    //   let division = divisions.find(div =>
+    //     BookComponent.typesPerDivision()[div.label].includes(
+    //       bookComponent.componentType,
+    //     ),
+    //   )
 
-      if (!division) {
-        division = divisions.find(div => div.label === 'body')
-      }
+    //   if (!division) {
+    //     division = divisions.find(div => div.label === 'body')
+    //   }
 
-      return division.id
-    },
+    //   return division.id
+    // },
     async fileVersions(bookComponent) {
       bookComponent = await new BookComponent(bookComponent)
         .getBookComponentVersions()

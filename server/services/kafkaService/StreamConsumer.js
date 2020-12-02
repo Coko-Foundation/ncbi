@@ -79,6 +79,7 @@ class StreamConsumer {
       const notifications = []
 
       for (let i = 0; i < msgs.length; i++) {
+        process.stdout.write('\x07')
         const data = msgs[i].value.toString('utf8')
         logger.kafka(
           `Got Message from ncbi server topic: ${this.topic} data: ${data}`,
