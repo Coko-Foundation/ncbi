@@ -325,12 +325,6 @@ const BookManagerPage = ({
     })
   })
 
-  const leftOverBookComponents =
-    data?.getBook?.bookComponents
-      // eslint-disable-next-line eqeqeq
-      .filter(x => x.divisionId == 0)
-      .map(x => x.id) || []
-
   if (loading || !treeList) return null
   return (
     <RootPage>
@@ -386,17 +380,7 @@ const BookManagerPage = ({
             )}
             <DivisionContainer
               book={data && data.getBook}
-              bookComponents={
-                section.label === 'body'
-                  ? getTreeList(
-                      section.bookComponents.concat(leftOverBookComponents),
-                      data?.getBook.bookComponents,
-                    )
-                  : getTreeList(
-                      section.bookComponents,
-                      data?.getBook.bookComponents,
-                    )
-              }
+              bookComponents={getTreeList(section.bookComponents, treeList)}
               canDrag={
                 data.getBook.settings?.toc?.order_chapters_by === 'manual'
               }
@@ -418,8 +402,6 @@ const BookManagerPage = ({
                   client,
                   data,
                 })
-
-                console.log('move index', moveIndex)
 
                 // if (operation === 'moveCard' || operation === 'setCardChild') {
                 //   client.writeQuery({
@@ -484,8 +466,6 @@ const BookManagerPage = ({
                 index,
                 row: { id, partId },
               }) => {
-                if (index < 0) index = 0
-
                 const correctDivision =
                   divisionId &&
                   data.getBook.divisions.findIndex(x => x.id === divisionId) >
@@ -509,8 +489,8 @@ const BookManagerPage = ({
                       bookId: data.getBook.id,
                       divisionId,
                       ids: [id],
-                      index,
-                      partId,
+                      index: index < 0 ? 0 : index,
+                      partId: partId || null,
                     },
                   })
 
@@ -546,7 +526,7 @@ const BookManagerPage = ({
           </Accordion>,
           <Line key="line" />,
         ])}
-      </Root>{' '}
+      </Root>
       <ActionBar
         items={[
           <ConfirmPublishing
