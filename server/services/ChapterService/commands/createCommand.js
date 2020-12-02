@@ -4,6 +4,7 @@ const {
   BookComponent,
   BookComponentVersion,
   Channel,
+  Division,
   TeamMember,
 } = require('@pubsweet/models')
 
@@ -28,7 +29,15 @@ class CreateCommand {
   }
 
   async run() {
-    const bookComponent = new BookComponent(this.data)
+    const division = await Division.query().findOne({
+      bookId: this.data.bookId,
+      label: 'body',
+    })
+
+    const bookComponent = new BookComponent({
+      ...this.data,
+      divisionId: division.id,
+    })
 
     const createdBookComponent = await bookComponent.save()
 

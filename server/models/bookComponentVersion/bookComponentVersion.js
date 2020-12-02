@@ -19,6 +19,7 @@ class BookComponentVersion extends BaseModel {
     const { model: BookComponentModel } = require('../bookComponent')
     const { model: bookComponentFileModel } = require('../bookComponentFile')
     const { model: FileModel } = require('../file')
+
     const {
       models: [{ model: User }],
     } = require('@pubsweet/model-user')
@@ -75,6 +76,7 @@ class BookComponentVersion extends BaseModel {
   static get schema() {
     const parentSchema = BookComponent.schema
     const schemaAdditions = {}
+
     const fields = [
       'abstract',
       'bookId',
