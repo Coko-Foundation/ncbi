@@ -19,6 +19,7 @@ class BookComponentStatus extends ValidateStatus {
         .findOne({ id: this.bookComponent.id })
         .returning('*')
     }
+
     return false
   }
 

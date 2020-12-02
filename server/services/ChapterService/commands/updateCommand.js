@@ -15,21 +15,8 @@ class UpdateCommand {
   }
 
   async run() {
-    const { status, componentType } = await BookComponent.query().findOne({
+    const { status } = await BookComponent.query().findOne({
       id: this.data.id,
-    })
-
-    let needsUpdate = false
-    Object.keys(BookComponent.typesPerDivision()).forEach(value => {
-      const previousComponentType = BookComponent.typesPerDivision()[
-        value
-      ].includes(this.data.componentType)
-
-      const updatedComponentType = BookComponent.typesPerDivision()[
-        value
-      ].includes(componentType)
-
-      needsUpdate = !(previousComponentType && updatedComponentType)
     })
 
     const bookComponent = await BookComponent.query()
@@ -43,9 +30,7 @@ class UpdateCommand {
       .findOne({ id: this.data.id })
       .returning('*')
 
-    if (needsUpdate) {
-      await this.updateDivision(bookComponent)
-    }
+    await this.updateDivision(bookComponent)
 
     const bookComponentLatestVersion = await BookComponentVersion.query()
       .findOne({
@@ -84,7 +69,6 @@ class UpdateCommand {
       division = divisions.find(div => div.label === 'body')
     }
 
-    console.log(divisions, division, 'start')
     const divisionService = new DivisionService(division)
     await divisionService.addBookComponents([bc])
   }

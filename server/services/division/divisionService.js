@@ -82,6 +82,13 @@ class DivisionService {
       }
     })
 
+    await BookComponent.query()
+      .patch({ divisionId: this.baseModel.id })
+      .whereIn(
+        'id',
+        bookComponent.map(bcv => bcv.id),
+      )
+
     const orderService = new BookComponentOrder(this)
     await orderService.orderBy()
   }

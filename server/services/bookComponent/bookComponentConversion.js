@@ -119,6 +119,9 @@ class BookComponentConversion extends InputMessage {
         })
         .orderByRaw('book_component_version.version_name::int desc')
 
+      logger.kafka(
+        `Start saving Errors for BookComponent id: ${bookComponent.id} `,
+      )
       await Errors.query().insert(
         notices.map(notice =>
           Object.assign(
@@ -136,6 +139,7 @@ class BookComponentConversion extends InputMessage {
           ),
         ),
       )
+      logger.kafka(`Errors Saved for BookComponent id: ${bookComponent.id} `)
     }
   }
 

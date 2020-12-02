@@ -334,7 +334,6 @@ const updateBookComponentOrder = async (
       return await Division.query()
         .patch({ bookComponents: div.bookComponents })
         .findOne({ id: div.id })
-        .debug()
     }),
   )
 
@@ -375,6 +374,8 @@ const updateBookComponentOrder = async (
       .patch({ bookComponents: uniq(bookPart.bookComponents) })
       .findOne({ id: partId })
   }
+
+  await BookComponent.query().patch({ divisionId }).whereIn('id', ids)
 
   const book = await Book.query().findOne({ id: bookId })
   return book
