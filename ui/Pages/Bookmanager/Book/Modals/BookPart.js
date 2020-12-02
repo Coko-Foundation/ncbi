@@ -9,7 +9,7 @@ import React, { useState, useRef } from 'react'
 import { useMutation } from '@apollo/client'
 import styled from 'styled-components'
 import { omit } from 'lodash'
-import cloneDeep from 'lodash/cloneDeep'
+import { getOperationName } from '@apollo/client/utilities'
 import { Button } from '@pubsweet/ui'
 import { th, darken } from '@pubsweet/ui-toolkit'
 import {
@@ -113,43 +113,7 @@ export default ({ book, values = {} }) => {
                     })
                   } else {
                     addPart({
-                      update: (store, { data: { addBookComponent } }) => {
-                        // eslint-disable-next-line no-param-reassign
-                        addBookComponent.bookComponents = []
-
-                        // Read the data from our cache for this query.
-                        const data = cloneDeep(
-                          store.readQuery({
-                            query: query.GET_BOOK_USERS,
-                            variables: {
-                              id: book.id,
-                              input: {
-                                skip: 0,
-                                sort: {
-                                  direction: 'asc',
-                                  field: ['username'],
-                                },
-                                take: 10,
-                              },
-                            },
-                          }),
-                        )
-
-                        data.getBook.parts.push(addBookComponent)
-                        data.getBook.bookComponents.push(addBookComponent)
-                        store.writeQuery({
-                          data,
-                          query: query.GET_BOOK_USERS,
-                          variables: {
-                            id: book.id,
-                            input: {
-                              skip: 0,
-                              sort: { direction: 'asc', field: ['username'] },
-                              take: 10,
-                            },
-                          },
-                        })
-                      },
+                      refetchQueries: [getOperationName(query.GET_BOOK_USERS)],
                       variables: { id: book.id, input: formData },
                     })
                   }

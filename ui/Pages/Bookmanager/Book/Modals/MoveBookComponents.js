@@ -18,11 +18,7 @@ import {
   ModalHeader,
   IconButton,
 } from '../../../../components'
-
 import query from '../../graphql'
-
-// Modal.setAppElement('#root')
-// Modal.defaultStyles.overlay.backgroundColor = 'rgba(0,0,0,0.8)'
 
 const Root = styled.div`
   font-family: ${th('fontInterface')};
@@ -33,23 +29,6 @@ const BookComponents = styled.div`
   font-family: ${th('fontInterface')};
   margin-left: 30px;
 `
-
-// const StyledModal = styled(Modal)`
-//   @media (max-width: '1024px') {
-//     width: 75%;
-//   }
-//   left: 50%;
-//   position: fixed;
-//   top: 50%;
-//   -webkit-transform: translate(-50%, -50%);
-//   transform: translate(-50%, -50%);
-//   width: 95%;
-
-//   > div {
-//     min-height: 70vh;
-//     width: 100%;
-//   }
-// `
 
 export default ({
   book,
