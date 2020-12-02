@@ -6,7 +6,7 @@ create table book_component (
   updated timestamp with time zone,
   
   -- foreign
-  division_id not null references divisions,
+  division_id uuid not null references divisions,
   book_id uuid not null references books,
   book_component_version_id uuid not null,
   parent_id uuid,
