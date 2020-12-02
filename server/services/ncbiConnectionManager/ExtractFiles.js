@@ -8,9 +8,11 @@ const Zip = require('adm-zip')
 const fs = require('fs')
 const { File } = require('@pubsweet/models')
 const FileType = require('file-type')
+
 const {
   logger: { getRawLogger },
 } = require('@coko/server')
+
 const NcbiService = require('./ncbiService')
 const FtpAdapter = require('./ftpAdapter')
 
@@ -40,6 +42,7 @@ class ExtractFiles {
 
   async downLoadFile() {
     await this.service.connection()
+
     for (const val of this.notifications) {
       if (val.data.converted_files) {
         logger.kafka(
@@ -82,6 +85,7 @@ class ExtractFiles {
 
   async getConvertedXmlFile(files) {
     const fileNames = Object.keys(files)
+
     const filename = fileNames.find(
       file => file.includes('.xml') && !file.includes('eXtyles'),
     )
@@ -120,6 +124,7 @@ class ExtractFiles {
 
   async getImageFiles(files) {
     const fileNames = Object.keys(files)
+
     const filenames = fileNames.filter(
       file =>
         file.toLowerCase().endsWith('.jpg') ||
@@ -170,6 +175,7 @@ class ExtractFiles {
       name: data.filename,
       source: data.source,
     })
+
     return await fileService.save()
   }
 }

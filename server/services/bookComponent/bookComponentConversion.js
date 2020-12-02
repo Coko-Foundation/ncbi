@@ -122,21 +122,15 @@ class BookComponentConversion extends InputMessage {
       logger.kafka(
         `Start saving Errors for BookComponent id: ${bookComponent.id} `,
       )
+
       await Errors.query().insert(
         notices.map(notice =>
-          Object.assign(
-            pick(notice, [
-              'assignee',
-              'error_type',
-              'notice_type_name',
-              'severity',
-              'message',
-            ]),
-            {
-              bookComponentId: bookComponent.id,
-              bookComponentVersionId: fileVersion.id,
-            },
-          ),
+          Object.assign(pick(notice, ['assignee', 'severity', 'message']), {
+            noticeTypeName: notice.notice_type_name,
+            errorType: notice.error_type,
+            bookComponentId: bookComponent.id,
+            bookComponentVersionId: fileVersion.id,
+          }),
         ),
       )
       logger.kafka(`Errors Saved for BookComponent id: ${bookComponent.id} `)

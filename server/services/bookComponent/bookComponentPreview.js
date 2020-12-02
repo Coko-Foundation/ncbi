@@ -104,20 +104,12 @@ class BookComponentPreview extends InputMessage {
     if (bookComponentLatestVersion) {
       await Errors.query().insert(
         notices.map(notice =>
-          Object.assign(
-            pick(notice, [
-              'assignee',
-              'notice_type_name',
-              'error_type',
-              'severity',
-              'message',
-            ]),
-            {
-              bookComponentId:
-                bookComponentLatestVersion.bookComponentVersionId,
-              bookComponentVersionId: bookComponentLatestVersion.id,
-            },
-          ),
+          Object.assign(pick(notice, ['assignee', 'severity', 'message']), {
+            noticeTypeName: notice.notice_type_name,
+            errorType: notice.error_type,
+            bookComponentId: bookComponentLatestVersion.bookComponentVersionId,
+            bookComponentVersionId: bookComponentLatestVersion.id,
+          }),
         ),
       )
     }

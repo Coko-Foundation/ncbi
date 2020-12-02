@@ -32,7 +32,7 @@ class NcbiParse {
       }
     } catch (error) {
       logger.kafka(
-        `Parsed Message ${JSON.stringify(error)} message: ${message}`,
+        `Couldn't Parsed Message ${JSON.stringify(error)} message: ${message}`,
       )
       throw Error(`could not read message ${error}`)
     }
@@ -44,9 +44,13 @@ class NcbiParse {
     })
 
     if (notification) {
+      // const savedData = JSON.parse(notification.data)
+
+      // if (savedData.job_id === '' || savedData.package_id === '') {
       await this.saveNotification()
 
       return this.data
+      // }
     }
 
     return false
