@@ -43,6 +43,7 @@ import {
   pushCardFn,
   dragComponentFn,
   bcListFlat,
+  casheUpdate,
 } from './bookManagerFunctions'
 
 const Root = styled.div`
@@ -324,6 +325,10 @@ const BookManagerPage = ({
       variables: { bookId },
     })
   })
+  const bodysection = data?.getBook.divisions.find(x => x.label === 'body')
+
+  const bodyTreeList =
+    data && treeList && getTreeList(bodysection.bookComponents, treeList)
 
   if (loading || !treeList) return null
   return (
@@ -483,6 +488,40 @@ const BookManagerPage = ({
                 div.label !== 'body' ? (partId = null) : null
 
                 if (correctDivision && correctPart) {
+                  const dataUpdate = cloneDeep(
+                    client.readQuery({
+                      query: query.GET_BOOK_USERS,
+                      variables: {
+                        id: data.getBook.id,
+                        input: {
+                          skip: 0,
+                          sort: { direction: 'asc', field: ['username'] },
+                          take: 10,
+                        },
+                      },
+                    }),
+                  )
+
+                  const updatedData = casheUpdate({
+                    dataUpdate: dataUpdate.getBook,
+                    divisionId,
+                    id,
+                    index: index < 0 ? 0 : index,
+                    partId: partId || null,
+                  })
+
+                  client.writeQuery({
+                    data: cloneDeep({ getBook: updatedData }),
+                    query: query.GET_BOOK_USERS,
+                    variables: {
+                      id: data.getBook.id,
+                      input: {
+                        skip: 0,
+                        sort: { direction: 'asc', field: ['username'] },
+                        take: 10,
+                      },
+                    },
+                  })
                   updateBookComponentOrder({
                     refetchQueries: [getOperationName(query.GET_BOOK_USERS)],
                     variables: {
@@ -493,20 +532,6 @@ const BookManagerPage = ({
                       partId: partId || null,
                     },
                   })
-
-                  // const dataUpdate = cloneDeep(
-                  //   client.readQuery({
-                  //     query: query.GET_BOOK_USERS,
-                  //     variables: {
-                  //       id: data.getBook.id,
-                  //       input: {
-                  //         skip: 0,
-                  //         sort: { direction: 'asc', field: ['username'] },
-                  //         take: 10,
-                  //       },
-                  //     },
-                  //   }),
-                  // )
                 } else {
                   !correctDivision
                     ? Notification({
@@ -557,7 +582,7 @@ const BookManagerPage = ({
           <MoveBookComponents
             key="3-update-book-component-status"
             book={data?.getBook}
-            treeList={treeList}
+            treeList={bodyTreeList}
             bookComponents={selectedRows}
             disabled={selectedRows.length}
             setSelectedRows={setSelectedRows}

@@ -212,9 +212,6 @@ export const dragComponentFn = async ({
         }
       }
 
-      //  else {
-      //   console.log('empty logic')
-      // }
       // move book component insede  division (first level)
       dataUpdate.getBook.divisions = divisions.map(div => {
         if (div.id === targetRow.divisionId) {
@@ -396,4 +393,38 @@ export const bcListFlat = data => {
     returnArr.push(returnItem)
   })
   return returnArr
+}
+
+export const casheUpdate = ({ dataUpdate, divisionId, id, index, partId }) => {
+  const newDivIndex = dataUpdate.divisions.findIndex(x => x.id === divisionId)
+
+  // step 1: remove it from root if it is there
+  _.forEach(dataUpdate.divisions, division => {
+    const oldIndex = division.bookComponents.findIndex(x => x === id)
+
+    if (oldIndex >= 0) {
+      division.bookComponents.splice(oldIndex, 1)
+    }
+  })
+
+  // step 2: check if it was previously in a part and remove it
+  _.forEach(dataUpdate.parts, part => {
+    const partIndex = part.bookComponents.findIndex(x => x === id)
+
+    if (partIndex >= 0) {
+      part.bookComponents.splice(partIndex, 1)
+    }
+  })
+
+  if (partId) {
+    // step 3: add it in the new part
+    dataUpdate.parts
+      .find(x => x.id === partId)
+      .bookComponents.splice(index, 0, id)
+  } else {
+    // step 3: insert it in  its  division
+    dataUpdate.divisions[newDivIndex].bookComponents.splice(index, 0, id)
+  }
+
+  return cloneDeep(dataUpdate)
 }
