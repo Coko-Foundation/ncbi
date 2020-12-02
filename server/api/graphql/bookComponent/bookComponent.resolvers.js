@@ -323,7 +323,7 @@ const updateBookComponentOrder = async (
     )
 
     if (division.id === divisionId && partId === null) {
-      division.bookComponents = ids.concat(division.bookComponents)
+      division.bookComponents.splice(index, 0, ...ids)
     }
 
     return { id: division.id, bookComponents: division.bookComponents }

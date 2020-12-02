@@ -327,12 +327,11 @@ const cardSource = {
 
 const cardTarget = {
   drop(props, monitor, component) {
-    // if (props.row.id !== monitor.getItem().row.id) {
-    // eslint-disable-next-line no-param-reassign
-    monitor.getItem().index = monitor.index
-    // eslint-disable-next-line no-unused-expressions
-    props.props.updateOrder(monitor.getItem())
-    // }
+    if (!monitor.didDrop()) {
+      // eslint-disable-next-line no-param-reassign
+      monitor.getItem().index = monitor.index
+      props.props.updateOrder(monitor.getItem())
+    }
   },
   async hover(props, monitor, component) {
     try {
@@ -342,9 +341,9 @@ const cardTarget = {
       const dragIndex = item.index
       const hoverIndex = props.index
 
-      if (props.row.id === monitor.getItem().row.id) {
-        return
-      }
+      // if (props.row.id === monitor.getItem().row.id) {
+      //   return
+      // }
       // if (props.index === item.index) return
 
       // item type we are draging  and its parent type
@@ -373,7 +372,7 @@ const cardTarget = {
         if (
           source.children.filter(x => x.componentType === 'part').length > 0
         ) {
-          return
+          CASE = 'moveCard'
         }
 
         if (
@@ -420,14 +419,6 @@ const cardTarget = {
 
       // 3 source hapter or apendix , target chapter or apendix => reorder
       if (sourceType !== 'part' && targetType !== 'part') {
-        if (
-          (moveCordinates.x === moveCordinates.y && moveCordinates.x === 0) ||
-          (moveCordinates.x < -5 &&
-            (moveCordinates.y > -30 || moveCordinates.y < 30))
-        ) {
-          return
-        }
-
         CASE = 'moveCard'
       }
 
@@ -457,7 +448,7 @@ const cardTarget = {
         // Generally it's better to avoid mutations,
         // but it's good here for the sake of performance
         // to avoid expensive index searches.
-        monitor.index = sourceChanged.index
+        monitor.index = hoverIndex // sourceChanged.index
         monitor.getItem().index = sourceChanged.index
       }
 
@@ -471,8 +462,8 @@ const cardTarget = {
 
 export default DropTarget('BOOK_COMPONENT', cardTarget, (connect, monitor) => ({
   connectDropTarget: connect.dropTarget(),
-  isOver: monitor.isOver(),
-  isOverCurrent: monitor.isOver({ shallow: true }),
+  isOver: monitor.isOver({ shallow: false }),
+  isOverCurrent: monitor.isOver({ shallow: false }),
 }))(
   DragSource('BOOK_COMPONENT', cardSource, (connect, monitor) => ({
     connectDragPreview: connect.dragPreview(),
