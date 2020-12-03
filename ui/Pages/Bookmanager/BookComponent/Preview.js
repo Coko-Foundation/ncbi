@@ -66,15 +66,15 @@ const Preview = ({ book, values }) => {
   const pending = bookReview.filter(item => item.decision === null)
 
   const approvedUsers = approved.map(item => ({
-    name: previewers.find(x => x.id === item.userId).name || '',
+    name: (previewers.find(x => x.id === item.userId) || {}).name || '',
   }))
 
   const revisedUsers = revised.map(item => ({
-    name: previewers.find(x => x.id === item.userId).name || '',
+    name: (previewers.find(x => x.id === item.userId) || {}).name || '',
   }))
 
   const pendingUsers = pending.map(item => ({
-    name: previewers.find(x => x.id === item.userId).name || '',
+    name: (previewers.find(x => x.id === item.userId) || {}).name || '',
   }))
 
   const blockingLength =
