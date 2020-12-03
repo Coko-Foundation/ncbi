@@ -17,8 +17,12 @@ const BOOK_COMPONENT_STATUS = {
   approve: [
     { by: ['userIsEditor'], status: 'pre-published' },
     { by: ['userIsEditor'], status: 'published' },
+    { by: ['userIsEditor'], status: 'in-review' },
   ],
-  'pre-published': [{ by: ['userIsEditor'], status: 'published' }],
+  'pre-published': [
+    { by: ['userIsEditor'], status: 'published' },
+    { by: ['userIsEditor'], status: 'in-review' },
+  ],
   published: [],
 }
 
