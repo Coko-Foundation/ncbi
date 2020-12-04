@@ -33,6 +33,7 @@ const PageMenu = styled.div`
   max-width: 100%;
   padding: 2px 8px;
 `
+
 const Part = styled.div`
   display: flex;
   flex-direction: column;
@@ -54,6 +55,7 @@ const Center = styled.div`
   display: flex;
   height: 100%;
 `
+
 const LinkNav = styled(Link)`
   align-items: center;
   color: ${th('colorText')};
@@ -69,6 +71,7 @@ const Right = styled.div`
   height: 100%;
   justify-content: flex-end;
 `
+
 const RightComponent = styled.div`
   align-items: center;
   display: flex;
@@ -83,10 +86,12 @@ const Separator = styled.div`
   height: 35px;
   margin: 8px;
 `
+
 const MenuLink = styled(Link)`
   color: white;
   text-decoration: none;
 `
+
 const StatusView = ({ bookComponent, book }) => {
   const multiplePublishedVersions =
     book?.settings?.multiplePublishedVersions || false
@@ -113,12 +118,15 @@ const StatusView = ({ bookComponent, book }) => {
   ) {
     return null
   }
+
   const revise = bookComponent.reviewsResponse.filter(
     item => item.decision === 'requestChanges',
   ).length
+
   const approved = bookComponent.reviewsResponse.filter(
     item => item.decision === 'approve',
   ).length
+
   let bcStatus = bookComponent.status
   if (bookComponent.status === 'error') bcStatus = 'errors'
 
@@ -158,12 +166,15 @@ const BookComponentPage = props => {
       },
     },
   })
+
   const [newBookCompVersion] = useMutation(query.NEW_BOOK_COMPONENT_VERSION)
 
   let bookObject = (data && data.getBook) || {}
+
   const { data: bookComponent } = useQuery(query.GET_BOOK_COMPONENT, {
     variables: { id: bookComponentId },
   })
+
   const bookCompId = bookComponent?.getBookComponent.id
   const setPageMenu = useMenu()
   const bookurl = `/bookmanager/${bookId}`
@@ -185,6 +196,7 @@ const BookComponentPage = props => {
         type: 'update',
       })
     }
+
     bookObject = (data && data.getBook) || {}
   }, [data])
 
@@ -194,6 +206,7 @@ const BookComponentPage = props => {
         id: bookCompId,
       },
     })
+
     const createNewPublishedVersion = data && data.createNewPublishedVersion
 
     window.location.assign(
@@ -203,6 +216,7 @@ const BookComponentPage = props => {
 
   const bookComponentVersions =
     bookComponent?.getBookComponent.publishedVersions.length || 1
+
   const activeBookComponentVersion =
     bookComponent?.getBookComponent.publishedVersions.findIndex(
       x => x.bookComponentVersionId === bookComponentId,
@@ -218,7 +232,9 @@ const BookComponentPage = props => {
       `/bookmanager/${bookId}/${bookComponentVersionId}/${location.hash}`,
     )
   }
+
   let [prevComp, nextComp] = [null, null]
+
   if (bookObject.bookComponents) {
     const divisionId = bookObject?.bookComponents?.find(
       x => x.bookComponentVersionId === bookComponentId,
@@ -226,6 +242,7 @@ const BookComponentPage = props => {
 
     const divisionBookComponents =
       bookObject.divisions.find(x => x.id === divisionId)?.bookComponents || []
+
     const parts = bookObject.parts.map(x => x.id)
 
     const currentOrderedList = divisionBookComponents.filter(
@@ -235,14 +252,17 @@ const BookComponentPage = props => {
     const curBvId = bookObject.bookComponents.find(
       x => x.bookComponentVersionId === bookComponentId,
     )?.id
+
     const currentIndex = currentOrderedList?.findIndex(x => x === curBvId)
     const previousIndex = currentIndex - 1
     const nextIndex = currentIndex + 1
+
     if (previousIndex >= 0) {
       const previousId = currentOrderedList[previousIndex]
       prevComp = bookObject.bookComponents.find(x => x.id === previousId)
         ?.bookComponentVersionId
     }
+
     if (nextIndex < currentOrderedList.length) {
       const nextId = currentOrderedList[nextIndex]
       nextComp = bookObject.bookComponents.find(x => x.id === nextId)

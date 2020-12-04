@@ -54,11 +54,13 @@ class ReviewService {
         role: 'author',
       })
       .eager('[members(onlyEnabledUsers).[user, alias]]')
+
     const editorsUsers = flatten(
       [bookEditors].map(team =>
         team.members.map(teamMember => teamMember.user),
       ),
     )
+
     const foundUser = editorsUsers.find(user => user.id === userId)
 
     return !!foundUser
@@ -72,11 +74,13 @@ class ReviewService {
         role: 'Previewer',
       })
       .eager('[members(onlyEnabledUsers).[user, alias]]')
+
     const editorsUsers = flatten(
       [bookEditors].map(team =>
         team.members.map(teamMember => teamMember.user),
       ),
     )
+
     const foundUser = editorsUsers.find(user => user.id === userId)
 
     return !!foundUser
@@ -90,11 +94,13 @@ class ReviewService {
         role: 'editor',
       })
       .eager('[members(onlyEnabledUsers).[user, alias]]')
+
     const editorsUsers = flatten(
       [bookEditors].map(team =>
         team.members.map(teamMember => teamMember.user),
       ),
     )
+
     const foundUser = editorsUsers.find(user => user.id === userId)
 
     return !!foundUser
@@ -102,6 +108,7 @@ class ReviewService {
 
   async validate(userId) {
     this.bookComponent = await this.bookComponent
+
     if (
       this.userIsPreviewer(userId) &&
       (this.type === 'requestChanges' || this.type === 'approve')
@@ -122,9 +129,27 @@ class ReviewService {
   async doReview(userId) {
     if (!(await this.validate())) return false
     const previewerUsers = await this.getPreviewers()
+
     if (this.type === 'in-review') {
       Promise.all(
         previewerUsers.map(async user => {
+          if (
+            this.bookComponent.status === 'pre-published' ||
+            this.bookComponent.status === 'approve'
+          ) {
+            return await Review.query()
+              .patch({
+                messageId: this.message.id,
+                decision: null,
+              })
+              .findOne({
+                bookComponentVersionId: this.message.channel
+                  .bookComponentVersionId,
+                userId: user.id,
+              })
+              .debug()
+          }
+
           if (!(await this.userHasReview(user.id))) {
             const reviewCreated = new Review({
               bookComponentVersionId: this.message.channel
@@ -132,6 +157,7 @@ class ReviewService {
               messageId: this.message.id,
               userId: user.id,
             })
+
             return await reviewCreated.save()
           }
         }),
@@ -141,6 +167,7 @@ class ReviewService {
         bookComponentVersionId: this.message.channel.bookComponentVersionId,
         userId,
       }
+
       if (this.type === 'requestChanges') {
         query.decision = null
       }
