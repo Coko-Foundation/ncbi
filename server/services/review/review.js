@@ -147,7 +147,6 @@ class ReviewService {
                   .bookComponentVersionId,
                 userId: user.id,
               })
-              .debug()
           }
 
           if (!(await this.userHasReview(user.id))) {
