@@ -25,6 +25,7 @@ const Line = styled.div`
   height: 1px;
   margin: ${th('gridUnit')} 0 ${th('gridUnit')};
 `
+
 const FileUpload = styled.span`
   border: 1px solid #eee;
   margin: ${th('gridUnit')};
@@ -36,6 +37,7 @@ const Wraper = styled.div`
   margin-left: ${th('gridUnit')};
   padding: ${th('gridUnit')};
 `
+
 const AccordionWraper = styled.div`
   display: block;
   flex-direction: column;
@@ -89,12 +91,18 @@ const Files = ({ values = {} }) => {
         })
       : null
   }
-  let disableUploadButton =
-    values?.publishedDate || values.status === 'converting'
+
+  const isFileConverting =
+    values.status === 'converting' ||
+    (values?.fileVersions && values?.fileVersions[0].status === 'converting')
+
+  let disableUploadButton = values?.publishedDate || isFileConverting
+
   const checkFileName = checkFileNames(
     values?.publishedVersions[0]?.metadata.filename,
     fileVersion?.name,
   )
+
   disableUploadButton = disableUploadButton || checkFileName
 
   return (
@@ -200,4 +208,5 @@ const Files = ({ values = {} }) => {
     </Wraper>
   )
 }
+
 export default Files
