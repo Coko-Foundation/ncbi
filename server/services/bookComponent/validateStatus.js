@@ -37,6 +37,7 @@ class ValidateStatus {
 
   async validate(reviewStatus, userId) {
     const { status } = this.model
+
     const checks = this.pattern[status].find(
       validNext => validNext.status === reviewStatus,
     )
@@ -70,6 +71,7 @@ class ValidateStatus {
         team.members.map(teamMember => teamMember.user),
       ),
     )
+
     const foundUser = editorsUsers.find(user => user.id === userId)
 
     return !!foundUser
@@ -83,11 +85,13 @@ class ValidateStatus {
         role: 'Previewer',
       })
       .eager('[members(onlyEnabledUsers).[user, alias]]')
+
     const editorsUsers = flatten(
       [bookEditors].map(team =>
         team.members.map(teamMember => teamMember.user),
       ),
     )
+
     const foundUser = editorsUsers.find(user => user.id === userId)
 
     return !!foundUser
@@ -101,11 +105,13 @@ class ValidateStatus {
         role: 'author',
       })
       .eager('[members(onlyEnabledUsers).[user, alias]]')
+
     const editorsUsers = flatten(
       [bookEditors].map(team =>
         team.members.map(teamMember => teamMember.user),
       ),
     )
+
     const foundUser = editorsUsers.find(user => user.id === userId)
 
     return !!foundUser

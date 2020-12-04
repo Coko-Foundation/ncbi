@@ -57,7 +57,10 @@ const FILE_VERSION_STATUS = {
     { status: 'pre-published', by: ['userIsEditor'] },
     { status: 'published', by: ['userIsEditor'] },
   ],
-  'pre-published': [{ status: 'published', by: ['userIsEditor'] }],
+  'pre-published': [
+    { status: 'published', by: ['userIsEditor'] },
+    { by: ['userIsEditor'], status: 'in-review' },
+  ],
   published: [],
 }
 
