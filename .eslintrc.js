@@ -18,6 +18,8 @@ eslint.rules['padding-line-between-statements'] = [
   { blankLine: 'always', prev: 'block-like', next: '*' },
   { blankLine: 'always', prev: '*', next: 'multiline-const' },
   { blankLine: 'always', prev: 'multiline-const', next: '*' },
+  { blankLine: 'always', prev: '*', next: 'multiline-expression' },
+  { blankLine: 'always', prev: 'multiline-expression', next: '*' },
 ]
 
 module.exports = eslint
