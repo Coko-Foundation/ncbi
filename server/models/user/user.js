@@ -23,6 +23,9 @@ class NcbiUser extends User {
         verificationAwardNumber: {
           type: 'string',
         },
+        ncbiAccountId: {
+          type: 'string',
+        },
       },
       type: 'object',
     }

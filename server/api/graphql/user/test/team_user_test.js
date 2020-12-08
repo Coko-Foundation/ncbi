@@ -94,8 +94,8 @@ describe.skip('Users queries for Teams GraphQL', () => {
     })
 
     const { body } = await graphqlQuery(
-      `mutation($input: NcbiUserCreateInput) {
-            createNcbiUser(input: $input) {
+      `mutation($input: CokoUserCreateInput) {
+            createCokoUser(input: $input) {
                   id
                   username
                   email
@@ -182,16 +182,16 @@ describe.skip('Users queries for Teams GraphQL', () => {
     const userTeam1 = teams1.find(team => team.role === 'user')
     expect(userTeam.members[0]).toMatchObject({
       status: 'unverified',
-      userId: body.data.createNcbiUser.id,
+      userId: body.data.createCokoUser.id,
     })
     expect(userTeam1.members[0]).toMatchObject({
       status: 'unverified',
-      userId: body.data.createNcbiUser.id,
+      userId: body.data.createCokoUser.id,
     })
 
     expect(body).toMatchObject({
       data: {
-        createNcbiUser: omit(fixtures.otherUser, ['password']),
+        createCokoUser: omit(fixtures.otherUser, ['password']),
       },
     })
   })
@@ -199,7 +199,7 @@ describe.skip('Users queries for Teams GraphQL', () => {
   it('can verify a user of an organisation', async () => {
     const { body, organisation, organisation1 } = await createUser()
     const verified = await verifyRejectUser(
-      [body.data.createNcbiUser.id],
+      [body.data.createCokoUser.id],
       organisation.id,
       'verifyUsers',
     )
@@ -212,11 +212,11 @@ describe.skip('Users queries for Teams GraphQL', () => {
 
     expect(userTeam.members[0]).toMatchObject({
       status: 'enabled',
-      userId: body.data.createNcbiUser.id,
+      userId: body.data.createCokoUser.id,
     })
     expect(userTeam1.members[0]).toMatchObject({
       status: 'unverified',
-      userId: body.data.createNcbiUser.id,
+      userId: body.data.createCokoUser.id,
     })
 
     expect(verified).toMatchObject({
@@ -229,7 +229,7 @@ describe.skip('Users queries for Teams GraphQL', () => {
   it('can reject a user of an organisation', async () => {
     const { body, organisation, organisation1 } = await createUser()
     const verified = await verifyRejectUser(
-      [body.data.createNcbiUser.id],
+      [body.data.createCokoUser.id],
       organisation.id,
       'rejectUsers',
     )
@@ -243,7 +243,7 @@ describe.skip('Users queries for Teams GraphQL', () => {
     expect(userTeam.members).toHaveLength(0)
     expect(userTeam1.members[0]).toMatchObject({
       status: 'unverified',
-      userId: body.data.createNcbiUser.id,
+      userId: body.data.createCokoUser.id,
     })
 
     expect(verified).toMatchObject({
@@ -256,13 +256,13 @@ describe.skip('Users queries for Teams GraphQL', () => {
   it('can reject a user and remove it from team_members only', async () => {
     const { body, organisation, organisation1 } = await createUser()
     const verified = await verifyRejectUser(
-      [body.data.createNcbiUser.id],
+      [body.data.createCokoUser.id],
       organisation.id,
       'rejectUsers',
     )
 
     const verified1 = await verifyRejectUser(
-      [body.data.createNcbiUser.id],
+      [body.data.createCokoUser.id],
       organisation1.id,
       'rejectUsers',
     )
@@ -284,7 +284,7 @@ describe.skip('Users queries for Teams GraphQL', () => {
 
     expect(verified).toMatchObject({
       data: {
-        rejectUsers: [{ id: body.data.createNcbiUser.id }],
+        rejectUsers: [{ id: body.data.createCokoUser.id }],
       },
     })
   })
@@ -292,12 +292,12 @@ describe.skip('Users queries for Teams GraphQL', () => {
   it('can change status of an user for specific organisation', async () => {
     const { body, organisation, organisation1 } = await createUser()
     await verifyRejectUser(
-      [body.data.createNcbiUser.id],
+      [body.data.createCokoUser.id],
       organisation.id,
       'verifyUsers',
     )
 
-    await changeStatus(body.data.createNcbiUser.id, organisation.id, false)
+    await changeStatus(body.data.createCokoUser.id, organisation.id, false)
 
     let teams = getOrganizationTeams(organisation.id)
     let userTeam = teams.find(team => team.role === 'user')
@@ -307,14 +307,14 @@ describe.skip('Users queries for Teams GraphQL', () => {
 
     expect(userTeam.members[0]).toMatchObject({
       status: 'disabled',
-      userId: body.data.createNcbiUser.id,
+      userId: body.data.createCokoUser.id,
     })
     expect(userTeam1.members[0]).toMatchObject({
       status: 'unverified',
-      userId: body.data.createNcbiUser.id,
+      userId: body.data.createCokoUser.id,
     })
 
-    await changeStatus(body.data.createNcbiUser.id, organisation.id, true)
+    await changeStatus(body.data.createCokoUser.id, organisation.id, true)
 
     teams = getOrganizationTeams(organisation.id)
     userTeam = teams.find(team => team.role === 'user')
@@ -324,18 +324,18 @@ describe.skip('Users queries for Teams GraphQL', () => {
 
     expect(userTeam.members[0]).toMatchObject({
       status: 'enabled',
-      userId: body.data.createNcbiUser.id,
+      userId: body.data.createCokoUser.id,
     })
     expect(userTeam1.members[0]).toMatchObject({
       status: 'unverified',
-      userId: body.data.createNcbiUser.id,
+      userId: body.data.createCokoUser.id,
     })
   })
 
   it('can not change status of an unverified user', async () => {
     const { body, organisation, organisation1 } = await createUser()
 
-    await changeStatus(body.data.createNcbiUser.id, organisation.id, false)
+    await changeStatus(body.data.createCokoUser.id, organisation.id, false)
 
     const teams = getOrganizationTeams(organisation.id)
     const userTeam = teams.find(team => team.role === 'user')
@@ -345,18 +345,18 @@ describe.skip('Users queries for Teams GraphQL', () => {
 
     expect(userTeam.members[0]).toMatchObject({
       status: 'unverified',
-      userId: body.data.createNcbiUser.id,
+      userId: body.data.createCokoUser.id,
     })
     expect(userTeam1.members[0]).toMatchObject({
       status: 'unverified',
-      userId: body.data.createNcbiUser.id,
+      userId: body.data.createCokoUser.id,
     })
   })
 
   it('can assign users to a team of specific organisation', async () => {
     const { body, organisation, organisation1 } = await createUser()
     await verifyRejectUser(
-      [body.data.createNcbiUser.id],
+      [body.data.createCokoUser.id],
       organisation.id,
       'verifyUsers',
     )
@@ -368,7 +368,7 @@ describe.skip('Users queries for Teams GraphQL', () => {
                         }
                       }`,
       {
-        id: [body.data.createNcbiUser.id],
+        id: [body.data.createCokoUser.id],
         organisationId: organisation.id,
         role: 'adminOrganisation',
       },
@@ -390,12 +390,12 @@ describe.skip('Users queries for Teams GraphQL', () => {
 
     expect(adminOrganisation.members[0]).toMatchObject({
       status: 'enabled',
-      userId: body.data.createNcbiUser.id,
+      userId: body.data.createCokoUser.id,
     })
     expect(adminOrganisation1.members).toHaveLength(0)
     expect(unverified.members[0]).toMatchObject({
       status: 'unverified',
-      userId: body.data.createNcbiUser.id,
+      userId: body.data.createCokoUser.id,
     })
   })
 })

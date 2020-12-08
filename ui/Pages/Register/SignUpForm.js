@@ -182,7 +182,7 @@ const SignupForm = ({
       </form>
       <FormNotes>
         <RegisterNcbi>
-          <Link to="/#">Register with myNCBI</Link>
+          <Link to="/loginNcbi">Register with myNCBI</Link>
         </RegisterNcbi>
         <Login>
           Already have an account ? <Link to="/login">Log in</Link>

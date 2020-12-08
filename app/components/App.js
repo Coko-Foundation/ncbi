@@ -3,7 +3,7 @@
 /* eslint-disable react/prop-types */
 import React, { useContext, useState } from 'react'
 import { get } from 'lodash'
-import { useApolloClient } from '@apollo/client'
+import { useApolloClient, useMutation } from '@apollo/client'
 import ReactNotification from 'react-notifications-component'
 import 'react-notifications-component/dist/theme.css'
 import { useRouteMatch } from 'react-router-dom'
@@ -13,6 +13,8 @@ import { MenuProvider } from '../menuContext'
 import { AppBar, ActionButton } from '../../ui/components'
 import CurrentUserContext, { CurrentUserProvider } from '../userContext'
 import { ConstantsProvider } from '../constantsContext'
+import { NCBI_URLS } from '../graphql'
+import { getNcbiCookie, isLoggedinToMyNcbi } from '../../ui/common/cookie'
 
 const localStorage = window.localStorage || undefined
 
@@ -41,6 +43,7 @@ const App = ({ children }) => {
 const Navigation = ({ menu }) => {
   const client = useApolloClient()
   const { currentUser } = useContext(CurrentUserContext)
+  const [getLogoutUrls] = useMutation(NCBI_URLS)
 
   const location = useRouteMatch({
     path: '/admin/organization',
@@ -48,10 +51,23 @@ const Navigation = ({ menu }) => {
     strict: true,
   })
 
-  const logoutUser = () => {
+  const logoutUser = async () => {
     localStorage.removeItem('token')
     client.cache.reset()
-    window.location.reload()
+
+    if (isLoggedinToMyNcbi()) {
+      const cookie = getNcbiCookie()
+
+      const {
+        data: {
+          getNcbiUrls: { signOutURL },
+        },
+      } = await getLogoutUrls({ variables: { cookie } })
+
+      window.location.href = `${signOutURL}?back_url=${window.location.href}`
+    } else {
+      window.location.reload()
+    }
   }
 
   const global = []

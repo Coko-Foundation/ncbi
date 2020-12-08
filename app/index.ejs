@@ -1,13 +1,22 @@
 <!DOCTYPE html>
 <html>
-
-<head>
+  <head>
   <meta charset="utf-8">
   <title><%= htmlWebpackPlugin.options.title %></title>
 </head>
 
 <body>
   <div id="root"></div>
+  <div id="browser-support" style="display:none;position: absolute;background: lightblue; padding: 15px;top: 30%;left: 50%;font-size: xx-large;transform: translateX(-50%) translateY(-50%);">
+    Internet Explorer and Legacy Edge are not supported. Please use chrome, firefox, safari or chromium edge.
+  </div>
 </body>
 
+<script> 
+  document.onload = new function(){
+    if (window.document.documentMode || navigator.userAgent.indexOf("Edge") > -1) {
+      document.getElementById('browser-support').style.display="block";
+    }
+  }
+</script>
 </html>
