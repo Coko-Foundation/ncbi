@@ -1,5 +1,9 @@
 /* eslint-disable no-return-await */
 /* eslint-disable no-param-reassign */
+const fetch = require('node-fetch')
+const authentication = require('pubsweet-server/src/authentication')
+const { parseString } = require('xml2js')
+
 const forEach = require('lodash/forEach')
 
 const { Team, TeamMember } = require('@pubsweet/models')
@@ -23,7 +27,7 @@ const clientAuth = (parent, __, ctx) => {
 
 const validateUser = async (
   allUsers,
-  { username, givenName, surname, email },
+  { username, givenName, surname, email, ncbiAccountId },
 ) => {
   const errors = []
   forEach(allUsers, user => {
@@ -35,6 +39,9 @@ const validateUser = async (
     }
     if (user.email === email) {
       errors.push('email')
+    }
+    if (user.ncbiAccountId === ncbiAccountId) {
+      errors.push('ncbi account')
     }
   })
 
@@ -49,6 +56,22 @@ const checkUser = async (_, { search, exclude }, ctx, info) =>
     .where({ username: search })
     .limit(1)
     .first()
+
+const loginNcbiUser = async (_, { cookie }, ctx, info) => {
+  const ncbiUser = await getNcbiUserDetails(cookie)
+
+  const user = await ctx.connectors.User.model
+    .query()
+    .where({ ncbiAccountId: ncbiUser.ncbiAccountId })
+    .limit(1)
+    .first()
+
+  if (user === undefined) {
+    return { token: null }
+  }
+
+  return { token: authentication.token.create(user) }
+}
 
 // NO AUTH
 const updatePassword = async (_, { input }, ctx) => {
@@ -117,7 +140,7 @@ const updateNcbiUser = async (_, { id, input }, ctx) => {
   return userUpdated
 }
 
-const createNcbiUser = async (_, { input }, ctx) => {
+const createCokoUser = async (_, { input }, ctx) => {
   // userdata = givenName, surname, username, password, email
   const { organisations, ...userData } = input
   const User = ctx.connectors.User.model
@@ -157,6 +180,86 @@ const createNcbiUser = async (_, { input }, ctx) => {
         })
       }),
     )
+
+    return user
+  }
+
+  return useTransaction(query)
+}
+
+const getNcbiUserDetails = async cookie => {
+  const { eMyNCBIResult } = await fetch(
+    `${process.env.MY_NCBI}&WebCubbyUser=${cookie}`,
+  )
+    .then(res => res.text())
+    .then(
+      xml =>
+        new Promise((resolve, reject) =>
+          parseString(xml, (error, result) => {
+            if (error) reject(error)
+            resolve(result)
+          }),
+        ),
+    )
+
+  const {
+    UserId,
+    UserName,
+    Email,
+    SignInURL,
+    SignOutURL,
+    RegisterURL,
+    HomePageURL,
+  } = eMyNCBIResult
+
+  if (
+    !UserId ||
+    !UserName ||
+    !Email ||
+    !SignInURL ||
+    !SignOutURL ||
+    !RegisterURL ||
+    !HomePageURL
+  ) {
+    throw new Error('client is not logged in to myNcbi')
+  }
+
+  return {
+    ncbiAccountId: UserId[0],
+    username: UserName[0],
+    email: Email[0],
+    signInURL: SignInURL[0],
+    signOutURL: SignOutURL[0],
+    registerURL: RegisterURL[0],
+    homePageURL: HomePageURL[0],
+  }
+}
+
+const getNcbiUrls = async (_, { cookie }, ctx) => {
+  const {
+    signInURL,
+    signOutURL,
+    registerURL,
+    homePageURL,
+  } = await getNcbiUserDetails(cookie)
+
+  return { signInURL, signOutURL, registerURL, homePageURL }
+}
+
+const createMyNcbiUser = async (_, { input }, ctx) => {
+  const { cookie, ...userData } = input
+  const User = ctx.connectors.User.model
+
+  const { username, email, ncbiAccountId } = await getNcbiUserDetails(cookie)
+
+  const insertValues = { username, email, ncbiAccountId, ...userData }
+
+  const allUsers = await User.all()
+
+  await validateUser(allUsers, insertValues)
+
+  const query = async trx => {
+    const user = await User.query(trx).insert(insertValues)
 
     return user
   }
@@ -274,11 +377,14 @@ module.exports = {
     assignUsersToTeam,
     changeStatusUser,
     checkAllOrganizationUsers,
-    createNcbiUser,
+    createCokoUser,
+    createMyNcbiUser,
     rejectUsers,
     updateNcbiUser,
     updatePassword,
     verifyUsers,
+    loginNcbiUser,
+    getNcbiUrls,
   },
   Query: {
     checkUser,

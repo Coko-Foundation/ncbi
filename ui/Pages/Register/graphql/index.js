@@ -1,8 +1,8 @@
 import { gql } from '@apollo/client'
 
 const REGISTER_REQUEST_USER = gql`
-  mutation($input: NcbiUserCreateInput) {
-    createNcbiUser(input: $input) {
+  mutation($input: CokoUserCreateInput) {
+    createCokoUser(input: $input) {
       id
       username
       email

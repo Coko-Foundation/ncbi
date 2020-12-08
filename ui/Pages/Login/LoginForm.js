@@ -6,7 +6,7 @@ import { th } from '@pubsweet/ui-toolkit'
 import { ErrorText, Link, Button } from '@pubsweet/ui'
 import { Field } from 'formik'
 
-import { FormWrapper } from '../../components/FormElements/'
+import { FormWrapper } from '../../components/FormElements'
 
 import { TextFieldComponent, CheckBoxComponent } from '../../components'
 

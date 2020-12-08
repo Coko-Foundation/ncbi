@@ -4,6 +4,7 @@ extend type User {
   status: String
   auth: Auth!
   verificationAwardNumber: String
+  ncbiAccountId: String
 }
 
 type Auth {
@@ -13,6 +14,12 @@ type Auth {
 }
 
 input NcbiUserCreateInput {
+  cookie: String!
+  surname: String!
+  givenName: String!
+}
+
+input CokoUserCreateInput {
   username: String!
   email: String!
   password: String!
@@ -56,8 +63,21 @@ input CheckAllOrganizationUser {
   role: String
 }
 
+type BcmsToken {
+  token: String
+}
+
+type MyNcbiUrls{
+  signInURL:String!
+  signOutURL:String!
+  registerURL:String!
+  homePageURL:String!
+}
+
 extend type Mutation {
-  createNcbiUser(input: NcbiUserCreateInput): User!
+  createMyNcbiUser(input: NcbiUserCreateInput): User!
+  createCokoUser(input: CokoUserCreateInput): User!
+  loginNcbiUser(cookie: String!): BcmsToken!
   updateNcbiUser(id: ID, input: NcbiUserUpdateInput): User!
   updatePassword(input: UpdatePasswordInput): ID!
   verifyUsers(id: [ID!]!, organisationId: ID!): [User]
@@ -68,6 +88,7 @@ extend type Mutation {
     input: CheckAllOrganizationUser
     action: Actions!
   ): String!
+  getNcbiUrls(cookie: String!): MyNcbiUrls
 }
 
 extend type Query {

@@ -152,8 +152,8 @@ const GET_ORGANISATION_USERS = gql`
 `
 
 const CREATE_USER = gql`
-  mutation($input: NcbiUserCreateInput) {
-    createNcbiUser(input: $input) {
+  mutation($input: CokoUserCreateInput) {
+    createCokoUser(input: $input) {
       id
       username
       email

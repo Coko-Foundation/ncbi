@@ -7,5 +7,6 @@ export { default as BookComponentPage } from './Bookmanager/BookComponentPage'
 
 export { default as DashboardPage } from './Dashboard/DashboardPage'
 export { default as UsersPage } from './Admin/Users/AllUsersTab'
-export { Login } from './Login'
+export { Login, LoginNcbi } from './Login'
 export { Signup } from './Register'
+export { SignUpNcbi } from './RegisterMyNcbi/'

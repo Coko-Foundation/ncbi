@@ -6,7 +6,9 @@ import {
   EditOrganisations,
   AdminTabs,
   Signup,
+  SignUpNcbi,
   Login,
+  LoginNcbi,
   UsersPage,
   DashboardPage,
   BookManagerPage,
@@ -18,6 +20,9 @@ const routes = (
     <Switch>
       <Route component={Signup} exact path="/signup" />
       <Route component={Login} path="/login" />
+
+      <Route component={SignUpNcbi} exact path="/signUpNcbi" />
+      <Route component={LoginNcbi} path="/loginNcbi" />
 
       <PrivateRoute
         component={props => <DashboardPage {...props} />}

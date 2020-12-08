@@ -68,8 +68,8 @@ describe.skip('Users queries for NCBI', () => {
     })
 
     const { body } = await graphqlQuery(
-      `mutation($input: NcbiUserCreateInput) {
-            createNcbiUser(input: $input) {
+      `mutation($input: CokoUserCreateInput) {
+            createCokoUser(input: $input) {
                   id
                   username
                   email
@@ -152,12 +152,12 @@ describe.skip('Users queries for NCBI', () => {
     const { body, organisation } = await createUser()
 
     await verifyRejectUser(
-      [body.data.createNcbiUser.id],
+      [body.data.createCokoUser.id],
       organisation.id,
       'verifyUsers',
     )
 
-    await updateUser(body.data.createNcbiUser.id, {
+    await updateUser(body.data.createCokoUser.id, {
       email: 'updatedEmail@gmail.com',
       givenName: 'updatedGivenName',
       surname: 'UpdatedSurname',
@@ -171,7 +171,7 @@ describe.skip('Users queries for NCBI', () => {
 
     expect(body).toMatchObject({
       data: {
-        createNcbiUser: omit(fixtures.otherUser, ['password']),
+        createCokoUser: omit(fixtures.otherUser, ['password']),
       },
     })
   })
