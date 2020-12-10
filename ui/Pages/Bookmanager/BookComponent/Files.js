@@ -6,7 +6,7 @@
 import React from 'react'
 import { useMutation } from '@apollo/client'
 import { getOperationName } from '@apollo/client/utilities'
-import { Accordion, Button, ErrorText } from '@pubsweet/ui'
+import { ErrorText } from '@pubsweet/ui'
 import { th, lighten } from '@pubsweet/ui-toolkit'
 import 'react-datepicker/dist/react-datepicker.css'
 import styled from 'styled-components'
@@ -16,7 +16,13 @@ import SupplementaryFiles from './bookComponentFiles/supplementaryFiles'
 import SupportFiles from './bookComponentFiles/supportFiles'
 import ImageFiles from './bookComponentFiles/imageFiles'
 import ReviewFiles from './bookComponentFiles/reviewFiles'
-import { ProgressBar, Notification } from '../../../components'
+import {
+  ProgressBar,
+  Notification,
+  IconButton,
+  Accordion,
+} from '../../../components'
+
 import useUploadFile from '../../../common/useUploadFile'
 import query from '../graphql'
 
@@ -28,6 +34,7 @@ const Line = styled.div`
 
 const FileUpload = styled.span`
   border: 1px solid #eee;
+  display: flex;
   margin: ${th('gridUnit')};
   padding: calc(${th('gridUnit')}*2);
 `
@@ -39,7 +46,7 @@ const Wraper = styled.div`
 `
 
 const AccordionWraper = styled.div`
-  display: block;
+  display: flex;
   flex-direction: column;
 `
 
@@ -107,9 +114,10 @@ const Files = ({ values = {} }) => {
 
   return (
     <Wraper>
-      <Accordion label="Book Component" startExpanded>
-        <AccordionWraper>
+      <Accordion
+        buttons={[
           <span
+            key="upload_btn"
             {...getRootProps({
               className: 'dropzone',
               accept:
@@ -118,16 +126,22 @@ const Files = ({ values = {} }) => {
             })}
           >
             <input {...getInputProps({ multiple: false })} />
-            <Button
+            <IconButton
               background="transparent"
               color="#0B65CB"
               disabled={disableUploadButton}
-              outline
+              icon="plus"
+              primary
               size="small"
             >
               Upload file version
-            </Button>
-          </span>
+            </IconButton>
+          </span>,
+        ]}
+        label="Book Component"
+        startExpanded
+      >
+        <AccordionWraper>
           {fileVersion?.name && (
             <>
               <FileUpload>
@@ -141,20 +155,15 @@ const Files = ({ values = {} }) => {
                   />
                 ) : null}
                 {fileVersion.name}{' '}
-                <Button
-                  background="transparent"
-                  color="#0B65CB"
+                <IconButton
                   disabled={disableUploadButton || loading}
                   onClick={() => saveFileVersion()}
-                  outline
-                  primary
+                  outlined
                   size="small"
                 >
                   {loading ? `Saving...` : 'Save'}
-                </Button>{' '}
-                <Button
-                  background="transparent"
-                  color="#0B65CB"
+                </IconButton>{' '}
+                <IconButton
                   disabled={loading}
                   onClick={() => {
                     dispatch({
@@ -164,12 +173,11 @@ const Files = ({ values = {} }) => {
                       type: 'remove',
                     })
                   }}
-                  outline
-                  primary
+                  outlined
                   size="small"
                 >
                   Remove
-                </Button>
+                </IconButton>
               </FileUpload>
               {checkFileName ? (
                 <ErrorText>

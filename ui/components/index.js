@@ -36,7 +36,7 @@ export { default as BookIcon } from './BookIcon'
 export { default as Filter } from './Filter'
 export { default as Tabs } from './Tabs'
 export { default as Tab } from './Tab'
-export { default as Accordion } from './Accordion'
+export { Accordion } from './common'
 
 export { default as SecondaryMenu } from './SecondaryMenu'
 
