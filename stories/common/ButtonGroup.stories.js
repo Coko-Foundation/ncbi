@@ -1,5 +1,5 @@
 import React from 'react'
-import { ButtonGroup, IconButton } from '../ui/components'
+import { ButtonGroup, IconButton } from '../../ui/components'
 
 export const Base = args => (
   <ButtonGroup {...args}>
@@ -14,5 +14,5 @@ export const Base = args => (
 
 export default {
   component: ButtonGroup,
-  title: 'Button Group',
+  title: 'Common/Button Group',
 }

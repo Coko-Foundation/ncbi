@@ -32,12 +32,12 @@ export { default as AppBar } from './AppBar'
 export { default as NavBar } from './NavBar'
 export { default as IconButton } from './IconButton'
 export { default as ActionButton } from './ActionButton'
-export { default as ButtonGroup } from './ButtonGroup'
 export { default as BookIcon } from './BookIcon'
 export { default as Filter } from './Filter'
 export { default as Tabs } from './Tabs'
 export { default as Tab } from './Tab'
-export { Accordion } from './common'
+
+export { Accordion, ButtonGroup } from './common'
 
 export { default as SecondaryMenu } from './SecondaryMenu'
 

@@ -1,2 +1,2 @@
-/* eslint-disable import/prefer-default-export */
 export { default as Accordion } from './Accordion'
+export { default as ButtonGroup } from './ButtonGroup'
