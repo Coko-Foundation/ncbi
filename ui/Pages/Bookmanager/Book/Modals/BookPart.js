@@ -47,7 +47,8 @@ export default ({ book, values = {} }) => {
           dangerouslySetInnerHTML={{ __html: values.title || '' }}
           data-test-id="addBookPart"
           data-test-modify={values.title}
-          onClick={() => {
+          onClick={e => {
+            e.stopPropagation()
             setIsOpen(true)
           }}
         />
@@ -56,6 +57,7 @@ export default ({ book, values = {} }) => {
           data-test-id="addBookPart"
           icon="plus"
           onClick={e => {
+            e.stopPropagation()
             setIsOpen(true)
           }}
           primary

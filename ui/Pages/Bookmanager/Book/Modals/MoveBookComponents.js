@@ -7,8 +7,7 @@ import { useMutation } from '@apollo/client'
 import { getOperationName } from '@apollo/client/utilities'
 import styled from 'styled-components'
 import _ from 'lodash'
-// import Modal from 'react-modal'
-import { Button, Accordion } from '@pubsweet/ui'
+import { Button } from '@pubsweet/ui'
 import { th } from '@pubsweet/ui-toolkit'
 import Select from 'react-select'
 import {
@@ -17,7 +16,9 @@ import {
   ModalFooter,
   ModalHeader,
   IconButton,
+  Accordion,
 } from '../../../../components'
+
 import query from '../../graphql'
 
 const Root = styled.div`
@@ -77,6 +78,7 @@ export default ({
   }
 
   const optionsList = []
+
   book.divisions.map(section => {
     optionsList.push({
       label: section.label.replace(/([a-z0-9])([A-Z])/g, '$1 $2').toUpperCase(),
@@ -125,9 +127,11 @@ export default ({
     if (type) {
       if (type === 'section') {
         postObject.divisionId = selectedOption
+
         postObject.index =
           book.divisions.find(x => x.id === selectedOption).bookComponents
             .length || 0
+
         postObject.partId = null
         // postObject.id = item.id
         return postObject
@@ -136,6 +140,7 @@ export default ({
       if (type === 'part') {
         postObject.partId = selectedOption
         postObject.divisionId = divisionId
+
         // postObject.id = item.id
         postObject.index =
           book.parts.find(x => x.id === selectedOption).bookComponents.length ||
@@ -218,6 +223,7 @@ export default ({
 
                   _.forEach(grouped, (itm, key) => {
                     const postObject = getPostObject(type, key, itm)
+
                     updateBookComponentOrder({
                       refetchQueries: [getOperationName(query.GET_BOOK_USERS)],
                       variables: postObject,

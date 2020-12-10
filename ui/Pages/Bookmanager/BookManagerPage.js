@@ -1,4 +1,3 @@
-/* eslint-disable react/jsx-props-no-spreading */
 /* eslint-disable no-unused-expressions */
 /* eslint-disable react/jsx-props-no-spreading */
 /* eslint-disable react/jsx-key */
@@ -10,7 +9,7 @@ import React, { useEffect, useState } from 'react'
 import styled from 'styled-components'
 import { useQuery, useMutation, useApolloClient } from '@apollo/client'
 import { getOperationName } from '@apollo/client/utilities'
-import { Accordion, Button } from '@pubsweet/ui'
+import { Button } from '@pubsweet/ui'
 import { th } from '@pubsweet/ui-toolkit'
 import { cloneDeep } from 'lodash'
 import DivisionContainer from './Book/DivisionContainer'
@@ -25,6 +24,7 @@ import {
   BookIcon,
   Notification,
   Checkbox,
+  Accordion,
 } from '../../components'
 import { FilterButton } from '../Filters'
 import useMenu from '../../common/useMenu'
@@ -60,12 +60,6 @@ const RootPage = styled.div`
 const SelectAll = styled.div`
   margin-left: 32px;
   padding: 8px;
-`
-
-const HeaderAccorddion = styled.div`
-  display: flex;
-  left: 100px;
-  position: absolute;
 `
 
 const PART = 'part'
@@ -268,6 +262,7 @@ const BookManagerPage = ({
   useEffect(() => {
     if (selectAll) {
       const body = data.getBook.divisions.find(div => div.label === 'body')
+
       setSelectedRows(
         cloneDeep(
           data?.getBook?.bookComponents.filter(
@@ -306,6 +301,7 @@ const BookManagerPage = ({
             }
           })
         })
+
         return sel
       })
 
@@ -325,6 +321,7 @@ const BookManagerPage = ({
       variables: { bookId },
     })
   })
+
   const bodysection = data?.getBook.divisions.find(x => x.label === 'body')
 
   const bodyTreeList =
@@ -355,24 +352,27 @@ const BookManagerPage = ({
           <Accordion
             key="acc_1"
             label={section.label.replace(/([a-z0-9])([A-Z])/g, '$1 $2')}
+            buttons={
+              section.label === 'body' &&
+              data?.getBook?.settings.group_chapters_in_parts
+                ? [
+                    <BookPart book={data.getBook} />,
+                    <Button
+                      color={th('colorPrimaryDarker')}
+                      onClick={e => {
+                        e.stopPropagation()
+                        setcollapseAll(!collapseAll)
+                      }}
+                      outline
+                      size="small"
+                    >
+                      {collapseAll ? 'Expand all' : 'Collapse all'}
+                    </Button>,
+                  ]
+                : null
+            }
             startExpanded
           >
-            {section.label === 'body' &&
-            data?.getBook?.settings.group_chapters_in_parts ? (
-              <HeaderAccorddion>
-                <BookPart book={data.getBook} />
-                <Button
-                  color={th('colorPrimaryDarker')}
-                  onClick={() => setcollapseAll(!collapseAll)}
-                  outline
-                  size="small"
-                >
-                  {collapseAll ? 'Expand all' : 'Collapse all'}
-                </Button>
-              </HeaderAccorddion>
-            ) : (
-              ''
-            )}
             {section.label === 'body' && (
               <SelectAll>
                 <Checkbox
@@ -522,6 +522,7 @@ const BookManagerPage = ({
                       },
                     },
                   })
+
                   updateBookComponentOrder({
                     refetchQueries: [getOperationName(query.GET_BOOK_USERS)],
                     variables: {
@@ -539,6 +540,7 @@ const BookManagerPage = ({
                         message: 'Cant drop outside divisions',
                       })
                     : null
+
                   !correctPart
                     ? Notification({
                         type: 'warning',
