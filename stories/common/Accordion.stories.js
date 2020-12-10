@@ -1,7 +1,7 @@
 import React from 'react'
 import styled from 'styled-components'
 import { th } from '@pubsweet/ui-toolkit'
-import { IconButton, Accordion } from '../ui/components'
+import { IconButton, Accordion } from '../../ui/components'
 
 const Content = styled.div`
   align-items: center;
@@ -68,5 +68,5 @@ export const AccordionWithButtons = () => {
 
 export default {
   component: Accordion,
-  title: 'Accordion',
+  title: 'Common/Accordion',
 }
