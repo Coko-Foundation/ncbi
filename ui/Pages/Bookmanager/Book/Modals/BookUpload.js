@@ -116,12 +116,14 @@ export default ({ book }) => {
   const { s } = useContext(ConstantsContext)
 
   const conversionBulkFinished = fileList.every(f => f.status === 'uploaded')
+
   useEffect(() => {
     if (conversionBulkFinished) {
       setIsOpen(false)
       fileList.length = 0
     }
   }, [conversionBulkFinished])
+
   return (
     <Root>
       <ActionButton
@@ -173,9 +175,9 @@ export default ({ book }) => {
               . <br />
               Supplementary files must be uploaded directly to the associated
               chapter. <br />
-              The document filename is limited to 19 characters. Filenames:{' '}
-              <br />
+              Document filenames: <br />
               <ul>
+                <li>are limited to 19 characters in length</li>
                 <li>
                   should only contain letters, numbers, hyphens, dashes,
                   periods, and underscores
@@ -200,6 +202,7 @@ export default ({ book }) => {
                   {...getInputProps({
                     onClick: () => {
                       setUpload(false)
+
                       dispatch({
                         type: 'removeConverted',
                       })
@@ -276,6 +279,7 @@ export default ({ book }) => {
             disabled={!isValid || isUploadEnabled}
             onClick={async () => {
               setUpload(true)
+
               dispatch({
                 payload: {
                   update: {
@@ -304,6 +308,7 @@ export default ({ book }) => {
                   )
 
                   data.getBook.divisions = uploadConvertFiles.divisions
+
                   store.writeQuery({
                     data,
                     query: query.GET_BOOK_USERS,
