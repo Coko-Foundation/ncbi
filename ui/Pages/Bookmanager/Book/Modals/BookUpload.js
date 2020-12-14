@@ -11,7 +11,13 @@ import { useMutation } from '@apollo/client'
 import isEmpty from 'lodash/isEmpty'
 import cloneDeep from 'lodash/cloneDeep'
 import styled from 'styled-components'
-import { ErrorText, Button, Icon, Link } from '@pubsweet/ui'
+import {
+  ErrorText,
+  Button,
+  Icon,
+  Link,
+  Action as ActionButton,
+} from '@pubsweet/ui'
 import { th } from '@pubsweet/ui-toolkit'
 import ConstantsContext from '../../../../../app/constantsContext'
 import useUploadFile from '../../../../common/useUploadFile'
@@ -21,7 +27,6 @@ import {
   ModalFooter,
   ModalHeader,
   ProgressBar,
-  ActionButton,
 } from '../../../../components'
 import query from '../../graphql'
 

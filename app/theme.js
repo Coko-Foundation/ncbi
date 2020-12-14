@@ -4,7 +4,7 @@ import { css } from 'styled-components'
 import { merge } from 'lodash'
 
 import cokoTheme from '@pubsweet/coko-theme'
-import { th } from '@pubsweet/ui-toolkit'
+import { th, grid } from '@pubsweet/ui-toolkit'
 import 'fontsource-source-sans-pro'
 
 const activeTab = css`
@@ -131,6 +131,26 @@ const IconButton = css`
   ${cokoTheme.cssOverrides.ui.IconButton}
 `
 
+const Action = css`
+  border: ${th('borderWidth')} ${th('borderStyle')} ${th('colorBackground')};
+  border-radius: ${th('borderRadius')};
+  color: ${th('colorTextReverse')};
+  font-weight: normal;
+  line-height: ${grid(3)};
+  padding: 3px;
+  text-align: center;
+  text-decoration: none;
+  width: 100%;
+  /* stylelint-disable no-descending-specificity */
+  :hover,
+  :focus,
+  :active {
+    border: ${th('borderWidth')} ${th('borderStyle')} ${th('colorBackground')};
+    color: ${th('colorBackground')};
+    text-decoration: none;
+  }
+`
+
 const Accordion = css`
   > div > span {
     color: ${th('colorPrimaryDarker')};
@@ -181,6 +201,7 @@ const edits = {
     ui: {
       Accordion,
       IconButton,
+      Action,
       Button,
       Tabs,
       Tab,

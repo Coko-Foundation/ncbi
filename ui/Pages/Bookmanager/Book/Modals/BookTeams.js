@@ -1,13 +1,11 @@
 /* eslint-disable no-param-reassign */
-/* eslint-disable no-debugger */
-/* eslint-disable prettier/prettier */
 /* eslint-disable react/prop-types */
 import React, { useState, useRef } from 'react'
 import { groupBy, map } from 'lodash'
 import { useMutation } from '@apollo/client'
 import { getOperationName } from '@apollo/client/utilities'
 import styled from 'styled-components'
-import { Button, IconButton } from '@pubsweet/ui'
+import { Button, IconButton, Action as ActionButton } from '@pubsweet/ui'
 import { th, darken } from '@pubsweet/ui-toolkit'
 import {
   Modal,
@@ -15,7 +13,6 @@ import {
   ModalFooter,
   ModalHeader,
   TableWithToolbar,
-  ActionButton,
 } from '../../../../components'
 import { FormBookTeam } from '../Form'
 
@@ -25,6 +22,7 @@ const BookTitle = styled.span`
   color: ${darken('colorPrimary', 0.5)};
   font-family: ${th('fontInterface')};
 `
+
 const Root = styled.div`
   font-family: ${th('fontInterface')};
   width: 100%;
@@ -44,6 +42,7 @@ export default ({ book }) => {
         userId: member.user.id,
         username: member.user.username,
       }))
+
       verifiedUsers = verifiedUsers.concat(flatMembers)
     }
   })
@@ -79,6 +78,7 @@ export default ({ book }) => {
                   data-test-id="save-book-team"
                   onClick={async () => {
                     const formData = await modalRef.current.triggerSave()
+
                     if (formData) {
                       book.teams.forEach(team => {
                         if (
@@ -103,6 +103,7 @@ export default ({ book }) => {
                                 user: { id: group.userId },
                               }
                             }
+
                             return null
                           })
 

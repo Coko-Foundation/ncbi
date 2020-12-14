@@ -1,18 +1,15 @@
-/* eslint-disable no-debugger */
-/* eslint-disable prettier/prettier */
 /* eslint-disable react/prop-types */
 import React, { useState, useRef } from 'react'
 import { useMutation } from '@apollo/client'
 import { getOperationName } from '@apollo/client/utilities'
 import styled from 'styled-components'
-import { Button } from '@pubsweet/ui'
+import { Button, Action as ActionButton } from '@pubsweet/ui'
 import { th, darken } from '@pubsweet/ui-toolkit'
 import {
   Modal,
   ModalBody,
   ModalFooter,
   ModalHeader,
-  ActionButton,
 } from '../../../../components'
 import { FormBookSettings } from '../Form'
 
@@ -22,6 +19,7 @@ const BookTitle = styled.span`
   color: ${darken('colorPrimary', 0.5)};
   font-family: ${th('fontInterface')};
 `
+
 const Root = styled.div`
   font-family: ${th('fontInterface')};
   width: 100%;
@@ -52,9 +50,10 @@ export default ({ refetchData, book }) => {
         </ModalBody>
         <ModalFooter>
           <Button
-            data-test-id="save-book-metadata"
+            data-test-id="save-book-settings"
             onClick={async () => {
               const formData = await modalRef.current.triggerSave()
+
               if (formData) {
                 delete formData.workflow
                 updateBookMetadata({
