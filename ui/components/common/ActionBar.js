@@ -6,9 +6,7 @@ import { th, grid } from '@pubsweet/ui-toolkit'
 const Wrapper = styled.div`
   background: ${th('colorBackground')};
   border-top: 2px solid ${th('colorPrimary')};
-  bottom: 0;
   display: flex;
-  flex-direction: row;
   padding-top: ${grid(1)};
 `
 
@@ -45,7 +43,7 @@ const ActionBar = ({ leftComponent, middleComponent, rightComponent }) => {
 }
 
 ActionBar.propTypes = {
-  /** The component to be shown left (React component, array of components, etc.) */
+  /** The component to be shown left */
   leftComponent: PropTypes.node,
   /** The component to be shown in the middle */
   middleComponent: PropTypes.node,

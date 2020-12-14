@@ -5,7 +5,7 @@ import { get } from 'lodash'
 
 import useCustomQuery from '../common/useCustomQuery'
 
-import ActionBar from './ActionBar'
+import ActionBar from '.'
 import Pagination from './Datatable/Pagination'
 
 export default ({

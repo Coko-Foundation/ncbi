@@ -1,29 +1,18 @@
 import React from 'react'
-import styled from 'styled-components'
 import { Button, IconButton } from '@pubsweet/ui'
 
-import { ActionBar } from '../ui/components'
+import { ActionBar, ButtonGroup } from '../../ui/components'
 
-const rightComponent = [
-  <Button key="edit" primary>
-    Edit
-  </Button>,
-  <Button key="delete" primary>
-    Delete
-  </Button>,
-]
-
-const Left = styled.div`
-  display: flex;
-`
-
-const Middle = styled.div`
-  display: flex;
-`
-
-const Right = styled.div`
-  display: flex;
-`
+const rightComponent = (
+  <ButtonGroup>
+    <Button key="edit" primary>
+      Edit
+    </Button>
+    <Button key="delete" primary>
+      Delete
+    </Button>
+  </ButtonGroup>
+)
 
 export const ActionBarEmpty = () => <ActionBar />
 export const ActionBarSingleButton = () => (
@@ -32,7 +21,7 @@ export const ActionBarSingleButton = () => (
 export const ActionBarMultiButton = () => (
   <ActionBar
     leftComponent={
-      <Left>
+      <ButtonGroup>
         <IconButton icon="book" key="book" primary />
         <Button key="add" primary>
           Add{' '}
@@ -40,7 +29,7 @@ export const ActionBarMultiButton = () => (
         <Button key="edit" primary>
           Edit
         </Button>
-      </Left>
+      </ButtonGroup>
     }
   />
 )
@@ -51,7 +40,7 @@ export const ActionBarMultiButtonRight = () => (
 export const ActionBarMultiButtonBothSides = () => (
   <ActionBar
     leftComponent={
-      <Left>
+      <ButtonGroup>
         <IconButton icon="book" key="book" primary />
         <Button key="add" primary>
           Add{' '}
@@ -59,19 +48,10 @@ export const ActionBarMultiButtonBothSides = () => (
         <Button key="edit" primary>
           Edit
         </Button>
-      </Left>
+      </ButtonGroup>
     }
-    middleComponent={
-      <Middle>
-        <IconButton icon="book" key="book" primary />
-      </Middle>
-    }
-    rightComponent={
-      <Right>
-        <IconButton icon="book" key="book" primary />
-      </Right>
-    }
+    middleComponent={<IconButton icon="book" key="book" primary />}
+    rightComponent={<IconButton icon="book" key="book" primary />}
   />
 )
-
-export default { component: ActionBar, title: 'ActionBar' }
+export default { component: ActionBar, title: 'Common/ActionBar' }

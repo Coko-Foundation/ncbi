@@ -12,7 +12,6 @@ export { default as Toggle } from './Toggle'
 export { default as Pagination } from './Datatable/Pagination'
 export { default as Datatable } from './Datatable/Table'
 
-export { default as ActionBar } from './ActionBar'
 export { default as Document } from './Document'
 export { default as Status } from './Status'
 
@@ -35,7 +34,7 @@ export { default as Filter } from './Filter'
 export { default as Tabs } from './Tabs'
 export { default as Tab } from './Tab'
 
-export { Accordion, ButtonGroup, SvgIcon } from './common'
+export { Accordion, ButtonGroup, ActionBar, SvgIcon } from './common'
 
 export { default as SecondaryMenu } from './SecondaryMenu'
 

@@ -24,7 +24,7 @@ const Button = styled(UiButton)`
 `
 
 const Ul = styled.ul`
-  background: ${th('colorWhite')};
+  background: ${th('colorBackground')};
   display: flex;
   list-style: none;
   margin: 0;
