@@ -1,7 +1,7 @@
 import React from 'react'
 import styled from 'styled-components'
 import { th } from '@pubsweet/ui-toolkit'
-import { IconButton, Accordion } from '../../ui/components'
+import { IconButton, Accordion, ButtonGroup } from '../../ui/components'
 
 const Content = styled.div`
   align-items: center;
@@ -23,41 +23,45 @@ Base.args = {
   startExpanded: true,
 }
 
-const Buttons = [
-  <IconButton
-    icon="plus"
-    key="1"
-    onClick={e => {
-      e.stopPropagation()
-    }}
-    primary
-  >
-    Upload Files
-  </IconButton>,
-  <IconButton
-    icon="plus"
-    key="2"
-    onClick={e => {
-      e.stopPropagation()
-    }}
-    outlined
-  >
-    Another button
-  </IconButton>,
-  <IconButton
-    danger
-    icon="trash"
-    key="3"
-    onClick={e => {
-      e.stopPropagation()
-    }}
-  />,
-]
+const RightComponent = (
+  <ButtonGroup>
+    <IconButton
+      icon="plus"
+      key="1"
+      onClick={e => {
+        e.stopPropagation()
+      }}
+      primary
+    >
+      Upload Files
+    </IconButton>
+
+    <IconButton
+      icon="plus"
+      key="2"
+      onClick={e => {
+        e.stopPropagation()
+      }}
+      outlined
+    >
+      Another button
+    </IconButton>
+
+    <IconButton
+      danger
+      icon="trash"
+      key="3"
+      onClick={e => {
+        e.stopPropagation()
+      }}
+    />
+  </ButtonGroup>
+)
 
 export const AccordionWithButtons = () => {
   return (
     <Accordion
-      buttons={Buttons}
+      headerRightComponent={RightComponent}
       label="Supplementary with component"
       startExpanded
     >

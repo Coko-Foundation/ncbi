@@ -21,16 +21,18 @@ const HeaderIcon = styled(Icon)`
 `
 
 const Label = styled.span`
+  margin-right: ${grid(1)};
   text-transform: capitalize;
 `
 
-const ButtonsContainer = styled.div`
-  display: flex;
-  margin-left: ${grid(1)};
-`
-
 /* eslint-disable react/prop-types */
-const AccordionHeader = ({ label, buttons, expanded, icon, toggle }) => (
+const AccordionHeader = ({
+  label,
+  headerRightComponent,
+  expanded,
+  icon,
+  toggle,
+}) => (
   <Header onClick={toggle}>
     <HeaderIcon color="#205493" isExpanded={expanded}>
       {icon}
@@ -38,20 +40,22 @@ const AccordionHeader = ({ label, buttons, expanded, icon, toggle }) => (
 
     <Label>{label}</Label>
 
-    {buttons && (
-      <ButtonsContainer>
-        {buttons.map((button, index) => button)}
-      </ButtonsContainer>
-    )}
+    {headerRightComponent}
   </Header>
 )
 /* eslint-enable react/prop-types */
 
-const Accordion = ({ label, buttons, startExpanded, children, icon }) => {
+const Accordion = ({
+  label,
+  headerRightComponent,
+  startExpanded,
+  children,
+  icon,
+}) => {
   return (
     <AccordionUI
-      buttons={buttons}
       header={AccordionHeader}
+      headerRightComponent={headerRightComponent}
       icon={icon}
       label={label}
       startExpanded={startExpanded}
@@ -62,8 +66,8 @@ const Accordion = ({ label, buttons, startExpanded, children, icon }) => {
 }
 
 Accordion.propTypes = {
-  /** Buttons listed to the right of label */
-  buttons: PropTypes.arrayOf(PropTypes.node),
+  /** Component to the right of label */
+  headerRightComponent: PropTypes.node,
   /** Icon name (An icon name, from the Feather icon set.) */
   icon: PropTypes.string,
   /** Accordion title */
@@ -73,7 +77,7 @@ Accordion.propTypes = {
 }
 
 Accordion.defaultProps = {
-  buttons: null,
+  headerRightComponent: null,
   icon: 'chevron-down',
   startExpanded: false,
 }
