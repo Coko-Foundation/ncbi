@@ -1,11 +1,9 @@
 /* eslint-disable camelcase */
-/* eslint-disable no-debugger */
-/* eslint-disable prettier/prettier */
 /* eslint-disable react/prop-types */
 import React, { useState, useRef } from 'react'
 import { useMutation } from '@apollo/client'
 import styled from 'styled-components'
-import { Button } from '@pubsweet/ui'
+import { Button, Action as ActionButton } from '@pubsweet/ui'
 import { th, darken } from '@pubsweet/ui-toolkit'
 import { omit } from 'lodash'
 import {
@@ -14,7 +12,6 @@ import {
   ModalFooter,
   ModalHeader,
   DragAndDrop,
-  ActionButton,
 } from '../../../../components'
 import { FormBookMetadata } from '../Form'
 
@@ -24,6 +21,7 @@ const BookTitle = styled.span`
   color: ${darken('colorPrimary', 0.5)};
   font-family: ${th('fontInterface')};
 `
+
 const Root = styled.div`
   display: flex;
   font-family: ${th('fontInterface')};
@@ -69,6 +67,7 @@ export default ({ book }) => {
               formData.metadata.editor = formData.metadata.editor.map(item =>
                 omit(item, ['__typename', 'id']),
               )
+
               if (formData) {
                 updateBookMetadata({
                   update: (store, { data: { updateBook } }) => {

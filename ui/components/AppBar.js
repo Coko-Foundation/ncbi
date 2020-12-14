@@ -60,6 +60,7 @@ const MenuItems = styled.div`
   padding: 0 calc(${th('gridUnit')} * 2);
 
   div {
+    display: flex;
     align-self: center;
   }
 
