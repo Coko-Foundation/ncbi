@@ -31,22 +31,9 @@ const CONVERSION_COMPLETED = 'CONVERSION_COMPLETED'
 class BookComponentConversion extends InputMessage {
   async handleMessage() {
     const pubsub = await getPubsub()
-    const bookComponents = []
 
     for (const val of this.notifications) {
-      let parsedData = {}
-      const { source } = this.files[val.data.job_id].convertedFile
-
-      try {
-        parsedData = new BookPart(source.toString())
-        logger.kafka(
-          `Parsed Message ${JSON.stringify(parsedData)} job id: ${
-            val.data.job_id
-          }`,
-        )
-      } catch (e) {
-        console.log(e)
-      }
+      const parsedData = await this.extractDatafromConvertedFile(val)
 
       const { bookComponentId } = await NcbiNotificationMessage.query().findOne(
         {
@@ -58,56 +45,65 @@ class BookComponentConversion extends InputMessage {
         id: bookComponentId,
       })
 
-      let createdBookComponent = null
+      const chapter = parsedData
+        ? new Chapter({
+            abstract: parsedData.metadata.abstract,
+            componentType: parsedData.type,
+            files: await this.transformFiles(val.data.job_id),
+            id: bookComponentId,
+            metadata: {
+              ...parsedData.metadata,
+              book_component_id: parsedData.id,
+              date_created: await parsedData.metadata.date_created,
+              date_updated: await parsedData.metadata.date_updated,
+              fileId: metadata.fileId,
+              filename: metadata.filename,
+              section_titles: (
+                (parsedData.body || parsedData.namedBookPartBody || {})
+                  .section || []
+              ).map(sec => sec.title),
+            },
+            status: val.hasErrors() ? 'error' : 'converting',
+            title: parsedData.metadata.title,
+          })
+        : new Chapter({
+            id: bookComponentId,
+            status: val.hasErrors() ? 'error' : 'converting',
+          })
 
-      if (parsedData) {
-        const chapter = new Chapter({
-          abstract: parsedData.metadata.abstract,
-          componentType: parsedData.type,
-          files: await this.transformFiles(val.data.job_id),
-          id: bookComponentId,
-          metadata: {
-            ...parsedData.metadata,
-            book_component_id: parsedData.id,
-            date_created: await parsedData.metadata.date_created,
-            date_updated: await parsedData.metadata.date_updated,
-            fileId: metadata.fileId,
-            filename: metadata.filename,
-            section_titles: (
-              (parsedData.body || parsedData.namedBookPartBody || {}).section ||
-              []
-            ).map(sec => sec.title),
-          },
-          status: val.hasErrors() ? 'error' : 'converting',
-          title: parsedData.metadata.title,
-        })
+      const createdBookComponent = await chapter.executeCommand('update')
 
-        createdBookComponent = await chapter.executeCommand('update')
+      pubsub.publish(`${CONVERSION_COMPLETED}.${bookId}`, createdBookComponent)
 
-        if (!val.hasErrors()) {
-          logger.kafka(`Start Preview job id: ${val.data.job_id}`)
-          const previewCreate = new PreviewCreate(createdBookComponent)
-          await previewCreate.start()
-          logger.kafka(`Preview has ended job id: ${val.data.job_id}`)
-        }
-
-        this.logErrors(val.data.notices, createdBookComponent)
+      if (!val.hasErrors()) {
+        logger.kafka(`Start Preview job id: ${val.data.job_id}`)
+        const previewCreate = new PreviewCreate(createdBookComponent)
+        await previewCreate.start()
+        logger.kafka(`Preview has ended job id: ${val.data.job_id}`)
       }
 
-      bookComponents.push({
-        bookComponent: parsedData ? createdBookComponent : null,
-        jobId: val.data.job_id,
-      })
+      await this.logErrors(val.data.notices, createdBookComponent)
+    }
+  }
 
-      if (createdBookComponent) {
-        pubsub.publish(
-          `${CONVERSION_COMPLETED}.${bookId}`,
-          createdBookComponent,
-        )
-      }
+  async extractDatafromConvertedFile(val) {
+    const { source } = this.files[val.data.job_id].convertedFile
+    let parsedData = null
+
+    try {
+      parsedData = new BookPart(source.toString())
+
+      logger.kafka(
+        `Parsed Message ${JSON.stringify(parsedData)} job id: ${
+          val.data.job_id
+        }`,
+      )
+    } catch (e) {
+      console.log(e)
+      parsedData = null
     }
 
-    return bookComponents
+    return parsedData
   }
 
   // eslint-disable-next-line class-methods-use-this
@@ -133,6 +129,7 @@ class BookComponentConversion extends InputMessage {
           }),
         ),
       )
+
       logger.kafka(`Errors Saved for BookComponent id: ${bookComponent.id} `)
     }
   }

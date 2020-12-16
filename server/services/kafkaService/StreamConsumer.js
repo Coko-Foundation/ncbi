@@ -75,11 +75,13 @@ class StreamConsumer {
 
   setupStreamToEntity(Entity) {
     const entity = new Entity()
+
     this.stream.on('data', async msgs => {
       const notifications = []
 
       for (let i = 0; i < msgs.length; i++) {
         const data = msgs[i].value.toString('utf8')
+
         logger.kafka(
           `Got Message from ncbi server topic: ${this.topic} data: ${data}`,
         )
@@ -103,21 +105,19 @@ class StreamConsumer {
       entity.setFiles(await extractFiles.start())
       entity.setNotifications(notifications)
 
-      const messagesProccessed = await entity.handleMessage()
+      await entity.handleMessage()
 
       await Promise.all(
-        messagesProccessed.map(async message => {
-          if (message.bookComponent) {
-            await NcbiNotificationMessage.query()
-              .patch({
-                proccessed: true,
-              })
-              .findOne({
-                jobId: message.jobId,
-                proccessed: false,
-                uploaded: true,
-              })
-          }
+        notifications.map(async notification => {
+          await NcbiNotificationMessage.query()
+            .patch({
+              proccessed: true,
+            })
+            .findOne({
+              jobId: notification.data.job_id || notification.data.package_id,
+              proccessed: false,
+              uploaded: true,
+            })
         }),
       )
     })

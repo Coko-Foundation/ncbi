@@ -28,7 +28,6 @@ const logger = getRawLogger()
 class BookComponentPreview extends InputMessage {
   async handleMessage() {
     const pubsub = await getPubsub()
-    const bookComponents = []
 
     for (const val of this.notifications) {
       logger.kafka(
@@ -83,10 +82,9 @@ class BookComponentPreview extends InputMessage {
         logger.kafka(
           `Notification data has errors job id: ${val.data.package_id}`,
         )
+
         this.logErrors(val.data.notices, bookComponentLatestVersion)
       }
-
-      bookComponents.push({ bookComponent, jobId: val.data.package_id })
 
       if (updatedBookComponent) {
         pubsub.publish(
@@ -95,8 +93,6 @@ class BookComponentPreview extends InputMessage {
         )
       }
     }
-
-    return bookComponents
   }
 
   // eslint-disable-next-line class-methods-use-this
