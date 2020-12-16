@@ -15,6 +15,7 @@ export const PapperIcon = styled(Icon)`
   color: ${th('colorArchive')};
   margin: ${th('gridUnit')};
 `
+
 export const ModalBody = styled(uiModalBody)`
   margin-bottom: 0 !important;
   max-width: 700px;
@@ -117,8 +118,8 @@ export const File = styled.div`
 `
 export const Label = styled.label`
   display: flex;
-  color: ${th('colorText')};
-  cursor: pointer;
+  cursor: ${props => (props.disabled ? 'disabled' : 'cursor')};
+  color: ${props => (props.disabled ? th('colorGrey') : th('colorText'))};
 `
 
 export const Action = styled.div`

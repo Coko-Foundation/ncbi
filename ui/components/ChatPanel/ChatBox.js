@@ -26,6 +26,7 @@ export const StyledModal = styled(Modal)`
   right: 0;
   top: 143px;
 `
+
 const ModalBody = styled(ModalBodyUi)`
   display: flex;
   flex-direction: column;
@@ -47,6 +48,7 @@ export default ({
   title,
   hideFiles,
   disabled,
+  disableOptions,
 }) => {
   if (users.currentUser)
     users.currentUser.rolesList = users.usersList
@@ -54,6 +56,7 @@ export default ({
       .map(i => ({ role: i.role }))
 
   const [modalIsOpen, setIsOpen] = useState(false)
+
   const { loading, data, subscribeToMore, fetchMore } = useQuery(commentsList, {
     fetchPolicy: 'network-only',
     variables: {
@@ -65,25 +68,32 @@ export default ({
   const groupedArray = _.map(
     _.groupBy(data?.messages?.edges, props1 => props1.created.substring(0, 10)),
   )
+
   _.forEach(groupedArray, item => {
     const newItemDate = {
       created: item[0].created,
       type: 'date',
     }
+
     item.unshift(newItemDate)
   })
+
   const finalChatArray = [...new Set([].concat(...groupedArray))]
   //#endregion
 
   const scrollToBottom = () => {
     const main = document.getElementById('messages')
+
     if (!main || !data || !data.messages || data.messages.length === 0) {
       return
     }
+
     const { scrollHeight, clientHeight } = main
     main.scrollTop = scrollHeight - clientHeight
   }
+
   const firstMessage = data?.messages?.edges[0]
+
   const fetchMoreOptions = {
     updateQuery: (prev, { fetchMoreResult }) => {
       if (!fetchMoreResult) return prev
@@ -109,9 +119,11 @@ export default ({
       updateQuery: (prev, { subscriptionData }) => {
         if (!subscriptionData.data) return prev
         const { messageCreated } = subscriptionData.data
+
         const exists = prev.messages.edges.find(
           ({ id }) => id === messageCreated.id,
         )
+
         if (exists) return prev
 
         return {
@@ -192,6 +204,7 @@ export default ({
               {finalChatArray.map(item => ChatItem(item, users))}
               <ChatInput
                 channelId={channelId}
+                disableOptions={disableOptions}
                 hideFiles={hideFiles}
                 newComment={newComment}
                 refetchQueries={refetchQueries}
