@@ -30,8 +30,8 @@ class ExtractFiles {
 
     this.files = {}
 
-    if (!fs.existsSync('tmp')) {
-      fs.mkdirSync('tmp')
+    if (!fs.existsSync('/tmp')) {
+      fs.mkdirSync('/tmp')
     }
   }
 
@@ -46,22 +46,28 @@ class ExtractFiles {
     for (const val of this.notifications) {
       if (val.data.converted_files) {
         logger.kafka(
-          `Download file from ftp for parsing: tmp/${val.data.converted_files} ${val.data.job_id}`,
+          `Download file from ftp for parsing: /tmp/${val.data.converted_files} ${val.data.job_id}`,
         )
+
         await this.service.receive(
-          `tmp/${val.data.converted_files}`,
+          `/tmp/${val.data.converted_files}`,
           `${FTP_WORD_OUTPUT_PATH}/${val.data.converted_files}`,
         )
 
         logger.kafka(
-          `Unzip file : tmp/${val.data.converted_files} ${val.data.job_id}`,
+          `Unzip file : /tmp/${val.data.converted_files} ${val.data.job_id}`,
         )
-        await this.unzipFile(`tmp/${val.data.converted_files}`, val.data.job_id)
+
+        await this.unzipFile(
+          `/tmp/${val.data.converted_files}`,
+          val.data.job_id,
+        )
 
         logger.kafka(
-          `Delete file  from tmp folder: tmp/${val.data.converted_files} ${val.data.job_id}`,
+          `Delete file  from tmp folder: /tmp/${val.data.converted_files} ${val.data.job_id}`,
         )
-        fs.unlinkSync(`tmp/${val.data.converted_files}`)
+
+        fs.unlinkSync(`/tmp/${val.data.converted_files}`)
       }
     }
 
@@ -72,6 +78,7 @@ class ExtractFiles {
     const zip = new Zip(file)
     this.files[id] = {}
     const allFiles = {}
+
     zip.getEntries().forEach(async entry => {
       const { entryName } = entry
       allFiles[entryName] = zip.readFile(entry)
@@ -105,6 +112,7 @@ class ExtractFiles {
     const filenames = fileNames.filter(file => file.includes('eXtyles'))
 
     const source = {}
+
     filenames.forEach(file => {
       source[file] = files[file]
       delete files[file]
@@ -135,6 +143,7 @@ class ExtractFiles {
     )
 
     const source = {}
+
     filenames.forEach(file => {
       source[file] = files[file]
       delete files[file]

@@ -225,6 +225,7 @@ const uploadConvertFiles = async (_, { files, id: bookId }, context) => {
 
   const iteration = await WordPackage.sendforConversion(dbFileModels, {
     domain: book.metadata.book_id,
+    citation_type: book.settings.citationType,
   })
 
   let msg = await iteration.next()
