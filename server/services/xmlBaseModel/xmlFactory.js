@@ -10,12 +10,14 @@ class XmlFactory {
     const bookService = await BookService.getBook({
       id,
     })
+
     const xmlToc = new XmlToc({
       ...bookService.model,
       divisions: await bookService.getBookComponentsByDivision({
         statusfilter: ['pre-published', 'published'],
       }),
     })
+
     return xmlToc.build()
   }
 
@@ -23,12 +25,14 @@ class XmlFactory {
     const bookService = await BookService.getBook({
       id,
     })
+
     const xmlToc = new XmlToc({
       ...bookService.model,
       divisions: await bookService.getBookComponentsByDivision({
         statusfilter: ['pre-published', 'published'],
       }),
     })
+
     return xmlToc.build()
   }
 
@@ -39,6 +43,7 @@ class XmlFactory {
     // eslint-disable-next-line no-restricted-syntax
     for (const [key, value] of Object.entries(replacements)) {
       const selectors = key.split(' ')
+
       selectors.forEach(selector => {
         if (xmlObject(selector).get().length === 0) {
           const appendTo = key.split(selector)
@@ -47,8 +52,10 @@ class XmlFactory {
           xmlObject(xmlEntity.build()).appendTo(appendTo[0])
         }
       })
+
       xmlObject(key).replaceWith(value)
     }
+
     return xmlObject.html()
   }
 }

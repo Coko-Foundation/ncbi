@@ -201,6 +201,7 @@ const uploadConvertFiles = async (_, { files, id: bookId }, context) => {
               total: files.length,
             },
           })
+
           stream.pipe(
             concat(async sourceBuffer => {
               const fileServiceSource = new FileService({
@@ -349,6 +350,7 @@ const updateBookComponentOrder = async (
         bookComponent.bookComponents = bookComponent.bookComponents.filter(
           bc => bc !== id,
         )
+
         return {
           id: bookComponent.id,
           bookComponents: bookComponent.bookComponents,
@@ -370,6 +372,7 @@ const updateBookComponentOrder = async (
   if (partId) {
     const bookPart = await BookComponent.query().findOne({ id: partId })
     bookPart.bookComponents.splice(index, 0, ...ids)
+
     await BookComponent.query()
       .patch({ bookComponents: uniq(bookPart.bookComponents) })
       .findOne({ id: partId })
