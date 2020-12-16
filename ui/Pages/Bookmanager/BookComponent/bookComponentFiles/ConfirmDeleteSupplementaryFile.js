@@ -20,6 +20,7 @@ const ModalBody = styled.div`
   min-height: 150px !important;
   padding: 10px;
 `
+
 const DeleteButton = styled(IconButton)`
   justify-content: center;
   min-width: 50px;
@@ -36,6 +37,7 @@ const ConfirmDeleteSupplementaryFile = ({
   const [modalIsOpen, setIsOpen] = useState(false)
 
   const [deleteSupplementaryFile] = useMutation(query.DELETE_SUPPLEMENTARY_FILE)
+
   const options = [
     {
       label: `Current Version (V${versionName})`,
@@ -44,12 +46,15 @@ const ConfirmDeleteSupplementaryFile = ({
     },
     { label: 'All Versions', selected: false, value: null },
   ]
+
   const [selectOptions, setSelectedOptions] = useState(options)
+
   useEffect(() => {
     const items = selectOptions.map((el, index) => {
       el.selected = index === 0
       return el
     })
+
     setSelectedOptions([...items])
   }, [modalIsOpen])
 
@@ -77,6 +82,7 @@ const ConfirmDeleteSupplementaryFile = ({
 
                     return el
                   })
+
                   setSelectedOptions([...items])
                 }}
                 options={selectOptions}
@@ -94,7 +100,6 @@ const ConfirmDeleteSupplementaryFile = ({
           <Button
             data-test-id="confirm"
             onClick={async () => {
-              setIsOpen(false)
               await deleteSupplementaryFile({
                 refetchQueries: [
                   getOperationName(query.GET_BOOK_USERS),
@@ -106,11 +111,26 @@ const ConfirmDeleteSupplementaryFile = ({
                     selectOptions.find(sel => sel.selected).value || undefined,
                 },
               })
-              const files = supp_files.files.filter(
-                item => item.id !== fileDetails.id,
-              )
-              const { more } = supp_files
-              setSupplementaryFiles({ files, more })
+
+              if (
+                selectOptions.find(x => x.selected).label === 'All Versions'
+              ) {
+                const files = supp_files.files.filter(
+                  item => item.parentId !== fileDetails.parentId,
+                )
+
+                const { more } = supp_files
+                setSupplementaryFiles({ files, more })
+              } else {
+                const files = supp_files.files.filter(
+                  item => item.id !== fileDetails.id,
+                )
+
+                const { more } = supp_files
+                setSupplementaryFiles({ files, more })
+              }
+
+              setIsOpen(false)
             }}
             primary
             size="small"
