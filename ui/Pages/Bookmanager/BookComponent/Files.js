@@ -101,7 +101,8 @@ const Files = ({ values = {} }) => {
 
   const isFileConverting =
     values.status === 'converting' ||
-    (values?.fileVersions && values?.fileVersions[0].status === 'converting')
+    (values?.fileVersions.length > 0 &&
+      values?.fileVersions[0].status === 'converting')
 
   let disableUploadButton = values?.publishedDate || isFileConverting
 

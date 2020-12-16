@@ -8,9 +8,7 @@ import React, { useState } from 'react'
 import { useMutation } from '@apollo/client'
 import { getOperationName } from '@apollo/client/utilities'
 import { Icon, Radio, ErrorText } from '@pubsweet/ui'
-import { th } from '@pubsweet/ui-toolkit'
 import { MentionsInput, Mention } from 'react-mentions'
-// import moment from 'moment'
 import _ from 'lodash'
 import useUploadFile from '../../common/useUploadFile'
 import {
@@ -48,6 +46,7 @@ export default ({
   reviewStatus,
   users,
   hideFiles,
+  disableOptions,
   ...props
 }) => {
   const [commentInput, setCommentInput] = useState('')
@@ -65,18 +64,23 @@ export default ({
 
   const scrollToBottom = () => {
     const main = document.getElementById('messages')
+
     if (!main) {
       return
     }
+
     const { scrollHeight, clientHeight } = main
     main.scrollTop = scrollHeight - clientHeight
   }
+
   // function to handle mentions in the text area of chat
   const handleChange = (event, newValue, newPlainTextValue, mentions) => {
     setCommentInput(newValue)
     setmentionData({ newValue, newPlainTextValue, mentions })
   }
+
   const uniqueUsers = _.uniqBy(users.usersList, 'id')
+
   const OPTIONS = {
     '@': [...uniqueUsers, ...users.rolesList],
   }
@@ -94,6 +98,7 @@ export default ({
     setCommentInput('')
     setmentionData({ newValue: null, newPlainTextValue: null, mentions: null })
     setCheckedOption(Comment)
+
     //   remove file
     fileVersion && fileVersion.name
       ? dispatch({
@@ -140,6 +145,7 @@ export default ({
         )?.length === 0
       ) {
         setCheckedOption(Comment)
+
         Notification({
           title: "Can't request review",
           message: 'Assign Previewers before requesting a review',
@@ -160,6 +166,7 @@ export default ({
         item.role === 'admin' ||
         item.role === 'author',
     ) > -1 && reviewStatus.status !== 'in-review'
+
   const currentUserResponse =
     reviewStatus.reviewsResponse &&
     reviewStatus.reviewsResponse.find(
@@ -167,6 +174,7 @@ export default ({
     )
 
   const hasNotRequestedChanges = currentUserResponse?.decision === null
+
   const hasNotApproved =
     currentUserResponse?.decision === null ||
     currentUserResponse?.decision === 'requestChanges'
@@ -209,9 +217,10 @@ export default ({
               </Label>
             )}
             {showRevise && (
-              <Label>
+              <Label disabled={disableOptions}>
                 <Radio
                   checked={checkedOption === RequestChanges}
+                  disabled={disableOptions}
                   name="action"
                   onChange={event => setCheckedOption(RequestChanges)}
                 />
@@ -221,9 +230,10 @@ export default ({
             )}
 
             {showApprove && (
-              <Label>
+              <Label disabled={disableOptions}>
                 <Radio
                   checked={checkedOption === Approve}
+                  disabled={disableOptions}
                   name="action"
                   onChange={event => setCheckedOption(Approve)}
                 />

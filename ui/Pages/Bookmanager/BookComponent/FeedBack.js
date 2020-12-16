@@ -8,6 +8,7 @@ import CurrentUserContext from '../../../../app/userContext'
 
 const getBookComponentUsers = teams => {
   let usersList = []
+
   _.forEach(teams, item => {
     usersList.push(
       ...item.members.map(itm => ({
@@ -33,6 +34,7 @@ const getBookComponentUsers = teams => {
       roleName: item.roleName,
     }
   })
+
   return _.uniqBy(usersList, 'id')
 }
 
@@ -101,6 +103,7 @@ export default ({
   bookComponent,
   setBookComponentStatus,
   disabled,
+  disableOptions,
   ...props
 }) => {
   if (!(book && bookComponent)) return null
@@ -122,6 +125,7 @@ export default ({
       commentsList={query.FEEDBACK_PANEL_MESSAGES}
       commentSubscription={query.MESSAGES_SUBSCRIPTION}
       disabled={disabled}
+      disableOptions={disableOptions}
       newComment={query.NEW_MESSAGE}
       refetchQueries={[query.GET_BOOK_COMPONENT]}
       reviewStatus={{

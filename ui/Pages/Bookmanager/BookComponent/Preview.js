@@ -6,7 +6,6 @@
 import React, { useEffect, useState } from 'react'
 import { useMutation } from '@apollo/client'
 import styled from 'styled-components'
-import { Button as uiButton } from '@pubsweet/ui'
 import query from '../graphql'
 import { ActionBar, IconButton } from '../../../components'
 import ConfirmPublishing from './ConfirmPublishing'
@@ -156,7 +155,11 @@ const Preview = ({ book, values }) => {
 
   let previewTabText = ''
 
-  if (values.status === 'converting') {
+  if (
+    values.status === 'converting' ||
+    (values.fileVersions.length > 0 &&
+      values.fileVersions[0].status === 'converting')
+  ) {
     previewTabText = 'Preview will display when file converts successfully.'
   } else if (values?.status === 'error') {
     previewTabText =
@@ -170,6 +173,7 @@ const Preview = ({ book, values }) => {
 
   if (previewLink !== '' && previewLink !== null) {
     notValidToPrePublish = false
+
     previewContent = (
       <iframe
         frameBorder="0"
@@ -231,9 +235,13 @@ const Preview = ({ book, values }) => {
             bookComponent={values}
             data-test-id="book-component-feedback"
             disabled={
-              notValidToPrePublish &&
-              values?.status !== 'converting' &&
-              values?.status !== 'newVersion'
+              (notValidToPrePublish && values?.status !== 'in-review') ||
+              values?.status === 'converting' ||
+              values?.status === 'newVersion'
+            }
+            disableOptions={
+              values?.status === 'in-review' &&
+              values.fileVersions[0].status === 'converting'
             }
             key="3"
             primary
