@@ -2,6 +2,7 @@
 const {
   Book,
   BookComponentVersion,
+  BookComponentFile,
   BookComponent,
 } = require('@pubsweet/models')
 
@@ -28,15 +29,24 @@ class PreviewCreate {
       })
       .orderByRaw('book_component_version.version_name::int desc')
 
-    fileVersion.files = await new BookComponentVersion(fileVersion).getFiles({
-      addSource: true,
-    })
-
     await this.updateStatus(fileVersion)
 
-    const convertedXml = fileVersion.files.find(
-      file => file.category === 'converted',
-    )
+    const files = await BookComponentFile.query()
+      .joinEager('file')
+      .where(builder => {
+        return builder
+          .where({
+            bookComponentVersionId: fileVersion.id,
+          })
+          .whereIn('book_component_files.category', [
+            'image',
+            'converted',
+            'supplementary',
+          ])
+      })
+      .orWhere({ bookComponentId: this.bookComponent.id })
+
+    const convertedXml = files.find(file => file.category === 'converted')
 
     const book = await Book.query().findOne({
       id: this.bookComponent.bookId,
@@ -50,23 +60,19 @@ class PreviewCreate {
 
     logger.kafka(`Build and replace xml file for FileVersion ${fileVersion.id}`)
 
-    const convertedSource = XmlFactory.replaceXmlTags(convertedXml.source, {
-      'book-part-wrapper book-meta': bookMetadata,
-    })
+    const convertedSource = XmlFactory.replaceXmlTags(
+      convertedXml.file.source,
+      {
+        'book-part-wrapper book-meta': bookMetadata,
+      },
+    )
 
-    const packageFiles = fileVersion.files
-      .filter(
-        file =>
-          file.category === 'image' ||
-          file.category === 'converted' ||
-          file.category === 'supplementary',
-      )
-      .map(file => ({
-        ...file,
-        chapter: fileVersion.metadata.book_component_id,
-        source: file.category === 'converted' ? convertedSource : file.source,
-        versionName: fileVersion.versionName,
-      }))
+    const packageFiles = files.map(({ file }) => ({
+      ...file,
+      chapter: fileVersion.metadata.book_component_id,
+      source: file.category === 'converted' ? convertedSource : file.source,
+      versionName: fileVersion.versionName,
+    }))
 
     logger.kafka(`Sent FileVersion ${fileVersion.id} to get the Preview`)
 

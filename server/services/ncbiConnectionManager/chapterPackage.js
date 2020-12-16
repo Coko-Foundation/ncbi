@@ -6,9 +6,11 @@
 const config = require('config')
 const moment = require('moment')
 const Zip = require('adm-zip')
+
 const {
   logger: { getRawLogger },
 } = require('@coko/server')
+
 // const fs = require('fs')
 const crypto = require('crypto')
 const { NcbiNotificationMessage } = require('@pubsweet/models')
@@ -36,10 +38,12 @@ class ChapterPackage {
 
   zipFile() {
     const zipper = new Zip()
+
     for (const f in this.file) {
       logger.kafka(`create Zip File: ${this.file[f].name}`)
       zipper.addFile(this.file[f].name, this.file[f].source)
     }
+
     return zipper.toBuffer()
   }
 
@@ -63,15 +67,18 @@ class ChapterPackage {
     if (Array.isArray(value)) {
       this.recipients[state] = this.recipients[state].concat(value)
     }
+
     this.recipients[state].push(value)
   }
 
   createFiles() {
     const file = this.file.find(f => f.category === 'converted')
     this.xml_file = file.name
+
     const name = `${this.domain}.${file.name.replace(/\.[^/.]+$/, '')}.${
       file.versionName
     }.${this.package_id}.${moment().format('YYYY_MM_DD-hh_mm_ss')}`
+
     const metadataFile = this.metafileJSON(name)
     const zippedFile = this.zipFile()
     return { metadataFile, name, zippedFile }
@@ -108,6 +115,7 @@ class ChapterPackage {
         const jobQueue = new NcbiNotificationMessage({
           jobId: val[2].chapterPackage.package_id,
         })
+
         const savedJobQueue = await jobQueue.save()
 
         logger.kafka(`send Package to ftp: ${val[0].name}`)
@@ -119,6 +127,7 @@ class ChapterPackage {
         if (uploaded) {
           yield val[2].chapterPackage
         }
+
         await NcbiNotificationMessage.query()
           .patch({
             bookComponentId: val[2].chapterPackage.bookComponentId,
