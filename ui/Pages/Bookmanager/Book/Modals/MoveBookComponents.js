@@ -115,7 +115,7 @@ export default ({
   })
 
   // eslint-disable-next-line no-shadow
-  const getPostObject = (type, divisionId, bookComponents) => {
+  const getPostObject = (type, key, bookComponents) => {
     const postObject = {
       bookId: book.id,
       divisionId: null,
@@ -139,7 +139,10 @@ export default ({
 
       if (type === 'part') {
         postObject.partId = selectedOption
-        postObject.divisionId = divisionId
+
+        postObject.divisionId = book?.bookComponents.find(
+          x => x.id === selectedOption,
+        ).divisionId
 
         // postObject.id = item.id
         postObject.index =
@@ -221,13 +224,25 @@ export default ({
                     _.groupBy(bookComponents, 'divisionId'),
                   )
 
+                  const finalPostObject = {
+                    bookId: book.id,
+                    divisionId: null,
+                    ids: [],
+                    index: 0,
+                    partId: null,
+                  }
+
                   _.forEach(grouped, (itm, key) => {
                     const postObject = getPostObject(type, key, itm)
+                    finalPostObject.ids.push(...postObject.ids)
+                    finalPostObject.divisionId = postObject.divisionId
+                    finalPostObject.index = postObject.index
+                    finalPostObject.partId = postObject.partId
+                  })
 
-                    updateBookComponentOrder({
-                      refetchQueries: [getOperationName(query.GET_BOOK_USERS)],
-                      variables: postObject,
-                    })
+                  updateBookComponentOrder({
+                    refetchQueries: [getOperationName(query.GET_BOOK_USERS)],
+                    variables: finalPostObject,
                   })
 
                   setSelectedRows([])
