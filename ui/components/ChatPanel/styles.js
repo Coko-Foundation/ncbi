@@ -115,10 +115,11 @@ export const File = styled.div`
   text-decoration: underline;
   display: flex;
   color: #686868;
+  cursor: s-resize;
 `
 export const Label = styled.label`
   display: flex;
-  cursor: ${props => (props.disabled ? 'disabled' : 'cursor')};
+  cursor: ${props => (props.disabled ? 'disabled' : 'pointer')};
   color: ${props => (props.disabled ? th('colorGrey') : th('colorText'))};
 `
 
