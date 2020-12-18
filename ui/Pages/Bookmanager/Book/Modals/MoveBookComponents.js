@@ -37,6 +37,7 @@ export default ({
   bookComponents,
   setSelectedRows,
   setSelectAll,
+  disabled,
 }) => {
   const [modalIsOpen, setIsOpen] = useState(false)
   const [selectedOption, setSelectedOption] = useState()
@@ -80,12 +81,17 @@ export default ({
   const optionsList = []
 
   book.divisions.map(section => {
-    optionsList.push({
-      label: section.label.replace(/([a-z0-9])([A-Z])/g, '$1 $2').toUpperCase(),
-      value: section.id,
-      type: 'section',
-      level: 0,
-    })
+    // eslint-disable-next-line no-unused-expressions
+    section.label === 'body'
+      ? optionsList.push({
+          label: section.label
+            .replace(/([a-z0-9])([A-Z])/g, '$1 $2')
+            .toUpperCase(),
+          value: section.id,
+          type: 'section',
+          level: 0,
+        })
+      : null
 
     treeList &&
       treeList
@@ -159,7 +165,7 @@ export default ({
       <IconButton
         color={th('colorPrimary')}
         data-test-id="move-chapters-to"
-        disabled={bookComponents.length <= 0}
+        disabled={disabled}
         icon="corner-left-up"
         onClick={e => {
           setIsOpen(true)

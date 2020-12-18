@@ -171,9 +171,11 @@ const RowElement = React.forwardRef(
     connectDragSource(dragHandlerRef)
     connectDragPreview(elementRef)
     connectDropTarget(elementRef)
+
     useImperativeHandle(ref, () => ({
       getNode: () => elementRef.current,
     }))
+
     let reviewData = {}
 
     if (row.status === 'in-review') {
@@ -328,9 +330,13 @@ const cardSource = {
 const cardTarget = {
   drop(props, monitor, component) {
     if (!monitor.didDrop()) {
-      // eslint-disable-next-line no-param-reassign
-      monitor.getItem().index = monitor.index
-      props.props.updateOrder(monitor.getItem())
+      const sourceObj = monitor.getItem()
+
+      if (sourceObj.listId === component.props.divisionId) {
+        // eslint-disable-next-line no-param-reassign
+        monitor.getItem().index = monitor.index
+        props.props.updateOrder(monitor.getItem())
+      }
     }
   },
   async hover(props, monitor, component) {

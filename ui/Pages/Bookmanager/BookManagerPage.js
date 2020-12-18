@@ -112,6 +112,13 @@ const BookManagerPage = ({
       ? selectedRows.every(x => x.status === 'pre-published')
       : false
 
+  const body = data?.getBook.divisions.find(div => div.label === 'body')
+
+  const selectedBodyChapters =
+    selectedRows.length > 0
+      ? selectedRows.every(x => x.divisionId === body?.id)
+      : false
+
   const readyToPublish =
     selectedRows.length > 0
       ? selectedRows.every(x => {
@@ -258,15 +265,13 @@ const BookManagerPage = ({
 
   useEffect(() => {
     if (selectAll) {
-      const body = data.getBook.divisions.find(div => div.label === 'body')
-
       setSelectedRows(
         cloneDeep(
           data?.getBook?.bookComponents.filter(
             itm =>
               itm.componentType !== PART &&
               itm.status !== 'converting' &&
-              itm.divisionId === body.id,
+              itm.divisionId === body?.id,
           ),
         ),
       )
@@ -585,15 +590,17 @@ const BookManagerPage = ({
           >
             Ready to publish
           </IconButton>,
-          <MoveBookComponents
-            book={data?.getBook}
-            bookComponents={selectedRows}
-            disabled={selectedRows.length}
-            key="3-update-book-component-status"
-            setSelectAll={setSelectAll}
-            setSelectedRows={setSelectedRows}
-            treeList={bodyTreeList}
-          />,
+          data?.getBook?.settings.group_chapters_in_parts ? (
+            <MoveBookComponents
+              book={data?.getBook}
+              bookComponents={selectedRows}
+              disabled={!selectedBodyChapters}
+              key="3-update-book-component-status"
+              setSelectAll={setSelectAll}
+              setSelectedRows={setSelectedRows}
+              treeList={bodyTreeList}
+            />
+          ) : null,
         ]}
       />
       <ReadyToPublishModal

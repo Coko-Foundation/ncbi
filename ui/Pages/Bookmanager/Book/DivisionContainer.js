@@ -83,13 +83,12 @@ const bookComponentTarget = {
     const sourceObj = monitor.getItem()
 
     if (sourceObj.listId !== component.props.divisionId) {
-      sourceObj.listId = component.props.divisionId
-
-      if (sourceObj.row.componentType === 'part') {
-        Notification({ type: 'danger', message: "Can't change parts division" })
-      } else {
-        props.updateOrder(sourceObj)
-      }
+      Notification({
+        type: 'danger',
+        message: "Can't change divisions",
+      })
+    } else {
+      props.updateOrder(sourceObj)
     }
   },
 }
