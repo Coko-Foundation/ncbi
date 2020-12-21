@@ -1,3 +1,4 @@
+/* eslint-disable react/no-danger */
 /* eslint-disable react/jsx-props-no-spreading */
 /* eslint-disable react/jsx-key */
 /* eslint-disable import/no-unresolved */
@@ -31,6 +32,7 @@ const BookTitle = styled(H3)`
   font-weight: bold;
   margin: 0;
 `
+
 const Title = styled.div`
   color: ${th('colorText')};
   font-family: ${th('fontInterface')};
@@ -40,16 +42,18 @@ const Title = styled.div`
 const ChapterDate = styled.div`
   font-size: 16px;
 `
+
 const AltTitle = styled.div`
   color: ${darken('colorPrimary', 0.5)};
   font-size: 18px;
   margin-left: calc(${th('gridUnit')}* 2);
-  text-transform: capitalize;
+  /* text-transform: capitalize; */
 `
+
 const Authors = styled.div`
   font-size: 18px;
   margin-left: calc(${th('gridUnit')}* 2);
-  text-transform: capitalize;
+  /* text-transform: capitalize; */
 `
 
 const Root = styled.div`
@@ -61,7 +65,7 @@ const UlStyled = styled.ul`
   line-height: ${props => props.theme.lineHeightBase};
   margin-left: ${props => props.theme.gridUnit};
   padding-inline-start: 0px;
-  text-transform: capitalize;
+  /* text-transform: capitalize; */
 `
 
 const TreeMenuStyled = styled(TreeMenu)`
@@ -100,13 +104,16 @@ const createTreeStructure = (
   display_headings,
 ) => {
   let nodes = []
+
   if (bookComponent.componentType === 'part') {
     nodes = bookComponent.bookComponents
       .map(bc => {
         const foundBc = allBookComponents.find(bcall => (bcall || {}).id === bc)
+
         const foundIndex = allBookComponents.findIndex(
           bcall => (bcall || {}).id === bc,
         )
+
         if (foundBc) {
           allBookComponents[foundIndex] = null
           return createTreeStructure(
@@ -115,6 +122,7 @@ const createTreeStructure = (
             display_headings,
           )
         }
+
         return null
       })
       .filter(el => el != null)
@@ -126,6 +134,7 @@ const createTreeStructure = (
       }),
     )
   }
+
   return {
     key: bookComponent.id,
     label: (bookComponent.title || '').replace(/<[^>]+>/g, ''),
@@ -150,9 +159,11 @@ export default ({ book }) => {
   } = ((book || {}).settings || {}).toc || {}
 
   const bookComponents = []
+
   book.divisions.forEach(division => {
     return division?.bookComponents?.forEach(bcId => {
       const foundBc = book.bookComponents.find(bc => bc.id === bcId)
+
       if (
         foundBc?.status === 'pre-published' ||
         foundBc?.status === 'published' ||
@@ -164,6 +175,7 @@ export default ({ book }) => {
   })
 
   const allBookComponents = cloneDeep(bookComponents)
+
   const tocTree = bookComponents
     .map(bc => {
       return createTreeStructure(allBookComponents, bc, display_headings)
