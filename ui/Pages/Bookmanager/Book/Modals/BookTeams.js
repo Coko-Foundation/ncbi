@@ -34,6 +34,7 @@ export default ({ book }) => {
   const [updateBookTeam] = useMutation(query.UPDATE_BOOK_TEAM)
 
   let verifiedUsers = []
+
   ;((book || {}).teams || []).forEach(team => {
     if (team.members.length) {
       const flatMembers = team.members.map(member => ({

@@ -28,7 +28,7 @@ import {
   IconButton as ButtonIcon,
   NavBar,
   ActionBar,
-  BookIcon,
+  SvgIcon,
   Filter,
 } from '../../components'
 
@@ -71,6 +71,7 @@ const SearchMenu = ({ triggerSearch }) => {
 
 const HideArchive = () => <ButtonIcon>Hide archived</ButtonIcon>
 const FilterButton = () => <ButtonIcon icon="filter" />
+
 const filterItems = [
   {
     label: 'Organization',
@@ -139,7 +140,7 @@ const DashboardPage = props => {
       label: 'Source',
     },
     {
-      cellRenderer: () => ({ rowData }) => <BookIcon book={rowData} />,
+      cellRenderer: () => ({ rowData }) => <SvgIcon name="book" />,
       dataKey: 'workflow',
       disableSort: true,
       width: 70,

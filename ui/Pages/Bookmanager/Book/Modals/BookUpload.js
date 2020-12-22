@@ -121,12 +121,14 @@ export default ({ book }) => {
   const { s } = useContext(ConstantsContext)
 
   const conversionBulkFinished = fileList.every(f => f.status === 'uploaded')
+
   useEffect(() => {
     if (conversionBulkFinished) {
       setIsOpen(false)
       fileList.length = 0
     }
   }, [conversionBulkFinished])
+
   return (
     <Root>
       <ActionButton
@@ -205,6 +207,7 @@ export default ({ book }) => {
                   {...getInputProps({
                     onClick: () => {
                       setUpload(false)
+
                       dispatch({
                         type: 'removeConverted',
                       })
@@ -281,6 +284,7 @@ export default ({ book }) => {
             disabled={!isValid || isUploadEnabled}
             onClick={async () => {
               setUpload(true)
+
               dispatch({
                 payload: {
                   update: {
@@ -309,6 +313,7 @@ export default ({ book }) => {
                   )
 
                   data.getBook.divisions = uploadConvertFiles.divisions
+
                   store.writeQuery({
                     data,
                     query: query.GET_BOOK_USERS,

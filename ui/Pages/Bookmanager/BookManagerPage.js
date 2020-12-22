@@ -21,7 +21,7 @@ import {
   Document,
   IconButton,
   Line,
-  BookIcon,
+  SvgIcon,
   Notification,
   Checkbox,
   Accordion,
@@ -344,8 +344,8 @@ const BookManagerPage = ({
         ]}
         pushRightAfter={1}
       >
-        <Document format={data?.getBook.workflow} />{' '}
-        <BookIcon book={data?.getBook} /> <div> {data?.getBook.title}</div>
+        <Document format={data?.getBook.workflow} /> <SvgIcon name="book" />{' '}
+        <div> {data?.getBook.title}</div>
       </NavBar>
       <Root>
         {data.getBook.divisions.map(section => [
