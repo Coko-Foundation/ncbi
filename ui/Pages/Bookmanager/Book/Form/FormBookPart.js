@@ -22,9 +22,11 @@ const TabContainer = styled.div`
   border-bottom: 1px solid ${th('colorGrey')};
   display: flex;
 `
+
 const Block = styled.div`
   display: block;
 `
+
 const TabTitle = styled.div`
   background: #fff;
   border: 1px solid ${th('colorGrey')};
@@ -52,13 +54,12 @@ const Basic = ({
   // eslint-disable-next-line react/destructuring-assignment
   useImperativeHandle(props.formikFormRef, () => ({
     triggerSave: async () => {
-      submitForm()
-      return values
-      // eslint-disable-next-line no-unreachable
       const isValid = await validateForm()
+      submitForm()
       return isEmpty(isValid) ? values : false
     },
   }))
+
   const MemorizedWaxTitle = useMemo(
     () => (
       <Editor
@@ -92,6 +93,7 @@ const Basic = ({
         <div>
           <label>Title</label>
           {MemorizedWaxTitle}
+          <ErrorMessage component={ErrorText} name="name" />
 
           {showContent && (
             <Block>
@@ -126,7 +128,12 @@ const FormBookPart = withFormik({
   }),
   validate: (values, ...props) => {
     const errors = {}
-    !values.name ? (errors.name = 'Title is required') : null
+
+    !values.name || !values.name?.trim()
+      ? (errors.name = 'Title is required')
+      : null
+
+    console.log(values, errors)
     return errors
   },
 })(Basic)
