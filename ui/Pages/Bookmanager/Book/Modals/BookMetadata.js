@@ -61,9 +61,11 @@ export default ({ book }) => {
             data-test-id="save-book-metadata"
             onClick={async () => {
               const formData = await modalRef.current.triggerSave()
+
               formData.metadata.author = formData.metadata.author.map(item =>
                 omit(item, ['__typename', 'id']),
               )
+
               formData.metadata.editor = formData.metadata.editor.map(item =>
                 omit(item, ['__typename', 'id']),
               )
@@ -101,6 +103,7 @@ export default ({ book }) => {
                   },
                   variables: { id: book.id, input: formData },
                 })
+
                 setIsOpen(false)
                 Object.assign(book.settings, formData.settings)
               }

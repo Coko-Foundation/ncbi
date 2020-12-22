@@ -25,6 +25,7 @@ const Section = styled.div`
   display: flex;
   flex-grow: 1;
 `
+
 const BackIcon = styled.div`
   color: #ffffff;
   cursor: pointer;
@@ -39,6 +40,7 @@ const BackIcon = styled.div`
     padding: 0;
   }
 `
+
 const TopLogo = styled.img`
   max-height: 20px;
 `
@@ -54,14 +56,15 @@ const LogoLink = styled(Link)`
     color: black;
   }
 `
+
 const MenuItems = styled.div`
   display: flex;
   flex-grow: 1;
   padding: 0 calc(${th('gridUnit')} * 2);
 
   div {
-    display: flex;
     align-self: center;
+    display: flex;
   }
 
   div:nth-child(${props => props.pushRightAfter}) {

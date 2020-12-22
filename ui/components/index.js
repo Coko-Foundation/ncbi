@@ -31,12 +31,11 @@ export { default as UpdateConfirmation } from './UpdateConfirmation'
 export { default as AppBar } from './AppBar'
 export { default as NavBar } from './NavBar'
 export { default as IconButton } from './IconButton'
-export { default as BookIcon } from './BookIcon'
 export { default as Filter } from './Filter'
 export { default as Tabs } from './Tabs'
 export { default as Tab } from './Tab'
 
-export { Accordion, ButtonGroup } from './common'
+export { Accordion, ButtonGroup, SvgIcon } from './common'
 
 export { default as SecondaryMenu } from './SecondaryMenu'
 

@@ -56,10 +56,12 @@ export default ({ refetchData, book }) => {
 
               if (formData) {
                 delete formData.workflow
+
                 updateBookMetadata({
                   refetchQueries: [getOperationName(query.GET_BOOK_USERS)],
                   variables: { id: book.id, input: formData },
                 })
+
                 setIsOpen(false)
                 Object.assign(book.settings, formData.settings)
               }
