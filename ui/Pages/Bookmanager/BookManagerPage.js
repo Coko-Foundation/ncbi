@@ -25,6 +25,7 @@ import {
   Notification,
   Checkbox,
   Accordion,
+  ButtonGroup,
 } from '../../components'
 import { FilterButton } from '../Filters'
 import useMenu from '../../common/useMenu'
@@ -352,24 +353,24 @@ const BookManagerPage = ({
           <Accordion
             key="acc_1"
             label={section.label.replace(/([a-z0-9])([A-Z])/g, '$1 $2')}
-            buttons={
+            headerRightComponent={
               section.label === 'body' &&
-              data?.getBook?.settings.group_chapters_in_parts
-                ? [
-                    <BookPart book={data.getBook} />,
-                    <Button
-                      color={th('colorPrimaryDarker')}
-                      onClick={e => {
-                        e.stopPropagation()
-                        setcollapseAll(!collapseAll)
-                      }}
-                      outline
-                      size="small"
-                    >
-                      {collapseAll ? 'Expand all' : 'Collapse all'}
-                    </Button>,
-                  ]
-                : null
+              data?.getBook?.settings.group_chapters_in_parts ? (
+                <ButtonGroup>
+                  <BookPart book={data.getBook} />
+                  <Button
+                    color={th('colorPrimaryDarker')}
+                    onClick={e => {
+                      e.stopPropagation()
+                      setcollapseAll(!collapseAll)
+                    }}
+                    outline
+                    size="small"
+                  >
+                    {collapseAll ? 'Expand all' : 'Collapse all'}
+                  </Button>
+                </ButtonGroup>
+              ) : null
             }
             startExpanded
           >

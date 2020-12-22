@@ -116,7 +116,7 @@ const Files = ({ values = {} }) => {
   return (
     <Wraper>
       <Accordion
-        buttons={[
+        headerRightComponent={[
           <span
             key="upload_btn"
             {...getRootProps({
