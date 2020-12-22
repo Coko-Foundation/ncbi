@@ -1,3 +1,4 @@
+/* eslint-disable jsx-a11y/label-has-associated-control */
 /* eslint-disable camelcase */
 /* eslint-disable no-underscore-dangle */
 /* eslint-disable no-restricted-globals */
@@ -8,8 +9,6 @@
 /* eslint-disable jsx-a11y/label-has-for */
 /* eslint-disable no-unused-expressions */
 /* eslint-disable react/prop-types */
-/* eslint-disable camelcase */
-/* eslint-disable jsx-a11y/label-has-associated-control */
 /* stylelint-disable declaration-no-important */
 import React, { useContext } from 'react'
 import { Formik, Field, ErrorMessage } from 'formik'
@@ -35,9 +34,11 @@ const Wraper = styled.div`
   padding: ${th('gridUnit')};
   width: 100%;
 `
+
 const FormRoot = styled.div`
   margin-left: calc(${th('gridUnit')}* 2);
 `
+
 const Column = styled.div`
   display: inline-block;
   padding-right: calc(${th('gridUnit')} * 5);
@@ -95,6 +96,7 @@ const StyledWrapper = styled.div`
 const TextAreaFieldWrapper = styled.div`
   width: 70%;
 `
+
 // #endregion
 // #region  Formik components
 const TextFieldComponent = ({ field, form, ...props }) => (
@@ -104,6 +106,7 @@ const TextFieldComponent = ({ field, form, ...props }) => (
 const TextAreaComponent = ({ field, form, ...props }) => (
   <TextArea {...field} {...props} />
 )
+
 const [Year, YearRange, MonthYear, DayMonthYear, StandartFormat] = [
   'YYYY',
   'YYYY-YYYY',
@@ -114,6 +117,7 @@ const [Year, YearRange, MonthYear, DayMonthYear, StandartFormat] = [
 
 const validateDate = (value, dateformat) => {
   let error
+
   if (value) {
     if (dateformat !== YearRange) {
       const isValidDate =
@@ -121,6 +125,7 @@ const validateDate = (value, dateformat) => {
         moment(value, dateformat, true).isValid() ||
         moment(value, StandartFormat, true).isValid() ||
         moment(value, 'YYYY-M-D', true).isValid()
+
       value && !isValidDate ? (error = `Not a valid date`) : null
     } else {
       const isValid =
@@ -130,15 +135,19 @@ const validateDate = (value, dateformat) => {
       value && !isValid ? (error = `Not a valid date range`) : null
     }
   }
+
   return error
 }
+
 // #endregion
 const BookComponentMetadata = ({ values, dateformat }) => {
   location.hash = 'metadata'
   const { s } = useContext(ConstantsContext)
+
   const [updateBookComponent, { error }] = useMutation(
     query.UPDATE_BOOK_COMPONENT,
   )
+
   const getStandartDate = date =>
     date ? moment(date, DayMonthYear).format(StandartFormat) : null
 
@@ -150,24 +159,29 @@ const BookComponentMetadata = ({ values, dateformat }) => {
           values.metadata.author = values.metadata.author.map(item =>
             omit(item, ['__typename', 'id']),
           )
+
           values.metadata.date_created = getStandartDate(
             values.metadata.date_created,
           )
+
           values.metadata.date_updated = getStandartDate(
             values.metadata.date_updated,
           )
+
           const saveData = await updateBookComponent({
             variables: {
               id: values.id,
               input: pick(values, ['abstract', 'metadata', 'title']),
             },
           })
+
           const notification = {
             message: error
               ? s('notifications.errorUpdateMetadata')
               : s('notifications.succesUpdateMetadata'),
             type: error ? 'danger' : 'success',
           }
+
           Notification(notification)
         }}
       >
@@ -291,7 +305,7 @@ const BookComponentMetadata = ({ values, dateformat }) => {
                 />
               </FormRoot>
               <ActionBar
-                items={[
+                leftComponents={[
                   <Button
                     data-test-id="save-book-component-metadata"
                     key={uniqueId()}
@@ -302,7 +316,6 @@ const BookComponentMetadata = ({ values, dateformat }) => {
                     Save
                   </Button>,
                 ]}
-                position="fixed"
               />
             </form>
           )

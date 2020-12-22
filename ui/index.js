@@ -4,7 +4,7 @@ export { default as Section } from './components/Section'
 export { default as SectionItem } from './components/SectionItem'
 export { default as Pagination } from './components/Datatable/Pagination'
 export { default as Datatable } from './components/Datatable/Table'
-export { default as ActionBar } from './components/ActionBar'
+export { ActionBar } from './components'
 
 export { default as Modal } from './components/Modal/Modal'
 export { default as ModalHeader } from './components/Modal/ModalHeader'

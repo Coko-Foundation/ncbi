@@ -1,9 +1,4 @@
-/* eslint-disable no-unused-expressions */
-/* eslint-disable react/jsx-props-no-spreading */
 /* eslint-disable react/jsx-key */
-/* eslint-disable no-param-reassign */
-/* eslint-disable consistent-return */
-/* eslint-disable react/jsx-sort-props */
 /* eslint-disable react/prop-types */
 import React, { useEffect, useState } from 'react'
 import styled from 'styled-components'
@@ -247,11 +242,12 @@ const BookManagerPage = ({
     if (collapseAll) {
       setCollapsed(
         cloneDeep(
-          // eslint-disable-next-line array-callback-return
           data?.getBook?.bookComponents.map(itm => {
             if (itm.componentType === PART) {
               return itm.id
             }
+
+            return null
           }),
         ),
       )
@@ -284,26 +280,28 @@ const BookManagerPage = ({
       setPageMenu({
         payload: {
           page: [
-            <BookUpload key="book_upload" book={data && data.getBook} />,
-            <BookMetadata key="book_meta" book={data && data.getBook} />,
-            <BookSettings key="book_settings" book={data && data.getBook} />,
-            <BookTeams key="book_teams" book={data && data.getBook} />,
+            <BookUpload book={data && data.getBook} key="book_upload" />,
+            <BookMetadata book={data && data.getBook} key="book_meta" />,
+            <BookSettings book={data && data.getBook} key="book_settings" />,
+            <BookTeams book={data && data.getBook} key="book_teams" />,
           ],
           pushRightAfter: 2,
         },
         type: 'update',
       })
 
-      const updatedSelection = selectedRows.map(sel => {
+      const updatedSelection = selectedRows.map(item => {
+        let selectedItem = item
+
         data.getBook.divisions.forEach(div => {
           div.bookComponents.forEach(bc => {
-            if (sel.id === bc.id) {
-              sel = bc
+            if (item.id === bc.id) {
+              selectedItem = bc
             }
           })
         })
 
-        return sel
+        return selectedItem
       })
 
       setSelectedRows([...updatedSelection])
@@ -318,6 +316,7 @@ const BookManagerPage = ({
       document: query.CONVERT_SUBSCRIPTION,
       updateQuery: (prev, { subscriptionData }) => {
         if (!subscriptionData.data) return prev
+        return null
       },
       variables: { bookId },
     })
@@ -340,7 +339,7 @@ const BookManagerPage = ({
           //   value={search.value}
           //   width="50px!important"
           // />,
-          <BookTOC key="nav_1" book={data?.getBook} />,
+          <BookTOC book={data?.getBook} key="nav_1" />,
           <FilterButton key="nav_2" />,
         ]}
         pushRightAfter={1}
@@ -351,8 +350,6 @@ const BookManagerPage = ({
       <Root>
         {data.getBook.divisions.map(section => [
           <Accordion
-            key="acc_1"
-            label={section.label.replace(/([a-z0-9])([A-Z])/g, '$1 $2')}
             headerRightComponent={
               section.label === 'body' &&
               data?.getBook?.settings.group_chapters_in_parts ? (
@@ -372,14 +369,16 @@ const BookManagerPage = ({
                 </ButtonGroup>
               ) : null
             }
+            key="acc_1"
+            label={section.label.replace(/([a-z0-9])([A-Z])/g, '$1 $2')}
             startExpanded
           >
             {section.label === 'body' && (
               <SelectAll>
                 <Checkbox
+                  checked={selectAll}
                   label="Select all"
                   name="selectAll"
-                  checked={selectAll}
                   onChange={ischecked => setSelectAll(ischecked)}
                 />
               </SelectAll>
@@ -390,10 +389,9 @@ const BookManagerPage = ({
               canDrag={
                 data.getBook.settings?.toc?.order_chapters_by === 'manual'
               }
-              key={`division${section.id}`}
+              collapsed={collapsed}
               divisionId={section.id}
               divisionName={section.label}
-              id={section.id}
               dragComponent={async ({
                 operation,
                 monitor,
@@ -427,6 +425,8 @@ const BookManagerPage = ({
                 // console.log(operation, returnObj)
                 return returnObj
               }}
+              id={section.id}
+              key={`division${section.id}`}
               onRowClick={item => {
                 const bookComponentUrl = `/bookmanager/${bookId}/${item.bookComponentVersionId}`
                 history.push(bookComponentUrl)
@@ -463,9 +463,8 @@ const BookManagerPage = ({
                 }
               }}
               selectedRows={selectedRows}
-              setSelectedRows={setSelectedRows}
-              collapsed={collapsed}
               setCollapsedPart={setCollapsedPart}
+              setSelectedRows={setSelectedRows}
               testId={section.label}
               updateOrder={({
                 listId: divisionId,
@@ -486,7 +485,11 @@ const BookManagerPage = ({
                   divisionId &&
                   data.getBook.divisions.find(x => x.id === divisionId)
 
-                div.label !== 'body' ? (partId = null) : null
+                let idPart = partId
+
+                if (div.label !== 'body') {
+                  idPart = null
+                }
 
                 if (correctDivision && correctPart) {
                   const dataUpdate = cloneDeep(
@@ -530,24 +533,24 @@ const BookManagerPage = ({
                       bookId: data.getBook.id,
                       divisionId,
                       ids: [id],
-                      index: index < 0 ? 0 : index,
-                      partId: partId || null,
+                      index,
+                      idPart,
                     },
                   })
                 } else {
-                  !correctDivision
-                    ? Notification({
-                        type: 'warning',
-                        message: 'Cant drop outside divisions',
-                      })
-                    : null
+                  if (!correctDivision) {
+                    Notification({
+                      type: 'warning',
+                      message: 'Cant drop outside divisions',
+                    })
+                  }
 
-                  !correctPart
-                    ? Notification({
-                        type: 'warning',
-                        message: 'Cant drop in a chapter',
-                      })
-                    : null
+                  if (!correctPart) {
+                    Notification({
+                      type: 'warning',
+                      message: 'Cant drop in a chapter',
+                    })
+                  }
                 }
               }}
             />
@@ -556,20 +559,20 @@ const BookManagerPage = ({
         ])}
       </Root>
       <ActionBar
-        items={[
+        leftComponents={[
           <ConfirmPublishing
-            key="1-update-book-component-status"
             book={data && data.getBook}
             bookComponents={selectedRows}
             data-test-id="update-book-component-status"
             disabled={!Publish}
+            key="1-update-book-component-status"
           />,
           <IconButton
-            key="2-update-book-component-status"
             background={th('colorPrimary')}
             data-test-id="update-book-component-status"
             disabled={!readyToPublish}
             icon="check"
+            key="2-update-book-component-status"
             onClick={() => {
               if (showReadyToPublishModal) {
                 setIsOpen(true)
@@ -583,25 +586,23 @@ const BookManagerPage = ({
             Ready to publish
           </IconButton>,
           <MoveBookComponents
-            key="3-update-book-component-status"
             book={data?.getBook}
-            treeList={bodyTreeList}
             bookComponents={selectedRows}
             disabled={selectedRows.length}
-            setSelectedRows={setSelectedRows}
+            key="3-update-book-component-status"
             setSelectAll={setSelectAll}
+            setSelectedRows={setSelectedRows}
+            treeList={bodyTreeList}
           />,
         ]}
-        position="fixed"
-        pushRightAfter={3}
       />
       <ReadyToPublishModal
+        columns={columns}
+        confirmAction={setReadyToPublish}
+        data={getReviewData() || []}
         hideModal={() => setIsOpen(false)}
         modalIsOpen={modalIsOpen}
         setIsOpen={setIsOpen}
-        confirmAction={setReadyToPublish}
-        data={getReviewData() || []}
-        columns={columns}
         title="Ready to publish"
       />
     </RootPage>

@@ -1,13 +1,8 @@
-/* eslint-disable react/jsx-key */
 /* eslint-disable no-restricted-globals */
-/* eslint-disable no-unused-vars */
-/* eslint-disable no-param-reassign */
-/* eslint-disable no-debugger */
-/* eslint-disable prettier/prettier */
-/* eslint-disable react/prop-types */
 import React, { useRef } from 'react'
+import PropTypes from 'prop-types'
 import { groupBy, map, cloneDeep } from 'lodash'
-import { useMutation, useQuery } from '@apollo/client'
+import { useMutation } from '@apollo/client'
 import { getOperationName } from '@apollo/client/utilities'
 import styled from 'styled-components'
 import { Button, IconButton as uiIconButton } from '@pubsweet/ui'
@@ -24,12 +19,13 @@ const IconButton = styled(uiIconButton)`
   }
 `
 
-export default ({ values, book }) => {
+const ManageTeams = ({ values, book }) => {
   location.hash = 'teams'
   const modalRef = useRef(null)
   const [updateBookTeam] = useMutation(query.UPDATE_BOOK_TEAM)
 
   let verifiedUsers = []
+
   ;((values || {}).teams || []).forEach(team => {
     if (team.members.length) {
       const flatMembers = team.members.map(member => ({
@@ -38,11 +34,13 @@ export default ({ values, book }) => {
         userId: member.user.id,
         username: member.user.username,
       }))
+
       verifiedUsers = verifiedUsers.concat(flatMembers)
     }
   })
 
   const bookTeams = []
+
   if (book && book.teams) {
     book.teams.forEach(team => {
       const bookTeam = cloneDeep(team)
@@ -66,8 +64,9 @@ export default ({ values, book }) => {
             />
 
             <ActionBar
-              items={[
+              leftComponents={[
                 <Button
+                  key="save"
                   onClick={async () => {
                     try {
                       const formData = await modalRef.current.triggerSave()
@@ -96,6 +95,7 @@ export default ({ values, book }) => {
                                   user: { id: group.userId },
                                 }
                               }
+
                               return null
                             })
 
@@ -120,6 +120,7 @@ export default ({ values, book }) => {
                           message: 'User teams saved successfully',
                           type: 'success',
                         })
+
                         window.location.reload(false)
                       }
                     } catch (e) {
@@ -137,6 +138,7 @@ export default ({ values, book }) => {
                 </Button>,
                 <IconButton
                   icon="trash-2"
+                  key="trash"
                   onClick={async () => {
                     modalRef.current.unassign(tableProps.selectedRows)
                     // Notification({
@@ -151,7 +153,6 @@ export default ({ values, book }) => {
                   Remove from team
                 </IconButton>,
               ]}
-              position="fixed"
             />
           </>
         )}
@@ -159,3 +160,15 @@ export default ({ values, book }) => {
     </>
   )
 }
+
+ManageTeams.propTypes = {
+  values: PropTypes.arrayOf(PropTypes.node),
+  book: PropTypes.arrayOf(PropTypes.node),
+}
+
+ManageTeams.defaultProps = {
+  values: [],
+  book: [],
+}
+
+export default ManageTeams

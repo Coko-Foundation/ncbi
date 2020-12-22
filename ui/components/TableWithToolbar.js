@@ -1,21 +1,15 @@
 /* eslint-disable react/prop-types */
-/* eslint-disable no-empty-pattern */
-/* eslint-disable react/prop-types */
-/* eslint-disable no-debugger */
-/* eslint-disable no-param-reassign */
-/* eslint-disable jsx-a11y/label-has-for */
 import React, { useState, useEffect } from 'react'
 import merge from 'deepmerge'
 import { get } from 'lodash'
 
 import useCustomQuery from '../common/useCustomQuery'
 
-import ActionBar from './ActionBar'
-// import IconButton from './IconButton'
+import ActionBar from '.'
 import Pagination from './Datatable/Pagination'
 
 export default ({
-  tools = [],
+  tools,
   toolBarProps,
   pushRightAfter,
   children,
@@ -45,11 +39,12 @@ export default ({
   }
 
   const loadedData = rootResults.results.map(row => {
-    row = { ...row, checked: selectedRows.includes(row.id) }
-    return row
+    const rowChecked = { ...row, checked: selectedRows.includes(row.id) }
+    return rowChecked
   })
 
   const count = rootResults.metadata.total
+
   if (parseInt(count, 10) > 0 && loadedData.length === 0) {
     getData({
       variables: {
@@ -73,6 +68,7 @@ export default ({
       setSelectedRows(['all'])
       return
     }
+
     if (item === false) {
       setSelectedRows([])
       return
@@ -80,12 +76,14 @@ export default ({
 
     if (Array.isArray(item)) {
       const itemIds = item.map(tm => tm.id)
+
       if (item[0].checked) {
         const addSelectedRow = selectedRows.concat(itemIds)
         setSelectedRows([...new Set(addSelectedRow)])
       } else {
         setSelectedRows([...selectedRows.filter(id => !itemIds.includes(id))])
       }
+
       return
     }
 
@@ -94,9 +92,11 @@ export default ({
       setSelectedRows([...selectedRows])
     } else {
       const index = selectedRows.indexOf(item.id)
+
       if (index > -1) {
         selectedRows.splice(index, 1)
       }
+
       setSelectedRows([...selectedRows])
     }
   }
@@ -122,11 +122,11 @@ export default ({
         mergeDataVariables,
         selectedRows,
       })}
-      {tools.length > 0 && (
+      {tools && (
         <ActionBar
-          items={
-            tools &&
-            tools.map(Tool => (
+          leftComponents={
+            tools.left &&
+            tools.left.map(Tool => (
               <Tool
                 key={`tool-${Tool.toString()}`}
                 selectedRows={selectedRows}
@@ -145,6 +145,7 @@ export default ({
                 const { currentPage } = page
                 setSelectedRows([])
                 const variable = variables || initVariables
+
                 getData({
                   variables: merge(variable, {
                     input: {
@@ -155,17 +156,23 @@ export default ({
                   }),
                 })
               }}
-              pageLimit={
-                variables
-                  ? parseInt(variables.input.take, 10)
-                  : parseInt(initVariables.input.take, 10)
-              }
+              pageLimit={variables ? parseInt(variables.input.take, 10) : 10}
               pageNeighbours={1}
               showFirstPage={false}
               totalRecords={parseInt(count, 10)}
             />,
           ]}
-          pushRightAfter={pushRightAfter}
+          rightComponents={
+            tools.right &&
+            tools.right.map(Tool => (
+              <Tool
+                key={`tool-${Tool.toString()}`}
+                selectedRows={selectedRows}
+                setSelectedRows={setSelectedRows}
+                {...toolBarProps}
+              />
+            ))
+          }
         />
       )}
     </>
