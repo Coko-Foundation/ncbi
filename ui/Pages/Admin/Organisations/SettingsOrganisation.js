@@ -28,9 +28,11 @@ const SettingsOrganisation = ({ organisationId }) => {
     notifyOnNetworkStatusChange: true,
     variables: { id: organisationId },
   })
+
   const { s } = useContext(ConstantsContext)
 
   const setPageMenu = useMenu()
+
   useEffect(() => {
     setPageMenu({
       payload: {
@@ -51,28 +53,32 @@ const SettingsOrganisation = ({ organisationId }) => {
         values={data && data.getOrganisation}
       />
       <ActionBar
-        items={[
+        leftComponents={[
           <div key="save">
             <Button
               data-test-id="save-edit-organisation"
               onClick={async () => {
                 const createdData = await modalRef.current.triggerSave()
+
                 if (createdData) {
                   const formData = {
                     id: organisationId,
                     ...createdData,
                   }
+
                   updateOrg({
                     variables: {
                       input: [formData],
                     },
                   })
+
                   const notification = {
                     message: error
                       ? s('notifications.errorUpdateOrg')
                       : s('notifications.successUpdateOrg'),
                     type: error ? 'danger' : 'success',
                   }
+
                   Notification(notification)
                 }
               }}

@@ -3,27 +3,44 @@ import { Button, IconButton } from '@pubsweet/ui'
 
 import { ActionBar } from '../ui/components'
 
-const itemList = [
-  <IconButton icon="trash" primary>
+const leftComponents = [
+  <IconButton icon="book" key="book" primary />,
+  <Button key="add" primary>
+    Add{' '}
+  </Button>,
+  <Button key="edit" primary>
+    Edit
+  </Button>,
+  <Button key="delete" primary>
     Delete
-  </IconButton>,
+  </Button>,
 ]
-const itemsList = [
-  <IconButton icon="book" primary />,
-  <Button primary>Add </Button>,
-  <Button primary>Edit</Button>,
-  <Button primary>Delete</Button>,
+
+const rightComponents = [
+  <Button key="edit" primary>
+    Edit
+  </Button>,
+  <Button key="delete" primary>
+    Delete
+  </Button>,
 ]
 
 export const ActionBarEmpty = () => <ActionBar />
-export const ActionBarSingleButton = () => <ActionBar items={itemList} />
-export const ActionBarMultiButton = () => <ActionBar items={itemsList} />
+export const ActionBarSingleButton = () => (
+  <ActionBar leftComponents={leftComponents} />
+)
+export const ActionBarMultiButton = () => (
+  <ActionBar leftComponents={leftComponents} />
+)
 export const ActionBarMultiButtonRight = () => (
-  <ActionBar rightItems={itemsList} />
+  <ActionBar rightComponents={rightComponents} />
 )
 
 export const ActionBarMultiButtonBothSides = () => (
-  <ActionBar items={itemList} rightItems={itemsList} />
+  <ActionBar
+    leftComponents={leftComponents}
+    rightComponents={rightComponents}
+  />
 )
 
-export default { component: ActionBar, title: 'ActionBar Button' }
+export default { component: ActionBar, title: 'ActionBar' }

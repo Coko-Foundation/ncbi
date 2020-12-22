@@ -82,17 +82,20 @@ const Errors = ({ book, values }) => {
   })
 
   let groupedErrors = []
+
   useEffect(() => {
     groupedErrors = _.groupBy(data?.getErrors, item => {
       return values?.fileVersions?.find(
         version => version.id === item.bookComponentVersionId,
       ).versionName
     })
+
     setShowHistoryData(showHistory && groupedErrors != null)
   }, [data])
 
   const getTablesWithErrors = () => {
     const fileVersions = values?.fileVersions
+
     groupedErrors = _.groupBy(data?.getErrors, item => {
       return fileVersions?.find(
         version => version.id === item.bookComponentVersionId,
@@ -100,6 +103,7 @@ const Errors = ({ book, values }) => {
     })
 
     const tables = []
+
     Object.entries(groupedErrors).forEach(version => {
       const [versionName, errors] = version
 
@@ -226,7 +230,7 @@ const Errors = ({ book, values }) => {
       </Wraper>
 
       <ActionBar
-        items={[
+        rightComponents={[
           <ErrorsHelp
             book={book}
             bookComponent={values}
@@ -235,8 +239,6 @@ const Errors = ({ book, values }) => {
             primary
           />,
         ]}
-        position="fixed"
-        pushRightAfter={-1}
       />
     </>
   )

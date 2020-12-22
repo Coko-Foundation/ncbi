@@ -192,7 +192,7 @@ const Preview = ({ book, values }) => {
     <>
       {previewContent}
       <ActionBar
-        items={[
+        leftComponents={[
           <ConfirmPublishing
             book={book}
             bookComponents={values ? [values] : []}
@@ -229,7 +229,8 @@ const Preview = ({ book, values }) => {
           >
             Ready to publish
           </IconButton>,
-
+        ]}
+        rightComponents={[
           <FeedBack
             book={book}
             bookComponent={values}
@@ -247,8 +248,6 @@ const Preview = ({ book, values }) => {
             primary
           />,
         ]}
-        position="fixed"
-        pushRightAfter={2}
       />
 
       <ReadyToPublishModal

@@ -1,120 +1,94 @@
-/* eslint-disable no-nested-ternary */
-/* eslint-disable react/no-array-index-key */
 import React from 'react'
 import PropTypes from 'prop-types'
 import styled from 'styled-components'
-import { override, th } from '@pubsweet/ui-toolkit'
+import { th } from '@pubsweet/ui-toolkit'
 
-const Root = styled.div`
-  position: ${props => props.position};
-  bottom: 0;
-  width: 100%;
-  background: #fff;
+const Wrapper = styled.div`
+  background: ${th('colorWhite')};
   border-top: 2px solid ${th('colorPrimary')};
-  height: 50px;
-  padding: 0;
-  ${override('ui.ActionBar')};
+  bottom: 0;
+  display: flex;
+  flex-direction: row;
+  padding: ${th('gridUnit')} calc(${th('gridUnit')} * 2);
+  position: fixed;
+  width: 100%;
+
   > div {
-    margin: 0 calc(${th('gridUnit')} * 2);
-    height: 100%;
-    display: flex;
-    flex-direction: row;
+    width: 33.3%;
   }
 `
 
 const Left = styled.div`
   display: flex;
   flex-direction: row;
-  flex-grow: 1;
   height: 100%;
-  align-items: center;
+  justify-content: start;
 `
 
 const Center = styled.div`
+  align-content: center;
+  align-items: center;
   display: flex;
   height: 100%;
-  width: 98%;
-  position: absolute;
-  align-items: center;
-  align-content: center;
   justify-content: center;
 `
+
 const Right = styled.div`
   display: flex;
   flex-direction: row;
   height: 100%;
-  align-items: center;
+  justify-content: flex-end;
 `
+
 const Item = styled.div`
-  margin-right: 8px;
-  margin-left: 8px;
-  z-index: 1;
-  margin: ${props =>
-    props.right ? '0 0 0 8px' : props.left ? '0 8px 0 0' : '0 8px'};
+  margin: ${props => props.margin};
 `
 
 /**
  * A component that can acts as footer action bar for the  bulk actions.
  * Often useful in dashboards, but not limited to them.
  */
-const ActionBar = ({
-  items,
-  pushRightAfter = 0,
-  position,
-  middleComponents,
-}) => {
-  const getItems = (start, to) => {
-    const itemList = []
-    if (start <= to <= items.length) {
-      for (let i = start; i < to; i += 1) {
-        itemList.push(items[i])
-      }
-    }
-    return itemList
-  }
-  // eslint-disable-next-line no-param-reassign
-  pushRightAfter = pushRightAfter || items.length
+const ActionBar = ({ leftComponents, middleComponents, rightComponents }) => {
   return (
-    <Root position={position} pushRightAfter={pushRightAfter}>
-      <div>
-        <Left>
-          {getItems(0, pushRightAfter)?.map((item, index) => (
-            <Item key={`act_left_${index + 1}`} left>
+    <Wrapper>
+      <Left>
+        {leftComponents &&
+          leftComponents?.map((item, index) => (
+            <Item key={`act_left_${index + 1}`} margin="0 8px 0 0">
               {item}
             </Item>
           ))}
-        </Left>
-        <Center>
-          {middleComponents &&
-            middleComponents?.map((component, index) => (
-              <Item key={`act_middle_${index + 1}`}>{component}</Item>
-            ))}
-        </Center>
-        <Right>
-          {getItems(pushRightAfter, items.length)?.map((item, index) => (
-            <Item key={`act_right_${index + 1}`} right>
+      </Left>
+      <Center>
+        {middleComponents &&
+          middleComponents?.map((item, index) => (
+            <Item key={`act_middle_${index + 1}`} margin="0 8px">
               {item}
             </Item>
           ))}
-        </Right>
-      </div>
-    </Root>
+      </Center>
+      <Right>
+        {rightComponents &&
+          rightComponents?.map((item, index) => (
+            <Item key={`act_right_${index + 1}`} margin="0 0 0 8px">
+              {item}
+            </Item>
+          ))}
+      </Right>
+    </Wrapper>
   )
 }
 
 ActionBar.propTypes = {
-  items: PropTypes.arrayOf(PropTypes.element),
-  middleComponents: PropTypes.arrayOf(PropTypes.element),
-  position: PropTypes.string,
-  // eslint-disable-next-line react/require-default-props
-  pushRightAfter: PropTypes.number,
+  leftComponents: PropTypes.arrayOf(PropTypes.node),
+  middleComponents: PropTypes.arrayOf(PropTypes.node),
+  rightComponents: PropTypes.arrayOf(PropTypes.node),
 }
 
 ActionBar.defaultProps = {
-  items: [],
+  leftComponents: [],
   middleComponents: [],
-  position: 'absolute',
-  // pushRightAfter: 0,
+  rightComponents: [],
 }
 
 export default ActionBar

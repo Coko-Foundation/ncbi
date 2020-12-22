@@ -155,35 +155,12 @@ const DashboardPage = props => {
       disableSort: true,
       label: 'Title',
     },
-    // {
-    //   cellRenderer: () => ({ cellData, rowData }) => (
-    //     <span title={cellData}>{new Date(cellData).toLocaleDateString()}</span>
-    //   ),
-    //   dynamicHeight: true,
-    //   dataKey: 'updated',
-    //   disableSort: true,
-    //   label: 'Last Updated',
-    // },
-
-    // {
-    //   cellRenderer: () => ({ cellData, rowData }) => (
-    //     <span title={cellData}>{new Date(cellData).toLocaleDateString()}</span>
-    //   ),
-    //   dynamicHeight: true,
-    //   dataKey: 'updated',
-    //   disableSort: true,
-    //   label: 'Last Published',
-    // },
   ]
 
-  const tools = [
-    PublishBulk,
-    ReadyPublishBulk,
-    ApproveBulk,
-    DownloadBulk,
-    ArchiveBulk,
-    DeleteBulk,
-  ]
+  const tools = {
+    left: [PublishBulk, ReadyPublishBulk, ApproveBulk],
+    right: [DownloadBulk, ArchiveBulk, DeleteBulk],
+  }
 
   useMenu({
     pushRightAfter: 2,
@@ -231,7 +208,6 @@ const DashboardPage = props => {
               props.history.push(`/bookmanager/${rowData.id}`)
             }
             selectedRows={selectedRows}
-            // setPagination={setPagination}
             setSelectedRows={setSelectedRows}
             target="getBooks"
             variables={{

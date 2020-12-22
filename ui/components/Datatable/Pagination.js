@@ -24,9 +24,10 @@ const Button = styled(UiButton)`
 `
 
 const Ul = styled.ul`
-  background: #fff;
+  background: ${th('colorWhite')};
   display: flex;
   list-style: none;
+  margin: 0;
   padding-left: 0;
 
   button.page-link {
@@ -118,10 +119,12 @@ class Pagination extends Component {
     this.totalRecords = typeof totalRecords === 'number' ? totalRecords : 0
     this.navigationIcons = navigationIcons
     this.versionStyle = versionStyle
+
     this.pageNeighbours =
       typeof pageNeighbours === 'number'
         ? Math.max(0, Math.min(pageNeighbours, 2))
         : 0
+
     this.totalPages = Math.ceil(this.totalRecords / this.pageLimit)
 
     this.state = {
@@ -137,6 +140,7 @@ class Pagination extends Component {
   componentDidMount() {
     const currentPage =
       this.props.currentPage || Math.max(0, Math.min(1, this.totalPages))
+
     this.setState({ currentPage })
   }
 
@@ -155,6 +159,7 @@ class Pagination extends Component {
       this.setState({
         currentPage: nextProps.currentPage,
       })
+
       if (nextProps.currentPage === 1) {
         this.setState({ previous: false })
         this.setState({ next: true })
@@ -189,6 +194,7 @@ class Pagination extends Component {
 
   handleMoveLeft = evt => {
     evt.preventDefault()
+
     if (this.state.previous) {
       this.gotoPage(this.state.currentPage - 1)
     }
@@ -196,6 +202,7 @@ class Pagination extends Component {
 
   handleMoveRight = evt => {
     evt.preventDefault()
+
     if (this.state.next) {
       this.gotoPage(this.state.currentPage + 1)
     }
