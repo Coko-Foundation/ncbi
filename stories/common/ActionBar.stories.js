@@ -3,22 +3,15 @@ import { Button, IconButton } from '@pubsweet/ui'
 
 import { ActionBar, ButtonGroup } from '../../ui/components'
 
-const rightComponent = (
-  <ButtonGroup>
-    <Button key="edit" primary>
-      Edit
-    </Button>
-    <Button key="delete" primary>
-      Delete
-    </Button>
-  </ButtonGroup>
-)
-
-export const ActionBarEmpty = () => <ActionBar />
-export const ActionBarSingleButton = () => (
+export const Base = () => (
   <ActionBar leftComponent={<IconButton icon="book" key="book" primary />} />
 )
-export const ActionBarMultiButton = () => (
+
+export const SingleButton = () => (
+  <ActionBar leftComponent={<IconButton icon="book" key="book" primary />} />
+)
+
+export const MultiButton = () => (
   <ActionBar
     leftComponent={
       <ButtonGroup>
@@ -33,20 +26,33 @@ export const ActionBarMultiButton = () => (
     }
   />
 )
-export const ActionBarMultiButtonRight = () => (
-  <ActionBar rightComponent={rightComponent} />
+
+export const RightSide = () => (
+  <ActionBar
+    rightComponent={
+      <ButtonGroup>
+        <Button key="edit" primary>
+          Edit
+        </Button>
+        <Button key="delete" primary>
+          Delete
+        </Button>
+      </ButtonGroup>
+    }
+  />
 )
 
-export const ActionBarMultiButtonBothSides = () => (
+export const Center = () => (
+  <ActionBar middleComponent={<IconButton icon="book" key="book" primary />} />
+)
+
+export const MultipleSides = () => (
   <ActionBar
     leftComponent={
       <ButtonGroup>
         <IconButton icon="book" key="book" primary />
         <Button key="add" primary>
           Add{' '}
-        </Button>
-        <Button key="edit" primary>
-          Edit
         </Button>
       </ButtonGroup>
     }
@@ -54,4 +60,5 @@ export const ActionBarMultiButtonBothSides = () => (
     rightComponent={<IconButton icon="book" key="book" primary />}
   />
 )
+
 export default { component: ActionBar, title: 'Common/ActionBar' }

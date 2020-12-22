@@ -16,27 +16,28 @@ const Box = styled.div`
   justify-content: center;
 `
 
-const Left = styled.div`
+const Side = styled.div`
   margin-right: auto;
-`
-
-const Right = styled.div`
-  margin-left: auto;
 `
 
 /**
  * A component that can acts as footer action bar for the  bulk actions.
  * Often useful in dashboards, but not limited to them.
  */
-const ActionBar = ({ leftComponent, middleComponent, rightComponent }) => {
+const ActionBar = ({
+  className,
+  leftComponent,
+  middleComponent,
+  rightComponent,
+}) => {
   return (
-    <Wrapper>
+    <Wrapper className={className}>
       <Box>
-        <Left>{leftComponent}</Left>
+        <Side>{leftComponent}</Side>
       </Box>
       <Box>{middleComponent}</Box>
       <Box>
-        <Right>{rightComponent}</Right>
+        <Side>{rightComponent}</Side>
       </Box>
     </Wrapper>
   )
