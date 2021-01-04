@@ -1,0 +1,69 @@
+/* eslint-disable no-return-await */
+const ftp = require('basic-ftp')
+const logger = require('@pubsweet/logger')
+
+class FtpAdapter {
+  constructor(config) {
+    this.config = { ...config.get('ncbi.ftp') }
+
+    if (process.env.NCBI_FTP_HOST) {
+      this.config.host = process.env.NCBI_FTP_HOST
+
+      if (process.env.NCBI_FTP_PASSWORD) {
+        this.config.password = process.env.NCBI_FTP_PASSWORD
+      }
+
+      if (process.env.NCBI_FTP_USER) {
+        this.config.user = process.env.NCBI_FTP_USER
+      }
+    }
+  }
+
+  async connection() {
+    this.client = new ftp.Client()
+    this.client.ftp.verbose = true
+
+    try {
+      await this.client.access(this.config)
+      logger.info('FTP connected')
+    } catch (error) {
+      logger.error(error)
+      throw error
+    }
+
+    return this.client
+  }
+
+  async send(localPath, remotePath) {
+    try {
+      return await this.client.uploadFrom(localPath, remotePath)
+    } catch (error) {
+      logger.error(error)
+      throw error
+    }
+  }
+
+  async receive(writeStream, remotePath) {
+    let receivedFile = false
+
+    try {
+      receivedFile = await this.client.downloadTo(writeStream, remotePath)
+    } catch (error) {
+      logger.error(error)
+      throw error
+    }
+
+    logger.info(`Download file ${remotePath}`)
+    return receivedFile
+  }
+
+  close() {
+    this.client.close()
+    this.client = null
+  }
+
+  get isClosed() {
+    return this.client.closed
+  }
+}
+module.exports = FtpAdapter

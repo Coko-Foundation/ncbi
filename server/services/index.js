@@ -8,7 +8,6 @@ const BookComponentOrder = require('./bookComponent/bookComponentOrder')
 const DivisionService = require('./division/divisionService')
 const SearchService = require('./search/searchService')
 const StreamService = require('./stream/streamService')
-const NcbiConnectionFactory = require('./ncbiConnectionManager/ncbiConnectionFactory')
 const WordPackage = require('./ncbiConnectionManager/wordPackage')
 const BookComponentService = require('./bookComponent/bookComponentService')
 const FileService = require('./file/fileService')
@@ -31,7 +30,6 @@ module.exports = {
   DivisionService,
   FileService,
   FileVersionStatus,
-  NcbiConnectionFactory,
   ParseMessage,
   ReviewService,
   SearchService,
