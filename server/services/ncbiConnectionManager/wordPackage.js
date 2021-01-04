@@ -8,7 +8,7 @@ const Zip = require('adm-zip')
 const crypto = require('crypto')
 
 const { NcbiNotificationMessage } = require('@pubsweet/models')
-const FtpAdapter = require('./ftpAdapter')
+const FtpAdapter = require('../ftp/ftpAdapter')
 const StreamService = require('../stream/streamService')
 const NcbiService = require('./ncbiService')
 

@@ -14,7 +14,7 @@ const {
 } = require('@coko/server')
 
 const NcbiService = require('./ncbiService')
-const FtpAdapter = require('./ftpAdapter')
+const FtpAdapter = require('../ftp/ftpAdapter')
 
 const FTP_WORD_OUTPUT_PATH = '/convert/word/out'
 
