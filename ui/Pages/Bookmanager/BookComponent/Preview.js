@@ -177,11 +177,11 @@ const Preview = ({ book, values }) => {
     previewContent = (
       <iframe
         frameBorder="0"
-        height="700"
         marginHeight="0"
         marginWidth="0"
         // onLoad={setLoading(false)}
         src={previewLink}
+        style={{ height: 'calc(100vh - 60px)' }}
         title="prev"
         width="100%"
       />
