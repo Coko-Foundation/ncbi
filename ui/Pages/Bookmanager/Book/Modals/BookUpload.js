@@ -180,9 +180,9 @@ export default ({ book }) => {
               . <br />
               Supplementary files must be uploaded directly to the associated
               chapter. <br />
-              The document filename is limited to 19 characters. Filenames:{' '}
-              <br />
+              Document filenames: <br />
               <ul>
+                <li>are limited to 19 characters in length</li>
                 <li>
                   should only contain letters, numbers, hyphens, dashes,
                   periods, and underscores
