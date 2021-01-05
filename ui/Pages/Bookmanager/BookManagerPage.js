@@ -539,7 +539,7 @@ const BookManagerPage = ({
                       divisionId,
                       ids: [id],
                       index,
-                      idPart,
+                      partId: idPart,
                     },
                   })
                 } else {
