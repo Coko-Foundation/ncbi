@@ -87,10 +87,10 @@ class BookComponentConversion extends InputMessage {
   }
 
   async extractDatafromConvertedFile(val) {
-    const { source } = this.files[val.data.job_id].convertedFile
     let parsedData = null
 
     try {
+      const { source } = this.files[val.data.job_id].convertedFile
       parsedData = new BookPart(source.toString())
 
       logger.kafka(

@@ -6,8 +6,8 @@ const ExtractFiles = require('../ncbiConnectionManager/ExtractFiles')
 
 // eslint-disable-next-line import/newline-after-import
 ;(async () => {
-  const notification = await NcbiNotificationMessage.query().findOne({
-    job_id: '1a9e36',
+  const notificationData = await NcbiNotificationMessage.query().findOne({
+    job_id: '857a89',
   })
 
   const entity = new BookComponentConversion()
@@ -16,7 +16,9 @@ const ExtractFiles = require('../ncbiConnectionManager/ExtractFiles')
   // Parse Message
   const ncbiParse = new NcbiParse('convert_word_book_chapter_receipt')
 
-  const parsed = await ncbiParse.parseMessage(JSON.stringify(notification.data))
+  const parsed = await ncbiParse.parseMessage(
+    JSON.stringify(notificationData.data),
+  )
 
   if (parsed) {
     notifications.push(ncbiParse)
@@ -26,21 +28,19 @@ const ExtractFiles = require('../ncbiConnectionManager/ExtractFiles')
   entity.setFiles(await extractFiles.start())
   entity.setNotifications(notifications)
 
-  const messagesProccessed = await entity.handleMessage()
+  await entity.handleMessage()
 
   await Promise.all(
-    messagesProccessed.map(async message => {
-      if (message.bookComponent) {
-        await NcbiNotificationMessage.query()
-          .patch({
-            proccessed: true,
-          })
-          .findOne({
-            jobId: message.jobId,
-            proccessed: false,
-            uploaded: true,
-          })
-      }
+    notifications.map(async notification => {
+      await NcbiNotificationMessage.query()
+        .patch({
+          proccessed: true,
+        })
+        .findOne({
+          jobId: notification.data.job_id || notification.data.package_id,
+          proccessed: false,
+          uploaded: true,
+        })
     }),
   )
 })()

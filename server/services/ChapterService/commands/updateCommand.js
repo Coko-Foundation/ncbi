@@ -11,7 +11,7 @@ const DivisionService = require('../../division/divisionService')
 class UpdateCommand {
   constructor(data) {
     this.data = omit(data, ['files'])
-    this.files = data.files
+    this.files = data.files || []
   }
 
   async run() {
