@@ -611,6 +611,7 @@ module.exports = {
     conversionCompleted: {
       resolve: async (bookComponent, _, context) => {
         const bc = new BookComponent(bookComponent)
+
         return await bc
           .getBookComponentVersions()
           .orderByRaw('file_versions.version_name::int desc')

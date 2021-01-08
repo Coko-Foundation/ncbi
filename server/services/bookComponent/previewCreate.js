@@ -67,12 +67,15 @@ class PreviewCreate {
       },
     )
 
-    const packageFiles = files.map(({ file }) => ({
-      ...file,
-      chapter: fileVersion.metadata.book_component_id,
-      source: file.category === 'converted' ? convertedSource : file.source,
-      versionName: fileVersion.versionName,
-    }))
+    const packageFiles = files
+      .filter(file => file.category !== 'converted')
+      .concat([convertedXml])
+      .map(({ file }) => ({
+        ...file,
+        chapter: fileVersion.metadata.book_component_id,
+        source: file.category === 'converted' ? convertedSource : file.source,
+        versionName: fileVersion.versionName,
+      }))
 
     logger.kafka(`Sent FileVersion ${fileVersion.id} to get the Preview`)
 

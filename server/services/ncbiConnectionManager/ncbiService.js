@@ -49,8 +49,8 @@ class NcbiService {
     return await work.execute()
   }
 
-  close() {
-    this.ncbiInterface.close()
+  async close() {
+    return this.ncbiInterface.close()
   }
 }
 

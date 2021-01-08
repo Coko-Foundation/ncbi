@@ -119,6 +119,7 @@ class ChapterPackage {
         const savedJobQueue = await jobQueue.save()
 
         logger.kafka(`send Package to ftp: ${val[0].name}`)
+
         await this.service.send(val[0].data, val[0].name)
 
         logger.kafka(`send Package to ftp: ${val[1].name}`)
@@ -141,7 +142,7 @@ class ChapterPackage {
       }
     }
 
-    this.service.close()
+    await this.service.close()
   }
 }
 

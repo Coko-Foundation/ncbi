@@ -1,8 +1,4 @@
-const {
-  BookComponentVersion,
-  BookComponent,
-  Errors,
-} = require('@pubsweet/models')
+const { BookComponentVersion, Errors } = require('@pubsweet/models')
 
 const getErrors = async (_, { bookComponentVersionId, showHistory }, ctx) => {
   let errors = []
@@ -16,13 +12,14 @@ const getErrors = async (_, { bookComponentVersionId, showHistory }, ctx) => {
       id: bookComponentVersionId,
     })
 
-    const bookComponent = await BookComponent.query().findOne({
-      bookComponentVersionId: bookComponentVersion.bookComponentId,
+    const bookComponent = await BookComponentVersion.query().where({
+      bookComponentId: bookComponentVersion.bookComponentId,
     })
 
-    errors = await Errors.query().where({
-      bookComponentId: bookComponent.id,
-    })
+    errors = await Errors.query().whereIn(
+      'bookComponentVersionId',
+      bookComponent.map(bc => bc.id),
+    )
   }
 
   return errors

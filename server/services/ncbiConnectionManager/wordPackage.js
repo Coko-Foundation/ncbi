@@ -124,7 +124,7 @@ class WordPackage {
       }
     }
 
-    this.service.close()
+    await this.service.close()
   }
 }
 
