@@ -16,10 +16,12 @@ const getErrors = async (_, { bookComponentVersionId, showHistory }, ctx) => {
       bookComponentId: bookComponentVersion.bookComponentId,
     })
 
-    errors = await Errors.query().whereIn(
-      'bookComponentVersionId',
-      bookComponent.map(bc => bc.id),
-    )
+    errors = await Errors.query()
+      .whereIn(
+        'bookComponentVersionId',
+        bookComponent.map(bc => bc.id),
+      )
+      .orderBy('created')
   }
 
   return errors
