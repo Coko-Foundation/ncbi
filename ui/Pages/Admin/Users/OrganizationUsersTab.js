@@ -13,11 +13,13 @@ import { CellMeasurerCache } from 'react-virtualized'
 import { useQuery } from '@apollo/client'
 import query from '../graphql'
 import { Table } from '../../../components/Datatable'
-import { UpdateStatusBulk, UpdateTeamsBulk } from '.'
 import UsersModal from './Modals/UserModal'
 import { TableWithToolbar, SecondaryMenu } from '../../../components'
 import ConstantsContext from '../../../../app/constantsContext'
 import InviteUser from './Modals/InviteUser'
+
+import UpdateStatusBulk from './UpdateStatusBulk'
+import UpdateTeamsBulk from './UpdateTeamsBulk'
 
 //#region Styles
 const Root = styled.div`
@@ -25,6 +27,7 @@ const Root = styled.div`
   flex-direction: column;
   width: 100%;
 `
+
 const TextField = styled(uiTextField)`
   margin: 0;
   max-height: 30px;
@@ -78,6 +81,7 @@ const UsersTab = ({ organisationId, props }) => {
   location.hash = 'users'
   const [searchValue, setSearchValue] = useState('')
   const [rowModal, setRowModal] = useState()
+
   const variables = initialValues({
     organization: organisationId,
     searchValue,
@@ -91,6 +95,7 @@ const UsersTab = ({ organisationId, props }) => {
   const teams = data?.getOrganisation?.teams.filter(
     team => team.role !== 'user',
   )
+
   const columns = [
     {
       cellRenderer: () => ({ ...params }) => params.cellData,
@@ -120,12 +125,15 @@ const UsersTab = ({ organisationId, props }) => {
     {
       cellRenderer: () => ({ ...params }) => {
         const isPublisher = data?.getOrganisation.settings.type === 'publisher'
+
         const admin =
           (params.cellData || []).filter(cell => cell.role === 'orgAdmin')
             .length === 1
             ? 'Admin'
             : ''
+
         let secondRole = ''
+
         if (isPublisher) {
           secondRole =
             (params.cellData || []).filter(cell => cell.role === 'editor')
@@ -143,6 +151,7 @@ const UsersTab = ({ organisationId, props }) => {
                 )[0].name
               : ''
         }
+
         const separator = admin && secondRole !== '' ? ', ' : ''
         return (
           <>
@@ -181,6 +190,7 @@ const UsersTab = ({ organisationId, props }) => {
             </RoundIcon>
           )
         }
+
         return null
       },
       dataKey: 'status',
@@ -189,6 +199,7 @@ const UsersTab = ({ organisationId, props }) => {
       width: 500,
     },
   ]
+
   const { s } = useContext(ConstantsContext)
 
   // eslint-disable-next-line consistent-return

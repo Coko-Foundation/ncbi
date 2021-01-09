@@ -1,6 +1,6 @@
 /* eslint-disable react/prop-types */
 import React from 'react'
-import { Confirm } from '.'
+import Confirm from './Confirm'
 
 const DeleteConfirmation = ({
   title,

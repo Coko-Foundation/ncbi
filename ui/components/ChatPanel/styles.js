@@ -5,11 +5,15 @@ import styled from 'styled-components'
 import { IconButton as uiIconButton, Icon } from '@pubsweet/ui'
 // import Modal from 'react-modal'
 import { th } from '@pubsweet/ui-toolkit'
-import { Modal, Button, ModalBody as uiModalBody } from '..'
+
+import Button from '../Button'
+import Modal from '../Modal/Modal'
+import uiModalBody from '../Modal/ModalBody'
 
 export const Root = styled.div`
   font-family: ${th('fontReading')};
 `
+
 export const PapperIcon = styled(Icon)`
   background: #eee;
   color: ${th('colorArchive')};
@@ -29,6 +33,7 @@ export const ModalBody = styled(uiModalBody)`
   padding-right: 0;
   box-shadow: -15px 0px calc(${th('gridUnit')}*3) 0px rgba(33, 33, 33, 0.15);
 `
+
 export const FeedBackItemsContainer = styled.div`
   display: flex;
   flex-direction: column;
@@ -47,6 +52,7 @@ export const StyledModal = styled(Modal)`
   bottom: 0px !important;
   min-width: 35%;
 `
+
 export const FeedBack = styled.div`
   display: flex;
   flex-direction: column;
@@ -61,6 +67,7 @@ export const FeedBack = styled.div`
     word-break: break-all;
   }
 `
+
 export const FeedBackOptions = styled.div`
   display: flex;
   flex-direction: column;
@@ -72,6 +79,7 @@ export const FeedBackOptions = styled.div`
   margin-top: ${th('gridUnit')};
   margin-right: ${th('gridUnit')};
 `
+
 export const ChatContainer = styled.div`
   border-top: calc(${th('gridUnit')} / 4) solid #eee;
   display: flex;
@@ -85,6 +93,7 @@ export const Container = styled.div`
   justify-content: space-between;
   width: 100%;
 `
+
 export const ContainerRight = styled.div`
   display: flex;
   flex-direction: row-reverse;
@@ -99,6 +108,7 @@ export const Author = styled.div`
   font-weight: 700;
   width: 50%;
 `
+
 export const Date = styled.div`
   width: 50%;
   display: flex;
@@ -110,6 +120,7 @@ export const Type = styled.div`
   width: 100%;
   color: ${props => props.color};
 `
+
 export const File = styled.div`
   width: 100%;
   text-decoration: underline;
@@ -117,6 +128,7 @@ export const File = styled.div`
   color: #686868;
   cursor: s-resize;
 `
+
 export const Label = styled.label`
   display: flex;
   cursor: ${props => (props.disabled ? 'disabled' : 'pointer')};
@@ -137,6 +149,7 @@ export const Action = styled.div`
     padding: ${th('gridUnit')};
   }
 `
+
 export const VerticalContainer = styled.div`
   display: flex;
   flex-direction: column;
@@ -218,6 +231,7 @@ export const ButtonsContainer = styled.div`
   justify-content: space-between;
   align-content: flex-end;
 `
+
 export const SendButton = styled(Button)`
   height: 36px;
   padding: 0 3px;
@@ -228,11 +242,13 @@ export const SendButton = styled(Button)`
   align-items: center;
   justify-content: center;
 `
+
 export const Line = styled.div`
   height: 0px;
   border: 1px solid ${th('colorPrimaryDarker')};
   margin-bottom: ${th('gridUnit')};
 `
+
 export const IconButton = styled(uiIconButton)`
   padding: 0 8px;
   border-radius: ${th('borderRadius')};
@@ -246,6 +262,7 @@ export const IconButton = styled(uiIconButton)`
     min-width: 15px;
   }
 `
+
 export const InputWrapper = styled.div`
   display: ${props => (props.hidden ? 'none' : 'flex')};
   align-items: flex-start;
@@ -267,6 +284,7 @@ export const ColumnWraper = styled.div`
   flex-wrap: nowrap;
   padding: ${th('gridUnit')};
 `
+
 export const Column = styled.div`
   /* flex-grow: 1; */
   flex: ${props => (props.grow === 0 ? '1 auto' : '0 30%')};

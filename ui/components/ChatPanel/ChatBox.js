@@ -8,8 +8,18 @@ import { useQuery } from '@apollo/client'
 import styled from 'styled-components'
 import _ from 'lodash'
 import Modal from 'react-modal'
-import { ModalBody as ModalBodyUi, Spinner, NextPageButton } from '..'
-import { Root, IconButton, ContainerRight, FeedBackItemsContainer } from '.'
+
+import ModalBodyUi from '../Modal/ModalBody'
+import Spinner from '../Spinner'
+import NextPageButton from '../NextPageButton'
+
+import {
+  Root,
+  IconButton,
+  ContainerRight,
+  FeedBackItemsContainer,
+} from './styles'
+
 import ChatItem from './ChatItem'
 import ChatInput from './ChatInput'
 

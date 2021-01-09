@@ -7,7 +7,7 @@ import { Icon } from '@pubsweet/ui'
 import config from 'config'
 import { capitalize } from 'lodash'
 import { Container, FeedBack, Author, Date, File, Action } from './styles'
-import { Status } from '..'
+import Status from '../Status'
 
 // eslint-disable-next-line consistent-return
 const formatComment = comment => {

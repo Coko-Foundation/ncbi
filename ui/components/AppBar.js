@@ -7,7 +7,7 @@ import PropTypes from 'prop-types'
 import { useHistory } from 'react-router-dom'
 import { th } from '@pubsweet/ui-toolkit'
 import { Action, Icon, Link } from '@pubsweet/ui'
-import { UserMenuItem } from '.'
+import UserMenuItem from './UserMenuItem'
 import Logo from '../../public/bcms-logo.png'
 
 // #region styled-components

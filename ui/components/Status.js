@@ -3,6 +3,7 @@ import React, { useContext } from 'react'
 import { th } from '@pubsweet/ui-toolkit'
 import PropTypes from 'prop-types'
 import styled from 'styled-components'
+
 import {
   WarningIcon,
   QueryIcon,
@@ -21,7 +22,7 @@ import {
   LockIcon,
   UnLockIcon,
   ConvertingIcon,
-} from '.'
+} from './Icons'
 import ConstantsContext from '../../app/constantsContext'
 
 const Root = styled.div`
@@ -38,6 +39,7 @@ const VerticalSeparator = styled.div`
   margin-left: 4px;
   margin-right: 4px;
 `
+
 const Number = styled.div`
   margin-left: 4px;
   margin-right: 4px;
@@ -48,11 +50,14 @@ const Number = styled.div`
  */
 const Status = ({ status, ...props }) => {
   let icon, text
-  // eslint-disable-next-line react/destructuring-assignment
-  if (props.type === 'file') {
-    icon = props.locked ? <LockIcon /> : <UnLockIcon />
+  const { locked, type } = props
+
+  if (type === 'file') {
+    icon = locked ? <LockIcon /> : <UnLockIcon />
   }
+
   const { s } = useContext(ConstantsContext)
+
   const [
     NewVersion,
     Error, // 1
@@ -151,6 +156,7 @@ const Status = ({ status, ...props }) => {
       break
     case InReview[0]:
       text = s(InReview[1])
+
       if (!icon) {
         icon =
           props.revise || props.approved ? (
@@ -165,6 +171,7 @@ const Status = ({ status, ...props }) => {
               {text}
             </>
           )
+
         text = ''
       }
 
