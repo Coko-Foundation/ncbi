@@ -2,27 +2,27 @@ import React, { useState } from 'react'
 import styled from 'styled-components'
 import PropTypes from 'prop-types'
 import { th } from '@pubsweet/ui-toolkit'
-import { Tab } from '../components'
+import Tab from './Tab'
 
 // #region styled-components
 const TabsContainer = styled.div`
+  align-content: start;
+  align-items: start;
   background: ${props => (props.dynamic ? th('colorWhite') : '#e7e7e7')};
   border-bottom: ${props => (props.dynamic ? '1px solid #CBCBCB' : 'none')};
   display: flex;
   flex-direction: row;
-  align-content: start;
-  align-items: start;
+  font-family: ${th('fontInterface')};
+  font-size: 12pt;
   justify-content: start;
+  min-height: calc(${th('gridUnit')} * 5);
   padding: ${th('gridUnit')} calc(${th('gridUnit')} * 2) 0
     calc(${th('gridUnit')} * 2);
-  min-height: calc(${th('gridUnit')} * 5);
-  font-size: 12pt;
-  font-family: 'Open Sans Pro';
 `
 
 const TabContent = styled.div`
-  display: flex;
   align-items: left;
+  display: flex;
   padding-top: ${th('gridUnit')};
 `
 // #endregion

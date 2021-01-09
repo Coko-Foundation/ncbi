@@ -11,6 +11,7 @@ import { Icon, Radio, ErrorText } from '@pubsweet/ui'
 import { MentionsInput, Mention } from 'react-mentions'
 import _ from 'lodash'
 import useUploadFile from '../../common/useUploadFile'
+
 import {
   PapperIcon,
   FeedBackOptions,
@@ -22,14 +23,9 @@ import {
   Label,
 } from './styles'
 
-import {
-  Spinner,
-  LetterIcon,
-  ApproveIcon,
-  ReviewIcon,
-  ReviseIcon,
-  Notification,
-} from '..'
+import { LetterIcon, ApproveIcon, ReviewIcon, ReviseIcon } from '../Icons'
+import Spinner from '../Spinner'
+import Notification from '../Notification'
 
 const [RequestReview, RequestChanges, Approve, Comment] = [
   'in-review',

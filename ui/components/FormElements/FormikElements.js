@@ -10,7 +10,7 @@ import Select from 'react-select'
 import { fadeIn, th } from '@pubsweet/ui-toolkit'
 import { get } from 'lodash'
 
-import { Toggle } from '..'
+import Toggle from '../Toggle'
 
 const Error = styled.div.attrs(props => ({ role: 'alert' }))`
   animation: ${fadeIn} 0.2s;
@@ -59,10 +59,12 @@ export const TextFieldComponent = ({
     if (isTouched) return true
     return false
   }
+
   const validationStatus = () => {
     if (showError()) return 'error'
     return 'default'
   }
+
   return (
     <Wrapper className={className} inline={inline}>
       {inline && (
@@ -146,6 +148,7 @@ export const SelectComponent = ({
       } else {
         setFieldValue(field.name, null)
       }
+
       if (onChange) {
         onChange(selected)
       }
@@ -170,6 +173,7 @@ export const ToggleComponent = ({
     name={field.name}
     onClick={value => {
       setFieldValue(field.name, !field.value)
+
       if (onClick) {
         onClick(!field.value)
       }
