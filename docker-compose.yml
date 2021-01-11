@@ -55,6 +55,7 @@ services:
       - ${SERVER_PORT:-3000}:${SERVER_PORT:-3000}
     environment:
       - NODE_ENV=${NODE_ENV:-development}
+      - SERVER_PORT=${SERVER_PORT:-3000}
       - POSTGRES_USER=${POSTGRES_USER:-dev}
       - POSTGRES_PASSWORD=${POSTGRES_PASSWORD:-password}
       - POSTGRES_DB=${POSTGRES_DB:-ncbi_dev}

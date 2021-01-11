@@ -50,6 +50,7 @@
   "dependencies": {
     "@apollo/client": "^3.2.6",
     "@coko/server": "^1.6.1",
+    "@fontsource/source-sans-pro": "^4.1.0",
     "@pubsweet/base-model": "^3.6.5",
     "@pubsweet/client": "^11.0.2",
     "@pubsweet/coko-theme": "^5.1.23",
@@ -73,7 +74,6 @@
     "deepmerge": "^4.2.2",
     "faker": "^4.1.0",
     "file-type": "^14.6.2",
-    "fontsource-source-sans-pro": "^3.0.9",
     "forever-monitor": "^3.0.1",
     "formik": "^2.1.4",
     "fs-extra": "^8.1.0",
