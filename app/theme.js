@@ -5,7 +5,7 @@ import { merge } from 'lodash'
 
 import cokoTheme from '@pubsweet/coko-theme'
 import { th, grid } from '@pubsweet/ui-toolkit'
-import 'fontsource-source-sans-pro'
+import '@fontsource/source-sans-pro'
 
 const activeTab = css`
   background: #fff;
@@ -216,4 +216,5 @@ const edits = {
 }
 
 const editedTheme = merge(cokoTheme, edits)
+
 export default editedTheme

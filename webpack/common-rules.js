@@ -1,5 +1,6 @@
-const babelIncludes = require('./babel-includes')
 const MiniCssExtractPlugin = require('mini-css-extract-plugin')
+
+const babelIncludes = require('./babel-includes')
 
 module.exports = [
   { test: /\.tsx?$/, loader: 'ts-loader' },
@@ -29,14 +30,12 @@ module.exports = [
   { test: /\.png|\.jpg$/, loader: 'url-loader' },
   {
     test: /\.woff|\.woff2|\.svg|.eot|\.ttf/,
-    loader: [
-      {
-        loader: 'url-loader',
-        options: {
-          name: 'static/media/[name].[hash:8].[ext]',
-        },
-      },
-    ],
+    loader: 'url-loader',
+    options: {
+      name: 'static/media/[name].[hash:8].[ext]',
+      // fonts break without this line, revisit when webpack dependencies are upgraded
+      esModule: false,
+    },
   },
   { test: /\.html$/, loader: 'html-loader' },
   {
