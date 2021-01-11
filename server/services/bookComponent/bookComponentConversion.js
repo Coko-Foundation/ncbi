@@ -73,7 +73,9 @@ class BookComponentConversion extends InputMessage {
 
       const createdBookComponent = await chapter.executeCommand('update')
 
-      pubsub.publish(`${CONVERSION_COMPLETED}.${bookId}`, createdBookComponent)
+      pubsub.publish(`${CONVERSION_COMPLETED}.${bookId}`, {
+        id: createdBookComponent.id,
+      })
 
       if (!val.hasErrors()) {
         logger.kafka(`Start Preview job id: ${val.data.job_id}`)

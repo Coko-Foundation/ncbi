@@ -28,12 +28,14 @@ class NcbiParse {
           'timestamp',
           'url',
         ])
+
         this.data.status = parseInt(this.data.status, 10)
       }
     } catch (error) {
       logger.kafka(
         `Couldn't Parsed Message ${JSON.stringify(error)} message: ${message}`,
       )
+
       throw Error(`could not read message ${error}`)
     }
 

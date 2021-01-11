@@ -1,5 +1,6 @@
 const { NcbiNotificationMessage } = require('@pubsweet/models')
 const BookComponentConversion = require('../bookComponent/bookComponentConversion')
+const BookComponentPreview = require('../bookComponent/bookComponentPreview')
 const NcbiParse = require('../ncbiConnectionManager/ncbiParse')
 
 const ExtractFiles = require('../ncbiConnectionManager/ExtractFiles')
@@ -7,14 +8,20 @@ const ExtractFiles = require('../ncbiConnectionManager/ExtractFiles')
 // eslint-disable-next-line import/newline-after-import
 ;(async () => {
   const notificationData = await NcbiNotificationMessage.query().findOne({
-    job_id: '76713b',
+    job_id: '12c9b3',
   })
 
-  const entity = new BookComponentConversion()
+  let entity = {}
+
+  if (notificationData.topic === 'convert_word_book_chapter_receipt') {
+    entity = new BookComponentConversion()
+  } else if (notificationData.topic === 'ingest_book_chapter_receipt') {
+    entity = new BookComponentPreview()
+  }
 
   const notifications = []
   // Parse Message
-  const ncbiParse = new NcbiParse('convert_word_book_chapter_receipt')
+  const ncbiParse = new NcbiParse(notificationData.topic)
 
   const parsed = await ncbiParse.parseMessage(
     JSON.stringify(notificationData.data),
