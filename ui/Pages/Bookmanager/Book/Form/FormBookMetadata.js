@@ -8,6 +8,8 @@
 /* eslint-disable react/prop-types */
 /* eslint-disable camelcase */
 /* eslint-disable prefer-destructuring */
+/* stylelint-disable declaration-no-important */
+
 import config from 'config'
 import React, { useImperativeHandle, useEffect, useState } from 'react'
 import { withFormik, Form, Field, ErrorMessage } from 'formik'
@@ -45,22 +47,23 @@ const CoverInputWrapper = styled.div`
 `
 
 const TextArea = styled(uiTextArea)`
-  margin-bottom: 0 !important;
   border: 1px dashed ${th('colorBorder')};
+  margin-bottom: 0 !important;
   margin-left: auto;
+
   &:focus {
     border: 1px dashed ${th('colorPrimary')};
   }
 `
 
 const UiField = styled(Field)`
-  width: 70%;
   height: calc(${th('gridUnit')} * 4);
+  width: 70%;
 `
 
 const Label = styled.div`
-  width: 30%;
   text-align: left;
+  width: 30%;
 `
 
 const TextAreaField = styled(Field)`
@@ -78,20 +81,20 @@ const Container = styled.div`
 `
 
 const Dropzone = styled.div`
-  width: 70%;
-  height: 150px;
-  max-width: 100px;
-  flex-grow: 1;
+  align-items: center;
   background-color: #fff;
   border: 2px dashed
     ${props => (!props.isDragging ? th('colorBorder') : th('colorPrimary'))};
   display: flex;
-  align-items: center;
-  justify-content: center;
-  margin: 0 8px;
   flex-direction: column;
+  flex-grow: 1;
+  height: 150px;
+  justify-content: center;
   margin: 8px;
+  max-width: 100px;
   padding: 0;
+  width: 70%;
+
   span {
     text-align: center;
   }
@@ -101,6 +104,7 @@ const ButtonsContainer = styled.div`
   display: flex;
   flex-direction: column;
   justify-content: space-around;
+
   button {
     height: auto;
   }
@@ -113,13 +117,15 @@ const Filename = styled.div`
 
 const StyledWrapper = styled.div`
   width: 70%;
+
   [name='metadata.pub_date'] {
     border: none;
     border-bottom: 1px dashed gray;
-    overflow: hidden;
     justify-content: space-around;
+    overflow: hidden;
     width: 100%;
   }
+
   .react-datepicker-wrapper {
     width: 100%;
   }

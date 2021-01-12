@@ -6,10 +6,25 @@ import { useMutation } from '@apollo/client'
 import { getOperationName } from '@apollo/client/utilities'
 import styled from 'styled-components'
 import { Button, IconButton as uiIconButton } from '@pubsweet/ui'
-import { TableWithToolbar, ActionBar, Notification } from '../../../components'
+import {
+  TableWithToolbar,
+  ActionBar,
+  Notification,
+  ButtonGroup,
+} from '../../../components'
 import FormBookComponentTeam from './teams/FormBookComponentTeam'
 
 import query from '../graphql'
+
+const FormWrapper = styled.div`
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+
+  > div:first-child {
+    flex-grow: 1;
+  }
+`
 
 const IconButton = styled(uiIconButton)`
   padding-right: 8px;
@@ -50,114 +65,112 @@ const ManageTeams = ({ values, book }) => {
     })
   }
 
-  return (
-    <>
-      <TableWithToolbar tools={[]}>
-        {tableProps => (
-          <>
-            <FormBookComponentTeam
-              bookComponent={values}
-              formikFormRef={modalRef}
-              tableProps={tableProps}
-              teamBookMembers={bookTeams}
-              teamMembers={verifiedUsers}
-            />
+  const handleClickSave = async () => {
+    try {
+      const formData = await modalRef.current.triggerSave()
 
-            <ActionBar
-              leftComponents={[
+      if (formData) {
+        values.teams.forEach(team => {
+          if (!formData.teamMembers.find(data => data.teamId === team.id)) {
+            formData.teamMembers.push({
+              teamId: team.id,
+              userId: null,
+            })
+          }
+        })
+
+        const updatedTeams = map(
+          groupBy(formData.teamMembers, data => data.teamId),
+          grouped => {
+            const members = grouped.map(group => {
+              if (group.userId) {
+                return {
+                  status: 'enabled',
+                  user: { id: group.userId },
+                }
+              }
+
+              return null
+            })
+
+            return {
+              id: grouped[0].teamId,
+              team: { members },
+            }
+          },
+        )
+
+        await updateBookTeam({
+          awaitRefetchQueries: true,
+          refetchQueries: [getOperationName(query.GET_BOOK_COMPONENT)],
+          variables: {
+            input: updatedTeams,
+          },
+        })
+
+        Notification({
+          message: 'User teams saved successfully',
+          type: 'success',
+        })
+
+        window.location.reload(false)
+      }
+    } catch (e) {
+      Notification({
+        message: 'User teams could not be saved ',
+        title: 'Error',
+        type: 'danger',
+      })
+    }
+  }
+
+  const handleClickRemove = async tableProps => {
+    modalRef.current.unassign(tableProps.selectedRows)
+    // Notification({
+    //   message: 'Can`t delete editors',
+    //   title: 'You have selected editors',
+    //   type: 'warning',
+    // })
+  }
+
+  return (
+    <TableWithToolbar>
+      {tableProps => (
+        <FormWrapper>
+          <FormBookComponentTeam
+            bookComponent={values}
+            formikFormRef={modalRef}
+            tableProps={tableProps}
+            teamBookMembers={bookTeams}
+            teamMembers={verifiedUsers}
+          />
+
+          <ActionBar
+            leftComponent={
+              <ButtonGroup>
                 <Button
                   key="save"
-                  onClick={async () => {
-                    try {
-                      const formData = await modalRef.current.triggerSave()
-
-                      if (formData) {
-                        values.teams.forEach(team => {
-                          if (
-                            !formData.teamMembers.find(
-                              data => data.teamId === team.id,
-                            )
-                          ) {
-                            formData.teamMembers.push({
-                              teamId: team.id,
-                              userId: null,
-                            })
-                          }
-                        })
-
-                        const updatedTeams = map(
-                          groupBy(formData.teamMembers, data => data.teamId),
-                          grouped => {
-                            const members = grouped.map(group => {
-                              if (group.userId) {
-                                return {
-                                  status: 'enabled',
-                                  user: { id: group.userId },
-                                }
-                              }
-
-                              return null
-                            })
-
-                            return {
-                              id: grouped[0].teamId,
-                              team: { members },
-                            }
-                          },
-                        )
-
-                        await updateBookTeam({
-                          awaitRefetchQueries: true,
-                          refetchQueries: [
-                            getOperationName(query.GET_BOOK_COMPONENT),
-                          ],
-                          variables: {
-                            input: updatedTeams,
-                          },
-                        })
-
-                        Notification({
-                          message: 'User teams saved successfully',
-                          type: 'success',
-                        })
-
-                        window.location.reload(false)
-                      }
-                    } catch (e) {
-                      Notification({
-                        message: 'User teams could not be saved ',
-                        title: 'Error',
-                        type: 'danger',
-                      })
-                    }
-                  }}
+                  onClick={handleClickSave}
                   primary
                   size="small"
                 >
                   Save
-                </Button>,
+                </Button>
                 <IconButton
                   icon="trash-2"
                   key="trash"
-                  onClick={async () => {
-                    modalRef.current.unassign(tableProps.selectedRows)
-                    // Notification({
-                    //   message: 'Can`t delete editors',
-                    //   title: 'You have selected editors',
-                    //   type: 'warning',
-                    // })
-                  }}
+                  onClick={() => handleClickRemove(tableProps)}
                   primary
                   size="small"
                 >
                   Remove from team
-                </IconButton>,
-              ]}
-            />
-          </>
-        )}
-      </TableWithToolbar>
-    </>
+                </IconButton>
+              </ButtonGroup>
+            }
+          />
+        </FormWrapper>
+      )}
+    </TableWithToolbar>
   )
 }
 

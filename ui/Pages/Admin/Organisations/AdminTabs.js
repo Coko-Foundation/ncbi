@@ -4,12 +4,24 @@
 /* eslint-disable react/prop-types */
 /* eslint-disable sort-keys */
 import React, { useContext } from 'react'
-import { Tabs } from '../../../components'
+import styled from 'styled-components'
+
+import { Tabs as OriginalTabs } from '../../../components'
 import ConstantsContext from '../../../../app/constantsContext'
 import { AllUsersTab } from '../Users'
 import OrganisationsPage from './OrganisationsPage'
 import useMenu from '../../../common/useMenu'
 import CurrentUserContext from '../../../../app/userContext'
+
+const Tabs = styled(OriginalTabs)`
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+
+  > div:last-child {
+    flex-grow: 1;
+  }
+`
 
 const AdminTabs = props => {
   const { s } = useContext(ConstantsContext)
@@ -44,17 +56,17 @@ const AdminTabs = props => {
       },
     ]
   }
+
   useMenu({
     pushRightAfter: 1,
   })
+
   return (
-    <>
-      <Tabs
-        // eslint-disable-next-line no-restricted-globals
-        activeKey={location.hash === '' ? '#main' : location.hash}
-        tabItems={sections}
-      />
-    </>
+    <Tabs
+      // eslint-disable-next-line no-restricted-globals
+      activeKey={location.hash === '' ? '#main' : location.hash}
+      tabItems={sections}
+    />
   )
 }
 

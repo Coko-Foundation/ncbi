@@ -1,8 +1,7 @@
-/* eslint-disable no-debugger */
-/* eslint-disable sort-keys */
 /* eslint-disable jsx-a11y/label-has-for */
 /* eslint-disable no-unused-expressions */
 /* eslint-disable react/prop-types */
+
 import React, { useImperativeHandle } from 'react'
 import { withFormik, Form, Field, ErrorMessage } from 'formik'
 import { ErrorText, Button } from '@pubsweet/ui'
@@ -15,13 +14,13 @@ import UsersTable from './UsersTable'
 
 const Wraper = styled.div`
   display: flex;
-  padding: ${th('gridUnit')};
   flex-direction: column;
+  padding: ${th('gridUnit')};
 `
 
 const UiField = styled(Field)`
-  width: 0%;
   height: calc(${th('gridUnit')} * 4);
+  width: 0%;
 `
 
 const AddMember = styled.div`
@@ -29,19 +28,21 @@ const AddMember = styled.div`
 `
 
 const ButtonAddMember = styled(Button)`
-  color: ${th('colorPrimary')};
+  background: white;
   border: ${th('borderWidth')} ${th('borderStyle')} ${th('colorPrimary')};
   border-radius: ${th('borderRadius')};
+  color: ${th('colorPrimary')};
   cursor: pointer;
-  background: white;
-  margin: 0;
-  padding-top: 0;
-  padding-bottom: 0;
   height: calc(${th('gridUnit')} * 5);
+  margin: 0;
+  padding-bottom: 0;
+  padding-top: 0;
   width: 100px;
+
   &:hover {
     background: transparent;
   }
+
   &:focus {
     background: transparent;
   }
@@ -49,6 +50,7 @@ const ButtonAddMember = styled(Button)`
 
 const findSpecifiedTeam = (teams, teamId) => {
   const foundTeam = teams.filter(team => teamId.includes(team.id))
+
   if (foundTeam) {
     return foundTeam.map(tm => ({
       value: tm.id,
@@ -72,15 +74,18 @@ const Basic = ({
   bookComponent,
   tableProps,
   teamBookMembers = [],
+  formikFormRef,
   ...props
 }) => {
-  useImperativeHandle(props.formikFormRef, () => ({
+  useImperativeHandle(formikFormRef, () => ({
     triggerSave: async () => {
       submitForm()
       const isValid = await validateForm()
+
       if (isEmpty(isValid)) {
         return values
       }
+
       return false
     },
     unassign: async selected => {
@@ -156,6 +161,7 @@ const Basic = ({
                     team.userId === values.added.userId &&
                     values.added.teamId.includes(team.teamId),
                 )
+
                 if (values.added.userId && values.added.teamId && !found) {
                   values.added.teamId.forEach((input, index) => {
                     setFieldValue(
@@ -213,14 +219,17 @@ const FormBookMetadata = withFormik({
   }),
   validate: values => {
     const errors = {}
+
     const teamUsers = (values.teamMembers || []).filter(
       tm => tm.teamId === null,
     )
+
     if (teamUsers.length > 0) {
       teamUsers.forEach(tm => {
         if (!errors[tm.id]) {
           errors[tm.id] = {}
         }
+
         errors[tm.id].roles = 'User should be assigned at least one role'
       })
     }

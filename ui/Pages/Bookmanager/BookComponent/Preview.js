@@ -7,10 +7,20 @@ import React, { useEffect, useState } from 'react'
 import { useMutation } from '@apollo/client'
 import styled from 'styled-components'
 import query from '../graphql'
-import { ActionBar, IconButton } from '../../../components'
+import { ActionBar, ButtonGroup, IconButton } from '../../../components'
 import ConfirmPublishing from './ConfirmPublishing'
 import FeedBack from './FeedBack'
 import ReadyToPublishModal from './ReadyToPublishModal'
+
+const Wrapper = styled.div`
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+
+  > div:first-child {
+    flex-grow: 1;
+  }
+`
 
 const NoPreviewNote = styled.div`
   align-content: center;
@@ -181,7 +191,7 @@ const Preview = ({ book, values }) => {
         marginWidth="0"
         // onLoad={setLoading(false)}
         src={previewLink}
-        style={{ height: 'calc(100vh - 60px)' }}
+        style={{ height: '100%' }}
         title="prev"
         width="100%"
       />
@@ -189,48 +199,50 @@ const Preview = ({ book, values }) => {
   }
 
   return (
-    <>
+    <Wrapper>
       {previewContent}
       <ActionBar
-        leftComponents={[
-          <ConfirmPublishing
-            book={book}
-            bookComponents={values ? [values] : []}
-            data-test-id="save-book-component-metadata"
-            disabled={
-              notValidToPrePublish || !(values?.status === 'pre-published')
-            }
-            key="1"
-            primary
-          />,
+        leftComponent={
+          <ButtonGroup>
+            <ConfirmPublishing
+              book={book}
+              bookComponents={values ? [values] : []}
+              data-test-id="save-book-component-metadata"
+              disabled={
+                notValidToPrePublish || !(values?.status === 'pre-published')
+              }
+              key="1"
+              primary
+            />
 
-          <IconButton
-            data-test-id="save-book-component-metadata"
-            disabled={disableReadyToPublish(values)}
-            key="2"
-            onClick={() => {
-              if (values?.status === 'in-review') {
-                if (blockingLength > 0) {
-                  setIsOpen(true)
-                } else {
+            <IconButton
+              data-test-id="save-book-component-metadata"
+              disabled={disableReadyToPublish(values)}
+              key="2"
+              onClick={() => {
+                if (values?.status === 'in-review') {
+                  if (blockingLength > 0) {
+                    setIsOpen(true)
+                  } else {
+                    setReadyToPublish()
+                  }
+                } else if (
+                  values?.status !== 'published' ||
+                  values?.status !== 'converting' ||
+                  values?.status !== 'errors' ||
+                  values?.status !== 'newVersion'
+                ) {
                   setReadyToPublish()
                 }
-              } else if (
-                values?.status !== 'published' ||
-                values?.status !== 'converting' ||
-                values?.status !== 'errors' ||
-                values?.status !== 'newVersion'
-              ) {
-                setReadyToPublish()
-              }
-            }}
-            secondary
-            size="small"
-          >
-            Ready to publish
-          </IconButton>,
-        ]}
-        rightComponents={[
+              }}
+              secondary
+              size="small"
+            >
+              Ready to publish
+            </IconButton>
+          </ButtonGroup>
+        }
+        rightComponent={
           <FeedBack
             book={book}
             bookComponent={values}
@@ -246,8 +258,8 @@ const Preview = ({ book, values }) => {
             }
             key="3"
             primary
-          />,
-        ]}
+          />
+        }
       />
 
       <ReadyToPublishModal
@@ -260,7 +272,7 @@ const Preview = ({ book, values }) => {
         setIsOpen={setIsOpen}
         title="Ready to publish"
       />
-    </>
+    </Wrapper>
   )
 }
 

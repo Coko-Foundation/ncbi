@@ -3,7 +3,7 @@
 import { css } from 'styled-components'
 import { merge } from 'lodash'
 
-import cokoTheme from '@pubsweet/coko-theme'
+import { theme as cokoTheme } from '@coko/client'
 import { th, grid } from '@pubsweet/ui-toolkit'
 import '@fontsource/source-sans-pro'
 
@@ -48,7 +48,7 @@ const readOnly = css`
 `
 
 const TextField = css`
-  border-width: 0px;
+  border-width: 0px !important;
   line-height: ${th('lineHeightBase')};
   margin-bottom: calc(${th('gridUnit')} * 2);
   padding: 0 !important;

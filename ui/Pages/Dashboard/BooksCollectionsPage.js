@@ -1,7 +1,8 @@
+/* eslint-disable react/prop-types */
+/* eslint-disable no-shadow */
+
 import React, { useState } from 'react'
 import styled from 'styled-components'
-import { TextField as uiTextField } from '@pubsweet/ui'
-import { override, th } from '@pubsweet/ui-toolkit'
 
 import query from './graphql'
 import { Table } from '../../components/Datatable'
@@ -14,99 +15,25 @@ import ApproveBulk from './ApproveBulk'
 import ReadyPublishBulk from './ReadyPublishBulk'
 import PublishBulk from './PublishBulk'
 import useMenu from '../../common/useMenu'
+// import CreateBook from './CreateBook'
 
-import CreateBook from './CreateBook'
 import {
   Document,
   TableWithToolbar,
-  IconButton as ButtonIcon,
-  NavBar,
-  BookIcon,
-  Filter,
+  // NavBar,
+  SvgIcon,
 } from '../../components'
 
 const Root = styled.div`
   flex-basis: 100%;
 `
 
-// todo: put this into theme
-const TextField = styled(uiTextField)`
-  height: 100%;
-  margin: 0;
-  max-width: 220px;
-
-  > input {
-    border: none;
-    padding-left: 12px;
-  }
-
-  > input::placeholder {
-    color: ${th('colorText')};
-    line-height: calc(${th('gridUnit')}*4);
-    opacity: 1;
-  }
-`
-
-const SearchMenu = ({ triggerSearch }) => {
-  const [textSearch, setTextSearch] = useState('')
-  return (
-    <TextField
-      onChange={event => setTextSearch(event.target.value)}
-      placeholder="Search"
-      value={textSearch}
-    />
-  )
-}
-
-const HideArchive = () => <ButtonIcon>Hide archived</ButtonIcon>
-const FilterButton = () => <ButtonIcon icon="filter" />
-
-const filterItems = [
-  {
-    label: 'Organization',
-    elements: [
-      { label: 'organization X', isChecked: false },
-      { label: 'organization Y', isChecked: false },
-      { label: 'organization Z', isChecked: false },
-    ],
-  },
-  {
-    label: 'Edition',
-    elements: [
-      { label: '1st Edition', isChecked: false },
-      { label: '2nd Edition', isChecked: false },
-    ],
-  },
-]
-
-const NavigationBar = () => {
-  const title = 'Collections and books'
-  const [filterOpened, setFilterOpened] = useState(false)
-  return (
-    <div>
-      <NavBar
-        navComponents={
-          [
-            // <SearchMenu triggerSearch />,
-            // <HideArchive />,
-            // <FilterButton
-            //   lastItem
-            //   onClick={event => {
-            //     setFilterOpened(prevState => !filterOpened)
-            //   }}
-            // />,
-          ]
-        }
-      >
-        {title}
-      </NavBar>
-      <Filter isOpened={filterOpened} items={filterItems} />
-    </div>
-  )
-}
-
 const BooksCollectionsPage = props => {
-  const [searchValue, setSearchValue] = useState('')
+  const [
+    searchValue,
+    // setSearchValue
+  ] = useState('')
+
   const bookQuery = query.GET_BOOKS
 
   const columns = [
@@ -118,7 +45,7 @@ const BooksCollectionsPage = props => {
       label: 'Source',
     },
     {
-      cellRenderer: () => ({ rowData }) => <BookIcon book={rowData} />,
+      cellRenderer: () => ({ rowData }) => <SvgIcon name="book" />,
       dataKey: 'workflow',
       disableSort: true,
       width: 70,
@@ -167,6 +94,7 @@ const BooksCollectionsPage = props => {
     pushRightAfter: 1,
     // page: [<CreateBook key={1} />],
   })
+
   return (
     <Root>
       {/* <NavBar /> */}

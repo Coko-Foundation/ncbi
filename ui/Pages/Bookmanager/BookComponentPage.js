@@ -15,6 +15,12 @@ import useMenu from '../../common/useMenu'
 import { BookMetadata, BookSettings, BookTeams } from './Book/Modals'
 import { BookComponentTabs } from './BookComponent'
 
+const Wrapper = styled.div`
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+`
+
 const Root = styled.div`
   display: flex;
   flex-direction: row;
@@ -29,7 +35,6 @@ const PageMenu = styled.div`
   font-size: ${th('fontSizeBase')};
   height: 50px;
   justify-content: space-between;
-  margin-top: -5px;
   max-width: 100%;
   padding: 2px 8px;
 `
@@ -78,7 +83,7 @@ const RightComponent = styled.div`
   justify-content: flex-end;
   position: absolute;
   right: 50px;
-  top: 83px;
+  top: 97px;
 `
 
 const Separator = styled.div`
@@ -259,19 +264,21 @@ const BookComponentPage = props => {
 
     if (previousIndex >= 0) {
       const previousId = currentOrderedList[previousIndex]
+
       prevComp = bookObject.bookComponents.find(x => x.id === previousId)
         ?.bookComponentVersionId
     }
 
     if (nextIndex < currentOrderedList.length) {
       const nextId = currentOrderedList[nextIndex]
+
       nextComp = bookObject.bookComponents.find(x => x.id === nextId)
         ?.bookComponentVersionId
     }
   }
 
   return (
-    <>
+    <Wrapper>
       <PageMenu>
         <Part align="left">
           {prevComp ? (
@@ -372,7 +379,7 @@ const BookComponentPage = props => {
           </>
         ) : null}
       </Root>
-    </>
+    </Wrapper>
   )
 }
 

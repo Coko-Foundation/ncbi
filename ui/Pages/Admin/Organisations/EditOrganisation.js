@@ -1,8 +1,21 @@
 /* eslint-disable react/prop-types */
+
 import React from 'react'
-import { Tabs } from '../../../components'
+import styled from 'styled-components'
+
+import { Tabs as OriginalTabs } from '../../../components'
 import { OrganizationUsersTab } from '../Users'
 import SettingsOrganisation from './SettingsOrganisation'
+
+const Tabs = styled(OriginalTabs)`
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+
+  > div:last-child {
+    flex-grow: 1;
+  }
+`
 
 const EditOrganisationPage = ({
   match: {
@@ -31,13 +44,11 @@ const EditOrganisationPage = ({
   ]
 
   return (
-    <>
-      <Tabs
-        // eslint-disable-next-line no-restricted-globals
-        activeKey={location.hash === '' ? '#settings' : location.hash}
-        tabItems={sections}
-      />
-    </>
+    <Tabs
+      // eslint-disable-next-line no-restricted-globals
+      activeKey={location.hash === '' ? '#settings' : location.hash}
+      tabItems={sections}
+    />
   )
 }
 

@@ -45,12 +45,15 @@ import {
 const Root = styled.div`
   display: flex;
   flex-direction: column;
+  height: 100%;
   margin-left: 20px;
   margin-right: 20px;
 `
 
 const RootPage = styled.div`
-  margin-bottom: 80px;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
 `
 
 const SelectAll = styled.div`
@@ -564,44 +567,48 @@ const BookManagerPage = ({
         ])}
       </Root>
       <ActionBar
-        leftComponents={[
-          <ConfirmPublishing
-            book={data && data.getBook}
-            bookComponents={selectedRows}
-            data-test-id="update-book-component-status"
-            disabled={!Publish}
-            key="1-update-book-component-status"
-          />,
-          <IconButton
-            background={th('colorPrimary')}
-            data-test-id="update-book-component-status"
-            disabled={!readyToPublish}
-            icon="check"
-            key="2-update-book-component-status"
-            onClick={() => {
-              if (showReadyToPublishModal) {
-                setIsOpen(true)
-              } else {
-                setReadyToPublish()
-              }
-            }}
-            primary
-            size="small"
-          >
-            Ready to publish
-          </IconButton>,
-          data?.getBook?.settings.group_chapters_in_parts ? (
-            <MoveBookComponents
-              book={data?.getBook}
+        leftComponent={
+          <ButtonGroup>
+            <ConfirmPublishing
+              book={data && data.getBook}
               bookComponents={selectedRows}
-              disabled={!selectedBodyChapters}
-              key="3-update-book-component-status"
-              setSelectAll={setSelectAll}
-              setSelectedRows={setSelectedRows}
-              treeList={bodyTreeList}
+              data-test-id="update-book-component-status"
+              disabled={!Publish}
+              key="1-update-book-component-status"
             />
-          ) : null,
-        ]}
+
+            <IconButton
+              background={th('colorPrimary')}
+              data-test-id="update-book-component-status"
+              disabled={!readyToPublish}
+              icon="check"
+              key="2-update-book-component-status"
+              onClick={() => {
+                if (showReadyToPublishModal) {
+                  setIsOpen(true)
+                } else {
+                  setReadyToPublish()
+                }
+              }}
+              primary
+              size="small"
+            >
+              Ready to publish
+            </IconButton>
+
+            {data?.getBook?.settings.group_chapters_in_parts ? (
+              <MoveBookComponents
+                book={data?.getBook}
+                bookComponents={selectedRows}
+                disabled={!selectedBodyChapters}
+                key="3-update-book-component-status"
+                setSelectAll={setSelectAll}
+                setSelectedRows={setSelectedRows}
+                treeList={bodyTreeList}
+              />
+            ) : null}
+          </ButtonGroup>
+        }
       />
       <ReadyToPublishModal
         columns={columns}

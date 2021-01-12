@@ -4,6 +4,8 @@ import PropTypes from 'prop-types'
 import { th } from '@pubsweet/ui-toolkit'
 import Tab from './Tab'
 
+const Wrapper = styled.div``
+
 // #region styled-components
 const TabsContainer = styled.div`
   align-content: start;
@@ -27,7 +29,7 @@ const TabContent = styled.div`
 `
 // #endregion
 
-const Tabs = ({ activeKey, tabItems, dynamic }) => {
+const Tabs = ({ activeKey, className, tabItems, dynamic }) => {
   const [activeTab, setActiveTab] = useState(activeKey)
 
   const onClickTabItem = key => {
@@ -35,7 +37,7 @@ const Tabs = ({ activeKey, tabItems, dynamic }) => {
   }
 
   return (
-    <>
+    <Wrapper className={className}>
       <TabsContainer dynamic={dynamic}>
         {tabItems &&
           tabItems.map((tabItem, index) => (
@@ -57,7 +59,7 @@ const Tabs = ({ activeKey, tabItems, dynamic }) => {
           return ''
         })}
       </TabContent>
-    </>
+    </Wrapper>
   )
 }
 

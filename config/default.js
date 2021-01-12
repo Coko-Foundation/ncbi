@@ -18,11 +18,14 @@ const mailTransport = mailgun({
 })
 
 const logDir = `logs/${process.env.NODE_ENV}`
+
 if (!fs.existsSync(logDir)) {
   fs.mkdirSync(logDir, { recursive: true })
 }
+
 const date = new Date()
 const logDate = `${date.getDate()}-${date.getMonth() + 1}-${date.getFullYear()}`
+
 const logger = winston.createLogger({
   levels: {
     kafka: 0,

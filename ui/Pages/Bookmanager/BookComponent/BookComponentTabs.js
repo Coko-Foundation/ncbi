@@ -13,7 +13,18 @@ import Preview from './Preview'
 import ManageTeams from './ManageTeams'
 import Errors from './Errors'
 
+const Wrapper = styled.div`
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+
+  > div:last-child {
+    flex-grow: 1;
+  }
+`
+
 const TabContainer = styled.div`
+  height: 100%;
   width: 100%;
 `
 
@@ -66,14 +77,14 @@ const BookComponentTabs = ({ book, bookComponent }) => {
   ]
 
   return (
-    <TabContainer>
+    <Wrapper>
       <Tabs
         activeKey={location.hash === '' ? '#preview' : location.hash}
         book={book}
         sections={sections}
         values={bookComponent}
       />
-    </TabContainer>
+    </Wrapper>
   )
 }
 
