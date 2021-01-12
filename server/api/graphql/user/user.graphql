@@ -3,7 +3,8 @@ extend type User {
   surname: String
   status: String
   auth: Auth!
-  verificationAwardNumber: String
+  awardeeAffiliation: String
+  awardNumber: String
   ncbiAccountId: String
 }
 
@@ -25,7 +26,6 @@ input CokoUserCreateInput {
   password: String!
   surname: String!
   givenName: String!
-  organisations: [ID]!
 }
 
 input NcbiUserUpdateInput {
@@ -33,14 +33,7 @@ input NcbiUserUpdateInput {
   email: String
   surname: String
   givenName: String
-  teams: UpdateUserTeam
-  verificationAwardNumber: String
-}
-
-input UpdateUserTeam {
-  assign: [ID]
-  remove: [ID]
-  status: UserStatus
+  teams: [TeamInput]
 }
 
 type UserSearchInput {
@@ -67,11 +60,11 @@ type BcmsToken {
   token: String
 }
 
-type MyNcbiUrls{
-  signInURL:String!
-  signOutURL:String!
-  registerURL:String!
-  homePageURL:String!
+type MyNcbiUrls {
+  signInURL: String!
+  signOutURL: String!
+  registerURL: String!
+  homePageURL: String!
 }
 
 extend type Mutation {
@@ -83,7 +76,6 @@ extend type Mutation {
   verifyUsers(id: [ID!]!, organisationId: ID!): [User]
   rejectUsers(id: [ID!]!, organisationId: ID!): [User]
   changeStatusUser(id: [ID!]!, organisationId: ID!, status: UserStatus!): [User]
-  assignUsersToTeam(id: [ID!]!, role: String!, organisationId: ID!): Team!
   checkAllOrganizationUsers(
     input: CheckAllOrganizationUser
     action: Actions!

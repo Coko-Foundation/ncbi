@@ -9,6 +9,7 @@ const PageWrapper = styled.div`
   font-family: 'Source Sans Pro';
   font-weight: 400;
 `
+
 const SignUpNcbi = () => (
   <PageWrapper>
     <Header />

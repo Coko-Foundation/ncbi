@@ -22,6 +22,7 @@ const SuccessText = styled.div`
   color: ${props => props.theme.colorPrimary};
   display: flex;
 `
+
 const ErrorText = styled(uiErrorText)`
   align-content: center;
   align-items: center;
@@ -32,7 +33,7 @@ export default ({
   organization,
   selectedRows = [],
   setSelectedRows,
-  users,
+  users = [],
 }) => {
   const [modalIsOpen, setIsOpen] = useState(false)
   const { s } = useContext(ConstantsContext)
@@ -42,6 +43,7 @@ export default ({
   const [reject] = useMutation(query.REJECT_USER)
   const [checkAll] = useMutation(query.CHECKALL_ORGANISATION_USER)
   const organisationId = organization?.id
+
   const options = [
     {
       title: (
@@ -90,6 +92,7 @@ export default ({
         <UpdateConfirmation
           confirmAction={() => {
             const selectedAll = selectedRows.includes('all')
+
             if (selectedAll) {
               checkAll({
                 refetchQueries: [

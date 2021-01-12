@@ -1,3 +1,21 @@
 extend type Query {
   sysAdmins(status: String): [Team]
 }
+
+extend type Mutation {
+  assignMembersToTeam(id: ID!, members: [TeamMemberInput]): Team!
+}
+
+extend type TeamMember {
+  awardNumber: String
+  awardeeAffiliation: String
+}
+
+extend input TeamMemberInput {
+  awardNumber: String
+  awardeeAffiliation: String
+}
+
+extend input TeamInput {
+  id: ID
+}

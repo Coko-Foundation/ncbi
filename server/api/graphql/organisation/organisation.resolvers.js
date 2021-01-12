@@ -9,6 +9,7 @@ const { SearchService } = require('../../../services')
 
 const getOrganisations = async (_, args, ctx) => {
   const { input } = args
+
   if (input && input.search && input.search.criteria[0].operator.fullSearch) {
     input.filter = [
       {
@@ -53,6 +54,7 @@ const createOrganisation = async (_, { input }, ctx) => {
       }),
     )
   }
+
   return organisation
 }
 
@@ -76,13 +78,25 @@ const getOrganisation = async (_, args, ctx) => {
   )
 
   const teamMembers = flatten(teams.map(team => team.members))
+
   teamMembers.forEach(tm => {
     const foundUserIndex = users.findIndex(user => user.id === tm.user.id)
     const findTeam = teams.find(team => team.id === tm.teamId)
+
     if (foundUserIndex < 0) {
-      users.push({ ...tm.user, status: tm.status, teams: [findTeam] })
+      users.push({
+        ...tm.user,
+        status: tm.status,
+        awardeeAffiliation: tm.awardeeAffiliation,
+        awardNumber: tm.awardNumber,
+        teams: [findTeam],
+      })
     } else {
       users[foundUserIndex].teams.push(findTeam)
+
+      if (findTeam.role === 'user') {
+        users[foundUserIndex].status = tm.status
+      }
     }
   })
 
@@ -112,6 +126,7 @@ const updateOrganisation = async (_, { input }, ctx) => {
               objectType: 'Organisation',
               role: team.role,
             })
+
             return ctx.connectors.Team.update(foundTeam.id, team, ctx, {
               eager: 'members.user.teams',
               unrelate: false,
@@ -151,11 +166,13 @@ const checkAll = async (_, { input, action }, ctx) => {
 
     return 'deleted'
   }
+
   if (action === 'UPDATE') {
     await Organisation.query().skipUndefined().patch(input)
 
     return 'updated'
   }
+
   return true
 }
 

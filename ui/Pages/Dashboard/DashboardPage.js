@@ -116,20 +116,9 @@ const NavigationBar = () => {
   )
 }
 
-const DashboardPage = props => {
+const DashboardPage = ({ history, currentUser }) => {
   const [searchValue, setSearchValue] = useState('')
   const bookQuery = query.GET_BOOKS
-  // const setPageMenu = useMenu()
-
-  // useEffect(() => {
-  //   setPageMenu({
-  //     type: 'update',
-  //     payload: {
-  //       page: [<CreateBook searchValue={searchValue} />],
-  //       pushRightAfter: 2,
-  //     },
-  //   })
-  // }, [searchValue])
 
   const columns = [
     {
@@ -162,10 +151,23 @@ const DashboardPage = props => {
     right: [DownloadBulk, ArchiveBulk, DeleteBulk],
   }
 
-  useMenu({
-    pushRightAfter: 2,
-    page: [<CreateBook key={1} />],
-  })
+  const setPageMenu = useMenu()
+
+  useEffect(() => {
+    setPageMenu({
+      payload: {
+        page: [
+          <CreateBook key="create-book" />,
+          <OrganizationAccess
+            currentUser={currentUser}
+            key="organization-access"
+          />,
+        ],
+        pushRightAfter: 2,
+      },
+      type: 'update',
+    })
+  }, [currentUser])
 
   return (
     <Root>
@@ -205,7 +207,7 @@ const DashboardPage = props => {
               if (props.dataKey === 'id') props.event.stopPropagation()
             }}
             onRowClick={({ rowData, event, index }) =>
-              props.history.push(`/bookmanager/${rowData.id}`)
+              history.push(`/bookmanager/${rowData.id}`)
             }
             selectedRows={selectedRows}
             setSelectedRows={setSelectedRows}

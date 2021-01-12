@@ -1,7 +1,8 @@
 /* eslint-disable react/prop-types */
 import React, { useContext, useRef } from 'react'
+import { useMutation } from '@apollo/client'
+import { getOperationName } from '@apollo/client/utilities'
 import PropTypes from 'prop-types'
-import { TwoColumnLayout } from '@pubsweet/ui'
 
 import {
   IconButton,
@@ -9,19 +10,22 @@ import {
   ModalBody,
   ModalHeader,
   ModalFooter,
+  Notification,
 } from '../../../components'
 import AccessForm from './AccessForm'
 import ConstantsContext from '../../../../app/constantsContext'
 
-const AccessOrganization = ({
+import query from '../../Admin/graphql'
+
+const AccessModal = ({
   title,
-  confirmAction,
+  currentUser,
   setIsOpen,
   modalIsOpen,
   hideModal,
-  type,
   funderNotes,
 }) => {
+  const [updateUserTeam] = useMutation(query.UPDATE_MEMBER_TEAMS)
   const modalRef = useRef(null)
   const { s } = useContext(ConstantsContext)
 
@@ -29,28 +33,43 @@ const AccessOrganization = ({
     <Modal fullSize isOpen={modalIsOpen} role="dialog">
       <ModalHeader hideModal={hideModal}>{title}</ModalHeader>
       <ModalBody>
-        <TwoColumnLayout>
-          <AccessForm formikFormRef={modalRef} funderNotes={funderNotes} />
-        </TwoColumnLayout>
+        <AccessForm formikFormRef={modalRef} funderNotes={funderNotes} />
       </ModalBody>
 
       <ModalFooter>
         <IconButton
           data-test-id="request-access"
           onClick={async () => {
-            // TODO: request access functionality
-            // const data = await modalRef.current.triggerSave()
-            // if (data) {
-            // createOrg({
-            //   refetchQueries: [getOperationName(query.GET_ORGANISATIONS)],
-            //   variables: { input: data },
-            // })
+            const formData = await modalRef.current.triggerSave()
+
+            updateUserTeam({
+              refetchQueries: [getOperationName(query.GET_ORGANISATION_USERS)],
+              variables: {
+                id: formData.organisation.teams.find(tm => tm.role === 'user')
+                  .id,
+                members: [
+                  {
+                    user: { id: currentUser.id },
+                    awardNumber: formData?.award?.number || null,
+                    awardeeAffiliation: formData?.['awardee.name'] || null,
+                  },
+                ],
+              },
+            }).then(() => {
+              Notification({
+                type: 'success',
+                title: 'Request Submited',
+                message:
+                  "You'll be notified when the organization accepts your request ",
+                duration: 6000,
+              })
+            })
+
             setIsOpen(false)
-            // }
           }}
           primary
         >
-          {s('form.save')}
+          {s('form.requestAccess')}
         </IconButton>
 
         <IconButton
@@ -64,17 +83,17 @@ const AccessOrganization = ({
   )
 }
 
-AccessOrganization.propTypes = {
+AccessModal.propTypes = {
   hideModal: PropTypes.func.isRequired,
   funderNotes: PropTypes.node,
   modalIsOpen: PropTypes.bool,
   title: PropTypes.node,
 }
 
-AccessOrganization.defaultProps = {
+AccessModal.defaultProps = {
   funderNotes: '',
   modalIsOpen: false,
   title: 'Organization access',
 }
 
-export default AccessOrganization
+export default AccessModal

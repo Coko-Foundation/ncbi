@@ -1,6 +1,6 @@
 import { store } from 'react-notifications-component'
 
-export default ({ message, type = 'success', title }) => {
+export default ({ message, type = 'success', title, duration = 3000 }) => {
   const capitalize = s => {
     if (typeof s !== 'string') return ''
     return s.charAt(0).toUpperCase() + s.slice(1)
@@ -11,7 +11,7 @@ export default ({ message, type = 'success', title }) => {
     animationOut: ['animated', 'fadeOut'],
     container: 'top-right',
     dismiss: {
-      duration: 3000,
+      duration,
       showIcon: true,
     },
     message,

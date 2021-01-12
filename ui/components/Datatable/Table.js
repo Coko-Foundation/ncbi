@@ -41,6 +41,7 @@ const Root = styled.div`
     vertical-align: middle;
   }
 `
+
 const NoData = styled.div`
   color: #939393;
   font-family: ${th('fontInterface')};
@@ -136,6 +137,7 @@ const TableContainer = styled.div`
 // #endregion
 
 const ROW_HEIGHT = 44
+
 const deferredMeasurementCache = new CellMeasurerCache({
   fixedWidth: true,
   minHeight: ROW_HEIGHT,
@@ -206,6 +208,7 @@ const Table = ({
                           loadedData,
                           column,
                         )
+
                         if (columnProps.dynamicHeight) {
                           columnProps.cellRenderer = CellMeasurer(
                             columnProps.cellRenderer,
@@ -265,6 +268,7 @@ const Table = ({
                 >
                   {columns.map(column => {
                     const columnProps = calculateColumnProps(loadedData, column)
+
                     if (columnProps.dynamicHeight) {
                       columnProps.cellRenderer = CellMeasurer(
                         columnProps.cellRenderer,

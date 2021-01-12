@@ -2,6 +2,7 @@
   "form": {
     "cancel": "Cancel",
     "save": "Save",
+    "requestAccess": "Request access",
     "email": "e-Mail",
     "search": "Search",
     "clear": "Clear",

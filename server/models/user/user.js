@@ -20,9 +20,6 @@ class NcbiUser extends User {
         surname: {
           type: 'string',
         },
-        verificationAwardNumber: {
-          type: 'string',
-        },
         ncbiAccountId: {
           type: 'string',
         },

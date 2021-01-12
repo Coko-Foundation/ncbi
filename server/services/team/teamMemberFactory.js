@@ -19,6 +19,7 @@ class TeamMemberFactory {
     const teams = await Team.query().where(
       pick(teamObject, ['objectId', 'objectType']),
     )
+
     const teamIds = teams.map(team => team.id)
     const foundTeam = teams.find(team => team.role === teamObject.role)
 
@@ -49,6 +50,7 @@ class TeamMemberFactory {
       having,
       join,
     })
+
     const filteredAssignedUsers = (await service.search(['user_id'])).map(
       filtered => filtered.userId,
     )

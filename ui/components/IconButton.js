@@ -66,9 +66,11 @@ const IconButton = ({ children, icon, ...props }) => {
     danger,
     secondary,
     onClick,
+    heightSize = 4,
   } = {
     ...props,
   }
+
   let background = ''
   let borderColor = ''
   let buttonColor = ''
@@ -130,6 +132,7 @@ const IconButton = ({ children, icon, ...props }) => {
   } else {
     iconMargin = '0 auto'
   }
+
   // Icon color
   if (outlined) {
     if (disabled) {
@@ -149,7 +152,7 @@ const IconButton = ({ children, icon, ...props }) => {
       borderColor={borderColor}
       buttonColor={buttonColor}
       disabled={disabled}
-      heightSize={4}
+      heightSize={heightSize}
       onClick={onClick}
       widthSize={4}
     >
@@ -164,7 +167,7 @@ const IconButton = ({ children, icon, ...props }) => {
       buttonColor={buttonColor}
       data-test-id="iconButton"
       disabled={disabled}
-      heightSize={4}
+      heightSize={heightSize}
       onClick={onClick}
       widthSize={6}
     >
@@ -191,6 +194,7 @@ const IconButton = ({ children, icon, ...props }) => {
     </StyledButton>
   )
 }
+
 IconButton.propTypes = {
   /** The contents of the button (text, icon etc.) */
   children: PropTypes.node,

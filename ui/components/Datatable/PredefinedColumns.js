@@ -8,6 +8,7 @@ import styled from 'styled-components'
 const Checkbox = styled(UICheckbox)`
   padding-left: 1px;
 `
+
 const CheckboxHead = styled.div`
   padding-bottom: 7px;
 `
@@ -17,6 +18,7 @@ const headerRendererCheck = (loadedData, columnProps) => () => {
     loadedData.length > 0
       ? loadedData.every(item => item.checked === true)
       : false
+
   return (
     <CheckboxHead data-test-id="select-all">
       <Checkbox
@@ -27,6 +29,7 @@ const headerRendererCheck = (loadedData, columnProps) => () => {
             obj.checked = event.target.checked
             return obj
           })
+
           columnProps.checkBoxFn(data)
         }}
       />

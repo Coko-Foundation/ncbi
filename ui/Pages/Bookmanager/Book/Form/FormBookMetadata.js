@@ -27,6 +27,7 @@ const Wraper = styled.div`
   display: flex;
   justify-content: space-between;
 `
+
 const Column = styled.div`
   width: 48%;
 `
@@ -37,6 +38,7 @@ const InputWrapper = styled.div`
   justify-content: space-between;
   margin-bottom: calc(${th('gridUnit')} * 3);
 `
+
 const CoverInputWrapper = styled.div`
   display: flex;
   margin-bottom: calc(${th('gridUnit')} * 3);
@@ -55,6 +57,7 @@ const UiField = styled(Field)`
   width: 70%;
   height: calc(${th('gridUnit')} * 4);
 `
+
 const Label = styled.div`
   width: 30%;
   text-align: left;
@@ -64,10 +67,12 @@ const TextAreaField = styled(Field)`
   height: calc(${th('gridUnit')} * 20);
   width: 100%;
 `
+
 const ContainerColumn = styled.div`
   display: flex;
   flex-direction: column;
 `
+
 const Container = styled.div`
   display: flex;
 `
@@ -91,6 +96,7 @@ const Dropzone = styled.div`
     text-align: center;
   }
 `
+
 const ButtonsContainer = styled.div`
   display: flex;
   flex-direction: column;
@@ -99,6 +105,7 @@ const ButtonsContainer = styled.div`
     height: auto;
   }
 `
+
 const Filename = styled.div`
   float: right;
   text-align: left;
@@ -117,6 +124,7 @@ const StyledWrapper = styled.div`
     width: 100%;
   }
 `
+
 // #endregion
 const TextAreaFieldWrapper = styled.div`
   width: 70%;
@@ -156,12 +164,14 @@ const Basic = ({
   useEffect(() => {
     setFileList(acceptedFiles)
     const firsturl = acceptedFiles[0]
+
     if (acceptedFiles && acceptedFiles[0]) {
       const reader = new FileReader()
 
       reader.onload = e => {
         setUrl(e.target.result)
       }
+
       reader.readAsDataURL(acceptedFiles[0]) // convert to base64 string
     }
   }, [acceptedFiles])
@@ -170,11 +180,13 @@ const Basic = ({
     triggerSave: async () => {
       submitForm()
       const isValid = await validateForm()
+
       if (isEmpty(isValid)) {
         return Object.assign(values, {
           file: acceptedFiles[0] || {},
         })
       }
+
       return false
     },
   }))
@@ -348,28 +360,35 @@ const FormBookMetadata = withFormik({
     const { dateformat } = props[0]
     const { pub_date } = values.metadata
     const Year = 'YYYY'
+
     if (pub_date) {
       if (dateformat !== 'YYYY-YYYY') {
         const stictMode = dateformat === 'YYYY'
+
         const isValidDate =
           moment(pub_date, 'DD/MM/YYYY', true).isValid() ||
           moment(pub_date, dateformat, stictMode).isValid()
+
         pub_date && !isValidDate ? (errors.pub_date = `Not a valid date`) : null
       } else {
         let isValid = false
         const years = pub_date?.split('-') || ['', '']
         years.length < 2 ? years.push('') : null
+
         years[0] = moment(years[0], Year, true).isValid()
           ? moment(years[0], Year)
           : null
+
         years[1] = moment(years[1], Year, true).isValid()
           ? moment(years[1], Year)
           : null
+
         if (years[0] && years[1]) {
           isValid = years[0] <= years[1]
         } else {
           isValid = years[0]
         }
+
         pub_date && !isValid
           ? (errors.pub_date = `Not a valid date range`)
           : null
