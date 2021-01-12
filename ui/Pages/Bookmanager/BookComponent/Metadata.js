@@ -5,11 +5,11 @@
 /* eslint-disable no-shadow */
 /* eslint-disable no-param-reassign */
 /* eslint-disable no-unused-vars */
-/* eslint-disable sort-keys */
 /* eslint-disable jsx-a11y/label-has-for */
 /* eslint-disable no-unused-expressions */
 /* eslint-disable react/prop-types */
 /* stylelint-disable declaration-no-important */
+
 import React, { useContext } from 'react'
 import { Formik, Field, ErrorMessage } from 'formik'
 import { pick, omit, uniqueId } from 'lodash'
@@ -29,6 +29,21 @@ import AuthorsContainer from '../Book/Form'
 import ConstantsContext from '../../../../app/constantsContext'
 
 // #region  Styled components
+const Wrapper = styled.div`
+  height: 100%;
+
+  > form {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+
+    > div:first-child {
+      flex-grow: 1;
+    }
+  }
+`
+
+// TO DO - rename when refactoring happens
 const Wraper = styled.div`
   display: flex;
   padding: ${th('gridUnit')};
@@ -152,7 +167,7 @@ const BookComponentMetadata = ({ values, dateformat }) => {
     date ? moment(date, DayMonthYear).format(StandartFormat) : null
 
   return values && dateformat ? (
-    <>
+    <Wrapper>
       <Formik
         initialValues={values}
         onSubmit={async values => {
@@ -305,7 +320,7 @@ const BookComponentMetadata = ({ values, dateformat }) => {
                 />
               </FormRoot>
               <ActionBar
-                leftComponents={[
+                leftComponent={
                   <Button
                     data-test-id="save-book-component-metadata"
                     key={uniqueId()}
@@ -314,14 +329,14 @@ const BookComponentMetadata = ({ values, dateformat }) => {
                     type="submit"
                   >
                     Save
-                  </Button>,
-                ]}
+                  </Button>
+                }
               />
             </form>
           )
         }}
       </Formik>
-    </>
+    </Wrapper>
   ) : null
 }
 

@@ -1,4 +1,5 @@
 /* eslint-disable react/prop-types */
+
 import React, { useContext, useEffect } from 'react'
 import { Redirect, Route } from 'react-router-dom'
 import { useQuery } from '@apollo/client'
@@ -16,7 +17,7 @@ export default ({ component: Component, ...rest }) => (
 
       useEffect(() => {
         if (data && data.currentUser) {
-          setCurrentUser(data && data.currentUser)
+          setCurrentUser(data.currentUser)
         }
       })
 

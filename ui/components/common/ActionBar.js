@@ -7,7 +7,7 @@ const Wrapper = styled.div`
   background: ${th('colorBackground')};
   border-top: 2px solid ${th('colorPrimary')};
   display: flex;
-  padding-top: ${grid(1)};
+  padding: ${grid(1)};
 `
 
 const Box = styled.div`
@@ -16,8 +16,12 @@ const Box = styled.div`
   justify-content: center;
 `
 
-const Side = styled.div`
+const InnerLeft = styled.div`
   margin-right: auto;
+`
+
+const InnerRight = styled.div`
+  margin-left: auto;
 `
 
 /**
@@ -33,11 +37,11 @@ const ActionBar = ({
   return (
     <Wrapper className={className}>
       <Box>
-        <Side>{leftComponent}</Side>
+        <InnerLeft>{leftComponent}</InnerLeft>
       </Box>
       <Box>{middleComponent}</Box>
       <Box>
-        <Side>{rightComponent}</Side>
+        <InnerRight>{rightComponent}</InnerRight>
       </Box>
     </Wrapper>
   )

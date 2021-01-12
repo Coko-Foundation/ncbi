@@ -15,10 +15,19 @@ import { ActionBar, Status } from '../../../components'
 import { TableLocalData } from '../../../components/Datatable'
 import ErrorsHelp from './ErrorsHelp'
 
-const Wraper = styled.div`
+const Wrapper = styled.div`
   display: flex;
   flex-direction: column;
-  margin-bottom: 100px;
+  height: 100%;
+
+  > div:first-child {
+    flex-grow: 1;
+  }
+`
+
+const ErrorsWrapper = styled.div`
+  display: flex;
+  flex-direction: column;
   padding: ${th('gridUnit')};
   width: 100%;
 `
@@ -151,8 +160,8 @@ const Errors = ({ book, values }) => {
   ]
 
   return (
-    <>
-      <Wraper>
+    <Wrapper>
+      <ErrorsWrapper>
         <TextWrapper>
           Bookshelf errors are automatically reported to NCBI to resolve. View
           the{' '}
@@ -184,20 +193,20 @@ const Errors = ({ book, values }) => {
             {`${showHistory ? 'hide history' : ' show history'}`}
           </Button>
         </ShowMore>
-      </Wraper>
+      </ErrorsWrapper>
 
       <ActionBar
-        rightComponents={[
+        rightComponent={
           <ErrorsHelp
             book={book}
             bookComponent={values}
             data-test-id="book-component-feedback"
             key="error-help"
             primary
-          />,
-        ]}
+          />
+        }
       />
-    </>
+    </Wrapper>
   )
 }
 

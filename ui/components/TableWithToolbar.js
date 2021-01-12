@@ -5,7 +5,7 @@ import { get } from 'lodash'
 
 import useCustomQuery from '../common/useCustomQuery'
 
-import { ActionBar } from './common'
+import { ActionBar, ButtonGroup } from './common'
 import Pagination from './Datatable/Pagination'
 
 export default ({
@@ -124,18 +124,20 @@ export default ({
       })}
       {tools && (
         <ActionBar
-          leftComponents={
-            tools.left &&
-            tools.left.map(Tool => (
-              <Tool
-                key={`tool-${Tool.toString()}`}
-                selectedRows={selectedRows}
-                setSelectedRows={setSelectedRows}
-                {...toolBarProps}
-              />
-            ))
+          leftComponent={
+            <ButtonGroup>
+              {tools.left &&
+                tools.left.map(Tool => (
+                  <Tool
+                    key={`tool-${Tool.toString()}`}
+                    selectedRows={selectedRows}
+                    setSelectedRows={setSelectedRows}
+                    {...toolBarProps}
+                  />
+                ))}
+            </ButtonGroup>
           }
-          middleComponents={[
+          middleComponent={[
             <Pagination
               currentPage={
                 variables ? variables.input.skip / variables.input.take + 1 : 1
@@ -162,16 +164,18 @@ export default ({
               totalRecords={parseInt(count, 10)}
             />,
           ]}
-          rightComponents={
-            tools.right &&
-            tools.right.map(Tool => (
-              <Tool
-                key={`tool-${Tool.toString()}`}
-                selectedRows={selectedRows}
-                setSelectedRows={setSelectedRows}
-                {...toolBarProps}
-              />
-            ))
+          rightComponent={
+            <ButtonGroup>
+              {tools.right &&
+                tools.right.map(Tool => (
+                  <Tool
+                    key={`tool-${Tool.toString()}`}
+                    selectedRows={selectedRows}
+                    setSelectedRows={setSelectedRows}
+                    {...toolBarProps}
+                  />
+                ))}
+            </ButtonGroup>
           }
         />
       )}

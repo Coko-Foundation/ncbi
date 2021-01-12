@@ -1,8 +1,9 @@
 /* eslint-disable react/prop-types */
 import React, { useContext, useState } from 'react'
 import styled from 'styled-components'
-import { override } from '@pubsweet/ui-toolkit'
+
 import { TextField as uiTextField } from '@pubsweet/ui'
+
 import query from '../graphql'
 import { TableWithToolbar, SecondaryMenu } from '../../../components'
 import { Table } from '../../../components/Datatable'
@@ -12,9 +13,16 @@ import ConstantsContext from '../../../../app/constantsContext'
 
 // #region styled-components
 const Root = styled.div`
-  ${override('ui.Organization')};
+  display: flex;
+  flex-direction: column;
+  height: 100%;
   width: 100%;
+
+  > div:first-child {
+    flex-grow: 1;
+  }
 `
+
 const TextField = styled(uiTextField)`
   margin: 0;
   max-height: 30px;
@@ -41,6 +49,7 @@ const OrganisationsPage = ({ props }) => {
   // eslint-disable-next-line no-restricted-globals
   location.hash = 'main'
   const [searchValue, setSearchValue] = useState('')
+
   const columns = [
     {
       cellRenderer: () => ({ cellData, rowData }) => <span>{cellData}</span>,
@@ -88,7 +97,7 @@ const OrganisationsPage = ({ props }) => {
           pushRightAfter={-1}
           query={query.GET_ORGANISATIONS}
           target="getOrganisations"
-          tools={[DeleteBulk]}
+          tools={{ right: [DeleteBulk] }}
           variables={{
             input: {
               skip: 0,

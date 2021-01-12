@@ -250,57 +250,55 @@ const UsersTab = ({ organisationId, props }) => {
       <br />
 
       {!loading && (
-        <>
-          <TableWithToolbar
-            query={query.GET_ORGANISATION_USERS}
-            target="getOrganisation.users"
-            toolBarProps={{
-              organization: orgData?.getOrganisation,
-              teams: orgData?.getOrganisation.teams,
-              users: orgData?.getOrganisation?.users?.results,
-            }}
-            tools={[UpdateStatusBulk, UpdateTeamsBulk]}
-            variables={variables}
-          >
-            {({
-              checkboxColumn,
-              selectedRows,
-              setSelectedRows,
-              loadedData,
-              count,
-            }) => (
-              <Table
-                columns={[checkboxColumn].concat(columns)}
-                count={count}
-                dataTable={orgData}
-                deferredMeasurementCache={cache}
-                key="usersPage"
-                loadedData={loadedData}
-                noDataMessage={s('pages.noUsers')}
-                onColumnClick={props => {
-                  if (props.dataKey === 'id') props.event.stopPropagation()
-                }}
-                onRowClick={({ rowData, index, data }) => {
-                  if (orgData?.getOrganisation?.teams) {
-                    setRowModal({
-                      index,
-                      data,
-                      teams,
-                      ...omit(rowData, ['teams']),
-                      organisation: orgData?.getOrganisation,
-                    })
-                  }
-                }}
-                query={query.GET_ORGANISATION_USERS}
-                rowStyle={setRowStyle}
-                selectedRows={selectedRows}
-                setSelectedRows={setSelectedRows}
-                target="getOrganisation.users"
-                variables={variables}
-              />
-            )}
-          </TableWithToolbar>
-        </>
+        <TableWithToolbar
+          query={query.GET_ORGANISATION_USERS}
+          target="getOrganisation.users"
+          toolBarProps={{
+            organization: orgData?.getOrganisation,
+            teams: orgData?.getOrganisation.teams,
+            users: orgData?.getOrganisation?.users?.results,
+          }}
+          tools={{ left: [UpdateStatusBulk, UpdateTeamsBulk] }}
+          variables={variables}
+        >
+          {({
+            checkboxColumn,
+            selectedRows,
+            setSelectedRows,
+            loadedData,
+            count,
+          }) => (
+            <Table
+              columns={[checkboxColumn].concat(columns)}
+              count={count}
+              dataTable={orgData}
+              deferredMeasurementCache={cache}
+              key="usersPage"
+              loadedData={loadedData}
+              noDataMessage={s('pages.noUsers')}
+              onColumnClick={props => {
+                if (props.dataKey === 'id') props.event.stopPropagation()
+              }}
+              onRowClick={({ rowData, index, data }) => {
+                if (orgData?.getOrganisation?.teams) {
+                  setRowModal({
+                    index,
+                    data,
+                    teams,
+                    ...omit(rowData, ['teams']),
+                    organisation: orgData?.getOrganisation,
+                  })
+                }
+              }}
+              query={query.GET_ORGANISATION_USERS}
+              rowStyle={setRowStyle}
+              selectedRows={selectedRows}
+              setSelectedRows={setSelectedRows}
+              target="getOrganisation.users"
+              variables={variables}
+            />
+          )}
+        </TableWithToolbar>
       )}
       {rowModal && (
         <UsersModal

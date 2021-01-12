@@ -8,34 +8,38 @@ import { th } from '@pubsweet/ui-toolkit'
 
 // #region styled-components
 const Root = styled.nav`
-  display: flex;
-  align-items: center;
   align-content: center;
-  padding: ${th('gridUnit')} calc(${th('gridUnit')} * 2);
+  align-items: center;
   background: ${th('colorGreyLight')};
+  display: flex;
   justify-content: space-between;
   min-height: calc(${th('gridUnit')} * 6);
+  padding: ${th('gridUnit')} calc(${th('gridUnit')} * 2);
 `
 
 const Section = styled.div`
-  display: flex;
   align-items: left;
-`
-const Title = styled.div`
   display: flex;
-  align-items: center;
-  flex-grow: 1;
-  margin: 0;
-  font-family: ${th('fontInterface')};
-  font-weight: 600;
-  font-size: 12pt;
-  color: ${th('colorText')};
 `
+
+const Title = styled.div`
+  align-items: center;
+  color: ${th('colorText')};
+  display: flex;
+  flex-grow: 1;
+  font-family: ${th('fontInterface')};
+  font-size: 12pt;
+  font-weight: 600;
+  margin: 0;
+`
+
 const MenuItems = styled.div`
   display: flex;
+
   div {
     align-self: center;
   }
+
   div:nth-child(${props => props.pushRightAfter}) {
     margin-left: auto;
   }
@@ -44,8 +48,8 @@ const MenuItems = styled.div`
 const Item = styled.div`
   align-items: center;
   display: inline-flex;
-  padding: 0 ${props => (props.lastItem ? 0 : th('gridUnit'))};
   height: ${th('menuItemHeight')};
+  padding: 0 ${props => (props.lastItem ? 0 : th('gridUnit'))};
 `
 
 // #endregion

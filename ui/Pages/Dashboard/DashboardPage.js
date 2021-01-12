@@ -1,12 +1,10 @@
 /* eslint-disable no-shadow */
-/* eslint-disable no-unused-vars */
-/* eslint-disable no-debugger */
 /* eslint-disable react/prop-types */
-import React, { useState, useEffect } from 'react'
+
+import React, { useEffect, useState } from 'react'
 import styled from 'styled-components'
-import { TextField as uiTextField, IconButton, Link, Icon } from '@pubsweet/ui'
-import { override, th } from '@pubsweet/ui-toolkit'
-import { v4 as uuidv4 } from 'uuid'
+// import { TextField as uiTextField } from '@pubsweet/ui'
+// import { th } from '@pubsweet/ui-toolkit'
 
 import query from './graphql'
 import { Table } from '../../components/Datatable'
@@ -24,10 +22,7 @@ import CreateBook from './CreateBook'
 import {
   Document,
   TableWithToolbar,
-  SecondaryMenu,
-  IconButton as ButtonIcon,
   NavBar,
-  ActionBar,
   SvgIcon,
   Filter,
 } from '../../components'
@@ -37,40 +32,40 @@ import useMenu from '../../common/useMenu'
 const Root = styled.div`
   display: flex;
   flex-direction: column;
-  ${override('ui.Organization')};
+  height: 100%;
 `
 
 // todo: put this into theme
-const TextField = styled(uiTextField)`
-  height: 100%;
-  margin: 0;
-  max-width: 220px;
+// const TextField = styled(uiTextField)`
+//   height: 100%;
+//   margin: 0;
+//   max-width: 220px;
 
-  > input {
-    border: none;
-    padding-left: 12px;
-  }
+//   > input {
+//     border: none;
+//     padding-left: 12px;
+//   }
 
-  > input::placeholder {
-    color: ${th('colorText')};
-    line-height: calc(${th('gridUnit')}*4);
-    opacity: 1;
-  }
-`
+//   > input::placeholder {
+//     color: ${th('colorText')};
+//     line-height: calc(${th('gridUnit')}*4);
+//     opacity: 1;
+//   }
+// `
 
-const SearchMenu = ({ triggerSearch }) => {
-  const [textSearch, setTextSearch] = useState('')
-  return (
-    <TextField
-      onChange={event => setTextSearch(event.target.value)}
-      placeholder="Search"
-      value={textSearch}
-    />
-  )
-}
+// const SearchMenu = ({ triggerSearch }) => {
+//   const [textSearch, setTextSearch] = useState('')
+//   return (
+//     <TextField
+//       onChange={event => setTextSearch(event.target.value)}
+//       placeholder="Search"
+//       value={textSearch}
+//     />
+//   )
+// }
 
-const HideArchive = () => <ButtonIcon>Hide archived</ButtonIcon>
-const FilterButton = () => <ButtonIcon icon="filter" />
+// const HideArchive = () => <ButtonIcon>Hide archived</ButtonIcon>
+// const FilterButton = () => <ButtonIcon icon="filter" />
 
 const filterItems = [
   {
@@ -92,7 +87,12 @@ const filterItems = [
 
 const NavigationBar = () => {
   const title = 'Collections and books'
-  const [filterOpened, setFilterOpened] = useState(false)
+
+  const [
+    filterOpened,
+    // setFilterOpened
+  ] = useState(false)
+
   return (
     <div>
       <NavBar
@@ -117,7 +117,11 @@ const NavigationBar = () => {
 }
 
 const DashboardPage = ({ history, currentUser }) => {
-  const [searchValue, setSearchValue] = useState('')
+  const [
+    searchValue,
+    // setSearchValue
+  ] = useState('')
+
   const bookQuery = query.GET_BOOKS
 
   const columns = [

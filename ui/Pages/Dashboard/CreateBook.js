@@ -1,7 +1,3 @@
-/* eslint-disable sort-keys */
-/* eslint-disable no-debugger */
-/* eslint-disable prettier/prettier */
-/* eslint-disable react/prop-types */
 import React, { useState, useRef } from 'react'
 import { useMutation } from '@apollo/client'
 import { getOperationName } from '@apollo/client/utilities'
@@ -39,6 +35,7 @@ const NewButton = styled(Dropdown)`
     background: transparent;
   }
 `
+
 const OutlinedButton = styled(Button)`
   background: transparent;
   border: ${th('borderWidth')} ${th('borderStyle')} ${th('colorPrimary')};
@@ -55,7 +52,7 @@ const OutlinedButton = styled(Button)`
   }
 `
 
-export default () => {
+const CreateBook = () => {
   const [modalIsOpen, setIsOpen] = useState(false)
   const modalRef = useRef(null)
   const [createBook] = useMutation(query.CREATE_BOOK)
@@ -95,6 +92,7 @@ export default () => {
             data-test-id="save-new-book"
             onClick={async () => {
               const data = await modalRef.current.triggerSave()
+
               if (data) {
                 confirmAlert({
                   title: 'Are you sure your publishing settings are correct?',
@@ -108,6 +106,7 @@ export default () => {
                           refetchQueries: [getOperationName(query.GET_BOOKS)],
                           variables: { input: data },
                         })
+
                         Notification({
                           message: (
                             <>
@@ -116,6 +115,7 @@ export default () => {
                             </>
                           ),
                         })
+
                         setIsOpen(false)
                       },
                     },
@@ -144,3 +144,5 @@ export default () => {
     </>
   )
 }
+
+export default CreateBook
