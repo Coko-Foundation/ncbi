@@ -7,6 +7,7 @@ class TeamMemberService {
   constructor() {
     this.query = TeamMember.query()
   }
+
   setUsers(users) {
     this.users = users
   }
@@ -34,6 +35,7 @@ class TeamMemberService {
 
     teams.forEach(team => {
       const teamId = this.teams.find(tm => tm.id === team.teamId)
+
       if (usersTeams[team.userId]) {
         usersTeams[team.userId].push(teamId)
       } else {
@@ -67,6 +69,7 @@ class TeamMemberService {
       .whereIn('team_id', teamIds)
       .andWhere(builderQuery => {
         builderQuery.whereNot({ status: 'unverified' })
+
         if (this.users.length > 0) {
           builderQuery.whereIn('user_id', this.users)
         }
@@ -78,6 +81,7 @@ class TeamMemberService {
       if (this.users.length > 0) {
         builderQuery.whereIn('user_id', this.users)
       }
+
       builderQuery.where({ status: 'unverified', team_id: this.teams[0].id })
     })
   }

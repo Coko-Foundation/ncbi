@@ -11,6 +11,7 @@ const REGISTER_REQUEST_USER = gql`
     }
   }
 `
+
 const CHECK_USER = gql`
   query($search: String!) {
     checkUser(search: $search) {

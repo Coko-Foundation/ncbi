@@ -1,3 +1,4 @@
+/* eslint-disable react/prop-types */
 import React, { useState } from 'react'
 import styled from 'styled-components'
 import { Button } from '@pubsweet/ui'
@@ -21,7 +22,7 @@ const OutlinedButton = styled(Button)`
   }
 `
 
-export default () => {
+export default ({ currentUser }) => {
   const [modalIsOpen, setIsOpen] = useState(false)
 
   return (
@@ -39,6 +40,7 @@ export default () => {
         confirmAction={() => {
           setIsOpen(false)
         }}
+        currentUser={currentUser}
         funderNotes="Provide a grant or contract number to verify your association to this funder organization"
         hideModal={() => setIsOpen(false)}
         modalIsOpen={modalIsOpen}

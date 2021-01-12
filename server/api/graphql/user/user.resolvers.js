@@ -6,7 +6,6 @@ const { parseString } = require('xml2js')
 
 const forEach = require('lodash/forEach')
 
-const { Team, TeamMember } = require('@pubsweet/models')
 const useTransaction = require('../../../models/helpers/useTransaction')
 
 const {
@@ -30,16 +29,20 @@ const validateUser = async (
   { username, givenName, surname, email, ncbiAccountId },
 ) => {
   const errors = []
+
   forEach(allUsers, user => {
     if (user.username === username) {
       errors.push('username')
     }
+
     if (user.surname === surname && user.givenName === givenName) {
       errors.push('name')
     }
+
     if (user.email === email) {
       errors.push('email')
     }
+
     if (user.ncbiAccountId === ncbiAccountId) {
       errors.push('ncbi account')
     }
@@ -87,52 +90,35 @@ const updatePassword = async (_, { input }, ctx) => {
   }
 }
 
-const updateNcbiUser = async (_, { id, input }, ctx) => {
+const updateNcbiUser = async (
+  _,
+  { id, input: { givenName, surname, username, email, teams } },
+  ctx,
+) => {
   const User = ctx.connectors.User.model
-  const {
-    givenName,
-    surname,
-    username,
-    email,
-    teams,
-    verificationAwardNumber,
-  } = input
+
   if (teams) {
-    const teamMember = await TeamMember.query()
-      .whereIn('team_id', (teams.remove || []).concat(teams.assign || []))
-      .andWhere('user_id', id)
-
-    if (teamMember.length > 0) {
-      await TeamMember.query()
-        .delete()
-        .whereIn(
-          'id',
-          teamMember.map(teamMem => teamMem.id),
+    await Promise.all(
+      teams.map(async tm => {
+        return await ctx.connectors.Team.update(
+          tm.id,
+          {
+            members: tm.members,
+          },
+          ctx,
+          {
+            unrelate: false,
+            eager: 'members.user.teams',
+          },
         )
-
-      let { status } = teamMember[0]
-      const { status: updatedStatus } = teams
-      if (updatedStatus !== undefined) {
-        status = updatedStatus
-      }
-      await Promise.all(
-        teams.assign.map(
-          async teamId =>
-            await TeamMember.query().insert({
-              status,
-              teamId,
-              userId: id,
-            }),
-        ),
-      )
-    }
+      }),
+    )
   }
 
   const userUpdated = await User.query().patchAndFetchById(id, {
     email,
     givenName,
     surname,
-    verificationAwardNumber,
     username,
   })
 
@@ -141,45 +127,19 @@ const updateNcbiUser = async (_, { id, input }, ctx) => {
 }
 
 const createCokoUser = async (_, { input }, ctx) => {
-  // userdata = givenName, surname, username, password, email
-  const { organisations, ...userData } = input
   const User = ctx.connectors.User.model
 
-  if (!organisations || organisations.length === 0) {
-    throw new Error('User resolver: Create user: No organizations chosen')
-  }
-
   const allUsers = await User.all()
-  validateUser(allUsers, userData)
+  validateUser(allUsers, input)
 
   const query = async trx => {
-    if (userData.password) {
-      userData.passwordHash = await User.hashPassword(userData.password)
-      delete userData.password
+    if (input.password) {
+      input.passwordHash = await User.hashPassword(input.password)
+      delete input.password
     }
 
     // const user = await ctx.connectors.User.create(props, ctx)
-    const user = await User.query(trx).insert(userData)
-
-    await Promise.all(
-      organisations.map(async organisation => {
-        const orgUserTeam = await Team.query(trx).findOne({
-          object_id: organisation,
-          object_type: 'Organisation',
-          role: 'user',
-        })
-
-        if (!orgUserTeam) {
-          throw new Error('User resolver: Create user: No org user team found')
-        }
-
-        await TeamMember.query(trx).insert({
-          status: 'unverified',
-          teamId: orgUserTeam.id,
-          userId: user.id,
-        })
-      }),
-    )
+    const user = await User.query(trx).insert(input)
 
     return user
   }
@@ -322,16 +282,6 @@ const changeStatusUser = async (
   return await User.query().whereIn('id', users)
 }
 
-const assignUsersToTeam = async (
-  _,
-  { id: users, organisationId, role },
-  ctx,
-) => {
-  const team = { objectId: organisationId, objectType: 'Organisation', role }
-  const createdTeamMembers = await TeamMemberFactory.assign(team, users)
-  return createdTeamMembers
-}
-
 const checkAllOrganizationUsers = async (
   _,
   { input: { organisationId, role }, action },
@@ -348,8 +298,10 @@ const checkAllOrganizationUsers = async (
       'unverified',
       'enabled',
     )
+
     return 'verify'
   }
+
   if (action === 'REJECT') {
     await TeamMemberFactory.changeStatus(
       {
@@ -364,17 +316,18 @@ const checkAllOrganizationUsers = async (
 
     return 'reject'
   }
+
   if (action === 'ASSIGNTEAM') {
     const team = { object_id: organisationId, objectType: 'Organisation', role }
     await TeamMemberFactory.assign(team, [])
     return 'assignteam'
   }
+
   return true
 }
 
 module.exports = {
   Mutation: {
-    assignUsersToTeam,
     changeStatusUser,
     checkAllOrganizationUsers,
     createCokoUser,

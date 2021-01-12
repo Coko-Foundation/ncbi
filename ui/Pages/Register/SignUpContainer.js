@@ -8,11 +8,9 @@ const handleSubmit = (
   values,
   { props: { registerUser }, setSubmitting, setStatus, resetForm },
 ) => {
-  const { organisations, confirmpassword, validUsername, ...user } = values
+  const { confirmpassword, validUsername, ...user } = values
 
-  return registerUser({
-    variables: { input: { ...user, organisations } },
-  })
+  return registerUser({ variables: { input: user } })
     .then(({ errors }) => {
       if (!errors) {
         resetForm()
@@ -43,7 +41,6 @@ const SignupFormik = withFormik({
     confirmpassword: props.confirmpassword,
     email: props.email,
     givenName: props.givenName,
-    organisations: props.organisations || [],
     password: props.password,
     surname: props.surname,
     username: props.username,
@@ -83,8 +80,6 @@ const SignupFormik = withFormik({
 
     if (!values.validUsername && !errors.username)
       errors.username = 'Choose another username, this is already taken'
-    // if (values.organisations.length === 0)
-    //   errors.organisations = 'At least one organization should be selected'
 
     return errors
   },

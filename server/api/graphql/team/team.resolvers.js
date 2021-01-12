@@ -1,7 +1,45 @@
 /* eslint-disable no-underscore-dangle */
 /* eslint-disable no-param-reassign */
+const { Team, TeamMember } = require('@pubsweet/models')
+
 const eager = '[members.[user, alias]]'
+
 module.exports = {
+  Mutation: {
+    async assignMembersToTeam(_, { id, members }, ctx) {
+      // find Organization member
+      const team = await Team.query().findOne({ id })
+
+      const userTeam = await Team.query().findOne({
+        objectId: team.objectId,
+        role: 'user',
+      })
+
+      const isMember = await TeamMember.query().findOne({
+        teamId: userTeam.id,
+        userId: id,
+      })
+
+      if (isMember && isMember.status === 'unverified') return team
+
+      // check if user is verified to be assigned to a team
+      return ctx.connectors.Team.update(
+        id,
+        {
+          members: members.map(m => ({
+            ...m,
+            status: isMember ? isMember.status : 'unverified',
+          })),
+        },
+        ctx,
+        {
+          noDelete: true,
+          unrelate: false,
+          eager: 'members.user.teams',
+        },
+      )
+    },
+  },
   Query: {
     async sysAdmins(_, { status }, ctx) {
       status = status === undefined ? 'onlyEnabledUsers' : status
@@ -15,6 +53,7 @@ module.exports = {
     },
     teams(_, { where }, ctx) {
       where = where || {}
+
       if (where.users) {
         const { users } = where
         delete where.users

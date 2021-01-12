@@ -1,3 +1,4 @@
+/* eslint-disable no-param-reassign */
 /* eslint-disable no-unused-expressions */
 /* eslint-disable jsx-a11y/label-has-associated-control */
 /* eslint-disable react/jsx-props-no-spreading */
@@ -5,7 +6,9 @@
 /* eslint-disable react/prop-types */
 /* eslint-disable jsx-a11y/label-has-for */
 import React, { useImperativeHandle } from 'react'
-import { withFormik, Form, Field } from 'formik'
+import { withFormik, Form, Field, getIn } from 'formik'
+import { cloneDeep, keyBy, omit } from 'lodash'
+
 import {
   Toggle,
   Column,
@@ -17,6 +20,7 @@ const ToggleTeam = ({
   field,
   form: { setFieldValue, values },
   team,
+  name,
   ...props
 }) => {
   const teamName = team.name === 'Org Admin' ? 'Organization Admin' : team.name
@@ -24,37 +28,46 @@ const ToggleTeam = ({
     <Toggle
       label={teamName}
       onClick={value => {
+        const currentValue = getIn(values, field.name)
+
         if (value) {
-          const foundRemove = values.teams.remove.indexOf(team.id)
-          if (foundRemove >= 0) {
-            values.teams.remove.splice(foundRemove, 1)
-          }
-          values.teams.assign.push(team.id)
+          setFieldValue(field.name, {
+            ...currentValue,
+            user: { id: values.id },
+            status: 'enabled',
+          })
         } else {
-          const foundAssign = values.teams.assign.indexOf(team.id)
-          if (foundAssign >= 0) {
-            values.teams.assign.splice(foundAssign, 1)
-          }
-          values.teams.remove.push(team.id)
+          delete currentValue.user
+          setFieldValue(field.name, currentValue)
         }
-        setFieldValue('teams', values.teams)
       }}
       {...props}
     />
   )
 }
 
-const ToggleStatus = ({ field, form: { setFieldValue }, ...props }) => (
+const ToggleStatus = ({ field, form: { setFieldValue, values }, ...props }) => (
   <Toggle
     label="Disabled"
     labelChecked="Enabled"
     onClick={value => {
-      setFieldValue(field.name, value === true ? 'enabled' : 'disabled')
+      const currentValue = values.teamMembers.map(tm => ({
+        ...tm,
+        status: value === true ? 'enabled' : 'disabled',
+      }))
+
+      setFieldValue(field.name, currentValue)
     }}
-    value={field.value === 'enabled'}
     {...props}
   />
 )
+
+const cleanObject = obj => {
+  const omitTypename = (key, value) =>
+    key === '__typename' ? undefined : value
+
+  return JSON.parse(JSON.stringify(obj), omitTypename)
+}
 
 const Basic = ({
   submitForm,
@@ -62,23 +75,49 @@ const Basic = ({
   formikFormRef,
   values,
   isValid,
-  organisation,
-  readonly,
+  organisation = {},
 }) => {
   useImperativeHandle(formikFormRef, () => ({
-    triggerSave: () => {
+    triggerSave: (userForm = {}) => {
       if (isValid) {
         submitForm()
-        return values
+
+        const formData = cleanObject(values)
+        formData.teamMembers = keyBy(formData.teamMembers, 'role')
+
+        formData.teams = (userForm.teams || []).map(tm => {
+          tm = cloneDeep(tm)
+
+          tm.members = tm.members.filter(mem => mem.user?.id !== formData.id)
+
+          if (formData.teamMembers[tm.role].user?.id === formData.id) {
+            tm.members.push(
+              omit(formData.teamMembers[tm.role], ['role', 'name']),
+            )
+          }
+
+          return tm
+        })
+
+        return omit(formData, ['teamMembers', 'id'])
       }
+
       return false
     },
   }))
+
+  const memberIndex = values.teamMembers.findIndex(tm => tm.role === 'user')
+
+  const { status } = values.teamMembers.find(tm => tm.role === 'user')
+
+  const readonly = status === 'unverified'
+
   const filterRolesPublisher = team =>
     team.role === 'orgAdmin' || team.role === 'editor'
 
   const filterRolesFunder = team =>
     team.role === 'orgAdmin' || team.role === 'awardee'
+
   const filter =
     organisation?.settings?.type === 'publisher'
       ? filterRolesPublisher
@@ -104,16 +143,18 @@ const Basic = ({
             />
 
             <label htmlFor="team">Organization Roles</label>
-            {values.allTeams.filter(filter).map(item => (
-              <Field
-                component={ToggleTeam}
-                disabled={readonly || values.teams.status === 'disabled'}
-                name={item.role}
-                team={item}
-                value={
-                  values.teams.assign.find(id => id === item.id) !== undefined
-                }
-              />
+            {values.teamMembers.map((item, index) => (
+              <>
+                {filter(item) ? (
+                  <Field
+                    component={ToggleTeam}
+                    disabled={readonly || status === 'disabled'}
+                    name={`teamMembers.${index}`}
+                    team={item}
+                    value={!!item.user}
+                  />
+                ) : null}
+              </>
             ))}
           </Column>
           <Column>
@@ -131,24 +172,39 @@ const Basic = ({
             />
             {!readonly && (
               <>
-                <label htmlFor="teams.status">Organization Membership</label>
+                <label htmlFor="status">Organization Membership</label>
 
                 <Field
                   component={ToggleStatus}
                   disabled={readonly}
-                  name="teams.status"
+                  name="teamMembers"
+                  value={values.teamMembers[memberIndex].status === 'enabled'}
                 />
               </>
             )}
           </Column>
           <Column>
-            {organisation.settings.type === 'founder' ? (
+            {organisation?.settings?.type === 'funder' ? (
               <>
                 <Field
                   component={TextFieldComponent}
                   label="Verification award number"
-                  name="verificationAwardNumber"
-                  readonly={readonly}
+                  name={`teamMembers.[${memberIndex}].awardNumber`}
+                  readonly
+                  value={getIn(
+                    values,
+                    `teamMembers.[${memberIndex}].awardNumber`,
+                  )}
+                />
+
+                <Field
+                  component={TextFieldComponent}
+                  label="Institutional affiliation"
+                  name={`teamMembers.[${memberIndex}].awardeeAffiliation`}
+                  value={getIn(
+                    values,
+                    `teamMembers.[${memberIndex}].awardeeAffiliation`,
+                  )}
                 />
               </>
             ) : null}
@@ -165,28 +221,23 @@ const UserForm = withFormik({
     setSubmitting(false)
   },
 
-  mapPropsToValues: ({ values, teams }) => {
-    const assign = values.teams.map(team => team.id)
-    const remove = teams
-      .filter(team => {
-        if (assign.indexOf(team.id) < 0) {
-          return true
-        }
-        return false
+  mapPropsToValues: ({ values }) => {
+    const teamMembers = []
+
+    values.teams.forEach(team => {
+      teamMembers.push({
+        role: team.role,
+        name: team.name,
+        ...team.members.find(tm => tm.user.id === values.id),
       })
-      .map(tm => tm.id)
+    })
 
     return {
-      allTeams: teams,
+      teamMembers,
+      id: values.id,
       email: values.email || '',
       givenName: values.givenName || '',
       surname: values.surname || '',
-      verificationAwardNumber: values.verificationAwardNumber || '',
-      teams: {
-        assign,
-        remove,
-        status: values.status,
-      },
       username: values.username || '',
     }
   },

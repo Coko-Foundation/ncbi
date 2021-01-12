@@ -21,7 +21,7 @@ export default ({ component: Component, ...rest }) => (
       })
 
       return token ? (
-        <Component {...props} />
+        <Component {...props} currentUser={data && data.currentUser} />
       ) : (
         <Redirect to={loginUrl(props.location, 'login')} />
       )

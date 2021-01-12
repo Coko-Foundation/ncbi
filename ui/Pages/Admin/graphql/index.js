@@ -80,6 +80,15 @@ const GET_ORGANISATIONS = gql`
         settings {
           type
         }
+        teams {
+          id
+          role
+          object {
+            objectId
+            objectType
+          }
+          name
+        }
       }
     }
   }
@@ -125,6 +134,15 @@ const GET_ORGANISATION_USERS = gql`
         id
         role
         name
+        members {
+          id
+          user {
+            id
+          }
+          status
+          awardeeAffiliation
+          awardNumber
+        }
       }
       users {
         metadata {
@@ -139,11 +157,21 @@ const GET_ORGANISATION_USERS = gql`
           givenName
           surname
           status
-          verificationAwardNumber
+          awardeeAffiliation
+          awardNumber
           teams {
             id
             role
             name
+            members {
+              id
+              user {
+                id
+              }
+              status
+              awardeeAffiliation
+              awardNumber
+            }
           }
         }
       }
@@ -159,7 +187,6 @@ const CREATE_USER = gql`
       email
       givenName
       surname
-      verificationAwardNumber
     }
   }
 `
@@ -172,10 +199,10 @@ const UPDATE_USER = gql`
       email
       givenName
       surname
-      verificationAwardNumber
     }
   }
 `
+
 const VERIFY_USER = gql`
   mutation($id: [ID!]!, $organisationId: ID!) {
     verifyUsers(id: $id, organisationId: $organisationId) {
@@ -184,7 +211,6 @@ const VERIFY_USER = gql`
       email
       givenName
       surname
-      verificationAwardNumber
     }
   }
 `
@@ -197,14 +223,13 @@ const REJECT_USER = gql`
       email
       givenName
       surname
-      verificationAwardNumber
     }
   }
 `
 
-const UPDATE_USER_TEAMS = gql`
-  mutation($id: [ID!]!, $organisationId: ID!, $role: String!) {
-    assignUsersToTeam(id: $id, organisationId: $organisationId, role: $role) {
+const UPDATE_MEMBER_TEAMS = gql`
+  mutation($id: ID!, $members: [TeamMemberInput]) {
+    assignMembersToTeam(id: $id, members: $members) {
       name
     }
   }
@@ -215,6 +240,7 @@ const CHECKALL_ORGANISATION_USER = gql`
     checkAllOrganizationUsers(input: $input, action: $action)
   }
 `
+
 const GET_ALL_USERS = gql`
   query users {
     users {
@@ -224,7 +250,6 @@ const GET_ALL_USERS = gql`
       givenName
       surname
       status
-      verificationAwardNumber
     }
   }
 `
@@ -242,7 +267,7 @@ export default {
   UPDATE_USER,
   VERIFY_USER,
   REJECT_USER,
-  UPDATE_USER_TEAMS,
+  UPDATE_MEMBER_TEAMS,
   CHECKALL_ORGANISATION_USER,
   GET_SYSADMIN_USERS,
 }

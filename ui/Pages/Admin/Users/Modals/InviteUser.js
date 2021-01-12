@@ -50,6 +50,7 @@ export default ({ organization }) => {
             data-test-id="saveUserModal"
             onClick={() => {
               const formData = modalRef.current.triggerSave()
+
               if (formData) {
                 // Mutation here to invite user
                 closeModal()

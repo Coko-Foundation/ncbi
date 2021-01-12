@@ -2,6 +2,7 @@
 /* eslint-disable jest/no-disabled-tests */
 const omit = require('lodash/omit')
 const { startServer } = require('pubsweet-server')
+// eslint-disable-next-line import/no-extraneous-dependencies
 const supertest = require('supertest')
 const { Team, User } = require('@pubsweet/models')
 const authentication = require('pubsweet-server/src/authentication')
@@ -180,10 +181,12 @@ describe.skip('Users queries for Teams GraphQL', () => {
 
     const teams1 = getOrganizationTeams(organisation1.id)
     const userTeam1 = teams1.find(team => team.role === 'user')
+
     expect(userTeam.members[0]).toMatchObject({
       status: 'unverified',
       userId: body.data.createCokoUser.id,
     })
+
     expect(userTeam1.members[0]).toMatchObject({
       status: 'unverified',
       userId: body.data.createCokoUser.id,
@@ -198,6 +201,7 @@ describe.skip('Users queries for Teams GraphQL', () => {
 
   it('can verify a user of an organisation', async () => {
     const { body, organisation, organisation1 } = await createUser()
+
     const verified = await verifyRejectUser(
       [body.data.createCokoUser.id],
       organisation.id,
@@ -214,6 +218,7 @@ describe.skip('Users queries for Teams GraphQL', () => {
       status: 'enabled',
       userId: body.data.createCokoUser.id,
     })
+
     expect(userTeam1.members[0]).toMatchObject({
       status: 'unverified',
       userId: body.data.createCokoUser.id,
@@ -228,6 +233,7 @@ describe.skip('Users queries for Teams GraphQL', () => {
 
   it('can reject a user of an organisation', async () => {
     const { body, organisation, organisation1 } = await createUser()
+
     const verified = await verifyRejectUser(
       [body.data.createCokoUser.id],
       organisation.id,
@@ -241,6 +247,7 @@ describe.skip('Users queries for Teams GraphQL', () => {
     const userTeam1 = teams1.find(team => team.role === 'user')
 
     expect(userTeam.members).toHaveLength(0)
+
     expect(userTeam1.members[0]).toMatchObject({
       status: 'unverified',
       userId: body.data.createCokoUser.id,
@@ -255,6 +262,7 @@ describe.skip('Users queries for Teams GraphQL', () => {
 
   it('can reject a user and remove it from team_members only', async () => {
     const { body, organisation, organisation1 } = await createUser()
+
     const verified = await verifyRejectUser(
       [body.data.createCokoUser.id],
       organisation.id,
@@ -291,6 +299,7 @@ describe.skip('Users queries for Teams GraphQL', () => {
 
   it('can change status of an user for specific organisation', async () => {
     const { body, organisation, organisation1 } = await createUser()
+
     await verifyRejectUser(
       [body.data.createCokoUser.id],
       organisation.id,
@@ -309,6 +318,7 @@ describe.skip('Users queries for Teams GraphQL', () => {
       status: 'disabled',
       userId: body.data.createCokoUser.id,
     })
+
     expect(userTeam1.members[0]).toMatchObject({
       status: 'unverified',
       userId: body.data.createCokoUser.id,
@@ -326,6 +336,7 @@ describe.skip('Users queries for Teams GraphQL', () => {
       status: 'enabled',
       userId: body.data.createCokoUser.id,
     })
+
     expect(userTeam1.members[0]).toMatchObject({
       status: 'unverified',
       userId: body.data.createCokoUser.id,
@@ -347,6 +358,7 @@ describe.skip('Users queries for Teams GraphQL', () => {
       status: 'unverified',
       userId: body.data.createCokoUser.id,
     })
+
     expect(userTeam1.members[0]).toMatchObject({
       status: 'unverified',
       userId: body.data.createCokoUser.id,
@@ -355,11 +367,13 @@ describe.skip('Users queries for Teams GraphQL', () => {
 
   it('can assign users to a team of specific organisation', async () => {
     const { body, organisation, organisation1 } = await createUser()
+
     await verifyRejectUser(
       [body.data.createCokoUser.id],
       organisation.id,
       'verifyUsers',
     )
+
     await graphqlQuery(
       `mutation($id: [ID!]!, $organisationId: ID!, $role: String!) {
           assignUsersToTeam(id: $id, organisationId: $organisationId, role: $role) {
@@ -392,7 +406,9 @@ describe.skip('Users queries for Teams GraphQL', () => {
       status: 'enabled',
       userId: body.data.createCokoUser.id,
     })
+
     expect(adminOrganisation1.members).toHaveLength(0)
+
     expect(unverified.members[0]).toMatchObject({
       status: 'unverified',
       userId: body.data.createCokoUser.id,
