@@ -15,20 +15,21 @@ import { withFormik, Form, Field, ErrorMessage } from 'formik'
 import { isEmpty, pick, cloneDeep } from 'lodash'
 import { Radio } from '@pubsweet/ui'
 import styled from 'styled-components'
-import query from '../../graphql'
+import query from '../graphql'
 
-import ConstantsContext from '../../../../../app/constantsContext'
+import ConstantsContext from '../../../../app/constantsContext'
 import {
   TextFieldComponent,
   ToggleComponent,
   ColumnWraper,
   Column,
   SelectList,
-} from '../../../../components'
+} from '../../../components'
 
 const Title = styled.div`
   font-weight: 700;
 `
+
 const SubTitle = styled.div`
   font-weight: 600;
 `
@@ -48,8 +49,10 @@ const Basic = ({
     triggerSave: async () => {
       submitForm()
       const isValid = await validateForm()
+
       if (isEmpty(isValid)) {
         const formValues = cloneDeep(values)
+
         if (formValues.teams.length > 0 && formValues.teams[0].members) {
           // eslint-disable-next-line no-param-reassign
           formValues.teams[0].members = formValues.teams[0].members.map(
@@ -58,15 +61,20 @@ const Basic = ({
               user: pick(member.user, ['id']),
             }),
           )
+
           // eslint-disable-next-line no-param-reassign
           delete formValues.teams[0].id
         }
+
         return formValues
       }
+
       return false
     },
   }))
+
   const { s } = useContext(ConstantsContext)
+
   const [checkedOption, setCheckedOption] = useState(
     values.settings.type || 'publisher',
   )
@@ -249,6 +257,7 @@ const FormOrganisation = withFormik({
     !/^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}$/i.test(values.email)
       ? (errors.email = 'Invalid email address')
       : null
+
     !values.email ? (errors.email = 'Email is required') : null
 
     return errors

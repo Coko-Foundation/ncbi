@@ -2,9 +2,9 @@
 
 import React, { useContext } from 'react'
 import { useApolloClient, useMutation } from '@apollo/client'
-import { useRouteMatch } from 'react-router-dom'
+// import { useRouteMatch } from 'react-router-dom'
 
-import { Action as ActionButton } from '@pubsweet/ui'
+// import { Action as ActionButton } from '@pubsweet/ui'
 
 import MenuContext from '../menuContext'
 import CurrentUserContext from '../userContext'
@@ -20,11 +20,11 @@ const Navigation = () => {
   const { menu: outerMenu } = useContext(MenuContext)
   const { menu } = outerMenu
 
-  const location = useRouteMatch({
-    path: '/admin/organization',
-    sensitive: true,
-    strict: true,
-  })
+  // const location = useRouteMatch({
+  //   path: '/admin/organization',
+  //   sensitive: true,
+  //   strict: true,
+  // })
 
   const logoutUser = async () => {
     localStorage.removeItem('token')
@@ -46,18 +46,6 @@ const Navigation = () => {
   }
 
   const global = []
-
-  if (currentUser && currentUser.auth.isSysAdmin) {
-    global.push(
-      <ActionButton
-        active={!!location}
-        data-test-id="admin-page"
-        to="/admin/organization"
-      >
-        Admin
-      </ActionButton>,
-    )
-  }
 
   if (currentUser) {
     return (

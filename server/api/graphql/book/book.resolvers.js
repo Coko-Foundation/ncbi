@@ -19,8 +19,11 @@ const {
 } = require('../../../services')
 
 const getBooks = async (_, args, ctx) => {
-  const { input } = args
-  const searchedBooks = new SearchService(Book, input)
+  const searchedBooks = new SearchService(Book, {
+    ...args.input,
+    filter: args.input.search.criteria,
+  })
+
   const results = await searchedBooks.search()
 
   return {

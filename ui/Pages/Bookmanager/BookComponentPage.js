@@ -159,7 +159,8 @@ const LastPublishedDate = ({ bookComponent }) => {
 }
 
 const BookComponentPage = props => {
-  const { bookId, bookComponentId } = props.match.params
+  const { bookId, bookComponentId, organizationid } = props.match.params
+  const { history } = props
 
   const { data } = useQuery(query.GET_BOOK_USERS, {
     variables: {
@@ -182,7 +183,7 @@ const BookComponentPage = props => {
 
   const bookCompId = bookComponent?.getBookComponent.id
   const setPageMenu = useMenu()
-  const bookurl = `/bookmanager/${bookId}`
+  const bookurl = `/organizations/${organizationid}/bookmanager/${bookId}`
 
   useEffect(() => {
     if (data && data.getBook) {
@@ -215,7 +216,7 @@ const BookComponentPage = props => {
     const createNewPublishedVersion = data && data.createNewPublishedVersion
 
     window.location.assign(
-      `/bookmanager/${bookId}/${createNewPublishedVersion.bookComponentVersionId}/${location.hash}`,
+      `/organizations/${organizationid}/bookmanager/${bookId}/${createNewPublishedVersion.bookComponentVersionId}/${location.hash}`,
     )
   }
 
@@ -233,9 +234,12 @@ const BookComponentPage = props => {
       bookComponentVersionId,
     } = bookComponent?.getBookComponent.publishedVersions[page.currentPage - 1]
 
-    window.location.assign(
-      `/bookmanager/${bookId}/${bookComponentVersionId}/${location.hash}`,
+    history.push(
+      `/organizations/${organizationid}/bookmanager/${bookId}/${bookComponentVersionId}/${location.hash}`,
     )
+    // window.location.assign(
+    //   `/organizations/${organizationid}/bookmanager/${bookId}/${bookComponentVersionId}/${location.hash}`,
+    // )
   }
 
   let [prevComp, nextComp] = [null, null]
@@ -285,7 +289,7 @@ const BookComponentPage = props => {
             <Center>
               <LinkNav
                 data-test-id="previous-book-component"
-                to={`/bookmanager/${bookId}/${prevComp}${location.hash}`}
+                to={`/organizations/${organizationid}/bookmanager/${bookId}/${prevComp}${location.hash}`}
               >
                 <Icon>chevron-left</Icon>
                 <span>Previous</span>
@@ -324,7 +328,7 @@ const BookComponentPage = props => {
             <Right>
               <LinkNav
                 data-test-id="next-book-component"
-                to={`/bookmanager/${bookId}/${nextComp}${location.hash}`}
+                to={`/organizations/${organizationid}/bookmanager/${bookId}/${nextComp}${location.hash}`}
               >
                 <span>Next </span>
                 <Icon>chevron-right</Icon>

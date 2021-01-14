@@ -21,6 +21,7 @@ const DeleteButton = styled(Button)`
     background: #d7611f;
   }
 `
+
 export default ({ selectedRow }) => {
   const [modalIsOpen, setIsOpen] = useState(false)
   const { s } = useContext(ConstantsContext)
@@ -47,13 +48,15 @@ export default ({ selectedRow }) => {
           }).then(() => {
             let type = 'success'
             let message = s('notifications.successDeleteOrg')
+
             if (error) {
               message = s('notifications.errorDeleteOrg')
               type = 'danger'
             }
+
             Notification({ message, type })
             setIsOpen(false)
-            document.location.replace('/admin/organization')
+            // document.location.replace('/admin/organization')
           })
         }}
         modalIsOpen={modalIsOpen}

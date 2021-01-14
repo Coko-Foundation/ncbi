@@ -6,11 +6,35 @@ export const CURRENT_USER = gql`
     currentUser {
       id
       username
+      givenName
+      surname
       admin
       auth {
         isSysAdmin
         sysAdminFor
         orgAdminFor
+      }
+      organisations {
+        id
+        name
+        email
+        settings {
+          type
+        }
+        teams {
+          id
+          role
+          name
+          members {
+            id
+            user {
+              id
+            }
+            status
+            awardeeAffiliation
+            awardNumber
+          }
+        }
       }
     }
   }

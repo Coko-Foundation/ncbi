@@ -8,7 +8,7 @@ import { withFormik, Form, Field, ErrorMessage } from 'formik'
 import { ErrorText } from '@pubsweet/ui'
 import { isEmpty } from 'lodash'
 import { useLazyQuery } from '@apollo/client'
-import query from '../../Admin/graphql'
+import query from '../graphql'
 import {
   InputWrapper,
   Line,
@@ -30,6 +30,7 @@ const publicationDateOptions = [
   { label: 'Month/Year (MM/YYYY)', value: 'MM/YYYY' },
   { label: 'Day/Month/Year (DD/MM/YYYY)', value: 'DD/MM/YYYY' },
 ]
+
 const chapterDateOptions = [
   { label: 'Month/Year (MM/YYYY)', value: 'MM/YYYY' },
   { label: 'Day/Month/Year (DD/MM/YYYY)', value: 'DD/MM/YYYY' },
@@ -52,9 +53,11 @@ const Basic = ({
     triggerSave: async () => {
       submitForm()
       const isValid = await validateForm()
+
       if (isEmpty(isValid)) {
         return values
       }
+
       return false
     },
   }))
@@ -71,6 +74,7 @@ const Basic = ({
       },
     })
   }, [])
+
   const { s } = useContext(ConstantsContext)
 
   const citationTypeOptions = [
@@ -80,6 +84,7 @@ const Basic = ({
     { label: s('book.citationType.harvardNumberedSquare'), value: 3 },
     { label: s('book.citationType.harvardNumberedParentheses'), value: 4 },
   ]
+
   const orderChapterOptions = [
     {
       label: s('book.orderChapters.manualOrder'),
@@ -100,6 +105,7 @@ const Basic = ({
       value: 'updated',
     },
   ]
+
   const displayheadingsOptions = [
     {
       label: s('book.displayHeadings.chapterTitle'),
@@ -412,9 +418,11 @@ const FormBook = withFormik({
   validate: values => {
     const errors = {}
     !values.title ? (errors.title = 'Title is required') : null
+
     !values.workflow
       ? (errors.workflow = 'Conversion  workflow  is required')
       : null
+
     !values.organisationId
       ? (errors.organisationId = 'Organization is required')
       : null

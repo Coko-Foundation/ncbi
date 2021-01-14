@@ -14,7 +14,7 @@ import { Field, withFormik } from 'formik'
 import { useLazyQuery } from '@apollo/client'
 import { ErrorText } from '@pubsweet/ui'
 import ConstantsContext from '../../../../app/constantsContext'
-import query from '../../Admin/graphql'
+import query from '../graphql'
 import {
   IconButton,
   TextFieldComponent,
@@ -184,17 +184,14 @@ const Basic = ({
           setFieldValue('organizationType', e.orgType)
         }}
         options={
-          (data &&
-            data.getOrganisations &&
-            data.getOrganisations.results.map(
-              ({ id, name, settings, teams }) => ({
-                label: name,
-                value: id,
-                orgType: settings.type,
-                teams,
-              }),
-            )) ||
-          []
+          data?.getOrganisations?.results?.map(
+            ({ id, name, settings, teams }) => ({
+              label: name,
+              value: id,
+              orgType: settings.type,
+              teams,
+            }),
+          ) || []
         }
         placeholder="Select organization name"
       />

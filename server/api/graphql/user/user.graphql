@@ -6,6 +6,7 @@ extend type User {
   awardeeAffiliation: String
   awardNumber: String
   ncbiAccountId: String
+  organisations: [Organisation]
 }
 
 type Auth {

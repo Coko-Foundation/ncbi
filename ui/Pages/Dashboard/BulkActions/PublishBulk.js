@@ -8,7 +8,7 @@ import {
   UpdateConfirmation,
   // Dropdown,
   IconButton,
-} from '../../components'
+} from '../../../components'
 
 export default ({ refetchData, selectedRows = [] }) => {
   const [modalIsOpen, setIsOpen] = useState(false)
@@ -26,6 +26,7 @@ export default ({ refetchData, selectedRows = [] }) => {
         Publish
       </Dropdown> */}
       <IconButton
+        data-test-id="publish-bulk"
         onClick={e => {
           // setAgreementStatus(true)
           // setIsOpen(true)

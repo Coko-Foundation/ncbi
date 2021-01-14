@@ -28,6 +28,7 @@ export default ({ currentUser }) => {
   return (
     <>
       <OutlinedButton
+        data-test-id="organizationaccess"
         onClick={e => {
           setIsOpen(true)
         }}

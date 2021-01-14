@@ -66,7 +66,7 @@ const PART = 'part'
 const BookManagerPage = ({
   history,
   match: {
-    params: { bookId },
+    params: { bookId, organizationid },
   },
 }) => {
   const client = useApolloClient()
@@ -436,7 +436,7 @@ const BookManagerPage = ({
               id={section.id}
               key={`division${section.id}`}
               onRowClick={item => {
-                const bookComponentUrl = `/bookmanager/${bookId}/${item.bookComponentVersionId}`
+                const bookComponentUrl = `/organizations/${organizationid}/bookmanager/${bookId}/${item.bookComponentVersionId}`
                 history.push(bookComponentUrl)
               }}
               pushCard={(bookComponent, index, sectionId) => {

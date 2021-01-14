@@ -5,7 +5,7 @@ class SearchService {
   constructor(Model, options = {}) {
     this.skip = options.skip || 0
     this.take = options.take || -1
-    this.filter = options.filter || []
+    this.filter = this.parseOptionsToFilter(options.filter || [])
     this.join = options.join || []
     this.groupBy = options.groupBy || null
     this.sort = options.sort || null
@@ -23,13 +23,45 @@ class SearchService {
     }
   }
 
+  // eslint-disable-next-line class-methods-use-this
+  parseOptionsToFilter(filter) {
+    return filter
+      .map(f => {
+        if (isEmpty(f.operator)) return null
+
+        if (f.operator.fullSearch === '') {
+          return null
+        }
+
+        if (f.operator.fullSearch) {
+          return {
+            whereRaw: [
+              `${f.field} @@ to_tsquery(?)`,
+              [`${f.operator.fullSearch}:*`],
+            ],
+          }
+        }
+
+        if (f.operator.eq) {
+          return {
+            where: [f.field, f.operator.eq],
+          }
+        }
+
+        return f
+      })
+      .filter(f => f != null)
+  }
+
   select(select) {
     this.query = this.query.clearSelect()
+
     if (isEmpty(select)) {
       this.query.select()
     } else {
       this.query.select(select)
     }
+
     return this
   }
 
@@ -39,8 +71,10 @@ class SearchService {
         const fn = Object.keys(currentValue)[0]
         return accumulator[fn].apply(this.query, currentValue[fn])
       }
+
       this.query = this.join.reduce(reducer, this.query)
     }
+
     return this
   }
 
@@ -50,8 +84,10 @@ class SearchService {
         const fn = Object.keys(currentValue)[0]
         return accumulator[fn].apply(this.query, currentValue[fn])
       }
+
       this.query = this.filter.reduce(reducer, this.query)
     }
+
     return this
   }
 
@@ -83,6 +119,7 @@ class SearchService {
     if (!isEmpty(this.sort)) {
       this.query = this.query.orderBy(this.sort.field[0], this.sort.direction)
     }
+
     return this
   }
 
@@ -91,13 +128,7 @@ class SearchService {
     this.whereClause()
     this.total = await this.query.count('*')
 
-    this.select(select)
-      .groupby()
-      .rawHaving()
-      .offset()
-      .limit()
-      .order()
-
+    this.select(select).groupby().rawHaving().offset().limit().order()
     return await this.query
   }
 }

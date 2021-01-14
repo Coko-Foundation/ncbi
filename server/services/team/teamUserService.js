@@ -8,6 +8,7 @@ class TeamUserService {
     this.data = data
 
     this.showMetadata = (options || {}).showMetadata
+
     this.searchOptions = {
       filter: (options || {}).filter || [],
       join: [
@@ -37,6 +38,7 @@ class TeamUserService {
 
   async find({ filter = null }) {
     const orgTeams = await TeamService.findByObject(this.data)
+
     this.searchOptions.filter.push({
       whereIn: ['team_id', [orgTeams[0].id]],
     })
@@ -46,6 +48,7 @@ class TeamUserService {
     }
 
     const service = new SearchService(TeamMember, this.searchOptions)
+
     const results = await service.search([
       'team_members.status',
       'team_members.teamId',

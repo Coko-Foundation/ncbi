@@ -48,6 +48,7 @@
     "organization": "Organization",
     "organizations": "Organizations",
     "noOrg": "No organizations available",
+    "noOrgAssigned": "You are not assigned in any organizations yet",
     "noData": "No data available",
     "publish": "Publish",
     "version": "Version",

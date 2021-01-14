@@ -1,0 +1,90 @@
+/* eslint-disable react/prop-types */
+import React, { useState, useContext } from 'react'
+import { useMutation } from '@apollo/client'
+import { getOperationName } from '@apollo/client/utilities'
+import ConstantsContext from '../../../../app/constantsContext'
+import query from '../graphql'
+
+import {
+  Notification,
+  DeleteConfirmation,
+  SelectInformation,
+  IconButton,
+} from '../../../components'
+
+export default ({ selectedRows, setSelectedRows }) => {
+  const [modalIsOpen, setIsOpen] = useState(false)
+  const { s } = useContext(ConstantsContext)
+  const [deleteOrg] = useMutation(query.DELETE_ORGANISATION)
+  const [checkAll] = useMutation(query.CHECKALL_ORGANISATION)
+
+  return (
+    <div>
+      <IconButton
+        danger
+        data-test-id="bulk-delete-organisations"
+        icon="trash-2"
+        onClick={e => {
+          setIsOpen(true)
+        }}
+        outlined
+      />
+
+      {selectedRows.length ? (
+        <DeleteConfirmation
+          confirmAction={async () => {
+            try {
+              const selectedAll = selectedRows.includes('all')
+
+              if (selectedAll) {
+                checkAll({
+                  refetchQueries: [getOperationName(query.GET_ORGANISATIONS)],
+                  variables: {
+                    action: 'DELETE',
+                  },
+                }).then(() => {
+                  setSelectedRows([])
+                  setIsOpen(false)
+                  const message = s('notifications.successDeleteOrgs')
+                  Notification({ message })
+                })
+              } else {
+                await deleteOrg({
+                  refetchQueries: [getOperationName(query.GET_ORGANISATIONS)],
+                  variables: { id: selectedRows },
+                }).then(props => {
+                  setSelectedRows([])
+                  setIsOpen(false)
+
+                  const message =
+                    selectedRows.length > 1
+                      ? s('notifications.successDeleteOrgs')
+                      : s('notifications.successDeleteOrg')
+
+                  Notification({ message })
+                })
+              }
+            } catch (e) {
+              Notification({
+                message: (
+                  <>
+                    {s('notifications.orgsRelated')} <br />
+                    <small> {e.toString()}</small>
+                  </>
+                ),
+                title: s('notifications.errorDeleteOrgTitle'),
+                type: 'danger',
+              })
+              setIsOpen(false)
+            }
+          }}
+          modalIsOpen={modalIsOpen}
+          setIsOpen={setIsOpen}
+          title={s('confirm.deleteOrgs')}
+        />
+      ) : (
+        <SelectInformation modalIsOpen={modalIsOpen} setIsOpen={setIsOpen} />
+      )}
+    </div>
+  )
+}

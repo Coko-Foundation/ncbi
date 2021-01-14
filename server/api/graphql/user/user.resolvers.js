@@ -14,13 +14,23 @@ const {
   TeamMemberService,
 } = require('../../../services')
 
-const clientAuth = (parent, __, ctx) => {
+const clientAuth = async (parent, __, ctx) => {
   const user = parent
+
+  const OrganizationIds = (
+    await ctx.connectors.Team.model
+      .query()
+      .withGraphJoined('members')
+      .where({ userId: parent.id, role: 'orgAdmin' })
+      .andWhere(builder => {
+        return builder.whereNot({ status: 'unverified' })
+      })
+  ).map(team => team.objectId)
 
   return {
     isSysAdmin: !!user.admin,
     sysAdminFor: [],
-    orgAdminFor: [],
+    orgAdminFor: OrganizationIds,
   }
 }
 
@@ -345,5 +355,20 @@ module.exports = {
   User: {
     auth: clientAuth,
     teams: (parent, _, ctx) => parent.teams,
+    organisations: async (parent, _, ctx) => {
+      const OrganizationIds = (
+        await ctx.connectors.Team.model
+          .query()
+          .withGraphJoined('members')
+          .where({ userId: parent.id, role: 'user' })
+          .andWhere(builder => {
+            return builder.whereNot({ status: 'unverified' })
+          })
+      ).map(team => team.objectId)
+
+      return ctx.connectors.Organisation.model
+        .query()
+        .whereIn('id', OrganizationIds)
+    },
   },
 }

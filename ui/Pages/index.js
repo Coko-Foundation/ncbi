@@ -1,12 +1,20 @@
 /* eslint-disable import/prefer-default-export */
-export { default as OrganisationsPage } from './Admin/Organisations/OrganisationsPage'
-export { default as AdminTabs } from './Admin/Organisations/AdminTabs'
-export { default as EditOrganisations } from './Admin/Organisations/EditOrganisation'
+// export { default as OrganisationsPage } from './Admin/Organisations/OrganisationsPage'
+
+// export { default as AdminTabs } from './Admin/Organisations/AdminTabs'
+
+// export { default as EditOrganisations } from './Admin/Organisations/EditOrganisation'
+
 export { default as BookManagerPage } from './Bookmanager/BookManagerPage'
+
 export { default as BookComponentPage } from './Bookmanager/BookComponentPage'
 
-export { default as DashboardPage } from './Dashboard/DashboardPage'
-export { default as UsersPage } from './Admin/Users/AllUsersTab'
+// export { default as UsersPage } from './Admin/Users/AllUsersTab'
+
 export { Login, LoginNcbi } from './Login'
+
 export { Signup } from './Register'
-export { SignUpNcbi } from './RegisterMyNcbi/'
+
+export { SignUpNcbi } from './RegisterMyNcbi'
+
+export { OrganizationsPage, UserPage, SysAdminPage } from './Dashboard'
