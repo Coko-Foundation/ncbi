@@ -31,6 +31,7 @@ const Root = styled.div`
     vertical-align: middle;
   }
 `
+
 const NoData = styled.div`
   color: #939393;
   font-family: ${th('fontInterface')};
@@ -138,8 +139,10 @@ const TableContainer = styled.div`
     cursor: pointer;
   }
 `
+
 // #endregion
 let columnField = ''
+
 const Table = ({
   columns,
   selectedRows,
@@ -188,6 +191,7 @@ const Table = ({
                 )}
                 onColumnClick={props => {
                   columnField = props.dataKey
+
                   if (onColumnClick) {
                     onColumnClick({
                       data: loadedData,
@@ -221,6 +225,7 @@ const Table = ({
               >
                 {columns.map((column, index) => {
                   const columnProps = calculateColumnProps(loadedData, column)
+
                   if (columnProps.dynamicHeight) {
                     columnProps.cellRenderer = CellMeasurer(
                       columnProps.cellRenderer,
@@ -235,6 +240,13 @@ const Table = ({
           )}
         </AutoSizer>
       </TableWrapper>
+
+      {loadedData.length === 0 ? (
+        <center>
+          <br />
+          {noDataMessage}
+        </center>
+      ) : null}
     </Root>
   )
 }
@@ -264,4 +276,5 @@ Table.defaultProps = {
   rowStyle: '',
   highlightFirstRow: false,
 }
+
 export default Table

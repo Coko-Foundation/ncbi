@@ -1,22 +1,23 @@
-import React from 'react'
-import { Route, Switch } from 'react-router-dom'
-
+import React, { useContext, useEffect, useState } from 'react'
+import { Route, Switch, Redirect } from 'react-router-dom'
+// import { useQuery } from '@apollo/client'
 import { PageLayout } from '@coko/client'
-
-import Navigation from './components/Navigation'
 import App from './components/App'
 import PrivateRoute from './components/PrivateRoute'
+import CurrentUserContext from './userContext'
+
+import Navigation from './components/Navigation'
 import {
-  EditOrganisations,
-  AdminTabs,
   Signup,
   SignUpNcbi,
   Login,
   LoginNcbi,
-  UsersPage,
-  DashboardPage,
+  // OrganizationPage,
+  UserPage,
+  SysAdminPage,
   BookManagerPage,
   BookComponentPage,
+  OrganizationsPage,
 } from '../ui/Pages'
 
 const routes = (
@@ -30,36 +31,77 @@ const routes = (
         <Route component={LoginNcbi} path="/loginNcbi" />
 
         <PrivateRoute
-          component={props => <DashboardPage {...props} />}
+          component={() => <Redirect to="/organizations" />}
           exact
           path="/"
         />
         <PrivateRoute
-          component={props => <UsersPage {...props} />}
-          path="/admin/users/:organization"
-        />
+          component={props => {
+            const { currentUser } = useContext(CurrentUserContext)
+            const [loading, setIsLoading] = useState(true)
 
-        <PrivateRoute
-          component={props => <AdminTabs {...props} />}
-          exact
-          path="/admin/organization"
-        />
-        <PrivateRoute
-          component={props => <EditOrganisations {...props} />}
-          exact
-          path="/admin/organization/:organisationId"
-        />
+            useEffect(() => {
+              setIsLoading(false)
+            }, [currentUser])
 
+            if (!loading && currentUser) {
+              if (currentUser?.auth.isSysAdmin) {
+                return <Redirect to="/dashboard" />
+              }
+
+              if (currentUser?.organisations.length !== 1) {
+                return <OrganizationsPage {...props} />
+              }
+
+              return (
+                <Redirect
+                  to={`/organizations/${currentUser?.organisations[0].id}`}
+                />
+              )
+            }
+
+            return 'Loading...'
+          }}
+          exact
+          path="/organizations"
+        />
+        <PrivateRoute
+          component={props => {
+            const { currentUser } = useContext(CurrentUserContext)
+            const [loading, setIsLoading] = useState(true)
+
+            useEffect(() => {
+              setIsLoading(false)
+            }, [currentUser])
+
+            if (!loading && currentUser) {
+              if (currentUser?.auth.isSysAdmin) {
+                return <SysAdminPage {...props} />
+              }
+
+              return <Redirect to="/organizations" />
+            }
+
+            return 'Loading...'
+          }}
+          exact
+          path="/dashboard"
+        />
+        <PrivateRoute
+          component={props => <UserPage {...props} />}
+          exact
+          path="/organizations/:organizationid"
+        />
         <PrivateRoute
           component={props => <BookManagerPage {...props} />}
           exact
-          path="/bookmanager/:bookId"
+          path="/organizations/:organizationid/bookmanager/:bookId"
         />
 
         <PrivateRoute
           component={props => <BookComponentPage {...props} />}
           exact
-          path="/bookmanager/:bookId/:bookComponentId"
+          path="/organizations/:organizationid/bookmanager/:bookId/:bookComponentId"
         />
 
         <Route

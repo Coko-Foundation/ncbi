@@ -5,7 +5,7 @@ import React, { useEffect } from 'react'
 import Select from 'react-select'
 import styled from 'styled-components'
 import { useLazyQuery } from '@apollo/client'
-import query from '../Admin/graphql'
+import query from '../Admin(deprecated)/graphql'
 
 const OrgSelection = styled.div`
   display: flex;
@@ -57,6 +57,7 @@ const OrganizationFilter = ({ organisationId, changeFilterValue, isMulti }) => {
           if (selected) {
             return changeFilterValue(selected.value)
           }
+
           return null
         }}
         onInputChange={value =>
@@ -79,4 +80,5 @@ const OrganizationFilter = ({ organisationId, changeFilterValue, isMulti }) => {
     </OrgSelection>
   )
 }
+
 export default OrganizationFilter

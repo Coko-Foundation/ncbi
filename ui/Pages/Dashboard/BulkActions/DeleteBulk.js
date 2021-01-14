@@ -6,13 +6,13 @@ import { getOperationName } from '@apollo/client/utilities'
 // import styled from 'styled-components'
 // import { th } from '@pubsweet/ui-toolkit'
 
-import query from './graphql'
+import query from '../graphql'
 import {
   DeleteConfirmation,
   SelectInformation,
   IconButton,
   Notification,
-} from '../../components'
+} from '../../../components'
 
 export default ({ selectedRows, setSelectedRows }) => {
   const [modalIsOpen, setIsOpen] = useState(false)
@@ -38,6 +38,7 @@ export default ({ selectedRows, setSelectedRows }) => {
     <div>
       <IconButton
         danger
+        data-test-id="delete-bulk"
         icon="trash"
         onClick={e => {
           setIsOpen(true)
@@ -49,6 +50,7 @@ export default ({ selectedRows, setSelectedRows }) => {
         <DeleteConfirmation
           confirmAction={async () => {
             const selectedAll = selectedRows.includes('all')
+
             if (selectedAll) {
               checkAll({
                 refetchQueries: [getOperationName(query.GET_BOOKS)],
@@ -60,6 +62,7 @@ export default ({ selectedRows, setSelectedRows }) => {
                 setIsOpen(false)
               })
             }
+
             deleteMutation({
               refetchQueries: [getOperationName(query.GET_BOOKS)],
               variables: { id: selectedRows },

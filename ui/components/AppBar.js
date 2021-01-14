@@ -14,6 +14,7 @@ import Logo from '../../public/bcms-logo.png'
 const Root = styled.nav`
   align-items: center;
   background: #205493;
+  color: ${th('colorWhite')};
   display: flex;
   justify-content: space-between;
   min-height: calc(${th('gridUnit')} * 6);
@@ -138,8 +139,11 @@ const AppBar = ({
 }
 
 const DefaultRightComponent = ({ user, onLogoutClick, loginLink }) => {
-  const { isSysAdmim } = user.auth
+  const { isSysAdmin } = user.auth
 
+  const { username, givenName, surname } = user
+  const fullName = user ? `${givenName || ''} ${surname || ''}` : ' '
+  const displayName = fullName !== ' ' ? fullName : username
   return (
     <>
       {user && (
@@ -147,8 +151,8 @@ const DefaultRightComponent = ({ user, onLogoutClick, loginLink }) => {
           itemsList={[{ id: 1, title: 'Log out', onClick: onLogoutClick }]}
           size="small"
         >
-          {user ? user.username : ''}
-          {isSysAdmim && ' (admin)'}
+          {displayName}
+          {isSysAdmin && ' - NCBI Admin'}
         </UserMenuItem>
       )}
 

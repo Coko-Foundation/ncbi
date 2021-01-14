@@ -1,7 +1,6 @@
 import React, { useState, useRef } from 'react'
 import { useMutation } from '@apollo/client'
 import { getOperationName } from '@apollo/client/utilities'
-import styled from 'styled-components'
 import { Button } from '@pubsweet/ui'
 import { th } from '@pubsweet/ui-toolkit'
 import { confirmAlert } from 'react-confirm-alert' // Import
@@ -12,76 +11,29 @@ import {
   ModalBody,
   ModalFooter,
   ModalHeader,
-  Dropdown,
   Notification,
 } from '../../components'
 import { FormBook } from './Form'
 
 import query from './graphql'
 
-const NewButton = styled(Dropdown)`
-  background: white;
-  color: ${th('colorPrimary')};
-  line-height: calc(${th('gridUnit')} * 3);
-  margin: 0;
-  padding-bottom: 0;
-  padding-top: 0;
-
-  &:hover {
-    background: transparent;
-  }
-
-  &:focus {
-    background: transparent;
-  }
-`
-
-const OutlinedButton = styled(Button)`
-  background: transparent;
-  border: ${th('borderWidth')} ${th('borderStyle')} ${th('colorPrimary')};
-  border-radius: ${th('borderRadius')};
-  color: ${th('colorPrimary')};
-  margin: 0 10px;
-
-  &:hover {
-    background: transparent;
-  }
-
-  &:focus {
-    background: transparent;
-  }
-`
-
-const CreateBook = () => {
+export default () => {
   const [modalIsOpen, setIsOpen] = useState(false)
   const modalRef = useRef(null)
   const [createBook] = useMutation(query.CREATE_BOOK)
 
-  const itemsList = [
-    {
-      id: 1,
-      onClick: () => {
-        setIsOpen(true)
-      },
-      title: 'Book',
-      dataTestId: 'newBook',
-    },
-
-    // eslint-disable-next-line sort-keys
-    { id: 2, title: 'Collection', dataTestId: 'newCollection' },
-  ]
-
+  // { id: 2, title: 'Collection', dataTestId: 'newCollection' },
   return (
     <>
-      <NewButton
-        dataTestId="create-from-dashboard"
-        itemsList={itemsList}
-        onClick={e => {}}
-        primary
+      <Button
+        color={th('colorPrimary')}
+        data-test-id="newBook"
+        onClick={() => setIsOpen(true)}
+        outline
         size="small"
       >
-        New
-      </NewButton>
+        New Book
+      </Button>
       <Modal isOpen={modalIsOpen}>
         <ModalHeader hideModal={() => setIsOpen(false)}>New Book</ModalHeader>
         <ModalBody>
@@ -132,17 +84,16 @@ const CreateBook = () => {
             Save
           </Button>
 
-          <OutlinedButton
+          <Button
+            color={th('colorPrimary')}
             data-test-id="cancel-new-book"
             onClick={() => setIsOpen(false)}
-            primary
+            outline
           >
             Cancel
-          </OutlinedButton>
+          </Button>
         </ModalFooter>
       </Modal>
     </>
   )
 }
-
-export default CreateBook

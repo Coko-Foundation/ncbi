@@ -11,7 +11,7 @@ import { loginUrl } from '../../ui/common/uri'
 export default ({ component: Component, ...rest }) => (
   <Route
     component={props => {
-      const { setCurrentUser } = useContext(CurrentUserContext)
+      const { currentUser, setCurrentUser } = useContext(CurrentUserContext)
       const token = localStorage.getItem('token')
       const { data } = useQuery(CURRENT_USER)
 
@@ -21,11 +21,37 @@ export default ({ component: Component, ...rest }) => (
         }
       })
 
-      return token ? (
-        <Component {...props} currentUser={data && data.currentUser} />
-      ) : (
-        <Redirect to={loginUrl(props.location, 'login')} />
-      )
+      if (token) {
+        if (!props.match?.params.organizationid)
+          return <Component {...props} currentUser={data && data.currentUser} />
+
+        if (currentUser) {
+          if (currentUser?.auth.isSysAdmin)
+            // sys admin has access to all pages
+            return (
+              <Component {...props} currentUser={data && data.currentUser} />
+            )
+
+          // in case a user requests acces to an organization
+          // check for any other users to have access
+          if (
+            currentUser?.organisations &&
+            currentUser?.organisations.findIndex(
+              x => x.id === props.match?.params.organizationid,
+            ) > -1
+          ) {
+            return (
+              <Component {...props} currentUser={data && data.currentUser} />
+            )
+          }
+
+          return <Redirect to="/organizations" />
+        }
+
+        return 'Loading'
+      }
+
+      return <Redirect to={loginUrl(props.location, 'login')} />
     }}
     {...rest}
   />

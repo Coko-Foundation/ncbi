@@ -1,71 +1,62 @@
-/* eslint-disable no-shadow */
+/* eslint-disable no-unused-vars */
 /* eslint-disable react/prop-types */
-
-import React, { useEffect, useState } from 'react'
+import React, { useState } from 'react'
 import styled from 'styled-components'
-// import { TextField as uiTextField } from '@pubsweet/ui'
-// import { th } from '@pubsweet/ui-toolkit'
-
-import query from './graphql'
-import { Table } from '../../components/Datatable'
-// import PublishBulk from './PublishBulk'
-
-import DeleteBulk from './DeleteBulk'
-import ArchiveBulk from './ArchiveBulk'
-import DownloadBulk from './DownloadBulk'
-import ApproveBulk from './ApproveBulk'
-import ReadyPublishBulk from './ReadyPublishBulk'
-import PublishBulk from './PublishBulk'
-import OrganizationAccess from './OrganizationAccess'
-
-import CreateBook from './CreateBook'
+import { TextField, Icon } from '@pubsweet/ui'
+import query from '../graphql'
+import { Table } from '../../../components/Datatable'
+import useMenu from '../../../common/useMenu'
 import {
   Document,
   TableWithToolbar,
+  IconButton as ButtonIcon,
   NavBar,
   SvgIcon,
   Filter,
-} from '../../components'
-
-import useMenu from '../../common/useMenu'
+} from '../../../components'
+import {
+  DeleteBulk,
+  ArchiveBulk,
+  ApproveBulk,
+  DownloadBulk,
+  ReadyPublishBulk,
+  PublishBulk,
+} from '../BulkActions'
+import CreateBook from '../CreateBook'
 
 const Root = styled.div`
   display: flex;
   flex-direction: column;
-  height: 100%;
+  width: 100%;
 `
 
-// todo: put this into theme
-// const TextField = styled(uiTextField)`
-//   height: 100%;
-//   margin: 0;
-//   max-width: 220px;
+const TitleWrap = styled.div`
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  line-height: 18px;
+  min-height: 50px;
+  width: 100%;
 
-//   > input {
-//     border: none;
-//     padding-left: 12px;
-//   }
+  span {
+    color: #5c5a5a;
+    font-size: 14px;
+  }
+`
 
-//   > input::placeholder {
-//     color: ${th('colorText')};
-//     line-height: calc(${th('gridUnit')}*4);
-//     opacity: 1;
-//   }
-// `
+const SearchMenu = ({ triggerSearch }) => {
+  const [textSearch, setTextSearch] = useState('')
+  return (
+    <TextField
+      onChange={event => setTextSearch(event.target.value)}
+      placeholder="Search"
+      value={textSearch}
+    />
+  )
+}
 
-// const SearchMenu = ({ triggerSearch }) => {
-//   const [textSearch, setTextSearch] = useState('')
-//   return (
-//     <TextField
-//       onChange={event => setTextSearch(event.target.value)}
-//       placeholder="Search"
-//       value={textSearch}
-//     />
-//   )
-// }
-
-// const HideArchive = () => <ButtonIcon>Hide archived</ButtonIcon>
-// const FilterButton = () => <ButtonIcon icon="filter" />
+const HideArchive = () => <ButtonIcon>Hide archived</ButtonIcon>
+const FilterButton = () => <ButtonIcon icon="filter" />
 
 const filterItems = [
   {
@@ -87,12 +78,7 @@ const filterItems = [
 
 const NavigationBar = () => {
   const title = 'Collections and books'
-
-  const [
-    filterOpened,
-    // setFilterOpened
-  ] = useState(false)
-
+  const [filterOpened, setFilterOpened] = useState(false)
   return (
     <div>
       <NavBar
@@ -116,13 +102,19 @@ const NavigationBar = () => {
   )
 }
 
-const DashboardPage = ({ history, currentUser }) => {
-  const [
-    searchValue,
-    // setSearchValue
-  ] = useState('')
-
+const BooksCollectionsPage = ({
+  canCreate,
+  props: {
+    history,
+    match: {
+      params: { organizationid },
+    },
+  },
+}) => {
+  const [searchValue, setSearchValue] = useState('')
   const bookQuery = query.GET_BOOKS
+  // eslint-disable-next-line no-restricted-globals
+  location.hash = 'books-collections'
 
   const columns = [
     {
@@ -133,7 +125,7 @@ const DashboardPage = ({ history, currentUser }) => {
       label: 'Source',
     },
     {
-      cellRenderer: () => ({ rowData }) => <SvgIcon name="book" />,
+      cellRenderer: () => () => <SvgIcon name="book" />,
       dataKey: 'workflow',
       disableSort: true,
       width: 70,
@@ -141,13 +133,35 @@ const DashboardPage = ({ history, currentUser }) => {
     },
     {
       cellRenderer: () => ({ cellData, rowData }) => (
-        <span title={cellData}>{cellData}</span>
+        <TitleWrap>
+          <strong title={cellData}>{cellData}</strong>
+          <span>{rowData.organisation?.name}</span>
+        </TitleWrap>
       ),
       dynamicHeight: true,
       dataKey: 'title',
       disableSort: true,
       label: 'Title',
     },
+    // {
+    //   cellRenderer: () => ({ cellData, rowData }) => (
+    //     <span title={cellData}>{new Date(cellData).toLocaleDateString()}</span>
+    //   ),
+    //   dynamicHeight: true,
+    //   dataKey: 'updated',
+    //   disableSort: true,
+    //   label: 'Last Updated',
+    // },
+
+    // {
+    //   cellRenderer: () => ({ cellData, rowData }) => (
+    //     <span title={cellData}>{new Date(cellData).toLocaleDateString()}</span>
+    //   ),
+    //   dynamicHeight: true,
+    //   dataKey: 'updated',
+    //   disableSort: true,
+    //   label: 'Last Published',
+    // },
   ]
 
   const tools = {
@@ -155,27 +169,19 @@ const DashboardPage = ({ history, currentUser }) => {
     right: [DownloadBulk, ArchiveBulk, DeleteBulk],
   }
 
-  const setPageMenu = useMenu()
-
-  useEffect(() => {
-    setPageMenu({
-      payload: {
-        page: [
-          <CreateBook key="create-book" />,
-          <OrganizationAccess
-            currentUser={currentUser}
-            key="organization-access"
-          />,
-        ],
-        pushRightAfter: 2,
-      },
-      type: 'update',
-    })
-  }, [currentUser])
+  useMenu({
+    pushRightAfter: 1,
+    // page: [<CreateBook key={1} />],
+  })
 
   return (
     <Root>
-      <NavigationBar />
+      {/* <NavBar /> */}
+      {canCreate && (
+        <div>
+          <CreateBook />
+        </div>
+      )}
       <TableWithToolbar
         pushRightAfter={3}
         query={bookQuery}
@@ -189,6 +195,7 @@ const DashboardPage = ({ history, currentUser }) => {
             search: {
               criteria: [
                 { field: 'title', operator: { fullSearch: searchValue } },
+                { field: 'organisationId', operator: { eq: organizationid } },
               ],
             },
           },
@@ -210,10 +217,17 @@ const DashboardPage = ({ history, currentUser }) => {
             onColumnClick={props => {
               if (props.dataKey === 'id') props.event.stopPropagation()
             }}
-            onRowClick={({ rowData, event, index }) =>
-              history.push(`/bookmanager/${rowData.id}`)
-            }
+            // eslint-disable-next-line no-shadow
+            onRowClick={({ rowData, event, index }) => {
+              if (rowData.organisation?.id) {
+                history.push(
+                  `/organizations/${rowData.organisation?.id}/bookmanager/${rowData.id}`,
+                )
+              }
+            }}
+            rowHeight={100}
             selectedRows={selectedRows}
+            // setPagination={setPagination}
             setSelectedRows={setSelectedRows}
             target="getBooks"
             variables={{
@@ -224,6 +238,10 @@ const DashboardPage = ({ history, currentUser }) => {
                 search: {
                   criteria: [
                     { field: 'title', operator: { fullSearch: searchValue } },
+                    {
+                      field: 'organisationId',
+                      operator: { eq: organizationid },
+                    },
                   ],
                 },
               },
@@ -235,4 +253,4 @@ const DashboardPage = ({ history, currentUser }) => {
   )
 }
 
-export default DashboardPage
+export default BooksCollectionsPage

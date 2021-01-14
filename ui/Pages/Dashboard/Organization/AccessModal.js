@@ -15,7 +15,7 @@ import {
 import AccessForm from './AccessForm'
 import ConstantsContext from '../../../../app/constantsContext'
 
-import query from '../../Admin/graphql'
+import query from '../graphql'
 
 const AccessModal = ({
   title,
