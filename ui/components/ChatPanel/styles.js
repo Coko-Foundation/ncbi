@@ -11,7 +11,7 @@ import Modal from '../Modal/Modal'
 import uiModalBody from '../Modal/ModalBody'
 
 export const Root = styled.div`
-  font-family: ${th('fontReading')};
+  font-family: ${th('fontInterface')};
 `
 
 export const PapperIcon = styled(Icon)`
@@ -25,7 +25,7 @@ export const ModalBody = styled(uiModalBody)`
   max-width: 700px;
   height: inherit;
   max-height: calc(100vh - 170px) !important;
-  font-family: ${th('fontReading')};
+  font-family: ${th('fontInterface')};
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
@@ -58,7 +58,7 @@ export const FeedBack = styled.div`
   flex-direction: column;
   margin-bottom: ${th('gridUnit')};
   color: ${th('colorText')};
-  font-family: ${th('fontReading')};
+  font-family: ${th('fontInterface')};
   font-size: ${th('fontSizeBase')};
   line-height: calc(${th('gridUnit')}*3);
   align-items: start;
@@ -73,7 +73,7 @@ export const FeedBackOptions = styled.div`
   flex-direction: column;
   margin-bottom: ${th('gridUnit')};
   color: ${th('colorText')};
-  font-family: ${th('fontReading')};
+  font-family: ${th('fontInterface')};
   font-size: ${th('fontSizeBase')};
   line-height: calc(${th('gridUnit')}*3);
   margin-top: ${th('gridUnit')};

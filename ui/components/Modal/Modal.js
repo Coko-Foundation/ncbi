@@ -21,7 +21,7 @@ const ModalStyled = styled.div`
   color: ${th('colorText')};
   display: flex;
   flex-direction: column;
-  font-family: ${th('fontReading')};
+  font-family: ${th('fontInterface')};
   line-height: ${th('lineHeightBase')};
   min-height: ${props => (props.fullSize ? '70vh' : '40vh')};
   overflow: hidden;

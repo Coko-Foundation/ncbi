@@ -48,7 +48,6 @@ const TableWrapper = styled.div`
     background-color: ${th('colorBackground')};
     color: ${th('colorText')};
     display: 'flex';
-    font-family: ${th('fontReading')};
     margin-bottom: 20px;
   }
 
@@ -57,14 +56,12 @@ const TableWrapper = styled.div`
   }
 
   .ReactVirtualized__Table__headerColumn {
-    font-family: ${th('fontInterface')};
     font-size: ${th('fontSizeBase')};
     justify-content: left !important;
     margin-right: 0;
   }
 
   .ReactVirtualized__Table__rowColumn {
-    font-family: ${th('fontInterface')};
     font-size: ${th('fontSizeBase')};
     justify-content: left !important;
   }
@@ -83,7 +80,6 @@ const TableContainer = styled.div`
     align-items: center;
     display: flex;
     flex-direction: row;
-    font-family: ${th('fontInterface')};
     font-size: ${th('fontSizeBase')};
     height: 100%;
     justify-content: center;
