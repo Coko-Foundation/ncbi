@@ -25,7 +25,7 @@ const Title = styled.span`
   background-color: ${th('colorBackground')};
   color: ${th('colorText')};
   flex-grow: 0;
-  font-family: ${th('fontReading')};
+  font-family: ${th('fontInterface')};
   font-size: ${th('fontSizeHeading4')};
   line-height: ${th('lineHeightHeading4')};
   overflow-y: hidden;
