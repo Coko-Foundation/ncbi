@@ -10,7 +10,7 @@ import { cloneDeep } from 'lodash'
 import DivisionContainer from './Book/DivisionContainer'
 import query from './graphql'
 import {
-  ActionBar,
+  ActionBar as uiActionBar,
   DragAndDrop,
   NavBar,
   Document,
@@ -54,6 +54,17 @@ const RootPage = styled.div`
   display: flex;
   flex-direction: column;
   height: 100%;
+`
+
+const Space = styled.br`
+  margin-bottom: 60px;
+  width: 100%;
+`
+
+const ActionBar = styled(uiActionBar)`
+  bottom: 0;
+  position: fixed;
+  width: 100%;
 `
 
 const SelectAll = styled.div`
@@ -356,7 +367,7 @@ const BookManagerPage = ({
         <div> {data?.getBook.title}</div>
       </NavBar>
       <Root>
-        {data.getBook.divisions.map(section => [
+        {data.getBook.divisions.map((section, sectionIndex) => [
           <Accordion
             headerRightComponent={
               section.label === 'body' &&
@@ -563,8 +574,9 @@ const BookManagerPage = ({
               }}
             />
           </Accordion>,
-          <Line key="line" />,
+          sectionIndex !== 2 ? <Line key="line" /> : '',
         ])}
+        <Space />
       </Root>
       <ActionBar
         leftComponent={
