@@ -1,3 +1,5 @@
+/* eslint-disable jsx-a11y/no-static-element-interactions */
+/* eslint-disable jsx-a11y/click-events-have-key-events */
 /* eslint-disable no-param-reassign */
 /* eslint-disable react/prop-types */
 import React, { forwardRef, useImperativeHandle, useRef } from 'react'
@@ -10,7 +12,6 @@ import { th } from '@pubsweet/ui-toolkit'
 import * as icons from 'react-feather'
 
 import { Status, Checkbox } from '../../../components'
-import { BookPart } from './Modals'
 
 // #region  Styles
 const Wrapper = styled.div`
@@ -162,6 +163,8 @@ const RowElement = React.forwardRef(
       connectDragSource,
       connectDropTarget,
       canDrag,
+      setPartIsOpen,
+      setPartModalValues,
     },
     ref,
   ) => {
@@ -246,7 +249,17 @@ const RowElement = React.forwardRef(
               type={row.componentType}
             >
               {row.componentType === 'part' ? (
-                <BookPart book={book} values={row} />
+                <span
+                  // eslint-disable-next-line react/no-danger
+                  dangerouslySetInnerHTML={{ __html: row.title || '' }}
+                  data-test-id="addBookPart"
+                  data-test-modify={row.title}
+                  onClick={e => {
+                    e.stopPropagation()
+                    setPartModalValues(row)
+                    setPartIsOpen(true)
+                  }}
+                />
               ) : (
                 // eslint-disable-next-line react/no-danger
                 <div dangerouslySetInnerHTML={{ __html: row.title || '' }} />

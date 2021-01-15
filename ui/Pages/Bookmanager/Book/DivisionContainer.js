@@ -12,7 +12,14 @@ class Container extends Component {
   }
 
   render() {
-    const { connectDropTarget, bookComponents, book } = this.props
+    const {
+      connectDropTarget,
+      bookComponents,
+      book,
+      setPartIsOpen,
+      setPartModalValues,
+    } = this.props
+
     let style = {
       minHeight: '80px',
     }
@@ -67,6 +74,8 @@ class Container extends Component {
                   selectedRows={selectedRows}
                   setCardChild={setCardChild}
                   setCollapsed={setCollapsedPart}
+                  setPartIsOpen={setPartIsOpen}
+                  setPartModalValues={setPartModalValues}
                   setSelectedRows={setSelectedRows}
                   updateOrder={updateOrder}
                 />
