@@ -26,10 +26,12 @@ class BookComponentRow extends Component {
 
   unCheck = selectedItem => {
     const selectedRows = [...this.props.selectedRows]
+
     selectedRows.splice(
       selectedRows.findIndex(x => x.id === selectedItem.id),
       1,
     )
+
     this.props.setSelectedRows(selectedRows)
   }
 
@@ -41,7 +43,10 @@ class BookComponentRow extends Component {
       book,
       collapsedParts,
       setCollapsed,
+      setPartIsOpen,
+      setPartModalValues,
     } = this.props
+
     const allowClick = rowData => rowData.componentType === 'part'
 
     return (
@@ -62,6 +67,8 @@ class BookComponentRow extends Component {
         row={row}
         selectedRows={this.props.selectedRows}
         setCollapsed={() => setCollapsed(row.id)}
+        setPartIsOpen={setPartIsOpen}
+        setPartModalValues={setPartModalValues}
         unCheck={this.unCheck}
       >
         {row.children &&
@@ -81,9 +88,9 @@ class BookComponentRow extends Component {
                   collapsedParts.findIndex(x => x === rowL1.id) > -1
                 }
                 disableCheck={disableCheck(rowL1)}
-                // index={`${index}.${keyL1}`}
                 index={keyL1}
                 key={`l1${rowL1.id}`}
+                // index={`${index}.${keyL1}`}
                 listId={this.props.listId}
                 marginChildren="30px"
                 onRowClick={allowClick(rowL1) ? nullfunction : onRowClick}
@@ -91,6 +98,8 @@ class BookComponentRow extends Component {
                 row={rowL1}
                 selectedRows={this.props.selectedRows}
                 setCollapsed={() => setCollapsed(rowL1.id)}
+                setPartIsOpen={setPartIsOpen}
+                setPartModalValues={setPartModalValues}
                 unCheck={this.unCheck}
               >
                 {rowL1.children &&
@@ -133,4 +142,5 @@ class BookComponentRow extends Component {
     )
   }
 }
+
 export default BookComponentRow

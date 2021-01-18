@@ -1,0 +1,111 @@
+/* eslint-disable react/no-danger */
+/* eslint-disable jsx-a11y/no-static-element-interactions */
+/* eslint-disable camelcase */
+/* eslint-disable no-debugger */
+/* eslint-disable prettier/prettier */
+/* eslint-disable react/prop-types */
+/* stylelint-disable property-no-vendor-prefix */
+import React, { useRef } from 'react'
+import { useMutation } from '@apollo/client'
+import styled from 'styled-components'
+import { omit } from 'lodash'
+import { getOperationName } from '@apollo/client/utilities'
+import { Button } from '@pubsweet/ui'
+import { th, darken } from '@pubsweet/ui-toolkit'
+import {
+  Modal,
+  ModalBody,
+  ModalFooter,
+  ModalHeader,
+  DragAndDrop,
+} from '../../../../components'
+import { FormBookPart } from '../Form'
+
+import query from '../../graphql'
+
+const BookTitle = styled.span`
+  color: ${darken('colorPrimary', 0.1)};
+  font-family: ${th('fontInterface')};
+`
+
+export default ({ book, modalIsOpen, setIsOpen, values = {} }) => {
+  const modalRef = useRef(null)
+  const [addPart] = useMutation(query.NEW_PART, {})
+  const [updateBookComponent] = useMutation(query.UPDATE_BOOK_COMPONENT)
+
+  return (
+    <Modal isOpen={modalIsOpen}>
+      <ModalHeader hideModal={() => setIsOpen(false)}>
+        {values.title ? (
+          'Modify part'
+        ) : (
+          <>
+            Add new part
+            <BookTitle> {book.title}</BookTitle>
+          </>
+        )}
+      </ModalHeader>
+      <ModalBody>
+        <DragAndDrop>
+          <FormBookPart
+            formikFormRef={modalRef}
+            showContent={book.settings.add_body_to_parts}
+            values={values}
+          />
+        </DragAndDrop>
+      </ModalBody>
+      <ModalFooter>
+        <Button
+          data-test-id="save-book-metadata"
+          onClick={async () => {
+            const formData = await modalRef.current.triggerSave()
+
+            formData.metadata.editor = formData.metadata.editor.map(item =>
+              omit(item, ['__typename', 'id']),
+            )
+
+            if (formData) {
+              if (values.id) {
+                const input = {
+                  id: values.id,
+                  title: formData.name,
+                  abstract: formData.content,
+                  metadata: {
+                    author: formData.metadata.editor,
+                  },
+                }
+
+                await updateBookComponent({
+                  variables: {
+                    id: values.id,
+                    input,
+                  },
+                })
+              } else {
+                addPart({
+                  refetchQueries: [getOperationName(query.GET_BOOK_USERS)],
+                  variables: { id: book.id, input: formData },
+                })
+              }
+
+              setIsOpen(false)
+              Object.assign(book.settings, formData.settings)
+            }
+          }}
+          primary
+        >
+          Save
+        </Button>
+        <Button
+          color={th('colorPrimary')}
+          data-test-id="cancel-book-metadata"
+          onClick={() => setIsOpen(false)}
+          outline
+          size="small"
+        >
+          Cancel
+        </Button>
+      </ModalFooter>
+    </Modal>
+  )
+}

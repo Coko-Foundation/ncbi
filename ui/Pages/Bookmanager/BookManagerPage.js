@@ -31,8 +31,8 @@ import {
   BookTeams,
   BookUpload,
   BookTOC,
-  BookPart,
   MoveBookComponents,
+  BookPartModal,
 } from './Book/Modals'
 import {
   getTreeList,
@@ -76,6 +76,8 @@ const BookManagerPage = ({
   const [collapsed, setCollapsed] = useState([])
   const [treeList, setTreeList] = useState()
   const [modalIsOpen, setIsOpen] = useState(false)
+  const [modalPartIsOpen, setPartIsOpen] = useState(false)
+  const [modalValues, setModalValues] = useState({})
 
   // #region  Tree and hande data change
   const setPageMenu = useMenu()
@@ -338,6 +340,12 @@ const BookManagerPage = ({
   if (loading || !treeList) return null
   return (
     <RootPage>
+      <BookPartModal
+        book={data?.getBook}
+        modalIsOpen={modalPartIsOpen}
+        setIsOpen={setPartIsOpen}
+        values={modalValues}
+      />
       <NavBar
         navComponents={[
           // <TextField
@@ -362,7 +370,20 @@ const BookManagerPage = ({
               section.label === 'body' &&
               data?.getBook?.settings.group_chapters_in_parts ? (
                 <ButtonGroup>
-                  <BookPart book={data.getBook} />
+                  <IconButton
+                    data-test-id="addBookPart"
+                    icon="plus"
+                    onClick={e => {
+                      e.stopPropagation()
+                      setPartIsOpen(true)
+                      setModalValues({})
+                    }}
+                    primary
+                    size="small"
+                  >
+                    Add Part
+                  </IconButton>
+
                   <Button
                     color={th('colorPrimaryDarker')}
                     onClick={e => {
@@ -415,22 +436,6 @@ const BookManagerPage = ({
                   data,
                 })
 
-                // if (operation === 'moveCard' || operation === 'setCardChild') {
-                //   client.writeQuery({
-                //     data: cloneDeep(dataUpdate),
-                //     query: query.GET_BOOK_USERS,
-                //     variables: {
-                //       id: data.getBook.id,
-                //       input: {
-                //         skip: 0,
-                //         sort: { direction: 'asc', field: ['username'] },
-                //         take: 10,
-                //       },
-                //     },
-                //   })
-                // }
-
-                // console.log(operation, returnObj)
                 return returnObj
               }}
               id={section.id}
@@ -472,6 +477,8 @@ const BookManagerPage = ({
               }}
               selectedRows={selectedRows}
               setCollapsedPart={setCollapsedPart}
+              setPartIsOpen={setPartIsOpen}
+              setPartModalValues={setModalValues}
               setSelectedRows={setSelectedRows}
               testId={section.label}
               updateOrder={({
