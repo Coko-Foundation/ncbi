@@ -57,7 +57,9 @@ export default ({ organization }) => {
                       label: 'Yes',
                       onClick: async () => {
                         await createBook({
-                          refetchQueries: [getOperationName(query.GET_BOOKS)],
+                          refetchQueries: [
+                            getOperationName(query.GET_DASHBOARD),
+                          ],
                           variables: { input: data },
                         })
 

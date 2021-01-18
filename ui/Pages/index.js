@@ -7,6 +7,8 @@
 
 export { default as BookManagerPage } from './Bookmanager/BookManagerPage'
 
+export { default as CollectionManagerPage } from './Collectionmanager/CollectionManagerPage'
+
 export { default as BookComponentPage } from './Bookmanager/BookComponentPage'
 
 // export { default as UsersPage } from './Admin/Users/AllUsersTab'

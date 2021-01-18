@@ -109,6 +109,9 @@ const IconButton = ({ children, icon, ...props }) => {
     } else {
       buttonColor = th('colorPrimary')
     }
+    if (danger) {
+      buttonColor = th('colorError')
+    }
   } else {
     buttonColor = '#ffffff'
   }
@@ -119,6 +122,9 @@ const IconButton = ({ children, icon, ...props }) => {
       buttonIconColor = '#BDBDBD'
     } else {
       buttonIconColor = th('colorPrimary')
+    }
+    if (danger) {
+      buttonIconColor = th('colorError')
     }
   } else {
     buttonIconColor = '#ffffff'

@@ -30,27 +30,52 @@ const GET_BOOK = gql`
   }
 `
 
-const GET_BOOKS = gql`
-  query getBooks($input: SearchModelInput) {
-    getBooks(input: $input) {
+const GET_DASHBOARD = gql`
+  query getDashboard($input: SearchModelInput) {
+    getDashboard(input: $input) {
       metadata {
         total
         skip
         take
       }
       results {
-        id
-        title
-        status
-        workflow
-        updated
-        settings {
-          group_chapters_in_parts
-          add_body_to_parts
-        }
-        organisation {
-          name
+        ... on Book {
           id
+          title
+          status
+          workflow
+          updated
+          settings {
+            group_chapters_in_parts
+            add_body_to_parts
+          }
+          organisation {
+            name
+            id
+          }
+        }
+        ... on Collection {
+          id
+          title
+          workflow
+          updated
+          organisation {
+            name
+            id
+          }
+          settings {
+            group_books
+            group_books_by
+            order_books_by
+            toc {
+              contributors
+              publisher
+              publication_date
+            }
+            author_manuscript
+            published_pdf
+            prepublication_draft
+          }
         }
       }
     }
@@ -334,10 +359,32 @@ const GET_ALL_USERS = gql`
   }
 `
 
+const CREATE_COLLECTION = gql`
+  mutation($input: CreateCollectionInput) {
+    createCollection(input: $input) {
+      id
+      title
+    }
+  }
+`
+
+const GET_COLLECTIONS = gql`
+  query getCollections($input: SearchModelInput) {
+    getCollections(input: $input) {
+      results {
+        id
+        title
+      }
+    }
+  }
+`
+
 export default {
   CREATE_BOOK,
+  CREATE_COLLECTION,
   GET_BOOK,
-  GET_BOOKS,
+  GET_COLLECTIONS,
+  GET_DASHBOARD,
   DELETE_BOOKS,
   CHECKALL_BOOK,
   GET_ORGANISATIONS,

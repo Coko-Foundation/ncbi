@@ -10,6 +10,7 @@ class BookCreateService {
     // Create Book
     const service = new BookService(data)
     const book = await service.save()
+
     // Create Division
     const createdDivisions = await Promise.all(
       Division.DivisionConfig.map(
@@ -21,6 +22,7 @@ class BookCreateService {
           }).save(),
       ),
     )
+
     // Update Divisions to the book
     service.model.divisions = createdDivisions.map(d => d.id)
 

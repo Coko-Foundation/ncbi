@@ -53,7 +53,7 @@ export default ({ selectedRows, setSelectedRows }) => {
 
             if (selectedAll) {
               checkAll({
-                refetchQueries: [getOperationName(query.GET_BOOKS)],
+                refetchQueries: [getOperationName(query.GET_DASHBOARD)],
                 variables: {
                   action: 'DELETE',
                 },
@@ -64,7 +64,7 @@ export default ({ selectedRows, setSelectedRows }) => {
             }
 
             deleteMutation({
-              refetchQueries: [getOperationName(query.GET_BOOKS)],
+              refetchQueries: [getOperationName(query.GET_DASHBOARD)],
               variables: { id: selectedRows },
             }).finally(() => {
               setSelectedRows([])

@@ -352,25 +352,6 @@ const UPDATE_BOOK = gql`
   }
 `
 
-const GET_BOOKS = gql`
-  query getBooks($input: SearchModelInput) {
-    getBooks(input: $input) {
-      metadata {
-        total
-        skip
-        take
-      }
-      results {
-        id
-        title
-        status
-        workflow
-        updated
-      }
-    }
-  }
-`
-
 const DELETE_BOOKS = gql`
   mutation($id: [ID]) {
     deleteBook(id: $id)
@@ -847,7 +828,6 @@ export default {
   UPDATE_BOOK_COMPONENT_ORDER,
   GET_BOOK_COMPONENT_ERRORS,
   GET_BOOK_USERS,
-  GET_BOOKS,
   GET_BOOK_DIVISIONS,
   DELETE_BOOKS,
   CHECKALL_BOOK,

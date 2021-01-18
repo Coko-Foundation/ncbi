@@ -16,6 +16,8 @@ module.exports = [
   './server/models/channel',
   './server/models/message',
   './server/models/ncbiNotificationMessage',
+  './server/models/collection',
+  './server/models/dashboardView',
   './server/services/events/eventService',
   './server/api/rest/book',
   './server/api/rest/bookComponentVersion',
