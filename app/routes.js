@@ -18,6 +18,7 @@ import {
   BookManagerPage,
   BookComponentPage,
   OrganizationsPage,
+  CollectionManagerPage,
 } from '../ui/Pages'
 
 const routes = (
@@ -102,6 +103,12 @@ const routes = (
           component={props => <BookComponentPage {...props} />}
           exact
           path="/organizations/:organizationid/bookmanager/:bookId/:bookComponentId"
+        />
+
+        <PrivateRoute
+          component={props => <CollectionManagerPage {...props} />}
+          exact
+          path="/organizations/:organizationid/collectionmanager/:collectionId"
         />
 
         <Route

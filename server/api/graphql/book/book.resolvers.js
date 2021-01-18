@@ -6,7 +6,13 @@
 /* eslint-disable no-return-await */
 const flatten = require('lodash/flatten')
 
-const { Book, File, TeamMember, BookComponent } = require('@pubsweet/models')
+const {
+  Book,
+  Collection,
+  File,
+  TeamMember,
+  BookComponent,
+} = require('@pubsweet/models')
 
 const {
   BookCreateService,
@@ -32,10 +38,15 @@ const getBooks = async (_, args, ctx) => {
   }
 }
 
-const createBook = async (_, { input }, ctx) => {
+const createBook = async (
+  _,
+  { input: { collections, ...bookFields } },
+  ctx,
+) => {
   // create book
+
   const bookService = await BookCreateService.create({
-    ...input,
+    ...bookFields,
   })
 
   // create teams for that book
@@ -51,6 +62,20 @@ const createBook = async (_, { input }, ctx) => {
     teamId: teamServiceEditor.teamModel.id,
     userId: ctx.user,
   })
+
+  if (collections.length) {
+    await Promise.all(
+      collections.map(async id => {
+        const col = await Collection.query().findOne({ id })
+
+        col.books.push(bookService.model.id)
+
+        return await Collection.query()
+          .patch({ books: col.books })
+          .whereIn('id', collections)
+      }),
+    )
+  }
 
   return bookService.model
 }

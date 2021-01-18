@@ -5,6 +5,7 @@
 /* eslint-disable jsx-a11y/label-has-for */
 /* eslint-disable react/prop-types */
 import React, { useImperativeHandle, useContext } from 'react'
+import { useQuery } from '@apollo/client'
 import { withFormik, Form, Field, ErrorMessage } from 'formik'
 import { ErrorText } from '@pubsweet/ui'
 import { isEmpty } from 'lodash'
@@ -21,6 +22,8 @@ import {
   Column,
 } from '../../../components'
 import ConstantsContext from '../../../../app/constantsContext'
+
+import query from '../graphql'
 
 const InputWrapperSpace = styled(InputWrapper)`
   justify-content: space-between;
@@ -62,6 +65,8 @@ const Basic = ({
       const isValid = await validateForm()
 
       if (isEmpty(isValid)) {
+        // eslint-disable-next-line no-param-reassign
+        values.collections = [values.collections]
         return values
       }
 
@@ -111,7 +116,7 @@ const Basic = ({
     },
   ]
 
-  const collections = []
+  const { data } = useQuery(query.GET_COLLECTIONS)
 
   const { eachChapter, completeBook } = values.settings
   const hasSelectedOne = eachChapter || completeBook
@@ -272,8 +277,13 @@ const Basic = ({
             <Field
               component={SelectComponent}
               label={s('book.addBookToCollection')}
-              name="settings.collection"
-              options={collections}
+              name="collections"
+              options={(data?.getCollections?.results || []).map(
+                collection => ({
+                  value: collection.id,
+                  label: collection.title,
+                }),
+              )}
               placeholder="Select collection"
               strong
             />
@@ -393,6 +403,7 @@ const FormBook = withFormik({
     return {
       title: (values || {}).name || '',
       organisationId: organization.id,
+      collections: null,
       workflow: 'word',
       settings: {
         citationType: null,

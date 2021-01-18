@@ -1,0 +1,94 @@
+type Collection {
+  id: ID!
+  title: String!
+  updated: DateTime
+  created: DateTime
+  workflow: String
+  metadata: MetadataCollection
+  settings: SettingsCollection
+  organisation: Organisation
+  groups: [Collection]
+  books: [Book]
+}
+
+type MetadataCollection {
+  pub_date: String
+  pub_loc: String
+  pub_name: String
+}
+
+input MetadataCollectionInput {
+  pub_date: String
+  pub_loc: String
+  pub_name: String
+}
+
+type SettingsCollection {
+  group_books: Boolean
+  group_books_by: String
+  order_books_by: String
+  toc: tocSettings
+  author_manuscript: Boolean
+  published_pdf: Boolean
+  prepublication_draft: Boolean
+}
+
+input SettingsCollectionInput {
+  group_books: Boolean
+  group_books_by: String
+  order_books_by: String
+  toc: tocSettingsInput
+  author_manuscript: Boolean
+  published_pdf: Boolean
+  prepublication_draft: Boolean
+}
+
+type tocSettings {
+  contributors: Boolean
+  publisher: Boolean
+  publication_date: Boolean
+}
+
+input tocSettingsInput {
+  contributors: Boolean
+  publisher: Boolean
+  publication_date: Boolean
+}
+
+input CreateCollectionInput {
+  organisationId: ID!
+  parent_id: ID
+  title: String
+  metadata: MetadataCollectionInput
+  settings: SettingsCollectionInput
+}
+
+input UpdateCollectionInput {
+  organisation_id: ID
+  title: String
+  metadata: MetadataCollectionInput
+  settings: SettingsCollectionInput
+}
+
+type BookCollectionOutput {
+  metadata: MetadataOutput!
+  results: [BookCollection!]
+}
+
+type CollectionOutput {
+  metadata: MetadataOutput!
+  results: [Collection!]
+}
+
+extend type Query {
+  getCollection(id: ID!): Collection!
+  getCollections(input: SearchModelInput): CollectionOutput!
+  getDashboard(input: SearchModelInput): BookCollectionOutput!
+}
+
+extend type Mutation {
+  updateCollection(id: ID!, input: UpdateCollectionInput): Collection!
+  createCollection(input: CreateCollectionInput): Collection!
+}
+
+union BookCollection = Collection | Book

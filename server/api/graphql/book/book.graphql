@@ -113,6 +113,7 @@ input CreateBookInput {
   title: String!
   workflow: String!
   organisationId: ID!
+  collections: [ID]
   metadata: MetadataBookInput
   settings: SettingsBookInput
 }

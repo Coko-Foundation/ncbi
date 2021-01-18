@@ -50,6 +50,11 @@ const Root = styled.div`
   margin-right: 20px;
 `
 
+const IconWraper = styled.div`
+  margin-left: 8px;
+  margin-right: 8px;
+`
+
 const RootPage = styled.div`
   display: flex;
   flex-direction: column;
@@ -371,7 +376,10 @@ const BookManagerPage = ({
         ]}
         pushRightAfter={1}
       >
-        <Document format={data?.getBook.workflow} /> <SvgIcon name="book" />{' '}
+        <Document format={data?.getBook.workflow} />
+        <IconWraper>
+          <SvgIcon name="book" />
+        </IconWraper>
         <div> {data?.getBook.title}</div>
       </NavBar>
       <Root>

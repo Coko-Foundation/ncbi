@@ -1,3 +1,4 @@
+/* eslint-disable no-underscore-dangle */
 /* eslint-disable no-unused-vars */
 /* eslint-disable react/prop-types */
 import React, { useState } from 'react'
@@ -23,6 +24,8 @@ import {
   PublishBulk,
 } from '../BulkActions'
 import CreateBook from '../Modals/CreateBook'
+
+import Collection from '../CreateCollection'
 
 const Root = styled.div`
   display: flex;
@@ -113,20 +116,24 @@ const BooksCollectionsPage = ({
   },
 }) => {
   const [searchValue, setSearchValue] = useState('')
-  const bookQuery = query.GET_BOOKS
+  const bookQuery = query.GET_DASHBOARD
   // eslint-disable-next-line no-restricted-globals
   location.hash = 'books-collections'
 
   const columns = [
     {
-      cellRenderer: () => ({ cellData }) => <Document format={cellData} />,
+      cellRenderer: () => ({ cellData }) => (
+        <Document format={cellData || 'word'} /> // todo: this has to be changed depending on the collection type
+      ),
       dataKey: 'workflow',
       disableSort: true,
       width: 100,
       label: 'Source',
     },
     {
-      cellRenderer: () => () => <SvgIcon name="book" />,
+      cellRenderer: () => ({ rowData }) => (
+        <SvgIcon name={rowData.__typename?.toLowerCase() || 'book'} />
+      ),
       dataKey: 'workflow',
       disableSort: true,
       width: 70,
@@ -135,8 +142,14 @@ const BooksCollectionsPage = ({
     {
       cellRenderer: () => ({ cellData, rowData }) => (
         <TitleWrap>
-          <strong title={cellData}>{cellData}</strong>
-          <span>{rowData.organisation?.name}</span>
+          <strong>
+            <div
+              // eslint-disable-next-line react/no-danger
+              dangerouslySetInnerHTML={{ __html: cellData }}
+              title={cellData}
+            />
+          </strong>
+          <span> {rowData.organisation?.name}</span>
         </TitleWrap>
       ),
       dynamicHeight: true,
@@ -181,12 +194,13 @@ const BooksCollectionsPage = ({
       {canCreate && (
         <div>
           <CreateBook organization={organization} />
+          <Collection organization={organization} />
         </div>
       )}
       <TableWithToolbar
         pushRightAfter={3}
         query={bookQuery}
-        target="getBooks"
+        target="getDashboard"
         tools={tools}
         variables={{
           input: {
@@ -222,7 +236,12 @@ const BooksCollectionsPage = ({
             onRowClick={({ rowData, event, index }) => {
               if (rowData.organisation?.id) {
                 history.push(
-                  `/organizations/${rowData.organisation?.id}/bookmanager/${rowData.id}`,
+                  `/organizations/${rowData.organisation?.id}/${
+                    // eslint-disable-next-line no-underscore-dangle
+                    rowData.__typename === 'Book'
+                      ? 'bookmanager'
+                      : 'collectionmanager'
+                  }/${rowData.id}`,
                 )
               }
             }}
