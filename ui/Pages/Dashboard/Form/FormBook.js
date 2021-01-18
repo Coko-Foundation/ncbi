@@ -1,17 +1,18 @@
+/* eslint-disable camelcase */
 /* eslint-disable jsx-a11y/label-has-associated-control */
 /* eslint-disable no-unused-expressions */
 /* eslint-disable sort-keys */
 /* eslint-disable jsx-a11y/label-has-for */
 /* eslint-disable react/prop-types */
-import React, { useImperativeHandle, useEffect, useContext } from 'react'
+import React, { useImperativeHandle, useContext } from 'react'
 import { withFormik, Form, Field, ErrorMessage } from 'formik'
 import { ErrorText } from '@pubsweet/ui'
 import { isEmpty } from 'lodash'
-import { useLazyQuery } from '@apollo/client'
-import query from '../graphql'
+
+import styled from 'styled-components'
 import {
+  DateFields,
   InputWrapper,
-  Line,
   TextFieldComponent,
   SelectComponent,
   CheckBoxComponent,
@@ -19,10 +20,16 @@ import {
   ColumnWraper,
   Column,
 } from '../../../components'
-import OrganisationInput from './OrganisationInput'
 import ConstantsContext from '../../../../app/constantsContext'
 
-const menuoptions = [{ value: 'Word', label: 'Word to  XML' }]
+const InputWrapperSpace = styled(InputWrapper)`
+  justify-content: space-between;
+
+  div {
+    display: flex;
+    justify-content: end;
+  }
+`
 
 const publicationDateOptions = [
   { label: 'Year (YYYY)', value: 'YYYY' },
@@ -61,19 +68,6 @@ const Basic = ({
       return false
     },
   }))
-
-  const [getOrganisations, { data }] = useLazyQuery(query.GET_ORGANISATIONS)
-
-  useEffect(() => {
-    getOrganisations({
-      variables: {
-        input: {
-          skip: 0,
-          take: 10,
-        },
-      },
-    })
-  }, [])
 
   const { s } = useContext(ConstantsContext)
 
@@ -117,68 +111,74 @@ const Basic = ({
     },
   ]
 
+  const collections = []
+
   const { eachChapter, completeBook } = values.settings
   const hasSelectedOne = eachChapter || completeBook
+  const dateformat = values.settings.formatPublicationDate || 'YYYY'
 
   return (
     <div>
       <Form onSubmit={handleSubmit}>
+        <strong>Title Information *</strong>
         <ColumnWraper>
           <Column grow={0}>
-            <br />
             <Field
               component={TextFieldComponent}
-              label={`${s('book.title')}*`}
+              label={`${s('book.title')}`}
               name="title"
             />
-            <br />
             <Field
-              component={OrganisationInput}
-              getOrganisations={getOrganisations}
-              name="organisationId"
-              options={
-                data &&
-                data.getOrganisations &&
-                data.getOrganisations.results.map(({ id, name }) => ({
-                  value: id,
-                  label: name,
-                }))
-              }
+              component={SelectComponent}
+              label={s('book.formatPublicationDate')}
+              name="settings.formatPublicationDate"
+              options={publicationDateOptions}
             />
-            <ErrorMessage component={ErrorText} name="organisationId" />
+
+            {errors.formatPublicationDate && (
+              <ErrorText>{errors.formatPublicationDate}</ErrorText>
+            )}
+
+            <Field
+              component={DateFields}
+              format={dateformat}
+              label="Book publication date"
+              name="metadata.pub_date"
+              separator="/"
+            />
+            {errors.pub_date && <ErrorText>{errors.pub_date}</ErrorText>}
           </Column>
           <Column grow={0}>
-            <br />
+            <Field
+              component={TextFieldComponent}
+              label="Publisher name"
+              name="metadata.pub_name"
+              readonly={editMode}
+            />
+            {errors.pub_name && <ErrorText>{errors.pub_name}</ErrorText>}
+            <Field
+              component={SelectComponent}
+              label={s('book.formatChapterDate')}
+              name="settings.formatChapterDate"
+              options={chapterDateOptions}
+            />
+            {errors.formatChapterDate && (
+              <ErrorText>{errors.formatChapterDate}</ErrorText>
+            )}
+
+            <Field
+              component={TextFieldComponent}
+              label="Publisher location"
+              name="metadata.pub_loc"
+              readonly={editMode}
+            />
+            {errors.pub_loc && <ErrorText>{errors.pub_loc}</ErrorText>}
+          </Column>
+        </ColumnWraper>
+        <ColumnWraper>
+          <Column grow={0}>
             <strong>{s('book.publishingSettings')}*</strong>
-            <Line />
-            <InputWrapper>
-              <label htmlFor="workflow">{s('book.conversionWorkflow')} *</label>
-              <Field
-                component={SelectComponent}
-                name="workflow"
-                onChange={selected => {
-                  if (selected.value === 'Word') {
-                    setFieldValue('settings.chapterIndependently', true)
-                  }
-                }}
-                options={menuoptions}
-                placeholder="Select conversion workflow "
-              />
-            </InputWrapper>
-            <ErrorMessage component={ErrorText} name="workflow" />
-            <InputWrapper>
-              <label htmlFor="publishChaptersIndependently">
-                {s('book.publishChaptersIndependently')}
-              </label>
-              <Field
-                checked
-                component={ToggleComponent}
-                disabled={values.workflow === 'Word'}
-                name="settings.chapterIndependently"
-                value={values.settings.chapterIndependently}
-              />
-            </InputWrapper>
-            <InputWrapper>
+            <InputWrapperSpace>
               <label htmlFor="supportMultiplePublishedVersions">
                 {s('book.supportMultiplePublishedVersions')}
               </label>
@@ -187,7 +187,35 @@ const Basic = ({
                 component={ToggleComponent}
                 name="settings.multiplePublishedVersions"
               />
+            </InputWrapperSpace>
+            <InputWrapperSpace>
+              <label htmlFor="approvalPreview">
+                {s('book.requireApprovalPreview')}
+              </label>
+              <Field
+                component={ToggleComponent}
+                name="settings.requireApprovalPreview"
+              />
+            </InputWrapperSpace>
+            <InputWrapperSpace
+              component={ErrorText}
+              name="settings.requireApprovalPreview"
+            />
+            <InputWrapper>
+              <label htmlFor="settings.citationType">
+                {s('book.citationType.name')} *
+              </label>
+              <Field
+                component={SelectComponent}
+                name="settings.citationType"
+                options={citationTypeOptions}
+              />
             </InputWrapper>
+            {errors.citationType && (
+              <ErrorText>{errors.citationType}</ErrorText>
+            )}
+          </Column>
+          <Column grow={0}>
             <InputWrapper>
               <label htmlFor="displayPDF"> {s('book.displayPDF')}</label>
               <Field
@@ -201,84 +229,36 @@ const Basic = ({
                 }}
               />
             </InputWrapper>
-            <>
-              <InputWrapper>
-                <label />
-                <Field
-                  component={CheckBoxComponent}
-                  disabled={!values.settings.publishPdfDownload}
-                  label={s('book.eachChapter')}
-                  name="settings.eachChapter"
-                  value={!values.settings.eachChapter}
-                />
-              </InputWrapper>
-              <InputWrapper>
-                <label />
-                <Field
-                  component={CheckBoxComponent}
-                  disabled={!values.settings.publishPdfDownload}
-                  label={s('book.completeBook')}
-                  name="settings.completeBook"
-                  value={!values.settings.completeBook}
-                />
-              </InputWrapper>
-              <InputWrapper>
-                {values.settings.publishPdfDownload && !hasSelectedOne ? (
-                  <>
-                    <label />
-                    <ErrorText>{errors.publishPdfDownload}</ErrorText>{' '}
-                  </>
-                ) : null}
-              </InputWrapper>
-            </>
             <InputWrapper>
-              <label htmlFor="approvalPreview">
-                {s('book.requireApprovalPreview')}
-              </label>
               <Field
-                component={ToggleComponent}
-                name="settings.requireApprovalPreview"
+                component={CheckBoxComponent}
+                disabled={!values.settings.publishPdfDownload}
+                label={s('book.eachChapter')}
+                name="settings.eachChapter"
+                value={!values.settings.eachChapter}
               />
             </InputWrapper>
-            <ErrorMessage
-              component={ErrorText}
-              name="settings.requireApprovalPreview"
-            />
             <InputWrapper>
-              <label htmlFor="settings.citationType">
-                {s('book.citationType.name')}
-              </label>
               <Field
-                component={SelectComponent}
-                name="settings.citationType"
-                options={citationTypeOptions}
+                component={CheckBoxComponent}
+                disabled={!values.settings.publishPdfDownload}
+                label={s('book.completeBook')}
+                name="settings.completeBook"
+                value={!values.settings.completeBook}
               />
             </InputWrapper>
-            <br />
-            <strong>{s('book.dateFormats')}</strong>
-            <Line />
-            <InputWrapper>
-              <label htmlFor="publicationDate">
-                {s('book.formatPublicationDate')}
-              </label>
-              <Field
-                component={SelectComponent}
-                name="settings.formatPublicationDate"
-                options={publicationDateOptions}
-              />
-            </InputWrapper>
+
+            {values.settings.publishPdfDownload && !hasSelectedOne ? (
+              <>
+                <ErrorText>{errors.publishPdfDownload}</ErrorText>{' '}
+              </>
+            ) : null}
+
             <ErrorMessage
               component={ErrorText}
               name="settings.formatPublicationDate"
             />
-            <InputWrapper>
-              <label htmlFor="chapterDate">{s('book.formatChapterDate')}</label>
-              <Field
-                component={SelectComponent}
-                name="settings.formatChapterDate"
-                options={chapterDateOptions}
-              />
-            </InputWrapper>
+
             <ErrorMessage
               component={ErrorText}
               name="settings.formatChapterDate"
@@ -286,11 +266,25 @@ const Basic = ({
           </Column>
         </ColumnWraper>
         <br />
-        <strong>{s('book.tableOfContents')}</strong>
-        <Line />
+
         <ColumnWraper>
-          <Column flexBasis="40%" grow={0}>
-            <InputWrapper>
+          <Column grow={0}>
+            <Field
+              component={SelectComponent}
+              label={s('book.addBookToCollection')}
+              name="settings.collection"
+              options={collections}
+              placeholder="Select collection"
+              strong
+            />
+          </Column>
+          <Column grow={0} />
+        </ColumnWraper>
+        <br />
+        <strong>{s('book.tableOfContents')}</strong>
+        <ColumnWraper>
+          <Column grow={0}>
+            <InputWrapperSpace>
               <label htmlFor="settings.toc.group_chapters_in_parts">
                 {s('book.groupChaptersIntoParts')}
               </label>
@@ -303,7 +297,19 @@ const Basic = ({
                   }
                 }}
               />
+            </InputWrapperSpace>
+            <InputWrapper>
+              <label htmlFor="settings.toc.order_chapters_by">
+                {s('book.orderChaptersBy')}
+              </label>
+              <Field
+                component={SelectComponent}
+                name="settings.toc.order_chapters_by"
+                options={orderChapterOptions}
+              />
             </InputWrapper>
+          </Column>
+          <Column grow={0}>
             <InputWrapper>
               <label htmlFor="settings.toc.add_body_to_parts">
                 {s('book.addBodyContentToParts')}
@@ -313,16 +319,6 @@ const Basic = ({
                 disabled={!values.settings.group_chapters_in_parts}
                 name="settings.add_body_to_parts"
                 value={values.settings.add_body_to_parts} // this is to ecpicitly set value if we change from another component
-              />
-            </InputWrapper>
-            <InputWrapper>
-              <label htmlFor="settings.toc.order_chapters_by">
-                {s('book.orderChaptersBy')}
-              </label>
-              <Field
-                component={SelectComponent}
-                name="settings.toc.order_chapters_by"
-                options={orderChapterOptions}
               />
             </InputWrapper>
             <InputWrapper>
@@ -336,15 +332,17 @@ const Basic = ({
               />
             </InputWrapper>
           </Column>
+        </ColumnWraper>
+        <ColumnWraper>
           <Column grow={0}>
             <div>
               <strong>{s('book.displayChapterMetadata')}</strong>
             </div>
-            <InputWrapper>
+            <InputWrapperSpace>
               <label htmlFor="settings.toc.author">{s('book.authors')}</label>
               <Field component={ToggleComponent} name="settings.toc.author" />
-            </InputWrapper>
-            <InputWrapper>
+            </InputWrapperSpace>
+            <InputWrapperSpace>
               <label htmlFor="settings.toc.date_created">
                 {s('book.orderChapters.dateCreated')}
               </label>
@@ -352,8 +350,8 @@ const Basic = ({
                 component={ToggleComponent}
                 name="settings.toc.date_created"
               />
-            </InputWrapper>
-            <InputWrapper>
+            </InputWrapperSpace>
+            <InputWrapperSpace>
               <label htmlFor="settings.toc.date_updated">
                 {s('book.orderChapters.dateUpdated')}
               </label>
@@ -361,7 +359,7 @@ const Basic = ({
                 component={ToggleComponent}
                 name="settings.toc.date_updated"
               />
-            </InputWrapper>
+            </InputWrapperSpace>
           </Column>
           <Column grow={0}>
             <br />
@@ -391,29 +389,35 @@ const FormBook = withFormik({
   handleSubmit: (values, { setSubmitting }) => {
     setSubmitting(false)
   },
-  mapPropsToValues: ({ values }) => ({
-    title: (values || {}).name || '',
-    organisationId: (values || {}).email || '',
-    workflow: (values || {}).workflow || '',
-    settings: {
-      citationType: 0,
-      chapterIndependently: (values || {}).chapterIndependently || false,
-      multiplePublishedVersions:
-        (values || {}).multiplePublishedVersions || false,
-      publishPdfDownload: (values || {}).publishPdfDownload || false,
-      completeBook: (values || {}).completeBook || false,
-      eachChapter: (values || {}).eachChapter || false,
-      requireApprovalPreview: (values || {}).requireApprovalPreview || false,
-      formatPublicationDate: publicationDateOptions[3].value,
-      formatChapterDate: chapterDateOptions[1].value,
-      group_chapters_in_parts: false,
-      add_body_to_parts: false,
-      toc: {
-        order_chapters_by: 'number',
-        display_headings: 'chapterTitle',
+  mapPropsToValues: ({ values, organization }) => {
+    return {
+      title: (values || {}).name || '',
+      organisationId: organization.id,
+      workflow: 'word',
+      settings: {
+        citationType: null,
+        chapterIndependently: (values || {}).chapterIndependently || false,
+        multiplePublishedVersions:
+          (values || {}).multiplePublishedVersions || false,
+        publishPdfDownload: (values || {}).publishPdfDownload || false,
+        completeBook: (values || {}).completeBook || false,
+        eachChapter: (values || {}).eachChapter || false,
+        requireApprovalPreview: (values || {}).requireApprovalPreview || false,
+        formatPublicationDate: null, //  publicationDateOptions[3].value,
+        formatChapterDate: null, // chapterDateOptions[1].value,
+        group_chapters_in_parts: false,
+        add_body_to_parts: false,
+        toc: {
+          order_chapters_by: 'number',
+          display_headings: 'chapterTitle',
+        },
       },
-    },
-  }),
+      metadata: {
+        pub_date: '',
+        pub_name: '',
+      },
+    }
+  },
 
   validate: values => {
     const errors = {}
@@ -427,13 +431,38 @@ const FormBook = withFormik({
       ? (errors.organisationId = 'Organization is required')
       : null
 
-    const { publishPdfDownload, eachChapter, completeBook } = values.settings
+    const {
+      publishPdfDownload,
+      eachChapter,
+      completeBook,
+      formatPublicationDate,
+      formatChapterDate,
+      citationType,
+    } = values.settings
+
+    const { pub_date, pub_name, pub_loc } = values.metadata
+
     const hasSelectedOne = eachChapter || completeBook
 
     publishPdfDownload && !hasSelectedOne
       ? (errors.publishPdfDownload = 'You must select at least one option')
       : null
 
+    !formatPublicationDate
+      ? (errors.formatPublicationDate = 'Format publication date is required')
+      : null
+
+    !formatChapterDate
+      ? (errors.formatChapterDate = 'Format Chapter date is required')
+      : null
+
+    citationType < 0 || citationType === null
+      ? (errors.citationType = 'Citation style is required')
+      : null
+
+    !pub_date ? (errors.pub_date = 'Publication date is required') : null
+    !pub_name ? (errors.pub_name = 'Publication name is required') : null
+    !pub_loc ? (errors.pub_loc = 'Publication location is required') : null
     return errors
   },
 })(Basic)

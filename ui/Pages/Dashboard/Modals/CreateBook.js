@@ -1,3 +1,4 @@
+/* eslint-disable react/prop-types */
 import React, { useState, useRef } from 'react'
 import { useMutation } from '@apollo/client'
 import { getOperationName } from '@apollo/client/utilities'
@@ -12,32 +13,33 @@ import {
   ModalFooter,
   ModalHeader,
   Notification,
-} from '../../components'
-import { FormBook } from './Form'
+} from '../../../components'
+import { FormBook } from '../Form'
 
-import query from './graphql'
+import query from '../graphql'
 
-export default () => {
+export default ({ organization }) => {
   const [modalIsOpen, setIsOpen] = useState(false)
   const modalRef = useRef(null)
   const [createBook] = useMutation(query.CREATE_BOOK)
 
-  // { id: 2, title: 'Collection', dataTestId: 'newCollection' },
   return (
     <>
-      <Button
-        color={th('colorPrimary')}
-        data-test-id="newBook"
-        onClick={() => setIsOpen(true)}
-        outline
-        size="small"
-      >
-        New Book
-      </Button>
+      {organization.settings?.bookCompProcessing?.word && (
+        <Button
+          color={th('colorPrimary')}
+          data-test-id="newBook"
+          onClick={() => setIsOpen(true)}
+          outline
+          size="small"
+        >
+          New Book
+        </Button>
+      )}
       <Modal isOpen={modalIsOpen}>
         <ModalHeader hideModal={() => setIsOpen(false)}>New Book</ModalHeader>
         <ModalBody>
-          <FormBook formikFormRef={modalRef} />
+          <FormBook formikFormRef={modalRef} organization={organization} />
         </ModalBody>
         <ModalFooter>
           <Button
@@ -89,6 +91,7 @@ export default () => {
             data-test-id="cancel-new-book"
             onClick={() => setIsOpen(false)}
             outline
+            size="small"
           >
             Cancel
           </Button>

@@ -52,9 +52,11 @@ const Label = styled.div`
 `
 
 const Input = styled.input`
+  display: none;
   visibility: hidden;
   width: 1px;
 `
+
 const LockIcon = styled(Icon)`
   cursor: pointer;
 `
@@ -82,6 +84,7 @@ const Toggle = ({
   }, [value, isLocked])
 
   let lock
+
   if (typeof isLocked !== 'undefined') {
     lock = (
       <LockIcon

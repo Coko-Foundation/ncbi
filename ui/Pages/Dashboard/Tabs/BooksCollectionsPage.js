@@ -22,7 +22,7 @@ import {
   ReadyPublishBulk,
   PublishBulk,
 } from '../BulkActions'
-import CreateBook from '../CreateBook'
+import CreateBook from '../Modals/CreateBook'
 
 const Root = styled.div`
   display: flex;
@@ -104,6 +104,7 @@ const NavigationBar = () => {
 
 const BooksCollectionsPage = ({
   canCreate,
+  organization,
   props: {
     history,
     match: {
@@ -179,7 +180,7 @@ const BooksCollectionsPage = ({
       {/* <NavBar /> */}
       {canCreate && (
         <div>
-          <CreateBook />
+          <CreateBook organization={organization} />
         </div>
       )}
       <TableWithToolbar
