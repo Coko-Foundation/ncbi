@@ -287,7 +287,7 @@ export const ColumnWraper = styled.div`
 
 export const Column = styled.div`
   /* flex-grow: 1; */
-  flex: ${props => (props.grow === 0 ? '1 auto' : '0 30%')};
+  flex: ${props => (props.grow === 0 ? '0 50%' : '0 30%')};
   flex-basis: ${props => props.flexBasis};
   flex-shrink: 1;
   padding-right: calc(${th('gridUnit')} * 5);

@@ -17,6 +17,11 @@ const Root = styled.div`
   align-content: center;
   display: flex;
 `
+
+const Label = styled.label`
+  font-weight: ${props => (props.strong ? '600' : '400')};
+`
+
 const SeparatourUi = styled.div`
   margin-left: ${th('gridUnit')};
   margin-right: ${th('gridUnit')};
@@ -37,9 +42,11 @@ const TextFieldUI = styled(TextField)`
     color: ${th('fontColor')};
   }
 `
+
 const Icon = styled(uiIcon)`
   cursor: pointer;
 `
+
 // #endregion
 // #region Constants and functions
 const [Year, YearRange, MonthYear, DayMonthYear, StandartFormat] = [
@@ -49,22 +56,28 @@ const [Year, YearRange, MonthYear, DayMonthYear, StandartFormat] = [
   'DD/MM/YYYY',
   'YYYY-MM-DD',
 ]
+
 const get2DigitNumber = number =>
   Number(number) < 10 ? `0${Number(number)}` : number
+
 const convertStringToDate = (format, dateString) => {
   const emptyObject = { day: null, month: null, year: null, year2: null }
   let isValid, returnObject
   let returnDate = emptyObject
+
   switch (format) {
     case DayMonthYear: {
       isValid = moment(dateString, DayMonthYear, true).isValid()
       const isValidStandart = moment(dateString, StandartFormat).isValid()
+
       if (isValid || isValidStandart) {
         returnDate = isValid
           ? moment(dateString, DayMonthYear)
           : moment(dateString, StandartFormat)
+
         const day = returnDate.date()
         const month = returnDate.month() + 1
+
         returnObject = {
           day: get2DigitNumber(day),
           month: get2DigitNumber(month),
@@ -72,18 +85,24 @@ const convertStringToDate = (format, dateString) => {
           year2: null,
         }
       }
+
       break
     }
+
     case MonthYear: {
       isValid =
         moment(dateString, MonthYear, true).isValid() ||
         moment(dateString, DayMonthYear, true).isValid()
+
       const isValidStandart = moment(dateString, StandartFormat).isValid()
+
       if (isValid || isValidStandart) {
         returnDate = isValid
           ? moment(dateString, DayMonthYear)
           : moment(dateString, StandartFormat)
+
         const month = returnDate.month() + 1
+
         returnObject = {
           day: null,
           month: get2DigitNumber(month),
@@ -94,9 +113,11 @@ const convertStringToDate = (format, dateString) => {
 
       break
     }
+
     case Year: {
       isValid = moment(dateString, Year, true).isValid()
       const isValidCustom = moment(dateString, DayMonthYear).isValid()
+
       if (isValid) {
         returnObject = {
           day: '01',
@@ -114,48 +135,60 @@ const convertStringToDate = (format, dateString) => {
       } else {
         returnObject = emptyObject
       }
+
       break
     }
+
     case YearRange: {
       const years = dateString?.split('-') || ['', '']
       years.length < 2 ? years.push('') : null
       years[0] = moment(years[0], Year, true).isValid() ? years[0] : null
       years[1] = moment(years[1], Year, true).isValid() ? years[1] : null
+
       returnObject = {
         day: null,
         month: null,
         year: years[0],
         year2: years[1],
       }
+
       break
     }
+
     default:
   }
+
   return returnObject
 }
 
 const convertDateToString = (_format, _day, _month, _year, _year2) => {
   let date = ''
+
   switch (_format) {
     case DayMonthYear: {
       date = _day || _month || _year ? `${_day}/${_month}/${_year}` : ''
       break
     }
+
     case MonthYear: {
       date = _month || _year ? `01/${_month}/${_year}` : ''
       break
     }
+
     case Year: {
       date = _year ? `01/01/${_year}` : ''
       break
     }
+
     case YearRange: {
       date = _year && _year2 ? `${_year}-${_year2}` : _year
       break
     }
+
     default:
       date = ''
   }
+
   return date
 }
 // #endregion
@@ -164,16 +197,19 @@ const DateFields = ({
   format,
   separator = '/',
   field,
+  label,
   form: { setFieldValue, validateForm },
 }) => {
   // conditions to show the fields
   const showDay = format === DayMonthYear
   const showMonth = format === DayMonthYear || format === MonthYear
+
   const showYear =
     format === DayMonthYear ||
     format === MonthYear ||
     format === Year ||
     format === YearRange
+
   const showYear2 = format === YearRange
 
   const [day, setDay] = useState()
@@ -191,6 +227,7 @@ const DateFields = ({
 
   useEffect(() => {
     const dateObject = convertStringToDate(format, field.value)
+
     if (dateObject) {
       setDay(dateObject.day)
       setMonth(dateObject.month)
@@ -215,6 +252,7 @@ const DateFields = ({
     if (value < 0 && value !== '') return setMonth(1)
     setMonth(value)
   }
+
   const changeYear = event => {
     const { value } = event.target
     const IsValidDate = isNaN(value) || (value < 0 && value !== '')
@@ -242,6 +280,7 @@ const DateFields = ({
     setYear(thisyear)
     setYear2(thisyear)
   }
+
   const clearDate = () => {
     setDay('')
     setMonth('')
@@ -254,21 +293,26 @@ const DateFields = ({
   // #region Day and month number format
   const onBlurDay = event => {
     const { value } = event.target
+
     if (value) {
       setDay(get2DigitNumber(value))
       convertDateToString(format, day, month, year, null)
     }
   }
+
   const onBlurMonth = event => {
     const { value } = event.target
+
     if (value) {
       setMonth(get2DigitNumber(value))
       convertDateToString(format, day, month, year, null)
     }
   }
+
   // #endregion
   return (
     <>
+      {label && <Label>{label}</Label>}
       <Root>
         {showDay ? (
           <TextFieldUI
@@ -314,4 +358,5 @@ const DateFields = ({
     </>
   )
 }
+
 export default DateFields

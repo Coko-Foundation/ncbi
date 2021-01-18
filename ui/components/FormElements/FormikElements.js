@@ -23,11 +23,13 @@ const Error = styled.div.attrs(props => ({ role: 'alert' }))`
 
 const Wrapper = styled.div`
   display: flex;
+  flex-direction: ${props => (props.inline ? 'row' : 'column')};
   ${props =>
     props.inline &&
     css`
       justify-content: space-between;
     `};
+  width: 100%;
 `
 
 const FieldWithError = styled.div`
@@ -93,7 +95,13 @@ const customStyles = {
     ...provided,
     border: '1px solid #aeb0b5',
     borderRadius: '2px',
-    boxShadow: '0px 0px 4px rgba(0, 0, 0, 0.25)',
+    // boxShadow: '0px 0px 4px rgba(0, 0, 0, 0.25)',
+    boxShadow: 'none',
+    lineHeight: th('lineHeightBase'),
+    marginBottom: '16px',
+    padding: 0,
+    width: '100%',
+    minHeight: '34px',
   }),
   dropdownIndicator: (provided, state) => ({
     ...provided,
@@ -136,29 +144,43 @@ export const SelectComponent = ({
   options,
   placeholder,
   name,
-}) => (
-  <Select
-    className={className || 'select-test'}
-    menuPortalTarget={menuPortalTarget || document.body}
-    multiple={multiple}
-    name={name}
-    onChange={selected => {
-      if (selected) {
-        setFieldValue(field.name, selected.value)
-      } else {
-        setFieldValue(field.name, null)
-      }
+  label,
+  required,
+  strong,
+}) => {
+  const fieldLabel = label && `${label}${required ? ' *' : ' '}`
 
-      if (onChange) {
-        onChange(selected)
-      }
-    }}
-    options={options}
-    placeholder={placeholder != null ? placeholder : 'Select...'}
-    styles={customStyles}
-    value={options.filter(option => option.value === field.value)}
-  />
-)
+  return (
+    <Wrapper>
+      {fieldLabel && (
+        <Label htmlFor="fieldLabel" strong={strong}>
+          {fieldLabel}
+        </Label>
+      )}
+      <Select
+        className={className || 'select-test'}
+        menuPortalTarget={menuPortalTarget || document.body}
+        multiple={multiple}
+        name={name}
+        onChange={selected => {
+          if (selected) {
+            setFieldValue(field.name, selected.value)
+          } else {
+            setFieldValue(field.name, null)
+          }
+
+          if (onChange) {
+            onChange(selected)
+          }
+        }}
+        options={options}
+        placeholder={placeholder != null ? placeholder : 'Select...'}
+        styles={customStyles}
+        value={options.filter(option => option.value === field.value)}
+      />
+    </Wrapper>
+  )
+}
 
 export const ToggleComponent = ({
   field,
