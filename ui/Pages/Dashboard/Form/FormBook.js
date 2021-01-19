@@ -116,7 +116,23 @@ const Basic = ({
     },
   ]
 
-  const { data } = useQuery(query.GET_COLLECTIONS)
+  const { data } = useQuery(query.GET_COLLECTIONS, {
+    fetchPolicy: 'no-cache',
+    variables: {
+      input: {
+        skip: 0,
+        take: -1,
+        search: {
+          criteria: [
+            {
+              field: 'organisation_id',
+              operator: { eq: values.organisationId },
+            },
+          ],
+        },
+      },
+    },
+  })
 
   const { eachChapter, completeBook } = values.settings
   const hasSelectedOne = eachChapter || completeBook

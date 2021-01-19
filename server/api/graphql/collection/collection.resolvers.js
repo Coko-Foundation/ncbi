@@ -3,7 +3,10 @@ const { Book, Collection, DashboardView } = require('@pubsweet/models')
 const { SearchService } = require('../../../services')
 
 const getCollections = async (_, args, ctx) => {
-  const searchedCollections = new SearchService(Collection)
+  const searchedCollections = new SearchService(Collection, {
+    ...args.input,
+    filter: args.input.search.criteria,
+  })
 
   const results = await searchedCollections.search()
 
