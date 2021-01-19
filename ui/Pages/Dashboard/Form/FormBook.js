@@ -66,7 +66,10 @@ const Basic = ({
 
       if (isEmpty(isValid)) {
         // eslint-disable-next-line no-param-reassign
-        values.collections = [values.collections]
+        values.collections = values.collections
+          ? [values.collections]
+          : values.collections
+
         return values
       }
 

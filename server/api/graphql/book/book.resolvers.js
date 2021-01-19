@@ -63,7 +63,7 @@ const createBook = async (
     userId: ctx.user,
   })
 
-  if (collections.length) {
+  if (collections) {
     await Promise.all(
       collections.map(async id => {
         const col = await Collection.query().findOne({ id })
