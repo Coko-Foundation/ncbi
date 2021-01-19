@@ -25,7 +25,7 @@ import {
 } from '../BulkActions'
 import CreateBook from '../Modals/CreateBook'
 
-import Collection from '../CreateCollection'
+import Collection from '../Modals/CreateCollection'
 
 const Root = styled.div`
   display: flex;
@@ -131,9 +131,21 @@ const BooksCollectionsPage = ({
       label: 'Source',
     },
     {
-      cellRenderer: () => ({ rowData }) => (
-        <SvgIcon name={rowData.__typename?.toLowerCase() || 'book'} />
-      ),
+      cellRenderer: () => ({ rowData }) => {
+        let iconName = 'book'
+        const typeBook = rowData.__typename?.toLowerCase()
+
+        if (typeBook === 'book')
+          if (rowData.workflow === 'word') {
+            iconName = 'bookWithChapters'
+          }
+
+        if (typeBook === 'collection') {
+          iconName = 'collection'
+        }
+
+        return <SvgIcon name={iconName} />
+      },
       dataKey: 'workflow',
       disableSort: true,
       width: 70,

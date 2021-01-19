@@ -378,7 +378,11 @@ const BookManagerPage = ({
       >
         <Document format={data?.getBook.workflow} />
         <IconWraper>
-          <SvgIcon name="book" />
+          <SvgIcon
+            name={
+              data?.getBook.workflow === 'word' ? 'bookWithChapters' : 'book'
+            }
+          />
         </IconWraper>
         <div> {data?.getBook.title}</div>
       </NavBar>

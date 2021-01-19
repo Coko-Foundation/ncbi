@@ -300,7 +300,7 @@ const Basic = ({
               options={(data?.getCollections?.results || []).map(
                 collection => ({
                   value: collection.id,
-                  label: collection.title,
+                  label: collection.title?.replace(/<\/?[^>]+(>|$)/g, ''),
                 }),
               )}
               placeholder="Select collection"

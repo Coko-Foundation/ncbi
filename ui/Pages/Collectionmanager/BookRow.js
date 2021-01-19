@@ -28,6 +28,11 @@ const Row = styled.div`
   text-align: left;
 `
 
+const IconWraper = styled.div`
+  margin-left: 8px;
+  margin-right: 8px;
+`
+
 const Column = styled.div`
   align-self: center;
   display: flex;
@@ -49,7 +54,22 @@ const BookRow = ({
   selectedRows = [],
   history,
 }) => {
-  const { id, title, updated, edition: volume, status, organisation } = book
+  const {
+    id,
+    title,
+    updated,
+    edition: volume,
+    status,
+    organisation,
+    workflow,
+  } = book
+
+  let iconName = 'book'
+
+  if (workflow === 'word') {
+    iconName = 'bookWithChapters'
+  }
+  // todo: add other icons for other types of workflows
 
   return (
     <BookComponentStyled
@@ -76,7 +96,9 @@ const BookRow = ({
         }}
       >
         <Column inGroup={inGroup}>
-          <SvgIcon name="book" />
+          <IconWraper>
+            <SvgIcon name={iconName} />
+          </IconWraper>
         </Column>
         <Column data-test-id="book-title" flexgrow={1}>
           {title}

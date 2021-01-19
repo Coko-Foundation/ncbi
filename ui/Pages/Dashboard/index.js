@@ -18,4 +18,4 @@ export { default as UserPage } from './UserPage'
 
 export { default as SysAdminPage } from './SysAdminPage'
 
-export { default as CreateCollection } from './CreateCollection'
+export { default as CreateCollection } from './Modals/CreateCollection'

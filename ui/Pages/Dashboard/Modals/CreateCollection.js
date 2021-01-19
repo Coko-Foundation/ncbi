@@ -16,9 +16,9 @@ import {
   ModalFooter,
   ModalHeader,
   Notification,
-} from '../../components'
-import { FormCollection } from './Form'
-import query from './graphql'
+} from '../../../components'
+import { FormCollection } from '../Form'
+import query from '../graphql'
 
 export default () => {
   const [modalIsOpen, setIsOpen] = useState(false)
