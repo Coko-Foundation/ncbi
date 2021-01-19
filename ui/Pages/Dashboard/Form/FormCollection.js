@@ -16,6 +16,7 @@ import {
   ColumnWraper,
   Column,
   Editor,
+  DateFields,
 } from '../../../components'
 import ConstantsContext from '../../../../app/constantsContext'
 
@@ -110,7 +111,8 @@ const Basic = ({
             />
             <ErrorMessage component={ErrorText} name="metadata.pub_loc" />
             <Field
-              component={TextFieldComponent}
+              component={DateFields}
+              format="YYYY-YYYY"
               label={s('form.publisherDate')}
               name="metadata.pub_date"
               readonly={editMode}

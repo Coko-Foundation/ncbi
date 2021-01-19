@@ -28,6 +28,7 @@ const GET_COLLECTION = gql`
       books {
         id
         title
+        workflow
         organisation {
           id
         }
