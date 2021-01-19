@@ -20,6 +20,7 @@ const validateFiles = (files, bookComponents = []) => {
 
     if (whitespaceregex.test(filename)) {
       file.errors.push('Filenames must not contain spaces')
+      file.status = 'inValid'
       return file
     }
 
@@ -89,6 +90,7 @@ const reducer = (state, action) => {
                 { errors: [], progress: 0, status: 'readyToUpload' },
                 { refItem: createRef(file.name) },
               )
+
               file = validateFiles([file])
             }
 
