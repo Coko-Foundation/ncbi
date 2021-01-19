@@ -216,12 +216,7 @@ const Basic = ({
               }
               onClick={() => {
                 const variables = encodeQueryData(
-                  pick(values, [
-                    'person.last_name__like',
-                    'person.given_names__like',
-                    'awardee.name',
-                    'award.number',
-                  ]),
+                  pick(values, ['award.number']),
                 )
 
                 setLoadingOrg(true)
@@ -303,7 +298,13 @@ const Basic = ({
                         checked={selectedAward?.number === award.number}
                         name="checkbox"
                         onChange={event => {
-                          setSelectedAward(award)
+                          if (event) {
+                            setSelectedAward(award)
+                            setFieldValue('selectedAward', award)
+                          } else {
+                            setFieldValue('selectedAward', null)
+                            setSelectedAward(null)
+                          }
                         }}
                       />
                       {award.number} {award.title}
