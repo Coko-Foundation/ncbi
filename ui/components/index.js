@@ -28,8 +28,6 @@ export { default as UpdateConfirmation } from './UpdateConfirmation'
 
 export { default as AppBar } from './AppBar'
 export { default as Filter } from './Filter'
-export { default as Tabs } from './Tabs'
-export { default as Tab } from './Tab'
 
 export {
   Accordion,
@@ -41,6 +39,8 @@ export {
   DocumentIcon,
   Spinner,
   NavBar,
+  Tabs,
+  Tab,
 } from './common'
 
 export { default as SecondaryMenu } from './SecondaryMenu'
@@ -50,7 +50,7 @@ export { default as ProgressBar } from './ProgressBar'
 export { default as DragAndDrop } from './DragAndDrop'
 export { default as DateFields } from './DateFields'
 export { default as NextPageButton } from './NextPageButton'
-export { default as ChatBox } from './ChatPanel/ChatBox'
+// export { default as ChatBox } from './ChatPanel/ChatBox'
 
 export {
   LetterIcon,

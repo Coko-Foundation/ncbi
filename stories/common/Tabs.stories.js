@@ -1,30 +1,31 @@
 import React from 'react'
 
-import { Tabs, Button } from '../ui/components'
+import { Tabs, Button } from '../../ui/components'
 
-export const TabsDefault = () => {
-  const sections = [
-    {
-      key: '1',
-      label: 'Settings',
-      content: <div>Settings content</div>,
-    },
-    {
-      key: '2',
-      label: 'Metadata',
-      content: (
-        <div>
-          <div>Metadata content</div>
-        </div>
-      ),
-    },
-  ]
+export const Base = args => {
+  return <Tabs {...args} />
+}
 
-  return <Tabs activeKey="1" tabItems={sections} />
+const sections = [
+  {
+    key: '1',
+    label: 'Settings',
+    content: <div>Settings Tab content</div>,
+  },
+  {
+    key: '2',
+    label: 'Metadata',
+    content: <div>Metadata Tab content</div>,
+  },
+]
+
+Base.args = {
+  activeKey: '1',
+  tabItems: sections,
 }
 
 export const TabsDynamic = () => {
-  const sections = [
+  const dynamicSections = [
     {
       key: '1',
       label: (
@@ -59,7 +60,7 @@ export const TabsDynamic = () => {
     },
   ]
 
-  return <Tabs activeKey="1" dynamic tabItems={sections} />
+  return <Tabs activeKey="1" dynamic tabItems={dynamicSections} />
 }
 
-export default { component: Tabs, title: 'Tabs' }
+export default { component: Tabs, title: 'common/Tabs' }

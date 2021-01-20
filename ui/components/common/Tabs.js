@@ -1,35 +1,24 @@
 import React, { useState } from 'react'
 import styled from 'styled-components'
 import PropTypes from 'prop-types'
-import { th } from '@pubsweet/ui-toolkit'
+import { th, grid } from '@pubsweet/ui-toolkit'
 import Tab from './Tab'
-
-const Wrapper = styled.div``
 
 // #region styled-components
 const TabsContainer = styled.div`
-  align-content: start;
-  align-items: start;
-  background: ${props => (props.dynamic ? th('colorWhite') : '#e7e7e7')};
-  border-bottom: ${props => (props.dynamic ? '1px solid #CBCBCB' : 'none')};
-  display: flex;
-  flex-direction: row;
-  font-family: ${th('fontInterface')};
-  font-size: 12pt;
-  justify-content: start;
-  min-height: calc(${th('gridUnit')} * 5);
-  padding: ${th('gridUnit')} calc(${th('gridUnit')} * 2) 0
-    calc(${th('gridUnit')} * 2);
+  background: ${props =>
+    props.dynamic ? th('colorBackground') : th('colorBackgroundDark')};
+  border-bottom: ${props => (props.dynamic ? '1px solid ' : 'none')};
+  border-color: ${th('bottomBorderColor')};
+  padding: ${grid(1)} ${grid(2)} 0 ${grid(2)};
 `
 
 const TabContent = styled.div`
-  align-items: left;
-  display: flex;
-  padding-top: ${th('gridUnit')};
+  padding-top: ${grid(1)};
 `
 // #endregion
 
-const Tabs = ({ activeKey, className, tabItems, dynamic }) => {
+const Tabs = ({ activeKey, tabItems, dynamic }) => {
   const [activeTab, setActiveTab] = useState(activeKey)
 
   const onClickTabItem = key => {
@@ -37,20 +26,18 @@ const Tabs = ({ activeKey, className, tabItems, dynamic }) => {
   }
 
   return (
-    <Wrapper className={className}>
+    <>
       <TabsContainer dynamic={dynamic}>
         {tabItems &&
-          tabItems.map((tabItem, index) => (
+          tabItems.map(tabItem => (
             <Tab
-              dataTestId={tabItem.dataTestId}
+              data-test-id={tabItem.dataTestId}
               dynamic={dynamic}
               isActive={activeTab === tabItem.key}
               key={tabItem.key}
               label={tabItem.label ? tabItem.label : tabItem.key}
               onClick={() => onClickTabItem(tabItem.key)}
-            >
-              {tabItem.content}
-            </Tab>
+            />
           ))}
       </TabsContainer>
       <TabContent>
@@ -59,13 +46,16 @@ const Tabs = ({ activeKey, className, tabItems, dynamic }) => {
           return ''
         })}
       </TabContent>
-    </Wrapper>
+    </>
   )
 }
 
 Tabs.propTypes = {
+  /** The key of Active Tab */
   activeKey: PropTypes.string,
+  /** Boolean, Tab design is different for `dynamic=true` */
   dynamic: PropTypes.bool,
+  /** List of Tab elements */
   tabItems: PropTypes.arrayOf(PropTypes.element),
 }
 
