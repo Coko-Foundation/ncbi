@@ -75,7 +75,6 @@ const Basic = ({
     { label: s('form.volume'), value: 'Volume' },
     { label: s('form.currentArchived'), value: 'Current--Archived' },
     { label: s('form.yearCurrentArchived'), value: 'Year-Current--Archived' },
-    { label: s('form.customGroups'), value: 'CustomGroups' },
   ]
 
   const orderBooksBy = [
