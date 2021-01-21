@@ -24,4 +24,6 @@ eslint.rules['padding-line-between-statements'] = [
   { blankLine: 'always', prev: 'export', next: '*' },
 ]
 
+eslint.rules['react/prop-types'][1].ignore.push('data-test-id')
+
 module.exports = eslint

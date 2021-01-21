@@ -2,7 +2,6 @@
 
 export { default as Button } from './Button'
 export { default as Notification } from './Notification'
-export { default as Checkbox } from './Checkbox'
 
 export { default as Dropdown } from './Dropdown'
 export { default as UserMenuItem } from './UserMenuItem'
@@ -35,7 +34,7 @@ export { default as Filter } from './Filter'
 export { default as Tabs } from './Tabs'
 export { default as Tab } from './Tab'
 
-export { Accordion, ButtonGroup, ActionBar, SvgIcon } from './common'
+export { Accordion, ButtonGroup, ActionBar, SvgIcon, Checkbox } from './common'
 
 export { default as SecondaryMenu } from './SecondaryMenu'
 

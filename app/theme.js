@@ -179,6 +179,7 @@ const edits = {
   colorGreyDark: '#BDBDBD',
   borderColor: '#aeb0b5',
   colorErrorLight: '#B40422',
+  colorDisabled: '#BDBDBD',
 
   // colors for statuses
   colorRevise: '#FDB81E',
