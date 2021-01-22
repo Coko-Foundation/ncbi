@@ -2,7 +2,7 @@
 /* eslint-disable react/prop-types */
 /* eslint-disable no-debugger */
 import React from 'react'
-import { Checkbox as UICheckbox } from '@pubsweet/ui'
+import { Checkbox as UICheckbox } from '../common'
 import styled from 'styled-components'
 
 const Checkbox = styled(UICheckbox)`
@@ -24,7 +24,7 @@ const headerRendererCheck = (loadedData, columnProps) => () => {
       <Checkbox
         checked={check}
         name="checkbox"
-        onChange={event => {
+        onClick={event => {
           const data = loadedData.map(obj => {
             obj.checked = event.target.checked
             return obj
@@ -43,7 +43,7 @@ const cellRendererCheck = (loadedData, columnProps) => ({ cellData }) => {
     <Checkbox
       checked={loadedData[index].checked}
       name="checkbox"
-      onChange={event => {
+      onClick={event => {
         loadedData[index].checked = event.target.checked
         columnProps.checkBoxFn(loadedData[index])
       }}

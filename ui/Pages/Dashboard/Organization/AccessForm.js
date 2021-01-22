@@ -297,7 +297,7 @@ const Basic = ({
                       <Checkbox
                         checked={selectedAward?.number === award.number}
                         name="checkbox"
-                        onChange={event => {
+                        onClick={event => {
                           if (event) {
                             setSelectedAward(award)
                             setFieldValue('selectedAward', award)

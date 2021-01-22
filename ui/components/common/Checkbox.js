@@ -1,7 +1,7 @@
 import React from 'react'
 import PropTypes from 'prop-types'
 import styled from 'styled-components'
-import { th } from '@pubsweet/ui-toolkit'
+import { th, grid } from '@pubsweet/ui-toolkit'
 import { Icon } from '@pubsweet/ui'
 
 const CheckBox = styled.span`
@@ -11,7 +11,7 @@ const CheckBox = styled.span`
   color: ${props => (props.disabled ? th('colorDisabled') : th('colorText'))};
   content: '';
   height: 20px;
-  margin: calc(${th('gridUnit')} / 2);
+  margin-right: ${grid(0.5)};
   width: 20px;
 `
 

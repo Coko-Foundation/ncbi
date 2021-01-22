@@ -431,7 +431,9 @@ const BookManagerPage = ({
                   checked={selectAll}
                   label="Select all"
                   name="selectAll"
-                  onChange={ischecked => setSelectAll(ischecked)}
+                  onClick={() => {
+                    setSelectAll(!selectAll)
+                  }}
                 />
               </SelectAll>
             )}

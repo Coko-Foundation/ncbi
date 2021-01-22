@@ -232,7 +232,7 @@ const RowElement = React.forwardRef(
                     }
                     disabled={disableCheck}
                     name="checkbox"
-                    onChange={isChecked => {
+                    onClick={isChecked => {
                       if (isChecked) {
                         check(row)
                       } else {

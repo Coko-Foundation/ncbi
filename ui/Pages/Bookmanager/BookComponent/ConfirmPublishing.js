@@ -272,7 +272,7 @@ export default ({ book, bookComponents, setBookComponentStatus, ...props }) => {
                         checked={applySelectionAll}
                         label="apply selection to all"
                         name="checkbox"
-                        onChange={event => {
+                        onClick={event => {
                           selectedOptions.map(selected => {
                             selected.option = options.find(
                               opt => opt.value === latestSelection.value,
@@ -280,6 +280,7 @@ export default ({ book, bookComponents, setBookComponentStatus, ...props }) => {
 
                             return selected
                           })
+
                           setSelectedOptions([...selectedOptions])
                           setSelection(event.target.checked)
                         }}

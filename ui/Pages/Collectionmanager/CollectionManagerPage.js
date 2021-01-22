@@ -21,7 +21,6 @@ import {
   IconButton,
   Line,
   Notification,
-  Checkbox,
   SvgIcon,
 } from '../../components'
 

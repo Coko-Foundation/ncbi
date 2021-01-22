@@ -73,16 +73,16 @@ const BookRow = ({
 
   return (
     <BookComponentStyled
-      checked={selectedRows.length && selectedRows.find(x => x.id === id)}
+      checked={!!(selectedRows.length && selectedRows.find(x => x.id === id))}
       marginChildren={inGroup}
     >
       <Checkbox
         checked={
-          selectedRows.length && selectedRows.find(x => x.id === book.id)
+          !!(selectedRows.length && selectedRows.find(x => x.id === book.id))
         }
         disabled={disableCheck}
         name="checkbox"
-        onChange={isChecked => {
+        onClick={isChecked => {
           if (isChecked) {
             check(book)
           } else {
