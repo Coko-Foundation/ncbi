@@ -4,7 +4,7 @@
 /* eslint-disable sort-keys */
 /* eslint-disable jsx-a11y/label-has-for */
 /* eslint-disable react/prop-types */
-import React, { useImperativeHandle, useContext, useState } from 'react'
+import React, { useImperativeHandle, useContext } from 'react'
 import { useQuery } from '@apollo/client'
 import { withFormik, Form, Field, ErrorMessage } from 'formik'
 import { ErrorText } from '@pubsweet/ui'
@@ -17,7 +17,6 @@ import {
   TextFieldComponent,
   SelectComponent,
   CheckBoxComponent,
-  Checkbox,
   ToggleComponent,
   ColumnWraper,
   Column,
@@ -79,10 +78,6 @@ const Basic = ({
   }))
 
   const { s } = useContext(ConstantsContext)
-
-  const { chapterChecked, setChapterChecked } = useState(
-    values.settings.eachChapter,
-  )
 
   const citationTypeOptions = [
     { label: s('book.citationType.harvard'), value: 0 },
@@ -260,23 +255,32 @@ const Basic = ({
             </InputWrapper>
             <InputWrapper>
               <Field
+                checked={values.settings.eachChapter}
                 component={CheckBoxComponent}
                 disabled={!values.settings.publishPdfDownload}
                 label={s('book.eachChapter')}
                 name="settings.eachChapter"
-                onClick={e => {
-                  setFieldValue(`settings.eachChapter`, !e.target.value)
+                onClick={() => {
+                  setFieldValue(
+                    `settings.eachChapter`,
+                    !values.settings.eachChapter,
+                  )
                 }}
-                value={values.settings.eachChapter}
               />
             </InputWrapper>
             <InputWrapper>
               <Field
+                checked={values.settings.completeBook}
                 component={CheckBoxComponent}
                 disabled={!values.settings.publishPdfDownload}
                 label={s('book.completeBook')}
                 name="settings.completeBook"
-                value={!values.settings.completeBook}
+                onClick={() => {
+                  setFieldValue(
+                    `settings.completeBook`,
+                    !values.settings.completeBook,
+                  )
+                }}
               />
             </InputWrapper>
 

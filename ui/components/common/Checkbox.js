@@ -90,6 +90,8 @@ Checkbox.propTypes = {
   label: PropTypes.string,
   /** Input name */
   name: PropTypes.string.isRequired,
+  /** Input value */
+  value: PropTypes.string.isRequired,
 }
 
 Checkbox.defaultProps = {

@@ -206,10 +206,16 @@ export const ToggleComponent = ({
   />
 )
 
-export const CheckBoxComponent = ({ field, disabled, onClick, label }) => {
+export const CheckBoxComponent = ({
+  field,
+  checked,
+  disabled,
+  onClick,
+  label,
+}) => {
   return (
     <Checkbox
-      checked={field.value}
+      checked={checked}
       disabled={disabled}
       label={label}
       name={field.name}
