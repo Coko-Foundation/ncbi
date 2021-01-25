@@ -145,7 +145,6 @@ const RowElement = React.forwardRef(
     {
       row,
       index,
-      book,
       selectedRows = [],
       check,
       unCheck,
@@ -154,7 +153,6 @@ const RowElement = React.forwardRef(
       children,
       collapsed,
       setCollapsed,
-      props,
       disableCheck,
       isDragging,
       isOver,
@@ -170,6 +168,10 @@ const RowElement = React.forwardRef(
   ) => {
     const elementRef = useRef(null)
     const dragHandlerRef = useRef(null)
+
+    let isChecked = !!(
+      selectedRows.length && selectedRows.find(x => x.id === row.id)
+    )
 
     connectDragSource(dragHandlerRef)
     connectDragPreview(elementRef)
@@ -203,9 +205,7 @@ const RowElement = React.forwardRef(
         ref={elementRef}
       >
         <BookComponentStyled
-          checked={
-            selectedRows.length && selectedRows.find(x => x.id === row.id)
-          }
+          checked={isChecked}
           marginChildren={marginChildren}
         >
           <Row
@@ -226,18 +226,17 @@ const RowElement = React.forwardRef(
               <CenterSpan>
                 {row.componentType !== 'part' && (
                   <Checkbox
-                    checked={
-                      selectedRows.length &&
-                      selectedRows.find(x => x.id === row.id)
-                    }
+                    checked={isChecked}
                     disabled={disableCheck}
                     name="checkbox"
-                    onClick={isChecked => {
+                    onClick={e => {
                       if (isChecked) {
-                        check(row)
-                      } else {
                         unCheck(row)
+                      } else {
+                        check(row)
                       }
+
+                      isChecked = !e.target.checked
                     }}
                   />
                 )}
