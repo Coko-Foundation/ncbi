@@ -65,6 +65,7 @@ const BookRow = ({
   } = book
 
   let iconName = 'book'
+  let isChecked = !!(selectedRows.length && selectedRows.find(x => x.id === id))
 
   if (workflow === 'word') {
     iconName = 'bookWithChapters'
@@ -72,22 +73,19 @@ const BookRow = ({
   // todo: add other icons for other types of workflows
 
   return (
-    <BookComponentStyled
-      checked={selectedRows.length && selectedRows.find(x => x.id === id)}
-      marginChildren={inGroup}
-    >
+    <BookComponentStyled checked={isChecked} marginChildren={inGroup}>
       <Checkbox
-        checked={
-          selectedRows.length && selectedRows.find(x => x.id === book.id)
-        }
+        checked={isChecked}
         disabled={disableCheck}
         name="checkbox"
-        onChange={isChecked => {
+        onClick={e => {
           if (isChecked) {
-            check(book)
-          } else {
             unCheck(book)
+          } else {
+            check(book)
           }
+
+          isChecked = !e.target.checked
         }}
       />
       <Row

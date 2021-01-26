@@ -8,32 +8,42 @@ import { Field } from 'formik'
 
 import { FormWrapper } from '../../components/FormElements'
 
-import { TextFieldComponent, CheckBoxComponent } from '../../components'
+import { TextFieldComponent, Checkbox } from '../../components'
 
 const RemeberMeWrapper = styled.div`
   display: flex;
   flex-direction: row;
   margin-bottom: calc(${th('gridUnit')} * 2);
+
   span,
   a {
-    font-size: 12pt;
     color: ${th('colorText')};
     font-style: normal;
     text-decoration: none;
   }
+
+  > a {
+    flex-grow: 1;
+    text-align: end;
+  }
 `
-// TODO: change ckeckbox to tick
-const RemeberMeCheckbox = styled(CheckBoxComponent)`
+
+const RemeberMeCheckbox = styled(Checkbox)`
   flex-grow: 1;
 `
 
 const NoAccountNote = styled.p`
-  margin-bottom: 0;
   color: ${th('colorText')};
+  margin-bottom: 0;
 `
 
-const RememberMeInput = props => (
-  <RemeberMeCheckbox {...props.field} {...props} label="Remember me" />
+const RememberMeInput = ({ checked, onClick, field }) => (
+  <RemeberMeCheckbox
+    checked={checked}
+    label="Remember me"
+    name={field.name}
+    onClick={onClick}
+  />
 )
 
 const LoginForm = ({
@@ -44,7 +54,7 @@ const LoginForm = ({
   status,
   redirectLink,
 }) => {
-  const [rememberMe, setRememberMe] = useState({ checked: false })
+  const [rememberMe, setRememberMe] = useState(false)
   return redirectLink ? (
     <Redirect to={redirectLink} />
   ) : (
@@ -64,13 +74,12 @@ const LoginForm = ({
         />
         <RemeberMeWrapper>
           <Field
-            checked={rememberMe.checked}
+            checked={rememberMe}
             component={RememberMeInput}
             name="remember"
-            onChange={event => {
-              setRememberMe({ checked: event.target.checked })
+            onClick={() => {
+              setRememberMe(!rememberMe)
             }}
-            // value={rememberMe.checked}
           />
           <Link to="/">Forgot password ?</Link>
         </RemeberMeWrapper>

@@ -5,12 +5,13 @@ import React from 'react'
 import styled, { css } from 'styled-components'
 import { ErrorMessage } from 'formik'
 
-import { TextField, Checkbox, TextArea } from '@pubsweet/ui'
+import { TextField, TextArea } from '@pubsweet/ui'
 import Select from 'react-select'
 import { fadeIn, th } from '@pubsweet/ui-toolkit'
 import { get } from 'lodash'
 
 import Toggle from '../Toggle'
+import { Checkbox } from '../common'
 
 const Error = styled.div.attrs(props => ({ role: 'alert' }))`
   animation: ${fadeIn} 0.2s;
@@ -207,22 +208,21 @@ export const ToggleComponent = ({
 
 export const CheckBoxComponent = ({
   field,
-  form: { setFieldValue },
+  checked,
+  disabled,
+  onClick,
   label,
-  ...props
-}) => (
-  <Checkbox
-    checked={field.value}
-    label={label}
-    name={field.name}
-    onChange={() => {
-      if (!props.disabled) {
-        setFieldValue(field.name, !field.value)
-      }
-    }}
-    {...props}
-  />
-)
+}) => {
+  return (
+    <Checkbox
+      checked={checked}
+      disabled={disabled}
+      label={label}
+      name={field.name}
+      onClick={onClick}
+    />
+  )
+}
 
 export const TextAreaFieldComponent = ({ field, form, ...props }) => (
   <TextArea {...field} {...props} />

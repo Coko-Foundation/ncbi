@@ -2,7 +2,7 @@ import React from 'react'
 import PropTypes from 'prop-types'
 import styled from 'styled-components'
 import { override, th } from '@pubsweet/ui-toolkit'
-import { Checkbox } from '@pubsweet/ui'
+import { Checkbox } from './common'
 
 const Wrapper = styled.div`
   min-width: 200px;
@@ -18,10 +18,12 @@ const Wrapper = styled.div`
   display: ${props => (props.isOpened ? 'block' : 'none')};
   ${override('ui.Button.Icon')};
 `
+
 const HeaderItem = styled.div`
   font-size: ${th('fontSizeBaseSmall')};
   font-weight: 600;
 `
+
 const Item = styled.div`
   font-size: ${th('fontSizeBaseSmall')};
 `
@@ -31,23 +33,28 @@ const Filter = ({ items, isOpened }) => (
   <Wrapper isOpened={isOpened}>
     {items.map(item => {
       const component = []
+
       if (item.elements && item.elements.length > 0) {
         component.push(<HeaderItem>{item.label}</HeaderItem>)
+
         component.push(
-          item.elements.map(element => (
-            <Item>
-              <Checkbox
-                checked={element.isChecked}
-                label={element.label}
-                onChange={event => {
-                  // todo: set Item checked state
-                  // console.log('isChecked', event.target.checked)
-                }}
-              />
-            </Item>
-          )),
+          item.elements.map(element => {
+            let checked = element.isChecked
+            return (
+              <Item>
+                <Checkbox
+                  checked={checked}
+                  label={element.label}
+                  onClick={() => {
+                    checked = !checked
+                  }}
+                />
+              </Item>
+            )
+          }),
         )
       }
+
       return component
     })}
   </Wrapper>

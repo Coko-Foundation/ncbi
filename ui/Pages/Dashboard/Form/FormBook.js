@@ -255,20 +255,32 @@ const Basic = ({
             </InputWrapper>
             <InputWrapper>
               <Field
+                checked={values.settings.eachChapter}
                 component={CheckBoxComponent}
                 disabled={!values.settings.publishPdfDownload}
                 label={s('book.eachChapter')}
                 name="settings.eachChapter"
-                value={!values.settings.eachChapter}
+                onClick={() => {
+                  setFieldValue(
+                    `settings.eachChapter`,
+                    !values.settings.eachChapter,
+                  )
+                }}
               />
             </InputWrapper>
             <InputWrapper>
               <Field
+                checked={values.settings.completeBook}
                 component={CheckBoxComponent}
                 disabled={!values.settings.publishPdfDownload}
                 label={s('book.completeBook')}
                 name="settings.completeBook"
-                value={!values.settings.completeBook}
+                onClick={() => {
+                  setFieldValue(
+                    `settings.completeBook`,
+                    !values.settings.completeBook,
+                  )
+                }}
               />
             </InputWrapper>
 
