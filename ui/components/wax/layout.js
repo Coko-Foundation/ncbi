@@ -25,7 +25,7 @@ const Main = styled.div`
 `
 
 const TopMenu = styled.div`
-  background: ${th('colorGreyLight')};
+  background: ${th('colorTextPlaceholder')};
   margin-right: 1px;
   display: inline-flex;
   height: 32px;

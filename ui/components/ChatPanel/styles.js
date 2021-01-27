@@ -142,7 +142,7 @@ export const Action = styled.div`
   width: 100%;
 
   span {
-    background: ${th('colorGreyLight')};
+    background: ${th('colorTextPlaceholder')};
     color: ${th('colorPrimary')};
     font-weight: 600;
     padding: ${th('gridUnit')};

@@ -126,7 +126,6 @@ const edits = {
   colorApprove: '#578000',
   colorPrimary: '#205493',
   colorSecondary: '#5792D8',
-  colorGreyLight: '#e7e7e7',
   colorDisabled: '#BDBDBD',
   colorBorder: '#aeb0b5',
   colorErrorLight: '#B40422',
