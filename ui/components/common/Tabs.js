@@ -7,7 +7,7 @@ import Tab from './Tab'
 // #region styled-components
 const TabsContainer = styled.div`
   background: ${props =>
-    props.dynamic ? th('colorBackground') : th('colorBackgroundDark')};
+    props.dynamic ? th('colorBackground') : th('colorDisabled')};
   border-bottom: ${props => (props.dynamic ? '1px solid ' : 'none')};
   border-color: ${th('bottomBorderColor')};
   padding: ${grid(1)} ${grid(2)} 0 ${grid(2)};
