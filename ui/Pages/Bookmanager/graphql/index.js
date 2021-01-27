@@ -69,6 +69,7 @@ const bookComponentVersion = `
     section_titles
     url
   }
+
 `
 
 const bookComponent = `
@@ -135,6 +136,10 @@ const bookComponent = `
     bookComponentVersionId
     userId
     decision
+  }
+  owner{
+    id
+    username
   }
 `
 

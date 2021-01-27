@@ -21,6 +21,7 @@ const {
   File,
   Message,
   Review,
+  User,
 } = require('@pubsweet/models')
 
 const {
@@ -544,6 +545,12 @@ module.exports = {
         ctx,
         { eager: '[members.[user, alias]]' },
       )
+    },
+    async owner(bookComponent) {
+      console.log('owner id', bookComponent.ownerId)
+      return await User.query().findOne({
+        id: bookComponent.ownerId,
+      })
     },
     async reviewsFiles(bookComponent, _, ctx) {
       if (bookComponent.componentType === 'part') return []
