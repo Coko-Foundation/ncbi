@@ -176,7 +176,6 @@ const Basic = ({
         component={OrganisationInput}
         defaultOptions
         isClearable
-        label="Select the organisation"
         name="organisation"
         onChange={e => {
           setSelectedAward(null)
