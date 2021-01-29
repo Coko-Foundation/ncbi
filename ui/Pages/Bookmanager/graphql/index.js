@@ -237,6 +237,10 @@ const GET_BOOK_USERS = gql`
           section_titles
           filename
         }
+        owner{
+          id
+          username
+        }      
       }
       parts {
         id

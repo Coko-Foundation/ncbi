@@ -86,6 +86,7 @@ const uploadReplaceSupplementaryFile = async (_, { file, id }, context) => {
       category: 'supplementary',
       fileId: supplementaryFile.id,
       parentId: bookComponentFile.parentId,
+      ownerId: context.user,
       versionName: (
         Number.parseInt(bookComponentFile.versionName, 10) + 1
       ).toString(),
@@ -161,6 +162,7 @@ const uploadSupplementaryFile = async (_, { files, id }, context) => {
           category: 'supplementary',
           fileId: supplementaryFile.id,
           parentId,
+          ownerId: context.user,
           versionName: '1',
         })
 

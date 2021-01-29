@@ -26,6 +26,7 @@ class UpdateXmlFile {
           updated: data.metadata.date_updated,
         },
       })
+
       const date = pubHistory.build()
 
       const contribGroup = new ContribGroup({

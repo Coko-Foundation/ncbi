@@ -65,6 +65,7 @@ class Chapter {
       createdBookComponent.data = await chapter.executeCommand(
         'increaseFileVersion',
       )
+
       createdBookComponent.action = 'increaseFileVersion'
     } else {
       const chapter = new Chapter(data)
