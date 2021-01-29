@@ -549,7 +549,6 @@ module.exports = {
       )
     },
     async owner(bookComponent) {
-      console.log('owner id', bookComponent.ownerId)
       return await User.query().findOne({
         id: bookComponent.ownerId,
       })

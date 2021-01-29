@@ -21,6 +21,10 @@ const bookComponentFile = `
   versionName
   bcfId
   parentId
+  owner {
+    id
+    username
+  }  
 `
 
 const bookComponentVersion = `
@@ -38,16 +42,28 @@ const bookComponentVersion = `
   sourceFile {
     id
     name
+    owner {
+      id
+      username
+    }  
   }
   convertedFile {
     id
     name
+    owner {
+      id
+      username
+    }  
   }
   supportFiles {
     id
     name
     created
     versionName
+    owner {
+      id
+      username
+    }  
   }
   images {
     id
@@ -55,6 +71,10 @@ const bookComponentVersion = `
     created
     versionName
     mimeType
+    owner {
+      id
+      username
+    }  
   }
   metadata {
     author {
@@ -137,7 +157,7 @@ const bookComponent = `
     userId
     decision
   }
-  owner{
+  owner {
     id
     username
   }
@@ -459,6 +479,10 @@ const UPLOAD_CONVERT_FILE = gql`
             date_updated
             section_titles
             filename 
+          }
+          owner {
+            id
+            username
           }
         }
       divisions {

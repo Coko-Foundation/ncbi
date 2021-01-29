@@ -126,6 +126,7 @@ class BookComponentVersion extends BaseModel {
       'files.mimeType',
       'files.name',
       'files.category',
+      'book_component_files.ownerId',
     ]
 
     if (addSource) {

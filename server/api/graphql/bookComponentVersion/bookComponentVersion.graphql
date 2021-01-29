@@ -4,8 +4,8 @@ type BookComponentVersion {
   created: DateTime
   bookComponentId: ID!
   bookId: ID!
-  sourceFile: File
-  convertedFile: File
+  sourceFile: BookComponentFile
+  convertedFile: BookComponentFile
   supportFiles: [BookComponentFile]
   images: [BookComponentFile]
   versionName: String!
@@ -27,6 +27,7 @@ type BookComponentFile {
   versionName: String!
   bcfId: ID
   parentId: ID
+  owner: User
 }
 
 extend type Mutation {
