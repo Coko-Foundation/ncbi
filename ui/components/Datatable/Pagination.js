@@ -8,20 +8,9 @@
 import React, { Component, Fragment } from 'react'
 import styled from 'styled-components'
 
-import { Button as UiButton, Icon } from '@pubsweet/ui'
+import { Icon } from '@pubsweet/ui'
 import { th } from '@pubsweet/ui-toolkit'
-
-const Button = styled(UiButton)`
-  align-items: center;
-  flex-grow: 0;
-  flex-wrap: wrap;
-  font-size: 12pt;
-  height: calc(${th('gridUnit')} * 5);
-  justify-content: center;
-  margin: 0;
-  min-width: calc(${th('gridUnit')} * 5);
-  padding: 0;
-`
+import { Button } from '../common'
 
 const Ul = styled.ul`
   background: ${th('colorBackground')};
@@ -39,8 +28,6 @@ const Ul = styled.ul`
     height: 35px;
     text-align: center;
     text-decoration: none;
-    width: 24px;
-    /* margin-right: -1px; */
   }
 
   button.page-link:hover {
@@ -271,11 +258,11 @@ class Pagination extends Component {
             <li className="page-item" key="pagination-prev">
               {this.state.totalPages > 1 && (
                 <Button
-                  aria-label="Previous"
                   className="page-link navigation"
                   disabled={!this.state.previous}
-                  href="#"
                   onClick={this.handleMoveLeft}
+                  outlined
+                  status="primary"
                 >
                   {this.state.navigationIcons ? (
                     <Icon color={th('colorGrey')}>chevrons-left</Icon>
@@ -289,7 +276,7 @@ class Pagination extends Component {
               if (page === LEFT_PAGE)
                 return (
                   <li className="page-item" key={`pagination-${index}`}>
-                    <Button className="page-link elipsis" href="#">
+                    <Button className="page-link elipsis" outlined>
                       <span aria-hidden="true">&#8230;</span>
                     </Button>
                   </li>
@@ -298,7 +285,7 @@ class Pagination extends Component {
               if (page === RIGHT_PAGE)
                 return (
                   <li className="page-item" key={`pagination-${index}`}>
-                    <Button className="page-link elipsis" href="#">
+                    <Button className="page-link elipsis" outlined>
                       <span aria-hidden="true">&#8230;</span>
                     </Button>
                   </li>
@@ -313,8 +300,9 @@ class Pagination extends Component {
                 >
                   <Button
                     className="page-link"
-                    href="#"
                     onClick={e => this.handleClick(page, e)}
+                    outlined
+                    status="primary"
                   >
                     {this.props.renderPage ? this.props.renderPage(page) : page}
                   </Button>
@@ -324,11 +312,11 @@ class Pagination extends Component {
             <li className="page-item" key="pagination-next">
               {this.state.totalPages > 1 && (
                 <Button
-                  aria-label="Next"
                   className="page-link navigation"
                   disabled={!this.state.next}
-                  href="#"
                   onClick={this.handleMoveRight}
+                  outlined
+                  status="primary"
                 >
                   {this.state.navigationIcons ? (
                     <Icon color={th('colorGrey')}>chevrons-right</Icon>

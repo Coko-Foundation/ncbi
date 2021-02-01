@@ -161,7 +161,7 @@ const Card = React.forwardRef(
                 arrayHelpers.remove(index)
               }}
             >
-              trash
+              trash-2
             </DeleteIcon>
           </RowItemDelete>
         </FlexRow>

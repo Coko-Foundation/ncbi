@@ -9,10 +9,11 @@ import React, { useState } from 'react'
 import { flatten } from 'lodash'
 import styled from 'styled-components'
 import { Field, getIn } from 'formik'
-import { ErrorText, IconButton } from '@pubsweet/ui'
+import { ErrorText } from '@pubsweet/ui'
 import { th } from '@pubsweet/ui-toolkit'
 import { CellMeasurerCache } from 'react-virtualized'
 import RolesInput from './RolesInput'
+import { Button } from '../../../../../components'
 import { TableLocalData } from '../../../../../components/Datatable'
 
 //#region Styles
@@ -115,7 +116,7 @@ const UsersTable = ({
     },
     {
       cellRenderer: () => ({ ...params }) => (
-        <IconButton
+        <Button
           icon="trash-2"
           onClick={() => {
             const teamMembers = data.map(tmb =>
@@ -128,7 +129,8 @@ const UsersTable = ({
             setFieldValue(`teamMembers`, [...flatten(teamMembers)])
           }}
           {...params}
-          color="red"
+          outlined
+          status="danger"
         />
       ),
       dataKey: 'teamId',

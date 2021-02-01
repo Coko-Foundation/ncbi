@@ -12,7 +12,8 @@ import styled from 'styled-components'
 // import { ErrorText } from '@pubsweet/ui'
 // import { th } from '@pubsweet/ui-toolkit'
 import { TableLocalData } from '../../../components/Datatable'
-import { IconButton } from '../../../components'
+import { Button } from '../../../components'
+
 //#region Styles
 const Root = styled.div`
   display: flex;
@@ -35,7 +36,7 @@ const UsersTable = ({
     },
     {
       cellRenderer: () => ({ ...params }) => (
-        <IconButton
+        <Button
           icon="trash-2"
           onClick={() => {
             // const teamMembers =
@@ -49,9 +50,8 @@ const UsersTable = ({
             // setFieldValue(`teamMembers`, [...flatten(teamMembers)])
           }}
           {...params}
-          color="red"
-          danger
           outlined
+          status="danger"
         />
       ),
       dataKey: 'teamId',

@@ -10,7 +10,6 @@ import { useLazyQuery } from '@apollo/client'
 const Root = styled.div``
 
 const StyledSelect = styled(Select)`
-  height: calc(8px * 8);
   margin-right: 10px;
   width: 550px;
 `
@@ -39,7 +38,7 @@ const OrganisationInput = ({
 
   return (
     <Root>
-      <label />
+      {/* <label /> */}
       <StyledSelect
         cacheOptions
         className="select-username"

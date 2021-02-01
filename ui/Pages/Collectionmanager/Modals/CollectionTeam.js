@@ -8,14 +8,14 @@
 import React, { useState, useRef } from 'react'
 // import { useMutation } from '@apollo/client'
 import styled from 'styled-components'
-import { Button, Action as ActionButton } from '@pubsweet/ui'
+import { Action as ActionButton } from '@pubsweet/ui'
 import { th } from '@pubsweet/ui-toolkit'
 import {
   Modal,
   ModalBody,
   ModalFooter,
   ModalHeader,
-  IconButton,
+  Button,
 } from '../../../components'
 import { CollectionTeamForm } from '../index'
 // import query from '../../graphql'
@@ -93,27 +93,25 @@ export default ({ book, values = {} }) => {
                   Save
                 </Button>
                 <Button
-                  color={th('colorPrimary')}
                   data-test-id="cancel-book-metadata"
                   onClick={() => setIsOpen(false)}
-                  outline
-                  size="small"
+                  outlined
+                  status="primary"
                 >
                   Cancel
                 </Button>
               </div>
 
-              <IconButton
-                color={th('colorPrimary')}
+              <Button
                 data-test-id="cancel-book-metadata"
                 icon="trash-2"
                 iconPosition="end"
                 onClick={() => setIsOpen(false)}
                 outlined
-                size="small"
+                status="danger"
               >
                 Remove from team
-              </IconButton>
+              </Button>
             </FlexSpace>
           </ModalFooter>
         </Modal>

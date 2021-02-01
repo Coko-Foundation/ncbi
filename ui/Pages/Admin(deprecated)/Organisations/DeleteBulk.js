@@ -9,7 +9,7 @@ import {
   Notification,
   DeleteConfirmation,
   SelectInformation,
-  IconButton,
+  Button,
 } from '../../../components'
 
 export default ({ selectedRows, setSelectedRows }) => {
@@ -20,14 +20,14 @@ export default ({ selectedRows, setSelectedRows }) => {
 
   return (
     <div>
-      <IconButton
-        danger
+      <Button
         data-test-id="bulk-delete-organisations"
         icon="trash-2"
         onClick={e => {
           setIsOpen(true)
         }}
         outlined
+        status="danger"
       />
 
       {selectedRows.length ? (

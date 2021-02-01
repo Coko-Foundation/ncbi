@@ -13,13 +13,8 @@ import ModalBodyUi from '../Modal/ModalBody'
 import Spinner from '../Spinner'
 import NextPageButton from '../NextPageButton'
 
-import {
-  Root,
-  IconButton,
-  ContainerRight,
-  FeedBackItemsContainer,
-} from './styles'
-
+import { Root, ContainerRight, FeedBackItemsContainer } from './styles'
+import { Button } from '../common'
 import ChatItem from './ChatItem'
 import ChatInput from './ChatInput'
 
@@ -162,22 +157,19 @@ export default ({
 
   return (
     <Root>
-      <IconButton
-        background="transparent"
-        color="#0B65CB"
-        dataTestId="show-feedback"
+      <Button
+        data-test-id="show-feedback"
         disabled={disabled}
         icon={modalIsOpen ? 'chevron-down' : 'chevron-up'}
         iconPosition="end"
         onClick={e => {
           setIsOpen(!modalIsOpen)
         }}
-        outline
-        primary
-        size="small"
+        outlined
+        status="primary"
       >
         {modalIsOpen ? `Hide ${title}` : `Show ${title}`}
-      </IconButton>
+      </Button>
 
       <StyledModal
         fullSize
@@ -225,21 +217,18 @@ export default ({
             </FeedBackItemsContainer>
           )}
           <ContainerRight>
-            <IconButton
-              background="transparent"
-              color="#0B65CB"
-              dataTestId="show-feedback"
+            <Button
+              data-test-id="show-feedback"
               icon={modalIsOpen ? 'chevron-down' : 'chevron-up'}
               iconPosition="end"
               onClick={e => {
                 setIsOpen(!modalIsOpen)
               }}
-              outline
-              primary
-              size="small"
+              outlined
+              status="primary"
             >
               {modalIsOpen ? `Hide ${title}` : `Show ${title}`}
-            </IconButton>
+            </Button>
           </ContainerRight>
         </ModalBody>
       </StyledModal>

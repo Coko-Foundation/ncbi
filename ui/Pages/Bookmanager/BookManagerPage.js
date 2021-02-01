@@ -4,8 +4,6 @@ import React, { useEffect, useState } from 'react'
 import styled from 'styled-components'
 import { useQuery, useMutation, useApolloClient } from '@apollo/client'
 import { getOperationName } from '@apollo/client/utilities'
-import { Button } from '@pubsweet/ui'
-import { th } from '@pubsweet/ui-toolkit'
 import { cloneDeep } from 'lodash'
 import DivisionContainer from './Book/DivisionContainer'
 import query from './graphql'
@@ -14,7 +12,7 @@ import {
   DragAndDrop,
   NavBar,
   Document,
-  IconButton,
+  Button,
   Line,
   SvgIcon,
   Notification,
@@ -393,7 +391,7 @@ const BookManagerPage = ({
               section.label === 'body' &&
               data?.getBook?.settings.group_chapters_in_parts ? (
                 <ButtonGroup>
-                  <IconButton
+                  <Button
                     data-test-id="addBookPart"
                     icon="plus"
                     onClick={e => {
@@ -401,20 +399,18 @@ const BookManagerPage = ({
                       setPartIsOpen(true)
                       setModalValues({})
                     }}
-                    primary
-                    size="small"
+                    status="primary"
                   >
                     Add Part
-                  </IconButton>
+                  </Button>
 
                   <Button
-                    color={th('colorPrimaryDarker')}
                     onClick={e => {
                       e.stopPropagation()
                       setcollapseAll(!collapseAll)
                     }}
-                    outline
-                    size="small"
+                    outlined
+                    status="primary"
                   >
                     {collapseAll ? 'Expand all' : 'Collapse all'}
                   </Button>
@@ -609,9 +605,7 @@ const BookManagerPage = ({
               disabled={!Publish}
               key="1-update-book-component-status"
             />
-
-            <IconButton
-              background={th('colorPrimary')}
+            <Button
               data-test-id="update-book-component-status"
               disabled={!readyToPublish}
               icon="check"
@@ -623,12 +617,10 @@ const BookManagerPage = ({
                   setReadyToPublish()
                 }
               }}
-              primary
-              size="small"
+              status="primary"
             >
               Ready to publish
-            </IconButton>
-
+            </Button>
             {data?.getBook?.settings.group_chapters_in_parts ? (
               <MoveBookComponents
                 book={data?.getBook}

@@ -2,8 +2,6 @@
 import React, { useState, useRef } from 'react'
 import { useMutation } from '@apollo/client'
 import { getOperationName } from '@apollo/client/utilities'
-import { Button } from '@pubsweet/ui'
-import { th } from '@pubsweet/ui-toolkit'
 import { confirmAlert } from 'react-confirm-alert' // Import
 import 'react-confirm-alert/src/react-confirm-alert.css' // Import css
 
@@ -13,6 +11,7 @@ import {
   ModalFooter,
   ModalHeader,
   Notification,
+  Button,
 } from '../../../components'
 import { FormBook } from '../Form'
 
@@ -27,11 +26,10 @@ export default ({ organization }) => {
     <>
       {organization.settings?.bookCompProcessing?.word && (
         <Button
-          color={th('colorPrimary')}
           data-test-id="newBook"
           onClick={() => setIsOpen(true)}
-          outline
-          size="small"
+          outlined
+          status="primary"
         >
           New Book
         </Button>
@@ -83,17 +81,16 @@ export default ({ organization }) => {
                 })
               }
             }}
-            primary
+            status="primary"
           >
             Save
           </Button>
 
           <Button
-            color={th('colorPrimary')}
             data-test-id="cancel-new-book"
             onClick={() => setIsOpen(false)}
-            outline
-            size="small"
+            outlined
+            status="primary"
           >
             Cancel
           </Button>

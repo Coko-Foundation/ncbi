@@ -5,9 +5,14 @@
 /* eslint-disable react/prop-types */
 import React, { useImperativeHandle } from 'react'
 import { withFormik, Form, Field, ErrorMessage } from 'formik'
-import { ErrorText, Button } from '@pubsweet/ui'
+import { ErrorText } from '@pubsweet/ui'
 import { isEmpty } from 'lodash'
-import { SelectComponent, ColumnWraper, Column } from '../../../components'
+import {
+  SelectComponent,
+  ColumnWraper,
+  Column,
+  Button,
+} from '../../../components'
 import { CollectionUsersTable } from './index'
 // import query from '../../../graphql'
 // import RolesInput from './RolesInput'
@@ -31,9 +36,11 @@ const Basic = ({
     triggerSave: async () => {
       submitForm()
       const isValid = await validateForm()
+
       if (isEmpty(isValid)) {
         return values
       }
+
       return false
     },
     unassign: async selected => {
@@ -61,6 +68,7 @@ const Basic = ({
                       }),
                     )
                   }
+
                   return []
                 }}
                 onChange={selected => {
@@ -92,6 +100,7 @@ const Basic = ({
                       team.userId === values.added.userId &&
                       values.added.teamId.includes(team.teamId),
                   )
+
                   if (values.added.userId && values.added.teamId && !found) {
                     values.added.teamId.forEach((input, index) => {
                       setFieldValue(
@@ -111,8 +120,7 @@ const Basic = ({
                     })
                   }
                 }}
-                primary
-                size="small"
+                status="primary"
               >
                 Add Member
               </Button>

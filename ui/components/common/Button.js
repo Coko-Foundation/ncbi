@@ -1,0 +1,202 @@
+import React from 'react'
+import PropTypes from 'prop-types'
+import styled from 'styled-components'
+import { Button as UIButton, Icon as UIIcon } from '@pubsweet/ui'
+import { th, grid } from '@pubsweet/ui-toolkit'
+
+const StyledButton = styled(UIButton)`
+  background: ${props => {
+    const { status, outlined } = props
+    if (outlined) return 'transparent'
+    if (status === 'secondary') return th('colorSecondary')
+    if (status === 'danger') return th('colorError')
+    return th('colorPrimary')
+  }};
+  border: ${th('borderWidth')} ${th('borderStyle')};
+  border-color: ${props => {
+    const { status } = props
+    if (status === 'secondary') return th('colorSecondary')
+    if (status === 'danger') return th('colorError')
+    return th('colorPrimary')
+  }};
+  border-radius: ${th('borderRadius')};
+  color: ${props => {
+    const { outlined, status } = props
+
+    if (outlined) {
+      if (status === 'danger') return th('colorError')
+      return th('colorPrimary')
+    }
+
+    return th('colorTextReverse')
+  }};
+  cursor: pointer;
+  min-width: auto;
+  padding: ${grid(0.25)} ${grid(1.5)};
+  text-decoration: none;
+  text-transform: none;
+
+  &:hover,
+  &:active,
+  &:focus {
+    background: ${props => {
+      const { status, outlined } = props
+      if (outlined) return 'transparent'
+      if (status === 'secondary') return th('colorSecondary')
+      if (status === 'danger') return th('colorError')
+      return th('colorPrimary')
+    }};
+    border-color: ${props => {
+      const { status } = props
+      if (status === 'secondary') return th('colorSecondary')
+      if (status === 'danger') return th('colorError')
+      return th('colorPrimary')
+    }};
+    border-radius: 2px;
+    border-style: ${th('borderStyle')};
+    border-width: ${th('borderWidth')};
+    color: ${props => {
+      const { outlined, status } = props
+
+      if (outlined) {
+        if (status === 'danger') return th('colorError')
+        return th('colorPrimary')
+      }
+
+      return th('colorTextReverse')
+    }};
+    opacity: ${props => !props.disabled && 0.9};
+  }
+
+  &[disabled] {
+    background: ${props => {
+      const { outlined } = props
+
+      if (outlined) {
+        return 'transparent'
+      }
+
+      return th('colorDisabled')
+    }};
+    border-color: ${th('colorDisabled')};
+    color: ${props => {
+      const { outlined } = props
+
+      if (outlined) {
+        return th('colorDisabled')
+      }
+
+      return th('colorTextReverse')
+    }};
+
+    &:focus,
+    &:hover,
+    &:active {
+      background: ${props => {
+        const { outlined } = props
+        if (outlined) return 'transparent'
+        return th('colorDisabled')
+      }};
+      cursor: not-allowed;
+    }
+  }
+`
+
+const Icon = styled(UIIcon)`
+  display: inline-block;
+  height: 24px;
+  margin: ${props => {
+    const { iconPosition } = props
+    if (iconPosition === 'start') return '0 4px 0 0'
+    if (iconPosition === 'end') return '0 0 0 4px'
+    return '0 auto'
+  }};
+  padding: 0;
+  vertical-align: text-bottom;
+
+  svg {
+    display: inline-block;
+    vertical-align: text-bottom;
+  }
+`
+
+const Button = ({ children, icon, ...props }) => {
+  const {
+    iconPosition,
+    status,
+    outlined,
+    'data-test-id': dataTestId,
+    disabled,
+    onClick,
+    className,
+  } = {
+    ...props,
+  }
+
+  let buttonIconColor = ''
+
+  // Button Icon Color
+  if (outlined) {
+    if (disabled) {
+      buttonIconColor = th('colorDisabled')
+    } else if (status === 'danger') {
+      buttonIconColor = th('colorError')
+    } else {
+      buttonIconColor = th('colorPrimary')
+    }
+  } else {
+    buttonIconColor = '#ffffff'
+  }
+
+  return (
+    <StyledButton
+      className={className}
+      data-test-id={dataTestId}
+      disabled={disabled}
+      onClick={onClick}
+      outlined={outlined}
+      status={status}
+    >
+      {icon && iconPosition === 'start' && (
+        <Icon
+          color={buttonIconColor}
+          iconPosition={children != null && iconPosition}
+        >
+          {icon}
+        </Icon>
+      )}
+      {children}
+      {icon && iconPosition === 'end' && (
+        <Icon
+          color={buttonIconColor}
+          iconPosition={children != null && iconPosition}
+        >
+          {icon}
+        </Icon>
+      )}
+    </StyledButton>
+  )
+}
+
+Button.propTypes = {
+  /** Defines button type */
+  status: PropTypes.oneOf(['primary', 'secondary', 'danger']),
+  /** Makes button disabled */
+  disabled: PropTypes.bool,
+  /** Icon name (An icon name, from the Feather icon set.) */
+  icon: PropTypes.string,
+  /** Icon Position (Defines the position of the icon (if is is at the start of the button , or at the end)) */
+  iconPosition: PropTypes.oneOf(['start', 'end']),
+  /** Makes button a outlined */
+  outlined: PropTypes.bool,
+}
+
+Button.defaultProps = {
+  status: 'secondary',
+  disabled: false,
+  icon: null,
+  iconPosition: 'start',
+  outlined: false,
+}
+
+export default Button

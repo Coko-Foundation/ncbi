@@ -7,10 +7,9 @@
 import React, { useState, useEffect } from 'react'
 import { useMutation } from '@apollo/client'
 import { getOperationName } from '@apollo/client/utilities'
-import { Button, SelectDropdown, IconButton } from '@pubsweet/ui'
+import { SelectDropdown } from '@pubsweet/ui'
 import styled from 'styled-components'
-// import { th } from '@pubsweet/ui-toolkit'
-import { Modal, ModalFooter } from '../../../../components'
+import { Button, Modal, ModalFooter } from '../../../../components'
 import query from '../../graphql'
 
 const ModalBody = styled.div`
@@ -19,11 +18,6 @@ const ModalBody = styled.div`
   justify-content: center;
   min-height: 150px !important;
   padding: 10px;
-`
-
-const DeleteButton = styled(IconButton)`
-  justify-content: center;
-  min-width: 50px;
 `
 
 const ConfirmDeleteSupplementaryFile = ({
@@ -60,15 +54,14 @@ const ConfirmDeleteSupplementaryFile = ({
 
   return (
     <>
-      <DeleteButton
-        color="red"
-        dataTestId="book-comp-delete"
+      <Button
+        data-test-id="book-comp-delete"
         disabled={disabled}
         icon="trash-2"
         onClick={e => {
           setIsOpen(true)
         }}
-        size={3}
+        status="danger"
       />
       <Modal isOpen={modalIsOpen}>
         <ModalBody>
@@ -132,8 +125,7 @@ const ConfirmDeleteSupplementaryFile = ({
 
               setIsOpen(false)
             }}
-            primary
-            size="small"
+            status="primary"
           >
             Delete
           </Button>
@@ -141,7 +133,8 @@ const ConfirmDeleteSupplementaryFile = ({
           <Button
             data-test-id="cancel"
             onClick={() => setIsOpen(false)}
-            primary
+            outlined
+            status="primary"
           >
             cancel
           </Button>

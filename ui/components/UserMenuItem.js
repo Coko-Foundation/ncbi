@@ -2,9 +2,9 @@
 import React, { useState } from 'react'
 import PropTypes from 'prop-types'
 import styled from 'styled-components'
-import { Button as UIButton } from '@pubsweet/ui'
 import { override, th } from '@pubsweet/ui-toolkit'
 import UserIconPath from '../../public/profile-placeholder.png'
+import { Button as UIButton } from './common'
 
 const UserIcon = styled.img`
   height: 28px;
@@ -23,7 +23,9 @@ const StyledDropdown = styled.div`
   /* stylelint-disable-next-line order/properties-alphabetical-order */
   ${override('ui.Dropdown.Wrapper')}
 `
+
 const DropdownTitle = styled(UIButton)`
+  border: none;
   cursor: pointer;
   display: inline-block;
   white-space: nowrap;
@@ -32,7 +34,11 @@ const DropdownTitle = styled(UIButton)`
   text-decoration: none;
   padding: ${props => (props.size === 'small' ? '2px' : '8px')};
   color: #205493;
-  &:hover {
+
+  &:hover,
+  &:focus,
+  &:active {
+    border: none;
     color: #205493;
   }
   text-transform: capitalize;
@@ -106,6 +112,7 @@ const UserMenuItem = ({
         disabled={disabled}
         onBlur={() => setMenuIsOpen(false)}
         onClick={() => setMenuIsOpen(!menuIsOpen)}
+        outlined
         primary={primary}
         size={size}
         variant={variant}

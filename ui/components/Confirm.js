@@ -2,7 +2,7 @@
 import React from 'react'
 import styled from 'styled-components'
 import PropTypes from 'prop-types'
-import { Button } from '@pubsweet/ui'
+import { Button } from './common'
 
 import { Modal, ModalBody, ModalHeader, ModalFooter } from '../index'
 
@@ -35,14 +35,15 @@ const Confirm = ({
       <Button
         data-test-id="confirmation-confirm"
         onClick={confirmAction}
-        primary
+        status="primary"
       >
         {confirmText}
       </Button>
       <ButtonRight
         data-test-id="confirmation-cancel"
         onClick={hideModal}
-        secondary
+        outlined
+        status="primary"
       >
         {cancelText}
       </ButtonRight>

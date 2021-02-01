@@ -17,14 +17,18 @@ import {
   ErrorText,
   TextField as uiTextField,
   TextArea as uiTextArea,
-  Button,
 } from '@pubsweet/ui'
 import { useMutation } from '@apollo/client'
 import moment from 'moment'
 import { th } from '@pubsweet/ui-toolkit'
 import styled from 'styled-components'
 import query from '../graphql'
-import { ActionBar, Notification, DateFields } from '../../../components'
+import {
+  ActionBar,
+  Notification,
+  DateFields,
+  Button,
+} from '../../../components'
 import AuthorsContainer from '../Book/Form'
 import ConstantsContext from '../../../../app/constantsContext'
 
@@ -324,9 +328,8 @@ const BookComponentMetadata = ({ values, dateformat }) => {
                   <Button
                     data-test-id="save-book-component-metadata"
                     key={uniqueId()}
-                    primary
-                    size="small"
-                    type="submit"
+                    onClick={handleSubmit}
+                    status="primary"
                   >
                     Save
                   </Button>

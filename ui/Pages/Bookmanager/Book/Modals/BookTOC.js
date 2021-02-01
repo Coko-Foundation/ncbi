@@ -14,7 +14,7 @@ import TreeMenu, { ItemComponent } from 'react-simple-tree-menu'
 import 'react-simple-tree-menu/dist/main.css'
 import styled from 'styled-components'
 import { cloneDeep } from 'lodash'
-import { Button, H3 } from '@pubsweet/ui'
+import { H3 } from '@pubsweet/ui'
 import { th, darken } from '@pubsweet/ui-toolkit'
 import moment from 'moment'
 
@@ -23,6 +23,7 @@ import {
   ModalBody,
   ModalFooter,
   ModalHeader,
+  Button,
 } from '../../../../components'
 
 const BookTitle = styled(H3)`
@@ -189,13 +190,12 @@ export default ({ book }) => {
   return (
     <Root>
       <Button
-        color={th('colorPrimaryDarker')}
         data-test-id="book-toc"
         onClick={e => {
           setIsOpen(true)
         }}
-        outline
-        size="small"
+        outlined
+        status="primary"
       >
         Preview TOC
       </Button>

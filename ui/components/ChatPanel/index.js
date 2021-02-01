@@ -2,7 +2,6 @@
 
 export {
   Root,
-  IconButton,
   PapperIcon,
   StyledModal,
   FeedBack,

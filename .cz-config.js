@@ -8,6 +8,7 @@ commitizen.scopes = [
   'client',
   'server',
   'config',
+  'ui',
   '*',
 ]
 

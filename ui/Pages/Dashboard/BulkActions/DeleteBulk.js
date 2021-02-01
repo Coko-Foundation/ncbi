@@ -10,7 +10,7 @@ import query from '../graphql'
 import {
   DeleteConfirmation,
   SelectInformation,
-  IconButton,
+  Button,
   Notification,
 } from '../../../components'
 
@@ -35,17 +35,16 @@ export default ({ selectedRows, setSelectedRows }) => {
   }
 
   return (
-    <div>
-      <IconButton
-        danger
+    <>
+      <Button
         data-test-id="delete-bulk"
-        icon="trash"
-        onClick={e => {
+        icon="trash-2"
+        onClick={() => {
           setIsOpen(true)
         }}
         outlined
+        status="danger"
       />
-
       {selectedRows.length ? (
         <DeleteConfirmation
           confirmAction={async () => {
@@ -78,6 +77,6 @@ export default ({ selectedRows, setSelectedRows }) => {
       ) : (
         <SelectInformation modalIsOpen={modalIsOpen} setIsOpen={setIsOpen} />
       )}
-    </div>
+    </>
   )
 }

@@ -2,11 +2,11 @@
 /* stylelint-disable declaration-no-important */
 
 import styled from 'styled-components'
-import { IconButton as uiIconButton, Icon } from '@pubsweet/ui'
+import { Icon } from '@pubsweet/ui'
 // import Modal from 'react-modal'
 import { th } from '@pubsweet/ui-toolkit'
 
-import Button from '../Button'
+import { Button } from '../common'
 import Modal from '../Modal/Modal'
 import uiModalBody from '../Modal/ModalBody'
 
@@ -247,20 +247,6 @@ export const Line = styled.div`
   height: 0px;
   border: 1px solid ${th('colorPrimaryDarker')};
   margin-bottom: ${th('gridUnit')};
-`
-
-export const IconButton = styled(uiIconButton)`
-  padding: 0 8px;
-  border-radius: ${th('borderRadius')};
-
-  span {
-    padding: 0 2px;
-  }
-
-  svg {
-    max-width: 20px;
-    min-width: 15px;
-  }
 `
 
 export const InputWrapper = styled.div`

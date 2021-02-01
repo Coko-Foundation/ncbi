@@ -3,8 +3,9 @@
 import React, { useState } from 'react'
 import PropTypes from 'prop-types'
 import styled from 'styled-components'
-import { Button as UIButton, Icon as UIIcon } from '@pubsweet/ui'
+import { Icon as UIIcon } from '@pubsweet/ui'
 import { override, th } from '@pubsweet/ui-toolkit'
+import { Button as UIButton } from './common'
 
 const Icon = styled(UIIcon)`
   font-family: ${th('fontInterface')};
@@ -27,6 +28,7 @@ const StyledDropdown = styled.div`
   /* stylelint-disable-next-line order/properties-alphabetical-order */
   ${override('ui.Dropdown.Wrapper')}
 `
+
 const DropdownTitle = styled(UIButton)`
   background: ${th('colorPrimary')};
   border: ${th('borderWidth')} ${th('borderStyle')} ${th('buttonBorderColor')};

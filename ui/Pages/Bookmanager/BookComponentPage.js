@@ -7,9 +7,9 @@ import React, { useEffect } from 'react'
 import styled from 'styled-components'
 import moment from 'moment'
 import { useQuery, useMutation } from '@apollo/client'
-import { Icon, Link, Button } from '@pubsweet/ui'
+import { Icon, Link } from '@pubsweet/ui'
 import { th } from '@pubsweet/ui-toolkit'
-import { DragAndDrop, Pagination, Status } from '../../components'
+import { DragAndDrop, Pagination, Status, Button } from '../../components'
 import query from './graphql'
 import useMenu from '../../common/useMenu'
 import { BookMetadata, BookSettings, BookTeams } from './Book/Modals'
@@ -352,15 +352,14 @@ const BookComponentPage = props => {
               />
               <Separator />
               <Button
-                color={th('colorPrimary')}
                 disabled={
                   activeBookComponentVersion !== bookComponentVersions ||
                   (bookComponent &&
                     bookComponent.getBookComponent.status !== 'published')
                 }
                 onClick={createNewBookcomponentVersion}
-                outline
-                size="small"
+                outlined
+                status="primary"
               >
                 New Version
               </Button>

@@ -3,7 +3,7 @@
 export { default as Accordion } from './Accordion'
 
 export { default as ButtonGroup } from './ButtonGroup'
-
+export { default as Button } from './Button'
 export { default as SvgIcon } from './SvgIcon'
 
 export { default as ActionBar } from './ActionBar'

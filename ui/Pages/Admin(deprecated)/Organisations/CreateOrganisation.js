@@ -4,14 +4,13 @@
 import React, { useContext, useState, useRef } from 'react'
 import { useMutation } from '@apollo/client'
 import { getOperationName } from '@apollo/client/utilities'
-import { Button } from '@pubsweet/ui'
-import { th } from '@pubsweet/ui-toolkit'
 import {
   Modal,
   ModalBody,
   ModalFooter,
   ModalHeader,
   Notification,
+  Button,
 } from '../../../components'
 import { FormOrganisation } from './Form'
 import ConstantsContext from '../../../../app/constantsContext'
@@ -27,13 +26,12 @@ export default ({ refetchData }) => {
   return (
     <>
       <Button
-        color={th('colorPrimary')}
         data-test-id="create-organisation"
         onClick={e => {
           setIsOpen(true)
         }}
-        outline
-        size="small"
+        outlined
+        status="primary"
       >
         {s('pages.button.newOrg')}
       </Button>
@@ -64,7 +62,7 @@ export default ({ refetchData }) => {
                 Notification(notification)
               }
             }}
-            primary
+            status="primary"
           >
             {s('form.save')}
           </Button>
@@ -72,6 +70,8 @@ export default ({ refetchData }) => {
           <Button
             data-test-id="cancel-new-organisation"
             onClick={() => setIsOpen(false)}
+            outlined
+            status="primary"
           >
             {s('form.cancel')}
           </Button>

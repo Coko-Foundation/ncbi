@@ -2,10 +2,10 @@
 /* eslint-disable react/prop-types */
 import React from 'react'
 
-import { IconButton } from '../../../components'
+import { Button } from '../../../components'
 
 export default ({ selectedRows, setSelectedRows }) => (
-  <div data-test-id="archive-bulk">
-    <IconButton icon="archive"> Archive</IconButton>
-  </div>
+  <Button data-test-id="archive-bulk" icon="archive" outlined status="primary">
+    Archive
+  </Button>
 )

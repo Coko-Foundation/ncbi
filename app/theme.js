@@ -81,56 +81,6 @@ const TextField = css`
   ${cokoTheme.cssOverrides.ui.TextField}
 `
 
-const Button = css`
-  border-radius: ${th('borderRadius')};
-  cursor: pointer;
-  height: ${props => (props.submit ? '40px' : 'auto')};
-  line-height: calc(${th('gridUnit')} * 3);
-  margin: 0 calc(${th('gridUnit')} / 3);
-  padding: 0;
-  padding-left: ${th('gridUnit')}!important;
-  padding-right: ${th('gridUnit')}!important;
-  text-transform: none !important;
-  width: ${props => (props.fullWidth ? '100%' : 'auto')};
-
-  span {
-    text-transform: none !important;
-  }
-
-  &:hover {
-    color: ${props => props.color};
-  }
-
-  &:focus {
-    color: ${props => props.color};
-  }
-
-  /* stylelint-disable-next-line order/properties-alphabetical-order */
-  ${cokoTheme.cssOverrides.ui.Button}
-`
-
-// this cant get the styles from here
-const IconButton = css`
-  padding-right: ${th('gridUnit')};
-
-  span {
-    max-width: 20px !important;
-    text-transform: none;
-  }
-
-  button {
-    text-transform: none;
-  }
-
-  svg {
-    max-width: 20px !important;
-    min-width: 15px;
-  }
-
-  /* stylelint-disable-next-line order/properties-alphabetical-order */
-  ${cokoTheme.cssOverrides.ui.IconButton}
-`
-
 const Action = css`
   border: ${th('borderWidth')} ${th('borderStyle')} ${th('colorBackground')};
   border-radius: ${th('borderRadius')};
@@ -176,10 +126,9 @@ const edits = {
   colorApprove: '#578000',
   colorPrimary: '#205493',
   colorSecondary: '#5792D8',
-  colorGreyDark: '#BDBDBD',
+  colorDisabled: '#BDBDBD',
   borderColor: '#aeb0b5',
   colorErrorLight: '#B40422',
-  colorDisabled: '#BDBDBD',
 
   // colors for statuses
   colorRevise: '#FDB81E',
@@ -201,9 +150,7 @@ const edits = {
   cssOverrides: {
     ui: {
       Accordion,
-      IconButton,
       Action,
-      Button,
       Tabs,
       Tab,
       TabContainer,

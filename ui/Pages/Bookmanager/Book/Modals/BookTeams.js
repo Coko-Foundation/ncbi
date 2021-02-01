@@ -5,7 +5,7 @@ import { groupBy, map } from 'lodash'
 import { useMutation } from '@apollo/client'
 import { getOperationName } from '@apollo/client/utilities'
 import styled from 'styled-components'
-import { Button, IconButton, Action as ActionButton } from '@pubsweet/ui'
+import { Action as ActionButton } from '@pubsweet/ui'
 import { th, darken } from '@pubsweet/ui-toolkit'
 import {
   Modal,
@@ -13,6 +13,7 @@ import {
   ModalFooter,
   ModalHeader,
   TableWithToolbar,
+  Button,
 } from '../../../../components'
 import { FormBookTeam } from '../Form'
 
@@ -129,29 +130,29 @@ export default ({ book }) => {
                       window.location.reload(false)
                     }
                   }}
-                  primary
+                  status="primary"
                 >
                   Save
                 </Button>
 
                 <Button
-                  color={th('colorPrimary')}
                   data-test-id="cancel-book-metadata"
                   onClick={() => setIsOpen(false)}
-                  outline
-                  size="small"
+                  outlined
+                  status="primary"
                 >
                   Cancel
                 </Button>
-                <IconButton
+                <Button
                   icon="trash-2"
                   onClick={async () => {
                     modalRef.current.unassign(tableProps.selectedRows)
                   }}
-                  primary
+                  status="primary"
+                  outlined
                 >
                   Remove from team
-                </IconButton>
+                </Button>
               </ModalFooter>
             </>
           )}

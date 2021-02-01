@@ -11,12 +11,13 @@ import LoadingOverlay from 'react-loading-overlay'
 
 import { useMutation } from '@apollo/client'
 import { groupBy, cloneDeep, map } from 'lodash'
-import { Button, TextField as uiTextField } from '@pubsweet/ui'
-import { th } from '@pubsweet/ui-toolkit'
+import { TextField as uiTextField, Link } from '@pubsweet/ui'
+import { grid } from '@pubsweet/ui-toolkit'
 import moment from 'moment'
 
 import styled from 'styled-components'
 import { TableLocalData } from '../../../../components/Datatable'
+import { Button } from '../../../../components'
 import useUploadFile from '../../../../common/useUploadFile'
 import query from '../../graphql'
 import { ConfirmDeleteSupplementaryFile } from '.'
@@ -36,15 +37,15 @@ const StyledTableLocalData = styled(TableLocalData)`
     color: #eee;
   }
 `
+
 const Actions = styled.div`
   display: flex;
   justify-content: flex-end;
   width: 100%;
 `
 
-const StyledButton = styled(Button)`
-  line-height: calc(${th('gridUnit')} * 2);
-  min-width: 0;
+const StyledLink = styled(Link)`
+  line-height: ${grid(2)};
   text-align: left;
   text-transform: none;
   white-space: break-spaces;
@@ -57,20 +58,9 @@ const TextField = styled(uiTextField)`
 `
 
 const RightButton = styled(Button)`
-  background: white;
-  border: ${th('borderWidth')} ${th('borderStyle')} ${th('colorPrimary')};
-  border-radius: ${th('borderRadius')};
-  color: ${th('colorPrimary')};
   margin-left: auto;
-
-  &:hover {
-    background: transparent;
-  }
-
-  &:focus {
-    background: transparent;
-  }
 `
+
 const RenameButton = styled(RightButton)`
   margin-right: 30px;
 `
@@ -82,9 +72,12 @@ const ColumnRenameTitle = ({
 }) => {
   const [rename, openRename] = useState(false)
   const [newName, setNewName] = useState(name)
+  const link = `${config['pubsweet-client'].baseUrl}/downloadFileVersion?id=${id}&category=supplementary`
+
   useEffect(() => {
     setNewName(name)
   }, [name])
+
   return (
     <>
       {rename ? (
@@ -95,33 +88,28 @@ const ColumnRenameTitle = ({
             }}
             value={newName}
           />
+
           <RightButton
             onClick={e => {
               openRename(false)
               renameFn(newName)
             }}
-            primary
-            size="small"
+            outlined
+            status="primary"
           >
             Save
           </RightButton>
         </>
       ) : (
         <>
-          <StyledButton
-            onClick={() => {
-              const link = `${config['pubsweet-client'].baseUrl}/downloadFileVersion?id=${id}&category=supplementary`
-              window.location.href = link
-            }}
-            title={newName}
-          >
+          <StyledLink title={newName} to={link}>
             {newName}
-          </StyledButton>
+          </StyledLink>
           <RenameButton
             disabled={!!bookComponent.publishedDate}
             onClick={e => openRename(true)}
-            primary
-            size="small"
+            outlined
+            status="primary"
           >
             Rename
           </RenameButton>
@@ -142,12 +130,14 @@ const ReplaceUploadFile = ({
 }) => {
   const { getInputProps, getRootProps } = useUploadFile()
   const { parentId } = rowData
+
   const maxfileVersion =
     Math.max(
       ...bookComponent.supplementaryFiles.map(o =>
         parentId === o.parentId ? Number(o.versionName) : 0,
       ),
     ) || 1
+
   return (
     <Actions>
       <span
@@ -164,6 +154,7 @@ const ReplaceUploadFile = ({
           })}
           onChange={e => {
             setSupplementaryFiles({ ...supplementary, loading: true })
+
             uploadReplaceSupplementary({
               update: (store, { data: { uploadReplaceSupplementaryFile } }) => {
                 const data = cloneDeep(
@@ -174,6 +165,7 @@ const ReplaceUploadFile = ({
                     },
                   }),
                 )
+
                 data.getBookComponent.supplementaryFiles.push(
                   uploadReplaceSupplementaryFile,
                 )
@@ -185,6 +177,7 @@ const ReplaceUploadFile = ({
                     id: bookComponent.bookComponentVersionId,
                   },
                 })
+
                 setSupplementaryFiles({
                   files: [...data.getBookComponent.supplementaryFiles],
                   loading: false,
@@ -203,8 +196,7 @@ const ReplaceUploadFile = ({
         {Number(rowData.versionName) === maxfileVersion && (
           <RightButton
             disabled={!!bookComponent.publishedDate}
-            primary
-            size="small"
+            status="primary"
           >
             Replace
           </RightButton>
@@ -226,11 +218,13 @@ const ReplaceUploadFile = ({
 
 const SupplementaryFiles = ({ files = [], bookComponent }) => {
   const { getInputProps, getRootProps } = useUploadFile()
+
   const [supplementary, setSupplementaryFiles] = useState({
     files: [],
     more: false,
     uploading: false,
   })
+
   const [uploadSupplementaryFiles] = useMutation(
     query.UPLOAD_SUPPLEMENTARY_FILE,
   )
@@ -246,10 +240,12 @@ const SupplementaryFiles = ({ files = [], bookComponent }) => {
       setSupplementaryFiles({ files, more: supplementary.more || false })
     }
   }, [files])
+
   const hasMultipleVersions = (rowData, files) => {
     const count = files.filter(i => i.parentId === rowData.parentId).length
     return count > 1
   }
+
   const columns = [
     {
       cellRenderer: () => ({ cellData, rowData }) => (
@@ -259,11 +255,13 @@ const SupplementaryFiles = ({ files = [], bookComponent }) => {
             renameSupplementaryFile({
               variables: { id: rowData.id, name: newName },
             })
+
             const items = supplementary.files.map(item => {
               if (item.id !== rowData.id) return item
               item.name = newName
               return item
             })
+
             setSupplementaryFiles({
               files: items,
               more: supplementary.more || false,
@@ -329,10 +327,12 @@ const SupplementaryFiles = ({ files = [], bookComponent }) => {
   })
 
   let dataTable = []
+
   map(groupByParentId, grouped => {
     grouped.sort((a, b) =>
       Number(a.versionName) < Number(b.versionName) ? 1 : -1,
     )
+
     dataTable = dataTable.concat(grouped)
   })
 
@@ -361,11 +361,13 @@ const SupplementaryFiles = ({ files = [], bookComponent }) => {
             multiple: true,
             onChange: e => {
               setSupplementaryFiles({ ...supplementary, loading: true })
+
               // Promise.all(
               const files = map(e.currentTarget.files, file => ({
                 data: file,
                 fileSize: file.size,
               }))
+
               uploadSupplementaryFiles({
                 update: (store, { data: { uploadSupplementaryFile } }) => {
                   const data = cloneDeep(
@@ -407,8 +409,8 @@ const SupplementaryFiles = ({ files = [], bookComponent }) => {
             !!bookComponent.publishedDate ||
             bookComponent.status === 'converting'
           }
-          primary
-          size="small"
+          outlined
+          status="primary"
         >
           Upload files
         </RightButton>
@@ -433,8 +435,8 @@ const SupplementaryFiles = ({ files = [], bookComponent }) => {
           onClick={() => {
             setSupplementaryFiles({ files: supplementary.files, more: true })
           }}
-          // primary
-          size="small"
+          outlined
+          status="primary"
         >
           Show all versions
         </RightButton>
@@ -443,8 +445,8 @@ const SupplementaryFiles = ({ files = [], bookComponent }) => {
           onClick={e => {
             setSupplementaryFiles({ files: supplementary.files, more: false })
           }}
-          primary
-          size="small"
+          outlined
+          status="primary"
         >
           Show Less
         </RightButton>

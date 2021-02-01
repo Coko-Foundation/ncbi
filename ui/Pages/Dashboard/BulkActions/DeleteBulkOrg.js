@@ -9,7 +9,7 @@ import {
   Notification,
   DeleteConfirmation,
   SelectInformation,
-  IconButton,
+  Button,
 } from '../../../components'
 
 export default ({ selectedRows, setSelectedRows }) => {
@@ -19,15 +19,15 @@ export default ({ selectedRows, setSelectedRows }) => {
   const [checkAll] = useMutation(query.CHECKALL_ORGANISATION)
 
   return (
-    <div>
-      <IconButton
-        danger
+    <>
+      <Button
         data-test-id="bulk-delete-organisations"
         icon="trash-2"
-        onClick={e => {
+        onClick={() => {
           setIsOpen(true)
         }}
         outlined
+        status="danger"
       />
 
       {selectedRows.length ? (
@@ -75,6 +75,7 @@ export default ({ selectedRows, setSelectedRows }) => {
                 title: s('notifications.errorDeleteOrgTitle'),
                 type: 'danger',
               })
+
               setIsOpen(false)
             }
           }}
@@ -85,6 +86,6 @@ export default ({ selectedRows, setSelectedRows }) => {
       ) : (
         <SelectInformation modalIsOpen={modalIsOpen} setIsOpen={setIsOpen} />
       )}
-    </div>
+    </>
   )
 }

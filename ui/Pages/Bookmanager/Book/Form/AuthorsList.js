@@ -2,10 +2,11 @@
 /* eslint-disable react/prop-types */
 import React from 'react'
 import { Field, FieldArray } from 'formik'
-import { TextField as uiTextField, Icon, Button } from '@pubsweet/ui'
+import { TextField as uiTextField, Icon } from '@pubsweet/ui'
 import { th } from '@pubsweet/ui-toolkit'
 
 import styled from 'styled-components'
+import { Button } from '../../../../components'
 
 const DeleteIcon = styled(Icon)`
   background: #b80d40;
@@ -87,25 +88,6 @@ const TextField = styled(uiTextField)`
   width: 100%;
 `
 
-const ButtonNew = styled(Button)`
-  color: ${th('colorPrimary')};
-  border: ${th('borderWidth')} ${th('borderStyle')} ${th('colorPrimary')};
-  border-radius: ${th('borderRadius')};
-  cursor: pointer;
-  background: white;
-  margin: 0;
-  padding-top: 0;
-  padding-bottom: 0;
-  height: calc(${th('gridUnit')} * 5);
-  width: 100px;
-  &:hover {
-    background: transparent;
-  }
-  &:focus {
-    background: transparent;
-  }
-`
-
 const TextFieldComponent = ({ field, form, ...props }) => (
   <TextField {...field} {...props} />
 )
@@ -135,15 +117,14 @@ const AuthorsList = ({ values, errors, type, key }) => {
         name={name}
         render={arrayHelpers => (
           <>
-            <ButtonNew
+            <Button
               data-test-id={`add${formName}`}
               icon="add"
               onClick={() => arrayHelpers.push({ givenName: '', surname: '' })}
-              primary
-              size="small"
+              status="primary"
             >
               Add {formName}
-            </ButtonNew>
+            </Button>
             <br />
             <FlexColumn>
               <FlexRow>
@@ -218,7 +199,7 @@ const AuthorsList = ({ values, errors, type, key }) => {
                         arrayHelpers.remove(index)
                       }}
                     >
-                      trash
+                      trash-2
                     </DeleteIcon>
                   </RowItemDelete>
                 </FlexRow>

@@ -2,12 +2,12 @@
 /* eslint-disable react/prop-types */
 import React, { useState, useEffect } from 'react'
 import { map } from 'lodash'
-import { Button } from '@pubsweet/ui'
 import { th } from '@pubsweet/ui-toolkit'
 import moment from 'moment'
 import config from 'config'
 import styled from 'styled-components'
-import { TableLocalData } from './../../../../components/Datatable'
+import { TableLocalData } from '../../../../components/Datatable'
+import { Button } from '../../../../components'
 
 const StyledTableLocalData = styled(TableLocalData)`
   .ReactVirtualized__Table__rowColumn {
@@ -15,27 +15,8 @@ const StyledTableLocalData = styled(TableLocalData)`
   }
 `
 
-const StyledButton = styled(Button)`
-  text-transform: none;
-`
-
-const NewButton = styled(Button)`
-  color: ${th('colorPrimary')};
-  border: ${th('borderWidth')} ${th('borderStyle')} ${th('colorPrimary')};
-  border-radius: ${th('borderRadius')};
-
-  background: white;
+const RightButton = styled(Button)`
   margin-left: auto;
-  padding-top: 0;
-  padding-bottom: 0;
-  height: 35px;
-
-  &:hover {
-    background: transparent;
-  }
-  &:focus {
-    background: transparent;
-  }
 `
 
 const ImageFiles = ({ files = [] }) => {
@@ -53,7 +34,9 @@ const ImageFiles = ({ files = [] }) => {
   const columns = [
     {
       cellRenderer: () => ({ cellData }) => (
-        <StyledButton>{cellData}</StyledButton>
+        <Button outlined status="primary">
+          {cellData}
+        </Button>
       ),
       dataKey: 'name',
       disableSort: true,
@@ -126,29 +109,31 @@ const ImageFiles = ({ files = [] }) => {
         rowHeight="40"
       />
       {!image.more ? (
-        <NewButton
+        <RightButton
           onClick={e => {
             let fileList = []
+
             files.forEach(fileVersion => {
               fileList = fileList.concat(fileVersion.images)
             })
+
             setImageFiles({ files: [...fileList], more: true })
           }}
-          primary
-          size="small"
+          outlined
+          status="primary"
         >
           Show all versions
-        </NewButton>
+        </RightButton>
       ) : (
-        <NewButton
+        <RightButton
           onClick={e => {
             setImageFiles({ files: files[0].images, more: false })
           }}
-          primary
-          size="small"
+          outlined
+          status="primary"
         >
           Show Less
-        </NewButton>
+        </RightButton>
       )}
     </>
   )
