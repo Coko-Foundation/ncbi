@@ -1,6 +1,6 @@
 /* eslint-disable padding-line-between-statements */
 
-export { default as Button } from './Button'
+/* eslint-disable import/no-cycle */
 export { default as Notification } from './Notification'
 
 export { default as Dropdown } from './Dropdown'
@@ -29,12 +29,18 @@ export { default as UpdateConfirmation } from './UpdateConfirmation'
 
 export { default as AppBar } from './AppBar'
 export { default as NavBar } from './NavBar'
-export { default as IconButton } from './IconButton'
 export { default as Filter } from './Filter'
 export { default as Tabs } from './Tabs'
 export { default as Tab } from './Tab'
 
-export { Accordion, ButtonGroup, ActionBar, SvgIcon, Checkbox } from './common'
+export {
+  Accordion,
+  ButtonGroup,
+  ActionBar,
+  SvgIcon,
+  Button,
+  Checkbox,
+} from './common'
 
 export { default as SecondaryMenu } from './SecondaryMenu'
 

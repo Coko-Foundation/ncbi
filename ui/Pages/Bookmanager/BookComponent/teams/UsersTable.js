@@ -9,11 +9,12 @@ import React, { useState } from 'react'
 import { flatten } from 'lodash'
 import styled from 'styled-components'
 import { Field, getIn } from 'formik'
-import { ErrorText, IconButton } from '@pubsweet/ui'
+import { ErrorText } from '@pubsweet/ui'
 import { th } from '@pubsweet/ui-toolkit'
 import { CellMeasurerCache } from 'react-virtualized'
 import RolesInput from './RolesInput'
 import { TableLocalData } from '../../../../components/Datatable'
+import { Button } from '../../../../components'
 
 //#region Styles
 const Root = styled.div`
@@ -21,8 +22,8 @@ const Root = styled.div`
 `
 
 const UiField = styled(Field)`
-  width: 90%;
   height: calc(${th('gridUnit')} * 4);
+  width: 90%;
 `
 
 const UiErrorText = styled(ErrorText)`
@@ -67,6 +68,7 @@ const UsersTable = ({
             onChange={selected => {
               const { id } = params.rowData
               const selectedIndex = data.findIndex(dt => dt.id === id)
+
               const teamMembers = data.map(tmb =>
                 tmb.teamId.map(tId => ({
                   ...tmb,
@@ -115,7 +117,7 @@ const UsersTable = ({
     },
     {
       cellRenderer: () => ({ ...params }) => (
-        <IconButton
+        <Button
           icon="trash-2"
           onClick={() => {
             const teamMembers = data.map(tmb =>
@@ -124,11 +126,13 @@ const UsersTable = ({
                 teamId: tId,
               })),
             )
+
             teamMembers.splice(params.rowIndex, 1)
             setFieldValue(`teamMembers`, [...flatten(teamMembers)])
           }}
           {...params}
-          color="red"
+          outlined
+          status="danger"
         />
       ),
       dataKey: 'teamId',

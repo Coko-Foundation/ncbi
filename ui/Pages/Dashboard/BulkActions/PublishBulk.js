@@ -1,13 +1,9 @@
 /* eslint-disable react/prop-types */
 import React, { useState } from 'react'
-// import { useMutation } from '@apollo/client'
-// import { v4 as uuidv4 } from 'uuid'
-// import query from './graphql'
 import {
   SelectInformation,
   UpdateConfirmation,
-  // Dropdown,
-  IconButton,
+  Button,
 } from '../../../components'
 
 export default ({ refetchData, selectedRows = [] }) => {
@@ -17,25 +13,13 @@ export default ({ refetchData, selectedRows = [] }) => {
 
   return (
     <>
-      {/* <Dropdown
-        itemsList={options}
-        primary
-        value={agreement || false}
-        direction="up"
-      >
-        Publish
-      </Dropdown> */}
-      <IconButton
+      <Button
         data-test-id="publish-bulk"
-        onClick={e => {
-          // setAgreementStatus(true)
-          // setIsOpen(true)
-        }}
-        primary
+        onClick={() => setIsOpen(true)}
+        status="primary"
       >
-        {' '}
         Publish
-      </IconButton>
+      </Button>
 
       {selectedRows.length ? (
         <UpdateConfirmation

@@ -22,7 +22,7 @@ import { isEmpty } from 'lodash'
 import moment from 'moment'
 import styled from 'styled-components'
 import { MetadataTabs } from '.'
-import { DateFields, IconButton } from '../../../../components'
+import { DateFields, Button } from '../../../../components'
 
 // #region  Styled Components
 const Wraper = styled.div`
@@ -218,28 +218,26 @@ const Basic = ({
                       )}
                     </Dropzone>
                     <ButtonsContainer>
-                      <IconButton
-                        color={th('colorPrimary')}
+                      <Button
                         icon="upload-cloud"
-                        outline
+                        outlined
                         {...getRootProps({ className: 'dropzone' })}
-                        size="small"
+                        status="primary"
                       >
                         Upload
-                      </IconButton>
-                      <IconButton
-                        color={th('colorPrimary')}
+                      </Button>
+                      <Button
                         icon="x"
                         onClick={() => {
                           setFileList([])
                           setUrl('')
                           setFieldValue('fileId', null)
                         }}
-                        outline
-                        size="small"
+                        outlined
+                        status="danger"
                       >
                         Remove
-                      </IconButton>
+                      </Button>
                     </ButtonsContainer>
                   </Container>
                   <Filename>

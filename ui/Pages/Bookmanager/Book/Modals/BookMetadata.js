@@ -3,7 +3,7 @@
 import React, { useState, useRef } from 'react'
 import { useMutation } from '@apollo/client'
 import styled from 'styled-components'
-import { Button, Action as ActionButton } from '@pubsweet/ui'
+import { Action as ActionButton } from '@pubsweet/ui'
 import { th, darken } from '@pubsweet/ui-toolkit'
 import { omit } from 'lodash'
 import {
@@ -12,6 +12,7 @@ import {
   ModalFooter,
   ModalHeader,
   DragAndDrop,
+  Button,
 } from '../../../../components'
 import { FormBookMetadata } from '../Form'
 
@@ -108,17 +109,16 @@ export default ({ book }) => {
                 Object.assign(book.settings, formData.settings)
               }
             }}
-            primary
+            status="primary"
           >
             Save
           </Button>
 
           <Button
-            color={th('colorPrimary')}
             data-test-id="cancel-book-metadata"
             onClick={() => setIsOpen(false)}
-            outline
-            size="small"
+            outlined
+            status="primary"
           >
             Cancel
           </Button>

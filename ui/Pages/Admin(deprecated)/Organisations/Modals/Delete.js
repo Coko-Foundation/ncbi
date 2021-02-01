@@ -2,10 +2,13 @@
 import React, { useState, useContext } from 'react'
 import { useMutation } from '@apollo/client'
 import styled from 'styled-components'
-import { Button } from '@pubsweet/ui'
 
 import query from '../../graphql'
-import { DeleteConfirmation, Notification } from '../../../../components'
+import {
+  DeleteConfirmation,
+  Notification,
+  Button,
+} from '../../../../components'
 import ConstantsContext from '../../../../../app/constantsContext'
 
 const DeleteButton = styled(Button)`
@@ -35,8 +38,7 @@ export default ({ selectedRow }) => {
         onClick={e => {
           setIsOpen(true)
         }}
-        primary
-        size="small"
+        status="primary"
       >
         {s('pages.button.deleteOrg')}
       </DeleteButton>

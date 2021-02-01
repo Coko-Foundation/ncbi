@@ -2,12 +2,12 @@
 /* eslint-disable react/prop-types */
 import React, { useState, useEffect } from 'react'
 import { map } from 'lodash'
-import { Button } from '@pubsweet/ui'
-import { th } from '@pubsweet/ui-toolkit'
 import moment from 'moment'
 import config from 'config'
 import styled from 'styled-components'
-import { TableLocalData } from './../../../../components/Datatable'
+import { Link } from '@pubsweet/ui'
+import { TableLocalData } from '../../../../components/Datatable'
+import { Button } from '../../../../components'
 
 const StyledTableLocalData = styled(TableLocalData)`
   .ReactVirtualized__Table__rowColumn {
@@ -15,27 +15,12 @@ const StyledTableLocalData = styled(TableLocalData)`
   }
 `
 
-const StyledButton = styled(Button)`
-  text-transform: none;
+const RightButton = styled(Button)`
+  margin-left: auto;
 `
 
-const NewButton = styled(Button)`
-  color: ${th('colorPrimary')};
-  border: ${th('borderWidth')} ${th('borderStyle')} ${th('colorPrimary')};
-  border-radius: ${th('borderRadius')};
-
-  background: white;
-  margin-left: auto;
-  padding-top: 0;
-  padding-bottom: 0;
-  height: 35px;
-
-  &:hover {
-    background: transparent;
-  }
-  &:focus {
-    background: transparent;
-  }
+const StyledLink = styled(Link)`
+  text-transform: none;
 `
 
 const SupportFiles = ({ files = [] }) => {
@@ -52,9 +37,7 @@ const SupportFiles = ({ files = [] }) => {
 
   const columns = [
     {
-      cellRenderer: () => ({ cellData }) => (
-        <StyledButton>{cellData}</StyledButton>
-      ),
+      cellRenderer: () => ({ cellData }) => <StyledLink>{cellData}</StyledLink>,
       dataKey: 'name',
       disableSort: true,
       label: 'Filename ',
@@ -96,10 +79,12 @@ const SupportFiles = ({ files = [] }) => {
   })
 
   let dataTable = []
+
   map(groupByName, grouped => {
     grouped.sort((a, b) =>
       Number(a.versionName) < Number(b.versionName) ? 1 : -1,
     )
+
     dataTable = dataTable.concat(grouped)
   })
 
@@ -120,29 +105,31 @@ const SupportFiles = ({ files = [] }) => {
         rowHeight="40"
       />
       {!support.more ? (
-        <NewButton
+        <RightButton
           onClick={e => {
             let fileList = []
+
             files.forEach(fileVersion => {
               fileList = fileList.concat(fileVersion.supportFiles)
             })
+
             setSupportFiles({ files: [...fileList], more: true })
           }}
-          primary
-          size="small"
+          outlined
+          status="primary"
         >
           Show all versions
-        </NewButton>
+        </RightButton>
       ) : (
-        <NewButton
+        <RightButton
           onClick={e => {
             setSupportFiles({ files: files[0].supportFiles, more: false })
           }}
-          primary
-          size="small"
+          outlined
+          status="primary"
         >
           Show Less
-        </NewButton>
+        </RightButton>
       )}
     </>
   )

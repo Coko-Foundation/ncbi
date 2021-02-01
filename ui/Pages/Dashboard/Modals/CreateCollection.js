@@ -6,7 +6,6 @@ import React, { useState, useRef } from 'react'
 import { useParams } from 'react-router-dom'
 import { useMutation } from '@apollo/client'
 import { getOperationName } from '@apollo/client/utilities'
-import { Button } from '@pubsweet/ui'
 import { th } from '@pubsweet/ui-toolkit'
 import { confirmAlert } from 'react-confirm-alert' // Import
 import 'react-confirm-alert/src/react-confirm-alert.css' // Import css
@@ -16,6 +15,7 @@ import {
   ModalFooter,
   ModalHeader,
   Notification,
+  Button,
 } from '../../../components'
 import { FormCollection } from '../Form'
 import query from '../graphql'
@@ -29,11 +29,10 @@ export default () => {
   return (
     <>
       <Button
-        color={th('colorPrimary')}
         data-test-id="create-colection-dashboard"
         onClick={() => setIsOpen(true)}
-        outline
-        size="small"
+        outlined
+        status="primary"
       >
         New Collection
       </Button>
@@ -88,7 +87,7 @@ export default () => {
                 })
               }
             }}
-            primary
+            status="primary"
           >
             Save
           </Button>
@@ -96,7 +95,8 @@ export default () => {
           <Button
             data-test-id="cancel-new-collection"
             onClick={() => setIsOpen(false)}
-            primary
+            outlined
+            status="primary"
           >
             Cancel
           </Button>

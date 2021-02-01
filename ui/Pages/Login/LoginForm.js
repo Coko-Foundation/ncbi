@@ -2,22 +2,23 @@
 import React, { useState } from 'react'
 import { Redirect } from 'react-router-dom'
 import styled from 'styled-components'
-import { th } from '@pubsweet/ui-toolkit'
-import { ErrorText, Link, Button } from '@pubsweet/ui'
+import { th, grid } from '@pubsweet/ui-toolkit'
+import { ErrorText, Link } from '@pubsweet/ui'
 import { Field } from 'formik'
 
 import { FormWrapper } from '../../components/FormElements'
 
-import { TextFieldComponent, Checkbox } from '../../components'
+import { TextFieldComponent, Checkbox, Button } from '../../components'
 
 const RemeberMeWrapper = styled.div`
   display: flex;
   flex-direction: row;
-  margin-bottom: calc(${th('gridUnit')} * 2);
+  margin-bottom: ${grid(2)};
 
   span,
   a {
     color: ${th('colorText')};
+    font-size: 12pt;
     font-style: normal;
     text-decoration: none;
   }
@@ -30,6 +31,11 @@ const RemeberMeWrapper = styled.div`
 
 const RemeberMeCheckbox = styled(Checkbox)`
   flex-grow: 1;
+`
+
+const SubmitButton = styled(Button)`
+  height: ${grid('5')};
+  width: 100%;
 `
 
 const NoAccountNote = styled.p`
@@ -84,9 +90,13 @@ const LoginForm = ({
           <Link to="/">Forgot password ?</Link>
         </RemeberMeWrapper>
         {status && status.error && <ErrorText>{status.error}</ErrorText>}
-        <Button disabled={!isValid} fullWidth primary submit type="submit">
+        <SubmitButton
+          disabled={!isValid}
+          onClick={handleSubmit}
+          status="primary"
+        >
           Log in
-        </Button>
+        </SubmitButton>
       </form>
       <NoAccountNote>
         No account yet? <Link to="/signup">Register</Link>

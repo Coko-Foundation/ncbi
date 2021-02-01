@@ -10,7 +10,6 @@ import { useMutation } from '@apollo/client'
 import styled from 'styled-components'
 import { omit } from 'lodash'
 import { getOperationName } from '@apollo/client/utilities'
-import { Button } from '@pubsweet/ui'
 import { th, darken } from '@pubsweet/ui-toolkit'
 import {
   Modal,
@@ -18,6 +17,7 @@ import {
   ModalFooter,
   ModalHeader,
   DragAndDrop,
+  Button, 
 } from '../../../../components'
 import { FormBookPart } from '../Form'
 
@@ -92,16 +92,15 @@ export default ({ book, modalIsOpen, setIsOpen, values = {} }) => {
               Object.assign(book.settings, formData.settings)
             }
           }}
-          primary
+          status="primary"
         >
           Save
         </Button>
         <Button
-          color={th('colorPrimary')}
           data-test-id="cancel-book-metadata"
           onClick={() => setIsOpen(false)}
-          outline
-          size="small"
+          outlined
+          status="primary"
         >
           Cancel
         </Button>

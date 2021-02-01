@@ -2,13 +2,13 @@
 /* eslint-disable react/prop-types */
 import React, { useState, useRef, useContext } from 'react'
 import { useMutation } from '@apollo/client'
-import { Button } from '@pubsweet/ui'
 import { th } from '@pubsweet/ui-toolkit'
 import {
   Modal as CreateModal,
   ModalBody,
   ModalFooter,
   ModalHeader,
+  Button,
 } from '../../../../components'
 import { InviteUserAdminForm, InviteUserOrgForm } from '../Form'
 import query from '../../graphql'
@@ -28,8 +28,7 @@ export default ({ organization }) => {
       {/* <Button
         color={th('colorPrimary')}
         onClick={() => setIsOpen(true)}
-        outline
-        size="small"
+        outlined
       >
         {organization ? s('form.inviteOrgAdmin') : s('form.inviteUser')}
       </Button> */}
@@ -61,17 +60,12 @@ export default ({ organization }) => {
                 // Notification({ message })
               }
             }}
-            primary
+            status="primary"
           >
             {s('form.sendInvitation')}
           </Button>
 
-          <Button
-            color={th('colorPrimary')}
-            onClick={() => closeModal()}
-            outline
-            size="small"
-          >
+          <Button onClick={() => closeModal()} outlined status="primary">
             {s('form.cancel')}
           </Button>
         </ModalFooter>

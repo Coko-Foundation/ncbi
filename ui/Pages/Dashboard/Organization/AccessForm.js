@@ -16,11 +16,12 @@ import { ErrorText } from '@pubsweet/ui'
 import ConstantsContext from '../../../../app/constantsContext'
 import query from '../graphql'
 import {
-  IconButton,
+  Button,
   TextFieldComponent,
   SelectComponent,
   Spinner,
   Checkbox,
+  ButtonGroup,
 } from '../../../components'
 
 const API_GRANTHUB = 'https://api.ncbi.nlm.nih.gov/granthub'
@@ -207,62 +208,65 @@ const Basic = ({
           />
           <ErrorText> {errors && errors.awardNumber}</ErrorText>
           <Inline>
-            <IconButton
-              data-test-id="search-affiliation"
-              disabled={
-                !values['award.number'] ||
-                (values['award.number'] && !values['award.number'].trim())
-              }
-              onClick={() => {
-                const variables = encodeQueryData(
-                  pick(values, ['award.number']),
-                )
+            <ButtonGroup>
+              <Button
+                data-test-id="search-affiliation"
+                disabled={
+                  !values['award.number'] ||
+                  (values['award.number'] && !values['award.number'].trim())
+                }
+                onClick={() => {
+                  const variables = encodeQueryData(
+                    pick(values, ['award.number']),
+                  )
 
-                setLoadingOrg(true)
+                  setLoadingOrg(true)
 
-                fetch(`${API_GRANTHUB}/collapsed/?${variables}`)
-                  .then(res => {
-                    return res.json()
-                  })
-                  .then(result => {
-                    let sum = 0
-
-                    result.body.forEach(item => {
-                      sum += item.awards.length || 0
+                  fetch(`${API_GRANTHUB}/collapsed/?${variables}`)
+                    .then(res => {
+                      return res.json()
                     })
+                    .then(result => {
+                      let sum = 0
 
-                    setTotals({ grantees: result.meta.total, grants: sum })
-                    setAwards(result.body)
+                      result.body.forEach(item => {
+                        sum += item.awards.length || 0
+                      })
 
-                    if (result.body.length === 0) {
-                      setnoAwardeFound(true)
-                    } else {
-                      setnoAwardeFound(false)
-                    }
+                      setTotals({ grantees: result.meta.total, grants: sum })
+                      setAwards(result.body)
 
-                    setLoadingOrg(false)
-                  })
-              }}
-              primary
-            >
-              {s('form.search')}
-            </IconButton>
+                      if (result.body.length === 0) {
+                        setnoAwardeFound(true)
+                      } else {
+                        setnoAwardeFound(false)
+                      }
 
-            <IconButton
-              data-test-id="clear-affiliation"
-              onClick={() => {
-                setFieldValue("['award.number']", '')
-                setFieldValue("['awardee.name']", '')
-                setFieldValue("['person.given_names__like']", '')
-                setFieldValue("['person.last_name__like']", '')
-                setnoAwardeFound(false)
-                setAwards([])
-                setTotals({ grantees: 0, grants: 0 })
-              }}
-              outlined
-            >
-              {s('form.clear')}
-            </IconButton>
+                      setLoadingOrg(false)
+                    })
+                }}
+                status="primary"
+              >
+                {s('form.search')}
+              </Button>
+
+              <Button
+                data-test-id="clear-affiliation"
+                onClick={() => {
+                  setFieldValue("['award.number']", '')
+                  setFieldValue("['awardee.name']", '')
+                  setFieldValue("['person.given_names__like']", '')
+                  setFieldValue("['person.last_name__like']", '')
+                  setnoAwardeFound(false)
+                  setAwards([])
+                  setTotals({ grantees: 0, grants: 0 })
+                }}
+                outlined
+                status="primary"
+              >
+                {s('form.clear')}
+              </Button>
+            </ButtonGroup>
           </Inline>
           <br />
           <Field

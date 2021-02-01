@@ -1,5 +1,5 @@
 // import React from 'react'
-// import { Button, IconButton } from '@pubsweet/ui'
+// import { Button } from '@pubsweet/ui'
 
 // import { useModal } from '@pubsweet/ui/src/molecules/modal'
 // import { Modal, ModalBody, ModalFooter, ModalHeader } from '../ui/components'
@@ -26,7 +26,7 @@
 // export const NewOrg = () => {
 //   const ctx = useModal({ component: HooksComponent })
 //   return (
-//     <IconButton
+//     <Button
 //       icon="plus"
 //       onClick={e => {
 //         ctx.showModal(e)
@@ -34,7 +34,7 @@
 //       primary
 //     >
 //       New Organization
-//     </IconButton>
+//     </Button>
 //   )
 // }
 

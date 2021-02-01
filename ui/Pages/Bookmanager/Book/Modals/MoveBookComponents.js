@@ -7,7 +7,8 @@ import { useMutation } from '@apollo/client'
 import { getOperationName } from '@apollo/client/utilities'
 import styled from 'styled-components'
 import _ from 'lodash'
-import { Button } from '@pubsweet/ui'
+// import Modal from 'react-modal'
+import { Accordion } from '@pubsweet/ui'
 import { th } from '@pubsweet/ui-toolkit'
 import Select from 'react-select'
 import {
@@ -15,8 +16,7 @@ import {
   ModalBody,
   ModalFooter,
   ModalHeader,
-  IconButton,
-  Accordion,
+  Button,
 } from '../../../../components'
 
 import query from '../../graphql'
@@ -162,19 +162,18 @@ export default ({
 
   return (
     <>
-      <IconButton
-        color={th('colorPrimary')}
+      <Button
         data-test-id="move-chapters-to"
         disabled={disabled}
         icon="corner-left-up"
         onClick={e => {
           setIsOpen(true)
         }}
-        outline
-        size="small"
+        outlined
+        status="primary"
       >
         Move
-      </IconButton>
+      </Button>
       <Root>
         <Modal isOpen={modalIsOpen}>
           <ModalHeader hideModal={() => setIsOpen(false)}>
@@ -223,7 +222,6 @@ export default ({
             <Button
               data-test-id="save-book-metadata"
               disabled={!selectedOption}
-              isClearable
               onClick={async () => {
                 if (bookComponents.length) {
                   const grouped = _.mapValues(
@@ -256,17 +254,16 @@ export default ({
                   setIsOpen(false)
                 }
               }}
-              primary
+              status="primary"
             >
               Save
             </Button>
 
             <Button
-              color={th('colorPrimary')}
               data-test-id="cancel-book-metadata"
               onClick={() => setIsOpen(false)}
-              outline
-              size="small"
+              outlined
+              status="primary"
             >
               Cancel
             </Button>

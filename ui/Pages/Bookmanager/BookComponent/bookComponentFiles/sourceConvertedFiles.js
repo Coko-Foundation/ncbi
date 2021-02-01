@@ -2,14 +2,15 @@
 /* stylelint-disable declaration-no-important */
 
 import React from 'react'
-import { Button } from '@pubsweet/ui'
 import moment from 'moment'
 import config from 'config'
 import styled from 'styled-components'
 import { useMutation } from '@apollo/client'
+import { Link } from '@pubsweet/ui'
+
 import { getOperationName } from '@apollo/client/utilities'
 
-import { Status } from '../../../../components'
+import { Status, Button, ButtonGroup } from '../../../../components'
 import { TableLocalData } from '../../../../components/Datatable'
 
 import query from '../../graphql'
@@ -20,7 +21,7 @@ const StyledTableLocalData = styled(TableLocalData)`
   }
 `
 
-const StyledButton = styled(Button)`
+const StyledLink = styled(Link)`
   min-width: 0;
   text-transform: none;
 `
@@ -35,25 +36,24 @@ const SourceConvertedFiles = ({ bookComponent, files = [] }) => {
 
         return (
           <>
-            <StyledButton onClick={() => (window.location.href = link)}>
-              {cellData?.name}
-            </StyledButton>
-            {rowData.id === files[0].id && (
-              <Button
-                onClick={() => {
-                  reconvertBookComponent({
-                    refetchQueries: [getOperationName(query.GET_BOOK_USERS)],
-                    variables: {
-                      id: bookComponent.id,
-                    },
-                  })
-                }}
-                primary
-                size="small"
-              >
-                Convert
-              </Button>
-            )}
+            <ButtonGroup>
+              <StyledLink to={link}>{cellData?.name}</StyledLink>
+              {rowData.id === files[0].id && (
+                <Button
+                  onClick={() => {
+                    reconvertBookComponent({
+                      refetchQueries: [getOperationName(query.GET_BOOK_USERS)],
+                      variables: {
+                        id: bookComponent.id,
+                      },
+                    })
+                  }}
+                  status="primary"
+                >
+                  Convert
+                </Button>
+              )}
+            </ButtonGroup>
           </>
         )
       },
@@ -78,11 +78,7 @@ const SourceConvertedFiles = ({ bookComponent, files = [] }) => {
       cellRenderer: () => ({ cellData, rowData }) => {
         if (!rowData.convertedFile) return '-'
         const link = `${config['pubsweet-client'].baseUrl}/downloadFileVersion?id=${rowData.convertedFile.id}&category=converted`
-        return (
-          <StyledButton onClick={() => (window.location.href = link)}>
-            {cellData?.name}
-          </StyledButton>
-        )
+        return <Link to={link}>{cellData?.name}</Link>
       },
       dataKey: 'convertedFile',
       disableSort: true,
@@ -110,6 +106,7 @@ const SourceConvertedFiles = ({ bookComponent, files = [] }) => {
       width: 1150,
     },
   ]
+
   return (
     <StyledTableLocalData
       columns={columns}

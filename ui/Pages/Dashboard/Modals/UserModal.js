@@ -4,7 +4,6 @@
 import React, { useState, useRef, useContext } from 'react'
 import { useMutation } from '@apollo/client'
 import { getOperationName } from '@apollo/client/utilities'
-import { Button } from '@pubsweet/ui'
 import { th } from '@pubsweet/ui-toolkit'
 
 import {
@@ -14,7 +13,7 @@ import {
   ModalHeader,
   ModalMenu,
   Notification,
-  IconButton,
+  Button,
 } from '../../../components'
 import { UserForm } from '../Form'
 import query from '../graphql'
@@ -108,9 +107,8 @@ export default ({ editMode, rowData, setRowData }) => {
         <ModalFooter>
           {rowData?.status === 'unverified' ? (
             <>
-              <IconButton
+              <Button
                 data-test-id="accept-user-modal"
-                heightSize={5}
                 icon="check"
                 onClick={async () => {
                   const formData = modalRef.current.triggerSave()
@@ -127,14 +125,12 @@ export default ({ editMode, rowData, setRowData }) => {
                     })
                   }
                 }}
-                primary
+                status="primary"
               >
                 Accept user
-              </IconButton>
-              <IconButton
-                danger
+              </Button>
+              <Button
                 data-test-id="reject-user-modal"
-                heightSize={5}
                 icon="x"
                 onClick={() => {
                   const formData = modalRef.current.triggerSave()
@@ -153,9 +149,10 @@ export default ({ editMode, rowData, setRowData }) => {
                     closeModal()
                   }
                 }}
+                status="danger"
               >
                 Reject user
-              </IconButton>
+              </Button>
             </>
           ) : (
             <>
@@ -185,19 +182,13 @@ export default ({ editMode, rowData, setRowData }) => {
                     Notification({ message })
                   }
                 }}
-                primary
-                size="small"
+                status="primary"
               >
                 {s('form.save')}
               </Button>
             </>
           )}
-          <Button
-            color={th('colorPrimary')}
-            onClick={() => closeModal()}
-            outline
-            size="small"
-          >
+          <Button onClick={() => closeModal()} outlined status="primary">
             {s('form.cancel')}
           </Button>
         </ModalFooter>

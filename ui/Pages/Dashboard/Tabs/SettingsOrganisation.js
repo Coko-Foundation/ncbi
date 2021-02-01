@@ -1,14 +1,17 @@
 /* eslint-disable react/prop-types */
 import React, { useRef, useContext } from 'react'
-import { Button } from '@pubsweet/ui'
-import { th } from '@pubsweet/ui-toolkit'
 import styled from 'styled-components'
 
 import { useMutation } from '@apollo/client'
 import query from '../graphql'
 import { FormOrganisation } from '../Form'
 import ConstantsContext from '../../../../app/constantsContext'
-import { ActionBar, Notification, ButtonGroup } from '../../../components'
+import {
+  ActionBar,
+  Notification,
+  ButtonGroup,
+  Button,
+} from '../../../components'
 
 const Wrapper = styled.div`
   display: flex;
@@ -42,60 +45,48 @@ const SettingsOrganisation = ({ organization }) => {
       <ActionBar
         leftComponent={
           <ButtonGroup>
-            <div key="save">
-              <Button
-                data-test-id="save-edit-organisation"
-                onClick={async () => {
-                  const createdData = await modalRef.current.triggerSave()
+            <Button
+              data-test-id="save-edit-organisation"
+              onClick={async () => {
+                const createdData = await modalRef.current.triggerSave()
 
-                  if (createdData) {
-                    const formData = {
-                      id: organization.id,
-                      ...createdData,
-                    }
-
-                    updateOrg({
-                      variables: {
-                        input: [formData],
-                      },
-                    })
-
-                    const notification = {
-                      message: error
-                        ? s('notifications.errorUpdateOrg')
-                        : s('notifications.successUpdateOrg'),
-                      type: error ? 'danger' : 'success',
-                    }
-
-                    Notification(notification)
+                if (createdData) {
+                  const formData = {
+                    id: organization.id,
+                    ...createdData,
                   }
-                }}
-                primary
-                size="small"
-              >
-                {s('form.save')}
-              </Button>
-            </div>
 
-            <div key="cancel">
-              <Button
-                color={th('colorPrimary')}
-                data-test-id="cancel-edit-organisation"
-                onClick={() => {
-                  // refetch()
-                }}
-                outline
-                size="small"
-              >
-                {s('form.cancel')}
-              </Button>
-            </div>
-            {/*            
-            <div>
-              // <Delete selectedRow={organisationId} />
-              //{' '}
-            </div>
-            , */}
+                  updateOrg({
+                    variables: {
+                      input: [formData],
+                    },
+                  })
+
+                  const notification = {
+                    message: error
+                      ? s('notifications.errorUpdateOrg')
+                      : s('notifications.successUpdateOrg'),
+                    type: error ? 'danger' : 'success',
+                  }
+
+                  Notification(notification)
+                }
+              }}
+              status="primary"
+            >
+              {s('form.save')}
+            </Button>
+
+            <Button
+              data-test-id="cancel-edit-organisation"
+              onClick={() => {
+                // refetch()
+              }}
+              outlined
+              status="primary"
+            >
+              {s('form.cancel')}
+            </Button>
           </ButtonGroup>
         }
       />

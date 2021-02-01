@@ -30,7 +30,7 @@ export const TabsDynamic = () => {
       label: (
         <>
           Editors
-          <Button icon="plus" primary>
+          <Button icon="plus" status="primary">
             Upload Files
           </Button>
         </>
@@ -46,7 +46,7 @@ export const TabsDynamic = () => {
       label: (
         <>
           Test tab
-          <Button icon="plus" primary>
+          <Button icon="plus" status="primary">
             Test
           </Button>
         </>
@@ -61,4 +61,5 @@ export const TabsDynamic = () => {
 
   return <Tabs activeKey="1" dynamic tabItems={sections} />
 }
+
 export default { component: Tabs, title: 'Tabs' }

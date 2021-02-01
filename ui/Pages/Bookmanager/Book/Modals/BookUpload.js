@@ -11,13 +11,7 @@ import { useMutation } from '@apollo/client'
 import isEmpty from 'lodash/isEmpty'
 import cloneDeep from 'lodash/cloneDeep'
 import styled from 'styled-components'
-import {
-  ErrorText,
-  Button,
-  Icon,
-  Link,
-  Action as ActionButton,
-} from '@pubsweet/ui'
+import { ErrorText, Icon, Link, Action as ActionButton } from '@pubsweet/ui'
 import { th } from '@pubsweet/ui-toolkit'
 import ConstantsContext from '../../../../../app/constantsContext'
 import useUploadFile from '../../../../common/useUploadFile'
@@ -27,6 +21,7 @@ import {
   ModalFooter,
   ModalHeader,
   ProgressBar,
+  Button,
 } from '../../../../components'
 import query from '../../graphql'
 
@@ -216,9 +211,7 @@ export default ({ book }) => {
                   multiple
                 />
                 <div>
-                  <Button primary size="small">
-                    Select files
-                  </Button>
+                  <Button status="primary">Select files</Button>
                   <br />
                   <span> or drop files here</span>
                 </div>
@@ -337,8 +330,7 @@ export default ({ book }) => {
                 },
               })
             }}
-            primary
-            size="small"
+            status="primary"
           >
             Upload
           </Button>

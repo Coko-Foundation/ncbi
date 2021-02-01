@@ -3,13 +3,14 @@ import React, { useState, useRef } from 'react'
 import { useMutation } from '@apollo/client'
 import { getOperationName } from '@apollo/client/utilities'
 import styled from 'styled-components'
-import { Button, Action as ActionButton } from '@pubsweet/ui'
+import { Action as ActionButton } from '@pubsweet/ui'
 import { th, darken } from '@pubsweet/ui-toolkit'
 import {
   Modal,
   ModalBody,
   ModalFooter,
   ModalHeader,
+  Button,
 } from '../../../../components'
 import { FormBookSettings } from '../Form'
 
@@ -37,7 +38,6 @@ export default ({ refetchData, book }) => {
           setIsOpen(true)
         }}
         outline
-        size="small"
       >
         Settings
       </ActionButton>
@@ -66,17 +66,16 @@ export default ({ refetchData, book }) => {
                 Object.assign(book.settings, formData.settings)
               }
             }}
-            primary
+            status="primary"
           >
             Save
           </Button>
 
           <Button
-            color={th('colorPrimary')}
             data-test-id="cancel-book-metadata"
             onClick={() => setIsOpen(false)}
-            outline
-            size="small"
+            outlined
+            status="primary"
           >
             Cancel
           </Button>

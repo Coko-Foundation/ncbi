@@ -7,7 +7,6 @@ import React, { useState } from 'react'
 import { useMutation } from '@apollo/client'
 import { getOperationName } from '@apollo/client/utilities'
 import styled from 'styled-components'
-import { Button } from '@pubsweet/ui'
 import { th } from '@pubsweet/ui-toolkit'
 import Select from 'react-select'
 import {
@@ -15,7 +14,7 @@ import {
   ModalBody,
   ModalFooter,
   ModalHeader,
-  IconButton,
+  Button,
 } from '../../../components'
 
 // import query from '../../graphql'
@@ -23,6 +22,7 @@ import {
 const Root = styled.div`
   font-family: ${th('fontInterface')};
 `
+
 const BookComponents = styled.div`
   display: block;
   font-family: ${th('fontInterface')};
@@ -44,8 +44,7 @@ export default ({ books, setSelectedRows, setSelectAll, groups }) => {
 
   return (
     <>
-      <IconButton
-        color={th('colorPrimary')}
+      <Button
         data-test-id="move-chapters-to"
         // disabled={books.length <= 0}
         icon="corner-left-up"
@@ -53,10 +52,10 @@ export default ({ books, setSelectedRows, setSelectAll, groups }) => {
           setIsOpen(true)
         }}
         outlined
-        size="small"
+        status="primary"
       >
         Move
-      </IconButton>
+      </Button>
       <Root>
         <Modal isOpen={modalIsOpen}>
           <ModalHeader hideModal={() => setIsOpen(false)}>
@@ -106,11 +105,10 @@ export default ({ books, setSelectedRows, setSelectAll, groups }) => {
             </Button>
 
             <Button
-              color={th('colorPrimary')}
               data-test-id="cancel-book-metadata"
               onClick={() => setIsOpen(false)}
-              outline
-              size="small"
+              outlined
+              status="primary"
             >
               Cancel
             </Button>

@@ -1,7 +1,7 @@
 /* eslint-disable react/prop-types */
 import React from 'react'
 import styled from 'styled-components'
-import { Link, ErrorText, Button } from '@pubsweet/ui'
+import { Link, ErrorText } from '@pubsweet/ui'
 import { th } from '@pubsweet/ui-toolkit'
 import { Field } from 'formik'
 import { useLazyQuery } from '@apollo/client'
@@ -9,7 +9,7 @@ import userquery from './graphql'
 
 import { FormWrapper, SuccessText } from '../../components/FormElements'
 
-import { TextFieldComponent } from '../../components'
+import { TextFieldComponent, Button } from '../../components'
 
 const FormNotes = styled.div`
   color: ${th('colorText')};
@@ -24,6 +24,10 @@ const RegisterNcbi = styled.div`
   > a {
     color: ${th('colorPrimary')};
   }
+`
+
+const SubmitButton = styled(Button)`
+  width: 100%;
 `
 
 const Login = styled.div`
@@ -95,15 +99,9 @@ const SignupForm = ({ handleSubmit, isValid, status, setFieldValue }) => {
           <SuccessText>{status.success}</SuccessText>
         )}
         {status && status.error && <ErrorText>{status.error}</ErrorText>}
-        <Button
-          disabled={!isValid}
-          fullWidth
-          label="Register"
-          primary
-          type="submit"
-        >
+        <SubmitButton disabled={!isValid} onClick={handleSubmit} status="primary">
           Register
-        </Button>
+        </SubmitButton>
       </form>
       <FormNotes>
         <RegisterNcbi>

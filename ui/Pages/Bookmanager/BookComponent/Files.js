@@ -6,7 +6,7 @@
 import React from 'react'
 import { useMutation } from '@apollo/client'
 import { getOperationName } from '@apollo/client/utilities'
-import { ErrorText } from '@pubsweet/ui'
+import { ErrorText, Link } from '@pubsweet/ui'
 import { th, lighten } from '@pubsweet/ui-toolkit'
 import 'react-datepicker/dist/react-datepicker.css'
 import styled from 'styled-components'
@@ -19,7 +19,7 @@ import ReviewFiles from './bookComponentFiles/reviewFiles'
 import {
   ProgressBar,
   Notification,
-  IconButton,
+  Button,
   Accordion,
 } from '../../../components'
 
@@ -127,16 +127,9 @@ const Files = ({ values = {} }) => {
             })}
           >
             <input {...getInputProps({ multiple: false })} />
-            <IconButton
-              background="transparent"
-              color="#0B65CB"
-              disabled={disableUploadButton}
-              icon="plus"
-              primary
-              size="small"
-            >
+            <Button disabled={disableUploadButton} icon="plus" status="primary">
               Upload file version
-            </IconButton>
+            </Button>
           </span>,
         ]}
         label="Book Component"
@@ -156,15 +149,15 @@ const Files = ({ values = {} }) => {
                   />
                 ) : null}
                 {fileVersion.name}{' '}
-                <IconButton
+                <Button
                   disabled={disableUploadButton || loading}
                   onClick={() => saveFileVersion()}
                   outlined
-                  size="small"
+                  status="primary"
                 >
                   {loading ? `Saving...` : 'Save'}
-                </IconButton>{' '}
-                <IconButton
+                </Button>{' '}
+                <Button
                   disabled={loading}
                   onClick={() => {
                     dispatch({
@@ -175,10 +168,10 @@ const Files = ({ values = {} }) => {
                     })
                   }}
                   outlined
-                  size="small"
+                  status="primary"
                 >
                   Remove
-                </IconButton>
+                </Button>
               </FileUpload>
               {checkFileName ? (
                 <ErrorText>

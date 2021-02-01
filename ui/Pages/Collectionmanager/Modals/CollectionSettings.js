@@ -8,9 +8,9 @@
 import React, { useState, useRef } from 'react'
 // import { useMutation } from '@apollo/client'
 import styled from 'styled-components'
-import { Button, Action as ActionButton } from '@pubsweet/ui'
+import { Action as ActionButton } from '@pubsweet/ui'
 import { th } from '@pubsweet/ui-toolkit'
-import { Modal, ModalBody, ModalFooter, ModalHeader } from '../../../components'
+import { Modal, ModalBody, ModalFooter, ModalHeader, Button } from '../../../components'
 import { CollectionSettingsForm } from '../index'
 // import query from '../../graphql'
 
@@ -72,16 +72,15 @@ export default ({ values = {} }) => {
                   }
                 }
               }}
-              primary
+              status="primary"
             >
               Save
             </Button>
             <Button
-              color={th('colorPrimary')}
               data-test-id="cancel-book-metadata"
               onClick={() => setIsOpen(false)}
-              outline
-              size="small"
+              outlined
+              status="primary"
             >
               Cancel
             </Button>

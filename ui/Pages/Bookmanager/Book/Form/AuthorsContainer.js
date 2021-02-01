@@ -6,7 +6,7 @@ import { FieldArray } from 'formik'
 import styled from 'styled-components'
 import { cloneDeep } from 'lodash'
 import Card from './Card'
-import { IconButton } from '../../../../components'
+import { Button } from '../../../../components'
 
 const style = {
   width: '100%',
@@ -115,15 +115,14 @@ export const AuthorsContainer = ({ values, type, key }) => {
             return (
               <>
                 <Flex>
-                  <IconButton
+                  <Button
                     data-test-id="addAuthor"
                     icon="plus"
                     onClick={() => arrayHelpers.push(emptyRow)}
-                    primary
-                    size="small"
+                    status="primary"
                   >
                     Add {formName}
-                  </IconButton>
+                  </Button>
                 </Flex>
 
                 <br />

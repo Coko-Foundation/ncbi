@@ -10,7 +10,7 @@ import React, { useState, useContext, useEffect } from 'react'
 import { useMutation } from '@apollo/client'
 import styled from 'styled-components'
 import cloneDeep from 'lodash/cloneDeep'
-import { Button, Checkbox } from '@pubsweet/ui'
+import { Checkbox } from '@pubsweet/ui'
 import { th } from '@pubsweet/ui-toolkit'
 import Select from 'react-select'
 import {
@@ -19,25 +19,25 @@ import {
   ModalFooter,
   ModalHeader,
   TableWithToolbar,
+  Button,
 } from '../../../components'
 import query from '../graphql'
 import ConstantsContext from '../../../../app/constantsContext'
 import { TableLocalData } from './../../../components/Datatable'
 
-const Root = styled.div`
-  font-family: ${th('fontInterface')};
-`
 const StyledSelect = styled(Select)`
   display: inline-block;
   margin-left: 10px;
   margin-right: 10px;
   width: 500px;
 `
+
 const Part = styled.span`
   font-family: ${th('fontInterface')};
   margin-left: 20px;
   margin-right: 20px;
 `
+
 const Body = styled.div`
   font-family: ${th('fontInterface')};
   margin: 20px;
@@ -157,6 +157,7 @@ export default ({ book, bookComponents, setBookComponentStatus, ...props }) => {
             name="search"
             onChange={selected => {
               latestSelection = selected
+
               if (applySelectionAll) {
                 selectedOptions.map(sel => {
                   sel.option = options.find(opt => opt.value === selected.value)
@@ -182,14 +183,13 @@ export default ({ book, bookComponents, setBookComponentStatus, ...props }) => {
   }
 
   return (
-    <Root>
+    <>
       <Button
         dataTestId="book-comp-publish"
-        onClick={e => {
+        onClick={() => {
           setIsOpen(true)
         }}
-        primary
-        size="small"
+        status="primary"
         {...props}
       >
         Publish
@@ -245,9 +245,11 @@ export default ({ book, bookComponents, setBookComponentStatus, ...props }) => {
                       menuPortalTarget={document.body}
                       onChange={selected => {
                         latestSelection = selected
+
                         selectedOptions[0].option = options.find(
                           opt => opt.value === selected.value,
                         )
+
                         setSelectedOptions([...selectedOptions])
                       }}
                       options={options}
@@ -313,6 +315,7 @@ export default ({ book, bookComponents, setBookComponentStatus, ...props }) => {
                 update: (store, { data: { publishBookComponents } }) => {
                   publishBookComponents.forEach(updateBookComponent => {
                     const { current } = updateBookComponent
+
                     try {
                       const data = cloneDeep(
                         store.readQuery({
@@ -322,15 +325,18 @@ export default ({ book, bookComponents, setBookComponentStatus, ...props }) => {
                           },
                         }),
                       )
+
                       data.getBookComponent.fileVersions = data.getBookComponent.fileVersions.map(
                         (file, index) => {
                           if (index === 0) {
                             file.publishedDate = new Date().toISOString()
                             file.status = 'published'
                           }
+
                           return file
                         },
                       )
+
                       // Write our data back to the cache.
                       store.writeQuery({
                         data,
@@ -351,25 +357,24 @@ export default ({ book, bookComponents, setBookComponentStatus, ...props }) => {
                     })),
                 },
               })
+
               setIsOpen(false)
             }}
-            primary
-            size="small"
+            status="primary"
           >
             {s('pages.publish')}
           </Button>
 
           <Button
-            color={th('colorPrimary')}
             data-test-id="cancel-book-comp-publish"
             onClick={() => setIsOpen(false)}
-            outline
-            size="small"
+            outlined
+            status="primary"
           >
             {s('form.cancel')}
           </Button>
         </ModalFooter>
       </Modal>
-    </Root>
+    </>
   )
 }

@@ -1,5 +1,3 @@
-export { default as Button } from './components/Button'
-
 export { default as Dropdown } from './components/Dropdown'
 
 export { default as Section } from './components/Section'

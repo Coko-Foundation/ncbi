@@ -7,7 +7,7 @@ import React, { useEffect, useState } from 'react'
 import { useMutation } from '@apollo/client'
 import styled from 'styled-components'
 import query from '../graphql'
-import { ActionBar, ButtonGroup, IconButton } from '../../../components'
+import { ActionBar, ButtonGroup, Button } from '../../../components'
 import ConfirmPublishing from './ConfirmPublishing'
 import FeedBack from './FeedBack'
 import ReadyToPublishModal from './ReadyToPublishModal'
@@ -215,7 +215,7 @@ const Preview = ({ book, values }) => {
               primary
             />
 
-            <IconButton
+            <Button
               data-test-id="save-book-component-metadata"
               disabled={disableReadyToPublish(values)}
               key="2"
@@ -235,11 +235,9 @@ const Preview = ({ book, values }) => {
                   setReadyToPublish()
                 }
               }}
-              secondary
-              size="small"
             >
               Ready to publish
-            </IconButton>
+            </Button>
           </ButtonGroup>
         }
         rightComponent={

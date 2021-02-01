@@ -4,13 +4,14 @@
 
 import React, { useImperativeHandle } from 'react'
 import { withFormik, Form, Field, ErrorMessage } from 'formik'
-import { ErrorText, Button } from '@pubsweet/ui'
+import { ErrorText } from '@pubsweet/ui'
 import { th } from '@pubsweet/ui-toolkit'
 import { isEmpty, groupBy, map, flatten, uniqBy } from 'lodash'
 import styled from 'styled-components'
 import OrganisationUsersInput from './OrganisationUsersInput'
 import RolesInput from './RolesInput'
 import UsersTable from './UsersTable'
+import { Button } from '../../../../components'
 
 const Wraper = styled.div`
   display: flex;
@@ -27,26 +28,17 @@ const AddMember = styled.div`
   display: flex;
 `
 
-const ButtonAddMember = styled(Button)`
-  background: white;
-  border: ${th('borderWidth')} ${th('borderStyle')} ${th('colorPrimary')};
-  border-radius: ${th('borderRadius')};
-  color: ${th('colorPrimary')};
-  cursor: pointer;
-  height: calc(${th('gridUnit')} * 5);
-  margin: 0;
-  padding-bottom: 0;
-  padding-top: 0;
-  width: 100px;
+// const ButtonAddMember = styled(Button)`
+//   width: 100px;
 
-  &:hover {
-    background: transparent;
-  }
+//   &:hover {
+//     background: transparent;
+//   }
 
-  &:focus {
-    background: transparent;
-  }
-`
+//   &:focus {
+//     background: transparent;
+//   }
+// `
 
 const findSpecifiedTeam = (teams, teamId) => {
   const foundTeam = teams.filter(team => teamId.includes(team.id))
@@ -153,7 +145,7 @@ const Basic = ({
               value={findSpecifiedTeam(teamBookMembers, values.added.teamId)}
             />
             <ErrorMessage component={ErrorText} name="organisationId" />
-            <ButtonAddMember
+            <Button
               icon="add"
               onClick={() => {
                 const found = values.teamMembers.find(
@@ -181,11 +173,11 @@ const Basic = ({
                   })
                 }
               }}
-              primary
-              size="small"
+              outlined
+              status="primary"
             >
               Add Member
-            </ButtonAddMember>
+            </Button>
           </AddMember>
 
           <>

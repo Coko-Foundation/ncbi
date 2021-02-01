@@ -1,13 +1,13 @@
 /* eslint-disable react/prop-types */
 import React from 'react'
 import styled from 'styled-components'
-import { ErrorText, Button } from '@pubsweet/ui'
+import { ErrorText } from '@pubsweet/ui'
 import { Field } from 'formik'
 import { Redirect } from 'react-router-dom'
 
 import { FormWrapper } from '../../components/FormElements'
 
-import { TextFieldComponent } from '../../components'
+import { TextFieldComponent, Button } from '../../components'
 
 const InlineInputs = styled.div`
   display: flex;
@@ -44,13 +44,7 @@ const SignupForm = ({
           <Redirect to={`/loginNcbi${window.location.search}`} />
         )}
         {status?.error && <ErrorText>{status.error}</ErrorText>}
-        <Button
-          disabled={!isValid}
-          fullWidth
-          label="Register"
-          primary
-          type="submit"
-        >
+        <Button disabled={!isValid} onClick={handleSubmit} status="primary">
           Register
         </Button>
       </form>

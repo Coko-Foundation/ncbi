@@ -4,16 +4,19 @@
 import React, { useState } from 'react'
 import styled from 'styled-components'
 import { TextField, Icon } from '@pubsweet/ui'
+import { grid } from '@pubsweet/ui-toolkit'
 import query from '../graphql'
 import { Table } from '../../../components/Datatable'
 import useMenu from '../../../common/useMenu'
 import {
   Document,
   TableWithToolbar,
-  IconButton as ButtonIcon,
+  SecondaryMenu,
+  Button,
   NavBar,
   SvgIcon,
   Filter,
+  ButtonGroup,
 } from '../../../components'
 import {
   DeleteBulk,
@@ -31,6 +34,10 @@ const Root = styled.div`
   display: flex;
   flex-direction: column;
   width: 100%;
+`
+
+const ButtonsWrapper = styled.div`
+  padding: 0 ${grid(2)};
 `
 
 const TitleWrap = styled.div`
@@ -58,8 +65,8 @@ const SearchMenu = ({ triggerSearch }) => {
   )
 }
 
-const HideArchive = () => <ButtonIcon>Hide archived</ButtonIcon>
-const FilterButton = () => <ButtonIcon icon="filter" />
+const HideArchive = () => <Button>Hide archived</Button>
+const FilterButton = () => <Button icon="filter" />
 
 const filterItems = [
   {
@@ -204,10 +211,12 @@ const BooksCollectionsPage = ({
     <Root>
       {/* <NavBar /> */}
       {canCreate && (
-        <div>
-          <CreateBook organization={organization} />
-          <Collection organization={organization} />
-        </div>
+        <ButtonsWrapper>
+          <ButtonGroup>
+            <CreateBook organization={organization} />
+            <Collection organization={organization} />
+          </ButtonGroup>
+        </ButtonsWrapper>
       )}
       <TableWithToolbar
         pushRightAfter={3}

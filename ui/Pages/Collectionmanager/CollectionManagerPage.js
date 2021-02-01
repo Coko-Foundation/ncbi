@@ -18,7 +18,7 @@ import {
   DragAndDrop,
   NavBar,
   Document,
-  IconButton,
+  Button,
   Line,
   Notification,
   SvgIcon,
@@ -255,36 +255,32 @@ const BookManagerPage = ({
             setSelectAll={setSelectAll}
             groups={data?.getCollection?.groups}
           />,
-          <IconButton
+          <Button
             outlined
-            color={th('colorPrimary')}
+            status="primary"
             icon="download"
-            size="small"
             // onClick={() => setIsOpen(false)}
           >
             Download
-          </IconButton>,
-          <IconButton
+          </Button>,
+          <Button
             outlined
-            color={th('colorPrimary')}
             icon="archive"
-            size="small"
+            status="primary"
             // onClick={() => setIsOpen(false)}
           >
             Archive
-          </IconButton>,
-          <IconButton
-            color={th('colorErrorLight')}
-            danger
+          </Button>,
+          <Button
+            status="danger"
             data-test-id="cancel-book-metadata"
             icon="x"
             iconPosition="end"
             // onClick={() => setIsOpen(false)}
             outlined
-            size="small"
           >
             Remove from collection
-          </IconButton>,
+          </Button>,
         ]}
         position="fixed"
         pushRightAfter={1}

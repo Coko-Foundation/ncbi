@@ -5,7 +5,7 @@
 /* eslint-disable react/prop-types */
 import React, { useImperativeHandle } from 'react'
 import { withFormik, Form, Field, ErrorMessage } from 'formik'
-import { ErrorText, Button } from '@pubsweet/ui'
+import { ErrorText } from '@pubsweet/ui'
 import { th } from '@pubsweet/ui-toolkit'
 import { isEmpty, groupBy, map } from 'lodash'
 import styled from 'styled-components'
@@ -13,6 +13,8 @@ import query from '../../../graphql'
 import OrganisationUsersInput from './OrganisationUsersInput'
 import RolesInput from './RolesInput'
 import UsersTable from './UsersTable'
+
+import { Button } from '../../../../../components'
 
 const Wraper = styled.div`
   display: flex;
@@ -29,25 +31,6 @@ const AddMember = styled.div`
   display: flex;
 `
 
-const ButtonAddMember = styled(Button)`
-  color: ${th('colorPrimary')};
-  border: ${th('borderWidth')} ${th('borderStyle')} ${th('colorPrimary')};
-  border-radius: ${th('borderRadius')};
-  cursor: pointer;
-  background: white;
-  margin: 0;
-  padding-top: 0;
-  padding-bottom: 0;
-  height: calc(${th('gridUnit')} * 5);
-  width: 100px;
-  &:hover {
-    background: transparent;
-  }
-  &:focus {
-    background: transparent;
-  }
-`
-
 const teamOptions = teams =>
   teams.map(({ id, name }) => ({
     value: id,
@@ -56,6 +39,7 @@ const teamOptions = teams =>
 
 const findSpecifiedTeam = (teams, teamId) => {
   const foundTeam = teams.filter(team => teamId.includes(team.id))
+
   if (foundTeam) {
     return foundTeam.map(tm => ({
       value: tm.id,
@@ -86,9 +70,11 @@ const Basic = ({
     triggerSave: async () => {
       submitForm()
       const isValid = await validateForm()
+
       if (isEmpty(isValid)) {
         return values
       }
+
       return false
     },
     unassign: async selected => {
@@ -126,6 +112,7 @@ const Basic = ({
                     }),
                   )
                 }
+
                 return []
               }}
               onChange={selected => {
@@ -160,7 +147,7 @@ const Basic = ({
               value={findSpecifiedTeam(book.teams, values.added.teamId)}
             />
             <ErrorMessage component={ErrorText} name="organisationId" />
-            <ButtonAddMember
+            <Button
               data-test-id="add-member"
               icon="add"
               onClick={() => {
@@ -169,6 +156,7 @@ const Basic = ({
                     team.userId === values.added.userId &&
                     values.added.teamId.includes(team.teamId),
                 )
+
                 if (values.added.userId && values.added.teamId && !found) {
                   values.added.teamId.forEach((input, index) => {
                     setFieldValue(
@@ -188,11 +176,10 @@ const Basic = ({
                   })
                 }
               }}
-              primary
-              size="small"
+              status="primary"
             >
               Add Member
-            </ButtonAddMember>
+            </Button>
           </AddMember>
 
           <>
@@ -227,11 +214,13 @@ const FormBookMetadata = withFormik({
   validate: values => {
     const errors = {}
     const teamUsers = values.teamMembers.filter(tm => tm.teamId === null)
+
     if (teamUsers.length > 0) {
       teamUsers.forEach(tm => {
         if (!errors[tm.id]) {
           errors[tm.id] = {}
         }
+
         errors[tm.id].roles = 'User should be assigned at least one role'
       })
     }

@@ -5,7 +5,7 @@ import styled from 'styled-components'
 import { th } from '@pubsweet/ui-toolkit'
 
 import {
-  IconButton,
+  Button,
   Modal,
   ModalBody,
   ModalHeader,
@@ -48,24 +48,25 @@ const ReadyToPublishModal = ({
       </ModalBody>
 
       <ModalFooter>
-        <IconButton
+        <Button
           data-test-id="ready-to-publish"
           onClick={async () => {
             confirmAction()
             setIsOpen(false)
           }}
-          primary
+          status="primary"
         >
           Ready to publish
-        </IconButton>
+        </Button>
 
-        <IconButton
+        <Button
           data-test-id="cancel-ready-to-publish"
           onClick={() => setIsOpen(false)}
           outlined
+          status="primary"
         >
           {s('form.cancel')}
-        </IconButton>
+        </Button>
       </ModalFooter>
     </Modal>
   )

@@ -1,16 +1,16 @@
 /* eslint-disable no-restricted-globals */
 import React, { useRef } from 'react'
 import PropTypes from 'prop-types'
+import styled from 'styled-components'
 import { groupBy, map, cloneDeep } from 'lodash'
 import { useMutation } from '@apollo/client'
 import { getOperationName } from '@apollo/client/utilities'
-import styled from 'styled-components'
-import { Button, IconButton as uiIconButton } from '@pubsweet/ui'
 import {
   TableWithToolbar,
   ActionBar,
   Notification,
   ButtonGroup,
+  Button,
 } from '../../../components'
 import FormBookComponentTeam from './teams/FormBookComponentTeam'
 
@@ -23,14 +23,6 @@ const FormWrapper = styled.div`
 
   > div:first-child {
     flex-grow: 1;
-  }
-`
-
-const IconButton = styled(uiIconButton)`
-  padding-right: 8px;
-
-  svg {
-    max-width: 20px;
   }
 `
 
@@ -148,23 +140,18 @@ const ManageTeams = ({ values, book }) => {
           <ActionBar
             leftComponent={
               <ButtonGroup>
-                <Button
-                  key="save"
-                  onClick={handleClickSave}
-                  primary
-                  size="small"
-                >
+                <Button key="save" onClick={handleClickSave} status="primary">
                   Save
                 </Button>
-                <IconButton
+                <Button
                   icon="trash-2"
                   key="trash"
                   onClick={() => handleClickRemove(tableProps)}
-                  primary
-                  size="small"
+                  status="primary"
+                  outlined
                 >
                   Remove from team
-                </IconButton>
+                </Button>
               </ButtonGroup>
             }
           />

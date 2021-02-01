@@ -2,11 +2,12 @@
 /* eslint-disable no-unused-expressions */
 /* eslint-disable react/prop-types */
 import React from 'react'
-import { Button } from '@pubsweet/ui'
 import moment from 'moment'
 import config from 'config'
 import styled from 'styled-components'
+import { Link } from '@pubsweet/ui'
 import { TableLocalData } from '../../../../components/Datatable'
+
 //#region styledComponent
 const StyledTableLocalData = styled(TableLocalData)`
   .ReactVirtualized__Table__rowColumn {
@@ -14,16 +15,15 @@ const StyledTableLocalData = styled(TableLocalData)`
   }
 `
 
-const StyledButton = styled(Button)`
+const StyledLink = styled(Link)`
   text-transform: none;
 `
+
 //#endregion
 const ReviewFiles = ({ files = [] }) => {
   const columns = [
     {
-      cellRenderer: () => ({ cellData }) => (
-        <StyledButton>{cellData}</StyledButton>
-      ),
+      cellRenderer: () => ({ cellData }) => <StyledLink>{cellData}</StyledLink>,
       dataKey: 'name',
       disableSort: true,
       label: 'Filename ',

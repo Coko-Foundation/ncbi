@@ -2,7 +2,6 @@
 /* eslint-disable jsx-a11y/label-has-for */
 /* eslint-disable react/prop-types */
 import React, { useState } from 'react'
-import { Button } from '@pubsweet/ui'
 import { useQuery } from '@apollo/client'
 import _ from 'lodash'
 import 'react-datepicker/dist/react-datepicker.css'
@@ -10,7 +9,7 @@ import { th } from '@pubsweet/ui-toolkit'
 import moment from 'moment'
 import styled from 'styled-components'
 import query from '../graphql'
-import { ActionBar, Status } from '../../../components'
+import { ActionBar, Status, Button } from '../../../components'
 
 import { TableLocalData } from '../../../components/Datatable'
 import ErrorsHelp from './ErrorsHelp'
@@ -47,9 +46,17 @@ const ShowMore = styled.div`
   width: 100%;
 
   button {
+    background: ${th('colorBackground')};
     bottom: -17px;
     padding: 0 10px;
     position: absolute;
+
+    & :hover,
+    :active,
+    :focus {
+      background: ${th('colorBackground')};
+      opacity: 1;
+    }
   }
 `
 
@@ -181,14 +188,11 @@ const Errors = ({ book, values }) => {
 
         <ShowMore>
           <Button
-            background="#ffffff"
-            color={th('colorPrimary')}
             onClick={() => {
               setShowHistory(!showHistory)
             }}
-            outline
-            primary
-            size="small"
+            outlined
+            status="primary"
           >
             {`${showHistory ? 'hide history' : ' show history'}`}
           </Button>

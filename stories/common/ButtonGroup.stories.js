@@ -1,14 +1,13 @@
 import React from 'react'
-import { ButtonGroup, IconButton } from '../../ui/components'
+import { ButtonGroup, Button } from '../../ui/components'
 
 export const Base = args => (
   <ButtonGroup {...args}>
-    {' '}
-    <IconButton primary>Publish</IconButton>
-    <IconButton icon="plus-circle" outlined>
+    <Button status="primary">Publish</Button>
+    <Button icon="plus-circle" outlined>
       Add
-    </IconButton>
-    <IconButton icon="trash" />
+    </Button>
+    <Button icon="trash-2" status="danger" />
   </ButtonGroup>
 )
 

@@ -4,8 +4,8 @@ import styled from 'styled-components'
 import PropTypes from 'prop-types'
 // import { th } from '@pubsweet/ui-toolkit'
 import { Icon } from '@pubsweet/ui'
-
-import { Button, Modal, ModalBody, ModalHeader, ModalFooter } from '../index'
+import { Button } from './common'
+import { Modal, ModalBody, ModalHeader, ModalFooter } from '../index'
 
 const Center = styled.div`
   text-align: center;

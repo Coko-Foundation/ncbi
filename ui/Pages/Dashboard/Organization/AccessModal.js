@@ -5,7 +5,7 @@ import { getOperationName } from '@apollo/client/utilities'
 import PropTypes from 'prop-types'
 
 import {
-  IconButton,
+  Button,
   Modal,
   ModalBody,
   ModalHeader,
@@ -37,7 +37,7 @@ const AccessModal = ({
       </ModalBody>
 
       <ModalFooter>
-        <IconButton
+        <Button
           data-test-id="request-access"
           onClick={async () => {
             const formData = await modalRef.current.triggerSave()
@@ -67,17 +67,19 @@ const AccessModal = ({
 
             setIsOpen(false)
           }}
-          primary
+          status="primary"
         >
           {s('form.requestAccess')}
-        </IconButton>
+        </Button>
 
-        <IconButton
+        <Button
           data-test-id="cancel-request-access"
           onClick={() => setIsOpen(false)}
+          outlined
+          status="primary"
         >
           {s('form.cancel')}
-        </IconButton>
+        </Button>
       </ModalFooter>
     </Modal>
   )

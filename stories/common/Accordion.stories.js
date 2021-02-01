@@ -1,7 +1,7 @@
 import React from 'react'
 import styled from 'styled-components'
 import { th } from '@pubsweet/ui-toolkit'
-import { IconButton, Accordion, ButtonGroup } from '../../ui/components'
+import { Button, Accordion, ButtonGroup } from '../../ui/components'
 
 const Content = styled.div`
   align-items: center;
@@ -25,18 +25,18 @@ Base.args = {
 
 const RightComponent = (
   <ButtonGroup>
-    <IconButton
+    <Button
       icon="plus"
       key="1"
       onClick={e => {
         e.stopPropagation()
       }}
-      primary
+      status="primary"
     >
       Upload Files
-    </IconButton>
+    </Button>
 
-    <IconButton
+    <Button
       icon="plus"
       key="2"
       onClick={e => {
@@ -45,15 +45,15 @@ const RightComponent = (
       outlined
     >
       Another button
-    </IconButton>
+    </Button>
 
-    <IconButton
-      danger
-      icon="trash"
+    <Button
+      icon="trash-2"
       key="3"
       onClick={e => {
         e.stopPropagation()
       }}
+      status="danger"
     />
   </ButtonGroup>
 )
