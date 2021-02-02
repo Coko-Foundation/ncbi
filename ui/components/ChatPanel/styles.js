@@ -6,8 +6,8 @@ import { Icon } from '@pubsweet/ui'
 // import Modal from 'react-modal'
 import { th } from '@pubsweet/ui-toolkit'
 
+import Modal from 'react-modal'
 import { Button } from '../common'
-import Modal from '../Modal/Modal'
 import uiModalBody from '../Modal/ModalBody'
 
 export const Root = styled.div`
@@ -41,16 +41,18 @@ export const FeedBackItemsContainer = styled.div`
 `
 
 export const StyledModal = styled(Modal)`
-  > div {
-    width: 100%;
-    height: 100%;
-  }
+  background: #ffffff;
   border: 1px solid #eee;
-  position: fixed;
-  top: 143px;
-  right: 0 !important;
-  bottom: 0px !important;
+  bottom: 0px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  left: none;
   min-width: 35%;
+  position: fixed;
+  right: 0;
+  top: 143px;
+  font-family: ${th('fontInterface')};
 `
 
 export const FeedBack = styled.div`
