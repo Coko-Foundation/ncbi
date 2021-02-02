@@ -4,6 +4,8 @@ import PropTypes from 'prop-types'
 import { th, grid } from '@pubsweet/ui-toolkit'
 import Tab from './Tab'
 
+const Wrapper = styled.div``
+
 // #region styled-components
 const TabsContainer = styled.div`
   background: ${props =>
@@ -13,12 +15,17 @@ const TabsContainer = styled.div`
   padding: ${grid(1)} ${grid(2)} 0 ${grid(2)};
 `
 
+const RightBox = styled.div`
+  display: inline-flex;
+  float: right;
+`
+
 const TabContent = styled.div`
   padding-top: ${grid(1)};
 `
 // #endregion
 
-const Tabs = ({ activeKey, tabItems, dynamic }) => {
+const Tabs = ({ activeKey, className, tabItems, dynamic, rightComponent }) => {
   const [activeTab, setActiveTab] = useState(activeKey)
 
   const onClickTabItem = key => {
@@ -26,7 +33,7 @@ const Tabs = ({ activeKey, tabItems, dynamic }) => {
   }
 
   return (
-    <>
+    <Wrapper className={className}>
       <TabsContainer dynamic={dynamic}>
         {tabItems &&
           tabItems.map(tabItem => (
@@ -39,6 +46,7 @@ const Tabs = ({ activeKey, tabItems, dynamic }) => {
               onClick={() => onClickTabItem(tabItem.key)}
             />
           ))}
+        <RightBox>{rightComponent}</RightBox>
       </TabsContainer>
       <TabContent>
         {tabItems.map((tabItem, index) => {
@@ -46,7 +54,7 @@ const Tabs = ({ activeKey, tabItems, dynamic }) => {
           return ''
         })}
       </TabContent>
-    </>
+    </Wrapper>
   )
 }
 
@@ -57,12 +65,15 @@ Tabs.propTypes = {
   dynamic: PropTypes.bool,
   /** List of Tab elements */
   tabItems: PropTypes.arrayOf(PropTypes.element),
+  /** An optional component aligned to the right */
+  rightComponent: PropTypes.node,
 }
 
 Tabs.defaultProps = {
   activeKey: '',
   dynamic: false,
   tabItems: [],
+  rightComponent: null,
 }
 
 export default Tabs

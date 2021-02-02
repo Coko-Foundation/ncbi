@@ -63,4 +63,18 @@ export const TabsDynamic = () => {
   return <Tabs activeKey="1" dynamic tabItems={dynamicSections} />
 }
 
+export const TabsRightComponent = () => {
+  return (
+    <Tabs
+      activeKey="1"
+      rightComponent={
+        <Button outlined status="primary">
+          Preview
+        </Button>
+      }
+      tabItems={sections}
+    />
+  )
+}
+
 export default { component: Tabs, title: 'common/Tabs' }
