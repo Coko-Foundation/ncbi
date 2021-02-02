@@ -19,7 +19,6 @@ const {
   Channel,
   Division,
   File,
-  Message,
   Review,
   User,
 } = require('@pubsweet/models')
@@ -556,25 +555,9 @@ module.exports = {
     async reviewsFiles(bookComponent, _, ctx) {
       if (bookComponent.componentType === 'part') return []
 
-      const channel = await Channel.query().findOne({
-        bookComponentVersionId: bookComponent.bookComponentVersionId,
-      })
-
-      const messages = await Message.query().whereIn('channelId', [channel.id])
-
-      const files = await File.query()
-        .select([
-          'files.id',
-          'files.created',
-          'files.updated',
-          'files.fileSize',
-          'files.mimeType',
-          'files.name',
-          'files.category',
-        ])
-        .whereIn('id', flatten(messages.map(message => message.files)))
-
-      return files
+      return await BookComponent.getFiles({})
+        .where({ 'book_component_files.category': 'review' })
+        .for([bookComponent.id])
     },
     async reviewsResponse(bookComponent, _, ctx) {
       return (
@@ -592,9 +575,9 @@ module.exports = {
         .where({ parentId })
         .orWhere({ id: parentId, parentId: null })
 
-      return await BookComponent.getFiles({}).for(
-        publishedBookComponents.map(bc => bc.id),
-      )
+      return await BookComponent.getFiles({})
+        .where({ 'book_component_files.category': 'supplementary' })
+        .for(publishedBookComponents.map(bc => bc.id))
     },
   },
   Mutation: {

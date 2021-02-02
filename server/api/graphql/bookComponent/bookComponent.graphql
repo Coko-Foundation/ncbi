@@ -15,7 +15,7 @@ type BookComponent {
   bookComponentVersionId: ID!
   bookComponents: [ID]
   fileVersions: [BookComponentVersion]
-  reviewsFiles: [File]
+  reviewsFiles: [BookComponentFile]
   reviewsResponse: [ReviewResponse]
   supplementaryFiles: [BookComponentFile]
   publishedVersions: [BookComponent]

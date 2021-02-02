@@ -149,6 +149,10 @@ const bookComponent = `
     id
     name
     created
+    owner {
+      id
+      username
+    }
   }
   reviewsResponse {
     id
