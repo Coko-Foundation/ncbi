@@ -48,6 +48,7 @@ class Chapter {
     if (bookComponent) {
       const chapter = new Chapter({
         ...bookComponent,
+        ownerId: data.ownerId,
         metadata: {
           ...bookComponent.metadata,
           fileId: data.fileId,
