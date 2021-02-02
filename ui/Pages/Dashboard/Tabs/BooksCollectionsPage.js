@@ -9,7 +9,7 @@ import query from '../graphql'
 import { Table } from '../../../components/Datatable'
 import useMenu from '../../../common/useMenu'
 import {
-  Document,
+  DocumentIcon,
   TableWithToolbar,
   SecondaryMenu,
   Button,
@@ -130,7 +130,7 @@ const BooksCollectionsPage = ({
   const columns = [
     {
       cellRenderer: () => ({ cellData }) => (
-        <Document format={cellData || 'word'} /> // todo: this has to be changed depending on the collection type
+        <DocumentIcon format={cellData || 'word'} /> // todo: this has to be changed depending on the collection type
       ),
       dataKey: 'workflow',
       disableSort: true,

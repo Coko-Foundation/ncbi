@@ -114,7 +114,7 @@ const customStyles = {
   }),
   menu: (provided, state) => ({
     ...provided,
-    border: `1px solid ${th('borderColor')}`,
+    border: `1px solid ${th('colorBorder')}`,
     borderRadius: '2px',
     boxShadow: '0px 0px 4px rgba(0, 0, 0, 0.25)',
     boxSizing: 'border-box',

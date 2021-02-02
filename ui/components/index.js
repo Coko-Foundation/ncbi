@@ -12,7 +12,6 @@ export { default as Toggle } from './Toggle'
 export { default as Pagination } from './Datatable/Pagination'
 export { default as Datatable } from './Datatable/Table'
 
-export { default as Document } from './Document'
 export { default as Status } from './Status'
 
 export { default as Modal } from './Modal/Modal'
@@ -40,6 +39,7 @@ export {
   SvgIcon,
   Button,
   Checkbox,
+  DocumentIcon,
 } from './common'
 
 export { default as SecondaryMenu } from './SecondaryMenu'

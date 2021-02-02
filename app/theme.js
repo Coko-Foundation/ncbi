@@ -65,7 +65,7 @@ const TextField = css`
   }
 
   input :focus {
-    border: 1px solid ${th('borderColor')};
+    border: 1px solid ${th('colorBorder')};
     box-shadow: 0 0 1px ${th('colorPrimary')};
     outline: none;
   }
@@ -126,9 +126,11 @@ const edits = {
   colorApprove: '#578000',
   colorPrimary: '#205493',
   colorSecondary: '#5792D8',
+  colorGreyLight: '#e7e7e7',
   colorDisabled: '#BDBDBD',
-  borderColor: '#aeb0b5',
+  colorBorder: '#aeb0b5',
   colorErrorLight: '#B40422',
+  colorSuccess: '#2E8540',
 
   // colors for statuses
   colorRevise: '#FDB81E',
@@ -145,8 +147,6 @@ const edits = {
   colorPrimaryDark: '#212121',
   colorPrimaryDarker: '#205493;',
   colorWhite: '#ffffff;',
-  colorGrey: '#aeb0B5;',
-  colorGreyLight: '#eeeeee;',
   cssOverrides: {
     ui: {
       Accordion,

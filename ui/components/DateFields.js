@@ -35,7 +35,7 @@ const TextFieldUI = styled(TextField)`
   width: ${props => (props.width ? props.width : '100%')};
 
   [type='text'] {
-    border-color: ${th('colorGrey')};
+    border-color: ${th('colorBorder')};
     border-radius: ${th('borderRadius')};
     border-style: solid;
     border-width: 1px;

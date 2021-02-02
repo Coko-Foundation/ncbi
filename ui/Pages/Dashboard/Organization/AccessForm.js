@@ -87,7 +87,7 @@ const FunderSearch = styled.div`
 
 const LiStyled = styled.li`
   background: white;
-  border-bottom: 1px solid ${th('colorGrey')};
+  border-bottom: 1px solid ${th('colorBorder')};
   cursor: pointer;
   display: flex;
   padding: ${th('gridUnit')};

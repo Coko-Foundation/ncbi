@@ -21,7 +21,7 @@ const Ul = styled.ul`
 
   button.page-link {
     border: 2px solid
-      ${props => (props.versionStyle ? th('colorGrey') : th('colorPrimary'))};
+      ${props => (props.versionStyle ? th('colorBorder') : th('colorPrimary'))};
     box-shadow: none !important;
     color: ${props =>
       props.versionStyle ? th('colorText') : th('colorPrimary')} !important;
@@ -65,7 +65,7 @@ const Ul = styled.ul`
 
   > li.page-item.active button.page-link {
     background-color: ${props =>
-      props.versionStyle ? th('colorGrey') : th('colorPrimary')}!important;
+      props.versionStyle ? th('colorBorder') : th('colorPrimary')}!important;
     color: ${props =>
       props.versionStyle ? th('colorText') : '#fff'} !important;
     font-weight: bold;
@@ -265,7 +265,7 @@ class Pagination extends Component {
                   status="primary"
                 >
                   {this.state.navigationIcons ? (
-                    <Icon color={th('colorGrey')}>chevrons-left</Icon>
+                    <Icon color={th('colorBorder')}>chevrons-left</Icon>
                   ) : (
                     <span className="">Previous</span>
                   )}
@@ -319,7 +319,7 @@ class Pagination extends Component {
                   status="primary"
                 >
                   {this.state.navigationIcons ? (
-                    <Icon color={th('colorGrey')}>chevrons-right</Icon>
+                    <Icon color={th('colorBorder')}>chevrons-right</Icon>
                   ) : (
                     <span className="">Next</span>
                   )}
