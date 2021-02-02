@@ -11,8 +11,8 @@ import {
   ActionBar as uiActionBar,
   DragAndDrop,
   NavBar,
-  Document,
   Button,
+  DocumentIcon,
   Line,
   SvgIcon,
   Notification,
@@ -374,7 +374,7 @@ const BookManagerPage = ({
         ]}
         pushRightAfter={1}
       >
-        <Document format={data?.getBook.workflow} />
+        <DocumentIcon format={data?.getBook.workflow} />
         <IconWraper>
           <SvgIcon
             name={

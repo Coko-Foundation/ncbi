@@ -132,7 +132,7 @@ export const File = styled.div`
 export const Label = styled.label`
   display: flex;
   cursor: ${props => (props.disabled ? 'disabled' : 'pointer')};
-  color: ${props => (props.disabled ? th('colorGrey') : th('colorText'))};
+  color: ${props => (props.disabled ? th('colorBorder') : th('colorText'))};
 `
 
 export const Action = styled.div`

@@ -19,7 +19,7 @@ import { Editor } from '../../../../components'
 
 // #region  Styled Components
 const TabContainer = styled.div`
-  border-bottom: 1px solid ${th('colorGrey')};
+  border-bottom: 1px solid ${th('colorBorder')};
   display: flex;
 `
 
@@ -29,7 +29,7 @@ const Block = styled.div`
 
 const TabTitle = styled.div`
   background: #fff;
-  border: 1px solid ${th('colorGrey')};
+  border: 1px solid ${th('colorBorder')};
   border-bottom: 0;
   border-top-left-radius: ${th('borderRadius')};
   border-top-right-radius: ${th('borderRadius')};

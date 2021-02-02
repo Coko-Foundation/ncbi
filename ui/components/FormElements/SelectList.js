@@ -7,7 +7,7 @@ import styled from 'styled-components'
 
 const Row = styled.div`
   align-items: center;
-  border-bottom: 1px solid ${th('colorGrey')};
+  border-bottom: 1px solid ${th('colorBorder')};
   display: flex;
   flex-direction: row;
   flex-wrap: wrap;
@@ -20,15 +20,18 @@ const Row = styled.div`
 const Label = styled.div`
   font-weight: 600;
 `
+
 const ListLabel = styled.div`
   border-bottom: 1px solid ${th('colorText')};
   font-weight: 600;
   margin-bottom: ${th('gridUnit')};
   padding-bottom: ${th('gridUnit')};
 `
+
 const SecondaryText = styled.div`
-  color: ${th('colorGrey')};
+  color: ${th('colorBorder')};
 `
+
 const Selection = styled.div`
   display: flex;
   flex-direction: column;
@@ -58,10 +61,12 @@ const SelectList = ({
             const exists = selectedOpt.filter(
               item => item.value === selected.value,
             )
+
             if (!exists.length) {
               selectedOpt.push(selected)
               setSelectedOpt([...selectedOpt])
             }
+
             onChange(selectedOpt)
           }}
           options={options}
@@ -93,4 +98,5 @@ const SelectList = ({
     </>
   )
 }
+
 export default SelectList
