@@ -1,0 +1,67 @@
+import React from 'react'
+import PropTypes from 'prop-types'
+import styled from 'styled-components'
+import { rotate360, th, grid } from '@pubsweet/ui-toolkit'
+
+// Courtesy of loading.io/css
+const SpinnerAnimation = styled.div`
+  align-items: center;
+  display: flex;
+  height: ${props => (props.pageLoader ? grid(7) : grid(4))};
+  justify-content: center;
+  width: ${props => (props.pageLoader ? grid(7) : grid(4))};
+
+  &:after {
+    animation: ${rotate360} 1s linear infinite;
+    border: 5px solid ${th('colorSecondary')};
+    border-color: ${th('colorSecondary')} transparent ${th('colorSecondary')}
+      transparent;
+    border-radius: 50%;
+    content: ' ';
+    display: block;
+    height: ${props => (props.pageLoader ? grid(5) : grid(2))};
+    margin: 1px;
+    width: ${props => (props.pageLoader ? grid(5) : grid(2))};
+  }
+`
+
+const LoadingPage = styled.div`
+  align-items: center;
+  display: flex;
+  height: 100%;
+  justify-content: center;
+  /* padding-bottom: ${grid(2)}; */
+`
+
+const Wrapper = styled.div`
+  align-items: center;
+  color: ${th('colorSecondary')};
+  display: inline-flex;
+  justify-content: center;
+`
+
+const Spinner = ({ pageLoader, label }) =>
+  pageLoader ? (
+    <LoadingPage>
+      <SpinnerAnimation pageLoader />
+    </LoadingPage>
+  ) : (
+    <Wrapper>
+      <SpinnerAnimation />
+      {label}
+    </Wrapper>
+  )
+
+Spinner.propTypes = {
+  /** Used to define a page blocking spinner */
+  pageLoader: PropTypes.bool,
+  /** Optional information text */
+  label: PropTypes.string,
+}
+
+Spinner.defaultProps = {
+  pageLoader: false,
+  label: null,
+}
+
+export default Spinner

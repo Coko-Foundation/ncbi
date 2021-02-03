@@ -5,7 +5,7 @@ import config from 'config'
 import styled from 'styled-components'
 import { LOGIN_NCBI_USER } from './graphql'
 import { getNcbiCookie, isLoggedinToMyNcbi } from '../../common/cookie'
-import Spinner from '../../components/Spinner'
+import { Spinner } from '../../components'
 
 const Centered = styled.div`
   position: absolute;
