@@ -24,7 +24,7 @@ import {
 } from './styles'
 
 import { LetterIcon, ApproveIcon, ReviewIcon, ReviseIcon } from '../Icons'
-import Spinner from '../Spinner'
+import { Spinner } from '../common'
 import Notification from '../Notification'
 
 const [RequestReview, RequestChanges, Approve, Comment] = [

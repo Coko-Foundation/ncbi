@@ -40,6 +40,7 @@ export {
   Button,
   Checkbox,
   DocumentIcon,
+  Spinner,
 } from './common'
 
 export { default as SecondaryMenu } from './SecondaryMenu'
@@ -48,7 +49,6 @@ export { default as TableWithToolbar } from './TableWithToolbar'
 export { default as ProgressBar } from './ProgressBar'
 export { default as DragAndDrop } from './DragAndDrop'
 export { default as DateFields } from './DateFields'
-export { default as Spinner } from './Spinner'
 export { default as NextPageButton } from './NextPageButton'
 export { default as ChatBox } from './ChatPanel/ChatBox'
 

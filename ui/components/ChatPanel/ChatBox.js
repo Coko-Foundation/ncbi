@@ -10,11 +10,10 @@ import _ from 'lodash'
 import Modal from 'react-modal'
 
 import ModalBodyUi from '../Modal/ModalBody'
-import Spinner from '../Spinner'
+import { Button, Spinner } from '../common'
 import NextPageButton from '../NextPageButton'
 
 import { Root, ContainerRight, FeedBackItemsContainer } from './styles'
-import { Button } from '../common'
 import ChatItem from './ChatItem'
 import ChatInput from './ChatInput'
 
