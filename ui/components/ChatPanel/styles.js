@@ -49,6 +49,7 @@ export const StyledModal = styled(Modal)`
   justify-content: flex-end;
   left: none;
   min-width: 35%;
+  max-width: 37%;
   position: fixed;
   right: 0;
   top: 143px;
