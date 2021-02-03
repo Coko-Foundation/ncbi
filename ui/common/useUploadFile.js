@@ -125,7 +125,7 @@ const reducer = (state, action) => {
 }
 
 export default book => {
-  const { acceptedFiles, getRootProps, getInputProps } = useDropzone()
+  const { acceptedFiles, getRootProps, getInputProps, open } = useDropzone()
   const { data } = useSubscription(query.UPLOAD_PROGRESS)
 
   let convertingBookComp = []
@@ -199,5 +199,6 @@ export default book => {
     getInputProps,
     getRootProps,
     isValid: state?.files?.every(file => file.status !== 'inValid'),
+    open,
   }
 }

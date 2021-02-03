@@ -68,6 +68,7 @@ const Files = ({ values = {} }) => {
     getInputProps,
     getRootProps,
     fileList: [fileVersion],
+    open,
   } = useUploadFile()
 
   const saveFileVersion = () => {
@@ -124,6 +125,10 @@ const Files = ({ values = {} }) => {
               accept:
                 '.doc,.docx,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document',
               multiple: false,
+              onClick: e => {
+                e.stopPropagation()
+                open()
+              },
             })}
           >
             <input {...getInputProps({ multiple: false })} />
