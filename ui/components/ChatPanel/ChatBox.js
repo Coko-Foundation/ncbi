@@ -18,7 +18,6 @@ import {
   FeedBackItemsContainer,
   StyledModal,
 } from './styles'
-import { Button } from '../common'
 import ChatItem from './ChatItem'
 import ChatInput from './ChatInput'
 

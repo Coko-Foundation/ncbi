@@ -1,9 +1,5 @@
-/* stylelint-disable order/properties-alphabetical-order */
-/* stylelint-disable declaration-no-important */
-
 import styled from 'styled-components'
 import { Icon } from '@pubsweet/ui'
-// import Modal from 'react-modal'
 import { th } from '@pubsweet/ui-toolkit'
 
 import Modal from 'react-modal'
@@ -21,50 +17,50 @@ export const PapperIcon = styled(Icon)`
 `
 
 export const ModalBody = styled(uiModalBody)`
-  margin-bottom: 0 !important;
-  max-width: 700px;
-  height: inherit;
-  max-height: calc(100vh - 170px) !important;
-  font-family: ${th('fontInterface')};
+  box-shadow: -15px 0px calc(${th('gridUnit')}*3) 0px rgba(33, 33, 33, 0.15);
   display: flex;
   flex-direction: column;
+  font-family: ${th('fontInterface')};
+  height: inherit;
   justify-content: flex-end;
-  overflow-y: auto !important;
+  margin-bottom: 0;
+  max-height: calc(100vh - 170px);
+  max-width: 700px;
+  overflow-y: auto;
   padding-right: 0;
-  box-shadow: -15px 0px calc(${th('gridUnit')}*3) 0px rgba(33, 33, 33, 0.15);
 `
 
 export const FeedBackItemsContainer = styled.div`
   display: flex;
   flex-direction: column;
-  overflow-y: auto !important;
+  overflow-y: auto;
 `
 
 export const StyledModal = styled(Modal)`
-  background: #ffffff;
+  background: ${th('colorBackground')};
   border: 1px solid #eee;
   bottom: 0px;
   display: flex;
   flex-direction: column;
+  font-family: ${th('fontInterface')};
   justify-content: flex-end;
   left: none;
-  min-width: 35%;
   max-width: 37%;
+  min-width: 35%;
   position: fixed;
   right: 0;
   top: 143px;
-  font-family: ${th('fontInterface')};
 `
 
 export const FeedBack = styled.div`
+  align-items: start;
+  color: ${th('colorText')};
   display: flex;
   flex-direction: column;
-  margin-bottom: ${th('gridUnit')};
-  color: ${th('colorText')};
   font-family: ${th('fontInterface')};
   font-size: ${th('fontSizeBase')};
   line-height: calc(${th('gridUnit')}*3);
-  align-items: start;
+  margin-bottom: ${th('gridUnit')};
 
   div {
     word-break: break-all;
@@ -72,23 +68,23 @@ export const FeedBack = styled.div`
 `
 
 export const FeedBackOptions = styled.div`
+  color: ${th('colorText')};
   display: flex;
   flex-direction: column;
-  margin-bottom: ${th('gridUnit')};
-  color: ${th('colorText')};
   font-family: ${th('fontInterface')};
   font-size: ${th('fontSizeBase')};
   line-height: calc(${th('gridUnit')}*3);
-  margin-top: ${th('gridUnit')};
+  margin-bottom: ${th('gridUnit')};
   margin-right: ${th('gridUnit')};
+  margin-top: ${th('gridUnit')};
 `
 
 export const ChatContainer = styled.div`
   border-top: calc(${th('gridUnit')} / 4) solid #eee;
   display: flex;
   justify-content: space-between;
-  width: 100%;
   margin-bottom: ${th('gridUnit')};
+  width: 100%;
 `
 
 export const Container = styled.div`
@@ -101,8 +97,8 @@ export const ContainerRight = styled.div`
   display: flex;
   flex-direction: row-reverse;
   justify-content: end;
-  margin-top: 5px;
   margin-bottom: -${th('gridUnit')};
+  margin-top: 5px;
   max-width: 100%;
   padding-right: calc(${th('gridUnit')}*3);
 `
@@ -113,42 +109,42 @@ export const Author = styled.div`
 `
 
 export const Date = styled.div`
-  width: 50%;
   display: flex;
   justify-content: flex-end;
   margin-right: ${th('gridUnit')};
+  width: 50%;
 `
 
 export const Type = styled.div`
-  width: 100%;
   color: ${props => props.color};
+  width: 100%;
 `
 
 export const File = styled.div`
-  width: 100%;
-  text-decoration: underline;
-  display: flex;
   color: #686868;
   cursor: s-resize;
+  display: flex;
+  text-decoration: underline;
+  width: 100%;
 `
 
 export const Label = styled.label`
-  display: flex;
-  cursor: ${props => (props.disabled ? 'disabled' : 'pointer')};
   color: ${props => (props.disabled ? th('colorBorder') : th('colorText'))};
+  cursor: ${props => (props.disabled ? 'disabled' : 'pointer')};
+  display: flex;
 `
 
 export const Action = styled.div`
-  width: 100%;
-  text-align: center;
   border-bottom: 1px solid ${th('colorPrimary')};
   line-height: 0.1em;
   margin: ${th('gridUnit')} 0 calc(${th('gridUnit')}*4);
+  text-align: center;
+  width: 100%;
 
   span {
-    font-weight: 600;
-    background: ${th('colorGreyLight')} !important;
+    background: ${th('colorGreyLight')};
     color: ${th('colorPrimary')};
+    font-weight: 600;
     padding: ${th('gridUnit')};
   }
 `
@@ -157,8 +153,8 @@ export const VerticalContainer = styled.div`
   display: flex;
   flex-direction: column;
   flex-grow: 1;
-  margin-top: ${th('gridUnit')};
   justify-content: space-between;
+  margin-top: ${th('gridUnit')};
   position: relative;
 
   .mentions--multiLine .mentions__control {
@@ -167,35 +163,34 @@ export const VerticalContainer = styled.div`
 
   .mentions--multiLine .mentions__highlighter {
     border: 1px solid transparent;
-    padding: ${th('gridUnit')};
-    padding-bottom: 40px !important;
-    outline: 0;
-    height: 160px !important;
-    max-height: 160px !important;
-    overflow: auto !important;
-    text-rendering: geometricPrecision;
+    height: 160px;
     line-height: calc(${th('gridUnit')}*3);
+    max-height: 160px;
+    outline: 0;
+    overflow: auto;
+    padding: ${th('gridUnit')};
+    padding-bottom: 40px;
+    text-rendering: geometricPrecision;
   }
 
   textarea {
-    height: 160px;
-    max-height: 160px !important;
-    overflow: auto !important;
-    padding-bottom: 40px !important;
     border-radius: ${th('borderRadius')};
+    height: 160px;
+    max-height: 160px;
+    overflow: auto;
+    padding-bottom: 40px;
     resize: none;
   }
 
   .mentions--multiLine .mentions__input {
     border: 1px solid silver;
-    padding: ${th('gridUnit')};
-    outline: 0;
-    text-rendering: geometricPrecision;
-    height: 160px !important;
-    max-height: 160px !important;
-    /* max-width: 500px; */
-    overflow: auto !important;
+    height: 160px;
     line-height: calc(${th('gridUnit')}*3);
+    max-height: 160px;
+    outline: 0;
+    overflow: auto;
+    padding: ${th('gridUnit')};
+    text-rendering: geometricPrecision;
   }
 
   .mentions__suggestions__list {
@@ -205,8 +200,8 @@ export const VerticalContainer = styled.div`
   }
 
   .mentions__suggestions__item {
-    padding: 5px 15px;
     border-bottom: 1px solid rgba(0, 0, 0, 0.15);
+    padding: 5px 15px;
   }
 
   .mentions__suggestions__item--focused {
@@ -214,52 +209,52 @@ export const VerticalContainer = styled.div`
   }
 
   .mentions__mention {
-    position: relative;
-    z-index: 1;
     color: blue;
+    pointer-events: none;
+    position: relative;
+    text-decoration: underline;
     text-shadow: 1px 1px 1px white, 1px -1px 1px white, -1px 1px 1px white,
       -1px -1px 1px white;
-    text-decoration: underline;
-    pointer-events: none;
+    z-index: 1;
   }
 `
 
 export const ButtonsContainer = styled.div`
-  display: flex;
-  position: absolute;
-  right: 4;
+  align-content: flex-end;
   bottom: ${props =>
     props.hasFileUploaded && !props.hideFiles ? '30px' : ' 4px'};
-  width: 100%;
+  display: flex;
   justify-content: space-between;
-  align-content: flex-end;
+  position: absolute;
+  right: 4;
+  width: 100%;
 `
 
 export const SendButton = styled(Button)`
-  height: 36px;
-  padding: 0 3px;
-  margin-right: ${th('gridUnit')};
-  border-radius: ${th('borderRadius')};
-  display: flex;
   align-content: center;
   align-items: center;
+  border-radius: ${th('borderRadius')};
+  display: flex;
+  height: 36px;
   justify-content: center;
+  margin-right: ${th('gridUnit')};
+  padding: 0 3px;
 `
 
 export const Line = styled.div`
-  height: 0px;
   border: 1px solid ${th('colorPrimaryDarker')};
+  height: 0px;
   margin-bottom: ${th('gridUnit')};
 `
 
 export const InputWrapper = styled.div`
-  display: ${props => (props.hidden ? 'none' : 'flex')};
   align-items: flex-start;
+  display: ${props => (props.hidden ? 'none' : 'flex')};
   margin-bottom: calc(${th('gridUnit')} / 2);
 
   label {
-    padding: 10px;
     color: ${th('colorText')};
+    padding: 10px;
     width: 55%;
   }
 
@@ -276,9 +271,9 @@ export const ColumnWraper = styled.div`
 
 export const Column = styled.div`
   /* flex-grow: 1; */
+  display: inline-block;
   flex: ${props => (props.grow === 0 ? '0 50%' : '0 30%')};
   flex-basis: ${props => props.flexBasis};
   flex-shrink: 1;
   padding-right: calc(${th('gridUnit')} * 5);
-  display: inline-block;
 `
