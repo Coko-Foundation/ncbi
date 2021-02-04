@@ -7,29 +7,19 @@ import React, { useState, useEffect } from 'react'
 import { useQuery } from '@apollo/client'
 import styled from 'styled-components'
 import _ from 'lodash'
-import Modal from 'react-modal'
 
 import ModalBodyUi from '../Modal/ModalBody'
 import { Button, Spinner } from '../common'
 import NextPageButton from '../NextPageButton'
 
-import { Root, ContainerRight, FeedBackItemsContainer } from './styles'
+import {
+  Root,
+  ContainerRight,
+  FeedBackItemsContainer,
+  StyledModal,
+} from './styles'
 import ChatItem from './ChatItem'
 import ChatInput from './ChatInput'
-
-export const StyledModal = styled(Modal)`
-  background: #ffffff;
-  border: 1px solid #eee;
-  bottom: 0px;
-  display: flex;
-  flex-direction: column;
-  justify-content: flex-end;
-  left: none;
-  min-width: 35%;
-  position: fixed;
-  right: 0;
-  top: 143px;
-`
 
 const ModalBody = styled(ModalBodyUi)`
   display: flex;
