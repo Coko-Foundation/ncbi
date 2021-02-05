@@ -2,16 +2,16 @@
 /* eslint-disable react/prop-types */
 import React, { useState, useEffect } from 'react'
 import { map } from 'lodash'
-import { th } from '@pubsweet/ui-toolkit'
 import moment from 'moment'
 import config from 'config'
 import styled from 'styled-components'
 import { TableLocalData } from '../../../../components/Datatable'
 import { Button } from '../../../../components'
+import { getDisplayName } from '../../../../common/utils1'
 
 const StyledTableLocalData = styled(TableLocalData)`
   .ReactVirtualized__Table__rowColumn {
-    color: #eee !important;
+    color: #eee;
   }
 `
 
@@ -57,14 +57,14 @@ const ImageFiles = ({ files = [] }) => {
       width: 280,
     },
     {
-      cellRenderer: () => ({ cellData }) => (
+      cellRenderer: () => ({ cellData, rowData }) => (
         <>
           {' '}
           {moment
             .utc(cellData)
             .utcOffset(moment().utcOffset())
             .format('L LT')}{' '}
-          by Admin
+          {rowData.owner?.username && `by ${getDisplayName(rowData.owner)}`}
         </>
       ),
       dataKey: 'created',
@@ -85,10 +85,12 @@ const ImageFiles = ({ files = [] }) => {
   })
 
   let dataTable = []
+
   map(groupByName, grouped => {
     grouped.sort((a, b) =>
       Number(a.versionName) < Number(b.versionName) ? 1 : -1,
     )
+
     dataTable = dataTable.concat(grouped)
   })
 

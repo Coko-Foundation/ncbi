@@ -7,11 +7,12 @@ import config from 'config'
 import styled from 'styled-components'
 import { Link } from '@pubsweet/ui'
 import { TableLocalData } from '../../../../components/Datatable'
+import { getDisplayName } from '../../../../common/utils1'
 
 //#region styledComponent
 const StyledTableLocalData = styled(TableLocalData)`
   .ReactVirtualized__Table__rowColumn {
-    color: #eee !important;
+    color: #eee;
   }
 `
 
@@ -30,14 +31,10 @@ const ReviewFiles = ({ files = [] }) => {
     },
 
     {
-      cellRenderer: () => ({ cellData }) => (
+      cellRenderer: () => ({ cellData, rowData }) => (
         <>
-          {' '}
-          {moment
-            .utc(cellData)
-            .utcOffset(moment().utcOffset())
-            .format('L LT')}{' '}
-          by Admin
+          {moment.utc(cellData).utcOffset(moment().utcOffset()).format('L LT')}{' '}
+          {rowData.owner?.username && `by ${getDisplayName(rowData.owner)}`}
         </>
       ),
       dataKey: 'created',

@@ -12,7 +12,7 @@ import { getOperationName } from '@apollo/client/utilities'
 
 import { Status, Button, ButtonGroup } from '../../../../components'
 import { TableLocalData } from '../../../../components/Datatable'
-
+import { getDisplayName } from '../../../../common/utils1'
 import query from '../../graphql'
 
 const StyledTableLocalData = styled(TableLocalData)`
@@ -94,10 +94,11 @@ const SourceConvertedFiles = ({ bookComponent, files = [] }) => {
       width: 350,
     },
     {
-      cellRenderer: () => ({ cellData }) => (
+      cellRenderer: () => ({ cellData, rowData }) => (
         <>
           {moment.utc(cellData).utcOffset(moment().utcOffset()).format('L LT')}{' '}
-          by Admin
+          {rowData.sourceFile.owner?.username &&
+            `by ${getDisplayName(rowData.sourceFile.owner)}`}
         </>
       ),
       dataKey: 'created',

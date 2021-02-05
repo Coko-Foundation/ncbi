@@ -24,6 +24,8 @@ const bookComponentFile = `
   owner {
     id
     username
+    givenName
+    surname
   }  
 `
 
@@ -45,6 +47,8 @@ const bookComponentVersion = `
     owner {
       id
       username
+      givenName
+      surname
     }  
   }
   convertedFile {
@@ -53,6 +57,8 @@ const bookComponentVersion = `
     owner {
       id
       username
+      givenName
+      surname
     }  
   }
   supportFiles {
@@ -63,6 +69,8 @@ const bookComponentVersion = `
     owner {
       id
       username
+      givenName
+      surname
     }  
   }
   images {
@@ -74,6 +82,8 @@ const bookComponentVersion = `
     owner {
       id
       username
+      givenName
+      surname
     }  
   }
   metadata {
@@ -152,6 +162,8 @@ const bookComponent = `
     owner {
       id
       username
+      givenName
+      surname
     }
   }
   reviewsResponse {
@@ -164,6 +176,8 @@ const bookComponent = `
   owner {
     id
     username
+    givenName
+    surname
   }
 `
 
@@ -487,6 +501,8 @@ const UPLOAD_CONVERT_FILE = gql`
           owner {
             id
             username
+            givenName
+            surname
           }
         }
       divisions {
