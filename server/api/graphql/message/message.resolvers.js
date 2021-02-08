@@ -1,7 +1,7 @@
 /* eslint-disable no-return-await */
 const { pubsubManager } = require('pubsweet-server')
 
-const { File } = require('@pubsweet/models')
+const { File, Channel, BookComponent } = require('@pubsweet/models')
 
 const {
   StreamService,
@@ -61,6 +61,30 @@ const resolvers = {
         dbModels.map(async data => await FileService.saveCommentFile(data)),
       )
 
+      const { bookComponentVersionId } = await Channel.query().findOne({
+        id: channelId,
+      })
+
+      const bookComponent = await BookComponent.query().findOne({
+        bookComponentVersionId,
+      })
+
+      await Promise.all(
+        commentFiles.map(
+          async savedFile =>
+            await BookComponent.relatedQuery('files')
+              .for(bookComponent)
+              .insert({
+                bookComponentVersionId: null,
+                category: 'review',
+                fileId: savedFile.id,
+                parentId: null,
+                ownerId: context.user,
+                versionName: '1',
+              }),
+        ),
+      )
+
       const savedMessage = await new Message({
         channelId,
         content,
@@ -89,6 +113,7 @@ const resolvers = {
       const message = await Message.query()
         .findById(savedMessage.id)
         .eager('user')
+
       pubsub.publish(`${MESSAGE_CREATED}.${channelId}`, message.id)
 
       return message
@@ -107,6 +132,7 @@ const resolvers = {
 
       if (before) {
         const firstMessage = await Message.query().findById(before)
+
         messagesQuery = messagesQuery.where(
           'created',
           '<',

@@ -41,15 +41,17 @@ class BookComponentConversion extends InputMessage {
         },
       )
 
-      const { bookId, metadata } = await BookComponent.query().findOne({
-        id: bookComponentId,
-      })
+      const { bookId, metadata, ownerId } = await BookComponent.query().findOne(
+        {
+          id: bookComponentId,
+        },
+      )
 
       const chapter = parsedData
         ? new Chapter({
             abstract: parsedData.metadata.abstract,
             componentType: parsedData.type,
-            files: await this.transformFiles(val.data.job_id),
+            files: await this.transformFiles(val.data.job_id, ownerId),
             id: bookComponentId,
             metadata: {
               ...parsedData.metadata,
@@ -136,22 +138,25 @@ class BookComponentConversion extends InputMessage {
     }
   }
 
-  async transformFiles(id) {
+  async transformFiles(id, ownerId) {
     return [
       {
         bookComponentId: null,
         category: 'converted',
         fileId: this.files[id].convertedFile.id,
+        ownerId,
       },
       ...this.files[id].supportFiles.map(support => ({
         bookComponentId: null,
         category: support.category,
         fileId: support.id,
+        ownerId,
       })),
       ...this.files[id].imageFiles.map(image => ({
         bookComponentId: null,
         category: image.category,
         fileId: image.id,
+        ownerId,
       })),
     ]
   }

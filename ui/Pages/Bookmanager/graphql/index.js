@@ -21,6 +21,12 @@ const bookComponentFile = `
   versionName
   bcfId
   parentId
+  owner {
+    id
+    username
+    givenName
+    surname
+  }  
 `
 
 const bookComponentVersion = `
@@ -38,16 +44,34 @@ const bookComponentVersion = `
   sourceFile {
     id
     name
+    owner {
+      id
+      username
+      givenName
+      surname
+    }  
   }
   convertedFile {
     id
     name
+    owner {
+      id
+      username
+      givenName
+      surname
+    }  
   }
   supportFiles {
     id
     name
     created
     versionName
+    owner {
+      id
+      username
+      givenName
+      surname
+    }  
   }
   images {
     id
@@ -55,6 +79,12 @@ const bookComponentVersion = `
     created
     versionName
     mimeType
+    owner {
+      id
+      username
+      givenName
+      surname
+    }  
   }
   metadata {
     author {
@@ -69,6 +99,7 @@ const bookComponentVersion = `
     section_titles
     url
   }
+
 `
 
 const bookComponent = `
@@ -128,6 +159,12 @@ const bookComponent = `
     id
     name
     created
+    owner {
+      id
+      username
+      givenName
+      surname
+    }
   }
   reviewsResponse {
     id
@@ -135,6 +172,12 @@ const bookComponent = `
     bookComponentVersionId
     userId
     decision
+  }
+  owner {
+    id
+    username
+    givenName
+    surname
   }
 `
 
@@ -232,6 +275,10 @@ const GET_BOOK_USERS = gql`
           section_titles
           filename
         }
+        owner{
+          id
+          username
+        }      
       }
       parts {
         id
@@ -450,6 +497,12 @@ const UPLOAD_CONVERT_FILE = gql`
             date_updated
             section_titles
             filename 
+          }
+          owner {
+            id
+            username
+            givenName
+            surname
           }
         }
       divisions {

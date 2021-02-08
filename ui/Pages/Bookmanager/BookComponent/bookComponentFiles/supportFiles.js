@@ -8,10 +8,11 @@ import styled from 'styled-components'
 import { Link } from '@pubsweet/ui'
 import { TableLocalData } from '../../../../components/Datatable'
 import { Button } from '../../../../components'
+import { getDisplayName } from '../../../../common/utils'
 
 const StyledTableLocalData = styled(TableLocalData)`
   .ReactVirtualized__Table__rowColumn {
-    color: #eee !important;
+    color: #eee;
   }
 `
 
@@ -50,14 +51,14 @@ const SupportFiles = ({ files = [] }) => {
       width: 250,
     },
     {
-      cellRenderer: () => ({ cellData }) => (
+      cellRenderer: () => ({ cellData, rowData }) => (
         <>
           {' '}
           {moment
             .utc(cellData)
             .utcOffset(moment().utcOffset())
             .format('L LT')}{' '}
-          by Admin
+          {rowData.owner?.username && `by ${getDisplayName(rowData.owner)}`}
         </>
       ),
       dataKey: 'created',

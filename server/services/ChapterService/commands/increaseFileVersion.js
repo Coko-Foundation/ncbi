@@ -16,6 +16,7 @@ class IncreaseFileVersionCommand {
       {
         bookComponentId: null,
         category: 'source',
+        ownerId: data.ownerId,
         fileId: data.metadata.fileId,
       },
     ]

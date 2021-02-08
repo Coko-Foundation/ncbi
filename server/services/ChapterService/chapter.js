@@ -48,6 +48,7 @@ class Chapter {
     if (bookComponent) {
       const chapter = new Chapter({
         ...bookComponent,
+        ownerId: data.ownerId,
         metadata: {
           ...bookComponent.metadata,
           fileId: data.fileId,
@@ -65,6 +66,7 @@ class Chapter {
       createdBookComponent.data = await chapter.executeCommand(
         'increaseFileVersion',
       )
+
       createdBookComponent.action = 'increaseFileVersion'
     } else {
       const chapter = new Chapter(data)

@@ -19,8 +19,8 @@ const {
   Channel,
   Division,
   File,
-  Message,
   Review,
+  User,
 } = require('@pubsweet/models')
 
 const {
@@ -85,6 +85,7 @@ const uploadReplaceSupplementaryFile = async (_, { file, id }, context) => {
       category: 'supplementary',
       fileId: supplementaryFile.id,
       parentId: bookComponentFile.parentId,
+      ownerId: context.user,
       versionName: (
         Number.parseInt(bookComponentFile.versionName, 10) + 1
       ).toString(),
@@ -160,6 +161,7 @@ const uploadSupplementaryFile = async (_, { files, id }, context) => {
           category: 'supplementary',
           fileId: supplementaryFile.id,
           parentId,
+          ownerId: context.user,
           versionName: '1',
         })
 
@@ -545,28 +547,17 @@ module.exports = {
         { eager: '[members.[user, alias]]' },
       )
     },
+    async owner(bookComponent) {
+      return await User.query().findOne({
+        id: bookComponent.ownerId,
+      })
+    },
     async reviewsFiles(bookComponent, _, ctx) {
       if (bookComponent.componentType === 'part') return []
 
-      const channel = await Channel.query().findOne({
-        bookComponentVersionId: bookComponent.bookComponentVersionId,
-      })
-
-      const messages = await Message.query().whereIn('channelId', [channel.id])
-
-      const files = await File.query()
-        .select([
-          'files.id',
-          'files.created',
-          'files.updated',
-          'files.fileSize',
-          'files.mimeType',
-          'files.name',
-          'files.category',
-        ])
-        .whereIn('id', flatten(messages.map(message => message.files)))
-
-      return files
+      return await BookComponent.getFiles({})
+        .where({ 'book_component_files.category': 'review' })
+        .for([bookComponent.id])
     },
     async reviewsResponse(bookComponent, _, ctx) {
       return (
@@ -584,9 +575,9 @@ module.exports = {
         .where({ parentId })
         .orWhere({ id: parentId, parentId: null })
 
-      return await BookComponent.getFiles({}).for(
-        publishedBookComponents.map(bc => bc.id),
-      )
+      return await BookComponent.getFiles({})
+        .where({ 'book_component_files.category': 'supplementary' })
+        .for(publishedBookComponents.map(bc => bc.id))
     },
   },
   Mutation: {

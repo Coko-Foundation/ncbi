@@ -71,7 +71,7 @@ class BookComponent extends BaseModel {
         modelClass: User,
         relation: Model.HasOneRelation,
       },
-      supplementaryFiles: {
+      bookComponentFiles: {
         join: {
           from: 'book_component.id',
           through: {
@@ -247,7 +247,7 @@ class BookComponent extends BaseModel {
   }
 
   static getFiles() {
-    return BookComponent.relatedQuery('supplementaryFiles').select([
+    return BookComponent.relatedQuery('bookComponentFiles').select([
       'files.id',
       'files.created',
       'files.updated',
@@ -258,6 +258,7 @@ class BookComponent extends BaseModel {
       'book_component_files.version_name',
       'book_component_files.id as bcfId',
       'book_component_files.parentId',
+      'book_component_files.ownerId',
     ])
   }
 
