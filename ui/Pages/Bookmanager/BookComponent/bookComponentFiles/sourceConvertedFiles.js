@@ -12,7 +12,7 @@ import { getOperationName } from '@apollo/client/utilities'
 
 import { Status, Button, ButtonGroup } from '../../../../components'
 import { TableLocalData } from '../../../../components/Datatable'
-import { getDisplayName } from '../../../../common/utils1'
+import { getDisplayName } from '../../../../common/utils'
 import query from '../../graphql'
 
 const StyledTableLocalData = styled(TableLocalData)`

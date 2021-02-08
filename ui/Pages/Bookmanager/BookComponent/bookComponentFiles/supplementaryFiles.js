@@ -21,7 +21,7 @@ import { Button } from '../../../../components'
 import useUploadFile from '../../../../common/useUploadFile'
 import query from '../../graphql'
 import { ConfirmDeleteSupplementaryFile } from '.'
-import { getDisplayName } from '../../../../common/utils1'
+import { getDisplayName } from '../../../../common/utils'
 
 const StyledLoader = styled(LoadingOverlay)`
   .MyLoader_overlay {

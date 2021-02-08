@@ -7,7 +7,7 @@ import config from 'config'
 import styled from 'styled-components'
 import { TableLocalData } from '../../../../components/Datatable'
 import { Button } from '../../../../components'
-import { getDisplayName } from '../../../../common/utils1'
+import { getDisplayName } from '../../../../common/utils'
 
 const StyledTableLocalData = styled(TableLocalData)`
   .ReactVirtualized__Table__rowColumn {

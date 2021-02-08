@@ -7,7 +7,7 @@ import config from 'config'
 import styled from 'styled-components'
 import { Link } from '@pubsweet/ui'
 import { TableLocalData } from '../../../../components/Datatable'
-import { getDisplayName } from '../../../../common/utils1'
+import { getDisplayName } from '../../../../common/utils'
 
 //#region styledComponent
 const StyledTableLocalData = styled(TableLocalData)`
