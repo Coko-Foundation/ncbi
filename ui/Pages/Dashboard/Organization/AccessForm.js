@@ -216,13 +216,14 @@ const Basic = ({
                   (values['award.number'] && !values['award.number'].trim())
                 }
                 onClick={() => {
-                  const variables = encodeQueryData(
-                    pick(values, ['award.number']),
-                  )
+                  const variables = pick(values, ['award.number'])
+                  variables['award.number'] = variables['award.number'].trim()
+
+                  const number = encodeQueryData(variables)
 
                   setLoadingOrg(true)
 
-                  fetch(`${API_GRANTHUB}/collapsed/?${variables}`)
+                  fetch(`${API_GRANTHUB}/collapsed/?${number}`)
                     .then(res => {
                       return res.json()
                     })
