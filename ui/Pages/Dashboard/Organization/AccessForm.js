@@ -116,6 +116,7 @@ const encodeQueryData = data => {
 const Basic = ({
   handleSubmit,
   errors,
+  touched,
   status,
   values,
   submitForm,
@@ -318,7 +319,9 @@ const Basic = ({
               </div>
             ))}
           </FunderResult>
-          <ErrorText> {errors && errors.fundationAwardee}</ErrorText>
+          <ErrorText>
+            {errors && touched.selectedAward && errors.fundationAwardee}
+          </ErrorText>
         </FunderResultWrapper>
       </FunderContainer>
     </form>
