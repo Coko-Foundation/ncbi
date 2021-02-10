@@ -332,14 +332,6 @@ const REJECT_USER = gql`
   }
 `
 
-const UPDATE_USER_TEAMS = gql`
-  mutation($id: [ID!]!, $organisationId: ID!, $role: String!) {
-    assignUsersToTeam(id: $id, organisationId: $organisationId, role: $role) {
-      name
-    }
-  }
-`
-
 const CHECKALL_ORGANISATION_USER = gql`
   mutation($input: CheckAllOrganizationUser, $action: Actions!) {
     checkAllOrganizationUsers(input: $input, action: $action)
@@ -400,7 +392,6 @@ export default {
   UPDATE_USER,
   VERIFY_USER,
   REJECT_USER,
-  UPDATE_USER_TEAMS,
   CHECKALL_ORGANISATION_USER,
   GET_SYSADMIN_USERS,
 }

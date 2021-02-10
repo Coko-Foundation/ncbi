@@ -6,6 +6,7 @@ const {
   Channel,
   Division,
   TeamMember,
+  Team,
 } = require('@pubsweet/models')
 
 const DivisionService = require('../../division/divisionService')
@@ -51,34 +52,9 @@ class CreateCommand {
 
     const bookComponentInstance = new BookComponent(createdBookComponent)
 
-    const teams = await bookComponentInstance.createTeams()
+    await this.addUserToTeams(bookComponentInstance)
 
-    /* find Author Team and assigning current user to the created BookComponent */
-    const team = teams.find(tm => tm.role === 'author')
-
-    await TeamMember.query().insert({
-      status: 'enabled',
-      teamId: team.id,
-      userId: this.data.ownerId,
-    })
-
-    await Channel.query().upsertGraphAndFetch(
-      {
-        bookComponentVersionId: createdBookComponent.bookComponentVersionId,
-        members: [{ user: { id: this.data.ownerId } }],
-        topic: 'feedback-channel',
-      },
-      { relate: true },
-    )
-
-    await Channel.query().upsertGraphAndFetch(
-      {
-        bookComponentVersionId: createdBookComponent.bookComponentVersionId,
-        members: [{ user: { id: this.data.ownerId } }],
-        topic: 'error-channel',
-      },
-      { relate: true },
-    )
+    await this.createChannels(createdBookComponent)
 
     return createdBookComponent
   }
@@ -126,6 +102,60 @@ class CreateCommand {
     })
 
     await divisionService.addBookComponents([bc])
+  }
+
+  async addUserToTeams(bookComponentInstance) {
+    const teams = await bookComponentInstance.createTeams()
+
+    const bookAuthorTeam = await Team.query().findOne({
+      objectId: bookComponentInstance.bookId,
+      objectType: 'book',
+      role: 'author',
+    })
+
+    let bookAuthor = null
+
+    if (this.data.ownerId) {
+      bookAuthor = await TeamMember.query().findOne({
+        teamId: bookAuthorTeam.id,
+        userId: this.data.ownerId,
+      })
+    }
+
+    if (bookAuthor) {
+      /* find Author Team and assigning current user to the created BookComponent */
+      const team = teams.find(tm => tm.role === 'author')
+
+      await TeamMember.query().insert({
+        status: 'enabled',
+        teamId: team.id,
+        userId: this.data.ownerId,
+      })
+    }
+  }
+
+  async createChannels(createdBookComponent) {
+    const members = this.data.ownerId
+      ? [{ user: { id: this.data.ownerId } }]
+      : []
+
+    await Channel.query().upsertGraphAndFetch(
+      {
+        bookComponentVersionId: createdBookComponent.bookComponentVersionId,
+        members,
+        topic: 'feedback-channel',
+      },
+      { relate: true },
+    )
+
+    await Channel.query().upsertGraphAndFetch(
+      {
+        bookComponentVersionId: createdBookComponent.bookComponentVersionId,
+        members,
+        topic: 'error-channel',
+      },
+      { relate: true },
+    )
   }
 }
 

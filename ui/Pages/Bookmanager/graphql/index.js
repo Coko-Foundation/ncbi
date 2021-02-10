@@ -873,6 +873,67 @@ const RECONVERT_FILE = gql`
   }
 `
 
+const GET_ORGANISATION_USERS = gql`
+  query getOrganisation($input: SearchModelInput, $id: ID!) {
+    getOrganisation(input: $input, id: $id) {
+      id
+      name
+      email
+      settings {
+        type
+      }
+      teams {
+        id
+        role
+        name
+        members {
+          id
+          user {
+            id
+            username
+            givenName
+            surname
+          }
+          status
+          awardeeAffiliation
+          awardNumber
+        }
+      }
+      users {
+        metadata {
+          total
+          skip
+          take
+        }
+        results {
+          id
+          username
+          email
+          givenName
+          surname
+          status
+          awardeeAffiliation
+          awardNumber
+          teams {
+            id
+            role
+            name
+            members {
+              id
+              user {
+                id
+              }
+              status
+              awardeeAffiliation
+              awardNumber
+            }
+          }
+        }
+      }
+    }
+  }
+`
+
 export default {
   UPDATE_BOOK,
   UPDATE_BOOK_COMPONENT,
@@ -882,6 +943,7 @@ export default {
   GET_BOOK_COMPONENT_ERRORS,
   GET_BOOK_USERS,
   GET_BOOK_DIVISIONS,
+  GET_ORGANISATION_USERS,
   DELETE_BOOKS,
   CHECKALL_BOOK,
   GET_BOOK_COMPONENTS,

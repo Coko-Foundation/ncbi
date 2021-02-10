@@ -1,17 +1,14 @@
-/* eslint-disable jsx-a11y/label-has-for */
-/* eslint-disable no-unused-expressions */
+/* eslint-disable no-debugger */
+/* eslint-disable sort-keys */
 /* eslint-disable react/prop-types */
-
-import React, { useImperativeHandle } from 'react'
-import { withFormik, Form, Field, ErrorMessage } from 'formik'
-import { ErrorText } from '@pubsweet/ui'
+import React, { useImperativeHandle, useState } from 'react'
+import { withFormik, Form, Field } from 'formik'
 import { th } from '@pubsweet/ui-toolkit'
-import { isEmpty, groupBy, map, flatten, uniqBy } from 'lodash'
+import { isEmpty, cloneDeep } from 'lodash'
 import styled from 'styled-components'
-import OrganisationUsersInput from './OrganisationUsersInput'
-import RolesInput from './RolesInput'
 import UsersTable from './UsersTable'
-import { Button } from '../../../../components'
+import { Accordion, SelectComponent, Button } from '../../../../components'
+import { mapOrder } from '../../../../common/utils'
 
 const Wraper = styled.div`
   display: flex;
@@ -19,38 +16,110 @@ const Wraper = styled.div`
   padding: ${th('gridUnit')};
 `
 
-const UiField = styled(Field)`
-  height: calc(${th('gridUnit')} * 4);
-  width: 0%;
-`
-
-const AddMember = styled.div`
+const HorizontalWraper = styled.div`
   display: flex;
+  flex-direction: row;
+  justify-content: space-between;
+  padding: ${th('gridUnit')};
 `
 
-// const ButtonAddMember = styled(Button)`
-//   width: 100px;
+const UserSelect = styled.div`
+  flex-basis: 60%;
+`
 
-//   &:hover {
-//     background: transparent;
-//   }
+const teamdata = members =>
+  members.map(({ user }) => ({
+    ...user,
+  }))
 
-//   &:focus {
-//     background: transparent;
-//   }
-// `
+const cutOrganizationBook = (orgaizationTeam, bookTeam, bookComponentTeam) => {
+  const orgNotbookTeam =
+    orgaizationTeam?.members.filter(el => {
+      return bookTeam.members.findIndex(x => x.user.id === el.user.id) === -1
+    }) || []
 
-const findSpecifiedTeam = (teams, teamId) => {
-  const foundTeam = teams.filter(team => teamId.includes(team.id))
+  const final = orgNotbookTeam.filter(t => {
+    return (
+      bookComponentTeam.members.findIndex(x => x.user.id === t.user.id) === -1
+    )
+  })
 
-  if (foundTeam) {
-    return foundTeam.map(tm => ({
-      value: tm.id,
-      label: tm.name,
+  if (final) {
+    return final.map(tm => ({
+      value: tm.user.id,
+      label: `${tm.user.givenName} ${tm.user.surname}`,
     }))
   }
 
-  return null
+  return []
+}
+
+const findSpecifiedTeam = ({
+  role,
+  orgaizationTeam,
+  bookComponentTeam,
+  bookTeam,
+  allBookCompTeam,
+}) => {
+  //  list of users of one team(from organization) except the ones assigned in the book
+  const cutOrganizationBookTeams = cutOrganizationBook(
+    orgaizationTeam,
+    bookTeam,
+    bookComponentTeam,
+  )
+
+  //  current editors of the book component
+  const editors =
+    allBookCompTeam
+      .find(x => x.role === 'editor')
+      ?.members?.map(x => x.user.id) || []
+
+  //  current previewers of the book component
+  const previewers =
+    allBookCompTeam
+      .find(x => x.role === 'previewer')
+      ?.members?.map(x => x.user.id) || []
+
+  //  current authors of the book component
+  const authors =
+    allBookCompTeam
+      .find(x => x.role === 'author')
+      ?.members?.map(x => x.user.id) || []
+
+  switch (role) {
+    case 'editor':
+      //  exlude users that might have more than one role
+      return cutOrganizationBookTeams.filter(
+        x => !previewers.includes(x.value) && !authors.includes(x.value),
+      )
+
+    case 'author':
+      //  exlude users that might have more than one role and are editors
+      return cutOrganizationBookTeams.filter(
+        x => !previewers.includes(x.value) && !editors.includes(x.value),
+      )
+
+    case 'previewer':
+      //  exlude users that might have more than one role and are editors
+      return cutOrganizationBookTeams.filter(
+        x => !editors.includes(x.value) && !authors.includes(x.value),
+      )
+
+    default:
+      return cutOrganizationBookTeams
+  }
+}
+
+const findSpecifiedTeamUsers = (teams, teamname) => {
+  const foundTeam = teams.find(team => team.role === teamname)
+
+  if (foundTeam) {
+    return foundTeam.members.map(tm => ({
+      ...tm.user,
+    }))
+  }
+
+  return []
 }
 
 const Basic = ({
@@ -61,14 +130,15 @@ const Basic = ({
   errors,
   editForm,
   editMode,
+  form,
   values,
   validateForm,
-  bookComponent,
-  tableProps,
-  teamBookMembers = [],
-  formikFormRef,
+  book,
   ...props
 }) => {
+  const { formikFormRef } = props
+  const [selectedRows, setSelectedRows] = useState([])
+
   useImperativeHandle(formikFormRef, () => ({
     triggerSave: async () => {
       submitForm()
@@ -81,153 +151,136 @@ const Basic = ({
       return false
     },
     unassign: async selected => {
-      setFieldValue(`teamMembers`, [
-        ...values.teamMembers.filter(tm => !selected.includes(tm.id)),
-      ])
+      const updatedValues = []
+
+      values.teams.forEach(tm => {
+        updatedValues.push({
+          ...tm,
+          members: tm.members.filter(x => !selectedRows.includes(x.user.id)),
+        })
+      })
+
+      setFieldValue(`teams`, updatedValues)
     },
   }))
-
-  const groupTeamsByUsers = map(
-    groupBy(values.teamMembers, data => data.id),
-    grouped => {
-      const teamId = grouped.map(group => group.teamId)
-
-      return {
-        ...grouped[0],
-        teamId,
-      }
-    },
-  )
 
   return (
     <div>
       <Form onSubmit={handleSubmit}>
         <Wraper>
-          <AddMember>
-            <UiField
-              component={OrganisationUsersInput}
-              onChange={selected => {
-                setFieldValue(`added.id`, selected.value)
-                setFieldValue(`added.userId`, selected.value)
-                setFieldValue(`added.username`, selected.label)
-                setFieldValue(`added.teamId`, [])
-              }}
-              options={uniqBy(
-                flatten(
-                  teamBookMembers.map(team =>
-                    team.members
-                      .filter(tm => tm.status === 'enabled')
-                      .map(member => member.user),
-                  ),
-                ).map(user => ({ value: user.id, label: user.username })),
-                'value',
-              )}
-              placeholder="Username"
-            />
-            <ErrorMessage component={ErrorText} name="organisationId" />
+          {values.teams?.map((team, index) => {
+            return (
+              <>
+                <Accordion key={team.id} label={`${team.name}s`} startExpanded>
+                  <HorizontalWraper>
+                    <UserSelect>
+                      <Field
+                        cacheOptions
+                        className="select-user-role"
+                        classNamePrefix="select"
+                        component={SelectComponent}
+                        defaultOptions
+                        isClearable={false}
+                        menuPortalTarget={document.body}
+                        multiple
+                        name={`added[${team.role}]`}
+                        options={findSpecifiedTeam({
+                          role: team.role,
+                          orgaizationTeam: values.organizationTeams.find(
+                            x => x.role === team.role,
+                          ),
+                          bookComponentTeam: team,
+                          bookTeam: values.bookTeams.find(
+                            x =>
+                              x.role.toLowerCase() === team.role.toLowerCase(),
+                          ) || { members: [] },
+                          allBookCompTeam: values.teams,
+                        })}
+                        setFieldValue={setFieldValue}
+                      />
+                    </UserSelect>
+                    <div>
+                      <Button
+                        onClick={() => {
+                          const foundUsers = findSpecifiedTeamUsers(
+                            values.organizationTeams,
+                            team.role,
+                          ).filter(x => values.added[team.role].includes(x.id))
 
-            <UiField
-              component={RolesInput}
-              isMulti
-              onChange={selected => {
-                setFieldValue(
-                  `added.teamId`,
-                  selected.map(sel => sel.value),
-                )
-              }}
-              options={teamBookMembers
-                .filter(team =>
-                  team.members.find(
-                    member => member.user.id === values.added.id,
-                  ),
-                )
-                .map(tm => ({ value: tm.id, label: tm.name }))}
-              value={findSpecifiedTeam(teamBookMembers, values.added.teamId)}
-            />
-            <ErrorMessage component={ErrorText} name="organisationId" />
-            <Button
-              icon="add"
-              onClick={() => {
-                const found = values.teamMembers.find(
-                  team =>
-                    team.userId === values.added.userId &&
-                    values.added.teamId.includes(team.teamId),
-                )
+                          if (values.added[team.role]) {
+                            const teamMembers = cloneDeep(values.teams)
 
-                if (values.added.userId && values.added.teamId && !found) {
-                  values.added.teamId.forEach((input, index) => {
-                    setFieldValue(
-                      `teamMembers.[${values.teamMembers.length + index}]`,
-                      {
-                        ...values.added,
-                        teamId: input,
-                      },
-                    )
-                  })
+                            foundUsers.forEach(f => {
+                              teamMembers[index].members.push({
+                                status: 'enabled',
+                                user: f,
+                              })
+                            })
 
-                  setFieldValue(`added`, {
-                    id: null,
-                    userId: null,
-                    teamId: [],
-                    username: null,
-                  })
-                }
-              }}
-              outlined
-              status="primary"
-            >
-              Add Member
-            </Button>
-          </AddMember>
+                            setFieldValue(`teams`, teamMembers)
 
-          <>
-            <UsersTable
-              data={groupTeamsByUsers}
-              errors={errors}
-              setFieldValue={setFieldValue}
-              teams={bookComponent.teams}
-              {...tableProps}
-            />
-          </>
+                            setFieldValue(`added`, {
+                              editor: [],
+                              previewer: [],
+                              author: [],
+                            })
+                          }
+                        }}
+                        status="primary"
+                      >
+                        Add Member
+                      </Button>
+                    </div>
+                  </HorizontalWraper>
+
+                  <UsersTable
+                    data={teamdata(team.members)}
+                    key={`users${team.role}`}
+                    owners={values.owners}
+                    selectedRows={selectedRows}
+                    setFieldValue={setFieldValue}
+                    setSelectedRows={setSelectedRows}
+                    team={team}
+                    values={values}
+                  />
+                  <br />
+                </Accordion>
+                <br />
+              </>
+            )
+          })}
         </Wraper>
       </Form>
     </div>
   )
 }
 
-const FormBookMetadata = withFormik({
-  enableReinitialize: true,
+const BookTeams = withFormik({
   handleSubmit: (values, { setSubmitting }) => {
     setSubmitting(false)
   },
-  mapPropsToValues: ({ values, teamMembers }) => ({
-    teamMembers: (values || {}).teamMembers || teamMembers,
-    added: {
-      id: null,
-      userId: null,
-      teamId: [],
-      username: null,
-    },
-  }),
+  mapPropsToValues: ({ values }) => {
+    const itemorder = ['editor', 'previewer', 'author']
+    const tempTeam = cloneDeep(values.teams)
+    const orderedArray = mapOrder(tempTeam, itemorder, 'role')
+    return {
+      teams: orderedArray,
+      organizationTeams: values.organization?.teams,
+      bookTeams: values.book?.teams,
+      owners: [values.owner.id],
+      added: {
+        editor: [],
+        previewer: [],
+        author: [],
+      },
+    }
+  },
+
   validate: values => {
     const errors = {}
-
-    const teamUsers = (values.teamMembers || []).filter(
-      tm => tm.teamId === null,
-    )
-
-    if (teamUsers.length > 0) {
-      teamUsers.forEach(tm => {
-        if (!errors[tm.id]) {
-          errors[tm.id] = {}
-        }
-
-        errors[tm.id].roles = 'User should be assigned at least one role'
-      })
-    }
 
     return errors
   },
 })(Basic)
 
-export default FormBookMetadata
+export default BookTeams

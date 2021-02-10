@@ -160,12 +160,16 @@ export const SelectComponent = ({
       )}
       <Select
         className={className || 'select-test'}
+        closeMenuOnSelect={!multiple}
+        isMulti={multiple}
         menuPortalTarget={menuPortalTarget || document.body}
-        multiple={multiple}
         name={name}
         onChange={selected => {
           if (selected) {
-            setFieldValue(field.name, selected.value)
+            setFieldValue(
+              field.name,
+              multiple ? selected.map(select => select.value) : selected.value,
+            )
           } else {
             setFieldValue(field.name, null)
           }
@@ -177,7 +181,13 @@ export const SelectComponent = ({
         options={options}
         placeholder={placeholder != null ? placeholder : 'Select...'}
         styles={customStyles}
-        value={options.filter(option => option.value === field.value)}
+        value={
+          multiple
+            ? options.filter(option =>
+                (field.value || []).includes(option.value),
+              )
+            : options.filter(option => option.value === field.value)
+        }
       />
     </Wrapper>
   )

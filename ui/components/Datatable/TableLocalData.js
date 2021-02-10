@@ -98,7 +98,6 @@ const TableContainer = styled.div`
 
   .ReactVirtualized__Table__row,
   .ReactVirtualized__Table__Grid {
-    border-bottom: 1px solid ${th('bottomBorderColor')};
     height: 100%;
     outline: none;
   }

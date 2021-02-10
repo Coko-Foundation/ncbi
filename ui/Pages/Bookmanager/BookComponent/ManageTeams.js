@@ -1,15 +1,13 @@
+/* eslint-disable react/prop-types */
 /* eslint-disable no-restricted-globals */
-import React, { useRef } from 'react'
-import PropTypes from 'prop-types'
-import styled from 'styled-components'
-import { groupBy, map, cloneDeep } from 'lodash'
-import { useMutation } from '@apollo/client'
+import React, { useEffect, useRef, useState } from 'react'
+import { useMutation, useQuery } from '@apollo/client'
 import { getOperationName } from '@apollo/client/utilities'
+import styled from 'styled-components'
 import {
   TableWithToolbar,
   ActionBar,
   Notification,
-  ButtonGroup,
   Button,
 } from '../../../components'
 import FormBookComponentTeam from './teams/FormBookComponentTeam'
@@ -26,77 +24,51 @@ const FormWrapper = styled.div`
   }
 `
 
-const ManageTeams = ({ values, book }) => {
+const ManageTeams = ({ values, book, organizationid }) => {
   location.hash = 'teams'
+
   const modalRef = useRef(null)
   const [updateBookTeam] = useMutation(query.UPDATE_BOOK_TEAM)
 
-  let verifiedUsers = []
-
-  ;((values || {}).teams || []).forEach(team => {
-    if (team.members.length) {
-      const flatMembers = team.members.map(member => ({
-        id: member.user.id,
-        teamId: team.id,
-        userId: member.user.id,
-        username: member.user.username,
-      }))
-
-      verifiedUsers = verifiedUsers.concat(flatMembers)
-    }
+  const { loading, data } = useQuery(query.GET_ORGANISATION_USERS, {
+    variables: { id: organizationid },
   })
 
-  const bookTeams = []
+  const [formValues, setValues] = useState(null)
 
-  if (book && book.teams) {
-    book.teams.forEach(team => {
-      const bookTeam = cloneDeep(team)
-      const bookComponentTeam = values.teams.find(tm => tm.role === team.role)
-      bookTeam.id = bookComponentTeam ? bookComponentTeam.id : team.id
-      bookTeams.push(bookTeam)
-    })
-  }
+  useEffect(() => {
+    if (!loading) {
+      setValues({
+        ...values,
+        organization: data?.getOrganisation,
+        book,
+      })
+    }
+  }, [loading])
 
   const handleClickSave = async () => {
     try {
       const formData = await modalRef.current.triggerSave()
 
       if (formData) {
-        values.teams.forEach(team => {
-          if (!formData.teamMembers.find(data => data.teamId === team.id)) {
-            formData.teamMembers.push({
-              teamId: team.id,
-              userId: null,
-            })
-          }
-        })
-
-        const updatedTeams = map(
-          groupBy(formData.teamMembers, data => data.teamId),
-          grouped => {
-            const members = grouped.map(group => {
-              if (group.userId) {
-                return {
-                  status: 'enabled',
-                  user: { id: group.userId },
-                }
-              }
-
-              return null
-            })
-
-            return {
-              id: grouped[0].teamId,
-              team: { members },
-            }
+        const members = formData.teams.map(team => ({
+          id: team.id,
+          team: {
+            members: team.members.map(tm => ({
+              status: tm.status,
+              user: { id: tm.user.id },
+            })),
           },
-        )
+        }))
 
-        await updateBookTeam({
+        updateBookTeam({
           awaitRefetchQueries: true,
-          refetchQueries: [getOperationName(query.GET_BOOK_COMPONENT)],
+          refetchQueries: [
+            getOperationName(query.GET_BOOK_USERS),
+            getOperationName(query.GET_BOOK_COMPONENT),
+          ],
           variables: {
-            input: updatedTeams,
+            input: members,
           },
         })
 
@@ -104,8 +76,6 @@ const ManageTeams = ({ values, book }) => {
           message: 'User teams saved successfully',
           type: 'success',
         })
-
-        window.location.reload(false)
       }
     } catch (e) {
       Notification({
@@ -125,50 +95,40 @@ const ManageTeams = ({ values, book }) => {
     // })
   }
 
+  if (loading || !formValues) return null
   return (
     <TableWithToolbar>
       {tableProps => (
         <FormWrapper>
           <FormBookComponentTeam
-            bookComponent={values}
             formikFormRef={modalRef}
             tableProps={tableProps}
-            teamBookMembers={bookTeams}
-            teamMembers={verifiedUsers}
+            values={formValues}
           />
-
           <ActionBar
             leftComponent={
-              <ButtonGroup>
-                <Button key="save" onClick={handleClickSave} status="primary">
-                  Save
-                </Button>
-                <Button
-                  icon="trash-2"
-                  key="trash"
-                  onClick={() => handleClickRemove(tableProps)}
-                  status="primary"
-                  outlined
-                >
-                  Remove from team
-                </Button>
-              </ButtonGroup>
+              <Button key="save" onClick={handleClickSave} status="primary">
+                Save
+              </Button>
+            }
+            rightComponent={
+              <Button
+                icon="trash-2"
+                iconPosition="end"
+                key="trash"
+                onClick={() => handleClickRemove(tableProps)}
+                outlined
+                size="small"
+                status="primary"
+              >
+                Remove from team
+              </Button>
             }
           />
         </FormWrapper>
       )}
     </TableWithToolbar>
   )
-}
-
-ManageTeams.propTypes = {
-  values: PropTypes.arrayOf(PropTypes.node),
-  book: PropTypes.arrayOf(PropTypes.node),
-}
-
-ManageTeams.defaultProps = {
-  values: [],
-  book: [],
 }
 
 export default ManageTeams

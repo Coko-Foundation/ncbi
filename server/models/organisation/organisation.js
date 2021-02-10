@@ -115,6 +115,7 @@ class Organisation extends BaseModel {
 
   static async create(data) {
     const { Team } = require('@pubsweet/models')
+
     const newOrg = await useTransaction(async trx => {
       const organisation = await Organisation.query(trx).insert(data)
 
@@ -140,6 +141,18 @@ class Organisation extends BaseModel {
         {
           role: 'editor',
           name: 'Editor',
+          objectType: 'Organisation',
+          objectId: organisation.id,
+        },
+        {
+          role: 'author',
+          name: 'Author',
+          objectType: 'Organisation',
+          objectId: organisation.id,
+        },
+        {
+          role: 'previewer',
+          name: 'Previewer',
           objectType: 'Organisation',
           objectId: organisation.id,
         },
