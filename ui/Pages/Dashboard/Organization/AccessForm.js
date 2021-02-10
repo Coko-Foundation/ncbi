@@ -208,7 +208,7 @@ const Basic = ({
                 }
                 onClick={() => {
                   const variables = {
-                    'awardee.number': values.number.trim(),
+                    'award.number': values.number.trim(),
                   }
 
                   const number = encodeQueryData(variables)
