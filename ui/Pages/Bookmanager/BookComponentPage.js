@@ -8,7 +8,7 @@ import styled from 'styled-components'
 import moment from 'moment'
 import { useQuery, useMutation } from '@apollo/client'
 import { Icon, Link } from '@pubsweet/ui'
-import { th } from '@pubsweet/ui-toolkit'
+import { th, grid } from '@pubsweet/ui-toolkit'
 import { DragAndDrop, Pagination, Status, Button } from '../../components'
 import query from './graphql'
 import useMenu from '../../common/useMenu'
@@ -80,16 +80,12 @@ const Right = styled.div`
 const RightComponent = styled.div`
   align-items: center;
   display: flex;
-  justify-content: flex-end;
-  position: absolute;
-  right: 50px;
-  top: 97px;
 `
 
 const Separator = styled.div`
   border-right: 2px solid #eee;
   height: 35px;
-  margin: 8px;
+  margin: 0 ${grid(1)};
 `
 
 const MenuLink = styled(Link)`
@@ -347,47 +343,49 @@ const BookComponentPage = props => {
       <Root>
         {bookComponent && bookObject ? (
           <>
-            <RightComponent>
-              <LastPublishedDate
-                bookComponent={bookComponent && bookComponent.getBookComponent}
-              />
-              <StatusView
-                book={bookObject}
-                bookComponent={bookComponent && bookComponent.getBookComponent}
-              />
-              {bookObject?.settings?.multiplePublishedVersions && (
-                <>
-                  <Separator />
-                  <Button
-                    disabled={
-                      activeBookComponentVersion !== bookComponentVersions ||
-                      (bookComponent &&
-                        bookComponent.getBookComponent.status !== 'published')
-                    }
-                    onClick={createNewBookcomponentVersion}
-                    outlined
-                    status="primary"
-                  >
-                    New Published Version
-                  </Button>
-                  <Pagination
-                    currentPage={activeBookComponentVersion}
-                    navigationIcons
-                    onPageChanged={onPageClick}
-                    pageLimit={1}
-                    renderPage={page => `V${page}`}
-                    showFirstPage
-                    totalRecords={bookComponentVersions}
-                    versionStyle
-                  />
-                </>
-              )}
-            </RightComponent>
             {!loadingBook ? (
               <BookComponentTabs
                 book={data?.getBook}
                 bookComponent={bookComponent?.getBookComponent}
                 organizationid={organizationid}
+                tabsRightComponent={
+                  <RightComponent>
+                    <LastPublishedDate
+                      bookComponent={
+                        bookComponent && bookComponent.getBookComponent
+                      }
+                    />
+                    <StatusView
+                      book={bookObject}
+                      bookComponent={
+                        bookComponent && bookComponent.getBookComponent
+                      }
+                    />
+                    <Separator />
+                    <Button
+                      disabled={
+                        activeBookComponentVersion !== bookComponentVersions ||
+                        (bookComponent &&
+                          bookComponent.getBookComponent.status !== 'published')
+                      }
+                      onClick={createNewBookcomponentVersion}
+                      outlined
+                      status="primary"
+                    >
+                      New Version
+                    </Button>
+                    <Pagination
+                      currentPage={activeBookComponentVersion}
+                      navigationIcons
+                      onPageChanged={onPageClick}
+                      pageLimit={1}
+                      renderPage={page => `V${page}`}
+                      showFirstPage
+                      totalRecords={bookComponentVersions}
+                      versionStyle
+                    />
+                  </RightComponent>
+                }
                 values={bookComponent?.getBookComponent}
               />
             ) : (

@@ -12,7 +12,7 @@ import OrganizationAccess from './OrganizationAccess'
 import query from './graphql'
 import ConstantsContext from '../../../app/constantsContext'
 import CurrentUserContext from '../../../app/userContext'
-import { Tabs as OriginalTabs } from '../../components'
+import { Tabs } from '../../components'
 import useMenu from '../../common/useMenu'
 
 const Root = styled.div`
@@ -22,16 +22,6 @@ const Root = styled.div`
   width: 100%;
 
   > div:first-child {
-    flex-grow: 1;
-  }
-`
-
-const Tabs = styled(OriginalTabs)`
-  display: flex;
-  flex-direction: column;
-  height: 100%;
-
-  > div:last-child {
     flex-grow: 1;
   }
 `

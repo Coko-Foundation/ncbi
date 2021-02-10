@@ -7,7 +7,7 @@ const Item = styled.div`
   align-items: center;
   background: ${props =>
     props.isActive ? th('colorBackground') : 'transparent'};
-  border: ${props => (props.dynamic && props.isActive ? '1px solid' : 'none')};
+  border: ${props => (props.outlined && props.isActive ? '1px solid' : 'none')};
   border-bottom: none;
   border-color: ${th('bottomBorderColor')};
   border-radius: ${props => (props.isActive ? '4px 4px 0 0 ' : '0')};
@@ -23,16 +23,16 @@ const Item = styled.div`
   }
 `
 
-const Tab = ({ key, isActive, label, onClick, dynamic, ...props }) => {
+const Tab = ({ key, isActive, label, onClick, outlined, ...props }) => {
   const { 'data-test-id': dataTestId } = { ...props }
 
   return (
     <Item
       data-test-id={dataTestId}
-      dynamic={dynamic}
       isActive={isActive}
       key={key}
       onClick={onClick}
+      outlined={outlined}
     >
       {label}
     </Item>
@@ -46,13 +46,13 @@ Tab.propTypes = {
   isActive: PropTypes.bool,
   /** Tab label */
   label: PropTypes.string.isRequired,
-  /** Defines if the tab is DYnamic (Has more than a Label on the Header) */
-  dynamic: PropTypes.bool,
+  /** Defines if the tab is Outlined */
+  outlined: PropTypes.bool,
 }
 
 Tab.defaultProps = {
   isActive: false,
-  dynamic: false,
+  outlined: false,
 }
 
 export default Tab

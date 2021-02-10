@@ -9,15 +9,22 @@ const Wrapper = styled.div``
 // #region styled-components
 const TabsContainer = styled.div`
   background: ${props =>
-    props.dynamic ? th('colorBackground') : th('colorTextPlaceholder')};
-  border-bottom: ${props => (props.dynamic ? '1px solid ' : 'none')};
+    props.outlined ? th('colorBackground') : th('colorTextPlaceholder')};
+  border-bottom: ${props => (props.outlined ? '1px solid ' : 'none')};
   border-color: ${th('bottomBorderColor')};
-  padding: ${grid(1)} ${grid(2)} 0 ${grid(2)};
+  display: flex;
+  padding: 0 ${grid(2)} 0 ${grid(2)};
+`
+
+const TabItemsWrapper = styled.div`
+  flex-basis: 100%;
+  padding-top: ${grid(1)};
 `
 
 const RightBox = styled.div`
   display: inline-flex;
-  float: right;
+  flex-direction: column;
+  justify-content: center;
 `
 
 const TabContent = styled.div`
@@ -25,7 +32,7 @@ const TabContent = styled.div`
 `
 // #endregion
 
-const Tabs = ({ activeKey, className, tabItems, dynamic, rightComponent }) => {
+const Tabs = ({ activeKey, className, tabItems, outlined, rightComponent }) => {
   const [activeTab, setActiveTab] = useState(activeKey)
 
   const onClickTabItem = key => {
@@ -34,18 +41,20 @@ const Tabs = ({ activeKey, className, tabItems, dynamic, rightComponent }) => {
 
   return (
     <Wrapper className={className}>
-      <TabsContainer dynamic={dynamic}>
-        {tabItems &&
-          tabItems.map(tabItem => (
-            <Tab
-              data-test-id={tabItem.dataTestId}
-              dynamic={dynamic}
-              isActive={activeTab === tabItem.key}
-              key={tabItem.key}
-              label={tabItem.label ? tabItem.label : tabItem.key}
-              onClick={() => onClickTabItem(tabItem.key)}
-            />
-          ))}
+      <TabsContainer outlined={outlined}>
+        <TabItemsWrapper>
+          {tabItems &&
+            tabItems.map(tabItem => (
+              <Tab
+                data-test-id={tabItem.dataTestId}
+                isActive={activeTab === tabItem.key}
+                key={tabItem.key}
+                label={tabItem.label ? tabItem.label : tabItem.key}
+                onClick={() => onClickTabItem(tabItem.key)}
+                outlined={outlined}
+              />
+            ))}
+        </TabItemsWrapper>
         <RightBox>{rightComponent}</RightBox>
       </TabsContainer>
       <TabContent>
@@ -61,8 +70,8 @@ const Tabs = ({ activeKey, className, tabItems, dynamic, rightComponent }) => {
 Tabs.propTypes = {
   /** The key of Active Tab */
   activeKey: PropTypes.string,
-  /** Boolean, Tab design is different for `dynamic=true` */
-  dynamic: PropTypes.bool,
+  /** Boolean, Tab design is outlined if `outlined=true` */
+  outlined: PropTypes.bool,
   /** List of Tab elements */
   tabItems: PropTypes.arrayOf(PropTypes.element),
   /** An optional component aligned to the right */
@@ -71,7 +80,7 @@ Tabs.propTypes = {
 
 Tabs.defaultProps = {
   activeKey: '',
-  dynamic: false,
+  outlined: false,
   tabItems: [],
   rightComponent: null,
 }

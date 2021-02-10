@@ -35,6 +35,7 @@ const StyledButton = styled(UIButton)`
   padding: ${grid(0.25)} ${grid(1.5)};
   text-decoration: none;
   text-transform: none;
+  white-space: nowrap;
 
   &:hover,
   &:active,

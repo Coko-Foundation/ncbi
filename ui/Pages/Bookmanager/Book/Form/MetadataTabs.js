@@ -1,10 +1,10 @@
 /* eslint-disable react/prop-types */
 import React from 'react'
-import { Tabs } from '@pubsweet/ui'
-import AuthorsContainer from './'
+import { Tabs } from '../../../../components'
+import AuthorsContainer from '.'
 
 const MetadataTabs = ({ errors, values }) => {
-  const sections = [
+  const tabItems = [
     {
       content: (
         <AuthorsContainer errors={errors} type="author" values={values} />
@@ -18,7 +18,8 @@ const MetadataTabs = ({ errors, values }) => {
       key: 'Editors',
     },
   ]
-  return <Tabs activeKey="Authors" sections={sections} />
+
+  return <Tabs activeKey="Authors" tabItems={tabItems} />
 }
 
 export default MetadataTabs

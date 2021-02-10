@@ -60,7 +60,7 @@ export const TabsDynamic = () => {
     },
   ]
 
-  return <Tabs activeKey="1" dynamic tabItems={dynamicSections} />
+  return <Tabs activeKey="1" outlined tabItems={dynamicSections} />
 }
 
 export const TabsRightComponent = () => {
