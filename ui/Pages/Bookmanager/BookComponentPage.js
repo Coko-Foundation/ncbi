@@ -162,7 +162,8 @@ const BookComponentPage = props => {
   const { bookId, bookComponentId, organizationid } = props.match.params
   const { history } = props
 
-  const { data } = useQuery(query.GET_BOOK_USERS, {
+  const { loading: loadingBook, data } = useQuery(query.GET_BOOK_USERS, {
+    notifyOnNetworkStatusChange: true,
     variables: {
       id: bookId,
       input: {
@@ -195,7 +196,7 @@ const BookComponentPage = props => {
             </MenuLink>,
             <BookMetadata book={data.getBook} />,
             <BookSettings book={data.getBook} />,
-            <BookTeams book={data.getBook} />,
+            <BookTeams book={data.getBook} organizationid={organizationid} />,
           ],
           pushRightAfter: 2,
         },
@@ -374,11 +375,16 @@ const BookComponentPage = props => {
                 versionStyle
               />
             </RightComponent>
-            <BookComponentTabs
-              book={bookObject}
-              bookComponent={bookComponent?.getBookComponent}
-              values={bookComponent?.getBookComponent}
-            />
+            {!loadingBook ? (
+              <BookComponentTabs
+                book={data?.getBook}
+                bookComponent={bookComponent?.getBookComponent}
+                organizationid={organizationid}
+                values={bookComponent?.getBookComponent}
+              />
+            ) : (
+              'loading...'
+            )}
           </>
         ) : null}
       </Root>

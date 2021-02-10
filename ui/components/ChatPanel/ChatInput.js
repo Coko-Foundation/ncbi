@@ -76,9 +76,10 @@ export default ({
   }
 
   const uniqueUsers = _.uniqBy(users.usersList, 'id')
+  const uniqueRoles = _.uniqBy(users.rolesList, 'name')
 
   const OPTIONS = {
-    '@': [...uniqueUsers, ...users.rolesList],
+    '@': [...uniqueUsers, ...uniqueRoles],
   }
 
   // use ref for last element in the chat to make it scrollable to the end
@@ -163,11 +164,10 @@ export default ({
         item.role === 'author',
     ) > -1 && reviewStatus.status !== 'in-review'
 
-  const currentUserResponse =
-    reviewStatus.reviewsResponse &&
+  const currentUserResponse = (reviewStatus.reviewsResponse &&
     reviewStatus.reviewsResponse.find(
       item => item.userId === users.currentUser.id,
-    )
+    )) || { decision: null }
 
   const hasNotRequestedChanges = currentUserResponse?.decision === null
 

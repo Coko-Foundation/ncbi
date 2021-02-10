@@ -307,7 +307,11 @@ const BookManagerPage = ({
             <BookUpload book={data && data.getBook} key="book_upload" />,
             <BookMetadata book={data && data.getBook} key="book_meta" />,
             <BookSettings book={data && data.getBook} key="book_settings" />,
-            <BookTeams book={data && data.getBook} key="book_teams" />,
+            <BookTeams
+              book={data && data.getBook}
+              key="book_teams"
+              organizationid={organizationid}
+            />,
           ],
           pushRightAfter: 2,
         },

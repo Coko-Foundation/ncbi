@@ -113,7 +113,10 @@ const Basic = ({
   const readonly = status === 'unverified'
 
   const filterRolesPublisher = team =>
-    team.role === 'orgAdmin' || team.role === 'editor'
+    team.role === 'editor' ||
+    team.role === 'orgAdmin' ||
+    team.role === 'previewer' ||
+    team.role === 'author'
 
   const filterRolesFunder = team =>
     team.role === 'orgAdmin' || team.role === 'awardee'

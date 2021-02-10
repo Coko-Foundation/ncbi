@@ -281,8 +281,14 @@ class BookComponent extends BaseModel {
         objectId: this.id,
       },
       {
-        role: 'Previewer',
+        role: 'previewer',
         name: 'Previewer',
+        objectType: this.type,
+        objectId: this.id,
+      },
+      {
+        role: 'editor',
+        name: 'Editor',
         objectType: this.type,
         objectId: this.id,
       },

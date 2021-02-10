@@ -28,58 +28,117 @@ const TabContainer = styled.div`
   width: 100%;
 `
 
-const BookComponentTabs = ({ book, bookComponent }) => {
-  const sections = [
-    {
-      label: 'Preview',
-      key: '#preview',
-      content: (
-        <TabContainer>
-          <Preview book={book} values={bookComponent} />
-        </TabContainer>
-      ),
-    },
-    {
-      label: 'Manage Team',
-      key: '#teams',
-      content: <ManageTeams book={book} values={bookComponent} />,
-    },
-    {
-      label: 'Files',
-      key: '#files',
-      content: (
-        <TabContainer>
-          <Files values={bookComponent} />
-        </TabContainer>
-      ),
-    },
-    {
-      label: 'Metadata',
-      key: '#metadata',
-      content: (
-        <TabContainer>
-          <BookComponentMetadata
-            dateformat={book?.settings?.formatChapterDate}
+const BookComponentTabs = ({ book, bookComponent, organizationid }) => {
+  const isOldVersion =
+    bookComponent.teams.length === 0 &&
+    bookComponent.publishedVersions.find(
+      x => x.bookComponentVersionId === bookComponent.bookComponentVersionId,
+    ).status === 'published'
+
+  let sections
+  if (isOldVersion) {
+    sections = [
+      {
+        label: 'Preview',
+        key: '#preview',
+        content: (
+          <TabContainer>
+            <Preview book={book} values={bookComponent} />
+          </TabContainer>
+        ),
+      },
+      {
+        label: 'Files',
+        key: '#files',
+        content: (
+          <TabContainer>
+            <Files values={bookComponent} />
+          </TabContainer>
+        ),
+      },
+      {
+        label: 'Metadata',
+        key: '#metadata',
+        content: (
+          <TabContainer>
+            <BookComponentMetadata
+              dateformat={book?.settings?.formatChapterDate}
+              values={bookComponent}
+            />
+          </TabContainer>
+        ),
+      },
+      {
+        label: 'Errors',
+        key: '#errors',
+        content: (
+          <TabContainer>
+            <Errors book={book} values={bookComponent} />
+          </TabContainer>
+        ),
+      },
+    ]
+  } else
+    sections = [
+      {
+        label: 'Preview',
+        key: '#preview',
+        content: (
+          <TabContainer>
+            <Preview book={book} values={bookComponent} />
+          </TabContainer>
+        ),
+      },
+      {
+        label: 'Manage Team',
+        key: '#teams',
+        content: (
+          <ManageTeams
+            book={book}
+            organizationid={organizationid}
             values={bookComponent}
           />
-        </TabContainer>
-      ),
-    },
-    {
-      label: 'Errors',
-      key: '#errors',
-      content: (
-        <TabContainer>
-          <Errors book={book} values={bookComponent} />
-        </TabContainer>
-      ),
-    },
-  ]
+        ),
+      },
+      {
+        label: 'Files',
+        key: '#files',
+        content: (
+          <TabContainer>
+            <Files values={bookComponent} />
+          </TabContainer>
+        ),
+      },
+      {
+        label: 'Metadata',
+        key: '#metadata',
+        content: (
+          <TabContainer>
+            <BookComponentMetadata
+              dateformat={book?.settings?.formatChapterDate}
+              values={bookComponent}
+            />
+          </TabContainer>
+        ),
+      },
+      {
+        label: 'Errors',
+        key: '#errors',
+        content: (
+          <TabContainer>
+            <Errors book={book} values={bookComponent} />
+          </TabContainer>
+        ),
+      },
+    ]
+
+  const locationHash =
+    isOldVersion && location.hash === '#teams' ? '#preview' : location.hash
 
   return (
     <Wrapper>
       <Tabs
-        activeKey={location.hash === '' ? '#preview' : location.hash}
+        activeKey={locationHash === '' ? '#preview' : locationHash}
         book={book}
         sections={sections}
         values={bookComponent}

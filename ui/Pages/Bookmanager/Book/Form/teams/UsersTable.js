@@ -1,139 +1,70 @@
 /* eslint-disable no-param-reassign */
-/* eslint-disable no-shadow */
-/* eslint-disable spaced-comment */
-/* eslint-disable no-unused-vars */
-/* eslint-disable no-debugger */
 /* eslint-disable react/prop-types */
-/* eslint-disable sort-keys */
-import React, { useState } from 'react'
-import { flatten } from 'lodash'
+import React, { useEffect } from 'react'
 import styled from 'styled-components'
-import { Field, getIn } from 'formik'
-import { ErrorText } from '@pubsweet/ui'
-import { th } from '@pubsweet/ui-toolkit'
-import { CellMeasurerCache } from 'react-virtualized'
-import RolesInput from './RolesInput'
-import { Button } from '../../../../../components'
 import { TableLocalData } from '../../../../../components/Datatable'
+import { TableWithToolbar, Button } from '../../../../../components'
 
-//#region Styles
 const Root = styled.div`
   display: flex;
 `
 
-const UiField = styled(Field)`
-  width: 90%;
-  height: calc(${th('gridUnit')} * 4);
+const LastColumn = styled.div`
+  display: flex;
+  justify-content: flex-end;
+  width: 100%;
 `
-
-const UiErrorText = styled(ErrorText)`
-  padding-top: 5px;
-`
-
-//#endregion
-
-const ErrorMessage = ({ name }) => (
-  <Field
-    component={({ form }) => {
-      const error = getIn(form.errors, name)
-      return error ? <UiErrorText>{error}</UiErrorText> : null
-    }}
-    name={name}
-  />
-)
 
 const UsersTable = ({
   data,
-  teams,
-  checkboxColumn,
   setSelectedRows,
-  selectedRows,
   setFieldValue,
-  errors,
+  values,
+  team,
+  key,
+  props,
 }) => {
+  // todo: replace with getdisplayname from utils1 after merge
+  const getName = ({ givenName, surname, username }) => {
+    if (!givenName && !surname) return username
+    return `${givenName} ${surname}`
+  }
+
   const columns = [
     {
-      dataKey: 'username',
+      cellRenderer: () => ({ rowData }) => <>{getName(rowData)}</>,
+      dataKey: 'givenName',
       disableSort: true,
-      label: 'username',
-      dynamicHeight: true,
     },
+
     {
-      cellRenderer: () => ({ ...params }) => (
-        <>
-          <UiField
-            component={RolesInput}
-            isMulti
-            name="Roles"
-            onChange={selected => {
-              const { id } = params.rowData
-              const selectedIndex = data.findIndex(dt => dt.id === id)
-              const teamMembers = data.map(tmb =>
-                tmb.teamId.map(tId => ({
-                  ...tmb,
-                  teamId: tId,
-                })),
-              )
+      cellRenderer: () => ({ rowData, ...params }) => (
+        <LastColumn>
+          <Button
+            icon="trash-2"
+            onClick={() => {
+              const updatedValues = []
 
-              teamMembers[selectedIndex] = [
-                {
-                  ...params.rowData,
-                  teamId: null,
-                },
-              ]
+              values.teams.forEach(tm => {
+                if (tm.id !== team.id) {
+                  updatedValues.push(tm)
+                } else {
+                  updatedValues.push({
+                    ...team,
+                    members: team.members.filter(x => x.user.id !== rowData.id),
+                  })
+                }
+              })
 
-              if (selected) {
-                teamMembers[selectedIndex] = (selected || []).map(sel => ({
-                  ...params.rowData,
-                  teamId: sel.value,
-                }))
-              }
-
-              setFieldValue(`teamMembers`, [...flatten(teamMembers)])
+              setFieldValue(`teams`, updatedValues)
             }}
-            options={teams.map(({ id, name }) => ({
-              value: id,
-              label: name,
-            }))}
-            placeholder="Roles"
-            value={
-              params.cellData.every(element => !!element)
-                ? params.cellData.map(data => ({
-                    value: data,
-                    label: (teams.find(tm => tm.id === data) || {}).name,
-                  }))
-                : null
-            }
+            outlined
+            status="danger"
+            {...params}
           />
-          <ErrorMessage name={`${params.rowData.id}.roles`} />
-        </>
+        </LastColumn>
       ),
-      dynamicHeight: true,
-      dataKey: 'teamId',
-      disableSort: true,
-      label: 'Roles',
-      width: '400px',
-    },
-    {
-      cellRenderer: () => ({ ...params }) => (
-        <Button
-          icon="trash-2"
-          onClick={() => {
-            const teamMembers = data.map(tmb =>
-              tmb.teamId.map(tId => ({
-                ...tmb,
-                teamId: tId,
-              })),
-            )
-            teamMembers.splice(params.rowIndex, 1)
-            setFieldValue(`teamMembers`, [...flatten(teamMembers)])
-          }}
-          {...params}
-          outlined
-          status="danger"
-        />
-      ),
-      dataKey: 'teamId',
+      dataKey: 'id',
       disableSort: true,
       label: '',
       width: 200,
@@ -143,19 +74,30 @@ const UsersTable = ({
   return (
     <>
       <Root>
-        <TableLocalData
-          columns={[checkboxColumn].concat(columns)}
-          dataTable={data || []}
-          key="usersPage"
-          noDataMessage="No users found"
-          onColumnClick={props => {
-            if (props.dataKey === 'id' || props.dataKey === 'teamId')
-              props.event.stopPropagation()
+        <TableWithToolbar selected={[]}>
+          {({
+            checkboxColumn,
+            selectedRows: inerSelectedRows,
+            setSelectedRows: inerSetSelctedRows,
+          }) => {
+            useEffect(() => {
+              setSelectedRows(inerSelectedRows)
+            }, [inerSelectedRows])
+
+            return (
+              <TableLocalData
+                columns={[checkboxColumn].concat(columns)}
+                dataTable={data || []}
+                headerHeight="0"
+                key={key}
+                props={props}
+                rowHeight="40"
+                selectedRows={inerSelectedRows}
+                setSelectedRows={inerSetSelctedRows}
+              />
+            )
           }}
-          onRowClick={() => {}}
-          selectedRows={selectedRows}
-          setSelectedRows={setSelectedRows}
-        />
+        </TableWithToolbar>
       </Root>
     </>
   )

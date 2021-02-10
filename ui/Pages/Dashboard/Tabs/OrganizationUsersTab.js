@@ -147,13 +147,14 @@ const UsersTab = ({ organisationId, props }) => {
         let secondRole = ''
 
         if (isPublisher) {
-          secondRole =
-            (params.cellData || []).filter(cell => cell.role === 'editor')
-              .length === 1
-              ? (params.cellData || []).filter(
-                  cell => cell.role === 'editor',
-                )[0].name
-              : ''
+          secondRole = (params.cellData || [])
+            .filter(
+              cell =>
+                cell.role !== 'user' &&
+                cell.role !== 'awardee' &&
+                cell.role !== 'orgAdmin',
+            )
+            .map(x => x.name)
         } else {
           secondRole =
             (params.cellData || []).filter(cell => cell.role === 'awardee')
@@ -184,27 +185,15 @@ const UsersTab = ({ organisationId, props }) => {
           ?.members?.find(mb => mb.user.id === rowData.id)?.status
 
         if (cellData === 'disabled') {
-          return (
-            <RoundIcon background="#E76218" color="#fff" title="Disabled">
-              x
-            </RoundIcon>
-          )
+          return 'Disabled'
         }
 
         if (status === 'enabled') {
-          return (
-            <RoundIcon background="#90D006" color="#fff" title="Accepted">
-              check
-            </RoundIcon>
-          )
+          return 'Accepted'
         }
 
         if (status === 'unverified') {
-          return (
-            <RoundIcon background="#FFB800" color="#fff" title="Pending">
-              more-horizontal
-            </RoundIcon>
-          )
+          return 'Pending'
         }
 
         return null
