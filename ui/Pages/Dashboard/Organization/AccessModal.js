@@ -53,7 +53,7 @@ const AccessModal = ({
                   members: [
                     {
                       user: { id: currentUser.id },
-                      awardNumber: formData?.award?.number || null,
+                      awardNumber: formData?.['awardee.number'] || null,
                       awardeeAffiliation: formData?.['awardee.name'] || null,
                     },
                   ],
