@@ -1,3 +1,4 @@
+/* eslint-disable no-unused-expressions */
 /* eslint-disable react/jsx-props-no-spreading */
 /* eslint-disable react/prop-types */
 import React, {
@@ -6,11 +7,11 @@ import React, {
   useEffect,
   useContext,
 } from 'react'
-import { pick, isEmpty } from 'lodash'
+import { isEmpty } from 'lodash'
 import styled from 'styled-components'
 import { th } from '@pubsweet/ui-toolkit'
 
-import { Field, withFormik } from 'formik'
+import { Field, withFormik, ErrorMessage } from 'formik'
 import { useLazyQuery } from '@apollo/client'
 import { ErrorText } from '@pubsweet/ui'
 import ConstantsContext from '../../../../app/constantsContext'
@@ -116,22 +117,21 @@ const encodeQueryData = data => {
 const Basic = ({
   handleSubmit,
   errors,
+  touched,
   status,
   values,
   submitForm,
   formikFormRef,
   validateForm,
   setFieldValue,
+  funderNotes,
   ...props
 }) => {
   const [getOrganisations, { data }] = useLazyQuery(query.GET_ORGANISATIONS)
   const [organisation, setOrganization] = useState(null)
-  const [awards, setAwards] = useState([])
-  const [selectedAward, setSelectedAward] = useState(null)
+  const [awards, setAwards] = useState(null)
   const [loadingOrg, setLoadingOrg] = useState(false)
-  const [noAwardeFound, setnoAwardeFound] = useState(false)
   const { s } = useContext(ConstantsContext)
-  const { funderNotes } = { ...props }
   const [totals, setTotals] = useState({ grantees: 0, grants: 0 })
 
   useEffect(() => {
@@ -143,13 +143,7 @@ const Basic = ({
         },
       },
     })
-
-    setFieldValue('selectedAward', selectedAward)
   }, [])
-
-  useEffect(() => {
-    setFieldValue('selectedAward', selectedAward)
-  }, [selectedAward])
 
   useImperativeHandle(formikFormRef, () => ({
     triggerSave: async () => {
@@ -160,7 +154,6 @@ const Basic = ({
         return {
           ...values,
           organisation,
-          award: selectedAward,
         }
       }
 
@@ -179,7 +172,7 @@ const Basic = ({
         isClearable
         name="organisation"
         onChange={e => {
-          setSelectedAward(null)
+          setFieldValue("['awardee.number']", null)
           setOrganization(e)
           setFieldValue('organizationType', e.orgType)
         }}
@@ -204,25 +197,25 @@ const Basic = ({
           <Field
             component={TextFieldComponent}
             label="Number *"
-            name="['award.number']"
+            name="number"
           />
-          <ErrorText> {errors && errors.awardNumber}</ErrorText>
           <Inline>
             <ButtonGroup>
               <Button
                 data-test-id="search-affiliation"
                 disabled={
-                  !values['award.number'] ||
-                  (values['award.number'] && !values['award.number'].trim())
+                  !values.number || (values.number && !values.number.trim())
                 }
                 onClick={() => {
-                  const variables = encodeQueryData(
-                    pick(values, ['award.number']),
-                  )
+                  const variables = {
+                    'award.number': values.number.trim(),
+                  }
+
+                  const number = encodeQueryData(variables)
 
                   setLoadingOrg(true)
 
-                  fetch(`${API_GRANTHUB}/collapsed/?${variables}`)
+                  fetch(`${API_GRANTHUB}/collapsed/?${number}`)
                     .then(res => {
                       return res.json()
                     })
@@ -236,12 +229,6 @@ const Basic = ({
                       setTotals({ grantees: result.meta.total, grants: sum })
                       setAwards(result.body)
 
-                      if (result.body.length === 0) {
-                        setnoAwardeFound(true)
-                      } else {
-                        setnoAwardeFound(false)
-                      }
-
                       setLoadingOrg(false)
                     })
                 }}
@@ -253,12 +240,10 @@ const Basic = ({
               <Button
                 data-test-id="clear-affiliation"
                 onClick={() => {
-                  setFieldValue("['award.number']", '')
+                  setFieldValue('number', '')
+                  setFieldValue("['awardee.number']", '')
                   setFieldValue("['awardee.name']", '')
-                  setFieldValue("['person.given_names__like']", '')
-                  setFieldValue("['person.last_name__like']", '')
-                  setnoAwardeFound(false)
-                  setAwards([])
+                  setAwards(null)
                   setTotals({ grantees: 0, grants: 0 })
                 }}
                 outlined
@@ -283,41 +268,39 @@ const Basic = ({
           ) : (
             ''
           )}
+
+          <ErrorMessage component={ErrorText} name="['awardee.number']" />
+
           <FunderResult results={awards && awards.length > 0}>
             {loadingOrg ? <Spinner /> : null}
-            {noAwardeFound ? <center>No results were found</center> : null}
-            {awards.map((res, resIndex) => (
-              <div key={res.person.pid}>
-                {res.awards[0].awardee.name}
-                <ul>
-                  {res.awards.map((award, awardIndex) => (
-                    <LiStyled
-                      key={award.number}
-                      onClick={event => {
-                        setSelectedAward(award)
-                      }}
-                    >
-                      <Checkbox
-                        checked={selectedAward?.number === award.number}
-                        name="checkbox"
-                        onClick={event => {
-                          if (event) {
-                            setSelectedAward(award)
-                            setFieldValue('selectedAward', award)
-                          } else {
-                            setFieldValue('selectedAward', null)
-                            setSelectedAward(null)
-                          }
-                        }}
-                      />
-                      {award.number} {award.title}
-                    </LiStyled>
-                  ))}
-                </ul>
-              </div>
-            ))}
+            {awards && awards.length === 0 ? (
+              <center>No results were found</center>
+            ) : null}
+            {awards &&
+              awards.map((res, resIndex) => (
+                <div key={res.person.pid}>
+                  {res.awards[0].awardee.name}
+                  <ul>
+                    {res.awards.map((award, awardIndex) => (
+                      <LiStyled key={award.number} onClick={event => {}}>
+                        <Checkbox
+                          checked={values['awardee.number'] === award.number}
+                          name="checkbox"
+                          onClick={event => {
+                            if (event) {
+                              setFieldValue("['awardee.number']", award.number)
+                            } else {
+                              setFieldValue("['awardee.number']", null)
+                            }
+                          }}
+                        />
+                        {award.number} {award.title}
+                      </LiStyled>
+                    ))}
+                  </ul>
+                </div>
+              ))}
           </FunderResult>
-          <ErrorText> {errors && errors.fundationAwardee}</ErrorText>
         </FunderResultWrapper>
       </FunderContainer>
     </form>
@@ -328,18 +311,24 @@ const AccessForm = withFormik({
   handleSubmit: (values, { setSubmitting }) => {
     setSubmitting(true)
   },
-  mapPropsToValues: ({ values }) => ({}),
+  mapPropsToValues: () => ({
+    number: '',
+    'awardee.number': '',
+    'awardee.name': '',
+  }),
   validate: values => {
     const errors = {}
 
     if (values.organizationType === 'funder') {
-      if (!values['award.number']) {
-        errors.awardNumber = 'Award number is required'
-      }
+      !values.number ? (errors.number = 'Award number is required') : null
 
-      if (values['award.number'] && !values.selectedAward) {
-        errors.fundationAwardee = 'Fundation Awardee is required'
-      }
+      !values['awardee.number']
+        ? (errors['awardee.number'] = 'You need to select one Grantee')
+        : null
+
+      !values['awardee.name']
+        ? (errors['awardee.name'] = 'Fundation Awardee is required')
+        : null
     }
 
     return errors

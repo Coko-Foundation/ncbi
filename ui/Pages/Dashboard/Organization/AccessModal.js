@@ -42,30 +42,34 @@ const AccessModal = ({
           onClick={async () => {
             const formData = await modalRef.current.triggerSave()
 
-            updateUserTeam({
-              refetchQueries: [getOperationName(query.GET_ORGANISATION_USERS)],
-              variables: {
-                id: formData.organisation.teams.find(tm => tm.role === 'user')
-                  .id,
-                members: [
-                  {
-                    user: { id: currentUser.id },
-                    awardNumber: formData?.award?.number || null,
-                    awardeeAffiliation: formData?.['awardee.name'] || null,
-                  },
+            if (formData) {
+              updateUserTeam({
+                refetchQueries: [
+                  getOperationName(query.GET_ORGANISATION_USERS),
                 ],
-              },
-            }).then(() => {
-              Notification({
-                type: 'success',
-                title: 'Request Submited',
-                message:
-                  "You'll be notified when the organization accepts your request ",
-                duration: 6000,
+                variables: {
+                  id: formData.organisation.teams.find(tm => tm.role === 'user')
+                    .id,
+                  members: [
+                    {
+                      user: { id: currentUser.id },
+                      awardNumber: formData?.['awardee.number'] || null,
+                      awardeeAffiliation: formData?.['awardee.name'] || null,
+                    },
+                  ],
+                },
+              }).then(() => {
+                Notification({
+                  type: 'success',
+                  title: 'Request Submited',
+                  message:
+                    "You'll be notified when the organization accepts your request ",
+                  duration: 6000,
+                })
               })
-            })
 
-            setIsOpen(false)
+              setIsOpen(false)
+            }
           }}
           status="primary"
         >
