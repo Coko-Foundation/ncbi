@@ -99,7 +99,7 @@ export default ({ books, setSelectedRows, setSelectAll, groups }) => {
                   setIsOpen(false)
                 }
               }}
-              primary
+              status="primary"
             >
               Save
             </Button>

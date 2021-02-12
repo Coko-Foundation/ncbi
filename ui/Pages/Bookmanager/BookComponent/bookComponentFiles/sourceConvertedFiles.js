@@ -116,7 +116,7 @@ const SourceConvertedFiles = ({ bookComponent, files = [] }) => {
       highlightFirstRow
       key="book-component-files"
       noDataMessage="No files available"
-      rowHeight="40"
+      rowHeight="50"
     />
   )
 }

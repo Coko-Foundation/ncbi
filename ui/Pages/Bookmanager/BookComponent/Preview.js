@@ -212,7 +212,7 @@ const Preview = ({ book, values }) => {
                 notValidToPrePublish || !(values?.status === 'pre-published')
               }
               key="1"
-              primary
+              status="primary"
             />
 
             <Button

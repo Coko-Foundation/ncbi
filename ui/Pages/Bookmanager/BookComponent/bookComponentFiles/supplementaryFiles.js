@@ -60,6 +60,7 @@ const TextField = styled(uiTextField)`
 
 const RightButton = styled(Button)`
   margin-left: auto;
+  margin-right: ${grid(1)};
 `
 
 const RenameButton = styled(RightButton)`
@@ -197,6 +198,7 @@ const ReplaceUploadFile = ({
         {Number(rowData.versionName) === maxfileVersion && (
           <RightButton
             disabled={!!bookComponent.publishedDate}
+            outlined
             status="primary"
           >
             Replace
@@ -428,7 +430,7 @@ const SupplementaryFiles = ({ files = [], bookComponent }) => {
           headerHeight="50"
           key="book-component-files"
           noDataMessage="No files available"
-          rowHeight="45"
+          rowHeight="50"
         />
       </StyledLoader>
       {!supplementary.more ? (

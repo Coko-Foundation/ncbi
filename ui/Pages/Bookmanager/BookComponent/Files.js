@@ -7,7 +7,7 @@ import React from 'react'
 import { useMutation } from '@apollo/client'
 import { getOperationName } from '@apollo/client/utilities'
 import { ErrorText, Link } from '@pubsweet/ui'
-import { th, lighten } from '@pubsweet/ui-toolkit'
+import { th, lighten, grid } from '@pubsweet/ui-toolkit'
 import 'react-datepicker/dist/react-datepicker.css'
 import styled from 'styled-components'
 import SourceConvertedFiles from './bookComponentFiles/sourceConvertedFiles'
@@ -20,6 +20,7 @@ import {
   ProgressBar,
   Notification,
   Button,
+  ButtonGroup,
   Accordion,
 } from '../../../components'
 
@@ -37,6 +38,12 @@ const FileUpload = styled.span`
   display: flex;
   margin: ${th('gridUnit')};
   padding: calc(${th('gridUnit')}*2);
+`
+
+const FileName = styled.span`
+  align-items: center;
+  display: flex;
+  margin-right: ${grid(1)};
 `
 
 const Wraper = styled.div`
@@ -153,30 +160,34 @@ const Files = ({ values = {} }) => {
                     strokeWidth={8}
                   />
                 ) : null}
-                {fileVersion.name}{' '}
-                <Button
-                  disabled={disableUploadButton || loading}
-                  onClick={() => saveFileVersion()}
-                  outlined
-                  status="primary"
-                >
-                  {loading ? `Saving...` : 'Save'}
-                </Button>{' '}
-                <Button
-                  disabled={loading}
-                  onClick={() => {
-                    dispatch({
-                      payload: {
-                        name: fileVersion.name,
-                      },
-                      type: 'remove',
-                    })
-                  }}
-                  outlined
-                  status="primary"
-                >
-                  Remove
-                </Button>
+                <FileName>
+                {fileVersion.name}
+                </FileName>
+                <ButtonGroup>
+                  <Button
+                    disabled={disableUploadButton || loading}
+                    onClick={() => saveFileVersion()}
+                    outlined
+                    status="primary"
+                  >
+                    {loading ? `Saving...` : 'Save'}
+                  </Button>{' '}
+                  <Button
+                    disabled={loading}
+                    onClick={() => {
+                      dispatch({
+                        payload: {
+                          name: fileVersion.name,
+                        },
+                        type: 'remove',
+                      })
+                    }}
+                    outlined
+                    status="primary"
+                  >
+                    Remove
+                  </Button>
+                </ButtonGroup>
               </FileUpload>
               {checkFileName ? (
                 <ErrorText>
