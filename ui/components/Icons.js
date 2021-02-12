@@ -34,6 +34,7 @@ export const LetterIcon = styled.div`
     padding: 0;
   }
 `
+
 export const CircleIcon = styled.div`
   background-color: ${props =>
     props.fill ? props.background : 'rgba(0, 0, 0, 0)'};
@@ -50,6 +51,7 @@ export const CircleIcon = styled.div`
     padding: 0;
   }
 `
+
 export const WarningIcon = styled.span`
   border-bottom: 20px solid ${props => props.background || th('colorWarning')};
   border-left: 12px solid transparent;
@@ -61,13 +63,24 @@ export const WarningIcon = styled.span`
   width: 0;
 
   &::after {
+    align-content: center;
     color: ${props => props.color || 'black'};
     content: '!';
-    font-weight: bold;
-    left: -4px;
+    display: flex;
+    font-size: 18px;
+    justify-content: center;
+    margin-top: 1px;
     position: absolute;
+    right: -3px;
+  }
+
+  @-moz-document url-prefix() {
+    &::after {
+      margin-top: -1px;
+    }
   }
 `
+
 export const QueryIcon = styled.span`
   border-bottom: 20px solid ${props => props.background || th('colorWarning')};
   border-left: 12px solid transparent;
@@ -79,14 +92,24 @@ export const QueryIcon = styled.span`
   width: 0;
 
   &::after {
+    align-content: center;
     color: ${props => props.color || 'black'};
     content: '?';
-    font-size: 12px;
-    font-weight: bold;
+    display: flex;
+    font-size: 17px;
+    justify-content: center;
+    /* margin-top: 1px; */
     position: absolute;
     right: -3px;
   }
+
+  @-moz-document url-prefix() {
+    &::after {
+      margin-top: -1px;
+    }
+  }
 `
+
 export const ErrorIcon = styled.div`
   background: ${props => props.background || th('colorError')};
   border-radius: 50%;
@@ -101,11 +124,17 @@ export const ErrorIcon = styled.div`
     color: ${props => props.color || 'white'};
     content: '! ';
     display: flex;
-    font-size: 19px;
+    font-size: 18px;
     justify-content: center;
-    margin-top: -1px;
+  }
+
+  @-moz-document url-prefix() {
+    &::after {
+      margin-top: -1px;
+    }
   }
 `
+
 export const ApproveIcon = () => (
   <LetterIcon background={th('colorApprove')}>
     <Icon color="#fff" size={3}>
@@ -113,21 +142,27 @@ export const ApproveIcon = () => (
     </Icon>
   </LetterIcon>
 )
+
 export const ReviewIcon = () => (
   <LetterIcon background={th('colorReview')}>R</LetterIcon>
 )
+
 export const ReviseIcon = () => (
   <LetterIcon background={th('colorRevise')}>X</LetterIcon>
 )
+
 export const PreviewIcon = () => (
   <LetterIcon background={th('colorReview')}>P</LetterIcon>
 )
+
 export const NewVersionIcon = () => (
   <LetterIcon background={th('colorReview')}>N</LetterIcon>
 )
+
 export const TechnicalReviewIcon = () => (
   <LetterIcon background={th('colorReview')}>T</LetterIcon>
 )
+
 export const PublishedIcon = () => (
   <LetterIcon background={th('colorApprove')}> </LetterIcon>
 )
