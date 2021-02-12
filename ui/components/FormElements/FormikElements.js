@@ -53,7 +53,6 @@ export const TextFieldComponent = ({
   const { name } = { ...field }
 
   const fieldLabel = label && `${label}${required ? ' *' : ' *'}`
-
   const isTouched = get(touched, name)
   const error = get(errors, name)
 
@@ -135,16 +134,14 @@ const customStyles = {
 }
 
 export const SelectComponent = ({
-  field,
+  field: { name, value },
   form: { setFieldValue },
-  team,
   menuPortalTarget,
   className,
   multiple,
   onChange,
   options,
   placeholder,
-  name,
   label,
   required,
   strong,
@@ -158,37 +155,40 @@ export const SelectComponent = ({
           {fieldLabel}
         </Label>
       )}
-      <Select
-        className={className || 'select-test'}
-        closeMenuOnSelect={!multiple}
-        isMulti={multiple}
-        menuPortalTarget={menuPortalTarget || document.body}
-        name={name}
-        onChange={selected => {
-          if (selected) {
-            setFieldValue(
-              field.name,
-              multiple ? selected.map(select => select.value) : selected.value,
-            )
-          } else {
-            setFieldValue(field.name, null)
-          }
-
-          if (onChange) {
-            onChange(selected)
-          }
-        }}
-        options={options}
-        placeholder={placeholder != null ? placeholder : 'Select...'}
-        styles={customStyles}
-        value={
-          multiple
-            ? options.filter(option =>
-                (field.value || []).includes(option.value),
+      <FieldWithError>
+        <Select
+          className={className || 'select-test'}
+          closeMenuOnSelect={!multiple}
+          isMulti={multiple}
+          menuPortalTarget={menuPortalTarget || document.body}
+          name={name}
+          onChange={selected => {
+            if (selected) {
+              setFieldValue(
+                name,
+                multiple
+                  ? selected.map(select => select.value)
+                  : selected.value,
               )
-            : options.filter(option => option.value === field.value)
-        }
-      />
+            } else {
+              setFieldValue(name, null)
+            }
+
+            if (onChange) {
+              onChange(selected)
+            }
+          }}
+          options={options}
+          placeholder={placeholder != null ? placeholder : 'Select...'}
+          styles={customStyles}
+          value={
+            multiple
+              ? options.filter(option => (value || []).includes(option.value))
+              : options.filter(option => option.value === value)
+          }
+        />
+        <ErrorMessage component={Error} name={name} />
+      </FieldWithError>
     </Wrapper>
   )
 }

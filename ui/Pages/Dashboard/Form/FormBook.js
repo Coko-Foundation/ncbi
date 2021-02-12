@@ -47,24 +47,30 @@ const chapterDateOptions = [
 ]
 
 const Basic = ({
-  setValidationAction,
   submitForm,
   handleSubmit,
   errors,
-  editForm,
   editMode,
   values,
   validateForm,
   setFieldValue,
   formikFormRef,
-  ...props
 }) => {
   useImperativeHandle(formikFormRef, () => ({
     triggerSave: async () => {
       submitForm()
       const isValid = await validateForm()
+      const remainingValues = []
 
-      if (isEmpty(isValid)) {
+      Object.keys(isValid).forEach((key, val) => {
+        if (key !== 'metadata' && key !== 'settings') {
+          remainingValues.push(key)
+        }
+      })
+
+      const { metadata, settings } = { ...isValid }
+
+      if (isEmpty(metadata) && isEmpty(settings) && isEmpty(remainingValues)) {
         // eslint-disable-next-line no-param-reassign
         values.collections = values.collections
           ? [values.collections]
@@ -158,11 +164,6 @@ const Basic = ({
               name="settings.formatPublicationDate"
               options={publicationDateOptions}
             />
-
-            {errors.formatPublicationDate && (
-              <ErrorText>{errors.formatPublicationDate}</ErrorText>
-            )}
-
             <Field
               component={DateFields}
               format={dateformat}
@@ -170,7 +171,7 @@ const Basic = ({
               name="metadata.pub_date"
               separator="/"
             />
-            {errors.pub_date && <ErrorText>{errors.pub_date}</ErrorText>}
+            <ErrorMessage component={ErrorText} name="metadata.pub_date" />
           </Column>
           <Column grow={0}>
             <Field
@@ -179,24 +180,18 @@ const Basic = ({
               name="metadata.pub_name"
               readonly={editMode}
             />
-            {errors.pub_name && <ErrorText>{errors.pub_name}</ErrorText>}
             <Field
               component={SelectComponent}
               label={s('book.formatChapterDate')}
               name="settings.formatChapterDate"
               options={chapterDateOptions}
             />
-            {errors.formatChapterDate && (
-              <ErrorText>{errors.formatChapterDate}</ErrorText>
-            )}
-
             <Field
               component={TextFieldComponent}
               label="Publisher location"
               name="metadata.pub_loc"
               readonly={editMode}
             />
-            {errors.pub_loc && <ErrorText>{errors.pub_loc}</ErrorText>}
           </Column>
         </ColumnWraper>
         <ColumnWraper>
@@ -235,9 +230,6 @@ const Basic = ({
                 options={citationTypeOptions}
               />
             </InputWrapper>
-            {errors.citationType && (
-              <ErrorText>{errors.citationType}</ErrorText>
-            )}
           </Column>
           <Column grow={0}>
             <InputWrapper>
@@ -289,16 +281,6 @@ const Basic = ({
                 <ErrorText>{errors.publishPdfDownload}</ErrorText>{' '}
               </>
             ) : null}
-
-            <ErrorMessage
-              component={ErrorText}
-              name="settings.formatPublicationDate"
-            />
-
-            <ErrorMessage
-              component={ErrorText}
-              name="settings.formatChapterDate"
-            />
           </Column>
         </ColumnWraper>
         <br />
@@ -457,12 +439,13 @@ const FormBook = withFormik({
       metadata: {
         pub_date: '',
         pub_name: '',
+        pub_loc: '',
       },
     }
   },
 
   validate: values => {
-    const errors = {}
+    const errors = { metadata: {}, settings: {} }
     !values.title ? (errors.title = 'Title is required') : null
 
     !values.workflow
@@ -487,24 +470,35 @@ const FormBook = withFormik({
     const hasSelectedOne = eachChapter || completeBook
 
     publishPdfDownload && !hasSelectedOne
-      ? (errors.publishPdfDownload = 'You must select at least one option')
+      ? (errors.settings.publishPdfDownload =
+          'You must select at least one option')
       : null
 
     !formatPublicationDate
-      ? (errors.formatPublicationDate = 'Format publication date is required')
+      ? (errors.settings.formatPublicationDate =
+          'Format publication date is required')
       : null
 
     !formatChapterDate
-      ? (errors.formatChapterDate = 'Format Chapter date is required')
+      ? (errors.settings.formatChapterDate = 'Format Chapter date is required')
       : null
 
     citationType < 0 || citationType === null
-      ? (errors.citationType = 'Citation style is required')
+      ? (errors.settings.citationType = 'Citation style is required')
       : null
 
-    !pub_date ? (errors.pub_date = 'Publication date is required') : null
-    !pub_name ? (errors.pub_name = 'Publication name is required') : null
-    !pub_loc ? (errors.pub_loc = 'Publication location is required') : null
+    !pub_date
+      ? (errors.metadata.pub_date = 'Publication date is required')
+      : null
+
+    !pub_name
+      ? (errors.metadata.pub_name = 'Publication name is required')
+      : null
+
+    !pub_loc
+      ? (errors.metadata.pub_loc = 'Publication location is required')
+      : null
+
     return errors
   },
 })(Basic)
