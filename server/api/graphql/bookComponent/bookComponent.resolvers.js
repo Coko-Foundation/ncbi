@@ -174,6 +174,7 @@ const uploadSupplementaryFile = async (_, { files, id }, context) => {
         parentId,
         updated: supplementaryFile.updated,
         versionName: 1,
+        ownerId: context.user,
       }
     }),
   )
