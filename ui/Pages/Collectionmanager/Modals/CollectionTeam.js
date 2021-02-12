@@ -87,8 +87,7 @@ export default ({ book, values = {} }) => {
                       }
                     }
                   }}
-                  primary
-                  size="small"
+                  status="primary"
                 >
                   Save
                 </Button>

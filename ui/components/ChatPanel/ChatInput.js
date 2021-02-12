@@ -332,12 +332,9 @@ export default ({
               )}
             </File>
             <SendButton
-              background="#eee"
-              color="#686868"
               dataTestId="send-feedback"
               onClick={() => sendMessage()}
-              primary
-              size="small"
+              status="primary"
             >
               Send
             </SendButton>

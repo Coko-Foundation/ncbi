@@ -103,7 +103,7 @@ const SupportFiles = ({ files = [] }) => {
 
           window.location.href = link
         }}
-        rowHeight="40"
+        rowHeight="50"
       />
       {!support.more ? (
         <RightButton

@@ -61,6 +61,7 @@ const ConfirmDeleteSupplementaryFile = ({
         onClick={e => {
           setIsOpen(true)
         }}
+        outlined
         status="danger"
       />
       <Modal isOpen={modalIsOpen}>
@@ -136,7 +137,7 @@ const ConfirmDeleteSupplementaryFile = ({
             outlined
             status="primary"
           >
-            cancel
+            Cancel
           </Button>
         </ModalFooter>
       </Modal>

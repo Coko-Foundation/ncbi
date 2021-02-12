@@ -4,7 +4,7 @@
 /* stylelint-disable declaration-no-important */
 import React from 'react'
 import PropTypes from 'prop-types'
-import { th } from '@pubsweet/ui-toolkit'
+import { th, grid } from '@pubsweet/ui-toolkit'
 import {
   Table as Tablet,
   AutoSizer,
@@ -73,7 +73,7 @@ const TableWrapper = styled.div`
 `
 
 const TableContainer = styled.div`
-  margin-top: 15px;
+  margin-top: ${grid(1)};
   /* border: 1px solid #e0e0e0; */
   .ReactVirtualized__Table__headerColumn,
   .ReactVirtualized__Table__rowColumn {

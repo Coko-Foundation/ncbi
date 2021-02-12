@@ -66,8 +66,7 @@ export default ({
         direction="up"
         disabled={selectedRows.length > 0 ? disabled : false}
         itemsList={options}
-        primary
-        size="small"
+        status="primary"
       >
         Assign Roles
       </Dropdown>

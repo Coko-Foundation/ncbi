@@ -81,7 +81,6 @@ export default ({
         disabled={selectedRows.length > 0 ? disabled : false}
         itemsList={options}
         primary
-        size="small"
       >
         {s('pages.button.acceptUser')}
       </Dropdown>

@@ -10,6 +10,7 @@ import { Modal, ModalBody, ModalHeader, ModalFooter } from '../index'
 const Center = styled.div`
   text-align: center;
 `
+
 const ButtonRight = styled(Button)`
   margin-left: auto;
 `
@@ -48,7 +49,7 @@ const Information = ({ isOpen, title, description, hideModal, type }) => {
       </ModalBody>
 
       <ModalFooter>
-        <ButtonRight onClick={hideModal} primary>
+        <ButtonRight onClick={hideModal} status="primary">
           Okay
         </ButtonRight>
       </ModalFooter>
