@@ -139,7 +139,7 @@ const Basic = ({
       variables: {
         input: {
           skip: 0,
-          take: 10,
+          take: -1,
         },
       },
     })
