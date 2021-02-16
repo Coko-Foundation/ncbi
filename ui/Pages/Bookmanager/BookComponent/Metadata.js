@@ -40,10 +40,6 @@ const Wrapper = styled.div`
     display: flex;
     flex-direction: column;
     height: 100%;
-
-    > div:first-child {
-      flex-grow: 1;
-    }
   }
 `
 
@@ -55,6 +51,7 @@ const Wraper = styled.div`
 `
 
 const FormRoot = styled.div`
+  flex-grow: 1;
   margin-left: calc(${th('gridUnit')}* 2);
 `
 

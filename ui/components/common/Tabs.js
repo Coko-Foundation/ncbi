@@ -4,7 +4,10 @@ import PropTypes from 'prop-types'
 import { th, grid } from '@pubsweet/ui-toolkit'
 import Tab from './Tab'
 
-const Wrapper = styled.div``
+const Wrapper = styled.div`
+  display: flex;
+  flex-direction: column;
+`
 
 // #region styled-components
 const TabsContainer = styled.div`
@@ -28,6 +31,7 @@ const RightBox = styled.div`
 `
 
 const TabContent = styled.div`
+  flex-grow: 1;
   padding-top: ${grid(1)};
 `
 // #endregion

@@ -17,10 +17,10 @@ const Wrapper = styled.div`
   display: flex;
   flex-direction: column;
   height: 100%;
+`
 
-  > div:first-child {
-    flex-grow: 1;
-  }
+const PreviewWrapper = styled.div`
+  flex-grow: 1;
 `
 
 const NoPreviewNote = styled.div`
@@ -183,7 +183,7 @@ const Preview = ({ book, values }) => {
 
   return (
     <Wrapper>
-      {previewContent}
+      <PreviewWrapper>{previewContent}</PreviewWrapper>
       <ActionBar
         leftComponent={
           <ButtonGroup>
