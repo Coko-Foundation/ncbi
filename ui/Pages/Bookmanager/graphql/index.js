@@ -40,6 +40,7 @@ const bookComponentVersion = `
   abstract
   versionName
   status
+  isReplacement
   sourceFile {
     id
     name
@@ -115,7 +116,7 @@ const bookComponent = `
   abstract
   divisionId
   versionName
-  
+  isReplacement
   status
   teams {
     id
@@ -255,6 +256,7 @@ const GET_BOOK_USERS = gql`
           }
           publishedDate
           status
+          isReplacement
           versionName
           fileVersions {
             ${bookComponentVersion}
@@ -455,6 +457,7 @@ const UPLOAD_CONVERT_FILE = gql`
             }
             publishedDate
             status
+            isReplacement
             versionName
             fileVersions {
               ${bookComponentVersion}
@@ -476,6 +479,7 @@ const UPLOAD_CONVERT_FILE = gql`
             }
             publishedDate
             status
+            isReplacement
             versionName
             fileVersions {
               ${bookComponentVersion}
@@ -538,6 +542,7 @@ const GET_BOOK_COMPONENT = gql`
           filename
         }
         status
+        isReplacement
         versionName
       }
       supplementaryFiles {
@@ -689,6 +694,7 @@ const NEW_PART = gql`
       abstract
       divisionId
       versionName
+      isReplacement
       status
       teams {
         id
@@ -743,6 +749,7 @@ const NEW_PART = gql`
         }
         publishedDate
         status
+        isReplacement
         versionName
         fileVersions {
           ${bookComponentVersion}

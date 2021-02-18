@@ -89,14 +89,12 @@ const FixedUploadConvertLoader = styled.div`
   background: #fff;
   border: 1px solid #0b65cb;
   bottom: 10%;
-  color: ${th('colorPrimary')};
   padding: 10px;
   position: fixed;
   right: 2%;
 
   > svg,
   > span {
-    color: ${th('colorPrimary')};
     margin-right: 5px;
   }
 `
