@@ -9,9 +9,11 @@ const { BookComponent, Review, Team } = require('@pubsweet/models')
 class ReviewService {
   constructor(message = {}) {
     this.message = message
+
     this.bookComponent = BookComponent.query().findOne({
       bookComponentVersionId: message.channel.bookComponentVersionId,
     })
+
     this.type = message.type
   }
 
@@ -33,21 +35,29 @@ class ReviewService {
       .where({
         objectId: this.bookComponent.id,
         objectType: 'bookComponent',
-        role: 'Previewer',
+        role: 'previewer',
+      })
+      .eager('[members(onlyEnabledUsers).[user, alias]]')
+
+    const bookTeamMembers = await Team.query()
+      .where({
+        objectId: this.bookComponent.bookId,
+        objectType: 'book',
+        role: 'previewer',
       })
       .eager('[members(onlyEnabledUsers).[user, alias]]')
 
     const previewerUsers = flatten(
-      bookComponentTeamMembers.map(team =>
-        team.members.map(teamMember => teamMember.user),
-      ),
+      (bookComponentTeamMembers || [])
+        .concat(bookTeamMembers)
+        .map(team => team.members.map(teamMember => teamMember.user)),
     )
 
     return previewerUsers
   }
 
   async userIsAuthor(userId) {
-    const bookEditors = await Team.query()
+    const bookComponentAthors = await Team.query()
       .findOne({
         objectId: this.bookComponent.id,
         objectType: 'bookComponent',
@@ -55,10 +65,18 @@ class ReviewService {
       })
       .eager('[members(onlyEnabledUsers).[user, alias]]')
 
+    const bookAthors = await Team.query()
+      .findOne({
+        objectId: this.bookComponent.bookId,
+        objectType: 'book',
+        role: 'author',
+      })
+      .eager('[members(onlyEnabledUsers).[user, alias]]')
+
     const editorsUsers = flatten(
-      [bookEditors].map(team =>
-        team.members.map(teamMember => teamMember.user),
-      ),
+      ([bookComponentAthors] || [])
+        .concat([bookAthors] || [])
+        .map(team => team.members.map(teamMember => teamMember.user)),
     )
 
     const foundUser = editorsUsers.find(user => user.id === userId)
@@ -67,21 +85,29 @@ class ReviewService {
   }
 
   async userIsPreviewer(userId) {
-    const bookEditors = await Team.query()
+    const bookComponentPreviewers = await Team.query()
       .findOne({
         objectId: this.bookComponent.id,
         objectType: 'bookComponent',
-        role: 'Previewer',
+        role: 'previewer',
       })
       .eager('[members(onlyEnabledUsers).[user, alias]]')
 
-    const editorsUsers = flatten(
-      [bookEditors].map(team =>
-        team.members.map(teamMember => teamMember.user),
-      ),
+    const bookPreviewers = await Team.query()
+      .findOne({
+        objectId: this.bookComponent.bookId,
+        objectType: 'book',
+        role: 'previewer',
+      })
+      .eager('[members(onlyEnabledUsers).[user, alias]]')
+
+    const previewerUsers = flatten(
+      ([bookComponentPreviewers] || [])
+        .concat([bookPreviewers] || [])
+        .map(team => team.members.map(teamMember => teamMember.user)),
     )
 
-    const foundUser = editorsUsers.find(user => user.id === userId)
+    const foundUser = previewerUsers.find(user => user.id === userId)
 
     return !!foundUser
   }
@@ -95,10 +121,18 @@ class ReviewService {
       })
       .eager('[members(onlyEnabledUsers).[user, alias]]')
 
+    const bookComponentEditors = await Team.query()
+      .findOne({
+        objectId: this.bookComponent.id,
+        objectType: 'bookComponent',
+        role: 'editor',
+      })
+      .eager('[members(onlyEnabledUsers).[user, alias]]')
+
     const editorsUsers = flatten(
-      [bookEditors].map(team =>
-        team.members.map(teamMember => teamMember.user),
-      ),
+      ([bookComponentEditors] || [])
+        .concat([bookEditors] || [])
+        .map(team => team.members.map(teamMember => teamMember.user)),
     )
 
     const foundUser = editorsUsers.find(user => user.id === userId)
@@ -179,6 +213,7 @@ class ReviewService {
 
   static async checkResponses(usersReview) {
     let decision = 'in-review'
+
     decision =
       usersReview.length > 0 &&
       usersReview.every(review => review.decision === 'approve')

@@ -11,6 +11,7 @@ import { ActionBar, ButtonGroup, Button } from '../../../components'
 import ConfirmPublishing from './ConfirmPublishing'
 import FeedBack from './FeedBack'
 import ReadyToPublishModal from './ReadyToPublishModal'
+import { getBookComponentReviewResponse } from '../../../common/utils'
 
 const Wrapper = styled.div`
   display: flex;
@@ -59,32 +60,14 @@ const Preview = ({ book, values }) => {
 
   const [modalIsOpen, setIsOpen] = useState(false)
 
-  const bookReview = values.reviewsResponse
-  const userRoles = values.teams.filter(item => item.role === 'Previewer')
-  const users = userRoles[0]?.members.filter(user => user.status === 'enabled')
-
-  const previewers = (users || []).map(function getUser(item) {
-    return {
-      id: item.user.id,
-      name: `${item.user.givenName} ${item.user.surname}`,
-    }
+  const {
+    approvedUsers,
+    pendingUsers,
+    revisedUsers,
+  } = getBookComponentReviewResponse({
+    component: values,
+    bookTeams: book.teams,
   })
-
-  const approved = bookReview.filter(item => item.decision === 'approve')
-  const revised = bookReview.filter(item => item.decision === 'requestChanges')
-  const pending = bookReview.filter(item => item.decision === null)
-
-  const approvedUsers = approved.map(item => ({
-    name: (previewers.find(x => x.id === item.userId) || {}).name || '',
-  }))
-
-  const revisedUsers = revised.map(item => ({
-    name: (previewers.find(x => x.id === item.userId) || {}).name || '',
-  }))
-
-  const pendingUsers = pending.map(item => ({
-    name: (previewers.find(x => x.id === item.userId) || {}).name || '',
-  }))
 
   const blockingLength =
     revisedUsers.length >= pendingUsers.length

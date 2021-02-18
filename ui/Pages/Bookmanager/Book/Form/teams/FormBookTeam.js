@@ -75,7 +75,6 @@ const findSpecifiedTeam = (teams, teamname, exclude, allTeams) => {
       return finalTeam.filter(x => !editors.includes(x.value))
 
     case 'previewer':
-    case 'Previewer':
       //  exlude users that might have more than one role and are editors
       return finalTeam.filter(x => !editors.includes(x.value))
 
@@ -227,7 +226,7 @@ const BookTeams = withFormik({
     setSubmitting(false)
   },
   mapPropsToValues: ({ values }) => {
-    const itemorder = ['editor', 'Previewer', 'author']
+    const itemorder = ['editor', 'previewer', 'author']
     const tempTeam = cloneDeep(values.teams)
     const orderedArray = mapOrder(tempTeam, itemorder, 'role')
     return {

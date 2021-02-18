@@ -138,7 +138,7 @@ export default ({
     if (checkedOption === RequestReview) {
       if (
         users.usersList.filter(
-          x => x.role === 'previewer' || x.role === 'Previewer',
+          x => x.role === 'previewer' || x.role === 'previewer',
         )?.length === 0
       ) {
         setCheckedOption(Comment)
@@ -178,17 +178,15 @@ export default ({
   const showRevise =
     reviewStatus.status === 'in-review' &&
     !showReviewRequest &&
-    users.currentUser.rolesList.findIndex(
-      item => item.role === 'previewer' || item.role === 'Previewer',
-    ) > -1 &&
+    users.currentUser.rolesList.findIndex(item => item.role === 'previewer') >
+      -1 &&
     hasNotRequestedChanges
 
   const showApprove =
     reviewStatus.status === 'in-review' &&
     !showReviewRequest &&
-    users.currentUser.rolesList.findIndex(
-      item => item.role === 'previewer' || item.role === 'Previewer',
-    ) > -1 &&
+    users.currentUser.rolesList.findIndex(item => item.role === 'previewer') >
+      -1 &&
     hasNotApproved
 
   showChatOptions =
