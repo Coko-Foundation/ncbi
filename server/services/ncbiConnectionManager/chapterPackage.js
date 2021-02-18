@@ -28,7 +28,7 @@ class ChapterPackage {
     // Set Options for the Word Conversion
     this.chapter = fileModel[0].chapter
     this.package_id = crypto.randomBytes(3).toString('hex')
-    this.version = fileModel[0].versionName
+    this.version = options.versionName
     this.release = false
     this.target_database = 'dev'
     this.recipients = { failure: [USER_EMAIL], success: [USER_EMAIL] }

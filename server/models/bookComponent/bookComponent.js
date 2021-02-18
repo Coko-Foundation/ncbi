@@ -115,10 +115,6 @@ class BookComponent extends BaseModel {
         divisionId: {
           type: ['string', 'null'],
         },
-        isReplacement: {
-          default: false,
-          type: ['boolean', false],
-        },
         metadata: {
           default: {
             alt_title: '',
