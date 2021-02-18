@@ -39,6 +39,7 @@ import {
   bcListFlat,
   casheUpdate,
 } from './bookManagerFunctions'
+import { getReviewData } from '../../common/utils'
 
 const Root = styled.div`
   display: flex;
@@ -182,73 +183,6 @@ const BookManagerPage = ({
       label: 'Pending',
     },
   ]
-
-  const getReviewData = () => {
-    const userRoles = data?.getBook.teams.filter(
-      item => item.role === 'Previewer',
-    )
-
-    const users = userRoles[0].members.filter(user => user.status === 'enabled')
-
-    const previewers = users.map(function getUser(item) {
-      return {
-        id: item.user.id,
-        name: `${item.user.givenName} ${item.user.surname}`,
-      }
-    })
-
-    const reviewData = selectedRows.map((component, index) => {
-      if (component.status === 'preview') {
-        return {
-          title: component.title,
-          approved: 'No review requested',
-          revise: '',
-          pending: '',
-        }
-      }
-
-      const approved = component.reviewsResponse.filter(
-        item => item.decision === 'approve',
-      )
-
-      const revised = component.reviewsResponse.filter(
-        item => item.decision === 'requestChanges',
-      )
-
-      const pending = component.reviewsResponse.filter(
-        item => item.decision === null,
-      )
-
-      const approvedUsers = getUserList(approved, previewers)
-      const pendingUsers = getUserList(pending, previewers)
-      const revisedUsers = getUserList(revised, previewers)
-
-      return {
-        title: component.title,
-        approved: approvedUsers,
-        revise: revisedUsers,
-        pending: pendingUsers,
-      }
-    })
-
-    return reviewData
-  }
-
-  const getUserList = (users, previewers) => {
-    let userList = ''
-
-    for (let i = 0; i < users.length; i += 1) {
-      const name = previewers.find(x => x.id === users[i].userId)?.name || ''
-
-      if (users.length > 1 && i < users.length - 1) {
-        userList += `${name}, `
-      } else {
-        userList += `${name} `
-      }
-    }
-
-    return userList
-  }
 
   const setCollapsedPart = partId => {
     const indx = collapsed.findIndex(x => x === partId)
@@ -642,7 +576,9 @@ const BookManagerPage = ({
       <ReadyToPublishModal
         columns={columns}
         confirmAction={setReadyToPublish}
-        data={getReviewData() || []}
+        data={
+          getReviewData({ selectedRows, bookTeams: data?.getBook.teams }) || []
+        }
         hideModal={() => setIsOpen(false)}
         modalIsOpen={modalIsOpen}
         setIsOpen={setIsOpen}

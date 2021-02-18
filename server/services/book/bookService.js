@@ -43,6 +43,7 @@ class BookService {
               )}'::uuid], id)`,
             )
         }
+
         division.bookComponents = await Promise.all(
           (division.bookComponents || []).map(async bookComponent => {
             bookComponent.divisionId = division.id
@@ -60,6 +61,7 @@ class BookService {
             return bookComponent
           }),
         )
+
         return division
       }),
     )
@@ -86,7 +88,7 @@ class BookService {
       // peerReviewer: {
       //   name: 'Peer Reviewer',
       // },
-      Previewer: {
+      previewer: {
         name: 'Previewer',
       },
     }

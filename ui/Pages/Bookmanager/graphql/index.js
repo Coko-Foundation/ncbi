@@ -236,6 +236,28 @@ const GET_BOOK_USERS = gql`
         divisionId
         versionName
         status
+
+         teams {
+          id
+          role
+          members {
+            id
+            user {
+              username
+              givenName
+              surname
+              id
+              status
+            }
+          status
+          }
+          object {
+            objectId
+            objectType
+          }
+          name
+        }
+      
         fileVersions {
           ${bookComponentVersion}
         }

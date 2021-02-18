@@ -66,10 +66,18 @@ class ValidateStatus {
       })
       .eager('[members(onlyEnabledUsers).[user, alias]]')
 
+    const bookComponentEditors = await Team.query()
+      .findOne({
+        objectId: this.bookComponent.id,
+        objectType: 'bookComponent',
+        role: 'editor',
+      })
+      .eager('[members(onlyEnabledUsers).[user, alias]]')
+
     const editorsUsers = flatten(
-      [bookEditors].map(team =>
-        team.members.map(teamMember => teamMember.user),
-      ),
+      ([bookComponentEditors] || [])
+        .concat([bookEditors] || [])
+        .map(team => team.members.map(teamMember => teamMember.user)),
     )
 
     const foundUser = editorsUsers.find(user => user.id === userId)
@@ -78,27 +86,35 @@ class ValidateStatus {
   }
 
   async userIsPreviewer(userId) {
-    const bookEditors = await Team.query()
+    const bookComponentPreviewers = await Team.query()
       .findOne({
         objectId: this.bookComponent.id,
         objectType: 'bookComponent',
-        role: 'Previewer',
+        role: 'previewer',
       })
       .eager('[members(onlyEnabledUsers).[user, alias]]')
 
-    const editorsUsers = flatten(
-      [bookEditors].map(team =>
-        team.members.map(teamMember => teamMember.user),
-      ),
+    const bookPreviewers = await Team.query()
+      .findOne({
+        objectId: this.bookComponent.bookId,
+        objectType: 'book',
+        role: 'previewer',
+      })
+      .eager('[members(onlyEnabledUsers).[user, alias]]')
+
+    const previewerUsers = flatten(
+      ([bookComponentPreviewers] || [])
+        .concat([bookPreviewers] || [])
+        .map(team => team.members.map(teamMember => teamMember.user)),
     )
 
-    const foundUser = editorsUsers.find(user => user.id === userId)
+    const foundUser = previewerUsers.find(user => user.id === userId)
 
     return !!foundUser
   }
 
   async userIsAuthor(userId) {
-    const bookEditors = await Team.query()
+    const bookComponentAthors = await Team.query()
       .findOne({
         objectId: this.bookComponent.id,
         objectType: 'bookComponent',
@@ -106,10 +122,18 @@ class ValidateStatus {
       })
       .eager('[members(onlyEnabledUsers).[user, alias]]')
 
+    const bookAthors = await Team.query()
+      .findOne({
+        objectId: this.bookComponent.bookId,
+        objectType: 'book',
+        role: 'author',
+      })
+      .eager('[members(onlyEnabledUsers).[user, alias]]')
+
     const editorsUsers = flatten(
-      [bookEditors].map(team =>
-        team.members.map(teamMember => teamMember.user),
-      ),
+      ([bookComponentAthors] || [])
+        .concat([bookAthors] || [])
+        .map(team => team.members.map(teamMember => teamMember.user)),
     )
 
     const foundUser = editorsUsers.find(user => user.id === userId)
