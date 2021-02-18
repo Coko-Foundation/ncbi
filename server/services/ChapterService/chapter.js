@@ -21,8 +21,14 @@ class Chapter {
 
   async executeCommand(command) {
     try {
+      let response = {}
       const commandEntity = new COMMANDS[command](this.data)
-      const response = await commandEntity.run()
+
+      if (commandEntity.validate && !(await commandEntity.validate())) {
+        throw new Error(`Validation Failure for this command`)
+      } else {
+        response = await commandEntity.run()
+      }
 
       return response
     } catch (e) {
@@ -55,13 +61,6 @@ class Chapter {
           filename: data.filename,
         },
       })
-
-      if (bookComponent.publishedDate) {
-        const newVersion = await chapter.executeCommand('newVersion')
-
-        // set new data for next command to create the file Version
-        chapter.data = newVersion
-      }
 
       createdBookComponent.data = await chapter.executeCommand(
         'increaseFileVersion',

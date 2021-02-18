@@ -24,9 +24,12 @@ class CreateBotComment {
   async handle({ user, data }) {
     const pubsub = await getPubsub()
 
+    console.log(data)
+
     data = data.map(bc => {
       bc.bookComponentVersionId =
         bc.bookComponentVersionId || bc.bookComponentId
+
       return bc
     })
 
@@ -41,6 +44,7 @@ class CreateBotComment {
           ch.bookComponentVersionId === bc.bookComponentVersionId &&
           ch.topic === 'feedback-channel',
       )
+
       return bc
     })
 
