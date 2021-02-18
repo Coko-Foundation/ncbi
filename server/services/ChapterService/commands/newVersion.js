@@ -1,20 +1,15 @@
 const omit = require('lodash/omit')
 const uuid = require('uuid')
 
-const { BookComponent, Channel, Book } = require('@pubsweet/models')
+const { BookComponent, Channel } = require('@pubsweet/models')
 
 class NewVersionCommand {
   constructor(data) {
     this.data = data
   }
 
-  async validate() {
-    const book = await Book.query().findOne({ id: this.data.bookId })
-    return book.settings.multiplePublishedVersions
-  }
-
   async run() {
-    const { bookComponentVersionId, versionName } = this.data
+    const { bookComponentVersionId, versionName, isReplacement } = this.data
 
     const trx = await BookComponent.startTransaction()
 
@@ -22,6 +17,7 @@ class NewVersionCommand {
       ...this.data,
       versionName: (Number.parseInt(this.data.versionName, 10) + 1).toString(),
       status: 'newVersion',
+      isReplacement: false,
       publishedDate: null,
       parentId: null,
       bookComponentVersionId: uuid.v4(),
@@ -32,6 +28,7 @@ class NewVersionCommand {
     const clonedComponent = new BookComponent(
       Object.assign(omit(this.data, ['id']), {
         bookComponentVersionId,
+        isReplacement,
         parentId: this.data.id,
         publishedDate: new Date().toISOString(),
         status: 'published',

@@ -81,7 +81,6 @@ class PreviewCreate {
 
     const iteration = await ChapterPackage.sendforConversion([packageFiles], {
       domain: book.metadata.book_id,
-      versionName: this.bookComponent.versionName,
     })
 
     let msg = await iteration.next()

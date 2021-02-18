@@ -49,8 +49,7 @@ const getBookComponent = async (_, { id }, ctx) =>
 
 const createNewPublishedVersion = async (_, { id }, context) => {
   const bookComponent = await BookComponent.query().findOne({ id })
-
-  const chapter = new Chapter(bookComponent)
+  const chapter = new Chapter({ ...bookComponent })
 
   return chapter.executeCommand('newVersion')
 }
@@ -400,7 +399,11 @@ const publishBookComponents = async (_, { bookComponent }, ctx) => {
 
   const publishedVersions = await Promise.all(
     allBookComponentServices.map(
-      async bc => await bc.newPublishedVersion(ctx.user),
+      async bc =>
+        await bc.newPublishedVersion(
+          bookComponent.find(bcs => bcs.id === bc.model.id).type !== 'new',
+          ctx.user,
+        ),
     ),
   )
 

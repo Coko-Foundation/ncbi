@@ -24,7 +24,6 @@ class BookComponentService {
       object_id: this.baseModel.id,
       object_type: 'bookComponent',
     })
-
     return this.teams
   }
 
@@ -41,13 +40,14 @@ class BookComponentService {
     return bookComponents.map(bc => new BookComponentService(bc))
   }
 
-  async newPublishedVersion(userId) {
+  async newPublishedVersion(isReplacement, userId) {
     const bookComponentStatus = await BookComponentStatus.startInstance(
       this.model.bookComponentVersionId,
     )
 
     const bookComponent = await bookComponentStatus.setPublishStatus(
       {
+        isReplacement,
         publishedDate: new Date().toISOString(),
         status: 'published',
       },
@@ -60,6 +60,7 @@ class BookComponentService {
 
     fileVersionStatus.setPublishStatus(
       {
+        isReplacement,
         publishedDate: new Date().toISOString(),
         status: 'published',
       },

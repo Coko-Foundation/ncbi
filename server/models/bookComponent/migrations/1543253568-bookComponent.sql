@@ -16,6 +16,7 @@ create table book_component (
   book_components jsonb not null,
   abstract text,
   status text,
+  is_replacement boolean default false,
   version_name text,
   component_type text,
   published_date timestamp with time zone default current_timestamp,
