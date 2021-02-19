@@ -21,21 +21,22 @@ export function mapOrder(array, order, key) {
   return array
 }
 
-export const getBookComponentUsers = teams => {
+export const getBookComponentUsers = (teams = []) => {
   let usersList = []
 
   _.forEach(teams, item => {
-    usersList.push(
-      ...item.members.map(itm => ({
-        ...itm,
-        role: item?.role,
-        roleId: item?.id,
-        roleName: item?.name,
-      })),
-    )
+    item &&
+      usersList.push(
+        ...item.members.map(itm => ({
+          ...itm,
+          role: item?.role,
+          roleId: item?.id,
+          roleName: item?.name,
+        })),
+      )
   })
 
-  usersList = usersList.map(item => {
+  usersList = usersList?.map(item => {
     const displayName =
       item.user.givenName || item.user.surname
         ? `${item.user.givenName || ''} ${item.user.surname || ''}`
@@ -134,11 +135,12 @@ export const getAllRoles = (book, bookComponent) => {
 }
 
 export const getReviewData = ({ selectedRows, bookTeams }) => {
-  const userPreviewers = bookTeams
-    .find(item => item.role === 'previewer')
-    ?.members.filter(user => user.status === 'enabled')
+  const userPreviewers =
+    bookTeams
+      .find(item => item.role === 'previewer')
+      ?.members.filter(user => user.status === 'enabled') || []
 
-  const bookPreviewers = userPreviewers.map(item => {
+  const bookPreviewers = userPreviewers?.map(item => {
     return {
       ...item.user,
     }
