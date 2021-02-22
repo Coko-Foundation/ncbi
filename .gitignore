@@ -1,16 +1,25 @@
-_build
-config/local*
-uploads
-logs
-*.env
-app.pid
-tmp
-.env
-.envrc
-.devcontainer
-.vscode
-coverage
+# npm & yarn
 node_modules
 npm-debug.log
 package-lock.json
 yarn-error.log
+
+# misc
+.devcontainer
+.DS_Store
+.vscode
+app.pid
+
+# environment files
+.env
+.envrc
+*.env
+
+# app
+_build/
+config/local*
+data/
+coverage/
+logs/
+tmp/
+uploads/

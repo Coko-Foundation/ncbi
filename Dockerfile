@@ -1,32 +1,49 @@
-FROM node:current       
+# IMAGE FOR BUILDING
+FROM node:12.20-alpine
 
-WORKDIR /home/node
+RUN apk add --no-cache git python make g++
 
-ARG EXPOSE_SERVER_PORT=3000
-ARG NODE_ENV=development
+WORKDIR /home/node/app
 
-ENV NODE_ENV ${NODE_ENV}
+COPY package.json .
+COPY yarn.lock .
 
-ENV EXPOSE_SERVER_PORT=${EXPOSE_SERVER_PORT}
+# Install production node modules for server use
+RUN yarn install --frozen-lockfile --production=true
+# Copy to another folder for later use
+RUN mv node_modules production_node_modules
 
-COPY package.json yarn.lock ./
+# Install development node modules for building webpack bundle
+RUN yarn install --frozen-lockfile --production=false
 
-RUN if [ "$NODE_ENV" = "development" ]; \
-    then yarn install; \
-    else yarn install --only=production; \
-    fi
+COPY . .
 
-# Remove cache and offline mirror
-RUN [ "yarn", "cache", "clean"]
-RUN [ "rm", "-rf", "/npm-packages-offline-cache"]
+ENV NODE_ENV=production
+ENV SERVER_SERVE_CLIENT=true
 
-COPY scripts scripts
-RUN chmod +x scripts/ncbi
+RUN yarn pubsweet build
 
-#RUN [ "npx", "pubsweet", "build"]
-RUN bash -c 'echo -e ${NODE_ENV}'
-EXPOSE ${EXPOSE_SERVER_PORT}
+######################################################################
+######################################################################
 
-CMD ["scripts/ncbi", "--start"]
+# IMAGE FOR RUNNING
+FROM node:12.20-alpine as server
 
-ENTRYPOINT ["/bin/bash"]
+WORKDIR /home/node/app
+
+RUN chown -R node:node .
+USER node
+
+RUN chmod 777 /home/node/app # please fix this!
+
+COPY --chown=node:node ./config ./config
+COPY --chown=node:node ./scripts ./scripts
+COPY --chown=node:node ./server ./server
+COPY --chown=node:node ./startServer.js .
+
+COPY --from=0 /home/node/app/_build/assets ./_build/assets
+COPY --from=0 /home/node/app/production_node_modules ./node_modules
+
+ENTRYPOINT ["sh", "./scripts/setupProdServer.sh"]
+
+CMD ["node", "./startServer.js"]

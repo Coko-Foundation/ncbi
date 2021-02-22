@@ -43,7 +43,6 @@ module.exports = webpackEnv => {
           target: `ws://${serverUrl}`,
           ws: true,
         },
-        '/uploads': serverUrlWithProtocol,
         '/downloadFileVersion': serverUrlWithProtocol,
         '/downloadTocXml': serverUrlWithProtocol,
       },
@@ -69,7 +68,7 @@ module.exports = webpackEnv => {
       futureEmitAssets: true,
       // There are also additional JS chunk files if you use code splitting.
       path: contentBase,
-      publicPath: isEnvProduction ? '/assets/' : '/',
+      publicPath: '/assets',
     },
     plugins: plugins({
       env: webpackEnv,
