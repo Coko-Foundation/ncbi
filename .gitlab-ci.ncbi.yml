@@ -1,0 +1,9 @@
+secret_detection:
+  variables:
+    GIT_DEPTH: 200
+
+include:
+  - project: 'prd/do/v2/prototype/cd_lib'
+    ref: master
+    file: 'Simple.gitlab-ci.yml'
+

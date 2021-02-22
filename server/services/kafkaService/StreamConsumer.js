@@ -25,7 +25,7 @@ class StreamConsumer {
     this.kafkaRest = kafkaRest
   }
 
-  subscribeConsumer(topic) {
+  subscribeConsumer(topic, errorFn) {
     this.topic = topic
 
     const promise = new Promise((resolve, reject) => {
@@ -35,12 +35,14 @@ class StreamConsumer {
         },
         // eslint-disable-next-line consistent-return
         async (err, consumerInstance) => {
-          if (err)
+          if (err) {
+            errorFn()
             return logger.kafka(
               `Failed to create instance in consumer group: ${err}`,
             )
+          }
 
-          resolve(await this.consumeFn(consumerInstance))
+          resolve(await this.consumeFn(consumerInstance, errorFn))
         },
       )
     })
@@ -48,7 +50,7 @@ class StreamConsumer {
     return promise
   }
 
-  async consumeFn(consumerInstance) {
+  async consumeFn(consumerInstance, errorFn) {
     this.stream = await consumerInstance.subscription({
       topics: [this.topic],
     })
@@ -62,7 +64,7 @@ class StreamConsumer {
       logger.kafka(`Consumer instance reported an error: ${error}`)
       logger.kafka(`Attempting to shut down consumer instance...`)
       consumerInstance.shutdown(this.logShutdown)
-      process.exit()
+      errorFn()
     })
 
     logger.kafka(`Connected ${this.options.consumerGroup}`)

@@ -1,6 +1,6 @@
-// This is the express app your app will use
 const { app } = require('@coko/server')
+const connectKafka = require('./services/kafkaService/kafka')
 
-// You can modify the app or ensure other things are imported here
+connectKafka()
 
 module.exports = app

@@ -7,7 +7,4 @@ module.exports = {
     ),
     myNcbi: 'https://www.ncbi.nlm.nih.gov/labs/account/?back_url=',
   },
-  'pubsweet-server': {
-    port: 3010,
-  },
 }
