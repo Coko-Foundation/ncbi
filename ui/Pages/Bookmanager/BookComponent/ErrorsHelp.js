@@ -5,7 +5,11 @@ import { cloneDeep } from 'lodash'
 import { ChatBox } from '../../../components'
 import query from '../graphql'
 import CurrentUserContext from '../../../../app/userContext'
-import { getAllRoles, getAllUsers } from '../../../common/utils'
+import {
+  getAllRoles,
+  getAllUsers,
+  onClickFileDownload,
+} from '../../../common/utils'
 
 export default ({ book, bookComponent, setBookComponentStatus, ...props }) => {
   if (!(book && bookComponent)) return null
@@ -26,6 +30,7 @@ export default ({ book, bookComponent, setBookComponentStatus, ...props }) => {
       commentSubscription={query.MESSAGES_SUBSCRIPTION}
       hideFiles
       newComment={query.NEW_MESSAGE}
+      onClickFileDownload={onClickFileDownload}
       refetchQueries={[query.GET_BOOK_COMPONENT]}
       reviewStatus={{
         status: bookComponent.status,

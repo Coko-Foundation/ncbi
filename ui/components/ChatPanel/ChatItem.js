@@ -4,7 +4,6 @@
 import React from 'react'
 import moment from 'moment'
 import { Icon } from '@pubsweet/ui'
-import config from 'config'
 import { capitalize } from 'lodash'
 import { Container, FeedBack, Author, Date, File, Action } from './styles'
 import Status from '../Status'
@@ -58,7 +57,7 @@ const formatComment = comment => {
 
 const [colorComment] = ['#686868']
 
-const FeedBackItem = (item, users) => {
+const FeedBackItem = (item, users, onClickFileDownload) => {
   const { type, user, role, content, files, created } = item
 
   const foundRole =
@@ -69,18 +68,9 @@ const FeedBackItem = (item, users) => {
   const formatedComment = formatComment(content)
   const author = capitalize(user?.username)
 
-  const fileLink =
-    files?.length > 0
-      ? `${config['pubsweet-client'].baseUrl}/downloadFileVersion?id=${item.files[0]?.id}&category=comment`
-      : ''
-
   const fileComp =
     files?.length > 0 ? (
-      <Container
-        onClick={() => {
-          window.location.href = fileLink
-        }}
-      >
+      <Container onClick={() => onClickFileDownload(item.files[0]?.id)}>
         <Icon color={colorComment} size="2">
           paperclip
         </Icon>

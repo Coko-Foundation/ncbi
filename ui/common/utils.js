@@ -1,5 +1,6 @@
 /* eslint-disable import/prefer-default-export */
 import _ from 'lodash'
+import config from 'config'
 
 export const getDisplayName = ({ givenName, surname, username }) => {
   return givenName || surname ? `${givenName || ''} ${surname || ''}` : username
@@ -249,4 +250,9 @@ export const getBookComponentReviewResponse = ({ bookTeams, component }) => {
   }))
 
   return { approvedUsers, pendingUsers, revisedUsers }
+}
+
+export const onClickFileDownload = fileId => {
+  const fileLink = `${config['pubsweet-client'].baseUrl}/downloadFileVersion?id=${fileId}&category=comment`
+  window.location.href = fileLink
 }
