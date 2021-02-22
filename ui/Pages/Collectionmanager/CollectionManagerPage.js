@@ -17,7 +17,6 @@ import {
   ActionBar,
   DragAndDrop,
   NavBar,
-  Document,
   Button,
   Line,
   Notification,
@@ -167,7 +166,7 @@ const BookManagerPage = ({
 
   return (
     <>
-      <NavBar navComponents={[<FilterButton key="nav_2" />]} pushRightAfter={1}>
+      <NavBar rightComponent={<FilterButton key="nav_2" />}>
         <IconWraper>
           <SvgIcon name="collection" />
         </IconWraper>
@@ -178,20 +177,6 @@ const BookManagerPage = ({
           }}
         />
       </NavBar>
-      {/* <SecondNavBar>
-        {<AddGroup book={data?.getCollection} />}
-        <Button
-          color={th('colorPrimaryDarker')}
-          onClick={() => setcollapseAll(!collapseAll)}
-          outline
-          size="small"
-        >
-          {collapseAll ? 'Expand all' : 'Collapse all'}
-        </Button>
-        <Button color={th('colorPrimaryDarker')} outline size="small">
-          Hide Archived
-        </Button>
-      </SecondNavBar> */}
       <Root>
         <br />
         {data?.getCollection?.books.length === 0 ? (

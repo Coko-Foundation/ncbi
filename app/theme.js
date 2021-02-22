@@ -131,6 +131,7 @@ const edits = {
   colorBorder: '#aeb0b5',
   colorErrorLight: '#B40422',
   colorSuccess: '#2E8540',
+  colorTextPlaceholder: '#e7e7e7',
 
   // colors for statuses
   colorRevise: '#FDB81E',

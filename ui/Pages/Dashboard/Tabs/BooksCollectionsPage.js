@@ -91,22 +91,7 @@ const NavigationBar = () => {
   const [filterOpened, setFilterOpened] = useState(false)
   return (
     <div>
-      <NavBar
-        navComponents={
-          [
-            // <SearchMenu triggerSearch />,
-            // <HideArchive />,
-            // <FilterButton
-            //   lastItem
-            //   onClick={event => {
-            //     setFilterOpened(prevState => !filterOpened)
-            //   }}
-            // />,
-          ]
-        }
-      >
-        {title}
-      </NavBar>
+      <NavBar>{title}</NavBar>
       <Filter isOpened={filterOpened} items={filterItems} />
     </div>
   )
@@ -209,7 +194,6 @@ const BooksCollectionsPage = ({
 
   return (
     <Root>
-      {/* <NavBar /> */}
       {canCreate && (
         <ButtonsWrapper>
           <ButtonGroup>

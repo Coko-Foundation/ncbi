@@ -58,9 +58,7 @@ const OrganizationsPage = props => {
   return (
     <Root>
       <div>
-        <NavBar navComponents={[]} pushRightAfter={2}>
-          Organizations
-        </NavBar>
+        <NavBar>Organizations</NavBar>
       </div>
       <TableLocalData
         columns={columns}
