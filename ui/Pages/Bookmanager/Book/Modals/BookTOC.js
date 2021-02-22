@@ -168,7 +168,7 @@ export default ({ book }) => {
       if (
         foundBc?.status === 'pre-published' ||
         foundBc?.status === 'published' ||
-        foundBc.componentType === 'part'
+        foundBc?.componentType === 'part'
       ) {
         bookComponents.push(foundBc)
       }

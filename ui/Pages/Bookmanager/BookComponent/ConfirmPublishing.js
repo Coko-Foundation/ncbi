@@ -10,9 +10,7 @@ import React, { useState, useContext, useEffect } from 'react'
 import { useMutation } from '@apollo/client'
 import styled from 'styled-components'
 import cloneDeep from 'lodash/cloneDeep'
-import { Checkbox } from '@pubsweet/ui'
 import { th } from '@pubsweet/ui-toolkit'
-import Select from 'react-select'
 import {
   Modal,
   ModalBody,
@@ -24,13 +22,6 @@ import {
 import query from '../graphql'
 import ConstantsContext from '../../../../app/constantsContext'
 import { TableLocalData } from './../../../components/Datatable'
-
-const StyledSelect = styled(Select)`
-  display: inline-block;
-  margin-left: 10px;
-  margin-right: 10px;
-  width: 500px;
-`
 
 const Part = styled.span`
   font-family: ${th('fontInterface')};
@@ -47,46 +38,8 @@ const Status = styled.div`
   text-transform: capitalize;
 `
 
-const Selection = styled.div`
-  display: flex;
-  flex-direction: column;
-  font-size: 11px;
-  margin-top: 20px;
-  position: absolute;
-  right: 20px;
-  z-index: 9;
-`
-
-const isVersionHigherOne = bookComponents => {
-  const foundIndex = bookComponents.findIndex(
-    bc => parseInt(bc.versionName, 10) > 1,
-  )
-
-  return foundIndex >= 0
-}
-
-const ExplainerText = ({ multiplePublishedVersions, bookComponents }) =>
-  multiplePublishedVersions &&
-  isVersionHigherOne(bookComponents) && (
-    <>
-      <p>
-        Publishing as a replacement updates your chapter on Bookshelf with the
-        revisions you've made. The previous version will no longer be accessible
-        on Bookshelf. <br />
-        Publishing as a new published version creates a new version of your
-        chapter on Bookshelf that contains your substantive updates. Previous
-        versions will also be accessible on Bookshelf since they are part of the
-        scientific record.
-      </p>
-      <hr />
-    </>
-  )
-
-let latestSelection = { label: 'New Published version', value: 'new' }
-
 export default ({ book, bookComponents, setBookComponentStatus, ...props }) => {
   const [modalIsOpen, setIsOpen] = useState(false)
-  const [applySelectionAll, setSelection] = useState(false)
   const [selectedOptions, setSelectedOptions] = useState([])
 
   useEffect(() => {
@@ -102,13 +55,10 @@ export default ({ book, bookComponents, setBookComponentStatus, ...props }) => {
   const [publishBookComponent] = useMutation(query.BOOK_COMPONENT_PUBLISH)
   const { s } = useContext(ConstantsContext)
 
-  const multiplePublishedVersions =
-    book?.settings?.multiplePublishedVersions || false
-
-  const options = [
-    { label: 'New Published version', value: 'new' },
-    { label: 'Replacement', value: 'replacement' },
-  ]
+  // const options = [
+  //   { label: 'New Published version', value: 'new' },
+  //   { label: 'Replacement', value: 'replacement' },
+  // ]
 
   const columns = [
     {
@@ -142,45 +92,6 @@ export default ({ book, bookComponents, setBookComponentStatus, ...props }) => {
       width: 350,
     },
   ]
-
-  if (multiplePublishedVersions && isVersionHigherOne(bookComponents)) {
-    columns.push({
-      cellRenderer: () => ({ cellData, rowData, rowIndex }) =>
-        multiplePublishedVersions && isVersionHigherOne([rowData]) ? (
-          <StyledSelect
-            cacheOptions
-            className="basic-single"
-            classNamePrefix="select"
-            defaultOptions
-            isSearchable={false}
-            menuPortalTarget={document.body}
-            name="search"
-            onChange={selected => {
-              latestSelection = selected
-
-              if (applySelectionAll) {
-                selectedOptions.map(sel => {
-                  sel.option = options.find(opt => opt.value === selected.value)
-                  return sel
-                })
-              } else {
-                selectedOptions[rowIndex].option = options.find(
-                  opt => opt.value === selected.value,
-                )
-              }
-
-              setSelectedOptions([...selectedOptions])
-            }}
-            options={[...options]}
-            value={cellData}
-          />
-        ) : null,
-      dataKey: 'option',
-      disableSort: true,
-      label: 'Publish as',
-      width: multiplePublishedVersions ? 550 : '0',
-    })
-  }
 
   return (
     <>
@@ -219,76 +130,15 @@ export default ({ book, bookComponents, setBookComponentStatus, ...props }) => {
           style={{ height: bookComponents.length <= 3 ? '20vh' : '70vh' }}
         >
           <Body>
-            <ExplainerText
-              bookComponents={bookComponents}
-              multiplePublishedVersions={multiplePublishedVersions}
-            />
             {bookComponents.length === 1 ? (
               <>
-                {multiplePublishedVersions &&
-                isVersionHigherOne(bookComponents) ? (
-                  <>
-                    Publish{' '}
-                    <strong>
-                      {bookComponents[0].title.replace(/<[^>]+>/g, '')}
-                    </strong>{' '}
-                    as{' '}
-                    <StyledSelect
-                      className="basic-single"
-                      classNamePrefix="select"
-                      defaultOptions
-                      defaultValue={{
-                        label: 'New Published version',
-                        value: 'new',
-                      }}
-                      isSearchable={false}
-                      menuPortalTarget={document.body}
-                      onChange={selected => {
-                        latestSelection = selected
-
-                        selectedOptions[0].option = options.find(
-                          opt => opt.value === selected.value,
-                        )
-
-                        setSelectedOptions([...selectedOptions])
-                      }}
-                      options={options}
-                    />
-                  </>
-                ) : (
-                  <>
-                    {s('confirm.publishBook')}{' '}
-                    <strong>
-                      {' '}
-                      {bookComponents[0].title.replace(/<[^>]+>/g, '')}
-                    </strong>
-                  </>
-                )}
+                {s('confirm.publishBook')}{' '}
+                <strong>
+                  {bookComponents[0].title.replace(/<[^>]+>/g, '')}
+                </strong>
               </>
             ) : (
               <div>
-                {multiplePublishedVersions &&
-                  isVersionHigherOne(bookComponents) && (
-                    <Selection>
-                      <Checkbox
-                        checked={applySelectionAll}
-                        label="apply selection to all"
-                        name="checkbox"
-                        onClick={event => {
-                          selectedOptions.map(selected => {
-                            selected.option = options.find(
-                              opt => opt.value === latestSelection.value,
-                            )
-
-                            return selected
-                          })
-
-                          setSelectedOptions([...selectedOptions])
-                          setSelection(event.target.checked)
-                        }}
-                      />
-                    </Selection>
-                  )}
                 <TableWithToolbar selected={selectedOptions.map(sel => sel.id)}>
                   {({ checkboxColumn, selectedRows, setSelectedRows }) => (
                     <TableLocalData

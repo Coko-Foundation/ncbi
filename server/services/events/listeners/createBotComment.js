@@ -27,6 +27,7 @@ class CreateBotComment {
     data = data.map(bc => {
       bc.bookComponentVersionId =
         bc.bookComponentVersionId || bc.bookComponentId
+
       return bc
     })
 
@@ -41,6 +42,7 @@ class CreateBotComment {
           ch.bookComponentVersionId === bc.bookComponentVersionId &&
           ch.topic === 'feedback-channel',
       )
+
       return bc
     })
 

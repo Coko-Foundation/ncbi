@@ -114,30 +114,42 @@ const MoveIcon = forwardRef(
   },
 )
 
+// const date = moment.utc(latest).utcOffset(moment().utcOffset()).format('L LT')
+
 const publishedDate = row => {
-  const latestBookComponent =
-    row.publishedVersions[
-      row.publishedVersions.findIndex(r => r.versionName === row.versionName) -
-        1
-    ] || {}
+  let publishedVersions = []
 
-  let latestPublishedDate = '-'
+  row.publishedVersions.forEach(published => {
+    publishedVersions = publishedVersions.concat(
+      published.fileVersions
+        .filter(fv => fv.status === 'published')
+        .map(fv => ({ ...fv, majorVesion: published.versionName || 1 })),
+    )
+  })
 
-  if (latestBookComponent.publishedDate) {
-    latestPublishedDate = `${moment
-      .utc(latestBookComponent.publishedDate)
-      .utcOffset(moment().utcOffset())
-      .format('L LT')} (V${latestBookComponent.versionName}.${
-      latestBookComponent.fileVersions.length
-    })`
-  }
+  const mostRecentDate = new Date(
+    Math.max.apply(
+      null,
+      publishedVersions.map(e => {
+        return new Date(e.publishedDate)
+      }),
+    ),
+  )
 
-  return row.publishedDate
-    ? moment
-        .utc(row.publishedDate)
-        .utcOffset(moment().utcOffset())
-        .format('L LT')
-    : latestPublishedDate
+  const mostRecentObject = publishedVersions.filter(e => {
+    const d = new Date(e.publishedDate)
+    return d.getTime() === mostRecentDate.getTime()
+  })[0]
+
+  // eslint-disable-next-line no-shadow
+  const date = moment
+    .utc(mostRecentDate)
+    .utcOffset(moment().utcOffset())
+    .format('L LT')
+
+  return mostRecentObject
+    ? `${date} (V${mostRecentObject.majorVesion}.${mostRecentObject.versionName})`
+    : '-'
 }
 
 const RowElement = React.forwardRef(
@@ -304,7 +316,7 @@ const RowElement = React.forwardRef(
               <Column flexgrow={1} onClick={() => onRowClick(row)}>
                 <CenterSpan>
                   <Label>
-                    <span>Last Published:</span>
+                    <span>Last Published: </span>
                     {publishedDate(row)}
                   </Label>
                 </CenterSpan>

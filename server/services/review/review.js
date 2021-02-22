@@ -74,8 +74,8 @@ class ReviewService {
       .eager('[members(onlyEnabledUsers).[user, alias]]')
 
     const editorsUsers = flatten(
-      ([bookComponentAthors] || [])
-        .concat([bookAthors] || [])
+      (bookComponentAthors ? [bookComponentAthors] : [])
+        .concat(bookAthors ? [bookAthors] : [])
         .map(team => team.members.map(teamMember => teamMember.user)),
     )
 
@@ -102,8 +102,8 @@ class ReviewService {
       .eager('[members(onlyEnabledUsers).[user, alias]]')
 
     const previewerUsers = flatten(
-      ([bookComponentPreviewers] || [])
-        .concat([bookPreviewers] || [])
+      (bookComponentPreviewers ? [bookComponentPreviewers] : [])
+        .concat(bookPreviewers ? [bookPreviewers] : [])
         .map(team => team.members.map(teamMember => teamMember.user)),
     )
 
@@ -130,7 +130,7 @@ class ReviewService {
       .eager('[members(onlyEnabledUsers).[user, alias]]')
 
     const editorsUsers = flatten(
-      ([bookComponentEditors] || [])
+      (bookComponentEditors ? [bookComponentEditors] : [])
         .concat([bookEditors] || [])
         .map(team => team.members.map(teamMember => teamMember.user)),
     )

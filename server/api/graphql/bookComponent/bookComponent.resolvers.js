@@ -49,7 +49,8 @@ const getBookComponent = async (_, { id }, ctx) =>
 
 const createNewPublishedVersion = async (_, { id }, context) => {
   const bookComponent = await BookComponent.query().findOne({ id })
-  const chapter = new Chapter({ ...bookComponent })
+
+  const chapter = new Chapter(bookComponent)
 
   return chapter.executeCommand('newVersion')
 }
@@ -185,7 +186,11 @@ const renameSupplementaryFile = async (_, { name, id }, context) => {
   await fileService.update({ name })
 }
 
-const uploadConvertFiles = async (_, { files, id: bookId }, context) => {
+const uploadConvertFiles = async (
+  _,
+  { files, id: bookId, versionName },
+  context,
+) => {
   const pubsub = await getPubsub()
 
   const dbFileModels = await Promise.all(
@@ -247,6 +252,7 @@ const uploadConvertFiles = async (_, { files, id: bookId }, context) => {
 
     const { data: createdBookComponent, action } = await Chapter.createVersion({
       bookId,
+      versionName,
       componentType: 'chapter',
       filename: data.file.name,
       fileId: data.file.id,
@@ -399,11 +405,7 @@ const publishBookComponents = async (_, { bookComponent }, ctx) => {
 
   const publishedVersions = await Promise.all(
     allBookComponentServices.map(
-      async bc =>
-        await bc.newPublishedVersion(
-          bookComponent.find(bcs => bcs.id === bc.model.id).type !== 'new',
-          ctx.user,
-        ),
+      async bc => await bc.newPublishedVersion(ctx.user),
     ),
   )
 
@@ -523,24 +525,10 @@ module.exports = {
       return await bookComponent.fileVersions
     },
     async publishedVersions(bookComponent, _, ctx) {
-      const parentId = bookComponent.parentId
-        ? bookComponent.parentId
-        : bookComponent.id
-
-      const bookComponentModel = await BookComponent.query()
-        .where({
-          parentId,
-        })
-        .orWhere({
-          id: parentId,
-          parentId: null,
-        })
-        .orderByRaw('book_component.version_name::int asc')
-
-      return bookComponentModel
+      return BookComponent.publishedVersions(bookComponent)
     },
     async teams(bookComponent, _, ctx) {
-      return await ctx.connectors.Team.fetchAll(
+      return ctx.connectors.Team.fetchAll(
         {
           objectId: bookComponent.id,
         },
@@ -549,7 +537,7 @@ module.exports = {
       )
     },
     async owner(bookComponent) {
-      return await User.query().findOne({
+      return User.query().findOne({
         id: bookComponent.ownerId,
       })
     },

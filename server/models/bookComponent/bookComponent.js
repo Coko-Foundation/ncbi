@@ -115,10 +115,6 @@ class BookComponent extends BaseModel {
         divisionId: {
           type: ['string', 'null'],
         },
-        isReplacement: {
-          default: false,
-          type: ['boolean', false],
-        },
         metadata: {
           default: {
             alt_title: '',
@@ -244,6 +240,24 @@ class BookComponent extends BaseModel {
 
   getBookComponentVersions() {
     return this.$query().joinEager('fileVersions')
+  }
+
+  static async publishedVersions(bookComponent) {
+    const parentId = bookComponent.parentId
+      ? bookComponent.parentId
+      : bookComponent.id
+
+    const bookComponentModel = await BookComponent.query()
+      .where({
+        parentId,
+      })
+      .orWhere({
+        id: parentId,
+        parentId: null,
+      })
+      .orderByRaw('book_component.version_name::int asc')
+
+    return bookComponentModel
   }
 
   static getFiles() {
