@@ -15,7 +15,7 @@ import 'react-simple-tree-menu/dist/main.css'
 import styled from 'styled-components'
 import { cloneDeep } from 'lodash'
 import { H3 } from '@pubsweet/ui'
-import { th, darken } from '@pubsweet/ui-toolkit'
+import { th, darken, grid } from '@pubsweet/ui-toolkit'
 import moment from 'moment'
 
 import {
@@ -59,6 +59,7 @@ const Authors = styled.div`
 
 const Root = styled.div`
   font-family: ${th('fontInterface')};
+  padding-right: ${grid(1)};
 `
 
 const UlStyled = styled.ul`

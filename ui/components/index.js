@@ -27,7 +27,6 @@ export { default as SelectInformation } from './SelectInformation'
 export { default as UpdateConfirmation } from './UpdateConfirmation'
 
 export { default as AppBar } from './AppBar'
-export { default as NavBar } from './NavBar'
 export { default as Filter } from './Filter'
 export { default as Tabs } from './Tabs'
 export { default as Tab } from './Tab'
@@ -41,6 +40,7 @@ export {
   Checkbox,
   DocumentIcon,
   Spinner,
+  NavBar,
 } from './common'
 
 export { default as SecondaryMenu } from './SecondaryMenu'

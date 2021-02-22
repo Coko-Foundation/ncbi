@@ -299,18 +299,10 @@ const BookManagerPage = ({
         values={modalValues}
       />
       <NavBar
-        navComponents={[
-          // <TextField
-          //   name="search"
-          //   onChange={event => setSearch({ value: event.target.value })}
-          //   placeholder="search"
-          //   value={search.value}
-          //   width="50px!important"
-          // />,
+        rightComponent={[
           <BookTOC book={data?.getBook} key="nav_1" />,
           <FilterButton key="nav_2" />,
         ]}
-        pushRightAfter={1}
       >
         <DocumentIcon format={data?.getBook.workflow} />
         <IconWraper>
