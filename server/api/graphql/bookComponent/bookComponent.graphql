@@ -8,7 +8,6 @@ type BookComponent {
   versionName: String
   divisionId: ID!
   status: String!
-  isReplacement: Boolean
   publishedDate: DateTime
   componentType: String!
   metadata: MetadataBookComponent
@@ -120,7 +119,7 @@ extend type Query {
 }
 
 extend type Mutation {
-  uploadConvertFiles(files: [FileUploadInput!], id: ID!): Book!
+  uploadConvertFiles(files: [FileUploadInput!], id: ID!, versionName: Int): Book!
   deleteSupplementaryFile(versionName: String, parentId: ID!): String
   uploadSupplementaryFile(
     files: [FileUploadInput]

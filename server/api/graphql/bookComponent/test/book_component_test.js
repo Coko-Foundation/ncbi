@@ -1,11 +1,11 @@
 /* eslint-disable jest/no-disabled-tests */
 const { User } = require('@pubsweet/models')
-const { createBookAndOrganization } = require('../../book/test/book_test')
 
 const { startServer } = require('pubsweet-server')
 const supertest = require('supertest')
 
 const authentication = require('pubsweet-server/src/authentication')
+const { createBookAndOrganization } = require('../../book/test/book_test')
 const dbCleaner = require('../../helpers/db_cleaner')
 
 const fixtures = {
@@ -39,6 +39,7 @@ describe('BookComponent GraphQL', () => {
     await dbCleaner()
     user = await new User(fixtures.user).save()
     token = authentication.token.create(user)
+
     graphqlQuery = (query, variables) => {
       const request = supertest(server)
       const req = request.post('/graphql').send({ query, variables })
@@ -48,6 +49,7 @@ describe('BookComponent GraphQL', () => {
 
     graphqlQueryUpload = (query, variables) => {
       const request = supertest(server)
+
       const req = request
         .post('/graphql')
         .field(
@@ -61,10 +63,11 @@ describe('BookComponent GraphQL', () => {
         .field(
           'map',
           JSON.stringify({
-            '0': ['variables.file.data'],
+            0: ['variables.file.data'],
           }),
         )
         .attach('0', Buffer.from('hello world'), 'hello.txt')
+
       if (token) req.set('Authorization', `Bearer ${token}`)
       return req
     }
@@ -157,8 +160,8 @@ describe('BookComponent GraphQL', () => {
     )
 
     const { body } = await graphqlQueryUpload(
-      `mutation($files: [FileUploadInput!], $id: ID!) {
-        uploadConvertFiles(files: $files, id: $id) {
+      `mutation($files: [FileUploadInput!], $id: ID!, $versionName: Int) {
+        uploadConvertFiles(files: $files, id: $id, versionName: $versionName) {
             id
             title
             versionName

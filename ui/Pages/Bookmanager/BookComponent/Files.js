@@ -6,7 +6,7 @@
 import React from 'react'
 import { useMutation } from '@apollo/client'
 import { getOperationName } from '@apollo/client/utilities'
-import { ErrorText, Link } from '@pubsweet/ui'
+import { ErrorText } from '@pubsweet/ui'
 import { th, lighten, grid } from '@pubsweet/ui-toolkit'
 import 'react-datepicker/dist/react-datepicker.css'
 import styled from 'styled-components'
@@ -87,6 +87,7 @@ const Files = ({ values = {} }) => {
       variables: {
         files: [{ fileSize: fileVersion.size, data: fileVersion }],
         id: values.bookId,
+        versionName: parseInt(values.versionName, 10),
       },
     }).then(() => {
       dispatch({
@@ -112,7 +113,7 @@ const Files = ({ values = {} }) => {
     (values?.fileVersions.length > 0 &&
       values?.fileVersions[0].status === 'converting')
 
-  let disableUploadButton = values?.publishedDate || isFileConverting
+  let disableUploadButton = isFileConverting
 
   const checkFileName = checkFileNames(
     values?.publishedVersions[0]?.metadata.filename,
@@ -160,9 +161,7 @@ const Files = ({ values = {} }) => {
                     strokeWidth={8}
                   />
                 ) : null}
-                <FileName>
-                {fileVersion.name}
-                </FileName>
+                <FileName>{fileVersion.name}</FileName>
                 <ButtonGroup>
                   <Button
                     disabled={disableUploadButton || loading}

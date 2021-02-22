@@ -5,6 +5,9 @@ class IncreaseFileVersionCommand {
   constructor(data) {
     this.data = {
       ...data,
+      publishedDate: data.publishedDate
+        ? new Date(data.publishedDate).toISOString()
+        : null,
       status: data.status === 'in-review' ? 'in-review' : 'converting',
       metadata: {
         ...data.metadata,

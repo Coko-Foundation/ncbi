@@ -110,7 +110,6 @@ const StatusView = ({ bookComponent, book }) => {
   if (
     nextVersion &&
     multiplePublishedVersions &&
-    nextVersion.isReplacement &&
     nextVersion.status === 'published'
   ) {
     return null
@@ -282,6 +281,15 @@ const BookComponentPage = props => {
     }
   }
 
+  let filename = ''
+
+  if (bookComponent?.getBookComponent.fileVersions?.length > 0) {
+    filename = bookComponent?.getBookComponent?.fileVersions[0].sourceFile?.name
+  } else if (bookComponent?.getBookComponent.publishedVersions.length > 0) {
+    filename =
+      bookComponent?.getBookComponent?.publishedVersions[0].metadata?.filename
+  }
+
   return (
     <Wrapper>
       <PageMenu>
@@ -317,11 +325,7 @@ const BookComponentPage = props => {
                 '',
               )}
           </div>
-          <div>
-            {bookComponent?.getBookComponent?.fileVersions.length
-              ? `File name: ${bookComponent?.getBookComponent?.fileVersions[0].sourceFile?.name}`
-              : ''}
-          </div>
+          <div>{filename && `File name: ${filename}`}</div>
         </Part>
 
         <Part align="right">
@@ -351,29 +355,33 @@ const BookComponentPage = props => {
                 book={bookObject}
                 bookComponent={bookComponent && bookComponent.getBookComponent}
               />
-              <Separator />
-              <Button
-                disabled={
-                  activeBookComponentVersion !== bookComponentVersions ||
-                  (bookComponent &&
-                    bookComponent.getBookComponent.status !== 'published')
-                }
-                onClick={createNewBookcomponentVersion}
-                outlined
-                status="primary"
-              >
-                New Version
-              </Button>
-              <Pagination
-                currentPage={activeBookComponentVersion}
-                navigationIcons
-                onPageChanged={onPageClick}
-                pageLimit={1}
-                renderPage={page => `V${page}`}
-                showFirstPage
-                totalRecords={bookComponentVersions}
-                versionStyle
-              />
+              {bookObject?.settings?.multiplePublishedVersions && (
+                <>
+                  <Separator />
+                  <Button
+                    disabled={
+                      activeBookComponentVersion !== bookComponentVersions ||
+                      (bookComponent &&
+                        bookComponent.getBookComponent.status !== 'published')
+                    }
+                    onClick={createNewBookcomponentVersion}
+                    outlined
+                    status="primary"
+                  >
+                    New Published Version
+                  </Button>
+                  <Pagination
+                    currentPage={activeBookComponentVersion}
+                    navigationIcons
+                    onPageChanged={onPageClick}
+                    pageLimit={1}
+                    renderPage={page => `V${page}`}
+                    showFirstPage
+                    totalRecords={bookComponentVersions}
+                    versionStyle
+                  />
+                </>
+              )}
             </RightComponent>
             {!loadingBook ? (
               <BookComponentTabs

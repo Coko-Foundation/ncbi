@@ -1,6 +1,7 @@
 /* eslint-disable global-require */
 const { Model } = require('objection')
 const BaseModel = require('@pubsweet/base-model')
+const { model: BookComponent } = require('../bookComponent')
 
 class Book extends BaseModel {
   constructor(properties) {
@@ -285,6 +286,14 @@ class Book extends BaseModel {
           "'::text,'",
         )}'::text], label)`,
       )
+  }
+
+  static getBookComponentsByVersion(bookId, versionName) {
+    const whereClause = versionName
+      ? { bookId, versionName }
+      : { bookId, parentId: null }
+
+    return BookComponent.query().where(whereClause)
   }
 
   getFile() {
