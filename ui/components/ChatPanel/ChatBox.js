@@ -43,6 +43,7 @@ export default ({
   hideFiles,
   disabled,
   disableOptions,
+  onClickFileDownload,
 }) => {
   if (users.currentUser)
     users.currentUser.rolesList = users.usersList
@@ -192,7 +193,9 @@ export default ({
                   No discussion here yet. Start by typing a message below.
                 </center>
               )}
-              {finalChatArray.map(item => ChatItem(item, users))}
+              {finalChatArray.map(item =>
+                ChatItem(item, users, onClickFileDownload),
+              )}
               <ChatInput
                 channelId={channelId}
                 disableOptions={disableOptions}
