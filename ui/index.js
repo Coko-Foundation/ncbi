@@ -19,6 +19,4 @@ export { default as ModalFooter } from './components/Modal/ModalFooter'
 export { default as ModalBody } from './components/Modal/ModalBody'
 
 // Pages
-export { default as OrganisationsPage } from './Pages/Admin(deprecated)/Organisations/OrganisationsPage'
-
 export { default as UseConstant } from './common/useConstants'
