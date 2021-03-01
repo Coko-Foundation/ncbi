@@ -1,6 +1,5 @@
 const TeamMemberFactory = require('./team/teamMemberFactory')
 const TeamService = require('./team/teamService')
-const TeamUserService = require('./team/teamUserService')
 const TeamMemberService = require('./team/teamMemberService')
 const BookCreateService = require('./book/bookCreateService')
 const BookService = require('./book/bookService')
@@ -37,7 +36,6 @@ module.exports = {
   TeamMemberFactory,
   TeamMemberService,
   TeamService,
-  TeamUserService,
   WordPackage,
   XmlFactory,
 }

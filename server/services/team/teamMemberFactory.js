@@ -7,9 +7,6 @@ const { Team, TeamMember } = require('@pubsweet/models')
 
 const SearchService = require('../search/searchService')
 
-const TeamService = require('./teamService')
-const TeamMemberService = require('./teamMemberService')
-
 class TeamMemberFactory {
   /* 
   Factory Create Organisation Services
@@ -67,55 +64,6 @@ class TeamMemberFactory {
 
     await TeamMember.query().insert(objectInsert)
     return foundTeam
-  }
-
-  /* 
-  Factory  change status of the user on specific team (objectId, role)
-  Given team , users, oldStatus, newStatus 
-  returns the updated teamMembers
-  */
-  static async changeStatus(team, users = [], currentStatus, newStatus) {
-    const teamService = await TeamService.findByObject(team)
-
-    const teamMemberService = new TeamMemberService()
-    teamMemberService.setUsers(users)
-    teamMemberService.setTeams(teamService)
-
-    const teamMember = await teamMemberService.updateStatus(
-      currentStatus,
-      newStatus,
-    )
-
-    return teamMember
-  }
-
-  /* 
-  Factory reject users check if user needs deletion on user Table and returns users
-  */
-  static async rejectUsers(organisationId, users = []) {
-    const teamService = await TeamService.findByObject({
-      object_id: organisationId,
-      object_type: 'Organisation',
-      role: 'user',
-    })
-
-    const teamMemberService = new TeamMemberService()
-    teamMemberService.setUsers(users)
-    teamMemberService.setTeams(teamService)
-
-    const usersForDeletion = (
-      await TeamMember.query()
-        .select(['user_id'])
-        .count('user_id')
-        .innerJoin('teams', 'teams.id', 'team_members.team_id')
-        .where({ object_type: 'Organisation', role: 'user' })
-        .groupBy('user_id')
-        .havingRaw("count('user_id') = ?", [1])
-    ).map(user => user.userId)
-
-    await teamMemberService.deleteUnverifiedMember()
-
-    return usersForDeletion
   }
 }
 

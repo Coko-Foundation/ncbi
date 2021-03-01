@@ -8,11 +8,7 @@ const forEach = require('lodash/forEach')
 
 const useTransaction = require('../../../models/helpers/useTransaction')
 
-const {
-  TeamMemberFactory,
-  TeamService,
-  TeamMemberService,
-} = require('../../../services')
+const { TeamMemberFactory } = require('../../../services')
 
 const clientAuth = async (parent, __, ctx) => {
   const user = parent
@@ -238,37 +234,37 @@ const createMyNcbiUser = async (_, { input }, ctx) => {
 }
 
 const verifyUsers = async (_, { id: users, organisationId }, ctx) => {
-  const User = ctx.connectors.User.model
+  const orgTeamUser = await ctx.connectors.Team.model.query().findOne({
+    object_id: organisationId,
+    object_type: 'Organisation',
+    role: 'user',
+  })
 
-  await TeamMemberFactory.changeStatus(
-    {
-      object_id: organisationId,
-      object_type: 'Organisation',
-      role: 'user',
-    },
-    users,
-    'unverified',
-    'enabled',
-  )
+  const userTeamId = users.map(user => [user, orgTeamUser.id, 'unverified'])
 
-  return await User.query().whereIn('id', users)
+  await ctx.connectors.TeamMember.model
+    .query()
+    .patch({ status: 'enabled' })
+    .whereIn(['user_id', 'team_id', 'status'], userTeamId)
+
+  return await ctx.connectors.User.model.query().whereIn('id', users)
 }
 
 const rejectUsers = async (_, { id: users, organisationId }, ctx) => {
-  const User = ctx.connectors.User.model
+  const orgTeamUser = await ctx.connectors.Team.model.query().findOne({
+    object_id: organisationId,
+    object_type: 'Organisation',
+    role: 'user',
+  })
 
-  await TeamMemberFactory.changeStatus(
-    {
-      object_id: organisationId,
-      object_type: 'Organisation',
-      role: 'user',
-    },
-    users,
-    'unverified',
-    'rejected',
-  )
+  const userTeamId = users.map(user => [user, orgTeamUser.id, 'unverified'])
 
-  return await User.query().whereIn('id', users)
+  await ctx.connectors.TeamMember.model
+    .query()
+    .patch({ status: 'rejected' })
+    .whereIn(['user_id', 'team_id', 'status'], userTeamId)
+
+  return await ctx.connectors.User.model.query().whereIn('id', users)
 }
 
 const changeStatusUser = async (
@@ -276,20 +272,24 @@ const changeStatusUser = async (
   { id: users, organisationId, status },
   ctx,
 ) => {
-  const User = ctx.connectors.User.model
-
-  const teamService = await TeamService.findByObject({
+  const orgTeamsUser = await ctx.connectors.Team.model.query().where({
     object_id: organisationId,
     object_type: 'Organisation',
   })
 
-  const teamMemberService = new TeamMemberService()
-  teamMemberService.setUsers(users)
-  teamMemberService.setTeams(teamService)
+  const userTeamId = []
 
-  await teamMemberService.updateAllStatuses(status ? 'enabled' : 'disabled')
+  users.forEach(user => {
+    orgTeamsUser.forEach(team => {
+      userTeamId.push([user, team.id, status ? 'enabled' : 'disabled'])
+    })
+  })
 
-  return await User.query().whereIn('id', users)
+  await this.query
+    .patch({ status: 'rejected' })
+    .whereIn(['user_id', 'team_id', 'status'], userTeamId)
+
+  return await ctx.connectors.User.model.query().whereIn('id', users)
 }
 
 const checkAllOrganizationUsers = async (
@@ -297,32 +297,24 @@ const checkAllOrganizationUsers = async (
   { input: { organisationId, role }, action },
   ctx,
 ) => {
+  const orgTeamUser = await ctx.connectors.Team.model.query().where({
+    object_id: organisationId,
+    object_type: 'Organisation',
+    role: 'user',
+  })
+
   if (action === 'VERIFY') {
-    await TeamMemberFactory.changeStatus(
-      {
-        object_id: organisationId,
-        object_type: 'Organisation',
-        role: 'user',
-      },
-      [],
-      'unverified',
-      'enabled',
-    )
+    await this.query
+      .patch({ status: 'enabled' })
+      .whereIn(['team_id', 'status'], [[orgTeamUser.id, 'unverified']])
 
     return 'verify'
   }
 
   if (action === 'REJECT') {
-    await TeamMemberFactory.changeStatus(
-      {
-        object_id: organisationId,
-        object_type: 'Organisation',
-        role: 'user',
-      },
-      [],
-      'unverified',
-      'rejected',
-    )
+    await this.query
+      .patch({ status: 'enabled' })
+      .whereIn(['team_id', 'status'], [[orgTeamUser.id, 'rejected']])
 
     return 'reject'
   }

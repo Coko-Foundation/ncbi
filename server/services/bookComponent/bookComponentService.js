@@ -3,7 +3,6 @@ const { BookComponent } = require('@pubsweet/models')
 
 const BookComponentStatus = require('./bookComponentStatus')
 const FileVersionStatus = require('./fileVersionStatus')
-const TeamService = require('../team/teamService')
 
 class BookComponentService {
   constructor(data) {
@@ -17,15 +16,6 @@ class BookComponentService {
 
   async save(trx) {
     return await this.baseModel.save(trx)
-  }
-
-  async getTeams() {
-    this.teams = await TeamService.findByObject({
-      object_id: this.baseModel.id,
-      object_type: 'bookComponent',
-    })
-
-    return this.teams
   }
 
   static async getBookComponent(data) {
