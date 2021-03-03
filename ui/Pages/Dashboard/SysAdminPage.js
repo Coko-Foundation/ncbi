@@ -1,17 +1,7 @@
 import React from 'react'
 import styled from 'styled-components'
 import { BooksCollectionsPage, OrganisationsList, AllUsersTab } from './Tabs'
-import { Tabs as OriginalTabs } from '../../components'
-
-const Tabs = styled(OriginalTabs)`
-  display: flex;
-  flex-direction: column;
-  height: 100%;
-
-  > div:last-child {
-    flex-grow: 1;
-  }
-`
+import { Tabs } from '../../components'
 
 const Root = styled.div`
   display: flex;

@@ -18,15 +18,12 @@ const Wrapper = styled.div`
   display: flex;
   flex-direction: column;
   height: 100%;
-
-  > div:first-child {
-    flex-grow: 1;
-  }
 `
 
 const ErrorsWrapper = styled.div`
   display: flex;
   flex-direction: column;
+  flex-grow: 1;
   padding: ${th('gridUnit')};
   width: 100%;
 `

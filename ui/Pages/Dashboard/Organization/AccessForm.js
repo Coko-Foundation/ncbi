@@ -69,7 +69,7 @@ const FunderResultWrapper = styled.div`
 
 const FunderResult = styled.div`
   background: ${props =>
-    props.results ? th('colorGreyLight') : 'transpartent'};
+    props.results ? th('colorTextPlaceholder') : 'transpartent'};
   border-left: 1px solid
     ${props => (props.results ? th('colorPrimary') : 'transpartent')};
 

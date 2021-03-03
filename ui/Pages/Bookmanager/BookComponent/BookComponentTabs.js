@@ -5,7 +5,7 @@
 import React from 'react'
 import styled from 'styled-components'
 import 'react-datepicker/dist/react-datepicker.css'
-import { Tabs } from '@pubsweet/ui'
+import { Tabs } from '../../../components'
 
 import BookComponentMetadata from './Metadata'
 import Files from './Files'
@@ -28,7 +28,12 @@ const TabContainer = styled.div`
   width: 100%;
 `
 
-const BookComponentTabs = ({ book, bookComponent, organizationid }) => {
+const BookComponentTabs = ({
+  book,
+  bookComponent,
+  organizationid,
+  tabsRightComponent,
+}) => {
   const isOldVersion =
     bookComponent.teams.length === 0 &&
     bookComponent.publishedVersions.find(
@@ -140,8 +145,8 @@ const BookComponentTabs = ({ book, bookComponent, organizationid }) => {
       <Tabs
         activeKey={locationHash === '' ? '#preview' : locationHash}
         book={book}
-        sections={sections}
-        values={bookComponent}
+        rightComponent={tabsRightComponent}
+        tabItems={sections}
       />
     </Wrapper>
   )

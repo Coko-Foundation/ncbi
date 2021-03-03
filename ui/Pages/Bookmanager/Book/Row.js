@@ -19,8 +19,8 @@ const Wrapper = styled.div`
 `
 
 const BookComponentStyled = styled.div`
-  background-color: ${props => (props.checked ? th('colorGreyLight') : 'none')};
-  border-bottom: 1px solid ${th('colorGreyLight')};
+  background-color: ${props => (props.checked ? th('colorTextPlaceholder') : 'none')};
+  border-bottom: 1px solid ${th('colorTextPlaceholder')};
   display: flex;
   flex-direction: column;
   justify-content: space-between;
@@ -57,7 +57,7 @@ const CenterSpan = styled.span`
 `
 
 const Version = styled.span`
-  background: ${th('colorGreyLight')};
+  background: ${th('colorTextPlaceholder')};
   border-radius: ${th('borderRadius')};
   font-size: ${th('fontSizeBaseSmall')};
   margin-right: ${th('gridUnit')};

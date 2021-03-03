@@ -1,0 +1,92 @@
+import React, { useState } from 'react'
+import styled from 'styled-components'
+import PropTypes from 'prop-types'
+import { th, grid } from '@pubsweet/ui-toolkit'
+import Tab from './Tab'
+
+const Wrapper = styled.div`
+  display: flex;
+  flex-direction: column;
+`
+
+// #region styled-components
+const TabsContainer = styled.div`
+  background: ${props =>
+    props.outlined ? th('colorBackground') : th('colorTextPlaceholder')};
+  border-bottom: ${props => (props.outlined ? '1px solid ' : 'none')};
+  border-color: ${th('bottomBorderColor')};
+  display: flex;
+  padding: 0 ${grid(2)} 0 ${grid(2)};
+`
+
+const TabItemsWrapper = styled.div`
+  flex-basis: 100%;
+  padding-top: ${grid(1)};
+`
+
+const RightBox = styled.div`
+  display: inline-flex;
+  flex-direction: column;
+  justify-content: center;
+`
+
+const TabContent = styled.div`
+  flex-grow: 1;
+  padding-top: ${grid(1)};
+`
+// #endregion
+
+const Tabs = ({ activeKey, className, tabItems, outlined, rightComponent }) => {
+  const [activeTab, setActiveTab] = useState(activeKey)
+
+  const onClickTabItem = key => {
+    setActiveTab(key)
+  }
+
+  return (
+    <Wrapper className={className}>
+      <TabsContainer outlined={outlined}>
+        <TabItemsWrapper>
+          {tabItems &&
+            tabItems.map(tabItem => (
+              <Tab
+                data-test-id={tabItem.dataTestId}
+                isActive={activeTab === tabItem.key}
+                key={tabItem.key}
+                label={tabItem.label ? tabItem.label : tabItem.key}
+                onClick={() => onClickTabItem(tabItem.key)}
+                outlined={outlined}
+              />
+            ))}
+        </TabItemsWrapper>
+        <RightBox>{rightComponent}</RightBox>
+      </TabsContainer>
+      <TabContent>
+        {tabItems.map((tabItem, index) => {
+          if (tabItem.key === activeTab) return tabItem.content
+          return ''
+        })}
+      </TabContent>
+    </Wrapper>
+  )
+}
+
+Tabs.propTypes = {
+  /** The key of Active Tab */
+  activeKey: PropTypes.string,
+  /** Boolean, Tab design is outlined if `outlined=true` */
+  outlined: PropTypes.bool,
+  /** List of Tab elements */
+  tabItems: PropTypes.arrayOf(PropTypes.element),
+  /** An optional component aligned to the right */
+  rightComponent: PropTypes.node,
+}
+
+Tabs.defaultProps = {
+  activeKey: '',
+  outlined: false,
+  tabItems: [],
+  rightComponent: null,
+}
+
+export default Tabs
