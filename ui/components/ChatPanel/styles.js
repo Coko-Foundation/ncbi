@@ -63,7 +63,7 @@ export const FeedBack = styled.div`
   margin-bottom: ${th('gridUnit')};
 
   div {
-    word-break: break-all;
+    word-break: break-word;
   }
 `
 
