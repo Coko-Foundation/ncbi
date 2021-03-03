@@ -202,3 +202,9 @@ export const ConvertingIcon = () => (
     </Icon>
   </LetterIcon>
 )
+
+export const DeleteIcon = styled(Icon)`
+  background: #b80d40;
+  border-radius: 8px;
+  cursor: pointer;
+`

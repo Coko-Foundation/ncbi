@@ -8,9 +8,15 @@
 import React, { useState, useRef } from 'react'
 // import { useMutation } from '@apollo/client'
 import styled from 'styled-components'
-import { Action as ActionButton } from '@pubsweet/ui'
+import { Action as ActionButton, ErrorText } from '@pubsweet/ui'
 import { th } from '@pubsweet/ui-toolkit'
-import { Modal, ModalBody, ModalFooter, ModalHeader, Button } from '../../../components'
+import {
+  Modal,
+  ModalBody,
+  ModalFooter,
+  ModalHeader,
+  Button,
+} from '../../../components'
 import { CollectionSettingsForm } from '../index'
 // import query from '../../graphql'
 
@@ -36,7 +42,7 @@ export default ({ values = {} }) => {
         outlined
         size="small"
       >
-        Collection settings
+        Settings
       </ActionButton>
 
       <Root>
@@ -45,11 +51,16 @@ export default ({ values = {} }) => {
             Collection settings
           </ModalHeader>
           <ModalBody>
+            <ErrorText>
+              Attention: This form is not functional yet, you can only see the
+              UI
+            </ErrorText>
             <CollectionSettingsForm formikFormRef={modalRef} values={values} />
           </ModalBody>
           <ModalFooter>
             <Button
               data-test-id="save-book-metadata"
+              disabled
               onClick={async () => {
                 const formData = await modalRef.current.triggerSave()
 
