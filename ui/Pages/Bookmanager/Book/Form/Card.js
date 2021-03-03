@@ -8,71 +8,68 @@ import { Icon } from '@pubsweet/ui'
 import { th } from '@pubsweet/ui-toolkit'
 
 import styled from 'styled-components'
-import { TextFieldComponent } from '../../../../components'
-
-const DeleteIcon = styled(Icon)`
-  background: #b80d40;
-  border-radius: 8px;
-`
+import { TextFieldComponent, DeleteIcon } from '../../../../components'
 
 const FlexRow = styled.div`
-  width: 100%;
+  align-items: center;
   display: flex;
   flex-flow: row nowrap;
   font-family: ${props => props.theme.fontInterface};
-  align-items: center;
   justify-content: space-between;
+  width: 100%;
 `
 
 const RowItemCounter = styled.div`
+  align-items: center;
   display: flex;
   flex-flow: row nowrap;
-  word-break: break-word;
+  height: 36px;
+  min-width: 50px;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
   width: 2%;
-  height: 36px;
-  align-items: center;
-  min-width: 50px;
+  word-break: break-word;
 `
 
 const RowItemDelete = styled.div`
+  align-items: right;
   display: flex;
   flex-flow: row nowrap;
-  word-break: break-word;
+  margin-left: calc(${th('gridUnit')} * 2);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  align-items: right;
   width: 3%;
-  margin-left: calc(${th('gridUnit')} * 2);
+  word-break: break-word;
 `
 
 const RowItem = styled.div`
   display: flex;
-  padding: 0.5em;
-  word-break: break-word;
+  height: 36px;
   margin: 2px;
   min-width: 0px;
+  padding: 0.5em;
   white-space: nowrap;
-  height: 36px;
+  word-break: break-word;
 `
 
 const UiTableField = styled(Field)`
-  width: ${props => props.width};
-  height: calc(${th('gridUnit')} * 4);
   display: flex;
   flex-flow: row wrap;
+  height: calc(${th('gridUnit')} * 4);
+  width: ${props => props.width};
+
   input {
-    display: block !important;
-    width: 100% !important;
+    display: block;
+    width: 100%;
   }
 `
 
 const style = {
   cursor: 'move',
 }
+
 const Card = React.forwardRef(
   (
     {
@@ -89,6 +86,7 @@ const Card = React.forwardRef(
     const elementRef = useRef(null)
     connectDragSource(elementRef)
     connectDropTarget(elementRef)
+
     // const opacity = isDragging ? 0 : 1
     useImperativeHandle(ref, () => ({
       getNode: () => elementRef.current,
@@ -169,6 +167,7 @@ const Card = React.forwardRef(
     )
   },
 )
+
 export default DropTarget(
   'Card',
   {
@@ -176,26 +175,34 @@ export default DropTarget(
       if (!component) {
         return null
       }
+
       // node = HTML Div element from imperative API
       const node = component.getNode()
+
       if (!node) {
         return null
       }
+
       const dragIndex = monitor.getItem().index
       const hoverIndex = props.index
+
       // Don't replace items with themselves
       if (dragIndex === hoverIndex) {
         return
       }
+
       // Determine rectangle on screen
       const hoverBoundingRect = node.getBoundingClientRect()
+
       // Get vertical middle
       const hoverMiddleY =
         (hoverBoundingRect.bottom - hoverBoundingRect.top) / 2
+
       // Determine mouse position
       const clientOffset = monitor.getClientOffset()
       // Get pixels to the top
       const hoverClientY = clientOffset.y - hoverBoundingRect.top
+
       // Only perform the move when the mouse has crossed half of the items height
       // When dragging downwards, only move when the cursor is below 50%
       // When dragging upwards, only move when the cursor is above 50%
@@ -203,10 +210,12 @@ export default DropTarget(
       if (dragIndex < hoverIndex && hoverClientY < hoverMiddleY) {
         return
       }
+
       // Dragging upwards
       if (dragIndex > hoverIndex && hoverClientY > hoverMiddleY) {
         return
       }
+
       // Time to actually perform the action
       props.moveCard(dragIndex, hoverIndex)
       // Note: we're mutating the monitor item here!

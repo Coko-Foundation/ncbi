@@ -1,7 +1,7 @@
 import React from 'react'
 import styled from 'styled-components'
 import PropTypes from 'prop-types'
-import { th } from '@pubsweet/ui-toolkit'
+import { grid } from '@pubsweet/ui-toolkit'
 
 const ModalBodyStyled = styled.div`
   height: auto;
@@ -9,7 +9,7 @@ const ModalBodyStyled = styled.div`
   max-height: calc(100vh - 225px);
   min-height: ${props => (props.height ? props.height : 'none')};
   overflow: auto;
-  padding: calc(${th('gridUnit')} * 2);
+  padding: ${props => (props.noPadding ? 0 : grid(2))};
 `
 
 const ModalBody = ({ children, type, ...props }) => (

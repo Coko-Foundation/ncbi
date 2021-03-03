@@ -27,8 +27,7 @@ export default css`
     h1 span::selection,
     h2 span::selection,
     h3 span::selection,
-    code span::selection
-    title::selection {
+    code span::selection title::selection {
       background-color: transparent;
     }
 

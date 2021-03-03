@@ -24,6 +24,7 @@ import {
 } from '../../components'
 
 import { FilterButton } from '../Filters'
+import CollectionMetadata from './Modals/CollectionMetadata'
 import useMenu from '../../common/useMenu'
 import {
   BookRow,
@@ -84,20 +85,24 @@ const BookManagerPage = ({
 
   const setPageMenu = useMenu()
 
-  // useEffect(() => {
-  //   if (data) {
-  //     setPageMenu({
-  //       payload: {
-  //         page: [
-  //           <CollectionSettings key="book_upload" book={data} values={data} />,
-  //           <CollectionTeam key="book_meta" book={data} values={data} />,
-  //         ],
-  //         pushRightAfter: 1,
-  //       },
-  //       type: 'update',
-  //     })
-  //   }
-  // }, [])
+  useEffect(() => {
+    if (data) {
+      setPageMenu({
+        payload: {
+          page: [
+            <CollectionSettings key="book_upload" book={data} values={data} />,
+            // <CollectionTeam key="collection_team" book={data} values={data} />,
+            <CollectionMetadata
+              key="collection_meta"
+              collection={data?.getCollection}
+            />,
+          ],
+          pushRightAfter: 1,
+        },
+        type: 'update',
+      })
+    }
+  }, [JSON.stringify(data)])
 
   const setCollapsedGroup = partId => {
     const indx = collapsed.findIndex(x => x === partId)

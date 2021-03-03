@@ -25,6 +25,11 @@ const GET_COLLECTION = gql`
         published_pdf
         prepublication_draft
       }
+      metadata {
+        pub_date
+        pub_loc
+        pub_name
+      }
       books {
         id
         title
