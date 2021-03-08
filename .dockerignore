@@ -28,7 +28,6 @@ app.pid
 # app
 _build/
 config/local*
-cypress/
 data/
 coverage/
 logs/
@@ -45,4 +44,3 @@ CONTRIBUTING.md
 .linstagedrc.js
 .prettierrc.js
 .stylelintrc.js
-cypress.json
