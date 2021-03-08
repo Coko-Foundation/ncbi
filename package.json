@@ -29,7 +29,7 @@
     "test:setup:client": "pubsweet start:client",
     "test:setup:seed": "pubsweet migrate && node ./scripts/seeds",
     "test:setup:server": "pubsweet start:server",
-    "test:setup:server-and-client": "yarn test:setup:seed && yarn start-test test:setup:server 'http://localhost:3000/' test:setup:client"
+    "test:setup:server-and-client": "yarn test:setup:seed && yarn test:setup:client && yarn start-test test:setup:server 'http://localhost:3010/'"
   },
   "husky": {
     "hooks": {

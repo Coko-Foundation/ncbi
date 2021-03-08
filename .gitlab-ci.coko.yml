@@ -61,6 +61,10 @@ test-chrome:
     NODE_ENV: test
   services:
     - postgres
+  before_script:
+    - echo fs.inotify.max_user_instances=524288 | tee -a /etc/sysctl.conf && sysctl -p
+    - echo fs.inotify.max_user_watches=524288 | tee -a /etc/sysctl.conf && sysctl -p
+    - echo fs.inotify.max_queued_events=524288 | tee -a /etc/sysctl.conf && sysctl -p
   script:
     - cd ${HOME}
     - env $(cat .env.ci | xargs) yarn test:integration
