@@ -23,25 +23,15 @@ const Item = styled.div`
   }
 `
 
-const Tab = ({ key, isActive, label, onClick, outlined, ...props }) => {
-  const { 'data-test-id': dataTestId } = { ...props }
-
+const Tab = ({ isActive, label, onClick, outlined, ...props }) => {
   return (
-    <Item
-      data-test-id={dataTestId}
-      isActive={isActive}
-      key={key}
-      onClick={onClick}
-      outlined={outlined}
-    >
+    <Item isActive={isActive} onClick={onClick} outlined={outlined}>
       {label}
     </Item>
   )
 }
 
 Tab.propTypes = {
-  /** The unique key of Tab */
-  key: PropTypes.string.isRequired,
   /** Boolean, defines if the tab is Active */
   isActive: PropTypes.bool,
   /** Tab label */
