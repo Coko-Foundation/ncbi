@@ -50,7 +50,7 @@ const Tabs = ({ activeKey, className, tabItems, outlined, rightComponent }) => {
           {tabItems &&
             tabItems.map(tabItem => (
               <Tab
-                data-test-id={tabItem.dataTestId}
+                data-test-id={`tab-${tabItem.key}`}
                 isActive={activeTab === tabItem.key}
                 key={tabItem.key}
                 label={tabItem.label ? tabItem.label : tabItem.key}
