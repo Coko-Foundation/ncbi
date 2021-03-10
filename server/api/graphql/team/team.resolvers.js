@@ -15,21 +15,23 @@ module.exports = {
         role: 'user',
       })
 
-      const isMember = await TeamMember.query().findOne({
+      const isMember = await TeamMember.query().where({
         teamId: userTeam.id,
-        userId: id,
       })
-
-      if (isMember && isMember.status === 'unverified') return team
 
       // check if user is verified to be assigned to a team
       return ctx.connectors.Team.update(
         id,
         {
-          members: members.map(m => ({
-            ...m,
-            status: isMember ? isMember.status : 'unverified',
-          })),
+          members: members
+            .map(m => {
+              const user = isMember.find(member => member.userId === m.user.id)
+
+              if (user.status === 'unverified') return null
+
+              return { ...m, status: user.status }
+            })
+            .filter(el => el != null),
         },
         ctx,
         {
