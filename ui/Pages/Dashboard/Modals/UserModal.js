@@ -4,7 +4,6 @@
 import React, { useState, useRef, useContext } from 'react'
 import { useMutation } from '@apollo/client'
 import { getOperationName } from '@apollo/client/utilities'
-import { th } from '@pubsweet/ui-toolkit'
 
 import {
   Modal,
@@ -15,6 +14,7 @@ import {
   Notification,
   Button,
 } from '../../../components'
+import { getDisplayName } from '../../../common/utils'
 import { UserForm } from '../Form'
 import query from '../graphql'
 import ConstantsContext from '../../../../app/constantsContext'
@@ -80,20 +80,20 @@ export default ({ editMode, rowData, setRowData }) => {
         <ModalHeader hideModal={() => closeModal()}>
           {editMode && rowData.status === 'unverified'
             ? s('form.pendingUserRequest')
-            : `${rowData.givenName || ''} ${rowData.surname || ''}`}
+            : getDisplayName(rowData)}
         </ModalHeader>
         <ModalMenu
-          current={rowData.data[rowData.index].givenName}
+          current={getDisplayName(rowData.data[rowData.index])}
           next={nextProp}
           nextUser={
             rowData.index + 1 < rowData.data.length
-              ? rowData.data[rowData.index + 1].givenName
+              ? getDisplayName(rowData.data[rowData.index + 1])
               : ''
           }
           prev={prevProp}
           prevUser={
             rowData.index - 1 >= 0
-              ? rowData.data[rowData.index - 1].givenName
+              ? getDisplayName(rowData.data[rowData.index - 1])
               : ''
           }
         />

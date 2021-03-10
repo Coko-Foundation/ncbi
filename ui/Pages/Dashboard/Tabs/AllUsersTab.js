@@ -13,11 +13,12 @@ import { CellMeasurerCache } from 'react-virtualized'
 import { useQuery } from '@apollo/client'
 import query from '../graphql'
 import { Table, TableLocalData } from '../../../components/Datatable'
-import { TableWithToolbar, SecondaryMenu } from '../../../components'
+import { TableWithToolbar, SecondaryMenu, AdminIcon } from '../../../components'
 import useMenu from '../../../common/useMenu'
 import { OrganizationFilter } from '../../Filters'
 import ConstantsContext from '../../../../app/constantsContext'
 import InviteUser from '../Modals/InviteUser'
+import GeneralUser from '../Modals/GeneralUser'
 
 //#region Styles
 const Root = styled.div`
@@ -105,13 +106,13 @@ const UsersPage = ({ ...props }) => {
       label: 'Email',
     },
     {
-      dynamicHeight: true,
-      dataKey: 'teams',
+      cellRenderer: () => ({ cellData }) => (cellData ? <AdminIcon /> : ''),
+      dataKey: 'admin',
       disableSort: true,
       label: 'System Admin',
     },
     {
-      dynamicHeight: true,
+      // cellRenderer: () => ({ cellData }) => (cellData ? <AdminIcon /> : ''),
       dataKey: 'teams',
       disableSort: true,
       label: 'PDF2XML Vendor',
@@ -141,24 +142,24 @@ const UsersPage = ({ ...props }) => {
             onColumnClick={props => {
               if (props.dataKey === 'id') props.event.stopPropagation()
             }}
-            // onRowClick={({ rowData, index, data }) => {
-            //   setRowModal({
-            //     index,
-            //     data,
-            //     ...rowData,
-            //   })
-            // }}
+            onRowClick={({ rowData, index, data }) => {
+              setRowModal({
+                index,
+                data,
+                ...rowData,
+              })
+            }}
             rowHeight={40}
           />
         )}
-        {/* {rowModal ? (
-          <UsersModal
+        {rowModal ? (
+          <GeneralUser
             editMode
             organization={null}
             rowData={rowModal}
             setRowData={setRowModal}
           />
-        ) : null} */}
+        ) : null}
       </>
     </Root>
   )
