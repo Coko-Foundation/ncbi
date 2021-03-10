@@ -11,8 +11,19 @@ extend type User {
 
 type Auth {
   isSysAdmin: Boolean!
-  sysAdminFor: [ID!]!
-  orgAdminFor: [ID!]!
+
+  sysAdminForOrganisation: [ID!]!
+  orgAdminForOrganisation: [ID!]!
+  editorForOrganisation: [ID!]!
+  awardeeForOrganisation: [ID!]!
+  userForOrganisation: [ID!]!
+
+  editorForBook: [ID!]!
+  authorForBook: [ID!]!
+  previewerForBook: [ID!]!
+
+  authorForBookComponent: [ID!]!
+  previewerForBookComponent: [ID!]!
 }
 
 input NcbiUserCreateInput {

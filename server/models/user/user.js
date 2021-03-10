@@ -55,20 +55,77 @@ class NcbiUser extends User {
     })
   }
 
-  async hasRole(role) {
+  static async hasGlobalRole(userId, role) {
+    try {
+      const isMember = await TeamMember.query()
+        .leftJoin('teams', 'team_members.teamId', 'teams.id')
+        .findOne({
+          global: true,
+          role,
+          userId,
+        })
+
+      return !!isMember
+    } catch (e) {
+      logger.error('User model: hasGlobalRole failed', e)
+      throw new Error(e)
+    }
+  }
+
+  async hasGlobalRole(role) {
+    return NcbiUser.hasGlobalRole(this.id, role)
+  }
+
+  static async hasRoleOnObject(userId, role, objectId) {
     try {
       const isMember = await TeamMember.query()
         .leftJoin('teams', 'team_members.teamId', 'teams.id')
         .findOne({
           role,
-          userId: this.id,
+          userId,
+          objectId,
         })
 
       return !!isMember
     } catch (e) {
-      logger.error('User model: hasRole failed', e)
+      logger.error('User model: hasRoleOnObject failed', e)
       throw new Error(e)
     }
+  }
+
+  async hasRoleOnObject(role, objectId) {
+    return NcbiUser.hasRoleOnObject(this.id, role, objectId)
+  }
+
+  static async findObjectsThatUserHasRoleOn(userId, role, objectType, status) {
+    try {
+      const where = {
+        role,
+        objectType,
+        userId,
+      }
+
+      if (status) where.status = status
+
+      const isMember = await TeamMember.query()
+        .select('objectId')
+        .leftJoin('teams', 'team_members.teamId', 'teams.id')
+        .where(where)
+
+      return isMember.map(item => item.objectId)
+    } catch (e) {
+      logger.error('User model: findObjectsThatUserHasRoleOn failed', e)
+      throw new Error(e)
+    }
+  }
+
+  async findObjectsThatUserHasRoleOn(role, objectType, status) {
+    return NcbiUser.findObjectsThatUserHasRoleOn(
+      this.id,
+      role,
+      objectType,
+      status,
+    )
   }
 }
 
