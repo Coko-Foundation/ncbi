@@ -44,8 +44,9 @@ const UserPage = props => {
 
   const isOrgAdmin =
     currentUser &&
-    currentUser.auth.orgAdminFor.length > 0 &&
-    currentUser.auth.orgAdminFor.filter(x => x === organizationid).length === 1
+    currentUser.auth.orgAdminForOrganisation.length > 0 &&
+    currentUser.auth.orgAdminForOrganisation.filter(x => x === organizationid)
+      .length === 1
 
   const hasAllTabRights = isSystemAdmin || isOrgAdmin
 

@@ -13,20 +13,94 @@ const { TeamMemberFactory } = require('../../../services')
 const clientAuth = async (parent, __, ctx) => {
   const user = parent
 
-  const OrganizationIds = (
-    await ctx.connectors.Team.model
-      .query()
-      .withGraphJoined('members')
-      .where({ userId: parent.id, role: 'orgAdmin' })
-      .andWhere(builder => {
-        return builder.whereNot({ status: 'unverified' })
-      })
-  ).map(team => team.objectId)
+  /* Global */
+
+  const isSysAdmin = await user.hasGlobalRole('sysAdmin')
+
+  /* Organisation */
+
+  const sysAdminForOrganisation = await user.findObjectsThatUserHasRoleOn(
+    'sysAdmin',
+    'Organisation',
+  )
+
+  // TODO -- take care of "unverified status"
+  const orgAdminForOrganisation = await user.findObjectsThatUserHasRoleOn(
+    'orgAdmin',
+    'Organisation',
+    'enabled',
+  )
+
+  const editorForOrganisation = await user.findObjectsThatUserHasRoleOn(
+    'editor',
+    'Organisation',
+  )
+
+  const awardeeForOrganisation = await user.findObjectsThatUserHasRoleOn(
+    'awardee',
+    'Organisation',
+  )
+
+  const userForOrganisation = await user.findObjectsThatUserHasRoleOn(
+    'user',
+    'Organisation',
+  )
+
+  /* Book */
+
+  const editorForBook = await user.findObjectsThatUserHasRoleOn(
+    'editor',
+    'book',
+  )
+
+  const authorForBook = await user.findObjectsThatUserHasRoleOn(
+    'author',
+    'book',
+  )
+
+  const previewerForBook = await user.findObjectsThatUserHasRoleOn(
+    'previewer',
+    'book',
+  )
+
+  /* Book component */
+
+  const authorForBookComponent = await user.findObjectsThatUserHasRoleOn(
+    'author',
+    'bookComponent',
+  )
+
+  const previewerForBookComponent = await user.findObjectsThatUserHasRoleOn(
+    'previewer',
+    'bookComponent',
+  )
 
   return {
-    isSysAdmin: !!user.admin,
-    sysAdminFor: [],
-    orgAdminFor: OrganizationIds,
+    // global
+    isSysAdmin,
+
+    // organisation
+    sysAdminForOrganisation,
+    orgAdminForOrganisation,
+    editorForOrganisation,
+    awardeeForOrganisation,
+    userForOrganisation,
+    // organisation author?
+
+    // collection
+    // editorForCollection,
+    // other roles?
+
+    // book
+    editorForBook,
+    authorForBook,
+    previewerForBook,
+    // awardee for book?
+
+    // book component
+    authorForBookComponent,
+    previewerForBookComponent,
+    // awardee for book component?
   }
 }
 

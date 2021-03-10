@@ -11,8 +11,19 @@ export const CURRENT_USER = gql`
       admin
       auth {
         isSysAdmin
-        sysAdminFor
-        orgAdminFor
+
+        sysAdminForOrganisation
+        orgAdminForOrganisation
+        editorForOrganisation
+        awardeeForOrganisation
+        userForOrganisation
+
+        editorForBook
+        authorForBook
+        previewerForBook
+
+        authorForBookComponent
+        previewerForBookComponent
       }
       organisations {
         id
