@@ -72,6 +72,7 @@ export {
   UnLockIcon,
   ConvertingIcon,
   DeleteIcon,
+  AdminIcon,
 } from './Icons'
 
 export { Line, InputWrapper, ColumnWraper, Column } from './ChatPanel/styles'

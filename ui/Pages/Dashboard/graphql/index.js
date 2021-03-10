@@ -161,6 +161,17 @@ const UPDATE_MEMBER_TEAMS = gql`
   mutation($id: ID!, $members: [TeamMemberInput]) {
     assignMembersToTeam(id: $id, members: $members) {
       name
+      members {
+        id
+        user {
+          username
+          givenName
+          surname
+          id
+          status
+        }
+        status
+      }
     }
   }
 `
@@ -347,6 +358,28 @@ const GET_ALL_USERS = gql`
       givenName
       surname
       status
+      admin
+      auth {
+        isSysAdmin
+        sysAdminForOrganisation
+        orgAdminForOrganisation
+      }
+      organisations {
+        id
+        name
+        teams {
+          id
+          role
+          name
+          members {
+            id
+            status
+            user {
+              id
+            }
+          }
+        }
+      }
     }
   }
 `

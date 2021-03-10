@@ -18,6 +18,7 @@ import { th } from '@pubsweet/ui-toolkit'
       In Production Icon
       New Ftp Icon
       Lock
+      Admin Ico
  */
 export const LetterIcon = styled.div`
   background: ${props => props.background || th('colorArchive')};
@@ -208,3 +209,11 @@ export const DeleteIcon = styled(Icon)`
   border-radius: 8px;
   cursor: pointer;
 `
+
+export const AdminIcon = () => (
+  <LetterIcon background="#0071BC">
+    <Icon color="#fff" size={2} style={{ marginTop: '3px' }}>
+      check
+    </Icon>
+  </LetterIcon>
+)
