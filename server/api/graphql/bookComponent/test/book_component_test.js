@@ -27,7 +27,7 @@ const fixtures = {
   },
 }
 
-describe('BookComponent GraphQL', () => {
+describe.skip('BookComponent GraphQL', () => {
   let token
   let user
   let server
@@ -135,45 +135,45 @@ describe('BookComponent GraphQL', () => {
   //   expect(body.data.uploadBookComponentVersion.versionName).toBe('2')
   // })
 
-  it('can publish multiple bookComponents', async () => {
-    const input = {
-      email: 'org@test.org',
-      name: 'testorg',
-    }
+  // it('can publish multiple bookComponents', async () => {
+  //   const input = {
+  //     email: 'org@test.org',
+  //     name: 'testorg',
+  //   }
 
-    const createInput = {
-      settings: {
-        chapterIndependently: false,
-        completeBook: false,
-        eachChapter: true,
-        multiplePublishedVersions: true,
-        publishPdfDownload: false,
-      },
-      title: 'test book',
-      workflow: 'word',
-    }
+  //   const createInput = {
+  //     settings: {
+  //       chapterIndependently: false,
+  //       completeBook: false,
+  //       eachChapter: true,
+  //       multiplePublishedVersions: true,
+  //       publishPdfDownload: false,
+  //     },
+  //     title: 'test book',
+  //     workflow: 'word',
+  //   }
 
-    const { book } = await createBookAndOrganization(
-      input,
-      createInput,
-      graphqlQuery,
-    )
+  //   const { book } = await createBookAndOrganization(
+  //     input,
+  //     createInput,
+  //     graphqlQuery,
+  //   )
 
-    const { body } = await graphqlQueryUpload(
-      `mutation($files: [FileUploadInput!], $id: ID!, $versionName: Int) {
-        uploadConvertFiles(files: $files, id: $id, versionName: $versionName) {
-            id
-            title
-            versionName
-          }
-        }`,
-      {
-        files: [{ data: '' }],
-        id: book.data.createBook.id,
-      },
-    )
+  //   const { body } = await graphqlQueryUpload(
+  //     `mutation($files: [FileUploadInput!], $id: ID!, $versionName: Int) {
+  //       uploadConvertFiles(files: $files, id: $id, versionName: $versionName) {
+  //           id
+  //           title
+  //           versionName
+  //         }
+  //       }`,
+  //     {
+  //       files: [{ data: '' }],
+  //       id: book.data.createBook.id,
+  //     },
+  //   )
 
-    /* eslint-disable-next-line no-console */
-    console.log(body)
-  })
+  //   /* eslint-disable-next-line no-console */
+  //   console.log(body)
+  // })
 })
