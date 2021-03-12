@@ -36,9 +36,9 @@ const BookComponentTabs = ({
 }) => {
   const isOldVersion =
     bookComponent.teams.length === 0 &&
-    bookComponent.publishedVersions.find(
+    bookComponent.publishedVersions.findIndex(
       x => x.bookComponentVersionId === bookComponent.bookComponentVersionId,
-    ).status === 'published'
+    ) > -1
 
   let sections
   if (isOldVersion) {
