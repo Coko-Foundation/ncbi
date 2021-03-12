@@ -104,14 +104,6 @@ const StatusView = ({ bookComponent, book }) => {
   )
 
   if (
-    nextVersion &&
-    multiplePublishedVersions &&
-    nextVersion.status === 'published'
-  ) {
-    return null
-  }
-
-  if (
     !multiplePublishedVersions &&
     nextVersion &&
     nextVersion.status === 'published'
@@ -233,16 +225,17 @@ const BookComponentPage = props => {
     history.push(
       `/organizations/${organizationid}/bookmanager/${bookId}/${bookComponentVersionId}/${location.hash}`,
     )
-    // window.location.assign(
-    //   `/organizations/${organizationid}/bookmanager/${bookId}/${bookComponentVersionId}/${location.hash}`,
-    // )
   }
 
   let [prevComp, nextComp] = [null, null]
 
   if (bookObject.bookComponents) {
     const divisionId = bookObject?.bookComponents?.find(
-      x => x.bookComponentVersionId === bookComponentId,
+      x =>
+        x.bookComponentVersionId === bookComponentId ||
+        x.publishedVersions?.findIndex(
+          y => y.bookComponentVersionId === bookComponentId,
+        ) > -1,
     )?.divisionId
 
     const divisionBookComponents =
@@ -255,7 +248,11 @@ const BookComponentPage = props => {
     )
 
     const curBvId = bookObject.bookComponents.find(
-      x => x.bookComponentVersionId === bookComponentId,
+      x =>
+        x.bookComponentVersionId === bookComponentId ||
+        x.publishedVersions?.findIndex(
+          y => y.bookComponentVersionId === bookComponentId,
+        ) > -1,
     )?.id
 
     const currentIndex = currentOrderedList?.findIndex(x => x === curBvId)
@@ -362,18 +359,22 @@ const BookComponentPage = props => {
                       }
                     />
                     <Separator />
-                    <Button
-                      disabled={
-                        activeBookComponentVersion !== bookComponentVersions ||
-                        (bookComponent &&
-                          bookComponent.getBookComponent.status !== 'published')
-                      }
-                      onClick={createNewBookcomponentVersion}
-                      outlined
-                      status="primary"
-                    >
-                      New Version
-                    </Button>
+                    {bookObject?.settings.multiplePublishedVersions && (
+                      <Button
+                        disabled={
+                          activeBookComponentVersion !==
+                            bookComponentVersions ||
+                          (bookComponent &&
+                            bookComponent.getBookComponent.status !==
+                              'published')
+                        }
+                        onClick={createNewBookcomponentVersion}
+                        outlined
+                        status="primary"
+                      >
+                        New Published Version
+                      </Button>
+                    )}
                     <Pagination
                       currentPage={activeBookComponentVersion}
                       navigationIcons
