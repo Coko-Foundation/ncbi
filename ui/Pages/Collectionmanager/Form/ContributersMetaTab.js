@@ -122,8 +122,8 @@ const InformationCollectionMeta = withFormik({
   mapPropsToValues: ({ values }) => {
     return {
       metadata: {
-        author: values.metadata.author || [],
-        editor: values.metadata.editor || [],
+        author: values.author || [],
+        editor: values.editor || [],
       },
     }
   },

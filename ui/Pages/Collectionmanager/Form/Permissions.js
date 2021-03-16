@@ -73,14 +73,14 @@ const Basic = ({
             <Field
               component={TextFieldComponent}
               label="Copyright holder"
-              name="settings.copyright_holder"
+              name="metadata.copyright_holder"
               readonly={editMode}
               required
             />
             <Field
               component={TextFieldComponent}
               label="Copyright year"
-              name="settings.copyright_year"
+              name="metadata.copyright_year"
               readonly={editMode}
             />
             <labe>Copyright statement</labe>
@@ -91,7 +91,7 @@ const Basic = ({
             <Field
               component={SelectComponent}
               label="Open access"
-              name="settings.openaccess"
+              name="metadata.openaccess"
               options={[
                 { label: 'Yes', value: true },
                 { label: 'No', value: false },
@@ -101,7 +101,7 @@ const Basic = ({
             <Field
               component={SelectComponent}
               label="Creative Commons license type"
-              name="settings.cc_license_type"
+              name="metadata.cc_license_type"
               options={ccOptions}
             />
 
@@ -111,14 +111,12 @@ const Basic = ({
             <Field
               component={TextFieldComponent}
               label="Other license type"
-              name="settings.other_license_type"
-              readonly={editMode}
+              name="metadata.other_license_type"
             />
             <Field
               component={TextFieldComponent}
               label="License statement"
-              name="settings.icense_statement"
-              readonly={editMode}
+              name="metadata.license_statement"
             />
           </Column>
         </ColumnWraper>
@@ -133,8 +131,7 @@ const Permissions = withFormik({
   },
   mapPropsToValues: ({ values }) => {
     return {
-      settings: {},
-      metadata: {},
+      ...values,
     }
   },
   validate: (values, ...props) => {

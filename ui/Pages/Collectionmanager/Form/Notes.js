@@ -68,14 +68,14 @@ const Basic = ({
           render={arrayHelpers => {
             return (
               <div>
-                {values.settings.notes && values.settings.notes.length > 0
-                  ? values.settings.notes.map((note, index) => (
+                {values.metadata.notes && values.metadata.notes.length > 0
+                  ? values.metadata.notes.map((note, index) => (
                       // eslint-disable-next-line react/no-array-index-key
                       <ColumnWraper key={`note${index}`}>
                         <Column grow={0}>
                           <Field
                             component={SelectComponent}
-                            name={`settings.notes[${index}].note_type`}
+                            name={`metadata.notes[${index}].note_type`}
                             options={[
                               { label: 'Author notes', value: 'Author notes' },
                               { label: 'Disclaimer', value: 'Disclaimer' },
@@ -86,14 +86,14 @@ const Basic = ({
                           <Field
                             component={TextFieldComponent}
                             label="Title"
-                            name={`settings.notes[${index}].note_title`}
+                            name={`metadata.notes[${index}].note_title`}
                             readonly={editMode}
                           />
 
                           <MemorizedWax
-                            name={`settings.notes[${index}].note`}
+                            name={`metadata.notes[${index}].note`}
                             setFieldValue={setFieldValue}
-                            value={values.settings.notes[index].note}
+                            value={values.metadata.notes[index].note}
                           />
                           <Right>
                             <DeleteIcon
@@ -118,8 +118,8 @@ const Basic = ({
         <Button
           icon="plus"
           onClick={() => {
-            values.settings.notes.push({ note: '' })
-            setFieldValue('settings.notes', values.settings.notes)
+            values.metadata.notes.push({ note: '' })
+            setFieldValue('metadata.notes', values.metadata.notes)
           }}
           status="primary"
         >
@@ -136,8 +136,7 @@ const Notes = withFormik({
   },
   mapPropsToValues: ({ values }) => {
     return {
-      settings: { notes: [] },
-      metadata: {},
+      metadata: { notes: values.notes || [] },
     }
   },
   validate: (values, ...props) => {
