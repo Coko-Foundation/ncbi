@@ -10,16 +10,15 @@ import {
 } from '../Form'
 
 const CollectionMetadataTabs = ({ collection, modalFormRef }) => {
+  const { metadata, settings } = collection
+
   const sections = [
     {
       label: 'Title and Publisher information',
       key: '#title',
       content: (
         <InformationCollectionMeta
-          dateformat={
-            collection?.settings?.formatPublicationDate || 'YYYY-YYYY'
-          }
-          file={collection.file}
+          dateformat={settings?.formatPublicationDate || 'YYYY-YYYY'}
           formikFormRef={modalFormRef}
           values={collection}
         />
@@ -30,19 +29,19 @@ const CollectionMetadataTabs = ({ collection, modalFormRef }) => {
       label: 'Contributors',
       key: '#contributors',
       content: (
-        <ContributersMetaTab formikFormRef={modalFormRef} values={collection} />
+        <ContributersMetaTab formikFormRef={modalFormRef} values={metadata} />
       ),
     },
     {
       label: 'Permissions',
       key: '#permissions',
-      content: <Permissions formikFormRef={modalFormRef} values={collection} />,
+      content: <Permissions formikFormRef={modalFormRef} values={metadata} />,
     },
 
     {
       label: 'Notes',
       key: '#notes',
-      content: <Notes formikFormRef={modalFormRef} values={collection} />,
+      content: <Notes formikFormRef={modalFormRef} values={metadata} />,
     },
   ]
 
