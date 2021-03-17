@@ -27,9 +27,9 @@ module.exports = {
             .map(m => {
               const user = isMember.find(member => member.userId === m.user.id)
 
-              if (user.status === 'unverified') return null
+              if (user && user.status === 'unverified') return null
 
-              return { ...m, status: user.status }
+              return { ...m, status: user ? user.status : 'unverified' }
             })
             .filter(el => el != null),
         },
