@@ -1,6 +1,6 @@
 /* eslint-disable jsx-a11y/label-has-associated-control */
 /* eslint-disable react/prop-types */
-import React, { useImperativeHandle } from 'react'
+import React, { useEffect, useImperativeHandle } from 'react'
 import { withFormik, Form, Field, FieldArray } from 'formik'
 import { isEmpty } from 'lodash'
 import styled from 'styled-components'
@@ -43,7 +43,12 @@ const Basic = ({
   validateForm,
   formikFormRef,
   setFieldValue,
+  setcollectionData,
 }) => {
+  useEffect(() => {
+    setcollectionData(values)
+  }, [values])
+
   useImperativeHandle(formikFormRef, () => ({
     triggerSave: async () => {
       submitForm()
@@ -134,11 +139,8 @@ const Notes = withFormik({
   handleSubmit: (values, { setSubmitting }) => {
     setSubmitting(false)
   },
-  mapPropsToValues: ({ values }) => {
-    return {
-      metadata: { notes: values.notes || [] },
-    }
-  },
+  mapPropsToValues: ({ values }) => values,
+
   validate: (values, ...props) => {
     const errors = {}
 

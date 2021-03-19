@@ -1,6 +1,7 @@
+/* eslint-disable no-unused-expressions */
+/* eslint-disable no-param-reassign */
 /* eslint-disable react/prop-types */
 import React, { useState, useRef } from 'react'
-// import { useMutation } from '@apollo/client'
 import styled from 'styled-components'
 import { Action as ActionButton, ErrorText } from '@pubsweet/ui'
 import { th, darken } from '@pubsweet/ui-toolkit'
@@ -16,8 +17,6 @@ import {
 
 import { CollectionMetadataTabs } from '../Tabs'
 
-// import query from '../graphql'
-
 const CollectionTitle = styled.span`
   color: ${darken('colorPrimary', 0.5)};
   font-family: ${th('fontInterface')};
@@ -31,6 +30,11 @@ const Root = styled.div`
 
 export default ({ collection }) => {
   const [modalIsOpen, setIsOpen] = useState(false)
+  !collection.metadata.notes ? (collection.metadata.notes = []) : null
+  !collection.metadata.author ? (collection.metadata.author = []) : null
+  !collection.metadata.editor ? (collection.metadata.editor = []) : null
+
+  const [collectionData, setcollectionData] = useState(collection)
   const modalRef = useRef(null)
   // const [updateCollectionMetadata] = useMutation(query.UPDATE_COLLECTION, {})
   return (
@@ -53,8 +57,9 @@ export default ({ collection }) => {
           </ErrorText>
           <DragAndDrop>
             <CollectionMetadataTabs
-              collection={collection}
+              collection={collectionData}
               modalFormRef={modalRef}
+              setcollectionData={setcollectionData}
             />
           </DragAndDrop>
         </ModalBody>
@@ -66,21 +71,25 @@ export default ({ collection }) => {
             onClick={async () => {
               const formData = await modalRef.current.triggerSave()
 
-              formData.metadata.author = formData.metadata.author.map(item =>
-                omit(item, ['__typename', 'id']),
+              collectionData.metadata.author = formData.metadata.author.map(
+                item => omit(item, ['__typename', 'id']),
               )
 
-              formData.metadata.editor = formData.metadata.editor.map(item =>
-                omit(item, ['__typename', 'id']),
+              collectionData.metadata.editor = formData.metadata.editor.map(
+                item => omit(item, ['__typename', 'id']),
               )
 
-              if (formData) {
+              if (collectionData) {
                 // updateCollectionMetadata({
                 //   update: (store, { data: { updateCollection } }) => {},
-                //   variables: { id: collection.id, input: formData },
+                //   variables: { id: collectionData.id, input: collectionData },
                 // })
                 setIsOpen(false)
-                Object.assign(collection.settings || {}, formData.settings)
+
+                Object.assign(
+                  collectionData.settings || {},
+                  collectionData.settings,
+                )
               }
             }}
             outline

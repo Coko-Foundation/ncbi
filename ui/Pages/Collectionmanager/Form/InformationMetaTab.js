@@ -1,6 +1,6 @@
 /* eslint-disable jsx-a11y/label-has-associated-control */
 /* eslint-disable react/prop-types */
-import React, { useImperativeHandle } from 'react'
+import React, { useEffect, useImperativeHandle } from 'react'
 import { withFormik, Form, Field } from 'formik'
 import { ErrorText } from '@pubsweet/ui'
 import { isEmpty } from 'lodash'
@@ -35,7 +35,12 @@ const Basic = ({
   validateForm,
   formikFormRef,
   setFieldValue,
+  setcollectionData,
 }) => {
+  useEffect(() => {
+    setcollectionData(values)
+  }, [values])
+
   const publicationDateOptions = [
     { label: 'Print publication', value: 'YYYY-YYYY' },
     { label: 'Electronic publication', value: 'YYYY-YYYY' },
@@ -185,27 +190,11 @@ const InformationCollectionMeta = withFormik({
   handleSubmit: (values, { setSubmitting }) => {
     setSubmitting(false)
   },
-  mapPropsToValues: ({ values }) => {
-    return {
-      abstract: values.abstract || '',
-      edition: values.edition || '',
-      title: values.title || '',
-      fileId: values.file?.id,
-      metadata: {
-        book_id: values.metadata?.book_id || '',
-        author: values.metadata.author || [],
-        editor: values.metadata.editor || [],
-        language: values.metadata.language || 'English',
-        pub_date: values.metadata.pub_date || '',
-        pub_loc: values.metadata.pub_loc || '',
-        pub_name: values.metadata.pub_name || '',
-      },
-    }
-  },
+  mapPropsToValues: ({ values }) => values,
   validate: (values, ...props) => {
     const errors = {}
 
-    if (values.title) {
+    if (!values.title) {
       errors.title = 'Title is required'
     }
 
