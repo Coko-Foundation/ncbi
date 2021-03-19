@@ -1,6 +1,6 @@
 /* eslint-disable jsx-a11y/label-has-associated-control */
 /* eslint-disable react/prop-types */
-import React, { useImperativeHandle } from 'react'
+import React, { useEffect, useImperativeHandle } from 'react'
 import { withFormik, Form, Field } from 'formik'
 import { ErrorText } from '@pubsweet/ui'
 import { isEmpty } from 'lodash'
@@ -33,7 +33,12 @@ const Basic = ({
   validateForm,
   formikFormRef,
   setFieldValue,
+  setcollectionData,
 }) => {
+  useEffect(() => {
+    setcollectionData(values)
+  }, [values])
+
   const ccOptions = [
     { label: 'CC BY', value: 'CC BY' },
     { label: 'CC BY-SA', value: 'CC BY-SA' },
@@ -129,11 +134,7 @@ const Permissions = withFormik({
   handleSubmit: (values, { setSubmitting }) => {
     setSubmitting(false)
   },
-  mapPropsToValues: ({ values }) => {
-    return {
-      ...values,
-    }
-  },
+  mapPropsToValues: ({ values }) => values,
   validate: (values, ...props) => {
     const errors = {}
 
