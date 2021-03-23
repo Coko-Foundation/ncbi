@@ -4,13 +4,13 @@ import React, { useEffect, useState } from 'react'
 import styled from 'styled-components'
 import { useQuery, useMutation, useApolloClient } from '@apollo/client'
 import { getOperationName } from '@apollo/client/utilities'
-import { Button } from '@pubsweet/ui'
 import { th } from '@pubsweet/ui-toolkit'
 import { cloneDeep } from 'lodash'
 import DivisionContainer from './DivisionContainer'
 import query from '../graphql'
 import {
   ActionBar as uiActionBar,
+  Button,
   DragAndDrop,
   NavBar,
   DocumentIcon,
@@ -50,8 +50,8 @@ const Root = styled.div`
 `
 
 const IconWraper = styled.div`
-  margin-left: 8px;
-  margin-right: 8px;
+  margin-left: ${th('gridUnit')};
+  margin-right: ${th('gridUnit')};
 `
 
 const RootPage = styled.div`
@@ -72,11 +72,14 @@ const ActionBar = styled(uiActionBar)`
 `
 
 const SelectAll = styled.div`
-  margin-left: 32px;
-  padding: 8px;
+  border-bottom: 1px solid ${th('colorGreyLight')};
+  padding: ${th('gridUnit')};
+  padding-left: calc(${th('gridUnit')}*2);
 `
 
 const PART = 'part'
+// eslint-disable-next-line no-unused-vars
+const [WORD, PDF, XML] = ['word', 'pdf', 'xml']
 
 const BookManagerPage = ({
   history,
@@ -107,6 +110,11 @@ const BookManagerPage = ({
       },
     },
   })
+
+  const { workflow } = data?.getBook
+  const { chapterIndependently } = data?.getBook.settings
+  const isXML = workflow === XML
+  // const isPDF = workflow === PDF
 
   const [updateBookComponentOrder] = useMutation(
     query.UPDATE_BOOK_COMPONENT_ORDER,
@@ -373,7 +381,7 @@ const BookManagerPage = ({
           //   value={search.value}
           //   width="50px!important"
           // />,
-          <BookTOC book={data?.getBook} key="nav_1" />,
+          !isXML && <BookTOC book={data?.getBook} key="nav_1" />,
           <FilterButton key="nav_2" />,
         ]}
       >
@@ -381,7 +389,9 @@ const BookManagerPage = ({
         <IconWraper>
           <SvgIcon
             name={
-              data?.getBook.workflow === 'word' ? 'bookWithChapters' : 'book'
+              workflow === 'word' || chapterIndependently
+                ? 'bookWithChapters'
+                : 'book'
             }
           />
         </IconWraper>
@@ -394,20 +404,21 @@ const BookManagerPage = ({
               section.label === 'body' &&
               data?.getBook?.settings.group_chapters_in_parts ? (
                 <ButtonGroup>
-                  <Button
-                    data-test-id="addBookPart"
-                    icon="plus"
-                    onClick={e => {
-                      e.stopPropagation()
-                      setPartIsOpen(true)
-                      setModalValues({})
-                    }}
-                    primary
-                    size="small"
-                  >
-                    Add Part
-                  </Button>
-
+                  {!isXML && (
+                    <Button
+                      data-test-id="addBookPart"
+                      icon="plus"
+                      onClick={e => {
+                        e.stopPropagation()
+                        setPartIsOpen(true)
+                        setModalValues({})
+                      }}
+                      primary
+                      size="small"
+                    >
+                      Add Part
+                    </Button>
+                  )}
                   <Button
                     color={th('colorPrimaryDarker')}
                     onClick={e => {
@@ -440,7 +451,8 @@ const BookManagerPage = ({
               book={data && data.getBook}
               bookComponents={getTreeList(section.bookComponents, treeList)}
               canDrag={
-                data.getBook.settings?.toc?.order_chapters_by === 'manual'
+                data.getBook.settings?.toc?.order_chapters_by === 'manual' &&
+                data.getBook.workflow !== 'xml'
               }
               collapsed={collapsed}
               divisionId={section.id}
@@ -628,7 +640,7 @@ const BookManagerPage = ({
               Ready to publish
             </Button>
 
-            {data?.getBook?.settings.group_chapters_in_parts ? (
+            {data?.getBook?.settings.group_chapters_in_parts && !isXML ? (
               <MoveBookComponents
                 book={data?.getBook}
                 bookComponents={selectedRows}

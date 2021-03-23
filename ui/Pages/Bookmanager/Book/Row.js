@@ -26,6 +26,7 @@ const BookComponentStyled = styled.div`
   justify-content: space-between;
   min-height: 50px;
   opacity: ${props => props.opacity};
+  padding: 8px;
   padding-left: ${props => (props.marginChildren ? props.marginChildren : '0')};
 
   :hover {
@@ -35,31 +36,47 @@ const BookComponentStyled = styled.div`
 
 const Row = styled.div`
   display: flex;
-  margin-left: ${props => (props.secondData ? '80px' : '0')};
+  justify-content: space-between;
+  margin-left: 8px;
   text-align: left;
 `
 
 const Flex = styled.div`
+  align-items: center;
   display: flex;
 `
 
 const Column = styled.div`
-  align-self: center;
+  align-items: center;
   display: flex;
-  flex-basis: 0;
-  flex-grow: ${props => props.flexgrow};
-  justify-content: flex-start;
-  margin: 0px;
+`
+
+const LeftAlign = styled.div`
+  display: flex;
+  flex-grow: 1;
+`
+
+const RightAlign = styled.div`
+  display: flex;
+  flex: 1 1 auto;
+  justify-content: space-evenly;
 `
 
 const CenterSpan = styled.span`
+  align-items: center;
+  display: flex;
   margin: 0 8px;
+`
+
+const EmptySpace = styled.div`
+  width: 32px;
 `
 
 const Version = styled.span`
   background: ${th('colorTextPlaceholder')};
   border-radius: ${th('borderRadius')};
   font-size: ${th('fontSizeBaseSmall')};
+  margin-left: ${th('gridUnit')};
   margin-right: ${th('gridUnit')};
   padding: calc(${th('gridUnit')} / 2);
 `
@@ -79,7 +96,6 @@ const ColumnTitle = styled.div`
   font-weight: ${props => (props.type === 'part' ? 700 : 400)};
   justify-content: center;
   margin: 0px;
-  padding: 0 0.5em;
   text-align: left;
 `
 
@@ -209,6 +225,9 @@ const RowElement = React.forwardRef(
       }
     }
 
+    const showRowDetails =
+      row.componentType !== 'part' || !!row.metadata.filename
+
     return (
       <Wrapper
         data-type={row.componentType}
@@ -236,7 +255,7 @@ const RowElement = React.forwardRef(
               {canDrag && <MoveIcon ref={dragHandlerRef} />}
 
               <CenterSpan>
-                {row.componentType !== 'part' && (
+                {showRowDetails && (
                   <Checkbox
                     checked={isChecked}
                     disabled={disableCheck}
@@ -262,56 +281,58 @@ const RowElement = React.forwardRef(
               <div dangerouslySetInnerHTML={{ __html: row.title || '' }} />
             </ColumnTitle>
           </Row>
-          {row.componentType !== 'part' && (
-            <Row onClick={() => onRowClick(row)} secondData>
-              <Column flexgrow={0}>
-                <Version>
-                  V{row.versionName}.{row.fileVersions.length}
-                </Version>{' '}
-              </Column>
-              {row.status === 'in-review' &&
-              row.fileVersions?.length &&
-              row.fileVersions[0].status !== row.status ? (
+          {showRowDetails && (
+            <Row onClick={() => onRowClick(row)}>
+              <LeftAlign>
+                {row.componentType === 'part' && <EmptySpace />}
+                <Column flexgrow={0}>
+                  <Version>
+                    V{row.versionName}.{row.fileVersions.length}
+                  </Version>{' '}
+                </Column>
+                {row.status === 'in-review' &&
+                row.fileVersions?.length &&
+                row.fileVersions[0].status !== row.status ? (
+                  <Column flexgrow={1}>
+                    <Status
+                      status={
+                        row.fileVersions[0].status === 'error'
+                          ? 'errors'
+                          : row.fileVersions[0].status
+                      }
+                    />{' '}
+                  </Column>
+                ) : null}
                 <Column flexgrow={1}>
                   <Status
-                    status={
-                      row.fileVersions[0].status === 'error'
-                        ? 'errors'
-                        : row.fileVersions[0].status
-                    }
+                    approved={reviewData?.approved}
+                    revise={reviewData?.revise}
+                    status={row.status === 'error' ? 'errors' : row.status}
                   />{' '}
                 </Column>
-              ) : null}
-              <Column flexgrow={1}>
-                <Status
-                  approved={reviewData?.approved}
-                  revise={reviewData?.revise}
-                  status={row.status === 'error' ? 'errors' : row.status}
-                />{' '}
-              </Column>
-              <Column flexgrow={1}>
-                <Label>
-                  <span> Last Updated: </span>
-                  {moment
-                    .utc(row.updated)
-                    .utcOffset(moment().utcOffset())
-                    .format('L LT')}
-                </Label>
-              </Column>{' '}
-              <Column flexgrow={1} onClick={() => onRowClick(row)}>
-                <CenterSpan>
+              </LeftAlign>
+              <RightAlign>
+                <Column flexgrow={1}>
                   <Label>
                     <span>Last Published: </span>
                     {publishedDate(row)}
                   </Label>
-                </CenterSpan>
-              </Column>
-              <Column flexgrow={2}>
-                <Label>
-                  <span> File Name: </span>
-                  {row.metadata?.filename}
-                </Label>
-              </Column>
+                </Column>{' '}
+                <Column flexgrow={1} onClick={() => onRowClick(row)}>
+                  <CenterSpan>
+                    <Label>
+                      <span>Last Published:</span>
+                      {publishedDate(row)}
+                    </Label>
+                  </CenterSpan>
+                </Column>
+                <Column flexgrow={2}>
+                  <Label>
+                    <span> File Name: </span>
+                    {row.metadata?.filename}
+                  </Label>
+                </Column>
+              </RightAlign>
             </Row>
           )}
         </BookComponentStyled>

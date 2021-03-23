@@ -129,7 +129,10 @@ const BooksCollectionsPage = ({
         const typeBook = rowData.__typename?.toLowerCase()
 
         if (typeBook === 'book')
-          if (rowData.workflow === 'word') {
+          if (
+            rowData.workflow === 'word' ||
+            rowData.settings.chapterIndependently
+          ) {
             iconName = 'bookWithChapters'
           }
 

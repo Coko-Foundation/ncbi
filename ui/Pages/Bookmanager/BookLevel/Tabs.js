@@ -9,7 +9,7 @@ import { Tabs as OriginalTabs } from '../../../components'
 
 import IssuesTracker from './Tabs/IssueTracker/IssueTracker'
 // import Files from '../Tabs/Files'
-// import Preview from './Tabs/Preview'
+import Preview from './Tabs/Preview'
 import Errors from './Tabs/Errors'
 
 const Tabs = styled(OriginalTabs)`
@@ -42,7 +42,11 @@ const BookProcessingTabs = ({ book }) => {
     {
       label: 'Preview',
       key: '#preview',
-      content: <TabContainer>{/* <Preview values={book} /> */}</TabContainer>,
+      content: (
+        <TabContainer>
+          <Preview values={book} />
+        </TabContainer>
+      ),
     },
 
     {
@@ -77,7 +81,7 @@ const BookProcessingTabs = ({ book }) => {
       key: '#preview',
       content: (
         <TabContainer>
-          {/* <Preview book={book} values={book} /> */}
+          <Preview book={book} values={book} />
         </TabContainer>
       ),
     },
