@@ -465,8 +465,7 @@ const BookManagerPage = ({
               id={section.id}
               key={`division${section.id}`}
               onRowClick={item => {
-                let bookComponentUrl = ''
-                bookComponentUrl = `/organizations/${organizationid}/bookmanager/${bookId}/${item.bookComponentVersionId}`
+                const bookComponentUrl = `/organizations/${organizationid}/bookmanager/${bookId}/${item.bookComponentVersionId}`
                 history.push(bookComponentUrl)
               }}
               pushCard={(bookComponent, index, sectionId) => {
