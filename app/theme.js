@@ -81,6 +81,18 @@ const TextField = css`
   ${cokoTheme.cssOverrides.ui.TextField}
 `
 
+const TextArea = css`
+  margin-bottom: calc(${th('gridUnit')} * 2);
+
+  > label {
+    color: ${th('fontColor')};
+    font-size: 12pt;
+    margin-bottom: calc(${th('gridUnit')} / 2);
+    text-align: start;
+  }
+  ${cokoTheme.cssOverrides.ui.TextArea};
+`
+
 const Action = css`
   border: ${th('borderWidth')} ${th('borderStyle')} ${th('colorBackground')};
   border-radius: ${th('borderRadius')};
@@ -132,6 +144,7 @@ const edits = {
   colorDisabled: '#BDBDBD',
   borderColor: '#aeb0b5',
   colorTextPlaceholder: '#E7E7E7',
+  colorInnerBorder: '#D9D9DA',
 
   // colors for statuses
   colorRevise: '#FDB81E',
@@ -156,6 +169,7 @@ const edits = {
       Tab,
       TabContainer,
       TextField,
+      TextArea,
       Menu: {
         Options,
       },

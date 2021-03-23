@@ -4,6 +4,7 @@ import PropTypes from 'prop-types'
 import { th } from '@pubsweet/ui-toolkit'
 
 const ModalFooterStyled = styled.div`
+  border-top: ${props => props.borderTop};
   display: flex;
   height: calc(${th('gridUnit')}* 5);
   margin-top: auto;
@@ -14,17 +15,19 @@ const ModalFooterStyled = styled.div`
   }
 `
 
-const ModalFooter = ({ children }) => (
-  <ModalFooterStyled>{children}</ModalFooterStyled>
+const ModalFooter = ({ children, borderTop }) => (
+  <ModalFooterStyled borderTop={borderTop}>{children}</ModalFooterStyled>
 )
 
 ModalFooter.propTypes = {
   /** The contents of the ModalFooter   */
   children: PropTypes.node,
+  borderTop: PropTypes.string,
 }
 
 ModalFooter.defaultProps = {
   children: null,
+  borderTop: null,
 }
 
 export default ModalFooter

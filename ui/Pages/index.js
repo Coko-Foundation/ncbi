@@ -11,6 +11,7 @@ export { default as CollectionManagerPage } from './Collectionmanager/Collection
 
 export { default as BookComponentPage } from './Bookmanager/BookComponentPage'
 
+export { default as BookComponentPart } from './Bookmanager/BookComponent/BookPartComponent'
 // export { default as UsersPage } from './Admin/Users/AllUsersTab'
 
 export { Login, LoginNcbi } from './Login'

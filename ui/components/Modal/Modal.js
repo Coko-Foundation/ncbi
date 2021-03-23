@@ -41,7 +41,7 @@ ModalComponent.propTypes = {
   children: PropTypes.node,
   fullSize: PropTypes.bool,
   isOpen: PropTypes.bool,
-  style: PropTypes.element,
+  style: PropTypes.string,
   width: PropTypes.string,
 }
 

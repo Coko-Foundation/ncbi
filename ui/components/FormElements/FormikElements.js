@@ -238,6 +238,42 @@ export const CheckBoxComponent = ({
   )
 }
 
-export const TextAreaFieldComponent = ({ field, form, ...props }) => (
-  <TextArea {...field} {...props} />
-)
+export const TextAreaFieldComponent = ({
+  field,
+  form: { errors, touched },
+  ...props
+}) => {
+  const { className, inline, label, value, required } = props
+  const { name } = { ...field }
+
+  const fieldLabel = `${label}${required ? ' *' : ' *'}`
+
+  const isTouched = get(touched, name)
+  const error = get(errors, name)
+
+  const showError = () => {
+    if (!error) return false
+    if (isTouched) return true
+    return false
+  }
+  const validationStatus = () => {
+    if (showError()) return 'error'
+    return 'default'
+  }
+
+  return (
+    <Wrapper className={className} inline={inline}>
+      {inline && <label>{fieldLabel}</label>}
+      <FieldWithError>
+        <TextArea
+          label={inline ? null : fieldLabel}
+          validationStatus={validationStatus()}
+          value={value}
+          {...props}
+          {...field}
+        />
+        <ErrorMessage component={Error} name={name} />
+      </FieldWithError>
+    </Wrapper>
+  )
+}
