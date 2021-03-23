@@ -34,6 +34,14 @@ const InputWrapperSpace = styled(InputWrapper)`
   }
 `
 
+const ToggleInputWrapper = styled(InputWrapper)`
+  align-items: center;
+
+  label {
+    flex-basis: 100%;
+  }
+`
+
 const publicationDateOptions = [
   { label: 'Year (YYYY)', value: 'YYYY' },
   { label: 'Year range (YYYY-YYYY)', value: 'YYYY-YYYY' },
@@ -197,7 +205,7 @@ const Basic = ({
         <ColumnWraper>
           <Column grow={0}>
             <strong>{s('book.publishingSettings')}*</strong>
-            <InputWrapperSpace>
+            <ToggleInputWrapper>
               <label htmlFor="supportMultiplePublishedVersions">
                 {s('book.supportMultiplePublishedVersions')}
               </label>
@@ -206,8 +214,8 @@ const Basic = ({
                 component={ToggleComponent}
                 name="settings.multiplePublishedVersions"
               />
-            </InputWrapperSpace>
-            <InputWrapperSpace>
+            </ToggleInputWrapper>
+            <ToggleInputWrapper>
               <label htmlFor="approvalPreview">
                 {s('book.requireApprovalPreview')}
               </label>
@@ -215,7 +223,7 @@ const Basic = ({
                 component={ToggleComponent}
                 name="settings.requireApprovalPreview"
               />
-            </InputWrapperSpace>
+            </ToggleInputWrapper>
             <InputWrapperSpace
               component={ErrorText}
               name="settings.requireApprovalPreview"
@@ -232,7 +240,7 @@ const Basic = ({
             </InputWrapper>
           </Column>
           <Column grow={0}>
-            <InputWrapper>
+            <ToggleInputWrapper>
               <label htmlFor="displayPDF"> {s('book.displayPDF')}</label>
               <Field
                 component={ToggleComponent}
@@ -244,7 +252,7 @@ const Basic = ({
                   }
                 }}
               />
-            </InputWrapper>
+            </ToggleInputWrapper>
             <InputWrapper>
               <Field
                 checked={values.settings.eachChapter}
@@ -307,7 +315,7 @@ const Basic = ({
         <strong>{s('book.tableOfContents')}</strong>
         <ColumnWraper>
           <Column grow={0}>
-            <InputWrapperSpace>
+            <ToggleInputWrapper>
               <label htmlFor="settings.toc.group_chapters_in_parts">
                 {s('book.groupChaptersIntoParts')}
               </label>
@@ -320,7 +328,7 @@ const Basic = ({
                   }
                 }}
               />
-            </InputWrapperSpace>
+            </ToggleInputWrapper>
             <InputWrapper>
               <label htmlFor="settings.toc.order_chapters_by">
                 {s('book.orderChaptersBy')}
@@ -361,11 +369,11 @@ const Basic = ({
             <div>
               <strong>{s('book.displayChapterMetadata')}</strong>
             </div>
-            <InputWrapperSpace>
+            <ToggleInputWrapper>
               <label htmlFor="settings.toc.author">{s('book.authors')}</label>
               <Field component={ToggleComponent} name="settings.toc.author" />
-            </InputWrapperSpace>
-            <InputWrapperSpace>
+            </ToggleInputWrapper>
+            <ToggleInputWrapper>
               <label htmlFor="settings.toc.date_created">
                 {s('book.orderChapters.dateCreated')}
               </label>
@@ -373,8 +381,8 @@ const Basic = ({
                 component={ToggleComponent}
                 name="settings.toc.date_created"
               />
-            </InputWrapperSpace>
-            <InputWrapperSpace>
+            </ToggleInputWrapper>
+            <ToggleInputWrapper>
               <label htmlFor="settings.toc.date_updated">
                 {s('book.orderChapters.dateUpdated')}
               </label>
@@ -382,17 +390,17 @@ const Basic = ({
                 component={ToggleComponent}
                 name="settings.toc.date_updated"
               />
-            </InputWrapperSpace>
+            </ToggleInputWrapper>
           </Column>
           <Column grow={0}>
             <br />
-            <InputWrapper>
+            <ToggleInputWrapper>
               <label htmlFor="settings.toc.subtitle">
                 {s('book.subtitle')}
               </label>
               <Field component={ToggleComponent} name="settings.toc.subtitle" />
-            </InputWrapper>
-            <InputWrapper>
+            </ToggleInputWrapper>
+            <ToggleInputWrapper>
               <label htmlFor="settings.toc.alt_title">
                 {s('book.altTitle')}
               </label>
@@ -400,7 +408,7 @@ const Basic = ({
                 component={ToggleComponent}
                 name="settings.toc.alt_title"
               />
-            </InputWrapper>
+            </ToggleInputWrapper>
           </Column>
         </ColumnWraper>
       </Form>

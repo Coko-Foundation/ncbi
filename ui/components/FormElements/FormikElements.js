@@ -10,8 +10,7 @@ import Select from 'react-select'
 import { fadeIn, th } from '@pubsweet/ui-toolkit'
 import { get } from 'lodash'
 
-import Toggle from '../Toggle'
-import { Checkbox } from '../common'
+import { Checkbox, Toggle } from '../common'
 
 const Error = styled.div.attrs(props => ({ role: 'alert' }))`
   animation: ${fadeIn} 0.2s;
@@ -198,11 +197,18 @@ export const ToggleComponent = ({
   form: { setFieldValue },
   onClick,
   label,
-  ...props
+  labelChecked,
+  locked,
+  disabled,
+  'data-test-id': dataTestId,
 }) => (
   <Toggle
-    field={field}
+    checked={field.value}
+    data-test-id={dataTestId}
+    disabled={disabled}
     label={label}
+    labelChecked={labelChecked}
+    locked={locked}
     name={field.name}
     onClick={value => {
       setFieldValue(field.name, !field.value)
@@ -211,8 +217,6 @@ export const ToggleComponent = ({
         onClick(!field.value)
       }
     }}
-    value={field.value}
-    {...props}
   />
 )
 

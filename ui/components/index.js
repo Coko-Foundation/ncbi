@@ -8,7 +8,6 @@ export { default as UserMenuItem } from './UserMenuItem'
 
 export { default as Section } from './Section'
 export { default as SectionItem } from './SectionItem'
-export { default as Toggle } from './Toggle'
 export { default as Pagination } from './Datatable/Pagination'
 export { default as Datatable } from './Datatable/Table'
 
@@ -41,6 +40,7 @@ export {
   NavBar,
   Tabs,
   Tab,
+  Toggle,
 } from './common'
 
 export { default as SecondaryMenu } from './SecondaryMenu'
