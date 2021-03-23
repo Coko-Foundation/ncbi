@@ -22,6 +22,7 @@ import {
   LockIcon,
   UnLockIcon,
   ConvertingIcon,
+  CircleIcon,
 } from './Icons'
 import ConstantsContext from '../../app/constantsContext'
 
@@ -206,8 +207,8 @@ const Status = ({ status, ...props }) => {
       text = s(Converting[1])
       break
     default:
-      icon = ''
-      text = ''
+      icon = <CircleIcon background="green" fill />
+      text = status
   }
 
   return (

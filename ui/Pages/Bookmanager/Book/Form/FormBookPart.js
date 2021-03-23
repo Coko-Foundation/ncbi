@@ -133,7 +133,6 @@ const FormBookPart = withFormik({
       ? (errors.name = 'Title is required')
       : null
 
-    console.log(values, errors)
     return errors
   },
 })(Basic)

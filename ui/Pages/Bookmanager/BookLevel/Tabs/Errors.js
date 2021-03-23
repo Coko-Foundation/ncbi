@@ -1,0 +1,218 @@
+/* eslint-disable no-restricted-globals */
+/* eslint-disable jsx-a11y/label-has-for */
+/* eslint-disable react/prop-types */
+import React, { useState } from 'react'
+import { Button } from '@pubsweet/ui'
+import { useQuery } from '@apollo/client'
+import _ from 'lodash'
+import 'react-datepicker/dist/react-datepicker.css'
+import { th } from '@pubsweet/ui-toolkit'
+import moment from 'moment'
+import styled from 'styled-components'
+import query from '../../graphql'
+import { ActionBar as uiActionBar, Status } from '../../../../components'
+
+import { TableLocalData } from '../../../../components/Datatable'
+import ErrorsHelp from './ErrorsHelp'
+
+const Wrapper = styled.div`
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+
+  > div:first-child {
+    flex-grow: 1;
+  }
+`
+
+const ActionBar = styled(uiActionBar)`
+  bottom: 0;
+  position: fixed;
+  width: 100%;
+`
+
+const ErrorsWrapper = styled.div`
+  display: flex;
+  flex-direction: column;
+  padding: ${th('gridUnit')};
+  width: 100%;
+`
+
+const TextWrapper = styled.div`
+  background: #eee;
+  margin-bottom: ${th('gridUnit')};
+  padding: ${th('gridUnit')};
+`
+
+const ShowMore = styled.div`
+  border-bottom: 1px solid ${th('colorPrimary')};
+  display: flex;
+  line-height: 0.1em;
+  margin: 10px 0 20px;
+  position: relative;
+  width: 100%;
+
+  button {
+    bottom: -17px;
+    padding: 0 10px;
+    position: absolute;
+  }
+`
+
+const ErrorHeader = styled.div`
+  font-size: 12pt;
+  font-weight: 600;
+  margin-top: ${th('gridUnit')};
+`
+
+const Severities = styled.ul`
+  font-size: 12pt;
+  list-style: disc;
+  margin: 0;
+`
+
+const Errors = ({ values }) => {
+  location.hash = 'errors'
+  const [showHistory, setShowHistory] = useState(false)
+
+  const { data } = useQuery(query.GET_BOOK_COMPONENT_ERRORS, {
+    variables: {
+      bookVersionId: values?.file?.id,
+      showHistory,
+    },
+  })
+
+  const getTablesWithErrors = () => {
+    const file = values?.file
+
+    const groupedErrors = _.groupBy(data?.getErrors, item => {
+      return file?.find(version => version.id === item.bookVersionId)
+        .versionName
+    })
+
+    const tables = []
+
+    Object.entries(groupedErrors)
+      .reverse()
+      .forEach(version => {
+        const [versionName, errors] = version
+
+        const versionDate = file?.find(
+          item => item.id === errors[0].bookVersionId,
+        ).updated
+
+        tables.push(
+          <>
+            <strong>
+              {`Errors in  ${
+                file?.sourceFile?.name
+              }(V${versionName}) on ${moment(versionDate).format(
+                'YYYY-MM-DD hh:mm:ss',
+              )}`}
+            </strong>
+            <TableLocalData
+              columns={columns}
+              dataTable={errors || []}
+              headerHeight="50"
+              key={`book-component-errors-${versionName}`}
+              noDataMessage="No errors available"
+            />
+          </>,
+        )
+      })
+
+    return tables
+  }
+
+  const columns = [
+    {
+      dataKey: 'noticeTypeName',
+      disableSort: false,
+      label: 'Name ',
+      width: 550,
+    },
+    {
+      cellRenderer: () => () => <>-</>,
+      disableSort: true,
+      label: 'Category',
+      width: 550,
+    },
+    {
+      cellRenderer: () => ({ cellData }) => (
+        <Status status={cellData?.toLowerCase()} />
+      ),
+      dataKey: 'severity',
+      disableSort: true,
+      label: 'Severity ',
+      width: 550,
+    },
+
+    {
+      dataKey: 'assignee',
+      cellRenderer: () => ({ cellData }) =>
+        cellData.charAt(0).toUpperCase() + cellData?.slice(1),
+      disableSort: true,
+      label: 'Assignee',
+      width: 450,
+    },
+    {
+      cellRenderer: () => ({ cellData }) => <span>{cellData}</span>,
+      dynamicHeight: true,
+      dataKey: 'message',
+      disableSort: true,
+      label: 'Message ',
+    },
+  ]
+
+  return (
+    <Wrapper>
+      <ErrorsWrapper>
+        <TextWrapper>
+          Bookshelf errors are automatically reported to NCBI to resolve. View
+          the{' '}
+          <a href=" https://preview.ncbi.nlm.nih.gov/books/NBK310885">
+            NCBI Bookshelf Author Guide
+          </a>{' '}
+          for guidance on resolving submitter errors or select ‘Show help’
+          below.
+          <ErrorHeader>Error Severity</ErrorHeader>
+          <Severities>
+            <li>Error: must be fixed to successfully process submissions.</li>
+            <li>Warning: should be reviewed for potential tagging issues.</li>
+            <li>Query: should be addressed to ensure quality assurance.</li>
+          </Severities>
+        </TextWrapper>
+        {getTablesWithErrors()}
+
+        <ShowMore>
+          <Button
+            background="#ffffff"
+            color={th('colorPrimary')}
+            onClick={() => {
+              setShowHistory(!showHistory)
+            }}
+            outline
+            primary
+            size="small"
+          >
+            {`${showHistory ? 'hide history' : ' show history'}`}
+          </Button>
+        </ShowMore>
+      </ErrorsWrapper>
+
+      <ActionBar
+        rightComponent={
+          <ErrorsHelp
+            book={values}
+            bookComponent={values}
+            data-test-id="book-component-feedback"
+            key="error-help"
+            primary
+          />
+        }
+      />
+    </Wrapper>
+  )
+}
+
+export default Errors

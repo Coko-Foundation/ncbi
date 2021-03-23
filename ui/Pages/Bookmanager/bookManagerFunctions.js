@@ -23,14 +23,17 @@ export const arrayMove = (array, oldIndex, newIndex) => {
 
 const getSubList = (list, allList) => {
   const returnarray = []
+
   _.forEach(list, node => {
     returnarray.push({ ...allList.find(x => x.id === node), children: [] })
   })
+
   return returnarray
 }
 
 export const getTreeList = (list, allList) => {
   const newTree = []
+
   // build the list
   _.forEach(list, node => {
     newTree.push({ ...allList.find(x => x.id === node), children: [] })
@@ -40,6 +43,7 @@ export const getTreeList = (list, allList) => {
   _.forEach(newTree, node => {
     if (node.bookComponents) {
       node.children = cloneDeep(getSubList(node.bookComponents, allList)) || []
+
       _.forEach(node.children, nodeL1 => {
         if (nodeL1.bookComponents) {
           nodeL1.children = cloneDeep(
@@ -57,6 +61,7 @@ export const getTreeList = (list, allList) => {
       })
     }
   })
+
   return newTree
 }
 
@@ -110,14 +115,17 @@ export const pushCardFn = (
     data: previousDivision,
     id: `Division:${previousDivision.id}`,
   })
+
   client.writeQuery({
     data: bookComponent.row,
     id: `BookComponent:${bookComponent.row.id}`,
   })
+
   client.writeQuery({
     data: foundDivision,
     id: `Division:${sectionId}`,
   })
+
   dataUpdate.getBook.divisions = cloneDeep(dataUpdate.getBook.divisions).map(
     div => {
       if (div.id === previousDivision.id) {
@@ -133,9 +141,11 @@ export const pushCardFn = (
   )
 
   const bcOrdered = []
+
   _.forEach(dataUpdate.getBook.divisions, item => {
     bcOrdered.push(...item.bookComponents)
   })
+
   const result = data.getBook.bookComponents
 
   dataUpdate.getBook.bookComponents = _.set(result)
@@ -265,6 +275,7 @@ export const dragComponentFn = async ({
           return itm
         }),
       )
+
       returnObj.row.parentid = targetRow.id
       returnObj.index = targetRow.bookComponents?.length
       break
@@ -311,11 +322,13 @@ export const dragComponentFn = async ({
             return p
           }),
         )
+
         resolve('Success!')
       })
 
       await myFirstPromise.then(() => {
         const prevParentId = sourceRow.parentid
+
         // remove item from parent book camponents
         dataUpdate.getBook.bookComponents = cloneDeep(
           dataUpdate.getBook.bookComponents.map(itm => {
@@ -342,6 +355,7 @@ export const dragComponentFn = async ({
             return itm
           }),
         )
+
         dataUpdate.getBook.bookComponents = cloneDeep(
           dataUpdate.getBook.bookComponents.map(itm => {
             if (itm.id === sourceRow.id) {
@@ -375,8 +389,10 @@ export const bcListFlat = data => {
   const bcFullList = cloneDeep([...data?.getBook.bookComponents])
   const bcFullList1 = cloneDeep([...data?.getBook.bookComponents])
   const returnArr = []
+
   _.forEach(bcFullList, item => {
     const returnItem = { ...item, parentid: null }
+
     _.forEach(bcFullList1, i => {
       if (item.id === i.id) return null
 
@@ -390,8 +406,10 @@ export const bcListFlat = data => {
 
       return true
     })
+
     returnArr.push(returnItem)
   })
+
   return returnArr
 }
 

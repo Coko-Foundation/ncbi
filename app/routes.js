@@ -12,7 +12,6 @@ import {
   SignUpNcbi,
   Login,
   LoginNcbi,
-  // OrganizationPage,
   UserPage,
   SysAdminPage,
   BookManagerPage,
@@ -30,7 +29,6 @@ const routes = (
 
         <Route component={SignUpNcbi} exact path="/signUpNcbi" />
         <Route component={LoginNcbi} path="/loginNcbi" />
-
         <PrivateRoute
           component={() => <Redirect to="/organizations" />}
           exact

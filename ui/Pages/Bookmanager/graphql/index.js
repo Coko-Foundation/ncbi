@@ -105,6 +105,7 @@ const bookComponent = `
   id
   bookId
   bookComponentVersionId
+  componentType
   fileVersions {
     ${bookComponentVersion}
   }

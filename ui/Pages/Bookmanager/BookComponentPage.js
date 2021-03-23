@@ -1,3 +1,4 @@
+/* eslint-disable no-nested-ternary */
 /* eslint-disable react/jsx-key */
 /* eslint-disable react/destructuring-assignment */
 /* eslint-disable no-restricted-globals */
@@ -14,6 +15,7 @@ import query from './graphql'
 import useMenu from '../../common/useMenu'
 import { BookMetadata, BookSettings, BookTeams } from './Book/Modals'
 import { BookComponentTabs } from './BookComponent'
+import BookComponentPart from './BookComponent/BookPartComponent'
 
 const Wrapper = styled.div`
   display: flex;
@@ -104,6 +106,14 @@ const StatusView = ({ bookComponent, book }) => {
   )
 
   if (
+    nextVersion &&
+    multiplePublishedVersions &&
+    nextVersion.status === 'published'
+  ) {
+    return null
+  }
+
+  if (
     !multiplePublishedVersions &&
     nextVersion &&
     nextVersion.status === 'published'
@@ -173,6 +183,10 @@ const BookComponentPage = props => {
   const setPageMenu = useMenu()
   const bookurl = `/organizations/${organizationid}/bookmanager/${bookId}`
 
+  const backPressed = () => {
+    history.push(bookurl)
+  }
+
   useEffect(() => {
     if (data && data.getBook) {
       setPageMenu({
@@ -231,46 +245,37 @@ const BookComponentPage = props => {
 
   if (bookObject.bookComponents) {
     const divisionId = bookObject?.bookComponents?.find(
-      x =>
-        x.bookComponentVersionId === bookComponentId ||
-        x.publishedVersions?.findIndex(
-          y => y.bookComponentVersionId === bookComponentId,
-        ) > -1,
+      x => x.bookComponentVersionId === bookComponentId,
     )?.divisionId
 
     const divisionBookComponents =
       bookObject.divisions.find(x => x.id === divisionId)?.bookComponents || []
 
-    const parts = bookObject.parts.map(x => x.id)
-
-    const currentOrderedList = divisionBookComponents.filter(
-      el => !parts.includes(el),
-    )
-
     const curBvId = bookObject.bookComponents.find(
-      x =>
-        x.bookComponentVersionId === bookComponentId ||
-        x.publishedVersions?.findIndex(
-          y => y.bookComponentVersionId === bookComponentId,
-        ) > -1,
+      x => x.bookComponentVersionId === bookComponentId,
     )?.id
 
-    const currentIndex = currentOrderedList?.findIndex(x => x === curBvId)
+    const currentIndex = divisionBookComponents?.findIndex(x => x === curBvId)
     const previousIndex = currentIndex - 1
     const nextIndex = currentIndex + 1
 
     if (previousIndex >= 0) {
-      const previousId = currentOrderedList[previousIndex]
+      const previousId = divisionBookComponents[previousIndex]
 
-      prevComp = bookObject.bookComponents.find(x => x.id === previousId)
-        ?.bookComponentVersionId
+      const component = bookObject.bookComponents.find(x => x.id === previousId)
+
+      if (component) {
+        prevComp = component.bookComponentVersionId
+      }
     }
 
-    if (nextIndex < currentOrderedList.length) {
-      const nextId = currentOrderedList[nextIndex]
+    if (nextIndex < divisionBookComponents.length) {
+      const nextId = divisionBookComponents[nextIndex]
+      const component = bookObject.bookComponents.find(x => x.id === nextId)
 
-      nextComp = bookObject.bookComponents.find(x => x.id === nextId)
-        ?.bookComponentVersionId
+      if (component) {
+        nextComp = component.bookComponentVersionId
+      }
     }
   }
 
@@ -341,25 +346,32 @@ const BookComponentPage = props => {
         {bookComponent && bookObject ? (
           <>
             {!loadingBook ? (
-              <BookComponentTabs
-                book={data?.getBook}
-                bookComponent={bookComponent?.getBookComponent}
-                organizationid={organizationid}
-                tabsRightComponent={
-                  <RightComponent>
-                    <LastPublishedDate
-                      bookComponent={
-                        bookComponent && bookComponent.getBookComponent
-                      }
-                    />
-                    <StatusView
-                      book={bookObject}
-                      bookComponent={
-                        bookComponent && bookComponent.getBookComponent
-                      }
-                    />
-                    <Separator />
-                    {bookObject?.settings.multiplePublishedVersions && (
+              bookComponent?.getBookComponent.componentType === 'part' &&
+              bookObject?.workflow === 'word' ? (
+                <BookComponentPart
+                  addBodyToParts={bookObject?.settings?.add_body_to_parts}
+                  backPressed={backPressed}
+                  bookComponent={bookComponent?.getBookComponent}
+                />
+              ) : (
+                <BookComponentTabs
+                  book={data?.getBook}
+                  bookComponent={bookComponent?.getBookComponent}
+                  organizationid={organizationid}
+                  tabsRightComponent={
+                    <RightComponent>
+                      <LastPublishedDate
+                        bookComponent={
+                          bookComponent && bookComponent.getBookComponent
+                        }
+                      />
+                      <StatusView
+                        book={bookObject}
+                        bookComponent={
+                          bookComponent && bookComponent.getBookComponent
+                        }
+                      />
+                      <Separator />
                       <Button
                         disabled={
                           activeBookComponentVersion !==
@@ -372,23 +384,22 @@ const BookComponentPage = props => {
                         outlined
                         status="primary"
                       >
-                        New Published Version
+                        New Version
                       </Button>
-                    )}
-                    <Pagination
-                      currentPage={activeBookComponentVersion}
-                      navigationIcons
-                      onPageChanged={onPageClick}
-                      pageLimit={1}
-                      renderPage={page => `V${page}`}
-                      showFirstPage
-                      totalRecords={bookComponentVersions}
-                      versionStyle
-                    />
-                  </RightComponent>
-                }
-                values={bookComponent?.getBookComponent}
-              />
+                      <Pagination
+                        currentPage={activeBookComponentVersion}
+                        navigationIcons
+                        onPageChanged={onPageClick}
+                        pageLimit={1}
+                        renderPage={page => `V${page}`}
+                        showFirstPage
+                        totalRecords={bookComponentVersions}
+                        versionStyle
+                      />
+                    </RightComponent>
+                  }
+                />
+              )
             ) : (
               'loading...'
             )}

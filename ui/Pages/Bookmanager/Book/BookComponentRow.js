@@ -62,7 +62,7 @@ class BookComponentRow extends Component {
         index={index}
         key={`l0${row.id}`}
         listId={this.props.listId}
-        onRowClick={allowClick(row) ? nullfunction : onRowClick}
+        onRowClick={onRowClick}
         props={this.props}
         row={row}
         selectedRows={this.props.selectedRows}
@@ -93,7 +93,7 @@ class BookComponentRow extends Component {
                 // index={`${index}.${keyL1}`}
                 listId={this.props.listId}
                 marginChildren="30px"
-                onRowClick={allowClick(rowL1) ? nullfunction : onRowClick}
+                onRowClick={onRowClick}
                 props={this.props}
                 row={rowL1}
                 selectedRows={this.props.selectedRows}
@@ -124,9 +124,7 @@ class BookComponentRow extends Component {
                         key={`l2${rowL2.id}`}
                         listId={this.props.listId}
                         marginChildren="60px"
-                        onRowClick={
-                          allowClick(rowL2) ? nullfunction : onRowClick
-                        }
+                        onRowClick={onRowClick}
                         props={this.props}
                         row={rowL2}
                         selectedRows={this.props.selectedRows}

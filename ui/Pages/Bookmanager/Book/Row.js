@@ -259,22 +259,7 @@ const RowElement = React.forwardRef(
               onClick={() => onRowClick(row)}
               type={row.componentType}
             >
-              {row.componentType === 'part' ? (
-                <span
-                  // eslint-disable-next-line react/no-danger
-                  dangerouslySetInnerHTML={{ __html: row.title || '' }}
-                  data-test-id="addBookPart"
-                  data-test-modify={row.title}
-                  onClick={e => {
-                    e.stopPropagation()
-                    setPartModalValues(row)
-                    setPartIsOpen(true)
-                  }}
-                />
-              ) : (
-                // eslint-disable-next-line react/no-danger
-                <div dangerouslySetInnerHTML={{ __html: row.title || '' }} />
-              )}
+              <div dangerouslySetInnerHTML={{ __html: row.title || '' }} />
             </ColumnTitle>
           </Row>
           {row.componentType !== 'part' && (
