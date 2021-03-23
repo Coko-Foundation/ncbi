@@ -17,4 +17,15 @@ module.exports = {
       port: 'POSTGRES_PORT',
     },
   },
+  mailer: {
+    from: 'MAILER_FROM',
+  },
+  smtp: {
+    host: 'SMTP_HOST',
+    port: 'SMTP_PORT',
+    auth: {
+      user: 'SMTP_USERNAME',
+      pass: 'SMTP_PASSWORD',
+    },
+  },
 }

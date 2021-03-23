@@ -1,4 +1,4 @@
-import gql from 'graphql-tag'
+import { gql } from '@apollo/client'
 
 const REGISTER_REQUEST_NCBI_USER = gql`
   mutation($input: NcbiUserCreateInput) {

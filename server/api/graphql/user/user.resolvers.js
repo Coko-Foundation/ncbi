@@ -7,6 +7,7 @@ const { parseString } = require('xml2js')
 const forEach = require('lodash/forEach')
 
 const useTransaction = require('../../../models/helpers/useTransaction')
+const notify = require('../../../services/notify')
 
 const { TeamMemberFactory } = require('../../../services')
 
@@ -321,7 +322,14 @@ const verifyUsers = async (_, { id: users, organisationId }, ctx) => {
     .patch({ status: 'enabled' })
     .whereIn(['user_id', 'team_id', 'status'], userTeamId)
 
-  return await ctx.connectors.User.model.query().whereIn('id', users)
+  const result = await ctx.connectors.User.model.query().whereIn('id', users)
+
+  notify('verifyUsers', {
+    organisationId,
+    users: result,
+  })
+
+  return result
 }
 
 const rejectUsers = async (_, { id: users, organisationId }, ctx) => {
@@ -338,7 +346,14 @@ const rejectUsers = async (_, { id: users, organisationId }, ctx) => {
     .patch({ status: 'rejected' })
     .whereIn(['user_id', 'team_id', 'status'], userTeamId)
 
-  return await ctx.connectors.User.model.query().whereIn('id', users)
+  const result = await ctx.connectors.User.model.query().whereIn('id', users)
+
+  notify('rejectUsers', {
+    organisationId,
+    users: result,
+  })
+
+  return result
 }
 
 const changeStatusUser = async (

@@ -1,13 +1,10 @@
-const mailgun = require('nodemailer-mailgun-transport')
-const { apiKey, domain } = require('config').mailgun
+const config = require('config')
 
-const credentials = {
-  auth: {
-    api_key: apiKey,
-    domain,
-  },
-}
+const env = process.env.NODE_ENV
 
 module.exports = {
-  transport: mailgun(credentials),
+  transport: {
+    ...config.smtp,
+    secure: env === 'production',
+  },
 }
