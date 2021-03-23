@@ -6,8 +6,10 @@
 /* eslint-disable react/prop-types */
 /* eslint-disable jsx-a11y/label-has-for */
 import React, { useImperativeHandle } from 'react'
+import styled from 'styled-components'
 import { withFormik, Form, Field, getIn } from 'formik'
 import { cloneDeep, keyBy, omit } from 'lodash'
+import { grid } from '@pubsweet/ui-toolkit'
 
 import {
   Toggle,
@@ -15,6 +17,15 @@ import {
   ColumnWraper,
   TextFieldComponent,
 } from '../../../components'
+
+const RolesWrapper = styled.div`
+  display: flex;
+  flex-direction: column;
+
+  > div {
+    margin-top: ${grid(2)};
+  }
+`
 
 const ToggleTeam = ({
   field,
@@ -146,19 +157,21 @@ const Basic = ({
             />
 
             <label htmlFor="team">Organization Roles</label>
-            {values.teamMembers.map((item, index) => (
-              <>
-                {filter(item) ? (
-                  <Field
-                    component={ToggleTeam}
-                    disabled={readonly || status === 'disabled'}
-                    name={`teamMembers.${index}`}
-                    team={item}
-                    value={!!item.user}
-                  />
-                ) : null}
-              </>
-            ))}
+            <RolesWrapper>
+              {values.teamMembers.map((item, index) => (
+                <>
+                  {filter(item) ? (
+                    <Field
+                      component={ToggleTeam}
+                      disabled={readonly || status === 'disabled'}
+                      name={`teamMembers.${index}`}
+                      team={item}
+                      value={!!item.user}
+                    />
+                  ) : null}
+                </>
+              ))}
+            </RolesWrapper>
           </Column>
           <Column>
             <Field
@@ -176,13 +189,14 @@ const Basic = ({
             {!readonly && (
               <>
                 <label htmlFor="status">Organization Membership</label>
-
-                <Field
-                  component={ToggleStatus}
-                  disabled={readonly}
-                  name="teamMembers"
-                  value={values.teamMembers[memberIndex].status === 'enabled'}
-                />
+                <RolesWrapper>
+                  <Field
+                    component={ToggleStatus}
+                    disabled={readonly}
+                    name="teamMembers"
+                    value={values.teamMembers[memberIndex].status === 'enabled'}
+                  />
+                </RolesWrapper>
               </>
             )}
           </Column>

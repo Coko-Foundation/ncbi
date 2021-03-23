@@ -140,7 +140,6 @@ const Basic = ({
               <Column>
                 <SubTitle>Word</SubTitle>
                 <br />
-                <br />
                 <Field
                   name="settings.bookCompProcessing.word"
                   label={s('form.label.bookCompProcessing')}
@@ -150,12 +149,14 @@ const Basic = ({
               </Column>
               <Column>
                 <SubTitle>PDF</SubTitle>
+                <br />
                 <Field
                   name="settings.bookProcessing.pdf"
                   label={s('form.label.bookProcessing')}
                   component={ToggleComponent}
                   readonly={editMode}
                 />
+                <br />
                 <Field
                   name="settings.bookCompProcessing.pdf"
                   label={s('form.label.bookCompProcessing')}
@@ -165,13 +166,14 @@ const Basic = ({
               </Column>
               <Column>
                 <SubTitle>XML</SubTitle>
-
+                <br />
                 <Field
                   name="settings.bookProcessing.xml"
                   label={s('form.label.bookProcessing')}
                   component={ToggleComponent}
                   readonly={editMode}
                 />
+                <br />
                 <Field
                   name="settings.bookCompProcessing.xml"
                   label={s('form.label.bookCompProcessing')}

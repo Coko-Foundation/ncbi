@@ -126,11 +126,12 @@ const edits = {
   colorApprove: '#578000',
   colorPrimary: '#205493',
   colorSecondary: '#5792D8',
-  colorDisabled: '#BDBDBD',
   colorBorder: '#aeb0b5',
   colorErrorLight: '#B40422',
   colorSuccess: '#2E8540',
-  colorTextPlaceholder: '#e7e7e7',
+  colorDisabled: '#BDBDBD',
+  borderColor: '#aeb0b5',
+  colorTextPlaceholder: '#E7E7E7',
 
   // colors for statuses
   colorRevise: '#FDB81E',
