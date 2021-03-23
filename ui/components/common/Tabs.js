@@ -20,7 +20,7 @@ const TabsContainer = styled.div`
 `
 
 const TabItemsWrapper = styled.div`
-  flex-basis: 100%;
+  flex-grow: 1;
   padding-top: ${grid(1)};
 `
 
