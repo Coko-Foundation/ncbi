@@ -27,16 +27,19 @@ const BookManagerPage = ({
 
   if (loading) return null
 
-  if (data?.getBook.workflow === WORD)
-    // 1. word, 2. pdf chapter procesed , 3.xml chapter procesed
+  const { workflow } = data?.getBook
+  const { chapterIndependently } = data?.getBook.settings
+
+  // 1. word, 2. pdf chapter procesed , 3.xml chapter procesed
+  if (workflow === WORD || chapterIndependently)
     return (
       <BookChapterProccessed
         history={history}
         match={{ params: { bookId, organizationid } }}
       />
     )
-  if (data?.getBook.workflow === PDF || data?.getBook.workflow === XML)
-    // pdf,  xml (book procesed)
+  // 4. pdf(book procesed),  5.xml (book procesed)
+  if ((!chapterIndependently && workflow === PDF) || workflow === XML)
     return (
       <BookProccessed
         history={history}

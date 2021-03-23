@@ -4,7 +4,8 @@ import React, { Component } from 'react'
 import _ from 'lodash'
 import Row from './Row'
 
-const canDragComp = (comp, canDrag, divisionName) => {
+const canDragComp = (comp, canDrag, divisionName, workflow) => {
+  if (workflow === 'xml') return canDrag
   if (comp.status === 'converting') return false
   if (divisionName !== 'body' || comp.componentType === 'part') return true
   return canDrag
@@ -52,7 +53,12 @@ class BookComponentRow extends Component {
     return (
       <Row
         book={book}
-        canDrag={canDragComp(row, this.props.canDrag, this.props.divisionName)}
+        canDrag={canDragComp(
+          row,
+          this.props.canDrag,
+          this.props.divisionName,
+          book.workflow,
+        )}
         changeSection={this.props.changeSection}
         check={this.check}
         collapsed={

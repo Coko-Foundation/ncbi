@@ -48,6 +48,7 @@ const GET_DASHBOARD = gql`
           settings {
             group_chapters_in_parts
             add_body_to_parts
+            chapterIndependently
           }
           organisation {
             name
