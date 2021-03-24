@@ -1,0 +1,113 @@
+/* eslint-disable consistent-return */
+/* eslint-disable no-return-await */
+/* eslint-disable no-console */
+/* eslint-disable no-await-in-loop */
+/* eslint-disable no-restricted-syntax */
+const {
+  Errors,
+  NcbiNotificationMessage,
+  BookComponentVersion,
+  BookComponent,
+} = require('@pubsweet/models')
+
+const {
+  logger: { getRawLogger },
+} = require('@coko/server')
+
+const { pubsubManager } = require('pubsweet-server')
+
+const pick = require('lodash/pick')
+const HandleNcbiMessage = require('./handleNcbiMessage')
+
+const { getPubsub } = pubsubManager
+
+const CONVERSION_COMPLETED = 'CONVERSION_COMPLETED'
+
+const logger = getRawLogger()
+
+class BookComponentPreview extends HandleNcbiMessage {
+  async handleMessage() {
+    const pubsub = await getPubsub()
+
+    console.log(this.notifications, ' i am having notifications')
+
+    for (const val of this.notifications) {
+      logger.kafka(
+        `Parsed Message data: ${JSON.stringify(val)} job id: ${val.data.id}`,
+      )
+
+      const { bookComponentId } = await NcbiNotificationMessage.query()
+        .findOne({
+          jobId: val.data.id,
+        })
+        .debug()
+
+      const bookComponent = await BookComponent.query().findOne({
+        id: bookComponentId,
+      })
+
+      const bookComponentLatestVersion = await BookComponentVersion.query()
+        .findOne({
+          bookComponentId: bookComponent.bookComponentVersionId,
+        })
+        .orderBy('created', 'desc')
+
+      let updatedBookComponent = null
+
+      bookComponent.metadata.url = val.data.url
+      bookComponentLatestVersion.metadata.url = val.data.url
+
+      let { status } = bookComponent
+
+      if (bookComponent.status !== 'in-review') {
+        status = val.hasErrors() ? 'error' : 'preview'
+      }
+
+      updatedBookComponent = await BookComponent.query()
+        .patch({
+          status,
+          metadata: bookComponent.metadata,
+        })
+        .findOne({ id: bookComponentId })
+        .returning('*')
+
+      await BookComponentVersion.query()
+        .patch({
+          status: val.hasErrors() ? 'error' : 'preview',
+          metadata: bookComponentLatestVersion.metadata,
+        })
+        .findOne({ id: bookComponentLatestVersion.id })
+
+      if (val.hasErrors()) {
+        logger.kafka(`Notification data has errors job id: ${val.data.id}`)
+
+        this.logErrors(val.data.notices, bookComponentLatestVersion)
+      }
+
+      if (updatedBookComponent) {
+        pubsub.publish(
+          `${CONVERSION_COMPLETED}.${updatedBookComponent.bookId}`,
+          updatedBookComponent,
+        )
+      }
+    }
+  }
+
+  // eslint-disable-next-line class-methods-use-this
+  async logErrors(notices = [], bookComponentLatestVersion) {
+    if (bookComponentLatestVersion) {
+      await Errors.query().insert(
+        notices.map(notice =>
+          Object.assign(pick(notice, ['assignee', 'severity', 'message']), {
+            noticeTypeName: notice.notice_type_name,
+            errorType: notice.error_type,
+            bookComponentId: bookComponentLatestVersion.bookComponentVersionId,
+            bookComponentVersionId: bookComponentLatestVersion.id,
+          }),
+        ),
+      )
+    }
+  }
+}
+
+module.exports = BookComponentPreview

@@ -58,15 +58,20 @@ const AccessModal = ({
                     },
                   ],
                 },
-              }).then(() => {
-                Notification({
-                  type: 'success',
-                  title: 'Request Submited',
-                  message:
-                    "You'll be notified when the organization accepts your request ",
-                  duration: 6000,
-                })
               })
+                .then(() => {
+                  Notification({
+                    type: 'success',
+                    title: 'Request Submited',
+                    message:
+                      "You'll be notified when the organization accepts your request ",
+                    duration: 6000,
+                  })
+                })
+                .catch(e => {
+                  console.log(e)
+                  // you can do something with the error here
+                })
 
               setIsOpen(false)
             }

@@ -10,10 +10,9 @@ const {
   logger: { getRawLogger },
 } = require('@coko/server')
 
-const ChapterPackage = require('../ncbiConnectionManager/chapterPackage')
-
 const BookMeta = require('../xmlBaseModel/builder/bookMeta')
 const XmlFactory = require('../xmlBaseModel/xmlFactory')
+const PackageCollection = require('../ncbiConnectionManager/packageCollection')
 
 const logger = getRawLogger()
 
@@ -79,10 +78,14 @@ class PreviewCreate {
 
     logger.kafka(`Sent FileVersion ${fileVersion.id} to get the Preview`)
 
-    const iteration = await ChapterPackage.sendforConversion([packageFiles], {
-      domain: book.metadata.book_id,
-      versionName: this.bookComponent.versionName,
-    })
+    const iteration = await PackageCollection.sendForConversion(
+      'preview',
+      [packageFiles],
+      {
+        domain: book.domainId,
+        versionName: this.bookComponent.versionName,
+      },
+    )
 
     let msg = await iteration.next()
 

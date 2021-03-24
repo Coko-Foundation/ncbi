@@ -16,10 +16,19 @@ import moment from 'moment'
 const Root = styled.div`
   align-content: center;
   display: flex;
+  line-height: 16px;
+`
+
+const ElementWraper = styled.div`
+  display: flex;
+  flex-direction: column;
+  line-height: 16px;
 `
 
 const Label = styled.label`
   font-weight: ${props => (props.strong ? '600' : '400')};
+  line-height: 16px;
+  margin-bottom: 4px;
 `
 
 const SeparatourUi = styled.div`
@@ -29,7 +38,8 @@ const SeparatourUi = styled.div`
 
 const TextFieldUI = styled(TextField)`
   border-width: 0px;
-  height: calc(${th('gridUnit')} * 4);
+  height: 34px;
+  line-height: 16px;
   margin-bottom: calc(${th('gridUnit')} * 2);
   max-width: 64px;
   width: ${props => (props.width ? props.width : '100%')};
@@ -311,7 +321,7 @@ const DateFields = ({
 
   // #endregion
   return (
-    <>
+    <ElementWraper>
       {label && <Label>{label}</Label>}
       <Root>
         {showDay ? (
@@ -348,14 +358,34 @@ const DateFields = ({
             value={year2}
           />
         ) : null}
-        <Icon color="#8a8383" onClick={() => setTodayDate()} title="Today Date">
+        <Icon
+          color="#8a8383"
+          onClick={() => setTodayDate()}
+          onKeyDown={event => {
+            if (event.key === 'Enter') {
+              setTodayDate()
+            }
+          }}
+          tabIndex={0}
+          title="Today Date"
+        >
           crosshair
         </Icon>
-        <Icon color="red" onClick={() => clearDate()} title="Clear Date">
+        <Icon
+          color="red"
+          onClick={() => clearDate()}
+          onKeyDown={event => {
+            if (event.key === 'Enter') {
+              clearDate()
+            }
+          }}
+          tabIndex={0}
+          title="Clear Date"
+        >
           x
         </Icon>
       </Root>
-    </>
+    </ElementWraper>
   )
 }
 

@@ -1,3 +1,4 @@
+/* eslint-disable cypress/no-unnecessary-waiting */
 const {
   admin,
   book,
@@ -10,6 +11,7 @@ describe('Book Manager', () => {
     cy.exec('node ./scripts/truncateDB.js')
     cy.exec('node ./scripts/seeds/index.js')
   })
+
   it('Create organisation and new book for testing book manager', () => {
     cy.login(admin)
     cy.visit('/admin/organization')
@@ -23,11 +25,13 @@ describe('Book Manager', () => {
     cy.contains(organisation.name)
     cy.visit('/')
     cy.contains('New')
+
     cy.get('button')
       .get('[data-test-id="create-from-dashboard"]')
       .click()
       .get('[data-test-id="newBook"]')
       .click()
+
     cy.contains('New Book')
 
     cy.get('input[name="title"]').type(book.title)
@@ -45,9 +49,11 @@ describe('Book Manager', () => {
     )
 
     cy.get('[data-test-id="save-new-book"]').click({ force: true })
+
     cy.get('.react-confirm-alert-button-group button:first').click({
       force: true,
     })
+
     cy.contains(book.title)
     cy.get('[aria-colindex="4"]:first').click()
     cy.contains(book.title)
@@ -60,50 +66,64 @@ describe('Book Manager', () => {
     cy.contains(book.title)
     cy.get('[data-test-id="bookMetadata"]').click()
     cy.contains(book.title)
-    cy.get('[name="metadata.book_id"]').type('book-test-id')
+    cy.get('[name="bookId"]').type('book-test-id')
+
     const abstract =
       'cypress test abstract cypress test abstract cypress test abstract cypress test abstract '
+
     cy.get('[name="abstract"]').type(abstract)
     cy.get("[data-test-id='addAuthor']").click()
+
     cy.get('[name="metadata.author[0].surname"]')
       .clear()
       .type('author 1 surname')
+
     cy.get('[name="metadata.author[1].surname"]')
       .clear()
       .type('author 2 surname')
+
     cy.get('[data-test-id="save-book-metadata"]').click()
     cy.get('[data-test-id="bookMetadata"]').click()
     cy.contains(abstract)
     cy.get('[data-test-id="modalBody"]').scrollTo(0, 500)
+
     cy.get('[name="metadata.author[0].surname"]').should(
       'have.value',
       'author 1 surname',
     )
+
     cy.get('[name="metadata.author[1].surname"]').should(
       'have.value',
       'author 2 surname',
     )
+
     cy.get('[data-test-id="tab-container"]:last').click()
     cy.get("[data-test-id='addAuthor']").click()
+
     cy.get('[name="metadata.editor[0].surname"]')
       .clear()
       .type('editor 1 surname')
+
     cy.get('[name="metadata.editor[1].surname"]')
       .clear()
       .type('editor 2 surname')
+
     cy.get('[data-test-id="save-book-metadata"]').click()
     cy.get('[data-test-id="bookMetadata"]').click()
     cy.get('[data-test-id="tab-container"]:last').click()
     cy.get('[data-test-id="modalBody"]').scrollTo(0, 500)
+
     cy.get('[name="metadata.editor[0].surname"]').should(
       'have.value',
       'editor 1 surname',
     )
+
     cy.get('[name="metadata.editor[1].surname"]').should(
       'have.value',
       'editor 2 surname',
     )
   })
+
   it('User signs up at the organisation', () => {
     cy.visit('/signup')
     cy.get('input[name="givenName"]').type(testUserBookTeam.username)
@@ -112,10 +132,12 @@ describe('Book Manager', () => {
     cy.get('input[name="email"]').type(testUserBookTeam.email)
     cy.get('input[name="password"]').type(testUserBookTeam.password)
     cy.get('input[name="confirmpassword"]').type(testUserBookTeam.password)
+
     cy.get('.basic-single')
       .type(organisation.name)
       .type('{downarrow}{enter}')
       .blur({ force: true })
+
     cy.get('button[type="submit"]').click({ force: true })
     cy.contains('User has been created successfully!')
     cy.login(admin)
@@ -147,6 +169,7 @@ describe('Book Manager', () => {
     cy.get('[data-test-id="bookTeams"]').click({ force: true })
     cy.contains(testUserBookTeam.username)
   })
+
   it('Bulk upload chapter docx files', () => {
     cy.login(admin)
     cy.contains(book.title)
@@ -166,14 +189,17 @@ describe('Book Manager', () => {
     cy.get('[aria-colindex="4"]:first').click()
     cy.contains(book.title)
     cy.contains('Lesinurad Therapy and CYP2C9 Genotype').click()
+
     cy.get('[data-test-id="save-book-component-metadata"]')
       .contains('Ready to publish')
       .click()
+
     cy.contains(book.title).click()
     cy.get('[data-test-id="book-toc"]').click()
     cy.contains('Table of contents')
     cy.get('[data-test-id="modalBody"]').contains('Lesinurad Therapy')
   })
+
   it('Bulk upload chapter docx files again and check for V2', () => {
     cy.login(admin)
     cy.contains(book.title)
@@ -181,14 +207,17 @@ describe('Book Manager', () => {
     cy.contains(book.title)
     cy.get('[data-test-id="bookUpload"]').click({ force: true })
     const chapterFile = 'lesinurad.docx'
+
     cy.get('[type="file"]').attachFile(chapterFile, {
       force: true,
     })
+
     cy.get('[data-test-id="book-uplaod"]').click()
     cy.contains('Lesinurad Therapy and CYP2C9 Genotype').click()
     cy.contains('Files').click()
     cy.contains('V2')
   })
+
   it('Publish chapter and check that file version upload is disabled', () => {
     cy.login(admin)
     cy.get('[aria-colindex="4"]:first').click()
@@ -196,14 +225,17 @@ describe('Book Manager', () => {
     cy.get('[data-test-id="update-book-component-status"]:last').click()
     cy.get('[data-test-id="update-book-component-status"]:first').click()
     cy.get('[data-test-id="save-book-comp-publish"').click()
+
     cy.get('[data-test-id="body"] > :nth-child(1)').should(
       'contain',
       'Published',
     )
+
     cy.contains('Lesinurad Therapy and CYP2C9 Genotype').click()
     cy.contains('Files').click()
     cy.get('.dropzone > button').should('be.disabled')
   })
+
   it('Publish chapter and bulk upload file again to create V2', () => {
     cy.login(admin)
     cy.get('[aria-colindex="4"]:first').click()
@@ -214,15 +246,18 @@ describe('Book Manager', () => {
     cy.contains('Lesinurad Therapy and CYP2C9 Genotype').click()
     cy.contains('V2')
   })
+
   it('Drag and drop chapters', () => {
     cy.login(admin)
     cy.contains(book.title)
     cy.get('[aria-colindex="4"]:first').click()
     cy.contains(book.title)
+
     // todo here logic of drag and drop
     cy.get('[data-test-id="chapter-title"]')
       .trigger('mousedown', { button: 0 })
       .trigger('dragstart')
+
     cy.get('[data-test-id="frontMatter"]')
       .trigger('drop')
       .trigger('mouseup')
@@ -239,17 +274,20 @@ describe('Book Manager', () => {
     cy.get('[aria-colindex="4"]:first').click()
     cy.contains(book.title)
     cy.get('[data-test-id="bookUpload"]').click({ force: true })
+
     const chapterFile = [
       'introduction.docx',
       'ack.docx',
       'piroxicam.docx',
       'venlafaxine.docx',
     ]
+
     cy.get('[type="file"]')
       .attachFile(chapterFile[1])
       .attachFile(chapterFile[0])
       .attachFile(chapterFile[2])
       .attachFile(chapterFile[3])
+
     cy.get('[data-test-id="book-uplaod"]').click()
     cy.contains('Introduction')
   })
@@ -260,9 +298,11 @@ describe('Book Manager', () => {
     cy.get('[aria-colindex="4"]:first').click()
     cy.contains(book.title)
     cy.contains('Venlafaxine Therapy and CYP2D6 Genotype').click()
+
     cy.get('[data-test-id="save-book-component-metadata"]')
       .contains('Ready to publish')
       .click()
+
     cy.contains(book.title).click()
     cy.get('[data-test-id="book-toc"]').click()
     cy.contains('Table of contents')
@@ -270,12 +310,13 @@ describe('Book Manager', () => {
     cy.contains('Close').click()
     cy.get('[data-test-id="bookSettings"]').click()
     cy.get('[data-test-id="modalBody"]').scrollTo(0, 500).blur({ force: true })
-    cy.get('.display_headings')
+
+    cy.get('.tocMaxDepth')
       .type('Chapter title and main section headings')
       .type('{downarrow}{enter}')
       .blur({ force: true })
-    cy.get('[data-test-id="settings.toc.date_created"]').click()
-    cy.get('[data-test-id="settings.toc.date_updated"]').click()
+
+    cy.get('[data-test-id="settings.toc.documentHistory"]').click()
     cy.get('[data-test-id="save-book-metadata"]').click()
     cy.get('[data-test-id="book-toc"]').click()
     cy.contains('Created: July 27, 2015')
@@ -284,9 +325,11 @@ describe('Book Manager', () => {
     cy.contains('Drug: Venlafaxine')
     cy.contains('The Cytochrome P450 Superfamily')
     cy.contains('Gene: CYP2D6')
+
     cy.contains(
       'Linking CYP2D6 Genetic Variation with the Risk of Side Effects and Treatment Response',
     )
+
     cy.contains('Genetic Testing')
     cy.contains('Therapeutic Recommendations based on Genotype')
     cy.contains('Nomenclature')
@@ -294,6 +337,7 @@ describe('Book Manager', () => {
     cy.contains('Version History')
     cy.contains('References')
   })
+
   it('Book Settings change', () => {
     cy.login(admin)
     cy.contains(book.title)
@@ -311,32 +355,38 @@ describe('Book Manager', () => {
       .type('{downarrow}{enter}')
       .blur({ force: true })
 
-    cy.get('.display_headings')
+    cy.get('.tocMaxDepth')
       .type('Chapter title only')
       .type('{downarrow}{enter}')
       .blur({ force: true })
+
     cy.get('[data-test-id="save-book-metadata"]').click()
     cy.get('[data-test-id="bookSettings"]').click()
     cy.get('[data-test-id="modalBody"]').scrollTo(0, 500)
     cy.get('.order_chapters_by').contains('Manual order')
-    cy.get('.display_headings').contains('Chapter title only')
+    cy.get('.tocMaxDepth').contains('Chapter title only')
+
     cy.get('.order_chapters_by')
       .type('Chapter number')
       .type('{enter')
       .blur({ force: true })
-    cy.get('.display_headings')
+
+    cy.get('.tocMaxDepth')
       .type('Chapter title and main section headings')
       .type('{downarrow}{enter}')
       .blur({ force: true })
+
     cy.get('[data-test-id="save-book-metadata"]').click()
     cy.contains(book.title)
   })
+
   it('Bulk upload filename requirements and remove selected file', () => {
     cy.login(admin)
     cy.contains(book.title)
     cy.get('[aria-colindex="4"]:first').click()
     cy.contains(book.title)
     cy.get('[data-test-id="bookUpload"]').click({ force: true })
+
     const chapterFile = [
       'Type document.docx',
       'Type$doc.docx',
@@ -356,13 +406,16 @@ describe('Book Manager', () => {
     cy.get('[data-test-id="modalBody"]').scrollTo(0, 500)
     cy.get('[type="file"]').attachFile(chapterFile[1], { force: true })
     cy.get('[data-test-id="modalBody"]').scrollTo(0, 1500)
+
     cy.contains(
       'The filename is too long. Filenames are limited to 19 characters',
     )
+
     cy.contains(
       'The filename includes unsupported characters. Filenames must only contain letters, numbers, hyphens, dashes, periods and underscores',
     )
   })
+
   it('Upload new file from Files tab', () => {
     cy.login(admin)
     cy.contains(book.title)
@@ -375,6 +428,7 @@ describe('Book Manager', () => {
     cy.contains('Save').click()
     cy.get('[aria-rowindex="1"] > [aria-colindex="4"]').should('contain', 'V2')
   })
+
   it('Upload wrong file from the Files tab', () => {
     cy.login(admin)
     cy.contains(book.title)
@@ -385,6 +439,7 @@ describe('Book Manager', () => {
     cy.get('[type="file"]').attachFile(fileName, { force: true })
     cy.contains('Filename does not match previous version')
   })
+
   it('Check metadata date of publication format dd/mm/yyyy', () => {
     cy.login(admin)
     cy.contains(book.title)
@@ -407,6 +462,7 @@ describe('Book Manager', () => {
     cy.get('.fFFUOm > svg').click()
     cy.get('[data-test-id="save-book-metadata"]').click()
   })
+
   it('Change metadata date of publication formats', () => {
     cy.login(admin)
     cy.contains(book.title)
@@ -450,6 +506,7 @@ describe('Book Manager', () => {
     cy.get('#\\34').should('have.value', '2018')
     cy.get('#\\35').should('have.value', '2020')
   })
+
   it('Check for date created and updated for book components in format dd/mm/yyyy', () => {
     cy.login(admin)
     cy.contains(book.title).click()
@@ -466,8 +523,8 @@ describe('Book Manager', () => {
     cy.get('[data-test-id="save-book-component-metadata"]').click()
     cy.contains(book.title).click()
     cy.get('[data-test-id="bookSettings"]').click()
-    cy.get('[data-test-id="settings.toc.date_created"]').click()
-    cy.get('[data-test-id="settings.toc.date_updated"]').click()
+    cy.get('[data-test-id="settings.toc.documentHistory"]').click()
+
     cy.get('[data-test-id="save-book-metadata"]').click()
     cy.get('[data-test-id="book-toc"]').click()
     cy.contains('Created: July 27, 2015')
@@ -481,14 +538,14 @@ describe('Book Manager', () => {
     cy.get('#\\32 8').should('be.empty')
     cy.get('#\\32 9').should('be.empty')
   })
+
   it('Change date format to mm/yyyy', () => {
     cy.login(admin)
     cy.contains(book.title).click()
     cy.get('[data-test-id="bookSettings"]').click()
     cy.get(':nth-child(13) .react-select__control').click({ force: true })
     cy.get('#react-select-4-option-0').click({ force: true })
-    cy.get('[data-test-id="settings.toc.date_created"]').click()
-    cy.get('[data-test-id="settings.toc.date_updated"]').click()
+    cy.get('[data-test-id="settings.toc.documentHistory"]').click()
     cy.get('[data-test-id="save-book-metadata"]').click()
     cy.reload()
     cy.contains('Venlafaxine Therapy').click()
@@ -505,6 +562,7 @@ describe('Book Manager', () => {
     cy.get('[data-test-id="book-toc"]').click()
     cy.wait(100)
   })
+
   it('Display author in TOC', () => {
     cy.login(admin)
     cy.contains(book.title).click()

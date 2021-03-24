@@ -42,8 +42,7 @@ startApp () {
 }
 
 loadJobMessage () {
-  array=("node ./server/services/kafkaService/reRunNcbiJob.js")
-  runApp "${array[@]}"
+  node ./server/services/kafkaService/messageProducer.js --message 16c7c01b-6c30-4f0b-b1a9-df4a7a54c818
 }
 
 restartApp () {

@@ -2,9 +2,9 @@
 import React, { useState, useRef } from 'react'
 import { useMutation } from '@apollo/client'
 import { getOperationName } from '@apollo/client/utilities'
-import { confirmAlert } from 'react-confirm-alert' // Import
-import 'react-confirm-alert/src/react-confirm-alert.css' // Import css
-
+import { omit } from 'lodash'
+import { Steps } from '@pubsweet/ui'
+import styled from 'styled-components'
 import {
   Modal,
   ModalBody,
@@ -12,19 +12,72 @@ import {
   ModalHeader,
   Notification,
   Button,
+  ConfirmAlert,
 } from '../../../components'
-import { FormBook } from '../Form'
+// import ConstantsContext from '../../../../app/constantsContext'
 
+import { BookStep1, BookStep2 } from '../Form'
 import query from '../graphql'
+import queryBookUpdate from '../../Bookmanager/graphql'
+
+const StepsWrapper = styled.div`
+  display: flex;
+  justify-content: space-around;
+`
 
 export default ({ organization }) => {
   const [modalIsOpen, setIsOpen] = useState(false)
   const modalRef = useRef(null)
-  const [createBook] = useMutation(query.CREATE_BOOK)
 
+  const [createBook, { loading: savingBook, data: bookData }] = useMutation(
+    query.CREATE_BOOK,
+  )
+
+  const [updateBookMetadata, { loading: updateingBook }] = useMutation(
+    queryBookUpdate.UPDATE_BOOK,
+  )
+
+  const [currentStep, setStep] = useState(0)
+
+  const saveBookData = async data => {
+    await createBook({
+      refetchQueries: [getOperationName(query.GET_DASHBOARD)],
+      variables: {
+        input: omit(data, [
+          'settings.createdisplayPDFDownload',
+          'settings.author_manuscript',
+          'settings.published_pdf',
+          'settings.prepublication_draft',
+        ]),
+      },
+    })
+      .then(() => {
+        Notification({
+          message: (
+            <div>
+              Created Book: <br />
+              <i>{data.title}</i>
+            </div>
+          ),
+        })
+
+        setStep(currentStep + 1)
+      })
+      .catch(res => {
+        const errDetail = res.graphQLErrors[0].extensions.detail
+
+        Notification({
+          type: 'danger',
+          message: <div>{errDetail.domain.map(x => x)}</div>,
+        })
+      })
+  }
+
+  const { word, pdf, xml } = organization?.settings
+  const showBook = word || pdf || xml
   return (
     <>
-      {organization.settings?.bookCompProcessing?.word && (
+      {showBook && (
         <Button
           data-test-id="newBook"
           onClick={() => setIsOpen(true)}
@@ -35,60 +88,105 @@ export default ({ organization }) => {
         </Button>
       )}
       <Modal isOpen={modalIsOpen}>
-        <ModalHeader hideModal={() => setIsOpen(false)}>New Book</ModalHeader>
+        <ModalHeader
+          hideModal={() => {
+            setStep(0)
+            setIsOpen(false)
+          }}
+        >
+          New Book
+        </ModalHeader>
         <ModalBody>
-          <FormBook formikFormRef={modalRef} organization={organization} />
+          <StepsWrapper>
+            <Steps currentStep={currentStep} margin="0px 0px 50px 0px">
+              <Steps.Step title="Create book" />
+              <Steps.Step title="Book settings" />
+            </Steps>
+          </StepsWrapper>
+          {currentStep === 0 && (
+            <BookStep1 formikFormRef={modalRef} organization={organization} />
+          )}
+          {currentStep === 1 && bookData?.createBook?.title && (
+            <BookStep2
+              book={bookData?.createBook}
+              formikFormRef={modalRef}
+              organizationType={organization?.settings.type}
+            />
+          )}
         </ModalBody>
         <ModalFooter>
-          <Button
-            data-test-id="save-new-book"
-            onClick={async () => {
-              const data = await modalRef.current.triggerSave()
+          {currentStep === 1 && (
+            <Button
+              data-test-id="save-new-book"
+              disabled={updateingBook}
+              onClick={async () => {
+                const data = await modalRef.current.triggerSave()
 
-              if (data) {
-                confirmAlert({
-                  title: 'Are you sure your publishing settings are correct?',
-                  message:
-                    'Only System Admins can change these settings after the book is created',
-                  buttons: [
-                    {
-                      label: 'Yes',
-                      onClick: async () => {
-                        await createBook({
-                          refetchQueries: [
-                            getOperationName(query.GET_DASHBOARD),
-                          ],
-                          variables: { input: data },
+                if (data) {
+                  const submitData = omit(data, ['book'])
+
+                  ConfirmAlert({
+                    title: 'Are you sure your publishing settings are correct?',
+                    message:
+                      'Only System Admins can change these settings after the book is created',
+                    onConfirm: async () => {
+                      await updateBookMetadata({
+                        refetchQueries: [
+                          getOperationName(queryBookUpdate.GET_BOOK_USERS),
+                        ],
+                        variables: {
+                          id: data.book.id,
+                          input: omit(submitData, [
+                            'settings.createdisplayPDFDownload',
+                          ]),
+                        },
+                      })
+                        .then(() => {
+                          setIsOpen(false)
                         })
+                        .catch(res => {
+                          const errDetail = res.graphQLErrors[0].message
 
-                        Notification({
-                          message: (
-                            <>
-                              Created Book: <br />
-                              <i>{data.title}</i>
-                            </>
-                          ),
+                          Notification({
+                            type: 'danger',
+                            message: (
+                              <div>Update was unsuccessful {errDetail}</div>
+                            ),
+                          })
                         })
-
-                        setIsOpen(false)
-                      },
                     },
-                    {
-                      label: 'No',
-                      onClick: () => {},
-                    },
-                  ],
-                })
-              }
-            }}
-            status="primary"
-          >
-            Save
-          </Button>
+                  })
+                }
+              }}
+              status="primary"
+            >
+              {updateingBook ? 'Saving...' : 'Save'}
+            </Button>
+          )}
 
+          {currentStep === 0 && (
+            <Button
+              disabled={savingBook}
+              onClick={async () => {
+                const data = await modalRef.current.triggerSave()
+                const sumbitData = omit(data, ['settings.submitionType'])
+
+                if (data) {
+                  saveBookData(sumbitData)
+                }
+              }}
+              status="primary"
+            >
+              {savingBook ? 'Saving...' : 'Next'}
+            </Button>
+          )}
           <Button
             data-test-id="cancel-new-book"
-            onClick={() => setIsOpen(false)}
+            disabled={savingBook || updateingBook}
+            onClick={() => {
+              setStep(0)
+              setIsOpen(false)
+            }}
             outlined
             status="primary"
           >

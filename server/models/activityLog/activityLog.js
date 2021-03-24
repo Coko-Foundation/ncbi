@@ -21,6 +21,10 @@ class ActivityLog extends BaseModel {
           minLength: 1,
           type: 'string',
         },
+        data: {
+          minLength: 1,
+          type: 'string',
+        },
         objectId: {
           format: 'uuid',
           type: ['string', 'null'],
@@ -34,7 +38,7 @@ class ActivityLog extends BaseModel {
           type: ['string', 'null'],
         },
       },
-      required: ['name'],
+      required: ['action'],
       type: 'object',
     }
   }

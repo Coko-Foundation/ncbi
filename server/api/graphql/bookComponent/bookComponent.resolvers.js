@@ -30,7 +30,7 @@ const {
   DivisionService,
   FileService,
   StreamService,
-  WordPackage,
+  PackageCollection,
 } = require('../../../services')
 
 const { ON_UPLOAD_PROGRESS } = asyncIterators
@@ -220,7 +220,7 @@ const uploadConvertFiles = async (
                 source: sourceBuffer,
               })
 
-              resolve(await fileServiceSource.save())
+              resolve([await fileServiceSource.save()])
             }),
           )
         }),
@@ -231,10 +231,14 @@ const uploadConvertFiles = async (
 
   const bookComponents = []
 
-  const iteration = await WordPackage.sendforConversion(dbFileModels, {
-    domain: book.metadata.book_id,
-    citation_type: book.settings.citationType,
-  })
+  const iteration = await PackageCollection.sendForConversion(
+    'wordConversion',
+    dbFileModels,
+    {
+      domain: book.domain,
+      citation_type: book.settings.citationType,
+    },
+  )
 
   let msg = await iteration.next()
 
@@ -243,7 +247,7 @@ const uploadConvertFiles = async (
 
     pubsub.publish(`${ON_UPLOAD_PROGRESS}.${context.user}`, {
       uploadConvertFileProgress: {
-        file: data.file.name,
+        file: data.files[0].name,
         percentage: 100,
         status: 'uploaded',
         total: files.length,
@@ -254,8 +258,8 @@ const uploadConvertFiles = async (
       bookId,
       versionName,
       componentType: 'chapter',
-      filename: data.file.name,
-      fileId: data.file.id,
+      filename: data.files[0].name,
+      fileId: data.files[0].id,
       ownerId: context.user,
     })
 
@@ -493,23 +497,6 @@ module.exports = {
         bookComponentVersionId: bookComponent.bookComponentVersionId,
       })
     },
-    // async divisionId(bookComponent, _, ctx) {
-    //   const divisions = await Division.query().where({
-    //     bookId: bookComponent.bookId,
-    //   })
-
-    //   let division = divisions.find(div =>
-    //     BookComponent.typesPerDivision()[div.label].includes(
-    //       bookComponent.componentType,
-    //     ),
-    //   )
-
-    //   if (!division) {
-    //     division = divisions.find(div => div.label === 'body')
-    //   }
-
-    //   return division.id
-    // },
     async fileVersions(bookComponent) {
       bookComponent = await new BookComponent(bookComponent)
         .getBookComponentVersions()

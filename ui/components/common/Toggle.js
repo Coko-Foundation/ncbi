@@ -7,6 +7,7 @@ import { Icon } from '@pubsweet/ui'
 const Wrapper = styled.div`
   align-items: center;
   display: inline-flex;
+  height: 36px;
 `
 
 const ToggleUI = styled.div`

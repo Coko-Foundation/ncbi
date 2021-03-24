@@ -1,9 +1,6 @@
-/* eslint-disable no-unused-vars */
-/* eslint-disable no-debugger */
 /* eslint-disable react/prop-types */
 /* eslint-disable react/jsx-sort-props */
 /* eslint-disable no-unused-expressions */
-/* eslint-disable jsx-a11y/label-has-for */
 import React, {
   useContext,
   useImperativeHandle,
@@ -11,7 +8,7 @@ import React, {
   useEffect,
 } from 'react'
 import { useQuery } from '@apollo/client'
-import { withFormik, Form, Field, ErrorMessage } from 'formik'
+import { withFormik, Form, Field } from 'formik'
 import { isEmpty, pick, cloneDeep } from 'lodash'
 import { Radio } from '@pubsweet/ui'
 import styled from 'styled-components'
@@ -30,15 +27,9 @@ const Title = styled.div`
   font-weight: 700;
 `
 
-const SubTitle = styled.div`
-  font-weight: 600;
-`
-
 const Basic = ({
   submitForm,
   handleSubmit,
-  errors,
-  editForm,
   editMode,
   values,
   validateForm,
@@ -93,22 +84,34 @@ const Basic = ({
     <>
       <Form onSubmit={handleSubmit} style={{ width: '100%' }}>
         <ColumnWraper>
-          <Column>
+          <Column grow={0}>
             <Field
               name="name"
               label={`${s('form.label.orgName')} *`}
               component={TextFieldComponent}
-              readonly={editMode}
             />
-          </Column>
-
-          <Column>
             <Field
               name="email"
               label={`${s('form.label.orgEmail')} *`}
               component={TextFieldComponent}
+            />
+          </Column>
+
+          <Column grow={0}>
+            <Field
+              name="abbreviation"
+              label={s('form.abbreviatedName')}
+              component={TextFieldComponent}
               readonly={editMode}
             />
+            {values.publisherId && (
+              <Field
+                name="publisherId"
+                label={s('form.publisherID')}
+                component={TextFieldComponent}
+                readonly={editMode}
+              />
+            )}
           </Column>
           <Column />
         </ColumnWraper>
@@ -131,52 +134,35 @@ const Basic = ({
               onChange={() => setCheckedOption('funder')}
             />
           </Column>
-
+        </ColumnWraper>
+        <ColumnWraper>
           <Column grow={0}>
             <br />
             <br />
             {s('form.acceptedSourceSubmissions')}
             <ColumnWraper>
-              <Column>
-                <SubTitle>Word</SubTitle>
-                <br />
+              <Column grow={0}>
                 <Field
-                  name="settings.bookCompProcessing.word"
-                  label={s('form.label.bookCompProcessing')}
+                  name="settings.collections"
+                  label={s('form.collections')}
                   component={ToggleComponent}
                   readonly={editMode}
                 />
-              </Column>
-              <Column>
-                <SubTitle>PDF</SubTitle>
-                <br />
                 <Field
-                  name="settings.bookProcessing.pdf"
-                  label={s('form.label.bookProcessing')}
+                  name="settings.word"
+                  label={s('form.wordBook')}
                   component={ToggleComponent}
                   readonly={editMode}
                 />
-                <br />
                 <Field
-                  name="settings.bookCompProcessing.pdf"
-                  label={s('form.label.bookCompProcessing')}
+                  name="settings.pdf"
+                  label={s('form.pdfBook')}
                   component={ToggleComponent}
                   readonly={editMode}
                 />
-              </Column>
-              <Column>
-                <SubTitle>XML</SubTitle>
-                <br />
                 <Field
-                  name="settings.bookProcessing.xml"
-                  label={s('form.label.bookProcessing')}
-                  component={ToggleComponent}
-                  readonly={editMode}
-                />
-                <br />
-                <Field
-                  name="settings.bookCompProcessing.xml"
-                  label={s('form.label.bookCompProcessing')}
+                  name="settings.xml"
+                  label={s('form.xmlBook')}
                   component={ToggleComponent}
                   readonly={editMode}
                 />
@@ -187,14 +173,14 @@ const Basic = ({
         <ColumnWraper>
           <Column>
             <SelectList
-              description="Assign System Admins to the organization. Notifications are send to these users"
-              label="NCBI System Admins"
+              description={s('form.NCBISystemAdminsDescription')}
+              label={s('form.NCBISystemAdmins')}
               options={data.sysAdmins[0]?.members.map(member => ({
                 value: member.user.id,
                 label: member.user.username,
               }))}
-              placeholder="Select users"
-              secondaryLabel="Username"
+              placeholder={s('form.selectUsers')}
+              secondaryLabel={s('form.username')}
               defaultSelection={values.teams[0]?.members?.map(member => ({
                 value: member.user.id,
                 label: member.user.username,
@@ -234,23 +220,22 @@ const FormOrganisation = withFormik({
   handleSubmit: (values, { setSubmitting }) => {
     setSubmitting(false)
   },
-  mapPropsToValues: ({ values }) => ({
-    email: (values || {}).email || null,
-    name: (values || {}).name || null,
-    teams: ((values || {}).teams || []).filter(tm => tm.role === 'sysAdmin'),
-    settings: {
-      bookCompProcessing: {
-        xml: values?.settings?.bookCompProcessing?.xml || false,
-        pdf: values?.settings?.bookCompProcessing?.pdf || false,
-        word: values?.settings?.bookCompProcessing?.word || false,
+  mapPropsToValues: ({ values }) => {
+    return {
+      email: (values || {}).email || null,
+      name: (values || {}).name || null,
+      abbreviation: (values || {}).abbreviation || null,
+      publisherId: values?.publisherId,
+      teams: ((values || {}).teams || []).filter(tm => tm.role === 'sysAdmin'),
+      settings: {
+        xml: values?.settings?.xml || false,
+        pdf: values?.settings?.pdf || false,
+        word: values?.settings?.word || false,
+        collections: values?.settings?.collections || false,
+        type: values?.settings?.type || null,
       },
-      bookProcessing: {
-        xml: values?.settings?.bookProcessing?.xml || false,
-        pdf: values?.settings?.bookProcessing?.pdf || false,
-      },
-      type: values?.settings?.type || null,
-    },
-  }),
+    }
+  },
   validate: values => {
     const errors = {}
 
@@ -261,6 +246,13 @@ const FormOrganisation = withFormik({
       : null
 
     !values.email ? (errors.email = 'Email is required') : null
+
+    if (values.abbreviation) {
+      !/^[a-z][a-z0-9_]+$/i.test(values.abbreviation)
+        ? (errors.abbreviation =
+            'Abbreviated name starts with a letter and only contains alphanumeric chars or underscore')
+        : null
+    }
 
     return errors
   },

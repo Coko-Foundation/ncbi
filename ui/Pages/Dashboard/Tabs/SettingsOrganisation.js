@@ -3,6 +3,7 @@ import React, { useRef, useContext } from 'react'
 import styled from 'styled-components'
 
 import { useMutation } from '@apollo/client'
+import { omit } from 'lodash'
 import query from '../graphql'
 import { FormOrganisation } from '../Form'
 import ConstantsContext from '../../../../app/constantsContext'
@@ -24,6 +25,10 @@ const Wrapper = styled.div`
   }
 `
 
+const ContentWraper = styled.div`
+  padding: 8px;
+`
+
 const SettingsOrganisation = ({ organization }) => {
   // eslint-disable-next-line no-restricted-globals
   location.hash = 'settings'
@@ -38,11 +43,13 @@ const SettingsOrganisation = ({ organization }) => {
 
   return (
     <Wrapper>
-      <FormOrganisation
-        editForm
-        formikFormRef={modalRef}
-        values={organization}
-      />
+      <ContentWraper>
+        <FormOrganisation
+          editMode
+          formikFormRef={modalRef}
+          values={organization}
+        />
+      </ContentWraper>
       <ActionBar
         leftComponent={
           <ButtonGroup>
@@ -54,7 +61,7 @@ const SettingsOrganisation = ({ organization }) => {
                 if (createdData) {
                   const formData = {
                     id: organization.id,
-                    ...createdData,
+                    ...omit(createdData, ['abbreviation', 'publisherId']),
                   }
 
                   updateOrg({

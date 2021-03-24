@@ -83,6 +83,7 @@ export {
   Column,
   Link,
   FlexSpace,
+  Label,
 } from './ChatPanel/styles'
 
 export {
@@ -97,3 +98,5 @@ export { default as SelectList } from './FormElements/SelectList'
 export { default as Editor } from './wax/Editor'
 export { default as EditorCustom } from './wax/EditorCustom'
 export { default as MemorizedWax } from './MemorizedWax'
+
+export { default as ConfirmAlert } from './ConfirmAlert'

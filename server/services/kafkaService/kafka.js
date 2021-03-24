@@ -1,19 +1,23 @@
 const KafkaRest = require('kafka-rest')
 const StreamConsumer = require('./StreamConsumer')
-const BookComponentConversion = require('../bookComponent/bookComponentConversion')
-const BookComponentPreview = require('../bookComponent/bookComponentPreview')
+const BookComponentConversion = require('../handleNcbiMessage/bookComponentConversion')
+const BookComponentPreview = require('../handleNcbiMessage/bookComponentPreview')
+const FtpSubmitPackage = require('../handleNcbiMessage/ftpSubmitPackage')
 
 const entity = {
   BookComponentConversion,
   BookComponentPreview,
+  FtpSubmitPackage,
 }
 
 const make = async args => {
   const kafka = new KafkaRest({ url: args[0], version: 2 })
   const streamConsumerWord = new StreamConsumer(kafka)
+
   await streamConsumerWord.subscribeConsumer(args[1], () => {
     make(args)
   })
+
   streamConsumerWord.setupStreamToEntity(entity[args[2]])
 }
 
@@ -28,11 +32,27 @@ const makeOptions = [
     'ingest_book_chapter_receipt',
     'BookComponentPreview',
   ],
+  [
+    'https://test.ncbi.nlm.nih.gov/books/kafka',
+    'submit_package_receipt',
+    'FtpSubmitPackage',
+  ],
+  [
+    'https://test.ncbi.nlm.nih.gov/books/kafka',
+    'convert_xml_book_chapter_receipt',
+    'BookComponentConversion',
+  ],
+  // [
+  //   'https://test.ncbi.nlm.nih.gov/books/kafka',
+  //   'convert_xml_book_chapter_receipt',
+  //   'BookComponentConversion',
+  // ]
 ]
 
 const connect = async () => {
   await make(makeOptions[0])
   await make(makeOptions[1])
+  await make(makeOptions[2])
 }
 
 module.exports = connect

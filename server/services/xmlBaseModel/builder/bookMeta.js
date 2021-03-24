@@ -47,23 +47,26 @@ class BookMeta extends XmlBuilder {
     ) {
       publisher = new Publisher(this.data.metadata)
     }
+
     return [bookTitleGroup, contribGroup, pubDate, publisher]
   }
 
   contentHook(content) {
     return `<book-id book-id-type="pmc-domain-name">${
-      this.data.metadata.book_id
+      this.data.domainId
     }</book-id>${content.join('')}`
   }
 
   hasAuthors(authors) {
     let exist = false
+
     authors.forEach(author => {
       exist =
         Object.keys(author).some(prop => author[prop] !== '') && exist === false
           ? true
           : exist
     })
+
     return exist
   }
 }

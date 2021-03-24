@@ -59,7 +59,7 @@ const TextField = css`
     border-style: solid !important;
     border-width: 1px;
     color: ${th('fontColor')};
-    height: calc(${th('gridUnit')} * 4);
+    height: 34px;
 
     ${props => props.readOnly && readOnly};
   }
@@ -129,6 +129,16 @@ const Options = css`
   right: 0;
 `
 
+const StepTitle = css`
+  color: ${props => (props.isCurrent ? ' #205493' : '#000')};
+  font-size: 18px;
+  width: 180px;
+`
+
+const Bullet = css`
+  background-color: #205493;
+`
+
 const edits = {
   fontDefault: 'Source Sans Pro',
   colorText: '#212121',
@@ -159,7 +169,7 @@ const edits = {
   navColor: '#eeeeee',
   fontInterface: "'Source Sans Pro'",
   colorPrimaryDark: '#212121',
-  colorPrimaryDarker: '#205493;',
+  colorPrimaryDarker: '#205493',
   colorWhite: '#ffffff;',
   cssOverrides: {
     ui: {
@@ -170,6 +180,7 @@ const edits = {
       TabContainer,
       TextField,
       TextArea,
+      Steps: { Bullet, StepTitle },
       Menu: {
         Options,
       },

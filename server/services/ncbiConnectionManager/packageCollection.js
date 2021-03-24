@@ -1,0 +1,72 @@
+/* eslint-disable no-param-reassign */
+/* eslint-disable no-await-in-loop */
+const config = require('config')
+const { NcbiNotificationMessage } = require('@pubsweet/models')
+
+const PackageFactory = require('./packageFactory')
+
+const FtpAdapter = require('../ftp/ftpAdapter')
+const NcbiService = require('./ncbiService')
+
+class PackageCollection {
+  static async *sendForConversion(packageType, files, options = {}) {
+    const packageInstances = await Promise.all(
+      files.map(async file => {
+        // eslint-disable-next-line no-return-await
+        return await PackageFactory.create(packageType, await file, options)
+      }),
+    )
+
+    // Create FTP Adapter to sent Files
+    const ftpAdapter = new FtpAdapter(config)
+    this.service = new NcbiService(ftpAdapter)
+
+    await this.service.connection()
+
+    // eslint-disable-next-line no-restricted-syntax
+    for (const packageInstance of packageInstances) {
+      try {
+        const {
+          metadataFile,
+          zippedFile,
+          name,
+        } = packageInstance.buildPackage()
+
+        const jobQueue = new NcbiNotificationMessage({
+          jobId: packageInstance.data[packageInstance.id],
+        })
+
+        const savedJobQueue = await jobQueue.save()
+
+        await this.service.send(
+          metadataFile,
+          `${packageInstance.path()}${name}.json`,
+        )
+
+        const upload = await this.service.send(
+          zippedFile,
+          `${packageInstance.path()}${name}.zip`,
+        )
+
+        if (upload) {
+          yield packageInstance
+        }
+
+        await NcbiNotificationMessage.query()
+          .patch({
+            bookComponentId: packageInstance.bookComponentId,
+            uploaded: true,
+          })
+          .findOne({
+            id: savedJobQueue.id,
+          })
+      } catch (e) {
+        yield { error: `There was an error sending files to ncbi : ${e}` }
+      }
+    }
+
+    await this.service.close()
+  }
+}
+
+module.exports = PackageCollection

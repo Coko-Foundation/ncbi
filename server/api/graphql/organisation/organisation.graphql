@@ -2,6 +2,8 @@ type Organisation {
   id: ID!
   name: String!
   email: String!
+  abbreviation: String!
+  publisherId: String
   agreement: Boolean
   teams: [Team]
   users: UserSearchInput
@@ -9,25 +11,17 @@ type Organisation {
 }
 
 type OrganisationSettings {
-  bookCompProcessing: bookCompProcessing
-  bookProcessing: bookProcessing
-  type: String
-}
-
-type bookCompProcessing {
+  collections: Boolean
   word: Boolean
   xml: Boolean
   pdf: Boolean
-}
-
-type bookProcessing {
-  xml: Boolean
-  pdf: Boolean
+  type: String
 }
 
 input CreateOrganisationInput {
   name: String!
   email: String!
+  abbreviation: String!
   agreement: Boolean
   teams: [TeamInput]
   settings: OrganisationSettingsInput
@@ -48,20 +42,11 @@ type OrganisationOutput {
 }
 
 input OrganisationSettingsInput {
-  bookCompProcessing: bookCompProcessingInput
-  bookProcessing: bookProcessingInput
-  type: String
-}
-
-input bookCompProcessingInput {
+  collections: Boolean
   word: Boolean
   xml: Boolean
   pdf: Boolean
-}
-
-input bookProcessingInput {
-  xml: Boolean
-  pdf: Boolean
+  type: String
 }
 
 input CheckAllOrganisationInput {

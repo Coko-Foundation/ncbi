@@ -13,6 +13,9 @@ const CREATE_BOOK = gql`
       title
       workflow
       status
+      settings {
+        chapterIndependently
+      }
     }
   }
 `
@@ -124,17 +127,14 @@ const GET_ORGANISATION = gql`
       name
       email
       agreement
+      abbreviation
+      publisherId
       settings {
         type
-        bookCompProcessing {
-          xml
-          pdf
-          word
-        }
-        bookProcessing {
-          xml
-          pdf
-        }
+        collections
+        xml
+        pdf
+        word
       }
       teams {
         id

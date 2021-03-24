@@ -6,11 +6,12 @@ create table activity_log (
   updated timestamp with time zone,
   
   -- foreign
-  user_id uuid not null references users,
+  user_id uuid references users,
 
   -- own
-  object_id uuid not null,
+  object_id uuid,
   table_name text,
   action text,
-  description text
+  description text,
+  data text
 );

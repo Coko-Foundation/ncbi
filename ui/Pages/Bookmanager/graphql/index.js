@@ -189,6 +189,7 @@ const GET_BOOK_USERS = gql`
       abstract
       edition
       workflow
+      domain
       file {
         id
         name
@@ -323,7 +324,7 @@ const GET_BOOK_USERS = gql`
         citationType
         formatPublicationDate 
         formatChapterDate 
-        completeBook
+        wholeBook
         eachChapter
         multiplePublishedVersions
         publishPdfDownload
@@ -332,14 +333,12 @@ const GET_BOOK_USERS = gql`
         add_body_to_parts
         toc {
           group_chapters_in_parts
-          order_parts_by
           order_chapters_by
-          display_headings
-          author
-          date_created
-          date_updated
+          tocMaxDepth
+          contributors
+          documentHistory
           subtitle
-          alt_title
+          allTitle
         }
       }
       teams {
@@ -366,7 +365,6 @@ const GET_BOOK_USERS = gql`
         author {
           ${editorAuthor}
         }
-        book_id
         editor {
           ${editorAuthor}
         }
@@ -390,9 +388,10 @@ const UPDATE_BOOK = gql`
         id
         name
       }
+      domain
       settings {
         chapterIndependently
-        completeBook
+        wholeBook
         eachChapter
         multiplePublishedVersions
         publishPdfDownload
@@ -407,7 +406,6 @@ const UPDATE_BOOK = gql`
         author {
           ${editorAuthor}
         }
-        book_id
         editor {
           ${editorAuthor}
         }

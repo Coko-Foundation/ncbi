@@ -4,7 +4,7 @@
 import React, { useContext, useState, useRef } from 'react'
 import { useMutation } from '@apollo/client'
 import { getOperationName } from '@apollo/client/utilities'
-import { th } from '@pubsweet/ui-toolkit'
+// import { th } from '@pubsweet/ui-toolkit'
 import {
   Modal,
   ModalBody,
@@ -12,6 +12,7 @@ import {
   ModalHeader,
   Notification,
   Button,
+  Spinner,
 } from '../../../components'
 import { FormOrganisation } from '../Form'
 import ConstantsContext from '../../../../app/constantsContext'
@@ -21,7 +22,7 @@ import query from '../graphql'
 export default ({ refetchData }) => {
   const [modalIsOpen, setIsOpen] = useState(false)
   const modalRef = useRef(null)
-  const [createOrg, { error }] = useMutation(query.CREATE_ORGANISATION)
+  const [createOrg, { loading }] = useMutation(query.CREATE_ORGANISATION)
   const { s } = useContext(ConstantsContext)
 
   return (
@@ -38,7 +39,14 @@ export default ({ refetchData }) => {
       </Button>
       <Modal isOpen={modalIsOpen}>
         <ModalHeader hideModal={() => setIsOpen(false)}>
-          {s('pages.button.newOrg')}
+          {loading ? (
+            <>
+              <Spinner />
+              Creating organization
+            </>
+          ) : (
+            s('pages.button.newOrg')
+          )}
         </ModalHeader>
         <ModalBody>
           <FormOrganisation formikFormRef={modalRef} />
@@ -46,24 +54,40 @@ export default ({ refetchData }) => {
         <ModalFooter>
           <Button
             data-test-id="save-new-organisation"
+            disabled={loading}
             onClick={async () => {
               const data = await modalRef.current.triggerSave()
 
               if (data) {
-                createOrg({
+                await createOrg({
                   refetchQueries: [getOperationName(query.GET_ORGANISATIONS)],
                   variables: { input: data },
                 })
-                setIsOpen(false)
+                  .then(res => {
+                    setIsOpen(false)
 
-                const notification = {
-                  message: error
-                    ? s('notifications.errorNewOrg')
-                    : s('notifications.successNewOrg'),
-                  type: error ? 'danger' : 'success',
-                }
+                    const notification = {
+                      message: s('notifications.successNewOrg'),
+                      type: 'success',
+                    }
 
-                Notification(notification)
+                    Notification(notification)
+                  })
+                  .catch(res => {
+                    const errDetail = res.graphQLErrors[0].extensions.detail
+
+                    const errorDetail =
+                      errDetail?.replace(/[<>]/g, "'") ||
+                      s('notifications.errorNewOrg')
+
+                    const notification = {
+                      message: errorDetail,
+                      type: 'danger',
+                      title: res.graphQLErrors[0]?.message,
+                    }
+
+                    Notification(notification)
+                  })
               }
             }}
             status="primary"
@@ -73,6 +97,7 @@ export default ({ refetchData }) => {
 
           <Button
             data-test-id="cancel-new-organisation"
+            disabled={loading}
             onClick={() => setIsOpen(false)}
             outlined
             status="primary"

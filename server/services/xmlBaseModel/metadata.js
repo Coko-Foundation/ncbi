@@ -51,7 +51,7 @@ class Metadata extends XmlBase {
       },
       title: {
         path: {
-          location: `title-group title`,
+          location: [`title-group title`, `title-group article-title`],
         },
       },
     }
@@ -85,6 +85,7 @@ class Metadata extends XmlBase {
 
   author(value) {
     const author = []
+
     this.xmlObject(value).map((index, v) => {
       if (this.xmlObject(v).html()) {
         author.push(new Contributor(this.xmlObject(v).html()))

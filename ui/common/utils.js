@@ -3,6 +3,8 @@
 import _ from 'lodash'
 import config from 'config'
 
+const [WORD, PDF, XML, FUNDER] = ['word', 'pdf', 'xml', 'funder']
+
 export const getDisplayName = ({ givenName, surname, username }) => {
   return givenName || surname ? `${givenName || ''} ${surname || ''}` : username
 }
@@ -385,4 +387,58 @@ export const validateSuplementaryFileReplace = (files, existingFilesList) => {
   })
 
   return files
+}
+
+export const getPdfDowloadSettings = ({ book, organizationType }) => {
+  let createDisplayPDFdownload = {
+    show: false,
+    eachChapter: false,
+    wholeBook: false,
+  }
+
+  let displayPDFdownload = {
+    show: false,
+    eachChapter: false,
+    wholeBook: false,
+  }
+
+  if (organizationType !== FUNDER) {
+    switch (book.workflow) {
+      case WORD:
+        createDisplayPDFdownload = {
+          show: true,
+          eachChapter: true,
+          wholeBook: true,
+        }
+
+        break
+      case PDF:
+      case XML:
+        displayPDFdownload = {
+          show: true,
+          eachChapter: book.settings?.chapterIndependently || false,
+          wholeBook: true,
+        }
+
+        break
+      default:
+      // code block
+    }
+  } else if (book.workflow === PDF) {
+    if (book.settings?.author_manuscript) {
+      createDisplayPDFdownload = {
+        show: true,
+        eachChapter: book.settings?.chapterIndependently,
+        wholeBook: true,
+      }
+    } else {
+      displayPDFdownload = {
+        show: true,
+        eachChapter: book.settings?.chapterIndependently,
+        wholeBook: true,
+      }
+    }
+  }
+
+  return { createDisplayPDFdownload, displayPDFdownload }
 }

@@ -103,7 +103,7 @@ const LiStyled = styled.div`
 const createTreeStructure = (
   allBookComponents,
   bookComponent,
-  display_headings,
+  tocMaxDepth,
 ) => {
   let nodes = []
 
@@ -121,14 +121,14 @@ const createTreeStructure = (
           return createTreeStructure(
             allBookComponents,
             foundBc,
-            display_headings,
+            tocMaxDepth,
           )
         }
 
         return null
       })
       .filter(el => el != null)
-  } else if (display_headings === 'chapterTitleMainSections') {
+  } else if (tocMaxDepth === '2') {
     nodes = (bookComponent.metadata.section_titles || []).map(
       (title, index) => ({
         key: index,
@@ -149,11 +149,10 @@ export default ({ book }) => {
   const [modalIsOpen, setIsOpen] = useState(false)
 
   const {
-    alt_title = false,
-    author = false,
-    date_created = null,
-    date_updated = null,
-    display_headings = 'chapterTitle',
+    allTitle = false,
+    contributors = false,
+    documentHistory = false,
+    tocMaxDepth = '1',
     // group_chapters_in_parts,
     // order_chapters_by,
     // order_parts_by,
@@ -180,7 +179,7 @@ export default ({ book }) => {
 
   const tocTree = bookComponents
     .map(bc => {
-      return createTreeStructure(allBookComponents, bc, display_headings)
+      return createTreeStructure(allBookComponents, bc, tocMaxDepth)
     })
     .filter(tree => {
       return (
@@ -215,7 +214,7 @@ export default ({ book }) => {
               //   key: item.id,
               //   label: (item.title || '').replace(/<[^>]+>/g, ''),
               //   nodes:
-              //     display_headings === 'chapterTitleMainSections'
+              //     tocMaxDepth === '2'
               //       ? (item.metadata.section_titles || []).map(
               //           (title, index) => ({
               //             key: index,
@@ -236,7 +235,7 @@ export default ({ book }) => {
                     {props.level < 1 && (
                       <>
                         <AltTitle>
-                          {alt_title ? (props.metadata || {}).alt_title : ''}
+                          {allTitle ? (props.metadata || {}).alt_title : ''}
                         </AltTitle>
                         <AltTitle>
                           {subtitle && (props.metadata || {}).sub_title
@@ -245,7 +244,7 @@ export default ({ book }) => {
                         </AltTitle>
 
                         <Authors>
-                          {author
+                          {contributors
                             ? ((props.metadata || {}).author || [])
                                 .map(
                                   auth =>
@@ -257,12 +256,12 @@ export default ({ book }) => {
                             : ''}
                         </Authors>
                         <ChapterDate>
-                          {date_created && (props.metadata || {}).date_created
+                          {documentHistory && (props.metadata || {}).date_created
                             ? `Created: ${moment(
                                 (props.metadata || {}).date_created,
                               ).format('LL')} `
                             : ' '}
-                          {date_updated && (props.metadata || {}).date_updated
+                          {documentHistory && (props.metadata || {}).date_updated
                             ? ` Last Update: ${moment(
                                 (props.metadata || {}).date_updated,
                               ).format('LL')}`

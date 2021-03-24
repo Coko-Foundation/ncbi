@@ -10,7 +10,7 @@ create table book_component (
   book_id uuid not null references books,
   book_component_version_id uuid not null,
   parent_id uuid,
-  owner_id uuid not null references users,
+  owner_id uuid references users,
 
   -- own
   book_components jsonb not null,

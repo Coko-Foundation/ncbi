@@ -89,7 +89,7 @@ describe.skip('BookComponent GraphQL', () => {
     const createInput = {
       settings: {
         chapterIndependently: false,
-        completeBook: false,
+        wholeBook: false,
         eachChapter: true,
         multiplePublishedVersions: true,
         publishPdfDownload: false,

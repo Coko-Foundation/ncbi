@@ -56,7 +56,7 @@ describe('Create Book workflow', () => {
     // cy.get(':nth-child(8) > .Toggle__ToggleUI-sc-1rl240e-1').click()
     // cy.get('[data-test-id="save-new-book"]').click()
     // cy.contains('You must select at least one option')
-    // cy.get('input[name="settings.completeBook"]')
+    // cy.get('input[name="settings.wholeBook"]')
     //   .parent()
     //   .click()
 

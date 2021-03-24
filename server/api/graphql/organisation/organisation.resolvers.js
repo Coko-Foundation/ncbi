@@ -5,7 +5,7 @@ const flatten = require('lodash/flatten')
 
 const { Organisation, Team } = require('@pubsweet/models')
 
-const { SearchService } = require('../../../services')
+const { SearchService, Publisher } = require('../../../services')
 
 const getOrganisations = async (_, args, ctx) => {
   const { input } = args
@@ -36,26 +36,9 @@ const getOrganisations = async (_, args, ctx) => {
 }
 
 const createOrganisation = async (_, { input }, ctx) => {
-  const organisation = await Organisation.create(input)
+  const publisher = new Publisher(input)
 
-  if (input.teams) {
-    await Promise.all(
-      input.teams.map(async team => {
-        const foundTeam = await ctx.connectors.Team.model.query().findOne({
-          objectId: organisation.id,
-          objectType: 'Organisation',
-          role: team.role,
-        })
-
-        return ctx.connectors.Team.update(foundTeam.id, team, ctx, {
-          eager: 'members.user.teams',
-          unrelate: false,
-        })
-      }),
-    )
-  }
-
-  return organisation
+  return publisher.executeCommand('create')
 }
 
 const organisationTeams = async (organisation, __, ctx) =>

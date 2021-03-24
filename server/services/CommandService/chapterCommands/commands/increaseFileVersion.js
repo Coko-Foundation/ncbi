@@ -1,0 +1,73 @@
+const pick = require('lodash/pick')
+const { BookComponent, BookComponentVersion } = require('@pubsweet/models')
+
+class IncreaseFileVersionCommand {
+  constructor(data) {
+    this.data = {
+      ...data,
+      publishedDate: data.publishedDate
+        ? new Date(data.publishedDate).toISOString()
+        : null,
+      status: data.status === 'in-review' ? 'in-review' : 'converting',
+      metadata: {
+        ...data.metadata,
+        url: '',
+      },
+    }
+
+    this.files = [
+      {
+        bookComponentId: null,
+        category: 'source',
+        ownerId: data.ownerId,
+        fileId: data.metadata.fileId,
+      },
+    ]
+  }
+
+  // eslint-disable-next-line class-methods-use-this
+  title() {
+    return 'Chapter IncreaseFileVersion Command'
+  }
+
+  async run() {
+    const bookComponent = new BookComponent(this.data)
+    await bookComponent.save()
+
+    const bookComponentLatestVersion = await BookComponentVersion.query()
+      .findOne({
+        bookComponentId: this.data.bookComponentVersionId,
+      })
+      .orderBy('created', 'desc')
+
+    const bookComponentVersion = new BookComponentVersion({
+      bookComponentId: this.data.bookComponentVersionId,
+      ...pick(this.data, [
+        'ownerId',
+        'bookId',
+        'abstract',
+        'metadata',
+        'title',
+      ]),
+      versionName: (
+        Number.parseInt(
+          (bookComponentLatestVersion || {}).versionName || 0,
+          10,
+        ) + 1
+      ).toString(),
+      status: 'converting',
+    })
+
+    await bookComponentVersion.save()
+
+    if (this.files.length > 0) {
+      await BookComponentVersion.relatedQuery('files')
+        .for(bookComponentVersion)
+        .insert(this.files)
+    }
+
+    return bookComponent
+  }
+}
+
+module.exports = IncreaseFileVersionCommand
