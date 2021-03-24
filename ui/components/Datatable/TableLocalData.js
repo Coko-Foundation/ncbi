@@ -52,7 +52,7 @@ const TableWrapper = styled.div`
   }
 
   .ReactVirtualized__Table__headerRow {
-    border-bottom: 2px solid ${th('colorPrimaryDark')};
+    border-bottom: 1px solid ${th('colorPrimaryDark')};
   }
 
   .ReactVirtualized__Table__headerColumn {
@@ -64,6 +64,10 @@ const TableWrapper = styled.div`
   .ReactVirtualized__Table__rowColumn {
     font-size: ${th('fontSizeBase')};
     justify-content: left !important;
+  }
+
+  .ReactVirtualized__Table__row {
+    border-bottom: 1px solid #eee;
   }
 
   .ReactVirtualized__Table__row :hover {

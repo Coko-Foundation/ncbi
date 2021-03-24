@@ -5,12 +5,9 @@
 /* stylelint-disable declaration-no-important */
 
 import React, { useState, useEffect } from 'react'
-import { useMutation } from '@apollo/client'
-import { getOperationName } from '@apollo/client/utilities'
 import { SelectDropdown } from '@pubsweet/ui'
 import styled from 'styled-components'
-import { Button, Modal, ModalFooter } from '../../../../components'
-import query from '../../graphql'
+import { Button, Modal, ModalFooter } from '../../../components'
 
 const ModalBody = styled.div`
   align-items: center;
@@ -25,12 +22,11 @@ const ConfirmDeleteSupplementaryFile = ({
   fileDetails,
   hasMultipleVersions,
   setSupplementaryFiles,
-  supp_files,
+  filesList,
   disabled,
+  deleteFileMutation,
 }) => {
   const [modalIsOpen, setIsOpen] = useState(false)
-
-  const [deleteSupplementaryFile] = useMutation(query.DELETE_SUPPLEMENTARY_FILE)
 
   const options = [
     {
@@ -94,11 +90,7 @@ const ConfirmDeleteSupplementaryFile = ({
           <Button
             data-test-id="confirm"
             onClick={async () => {
-              await deleteSupplementaryFile({
-                refetchQueries: [
-                  getOperationName(query.GET_BOOK_USERS),
-                  getOperationName(query.GET_BOOK_COMPONENT),
-                ],
+              await deleteFileMutation({
                 variables: {
                   parentId: fileDetails.parentId,
                   versionName:
@@ -109,18 +101,18 @@ const ConfirmDeleteSupplementaryFile = ({
               if (
                 selectOptions.find(x => x.selected).label === 'All Versions'
               ) {
-                const files = supp_files.files.filter(
+                const files = filesList.files.filter(
                   item => item.parentId !== fileDetails.parentId,
                 )
 
-                const { more } = supp_files
+                const { more } = filesList
                 setSupplementaryFiles({ files, more })
               } else {
-                const files = supp_files.files.filter(
+                const files = filesList.files.filter(
                   item => item.id !== fileDetails.id,
                 )
 
-                const { more } = supp_files
+                const { more } = filesList
                 setSupplementaryFiles({ files, more })
               }
 

@@ -7,7 +7,7 @@ import { th, grid } from '@pubsweet/ui-toolkit'
 const StyledButton = styled(UIButton)`
   background: ${props => {
     const { status, outlined } = props
-    if (outlined) return 'transparent'
+    if (outlined) return props.background || 'transparent'
     if (status === 'secondary') return th('colorSecondary')
     if (status === 'danger') return th('colorError')
     return th('colorPrimary')
@@ -42,7 +42,7 @@ const StyledButton = styled(UIButton)`
   &:focus {
     background: ${props => {
       const { status, outlined } = props
-      if (outlined) return 'transparent'
+      if (outlined) return props.background || 'transparent'
       if (status === 'secondary') return th('colorSecondary')
       if (status === 'danger') return th('colorError')
       return th('colorPrimary')
@@ -74,7 +74,7 @@ const StyledButton = styled(UIButton)`
       const { outlined } = props
 
       if (outlined) {
-        return 'transparent'
+        return props.background || 'transparent'
       }
 
       return th('colorDisabled')
@@ -95,7 +95,7 @@ const StyledButton = styled(UIButton)`
     &:active {
       background: ${props => {
         const { outlined } = props
-        if (outlined) return 'transparent'
+        if (outlined) return props.background || 'transparent'
         return th('colorDisabled')
       }};
       cursor: not-allowed;
@@ -157,6 +157,7 @@ const Button = ({ children, icon, ...props }) => {
       onClick={onClick}
       outlined={outlined}
       status={status}
+      {...props}
     >
       {icon && iconPosition === 'start' && (
         <Icon

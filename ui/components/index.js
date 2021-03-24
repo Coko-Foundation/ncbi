@@ -52,7 +52,7 @@ export { default as DragAndDrop } from './DragAndDrop'
 export { default as DateFields } from './DateFields'
 export { default as NextPageButton } from './NextPageButton'
 export { default as ChatBox } from './ChatPanel/ChatBox'
-
+export { default as FileSection } from './FileSection/FileSection'
 export {
   LetterIcon,
   WarningIcon,
@@ -76,7 +76,14 @@ export {
   AdminIcon,
 } from './Icons'
 
-export { Line, InputWrapper, ColumnWraper, Column } from './ChatPanel/styles'
+export {
+  Line,
+  InputWrapper,
+  ColumnWraper,
+  Column,
+  Link,
+  FlexSpace,
+} from './ChatPanel/styles'
 
 export {
   TextFieldComponent,

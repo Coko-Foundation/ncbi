@@ -1,3 +1,4 @@
+/* eslint-disable no-param-reassign */
 /* eslint-disable import/prefer-default-export */
 import _ from 'lodash'
 import config from 'config'
@@ -255,4 +256,133 @@ export const getBookComponentReviewResponse = ({ bookTeams, component }) => {
 export const onClickFileDownload = fileId => {
   const fileLink = `${config['pubsweet-client'].baseUrl}/downloadFileVersion?id=${fileId}&category=comment`
   window.location.href = fileLink
+}
+
+export const getDownloadLink = (fileId, category) => {
+  return `${config['pubsweet-client'].baseUrl}/downloadFileVersion?id=${fileId}&category=${category}`
+}
+
+export const checkFileNames = (file1, file2) =>
+  file2 &&
+  file1 &&
+  file2.replace(/\.[^/.]+$/, '') !== file1.replace(/\.[^/.]+$/, '')
+
+export const validateFilesBulkupload = (files, bookComponents = []) => {
+  files.map(file => {
+    const filename = file.name.replace(/\.[^/.]+$/, '')
+    const regex = new RegExp('^[A-Za-z0-9-_\\.]+$')
+    const regexnumeral = /^\d/
+    const whitespaceregex = /\s/
+
+    if (filename.length > 20) {
+      file.errors.push(
+        'The filename is too long. Filenames are limited to 19 characters',
+      )
+    }
+
+    if (whitespaceregex.test(filename)) {
+      file.errors.push('Filenames must not contain spaces')
+      file.status = 'inValid'
+      return file
+    }
+
+    if (!regex.test(filename)) {
+      file.errors.push(
+        'The filename includes unsupported characters. Filenames must only contain letters, numbers, hyphens, dashes, periods and underscores',
+      )
+    }
+
+    if (regexnumeral.test(filename)) {
+      // Return true
+      file.errors.push('Filenames must not begin with a numeral')
+    }
+
+    if (bookComponents.filter(x => x === file.name).length) {
+      file.errors.push('Duplicate upload. File is currently converting.')
+    }
+
+    if (file.errors.length > 0) {
+      file.status = 'inValid'
+    }
+
+    return file
+  })
+
+  return files
+}
+
+export const validateFileName = (files, fileNameCompare) => {
+  files.map(file => {
+    const filename = file.name.replace(/\.[^/.]+$/, '')
+
+    if (checkFileNames(filename, fileNameCompare)) {
+      file.errors.push(
+        `Filename does not match previous version (${fileNameCompare})`,
+      )
+    }
+
+    if (file.errors.length > 0) {
+      file.status = 'inValid'
+    }
+
+    return file
+  })
+
+  return files
+}
+
+export const validateSuplementaryFile = (files, existingFilesList) => {
+  files.map(file => {
+    const parts = file.name.split('.')
+    const fileExtention = parts[parts.length - 1]
+
+    const filename = file.name.replace(/\.[^/.]+$/, '')
+    const regex = new RegExp('^[A-Za-z0-9-_\\.]+$')
+    const whitespaceregex = /\s/
+
+    const ACCEPTED_TYPES_SUPPLEMENTARY =
+      '.doc,.docx,application/msword,.pdf,.ppt,.txt,.xml,.csv,.xls ,.mov,.avi,.mpg,.mpeg,.mp4,.mkv,.flv,.wmv,.zip'
+
+    const validextentions = ACCEPTED_TYPES_SUPPLEMENTARY.split(',')
+
+    if (!validextentions.includes(`.${fileExtention}`)) {
+      file.errors.push('Not a valid file type')
+    }
+
+    if (existingFilesList.includes(file.name)) {
+      file.errors.push('All file names must be unique within a package')
+      file.status = 'inValid'
+      return file
+    }
+
+    if (whitespaceregex.test(filename)) {
+      file.errors.push('Filenames must not contain spaces')
+      file.status = 'inValid'
+      return file
+    }
+
+    if (!regex.test(filename)) {
+      file.errors.push(
+        'The filename includes unsupported characters. Filenames must only contain letters, numbers, hyphens, dashes, periods and underscores',
+      )
+    }
+
+    return file
+  })
+
+  return files
+}
+
+export const validateSuplementaryFileReplace = (files, existingFilesList) => {
+  files.map(file => {
+    if (file.name !== existingFilesList) {
+      file.errors.push(
+        `Filename does not match previous version (${existingFilesList})`,
+      )
+    }
+
+    return file
+  })
+
+  return files
 }

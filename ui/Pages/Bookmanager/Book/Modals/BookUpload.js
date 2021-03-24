@@ -23,6 +23,7 @@ import {
   ProgressBar,
   Button,
 } from '../../../../components'
+import { validateFilesBulkupload } from '../../../../common/utils'
 import query from '../../graphql'
 
 const Root = styled.div`
@@ -102,6 +103,17 @@ const FixedUploadConvertLoader = styled.div`
 `
 
 export default ({ book }) => {
+  let convertingBookComp = []
+
+  if (book?.bookComponents) {
+    convertingBookComp = book?.bookComponents.filter(
+      x =>
+        x.status === 'converting' || x.fileVersions[0]?.status === 'converting',
+    )
+  }
+
+  convertingBookComp = convertingBookComp.map(x => x.metadata?.filename)
+
   const {
     dispatch,
     getInputProps,
@@ -109,7 +121,9 @@ export default ({ book }) => {
     fileList,
     currentFile = {},
     isValid,
-  } = useUploadFile(book)
+  } = useUploadFile({
+    validationFn: files => validateFilesBulkupload(files, convertingBookComp),
+  })
 
   const [modalIsOpen, setIsOpen] = useState(false)
 

@@ -1,5 +1,5 @@
 import styled from 'styled-components'
-import { Icon } from '@pubsweet/ui'
+import { Icon, Link as uiLink } from '@pubsweet/ui'
 import { th } from '@pubsweet/ui-toolkit'
 
 import Modal from 'react-modal'
@@ -242,9 +242,23 @@ export const SendButton = styled(Button)`
 `
 
 export const Line = styled.div`
-  border: 1px solid ${th('colorPrimaryDarker')};
+  border-top: 1px solid ${th('colorPrimaryDarker')};
   height: 0px;
   margin-bottom: ${th('gridUnit')};
+`
+
+export const Link = styled(uiLink)`
+  line-height: calc(${th('gridUnit')} * 2);
+  text-align: left;
+  text-transform: none;
+  white-space: break-spaces;
+`
+
+export const FlexSpace = styled.div`
+  display: flex;
+  flex-direction: row;
+  justify-content: space-evenly;
+  width: 100%;
 `
 
 export const InputWrapper = styled.div`
