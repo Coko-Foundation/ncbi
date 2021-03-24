@@ -26,50 +26,19 @@ class Organisation extends BaseModel {
         name: {
           type: ['string', 'null'],
         },
+        abbreviation: {
+          type: ['string', 'null'],
+        },
+        publisherId: {
+          type: ['string', 'null'],
+        },
         settings: {
           default: {
-            bookCompProcessing: {},
-            bookProcessing: {},
+            xml: false,
+            pdf: false,
+            word: false,
+            collections: false,
             type: '',
-          },
-          properties: {
-            type: {
-              type: ['string', 'null'],
-            },
-            bookCompProcessing: {
-              default: {
-                xml: false,
-                pdf: false,
-                word: false,
-              },
-              properties: {
-                xml: {
-                  type: ['boolean', false],
-                },
-                pdf: {
-                  type: ['boolean', false],
-                },
-                word: {
-                  type: ['boolean', false],
-                },
-              },
-              type: ['object'],
-            },
-            bookProcessing: {
-              default: {
-                xml: false,
-                pdf: false,
-              },
-              properties: {
-                xml: {
-                  type: ['boolean', false],
-                },
-                pdf: {
-                  type: ['boolean', false],
-                },
-              },
-              type: ['object'],
-            },
           },
           type: 'object',
         },

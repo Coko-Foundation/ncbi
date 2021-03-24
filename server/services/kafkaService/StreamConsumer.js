@@ -2,14 +2,15 @@
 /* eslint-disable no-return-await */
 /* eslint-disable no-plusplus */
 /* eslint-disable class-methods-use-this */
-const { NcbiNotificationMessage } = require('@pubsweet/models')
 
 const {
   logger: { getRawLogger },
 } = require('@coko/server')
 
-const NcbiParse = require('../ncbiConnectionManager/ncbiParse')
-const ExtractFiles = require('../ncbiConnectionManager/ExtractFiles')
+const { ActivityLog } = require('@pubsweet/models')
+
+const NcbiParse = require('../handleNcbiMessage/ncbiParse')
+const ExtractFactory = require('../ExtractFiles/ExtractFactory')
 
 const logger = getRawLogger()
 class StreamConsumer {
@@ -76,13 +77,21 @@ class StreamConsumer {
   }
 
   setupStreamToEntity(Entity) {
-    const entity = new Entity()
+    let entity = {}
 
     this.stream.on('data', async msgs => {
-      const notifications = []
+      entity = new Entity()
 
       for (let i = 0; i < msgs.length; i++) {
         const data = msgs[i].value.toString('utf8')
+
+        const activitylog = new ActivityLog({
+          data,
+          action: `incoming_${this.topic}`,
+          tableName: 'ncbi_notification_messages',
+        })
+
+        const savedActivity = await activitylog.save()
 
         logger.kafka(
           `Got Message from ncbi server topic: ${this.topic} data: ${data}`,
@@ -90,38 +99,35 @@ class StreamConsumer {
 
         // Parse Message
         const ncbiParse = new NcbiParse(this.topic)
-        const parsed = await ncbiParse.parseMessage(data)
 
-        if (parsed) {
-          if (parsed.status > 0) {
-            logger.kafka(`There was an error during ncbi conversion`)
+        const notification = await ncbiParse.parseMessage(data)
+
+        if (await entity.validateMessage(notification)) {
+          if (notification) {
+            await ActivityLog.query()
+              .patch({
+                objectId: notification.id,
+              })
+              .findOne({
+                id: savedActivity.id,
+              })
           }
 
-          notifications.push(ncbiParse)
+          entity.setNotifications(ncbiParse)
         }
       }
 
       logger.kafka(`Start extract files of notification`)
 
-      const extractFiles = new ExtractFiles(notifications)
-      entity.setFiles(await extractFiles.start())
-      entity.setNotifications(notifications)
+      const extractFiles = ExtractFactory.create(entity)
+
+      if (extractFiles) {
+        entity.setFiles(await extractFiles.start())
+      }
 
       await entity.handleMessage()
 
-      await Promise.all(
-        notifications.map(async notification => {
-          await NcbiNotificationMessage.query()
-            .patch({
-              proccessed: true,
-            })
-            .findOne({
-              jobId: notification.data.job_id || notification.data.package_id,
-              proccessed: false,
-              uploaded: true,
-            })
-        }),
-      )
+      await entity.messageProcessed()
     })
 
     this.stream.on('end', props => entity.finished(props))

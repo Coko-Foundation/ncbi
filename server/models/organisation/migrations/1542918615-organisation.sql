@@ -5,7 +5,9 @@ create table organisations (
   updated timestamp with time zone,
   name varchar(255),
   email varchar(255),
+  abbreviation varchar(255),
   agreement Boolean NOT NULL default false,
+  publisher_id text,
   settings jsonb,
   document tsvector
 );

@@ -29,6 +29,7 @@ const fixtures = {
 
 const createBookAndOrganization = async (orgInput, bookInput, graphqlQuery) => {
   const organisation = await createOrganization(orgInput, graphqlQuery)
+
   const book = await createBook(
     {
       ...bookInput,
@@ -55,6 +56,7 @@ const createOrganization = async (input, graphqlQuery) => {
       },
     },
   )
+
   return body.data.createOrganisation
 }
 
@@ -75,7 +77,7 @@ const createBook = async (input, graphqlQuery) => {
               chapterIndependently
               multiplePublishedVersions
               publishPdfDownload
-              completeBook
+              wholeBook
               eachChapter
             }
           }
@@ -127,6 +129,7 @@ describe.skip('Book GraphQL', () => {
       email: 'org@test.org',
       name: 'testorg',
     }
+
     const organisation = await createOrganization(input, graphqlQuery)
 
     await new Book({
@@ -173,7 +176,7 @@ describe.skip('Book GraphQL', () => {
     const createInput = {
       settings: {
         chapterIndependently: false,
-        completeBook: false,
+        wholeBook: false,
         eachChapter: true,
         multiplePublishedVersions: true,
         publishPdfDownload: false,
@@ -190,11 +193,10 @@ describe.skip('Book GraphQL', () => {
 
     expect(book).toMatchObject({
       data: {
-        createBook: Object.assign(
-          {},
-          { organisation: { id: organisation.id, name: input.name } },
-          createInput,
-        ),
+        createBook: {
+          organisation: { id: organisation.id, name: input.name },
+          ...createInput,
+        },
       },
     })
   })
@@ -211,7 +213,7 @@ describe.skip('Book GraphQL', () => {
       },
       settings: {
         chapterIndependently: false,
-        completeBook: false,
+        wholeBook: false,
         eachChapter: true,
         multiplePublishedVersions: true,
         publishPdfDownload: false,
@@ -255,6 +257,7 @@ describe.skip('Book GraphQL', () => {
       createInput,
       graphqlQuery,
     )
+
     const { body } = await graphqlQuery(
       `mutation ($id: ID!, $input: UpdateInput)
         {
@@ -262,10 +265,10 @@ describe.skip('Book GraphQL', () => {
             id
             title
             abstract
-            edition
+            edwholeBook
             settings {
               chapterIndependently
-              completeBook
+              wholeBook
               eachChapter
               multiplePublishedVersions
               publishPdfDownload
@@ -305,7 +308,7 @@ describe.skip('Book GraphQL', () => {
 
     expect(body).toMatchObject({
       data: {
-        updateBook: Object.assign({}, { metadata }, updateFields),
+        updateBook: { metadata, ...updateFields },
       },
     })
   })
@@ -319,7 +322,7 @@ describe.skip('Book GraphQL', () => {
     const createInput = {
       settings: {
         chapterIndependently: false,
-        completeBook: false,
+        wholeBook: false,
         eachChapter: true,
         multiplePublishedVersions: true,
         publishPdfDownload: false,

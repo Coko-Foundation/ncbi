@@ -41,6 +41,8 @@ const FieldWithError = styled.div`
 
 const Label = styled.label`
   font-weight: ${props => (props.strong ? '600' : '400')};
+  line-height: 16px;
+  margin-bottom: 4px;
 `
 
 export const TextFieldComponent = ({
@@ -124,9 +126,16 @@ const customStyles = {
   }),
   option: (styles, { data, isDisabled, isFocused, isSelected }) => ({
     ...styles,
-    backgroundColor: isFocused || isSelected ? '#d2dde9' : 'transparent',
+    // eslint-disable-next-line no-nested-ternary
+    backgroundColor: isSelected
+      ? '#205493'
+      : isFocused
+      ? '#9CB8D9'
+      : 'transparent',
     borderBottom: '1px solid #aeb0b5',
-    color: `${th('colorText')}`,
+    // eslint-disable-next-line no-nested-ternary
+    color: isDisabled ? '#888' : isSelected ? 'white' : `${th('colorText')}`,
+    cursor: isDisabled ? 'not-allowed' : 'pointer',
     paddingLeft: '24px',
     textAlign: 'start',
   }),
@@ -144,6 +153,7 @@ export const SelectComponent = ({
   label,
   required,
   strong,
+  disabled = false,
 }) => {
   const fieldLabel = label && `${label}${required ? ' *' : ' '}`
 
@@ -158,6 +168,7 @@ export const SelectComponent = ({
         <Select
           className={className || 'select-test'}
           closeMenuOnSelect={!multiple}
+          isDisabled={disabled}
           isMulti={multiple}
           menuPortalTarget={menuPortalTarget || document.body}
           name={name}
@@ -202,22 +213,24 @@ export const ToggleComponent = ({
   disabled,
   'data-test-id': dataTestId,
 }) => (
-  <Toggle
-    checked={field.value}
-    data-test-id={dataTestId}
-    disabled={disabled}
-    label={label}
-    labelChecked={labelChecked}
-    locked={locked}
-    name={field.name}
-    onClick={value => {
-      setFieldValue(field.name, !field.value)
+  <Wrapper>
+    <Toggle
+      checked={field.value}
+      data-test-id={dataTestId}
+      disabled={disabled}
+      label={label}
+      labelChecked={labelChecked}
+      locked={locked}
+      name={field.name}
+      onClick={value => {
+        setFieldValue(field.name, !field.value)
 
-      if (onClick) {
-        onClick(!field.value)
-      }
-    }}
-  />
+        if (onClick) {
+          onClick(!field.value)
+        }
+      }}
+    />
+  </Wrapper>
 )
 
 export const CheckBoxComponent = ({
@@ -256,6 +269,7 @@ export const TextAreaFieldComponent = ({
     if (isTouched) return true
     return false
   }
+
   const validationStatus = () => {
     if (showError()) return 'error'
     return 'default'
@@ -263,7 +277,7 @@ export const TextAreaFieldComponent = ({
 
   return (
     <Wrapper className={className} inline={inline}>
-      {inline && <label>{fieldLabel}</label>}
+      {inline && <Label>{fieldLabel}</Label>}
       <FieldWithError>
         <TextArea
           label={inline ? null : fieldLabel}

@@ -12,6 +12,7 @@ class TocEntry extends XmlBuilder {
 
   content() {
     let label = ''
+
     if (this.context.settings.toc.order_chapters_by === 'number') {
       label = `<label>${this.data.metadata.chapter_number}</label>`
     }

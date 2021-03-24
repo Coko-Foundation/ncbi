@@ -24,21 +24,22 @@ const Wraper = styled.div`
   flex-direction: column;
   padding: ${th('gridUnit')};
 `
+
 const SelectWraper = styled.div`
   max-width: 350px;
 `
 
 const ChildInput = styled.div`
   label {
-    padding-left: calc(${th('gridUnit')} * 4);
     color: ${th('colorText')};
+    padding-left: calc(${th('gridUnit')} * 4);
     width: 38%;
   }
 `
 
 const UiText = styled.div`
-  width: 70%;
   height: calc(${th('gridUnit')} * 4);
+  width: 70%;
 `
 
 const Basic = ({
@@ -58,14 +59,17 @@ const Basic = ({
     triggerSave: async () => {
       submitForm()
       const isValid = await validateForm()
+
       if (isEmpty(isValid)) {
         return values
       }
+
       return false
     },
   }))
 
   const { s } = useContext(ConstantsContext)
+
   const citationTypeOptions = [
     { label: s('book.citationType.harvard'), value: 0 },
     { label: s('book.citationType.numberedSquare'), value: 1 },
@@ -73,6 +77,7 @@ const Basic = ({
     { label: s('book.citationType.harvardNumberedSquare'), value: 3 },
     { label: s('book.citationType.harvardNumberedParentheses'), value: 4 },
   ]
+
   const orderChapterOptions = [
     {
       label: s('book.orderChapters.manualOrder'),
@@ -93,29 +98,32 @@ const Basic = ({
       value: 'updated',
     },
   ]
+
   const displayheadingsOptions = [
     {
       label: s('book.displayHeadings.chapterTitle'),
-      value: 'chapterTitle',
+      value: '1',
     },
     {
       label: s('book.displayHeadings.chapterTitleMainSectionHeadings'),
-      value: 'chapterTitleMainSections',
+      value: '2',
     },
   ]
+
   const publicationDateOptions = [
     { label: 'Year (YYYY)', value: 'YYYY' },
     { label: 'Year range (YYYY-YYYY)', value: 'YYYY-YYYY' },
     { label: 'Month/Year (MM/YYYY)', value: 'MM/YYYY' },
     { label: 'Day/Month/Year (DD/MM/YYYY)', value: 'DD/MM/YYYY' },
   ]
+
   const chapterDateOptions = [
     { label: 'Month/Year (MM/YYYY)', value: 'MM/YYYY' },
     { label: 'Day/Month/Year (DD/MM/YYYY)', value: 'DD/MM/YYYY' },
   ]
 
-  const { eachChapter, completeBook } = values.settings
-  const hasSelectedOne = eachChapter || completeBook
+  const { eachChapter, wholeBook } = values.settings
+  const hasSelectedOne = eachChapter || wholeBook
   return (
     <div>
       <Form onSubmit={handleSubmit}>
@@ -170,9 +178,10 @@ const Basic = ({
               name="settings.publishPdfDownload"
               onClick={value => {
                 setFieldValue('settings.publishPdfDownload', value)
+
                 if (!value) {
                   setFieldValue('settings.eachChapter', value)
-                  setFieldValue('settings.completeBook', value)
+                  setFieldValue('settings.wholeBook', value)
                 }
               }}
               readonly={editMode}
@@ -197,19 +206,17 @@ const Basic = ({
             <ErrorMessage component={ErrorText} name="settings.eachChapter" />
 
             <InputWrapper>
-              <label htmlFor="settings.completeBook">
-                {s('book.completeBook')}
-              </label>
+              <label htmlFor="settings.wholeBook">{s('book.wholeBook')}</label>
               <Field
                 component={ToggleComponent}
                 disabled={!values.settings.publishPdfDownload}
-                name="settings.completeBook"
+                name="settings.wholeBook"
               />
             </InputWrapper>
             {values.settings.publishPdfDownload && !hasSelectedOne ? (
               <ErrorText>{errors.publishPdfDownload}</ErrorText>
             ) : null}
-            <ErrorMessage component={ErrorText} name="settings.completeBook" />
+            <ErrorMessage component={ErrorText} name="settings.wholeBook" />
           </ChildInput>
           <br />
           <InputWrapper>
@@ -316,13 +323,13 @@ const Basic = ({
               />
             </InputWrapper>
             <InputWrapper>
-              <label htmlFor="settings.toc.display_headings">
+              <label htmlFor="settings.toc.tocMaxDepth">
                 {s('book.displayHeadings.name')}
               </label>
               <Field
                 component={SelectComponent}
-                dataTestId="display_headings"
-                name="settings.toc.display_headings"
+                dataTestId="tocMaxDepth"
+                name="settings.toc.tocMaxDepth"
                 options={displayheadingsOptions}
                 readonly={editMode}
               />
@@ -333,10 +340,12 @@ const Basic = ({
               <strong>{s('book.displayChapterMetadata')}</strong>
             </div>
             <InputWrapper>
-              <label htmlFor="settings.toc.author">{s('book.authors')}</label>
+              <label htmlFor="settings.toc.contributors">
+                {s('book.authors')}
+              </label>
               <Field
                 component={ToggleComponent}
-                name="settings.toc.author"
+                name="settings.toc.contributors"
                 readonly={editMode}
               />
             </InputWrapper>
@@ -374,12 +383,12 @@ const Basic = ({
               />
             </InputWrapper>
             <InputWrapper>
-              <label htmlFor="settings.toc.alt_title">
+              <label htmlFor="settings.toc.allTitle">
                 {s('book.altTitle')}
               </label>
               <Field
                 component={ToggleComponent}
-                name="settings.toc.alt_title"
+                name="settings.toc.allTitle"
                 readonly={editMode}
               />
             </InputWrapper>
@@ -402,7 +411,7 @@ const FormBookMetadata = withFormik({
       multiplePublishedVersions:
         (values || {}).settings.multiplePublishedVersions || false,
       publishPdfDownload: (values || {}).settings.publishPdfDownload || false,
-      completeBook: (values || {}).settings.completeBook || false,
+      wholeBook: (values || {}).settings.wholeBook || false,
       eachChapter: (values || {}).settings.eachChapter || false,
       requireApprovalPreview:
         (values || {}).settings.requireApprovalPreview || false,
@@ -420,28 +429,29 @@ const FormBookMetadata = withFormik({
           (((values || {}).settings || {}).toc || {}).order_parts_by || '',
         order_chapters_by:
           (((values || {}).settings || {}).toc || {}).order_chapters_by || '',
-        display_headings:
-          (((values || {}).settings || {}).toc || {}).display_headings || '',
-        author: (((values || {}).settings || {}).toc || {}).author || false,
+        tocMaxDepth:
+          (((values || {}).settings || {}).toc || {}).tocMaxDepth || '',
+        contributors:
+          (((values || {}).settings || {}).toc || {}).contributors || false,
         date_created:
           (((values || {}).settings || {}).toc || {}).date_created || false,
         date_updated:
           (((values || {}).settings || {}).toc || {}).date_updated || false,
         subtitle: (((values || {}).settings || {}).toc || {}).subtitle || false,
-        alt_title:
-          (((values || {}).settings || {}).toc || {}).alt_title || false,
+        allTitle: (((values || {}).settings || {}).toc || {}).allTitle || false,
       },
     },
     workflow: `${(values || {}).workflow} to XML`,
   }),
   validate: values => {
     const errors = {}
-    const { publishPdfDownload, eachChapter, completeBook } = values.settings
-    const hasSelectedOne = eachChapter || completeBook
+    const { publishPdfDownload, eachChapter, wholeBook } = values.settings
+    const hasSelectedOne = eachChapter || wholeBook
 
     publishPdfDownload && !hasSelectedOne
       ? (errors.publishPdfDownload = 'You must select at least one option')
       : null
+
     return errors
   },
 })(Basic)

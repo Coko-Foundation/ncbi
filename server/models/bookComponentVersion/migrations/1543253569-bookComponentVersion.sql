@@ -8,7 +8,7 @@ create table book_component_version (
   -- foreign
   book_id uuid not null references books,
   book_component_id uuid not null references book_component(book_component_version_id) INITIALLY DEFERRED,
-  owner_id uuid not null references users,
+  owner_id uuid references users,
 
   -- own
   abstract text,

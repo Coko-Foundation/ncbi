@@ -15,6 +15,8 @@ create table books (
   -- own
   status text default 'progress',
   agreement Boolean NOT NULL default false,
+  domain_id text,
+  domain text,
   abstract text,
   title text,
   workflow text,

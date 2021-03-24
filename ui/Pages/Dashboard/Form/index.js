@@ -1,7 +1,11 @@
 // eslint-disable-next-line import/prefer-default-export
-export { default as FormBook } from './FormBook'
+export { default as BookStep1 } from './BookStep1'
 
-export { default as FormCollection } from './FormCollection'
+export { default as BookStep2 } from './BookStep2'
+
+export { default as CollectionStep1 } from './CollectionStep1'
+
+export { default as CollectionStep2 } from './CollectionStep2'
 
 export { default as OrganisationInput } from './OrganisationInput'
 

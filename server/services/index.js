@@ -1,13 +1,10 @@
 const TeamMemberFactory = require('./team/teamMemberFactory')
-const TeamService = require('./team/teamService')
-const TeamMemberService = require('./team/teamMemberService')
-const BookCreateService = require('./book/bookCreateService')
 const BookService = require('./book/bookService')
 const BookComponentOrder = require('./bookComponent/bookComponentOrder')
 const DivisionService = require('./division/divisionService')
 const SearchService = require('./search/searchService')
 const StreamService = require('./stream/streamService')
-const WordPackage = require('./ncbiConnectionManager/wordPackage')
+const PackageCollection = require('./ncbiConnectionManager/packageCollection')
 const BookComponentService = require('./bookComponent/bookComponentService')
 const FileService = require('./file/fileService')
 const BookPart = require('./xmlBaseModel/bookPart')
@@ -16,26 +13,27 @@ const ParseMessage = require('./review/parseMessage')
 const ReviewService = require('./review/review')
 const BookComponentStatus = require('./bookComponent/bookComponentStatus')
 const FileVersionStatus = require('./bookComponent/fileVersionStatus')
-const Chapter = require('./ChapterService/chapter')
+const Chapter = require('./CommandService/chapterCommands/chapter')
+const Domain = require('./CommandService/domainCommands/domain')
+const Publisher = require('./CommandService/publisherCommands/publisher')
 
 module.exports = {
   BookComponentService,
   BookComponentStatus,
-  BookCreateService,
   BookComponentOrder,
   BookPart,
   BookService,
   Chapter,
   DivisionService,
+  Domain,
   FileService,
   FileVersionStatus,
   ParseMessage,
+  Publisher,
   ReviewService,
   SearchService,
   StreamService,
   TeamMemberFactory,
-  TeamMemberService,
-  TeamService,
-  WordPackage,
+  PackageCollection,
   XmlFactory,
 }

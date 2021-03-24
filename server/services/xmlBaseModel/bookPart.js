@@ -13,7 +13,7 @@ class BookPart extends XmlBase {
       },
       metadata: {
         path: {
-          location: `book-part-meta`,
+          location: [`book-part-meta`, `article-meta`],
         },
       },
       namedBookPartBody: {

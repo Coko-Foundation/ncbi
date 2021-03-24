@@ -1,7 +1,9 @@
 /* eslint-disable global-require */
 const { Model } = require('objection')
 const BaseModel = require('@pubsweet/base-model')
+const { Team } = require('@pubsweet/models')
 const { model: BookComponent } = require('../bookComponent')
+const { model: Division } = require('../division')
 
 class Book extends BaseModel {
   constructor(properties) {
@@ -15,7 +17,6 @@ class Book extends BaseModel {
 
   static get relationMappings() {
     const { model: Organisation } = require('../organisation')
-    const { model: Division } = require('../division')
     const { model: File } = require('../file')
 
     return {
@@ -78,10 +79,15 @@ class Book extends BaseModel {
           format: 'uuid',
           type: ['string', 'null'],
         },
+        domainId: {
+          type: ['string', 'null'],
+        },
+        domain: {
+          type: ['string', 'null'],
+        },
         metadata: {
           default: {
             author: [],
-            bookId: '',
             editor: [],
             language: 'en',
             pub_date: null,
@@ -118,9 +124,6 @@ class Book extends BaseModel {
                 type: ['object'],
               },
               type: 'array',
-            },
-            bookId: {
-              type: ['string', 'null'],
             },
             editor: {
               default: [],
@@ -173,19 +176,24 @@ class Book extends BaseModel {
           format: 'uuid',
           type: ['string'],
         },
-        parentBookId: {
-          format: 'uuid',
-          type: ['string', 'null'],
-        },
         settings: {
           default: {
             chapterIndependently: false,
-            completeBook: false,
+            wholeBook: false,
             eachChapter: false,
             multiplePublishedVersions: false,
             publishPdfDownload: false,
             requireApprovalPreview: false,
-            toc: {},
+            toc: {
+              allTitle: false,
+              contributors: false,
+              documentHistory: false,
+              tocMaxDepth: null,
+              group_chapters_in_parts: false,
+              add_body_to_parts: false,
+              order_chapters_by: 'manual',
+              subtitle: false,
+            },
             citationType: 0,
           },
           properties: {
@@ -201,13 +209,25 @@ class Book extends BaseModel {
             formatChapterDate: {
               type: ['string', 'null'],
             },
-            completeBook: {
+            // wholeBook
+            'create-wholebook-pdf': {
               type: ['boolean', false],
             },
-            eachChapter: {
+            'alternate-versions-pdf-book': {
               type: ['boolean', false],
             },
-            multiplePublishedVersions: {
+            // eachChapter
+            'alternate-versions-pdf': {
+              type: ['boolean', false],
+            },
+            'create-pdf': {
+              type: ['boolean', false],
+            },
+            // multiplePublishedVersions
+            'ignore-bookorder': {
+              type: ['boolean', false],
+            },
+            'issue-versions': {
               type: ['boolean', false],
             },
             publishPdfDownload: {
@@ -217,24 +237,17 @@ class Book extends BaseModel {
               type: ['boolean', false],
             },
             toc: {
-              default: {
-                display_headings: 'chapterTitle',
-                order_chapters_by: 'manual',
-              },
               properties: {
-                alt_title: {
+                allTitle: {
                   type: ['boolean', false],
                 },
-                author: {
+                contributors: {
                   type: ['boolean', false],
                 },
-                date_created: {
+                documentHistory: {
                   type: ['boolean', false],
                 },
-                date_updated: {
-                  type: ['boolean', false],
-                },
-                display_headings: {
+                tocMaxDepth: {
                   type: ['string', 'null'],
                 },
                 group_chapters_in_parts: {
@@ -277,8 +290,6 @@ class Book extends BaseModel {
   }
 
   getDivisions() {
-    const { model: Division } = require('../division')
-
     return this.$query()
       .joinEager('divisions')
       .orderByRaw(
@@ -298,6 +309,67 @@ class Book extends BaseModel {
 
   getFile() {
     return this.$query().joinEager('file')
+  }
+
+  static async create(data) {
+    // Create Book
+    const book = new Book(data)
+    const savedBook = await book.save()
+
+    // Create Division
+    const createdDivisions = await Promise.all(
+      Division.DivisionConfig.map(
+        async label =>
+          // eslint-disable-next-line no-return-await
+          await new Division({
+            bookComponents: [],
+            bookId: book.id,
+            label,
+          }).save(),
+      ),
+    )
+
+    // Update Divisions to the book
+    savedBook.divisions = createdDivisions.map(d => d.id)
+
+    await savedBook.save()
+
+    const bookTeams = Book.Teams()
+
+    savedBook.teams = await Promise.all(
+      Object.keys(bookTeams).map(
+        async team =>
+          // eslint-disable-next-line no-return-await
+          await Team.query().upsertGraphAndFetch({
+            name: bookTeams[team].name,
+            objectId: savedBook.id,
+            objectType: savedBook.type,
+            role: team,
+          }),
+      ),
+    )
+
+    return savedBook
+  }
+
+  static Teams() {
+    return {
+      author: {
+        name: 'Author',
+      },
+      // copyeditor: {
+      //   name: 'Copy Editor',
+      // },
+      editor: {
+        name: 'Editor',
+      },
+      // peerReviewer: {
+      //   name: 'Peer Reviewer',
+      // },
+      Previewer: {
+        name: 'Previewer',
+      },
+    }
   }
 }
 
