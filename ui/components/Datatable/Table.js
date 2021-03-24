@@ -61,7 +61,7 @@ const TableWrapper = styled.div`
   }
 
   .ReactVirtualized__Table__headerRow {
-    border-bottom: 2px solid #212121;
+    border-bottom: 1px solid #212121;
     font-family: ${th('fontInterface')};
     font-size: 11pt;
     font-weight: 600;
@@ -72,6 +72,10 @@ const TableWrapper = styled.div`
     margin-left: 0;
     margin-right: 0;
     padding-left: calc(${th('gridUnit')} * 2);
+  }
+
+  .ReactVirtualized__Table__row {
+    border-bottom: 1px solid #eee;
   }
 
   .ReactVirtualized__Table__row :hover {

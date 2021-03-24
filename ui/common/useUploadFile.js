@@ -5,50 +5,6 @@ import { useEffect, useReducer, createRef } from 'react'
 import { useSubscription } from '@apollo/client'
 import query from '../Pages/Bookmanager/graphql'
 
-const validateFiles = (files, bookComponents = []) => {
-  files.map(file => {
-    const filename = file.name.replace(/\.[^/.]+$/, '')
-    const regex = new RegExp('^[A-Za-z0-9-_\\.]+$')
-    const regexnumeral = /^\d/
-    const whitespaceregex = /\s/
-
-    if (filename.length > 20) {
-      file.errors.push(
-        'The filename is too long. Filenames are limited to 19 characters',
-      )
-    }
-
-    if (whitespaceregex.test(filename)) {
-      file.errors.push('Filenames must not contain spaces')
-      file.status = 'inValid'
-      return file
-    }
-
-    if (!regex.test(filename)) {
-      file.errors.push(
-        'The filename includes unsupported characters. Filenames must only contain letters, numbers, hyphens, dashes, periods and underscores',
-      )
-    }
-
-    if (regexnumeral.test(filename)) {
-      // Return true
-      file.errors.push('Filenames must not begin with a numeral')
-    }
-
-    if (bookComponents.filter(x => x === file.name).length) {
-      file.errors.push('Duplicate upload. File is currently converting.')
-    }
-
-    if (file.errors.length > 0) {
-      file.status = 'inValid'
-    }
-
-    return file
-  })
-
-  return files
-}
-
 const reducer = (state, action) => {
   switch (action.type) {
     case 'remove': {
@@ -69,11 +25,7 @@ const reducer = (state, action) => {
 
     case 'add': {
       const stateFiles = state.files || []
-
-      const validatedFiles = validateFiles(
-        action.payload.files,
-        action.payload.bookComponents,
-      )
+      const validatedFiles = action.payload.validationFn(action.payload.files)
 
       return {
         files: [...stateFiles, ...validatedFiles],
@@ -91,7 +43,7 @@ const reducer = (state, action) => {
                 { refItem: createRef(file.name) },
               )
 
-              file = validateFiles([file])
+              file = action.payload.validationFn([file])
             }
 
             return file
@@ -124,20 +76,9 @@ const reducer = (state, action) => {
   }
 }
 
-export default book => {
+export default ({ validationFn }) => {
   const { acceptedFiles, getRootProps, getInputProps, open } = useDropzone()
   const { data } = useSubscription(query.UPLOAD_PROGRESS)
-
-  let convertingBookComp = []
-
-  if (book?.bookComponents) {
-    convertingBookComp = book?.bookComponents.filter(
-      x =>
-        x.status === 'converting' || x.fileVersions[0]?.status === 'converting',
-    )
-  }
-
-  convertingBookComp = convertingBookComp.map(x => x.metadata?.filename)
 
   const [state, dispatch] = useReducer(reducer, [])
 
@@ -163,8 +104,9 @@ export default book => {
 
       dispatch({
         payload: {
-          bookComponents: convertingBookComp,
           files: filesArray,
+          // eslint-disable-next-line no-shadow
+          validationFn: filesArray => validationFn(filesArray),
         },
         type: 'add',
       })

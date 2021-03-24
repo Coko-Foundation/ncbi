@@ -8,7 +8,7 @@ import 'react-datepicker/dist/react-datepicker.css'
 import { Tabs } from '../../../components'
 
 import BookComponentMetadata from './Metadata'
-import Files from './Files'
+import Files from './FilesTab'
 import Preview from './Preview'
 import ManageTeams from './ManageTeams'
 import Errors from './Errors'
@@ -110,7 +110,7 @@ const BookComponentTabs = ({
         key: '#files',
         content: (
           <TabContainer>
-            <Files values={bookComponent} />
+            <Files values={{ workflow: book.workflow, ...bookComponent }} />
           </TabContainer>
         ),
       },

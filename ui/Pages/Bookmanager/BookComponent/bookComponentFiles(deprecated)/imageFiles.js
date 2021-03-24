@@ -21,7 +21,7 @@ const RightButton = styled(Button)`
 
 const ImageFiles = ({ files = [] }) => {
   const [image, setImageFiles] = useState({
-    files: files[0]?.images,
+    files,
     more: false,
   })
 

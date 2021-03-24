@@ -1,11 +1,23 @@
 export { default as BookComponentTabs } from './BookComponentTabs'
+
 export { default as BookComponentMetadata } from './Metadata'
-export { default as Files } from './Files'
+
+export { default as Files } from './FilesTab'
+
 export { default as ManageTeams } from './ManageTeams'
+
 export { default as FormBookComponentTeam } from './teams/FormBookComponentTeam'
+
 export { default as Preview } from './Preview'
+
 export { default as Errors } from './Errors'
+
 export { default as ConfirmPublishing } from './ConfirmPublishing'
+
 export { default as FeedBack } from './FeedBack'
+
 export { default as ErrorsHelp } from './ErrorsHelp'
+
 export { default as ReadyToPublishModal } from './ReadyToPublishModal'
+
+export { default as ConfirmDeleteSupplementaryFile } from './ConfirmDeleteSupplementaryFile'

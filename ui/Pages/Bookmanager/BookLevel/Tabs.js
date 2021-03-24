@@ -8,7 +8,7 @@ import 'react-datepicker/dist/react-datepicker.css'
 import { Tabs as OriginalTabs } from '../../../components'
 
 import IssuesTracker from './Tabs/IssueTracker/IssueTracker'
-// import Files from '../Tabs/Files'
+import Files from './Tabs/FilesTab'
 import Preview from './Tabs/Preview'
 import Errors from './Tabs/Errors'
 
@@ -52,7 +52,12 @@ const BookProcessingTabs = ({ book }) => {
     {
       label: 'Files',
       key: '#files',
-      content: <TabContainer>{/* <Files values={book} /> */}</TabContainer>,
+      content: (
+        <TabContainer>
+          {' '}
+          <Files values={book} />{' '}
+        </TabContainer>
+      ),
     },
 
     {
@@ -89,7 +94,11 @@ const BookProcessingTabs = ({ book }) => {
     {
       label: 'Files',
       key: '#files',
-      content: <TabContainer>{/* <Files values={book} /> */}</TabContainer>,
+      content: (
+        <TabContainer>
+          <Files values={book} />
+        </TabContainer>
+      ),
     },
 
     {
