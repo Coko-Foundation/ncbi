@@ -8,6 +8,7 @@ const Wrapper = styled.div`
   align-items: center;
   display: inline-flex;
   height: 36px;
+  justify-content: start;
 `
 
 const ToggleUI = styled.div`
