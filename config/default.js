@@ -1,20 +1,11 @@
-const { deferConfig } = require('config/defer')
 const { raw } = require('config/raw')
 const path = require('path')
 const winston = require('winston')
 
 const { splat, combine, timestamp, printf } = winston.format
-const mailgun = require('nodemailer-mailgun-transport')
 
 const components = require('./components')
 const permissions = require('../server/api/graphql/_permissions')
-
-const mailTransport = mailgun({
-  auth: {
-    api_key: deferConfig(cfg => cfg.apiKey),
-    domain: deferConfig(cfg => cfg.domain),
-  },
-})
 
 const logger = winston.createLogger({
   levels: {
@@ -48,11 +39,7 @@ module.exports = {
     mode: path.join(__dirname, 'authsome.js'),
   },
   mailer: {
-    from: '',
     path: `${__dirname}/mailer`,
-    transport: {
-      mailTransport,
-    },
   },
   ncbi: {
     ftp: {
@@ -79,6 +66,7 @@ module.exports = {
     logger: raw(logger),
     pool: { idleTimeoutMillis: 1000, max: 10, min: 0 },
     tokenExpiresIn: '360 days',
+    useJobQueue: false,
   },
   permissions,
 }
