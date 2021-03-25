@@ -258,11 +258,7 @@ const Basic = ({
             <ErrorMessage component={ErrorText} name="title" />
             <InputWrapper>
               <label htmlFor="Id">ID </label>
-              <UiField
-                component={TextFieldComponent}
-                name="domain"
-                readonly={editMode}
-              />
+              <UiField component={TextFieldComponent} name="domain" readonly />
             </InputWrapper>
             <ErrorMessage component={ErrorText} name="domain" />
             <InputWrapper>

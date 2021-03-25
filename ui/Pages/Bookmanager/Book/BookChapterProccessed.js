@@ -315,12 +315,14 @@ const BookManagerPage = ({
       setPageMenu({
         payload: {
           page: [
-            <BookUpload book={data && data.getBook} key="book_upload" />,
+            data?.getBook.settings.submitFilesByUpload && (
+              <BookUpload book={data && data.getBook} key="book_upload" />
+            ),
             <BookMetadata book={data && data.getBook} key="book_meta" />,
             <BookSettings book={data && data.getBook} key="book_settings" />,
             <BookTeams book={data && data.getBook} key="book_teams" />,
           ],
-          pushRightAfter: 2,
+          pushRightAfter: data?.getBook.settings.submitFilesByUpload ? 2 : 1,
         },
         type: 'update',
       })
