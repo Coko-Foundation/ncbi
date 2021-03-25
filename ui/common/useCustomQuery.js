@@ -5,5 +5,6 @@ export default query => {
     fetchPolicy: 'no-cache',
     notifyOnNetworkStatusChange: true,
   })
+
   return [getData, { data, variables }]
 }

@@ -68,7 +68,7 @@ export default ({ organization }) => {
 
         Notification({
           type: 'danger',
-          message: <div>{errDetail.domain.map(x => x)}</div>,
+          message: <div>{errDetail.domain.join(x => `${x}<br/>`)}</div>,
         })
       })
   }

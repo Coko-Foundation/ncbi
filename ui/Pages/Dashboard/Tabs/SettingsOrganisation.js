@@ -65,6 +65,28 @@ const SettingsOrganisation = ({ organization }) => {
                   }
 
                   updateOrg({
+                    update: (store, { data: { updateOrganisation } }) => {
+                      const data = store.readQuery({
+                        query: query.GET_ORGANISATION,
+                        variables: {
+                          id: organization.id,
+                        },
+                      })
+
+                      data.getOrganisation = {
+                        ...data.getOrganisation,
+                        updateOrganisation,
+                      }
+
+                      // // Write our data back to the cache.
+                      store.writeQuery({
+                        data,
+                        query: query.GET_ORGANISATION,
+                        variables: {
+                          id: organization.id,
+                        },
+                      })
+                    },
                     variables: {
                       input: [formData],
                     },

@@ -162,11 +162,11 @@ const Basic = ({
                 <>
                   {filter(item) ? (
                     <Field
+                      checked={!!item.user}
                       component={ToggleTeam}
                       disabled={readonly || status === 'disabled'}
                       name={`teamMembers.${index}`}
                       team={item}
-                      value={!!item.user}
                     />
                   ) : null}
                 </>
@@ -191,10 +191,12 @@ const Basic = ({
                 <label htmlFor="status">Organization Membership</label>
                 <RolesWrapper>
                   <Field
+                    checked={
+                      values.teamMembers[memberIndex].status === 'enabled'
+                    }
                     component={ToggleStatus}
                     disabled={readonly}
                     name="teamMembers"
-                    value={values.teamMembers[memberIndex].status === 'enabled'}
                   />
                 </RolesWrapper>
               </>
