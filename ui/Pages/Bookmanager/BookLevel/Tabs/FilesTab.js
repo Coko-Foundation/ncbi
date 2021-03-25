@@ -14,7 +14,7 @@ import {
   Images,
   Review,
 } from '../../../../components/FilesSections'
-import { Notification, Line } from '../../../../components'
+import { Notification, TableWithToolbar } from '../../../../components'
 import query from '../../graphql'
 
 const Wraper = styled.div`
@@ -26,7 +26,6 @@ const Wraper = styled.div`
 const Files = ({ values = {} }) => {
   // eslint-disable-next-line no-restricted-globals
   location.hash = 'files'
-  console.log(values)
 
   const {
     fileVersions = [],
@@ -174,64 +173,90 @@ const Files = ({ values = {} }) => {
   const sectionProps = { workflow, type: 'Book' }
   //  //#endregion
   return (
-    <Wraper>
-      <SourceConvertedFiles
-        disableUploadButton={isFileConverting}
-        files={fileVersions}
-        isUploading={isUploading}
-        reconvertBookComponent={() =>
-          reconvertBookComponent({
-            refetchQueries: [getOperationName(query.GET_BOOK_USERS)],
-            variables: {
-              id,
-            },
-          })
-        }
-        refetchQueries={refetchQueriesFileVersion}
-        saveFileVersion={saveFileVersion}
-        sectionProps={sectionProps}
-      />
-      {workflow === 'xml' && (
-        <SupplementaryFiles
-          deleteFileMutation={deleteSupplementaryFile}
-          disableUploadButton={isFileConverting}
-          files={supplementaryFiles}
-          renameFile={renameSupplementaryFile}
-          replaceFileFn={uploadReplaceSupplementaryFn}
-          saveFileFn={uploadSupplementaryFilesFn}
-          sectionProps={sectionProps}
-          title="Publisher PDFs"
-        />
-      )}
-      <SupplementaryFiles
-        deleteFileMutation={deleteSupplementaryFile}
-        disableUploadButton={isFileConverting}
-        files={supplementaryFiles}
-        renameFile={renameSupplementaryFile}
-        replaceFileFn={uploadReplaceSupplementaryFn}
-        saveFileFn={uploadSupplementaryFilesFn}
-        sectionProps={sectionProps}
-      />
+    <TableWithToolbar>
+      {({ checkboxColumn, selectedRows, setSelectedRows }) => {
+        return (
+          <Wraper>
+            <SourceConvertedFiles
+              checkboxColumn={checkboxColumn}
+              disableUploadButton={isFileConverting}
+              files={fileVersions}
+              isUploading={isUploading}
+              reconvertBookComponent={() =>
+                reconvertBookComponent({
+                  refetchQueries: [getOperationName(query.GET_BOOK_USERS)],
+                  variables: {
+                    id,
+                  },
+                })
+              }
+              refetchQueries={refetchQueriesFileVersion}
+              saveFileVersion={saveFileVersion}
+              sectionProps={sectionProps}
+              selectedRows={selectedRows}
+              setSelectedRows={setSelectedRows}
+            />
+            {workflow === 'xml' && (
+              <SupplementaryFiles
+                checkboxColumn={checkboxColumn}
+                deleteFileMutation={deleteSupplementaryFile}
+                disableUploadButton={isFileConverting}
+                files={supplementaryFiles}
+                renameFile={renameSupplementaryFile}
+                replaceFileFn={uploadReplaceSupplementaryFn}
+                saveFileFn={uploadSupplementaryFilesFn}
+                sectionProps={sectionProps}
+                selectedRows={selectedRows}
+                setSelectedRows={setSelectedRows}
+                title="Publisher PDFs"
+              />
+            )}
+            <SupplementaryFiles
+              checkboxColumn={checkboxColumn}
+              deleteFileMutation={deleteSupplementaryFile}
+              disableUploadButton={isFileConverting}
+              files={supplementaryFiles}
+              renameFile={renameSupplementaryFile}
+              replaceFileFn={uploadReplaceSupplementaryFn}
+              saveFileFn={uploadSupplementaryFilesFn}
+              sectionProps={sectionProps}
+              selectedRows={selectedRows}
+              setSelectedRows={setSelectedRows}
+            />
 
-      <Images
-        deleteFileMutation={deleteSupplementaryFile}
-        disableUploadButton={isFileConverting}
-        files={(fileVersions.length > 0 && fileVersions[0]?.images) || []}
-        renameFile={renameSupplementaryFile}
-        replaceFileFn={uploadReplaceSupplementaryFn}
-        saveFileFn={uploadSupplementaryFilesFn}
-        sectionProps={sectionProps}
-      />
-      <Support
-        files={(fileVersions.length > 0 && fileVersions[0]?.supportFiles) || []}
-        sectionProps={sectionProps}
-      />
-      <Review
-        files={reviewsFiles || []}
-        sectionProps={sectionProps}
-        workflow={workflow}
-      />
-    </Wraper>
+            <Images
+              checkboxColumn={checkboxColumn}
+              deleteFileMutation={deleteSupplementaryFile}
+              disableUploadButton={isFileConverting}
+              files={(fileVersions.length > 0 && fileVersions[0]?.images) || []}
+              renameFile={renameSupplementaryFile}
+              replaceFileFn={uploadReplaceSupplementaryFn}
+              saveFileFn={uploadSupplementaryFilesFn}
+              sectionProps={sectionProps}
+              selectedRows={selectedRows}
+              setSelectedRows={setSelectedRows}
+            />
+            <Support
+              checkboxColumn={checkboxColumn}
+              files={
+                (fileVersions.length > 0 && fileVersions[0]?.supportFiles) || []
+              }
+              sectionProps={sectionProps}
+              selectedRows={selectedRows}
+              setSelectedRows={setSelectedRows}
+            />
+            <Review
+              checkboxColumn={checkboxColumn}
+              files={reviewsFiles || []}
+              sectionProps={sectionProps}
+              selectedRows={selectedRows}
+              setSelectedRows={setSelectedRows}
+              workflow={workflow}
+            />
+          </Wraper>
+        )
+      }}
+    </TableWithToolbar>
   )
 }
 
