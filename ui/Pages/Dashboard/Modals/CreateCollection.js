@@ -59,16 +59,20 @@ export default ({ organization }) => {
     setIsOpen(false)
   }
 
+  const { collections } = organization?.settings
+
   return (
     <>
-      <Button
-        data-test-id="create-colection-dashboard"
-        onClick={() => setIsOpen(true)}
-        outlined
-        status="primary"
-      >
-        New Collection
-      </Button>
+      {collections && (
+        <Button
+          data-test-id="create-colection-dashboard"
+          onClick={() => setIsOpen(true)}
+          outlined
+          status="primary"
+        >
+          New Collection
+        </Button>
+      )}
       <Modal isOpen={modalIsOpen}>
         <ModalHeader hideModal={() => setIsOpen(false)}>
           New collection

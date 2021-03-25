@@ -99,7 +99,7 @@ const Toggle = ({
         checked={checked}
         data-test-id={dataTestId}
         disabled={disabled || isLocked}
-        onClick={!isLocked && !disabled && onClick}
+        onClick={() => !isLocked && !disabled && onClick(!checked)}
       >
         <ToggleButton checked={checked} disabled={disabled}>
           {!disabled &&

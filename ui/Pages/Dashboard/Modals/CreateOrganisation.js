@@ -75,13 +75,35 @@ export default ({ refetchData }) => {
                   })
                   .catch(res => {
                     const errDetail = res.graphQLErrors[0].extensions.detail
+                    let errorMessage = ''
 
-                    const errorDetail =
-                      errDetail?.replace(/[<>]/g, "'") ||
-                      s('notifications.errorNewOrg')
+                    if (
+                      typeof errDetail === 'string' ||
+                      errDetail instanceof String
+                    ) {
+                      errorMessage =
+                        `${errDetail}`.replace(/[<>]/g, "'") ||
+                        s('notifications.errorNewOrg')
+                    } else {
+                      const keys = Object.keys(
+                        res.graphQLErrors[0].extensions.detail,
+                      )
+
+                      const messages = []
+
+                      if (keys.length > 0) {
+                        keys.forEach(item => {
+                          messages.push(
+                            res.graphQLErrors[0].extensions.detail[item],
+                          )
+                        })
+                      }
+
+                      errorMessage = messages.join(x => `${x}<br/>`)
+                    }
 
                     const notification = {
-                      message: errorDetail,
+                      message: errorMessage,
                       type: 'danger',
                       title: res.graphQLErrors[0]?.message,
                     }

@@ -116,6 +116,27 @@ const UPDATE_ORGANISATION = gql`
       name
       email
       agreement
+      abbreviation
+      publisherId
+      settings {
+        type
+        collections
+        xml
+        pdf
+        word
+      }
+      teams {
+        id
+        role
+        name
+        members {
+          status
+          user {
+            id
+            username
+          }
+        }
+      }
     }
   }
 `

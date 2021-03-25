@@ -5,9 +5,11 @@ import React, { useState } from 'react'
 import styled from 'styled-components'
 import { TextField, Icon } from '@pubsweet/ui'
 import { grid } from '@pubsweet/ui-toolkit'
+import { useQuery } from '@apollo/client'
 import query from '../graphql'
 import { Table } from '../../../components/Datatable'
 import useMenu from '../../../common/useMenu'
+
 import {
   DocumentIcon,
   TableWithToolbar,
@@ -109,6 +111,7 @@ const BooksCollectionsPage = ({
   },
 }) => {
   const [searchValue, setSearchValue] = useState('')
+
   const bookQuery = query.GET_DASHBOARD
   // eslint-disable-next-line no-restricted-globals
   location.hash = 'books-collections'
