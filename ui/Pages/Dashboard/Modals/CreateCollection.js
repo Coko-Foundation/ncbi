@@ -8,6 +8,7 @@ import { useMutation } from '@apollo/client'
 import { getOperationName } from '@apollo/client/utilities'
 import { Steps } from '@pubsweet/ui'
 import styled from 'styled-components'
+import { omit, cloneDeep } from 'lodash'
 import {
   Modal,
   ModalBody,
@@ -29,7 +30,17 @@ const StepsWrapper = styled.div`
 export default ({ organization }) => {
   const [modalIsOpen, setIsOpen] = useState(false)
   const modalRef = useRef(null)
-  const [createCollection] = useMutation(query.CREATE_COLLECTION)
+
+  const [
+    createCollection,
+    { loading: savingCollection, data: collectionData },
+  ] = useMutation(query.CREATE_COLLECTION)
+
+  const updateingCollection = false
+  // const [updateBookMetadata, { loading: updateingCollection }] = useMutation(
+  //   query.UPDATE_COLLECTION,
+  // )
+
   const { organizationid } = useParams()
 
   const [currentStep, setStep] = useState(0)
@@ -40,23 +51,38 @@ export default ({ organization }) => {
   }, [modalIsOpen])
 
   const saveData = async data => {
+    const oldData = omit(cloneDeep(data), [
+      'settings.toc.fullBookCitations',
+      'settings.author_manuscript',
+      'settings.prepublication_draft',
+    ])
+
     await createCollection({
-      variables: { input: { organisationId: organizationid, ...data } },
+      variables: { input: { organisationId: organizationid, ...oldData } },
       refetchQueries: [getOperationName(query.GET_DASHBOARD)],
     })
-      .catch(res => {})
-      .finally(res => {})
+      .then(() => {
+        Notification({
+          message: (
+            <>
+              Created collection: <br />
+              <i>{data.title}</i>
+            </>
+          ),
+        })
 
-    Notification({
-      message: (
-        <>
-          Created collection: <br />
-          <i>{data.title}</i>
-        </>
-      ),
-    })
+        setStep(currentStep + 1)
+      })
+      .catch(res => {
+        // const errDetail =
+        //   res.graphQLErrors[0].extensions?.detail ||
+        //   'Collection could not be created'
 
-    setIsOpen(false)
+        Notification({
+          type: 'danger',
+          message: <div> Collection could not be created</div>,
+        })
+      })
   }
 
   const { collections } = organization?.settings
@@ -70,32 +96,49 @@ export default ({ organization }) => {
           outlined
           status="primary"
         >
-          New Collection
+          {s('form.newcollection')}
         </Button>
       )}
       <Modal isOpen={modalIsOpen}>
         <ModalHeader hideModal={() => setIsOpen(false)}>
-          New collection
+          {s('form.newcollection')}
         </ModalHeader>
         <ModalBody>
           <StepsWrapper>
             <Steps currentStep={currentStep} margin="40px 50px">
-              <Steps.Step title="Title Information " />
-              <Steps.Step title={`${s('book.publishingSettings')}`} />
+              <Steps.Step title={s('form.createcollection')} />
+              <Steps.Step title={s('form.updatecollection')} />
             </Steps>
           </StepsWrapper>
           {currentStep === 0 && <CollectionStep1 formikFormRef={modalRef} />}
           {currentStep === 1 && (
             <CollectionStep2
+              collection={collectionData?.createCollection}
               formikFormRef={modalRef}
               funderOrg={organization.settings.type === 'funder'}
             />
           )}
         </ModalBody>
         <ModalFooter>
+          {currentStep === 0 && (
+            <Button
+              disabled={savingCollection}
+              onClick={async () => {
+                const data = await modalRef.current.triggerSave()
+
+                if (data) {
+                  saveData(data)
+                }
+              }}
+              status="primary"
+            >
+              {savingCollection ? 'Saving...' : s('form.next')}
+            </Button>
+          )}
           {currentStep === 1 && (
             <Button
               data-test-id="save-new-collection"
+              disabled={updateingCollection}
               onClick={async () => {
                 const data = await modalRef.current.triggerSave()
 
@@ -104,39 +147,31 @@ export default ({ organization }) => {
                     title: 'Are you sure your publishing settings are correct?',
                     message:
                       'Only System Admins can change these settings after the collection is created',
-                    onConfirm: () => saveData(data),
+                    onConfirm: () => {
+                      Notification({
+                        message: "Update can't be done",
+                        type: 'danger',
+                      })
+
+                      setIsOpen(false)
+                    },
                   })
                 }
               }}
               status="primary"
             >
-              Save
+              {updateingCollection ? 'Saving...' : 'Save'}
             </Button>
           )}
-          {currentStep === 0 && (
-            <Button
-              onClick={async () => {
-                const data = await modalRef.current.triggerSave()
 
-                if (data) {
-                  // todo: save data
-                  if (currentStep < 2) {
-                    setStep(currentStep + 1)
-                  }
-                }
-              }}
-              status="primary"
-            >
-              Next
-            </Button>
-          )}
           <Button
             data-test-id="cancel-new-collection"
+            disabled={savingCollection || updateingCollection}
             onClick={() => setIsOpen(false)}
             outlined
             status="primary"
           >
-            Cancel
+            {s('form.cancel')}
           </Button>
         </ModalFooter>
       </Modal>

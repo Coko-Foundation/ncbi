@@ -1,6 +1,7 @@
 {
   "form": {
     "cancel": "Cancel",
+    "next": "Next",
     "save": "Save",
     "requestAccess": "Request access",
     "email": "e-Mail",
@@ -28,6 +29,9 @@
     "customGroups": "Custom groups",
     "bookShelDdefault": "BookShelf default",
     "title": "Title",
+    "createcollection": "Create collection",
+    "updatecollection": "Update collection",
+    "newcollection": "New collection",
     "volume": "Volume",
     "publisherDate": "Publisher Date",
     "publisherName": "Publisher name",

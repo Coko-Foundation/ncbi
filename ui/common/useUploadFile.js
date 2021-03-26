@@ -76,7 +76,11 @@ const reducer = (state, action) => {
   }
 }
 
-export default ({ validationFn }) => {
+export default ({
+  validationFn = files => {
+    return files
+  },
+}) => {
   const { acceptedFiles, getRootProps, getInputProps, open } = useDropzone()
   const { data } = useSubscription(query.UPLOAD_PROGRESS)
 

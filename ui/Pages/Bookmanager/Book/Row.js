@@ -19,7 +19,8 @@ const Wrapper = styled.div`
 `
 
 const BookComponentStyled = styled.div`
-  background-color: ${props => (props.checked ? th('colorTextPlaceholder') : 'none')};
+  background-color: ${props =>
+    props.checked ? th('colorTextPlaceholder') : 'none'};
   border-bottom: 1px solid ${th('colorTextPlaceholder')};
   display: flex;
   flex-direction: column;
@@ -278,6 +279,7 @@ const RowElement = React.forwardRef(
               onClick={() => onRowClick(row)}
               type={row.componentType}
             >
+              {/* eslint-disable-next-line react/no-danger */}
               <div dangerouslySetInnerHTML={{ __html: row.title || '' }} />
             </ColumnTitle>
           </Row>
@@ -314,8 +316,8 @@ const RowElement = React.forwardRef(
               <RightAlign>
                 <Column flexgrow={1}>
                   <Label>
-                    <span>Last Published: </span>
-                    {publishedDate(row)}
+                    <span>Last Updated: </span>
+                    {row.updated}
                   </Label>
                 </Column>{' '}
                 <Column flexgrow={1} onClick={() => onRowClick(row)}>
