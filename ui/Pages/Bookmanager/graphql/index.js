@@ -331,6 +331,7 @@ const GET_BOOK_USERS = gql`
         requireApprovalPreview
         group_chapters_in_parts
         add_body_to_parts
+        submitFilesByUpload
         toc {
           group_chapters_in_parts
           order_chapters_by
