@@ -54,7 +54,11 @@ export default ({
     getInputProps,
     getRootProps,
     fileList: [fileVersion],
-  } = useUploadFile()
+  } = useUploadFile({
+    validationFn: files => {
+      return files
+    },
+  })
 
   const [newMessage, { loading, error }] = useMutation(newComment)
 

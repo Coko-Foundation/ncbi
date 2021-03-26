@@ -218,7 +218,6 @@ const Basic = ({
         <ColumnWraper>
           <Column grow={0}>
             <Field
-              autoFocus
               component={TextFieldComponent}
               label={`${s('book.title')}`}
               name="title"

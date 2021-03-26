@@ -119,8 +119,7 @@ const Basic = ({
                 }
               }}
             />
-          </Column>
-          <Column>
+            <br />
             <Label>Display book metadata on TOC: </Label>
             <Field
               component={ToggleComponent}
@@ -133,6 +132,7 @@ const Basic = ({
               }}
             />
           </Column>
+
           {/* remove if organization is Publisher */}
           {funderOrg && (
             <Column>
