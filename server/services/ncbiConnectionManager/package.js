@@ -52,6 +52,7 @@ class Package {
   metafileJSON(name) {
     const data = {
       ...this.data,
+      notification_recipients: this.data.recipients,
       package: `${name}.zip`,
     }
 

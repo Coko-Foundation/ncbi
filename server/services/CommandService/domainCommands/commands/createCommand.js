@@ -21,7 +21,7 @@ class CreateCommand {
   constructor(data) {
     this.data = {
       ...data,
-      clone_from: 'hcupsb',
+      clone_from: 'a1aaageneric',
     }
   }
 
