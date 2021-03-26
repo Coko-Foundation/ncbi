@@ -22,16 +22,15 @@ class CreateCommand {
     this.data = {
       ...data,
       clone_from: 'hcupsb',
-      // collections: data.collections ? data.collections : [],
     }
-
-    this.createDomainAbrreviaton()
   }
 
   async run() {
     const organisation = await Organisation.query().findOne({
       id: this.data.organisationId,
     })
+
+    this.data.domain = await this.createDomainAbrreviaton(organisation)
 
     const { status, data } = await domainRequest('domains/', 'POST', {
       publisher: organisation.abbreviation,
@@ -68,11 +67,16 @@ class CreateCommand {
   }
 
   // eslint-disable-next-line class-methods-use-this
-  createDomainAbrreviaton() {
-    const underscoredTitle = this.data.title.replace(/ /g, '_')
+  async createDomainAbrreviaton(organisation) {
+    const abrv = organisation.abbreviation.substring(0, 5)
 
-    this.data.domain = underscoredTitle.replace(/\W/, '')
+    return `${abrv} ${this.data.title}`
+      .replace(/ /g, '_')
+      .replace(/\W/, '')
+      .substr(0, 20)
   }
+
+  return
 }
 
 module.exports = CreateCommand
