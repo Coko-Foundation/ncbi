@@ -4,6 +4,7 @@ import React, { useState } from 'react'
 import { useMutation } from '@apollo/client'
 import { getOperationName } from '@apollo/client/utilities'
 import { th } from '@pubsweet/ui-toolkit'
+import { ErrorText } from '@pubsweet/ui'
 import 'react-datepicker/dist/react-datepicker.css'
 import styled from 'styled-components'
 import { cloneDeep } from 'lodash'
@@ -193,6 +194,12 @@ const Files = ({ values = {} }) => {
       {({ checkboxColumn, selectedRows, setSelectedRows }) => {
         return (
           <Root>
+            {workflow !== 'word' && (
+              <ErrorText>
+                Attention: This form is not functional yet, you can only see the
+                UI
+              </ErrorText>
+            )}
             <Wrapper>
               <SourceConvertedFiles
                 checkboxColumn={checkboxColumn}

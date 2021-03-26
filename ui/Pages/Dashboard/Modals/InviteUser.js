@@ -3,6 +3,7 @@
 import React, { useState, useRef, useContext } from 'react'
 import { useMutation } from '@apollo/client'
 import { th } from '@pubsweet/ui-toolkit'
+import { ErrorText } from '@pubsweet/ui'
 import {
   Button,
   Modal as CreateModal,
@@ -25,20 +26,23 @@ export default ({ organization }) => {
 
   return (
     <>
-      {/* <Button
+      <Button
         color={th('colorPrimary')}
         onClick={() => setIsOpen(true)}
-        outline
+        outlined
         size="small"
       >
         {organization ? s('form.inviteOrgAdmin') : s('form.inviteUser')}
-      </Button> */}
+      </Button>
       <CreateModal isOpen={modalIsOpen}>
         <ModalHeader hideModal={() => closeModal()}>
           {organization ? s('form.inviteOrgAdmin') : s('form.inviteUser')}
         </ModalHeader>
 
         <ModalBody style={{ maxHeight: organization ? '20vh' : '40vh' }}>
+          <ErrorText>
+            Attention: This form is not functional yet, you can only see the UI
+          </ErrorText>
           {organization ? (
             <InviteUserOrgForm formikFormRef={modalRef} />
           ) : (

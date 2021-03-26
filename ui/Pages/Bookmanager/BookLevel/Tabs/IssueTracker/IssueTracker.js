@@ -4,6 +4,7 @@
 /* stylelint-disable declaration-no-important */
 import React, { useState } from 'react'
 import styled from 'styled-components'
+import { ErrorText } from '@pubsweet/ui'
 import { th } from '@pubsweet/ui-toolkit'
 
 import query from '../../../graphql'
@@ -91,6 +92,9 @@ const IssueTracker = () => {
 
   return (
     <>
+      <ErrorText>
+        Attention: This tab is not functional yet, you can only view the UI
+      </ErrorText>
       <TopButtons pushRightAfter={2}>
         <Button
           onClick={e => {
