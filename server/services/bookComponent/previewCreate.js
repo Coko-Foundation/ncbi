@@ -82,7 +82,7 @@ class PreviewCreate {
       'preview',
       [packageFiles],
       {
-        domain: book.domainId,
+        domain: book.domain,
         versionName: this.bookComponent.versionName,
       },
     )
