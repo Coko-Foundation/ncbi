@@ -74,6 +74,7 @@ class CreateCommand {
       .replace(/ /g, '_')
       .replace(/\W/, '')
       .substr(0, 20)
+      .toLowerCase()
   }
 
   return
