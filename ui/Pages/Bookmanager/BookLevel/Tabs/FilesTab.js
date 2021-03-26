@@ -4,6 +4,8 @@ import React, { useState } from 'react'
 import { useMutation } from '@apollo/client'
 import { getOperationName } from '@apollo/client/utilities'
 import { th } from '@pubsweet/ui-toolkit'
+import { ErrorText } from '@pubsweet/ui'
+
 import 'react-datepicker/dist/react-datepicker.css'
 import styled from 'styled-components'
 import { cloneDeep } from 'lodash'
@@ -173,30 +175,48 @@ const Files = ({ values = {} }) => {
   const sectionProps = { workflow, type: 'Book' }
   //  //#endregion
   return (
-    <TableWithToolbar>
-      {({ checkboxColumn, selectedRows, setSelectedRows }) => {
-        return (
-          <Wraper>
-            <SourceConvertedFiles
-              checkboxColumn={checkboxColumn}
-              disableUploadButton={isFileConverting}
-              files={fileVersions}
-              isUploading={isUploading}
-              reconvertBookComponent={() =>
-                reconvertBookComponent({
-                  refetchQueries: [getOperationName(query.GET_BOOK_USERS)],
-                  variables: {
-                    id,
-                  },
-                })
-              }
-              refetchQueries={refetchQueriesFileVersion}
-              saveFileVersion={saveFileVersion}
-              sectionProps={sectionProps}
-              selectedRows={selectedRows}
-              setSelectedRows={setSelectedRows}
-            />
-            {workflow === 'xml' && (
+    <>
+      <ErrorText>
+        Attention: This tab is not functional yet, you can only view the UI
+      </ErrorText>
+      <TableWithToolbar>
+        {({ checkboxColumn, selectedRows, setSelectedRows }) => {
+          return (
+            <Wraper>
+              <SourceConvertedFiles
+                checkboxColumn={checkboxColumn}
+                disableUploadButton={isFileConverting}
+                files={fileVersions}
+                isUploading={isUploading}
+                reconvertBookComponent={() =>
+                  reconvertBookComponent({
+                    refetchQueries: [getOperationName(query.GET_BOOK_USERS)],
+                    variables: {
+                      id,
+                    },
+                  })
+                }
+                refetchQueries={refetchQueriesFileVersion}
+                saveFileVersion={saveFileVersion}
+                sectionProps={sectionProps}
+                selectedRows={selectedRows}
+                setSelectedRows={setSelectedRows}
+              />
+              {workflow === 'xml' && (
+                <SupplementaryFiles
+                  checkboxColumn={checkboxColumn}
+                  deleteFileMutation={deleteSupplementaryFile}
+                  disableUploadButton={isFileConverting}
+                  files={supplementaryFiles}
+                  renameFile={renameSupplementaryFile}
+                  replaceFileFn={uploadReplaceSupplementaryFn}
+                  saveFileFn={uploadSupplementaryFilesFn}
+                  sectionProps={sectionProps}
+                  selectedRows={selectedRows}
+                  setSelectedRows={setSelectedRows}
+                  title="Publisher PDFs"
+                />
+              )}
               <SupplementaryFiles
                 checkboxColumn={checkboxColumn}
                 deleteFileMutation={deleteSupplementaryFile}
@@ -208,55 +228,45 @@ const Files = ({ values = {} }) => {
                 sectionProps={sectionProps}
                 selectedRows={selectedRows}
                 setSelectedRows={setSelectedRows}
-                title="Publisher PDFs"
               />
-            )}
-            <SupplementaryFiles
-              checkboxColumn={checkboxColumn}
-              deleteFileMutation={deleteSupplementaryFile}
-              disableUploadButton={isFileConverting}
-              files={supplementaryFiles}
-              renameFile={renameSupplementaryFile}
-              replaceFileFn={uploadReplaceSupplementaryFn}
-              saveFileFn={uploadSupplementaryFilesFn}
-              sectionProps={sectionProps}
-              selectedRows={selectedRows}
-              setSelectedRows={setSelectedRows}
-            />
 
-            <Images
-              checkboxColumn={checkboxColumn}
-              deleteFileMutation={deleteSupplementaryFile}
-              disableUploadButton={isFileConverting}
-              files={(fileVersions.length > 0 && fileVersions[0]?.images) || []}
-              renameFile={renameSupplementaryFile}
-              replaceFileFn={uploadReplaceSupplementaryFn}
-              saveFileFn={uploadSupplementaryFilesFn}
-              sectionProps={sectionProps}
-              selectedRows={selectedRows}
-              setSelectedRows={setSelectedRows}
-            />
-            <Support
-              checkboxColumn={checkboxColumn}
-              files={
-                (fileVersions.length > 0 && fileVersions[0]?.supportFiles) || []
-              }
-              sectionProps={sectionProps}
-              selectedRows={selectedRows}
-              setSelectedRows={setSelectedRows}
-            />
-            <Review
-              checkboxColumn={checkboxColumn}
-              files={reviewsFiles || []}
-              sectionProps={sectionProps}
-              selectedRows={selectedRows}
-              setSelectedRows={setSelectedRows}
-              workflow={workflow}
-            />
-          </Wraper>
-        )
-      }}
-    </TableWithToolbar>
+              <Images
+                checkboxColumn={checkboxColumn}
+                deleteFileMutation={deleteSupplementaryFile}
+                disableUploadButton={isFileConverting}
+                files={
+                  (fileVersions.length > 0 && fileVersions[0]?.images) || []
+                }
+                renameFile={renameSupplementaryFile}
+                replaceFileFn={uploadReplaceSupplementaryFn}
+                saveFileFn={uploadSupplementaryFilesFn}
+                sectionProps={sectionProps}
+                selectedRows={selectedRows}
+                setSelectedRows={setSelectedRows}
+              />
+              <Support
+                checkboxColumn={checkboxColumn}
+                files={
+                  (fileVersions.length > 0 && fileVersions[0]?.supportFiles) ||
+                  []
+                }
+                sectionProps={sectionProps}
+                selectedRows={selectedRows}
+                setSelectedRows={setSelectedRows}
+              />
+              <Review
+                checkboxColumn={checkboxColumn}
+                files={reviewsFiles || []}
+                sectionProps={sectionProps}
+                selectedRows={selectedRows}
+                setSelectedRows={setSelectedRows}
+                workflow={workflow}
+              />
+            </Wraper>
+          )
+        }}
+      </TableWithToolbar>
+    </>
   )
 }
 

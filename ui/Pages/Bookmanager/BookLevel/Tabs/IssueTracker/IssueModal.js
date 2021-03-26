@@ -1,7 +1,9 @@
 import React, { useRef, useMemo } from 'react'
 import styled from 'styled-components'
 import PropTypes from 'prop-types'
+import { ErrorText } from '@pubsweet/ui'
 import { th, darken } from '@pubsweet/ui-toolkit'
+
 import {
   Button,
   Modal,
@@ -95,6 +97,9 @@ const IssueModal = ({ issue, modalIsOpen, setIsOpen }) => {
       <Modal isOpen={modalIsOpen}>
         <ModalHeader hideModal={() => setIsOpen(false)}>
           <IssueTitle>{issue ? issue.title : ' My issue title '}</IssueTitle>
+          <ErrorText>
+            Attention: This form is not functional yet, you can only see the UI
+          </ErrorText>
         </ModalHeader>
         <ModalBody height="60vh">
           <FormIssue formikFormRef={modalRef} />
