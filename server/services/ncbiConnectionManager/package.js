@@ -2,7 +2,7 @@
 /* eslint-disable no-await-in-loop */
 /* eslint-disable no-restricted-syntax */
 /* eslint-disable no-return-await */
-const { Readable } = require('stream')
+const { Duplex } = require('stream')
 const Zip = require('adm-zip')
 const crypto = require('crypto')
 
@@ -42,7 +42,11 @@ class Package {
       zipper.addFile(this.files[f].name, this.files[f].source)
     }
 
-    return Readable.from(zipper.toBuffer())
+    const readStream = Duplex()
+    readStream.push(Buffer.from(zipper.toBuffer()))
+    readStream.push(null)
+
+    return readStream
   }
 
   addFiles(files) {
@@ -56,10 +60,11 @@ class Package {
       package: `${name}.zip`,
     }
 
-    const metafile = new Readable()
-    metafile.push(JSON.stringify(data))
-    metafile.push(null)
-    return metafile
+    const readStream = Duplex()
+    readStream.push(JSON.stringify(data))
+    readStream.push(null)
+
+    return readStream
   }
 
   setRecipients(value, state = 'success') {
