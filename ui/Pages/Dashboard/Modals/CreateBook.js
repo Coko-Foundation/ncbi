@@ -89,6 +89,7 @@ export default ({ organization }) => {
       )}
       <Modal isOpen={modalIsOpen}>
         <ModalHeader
+          disableClose={currentStep === 1 || savingBook || updateingBook}
           hideModal={() => {
             setStep(0)
             setIsOpen(false)
@@ -182,7 +183,7 @@ export default ({ organization }) => {
           )}
           <Button
             data-test-id="cancel-new-book"
-            disabled={savingBook || updateingBook}
+            disabled={currentStep === 1 || savingBook || updateingBook}
             onClick={() => {
               setStep(0)
               setIsOpen(false)

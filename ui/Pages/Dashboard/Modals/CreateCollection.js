@@ -100,7 +100,12 @@ export default ({ organization }) => {
         </Button>
       )}
       <Modal isOpen={modalIsOpen}>
-        <ModalHeader hideModal={() => setIsOpen(false)}>
+        <ModalHeader
+          disableClose={
+            currentStep === 1 || savingCollection || updateingCollection
+          }
+          hideModal={() => setIsOpen(false)}
+        >
           {s('form.newcollection')}
         </ModalHeader>
         <ModalBody>
@@ -166,7 +171,9 @@ export default ({ organization }) => {
 
           <Button
             data-test-id="cancel-new-collection"
-            disabled={savingCollection || updateingCollection}
+            disabled={
+              currentStep === 1 || savingCollection || updateingCollection
+            }
             onClick={() => setIsOpen(false)}
             outlined
             status="primary"
