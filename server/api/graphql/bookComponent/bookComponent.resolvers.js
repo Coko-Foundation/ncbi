@@ -1,6 +1,7 @@
 /* eslint-disable no-await-in-loop */
 /* eslint-disable no-return-await */
 /* eslint-disable no-param-reassign */
+const { UserInputError } = require('apollo-server-express')
 const uuid = require('uuid')
 const { flatten, uniq } = require('lodash')
 const FileType = require('file-type')
@@ -151,6 +152,31 @@ const uploadSupplementaryFile = async (_, { files, id }, context) => {
   return await Promise.all(
     dbModels.map(async data => {
       const bookComponent = await BookComponent.query().findOne({ id })
+
+      const {
+        fileVersions,
+      } = await bookComponent
+        .getBookComponentVersions()
+        .orderByRaw('file_versions.version_name::int desc')
+
+      if (bookComponent.status === 'loading-preview') {
+        throw new UserInputError(
+          'You cannot upload file during loading preview.',
+          data.body,
+        )
+      }
+
+      if (
+        fileVersions.length > 0 &&
+        fileVersions[0].status === 'loading-preview' &&
+        bookComponent.status === 'in-review'
+      ) {
+        throw new UserInputError(
+          'You cannot upload file during loading preview of the file and status of bookComponent in Review.',
+          data.body,
+        )
+      }
+
       const supplementaryFile = await FileService.saveSupplementaryFile(data)
 
       const parentId = uuid.v4()

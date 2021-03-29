@@ -36,11 +36,11 @@ class BookComponentPreview extends HandleNcbiMessage {
         `Parsed Message data: ${JSON.stringify(val)} job id: ${val.data.id}`,
       )
 
-      const { bookComponentId } = await NcbiNotificationMessage.query()
-        .findOne({
+      const { bookComponentId } = await NcbiNotificationMessage.query().findOne(
+        {
           jobId: val.data.id,
-        })
-        .debug()
+        },
+      )
 
       const bookComponent = await BookComponent.query().findOne({
         id: bookComponentId,
