@@ -13,19 +13,22 @@ import { th } from '@pubsweet/ui-toolkit'
 import { Button } from '../common'
 
 const Ul = styled.ul`
-  background: ${th('colorBackground')};
+  background: transparent;
   display: flex;
   list-style: none;
   margin: 0;
   padding-left: 0;
 
   button.page-link {
+    align-items: center;
     border: 2px solid
       ${props => (props.versionStyle ? th('colorBorder') : th('colorPrimary'))};
     box-shadow: none !important;
     color: ${props =>
       props.versionStyle ? th('colorText') : th('colorPrimary')} !important;
+    display: flex;
     height: 35px;
+    justify-content: center;
     text-align: center;
     text-decoration: none;
   }
