@@ -1,6 +1,5 @@
 /* eslint-disable react/prop-types */
 import React, { useState } from 'react'
-
 import config from 'config'
 import styled from 'styled-components'
 import { Link } from '@pubsweet/ui'
