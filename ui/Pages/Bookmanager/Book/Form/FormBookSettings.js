@@ -349,7 +349,7 @@ const Basic = ({
                 readonly={editMode}
               />
             </InputWrapper>
-            <InputWrapper>
+            {/* <InputWrapper>
               <label htmlFor="settings.toc.date_created">
                 {s('book.orderChapters.dateCreated')}
               </label>
@@ -358,8 +358,8 @@ const Basic = ({
                 name="settings.toc.date_created"
                 readonly={editMode}
               />
-            </InputWrapper>
-            <InputWrapper>
+            </InputWrapper> */}
+            {/* <InputWrapper>
               <label htmlFor="settings.toc.date_updated">
                 {s('book.orderChapters.dateUpdated')}
               </label>
@@ -367,6 +367,15 @@ const Basic = ({
                 component={ToggleComponent}
                 name="settings.toc.date_updated"
                 readonly={editMode}
+              />
+            </InputWrapper> */}
+            <InputWrapper>
+              <label htmlFor="settings.toc.documentHistory">
+                {s('book.chapterleveldates')}
+              </label>
+              <Field
+                component={ToggleComponent}
+                name="settings.toc.documentHistory"
               />
             </InputWrapper>
           </Column>
@@ -425,18 +434,16 @@ const FormBookMetadata = withFormik({
         group_chapters_in_parts:
           (((values || {}).settings || {}).toc || {}).group_chapters_in_parts ||
           false,
-        order_parts_by:
-          (((values || {}).settings || {}).toc || {}).order_parts_by || '',
+        // order_parts_by:
+        //   (((values || {}).settings || {}).toc || {}).order_parts_by || '',
         order_chapters_by:
           (((values || {}).settings || {}).toc || {}).order_chapters_by || '',
         tocMaxDepth:
           (((values || {}).settings || {}).toc || {}).tocMaxDepth || '',
         contributors:
           (((values || {}).settings || {}).toc || {}).contributors || false,
-        date_created:
-          (((values || {}).settings || {}).toc || {}).date_created || false,
-        date_updated:
-          (((values || {}).settings || {}).toc || {}).date_updated || false,
+        documentHistory:
+          (((values || {}).settings || {}).toc || {}).documentHistory || false,
         subtitle: (((values || {}).settings || {}).toc || {}).subtitle || false,
         allTitle: (((values || {}).settings || {}).toc || {}).allTitle || false,
       },
