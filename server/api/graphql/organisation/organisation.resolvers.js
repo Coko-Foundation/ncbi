@@ -94,35 +94,9 @@ const getOrganisation = async (_, args, ctx) => {
 }
 
 const updateOrganisation = async (_, { input }, ctx) => {
-  const updatedOrg = await Promise.all(
-    input.map(async organisation => {
-      const organization = await Organisation.query()
-        .patch(organisation)
-        .where('id', '=', organisation.id)
-        .returning('*')
+  const publisher = new Publisher(input)
 
-      if (organisation.teams) {
-        await Promise.all(
-          organisation.teams.map(async team => {
-            const foundTeam = await ctx.connectors.Team.model.query().findOne({
-              objectId: organisation.id,
-              objectType: 'Organisation',
-              role: team.role,
-            })
-
-            return ctx.connectors.Team.update(foundTeam.id, team, ctx, {
-              eager: 'members.user.teams',
-              unrelate: false,
-            })
-          }),
-        )
-      }
-
-      return organization
-    }),
-  )
-
-  return flatten(updatedOrg)
+  return publisher.executeCommand('update')
 }
 
 const deleteOrganisation = async (_, { id }, ctx) => {
