@@ -199,6 +199,16 @@ const Basic = ({
                 />
               </InputWrapper>
             )}
+            <InputWrapperSpace>
+              <label htmlFor="ignoreBookOrderFile">
+                {s('book.ignoreBookOrderFile')}
+              </label>
+              <Field
+                component={ToggleComponent}
+                disabled={book.settings.chapterIndependently}
+                name="settings.ignoreBookOrderFile"
+              />
+            </InputWrapperSpace>
           </Column>
           <Column grow={0}>
             {(displayPDFdownload.show || createDisplayPDFdownload.show) && (
@@ -401,7 +411,7 @@ const FormBook = withFormik({
       collections: null,
       book,
       settings: {
-        citationType: null,
+        ignoreBookOrderFile: book?.settings?.chapterIndependently,
         multiplePublishedVersions:
           (values || {}).multiplePublishedVersions || false,
         publishPdfDownload: (values || {}).publishPdfDownload || false,

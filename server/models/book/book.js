@@ -184,6 +184,7 @@ class Book extends BaseModel {
             multiplePublishedVersions: false,
             publishPdfDownload: false,
             requireApprovalPreview: false,
+            ignoreBookOrderFile: false,
             toc: {
               allTitle: false,
               contributors: false,
@@ -213,6 +214,9 @@ class Book extends BaseModel {
             'create-wholebook-pdf': {
               type: ['boolean', false],
             },
+            ignoreBookOrderFile: {
+              type: ['boolean', false],
+            },
             'alternate-versions-pdf-book': {
               type: ['boolean', false],
             },
@@ -224,9 +228,6 @@ class Book extends BaseModel {
               type: ['boolean', false],
             },
             // multiplePublishedVersions
-            'ignore-bookorder': {
-              type: ['boolean', false],
-            },
             'issue-versions': {
               type: ['boolean', false],
             },

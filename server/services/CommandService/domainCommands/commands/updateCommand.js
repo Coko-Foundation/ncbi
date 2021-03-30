@@ -31,7 +31,7 @@ class UpdateCommand {
     'toc-all-title': 'settings.toc.allTitle',
     'toc-document-history': 'settings.toc.documentHistory',
     'toc-sub-title': 'settings.toc.subtitle',
-    'ignore-bookorder': 'settings.multiplePublishedVersions',
+    'ignore-bookorder': 'settings.ignoreBookOrderFile',
     'issue-versions': 'settings.multiplePublishedVersions',
     'alternate-versions-pdf-book': 'wholeBook',
     'alternate-versions-pdf': 'eachChapter',
