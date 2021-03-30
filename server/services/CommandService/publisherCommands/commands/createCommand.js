@@ -39,7 +39,7 @@ class CreateCommand {
               role: team.role,
             })
 
-            Team.query()
+            await Team.query()
               .upsertGraphAndFetch(
                 {
                   id: foundTeam.id,
