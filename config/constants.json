@@ -161,6 +161,7 @@
     "title": "Book title",
     "subtitle": "Subtitle",
     "altTitle": "Alternative title",
+    "ignoreBookOrderFile": "Ignore book order file",
     "citationType": {
       "name": "Citation style",
       "harvard": "Harvard",

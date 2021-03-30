@@ -139,14 +139,21 @@ export default ({ organization }) => {
                           id: data.book.id,
                           input: omit(submitData, [
                             'settings.createdisplayPDFDownload',
+                            bookData.workflow === 'pdf' ||
+                            bookData.workflow === 'xml'
+                              ? 'settings.citationType'
+                              : '',
                           ]),
                         },
                       })
                         .then(() => {
                           setIsOpen(false)
+                          setStep(0)
                         })
                         .catch(res => {
-                          const errDetail = res.graphQLErrors[0].message
+                          const errDetail =
+                            res.graphQLErrors.length > 1 &&
+                            res.graphQLErrors[0].message
 
                           Notification({
                             type: 'danger',
