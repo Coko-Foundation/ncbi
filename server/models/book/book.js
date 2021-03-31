@@ -278,7 +278,7 @@ class Book extends BaseModel {
           type: ['string', 'null'],
         },
         workflow: {
-          type: ['string', 'null'],
+          type: ['string', 'word'],
         },
       },
       required: ['organisationId', 'title'],

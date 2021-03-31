@@ -43,7 +43,7 @@ class CreateCommand {
               .upsertGraphAndFetch(
                 {
                   id: foundTeam.id,
-                  team,
+                  ...team,
                 },
                 { eager: 'members.user.teams', unrelate: false },
               )

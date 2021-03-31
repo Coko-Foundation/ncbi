@@ -26,11 +26,14 @@ class CreateCommand {
   }
 
   async run() {
+    console.log(this.data, 'create settings')
+
     const organisation = await Organisation.query().findOne({
       id: this.data.organisationId,
     })
 
-    this.data.domain = await this.createDomainAbrreviaton(organisation)
+    this.data.domain =
+      this.data.domain || (await this.createDomainAbrreviaton(organisation))
 
     const { status, data } = await domainRequest('domains/', 'POST', {
       publisher: organisation.abbreviation,

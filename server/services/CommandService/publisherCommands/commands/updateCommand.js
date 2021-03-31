@@ -21,25 +21,17 @@ class UpdateCommand {
     const updatedOrg = await Promise.all(
       // eslint-disable-next-line consistent-return
       this.data.map(async organisation => {
-        const { publisherId, name } = await Organisation.query().findOne({
+        const { publisherId } = await Organisation.query().findOne({
           id: organisation.id,
         })
 
-        let status = 204
-        let data = {}
-
-        if (name !== organisation.name) {
-          const publisher = await publisherRequest(
-            `publishers/${publisherId}/`,
-            'PATCH',
-            {
-              name: organisation.name,
-            },
-          )
-
-          status = publisher.status
-          data = publisher.data
-        }
+        const { data, status } = await publisherRequest(
+          `publishers/${publisherId}/`,
+          'PATCH',
+          {
+            name: organisation.name,
+          },
+        )
 
         if (status === 204) {
           const organization = await Organisation.query()

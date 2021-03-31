@@ -45,6 +45,10 @@ loadJobMessage () {
   node ./server/services/kafkaService/messageProducer.js --message 16c7c01b-6c30-4f0b-b1a9-df4a7a54c818
 }
 
+loadJobString () {
+  node ./server/services/kafkaService/consoleProducer.js --topic submit_package_receipt
+}
+
 restartApp () {
   stopApp
   startApp
@@ -189,9 +193,15 @@ while test $# -gt 0; do
       fi
       shift
       ;;
-    -l|--load-data)
+    -lm|--load-data)
       if test $# -gt 0; then
         loadJobMessage
+      fi
+      shift
+      ;;
+    -ls|--load-string)
+      if test $# -gt 0; then
+        loadJobString
       fi
       shift
       ;;

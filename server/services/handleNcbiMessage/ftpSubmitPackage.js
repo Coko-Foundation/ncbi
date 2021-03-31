@@ -13,7 +13,7 @@ const {
 const pick = require('lodash/pick')
 const { Chapter, Domain } = require('..')
 
-// const SubmitMeta = require('../xmlBaseModel/submitMeta')
+const SubmitMeta = require('../xmlBaseModel/submitMeta')
 
 const HandleNcbiMessage = require('./handleNcbiMessage')
 
@@ -37,9 +37,11 @@ class FtpSubmitPackage extends HandleNcbiMessage {
         id: incomingMessageSaved.id,
       })
 
-      // const submitMeta = new SubmitMeta(
-      //   this.files[notification.data.id].meta.source,
-      // )
+      const submitMeta = new SubmitMeta(
+        this.files[notification.data.id].meta.source,
+      )
+
+      console.log(submitMeta, this.files[notification.data.id])
 
       let book = await Book.query().findOne(pick(notification.data, ['domain']))
 
@@ -52,7 +54,19 @@ class FtpSubmitPackage extends HandleNcbiMessage {
       } = this.files[notification.data.id]
 
       if (!book) {
-        const domain = new Domain({ organization })
+        const domain = new Domain({
+          organisationId: organization.id,
+          domain: notification.data.domain,
+          title: notification.data.domain,
+          workflow: 'xml',
+          settings: {
+            chapterIndependently: true,
+            formatPublicationDate: 'YYYY',
+            formatChapterDate: 'DD/MM/YYYY',
+            submitFilesByUpload: false,
+          },
+        })
+
         book = await domain.executeCommand('create')
       }
 
