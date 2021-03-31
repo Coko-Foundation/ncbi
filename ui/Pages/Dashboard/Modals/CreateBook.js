@@ -131,19 +131,18 @@ export default ({ organization }) => {
                     message:
                       'Only System Admins can change these settings after the book is created',
                     onConfirm: async () => {
+                      const ommitData = ['settings.createdisplayPDFDownload']
+
+                      bookData.workflow !== 'word' &&
+                        ommitData.push('settings.citationType')
+
                       await updateBookMetadata({
                         refetchQueries: [
                           getOperationName(queryBookUpdate.GET_BOOK_USERS),
                         ],
                         variables: {
                           id: data.book.id,
-                          input: omit(submitData, [
-                            'settings.createdisplayPDFDownload',
-                            bookData.workflow === 'pdf' ||
-                            bookData.workflow === 'xml'
-                              ? 'settings.citationType'
-                              : '',
-                          ]),
+                          input: omit(submitData, ommitData),
                         },
                       })
                         .then(() => {

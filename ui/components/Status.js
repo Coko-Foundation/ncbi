@@ -81,6 +81,7 @@ const Status = ({ status, ...props }) => {
     ReviewRequested, // 18
     RequestChanges, // 19
     Converting, // 20
+    LoadingPreview, // 21
   ] = [
     ['newVersion', 'status.newVersion'],
     ['error', 'status.error'], // 1
@@ -103,6 +104,7 @@ const Status = ({ status, ...props }) => {
     ['reviewRequested', 'status.reviewRequested'], // 18
     ['requestChanges', 'status.revise'], // 19
     ['converting', 'bookComponent.status.converting'], // 20
+    ['loading-preview', 'bookComponent.status.loading-preview'], // 21 LoadingPreview
   ]
 
   switch (status) {
@@ -205,6 +207,10 @@ const Status = ({ status, ...props }) => {
     case Converting[0]:
       icon = !icon ? <ConvertingIcon /> : icon
       text = s(Converting[1])
+      break
+    case LoadingPreview[0]:
+      icon = !icon ? <ConvertingIcon /> : icon
+      text = s(LoadingPreview[1])
       break
     default:
       icon = <CircleIcon background="green" fill />

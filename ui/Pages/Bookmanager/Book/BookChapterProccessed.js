@@ -159,7 +159,8 @@ const BookManagerPage = ({
             isReadyTopublish =
               isReadyTopublish &&
               x.fileVersions[0].status !== 'error' &&
-              x.fileVersions[0].status !== 'converting'
+              x.fileVersions[0].status !== 'converting' &&
+              x.fileVersions[0].status !== 'loading-preview'
           }
 
           return isReadyTopublish
@@ -194,7 +195,7 @@ const BookManagerPage = ({
 
   const getReviewData = () => {
     const userRoles = data?.getBook.teams.filter(
-      item => item.role === 'Previewer',
+      item => item.role === 'previewer',
     )
 
     const users = userRoles[0]?.members.filter(

@@ -205,7 +205,7 @@ const Basic = ({
               </label>
               <Field
                 component={ToggleComponent}
-                disabled={book.settings.chapterIndependently}
+                disabled
                 name="settings.ignoreBookOrderFile"
               />
             </InputWrapperSpace>
@@ -411,6 +411,7 @@ const FormBook = withFormik({
       collections: null,
       book,
       settings: {
+        citationType: null,
         ignoreBookOrderFile: book?.settings?.chapterIndependently,
         multiplePublishedVersions:
           (values || {}).multiplePublishedVersions || false,

@@ -1,6 +1,6 @@
 /* eslint-disable react/prop-types */
-import React from 'react'
-import moment from 'moment'
+import React, { useState } from 'react'
+
 import config from 'config'
 import styled from 'styled-components'
 import { Link } from '@pubsweet/ui'
@@ -10,6 +10,7 @@ import {
   getDisplayName,
   getDownloadLink,
   validateFileName,
+  getLongDate,
 } from '../../common/utils'
 
 const StyledLink = styled(Link)`
@@ -50,6 +51,8 @@ const SourceConvertedFiles = ({
       validateFileName(filesuploaded, files[0]?.sourceFile.name),
   })
 
+  const [blockLoadPrev, setblockLoadPrev] = useState(false)
+
   const columns = [
     {
       cellRenderer: () => ({ cellData, rowData }) => {
@@ -86,7 +89,7 @@ const SourceConvertedFiles = ({
       dataKey: 'status',
       disableSort: true,
       label: 'Status',
-      width: 350,
+      width: 450,
     },
     {
       cellRenderer: () => ({ cellData, rowData }) => {
@@ -100,15 +103,20 @@ const SourceConvertedFiles = ({
             {rowData.id === files[0].id && (
               <div>
                 <Button
+                  disabled={
+                    blockLoadPrev || rowData.status === 'loading-preview'
+                  }
                   icon="eye"
                   onClick={() => {
                     reconvertBookComponent()
+                    setblockLoadPrev(true)
                   }}
                   size="small"
                   status="primary"
                   title="Load preview"
                 />
                 <Button
+                  disabled
                   icon="share"
                   onClick={() => {
                     // reconvertBookComponent()
@@ -131,7 +139,7 @@ const SourceConvertedFiles = ({
     {
       cellRenderer: () => ({ cellData, rowData }) => (
         <>
-          {moment.utc(cellData).utcOffset(moment().utcOffset()).format('L LT')}{' '}
+          {getLongDate(cellData)}{' '}
           {rowData.sourceFile.owner?.username &&
             `by ${getDisplayName(rowData.sourceFile.owner)}`}
         </>

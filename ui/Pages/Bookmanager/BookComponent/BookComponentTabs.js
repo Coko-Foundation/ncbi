@@ -57,7 +57,7 @@ const BookComponentTabs = ({
         key: '#files',
         content: (
           <TabContainer>
-            <Files values={bookComponent} />
+            <Files values={{ workflow: book.workflow, ...bookComponent }} />
           </TabContainer>
         ),
       },

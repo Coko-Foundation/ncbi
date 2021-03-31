@@ -43,7 +43,8 @@ const Preview = ({ values }) => {
 
   const [modalIsOpen, setIsOpen] = useState(false)
 
-  const userRoles = values.teams.filter(item => item.role === 'Previewer')
+  const userRoles = values.teams.filter(item => item.role === 'previewer')
+
   const users = userRoles[0]?.members.filter(user => user.status === 'enabled')
 
   const previewers = (users || []).map(function getUser(item) {
@@ -56,9 +57,9 @@ const Preview = ({ values }) => {
   let previewTabText = 'No preview available'
 
   if (
-    values.status === 'converting' ||
+    values.status === 'loading-preview' ||
     (values.fileVersions?.length > 0 &&
-      values.fileVersions[0]?.status === 'converting')
+      values.fileVersions[0]?.status === 'loading-preview')
   ) {
     previewTabText = 'Preview will display when file converts successfully.'
   } else if (values?.status === 'error') {

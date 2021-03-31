@@ -126,7 +126,8 @@
       "published": "Published",
       "in-review": "Request Review",
       "requestChanges": "Request Changes",
-      "approve": "Approve"
+      "approve": "Approve",
+      "loading-preview": "Loading preview"
     }
   },
   "book": {

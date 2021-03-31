@@ -37,13 +37,15 @@ const disableReadyToPublish = bc => {
     bc?.status === 'pre-published' ||
     bc?.status === 'newVersion' ||
     bc?.status === 'error' ||
-    bc?.status === 'converting'
+    bc?.status === 'converting' ||
+    bc?.status === 'loading-preview'
 
   if (bc.fileVersions.length > 0) {
     isDisable =
       isDisable ||
       bc.fileVersions[0].status === 'error' ||
-      bc.fileVersions[0].status === 'converting'
+      bc.fileVersions[0].status === 'converting' ||
+      bc.fileVersions[0].status === 'loading-preview'
   }
 
   return isDisable
@@ -147,17 +149,31 @@ const Preview = ({ book, values }) => {
   }, [values?.fileVersions])
 
   let previewTabText = ''
+  const { status: bcStatus, fileVersions } = values
 
-  if (
-    values.status === 'converting' ||
-    (values.fileVersions.length > 0 &&
-      values.fileVersions[0].status === 'converting')
-  ) {
-    previewTabText = 'Preview will display when file converts successfully.'
-  } else if (values?.status === 'error') {
+  // book component status = "In review" and file status = "Loading preview"
+  const isLoadingPreview =
+    bcStatus === 'loading-preview' ||
+    (bcStatus === 'in-review' &&
+      fileVersions.length > 0 &&
+      fileVersions[0].status === 'loading-preview')
+
+  const isinReviewConverting =
+    bcStatus === 'converting' ||
+    (bcStatus === 'in-review' &&
+      fileVersions.length > 0 &&
+      fileVersions[0].status === 'converting')
+
+  const isConverting =
+    bcStatus === 'converting' ||
+    (fileVersions.length > 0 && fileVersions[0].status === 'converting')
+
+  if (isLoadingPreview || isConverting) {
+    previewTabText = 'Preview will display when file loads successfully.'
+  } else if (bcStatus === 'error') {
     previewTabText =
       'No preview available. Resolve errors to generate the preview.'
-  } else if (values?.status === 'newVersion') {
+  } else if (bcStatus === 'newVersion') {
     previewTabText = 'Upload a file to generate a preview.'
   }
 
@@ -228,15 +244,8 @@ const Preview = ({ book, values }) => {
             book={book}
             bookComponent={values}
             data-test-id="book-component-feedback"
-            disabled={
-              (notValidToPrePublish && values?.status !== 'in-review') ||
-              values?.status === 'converting' ||
-              values?.status === 'newVersion'
-            }
-            disableOptions={
-              values?.status === 'in-review' &&
-              values.fileVersions[0].status === 'converting'
-            }
+            disabled={values?.status === 'newVersion'}
+            disableOptions={isLoadingPreview || isinReviewConverting}
             key="3"
             primary
           />
