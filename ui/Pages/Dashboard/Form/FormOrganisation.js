@@ -241,6 +241,11 @@ const FormOrganisation = withFormik({
 
     !values.name ? (errors.name = 'Name is required') : null
 
+    values.abbreviation?.length > 19
+      ? (errors.abbreviation =
+          "Abbreviated name  can't be more than 20 characters.")
+      : null
+
     !values.abbreviation
       ? (errors.abbreviation = 'Abbreviated name is required')
       : null

@@ -367,7 +367,7 @@ class Book extends BaseModel {
       // peerReviewer: {
       //   name: 'Peer Reviewer',
       // },
-      Previewer: {
+      previewer: {
         name: 'Previewer',
       },
     }

@@ -70,7 +70,7 @@ class BookComponentService {
       // peerReviewer: {
       //   name: 'Peer Reviewer',
       // },
-      Previewer: {
+      previewer: {
         name: 'Previewer',
       },
     }

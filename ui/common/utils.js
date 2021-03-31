@@ -2,6 +2,7 @@
 /* eslint-disable import/prefer-default-export */
 import _ from 'lodash'
 import config from 'config'
+import moment from 'moment'
 
 const [WORD, PDF, XML, FUNDER] = ['word', 'pdf', 'xml', 'funder']
 
@@ -442,3 +443,6 @@ export const getPdfDowloadSettings = ({ book, organizationType }) => {
 
   return { createDisplayPDFdownload, displayPDFdownload }
 }
+
+export const getLongDate = dt =>
+  moment.utc(dt).utcOffset(moment().utcOffset()).format('L LT')

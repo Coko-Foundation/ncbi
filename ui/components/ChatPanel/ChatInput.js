@@ -208,6 +208,7 @@ export default ({
               <Label>
                 <Radio
                   checked={checkedOption === RequestReview}
+                  disabled={disableOptions}
                   name="action"
                   onChange={event => setCheckedOption(RequestReview)}
                 />

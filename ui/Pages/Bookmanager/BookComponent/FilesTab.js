@@ -90,8 +90,8 @@ const Files = ({ values = {} }) => {
   }
 
   const isFileConverting =
-    status === 'converting' ||
-    (fileVersions.length > 0 && fileVersions[0].status === 'converting') ||
+    status === 'loading-preview' ||
+    (fileVersions.length > 0 && fileVersions[0].status === 'loading-preview') ||
     false
   //  //#endregion
 
@@ -187,7 +187,7 @@ const Files = ({ values = {} }) => {
   }
 
   const sectionProps = { workflow, type: 'Book Component' }
-
+  console.log(values)
   //  //#endregion
   return (
     <TableWithToolbar>
@@ -206,7 +206,7 @@ const Files = ({ values = {} }) => {
                 disableUploadButton={isFileConverting}
                 files={fileVersions}
                 isUploading={isUploading}
-                reconvertBookComponent={() =>
+                reconvertBookComponent={async () =>
                   reconvertBookComponent({
                     refetchQueries: [getOperationName(query.GET_BOOK_USERS)],
                     variables: {
