@@ -410,7 +410,8 @@ const SupplementaryFiles = ({ files = [], bookComponent }) => {
         <RightButton
           disabled={
             !!bookComponent.publishedDate ||
-            bookComponent.status === 'converting'
+            bookComponent.status === 'converting' ||
+            bookComponent.status === 'loading-preview'
           }
           outlined
           status="primary"

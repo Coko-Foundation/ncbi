@@ -12,6 +12,7 @@ import { th } from '@pubsweet/ui-toolkit'
 import * as icons from 'react-feather'
 
 import { Status, Checkbox } from '../../../components'
+import { getLongDate } from '../../../common/utils'
 
 // #region  Styles
 const Wrapper = styled.div`
@@ -317,7 +318,7 @@ const RowElement = React.forwardRef(
                 <Column flexgrow={1}>
                   <Label>
                     <span>Last Updated: </span>
-                    {row.updated}
+                    {getLongDate(row.update)}
                   </Label>
                 </Column>{' '}
                 <Column flexgrow={1} onClick={() => onRowClick(row)}>

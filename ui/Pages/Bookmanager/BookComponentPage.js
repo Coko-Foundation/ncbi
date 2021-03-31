@@ -131,7 +131,6 @@ const StatusView = ({ bookComponent, book }) => {
 
   let bcStatus = bookComponent.status
   if (bookComponent.status === 'error') bcStatus = 'errors'
-
   return (
     <Status
       approved={approved}
