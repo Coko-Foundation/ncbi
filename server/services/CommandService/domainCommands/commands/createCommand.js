@@ -1,3 +1,5 @@
+/* eslint-disable no-const-assign */
+/* eslint-disable no-plusplus */
 const { UserInputError } = require('apollo-server-express')
 
 const pick = require('lodash/pick')
@@ -72,15 +74,31 @@ class CreateCommand {
   // eslint-disable-next-line class-methods-use-this
   async createDomainAbrreviaton(organisation) {
     const abrv = organisation.abbreviation.substring(0, 5)
+    const randomNumber = crypto.randomBytes(3).toString('hex')
 
-    return `${abrv} ${this.data.title}`
+    const uniqueDomain = `${abrv} ${randomNumber} ${this.data.title}`
       .replace(/ /g, '_')
       .replace(/\W/, '')
-      .substr(0, 20)
-      .toLowerCase()
-  }
 
-  return
+    const specialChars = '<>@!#$%^&*()+[]{}?:;|\'"\\,./~`-='
+
+    for (const i = 0; i < specialChars.length; i++) {
+      const regex = new RegExp(specialChars[i], 'g')
+
+      uniqueDomain = uniqueDomain.replace(
+        regex,
+        `&#x${specialChars[i].charCodeAt().toString(16)}`,
+      )
+    }
+
+    uniqueDomain = uniqueDomain.substr(0, 20).toLowerCase()
+
+    const bookExists = await Book.query().findOne({ domain: uniqueDomain })
+
+    if (bookExists) await this.createDomainAbrreviaton(organisation)
+
+    return uniqueDomain
+  }
 }
 
 module.exports = CreateCommand
