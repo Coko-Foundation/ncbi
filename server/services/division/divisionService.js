@@ -52,6 +52,7 @@ class DivisionService {
     const bookComponentsUpdate = bookComponents
       .map(bc => {
         const total = bc.bookComponents.length
+
         bc.bookComponents = bc.bookComponents.filter(
           bcf => !bookComponent.map(bcv => bcv.id).includes(bcf),
         )
@@ -88,6 +89,7 @@ class DivisionService {
         'id',
         bookComponent.map(bcv => bcv.id),
       )
+      .debug()
 
     const orderService = new BookComponentOrder(this)
     await orderService.orderBy()

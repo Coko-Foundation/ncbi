@@ -46,7 +46,6 @@ class NcbiParse {
       .patch({ data: JSON.stringify(this.data), topic })
       .findOne({ jobId: id })
       .returning('*')
-      .debug()
   }
 
   hasErrors() {

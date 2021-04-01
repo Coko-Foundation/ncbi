@@ -14,7 +14,7 @@ class BookComponentOrder {
         id: this.entity.baseModel.bookId,
       })
 
-      order = book.settings.toc.order_chapters_by || 'manual'
+      order = (book.settings.toc || {}).order_chapters_by || 'manual'
     }
 
     let bookComponents = await BookComponent.query().whereIn(

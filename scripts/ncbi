@@ -42,7 +42,7 @@ startApp () {
 }
 
 loadJobMessage () {
-  node ./server/services/kafkaService/messageProducer.js --message 16c7c01b-6c30-4f0b-b1a9-df4a7a54c818
+  node ./server/services/kafkaService/messageProducer.js --message b6ed67ea-5425-42c1-a6a8-45965e01162c
 }
 
 loadJobString () {

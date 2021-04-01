@@ -5,17 +5,18 @@
 /* eslint-disable no-restricted-syntax */
 const {
   NcbiNotificationMessage,
-  ActivityLog,
+  // ActivityLog,
   Book,
   Organisation,
 } = require('@pubsweet/models')
 
-const pick = require('lodash/pick')
 const { Chapter, Domain } = require('..')
 
 const SubmitMeta = require('../xmlBaseModel/submitMeta')
 
 const HandleNcbiMessage = require('./handleNcbiMessage')
+
+const { PackageCollection } = require('..')
 
 // const { getPubsub } = pubsubManager
 
@@ -31,33 +32,31 @@ class FtpSubmitPackage extends HandleNcbiMessage {
         topic: notification.topic,
       })
 
-      const incomingMessageSaved = await incomingMessage.save()
+      await incomingMessage.save()
 
-      await ActivityLog.query().patch({ objectId: notification.id }).findOne({
-        id: incomingMessageSaved.id,
-      })
+      // await ActivityLog.query()
+      //   .patch({ objectId: incomingMessageSaved.id })
+      //   .findOne({
+      //     id: notification.id,
+      //   })
 
       const submitMeta = new SubmitMeta(
         this.files[notification.data.id].meta.source,
       )
 
-      console.log(submitMeta, this.files[notification.data.id])
-
-      let book = await Book.query().findOne(pick(notification.data, ['domain']))
+      let book = await Book.query().findOne({ domain: submitMeta.domainId })
 
       const organization = await Organisation.query().findOne({
         abbreviation: notification.data.publisher,
       })
 
-      const {
-        convertedFile: { id: fileId, name: filename },
-      } = this.files[notification.data.id]
+      const { sourceFile } = this.files[notification.data.id]
 
       if (!book) {
         const domain = new Domain({
           organisationId: organization.id,
-          domain: notification.data.domain,
-          title: notification.data.domain,
+          domain: submitMeta.domainId,
+          title: submitMeta.domainId,
           workflow: 'xml',
           settings: {
             chapterIndependently: true,
@@ -70,20 +69,36 @@ class FtpSubmitPackage extends HandleNcbiMessage {
         book = await domain.executeCommand('create')
       }
 
-      console.log(book)
+      await this.sentForConversion(book, sourceFile, submitMeta)
+    }
+  }
 
-      const {
-        data: createdBookComponent,
-        action,
-      } = await Chapter.createVersion({
+  // eslint-disable-next-line class-methods-use-this
+  async sentForConversion(book, sourceFile, submitMeta) {
+    const iteration = await PackageCollection.sendForConversion(
+      'xmlConversion',
+      [[sourceFile]],
+      {
+        domain: submitMeta.domainId,
+        chapter: submitMeta.chapterId,
+      },
+    )
+
+    let msg = await iteration.next()
+
+    while (!msg.done) {
+      const data = msg.value
+
+      const { data: createdBookComponent } = await Chapter.createVersion({
         bookId: book.id,
         componentType: 'chapter',
-        filename,
-        fileId,
+        filename: sourceFile.name,
+        fileId: sourceFile.id,
         ownerId: null,
       })
 
-      console.log(createdBookComponent, action)
+      data.bookComponentId = createdBookComponent.id
+      msg = await iteration.next()
     }
   }
 
