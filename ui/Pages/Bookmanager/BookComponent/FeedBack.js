@@ -49,7 +49,6 @@ export default ({
       showChatOptions={
         book?.settings?.requireApprovalPreview &&
         bookComp.status !== 'published' &&
-        bookComp.status !== 'converting' &&
         bookComp.status !== 'newVersion'
       }
       title="review"

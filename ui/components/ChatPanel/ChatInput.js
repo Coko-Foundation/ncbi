@@ -205,7 +205,7 @@ export default ({
         {showChatOptions ? (
           <FeedBackOptions>
             {showReviewRequest && (
-              <Label>
+              <Label disabled={disableOptions}>
                 <Radio
                   checked={checkedOption === RequestReview}
                   disabled={disableOptions}
