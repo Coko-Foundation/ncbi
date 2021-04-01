@@ -78,8 +78,8 @@ const Files = ({ values = {} }) => {
   const isFileConverting =
     status === 'converting' ||
     status === 'loading-preview' ||
-    (fileVersions.length > 0 && fileVersions[0].status === 'converting') ||
-    fileVersions[0].status === 'loading-preview' ||
+    (fileVersions.length > 0 && fileVersions[0]?.status === 'converting') ||
+    fileVersions[0]?.status === 'loading-preview' ||
     false
   //  //#endregion
 
