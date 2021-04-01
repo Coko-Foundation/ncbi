@@ -24,6 +24,7 @@ const Error = styled.div.attrs(props => ({ role: 'alert' }))`
 const Wrapper = styled.div`
   display: flex;
   flex-direction: ${props => (props.inline ? 'row' : 'column')};
+  justify-content: flex-start;
   ${props =>
     props.inline &&
     css`
@@ -213,7 +214,7 @@ export const ToggleComponent = ({
   disabled,
   'data-test-id': dataTestId,
 }) => (
-  <Wrapper>
+  <>
     <Toggle
       checked={field.value}
       data-test-id={dataTestId}
@@ -230,7 +231,7 @@ export const ToggleComponent = ({
         }
       }}
     />
-  </Wrapper>
+  </>
 )
 
 export const CheckBoxComponent = ({
