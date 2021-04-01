@@ -1,9 +1,9 @@
-/* eslint-disable no-const-assign */
 /* eslint-disable no-plusplus */
 const { UserInputError } = require('apollo-server-express')
 
 const pick = require('lodash/pick')
 const omit = require('lodash/omit')
+const crypto = require('crypto')
 
 const {
   Book,
@@ -28,8 +28,6 @@ class CreateCommand {
   }
 
   async run() {
-    console.log(this.data, 'create settings')
-
     const organisation = await Organisation.query().findOne({
       id: this.data.organisationId,
     })
@@ -76,20 +74,10 @@ class CreateCommand {
     const abrv = organisation.abbreviation.substring(0, 5)
     const randomNumber = crypto.randomBytes(3).toString('hex')
 
-    const uniqueDomain = `${abrv} ${randomNumber} ${this.data.title}`
+    let uniqueDomain = `${abrv} ${randomNumber} ${this.data.title}`
       .replace(/ /g, '_')
       .replace(/\W/, '')
-
-    const specialChars = '<>@!#$%^&*()+[]{}?:;|\'"\\,./~`-='
-
-    for (const i = 0; i < specialChars.length; i++) {
-      const regex = new RegExp(specialChars[i], 'g')
-
-      uniqueDomain = uniqueDomain.replace(
-        regex,
-        `&#x${specialChars[i].charCodeAt().toString(16)}`,
-      )
-    }
+      .replace(/[&/\\#,+()$~%.'":*?<>{}]/g, '')
 
     uniqueDomain = uniqueDomain.substr(0, 20).toLowerCase()
 

@@ -45,7 +45,7 @@ class CreateCommand {
                   id: foundTeam.id,
                   ...team,
                 },
-                { eager: 'members.user.teams', unrelate: false },
+                { eager: 'members.user.teams', relate: true, unrelate: false },
               )
               .eager('members.user.teams')
           }),

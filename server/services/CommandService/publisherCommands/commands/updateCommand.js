@@ -54,7 +54,11 @@ class UpdateCommand {
                       ...team,
                       id: foundTeam.id,
                     },
-                    { eager: 'members.user.teams', unrelate: false },
+                    {
+                      eager: 'members.user.teams',
+                      relate: true,
+                      unrelate: false,
+                    },
                   )
                   .eager('members.user.teams')
               }),
