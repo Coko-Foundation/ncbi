@@ -1,10 +1,12 @@
 const KafkaRest = require('kafka-rest')
 const StreamConsumer = require('./StreamConsumer')
 const BookComponentConversion = require('../handleNcbiMessage/bookComponentConversion')
+const BookComponentXmlConversion = require('../handleNcbiMessage/bookComponentXmlConversion')
 const BookComponentPreview = require('../handleNcbiMessage/bookComponentPreview')
 const FtpSubmitPackage = require('../handleNcbiMessage/ftpSubmitPackage')
 
 const entity = {
+  BookComponentXmlConversion,
   BookComponentConversion,
   BookComponentPreview,
   FtpSubmitPackage,
@@ -40,7 +42,7 @@ const makeOptions = [
   [
     'https://test.ncbi.nlm.nih.gov/books/kafka',
     'convert_xml_book_chapter_receipt',
-    'BookComponentConversion',
+    'BookComponentXmlConversion',
   ],
 ]
 
