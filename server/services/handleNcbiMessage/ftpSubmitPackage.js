@@ -50,7 +50,7 @@ class FtpSubmitPackage extends HandleNcbiMessage {
         abbreviation: notification.data.publisher,
       })
 
-      const { sourceFile } = this.files[notification.data.id]
+      const { source } = this.files[notification.data.id]
 
       if (!book) {
         const domain = new Domain({
@@ -69,7 +69,7 @@ class FtpSubmitPackage extends HandleNcbiMessage {
         book = await domain.executeCommand('create')
       }
 
-      await this.sentForConversion(book, sourceFile, submitMeta)
+      await this.sentForConversion(book, source, submitMeta)
     }
   }
 

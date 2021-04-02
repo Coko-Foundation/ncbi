@@ -18,7 +18,7 @@ class Submitted extends ExtractFiles {
       const filename = line.split('\t')[1]
 
       // We need a better way to match files that come from different workflows
-      category = category === 'chapter' ? 'sourceFile' : category
+      category = category === 'chapter' ? 'source' : category
 
       if (category && filename && allFiles[filename]) {
         const data = {
