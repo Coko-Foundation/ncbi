@@ -187,19 +187,12 @@ const Files = ({ values = {} }) => {
   }
 
   const sectionProps = { workflow, type: 'Book Component' }
-  console.log(values)
   //  //#endregion
   return (
     <TableWithToolbar>
       {({ checkboxColumn, selectedRows, setSelectedRows }) => {
         return (
           <Root>
-            {workflow !== 'word' && (
-              <ErrorText>
-                Attention: This form is not functional yet, you can only see the
-                UI
-              </ErrorText>
-            )}
             <Wrapper>
               <SourceConvertedFiles
                 checkboxColumn={checkboxColumn}
