@@ -50,7 +50,7 @@ class FtpSubmitPackage extends HandleNcbiMessage {
 
       if (!organization) {
         throw Error(
-          `There is organization in the bcms with abbrevation ${notification.data.publisher}`,
+          `There is not a organization in the bcms with abbrevation ${notification.data.publisher.toLowerCase()}`,
         )
       }
 

@@ -48,7 +48,13 @@ class WordConverted extends ExtractFiles {
 
   async supportFiles(files) {
     const fileNames = Object.keys(files)
-    const filenames = fileNames.filter(file => file.includes('eXtyles'))
+
+    const filenames = fileNames.filter(
+      file =>
+        file.includes('eXtyles') ||
+        file.includes('meta.xml') ||
+        file.includes('manifest.txt'),
+    )
 
     const source = {}
 
@@ -78,6 +84,7 @@ class WordConverted extends ExtractFiles {
         file.toLowerCase().endsWith('.jpeg') ||
         file.toLowerCase().endsWith('.png') ||
         file.toLowerCase().endsWith('.gif') ||
+        file.toLowerCase().endsWith('.tif') ||
         file.toLowerCase().endsWith('.tiff'),
     )
 
