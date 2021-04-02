@@ -45,7 +45,7 @@ class FtpSubmitPackage extends HandleNcbiMessage {
       )
 
       const organization = await Organisation.query().findOne({
-        abbreviation: notification.data.publisher,
+        abbreviation: notification.data.publisher.toLowerCase(),
       })
 
       if (!organization) {
