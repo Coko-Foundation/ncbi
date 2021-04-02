@@ -10,7 +10,7 @@ const {
   Organisation,
 } = require('@pubsweet/models')
 
-const { Chapter, Domain } = require('..')
+const { Chapter } = require('..')
 
 const SubmitMeta = require('../xmlBaseModel/submitMeta')
 
@@ -44,29 +44,42 @@ class FtpSubmitPackage extends HandleNcbiMessage {
         this.files[notification.data.id].meta.source,
       )
 
-      let book = await Book.query().findOne({ domain: submitMeta.domainId })
-
       const organization = await Organisation.query().findOne({
         abbreviation: notification.data.publisher,
+      })
+
+      if (!organization) {
+        throw Error(
+          `There is organization in the bcms with abbrevation ${notification.data.publisher}`,
+        )
+      }
+
+      const book = await Book.query().findOne({
+        organisationId: organization.id,
+        domain: submitMeta.domainId,
       })
 
       const { source } = this.files[notification.data.id]
 
       if (!book) {
-        const domain = new Domain({
-          organisationId: organization.id,
-          domain: submitMeta.domainId,
-          title: submitMeta.domainId,
-          workflow: 'xml',
-          settings: {
-            chapterIndependently: true,
-            formatPublicationDate: 'YYYY',
-            formatChapterDate: 'DD/MM/YYYY',
-            submitFilesByUpload: false,
-          },
-        })
+        throw Error(
+          `There is no book id ${submitMeta.domainId} for publisher ${notification.data.publisher}`,
+        )
 
-        book = await domain.executeCommand('create')
+        // const domain = new Domain({
+        //   organisationId: organization.id,
+        //   domain: submitMeta.domainId,
+        //   title: submitMeta.domainId,
+        //   workflow: 'xml',
+        //   settings: {
+        //     chapterIndependently: true,
+        //     formatPublicationDate: 'YYYY',
+        //     formatChapterDate: 'DD/MM/YYYY',
+        //     submitFilesByUpload: false,
+        //   },
+        // })
+
+        // book = await domain.executeCommand('create')
       }
 
       await this.sentForConversion(book, source, submitMeta)
