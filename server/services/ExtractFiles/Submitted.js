@@ -20,7 +20,7 @@ class Submitted extends ExtractFiles {
       // We need a better way to match files that come from different workflows
       category = category === 'chapter' ? 'sourceFile' : category
 
-      if (category && filename) {
+      if (category && filename && allFiles[filename]) {
         const data = {
           category,
           filename,
