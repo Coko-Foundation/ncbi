@@ -31,7 +31,9 @@ class WordConverted extends ExtractFiles {
     const fileNames = Object.keys(files)
 
     const filename = fileNames.find(
-      file => file.includes('.xml') && !file.includes('eXtyles'),
+      file =>
+        (file.includes('.xml') || file.includes('.bxml')) &&
+        !file.includes('eXtyles'),
     )
 
     const source = files[filename]

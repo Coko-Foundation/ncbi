@@ -267,7 +267,7 @@ const BookTeams = withFormik({
       teams: orderedArray,
       organizationTeams: values.organization?.teams,
       bookTeams: values.book?.teams,
-      owners: [values.owner.id],
+      owners: [values.owner?.id],
       added: {
         editor: [],
         previewer: [],
