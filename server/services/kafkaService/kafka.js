@@ -42,17 +42,13 @@ const makeOptions = [
     'convert_xml_book_chapter_receipt',
     'BookComponentConversion',
   ],
-  // [
-  //   'https://test.ncbi.nlm.nih.gov/books/kafka',
-  //   'convert_xml_book_chapter_receipt',
-  //   'BookComponentConversion',
-  // ]
 ]
 
 const connect = async () => {
   await make(makeOptions[0])
   await make(makeOptions[1])
   await make(makeOptions[2])
+  await make(makeOptions[3])
 }
 
 module.exports = connect
