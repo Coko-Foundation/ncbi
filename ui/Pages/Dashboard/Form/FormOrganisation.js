@@ -257,9 +257,9 @@ const FormOrganisation = withFormik({
     !values.email ? (errors.email = 'Email is required') : null
 
     if (values.abbreviation) {
-      !/^[a-z][a-z0-9_]+$/.test(values.abbreviation)
+      !/[A-Za-z0-9_]+/.test(values.abbreviation)
         ? (errors.abbreviation =
-            'Abbreviated name may only contain lowercase letters, numbers, and underscore character')
+            'Abbreviated name may only contain letters, numbers, and underscore character')
         : null
     }
 

@@ -45,12 +45,12 @@ class FtpSubmitPackage extends HandleNcbiMessage {
       )
 
       const organization = await Organisation.query().findOne({
-        abbreviation: notification.data.publisher.toLowerCase(),
+        abbreviation: notification.data.publisher,
       })
 
       if (!organization) {
         throw Error(
-          `There is not a organization in the bcms with abbrevation ${notification.data.publisher.toLowerCase()}`,
+          `There is not a organization in the bcms with abbrevation ${notification.data.publisher}`,
         )
       }
 
