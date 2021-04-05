@@ -35,6 +35,8 @@ class BookComponentConversion extends HandleNcbiMessage {
     console.log(this.notifications, ' i am having notifications')
 
     for (const val of this.notifications) {
+      await this.extract.categorizeFiles(val.data.id)
+
       const parsedData = await this.extractDatafromConvertedFile(val)
 
       const { bookComponentId } = await NcbiNotificationMessage.query()
@@ -118,29 +120,6 @@ class BookComponentConversion extends HandleNcbiMessage {
 
       logger.kafka(`Errors Saved for BookComponent id: ${bookComponent.id} `)
     }
-  }
-
-  async transformFiles(id, ownerId) {
-    return [
-      {
-        bookComponentId: null,
-        category: 'converted',
-        fileId: this.files[id].convertedFile.id,
-        ownerId,
-      },
-      ...this.files[id].supportFiles.map(support => ({
-        bookComponentId: null,
-        category: support.category,
-        fileId: support.id,
-        ownerId,
-      })),
-      ...this.files[id].imageFiles.map(image => ({
-        bookComponentId: null,
-        category: image.category,
-        fileId: image.id,
-        ownerId,
-      })),
-    ]
   }
 }
 

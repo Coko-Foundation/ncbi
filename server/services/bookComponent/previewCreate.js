@@ -40,7 +40,7 @@ class PreviewCreate {
           .whereIn('book_component_files.category', [
             'image',
             'converted',
-            'supplementary',
+            'supplement',
           ])
       })
       .orWhere({ bookComponentId: this.bookComponent.id })

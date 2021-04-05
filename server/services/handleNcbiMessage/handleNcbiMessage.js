@@ -19,8 +19,8 @@ class HandleNcbiMessage {
     this.notifications.push(notification)
   }
 
-  setFiles(files) {
-    this.files = files
+  setExtract(extract) {
+    this.extract = extract
   }
 
   // eslint-disable-next-line class-methods-use-this
@@ -53,7 +53,7 @@ class HandleNcbiMessage {
     let parsedData = null
 
     try {
-      const { source } = this.files[val.data.id].convertedFile
+      const { source } = this.extract.filesCategory[val.data.id].convertedFile
       parsedData = new BookPart(source.toString())
 
       logger.kafka(
@@ -65,6 +65,49 @@ class HandleNcbiMessage {
     }
 
     return parsedData
+  }
+
+  async transformFiles(id, ownerId = null) {
+    await this.extract.categorizeFiles(id)
+    let files = []
+
+    if (this.extract.filesCategory[id].convertedFile) {
+      files.push({
+        bookComponentId: null,
+        category: 'converted',
+        fileId: this.extract.filesCategory[id].convertedFile.id,
+        ownerId,
+      })
+    }
+
+    if (this.extract.filesCategory[id].source) {
+      files.push({
+        bookComponentId: null,
+        category: 'source',
+        fileId: this.extract.filesCategory[id].source.id,
+        ownerId,
+      })
+    }
+
+    files = files.concat(
+      this.extract.filesCategory[id].support.map(support => ({
+        bookComponentId: null,
+        category: support.category,
+        fileId: support.id,
+        ownerId,
+      })),
+    )
+
+    files = files.concat(
+      this.extract.filesCategory[id].image.map(image => ({
+        bookComponentId: null,
+        category: image.category,
+        fileId: image.id,
+        ownerId,
+      })),
+    )
+
+    return files
   }
 }
 

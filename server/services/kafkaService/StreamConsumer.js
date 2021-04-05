@@ -122,7 +122,8 @@ class StreamConsumer {
       const extractFiles = ExtractFactory.create(entity)
 
       if (extractFiles) {
-        entity.setFiles(await extractFiles.start())
+        await extractFiles.start()
+        entity.setExtract(extractFiles)
       }
 
       await entity.handleMessage()

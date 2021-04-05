@@ -74,7 +74,7 @@ const ColumnRenameTitle = ({
 }) => {
   const [rename, openRename] = useState(false)
   const [newName, setNewName] = useState(name)
-  const link = `${config['pubsweet-client'].baseUrl}/downloadFileVersion?id=${id}&category=supplementary`
+  const link = `${config['pubsweet-client'].baseUrl}/downloadFileVersion?id=${id}&category=supplement`
 
   useEffect(() => {
     setNewName(name)

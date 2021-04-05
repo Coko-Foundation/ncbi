@@ -84,7 +84,7 @@ const uploadReplaceSupplementaryFile = async (_, { file, id }, context) => {
     .insert({
       bookComponentId: bookComponentFile.bookComponentId,
       bookComponentVersionId: null,
-      category: 'supplementary',
+      category: 'supplement',
       fileId: supplementaryFile.id,
       parentId: bookComponentFile.parentId,
       ownerId: context.user,
@@ -185,7 +185,7 @@ const uploadSupplementaryFile = async (_, { files, id }, context) => {
         .for(bookComponent)
         .insert({
           bookComponentVersionId: null,
-          category: 'supplementary',
+          category: 'supplement',
           fileId: supplementaryFile.id,
           parentId,
           ownerId: context.user,
@@ -578,7 +578,7 @@ module.exports = {
         .orWhere({ id: parentId, parentId: null })
 
       return await BookComponent.getFiles({})
-        .where({ 'book_component_files.category': 'supplementary' })
+        .where({ 'book_component_files.category': 'supplement' })
         .for(publishedBookComponents.map(bc => bc.id))
     },
   },

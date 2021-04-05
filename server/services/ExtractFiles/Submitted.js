@@ -1,37 +1,44 @@
+/* eslint-disable no-param-reassign */
+/* eslint-disable no-return-await */
 const ExtractFiles = require('./ExtractFiles')
 
 class Submitted extends ExtractFiles {
-  async categorizeFiles(allFiles, id) {
-    this.files[id] = {}
+  // eslint-disable-next-line class-methods-use-this
+  get packageSchema() {
+    return ['source', 'support', 'image', 'supplement']
+  }
 
-    const fileNames = Object.keys(allFiles)
+  async source(files) {
+    const fileNames = Object.keys(files)
 
     const fname = fileNames.find(file => file.includes('manifest.txt'))
 
-    const lines = allFiles[fname]
+    const lines = files[fname]
       .toString()
-      .split(this.getLineBreakChar(allFiles[fname].toString()))
+      .split(this.getLineBreakChar(files[fname].toString()))
+
+    let fileToSave = {}
 
     // eslint-disable-next-line no-restricted-syntax
     for (const line of lines) {
-      let category = line.split('\t')[0]
+      const category = line.split('\t')[0]
       const filename = line.split('\t')[1]
 
-      // We need a better way to match files that come from different workflows
-      category = category === 'chapter' ? 'source' : category
+      if (category === 'chapter') {
+        const source = files[filename]
+        delete files[filename]
 
-      if (category && filename && allFiles[filename]) {
-        const data = {
-          category,
+        fileToSave = {
+          category: 'source',
           filename,
-          source: allFiles[filename],
+          source,
         }
-
-        // eslint-disable-next-line no-await-in-loop
-        this.files[id][category] = await this.fileSave(data)
       }
     }
+
+    return await this.fileSave(fileToSave)
   }
+  // }
 }
 
 module.exports = Submitted

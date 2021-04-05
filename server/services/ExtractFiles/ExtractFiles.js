@@ -1,3 +1,4 @@
+/* eslint-disable consistent-return */
 /* eslint-disable no-param-reassign */
 /* eslint-disable no-return-await */
 /* eslint-disable class-methods-use-this */
@@ -14,6 +15,7 @@ const {
   logger: { getRawLogger },
 } = require('@coko/server')
 
+const { isEmpty } = require('lodash')
 const NcbiService = require('../ncbiConnectionManager/ncbiService')
 const FtpAdapter = require('../ftp/ftpAdapter')
 
@@ -28,6 +30,7 @@ class ExtractFiles {
     this.service = new NcbiService(ftpAdapter)
 
     this.files = {}
+    this.filesCategory = {}
 
     if (!fs.existsSync('/tmp')) {
       fs.mkdirSync('/tmp')
@@ -36,7 +39,7 @@ class ExtractFiles {
 
   async start() {
     await this.downLoadFile()
-    return this.files
+    return this
   }
 
   async downLoadFile() {
@@ -57,13 +60,12 @@ class ExtractFiles {
 
         logger.kafka(`Unzip file : /tmp/${filename} ${val.data.id}`)
 
-        const files = await this.unzipFile(`/tmp/${filename}`)
+        this.files[val.data.id] = await this.unzipFile(`/tmp/${filename}`)
 
         logger.kafka(
           `Delete file  from tmp folder: /tmp/${filename} ${val.data.id}`,
         )
 
-        await this.categorizeFiles(files, val.data.id)
         fs.unlinkSync(`/tmp/${filename}`)
       }
     }
@@ -83,6 +85,39 @@ class ExtractFiles {
     return allFiles
   }
 
+  async categorizeFiles(id) {
+    if (!isEmpty(this.filesCategory[id])) {
+      return false
+    }
+
+    this.filesCategory[id] = {}
+
+    const files = await Promise.all(
+      this.packageSchema.map(async name => {
+        const tempFiles = { ...this.files[id] }
+
+        const obj = {
+          [name]: await this[name](tempFiles),
+        }
+
+        if (name === 'source') {
+          console.log(obj, 'print source object')
+        }
+
+        return obj
+      }),
+    )
+
+    console.log(files)
+    console.log('--------------------------------------')
+
+    files.forEach((f, index) => {
+      const keys = Object.keys(f)
+      console.log(keys, index)
+      this.filesCategory[id][keys[0]] = files[index][keys[0]]
+    })
+  }
+
   async fileSave(data) {
     const fileService = new File({
       category: data.category,
@@ -93,6 +128,82 @@ class ExtractFiles {
     })
 
     return await fileService.save()
+  }
+
+  async image(files) {
+    const fileNames = Object.keys(files)
+
+    const filenames = fileNames.filter(
+      file =>
+        file.toLowerCase().endsWith('.jpg') ||
+        file.toLowerCase().endsWith('.jpeg') ||
+        file.toLowerCase().endsWith('.png') ||
+        file.toLowerCase().endsWith('.gif') ||
+        file.toLowerCase().endsWith('.tif') ||
+        file.toLowerCase().endsWith('.tiff'),
+    )
+
+    const source = {}
+
+    filenames.forEach(file => {
+      source[file] = files[file]
+      delete files[file]
+    })
+
+    return await Promise.all(
+      filenames.map(
+        async filename =>
+          await this.fileSave({
+            category: 'image',
+            filename,
+            source: source[filename],
+          }),
+      ),
+    )
+  }
+
+  async support(files) {
+    const fileNames = Object.keys(files)
+
+    const filenames = fileNames.filter(
+      file =>
+        file.includes('eXtyles') ||
+        file.includes('meta.xml') ||
+        file.includes('manifest.txt'),
+    )
+
+    const source = {}
+
+    filenames.forEach(file => {
+      source[file] = files[file]
+      delete files[file]
+    })
+
+    return await Promise.all(
+      filenames.map(
+        async filename =>
+          await this.fileSave({
+            category: 'support',
+            filename,
+            source: source[filename],
+          }),
+      ),
+    )
+  }
+
+  async supplement(files) {
+    const filenames = Object.keys(files)
+
+    return await Promise.all(
+      filenames.map(
+        async filename =>
+          await this.fileSave({
+            category: 'supplement',
+            filename,
+            source: files[filename],
+          }),
+      ),
+    )
   }
 
   getLineBreakChar(string) {

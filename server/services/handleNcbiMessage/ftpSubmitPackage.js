@@ -41,7 +41,7 @@ class FtpSubmitPackage extends HandleNcbiMessage {
       //   })
 
       const submitMeta = new SubmitMeta(
-        this.files[notification.data.id].meta.source,
+        this.extract.files[notification.data.id]['meta.xml'],
       )
 
       const organization = await Organisation.query().findOne({
@@ -59,38 +59,27 @@ class FtpSubmitPackage extends HandleNcbiMessage {
         domain: submitMeta.domainId,
       })
 
-      const { source } = this.files[notification.data.id]
-
       if (!book) {
         throw Error(
           `There is no book id ${submitMeta.domainId} for publisher ${notification.data.publisher}`,
         )
-
-        // const domain = new Domain({
-        //   organisationId: organization.id,
-        //   domain: submitMeta.domainId,
-        //   title: submitMeta.domainId,
-        //   workflow: 'xml',
-        //   settings: {
-        //     chapterIndependently: true,
-        //     formatPublicationDate: 'YYYY',
-        //     formatChapterDate: 'DD/MM/YYYY',
-        //     submitFilesByUpload: false,
-        //   },
-        // })
-
-        // book = await domain.executeCommand('create')
       }
 
-      await this.sentForConversion(book, source, submitMeta)
+      await this.sentForConversion(book, notification, submitMeta)
     }
   }
 
   // eslint-disable-next-line class-methods-use-this
-  async sentForConversion(book, sourceFile, submitMeta) {
+  async sentForConversion(book, notification, submitMeta) {
+    const files = await this.transformFiles(notification.data.id)
+
+    console.log(files, this.extract.filesCategory[notification.data.id])
+
+    const { source } = this.extract.filesCategory[notification.data.id]
+
     const iteration = await PackageCollection.sendForConversion(
       'xmlConversion',
-      [[sourceFile]],
+      [[source]],
       {
         domain: submitMeta.domainId,
         chapter: submitMeta.chapterId,
@@ -105,9 +94,10 @@ class FtpSubmitPackage extends HandleNcbiMessage {
       const { data: createdBookComponent } = await Chapter.createVersion({
         bookId: book.id,
         componentType: 'chapter',
-        filename: sourceFile.name,
-        fileId: sourceFile.id,
+        filename: source.name,
+        fileId: source.id,
         ownerId: null,
+        files,
       })
 
       data.bookComponentId = createdBookComponent.id

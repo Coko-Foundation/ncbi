@@ -31,7 +31,7 @@ class FileService {
 
   static async saveSupplementaryFile(data) {
     const fileServiceSource = new FileService({
-      category: 'supplementary',
+      category: 'supplement',
       fileSize: data.fileSize,
       mimeType: (
         (await FileType.fromBuffer(data.source)) || { mime: 'text/plain' }

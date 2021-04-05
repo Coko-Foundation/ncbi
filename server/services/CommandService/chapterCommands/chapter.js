@@ -37,6 +37,8 @@ class Chapter extends BaseCommand {
     const createdBookComponent = { data: {}, action: '' }
 
     if (bookComponent) {
+      console.log(data.files, 'Sent to be saved ')
+
       const chapter = new Chapter({
         ...bookComponent,
         ownerId: data.ownerId,
@@ -45,6 +47,7 @@ class Chapter extends BaseCommand {
           fileId: data.fileId,
           filename: data.filename,
         },
+        files: data.files || null,
       })
 
       createdBookComponent.data = await chapter.executeCommand(

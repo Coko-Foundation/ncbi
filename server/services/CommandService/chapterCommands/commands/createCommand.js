@@ -20,7 +20,7 @@ class CreateCommand {
       title: 'Untitled',
     }
 
-    this.files = [
+    this.files = this.data.files || [
       {
         bookComponentId: null,
         category: 'source',
