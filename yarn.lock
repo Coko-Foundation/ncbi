@@ -13458,24 +13458,6 @@ luxon@^1.25.0:
   version "1.26.0"
   resolved "https://registry.yarnpkg.com/luxon/-/luxon-1.26.0.tgz#d3692361fda51473948252061d0f8561df02b578"
   integrity sha512-+V5QIQ5f6CDXQpWNICELwjwuHdqeJM1UenlZWx5ujcRMc9venvluCjFb4t5NYLhb6IhkbMVOxzVuOqkgMxee2A==
-<<<<<<< HEAD
-=======
-
-mailgun-js@^0.22.0:
-  version "0.22.0"
-  resolved "https://registry.yarnpkg.com/mailgun-js/-/mailgun-js-0.22.0.tgz#128942b5e47a364a470791608852bf68c96b3a05"
-  integrity sha512-a2alg5nuTZA9Psa1pSEIEsbxr1Zrmqx4VkgGCQ30xVh0kIH7Bu57AYILo+0v8QLSdXtCyLaS+KVmdCrQo0uWFA==
-  dependencies:
-    async "^2.6.1"
-    debug "^4.1.0"
-    form-data "^2.3.3"
-    inflection "~1.12.0"
-    is-stream "^1.1.0"
-    path-proxy "~1.0.0"
-    promisify-call "^2.0.2"
-    proxy-agent "^3.0.3"
-    tsscmp "^1.0.6"
->>>>>>> refactor(client): validation error messages
 
 make-dir@^1.0.0:
   version "1.3.0"
@@ -15360,19 +15342,11 @@ pg-boss@^3.1.2:
     uuid "^3.2.1"
 
 pg-boss@^5.2.0:
-<<<<<<< HEAD
   version "5.2.2"
   resolved "https://registry.yarnpkg.com/pg-boss/-/pg-boss-5.2.2.tgz#87b8421c7dd15400d4776b2677051381a8e810c4"
   integrity sha512-Yz695Mi+2zKcQqeW1fAiKWruKMf9NTTHUN9t3/p9vCKZ0C6Q2AHtZ+eIO8eDNE045RZqomQMyWbST9OexmessA==
   dependencies:
     cron-parser "^3.3.0"
-=======
-  version "5.2.1"
-  resolved "https://registry.yarnpkg.com/pg-boss/-/pg-boss-5.2.1.tgz#0a192eba11622916ff0822856a2a3c89386a7fff"
-  integrity sha512-FVKDCTH4JUdfgyHPy2dxE4FBXdKHbtnDi7eDS2qWM8jf8OLeSSvRpXkO+u+MxCFCJspkG2SZboaaCLb94Gvfcg==
-  dependencies:
-    cron-parser "^3.1.0"
->>>>>>> refactor(client): validation error messages
     delay "^5.0.0"
     p-map "^4.0.0"
     pg "^8.5.1"
@@ -16538,22 +16512,10 @@ pubsweet-sse@^1.0.48:
   resolved "https://registry.yarnpkg.com/pubsweet-sse/-/pubsweet-sse-1.0.48.tgz#834b0c10f3f5d444691599cc1746877c275d3892"
   integrity sha512-9Kut+qefYSU82PQRzdrMBXVS/XDl5lNrzJ1Z98ANVnqsDmNcreFlxZXR32tgo7NRd26Q9KgSibItBtOI11yELQ==
 
-<<<<<<< HEAD
 pubsweet@^5.1.23:
   version "5.1.23"
   resolved "https://registry.yarnpkg.com/pubsweet/-/pubsweet-5.1.23.tgz#e45a4c100007df0d9c68fa337e179d92cce427ed"
   integrity sha512-cNQDZnVVO6uSRyp0ng2FvGqlS8hGXQ+DkgIYOYyWNsj0EivoTnEUnQTYs81gC/VevPoabSjvCqN0scUxGbqQcA==
-=======
-pubsweet-sse@^1.0.48:
-  version "1.0.48"
-  resolved "https://registry.yarnpkg.com/pubsweet-sse/-/pubsweet-sse-1.0.48.tgz#834b0c10f3f5d444691599cc1746877c275d3892"
-  integrity sha512-9Kut+qefYSU82PQRzdrMBXVS/XDl5lNrzJ1Z98ANVnqsDmNcreFlxZXR32tgo7NRd26Q9KgSibItBtOI11yELQ==
-
-pubsweet@^5.1.18:
-  version "5.1.18"
-  resolved "https://registry.yarnpkg.com/pubsweet/-/pubsweet-5.1.18.tgz#04d1f9345fb43cafe8846ee445cb535001142f9c"
-  integrity sha512-BnaorY6uXiYaR6eSjwHEtYOTfbWT2UH8PNdAyGPCitzVaOUSgmUWj2tV8qAcTye+Y9MzokTevjPnMMlrvcuDlw==
->>>>>>> refactor(client): validation error messages
   dependencies:
     "@pubsweet/db-manager" "^3.1.19"
     "@pubsweet/logger" "^0.2.54"
