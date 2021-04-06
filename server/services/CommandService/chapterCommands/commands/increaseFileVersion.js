@@ -15,7 +15,7 @@ class IncreaseFileVersionCommand {
       },
     }
 
-    this.files = this.data.files || [
+    this.files = data.files || [
       {
         bookComponentId: null,
         category: 'source',
