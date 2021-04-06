@@ -85,6 +85,19 @@ const bookComponentVersion = `
       surname
     }  
   }
+  pdf {
+    id
+    name
+    created
+    versionName
+    mimeType
+    owner {
+      id
+      username
+      givenName
+      surname
+    }  
+  }
   metadata {
     author {
       ${editorAuthor}

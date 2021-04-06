@@ -90,6 +90,15 @@ class HandleNcbiMessage {
     }
 
     files = files.concat(
+      this.extract.filesCategory[id].pdf.map(pdf => ({
+        bookComponentId: null,
+        category: pdf.category,
+        fileId: pdf.id,
+        ownerId,
+      })),
+    )
+
+    files = files.concat(
       this.extract.filesCategory[id].support.map(support => ({
         bookComponentId: null,
         category: support.category,

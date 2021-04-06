@@ -100,20 +100,12 @@ class ExtractFiles {
           [name]: await this[name](tempFiles),
         }
 
-        if (name === 'source') {
-          console.log(obj, 'print source object')
-        }
-
         return obj
       }),
     )
 
-    console.log(files)
-    console.log('--------------------------------------')
-
     files.forEach((f, index) => {
       const keys = Object.keys(f)
-      console.log(keys, index)
       this.filesCategory[id][keys[0]] = files[index][keys[0]]
     })
   }

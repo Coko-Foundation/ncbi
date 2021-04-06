@@ -28,6 +28,18 @@ module.exports = {
         file => file.category === 'converted',
       )
     },
+    async pdf(bookComponentVersion, _, ctx) {
+      const bookComponentVersionModel = new BookComponentVersion(
+        bookComponentVersion,
+      )
+
+      return bookComponentVersion.files
+        .filter(file => file.category === 'pdf')
+        .map(file => ({
+          ...file,
+          versionName: bookComponentVersionModel.versionName,
+        }))
+    },
     async images(bookComponentVersion, _, ctx) {
       const bookComponentVersionModel = new BookComponentVersion(
         bookComponentVersion,

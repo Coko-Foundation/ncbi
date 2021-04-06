@@ -218,7 +218,7 @@ const Files = ({ values = {} }) => {
                   checkboxColumn={checkboxColumn}
                   deleteFileMutation={deleteSupplementaryFile}
                   disableUploadButton={isFileConverting}
-                  files={supplementaryFiles}
+                  files={values?.fileVersions[0]?.pdf || []}
                   renameFile={renameSupplementaryFile}
                   replaceFileFn={uploadReplaceSupplementaryFn}
                   saveFileFn={uploadSupplementaryFilesFn}
