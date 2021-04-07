@@ -90,7 +90,7 @@ class HandleNcbiMessage {
     }
 
     files = files.concat(
-      this.extract.filesCategory[id].pdf.map(pdf => ({
+      (this.extract.filesCategory[id].pdf || []).map(pdf => ({
         bookComponentId: null,
         category: pdf.category,
         fileId: pdf.id,
@@ -99,7 +99,7 @@ class HandleNcbiMessage {
     )
 
     files = files.concat(
-      this.extract.filesCategory[id].support.map(support => ({
+      (this.extract.filesCategory[id].support || []).map(support => ({
         bookComponentId: null,
         category: support.category,
         fileId: support.id,
@@ -108,7 +108,7 @@ class HandleNcbiMessage {
     )
 
     files = files.concat(
-      this.extract.filesCategory[id].image.map(image => ({
+      (this.extract.filesCategory[id].image || []).map(image => ({
         bookComponentId: null,
         category: image.category,
         fileId: image.id,
