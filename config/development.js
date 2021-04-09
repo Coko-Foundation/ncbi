@@ -7,12 +7,14 @@ const fs = require('fs')
 
 const { splat, combine, timestamp, printf } = winston.format
 
-const logDir = 'logs' // directory path you want to set
+const logDir = `logs/`
 
 if (!fs.existsSync(logDir)) {
-  // Create the directory if it does not exist
-  fs.mkdirSync(logDir)
+  fs.mkdirSync(logDir, { recursive: true })
 }
+
+const date = new Date()
+const logDate = `${date.getDate()}-${date.getMonth() + 1}-${date.getFullYear()}`
 
 const logger = winston.createLogger({
   levels: {
@@ -35,13 +37,32 @@ const logger = winston.createLogger({
     }),
   ),
   transports: [
-    new winston.transports.Console({
+    new winston.transports.File({
+      level: 'kafka',
+      filename: `${logDir}/kafka-${logDate}.log`,
       handleExceptions: true,
+      json: true,
+      colorize: 'all',
     }),
-    new winston.transports.DailyRotateFile({
-      filename: 'logs/%DATE%.log',
-      datePattern: 'DD-MM-YYYY',
-      maxSize: '20m',
+    new winston.transports.File({
+      level: 'info',
+      filename: `${logDir}/app-${logDate}.log`,
+      handleExceptions: true,
+      json: true,
+      colorize: 'all',
+    }),
+    new winston.transports.File({
+      level: 'error',
+      filename: `${logDir}/error-${logDate}.log`,
+      handleExceptions: true,
+      json: true,
+      colorize: 'all',
+    }),
+    new winston.transports.Console(),
+  ],
+  exceptionHandlers: [
+    new winston.transports.File({
+      filename: `${logDir}/exceptions-${logDate}.log`,
     }),
   ],
 })
