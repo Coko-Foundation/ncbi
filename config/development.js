@@ -1,4 +1,50 @@
 const { deferConfig } = require('config/defer')
+const { raw } = require('config/raw')
+const winston = require('winston')
+require('winston-daily-rotate-file')
+
+const fs = require('fs')
+
+const { splat, combine, timestamp, printf } = winston.format
+
+const logDir = 'logs' // directory path you want to set
+
+if (!fs.existsSync(logDir)) {
+  // Create the directory if it does not exist
+  fs.mkdirSync(logDir)
+}
+
+const logger = winston.createLogger({
+  levels: {
+    kafka: 0,
+    error: 1,
+    warning: 2,
+    warn: 3,
+    status: 4,
+    info: 5,
+    debug: 6,
+  },
+  format: combine(
+    // colorize({ all: true }),
+    timestamp(),
+    splat(),
+    printf(info => {
+      return `${info.timestamp} [${info.level}] : ${JSON.stringify(
+        info.message,
+      )} ${(info[Symbol.for('splat')] || []).join(' ')}`
+    }),
+  ),
+  transports: [
+    new winston.transports.Console({
+      handleExceptions: true,
+    }),
+    new winston.transports.DailyRotateFile({
+      filename: 'logs/%DATE%.log',
+      datePattern: 'DD-MM-YYYY',
+      maxSize: '20m',
+    }),
+  ],
+})
 
 module.exports = {
   'pubsweet-client': {
@@ -18,5 +64,6 @@ module.exports = {
       port: 5400,
       user: 'dev',
     },
+    logger: raw(logger),
   },
 }
