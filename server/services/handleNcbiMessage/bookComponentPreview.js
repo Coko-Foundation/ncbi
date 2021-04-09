@@ -87,7 +87,7 @@ class BookComponentPreview extends HandleNcbiMessage {
       if (updatedBookComponent) {
         pubsub.publish(
           `${CONVERSION_COMPLETED}.${updatedBookComponent.bookId}`,
-          updatedBookComponent,
+          { id: updatedBookComponent.id },
         )
       }
     }
