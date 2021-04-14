@@ -20,6 +20,8 @@ class WordConverted extends ExtractFiles {
     const source = files[filename]
     delete files[filename]
 
+    if (!source) return false
+
     return await this.fileSave({
       category: 'converted',
       filename,

@@ -86,7 +86,7 @@ class ExtractFiles {
   }
 
   async categorizeFiles(id) {
-    if (!isEmpty(this.filesCategory[id])) {
+    if (!isEmpty(this.filesCategory[id]) || !this.files[id]) {
       return false
     }
 

@@ -35,15 +35,17 @@ class BookComponentConversion extends HandleNcbiMessage {
     console.log(this.notifications, ' i am having notifications')
 
     for (const val of this.notifications) {
-      await this.extract.categorizeFiles(val.data.id)
+      if (!val.hasErrors()) {
+        await this.extract.categorizeFiles(val.data.id)
+      }
 
       const parsedData = await this.extractDatafromConvertedFile(val)
 
-      const { bookComponentId } = await NcbiNotificationMessage.query()
-        .findOne({
+      const { bookComponentId } = await NcbiNotificationMessage.query().findOne(
+        {
           jobId: val.data.id,
-        })
-        .debug()
+        },
+      )
 
       const { bookId, metadata, ownerId } = await BookComponent.query().findOne(
         {
