@@ -5,6 +5,7 @@
 /* eslint-disable no-restricted-syntax */
 /* eslint-disable no-await-in-loop */
 const config = require('config')
+const stream = require('stream')
 const path = require('path')
 const Zip = require('adm-zip')
 const fs = require('fs')
@@ -52,20 +53,32 @@ class ExtractFiles {
           `Download file from ftp for parsing: ${this.entity.remoteFolderPath}/${val.data.remoteFiles} ${val.data.id}`,
         )
 
+        const a = []
+        const lowCaseTransform = await new stream.Transform()
+
+        // eslint-disable-next-line no-underscore-dangle
+        lowCaseTransform._transform = async (fileChunk, encoding, callback) => {
+          a.push(Buffer.from(fileChunk))
+          callback()
+        }
+
         await this.service.receive(
-          `/tmp/${filename}`,
+          lowCaseTransform,
           `${this.entity.remoteFolderPath}/${val.data.remoteFiles}`,
         )
 
+        lowCaseTransform.pipe(process.stdout)
+
         logger.kafka(`Unzip file : /tmp/${filename} ${val.data.id}`)
 
-        this.files[val.data.id] = await this.unzipFile(`/tmp/${filename}`)
+        // console.log(readStream, 'unzip it')
+        this.files[val.data.id] = await this.unzipFile(Buffer.concat(a))
 
-        logger.kafka(
-          `Delete file  from tmp folder: /tmp/${filename} ${val.data.id}`,
-        )
+        // logger.kafka(
+        //   `Delete file  from tmp folder: /tmp/${filename} ${val.data.id}`,
+        // )
 
-        fs.unlinkSync(`/tmp/${filename}`)
+        // fs.unlinkSync(`/tmp/${filename}`)
 
         await this.categorizeFiles(val.data.id)
       }
