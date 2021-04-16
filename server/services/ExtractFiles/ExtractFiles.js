@@ -15,7 +15,6 @@ const {
   logger: { getRawLogger },
 } = require('@coko/server')
 
-const { isEmpty } = require('lodash')
 const NcbiService = require('../ncbiConnectionManager/ncbiService')
 const FtpAdapter = require('../ftp/ftpAdapter')
 
@@ -67,6 +66,8 @@ class ExtractFiles {
         )
 
         fs.unlinkSync(`/tmp/${filename}`)
+
+        await this.categorizeFiles(val.data.id)
       }
     }
 
@@ -86,10 +87,6 @@ class ExtractFiles {
   }
 
   async categorizeFiles(id) {
-    if (!isEmpty(this.filesCategory[id]) || !this.files[id]) {
-      return false
-    }
-
     this.filesCategory[id] = {}
 
     const files = await Promise.all(

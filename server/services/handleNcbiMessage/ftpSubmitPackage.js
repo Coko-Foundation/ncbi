@@ -73,8 +73,6 @@ class FtpSubmitPackage extends HandleNcbiMessage {
   async sentForConversion(book, notification, submitMeta) {
     const files = await this.transformFiles(notification.data.id)
 
-    console.log(files, this.extract.filesCategory[notification.data.id])
-
     const { source } = this.extract.filesCategory[notification.data.id]
 
     const iteration = await PackageCollection.sendForConversion(

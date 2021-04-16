@@ -68,7 +68,6 @@ class HandleNcbiMessage {
   }
 
   async transformFiles(id, ownerId = null) {
-    await this.extract.categorizeFiles(id)
     let files = []
 
     if (this.extract.filesCategory[id].convertedFile) {

@@ -77,10 +77,8 @@ class StreamConsumer {
   }
 
   setupStreamToEntity(Entity) {
-    let entity = {}
-
     this.stream.on('data', async msgs => {
-      entity = new Entity()
+      const entity = new Entity()
 
       for (let i = 0; i < msgs.length; i++) {
         const data = msgs[i].value.toString('utf8')
@@ -130,8 +128,6 @@ class StreamConsumer {
 
       await entity.messageProcessed()
     })
-
-    this.stream.on('end', props => entity.finished(props))
   }
 }
 
