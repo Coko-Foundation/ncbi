@@ -74,6 +74,7 @@ class ExtractFiles {
         // console.log(readStream, 'unzip it')
         this.files[val.data.id] = await this.unzipFile(Buffer.concat(a))
 
+        console.log(this.files[val.data.id], 'unzipping file')
         // logger.kafka(
         //   `Delete file  from tmp folder: /tmp/${filename} ${val.data.id}`,
         // )
