@@ -50,7 +50,6 @@ class File extends BaseModel {
           type: 'string',
         },
         fileSize: {
-          exclusiveMinimum: 0,
           type: 'integer',
         },
         mimeType: {
