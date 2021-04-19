@@ -198,6 +198,25 @@ const UPDATE_MEMBER_TEAMS = gql`
   }
 `
 
+const REQUEST_ACCESS_TO_ORGANISATION = gql`
+  mutation RequestAccessToOrganisation($id: ID!, $members: [TeamMemberInput]) {
+    requestAccessToOrganisation(id: $id, members: $members) {
+      name
+      members {
+        id
+        user {
+          username
+          givenName
+          surname
+          id
+          status
+        }
+        status
+      }
+    }
+  }
+`
+
 const GET_ORGANISATIONS = gql`
   query getOrganisations($input: SearchModelInput) {
     getOrganisations(input: $input) {
@@ -444,6 +463,7 @@ export default {
   GET_ORGANISATION_USERS,
   CREATE_USER,
   UPDATE_MEMBER_TEAMS,
+  REQUEST_ACCESS_TO_ORGANISATION,
   UPDATE_USER,
   VERIFY_USER,
   REJECT_USER,

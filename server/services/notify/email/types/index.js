@@ -1,7 +1,29 @@
+const bookCreated = require('./bookCreated')
+const bookTeamUpdated = require('./bookTeamUpdated')
+const bookComponentPublished = require('./bookComponentPublished')
+const changesRequested = require('./changesRequested')
+const collectionCreated = require('./collectionCreated')
+const errors = require('./errors')
+const mention = require('./mention')
+const previewGenerated = require('./previewGenerated')
+const requestAccessToOrganisation = require('./requestAccessToOrganisation')
+const reviewRequested = require('./reviewRequested')
 const rejectUsers = require('./rejectUsers')
+const reviewApproval = require('./reviewApproval')
 const verifyUsers = require('./verifyUsers')
 
 module.exports = {
+  bookCreated,
+  bookTeamUpdated,
+  bookComponentPublished,
+  changesRequested,
+  collectionCreated,
+  errors,
+  mention,
+  previewGenerated,
+  requestAccessToOrganisation,
+  reviewApproval,
+  reviewRequested,
   rejectUsers,
   verifyUsers,
 }
