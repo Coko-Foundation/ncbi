@@ -16,6 +16,7 @@ const FileVersionStatus = require('./bookComponent/fileVersionStatus')
 const Chapter = require('./CommandService/chapterCommands/chapter')
 const Domain = require('./CommandService/domainCommands/domain')
 const Publisher = require('./CommandService/publisherCommands/publisher')
+const Notify = require('./notify')
 
 module.exports = {
   BookComponentService,
@@ -28,6 +29,7 @@ module.exports = {
   Domain,
   FileService,
   FileVersionStatus,
+  Notify,
   ParseMessage,
   Publisher,
   ReviewService,

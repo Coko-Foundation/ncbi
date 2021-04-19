@@ -1,6 +1,7 @@
 const { Book, Collection, DashboardView } = require('@pubsweet/models')
 
 const { SearchService } = require('../../../services')
+const notify = require('../../../services/notify')
 
 const getCollections = async (_, args, ctx) => {
   const searchedCollections = new SearchService(Collection, {
@@ -34,7 +35,15 @@ const updateCollection = async (_, { id, input }, ctx) => {
 
 const createCollection = async (_, { input }, ctx) => {
   const collection = new Collection({ ...input, ownerId: ctx.user })
-  return collection.save()
+  const saved = await collection.save()
+
+  notify('collectionCreated', {
+    collectionTitle: collection.title,
+    organisationId: input.organisationId,
+    userId: ctx.user,
+  })
+
+  return saved
 }
 
 const getDashboard = async (_, args, ctx) => {

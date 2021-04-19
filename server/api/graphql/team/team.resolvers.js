@@ -2,10 +2,54 @@
 /* eslint-disable no-param-reassign */
 const { Team, TeamMember } = require('@pubsweet/models')
 
+const notify = require('../../../services/notify')
+
 const eager = '[members.[user, alias]]'
 
 module.exports = {
   Mutation: {
+    async requestAccessToOrganisation(_, { id, members }, ctx) {
+      // find Organization member
+      const team = await Team.query().findOne({ id })
+
+      const userTeam = await Team.query().findOne({
+        objectId: team.objectId,
+        role: 'user',
+      })
+
+      const isMember = await TeamMember.query().where({
+        teamId: userTeam.id,
+      })
+
+      // check if user is verified to be assigned to a team
+      const update = ctx.connectors.Team.update(
+        id,
+        {
+          members: members
+            .map(m => {
+              const user = isMember.find(member => member.userId === m.user.id)
+
+              if (user && user.status === 'unverified') return null
+
+              return { ...m, status: user ? user.status : 'unverified' }
+            })
+            .filter(el => el != null),
+        },
+        ctx,
+        {
+          noDelete: true,
+          unrelate: false,
+          eager: 'members.user.teams',
+        },
+      )
+
+      notify('requestAccessToOrganisation', {
+        organisationId: userTeam.objectId,
+        userId: ctx.user,
+      })
+
+      return update
+    },
     async assignMembersToTeam(_, { id, members }, ctx) {
       // find Organization member
       const team = await Team.query().findOne({ id })

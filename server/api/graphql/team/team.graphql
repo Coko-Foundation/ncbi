@@ -4,6 +4,7 @@ extend type Query {
 
 extend type Mutation {
   assignMembersToTeam(id: ID!, members: [TeamMemberInput]): Team!
+  requestAccessToOrganisation(id: ID!, members: [TeamMemberInput]): Team!
 }
 
 extend type TeamMember {

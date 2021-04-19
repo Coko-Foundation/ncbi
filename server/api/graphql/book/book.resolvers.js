@@ -1,14 +1,9 @@
-/* eslint-disable no-const-assign */
-/* eslint-disable camelcase */
-/* eslint-disable consistent-return */
-/* eslint-disable no-shadow */
-/* eslint-disable no-param-reassign */
 /* eslint-disable no-return-await */
 const flatten = require('lodash/flatten')
 
 const { Book, TeamMember, BookComponent } = require('@pubsweet/models')
 
-const { SearchService, Domain } = require('../../../services')
+const { SearchService, Domain, Notify } = require('../../../services')
 
 const getBooks = async (_, args, ctx) => {
   const searchedBooks = new SearchService(Book, {
@@ -26,7 +21,17 @@ const getBooks = async (_, args, ctx) => {
 
 const createBook = async (_, { input }, ctx) => {
   const domain = new Domain({ ...input, user: ctx.user })
-  return domain.executeCommand('create')
+  const book = domain.executeCommand('create')
+
+  if (book) {
+    Notify('bookCreated', {
+      bookTitle: book.title,
+      organisationId: book.organisationId,
+      userId: ctx.user,
+    })
+  }
+
+  return book
 }
 
 const getBook = async (_, args, ctx) => {
@@ -80,16 +85,48 @@ const checkAllBook = async (_, { action }, ctx) => {
 
 const updateBookTeamMembers = async (_, { input }, ctx) =>
   await Promise.all(
+    // eslint-disable-next-line consistent-return
     input.map(async inpt => {
       const { id, team } = inpt
+      const newMembers = team.members
+
+      const currentMembers = await TeamMember.query()
+        .where({ teamId: id })
+        .eager('user')
+
+      const toAdd = newMembers.filter(member => {
+        return !currentMembers.find(m => m.user.id === member.user.id)
+      })
+
+      const toRemove = currentMembers.filter(member => {
+        return !newMembers.find(m => m.user.id === member.user.id)
+      })
 
       if (team.members.includes(null)) {
         await TeamMember.query().delete().whereIn('team_id', [id])
       } else {
-        return ctx.connectors.Team.update(id, team, ctx, {
+        const updated = await ctx.connectors.Team.update(id, team, ctx, {
           eager: 'members.user.teams',
           unrelate: false,
         })
+
+        toAdd.forEach(member => {
+          Notify('bookTeamUpdated', {
+            userId: member.user.id,
+            teamId: inpt.id,
+            type: 'add',
+          })
+        })
+
+        toRemove.forEach(member => {
+          Notify('bookTeamUpdated', {
+            userId: member.user.id,
+            teamId: inpt.id,
+            type: 'remove',
+          })
+        })
+
+        return updated
       }
     }),
   )

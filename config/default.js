@@ -6,9 +6,6 @@ module.exports = {
   authsome: {
     mode: path.join(__dirname, 'authsome.js'),
   },
-  mailer: {
-    path: `${__dirname}/mailer`,
-  },
   ncbi: {
     ftp: {
       host: '',

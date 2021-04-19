@@ -68,6 +68,11 @@ const logger = winston.createLogger({
 })
 
 module.exports = {
+  mailer: {
+    transport: {
+      secure: false,
+    },
+  },
   'pubsweet-client': {
     baseUrl: deferConfig(
       cfg => `http://localhost:${cfg['pubsweet-server'].port}`,

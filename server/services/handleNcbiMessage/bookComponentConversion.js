@@ -21,6 +21,8 @@ const HandleNcbiMessage = require('./handleNcbiMessage')
 const Chapter = require('../CommandService/chapterCommands/chapter')
 const PreviewCreate = require('../bookComponent/previewCreate')
 
+const notify = require('../notify')
+
 const { getPubsub } = pubsubManager
 
 const logger = getRawLogger()
@@ -43,11 +45,14 @@ class BookComponentConversion extends HandleNcbiMessage {
         },
       )
 
-      const { bookId, metadata, ownerId } = await BookComponent.query().findOne(
-        {
-          id: bookComponentId,
-        },
-      )
+      const {
+        bookId,
+        metadata,
+        ownerId,
+        title,
+      } = await BookComponent.query().findOne({
+        id: bookComponentId,
+      })
 
       const chapter = parsedData
         ? new Chapter({
@@ -89,6 +94,14 @@ class BookComponentConversion extends HandleNcbiMessage {
       }
 
       await this.logErrors(val.data.notices, createdBookComponent)
+
+      notify('errors', {
+        bookComponentId,
+        bookComponentTitle: title,
+        errors: val.data.notices,
+        ownerId,
+        type: 'conversion',
+      })
     }
   }
 

@@ -19,13 +19,13 @@ module.exports = {
   },
   mailer: {
     from: 'MAILER_FROM',
-  },
-  smtp: {
-    host: 'SMTP_HOST',
-    port: 'SMTP_PORT',
-    auth: {
-      user: 'SMTP_USERNAME',
-      pass: 'SMTP_PASSWORD',
+    transport: {
+      host: 'SMTP_HOST',
+      port: 'SMTP_PORT',
+      auth: {
+        user: 'SMTP_USERNAME',
+        pass: 'SMTP_PASSWORD',
+      },
     },
   },
 }

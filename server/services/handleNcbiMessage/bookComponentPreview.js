@@ -24,6 +24,7 @@ const { getPubsub } = pubsubManager
 const CONVERSION_COMPLETED = 'CONVERSION_COMPLETED'
 
 const logger = getRawLogger()
+const notify = require('../notify')
 
 class BookComponentPreview extends HandleNcbiMessage {
   async handleMessage() {
@@ -82,6 +83,19 @@ class BookComponentPreview extends HandleNcbiMessage {
         logger.kafka(`Notification data has errors job id: ${val.data.id}`)
 
         this.logErrors(val.data.notices, bookComponentLatestVersion)
+
+        notify('errors', {
+          bookComponentId: bookComponent.id,
+          bookComponentTitle: bookComponent.title,
+          errors: val.data.notices,
+          ownerId: bookComponent.ownerId,
+          type: 'preview',
+        })
+      } else {
+        notify('previewGenerated', {
+          bookComponentTitle: bookComponent.title,
+          ownerId: bookComponent.ownerId,
+        })
       }
 
       if (updatedBookComponent) {

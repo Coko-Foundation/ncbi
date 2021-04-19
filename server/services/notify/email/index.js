@@ -1,7 +1,32 @@
-const { rejectUsers, verifyUsers } = require('./types')
+const {
+  bookCreated,
+  bookTeamUpdated,
+  bookComponentPublished,
+  changesRequested,
+  collectionCreated,
+  errors,
+  mention,
+  requestAccessToOrganisation,
+  previewGenerated,
+  rejectUsers,
+  reviewApproval,
+  reviewRequested,
+  verifyUsers,
+} = require('./types')
 
 const mapper = {
+  bookCreated,
+  bookTeamUpdated,
+  bookComponentPublished,
+  changesRequested,
+  collectionCreated,
+  errors,
+  mention,
+  requestAccessToOrganisation,
+  previewGenerated,
   rejectUsers,
+  reviewApproval,
+  reviewRequested,
   verifyUsers,
 }
 

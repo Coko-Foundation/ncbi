@@ -25,7 +25,7 @@ const AccessModal = ({
   hideModal,
   funderNotes,
 }) => {
-  const [updateUserTeam] = useMutation(query.UPDATE_MEMBER_TEAMS)
+  const [updateUserTeam] = useMutation(query.REQUEST_ACCESS_TO_ORGANISATION)
   const modalRef = useRef(null)
   const { s } = useContext(ConstantsContext)
 

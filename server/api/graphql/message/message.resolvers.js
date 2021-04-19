@@ -19,6 +19,7 @@ const MESSAGE_CREATED = 'MESSAGE_CREATED'
 const { ON_UPLOAD_PROGRESS } = asyncIterators
 
 const Message = require('../../../models/message/message')
+const notify = require('../../../services/notify')
 
 const resolvers = {
   Message: {
@@ -97,9 +98,17 @@ const resolvers = {
       const parseMessage = new ParseMessage(savedMessage)
       const parsedMessage = await parseMessage.getData()
 
+      notify('mention', {
+        bookComponentTitle: bookComponent.title,
+        mentionedIds: parseMessage.mentionsIds,
+        userId: context.user,
+      })
+
       // Do Review
       const review = new ReviewService(parsedMessage)
       await review.doReview(context.user)
+
+      let updatedBookComponent
 
       if (type !== 'comment' && type !== 'requestChanges') {
         // Change Status
@@ -107,7 +116,38 @@ const resolvers = {
           parsedMessage.channel.bookComponentVersionId,
         )
 
-        await bookComponentStatus.setStatus({ status: type }, context.user)
+        updatedBookComponent = await bookComponentStatus.setStatus(
+          { status: type },
+          context.user,
+        )
+      }
+
+      if (type === 'in-review') {
+        notify('reviewRequested', {
+          bookComponentId: bookComponent.id,
+          bookComponentTitle: bookComponent.title,
+          userId: context.user,
+        })
+      }
+
+      if (type === 'requestChanges') {
+        notify('changesRequested', {
+          bookComponentId: bookComponent.id,
+          bookComponentTitle: bookComponent.title,
+          userId: context.user,
+        })
+      }
+
+      if (type === 'approve') {
+        const isFinalApproval =
+          updatedBookComponent && updatedBookComponent.status === 'approve'
+
+        notify('reviewApproval', {
+          bookComponentId: bookComponent.id,
+          bookComponentTitle: bookComponent.title,
+          userId: context.user,
+          final: isFinalApproval,
+        })
       }
 
       const message = await Message.query()

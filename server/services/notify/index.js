@@ -5,6 +5,17 @@ const email = require('./email')
 const validNotifications = ['email']
 
 const mapper = {
+  bookCreated: ['email'],
+  bookTeamUpdated: ['email'],
+  bookComponentPublished: ['email'],
+  changesRequested: ['email'],
+  collectionCreated: ['email'],
+  errors: ['email'],
+  mention: ['email'],
+  requestAccessToOrganisation: ['email'],
+  reviewApproval: ['email'],
+  reviewRequested: ['email'],
+  previewGenerated: ['email'],
   rejectUsers: ['email'],
   verifyUsers: ['email'],
 }

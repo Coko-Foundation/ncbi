@@ -34,6 +34,8 @@ const {
   PackageCollection,
 } = require('../../../services')
 
+const notify = require('../../../services/notify')
+
 const { ON_UPLOAD_PROGRESS } = asyncIterators
 
 const CONVERSION_COMPLETED = 'CONVERSION_COMPLETED'
@@ -444,6 +446,13 @@ const publishBookComponents = async (_, { bookComponent }, ctx) => {
     user: ctx.user,
   })
 
+  publishedVersions.forEach(bc => {
+    notify('bookComponentPublished', {
+      id: bc.id,
+      title: bc.title,
+    })
+  })
+
   return publishedVersions.map(async publish => {
     const bc = await publish
       .getBookComponentVersions()
@@ -483,6 +492,8 @@ const readyToPublishComponents = async (_, { bookComponents }, ctx) => {
     data: allBookComponentServices,
     user: ctx.user,
   })
+
+  // NOTIFY ready to publish
 
   return allBookComponentServices
 }
