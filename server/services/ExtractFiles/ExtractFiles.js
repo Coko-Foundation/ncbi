@@ -6,9 +6,7 @@
 /* eslint-disable no-await-in-loop */
 const config = require('config')
 const stream = require('stream')
-const path = require('path')
 const Zip = require('adm-zip')
-const fs = require('fs')
 const { File } = require('@pubsweet/models')
 const FileType = require('file-type')
 
@@ -31,10 +29,6 @@ class ExtractFiles {
 
     this.files = {}
     this.filesCategory = {}
-
-    if (!fs.existsSync('/tmp')) {
-      fs.mkdirSync('/tmp')
-    }
   }
 
   async start() {
@@ -47,39 +41,29 @@ class ExtractFiles {
 
     for (const val of this.entity.notifications) {
       if (val.data.remoteFiles) {
-        const filename = path.basename(val.data.remoteFiles)
-
         logger.kafka(
           `Download file from ftp for parsing: ${this.entity.remoteFolderPath}/${val.data.remoteFiles} ${val.data.id}`,
         )
 
-        const a = []
-        const lowCaseTransform = await new stream.Transform()
+        const zipStream = []
+        const zipTransform = await new stream.Transform()
 
         // eslint-disable-next-line no-underscore-dangle
-        lowCaseTransform._transform = async (fileChunk, encoding, callback) => {
-          a.push(Buffer.from(fileChunk))
+        zipTransform._transform = async (fileChunk, encoding, callback) => {
+          zipStream.push(Buffer.from(fileChunk))
           callback()
         }
 
         await this.service.receive(
-          lowCaseTransform,
+          zipTransform,
           `${this.entity.remoteFolderPath}/${val.data.remoteFiles}`,
         )
 
-        lowCaseTransform.pipe(process.stdout)
+        zipTransform.pipe(process.stdout)
 
-        logger.kafka(`Unzip file : /tmp/${filename} ${val.data.id}`)
+        logger.kafka(`Unzip stream ${val.data.id}`)
 
-        // console.log(readStream, 'unzip it')
-        this.files[val.data.id] = await this.unzipFile(Buffer.concat(a))
-
-        console.log(this.files[val.data.id], 'unzipping file')
-        // logger.kafka(
-        //   `Delete file  from tmp folder: /tmp/${filename} ${val.data.id}`,
-        // )
-
-        // fs.unlinkSync(`/tmp/${filename}`)
+        this.files[val.data.id] = await this.unzipFile(Buffer.concat(zipStream))
 
         await this.categorizeFiles(val.data.id)
       }
