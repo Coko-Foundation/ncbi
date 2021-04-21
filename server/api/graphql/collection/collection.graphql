@@ -1,6 +1,10 @@
 type Collection {
   id: ID!
   title: String!
+  abstract: String
+  abstractTitle: String
+  domain: String
+  fileCover: File
   updated: DateTime
   created: DateTime
   workflow: String
@@ -12,15 +16,67 @@ type Collection {
 }
 
 type MetadataCollection {
-  pub_date: String
-  pub_loc: String
+  catalogId: String
+  bookSeriesTitle: String
+  bookSeriesId: String
+  pub_id: String
   pub_name: String
+  pub_loc: String
+  pub_date: DateTime
+  publicationType: String
+  copyrightStatement: String
+  copyrightYear: String
+  copyrightHolder: String
+  openAccess: Boolean
+  licenceType: String
+  otherLicenceType: String
+  licenceStatement: String
+  ccLicenseType: String
+  otherLicenseType: String
+  licenseStatement: String
+  nlmId: String
+  custom: [Custom]
+  author: [MetadataBookUser]
+  editor: [MetadataBookUser]
+  notes: [MetadataNotes]
+}
+
+type MetadataNotes {
+  type: String
+  title: String
+  description: String
 }
 
 input MetadataCollectionInput {
-  pub_date: String
+  catalogId: String
+  bookSeriesTitle: String
+  bookSeriesId: String
+  pub_id: String
+  pub_date: DateTime
   pub_loc: String
   pub_name: String
+  publicationType: String
+  copyrightStatement: String
+  copyrightYear: String
+  copyrightHolder: String
+  openAccess: Boolean
+  licenceType: String
+  otherLicenceType: String
+  licenceStatement: String
+  ccLicenseType: String
+  otherLicenseType: String
+  licenseStatement: String
+  nlmId: String
+  custom: [CustomInput]
+  author: [MetadataBookUserInput]
+  editor: [MetadataBookUserInput]
+  notes: [MetadataNotesInput]
+}
+
+input MetadataNotesInput {
+  type: String
+  title: String
+  description: String
 }
 
 type SettingsCollection {
@@ -65,7 +121,11 @@ input CreateCollectionInput {
 
 input UpdateCollectionInput {
   organisation_id: ID
+  fileCover: Upload
   title: String
+  abstract: String
+  abstractTitle: String
+  domain: String
   metadata: MetadataCollectionInput
   settings: SettingsCollectionInput
 }

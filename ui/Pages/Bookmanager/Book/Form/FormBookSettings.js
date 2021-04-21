@@ -349,26 +349,7 @@ const Basic = ({
                 readonly={editMode}
               />
             </InputWrapper>
-            {/* <InputWrapper>
-              <label htmlFor="settings.toc.date_created">
-                {s('book.orderChapters.dateCreated')}
-              </label>
-              <Field
-                component={ToggleComponent}
-                name="settings.toc.date_created"
-                readonly={editMode}
-              />
-            </InputWrapper> */}
-            {/* <InputWrapper>
-              <label htmlFor="settings.toc.date_updated">
-                {s('book.orderChapters.dateUpdated')}
-              </label>
-              <Field
-                component={ToggleComponent}
-                name="settings.toc.date_updated"
-                readonly={editMode}
-              />
-            </InputWrapper> */}
+
             <InputWrapper>
               <label htmlFor="settings.toc.documentHistory">
                 {s('book.chapterleveldates')}
@@ -408,7 +389,7 @@ const Basic = ({
   )
 }
 
-const FormBookMetadata = withFormik({
+const FormBookSettings = withFormik({
   handleSubmit: (values, { setSubmitting }) => {
     setSubmitting(false)
   },
@@ -463,4 +444,4 @@ const FormBookMetadata = withFormik({
   },
 })(Basic)
 
-export default FormBookMetadata
+export default FormBookSettings

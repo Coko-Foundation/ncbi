@@ -1,3 +1,6 @@
+/* eslint-disable no-unused-expressions */
+/* eslint-disable no-console */
+/* eslint-disable no-param-reassign */
 /* eslint-disable camelcase */
 /* eslint-disable react/prop-types */
 import React, { useState, useRef } from 'react'
@@ -5,7 +8,7 @@ import { useMutation } from '@apollo/client'
 import styled from 'styled-components'
 import { Action as ActionButton } from '@pubsweet/ui'
 import { th, darken } from '@pubsweet/ui-toolkit'
-import { omit } from 'lodash'
+import { omit, cloneDeep } from 'lodash'
 import {
   Modal,
   ModalBody,
@@ -13,8 +16,9 @@ import {
   ModalHeader,
   DragAndDrop,
   Button,
+  Notification,
 } from '../../../../components'
-import { FormBookMetadata } from '../Form'
+import { BookMetadataTabs } from '../Tabs'
 
 import query from '../../graphql'
 
@@ -24,7 +28,6 @@ const BookTitle = styled.span`
 `
 
 const Root = styled.div`
-  display: flex;
   font-family: ${th('fontInterface')};
   width: 100%;
 `
@@ -32,7 +35,13 @@ const Root = styled.div`
 export default ({ book }) => {
   const [modalIsOpen, setIsOpen] = useState(false)
   const modalRef = useRef(null)
-  const [updateBookMetadata] = useMutation(query.UPDATE_BOOK, {})
+  const [updateBookMetadata, { loading }] = useMutation(query.UPDATE_BOOK, {})
+  const bookDataTemp = cloneDeep(book)
+  !book.metadata.author ? (bookDataTemp.metadata.author = []) : null
+  !book.metadata.editor ? (bookDataTemp.metadata.editor = []) : null
+
+  const [bookData, setBookData] = useState(bookDataTemp)
+
   return (
     <Root>
       <ActionButton
@@ -40,6 +49,7 @@ export default ({ book }) => {
         onClick={e => {
           setIsOpen(true)
         }}
+        outline
       >
         Metadata
       </ActionButton>
@@ -47,13 +57,12 @@ export default ({ book }) => {
         <ModalHeader hideModal={() => setIsOpen(false)}>
           Metadata: <BookTitle>{book.title}</BookTitle>
         </ModalHeader>
-        <ModalBody>
+        <ModalBody noPadding>
           <DragAndDrop>
-            <FormBookMetadata
-              dateformat={book.settings.formatPublicationDate}
-              file={book.file}
+            <BookMetadataTabs
+              book={bookData}
               formikFormRef={modalRef}
-              values={book}
+              setBookData={setBookData}
             />
           </DragAndDrop>
         </ModalBody>
@@ -61,57 +70,89 @@ export default ({ book }) => {
           <Button
             data-test-id="save-book-metadata"
             onClick={async () => {
-              const formData = await modalRef.current.triggerSave()
+              const formdt = await modalRef.current.triggerSave()
+              if (!formdt) return
+              console.log(bookData)
 
-              formData.metadata.author = formData.metadata.author.map(item =>
-                omit(item, ['__typename', 'id']),
+              const submitData = omit(bookData, [
+                'id',
+                'settings',
+                'organisation',
+                'bookComponents',
+                'parts',
+                'divisions',
+                'teams',
+                'workflow',
+                'fileIdCover',
+                'fileIdAbstract',
+              ])
+
+              submitData.metadata.editor = bookData.metadata.editor.map(item =>
+                omit(item, ['id']),
               )
 
-              formData.metadata.editor = formData.metadata.editor.map(item =>
-                omit(item, ['__typename', 'id']),
+              submitData.metadata.author = bookData.metadata.author.map(item =>
+                omit(item, ['id']),
               )
 
-              if (formData) {
-                updateBookMetadata({
+              submitData.metadata = omit(submitData.metadata, ['custom'])
+
+              if (submitData) {
+                await updateBookMetadata({
                   update: (store, { data: { updateBook } }) => {
-                    // const data = store.readQuery({
-                    //   query: query.GET_BOOK_USERS,
-                    //   variables: {
-                    //     id: updateBook.id,
-                    //     input: {
-                    //       skip: 0,
-                    //       sort: { direction: 'asc', field: ['username'] },
-                    //       take: 10,
-                    //     },
-                    //   },
-                    // })
-                    // data.getBook = Object.assign({}, data.getBook, {
-                    //   updateBook,
-                    // })
-                    // // Write our data back to the cache.
-                    // store.writeQuery({
-                    //   data,
-                    //   query: query.GET_BOOK_USERS,
-                    //   variables: {
-                    //     id: book.id,
-                    //     input: {
-                    //       skip: 0,
-                    //       sort: { direction: 'asc', field: ['username'] },
-                    //       take: 10,
-                    //     },
-                    //   },
-                    // })
-                  },
-                  variables: { id: book.id, input: formData },
-                })
+                    const data = store.readQuery({
+                      query: query.GET_BOOK_USERS,
+                      variables: {
+                        id: updateBook.id,
+                        input: {
+                          skip: 0,
+                          sort: { direction: 'asc', field: ['username'] },
+                          take: 10,
+                        },
+                      },
+                    })
 
-                setIsOpen(false)
-                Object.assign(book.settings, formData.settings)
+                    const updatedDAta = { getBook: {} }
+                    updatedDAta.getBook = { ...data.getBook, updateBook }
+
+                    // Write our data back to the cache.
+                    store.writeQuery({
+                      data: updatedDAta,
+                      query: query.GET_BOOK_USERS,
+                      variables: {
+                        id: book.id,
+                        input: {
+                          skip: 0,
+                          sort: { direction: 'asc', field: ['username'] },
+                          take: 10,
+                        },
+                      },
+                    })
+                  },
+                  variables: { id: book.id, input: submitData },
+                })
+                  .then(() => {
+                    setIsOpen(false)
+
+                    Notification({
+                      type: 'success',
+                      message: 'Metadata were updated successfully',
+                    })
+                  })
+                  .catch(() => {
+                    Notification({
+                      type: 'danger',
+                      message: 'Metadata could not be saved',
+                    })
+                  })
+                  .finally(() => {})
+
+                Object.assign(bookData.settings || {}, bookData.settings)
               }
             }}
             status="primary"
           >
-            Save
+            {loading ? 'Saving...' : 'Save'}
           </Button>
 
           <Button
@@ -120,7 +161,7 @@ export default ({ book }) => {
             outlined
             status="primary"
           >
-            Cancel
+            {loading ? 'Close' : 'Cancel'}
           </Button>
         </ModalFooter>
       </Modal>

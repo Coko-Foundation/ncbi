@@ -1,5 +1,9 @@
-const { Book, Collection, DashboardView } = require('@pubsweet/models')
-
+const { Book, Collection, DashboardView, File } = require('@pubsweet/models')
+const cloneDeep = require('lodash/cloneDeep')
+const merge = require('lodash/merge')
+const omit = require('lodash/omit')
+const FileType = require('file-type')
+const concat = require('concat-stream')
 const { SearchService } = require('../../../services')
 const notify = require('../../../services/notify')
 
@@ -18,19 +22,59 @@ const getCollections = async (_, args, ctx) => {
 }
 
 /* eslint-disable no-param-reassign */
-const getCollection = async (_, { id }, ctx) =>
-  ctx.connectors.Collection.model.query().findOne({ id })
+const getCollection = async (_, { id }, ctx) => {
+  const collection = await Collection.query().findOne({ id })
+  //  const book = await (await Book.query().findOne({ id })).getDivisions()
+  const { fileCover } = await collection.getFile()
+  return { ...collection, fileCover }
+}
+
+const saveFilecover = async fileCover => {
+  const { stream, filename } = await fileCover
+
+  return new Promise((resolve, reject) => {
+    stream.pipe(
+      concat(async sourceBuffer => {
+        const fileModelSource = new File({
+          category: 'bookCover',
+          fileSize: 1,
+          mimeType: (await FileType.fromBuffer(sourceBuffer)).mime,
+          name: filename,
+          source: sourceBuffer,
+        })
+
+        resolve(fileModelSource.save())
+      }),
+    )
+  })
+}
 
 const updateCollection = async (_, { id, input }, ctx) => {
-  if (input.metadata) {
-    const { metadata } = await ctx.connectors.Collection.model
-      .query()
-      .findById(id)
+  const collection = ctx.connectors.Collection.model.query().findById({ id })
+  let collectionObj = cloneDeep({
+    ...omit(input, 'fileCover'),
+    metadata: merge(collection.metadata, input.metadata),
+    settings: merge(collection.settings, input.settings),
+  })
 
-    input.metadata = { ...metadata, ...input.metadata }
+  if (input.fileCover instanceof Promise) {
+    let cover = null
+    cover = await saveFilecover(input.fileCover)
+    console.log('cover', cover)
+
+    if (cover) {
+      collectionObj = cloneDeep({
+        ...collectionObj,
+        fileIdCover: cover.id,
+      })
+    }
   }
 
-  return ctx.connectors.Collection.model.query().patchAndFetchById(id, input)
+  console.log('after', collectionObj)
+
+  return ctx.connectors.Collection.model
+    .query()
+    .patchAndFetchById(id, collectionObj)
 }
 
 const createCollection = async (_, { input }, ctx) => {

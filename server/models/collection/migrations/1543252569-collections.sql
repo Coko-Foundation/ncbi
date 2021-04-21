@@ -8,10 +8,14 @@ create table collections (
   -- foreign
   owner_id uuid not null references users,
   organisation_id uuid not null references organisations,
+  file_cover uuid references files,
 
   -- own
   workflow text,
   title text,
+  domain text,
+  abstract text,
+ abstract_title text,
   parent_id uuid,
   books jsonb not null,
   metadata jsonb,

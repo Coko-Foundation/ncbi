@@ -200,10 +200,17 @@ const GET_BOOK_USERS = gql`
       id
       title
       abstract
+      abstractTitle
+      subTitle
+      altTitle
       edition
       workflow
       domain
-      file {
+      fileCover {
+        id
+        name
+      }
+      fileAbstract {
         id
         name
       }
@@ -382,10 +389,27 @@ const GET_BOOK_USERS = gql`
         editor {
           ${editorAuthor}
         }
+        catalogId
         language
-        pub_date
+        pub_date 
         pub_loc
         pub_name
+        copyrightStatement
+        copyrightYear
+        copyrightHolder
+        openAccess 
+        licenceType
+        otherLicenceType
+        licenceStatement
+        nlmId
+        ccLicenseType
+        otherLicenseType
+        licenseStatement
+        publicationType
+        custom {
+                type
+                value
+              }
       }
     }
   }
@@ -398,24 +422,17 @@ const UPDATE_BOOK = gql`
       title
       abstract
       edition
-      file {
+     
+      fileCover {
+        id
+        name
+      }
+      fileAbstract {
         id
         name
       }
       domain
-      settings {
-        chapterIndependently
-        wholeBook
-        eachChapter
-        multiplePublishedVersions
-        publishPdfDownload
-        requireApprovalPreview
-        citationType
-        formatPublicationDate 
-        formatChapterDate 
-        group_chapters_in_parts
-        add_body_to_parts
-      }
+    
       metadata {
         author {
           ${editorAuthor}
@@ -423,10 +440,27 @@ const UPDATE_BOOK = gql`
         editor {
           ${editorAuthor}
         }
+        catalogId
         language
-        pub_date
+        pub_date 
         pub_loc
         pub_name
+        copyrightStatement
+        copyrightYear
+        copyrightHolder
+        openAccess 
+        licenceType
+        otherLicenceType
+        licenceStatement
+        nlmId
+        ccLicenseType
+        otherLicenseType
+        licenseStatement
+        publicationType
+        custom {
+                type
+                value
+              }
       }
     }
   }

@@ -3,9 +3,10 @@
 /* eslint-disable react/prop-types */
 import React, { useState, useRef } from 'react'
 import styled from 'styled-components'
-import { Action as ActionButton, ErrorText } from '@pubsweet/ui'
+import { Action as ActionButton } from '@pubsweet/ui'
 import { th, darken } from '@pubsweet/ui-toolkit'
-import { omit } from 'lodash'
+import { omit, cloneDeep } from 'lodash'
+import { useMutation } from '@apollo/client'
 import {
   Modal,
   ModalBody,
@@ -13,7 +14,9 @@ import {
   ModalHeader,
   DragAndDrop,
   Button,
+  Notification,
 } from '../../../components'
+import query from '../graphql'
 
 import { CollectionMetadataTabs } from '../Tabs'
 
@@ -23,7 +26,6 @@ const CollectionTitle = styled.span`
 `
 
 const Root = styled.div`
-  display: flex;
   font-family: ${th('fontInterface')};
   width: 100%;
 `
@@ -34,9 +36,82 @@ export default ({ collection }) => {
   !collection.metadata.author ? (collection.metadata.author = []) : null
   !collection.metadata.editor ? (collection.metadata.editor = []) : null
 
-  const [collectionData, setcollectionData] = useState(collection)
+  const [collectionData, setcollectionData] = useState(cloneDeep(collection))
   const modalRef = useRef(null)
-  // const [updateCollectionMetadata] = useMutation(query.UPDATE_COLLECTION, {})
+
+  const [updateCollectionMeta, { loading }] = useMutation(
+    query.UPDATE_COLLECTION,
+    {},
+  )
+
+  const submitMetadata = async () => {
+    const formData = await modalRef.current.triggerSave()
+
+    const submitData = cloneDeep(formData)
+
+    submitData.metadata.author = formData.metadata.author.map(item =>
+      omit(item, ['__typename', 'id']),
+    )
+
+    submitData.metadata.editor = formData.metadata.editor.map(item =>
+      omit(item, ['__typename', 'id']),
+    )
+
+    if (submitData) {
+      updateCollectionMeta({
+        update: (store, { data: { updateCollection } }) => {
+          const data = store.readQuery({
+            query: query.GET_COLLECTION,
+            variables: {
+              id: collection.id,
+            },
+          })
+
+          const updatedDAta = { getCollection: {} }
+
+          updatedDAta.getCollection = {
+            ...data.getCollection,
+            updateCollection,
+          }
+
+          // Write our data back to the cache.
+          store.writeQuery({
+            data: updatedDAta,
+            query: query.GET_COLLECTION,
+            variables: {
+              id: collection.id,
+            },
+          })
+        },
+        variables: {
+          id: collectionData.id,
+          input: omit(submitData, [
+            'id',
+            'books',
+            'organisation',
+            'settings',
+            'updated',
+            'workflow',
+          ]),
+        },
+      })
+        .then(res => {
+          setIsOpen(false)
+
+          Notification({
+            type: 'success',
+            message: 'Metadata were updated successfully',
+          })
+        })
+        .catch(res => {
+          Notification({
+            type: 'danger',
+            message: 'Metadata could not be saved',
+          })
+        })
+    }
+  }
+
   return (
     <Root>
       <ActionButton
@@ -44,6 +119,7 @@ export default ({ collection }) => {
         onClick={e => {
           setIsOpen(true)
         }}
+        outline
       >
         Metadata
       </ActionButton>
@@ -52,9 +128,6 @@ export default ({ collection }) => {
           Metadata: <CollectionTitle>{collection.title}</CollectionTitle>
         </ModalHeader>
         <ModalBody noPadding>
-          <ErrorText>
-            Attention: This form is not functional yet, you can only see the UI
-          </ErrorText>
           <DragAndDrop>
             <CollectionMetadataTabs
               collection={collectionData}
@@ -67,35 +140,11 @@ export default ({ collection }) => {
           <Button
             color={th('colorPrimary')}
             data-test-id="save-collection-metadata"
-            disabled
-            onClick={async () => {
-              const formData = await modalRef.current.triggerSave()
-
-              collectionData.metadata.author = formData.metadata.author.map(
-                item => omit(item, ['__typename', 'id']),
-              )
-
-              collectionData.metadata.editor = formData.metadata.editor.map(
-                item => omit(item, ['__typename', 'id']),
-              )
-
-              if (collectionData) {
-                // updateCollectionMetadata({
-                //   update: (store, { data: { updateCollection } }) => {},
-                //   variables: { id: collectionData.id, input: collectionData },
-                // })
-                setIsOpen(false)
-
-                Object.assign(
-                  collectionData.settings || {},
-                  collectionData.settings,
-                )
-              }
-            }}
+            onClick={submitMetadata}
             outline
             status="primary"
           >
-            Save
+            {loading ? 'Saving...' : 'Save'}
           </Button>
 
           <Button
@@ -105,7 +154,7 @@ export default ({ collection }) => {
             outlined
             size="small"
           >
-            Cancel
+            {loading ? 'Close' : 'Cancel'}
           </Button>
         </ModalFooter>
       </Modal>

@@ -1,4 +1,7 @@
+const { Model } = require('objection')
 const BaseModel = require('@pubsweet/base-model')
+const { model: Organisation } = require('../organisation')
+const { model: File } = require('../file')
 
 class Collection extends BaseModel {
   constructor(properties) {
@@ -8,6 +11,27 @@ class Collection extends BaseModel {
 
   static get tableName() {
     return 'collections'
+  }
+
+  static get relationMappings() {
+    return {
+      organisation: {
+        join: {
+          from: 'collections.organisation_id',
+          to: 'organisations.id',
+        },
+        modelClass: Organisation,
+        relation: Model.BelongsToOneRelation,
+      },
+      fileCover: {
+        join: {
+          from: 'collections.file_cover',
+          to: 'files.id',
+        },
+        modelClass: File,
+        relation: Model.HasOneRelation,
+      },
+    }
   }
 
   static get schema() {
@@ -23,13 +47,54 @@ class Collection extends BaseModel {
         },
         metadata: {
           default: {
+            author: [],
+            editor: [],
             pub_date: null,
             pub_loc: '',
             pub_name: '',
+            copyrightStatement: '',
+            copyrightYear: '',
+            copyrightHolder: '',
+            openAccess: null,
+            licenceType: '',
+            otherLicenceType: '',
+            licenceStatement: '',
+            nlmId: '',
           },
           properties: {
+            author: {
+              default: [],
+              items: {
+                properties: {
+                  givenName: {
+                    type: ['string', 'null'],
+                  },
+                },
+                type: ['object'],
+              },
+              type: 'array',
+            },
+            editor: {
+              default: [],
+              items: {
+                properties: {
+                  givenName: {
+                    type: ['string', 'null'],
+                  },
+                  surname: {
+                    type: ['string', 'null'],
+                  },
+                  role: {
+                    type: ['string', 'null'],
+                  },
+                },
+                type: ['object'],
+              },
+              type: 'array',
+            },
+
             pub_date: {
-              default: '',
+              default: null,
               type: ['string', 'null'],
             },
             pub_loc: {
@@ -38,7 +103,30 @@ class Collection extends BaseModel {
             pub_name: {
               type: ['string', 'null'],
             },
-            type: ['object'],
+            nlmId: {
+              type: ['string', 'null'],
+            },
+            copyrightStatement: {
+              type: ['string', 'null'],
+            },
+            copyrightYear: {
+              type: ['string', 'null'],
+            },
+            copyrightHolder: {
+              type: ['string', 'null'],
+            },
+            openAccess: {
+              type: ['boolean', 'null'],
+            },
+            licenceType: {
+              type: ['string', 'null'],
+            },
+            otherLicenceType: {
+              type: ['string', 'null'],
+            },
+            licenceStatement: {
+              type: ['string', 'null'],
+            },
           },
           type: ['object'],
         },
@@ -91,7 +179,6 @@ class Collection extends BaseModel {
             prepublication_draft: {
               type: ['boolean', false],
             },
-            type: ['object'],
           },
           type: ['object'],
         },
@@ -113,9 +200,49 @@ class Collection extends BaseModel {
         title: {
           type: ['string', 'null'],
         },
+        fileIdCover: {
+          format: 'uuid',
+          type: ['string', 'null'],
+        },
+        domainId: {
+          type: ['string', 'null'],
+        },
+        domain: {
+          type: ['string', 'null'],
+        },
+        abstract: {
+          type: ['string', 'null'],
+        },
+        abstractTitle: {
+          type: ['string', 'null'],
+        },
       },
       required: ['title'],
       type: 'object',
+    }
+  }
+
+  getOrganisation() {
+    return this.$query().joinEager('organisation')
+  }
+
+  getFile() {
+    return this.$query().joinEager('fileCover')
+  }
+
+  static Teams() {
+    return {
+      author: {
+        name: 'Author',
+      },
+
+      editor: {
+        name: 'Editor',
+      },
+
+      previewer: {
+        name: 'Previewer',
+      },
     }
   }
 }

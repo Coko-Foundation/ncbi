@@ -24,7 +24,7 @@ const RowItemCounter = styled.div`
   height: 36px;
   min-width: 50px;
   overflow: hidden;
-  padding-top: 0.5em;
+  padding-top: 0px;
   text-overflow: ellipsis;
   white-space: nowrap;
   width: 2%;
@@ -38,7 +38,6 @@ const RowItemDelete = styled.div`
   flex-flow: row nowrap;
   justify-content: center;
   margin-left: calc(${th('gridUnit')} * 2);
-  overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
   width: 3%;
@@ -48,11 +47,10 @@ const RowItemDelete = styled.div`
 const RowItem = styled.div`
   display: flex;
   height: 36px;
-  margin: 2px;
-  min-width: 0px;
-  padding: 0.5em;
+  min-width: 176px;
+  padding: 8px;
   white-space: nowrap;
-  width: ${props => (props.singleColumn ? '40%' : '')};
+  width: ${props => (props.singleColumn ? '40%' : ' 176px')};
   word-break: break-word;
 `
 
@@ -96,7 +94,7 @@ const Row = React.forwardRef(
       <div>
         <FlexRow>
           <RowItemCounter ref={elementRef} style={{ ...style }}>
-            <Icon color="#686868" size="2">
+            <Icon color="#686868" size={2}>
               move
             </Icon>
             {index + 1}

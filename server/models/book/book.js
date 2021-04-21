@@ -28,14 +28,7 @@ class Book extends BaseModel {
         modelClass: Division,
         relation: Model.HasManyRelation,
       },
-      file: {
-        join: {
-          from: 'books.fileId',
-          to: 'files.id',
-        },
-        modelClass: File,
-        relation: Model.HasOneRelation,
-      },
+
       organisation: {
         join: {
           from: 'books.organisation_id',
@@ -44,6 +37,22 @@ class Book extends BaseModel {
         modelClass: Organisation,
         relation: Model.BelongsToOneRelation,
       },
+      fileCover: {
+        join: {
+          from: 'books.file_cover',
+          to: 'files.id',
+        },
+        modelClass: File,
+        relation: Model.HasOneRelation,
+      },
+      fileAbstract: {
+        join: {
+          from: 'books.file_abstract',
+          to: 'files.id',
+        },
+        modelClass: File,
+        relation: Model.HasOneRelation,
+      },
     }
   }
 
@@ -51,6 +60,9 @@ class Book extends BaseModel {
     return {
       properties: {
         abstract: {
+          type: ['string', 'null'],
+        },
+        abstractTitle: {
           type: ['string', 'null'],
         },
         agreement: {
@@ -75,7 +87,11 @@ class Book extends BaseModel {
         edition: {
           type: ['string', 'null'],
         },
-        fileId: {
+        fileIdCover: {
+          format: 'uuid',
+          type: ['string', 'null'],
+        },
+        fileIdAbstract: {
           format: 'uuid',
           type: ['string', 'null'],
         },
@@ -93,6 +109,14 @@ class Book extends BaseModel {
             pub_date: null,
             pub_loc: '',
             pub_name: '',
+            copyrightStatement: '',
+            copyrightYear: '',
+            copyrightHolder: '',
+            openAccess: null,
+            licenceType: '',
+            otherLicenceType: '',
+            licenceStatement: '',
+            nlmId: '',
           },
           properties: {
             author: {
@@ -166,6 +190,30 @@ class Book extends BaseModel {
               type: ['string', 'null'],
             },
             pub_name: {
+              type: ['string', 'null'],
+            },
+            nlmId: {
+              type: ['string', 'null'],
+            },
+            copyrightStatement: {
+              type: ['string', 'null'],
+            },
+            copyrightYear: {
+              type: ['string', 'null'],
+            },
+            copyrightHolder: {
+              type: ['string', 'null'],
+            },
+            openAccess: {
+              type: ['boolean', 'null'],
+            },
+            licenceType: {
+              type: ['string', 'null'],
+            },
+            otherLicenceType: {
+              type: ['string', 'null'],
+            },
+            licenceStatement: {
               type: ['string', 'null'],
             },
             type: ['object'],
@@ -277,6 +325,12 @@ class Book extends BaseModel {
         title: {
           type: ['string', 'null'],
         },
+        subTitle: {
+          type: ['string', 'null'],
+        },
+        altTitle: {
+          type: ['string', 'null'],
+        },
         workflow: {
           type: ['string', 'word'],
         },
@@ -309,7 +363,11 @@ class Book extends BaseModel {
   }
 
   getFile() {
-    return this.$query().joinEager('file')
+    return this.$query().joinEager('fileCover')
+  }
+
+  getFileAbstract() {
+    return this.$query().joinEager('fileAbstract')
   }
 
   static async create(data) {

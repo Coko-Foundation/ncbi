@@ -10,16 +10,12 @@ import ContributorsContainer from './Contributors/ContributorsContainer'
 
 const Root = styled.div`
   padding: 16px;
-  width: 100%;
 `
 
 const Basic = ({
   submitForm,
   handleSubmit,
-  errors,
-  editMode,
   values,
-  dateformat,
   validateForm,
   formikFormRef,
   setcollectionData,
