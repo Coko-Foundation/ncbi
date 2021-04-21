@@ -28,6 +28,7 @@ export { default as UpdateConfirmation } from './UpdateConfirmation'
 
 export { default as AppBar } from './AppBar'
 export { default as Filter } from './Filter'
+export { default as CoverComponent } from './CoverComponent'
 
 export {
   Accordion,

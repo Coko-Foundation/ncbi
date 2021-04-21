@@ -77,7 +77,6 @@ const BookManagerPage = ({
   // #region  Tree and hande data change
 
   const { data } = useQuery(query.GET_COLLECTION, {
-    fetchPolicy: 'no-cache',
     variables: {
       id: collectionId,
     },

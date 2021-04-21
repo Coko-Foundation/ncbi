@@ -1,11 +1,15 @@
 /* eslint-disable jsx-a11y/label-has-associated-control */
 /* eslint-disable react/prop-types */
-import React, { useEffect, useImperativeHandle } from 'react'
+import React, { useImperativeHandle, useState, useEffect } from 'react'
+// import config from 'config'
+import { useDropzone } from 'react-dropzone'
 import { withFormik, Form, Field } from 'formik'
 import { ErrorText } from '@pubsweet/ui'
 import { isEmpty } from 'lodash'
 import moment from 'moment'
 import styled from 'styled-components'
+import config from 'config'
+
 import {
   MemorizedWax,
   DateFields,
@@ -13,11 +17,11 @@ import {
   ColumnWraper,
   TextFieldComponent,
   SelectComponent,
+  CoverComponent,
 } from '../../../components'
 
 const Root = styled.div`
   padding: 16px;
-  width: 100%;
 `
 
 const SectionTitle = styled.div`
@@ -41,6 +45,30 @@ const Basic = ({
     setcollectionData(values)
   }, [values])
 
+  const {
+    acceptedFiles: acceptedFilesCover,
+    getRootProps: getRootProsCover,
+    getInputProps: getInputPropsCover,
+  } = useDropzone({
+    accept:
+      '.jpeg,.jpg,.png,.gif,.tif, .tiff,.bmp,.eps,.raw, .cr2, .nef, .orf, .sr2',
+  })
+
+  const [fileListCover, setFileListCover] = useState([])
+
+  const [urlCover, setUrlCover] = useState(null)
+
+  useEffect(() => {
+    values?.fileCover?.id &&
+      setUrlCover(
+        `${config['pubsweet-client'].baseUrl}/getImage?id=${values?.fileCover.id}&category=bookCover`,
+      )
+  }, [])
+
+  const filenameCover =
+    (fileListCover && fileListCover[0] && fileListCover[0].name) ||
+    values?.fileCover?.name
+
   const publicationDateOptions = [
     { label: 'Print publication', value: 'YYYY-YYYY' },
     { label: 'Electronic publication', value: 'YYYY-YYYY' },
@@ -53,7 +81,9 @@ const Basic = ({
       const isValid = await validateForm()
 
       if (isEmpty(isValid)) {
-        return values
+        return Object.assign(values, {
+          fileCover: acceptedFilesCover[0] || {},
+        })
       }
 
       return false
@@ -67,11 +97,38 @@ const Basic = ({
     editorType: 'abstract',
   })
 
+  useEffect(() => {
+    setFileListCover(acceptedFilesCover)
+
+    if (acceptedFilesCover && acceptedFilesCover[0]) {
+      const reader = new FileReader()
+
+      reader.onload = e => {
+        setUrlCover(e.target.result)
+      }
+
+      reader.readAsDataURL(acceptedFilesCover[0]) // convert to base64 string
+    }
+  }, [acceptedFilesCover])
+
   return (
     <Root>
       <Form onSubmit={handleSubmit}>
         <ColumnWraper>
           <Column grow={0}>
+            <CoverComponent
+              filename={filenameCover}
+              inputProps={getInputPropsCover()}
+              label="Cover"
+              onCancelClick={() => {
+                setFileListCover([])
+                setUrlCover('')
+                setFieldValue('fileIdCover', null)
+              }}
+              placeholder="drop cover here"
+              rootProps={getRootProsCover({ className: 'dropzone' })}
+              url={urlCover}
+            />
             <SectionTitle>Title and Ids</SectionTitle>
 
             <Field
@@ -84,34 +141,34 @@ const Basic = ({
             <Field
               component={TextFieldComponent}
               label="PMCID/Domain ID"
-              name="metadata.domain_id"
+              name="domain"
               readonly={editMode}
             />
             <Field
               component={TextFieldComponent}
               label="NLM Catalog ID"
-              name="metadata.catalog_id"
+              name="metadata.catalogId"
               readonly={editMode}
             />
 
             <Field
               component={TextFieldComponent}
               label="Book series title"
-              name="bookSeriesIitle"
+              name="metadata.bookSeriesTitle"
               readonly={editMode}
               required
             />
             <Field
               component={TextFieldComponent}
               label="Book Series ID"
-              name="metadata.book_series_id"
+              name="metadata.bookSeriesId"
               readonly={editMode}
             />
 
             <Field
               component={TextFieldComponent}
               label="Publisher ID"
-              name="metadata.publisher_id"
+              name="metadata.pub_id"
               readonly={editMode}
             />
 
@@ -120,7 +177,7 @@ const Basic = ({
             <Field
               component={TextFieldComponent}
               label="Name"
-              name="custom_meta_name"
+              name="metadata.custom.type"
               readonly
               required
             />
@@ -128,7 +185,7 @@ const Basic = ({
             <Field
               component={TextFieldComponent}
               label="Value"
-              name="custom_meta_value"
+              name="metadata.custom.value"
               readonly
               required
             />
@@ -153,7 +210,7 @@ const Basic = ({
             <Field
               component={SelectComponent}
               label="Type"
-              name="settings.formatPublicationDate"
+              name="metadata.publicationType"
               options={publicationDateOptions}
             />
 
@@ -174,10 +231,10 @@ const Basic = ({
             <Field
               component={TextFieldComponent}
               label="Abstract title"
-              name="abstract_title"
+              name="abstractTitle"
               readonly={editMode}
             />
-            <labe>Abstract</labe>
+            <label>Abstract</label>
             {MemorizedWaxContent}
           </Column>
         </ColumnWraper>

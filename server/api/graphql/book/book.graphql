@@ -1,14 +1,18 @@
 type Book {
   id: ID!
   abstract: String
+  abstractTitle: String
   updated: DateTime
   divisions: [Division]!
   bookComponents: [BookComponent]
   parts: [BookComponent]
-  file: File
+  fileCover: File
+  fileAbstract: File
   organisation: Organisation
   teams: [BookTeam]
   title: String!
+  subTitle: String
+  altTitle: String
   status: String
   workflow: String
   edition: String
@@ -38,10 +42,29 @@ type BookTeamMember {
 type MetadataBook {
   author: [MetadataBookUser]
   editor: [MetadataBookUser]
+  catalogId: String
   language: String
   pub_date: DateTime
   pub_loc: String
   pub_name: String
+  copyrightStatement: String
+  copyrightYear: String
+  copyrightHolder: String
+  openAccess: Boolean
+  licenceType: String
+  otherLicenceType: String
+  licenceStatement: String
+  nlmId: String
+  ccLicenseType: String
+  otherLicenseType: String
+  licenseStatement: String
+  publicationType: String
+  custom: [Custom]
+}
+
+type Custom {
+  type: String
+  value: String
 }
 
 type MetadataBookUser {
@@ -118,12 +141,15 @@ input CreateBookInput {
 
 input UpdateInput {
   title: String
+  fileCover: Upload
+  fileAbstract: Upload
+  subTitle: String
+  altTitle: String
   edition: String
   abstract: String
+  abstractTitle: String
   metadata: MetadataBookInput
   settings: SettingsBookInput
-  fileId: ID
-  file: Upload
   domain: String
   collections: [ID]
 }
@@ -135,6 +161,25 @@ input MetadataBookInput {
   pub_date: DateTime
   pub_loc: String
   pub_name: String
+  copyrightStatement: String
+  copyrightYear: String
+  copyrightHolder: String
+  catalogId: String
+  ccLicenseType: String
+  otherLicenseType: String
+  licenseStatement: String
+  publicationType: String
+  openAccess: Boolean
+  licenceType: String
+  otherLicenceType: String
+  licenceStatement: String
+  nlmId: String
+  # custom: [CustomInput]
+}
+
+input CustomInput {
+  type: String
+  value: String
 }
 
 input MetadataBookUserInput {

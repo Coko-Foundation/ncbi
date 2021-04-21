@@ -8,7 +8,8 @@ create table books (
 
   -- foreign
   organisation_id uuid not null references organisations,
-  file_id uuid references files,
+  file_cover uuid references files,
+  file_abstract uuid references files,
   divisions jsonb,
   collections jsonb,
   
@@ -18,9 +19,12 @@ create table books (
   domain_id text,
   domain text,
   abstract text,
+  abstract_title text,
   title text,
   workflow text,
   edition text,
+  sub_title text,
+  alt_title text,
   settings jsonb,
   metadata jsonb
 );

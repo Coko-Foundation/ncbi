@@ -37,7 +37,7 @@ const RowItemCounter = styled.div`
   height: 36px;
   min-width: 50px;
   overflow: hidden;
-  padding-top: 0.5em;
+  padding-top: 0;
   text-overflow: ellipsis;
   white-space: nowrap;
   width: 1%;
@@ -50,9 +50,9 @@ const RowItem = styled.div`
   flex-flow: row nowrap;
   /* flex-grow: 1; */
   font-weight: bold;
-  min-width: 220px;
+  min-width: 176px;
   overflow: hidden;
-  padding: 0.5em;
+  padding: 8px;
   text-overflow: ellipsis;
   white-space: nowrap;
   word-break: break-word;

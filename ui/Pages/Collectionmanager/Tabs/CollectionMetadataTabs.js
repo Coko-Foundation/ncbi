@@ -47,7 +47,7 @@ const CollectionMetadataTabs = ({
       content: (
         <Permissions
           formikFormRef={modalFormRef}
-          setcollectionData={setcollectionData}
+          setData={setcollectionData}
           values={collection}
         />
       ),
@@ -66,7 +66,7 @@ const CollectionMetadataTabs = ({
     },
   ]
 
-  return <Tabs activeKey="#title" tabItems={sections} />
+  return <Tabs activeKey={sections[0].key} tabItems={sections} />
 }
 
 export default CollectionMetadataTabs

@@ -5,11 +5,12 @@ const has = require('lodash/has')
 const get = require('lodash/get')
 const omit = require('lodash/omit')
 const merge = require('lodash/merge')
+const cloneDeep = require('lodash/cloneDeep')
 
 const FileType = require('file-type')
 const concat = require('concat-stream')
 
-const { Book, Collection } = require('@pubsweet/models')
+const { Book, Collection, File } = require('@pubsweet/models')
 
 const { domainRequest } = require('../../../axiosService')
 
@@ -42,8 +43,48 @@ class UpdateCommand {
   constructor(data) {
     this.id = data.id
 
-    this.data = omit(data.input, ['file'])
-    this.file = data.input.file
+    this.data = omit(data.input, ['fileCover', 'fileAbstract'])
+    this.fileCover = data.input.fileCover
+    this.fileAbstract = data.input.fileAbstract
+  }
+
+  async saveFilecover() {
+    const { stream, filename } = await this.fileCover
+
+    return new Promise((resolve, reject) => {
+      stream.pipe(
+        concat(async sourceBuffer => {
+          const fileModelSource = new File({
+            category: 'bookCover',
+            fileSize: 1,
+            mimeType: (await FileType.fromBuffer(sourceBuffer)).mime,
+            name: filename,
+            source: sourceBuffer,
+          })
+
+          resolve(fileModelSource.save())
+        }),
+      )
+    })
+  }
+
+  async saveFileAbstact() {
+    const { stream, filename } = await this.fileAbstract
+    return new Promise((resolve, reject) => {
+      stream.pipe(
+        concat(async sourceBuffer => {
+          const fileModelSource = new File({
+            category: 'abstractCover',
+            fileSize: 1,
+            mimeType: (await FileType.fromBuffer(sourceBuffer)).mime,
+            name: filename,
+            source: sourceBuffer,
+          })
+
+          resolve(fileModelSource.save())
+        }),
+      )
+    })
   }
 
   async run() {
@@ -60,23 +101,25 @@ class UpdateCommand {
     )
 
     if (status === 204) {
-      if (this.file instanceof Promise) {
-        const { stream, filename } = await this.file
+      let cover = {}
+      let abstractfile = {}
 
-        stream.pipe(
-          concat(async sourceBuffer => {
-            const fileModelSource = new File({
-              category: 'bookCover',
-              fileSize: 1,
-              mimeType: (await FileType.fromBuffer(sourceBuffer)).mime,
-              name: filename,
-              source: sourceBuffer,
-            })
+      if (this.fileCover instanceof Promise) {
+        cover = await this.saveFilecover()
 
-            const savedBookCover = await fileModelSource.save()
-            this.data = { ...this.data, fileId: savedBookCover.id }
-          }),
-        )
+        this.data = cloneDeep({
+          ...this.data,
+          fileIdCover: cover.id,
+        })
+      }
+
+      if (this.fileAbstract instanceof Promise) {
+        abstractfile = await this.saveFileAbstact()
+
+        this.data = cloneDeep({
+          ...this.data,
+          fileIdAbstract: abstractfile.id,
+        })
       }
 
       const updatedBook = await Book.query()
@@ -184,8 +227,8 @@ class UpdateCommand {
   async deleteBookCover(restUpdate, book) {
     // remove image from Files if null
     // use relations to delete automatically
-    if (restUpdate.fileId === null && book.fileId !== null) {
-      await File.query().deleteById(book.fileId)
+    if (restUpdate.fileCoverId === null && book.fileCoverId !== null) {
+      await File.query().deleteById(book.fileCoverId)
     }
   }
 

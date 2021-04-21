@@ -6,8 +6,15 @@ const GET_COLLECTION = gql`
     getCollection(id: $id) {
       id
       title
+      domain
       workflow
       updated
+      abstract
+      abstractTitle
+      fileCover {
+        id
+        name
+      }
       organisation {
         name
         id
@@ -26,17 +33,129 @@ const GET_COLLECTION = gql`
         prepublication_draft
       }
       metadata {
+        catalogId
+        bookSeriesTitle
+        bookSeriesId
+        pub_id
+        pub_name
+        pub_date
+        pub_loc
         pub_date
         pub_loc
         pub_name
+        publicationType
+        copyrightStatement
+        copyrightYear
+        copyrightHolder
+        openAccess
+        licenceType
+        otherLicenceType
+        licenceStatement
+        ccLicenseType
+        otherLicenseType
+        licenseStatement
+        nlmId
+        custom {
+          type
+          value
+        }
+        author {
+          givenName
+        }
+        editor {
+          givenName
+          surname
+          role
+        }
+        notes {
+          type
+          title
+          description
+        }
       }
       books {
         id
         title
-        workflow
-        organisation {
-          id
+      }
+    }
+  }
+`
+
+const UPDATE_COLLECTION = gql`
+  mutation($id: ID!, $input: UpdateCollectionInput) {
+    updateCollection(id: $id, input: $input) {
+      id
+      title
+      domain
+      workflow
+      updated
+      abstract
+      abstractTitle
+      fileCover {
+        id
+        name
+      }
+      organisation {
+        name
+        id
+      }
+      settings {
+        group_books
+        group_books_by
+        order_books_by
+        toc {
+          contributors
+          publisher
+          publication_date
         }
+        author_manuscript
+        published_pdf
+        prepublication_draft
+      }
+      metadata {
+        catalogId
+        bookSeriesTitle
+        bookSeriesId
+        pub_id
+        pub_name
+        pub_date
+        pub_loc
+        pub_date
+        pub_loc
+        pub_name
+        publicationType
+        copyrightStatement
+        copyrightYear
+        copyrightHolder
+        openAccess
+        licenceType
+        otherLicenceType
+        licenceStatement
+        ccLicenseType
+        otherLicenseType
+        licenseStatement
+        nlmId
+        custom {
+          type
+          value
+        }
+        author {
+          givenName
+        }
+        editor {
+          givenName
+          surname
+          role
+        }
+        notes {
+          type
+          title
+          description
+        }
+      }
+      books {
+        id
+        title
       }
     }
   }
@@ -44,4 +163,5 @@ const GET_COLLECTION = gql`
 
 export default {
   GET_COLLECTION,
+  UPDATE_COLLECTION,
 }

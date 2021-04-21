@@ -17,7 +17,6 @@ import {
 
 const Root = styled.div`
   padding: 16px;
-  width: 100%;
 `
 
 const Right = styled.div`
@@ -80,7 +79,7 @@ const Basic = ({
                         <Column grow={0}>
                           <Field
                             component={SelectComponent}
-                            name={`metadata.notes[${index}].note_type`}
+                            name={`metadata.notes[${index}].type`}
                             options={[
                               { label: 'Author notes', value: 'Author notes' },
                               { label: 'Disclaimer', value: 'Disclaimer' },
@@ -91,14 +90,14 @@ const Basic = ({
                           <Field
                             component={TextFieldComponent}
                             label="Title"
-                            name={`metadata.notes[${index}].note_title`}
+                            name={`metadata.notes[${index}].title`}
                             readonly={editMode}
                           />
 
                           <MemorizedWax
-                            name={`metadata.notes[${index}].note`}
+                            name={`metadata.notes[${index}].description`}
                             setFieldValue={setFieldValue}
-                            value={values.metadata.notes[index].note}
+                            value={values.metadata.notes[index].description}
                           />
                           <Right>
                             <DeleteIcon
@@ -123,7 +122,7 @@ const Basic = ({
         <Button
           icon="plus"
           onClick={() => {
-            values.metadata.notes.push({ note: '' })
+            values.metadata.notes.push({ type: '' })
             setFieldValue('metadata.notes', values.metadata.notes)
           }}
           status="primary"

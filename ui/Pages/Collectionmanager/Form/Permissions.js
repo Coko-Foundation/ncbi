@@ -15,7 +15,6 @@ import {
 
 const Root = styled.div`
   padding: 16px;
-  width: 100%;
 `
 
 const SectionTitle = styled.div`
@@ -29,16 +28,11 @@ const Basic = ({
   errors,
   editMode,
   values,
-  dateformat,
   validateForm,
   formikFormRef,
   setFieldValue,
-  setcollectionData,
+  setData,
 }) => {
-  useEffect(() => {
-    setcollectionData(values)
-  }, [values])
-
   const ccOptions = [
     { label: 'CC BY', value: 'CC BY' },
     { label: 'CC BY-SA', value: 'CC BY-SA' },
@@ -47,6 +41,10 @@ const Basic = ({
     { label: 'CC BY-ND', value: 'CC BY-ND' },
     { label: 'CC BY-NC-ND', value: 'CC BY-NC-ND' },
   ]
+
+  useEffect(() => {
+    setData(values)
+  }, [values])
 
   useImperativeHandle(formikFormRef, () => ({
     triggerSave: async () => {
@@ -64,8 +62,8 @@ const Basic = ({
   const MemorizedWaxContent = MemorizedWax({
     editorType: 'statement',
     setFieldValue,
-    value: values.settings?.copyright_statement,
-    name: 'settings.copyright_statement',
+    value: values.metadata?.copyrightStatement,
+    name: 'metadata.copyrightStatement',
   })
 
   return (
@@ -78,17 +76,17 @@ const Basic = ({
             <Field
               component={TextFieldComponent}
               label="Copyright holder"
-              name="metadata.copyright_holder"
+              name="metadata.copyrightHolder"
               readonly={editMode}
               required
             />
             <Field
               component={TextFieldComponent}
               label="Copyright year"
-              name="metadata.copyright_year"
+              name="metadata.copyrightYear"
               readonly={editMode}
             />
-            <labe>Copyright statement</labe>
+            <label>Copyright statement</label>
             {MemorizedWaxContent}
           </Column>
           <Column grow={0}>
@@ -96,7 +94,7 @@ const Basic = ({
             <Field
               component={SelectComponent}
               label="Open access"
-              name="metadata.openaccess"
+              name="metadata.openAccess"
               options={[
                 { label: 'Yes', value: true },
                 { label: 'No', value: false },
@@ -106,7 +104,7 @@ const Basic = ({
             <Field
               component={SelectComponent}
               label="Creative Commons license type"
-              name="metadata.cc_license_type"
+              name="metadata.ccLicenseType"
               options={ccOptions}
             />
 
@@ -116,12 +114,12 @@ const Basic = ({
             <Field
               component={TextFieldComponent}
               label="Other license type"
-              name="metadata.other_license_type"
+              name="metadata.otherLicenseType"
             />
             <Field
               component={TextFieldComponent}
               label="License statement"
-              name="metadata.license_statement"
+              name="metadata.licenseStatement"
             />
           </Column>
         </ColumnWraper>
@@ -131,15 +129,9 @@ const Basic = ({
 }
 
 const Permissions = withFormik({
-  handleSubmit: (values, { setSubmitting }) => {
-    setSubmitting(false)
-  },
+  handleSubmit: ({ setSubmitting }) => setSubmitting && setSubmitting(false),
   mapPropsToValues: ({ values }) => values,
-  validate: (values, ...props) => {
-    const errors = {}
-
-    return errors
-  },
+  validate: () => ({}),
 })(Basic)
 
 export default Permissions
