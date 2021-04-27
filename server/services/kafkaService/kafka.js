@@ -1,3 +1,7 @@
+const {
+  logger: { getRawLogger },
+} = require('@coko/server')
+
 const KafkaRest = require('kafka-rest')
 const StreamConsumer = require('./StreamConsumer')
 const BookComponentConversion = require('../handleNcbiMessage/bookComponentConversion')
@@ -12,11 +16,17 @@ const entity = {
   FtpSubmitPackage,
 }
 
+const logger = getRawLogger()
+
 const make = async args => {
   const kafka = new KafkaRest({ url: args[0], version: 2 })
-  const streamConsumerWord = new StreamConsumer(kafka)
+
+  const streamConsumerWord = new StreamConsumer(kafka, {
+    consumerGroup: args[1],
+  })
 
   await streamConsumerWord.subscribeConsumer(args[1], () => {
+    logger.kafka(`Retry to connect to ${args[1]}`)
     make(args)
   })
 

@@ -38,9 +38,8 @@ class StreamConsumer {
         async (err, consumerInstance) => {
           if (err) {
             errorFn()
-            return logger.kafka(
-              `Failed to create instance in consumer group: ${err}`,
-            )
+            logger.kafka(`Failed to create instance in consumer group: ${err}`)
+            reject()
           }
 
           resolve(await this.consumeFn(consumerInstance, errorFn))
