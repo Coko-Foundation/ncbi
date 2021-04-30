@@ -42,7 +42,9 @@ class StreamConsumer {
             reject()
           }
 
-          resolve(await this.consumeFn(consumerInstance, errorFn))
+          if (consumerInstance) {
+            resolve(await this.consumeFn(consumerInstance, errorFn))
+          }
         },
       )
     })

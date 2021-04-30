@@ -21,9 +21,7 @@ const logger = getRawLogger()
 const make = async args => {
   const kafka = new KafkaRest({ url: args[0], version: 2 })
 
-  const streamConsumerWord = new StreamConsumer(kafka, {
-    consumerGroup: args[1],
-  })
+  const streamConsumerWord = new StreamConsumer(kafka)
 
   await streamConsumerWord.subscribeConsumer(args[1], () => {
     logger.kafka(`Retry to connect to ${args[1]}`)
