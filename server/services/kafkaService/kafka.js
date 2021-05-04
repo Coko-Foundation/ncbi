@@ -23,8 +23,10 @@ const make = async args => {
 
   const streamConsumerWord = new StreamConsumer(kafka)
 
-  await streamConsumerWord.subscribeConsumer(args[1], () => {
-    logger.kafka(`Retry to connect to ${args[1]}`)
+  await streamConsumerWord.subscribeConsumer(args[1], async () => {
+    logger.kafka(`Retry to connect to ${args[1]} waiting for 60 sec `)
+    // eslint-disable-next-line promise/param-names
+    await new Promise(r => setTimeout(r, 60000))
     make(args)
   })
 
