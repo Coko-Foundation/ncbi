@@ -1,3 +1,5 @@
+/* eslint-disable jsx-a11y/no-static-element-interactions */
+/* eslint-disable jsx-a11y/click-events-have-key-events */
 /* eslint-disable no-restricted-globals */
 /* eslint-disable jsx-a11y/label-has-for */
 /* eslint-disable react/prop-types */
@@ -9,7 +11,15 @@ import { th } from '@pubsweet/ui-toolkit'
 import moment from 'moment'
 import styled from 'styled-components'
 import query from '../graphql'
-import { ActionBar, Status, Button } from '../../../components'
+import {
+  ActionBar,
+  Status,
+  Button,
+  Modal,
+  ModalBody,
+  ModalFooter,
+  ModalHeader,
+} from '../../../components'
 
 import { TableLocalData } from '../../../components/Datatable'
 import ErrorsHelp from './ErrorsHelp'
@@ -72,6 +82,13 @@ const Severities = styled.ul`
 const Errors = ({ book, values }) => {
   location.hash = 'errors'
   const [showHistory, setShowHistory] = useState(false)
+  const [modalIsOpen, setIsOpen] = useState(false)
+  const [modalContent, setModalContent] = useState()
+
+  const showErrorModal = data => {
+    setModalContent(data)
+    setIsOpen(true)
+  }
 
   const { data } = useQuery(query.GET_BOOK_COMPONENT_ERRORS, {
     variables: {
@@ -155,7 +172,9 @@ const Errors = ({ book, values }) => {
       width: 450,
     },
     {
-      cellRenderer: () => ({ cellData }) => <span>{cellData}</span>,
+      cellRenderer: () => ({ cellData }) => (
+        <div onClick={() => showErrorModal(cellData)}>{cellData}</div>
+      ),
       dynamicHeight: true,
       dataKey: 'message',
       disableSort: true,
@@ -207,6 +226,20 @@ const Errors = ({ book, values }) => {
           />
         }
       />
+      <Modal isOpen={modalIsOpen}>
+        <ModalHeader hideModal={() => setIsOpen(false)} />
+        <ModalBody>{modalContent}</ModalBody>
+        <ModalFooter>
+          <Button
+            data-test-id="cancel-book-metadata"
+            onClick={() => setIsOpen(false)}
+            outlined
+            status="primary"
+          >
+            Close
+          </Button>
+        </ModalFooter>
+      </Modal>
     </Wrapper>
   )
 }
