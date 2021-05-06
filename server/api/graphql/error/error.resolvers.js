@@ -5,7 +5,11 @@ const getErrors = async (_, { bookComponentVersionId, showHistory }, ctx) => {
 
   if (!showHistory) {
     if (bookComponentVersionId) {
-      errors = await Errors.query().where({ bookComponentVersionId })
+      const { jobId } = await Errors.query()
+        .findOne({ bookComponentVersionId })
+        .orderBy('created', 'desc')
+
+      errors = await Errors.query().where({ jobId }).orderBy('created')
     }
   } else {
     const bookComponentVersion = await BookComponentVersion.query().findOne({

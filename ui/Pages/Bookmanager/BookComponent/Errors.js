@@ -99,6 +99,7 @@ const Errors = ({ book, values }) => {
 
   const getTablesWithErrors = () => {
     const fileVersions = values?.fileVersions
+    // console.log('data?.getErrors', data?.getErrors)
 
     const groupedErrors = _.groupBy(data?.getErrors, item => {
       return fileVersions?.find(

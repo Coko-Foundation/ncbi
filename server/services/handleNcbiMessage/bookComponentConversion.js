@@ -93,7 +93,7 @@ class BookComponentConversion extends HandleNcbiMessage {
         logger.kafka(`Preview has ended job id: ${val.data.id}`)
       }
 
-      await this.logErrors(val.data.notices, createdBookComponent)
+      await this.logErrors(val.data, createdBookComponent)
 
       notify('errors', {
         bookComponentId,
@@ -106,7 +106,7 @@ class BookComponentConversion extends HandleNcbiMessage {
   }
 
   // eslint-disable-next-line class-methods-use-this
-  async logErrors(notices = [], bookComponent) {
+  async logErrors(data = [], bookComponent) {
     if (bookComponent) {
       const fileVersion = await BookComponentVersion.query()
         .findOne({
@@ -119,12 +119,13 @@ class BookComponentConversion extends HandleNcbiMessage {
       )
 
       await Errors.query().insert(
-        notices.map(notice =>
+        data.notices.map(notice =>
           Object.assign(pick(notice, ['assignee', 'severity', 'message']), {
             noticeTypeName: notice.notice_type_name,
             errorType: notice.error_type,
             bookComponentId: bookComponent.id,
             bookComponentVersionId: fileVersion.id,
+            jobId: data.id,
           }),
         ),
       )

@@ -16,6 +16,7 @@ import useMenu from '../../common/useMenu'
 import { BookMetadata, BookSettings, BookTeams } from './Book/Modals'
 import { BookComponentTabs } from './BookComponent'
 import BookComponentPart from './BookComponent/BookPartComponent'
+import { getTreeList } from './bookManagerFunctions'
 
 const Wrapper = styled.div`
   display: flex;
@@ -244,22 +245,51 @@ const BookComponentPage = props => {
 
   if (bookObject.bookComponents) {
     const divisionId = bookObject?.bookComponents?.find(
-      x => x.bookComponentVersionId === bookComponentId,
+      x =>
+        x.bookComponentVersionId === bookComponentId ||
+        x.publishedVersions.findIndex(
+          i => i.bookComponentVersionId === bookComponentId,
+        ) > -1,
     )?.divisionId
 
     const divisionBookComponents =
       bookObject.divisions.find(x => x.id === divisionId)?.bookComponents || []
 
+    const bookComponentsTree = getTreeList(
+      divisionBookComponents,
+      bookObject.bookComponents,
+    )
+
+    const orderedIds = []
+
+    bookComponentsTree.forEach(itm => {
+      orderedIds.push(itm.id)
+
+      if (itm.children.length > 0) {
+        itm.children.forEach(child1 => {
+          orderedIds.push(child1.id)
+
+          child1.bookComponents.length > 0 &&
+            orderedIds.push(...child1.bookComponents)
+        })
+      }
+    })
+
     const curBvId = bookObject.bookComponents.find(
-      x => x.bookComponentVersionId === bookComponentId,
+      x =>
+        x.bookComponentVersionId === bookComponentId ||
+        x.publishedVersions.findIndex(
+          i => i.bookComponentVersionId === bookComponentId,
+        ) > -1,
     )?.id
 
-    const currentIndex = divisionBookComponents?.findIndex(x => x === curBvId)
+    const currentIndex = orderedIds?.findIndex(x => x === curBvId)
+
     const previousIndex = currentIndex - 1
     const nextIndex = currentIndex + 1
 
     if (previousIndex >= 0) {
-      const previousId = divisionBookComponents[previousIndex]
+      const previousId = orderedIds[previousIndex]
 
       const component = bookObject.bookComponents.find(x => x.id === previousId)
 
@@ -268,8 +298,8 @@ const BookComponentPage = props => {
       }
     }
 
-    if (nextIndex < divisionBookComponents.length) {
-      const nextId = divisionBookComponents[nextIndex]
+    if (nextIndex < orderedIds.length) {
+      const nextId = orderedIds[nextIndex]
       const component = bookObject.bookComponents.find(x => x.id === nextId)
 
       if (component) {
