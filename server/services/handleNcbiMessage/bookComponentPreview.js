@@ -82,7 +82,7 @@ class BookComponentPreview extends HandleNcbiMessage {
       if (val.hasErrors()) {
         logger.kafka(`Notification data has errors job id: ${val.data.id}`)
 
-        this.logErrors(val.data.notices, bookComponentLatestVersion)
+        this.logErrors(val.data, bookComponentLatestVersion)
 
         notify('errors', {
           bookComponentId: bookComponent.id,
@@ -108,15 +108,16 @@ class BookComponentPreview extends HandleNcbiMessage {
   }
 
   // eslint-disable-next-line class-methods-use-this
-  async logErrors(notices = [], bookComponentLatestVersion) {
+  async logErrors(data = [], bookComponentLatestVersion) {
     if (bookComponentLatestVersion) {
       await Errors.query().insert(
-        notices.map(notice =>
+        data.notices.map(notice =>
           Object.assign(pick(notice, ['assignee', 'severity', 'message']), {
             noticeTypeName: notice.notice_type_name,
             errorType: notice.error_type,
             bookComponentId: bookComponentLatestVersion.bookComponentVersionId,
             bookComponentVersionId: bookComponentLatestVersion.id,
+            jobId: data.id,
           }),
         ),
       )

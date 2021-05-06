@@ -318,7 +318,7 @@ const RowElement = React.forwardRef(
                 <Column flexgrow={1}>
                   <Label>
                     <span>Last Updated: </span>
-                    {getLongDate(row.update)}
+                    {getLongDate(row.updated)}
                   </Label>
                 </Column>{' '}
                 <Column flexgrow={1} onClick={() => onRowClick(row)}>
