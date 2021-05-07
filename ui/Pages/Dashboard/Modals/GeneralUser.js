@@ -19,7 +19,7 @@ import { UserGeneral } from '../Form'
 import query from '../graphql'
 import ConstantsContext from '../../../../app/constantsContext'
 
-export default ({ editMode, rowData, setRowData }) => {
+export default ({ editMode, organizationsList, rowData, setRowData }) => {
   const [modalIsOpen, setIsOpen] = useState(true)
   const modalRef = useRef(null)
 
@@ -90,8 +90,12 @@ export default ({ editMode, rowData, setRowData }) => {
               : ''
           }
         />
-        <ModalBody style={{ maxHeight: '40vh' }}>
-          <UserGeneral formikFormRef={modalRef} values={rowData} />
+        <ModalBody style={{ minHeight: '70vh' }}>
+          <UserGeneral
+            formikFormRef={modalRef}
+            organizationsList={organizationsList}
+            values={rowData}
+          />
         </ModalBody>
         <ModalFooter>
           <Button
@@ -103,6 +107,7 @@ export default ({ editMode, rowData, setRowData }) => {
                 updateNcbiUser({
                   refetchQueries: [
                     getOperationName(query.GET_ORGANISATION_USERS),
+                    getOperationName(query.GET_ALL_USERS),
                   ],
                   variables: {
                     id: rowData.id,

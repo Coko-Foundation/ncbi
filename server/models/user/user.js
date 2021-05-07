@@ -23,6 +23,9 @@ class NcbiUser extends User {
         ncbiAccountId: {
           type: 'string',
         },
+        pdf2xmlVendor: {
+          type: ['boolean', false],
+        },
       },
       type: 'object',
     }

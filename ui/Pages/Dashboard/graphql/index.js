@@ -241,6 +241,13 @@ const GET_ORGANISATIONS = gql`
             objectType
           }
           name
+          members {
+            id
+            user {
+              id
+              username
+            }
+          }
         }
       }
     }
@@ -405,6 +412,7 @@ const GET_ALL_USERS = gql`
         sysAdminForOrganisation
         orgAdminForOrganisation
       }
+      pdf2xmlVendor
       organisations {
         id
         name

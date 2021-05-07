@@ -21,6 +21,11 @@ const Label = styled.div`
   font-weight: 600;
 `
 
+const Space = styled.div`
+  margin-top: 16px;
+  width: 100%;
+`
+
 const ListLabel = styled.div`
   border-bottom: 1px solid ${th('colorText')};
   font-weight: 600;
@@ -56,6 +61,7 @@ const SelectList = ({
       <div>{description}</div>
       <Selection>
         <Select
+          closeMenuOnSelect={false}
           multiple
           onChange={selected => {
             const exists = selectedOpt.filter(
@@ -69,12 +75,14 @@ const SelectList = ({
 
             onChange(selectedOpt)
           }}
-          options={options}
+          options={options.filter(
+            x => selectedOpt.findIndex(y => y.value === x.value) === -1,
+          )}
           placeholder={placeholder || ''}
           props={props}
-          value={null}
+          value={[]}
         />
-        <br />
+        <Space />
         {secondaryLabel ? <ListLabel>{secondaryLabel}</ListLabel> : null}
         {selectedOpt.length === 0 && secondaryLabel ? (
           <SecondaryText>Nothing selected</SecondaryText>

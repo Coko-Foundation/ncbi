@@ -1,3 +1,4 @@
+/* eslint-disable no-console */
 /* eslint-disable react/prop-types */
 /* eslint-disable react/jsx-sort-props */
 /* eslint-disable no-unused-expressions */
@@ -116,7 +117,7 @@ const Basic = ({
           <Column />
         </ColumnWraper>
         <ColumnWraper>
-          <Column>
+          <Column grow={0}>
             <Title> {s('form.orgSettings')}</Title>
             <br />
             {s('form.typesOrganisation')}

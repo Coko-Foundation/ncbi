@@ -34,6 +34,7 @@ const Basic = ({
       return false
     },
   }))
+
   const [checkedOption, setCheckedOption] = useState('sysAdmin')
 
   return (
@@ -99,6 +100,7 @@ const UserForm = withFormik({
 
   validate: values => {
     const errors = {}
+
     !/^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}$/i.test(values.email)
       ? (errors.email = 'Invalid email address')
       : null
