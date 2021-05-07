@@ -1,23 +1,24 @@
+/* eslint-disable no-param-reassign */
 /* eslint-disable no-unused-expressions */
 /* eslint-disable react/prop-types */
-import React, { useImperativeHandle } from 'react'
+import React, { useContext, useImperativeHandle } from 'react'
+import { pick, cloneDeep } from 'lodash'
 import { withFormik, Form, Field } from 'formik'
-import { Link as uiLink } from '@pubsweet/ui'
+import { Link as uiLink, Radio } from '@pubsweet/ui'
 import styled from 'styled-components'
-import { Column, ColumnWraper, TextFieldComponent } from '../../../components'
+import {
+  Column,
+  ColumnWraper,
+  TextFieldComponent,
+  SelectList,
+} from '../../../components'
 import { getDisplayName } from '../../../common/utils'
+import ConstantsContext from '../../../../app/constantsContext'
 
 const Link = styled(uiLink)`
   padding-left: 4px;
   text-decoration: none;
 `
-
-const cleanObject = obj => {
-  const omitTypename = (key, value) =>
-    key === '__typename' ? undefined : value
-
-  return JSON.parse(JSON.stringify(obj), omitTypename)
-}
 
 const Basic = ({
   submitForm,
@@ -25,16 +26,22 @@ const Basic = ({
   formikFormRef,
   values,
   isValid,
+  setFieldValue,
+  organizationsList,
   readonly,
 }) => {
+  const { s } = useContext(ConstantsContext)
+
   useImperativeHandle(formikFormRef, () => ({
     triggerSave: (userForm = {}) => {
       if (isValid) {
         submitForm()
 
-        const formData = cleanObject(values)
+        values.teams = values.teams.map(tm =>
+          pick(tm, ['id', 'role', 'name', 'members']),
+        )
 
-        return formData
+        return values
       }
 
       return false
@@ -76,7 +83,7 @@ const Basic = ({
           </Column>
           <Column />
         </ColumnWraper>
-        {values.organizations.map(org => (
+        {organizationsList.map(org => (
           <ColumnWraper key={org.id}>
             {getUserRoles(values.id, org.teams) !== null && (
               <>
@@ -89,6 +96,106 @@ const Basic = ({
             )}
           </ColumnWraper>
         ))}
+        <br />
+        <ColumnWraper>
+          <Column>
+            <div> BCMS role</div>
+            <br />
+            <Radio
+              checked={values.admin}
+              label={s('form.sysAdmin')}
+              name="admin"
+              onChange={() => {
+                setFieldValue('pdf2xmlVendor', false)
+                setFieldValue('admin', true)
+              }}
+            />
+            <Radio
+              checked={values.pdf2xmlVendor}
+              label={s('form.pdf2xmlVendor')}
+              name="pdf2xmlVendor"
+              onChange={() => {
+                setFieldValue('pdf2xmlVendor', true)
+                setFieldValue('admin', false)
+                const teams = []
+
+                values.teams.forEach(team => {
+                  const tmCloned = cloneDeep(team)
+
+                  tmCloned.members = tmCloned.members.filter(
+                    mb => mb.user.id !== values.id,
+                  )
+
+                  teams.push(tmCloned)
+                })
+
+                setFieldValue('teams', teams)
+              }}
+            />
+          </Column>
+
+          <Column grow={0}>
+            {values.admin ? (
+              <>
+                <SelectList
+                  defaultSelection={values.teams.map(tm => ({
+                    label: organizationsList.find(
+                      org => org.id === tm.object.objectId,
+                    ).name,
+                    value: tm.object.objectId,
+                  }))}
+                  description="System admins have access to all organizations. Selecting specific organizations here will notify this user of the organization's activity."
+                  label="Organization access"
+                  onChange={value => {
+                    const teams = []
+
+                    value.forEach(val => {
+                      organizationsList.map(org => {
+                        const organisation = cloneDeep(org)
+
+                        if (val.value === organisation.id) {
+                          const tm = organisation.teams.find(
+                            t => t.role === 'sysAdmin',
+                          )
+
+                          if (!tm.members.find(v => v.user.id === values.id)) {
+                            tm.members.push({
+                              status: 'enabled',
+                              user: { id: values.id },
+                            })
+                          }
+
+                          teams.push(tm)
+                        }
+
+                        return organisation
+                      })
+                    })
+
+                    values.teams.forEach(team => {
+                      const tmCloned = cloneDeep(team)
+
+                      if (!teams.find(tm => tm.id === tmCloned.id)) {
+                        tmCloned.members = tmCloned.members.filter(
+                          mb => mb.user.id !== values.id,
+                        )
+
+                        teams.push(tmCloned)
+                      }
+                    })
+
+                    setFieldValue('teams', teams)
+                  }}
+                  options={organizationsList.map(x => ({
+                    label: x.name,
+                    value: x.id,
+                  }))}
+                  placeholder="Select organizations"
+                />
+              </>
+            ) : null}
+          </Column>
+        </ColumnWraper>
       </Form>
     </div>
   )
@@ -122,15 +229,32 @@ const UserForm = withFormik({
     setSubmitting(false)
   },
 
-  mapPropsToValues: ({ values }) => {
+  mapPropsToValues: ({ values, organizationsList }) => {
     return {
       id: values.id,
       email: values.email || '',
       givenName: values.givenName || '',
       surname: values.surname || '',
       username: values.username || '',
+      pdf2xmlVendor: values.pdf2xmlVendor || false,
+      admin: values.admin || false,
+      teams: organizationsList
+        .map(org => {
+          const teams = org.teams.find(
+            tm =>
+              tm.role === 'sysAdmin' &&
+              tm.members.find(mb => mb.user.id === values.id),
+          )
 
-      organizations: values.organisations || [],
+          if (!teams) return null
+
+          teams.members.map(mb => ({
+            ...pick(mb, ['user.id']),
+          }))
+
+          return teams
+        })
+        .filter(el => el != null),
     }
   },
 

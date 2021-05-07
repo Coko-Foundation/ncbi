@@ -4,13 +4,3 @@ exports.up = async knex =>
       table.string('ncbiAccountId')
     }),
   ])
-
-const removeUserIndex = `
-  DROP FUNCTION IF EXISTS update_search_document();
-`
-
-exports.down = knex =>
-  Promise.all([
-    knex.schema.dropTableIfExists('users'),
-    knex.schema.raw(removeUserIndex),
-  ])

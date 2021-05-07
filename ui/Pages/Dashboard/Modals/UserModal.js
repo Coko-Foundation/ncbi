@@ -162,6 +162,9 @@ export default ({ editMode, rowData, setRowData }) => {
                   const formData = modalRef.current.triggerSave(rowData)
 
                   if (formData) {
+                    // eslint-disable-next-line no-console
+                    console.log(formData)
+
                     updateNcbiUser({
                       refetchQueries: [
                         getOperationName(query.GET_ORGANISATION_USERS),

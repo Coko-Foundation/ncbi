@@ -6,7 +6,7 @@
 /* eslint-disable no-debugger */
 /* eslint-disable react/prop-types */
 /* eslint-disable sort-keys */
-import React, { useState, useContext } from 'react'
+import React, { useState, useContext, useEffect } from 'react'
 import styled from 'styled-components'
 import { Icon, TextField as uiTextField, Action } from '@pubsweet/ui'
 import { CellMeasurerCache } from 'react-virtualized'
@@ -80,6 +80,10 @@ const UsersPage = ({ ...props }) => {
     variables,
   })
 
+  const { loading: orgLoading, data: orgList } = useQuery(
+    query.GET_ORGANISATIONS,
+  )
+
   const columns = [
     {
       cellRenderer: () => ({ ...params }) => params.cellData,
@@ -113,8 +117,8 @@ const UsersPage = ({ ...props }) => {
       label: 'System Admin',
     },
     {
-      // cellRenderer: () => ({ cellData }) => (cellData ? <AdminIcon /> : ''),
-      dataKey: 'teams',
+      cellRenderer: () => ({ cellData }) => (cellData ? <AdminIcon /> : ''),
+      dataKey: 'pdf2xmlVendor',
       disableSort: true,
       label: 'PDF2XML Vendor',
     },
@@ -127,7 +131,6 @@ const UsersPage = ({ ...props }) => {
   return (
     <Root>
       <SecondaryMenu
-        navLinkComponents={[<InviteUser />]}
         navLinkComponentsRight={[
           <Search searchValue={searchValue} setSearchValue={setSearchValue} />,
         ]}
@@ -157,6 +160,7 @@ const UsersPage = ({ ...props }) => {
           <GeneralUser
             editMode
             organization={null}
+            organizationsList={orgList?.getOrganisations.results}
             rowData={rowModal}
             setRowData={setRowModal}
           />

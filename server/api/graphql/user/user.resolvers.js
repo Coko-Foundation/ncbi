@@ -1,10 +1,11 @@
+/* eslint-disable camelcase */
 /* eslint-disable no-return-await */
 /* eslint-disable no-param-reassign */
 const fetch = require('node-fetch')
 const authentication = require('pubsweet-server/src/authentication')
 const { parseString } = require('xml2js')
 
-const forEach = require('lodash/forEach')
+const { forEach, omit } = require('lodash')
 
 const useTransaction = require('../../../models/helpers/useTransaction')
 const notify = require('../../../services/notify')
@@ -173,7 +174,10 @@ const updatePassword = async (_, { input }, ctx) => {
 
 const updateNcbiUser = async (
   _,
-  { id, input: { givenName, surname, username, email, teams } },
+  {
+    id,
+    input: { givenName, surname, username, email, teams, pdf2xmlVendor, admin },
+  },
   ctx,
 ) => {
   const User = ctx.connectors.User.model
@@ -196,12 +200,22 @@ const updateNcbiUser = async (
     )
   }
 
-  const userUpdated = await User.query().patchAndFetchById(id, {
+  const { admin: isAdmin } = await User.query().findOne({ id: ctx.user })
+
+  let updatedData = {
     email,
     givenName,
     surname,
     username,
-  })
+    pdf2xmlVendor,
+    admin,
+  }
+
+  if (!isAdmin) {
+    updatedData = omit(updatedData, ['pdf2xmlVendor', 'admin'])
+  }
+
+  const userUpdated = await User.query().patchAndFetchById(id, updatedData)
 
   await userUpdated.$relatedQuery('teams')
   return userUpdated

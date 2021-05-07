@@ -29,11 +29,13 @@ class Body extends XmlBase {
 
   section(value) {
     const section = []
+
     value
       .filter((i, el) => el.attribs['sec-type'] !== 'figs-and-tables')
       .map((index, v) => {
         section.push(new Sec(v))
       })
+
     return section
   }
 }

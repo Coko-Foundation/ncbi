@@ -7,6 +7,7 @@ extend type User {
   awardNumber: String
   ncbiAccountId: String
   organisations: [Organisation]
+  pdf2xmlVendor: Boolean
 }
 
 type Auth {
@@ -46,6 +47,8 @@ input NcbiUserUpdateInput {
   surname: String
   givenName: String
   teams: [TeamInput]
+  admin: Boolean
+  pdf2xmlVendor: Boolean
 }
 
 type UserSearchInput {
