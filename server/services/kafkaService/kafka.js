@@ -1,3 +1,4 @@
+/* eslint-disable no-return-await */
 const {
   logger: { getRawLogger },
 } = require('@coko/server')
@@ -23,14 +24,21 @@ const make = async args => {
 
   const streamConsumerWord = new StreamConsumer(kafka)
 
-  await streamConsumerWord.subscribeConsumer(args[1], async () => {
+  const errorFn = async () => {
     logger.kafka(`Retry to connect to ${args[1]} waiting for 60 sec `)
     // eslint-disable-next-line promise/param-names
     await new Promise(r => setTimeout(r, 60000))
-    make(args)
-  })
+    await make(args)
+  }
 
-  streamConsumerWord.setupStreamToEntity(entity[args[2]])
+  try {
+    await streamConsumerWord.subscribeConsumer(args[1], errorFn)
+
+    streamConsumerWord.setupStreamToEntity(entity[args[2]])
+  } catch (error) {
+    console.log('************* CATCH *********************')
+    await errorFn()
+  }
 }
 
 const makeOptions = [

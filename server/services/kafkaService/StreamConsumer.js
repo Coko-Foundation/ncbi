@@ -37,9 +37,11 @@ class StreamConsumer {
         // eslint-disable-next-line consistent-return
         async (err, consumerInstance) => {
           if (err) {
-            errorFn()
-            logger.kafka(`Failed to create instance in consumer group: ${err}`)
-            reject()
+            logger.kafka(
+              `Failed to create instance in consumer group ${this.topic}: ${err}`,
+            )
+
+            reject(err)
           }
 
           if (consumerInstance) {
@@ -63,13 +65,16 @@ class StreamConsumer {
     })
 
     this.stream.on('error', error => {
-      logger.kafka(`Consumer instance reported an error: ${error}`)
+      logger.kafka(
+        `Consumer instance reported an error ${this.topic}: ${error}`,
+      )
+
       logger.kafka(`Attempting to shut down consumer instance...`)
       consumerInstance.shutdown(this.logShutdown)
       errorFn()
     })
 
-    logger.kafka(`Connected ${this.options.consumerGroup}`)
+    logger.kafka(`Connected ${this.options.consumerGroup}-${this.topic}`)
   }
 
   logShutdown(err) {
