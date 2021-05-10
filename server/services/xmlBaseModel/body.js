@@ -33,7 +33,7 @@ class Body extends XmlBase {
     value
       .filter((i, el) => el.attribs['sec-type'] !== 'figs-and-tables')
       .map((index, v) => {
-        section.push(new Sec(v))
+        section.push(new Sec(v.children))
       })
 
     return section
