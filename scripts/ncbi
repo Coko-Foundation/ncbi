@@ -116,7 +116,13 @@ runApp () {
 
 
 export_enviromental_variables () {
-  export $(grep -v '^#' ./$enviroment_file | xargs)
+while IFS='' read -r line
+do
+  line=`echo $line | sed -e 's/^[[:space:]]*//'`
+  if [[ ${line:0:1} != '#' ]]  && [[ $line != '' ]]; then 
+    export "$line"; 
+  fi
+done < "$enviroment_file"
 }
 
 install_yarn () {
