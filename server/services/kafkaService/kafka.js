@@ -17,58 +17,62 @@ const entity = {
   FtpSubmitPackage,
 }
 
+const REST_PROXY_KAFKA_URL = 'https://test.ncbi.nlm.nih.gov/books/kafka'
+
 const logger = getRawLogger()
 
 const make = async args => {
-  const kafka = new KafkaRest({ url: args[0], version: 2 })
+  let restarting = false
 
-  const streamConsumerWord = new StreamConsumer(kafka)
+  const kafka = new KafkaRest({ url: REST_PROXY_KAFKA_URL, version: 2 })
 
-  const errorFn = async () => {
-    logger.kafka(`Retry to connect to ${args[1]} waiting for 60 sec `)
-    // eslint-disable-next-line promise/param-names
-    await new Promise(r => setTimeout(r, 60000))
-    await make(args)
+  const streamConsumerWord = new StreamConsumer(kafka, { topics: args })
+
+  const restart = async () => {
+    if (!restarting) {
+      restarting = true
+      logger.kafka(`Retry to connect to kafka waiting for 60 sec `)
+      // eslint-disable-next-line promise/param-names
+      await new Promise(r => setTimeout(r, 60000))
+      logger.kafka(`Start retrying to connect after waiting time`)
+      await make(args)
+    }
   }
 
   try {
-    await streamConsumerWord.subscribeConsumer(args[1], errorFn)
+    args.forEach(async ({ route, topic }) => {
+      await streamConsumerWord.subscribeConsumer(topic)
 
-    streamConsumerWord.setupStreamToEntity(entity[args[2]])
+      streamConsumerWord
+        .setupStreamToEntity(entity[route], topic)
+        .catch(restart)
+    })
   } catch (error) {
-    console.log('************* CATCH *********************')
-    await errorFn()
+    await restart()
   }
 }
 
 const makeOptions = [
-  [
-    'https://test.ncbi.nlm.nih.gov/books/kafka',
-    'convert_word_book_chapter_receipt',
-    'BookComponentConversion',
-  ],
-  [
-    'https://test.ncbi.nlm.nih.gov/books/kafka',
-    'ingest_book_chapter_receipt',
-    'BookComponentPreview',
-  ],
-  [
-    'https://test.ncbi.nlm.nih.gov/books/kafka',
-    'submit_package_receipt',
-    'FtpSubmitPackage',
-  ],
-  [
-    'https://test.ncbi.nlm.nih.gov/books/kafka',
-    'convert_xml_book_chapter_receipt',
-    'BookComponentXmlConversion',
-  ],
+  {
+    topic: 'convert_word_book_chapter_receipt',
+    route: 'BookComponentConversion',
+  },
+  {
+    topic: 'ingest_book_chapter_receipt',
+    route: 'BookComponentPreview',
+  },
+  {
+    topic: 'submit_package_receipt',
+    route: 'FtpSubmitPackage',
+  },
+  {
+    topic: 'convert_xml_book_chapter_receipt',
+    route: 'BookComponentXmlConversion',
+  },
 ]
 
 const connect = async () => {
-  await make(makeOptions[0])
-  await make(makeOptions[1])
-  await make(makeOptions[2])
-  await make(makeOptions[3])
+  await make(makeOptions)
 }
 
 module.exports = connect
