@@ -16,7 +16,7 @@ const SubmitMeta = require('../xmlBaseModel/submitMeta')
 
 const HandleNcbiMessage = require('./handleNcbiMessage')
 
-const { PackageCollection } = require('..')
+const { PackageCollection, Domain } = require('..')
 
 // const { getPubsub } = pubsubManager
 
@@ -54,15 +54,33 @@ class FtpSubmitPackage extends HandleNcbiMessage {
         )
       }
 
-      const book = await Book.query().findOne({
+      let book = await Book.query().findOne({
         organisationId: organization.id,
-        domain: submitMeta.domainId,
+        bookId: submitMeta.bookId,
       })
 
       if (!book) {
-        throw Error(
-          `There is no book id ${submitMeta.domainId} for publisher ${notification.data.publisher}`,
-        )
+        if (submitMeta.submissionType === 'book') {
+          const domain = new Domain({
+            bookId: submitMeta.bookId,
+            title: submitMeta.domainId,
+            workflow: 'xml',
+            organisationId: organization.id,
+            settings: {
+              chapterIndependently: false,
+              formatPublicationDate: 'YYYY',
+              formatChapterDate: null,
+              submitFilesByUpload: false,
+            },
+            user: null,
+          })
+
+          book = await domain.executeCommand('create')
+        } else {
+          throw Error(
+            `There is no book id ${submitMeta.domainId} for publisher ${notification.data.publisher}`,
+          )
+        }
       }
 
       await this.sentForConversion(book, notification, submitMeta)
@@ -75,14 +93,28 @@ class FtpSubmitPackage extends HandleNcbiMessage {
 
     const { source } = this.extract.filesCategory[notification.data.id]
 
-    const iteration = await PackageCollection.sendForConversion(
-      'xmlConversion',
-      [[source]],
-      {
-        domain: submitMeta.domainId,
-        chapter: submitMeta.chapterId,
-      },
-    )
+    let iteration = {}
+
+    if (submitMeta.submissionType === 'book') {
+      console.log('book submission')
+
+      iteration = await PackageCollection.sendForConversion(
+        'wholeBookXmlConversion',
+        [[source]],
+        {
+          domain: submitMeta.domainId,
+        },
+      )
+    } else if (submitMeta.submissionType === 'chapter') {
+      iteration = await PackageCollection.sendForConversion(
+        'xmlConversion',
+        [[source]],
+        {
+          domain: submitMeta.domainId,
+          chapter: submitMeta.chapterId,
+        },
+      )
+    }
 
     let msg = await iteration.next()
 

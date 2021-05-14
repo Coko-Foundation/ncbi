@@ -6,11 +6,7 @@ import { th } from '@pubsweet/ui-toolkit'
 import { withFormik, Form, Field, ErrorMessage } from 'formik'
 import { isEmpty } from 'lodash'
 import styled from 'styled-components'
-import {
-  TextFieldComponent,
-  Editor,
-  Button,
-} from '../../../../../../components'
+import { TextFieldComponent, Editor, Button } from '../../../../../components'
 
 const Block = styled.div`
   display: block;

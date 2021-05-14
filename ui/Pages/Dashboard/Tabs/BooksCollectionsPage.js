@@ -246,14 +246,21 @@ const BooksCollectionsPage = ({
             }}
             // eslint-disable-next-line no-shadow
             onRowClick={({ rowData, event, index }) => {
+              // eslint-disable-next-line no-underscore-dangle
+              const pageType =
+                rowData.__typename === 'Book'
+                  ? 'bookmanager'
+                  : 'collectionmanager'
+
+              const bcId =
+                (rowData.workflow === 'xml' || rowData.workflow === 'pdf') &&
+                !rowData.settings.chapterIndependently
+                  ? rowData.bookComponents[0]?.bookComponentVersionId
+                  : ''
+
               if (rowData.organisation?.id) {
                 history.push(
-                  `/organizations/${rowData.organisation?.id}/${
-                    // eslint-disable-next-line no-underscore-dangle
-                    rowData.__typename === 'Book'
-                      ? 'bookmanager'
-                      : 'collectionmanager'
-                  }/${rowData.id}`,
+                  `/organizations/${rowData.organisation?.id}/${pageType}/${rowData.id}/${bcId}`,
                 )
               }
             }}

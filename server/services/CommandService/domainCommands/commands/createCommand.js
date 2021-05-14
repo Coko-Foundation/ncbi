@@ -3,7 +3,6 @@ const { UserInputError } = require('apollo-server-express')
 
 const pick = require('lodash/pick')
 const omit = require('lodash/omit')
-const crypto = require('crypto')
 
 const {
   Book,
@@ -13,6 +12,8 @@ const {
 } = require('@pubsweet/models')
 
 const { domainRequest } = require('../../../axiosService')
+
+const notify = require('../../../notify')
 
 class CreateCommand {
   // eslint-disable-next-line class-methods-use-this
@@ -33,7 +34,7 @@ class CreateCommand {
     })
 
     this.data.domain =
-      this.data.domain || (await this.createDomainAbrreviaton(organisation))
+      this.data.domain || (await this.createDomain(organisation))
 
     const { status, data } = await domainRequest('domains/', 'POST', {
       publisher: organisation.abbreviation,
@@ -49,11 +50,19 @@ class CreateCommand {
       /* find Editor Team and assigning current user to the created Book */
       const teamEditor = book.teams.find(team => team.role === 'editor')
 
-      await TeamMember.query().insert({
-        status: 'enabled',
-        teamId: teamEditor.id,
-        userId: this.data.user,
-      })
+      if (this.data.user) {
+        await TeamMember.query().insert({
+          status: 'enabled',
+          teamId: teamEditor.id,
+          userId: this.data.user,
+        })
+
+        notify('bookCreated', {
+          bookTitle: book.title,
+          organisationId: book.organisationId,
+          userId: this.data.user,
+        })
+      }
 
       return book
     }
@@ -70,20 +79,21 @@ class CreateCommand {
   }
 
   // eslint-disable-next-line class-methods-use-this
-  async createDomainAbrreviaton(organisation) {
+  async createDomain(organisation) {
     const abrv = organisation.abbreviation.substring(0, 5)
-    const randomNumber = crypto.randomBytes(3).toString('hex')
 
-    let uniqueDomain = `${abrv} ${randomNumber} ${this.data.title}`
+    const [bookNumbers] = await Book.query()
+      .where({ organisationId: organisation.id })
+      .count('organisation_id')
+
+    const uniqueDomain = `${abrv} ${parseInt(bookNumbers.count, 10) + 1}`
       .replace(/ /g, '_')
       .replace(/\W/, '')
       .replace(/[&/\\#,+()$~%.'":*?<>{}]/g, '')
 
-    uniqueDomain = uniqueDomain.substr(0, 20).toLowerCase()
-
     const bookExists = await Book.query().findOne({ domain: uniqueDomain })
 
-    if (bookExists) await this.createDomainAbrreviaton(organisation)
+    if (bookExists) await this.createDomain(organisation)
 
     return uniqueDomain
   }

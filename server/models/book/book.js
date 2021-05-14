@@ -101,6 +101,9 @@ class Book extends BaseModel {
         domain: {
           type: ['string', 'null'],
         },
+        bookId: {
+          type: ['string', 'null'],
+        },
         metadata: {
           default: {
             author: [],

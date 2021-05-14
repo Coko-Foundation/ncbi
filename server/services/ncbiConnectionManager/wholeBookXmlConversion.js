@@ -1,9 +1,9 @@
-const omit = require('lodash/omit')
-const WordPackage = require('./wordPackage')
+const moment = require('moment')
+const Package = require('./package')
 
 const FTP_XML_INPUT_PATH = '/convert/xml/book/in/'
 
-class WholeBookXmlPackage extends WordPackage {
+class WholeBookXmlPackage extends Package {
   constructor(options = {}) {
     super(options)
 
@@ -21,10 +21,10 @@ class WholeBookXmlPackage extends WordPackage {
     */
 
     this.data = {
-      ...omit(this.data, ['timeout', 'citation_type', 'target_server']),
+      ...this.data,
       collection_id: options.collection_id,
       collection_title: options.collection_title,
-      source_type: options.source_type,
+      source_type: options.source_type || 'book',
       publisher_name: options.publisher_name,
       publisher_loc: options.publisher_loc,
     }
@@ -33,6 +33,18 @@ class WholeBookXmlPackage extends WordPackage {
   // eslint-disable-next-line class-methods-use-this
   path() {
     return FTP_XML_INPUT_PATH
+  }
+
+  buildPackage() {
+    this.data.main_xml = this.files[0].name
+
+    const name = `${this.data.domain}.${this.data[this.id]}.${moment().format(
+      'YYYY_MM_DD-hh_mm_ss',
+    )}`
+
+    const metadataFile = this.metafileJSON(name)
+    const zippedFile = this.zipFile()
+    return { metadataFile, name, zippedFile }
   }
 }
 

@@ -24,7 +24,7 @@ class Submitted extends ExtractFiles {
       const category = line.split('\t')[0]
       const filename = line.split('\t')[1]
 
-      if (category === 'chapter') {
+      if (category === 'chapter' || category === 'book') {
         const source = files[filename]
         delete files[filename]
 
@@ -55,7 +55,7 @@ class Submitted extends ExtractFiles {
       const category = line.split('\t')[0]
       const filename = line.split('\t')[1]
 
-      if (category === 'chapter_pdf') {
+      if (category === 'chapter_pdf' || category === 'book_pdf') {
         const source = files[filename]
         delete files[filename]
 

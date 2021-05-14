@@ -6,12 +6,14 @@ const {
 const KafkaRest = require('kafka-rest')
 const StreamConsumer = require('./StreamConsumer')
 const BookComponentConversion = require('../handleNcbiMessage/bookComponentConversion')
-const BookComponentXmlConversion = require('../handleNcbiMessage/bookComponentXmlConversion')
+const ChapterXmlConversion = require('../handleNcbiMessage/chapterXmlConversion')
+const BookXmlConversion = require('../handleNcbiMessage/bookXmlConversion')
 const BookComponentPreview = require('../handleNcbiMessage/bookComponentPreview')
 const FtpSubmitPackage = require('../handleNcbiMessage/ftpSubmitPackage')
 
 const entity = {
-  BookComponentXmlConversion,
+  ChapterXmlConversion,
+  BookXmlConversion,
   BookComponentConversion,
   BookComponentPreview,
   FtpSubmitPackage,
@@ -62,12 +64,20 @@ const makeOptions = [
     route: 'BookComponentPreview',
   },
   {
+    topic: 'ingest_book_wholebook_receipt',
+    route: 'BookComponentPreview',
+  },
+  {
     topic: 'submit_package_receipt',
     route: 'FtpSubmitPackage',
   },
   {
     topic: 'convert_xml_book_chapter_receipt',
-    route: 'BookComponentXmlConversion',
+    route: 'ChapterXmlConversion',
+  },
+  {
+    topic: 'convert_xml_book_receipt',
+    route: 'BookXmlConversion',
   },
 ]
 

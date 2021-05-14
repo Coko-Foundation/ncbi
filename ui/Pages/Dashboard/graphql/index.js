@@ -25,6 +25,9 @@ const GET_BOOK = gql`
     getBook(id: $id) {
       id
       title
+      bookComponents {
+        id
+      }
       settings {
         group_chapters_in_parts
         add_body_to_parts
@@ -48,6 +51,10 @@ const GET_DASHBOARD = gql`
           status
           workflow
           updated
+          bookComponents {
+            id
+            bookComponentVersionId
+          }
           settings {
             group_chapters_in_parts
             add_body_to_parts

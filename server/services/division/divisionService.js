@@ -89,7 +89,6 @@ class DivisionService {
         'id',
         bookComponent.map(bcv => bcv.id),
       )
-      .debug()
 
     const orderService = new BookComponentOrder(this)
     await orderService.orderBy()

@@ -21,17 +21,7 @@ const getBooks = async (_, args, ctx) => {
 
 const createBook = async (_, { input }, ctx) => {
   const domain = new Domain({ ...input, user: ctx.user })
-  const book = domain.executeCommand('create')
-
-  if (book) {
-    Notify('bookCreated', {
-      bookTitle: book.title,
-      organisationId: book.organisationId,
-      userId: ctx.user,
-    })
-  }
-
-  return book
+  return domain.executeCommand('create')
 }
 
 const getBook = async (_, args, ctx) => {

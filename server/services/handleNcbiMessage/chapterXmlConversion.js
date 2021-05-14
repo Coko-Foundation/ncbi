@@ -1,7 +1,7 @@
 const BookComponentConversion = require('./bookComponentConversion')
 
-class BookComponentXmlConversion extends BookComponentConversion {
+class ChapterXmlConversion extends BookComponentConversion {
   remoteFolderPath = '/convert/xml/chapter/out'
 }
 
-module.exports = BookComponentXmlConversion
+module.exports = ChapterXmlConversion

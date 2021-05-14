@@ -19,6 +19,7 @@ type Book {
   metadata: MetadataBook
   settings: SettingsBook
   domain: String
+  bookId: String
 }
 
 type BookTeam {
@@ -151,6 +152,7 @@ input UpdateInput {
   metadata: MetadataBookInput
   settings: SettingsBookInput
   domain: String
+  bookId: String
   collections: [ID]
 }
 

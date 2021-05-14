@@ -7,14 +7,14 @@ import styled from 'styled-components'
 import { ErrorText } from '@pubsweet/ui'
 import { th } from '@pubsweet/ui-toolkit'
 
-import query from '../../../graphql'
+import query from '../../graphql'
 import {
   Button,
   TableWithToolbar,
   ActionBar as uiActionBar,
   ButtonGroup,
-} from '../../../../../components'
-import { Table } from '../../../../../components/Datatable'
+} from '../../../../components'
+import { Table } from '../../../../components/Datatable'
 import IssueModal from './IssueModal'
 
 const TopButtons = styled.div`
