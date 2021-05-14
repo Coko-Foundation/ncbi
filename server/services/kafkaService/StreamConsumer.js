@@ -64,8 +64,11 @@ class StreamConsumer {
   }
 
   logShutdown(err) {
-    if (err) throw Error(`Error while shutting down: ${err}`)
-    logger.kafka('Shutdown cleanly.')
+    if (err) {
+      logger.error(`Error while shutting down: ${err}`)
+    } else {
+      logger.kafka('Shutdown cleanly.')
+    }
   }
 
   setupStreamToEntity(Entity, topic) {
