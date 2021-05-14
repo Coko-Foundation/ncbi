@@ -30,7 +30,7 @@ class PackageCollection {
           metadataFile,
           zippedFile,
           name,
-        } = packageInstance.buildPackage()
+        } = await packageInstance.buildPackage()
 
         const jobQueue = new NcbiNotificationMessage({
           jobId: packageInstance.data[packageInstance.id],

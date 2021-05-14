@@ -59,12 +59,13 @@ class PreviewCreate {
 
     logger.kafka(`Build and replace xml file for FileVersion ${fileVersion.id}`)
 
-    const convertedSource = XmlFactory.replaceXmlTags(
-      convertedXml.file.source,
-      {
+    let convertedSource = convertedXml.file.source
+
+    if (book.settings.chapterIndependently) {
+      convertedSource = XmlFactory.replaceXmlTags(convertedXml.file.source, {
         'book-part-wrapper book-meta': bookMetadata,
-      },
-    )
+      })
+    }
 
     const packageFiles = files
       .filter(file => file.category !== 'converted')
@@ -78,14 +79,27 @@ class PreviewCreate {
 
     logger.kafka(`Sent FileVersion ${fileVersion.id} to get the Preview`)
 
-    const iteration = await PackageCollection.sendForConversion(
-      'preview',
-      [packageFiles],
-      {
-        domain: book.domain,
-        versionName: this.bookComponent.versionName,
-      },
-    )
+    let iteration = {}
+
+    if (book.settings.chapterIndependently) {
+      iteration = await PackageCollection.sendForConversion(
+        'preview',
+        [packageFiles],
+        {
+          domain: book.domain,
+          versionName: this.bookComponent.versionName,
+        },
+      )
+    } else {
+      iteration = await PackageCollection.sendForConversion(
+        'wholeBookPreview',
+        [packageFiles],
+        {
+          domain: book.domain,
+          book,
+        },
+      )
+    }
 
     let msg = await iteration.next()
 

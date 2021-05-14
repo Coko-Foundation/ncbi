@@ -1,6 +1,8 @@
-const PreviewPackage = require('./previewPackage')
+const ChapterPreview = require('./chapterPreview')
 const WordPackage = require('./wordPackage')
-const ChapterXmlPackage = require('./ChapterXmlPackage')
+const ChapterXmlConversion = require('./chapterXmlConversion')
+const WholeBookPreview = require('./wholeBookPreview')
+const WholeBookXmlConversion = require('./wholeBookXmlConversion')
 
 class PackageFactory {
   static async create(packageType, fileCollection, options = {}) {
@@ -9,9 +11,13 @@ class PackageFactory {
     if (packageType === 'wordConversion') {
       packageInstance = new WordPackage(options)
     } else if (packageType === 'preview') {
-      packageInstance = new PreviewPackage(options)
+      packageInstance = new ChapterPreview(options)
     } else if (packageType === 'xmlConversion') {
-      packageInstance = new ChapterXmlPackage(options)
+      packageInstance = new ChapterXmlConversion(options)
+    } else if (packageType === 'wholeBookPreview') {
+      packageInstance = new WholeBookPreview(options)
+    } else if (packageType === 'wholeBookXmlConversion') {
+      packageInstance = new WholeBookXmlConversion(options)
     }
 
     packageInstance.addFiles(await fileCollection)

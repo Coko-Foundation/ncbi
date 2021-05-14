@@ -1,8 +1,13 @@
+/* eslint-disable react/prop-types */
 /* eslint-disable no-param-reassign */
 /* eslint-disable no-unused-expressions */
 /* eslint-disable no-plusplus */
+import React from 'react'
 import _, { cloneDeep } from 'lodash'
+import moment from 'moment'
+
 import query from './graphql'
+import { Status } from '../../components'
 
 const PART = 'part'
 
@@ -445,4 +450,118 @@ export const casheUpdate = ({ dataUpdate, divisionId, id, index, partId }) => {
   }
 
   return cloneDeep(dataUpdate)
+}
+
+export const LastPublishedDate = ({ bookComponent }) => {
+  if (!bookComponent.publishedDate) return null
+  return (
+    <>
+      Last Published:
+      {moment
+        .utc(bookComponent.publishedDate)
+        .utcOffset(moment().utcOffset())
+        .format('L LT')}
+    </>
+  )
+}
+
+export const StatusView = ({ bookComponent, book }) => {
+  const multiplePublishedVersions =
+    book?.settings?.multiplePublishedVersions || false
+
+  const nextVersion = bookComponent.publishedVersions.find(
+    bc =>
+      parseInt(bookComponent.versionName, 10) + 1 ===
+      parseInt(bc.versionName, 10),
+  )
+
+  if (
+    nextVersion &&
+    multiplePublishedVersions &&
+    nextVersion.status === 'published'
+  ) {
+    return null
+  }
+
+  if (
+    !multiplePublishedVersions &&
+    nextVersion &&
+    nextVersion.status === 'published'
+  ) {
+    return null
+  }
+
+  const revise = bookComponent.reviewsResponse.filter(
+    item => item.decision === 'requestChanges',
+  ).length
+
+  const approved = bookComponent.reviewsResponse.filter(
+    item => item.decision === 'approve',
+  ).length
+
+  let bcStatus = bookComponent.status
+  if (bookComponent.status === 'error') bcStatus = 'errors'
+  return (
+    <Status
+      approved={approved}
+      hasBackground
+      revise={revise}
+      status={bcStatus}
+    />
+  )
+}
+
+export const getNavigationCompoennts = (bookObject, bookComponentId) => {
+  let [prevComp, nextComp] = [null, null]
+
+  if (bookObject.bookComponents) {
+    const divisionId = bookObject?.bookComponents?.find(
+      x => x.bookComponentVersionId === bookComponentId,
+    )?.divisionId
+
+    const divisionBookComponents =
+      bookObject.divisions.find(x => x.id === divisionId)?.bookComponents || []
+
+    const curBvId = bookObject.bookComponents.find(
+      x => x.bookComponentVersionId === bookComponentId,
+    )?.id
+
+    const currentIndex = divisionBookComponents?.findIndex(x => x === curBvId)
+    const previousIndex = currentIndex - 1
+    const nextIndex = currentIndex + 1
+
+    if (previousIndex >= 0) {
+      const previousId = divisionBookComponents[previousIndex]
+
+      const component = bookObject.bookComponents.find(x => x.id === previousId)
+
+      if (component) {
+        prevComp = component.bookComponentVersionId
+      }
+    }
+
+    if (nextIndex < divisionBookComponents.length) {
+      const nextId = divisionBookComponents[nextIndex]
+      const component = bookObject.bookComponents.find(x => x.id === nextId)
+
+      if (component) {
+        nextComp = component.bookComponentVersionId
+      }
+    }
+  }
+
+  return { prevComp, nextComp }
+}
+
+export const getComponentFileName = bookComponent => {
+  let filename = ''
+
+  if (bookComponent?.getBookComponent.fileVersions?.length > 0) {
+    filename = bookComponent?.getBookComponent?.fileVersions[0].sourceFile?.name
+  } else if (bookComponent?.getBookComponent.publishedVersions.length > 0) {
+    filename =
+      bookComponent?.getBookComponent?.publishedVersions[0].metadata?.filename
+  }
+
+  return filename
 }

@@ -3,7 +3,7 @@ const WordPackage = require('./wordPackage')
 
 const FTP_XML_INPUT_PATH = '/convert/xml/chapter/in/'
 
-class ChapterXmlPackage extends WordPackage {
+class ChapterXmlConversion extends WordPackage {
   constructor(options = {}) {
     super(options)
 
@@ -19,4 +19,4 @@ class ChapterXmlPackage extends WordPackage {
   }
 }
 
-module.exports = ChapterXmlPackage
+module.exports = ChapterXmlConversion

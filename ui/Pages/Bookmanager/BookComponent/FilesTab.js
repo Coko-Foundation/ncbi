@@ -4,11 +4,11 @@ import React, { useState } from 'react'
 import { useMutation } from '@apollo/client'
 import { getOperationName } from '@apollo/client/utilities'
 import { th } from '@pubsweet/ui-toolkit'
-import { ErrorText } from '@pubsweet/ui'
 import 'react-datepicker/dist/react-datepicker.css'
 import styled from 'styled-components'
 import { cloneDeep } from 'lodash'
 import config from 'config'
+import { val } from 'objection'
 import {
   SourceConvertedFiles,
   SupplementaryFiles,
@@ -52,6 +52,7 @@ const Files = ({ values = {} }) => {
     versionName,
     bookComponentVersionId,
     workflow,
+    chapterIndividually,
   } = values
 
   const [
@@ -186,7 +187,12 @@ const Files = ({ values = {} }) => {
       })
   }
 
-  const sectionProps = { workflow, type: 'Book Component' }
+  const sectionProps = {
+    workflow,
+    type:
+      workflow !== 'word' && !chapterIndividually ? 'Book' : 'Book Component',
+  }
+
   //  //#endregion
   return (
     <TableWithToolbar>

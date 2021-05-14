@@ -6,12 +6,8 @@ import React from 'react'
 import styled from 'styled-components'
 import 'react-datepicker/dist/react-datepicker.css'
 import { Tabs } from '../../../components'
-
-import BookComponentMetadata from './Metadata'
-import Files from './FilesTab'
-import Preview from './Preview'
-import ManageTeams from './ManageTeams'
-import Errors from './Errors'
+import { Files, Preview, ManageTeams, Errors, BookComponentMetadata } from '.'
+import IssuesTracker from './IssueTracker/IssueTracker'
 
 const Wrapper = styled.div`
   display: flex;
@@ -40,102 +36,213 @@ const BookComponentTabs = ({
       x => x.bookComponentVersionId === bookComponent.bookComponentVersionId,
     ) > -1
 
-  let sections
-  if (isOldVersion) {
-    sections = [
-      {
-        label: 'Preview',
-        key: '#preview',
-        content: (
-          <TabContainer>
-            <Preview book={book} values={bookComponent} />
-          </TabContainer>
-        ),
-      },
-      {
-        label: 'Files',
-        key: '#files',
-        content: (
-          <TabContainer>
-            <Files values={{ workflow: book.workflow, ...bookComponent }} />
-          </TabContainer>
-        ),
-      },
-      {
-        label: 'Metadata',
-        key: '#metadata',
-        content: (
-          <TabContainer>
-            <BookComponentMetadata
-              dateformat={book?.settings?.formatChapterDate}
-              values={bookComponent}
-            />
-          </TabContainer>
-        ),
-      },
-      {
-        label: 'Errors',
-        key: '#errors',
-        content: (
-          <TabContainer>
-            <Errors book={book} values={bookComponent} />
-          </TabContainer>
-        ),
-      },
-    ]
-  } else
-    sections = [
-      {
-        label: 'Preview',
-        key: '#preview',
-        content: (
-          <TabContainer>
-            <Preview book={book} values={bookComponent} />
-          </TabContainer>
-        ),
-      },
-      {
-        label: 'Manage Team',
-        key: '#teams',
-        content: (
-          <ManageTeams
-            book={book}
-            organizationid={organizationid}
+  const sectionsPdf = [
+    {
+      label: 'Preview',
+      key: '#preview',
+      content: (
+        <TabContainer>
+          <Preview book={book} values={bookComponent} />
+        </TabContainer>
+      ),
+    },
+
+    {
+      label: 'Files',
+      key: '#files',
+      content: (
+        <TabContainer>
+          <Files
+            values={{
+              workflow: 'pdf',
+              chapterIndividually: book.settings.chapterIndividually,
+              ...bookComponent,
+            }}
+          />
+        </TabContainer>
+      ),
+    },
+
+    {
+      label: 'Errors',
+      key: '#errors',
+      content: (
+        <TabContainer>
+          <Errors book={book} values={bookComponent} />
+        </TabContainer>
+      ),
+    },
+    {
+      label: 'Vendor Issues',
+      key: '#vendorissues',
+      content: (
+        <TabContainer>
+          <IssuesTracker book={book} values={book} />
+        </TabContainer>
+      ),
+    },
+  ]
+
+  const sectionsXml = [
+    {
+      label: 'Preview',
+      key: '#preview',
+      content: (
+        <TabContainer>
+          <Preview book={book} values={bookComponent} />
+        </TabContainer>
+      ),
+    },
+
+    {
+      label: 'Files',
+      key: '#files',
+      content: (
+        <TabContainer>
+          <Files
+            values={{
+              workflow: 'xml',
+              chapterIndividually: book.settings.chapterIndividually,
+              ...bookComponent,
+            }}
+          />
+        </TabContainer>
+      ),
+    },
+
+    {
+      label: 'Errors',
+      key: '#errors',
+      content: (
+        <TabContainer>
+          <Errors book={book} values={bookComponent} />
+        </TabContainer>
+      ),
+    },
+  ]
+
+  const sectionsWordOldVersion = [
+    {
+      label: 'Preview',
+      key: '#preview',
+      content: (
+        <TabContainer>
+          <Preview book={book} values={bookComponent} />
+        </TabContainer>
+      ),
+    },
+    {
+      label: 'Files',
+      key: '#files',
+      content: (
+        <TabContainer>
+          <Files
+            values={{
+              workflow: book.workflow,
+              chapterIndividually: book.settings.chapterIndividually,
+              ...bookComponent,
+            }}
+          />
+        </TabContainer>
+      ),
+    },
+    {
+      label: 'Metadata',
+      key: '#metadata',
+      content: (
+        <TabContainer>
+          <BookComponentMetadata
+            dateformat={book?.settings?.formatChapterDate}
             values={bookComponent}
           />
-        ),
-      },
-      {
-        label: 'Files',
-        key: '#files',
-        content: (
-          <TabContainer>
-            <Files values={{ workflow: book.workflow, ...bookComponent }} />
-          </TabContainer>
-        ),
-      },
-      {
-        label: 'Metadata',
-        key: '#metadata',
-        content: (
-          <TabContainer>
-            <BookComponentMetadata
-              dateformat={book?.settings?.formatChapterDate}
-              values={bookComponent}
-            />
-          </TabContainer>
-        ),
-      },
-      {
-        label: 'Errors',
-        key: '#errors',
-        content: (
-          <TabContainer>
-            <Errors book={book} values={bookComponent} />
-          </TabContainer>
-        ),
-      },
-    ]
+        </TabContainer>
+      ),
+    },
+    {
+      label: 'Errors',
+      key: '#errors',
+      content: (
+        <TabContainer>
+          <Errors book={book} values={bookComponent} />
+        </TabContainer>
+      ),
+    },
+  ]
+
+  const sectionsWord = [
+    {
+      label: 'Preview',
+      key: '#preview',
+      content: (
+        <TabContainer>
+          <Preview book={book} values={bookComponent} />
+        </TabContainer>
+      ),
+    },
+    {
+      label: 'Manage Team',
+      key: '#teams',
+      content: (
+        <ManageTeams
+          book={book}
+          organizationid={organizationid}
+          values={bookComponent}
+        />
+      ),
+    },
+    {
+      label: 'Files',
+      key: '#files',
+      content: (
+        <TabContainer>
+          <Files
+            values={{
+              workflow: book.workflow,
+              chapterIndividually: book.settings.chapterIndividually,
+              ...bookComponent,
+            }}
+          />
+        </TabContainer>
+      ),
+    },
+    {
+      label: 'Metadata',
+      key: '#metadata',
+      content: (
+        <TabContainer>
+          <BookComponentMetadata
+            dateformat={book?.settings?.formatChapterDate}
+            values={bookComponent}
+          />
+        </TabContainer>
+      ),
+    },
+    {
+      label: 'Errors',
+      key: '#errors',
+      content: (
+        <TabContainer>
+          <Errors book={book} values={bookComponent} />
+        </TabContainer>
+      ),
+    },
+  ]
+
+  let sections = null
+
+  switch (book.workflow) {
+    case 'word':
+      sections = isOldVersion ? sectionsWordOldVersion : sectionsWord
+      break
+    case 'xml':
+      sections = sectionsXml
+      break
+    case 'pdf':
+      sections = sectionsPdf
+      break
+    default:
+      sections = sectionsXml
+  }
 
   const locationHash =
     isOldVersion && location.hash === '#teams' ? '#preview' : location.hash

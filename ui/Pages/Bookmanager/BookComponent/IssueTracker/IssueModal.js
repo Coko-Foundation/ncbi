@@ -12,7 +12,7 @@ import {
   ModalHeader,
   Comment,
   Editor,
-} from '../../../../../components'
+} from '../../../../components'
 import { FormIssue } from './Form'
 
 const IssueTitle = styled.span`

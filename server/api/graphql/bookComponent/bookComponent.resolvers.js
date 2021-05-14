@@ -258,15 +258,27 @@ const uploadConvertFiles = async (
   let book = await await Book.query().findOne({ id: bookId })
 
   const bookComponents = []
+  let iteration = {}
 
-  const iteration = await PackageCollection.sendForConversion(
-    'wordConversion',
-    dbFileModels,
-    {
-      domain: book.domain,
-      citation_type: book.settings.citationType,
-    },
-  )
+  if (!book.settings.chapterIndependently) {
+    iteration = await PackageCollection.sendForConversion(
+      'wholeBookXmlConversion',
+      dbFileModels,
+      {
+        domain: book.domain,
+        citation_type: book.settings.citationType,
+      },
+    )
+  } else {
+    iteration = await PackageCollection.sendForConversion(
+      'wordConversion',
+      dbFileModels,
+      {
+        domain: book.domain,
+        citation_type: book.settings.citationType,
+      },
+    )
+  }
 
   let msg = await iteration.next()
 

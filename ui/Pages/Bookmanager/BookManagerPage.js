@@ -4,7 +4,7 @@ import React from 'react'
 import { useQuery } from '@apollo/client'
 import query from './graphql'
 import BookChapterProccessed from './Book/BookChapterProccessed'
-import BookProccessed from './BookLevel/BookProccessed'
+import BookComponentPage from './BookComponentPage'
 
 const [WORD, PDF, XML] = ['word', 'pdf', 'xml']
 
@@ -41,7 +41,7 @@ const BookManagerPage = ({
   // 4. pdf(book procesed),  5.xml (book procesed)
   if ((!chapterIndependently && workflow === PDF) || workflow === XML)
     return (
-      <BookProccessed
+      <BookComponentPage
         history={history}
         match={{ params: { bookId, organizationid } }}
       />

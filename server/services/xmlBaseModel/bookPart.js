@@ -6,6 +6,11 @@ const Body = require('./body')
 class BookPart extends XmlBase {
   schema() {
     return {
+      bookTitle: {
+        path: {
+          location: [`book-title-group book-title`],
+        },
+      },
       body: {
         path: {
           location: `body`,

@@ -6,7 +6,7 @@ const Package = require('./package')
 
 const FTP_WORD_INPUT_PATH = '/ingest/chapter/'
 
-class PreviewPackage extends Package {
+class ChapterPreview extends Package {
   constructor(options = {}) {
     super(options)
 
@@ -46,4 +46,4 @@ class PreviewPackage extends Package {
   }
 }
 
-module.exports = PreviewPackage
+module.exports = ChapterPreview
