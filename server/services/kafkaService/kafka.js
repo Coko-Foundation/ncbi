@@ -26,6 +26,8 @@ const logger = getRawLogger()
 const make = async args => {
   let restarting = false
 
+  logger.kafka(`start make with args ${JSON.stringify(args)}`)
+
   const kafka = new KafkaRest({ url: REST_PROXY_KAFKA_URL, version: 2 })
 
   const streamConsumerWord = new StreamConsumer(kafka, { topics: args })
@@ -43,13 +45,17 @@ const make = async args => {
 
   try {
     args.forEach(async ({ route, topic }) => {
+      logger.kafka(`Subscribe topic ${topic}`)
       await streamConsumerWord.subscribeConsumer(topic)
+
+      logger.kafka(`setup entity to topic ${topic}`)
 
       streamConsumerWord
         .setupStreamToEntity(entity[route], topic)
         .catch(restart)
     })
   } catch (error) {
+    logger.error(`Error: ${error} during try catch`)
     await restart()
   }
 }
