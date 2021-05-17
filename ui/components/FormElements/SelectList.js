@@ -1,5 +1,5 @@
 /* eslint-disable react/prop-types */
-import React, { useState } from 'react'
+import React, { useEffect, useState } from 'react'
 import Select from 'react-select'
 import { Icon } from '@pubsweet/ui'
 import { th } from '@pubsweet/ui-toolkit'
@@ -55,6 +55,11 @@ const SelectList = ({
   ...props
 }) => {
   const [selectedOpt, setSelectedOpt] = useState(defaultSelection || [])
+
+  useEffect(() => {
+    setSelectedOpt(defaultSelection || [])
+  }, [defaultSelection])
+
   return (
     <>
       <Label>{label}</Label>
