@@ -1,3 +1,4 @@
+/* eslint-disable array-callback-return */
 /* eslint-disable no-console */
 /* eslint-disable react/prop-types */
 /* eslint-disable react/jsx-sort-props */
@@ -37,6 +38,8 @@ const Basic = ({
   formikFormRef,
   setFieldValue,
 }) => {
+  const options = []
+
   useImperativeHandle(formikFormRef, () => ({
     triggerSave: async () => {
       submitForm()
@@ -72,6 +75,18 @@ const Basic = ({
   )
 
   const { data, loading } = useQuery(query.GET_SYSADMIN_USERS)
+
+  data?.sysAdmins &&
+    data?.sysAdmins.map(item =>
+      // eslint-disable-next-line consistent-return
+      item.members.map(member => {
+        if (options.findIndex(x => x.value === member.user.id) === -1)
+          return options.push({
+            value: member.user.id,
+            label: member.user.username,
+          })
+      }),
+    )
 
   useEffect(() => {
     if (checkedOption) {
@@ -176,10 +191,7 @@ const Basic = ({
             <SelectList
               description={s('form.NCBISystemAdminsDescription')}
               label={s('form.NCBISystemAdmins')}
-              options={data.sysAdmins[0]?.members.map(member => ({
-                value: member.user.id,
-                label: member.user.username,
-              }))}
+              options={options}
               placeholder={s('form.selectUsers')}
               secondaryLabel={s('form.username')}
               defaultSelection={values.teams[0]?.members?.map(member => ({
