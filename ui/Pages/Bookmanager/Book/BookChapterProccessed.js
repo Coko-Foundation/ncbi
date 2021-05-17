@@ -202,14 +202,29 @@ const BookManagerPage = ({
       user => user.status === 'enabled',
     )
 
-    const previewers = users?.map(function getUser(item) {
+    const bookPreviewers = users?.map(function getUser(item) {
       return {
         id: item.user.id,
         name: `${item.user.givenName} ${item.user.surname}`,
       }
     })
 
-    const reviewData = selectedRows.map((component, index) => {
+    const reviewData = selectedRows.map(component => {
+      const userRolesComp = component.teams.filter(
+        item => item.role === 'previewer',
+      )
+
+      const usersComp = userRolesComp[0]?.members.filter(
+        user => user.status === 'enabled',
+      )
+
+      const bookCompPreviewers = usersComp?.map(function getUser(item) {
+        return {
+          id: item.user.id,
+          name: `${item.user.givenName} ${item.user.surname}`,
+        }
+      })
+
       if (component.status === 'preview') {
         return {
           title: component.title,
@@ -231,9 +246,14 @@ const BookManagerPage = ({
         item => item.decision === null,
       )
 
-      const approvedUsers = getUserList(approved, previewers)
-      const pendingUsers = getUserList(pending, previewers)
-      const revisedUsers = getUserList(revised, previewers)
+      const allPreviewers = [
+        ...(bookCompPreviewers || []),
+        ...(bookPreviewers || []),
+      ]
+
+      const approvedUsers = getUserList(approved, allPreviewers)
+      const pendingUsers = getUserList(pending, allPreviewers)
+      const revisedUsers = getUserList(revised, allPreviewers)
 
       return {
         title: component.title,
