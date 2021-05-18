@@ -71,79 +71,75 @@ class StreamConsumer {
     }
   }
 
-  setupStreamToEntity(Entity, topic) {
-    const promise = new Promise((resolve, reject) => {
-      this.stream[topic].on('data', async msgs => {
-        const entity = new Entity()
+  setupStreamToEntity(Entity, topic, restart) {
+    this.stream[topic].on('data', async msgs => {
+      const entity = new Entity()
 
-        for (let i = 0; i < msgs.length; i++) {
-          const data = msgs[i].value.toString('utf8')
+      for (let i = 0; i < msgs.length; i++) {
+        const data = msgs[i].value.toString('utf8')
 
-          const activitylog = new ActivityLog({
-            data,
-            action: `incoming_${topic}`,
-            tableName: 'ncbi_notification_messages',
-          })
-
-          const savedActivity = await activitylog.save()
-
-          logger.kafka(
-            `Got Message from ncbi server topic: ${topic} data: ${data}`,
-          )
-
-          // Parse Message
-          const ncbiParse = new NcbiParse(topic)
-
-          const notification = await ncbiParse.parseMessage(data)
-
-          if (await entity.validateMessage(notification)) {
-            if (notification) {
-              await ActivityLog.query()
-                .patch({
-                  objectId: notification.id,
-                })
-                .findOne({
-                  id: savedActivity.id,
-                })
-            }
-
-            entity.setNotifications(ncbiParse)
-          }
-        }
-
-        logger.kafka(`Start extract files of notification`)
-
-        const extractFiles = ExtractFactory.create(entity)
-
-        if (extractFiles) {
-          await extractFiles.start()
-          entity.setExtract(extractFiles)
-        }
-
-        await entity.handleMessage()
-
-        await entity.messageProcessed()
-      })
-
-      this.stream[topic].on('error', error => {
-        logger.kafka(`Consumer instance reported an error ${topic}: ${error}`)
-
-        logger.kafka(`Attempting to shut down consumer instance...`)
-
-        const consumerInstance = Object.keys(this.consumerInstance)
-
-        consumerInstance.forEach(instance => {
-          this.consumerInstance[instance].shutdown(this.logShutdown)
+        const activitylog = new ActivityLog({
+          data,
+          action: `incoming_${topic}`,
+          tableName: 'ncbi_notification_messages',
         })
 
-        reject(error)
+        const savedActivity = await activitylog.save()
+
+        logger.kafka(
+          `Got Message from ncbi server topic: ${topic} data: ${data}`,
+        )
+
+        // Parse Message
+        const ncbiParse = new NcbiParse(topic)
+
+        const notification = await ncbiParse.parseMessage(data)
+
+        if (await entity.validateMessage(notification)) {
+          if (notification) {
+            await ActivityLog.query()
+              .patch({
+                objectId: notification.id,
+              })
+              .findOne({
+                id: savedActivity.id,
+              })
+          }
+
+          entity.setNotifications(ncbiParse)
+        }
+      }
+
+      logger.kafka(`Start extract files of notification`)
+
+      const extractFiles = ExtractFactory.create(entity)
+
+      if (extractFiles) {
+        await extractFiles.start()
+        entity.setExtract(extractFiles)
+      }
+
+      await entity.handleMessage()
+
+      await entity.messageProcessed()
+    })
+
+    this.stream[topic].on('error', async error => {
+      logger.kafka(`Consumer instance reported an error ${topic}: ${error}`)
+
+      logger.kafka(`Attempting to shut down consumer instance...`)
+
+      const consumerInstance = Object.keys(this.consumerInstance)
+
+      consumerInstance.forEach(instance => {
+        this.consumerInstance[instance].shutdown(this.logShutdown)
       })
+
+      await restart()
     })
 
     // eslint-disable-next-line no-console
     // console.log(this.stream)
-
-    return promise
   }
 }
 

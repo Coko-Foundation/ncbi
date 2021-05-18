@@ -44,16 +44,20 @@ const make = async args => {
   }
 
   try {
-    args.forEach(async ({ route, topic }) => {
-      logger.kafka(`Subscribe topic ${topic}`)
-      await streamConsumerWord.subscribeConsumer(topic)
+    // eslint-disable-next-line no-plusplus
+    for (let i = 0; i < args.length; i++) {
+      logger.kafka(`Subscribe topic ${args[i].topic}`)
+      // eslint-disable-next-line no-await-in-loop
+      await streamConsumerWord.subscribeConsumer(args[i].topic)
 
-      logger.kafka(`setup entity to topic ${topic}`)
+      logger.kafka(`setup entity to topic ${args[i].topic}`)
 
-      streamConsumerWord
-        .setupStreamToEntity(entity[route], topic)
-        .catch(restart)
-    })
+      streamConsumerWord.setupStreamToEntity(
+        entity[args[i].route],
+        args[i].topic,
+        restart,
+      )
+    }
   } catch (error) {
     logger.error(`Error: ${error} during try catch`)
     await restart()
