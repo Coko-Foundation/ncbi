@@ -77,7 +77,7 @@ const BookComponentTabs = ({
       key: '#vendorissues',
       content: (
         <TabContainer>
-          <IssuesTracker book={book} values={book} />
+          <IssuesTracker book={book} bookComponentId={bookComponent?.id} />
         </TabContainer>
       ),
     },

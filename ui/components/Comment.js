@@ -1,7 +1,11 @@
+/* eslint-disable react/prop-types */
 import React from 'react'
 import PropTypes from 'prop-types'
 import styled from 'styled-components'
 import { th } from '@pubsweet/ui-toolkit'
+import moment from 'moment'
+import { Link } from '.'
+import { getDownloadLink } from '../common/utils'
 
 const Wrapper = styled.div`
   background: ${th('colorWhite')};
@@ -13,22 +17,27 @@ const Wrapper = styled.div`
   margin-bottom: ${th('gridUnit')};
   padding: calc(${th('gridUnit')} * 2);
 `
+
 const Header = styled.div`
   display: flex;
   flex-direction: column;
 `
+
 const Title = styled.div`
   display: flex;
   margin-bottom: ${th('gridUnit')};
 `
+
 const Name = styled.span`
   font-size: 11pt;
   font-weight: 600;
 `
+
 const Default = styled.span`
   font-size: 11pt;
   margin-left: ${th('gridUnit')};
 `
+
 const Username = styled.span`
   color: ${th('colorText')};
   cursor: pointer;
@@ -40,7 +49,31 @@ const Body = styled.div`
   display: flex;
 `
 
-const Comment = ({ name, role, username, date, children }) => {
+const Files = styled.div`
+  display: flex;
+`
+
+const File = styled.div`
+  padding-left: 8px;
+  padding-right: 8px;
+`
+
+const Comment = ({
+  name,
+  role,
+  username,
+  date,
+  files,
+  type,
+  content,
+  children,
+}) => {
+  if (type === 'bot') {
+    return (
+      <Wrapper>{`${content} by ${name} ${moment(date).fromNow()}`}</Wrapper>
+    )
+  }
+
   return (
     <Wrapper>
       <Header>
@@ -48,10 +81,17 @@ const Comment = ({ name, role, username, date, children }) => {
           <Name>{name}</Name>
           {role && <Default>({role})</Default>}
           {username && <Username>@{username}</Username>}
-          {date && <Default> ∙ {date}</Default>}
+          {date && <Default> ∙ {moment(date).fromNow()}</Default>}
         </Title>
       </Header>
       <Body>{children}</Body>
+      <Files>
+        {files.map(fileVersion => (
+          <File key={fileVersion.name}>
+            <Link to={getDownloadLink(fileVersion.id)}>{fileVersion.name}</Link>
+          </File>
+        ))}
+      </Files>
     </Wrapper>
   )
 }
@@ -63,6 +103,7 @@ Comment.propTypes = {
   date: PropTypes.string,
   children: PropTypes.node,
 }
+
 Comment.defaultProps = {
   name: '',
   role: '',
@@ -70,4 +111,5 @@ Comment.defaultProps = {
   date: '',
   children: '',
 }
+
 export default Comment

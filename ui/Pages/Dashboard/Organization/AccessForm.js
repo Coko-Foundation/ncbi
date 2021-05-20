@@ -293,6 +293,7 @@ const Basic = ({
                               setFieldValue("['awardee.number']", null)
                             }
                           }}
+                          value={null}
                         />
                         {award.number} {award.title}
                       </LiStyled>

@@ -1,12 +1,19 @@
+/* eslint-disable react/prop-types */
 /* eslint-disable jsx-a11y/label-has-associated-control */
 import React, { useImperativeHandle, useMemo } from 'react'
-import PropTypes from 'prop-types'
-import { ErrorText } from '@pubsweet/ui'
+import { ErrorText, Icon } from '@pubsweet/ui'
 import { th } from '@pubsweet/ui-toolkit'
 import { withFormik, Form, Field, ErrorMessage } from 'formik'
 import { isEmpty } from 'lodash'
 import styled from 'styled-components'
-import { TextFieldComponent, Editor, Button } from '../../../../../components'
+import {
+  TextFieldComponent,
+  Editor,
+  Button,
+  Link,
+} from '../../../../../components'
+import useUploadFile from '../../../../../common/useUploadFile'
+import { getDownloadLink } from '../../../../../common/utils'
 
 const Block = styled.div`
   display: block;
@@ -18,13 +25,22 @@ const AlignStart = styled.div`
 `
 
 const AlignEnd = styled.div`
-  align-self: flex-end;
+  align-self: flex-start;
   padding: calc(${th('gridUnit')} / 2) 0;
 `
 
 const Inline = styled.div`
   display: flex;
   flex-direction: row;
+`
+
+const FileWrapper = styled.div`
+  display: flex;
+`
+
+const File = styled.span`
+  padding-left: 8px;
+  padding-right: 8px;
 `
 
 const Basic = ({
@@ -35,14 +51,39 @@ const Basic = ({
   validateForm,
   formikFormRef,
   setFieldValue,
+  readOnly,
 }) => {
+  const { dispatch, getInputProps, getRootProps, fileList } = useUploadFile({
+    validationFn: files => {
+      return files
+    },
+  })
+
   useImperativeHandle(formikFormRef, () => ({
     triggerSave: async () => {
       submitForm()
       const isValid = await validateForm()
 
       if (isEmpty(isValid)) {
-        return values
+        const val = {
+          ...values,
+          files: fileList.map(fileVersion => ({
+            data: fileVersion,
+            fileSize: fileVersion.size,
+          })),
+        }
+
+        fileList &&
+          fileList.map(fileVersion =>
+            dispatch({
+              payload: {
+                name: fileVersion.name,
+              },
+              type: 'remove',
+            }),
+          )
+
+        return val
       }
 
       return false
@@ -52,10 +93,12 @@ const Basic = ({
   const MemorizedWaxDescription = useMemo(
     () => (
       <Editor
+        // contentEditable={!readOnly}
         onChange={data => {
-          setFieldValue('description', data)
+          setFieldValue('content', data)
         }}
-        value={values.description}
+        readonly={readOnly}
+        value={values.content}
       />
     ),
     [],
@@ -63,22 +106,64 @@ const Basic = ({
 
   return (
     <Form onSubmit={handleSubmit}>
-      <Field component={TextFieldComponent} label="Title" name="title" />
+      <Field
+        component={TextFieldComponent}
+        label="Title"
+        name="title"
+        readOnly={readOnly}
+      />
       <Block>
-        <label htmlFor="description">Description</label>
+        <label htmlFor="content">Description</label>
         {MemorizedWaxDescription}
+        <div>
+          {values.files.map(fileVersion => (
+            <File key={fileVersion.id}>
+              <Link to={getDownloadLink(fileVersion.id)}>
+                {fileVersion.name}
+              </Link>
+            </File>
+          ))}
+        </div>
         <Inline>
           <AlignStart>
-            <ErrorMessage component={ErrorText} name="description" />
+            <ErrorMessage component={ErrorText} name="content" />
+            <div>
+              {fileList?.length > 0 &&
+                fileList.map(fileVersion => (
+                  <FileWrapper key={fileVersion.name}>
+                    {fileVersion.name}
+                    <Icon
+                      color="red"
+                      onClick={() => {
+                        dispatch({
+                          payload: {
+                            name: fileVersion.name,
+                          },
+                          type: 'remove',
+                        })
+                      }}
+                      style={{ cursor: 'pointer' }}
+                    >
+                      x
+                    </Icon>
+                  </FileWrapper>
+                ))}
+            </div>
           </AlignStart>
           <AlignEnd>
-            <Button
-              icon="paperclip"
-              onClick={() => {
-                // TODO: attach file here
-              }}
-              outline
-            />
+            {!values.id && (
+              <span
+                {...getRootProps({
+                  className: 'dropzone',
+                  accept:
+                    '.doc,.docx,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+                  multiple: true,
+                })}
+              >
+                <input {...getInputProps({ multiple: true })} type="file" />
+                <Button icon="paperclip" outline />
+              </span>
+            )}
           </AlignEnd>
         </Inline>
       </Block>
@@ -91,8 +176,10 @@ const FormIssue = withFormik({
     setSubmitting(false)
   },
   mapPropsToValues: values => ({
-    title: values.title || '',
-    description: values.description || '',
+    id: values.values.id || null,
+    title: values.values.title || '',
+    content: values.values.content || '',
+    files: values.values.files || [],
   }),
 
   validate: values => {
@@ -102,29 +189,12 @@ const FormIssue = withFormik({
       errors.title = 'Title is required'
     }
 
-    if (!values.description) {
-      errors.description = 'Description is required'
+    if (!values.content) {
+      errors.content = 'Description is required'
     }
 
     return errors
   },
 })(Basic)
-
-Basic.propTypes = {
-  submitForm: PropTypes.func.isRequired,
-  handleSubmit: PropTypes.func.isRequired,
-  values: PropTypes.arrayOf(PropTypes.object),
-  errors: PropTypes.arrayOf(PropTypes.object),
-  validateForm: PropTypes.func,
-  formikFormRef: PropTypes.element.isRequired,
-  setFieldValue: PropTypes.func,
-}
-
-Basic.defaultProps = {
-  values: [],
-  errors: [],
-  validateForm: null,
-  setFieldValue: null,
-}
 
 export default FormIssue

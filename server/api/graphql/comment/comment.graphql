@@ -1,0 +1,30 @@
+type Comment {
+  id: ID!
+  issueId: ID
+  content: String
+  user: User
+  created: DateTime
+  updated: DateTime
+  files: [File]
+  type: String
+}
+
+extend type Query {
+  getComment(issueId: ID): Comment
+  getComments(issueId: ID): [Comment]
+}
+
+extend type Mutation {
+  createComment(
+    title: String
+    content: String
+    status: String
+    type: String
+    issueId: String
+    files: [FileUploadInput]
+  ): Comment
+}
+
+extend type Subscription {
+  commentCreated(issueId: ID): Comment
+}
