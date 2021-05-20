@@ -1,3 +1,4 @@
+CREATE SEQUENCE IF NOT EXISTS universal_bcms_id;
 
 create table books (
   -- base
@@ -26,5 +27,6 @@ create table books (
   sub_title text,
   alt_title text,
   settings jsonb,
-  metadata jsonb
+  metadata jsonb,
+  alias integer NOT NULL DEFAULT nextval('universal_bcms_id')
 );
