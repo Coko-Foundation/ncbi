@@ -207,6 +207,7 @@ const getUserRoles = (userId, teams) => {
 
   //  check if user is rejected from this organizations
   if (
+    userRole.members?.findIndex(x => x.user.id === userId) === -1 ||
     userRole.members?.find(x => x.user.id === userId)?.status === 'rejected'
   ) {
     return null

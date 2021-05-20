@@ -1,3 +1,4 @@
+/* eslint-disable array-callback-return */
 /* eslint-disable no-console */
 /* eslint-disable react/prop-types */
 /* eslint-disable react/jsx-sort-props */
@@ -71,7 +72,7 @@ const Basic = ({
     values.settings.type || 'publisher',
   )
 
-  const { data, loading } = useQuery(query.GET_SYSADMIN_USERS)
+  const { data, loading } = useQuery(query.GET_ALL_USERS)
 
   useEffect(() => {
     if (checkedOption) {
@@ -176,10 +177,12 @@ const Basic = ({
             <SelectList
               description={s('form.NCBISystemAdminsDescription')}
               label={s('form.NCBISystemAdmins')}
-              options={data.sysAdmins[0]?.members.map(member => ({
-                value: member.user.id,
-                label: member.user.username,
-              }))}
+              options={data?.users
+                .filter(user => user.admin)
+                .map(item => ({
+                  value: item.id,
+                  label: item.username,
+                }))}
               placeholder={s('form.selectUsers')}
               secondaryLabel={s('form.username')}
               defaultSelection={values.teams[0]?.members?.map(member => ({

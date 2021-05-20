@@ -288,6 +288,21 @@ const GET_SYSADMIN_USERS = gql`
   }
 `
 
+// const GET_ALL_USERS = gql`
+//   query users() {
+//     users() {
+//       id
+//       givenName
+//       surname
+//       status
+//       auth
+//       awardeeAffiliation
+//       awardNumber
+//       pdf2xmlVendor
+//     }
+//   }
+// `
+
 const GET_ORGANISATION_USERS = gql`
   query getOrganisation($input: SearchModelInput, $id: ID!) {
     getOrganisation(input: $input, id: $id) {
