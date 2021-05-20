@@ -224,6 +224,9 @@ class BookComponent extends BaseModel {
           default: '1',
           type: ['string', 'null'],
         },
+        alias: {
+          type: ['string', 'null'],
+        },
       },
       required: ['bookId'],
       type: 'object',

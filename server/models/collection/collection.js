@@ -216,6 +216,9 @@ class Collection extends BaseModel {
         abstractTitle: {
           type: ['string', 'null'],
         },
+        alias: {
+          type: ['string', 'null'],
+        },
       },
       required: ['title'],
       type: 'object',

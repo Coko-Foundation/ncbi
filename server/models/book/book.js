@@ -337,6 +337,9 @@ class Book extends BaseModel {
         workflow: {
           type: ['string', 'word'],
         },
+        alias: {
+          type: ['string', 'null'],
+        },
       },
       required: ['organisationId', 'title'],
       type: 'object',

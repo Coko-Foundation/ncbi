@@ -1,3 +1,5 @@
+CREATE SEQUENCE IF NOT EXISTS universal_bcms_id;
+
 create table book_component (
   -- base
   id uuid primary key,
@@ -21,5 +23,6 @@ create table book_component (
   published_date timestamp with time zone default current_timestamp,
   title text,
   metadata jsonb,
-  unique(book_component_version_id)
+  unique(book_component_version_id),
+  alias integer NOT NULL DEFAULT nextval('universal_bcms_id')
 );

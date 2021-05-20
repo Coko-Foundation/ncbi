@@ -1,3 +1,5 @@
+CREATE SEQUENCE IF NOT EXISTS universal_bcms_id;
+
 create table collections (
   -- base
   id uuid primary key,
@@ -19,5 +21,6 @@ create table collections (
   parent_id uuid,
   books jsonb not null,
   metadata jsonb,
-  settings jsonb
+  settings jsonb,
+  alias integer NOT NULL DEFAULT nextval('universal_bcms_id')
 );
