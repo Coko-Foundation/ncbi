@@ -447,6 +447,7 @@ const BookManagerPage = ({
                   label="Select all"
                   name="selectAll"
                   onChange={ischecked => setSelectAll(ischecked)}
+                  value={selectAll}
                 />
               </SelectAll>
             )}

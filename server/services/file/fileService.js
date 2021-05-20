@@ -56,6 +56,20 @@ class FileService {
 
     return await fileServiceSource.save()
   }
+
+  static async saveIsssueFile(data) {
+    const fileServiceSource = new FileService({
+      category: 'issue',
+      fileSize: data.fileSize,
+      mimeType: (
+        (await FileType.fromBuffer(data.source)) || { mime: 'text/plain' }
+      ).mime,
+      name: data.filename,
+      source: data.source,
+    })
+
+    return await fileServiceSource.save()
+  }
 }
 
 module.exports = FileService

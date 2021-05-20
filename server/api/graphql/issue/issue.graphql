@@ -1,0 +1,32 @@
+type Issue {
+  id: ID!
+  title: String
+  content: String
+  bookComponentId: ID
+  user: User
+  created: DateTime
+  updated: DateTime
+  files: [File]
+  comments: [Comment]
+  status: String
+}
+type IssuesOutput {
+  metadata: MetadataOutput!
+  results: [Issue]
+}
+
+extend type Query {
+  getIssuesDatatable(input: SearchModelInput): IssuesOutput
+}
+
+extend type Mutation {
+  createIssue(
+    title: String
+    content: String
+    status: String
+    type: String
+    bookComponentId: String
+    files: [FileUploadInput]
+  ): Issue
+  updateIssue(id: [ID], status: String): [Issue]
+}

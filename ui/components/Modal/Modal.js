@@ -29,7 +29,7 @@ const ModalStyled = styled.div`
 `
 
 const ModalComponent = ({ children, width, isOpen, fullSize, style }) => (
-  <StyledModal isOpen={isOpen} style={style}>
+  <StyledModal isOpen={isOpen} style={style || {}}>
     <ModalStyled fullSize={fullSize} width={width}>
       {children}
     </ModalStyled>

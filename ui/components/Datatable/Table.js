@@ -52,7 +52,8 @@ const NoData = styled.div`
 `
 
 const TableWrapper = styled.div`
-  min-height: 74vh;
+  min-height: 70vh;
+  overflow-y: hidden;
 
   .ReactVirtualized__Table {
     background-color: ${th('colorBackground')};

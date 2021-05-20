@@ -61,7 +61,7 @@ const Checkbox = ({
     disabled={disabled}
     onClick={disabled ? null : onClick}
   >
-    <CheckBox checked={checked} disabled={disabled}>
+    <CheckBox checked={checked} disabled={disabled} value={checked}>
       {checked && (
         <StyledIcon
           color={disabled ? th('colorDisabled') : th('colorText')}
@@ -90,8 +90,6 @@ Checkbox.propTypes = {
   label: PropTypes.string,
   /** Input name */
   name: PropTypes.string.isRequired,
-  /** Input value */
-  value: PropTypes.string.isRequired,
 }
 
 Checkbox.defaultProps = {

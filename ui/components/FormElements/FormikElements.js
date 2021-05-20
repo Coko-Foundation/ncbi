@@ -248,6 +248,7 @@ export const CheckBoxComponent = ({
       label={label}
       name={field.name}
       onClick={onClick}
+      value={checked}
     />
   )
 }

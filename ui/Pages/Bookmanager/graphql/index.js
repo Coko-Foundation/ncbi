@@ -1016,6 +1016,160 @@ const GET_ORGANISATION_USERS = gql`
   }
 `
 
+const GET_VENDOR_ISSUESDT = gql`
+  query getIssuesDatatable($input: SearchModelInput) {
+    getIssuesDatatable(input: $input) {
+      metadata {
+        total
+        skip
+        take
+      }
+      results {
+        id
+        title
+        content
+        bookComponentId
+        user {
+          username
+          givenName
+          surname
+          id
+          status
+        }
+        status
+        created
+        updated
+        files {
+          id
+          name
+        }
+      }
+    }
+  }
+`
+
+const NEW_ISSUE = gql`
+  mutation createIssue(
+    $title: String
+    $content: String
+    $bookComponentId: String
+    $files: [FileUploadInput]
+  ) {
+    createIssue(
+      content: $content
+      title: $title
+      bookComponentId: $bookComponentId
+      files: $files
+    ) {
+      id
+      title
+      content
+      user {
+        username
+        givenName
+        surname
+        id
+        status
+      }
+      created
+      updated
+      files {
+        id
+        name
+      }
+    }
+  }
+`
+
+const NEW_COMMENT = gql`
+  mutation(
+    $type: String
+    $content: String
+    $issueId: String
+    $files: [FileUploadInput]
+  ) {
+    createComment(
+      content: $content
+      type: $type
+      issueId: $issueId
+      files: $files
+    ) {
+      id
+      content
+      user {
+        username
+        givenName
+        surname
+        id
+        status
+      }
+      type
+      created
+      updated
+      files {
+        id
+        name
+      }
+    }
+  }
+`
+
+const GET_COMMENTS = gql`
+  query getComments($issueId: ID!) {
+    getComments(issueId: $issueId) {
+      id
+      content
+      issueId
+      user {
+        username
+        givenName
+        surname
+        id
+        status
+      }
+      created
+      updated
+      files {
+        id
+        name
+      }
+      type
+    }
+  }
+`
+
+const UPDATE_ISSUE = gql`
+  mutation updateIssue($id: [ID], $status: String) {
+    updateIssue(id: $id, status: $status) {
+      id
+      status
+    }
+  }
+`
+
+const COMMENTS_SUBSCRIPTION = gql`
+  subscription commentCreated($issueId: ID) {
+    commentCreated(issueId: $issueId) {
+      id
+      created
+      updated
+      content
+      type
+      files {
+        id
+        name
+      }
+      user {
+        username
+        givenName
+        surname
+        id
+        status
+      }
+    }
+  }
+`
+
 export default {
   UPDATE_BOOK,
   UPDATE_BOOK_COMPONENT,
@@ -1047,4 +1201,10 @@ export default {
   MESSAGES_SUBSCRIPTION,
   CONVERT_SUBSCRIPTION,
   NEW_PART,
+  NEW_ISSUE,
+  NEW_COMMENT,
+  GET_VENDOR_ISSUESDT,
+  GET_COMMENTS,
+  UPDATE_ISSUE,
+  COMMENTS_SUBSCRIPTION,
 }

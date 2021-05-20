@@ -1,19 +1,23 @@
-import React, { useRef, useMemo } from 'react'
+import React, { useRef, useMemo, useState } from 'react'
 import styled from 'styled-components'
 import PropTypes from 'prop-types'
-import { ErrorText } from '@pubsweet/ui'
 import { th, darken } from '@pubsweet/ui-toolkit'
-
+import { Icon } from '@pubsweet/ui'
+import { useMutation } from '@apollo/client'
+import { getOperationName } from '@apollo/client/utilities'
+import query from '../../graphql'
+import IssueComments from './IssueComments'
 import {
   Button,
   Modal,
   ModalBody,
   ModalFooter,
   ModalHeader,
-  Comment,
   Editor,
+  Notification,
 } from '../../../../components'
 import { FormIssue } from './Form'
+import useUploadFile from '../../../../common/useUploadFile'
 
 const IssueTitle = styled.span`
   color: ${darken('colorpPrimary', 0.5)};
@@ -41,7 +45,7 @@ const AlignStart = styled.div`
 `
 
 const AlignEnd = styled.div`
-  align-self: flex-end;
+  align-self: flex-start;
   padding: calc(${th('gridUnit')} / 2) 0;
 `
 
@@ -50,104 +54,222 @@ const Inline = styled.div`
   flex-direction: row;
 `
 
+const FileWrapper = styled.div`
+  display: flex;
+`
+
 const StyledFooter = ({ children }) => {
   return <ModalFooter borderTop="2px solid #205493">{children}</ModalFooter>
 }
 
-const IssueComments = ({ comments }) => {
-  return comments.map((item, index) => {
-    return (
-      <Comment
-        date={item.date}
-        key={`${index + 1}_comment`}
-        name={item.name}
-        role={item.role}
-        username={item.username}
-      >
-        {item.content}
-      </Comment>
-    )
-  })
-}
-
-const IssueModal = ({ issue, modalIsOpen, setIsOpen }) => {
+const IssueModal = ({ bookComponentId, issue, modalIsOpen, setIsOpen }) => {
   const modalRef = useRef(null)
+  const [createIssue] = useMutation(query.NEW_ISSUE)
+  const [updateIssue] = useMutation(query.UPDATE_ISSUE)
+  const [createComment] = useMutation(query.NEW_COMMENT)
 
-  const comments = [
-    {
-      name: 'Donald Merizaj',
-      username: 'dmerizaj',
-      date: ' 2 weeks ago',
-      role: 'PDF2XML vendor ',
-      content: 'This is a test comment',
-    },
-    {
-      name: 'Dione Mentis',
-      username: 'dione',
-      date: ' 1 week ago',
-      role: 'SYS admin',
-      content: 'This is a test comment',
-    },
-  ]
+  const [comment, setComment] = useState('')
+  const [commentSubmited, setCommentSubmited] = useState(false)
 
-  const WaxComment = useMemo(() => <Editor value="" />, [])
+  const { dispatch, getInputProps, getRootProps, fileList } = useUploadFile({
+    validationFn: files => {
+      return files
+    },
+  })
+
+  const WaxComment = useMemo(
+    () => (
+      <Editor
+        onChange={data => {
+          setComment(data)
+        }}
+        value={comment}
+      />
+    ),
+    [commentSubmited],
+  )
 
   return (
     <Root>
       <Modal isOpen={modalIsOpen}>
         <ModalHeader hideModal={() => setIsOpen(false)}>
-          <IssueTitle>{issue ? issue.title : ' My issue title '}</IssueTitle>
-          <ErrorText>
-            Attention: This form is not functional yet, you can only see the UI
-          </ErrorText>
+          <IssueTitle>{issue?.title || ' New Issue '}</IssueTitle>
         </ModalHeader>
         <ModalBody height="60vh">
-          <FormIssue formikFormRef={modalRef} />
-          <CommentsBlock canComment={issue[0]?.id}>
-            <br />
-            <Label>Comments</Label>
-            <IssueComments comments={comments} />
-            {WaxComment}
-            <Inline>
-              <AlignStart>
-                {/* <ErrorMessage component={ErrorText} /> */}
-              </AlignStart>
-              <AlignEnd>
-                <Button
-                  icon="paperclip"
-                  onClick={() => {
-                    // TODO: attach file here
-                  }}
-                  outline
-                />
-              </AlignEnd>
-            </Inline>
-            <Button
-              onClick={() => {
-                // TODO: save comment
-              }}
-              status="primary"
-            >
-              Comment
-            </Button>
-          </CommentsBlock>
+          <FormIssue
+            formikFormRef={modalRef}
+            readOnly={issue.id}
+            values={issue}
+          />
+          {issue.id && (
+            <CommentsBlock canComment={issue?.id}>
+              <br />
+              <Label>Comments</Label>
+              <IssueComments issue={issue} />
+              {WaxComment}
+              <Inline>
+                <AlignStart>
+                  <div>
+                    {fileList?.length > 0 &&
+                      fileList.map(fileVersion => (
+                        <FileWrapper key={fileVersion.name}>
+                          {fileVersion.name}
+                          <Icon
+                            color="red"
+                            onClick={() => {
+                              dispatch({
+                                payload: {
+                                  name: fileVersion.name,
+                                },
+                                type: 'remove',
+                              })
+                            }}
+                            style={{ cursor: 'pointer' }}
+                          >
+                            x
+                          </Icon>
+                        </FileWrapper>
+                      ))}
+                  </div>
+                </AlignStart>
+                <AlignEnd>
+                  <span
+                    {...getRootProps({
+                      className: 'dropzone',
+                      accept:
+                        '.doc,.docx,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+                      multiple: true,
+                    })}
+                  >
+                    <input {...getInputProps({ multiple: true })} type="file" />
+                    <Button icon="paperclip" outline />
+                  </span>
+                </AlignEnd>
+              </Inline>
+              <Button
+                onClick={async () => {
+                  if (comment !== '') {
+                    await createComment({
+                      refetchQueries: [getOperationName(query.GET_COMMENTS)],
+                      variables: {
+                        issueId: issue.id,
+                        content: comment,
+                        type: 'comment',
+                        files: fileList.map(fileVersion => ({
+                          data: fileVersion,
+                          fileSize: fileVersion.size,
+                        })),
+                      },
+                    })
+
+                    fileList &&
+                      fileList.map(fileVersion =>
+                        dispatch({
+                          payload: {
+                            name: fileVersion.name,
+                          },
+                          type: 'remove',
+                        }),
+                      )
+
+                    setCommentSubmited(!commentSubmited)
+                    setComment('')
+                  }
+                }}
+                status="primary"
+              >
+                Comment
+              </Button>
+            </CommentsBlock>
+          )}
         </ModalBody>
         <StyledFooter>
-          <Button
-            data-test-id="save-issue"
-            onClick={async () => {
-              const formData = await modalRef.current.triggerSave()
+          {issue.id && issue.status === 'open' && (
+            <Button
+              data-test-id="open-issue"
+              onClick={async () => {
+                const formData = await modalRef.current.triggerSave()
 
-              if (formData) {
-                setIsOpen(false)
-              }
-            }}
-            outlined
-            status="primary"
-          >
-            Open Issue
-          </Button>
+                if (formData) {
+                  await updateIssue({
+                    refetchQueries: [
+                      getOperationName(query.GET_VENDOR_ISSUESDT),
+                    ],
 
+                    variables: {
+                      id: [issue.id],
+                      status: 'closed',
+                    },
+                  })
+                    .then(res => {
+                      Notification({
+                        type: 'success',
+                        message: 'Issue closed',
+                      })
+
+                      setIsOpen(false)
+                    })
+                    .catch(res => {
+                      Notification({
+                        type: 'danger',
+                        message: 'Issue could not be updated ',
+                      })
+                    })
+
+                  await createComment({
+                    refetchQueries: [getOperationName(query.GET_COMMENTS)],
+                    variables: {
+                      type: 'bot',
+                      issueId: issue.id,
+                      content: 'Issue closed',
+                    },
+                  })
+                }
+              }}
+              outlined
+              status="primary"
+            >
+              Close Issue
+            </Button>
+          )}
+          {!issue.id && (
+            <Button
+              data-test-id="open-issue"
+              onClick={async () => {
+                const formData = await modalRef.current.triggerSave()
+
+                if (formData) {
+                  await createIssue({
+                    refetchQueries: [
+                      getOperationName(query.GET_VENDOR_ISSUESDT),
+                    ],
+                    variables: {
+                      bookComponentId,
+                      ...formData,
+                    },
+                  })
+                    .then(res => {
+                      Notification({
+                        type: 'success',
+                        message: 'Issue saved successfully',
+                      })
+
+                      setIsOpen(false)
+                    })
+                    .catch(res => {
+                      Notification({
+                        type: 'danger',
+                        message: 'Issue could not be saved ',
+                      })
+                    })
+                }
+              }}
+              outlined
+              status="primary"
+            >
+              Open Issue
+            </Button>
+          )}
           <Button
             data-test-id="cancel-issue"
             onClick={() => setIsOpen(false)}
@@ -163,12 +285,14 @@ const IssueModal = ({ issue, modalIsOpen, setIsOpen }) => {
 }
 
 IssueModal.propTypes = {
+  bookComponentId: PropTypes.string,
   issue: PropTypes.node,
   modalIsOpen: PropTypes.bool,
   setIsOpen: PropTypes.func,
 }
 
 IssueModal.defaultProps = {
+  bookComponentId: null,
   issue: null,
   modalIsOpen: false,
   setIsOpen: null,
