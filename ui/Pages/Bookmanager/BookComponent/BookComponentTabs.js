@@ -2,12 +2,14 @@
 /* eslint-disable prefer-destructuring */
 /* eslint-disable sort-keys */
 /* eslint-disable react/prop-types */
-import React from 'react'
+import React, { useContext } from 'react'
 import styled from 'styled-components'
 import 'react-datepicker/dist/react-datepicker.css'
 import { Tabs } from '../../../components'
 import { Files, Preview, ManageTeams, Errors, BookComponentMetadata } from '.'
 import IssuesTracker from './IssueTracker/IssueTracker'
+import CurrentUserContext from '../../../../app/userContext'
+import { canUploadFilesTab } from '../../../common/userRights'
 
 const Wrapper = styled.div`
   display: flex;
@@ -36,6 +38,15 @@ const BookComponentTabs = ({
       x => x.bookComponentVersionId === bookComponent.bookComponentVersionId,
     ) > -1
 
+  const { currentUser } = useContext(CurrentUserContext)
+
+  const canUpload = canUploadFilesTab({
+    currentUser,
+    organizationid,
+    bookId: book.id,
+    bookComponentId: bookComponent.id,
+  })
+
   const sectionsPdf = [
     {
       label: 'Preview',
@@ -53,6 +64,7 @@ const BookComponentTabs = ({
       content: (
         <TabContainer>
           <Files
+            canUpload={canUpload}
             values={{
               workflow: 'pdf',
               chapterIndividually: book.settings.chapterIndividually,
@@ -100,6 +112,7 @@ const BookComponentTabs = ({
       content: (
         <TabContainer>
           <Files
+            canUpload={canUpload}
             values={{
               workflow: 'xml',
               chapterIndividually: book.settings.chapterIndividually,
@@ -137,6 +150,7 @@ const BookComponentTabs = ({
       content: (
         <TabContainer>
           <Files
+            canUpload={canUpload}
             values={{
               workflow: book.workflow,
               chapterIndividually: book.settings.chapterIndividually,
@@ -196,6 +210,7 @@ const BookComponentTabs = ({
       content: (
         <TabContainer>
           <Files
+            canUpload={canUpload}
             values={{
               workflow: book.workflow,
               chapterIndividually: book.settings.chapterIndividually,

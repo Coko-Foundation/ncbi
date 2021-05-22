@@ -38,6 +38,7 @@ const SourceConvertedFiles = ({
   selectedRows,
   setSelectedRows,
   checkboxColumn,
+  canUpload,
 }) => {
   const {
     dispatch,
@@ -74,7 +75,7 @@ const SourceConvertedFiles = ({
       cellRenderer: () => ({ cellData }) => <>V{cellData}</>,
       dataKey: 'versionName',
       disableSort: true,
-      label: 'Source File',
+      label: 'File Version',
       width: 350,
     },
     {
@@ -170,24 +171,26 @@ const SourceConvertedFiles = ({
       columns={[checkboxColumn].concat(columns)}
       data={files || []}
       headerRightComponent={[
-        <span
-          key="upload_btn"
-          {...getRootProps({
-            className: 'dropzone',
-            accept:
-              '.doc,.docx,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document',
-            multiple: false,
-            onClick: e => {
-              e.stopPropagation()
-              open()
-            },
-          })}
-        >
-          <input {...getInputProps({ multiple: false })} />
-          <Button disabled={disableUploadButton} icon="plus" status="primary">
-            Upload source file version
-          </Button>
-        </span>,
+        canUpload && (
+          <span
+            key="upload_btn"
+            {...getRootProps({
+              className: 'dropzone',
+              accept:
+                '.doc,.docx,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+              multiple: false,
+              onClick: e => {
+                e.stopPropagation()
+                open()
+              },
+            })}
+          >
+            <input {...getInputProps({ multiple: false })} />
+            <Button disabled={disableUploadButton} icon="plus" status="primary">
+              Upload source file version
+            </Button>
+          </span>
+        ),
       ]}
       isUploading={isUploading}
       removeFn={() =>

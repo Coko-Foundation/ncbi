@@ -108,6 +108,7 @@ export default ({ book }) => {
   if (book?.bookComponents) {
     convertingBookComp = book?.bookComponents.filter(
       x =>
+        x.status === 'converting' ||
         x.status === 'loading-preview' ||
         x.fileVersions[0]?.status === 'loading-preview' ||
         (x.status === 'in-review' &&

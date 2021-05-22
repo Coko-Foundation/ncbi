@@ -29,6 +29,7 @@ const SupplementaryFiles = ({
   selectedRows,
   setSelectedRows,
   checkboxColumn,
+  canUpload,
 }) => {
   const [isReplacing, setIsReplacing] = useState(null)
   const [cellId, setCellId] = useState(null)
@@ -240,24 +241,26 @@ const SupplementaryFiles = ({
       columns={[checkboxColumn].concat(columns)}
       data={dataTable || []}
       headerRightComponent={[
-        <span
-          key="upload_btn"
-          {...getRootProps({
-            className: 'dropzone',
-            accept: ACCEPTED_TYPES_SUPPLEMENTARY,
-            multiple: true,
-            onClick: e => {
-              setIsReplacing(false)
-              e.stopPropagation()
-              open()
-            },
-          })}
-        >
-          <input {...getInputProps({ multiple: true })} />
-          <Button disabled={disableUploadButton} icon="plus" status="primary">
-            Upload files
-          </Button>
-        </span>,
+        canUpload && (
+          <span
+            key="upload_btn"
+            {...getRootProps({
+              className: 'dropzone',
+              accept: ACCEPTED_TYPES_SUPPLEMENTARY,
+              multiple: true,
+              onClick: e => {
+                setIsReplacing(false)
+                e.stopPropagation()
+                open()
+              },
+            })}
+          >
+            <input {...getInputProps({ multiple: true })} />
+            <Button disabled={disableUploadButton} icon="plus" status="primary">
+              Upload files
+            </Button>
+          </span>
+        ),
       ]}
       isUploading={isUploading}
       more={supplementary.more}

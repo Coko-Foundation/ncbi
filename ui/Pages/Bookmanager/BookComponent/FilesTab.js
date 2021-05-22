@@ -38,7 +38,7 @@ const Wrapper = styled.div`
   padding: ${th('gridUnit')};
 `
 
-const Files = ({ values = {} }) => {
+const Files = ({ values = {}, canUpload }) => {
   // eslint-disable-next-line no-restricted-globals
   location.hash = 'files'
 
@@ -92,8 +92,10 @@ const Files = ({ values = {} }) => {
 
   const isFileConverting =
     status === 'loading-preview' ||
+    status === 'converting' ||
     (fileVersions.length > 0 && fileVersions[0].status === 'loading-preview') ||
     false
+
   //  //#endregion
 
   // #region  supplementary files
@@ -201,6 +203,7 @@ const Files = ({ values = {} }) => {
           <Root>
             <Wrapper>
               <SourceConvertedFiles
+                canUpload={canUpload}
                 checkboxColumn={checkboxColumn}
                 disableUploadButton={isFileConverting}
                 files={fileVersions}
@@ -221,6 +224,7 @@ const Files = ({ values = {} }) => {
               />
               {workflow === 'xml' && (
                 <SupplementaryFiles
+                  canUpload={canUpload}
                   checkboxColumn={checkboxColumn}
                   deleteFileMutation={deleteSupplementaryFile}
                   disableUploadButton={isFileConverting}
@@ -235,6 +239,7 @@ const Files = ({ values = {} }) => {
                 />
               )}
               <SupplementaryFiles
+                canUpload={canUpload}
                 checkboxColumn={checkboxColumn}
                 deleteFileMutation={deleteSupplementaryFile}
                 disableUploadButton={isFileConverting}
@@ -248,6 +253,7 @@ const Files = ({ values = {} }) => {
               />
 
               <Images
+                canUpload={canUpload}
                 checkboxColumn={checkboxColumn}
                 deleteFileMutation={deleteSupplementaryFile}
                 disableUploadButton={isFileConverting}
@@ -260,6 +266,7 @@ const Files = ({ values = {} }) => {
                 setSelectedRows={setSelectedRows}
               />
               <Support
+                canUpload={canUpload}
                 checkboxColumn={checkboxColumn}
                 files={values?.fileVersions[0]?.supportFiles || []}
                 sectionProps={sectionProps}
