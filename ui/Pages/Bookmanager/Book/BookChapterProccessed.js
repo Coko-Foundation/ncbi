@@ -1,6 +1,6 @@
 /* eslint-disable react/jsx-key */
 /* eslint-disable react/prop-types */
-import React, { useEffect, useState } from 'react'
+import React, { useEffect, useContext, useState } from 'react'
 import styled from 'styled-components'
 import { useQuery, useMutation, useApolloClient } from '@apollo/client'
 import { getOperationName } from '@apollo/client/utilities'
@@ -8,6 +8,7 @@ import { th } from '@pubsweet/ui-toolkit'
 import { cloneDeep } from 'lodash'
 import DivisionContainer from './DivisionContainer'
 import query from '../graphql'
+import CurrentUserContext from '../../../../app/userContext'
 import {
   ActionBar as uiActionBar,
   Button,
@@ -21,6 +22,7 @@ import {
   Accordion,
   ButtonGroup,
 } from '../../../components'
+import { canUploadBulk } from '../../../common/userRights'
 import { FilterButton } from '../../Filters'
 import useMenu from '../../../common/useMenu'
 import { ConfirmPublishing, ReadyToPublishModal } from '../BookComponent'
@@ -171,6 +173,9 @@ const BookManagerPage = ({
     selectedRows.length > 0
       ? selectedRows.find(x => x.status === 'in-review')
       : false
+
+  const { currentUser } = useContext(CurrentUserContext)
+  const canUpload = canUploadBulk({ currentUser, organizationid, bookId })
 
   // Data and columns for Ready to publish
   const columns = [
@@ -336,7 +341,7 @@ const BookManagerPage = ({
       setPageMenu({
         payload: {
           page: [
-            data?.getBook.settings.submitFilesByUpload && (
+            canUpload && (
               <BookUpload book={data && data.getBook} key="book_upload" />
             ),
             <BookMetadata book={data && data.getBook} key="book_meta" />,
@@ -664,6 +669,15 @@ const BookManagerPage = ({
               Ready to publish
             </Button>
 
+            <Button
+              data-test-id="submit-book-component"
+              key="submit-book-component"
+              onClick={() => {}}
+              primary
+              size="small"
+            >
+              Submit
+            </Button>
             {data?.getBook?.settings.group_chapters_in_parts && !isXML ? (
               <MoveBookComponents
                 book={data?.getBook}

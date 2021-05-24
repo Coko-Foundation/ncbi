@@ -82,6 +82,7 @@ const Status = ({ status, ...props }) => {
     RequestChanges, // 19
     Converting, // 20
     LoadingPreview, // 21
+    NewUpload, // 22
   ] = [
     ['newVersion', 'status.newVersion'],
     ['error', 'status.error'], // 1
@@ -105,6 +106,7 @@ const Status = ({ status, ...props }) => {
     ['requestChanges', 'status.revise'], // 19
     ['converting', 'bookComponent.status.converting'], // 20
     ['loading-preview', 'bookComponent.status.loading-preview'], // 21 LoadingPreview
+    ['newUpload', 'status.newUpload'], // 22 new Upload
   ]
 
   switch (status) {
@@ -192,6 +194,7 @@ const Status = ({ status, ...props }) => {
       icon = !icon ? <NewVersionIcon /> : icon
       text = s(NewVersion[1])
       break
+
     case Published[0]:
       icon = !icon ? <PublishedIcon /> : icon
       text = s(Published[1])
@@ -211,6 +214,10 @@ const Status = ({ status, ...props }) => {
     case LoadingPreview[0]:
       icon = !icon ? <ConvertingIcon /> : icon
       text = s(LoadingPreview[1])
+      break
+    case NewUpload[0]:
+      icon = !icon ? <NewVersionIcon /> : icon
+      text = s(NewUpload[1])
       break
     default:
       icon = <CircleIcon background="green" fill />

@@ -38,7 +38,7 @@ const Wrapper = styled.div`
   padding: ${th('gridUnit')};
 `
 
-const Files = ({ values = {} }) => {
+const Files = ({ values = {}, canUpload }) => {
   // eslint-disable-next-line no-restricted-globals
   location.hash = 'files'
 
@@ -92,8 +92,10 @@ const Files = ({ values = {} }) => {
 
   const isFileConverting =
     status === 'loading-preview' ||
+    status === 'converting' ||
     (fileVersions.length > 0 && fileVersions[0].status === 'loading-preview') ||
     false
+
   //  //#endregion
 
   // #region  supplementary files
@@ -204,6 +206,7 @@ const Files = ({ values = {} }) => {
                 checkboxColumn={checkboxColumn}
                 disableUploadButton={isFileConverting}
                 files={fileVersions}
+                hideButtonUpload={canUpload}
                 isUploading={isUploading}
                 reconvertBookComponent={async () =>
                   reconvertBookComponent({
@@ -225,6 +228,7 @@ const Files = ({ values = {} }) => {
                   deleteFileMutation={deleteSupplementaryFile}
                   disableUploadButton={isFileConverting}
                   files={values?.fileVersions[0]?.pdf || []}
+                  hideButtonUpload={canUpload}
                   renameFile={renameSupplementaryFile}
                   replaceFileFn={uploadReplaceSupplementaryFn}
                   saveFileFn={uploadSupplementaryFilesFn}
@@ -239,6 +243,7 @@ const Files = ({ values = {} }) => {
                 deleteFileMutation={deleteSupplementaryFile}
                 disableUploadButton={isFileConverting}
                 files={supplementaryFiles}
+                hideButtonUpload={canUpload}
                 renameFile={renameSupplementaryFile}
                 replaceFileFn={uploadReplaceSupplementaryFn}
                 saveFileFn={uploadSupplementaryFilesFn}
@@ -252,6 +257,7 @@ const Files = ({ values = {} }) => {
                 deleteFileMutation={deleteSupplementaryFile}
                 disableUploadButton={isFileConverting}
                 files={values?.fileVersions[0]?.images || []}
+                hideButtonUpload={canUpload}
                 renameFile={renameSupplementaryFile}
                 replaceFileFn={uploadReplaceSupplementaryFn}
                 saveFileFn={uploadSupplementaryFilesFn}
@@ -262,6 +268,7 @@ const Files = ({ values = {} }) => {
               <Support
                 checkboxColumn={checkboxColumn}
                 files={values?.fileVersions[0]?.supportFiles || []}
+                hideButtonUpload={canUpload}
                 sectionProps={sectionProps}
                 selectedRows={selectedRows}
                 setSelectedRows={setSelectedRows}

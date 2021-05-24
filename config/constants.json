@@ -191,6 +191,7 @@
   },
   "status": {
     "newVersion": "New Version",
+    "newUpload": "New Upload",
     "error": "Error",
     "errors": "Errors",
     "query": "Query",
