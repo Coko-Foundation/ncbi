@@ -1,8 +1,10 @@
 /* eslint-disable no-param-reassign */
 /* eslint-disable import/prefer-default-export */
+import React from 'react'
 import _ from 'lodash'
 import config from 'config'
 import moment from 'moment'
+import { Link } from '@pubsweet/ui'
 
 const [WORD, PDF, XML, FUNDER] = ['word', 'pdf', 'xml', 'funder']
 
@@ -279,7 +281,7 @@ export const validateFilesBulkupload = (files, bookComponents = []) => {
 
     if (filename.length > 20) {
       file.errors.push(
-        'The filename is too long. Filenames are limited to 19 characters',
+        'The filename is too long. Filenames are limited to 20 characters',
       )
     }
 
@@ -446,3 +448,63 @@ export const getPdfDowloadSettings = ({ book, organizationType }) => {
 
 export const getLongDate = dt =>
   moment.utc(dt).utcOffset(moment().utcOffset()).format('L LT')
+
+export const WordBulkUploadText = () => (
+  <p>
+    Bulk upload only supports uploading one or more Word documents using the
+    Bookshelf Word template and styled according to the specifications provided
+    in the{' '}
+    <Link
+      target="_blank"
+      to="https://preview.ncbi.nlm.nih.gov/books/NBK310885/"
+    >
+      NCBI Bookshelf Author Guide
+    </Link>
+    . <br />
+    Supplementary files must be uploaded directly to the associated chapter.{' '}
+    <br />
+    Document filenames: <br />
+    <ul>
+      <li>are limited to 20 characters in length</li>
+      <li>
+        should only contain letters, numbers, hyphens, dashes, periods, and
+        underscores
+      </li>
+      <li>must not begin with a numeral </li>
+      <li>must not contain spaces</li>
+    </ul>
+    Make sure each document has a unique filename. Duplicate filenames within
+    one book will cause problems in the publishing process. <br />
+    <div style={{ color: '#a56a00' }}>
+      WARNING! Do not modify the Word document filename for an existing record
+      when you are updating it.
+    </div>
+    Please note that it can take up to 20 to 30 minutes before a preview is
+    available. Any errors in preparing the preview will be reported before a
+    preview may be generated.
+  </p>
+)
+
+export const PDFBulkUploadText = () => (
+  <p>
+    Bulk upload only supports uploading one or more PDF documents . <br />
+    Supplementary files must be uploaded directly to the associated chapter.{' '}
+    <br />
+    Document filenames: <br />
+    <ul>
+      <li>are limited to 20 characters in length</li>
+      <li>
+        should only contain letters, numbers, hyphens, dashes, periods, and
+        underscores
+      </li>
+      <li>must not begin with a numeral </li>
+      <li>must not contain spaces</li>
+    </ul>
+    Make sure each document has a unique filename. Duplicate filenames within
+    one book will cause problems in the publishing process. <br />
+    <div style={{ color: '#a56a00' }}>
+      WARNING! Do not modify the PDF document filename for an existing record
+      when you are updating it.
+    </div>
+  </p>
+)
