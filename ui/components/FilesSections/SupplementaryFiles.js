@@ -29,7 +29,7 @@ const SupplementaryFiles = ({
   selectedRows,
   setSelectedRows,
   checkboxColumn,
-  canUpload,
+  hideButtonUpload,
 }) => {
   const [isReplacing, setIsReplacing] = useState(null)
   const [cellId, setCellId] = useState(null)
@@ -241,7 +241,7 @@ const SupplementaryFiles = ({
       columns={[checkboxColumn].concat(columns)}
       data={dataTable || []}
       headerRightComponent={[
-        canUpload && (
+        hideButtonUpload && (
           <span
             key="upload_btn"
             {...getRootProps({

@@ -38,7 +38,7 @@ const SourceConvertedFiles = ({
   selectedRows,
   setSelectedRows,
   checkboxColumn,
-  canUpload,
+  hideButtonUpload,
 }) => {
   const {
     dispatch,
@@ -171,7 +171,7 @@ const SourceConvertedFiles = ({
       columns={[checkboxColumn].concat(columns)}
       data={files || []}
       headerRightComponent={[
-        canUpload && (
+        hideButtonUpload && (
           <span
             key="upload_btn"
             {...getRootProps({

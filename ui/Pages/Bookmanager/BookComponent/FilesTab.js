@@ -203,10 +203,10 @@ const Files = ({ values = {}, canUpload }) => {
           <Root>
             <Wrapper>
               <SourceConvertedFiles
-                canUpload={canUpload}
                 checkboxColumn={checkboxColumn}
                 disableUploadButton={isFileConverting}
                 files={fileVersions}
+                hideButtonUpload={canUpload}
                 isUploading={isUploading}
                 reconvertBookComponent={async () =>
                   reconvertBookComponent({
@@ -224,11 +224,11 @@ const Files = ({ values = {}, canUpload }) => {
               />
               {workflow === 'xml' && (
                 <SupplementaryFiles
-                  canUpload={canUpload}
                   checkboxColumn={checkboxColumn}
                   deleteFileMutation={deleteSupplementaryFile}
                   disableUploadButton={isFileConverting}
                   files={values?.fileVersions[0]?.pdf || []}
+                  hideButtonUpload={canUpload}
                   renameFile={renameSupplementaryFile}
                   replaceFileFn={uploadReplaceSupplementaryFn}
                   saveFileFn={uploadSupplementaryFilesFn}
@@ -239,11 +239,11 @@ const Files = ({ values = {}, canUpload }) => {
                 />
               )}
               <SupplementaryFiles
-                canUpload={canUpload}
                 checkboxColumn={checkboxColumn}
                 deleteFileMutation={deleteSupplementaryFile}
                 disableUploadButton={isFileConverting}
                 files={supplementaryFiles}
+                hideButtonUpload={canUpload}
                 renameFile={renameSupplementaryFile}
                 replaceFileFn={uploadReplaceSupplementaryFn}
                 saveFileFn={uploadSupplementaryFilesFn}
@@ -253,11 +253,11 @@ const Files = ({ values = {}, canUpload }) => {
               />
 
               <Images
-                canUpload={canUpload}
                 checkboxColumn={checkboxColumn}
                 deleteFileMutation={deleteSupplementaryFile}
                 disableUploadButton={isFileConverting}
                 files={values?.fileVersions[0]?.images || []}
+                hideButtonUpload={canUpload}
                 renameFile={renameSupplementaryFile}
                 replaceFileFn={uploadReplaceSupplementaryFn}
                 saveFileFn={uploadSupplementaryFilesFn}
@@ -266,9 +266,9 @@ const Files = ({ values = {}, canUpload }) => {
                 setSelectedRows={setSelectedRows}
               />
               <Support
-                canUpload={canUpload}
                 checkboxColumn={checkboxColumn}
                 files={values?.fileVersions[0]?.supportFiles || []}
+                hideButtonUpload={canUpload}
                 sectionProps={sectionProps}
                 selectedRows={selectedRows}
                 setSelectedRows={setSelectedRows}
