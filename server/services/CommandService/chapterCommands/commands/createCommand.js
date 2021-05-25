@@ -16,7 +16,7 @@ class CreateCommand {
     this.data = {
       ...pick(data, ['bookId', 'ownerId', 'componentType']),
       metadata: { ...pick(data, ['fileId', 'filename']) },
-      status: 'converting',
+      status: 'new-upload',
       title: 'Untitled',
     }
 
@@ -97,6 +97,8 @@ class CreateCommand {
         .for(bookComponentVersions)
         .insert(this.files)
     }
+
+    return bookComponentVersions
   }
 
   // eslint-disable-next-line class-methods-use-this
@@ -106,7 +108,9 @@ class CreateCommand {
       label: 'body',
     })
 
-    await divisionService.addBookComponents([bc])
+    const addedToDivision = await divisionService.addBookComponents([bc])
+
+    return addedToDivision
   }
 
   async addUserToTeams(bookComponentInstance) {
@@ -137,6 +141,8 @@ class CreateCommand {
         userId: this.data.ownerId,
       })
     }
+
+    return teams
   }
 
   async createChannels(createdBookComponent) {
@@ -144,7 +150,7 @@ class CreateCommand {
       ? [{ user: { id: this.data.ownerId } }]
       : []
 
-    await Channel.query().upsertGraphAndFetch(
+    const feedbackPanel = await Channel.query().upsertGraphAndFetch(
       {
         bookComponentVersionId: createdBookComponent.bookComponentVersionId,
         members,
@@ -153,7 +159,7 @@ class CreateCommand {
       { relate: true },
     )
 
-    await Channel.query().upsertGraphAndFetch(
+    const errorChannel = await Channel.query().upsertGraphAndFetch(
       {
         bookComponentVersionId: createdBookComponent.bookComponentVersionId,
         members,
@@ -161,6 +167,10 @@ class CreateCommand {
       },
       { relate: true },
     )
+
+    const allChannels = await Promise.all([feedbackPanel, errorChannel])
+
+    return allChannels
   }
 }
 

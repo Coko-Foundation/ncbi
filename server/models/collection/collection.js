@@ -217,7 +217,7 @@ class Collection extends BaseModel {
           type: ['string', 'null'],
         },
         alias: {
-          type: ['string', 'null'],
+          type: ['integer', 'null'],
         },
       },
       required: ['title'],

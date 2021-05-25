@@ -216,10 +216,12 @@ const renameSupplementaryFile = async (_, { name, id }, context) => {
 
 const uploadConvertFiles = async (
   _,
-  { files, id: bookId, versionName },
+  { files, id: bookId, versionName, bookComponentVersionId },
   context,
 ) => {
   const pubsub = await getPubsub()
+
+  let bookComponent = null
 
   const dbFileModels = await Promise.all(
     files.map(
@@ -255,30 +257,88 @@ const uploadConvertFiles = async (
     ),
   )
 
-  let book = await await Book.query().findOne({ id: bookId })
+  let book = await Book.query().findOne({ id: bookId })
 
-  const bookComponents = []
-  let iteration = {}
+  // eslint-disable-next-line no-plusplus
+  for (let i = 0; i < dbFileModels.length; i++) {
+    pubsub.publish(`${ON_UPLOAD_PROGRESS}.${context.user}`, {
+      uploadConvertFileProgress: {
+        file: dbFileModels[i][0].name,
+        percentage: 100,
+        status: 'uploaded',
+        total: files.length,
+      },
+    })
 
-  if (!book.settings.chapterIndependently) {
-    iteration = await PackageCollection.sendForConversion(
-      'wholeBookXmlConversion',
-      dbFileModels,
-      {
-        domain: book.domain,
-        citation_type: book.settings.citationType,
-      },
-    )
-  } else {
-    iteration = await PackageCollection.sendForConversion(
-      'wordConversion',
-      dbFileModels,
-      {
-        domain: book.domain,
-        citation_type: book.settings.citationType,
-      },
-    )
+    if (bookComponentVersionId) {
+      bookComponent = await BookComponent.query().findOne({
+        bookComponentVersionId,
+        status: 'new-upload',
+      })
+
+      if (bookComponent) {
+        const chapter = new Chapter({
+          bookComponent,
+          fileId: dbFileModels[i][0].id,
+          filename: dbFileModels[i][0].name,
+        })
+
+        await chapter.executeCommand('overwriteComponent')
+      }
+    }
+
+    if (!bookComponent) {
+      await Chapter.createVersion({
+        bookId,
+        versionName,
+        componentType: 'chapter',
+        filename: dbFileModels[i][0].name,
+        fileId: dbFileModels[i][0].id,
+        ownerId: context.user,
+      })
+    }
   }
+
+  book = await book.getDivisions()
+
+  let bookComponentsDiv = flatten(
+    book.divisions.map(division => division.bookComponents),
+  )
+
+  bookComponentsDiv = bookComponentsDiv.slice(0, 50)
+
+  return { ...book, bookComponents: bookComponentsDiv }
+}
+
+const submitBookComponents = async (_, { bookComponents }, context) => {
+  const pubsub = await getPubsub()
+
+  const component = await BookComponent.query().whereIn('id', bookComponents)
+
+  const { bookId } = component[0]
+
+  const bcFileMapper = {}
+
+  const dbFileModels = await Promise.all(
+    component.map(async bc => {
+      const file = await File.query().findOne({ id: bc.metadata.fileId })
+      bcFileMapper[file.id] = bc.id
+      return [file]
+    }),
+  )
+
+  let book = await Book.query().findOne({ id: bookId })
+
+  const iteration = await PackageCollection.sendForConversion(
+    !book.settings.chapterIndependently
+      ? 'wholeBookXmlConversion'
+      : 'wordConversion',
+    dbFileModels,
+    {
+      domain: book.domain,
+      citation_type: book.settings.citationType,
+    },
+  )
 
   let msg = await iteration.next()
 
@@ -290,24 +350,16 @@ const uploadConvertFiles = async (
         file: data.files[0].name,
         percentage: 100,
         status: 'uploaded',
-        total: files.length,
+        total: component.length,
       },
     })
 
-    const { data: createdBookComponent, action } = await Chapter.createVersion({
-      bookId,
-      versionName,
-      componentType: 'chapter',
-      filename: data.files[0].name,
-      fileId: data.files[0].id,
-      ownerId: context.user,
-    })
+    data.bookComponentId = bcFileMapper[data.files[0].id]
 
-    if (action === 'create') {
-      bookComponents.push(createdBookComponent)
-    }
+    await BookComponent.query()
+      .patch({ status: 'converting' })
+      .findOne({ id: bcFileMapper[data.files[0].id] })
 
-    data.bookComponentId = createdBookComponent.id
     msg = await iteration.next()
   }
 
@@ -618,6 +670,7 @@ module.exports = {
     uploadConvertFiles,
     uploadReplaceSupplementaryFile,
     uploadSupplementaryFile,
+    submitBookComponents,
   },
   Query: {
     getBookComponent,

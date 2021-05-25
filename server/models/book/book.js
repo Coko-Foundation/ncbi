@@ -338,7 +338,7 @@ class Book extends BaseModel {
           type: ['string', 'word'],
         },
         alias: {
-          type: ['string', 'null'],
+          type: ['integer', 'null'],
         },
       },
       required: ['organisationId', 'title'],

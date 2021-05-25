@@ -74,6 +74,7 @@ const Files = ({ values = {}, canUpload }) => {
       variables: {
         files: [{ fileSize: fileVersion.size, data: fileVersion }],
         id: bookId,
+        bookComponentVersionId,
         versionName: parseInt(versionName, 10),
       },
     }).then(() => {

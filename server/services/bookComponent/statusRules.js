@@ -34,7 +34,7 @@ const FILE_VERSION_STATUS = {
       customRule: ['bookComponentNotInReview'],
     },
     {
-      status: 'in-preview',
+      status: 'in-review',
       by: ['userIsAuthor'],
       customRule: ['bookComponentInReview'],
     },
