@@ -493,9 +493,115 @@ const UPDATE_BOOK_TEAM = gql`
   }
 `
 
+const SUBMIT_BOOK_COMPONENTS = gql`
+  mutation submitBookComponents($bookComponents: [ID]) {
+    submitBookComponents(bookComponents: $bookComponents) {
+      id
+      title
+      bookComponents {
+          id
+          bookId
+          bookComponents
+          bookComponentVersionId
+          title
+          componentType
+          updated
+          created
+          publishedDate
+          abstract
+          divisionId
+          versionName
+          status
+          fileVersions {
+            ${bookComponentVersion}
+          }
+          publishedVersions {
+            id
+            bookId
+            bookComponentVersionId
+            metadata {
+              filename
+            }
+            publishedDate
+            status
+            versionName
+            fileVersions {
+              ${bookComponentVersion}
+            }
+          }
+          teams {
+            id
+            role
+            members {
+              id
+              user {
+                username
+                givenName
+                surname
+                id
+                status
+              }
+              status
+            }
+            object {
+              objectId
+              objectType
+            }
+            name
+          }
+          reviewsResponse {
+            id
+            messageId
+            bookComponentVersionId
+            userId
+            decision
+          }
+          publishedVersions {
+            id
+            bookId
+            bookComponentVersionId
+            metadata {
+              filename
+            }
+            publishedDate
+            status
+            versionName
+            fileVersions {
+              ${bookComponentVersion}
+            }
+          }
+          metadata {
+            author {
+              ${editorAuthor}
+            }
+            book_component_id
+            language
+            alt_title
+            sub_title
+            date_created
+            date_updated
+            section_titles
+            filename 
+          }
+          owner {
+            id
+            username
+            givenName
+            surname
+          }
+        }
+      divisions {
+        id
+        label
+        bookComponents
+      }
+    }
+  }
+`
+
 const UPLOAD_CONVERT_FILE = gql`
-  mutation uploadConvertFiles($files: [FileUploadInput!], $id: ID!, $versionName: Int) {
-    uploadConvertFiles(files: $files, id: $id, versionName: $versionName) {
+  mutation uploadConvertFiles($files: [FileUploadInput!], $id: ID!,  $bookComponentVersionId: ID, $versionName: Int) {
+    uploadConvertFiles(files: $files, id: $id, bookComponentVersionId: $bookComponentVersionId,  versionName: $versionName) {
       id
       title
       bookComponents {
@@ -1186,6 +1292,7 @@ export default {
   GET_BOOK_COMPONENT,
   UPDATE_BOOK_TEAM,
   UPLOAD_CONVERT_FILE,
+  SUBMIT_BOOK_COMPONENTS,
   UPLOAD_PROGRESS,
   UPLOAD_FILE_VERSION,
   UPLOAD_SUPPLEMENTARY_FILE,

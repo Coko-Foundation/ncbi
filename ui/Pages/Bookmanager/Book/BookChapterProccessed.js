@@ -126,6 +126,8 @@ const BookManagerPage = ({
     query.BOOK_COMPONENT_READY_TO_PUBLISH,
   )
 
+  const [submitComponentsFn] = useMutation(query.SUBMIT_BOOK_COMPONENTS)
+
   const setReadyToPublish = () => {
     readyToPublishComponents({
       variables: {
@@ -133,6 +135,14 @@ const BookManagerPage = ({
           id: selected.id,
           status: 'pre-published',
         })),
+      },
+    })
+  }
+
+  const submitComponents = () => {
+    submitComponentsFn({
+      variables: {
+        bookComponents: selectedRows.map(selected => selected.id),
       },
     })
   }
@@ -672,7 +682,9 @@ const BookManagerPage = ({
             <Button
               data-test-id="submit-book-component"
               key="submit-book-component"
-              onClick={() => {}}
+              onClick={() => {
+                submitComponents()
+              }}
               primary
               size="small"
             >

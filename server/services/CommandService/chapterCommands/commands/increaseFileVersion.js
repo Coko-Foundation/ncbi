@@ -8,7 +8,7 @@ class IncreaseFileVersionCommand {
       publishedDate: data.publishedDate
         ? new Date(data.publishedDate).toISOString()
         : null,
-      status: data.status === 'in-review' ? 'in-review' : 'converting',
+      status: data.status === 'in-review' ? 'in-review' : 'new-upload',
       metadata: {
         ...data.metadata,
         url: '',

@@ -6,6 +6,7 @@ const {
   UpdateCommand,
   NewVersion,
   IncreaseFileVersion,
+  OverwriteComponent,
 } = require('./commands')
 
 const COMMANDS = {
@@ -13,6 +14,7 @@ const COMMANDS = {
   update: UpdateCommand,
   newVersion: NewVersion,
   increaseFileVersion: IncreaseFileVersion,
+  overwriteComponent: OverwriteComponent,
 }
 
 class Chapter extends BaseCommand {
@@ -37,8 +39,6 @@ class Chapter extends BaseCommand {
     const createdBookComponent = { data: {}, action: '' }
 
     if (bookComponent) {
-      console.log(data.files, 'Sent to be saved ')
-
       const chapter = new Chapter({
         ...bookComponent,
         ownerId: data.ownerId,
