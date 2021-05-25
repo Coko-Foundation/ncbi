@@ -8,9 +8,10 @@ import 'react-datepicker/dist/react-datepicker.css'
 import styled from 'styled-components'
 import { cloneDeep } from 'lodash'
 import config from 'config'
-import { val } from 'objection'
 import {
   SourceConvertedFiles,
+  SourceFiles,
+  ConvertedFiles,
   SupplementaryFiles,
   Support,
   Images,
@@ -52,7 +53,7 @@ const Files = ({ values = {}, canUpload }) => {
     versionName,
     bookComponentVersionId,
     workflow,
-    chapterIndividually,
+    chapterIndependently,
   } = values
 
   const [
@@ -192,8 +193,10 @@ const Files = ({ values = {}, canUpload }) => {
   const sectionProps = {
     workflow,
     type:
-      workflow !== 'word' && !chapterIndividually ? 'Book' : 'Book Component',
+      workflow !== 'word' && !chapterIndependently ? 'Book' : 'Book Component',
   }
+
+  const showBookShelfPdf = workflow !== 'word' && !chapterIndependently
 
   //  //#endregion
   return (
@@ -202,27 +205,67 @@ const Files = ({ values = {}, canUpload }) => {
         return (
           <Root>
             <Wrapper>
-              <SourceConvertedFiles
-                checkboxColumn={checkboxColumn}
-                disableUploadButton={isFileConverting}
-                files={fileVersions}
-                hideButtonUpload={canUpload}
-                isUploading={isUploading}
-                reconvertBookComponent={async () =>
-                  reconvertBookComponent({
-                    refetchQueries: [getOperationName(query.GET_BOOK_USERS)],
-                    variables: {
-                      id,
-                    },
-                  })
-                }
-                refetchQueries={refetchQueriesFileVersion}
-                saveFileVersion={saveFileVersion}
-                sectionProps={sectionProps}
-                selectedRows={selectedRows}
-                setSelectedRows={setSelectedRows}
-              />
-              {workflow === 'xml' && (
+              {chapterIndependently ? (
+                <SourceConvertedFiles
+                  checkboxColumn={checkboxColumn}
+                  disableUploadButton={isFileConverting}
+                  files={fileVersions}
+                  hideButtonUpload={canUpload}
+                  isUploading={isUploading}
+                  reconvertBookComponent={async () =>
+                    reconvertBookComponent({
+                      refetchQueries: [getOperationName(query.GET_BOOK_USERS)],
+                      variables: {
+                        id,
+                      },
+                    })
+                  }
+                  refetchQueries={refetchQueriesFileVersion}
+                  saveFileVersion={saveFileVersion}
+                  sectionProps={sectionProps}
+                  selectedRows={selectedRows}
+                  setSelectedRows={setSelectedRows}
+                />
+              ) : (
+                <>
+                  <SourceFiles
+                    checkboxColumn={checkboxColumn}
+                    disableUploadButton={isFileConverting}
+                    files={fileVersions}
+                    hideButtonUpload={canUpload}
+                    isUploading={isUploading}
+                    refetchQueries={refetchQueriesFileVersion}
+                    saveFileVersion={saveFileVersion}
+                    sectionProps={sectionProps}
+                    selectedRows={selectedRows}
+                    setSelectedRows={setSelectedRows}
+                  />
+                  <ConvertedFiles
+                    checkboxColumn={checkboxColumn}
+                    disableUploadButton={isFileConverting}
+                    files={fileVersions}
+                    hideButtonUpload={canUpload}
+                    isUploading={isUploading}
+                    reconvertBookComponent={async () =>
+                      reconvertBookComponent({
+                        refetchQueries: [
+                          getOperationName(query.GET_BOOK_USERS),
+                        ],
+                        variables: {
+                          id,
+                        },
+                      })
+                    }
+                    refetchQueries={refetchQueriesFileVersion}
+                    saveFileVersion={saveFileVersion}
+                    sectionProps={sectionProps}
+                    selectedRows={selectedRows}
+                    setSelectedRows={setSelectedRows}
+                  />
+                </>
+              )}
+
+              {showBookShelfPdf && (
                 <SupplementaryFiles
                   checkboxColumn={checkboxColumn}
                   deleteFileMutation={deleteSupplementaryFile}
@@ -235,7 +278,7 @@ const Files = ({ values = {}, canUpload }) => {
                   sectionProps={sectionProps}
                   selectedRows={selectedRows}
                   setSelectedRows={setSelectedRows}
-                  title="Publisher PDFs"
+                  title="Bookshelf Display PDFs"
                 />
               )}
               <SupplementaryFiles
@@ -284,6 +327,14 @@ const Files = ({ values = {}, canUpload }) => {
             </Wrapper>
             <ActionBar
               leftComponent={[
+                <Button
+                  key="sumbit"
+                  onClick={() => {}}
+                  outlined
+                  status="primary"
+                >
+                  Submit
+                </Button>,
                 <Button
                   icon="download"
                   key="book"

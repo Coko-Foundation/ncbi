@@ -3,7 +3,7 @@
 
 import React, { useEffect, useState } from 'react'
 import moment from 'moment'
-import { groupBy, map, cloneDeep } from 'lodash'
+import { cloneDeep } from 'lodash'
 import useUploadFile from '../../common/useUploadFile'
 import { Button, FileSection, FlexSpace } from '..'
 import {
@@ -13,6 +13,7 @@ import {
 } from '../../common/utils'
 import { ColumnRename } from '.'
 import { ConfirmDeleteSupplementaryFile } from '../../Pages/Bookmanager/BookComponent'
+import { getDataTableFiles } from './common'
 
 const ACCEPTED_TYPES_SUPPLEMENTARY =
   '.doc,.docx,application/mswor.pdf,.ppt,.txt,.xml,.csv,.xls ,.mov,.avi,.mpg,.mpeg,.mp4,.mkv,.flv,.wmv,.zip'
@@ -206,35 +207,7 @@ const SupplementaryFiles = ({
         })
   }
 
-  const groupByParentId = {}
-
-  supplementary.files.forEach(file => {
-    if (groupByParentId[file.parentId]) {
-      groupByParentId[file.parentId].push(file)
-    } else {
-      groupByParentId[file.parentId] = [file]
-    }
-  })
-
-  let dataTable = []
-
-  map(groupByParentId, grouped => {
-    grouped.sort((a, b) =>
-      Number(a.versionName) < Number(b.versionName) ? 1 : -1,
-    )
-
-    dataTable = dataTable.concat(grouped)
-  })
-
-  if (!supplementary.more) {
-    dataTable = Object.entries(
-      groupBy(supplementary.files, item => item.parentId),
-    ).map(entries =>
-      entries[1].reduce((prev, current) =>
-        prev.versionName > current.versionName ? prev : current,
-      ),
-    )
-  }
+  const dataTable = getDataTableFiles({ displayFiles: supplementary })
 
   return (
     <FileSection

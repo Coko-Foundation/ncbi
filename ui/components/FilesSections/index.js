@@ -9,4 +9,8 @@ export { default as SupplementaryFiles } from './SupplementaryFiles'
 
 export { default as SourceConvertedFiles } from './SourceConvertedFiles'
 
+export { default as SourceFiles } from './SourceFiles'
+
+export { default as ConvertedFiles } from './ConvertedFiles'
+
 export { default as Support } from './Support'
