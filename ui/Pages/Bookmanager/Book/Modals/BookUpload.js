@@ -11,7 +11,7 @@ import { useMutation } from '@apollo/client'
 import isEmpty from 'lodash/isEmpty'
 import cloneDeep from 'lodash/cloneDeep'
 import styled from 'styled-components'
-import { ErrorText, Icon, Link, Action as ActionButton } from '@pubsweet/ui'
+import { ErrorText, Icon, Action as ActionButton } from '@pubsweet/ui'
 import { th } from '@pubsweet/ui-toolkit'
 import ConstantsContext from '../../../../../app/constantsContext'
 import useUploadFile from '../../../../common/useUploadFile'
@@ -23,7 +23,11 @@ import {
   ProgressBar,
   Button,
 } from '../../../../components'
-import { validateFilesBulkupload } from '../../../../common/utils'
+import {
+  validateFilesBulkupload,
+  WordBulkUploadText,
+  PDFBulkUploadText,
+} from '../../../../common/utils'
 import query from '../../graphql'
 
 const Root = styled.div`
@@ -80,10 +84,6 @@ const RowItem = styled.div`
 
 const RowItemIcon = styled.div`
   flex: 0 1 40px;
-`
-
-const Warning = styled.div`
-  color: #a56a00;
 `
 
 const FixedUploadConvertLoader = styled.div`
@@ -144,6 +144,8 @@ export default ({ book }) => {
     }
   }, [conversionBulkFinished])
 
+  const { workflow } = book
+
   return (
     <Root>
       <ActionButton
@@ -182,40 +184,8 @@ export default ({ book }) => {
         </ModalHeader>
         <ModalBody>
           <>
-            <p>
-              Bulk upload only supports uploading one or more Word documents
-              using the Bookshelf Word template and styled according to the
-              specifications provided in the{' '}
-              <Link
-                target="_blank"
-                to="https://preview.ncbi.nlm.nih.gov/books/NBK310885/"
-              >
-                NCBI Bookshelf Author Guide
-              </Link>
-              . <br />
-              Supplementary files must be uploaded directly to the associated
-              chapter. <br />
-              Document filenames: <br />
-              <ul>
-                <li>are limited to 19 characters in length</li>
-                <li>
-                  should only contain letters, numbers, hyphens, dashes,
-                  periods, and underscores
-                </li>
-                <li>must not begin with a numeral </li>
-                <li>must not contain spaces</li>
-              </ul>
-              Make sure each document has a unique filename. Duplicate filenames
-              within one book will cause problems in the publishing process.{' '}
-              <br />
-              <Warning>
-                WARNING! Do not modify the Word document filename for an
-                existing record when you are updating it.
-              </Warning>
-              Please note that it can take up to 20 to 30 minutes before a
-              preview is available. Any errors in preparing the preview will be
-              reported before a preview may be generated.
-            </p>
+            {workflow === 'word' && <WordBulkUploadText />}
+            {workflow === 'pdf' && <PDFBulkUploadText />}
             <Wrapper>
               <Dropzone {...getRootProps({ className: 'dropzone' })}>
                 <input

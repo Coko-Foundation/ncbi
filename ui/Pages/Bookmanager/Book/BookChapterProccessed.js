@@ -348,7 +348,7 @@ const BookManagerPage = ({
             <BookSettings book={data && data.getBook} key="book_settings" />,
             <BookTeams book={data && data.getBook} key="book_teams" />,
           ],
-          pushRightAfter: data?.getBook.settings.submitFilesByUpload ? 2 : 1,
+          pushRightAfter: canUpload ? 2 : 1,
         },
         type: 'update',
       })

@@ -408,7 +408,7 @@ describe('Book Manager', () => {
     cy.get('[data-test-id="modalBody"]').scrollTo(0, 1500)
 
     cy.contains(
-      'The filename is too long. Filenames are limited to 19 characters',
+      'The filename is too long. Filenames are limited to 20 characters',
     )
 
     cy.contains(
