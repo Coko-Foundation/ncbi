@@ -31,6 +31,7 @@ const StyledButton = styled(UIButton)`
     return th('colorTextReverse')
   }};
   cursor: pointer;
+  margin: ${grid(0.25)} ${grid(0.25)};
   min-width: auto;
   padding: ${grid(0.25)} ${grid(1.5)};
   text-decoration: none;

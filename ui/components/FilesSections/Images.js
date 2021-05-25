@@ -1,17 +1,16 @@
 /* eslint-disable no-unused-expressions */
 /* eslint-disable react/prop-types */
 import React, { useState, useEffect } from 'react'
-import { map } from 'lodash'
 import moment from 'moment'
 import { Button, FileSection, FlexSpace } from '..'
 import {
   getDisplayName,
   getDownloadLink,
   validateSuplementaryFile,
-  validateSuplementaryFileReplace,
 } from '../../common/utils'
 import useUploadFile from '../../common/useUploadFile'
 import { ConfirmDeleteSupplementaryFile } from '../../Pages/Bookmanager/BookComponent'
+import { getDataTableFiles } from './common'
 
 const ACCEPTED_TYPES = '.jpeg,.png,.jpg'
 
@@ -20,8 +19,6 @@ const Images = ({
   disableUploadButton,
   saveFileFn,
   isUploading,
-  renameFile,
-  replaceFileFn,
   deleteFileMutation,
   sectionProps: { workflow, type },
   selectedRows,
@@ -33,8 +30,6 @@ const Images = ({
     more: false,
   })
 
-  const [isReplacing, setIsReplacing] = useState(false)
-  const [cellId, setCellId] = useState(null)
   const canEditImages = workflow !== 'word'
 
   useEffect(() => {
@@ -53,15 +48,10 @@ const Images = ({
     open,
   } = useUploadFile({
     validationFn: uploadedfiles =>
-      isReplacing
-        ? validateSuplementaryFileReplace(
-            uploadedfiles,
-            files.map(x => x.name),
-          )
-        : validateSuplementaryFile(
-            uploadedfiles,
-            files.map(x => x.name),
-          ),
+      validateSuplementaryFile(
+        uploadedfiles,
+        files.map(x => x.name),
+      ),
   })
 
   const isMaxfileVersion = rowData =>
@@ -78,23 +68,13 @@ const Images = ({
       fileSize: file.size,
     }))
 
-    isReplacing
-      ? replaceFileFn({
-          fileUpload: filesUpl,
-          cellId,
-          thenFn: () => {
-            dispatch({
-              type: 'reset',
-            })
-          },
-        })
-      : saveFileFn({
-          fileUpload: filesUpl,
-          dispatch: () =>
-            dispatch({
-              type: 'reset',
-            }),
-        })
+    saveFileFn({
+      fileUpload: filesUpl,
+      dispatch: () =>
+        dispatch({
+          type: 'reset',
+        }),
+    })
   }
 
   useEffect(() => {
@@ -153,29 +133,6 @@ const Images = ({
           <>
             {canEditImages && isMaxfileVersion(rowData) && (
               <FlexSpace>
-                <span
-                  key="upload_btn"
-                  {...getRootProps({
-                    className: 'dropzone',
-                    accept: ACCEPTED_TYPES,
-                    multiple: false,
-                    onClick: e => {
-                      setIsReplacing(true)
-                      setCellId(cellData)
-                      e.stopPropagation()
-                      open()
-                    },
-                  })}
-                >
-                  <input {...getInputProps({ multiple: false })} />
-                  <Button
-                    disabled={disableUploadButton}
-                    outlined
-                    status="primary"
-                  >
-                    Replace
-                  </Button>
-                </span>
                 <ConfirmDeleteSupplementaryFile
                   deleteFileMutation={deleteFileMutation}
                   disabled={disableUploadButton}
@@ -196,25 +153,7 @@ const Images = ({
     },
   ]
 
-  const groupByName = {}
-
-  image?.files?.forEach(file => {
-    if (groupByName[file.name]) {
-      groupByName[file.name].push(file)
-    } else {
-      groupByName[file.name] = [file]
-    }
-  })
-
-  let dataTable = []
-
-  map(groupByName, grouped => {
-    grouped.sort((a, b) =>
-      Number(a.versionName) < Number(b.versionName) ? 1 : -1,
-    )
-
-    dataTable = dataTable.concat(grouped)
-  })
+  const dataTable = getDataTableFiles({ displayFiles: image })
 
   return (
     <FileSection
@@ -229,7 +168,6 @@ const Images = ({
               accept: ACCEPTED_TYPES,
               multiple: true,
               onClick: e => {
-                setIsReplacing(false)
                 e.stopPropagation()
                 open()
               },

@@ -196,7 +196,7 @@ const Files = ({ values = {}, canUpload }) => {
       workflow !== 'word' && !chapterIndependently ? 'Book' : 'Book Component',
   }
 
-  const showBookShelfPdf = workflow !== 'word' && !chapterIndependently
+  const showBookShelfPdf = workflow !== 'word'
 
   //  //#endregion
   return (
@@ -272,6 +272,7 @@ const Files = ({ values = {}, canUpload }) => {
                   disableUploadButton={isFileConverting}
                   files={values?.fileVersions[0]?.pdf || []}
                   hideButtonUpload={canUpload}
+                  multipleUpload={!chapterIndependently}
                   renameFile={renameSupplementaryFile}
                   replaceFileFn={uploadReplaceSupplementaryFn}
                   saveFileFn={uploadSupplementaryFilesFn}
@@ -311,7 +312,7 @@ const Files = ({ values = {}, canUpload }) => {
               <Support
                 checkboxColumn={checkboxColumn}
                 files={values?.fileVersions[0]?.supportFiles || []}
-                hideButtonUpload={canUpload}
+                hideButtonUpload={workflow === 'pdf' && canUpload}
                 sectionProps={sectionProps}
                 selectedRows={selectedRows}
                 setSelectedRows={setSelectedRows}

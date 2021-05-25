@@ -54,8 +54,8 @@ const ConvertedFiles = ({
                     reconvertBookComponent()
                     setblockLoadPrev(true)
                   }}
+                  outlined
                   size="small"
-                  status="primary"
                   title="Load preview"
                 />
                 <Button
@@ -64,8 +64,8 @@ const ConvertedFiles = ({
                   onClick={() => {
                     // reconvertBookComponent()
                   }}
+                  outlined
                   size="small"
-                  status="primary"
                   title="Replace converted xml"
                 />
               </div>

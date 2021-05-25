@@ -6,11 +6,7 @@ import moment from 'moment'
 import { cloneDeep } from 'lodash'
 import useUploadFile from '../../common/useUploadFile'
 import { Button, FileSection, FlexSpace } from '..'
-import {
-  getDisplayName,
-  validateSuplementaryFile,
-  validateSuplementaryFileReplace,
-} from '../../common/utils'
+import { getDisplayName, validateSuplementaryFile } from '../../common/utils'
 import { ColumnRename } from '.'
 import { ConfirmDeleteSupplementaryFile } from '../../Pages/Bookmanager/BookComponent'
 import { getDataTableFiles } from './common'
@@ -24,17 +20,14 @@ const SupplementaryFiles = ({
   saveFileFn,
   isUploading,
   renameFile,
-  replaceFileFn,
   deleteFileMutation,
   title = 'Supplementary',
   selectedRows,
   setSelectedRows,
   checkboxColumn,
   hideButtonUpload,
+  multipleUpload,
 }) => {
-  const [isReplacing, setIsReplacing] = useState(null)
-  const [cellId, setCellId] = useState(null)
-
   const [supplementary, setSupplementaryFiles] = useState({
     files,
     more: false,
@@ -57,12 +50,10 @@ const SupplementaryFiles = ({
     open,
   } = useUploadFile({
     validationFn: uploadedfiles =>
-      isReplacing
-        ? validateSuplementaryFileReplace(uploadedfiles, isReplacing?.name)
-        : validateSuplementaryFile(
-            uploadedfiles,
-            files.map(x => x.name),
-          ),
+      validateSuplementaryFile(
+        uploadedfiles,
+        files.map(x => x.name),
+      ),
   })
 
   const isMaxfileVersion = rowData =>
@@ -139,29 +130,6 @@ const SupplementaryFiles = ({
           <>
             {isMaxfileVersion(rowData) && (
               <FlexSpace>
-                <span
-                  key="upload_btn"
-                  {...getRootProps({
-                    className: 'dropzone',
-                    accept: ACCEPTED_TYPES_SUPPLEMENTARY,
-                    multiple: false,
-                    onClick: e => {
-                      setIsReplacing(rowData)
-                      setCellId(cellData)
-                      e.stopPropagation()
-                      open()
-                    },
-                  })}
-                >
-                  <input {...getInputProps({ multiple: false })} />
-                  <Button
-                    disabled={disableUploadButton}
-                    outlined
-                    status="primary"
-                  >
-                    Replace
-                  </Button>
-                </span>
                 <ConfirmDeleteSupplementaryFile
                   deleteFileMutation={deleteFileMutation}
                   disabled={disableUploadButton}
@@ -188,23 +156,13 @@ const SupplementaryFiles = ({
       fileSize: file.size,
     }))
 
-    isReplacing
-      ? replaceFileFn({
-          fileUpload: filesUpl,
-          cellId,
-          thenFn: () => {
-            dispatch({
-              type: 'reset',
-            })
-          },
-        })
-      : saveFileFn({
-          fileUpload: filesUpl,
-          dispatch: () =>
-            dispatch({
-              type: 'reset',
-            }),
-        })
+    saveFileFn({
+      fileUpload: filesUpl,
+      dispatch: () =>
+        dispatch({
+          type: 'reset',
+        }),
+    })
   }
 
   const dataTable = getDataTableFiles({ displayFiles: supplementary })
@@ -220,15 +178,14 @@ const SupplementaryFiles = ({
             {...getRootProps({
               className: 'dropzone',
               accept: ACCEPTED_TYPES_SUPPLEMENTARY,
-              multiple: true,
+              multiple: multipleUpload,
               onClick: e => {
-                setIsReplacing(false)
                 e.stopPropagation()
                 open()
               },
             })}
           >
-            <input {...getInputProps({ multiple: true })} />
+            <input {...getInputProps({ multiple: multipleUpload })} />
             <Button disabled={disableUploadButton} icon="plus" status="primary">
               Upload files
             </Button>
