@@ -25,8 +25,10 @@ import {
 } from '../../../../components'
 import {
   validateFilesBulkupload,
+  validateXMLFilesBulkupload,
   WordBulkUploadText,
   PDFBulkUploadText,
+  XMLBulkUploadText,
 } from '../../../../common/utils'
 import query from '../../graphql'
 
@@ -117,6 +119,7 @@ export default ({ book }) => {
   }
 
   convertingBookComp = convertingBookComp.map(x => x.metadata?.filename)
+  const { workflow } = book
 
   const {
     dispatch,
@@ -126,7 +129,10 @@ export default ({ book }) => {
     currentFile = {},
     isValid,
   } = useUploadFile({
-    validationFn: files => validateFilesBulkupload(files, convertingBookComp),
+    validationFn: files =>
+      workflow !== 'xml'
+        ? validateFilesBulkupload(files, convertingBookComp)
+        : validateXMLFilesBulkupload(files, convertingBookComp),
   })
 
   const [modalIsOpen, setIsOpen] = useState(false)
@@ -143,8 +149,6 @@ export default ({ book }) => {
       fileList.length = 0
     }
   }, [conversionBulkFinished])
-
-  const { workflow } = book
 
   return (
     <Root>
@@ -186,6 +190,7 @@ export default ({ book }) => {
           <>
             {workflow === 'word' && <WordBulkUploadText />}
             {workflow === 'pdf' && <PDFBulkUploadText />}
+            {workflow === 'xml' && <XMLBulkUploadText />}
             <Wrapper>
               <Dropzone {...getRootProps({ className: 'dropzone' })}>
                 <input
