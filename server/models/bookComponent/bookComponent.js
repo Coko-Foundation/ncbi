@@ -214,7 +214,7 @@ class BookComponent extends BaseModel {
           type: ['string', 'null'],
         },
         status: {
-          default: 'preview',
+          default: 'new-upload',
           type: ['string', 'null'],
         },
         title: {

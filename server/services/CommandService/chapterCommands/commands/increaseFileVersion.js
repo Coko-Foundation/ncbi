@@ -1,5 +1,10 @@
 const pick = require('lodash/pick')
-const { BookComponent, BookComponentVersion } = require('@pubsweet/models')
+
+const {
+  BookComponent,
+  BookComponentVersion,
+  Book,
+} = require('@pubsweet/models')
 
 class IncreaseFileVersionCommand {
   constructor(data) {
@@ -65,6 +70,9 @@ class IncreaseFileVersionCommand {
         .for(bookComponentVersion)
         .insert(this.files)
     }
+
+    const book = Book.query().findOne({ id: this.data.bookId })
+    await book.updateStatus()
 
     return bookComponent
   }

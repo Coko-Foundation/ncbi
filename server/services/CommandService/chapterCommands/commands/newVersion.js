@@ -66,6 +66,9 @@ class NewVersionCommand {
       { relate: true },
     )
 
+    const book = Book.query().findOne({ id: this.data.bookId })
+    await book.updateStatus()
+
     return newVersion
   }
 }

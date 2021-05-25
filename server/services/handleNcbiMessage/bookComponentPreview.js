@@ -8,6 +8,7 @@ const {
   NcbiNotificationMessage,
   BookComponentVersion,
   BookComponent,
+  Book,
 } = require('@pubsweet/models')
 
 const {
@@ -78,6 +79,10 @@ class BookComponentPreview extends HandleNcbiMessage {
           metadata: bookComponentLatestVersion.metadata,
         })
         .findOne({ id: bookComponentLatestVersion.id })
+
+      // Update Book status if necessary
+      const book = Book.query().findOne({ id: bookComponent.bookId })
+      await book.updateStatus()
 
       if (val.hasErrors()) {
         logger.kafka(`Notification data has errors job id: ${val.data.id}`)

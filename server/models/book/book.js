@@ -322,8 +322,16 @@ class Book extends BaseModel {
           },
         },
         status: {
-          enum: ['progress', 'approved', 'archived'],
-          type: ['string', 'progress'],
+          enum: [
+            'new-book',
+            'in-production',
+            'error',
+            'preview',
+            'in-review',
+            'pre-published',
+            'published',
+          ],
+          type: ['string', 'new-book'],
         },
         title: {
           type: ['string', 'null'],
@@ -374,6 +382,41 @@ class Book extends BaseModel {
 
   getFileAbstract() {
     return this.$query().joinEager('fileAbstract')
+  }
+
+  async updateStatus() {
+    let status = null
+
+    const bookComponents = await BookComponent.query().find({
+      bookId: this.id,
+      parentId: null,
+    })
+
+    if (!this.settings.chapterIndependently) {
+      if (
+        bookComponents.every(bc => bc.status === bookComponents[0].status) &&
+        this.status !== bookComponents[0].status
+      ) {
+        status = bookComponents[0].status
+      } else if (this.status !== 'in-production') {
+        status = 'in-production'
+      }
+    } else {
+      const {
+        status: fileVersionStatus,
+      } = await bookComponents[0]
+        .getBookComponentVersions()
+        .orderByRaw('file_versions.version_name::int desc')
+
+      if (this.status !== fileVersionStatus) {
+        status = fileVersionStatus
+      }
+    }
+
+    if (status) {
+      this.status = status
+      await this.save()
+    }
   }
 
   static async create(data) {
