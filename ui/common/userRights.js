@@ -6,48 +6,29 @@ const oneOf = (...arg) => {
   return cond
 }
 
-export const canUploadBulk = ({ currentUser, organizationid, bookId }) => {
-  const {
-    orgAdminForOrganisation,
-    editorForOrganisation,
-    editorForBook,
-    authorForBook,
-    isSysAdmin,
-  } = currentUser.auth
-
-  const isOrgAdmin = orgAdminForOrganisation.includes(organizationid)
-  const isEditor = editorForOrganisation.includes(organizationid)
-  const isEditorForBook = editorForBook.includes(bookId)
-  const isAuthorForBook = authorForBook.includes(bookId)
-
-  return oneOf(
-    isSysAdmin,
-    isOrgAdmin,
-    isEditor,
-    isEditorForBook,
-    isAuthorForBook,
-  )
-}
-
-export const canUploadFilesTab = ({
+export const hasOneModifierRole = ({
   currentUser,
   organizationid,
   bookId,
   bookComponentId,
 }) => {
   const {
+    isSysAdmin,
     orgAdminForOrganisation,
-    editorForOrganisation,
+
     editorForBook,
     authorForBook,
+    editorForBookComponent,
     authorForBookComponent,
-    isSysAdmin,
   } = currentUser.auth
 
   const isOrgAdmin = orgAdminForOrganisation.includes(organizationid)
-  const isEditor = editorForOrganisation.includes(organizationid)
   const isEditorForBook = editorForBook.includes(bookId)
   const isAuthorForBook = authorForBook.includes(bookId)
+
+  const isEditorForBookComponent = editorForBookComponent.includes(
+    bookComponentId,
+  )
 
   const isAuthorForBookComponent = authorForBookComponent.includes(
     bookComponentId,
@@ -56,9 +37,60 @@ export const canUploadFilesTab = ({
   return oneOf(
     isSysAdmin,
     isOrgAdmin,
-    isEditor,
     isEditorForBook,
     isAuthorForBook,
+    isEditorForBookComponent,
     isAuthorForBookComponent,
   )
+}
+
+export const canUploadBulk = ({ currentUser, organizationid, bookId }) => {
+  const {
+    orgAdminForOrganisation,
+    editorForBook,
+    authorForBook,
+    isSysAdmin,
+  } = currentUser.auth
+
+  const isOrgAdmin = orgAdminForOrganisation.includes(organizationid)
+  const isEditorForBook = editorForBook.includes(bookId)
+  const isAuthorForBook = authorForBook.includes(bookId)
+
+  return oneOf(isSysAdmin, isOrgAdmin, isEditorForBook, isAuthorForBook)
+}
+
+export const canUploadFilesTab = ({
+  currentUser,
+  organizationid,
+  bookId,
+  bookComponentId,
+}) => {
+  return hasOneModifierRole({
+    currentUser,
+    organizationid,
+    bookId,
+    bookComponentId,
+  })
+}
+
+export const isOnlyPreviewer = ({
+  currentUser,
+  organizationid,
+  bookId,
+  bookComponentId,
+}) => {
+  const hasOneofModifierRoles = hasOneModifierRole({
+    currentUser,
+    organizationid,
+    bookId,
+    bookComponentId,
+  })
+
+  const { previewerForBook, previewerForBookComponent } = currentUser.auth
+
+  const isPreviewer =
+    previewerForBook.includes(bookId) ||
+    previewerForBookComponent.includes(bookComponentId)
+
+  return !hasOneofModifierRoles && isPreviewer
 }

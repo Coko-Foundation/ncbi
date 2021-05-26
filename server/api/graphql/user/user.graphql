@@ -24,6 +24,7 @@ type Auth {
   previewerForBook: [ID!]!
 
   authorForBookComponent: [ID!]!
+  editorForBookComponent: [ID!]!
   previewerForBookComponent: [ID!]!
 }
 
