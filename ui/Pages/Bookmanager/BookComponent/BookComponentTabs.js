@@ -38,6 +38,24 @@ const BookComponentTabs = ({
       x => x.bookComponentVersionId === bookComponent.bookComponentVersionId,
     ) > -1
 
+  const { currentUser } = useContext(CurrentUserContext)
+  // Both workflows allow file uploads in the UI, however in the PDF workflow only System admins and the PDF2XML vendor have permission to do this.
+  const allowPdfXmlVendor = false
+
+  const isOnlyPreviewerRole = isOnlyPreviewer({
+    currentUser,
+    organizationid,
+    bookId: book.id,
+    bookComponentId: bookComponent.id,
+  })
+
+  const hasOneModifierRoles = hasOneModifierRole({
+    currentUser,
+    organizationid,
+    bookId: book.id,
+    bookComponentId: bookComponent.id,
+  })
+
   const previewTab = {
     label: 'Preview',
     key: '#preview',
@@ -54,6 +72,8 @@ const BookComponentTabs = ({
     content: (
       <TabContainer>
         <Files
+          allowPdfXmlVendor={allowPdfXmlVendor}
+          canUpload={hasOneModifierRoles}
           values={{
             workflow: book.workflow,
             chapterIndividually: book.settings.chapterIndividually,
@@ -108,22 +128,6 @@ const BookComponentTabs = ({
       </TabContainer>
     ),
   }
-
-  const { currentUser } = useContext(CurrentUserContext)
-
-  const isOnlyPreviewerRole = isOnlyPreviewer({
-    currentUser,
-    organizationid,
-    bookId: book.id,
-    bookComponentId: bookComponent.id,
-  })
-
-  const hasOneModifierRoles = hasOneModifierRole({
-    currentUser,
-    organizationid,
-    bookId: book.id,
-    bookComponentId: bookComponent.id,
-  })
 
   let sections = null
 

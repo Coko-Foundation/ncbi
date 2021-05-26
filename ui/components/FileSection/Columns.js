@@ -46,7 +46,7 @@ export const sourceFile = {
     return (
       <>
         <ButtonGroup>
-          <StyledLink to={getDownloadLink(rowData.sourceFile.id, 'source')}>
+          <StyledLink to={getDownloadLink(rowData.sourceFile?.id, 'source')}>
             {cellData?.name}
           </StyledLink>
         </ButtonGroup>
