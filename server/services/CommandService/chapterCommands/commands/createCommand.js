@@ -7,6 +7,7 @@ const {
   Division,
   TeamMember,
   Team,
+  Book,
 } = require('@pubsweet/models')
 
 const DivisionService = require('../../../division/divisionService')
@@ -60,6 +61,9 @@ class CreateCommand {
     await this.addUserToTeams(bookComponentInstance)
 
     await this.createChannels(createdBookComponent)
+
+    const book = Book.query().findOne({ id: this.data.bookId })
+    await book.updateStatus()
 
     return createdBookComponent
   }

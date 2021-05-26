@@ -363,6 +363,8 @@ const submitBookComponents = async (_, { bookComponents }, context) => {
     msg = await iteration.next()
   }
 
+  await book.updateStatus()
+
   book = await book.getDivisions()
 
   let bookComponentsDiv = flatten(

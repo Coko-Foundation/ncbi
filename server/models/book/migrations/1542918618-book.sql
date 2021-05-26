@@ -15,7 +15,7 @@ create table books (
   collections jsonb,
   
   -- own
-  status text default 'progress',
+  status text default 'new-book',
   agreement Boolean NOT NULL default false,
   domain_id text,
   domain text,

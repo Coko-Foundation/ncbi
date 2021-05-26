@@ -44,6 +44,7 @@ class CreateCommand {
     if (status === 201) {
       const book = await Book.create({
         ...omit(this.data, ['user', 'clone_from']),
+        status: 'new-book',
         domainId: `${data.body.id}`,
       })
 

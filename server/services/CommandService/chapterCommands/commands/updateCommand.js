@@ -1,6 +1,7 @@
 const omit = require('lodash/omit')
 
 const {
+  Book,
   BookComponent,
   BookComponentVersion,
   Division,
@@ -56,6 +57,9 @@ class UpdateCommand {
         .for(bookComponentLatestVersion)
         .insert(this.files)
     }
+
+    const book = Book.query().findOne({ id: bookComponent.bookId })
+    await book.updateStatus()
 
     return bookComponent
   }
