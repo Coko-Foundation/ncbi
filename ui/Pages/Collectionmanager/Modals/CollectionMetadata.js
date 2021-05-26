@@ -32,11 +32,13 @@ const Root = styled.div`
 
 export default ({ collection }) => {
   const [modalIsOpen, setIsOpen] = useState(false)
-  !collection.metadata.notes ? (collection.metadata.notes = []) : null
-  !collection.metadata.author ? (collection.metadata.author = []) : null
-  !collection.metadata.editor ? (collection.metadata.editor = []) : null
 
   const [collectionData, setcollectionData] = useState(cloneDeep(collection))
+
+  !collection.metadata.notes ? (collectionData.metadata.notes = []) : null
+  !collection.metadata.author ? (collectionData.metadata.author = []) : null
+  !collection.metadata.editor ? (collectionData.metadata.editor = []) : null
+
   const modalRef = useRef(null)
 
   const [updateCollectionMeta, { loading }] = useMutation(

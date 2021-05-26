@@ -64,23 +64,15 @@ const Basic = ({
 
   useEffect(() => {
     if (values.workflow === WORD) {
-      setFieldValue('settings.submitFilesByUpload', true)
       setFieldValue('settings.chapterIndependently', true)
-    }
-
-    if (values.workflow === XML) {
-      setFieldValue('settings.submitFilesByUpload', false)
     }
   }, [values.workflow])
 
-  const arrayWorkflosw = [pdf, word, xml]
+  const arrayWorkflows = [pdf, word, xml]
 
-  const disableWorkflow = arrayWorkflosw.filter(x => x === true).length === 1
+  const disableWorkflow = arrayWorkflows.filter(x => x === true).length === 1
 
   const disableSubmitionType = values.workflow === WORD
-
-  const disableSubmitionFiles =
-    values.workflow === WORD || values.workflow === XML
 
   useImperativeHandle(formikFormRef, () => ({
     triggerSave: async () => {
@@ -141,36 +133,9 @@ const Basic = ({
                   {s('book.individualchapters')}
                 </Label>
               </Column>
-
-              <Column grow={0}>
-                <div>{s('book.submitFilesbyUpload')}</div>
-
-                <Label disabled={disableSubmitionFiles}>
-                  <Radio
-                    checked={values.settings.submitFilesByUpload}
-                    disabled={disableSubmitionFiles}
-                    name="submitFilesByUpload"
-                    onChange={event => {
-                      setFieldValue('settings.submitFilesByUpload', true)
-                    }}
-                  />
-                  {s('book.UploadFilesinBCMS')}
-                </Label>
-                <Label disabled={disableSubmitionFiles}>
-                  <Radio
-                    checked={!values.settings.submitFilesByUpload}
-                    disabled={disableSubmitionFiles}
-                    name="submitFilesByUpload"
-                    onChange={event => {
-                      setFieldValue('settings.submitFilesByUpload', false)
-                    }}
-                  />
-                  {s('book.FTPaccount')}
-                </Label>
-              </Column>
               {organizationType === 'funder' && (
                 <Column grow={0}>
-                  <div>{s('form.acceptSubmissionAwardees')}:</div>
+                  <div>{s('form.contentType')}:</div>
                   <Label>
                     <Radio
                       checked={values.settings.author_manuscript}
@@ -282,7 +247,6 @@ const FormBook = withFormik({
         chapterIndependently: false,
         formatPublicationDate: null,
         formatChapterDate: null,
-        submitFilesByUpload: null,
       },
       metadata: {
         pub_date: '',

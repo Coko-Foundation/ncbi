@@ -70,7 +70,6 @@ class FtpSubmitPackage extends HandleNcbiMessage {
               chapterIndependently: false,
               formatPublicationDate: 'YYYY',
               formatChapterDate: null,
-              submitFilesByUpload: false,
             },
             user: null,
           })

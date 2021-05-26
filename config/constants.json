@@ -46,7 +46,7 @@
     "contributors": "Contributors",
     "publisher": "Publisher",
     "sourceSubmissions": "Source submissions",
-    "acceptSubmissionAwardees": "Accept submission by Awardees",
+    "contentType": "Content type",
     "authorManuscript": "Author manuscript",
     "publishedPDF": "Published PDF",
     "prepublicationdraft": "Prepublication draft",
@@ -137,9 +137,6 @@
     "submissionType": "Submission type",
     "wholeBook": "whole book",
     "individualchapters": " individual chapters",
-    "submitFilesbyUpload": "Submit files by",
-    "UploadFilesinBCMS": "Upload Files in BCMS",
-    "FTPaccount": "  FTP account",
     "titleInformation": "Title information",
     "contentSubmition": "Content submission",
     "dateFormats": "Date Formats",
@@ -179,7 +176,7 @@
       "dateUpdated": "Date updated"
     },
     "displayHeadings": {
-      "name": "Display headings",
+      "name": "Display headings depth",
       "chapterTitle": "Chapter title only",
       "chapterTitleMainSectionHeadings": "Chapter title and main section headings"
     }
