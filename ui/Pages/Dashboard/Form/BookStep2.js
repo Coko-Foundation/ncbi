@@ -5,7 +5,6 @@
 /* eslint-disable jsx-a11y/label-has-for */
 /* eslint-disable react/prop-types */
 import React, { useImperativeHandle, useContext } from 'react'
-import { useQuery } from '@apollo/client'
 import { withFormik, Form, Field } from 'formik'
 import { ErrorText } from '@pubsweet/ui'
 import { isEmpty } from 'lodash'
@@ -21,14 +20,12 @@ import {
 } from '../../../components'
 import ConstantsContext from '../../../../app/constantsContext'
 import { getPdfDowloadSettings } from '../../../common/utils'
-import query from '../graphql'
 
 const InputWrapperSpace = styled(InputWrapper)`
   justify-content: space-between;
 
   div {
     display: flex;
-    justify-content: end;
   }
 `
 
@@ -47,6 +44,7 @@ const Basic = ({
   organizationType,
 }) => {
   const removeOptions = !(book.workflow === PDF || book.workflow === XML)
+  const wholebook = !book.settings.chapterIndependently
 
   const {
     createDisplayPDFdownload,
@@ -69,10 +67,6 @@ const Basic = ({
 
       if (isEmpty(metadata) && isEmpty(settings) && isEmpty(remainingValues)) {
         // eslint-disable-next-line no-param-reassign
-        values.collections = values.collections
-          ? [values.collections]
-          : values.collections
-
         return values
       }
 
@@ -122,24 +116,6 @@ const Basic = ({
     },
   ]
 
-  const { data } = useQuery(query.GET_COLLECTIONS, {
-    fetchPolicy: 'no-cache',
-    variables: {
-      input: {
-        skip: 0,
-        take: -1,
-        search: {
-          criteria: [
-            {
-              field: 'organisation_id',
-              operator: { eq: values.organisationId },
-            },
-          ],
-        },
-      },
-    },
-  })
-
   const isOff = createDisplayPDFdownload.show
     ? values.settings.createdisplayPDFDownload
     : values.settings.publishPdfDownload
@@ -164,16 +140,18 @@ const Basic = ({
         <ColumnWraper>
           <Column grow={0}>
             <strong>{s('book.publishingSettings')}*</strong>
-            <InputWrapperSpace>
-              <label htmlFor="supportMultiplePublishedVersions">
-                {s('book.supportMultiplePublishedVersions')}
-              </label>
-              <Field
-                checked
-                component={ToggleComponent}
-                name="settings.multiplePublishedVersions"
-              />
-            </InputWrapperSpace>
+            {!wholebook && (
+              <InputWrapperSpace>
+                <label htmlFor="supportMultiplePublishedVersions">
+                  {s('book.supportMultiplePublishedVersions')}
+                </label>
+                <Field
+                  checked
+                  component={ToggleComponent}
+                  name="settings.multiplePublishedVersions"
+                />
+              </InputWrapperSpace>
+            )}
             <InputWrapperSpace>
               <label htmlFor="approvalPreview">
                 {s('book.requireApprovalPreview')}
@@ -215,7 +193,11 @@ const Basic = ({
               <>
                 {displayPDFdownload.show && (
                   <InputWrapper>
-                    <label htmlFor="displayPDF"> {s('book.displayPDF')}</label>
+                    <label htmlFor="displayPDF">
+                      {`${s('book.displayPDF')} ${
+                        wholebook ? ': wholebook' : ''
+                      }`}
+                    </label>
                     <Field
                       component={ToggleComponent}
                       name="settings.publishPdfDownload"
@@ -231,7 +213,9 @@ const Basic = ({
                 {createDisplayPDFdownload.show && (
                   <InputWrapper>
                     <label htmlFor="displayPDF">
-                      {s('book.createdisplayPDF')}
+                      {`${s('book.createdisplayPDF')} ${
+                        wholebook ? ':wholebook' : ''
+                      }`}
                     </label>
                     <Field
                       component={ToggleComponent}
@@ -245,36 +229,40 @@ const Basic = ({
                     />
                   </InputWrapper>
                 )}
-                <InputWrapper>
-                  <Field
-                    checked={values.settings.eachChapter}
-                    component={CheckBoxComponent}
-                    disabled={disableEachChapter}
-                    label={s('book.eachChapter')}
-                    name="settings.eachChapter"
-                    onClick={() => {
-                      setFieldValue(
-                        `settings.eachChapter`,
-                        !values.settings.eachChapter,
-                      )
-                    }}
-                  />
-                </InputWrapper>
-                <InputWrapper>
-                  <Field
-                    checked={values.settings.wholeBook}
-                    component={CheckBoxComponent}
-                    disabled={disableWholeBook}
-                    label={s('book.wholeBook')}
-                    name="settings.wholeBook"
-                    onClick={() => {
-                      setFieldValue(
-                        `settings.wholeBook`,
-                        !values.settings.wholeBook,
-                      )
-                    }}
-                  />
-                </InputWrapper>
+                {!wholebook && (
+                  <>
+                    <InputWrapper>
+                      <Field
+                        checked={values.settings.eachChapter}
+                        component={CheckBoxComponent}
+                        disabled={disableEachChapter}
+                        label={s('book.eachChapter')}
+                        name="settings.eachChapter"
+                        onClick={() => {
+                          setFieldValue(
+                            `settings.eachChapter`,
+                            !values.settings.eachChapter,
+                          )
+                        }}
+                      />
+                    </InputWrapper>
+                    <InputWrapper>
+                      <Field
+                        checked={values.settings.wholeBook}
+                        component={CheckBoxComponent}
+                        disabled={disableWholeBook}
+                        label={s('book.wholeBook')}
+                        name="settings.wholeBook"
+                        onClick={() => {
+                          setFieldValue(
+                            `settings.wholeBook`,
+                            !values.settings.wholeBook,
+                          )
+                        }}
+                      />
+                    </InputWrapper>
+                  </>
+                )}
               </>
             )}
             {errors?.settings?.publishPdfDownload ? (
@@ -284,53 +272,37 @@ const Basic = ({
         </ColumnWraper>
         <br />
 
-        <ColumnWraper>
-          <Column grow={0}>
-            <Field
-              component={SelectComponent}
-              label={s('book.addBookToCollection')}
-              name="collections"
-              options={(data?.getCollections?.results || []).map(
-                collection => ({
-                  value: collection.id,
-                  label: collection.title?.replace(/<\/?[^>]+(>|$)/g, ''),
-                }),
-              )}
-              placeholder="Select collection"
-              strong
-            />
-          </Column>
-          <Column grow={0} />
-        </ColumnWraper>
         <br />
         <strong>{s('book.tableOfContents')}</strong>
         <ColumnWraper>
-          <Column grow={0}>
-            <InputWrapperSpace>
-              <label htmlFor="settings.toc.group_chapters_in_parts">
-                {s('book.groupChaptersIntoParts')}
-              </label>
-              <Field
-                component={ToggleComponent}
-                name="settings.group_chapters_in_parts"
-                onClick={value => {
-                  if (!value) {
-                    setFieldValue('settings.add_body_to_parts', value)
-                  }
-                }}
-              />
-            </InputWrapperSpace>
-            <InputWrapper>
-              <label htmlFor="settings.toc.order_chapters_by">
-                {s('book.orderChaptersBy')}
-              </label>
-              <Field
-                component={SelectComponent}
-                name="settings.toc.order_chapters_by"
-                options={orderChapterOptions}
-              />
-            </InputWrapper>
-          </Column>
+          {!wholebook && (
+            <Column grow={0}>
+              <InputWrapperSpace>
+                <label htmlFor="settings.toc.group_chapters_in_parts">
+                  {s('book.groupChaptersIntoParts')}
+                </label>
+                <Field
+                  component={ToggleComponent}
+                  name="settings.group_chapters_in_parts"
+                  onClick={value => {
+                    if (!value) {
+                      setFieldValue('settings.add_body_to_parts', value)
+                    }
+                  }}
+                />
+              </InputWrapperSpace>
+              <InputWrapper>
+                <label htmlFor="settings.toc.order_chapters_by">
+                  {s('book.orderChaptersBy')}
+                </label>
+                <Field
+                  component={SelectComponent}
+                  name="settings.toc.order_chapters_by"
+                  options={orderChapterOptions}
+                />
+              </InputWrapper>
+            </Column>
+          )}
           <Column grow={0}>
             {removeOptions && (
               <InputWrapper>
@@ -408,7 +380,6 @@ const FormBook = withFormik({
   },
   mapPropsToValues: ({ values, book }) => {
     return {
-      collections: null,
       book,
       settings: {
         citationType: null,
@@ -418,7 +389,8 @@ const FormBook = withFormik({
         publishPdfDownload: (values || {}).publishPdfDownload || false,
         createdisplayPDFDownload:
           (values || {}).createdisplayPDFDownload || false,
-        wholeBook: (values || {}).wholeBook || false,
+        wholeBook: !values?.settings?.chapterIndependently || false,
+
         eachChapter: (values || {}).eachChapter || false,
         requireApprovalPreview: (values || {}).requireApprovalPreview || false,
         group_chapters_in_parts: false,

@@ -10,7 +10,7 @@ const cloneDeep = require('lodash/cloneDeep')
 const FileType = require('file-type')
 const concat = require('concat-stream')
 
-const { Book, Collection, File } = require('@pubsweet/models')
+const { Book, File } = require('@pubsweet/models')
 
 const { domainRequest } = require('../../../axiosService')
 
@@ -126,13 +126,9 @@ class UpdateCommand {
         .patch({
           ...this.data,
           settings: merge(book.settings, this.data.settings),
-          collections: this.data.collections || [],
         })
         .findOne({ id: this.id })
         .returning('*')
-
-      // check and update if needed
-      await this.updateCollection(book)
 
       // check and update if needed
       await this.updateComponentsOrder(updatedBook, book)
@@ -229,23 +225,6 @@ class UpdateCommand {
     // use relations to delete automatically
     if (restUpdate.fileCoverId === null && book.fileCoverId !== null) {
       await File.query().deleteById(book.fileCoverId)
-    }
-  }
-
-  async updateCollection(book) {
-    if (this.data.collections) {
-      await Promise.all(
-        this.data.collections.map(async id => {
-          const col = await Collection.query().findOne({ id })
-
-          col.books.push(book.id)
-
-          // eslint-disable-next-line no-return-await
-          return await Collection.query()
-            .patch({ books: col.books })
-            .whereIn('id', this.data.collections)
-        }),
-      )
     }
   }
 }

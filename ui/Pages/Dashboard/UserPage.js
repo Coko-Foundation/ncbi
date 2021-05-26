@@ -40,27 +40,19 @@ const UserPage = props => {
 
   const { s } = useContext(ConstantsContext)
   const { currentUser } = useContext(CurrentUserContext)
-  const isSystemAdmin = currentUser && currentUser.auth?.isSysAdmin
 
-  const isOrgAdmin =
-    currentUser &&
-    currentUser.auth.orgAdminForOrganisation.length > 0 &&
-    currentUser.auth.orgAdminForOrganisation.filter(x => x === organizationid)
-      .length === 1
+  const {
+    orgAdminForOrganisation,
+    editorForOrganisation,
+    isSysAdmin: isAdmin,
+  } = currentUser.auth
 
-  const hasAllTabRights = isSystemAdmin || isOrgAdmin
+  const isOrgAdmin = orgAdminForOrganisation.includes(organizationid)
 
-  const currentOrg = currentUser.organisations.find(
-    x => x.id === organizationid,
-  )
+  const isEditor = editorForOrganisation.includes(organizationid)
+  const canCreateBookCollection = isAdmin || isOrgAdmin || isEditor
 
-  // todo add rights for editors to users tab
-  const IsEditor = currentOrg?.teams?.find(x => x.role === 'editor')
-    ? currentOrg?.teams
-        ?.find(x => x.role === 'editor')
-        .members?.findIndex(x => x.user?.id === currentUser.id) > -1
-    : false
-
+  const hasAllTabRights = isAdmin || isOrgAdmin
   const setPageMenu = useMenu()
 
   useEffect(() => {
@@ -69,7 +61,7 @@ const UserPage = props => {
         payload: {
           page: [
             <strong key="title">{organization?.getOrganisation.name}</strong>,
-            !isSystemAdmin ? (
+            !isAdmin ? (
               <OrganizationAccess
                 currentUser={currentUser}
                 key="organization-access"
@@ -89,7 +81,7 @@ const UserPage = props => {
       label: 'Books and collections',
       content: (
         <BooksCollectionsPage
-          canCreate
+          canCreateBookCollection={canCreateBookCollection}
           organization={organization?.getOrganisation}
           props={props}
         />
@@ -103,7 +95,7 @@ const UserPage = props => {
       label: 'Books and collections',
       content: (
         <BooksCollectionsPage
-          canCreate
+          canCreateBookCollection={canCreateBookCollection}
           organization={organization?.getOrganisation}
           props={props}
         />
@@ -127,7 +119,7 @@ const UserPage = props => {
       label: 'Books and collections',
       content: (
         <BooksCollectionsPage
-          canCreate
+          canCreateBookCollection={canCreateBookCollection}
           organization={organization?.getOrganisation}
           props={props}
         />
@@ -168,7 +160,7 @@ const UserPage = props => {
 
   if (hasAllTabRights) {
     returnSections = allSections
-  } else if (IsEditor) {
+  } else if (isEditor) {
     returnSections = editorSections
   } else {
     returnSections = sections

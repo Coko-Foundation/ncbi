@@ -102,7 +102,6 @@ type SettingsBook {
   formatChapterDate: String
   group_chapters_in_parts: Boolean
   add_body_to_parts: Boolean
-  submitFilesByUpload: Boolean
 }
 
 input SettingsBookInput {
@@ -119,7 +118,6 @@ input SettingsBookInput {
   formatChapterDate: String
   group_chapters_in_parts: Boolean
   add_body_to_parts: Boolean
-  submitFilesByUpload: Boolean
 }
 
 input TocSettingsInput {
@@ -153,7 +151,6 @@ input UpdateInput {
   settings: SettingsBookInput
   domain: String
   bookId: String
-  collections: [ID]
 }
 
 input MetadataBookInput {

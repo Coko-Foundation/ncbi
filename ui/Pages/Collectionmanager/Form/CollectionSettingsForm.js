@@ -147,7 +147,7 @@ const Basic = ({
           <Column>
             <Label>{s('form.sourceSubmissions')}</Label>
             <br />
-            <div>{s('form.acceptSubmissionAwardees')}:</div>
+            <div>{s('form.contentType')}:</div>
             <br />
             <Field
               component={ToggleComponent}

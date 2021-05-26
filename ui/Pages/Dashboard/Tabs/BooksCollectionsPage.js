@@ -1,19 +1,18 @@
 /* eslint-disable no-underscore-dangle */
 /* eslint-disable no-unused-vars */
 /* eslint-disable react/prop-types */
-import React, { useState } from 'react'
+import React, { useState, useContext } from 'react'
 import styled from 'styled-components'
-import { TextField, Icon } from '@pubsweet/ui'
+import { TextField } from '@pubsweet/ui'
 import { grid } from '@pubsweet/ui-toolkit'
-import { useQuery } from '@apollo/client'
 import query from '../graphql'
 import { Table } from '../../../components/Datatable'
 import useMenu from '../../../common/useMenu'
+// import CurrentUserContext from '../../../../app/userContext'
 
 import {
   DocumentIcon,
   TableWithToolbar,
-  SecondaryMenu,
   Button,
   NavBar,
   SvgIcon,
@@ -101,7 +100,7 @@ const NavigationBar = () => {
 }
 
 const BooksCollectionsPage = ({
-  canCreate,
+  canCreateBookCollection,
   organization,
   props: {
     history,
@@ -201,7 +200,7 @@ const BooksCollectionsPage = ({
 
   return (
     <Root>
-      {canCreate && (
+      {canCreateBookCollection && (
         <ButtonsWrapper>
           <ButtonGroup>
             <CreateBook organization={organization} />
