@@ -1,6 +1,5 @@
-/* eslint-disable no-unused-vars */
 /* eslint-disable react/prop-types */
-import React, { useState } from 'react'
+import React from 'react'
 import { useMutation } from '@apollo/client'
 import { getOperationName } from '@apollo/client/utilities'
 import { th } from '@pubsweet/ui-toolkit'
@@ -8,6 +7,7 @@ import 'react-datepicker/dist/react-datepicker.css'
 import styled from 'styled-components'
 import { cloneDeep } from 'lodash'
 import config from 'config'
+
 import {
   SourceConvertedFiles,
   SourceFiles,

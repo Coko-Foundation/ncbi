@@ -2,9 +2,13 @@
 import React, { useState, useEffect } from 'react'
 import styled from 'styled-components'
 import { Link } from '@pubsweet/ui'
-import { Status, FileSection, Button } from '..'
+import { FileSection, Button } from '..'
 import { getDownloadLink } from '../../common/utils'
 import { getDataTableFiles } from './common'
+import {
+  versionName as versionNameCol,
+  status as statusCol,
+} from '../FileSection/Columns'
 
 const StyledLink = styled(Link)`
   min-width: 0;
@@ -77,27 +81,8 @@ const ConvertedFiles = ({
       disableSort: true,
       label: 'File name ',
     },
-
-    {
-      cellRenderer: () => ({ cellData }) => <>V{cellData}</>,
-      dataKey: 'versionName',
-      disableSort: true,
-      label: 'File Version',
-      width: 350,
-    },
-    {
-      cellRenderer: () => ({ cellData, rowData }) => (
-        <Status
-          locked={files[0]?.id !== rowData.id}
-          status={cellData}
-          type="file"
-        />
-      ),
-      dataKey: 'status',
-      disableSort: true,
-      label: 'Status',
-      width: 450,
-    },
+    versionNameCol,
+    statusCol,
   ]
 
   const dataTable = getDataTableFiles({ displayFiles })

@@ -4,18 +4,15 @@ import config from 'config'
 import styled from 'styled-components'
 import { Link } from '@pubsweet/ui'
 import useUploadFile from '../../common/useUploadFile'
-import { Status, Button, ButtonGroup, FileSection } from '..'
-import {
-  getDisplayName,
-  getDownloadLink,
-  validateFileName,
-  getLongDate,
-} from '../../common/utils'
+import { Button, FileSection } from '..'
+import { validateFileName } from '../../common/utils'
 
-const StyledLink = styled(Link)`
-  min-width: 0;
-  text-transform: none;
-`
+import {
+  versionName as versionNameCol,
+  created as createdCol,
+  sourceFile,
+  status as statusCol,
+} from '../FileSection/Columns'
 
 const ButtonWrapper = styled.div`
   align-items: center;
@@ -54,43 +51,10 @@ const SourceConvertedFiles = ({
   const [blockLoadPrev, setblockLoadPrev] = useState(false)
 
   const columns = [
-    {
-      cellRenderer: () => ({ cellData, rowData }) => {
-        return (
-          <>
-            <ButtonGroup>
-              <StyledLink to={getDownloadLink(rowData.sourceFile.id, 'source')}>
-                {cellData?.name}
-              </StyledLink>
-            </ButtonGroup>
-          </>
-        )
-      },
-      dataKey: 'sourceFile',
-      disableSort: true,
-      label: 'Source ',
-    },
+    sourceFile,
 
-    {
-      cellRenderer: () => ({ cellData }) => <>V{cellData}</>,
-      dataKey: 'versionName',
-      disableSort: true,
-      label: 'File Version',
-      width: 350,
-    },
-    {
-      cellRenderer: () => ({ cellData, rowData }) => (
-        <Status
-          locked={files[0]?.id !== rowData.id}
-          status={cellData}
-          type="file"
-        />
-      ),
-      dataKey: 'status',
-      disableSort: true,
-      label: 'Status',
-      width: 450,
-    },
+    versionNameCol,
+    statusCol,
     {
       cellRenderer: () => ({ cellData, rowData }) => {
         if (!rowData.convertedFile) return '-'
@@ -136,6 +100,7 @@ const SourceConvertedFiles = ({
       width: 800,
     },
 
+<<<<<<< HEAD
     {
       cellRenderer: () => ({ cellData, rowData }) => (
         <>
@@ -149,22 +114,10 @@ const SourceConvertedFiles = ({
       label: 'Uploaded ',
       width: 1150,
     },
+=======
+    createdCol,
+>>>>>>> refactor(client): file sections
   ]
-
-  if (workflow === 'pdf')
-    columns.splice(1, 0, {
-      cellRenderer: () => ({ cellData, rowData }) => {
-        return (
-          <StyledLink to={getDownloadLink(rowData.sourceFile.id, 'source')}>
-            {cellData?.name}
-          </StyledLink>
-        )
-      },
-      dataKey: 'sourceFile',
-      disableSort: true,
-      label: 'Vendor PDF',
-      width: 350,
-    })
 
   return (
     <FileSection

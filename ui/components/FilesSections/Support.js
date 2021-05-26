@@ -1,16 +1,16 @@
 /* eslint-disable no-unused-expressions */
 /* eslint-disable react/prop-types */
 import React, { useState, useEffect } from 'react'
-import moment from 'moment'
-import { FileSection, Link, FlexSpace, Button } from '..'
-import {
-  getDisplayName,
-  getDownloadLink,
-  validateSuplementaryFile,
-} from '../../common/utils'
+import { FileSection, FlexSpace, Button } from '..'
+import { validateSuplementaryFile } from '../../common/utils'
 import useUploadFile from '../../common/useUploadFile'
 import { ConfirmDeleteSupplementaryFile } from '../../Pages/Bookmanager/BookComponent'
 import { getDataTableFiles } from './common'
+import {
+  name as nameCol,
+  versionName as versionNameCol,
+  created as createdCol,
+} from '../FileSection/Columns'
 
 const ACCEPTED_TYPES =
   '.doc,.docx,application/mswor.pdf,.ppt,.txt,.xml,.csv,.xls ,.mov,.avi,.mpg,.mpeg,.mp4,.mkv,.flv,.wmv,.zip'
@@ -83,33 +83,9 @@ const Support = ({
     ) || 1)
 
   const columns = [
-    {
-      cellRenderer: () => ({ cellData, rowData }) => (
-        <Link to={getDownloadLink(rowData.id)}>{cellData}</Link>
-      ),
-      dataKey: 'name',
-      disableSort: true,
-      label: 'Filename ',
-    },
-    {
-      cellRenderer: () => ({ cellData }) => <>V{cellData}</>,
-      dataKey: 'versionName',
-      disableSort: true,
-      label: 'File Version',
-      width: 250,
-    },
-    {
-      cellRenderer: () => ({ cellData, rowData }) => (
-        <>
-          {moment.utc(cellData).utcOffset(moment().utcOffset()).format('L LT')}{' '}
-          {rowData.owner?.username && `by ${getDisplayName(rowData.owner)}`}
-        </>
-      ),
-      dataKey: 'created',
-      disableSort: true,
-      label: 'Uploaded ',
-      width: 800,
-    },
+    nameCol,
+    versionNameCol,
+    createdCol,
     {
       cellRenderer: () => ({ cellData, rowData }) => {
         const hasMultipleVersions = () => {
@@ -170,7 +146,7 @@ const Support = ({
                 icon="plus"
                 status="primary"
               >
-                Upload files
+                Upload
               </Button>
             </span>
           ),

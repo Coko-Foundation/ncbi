@@ -1,4 +1,4 @@
-export { default as ColumnRename } from './ColumnRename'
+export { default as ColumnRename } from '../FileSection/ColumnRename'
 
 export { default as Images } from './Images'
 

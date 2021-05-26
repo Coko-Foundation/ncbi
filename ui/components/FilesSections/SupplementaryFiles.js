@@ -187,7 +187,7 @@ const SupplementaryFiles = ({
           >
             <input {...getInputProps({ multiple: multipleUpload })} />
             <Button disabled={disableUploadButton} icon="plus" status="primary">
-              Upload files
+              Upload
             </Button>
           </span>
         ),
