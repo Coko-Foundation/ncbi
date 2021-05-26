@@ -316,6 +316,44 @@ export const validateFilesBulkupload = (files, bookComponents = []) => {
   return files
 }
 
+export const validateXMLFilesBulkupload = (files, bookComponents = []) => {
+  files.map(file => {
+    const filename = file.name.replace(/\.[^/.]+$/, '')
+    const regex = new RegExp('^[A-Za-z0-9-_\\.]+$')
+    const whitespaceregex = /\s/
+
+    if (filename.length > 20) {
+      file.errors.push(
+        'The filename is too long. Filenames are limited to 20 characters',
+      )
+    }
+
+    if (whitespaceregex.test(filename)) {
+      file.errors.push('Filenames must not contain spaces')
+      file.status = 'inValid'
+      return file
+    }
+
+    if (!regex.test(filename)) {
+      file.errors.push(
+        'The filename includes unsupported characters. Filenames must only contain letters, numbers, hyphens, dashes, periods and underscores',
+      )
+    }
+
+    if (bookComponents.filter(x => x === file.name).length) {
+      file.errors.push('Duplicate upload. File is currently converting.')
+    }
+
+    if (file.errors.length > 0) {
+      file.status = 'inValid'
+    }
+
+    return file
+  })
+
+  return files
+}
+
 export const validateFileName = (files, fileNameCompare) => {
   files.map(file => {
     const filename = file.name.replace(/\.[^/.]+$/, '')
@@ -505,6 +543,36 @@ export const PDFBulkUploadText = () => (
     <div style={{ color: '#a56a00' }}>
       WARNING! Do not modify the PDF document filename for an existing record
       when you are updating it.
+    </div>
+  </p>
+)
+
+export const XMLBulkUploadText = () => (
+  <p>
+    Bulk upload only supports uploading one or more XML documents. <br />
+    Images and supplementary files must be uploaded directly to the associated
+    chapter.
+    <br />
+    Document filenames: <br />
+    <ul>
+      <li>are limited to 20 characters in length</li>
+      <li>
+        should only contain letters, numbers, hyphens, dashes, periods, and
+        underscores
+      </li>
+
+      <li>must not contain spaces</li>
+    </ul>
+    Make sure each document has a unique filename. Duplicate filenames within
+    one book will cause problems in the publishing process. <br />
+    <div style={{ color: '#a56a00' }}>
+      WARNING! Do not modify the XML document filename for an existing record
+      when you are updating it.
+    </div>
+    <div>
+      Please note that it can take up to 20 to 30 minutes before a preview is
+      available. Any errors in preparing the preview will be reported before a
+      preview may be generated.
     </div>
   </p>
 )
