@@ -3,7 +3,7 @@ const flatten = require('lodash/flatten')
 
 const { Book, TeamMember, BookComponent } = require('@pubsweet/models')
 
-const { SearchService, Domain, Notify } = require('../../../services')
+const { SearchService, Domain, Notify, Chapter } = require('../../../services')
 
 const getBooks = async (_, args, ctx) => {
   const searchedBooks = new SearchService(Book, {
@@ -21,7 +21,23 @@ const getBooks = async (_, args, ctx) => {
 
 const createBook = async (_, { input }, ctx) => {
   const domain = new Domain({ ...input, user: ctx.user })
-  return domain.executeCommand('create')
+  const book = await domain.executeCommand('create')
+
+  // create bookComponent only for the case of wholebook scenario
+  // with empty filename
+  if (input.settings && input.settings.chapterIndependently === false) {
+    await Chapter.createVersion({
+      bookId: book.id,
+      versionName: 0,
+      componentType: 'chapter',
+      filename: null,
+      fileId: null,
+      ownerId: ctx.user,
+      files: [],
+    })
+  }
+
+  return book
 }
 
 const getBook = async (_, args, ctx) => {
