@@ -106,7 +106,7 @@ const Status = ({ status, ...props }) => {
     ['requestChanges', 'status.revise'], // 19
     ['converting', 'bookComponent.status.converting'], // 20
     ['loading-preview', 'bookComponent.status.loading-preview'], // 21 LoadingPreview
-    ['newUpload', 'status.newUpload'], // 22 new Upload
+    ['new-upload', 'status.newUpload'], // 22 new Upload
   ]
 
   switch (status) {

@@ -23,6 +23,7 @@ export const CURRENT_USER = gql`
         previewerForBook
 
         authorForBookComponent
+        editorForBookComponent
         previewerForBookComponent
       }
       organisations {

@@ -77,6 +77,11 @@ const clientAuth = async (parent, __, ctx) => {
     'bookComponent',
   )
 
+  const editorForBookComponent = await user.findObjectsThatUserHasRoleOn(
+    'editor',
+    'bookComponent',
+  )
+
   return {
     // global
     isSysAdmin,
@@ -101,6 +106,7 @@ const clientAuth = async (parent, __, ctx) => {
 
     // book component
     authorForBookComponent,
+    editorForBookComponent,
     previewerForBookComponent,
     // awardee for book component?
   }

@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import React, { useState, useEffect } from 'react'
 import styled from 'styled-components'
 import PropTypes from 'prop-types'
 import { th, grid } from '@pubsweet/ui-toolkit'
@@ -37,32 +37,36 @@ const TabContent = styled.div`
 // #endregion
 
 const Tabs = ({ activeKey, className, tabItems, outlined, rightComponent }) => {
+  const [allTabs, setAllTabs] = useState([])
   const [activeTab, setActiveTab] = useState(activeKey)
 
   const onClickTabItem = key => {
     setActiveTab(key)
   }
 
+  useEffect(() => {
+    setAllTabs(tabItems)
+  }, [tabItems])
+
   return (
     <Wrapper className={className}>
       <TabsContainer outlined={outlined}>
         <TabItemsWrapper>
-          {tabItems &&
-            tabItems.map(tabItem => (
-              <Tab
-                data-test-id={`tab-${tabItem.key}`}
-                isActive={activeTab === tabItem.key}
-                key={tabItem.key}
-                label={tabItem.label ? tabItem.label : tabItem.key}
-                onClick={() => onClickTabItem(tabItem.key)}
-                outlined={outlined}
-              />
-            ))}
+          {allTabs.map(tabItem => (
+            <Tab
+              data-test-id={`tab-${tabItem.key}`}
+              isActive={activeTab === tabItem.key}
+              key={tabItem.key}
+              label={tabItem.label ? tabItem.label : tabItem.key}
+              onClick={() => onClickTabItem(tabItem.key)}
+              outlined={outlined}
+            />
+          ))}
         </TabItemsWrapper>
         <RightBox>{rightComponent}</RightBox>
       </TabsContainer>
       <TabContent>
-        {tabItems.map((tabItem, index) => {
+        {allTabs.map((tabItem, index) => {
           if (tabItem.key === activeTab) return tabItem.content
           return ''
         })}
