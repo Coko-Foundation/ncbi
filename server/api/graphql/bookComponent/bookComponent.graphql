@@ -130,10 +130,6 @@ extend type Mutation {
     files: [FileUploadInput]
     id: ID!
   ): [BookComponentFile]
-  uploadReplaceSupplementaryFile(
-    file: FileUploadInput
-    id: ID!
-  ): BookComponentFile
   updateBookComponent(id: ID!, input: UpdateBookComponentInput): BookComponent!
   updateBookComponents(
     bookComponents: [UpdateBookComponentInput]
