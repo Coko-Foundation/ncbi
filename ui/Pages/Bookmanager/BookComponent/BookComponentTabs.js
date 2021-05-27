@@ -76,7 +76,7 @@ const BookComponentTabs = ({
           canUpload={hasOneModifierRoles}
           values={{
             workflow: book.workflow,
-            chapterIndividually: book.settings.chapterIndividually,
+            chapterIndependently: book.settings.chapterIndependently,
             ...bookComponent,
           }}
         />

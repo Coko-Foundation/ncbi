@@ -197,6 +197,15 @@ const Files = ({ values = {}, canUpload }) => {
   }
 
   const showBookShelfPdf = workflow !== 'word'
+  const [submitComponentsFn] = useMutation(query.SUBMIT_BOOK_COMPONENTS)
+
+  const submitComponents = () => {
+    submitComponentsFn({
+      variables: {
+        bookComponents: [id],
+      },
+    })
+  }
 
   //  //#endregion
   return (
@@ -330,7 +339,7 @@ const Files = ({ values = {}, canUpload }) => {
               leftComponent={[
                 <Button
                   key="sumbit"
-                  onClick={() => {}}
+                  onClick={() => submitComponents()}
                   outlined
                   status="primary"
                 >
