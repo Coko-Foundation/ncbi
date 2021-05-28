@@ -73,6 +73,7 @@ const Basic = ({
   )
 
   const { data, loading } = useQuery(query.GET_ALL_USERS)
+  console.log(values.teams)
 
   useEffect(() => {
     if (checkedOption) {
@@ -196,7 +197,7 @@ const Basic = ({
                       ...values.teams[0],
                       members: value.map(v => ({
                         status: 'enabled',
-                        user: { id: v.value },
+                        user: { id: v.value, username: v.label },
                       })),
                     },
                   ])
@@ -206,7 +207,7 @@ const Basic = ({
                       role: 'sysAdmin',
                       members: value.map(v => ({
                         status: 'enabled',
-                        user: { id: v.value },
+                        user: { id: v.value, username: v.label },
                       })),
                     },
                   ])

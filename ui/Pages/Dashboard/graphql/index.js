@@ -250,6 +250,7 @@ const GET_ORGANISATIONS = gql`
           name
           members {
             id
+            status
             user {
               id
               username
@@ -420,7 +421,7 @@ const CHECKALL_ORGANISATION_USER = gql`
 `
 
 const GET_ALL_USERS = gql`
-  query users {
+  query allusers {
     users {
       id
       username

@@ -2,7 +2,7 @@
 /* eslint-disable no-unused-expressions */
 /* eslint-disable react/prop-types */
 import React, { useContext, useImperativeHandle } from 'react'
-import { pick, cloneDeep } from 'lodash'
+import { pick, cloneDeep, omit } from 'lodash'
 import { withFormik, Form, Field } from 'formik'
 import { Link as uiLink, Radio } from '@pubsweet/ui'
 import styled from 'styled-components'
@@ -40,6 +40,20 @@ const Basic = ({
         values.teams = values.teams.map(tm =>
           pick(tm, ['id', 'role', 'name', 'members']),
         )
+
+        const teams = []
+
+        values.teams.forEach(x => {
+          const mem = []
+
+          x.members.forEach(u => {
+            mem.push(omit(u, 'user.username'))
+          })
+
+          teams.push({ ...x, members: mem })
+        })
+
+        values.teams = teams
 
         return values
       }
@@ -138,42 +152,46 @@ const Basic = ({
             {values.admin ? (
               <>
                 <SelectList
-                  defaultSelection={values.teams.map(tm => ({
-                    label: organizationsList.find(
-                      org => org.id === tm.object.objectId,
-                    ).name,
-                    value: tm.object.objectId,
-                  }))}
+                  defaultSelection={values.teams
+                    .filter(
+                      x =>
+                        x.members.findIndex(mem => mem.user.id === values.id) >
+                        -1,
+                    )
+                    .map(tm => ({
+                      label: organizationsList.find(
+                        org => org.id === tm.object.objectId,
+                      ).name,
+                      value: tm.object.objectId,
+                    }))}
                   description="System admins have access to all organizations. Selecting specific organizations here will notify this user of the organization's activity."
                   label="Organization access"
-                  onChange={value => {
+                  onChange={optionsSelected => {
                     const teams = []
 
-                    value.forEach(val => {
-                      organizationsList.map(org => {
+                    optionsSelected.forEach(optSelected => {
+                      organizationsList.forEach(org => {
                         const organisation = cloneDeep(org)
 
-                        if (val.value === organisation.id) {
-                          const tm = organisation.teams.find(
-                            t => t.role === 'sysAdmin',
-                          )
+                        const tm = organisation.teams.find(
+                          t => t.role === 'sysAdmin',
+                        )
 
+                        if (optSelected.value === organisation.id) {
                           if (!tm.members.find(v => v.user.id === values.id)) {
                             tm.members.push({
                               status: 'enabled',
-                              user: { id: values.id },
+                              user: { id: values.id, username: values.label },
                             })
                           }
 
                           teams.push(tm)
                         }
-
-                        return organisation
                       })
                     })
 
-                    values.teams.forEach(team => {
-                      const tmCloned = cloneDeep(team)
+                    values.teams.forEach(item => {
+                      const tmCloned = cloneDeep(item)
 
                       if (!teams.find(tm => tm.id === tmCloned.id)) {
                         tmCloned.members = tmCloned.members.filter(
@@ -208,7 +226,7 @@ const getUserRoles = (userId, teams) => {
   //  check if user is rejected from this organizations
   if (
     userRole.members?.findIndex(x => x.user.id === userId) === -1 ||
-    userRole.members?.find(x => x.user.id === userId)?.status === 'rejected'
+    userRole.members?.find(x => x.user.id === userId)?.status !== 'enabled'
   ) {
     return null
   }
@@ -248,12 +266,19 @@ const UserForm = withFormik({
           )
 
           if (!teams) return null
+          const teamCopy = cloneDeep(teams)
+          const members = []
 
-          teams.members.map(mb => ({
-            ...pick(mb, ['user.id']),
-          }))
+          teamCopy.members.forEach(mb =>
+            members.push({
+              user: {
+                id: mb.user.id,
+              },
+            }),
+          )
 
-          return teams
+          teamCopy.members = members
+          return teamCopy
         })
         .filter(el => el != null),
     }
