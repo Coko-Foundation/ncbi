@@ -4,7 +4,7 @@
 import React, { useState, useRef, useContext } from 'react'
 import { useMutation } from '@apollo/client'
 import { getOperationName } from '@apollo/client/utilities'
-import _ from 'lodash'
+import { omit } from 'lodash'
 import {
   Modal,
   ModalBody,
@@ -106,12 +106,13 @@ export default ({ editMode, organizationsList, rowData, setRowData }) => {
               if (formData) {
                 updateNcbiUser({
                   refetchQueries: [
-                    getOperationName(query.GET_ORGANISATION_USERS),
                     getOperationName(query.GET_ALL_USERS),
+                    getOperationName(query.GET_ORGANISATION_USERS),
+                    getOperationName(query.GET_ORGANISATIONS),
                   ],
                   variables: {
                     id: rowData.id,
-                    input: _.omit(formData, 'organizations', 'id'),
+                    input: omit(formData, 'organizations', 'id'),
                   },
                 })
 

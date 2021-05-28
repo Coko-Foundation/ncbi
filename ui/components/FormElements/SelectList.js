@@ -3,6 +3,7 @@ import React, { useEffect, useState } from 'react'
 import Select from 'react-select'
 import { Icon } from '@pubsweet/ui'
 import { th } from '@pubsweet/ui-toolkit'
+import { cloneDeep } from 'lodash'
 import styled from 'styled-components'
 
 const Row = styled.div`
@@ -98,9 +99,10 @@ const SelectList = ({
             <Icon
               color={th('colorError')}
               onClick={() => {
-                selectedOpt.splice(index, 1)
-                setSelectedOpt([...selectedOpt])
-                onChange(selectedOpt)
+                const selectedOptCopy = cloneDeep(selectedOpt)
+                selectedOptCopy.splice(index, 1)
+                setSelectedOpt([...selectedOptCopy])
+                onChange(selectedOptCopy)
               }}
             >
               x
