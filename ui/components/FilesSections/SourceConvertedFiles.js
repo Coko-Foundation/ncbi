@@ -144,7 +144,7 @@ const SourceConvertedFiles = ({
             `by ${getDisplayName(rowData.sourceFile.owner)}`}
         </>
       ),
-      dataKey: 'created',
+      dataKey: 'updated',
       disableSort: true,
       label: 'Uploaded ',
       width: 1150,
