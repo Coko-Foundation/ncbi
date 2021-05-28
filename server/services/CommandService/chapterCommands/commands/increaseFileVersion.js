@@ -60,7 +60,7 @@ class IncreaseFileVersionCommand {
           10,
         ) + 1
       ).toString(),
-      status: 'converting',
+      status: 'new-upload',
     })
 
     await bookComponentVersion.save()

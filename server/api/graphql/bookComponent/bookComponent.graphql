@@ -122,7 +122,6 @@ extend type Mutation {
   uploadConvertFiles(
     files: [FileUploadInput!]
     id: ID!
-    bookComponentVersionId: ID
     versionName: Int
   ): Book!
   submitBookComponents(bookComponents: [ID]): Book!

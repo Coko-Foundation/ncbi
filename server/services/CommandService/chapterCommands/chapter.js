@@ -39,22 +39,36 @@ class Chapter extends BaseCommand {
     const createdBookComponent = { data: {}, action: '' }
 
     if (bookComponent) {
-      const chapter = new Chapter({
-        ...bookComponent,
-        ownerId: data.ownerId,
-        metadata: {
-          ...bookComponent.metadata,
+      if (bookComponent.status === 'new-upload') {
+        const chapter = new Chapter({
+          bookComponent,
           fileId: data.fileId,
           filename: data.filename,
-        },
-        files: data.files || null,
-      })
+        })
 
-      createdBookComponent.data = await chapter.executeCommand(
-        'increaseFileVersion',
-      )
+        createdBookComponent.data = await chapter.executeCommand(
+          'overwriteComponent',
+        )
 
-      createdBookComponent.action = 'increaseFileVersion'
+        createdBookComponent.action = 'overwriteComponent'
+      } else {
+        const chapter = new Chapter({
+          ...bookComponent,
+          ownerId: data.ownerId,
+          metadata: {
+            ...bookComponent.metadata,
+            fileId: data.fileId,
+            filename: data.filename,
+          },
+          files: data.files || null,
+        })
+
+        createdBookComponent.data = await chapter.executeCommand(
+          'increaseFileVersion',
+        )
+
+        createdBookComponent.action = 'increaseFileVersion'
+      }
     } else {
       const chapter = new Chapter(data)
       createdBookComponent.data = await chapter.executeCommand('create')

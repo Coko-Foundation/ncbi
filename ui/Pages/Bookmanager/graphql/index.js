@@ -599,8 +599,8 @@ const SUBMIT_BOOK_COMPONENTS = gql`
 `
 
 const UPLOAD_CONVERT_FILE = gql`
-  mutation uploadConvertFiles($files: [FileUploadInput!], $id: ID!,  $bookComponentVersionId: ID, $versionName: Int) {
-    uploadConvertFiles(files: $files, id: $id, bookComponentVersionId: $bookComponentVersionId,  versionName: $versionName) {
+  mutation uploadConvertFiles($files: [FileUploadInput!], $id: ID! $versionName: Int) {
+    uploadConvertFiles(files: $files, id: $id, versionName: $versionName) {
       id
       title
       bookComponents {

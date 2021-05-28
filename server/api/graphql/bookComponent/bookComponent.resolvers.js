@@ -216,12 +216,10 @@ const renameSupplementaryFile = async (_, { name, id }, context) => {
 
 const uploadConvertFiles = async (
   _,
-  { files, id: bookId, versionName, bookComponentVersionId },
+  { files, id: bookId, versionName },
   context,
 ) => {
   const pubsub = await getPubsub()
-
-  let bookComponent = null
 
   const dbFileModels = await Promise.all(
     files.map(
@@ -270,33 +268,14 @@ const uploadConvertFiles = async (
       },
     })
 
-    if (bookComponentVersionId) {
-      bookComponent = await BookComponent.query().findOne({
-        bookComponentVersionId,
-        status: 'new-upload',
-      })
-
-      if (bookComponent) {
-        const chapter = new Chapter({
-          bookComponent,
-          fileId: dbFileModels[i][0].id,
-          filename: dbFileModels[i][0].name,
-        })
-
-        await chapter.executeCommand('overwriteComponent')
-      }
-    }
-
-    if (!bookComponent) {
-      await Chapter.createVersion({
-        bookId,
-        versionName,
-        componentType: 'chapter',
-        filename: dbFileModels[i][0].name,
-        fileId: dbFileModels[i][0].id,
-        ownerId: context.user,
-      })
-    }
+    await Chapter.createVersion({
+      bookId,
+      versionName,
+      componentType: 'chapter',
+      filename: dbFileModels[i][0].name,
+      fileId: dbFileModels[i][0].id,
+      ownerId: context.user,
+    })
   }
 
   book = await book.getDivisions()
