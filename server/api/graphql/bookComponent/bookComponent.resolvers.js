@@ -57,7 +57,7 @@ const createNewPublishedVersion = async (_, { id }, context) => {
   return chapter.executeCommand('newVersion')
 }
 
-const deleteSupplementaryFile = async (_, { versionName, parentId }) => {
+const deleteFile = async (_, { versionName, parentId }) => {
   const deletedBookComponentFile = await BookComponentFile.query()
     .skipUndefined()
     .delete()
@@ -74,7 +74,7 @@ const deleteSupplementaryFile = async (_, { versionName, parentId }) => {
   )
 }
 
-const uploadSupplementaryFile = async (_, { files, id }, context) => {
+const uploadFile = async (_, { files, id, category }, context) => {
   const pubsub = await getPubsub()
 
   const dbModels = await Promise.all(
@@ -97,7 +97,7 @@ const uploadSupplementaryFile = async (_, { files, id }, context) => {
           stream.pipe(
             concat(async sourceBuffer => {
               const fileServiceSource = new FileService({
-                category: 'source',
+                category,
                 fileSize,
                 mimeType: (await FileType.fromBuffer(sourceBuffer)).mime,
                 name: filename,
@@ -167,7 +167,7 @@ const uploadSupplementaryFile = async (_, { files, id }, context) => {
         .for(bookComponent)
         .insert({
           bookComponentVersionId: null,
-          category: 'supplement',
+          category,
           fileId: data.id,
           parentId,
           ownerId: context.user,
@@ -621,7 +621,7 @@ module.exports = {
   Mutation: {
     addBookComponent,
     createNewPublishedVersion,
-    deleteSupplementaryFile,
+    deleteFile,
     publishBookComponents,
     readyToPublishComponents,
     renameSupplementaryFile,
@@ -629,7 +629,7 @@ module.exports = {
     updateBookComponentOrder,
     updateBookComponents,
     uploadConvertFiles,
-    uploadSupplementaryFile,
+    uploadFile,
     submitBookComponents,
   },
   Query: {

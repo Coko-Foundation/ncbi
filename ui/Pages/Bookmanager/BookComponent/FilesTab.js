@@ -103,27 +103,24 @@ const Files = ({ values = {}, canUpload }) => {
 
   const [renameSupplementaryFile] = useMutation(query.RENAME_SUPPLEMENTARY_FILE)
 
-  const [deleteSupplementaryFile] = useMutation(query.DELETE_SUPPLEMENTARY_FILE)
+  const [deleteFile] = useMutation(query.DELETE_FILE)
 
-  const [uploadSupplementaryFiles] = useMutation(
-    query.UPLOAD_SUPPLEMENTARY_FILE,
-  )
+  const [uploadFiles] = useMutation(query.UPLOAD_FILE)
 
-  const uploadSupplementaryFilesFn = ({ fileUpload, dispatch }) => {
-    uploadSupplementaryFiles({
-      update: (store, { data: { uploadSupplementaryFile } }) => {
+  const uploadFilesFn = category => ({ fileUpload, dispatch }) => {
+    uploadFiles({
+      update: (store, { data: { uploadFile } }) => {
         const data = cloneDeep(
           store.readQuery({
             query: query.GET_BOOK_COMPONENT,
             variables: {
               id: bookComponentVersionId,
+              category,
             },
           }),
         )
 
-        data.getBookComponent.supplementaryFiles.push(
-          ...uploadSupplementaryFile,
-        )
+        data.getBookComponent.supplementaryFiles.push(...uploadFile)
 
         store.writeQuery({
           data,
@@ -140,54 +137,6 @@ const Files = ({ values = {}, canUpload }) => {
     }).then(() => {
       dispatch()
     })
-  }
-
-  const [uploadReplaceSupplementary] = useMutation(
-    query.UPLOAD_REPLACE_SUPPLEMENTARY_FILE,
-  )
-
-  const uploadReplaceSupplementaryFn = ({ fileUpload, thenFn, cellId }) => {
-    uploadReplaceSupplementary({
-      update: (store, { data: { uploadReplaceSupplementaryFile } }) => {
-        // todo: after backend is fixed check this
-        // eslint-disable-next-line no-console
-        console.log(
-          'uploadReplaceSupplementary',
-          uploadReplaceSupplementaryFile,
-        )
-
-        const data = cloneDeep(
-          store.readQuery({
-            query: query.GET_BOOK_COMPONENT,
-            variables: {
-              id: bookComponentVersionId,
-            },
-          }),
-        )
-
-        data.getBookComponent.supplementaryFiles.push(
-          uploadReplaceSupplementaryFile,
-        )
-
-        store.writeQuery({
-          data,
-          query: query.GET_BOOK_COMPONENT,
-          variables: {
-            id: bookComponentVersionId,
-          },
-        })
-      },
-      variables: {
-        file: fileUpload[0],
-        id: cellId,
-      },
-    })
-      .then(() => {
-        thenFn()
-      })
-      .catch(() => {
-        thenFn()
-      })
   }
 
   const sectionProps = {
@@ -277,14 +226,13 @@ const Files = ({ values = {}, canUpload }) => {
               {showBookShelfPdf && (
                 <SupplementaryFiles
                   checkboxColumn={checkboxColumn}
-                  deleteFileMutation={deleteSupplementaryFile}
+                  deleteFileMutation={deleteFile}
                   disableUploadButton={isFileConverting}
                   files={values?.fileVersions[0]?.pdf || []}
                   hideButtonUpload={canUpload}
                   multipleUpload={!chapterIndependently}
                   renameFile={renameSupplementaryFile}
-                  replaceFileFn={uploadReplaceSupplementaryFn}
-                  saveFileFn={uploadSupplementaryFilesFn}
+                  saveFileFn={uploadFilesFn('pdf')}
                   sectionProps={sectionProps}
                   selectedRows={selectedRows}
                   setSelectedRows={setSelectedRows}
@@ -293,13 +241,12 @@ const Files = ({ values = {}, canUpload }) => {
               )}
               <SupplementaryFiles
                 checkboxColumn={checkboxColumn}
-                deleteFileMutation={deleteSupplementaryFile}
+                deleteFileMutation={deleteFile}
                 disableUploadButton={isFileConverting}
                 files={supplementaryFiles}
                 hideButtonUpload={canUpload}
                 renameFile={renameSupplementaryFile}
-                replaceFileFn={uploadReplaceSupplementaryFn}
-                saveFileFn={uploadSupplementaryFilesFn}
+                saveFileFn={uploadFilesFn('supplement')}
                 sectionProps={sectionProps}
                 selectedRows={selectedRows}
                 setSelectedRows={setSelectedRows}
@@ -307,13 +254,12 @@ const Files = ({ values = {}, canUpload }) => {
 
               <Images
                 checkboxColumn={checkboxColumn}
-                deleteFileMutation={deleteSupplementaryFile}
+                deleteFileMutation={deleteFile}
                 disableUploadButton={isFileConverting}
                 files={values?.fileVersions[0]?.images || []}
                 hideButtonUpload={canUpload}
                 renameFile={renameSupplementaryFile}
-                replaceFileFn={uploadReplaceSupplementaryFn}
-                saveFileFn={uploadSupplementaryFilesFn}
+                saveFileFn={uploadFilesFn('image')}
                 sectionProps={sectionProps}
                 selectedRows={selectedRows}
                 setSelectedRows={setSelectedRows}
