@@ -818,12 +818,6 @@ const DELETE_FILE = gql`
   }
 `
 
-const RENAME_SUPPLEMENTARY_FILE = gql`
-  mutation($name: String!, $id: ID!) {
-    renameSupplementaryFile(name: $name, id: $id)
-  }
-`
-
 const BOOK_COMPONENT_PUBLISH = gql`
 mutation publishBookComponents(
     $bookComponent: [BookComponentPublishInput]
@@ -1291,7 +1285,6 @@ export default {
   BOOK_COMPONENT_PUBLISH,
   BOOK_COMPONENT_READY_TO_PUBLISH,
   RECONVERT_FILE,
-  RENAME_SUPPLEMENTARY_FILE,
   NEW_BOOK_COMPONENT_VERSION,
   NEW_MESSAGE,
   FEEDBACK_PANEL_MESSAGES,

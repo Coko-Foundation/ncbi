@@ -100,9 +100,6 @@ const Files = ({ values = {}, canUpload }) => {
   //  //#endregion
 
   // #region  supplementary files
-
-  const [renameSupplementaryFile] = useMutation(query.RENAME_SUPPLEMENTARY_FILE)
-
   const [deleteFile] = useMutation(query.DELETE_FILE)
 
   const [uploadFiles] = useMutation(query.UPLOAD_FILE)
@@ -231,7 +228,6 @@ const Files = ({ values = {}, canUpload }) => {
                   files={values?.fileVersions[0]?.pdf || []}
                   hideButtonUpload={canUpload}
                   multipleUpload={!chapterIndependently}
-                  renameFile={renameSupplementaryFile}
                   saveFileFn={uploadFilesFn('pdf')}
                   sectionProps={sectionProps}
                   selectedRows={selectedRows}
@@ -245,7 +241,6 @@ const Files = ({ values = {}, canUpload }) => {
                 disableUploadButton={isFileConverting}
                 files={supplementaryFiles}
                 hideButtonUpload={canUpload}
-                renameFile={renameSupplementaryFile}
                 saveFileFn={uploadFilesFn('supplement')}
                 sectionProps={sectionProps}
                 selectedRows={selectedRows}
@@ -258,7 +253,6 @@ const Files = ({ values = {}, canUpload }) => {
                 disableUploadButton={isFileConverting}
                 files={values?.fileVersions[0]?.images || []}
                 hideButtonUpload={canUpload}
-                renameFile={renameSupplementaryFile}
                 saveFileFn={uploadFilesFn('image')}
                 sectionProps={sectionProps}
                 selectedRows={selectedRows}

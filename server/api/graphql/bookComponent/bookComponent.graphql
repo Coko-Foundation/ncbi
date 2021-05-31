@@ -150,7 +150,6 @@ extend type Mutation {
   ): [BookComponent!]
   createNewPublishedVersion(id: ID!): BookComponent!
   addBookComponent(id: ID!, input: BookPart): BookComponent!
-  renameSupplementaryFile(id: ID!, name: String!): String
 }
 
 extend type Subscription {

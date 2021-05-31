@@ -189,11 +189,6 @@ const uploadFile = async (_, { files, id, category }, context) => {
   )
 }
 
-const renameSupplementaryFile = async (_, { name, id }, context) => {
-  const fileService = await FileService.getFile({ id })
-  await fileService.update({ name })
-}
-
 const uploadConvertFiles = async (
   _,
   { files, id: bookId, versionName },
@@ -624,7 +619,6 @@ module.exports = {
     deleteFile,
     publishBookComponents,
     readyToPublishComponents,
-    renameSupplementaryFile,
     updateBookComponent,
     updateBookComponentOrder,
     updateBookComponents,
