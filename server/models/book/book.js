@@ -1,9 +1,7 @@
 /* eslint-disable global-require */
 const { Model } = require('objection')
 const BaseModel = require('@pubsweet/base-model')
-const { Team } = require('@pubsweet/models')
-const { model: BookComponent } = require('../bookComponent')
-const { model: Division } = require('../division')
+const { Team, BookComponent, Division } = require('@pubsweet/models')
 
 class Book extends BaseModel {
   constructor(properties) {
