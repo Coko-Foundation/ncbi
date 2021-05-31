@@ -156,9 +156,9 @@ const uploadFile = async (_, { files, id, category }, context) => {
         .joinEager('file')
 
       let parentId = uuid.v4()
-      let versionName = 1
+      let versionName = '1'
 
-      if (bookComponentFileExists) {
+      if (bookComponentFileExists.length > 0) {
         parentId = bookComponentFileExists[0].parentId
         versionName = (bookComponentFileExists.length + 1).toString()
       }
@@ -310,9 +310,14 @@ const submitBookComponents = async (_, { bookComponents }, context) => {
 
     data.bookComponentId = bcFileMapper[data.files[0].id]
 
-    await BookComponent.query()
+    const { bookComponentVersionId } = await BookComponent.query()
       .patch({ status: 'converting' })
       .findOne({ id: bcFileMapper[data.files[0].id] })
+
+    await BookComponentVersion.query().patch({ status: 'converting' }).findOne({
+      bookComponentId: bookComponentVersionId,
+      status: 'new-upload',
+    })
 
     msg = await iteration.next()
   }
