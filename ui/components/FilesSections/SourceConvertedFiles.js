@@ -9,7 +9,7 @@ import { validateFileName } from '../../common/utils'
 
 import {
   versionName as versionNameCol,
-  created as createdCol,
+  updated as updatedCol,
   sourceFile,
   status as statusCol,
 } from '../FileSection/Columns'
@@ -100,23 +100,7 @@ const SourceConvertedFiles = ({
       width: 800,
     },
 
-<<<<<<< HEAD
-    {
-      cellRenderer: () => ({ cellData, rowData }) => (
-        <>
-          {getLongDate(cellData)}{' '}
-          {rowData.sourceFile.owner?.username &&
-            `by ${getDisplayName(rowData.sourceFile.owner)}`}
-        </>
-      ),
-      dataKey: 'updated',
-      disableSort: true,
-      label: 'Uploaded ',
-      width: 1150,
-    },
-=======
-    createdCol,
->>>>>>> refactor(client): file sections
+    updatedCol,
   ]
 
   return (

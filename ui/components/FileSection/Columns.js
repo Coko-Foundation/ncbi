@@ -41,6 +41,19 @@ export const created = {
   width: 400,
 }
 
+export const updated = {
+  cellRenderer: () => ({ cellData, rowData }) => (
+    <>
+      {moment.utc(cellData).utcOffset(moment().utcOffset()).format('L LT')}{' '}
+      {rowData.owner?.username && `by ${getDisplayName(rowData.owner)}`}
+    </>
+  ),
+  dataKey: 'updated',
+  disableSort: true,
+  label: 'Uploaded ',
+  width: 400,
+}
+
 export const sourceFile = {
   cellRenderer: () => ({ cellData, rowData }) => {
     return (
