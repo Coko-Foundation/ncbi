@@ -1,7 +1,7 @@
 /* eslint-disable global-require */
 const { Model } = require('objection')
 const BaseModel = require('@pubsweet/base-model')
-const { Team, BookComponent, Division } = require('@pubsweet/models')
+const { Team } = require('@pubsweet/models')
 
 class Book extends BaseModel {
   constructor(properties) {
@@ -16,7 +16,7 @@ class Book extends BaseModel {
   static get relationMappings() {
     const { model: Organisation } = require('../organisation')
     const { model: File } = require('../file')
-
+    const { model: Division } = require('../division')
     return {
       divisions: {
         join: {
@@ -322,6 +322,7 @@ class Book extends BaseModel {
         status: {
           enum: [
             'new-book',
+            'converting',
             'in-production',
             'error',
             'preview',
@@ -357,6 +358,8 @@ class Book extends BaseModel {
   }
 
   getDivisions() {
+    const { model: Division } = require('../division')
+
     return this.$query()
       .joinEager('divisions')
       .orderByRaw(
@@ -367,6 +370,8 @@ class Book extends BaseModel {
   }
 
   static getBookComponentsByVersion(bookId, versionName) {
+    const { model: BookComponent } = require('../bookComponent')
+
     const whereClause = versionName
       ? { bookId, versionName }
       : { bookId, parentId: null }
@@ -383,9 +388,10 @@ class Book extends BaseModel {
   }
 
   async updateStatus() {
+    const { model: BookComponent } = require('../bookComponent')
     let status = null
 
-    const bookComponents = await BookComponent.query().find({
+    const bookComponents = await BookComponent.query().where({
       bookId: this.id,
       parentId: null,
     })
@@ -418,6 +424,7 @@ class Book extends BaseModel {
   }
 
   static async create(data) {
+    const { model: Division } = require('../division')
     // Create Book
     const book = new Book(data)
     const savedBook = await book.save()

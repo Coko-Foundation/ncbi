@@ -58,7 +58,7 @@ class UpdateCommand {
         .insert(this.files)
     }
 
-    const book = Book.query().findOne({ id: bookComponent.bookId })
+    const book = await Book.query().findOne({ id: bookComponent.bookId })
     await book.updateStatus()
 
     return bookComponent

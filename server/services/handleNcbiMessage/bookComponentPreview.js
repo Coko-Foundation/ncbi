@@ -81,7 +81,7 @@ class BookComponentPreview extends HandleNcbiMessage {
         .findOne({ id: bookComponentLatestVersion.id })
 
       // Update Book status if necessary
-      const book = Book.query().findOne({ id: bookComponent.bookId })
+      const book = await Book.query().findOne({ id: bookComponent.bookId })
       await book.updateStatus()
 
       if (val.hasErrors()) {
