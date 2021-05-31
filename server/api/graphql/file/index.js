@@ -1,5 +1,5 @@
 /* eslint-disable global-require */
 module.exports = {
-  resolvers: require('./file.resolvers'),
+  resolvers: {},
   typeDefs: require('../graphqlLoaderUtil')('file/file.graphql'),
 }
