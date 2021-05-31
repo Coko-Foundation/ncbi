@@ -62,7 +62,7 @@ class CreateCommand {
 
     await this.createChannels(createdBookComponent)
 
-    const book = Book.query().findOne({ id: this.data.bookId })
+    const book = await Book.query().findOne({ id: this.data.bookId })
     await book.updateStatus()
 
     return createdBookComponent

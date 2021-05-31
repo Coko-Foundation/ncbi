@@ -396,7 +396,7 @@ class Book extends BaseModel {
       parentId: null,
     })
 
-    if (!this.settings.chapterIndependently) {
+    if (this.settings.chapterIndependently) {
       if (
         bookComponents.every(bc => bc.status === bookComponents[0].status) &&
         this.status !== bookComponents[0].status
