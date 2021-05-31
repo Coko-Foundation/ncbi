@@ -392,12 +392,6 @@ export const validateSuplementaryFile = (files, existingFilesList) => {
       file.errors.push('Not a valid file type')
     }
 
-    if (existingFilesList.includes(file.name)) {
-      file.errors.push('All file names must be unique within a package')
-      file.status = 'inValid'
-      return file
-    }
-
     if (whitespaceregex.test(filename)) {
       file.errors.push('Filenames must not contain spaces')
       file.status = 'inValid'

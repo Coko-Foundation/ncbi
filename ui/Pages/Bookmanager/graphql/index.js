@@ -804,31 +804,17 @@ const UPLOAD_FILE_VERSION = gql`
   }
 `
 
-const UPLOAD_SUPPLEMENTARY_FILE = gql`
+const UPLOAD_FILE = gql`
   mutation($files: [FileUploadInput], $id: ID!) {
-    uploadSupplementaryFile(files: $files, id: $id) {
+    uploadFile(files: $files, id: $id) {
       ${bookComponentFile}
     }
   }
 `
 
-const UPLOAD_REPLACE_SUPPLEMENTARY_FILE = gql`
-mutation($file: FileUploadInput, $id: ID!) {
-  uploadReplaceSupplementaryFile(file: $file, id: $id) {
-    ${bookComponentFile}
-  }
-}
-`
-
-const DELETE_SUPPLEMENTARY_FILE = gql`
-  mutation deleteSupplementaryFile($versionName: String, $parentId: ID!) {
-    deleteSupplementaryFile(versionName: $versionName, parentId: $parentId)
-  }
-`
-
-const RENAME_SUPPLEMENTARY_FILE = gql`
-  mutation($name: String!, $id: ID!) {
-    renameSupplementaryFile(name: $name, id: $id)
+const DELETE_FILE = gql`
+  mutation deleteFile($versionName: String, $parentId: ID!) {
+    deleteFile(versionName: $versionName, parentId: $parentId)
   }
 `
 
@@ -1294,13 +1280,11 @@ export default {
   SUBMIT_BOOK_COMPONENTS,
   UPLOAD_PROGRESS,
   UPLOAD_FILE_VERSION,
-  UPLOAD_SUPPLEMENTARY_FILE,
-  UPLOAD_REPLACE_SUPPLEMENTARY_FILE,
-  DELETE_SUPPLEMENTARY_FILE,
+  UPLOAD_FILE,
+  DELETE_FILE,
   BOOK_COMPONENT_PUBLISH,
   BOOK_COMPONENT_READY_TO_PUBLISH,
   RECONVERT_FILE,
-  RENAME_SUPPLEMENTARY_FILE,
   NEW_BOOK_COMPONENT_VERSION,
   NEW_MESSAGE,
   FEEDBACK_PANEL_MESSAGES,

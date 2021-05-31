@@ -1,6 +1,5 @@
-/* eslint-disable no-unused-vars */
 /* eslint-disable react/prop-types */
-import React, { useState } from 'react'
+import React from 'react'
 import { useMutation } from '@apollo/client'
 import { getOperationName } from '@apollo/client/utilities'
 import { th } from '@pubsweet/ui-toolkit'
@@ -8,9 +7,11 @@ import 'react-datepicker/dist/react-datepicker.css'
 import styled from 'styled-components'
 import { cloneDeep } from 'lodash'
 import config from 'config'
-import { val } from 'objection'
+
 import {
   SourceConvertedFiles,
+  SourceFiles,
+  ConvertedFiles,
   SupplementaryFiles,
   Support,
   Images,
@@ -52,7 +53,7 @@ const Files = ({ values = {}, canUpload }) => {
     versionName,
     bookComponentVersionId,
     workflow,
-    chapterIndividually,
+    chapterIndependently,
   } = values
 
   const [
@@ -99,30 +100,24 @@ const Files = ({ values = {}, canUpload }) => {
   //  //#endregion
 
   // #region  supplementary files
+  const [deleteFile] = useMutation(query.DELETE_FILE)
 
-  const [renameSupplementaryFile] = useMutation(query.RENAME_SUPPLEMENTARY_FILE)
+  const [uploadFiles] = useMutation(query.UPLOAD_FILE)
 
-  const [deleteSupplementaryFile] = useMutation(query.DELETE_SUPPLEMENTARY_FILE)
-
-  const [uploadSupplementaryFiles] = useMutation(
-    query.UPLOAD_SUPPLEMENTARY_FILE,
-  )
-
-  const uploadSupplementaryFilesFn = ({ fileUpload, dispatch }) => {
-    uploadSupplementaryFiles({
-      update: (store, { data: { uploadSupplementaryFile } }) => {
+  const uploadFilesFn = category => ({ fileUpload, dispatch }) => {
+    uploadFiles({
+      update: (store, { data: { uploadFile } }) => {
         const data = cloneDeep(
           store.readQuery({
             query: query.GET_BOOK_COMPONENT,
             variables: {
               id: bookComponentVersionId,
+              category,
             },
           }),
         )
 
-        data.getBookComponent.supplementaryFiles.push(
-          ...uploadSupplementaryFile,
-        )
+        data.getBookComponent.supplementaryFiles.push(...uploadFile)
 
         store.writeQuery({
           data,
@@ -141,58 +136,21 @@ const Files = ({ values = {}, canUpload }) => {
     })
   }
 
-  const [uploadReplaceSupplementary] = useMutation(
-    query.UPLOAD_REPLACE_SUPPLEMENTARY_FILE,
-  )
-
-  const uploadReplaceSupplementaryFn = ({ fileUpload, thenFn, cellId }) => {
-    uploadReplaceSupplementary({
-      update: (store, { data: { uploadReplaceSupplementaryFile } }) => {
-        // todo: after backend is fixed check this
-        // eslint-disable-next-line no-console
-        console.log(
-          'uploadReplaceSupplementary',
-          uploadReplaceSupplementaryFile,
-        )
-
-        const data = cloneDeep(
-          store.readQuery({
-            query: query.GET_BOOK_COMPONENT,
-            variables: {
-              id: bookComponentVersionId,
-            },
-          }),
-        )
-
-        data.getBookComponent.supplementaryFiles.push(
-          uploadReplaceSupplementaryFile,
-        )
-
-        store.writeQuery({
-          data,
-          query: query.GET_BOOK_COMPONENT,
-          variables: {
-            id: bookComponentVersionId,
-          },
-        })
-      },
-      variables: {
-        file: fileUpload[0],
-        id: cellId,
-      },
-    })
-      .then(() => {
-        thenFn()
-      })
-      .catch(() => {
-        thenFn()
-      })
-  }
-
   const sectionProps = {
     workflow,
     type:
-      workflow !== 'word' && !chapterIndividually ? 'Book' : 'Book Component',
+      workflow !== 'word' && !chapterIndependently ? 'Book' : 'Book Component',
+  }
+
+  const showBookShelfPdf = workflow !== 'word'
+  const [submitComponentsFn] = useMutation(query.SUBMIT_BOOK_COMPONENTS)
+
+  const submitComponents = () => {
+    submitComponentsFn({
+      variables: {
+        bookComponents: [id],
+      },
+    })
   }
 
   //  //#endregion
@@ -202,51 +160,88 @@ const Files = ({ values = {}, canUpload }) => {
         return (
           <Root>
             <Wrapper>
-              <SourceConvertedFiles
-                checkboxColumn={checkboxColumn}
-                disableUploadButton={isFileConverting}
-                files={fileVersions}
-                hideButtonUpload={canUpload}
-                isUploading={isUploading}
-                reconvertBookComponent={async () =>
-                  reconvertBookComponent({
-                    refetchQueries: [getOperationName(query.GET_BOOK_USERS)],
-                    variables: {
-                      id,
-                    },
-                  })
-                }
-                refetchQueries={refetchQueriesFileVersion}
-                saveFileVersion={saveFileVersion}
-                sectionProps={sectionProps}
-                selectedRows={selectedRows}
-                setSelectedRows={setSelectedRows}
-              />
-              {workflow === 'xml' && (
-                <SupplementaryFiles
+              {chapterIndependently ? (
+                <SourceConvertedFiles
                   checkboxColumn={checkboxColumn}
-                  deleteFileMutation={deleteSupplementaryFile}
                   disableUploadButton={isFileConverting}
-                  files={values?.fileVersions[0]?.pdf || []}
+                  files={fileVersions}
                   hideButtonUpload={canUpload}
-                  renameFile={renameSupplementaryFile}
-                  replaceFileFn={uploadReplaceSupplementaryFn}
-                  saveFileFn={uploadSupplementaryFilesFn}
+                  isUploading={isUploading}
+                  reconvertBookComponent={async () =>
+                    reconvertBookComponent({
+                      refetchQueries: [getOperationName(query.GET_BOOK_USERS)],
+                      variables: {
+                        id,
+                      },
+                    })
+                  }
+                  refetchQueries={refetchQueriesFileVersion}
+                  saveFileVersion={saveFileVersion}
                   sectionProps={sectionProps}
                   selectedRows={selectedRows}
                   setSelectedRows={setSelectedRows}
-                  title="Publisher PDFs"
+                />
+              ) : (
+                <>
+                  <SourceFiles
+                    checkboxColumn={checkboxColumn}
+                    disableUploadButton={isFileConverting}
+                    files={fileVersions}
+                    hideButtonUpload={canUpload}
+                    isUploading={isUploading}
+                    refetchQueries={refetchQueriesFileVersion}
+                    saveFileVersion={saveFileVersion}
+                    sectionProps={sectionProps}
+                    selectedRows={selectedRows}
+                    setSelectedRows={setSelectedRows}
+                  />
+                  <ConvertedFiles
+                    checkboxColumn={checkboxColumn}
+                    disableUploadButton={isFileConverting}
+                    files={fileVersions}
+                    hideButtonUpload={canUpload}
+                    isUploading={isUploading}
+                    reconvertBookComponent={async () =>
+                      reconvertBookComponent({
+                        refetchQueries: [
+                          getOperationName(query.GET_BOOK_USERS),
+                        ],
+                        variables: {
+                          id,
+                        },
+                      })
+                    }
+                    refetchQueries={refetchQueriesFileVersion}
+                    saveFileVersion={saveFileVersion}
+                    sectionProps={sectionProps}
+                    selectedRows={selectedRows}
+                    setSelectedRows={setSelectedRows}
+                  />
+                </>
+              )}
+
+              {showBookShelfPdf && (
+                <SupplementaryFiles
+                  checkboxColumn={checkboxColumn}
+                  deleteFileMutation={deleteFile}
+                  disableUploadButton={isFileConverting}
+                  files={values?.fileVersions[0]?.pdf || []}
+                  hideButtonUpload={canUpload}
+                  multipleUpload={!chapterIndependently}
+                  saveFileFn={uploadFilesFn('pdf')}
+                  sectionProps={sectionProps}
+                  selectedRows={selectedRows}
+                  setSelectedRows={setSelectedRows}
+                  title="Bookshelf Display PDFs"
                 />
               )}
               <SupplementaryFiles
                 checkboxColumn={checkboxColumn}
-                deleteFileMutation={deleteSupplementaryFile}
+                deleteFileMutation={deleteFile}
                 disableUploadButton={isFileConverting}
                 files={supplementaryFiles}
                 hideButtonUpload={canUpload}
-                renameFile={renameSupplementaryFile}
-                replaceFileFn={uploadReplaceSupplementaryFn}
-                saveFileFn={uploadSupplementaryFilesFn}
+                saveFileFn={uploadFilesFn('supplement')}
                 sectionProps={sectionProps}
                 selectedRows={selectedRows}
                 setSelectedRows={setSelectedRows}
@@ -254,13 +249,11 @@ const Files = ({ values = {}, canUpload }) => {
 
               <Images
                 checkboxColumn={checkboxColumn}
-                deleteFileMutation={deleteSupplementaryFile}
+                deleteFileMutation={deleteFile}
                 disableUploadButton={isFileConverting}
                 files={values?.fileVersions[0]?.images || []}
                 hideButtonUpload={canUpload}
-                renameFile={renameSupplementaryFile}
-                replaceFileFn={uploadReplaceSupplementaryFn}
-                saveFileFn={uploadSupplementaryFilesFn}
+                saveFileFn={uploadFilesFn('image')}
                 sectionProps={sectionProps}
                 selectedRows={selectedRows}
                 setSelectedRows={setSelectedRows}
@@ -268,7 +261,7 @@ const Files = ({ values = {}, canUpload }) => {
               <Support
                 checkboxColumn={checkboxColumn}
                 files={values?.fileVersions[0]?.supportFiles || []}
-                hideButtonUpload={canUpload}
+                hideButtonUpload={workflow === 'pdf' && canUpload}
                 sectionProps={sectionProps}
                 selectedRows={selectedRows}
                 setSelectedRows={setSelectedRows}
@@ -284,6 +277,14 @@ const Files = ({ values = {}, canUpload }) => {
             </Wrapper>
             <ActionBar
               leftComponent={[
+                <Button
+                  key="sumbit"
+                  onClick={() => submitComponents()}
+                  outlined
+                  status="primary"
+                >
+                  Submit
+                </Button>,
                 <Button
                   icon="download"
                   key="book"

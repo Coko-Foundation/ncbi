@@ -97,7 +97,7 @@ const FileUpload = ({
             </RowItem>
             <RowItemIcon>
               {item.status === 'readyToUpload' || item.errors?.length > 0 ? (
-                <Icon color={th('colorError')} onClick={() => removeFn()}>
+                <Icon color={th('colorError')} onClick={() => removeFn(item)}>
                   x-circle
                 </Icon>
               ) : null}

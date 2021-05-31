@@ -5,23 +5,3 @@ type File {
   mimeType: String!
   created: DateTime
 }
-
-input NewFileInput {
-  name: String
-  source: String
-  mimeType: String
-}
-
-input UpdateFileInput {
-  id: ID!
-  name: String
-  source: String
-  mimeType: String
-  data: String
-  hashed: String
-}
-
-extend type Mutation {
-  uploadFile(input: NewFileInput!): File
-  updateFile(input: UpdateFileInput!): File
-}

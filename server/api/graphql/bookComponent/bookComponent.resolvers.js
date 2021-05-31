@@ -30,7 +30,6 @@ const {
   Chapter,
   DivisionService,
   FileService,
-  StreamService,
   PackageCollection,
 } = require('../../../services')
 
@@ -58,57 +57,7 @@ const createNewPublishedVersion = async (_, { id }, context) => {
   return chapter.executeCommand('newVersion')
 }
 
-const uploadReplaceSupplementaryFile = async (_, { file, id }, context) => {
-  const pubsub = await getPubsub()
-  const { fileSize } = file
-  const { stream, filename } = await file.data
-
-  /* Save File to Database */
-  const data = await StreamService.fileToDatabase(
-    { filename, fileSize, stream },
-    {
-      uploadProgress: percentage => {
-        pubsub.publish(`${ON_UPLOAD_PROGRESS}.${context.user}`, {
-          uploadConvertFileProgress: {
-            file: filename,
-            percentage,
-            status: percentage === 100 ? 'uploaded' : 'uploading',
-          },
-        })
-      },
-    },
-  )
-
-  const supplementaryFile = await FileService.saveSupplementaryFile(data)
-  const bookComponentFile = await BookComponentFile.query().findOne({ id })
-
-  const newBookComponentFile = await BookComponentFile.query()
-    .insert({
-      bookComponentId: bookComponentFile.bookComponentId,
-      bookComponentVersionId: null,
-      category: 'supplement',
-      fileId: supplementaryFile.id,
-      parentId: bookComponentFile.parentId,
-      ownerId: context.user,
-      versionName: (
-        Number.parseInt(bookComponentFile.versionName, 10) + 1
-      ).toString(),
-    })
-    .returning('*')
-
-  return {
-    bcfId: newBookComponentFile.id,
-    created: supplementaryFile.created,
-    id: supplementaryFile.id,
-    mimeType: supplementaryFile.mimeType,
-    name: supplementaryFile.name,
-    parentId: bookComponentFile.parentId,
-    updated: supplementaryFile.updated,
-    versionName: newBookComponentFile.versionName,
-  }
-}
-
-const deleteSupplementaryFile = async (_, { versionName, parentId }) => {
+const deleteFile = async (_, { versionName, parentId }) => {
   const deletedBookComponentFile = await BookComponentFile.query()
     .skipUndefined()
     .delete()
@@ -125,30 +74,50 @@ const deleteSupplementaryFile = async (_, { versionName, parentId }) => {
   )
 }
 
-const uploadSupplementaryFile = async (_, { files, id }, context) => {
+const uploadFile = async (_, { files, id, category }, context) => {
   const pubsub = await getPubsub()
 
   const dbModels = await Promise.all(
-    files.map(async file => {
-      const { fileSize } = file
-      const { stream, filename } = await file.data
+    files.map(
+      async file =>
+        // eslint-disable-next-line no-async-promise-executor
+        new Promise(async (resolve, reject) => {
+          const { fileSize } = file
+          const { stream, filename } = await file.data
 
-      /* Save File to Database */
-      return await StreamService.fileToDatabase(
-        { filename, fileSize, stream },
-        {
-          uploadProgress: percentage => {
-            pubsub.publish(`${ON_UPLOAD_PROGRESS}.${context.user}`, {
-              uploadConvertFileProgress: {
-                file: filename,
-                percentage,
-                status: percentage === 100 ? 'uploaded' : 'uploading',
-              },
-            })
-          },
-        },
-      )
-    }),
+          pubsub.publish(`${ON_UPLOAD_PROGRESS}.${context.user}`, {
+            uploadConvertFileProgress: {
+              file: filename,
+              percentage: 1,
+              status: 'uploading',
+              total: files.length,
+            },
+          })
+
+          stream.pipe(
+            concat(async sourceBuffer => {
+              const fileServiceSource = new FileService({
+                category,
+                fileSize,
+                mimeType: (await FileType.fromBuffer(sourceBuffer)).mime,
+                name: filename,
+                source: sourceBuffer,
+              })
+
+              pubsub.publish(`${ON_UPLOAD_PROGRESS}.${context.user}`, {
+                uploadConvertFileProgress: {
+                  file: filename,
+                  percentage: 100,
+                  status: 'uploaded',
+                  total: files.length,
+                },
+              })
+
+              resolve(await fileServiceSource.save())
+            }),
+          )
+        }),
+    ),
   )
 
   return await Promise.all(
@@ -179,39 +148,45 @@ const uploadSupplementaryFile = async (_, { files, id }, context) => {
         )
       }
 
-      const supplementaryFile = await FileService.saveSupplementaryFile(data)
+      const bookComponentFileExists = await BookComponentFile.query()
+        .where({
+          bookComponentId: id,
+          name: data.name,
+        })
+        .joinEager('file')
 
-      const parentId = uuid.v4()
+      let parentId = uuid.v4()
+      let versionName = 1
+
+      if (bookComponentFileExists) {
+        parentId = bookComponentFileExists[0].parentId
+        versionName = (bookComponentFileExists.length + 1).toString()
+      }
 
       const bookComponentFile = await BookComponent.relatedQuery('files')
         .for(bookComponent)
         .insert({
           bookComponentVersionId: null,
-          category: 'supplement',
-          fileId: supplementaryFile.id,
+          category,
+          fileId: data.id,
           parentId,
           ownerId: context.user,
-          versionName: '1',
+          versionName,
         })
 
       return {
         bcfId: bookComponentFile.id,
-        created: supplementaryFile.created,
-        id: supplementaryFile.id,
-        mimeType: supplementaryFile.mimeType,
-        name: supplementaryFile.name,
+        created: data.created,
+        id: data.id,
+        mimeType: data.mimeType,
+        name: data.name,
         parentId,
-        updated: supplementaryFile.updated,
-        versionName: 1,
+        updated: data.updated,
+        versionName,
         ownerId: context.user,
       }
     }),
   )
-}
-
-const renameSupplementaryFile = async (_, { name, id }, context) => {
-  const fileService = await FileService.getFile({ id })
-  await fileService.update({ name })
 }
 
 const uploadConvertFiles = async (
@@ -641,16 +616,14 @@ module.exports = {
   Mutation: {
     addBookComponent,
     createNewPublishedVersion,
-    deleteSupplementaryFile,
+    deleteFile,
     publishBookComponents,
     readyToPublishComponents,
-    renameSupplementaryFile,
     updateBookComponent,
     updateBookComponentOrder,
     updateBookComponents,
     uploadConvertFiles,
-    uploadReplaceSupplementaryFile,
-    uploadSupplementaryFile,
+    uploadFile,
     submitBookComponents,
   },
   Query: {
