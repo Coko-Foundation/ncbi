@@ -13,6 +13,7 @@ create table collections (
   file_cover uuid references files,
 
   -- own
+  status text default 'new-book',
   workflow text,
   title text,
   domain text,

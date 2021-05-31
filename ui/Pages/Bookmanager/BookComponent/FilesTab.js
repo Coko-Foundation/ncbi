@@ -143,10 +143,14 @@ const Files = ({ values = {}, canUpload }) => {
   }
 
   const showBookShelfPdf = workflow !== 'word'
-  const [submitComponentsFn] = useMutation(query.SUBMIT_BOOK_COMPONENTS)
+
+  const [submitComponentsFn, { loading: isLoadingSubmit }] = useMutation(
+    query.SUBMIT_BOOK_COMPONENTS,
+  )
 
   const submitComponents = () => {
     submitComponentsFn({
+      refetchQueries: [getOperationName(query.GET_BOOK_COMPONENT)],
       variables: {
         bookComponents: [id],
       },
@@ -278,6 +282,11 @@ const Files = ({ values = {}, canUpload }) => {
             <ActionBar
               leftComponent={[
                 <Button
+                  disabled={
+                    isLoadingSubmit ||
+                    status === 'converting' ||
+                    status === 'loading-preview'
+                  }
                   key="sumbit"
                   onClick={() => submitComponents()}
                   outlined

@@ -189,6 +189,8 @@
   "status": {
     "newVersion": "New Version",
     "newUpload": "New Upload",
+    "newBook": "New Book",
+    "inProduction": "In Production",
     "error": "Error",
     "errors": "Errors",
     "query": "Query",

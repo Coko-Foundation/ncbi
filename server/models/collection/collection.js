@@ -182,6 +182,19 @@ class Collection extends BaseModel {
           },
           type: ['object'],
         },
+        status: {
+          enum: [
+            'new-book',
+            'converting',
+            'in-production',
+            'error',
+            'preview',
+            'in-review',
+            'pre-published',
+            'published',
+          ],
+          type: ['string', 'new-book'],
+        },
         ownerId: {
           type: ['string', 'null'],
           format: 'uuid',
