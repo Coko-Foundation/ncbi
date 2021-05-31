@@ -64,6 +64,7 @@ const GET_DASHBOARD = gql`
             name
             id
           }
+          status
         }
         ... on Collection {
           id

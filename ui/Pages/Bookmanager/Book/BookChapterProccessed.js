@@ -481,7 +481,7 @@ const BookManagerPage = ({
                   checked={selectAll}
                   label="Select all"
                   name="selectAll"
-                  onChange={ischecked => setSelectAll(ischecked)}
+                  onClick={() => setSelectAll(!selectAll)}
                   value={selectAll}
                 />
               </SelectAll>
@@ -681,9 +681,17 @@ const BookManagerPage = ({
 
             <Button
               data-test-id="submit-book-component"
+              disabled={
+                selectedRows.filter(
+                  item =>
+                    item.status === 'converting' ||
+                    item.status === 'loading-preview',
+                ).length > 0
+              }
               key="submit-book-component"
               onClick={() => {
                 submitComponents()
+                setSelectedRows([])
               }}
               primary
               size="small"

@@ -8,9 +8,8 @@ import { grid } from '@pubsweet/ui-toolkit'
 import query from '../graphql'
 import { Table } from '../../../components/Datatable'
 import useMenu from '../../../common/useMenu'
-// import CurrentUserContext from '../../../../app/userContext'
-
 import {
+  Status,
   DocumentIcon,
   TableWithToolbar,
   Button,
@@ -19,6 +18,8 @@ import {
   Filter,
   ButtonGroup,
 } from '../../../components'
+// import CurrentUserContext from '../../../../app/userContext'
+
 import {
   DeleteBulk,
   ArchiveBulk,
@@ -167,15 +168,15 @@ const BooksCollectionsPage = ({
       disableSort: true,
       label: 'Title',
     },
-    // {
-    //   cellRenderer: () => ({ cellData, rowData }) => (
-    //     <span title={cellData}>{new Date(cellData).toLocaleDateString()}</span>
-    //   ),
-    //   dynamicHeight: true,
-    //   dataKey: 'updated',
-    //   disableSort: true,
-    //   label: 'Last Updated',
-    // },
+    {
+      cellRenderer: () => ({ cellData, rowData }) => (
+        <Status status={cellData} />
+      ),
+      dataKey: 'status',
+      disableSort: true,
+      width: 300,
+      label: 'Status',
+    },
 
     // {
     //   cellRenderer: () => ({ cellData, rowData }) => (
