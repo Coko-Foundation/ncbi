@@ -1,12 +1,10 @@
 /* eslint-disable react/prop-types */
 import React from 'react'
 import moment from 'moment'
-import { cloneDeep } from 'lodash'
 import styled from 'styled-components'
 import { Link } from '@pubsweet/ui'
 import { getDisplayName, getDownloadLink } from '../../common/utils'
 import { DeleteFileVersion } from '.'
-import ColumnRename from './ColumnRename'
 import { ButtonGroup, Button, Status } from '..'
 
 const StyledLink = styled(Link)`
@@ -129,44 +127,6 @@ export const deleteFile = ({
   dataKey: 'bcfId',
   disableSort: true,
   width: 400,
-})
-
-export const rename = ({
-  disableUploadButton,
-  renameFile,
-  section,
-  setSection,
-}) => ({
-  cellRenderer: () => ({ cellData, rowData }) => (
-    <ColumnRename
-      colId={rowData.id}
-      colName={cellData}
-      isDisabled={disableUploadButton}
-      renameFn={newName => {
-        renameFile({
-          variables: { id: rowData.id, name: newName },
-        })
-
-        const tempFiles = cloneDeep(section.files)
-
-        const items = tempFiles.map(item => {
-          if (item.id !== rowData.id) return item
-          return {
-            ...item,
-            name: newName,
-          }
-        })
-
-        setSection({
-          files: items,
-          more: section.more,
-        })
-      }}
-    />
-  ),
-  dataKey: 'name',
-  disableSort: true,
-  label: 'Filename ',
 })
 
 export const converted = ({ files, reconvertBookComponent }) => {

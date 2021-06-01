@@ -3,11 +3,9 @@
 
 import React, { useEffect, useState } from 'react'
 import moment from 'moment'
-import { cloneDeep } from 'lodash'
 import useUploadFile from '../../common/useUploadFile'
 import { Button, FileSection, FlexSpace } from '..'
 import { getDisplayName, validateSuplementaryFile } from '../../common/utils'
-import { ColumnRename } from '.'
 import { ConfirmDeleteSupplementaryFile } from '../../Pages/Bookmanager/BookComponent'
 import { getDataTableFiles } from './common'
 
@@ -19,14 +17,13 @@ const SupplementaryFiles = ({
   disableUploadButton,
   saveFileFn,
   isUploading,
-  renameFile,
   deleteFileMutation,
   title = 'Supplementary',
   selectedRows,
   setSelectedRows,
   checkboxColumn,
   hideButtonUpload,
-  multipleUpload,
+  multipleUpload = true,
 }) => {
   const [supplementary, setSupplementaryFiles] = useState({
     files,
@@ -66,33 +63,6 @@ const SupplementaryFiles = ({
 
   const columns = [
     {
-      cellRenderer: () => ({ cellData, rowData }) => (
-        <ColumnRename
-          colId={rowData.id}
-          colName={cellData}
-          isDisabled={disableUploadButton}
-          renameFn={newName => {
-            renameFile({
-              variables: { id: rowData.id, name: newName },
-            })
-
-            const tempFiles = cloneDeep(supplementary.files)
-
-            const items = tempFiles.map(item => {
-              if (item.id !== rowData.id) return item
-              return {
-                ...item,
-                name: newName,
-              }
-            })
-
-            setSupplementaryFiles({
-              files: items,
-              more: supplementary.more,
-            })
-          }}
-        />
-      ),
       dataKey: 'name',
       disableSort: true,
       label: 'Filename ',

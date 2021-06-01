@@ -36,6 +36,7 @@ const disableReadyToPublish = bc => {
     bc?.status === 'published' ||
     bc?.status === 'pre-published' ||
     bc?.status === 'newVersion' ||
+    bc?.status === 'new-upload' ||
     bc?.status === 'error' ||
     bc?.status === 'converting' ||
     bc?.status === 'loading-preview'
@@ -45,6 +46,7 @@ const disableReadyToPublish = bc => {
       isDisable ||
       bc.fileVersions[0].status === 'error' ||
       bc.fileVersions[0].status === 'converting' ||
+      bc.fileVersions[0].status === 'new-upload' ||
       bc.fileVersions[0].status === 'loading-preview'
   }
 

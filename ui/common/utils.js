@@ -1,3 +1,4 @@
+/* eslint-disable no-unused-vars */
 /* eslint-disable no-param-reassign */
 /* eslint-disable import/prefer-default-export */
 import React from 'react'
@@ -374,7 +375,79 @@ export const validateFileName = (files, fileNameCompare) => {
   return files
 }
 
-export const validateSuplementaryFile = (files, existingFilesList) => {
+export const validateSupportFile = files => {
+  files.map(file => {
+    const parts = file.name.split('.')
+    const fileExtention = parts[parts.length - 1]
+
+    const filename = file.name.replace(/\.[^/.]+$/, '')
+    const regex = new RegExp('^[A-Za-z0-9-_\\.]+$')
+    const whitespaceregex = /\s/
+
+    // const ACCEPTED_TYPES =
+    //   '.doc,.docx,application/msword,.pdf,.ppt,.txt,.xml,.csv,.xls ,.mov,.avi,.mpg,.mpeg,.mp4,.mkv,.flv,.wmv,.zip'
+
+    // const validextentions = ACCEPTED_TYPES.split(',')
+
+    // if (!validextentions.includes(`.${fileExtention}`)) {
+    //   file.errors.push('Not a valid file type')
+    // }
+
+    if (whitespaceregex.test(filename)) {
+      file.errors.push('Filenames must not contain spaces')
+      file.status = 'inValid'
+      return file
+    }
+
+    if (!regex.test(filename)) {
+      file.errors.push(
+        'The filename includes unsupported characters. Filenames must only contain letters, numbers, hyphens, dashes, periods and underscores',
+      )
+    }
+
+    return file
+  })
+
+  return files
+}
+
+export const validateImagesFile = files => {
+  files.map(file => {
+    const parts = file.name.split('.')
+    const fileExtention = parts[parts.length - 1]
+
+    const filename = file.name.replace(/\.[^/.]+$/, '')
+    const regex = new RegExp('^[A-Za-z0-9-_\\.]+$')
+    const whitespaceregex = /\s/
+
+    // const ACCEPTED_TYPES =
+    //   '.doc,.docx,application/msword,.pdf,.ppt,.txt,.xml,.csv,.xls ,.mov,.avi,.mpg,.mpeg,.mp4,.mkv,.flv,.wmv,.zip'
+
+    // const validextentions = ACCEPTED_TYPES.split(',')
+
+    // if (!validextentions.includes(`.${fileExtention}`)) {
+    //   file.errors.push('Not a valid file type')
+    // }
+
+    if (whitespaceregex.test(filename)) {
+      file.errors.push('Filenames must not contain spaces')
+      file.status = 'inValid'
+      return file
+    }
+
+    if (!regex.test(filename)) {
+      file.errors.push(
+        'The filename includes unsupported characters. Filenames must only contain letters, numbers, hyphens, dashes, periods and underscores',
+      )
+    }
+
+    return file
+  })
+
+  return files
+}
+
+export const validateSuplementaryFile = files => {
   files.map(file => {
     const parts = file.name.split('.')
     const fileExtention = parts[parts.length - 1]
@@ -401,20 +474,6 @@ export const validateSuplementaryFile = (files, existingFilesList) => {
     if (!regex.test(filename)) {
       file.errors.push(
         'The filename includes unsupported characters. Filenames must only contain letters, numbers, hyphens, dashes, periods and underscores',
-      )
-    }
-
-    return file
-  })
-
-  return files
-}
-
-export const validateSuplementaryFileReplace = (files, existingFilesList) => {
-  files.map(file => {
-    if (file.name !== existingFilesList) {
-      file.errors.push(
-        `Filename does not match previous version (${existingFilesList})`,
       )
     }
 

@@ -22,7 +22,6 @@ import {
   LockIcon,
   UnLockIcon,
   ConvertingIcon,
-  CircleIcon,
 } from './Icons'
 import ConstantsContext from '../../app/constantsContext'
 
@@ -95,7 +94,7 @@ const Status = ({ status, ...props }) => {
     ['bookshelf', 'status.bookshelf'], // 6
     ['bookshelfSubmitter', 'status.bookshelfSubmitter'], // 7
     ['technicalReview', 'status.technicalReview'], // 8
-    ['inProduction', 'status.inProduction'], // 9
+    ['in-production', 'status.inProduction'], // 9
     ['newFtp', 'status.newFtp'], // 10
     ['preview', 'status.preview'], // 11
     ['in-review', 'status.inReview'], // 12
@@ -228,9 +227,11 @@ const Status = ({ status, ...props }) => {
       text = s(NewBook[1])
       break
     case Production[0]:
-      icon = !icon ? <CircleIcon background={th('colorReview')} fill /> : icon
-      text = s(Production[1])
+      icon = !icon ? <InProductionIcon /> : icon
+      text = s(InProduction[1])
+
       break
+
     default:
       icon = ''
       text = status
