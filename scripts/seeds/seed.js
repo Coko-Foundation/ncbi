@@ -11,6 +11,10 @@ const globalTeams = {
     role: 'sysAdmin',
     name: 'SysAdmin',
   },
+  pdf2xmlvendor: {
+    role: 'pdf2xmlVendor',
+    name: 'PDF2XMLVendor',
+  },
 }
 
 const createTeam = async teamData => {
@@ -44,11 +48,12 @@ const createTeam = async teamData => {
   }
 }
 
-const seedTeam = async () => {
+const seedGlobalTeams = async () => {
   console.log('') /* eslint-disable-line no-console */
   logger.info('### CREATING GLOBAL TEAMS ###')
 
   await createTeam(globalTeams.sysAdmin)
+  await createTeam(globalTeams.pdf2xmlvendor)
 }
 
 /**
@@ -102,11 +107,11 @@ const seedAdmin = async () => {
   if (!password) throw new Error('No password provided!')
   const passwordHash = await User.hashPassword(password)
 
-  createAdmin({ username, passwordHash, email, admin: true })
+  createAdmin({ username, passwordHash, email })
 }
 
 const run = async () => {
-  await seedTeam()
+  await seedGlobalTeams()
   await seedAdmin()
 }
 

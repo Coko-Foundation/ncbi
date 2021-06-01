@@ -1,10 +1,11 @@
 /* eslint-disable no-param-reassign */
-/* eslint-disable no-debugger */
 /* eslint-disable react/prop-types */
+
 import React, { useState, useRef, useContext } from 'react'
 import { useMutation } from '@apollo/client'
 import { getOperationName } from '@apollo/client/utilities'
 import { omit } from 'lodash'
+
 import {
   Modal,
   ModalBody,
@@ -75,6 +76,7 @@ export default ({ editMode, organizationsList, rowData, setRowData }) => {
             ? s('form.pendingUserRequest')
             : getDisplayName(rowData)}
         </ModalHeader>
+
         <ModalMenu
           current={getDisplayName(rowData.data[rowData.index])}
           next={nextProp}
@@ -90,6 +92,7 @@ export default ({ editMode, organizationsList, rowData, setRowData }) => {
               : ''
           }
         />
+
         <ModalBody style={{ minHeight: '70vh' }}>
           <UserGeneral
             formikFormRef={modalRef}
@@ -97,6 +100,7 @@ export default ({ editMode, organizationsList, rowData, setRowData }) => {
             values={rowData}
           />
         </ModalBody>
+
         <ModalFooter>
           <Button
             data-test-id="saveUserModal"
@@ -115,15 +119,19 @@ export default ({ editMode, organizationsList, rowData, setRowData }) => {
                     input: omit(formData, 'organizations', 'id'),
                   },
                 })
+                  .then(res => {
+                    closeModal()
 
-                closeModal()
+                    const message = s('notifications.succesUpdateUser').replace(
+                      '$name',
+                      formData.givenName,
+                    )
 
-                const message = s('notifications.succesUpdateUser').replace(
-                  '$name',
-                  formData.givenName,
-                )
-
-                Notification({ message })
+                    Notification({ message })
+                  })
+                  .catch(e => {
+                    console.error(e)
+                  })
               }
             }}
             status="primary"

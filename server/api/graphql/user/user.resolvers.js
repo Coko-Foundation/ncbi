@@ -4,12 +4,12 @@
 const fetch = require('node-fetch')
 const authentication = require('pubsweet-server/src/authentication')
 const { parseString } = require('xml2js')
+const { forEach } = require('lodash')
 
-const { forEach, omit } = require('lodash')
+const { useTransaction } = require('@coko/server')
+const { Team, TeamMember } = require('@pubsweet/models')
 
-const useTransaction = require('../../../models/helpers/useTransaction')
 const notify = require('../../../services/notify')
-
 const { TeamMemberFactory } = require('../../../services')
 
 const clientAuth = async (parent, __, ctx) => {
@@ -18,6 +18,7 @@ const clientAuth = async (parent, __, ctx) => {
   /* Global */
 
   const isSysAdmin = await user.hasGlobalRole('sysAdmin')
+  const isPDF2XMLVendor = await user.hasGlobalRole('pdf2xmlVendor')
 
   /* Organisation */
 
@@ -85,6 +86,7 @@ const clientAuth = async (parent, __, ctx) => {
   return {
     // global
     isSysAdmin,
+    isPDF2XMLVendor,
 
     // organisation
     sysAdminForOrganisation,
@@ -206,25 +208,86 @@ const updateNcbiUser = async (
     )
   }
 
-  const { admin: isAdmin } = await User.query().findOne({ id: ctx.user })
-
-  let updatedData = {
+  const updateData = {
     email,
     givenName,
     surname,
     username,
-    pdf2xmlVendor,
-    admin,
   }
 
-  if (!isAdmin) {
-    updatedData = omit(updatedData, ['pdf2xmlVendor', 'admin'])
+  const adminInput = admin
+  const vendorInput = pdf2xmlVendor
+
+  try {
+    return useTransaction(async trx => {
+      const updatedUser = await User.query(trx).patchAndFetchById(
+        id,
+        updateData,
+      )
+
+      // Get team data
+
+      const sysAdminTeam = await Team.query(trx).findOne({
+        role: 'sysAdmin',
+        global: true,
+      })
+
+      const sysAdminMember = await TeamMember.query(trx).findOne({
+        userId: id,
+        teamId: sysAdminTeam.id,
+      })
+
+      const vendorTeam = await Team.query(trx).findOne({
+        role: 'pdf2xmlVendor',
+        global: true,
+      })
+
+      const vendorMember = await TeamMember.query(trx).findOne({
+        userId: id,
+        teamId: vendorTeam.id,
+      })
+
+      const isAlreadySysAdmin = !!sysAdminMember
+      const isAlreadyVendor = !!vendorMember
+
+      // Do not allow any scenario where the user will end up being both admin and vendor
+
+      if (adminInput && vendorInput)
+        throw new Error(
+          'User cannot be set to have both a sysadmin and a pdf2xmlvendor role!',
+        )
+
+      // Handle sysadmin status
+
+      if (adminInput && !isAlreadySysAdmin) {
+        await TeamMember.query(trx).insert({
+          userId: id,
+          teamId: sysAdminTeam.id,
+        })
+      }
+
+      if (!adminInput && isAlreadySysAdmin) {
+        await TeamMember.query(trx).deleteById(sysAdminMember.id)
+      }
+
+      // Handle vendor team status
+
+      if (vendorInput && !isAlreadyVendor) {
+        await TeamMember.query(trx).insert({
+          userId: id,
+          teamId: vendorTeam.id,
+        })
+      }
+
+      if (!vendorInput && isAlreadyVendor) {
+        await TeamMember.query(trx).deleteById(vendorMember.id)
+      }
+
+      return updatedUser
+    })
+  } catch (e) {
+    throw new Error(e)
   }
-
-  const userUpdated = await User.query().patchAndFetchById(id, updatedData)
-
-  await userUpdated.$relatedQuery('teams')
-  return userUpdated
 }
 
 const createCokoUser = async (_, { input }, ctx) => {

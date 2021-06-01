@@ -1,4 +1,3 @@
-/* eslint-disable import/prefer-default-export */
 // export { default as OrganisationsPage } from './Admin/Organisations/OrganisationsPage'
 
 // export { default as AdminTabs } from './Admin/Organisations/AdminTabs'

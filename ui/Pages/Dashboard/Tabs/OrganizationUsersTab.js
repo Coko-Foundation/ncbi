@@ -170,6 +170,7 @@ const UsersTab = ({ organisationId, props }) => {
         return (
           <>
             <strong>{admin}</strong>
+
             {`${separator}${secondRole}`}
           </>
         )
@@ -243,6 +244,7 @@ const UsersTab = ({ organisationId, props }) => {
           />,
         ]}
       />
+
       <br />
 
       {!loading && (
@@ -296,6 +298,7 @@ const UsersTab = ({ organisationId, props }) => {
           )}
         </TableWithToolbar>
       )}
+
       {rowModal && (
         <UsersModal
           editMode

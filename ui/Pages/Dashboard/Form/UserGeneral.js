@@ -1,23 +1,31 @@
 /* eslint-disable no-param-reassign */
 /* eslint-disable no-unused-expressions */
 /* eslint-disable react/prop-types */
+
 import React, { useContext, useImperativeHandle } from 'react'
 import { pick, cloneDeep, omit } from 'lodash'
 import { withFormik, Form, Field } from 'formik'
-import { Link as uiLink, Radio } from '@pubsweet/ui'
 import styled from 'styled-components'
+
+import { Link as UILink, Checkbox } from '@pubsweet/ui'
+import { grid } from '@pubsweet/ui-toolkit'
+
+import { getDisplayName } from '../../../common/utils'
+import ConstantsContext from '../../../../app/constantsContext'
 import {
   Column,
   ColumnWraper,
   TextFieldComponent,
   SelectList,
 } from '../../../components'
-import { getDisplayName } from '../../../common/utils'
-import ConstantsContext from '../../../../app/constantsContext'
 
-const Link = styled(uiLink)`
+const Link = styled(UILink)`
   padding-left: 4px;
   text-decoration: none;
+`
+
+const RolesHeader = styled.div`
+  margin-bottom: ${grid(1)};
 `
 
 const Basic = ({
@@ -81,6 +89,7 @@ const Basic = ({
               readonly={readonly}
             />
           </Column>
+
           <Column>
             <Field
               component={TextFieldComponent}
@@ -88,6 +97,7 @@ const Basic = ({
               name="surname"
               readonly={readonly}
             />
+
             <Field
               component={TextFieldComponent}
               label="Email *"
@@ -95,8 +105,10 @@ const Basic = ({
               readonly={readonly}
             />
           </Column>
+
           <Column />
         </ColumnWraper>
+
         {organizationsList.map(org => (
           <ColumnWraper key={org.id}>
             {getUserRoles(values.id, org.teams) !== null && (
@@ -105,32 +117,40 @@ const Basic = ({
                   values.id,
                   org.teams,
                 )} of `}
+
                 <Link to={`/organizations/${org.id}`}>{` ${org.name}`}</Link>
               </>
             )}
           </ColumnWraper>
         ))}
-        <br />
+
         <ColumnWraper>
           <Column>
-            <div> BCMS role</div>
-            <br />
-            <Radio
+            <RolesHeader>BCMS role</RolesHeader>
+
+            <Checkbox
               checked={values.admin}
               label={s('form.sysAdmin')}
               name="admin"
-              onChange={() => {
-                setFieldValue('pdf2xmlVendor', false)
-                setFieldValue('admin', true)
+              onChange={v => {
+                const newAdminValue = !values.admin
+
+                if (newAdminValue === true)
+                  setFieldValue('pdf2xmlVendor', false)
+
+                setFieldValue('admin', newAdminValue)
               }}
             />
-            <Radio
+
+            <Checkbox
               checked={values.pdf2xmlVendor}
               label={s('form.pdf2xmlVendor')}
               name="pdf2xmlVendor"
               onChange={() => {
-                setFieldValue('pdf2xmlVendor', true)
-                setFieldValue('admin', false)
+                const newVendorValue = !values.pdf2xmlVendor
+                if (newVendorValue === true) setFieldValue('admin', false)
+                setFieldValue('pdf2xmlVendor', newVendorValue)
+
                 const teams = []
 
                 values.teams.forEach(team => {
@@ -160,9 +180,9 @@ const Basic = ({
                     )
                     .map(tm => ({
                       label: organizationsList.find(
-                        org => org.id === tm.object.objectId,
-                      ).name,
-                      value: tm.object.objectId,
+                        org => org?.id === tm?.object?.objectId,
+                      )?.name,
+                      value: tm?.object?.objectId,
                     }))}
                   description="System admins have access to all organizations. Selecting specific organizations here will notify this user of the organization's activity."
                   label="Organization access"

@@ -8,9 +8,9 @@ export const CURRENT_USER = gql`
       username
       givenName
       surname
-      admin
       auth {
         isSysAdmin
+        isPDF2XMLVendor
 
         sysAdminForOrganisation
         orgAdminForOrganisation
