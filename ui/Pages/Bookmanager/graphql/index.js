@@ -805,8 +805,8 @@ const UPLOAD_FILE_VERSION = gql`
 `
 
 const UPLOAD_FILE = gql`
-  mutation($files: [FileUploadInput], $id: ID!) {
-    uploadFile(files: $files, id: $id) {
+  mutation($files: [FileUploadInput], $id: ID!, $category: String) {
+    uploadFile(files: $files, id: $id, category: $category) {
       ${bookComponentFile}
     }
   }
