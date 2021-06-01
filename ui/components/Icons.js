@@ -44,7 +44,7 @@ export const CircleIcon = styled.div`
   border-radius: 50%;
   display: inline-block;
   height: 23px;
-  margin-left: ${th('gridUnit')};
+  /* margin-left: ${th('gridUnit')}; */
   margin-right: ${th('gridUnit')};
   width: 23px;
 

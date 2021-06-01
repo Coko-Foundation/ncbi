@@ -6,7 +6,7 @@ import { Button, FileSection, FlexSpace } from '..'
 import {
   getDisplayName,
   getDownloadLink,
-  validateSuplementaryFile,
+  validateImagesFile,
 } from '../../common/utils'
 import useUploadFile from '../../common/useUploadFile'
 import { ConfirmDeleteSupplementaryFile } from '../../Pages/Bookmanager/BookComponent'
@@ -48,7 +48,7 @@ const Images = ({
     open,
   } = useUploadFile({
     validationFn: uploadedfiles =>
-      validateSuplementaryFile(
+      validateImagesFile(
         uploadedfiles,
         files.map(x => x.name),
       ),

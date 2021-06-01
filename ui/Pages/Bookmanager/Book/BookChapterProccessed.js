@@ -130,6 +130,7 @@ const BookManagerPage = ({
 
   const setReadyToPublish = () => {
     readyToPublishComponents({
+      refetchQueries: getOperationName([query.GET_BOOK_USERS]),
       variables: {
         bookComponents: selectedRows.map(selected => ({
           id: selected.id,
@@ -172,6 +173,7 @@ const BookManagerPage = ({
               isReadyTopublish &&
               x.fileVersions[0].status !== 'error' &&
               x.fileVersions[0].status !== 'converting' &&
+              x.fileVersions[0].status !== 'new-upload' &&
               x.fileVersions[0].status !== 'loading-preview'
           }
 

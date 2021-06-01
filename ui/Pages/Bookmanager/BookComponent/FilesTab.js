@@ -264,6 +264,7 @@ const Files = ({ values = {}, canUpload }) => {
               />
               <Support
                 checkboxColumn={checkboxColumn}
+                disableUploadButton={isFileConverting}
                 files={values?.fileVersions[0]?.supportFiles || []}
                 hideButtonUpload={workflow === 'pdf' && canUpload}
                 sectionProps={sectionProps}

@@ -2,7 +2,7 @@
 /* eslint-disable react/prop-types */
 import React, { useState, useEffect } from 'react'
 import { FileSection, FlexSpace, Button } from '..'
-import { validateSuplementaryFile } from '../../common/utils'
+import { validateSupportFile } from '../../common/utils'
 import useUploadFile from '../../common/useUploadFile'
 import { ConfirmDeleteSupplementaryFile } from '../../Pages/Bookmanager/BookComponent'
 import { getDataTableFiles } from './common'
@@ -53,7 +53,7 @@ const Support = ({
     open,
   } = useUploadFile({
     validationFn: uploadedfiles =>
-      validateSuplementaryFile(
+      validateSupportFile(
         uploadedfiles,
         files.map(x => x.name),
       ),
@@ -119,13 +119,14 @@ const Support = ({
     },
   ]
 
+  // eslint-disable-next-line no-unused-vars
   const dataTable = getDataTableFiles({ displayFiles: support })
 
   return (
     <>
       <FileSection
         columns={[checkboxColumn].concat(columns)}
-        data={dataTable || []}
+        data={support.files || []}
         headerRightComponent={[
           hideButtonUpload && (
             <span
