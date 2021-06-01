@@ -112,7 +112,6 @@ const Files = ({ values = {}, canUpload }) => {
             query: query.GET_BOOK_COMPONENT,
             variables: {
               id: bookComponentVersionId,
-              category,
             },
           }),
         )
@@ -130,6 +129,7 @@ const Files = ({ values = {}, canUpload }) => {
       variables: {
         files: fileUpload,
         id,
+        category,
       },
     }).then(() => {
       dispatch()
@@ -199,6 +199,7 @@ const Files = ({ values = {}, canUpload }) => {
                     selectedRows={selectedRows}
                     setSelectedRows={setSelectedRows}
                   />
+
                   <ConvertedFiles
                     checkboxColumn={checkboxColumn}
                     disableUploadButton={isFileConverting}
@@ -239,6 +240,7 @@ const Files = ({ values = {}, canUpload }) => {
                   title="Bookshelf Display PDFs"
                 />
               )}
+
               <SupplementaryFiles
                 checkboxColumn={checkboxColumn}
                 deleteFileMutation={deleteFile}
@@ -262,6 +264,7 @@ const Files = ({ values = {}, canUpload }) => {
                 selectedRows={selectedRows}
                 setSelectedRows={setSelectedRows}
               />
+
               <Support
                 checkboxColumn={checkboxColumn}
                 disableUploadButton={isFileConverting}
@@ -271,6 +274,7 @@ const Files = ({ values = {}, canUpload }) => {
                 selectedRows={selectedRows}
                 setSelectedRows={setSelectedRows}
               />
+
               <Review
                 checkboxColumn={checkboxColumn}
                 files={reviewsFiles || []}
@@ -280,6 +284,7 @@ const Files = ({ values = {}, canUpload }) => {
                 workflow={workflow}
               />
             </Wrapper>
+
             <ActionBar
               leftComponent={[
                 <Button
