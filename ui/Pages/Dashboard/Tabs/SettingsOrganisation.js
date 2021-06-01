@@ -50,6 +50,7 @@ const SettingsOrganisation = ({ organization }) => {
           values={organization}
         />
       </ContentWraper>
+
       <ActionBar
         leftComponent={
           <ButtonGroup>

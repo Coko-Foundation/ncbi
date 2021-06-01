@@ -7,11 +7,11 @@ extend type User {
   awardNumber: String
   ncbiAccountId: String
   organisations: [Organisation]
-  pdf2xmlVendor: Boolean
 }
 
 type Auth {
   isSysAdmin: Boolean!
+  isPDF2XMLVendor: Boolean!
 
   sysAdminForOrganisation: [ID!]!
   orgAdminForOrganisation: [ID!]!

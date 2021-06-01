@@ -1,39 +1,24 @@
-/* eslint-disable react/destructuring-assignment */
-/* eslint-disable react/jsx-key */
-/* eslint-disable no-shadow */
-/* eslint-disable spaced-comment */
-/* eslint-disable no-unused-vars */
-/* eslint-disable no-debugger */
 /* eslint-disable react/prop-types */
-/* eslint-disable sort-keys */
-import React, { useState, useContext, useEffect } from 'react'
+
+import React, { useState, useContext } from 'react'
 import styled from 'styled-components'
-import { Icon, TextField as uiTextField, Action } from '@pubsweet/ui'
-import { CellMeasurerCache } from 'react-virtualized'
 import { useQuery } from '@apollo/client'
+
+import { TextField as uiTextField } from '@pubsweet/ui'
+
 import query from '../graphql'
-import { Table, TableLocalData } from '../../../components/Datatable'
-import { TableWithToolbar, SecondaryMenu, AdminIcon } from '../../../components'
+import { TableLocalData } from '../../../components/Datatable'
+import { SecondaryMenu, AdminIcon } from '../../../components'
 import useMenu from '../../../common/useMenu'
-import { OrganizationFilter } from '../../Filters'
 import ConstantsContext from '../../../../app/constantsContext'
-import InviteUser from '../Modals/InviteUser'
 import GeneralUser from '../Modals/GeneralUser'
 
-//#region Styles
+// #region Styles
 const Root = styled.div`
   display: flex;
   flex-direction: column;
   height: 100%;
   width: 100%;
-`
-
-const Title = styled.span`
-  font-weight: bold;
-`
-
-const Wrapper = styled.div`
-  width: 200px;
 `
 
 const TextField = styled(uiTextField)`
@@ -42,17 +27,10 @@ const TextField = styled(uiTextField)`
   padding-left: 10px;
 `
 
-const RoundIcon = styled(Icon)`
-  background: ${props => props.background};
-  border-radius: 50%;
+const CheckIcon = styled(AdminIcon)`
+  margin: 0 auto;
 `
-
-//#endregion
-
-const cache = new CellMeasurerCache({
-  fixedWidth: true,
-  minHeight: 40,
-})
+// #endregion
 
 const Search = ({ setSearchValue, searchValue }) => (
   <TextField
@@ -80,9 +58,7 @@ const UsersPage = ({ ...props }) => {
     variables,
   })
 
-  const { loading: orgLoading, data: orgList } = useQuery(
-    query.GET_ORGANISATIONS,
-  )
+  const { data: orgList } = useQuery(query.GET_ORGANISATIONS)
 
   const columns = [
     {
@@ -111,14 +87,16 @@ const UsersPage = ({ ...props }) => {
       label: 'Email',
     },
     {
-      cellRenderer: () => ({ cellData }) => (cellData ? <AdminIcon /> : ''),
-      dataKey: 'admin',
+      cellRenderer: () => ({ cellData }) =>
+        cellData.isSysAdmin ? <CheckIcon /> : '',
+      dataKey: 'auth',
       disableSort: true,
       label: 'System Admin',
     },
     {
-      cellRenderer: () => ({ cellData }) => (cellData ? <AdminIcon /> : ''),
-      dataKey: 'pdf2xmlVendor',
+      cellRenderer: () => ({ cellData }) =>
+        cellData.isPDF2XMLVendor ? <CheckIcon /> : '',
+      dataKey: 'auth',
       disableSort: true,
       label: 'PDF2XML Vendor',
     },
@@ -132,9 +110,14 @@ const UsersPage = ({ ...props }) => {
     <Root>
       <SecondaryMenu
         navLinkComponentsRight={[
-          <Search searchValue={searchValue} setSearchValue={setSearchValue} />,
+          <Search
+            key={0}
+            searchValue={searchValue}
+            setSearchValue={setSearchValue}
+          />,
         ]}
       />
+
       <>
         {!loading && (
           <TableLocalData
@@ -143,19 +126,23 @@ const UsersPage = ({ ...props }) => {
             headerHeight={40}
             key="usersPage"
             noDataMessage={s('pages.noUsers')}
-            onColumnClick={props => {
-              if (props.dataKey === 'id') props.event.stopPropagation()
+            onColumnClick={prp => {
+              if (props.dataKey === 'id') prp.event.stopPropagation()
             }}
+            /* eslint-disable-next-line no-shadow */
             onRowClick={({ rowData, index, data }) => {
               setRowModal({
                 index,
                 data,
+                admin: rowData.auth.isSysAdmin,
+                pdf2xmlVendor: rowData.auth.isPDF2XMLVendor,
                 ...rowData,
               })
             }}
             rowHeight={40}
           />
         )}
+
         {rowModal ? (
           <GeneralUser
             editMode

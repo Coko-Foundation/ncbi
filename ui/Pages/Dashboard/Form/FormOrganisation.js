@@ -1,8 +1,5 @@
-/* eslint-disable array-callback-return */
-/* eslint-disable no-console */
 /* eslint-disable react/prop-types */
-/* eslint-disable react/jsx-sort-props */
-/* eslint-disable no-unused-expressions */
+
 import React, {
   useContext,
   useImperativeHandle,
@@ -73,7 +70,6 @@ const Basic = ({
   )
 
   const { data, loading } = useQuery(query.GET_ALL_USERS)
-  console.log(values.teams)
 
   useEffect(() => {
     if (checkedOption) {
@@ -84,140 +80,156 @@ const Basic = ({
   if (loading) return null
 
   return (
-    <>
-      <Form onSubmit={handleSubmit} style={{ width: '100%' }}>
-        <ColumnWraper>
-          <Column grow={0}>
-            <Field
-              name="name"
-              label={`${s('form.label.orgName')} *`}
-              component={TextFieldComponent}
-            />
-            <Field
-              name="email"
-              label={`${s('form.label.orgEmail')} *`}
-              component={TextFieldComponent}
-            />
-          </Column>
+    <Form onSubmit={handleSubmit} style={{ width: '100%' }}>
+      <ColumnWraper>
+        <Column grow={0}>
+          <Field
+            component={TextFieldComponent}
+            label={`${s('form.label.orgName')} *`}
+            name="name"
+          />
 
-          <Column grow={0}>
+          <Field
+            component={TextFieldComponent}
+            label={`${s('form.label.orgEmail')} *`}
+            name="email"
+          />
+        </Column>
+
+        <Column grow={0}>
+          <Field
+            component={TextFieldComponent}
+            label={s('form.abbreviatedName')}
+            name="abbreviation"
+            readonly={editMode}
+          />
+
+          {values.publisherId && (
             <Field
-              name="abbreviation"
-              label={s('form.abbreviatedName')}
               component={TextFieldComponent}
+              label={s('form.publisherID')}
+              name="publisherId"
               readonly={editMode}
             />
-            {values.publisherId && (
+          )}
+        </Column>
+
+        <Column />
+      </ColumnWraper>
+
+      <ColumnWraper>
+        <Column grow={0}>
+          <Title> {s('form.orgSettings')}</Title>
+
+          <br />
+
+          {s('form.typesOrganisation')}
+
+          <Radio
+            checked={checkedOption === 'publisher'}
+            label={s('form.label.publisher')}
+            name="settings.type"
+            onChange={() => setCheckedOption('publisher')}
+          />
+
+          <Radio
+            checked={checkedOption === 'funder'}
+            label={s('form.label.funder')}
+            name="settings.type"
+            onChange={() => setCheckedOption('funder')}
+          />
+        </Column>
+      </ColumnWraper>
+
+      <ColumnWraper>
+        <Column grow={0}>
+          <br />
+
+          <br />
+
+          {s('form.acceptedSourceSubmissions')}
+
+          <ColumnWraper>
+            <Column grow={0}>
               <Field
-                name="publisherId"
-                label={s('form.publisherID')}
-                component={TextFieldComponent}
+                component={ToggleComponent}
+                label={s('form.collections')}
+                name="settings.collections"
                 readonly={editMode}
               />
-            )}
-          </Column>
-          <Column />
-        </ColumnWraper>
-        <ColumnWraper>
-          <Column grow={0}>
-            <Title> {s('form.orgSettings')}</Title>
-            <br />
-            {s('form.typesOrganisation')}
 
-            <Radio
-              label={s('form.label.publisher')}
-              checked={checkedOption === 'publisher'}
-              name="settings.type"
-              onChange={() => setCheckedOption('publisher')}
-            />
-            <Radio
-              label={s('form.label.funder')}
-              checked={checkedOption === 'funder'}
-              name="settings.type"
-              onChange={() => setCheckedOption('funder')}
-            />
-          </Column>
-        </ColumnWraper>
-        <ColumnWraper>
-          <Column grow={0}>
-            <br />
-            <br />
-            {s('form.acceptedSourceSubmissions')}
-            <ColumnWraper>
-              <Column grow={0}>
-                <Field
-                  name="settings.collections"
-                  label={s('form.collections')}
-                  component={ToggleComponent}
-                  readonly={editMode}
-                />
-                <Field
-                  name="settings.word"
-                  label={s('form.wordBook')}
-                  component={ToggleComponent}
-                  readonly={editMode}
-                />
-                <Field
-                  name="settings.pdf"
-                  label={s('form.pdfBook')}
-                  component={ToggleComponent}
-                  readonly={editMode}
-                />
-                <Field
-                  name="settings.xml"
-                  label={s('form.xmlBook')}
-                  component={ToggleComponent}
-                  readonly={editMode}
-                />
-              </Column>
-            </ColumnWraper>
-          </Column>
-        </ColumnWraper>
-        <ColumnWraper>
-          <Column>
-            <SelectList
-              description={s('form.NCBISystemAdminsDescription')}
-              label={s('form.NCBISystemAdmins')}
-              options={data?.users
-                .filter(user => user.admin)
-                .map(item => ({
-                  value: item.id,
-                  label: item.username,
-                }))}
-              placeholder={s('form.selectUsers')}
-              secondaryLabel={s('form.username')}
-              defaultSelection={values.teams[0]?.members?.map(member => ({
-                value: member.user.id,
-                label: member.user.username,
+              <Field
+                component={ToggleComponent}
+                label={s('form.wordBook')}
+                name="settings.word"
+                readonly={editMode}
+              />
+
+              <Field
+                component={ToggleComponent}
+                label={s('form.pdfBook')}
+                name="settings.pdf"
+                readonly={editMode}
+              />
+
+              <Field
+                component={ToggleComponent}
+                label={s('form.xmlBook')}
+                name="settings.xml"
+                readonly={editMode}
+              />
+            </Column>
+          </ColumnWraper>
+        </Column>
+      </ColumnWraper>
+
+      <ColumnWraper>
+        <Column>
+          <SelectList
+            defaultSelection={values.teams[0]?.members?.map(member => ({
+              value: member.user.id,
+              label: member.user.username,
+            }))}
+            description={s('form.NCBISystemAdminsDescription')}
+            label={s('form.NCBISystemAdmins')}
+            onChange={value => {
+              if (values.teams.length > 0) {
+                setFieldValue('teams', [
+                  {
+                    ...values.teams[0],
+                    members: value.map(v => ({
+                      status: 'enabled',
+                      user: { id: v.value, username: v.label },
+                    })),
+                  },
+                ])
+              } else {
+                setFieldValue('teams', [
+                  {
+                    role: 'sysAdmin',
+                    members: value.map(v => ({
+                      status: 'enabled',
+                      user: { id: v.value, username: v.label },
+                    })),
+                  },
+                ])
+              }
+            }}
+            options={data?.users
+              .filter(user => user.auth.isSysAdmin)
+              .map(item => ({
+                value: item.id,
+                label:
+                  item.givenName && item.surname
+                    ? `${item.givenName} ${item.surname}`
+                    : item.username,
               }))}
-              onChange={value => {
-                if (values.teams.length > 0) {
-                  setFieldValue('teams', [
-                    {
-                      ...values.teams[0],
-                      members: value.map(v => ({
-                        status: 'enabled',
-                        user: { id: v.value, username: v.label },
-                      })),
-                    },
-                  ])
-                } else {
-                  setFieldValue('teams', [
-                    {
-                      role: 'sysAdmin',
-                      members: value.map(v => ({
-                        status: 'enabled',
-                        user: { id: v.value, username: v.label },
-                      })),
-                    },
-                  ])
-                }
-              }}
-            />
-          </Column>
-        </ColumnWraper>
-      </Form>
-    </>
+            placeholder={s('form.selectUsers')}
+            secondaryLabel={s('form.username')}
+          />
+        </Column>
+      </ColumnWraper>
+    </Form>
   )
 }
 
@@ -244,28 +256,27 @@ const FormOrganisation = withFormik({
   validate: values => {
     const errors = {}
 
-    !values.name ? (errors.name = 'Name is required') : null
+    if (!values.name) errors.name = 'Name is required'
 
-    values.abbreviation?.length > 19
-      ? (errors.abbreviation =
-          "Abbreviated name  can't be more than 20 characters.")
-      : null
+    if (values.abbreviation?.length > 19) {
+      errors.abbreviation = "Abbreviated name can't be more than 20 characters."
+    }
 
-    !values.abbreviation
-      ? (errors.abbreviation = 'Abbreviated name is required')
-      : null
+    if (!values.abbreviation) {
+      errors.abbreviation = 'Abbreviated name is required'
+    }
 
-    !/^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}$/i.test(values.email)
-      ? (errors.email = 'Invalid email address')
-      : null
+    if (!/^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}$/i.test(values.email)) {
+      errors.email = 'Invalid email address'
+    }
 
-    !values.email ? (errors.email = 'Email is required') : null
+    if (!values.email) {
+      errors.email = 'Email is required'
+    }
 
-    if (values.abbreviation) {
-      !/^[0-9A-Za-z_]+$/i.test(values.abbreviation)
-        ? (errors.abbreviation =
-            'Abbreviated name may only contain letters, numbers, and underscore character')
-        : null
+    if (values.abbreviation && !/^[0-9A-Za-z_]+$/i.test(values.abbreviation)) {
+      errors.abbreviation =
+        'Abbreviated name may only contain letters, numbers, and underscore character'
     }
 
     return errors

@@ -1,4 +1,3 @@
-/* eslint-disable sort-keys */
 import { gql } from '@apollo/client'
 
 const CREATE_BOOK = gql`
@@ -300,7 +299,6 @@ const GET_SYSADMIN_USERS = gql`
 //       auth
 //       awardeeAffiliation
 //       awardNumber
-//       pdf2xmlVendor
 //     }
 //   }
 // `
@@ -422,7 +420,7 @@ const CHECKALL_ORGANISATION_USER = gql`
 `
 
 const GET_ALL_USERS = gql`
-  query allusers {
+  query AllUsers {
     users {
       id
       username
@@ -430,13 +428,12 @@ const GET_ALL_USERS = gql`
       givenName
       surname
       status
-      admin
       auth {
         isSysAdmin
+        isPDF2XMLVendor
         sysAdminForOrganisation
         orgAdminForOrganisation
       }
-      pdf2xmlVendor
       organisations {
         id
         name
