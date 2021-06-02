@@ -295,8 +295,6 @@ const Files = ({ values = {}, canUpload }) => {
                   }
                   key="sumbit"
                   onClick={() => submitComponents()}
-                  outlined
-                  status="primary"
                 >
                   Submit
                 </Button>,

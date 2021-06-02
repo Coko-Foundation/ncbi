@@ -213,27 +213,35 @@ const BookComponentPage = props => {
 
   const filename = getComponentFileName(bookComponent)
   const isWord = bookObject.workflow === 'word'
+  let iconName = 'book'
+
+  if (
+    data?.getBook?.workflow === 'word' ||
+    data?.getBook?.settings.chapterIndependently
+  ) {
+    iconName = 'bookWithChapters'
+  }
+
   return (
     <Wrapper>
-      {bookObject?.workflow !== 'word' && (
+      {!data?.getBook?.settings.chapterIndependently && (
         <NavBar
           pushRightAfter={1}
           rightComponent={[
-            // <LastPublishedDate
-            //   bookComponent={bookComponent?.getBookComponent}
-            // />,
             <Status status={`${bookObject.workflow} Conversion`} />,
           ]}
         >
           <DocumentIcon format={bookObject.workflow} />
+
           <IconWraper>
-            <SvgIcon name={isWord ? 'bookWithChapters' : 'book'} />
+            <SvgIcon name={iconName} />
           </IconWraper>
+
           <div> {data?.getBook.title}</div>
         </NavBar>
       )}
 
-      {bookObject?.workflow === 'word' && (
+      {data?.getBook?.settings.chapterIndependently && (
         <PageMenu>
           <Part align="left">
             {prevComp ? (
@@ -243,6 +251,7 @@ const BookComponentPage = props => {
                   to={`/organizations/${organizationid}/bookmanager/${bookId}/${prevComp}${location.hash}`}
                 >
                   <Icon>chevron-left</Icon>
+
                   <span>Previous</span>
                 </LinkNav>
               </Center>
@@ -270,6 +279,7 @@ const BookComponentPage = props => {
                   '',
                 )}
             </div>
+
             <div>{filename && `File name: ${filename}`}</div>
           </Part>
 
@@ -281,6 +291,7 @@ const BookComponentPage = props => {
                   to={`/organizations/${organizationid}/bookmanager/${bookId}/${nextComp}${location.hash}`}
                 >
                   <span>Next </span>
+
                   <Icon>chevron-right</Icon>
                 </LinkNav>
               </Right>
@@ -290,6 +301,7 @@ const BookComponentPage = props => {
           </Part>
         </PageMenu>
       )}
+
       <Root>
         {bookComponent && bookObject ? (
           <>
@@ -311,6 +323,7 @@ const BookComponentPage = props => {
                       <LastPublishedDate
                         bookComponent={bookComponent?.getBookComponent}
                       />
+
                       {isWord && (
                         <StatusView
                           book={bookObject}
@@ -322,6 +335,7 @@ const BookComponentPage = props => {
                         isWord && (
                           <>
                             <Separator />
+
                             <Button
                               disabled={
                                 activeBookComponentVersion !==
@@ -336,6 +350,7 @@ const BookComponentPage = props => {
                             >
                               New Published Version
                             </Button>
+
                             <Pagination
                               currentPage={activeBookComponentVersion}
                               navigationIcons
