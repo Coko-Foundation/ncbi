@@ -4,7 +4,7 @@
 /* eslint-disable sort-keys */
 /* eslint-disable jsx-a11y/label-has-for */
 /* eslint-disable react/prop-types */
-import React, { useImperativeHandle, useContext } from 'react'
+import React, { useImperativeHandle, useContext, useEffect } from 'react'
 import { withFormik, Form, Field } from 'formik'
 import { ErrorText } from '@pubsweet/ui'
 import { isEmpty } from 'lodash'
@@ -134,17 +134,29 @@ const Basic = ({
     ? !displayPDFdownload.wholeBook
     : !createDisplayPDFdownload.wholeBook
 
+  useEffect(() => {
+    if (
+      (!values.settings.chapterIndependently &&
+        values.settings.publishPdfDownload) ||
+      values.settings.createdisplayPDFDownload
+    ) {
+      setFieldValue(`settings.wholeBook`, true)
+    }
+  }, [values])
+
   return (
     <div>
       <Form onSubmit={handleSubmit}>
         <ColumnWraper>
           <Column grow={0}>
             <strong>{s('book.publishingSettings')}*</strong>
+
             {!wholebook && (
               <InputWrapperSpace>
                 <label htmlFor="supportMultiplePublishedVersions">
                   {s('book.supportMultiplePublishedVersions')}
                 </label>
+
                 <Field
                   checked
                   component={ToggleComponent}
@@ -152,24 +164,29 @@ const Basic = ({
                 />
               </InputWrapperSpace>
             )}
+
             <InputWrapperSpace>
               <label htmlFor="approvalPreview">
                 {s('book.requireApprovalPreview')}
               </label>
+
               <Field
                 component={ToggleComponent}
                 name="settings.requireApprovalPreview"
               />
             </InputWrapperSpace>
+
             <InputWrapperSpace
               component={ErrorText}
               name="settings.requireApprovalPreview"
             />
+
             {removeOptions && (
               <InputWrapper>
                 <label htmlFor="settings.citationType">
                   {s('book.citationType.name')} *
                 </label>
+
                 <Field
                   component={SelectComponent}
                   name="settings.citationType"
@@ -177,10 +194,12 @@ const Basic = ({
                 />
               </InputWrapper>
             )}
+
             <InputWrapperSpace>
               <label htmlFor="ignoreBookOrderFile">
                 {s('book.ignoreBookOrderFile')}
               </label>
+
               <Field
                 component={ToggleComponent}
                 disabled
@@ -188,6 +207,7 @@ const Basic = ({
               />
             </InputWrapperSpace>
           </Column>
+
           <Column grow={0}>
             {(displayPDFdownload.show || createDisplayPDFdownload.show) && (
               <>
@@ -198,6 +218,7 @@ const Basic = ({
                         wholebook ? ': wholebook' : ''
                       }`}
                     </label>
+
                     <Field
                       component={ToggleComponent}
                       name="settings.publishPdfDownload"
@@ -210,6 +231,7 @@ const Basic = ({
                     />
                   </InputWrapper>
                 )}
+
                 {createDisplayPDFdownload.show && (
                   <InputWrapper>
                     <label htmlFor="displayPDF">
@@ -217,6 +239,7 @@ const Basic = ({
                         wholebook ? ':wholebook' : ''
                       }`}
                     </label>
+
                     <Field
                       component={ToggleComponent}
                       name="settings.createdisplayPDFDownload"
@@ -229,6 +252,7 @@ const Basic = ({
                     />
                   </InputWrapper>
                 )}
+
                 {!wholebook && (
                   <>
                     <InputWrapper>
@@ -246,6 +270,7 @@ const Basic = ({
                         }}
                       />
                     </InputWrapper>
+
                     <InputWrapper>
                       <Field
                         checked={values.settings.wholeBook}
@@ -265,15 +290,19 @@ const Basic = ({
                 )}
               </>
             )}
+
             {errors?.settings?.publishPdfDownload ? (
               <ErrorText>{errors.settings.publishPdfDownload}</ErrorText>
             ) : null}
           </Column>
         </ColumnWraper>
+
         <br />
 
         <br />
+
         <strong>{s('book.tableOfContents')}</strong>
+
         <ColumnWraper>
           {!wholebook && (
             <Column grow={0}>
@@ -281,6 +310,7 @@ const Basic = ({
                 <label htmlFor="settings.toc.group_chapters_in_parts">
                   {s('book.groupChaptersIntoParts')}
                 </label>
+
                 <Field
                   component={ToggleComponent}
                   name="settings.group_chapters_in_parts"
@@ -291,10 +321,12 @@ const Basic = ({
                   }}
                 />
               </InputWrapperSpace>
+
               <InputWrapper>
                 <label htmlFor="settings.toc.order_chapters_by">
                   {s('book.orderChaptersBy')}
                 </label>
+
                 <Field
                   component={SelectComponent}
                   name="settings.toc.order_chapters_by"
@@ -303,12 +335,14 @@ const Basic = ({
               </InputWrapper>
             </Column>
           )}
+
           <Column grow={0}>
             {removeOptions && (
               <InputWrapper>
                 <label htmlFor="settings.toc.add_body_to_parts">
                   {s('book.addBodyContentToParts')}
                 </label>
+
                 <Field
                   component={ToggleComponent}
                   disabled={!values.settings.group_chapters_in_parts}
@@ -317,10 +351,12 @@ const Basic = ({
                 />
               </InputWrapper>
             )}
+
             <InputWrapper>
               <label htmlFor="settings.toc.tocMaxDepth">
                 {s('book.displayHeadings.name')}
               </label>
+
               <Field
                 component={SelectComponent}
                 name="settings.toc.tocMaxDepth"
@@ -329,42 +365,52 @@ const Basic = ({
             </InputWrapper>
           </Column>
         </ColumnWraper>
+
         <ColumnWraper>
           <Column grow={0}>
             <div>
               <strong>{s('book.displayChapterMetadata')}</strong>
             </div>
+
             <InputWrapperSpace>
               <label htmlFor="settings.toc.contributors">
                 {s('book.contributors')}
               </label>
+
               <Field
                 component={ToggleComponent}
                 name="settings.toc.contributors"
               />
             </InputWrapperSpace>
+
             <InputWrapperSpace>
               <label htmlFor="settings.toc.documentHistory">
                 {s('book.chapterleveldates')}
               </label>
+
               <Field
                 component={ToggleComponent}
                 name="settings.toc.documentHistory"
               />
             </InputWrapperSpace>
           </Column>
+
           <Column grow={0}>
             <br />
+
             <InputWrapper>
               <label htmlFor="settings.toc.subtitle">
                 {s('book.subtitle')}
               </label>
+
               <Field component={ToggleComponent} name="settings.toc.subtitle" />
             </InputWrapper>
+
             <InputWrapper>
               <label htmlFor="settings.toc.allTitle">
                 {s('book.altTitle')}
               </label>
+
               <Field component={ToggleComponent} name="settings.toc.allTitle" />
             </InputWrapper>
           </Column>
@@ -389,7 +435,7 @@ const FormBook = withFormik({
         publishPdfDownload: (values || {}).publishPdfDownload || false,
         createdisplayPDFDownload:
           (values || {}).createdisplayPDFDownload || false,
-        wholeBook: !values?.settings?.chapterIndependently || false,
+        wholeBook: false,
 
         eachChapter: (values || {}).eachChapter || false,
         requireApprovalPreview: (values || {}).requireApprovalPreview || false,
@@ -416,9 +462,10 @@ const FormBook = withFormik({
       eachChapter,
       wholeBook,
       citationType,
+      chapterIndependently,
     } = values.settings
 
-    const hasSelectedOne = eachChapter || wholeBook
+    const hasSelectedOne = eachChapter || wholeBook || !chapterIndependently
 
     publishPdfDownload && !hasSelectedOne
       ? (errors.settings.publishPdfDownload =

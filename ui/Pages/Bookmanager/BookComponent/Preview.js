@@ -179,6 +179,13 @@ const Preview = ({ book, values }) => {
     previewTabText = 'Upload a file to generate a preview.'
   }
 
+  if (bcStatus === 'new-upload') {
+    previewTabText =
+      book.workflow !== 'pdf'
+        ? 'Submit files for conversion to generate the preview'
+        : 'Submit files for tagging to generate the preview'
+  }
+
   let previewContent = <NoPreviewNote>{previewTabText}</NoPreviewNote>
   let notValidToPrePublish = true
 
@@ -202,6 +209,7 @@ const Preview = ({ book, values }) => {
   return (
     <Wrapper>
       <PreviewWrapper>{previewContent}</PreviewWrapper>
+
       <ActionBar
         leftComponent={
           <ButtonGroup>
