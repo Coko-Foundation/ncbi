@@ -139,10 +139,23 @@ const BookComponentTabs = ({
 
       break
     case 'xml':
-      sections = [previewTab, filesTab, errorsTab]
+      sections = book.settings.chapterIndependently
+        ? [previewTab, manageTeamTab, filesTab, metadataTab, errorsTab]
+        : [previewTab, filesTab, errorsTab]
+
       break
     case 'pdf':
-      sections = [previewTab, filesTab, errorsTab, vendorIssuesTab]
+      sections = book.settings.chapterIndependently
+        ? [
+            previewTab,
+            manageTeamTab,
+            filesTab,
+            metadataTab,
+            errorsTab,
+            vendorIssuesTab,
+          ]
+        : [previewTab, filesTab, errorsTab, vendorIssuesTab]
+
       break
     default:
       sections = [previewTab]
