@@ -4,7 +4,7 @@
 /* eslint-disable sort-keys */
 /* eslint-disable jsx-a11y/label-has-for */
 /* eslint-disable react/prop-types */
-import React, { useImperativeHandle, useContext, useEffect } from 'react'
+import React, { useImperativeHandle, useContext } from 'react'
 import { withFormik, Form, Field } from 'formik'
 import { ErrorText } from '@pubsweet/ui'
 import { isEmpty } from 'lodash'
@@ -133,16 +133,6 @@ const Basic = ({
     : displayPDFdownload.show
     ? !displayPDFdownload.wholeBook
     : !createDisplayPDFdownload.wholeBook
-
-  useEffect(() => {
-    if (
-      (!values.settings.chapterIndependently &&
-        values.settings.publishPdfDownload) ||
-      values.settings.createdisplayPDFDownload
-    ) {
-      setFieldValue(`settings.wholeBook`, true)
-    }
-  }, [values])
 
   return (
     <div>
@@ -452,7 +442,7 @@ const FormBook = withFormik({
     }
   },
 
-  validate: values => {
+  validate: (values, obj) => {
     const errors = { settings: {} }
     const { workflow, settings } = values.book
 
@@ -462,20 +452,22 @@ const FormBook = withFormik({
       eachChapter,
       wholeBook,
       citationType,
-      chapterIndependently,
     } = values.settings
 
-    const hasSelectedOne = eachChapter || wholeBook || !chapterIndependently
+    const { chapterIndependently } = obj.book.settings
+    const hasSelectedOne = eachChapter || wholeBook
 
-    publishPdfDownload && !hasSelectedOne
-      ? (errors.settings.publishPdfDownload =
-          'You must select at least one option')
-      : null
+    if (chapterIndependently) {
+      publishPdfDownload && !hasSelectedOne
+        ? (errors.settings.publishPdfDownload =
+            'You must select at least one option')
+        : null
 
-    createdisplayPDFDownload && !hasSelectedOne
-      ? (errors.settings.publishPdfDownload =
-          'You must select at least one option')
-      : null
+      createdisplayPDFDownload && !hasSelectedOne
+        ? (errors.settings.publishPdfDownload =
+            'You must select at least one option')
+        : null
+    }
 
     if (workflow === 'word' && settings?.chapterIndependently) {
       citationType < 0 || citationType === null

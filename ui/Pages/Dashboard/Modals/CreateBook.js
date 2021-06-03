@@ -87,6 +87,7 @@ export default ({ organization }) => {
           New Book
         </Button>
       )}
+
       <Modal isOpen={modalIsOpen}>
         <ModalHeader
           disableClose={currentStep === 1 || savingBook || updateingBook}
@@ -97,16 +98,20 @@ export default ({ organization }) => {
         >
           New Book
         </ModalHeader>
+
         <ModalBody>
           <StepsWrapper>
             <Steps currentStep={currentStep} margin="0px 0px 50px 0px">
               <Steps.Step title="Create book" />
+
               <Steps.Step title="Book settings" />
             </Steps>
           </StepsWrapper>
+
           {currentStep === 0 && (
             <BookStep1 formikFormRef={modalRef} organization={organization} />
           )}
+
           {currentStep === 1 && bookData?.createBook?.title && (
             <BookStep2
               book={bookData?.createBook}
@@ -115,6 +120,7 @@ export default ({ organization }) => {
             />
           )}
         </ModalBody>
+
         <ModalFooter>
           {currentStep === 1 && (
             <Button
@@ -125,6 +131,14 @@ export default ({ organization }) => {
 
                 if (data) {
                   const submitData = omit(data, ['book'])
+
+                  if (
+                    !data.book.settings.chapterIndependently &&
+                    (submitData.settings.publishPdfDownload ||
+                      submitData.settings.createdisplayPDFDownload)
+                  ) {
+                    submitData.settings.wholeBook = true
+                  }
 
                   ConfirmAlert({
                     title: 'Are you sure your publishing settings are correct?',
@@ -187,6 +201,7 @@ export default ({ organization }) => {
               {savingBook ? 'Saving...' : 'Next'}
             </Button>
           )}
+
           <Button
             data-test-id="cancel-new-book"
             disabled={currentStep === 1 || savingBook || updateingBook}
