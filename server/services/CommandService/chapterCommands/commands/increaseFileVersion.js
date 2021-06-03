@@ -71,6 +71,12 @@ class IncreaseFileVersionCommand {
         .insert(this.files)
     }
 
+    if (this.files.length > 0) {
+      this.files.forEach(async f => {
+        await bookComponentVersion.addFile(f, f.category)
+      })
+    }
+
     const book = await Book.query().findOne({ id: this.data.bookId })
     await book.updateStatus()
 

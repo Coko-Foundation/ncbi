@@ -287,6 +287,40 @@ class BookComponent extends BaseModel {
     }
   }
 
+  async addFile(file, category) {
+    const { model: BookComponentFile } = require('../bookComponentFile')
+
+    const bookComponentFileExists = await BookComponentFile.query()
+      .alias('bookComponentFile')
+      .joinEager('file')
+      .where({
+        bookComponentId: this.id,
+        name: file.name,
+        'bookComponentFile.category': category,
+      })
+
+    let parentId = uuid.v4()
+    let versionName = '1'
+
+    if (bookComponentFileExists.length > 0) {
+      parentId = bookComponentFileExists[0].parentId
+      versionName = (bookComponentFileExists.length + 1).toString()
+    }
+
+    const bookComponentFile = await BookComponent.relatedQuery('files')
+      .for(this)
+      .insert({
+        bookComponentVersionId: null,
+        category,
+        fileId: file.id,
+        parentId,
+        ownerId: file.ownerId,
+        versionName,
+      })
+
+    return bookComponentFile
+  }
+
   async createTeams() {
     const { Team } = require('@pubsweet/models')
 

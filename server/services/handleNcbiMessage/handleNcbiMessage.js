@@ -60,7 +60,6 @@ class HandleNcbiMessage {
         `Parsed Message ${JSON.stringify(parsedData)} job id: ${val.data.id}`,
       )
     } catch (e) {
-      console.log(e)
       parsedData = null
     }
 
@@ -72,45 +71,40 @@ class HandleNcbiMessage {
 
     if (this.extract.filesCategory[id].convertedFile) {
       files.push({
+        ...this.extract.filesCategory[id].convertedFile,
         bookComponentId: null,
-        category: 'converted',
-        fileId: this.extract.filesCategory[id].convertedFile.id,
         ownerId,
       })
     }
 
     if (this.extract.filesCategory[id].source) {
       files.push({
+        ...this.extract.filesCategory[id].source,
         bookComponentId: null,
-        category: 'source',
-        fileId: this.extract.filesCategory[id].source.id,
         ownerId,
       })
     }
 
     files = files.concat(
       (this.extract.filesCategory[id].pdf || []).map(pdf => ({
-        bookComponentId: null,
-        category: pdf.category,
-        fileId: pdf.id,
+        ...pdf,
+        bookComponentVersionId: null,
         ownerId,
       })),
     )
 
     files = files.concat(
       (this.extract.filesCategory[id].support || []).map(support => ({
-        bookComponentId: null,
-        category: support.category,
-        fileId: support.id,
+        ...support,
+        bookComponentVersionId: null,
         ownerId,
       })),
     )
 
     files = files.concat(
       (this.extract.filesCategory[id].image || []).map(image => ({
-        bookComponentId: null,
-        category: image.category,
-        fileId: image.id,
+        ...image,
+        bookComponentVersionId: null,
         ownerId,
       })),
     )

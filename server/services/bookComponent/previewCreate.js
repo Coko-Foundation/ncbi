@@ -30,20 +30,9 @@ class PreviewCreate {
 
     await this.updateStatus(fileVersion)
 
-    const files = await BookComponentFile.query()
-      .joinEager('file')
-      .where(builder => {
-        return builder
-          .where({
-            bookComponentVersionId: fileVersion.id,
-          })
-          .whereIn('book_component_files.category', [
-            'image',
-            'converted',
-            'supplement',
-          ])
-      })
-      .orWhere({ bookComponentId: this.bookComponent.id })
+    const files = await BookComponentFile.getLatestVersionPerCategory(
+      this.bookComponent.id,
+    )
 
     const convertedXml = files.find(file => file.category === 'converted')
 

@@ -79,6 +79,21 @@ class BookComponentFile extends BaseModel {
         'book_component_files.parentId',
       ])
   }
+
+  static async getLatestVersionPerCategory(
+    bookComponentId,
+    category = ['image', 'supplement', 'source', 'converted', 'support', 'pdf'],
+  ) {
+    return BookComponentFile.query()
+      .distinctOn('parentId')
+      .joinEager('file')
+      .where(builder =>
+        builder.whereIn('book_component_files.category', category),
+      )
+      .andWhere(builder => builder.where({ bookComponentId }))
+      .orderByRaw('parent_id, version_name::int  desc')
+      .debug()
+  }
 }
 
 module.exports = BookComponentFile

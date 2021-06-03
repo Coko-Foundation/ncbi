@@ -97,9 +97,9 @@ class CreateCommand {
     const bookComponentVersions = await bookComponentVersion.save()
 
     if (this.files.length > 0) {
-      await BookComponentVersion.relatedQuery('files')
-        .for(bookComponentVersions)
-        .insert(this.files)
+      this.files.forEach(async f => {
+        await bookComponentVersion.addFile(f, f.category)
+      })
     }
 
     return bookComponentVersions

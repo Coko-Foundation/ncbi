@@ -6,9 +6,6 @@ type BookComponentVersion {
   bookId: ID!
   sourceFile: BookComponentFile
   convertedFile: BookComponentFile
-  supportFiles: [BookComponentFile]
-  images: [BookComponentFile]
-  pdf: [BookComponentFile]
   versionName: String!
   publishedDate: DateTime
   status: String

@@ -2,7 +2,6 @@
 /* eslint-disable no-return-await */
 /* eslint-disable no-param-reassign */
 const { UserInputError } = require('apollo-server-express')
-const uuid = require('uuid')
 const { flatten, uniq } = require('lodash')
 const FileType = require('file-type')
 const concat = require('concat-stream')
@@ -148,31 +147,7 @@ const uploadFile = async (_, { files, id, category }, context) => {
         )
       }
 
-      const bookComponentFileExists = await BookComponentFile.query()
-        .where({
-          bookComponentId: id,
-          name: data.name,
-        })
-        .joinEager('file')
-
-      let parentId = uuid.v4()
-      let versionName = '1'
-
-      if (bookComponentFileExists.length > 0) {
-        parentId = bookComponentFileExists[0].parentId
-        versionName = (bookComponentFileExists.length + 1).toString()
-      }
-
-      const bookComponentFile = await BookComponent.relatedQuery('files')
-        .for(bookComponent)
-        .insert({
-          bookComponentVersionId: null,
-          category,
-          fileId: data.id,
-          parentId,
-          ownerId: context.user,
-          versionName,
-        })
+      const bookComponentFile = await bookComponent.addFile(data, category)
 
       return {
         bcfId: bookComponentFile.id,
@@ -180,9 +155,9 @@ const uploadFile = async (_, { files, id, category }, context) => {
         id: data.id,
         mimeType: data.mimeType,
         name: data.name,
-        parentId,
+        parentId: bookComponentFile.parentId,
         updated: data.updated,
-        versionName,
+        versionName: bookComponentFile.versionName,
         ownerId: context.user,
       }
     }),
@@ -315,13 +290,10 @@ const submitBookComponents = async (_, { bookComponents }, context) => {
       .findOne({ id: bcFileMapper[data.files[0].id] })
       .returning('*')
 
-    await BookComponentVersion.query()
-      .patch({ status: 'converting' })
-      .findOne({
-        bookComponentId: bookComponentVersionId,
-        status: 'new-upload',
-      })
-      .debug()
+    await BookComponentVersion.query().patch({ status: 'converting' }).findOne({
+      bookComponentId: bookComponentVersionId,
+      status: 'new-upload',
+    })
 
     msg = await iteration.next()
   }
@@ -601,25 +573,32 @@ module.exports = {
         .where({ 'book_component_files.category': 'review' })
         .for([bookComponent.id])
     },
-    async reviewsResponse(bookComponent, _, ctx) {
+    async reviewsResponse(bookComponent) {
       return (
         (await Review.query().where({
           bookComponentVersionId: bookComponent.bookComponentVersionId,
         })) || []
       )
     },
-    async supplementaryFiles(bookComponent, _, ctx) {
-      const parentId = bookComponent.parentId
-        ? bookComponent.parentId
-        : bookComponent.id
-
-      const publishedBookComponents = await BookComponent.query()
-        .where({ parentId })
-        .orWhere({ id: parentId, parentId: null })
-
+    async supplementaryFiles(bookComponent) {
       return await BookComponent.getFiles({})
         .where({ 'book_component_files.category': 'supplement' })
-        .for(publishedBookComponents.map(bc => bc.id))
+        .for(bookComponent.id)
+    },
+    async pdf(bookComponent) {
+      return await BookComponent.getFiles({})
+        .where({ 'book_component_files.category': 'pdf' })
+        .for(bookComponent.id)
+    },
+    async images(bookComponent) {
+      return await BookComponent.getFiles({})
+        .where({ 'book_component_files.category': 'image' })
+        .for(bookComponent.id)
+    },
+    async supportFiles(bookComponent) {
+      return await BookComponent.getFiles({})
+        .where({ 'book_component_files.category': 'support' })
+        .for(bookComponent.id)
     },
   },
   Mutation: {
