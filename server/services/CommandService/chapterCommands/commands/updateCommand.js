@@ -53,9 +53,13 @@ class UpdateCommand {
       .returning('*')
 
     if (this.files.length > 0) {
-      await BookComponentVersion.relatedQuery('files')
-        .for(bookComponentLatestVersion)
-        .insert(this.files)
+      this.files.forEach(async f => {
+        if (f.bookComponentVersionId === null) {
+          await bookComponent.addFile(f, f.category)
+        } else if (f.bookComponentId === null) {
+          await bookComponentLatestVersion.addFile(f, f.category)
+        }
+      })
     }
 
     const book = await Book.query().findOne({ id: bookComponent.bookId })

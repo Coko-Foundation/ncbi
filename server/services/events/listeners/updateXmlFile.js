@@ -18,8 +18,6 @@ class UpdateXmlFile {
         category: 'converted',
       })
 
-      const file = await File.query().findOne({ id: convertedFile.fileId })
-
       const pubHistory = new PubHistory({
         date: {
           created: data.metadata.date_created,
@@ -36,14 +34,14 @@ class UpdateXmlFile {
 
       const contrib = contribGroup.build()
 
-      const source = XmlFactory.replaceXmlTags(file.source, {
+      const source = XmlFactory.replaceXmlTags(convertedFile[0].file.source, {
         'book-part book-part-meta contrib-group': contrib,
         'book-part book-part-meta pub-history': date,
       })
 
       await File.query()
         .patch({ source: Buffer.from(source, 'utf8') })
-        .findOne({ id: file.id })
+        .findOne({ id: convertedFile[0].file.id })
     }
   }
 }

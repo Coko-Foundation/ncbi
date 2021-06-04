@@ -1,3 +1,9 @@
+const {
+  logger: { getRawLogger },
+} = require('@coko/server')
+
+const logger = getRawLogger()
+
 class BaseCommand {
   constructor(data, commandPool) {
     this.data = data
@@ -16,6 +22,7 @@ class BaseCommand {
           `Validation Failure for command: ${commandEntity.title()}`,
         )
       } else {
+        logger.info(`Start execution of ${commandEntity.title()} - ${command}`)
         response = await commandEntity.run()
       }
 

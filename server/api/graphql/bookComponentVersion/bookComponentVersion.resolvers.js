@@ -4,11 +4,7 @@
 /* eslint-disable no-param-reassign */
 // const pubsweetServer = require('pubsweet-server')
 
-const {
-  BookComponentVersion,
-  BookComponent,
-  User,
-} = require('@pubsweet/models')
+const { BookComponent, User } = require('@pubsweet/models')
 
 const PreviewCreate = require('../../../services/bookComponent/previewCreate')
 
@@ -28,44 +24,8 @@ module.exports = {
         file => file.category === 'converted',
       )
     },
-    async pdf(bookComponentVersion, _, ctx) {
-      const bookComponentVersionModel = new BookComponentVersion(
-        bookComponentVersion,
-      )
-
-      return bookComponentVersion.files
-        .filter(file => file.category === 'pdf')
-        .map(file => ({
-          ...file,
-          versionName: bookComponentVersionModel.versionName,
-        }))
-    },
-    async images(bookComponentVersion, _, ctx) {
-      const bookComponentVersionModel = new BookComponentVersion(
-        bookComponentVersion,
-      )
-
-      return bookComponentVersion.files
-        .filter(file => file.category === 'image')
-        .map(file => ({
-          ...file,
-          versionName: bookComponentVersionModel.versionName,
-        }))
-    },
     async sourceFile(bookComponentVersion, _, ctx) {
       return bookComponentVersion.files.find(file => file.category === 'source')
-    },
-    async supportFiles(bookComponentVersion, _, ctx) {
-      const bookComponentVersionModel = new BookComponentVersion(
-        bookComponentVersion,
-      )
-
-      return bookComponentVersion.files
-        .filter(file => file.category === 'support')
-        .map(file => ({
-          ...file,
-          versionName: bookComponentVersionModel.versionName,
-        }))
     },
   },
   BookComponentFile: {
