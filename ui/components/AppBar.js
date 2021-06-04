@@ -98,27 +98,29 @@ const AppBar = ({
   rightComponent: RightComponent = DefaultRightComponent,
 }) => {
   const history = useHistory()
-
   return (
     <Root className={className}>
       {user && history && (
         <BackIcon
-          hide={history.location.pathname !== '/' ? null : true}
+          hide={history.location.pathname === '/dashboard'}
           onClick={() =>
             history.location.pathname !== '/' ? history.goBack() : null
           }
         >
-          {history.location.pathname !== '/' ? (
+          {history.location.pathname !== '/dashboard' ? (
             <Icon color="#ffffff">chevron-left</Icon>
           ) : null}
+
           <span>Back</span>
         </BackIcon>
       )}
+
       {brand && (
         <LogoLink to={brandLink}>
           <TopLogo src={Logo} />
         </LogoLink>
       )}
+
       <Section>
         <MenuItems pushRightAfter={pushRightAfter}>
           {navLinkComponents &&
@@ -129,6 +131,7 @@ const AppBar = ({
             ))}
         </MenuItems>
       </Section>
+
       <RightComponent
         loginLink={loginLink}
         onLogoutClick={onLogoutClick}
@@ -152,6 +155,7 @@ const DefaultRightComponent = ({ user, onLogoutClick, loginLink }) => {
           size="small"
         >
           {displayName}
+
           {isSysAdmin && ' - NCBI Admin'}
         </UserMenuItem>
       )}
