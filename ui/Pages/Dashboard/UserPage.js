@@ -34,7 +34,6 @@ const UserPage = props => {
   } = props
 
   const { loading, data: organization } = useQuery(query.GET_ORGANISATION, {
-    // notifyOnNetworkStatusChange: true,
     variables: { id: organizationid },
   })
 
@@ -45,6 +44,7 @@ const UserPage = props => {
     orgAdminForOrganisation,
     editorForOrganisation,
     isSysAdmin: isAdmin,
+    isPDF2XMLVendor,
   } = currentUser.auth
 
   const isOrgAdmin = orgAdminForOrganisation.includes(organizationid)
@@ -52,7 +52,6 @@ const UserPage = props => {
   const isEditor = editorForOrganisation.includes(organizationid)
   const canCreateBookCollection = isAdmin || isOrgAdmin || isEditor
 
-  const hasAllTabRights = isAdmin || isOrgAdmin
   const setPageMenu = useMenu()
 
   useEffect(() => {
@@ -75,102 +74,81 @@ const UserPage = props => {
     }
   }, [JSON.stringify(organization)])
 
-  const sections = [
-    {
-      key: '#books-collections',
-      label: 'Books and collections',
-      content: (
-        <BooksCollectionsPage
-          canCreateBookCollection={canCreateBookCollection}
-          organization={organization?.getOrganisation}
-          props={props}
-        />
-      ),
-    },
-  ]
+  const booksCollectionsTab = {
+    key: '#books-collections',
+    label: 'Books and collections',
+    content: (
+      <BooksCollectionsPage
+        canCreateBookCollection={canCreateBookCollection}
+        isPDF2XMLVendor={currentUser?.auth.isPDF2XMLVendor}
+        organization={organization?.getOrganisation}
+        props={props}
+      />
+    ),
+  }
 
-  const editorSections = [
-    {
-      key: '#books-collections',
-      label: 'Books and collections',
-      content: (
-        <BooksCollectionsPage
-          canCreateBookCollection={canCreateBookCollection}
-          organization={organization?.getOrganisation}
-          props={props}
-        />
-      ),
-    },
-    {
-      key: '#orgusers',
-      label: 'Users',
-      content: (
-        <OrganizationUsersTab
-          organisationId={organization?.getOrganisation.id}
-          props={props}
-        />
-      ),
-    },
-  ]
+  const organizationUsersTab = {
+    key: '#orgusers',
+    label: 'Users',
+    content: (
+      <OrganizationUsersTab
+        organisationId={organization?.getOrganisation.id}
+        props={props}
+      />
+    ),
+  }
 
-  const allSections = [
-    {
-      key: '#books-collections',
-      label: 'Books and collections',
-      content: (
-        <BooksCollectionsPage
-          canCreateBookCollection={canCreateBookCollection}
-          organization={organization?.getOrganisation}
-          props={props}
-        />
-      ),
-    },
-    {
-      key: '#settings',
-      label: 'Settings',
-      content: (
-        <SettingsOrganization
-          organization={organization?.getOrganisation}
-          props={props}
-        />
-      ),
-    },
+  const settingsTab = {
+    key: '#settings',
+    label: 'Settings',
+    content: (
+      <SettingsOrganization
+        organization={organization?.getOrganisation}
+        props={props}
+      />
+    ),
+  }
 
-    {
-      key: '#metadataContent',
-      label: 'Metadata Content ',
-      content: (
-        <div organization={organization?.getOrganisation}>Metadata content</div>
-      ),
-    },
-    {
-      key: '#orgusers',
-      label: 'Users',
-      content: (
-        <OrganizationUsersTab
-          organisationId={organization?.getOrganisation.id}
-          props={props}
-        />
-      ),
-    },
-  ]
+  const metadataTab = {
+    key: '#metadataContent',
+    label: 'Metadata Content ',
+    content: (
+      <div organization={organization?.getOrganisation}>Metadata content</div>
+    ),
+  }
+
+  const orgUsersTab = {
+    key: '#orgusers',
+    label: 'Users',
+    content: (
+      <OrganizationUsersTab
+        organisationId={organization?.getOrganisation.id}
+        props={props}
+      />
+    ),
+  }
 
   if (loading) return <span>{s('utils.loading')}</span>
   let returnSections = []
 
-  if (hasAllTabRights) {
-    returnSections = allSections
+  if (isAdmin || isOrgAdmin) {
+    returnSections = [
+      booksCollectionsTab,
+      settingsTab,
+      metadataTab,
+      orgUsersTab,
+    ]
   } else if (isEditor) {
-    returnSections = editorSections
-  } else {
-    returnSections = sections
+    returnSections = [booksCollectionsTab, organizationUsersTab]
+  } else if (isPDF2XMLVendor) {
+    returnSections = [booksCollectionsTab]
   }
 
   return (
     <Root>
       <Tabs
         // eslint-disable-next-line no-restricted-globals
-        activeKey={location.hash || sections[0].key}
+        activeKey={location.hash || returnSections[0].key}
         tabItems={returnSections}
       />
     </Root>

@@ -24,6 +24,7 @@ const Images = ({
   selectedRows,
   setSelectedRows,
   checkboxColumn,
+  canUpload,
 }) => {
   const [image, setImageFiles] = useState({
     files,
@@ -112,6 +113,7 @@ const Images = ({
       cellRenderer: () => ({ cellData, rowData }) => (
         <>
           {moment.utc(cellData).utcOffset(moment().utcOffset()).format('L LT')}
+
           {rowData.owner?.username && `by ${getDisplayName(rowData.owner)}`}
         </>
       ),
@@ -160,7 +162,8 @@ const Images = ({
       columns={[checkboxColumn].concat(columns)}
       data={dataTable}
       headerRightComponent={
-        canEditImages && (
+        canEditImages &&
+        canUpload && (
           <span
             key="upload_btn"
             {...getRootProps({
@@ -174,6 +177,7 @@ const Images = ({
             })}
           >
             <input {...getInputProps({ multiple: true })} />
+
             <Button disabled={disableUploadButton} icon="plus" status="primary">
               Upload
             </Button>

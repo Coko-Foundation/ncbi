@@ -1,7 +1,8 @@
-import React from 'react'
+import React, { useContext } from 'react'
 import styled from 'styled-components'
 import { BooksCollectionsPage, OrganisationsList, AllUsersTab } from './Tabs'
 import { Tabs } from '../../components'
+import CurrentUserContext from '../../../app/userContext'
 
 const Root = styled.div`
   display: flex;
@@ -15,12 +16,23 @@ const Root = styled.div`
 `
 
 const SysAdminPage = props => {
+  const { currentUser } = useContext(CurrentUserContext)
+
+  const { isPDF2XMLVendor } = currentUser.auth
+
+  const BooksCollectionsTab = {
+    key: '#books-collections',
+    label: 'Books and collections',
+    content: (
+      <BooksCollectionsPage
+        isPDF2XMLVendor={currentUser?.auth.isPDF2XMLVendor}
+        props={props}
+      />
+    ),
+  }
+
   const sections = [
-    {
-      key: '#books-collections',
-      label: 'Books and collections',
-      content: <BooksCollectionsPage props={props} />,
-    },
+    BooksCollectionsTab,
     {
       key: '#organizations',
       label: 'Organizations',
@@ -43,7 +55,7 @@ const SysAdminPage = props => {
       <Tabs
         // eslint-disable-next-line no-restricted-globals
         activeKey={location.hash || sections[0].key}
-        tabItems={sections}
+        tabItems={isPDF2XMLVendor ? [BooksCollectionsTab] : sections}
       />
     </Root>
   )
