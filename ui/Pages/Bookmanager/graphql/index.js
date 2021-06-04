@@ -60,44 +60,6 @@ const bookComponentVersion = `
       surname
     }  
   }
-  supportFiles {
-    id
-    name
-    created
-    versionName
-    owner {
-      id
-      username
-      givenName
-      surname
-    }  
-  }
-  images {
-    id
-    name
-    created
-    versionName
-    mimeType
-    owner {
-      id
-      username
-      givenName
-      surname
-    }  
-  }
-  pdf {
-    id
-    name
-    created
-    versionName
-    mimeType
-    owner {
-      id
-      username
-      givenName
-      surname
-    }  
-  }
   metadata {
     author {
       ${editorAuthor}
@@ -737,6 +699,15 @@ const GET_BOOK_COMPONENT = gql`
       supplementaryFiles {
         ${bookComponentFile}
       }
+      supportFiles {
+        ${bookComponentFile}
+      }
+      images {
+        ${bookComponentFile}
+      }
+      pdf {
+        ${bookComponentFile}
+      }
     }
   }
 `
@@ -768,14 +739,6 @@ const UPDATE_BOOK_COMPONENTS = gql`
   }
 `
 
-const UPDATE_FILE_VERSION = gql`
-  mutation updateFileVersion($id: ID!, $input: UpdateFileVersionInput) {
-    updateFileVersion(id: $id, input: $input) {
-      ${bookComponentVersion}
-    }
-  }
-`
-
 const UPDATE_BOOK_COMPONENT_ORDER = gql`
   mutation updateBookComponentOrder(
     $divisionId: ID
@@ -792,14 +755,6 @@ const UPDATE_BOOK_COMPONENT_ORDER = gql`
       bookId: $bookId
     ) {
       id
-    }
-  }
-`
-
-const UPLOAD_FILE_VERSION = gql`
-  mutation($file: FileUploadInput, $id: ID!) {
-    uploadFileVersion(file: $file, id: $id) {
-      ${bookComponentVersion}
     }
   }
 `
@@ -1265,7 +1220,6 @@ export default {
   UPDATE_BOOK,
   UPDATE_BOOK_COMPONENT,
   UPDATE_BOOK_COMPONENTS,
-  UPDATE_FILE_VERSION,
   UPDATE_BOOK_COMPONENT_ORDER,
   GET_BOOK_COMPONENT_ERRORS,
   GET_BOOK_USERS,
@@ -1279,7 +1233,6 @@ export default {
   UPLOAD_CONVERT_FILE,
   SUBMIT_BOOK_COMPONENTS,
   UPLOAD_PROGRESS,
-  UPLOAD_FILE_VERSION,
   UPLOAD_FILE,
   DELETE_FILE,
   BOOK_COMPONENT_PUBLISH,

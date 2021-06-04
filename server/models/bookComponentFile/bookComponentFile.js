@@ -1,3 +1,4 @@
+/* eslint-disable global-require */
 const { Model } = require('objection')
 const BaseModel = require('@pubsweet/base-model')
 
@@ -78,6 +79,38 @@ class BookComponentFile extends BaseModel {
         'book_component_files.id as bcfId',
         'book_component_files.parentId',
       ])
+  }
+
+  static async getLatestVersionPerCategory(
+    bookComponentId,
+    category = ['image', 'supplement', 'source', 'converted', 'support', 'pdf'],
+  ) {
+    const { model: BookComponentVersion } = require('../bookComponentVersion')
+    const { model: BookComponent } = require('../bookComponent')
+
+    const { bookComponentVersionId } = await BookComponent.query().findOne({
+      id: bookComponentId,
+    })
+
+    const fileVersion = await BookComponentVersion.query()
+      .findOne({
+        bookComponentId: bookComponentVersionId,
+      })
+      .orderByRaw('book_component_version.version_name::int desc')
+
+    // eslint-disable-next-line no-return-await
+    return await BookComponentFile.query()
+      .distinctOn('book_component_files.parent_id')
+      .joinEager('file')
+      .select('*')
+      .where(builder => {
+        return builder
+          .where({
+            bookComponentVersionId: fileVersion.id,
+          })
+          .whereIn('book_component_files.category', category)
+      })
+      .orWhere({ bookComponentId })
   }
 }
 

@@ -25,7 +25,8 @@ class IncreaseFileVersionCommand {
         bookComponentId: null,
         category: 'source',
         ownerId: data.ownerId,
-        fileId: data.metadata.fileId,
+        id: data.metadata.fileId,
+        name: data.metadata.filename,
       },
     ]
   }
@@ -66,9 +67,9 @@ class IncreaseFileVersionCommand {
     await bookComponentVersion.save()
 
     if (this.files.length > 0) {
-      await BookComponentVersion.relatedQuery('files')
-        .for(bookComponentVersion)
-        .insert(this.files)
+      this.files.forEach(async f => {
+        await bookComponentVersion.addFile(f, f.category)
+      })
     }
 
     const book = await Book.query().findOne({ id: this.data.bookId })

@@ -46,6 +46,9 @@ const Files = ({ values = {}, canUpload }) => {
   const {
     fileVersions,
     supplementaryFiles,
+    supportFiles,
+    images,
+    pdf,
     reviewsFiles,
     id,
     status,
@@ -230,7 +233,7 @@ const Files = ({ values = {}, canUpload }) => {
                   checkboxColumn={checkboxColumn}
                   deleteFileMutation={deleteFile}
                   disableUploadButton={isFileConverting}
-                  files={values?.fileVersions[0]?.pdf || []}
+                  files={pdf || []}
                   hideButtonUpload={canUpload}
                   multipleUpload={!chapterIndependently}
                   saveFileFn={uploadFilesFn('pdf')}
@@ -257,7 +260,7 @@ const Files = ({ values = {}, canUpload }) => {
                 checkboxColumn={checkboxColumn}
                 deleteFileMutation={deleteFile}
                 disableUploadButton={isFileConverting}
-                files={values?.fileVersions[0]?.images || []}
+                files={images || []}
                 hideButtonUpload={canUpload}
                 saveFileFn={uploadFilesFn('image')}
                 sectionProps={sectionProps}
@@ -268,7 +271,7 @@ const Files = ({ values = {}, canUpload }) => {
               <Support
                 checkboxColumn={checkboxColumn}
                 disableUploadButton={isFileConverting}
-                files={values?.fileVersions[0]?.supportFiles || []}
+                files={supportFiles || []}
                 hideButtonUpload={workflow === 'pdf' && canUpload}
                 sectionProps={sectionProps}
                 selectedRows={selectedRows}
