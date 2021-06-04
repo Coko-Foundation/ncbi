@@ -25,15 +25,19 @@ const routes = (
     <PageLayout navComponent={Navigation} padPages={false}>
       <Switch>
         <Route component={Signup} exact path="/signup" />
+
         <Route component={Login} path="/login" />
 
         <Route component={SignUpNcbi} exact path="/signUpNcbi" />
+
         <Route component={LoginNcbi} path="/loginNcbi" />
+
         <PrivateRoute
           component={() => <Redirect to="/organizations" />}
           exact
           path="/"
         />
+
         <PrivateRoute
           component={props => {
             const { currentUser } = useContext(CurrentUserContext)
@@ -44,7 +48,10 @@ const routes = (
             }, [currentUser])
 
             if (!loading && currentUser) {
-              if (currentUser?.auth.isSysAdmin) {
+              if (
+                currentUser?.auth.isSysAdmin ||
+                currentUser?.auth.isPDF2XMLVendor
+              ) {
                 return <Redirect to="/dashboard" />
               }
 
@@ -64,6 +71,7 @@ const routes = (
           exact
           path="/organizations"
         />
+
         <PrivateRoute
           component={props => {
             const { currentUser } = useContext(CurrentUserContext)
@@ -74,7 +82,10 @@ const routes = (
             }, [currentUser])
 
             if (!loading && currentUser) {
-              if (currentUser?.auth.isSysAdmin) {
+              if (
+                currentUser?.auth.isSysAdmin ||
+                currentUser?.auth.isPDF2XMLVendor
+              ) {
                 return <SysAdminPage {...props} />
               }
 
@@ -86,11 +97,13 @@ const routes = (
           exact
           path="/dashboard"
         />
+
         <PrivateRoute
           component={props => <UserPage {...props} />}
           exact
           path="/organizations/:organizationid"
         />
+
         <PrivateRoute
           component={props => <BookManagerPage {...props} />}
           exact

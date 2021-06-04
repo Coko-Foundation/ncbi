@@ -26,7 +26,7 @@ export default ({ component: Component, ...rest }) => (
           return <Component {...props} currentUser={data && data.currentUser} />
 
         if (currentUser) {
-          if (currentUser?.auth.isSysAdmin)
+          if (currentUser?.auth.isSysAdmin || currentUser?.auth.isPDF2XMLVendor)
             // sys admin has access to all pages
             return (
               <Component {...props} currentUser={data && data.currentUser} />

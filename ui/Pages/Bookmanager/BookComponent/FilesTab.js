@@ -257,6 +257,7 @@ const Files = ({ values = {}, canUpload }) => {
               />
 
               <Images
+                canUpload={canUpload}
                 checkboxColumn={checkboxColumn}
                 deleteFileMutation={deleteFile}
                 disableUploadButton={isFileConverting}

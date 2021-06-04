@@ -95,6 +95,7 @@ const NavigationBar = () => {
   return (
     <div>
       <NavBar>{title}</NavBar>
+
       <Filter isOpened={filterOpened} items={filterItems} />
     </div>
   )
@@ -103,6 +104,7 @@ const NavigationBar = () => {
 const BooksCollectionsPage = ({
   canCreateBookCollection,
   organization,
+  isPDF2XMLVendor,
   props: {
     history,
     match: {
@@ -160,6 +162,7 @@ const BooksCollectionsPage = ({
               title={cellData}
             />
           </strong>
+
           <span> {rowData.organisation?.name}</span>
         </TitleWrap>
       ),
@@ -199,16 +202,30 @@ const BooksCollectionsPage = ({
     // page: [<CreateBook key={1} />],
   })
 
+  const criteria = [{ field: 'title', operator: { fullSearch: searchValue } }]
+
+  isPDF2XMLVendor
+    ? criteria.push({
+        field: 'workflow',
+        operator: { eq: 'pdf' },
+      })
+    : criteria.push({
+        field: 'organisationId',
+        operator: { eq: organizationid },
+      })
+
   return (
     <Root>
       {canCreateBookCollection && (
         <ButtonsWrapper>
           <ButtonGroup>
             <CreateBook organization={organization} />
+
             <Collection organization={organization} />
           </ButtonGroup>
         </ButtonsWrapper>
       )}
+
       <TableWithToolbar
         pushRightAfter={3}
         query={bookQuery}
@@ -220,10 +237,7 @@ const BooksCollectionsPage = ({
             sort: { direction: 'asc', field: ['title'] },
             take: 10,
             search: {
-              criteria: [
-                { field: 'title', operator: { fullSearch: searchValue } },
-                { field: 'organisationId', operator: { eq: organizationid } },
-              ],
+              criteria,
             },
           },
         }}
@@ -275,13 +289,7 @@ const BooksCollectionsPage = ({
                 sort: { direction: 'asc', field: ['title'] },
                 take: 10,
                 search: {
-                  criteria: [
-                    { field: 'title', operator: { fullSearch: searchValue } },
-                    {
-                      field: 'organisationId',
-                      operator: { eq: organizationid },
-                    },
-                  ],
+                  criteria,
                 },
               },
             }}
