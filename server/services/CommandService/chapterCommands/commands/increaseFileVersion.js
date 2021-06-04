@@ -7,7 +7,9 @@ const {
 } = require('@pubsweet/models')
 
 class IncreaseFileVersionCommand {
-  constructor(data) {
+  constructor({ isWholeBook, ...data }) {
+    this.isWholeBook = isWholeBook
+
     this.data = {
       ...data,
       publishedDate: data.publishedDate
@@ -40,31 +42,38 @@ class IncreaseFileVersionCommand {
     const bookComponent = new BookComponent(this.data)
     await bookComponent.save()
 
-    const bookComponentLatestVersion = await BookComponentVersion.query()
+    let bookComponentVersion = await BookComponentVersion.query()
       .findOne({
         bookComponentId: this.data.bookComponentVersionId,
       })
       .orderBy('created', 'desc')
 
-    const bookComponentVersion = new BookComponentVersion({
-      bookComponentId: this.data.bookComponentVersionId,
-      ...pick(this.data, [
-        'ownerId',
-        'bookId',
-        'abstract',
-        'metadata',
-        'title',
-      ]),
-      versionName: (
-        Number.parseInt(
-          (bookComponentLatestVersion || {}).versionName || 0,
-          10,
-        ) + 1
-      ).toString(),
-      status: 'new-upload',
-    })
+    if (
+      (this.isWholeBook && bookComponentVersion === undefined) ||
+      !this.isWholeBook
+    ) {
+      try {
+        bookComponentVersion = new BookComponentVersion({
+          bookComponentId: this.data.bookComponentVersionId,
+          ...pick(this.data, [
+            'ownerId',
+            'bookId',
+            'abstract',
+            'metadata',
+            'title',
+          ]),
+          versionName: (
+            Number.parseInt((bookComponentVersion || {}).versionName || 0, 10) +
+            1
+          ).toString(),
+          status: 'new-upload',
+        })
 
-    await bookComponentVersion.save()
+        await bookComponentVersion.save()
+      } catch (e) {
+        throw Error(e)
+      }
+    }
 
     if (this.files.length > 0) {
       this.files.forEach(async f => {

@@ -80,10 +80,12 @@ const FileSection = ({
           selectedRows={selectedRows}
           setSelectedRows={setSelectedRows}
         />
+
         {showFooterButton &&
           (!more ? (
             <Footer>
               <Line />
+
               <RightButton
                 background="white"
                 onClick={e => showMoreFn()}
@@ -96,6 +98,7 @@ const FileSection = ({
           ) : (
             <Footer>
               <Line />
+
               <RightButton
                 background="white"
                 onClick={e => showLessFn()}
@@ -107,6 +110,7 @@ const FileSection = ({
             </Footer>
           ))}
       </Accordion>
+
       <Line />
     </>
   )

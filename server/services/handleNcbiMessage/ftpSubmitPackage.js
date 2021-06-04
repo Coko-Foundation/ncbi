@@ -127,6 +127,7 @@ class FtpSubmitPackage extends HandleNcbiMessage {
         fileId: source.id,
         ownerId: null,
         files,
+        isWholeBook: submitMeta.submissionType === 'book',
       })
 
       data.bookComponentId = createdBookComponent.id

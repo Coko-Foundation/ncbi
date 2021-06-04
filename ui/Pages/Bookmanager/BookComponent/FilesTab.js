@@ -72,11 +72,18 @@ const Files = ({ values = {}, canUpload }) => {
   ]
   // #region sourcefiles
 
-  const saveFileVersion = ({ fileVersion, dispatch, refetchQueries }) => {
+  const saveFileVersion = ({
+    fileList,
+    fileVersion,
+    dispatch,
+    refetchQueries,
+  }) => {
     uploadBookComponent({
       refetchQueries,
       variables: {
-        files: [{ fileSize: fileVersion.size, data: fileVersion }],
+        files: fileVersion
+          ? [{ fileSize: fileVersion.size, data: fileVersion }]
+          : fileList.map(f => ({ fileSize: f.size, data: f })),
         id: bookId,
         versionName: parseInt(versionName, 10),
       },

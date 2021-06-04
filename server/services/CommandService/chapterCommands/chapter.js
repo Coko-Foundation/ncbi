@@ -30,16 +30,18 @@ class Chapter extends BaseCommand {
       data.versionName,
     )
 
-    const bookComponent = (bookComponents || []).find(
-      bc =>
-        bc.metadata.filename.replace(/\.[^/.]+$/, '') ===
-        data.filename.replace(/\.[^/.]+$/, ''),
-    )
+    const bookComponent = data.isWholeBook
+      ? bookComponents[0]
+      : (bookComponents || []).find(
+          bc =>
+            bc.metadata.filename.replace(/\.[^/.]+$/, '') ===
+            data.filename.replace(/\.[^/.]+$/, ''),
+        )
 
     const createdBookComponent = { data: {}, action: '' }
 
     if (bookComponent) {
-      if (bookComponent.status === 'new-upload') {
+      if (bookComponent.status === 'new-upload' && !data.isWholeBook) {
         const chapter = new Chapter({
           bookComponent,
           fileId: data.fileId,
@@ -61,6 +63,7 @@ class Chapter extends BaseCommand {
             filename: data.filename,
           },
           files: data.files || null,
+          isWholeBook: data.isWholeBook,
         })
 
         createdBookComponent.data = await chapter.executeCommand(

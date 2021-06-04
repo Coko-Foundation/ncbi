@@ -75,6 +75,7 @@ const Source = ({
             <div>
               <Link to={link}>{cellData?.name}</Link>
             </div>
+
             {rowData.id === files[0].id && (
               <div>
                 <Button
@@ -90,6 +91,7 @@ const Source = ({
                   status="primary"
                   title="Load preview"
                 />
+
                 <Button
                   disabled
                   icon="share"
@@ -136,6 +138,7 @@ const Source = ({
             })}
           >
             <input {...getInputProps({ multiple: true })} />
+
             <Button disabled={disableUploadButton} icon="plus" status="primary">
               Upload
             </Button>

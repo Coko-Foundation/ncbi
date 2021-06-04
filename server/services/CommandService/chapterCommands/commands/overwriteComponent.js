@@ -36,8 +36,10 @@ class OverwriteCommand {
         })
         .orderBy('created', 'desc')
 
+      const created = new Date().toISOString()
+
       const bookComponentVersion = await BookComponentVersion.query()
-        .patch({ metadata: updatedBookComponent.metadata })
+        .patch({ metadata: updatedBookComponent.metadata, created })
         .findOne({
           id: bookComponentLatestVersion.id,
         })
@@ -46,7 +48,7 @@ class OverwriteCommand {
 
       await BookComponentVersion.relatedQuery('files')
         .for(bookComponentVersion)
-        .patch({ fileId: updatedBookComponent.metadata.fileId })
+        .patch({ created, fileId: updatedBookComponent.metadata.fileId })
         .where('fileId', this.oldFileId)
 
       await File.query().delete().findOne({ id: this.oldFileId })

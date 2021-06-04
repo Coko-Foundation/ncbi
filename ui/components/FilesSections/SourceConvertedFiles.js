@@ -9,7 +9,7 @@ import { validateFileName } from '../../common/utils'
 
 import {
   versionName as versionNameCol,
-  updated as updatedCol,
+  created as createdCol,
   sourceFile,
   status as statusCol,
 } from '../FileSection/Columns'
@@ -44,8 +44,9 @@ const SourceConvertedFiles = ({
     fileList: [fileVersion],
     open,
   } = useUploadFile({
-    validationFn: filesuploaded =>
-      validateFileName(filesuploaded, files[0]?.sourceFile.name),
+    validationFn: filesuploaded => {
+      return validateFileName(filesuploaded, files[0]?.sourceFile.name)
+    },
   })
 
   const [blockLoadPrev, setblockLoadPrev] = useState(false)
@@ -64,6 +65,7 @@ const SourceConvertedFiles = ({
             <div>
               <Link to={link}>{cellData?.name}</Link>
             </div>
+
             {rowData.id === files[0].id && (
               <div>
                 <Button
@@ -79,6 +81,7 @@ const SourceConvertedFiles = ({
                   status="primary"
                   title="Load preview"
                 />
+
                 <Button
                   disabled
                   icon="share"
@@ -100,7 +103,7 @@ const SourceConvertedFiles = ({
       width: 800,
     },
 
-    updatedCol,
+    createdCol,
   ]
 
   return (
@@ -123,6 +126,7 @@ const SourceConvertedFiles = ({
             })}
           >
             <input {...getInputProps({ multiple: false })} />
+
             <Button disabled={disableUploadButton} icon="plus" status="primary">
               Upload source file version
             </Button>
