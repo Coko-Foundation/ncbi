@@ -1,3 +1,4 @@
+/* eslint-disable global-require */
 const { Model } = require('objection')
 const BaseModel = require('@pubsweet/base-model')
 
@@ -84,15 +85,32 @@ class BookComponentFile extends BaseModel {
     bookComponentId,
     category = ['image', 'supplement', 'source', 'converted', 'support', 'pdf'],
   ) {
-    return BookComponentFile.query()
-      .distinctOn('parentId')
+    const { model: BookComponentVersion } = require('../bookComponentVersion')
+    const { model: BookComponent } = require('../bookComponent')
+
+    const { bookComponentVersionId } = await BookComponent.query().findOne({
+      id: bookComponentId,
+    })
+
+    const fileVersion = await BookComponentVersion.query()
+      .findOne({
+        bookComponentId: bookComponentVersionId,
+      })
+      .orderByRaw('book_component_version.version_name::int desc')
+
+    // eslint-disable-next-line no-return-await
+    return await BookComponentFile.query()
+      .distinctOn('book_component_files.parent_id')
       .joinEager('file')
-      .where(builder =>
-        builder.whereIn('book_component_files.category', category),
-      )
-      .andWhere(builder => builder.where({ bookComponentId }))
-      .orderByRaw('parent_id, version_name::int  desc')
-      .debug()
+      .select('*')
+      .where(builder => {
+        return builder
+          .where({
+            bookComponentVersionId: fileVersion.id,
+          })
+          .whereIn('book_component_files.category', category)
+      })
+      .orWhere({ bookComponentId })
   }
 }
 

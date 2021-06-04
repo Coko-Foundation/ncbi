@@ -72,6 +72,18 @@ class BookComponentVersion extends BaseModel {
         modelClass: User,
         relation: Model.HasOneRelation,
       },
+      bookComponentFiles: {
+        join: {
+          from: 'book_component_version.id',
+          through: {
+            from: 'book_component_files.book_component_version_id',
+            to: 'book_component_files.file_id',
+          },
+          to: 'files.id',
+        },
+        modelClass: FileModel,
+        relation: BaseModel.ManyToManyRelation,
+      },
     }
   }
 
@@ -157,7 +169,7 @@ class BookComponentVersion extends BaseModel {
       versionName = (bookComponentFileExists.length + 1).toString()
     }
 
-    const bookComponentFile = await BookComponent.relatedQuery('files')
+    const bookComponentFile = await BookComponentVersion.relatedQuery('files')
       .for(this)
       .insert({
         bookComponentId: null,

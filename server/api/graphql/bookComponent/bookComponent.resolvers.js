@@ -3,6 +3,7 @@
 /* eslint-disable no-param-reassign */
 const { UserInputError } = require('apollo-server-express')
 const { flatten, uniq } = require('lodash')
+const path = require('path')
 const FileType = require('file-type')
 const concat = require('concat-stream')
 
@@ -193,7 +194,9 @@ const uploadConvertFiles = async (
               const fileServiceSource = new FileService({
                 category: 'source',
                 fileSize,
-                mimeType: (await FileType.fromBuffer(sourceBuffer)).mime,
+                mimeType:
+                  ((await FileType.fromBuffer(sourceBuffer)) || {}).mime ||
+                  `application/${path.extname(filename).substr(1)}`,
                 name: filename,
                 source: sourceBuffer,
               })
@@ -258,10 +261,18 @@ const submitBookComponents = async (_, { bookComponents }, context) => {
 
   let book = await Book.query().findOne({ id: bookId })
 
-  const iteration = await PackageCollection.sendForConversion(
-    !book.settings.chapterIndependently
+  let action = ''
+
+  if (book.workflow === 'word') {
+    action = 'wordConversion'
+  } else if (book.workflow === 'xml') {
+    action = !book.settings.chapterIndependently
       ? 'wholeBookXmlConversion'
-      : 'wordConversion',
+      : 'xmlConversion'
+  }
+
+  const iteration = await PackageCollection.sendForConversion(
+    action,
     dbFileModels,
     {
       domain: book.domain,

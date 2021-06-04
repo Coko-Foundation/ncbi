@@ -26,7 +26,8 @@ class CreateCommand {
         bookComponentId: null,
         category: 'source',
         ownerId: data.ownerId,
-        fileId: data.fileId,
+        id: data.fileId,
+        name: data.filename,
       },
     ]
   }
