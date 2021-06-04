@@ -17,6 +17,7 @@ class CreateCommand {
     this.data = {
       ...pick(data, ['bookId', 'ownerId', 'componentType']),
       metadata: { ...pick(data, ['fileId', 'filename']) },
+      versionName: data.versionName || '1',
       status: 'new-upload',
       title: 'Untitled',
     }
@@ -52,7 +53,9 @@ class CreateCommand {
 
     await this.updateDivision(createdBookComponent)
 
-    await this.createFileVersion(createdBookComponent)
+    if (this.files.length > 0) {
+      await this.createFileVersion(createdBookComponent)
+    }
 
     if (this.data.componentType === 'part')
       return { model: createdBookComponent }

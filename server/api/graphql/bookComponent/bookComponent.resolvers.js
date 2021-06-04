@@ -228,6 +228,8 @@ const uploadConvertFiles = async (
       filename: dbFileModels[i][0].name,
       fileId: dbFileModels[i][0].id,
       ownerId: context.user,
+      isWholeBook:
+        book.settings && book.settings.chapterIndependently === false,
     })
   }
 
