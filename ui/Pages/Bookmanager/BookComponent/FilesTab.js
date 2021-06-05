@@ -126,7 +126,26 @@ const Files = ({ values = {}, canUpload }) => {
           }),
         )
 
-        data.getBookComponent.supplementaryFiles.push(...uploadFile)
+        switch (category) {
+          case 'pdf':
+            data.getBookComponent.pdf.push(...uploadFile)
+
+            break
+          case 'supplement':
+            data.getBookComponent.supplementaryFiles.push(...uploadFile)
+
+            break
+          case 'image':
+            data.getBookComponent.images.push(...uploadFile)
+
+            break
+          case 'support':
+            data.getBookComponent.supportFiles.push(...uploadFile)
+
+            break
+          default:
+          // code block
+        }
 
         store.writeQuery({
           data,
@@ -278,9 +297,11 @@ const Files = ({ values = {}, canUpload }) => {
 
               <Support
                 checkboxColumn={checkboxColumn}
+                deleteFileMutation={deleteFile}
                 disableUploadButton={isFileConverting}
                 files={supportFiles || []}
                 hideButtonUpload={workflow === 'pdf' && canUpload}
+                saveFileFn={uploadFilesFn('support')}
                 sectionProps={sectionProps}
                 selectedRows={selectedRows}
                 setSelectedRows={setSelectedRows}
