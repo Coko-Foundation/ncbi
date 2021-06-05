@@ -13,6 +13,11 @@ const StyledLink = styled(Link)`
 `
 
 export const name = {
+  cellRenderer: () => ({ cellData, rowData }) => {
+    return (
+      <StyledLink to={getDownloadLink(rowData.id, '')}>{cellData}</StyledLink>
+    )
+  },
   dataKey: 'name',
   disableSort: true,
   label: 'Filename ',
@@ -137,6 +142,7 @@ export const converted = ({ files, reconvertBookComponent }) => {
           <StyledLink to={getDownloadLink(rowData.sourceFile.id, 'source')}>
             {cellData?.name}
           </StyledLink>
+
           {rowData.id === files[0].id && (
             <div>
               <Button
@@ -150,6 +156,7 @@ export const converted = ({ files, reconvertBookComponent }) => {
                 size="small"
                 title="Load preview"
               />
+
               <Button
                 disabled
                 icon="share"

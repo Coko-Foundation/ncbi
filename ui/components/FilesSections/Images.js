@@ -11,6 +11,7 @@ import {
 import useUploadFile from '../../common/useUploadFile'
 import { ConfirmDeleteSupplementaryFile } from '../../Pages/Bookmanager/BookComponent'
 import { getDataTableFiles } from './common'
+import { name as nameCol } from '../FileSection/Columns'
 
 const ACCEPTED_TYPES = '.jpeg,.png,.jpg'
 
@@ -85,16 +86,7 @@ const Images = ({
   }, [files])
 
   const columns = [
-    {
-      cellRenderer: () => ({ cellData }) => (
-        <Button outlined status="primary">
-          {cellData}
-        </Button>
-      ),
-      dataKey: 'name',
-      disableSort: true,
-      label: 'Filename ',
-    },
+    nameCol,
     {
       cellRenderer: () => ({ cellData }) => cellData.replace('image/', ''),
       dataKey: 'mimeType',
