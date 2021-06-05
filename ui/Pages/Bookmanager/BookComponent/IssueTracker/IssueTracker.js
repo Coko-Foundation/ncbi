@@ -55,10 +55,13 @@ const columns = [
   },
   {
     cellRenderer: () => ({ cellData }) => (
-      // eslint-disable-next-line react/no-danger
-      <div dangerouslySetInnerHTML={{ __html: cellData }} />
+      <div
+        // eslint-disable-next-line react/no-danger
+        dangerouslySetInnerHTML={{
+          __html: `${cellData && cellData.substring(0, 70)} ...`,
+        }}
+      />
     ),
-    dynamicHeight: true,
     dataKey: 'content',
     disableSort: true,
     label: 'Description',
@@ -66,11 +69,9 @@ const columns = [
   {
     cellRenderer: () => ({ cellData, rowData }) => (
       <span title={cellData}>
-        {' '}
         {getLongDate(cellData)} by {getDisplayName(rowData.user || {})}
       </span>
     ),
-    // width: 600,
     dataKey: 'created',
     disableSort: true,
     label: 'Created',
@@ -83,7 +84,6 @@ const columns = [
     dataKey: 'updated',
     disableSort: true,
     label: 'Last Updated',
-    // width: 600,
   },
   {
     cellRenderer: () => ({ cellData }) => (
@@ -210,6 +210,7 @@ const IssueTracker = ({ bookComponentId }) => {
           {hideClosed ? 'Show' : 'Hide'} Closed
         </Button>
       </TopButtons>
+
       <ContentWrapper>
         <TableWithToolbar
           query={query.GET_VENDOR_ISSUESDT}
