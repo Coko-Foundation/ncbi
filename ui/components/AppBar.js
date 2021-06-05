@@ -4,7 +4,7 @@
 import React from 'react'
 import styled from 'styled-components'
 import PropTypes from 'prop-types'
-import { useHistory } from 'react-router-dom'
+import { useHistory, useRouteMatch } from 'react-router-dom'
 import { th } from '@pubsweet/ui-toolkit'
 import { Action, Icon, Link } from '@pubsweet/ui'
 import UserMenuItem from './UserMenuItem'
@@ -98,11 +98,17 @@ const AppBar = ({
   rightComponent: RightComponent = DefaultRightComponent,
 }) => {
   const history = useHistory()
+
+  const match = useRouteMatch('/organizations/:organizationid')
+
+  const userDashboard =
+    !user.auth.isSysAdmin && !user.auth.isPDF2XMLVendor && match?.isExact
+
   return (
     <Root className={className}>
       {user && history && (
         <BackIcon
-          hide={history.location.pathname === '/dashboard'}
+          hide={history.location.pathname === '/dashboard' || userDashboard}
           onClick={() =>
             history.location.pathname !== '/' ? history.goBack() : null
           }
