@@ -267,6 +267,7 @@ const Files = ({ values = {}, canUpload }) => {
                   selectedRows={selectedRows}
                   setSelectedRows={setSelectedRows}
                   title="Bookshelf Display PDFs"
+                  versionName={versionName}
                 />
               )}
 
@@ -280,6 +281,7 @@ const Files = ({ values = {}, canUpload }) => {
                 sectionProps={sectionProps}
                 selectedRows={selectedRows}
                 setSelectedRows={setSelectedRows}
+                versionName={versionName}
               />
 
               <Images
@@ -293,6 +295,7 @@ const Files = ({ values = {}, canUpload }) => {
                 sectionProps={sectionProps}
                 selectedRows={selectedRows}
                 setSelectedRows={setSelectedRows}
+                versionName={versionName}
               />
 
               <Support
@@ -305,6 +308,7 @@ const Files = ({ values = {}, canUpload }) => {
                 sectionProps={sectionProps}
                 selectedRows={selectedRows}
                 setSelectedRows={setSelectedRows}
+                versionName={versionName}
               />
 
               <Review

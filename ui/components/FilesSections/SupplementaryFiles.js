@@ -24,6 +24,7 @@ const SupplementaryFiles = ({
   checkboxColumn,
   hideButtonUpload,
   multipleUpload = true,
+  versionName = 1,
 }) => {
   const [supplementary, setSupplementaryFiles] = useState({
     files,
@@ -69,7 +70,11 @@ const SupplementaryFiles = ({
     },
 
     {
-      cellRenderer: () => ({ cellData }) => <>V{cellData}</>,
+      cellRenderer: () => ({ cellData }) => (
+        <>
+          V{versionName}.{cellData}
+        </>
+      ),
       dataKey: 'versionName',
       disableSort: true,
       label: 'File Version',
@@ -156,6 +161,7 @@ const SupplementaryFiles = ({
             })}
           >
             <input {...getInputProps({ multiple: multipleUpload })} />
+
             <Button disabled={disableUploadButton} icon="plus" status="primary">
               Upload
             </Button>

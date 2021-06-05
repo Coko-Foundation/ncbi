@@ -26,6 +26,7 @@ const Images = ({
   setSelectedRows,
   checkboxColumn,
   canUpload,
+  versionName,
 }) => {
   const [image, setImageFiles] = useState({
     files,
@@ -95,7 +96,11 @@ const Images = ({
       width: 250,
     },
     {
-      cellRenderer: () => ({ cellData }) => <>V{cellData}</>,
+      cellRenderer: () => ({ cellData }) => (
+        <>
+          V{versionName}.{cellData}
+        </>
+      ),
       dataKey: 'versionName',
       disableSort: true,
       label: 'File Version',

@@ -23,13 +23,17 @@ export const name = {
   label: 'Filename ',
 }
 
-export const versionName = {
-  cellRenderer: () => ({ cellData }) => <>V{cellData}</>,
+export const versionName = bcVersion => ({
+  cellRenderer: () => ({ cellData }) => (
+    <>
+      V{bcVersion}.{cellData}
+    </>
+  ),
   dataKey: 'versionName',
   disableSort: true,
   label: 'File Version',
   width: 250,
-}
+})
 
 export const created = {
   cellRenderer: () => ({ cellData, rowData }) => (

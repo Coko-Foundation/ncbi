@@ -25,6 +25,7 @@ const Support = ({
   saveFileFn,
   isUploading,
   deleteFileMutation,
+  versionName,
 }) => {
   const [support, setSupportFiles] = useState({
     files,
@@ -84,7 +85,7 @@ const Support = ({
 
   const columns = [
     nameCol,
-    versionNameCol,
+    versionNameCol(versionName),
     createdCol,
     {
       cellRenderer: () => ({ cellData, rowData }) => {
