@@ -11,6 +11,7 @@ import {
 import useUploadFile from '../../common/useUploadFile'
 import { ConfirmDeleteSupplementaryFile } from '../../Pages/Bookmanager/BookComponent'
 import { getDataTableFiles } from './common'
+import { name as nameCol } from '../FileSection/Columns'
 
 const ACCEPTED_TYPES = '.jpeg,.png,.jpg'
 
@@ -25,6 +26,7 @@ const Images = ({
   setSelectedRows,
   checkboxColumn,
   canUpload,
+  versionName,
 }) => {
   const [image, setImageFiles] = useState({
     files,
@@ -85,16 +87,7 @@ const Images = ({
   }, [files])
 
   const columns = [
-    {
-      cellRenderer: () => ({ cellData }) => (
-        <Button outlined status="primary">
-          {cellData}
-        </Button>
-      ),
-      dataKey: 'name',
-      disableSort: true,
-      label: 'Filename ',
-    },
+    nameCol,
     {
       cellRenderer: () => ({ cellData }) => cellData.replace('image/', ''),
       dataKey: 'mimeType',
@@ -103,7 +96,11 @@ const Images = ({
       width: 250,
     },
     {
-      cellRenderer: () => ({ cellData }) => <>V{cellData}</>,
+      cellRenderer: () => ({ cellData }) => (
+        <>
+          V{versionName}.{cellData}
+        </>
+      ),
       dataKey: 'versionName',
       disableSort: true,
       label: 'File Version',

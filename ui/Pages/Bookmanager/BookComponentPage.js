@@ -212,7 +212,6 @@ const BookComponentPage = props => {
   )
 
   const filename = getComponentFileName(bookComponent)
-  const isWord = bookObject.workflow === 'word'
   let iconName = 'book'
 
   if (
@@ -324,45 +323,42 @@ const BookComponentPage = props => {
                         bookComponent={bookComponent?.getBookComponent}
                       />
 
-                      {isWord && (
-                        <StatusView
-                          book={bookObject}
-                          bookComponent={bookComponent?.getBookComponent}
-                        />
+                      <StatusView
+                        book={bookObject}
+                        bookComponent={bookComponent?.getBookComponent}
+                      />
+
+                      {bookObject?.settings?.multiplePublishedVersions && (
+                        <>
+                          <Separator />
+
+                          <Button
+                            disabled={
+                              activeBookComponentVersion !==
+                                bookComponentVersionsCount ||
+                              (bookComponent &&
+                                bookComponent.getBookComponent.status !==
+                                  'published')
+                            }
+                            onClick={createNewBookcomponentVersion}
+                            outlined
+                            status="primary"
+                          >
+                            New Published Version
+                          </Button>
+
+                          <Pagination
+                            currentPage={activeBookComponentVersion}
+                            navigationIcons
+                            onPageChanged={onPageClick}
+                            pageLimit={1}
+                            renderPage={page => `V${page}`}
+                            showFirstPage
+                            totalRecords={bookComponentVersionsCount}
+                            versionStyle
+                          />
+                        </>
                       )}
-
-                      {bookObject?.settings?.multiplePublishedVersions &&
-                        isWord && (
-                          <>
-                            <Separator />
-
-                            <Button
-                              disabled={
-                                activeBookComponentVersion !==
-                                  bookComponentVersionsCount ||
-                                (bookComponent &&
-                                  bookComponent.getBookComponent.status !==
-                                    'published')
-                              }
-                              onClick={createNewBookcomponentVersion}
-                              outlined
-                              status="primary"
-                            >
-                              New Published Version
-                            </Button>
-
-                            <Pagination
-                              currentPage={activeBookComponentVersion}
-                              navigationIcons
-                              onPageChanged={onPageClick}
-                              pageLimit={1}
-                              renderPage={page => `V${page}`}
-                              showFirstPage
-                              totalRecords={bookComponentVersionsCount}
-                              versionStyle
-                            />
-                          </>
-                        )}
                     </RightComponent>
                   }
                 />

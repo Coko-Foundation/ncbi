@@ -36,6 +36,7 @@ const SourceConvertedFiles = ({
   setSelectedRows,
   checkboxColumn,
   hideButtonUpload,
+  versionName: versionNameBC,
 }) => {
   const {
     dispatch,
@@ -54,7 +55,7 @@ const SourceConvertedFiles = ({
   const columns = [
     sourceFile,
 
-    versionNameCol,
+    versionNameCol(versionNameBC),
     statusCol,
     {
       cellRenderer: () => ({ cellData, rowData }) => {

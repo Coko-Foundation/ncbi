@@ -129,7 +129,7 @@ const UserPage = props => {
   }
 
   if (loading) return <span>{s('utils.loading')}</span>
-  let returnSections = []
+  let returnSections = [booksCollectionsTab]
 
   if (isAdmin || isOrgAdmin) {
     returnSections = [

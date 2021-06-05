@@ -25,6 +25,7 @@ const Support = ({
   saveFileFn,
   isUploading,
   deleteFileMutation,
+  versionName,
 }) => {
   const [support, setSupportFiles] = useState({
     files,
@@ -84,7 +85,7 @@ const Support = ({
 
   const columns = [
     nameCol,
-    versionNameCol,
+    versionNameCol(versionName),
     createdCol,
     {
       cellRenderer: () => ({ cellData, rowData }) => {
@@ -119,14 +120,13 @@ const Support = ({
     },
   ]
 
-  // eslint-disable-next-line no-unused-vars
   const dataTable = getDataTableFiles({ displayFiles: support })
 
   return (
     <>
       <FileSection
         columns={[checkboxColumn].concat(columns)}
-        data={support.files || []}
+        data={dataTable || []}
         headerRightComponent={[
           hideButtonUpload && (
             <span
@@ -142,6 +142,7 @@ const Support = ({
               })}
             >
               <input {...getInputProps({ multiple: true })} />
+
               <Button
                 disabled={disableUploadButton}
                 icon="plus"

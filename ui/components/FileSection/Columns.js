@@ -13,30 +13,41 @@ const StyledLink = styled(Link)`
 `
 
 export const name = {
+  cellRenderer: () => ({ cellData, rowData }) => {
+    return (
+      <StyledLink to={getDownloadLink(rowData.id, '')}>{cellData}</StyledLink>
+    )
+  },
   dataKey: 'name',
   disableSort: true,
   label: 'Filename ',
 }
 
-export const versionName = {
-  cellRenderer: () => ({ cellData }) => <>V{cellData}</>,
+export const versionName = bcVersion => ({
+  cellRenderer: () => ({ cellData }) => (
+    <>
+      V{bcVersion}.{cellData}
+    </>
+  ),
   dataKey: 'versionName',
   disableSort: true,
   label: 'File Version',
   width: 250,
-}
+})
 
 export const created = {
   cellRenderer: () => ({ cellData, rowData }) => (
     <>
-      {moment.utc(cellData).utcOffset(moment().utcOffset()).format('L LT')}{' '}
-      {rowData.owner?.username && `by ${getDisplayName(rowData.owner)}`}
+      {moment.utc(cellData).utcOffset(moment().utcOffset()).format('L LT')}
+
+      {rowData?.sourceFile?.owner?.username &&
+        `by ${getDisplayName(rowData.sourceFile.owner)}`}
     </>
   ),
   dataKey: 'created',
   disableSort: true,
   label: 'Uploaded ',
-  width: 400,
+  width: 600,
 }
 
 export const updated = {
@@ -137,6 +148,7 @@ export const converted = ({ files, reconvertBookComponent }) => {
           <StyledLink to={getDownloadLink(rowData.sourceFile.id, 'source')}>
             {cellData?.name}
           </StyledLink>
+
           {rowData.id === files[0].id && (
             <div>
               <Button
@@ -150,6 +162,7 @@ export const converted = ({ files, reconvertBookComponent }) => {
                 size="small"
                 title="Load preview"
               />
+
               <Button
                 disabled
                 icon="share"

@@ -2,6 +2,7 @@
 import React, { useState, useEffect } from 'react'
 import styled from 'styled-components'
 import { Link } from '@pubsweet/ui'
+import moment from 'moment'
 import { FileSection, Button } from '..'
 import { getDownloadLink } from '../../common/utils'
 import { getDataTableFiles } from './common'
@@ -20,8 +21,8 @@ const ConvertedFiles = ({
   selectedRows,
   setSelectedRows,
   reconvertBookComponent,
-
   checkboxColumn,
+  versionName: bcVersion,
 }) => {
   const [blockLoadPrev, setblockLoadPrev] = useState(false)
 
@@ -49,6 +50,7 @@ const ConvertedFiles = ({
             >
               {cellData?.name}
             </StyledLink>
+
             {rowData.id === files[0].id && (
               <div>
                 <Button
@@ -64,6 +66,7 @@ const ConvertedFiles = ({
                   size="small"
                   title="Load preview"
                 />
+
                 <Button
                   disabled
                   icon="share"
@@ -83,8 +86,20 @@ const ConvertedFiles = ({
       disableSort: true,
       label: 'File name ',
     },
-    versionNameCol,
+    versionNameCol(bcVersion),
     statusCol,
+    {
+      cellRenderer: () => ({ cellData }) => (
+        <>
+          {moment.utc(cellData).utcOffset(moment().utcOffset()).format('L LT')}{' '}
+          by system [FTP]
+        </>
+      ),
+      dataKey: 'created',
+      disableSort: true,
+      label: 'Uploaded ',
+      width: 600,
+    },
   ]
 
   const dataTable = getDataTableFiles({ displayFiles })
