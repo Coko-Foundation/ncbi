@@ -38,14 +38,16 @@ export const versionName = bcVersion => ({
 export const created = {
   cellRenderer: () => ({ cellData, rowData }) => (
     <>
-      {moment.utc(cellData).utcOffset(moment().utcOffset()).format('L LT')}{' '}
-      {rowData.owner?.username && `by ${getDisplayName(rowData.owner)}`}
+      {moment.utc(cellData).utcOffset(moment().utcOffset()).format('L LT')}
+
+      {rowData?.sourceFile?.owner?.username &&
+        `by ${getDisplayName(rowData.sourceFile.owner)}`}
     </>
   ),
   dataKey: 'created',
   disableSort: true,
   label: 'Uploaded ',
-  width: 400,
+  width: 600,
 }
 
 export const updated = {

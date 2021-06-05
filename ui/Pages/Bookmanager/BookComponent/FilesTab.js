@@ -213,6 +213,7 @@ const Files = ({ values = {}, canUpload }) => {
                   sectionProps={sectionProps}
                   selectedRows={selectedRows}
                   setSelectedRows={setSelectedRows}
+                  versionName={versionName}
                 />
               ) : (
                 <>
@@ -227,6 +228,7 @@ const Files = ({ values = {}, canUpload }) => {
                     sectionProps={sectionProps}
                     selectedRows={selectedRows}
                     setSelectedRows={setSelectedRows}
+                    versionName={versionName}
                   />
 
                   <ConvertedFiles
@@ -250,6 +252,7 @@ const Files = ({ values = {}, canUpload }) => {
                     sectionProps={sectionProps}
                     selectedRows={selectedRows}
                     setSelectedRows={setSelectedRows}
+                    versionName={versionName}
                   />
                 </>
               )}

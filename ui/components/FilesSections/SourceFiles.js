@@ -1,11 +1,11 @@
 /* eslint-disable react/prop-types */
 import React, { useState, useEffect } from 'react'
+import moment from 'moment'
 import useUploadFile from '../../common/useUploadFile'
 import { Button, FileSection } from '..'
 import { getDataTableFiles } from './common'
 import {
   versionName as versionNameCol,
-  created as createdCol,
   sourceFile,
   status as statusCol,
 } from '../FileSection/Columns'
@@ -22,6 +22,7 @@ const Source = ({
   setSelectedRows,
   checkboxColumn,
   hideButtonUpload,
+  versionName: bcVersion,
 }) => {
   const {
     dispatch,
@@ -49,7 +50,25 @@ const Source = ({
 
   // const [blockLoadPrev, setblockLoadPrev] = useState(false)
 
-  const columns = [sourceFile, versionNameCol, statusCol, createdCol]
+  const columns = [
+    sourceFile,
+    versionNameCol(bcVersion),
+    statusCol,
+    {
+      cellRenderer: () => ({ cellData, rowData }) => (
+        <>
+          {moment.utc(cellData).utcOffset(moment().utcOffset()).format('L LT')}
+
+          {/* {rowData?.sourceFile?.owner?.username &&
+            `by ${getDisplayName(rowData.sourceFile.owner)}`} */}
+        </>
+      ),
+      dataKey: 'created',
+      disableSort: true,
+      label: 'Uploaded ',
+      width: 600,
+    },
+  ]
 
   const dataTable = getDataTableFiles({ displayFiles })
 
