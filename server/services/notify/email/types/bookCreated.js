@@ -22,7 +22,7 @@ const bookCreatedEmail = async context => {
       .throwIfNotFound()
 
     const content = `
-      A new book named ${bookTitle} has been created in your organization ${organisation.name} with BCMSID: BCMS${alias}.
+      A new book named ${bookTitle} with BCMS${alias} has been created in your organization ${organisation.name}.
     `
 
     const data = {
