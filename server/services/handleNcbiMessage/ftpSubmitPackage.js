@@ -75,6 +75,21 @@ class FtpSubmitPackage extends HandleNcbiMessage {
           })
 
           book = await domain.executeCommand('create')
+
+          // create bookComponent only for the case of wholebook scenario
+          // with empty filename
+          if (book.settings && book.settings.chapterIndependently === false) {
+            await Chapter.createVersion({
+              bookId: book.id,
+              versionName: '0',
+              componentType: 'chapter',
+              filename: null,
+              fileId: null,
+              ownerId: null,
+              files: [],
+              isWholeBook: true,
+            })
+          }
         } else {
           throw Error(
             `There is no book id ${submitMeta.domainId} for publisher ${notification.data.publisher}`,
