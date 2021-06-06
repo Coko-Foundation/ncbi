@@ -54,17 +54,20 @@ class FtpSubmitPackage extends HandleNcbiMessage {
         )
       }
 
-      let book = await Book.query().findOne({
-        organisationId: organization.id,
-        alias: submitMeta.bookSubmitId,
-      })
+      let book = await Book.query()
+        .where(builder => {
+          builder
+            .where('alias')
+            .orWhere('bookSubmitId', submitMeta.bookSubmitId)
+        })
+        .andWhere({ organisationId: organization.id })
 
       if (!book) {
         if (submitMeta.submissionType === 'book') {
           const domain = new Domain({
-            bookId: submitMeta.bookId,
+            bookSubmitId: submitMeta.bookSubmitId,
             title: submitMeta.domainId,
-            workflow: 'xml',
+            workflow: submitMeta.workflow,
             organisationId: organization.id,
             settings: {
               chapterIndependently: false,
