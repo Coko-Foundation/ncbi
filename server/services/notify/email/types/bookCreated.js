@@ -6,7 +6,7 @@ const { getOrganisationEmailsByTeam, sendEmail } = require('./_helpers')
 
 const bookCreatedEmail = async context => {
   try {
-    const { bookTitle, organisationId, userId, alias } = context
+    const { bookTitle, organisationId, alias } = context
 
     const emails = await getOrganisationEmailsByTeam(organisationId, 'orgAdmin')
 
