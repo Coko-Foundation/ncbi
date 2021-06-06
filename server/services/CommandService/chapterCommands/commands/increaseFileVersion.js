@@ -42,38 +42,39 @@ class IncreaseFileVersionCommand {
     const bookComponent = new BookComponent(this.data)
     await bookComponent.save()
 
-    let bookComponentVersion = await BookComponentVersion.query()
-      .findOne({
+    let bookComponentVersions = await BookComponentVersion.query()
+      .where({
         bookComponentId: this.data.bookComponentVersionId,
       })
       .orderBy('created', 'desc')
 
-    if (
-      (this.isWholeBook && bookComponentVersion === undefined) ||
-      !this.isWholeBook
-    ) {
-      try {
-        bookComponentVersion = new BookComponentVersion({
-          bookComponentId: this.data.bookComponentVersionId,
-          ...pick(this.data, [
-            'ownerId',
-            'bookId',
-            'abstract',
-            'metadata',
-            'title',
-          ]),
-          versionName: (
-            Number.parseInt((bookComponentVersion || {}).versionName || 0, 10) +
-            1
-          ).toString(),
-          status: 'new-upload',
-        })
+    let bookComponentVersion = null
 
-        await bookComponentVersion.save()
-      } catch (e) {
-        throw Error(e)
-      }
+    if (this.isWholeBook) {
+      bookComponentVersions = bookComponentVersions.filter(
+        bc =>
+          bc.metadata.filename.replace(/\.[^/.]+$/, '') ===
+          this.data.metadata.filename.replace(/\.[^/.]+$/, ''),
+      )
     }
+
+    bookComponentVersion = new BookComponentVersion({
+      bookComponentId: this.data.bookComponentVersionId,
+      ...pick(this.data, [
+        'ownerId',
+        'bookId',
+        'abstract',
+        'metadata',
+        'title',
+      ]),
+      versionName: (
+        Number.parseInt((bookComponentVersions[0] || {}).versionName || 0, 10) +
+        1
+      ).toString(),
+      status: 'new-upload',
+    })
+
+    await bookComponentVersion.save()
 
     if (this.files.length > 0) {
       this.files.forEach(async f => {

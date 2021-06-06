@@ -41,24 +41,10 @@ const bookComponentVersion = `
   versionName
   status
   sourceFile {
-    id
-    name
-    owner {
-      id
-      username
-      givenName
-      surname
-    }  
+    ${bookComponentFile}
   }
   convertedFile {
-    id
-    name
-    owner {
-      id
-      username
-      givenName
-      surname
-    }  
+    ${bookComponentFile}
   }
   metadata {
     author {
