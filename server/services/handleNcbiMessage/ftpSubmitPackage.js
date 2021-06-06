@@ -56,7 +56,7 @@ class FtpSubmitPackage extends HandleNcbiMessage {
 
       let book = await Book.query().findOne({
         organisationId: organization.id,
-        bookId: submitMeta.bookId,
+        alias: submitMeta.bookSubmitId,
       })
 
       if (!book) {
@@ -124,7 +124,7 @@ class FtpSubmitPackage extends HandleNcbiMessage {
         'xmlConversion',
         [[source]],
         {
-          domain: submitMeta.domainId,
+          domain: book.domain,
           chapter: submitMeta.chapterId,
         },
       )

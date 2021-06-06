@@ -8,7 +8,7 @@ class SubmitMeta extends XmlBase {
         path: {
           location: `book-submit`,
           type: 'attribute',
-          name: `book-id`,
+          name: `book-submit-id`,
         },
       },
       chapterId: {
