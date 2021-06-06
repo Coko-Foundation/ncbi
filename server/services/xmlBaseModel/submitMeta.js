@@ -4,7 +4,7 @@ const XmlBase = require('./xmlBase')
 class SubmitMeta extends XmlBase {
   schema() {
     return {
-      bookId: {
+      bookSubmitId: {
         path: {
           location: `book-submit`,
           type: 'attribute',
