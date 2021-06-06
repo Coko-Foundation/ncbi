@@ -1,3 +1,4 @@
+/* eslint-disable no-return-await */
 const omit = require('lodash/omit')
 
 const {
@@ -38,26 +39,46 @@ class UpdateCommand {
 
     await this.updateDivision(bookComponent)
 
-    const bookComponentLatestVersion = await BookComponentVersion.query()
-      .findOne({
+    const allFileVersions = await BookComponentVersion.query()
+      .where({
         bookComponentId: bookComponent.bookComponentVersionId,
       })
       .orderBy('created', 'desc')
 
-    await BookComponentVersion.query()
-      .patch(omit(this.data, ['componentType', 'parentId', 'id']))
-      .findOne({
-        id: bookComponentLatestVersion.id,
-      })
-      .orderBy('created', 'desc')
-      .returning('*')
+    const bookComponentLatestVersion = {}
+
+    allFileVersions.forEach(bv => {
+      if (bookComponentLatestVersion[bv.metadata.filename]) {
+        if (
+          parseInt(
+            bookComponentLatestVersion[bv.metadata.filename].versionName,
+            10,
+          ) < parseInt(bv.versionName, 10)
+        ) {
+          bookComponentLatestVersion[bv.metadata.filename].push(bv)
+        }
+      } else {
+        bookComponentLatestVersion[bv.metadata.filename] = bv
+      }
+    })
+
+    await Promise.all(
+      Object.values(bookComponentLatestVersion).map(async bcl => {
+        return await BookComponentVersion.query()
+          .patch(omit(this.data, ['componentType', 'parentId', 'id']))
+          .findOne({
+            id: bcl.id,
+          })
+          .orderBy('created', 'desc')
+      }),
+    )
 
     if (this.files.length > 0) {
       this.files.forEach(async f => {
         if (f.bookComponentVersionId === null) {
           await bookComponent.addFile(f, f.category)
         } else if (f.bookComponentId === null) {
-          await bookComponentLatestVersion.addFile(f, f.category)
+          await allFileVersions[0].addFile(f, f.category)
         }
       })
     }
