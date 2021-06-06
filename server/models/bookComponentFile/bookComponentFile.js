@@ -54,6 +54,10 @@ class BookComponentFile extends BaseModel {
           default: '1',
           type: ['string', 'null'],
         },
+        status: {
+          default: 'new-upload',
+          type: ['string', 'null'],
+        },
         ownerId: {
           format: 'uuid',
           type: ['string', 'null'],
