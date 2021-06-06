@@ -10,7 +10,7 @@ const {
 
 const bookCreatedEmail = async context => {
   try {
-    const { bookTitle, organisationId, userId } = context
+    const { bookTitle, organisationId, userId, alias } = context
 
     let emails = await getOrganisationEmailsByTeam(organisationId, 'orgAdmin')
 
@@ -22,7 +22,7 @@ const bookCreatedEmail = async context => {
       .throwIfNotFound()
 
     const content = `
-      A new book named ${bookTitle} has been created in your organization ${organisation.name}.
+      A new book named ${bookTitle} has been created in your organization ${organisation.name} with BCMSID: BCMS${alias}.
     `
 
     const data = {

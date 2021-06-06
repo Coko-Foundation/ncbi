@@ -62,6 +62,7 @@ class CreateCommand {
           bookTitle: book.title,
           organisationId: book.organisationId,
           userId: this.data.user,
+          alias: book.alias,
         })
       }
 
