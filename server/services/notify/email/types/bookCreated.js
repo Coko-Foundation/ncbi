@@ -2,28 +2,36 @@ const { logger } = require('@coko/server')
 
 const Organisation = require('../../../../models/organisation/organisation')
 
-const {
-  emailListWithoutCurrentUser,
-  getOrganisationEmailsByTeam,
-  sendEmail,
-} = require('./_helpers')
+const { getOrganisationEmailsByTeam, sendEmail } = require('./_helpers')
 
 const bookCreatedEmail = async context => {
   try {
     const { bookTitle, organisationId, userId, alias } = context
 
-    let emails = await getOrganisationEmailsByTeam(organisationId, 'orgAdmin')
+    const emails = await getOrganisationEmailsByTeam(organisationId, 'orgAdmin')
 
-    emails = await emailListWithoutCurrentUser(emails, userId)
-    if (emails.length === 0) return
+    // emails = await emailListWithoutCurrentUser(emails, userId)
+    // if (emails.length === 0) return
 
     const organisation = await Organisation.query()
       .findById(organisationId)
       .throwIfNotFound()
 
-    const content = `
+    let content = ''
+
+    if (userId) {
+      content = `
       A new book named ${bookTitle} with BCMS${alias} has been created in your organization ${organisation.name}.
+      You can search for this book in the BCMS by the BCMS ID and book title.
+      If submitting content by FTP account, always use BCMS ID as the 'book-submit-id' in the meta.xml file.
     `
+    } else {
+      content = `
+      A new book named ${bookTitle} with BCMS${alias} has been created in your organization ${organisation.name}.
+      You can search for this book in the BCMS by the BCMS ID and book title.
+      All future FTP submissions to the book must include the same 'book-submit-id' in the meta.xml file.
+    `
+    }
 
     const data = {
       content,
