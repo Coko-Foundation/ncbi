@@ -10,12 +10,14 @@ class IncreaseFileVersionCommand {
   constructor({ isWholeBook, ...data }) {
     this.isWholeBook = isWholeBook
 
+    const status = data.status === 'in-review' ? 'in-review' : 'new-upload'
+
     this.data = {
       ...data,
       publishedDate: data.publishedDate
         ? new Date(data.publishedDate).toISOString()
         : null,
-      status: data.status === 'in-review' ? 'in-review' : 'new-upload',
+      status,
       metadata: {
         ...data.metadata,
         url: '',
@@ -26,6 +28,7 @@ class IncreaseFileVersionCommand {
       {
         bookComponentId: null,
         category: 'source',
+        status,
         ownerId: data.ownerId,
         id: data.metadata.fileId,
         name: data.metadata.filename,
@@ -53,7 +56,7 @@ class IncreaseFileVersionCommand {
     if (this.isWholeBook) {
       bookComponentVersions = bookComponentVersions.filter(
         bc =>
-          bc.metadata.filename.replace(/\.[^/.]+$/, '') ===
+          (bc.metadata.filename || '').replace(/\.[^/.]+$/, '') ===
           this.data.metadata.filename.replace(/\.[^/.]+$/, ''),
       )
     }
@@ -78,7 +81,7 @@ class IncreaseFileVersionCommand {
 
     if (this.files.length > 0) {
       this.files.forEach(async f => {
-        await bookComponentVersion.addFile(f, f.category)
+        await bookComponentVersion.addFile(f, f.category, 'new-upload')
       })
     }
 

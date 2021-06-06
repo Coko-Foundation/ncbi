@@ -31,8 +31,6 @@ class BookComponentPreview extends HandleNcbiMessage {
   async handleMessage() {
     const pubsub = await getPubsub()
 
-    console.log(this.notifications, ' i am having notifications')
-
     for (const val of this.notifications) {
       logger.kafka(
         `Parsed Message data: ${JSON.stringify(val)} job id: ${val.data.id}`,

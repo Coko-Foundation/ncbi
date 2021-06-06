@@ -72,7 +72,7 @@ class HandleNcbiMessage {
     if (this.extract.filesCategory[id].convertedFile) {
       files.push({
         ...this.extract.filesCategory[id].convertedFile,
-        bookComponentId: null,
+        bookComponentVersionId: null,
         ownerId,
       })
     }

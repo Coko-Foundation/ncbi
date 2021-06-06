@@ -1,4 +1,4 @@
-const { Book } = require('@pubsweet/models')
+const { Book, BookComponentVersion } = require('@pubsweet/models')
 const BaseCommand = require('../baseCommand')
 
 const {
@@ -41,7 +41,18 @@ class Chapter extends BaseCommand {
     const createdBookComponent = { data: {}, action: '' }
 
     if (bookComponent) {
-      if (bookComponent.status === 'new-upload' && !data.isWholeBook) {
+      // check for whole book if exists any file
+      let bookComponentVersions = await BookComponentVersion.query().where({
+        bookComponentId: bookComponent.bookComponentVersionId,
+      })
+
+      bookComponentVersions = bookComponentVersions.find(
+        bc =>
+          (bc.metadata.filename || '').replace(/\.[^/.]+$/, '') ===
+          data.filename.replace(/\.[^/.]+$/, ''),
+      )
+
+      if (bookComponent.status === 'new-upload' && bookComponentVersions) {
         const chapter = new Chapter({
           bookComponent,
           fileId: data.fileId,

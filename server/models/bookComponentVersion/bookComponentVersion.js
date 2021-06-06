@@ -152,7 +152,7 @@ class BookComponentVersion extends BaseModel {
     return this.$relatedQuery('fileVersions').select(fields)
   }
 
-  async addFile(file, category) {
+  async addFile(file, category, status = null) {
     const { model: BookComponentFile } = require('../bookComponentFile')
 
     const bookComponentFileExists = await BookComponentFile.query()
@@ -178,6 +178,7 @@ class BookComponentVersion extends BaseModel {
         bookComponentId: null,
         category,
         fileId: file.id,
+        status,
         parentId,
         ownerId: file.ownerId,
         versionName,

@@ -84,7 +84,7 @@ class FtpSubmitPackage extends HandleNcbiMessage {
           if (book.settings && book.settings.chapterIndependently === false) {
             await Chapter.createVersion({
               bookId: book.id,
-              versionName: '0',
+              versionName: '1',
               componentType: 'chapter',
               filename: null,
               fileId: null,
@@ -113,8 +113,6 @@ class FtpSubmitPackage extends HandleNcbiMessage {
     let iteration = {}
 
     if (submitMeta.submissionType === 'book') {
-      console.log('book submission')
-
       iteration = await PackageCollection.sendForConversion(
         'wholeBookXmlConversion',
         [[source]],

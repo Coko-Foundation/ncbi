@@ -102,7 +102,7 @@ class CreateCommand {
 
     if (this.files.length > 0) {
       this.files.forEach(async f => {
-        await bookComponentVersion.addFile(f, f.category)
+        await bookComponentVersion.addFile(f, f.category, 'new-upload')
       })
     }
 

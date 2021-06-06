@@ -73,12 +73,14 @@ class UpdateCommand {
       }),
     )
 
+    const fileStatus = status === 'in-review' ? 'in-review' : this.data.status
+
     if (this.files.length > 0) {
       this.files.forEach(async f => {
         if (f.bookComponentVersionId === null) {
-          await bookComponent.addFile(f, f.category)
+          await bookComponent.addFile(f, f.category, fileStatus)
         } else if (f.bookComponentId === null) {
-          await allFileVersions[0].addFile(f, f.category)
+          await allFileVersions[0].addFile(f, f.category, fileStatus)
         }
       })
     }
