@@ -34,8 +34,6 @@ class BookComponentConversion extends HandleNcbiMessage {
   async handleMessage() {
     const pubsub = await getPubsub()
 
-    console.log(this.notifications, ' i am having notifications')
-
     for (const val of this.notifications) {
       const parsedData = await this.extractDatafromConvertedFile(val)
 

@@ -30,18 +30,24 @@ class OverwriteCommand {
     try {
       const updatedBookComponent = await bookComponent.save()
 
-      const bookComponentLatestVersion = await BookComponentVersion.query()
-        .findOne({
+      let bookComponentVersions = await BookComponentVersion.query()
+        .where({
           bookComponentId: updatedBookComponent.bookComponentVersionId,
         })
         .orderBy('created', 'desc')
 
       const created = new Date().toISOString()
 
+      bookComponentVersions = bookComponentVersions.find(
+        bc =>
+          bc.metadata.filename.replace(/\.[^/.]+$/, '') ===
+          this.data.metadata.filename.replace(/\.[^/.]+$/, ''),
+      )
+
       const bookComponentVersion = await BookComponentVersion.query()
         .patch({ metadata: updatedBookComponent.metadata, created })
         .findOne({
-          id: bookComponentLatestVersion.id,
+          id: bookComponentVersions.id,
         })
         .orderBy('created', 'desc')
         .returning('*')

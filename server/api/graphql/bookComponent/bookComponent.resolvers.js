@@ -255,7 +255,8 @@ const submitBookComponents = async (_, { bookComponents }, context) => {
 
   const dbFileModels = await Promise.all(
     component.map(async bc => {
-      const file = await File.query().findOne({ id: bc.metadata.fileId })
+      const bcv = await bc.getLatestBookComponentVersion()
+      const file = await File.query().findOne({ id: bcv.metadata.fileId })
       bcFileMapper[file.id] = bc.id
       return [file]
     }),

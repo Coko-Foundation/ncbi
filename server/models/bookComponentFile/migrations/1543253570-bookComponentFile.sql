@@ -15,6 +15,7 @@ create table book_component_files (
   -- own
   category text,
   version_name text,
+  status text,
 
   constraint exactly_one_file check(
         (book_component_version_id is not null and book_component_id is null)
