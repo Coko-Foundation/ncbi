@@ -46,16 +46,15 @@ class BookComponentPreview extends HandleNcbiMessage {
         id: bookComponentId,
       })
 
-      const bookComponentLatestVersion = await BookComponentVersion.query()
-        .findOne({
+      const bookComponentLatestVersion = await BookComponentVersion.query().where(
+        {
           bookComponentId: bookComponent.bookComponentVersionId,
-        })
-        .orderBy('created', 'desc')
+        },
+      )
 
       let updatedBookComponent = null
 
       bookComponent.metadata.url = val.data.url
-      bookComponentLatestVersion.metadata.url = val.data.url
 
       let { status } = bookComponent
 
@@ -71,12 +70,18 @@ class BookComponentPreview extends HandleNcbiMessage {
         .findOne({ id: bookComponentId })
         .returning('*')
 
-      await BookComponentVersion.query()
-        .patch({
-          status: val.hasErrors() ? 'error' : 'preview',
-          metadata: bookComponentLatestVersion.metadata,
-        })
-        .findOne({ id: bookComponentLatestVersion.id })
+      await Promise.all(
+        bookComponentLatestVersion.map(async lv => {
+          // eslint-disable-next-line no-param-reassign
+          lv.metadata.url = val.data.url
+          return await BookComponentVersion.query()
+            .patch({
+              status: val.hasErrors() ? 'error' : 'preview',
+              metadata: lv.metadata,
+            })
+            .findOne({ id: lv.id })
+        }),
+      )
 
       // Update Book status if necessary
       const book = await Book.query().findOne({ id: bookComponent.bookId })

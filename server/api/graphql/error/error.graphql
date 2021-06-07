@@ -6,11 +6,10 @@ type Error {
   message: String
   timestamp: String
   errorType: String
-  bookComponentVersionId: ID
   bookComponentId: ID
   jobId: String
 }
 
 extend type Query {
-  getErrors(bookComponentVersionId: ID, showHistory: Boolean): [Error]
+  getErrors(bookComponentId: ID, showHistory: Boolean): [Error]
 }

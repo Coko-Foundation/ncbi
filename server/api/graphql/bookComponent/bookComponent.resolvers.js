@@ -248,7 +248,6 @@ const submitBookComponents = async (_, { bookComponents }, context) => {
   const pubsub = await getPubsub()
 
   const component = await BookComponent.query().whereIn('id', bookComponents)
-
   const { bookId } = component[0]
 
   const bcFileMapper = {}
@@ -256,9 +255,14 @@ const submitBookComponents = async (_, { bookComponents }, context) => {
   const dbFileModels = await Promise.all(
     component.map(async bc => {
       const bcv = await bc.getLatestBookComponentVersion()
-      const file = await File.query().findOne({ id: bcv.metadata.fileId })
-      bcFileMapper[file.id] = bc.id
-      return [file]
+
+      const fileIds = Object.values(bcv).map(bcVer => {
+        bcFileMapper[bcVer.metadata.fileId] = bc.id
+        return bcVer.metadata.fileId
+      })
+
+      const file = await File.query().whereIn('id', fileIds)
+      return file
     }),
   )
 
