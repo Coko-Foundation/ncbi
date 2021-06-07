@@ -688,6 +688,9 @@ const GET_BOOK_COMPONENT = gql`
       supplementaryFiles {
         ${bookComponentFile}
       }
+      convertedFile {
+        ${bookComponentFile}
+      }
       supportFiles {
         ${bookComponentFile}
       }
