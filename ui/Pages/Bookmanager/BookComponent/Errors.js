@@ -92,20 +92,15 @@ const Errors = ({ book, values }) => {
 
   const { data } = useQuery(query.GET_BOOK_COMPONENT_ERRORS, {
     variables: {
-      bookComponentVersionId: values?.fileVersions[0]?.id,
+      bookComponentId: values.id,
       showHistory,
     },
   })
 
   const getTablesWithErrors = () => {
     const fileVersions = values?.fileVersions
-    // console.log('data?.getErrors', data?.getErrors)
 
-    const groupedErrors = _.groupBy(data?.getErrors, item => {
-      return fileVersions?.find(
-        version => version.id === item.bookComponentVersionId,
-      ).versionName
-    })
+    const groupedErrors = _.groupBy(data?.getErrors, item => item.versionName)
 
     const tables = []
 
@@ -114,19 +109,16 @@ const Errors = ({ book, values }) => {
       .forEach(version => {
         const [versionName, errors] = version
 
-        const versionDate = fileVersions?.find(
-          item => item.id === errors[0].bookComponentVersionId,
-        ).updated
-
         tables.push(
           <>
             <strong>
               {`Errors in  ${
                 fileVersions[0]?.sourceFile.name
-              }(V${versionName}) on ${moment(versionDate).format(
+              }(V${versionName}) on ${moment(errors[0].updated).format(
                 'YYYY-MM-DD hh:mm:ss',
               )}`}
             </strong>
+
             <TableLocalData
               columns={columns}
               dataTable={errors || []}
@@ -197,10 +189,13 @@ const Errors = ({ book, values }) => {
           <ErrorHeader>Error Severity</ErrorHeader>
           <Severities>
             <li>Error: must be fixed to successfully process submissions.</li>
+
             <li>Warning: should be reviewed for potential tagging issues.</li>
+
             <li>Query: should be addressed to ensure quality assurance.</li>
           </Severities>
         </TextWrapper>
+
         {getTablesWithErrors()}
 
         <ShowMore>
@@ -227,9 +222,12 @@ const Errors = ({ book, values }) => {
           />
         }
       />
+
       <Modal isOpen={modalIsOpen}>
         <ModalHeader hideModal={() => setIsOpen(false)} />
+
         <ModalBody>{modalContent}</ModalBody>
+
         <ModalFooter>
           <Button
             data-test-id="cancel-book-metadata"

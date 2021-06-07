@@ -22,17 +22,15 @@ class PreviewCreate {
   }
 
   async start() {
-    const fileVersion = await BookComponentVersion.query()
-      .findOne({
-        bookComponentId: this.bookComponent.bookComponentVersionId,
+    const files = await BookComponentFile.query()
+      .distinctOn('book_component_files.parent_id')
+      .joinEager('file')
+      .where({
+        bookComponentId: this.bookComponent.id,
       })
-      .orderByRaw('book_component_version.version_name::int desc')
+      .orderBy(['parent_id', 'created'], 'desc')
 
-    await this.updateStatus(fileVersion)
-
-    const files = await BookComponentFile.getLatestVersionPerCategory(
-      this.bookComponent.id,
-    )
+    await this.updateStatus(files)
 
     const convertedXml = files.find(file => file.category === 'converted')
 
@@ -45,8 +43,6 @@ class PreviewCreate {
     const bookMetadata = bookMeta.build()
 
     logger.info(`Create bookMetadata: ${JSON.stringify(bookMetadata)}`)
-
-    logger.kafka(`Build and replace xml file for FileVersion ${fileVersion.id}`)
 
     let convertedSource = convertedXml.file.source
 
@@ -61,12 +57,12 @@ class PreviewCreate {
       .concat([convertedXml])
       .map(({ file }) => ({
         ...file,
-        chapter: fileVersion.metadata.book_component_id,
+        chapter: this.bookComponent.metadata.book_component_id,
         source: file.category === 'converted' ? convertedSource : file.source,
-        versionName: fileVersion.versionName,
+        versionName: file.versionName,
       }))
 
-    logger.kafka(`Sent FileVersion ${fileVersion.id} to get the Preview`)
+    logger.kafka(`Sent FileVersion ${this.bookComponent.id} to get the Preview`)
 
     let iteration = {}
 
@@ -99,19 +95,37 @@ class PreviewCreate {
     }
   }
 
-  async updateStatus(latestVersion) {
+  async updateStatus(files) {
     const status =
       this.bookComponent.status === 'in-review'
         ? 'in-review'
         : 'loading-preview'
 
+    const latestVersions = await this.bookComponent.getLatestBookComponentVersion()
+
+    // Update BookComponent
     await BookComponent.query()
       .patch({ status })
       .findOne({ id: this.bookComponent.id })
 
-    await BookComponentVersion.query()
+    // Update BookComponent Version
+    // Eventually this should be removed
+    await Promise.all(
+      Object.values(latestVersions).map(
+        async lv =>
+          // eslint-disable-next-line no-return-await
+          await BookComponentVersion.query()
+            .patch({ status: 'loading-preview' })
+            .findOne({ id: lv.id }),
+      ),
+    )
+
+    // Update Converted File
+    const convertedFile = files.find(file => file.category === 'converted')
+
+    await BookComponentFile.query()
       .patch({ status: 'loading-preview' })
-      .findOne({ id: latestVersion.id })
+      .findOne({ id: convertedFile.id })
   }
 }
 
