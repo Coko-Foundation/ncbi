@@ -130,7 +130,7 @@ const Images = ({
 
         return (
           <>
-            {canEditImages && isMaxfileVersion(rowData) && (
+            {canEditImages && isMaxfileVersion(rowData) && canUpload && (
               <FlexSpace>
                 <ConfirmDeleteSupplementaryFile
                   deleteFileMutation={deleteFileMutation}

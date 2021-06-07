@@ -39,8 +39,6 @@ const BookComponentTabs = ({
     ) > -1
 
   const { currentUser } = useContext(CurrentUserContext)
-  // Both workflows allow file uploads in the UI, however in the PDF workflow only System admins and the PDF2XML vendor have permission to do this.
-  const allowPdfXmlVendor = currentUser.auth.isPDF2XMLVendor
 
   const isOnlyPreviewerRole = isOnlyPreviewer({
     currentUser,
@@ -75,7 +73,7 @@ const BookComponentTabs = ({
           canUpload={
             book.workflow !== 'pdf'
               ? hasOneModifierRoles
-              : allowPdfXmlVendor || currentUser.auth.isSysAdmin
+              : hasOneModifierRoles || currentUser.auth.isPDF2XMLVendor
           }
           values={{
             workflow: book.workflow,
@@ -168,7 +166,9 @@ const BookComponentTabs = ({
     isOldVersion && location.hash === '#teams' ? '#preview' : location.hash
 
   const canViewTabs =
-    isOnlyPreviewerRole || hasOneModifierRoles || allowPdfXmlVendor
+    isOnlyPreviewerRole ||
+    hasOneModifierRoles ||
+    currentUser?.auth.isPDF2XMLVendor
 
   return (
     <Wrapper>

@@ -103,7 +103,7 @@ const SupplementaryFiles = ({
 
         return (
           <>
-            {isMaxfileVersion(rowData) && (
+            {isMaxfileVersion(rowData) && hideButtonUpload && (
               <FlexSpace>
                 <ConfirmDeleteSupplementaryFile
                   deleteFileMutation={deleteFileMutation}
