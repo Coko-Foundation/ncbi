@@ -6,7 +6,6 @@
 const {
   Errors,
   NcbiNotificationMessage,
-  BookComponentVersion,
   BookComponent,
 } = require('@pubsweet/models')
 
@@ -106,15 +105,11 @@ class BookComponentConversion extends HandleNcbiMessage {
   // eslint-disable-next-line class-methods-use-this
   async logErrors(data = [], bookComponent) {
     if (bookComponent) {
-      const fileVersion = await BookComponentVersion.query()
-        .findOne({
-          bookComponentId: bookComponent.bookComponentVersionId,
-        })
-        .orderByRaw('book_component_version.version_name::int desc')
-
       logger.kafka(
         `Start saving Errors for BookComponent id: ${bookComponent.id} `,
       )
+
+      console.log(this.extract.filesCategory, data)
 
       await Errors.query().insert(
         data.notices.map(notice =>
@@ -122,7 +117,6 @@ class BookComponentConversion extends HandleNcbiMessage {
             noticeTypeName: notice.notice_type_name,
             errorType: notice.error_type,
             bookComponentId: bookComponent.id,
-            bookComponentVersionId: fileVersion.id,
             jobId: data.id,
           }),
         ),
