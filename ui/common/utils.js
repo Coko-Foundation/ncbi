@@ -457,7 +457,7 @@ export const validateSuplementaryFile = files => {
     const whitespaceregex = /\s/
 
     const ACCEPTED_TYPES_SUPPLEMENTARY =
-      '.doc,.docx,application/msword,.pdf,.ppt,.pptx, .txt,.xml,.csv,.xls, .xlsx ,.mov,.avi,.mpg,.mpeg,.mp4,.mkv,.flv,.wmv,.zip,.tar, .gz, .tgz'
+      '.doc,.docx,application/msword,.pdf,.ppt,.pptx,.txt,.xml,.ods,.csv,.xls,.xlsx ,.mov,.avi,.mpg,.mpeg,.mp4,.mkv,.flv,.wmv,.zip,.tar,.gz,.tgz'
 
     const validextentions = ACCEPTED_TYPES_SUPPLEMENTARY.split(',')
 
@@ -557,11 +557,14 @@ export const WordBulkUploadText = () => (
     Document filenames: <br />
     <ul>
       <li>are limited to 20 characters in length</li>
+
       <li>
         should only contain letters, numbers, hyphens, dashes, periods, and
         underscores
       </li>
+
       <li>must not begin with a numeral </li>
+
       <li>must not contain spaces</li>
     </ul>
     Make sure each document has a unique filename. Duplicate filenames within
@@ -584,11 +587,14 @@ export const PDFBulkUploadText = () => (
     Document filenames: <br />
     <ul>
       <li>are limited to 20 characters in length</li>
+
       <li>
         should only contain letters, numbers, hyphens, dashes, periods, and
         underscores
       </li>
+
       <li>must not begin with a numeral </li>
+
       <li>must not contain spaces</li>
     </ul>
     Make sure each document has a unique filename. Duplicate filenames within
@@ -609,6 +615,7 @@ export const XMLBulkUploadText = () => (
     Document filenames: <br />
     <ul>
       <li>are limited to 20 characters in length</li>
+
       <li>
         should only contain letters, numbers, hyphens, dashes, periods, and
         underscores

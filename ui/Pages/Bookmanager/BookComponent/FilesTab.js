@@ -112,7 +112,9 @@ const Files = ({ values = {}, canUpload }) => {
   // #region  supplementary files
   const [deleteFile] = useMutation(query.DELETE_FILE)
 
-  const [uploadFiles] = useMutation(query.UPLOAD_FILE)
+  const [uploadFiles, { loading: isLoadingSup }] = useMutation(
+    query.UPLOAD_FILE,
+  )
 
   const uploadFilesFn = category => ({ fileUpload, dispatch }) => {
     uploadFiles({
@@ -264,6 +266,7 @@ const Files = ({ values = {}, canUpload }) => {
                   disableUploadButton={isFileConverting}
                   files={pdf || []}
                   hideButtonUpload={canUpload}
+                  isUploading={isLoadingSup}
                   multipleUpload={!chapterIndependently}
                   saveFileFn={uploadFilesFn('pdf')}
                   sectionProps={sectionProps}
@@ -280,6 +283,7 @@ const Files = ({ values = {}, canUpload }) => {
                 disableUploadButton={isFileConverting}
                 files={supplementaryFiles}
                 hideButtonUpload={canUpload}
+                isUploading={isLoadingSup}
                 saveFileFn={uploadFilesFn('supplement')}
                 sectionProps={sectionProps}
                 selectedRows={selectedRows}
@@ -294,6 +298,7 @@ const Files = ({ values = {}, canUpload }) => {
                 disableUploadButton={isFileConverting}
                 files={images || []}
                 hideButtonUpload={canUpload}
+                isUploading={isLoadingSup}
                 saveFileFn={uploadFilesFn('image')}
                 sectionProps={sectionProps}
                 selectedRows={selectedRows}
@@ -307,6 +312,7 @@ const Files = ({ values = {}, canUpload }) => {
                 disableUploadButton={isFileConverting}
                 files={supportFiles || []}
                 hideButtonUpload={workflow === 'pdf' && canUpload}
+                isUploading={isLoadingSup}
                 saveFileFn={uploadFilesFn('support')}
                 sectionProps={sectionProps}
                 selectedRows={selectedRows}

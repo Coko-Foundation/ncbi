@@ -130,7 +130,7 @@ const BookManagerPage = ({
 
   const setReadyToPublish = () => {
     readyToPublishComponents({
-      refetchQueries: getOperationName([query.GET_BOOK_USERS]),
+      // refetchQueries: getOperationName([query.GET_BOOK_USERS]),
       variables: {
         bookComponents: selectedRows.map(selected => ({
           id: selected.id,
@@ -138,6 +138,8 @@ const BookManagerPage = ({
         })),
       },
     })
+
+    setSelectedRows([])
   }
 
   const submitComponents = () => {
@@ -182,8 +184,8 @@ const BookManagerPage = ({
       : false
 
   const showReadyToPublishModal =
-    selectedRows.length > 0
-      ? selectedRows.find(x => x.status === 'in-review')
+    selectedRows?.length > 0
+      ? selectedRows.find(x => x.status === 'in-review')?.length > 0
       : false
 
   const { currentUser } = useContext(CurrentUserContext)
@@ -411,6 +413,7 @@ const BookManagerPage = ({
         setIsOpen={setPartIsOpen}
         values={modalValues}
       />
+
       <NavBar
         pushRightAfter={1}
         rightComponent={[
@@ -426,6 +429,7 @@ const BookManagerPage = ({
         ]}
       >
         <DocumentIcon format={data?.getBook.workflow} />
+
         <IconWraper>
           <SvgIcon
             name={
@@ -435,8 +439,10 @@ const BookManagerPage = ({
             }
           />
         </IconWraper>
+
         <div> {data?.getBook.title}</div>
       </NavBar>
+
       <Root>
         {data.getBook.divisions.map((section, sectionIndex) => [
           <Accordion
@@ -459,6 +465,7 @@ const BookManagerPage = ({
                       Add Part
                     </Button>
                   )}
+
                   <Button
                     color={th('colorPrimaryDarker')}
                     onClick={e => {
@@ -488,6 +495,7 @@ const BookManagerPage = ({
                 />
               </SelectAll>
             )}
+
             <DivisionContainer
               book={data && data.getBook}
               bookComponents={getTreeList(section.bookComponents, treeList)}
@@ -649,8 +657,10 @@ const BookManagerPage = ({
           </Accordion>,
           sectionIndex !== 2 ? <Line key="line" /> : '',
         ])}
+
         <Space />
       </Root>
+
       <ActionBar
         leftComponent={
           <ButtonGroup>
@@ -700,6 +710,7 @@ const BookManagerPage = ({
             >
               Submit
             </Button>
+
             {data?.getBook?.settings.group_chapters_in_parts && !isXML ? (
               <MoveBookComponents
                 book={data?.getBook}
@@ -714,6 +725,7 @@ const BookManagerPage = ({
           </ButtonGroup>
         }
       />
+
       <ReadyToPublishModal
         columns={columns}
         confirmAction={setReadyToPublish}
