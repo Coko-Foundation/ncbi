@@ -4,7 +4,7 @@
 /* eslint-disable no-shadow */
 /* eslint-disable no-debugger */
 /* eslint-disable react/prop-types */
-import React, { useContext } from 'react'
+import React, { useContext, useEffect, useState } from 'react'
 
 import styled from 'styled-components'
 import { ErrorText, Icon } from '@pubsweet/ui'
@@ -49,10 +49,14 @@ const FileUpload = ({
   removeFn,
 }) => {
   const { s } = useContext(ConstantsContext)
-  let temp = true
-  uploadingFiles.forEach(item => (temp = temp && item.errors?.length > 0))
+  const [hasOneError, setHasOneError] = useState(false)
 
-  const disableUploadButton = temp
+  useEffect(() => {
+    setHasOneError(
+      uploadingFiles.filter(item => item.errors?.length > 0)?.length > 0,
+    )
+  }, [uploadingFiles])
+
   return (
     <FileUploadWrapper>
       {uploadingFiles?.progress ? (
@@ -64,6 +68,7 @@ const FileUpload = ({
           strokeWidth={8}
         />
       ) : null}
+
       <>
         {uploadingFiles.map((item, index) => (
           // eslint-disable-next-line react/no-array-index-key
@@ -79,9 +84,11 @@ const FileUpload = ({
                 />
               ) : null}
             </RowItemIcon>
+
             <RowItem>
               <span>{item.name}</span>
             </RowItem>
+
             <RowItem>
               <span>
                 <ul>
@@ -95,6 +102,7 @@ const FileUpload = ({
                 </ul>
               </span>
             </RowItem>
+
             <RowItemIcon>
               {item.status === 'readyToUpload' || item.errors?.length > 0 ? (
                 <Icon color={th('colorError')} onClick={() => removeFn(item)}>
@@ -106,15 +114,17 @@ const FileUpload = ({
         ))}
       </>
       <br />
+
       <ButtonGroup>
         <Button
-          disabled={disableUploadButton || isUploading}
+          disabled={hasOneError || isUploading}
           onClick={() => saveuploadFileFn()}
           outlined
           status="primary"
         >
           {isUploading ? `Saving...` : 'Save'}
         </Button>
+
         <Button
           disabled={isUploading}
           onClick={() => removeFn()}

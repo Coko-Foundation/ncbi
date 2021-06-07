@@ -99,10 +99,13 @@ const AppBar = ({
 }) => {
   const history = useHistory()
 
+  const matchOrg = useRouteMatch('/organizations')
   const match = useRouteMatch('/organizations/:organizationid')
 
   const userDashboard =
-    !user.auth.isSysAdmin && !user.auth.isPDF2XMLVendor && match?.isExact
+    !user.auth.isSysAdmin &&
+    !user.auth.isPDF2XMLVendor &&
+    (match?.isExact || matchOrg?.isExact)
 
   return (
     <Root className={className}>
