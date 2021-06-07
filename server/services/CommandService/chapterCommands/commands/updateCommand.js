@@ -69,7 +69,6 @@ class UpdateCommand {
           .findOne({
             id: bcl.id,
           })
-          .orderBy('created', 'desc')
       }),
     )
 

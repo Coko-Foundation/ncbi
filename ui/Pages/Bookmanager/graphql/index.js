@@ -958,17 +958,14 @@ const MESSAGES_SUBSCRIPTION = gql`
 `
 
 const GET_BOOK_COMPONENT_ERRORS = gql`
-  query getErrors($bookComponentVersionId: ID, $showHistory: Boolean) {
-    getErrors(
-      bookComponentVersionId: $bookComponentVersionId
-      showHistory: $showHistory
-    ) {
+  query getErrors($bookComponentId: ID, $showHistory: Boolean) {
+    getErrors(bookComponentId: $bookComponentId, showHistory: $showHistory) {
       id
       noticeTypeName
       severity
       assignee
       message
-      bookComponentVersionId
+      versionName
       bookComponentId
     }
   }
