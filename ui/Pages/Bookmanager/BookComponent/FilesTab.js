@@ -50,6 +50,7 @@ const Files = ({ values = {}, canUpload }) => {
 
   const {
     fileVersions,
+    convertedFile,
     supplementaryFiles,
     supportFiles,
     images,
@@ -244,7 +245,7 @@ const Files = ({ values = {}, canUpload }) => {
                   <ConvertedFiles
                     checkboxColumn={checkboxColumn}
                     disableUploadButton={isFileConverting}
-                    files={fileVersions}
+                    files={convertedFile}
                     hideButtonUpload={canUpload}
                     isUploading={isUploading}
                     reconvertBookComponent={async () =>
