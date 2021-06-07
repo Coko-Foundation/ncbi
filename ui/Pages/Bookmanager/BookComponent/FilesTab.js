@@ -1,5 +1,5 @@
 /* eslint-disable react/prop-types */
-import React from 'react'
+import React, { useContext } from 'react'
 import { useMutation } from '@apollo/client'
 import { getOperationName } from '@apollo/client/utilities'
 import { th } from '@pubsweet/ui-toolkit'
@@ -7,6 +7,7 @@ import 'react-datepicker/dist/react-datepicker.css'
 import styled from 'styled-components'
 import { cloneDeep } from 'lodash'
 import config from 'config'
+import CurrentUserContext from '../../../../app/userContext'
 
 import {
   SourceConvertedFiles,
@@ -39,9 +40,13 @@ const Wrapper = styled.div`
   padding: ${th('gridUnit')};
 `
 
-const Files = ({ values = {}, canUpload, allowPdfXmlVendor }) => {
+const Files = ({ values = {}, canUpload }) => {
   // eslint-disable-next-line no-restricted-globals
   location.hash = 'files'
+
+  const { currentUser } = useContext(CurrentUserContext)
+  // Both workflows allow file uploads in the UI, however in the PDF workflow only System admins and the PDF2XML vendor have permission to do this.
+  const { isPDF2XMLVendor, isSysAdmin } = currentUser.auth
 
   const {
     fileVersions,
@@ -58,6 +63,9 @@ const Files = ({ values = {}, canUpload, allowPdfXmlVendor }) => {
     workflow,
     chapterIndependently,
   } = values
+
+  const allowPdfXmlVendor =
+    workflow === 'pdf' && (isPDF2XMLVendor || isSysAdmin)
 
   const [
     uploadBookComponent,
@@ -265,7 +273,9 @@ const Files = ({ values = {}, canUpload, allowPdfXmlVendor }) => {
                   deleteFileMutation={deleteFile}
                   disableUploadButton={isFileConverting}
                   files={pdf || []}
-                  hideButtonUpload={canUpload && allowPdfXmlVendor}
+                  hideButtonUpload={
+                    workflow === 'pdf' ? allowPdfXmlVendor : canUpload
+                  }
                   isUploading={isLoadingSup}
                   multipleUpload={!chapterIndependently}
                   saveFileFn={uploadFilesFn('pdf')}
@@ -297,7 +307,6 @@ const Files = ({ values = {}, canUpload, allowPdfXmlVendor }) => {
                 deleteFileMutation={deleteFile}
                 disableUploadButton={isFileConverting}
                 files={images || []}
-                hideButtonUpload={canUpload}
                 isUploading={isLoadingSup}
                 saveFileFn={uploadFilesFn('image')}
                 sectionProps={sectionProps}
