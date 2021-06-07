@@ -42,6 +42,9 @@ class Organisation extends BaseModel {
           },
           type: 'object',
         },
+        bookCount: {
+          type: ['string', 'null'],
+        },
         required: ['name'],
       },
       type: 'object',

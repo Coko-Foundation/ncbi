@@ -48,6 +48,12 @@ class CreateCommand {
         domainId: `${data.body.id}`,
       })
 
+      await Organisation.query()
+        .patch({ bookCount: `${parseInt(organisation.bookCount, 10) + 1}` })
+        .findOne({
+          id: this.data.organisationId,
+        })
+
       /* find Editor Team and assigning current user to the created Book */
       const teamEditor = book.teams.find(team => team.role === 'editor')
 
@@ -84,18 +90,10 @@ class CreateCommand {
   async createDomain(organisation) {
     const abrv = organisation.abbreviation.substring(0, 5)
 
-    const [bookNumbers] = await Book.query()
-      .where({ organisationId: organisation.id })
-      .count('organisation_id')
-
-    const uniqueDomain = `${abrv} ${parseInt(bookNumbers.count, 10) + 1}`
+    const uniqueDomain = `${abrv} ${parseInt(organisation.bookCount, 10) + 1}`
       .replace(/ /g, '_')
       .replace(/\W/, '')
       .replace(/[&/\\#,+()$~%.'":*?<>{}]/g, '')
-
-    const bookExists = await Book.query().findOne({ domain: uniqueDomain })
-
-    if (bookExists) await this.createDomain(organisation)
 
     return uniqueDomain
   }
