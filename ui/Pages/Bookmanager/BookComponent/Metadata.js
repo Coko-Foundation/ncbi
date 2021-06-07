@@ -212,22 +212,16 @@ const BookComponentMetadata = ({ values, dateformat }) => {
                   <Column>
                     <InputWrapper>
                       <label htmlFor="title">Title *</label>
+
                       <UiField
                         component={TextFieldComponent}
                         disabled
                         name="title"
                       />
                     </InputWrapper>
+
                     <ErrorMessage component={ErrorText} name="title" />
 
-                    <InputWrapper>
-                      <label htmlFor="Id">ID </label>
-                      <UiField
-                        component={TextFieldComponent}
-                        disabled
-                        name="metadata.book_component_id"
-                      />
-                    </InputWrapper>
                     <ErrorMessage
                       component={ErrorText}
                       name="metadata.book_component_id"
@@ -235,14 +229,17 @@ const BookComponentMetadata = ({ values, dateformat }) => {
 
                     <InputWrapper>
                       <label htmlFor="sub_title">Subtitle </label>
+
                       <UiField
                         component={TextFieldComponent}
                         disabled
                         name="metadata.sub_title"
                       />
                     </InputWrapper>
+
                     <InputWrapper>
                       <label htmlFor="alt_title">Alternative title </label>
+
                       <UiField
                         component={TextFieldComponent}
                         disabled
@@ -251,7 +248,30 @@ const BookComponentMetadata = ({ values, dateformat }) => {
                     </InputWrapper>
 
                     <InputWrapper>
+                      <label htmlFor="Id">Chapter ID </label>
+
+                      <UiField
+                        component={TextFieldComponent}
+                        disabled
+                        name="metadata.book_component_id"
+                        readonly
+                      />
+                    </InputWrapper>
+
+                    <InputWrapper>
+                      <label htmlFor="Id">BCMS ID </label>
+
+                      <UiField
+                        component={TextFieldComponent}
+                        disabled
+                        name="alias"
+                        readonly
+                      />
+                    </InputWrapper>
+
+                    <InputWrapper>
                       <label htmlFor="date_created">Date created</label>
+
                       <StyledWrapper>
                         <UiField
                           component={DateFields}
@@ -260,6 +280,7 @@ const BookComponentMetadata = ({ values, dateformat }) => {
                           separator="/"
                           validate={value => validateDate(value, dateformat)}
                         />
+
                         {errors?.metadata?.date_created ? (
                           <ErrorText>
                             {errors?.metadata?.date_created}
@@ -268,9 +289,11 @@ const BookComponentMetadata = ({ values, dateformat }) => {
                       </StyledWrapper>
                     </InputWrapper>
                   </Column>
+
                   <Column>
                     <InputWrapper>
                       <label htmlFor="date_updated">Date updated</label>
+
                       <StyledWrapper>
                         <UiField
                           component={DateFields}
@@ -279,6 +302,7 @@ const BookComponentMetadata = ({ values, dateformat }) => {
                           separator="/"
                           validate={value => validateDate(value, dateformat)}
                         />
+
                         {errors?.metadata?.date_updated ? (
                           <ErrorText>
                             {errors?.metadata?.date_updated}
@@ -286,13 +310,16 @@ const BookComponentMetadata = ({ values, dateformat }) => {
                         ) : null}
                       </StyledWrapper>
                     </InputWrapper>
+
                     <InputWrapper>
                       <label htmlFor="language">Language </label>
+
                       <UiField
                         component={TextFieldComponent}
                         name="metadata.language"
                       />
                     </InputWrapper>
+
                     <ErrorMessage
                       component={ErrorText}
                       name="metadata.language"
@@ -300,6 +327,7 @@ const BookComponentMetadata = ({ values, dateformat }) => {
 
                     <InputWrapper>
                       <label htmlFor="abstract">Abstract</label>
+
                       <TextAreaFieldWrapper>
                         <TextAreaField
                           component={TextAreaComponent}
@@ -308,6 +336,7 @@ const BookComponentMetadata = ({ values, dateformat }) => {
                         />
                       </TextAreaFieldWrapper>
                     </InputWrapper>
+
                     <ErrorMessage component={ErrorText} name="abstract" />
                   </Column>
                 </Wraper>
@@ -320,6 +349,7 @@ const BookComponentMetadata = ({ values, dateformat }) => {
                   values={values}
                 />
               </FormRoot>
+
               <ActionBar
                 leftComponent={
                   <Button

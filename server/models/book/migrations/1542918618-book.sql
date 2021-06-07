@@ -19,6 +19,7 @@ create table books (
   agreement Boolean NOT NULL default false,
   domain_id text,
   domain text,
+  book_submit_id text,
   abstract text,
   abstract_title text,
   title text,

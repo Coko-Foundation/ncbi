@@ -24,6 +24,7 @@ type BookComponent {
   teams: [BookComponentTeam]
   channels: [Channel!]
   owner: User
+  alias: String
 }
 
 type ReviewResponse {

@@ -99,7 +99,7 @@ class Book extends BaseModel {
         domain: {
           type: ['string', 'null'],
         },
-        bookId: {
+        bookSubmitId: {
           type: ['string', 'null'],
         },
         metadata: {

@@ -543,6 +543,9 @@ const addBookComponent = async (_, { id: bookId, input }, context) => {
 
 module.exports = {
   BookComponent: {
+    async alias(bookComponent) {
+      return `BCMS${bookComponent.alias}`
+    },
     async channels(bookComponent, _, ctx) {
       return Channel.query().where({
         bookComponentVersionId: bookComponent.bookComponentVersionId,

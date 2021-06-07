@@ -91,7 +91,7 @@ const bookComponent = `
   abstract
   divisionId
   versionName
-  
+  alias
   status
   teams {
     id
@@ -168,6 +168,8 @@ const GET_BOOK_USERS = gql`
       edition
       workflow
       domain
+      alias
+      bookSubmitId
       fileCover {
         id
         name
@@ -383,7 +385,8 @@ const UPDATE_BOOK = gql`
       title
       abstract
       edition
-     
+      alias
+      bookSubmitId
       fileCover {
         id
         name

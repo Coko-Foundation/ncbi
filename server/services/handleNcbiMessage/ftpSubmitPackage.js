@@ -57,7 +57,7 @@ class FtpSubmitPackage extends HandleNcbiMessage {
       let book = await Book.query()
         .where(builder => {
           builder
-            .where('alias')
+            .where('alias', submitMeta.bookSubmitId)
             .orWhere('bookSubmitId', submitMeta.bookSubmitId)
         })
         .andWhere({ organisationId: organization.id })

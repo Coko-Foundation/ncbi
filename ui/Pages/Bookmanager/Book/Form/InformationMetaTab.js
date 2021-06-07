@@ -188,23 +188,37 @@ const Basic = ({
               rootProps={getRootProsCover({ className: 'dropzone' })}
               url={urlCover}
             />
+
             <SectionTitle>Title and Ids</SectionTitle>
+
             <label>Title</label>
+
             {MemorizedWaxField('title', values.title, 'inline')}
+
             {errors?.title ? <ErrorText>{errors?.title}</ErrorText> : null}
+
             <br />
+
             <label>Subtitle</label>
+
             {MemorizedWaxField('subTitle', values.subTitle, 'inline')}
+
             {errors?.subtitle ? (
               <ErrorText>{errors?.subtitle}</ErrorText>
             ) : null}
+
             <br />
+
             <label>Alternative Title</label>
+
             {MemorizedWaxField('altTitle', values.altTitle, 'inline')}
+
             {errors?.altTitle ? (
               <ErrorText>{errors?.altTitle}</ErrorText>
             ) : null}
+
             <br />
+
             <Field
               component={TextFieldComponent}
               label="Edition"
@@ -212,6 +226,7 @@ const Basic = ({
               readonly={editMode}
               required
             />
+
             <Field
               component={TextFieldComponent}
               label="Language"
@@ -219,13 +234,30 @@ const Basic = ({
               readonly={editMode}
               required
             />
+
             <Field
               component={TextFieldComponent}
               label="PMCID / Domain ID"
               name="domain"
               readonly
-              required
             />
+
+            <Field
+              component={TextFieldComponent}
+              label="BCMS ID"
+              name="alias"
+              readonly
+            />
+
+            {values.workflow !== 'word' && (
+              <Field
+                component={TextFieldComponent}
+                label="Book Submit  ID"
+                name="bookSubmitId"
+                readonly
+              />
+            )}
+
             <Field
               component={TextFieldComponent}
               label="NLM Catalog ID"
@@ -235,6 +267,7 @@ const Basic = ({
             />
 
             <SectionTitle>Custom metadata</SectionTitle>
+
             <Field
               component={TextFieldComponent}
               disabled
@@ -242,6 +275,7 @@ const Basic = ({
               name="metadata.custom.type"
               required
             />
+
             <Field
               component={TextFieldComponent}
               disabled
@@ -252,6 +286,7 @@ const Basic = ({
 
           <Column grow={0}>
             <SectionTitle>Publisher</SectionTitle>
+
             <Field
               component={TextFieldComponent}
               label="Publisher name"
@@ -267,6 +302,7 @@ const Basic = ({
             />
 
             <SectionTitle>Publication Date</SectionTitle>
+
             <Field
               component={SelectComponent}
               label="Type"
@@ -277,6 +313,7 @@ const Basic = ({
             {errors.formatPublicationDate && (
               <ErrorText>{errors.formatPublicationDate}</ErrorText>
             )}
+
             <Field
               component={DateFields}
               format={dateformat}
@@ -284,18 +321,24 @@ const Basic = ({
               name="metadata.pub_date"
               separator="/"
             />
+
             {errors?.pub_date ? (
               <ErrorText>{errors?.pub_date}</ErrorText>
             ) : null}
+
             <SectionTitle>Abstract</SectionTitle>
+
             <Field
               component={TextFieldComponent}
               label="Abstract title"
               name="abstractTitle"
               readonly={editMode}
             />
+
             <label>Abstract</label>
+
             {MemorizedWaxField('abstract', values.abstract, 'abstract')}
+
             {values.workflow === 'word' && (
               <CoverComponent
                 filename={filenameAbstract}
