@@ -39,7 +39,7 @@ const Wrapper = styled.div`
   padding: ${th('gridUnit')};
 `
 
-const Files = ({ values = {}, canUpload }) => {
+const Files = ({ values = {}, canUpload, allowPdfXmlVendor }) => {
   // eslint-disable-next-line no-restricted-globals
   location.hash = 'files'
 
@@ -265,7 +265,7 @@ const Files = ({ values = {}, canUpload }) => {
                   deleteFileMutation={deleteFile}
                   disableUploadButton={isFileConverting}
                   files={pdf || []}
-                  hideButtonUpload={canUpload}
+                  hideButtonUpload={canUpload && allowPdfXmlVendor}
                   isUploading={isLoadingSup}
                   multipleUpload={!chapterIndependently}
                   saveFileFn={uploadFilesFn('pdf')}

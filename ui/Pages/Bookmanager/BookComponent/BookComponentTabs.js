@@ -72,11 +72,8 @@ const BookComponentTabs = ({
     content: (
       <TabContainer>
         <Files
-          canUpload={
-            book.workflow !== 'pdf'
-              ? hasOneModifierRoles
-              : allowPdfXmlVendor || currentUser.auth.isSysAdmin
-          }
+          allowPdfXmlVendor={allowPdfXmlVendor || currentUser.auth.isSysAdmin}
+          canUpload={hasOneModifierRoles}
           values={{
             workflow: book.workflow,
             chapterIndependently: book.settings.chapterIndependently,
