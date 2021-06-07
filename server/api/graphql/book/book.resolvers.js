@@ -142,6 +142,9 @@ const getBookDivisions = async (_, { bookId }, ctx) => {}
 
 module.exports = {
   Book: {
+    async alias(book) {
+      return `BCMS${book.alias}`
+    },
     async bookComponents(book, _, ctx) {
       const bookComponents = await BookComponent.query().where({
         bookId: book.id,

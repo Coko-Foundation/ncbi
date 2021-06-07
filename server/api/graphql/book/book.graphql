@@ -19,7 +19,8 @@ type Book {
   metadata: MetadataBook
   settings: SettingsBook
   domain: String
-  bookId: String
+  bookSubmitId: String
+  alias: String
 }
 
 type BookTeam {
@@ -150,7 +151,7 @@ input UpdateInput {
   metadata: MetadataBookInput
   settings: SettingsBookInput
   domain: String
-  bookId: String
+  bookSubmitId: String
 }
 
 input MetadataBookInput {
