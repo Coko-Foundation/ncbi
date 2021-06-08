@@ -51,10 +51,11 @@ class Chapter extends BaseCommand {
       bookComponentVersions = bookComponentVersions.find(
         bc =>
           (bc.metadata.filename || '').replace(/\.[^/.]+$/, '') ===
-          data.filename.replace(/\.[^/.]+$/, ''),
+            data.filename.replace(/\.[^/.]+$/, '') &&
+          bc.status === 'new-upload',
       )
 
-      if (bookComponent.status === 'new-upload' && bookComponentVersions) {
+      if (bookComponentVersions) {
         const chapter = new Chapter({
           bookComponent,
           fileId: data.fileId,

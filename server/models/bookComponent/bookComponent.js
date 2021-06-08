@@ -333,7 +333,7 @@ class BookComponent extends BaseModel {
           parseInt(bcvLatest[bv.metadata.filename].versionName, 10) <
           parseInt(bv.versionName, 10)
         ) {
-          bcvLatest[bv.metadata.filename].push(bv)
+          bcvLatest[bv.metadata.filename] = bv
         }
       } else {
         bcvLatest[bv.metadata.filename] = bv

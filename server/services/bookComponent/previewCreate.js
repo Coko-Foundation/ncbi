@@ -23,12 +23,17 @@ class PreviewCreate {
 
   async start() {
     const files = await BookComponentFile.query()
+      .select(['*'])
       .distinctOn('book_component_files.parent_id')
       .joinEager('file')
       .where({
         bookComponentId: this.bookComponent.id,
       })
-      .orderBy(['parent_id', 'created'], 'desc')
+      .orderBy(
+        ['book_component_files.parent_id', 'book_component_files.created'],
+        'desc',
+      )
+      .debug()
 
     await this.updateStatus(files)
 
@@ -101,7 +106,9 @@ class PreviewCreate {
         ? 'in-review'
         : 'loading-preview'
 
-    const latestVersions = await this.bookComponent.getLatestBookComponentVersion()
+    const allFileVersions = Object.values(
+      await this.bookComponent.getLatestBookComponentVersion(),
+    )
 
     // Update BookComponent
     await BookComponent.query()
@@ -110,15 +117,15 @@ class PreviewCreate {
 
     // Update BookComponent Version
     // Eventually this should be removed
-    await Promise.all(
-      Object.values(latestVersions).map(
-        async lv =>
-          // eslint-disable-next-line no-return-await
-          await BookComponentVersion.query()
-            .patch({ status: 'loading-preview' })
-            .findOne({ id: lv.id }),
-      ),
-    )
+    // eslint-disable-next-line no-plusplus
+    for (let i = 0, len = allFileVersions.length; i < len; i++) {
+      // eslint-disable-next-line no-await-in-loop
+      await BookComponentVersion.query()
+        .patch({ status: 'loading-preview' })
+        .findOne({
+          id: allFileVersions[i].id,
+        })
+    }
 
     // Update Converted File
     const convertedFile = files.find(file => file.category === 'converted')
