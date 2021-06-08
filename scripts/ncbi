@@ -43,10 +43,14 @@ startApp () {
 
 loadJobMessage () {
 <<<<<<< HEAD
+<<<<<<< HEAD
   node ./server/services/kafkaService/messageProducer.js --message 5bb98dd1-eb46-47fb-b349-31f6b1a15627
 =======
   node ./server/services/kafkaService/messageProducer.js --message 020d02d8-7b04-43e6-bcb3-d866f06a340b
 >>>>>>> fix(server): whole book xml
+=======
+  node ./server/services/kafkaService/messageProducer.js --message d5e21268-c2e4-4459-a1a6-951aaf14ac8c 
+>>>>>>> fix(server): add whole book conversion to all status
 }
 
 loadJobString () {

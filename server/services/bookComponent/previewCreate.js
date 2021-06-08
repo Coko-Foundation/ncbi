@@ -29,9 +29,17 @@ class PreviewCreate {
       .where({
         bookComponentId: this.bookComponent.id,
       })
+<<<<<<< HEAD
       .orderByRaw(
         '"book_component_files"."parent_id" , "book_component_files"."created" desc',
       )
+=======
+      .orderBy(
+        ['book_component_files.parent_id', 'book_component_files.created'],
+        'desc',
+      )
+      .debug()
+>>>>>>> fix(server): add whole book conversion to all status
 
     await this.updateStatus(files)
 
