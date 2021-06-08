@@ -36,7 +36,11 @@ class WholeBookXmlPackage extends Package {
   }
 
   buildPackage() {
-    this.data.main_xml = this.files[0].name
+    // this.data.main_xml = this.files[0].name
+
+    this.data.main_xml = this.files.find(
+      f => f.name === '978-3-030-47318-1_Book.xml',
+    ).name
 
     const name = `${this.data.domain}.${this.data[this.id]}.${moment().format(
       'YYYY_MM_DD-hh_mm_ss',
