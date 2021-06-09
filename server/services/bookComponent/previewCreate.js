@@ -22,26 +22,17 @@ class PreviewCreate {
   }
 
   async start() {
-    const files = await BookComponentFile.query()
-      .select(['*'])
-      .distinctOn('book_component_files.parent_id')
-      .joinEager('file')
-      .where({
-        bookComponentId: this.bookComponent.id,
+    const fileVersion = await BookComponentVersion.query()
+      .findOne({
+        bookComponentId: this.bookComponent.bookComponentVersionId,
       })
-<<<<<<< HEAD
-      .orderByRaw(
-        '"book_component_files"."parent_id" , "book_component_files"."created" desc',
-      )
-=======
-      .orderBy(
-        ['book_component_files.parent_id', 'book_component_files.created'],
-        'desc',
-      )
-      .debug()
->>>>>>> fix(server): add whole book conversion to all status
+      .orderByRaw('book_component_version.version_name::int desc')
 
-    await this.updateStatus(files)
+    await this.updateStatus(fileVersion)
+
+    const files = await BookComponentFile.getLatestVersionPerCategory(
+      this.bookComponent.id,
+    )
 
     const convertedXml = files.find(file => file.category === 'converted')
 
@@ -54,6 +45,8 @@ class PreviewCreate {
     const bookMetadata = bookMeta.build()
 
     logger.info(`Create bookMetadata: ${JSON.stringify(bookMetadata)}`)
+
+    logger.kafka(`Build and replace xml file for FileVersion ${fileVersion.id}`)
 
     let convertedSource = convertedXml.file.source
 
@@ -68,12 +61,12 @@ class PreviewCreate {
       .concat([convertedXml])
       .map(({ file }) => ({
         ...file,
-        chapter: this.bookComponent.metadata.book_component_id,
+        chapter: fileVersion.metadata.book_component_id,
         source: file.category === 'converted' ? convertedSource : file.source,
-        versionName: file.versionName,
+        versionName: fileVersion.versionName,
       }))
 
-    logger.kafka(`Sent FileVersion ${this.bookComponent.id} to get the Preview`)
+    logger.kafka(`Sent FileVersion ${fileVersion.id} to get the Preview`)
 
     let iteration = {}
 
@@ -106,36 +99,19 @@ class PreviewCreate {
     }
   }
 
-  async updateStatus(files) {
+  async updateStatus(latestVersion) {
     const status =
       this.bookComponent.status === 'in-review'
         ? 'in-review'
         : 'loading-preview'
 
-    const allFileVersions = Object.values(
-      await this.bookComponent.getLatestBookComponentVersion(),
-    )
-
-    // Update BookComponent
     await BookComponent.query()
       .patch({ status })
       .findOne({ id: this.bookComponent.id })
 
-    // Update BookComponent Version
-    // Eventually this should be removed
     await BookComponentVersion.query()
       .patch({ status: 'loading-preview' })
-      .whereIn(
-        'id',
-        allFileVersions.map(fv => fv.id),
-      )
-
-    await BookComponentFile.query()
-      .patch({ status: 'loading-preview' })
-      .whereIn(
-        'id',
-        files.map(f => f.id),
-      )
+      .findOne({ id: latestVersion.id })
   }
 }
 
