@@ -80,6 +80,7 @@ class BookComponentFile extends BaseModel {
         'files.name',
         'files.category',
         'book_component_files.version_name',
+        'book_component_files.status',
         'book_component_files.id as bcfId',
         'book_component_files.parentId',
       ])

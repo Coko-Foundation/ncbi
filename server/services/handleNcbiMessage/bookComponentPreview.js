@@ -8,6 +8,7 @@ const {
   NcbiNotificationMessage,
   BookComponentVersion,
   BookComponent,
+  BookComponentFile,
   Book,
 } = require('@pubsweet/models')
 
@@ -46,10 +47,8 @@ class BookComponentPreview extends HandleNcbiMessage {
         id: bookComponentId,
       })
 
-      const bookComponentLatestVersion = await BookComponentVersion.query().where(
-        {
-          bookComponentId: bookComponent.bookComponentVersionId,
-        },
+      const allFileVersions = Object.values(
+        await bookComponent.getLatestBookComponentVersion(),
       )
 
       let updatedBookComponent = null
@@ -70,18 +69,34 @@ class BookComponentPreview extends HandleNcbiMessage {
         .findOne({ id: bookComponentId })
         .returning('*')
 
-      await Promise.all(
-        bookComponentLatestVersion.map(async lv => {
-          // eslint-disable-next-line no-param-reassign
-          lv.metadata.url = val.data.url
-          return await BookComponentVersion.query()
-            .patch({
-              status: val.hasErrors() ? 'error' : 'preview',
-              metadata: lv.metadata,
-            })
-            .findOne({ id: lv.id })
-        }),
-      )
+      // eslint-disable-next-line no-plusplus
+      for (let i = 0, len = allFileVersions.length; i < len; i++) {
+        // eslint-disable-next-line no-await-in-loop
+        allFileVersions[i].metadata.url = val.data.url
+
+        await BookComponentVersion.query()
+          .patch({
+            status: val.hasErrors() ? 'error' : 'preview',
+            metadata: allFileVersions[i].metadata,
+          })
+          .findOne({ id: allFileVersions[i].id })
+      }
+
+      // Update ConvertedFile
+      const fileConverted = await BookComponentFile.query()
+        .select(['*'])
+        .distinctOn('parent_id')
+        .findOne({
+          bookComponentId,
+          category: 'converted',
+        })
+        .orderBy(['parent_id', 'created'], 'desc')
+
+      await BookComponentFile.query()
+        .patch({
+          status: val.hasErrors() ? 'error' : 'preview',
+        })
+        .findOne({ id: fileConverted.id })
 
       // Update Book status if necessary
       const book = await Book.query().findOne({ id: bookComponent.bookId })

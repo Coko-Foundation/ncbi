@@ -19,6 +19,7 @@ const bookComponentFile = `
   source
   mimeType
   versionName
+  status
   bcfId
   parentId
   owner {

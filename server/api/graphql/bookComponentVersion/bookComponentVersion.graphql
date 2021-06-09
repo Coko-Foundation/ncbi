@@ -20,6 +20,7 @@ type BookComponentFile {
   updated: DateTime
   name: String!
   source: String
+  status: String
   mimeType: String!
   versionName: String!
   bcfId: ID
