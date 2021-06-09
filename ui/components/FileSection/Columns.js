@@ -69,25 +69,28 @@ export const sourceFile = {
       <>
         <ButtonGroup>
           <StyledLink to={getDownloadLink(rowData.sourceFile?.id, 'source')}>
-            {cellData?.name}
+            {cellData}
           </StyledLink>
         </ButtonGroup>
       </>
     )
   },
-  dataKey: 'sourceFile',
+  dataKey: 'name',
   disableSort: true,
   label: 'Source ',
 }
 
 export const status = {
-  cellRenderer: () => ({ cellData, rowData }) => (
-    <Status
-      //   locked={files[0]?.id !== rowData.id}
-      status={cellData}
-      type="file"
-    />
-  ),
+  cellRenderer: () => ({ cellData, rowData }) => {
+    console.log(cellData)
+    return (
+      <Status
+        //   locked={files[0]?.id !== rowData.id}
+        status={cellData}
+        type="file"
+      />
+    )
+  },
   dataKey: 'status',
   disableSort: true,
   label: 'Status',

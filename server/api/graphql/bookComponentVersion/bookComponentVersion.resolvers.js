@@ -25,7 +25,10 @@ module.exports = {
       )
     },
     async sourceFile(bookComponentVersion, _, ctx) {
-      return bookComponentVersion.files.find(file => file.category === 'source')
+      return {
+        ...bookComponentVersion.files.find(file => file.category === 'source'),
+        status: bookComponentVersion.status,
+      }
     },
   },
   BookComponentFile: {

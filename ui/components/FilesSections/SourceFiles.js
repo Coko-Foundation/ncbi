@@ -35,14 +35,14 @@ const Source = ({
   })
 
   const [displayFiles, setDisplayFiles] = useState({
-    files,
+    files: files.map(f => f.sourceFile),
     more: false,
     uploading: false,
   })
 
   useEffect(() => {
     setDisplayFiles({
-      files,
+      files: files.map(f => f.sourceFile),
       more: displayFiles.more,
       uploading: false,
     })
