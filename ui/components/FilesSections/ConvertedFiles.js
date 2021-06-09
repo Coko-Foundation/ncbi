@@ -45,10 +45,8 @@ const ConvertedFiles = ({
       cellRenderer: () => ({ cellData, rowData }) => {
         return (
           <>
-            <StyledLink
-              to={getDownloadLink(rowData?.sourceFile?.id || '', 'source')}
-            >
-              {cellData?.name}
+            <StyledLink to={getDownloadLink(rowData.id || '', 'converted')}>
+              {cellData}
             </StyledLink>
 
             {rowData.id === files[0].id && (
@@ -82,7 +80,7 @@ const ConvertedFiles = ({
           </>
         )
       },
-      dataKey: 'sourceFile',
+      dataKey: 'name',
       disableSort: true,
       label: 'File name ',
     },
