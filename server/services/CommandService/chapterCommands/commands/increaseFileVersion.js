@@ -7,10 +7,12 @@ const {
 } = require('@pubsweet/models')
 
 class IncreaseFileVersionCommand {
-  constructor({ isWholeBook, ...data }) {
+  constructor({ isWholeBook, latestBookComponentFile, ...data }) {
     this.isWholeBook = isWholeBook
 
     const status = data.status === 'in-review' ? 'in-review' : 'new-upload'
+
+    this.latestBookComponentFile = latestBookComponentFile
 
     this.data = {
       ...data,
@@ -26,7 +28,7 @@ class IncreaseFileVersionCommand {
 
     this.files = data.files || [
       {
-        bookComponentId: null,
+        bookComponentId: this.data.id,
         category: 'source',
         status,
         ownerId: data.ownerId,
@@ -45,23 +47,17 @@ class IncreaseFileVersionCommand {
     const bookComponent = new BookComponent(this.data)
     await bookComponent.save()
 
-    let bookComponentVersions = await BookComponentVersion.query()
-      .where({
-        bookComponentId: this.data.bookComponentVersionId,
-      })
-      .orderBy('created', 'desc')
+    const allFileVersions = Object.values(
+      await bookComponent.getLatestBookComponentVersion(),
+    )
 
-    let bookComponentVersion = null
+    const bookComponentVersion = allFileVersions.find(
+      bc =>
+        (bc.metadata.filename || '').replace(/\.[^/.]+$/, '') ===
+        this.data.metadata.filename.replace(/\.[^/.]+$/, ''),
+    )
 
-    if (this.isWholeBook) {
-      bookComponentVersions = bookComponentVersions.filter(
-        bc =>
-          (bc.metadata.filename || '').replace(/\.[^/.]+$/, '') ===
-          this.data.metadata.filename.replace(/\.[^/.]+$/, ''),
-      )
-    }
-
-    bookComponentVersion = new BookComponentVersion({
+    const newBookComponentVersion = new BookComponentVersion({
       bookComponentId: this.data.bookComponentVersionId,
       ...pick(this.data, [
         'ownerId',
@@ -71,17 +67,16 @@ class IncreaseFileVersionCommand {
         'title',
       ]),
       versionName: (
-        Number.parseInt((bookComponentVersions[0] || {}).versionName || 0, 10) +
-        1
+        Number.parseInt((bookComponentVersion || {}).versionName || 0, 10) + 1
       ).toString(),
       status: 'new-upload',
     })
 
-    await bookComponentVersion.save()
+    await newBookComponentVersion.save()
 
     if (this.files.length > 0) {
       this.files.forEach(async f => {
-        await bookComponentVersion.addFile(f, f.category, 'new-upload')
+        await bookComponent.addFile(f, f.category, 'new-upload')
       })
     }
 

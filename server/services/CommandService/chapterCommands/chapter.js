@@ -1,4 +1,4 @@
-const { Book, BookComponentVersion } = require('@pubsweet/models')
+const { Book, BookComponentFile } = require('@pubsweet/models')
 const BaseCommand = require('../baseCommand')
 
 const {
@@ -41,20 +41,28 @@ class Chapter extends BaseCommand {
     const createdBookComponent = { data: {}, action: '' }
 
     if (bookComponent) {
-      // check for whole book if exists any file
-      let bookComponentVersions = await BookComponentVersion.query().where({
-        bookComponentId: bookComponent.bookComponentVersionId,
-      })
+      const latestBookComponentFile = await BookComponentFile.query()
+        .select(['*'])
+        .distinctOn('book_component_files.parent_id')
+        .joinEager('file')
+        .where({
+          bookComponentId: bookComponent.id,
+          status: 'new-upload',
+        })
+        .andWhere(builder => {
+          builder.where(
+            'name',
+            'like',
+            `${data.filename.replace(/\.[^/.]+$/, '')}%`,
+          )
+        })
+        .orderByRaw(
+          '"book_component_files"."parent_id" , "book_component_files"."created" desc',
+        )
 
-      bookComponentVersions = bookComponentVersions.find(
-        bc =>
-          (bc.metadata.filename || '').replace(/\.[^/.]+$/, '') ===
-            data.filename.replace(/\.[^/.]+$/, '') &&
-          bc.status === 'new-upload',
-      )
-
-      if (bookComponentVersions) {
+      if (latestBookComponentFile.length > 0) {
         const chapter = new Chapter({
+          latestBookComponentFile,
           bookComponent,
           fileId: data.fileId,
           filename: data.filename,
@@ -67,6 +75,7 @@ class Chapter extends BaseCommand {
         createdBookComponent.action = 'overwriteComponent'
       } else {
         const chapter = new Chapter({
+          latestBookComponentFile,
           ...bookComponent,
           ownerId: data.ownerId,
           metadata: {

@@ -303,15 +303,37 @@ const submitBookComponents = async (_, { bookComponents }, context) => {
 
     data.bookComponentId = bcFileMapper[data.files[0].id]
 
-    const { bookComponentVersionId } = await BookComponent.query()
+    await BookComponent.query()
       .patch({ status: 'converting' })
       .findOne({ id: bcFileMapper[data.files[0].id] })
       .returning('*')
 
-    await BookComponentVersion.query().patch({ status: 'converting' }).findOne({
-      bookComponentId: bookComponentVersionId,
-      status: 'new-upload',
-    })
+    // await BookComponentVersion.query().patch({ status: 'converting' }).findOne({
+    //   bookComponentId: bookComponentVersionId,
+    //   status: 'new-upload',
+    // })
+
+    const filesConverted = await BookComponentFile.query()
+      .select(['*'])
+      .distinctOn('book_component_files.parent_id')
+      .joinEager('file')
+      .where({
+        bookComponentId: bcFileMapper[data.files[0].id],
+      })
+      .whereNot({
+        'book_component_files.category': 'converted',
+      })
+      .orderByRaw(
+        '"book_component_files"."parent_id" , "book_component_files"."created" desc',
+      )
+
+    await BookComponentFile.query()
+      .patch({ status: 'converting' })
+      .whereIn(
+        'id',
+        filesConverted.map(f => f.id),
+      )
+      .debug()
 
     msg = await iteration.next()
   }
@@ -625,6 +647,11 @@ module.exports = {
       return await BookComponent.getFiles({})
         .where({ 'book_component_files.category': 'converted' })
         .for(bookComponent.id)
+    },
+    async sourceFiles(bookComponent, _, ctx) {
+      return await BookComponent.getFiles({})
+        .where({ 'book_component_files.category': 'source' })
+        .for(bookComponent)
     },
   },
   Mutation: {

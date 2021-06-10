@@ -29,9 +29,8 @@ class PreviewCreate {
       .where({
         bookComponentId: this.bookComponent.id,
       })
-      .orderBy(
-        ['book_component_files.parent_id', 'book_component_files.created'],
-        'desc',
+      .orderByRaw(
+        '"book_component_files"."parent_id" , "book_component_files"."created" desc',
       )
 
     await this.updateStatus(files)
@@ -123,12 +122,12 @@ class PreviewCreate {
         allFileVersions.map(fv => fv.id),
       )
 
-    // Update Converted File
-    const convertedFile = files.find(file => file.category === 'converted')
-
     await BookComponentFile.query()
       .patch({ status: 'loading-preview' })
-      .findOne({ id: convertedFile.id })
+      .whereIn(
+        'id',
+        files.map(f => f.id),
+      )
   }
 }
 
