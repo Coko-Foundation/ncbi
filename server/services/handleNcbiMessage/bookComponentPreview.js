@@ -83,20 +83,22 @@ class BookComponentPreview extends HandleNcbiMessage {
       }
 
       // Update ConvertedFile
-      const fileConverted = await BookComponentFile.query()
+      const bookComponentFile = await BookComponentFile.query()
         .select(['*'])
         .distinctOn('parent_id')
-        .findOne({
+        .where({
           bookComponentId,
-          category: 'converted',
         })
-        .orderBy(['parent_id', 'created'], 'desc')
+        .orderByRaw('parent_id, created desc')
 
       await BookComponentFile.query()
         .patch({
           status: val.hasErrors() ? 'error' : 'preview',
         })
-        .findOne({ id: fileConverted.id })
+        .whereIn(
+          'id',
+          bookComponentFile.map(bcf => bcf.id),
+        )
 
       // Update Book status if necessary
       const book = await Book.query().findOne({ id: bookComponent.bookId })

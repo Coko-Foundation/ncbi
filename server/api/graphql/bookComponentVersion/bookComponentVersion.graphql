@@ -4,7 +4,7 @@ type BookComponentVersion {
   created: DateTime
   bookComponentId: ID!
   bookId: ID!
-  sourceFile: BookComponentFile
+  sourceFile: [BookComponentFile]
   convertedFile: BookComponentFile
   versionName: String!
   publishedDate: DateTime

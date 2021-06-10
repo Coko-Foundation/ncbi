@@ -160,7 +160,7 @@ class BookComponentVersion extends BaseModel {
       .alias('bookComponentFile')
       .joinEager('file')
       .where({
-        bookComponentVersionId: this.id,
+        versionName: (parseInt(this.versionName, 10) - 1).toString(),
         name: file.name,
         'bookComponentFile.category': category,
       })

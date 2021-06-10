@@ -50,6 +50,7 @@ const Files = ({ values = {}, canUpload }) => {
 
   const {
     fileVersions,
+    sourceFiles,
     convertedFile,
     supplementaryFiles,
     supportFiles,
@@ -208,7 +209,7 @@ const Files = ({ values = {}, canUpload }) => {
                 <SourceConvertedFiles
                   checkboxColumn={checkboxColumn}
                   disableUploadButton={isFileConverting}
-                  files={fileVersions}
+                  files={sourceFiles}
                   hideButtonUpload={canUpload}
                   isUploading={isUploading}
                   reconvertBookComponent={async () =>
@@ -231,7 +232,7 @@ const Files = ({ values = {}, canUpload }) => {
                   <SourceFiles
                     checkboxColumn={checkboxColumn}
                     disableUploadButton={isFileConverting}
-                    files={fileVersions}
+                    files={sourceFiles}
                     hideButtonUpload={canUpload}
                     isUploading={isUploading}
                     refetchQueries={refetchQueriesFileVersion}

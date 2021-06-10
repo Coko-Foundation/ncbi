@@ -701,6 +701,9 @@ const GET_BOOK_COMPONENT = gql`
       pdf {
         ${bookComponentFile}
       }
+      sourceFiles {
+        ${bookComponentFile}
+      }
     }
   }
 `
