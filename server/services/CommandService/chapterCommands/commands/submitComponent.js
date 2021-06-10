@@ -1,4 +1,4 @@
-const { BookComponent, BookComponentVersion } = require('@pubsweet/models')
+const { BookComponent, BookComponentFile } = require('@pubsweet/models')
 
 class SubmitComponent {
   constructor(data) {
@@ -11,15 +11,31 @@ class SubmitComponent {
   }
 
   async run() {
-    const { bookComponentVersionId } = await BookComponent.query()
+    await BookComponent.query()
       .patch({ status: 'converting' })
       .findOne({ id: this.id })
       .returning('*')
 
-    await BookComponentVersion.query().patch({ status: 'converting' }).findOne({
-      bookComponentId: bookComponentVersionId,
-      status: 'new-upload',
-    })
+    const filesConverted = await BookComponentFile.query()
+      .select(['*'])
+      .distinctOn('book_component_files.parent_id')
+      .joinEager('file')
+      .where({
+        bookComponentId: this.id,
+      })
+      .whereNot({
+        'book_component_files.category': 'converted',
+      })
+      .orderByRaw(
+        '"book_component_files"."parent_id" , "book_component_files"."created" desc',
+      )
+
+    await BookComponentFile.query()
+      .patch({ status: 'converting' })
+      .whereIn(
+        'id',
+        filesConverted.map(f => f.id),
+      )
   }
 }
 

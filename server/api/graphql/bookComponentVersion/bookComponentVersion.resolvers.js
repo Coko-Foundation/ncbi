@@ -25,10 +25,13 @@ module.exports = {
       )
     },
     async sourceFile(bookComponentVersion, _, ctx) {
-      return {
-        ...bookComponentVersion.files.find(file => file.category === 'source'),
-        status: bookComponentVersion.status,
-      }
+      const bookComponent = await BookComponent.query().findOne({
+        bookComponentVersionId: bookComponentVersion.bookComponentId,
+      })
+
+      return await BookComponent.getFiles({})
+        .where({ 'book_component_files.category': 'source' })
+        .for(bookComponent)
     },
   },
   BookComponentFile: {

@@ -620,6 +620,11 @@ module.exports = {
         .where({ 'book_component_files.category': 'converted' })
         .for(bookComponent.id)
     },
+    async sourceFiles(bookComponent, _, ctx) {
+      return await BookComponent.getFiles({})
+        .where({ 'book_component_files.category': 'source' })
+        .for(bookComponent)
+    },
   },
   Mutation: {
     addBookComponent,

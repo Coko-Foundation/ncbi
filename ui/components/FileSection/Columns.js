@@ -82,7 +82,6 @@ export const sourceFile = {
 
 export const status = {
   cellRenderer: () => ({ cellData, rowData }) => {
-    console.log(cellData)
     return (
       <Status
         //   locked={files[0]?.id !== rowData.id}
