@@ -22,7 +22,8 @@ import {
   Accordion,
   ButtonGroup,
 } from '../../../components'
-import { canUploadBulk } from '../../../common/userRights'
+// eslint-disable-next-line no-unused-vars
+import { canUploadBulk, canPublish } from '../../../common/userRights'
 import { FilterButton } from '../../Filters'
 import useMenu from '../../../common/useMenu'
 import { ConfirmPublishing, ReadyToPublishModal } from '../BookComponent'
@@ -190,6 +191,14 @@ const BookManagerPage = ({
 
   const { currentUser } = useContext(CurrentUserContext)
   const canUpload = canUploadBulk({ currentUser, organizationid, bookId })
+
+  const canPublishBc = true
+  //  canPublish({
+  //   currentUser,
+  //   organizationid,
+  //   bookId: data?.getBook.id,
+  //   bookComponentId: bookComponent.id,
+  // })
 
   // Data and columns for Ready to publish
   const columns = [
@@ -664,32 +673,36 @@ const BookManagerPage = ({
       <ActionBar
         leftComponent={
           <ButtonGroup>
-            <ConfirmPublishing
-              book={data && data.getBook}
-              bookComponents={selectedRows}
-              data-test-id="update-book-component-status"
-              disabled={!Publish}
-              key="1-update-book-component-status"
-            />
+            {canPublishBc && (
+              <ConfirmPublishing
+                book={data?.getBook}
+                bookComponents={selectedRows}
+                data-test-id="update-book-component-status"
+                disabled={!Publish}
+                key="1-update-book-component-status"
+              />
+            )}
 
-            <Button
-              background={th('colorPrimary')}
-              data-test-id="update-book-component-status"
-              disabled={!readyToPublish}
-              icon="check"
-              key="2-update-book-component-status"
-              onClick={() => {
-                if (showReadyToPublishModal) {
-                  setIsOpen(true)
-                } else {
-                  setReadyToPublish()
-                }
-              }}
-              primary
-              size="small"
-            >
-              Ready to publish
-            </Button>
+            {data?.getBook.settings.requireApprovalPreview && (
+              <Button
+                background={th('colorPrimary')}
+                data-test-id="update-book-component-status"
+                disabled={!readyToPublish}
+                icon="check"
+                key="2-update-book-component-status"
+                onClick={() => {
+                  if (showReadyToPublishModal) {
+                    setIsOpen(true)
+                  } else {
+                    setReadyToPublish()
+                  }
+                }}
+                primary
+                size="small"
+              >
+                Ready to publish
+              </Button>
+            )}
 
             <Button
               data-test-id="submit-book-component"

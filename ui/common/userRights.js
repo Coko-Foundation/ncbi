@@ -15,7 +15,6 @@ export const hasOneModifierRole = ({
   const {
     isSysAdmin,
     orgAdminForOrganisation,
-
     editorForBook,
     authorForBook,
     editorForBookComponent,
@@ -41,6 +40,34 @@ export const hasOneModifierRole = ({
     isAuthorForBook,
     isEditorForBookComponent,
     isAuthorForBookComponent,
+  )
+}
+
+export const canPublish = ({
+  currentUser,
+  organizationid,
+  bookId,
+  bookComponentId,
+}) => {
+  const {
+    isSysAdmin,
+    orgAdminForOrganisation,
+    editorForBook,
+    editorForBookComponent,
+  } = currentUser.auth
+
+  const isOrgAdmin = orgAdminForOrganisation.includes(organizationid)
+  const isEditorForBook = editorForBook.includes(bookId)
+
+  const isEditorForBookComponent = editorForBookComponent.includes(
+    bookComponentId,
+  )
+
+  return oneOf(
+    isSysAdmin,
+    isOrgAdmin,
+    isEditorForBook,
+    isEditorForBookComponent,
   )
 }
 

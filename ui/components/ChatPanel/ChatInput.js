@@ -91,7 +91,11 @@ export default ({
   const [emptyComment, setEmptyComment] = React.useState()
 
   const sendMessage = () => {
-    if (checkedOption !== Approve && commentInput === '' && !fileVersion) {
+    if (
+      (checkedOption === RequestChanges || checkedOption === Comment) &&
+      commentInput === '' &&
+      !fileVersion
+    ) {
       setEmptyComment('Please write a comment')
       return
     }
@@ -199,8 +203,11 @@ export default ({
   return (
     <>
       {loading ? <Spinner size="small" /> : ''}
+
       {error ? 'An error happended during sending your message' : ''}
+
       {emptyComment ? <ErrorText>{emptyComment}</ErrorText> : ''}
+
       <ChatContainer>
         {showChatOptions ? (
           <FeedBackOptions>
@@ -215,6 +222,7 @@ export default ({
                 <ReviewIcon /> Request Review
               </Label>
             )}
+
             {showRevise && (
               <Label disabled={disableOptions}>
                 <Radio
@@ -240,6 +248,7 @@ export default ({
                 Approve
               </Label>
             )}
+
             <Label>
               <Radio
                 checked={checkedOption === Comment}
@@ -250,8 +259,10 @@ export default ({
             </Label>
           </FeedBackOptions>
         ) : null}
+
         <VerticalContainer fullWidth={!showChatOptions}>
           <span />
+
           <MentionsInput
             className="mentions"
             inputRef={node => {
@@ -274,6 +285,7 @@ export default ({
               }}
               trigger="@"
             />
+
             {/* <Mention
             allowSuggestionsAboveCursor
             appendSpaceOnAdd
@@ -287,6 +299,7 @@ export default ({
             trigger="#"
           /> */}
           </MentionsInput>
+
           <ButtonsContainer hideFiles={hideFiles}>
             <span
               disabled={!!fileVersion}
@@ -318,6 +331,7 @@ export default ({
               {fileVersion?.name && (
                 <div>
                   {fileVersion.name}
+
                   <Icon
                     color="red"
                     onClick={() => {
@@ -334,6 +348,7 @@ export default ({
                 </div>
               )}
             </File>
+
             <SendButton
               dataTestId="send-feedback"
               onClick={() => sendMessage()}
