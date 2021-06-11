@@ -23,9 +23,7 @@ import {
 import {
   DeleteBulk,
   ArchiveBulk,
-  ApproveBulk,
   DownloadBulk,
-  ReadyPublishBulk,
   PublishBulk,
 } from '../BulkActions'
 import CreateBook from '../Modals/CreateBook'
@@ -193,7 +191,7 @@ const BooksCollectionsPage = ({
   ]
 
   const tools = {
-    left: [PublishBulk, ReadyPublishBulk, ApproveBulk],
+    left: [PublishBulk],
     right: [DownloadBulk, ArchiveBulk, DeleteBulk],
   }
 

@@ -53,7 +53,7 @@ const disableReadyToPublish = bc => {
   return isDisable
 }
 
-const Preview = ({ book, values }) => {
+const Preview = ({ book, values, canPublish }) => {
   location.hash = 'preview'
 
   const [readyToPublishComponents, { error }] = useMutation(
@@ -213,40 +213,44 @@ const Preview = ({ book, values }) => {
       <ActionBar
         leftComponent={
           <ButtonGroup>
-            <ConfirmPublishing
-              book={book}
-              bookComponents={values ? [values] : []}
-              data-test-id="save-book-component-metadata"
-              disabled={
-                notValidToPrePublish || !(values?.status === 'pre-published')
-              }
-              key="1"
-              status="primary"
-            />
+            {canPublish && (
+              <ConfirmPublishing
+                book={book}
+                bookComponents={values ? [values] : []}
+                data-test-id="publishin-bc"
+                disabled={
+                  notValidToPrePublish || !(values?.status === 'pre-published')
+                }
+                key="1"
+                status="primary"
+              />
+            )}
 
-            <Button
-              data-test-id="save-book-component-metadata"
-              disabled={disableReadyToPublish(values)}
-              key="2"
-              onClick={() => {
-                if (values?.status === 'in-review') {
-                  if (blockingLength > 0) {
-                    setIsOpen(true)
-                  } else {
+            {book?.settings?.requireApprovalPreview && (
+              <Button
+                data-test-id="ready-to-publishin-bc"
+                disabled={disableReadyToPublish(values)}
+                key="2"
+                onClick={() => {
+                  if (values?.status === 'in-review') {
+                    if (blockingLength > 0) {
+                      setIsOpen(true)
+                    } else {
+                      setReadyToPublish()
+                    }
+                  } else if (
+                    values?.status !== 'published' ||
+                    values?.status !== 'converting' ||
+                    values?.status !== 'errors' ||
+                    values?.status !== 'newVersion'
+                  ) {
                     setReadyToPublish()
                   }
-                } else if (
-                  values?.status !== 'published' ||
-                  values?.status !== 'converting' ||
-                  values?.status !== 'errors' ||
-                  values?.status !== 'newVersion'
-                ) {
-                  setReadyToPublish()
-                }
-              }}
-            >
-              Ready to publish
-            </Button>
+                }}
+              >
+                Ready to publish
+              </Button>
+            )}
           </ButtonGroup>
         }
         rightComponent={

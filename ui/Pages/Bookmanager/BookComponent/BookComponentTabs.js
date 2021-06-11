@@ -9,7 +9,11 @@ import { Tabs } from '../../../components'
 import { Files, Preview, ManageTeams, Errors, BookComponentMetadata } from '.'
 import IssuesTracker from './IssueTracker/IssueTracker'
 import CurrentUserContext from '../../../../app/userContext'
-import { isOnlyPreviewer, hasOneModifierRole } from '../../../common/userRights'
+import {
+  isOnlyPreviewer,
+  canPublish,
+  hasOneModifierRole,
+} from '../../../common/userRights'
 
 const Wrapper = styled.div`
   display: flex;
@@ -54,12 +58,19 @@ const BookComponentTabs = ({
     bookComponentId: bookComponent.id,
   })
 
+  const canPublishBc = canPublish({
+    currentUser,
+    organizationid,
+    bookId: book.id,
+    bookComponentId: bookComponent.id,
+  })
+
   const previewTab = {
     label: 'Preview',
     key: '#preview',
     content: (
       <TabContainer>
-        <Preview book={book} values={bookComponent} />
+        <Preview book={book} canPublish={canPublishBc} values={bookComponent} />
       </TabContainer>
     ),
   }
