@@ -147,6 +147,7 @@ class FtpSubmitPackage extends HandleNcbiMessage {
         filename: source.name,
         fileId: source.id,
         ownerId: null,
+        status: 'converting',
         files,
         isWholeBook: submitMeta.submissionType === 'book',
       })
