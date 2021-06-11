@@ -53,10 +53,12 @@ export default ({ book }) => {
       >
         Metadata
       </ActionButton>
+
       <Modal fullSize isOpen={modalIsOpen}>
         <ModalHeader hideModal={() => setIsOpen(false)}>
           Metadata: <BookTitle>{book.title}</BookTitle>
         </ModalHeader>
+
         <ModalBody noPadding>
           <DragAndDrop>
             <BookMetadataTabs
@@ -66,13 +68,13 @@ export default ({ book }) => {
             />
           </DragAndDrop>
         </ModalBody>
+
         <ModalFooter>
           <Button
             data-test-id="save-book-metadata"
             onClick={async () => {
               const formdt = await modalRef.current.triggerSave()
               if (!formdt) return
-              console.log(bookData)
 
               const submitData = omit(bookData, [
                 'id',
@@ -85,6 +87,8 @@ export default ({ book }) => {
                 'workflow',
                 'fileIdCover',
                 'fileIdAbstract',
+                'alias',
+                'bookSubmitId',
               ])
 
               submitData.metadata.editor = bookData.metadata.editor.map(item =>
