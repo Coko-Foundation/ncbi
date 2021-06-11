@@ -185,7 +185,7 @@ const BookManagerPage = ({
 
   const showReadyToPublishModal =
     selectedRows?.length > 0
-      ? selectedRows.find(x => x.status === 'in-review')?.length > 0
+      ? selectedRows.filter(x => x.status === 'in-review')?.length > 0
       : false
 
   const { currentUser } = useContext(CurrentUserContext)
