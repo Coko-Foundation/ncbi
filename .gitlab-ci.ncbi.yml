@@ -1,9 +1,11 @@
+# Syntax below is invalid: script: or trigger: is required.
 secret_detection:
   variables:
     GIT_DEPTH: 200
+  script:
+    - echo "Do whatever you want here"
 
 include:
-  - project: 'prd/do/v2/prototype/cd_lib'
-    ref: master
-    file: 'Simple.gitlab-ci.yml'
-
+  - project: 'prd/do/v2/ci/multidocker'
+    ref: develop
+    file: 'CI.gitlab-ci.yml'

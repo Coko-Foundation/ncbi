@@ -76,10 +76,14 @@ class CreateCommand {
     }
 
     if (status === 400 || status === 404) {
+      // eslint-disable-next-line no-console
+      console.log(JSON.stringify(data.body))
       throw new UserInputError('Book invalid User Input', data.body)
     }
 
     if (status === 500) {
+      // eslint-disable-next-line no-console
+      console.log(JSON.stringify(data.body))
       throw new Error('Creating ncbi Book Request failed ', data.body)
     }
 
@@ -90,7 +94,9 @@ class CreateCommand {
   async createDomain(organisation) {
     const abrv = organisation.abbreviation.substring(0, 5)
 
-    const uniqueDomain = `${abrv} ${parseInt(organisation.bookCount, 10) + 1}`
+    const uniqueDomain = `${abrv.toLowerCase()} ${
+      parseInt(organisation.bookCount, 10) + 1
+    }`
       .replace(/ /g, '_')
       .replace(/\W/, '')
       .replace(/[&/\\#,+()$~%.'":*?<>{}]/g, '')

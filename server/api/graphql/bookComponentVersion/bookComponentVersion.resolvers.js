@@ -4,7 +4,7 @@
 /* eslint-disable no-param-reassign */
 // const pubsweetServer = require('pubsweet-server')
 
-const { BookComponent, User } = require('@pubsweet/models')
+const { BookComponent, User, BookComponentFile } = require('@pubsweet/models')
 
 const PreviewCreate = require('../../../services/bookComponent/previewCreate')
 
@@ -15,6 +15,10 @@ const reconvertBookComponent = async (_, { id }, ctx) => {
   await previewCreate.start()
 
   return bookComponent
+}
+
+const updateTagFile = async (_, { id, tag }, ctx) => {
+  return BookComponentFile.query().patch({ tag }).findOne({ id })
 }
 
 module.exports = {
@@ -42,6 +46,7 @@ module.exports = {
     },
   },
   Mutation: {
+    updateTagFile,
     reconvertBookComponent,
   },
 }

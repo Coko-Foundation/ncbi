@@ -54,11 +54,14 @@ class FtpSubmitPackage extends HandleNcbiMessage {
         )
       }
 
-      let book = await Book.query()
+      let [book] = await Book.query()
         .where(builder => {
           builder
-            .where('alias', submitMeta.bookSubmitId)
-            .orWhere('bookSubmitId', submitMeta.bookSubmitId)
+            .where('alias', submitMeta.bookSubmitId.replace('BCMS', ''))
+            .orWhere(
+              'bookSubmitId',
+              submitMeta.bookSubmitId.replace('BCMS', ''),
+            )
         })
         .andWhere({ organisationId: organization.id })
 
@@ -142,6 +145,7 @@ class FtpSubmitPackage extends HandleNcbiMessage {
         filename: source.name,
         fileId: source.id,
         ownerId: null,
+        status: 'converting',
         files,
         isWholeBook: submitMeta.submissionType === 'book',
       })
