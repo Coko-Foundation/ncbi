@@ -35,9 +35,6 @@ class Errors extends BaseModel {
         jobId: {
           type: ['string', 'null'],
         },
-        versionName: {
-          type: ['string', 'null'],
-        },
       },
       type: 'object',
     }

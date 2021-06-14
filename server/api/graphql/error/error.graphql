@@ -10,6 +10,16 @@ type Error {
   jobId: String
 }
 
+type JobReportError {
+  id: String!
+  status: String!
+  sessionId: Srting
+  jobType: String
+  jobId: String!
+  url: String
+  errors: [Error]
+}
+
 extend type Query {
-  getErrors(bookComponentId: ID, showHistory: Boolean): [Error]
+  getErrors(bookComponentId: ID, showHistory: Boolean): [JobReportError]
 }

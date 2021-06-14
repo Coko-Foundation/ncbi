@@ -11,7 +11,6 @@ create table errors (
   assignee text,
   error_type text,
   message text,
-  versionName text,
   book_component_id uuid REFERENCES book_component(id) INITIALLY DEFERRED, 
   job_id text
 );
