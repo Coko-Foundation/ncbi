@@ -74,6 +74,23 @@ const Files = ({ values = {}, canUpload }) => {
     { loading: isUploading, error: uploadError },
   ] = useMutation(query.UPLOAD_CONVERT_FILE)
 
+  const [updateTagFile, { error: updateTagError }] = useMutation(
+    query.UPDATETAGFILE,
+  )
+
+  const saveTagFile = ({ tag, fileId }) => {
+    updateTagFile({ variables: { id: fileId, tag } })
+
+    // eslint-disable-next-line no-unused-expressions
+    updateTagError
+      ? Notification({
+          message: 'Could not update tag   ',
+          type: 'danger',
+          title: 'Error',
+        })
+      : null
+  }
+
   const [reconvertBookComponent] = useMutation(query.RECONVERT_FILE)
 
   const refetchQueriesFileVersion = [
@@ -240,6 +257,7 @@ const Files = ({ values = {}, canUpload }) => {
                     sectionProps={sectionProps}
                     selectedRows={selectedRows}
                     setSelectedRows={setSelectedRows}
+                    updateTagFile={saveTagFile}
                     versionName={versionName}
                   />
 

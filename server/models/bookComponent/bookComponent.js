@@ -272,6 +272,7 @@ class BookComponent extends BaseModel {
       'files.mimeType',
       'files.name',
       'files.category',
+      'book_component_files.tag',
       'book_component_files.version_name',
       'book_component_files.id as bcfId',
       'book_component_files.parentId',
