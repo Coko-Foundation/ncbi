@@ -114,7 +114,7 @@ const Tags = ({
                   setSelectedOpt([...selectedOpt])
                 }
 
-                onChange && onChange(selected)
+                onChange && onChange(null)
               }}
               size={2}
             >
@@ -139,7 +139,9 @@ const Tags = ({
 
           onChange && onChange(selectedOpt)
         }}
-        options={options}
+        options={options.filter(
+          x => selectedOpt.findIndex(y => y.value === x.value) === -1,
+        )}
         placeholder={tagTitle}
         styles={customStyles}
         value={[]}

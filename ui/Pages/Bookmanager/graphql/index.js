@@ -22,6 +22,7 @@ const bookComponentFile = `
   status
   bcfId
   parentId
+  tag
   owner {
     id
     username
@@ -1192,6 +1193,14 @@ const UPDATE_ISSUE = gql`
   }
 `
 
+const UPDATETAGFILE = gql`
+  mutation updateTagFile($id: ID!, $tag: String!) {
+    updateTagFile(id: $id, tag: $tag) {
+      id
+    }
+  }
+`
+
 const COMMENTS_SUBSCRIPTION = gql`
   subscription commentCreated($issueId: ID) {
     commentCreated(issueId: $issueId) {
@@ -1220,6 +1229,7 @@ export default {
   UPDATE_BOOK_COMPONENT,
   UPDATE_BOOK_COMPONENTS,
   UPDATE_BOOK_COMPONENT_ORDER,
+  UPDATETAGFILE,
   GET_BOOK_COMPONENT_ERRORS,
   GET_BOOK_USERS,
   GET_BOOK_DIVISIONS,

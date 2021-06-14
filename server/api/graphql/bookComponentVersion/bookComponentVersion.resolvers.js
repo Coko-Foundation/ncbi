@@ -18,7 +18,7 @@ const reconvertBookComponent = async (_, { id }, ctx) => {
 }
 
 const updateTagFile = async (_, { id, tag }, ctx) => {
-  return BookComponentFile.query().patch({ tag }).findOne({ id })
+  return BookComponentFile.query().patch({ tag }).findOne({ id }).returning('*')
 }
 
 module.exports = {

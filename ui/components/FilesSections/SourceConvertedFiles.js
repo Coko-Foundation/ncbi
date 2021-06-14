@@ -5,7 +5,7 @@ import styled from 'styled-components'
 import { Link } from '@pubsweet/ui'
 
 import useUploadFile from '../../common/useUploadFile'
-import { Button, ButtonGroup, FileSection, Tags } from '..'
+import { Button, ButtonGroup, FileSection } from '..'
 import { validateFileName, getDownloadLink } from '../../common/utils'
 
 import {
@@ -63,16 +63,6 @@ const SourceConvertedFiles = ({
                 {cellData}
               </Link>
             </ButtonGroup>
-
-            <Tags
-              onChange={selected => {
-                // eslint-disable-next-line no-console
-                console.log(selected)
-              }}
-              options={[
-                { label: 'main_xml', value: 'main_xml', color: 'green' },
-              ]}
-            />
           </>
         )
       },

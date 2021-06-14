@@ -14,6 +14,7 @@ create table book_component_files (
 
   -- own
   category text,
+  tag text,
   version_name text,
   status text,
 
