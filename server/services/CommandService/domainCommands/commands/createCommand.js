@@ -77,7 +77,7 @@ class CreateCommand {
 
     if (status === 400 || status === 404) {
       // eslint-disable-next-line no-console
-      console.log(JSON.strinfigy(data.body))
+      console.log(JSON.stringify(data.body))
       throw new UserInputError('Book invalid User Input', data.body)
     }
 
