@@ -18,7 +18,7 @@ class CreateCommand {
       ...pick(data, ['bookId', 'ownerId', 'componentType']),
       metadata: { ...pick(data, ['fileId', 'filename']) },
       versionName: data.versionName || '1',
-      status: data.status || 'new-upload',
+      status: 'new-upload',
       title: 'Untitled',
     }
 

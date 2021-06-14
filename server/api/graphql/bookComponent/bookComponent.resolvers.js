@@ -298,15 +298,9 @@ const submitBookComponents = async (_, { bookComponents }, context) => {
 
     data.bookComponentId = bcFileMapper[data.files[0].id]
 
-    const { bookComponentVersionId } = await BookComponent.query()
-      .patch({ status: 'converting' })
-      .findOne({ id: bcFileMapper[data.files[0].id] })
-      .returning('*')
+    const chapter = new Chapter({ id: bcFileMapper[data.files[0].id] })
 
-    await BookComponentVersion.query().patch({ status: 'converting' }).findOne({
-      bookComponentId: bookComponentVersionId,
-      status: 'new-upload',
-    })
+    await chapter.executeCommand('submitComponent')
 
     msg = await iteration.next()
   }

@@ -147,10 +147,13 @@ class FtpSubmitPackage extends HandleNcbiMessage {
         filename: source.name,
         fileId: source.id,
         ownerId: null,
-        status: 'converting',
         files,
         isWholeBook: submitMeta.submissionType === 'book',
       })
+
+      const chapter = new Chapter({ id: createdBookComponent.id })
+
+      await chapter.executeCommand('submitComponent')
 
       data.bookComponentId = createdBookComponent.id
       msg = await iteration.next()
