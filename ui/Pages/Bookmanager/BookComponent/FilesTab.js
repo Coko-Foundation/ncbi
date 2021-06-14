@@ -79,7 +79,10 @@ const Files = ({ values = {}, canUpload }) => {
   )
 
   const saveTagFile = ({ tag, fileId }) => {
-    updateTagFile({ variables: { id: fileId, tag } })
+    updateTagFile({
+      refetchQueries: [getOperationName(query.GET_BOOK_COMPONENT)],
+      variables: { id: fileId, tag },
+    })
 
     // eslint-disable-next-line no-unused-expressions
     updateTagError
@@ -257,6 +260,7 @@ const Files = ({ values = {}, canUpload }) => {
                     sectionProps={sectionProps}
                     selectedRows={selectedRows}
                     setSelectedRows={setSelectedRows}
+                    showTags={workflow === 'xml' && !chapterIndependently}
                     updateTagFile={saveTagFile}
                     versionName={versionName}
                   />
@@ -302,7 +306,9 @@ const Files = ({ values = {}, canUpload }) => {
                   sectionProps={sectionProps}
                   selectedRows={selectedRows}
                   setSelectedRows={setSelectedRows}
+                  showTags={workflow === 'xml' && !chapterIndependently}
                   title="Bookshelf Display PDFs"
+                  updateTagFile={saveTagFile}
                   versionName={versionName}
                 />
               )}

@@ -25,6 +25,7 @@ const Source = ({
   hideButtonUpload,
   versionName: bcVersion,
   updateTagFile,
+  showTags = false,
 }) => {
   const {
     dispatch,
@@ -65,23 +66,25 @@ const Source = ({
               </Link>
             </ButtonGroup>
 
-            <Tags
-              defaultSelection={sourceTagsOptions.filter(
-                x => x.value === rowData.tag,
-              )}
-              onChange={selected => {
-                selected
-                  ? updateTagFile({
-                      fileId: rowData.bcfId,
-                      tag: selected[0]?.value,
-                    })
-                  : updateTagFile({
-                      fileId: rowData.bcfId,
-                      tag: '',
-                    })
-              }}
-              options={sourceTagsOptions}
-            />
+            {showTags && (
+              <Tags
+                defaultSelection={sourceTagsOptions.filter(
+                  x => x.value === rowData.tag,
+                )}
+                onChange={selected => {
+                  selected
+                    ? updateTagFile({
+                        fileId: rowData.bcfId,
+                        tag: selected[0]?.value,
+                      })
+                    : updateTagFile({
+                        fileId: rowData.bcfId,
+                        tag: '',
+                      })
+                }}
+                options={sourceTagsOptions}
+              />
+            )}
           </>
         )
       },
