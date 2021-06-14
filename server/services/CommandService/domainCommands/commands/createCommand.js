@@ -94,7 +94,9 @@ class CreateCommand {
   async createDomain(organisation) {
     const abrv = organisation.abbreviation.substring(0, 5)
 
-    const uniqueDomain = `${abrv} ${parseInt(organisation.bookCount, 10) + 1}`
+    const uniqueDomain = `${abrv.toLowerCase()} ${
+      parseInt(organisation.bookCount, 10) + 1
+    }`
       .replace(/ /g, '_')
       .replace(/\W/, '')
       .replace(/[&/\\#,+()$~%.'":*?<>{}]/g, '')
