@@ -3,14 +3,15 @@ import React, { useState } from 'react'
 import config from 'config'
 import styled from 'styled-components'
 import { Link } from '@pubsweet/ui'
+
 import useUploadFile from '../../common/useUploadFile'
-import { Button, FileSection } from '..'
-import { validateFileName } from '../../common/utils'
+import { Button, ButtonGroup, FileSection, Tags } from '..'
+import { validateFileName, getDownloadLink } from '../../common/utils'
 
 import {
   versionName as versionNameCol,
   created as createdCol,
-  sourceFile,
+  // sourceFile,
   status as statusCol,
 } from '../FileSection/Columns'
 
@@ -53,7 +54,32 @@ const SourceConvertedFiles = ({
   const [blockLoadPrev, setblockLoadPrev] = useState(false)
 
   const columns = [
-    sourceFile,
+    {
+      cellRenderer: () => ({ cellData, rowData }) => {
+        return (
+          <>
+            <ButtonGroup>
+              <Link to={getDownloadLink(rowData.sourceFile?.id, 'source')}>
+                {cellData}
+              </Link>
+            </ButtonGroup>
+
+            <Tags
+              onChange={selected => {
+                // eslint-disable-next-line no-console
+                console.log(selected)
+              }}
+              options={[
+                { label: 'main_xml', value: 'main_xml', color: 'green' },
+              ]}
+            />
+          </>
+        )
+      },
+      dataKey: 'name',
+      disableSort: true,
+      label: 'Source ',
+    },
 
     versionNameCol(versionNameBC),
     statusCol,
