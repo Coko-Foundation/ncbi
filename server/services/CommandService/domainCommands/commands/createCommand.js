@@ -76,10 +76,14 @@ class CreateCommand {
     }
 
     if (status === 400 || status === 404) {
+      // eslint-disable-next-line no-console
+      console.log(JSON.strinfigy(data.body))
       throw new UserInputError('Book invalid User Input', data.body)
     }
 
     if (status === 500) {
+      // eslint-disable-next-line no-console
+      console.log(JSON.strinfigy(data.body))
       throw new Error('Creating ncbi Book Request failed ', data.body)
     }
 
