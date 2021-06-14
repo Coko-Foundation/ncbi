@@ -13,7 +13,7 @@ type Error {
 type JobReportError {
   id: String!
   status: String!
-  sessionId: Srting
+  sessionId: String
   jobType: String
   jobId: String!
   url: String
