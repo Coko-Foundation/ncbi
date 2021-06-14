@@ -968,11 +968,18 @@ const GET_BOOK_COMPONENT_ERRORS = gql`
   query getErrors($bookComponentId: ID, $showHistory: Boolean) {
     getErrors(bookComponentId: $bookComponentId, showHistory: $showHistory) {
       id
-      noticeTypeName
-      severity
-      assignee
-      message
-      bookComponentId
+      jobId
+      sessionId
+      url
+      status
+      errors {
+        id
+        noticeTypeName
+        severity
+        assignee
+        message
+        bookComponentId
+      }
     }
   }
 `
