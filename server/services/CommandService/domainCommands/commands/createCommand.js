@@ -83,7 +83,7 @@ class CreateCommand {
 
     if (status === 500) {
       // eslint-disable-next-line no-console
-      console.log(JSON.strinfigy(data.body))
+      console.log(JSON.stringify(data.body))
       throw new Error('Creating ncbi Book Request failed ', data.body)
     }
 
