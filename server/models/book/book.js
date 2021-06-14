@@ -322,6 +322,7 @@ class Book extends BaseModel {
         status: {
           enum: [
             'new-book',
+            'new-upload',
             'converting',
             'in-production',
             'error',
