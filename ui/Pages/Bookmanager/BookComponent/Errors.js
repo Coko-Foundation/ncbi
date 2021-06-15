@@ -102,7 +102,7 @@ const Errors = ({ book, values }) => {
     const tables = []
 
     data?.getErrors.forEach(errorGroup => {
-      const { jobId, sessionId, status, url, errors } = errorGroup
+      const { jobId, sessionId, status, url, updated, errors } = errorGroup
 
       const noDataMessage =
         status === 3
@@ -116,7 +116,7 @@ const Errors = ({ book, values }) => {
             <a href={url} rel="noreferrer" target="_blank">
               {sessionId}
             </a>
-            ){`  ${moment(errors[0].updated).format('YYYY-MM-DD hh:mm:ss')}`}
+            ){`  ${moment(updated).format('YYYY-MM-DD hh:mm:ss')}`}
           </strong>
 
           <TableLocalData

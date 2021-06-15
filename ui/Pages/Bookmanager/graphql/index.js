@@ -973,6 +973,7 @@ const GET_BOOK_COMPONENT_ERRORS = gql`
       sessionId
       url
       status
+      updated
       errors {
         id
         noticeTypeName
