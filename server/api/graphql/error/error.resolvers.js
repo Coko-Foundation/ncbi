@@ -22,7 +22,10 @@ const getErrors = async (_, { bookComponentId, showHistory }, ctx) => {
 
   const groupedErrors = jobs.map(job => {
     // eslint-disable-next-line no-param-reassign
-    job.errors = errors.filter(err => err.jobId === job.jobId)
+    job.errors = errors.every(err => err.severity === null)
+      ? []
+      : errors.filter(err => err.jobId === job.jobId)
+
     return job
   })
 
