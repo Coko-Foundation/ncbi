@@ -41,6 +41,9 @@ module.exports = {
     async url(job) {
       return job.data.url
     },
+    async updated(job) {
+      return job.data.updated
+    },
     async status(job) {
       return job.data.status
     },
