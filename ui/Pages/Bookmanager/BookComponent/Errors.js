@@ -98,12 +98,7 @@ const Errors = ({ book, values }) => {
     },
   })
 
-  // console.log(data)
-
   const getTablesWithErrors = () => {
-    // const fileVersions = values?.fileVersions
-    // const groupedErrors = _.groupBy(data?.getErrors, item => item.versionName)
-
     const tables = []
 
     data?.getErrors.forEach(errorGroup => {
@@ -117,13 +112,11 @@ const Errors = ({ book, values }) => {
       tables.push(
         <>
           <strong>
-            {`Job ID: ${jobId}`}
-            ([{sessionId}](
+            {`Errors reported for Job ID: ${jobId}`}(
             <a href={url} rel="noreferrer" target="_blank">
-              link
+              {sessionId}
             </a>
-            ))
-            {`  ${moment(errors[0].updated).format('YYYY-MM-DD hh:mm:ss')}`}
+            ){`  ${moment(errors[0].updated).format('YYYY-MM-DD hh:mm:ss')}`}
           </strong>
 
           <TableLocalData
