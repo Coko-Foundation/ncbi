@@ -204,7 +204,7 @@ const Files = ({ values = {}, canUpload }) => {
           .length > 0
 
       const tagedPdf =
-        getLatestVersionFiles(pdf).filter(fl => fl.tag === 'main_xml').length >
+        getLatestVersionFiles(pdf).filter(fl => fl.tag === 'book_pdf').length >
         0
 
       return tagedSource && tagedPdf
