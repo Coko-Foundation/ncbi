@@ -22,7 +22,7 @@ const updateTagFile = async (_, { id, tag }, ctx) => {
 
   await BookComponentFile.query()
     .patch({ tag: null })
-    .where({ bookComponentId })
+    .where({ bookComponentId, tag })
 
   return BookComponentFile.query().patch({ tag }).findOne({ id }).returning('*')
 }
