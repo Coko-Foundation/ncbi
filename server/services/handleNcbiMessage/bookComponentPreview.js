@@ -135,16 +135,23 @@ class BookComponentPreview extends HandleNcbiMessage {
   // eslint-disable-next-line class-methods-use-this
   async logErrors(data = [], bookComponent) {
     if (bookComponent) {
-      await Errors.query().insert(
-        data.notices.map(notice =>
-          Object.assign(pick(notice, ['assignee', 'severity', 'message']), {
-            noticeTypeName: notice.notice_type_name,
-            errorType: notice.error_type,
-            bookComponentId: bookComponent.id,
-            jobId: data.id,
-          }),
-        ),
-      )
+      if (data.status === 3) {
+        await Errors.query().insert({
+          bookComponentId: bookComponent.id,
+          jobId: data.id,
+        })
+      } else {
+        await Errors.query().insert(
+          data.notices.map(notice =>
+            Object.assign(pick(notice, ['assignee', 'severity', 'message']), {
+              noticeTypeName: notice.notice_type_name,
+              errorType: notice.error_type,
+              bookComponentId: bookComponent.id,
+              jobId: data.id,
+            }),
+          ),
+        )
+      }
     }
   }
 }
