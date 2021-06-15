@@ -1,3 +1,5 @@
+/* eslint-disable no-unused-expressions */
+/* eslint-disable react/jsx-newline */
 /* eslint-disable jsx-a11y/no-static-element-interactions */
 /* eslint-disable jsx-a11y/click-events-have-key-events */
 /* eslint-disable no-restricted-globals */
@@ -5,7 +7,6 @@
 /* eslint-disable react/prop-types */
 import React, { useState } from 'react'
 import { useQuery } from '@apollo/client'
-import _ from 'lodash'
 import 'react-datepicker/dist/react-datepicker.css'
 import { th } from '@pubsweet/ui-toolkit'
 import moment from 'moment'
@@ -97,38 +98,44 @@ const Errors = ({ book, values }) => {
     },
   })
 
-  const getTablesWithErrors = () => {
-    const fileVersions = values?.fileVersions
+  // console.log(data)
 
-    const groupedErrors = _.groupBy(data?.getErrors, item => item.versionName)
+  const getTablesWithErrors = () => {
+    // const fileVersions = values?.fileVersions
+    // const groupedErrors = _.groupBy(data?.getErrors, item => item.versionName)
 
     const tables = []
 
-    Object.entries(groupedErrors)
-      .reverse()
-      .forEach(version => {
-        const [versionName, errors] = version
+    data?.getErrors.forEach(errorGroup => {
+      const { jobId, sessionId, status, url, errors } = errorGroup
 
-        tables.push(
-          <>
-            <strong>
-              {`Errors in  ${
-                fileVersions[0]?.sourceFile.name
-              }(V${versionName}) on ${moment(errors[0].updated).format(
-                'YYYY-MM-DD hh:mm:ss',
-              )}`}
-            </strong>
+      const noDataMessage =
+        status === 3
+          ? 'System error: please contact NCBI Bookshelf System Admin by email at booksauthors@ncbi.nlm.nih.gov or by BCMS chat mentioning @Sysadmin.'
+          : 'No errors available'
 
-            <TableLocalData
-              columns={columns}
-              dataTable={errors || []}
-              headerHeight="50"
-              key={`book-component-errors-${versionName}`}
-              noDataMessage="No errors available"
-            />
-          </>,
-        )
-      })
+      tables.push(
+        <>
+          <strong>
+            {`Job ID: ${jobId}`}
+            ([{sessionId}](
+            <a href={url} rel="noreferrer" target="_blank">
+              link
+            </a>
+            ))
+            {`  ${moment(errors[0].updated).format('YYYY-MM-DD hh:mm:ss')}`}
+          </strong>
+
+          <TableLocalData
+            columns={columns}
+            dataTable={errors || []}
+            headerHeight="50"
+            key={`book-component-errors-${jobId}`}
+            noDataMessage={noDataMessage}
+          />
+        </>,
+      )
+    })
 
     return tables
   }

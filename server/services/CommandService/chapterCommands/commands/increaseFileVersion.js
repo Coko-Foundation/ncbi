@@ -7,7 +7,7 @@ const {
 } = require('@pubsweet/models')
 
 class IncreaseFileVersionCommand {
-  constructor({ isWholeBook, latestBookComponentFile, ...data }) {
+  constructor({ isWholeBook, latestBookComponentFile, files, ...data }) {
     this.isWholeBook = isWholeBook
 
     const status = data.status === 'in-review' ? 'in-review' : 'new-upload'
@@ -26,7 +26,7 @@ class IncreaseFileVersionCommand {
       },
     }
 
-    this.files = data.files || [
+    this.files = files || [
       {
         bookComponentId: this.data.id,
         category: 'source',

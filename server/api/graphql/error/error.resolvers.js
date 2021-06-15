@@ -20,23 +20,29 @@ const getErrors = async (_, { bookComponentId, showHistory }, ctx) => {
     errors.map(err => err.jobId),
   )
 
-  jobs.map(job => {
+  const groupedErrors = jobs.map(job => {
     // eslint-disable-next-line no-param-reassign
     job.errors = errors.filter(err => err.jobId === job.jobId)
     return job
   })
 
-  return jobs
+  return groupedErrors
 }
 
 module.exports = {
   JobReportError: {
     async sessionId(job) {
-      const url = new URL(job.url)
+      const url = new URL(job.data.url)
       return url.searchParams.get('sessid')
     },
     async jobType(job) {
       return null
+    },
+    async url(job) {
+      return job.data.url
+    },
+    async status(job) {
+      return job.data.status
     },
   },
   Query: {
