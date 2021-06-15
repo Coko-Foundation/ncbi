@@ -18,6 +18,12 @@ const reconvertBookComponent = async (_, { id }, ctx) => {
 }
 
 const updateTagFile = async (_, { id, tag }, ctx) => {
+  const { bookComponentId } = await BookComponentFile.query().findOne({ id })
+
+  await BookComponentFile.query()
+    .patch({ tag: null })
+    .where({ bookComponentId })
+
   return BookComponentFile.query().patch({ tag }).findOne({ id }).returning('*')
 }
 

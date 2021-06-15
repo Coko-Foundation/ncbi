@@ -109,8 +109,6 @@ class BookComponentConversion extends HandleNcbiMessage {
         `Start saving Errors for BookComponent id: ${bookComponent.id} `,
       )
 
-      console.log(this.extract.filesCategory, data)
-
       await Errors.query().insert(
         data.notices.map(notice =>
           Object.assign(pick(notice, ['assignee', 'severity', 'message']), {

@@ -118,7 +118,7 @@ class FtpSubmitPackage extends HandleNcbiMessage {
     if (submitMeta.submissionType === 'book') {
       iteration = await PackageCollection.sendForConversion(
         'wholeBookXmlConversion',
-        [[source]],
+        [source],
         {
           domain: submitMeta.domainId,
         },
@@ -126,7 +126,7 @@ class FtpSubmitPackage extends HandleNcbiMessage {
     } else if (submitMeta.submissionType === 'chapter') {
       iteration = await PackageCollection.sendForConversion(
         'xmlConversion',
-        [[source]],
+        [source],
         {
           domain: book.domain,
           chapter: submitMeta.chapterId,
