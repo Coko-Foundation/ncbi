@@ -8,7 +8,7 @@ import styled from 'styled-components'
 import { cloneDeep } from 'lodash'
 import config from 'config'
 import CurrentUserContext from '../../../../app/userContext'
-
+import { getLatestVersionFiles } from '../../../components/FilesSections/common'
 import {
   SourceConvertedFiles,
   SourceFiles,
@@ -197,6 +197,22 @@ const Files = ({ values = {}, canUpload }) => {
     })
   }
 
+  const areFilesTaged = () => {
+    if (workflow === 'xml' && !chapterIndependently) {
+      const tagedSource =
+        getLatestVersionFiles(sourceFiles).filter(fl => fl.tag === 'main_xml')
+          .length > 0
+
+      const tagedPdf =
+        getLatestVersionFiles(pdf).filter(fl => fl.tag === 'main_xml').length >
+        0
+
+      return tagedSource && tagedPdf
+    }
+
+    return true
+  }
+
   const sectionProps = {
     workflow,
     type:
@@ -218,6 +234,7 @@ const Files = ({ values = {}, canUpload }) => {
     })
   }
 
+  const isTagged = areFilesTaged()
   //  //#endregion
   return (
     <TableWithToolbar>
@@ -369,6 +386,7 @@ const Files = ({ values = {}, canUpload }) => {
               leftComponent={[
                 <Button
                   disabled={
+                    !isTagged ||
                     isLoadingSubmit ||
                     status === 'converting' ||
                     status === 'loading-preview'

@@ -34,3 +34,38 @@ export const getDataTableFiles = ({ displayFiles }) => {
 
   return dataTable
 }
+
+// eslint-disable-next-line import/prefer-default-export
+export const getLatestVersionFiles = files => {
+  const groupByParentId = {}
+
+  files.forEach(file => {
+    if (groupByParentId[file.parentId]) {
+      groupByParentId[file.parentId].push(file)
+    } else {
+      groupByParentId[file.parentId] = [file]
+    }
+  })
+
+  let dataTable = []
+
+  map(groupByParentId, grouped => {
+    grouped.sort((a, b) =>
+      Number(a.versionName) < Number(b.versionName) ? 1 : -1,
+    )
+
+    dataTable = dataTable.concat(grouped)
+  })
+
+  // if (!displayFiles.more) {
+  dataTable = Object.entries(
+    groupBy(files, item => item.parentId),
+  ).map(entries =>
+    entries[1].reduce((prev, current) =>
+      prev.versionName > current.versionName ? prev : current,
+    ),
+  )
+  // }
+
+  return dataTable
+}
