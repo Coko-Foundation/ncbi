@@ -42,7 +42,7 @@ module.exports = {
       return job.data.url
     },
     async updated(job) {
-      return job.data.updated
+      return job.updated
     },
     async status(job) {
       return job.data.status
