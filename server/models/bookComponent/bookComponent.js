@@ -319,6 +319,7 @@ class BookComponent extends BaseModel {
         parentId,
         ownerId: file.ownerId,
         versionName,
+        tag: file.tag || null,
       })
 
     return bookComponentFile
