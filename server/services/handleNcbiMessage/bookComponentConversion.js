@@ -47,6 +47,7 @@ class BookComponentConversion extends HandleNcbiMessage {
         metadata,
         ownerId,
         title,
+        componentType,
       } = await BookComponent.query().findOne({
         id: bookComponentId,
       })
@@ -74,6 +75,10 @@ class BookComponentConversion extends HandleNcbiMessage {
           })
         : new Chapter({
             id: bookComponentId,
+            metadata,
+            title,
+            abstract: metadata.abstract,
+            componentType,
             status: val.hasErrors() ? 'error' : 'converting',
           })
 
