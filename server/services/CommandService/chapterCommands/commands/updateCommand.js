@@ -78,7 +78,7 @@ class UpdateCommand {
     )
 
     await BookComponentFile.query()
-      .patch({})
+      .patch({ status: fileStatus })
       .where({ id: latestSource.map(ls => ls.id) })
 
     const book = await Book.query().findOne({ id: bookComponent.bookId })
