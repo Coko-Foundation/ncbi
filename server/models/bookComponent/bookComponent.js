@@ -346,10 +346,11 @@ class BookComponent extends BaseModel {
     return bcvLatest
   }
 
-  getLatestBookComponentFiles(category) {
+  async getLatestBookComponentFiles(category) {
     const { BookComponentFile } = require('@pubsweet/models')
 
-    return BookComponentFile.query()
+    // eslint-disable-next-line no-return-await
+    return await BookComponentFile.query()
       .select(['*'])
       .distinctOn('book_component_files.parent_id')
       .joinEager('file')

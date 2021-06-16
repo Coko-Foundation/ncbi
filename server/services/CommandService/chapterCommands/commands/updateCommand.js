@@ -49,7 +49,7 @@ class UpdateCommand {
     for (let i = 0, len = allFileVersions.length; i < len; i++) {
       this.data.metadata.fileId = allFileVersions[i].metadata.fileId
       this.data.metadata.filename = allFileVersions[i].metadata.filename
-      this.data.status = allFileVersions[i].status
+      // this.data.status = allFileVersions[i].status
       this.data.versionName = allFileVersions[i].versionName
 
       await BookComponentVersion.query()
@@ -73,13 +73,18 @@ class UpdateCommand {
     }
 
     // update source files
-    const latestSource = await bookComponent.getLatestBookComponentFiles(
-      'source',
-    )
+    try {
+      const latestSource = await bookComponent.getLatestBookComponentFiles(
+        'source',
+      )
 
-    await BookComponentFile.query()
-      .patch({ status: fileStatus })
-      .where({ id: latestSource.map(ls => ls.id) })
+      await BookComponentFile.query()
+        .patch({ status: fileStatus })
+        .where({ id: latestSource.map(ls => ls.id) })
+        .debug()
+    } catch (e) {
+      console.log(e)
+    }
 
     const book = await Book.query().findOne({ id: bookComponent.bookId })
     await book.updateStatus()
