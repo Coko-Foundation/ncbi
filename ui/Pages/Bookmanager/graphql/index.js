@@ -19,8 +19,10 @@ const bookComponentFile = `
   source
   mimeType
   versionName
+  status
   bcfId
   parentId
+  tag
   owner {
     id
     username
@@ -41,24 +43,10 @@ const bookComponentVersion = `
   versionName
   status
   sourceFile {
-    id
-    name
-    owner {
-      id
-      username
-      givenName
-      surname
-    }  
+    ${bookComponentFile}
   }
   convertedFile {
-    id
-    name
-    owner {
-      id
-      username
-      givenName
-      surname
-    }  
+    ${bookComponentFile}
   }
   metadata {
     author {
@@ -702,6 +690,9 @@ const GET_BOOK_COMPONENT = gql`
       supplementaryFiles {
         ${bookComponentFile}
       }
+      convertedFile {
+        ${bookComponentFile}
+      }
       supportFiles {
         ${bookComponentFile}
       }
@@ -709,6 +700,9 @@ const GET_BOOK_COMPONENT = gql`
         ${bookComponentFile}
       }
       pdf {
+        ${bookComponentFile}
+      }
+      sourceFiles {
         ${bookComponentFile}
       }
     }
@@ -972,18 +966,22 @@ const MESSAGES_SUBSCRIPTION = gql`
 `
 
 const GET_BOOK_COMPONENT_ERRORS = gql`
-  query getErrors($bookComponentVersionId: ID, $showHistory: Boolean) {
-    getErrors(
-      bookComponentVersionId: $bookComponentVersionId
-      showHistory: $showHistory
-    ) {
+  query getErrors($bookComponentId: ID, $showHistory: Boolean) {
+    getErrors(bookComponentId: $bookComponentId, showHistory: $showHistory) {
       id
-      noticeTypeName
-      severity
-      assignee
-      message
-      bookComponentVersionId
-      bookComponentId
+      jobId
+      sessionId
+      url
+      status
+      updated
+      errors {
+        id
+        noticeTypeName
+        severity
+        assignee
+        message
+        bookComponentId
+      }
     }
   }
 `
@@ -1196,6 +1194,14 @@ const UPDATE_ISSUE = gql`
   }
 `
 
+const UPDATETAGFILE = gql`
+  mutation updateTagFile($id: ID!, $tag: String!) {
+    updateTagFile(id: $id, tag: $tag) {
+      id
+    }
+  }
+`
+
 const COMMENTS_SUBSCRIPTION = gql`
   subscription commentCreated($issueId: ID) {
     commentCreated(issueId: $issueId) {
@@ -1224,6 +1230,7 @@ export default {
   UPDATE_BOOK_COMPONENT,
   UPDATE_BOOK_COMPONENTS,
   UPDATE_BOOK_COMPONENT_ORDER,
+  UPDATETAGFILE,
   GET_BOOK_COMPONENT_ERRORS,
   GET_BOOK_USERS,
   GET_BOOK_DIVISIONS,

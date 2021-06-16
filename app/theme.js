@@ -81,6 +81,11 @@ const TextField = css`
   ${cokoTheme.cssOverrides.ui.TextField}
 `
 
+const Link = css`
+  min-width: 0;
+  text-transform: none;
+`
+
 const TextArea = css`
   margin-bottom: calc(${th('gridUnit')} * 2);
 
@@ -180,6 +185,7 @@ const edits = {
       TabContainer,
       TextField,
       TextArea,
+      Link,
       Steps: { Bullet, StepTitle },
       Menu: {
         Options,

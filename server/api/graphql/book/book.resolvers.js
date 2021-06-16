@@ -28,7 +28,7 @@ const createBook = async (_, { input }, ctx) => {
   if (input.settings && input.settings.chapterIndependently === false) {
     await Chapter.createVersion({
       bookId: book.id,
-      versionName: '0',
+      versionName: '1',
       componentType: 'chapter',
       filename: null,
       fileId: null,

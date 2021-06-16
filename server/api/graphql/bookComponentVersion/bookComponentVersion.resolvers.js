@@ -4,7 +4,7 @@
 /* eslint-disable no-param-reassign */
 // const pubsweetServer = require('pubsweet-server')
 
-const { BookComponent, User } = require('@pubsweet/models')
+const { BookComponent, User, BookComponentFile } = require('@pubsweet/models')
 
 const PreviewCreate = require('../../../services/bookComponent/previewCreate')
 
@@ -17,6 +17,16 @@ const reconvertBookComponent = async (_, { id }, ctx) => {
   return bookComponent
 }
 
+const updateTagFile = async (_, { id, tag }, ctx) => {
+  const { bookComponentId } = await BookComponentFile.query().findOne({ id })
+
+  await BookComponentFile.query()
+    .patch({ tag: null })
+    .where({ bookComponentId, tag })
+
+  return BookComponentFile.query().patch({ tag }).findOne({ id }).returning('*')
+}
+
 module.exports = {
   BookComponentVersion: {
     async convertedFile(bookComponentVersion, _, ctx) {
@@ -25,7 +35,13 @@ module.exports = {
       )
     },
     async sourceFile(bookComponentVersion, _, ctx) {
-      return bookComponentVersion.files.find(file => file.category === 'source')
+      const bookComponent = await BookComponent.query().findOne({
+        bookComponentVersionId: bookComponentVersion.bookComponentId,
+      })
+
+      return await BookComponent.getFiles({})
+        .where({ 'book_component_files.category': 'source' })
+        .for(bookComponent)
     },
   },
   BookComponentFile: {
@@ -36,6 +52,7 @@ module.exports = {
     },
   },
   Mutation: {
+    updateTagFile,
     reconvertBookComponent,
   },
 }

@@ -1,4 +1,4 @@
-const { Book } = require('@pubsweet/models')
+const { Book, BookComponentFile } = require('@pubsweet/models')
 const BaseCommand = require('../baseCommand')
 
 const {
@@ -43,8 +43,28 @@ class Chapter extends BaseCommand {
     const createdBookComponent = { data: {}, action: '' }
 
     if (bookComponent) {
-      if (bookComponent.status === 'new-upload' && !data.isWholeBook) {
+      const latestBookComponentFile = await BookComponentFile.query()
+        .select(['*'])
+        .distinctOn('book_component_files.parent_id')
+        .joinEager('file')
+        .where({
+          bookComponentId: bookComponent.id,
+          status: 'new-upload',
+        })
+        .andWhere(builder => {
+          builder.where(
+            'name',
+            'like',
+            `${data.filename.replace(/\.[^/.]+$/, '')}%`,
+          )
+        })
+        .orderByRaw(
+          '"book_component_files"."parent_id" , "book_component_files"."created" desc',
+        )
+
+      if (latestBookComponentFile.length > 0) {
         const chapter = new Chapter({
+          latestBookComponentFile,
           bookComponent,
           fileId: data.fileId,
           filename: data.filename,
@@ -57,6 +77,7 @@ class Chapter extends BaseCommand {
         createdBookComponent.action = 'overwriteComponent'
       } else {
         const chapter = new Chapter({
+          latestBookComponentFile,
           ...bookComponent,
           ownerId: data.ownerId,
           metadata: {

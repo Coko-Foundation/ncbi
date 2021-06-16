@@ -218,7 +218,9 @@ async function start(data) {
 
 // eslint-disable-next-line padding-line-between-statements
 ;(async () => {
-  const res = await ActivityLog.query().findOne({ id: message_id })
+  const res = await ActivityLog.query()
+    .findOne({ id: message_id })
+    .throwIfNotFound()
 
   const data = JSON.parse(res.data)
   data.topicName = topicName || res.action.replace('incoming_', '')

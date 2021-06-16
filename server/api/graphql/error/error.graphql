@@ -5,12 +5,23 @@ type Error {
   assignee: String
   message: String
   timestamp: String
+  created: DateTime
   errorType: String
-  bookComponentVersionId: ID
   bookComponentId: ID
   jobId: String
 }
 
+type JobReportError {
+  id: String!
+  status: String!
+  sessionId: String
+  jobType: String
+  jobId: String!
+  url: String
+  updated: DateTime
+  errors: [Error]
+}
+
 extend type Query {
-  getErrors(bookComponentVersionId: ID, showHistory: Boolean): [Error]
+  getErrors(bookComponentId: ID, showHistory: Boolean): [JobReportError]
 }

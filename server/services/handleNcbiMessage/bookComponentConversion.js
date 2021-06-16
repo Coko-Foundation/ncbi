@@ -6,7 +6,6 @@
 const {
   Errors,
   NcbiNotificationMessage,
-  BookComponentVersion,
   BookComponent,
 } = require('@pubsweet/models')
 
@@ -33,8 +32,6 @@ class BookComponentConversion extends HandleNcbiMessage {
   remoteFolderPath = '/convert/word/out'
   async handleMessage() {
     const pubsub = await getPubsub()
-
-    console.log(this.notifications, ' i am having notifications')
 
     for (const val of this.notifications) {
       const parsedData = await this.extractDatafromConvertedFile(val)
@@ -108,27 +105,27 @@ class BookComponentConversion extends HandleNcbiMessage {
   // eslint-disable-next-line class-methods-use-this
   async logErrors(data = [], bookComponent) {
     if (bookComponent) {
-      const fileVersion = await BookComponentVersion.query()
-        .findOne({
-          bookComponentId: bookComponent.bookComponentVersionId,
-        })
-        .orderByRaw('book_component_version.version_name::int desc')
-
       logger.kafka(
         `Start saving Errors for BookComponent id: ${bookComponent.id} `,
       )
 
-      await Errors.query().insert(
-        data.notices.map(notice =>
-          Object.assign(pick(notice, ['assignee', 'severity', 'message']), {
-            noticeTypeName: notice.notice_type_name,
-            errorType: notice.error_type,
-            bookComponentId: bookComponent.id,
-            bookComponentVersionId: fileVersion.id,
-            jobId: data.id,
-          }),
-        ),
-      )
+      if (data.status === 3 && data.notices.length === 0) {
+        await Errors.query().insert({
+          bookComponentId: bookComponent.id,
+          jobId: data.id,
+        })
+      } else {
+        await Errors.query().insert(
+          data.notices.map(notice =>
+            Object.assign(pick(notice, ['assignee', 'severity', 'message']), {
+              noticeTypeName: notice.notice_type_name,
+              errorType: notice.error_type,
+              bookComponentId: bookComponent.id,
+              jobId: data.id,
+            }),
+          ),
+        )
+      }
 
       logger.kafka(`Errors Saved for BookComponent id: ${bookComponent.id} `)
     }

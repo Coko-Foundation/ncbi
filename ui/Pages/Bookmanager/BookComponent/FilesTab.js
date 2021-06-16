@@ -8,7 +8,7 @@ import styled from 'styled-components'
 import { cloneDeep } from 'lodash'
 import config from 'config'
 import CurrentUserContext from '../../../../app/userContext'
-
+import { getLatestVersionFiles } from '../../../components/FilesSections/common'
 import {
   SourceConvertedFiles,
   SourceFiles,
@@ -50,6 +50,8 @@ const Files = ({ values = {}, canUpload }) => {
 
   const {
     fileVersions,
+    sourceFiles,
+    convertedFile,
     supplementaryFiles,
     supportFiles,
     images,
@@ -71,6 +73,26 @@ const Files = ({ values = {}, canUpload }) => {
     uploadBookComponent,
     { loading: isUploading, error: uploadError },
   ] = useMutation(query.UPLOAD_CONVERT_FILE)
+
+  const [updateTagFile, { error: updateTagError }] = useMutation(
+    query.UPDATETAGFILE,
+  )
+
+  const saveTagFile = ({ tag, fileId }) => {
+    updateTagFile({
+      refetchQueries: [getOperationName(query.GET_BOOK_COMPONENT)],
+      variables: { id: fileId, tag },
+    })
+
+    // eslint-disable-next-line no-unused-expressions
+    updateTagError
+      ? Notification({
+          message: 'Could not update tag   ',
+          type: 'danger',
+          title: 'Error',
+        })
+      : null
+  }
 
   const [reconvertBookComponent] = useMutation(query.RECONVERT_FILE)
 
@@ -175,6 +197,22 @@ const Files = ({ values = {}, canUpload }) => {
     })
   }
 
+  const areFilesTaged = () => {
+    if (workflow === 'xml' && !chapterIndependently) {
+      const tagedSource =
+        getLatestVersionFiles(sourceFiles).filter(fl => fl.tag === 'main_xml')
+          .length > 0
+
+      const tagedPdf =
+        getLatestVersionFiles(pdf).filter(fl => fl.tag === 'book_pdf').length >
+        0
+
+      return tagedSource && tagedPdf
+    }
+
+    return true
+  }
+
   const sectionProps = {
     workflow,
     type:
@@ -196,6 +234,7 @@ const Files = ({ values = {}, canUpload }) => {
     })
   }
 
+  const isTagged = areFilesTaged()
   //  //#endregion
   return (
     <TableWithToolbar>
@@ -207,7 +246,7 @@ const Files = ({ values = {}, canUpload }) => {
                 <SourceConvertedFiles
                   checkboxColumn={checkboxColumn}
                   disableUploadButton={isFileConverting}
-                  files={fileVersions}
+                  files={sourceFiles}
                   hideButtonUpload={canUpload}
                   isUploading={isUploading}
                   reconvertBookComponent={async () =>
@@ -230,7 +269,7 @@ const Files = ({ values = {}, canUpload }) => {
                   <SourceFiles
                     checkboxColumn={checkboxColumn}
                     disableUploadButton={isFileConverting}
-                    files={fileVersions}
+                    files={sourceFiles}
                     hideButtonUpload={canUpload}
                     isUploading={isUploading}
                     refetchQueries={refetchQueriesFileVersion}
@@ -238,13 +277,15 @@ const Files = ({ values = {}, canUpload }) => {
                     sectionProps={sectionProps}
                     selectedRows={selectedRows}
                     setSelectedRows={setSelectedRows}
+                    showTags={workflow === 'xml' && !chapterIndependently}
+                    updateTagFile={saveTagFile}
                     versionName={versionName}
                   />
 
                   <ConvertedFiles
                     checkboxColumn={checkboxColumn}
                     disableUploadButton={isFileConverting}
-                    files={fileVersions}
+                    files={convertedFile}
                     hideButtonUpload={canUpload}
                     isUploading={isUploading}
                     reconvertBookComponent={async () =>
@@ -282,7 +323,9 @@ const Files = ({ values = {}, canUpload }) => {
                   sectionProps={sectionProps}
                   selectedRows={selectedRows}
                   setSelectedRows={setSelectedRows}
+                  showTags={workflow === 'xml' && !chapterIndependently}
                   title="Bookshelf Display PDFs"
+                  updateTagFile={saveTagFile}
                   versionName={versionName}
                 />
               )}
@@ -343,6 +386,7 @@ const Files = ({ values = {}, canUpload }) => {
               leftComponent={[
                 <Button
                   disabled={
+                    !isTagged ||
                     isLoadingSubmit ||
                     status === 'converting' ||
                     status === 'loading-preview'

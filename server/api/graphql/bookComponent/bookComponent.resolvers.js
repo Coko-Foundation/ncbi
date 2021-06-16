@@ -248,16 +248,21 @@ const submitBookComponents = async (_, { bookComponents }, context) => {
   const pubsub = await getPubsub()
 
   const component = await BookComponent.query().whereIn('id', bookComponents)
-
   const { bookId } = component[0]
 
   const bcFileMapper = {}
 
   const dbFileModels = await Promise.all(
     component.map(async bc => {
-      const file = await File.query().findOne({ id: bc.metadata.fileId })
-      bcFileMapper[file.id] = bc.id
-      return [file]
+      const bcv = await bc.getLatestBookComponentVersion()
+
+      const fileIds = Object.values(bcv).map(bcVer => {
+        bcFileMapper[bcVer.metadata.fileId] = bc.id
+        return bcVer.metadata.fileId
+      })
+
+      const file = await File.query().whereIn('id', fileIds)
+      return file
     }),
   )
 
@@ -609,6 +614,16 @@ module.exports = {
       return await BookComponent.getFiles({})
         .where({ 'book_component_files.category': 'support' })
         .for(bookComponent.id)
+    },
+    async convertedFile(bookComponent) {
+      return await BookComponent.getFiles({})
+        .where({ 'book_component_files.category': 'converted' })
+        .for(bookComponent.id)
+    },
+    async sourceFiles(bookComponent, _, ctx) {
+      return await BookComponent.getFiles({})
+        .where({ 'book_component_files.category': 'source' })
+        .for(bookComponent)
     },
   },
   Mutation: {

@@ -140,6 +140,7 @@ class BookComponentVersion extends BaseModel {
       'files.name',
       'files.category',
       'book_component_files.version_name',
+      'book_component_files.status',
       'book_component_files.id as bcfId',
       'book_component_files.parentId',
       'book_component_files.ownerId',
@@ -152,14 +153,14 @@ class BookComponentVersion extends BaseModel {
     return this.$relatedQuery('fileVersions').select(fields)
   }
 
-  async addFile(file, category) {
+  async addFile(file, category, status = null) {
     const { model: BookComponentFile } = require('../bookComponentFile')
 
     const bookComponentFileExists = await BookComponentFile.query()
       .alias('bookComponentFile')
       .joinEager('file')
       .where({
-        bookComponentVersionId: this.id,
+        versionName: (parseInt(this.versionName, 10) - 1).toString(),
         name: file.name,
         'bookComponentFile.category': category,
       })
@@ -178,6 +179,7 @@ class BookComponentVersion extends BaseModel {
         bookComponentId: null,
         category,
         fileId: file.id,
+        status,
         parentId,
         ownerId: file.ownerId,
         versionName,

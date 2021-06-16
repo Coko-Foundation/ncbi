@@ -17,26 +17,40 @@ class Submitted extends ExtractFiles {
       .toString()
       .split(this.getLineBreakChar(files[fname].toString()))
 
-    let fileToSave = {}
+    const fileToSave = []
 
     // eslint-disable-next-line no-restricted-syntax
     for (const line of lines) {
       const category = line.split('\t')[0]
       const filename = line.split('\t')[1]
 
-      if (category === 'chapter' || category === 'book') {
+      if (
+        category === 'chapter' ||
+        category === 'book' ||
+        category === 'main_xml'
+      ) {
         const source = files[filename]
         delete files[filename]
 
-        fileToSave = {
+        fileToSave.push({
           category: 'source',
           filename,
           source,
-        }
+          fileType: category,
+          tag: category === 'main_xml' ? 'main_xml' : null,
+        })
       }
     }
 
-    return await this.fileSave(fileToSave)
+    // Set main_xml tag if there is no main_xml at manifest
+    if (fileToSave.every(f => f.tag === null)) {
+      const objIndex = fileToSave.findIndex(f => f.fileType === 'book')
+      fileToSave[objIndex].tag = 'main_xml'
+    }
+
+    return await Promise.all(
+      fileToSave.map(async filename => await this.fileSave(filename)),
+    )
   }
 
   async pdf(files) {
@@ -63,6 +77,7 @@ class Submitted extends ExtractFiles {
           category: 'pdf',
           filename,
           source,
+          tag: 'book_pdf',
         })
       }
     }

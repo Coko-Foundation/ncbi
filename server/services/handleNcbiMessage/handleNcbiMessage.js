@@ -72,18 +72,18 @@ class HandleNcbiMessage {
     if (this.extract.filesCategory[id].convertedFile) {
       files.push({
         ...this.extract.filesCategory[id].convertedFile,
-        bookComponentId: null,
+        bookComponentVersionId: null,
         ownerId,
       })
     }
 
-    if (this.extract.filesCategory[id].source) {
-      files.push({
-        ...this.extract.filesCategory[id].source,
-        bookComponentId: null,
+    files = files.concat(
+      (this.extract.filesCategory[id].source || []).map(source => ({
+        ...source,
+        bookComponentVersionId: null,
         ownerId,
-      })
-    }
+      })),
+    )
 
     files = files.concat(
       (this.extract.filesCategory[id].pdf || []).map(pdf => ({

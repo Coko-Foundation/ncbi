@@ -1,3 +1,5 @@
+/* eslint-disable no-unused-expressions */
+/* eslint-disable react/jsx-newline */
 /* eslint-disable jsx-a11y/no-static-element-interactions */
 /* eslint-disable jsx-a11y/click-events-have-key-events */
 /* eslint-disable no-restricted-globals */
@@ -5,7 +7,6 @@
 /* eslint-disable react/prop-types */
 import React, { useState } from 'react'
 import { useQuery } from '@apollo/client'
-import _ from 'lodash'
 import 'react-datepicker/dist/react-datepicker.css'
 import { th } from '@pubsweet/ui-toolkit'
 import moment from 'moment'
@@ -92,51 +93,42 @@ const Errors = ({ book, values }) => {
 
   const { data } = useQuery(query.GET_BOOK_COMPONENT_ERRORS, {
     variables: {
-      bookComponentVersionId: values?.fileVersions[0]?.id,
+      bookComponentId: values.id,
       showHistory,
     },
   })
 
   const getTablesWithErrors = () => {
-    const fileVersions = values?.fileVersions
-    // console.log('data?.getErrors', data?.getErrors)
-
-    const groupedErrors = _.groupBy(data?.getErrors, item => {
-      return fileVersions?.find(
-        version => version.id === item.bookComponentVersionId,
-      ).versionName
-    })
-
     const tables = []
 
-    Object.entries(groupedErrors)
-      .reverse()
-      .forEach(version => {
-        const [versionName, errors] = version
+    data?.getErrors.forEach(errorGroup => {
+      const { jobId, sessionId, status, url, updated, errors } = errorGroup
 
-        const versionDate = fileVersions?.find(
-          item => item.id === errors[0].bookComponentVersionId,
-        ).updated
+      const noDataMessage =
+        status === 3
+          ? 'System error: please contact NCBI Bookshelf System Admin by email at booksauthors@ncbi.nlm.nih.gov or by BCMS chat mentioning @Sysadmin.'
+          : 'No errors available'
 
-        tables.push(
-          <>
-            <strong>
-              {`Errors in  ${
-                fileVersions[0]?.sourceFile.name
-              }(V${versionName}) on ${moment(versionDate).format(
-                'YYYY-MM-DD hh:mm:ss',
-              )}`}
-            </strong>
-            <TableLocalData
-              columns={columns}
-              dataTable={errors || []}
-              headerHeight="50"
-              key={`book-component-errors-${versionName}`}
-              noDataMessage="No errors available"
-            />
-          </>,
-        )
-      })
+      tables.push(
+        <>
+          <strong>
+            {`Errors reported for Job ID: ${jobId}`}(
+            <a href={url} rel="noreferrer" target="_blank">
+              {sessionId}
+            </a>
+            ){`  ${moment(updated).format('YYYY-MM-DD hh:mm:ss')}`}
+          </strong>
+
+          <TableLocalData
+            columns={columns}
+            dataTable={errors || []}
+            headerHeight="50"
+            key={`book-component-errors-${jobId}`}
+            noDataMessage={noDataMessage}
+          />
+        </>,
+      )
+    })
 
     return tables
   }
@@ -197,10 +189,13 @@ const Errors = ({ book, values }) => {
           <ErrorHeader>Error Severity</ErrorHeader>
           <Severities>
             <li>Error: must be fixed to successfully process submissions.</li>
+
             <li>Warning: should be reviewed for potential tagging issues.</li>
+
             <li>Query: should be addressed to ensure quality assurance.</li>
           </Severities>
         </TextWrapper>
+
         {getTablesWithErrors()}
 
         <ShowMore>
@@ -227,9 +222,12 @@ const Errors = ({ book, values }) => {
           />
         }
       />
+
       <Modal isOpen={modalIsOpen}>
         <ModalHeader hideModal={() => setIsOpen(false)} />
+
         <ModalBody>{modalContent}</ModalBody>
+
         <ModalFooter>
           <Button
             data-test-id="cancel-book-metadata"

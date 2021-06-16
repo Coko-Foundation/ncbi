@@ -7,15 +7,19 @@ const {
 } = require('@pubsweet/models')
 
 class IncreaseFileVersionCommand {
-  constructor({ isWholeBook, files, ...data }) {
+  constructor({ isWholeBook, latestBookComponentFile, files, ...data }) {
     this.isWholeBook = isWholeBook
+
+    const status = data.status === 'in-review' ? 'in-review' : 'new-upload'
+
+    this.latestBookComponentFile = latestBookComponentFile
 
     this.data = {
       ...data,
       publishedDate: data.publishedDate
         ? new Date(data.publishedDate).toISOString()
         : null,
-      status: data.status === 'in-review' ? 'in-review' : 'new-upload',
+      status,
       metadata: {
         ...data.metadata,
         url: '',
@@ -24,8 +28,9 @@ class IncreaseFileVersionCommand {
 
     this.files = files || [
       {
-        bookComponentId: null,
+        bookComponentId: this.data.id,
         category: 'source',
+        status,
         ownerId: data.ownerId,
         id: data.metadata.fileId,
         name: data.metadata.filename,
@@ -42,42 +47,36 @@ class IncreaseFileVersionCommand {
     const bookComponent = new BookComponent(this.data)
     await bookComponent.save()
 
-    let bookComponentVersion = await BookComponentVersion.query()
-      .findOne({
-        bookComponentId: this.data.bookComponentVersionId,
-      })
-      .orderBy('created', 'desc')
+    const allFileVersions = Object.values(
+      await bookComponent.getLatestBookComponentVersion(),
+    )
 
-    if (
-      (this.isWholeBook && bookComponentVersion === undefined) ||
-      !this.isWholeBook
-    ) {
-      try {
-        bookComponentVersion = new BookComponentVersion({
-          bookComponentId: this.data.bookComponentVersionId,
-          ...pick(this.data, [
-            'ownerId',
-            'bookId',
-            'abstract',
-            'metadata',
-            'title',
-          ]),
-          versionName: (
-            Number.parseInt((bookComponentVersion || {}).versionName || 0, 10) +
-            1
-          ).toString(),
-          status: 'new-upload',
-        })
+    const bookComponentVersion = allFileVersions.find(
+      bc =>
+        (bc.metadata.filename || '').replace(/\.[^/.]+$/, '') ===
+        this.data.metadata.filename.replace(/\.[^/.]+$/, ''),
+    )
 
-        await bookComponentVersion.save()
-      } catch (e) {
-        throw Error(e)
-      }
-    }
+    const newBookComponentVersion = new BookComponentVersion({
+      bookComponentId: this.data.bookComponentVersionId,
+      ...pick(this.data, [
+        'ownerId',
+        'bookId',
+        'abstract',
+        'metadata',
+        'title',
+      ]),
+      versionName: (
+        Number.parseInt((bookComponentVersion || {}).versionName || 0, 10) + 1
+      ).toString(),
+      status: 'new-upload',
+    })
+
+    await newBookComponentVersion.save()
 
     if (this.files.length > 0) {
       this.files.forEach(async f => {
-        await bookComponentVersion.addFile(f, f.category)
+        await bookComponent.addFile(f, f.category, 'new-upload')
       })
     }
 
