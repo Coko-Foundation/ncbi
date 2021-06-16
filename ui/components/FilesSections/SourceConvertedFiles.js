@@ -47,7 +47,7 @@ const SourceConvertedFiles = ({
     open,
   } = useUploadFile({
     validationFn: filesuploaded => {
-      return validateFileName(filesuploaded, files[0]?.sourceFile.name)
+      return validateFileName(filesuploaded, files[0]?.name)
     },
   })
 
@@ -59,7 +59,7 @@ const SourceConvertedFiles = ({
         return (
           <>
             <ButtonGroup>
-              <Link to={getDownloadLink(rowData.sourceFile?.id, 'source')}>
+              <Link to={getDownloadLink(rowData?.id, 'source')}>
                 {cellData}
               </Link>
             </ButtonGroup>
