@@ -47,8 +47,14 @@ const make = async args => {
     // eslint-disable-next-line no-plusplus
     for (let i = 0; i < args.length; i++) {
       logger.kafka(`Subscribe topic ${args[i].topic}`)
+
       // eslint-disable-next-line no-await-in-loop
-      await streamConsumerWord.subscribeConsumer(args[i].topic)
+      await streamConsumerWord
+        .subscribeConsumer(args[i].topic)
+        .catch(async () => {
+          logger.kafka(`Please wait more time`)
+          await restart()
+        })
 
       logger.kafka(`setup entity to topic ${args[i].topic}`)
 
