@@ -21,6 +21,8 @@ import {
   Checkbox,
   Accordion,
   ButtonGroup,
+  Spinner,
+  FixedLoader,
 } from '../../../components'
 // eslint-disable-next-line no-unused-vars
 import { canUploadBulk, canPublish } from '../../../common/userRights'
@@ -127,7 +129,9 @@ const BookManagerPage = ({
     query.BOOK_COMPONENT_READY_TO_PUBLISH,
   )
 
-  const [submitComponentsFn] = useMutation(query.SUBMIT_BOOK_COMPONENTS)
+  const [submitComponentsFn, { loading: isSubmiting }] = useMutation(
+    query.SUBMIT_BOOK_COMPONENTS,
+  )
 
   const setReadyToPublish = () => {
     readyToPublishComponents({
@@ -148,7 +152,13 @@ const BookManagerPage = ({
       variables: {
         bookComponents: selectedRows.map(selected => selected.id),
       },
+    }).catch(() => {
+      Notification({
+        title: 'Error happened while submiting',
+        type: 'error',
+      })
     })
+    // isSubmiting?Notification({title:"Submiting...", type:'warning'})
   }
 
   const Publish =
@@ -668,6 +678,14 @@ const BookManagerPage = ({
         ])}
 
         <Space />
+
+        {isSubmiting && (
+          <FixedLoader>
+            <Spinner />
+
+            <span>Submiting Files...</span>
+          </FixedLoader>
+        )}
       </Root>
 
       <ActionBar

@@ -22,6 +22,7 @@ import {
   ModalHeader,
   ProgressBar,
   Button,
+  FixedLoader,
 } from '../../../../components'
 import {
   validateFilesBulkupload,
@@ -88,22 +89,6 @@ const RowItemIcon = styled.div`
   flex: 0 1 40px;
 `
 
-const FixedUploadConvertLoader = styled.div`
-  background: #fff;
-  border: 1px solid #0b65cb;
-  bottom: 10%;
-  color: ${th('colorPrimary')};
-  padding: 10px;
-  position: fixed;
-  right: 2%;
-
-  > svg,
-  > span {
-    color: ${th('colorPrimary')};
-    margin-right: 5px;
-  }
-`
-
 export default ({ book }) => {
   let convertingBookComp = []
 
@@ -160,8 +145,9 @@ export default ({ book }) => {
       >
         Bulk upload
       </ActionButton>
+
       {!conversionBulkFinished && !modalIsOpen && !isEmpty(currentFile) && (
-        <FixedUploadConvertLoader>
+        <FixedLoader>
           <ProgressBar
             circleOneStroke="#d9edfe"
             circleTwoStroke="#0B65CB"
@@ -171,8 +157,9 @@ export default ({ book }) => {
           />
           <span>{s(`upload.${currentFile.status}`)}</span>{' '}
           <span>{currentFile.name}</span>
-        </FixedUploadConvertLoader>
+        </FixedLoader>
       )}
+
       <Modal isOpen={modalIsOpen}>
         <ModalHeader
           hideModal={() => {
@@ -186,11 +173,15 @@ export default ({ book }) => {
         >
           Upload
         </ModalHeader>
+
         <ModalBody>
           <>
             {workflow === 'word' && <WordBulkUploadText />}
+
             {workflow === 'pdf' && <PDFBulkUploadText />}
+
             {workflow === 'xml' && <XMLBulkUploadText />}
+
             <Wrapper>
               <Dropzone {...getRootProps({ className: 'dropzone' })}>
                 <input
@@ -205,12 +196,16 @@ export default ({ book }) => {
                   })}
                   multiple
                 />
+
                 <div>
                   <Button status="primary">Select files</Button>
+
                   <br />
+
                   <span> or drop files here</span>
                 </div>
               </Dropzone>
+
               <FileList>
                 {fileList.map((item, index) => (
                   // eslint-disable-next-line react/no-array-index-key
@@ -226,9 +221,11 @@ export default ({ book }) => {
                         />
                       ) : null}
                     </RowItemIcon>
+
                     <RowItem>
                       <span>{item.name}</span>
                     </RowItem>
+
                     <RowItem>
                       <span>
                         <ul>
@@ -242,6 +239,7 @@ export default ({ book }) => {
                         </ul>
                       </span>
                     </RowItem>
+
                     <RowItemIcon>
                       {item.status === 'readyToUpload' ||
                       item.errors.length > 0 ? (
@@ -266,6 +264,7 @@ export default ({ book }) => {
             </Wrapper>
           </>
         </ModalBody>
+
         <ModalFooter>
           <Button
             data-test-id="book-uplaod"
