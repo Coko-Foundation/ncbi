@@ -8,6 +8,7 @@ const {
   NcbiNotificationMessage,
   BookComponentVersion,
   BookComponent,
+  BookComponentFile,
   Book,
 } = require('@pubsweet/models')
 
@@ -31,8 +32,6 @@ class BookComponentPreview extends HandleNcbiMessage {
   async handleMessage() {
     const pubsub = await getPubsub()
 
-    console.log(this.notifications, ' i am having notifications')
-
     for (const val of this.notifications) {
       logger.kafka(
         `Parsed Message data: ${JSON.stringify(val)} job id: ${val.data.id}`,
@@ -48,16 +47,13 @@ class BookComponentPreview extends HandleNcbiMessage {
         id: bookComponentId,
       })
 
-      const bookComponentLatestVersion = await BookComponentVersion.query()
-        .findOne({
-          bookComponentId: bookComponent.bookComponentVersionId,
-        })
-        .orderBy('created', 'desc')
+      const allFileVersions = Object.values(
+        await bookComponent.getLatestBookComponentVersion(),
+      )
 
       let updatedBookComponent = null
 
       bookComponent.metadata.url = val.data.url
-      bookComponentLatestVersion.metadata.url = val.data.url
 
       let { status } = bookComponent
 
@@ -73,12 +69,36 @@ class BookComponentPreview extends HandleNcbiMessage {
         .findOne({ id: bookComponentId })
         .returning('*')
 
-      await BookComponentVersion.query()
+      // eslint-disable-next-line no-plusplus
+      for (let i = 0, len = allFileVersions.length; i < len; i++) {
+        // eslint-disable-next-line no-await-in-loop
+        allFileVersions[i].metadata.url = val.data.url
+
+        await BookComponentVersion.query()
+          .patch({
+            status: val.hasErrors() ? 'error' : 'preview',
+            metadata: allFileVersions[i].metadata,
+          })
+          .findOne({ id: allFileVersions[i].id })
+      }
+
+      // Update ConvertedFile
+      const bookComponentFile = await BookComponentFile.query()
+        .select(['*'])
+        .distinctOn('parent_id')
+        .where({
+          bookComponentId,
+        })
+        .orderByRaw('parent_id, created desc')
+
+      await BookComponentFile.query()
         .patch({
           status: val.hasErrors() ? 'error' : 'preview',
-          metadata: bookComponentLatestVersion.metadata,
         })
-        .findOne({ id: bookComponentLatestVersion.id })
+        .whereIn(
+          'id',
+          bookComponentFile.map(bcf => bcf.id),
+        )
 
       // Update Book status if necessary
       const book = await Book.query().findOne({ id: bookComponent.bookId })
@@ -87,13 +107,13 @@ class BookComponentPreview extends HandleNcbiMessage {
       if (val.hasErrors()) {
         logger.kafka(`Notification data has errors job id: ${val.data.id}`)
 
-        this.logErrors(val.data, bookComponentLatestVersion)
+        this.logErrors(val.data, updatedBookComponent)
 
         notify('errors', {
-          bookComponentId: bookComponent.id,
-          bookComponentTitle: bookComponent.title,
+          bookComponentId: updatedBookComponent.id,
+          bookComponentTitle: updatedBookComponent.title,
           errors: val.data.notices,
-          ownerId: bookComponent.ownerId,
+          ownerId: updatedBookComponent.ownerId,
           type: 'preview',
         })
       } else {
@@ -113,19 +133,25 @@ class BookComponentPreview extends HandleNcbiMessage {
   }
 
   // eslint-disable-next-line class-methods-use-this
-  async logErrors(data = [], bookComponentLatestVersion) {
-    if (bookComponentLatestVersion) {
-      await Errors.query().insert(
-        data.notices.map(notice =>
-          Object.assign(pick(notice, ['assignee', 'severity', 'message']), {
-            noticeTypeName: notice.notice_type_name,
-            errorType: notice.error_type,
-            bookComponentId: bookComponentLatestVersion.bookComponentVersionId,
-            bookComponentVersionId: bookComponentLatestVersion.id,
-            jobId: data.id,
-          }),
-        ),
-      )
+  async logErrors(data = [], bookComponent) {
+    if (bookComponent) {
+      if (data.status === 3 && data.notices.length === 0) {
+        await Errors.query().insert({
+          bookComponentId: bookComponent.id,
+          jobId: data.id,
+        })
+      } else {
+        await Errors.query().insert(
+          data.notices.map(notice =>
+            Object.assign(pick(notice, ['assignee', 'severity', 'message']), {
+              noticeTypeName: notice.notice_type_name,
+              errorType: notice.error_type,
+              bookComponentId: bookComponent.id,
+              jobId: data.id,
+            }),
+          ),
+        )
+      }
     }
   }
 }

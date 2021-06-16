@@ -1,11 +1,17 @@
+/* eslint-disable react/jsx-newline */
 /* eslint-disable react/prop-types */
 /* stylelint-disable declaration-no-important */
 
 import React, { useEffect, useState } from 'react'
 import moment from 'moment'
+import { Link } from '@pubsweet/ui'
 import useUploadFile from '../../common/useUploadFile'
-import { Button, FileSection, FlexSpace } from '..'
-import { getDisplayName, validateSuplementaryFile } from '../../common/utils'
+import { ButtonGroup, Button, FileSection, Tags, FlexSpace } from '..'
+import {
+  getDisplayName,
+  validateSuplementaryFile,
+  getDownloadLink,
+} from '../../common/utils'
 import { ConfirmDeleteSupplementaryFile } from '../../Pages/Bookmanager/BookComponent'
 import { getDataTableFiles } from './common'
 
@@ -25,6 +31,8 @@ const SupplementaryFiles = ({
   hideButtonUpload,
   multipleUpload = true,
   versionName = 1,
+  updateTagFile,
+  showTags = false,
 }) => {
   const [supplementary, setSupplementaryFiles] = useState({
     files,
@@ -62,11 +70,48 @@ const SupplementaryFiles = ({
       ),
     ) || 1)
 
+  const tagOptions = [{ label: 'book_pdf', value: 'book_pdf', color: 'red' }]
+  // console.log(supplementary.files.filter(x => x.tag === 'book_pdf').length)
+
+  const existsTag =
+    supplementary.files.filter(x => x.tag === 'book_pdf').length > 0
+
   const columns = [
     {
+      cellRenderer: () => ({ cellData, rowData }) => {
+        return (
+          <>
+            <ButtonGroup>
+              <Link to={getDownloadLink(rowData.sourceFile?.id, 'source')}>
+                {cellData}
+              </Link>
+            </ButtonGroup>
+
+            {showTags && (
+              <Tags
+                defaultSelection={tagOptions.filter(
+                  x => x.value === rowData.tag,
+                )}
+                onChange={selected => {
+                  selected
+                    ? updateTagFile({
+                        fileId: rowData.bcfId,
+                        tag: selected[0]?.value,
+                      })
+                    : updateTagFile({
+                        fileId: rowData.bcfId,
+                        tag: '',
+                      })
+                }}
+                options={existsTag ? [] : tagOptions}
+              />
+            )}
+          </>
+        )
+      },
       dataKey: 'name',
       disableSort: true,
-      label: 'Filename ',
+      label: 'Filename',
     },
 
     {

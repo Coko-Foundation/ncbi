@@ -25,9 +25,11 @@ class BookXmlConversion extends BookComponentConversion {
         id: notificationData.bookComponentId,
       })
 
-      await Book.query()
-        .patch({ title: parsedData.bookTitle })
-        .findOne({ id: bookId })
+      if (parsedData) {
+        await Book.query()
+          .patch({ title: parsedData.bookTitle })
+          .findOne({ id: bookId })
+      }
     }
   }
 }

@@ -43,6 +43,7 @@ export {
   Tabs,
   Tab,
   Toggle,
+  Tags,
 } from './common'
 
 export { default as SecondaryMenu } from './SecondaryMenu'

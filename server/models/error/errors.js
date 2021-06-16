@@ -20,10 +20,6 @@ class Errors extends BaseModel {
           format: 'uuid',
           type: ['string'],
         },
-        bookComponentVersionId: {
-          format: 'uuid',
-          type: ['string'],
-        },
         message: {
           type: ['string', 'null'],
         },

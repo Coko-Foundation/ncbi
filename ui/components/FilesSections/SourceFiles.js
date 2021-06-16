@@ -1,14 +1,15 @@
 /* eslint-disable react/prop-types */
 import React, { useState, useEffect } from 'react'
 import moment from 'moment'
+import { Link } from '@pubsweet/ui'
 import useUploadFile from '../../common/useUploadFile'
-import { Button, FileSection } from '..'
+import { ButtonGroup, Button, FileSection, Tags } from '..'
 import { getDataTableFiles } from './common'
 import {
   versionName as versionNameCol,
-  sourceFile,
   status as statusCol,
 } from '../FileSection/Columns'
+import { getDownloadLink } from '../../common/utils'
 
 const Source = ({
   files = [],
@@ -23,6 +24,8 @@ const Source = ({
   checkboxColumn,
   hideButtonUpload,
   versionName: bcVersion,
+  updateTagFile,
+  showTags = false,
 }) => {
   const {
     dispatch,
@@ -48,10 +51,47 @@ const Source = ({
     })
   }, [files])
 
-  // const [blockLoadPrev, setblockLoadPrev] = useState(false)
+  const sourceTagsOptions = [
+    { label: 'main_xml', value: 'main_xml', color: 'green' },
+  ]
 
   const columns = [
-    sourceFile,
+    {
+      cellRenderer: () => ({ cellData, rowData }) => {
+        return (
+          <>
+            <ButtonGroup>
+              <Link to={getDownloadLink(rowData.sourceFile?.id, 'source')}>
+                {cellData}
+              </Link>
+            </ButtonGroup>
+
+            {showTags && (
+              <Tags
+                defaultSelection={sourceTagsOptions.filter(
+                  x => x.value === rowData.tag,
+                )}
+                onChange={selected => {
+                  selected
+                    ? updateTagFile({
+                        fileId: rowData.bcfId,
+                        tag: selected[0]?.value,
+                      })
+                    : updateTagFile({
+                        fileId: rowData.bcfId,
+                        tag: '',
+                      })
+                }}
+                options={sourceTagsOptions}
+              />
+            )}
+          </>
+        )
+      },
+      dataKey: 'name',
+      disableSort: true,
+      label: 'Source ',
+    },
     versionNameCol(bcVersion),
     statusCol,
     {

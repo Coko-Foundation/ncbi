@@ -4,7 +4,7 @@ type BookComponentVersion {
   created: DateTime
   bookComponentId: ID!
   bookId: ID!
-  sourceFile: BookComponentFile
+  sourceFile: [BookComponentFile]
   convertedFile: BookComponentFile
   versionName: String!
   publishedDate: DateTime
@@ -20,8 +20,11 @@ type BookComponentFile {
   updated: DateTime
   name: String!
   source: String
+  status: String
   mimeType: String!
+  category: String
   versionName: String!
+  tag: String
   bcfId: ID
   parentId: ID
   owner: User
@@ -29,4 +32,5 @@ type BookComponentFile {
 
 extend type Mutation {
   reconvertBookComponent(id: ID!): BookComponent
+  updateTagFile(id: ID!, tag: String!): BookComponentFile
 }

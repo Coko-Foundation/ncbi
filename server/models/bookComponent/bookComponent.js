@@ -272,9 +272,11 @@ class BookComponent extends BaseModel {
       'files.mimeType',
       'files.name',
       'files.category',
+      'book_component_files.tag',
       'book_component_files.version_name',
       'book_component_files.id as bcfId',
       'book_component_files.parentId',
+      'book_component_files.status',
       'book_component_files.ownerId',
     ])
   }
@@ -287,7 +289,7 @@ class BookComponent extends BaseModel {
     }
   }
 
-  async addFile(file, category) {
+  async addFile(file, category, status = null) {
     const { model: BookComponentFile } = require('../bookComponentFile')
 
     const bookComponentFileExists = await BookComponentFile.query()
@@ -313,12 +315,35 @@ class BookComponent extends BaseModel {
         bookComponentVersionId: null,
         category,
         fileId: file.id,
+        status,
         parentId,
         ownerId: file.ownerId,
         versionName,
+        tag: file.tag || null,
       })
 
     return bookComponentFile
+  }
+
+  async getLatestBookComponentVersion() {
+    const { fileVersions } = await this.getBookComponentVersions()
+
+    const bcvLatest = {}
+
+    fileVersions.forEach(bv => {
+      if (bcvLatest[bv.metadata.filename]) {
+        if (
+          parseInt(bcvLatest[bv.metadata.filename].versionName, 10) <
+          parseInt(bv.versionName, 10)
+        ) {
+          bcvLatest[bv.metadata.filename] = bv
+        }
+      } else {
+        bcvLatest[bv.metadata.filename] = bv
+      }
+    })
+
+    return bcvLatest
   }
 
   async createTeams() {

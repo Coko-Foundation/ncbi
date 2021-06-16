@@ -72,7 +72,7 @@ class CreateCommand {
     return createdBookComponent
   }
 
-  async createFileVersion(data = []) {
+  async createFileVersion(data = {}) {
     const bookComponentLatestVersion = await BookComponentVersion.query()
       .findOne({
         bookComponentId: data.bookComponentVersionId,
@@ -102,7 +102,11 @@ class CreateCommand {
 
     if (this.files.length > 0) {
       this.files.forEach(async f => {
-        await bookComponentVersion.addFile(f, f.category)
+        await data.addFile(
+          { ...f, bookComponentId: data.id },
+          f.category,
+          'new-upload',
+        )
       })
     }
 

@@ -93,7 +93,9 @@ const TableContainer = styled.div`
   }
 
   .ReactVirtualized__Table__rowColumn {
+    align-items: baseline;
     border-left: none;
+    display: flex;
   }
 
   .ReactVirtualized__Table__headerRow {
@@ -243,6 +245,7 @@ const Table = ({
       {loadedData.length === 0 ? (
         <center>
           <br />
+
           {noDataMessage}
         </center>
       ) : null}

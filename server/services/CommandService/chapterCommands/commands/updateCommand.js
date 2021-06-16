@@ -1,3 +1,5 @@
+/* eslint-disable no-await-in-loop */
+/* eslint-disable no-return-await */
 const omit = require('lodash/omit')
 
 const {
@@ -38,28 +40,43 @@ class UpdateCommand {
 
     await this.updateDivision(bookComponent)
 
-    const bookComponentLatestVersion = await BookComponentVersion.query()
-      .findOne({
-        bookComponentId: bookComponent.bookComponentVersionId,
-      })
-      .orderBy('created', 'desc')
+    const allFileVersions = Object.values(
+      await bookComponent.getLatestBookComponentVersion(),
+    )
 
-    await BookComponentVersion.query()
-      .patch(omit(this.data, ['componentType', 'parentId', 'id']))
-      .findOne({
-        id: bookComponentLatestVersion.id,
-      })
-      .orderBy('created', 'desc')
-      .returning('*')
+    // eslint-disable-next-line no-plusplus
+    for (let i = 0, len = allFileVersions.length; i < len; i++) {
+      this.data.metadata.fileId = allFileVersions[i].metadata.fileId
+      this.data.metadata.filename = allFileVersions[i].metadata.filename
+      this.data.status = allFileVersions[i].status
+      this.data.versionName = allFileVersions[i].versionName
+
+      await BookComponentVersion.query()
+        .patch(omit(this.data, ['componentType', 'parentId', 'id']))
+        .findOne({
+          id: allFileVersions[i].id,
+        })
+    }
+
+    const fileStatus = status === 'in-review' ? 'in-review' : this.data.status
 
     if (this.files.length > 0) {
-      this.files.forEach(async f => {
-        if (f.bookComponentVersionId === null) {
-          await bookComponent.addFile(f, f.category)
-        } else if (f.bookComponentId === null) {
-          await bookComponentLatestVersion.addFile(f, f.category)
+      // eslint-disable-next-line no-plusplus
+      for (let i = 0, len = this.files.length; i < len; i++) {
+        if (this.files[i].bookComponentVersionId === null) {
+          await bookComponent.addFile(
+            this.files[i],
+            this.files[i].category,
+            fileStatus,
+          )
+        } else if (this.files[i].bookComponentId === null) {
+          await allFileVersions[0].addFile(
+            this.files[i],
+            this.files[i].category,
+            fileStatus,
+          )
         }
-      })
+      }
     }
 
     const book = await Book.query().findOne({ id: bookComponent.bookId })
