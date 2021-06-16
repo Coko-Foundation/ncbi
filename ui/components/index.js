@@ -44,6 +44,7 @@ export {
   Tab,
   Toggle,
   Tags,
+  FixedLoader,
 } from './common'
 
 export { default as SecondaryMenu } from './SecondaryMenu'

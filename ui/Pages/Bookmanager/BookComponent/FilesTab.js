@@ -23,6 +23,8 @@ import {
   TableWithToolbar,
   ActionBar,
   Button,
+  Spinner,
+  FixedLoader,
 } from '../../../components'
 import query from '../graphql'
 
@@ -381,6 +383,13 @@ const Files = ({ values = {}, canUpload }) => {
                 workflow={workflow}
               />
             </Wrapper>
+
+            {isLoadingSubmit && (
+              <FixedLoader>
+                <Spinner />
+                Submiting files...
+              </FixedLoader>
+            )}
 
             <ActionBar
               leftComponent={[
