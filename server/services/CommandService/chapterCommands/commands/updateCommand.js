@@ -73,18 +73,16 @@ class UpdateCommand {
     }
 
     // update source files
-    try {
-      const latestSource = await bookComponent.getLatestBookComponentFiles(
-        'source',
-      )
+    const latestSource = await bookComponent.getLatestBookComponentFiles(
+      'source',
+    )
 
-      await BookComponentFile.query()
-        .patch({ status: fileStatus })
-        .where({ id: latestSource.map(ls => ls.id) })
-        .debug()
-    } catch (e) {
-      console.log(e)
-    }
+    await BookComponentFile.query()
+      .patch({ status: fileStatus })
+      .whereIn(
+        'id',
+        latestSource.map(ls => ls.id),
+      )
 
     const book = await Book.query().findOne({ id: bookComponent.bookId })
     await book.updateStatus()
