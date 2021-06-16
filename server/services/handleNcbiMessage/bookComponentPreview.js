@@ -43,9 +43,11 @@ class BookComponentPreview extends HandleNcbiMessage {
         },
       )
 
-      const bookComponent = await BookComponent.query().findOne({
-        id: bookComponentId,
-      })
+      const bookComponent = await BookComponent.query()
+        .findOne({
+          id: bookComponentId,
+        })
+        .throwIfNotFound()
 
       const allFileVersions = Object.values(
         await bookComponent.getLatestBookComponentVersion(),

@@ -11,24 +11,14 @@ class SubmitComponent {
   }
 
   async run() {
-    await BookComponent.query()
+    const bookComponent = await BookComponent.query()
       .patch({ status: 'converting' })
       .findOne({ id: this.id })
       .returning('*')
 
-    const filesConverted = await BookComponentFile.query()
-      .select(['*'])
-      .distinctOn('book_component_files.parent_id')
-      .joinEager('file')
-      .where({
-        bookComponentId: this.id,
-      })
-      .whereNot({
-        'book_component_files.category': 'converted',
-      })
-      .orderByRaw(
-        '"book_component_files"."parent_id" , "book_component_files"."created" desc',
-      )
+    const filesConverted = await bookComponent.getLatestBookComponentFiles(
+      'source',
+    )
 
     await BookComponentFile.query()
       .patch({ status: 'converting' })

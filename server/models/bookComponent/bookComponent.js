@@ -346,6 +346,22 @@ class BookComponent extends BaseModel {
     return bcvLatest
   }
 
+  getLatestBookComponentFiles(category) {
+    const { BookComponentFile } = require('@pubsweet/models')
+
+    return BookComponentFile.query()
+      .select(['*'])
+      .distinctOn('book_component_files.parent_id')
+      .joinEager('file')
+      .where({
+        bookComponentId: this.id,
+        'book_component_files.category': category,
+      })
+      .orderByRaw(
+        '"book_component_files"."parent_id" , "book_component_files"."created" desc',
+      )
+  }
+
   async createTeams() {
     const { Team } = require('@pubsweet/models')
 

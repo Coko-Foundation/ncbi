@@ -5,6 +5,7 @@ const omit = require('lodash/omit')
 const {
   Book,
   BookComponent,
+  BookComponentFile,
   BookComponentVersion,
   Division,
 } = require('@pubsweet/models')
@@ -63,21 +64,22 @@ class UpdateCommand {
     if (this.files.length > 0) {
       // eslint-disable-next-line no-plusplus
       for (let i = 0, len = this.files.length; i < len; i++) {
-        if (this.files[i].bookComponentVersionId === null) {
-          await bookComponent.addFile(
-            this.files[i],
-            this.files[i].category,
-            fileStatus,
-          )
-        } else if (this.files[i].bookComponentId === null) {
-          await allFileVersions[0].addFile(
-            this.files[i],
-            this.files[i].category,
-            fileStatus,
-          )
-        }
+        await bookComponent.addFile(
+          this.files[i],
+          this.files[i].category,
+          fileStatus,
+        )
       }
     }
+
+    // update source files
+    const latestSource = await bookComponent.getLatestBookComponentFiles(
+      'source',
+    )
+
+    await BookComponentFile.query()
+      .patch({})
+      .where({ id: latestSource.map(ls => ls.id) })
 
     const book = await Book.query().findOne({ id: bookComponent.bookId })
     await book.updateStatus()
