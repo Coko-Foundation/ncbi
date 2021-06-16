@@ -9,6 +9,6 @@ create table organisations (
   agreement Boolean NOT NULL default false,
   publisher_id text,
   settings jsonb,
-  book_count text,
+  book_count text default 0,
   document tsvector
 );
