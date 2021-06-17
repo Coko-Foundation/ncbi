@@ -11,6 +11,8 @@ import {
   ModalFooter,
   ModalHeader,
   Button,
+  FixedLoader,
+  Spinner,
 } from '../../../../components'
 import { FormBookSettings } from '../Form'
 
@@ -29,7 +31,7 @@ const Root = styled.div`
 export default ({ refetchData, book }) => {
   const [modalIsOpen, setIsOpen] = useState(false)
   const modalRef = useRef(null)
-  const [updateBookMetadata] = useMutation(query.UPDATE_BOOK)
+  const [updateBookMetadata, { loading }] = useMutation(query.UPDATE_BOOK)
   return (
     <Root>
       <ActionButton
@@ -41,13 +43,16 @@ export default ({ refetchData, book }) => {
       >
         Settings
       </ActionButton>
+
       <Modal isOpen={modalIsOpen}>
         <ModalHeader hideModal={() => setIsOpen(false)}>
           Settings: <BookTitle>{book.title}</BookTitle>
         </ModalHeader>
+
         <ModalBody>
           <FormBookSettings formikFormRef={modalRef} values={book} />
         </ModalBody>
+
         <ModalFooter>
           <Button
             data-test-id="save-book-settings"
@@ -63,7 +68,7 @@ export default ({ refetchData, book }) => {
                 })
 
                 setIsOpen(false)
-                Object.assign(book.settings, formData.settings)
+                // Object.assign(book.settings, formData.settings)
               }
             }}
             status="primary"
@@ -81,6 +86,13 @@ export default ({ refetchData, book }) => {
           </Button>
         </ModalFooter>
       </Modal>
+
+      {loading && (
+        <FixedLoader>
+          <Spinner />
+          Saving Settings
+        </FixedLoader>
+      )}
     </Root>
   )
 }
