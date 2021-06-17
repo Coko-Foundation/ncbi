@@ -1,7 +1,14 @@
 const omit = require('lodash/omit')
 const uuid = require('uuid')
 
-const { BookComponent, Channel, Book } = require('@pubsweet/models')
+const {
+  BookComponent,
+  Channel,
+  Book,
+  NcbiNotificationMessage,
+  BookComponentFile,
+  Issue,
+} = require('@pubsweet/models')
 
 class NewVersionCommand {
   constructor(data) {
@@ -44,7 +51,20 @@ class NewVersionCommand {
       }),
     )
 
-    await clonedComponent.save(trx)
+    const savedPreviousComponent = await clonedComponent.save(trx)
+
+    await BookComponentFile.query(trx)
+      .patch({ bookComponentId: savedPreviousComponent.id })
+      .whereNot({ category: 'supplement' })
+      .andWhere('bookComponentId', this.data.id)
+
+    await NcbiNotificationMessage.query(trx)
+      .patch({ bookComponentId: savedPreviousComponent.id })
+      .andWhere('bookComponentId', this.data.id)
+
+    await Issue.query(trx)
+      .patch({ bookComponentId: savedPreviousComponent.id })
+      .andWhere('bookComponentId', this.data.id)
 
     await trx.commit()
 
