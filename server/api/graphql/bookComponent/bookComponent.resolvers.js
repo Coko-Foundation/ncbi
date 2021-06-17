@@ -266,6 +266,10 @@ const submitBookComponents = async (_, { bookComponents }, context) => {
     }),
   )
 
+  if (flatten(dbFileModels).length === 0) {
+    throw new UserInputError('There are no files to sent for Conversion')
+  }
+
   let book = await Book.query().findOne({ id: bookId })
 
   let action = ''
