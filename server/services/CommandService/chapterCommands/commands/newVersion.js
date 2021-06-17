@@ -42,7 +42,7 @@ class NewVersionCommand {
     const newVersion = await bookComponent.save(trx)
 
     const clonedComponent = new BookComponent(
-      Object.assign(omit(this.data, ['id']), {
+      Object.assign(omit(this.data, ['id', 'alias']), {
         bookComponentVersionId,
         parentId: this.data.id,
         publishedDate: new Date().toISOString(),
