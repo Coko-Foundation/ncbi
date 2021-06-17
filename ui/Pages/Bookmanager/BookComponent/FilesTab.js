@@ -247,6 +247,7 @@ const Files = ({ values = {}, canUpload }) => {
               {chapterIndependently ? (
                 <SourceConvertedFiles
                   checkboxColumn={checkboxColumn}
+                  convertedFiles={convertedFile}
                   disableUploadButton={isFileConverting}
                   files={sourceFiles}
                   hideButtonUpload={canUpload}

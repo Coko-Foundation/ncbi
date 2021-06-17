@@ -27,6 +27,7 @@ const ButtonWrapper = styled.div`
 
 const SourceConvertedFiles = ({
   files = [],
+  convertedFiles,
   disableUploadButton,
   saveFileVersion,
   refetchQueries,
@@ -75,15 +76,22 @@ const SourceConvertedFiles = ({
     statusCol,
     {
       cellRenderer: () => ({ cellData, rowData }) => {
-        if (!rowData.convertedFile) return '-'
-        const link = `${config['pubsweet-client'].baseUrl}/downloadFileVersion?id=${rowData.convertedFile.id}&category=converted`
+        const lastItem = cellData.length - 1
+
+        const convertedFile = convertedFiles.find(
+          x => x.bcfId === cellData[lastItem],
+        )
+
+        if (!convertedFile) return '-'
+
+        const link = `${config['pubsweet-client'].baseUrl}/downloadFileVersion?id=${convertedFile.id}&category=converted`
         return (
           <ButtonWrapper>
             <div>
-              <Link to={link}>{cellData?.name}</Link>
+              <Link to={link}>{convertedFile?.name}</Link>
             </div>
 
-            {rowData.id === files[0].id && (
+            {convertedFile.versionName === files[0].versionName && (
               <div>
                 <Button
                   disabled={
@@ -114,7 +122,7 @@ const SourceConvertedFiles = ({
           </ButtonWrapper>
         )
       },
-      dataKey: 'convertedFile',
+      dataKey: 'relatedBookComponentFile',
       disableSort: true,
       label: 'Converted ',
       width: 800,
