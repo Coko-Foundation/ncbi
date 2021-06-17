@@ -39,6 +39,7 @@ const SourceConvertedFiles = ({
   checkboxColumn,
   hideButtonUpload,
   versionName: versionNameBC,
+  fileName,
 }) => {
   const {
     dispatch,
@@ -48,7 +49,7 @@ const SourceConvertedFiles = ({
     open,
   } = useUploadFile({
     validationFn: filesuploaded => {
-      return validateFileName(filesuploaded, files[0]?.name)
+      return validateFileName(filesuploaded, fileName)
     },
   })
 
