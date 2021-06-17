@@ -28,7 +28,6 @@ import {
   LastPublishedDate,
   StatusView,
   getNavigationCompoennts,
-  getComponentFileName,
 } from './bookManagerFunctions'
 
 const Wrapper = styled.div`
@@ -211,7 +210,7 @@ const BookComponentPage = props => {
     bookComponentId,
   )
 
-  const filename = getComponentFileName(bookComponent)
+  const filename = bookComponent?.getBookComponent.metadata.filename
   let iconName = 'book'
 
   if (
