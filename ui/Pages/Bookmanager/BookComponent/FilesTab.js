@@ -234,6 +234,12 @@ const Files = ({ values = {}, canUpload }) => {
       variables: {
         bookComponents: [id],
       },
+    }).catch(e => {
+      Notification({
+        title: 'Error happened while submiting',
+        message: e.message,
+        type: 'danger',
+      })
     })
   }
 

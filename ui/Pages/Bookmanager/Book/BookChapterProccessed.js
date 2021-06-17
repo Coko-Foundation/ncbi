@@ -152,13 +152,13 @@ const BookManagerPage = ({
       variables: {
         bookComponents: selectedRows.map(selected => selected.id),
       },
-    }).catch(() => {
+    }).catch(e => {
       Notification({
         title: 'Error happened while submiting',
-        type: 'error',
+        message: e.message,
+        type: 'danger',
       })
     })
-    // isSubmiting?Notification({title:"Submiting...", type:'warning'})
   }
 
   const Publish =
