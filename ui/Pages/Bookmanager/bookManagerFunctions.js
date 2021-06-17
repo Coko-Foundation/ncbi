@@ -516,14 +516,22 @@ export const getNavigationCompoennts = (bookObject, bookComponentId) => {
 
   if (bookObject.bookComponents) {
     const divisionId = bookObject?.bookComponents?.find(
-      x => x.bookComponentVersionId === bookComponentId,
+      x =>
+        x.bookComponentVersionId === bookComponentId ||
+        x.publishedVersions.some(
+          y => y.bookComponentVersionId === bookComponentId,
+        ),
     )?.divisionId
 
     const divisionBookComponents =
       bookObject.divisions.find(x => x.id === divisionId)?.bookComponents || []
 
     const curBvId = bookObject.bookComponents.find(
-      x => x.bookComponentVersionId === bookComponentId,
+      x =>
+        x.bookComponentVersionId === bookComponentId ||
+        x.publishedVersions.some(
+          y => y.bookComponentVersionId === bookComponentId,
+        ),
     )?.id
 
     const currentIndex = divisionBookComponents?.findIndex(x => x === curBvId)
