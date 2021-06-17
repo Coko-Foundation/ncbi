@@ -142,8 +142,8 @@ class FtpSubmitPackage extends HandleNcbiMessage {
       const { data: createdBookComponent } = await Chapter.createVersion({
         bookId: book.id,
         componentType: 'chapter',
-        filename: source.name,
-        fileId: source.id,
+        filename: source.find(s => s.category === 'source').name,
+        fileId: source.find(s => s.category === 'source').id,
         ownerId: null,
         files,
         isWholeBook: submitMeta.submissionType === 'book',
