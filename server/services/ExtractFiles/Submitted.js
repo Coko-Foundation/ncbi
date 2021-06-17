@@ -45,7 +45,10 @@ class Submitted extends ExtractFiles {
     // Set main_xml tag if there is no main_xml at manifest
     if (fileToSave.every(f => f.tag === null)) {
       const objIndex = fileToSave.findIndex(f => f.fileType === 'book')
-      fileToSave[objIndex].tag = 'main_xml'
+
+      if (objIndex >= 0) {
+        fileToSave[objIndex].tag = 'main_xml'
+      }
     }
 
     return await Promise.all(
