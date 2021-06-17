@@ -49,6 +49,7 @@ const Files = ({ values = {}, canUpload }) => {
   const { currentUser } = useContext(CurrentUserContext)
   // Both workflows allow file uploads in the UI, however in the PDF workflow only System admins and the PDF2XML vendor have permission to do this.
   const { isPDF2XMLVendor, isSysAdmin } = currentUser.auth
+  const fileName = values.metadata.filename
 
   const {
     fileVersions,
@@ -249,6 +250,7 @@ const Files = ({ values = {}, canUpload }) => {
                   checkboxColumn={checkboxColumn}
                   convertedFiles={convertedFile}
                   disableUploadButton={isFileConverting}
+                  fileName={fileName}
                   files={sourceFiles}
                   hideButtonUpload={canUpload}
                   isUploading={isUploading}

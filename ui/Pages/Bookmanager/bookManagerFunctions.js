@@ -552,16 +552,3 @@ export const getNavigationCompoennts = (bookObject, bookComponentId) => {
 
   return { prevComp, nextComp }
 }
-
-export const getComponentFileName = bookComponent => {
-  let filename = ''
-
-  if (bookComponent?.getBookComponent.fileVersions?.length > 0) {
-    filename = bookComponent?.getBookComponent?.fileVersions[0].sourceFile?.name
-  } else if (bookComponent?.getBookComponent.publishedVersions.length > 0) {
-    filename =
-      bookComponent?.getBookComponent?.publishedVersions[0].metadata?.filename
-  }
-
-  return filename
-}
