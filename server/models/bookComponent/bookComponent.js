@@ -321,6 +321,7 @@ class BookComponent extends BaseModel {
         versionName,
         tag: file.tag || null,
       })
+      .returning('*')
 
     return bookComponentFile
   }

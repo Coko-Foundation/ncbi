@@ -704,6 +704,7 @@ const GET_BOOK_COMPONENT = gql`
       }
       sourceFiles {
         ${bookComponentFile}
+        relatedBookComponentFile
       }
     }
   }

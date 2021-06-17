@@ -7,6 +7,7 @@ const {
   BookComponent,
   BookComponentFile,
   BookComponentVersion,
+  SourceConvertedFile,
   Division,
 } = require('@pubsweet/models')
 
@@ -61,14 +62,20 @@ class UpdateCommand {
 
     const fileStatus = status === 'in-review' ? 'in-review' : this.data.status
 
+    let converted = null
+
     if (this.files.length > 0) {
       // eslint-disable-next-line no-plusplus
       for (let i = 0, len = this.files.length; i < len; i++) {
-        await bookComponent.addFile(
+        const bookComponentFile = await bookComponent.addFile(
           this.files[i],
           this.files[i].category,
           fileStatus,
         )
+
+        if (bookComponentFile.category === 'converted') {
+          converted = bookComponentFile
+        }
       }
     }
 
@@ -83,6 +90,15 @@ class UpdateCommand {
         'id',
         latestSource.map(ls => ls.id),
       )
+
+    if (converted) {
+      await SourceConvertedFile.query().insert(
+        latestSource.map(source => ({
+          sourceId: source.id,
+          convertedId: converted.id,
+        })),
+      )
+    }
 
     const book = await Book.query().findOne({ id: bookComponent.bookId })
     await book.updateStatus()

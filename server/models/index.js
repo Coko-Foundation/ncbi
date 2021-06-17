@@ -9,6 +9,7 @@ const File = require('./file')
 const User = require('./user')
 const TeamMember = require('./team')
 const NcbiNotificationMessage = require('./ncbiNotificationMessage')
+const SourceConvertedFile = require('./sourceConvertedFile')
 
 module.exports = {
   ActivityLog,
@@ -22,4 +23,5 @@ module.exports = {
   Organisation,
   TeamMember,
   User,
+  SourceConvertedFile,
 }

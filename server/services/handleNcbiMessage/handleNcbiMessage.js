@@ -73,6 +73,7 @@ class HandleNcbiMessage {
       files.push({
         ...this.extract.filesCategory[id].convertedFile,
         bookComponentVersionId: null,
+        category: 'converted',
         ownerId,
       })
     }
@@ -81,6 +82,7 @@ class HandleNcbiMessage {
       (this.extract.filesCategory[id].source || []).map(source => ({
         ...source,
         bookComponentVersionId: null,
+        category: 'source',
         ownerId,
       })),
     )
@@ -89,6 +91,7 @@ class HandleNcbiMessage {
       (this.extract.filesCategory[id].pdf || []).map(pdf => ({
         ...pdf,
         bookComponentVersionId: null,
+        category: 'pdf',
         ownerId,
       })),
     )
@@ -97,6 +100,7 @@ class HandleNcbiMessage {
       (this.extract.filesCategory[id].support || []).map(support => ({
         ...support,
         bookComponentVersionId: null,
+        category: 'support',
         ownerId,
       })),
     )
@@ -105,6 +109,7 @@ class HandleNcbiMessage {
       (this.extract.filesCategory[id].image || []).map(image => ({
         ...image,
         bookComponentVersionId: null,
+        category: 'image',
         ownerId,
       })),
     )

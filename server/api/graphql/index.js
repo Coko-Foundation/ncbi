@@ -23,6 +23,7 @@ fs.readdirSync(normalizedPath)
         if (typeDefs) {
           Defs.push(typeDefs)
         }
+
         if (resolvers) {
           Rslvs = merge({}, Rslvs, resolvers)
         }

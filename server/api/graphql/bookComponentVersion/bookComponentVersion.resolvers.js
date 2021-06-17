@@ -4,7 +4,12 @@
 /* eslint-disable no-param-reassign */
 // const pubsweetServer = require('pubsweet-server')
 
-const { BookComponent, User, BookComponentFile } = require('@pubsweet/models')
+const {
+  BookComponent,
+  User,
+  BookComponentFile,
+  SourceConvertedFile,
+} = require('@pubsweet/models')
 
 const PreviewCreate = require('../../../services/bookComponent/previewCreate')
 
@@ -49,6 +54,15 @@ module.exports = {
       return await User.query().findOne({
         id: bookComponentFile.ownerId,
       })
+    },
+    async relatedBookComponentFile({ category, bcfId: sourceId }) {
+      if (category !== 'source') return []
+
+      const related = await SourceConvertedFile.query().where({
+        sourceId,
+      })
+
+      return related.map(r => r.convertedId)
     },
   },
   Mutation: {

@@ -20,6 +20,7 @@ type BookComponentFile {
   updated: DateTime
   name: String!
   source: String
+  relatedBookComponentFile: [ID]
   status: String
   mimeType: String!
   category: String

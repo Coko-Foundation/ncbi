@@ -18,6 +18,7 @@ module.exports = [
   './server/models/ncbiNotificationMessage',
   './server/models/collection',
   './server/models/dashboardView',
+  './server/models/sourceConvertedFile',
   './server/services/events/eventService',
   './server/api/rest/book',
   './server/api/rest/bookComponentVersion',
