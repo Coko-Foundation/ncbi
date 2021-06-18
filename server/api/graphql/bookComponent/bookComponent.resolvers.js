@@ -99,7 +99,9 @@ const uploadFile = async (_, { files, id, category }, context) => {
               const fileServiceSource = new FileService({
                 category,
                 fileSize,
-                mimeType: (await FileType.fromBuffer(sourceBuffer)).mime,
+                mimeType:
+                  ((await FileType.fromBuffer(sourceBuffer)) || {}).mime ||
+                  'text/plain',
                 name: filename,
                 source: sourceBuffer,
               })

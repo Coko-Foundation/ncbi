@@ -89,7 +89,10 @@ class Submitted extends ExtractFiles {
     }
 
     return await Promise.all(
-      fileToSave.map(async filename => await this.fileSave(filename)),
+      fileToSave.map(async filename => {
+        const file = await this.fileSave(filename)
+        return { ...file, tag: filename.tag }
+      }),
     )
   }
 
