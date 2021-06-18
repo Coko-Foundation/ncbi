@@ -46,8 +46,9 @@ const getBook = async (_, args, ctx) => {
 
   const book = await (await Book.query().findOne({ id })).getDivisions()
 
-  const { fileCover } = await book.getFile()
-  const { fileAbstract } = await book.getFileAbstract()
+  const { bookCover: fileCover } = await book.getFile()
+  const { abstractCover: fileAbstract } = await book.getFileAbstract()
+
   let bookComponents = flatten(
     book.divisions.map(division => division.bookComponents),
   )

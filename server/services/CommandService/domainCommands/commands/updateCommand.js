@@ -118,7 +118,7 @@ class UpdateCommand {
 
         this.data = cloneDeep({
           ...this.data,
-          fileIdAbstract: abstractfile.id,
+          fileAbstract: abstractfile.id,
         })
       }
 

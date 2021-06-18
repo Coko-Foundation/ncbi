@@ -35,7 +35,7 @@ class Book extends BaseModel {
         modelClass: Organisation,
         relation: Model.BelongsToOneRelation,
       },
-      fileCover: {
+      bookCover: {
         join: {
           from: 'books.file_cover',
           to: 'files.id',
@@ -43,7 +43,7 @@ class Book extends BaseModel {
         modelClass: File,
         relation: Model.HasOneRelation,
       },
-      fileAbstract: {
+      abstractCover: {
         join: {
           from: 'books.file_abstract',
           to: 'files.id',
@@ -381,11 +381,11 @@ class Book extends BaseModel {
   }
 
   getFile() {
-    return this.$query().joinEager('fileCover')
+    return this.$query().joinEager('bookCover')
   }
 
   getFileAbstract() {
-    return this.$query().joinEager('fileAbstract')
+    return this.$query().joinEager('abstractCover')
   }
 
   async updateStatus() {
