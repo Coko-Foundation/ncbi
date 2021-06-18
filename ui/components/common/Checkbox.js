@@ -49,14 +49,16 @@ const Input = styled.input`
  * Often useful in forms, but not limited to them.
  */
 const Checkbox = ({
+  checked,
+  className,
+  'data-test-id': dataTestId,
+  disabled,
   label,
   name,
-  disabled,
-  'data-test-id': dataTestId,
-  checked,
   onClick,
 }) => (
   <Label
+    className={className}
     data-test-id={dataTestId}
     disabled={disabled}
     onClick={disabled ? null : onClick}

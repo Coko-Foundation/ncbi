@@ -49,7 +49,7 @@ const TextFieldUI = styled(TextField)`
     border-radius: ${th('borderRadius')};
     border-style: solid;
     border-width: 1px;
-    color: ${th('fontColor')};
+    color: ${th('colorText')};
   }
 `
 

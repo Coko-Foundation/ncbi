@@ -1,23 +1,29 @@
 /* eslint-disable no-underscore-dangle */
-/* eslint-disable no-unused-vars */
 /* eslint-disable react/prop-types */
-import React, { useState, useContext } from 'react'
+
+import React, { useContext, useState } from 'react'
 import styled from 'styled-components'
+import { debounce } from 'lodash'
+
 import { TextField } from '@pubsweet/ui'
 import { grid } from '@pubsweet/ui-toolkit'
+
 import query from '../graphql'
+import ConstantsContext from '../../../../app/constantsContext'
 import { Table } from '../../../components/Datatable'
 import useMenu from '../../../common/useMenu'
+
 import {
-  Status,
-  DocumentIcon,
-  TableWithToolbar,
-  Button,
-  NavBar,
-  SvgIcon,
-  Filter,
   ButtonGroup,
+  Checkbox,
+  DocumentIcon,
+  Status,
+  SvgIcon,
+  TableWithToolbar,
 } from '../../../components'
+
+import SelectField from '../../../components/FormElements/SelectField'
+
 // import CurrentUserContext from '../../../../app/userContext'
 
 import {
@@ -37,8 +43,45 @@ const Root = styled.div`
   width: 100%;
 `
 
+const Top = styled.div`
+  display: flex;
+  flex-direction: column;
+`
+
+const FiltersRow = styled.div`
+  display: flex;
+  justify-content: flex-end;
+  padding: ${grid(1)} ${grid(2)};
+`
+
+const Filter = styled(SelectField)`
+  width: 200px;
+
+  &:not(:last-child) {
+    margin-right: ${grid(1)};
+  }
+`
+
+const StyledCheckbox = styled(Checkbox)`
+  margin-right: ${grid(2)};
+`
+
 const ButtonsWrapper = styled.div`
+  align-items: center;
+  display: flex;
+  justify-content: ${props =>
+    props.showLeftSide ? 'space-between' : 'flex-end'};
   padding: 0 ${grid(2)};
+`
+
+const RightContainer = styled.div`
+  display: flex;
+`
+
+const StyledTextField = styled(TextField)`
+  display: inline-flex;
+  margin-bottom: 0;
+  width: 400px;
 `
 
 const TitleWrap = styled.div`
@@ -55,47 +98,22 @@ const TitleWrap = styled.div`
   }
 `
 
-const SearchMenu = ({ triggerSearch }) => {
+const Search = ({ triggerSearch }) => {
   const [textSearch, setTextSearch] = useState('')
+
+  const handleChange = e => {
+    const val = e.target.value
+    setTextSearch(val)
+
+    triggerSearch(val)
+  }
+
   return (
-    <TextField
-      onChange={event => setTextSearch(event.target.value)}
+    <StyledTextField
+      onChange={handleChange}
       placeholder="Search"
       value={textSearch}
     />
-  )
-}
-
-const HideArchive = () => <Button>Hide archived</Button>
-const FilterButton = () => <Button icon="filter" />
-
-const filterItems = [
-  {
-    label: 'Organization',
-    elements: [
-      { label: 'organization X', isChecked: false },
-      { label: 'organization Y', isChecked: false },
-      { label: 'organization Z', isChecked: false },
-    ],
-  },
-  {
-    label: 'Edition',
-    elements: [
-      { label: '1st Edition', isChecked: false },
-      { label: '2nd Edition', isChecked: false },
-    ],
-  },
-]
-
-const NavigationBar = () => {
-  const title = 'Collections and books'
-  const [filterOpened, setFilterOpened] = useState(false)
-  return (
-    <div>
-      <NavBar>{title}</NavBar>
-
-      <Filter isOpened={filterOpened} items={filterItems} />
-    </div>
   )
 }
 
@@ -110,7 +128,13 @@ const BooksCollectionsPage = ({
     },
   },
 }) => {
+  const { s } = useContext(ConstantsContext)
+
   const [searchValue, setSearchValue] = useState('')
+  const [showFilters, setShowFilters] = useState(false)
+  const [selectedWorkflow, setSelectedWorkflow] = useState(null)
+  const [selectedType, setSelectedType] = useState(null)
+  const [selectedStatus, setSelectedStatus] = useState(null)
 
   const bookQuery = query.GET_DASHBOARD
   // eslint-disable-next-line no-restricted-globals
@@ -119,7 +143,8 @@ const BooksCollectionsPage = ({
   const columns = [
     {
       cellRenderer: () => ({ cellData }) => (
-        <DocumentIcon format={cellData || 'word'} /> // todo: this has to be changed depending on the collection type
+        // todo: this has to be changed depending on the collection type
+        <DocumentIcon format={cellData || 'word'} />
       ),
       dataKey: 'workflow',
       disableSort: true,
@@ -160,7 +185,6 @@ const BooksCollectionsPage = ({
               title={cellData}
             />
           </strong>
-
           <span> {rowData.organisation?.name}</span>
         </TitleWrap>
       ),
@@ -200,7 +224,42 @@ const BooksCollectionsPage = ({
     // page: [<CreateBook key={1} />],
   })
 
-  const criteria = [{ field: 'title', operator: { fullSearch: searchValue } }]
+  const criteria = [
+    {
+      or: [
+        {
+          field: 'title',
+          operator: {
+            contains: searchValue,
+          },
+        },
+        {
+          field: 'alias',
+          operator: {
+            eq: searchValue,
+          },
+        },
+      ],
+    },
+    {
+      field: 'workflow',
+      operator: {
+        eq: selectedWorkflow,
+      },
+    },
+    {
+      field: 'type',
+      operator: {
+        eq: selectedType,
+      },
+    },
+    {
+      field: 'status',
+      operator: {
+        eq: selectedStatus,
+      },
+    },
+  ]
 
   isPDF2XMLVendor
     ? criteria.push({
@@ -214,15 +273,80 @@ const BooksCollectionsPage = ({
 
   return (
     <Root>
-      {canCreateBookCollection && (
-        <ButtonsWrapper>
-          <ButtonGroup>
-            <CreateBook organization={organization} />
+      <Top>
+        <ButtonsWrapper showLeftSide={canCreateBookCollection}>
+          {canCreateBookCollection && (
+            <ButtonGroup>
+              <CreateBook organization={organization} />
+              <Collection organization={organization} />
+            </ButtonGroup>
+          )}
 
-            <Collection organization={organization} />
-          </ButtonGroup>
+          <RightContainer>
+            <StyledCheckbox
+              checked={showFilters}
+              label="Show filters"
+              onClick={() => setShowFilters(!showFilters)}
+            />
+
+            <Search
+              triggerSearch={debounce(v => {
+                setSearchValue(v)
+              }, 500)}
+            />
+          </RightContainer>
         </ButtonsWrapper>
-      )}
+
+        {showFilters && (
+          <FiltersRow>
+            <Filter
+              isClearable
+              onChange={v => {
+                if (!v) setSelectedWorkflow(null)
+                if (v) setSelectedWorkflow(v.value)
+              }}
+              options={[
+                { value: 'word', label: 'Word' },
+                { value: 'xml', label: 'XML' },
+                { value: 'pdf', label: 'PDF' },
+              ]}
+              placeholder="Source"
+            />
+
+            <Filter
+              isClearable
+              onChange={v => {
+                if (!v) setSelectedWorkflow(null)
+                if (v) setSelectedType(v.value)
+              }}
+              options={[
+                { value: 'book', label: 'Book' },
+                { value: 'collection', label: 'Collection' },
+              ]}
+              placeholder="Type"
+            />
+
+            <Filter
+              isClearable
+              onChange={v => {
+                if (!v) setSelectedStatus(null)
+                if (v) setSelectedStatus(v.value)
+              }}
+              options={[
+                { value: 'new-book', label: s('status.newBook') },
+                { value: 'converting', label: s('status.converting') },
+                { value: 'in-production', label: s('status.inProduction') },
+                { value: 'error', label: s('status.error') },
+                { value: 'preview', label: s('status.preview') },
+                { value: 'in-review', label: s('status.inReview') },
+                { value: 'pre-published', label: s('status.pre-published') },
+                { value: 'published', label: s('status.published') },
+              ]}
+              placeholder="Status"
+            />
+          </FiltersRow>
+        )}
+      </Top>
 
       <TableWithToolbar
         pushRightAfter={3}

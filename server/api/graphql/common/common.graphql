@@ -13,9 +13,10 @@ input FileUploadInput {
 }
 
 input SearchCriteria {
-  field: String!
-  operator: OperatorInput!
+  field: String
+  operator: OperatorInput
   conjunction: String
+  or: [SearchCriteria!]
 }
 
 type MetadataOutput {
@@ -25,8 +26,8 @@ type MetadataOutput {
 }
 
 input SearchModelInput {
-  skip: ID!
-  take: ID!
+  skip: ID
+  take: ID
   search: SearchInput
   sort: SortInput
 }

@@ -58,7 +58,7 @@ const TextField = css`
     border-radius: ${th('borderRadius')};
     border-style: solid !important;
     border-width: 1px;
-    color: ${th('fontColor')};
+    color: ${th('colorText')};
     height: 34px;
 
     ${props => props.readOnly && readOnly};
@@ -71,7 +71,7 @@ const TextField = css`
   }
 
   > label {
-    color: ${th('fontColor')};
+    color: ${th('colorText')};
     font-size: 12pt;
     margin-bottom: calc(${th('gridUnit')} / 2);
     text-align: start;
@@ -90,7 +90,7 @@ const TextArea = css`
   margin-bottom: calc(${th('gridUnit')} * 2);
 
   > label {
-    color: ${th('fontColor')};
+    color: ${th('colorText')};
     font-size: 12pt;
     margin-bottom: calc(${th('gridUnit')} / 2);
     text-align: start;
@@ -146,20 +146,32 @@ const Bullet = css`
 
 const edits = {
   fontDefault: 'Source Sans Pro',
-  colorText: '#212121',
+  fontInterface: "'Source Sans Pro'",
+  lineHeightBase: '24px',
+
   borderRadius: '2px',
+
+  menuItemHeight: '32px',
+
   buttonBorderColor: '#ffffff',
   bottomBorderColor: '#C4C4C4',
+
+  navColor: '#eeeeee',
+
   colorApprove: '#578000',
-  colorPrimary: '#205493',
-  colorSecondary: '#5792D8',
   colorBorder: '#aeb0b5',
-  colorErrorLight: '#B40422',
-  colorSuccess: '#2E8540',
   colorDisabled: '#BDBDBD',
-  borderColor: '#aeb0b5',
-  colorTextPlaceholder: '#E7E7E7',
+  colorErrorLight: '#B40422',
   colorInnerBorder: '#D9D9DA',
+  colorPrimary: '#205493',
+  colorPrimaryDark: '#212121',
+  colorPrimaryDarker: '#205493',
+  colorRedPrimary: '#E31C3D',
+  colorSecondary: '#5792D8',
+  colorSuccess: '#2E8540',
+  colorText: '#212121',
+  colorTextPlaceholder: '#E7E7E7',
+  colorWhite: '#ffffff;',
 
   // colors for statuses
   colorRevise: '#FDB81E',
@@ -168,14 +180,7 @@ const edits = {
   colorWarning: '#FDB81E',
   colorArchive: '#BEBEBE',
   // -end- colors for statuses
-  fontColor: '#212121',
-  colorRedPrimary: '#E31C3D',
-  menuItemHeight: '32px',
-  navColor: '#eeeeee',
-  fontInterface: "'Source Sans Pro'",
-  colorPrimaryDark: '#212121',
-  colorPrimaryDarker: '#205493',
-  colorWhite: '#ffffff;',
+
   cssOverrides: {
     ui: {
       Accordion,
@@ -192,7 +197,14 @@ const edits = {
       },
     },
   },
-  Modal: { defaultStyles: { overlay: { backgroundColor: 'rgba(0,0,0,0.8)' } } },
+
+  Modal: {
+    defaultStyles: {
+      overlay: {
+        backgroundColor: 'rgba(0,0,0,0.8)',
+      },
+    },
+  },
 }
 
 const editedTheme = merge(cokoTheme, edits)
