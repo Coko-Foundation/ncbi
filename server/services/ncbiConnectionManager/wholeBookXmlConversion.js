@@ -1,4 +1,5 @@
 const moment = require('moment')
+const { BookComponentFile } = require('@pubsweet/models')
 const Package = require('./package')
 
 const FTP_XML_INPUT_PATH = '/convert/xml/book/in/'
@@ -35,12 +36,19 @@ class WholeBookXmlPackage extends Package {
     return FTP_XML_INPUT_PATH
   }
 
-  buildPackage() {
-    // this.data.main_xml = this.files[0].name
+  async buildPackage() {
+    const bcf = await BookComponentFile.query()
+      .whereIn(
+        'fileId',
+        this.files.map(f => f.id),
+      )
+      .andWhere('tag', 'main_xml')
+      .first()
+      .debug()
 
-    this.data.main_xml = this.files.find(
-      f => f.name === '978-3-030-47318-1_Book.xml',
-    ).name
+    const file = await File.query().findOne({ id: bcf.id })
+
+    this.data.main_xml = file.name
 
     const name = `${this.data.domain}.${this.data[this.id]}.${moment().format(
       'YYYY_MM_DD-hh_mm_ss',

@@ -182,7 +182,7 @@ const Basic = ({
               onCancelClick={() => {
                 setFileListCover([])
                 setUrlCover('')
-                setFieldValue('fileIdCover', null)
+                setFieldValue('fileCover', null)
               }}
               placeholder="drop cover here"
               rootProps={getRootProsCover({ className: 'dropzone' })}

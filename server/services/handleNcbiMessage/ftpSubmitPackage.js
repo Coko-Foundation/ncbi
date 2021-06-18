@@ -113,6 +113,16 @@ class FtpSubmitPackage extends HandleNcbiMessage {
 
     const { source } = this.extract.filesCategory[notification.data.id]
 
+    const { data: createdBookComponent } = await Chapter.createVersion({
+      bookId: book.id,
+      componentType: 'chapter',
+      filename: source.find(s => s.category === 'source').name,
+      fileId: source.find(s => s.category === 'source').id,
+      ownerId: null,
+      files,
+      isWholeBook: submitMeta.submissionType === 'book',
+    })
+
     let iteration = {}
 
     if (submitMeta.submissionType === 'book') {
@@ -139,15 +149,15 @@ class FtpSubmitPackage extends HandleNcbiMessage {
     while (!msg.done) {
       const data = msg.value
 
-      const { data: createdBookComponent } = await Chapter.createVersion({
-        bookId: book.id,
-        componentType: 'chapter',
-        filename: source.find(s => s.category === 'source').name,
-        fileId: source.find(s => s.category === 'source').id,
-        ownerId: null,
-        files,
-        isWholeBook: submitMeta.submissionType === 'book',
-      })
+      // const { data: createdBookComponent } = await Chapter.createVersion({
+      //   bookId: book.id,
+      //   componentType: 'chapter',
+      //   filename: source.find(s => s.category === 'source').name,
+      //   fileId: source.find(s => s.category === 'source').id,
+      //   ownerId: null,
+      //   files,
+      //   isWholeBook: submitMeta.submissionType === 'book',
+      // })
 
       const chapter = new Chapter({ id: createdBookComponent.id })
 

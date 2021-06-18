@@ -85,11 +85,11 @@ class Book extends BaseModel {
         edition: {
           type: ['string', 'null'],
         },
-        fileIdCover: {
+        fileCover: {
           format: 'uuid',
           type: ['string', 'null'],
         },
-        fileIdAbstract: {
+        fileAbstract: {
           format: 'uuid',
           type: ['string', 'null'],
         },

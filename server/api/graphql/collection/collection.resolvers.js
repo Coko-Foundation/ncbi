@@ -60,17 +60,14 @@ const updateCollection = async (_, { id, input }, ctx) => {
   if (input.fileCover instanceof Promise) {
     let cover = null
     cover = await saveFilecover(input.fileCover)
-    console.log('cover', cover)
 
     if (cover) {
       collectionObj = cloneDeep({
         ...collectionObj,
-        fileIdCover: cover.id,
+        fileCover: cover.id,
       })
     }
   }
-
-  console.log('after', collectionObj)
 
   return ctx.connectors.Collection.model
     .query()

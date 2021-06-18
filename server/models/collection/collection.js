@@ -213,7 +213,7 @@ class Collection extends BaseModel {
         title: {
           type: ['string', 'null'],
         },
-        fileIdCover: {
+        fileCover: {
           format: 'uuid',
           type: ['string', 'null'],
         },

@@ -123,12 +123,13 @@ const Basic = ({
               onCancelClick={() => {
                 setFileListCover([])
                 setUrlCover('')
-                setFieldValue('fileIdCover', null)
+                setFieldValue('fileCover', null)
               }}
               placeholder="drop cover here"
               rootProps={getRootProsCover({ className: 'dropzone' })}
               url={urlCover}
             />
+
             <SectionTitle>Title and Ids</SectionTitle>
 
             <Field
@@ -138,12 +139,14 @@ const Basic = ({
               readonly={editMode}
               required
             />
+
             <Field
               component={TextFieldComponent}
               label="PMCID/Domain ID"
               name="domain"
               readonly={editMode}
             />
+
             <Field
               component={TextFieldComponent}
               label="NLM Catalog ID"
@@ -158,6 +161,7 @@ const Basic = ({
               readonly={editMode}
               required
             />
+
             <Field
               component={TextFieldComponent}
               label="Book Series ID"
@@ -190,8 +194,10 @@ const Basic = ({
               required
             />
           </Column>
+
           <Column grow={0}>
             <SectionTitle>Publisher</SectionTitle>
+
             <Field
               component={TextFieldComponent}
               label="Publisher name"
@@ -207,6 +213,7 @@ const Basic = ({
             />
 
             <SectionTitle>Publication Date</SectionTitle>
+
             <Field
               component={SelectComponent}
               label="Type"
@@ -217,6 +224,7 @@ const Basic = ({
             {errors.formatPublicationDate && (
               <ErrorText>{errors.formatPublicationDate}</ErrorText>
             )}
+
             <Field
               component={DateFields}
               format={dateformat}
@@ -224,17 +232,22 @@ const Basic = ({
               name="metadata.pub_date"
               separator="/"
             />
+
             {errors?.pub_date ? (
               <ErrorText>{errors?.pub_date}</ErrorText>
             ) : null}
+
             <SectionTitle>Abstract</SectionTitle>
+
             <Field
               component={TextFieldComponent}
               label="Abstract title"
               name="abstractTitle"
               readonly={editMode}
             />
+
             <label>Abstract</label>
+
             {MemorizedWaxContent}
           </Column>
         </ColumnWraper>
