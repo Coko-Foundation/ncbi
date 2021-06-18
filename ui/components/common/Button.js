@@ -12,14 +12,18 @@ const StyledButton = styled(UIButton)`
     if (status === 'danger') return th('colorError')
     return th('colorPrimary')
   }};
+
   border: ${th('borderWidth')} ${th('borderStyle')};
+
   border-color: ${props => {
     const { status } = props
     if (status === 'secondary') return th('colorSecondary')
     if (status === 'danger') return th('colorError')
     return th('colorPrimary')
   }};
+
   border-radius: ${th('borderRadius')};
+
   color: ${props => {
     const { outlined, status } = props
 
@@ -30,7 +34,9 @@ const StyledButton = styled(UIButton)`
 
     return th('colorTextReverse')
   }};
+
   cursor: pointer;
+  /* line-height: ${grid(3)}; */
   margin: ${grid(0.25)} ${grid(0.25)};
   min-width: auto;
   padding: ${grid(0.25)} ${grid(1.5)};
@@ -48,15 +54,18 @@ const StyledButton = styled(UIButton)`
       if (status === 'danger') return th('colorError')
       return th('colorPrimary')
     }};
+
     border-color: ${props => {
       const { status } = props
       if (status === 'secondary') return th('colorSecondary')
       if (status === 'danger') return th('colorError')
       return th('colorPrimary')
     }};
+
     border-radius: 2px;
     border-style: ${th('borderStyle')};
     border-width: ${th('borderWidth')};
+
     color: ${props => {
       const { outlined, status } = props
 
@@ -67,6 +76,7 @@ const StyledButton = styled(UIButton)`
 
       return th('colorTextReverse')
     }};
+
     opacity: ${props => !props.disabled && 0.9};
   }
 

@@ -1,5 +1,5 @@
-/* eslint-disable no-return-await */
 const isEmpty = require('lodash/isEmpty')
+const isFunction = require('lodash/isFunction')
 
 class SearchService {
   constructor(Model, options = {}) {
@@ -12,6 +12,8 @@ class SearchService {
     this.having = options.having || {}
     this.textFullSearch = options.textFullSearch || null
 
+    this.or = options.or
+
     this.query = Model.query()
   }
 
@@ -23,34 +25,69 @@ class SearchService {
     }
   }
 
-  // eslint-disable-next-line class-methods-use-this
+  /* eslint-disable-next-line class-methods-use-this */
+  parseCriterion(criterion) {
+    if (isEmpty(criterion.operator) && !Array.isArray(criterion.or)) return null
+
+    if (criterion.or) {
+      const orCriteria = this.parseOptionsToFilter(criterion.or)
+
+      const orFn = builder => {
+        orCriteria.reduce((accumulator, current, index) => {
+          const fn = Object.keys(current)[0]
+          const fnArgs = current[fn]
+
+          if (index === 0) return builder.where(...fnArgs)
+          return builder.orWhere(...fnArgs)
+        }, builder)
+      }
+
+      return { where: orFn }
+    }
+
+    if (
+      criterion.operator.fullSearch === '' ||
+      criterion.operator.contains === '' ||
+      criterion.operator.eq === '' ||
+      criterion.operator.eq === null
+    ) {
+      return null
+    }
+
+    if (criterion.operator.fullSearch) {
+      return {
+        whereRaw: [
+          `${criterion.field} @@ to_tsquery(?)`,
+          [`${criterion.operator.fullSearch}:*`],
+        ],
+      }
+    }
+
+    if (criterion.operator.eq) {
+      return {
+        where: [criterion.field, criterion.operator.eq],
+      }
+    }
+
+    if (criterion.operator.contains) {
+      return {
+        where: [
+          `${criterion.field}`,
+          `ilike`,
+          `%${criterion.operator.contains}%`,
+        ],
+      }
+    }
+
+    return criterion
+  }
+
   parseOptionsToFilter(filter) {
-    return filter
-      .map(f => {
-        if (isEmpty(f.operator)) return null
-
-        if (f.operator.fullSearch === '') {
-          return null
-        }
-
-        if (f.operator.fullSearch) {
-          return {
-            whereRaw: [
-              `${f.field} @@ to_tsquery(?)`,
-              [`${f.operator.fullSearch}:*`],
-            ],
-          }
-        }
-
-        if (f.operator.eq) {
-          return {
-            where: [f.field, f.operator.eq],
-          }
-        }
-
-        return f
-      })
+    const parsed = filter
+      .map(f => this.parseCriterion(f))
       .filter(f => f != null)
+
+    return parsed
   }
 
   select(select) {
@@ -82,7 +119,10 @@ class SearchService {
     if (this.filter.length > 0) {
       const reducer = (accumulator, currentValue) => {
         const fn = Object.keys(currentValue)[0]
-        return accumulator[fn].apply(this.query, currentValue[fn])
+        let whereArgs = currentValue[fn]
+        if (isFunction(whereArgs)) whereArgs = [whereArgs]
+
+        return accumulator[fn].apply(this.query, whereArgs)
       }
 
       this.query = this.filter.reduce(reducer, this.query)
@@ -129,7 +169,8 @@ class SearchService {
     this.total = await this.query.count('*')
 
     this.select(select).groupby().rawHaving().offset().limit().order()
-    return await this.query
+
+    return this.query
   }
 }
 

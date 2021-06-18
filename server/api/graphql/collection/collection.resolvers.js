@@ -1,9 +1,13 @@
-const { Book, Collection, DashboardView, File } = require('@pubsweet/models')
-const cloneDeep = require('lodash/cloneDeep')
-const merge = require('lodash/merge')
-const omit = require('lodash/omit')
 const FileType = require('file-type')
 const concat = require('concat-stream')
+const cloneDeep = require('lodash/cloneDeep')
+const isNan = require('lodash/isNaN')
+const merge = require('lodash/merge')
+const omit = require('lodash/omit')
+const startsWith = require('lodash/startsWith')
+
+const { Book, Collection, DashboardView, File } = require('@pubsweet/models')
+
 const { SearchService } = require('../../../services')
 const notify = require('../../../services/notify')
 
@@ -60,7 +64,6 @@ const updateCollection = async (_, { id, input }, ctx) => {
   if (input.fileCover instanceof Promise) {
     let cover = null
     cover = await saveFilecover(input.fileCover)
-    console.log('cover', cover)
 
     if (cover) {
       collectionObj = cloneDeep({
@@ -69,8 +72,6 @@ const updateCollection = async (_, { id, input }, ctx) => {
       })
     }
   }
-
-  console.log('after', collectionObj)
 
   return ctx.connectors.Collection.model
     .query()
@@ -90,10 +91,44 @@ const createCollection = async (_, { input }, ctx) => {
   return saved
 }
 
+const modifyAliasInput = input => {
+  let incomingAliasValue = input.operator.eq.toLowerCase()
+  const startsWithBCMS = startsWith(incomingAliasValue, 'bcms')
+  if (startsWithBCMS) incomingAliasValue = incomingAliasValue.substring(4)
+  const coercedToInt = parseInt(incomingAliasValue, 10)
+
+  if (isNan(coercedToInt)) return {}
+
+  const newCriterion = cloneDeep(input)
+  newCriterion.operator.eq = coercedToInt
+  return newCriterion
+}
+
 const getDashboard = async (_, args, ctx) => {
+  // handle alias being a string in input, but an int in db
+  const modifiedCriteria = args.input.search.criteria.map(i => {
+    if (i.field === 'alias' && i.operator.eq) {
+      return modifyAliasInput(i)
+    }
+
+    if (i.or) {
+      const mod = i.or.map(c => {
+        if (c.field === 'alias' && c.operator.eq) {
+          return modifyAliasInput(c)
+        }
+
+        return c
+      })
+
+      return { or: mod }
+    }
+
+    return i
+  })
+
   const searchedCollectionBooks = new SearchService(DashboardView, {
     ...args.input,
-    filter: args.input.search.criteria,
+    filter: modifiedCriteria,
   })
 
   const results = await searchedCollectionBooks.search()

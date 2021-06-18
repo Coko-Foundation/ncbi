@@ -207,6 +207,7 @@
     "approve": "Approved",
     "published": "Published",
     "pre-published": "Ready To Publish",
-    "archived": "Archived"
+    "archived": "Archived",
+    "converting": "Converting"
   }
 }

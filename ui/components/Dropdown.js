@@ -16,6 +16,7 @@ const Icon = styled(UIIcon)`
   /* stylelint-disable-next-line order/properties-alphabetical-order */
   ${override('ui.Button.Icon')}
 `
+
 const ChevronIcon = styled(Icon)`
   float: right;
 `
@@ -52,6 +53,7 @@ const DropdownTitle = styled(UIButton)`
   /* stylelint-disable-next-line order/properties-alphabetical-order */
   ${override('ui.Dropdown.Title')}
 `
+
 const DropdownMenu = styled.ul`
   background-color: ${th('colorBackground')};
   border: ${th('borderWidth')} ${th('borderStyle')} ${th('colorPrimary')};
@@ -108,6 +110,7 @@ const Dropdown = ({
   const [menuIsOpen, setMenuIsOpen] = useState(false)
 
   let colorIcon
+
   if (color) {
     colorIcon = color
   } else {
@@ -118,6 +121,7 @@ const Dropdown = ({
     if (direction === 'up') {
       return menuIsOpen ? 'chevron-down' : 'chevron-up'
     }
+
     return !menuIsOpen ? 'chevron-down' : 'chevron-up'
   }
 
