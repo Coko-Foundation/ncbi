@@ -46,9 +46,6 @@ const getBook = async (_, args, ctx) => {
 
   const book = await (await Book.query().findOne({ id })).getDivisions()
 
-  const { bookCover: fileCover } = await book.getFile()
-  const { abstractCover: fileAbstract } = await book.getFileAbstract()
-
   let bookComponents = flatten(
     book.divisions.map(division => division.bookComponents),
   )
@@ -64,7 +61,7 @@ const getBook = async (_, args, ctx) => {
 
   bookComponents = bookComponents.slice(start, limit)
 
-  return { ...book, bookComponents, fileCover, fileAbstract }
+  return { ...book, bookComponents }
 }
 
 const updateBook = async (_, { id, input }, ctx) => {
@@ -143,6 +140,14 @@ const getBookDivisions = async (_, { bookId }, ctx) => {}
 
 module.exports = {
   Book: {
+    async fileCover(book) {
+      const { bookCover } = await book.getFile()
+      return bookCover
+    },
+    async fileAbstract(book) {
+      const { abstractCover } = await book.getFileAbstract()
+      return abstractCover
+    },
     async alias(book) {
       return `BCMS${book.alias}`
     },
