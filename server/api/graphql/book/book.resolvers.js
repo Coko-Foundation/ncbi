@@ -141,11 +141,11 @@ const getBookDivisions = async (_, { bookId }, ctx) => {}
 module.exports = {
   Book: {
     async fileCover(book) {
-      const { bookCover } = await book.getFile()
+      const { bookCover } = await new Book(book).getFile()
       return bookCover
     },
     async fileAbstract(book) {
-      const { abstractCover } = await book.getFileAbstract()
+      const { abstractCover } = await new Book(book).getFileAbstract()
       return abstractCover
     },
     async alias(book) {
