@@ -1,5 +1,5 @@
 const moment = require('moment')
-const { BookComponentFile } = require('@pubsweet/models')
+const { BookComponentFile, File } = require('@pubsweet/models')
 const Package = require('./package')
 
 const FTP_XML_INPUT_PATH = '/convert/xml/book/in/'
@@ -37,16 +37,20 @@ class WholeBookXmlPackage extends Package {
   }
 
   async buildPackage() {
-    const bcf = await BookComponentFile.query()
-      .whereIn(
-        'fileId',
-        this.files.map(f => f.id),
-      )
-      .andWhere('tag', 'main_xml')
-      .first()
-      .debug()
+    let file = {}
 
-    const file = await File.query().findOne({ id: bcf.id })
+    try {
+      const [bcfile] = await BookComponentFile.query()
+        .whereIn(
+          'fileId',
+          this.files.map(f => f.id),
+        )
+        .andWhere('tag', 'main_xml')
+
+      file = await File.query().findOne({ id: bcfile.fileId })
+    } catch (e) {
+      file = { name: '' }
+    }
 
     this.data.main_xml = file.name
 
@@ -56,6 +60,7 @@ class WholeBookXmlPackage extends Package {
 
     const metadataFile = this.metafileJSON(name)
     const zippedFile = this.zipFile()
+
     return { metadataFile, name, zippedFile }
   }
 }
