@@ -326,7 +326,7 @@ class BookComponent extends BaseModel {
         parentId,
         ownerId: file.ownerId,
         versionName,
-        tag: file.tag || maxElement,
+        tag: file.tag || maxElement.tag,
       })
       .returning('*')
 
