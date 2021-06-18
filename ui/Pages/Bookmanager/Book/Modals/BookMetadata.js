@@ -85,8 +85,6 @@ export default ({ book }) => {
                 'divisions',
                 'teams',
                 'workflow',
-                'fileCover',
-                'fileAbstract',
                 'alias',
                 'bookSubmitId',
               ])
