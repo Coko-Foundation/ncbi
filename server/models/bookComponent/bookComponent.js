@@ -303,10 +303,17 @@ class BookComponent extends BaseModel {
 
     let parentId = uuid.v4()
     let versionName = '1'
+    let maxElement = { tag: null }
 
     if (bookComponentFileExists.length > 0) {
       parentId = bookComponentFileExists[0].parentId
       versionName = (bookComponentFileExists.length + 1).toString()
+
+      maxElement = bookComponentFileExists.reduce(
+        (prev, current) =>
+          prev.versionName > current.versionName ? prev : current,
+        1,
+      )
     }
 
     const bookComponentFile = await BookComponent.relatedQuery('files')
@@ -319,7 +326,7 @@ class BookComponent extends BaseModel {
         parentId,
         ownerId: file.ownerId,
         versionName,
-        tag: file.tag || null,
+        tag: file.tag || maxElement,
       })
       .returning('*')
 
