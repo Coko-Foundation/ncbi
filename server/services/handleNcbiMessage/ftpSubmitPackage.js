@@ -69,7 +69,7 @@ class FtpSubmitPackage extends HandleNcbiMessage {
         if (submitMeta.submissionType === 'book') {
           const domain = new Domain({
             bookSubmitId: submitMeta.bookSubmitId,
-            title: submitMeta.domainId,
+            title: submitMeta.bookSubmitId,
             workflow: submitMeta.workflow,
             organisationId: organization.id,
             settings: {
@@ -148,17 +148,6 @@ class FtpSubmitPackage extends HandleNcbiMessage {
 
     while (!msg.done) {
       const data = msg.value
-
-      // const { data: createdBookComponent } = await Chapter.createVersion({
-      //   bookId: book.id,
-      //   componentType: 'chapter',
-      //   filename: source.find(s => s.category === 'source').name,
-      //   fileId: source.find(s => s.category === 'source').id,
-      //   ownerId: null,
-      //   files,
-      //   isWholeBook: submitMeta.submissionType === 'book',
-      // })
-
       const chapter = new Chapter({ id: createdBookComponent.id })
 
       await chapter.executeCommand('submitComponent')

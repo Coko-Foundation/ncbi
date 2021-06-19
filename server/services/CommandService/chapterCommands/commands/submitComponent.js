@@ -1,4 +1,4 @@
-const { BookComponent, BookComponentFile } = require('@pubsweet/models')
+const { BookComponent, BookComponentFile, Book } = require('@pubsweet/models')
 
 class SubmitComponent {
   constructor(data) {
@@ -26,6 +26,9 @@ class SubmitComponent {
         'id',
         filesConverted.map(f => f.id),
       )
+
+    const book = await Book.query().findOne({ id: bookComponent.bookId })
+    await book.updateStatus()
   }
 }
 

@@ -407,12 +407,11 @@ class Book extends BaseModel {
         status = 'in-production'
       }
     } else {
+      const bookComponent = new BookComponent(bookComponents[0])
+
       const [
         bookComponentFile,
-      ] = await bookComponents[0]
-        .getLatestBookComponentFiles('source')
-        .getBookComponentVersions()
-        .orderByRaw('file_versions.version_name::int desc')
+      ] = await bookComponent.getLatestBookComponentFiles('source')
 
       if (this.status !== bookComponentFile.status) {
         status = bookComponentFile.status
