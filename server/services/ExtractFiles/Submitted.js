@@ -5,7 +5,7 @@ const ExtractFiles = require('./ExtractFiles')
 class Submitted extends ExtractFiles {
   // eslint-disable-next-line class-methods-use-this
   get packageSchema() {
-    return ['source', 'support', 'image', 'supplement', 'pdf']
+    return ['source', 'support', 'image', 'supplement', 'pdf', 'cover']
   }
 
   async source(files) {
@@ -48,6 +48,43 @@ class Submitted extends ExtractFiles {
 
       if (objIndex >= 0) {
         fileToSave[objIndex].tag = 'main_xml'
+      }
+    }
+
+    return await Promise.all(
+      fileToSave.map(async filename => {
+        const file = await this.fileSave(filename)
+        return { ...file, tag: filename.tag }
+      }),
+    )
+  }
+
+  async cover(files) {
+    const fileNames = Object.keys(files)
+
+    const fname = fileNames.find(file => file.includes('manifest.txt'))
+
+    const lines = files[fname]
+      .toString()
+      .split(this.getLineBreakChar(files[fname].toString()))
+
+    const fileToSave = []
+
+    // eslint-disable-next-line no-restricted-syntax
+    for (const line of lines) {
+      const category = line.split('\t')[0]
+      const filename = line.split('\t')[1]
+
+      if (category === 'cover') {
+        const source = files[filename]
+        delete files[filename]
+
+        fileToSave.push({
+          category: 'cover',
+          filename,
+          source,
+          tag: null,
+        })
       }
     }
 

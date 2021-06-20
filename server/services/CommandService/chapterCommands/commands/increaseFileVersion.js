@@ -74,10 +74,28 @@ class IncreaseFileVersionCommand {
 
     await newBookComponentVersion.save()
 
+    let fileCover = null
+
     if (this.files.length > 0) {
-      this.files.forEach(async f => {
-        await bookComponent.addFile(f, f.category, 'new-upload')
-      })
+      // eslint-disable-next-line no-plusplus
+      for (let i = 0, len = this.files.length; i < len; i++) {
+        // eslint-disable-next-line no-await-in-loop
+        await bookComponent.addFile(
+          this.files[i],
+          this.files[i].category,
+          'new-upload',
+        )
+
+        if (this.files[i].category === 'cover') {
+          fileCover = this.files[i].id
+        }
+      }
+    }
+
+    if (fileCover) {
+      await Book.query()
+        .patch({ fileCover })
+        .findOne({ id: bookComponent.bookId })
     }
 
     const book = await Book.query().findOne({ id: this.data.bookId })

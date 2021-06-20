@@ -61,7 +61,7 @@ const Basic = ({
   useEffect(() => {
     values?.fileCover?.id &&
       setUrlCover(
-        `${config['pubsweet-client'].baseUrl}/getImage?id=${values?.fileCover.id}&category=bookCover`,
+        `${config['pubsweet-client'].baseUrl}/getImage?id=${values?.fileCover.id}&category=cover`,
       )
   }, [])
 
