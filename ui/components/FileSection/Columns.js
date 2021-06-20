@@ -40,8 +40,7 @@ export const created = {
     <>
       {moment.utc(cellData).utcOffset(moment().utcOffset()).format('L LT')}
 
-      {rowData?.sourceFile?.owner?.username &&
-        `by ${getDisplayName(rowData.sourceFile.owner)}`}
+      {rowData?.owner?.username && `by ${getDisplayName(rowData.owner)}`}
     </>
   ),
   dataKey: 'created',
