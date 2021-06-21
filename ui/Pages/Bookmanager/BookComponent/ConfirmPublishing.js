@@ -18,6 +18,7 @@ import {
   ModalHeader,
   TableWithToolbar,
   Button,
+  Notification,
 } from '../../../components'
 import query from '../graphql'
 import ConstantsContext from '../../../../app/constantsContext'
@@ -206,6 +207,12 @@ export default ({ book, bookComponents, setBookComponentStatus, ...props }) => {
                       type: item.option.value,
                     })),
                 },
+              }).catch(e => {
+                Notification({
+                  type: 'danger',
+                  message: e.message || "Can't publish",
+                  title: 'Error',
+                })
               })
 
               setIsOpen(false)
