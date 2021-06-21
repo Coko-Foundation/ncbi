@@ -161,9 +161,25 @@ const BookManagerPage = ({
     })
   }
 
+  // values.fileVersions[0].metadata.url
+  const disablePublish = row => {
+    const hasPreviewLink =
+      row.fileVersions[0].metadata.url !== '' &&
+      row.fileVersions[0].metadata.url !== null
+
+    // if we have preview link
+    if (hasPreviewLink) {
+      return !data?.getBook.settings.requireApprovalPreview
+        ? row?.status === 'pre-published'
+        : row?.status === 'preview'
+    }
+
+    return true
+  }
+
   const Publish =
     selectedRows.length > 0
-      ? selectedRows.every(x => x.status === 'pre-published')
+      ? selectedRows.every(x => !disablePublish(x))
       : false
 
   const body = data?.getBook.divisions.find(div => div.label === 'body')
