@@ -93,7 +93,7 @@ const Basic = ({
 
     fileAbstract?.id &&
       setUrlAbstract(
-        `${config['pubsweet-client'].baseUrl}/getImage?id=${fileAbstract.id}&category=abstractCover`,
+        `${config['pubsweet-client'].baseUrl}/getImage?id=${fileAbstract.id}&category=cover`,
       )
   }, [])
 

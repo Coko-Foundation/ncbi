@@ -55,7 +55,7 @@ class UpdateCommand {
       stream.pipe(
         concat(async sourceBuffer => {
           const fileModelSource = new File({
-            category: 'bookCover',
+            category: 'cover',
             fileSize: 1,
             mimeType: (await FileType.fromBuffer(sourceBuffer)).mime,
             name: filename,
@@ -74,7 +74,7 @@ class UpdateCommand {
       stream.pipe(
         concat(async sourceBuffer => {
           const fileModelSource = new File({
-            category: 'abstractCover',
+            category: 'cover',
             fileSize: 1,
             mimeType: (await FileType.fromBuffer(sourceBuffer)).mime,
             name: filename,
