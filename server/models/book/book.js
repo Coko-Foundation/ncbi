@@ -419,8 +419,7 @@ class Book extends BaseModel {
     }
 
     if (status) {
-      this.status = status
-      await this.save()
+      await Book.query().patch({ status }).findOne({ id: this.id }).debug()
     }
   }
 
