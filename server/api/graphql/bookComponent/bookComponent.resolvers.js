@@ -150,7 +150,10 @@ const uploadFile = async (_, { files, id, category }, context) => {
         )
       }
 
-      const bookComponentFile = await bookComponent.addFile(data, category)
+      const bookComponentFile = await bookComponent.addFile(
+        { ...data, ownerId: context.user },
+        category,
+      )
 
       return {
         bcfId: bookComponentFile.id,
@@ -249,7 +252,10 @@ const uploadConvertFiles = async (
 const submitBookComponents = async (_, { bookComponents }, context) => {
   const pubsub = await getPubsub()
 
-  const component = await BookComponent.query().whereIn('id', bookComponents)
+  const component = await BookComponent.query()
+    .whereIn('id', bookComponents)
+    .throwIfNotFound()
+
   const { bookId } = component[0]
 
   const bcFileMapper = {}
