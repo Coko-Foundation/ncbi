@@ -11,6 +11,7 @@ create table books (
   organisation_id uuid not null references organisations,
   file_cover uuid references files,
   file_abstract uuid references files,
+  owner_id uuid references users,
   divisions jsonb,
   collections jsonb,
   

@@ -82,6 +82,9 @@ class Book extends BaseModel {
           },
           type: 'array',
         },
+        ownerId: {
+          type: ['string', 'null'],
+        },
         edition: {
           type: ['string', 'null'],
         },
