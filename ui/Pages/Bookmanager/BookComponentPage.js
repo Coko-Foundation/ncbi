@@ -14,7 +14,6 @@ import {
   DragAndDrop,
   Pagination,
   Button,
-  Status,
   NavBar,
   DocumentIcon,
   SvgIcon,
@@ -223,12 +222,7 @@ const BookComponentPage = props => {
   return (
     <Wrapper>
       {!data?.getBook?.settings.chapterIndependently && (
-        <NavBar
-          pushRightAfter={1}
-          rightComponent={[
-            <Status status={`${bookObject.workflow} Conversion`} />,
-          ]}
-        >
+        <NavBar pushRightAfter={1} rightComponent={[]}>
           <DocumentIcon format={bookObject.workflow} />
 
           <IconWraper>

@@ -9,7 +9,7 @@ import {
   versionName as versionNameCol,
   status as statusCol,
 } from '../FileSection/Columns'
-import { getDownloadLink } from '../../common/utils'
+import { getDownloadLink, getDisplayName } from '../../common/utils'
 
 const Source = ({
   files = [],
@@ -99,8 +99,7 @@ const Source = ({
         <>
           {moment.utc(cellData).utcOffset(moment().utcOffset()).format('L LT')}
 
-          {/* {rowData?.sourceFile?.owner?.username &&
-            `by ${getDisplayName(rowData.sourceFile.owner)}`} */}
+          {rowData?.owner?.username && `by ${getDisplayName(rowData.owner)}`}
         </>
       ),
       dataKey: 'created',
