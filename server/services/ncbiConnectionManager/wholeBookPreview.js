@@ -38,7 +38,7 @@ class WholeBookPreview extends Package {
 
     if (cover) this.files.push(cover)
 
-    this.thumb = cover ? cover.filename : null
+    this.data.thumb = cover ? cover.name : null
 
     const name = `${this.data.domain}.${this.data[this.id]}.${moment().format(
       'YYYY_MM_DD-hh_mm_ss',
