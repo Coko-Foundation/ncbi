@@ -115,7 +115,7 @@ export default ({ book }) => {
                     })
 
                     const updatedDAta = { getBook: {} }
-                    updatedDAta.getBook = { ...data.getBook, updateBook }
+                    updatedDAta.getBook = { ...data.getBook, ...updateBook }
 
                     // Write our data back to the cache.
                     store.writeQuery({
@@ -130,7 +130,11 @@ export default ({ book }) => {
                         },
                       },
                     })
+
+                    console.log(updatedDAta)
                   },
+
+                  // refetchQueries: [getOperationName(query.GET_BOOK_USERS)],
                   variables: { id: book.id, input: submitData },
                 })
                   .then(() => {

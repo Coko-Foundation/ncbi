@@ -40,6 +40,9 @@ const ConvertedFiles = ({
     })
   }, [files])
 
+  const showReloadPreview = rowData =>
+    files?.length !== 0 && rowData.id === files[files.length - 1].id
+
   const columns = [
     {
       cellRenderer: () => ({ cellData, rowData }) => {
@@ -49,8 +52,8 @@ const ConvertedFiles = ({
               {cellData}
             </StyledLink>
 
-            {rowData.id === files[0].id && (
-              <div>
+            {showReloadPreview(rowData) && (
+              <>
                 <Button
                   disabled={
                     blockLoadPrev || rowData.status === 'loading-preview'
@@ -75,7 +78,7 @@ const ConvertedFiles = ({
                   size="small"
                   title="Replace converted xml"
                 />
-              </div>
+              </>
             )}
           </>
         )

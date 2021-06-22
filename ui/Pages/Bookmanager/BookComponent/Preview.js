@@ -187,11 +187,21 @@ const Preview = ({ book, values, canPublish }) => {
   }
 
   let previewContent = <NoPreviewNote>{previewTabText}</NoPreviewNote>
-  let notValidToPrePublish = true
 
-  if (previewLink !== '' && previewLink !== null) {
-    notValidToPrePublish = false
+  const hasPreviewLink = previewLink !== '' && previewLink !== null
 
+  const disablePublish = () => {
+    // if we have preview link
+    if (hasPreviewLink) {
+      return !book.settings.requireApprovalPreview
+        ? values?.status === 'pre-published'
+        : values?.status === 'preview'
+    }
+
+    return true
+  }
+
+  if (hasPreviewLink) {
     previewContent = (
       <iframe
         frameBorder="0"
@@ -218,9 +228,7 @@ const Preview = ({ book, values, canPublish }) => {
                 book={book}
                 bookComponents={values ? [values] : []}
                 data-test-id="publishin-bc"
-                disabled={
-                  notValidToPrePublish || !(values?.status === 'pre-published')
-                }
+                disabled={disablePublish()}
                 key="1"
                 status="primary"
               />

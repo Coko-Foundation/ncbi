@@ -88,21 +88,16 @@ const Basic = ({
   useEffect(() => {
     fileCover?.id &&
       setUrlCover(
-        `${config['pubsweet-client'].baseUrl}/getImage?id=${fileCover.id}&category=cover`,
+        `${config['pubsweet-client'].baseUrl}/getImage?id=${fileCover.id}`,
       )
 
     fileAbstract?.id &&
       setUrlAbstract(
-        `${config['pubsweet-client'].baseUrl}/getImage?id=${fileAbstract.id}&category=cover`,
+        `${config['pubsweet-client'].baseUrl}/getImage?id=${fileAbstract.id}`,
       )
-  }, [])
 
-  // const metadataValues = [
-  //   { label: 'Report', value: '1' },
-  //   { label: 'Books', value: '2' },
-  //   { label: 'Database', value: '3' },
-  //   { label: 'Documentation', value: '4' },
-  // ]
+    !values.metadata.language && setFieldValue('metadata.language', 'en')
+  }, [])
 
   const publicationDateOptions = [
     { label: 'Print publication', value: 'Print publication' },
