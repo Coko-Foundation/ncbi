@@ -10,6 +10,7 @@ import { ButtonGroup, Button, FileSection, Tags, FlexSpace } from '..'
 import {
   getDisplayName,
   validateSuplementaryFile,
+  validateFileName,
   getDownloadLink,
 } from '../../common/utils'
 import { ConfirmDeleteSupplementaryFile } from '../../Pages/Bookmanager/BookComponent'
@@ -56,10 +57,15 @@ const SupplementaryFiles = ({
     open,
   } = useUploadFile({
     validationFn: uploadedfiles =>
-      validateSuplementaryFile(
-        uploadedfiles,
-        files.map(x => x.name),
-      ),
+      multipleUpload
+        ? validateSuplementaryFile(
+            uploadedfiles,
+            files.map(x => x.name),
+          )
+        : validateFileName(
+            uploadedfiles,
+            (files?.length && files[0].name) || '',
+          ),
   })
 
   const isMaxfileVersion = rowData =>
