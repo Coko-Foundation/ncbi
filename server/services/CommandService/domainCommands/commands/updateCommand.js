@@ -109,7 +109,12 @@ class UpdateCommand {
 
         this.data = cloneDeep({
           ...this.data,
-          fileCover: cover.id,
+          fileCover: cover.id || null,
+        })
+      } else {
+        this.data = cloneDeep({
+          ...this.data,
+          fileCover: null,
         })
       }
 
@@ -119,6 +124,11 @@ class UpdateCommand {
         this.data = cloneDeep({
           ...this.data,
           fileAbstract: abstractfile.id,
+        })
+      } else {
+        this.data = cloneDeep({
+          ...this.data,
+          fileAbstract: null,
         })
       }
 
@@ -223,8 +233,8 @@ class UpdateCommand {
   async deleteBookCover(restUpdate, book) {
     // remove image from Files if null
     // use relations to delete automatically
-    if (restUpdate.fileCoverId === null && book.fileCoverId !== null) {
-      await File.query().deleteById(book.fileCoverId)
+    if (restUpdate.fileCover === null && book.fileCover !== null) {
+      await File.query().deleteById(book.fileCover)
     }
   }
 }
