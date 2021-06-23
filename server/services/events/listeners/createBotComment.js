@@ -26,25 +26,16 @@ class CreateBotComment {
 
     if (data.every(d => d === false)) return false
 
-    data = data
-      .filter(d => !!d)
-      .map(bc => {
-        bc.bookComponentVersionId =
-          bc.bookComponentVersionId || bc.bookComponentId
-
-        return bc
-      })
+    data = data.filter(d => !!d)
 
     const channels = await Channel.query().whereIn(
-      'bookComponentVersionId',
-      data.map(bc => bc.bookComponentVersionId),
+      'bookComponentId',
+      data.map(bc => bc.id),
     )
 
     const bookComponents = data.map(bc => {
       bc.channels = channels.find(
-        ch =>
-          ch.bookComponentVersionId === bc.bookComponentVersionId &&
-          ch.topic === 'feedback-channel',
+        ch => ch.bookComponentId === bc.id && ch.topic === 'feedback-channel',
       )
 
       return bc
