@@ -6,6 +6,8 @@
 /* eslint-disable react/prop-types */
 import React from 'react'
 import styled from 'styled-components'
+import sortBy from 'lodash/sortBy'
+
 import { TableLocalData } from '../Datatable'
 import { Accordion, Button, Line } from '..'
 import { FileUpload } from '.'
@@ -51,6 +53,8 @@ const FileSection = ({
   onRowClick,
 }) => {
   const showFooterButton = showMoreFn && showLessFn
+  const tableData = sortBy(data, 'created')
+
   return (
     <>
       <Accordion
@@ -71,7 +75,7 @@ const FileSection = ({
 
         <StyledTableLocalData
           columns={columns}
-          dataTable={data}
+          dataTable={tableData}
           headerHeight={50}
           key="book-component-files"
           noDataMessage="No files available"
