@@ -92,11 +92,7 @@ const TableContainer = styled.div`
     width: 100%;
   }
 
-  .ReactVirtualized__Table__rowColumn {
-    align-items: baseline;
-    border-left: none;
-    display: flex;
-  }
+  /* .ReactVirtualized__Table__rowColumn {} */
 
   .ReactVirtualized__Table__headerRow {
     text-transform: none;
