@@ -457,7 +457,7 @@ export const validateSuplementaryFile = files => {
     const whitespaceregex = /\s/
 
     const ACCEPTED_TYPES_SUPPLEMENTARY =
-      '.doc,.docx,application/msword,.pdf,.ppt,.pptx,.txt,.xml,.ods,.csv,.xls,.xlsx,.mov,.avi,.mpg,.mpeg,.mp4,.mkv,.flv,.wmv,.zip,.tar,.gz,.tgz'
+      '.avi,.dotx,.eps,.jpg,.png,.ppt,.prt,.pzf,.sch,.sh,.tif,.tsv,.xlsm,.xltm,.xsl,.doc,.docx,application/msword,.pdf,.pptx,.txt,.xml,.ods,.csv,.xls,.xlsx,.mov,.mpg,.mpeg,.mp4,.mkv,.flv,.wmv,.zip,.tar,.gz,.tgz'
 
     const validextentions = ACCEPTED_TYPES_SUPPLEMENTARY.split(',')
 
