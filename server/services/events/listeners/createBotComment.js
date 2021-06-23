@@ -24,23 +24,18 @@ class CreateBotComment {
   async handle({ user, data }) {
     const pubsub = await getPubsub()
 
-    data = data.map(bc => {
-      bc.bookComponentVersionId =
-        bc.bookComponentVersionId || bc.bookComponentId
+    if (data.every(d => d === false)) return false
 
-      return bc
-    })
+    data = data.filter(d => !!d)
 
     const channels = await Channel.query().whereIn(
-      'bookComponentVersionId',
-      data.map(bc => bc.bookComponentVersionId),
+      'bookComponentId',
+      data.map(bc => bc.id),
     )
 
     const bookComponents = data.map(bc => {
       bc.channels = channels.find(
-        ch =>
-          ch.bookComponentVersionId === bc.bookComponentVersionId &&
-          ch.topic === 'feedback-channel',
+        ch => ch.bookComponentId === bc.id && ch.topic === 'feedback-channel',
       )
 
       return bc
@@ -65,6 +60,8 @@ class CreateBotComment {
         return savedMessage
       }),
     )
+
+    return true
   }
 }
 

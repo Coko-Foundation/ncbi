@@ -33,7 +33,7 @@ class BookComponentService {
 
   async newPublishedVersion(userId) {
     const bookComponentStatus = await BookComponentStatus.startInstance(
-      this.model.bookComponentVersionId,
+      this.model.id,
     )
 
     const bookComponent = await bookComponentStatus.setPublishStatus(
