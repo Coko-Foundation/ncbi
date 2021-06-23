@@ -478,6 +478,15 @@ const publishBookComponents = async (_, { bookComponent }, ctx) => {
     })
   })
 
+  // Update Book status if necessary
+  const book = await Book.query().findOne({
+    id: publishedVersions[0].bookId,
+  })
+
+  if (book) {
+    await book.updateStatus()
+  }
+
   if (publishedVersions.every(d => d === false)) return []
 
   return publishedVersions.map(async publish => {
@@ -514,6 +523,15 @@ const readyToPublishComponents = async (_, { bookComponents }, ctx) => {
       return bookComponent
     }),
   )
+
+  // Update Book status if necessary
+  const book = await Book.query().findOne({
+    id: allBookComponentServices[0].bookId,
+  })
+
+  if (book) {
+    await book.updateStatus()
+  }
 
   ctx.connectors.Events.model.notify('readyToPublish', {
     data: allBookComponentServices,
