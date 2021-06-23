@@ -3,14 +3,17 @@
 /* eslint-disable react/prop-types */
 import React from 'react'
 import Select from 'react-select'
-
 import styled from 'styled-components'
-import { Icon as UIIcon } from '@pubsweet/ui'
 
-// import { override, th } from '@pubsweet/ui-toolkit'
-// import { Button as UIButton } from '.'
+import { Icon as UIIcon } from '@pubsweet/ui'
+import { grid } from '@pubsweet/ui-toolkit'
+
 const Icon = styled(UIIcon)`
   max-height: 10px;
+`
+
+const Label = styled.span`
+  padding-left: ${grid(1)};
 `
 
 const Container = styled.div`
@@ -94,7 +97,7 @@ const Tags = ({ tagTitle = '+Add Tag', options, values, onChange }) => {
         const { value, label, color } = selected
         return (
           <Tag color={color} key={label}>
-            {label}
+            <Label>{label}</Label>
 
             <Icon
               color="white"
