@@ -164,7 +164,7 @@ class CreateCommand {
 
     const feedbackPanel = await Channel.query().upsertGraphAndFetch(
       {
-        bookComponentVersionId: createdBookComponent.bookComponentVersionId,
+        bookComponentId: createdBookComponent.id,
         members,
         topic: 'feedback-channel',
       },
@@ -173,7 +173,7 @@ class CreateCommand {
 
     const errorChannel = await Channel.query().upsertGraphAndFetch(
       {
-        bookComponentVersionId: createdBookComponent.bookComponentVersionId,
+        bookComponentId: createdBookComponent.id,
         members,
         topic: 'error-channel',
       },

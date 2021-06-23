@@ -24,12 +24,16 @@ class CreateBotComment {
   async handle({ user, data }) {
     const pubsub = await getPubsub()
 
-    data = data.map(bc => {
-      bc.bookComponentVersionId =
-        bc.bookComponentVersionId || bc.bookComponentId
+    if (data.every(d => d === false)) return false
 
-      return bc
-    })
+    data = data
+      .filter(d => !!d)
+      .map(bc => {
+        bc.bookComponentVersionId =
+          bc.bookComponentVersionId || bc.bookComponentId
+
+        return bc
+      })
 
     const channels = await Channel.query().whereIn(
       'bookComponentVersionId',
@@ -65,6 +69,8 @@ class CreateBotComment {
         return savedMessage
       }),
     )
+
+    return true
   }
 }
 

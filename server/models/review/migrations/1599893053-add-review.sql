@@ -7,7 +7,7 @@ create table reviews (
   updated timestamp with time zone,
 
   -- foreign
-  book_component_version_id uuid REFERENCES book_component(book_component_version_id) INITIALLY DEFERRED,
+  book_component_version_id uuid REFERENCES book_component(id) INITIALLY DEFERRED,
   user_id uuid NOT NULL REFERENCES users(id) ON DELETE CASCADE,
   message_id uuid NOT NULL REFERENCES messages(id),
   -- own
