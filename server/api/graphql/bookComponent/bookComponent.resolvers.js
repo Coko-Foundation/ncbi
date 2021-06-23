@@ -478,6 +478,8 @@ const publishBookComponents = async (_, { bookComponent }, ctx) => {
     })
   })
 
+  if (publishedVersions.every(d => d === false)) return []
+
   return publishedVersions.map(async publish => {
     const bc = await publish
       .getBookComponentVersions()
@@ -559,7 +561,7 @@ module.exports = {
     },
     async channels(bookComponent, _, ctx) {
       return Channel.query().where({
-        bookComponentVersionId: bookComponent.bookComponentVersionId,
+        bookComponentId: bookComponent.id,
       })
     },
     async fileVersions(bookComponent) {

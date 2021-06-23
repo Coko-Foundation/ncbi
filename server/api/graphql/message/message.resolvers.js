@@ -62,12 +62,12 @@ const resolvers = {
         dbModels.map(async data => await FileService.saveCommentFile(data)),
       )
 
-      const { bookComponentVersionId } = await Channel.query().findOne({
+      const { bookComponentId } = await Channel.query().findOne({
         id: channelId,
       })
 
       const bookComponent = await BookComponent.query().findOne({
-        bookComponentVersionId,
+        id: bookComponentId,
       })
 
       await Promise.all(
@@ -113,7 +113,7 @@ const resolvers = {
       if (type !== 'comment' && type !== 'requestChanges') {
         // Change Status
         const bookComponentStatus = await BookComponentStatus.startInstance(
-          parsedMessage.channel.bookComponentVersionId,
+          parsedMessage.channel.bookComponentId,
         )
 
         updatedBookComponent = await bookComponentStatus.setStatus(

@@ -27,13 +27,11 @@ class BookComponentStatus extends ValidateStatus {
     return await this.setStatus({ ...data, status: 'published' }, userId)
   }
 
-  static async startInstance(bookComponentVersionId) {
-    const bookComponent = await BookComponent.query().findOne({
-      bookComponentVersionId,
-    })
+  static async startInstance(id) {
+    const bookComponent = await BookComponent.query().findOne({ id })
 
     const review = await Review.query().where({
-      bookComponentVersionId,
+      bookComponentVersionId: id,
     })
 
     const bookComponentStatus = new BookComponentStatus(bookComponent)

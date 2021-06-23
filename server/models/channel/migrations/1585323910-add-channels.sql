@@ -1,6 +1,6 @@
 CREATE TABLE channels (
   id UUID PRIMARY KEY,
-  book_component_version_id uuid REFERENCES book_component(book_component_version_id) INITIALLY DEFERRED,
+  book_component_id uuid REFERENCES book_component(id) INITIALLY DEFERRED,
   created TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT current_timestamp,
   updated TIMESTAMP WITH TIME ZONE,
   topic TEXT

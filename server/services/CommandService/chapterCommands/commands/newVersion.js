@@ -66,25 +66,25 @@ class NewVersionCommand {
       .patch({ bookComponentId: savedPreviousComponent.id })
       .andWhere('bookComponentId', this.data.id)
 
-    await trx.commit()
-
-    await Channel.query().upsertGraphAndFetch(
+    await Channel.query(trx).upsertGraphAndFetch(
       {
-        bookComponentVersionId: newVersion.bookComponentVersionId,
+        bookComponentId: newVersion.id,
         members: [{ user: { id: this.data.ownerId } }],
         topic: 'feedback-channel',
       },
       { relate: true },
     )
 
-    await Channel.query().upsertGraphAndFetch(
+    await Channel.query(trx).upsertGraphAndFetch(
       {
-        bookComponentVersionId: newVersion.bookComponentVersionId,
+        bookComponentId: newVersion.id,
         members: [{ user: { id: this.data.ownerId } }],
         topic: 'error-channel',
       },
       { relate: true },
     )
+
+    await trx.commit()
 
     const book = await Book.query().findOne({ id: this.data.bookId })
     await book.updateStatus()

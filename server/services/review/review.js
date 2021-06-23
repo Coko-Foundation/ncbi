@@ -11,7 +11,7 @@ class ReviewService {
     this.message = message
 
     this.bookComponent = BookComponent.query().findOne({
-      bookComponentVersionId: message.channel.bookComponentVersionId,
+      id: message.channel.bookComponentId,
     })
 
     this.type = message.type
@@ -24,7 +24,7 @@ class ReviewService {
 
   async loadReview() {
     const usersReview = await Review.query().where({
-      bookComponentVersionId: this.message.channel.bookComponentVersionId,
+      bookComponentVersionId: this.message.channel.bookComponentId,
     })
 
     return usersReview || []
@@ -177,16 +177,14 @@ class ReviewService {
                 decision: null,
               })
               .findOne({
-                bookComponentVersionId: this.message.channel
-                  .bookComponentVersionId,
+                bookComponentVersionId: this.message.channel.bookComponentId,
                 userId: user.id,
               })
           }
 
           if (!(await this.userHasReview(user.id))) {
             const reviewCreated = new Review({
-              bookComponentVersionId: this.message.channel
-                .bookComponentVersionId,
+              bookComponentVersionId: this.message.channel.bookComponentId,
               messageId: this.message.id,
               userId: user.id,
             })
@@ -197,7 +195,7 @@ class ReviewService {
       )
     } else if (this.type === 'requestChanges' || this.type === 'approve') {
       const query = {
-        bookComponentVersionId: this.message.channel.bookComponentVersionId,
+        bookComponentVersionId: this.message.channel.bookComponentId,
         userId,
       }
 
