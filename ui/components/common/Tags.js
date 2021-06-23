@@ -1,7 +1,7 @@
 /* eslint-disable jsx-a11y/click-events-have-key-events */
 /* eslint-disable react/jsx-props-no-spreading */
 /* eslint-disable react/prop-types */
-import React, { useState } from 'react'
+import React from 'react'
 import Select from 'react-select'
 
 import styled from 'styled-components'
@@ -87,16 +87,10 @@ const customStyles = {
   }),
 }
 
-const Tags = ({
-  tagTitle = '+Add Tag',
-  options,
-  defaultSelection,
-  onChange,
-}) => {
-  const [selectedOpt, setSelectedOpt] = useState(defaultSelection || [])
+const Tags = ({ tagTitle = '+Add Tag', options, values, onChange }) => {
   return (
     <Container>
-      {selectedOpt.map(selected => {
+      {values.map(selected => {
         const { value, label, color } = selected
         return (
           <Tag color={color} key={label}>
@@ -105,13 +99,10 @@ const Tags = ({
             <Icon
               color="white"
               onClick={() => {
-                const exists = selectedOpt.findIndex(
-                  item => item.value === value,
-                )
+                const exists = values.findIndex(item => item.value === value)
 
                 if (exists > -1) {
-                  selectedOpt.splice(exists, 1)
-                  setSelectedOpt([...selectedOpt])
+                  values.splice(exists, 1)
                 }
 
                 onChange && onChange(null)
@@ -128,19 +119,16 @@ const Tags = ({
         isSearchable={false}
         menuPortalTarget={document.body}
         onChange={selected => {
-          const exists = selectedOpt.filter(
-            item => item.value === selected.value,
-          )
+          const exists = values.filter(item => item.value === selected.value)
 
           if (!exists.length) {
-            selectedOpt.push(selected)
-            setSelectedOpt([...selectedOpt])
+            values.push(selected)
           }
 
-          onChange && onChange(selectedOpt)
+          onChange && onChange(values)
         }}
         options={options.filter(
-          x => selectedOpt.findIndex(y => y.value === x.value) === -1,
+          x => values.findIndex(y => y.value === x.value) === -1,
         )}
         placeholder={tagTitle}
         styles={customStyles}
