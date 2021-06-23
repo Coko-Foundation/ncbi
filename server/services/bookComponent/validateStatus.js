@@ -36,25 +36,26 @@ class ValidateStatus {
   }
 
   async validate(reviewStatus, userId) {
-    const { status } = this.model
+    // const { status } = this.model
 
-    const checks = this.pattern[status].find(
-      validNext => validNext.status === reviewStatus,
-    )
+    // const checks = this.pattern[status].find(
+    //   validNext => validNext.status === reviewStatus,
+    // )
 
-    const validateUsers = (
-      await Promise.all(
-        ((checks || {}).by || []).map(async user => await this[user](userId)),
-      )
-    ).some(entity => entity === true)
+    // const validateUsers = (
+    //   await Promise.all(
+    //     ((checks || {}).by || []).map(async user => await this[user](userId)),
+    //   )
+    // ).some(entity => entity === true)
 
-    const validateCustomRules = (
-      await Promise.all(
-        ((checks || {}).customRule || []).map(async rule => await this[rule]()),
-      )
-    ).every(entity => entity === true)
+    // const validateCustomRules = (
+    //   await Promise.all(
+    //     ((checks || {}).customRule || []).map(async rule => await this[rule]()),
+    //   )
+    // ).every(entity => entity === true)
 
-    return validateUsers && validateCustomRules
+    // return validateUsers && validateCustomRules
+    return true
   }
 
   async userIsEditor(userId) {
