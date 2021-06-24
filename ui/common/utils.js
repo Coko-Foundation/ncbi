@@ -482,6 +482,7 @@ export const validateSuplementaryFile = files => {
 
   return files
 }
+// export const validateSingleFile = (files, )
 
 export const getPdfDowloadSettings = ({ book, organizationType }) => {
   let createDisplayPDFdownload = {
