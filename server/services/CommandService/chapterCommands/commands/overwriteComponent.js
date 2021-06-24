@@ -8,7 +8,13 @@ const {
 } = require('@pubsweet/models')
 
 class OverwriteCommand {
-  constructor({ bookComponent, fileId, filename, latestBookComponentFile }) {
+  constructor({
+    bookComponent,
+    fileId,
+    ownerId,
+    filename,
+    latestBookComponentFile,
+  }) {
     this.data = {
       ...bookComponent,
       metadata: {
@@ -16,6 +22,7 @@ class OverwriteCommand {
         fileId,
         filename,
       },
+      ownerId,
     }
 
     this.latestBookComponentFile = latestBookComponentFile
@@ -49,20 +56,22 @@ class OverwriteCommand {
       )
 
       await BookComponentVersion.query()
-        .patch({ metadata: updatedBookComponent.metadata, created })
+        .patch({
+          metadata: updatedBookComponent.metadata,
+          created,
+        })
         .findOne({
           id: bookComponentVersions.id,
         })
         .orderBy('created', 'desc')
         .returning('*')
 
-      // await BookComponentVersion.relatedQuery('files')
-      //   .for(bookComponentVersion)
-      //   .patch({ created, fileId: updatedBookComponent.metadata.fileId })
-      //   .where('fileId', this.oldFileId)
-
       BookComponentFile.query()
-        .patch({ created, fileId: updatedBookComponent.metadata.fileId })
+        .patch({
+          created,
+          fileId: updatedBookComponent.metadata.fileId,
+          ownerId: this.data.ownerId,
+        })
         .findOne({ id: this.latestBookComponentFile[0].id })
 
       await File.query()
