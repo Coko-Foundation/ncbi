@@ -466,6 +466,10 @@ export const LastPublishedDate = ({ bookComponent }) => {
 }
 
 export const StatusView = ({ bookComponent, book }) => {
+  if (!book.settings.chapterIndependently) {
+    return <Status hasBackground status={book.status} />
+  }
+
   const multiplePublishedVersions =
     book?.settings?.multiplePublishedVersions || false
 
