@@ -68,9 +68,6 @@ const Source = ({
 
             {showTags && (
               <Tags
-                defaultSelection={sourceTagsOptions.filter(
-                  x => x.value === rowData.tag,
-                )}
                 onChange={selected => {
                   selected
                     ? updateTagFile({
@@ -83,6 +80,7 @@ const Source = ({
                       })
                 }}
                 options={sourceTagsOptions}
+                values={sourceTagsOptions.filter(x => x.value === rowData.tag)}
               />
             )}
           </>
@@ -97,8 +95,7 @@ const Source = ({
     {
       cellRenderer: () => ({ cellData, rowData }) => (
         <>
-          {moment.utc(cellData).utcOffset(moment().utcOffset()).format('L LT')}
-
+          {moment.utc(cellData).utcOffset(moment().utcOffset()).format('L LT')}{' '}
           {rowData?.owner?.username && `by ${getDisplayName(rowData.owner)}`}
         </>
       ),

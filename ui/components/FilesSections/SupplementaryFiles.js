@@ -79,9 +79,6 @@ const SupplementaryFiles = ({
   const tagOptions = [{ label: 'book_pdf', value: 'book_pdf', color: 'red' }]
   // console.log(supplementary.files.filter(x => x.tag === 'book_pdf').length)
 
-  const existsTag =
-    supplementary.files.filter(x => x.tag === 'book_pdf').length > 0
-
   const columns = [
     {
       cellRenderer: () => ({ cellData, rowData }) => {
@@ -95,9 +92,6 @@ const SupplementaryFiles = ({
 
             {showTags && (
               <Tags
-                defaultSelection={tagOptions.filter(
-                  x => x.value === rowData.tag,
-                )}
                 onChange={selected => {
                   selected
                     ? updateTagFile({
@@ -109,7 +103,8 @@ const SupplementaryFiles = ({
                         tag: '',
                       })
                 }}
-                options={existsTag ? [] : tagOptions}
+                options={tagOptions}
+                values={tagOptions.filter(x => x.value === rowData.tag)}
               />
             )}
           </>
