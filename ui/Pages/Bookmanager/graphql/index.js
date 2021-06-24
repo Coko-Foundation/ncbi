@@ -157,6 +157,7 @@ const GET_BOOK_USERS = gql`
       workflow
       domain
       alias
+      status
       bookSubmitId
       fileCover {
         id
