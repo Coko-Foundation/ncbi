@@ -6,6 +6,6 @@ secret_detection:
     - echo "Do whatever you want here"
 
 include:
-  - project: 'prd/do/v2/ci/multidocker'
-    ref: develop
+  - project: 'pd/do/ci/multidocker'
+    ref: production
     file: 'CI.gitlab-ci.yml'
