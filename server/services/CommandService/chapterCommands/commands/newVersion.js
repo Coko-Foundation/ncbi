@@ -1,4 +1,5 @@
 const omit = require('lodash/omit')
+const pick = require('lodash/omit')
 const uuid = require('uuid')
 
 const {
@@ -56,8 +57,7 @@ class NewVersionCommand {
 
     await BookComponentFile.query(trx)
       .patch({ bookComponentId: savedPreviousComponent.id })
-      .whereNot({ category: 'supplement' })
-      .andWhere('bookComponentId', this.data.id)
+      .where('bookComponentId', this.data.id)
 
     await NcbiNotificationMessage.query(trx)
       .patch({ bookComponentId: savedPreviousComponent.id })
@@ -88,17 +88,33 @@ class NewVersionCommand {
     await trx.commit()
 
     // Copy supplementary files to new Version
-    const supplementaryFiles = await BookComponentFile.query()
-      .select(['type', 'fileId', 'parentId', 'category', 'tag', 'versionName'])
-      .where({
-        category: 'supplement',
-        bookComponentId: this.data.id,
-      })
+    const supplementaryFiles = await new BookComponent(
+      savedPreviousComponent,
+    ).getLatestBookComponentFiles('supplement')
 
     await BookComponent.relatedQuery('files')
-      .for(savedPreviousComponent)
+      .for(newVersion)
       .insert(
-        supplementaryFiles.map(sf => ({ ...sf, ownerId: this.currentOwnerId })),
+        supplementaryFiles.map(sf =>
+          pick(
+            {
+              ...sf,
+              ownerId: this.currentOwnerId,
+              copied: true,
+              versionName: '1',
+            },
+            [
+              'type',
+              'fileId',
+              'parentId',
+              'category',
+              'tag',
+              'versionName',
+              'ownerId',
+              'copied',
+            ],
+          ),
+        ),
       )
 
     const book = await Book.query().findOne({ id: this.data.bookId })

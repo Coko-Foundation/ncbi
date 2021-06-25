@@ -61,6 +61,10 @@ class BookComponentFile extends BaseModel {
         tag: {
           type: ['string', 'null'],
         },
+        copied: {
+          default: false,
+          type: ['boolean', false],
+        },
         ownerId: {
           format: 'uuid',
           type: ['string', 'null'],
