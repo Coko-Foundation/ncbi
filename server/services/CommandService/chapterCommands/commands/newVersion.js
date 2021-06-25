@@ -11,8 +11,9 @@ const {
 } = require('@pubsweet/models')
 
 class NewVersionCommand {
-  constructor(data) {
-    this.data = data
+  constructor({ bookComponent, ownerId }) {
+    this.data = bookComponent
+    this.currentOwnerId = ownerId
   }
 
   async validate() {
@@ -85,6 +86,20 @@ class NewVersionCommand {
     )
 
     await trx.commit()
+
+    // Copy supplementary files to new Version
+    const supplementaryFiles = await BookComponentFile.query()
+      .select(['type', 'fileId', 'parentId', 'category', 'tag', 'versionName'])
+      .where({
+        category: 'supplement',
+        bookComponentId: this.data.id,
+      })
+
+    await BookComponent.relatedQuery('files')
+      .for(savedPreviousComponent)
+      .insert(
+        supplementaryFiles.map(sf => ({ ...sf, ownerId: this.currentOwnerId })),
+      )
 
     const book = await Book.query().findOne({ id: this.data.bookId })
     await book.updateStatus()
