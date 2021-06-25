@@ -232,7 +232,6 @@ const BookComponentPage = props => {
           <div> {data?.getBook.title}</div>
         </NavBar>
       )}
-
       {data?.getBook?.settings.chapterIndependently && (
         <PageMenu>
           <Part align="left">
@@ -293,7 +292,6 @@ const BookComponentPage = props => {
           </Part>
         </PageMenu>
       )}
-
       <Root>
         {bookComponent && bookObject ? (
           <>

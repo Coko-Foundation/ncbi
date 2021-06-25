@@ -85,7 +85,7 @@ const Status = ({ status, ...props }) => {
     NewBook, // 23
     Production, // 24
   ] = [
-    ['newVersion', 'status.newVersion'],
+    ['new-version', 'status.newVersion'],
     ['error', 'status.error'], // 1
     ['errors', 'status.errors'], // 2
     ['query', 'status.query'], // 3

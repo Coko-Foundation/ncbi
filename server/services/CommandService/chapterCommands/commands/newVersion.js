@@ -1,5 +1,5 @@
 const omit = require('lodash/omit')
-const pick = require('lodash/omit')
+const pick = require('lodash/pick')
 const uuid = require('uuid')
 
 const {
@@ -35,7 +35,7 @@ class NewVersionCommand {
     const bookComponent = new BookComponent({
       ...this.data,
       versionName: (Number.parseInt(this.data.versionName, 10) + 1).toString(),
-      status: 'newVersion',
+      status: 'new-version',
       publishedDate: null,
       parentId: null,
       bookComponentVersionId: uuid.v4(),

@@ -35,7 +35,7 @@ const disableReadyToPublish = bc => {
   let isDisable =
     bc?.status === 'published' ||
     bc?.status === 'pre-published' ||
-    bc?.status === 'newVersion' ||
+    bc?.status === 'new-version' ||
     bc?.status === 'new-upload' ||
     bc?.status === 'error' ||
     bc?.status === 'converting' ||
@@ -175,7 +175,7 @@ const Preview = ({ book, values, canPublish }) => {
   } else if (bcStatus === 'error') {
     previewTabText =
       'No preview available. Resolve errors to generate the preview.'
-  } else if (bcStatus === 'newVersion') {
+  } else if (bcStatus === 'new-version') {
     previewTabText = 'Upload a file to generate a preview.'
   }
 
@@ -250,7 +250,7 @@ const Preview = ({ book, values, canPublish }) => {
                     values?.status !== 'published' ||
                     values?.status !== 'converting' ||
                     values?.status !== 'errors' ||
-                    values?.status !== 'newVersion'
+                    values?.status !== 'new-version'
                   ) {
                     setReadyToPublish()
                   }
@@ -266,7 +266,7 @@ const Preview = ({ book, values, canPublish }) => {
             book={book}
             bookComponent={values}
             data-test-id="book-component-feedback"
-            disabled={values?.status === 'newVersion'}
+            disabled={values?.status === 'new-version'}
             disableOptions={isLoadingPreview || isinReviewConverting}
             key="3"
             primary
