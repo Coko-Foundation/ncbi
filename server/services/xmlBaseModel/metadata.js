@@ -21,7 +21,7 @@ class Metadata extends XmlBase {
       },
       alt_title: {
         path: {
-          location: `title-group alt-title`,
+          location: [`title-group alt-title`, `book-title-group alt-title`],
         },
       },
       author: {
@@ -31,7 +31,7 @@ class Metadata extends XmlBase {
       },
       chapter_number: {
         path: {
-          location: `title-group label`,
+          location: [`title-group label`, `book-title-group label`],
         },
       },
       date_created: {
@@ -46,12 +46,16 @@ class Metadata extends XmlBase {
       },
       sub_title: {
         path: {
-          location: `title-group sub-title`,
+          location: [`title-group sub-title`, `book-title-group sub-title`],
         },
       },
       title: {
         path: {
-          location: [`title-group title`, `title-group article-title`],
+          location: [
+            `title-group title`,
+            `title-group article-title`,
+            `book-title-group book-title`,
+          ],
         },
       },
     }

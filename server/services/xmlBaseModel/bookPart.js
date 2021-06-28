@@ -18,7 +18,7 @@ class BookPart extends XmlBase {
       },
       metadata: {
         path: {
-          location: [`book-part-meta`, `article-meta`],
+          location: [`book-meta`, `book-part-meta`, `article-meta`],
         },
       },
       namedBookPartBody: {
@@ -30,6 +30,7 @@ class BookPart extends XmlBase {
   }
 
   metadata(value) {
+    if (!value) return null
     return new Metadata(value)
   }
 
