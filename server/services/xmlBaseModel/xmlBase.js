@@ -17,13 +17,21 @@ class XmlBase {
     if (fs.existsSync(path)) {
       fs.readFile(path, (err, data) => {
         this.xmlObject = cheerio.load(data, { xml: true })
-        this.root = this.xmlObject('*').get(0).tagName
+
+        this.root = this.xmlObject('*').get(0)
+          ? this.xmlObject('*').get(0).tagName
+          : this.xmlObject('*').get(0)
+
         this.loadFromSchema()
         return this.model
       })
     } else {
       this.xmlObject = cheerio.load(path, { xml: true })
-      this.root = this.xmlObject('*').get(0).tagName
+
+      this.root = this.xmlObject('*').get(0)
+        ? this.xmlObject('*').get(0).tagName
+        : this.xmlObject('*').get(0)
+
       this.loadFromSchema()
     }
 
