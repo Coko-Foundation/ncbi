@@ -37,6 +37,12 @@ class PreviewCreate {
 
     const convertedXml = files.find(file => file.category === 'converted')
 
+    if (!convertedXml) {
+      throw Error(
+        `There is no Converted File for Loading Preview. BookComponent ${this.bookComponent.id}`,
+      )
+    }
+
     const book = await Book.query().findOne({
       id: this.bookComponent.bookId,
     })
@@ -128,6 +134,9 @@ class PreviewCreate {
         'id',
         files.map(f => f.id),
       )
+
+    const book = await Book.query().findOne({ id: this.bookComponent.bookId })
+    await book.updateStatus()
   }
 }
 

@@ -334,6 +334,7 @@ class Book extends BaseModel {
             'pre-published',
             'published',
             'new-version',
+            'loading-preview',
           ],
           type: ['string', 'new-book'],
         },

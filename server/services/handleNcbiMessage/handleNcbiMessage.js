@@ -60,6 +60,7 @@ class HandleNcbiMessage {
         `Parsed Message ${JSON.stringify(parsedData)} job id: ${val.data.id}`,
       )
     } catch (e) {
+      logger.error(` ${e} job id: ${val.data.id}`)
       parsedData = null
     }
 
