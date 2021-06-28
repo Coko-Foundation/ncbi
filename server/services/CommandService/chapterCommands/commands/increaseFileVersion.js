@@ -1,8 +1,8 @@
-const pick = require('lodash/pick')
+// const pick = require('lodash/pick')
 
 const {
   BookComponent,
-  BookComponentVersion,
+  // BookComponentVersion,
   Book,
 } = require('@pubsweet/models')
 
@@ -47,32 +47,32 @@ class IncreaseFileVersionCommand {
     const bookComponent = new BookComponent(this.data)
     await bookComponent.save()
 
-    const allFileVersions = Object.values(
-      await bookComponent.getLatestBookComponentVersion(),
-    )
+    // const allFileVersions = Object.values(
+    //   await bookComponent.getLatestBookComponentVersion(),
+    // )
 
-    const bookComponentVersion = allFileVersions.find(
-      bc =>
-        (bc.metadata.filename || '').replace(/\.[^/.]+$/, '') ===
-        this.data.metadata.filename.replace(/\.[^/.]+$/, ''),
-    )
+    // const bookComponentVersion = allFileVersions.find(
+    //   bc =>
+    //     (bc.metadata.filename || '').replace(/\.[^/.]+$/, '') ===
+    //     this.data.metadata.filename.replace(/\.[^/.]+$/, ''),
+    // )
 
-    const newBookComponentVersion = new BookComponentVersion({
-      bookComponentId: this.data.bookComponentVersionId,
-      ...pick(this.data, [
-        'ownerId',
-        'bookId',
-        'abstract',
-        'metadata',
-        'title',
-      ]),
-      versionName: (
-        Number.parseInt((bookComponentVersion || {}).versionName || 0, 10) + 1
-      ).toString(),
-      status: 'new-upload',
-    })
+    // const newBookComponentVersion = new BookComponentVersion({
+    //   bookComponentId: this.data.bookComponentVersionId,
+    //   ...pick(this.data, [
+    //     'ownerId',
+    //     'bookId',
+    //     'abstract',
+    //     'metadata',
+    //     'title',
+    //   ]),
+    //   versionName: (
+    //     Number.parseInt((bookComponentVersion || {}).versionName || 0, 10) + 1
+    //   ).toString(),
+    //   status: 'new-upload',
+    // })
 
-    await newBookComponentVersion.save()
+    // await newBookComponentVersion.save()
 
     let fileCover = null
 
