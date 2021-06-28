@@ -1,7 +1,7 @@
 /* eslint-disable no-await-in-loop */
 const {
   Book,
-  BookComponentVersion,
+  // BookComponentVersion,
   BookComponentFile,
   BookComponent,
 } = require('@pubsweet/models')
@@ -110,9 +110,9 @@ class PreviewCreate {
         ? 'in-review'
         : 'loading-preview'
 
-    const allFileVersions = Object.values(
-      await this.bookComponent.getLatestBookComponentVersion(),
-    )
+    // const allFileVersions = Object.values(
+    //   await this.bookComponent.getLatestBookComponentVersion(),
+    // )
 
     // Update BookComponent
     await BookComponent.query()
@@ -121,12 +121,12 @@ class PreviewCreate {
 
     // Update BookComponent Version
     // Eventually this should be removed
-    await BookComponentVersion.query()
-      .patch({ status: 'loading-preview' })
-      .whereIn(
-        'id',
-        allFileVersions.map(fv => fv.id),
-      )
+    // await BookComponentVersion.query()
+    //   .patch({ status: 'loading-preview' })
+    //   .whereIn(
+    //     'id',
+    //     allFileVersions.map(fv => fv.id),
+    //   )
 
     await BookComponentFile.query()
       .patch({ status: 'loading-preview' })

@@ -2,7 +2,7 @@ const pick = require('lodash/pick')
 
 const {
   BookComponent,
-  BookComponentVersion,
+  // BookComponentVersion,
   Channel,
   Division,
   TeamMember,
@@ -73,32 +73,32 @@ class CreateCommand {
   }
 
   async createFileVersion(data = {}) {
-    const bookComponentLatestVersion = await BookComponentVersion.query()
-      .findOne({
-        bookComponentId: data.bookComponentVersionId,
-      })
-      .orderBy('created', 'desc')
+    // const bookComponentLatestVersion = await BookComponentVersion.query()
+    //   .findOne({
+    //     bookComponentId: data.bookComponentVersionId,
+    //   })
+    //   .orderBy('created', 'desc')
 
-    const versionName = bookComponentLatestVersion
-      ? (
-          Number.parseInt(bookComponentLatestVersion.versionName, 10) + 1
-        ).toString()
-      : '1'
+    // const versionName = bookComponentLatestVersion
+    //   ? (
+    //       Number.parseInt(bookComponentLatestVersion.versionName, 10) + 1
+    //     ).toString()
+    //   : '1'
 
-    const bookComponentVersion = new BookComponentVersion({
-      ...pick(data, [
-        'ownerId',
-        'bookId',
-        'title',
-        'status',
-        'metadata',
-        'abstract',
-      ]),
-      versionName,
-      bookComponentId: data.bookComponentVersionId,
-    })
+    // const bookComponentVersion = new BookComponentVersion({
+    //   ...pick(data, [
+    //     'ownerId',
+    //     'bookId',
+    //     'title',
+    //     'status',
+    //     'metadata',
+    //     'abstract',
+    //   ]),
+    //   versionName,
+    //   bookComponentId: data.bookComponentVersionId,
+    // })
 
-    const bookComponentVersions = await bookComponentVersion.save()
+    // const bookComponentVersions = await bookComponentVersion.save()
 
     if (this.files.length > 0) {
       this.files.forEach(async f => {
@@ -110,7 +110,7 @@ class CreateCommand {
       })
     }
 
-    return bookComponentVersions
+    // return bookComponentVersions
   }
 
   // eslint-disable-next-line class-methods-use-this
