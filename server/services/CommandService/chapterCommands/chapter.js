@@ -68,6 +68,7 @@ class Chapter extends BaseCommand {
           bookComponent,
           fileId: data.fileId,
           filename: data.filename,
+          ownerId: data.ownerId,
         })
 
         createdBookComponent.data = await chapter.executeCommand(

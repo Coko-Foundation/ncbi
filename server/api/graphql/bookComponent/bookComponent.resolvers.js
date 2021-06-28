@@ -52,7 +52,7 @@ const getBookComponent = async (_, { id }, ctx) =>
 const createNewPublishedVersion = async (_, { id }, context) => {
   const bookComponent = await BookComponent.query().findOne({ id })
 
-  const chapter = new Chapter(bookComponent)
+  const chapter = new Chapter({ bookComponent, ownerId: context.user })
 
   return chapter.executeCommand('newVersion')
 }

@@ -22,8 +22,9 @@ export default ({
   if (!(book && bookComponent)) return null
 
   const CHANNEL_ID =
-    bookComponent &&
-    bookComponent?.channels.find(x => x.topic === 'feedback-channel').id
+    (bookComponent &&
+      bookComponent?.channels.find(x => x.topic === 'feedback-channel')?.id) ||
+    null
 
   const { currentUser } = useContext(CurrentUserContext)
 
@@ -49,7 +50,7 @@ export default ({
       showChatOptions={
         book?.settings?.requireApprovalPreview &&
         bookComp.status !== 'published' &&
-        bookComp.status !== 'newVersion'
+        bookComp.status !== 'new-version'
       }
       title="review"
       users={cloneDeep(userObj)}

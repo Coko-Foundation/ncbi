@@ -1,4 +1,5 @@
 const omit = require('lodash/omit')
+const pick = require('lodash/pick')
 const uuid = require('uuid')
 
 const {
@@ -11,8 +12,9 @@ const {
 } = require('@pubsweet/models')
 
 class NewVersionCommand {
-  constructor(data) {
-    this.data = data
+  constructor({ bookComponent, ownerId }) {
+    this.data = bookComponent
+    this.currentOwnerId = ownerId
   }
 
   async validate() {
@@ -33,7 +35,7 @@ class NewVersionCommand {
     const bookComponent = new BookComponent({
       ...this.data,
       versionName: (Number.parseInt(this.data.versionName, 10) + 1).toString(),
-      status: 'newVersion',
+      status: 'new-version',
       publishedDate: null,
       parentId: null,
       bookComponentVersionId: uuid.v4(),
@@ -55,8 +57,7 @@ class NewVersionCommand {
 
     await BookComponentFile.query(trx)
       .patch({ bookComponentId: savedPreviousComponent.id })
-      .whereNot({ category: 'supplement' })
-      .andWhere('bookComponentId', this.data.id)
+      .where('bookComponentId', this.data.id)
 
     await NcbiNotificationMessage.query(trx)
       .patch({ bookComponentId: savedPreviousComponent.id })
@@ -85,6 +86,36 @@ class NewVersionCommand {
     )
 
     await trx.commit()
+
+    // Copy supplementary files to new Version
+    const supplementaryFiles = await new BookComponent(
+      savedPreviousComponent,
+    ).getLatestBookComponentFiles('supplement')
+
+    await BookComponent.relatedQuery('files')
+      .for(newVersion)
+      .insert(
+        supplementaryFiles.map(sf =>
+          pick(
+            {
+              ...sf,
+              ownerId: this.currentOwnerId,
+              copied: true,
+              versionName: '1',
+            },
+            [
+              'type',
+              'fileId',
+              'parentId',
+              'category',
+              'tag',
+              'versionName',
+              'ownerId',
+              'copied',
+            ],
+          ),
+        ),
+      )
 
     const book = await Book.query().findOne({ id: this.data.bookId })
     await book.updateStatus()

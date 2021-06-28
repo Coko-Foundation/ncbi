@@ -333,6 +333,7 @@ class Book extends BaseModel {
             'in-review',
             'pre-published',
             'published',
+            'new-version',
           ],
           type: ['string', 'new-book'],
         },
