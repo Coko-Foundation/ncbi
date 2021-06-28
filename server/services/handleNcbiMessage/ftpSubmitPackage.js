@@ -127,24 +127,20 @@ class FtpSubmitPackage extends HandleNcbiMessage {
 
     let iteration = {}
 
-    if (submitMeta.submissionType === 'book') {
-      iteration = await PackageCollection.sendForConversion(
-        'wholeBookXmlConversion',
-        [source],
-        {
-          domain: submitMeta.domainId,
-        },
-      )
-    } else if (submitMeta.submissionType === 'chapter') {
-      iteration = await PackageCollection.sendForConversion(
-        'xmlConversion',
-        [source],
-        {
-          domain: book.domain,
-          chapter: submitMeta.chapterId,
-        },
-      )
+    const opt = {
+      domain: book.domain,
     }
+
+    let type = ''
+
+    if (submitMeta.submissionType === 'book') {
+      type = 'wholeBookXmlConversion'
+    } else if (submitMeta.submissionType === 'chapter') {
+      type = 'xmlConversion'
+      opt.chapter = submitMeta.chapterId
+    }
+
+    iteration = await PackageCollection.sendForConversion(type, [source], opt)
 
     let msg = await iteration.next()
 
