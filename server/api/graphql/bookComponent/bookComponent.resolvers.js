@@ -580,18 +580,7 @@ module.exports = {
       })
     },
     async fileVersions(bookComponent) {
-      bookComponent = await new BookComponent(bookComponent)
-        .getBookComponentVersions()
-        .orderByRaw('file_versions.version_name::int desc')
-
-      bookComponent.fileVersions = Promise.all(
-        (bookComponent.fileVersions || []).map(async fv => {
-          fv.files = await fv.getFiles({})
-          return fv
-        }),
-      )
-
-      return await bookComponent.fileVersions
+      return []
     },
     async publishedVersions(bookComponent, _, ctx) {
       return BookComponent.publishedVersions(bookComponent)
