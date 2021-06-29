@@ -8,6 +8,7 @@ class XmlToc extends XmlBuilder {
   get mainTag() {
     return 'book-part-wrapper'
   }
+
   get attributes() {
     return {
       'dtd-version': '2.0',
@@ -22,6 +23,7 @@ class XmlToc extends XmlBuilder {
   get children() {
     const collectionMeta = new CollectionMeta()
     const bookMeta = new BookMeta(this.data, this.context)
+
     const tocDiv = this.data.divisions.map(div => {
       if (
         div.label === 'body' &&
@@ -35,8 +37,10 @@ class XmlToc extends XmlBuilder {
           },
           this.data,
         )
+
         return tD
       }
+
       const tD = new TocDiv(
         {
           attributes: [{ 'content-type': div.label }],
@@ -44,6 +48,7 @@ class XmlToc extends XmlBuilder {
         },
         this.data,
       )
+
       return tD
     })
 

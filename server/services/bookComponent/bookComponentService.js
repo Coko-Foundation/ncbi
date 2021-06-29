@@ -1,8 +1,7 @@
 /* eslint-disable no-return-await */
-const { BookComponent } = require('@pubsweet/models')
+const { BookComponent, BookComponentFile } = require('@pubsweet/models')
 
 const BookComponentStatus = require('./bookComponentStatus')
-const FileVersionStatus = require('./fileVersionStatus')
 
 class BookComponentService {
   constructor(data) {
@@ -44,17 +43,22 @@ class BookComponentService {
       userId,
     )
 
-    const fileVersionStatus = await FileVersionStatus.startInstance(
-      this.model.bookComponentVersionId,
-    )
+    const bookComponentFile = await BookComponentFile.query()
+      .select(['*'])
+      .distinctOn('parent_id')
+      .where({
+        bookComponentId: bookComponent.id,
+      })
+      .orderByRaw('parent_id, created desc')
 
-    fileVersionStatus.setPublishStatus(
-      {
-        publishedDate: new Date().toISOString(),
+    await BookComponentFile.query()
+      .patch({
         status: 'published',
-      },
-      userId,
-    )
+      })
+      .whereIn(
+        'id',
+        bookComponentFile.map(bcf => bcf.id),
+      )
 
     return bookComponent
   }

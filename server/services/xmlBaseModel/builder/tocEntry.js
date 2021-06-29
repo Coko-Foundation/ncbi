@@ -40,11 +40,8 @@ class TocEntry extends XmlBuilder {
       <related-object document-id="${
         this.data.metadata.book_component_id || ''
       }" document-type="${this.data.componentType || ''}">
-        <?xml_file ${
-          this.data.fileVersions[0].files.find(f => f.category === 'converted')
-            .name || ''
-        }?>
-        <?version ${this.data.fileVersions[0].versionName}?>
+        <?xml_file ${this.data.convertedFile[0].name || ''}?>
+        <?version ${this.data.convertedFile[0].versionName}?>
       </related-object>
     </nav-pointer>`
   }

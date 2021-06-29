@@ -3,11 +3,7 @@
 /* eslint-disable no-return-await */
 // const config = require('config')
 
-const {
-  Book,
-  BookComponent,
-  BookComponentVersion,
-} = require('@pubsweet/models')
+const { Book, BookComponent } = require('@pubsweet/models')
 
 class BookService {
   constructor(data) {
@@ -46,17 +42,10 @@ class BookService {
 
         division.bookComponents = await Promise.all(
           (division.bookComponents || []).map(async bookComponent => {
-            bookComponent.divisionId = division.id
-
-            bookComponent = await bookComponent
-              .getBookComponentVersions()
-              .orderByRaw('file_versions.version_name::int desc')
-
-            if (bookComponent.fileVersions.length) {
-              bookComponent.fileVersions[0].files = await new BookComponentVersion(
-                bookComponent.fileVersions[0],
-              ).getFiles({ addSource: false })
-            }
+            bookComponent.convertedFile = await BookComponent.getFiles({})
+              .where({ 'book_component_files.category': 'converted' })
+              .for(bookComponent.id)
+              .orderByRaw('book_component_files.version_name::int desc')
 
             return bookComponent
           }),

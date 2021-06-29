@@ -6,7 +6,6 @@
 const {
   Errors,
   NcbiNotificationMessage,
-  // BookComponentVersion,
   BookComponent,
   BookComponentFile,
   Book,
@@ -49,10 +48,6 @@ class BookComponentPreview extends HandleNcbiMessage {
         })
         .throwIfNotFound()
 
-      // const allFileVersions = Object.values(
-      //   await bookComponent.getLatestBookComponentVersion(),
-      // )
-
       let updatedBookComponent = null
 
       bookComponent.metadata.url = val.data.url
@@ -70,19 +65,6 @@ class BookComponentPreview extends HandleNcbiMessage {
         })
         .findOne({ id: bookComponentId })
         .returning('*')
-
-      // eslint-disable-next-line no-plusplus
-      // for (let i = 0, len = allFileVersions.length; i < len; i++) {
-      //   // eslint-disable-next-line no-await-in-loop
-      //   allFileVersions[i].metadata.url = val.data.url
-
-      //   await BookComponentVersion.query()
-      //     .patch({
-      //       status: val.hasErrors() ? 'error' : 'preview',
-      //       metadata: allFileVersions[i].metadata,
-      //     })
-      //     .findOne({ id: allFileVersions[i].id })
-      // }
 
       // Update ConvertedFile
       const bookComponentFile = await BookComponentFile.query()

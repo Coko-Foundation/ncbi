@@ -21,21 +21,6 @@ class XmlFactory {
     return xmlToc.build()
   }
 
-  static async createBookMetadata(id) {
-    const bookService = await BookService.getBook({
-      id,
-    })
-
-    const xmlToc = new XmlToc({
-      ...bookService.model,
-      divisions: await bookService.getBookComponentsByDivision({
-        statusfilter: ['pre-published', 'published'],
-      }),
-    })
-
-    return xmlToc.build()
-  }
-
   static replaceXmlTags(data, replacements) {
     // needs an xml Loader for xmls to manipulate doc
     const xmlObject = cheerio.load(data, { xml: true })
