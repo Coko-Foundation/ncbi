@@ -12,7 +12,7 @@ import { ErrorText } from '@pubsweet/ui'
 import { th } from '@pubsweet/ui-toolkit'
 import { isEmpty } from 'lodash'
 import styled from 'styled-components'
-import { AuthorsContainer } from './AuthorsContainer'
+import AuthorsContainer from './AuthorsContainer'
 import { Editor } from '../../../../components'
 
 // #region  Styled Components

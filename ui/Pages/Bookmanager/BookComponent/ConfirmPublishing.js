@@ -1,5 +1,4 @@
 /* eslint-disable react/jsx-props-no-spreading */
-/* eslint-disable import/no-useless-path-segments */
 /* eslint-disable react/no-unescaped-entities */
 /* eslint-disable no-empty */
 /* eslint-disable no-param-reassign */
@@ -20,7 +19,7 @@ import {
 } from '../../../components'
 import query from '../graphql'
 import ConstantsContext from '../../../../app/constantsContext'
-import { TableLocalData } from './../../../components/Datatable'
+import { TableLocalData } from '../../../components/Datatable'
 
 const Part = styled.span`
   font-family: ${th('fontInterface')};

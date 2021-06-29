@@ -28,7 +28,7 @@ import {
   DateFields,
   Button,
 } from '../../../components'
-import AuthorsContainer from '../Book/Form'
+import { AuthorsContainer } from '../Book/Form'
 import ConstantsContext from '../../../../app/constantsContext'
 
 // #region  Styled components

@@ -1,7 +1,6 @@
 /* eslint-disable react/no-danger */
 /* eslint-disable react/jsx-props-no-spreading */
 /* eslint-disable react/jsx-key */
-/* eslint-disable import/no-unresolved */
 /* eslint-disable camelcase */
 /* eslint-disable no-param-reassign */
 /* eslint-disable react/prop-types */

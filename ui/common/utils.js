@@ -1,5 +1,5 @@
 /* eslint-disable no-param-reassign */
-/* eslint-disable import/prefer-default-export */
+
 import React from 'react'
 import _ from 'lodash'
 import config from 'config'

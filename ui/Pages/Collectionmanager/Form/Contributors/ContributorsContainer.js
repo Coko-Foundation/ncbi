@@ -1,5 +1,4 @@
 /* eslint-disable react/prop-types */
-/* eslint-disable import/prefer-default-export */
 /* eslint-disable no-unused-expressions */
 import React from 'react'
 import { FieldArray } from 'formik'
