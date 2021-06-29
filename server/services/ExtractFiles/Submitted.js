@@ -28,10 +28,10 @@ class Submitted extends ExtractFiles {
       if (
         category === 'chapter' ||
         category === 'book' ||
-        // category === 'fm' ||
-        // category === 'part' ||
-        // category === 'addendum' ||
-        // category === 'appendix' ||
+        category === 'fm' ||
+        category === 'part' ||
+        category === 'addendum' ||
+        category === 'appendix' ||
         category === 'main_xml'
       ) {
         const source = files[filename]
