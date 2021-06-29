@@ -42,9 +42,6 @@ const Wrapper = styled.div`
 `
 
 const Files = ({ values = {}, canUpload }) => {
-  // eslint-disable-next-line no-restricted-globals
-  location.hash = 'files'
-
   const { currentUser } = useContext(CurrentUserContext)
   // Both workflows allow file uploads in the UI, however in the PDF workflow only System admins and the PDF2XML vendor have permission to do this.
   const { isPDF2XMLVendor, isSysAdmin } = currentUser.auth

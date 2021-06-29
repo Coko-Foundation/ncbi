@@ -30,9 +30,6 @@ const ContentWraper = styled.div`
 `
 
 const SettingsOrganisation = ({ organization }) => {
-  // eslint-disable-next-line no-restricted-globals
-  location.hash = 'settings'
-  // eslint-disable-next-line no-restricted-globals
   const modalRef = useRef(null)
 
   const [updateOrg, { error }] = useMutation(query.UPDATE_ORGANISATION)

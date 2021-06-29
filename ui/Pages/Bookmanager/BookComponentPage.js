@@ -1,7 +1,6 @@
 /* eslint-disable no-nested-ternary */
 /* eslint-disable react/jsx-key */
 /* eslint-disable react/destructuring-assignment */
-/* eslint-disable no-restricted-globals */
 /* eslint-disable no-shadow */
 /* eslint-disable react/prop-types */
 import React, { useEffect } from 'react'
@@ -182,7 +181,7 @@ const BookComponentPage = props => {
     })
 
     window.location.assign(
-      `/organizations/${organizationid}/bookmanager/${bookId}/${createNewPublishedVersion?.bookComponentVersionId}/${location.hash}`,
+      `/organizations/${organizationid}/bookmanager/${bookId}/${createNewPublishedVersion?.bookComponentVersionId}`,
     )
   }
 
@@ -193,7 +192,7 @@ const BookComponentPage = props => {
     } = bookComponent?.getBookComponent.publishedVersions[page.currentPage - 1]
 
     history.push(
-      `/organizations/${organizationid}/bookmanager/${bookId}/${bookComponentVersionId}/${location.hash}`,
+      `/organizations/${organizationid}/bookmanager/${bookId}/${bookComponentVersionId}`,
     )
   }
 
@@ -239,7 +238,7 @@ const BookComponentPage = props => {
               <Center>
                 <LinkNav
                   data-test-id="previous-book-component"
-                  to={`/organizations/${organizationid}/bookmanager/${bookId}/${prevComp}${location.hash}`}
+                  to={`/organizations/${organizationid}/bookmanager/${bookId}/${prevComp}`}
                 >
                   <Icon>chevron-left</Icon>
 
@@ -279,7 +278,7 @@ const BookComponentPage = props => {
               <Right>
                 <LinkNav
                   data-test-id="next-book-component"
-                  to={`/organizations/${organizationid}/bookmanager/${bookId}/${nextComp}${location.hash}`}
+                  to={`/organizations/${organizationid}/bookmanager/${bookId}/${nextComp}`}
                 >
                   <span>Next </span>
 

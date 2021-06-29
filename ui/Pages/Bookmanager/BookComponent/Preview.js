@@ -1,4 +1,3 @@
-/* eslint-disable no-restricted-globals */
 /* eslint-disable no-param-reassign */
 /* eslint-disable no-shadow */
 /* eslint-disable react/prop-types */
@@ -54,8 +53,6 @@ const disableReadyToPublish = bc => {
 }
 
 const Preview = ({ book, values, canPublish }) => {
-  location.hash = 'preview'
-
   const [readyToPublishComponents, { error }] = useMutation(
     query.BOOK_COMPONENT_READY_TO_PUBLISH,
   )

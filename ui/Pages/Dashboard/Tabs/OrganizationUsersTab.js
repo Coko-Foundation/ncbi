@@ -1,10 +1,6 @@
-// const UsersTab = ({ organization, props }) => {/* eslint-disable react/jsx-key */
 /* eslint-disable no-shadow */
-/* eslint-disable spaced-comment */
 /* eslint-disable no-unused-vars */
-/* eslint-disable no-debugger */
 /* eslint-disable react/prop-types */
-/* eslint-disable sort-keys */
 /* stylelint-disable declaration-no-important */
 import React, { useState, useContext, useEffect } from 'react'
 import styled from 'styled-components'
@@ -20,7 +16,7 @@ import { TableWithToolbar, SecondaryMenu } from '../../../components'
 import ConstantsContext from '../../../../app/constantsContext'
 import InviteUser from '../Modals/InviteUser'
 
-//#region Styles
+// #region Styles
 const Root = styled.div`
   display: flex;
   flex-direction: column;
@@ -40,7 +36,7 @@ const RoundIcon = styled(Icon)`
   padding-left: 4px !important;
 `
 
-//#endregion
+// #endregion
 
 const cache = new CellMeasurerCache({
   fixedWidth: true,
@@ -77,8 +73,6 @@ const Search = ({ setSearchValue, searchValue }) => (
 )
 
 const UsersTab = ({ organisationId, props }) => {
-  // eslint-disable-next-line no-restricted-globals
-  location.hash = 'orgusers'
   const [searchValue, setSearchValue] = useState('')
   const [rowModal, setRowModal] = useState()
 

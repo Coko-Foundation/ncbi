@@ -1,7 +1,6 @@
 /* eslint-disable jsx-a11y/label-has-associated-control */
 /* eslint-disable camelcase */
 /* eslint-disable no-underscore-dangle */
-/* eslint-disable no-restricted-globals */
 /* eslint-disable no-shadow */
 /* eslint-disable no-param-reassign */
 /* eslint-disable no-unused-vars */
@@ -157,7 +156,6 @@ const validateDate = (value, dateformat) => {
 
 // #endregion
 const BookComponentMetadata = ({ values, dateformat }) => {
-  location.hash = 'metadata'
   const { s } = useContext(ConstantsContext)
 
   const [updateBookComponent, { error }] = useMutation(
