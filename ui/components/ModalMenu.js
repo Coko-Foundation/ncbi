@@ -5,33 +5,35 @@ import { Icon } from '@pubsweet/ui'
 import { th } from '@pubsweet/ui-toolkit'
 
 const UiModalMenu = styled.a`
+  align-items: center;
+  background: #eeeeee;
+  display: flex;
   font-family: ${th('fontInterface')};
   font-size: ${th('fontSizeBase')};
   height: 25px;
-  background: #eeeeee;
   max-width: 100%;
-  display: flex;
   padding: 2px 8px;
-  align-items: center;
 `
+
 const Part = styled.div`
-  width: 33%;
+  align-items: center;
   text-align: ${props => props.align};
-  align-items: center;
+  width: 33%;
 `
+
 const Center = styled.div`
-  display: flex;
   align-items: center;
-  height: 100%;
   cursor: pointer;
+  display: flex;
+  height: 100%;
 `
 
 const Right = styled.div`
-  display: flex;
   align-items: center;
+  cursor: pointer;
+  display: flex;
   height: 100%;
   justify-content: flex-end;
-  cursor: pointer;
 `
 
 const ModalMenu = ({ prev, prevUser, current, next, nextUser }) => (

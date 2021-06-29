@@ -9,6 +9,7 @@ import { Modal, ModalBody, ModalHeader, ModalFooter } from '../index'
 const Center = styled.div`
   text-align: center;
 `
+
 const ButtonRight = styled(Button)`
   margin-left: auto;
 `

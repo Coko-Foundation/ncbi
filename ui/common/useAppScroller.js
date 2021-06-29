@@ -25,4 +25,5 @@ const useAppScroller = () => {
 
   return { ref, scrollTo, scrollToBottom, scrollToTop }
 }
+
 export default useAppScroller

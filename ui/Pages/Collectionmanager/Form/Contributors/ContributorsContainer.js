@@ -75,33 +75,31 @@ const ContributorsContainer = ({ contributors, name, columns }) => {
             }
 
             return (
-              <>
-                <FlexColumn>
-                  <FlexRow>
-                    <RowItemCounter />
-                    {arrayValues.length > 0 &&
-                      columns.map(x => (
-                        <RowItem key={`header-${x.key}`}>{x.label}</RowItem>
-                      ))}
-                  </FlexRow>
-                  {arrayValues.length === 0 && (
-                    <center>No Contributors added yet</center>
-                  )}
-                  {arrayValues &&
-                    arrayValues.map((item, index) => (
-                      <Row
-                        arrayHelpers={arrayHelpers}
-                        columns={columns}
-                        id={item.id}
-                        index={index}
-                        item={item}
-                        key={item.id || name + index}
-                        moveCard={moveCard}
-                        name={name}
-                      />
+              <FlexColumn>
+                <FlexRow>
+                  <RowItemCounter />
+                  {arrayValues.length > 0 &&
+                    columns.map(x => (
+                      <RowItem key={`header-${x.key}`}>{x.label}</RowItem>
                     ))}
-                </FlexColumn>
-              </>
+                </FlexRow>
+                {arrayValues.length === 0 && (
+                  <center>No Contributors added yet</center>
+                )}
+                {arrayValues &&
+                  arrayValues.map((item, index) => (
+                    <Row
+                      arrayHelpers={arrayHelpers}
+                      columns={columns}
+                      id={item.id}
+                      index={index}
+                      item={item}
+                      key={item.id || name + index}
+                      moveCard={moveCard}
+                      name={name}
+                    />
+                  ))}
+              </FlexColumn>
             )
           }}
         />

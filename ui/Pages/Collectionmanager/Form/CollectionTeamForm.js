@@ -127,14 +127,12 @@ const Basic = ({
             </Column>
           </ColumnWraper>
 
-          <>
-            <CollectionUsersTable
-              data={[]}
-              errors={errors}
-              setFieldValue={setFieldValue}
-              {...tableProps}
-            />
-          </>
+          <CollectionUsersTable
+            data={[]}
+            errors={errors}
+            setFieldValue={setFieldValue}
+            {...tableProps}
+          />
         </>
       </Form>
     </div>

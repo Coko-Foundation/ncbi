@@ -69,81 +69,79 @@ export default ({ editMode, organizationsList, rowData, setRowData }) => {
       : null
 
   return (
-    <>
-      <Modal isOpen={modalIsOpen}>
-        <ModalHeader hideModal={() => closeModal()}>
-          {editMode && rowData.status === 'unverified'
-            ? s('form.pendingUserRequest')
-            : getDisplayName(rowData)}
-        </ModalHeader>
+    <Modal isOpen={modalIsOpen}>
+      <ModalHeader hideModal={() => closeModal()}>
+        {editMode && rowData.status === 'unverified'
+          ? s('form.pendingUserRequest')
+          : getDisplayName(rowData)}
+      </ModalHeader>
 
-        <ModalMenu
-          current={getDisplayName(rowData.data[rowData.index])}
-          next={nextProp}
-          nextUser={
-            rowData.index + 1 < rowData.data.length
-              ? getDisplayName(rowData.data[rowData.index + 1])
-              : ''
-          }
-          prev={prevProp}
-          prevUser={
-            rowData.index - 1 >= 0
-              ? getDisplayName(rowData.data[rowData.index - 1])
-              : ''
-          }
+      <ModalMenu
+        current={getDisplayName(rowData.data[rowData.index])}
+        next={nextProp}
+        nextUser={
+          rowData.index + 1 < rowData.data.length
+            ? getDisplayName(rowData.data[rowData.index + 1])
+            : ''
+        }
+        prev={prevProp}
+        prevUser={
+          rowData.index - 1 >= 0
+            ? getDisplayName(rowData.data[rowData.index - 1])
+            : ''
+        }
+      />
+
+      <ModalBody style={{ minHeight: '70vh' }}>
+        <UserGeneral
+          formikFormRef={modalRef}
+          organizationsList={organizationsList}
+          values={rowData}
         />
+      </ModalBody>
 
-        <ModalBody style={{ minHeight: '70vh' }}>
-          <UserGeneral
-            formikFormRef={modalRef}
-            organizationsList={organizationsList}
-            values={rowData}
-          />
-        </ModalBody>
+      <ModalFooter>
+        <Button
+          data-test-id="saveUserModal"
+          onClick={() => {
+            const formData = modalRef.current.triggerSave(rowData)
 
-        <ModalFooter>
-          <Button
-            data-test-id="saveUserModal"
-            onClick={() => {
-              const formData = modalRef.current.triggerSave(rowData)
+            if (formData) {
+              updateNcbiUser({
+                refetchQueries: [
+                  getOperationName(query.GET_ALL_USERS),
+                  getOperationName(query.GET_ORGANISATION_USERS),
+                  getOperationName(query.GET_ORGANISATIONS),
+                ],
+                variables: {
+                  id: rowData.id,
+                  input: omit(formData, 'organizations', 'id'),
+                },
+              })
+                .then(res => {
+                  closeModal()
 
-              if (formData) {
-                updateNcbiUser({
-                  refetchQueries: [
-                    getOperationName(query.GET_ALL_USERS),
-                    getOperationName(query.GET_ORGANISATION_USERS),
-                    getOperationName(query.GET_ORGANISATIONS),
-                  ],
-                  variables: {
-                    id: rowData.id,
-                    input: omit(formData, 'organizations', 'id'),
-                  },
+                  const message = s('notifications.succesUpdateUser').replace(
+                    '$name',
+                    formData.givenName,
+                  )
+
+                  Notification({ message })
                 })
-                  .then(res => {
-                    closeModal()
+                .catch(e => {
+                  console.error(e)
+                })
+            }
+          }}
+          status="primary"
+        >
+          {s('form.save')}
+        </Button>
 
-                    const message = s('notifications.succesUpdateUser').replace(
-                      '$name',
-                      formData.givenName,
-                    )
-
-                    Notification({ message })
-                  })
-                  .catch(e => {
-                    console.error(e)
-                  })
-              }
-            }}
-            status="primary"
-          >
-            {s('form.save')}
-          </Button>
-
-          <Button onClick={() => closeModal()} outlined status="primary">
-            {s('form.cancel')}
-          </Button>
-        </ModalFooter>
-      </Modal>
-    </>
+        <Button onClick={() => closeModal()} outlined status="primary">
+          {s('form.cancel')}
+        </Button>
+      </ModalFooter>
+    </Modal>
   )
 }

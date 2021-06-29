@@ -75,127 +75,123 @@ export default ({ editMode, rowData, setRowData }) => {
       : null
 
   return (
-    <>
-      <Modal isOpen={modalIsOpen}>
-        <ModalHeader hideModal={() => closeModal()}>
-          {editMode && rowData.status === 'unverified'
-            ? s('form.pendingUserRequest')
-            : getDisplayName(rowData)}
-        </ModalHeader>
-        <ModalMenu
-          current={getDisplayName(rowData.data[rowData.index])}
-          next={nextProp}
-          nextUser={
-            rowData.index + 1 < rowData.data.length
-              ? getDisplayName(rowData.data[rowData.index + 1])
-              : ''
-          }
-          prev={prevProp}
-          prevUser={
-            rowData.index - 1 >= 0
-              ? getDisplayName(rowData.data[rowData.index - 1])
-              : ''
-          }
+    <Modal isOpen={modalIsOpen}>
+      <ModalHeader hideModal={() => closeModal()}>
+        {editMode && rowData.status === 'unverified'
+          ? s('form.pendingUserRequest')
+          : getDisplayName(rowData)}
+      </ModalHeader>
+      <ModalMenu
+        current={getDisplayName(rowData.data[rowData.index])}
+        next={nextProp}
+        nextUser={
+          rowData.index + 1 < rowData.data.length
+            ? getDisplayName(rowData.data[rowData.index + 1])
+            : ''
+        }
+        prev={prevProp}
+        prevUser={
+          rowData.index - 1 >= 0
+            ? getDisplayName(rowData.data[rowData.index - 1])
+            : ''
+        }
+      />
+      <ModalBody style={{ maxHeight: '40vh' }}>
+        <UserForm
+          formikFormRef={modalRef}
+          organisation={rowData.organisation}
+          values={rowData}
         />
-        <ModalBody style={{ maxHeight: '40vh' }}>
-          <UserForm
-            formikFormRef={modalRef}
-            organisation={rowData.organisation}
-            values={rowData}
-          />
-        </ModalBody>
-        <ModalFooter>
-          {rowData?.status === 'unverified' ? (
-            <>
-              <Button
-                data-test-id="accept-user-modal"
-                icon="check"
-                onClick={async () => {
-                  const formData = modalRef.current.triggerSave()
+      </ModalBody>
+      <ModalFooter>
+        {rowData?.status === 'unverified' ? (
+          <>
+            <Button
+              data-test-id="accept-user-modal"
+              icon="check"
+              onClick={async () => {
+                const formData = modalRef.current.triggerSave()
 
-                  if (formData) {
-                    await verify({
-                      refetchQueries: [
-                        getOperationName(query.GET_ORGANISATION_USERS),
-                      ],
-                      variables: {
-                        id: [rowData.id],
-                        organisationId: rowData.organisation.id,
-                      },
-                    })
-                  }
-                }}
-                status="primary"
-              >
-                Accept user
-              </Button>
-              <Button
-                data-test-id="reject-user-modal"
-                icon="x"
-                onClick={() => {
-                  const formData = modalRef.current.triggerSave()
+                if (formData) {
+                  await verify({
+                    refetchQueries: [
+                      getOperationName(query.GET_ORGANISATION_USERS),
+                    ],
+                    variables: {
+                      id: [rowData.id],
+                      organisationId: rowData.organisation.id,
+                    },
+                  })
+                }
+              }}
+              status="primary"
+            >
+              Accept user
+            </Button>
+            <Button
+              data-test-id="reject-user-modal"
+              icon="x"
+              onClick={() => {
+                const formData = modalRef.current.triggerSave()
 
-                  if (formData) {
-                    reject({
-                      refetchQueries: [
-                        getOperationName(query.GET_ORGANISATION_USERS),
-                      ],
-                      variables: {
-                        id: [rowData.id],
-                        organisationId: rowData.organisation.id,
-                      },
-                    })
+                if (formData) {
+                  reject({
+                    refetchQueries: [
+                      getOperationName(query.GET_ORGANISATION_USERS),
+                    ],
+                    variables: {
+                      id: [rowData.id],
+                      organisationId: rowData.organisation.id,
+                    },
+                  })
 
-                    closeModal()
-                  }
-                }}
-                status="danger"
-              >
-                Reject user
-              </Button>
-            </>
-          ) : (
-            <>
-              <Button
-                data-test-id="saveUserModal"
-                onClick={() => {
-                  const formData = modalRef.current.triggerSave(rowData)
+                  closeModal()
+                }
+              }}
+              status="danger"
+            >
+              Reject user
+            </Button>
+          </>
+        ) : (
+          <Button
+            data-test-id="saveUserModal"
+            onClick={() => {
+              const formData = modalRef.current.triggerSave(rowData)
 
-                  if (formData) {
-                    // eslint-disable-next-line no-console
-                    console.log(formData)
+              if (formData) {
+                // eslint-disable-next-line no-console
+                console.log(formData)
 
-                    updateNcbiUser({
-                      refetchQueries: [
-                        getOperationName(query.GET_ORGANISATION_USERS),
-                      ],
-                      variables: {
-                        id: rowData.id,
-                        input: formData,
-                      },
-                    })
+                updateNcbiUser({
+                  refetchQueries: [
+                    getOperationName(query.GET_ORGANISATION_USERS),
+                  ],
+                  variables: {
+                    id: rowData.id,
+                    input: formData,
+                  },
+                })
 
-                    closeModal()
+                closeModal()
 
-                    const message = s('notifications.succesUpdateUser').replace(
-                      '$name',
-                      formData.givenName,
-                    )
+                const message = s('notifications.succesUpdateUser').replace(
+                  '$name',
+                  formData.givenName,
+                )
 
-                    Notification({ message })
-                  }
-                }}
-                status="primary"
-              >
-                {s('form.save')}
-              </Button>
-            </>
-          )}
-          <Button onClick={() => closeModal()} outlined status="primary">
-            {s('form.cancel')}
+                Notification({ message })
+              }
+            }}
+            status="primary"
+          >
+            {s('form.save')}
           </Button>
-        </ModalFooter>
-      </Modal>
-    </>
+        )}
+        <Button onClick={() => closeModal()} outlined status="primary">
+          {s('form.cancel')}
+        </Button>
+      </ModalFooter>
+    </Modal>
   )
 }

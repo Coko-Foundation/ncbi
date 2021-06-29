@@ -65,13 +65,11 @@ export const updated = {
 export const sourceFile = {
   cellRenderer: () => ({ cellData, rowData }) => {
     return (
-      <>
-        <ButtonGroup>
-          <StyledLink to={getDownloadLink(rowData.sourceFile?.id, 'source')}>
-            {cellData}
-          </StyledLink>
-        </ButtonGroup>
-      </>
+      <ButtonGroup>
+        <StyledLink to={getDownloadLink(rowData.sourceFile?.id, 'source')}>
+          {cellData}
+        </StyledLink>
+      </ButtonGroup>
     )
   },
   dataKey: 'name',
@@ -118,22 +116,18 @@ export const deleteFile = ({
       return count > 1
     }
 
+    if (!isMaxfileVersion(rowData, files)) return null
+
     return (
-      <>
-        {isMaxfileVersion(rowData, files) && (
-          <>
-            <DeleteFileVersion
-              deleteFileMutation={deleteFileMutation}
-              disabled={disableUploadButton}
-              fileDetails={rowData}
-              filesList={section}
-              hasMultipleVersions={hasMultipleVersions}
-              setSection={setSection}
-              versionName={rowData.versionName}
-            />
-          </>
-        )}
-      </>
+      <DeleteFileVersion
+        deleteFileMutation={deleteFileMutation}
+        disabled={disableUploadButton}
+        fileDetails={rowData}
+        filesList={section}
+        hasMultipleVersions={hasMultipleVersions}
+        setSection={setSection}
+        versionName={rowData.versionName}
+      />
     )
   },
   dataKey: 'bcfId',

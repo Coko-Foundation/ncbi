@@ -54,32 +54,30 @@ class Container extends Component {
         {bookComponents.map(
           (bookComponent, i) =>
             bookComponent.title && (
-              <>
-                <BookComponentRow
-                  book={book}
-                  canDrag={canDrag}
-                  changeSection={pushCard}
-                  collapsedParts={collapsed}
-                  divisionName={divisionName}
-                  dragComponent={dragComponent}
-                  index={i}
-                  key={`BookComponentRow${bookComponent.id}`}
-                  listId={divisionId}
-                  moveCard={moveCard}
-                  onRowClick={onRowClick}
-                  pushOneLevelUp={pushOneLevelUp}
-                  removeCard={removeCard}
-                  reorderPartComponent={reorderPartComponent}
-                  row={bookComponent}
-                  selectedRows={selectedRows}
-                  setCardChild={setCardChild}
-                  setCollapsed={setCollapsedPart}
-                  setPartIsOpen={setPartIsOpen}
-                  setPartModalValues={setPartModalValues}
-                  setSelectedRows={setSelectedRows}
-                  updateOrder={updateOrder}
-                />
-              </>
+              <BookComponentRow
+                book={book}
+                canDrag={canDrag}
+                changeSection={pushCard}
+                collapsedParts={collapsed}
+                divisionName={divisionName}
+                dragComponent={dragComponent}
+                index={i}
+                key={`BookComponentRow${bookComponent.id}`}
+                listId={divisionId}
+                moveCard={moveCard}
+                onRowClick={onRowClick}
+                pushOneLevelUp={pushOneLevelUp}
+                removeCard={removeCard}
+                reorderPartComponent={reorderPartComponent}
+                row={bookComponent}
+                selectedRows={selectedRows}
+                setCardChild={setCardChild}
+                setCollapsed={setCollapsedPart}
+                setPartIsOpen={setPartIsOpen}
+                setPartModalValues={setPartModalValues}
+                setSelectedRows={setSelectedRows}
+                updateOrder={updateOrder}
+              />
             ),
         )}
       </div>,

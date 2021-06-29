@@ -11,13 +11,16 @@ import { Button } from '../../../../components'
 const style = {
   width: '100%',
 }
+
 const Flex = styled.div`
   display: flex;
 `
+
 const ContentRoot = styled.div`
   display: flex;
   flex-direction: column;
 `
+
 const FlexColumn = styled.div`
   display: flex;
   flex-direction: column;
@@ -78,6 +81,7 @@ export const AuthorsContainer = ({ values, type, key }) => {
   let arrayValues = cloneDeep(
     formValues?.metadata?.author || formValues?.metadata?.editor || [],
   )
+
   const emptyRow = {
     __typename: '',
     affiliation: '',
@@ -89,10 +93,12 @@ export const AuthorsContainer = ({ values, type, key }) => {
     suffix: '',
     surname: '',
   }
+
   if (type === 'editor') {
     !formValues?.metadata?.editor?.length
       ? formValues.metadata.editor.push(emptyRow)
       : null
+
     name = 'metadata.editor'
     formName = 'Editor'
     arrayValues = formValues?.metadata?.editor || []
@@ -112,6 +118,7 @@ export const AuthorsContainer = ({ values, type, key }) => {
             const moveCard = (dragIndex, hoverIndex) => {
               arrayHelpers.swap(dragIndex, hoverIndex)
             }
+
             return (
               <>
                 <Flex>

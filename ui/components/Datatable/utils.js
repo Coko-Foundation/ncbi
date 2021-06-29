@@ -15,6 +15,7 @@ export const calculateColumnProps = (data, props) => {
   if (props.flexGrow !== undefined) {
     columnProps.flexGrow = props.flexGrow
   }
+
   if (props.flexShrink !== undefined) {
     columnProps.flexShrink = props.flexShrink
   }
@@ -33,6 +34,7 @@ export const calculateColumnProps = (data, props) => {
     const headerRenderer = predefined.default.headers[props.headerRenderer]
       ? predefined.default.headers[props.headerRenderer]
       : props.headerRenderer
+
     columnProps.headerRenderer = headerRenderer(data, props)
   }
 

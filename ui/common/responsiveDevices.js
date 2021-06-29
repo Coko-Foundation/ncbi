@@ -18,4 +18,5 @@ const Devices = {
   desktop: `(min-width: ${size.desktop})`,
   desktopL: `(min-width: ${size.desktop})`,
 }
+
 export default Devices

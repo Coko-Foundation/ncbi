@@ -52,82 +52,80 @@ export default ({ book }) => {
       </ActionButton>
       <TableWithToolbar>
         {tableProps => (
-          <>
-            <Modal isOpen={modalIsOpen}>
-              <ModalHeader hideModal={() => setIsOpen(false)}>
-                Team: <BookTitle>{book.title}</BookTitle>
-              </ModalHeader>
-              <ModalBody height="60vh">
-                <FormBookTeam
-                  formikFormRef={modalRef}
-                  tableProps={tableProps}
-                  values={book}
-                />
-              </ModalBody>
-              <ModalFooter>
-                <Container>
-                  <div>
-                    <Button
-                      data-test-id="save-book-team"
-                      onClick={async () => {
-                        const formData = await modalRef.current.triggerSave()
-
-                        if (formData) {
-                          const members = formData.teams.map(team => ({
-                            id: team.id,
-                            team: {
-                              members: team.members.map(tm => ({
-                                status: tm.status,
-                                user: { id: tm.user.id },
-                              })),
-                            },
-                          }))
-
-                          updateBookTeam({
-                            awaitRefetchQueries: true,
-                            refetchQueries: [
-                              getOperationName(query.GET_BOOK_USERS),
-                              getOperationName(query.GET_BOOK_COMPONENT),
-                            ],
-                            variables: {
-                              input: members,
-                            },
-                          })
-
-                          setIsOpen(false)
-                        }
-                      }}
-                      status="primary"
-                    >
-                      Save
-                    </Button>
-
-                    <Button
-                      color={th('colorPrimary')}
-                      data-test-id="cancel-book-metadata"
-                      onClick={() => setIsOpen(false)}
-                      outlined
-                      size="small"
-                    >
-                      Cancel
-                    </Button>
-                  </div>
+          <Modal isOpen={modalIsOpen}>
+            <ModalHeader hideModal={() => setIsOpen(false)}>
+              Team: <BookTitle>{book.title}</BookTitle>
+            </ModalHeader>
+            <ModalBody height="60vh">
+              <FormBookTeam
+                formikFormRef={modalRef}
+                tableProps={tableProps}
+                values={book}
+              />
+            </ModalBody>
+            <ModalFooter>
+              <Container>
+                <div>
                   <Button
-                    icon="trash-2"
-                    iconPosition="end"
+                    data-test-id="save-book-team"
                     onClick={async () => {
-                      modalRef.current.unassign(tableProps.selectedRows)
+                      const formData = await modalRef.current.triggerSave()
+
+                      if (formData) {
+                        const members = formData.teams.map(team => ({
+                          id: team.id,
+                          team: {
+                            members: team.members.map(tm => ({
+                              status: tm.status,
+                              user: { id: tm.user.id },
+                            })),
+                          },
+                        }))
+
+                        updateBookTeam({
+                          awaitRefetchQueries: true,
+                          refetchQueries: [
+                            getOperationName(query.GET_BOOK_USERS),
+                            getOperationName(query.GET_BOOK_COMPONENT),
+                          ],
+                          variables: {
+                            input: members,
+                          },
+                        })
+
+                        setIsOpen(false)
+                      }
                     }}
-                    outlined
-                    size="small"
                     status="primary"
                   >
-                    Remove from team
+                    Save
                   </Button>
-                </Container>
-              </ModalFooter>
-            </Modal>
-          </>
+
+                  <Button
+                    color={th('colorPrimary')}
+                    data-test-id="cancel-book-metadata"
+                    onClick={() => setIsOpen(false)}
+                    outlined
+                    size="small"
+                  >
+                    Cancel
+                  </Button>
+                </div>
+                <Button
+                  icon="trash-2"
+                  iconPosition="end"
+                  onClick={async () => {
+                    modalRef.current.unassign(tableProps.selectedRows)
+                  }}
+                  outlined
+                  size="small"
+                  status="primary"
+                >
+                  Remove from team
+                </Button>
+              </Container>
+            </ModalFooter>
+          </Modal>
         )}
       </TableWithToolbar>
     </Root>

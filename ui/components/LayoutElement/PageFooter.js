@@ -13,88 +13,102 @@ import YoutubeW from '../../../public/youtube-white.png'
 import Device from '../../common/responsiveDevices'
 
 const Wrapper = styled.div`
-  display: block;
-  width: 100%;
   display: flex;
+  display: block;
   flex-direction: column;
   margin-bottom: 0;
-`
-const ContactSection = styled.div`
   width: 100%;
-  height: 36px;
-  display: table;
-  background-color: #205493;
-  text-align: center;
 `
+
+const ContactSection = styled.div`
+  background-color: #205493;
+  display: table;
+  height: 36px;
+  text-align: center;
+  width: 100%;
+`
+
 const Contact = styled.p`
-  vertical-align: middle;
-  line-height: 0;
-  font-size: 16pt;
   color: #ffffff;
+  font-size: 16pt;
   font-style: normal;
+  line-height: 0;
+  vertical-align: middle;
 `
 
 const SocialSection = styled.div`
-  display: flex;
-  padding: 24px 46px;
-  flex-direction: row;
   background-color: #f1f1f1;
+  display: flex;
+  flex-direction: row;
+  padding: 24px 46px;
 `
+
 const SocialIconWrapper = styled.div`
   flex-grow: 1;
   height: 36px;
   text-align: center;
 `
+
 const SocialIcon = styled.img`
   flex-grow: 1;
   height: 100%;
 `
 
 const FooterSection = styled.div`
+  background-color: #205493;
   padding: 26px;
+
   @media ${Device.tablet} {
     flex-direction: row;
     padding: 56px 96px 12px 96px;
   }
-  background-color: #205493;
 `
+
 const FooterMenuWrapper = styled.div`
-  width: 100%;
-  margin-bottom: 36px;
   display: flex;
   flex-direction: column;
+  margin-bottom: 36px;
+  width: 100%;
+
   @media ${Device.tablet} {
     flex-direction: row;
   }
 `
+
 const FooterMenu = styled.div`
   flex-grow: 1;
 `
+
 const FollowNlm = styled.p`
-  line-height: 0;
-  font-size: 12pt;
   color: #ffffff;
+  font-size: 12pt;
   font-style: normal;
+  line-height: 0;
 `
+
 const SmallIconWrapper = styled.div`
   flex-grow: 1;
   height: 42px;
 `
+
 const SmallIcon = styled.img`
   flex-grow: 1;
   height: 36px;
   padding: 6px;
 `
+
 const FooterNotes = styled.div`
-  width: 100%;
+  background-color: #205493;
   display: flex;
   flex-direction: column;
-  background-color: #205493;
+  width: 100%;
 `
+
 const MenuElement = styled.p`
-  margin: 0 0 6px 0;
   color: #ffffff;
+  margin: 0 0 6px 0;
 `
+
 const Footer = () => (
   <Wrapper>
     <ContactSection>

@@ -8,9 +8,9 @@ import { getNcbiCookie, isLoggedinToMyNcbi } from '../../common/cookie'
 import { Spinner } from '../../components'
 
 const Centered = styled.div`
+  left: 50%;
   position: absolute;
   top: 30%;
-  left: 50%;
   transform: translateX(-50%) translateY(-50%);
 `
 
@@ -50,6 +50,7 @@ const LoginNcbi = () => {
         setIsUserRegistered(isRegistered)
       }
     }
+
     getToken()
   }, [])
 
