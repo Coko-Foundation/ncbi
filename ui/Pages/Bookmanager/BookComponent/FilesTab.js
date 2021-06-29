@@ -50,7 +50,6 @@ const Files = ({ values = {}, canUpload }) => {
   const { isPDF2XMLVendor, isSysAdmin } = currentUser.auth
 
   const {
-    fileVersions,
     sourceFiles,
     convertedFile,
     supplementaryFiles,
@@ -137,7 +136,8 @@ const Files = ({ values = {}, canUpload }) => {
   const isFileConverting =
     status === 'loading-preview' ||
     status === 'converting' ||
-    (fileVersions.length > 0 && fileVersions[0].status === 'loading-preview') ||
+    (convertedFile?.length > 0 &&
+      convertedFile[0].status === 'loading-preview') ||
     false
 
   const disableUploadConvertedFile = status === 'new-upload' || isFileConverting

@@ -32,14 +32,17 @@ const NoPreviewNote = styled.div`
 `
 
 const disableReadyToPublish = bc => {
-  let isDisable =
-    bc?.status === 'published' ||
-    bc?.status === 'pre-published' ||
-    bc?.status === 'new-version' ||
-    bc?.status === 'new-upload' ||
-    bc?.status === 'error' ||
-    bc?.status === 'converting' ||
-    bc?.status === 'loading-preview'
+  const allowedStatus = [
+    'published',
+    'pre-published',
+    'new-version',
+    'new-upload',
+    'error',
+    'converting',
+    'loading-preview',
+  ]
+
+  let isDisable = allowedStatus.includes(bc?.status)
 
   if (bc.fileVersions.length > 0) {
     isDisable =
