@@ -241,10 +241,6 @@ class BookComponent extends BaseModel {
     return this.$query().joinEager('division')
   }
 
-  getBookComponentVersions() {
-    return this.$query().joinEager('fileVersions')
-  }
-
   static async publishedVersions(bookComponent) {
     const parentId = bookComponent.parentId
       ? bookComponent.parentId
