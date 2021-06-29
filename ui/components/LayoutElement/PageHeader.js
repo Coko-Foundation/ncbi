@@ -3,12 +3,13 @@ import styled from 'styled-components'
 import Logo from '../../../public/top-logo.png'
 
 const Wrapper = styled.div`
-  display: flex;
-  justify-content: space-between;
   background: #205493;
+  display: flex;
   height: 46px;
+  justify-content: space-between;
   width: 100%;
 `
+
 const TopLogo = styled.img`
   margin-left: 24px;
   margin-top: 5px;
@@ -16,11 +17,11 @@ const TopLogo = styled.img`
 `
 
 const LoginLink = styled.a`
-  margin: 9px;
-  cursor: pointer;
-  max-height: 36px;
-  font-size: large;
   color: white;
+  cursor: pointer;
+  font-size: large;
+  margin: 9px;
+  max-height: 36px;
 `
 
 const Header = () => (

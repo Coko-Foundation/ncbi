@@ -21,6 +21,7 @@ const handleSubmit = (values, { props, setSubmitting, setStatus, setErrors }) =>
     .then(({ data, errors }) => {
       if (!errors) {
         localStorage.setItem('token', data.loginUser.token)
+
         setTimeout(() => {
           props.onLoggedIn(getNextUrl())
         }, 100)
@@ -50,9 +51,11 @@ const LoginFormik = withFormik({
     } else if (values.username.length > 15) {
       errors.username = 'Username is not valid'
     }
+
     if (!values.password) {
       errors.password = 'Password is required'
     }
+
     return errors
   },
 })(Login)

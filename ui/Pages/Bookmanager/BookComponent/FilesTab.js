@@ -429,6 +429,7 @@ const Files = ({ values = {}, canUpload }) => {
                   icon="download"
                   key="book"
                   onClick={() => {
+                    // TO DO -- this is not working, but there's no api on the backend to download multiple files yet
                     selectedRows.map(
                       row =>
                         (window.location.href = `${config['pubsweet-client'].baseUrl}/downloadFileVersion?id=${row} `),

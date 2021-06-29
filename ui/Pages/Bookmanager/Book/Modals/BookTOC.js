@@ -100,11 +100,7 @@ const LiStyled = styled.div`
   border-bottom: 1px solid #ccc;
 `
 
-const createTreeStructure = (
-  allBookComponents,
-  bookComponent,
-  tocMaxDepth,
-) => {
+const createTreeStructure = (allBookComponents, bookComponent, tocMaxDepth) => {
   let nodes = []
 
   if (bookComponent.componentType === 'part') {
@@ -118,11 +114,7 @@ const createTreeStructure = (
 
         if (foundBc) {
           allBookComponents[foundIndex] = null
-          return createTreeStructure(
-            allBookComponents,
-            foundBc,
-            tocMaxDepth,
-          )
+          return createTreeStructure(allBookComponents, foundBc, tocMaxDepth)
         }
 
         return null
@@ -256,12 +248,14 @@ export default ({ book }) => {
                             : ''}
                         </Authors>
                         <ChapterDate>
-                          {documentHistory && (props.metadata || {}).date_created
+                          {documentHistory &&
+                          (props.metadata || {}).date_created
                             ? `Created: ${moment(
                                 (props.metadata || {}).date_created,
                               ).format('LL')} `
                             : ' '}
-                          {documentHistory && (props.metadata || {}).date_updated
+                          {documentHistory &&
+                          (props.metadata || {}).date_updated
                             ? ` Last Update: ${moment(
                                 (props.metadata || {}).date_updated,
                               ).format('LL')}`
@@ -286,7 +280,7 @@ export default ({ book }) => {
             data-test-id="cancel-book-toc"
             onClick={() => {
               const link = `${config['pubsweet-client'].baseUrl}/downloadTocXml?id=${book.id}`
-              window.open(link)
+              window.location.href = link
             }}
           >
             Download
