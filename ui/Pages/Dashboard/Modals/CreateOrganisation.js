@@ -1,4 +1,3 @@
-/* eslint-disable prettier/prettier */
 /* eslint-disable react/prop-types */
 import React, { useContext, useState, useRef } from 'react'
 import { useMutation } from '@apollo/client'
