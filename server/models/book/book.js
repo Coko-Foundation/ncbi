@@ -1,3 +1,4 @@
+/* eslint-disable no-param-reassign */
 /* eslint-disable global-require */
 const { Model } = require('objection')
 const BaseModel = require('@pubsweet/base-model')
@@ -426,6 +427,44 @@ class Book extends BaseModel {
     if (status) {
       await Book.query().patch({ status }).findOne({ id: this.id }).debug()
     }
+  }
+
+  async getBookComponentsByDivision(options) {
+    const { model: BookComponent } = require('../bookComponent')
+    const { divisions } = await this.baseModel.getDivisions()
+
+    return Promise.all(
+      divisions.map(async division => {
+        if (division.bookComponents.length > 0) {
+          division.bookComponents = await BookComponent.query()
+            .skipUndefined()
+            .whereIn('id', division.bookComponents)
+            .andWhere(builder => {
+              if (((options || {}).statusfilter || []).length > 0) {
+                builder.whereIn('status', (options || {}).statusfilter)
+              }
+            })
+            .orderByRaw(
+              `array_position(array['${division.bookComponents.join(
+                "'::uuid,'",
+              )}'::uuid], id)`,
+            )
+        }
+
+        division.bookComponents = await Promise.all(
+          (division.bookComponents || []).map(async bookComponent => {
+            bookComponent.convertedFile = await BookComponent.getFiles({})
+              .where({ 'book_component_files.category': 'converted' })
+              .for(bookComponent.id)
+              .orderByRaw('book_component_files.version_name::int desc')
+
+            return bookComponent
+          }),
+        )
+
+        return division
+      }),
+    )
   }
 
   static async create(data) {
