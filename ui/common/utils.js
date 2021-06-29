@@ -375,6 +375,24 @@ export const validateFileName = (files, fileNameCompare) => {
   return files
 }
 
+export const validateFileNameConverted = (files, fileNameCompare) => {
+  files.map(file => {
+    const filename = file.name
+
+    if (filename !== fileNameCompare) {
+      file.errors.push(`Filename should be ${fileNameCompare}`)
+    }
+
+    if (file.errors.length > 0) {
+      file.status = 'inValid'
+    }
+
+    return file
+  })
+
+  return files
+}
+
 export const validateSupportFile = files => {
   files.map(file => {
     const parts = file.name.split('.')

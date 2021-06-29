@@ -17,8 +17,6 @@ const Source = ({
   saveFileVersion,
   refetchQueries,
   isUploading,
-  reconvertBookComponent,
-  sectionProps: { workflow, type },
   selectedRows,
   setSelectedRows,
   checkboxColumn,
