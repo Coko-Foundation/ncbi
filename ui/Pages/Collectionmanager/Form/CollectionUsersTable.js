@@ -1,6 +1,5 @@
 /* eslint-disable no-param-reassign */
 /* eslint-disable no-shadow */
-/* eslint-disable spaced-comment */
 /* eslint-disable react/prop-types */
 import React from 'react'
 import styled from 'styled-components'
@@ -10,11 +9,11 @@ import styled from 'styled-components'
 import { TableLocalData } from '../../../components/Datatable'
 import { Button } from '../../../components'
 
-//#region Styles
+// #region Styles
 const Root = styled.div`
   display: flex;
 `
-//#endregion
+// #endregion
 
 const UsersTable = ({
   data,

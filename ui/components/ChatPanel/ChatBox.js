@@ -1,5 +1,4 @@
 /* eslint-disable no-param-reassign */
-/* eslint-disable spaced-comment */
 /* eslint-disable object-shorthand */
 /* eslint-disable react/prop-types */
 import React, { useState, useEffect } from 'react'
@@ -58,7 +57,7 @@ export default ({
     },
   })
 
-  //#region Add group messages by days
+  // #region Add group messages by days
   const groupedArray = _.map(
     _.groupBy(data?.messages?.edges, props1 => props1.created.substring(0, 10)),
   )
@@ -73,7 +72,7 @@ export default ({
   })
 
   const finalChatArray = [...new Set([].concat(...groupedArray))]
-  //#endregion
+  // #endregion
 
   const scrollToBottom = () => {
     const main = document.getElementById('messages')
