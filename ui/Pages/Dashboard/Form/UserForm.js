@@ -158,19 +158,19 @@ const Basic = ({
 
             <label htmlFor="team">Organization Roles</label>
             <RolesWrapper>
-              {values.teamMembers.map((item, index) => (
-                <>
-                  {filter(item) ? (
-                    <Field
-                      checked={!!item.user}
-                      component={ToggleTeam}
-                      disabled={readonly || status === 'disabled'}
-                      name={`teamMembers.${index}`}
-                      team={item}
-                    />
-                  ) : null}
-                </>
-              ))}
+              {values.teamMembers.map((item, index) => {
+                if (!filter(item)) return null
+
+                return (
+                  <Field
+                    checked={!!item.user}
+                    component={ToggleTeam}
+                    disabled={readonly || status === 'disabled'}
+                    name={`teamMembers.${index}`}
+                    team={item}
+                  />
+                )
+              })}
             </RolesWrapper>
           </Column>
           <Column>

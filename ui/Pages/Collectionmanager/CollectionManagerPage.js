@@ -7,6 +7,8 @@
 /* eslint-disable consistent-return */
 /* eslint-disable react/jsx-sort-props */
 /* eslint-disable react/prop-types */
+/* eslint-disable react/jsx-no-useless-fragment */
+
 import React, { useEffect, useState } from 'react'
 import styled from 'styled-components'
 import { useQuery, useApolloClient } from '@apollo/client'

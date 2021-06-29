@@ -69,7 +69,7 @@ const AccessModal = ({
                   })
                 })
                 .catch(e => {
-                  console.log(e)
+                  console.error(e)
                   // you can do something with the error here
                 })
 

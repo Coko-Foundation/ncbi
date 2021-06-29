@@ -19,5 +19,5 @@ function useDNDProviderElement(props) {
 
 export default function DragAndDrop(props) {
   const DNDElement = useDNDProviderElement(props)
-  return <>{DNDElement}</>
+  return DNDElement
 }

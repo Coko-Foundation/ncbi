@@ -3,6 +3,8 @@
 /* eslint-disable react/destructuring-assignment */
 /* eslint-disable no-shadow */
 /* eslint-disable react/prop-types */
+/* eslint-disable react/jsx-no-useless-fragment */
+
 import React, { useEffect } from 'react'
 import styled from 'styled-components'
 

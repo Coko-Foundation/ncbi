@@ -32,53 +32,51 @@ export default ({ colName, colId, renameFn, isDisabled }) => {
     setNewName(colName)
   }, [colName])
 
+  if (!rename) {
+    return (
+      <>
+        <Link title={newName} to={link}>
+          {newName}
+        </Link>
+        <RenameButton
+          disabled={isDisabled}
+          onClick={e => openRename(true)}
+          outlined
+          status="primary"
+        >
+          Rename
+        </RenameButton>
+      </>
+    )
+  }
+
   return (
     <>
-      {rename ? (
-        <>
-          <TextField
-            onChange={e => {
-              setNewName(e.currentTarget.value)
-            }}
-            value={newName}
-          />
-          <>
-            <RightButton
-              onClick={e => {
-                openRename(false)
-                renameFn(newName)
-              }}
-              status="primary"
-            >
-              Save
-            </RightButton>
-            <RenameButton
-              disabled={isDisabled}
-              onClick={e => {
-                setNewName(colName)
-                openRename(false)
-              }}
-              outlined
-            >
-              Cancel
-            </RenameButton>
-          </>
-        </>
-      ) : (
-        <>
-          <Link title={newName} to={link}>
-            {newName}
-          </Link>
-          <RenameButton
-            disabled={isDisabled}
-            onClick={e => openRename(true)}
-            outlined
-            status="primary"
-          >
-            Rename
-          </RenameButton>
-        </>
-      )}
+      <TextField
+        onChange={e => {
+          setNewName(e.currentTarget.value)
+        }}
+        value={newName}
+      />
+      <RightButton
+        onClick={e => {
+          openRename(false)
+          renameFn(newName)
+        }}
+        status="primary"
+      >
+        Save
+      </RightButton>
+      <RenameButton
+        disabled={isDisabled}
+        onClick={e => {
+          setNewName(colName)
+          openRename(false)
+        }}
+        outlined
+      >
+        Cancel
+      </RenameButton>
     </>
   )
 }

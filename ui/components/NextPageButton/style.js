@@ -3,24 +3,24 @@ import styled from 'styled-components'
 import { th } from '@pubsweet/ui-toolkit'
 
 export const HasNextPage = styled(Link)`
-  display: flex;
   align-items: center;
+  background: ${th('colorBackground')};
+  display: flex;
   justify-content: center;
   text-decoration: none;
-  background: ${th('colorBackground')};
   width: 100%;
 `
 
 export const NextPageButton = styled.span`
+  color: ${th('colorPrimary')};
   display: flex;
   flex: 1;
-  justify-content: center;
-  padding: 8px;
-  color: ${th('colorPrimary')};
   font-size: 15px;
   font-weight: 500;
-  position: relative;
+  justify-content: center;
   min-height: 40px;
+  padding: 8px;
+  position: relative;
   width: 100%;
 
   &:hover {
