@@ -1,19 +1,20 @@
 /* eslint-disable react/no-danger */
 /* eslint-disable react/jsx-props-no-spreading */
-/* eslint-disable react/jsx-key */
 /* eslint-disable camelcase */
 /* eslint-disable no-param-reassign */
 /* eslint-disable react/prop-types */
 
 import config from 'config'
 import React, { useState } from 'react'
-import TreeMenu, { ItemComponent } from 'react-simple-tree-menu'
-import 'react-simple-tree-menu/dist/main.css'
 import styled from 'styled-components'
 import { cloneDeep } from 'lodash'
+import moment from 'moment'
+import { v4 as uuid } from 'uuid'
+import TreeMenu, { ItemComponent } from 'react-simple-tree-menu'
+import 'react-simple-tree-menu/dist/main.css'
+
 import { H3 } from '@pubsweet/ui'
 import { th, darken, grid } from '@pubsweet/ui-toolkit'
-import moment from 'moment'
 
 import {
   Modal,
@@ -219,7 +220,7 @@ export default ({ book }) => {
             {({ items }) => (
               <UlStyled>
                 {(items || []).map(props => (
-                  <LiStyled level={props.level}>
+                  <LiStyled key={uuid()} level={props.level}>
                     <ItemComponent {...props} />
                     {props.level < 1 && (
                       <>

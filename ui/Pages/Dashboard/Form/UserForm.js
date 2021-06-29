@@ -2,13 +2,15 @@
 /* eslint-disable no-unused-expressions */
 /* eslint-disable jsx-a11y/label-has-associated-control */
 /* eslint-disable react/jsx-props-no-spreading */
-/* eslint-disable react/jsx-key */
 /* eslint-disable react/prop-types */
 /* eslint-disable jsx-a11y/label-has-for */
+
 import React, { useImperativeHandle } from 'react'
 import styled from 'styled-components'
 import { withFormik, Form, Field, getIn } from 'formik'
 import { cloneDeep, keyBy, omit } from 'lodash'
+import { v4 as uuid } from 'uuid'
+
 import { grid } from '@pubsweet/ui-toolkit'
 
 import {
@@ -166,6 +168,7 @@ const Basic = ({
                     checked={!!item.user}
                     component={ToggleTeam}
                     disabled={readonly || status === 'disabled'}
+                    key={uuid()}
                     name={`teamMembers.${index}`}
                     team={item}
                   />

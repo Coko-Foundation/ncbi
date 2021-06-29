@@ -1,7 +1,6 @@
 /* eslint-disable react/jsx-props-no-spreading */
 /* eslint-disable no-unused-expressions */
 /* eslint-disable react/jsx-props-no-spreading */
-/* eslint-disable react/jsx-key */
 /* eslint-disable no-param-reassign */
 /* eslint-disable consistent-return */
 /* eslint-disable react/prop-types */
@@ -11,6 +10,7 @@ import React, { useEffect, useState } from 'react'
 import styled from 'styled-components'
 import { useQuery } from '@apollo/client'
 import { cloneDeep } from 'lodash'
+import { v4 as uuid } from 'uuid'
 
 import query from './graphql'
 import {
@@ -209,6 +209,7 @@ const BookManagerPage = ({
                 book={book}
                 check={check}
                 history={history}
+                key={uuid()}
                 selectedRows={selectedRows}
                 unCheck={unCheck}
               />
@@ -228,6 +229,7 @@ const BookManagerPage = ({
           />,
           <Button
             icon="download"
+            key={uuid()}
             outlined
             status="primary"
             // onClick={() => setIsOpen(false)}
@@ -236,6 +238,7 @@ const BookManagerPage = ({
           </Button>,
           <Button
             icon="archive"
+            key={uuid()}
             outlined
             status="primary"
             // onClick={() => setIsOpen(false)}
@@ -246,6 +249,7 @@ const BookManagerPage = ({
             data-test-id="cancel-book-metadata"
             icon="x"
             iconPosition="end"
+            key={uuid()}
             outlined
             // onClick={() => setIsOpen(false)}
             status="danger"
