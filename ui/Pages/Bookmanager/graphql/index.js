@@ -111,6 +111,7 @@ const bookComponent = `
     date_updated
     section_titles
     filename
+    url
   }
   channels {
     id
@@ -263,6 +264,7 @@ const GET_BOOK_USERS = gql`
           date_updated
           section_titles
           filename
+          url
         }
         owner{
           id
