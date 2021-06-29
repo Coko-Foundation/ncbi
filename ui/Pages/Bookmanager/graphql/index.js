@@ -31,6 +31,7 @@ const bookComponentFile = `
   }  
 `
 
+// eslint-disable-next-line no-unused-vars
 const bookComponentVersion = `
   id
   bookId
@@ -69,9 +70,6 @@ const bookComponent = `
   bookId
   bookComponentVersionId
   componentType
-  fileVersions {
-    ${bookComponentVersion}
-  }
   title
   updated
   created
@@ -232,9 +230,7 @@ const GET_BOOK_USERS = gql`
           name
         }
       
-        fileVersions {
-          ${bookComponentVersion}
-        }
+       
         reviewsResponse {
           id
           messageId
@@ -253,9 +249,7 @@ const GET_BOOK_USERS = gql`
           publishedDate
           status
           versionName
-          fileVersions {
-            ${bookComponentVersion}
-          }
+          
         }
         metadata {
           author {
@@ -465,9 +459,7 @@ const SUBMIT_BOOK_COMPONENTS = gql`
           divisionId
           versionName
           status
-          fileVersions {
-            ${bookComponentVersion}
-          }
+          
           publishedVersions {
             id
             bookId
@@ -478,9 +470,7 @@ const SUBMIT_BOOK_COMPONENTS = gql`
             publishedDate
             status
             versionName
-            fileVersions {
-              ${bookComponentVersion}
-            }
+            
           }
           teams {
             id
@@ -519,9 +509,7 @@ const SUBMIT_BOOK_COMPONENTS = gql`
             publishedDate
             status
             versionName
-            fileVersions {
-              ${bookComponentVersion}
-            }
+            
           }
           metadata {
             author {
@@ -571,9 +559,7 @@ const UPLOAD_CONVERT_FILE = gql`
           divisionId
           versionName
           status
-          fileVersions {
-            ${bookComponentVersion}
-          }
+          
           publishedVersions {
             id
             bookId
@@ -584,9 +570,7 @@ const UPLOAD_CONVERT_FILE = gql`
             publishedDate
             status
             versionName
-            fileVersions {
-              ${bookComponentVersion}
-            }
+            
           }
           teams {
             id
@@ -625,9 +609,7 @@ const UPLOAD_CONVERT_FILE = gql`
             publishedDate
             status
             versionName
-            fileVersions {
-              ${bookComponentVersion}
-            }
+            
           }
           metadata {
             author {
@@ -812,9 +794,6 @@ const NEW_PART = gql`
       id
       bookId
       bookComponentVersionId
-      fileVersions {
-        ${bookComponentVersion}
-      }
       componentType
       title
       updated
@@ -878,9 +857,6 @@ const NEW_PART = gql`
         publishedDate
         status
         versionName
-        fileVersions {
-          ${bookComponentVersion}
-        }
       }
     }
   }

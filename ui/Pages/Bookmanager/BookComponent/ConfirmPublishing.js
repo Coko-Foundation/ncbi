@@ -162,6 +162,7 @@ export default ({ book, bookComponents, setBookComponentStatus, ...props }) => {
           <Button
             data-test-id="save-book-comp-publish"
             onClick={async () => {
+              // todo: add refetch data or ddefine what to update in cashe
               publishBookComponent({
                 update: (store, { data: { publishBookComponents } }) => {
                   publishBookComponents.forEach(updateBookComponent => {
@@ -177,16 +178,16 @@ export default ({ book, bookComponents, setBookComponentStatus, ...props }) => {
                         }),
                       )
 
-                      data.getBookComponent.fileVersions = data.getBookComponent.fileVersions.map(
-                        (file, index) => {
-                          if (index === 0) {
-                            file.publishedDate = new Date().toISOString()
-                            file.status = 'published'
-                          }
+                      // data.getBookComponent.file_Versions = data.getBookComponent.file_Versions.map(
+                      //   (file, index) => {
+                      //     if (index === 0) {
+                      //       file.publishedDate = new Date().toISOString()
+                      //       file.status = 'published'
+                      //     }
 
-                          return file
-                        },
-                      )
+                      //     return file
+                      //   },
+                      // )
 
                       // Write our data back to the cache.
                       store.writeQuery({

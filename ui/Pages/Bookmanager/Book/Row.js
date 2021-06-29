@@ -133,7 +133,8 @@ const MoveIcon = forwardRef(
 )
 
 // const date = moment.utc(latest).utcOffset(moment().utcOffset()).format('L LT')
-
+// todo: refactor published date
+// eslint-disable-next-line no-unused-vars
 const publishedDate = row => {
   let publishedVersions = []
 
@@ -290,7 +291,7 @@ const RowElement = React.forwardRef(
                 {row.componentType === 'part' && <EmptySpace />}
                 <Column flexgrow={0}>
                   <Version>
-                    V{row.versionName}.{row.fileVersions.length}
+                    V{row.versionName}.{row.fileVersions?.length}
                   </Version>{' '}
                 </Column>
                 {row.status === 'in-review' &&
@@ -325,7 +326,7 @@ const RowElement = React.forwardRef(
                   <CenterSpan>
                     <Label>
                       <span>Last Published:</span>
-                      {publishedDate(row)}
+                      {row.publishedDate}
                     </Label>
                   </CenterSpan>
                 </Column>
