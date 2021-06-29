@@ -12,7 +12,6 @@ const XmlFactory = require('./xmlBaseModel/xmlFactory')
 const ParseMessage = require('./review/parseMessage')
 const ReviewService = require('./review/review')
 const BookComponentStatus = require('./bookComponent/bookComponentStatus')
-const FileVersionStatus = require('./bookComponent/fileVersionStatus')
 const Chapter = require('./CommandService/chapterCommands/chapter')
 const Domain = require('./CommandService/domainCommands/domain')
 const Publisher = require('./CommandService/publisherCommands/publisher')
@@ -28,7 +27,6 @@ module.exports = {
   DivisionService,
   Domain,
   FileService,
-  FileVersionStatus,
   Notify,
   ParseMessage,
   Publisher,

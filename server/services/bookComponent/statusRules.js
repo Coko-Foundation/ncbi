@@ -26,45 +26,6 @@ const BOOK_COMPONENT_STATUS = {
   published: [],
 }
 
-const FILE_VERSION_STATUS = {
-  error: [
-    {
-      status: 'preview',
-      by: ['userIsAuthor'],
-      customRule: ['bookComponentNotInReview'],
-    },
-    {
-      status: 'in-review',
-      by: ['userIsAuthor'],
-      customRule: ['bookComponentInReview'],
-    },
-  ],
-  preview: [
-    { status: 'in-review', by: ['userIsAuthor', 'userIsEditor'] },
-    { status: 'pre-published', by: ['userIsEditor'] },
-    { status: 'published', by: ['userIsEditor'] },
-  ],
-  'in-review': [
-    {
-      by: ['userIsPreviewer'],
-      customRule: ['allReviewsApproved'],
-      status: 'approve',
-    },
-    { status: 'pre-published', by: ['userIsEditor'] },
-    { status: 'published', by: ['userIsEditor'] },
-  ],
-  approve: [
-    { status: 'pre-published', by: ['userIsEditor'] },
-    { status: 'published', by: ['userIsEditor'] },
-  ],
-  'pre-published': [
-    { status: 'published', by: ['userIsEditor'] },
-    { by: ['userIsEditor'], status: 'in-review' },
-  ],
-  published: [],
-}
-
 module.exports = {
   BOOK_COMPONENT_STATUS,
-  FILE_VERSION_STATUS,
 }

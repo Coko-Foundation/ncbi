@@ -2,7 +2,6 @@
 
 const { Model } = require('objection')
 const BaseModel = require('@pubsweet/base-model')
-const uuid = require('uuid')
 
 const { model: BookComponent } = require('../bookComponent')
 
@@ -151,41 +150,6 @@ class BookComponentVersion extends BaseModel {
     }
 
     return this.$relatedQuery('fileVersions').select(fields)
-  }
-
-  async addFile(file, category, status = null) {
-    const { model: BookComponentFile } = require('../bookComponentFile')
-
-    const bookComponentFileExists = await BookComponentFile.query()
-      .alias('bookComponentFile')
-      .joinEager('file')
-      .where({
-        versionName: (parseInt(this.versionName, 10) - 1).toString(),
-        name: file.name,
-        'bookComponentFile.category': category,
-      })
-
-    let parentId = uuid.v4()
-    let versionName = '1'
-
-    if (bookComponentFileExists.length > 0) {
-      parentId = bookComponentFileExists[0].parentId
-      versionName = (bookComponentFileExists.length + 1).toString()
-    }
-
-    const bookComponentFile = await BookComponentVersion.relatedQuery('files')
-      .for(this)
-      .insert({
-        bookComponentId: null,
-        category,
-        fileId: file.id,
-        status,
-        parentId,
-        ownerId: file.ownerId,
-        versionName,
-      })
-
-    return bookComponentFile
   }
 }
 

@@ -157,14 +157,7 @@ module.exports = {
         parentId: null,
       })
 
-      return await Promise.all(
-        bookComponents.map(async bookComponent => {
-          const bc = new BookComponent(bookComponent)
-          return await bc
-            .getBookComponentVersions()
-            .orderByRaw('file_versions.version_name::int desc')
-        }),
-      )
+      return bookComponents
     },
     async organisation(book, _, ctx) {
       const teams = await ctx.connectors.Team.fetchAll(

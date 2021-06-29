@@ -18,7 +18,7 @@ class Date extends XmlBuilder {
 
   content() {
     const date = this.data.date.split('-')
-    return `<day>${date[0]}</day><month>${date[1]}</month><year>${date[2]}</year>`
+    return `<day>${date[2]}</day><month>${date[1]}</month><year>${date[0]}</year>`
   }
 }
 

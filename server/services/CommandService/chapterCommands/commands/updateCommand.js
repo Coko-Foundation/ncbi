@@ -6,7 +6,6 @@ const {
   Book,
   BookComponent,
   BookComponentFile,
-  // BookComponentVersion,
   SourceConvertedFile,
   Division,
 } = require('@pubsweet/models')
@@ -41,24 +40,6 @@ class UpdateCommand {
       .returning('*')
 
     await this.updateDivision(bookComponent)
-
-    // const allFileVersions = Object.values(
-    //   await bookComponent.getLatestBookComponentVersion(),
-    // )
-
-    // // eslint-disable-next-line no-plusplus
-    // for (let i = 0, len = allFileVersions.length; i < len; i++) {
-    //   this.data.metadata.fileId = allFileVersions[i].metadata.fileId
-    //   this.data.metadata.filename = allFileVersions[i].metadata.filename
-    //   // this.data.status = allFileVersions[i].status
-    //   this.data.versionName = allFileVersions[i].versionName
-
-    //   await BookComponentVersion.query()
-    //     .patch(omit(this.data, ['componentType', 'parentId', 'id']))
-    //     .findOne({
-    //       id: allFileVersions[i].id,
-    //     })
-    // }
 
     const fileStatus = status === 'in-review' ? 'in-review' : this.data.status
 
