@@ -4,7 +4,6 @@
 /* eslint-disable react/jsx-key */
 /* eslint-disable no-param-reassign */
 /* eslint-disable consistent-return */
-/* eslint-disable react/jsx-sort-props */
 /* eslint-disable react/prop-types */
 /* eslint-disable react/jsx-no-useless-fragment */
 
@@ -72,11 +71,11 @@ const BookManagerPage = ({
       setPageMenu({
         payload: {
           page: [
-            <CollectionSettings key="book_upload" book={data} values={data} />,
+            <CollectionSettings book={data} key="book_upload" values={data} />,
             // <CollectionTeam key="collection_team" book={data} values={data} />,
             <CollectionMetadata
-              key="collection_meta"
               collection={data?.getCollection}
+              key="collection_meta"
             />,
           ],
           pushRightAfter: 1,
@@ -173,30 +172,30 @@ const BookManagerPage = ({
           <>
             {(data?.getCollection?.groups || []).map(group => (
               <CollectionGroupRow
-                row={group}
-                selectedRows={selectedRows}
                 book={group}
                 canDrag
+                check={check}
                 collapsed={
                   collapsed && collapsed.findIndex(x => x === group.id) > -1
                 }
-                // disableCheck={disableCheck(row)}
                 index={group.id}
+                // disableCheck={disableCheck(row)}
                 key={`l0${group.id}`}
+                row={group}
                 // listId={this.props.listId}
+                selectedRows={selectedRows}
                 setCollapsed={() => setCollapsedGroup(group.id)}
-                check={check}
                 unCheck={unCheck}
               >
                 {data?.getCollection?.books.map(book =>
                   group.books.findIndex(i => i === book.id) > -1 ? (
                     <BookRow
-                      check={check}
-                      unCheck={unCheck}
                       book={book}
+                      check={check}
+                      history={history}
                       inGroup
                       selectedRows={selectedRows}
-                      history={history}
+                      unCheck={unCheck}
                     />
                   ) : null,
                 )}
@@ -208,9 +207,9 @@ const BookManagerPage = ({
             {data?.getCollection?.books.map(book => (
               <BookRow
                 book={book}
-                selectedRows={selectedRows}
-                history={history}
                 check={check}
+                history={history}
+                selectedRows={selectedRows}
                 unCheck={unCheck}
               />
             ))}
@@ -220,36 +219,36 @@ const BookManagerPage = ({
       <ActionBar
         items={[
           <MoveBookToGroup
-            key="3-update-book-component-status"
             books={selectedRows}
             disabled={selectedRows.length}
-            setSelectedRows={setSelectedRows}
-            setSelectAll={setSelectAll}
             groups={data?.getCollection?.groups}
+            key="3-update-book-component-status"
+            setSelectAll={setSelectAll}
+            setSelectedRows={setSelectedRows}
           />,
           <Button
+            icon="download"
             outlined
             status="primary"
-            icon="download"
             // onClick={() => setIsOpen(false)}
           >
             Download
           </Button>,
           <Button
-            outlined
             icon="archive"
+            outlined
             status="primary"
             // onClick={() => setIsOpen(false)}
           >
             Archive
           </Button>,
           <Button
-            status="danger"
             data-test-id="cancel-book-metadata"
             icon="x"
             iconPosition="end"
-            // onClick={() => setIsOpen(false)}
             outlined
+            // onClick={() => setIsOpen(false)}
+            status="danger"
           >
             Remove from collection
           </Button>,
