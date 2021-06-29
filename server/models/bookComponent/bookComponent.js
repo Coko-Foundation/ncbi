@@ -333,27 +333,6 @@ class BookComponent extends BaseModel {
     return bookComponentFile
   }
 
-  async getLatestBookComponentVersion() {
-    const { fileVersions } = await this.getBookComponentVersions()
-
-    const bcvLatest = {}
-
-    fileVersions.forEach(bv => {
-      if (bcvLatest[bv.metadata.filename]) {
-        if (
-          parseInt(bcvLatest[bv.metadata.filename].versionName, 10) <
-          parseInt(bv.versionName, 10)
-        ) {
-          bcvLatest[bv.metadata.filename] = bv
-        }
-      } else {
-        bcvLatest[bv.metadata.filename] = bv
-      }
-    })
-
-    return bcvLatest
-  }
-
   async getLatestBookComponentFiles(category) {
     const { BookComponentFile } = require('@pubsweet/models')
 
