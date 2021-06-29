@@ -28,7 +28,7 @@ const TextField = styled(uiTextField)`
 `
 
 const CheckIcon = styled(AdminIcon)`
-  margin: 0 auto;
+  /* margin: 0 auto; */
 `
 // #endregion
 

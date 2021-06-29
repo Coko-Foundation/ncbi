@@ -1,5 +1,5 @@
 /* eslint-disable react/prop-types */
-/* stylelint-disable order/properties-alphabetical-order */
+
 import React from 'react'
 import styled from 'styled-components'
 import { ComponentPlugin } from 'wax-prosemirror-core'
@@ -11,13 +11,13 @@ const WaxOverlays = ComponentPlugin('waxOverlays')
 const Wrapper = styled.div`
   background: ${th('colorBackground')};
   border: 1px solid grey;
+  clear: both;
   display: flex;
   flex-direction: column;
+  flex-wrap: wrap;
   font-family: ${th('fontInterface')};
   font-size: ${th('fontSizeBase')};
-  flex-wrap: wrap;
   width: 100%;
-  clear: both;
 `
 
 const Main = styled.div`
@@ -26,10 +26,10 @@ const Main = styled.div`
 
 const TopMenu = styled.div`
   background: ${th('colorTextPlaceholder')};
-  margin-right: 1px;
   display: inline-flex;
-  height: 32px;
   flex-grow: 1;
+  height: 32px;
+  margin-right: 1px;
   user-select: none;
   z-index: 999;
 
@@ -44,14 +44,15 @@ const EditorArea = styled.div`
 `
 
 const WaxSurfaceScroll = styled.div`
+  border: none;
   box-sizing: border-box;
   display: flex;
   overflow-y: none;
   position: relative;
-  border: none;
   width: 100%;
   /* PM styles  for main content*/
 
+  /* stylelint-disable-next-line order/properties-alphabetical-order */
   ${EditorElements}
 `
 
@@ -61,9 +62,8 @@ const EditorContainer = styled.div`
 
   .ProseMirror {
     border-top: none;
-    padding: ${grid(1)};
-    /* padding-top: 0; */
     margin-right: ${grid(1)};
+    padding: ${grid(1)};
   }
 `
 

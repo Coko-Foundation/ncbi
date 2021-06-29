@@ -2,7 +2,7 @@
 /* eslint-disable array-callback-return */
 /* eslint-disable camelcase */
 /* eslint-disable react/prop-types */
-/* stylelint-disable property-no-vendor-prefix */
+
 import React, { useState } from 'react'
 import { useMutation } from '@apollo/client'
 import { getOperationName } from '@apollo/client/utilities'

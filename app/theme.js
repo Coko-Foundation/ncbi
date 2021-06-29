@@ -1,5 +1,3 @@
-/* stylelint-disable declaration-no-important */
-
 import { css } from 'styled-components'
 import { merge } from 'lodash'
 
@@ -16,15 +14,11 @@ const activeTab = css`
 
 const Tabs = css`
   border-bottom: 1px solid ${th('colorPrimary')};
-
-  ${cokoTheme.cssOverrides.ui.Tabs};
 `
 
 const TabContainer = css`
   border: 5px solid grey;
   border-left: none;
-
-  ${cokoTheme.cssOverrides.ui.TabContainer};
 `
 
 const Tab = css`
@@ -38,8 +32,6 @@ const Tab = css`
 
   /* stylelint-disable-next-line order/properties-alphabetical-order */
   ${props => props.active && activeTab}
-
-  ${cokoTheme.cssOverrides.ui.Tab};
 `
 
 const readOnly = css`
@@ -48,15 +40,15 @@ const readOnly = css`
 `
 
 const TextField = css`
-  border-width: 0px !important;
+  border-width: 0px;
   line-height: ${th('lineHeightBase')};
   margin-bottom: calc(${th('gridUnit')} * 2);
-  padding: 0 !important;
+  padding: 0;
   width: ${props => (props.width ? props.width : '100%')};
 
   input {
     border-radius: ${th('borderRadius')};
-    border-style: solid !important;
+    border-style: solid;
     border-width: 1px;
     color: ${th('colorText')};
     height: 34px;
@@ -76,9 +68,6 @@ const TextField = css`
     margin-bottom: calc(${th('gridUnit')} / 2);
     text-align: start;
   }
-
-  /* stylelint-disable-next-line order/properties-alphabetical-order */
-  ${cokoTheme.cssOverrides.ui.TextField}
 `
 
 const Link = css`
@@ -95,7 +84,6 @@ const TextArea = css`
     margin-bottom: calc(${th('gridUnit')} / 2);
     text-align: start;
   }
-  ${cokoTheme.cssOverrides.ui.TextArea};
 `
 
 const Action = css`
@@ -108,6 +96,7 @@ const Action = css`
   text-align: center;
   text-decoration: none;
   width: 100%;
+
   /* stylelint-disable no-descending-specificity */
   :hover,
   :focus,
@@ -185,16 +174,16 @@ const edits = {
     ui: {
       Accordion,
       Action,
-      Tabs,
-      Tab,
-      TabContainer,
-      TextField,
-      TextArea,
       Link,
-      Steps: { Bullet, StepTitle },
       Menu: {
         Options,
       },
+      Steps: { Bullet, StepTitle },
+      Tab,
+      TabContainer,
+      Tabs,
+      TextArea,
+      TextField,
     },
   },
 

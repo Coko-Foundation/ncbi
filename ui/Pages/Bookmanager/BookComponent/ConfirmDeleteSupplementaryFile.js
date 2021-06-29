@@ -2,7 +2,6 @@
 /* eslint-disable no-param-reassign */
 /* eslint-disable react/prop-types */
 /* eslint-disable camelcase */
-/* stylelint-disable declaration-no-important */
 
 import React, { useState, useEffect } from 'react'
 import { SelectDropdown } from '@pubsweet/ui'
@@ -13,7 +12,7 @@ const ModalBody = styled.div`
   align-items: center;
   display: flex;
   justify-content: center;
-  min-height: 150px !important;
+  min-height: 150px;
   padding: 10px;
 `
 

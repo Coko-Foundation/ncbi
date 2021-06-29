@@ -2,26 +2,25 @@
 /* eslint-disable react/forbid-prop-types */
 /* eslint-disable react/require-default-props */
 /* eslint-disable react/prop-types */
+
 import React from 'react'
 import styled from 'styled-components'
 import PropTypes from 'prop-types'
-import { override, th } from '@pubsweet/ui-toolkit'
+import { th } from '@pubsweet/ui-toolkit'
 
 // #region styled-components
 const Root = styled.nav`
-  display: flex;
   align-items: center;
-  justify-content: space-between;
+  display: flex;
   height: calc(${th('gridUnit')} * 4);
-  margin-right: calc(${th('gridUnit')} * 2);
+  justify-content: space-between;
   margin-left: calc(${th('gridUnit')} * 2);
-
-  ${override('ui.SecondaryMenu')};
+  margin-right: calc(${th('gridUnit')} * 2);
 `
 
 const Section = styled.div`
-  display: flex;
   align-items: center;
+  display: flex;
 `
 
 const Right = styled.span`

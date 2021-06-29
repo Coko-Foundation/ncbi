@@ -1,14 +1,12 @@
 import React from 'react'
 import PropTypes from 'prop-types'
 import styled from 'styled-components'
-import { override, th } from '@pubsweet/ui-toolkit'
+import { th } from '@pubsweet/ui-toolkit'
 
 const Root = styled.div`
   align-items: center;
   display: flex;
   flex-basis: 100%;
-
-  ${override('ui.SectionItem')};
 `
 
 const TitleContainer = styled.div`
@@ -16,9 +14,6 @@ const TitleContainer = styled.div`
   overflow-x: hidden;
   overflow-y: hidden;
   padding: 0;
-
-  /* stylelint-disable-next-line order/properties-alphabetical-order */
-  ${override('ui.SectionItem.TitleContainer')}
 `
 
 const Title = styled.span`
@@ -59,17 +54,12 @@ const Title = styled.span`
     white-space: nowrap;
     width: 0;
   }
-
-  /* stylelint-disable-next-line order/properties-alphabetical-order, order/order */
-  ${override('ui.SectionItem.Title')}
 `
 
 const RightComponentWrapper = styled.div`
   display: flex;
   flex-shrink: 0;
   justify-content: flex-end;
-
-  ${override('ui.SectionItem.RightComponent')}
 `
 
 /**

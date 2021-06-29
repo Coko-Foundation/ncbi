@@ -4,7 +4,7 @@
 /* eslint-disable no-debugger */
 /* eslint-disable prettier/prettier */
 /* eslint-disable react/prop-types */
-/* stylelint-disable property-no-vendor-prefix */
+
 import React, { useRef } from 'react'
 import { useMutation } from '@apollo/client'
 import styled from 'styled-components'
@@ -17,7 +17,7 @@ import {
   ModalFooter,
   ModalHeader,
   DragAndDrop,
-  Button, 
+  Button,
 } from '../../../../components'
 import { FormBookPart } from '../Form'
 

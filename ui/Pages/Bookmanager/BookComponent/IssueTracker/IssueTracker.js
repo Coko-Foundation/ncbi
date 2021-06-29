@@ -1,7 +1,7 @@
 /* eslint-disable react/jsx-key */
 /* eslint-disable no-unused-vars */
 /* eslint-disable react/prop-types */
-/* stylelint-disable declaration-no-important */
+
 import React, { useState, useEffect } from 'react'
 import styled from 'styled-components'
 import { th } from '@pubsweet/ui-toolkit'
@@ -28,7 +28,7 @@ const TopButtons = styled.div`
   padding: 0 calc(${th('gridUnit')}* 2);
 
   button:nth-child(${props => props.pushRightAfter}) {
-    margin-left: auto !important;
+    margin-left: auto;
   }
 `
 

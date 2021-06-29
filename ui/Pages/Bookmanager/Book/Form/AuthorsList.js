@@ -1,8 +1,6 @@
 /* eslint-disable no-unused-expressions */
 /* eslint-disable react/prop-types */
 
-/* stylelint-disable declaration-no-important */
-
 import React from 'react'
 import styled from 'styled-components'
 import { Field, FieldArray } from 'formik'
@@ -78,19 +76,19 @@ const UiTableField = styled(Field)`
   display: flex;
   flex-flow: row wrap;
   height: calc(${th('gridUnit')} * 4);
-  max-width: 100% !important;
+  max-width: 100%;
   width: ${props => props.width};
 
   input {
     border: 1px solid red;
-    display: block !important;
-    margin: 5px !important;
-    max-width: 100% !important;
+    display: block;
+    margin: 5px;
+    max-width: 100%;
   }
 `
 
 const TextField = styled(uiTextField)`
-  margin-bottom: 0 !important;
+  margin-bottom: 0;
   width: 100%;
 `
 

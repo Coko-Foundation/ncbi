@@ -3,13 +3,13 @@
 /* eslint-disable react/prop-types */
 /* eslint-disable consistent-return */
 /* eslint-disable no-restricted-globals */
-/* eslint-disable no-unused-vars */
 /* eslint-disable no-unused-expressions */
 /* eslint-disable no-shadow  */
+
 import React, { useState, useEffect } from 'react'
 import styled from 'styled-components'
 import { TextField, Icon as uiIcon } from '@pubsweet/ui'
-import { th, override } from '@pubsweet/ui-toolkit'
+import { th } from '@pubsweet/ui-toolkit'
 import moment from 'moment'
 
 // #region Styled components
@@ -272,7 +272,6 @@ const DateFields = ({
 
   const changeYear2 = event => {
     const { value } = event.target
-    const thisyear = moment().format('YYYY')
     const IsValidDate = isNaN(value) || (value < 0 && value !== '')
     if (IsValidDate) return setYear2('')
     setYear2(value)

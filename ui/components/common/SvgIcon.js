@@ -1,5 +1,4 @@
 /* eslint-disable react/jsx-sort-props */
-/* stylelint-disable order/properties-alphabetical-order */
 
 import React from 'react'
 import PropTypes from 'prop-types'
@@ -20,8 +19,8 @@ const Svg = styled.svg.attrs(() => ({
   xmlnsXlink: 'http://www.w3.org/1999/xlink',
 }))`
   height: ${grid(3)};
-  width: ${grid(3)};
   vertical-align: top;
+  width: ${grid(3)};
 `
 
 /* END HELPERS */

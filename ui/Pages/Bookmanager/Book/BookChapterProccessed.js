@@ -457,7 +457,7 @@ const BookManagerPage = ({
           //   onChange={event => setSearch({ value: event.target.value })}
           //   placeholder="search"
           //   value={search.value}
-          //   width="50px!important"
+          //   width="50px"
           // />,
           !isXML && <BookTOC book={data?.getBook} key="nav_1" />,
           <FilterButton key="nav_2" />,

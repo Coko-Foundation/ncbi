@@ -7,7 +7,7 @@
 /* eslint-disable no-debugger */
 /* eslint-disable prettier/prettier */
 /* eslint-disable react/prop-types */
-/* stylelint-disable declaration-no-important */
+
 import config from 'config'
 import React, { useState } from 'react'
 import TreeMenu, { ItemComponent } from 'react-simple-tree-menu'
@@ -94,7 +94,7 @@ const LiStyled = styled.div`
   }
 
   .rstm-tree-item-level1 {
-    font-size: ${props => props.theme.fontSizeBaseSmall} !important;
+    font-size: ${props => props.theme.fontSizeBaseSmall};
   }
 
   border-bottom: 1px solid #ccc;
