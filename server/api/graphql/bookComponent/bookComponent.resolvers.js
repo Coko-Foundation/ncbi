@@ -263,7 +263,7 @@ const submitBookComponents = async (_, { bookComponents }, context) => {
 
       const fileIds = bcf.map(bcVer => {
         bcFileMapper[bcVer.fileId] = bc.id
-        return bcVer.metadata.fileId
+        return bcVer.fileId
       })
 
       const file = await File.query().whereIn('id', fileIds)

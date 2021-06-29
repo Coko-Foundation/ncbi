@@ -163,16 +163,16 @@ const BookManagerPage = ({
 
   // values.fileVersions[0].metadata.url
   const disablePublish = row => {
-    const hasPreviewLink =
-      row.fileVersions[0].metadata.url !== '' &&
-      row.fileVersions[0].metadata.url !== null
+    // const hasPreviewLink =
+    //   row.fileVersions[0].metadata.url !== '' &&
+    //   row.fileVersions[0].metadata.url !== null
 
-    // if we have preview link
-    if (hasPreviewLink) {
-      return !data?.getBook.settings.requireApprovalPreview
-        ? row?.status === 'pre-published'
-        : row?.status === 'preview'
-    }
+    // // if we have preview link
+    // if (hasPreviewLink) {
+    //   return !data?.getBook.settings.requireApprovalPreview
+    //     ? row?.status === 'pre-published'
+    //     : row?.status === 'preview'
+    // }
 
     return true
   }

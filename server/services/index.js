@@ -1,5 +1,4 @@
 const TeamMemberFactory = require('./team/teamMemberFactory')
-const BookService = require('./book/bookService')
 const BookComponentOrder = require('./bookComponent/bookComponentOrder')
 const DivisionService = require('./division/divisionService')
 const SearchService = require('./search/searchService')
@@ -22,7 +21,6 @@ module.exports = {
   BookComponentStatus,
   BookComponentOrder,
   BookPart,
-  BookService,
   Chapter,
   DivisionService,
   Domain,
