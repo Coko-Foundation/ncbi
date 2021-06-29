@@ -62,23 +62,21 @@ const UsersTable = ({
   ]
 
   return (
-    <>
-      <Root>
-        <TableLocalData
-          columns={columns}
-          dataTable={[{ username: 'danjela', id: 1 }]}
-          key="userstableCollection"
-          noDataMessage="No users found"
-          // onColumnClick={props => {
-          //   if (props.dataKey === 'id' || props.dataKey === 'teamId')
-          //     props.event.stopPropagation()
-          // }}
-          // onRowClick={() => {}}
-          // selectedRows={selectedRows}
-          // setSelectedRows={setSelectedRows}
-        />
-      </Root>
-    </>
+    <Root>
+      <TableLocalData
+        columns={columns}
+        dataTable={[{ username: 'danjela', id: 1 }]}
+        key="userstableCollection"
+        noDataMessage="No users found"
+        // onColumnClick={props => {
+        //   if (props.dataKey === 'id' || props.dataKey === 'teamId')
+        //     props.event.stopPropagation()
+        // }}
+        // onRowClick={() => {}}
+        // selectedRows={selectedRows}
+        // setSelectedRows={setSelectedRows}
+      />
+    </Root>
   )
 }
 

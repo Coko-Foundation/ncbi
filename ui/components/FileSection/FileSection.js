@@ -63,14 +63,12 @@ const FileSection = ({
         startExpanded={startExpanded}
       >
         {uploadingFiles?.length > 0 && (
-          <>
-            <FileUpload
-              isUploading={isUploading}
-              removeFn={removeFn}
-              saveuploadFileFn={saveuploadFileFn}
-              uploadingFiles={uploadingFiles}
-            />
-          </>
+          <FileUpload
+            isUploading={isUploading}
+            removeFn={removeFn}
+            saveuploadFileFn={saveuploadFileFn}
+            uploadingFiles={uploadingFiles}
+          />
         )}
 
         <StyledTableLocalData

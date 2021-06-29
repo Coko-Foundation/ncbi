@@ -96,22 +96,20 @@ const Support = ({
           return count > 1
         }
 
+        if (!isMaxfileVersion(rowData) && hideButtonUpload) return null
+
         return (
-          <>
-            {isMaxfileVersion(rowData) && hideButtonUpload && (
-              <FlexSpace>
-                <ConfirmDeleteSupplementaryFile
-                  deleteFileMutation={deleteFileMutation}
-                  disabled={disableUploadButton}
-                  fileDetails={rowData}
-                  filesList={support}
-                  hasMultipleVersions={hasMultipleVersions}
-                  setSupplementaryFiles={setSupportFiles}
-                  versionName={rowData.versionName}
-                />
-              </FlexSpace>
-            )}
-          </>
+          <FlexSpace>
+            <ConfirmDeleteSupplementaryFile
+              deleteFileMutation={deleteFileMutation}
+              disabled={disableUploadButton}
+              fileDetails={rowData}
+              filesList={support}
+              hasMultipleVersions={hasMultipleVersions}
+              setSupplementaryFiles={setSupportFiles}
+              versionName={rowData.versionName}
+            />
+          </FlexSpace>
         )
       },
       dataKey: 'bcfId',
@@ -123,61 +121,53 @@ const Support = ({
   const dataTable = getDataTableFiles({ displayFiles: support })
 
   return (
-    <>
-      <FileSection
-        columns={[checkboxColumn].concat(columns)}
-        data={dataTable || []}
-        headerRightComponent={[
-          hideButtonUpload && (
-            <span
-              key="upload_btn"
-              {...getRootProps({
-                className: 'dropzone',
-                accept: ACCEPTED_TYPES,
-                multiple: true,
-                onClick: e => {
-                  e.stopPropagation()
-                  open()
-                },
-              })}
-            >
-              <input {...getInputProps({ multiple: true })} />
+    <FileSection
+      columns={[checkboxColumn].concat(columns)}
+      data={dataTable || []}
+      headerRightComponent={[
+        hideButtonUpload && (
+          <span
+            key="upload_btn"
+            {...getRootProps({
+              className: 'dropzone',
+              accept: ACCEPTED_TYPES,
+              multiple: true,
+              onClick: e => {
+                e.stopPropagation()
+                open()
+              },
+            })}
+          >
+            <input {...getInputProps({ multiple: true })} />
 
-              <Button
-                disabled={disableUploadButton}
-                icon="plus"
-                status="primary"
-              >
-                Upload
-              </Button>
-            </span>
-          ),
-        ]}
-        isUploading={isUploading}
-        more={support.more}
-        removeFn={file =>
-          file
-            ? dispatch({
-                payload: {
-                  name: file.name,
-                },
-                type: 'remove',
-              })
-            : dispatch({
-                type: 'reset',
-              })
-        }
-        saveuploadFileFn={() => saveuploadFileFn()}
-        selectedRows={selectedRows}
-        setSelectedRows={setSelectedRows}
-        showLessFn={() =>
-          setSupportFiles({ files: support.files, more: false })
-        }
-        showMoreFn={() => setSupportFiles({ files: support.files, more: true })}
-        title="Support"
-        uploadingFiles={fileList || []}
-      />
-    </>
+            <Button disabled={disableUploadButton} icon="plus" status="primary">
+              Upload
+            </Button>
+          </span>
+        ),
+      ]}
+      isUploading={isUploading}
+      more={support.more}
+      removeFn={file =>
+        file
+          ? dispatch({
+              payload: {
+                name: file.name,
+              },
+              type: 'remove',
+            })
+          : dispatch({
+              type: 'reset',
+            })
+      }
+      saveuploadFileFn={() => saveuploadFileFn()}
+      selectedRows={selectedRows}
+      setSelectedRows={setSelectedRows}
+      showLessFn={() => setSupportFiles({ files: support.files, more: false })}
+      showMoreFn={() => setSupportFiles({ files: support.files, more: true })}
+      title="Support"
+      uploadingFiles={fileList || []}
+    />
   )
 }
 

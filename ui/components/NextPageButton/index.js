@@ -16,10 +16,12 @@ const NextPageButtonWrapper = props => {
     topOffset = -250,
     bottomOffset = -250,
   } = props
+
   const onChange = isVisible => {
     if (isFetchingMore || !isVisible) return undefined
     return fetchMore()
   }
+
   return (
     <HasNextPage
       as={href ? Link : 'div'}

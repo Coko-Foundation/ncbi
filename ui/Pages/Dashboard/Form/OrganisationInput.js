@@ -1,6 +1,7 @@
-/* eslint-disable sort-keys */
-/* eslint-disable jsx-a11y/label-has-for */
 /* eslint-disable react/prop-types */
+/* eslint-disable jsx-a11y/label-has-for */
+/* eslint-disable jsx-a11y/label-has-associated-control */
+
 import React from 'react'
 import { Select } from '@pubsweet/ui'
 import styled from 'styled-components'
@@ -8,10 +9,8 @@ import styled from 'styled-components'
 const OrgSelection = styled.div`
   display: flex;
   flex-direction: column;
-  /* margin-bottom: calc(8px * 3); */
-  label {
-    /* padding-bottom: calc(8px * 3); */
-  }
+
+  /* label {} */
 `
 
 const StyledSelect = styled(Select)`
@@ -72,4 +71,5 @@ const OrganisationInput = ({
     />
   </OrgSelection>
 )
+
 export default OrganisationInput

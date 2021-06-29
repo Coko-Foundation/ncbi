@@ -13,8 +13,6 @@ const canDragComp = (comp, canDrag, divisionName, workflow) => {
 
 const disableCheck = comp => comp.status === 'converting'
 
-const nullfunction = () => null
-
 class BookComponentRow extends Component {
   // eslint-disable-next-line no-useless-constructor
   constructor(props) {
@@ -48,7 +46,7 @@ class BookComponentRow extends Component {
       setPartModalValues,
     } = this.props
 
-    const allowClick = rowData => rowData.componentType === 'part'
+    // const allowClick = rowData => rowData.componentType === 'part'
 
     return (
       <Row
@@ -79,68 +77,66 @@ class BookComponentRow extends Component {
       >
         {row.children &&
           _.map(row.children, (rowL1, keyL1) => (
-            <>
-              <Row
-                book={book}
-                canDrag={canDragComp(
-                  rowL1,
-                  this.props.canDrag,
-                  this.props.divisionName,
-                )}
-                changeSection={this.props.changeSection}
-                check={this.check}
-                collapsed={
-                  collapsedParts &&
-                  collapsedParts.findIndex(x => x === rowL1.id) > -1
-                }
-                disableCheck={disableCheck(rowL1)}
-                index={keyL1}
-                key={`l1${rowL1.id}`}
-                // index={`${index}.${keyL1}`}
-                listId={this.props.listId}
-                marginChildren="30px"
-                onRowClick={onRowClick}
-                props={this.props}
-                row={rowL1}
-                selectedRows={this.props.selectedRows}
-                setCollapsed={() => setCollapsed(rowL1.id)}
-                setPartIsOpen={setPartIsOpen}
-                setPartModalValues={setPartModalValues}
-                unCheck={this.unCheck}
-              >
-                {rowL1.children &&
-                  _.map(rowL1.children, (rowL2, keyL2) => (
-                    <div>
-                      <Row
-                        book={book}
-                        canDrag={canDragComp(
-                          rowL2,
-                          this.props.canDrag,
-                          this.props.divisionName,
-                        )}
-                        changeSection={this.props.changeSection}
-                        check={this.check}
-                        collapsed={
-                          collapsedParts &&
-                          collapsedParts.findIndex(x => x === rowL2.id) > -1
-                        }
-                        disableCheck={disableCheck(rowL2)}
-                        // index={`${index}.${keyL1}.${keyL2}`}
-                        index={keyL2}
-                        key={`l2${rowL2.id}`}
-                        listId={this.props.listId}
-                        marginChildren="60px"
-                        onRowClick={onRowClick}
-                        props={this.props}
-                        row={rowL2}
-                        selectedRows={this.props.selectedRows}
-                        setCollapsed={() => setCollapsed(rowL2.id)}
-                        unCheck={this.unCheck}
-                      />
-                    </div>
-                  ))}
-              </Row>
-            </>
+            <Row
+              book={book}
+              canDrag={canDragComp(
+                rowL1,
+                this.props.canDrag,
+                this.props.divisionName,
+              )}
+              changeSection={this.props.changeSection}
+              check={this.check}
+              collapsed={
+                collapsedParts &&
+                collapsedParts.findIndex(x => x === rowL1.id) > -1
+              }
+              disableCheck={disableCheck(rowL1)}
+              index={keyL1}
+              key={`l1${rowL1.id}`}
+              // index={`${index}.${keyL1}`}
+              listId={this.props.listId}
+              marginChildren="30px"
+              onRowClick={onRowClick}
+              props={this.props}
+              row={rowL1}
+              selectedRows={this.props.selectedRows}
+              setCollapsed={() => setCollapsed(rowL1.id)}
+              setPartIsOpen={setPartIsOpen}
+              setPartModalValues={setPartModalValues}
+              unCheck={this.unCheck}
+            >
+              {rowL1.children &&
+                _.map(rowL1.children, (rowL2, keyL2) => (
+                  <div>
+                    <Row
+                      book={book}
+                      canDrag={canDragComp(
+                        rowL2,
+                        this.props.canDrag,
+                        this.props.divisionName,
+                      )}
+                      changeSection={this.props.changeSection}
+                      check={this.check}
+                      collapsed={
+                        collapsedParts &&
+                        collapsedParts.findIndex(x => x === rowL2.id) > -1
+                      }
+                      disableCheck={disableCheck(rowL2)}
+                      // index={`${index}.${keyL1}.${keyL2}`}
+                      index={keyL2}
+                      key={`l2${rowL2.id}`}
+                      listId={this.props.listId}
+                      marginChildren="60px"
+                      onRowClick={onRowClick}
+                      props={this.props}
+                      row={rowL2}
+                      selectedRows={this.props.selectedRows}
+                      setCollapsed={() => setCollapsed(rowL2.id)}
+                      unCheck={this.unCheck}
+                    />
+                  </div>
+                ))}
+            </Row>
           ))}
       </Row>
     )

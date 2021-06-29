@@ -5,7 +5,7 @@
 /* eslint-disable react/prop-types */
 /* eslint-disable react/no-array-index-key */
 /* stylelint-disable declaration-no-important */
-import React, { Component, Fragment } from 'react'
+import React, { Component } from 'react'
 import styled from 'styled-components'
 
 import { Icon } from '@pubsweet/ui'
@@ -255,83 +255,79 @@ class Pagination extends Component {
     const pages = this.fetchPageNumbers()
 
     return (
-      <>
-        <nav aria-label="Pagination">
-          <Ul className="pagination" versionStyle={this.versionStyle}>
-            <li className="page-item" key="pagination-prev">
-              {this.state.totalPages > 1 && (
-                <Button
-                  className="page-link navigation"
-                  disabled={!this.state.previous}
-                  onClick={this.handleMoveLeft}
-                  outlined
-                  status="primary"
-                >
-                  {this.state.navigationIcons ? (
-                    <Icon color={th('colorBorder')}>chevrons-left</Icon>
-                  ) : (
-                    <span className="">Previous</span>
-                  )}
-                </Button>
-              )}
-            </li>
-            {pages.map((page, index) => {
-              if (page === LEFT_PAGE)
-                return (
-                  <li className="page-item" key={`pagination-${index}`}>
-                    <Button className="page-link elipsis" outlined>
-                      <span aria-hidden="true">&#8230;</span>
-                    </Button>
-                  </li>
-                )
-
-              if (page === RIGHT_PAGE)
-                return (
-                  <li className="page-item" key={`pagination-${index}`}>
-                    <Button className="page-link elipsis" outlined>
-                      <span aria-hidden="true">&#8230;</span>
-                    </Button>
-                  </li>
-                )
-
+      <nav aria-label="Pagination">
+        <Ul className="pagination" versionStyle={this.versionStyle}>
+          <li className="page-item" key="pagination-prev">
+            {this.state.totalPages > 1 && (
+              <Button
+                className="page-link navigation"
+                disabled={!this.state.previous}
+                onClick={this.handleMoveLeft}
+                outlined
+                status="primary"
+              >
+                {this.state.navigationIcons ? (
+                  <Icon color={th('colorBorder')}>chevrons-left</Icon>
+                ) : (
+                  <span className="">Previous</span>
+                )}
+              </Button>
+            )}
+          </li>
+          {pages.map((page, index) => {
+            if (page === LEFT_PAGE)
               return (
-                <li
-                  className={`page-item${
-                    currentPage === page ? ' active' : ''
-                  }`}
-                  key={`pagination-${index}`}
-                >
-                  <Button
-                    className="page-link"
-                    onClick={e => this.handleClick(page, e)}
-                    outlined
-                    status="primary"
-                  >
-                    {this.props.renderPage ? this.props.renderPage(page) : page}
+                <li className="page-item" key={`pagination-${index}`}>
+                  <Button className="page-link elipsis" outlined>
+                    <span aria-hidden="true">&#8230;</span>
                   </Button>
                 </li>
               )
-            })}
-            <li className="page-item" key="pagination-next">
-              {this.state.totalPages > 1 && (
+
+            if (page === RIGHT_PAGE)
+              return (
+                <li className="page-item" key={`pagination-${index}`}>
+                  <Button className="page-link elipsis" outlined>
+                    <span aria-hidden="true">&#8230;</span>
+                  </Button>
+                </li>
+              )
+
+            return (
+              <li
+                className={`page-item${currentPage === page ? ' active' : ''}`}
+                key={`pagination-${index}`}
+              >
                 <Button
-                  className="page-link navigation"
-                  disabled={!this.state.next}
-                  onClick={this.handleMoveRight}
+                  className="page-link"
+                  onClick={e => this.handleClick(page, e)}
                   outlined
                   status="primary"
                 >
-                  {this.state.navigationIcons ? (
-                    <Icon color={th('colorBorder')}>chevrons-right</Icon>
-                  ) : (
-                    <span className="">Next</span>
-                  )}
+                  {this.props.renderPage ? this.props.renderPage(page) : page}
                 </Button>
-              )}
-            </li>
-          </Ul>
-        </nav>
-      </>
+              </li>
+            )
+          })}
+          <li className="page-item" key="pagination-next">
+            {this.state.totalPages > 1 && (
+              <Button
+                className="page-link navigation"
+                disabled={!this.state.next}
+                onClick={this.handleMoveRight}
+                outlined
+                status="primary"
+              >
+                {this.state.navigationIcons ? (
+                  <Icon color={th('colorBorder')}>chevrons-right</Icon>
+                ) : (
+                  <span className="">Next</span>
+                )}
+              </Button>
+            )}
+          </li>
+        </Ul>
+      </nav>
     )
   }
 }
