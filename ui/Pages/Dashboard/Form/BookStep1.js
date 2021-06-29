@@ -1,7 +1,6 @@
 /* eslint-disable camelcase */
 /* eslint-disable jsx-a11y/label-has-associated-control */
 /* eslint-disable no-unused-expressions */
-/* eslint-disable sort-keys */
 /* eslint-disable jsx-a11y/label-has-for */
 /* eslint-disable react/prop-types */
 import React, { useImperativeHandle, useContext, useEffect } from 'react'

@@ -1,4 +1,3 @@
-/* eslint-disable sort-keys */
 /* eslint-disable jsx-a11y/label-has-for */
 /* eslint-disable react/prop-types */
 import React, { useEffect } from 'react'

@@ -1,4 +1,3 @@
-/* eslint-disable sort-keys */
 /* eslint-disable react/prop-types */
 import React, { useImperativeHandle, useState } from 'react'
 import { withFormik, Form, Field } from 'formik'

@@ -1,4 +1,3 @@
-/* eslint-disable sort-keys */
 /* eslint-disable react/prop-types */
 import React, { useContext } from 'react'
 import { cloneDeep } from 'lodash'

@@ -1,6 +1,5 @@
 /* eslint-disable no-param-reassign */
 /* eslint-disable object-shorthand */
-/* eslint-disable sort-keys */
 /* eslint-disable react/prop-types */
 /* eslint-disable no-unused-expressions */
 import React, { useState } from 'react'

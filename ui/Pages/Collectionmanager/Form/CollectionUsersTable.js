@@ -2,7 +2,6 @@
 /* eslint-disable no-shadow */
 /* eslint-disable spaced-comment */
 /* eslint-disable react/prop-types */
-/* eslint-disable sort-keys */
 import React from 'react'
 import styled from 'styled-components'
 // import { Field, getIn } from 'formik'
