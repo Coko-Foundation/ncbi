@@ -81,17 +81,15 @@ export default ({
   const optionsList = []
 
   book.divisions.map(section => {
-    // eslint-disable-next-line no-unused-expressions
-    section.label === 'body'
-      ? optionsList.push({
-          label: section.label
-            .replace(/([a-z0-9])([A-Z])/g, '$1 $2')
-            .toUpperCase(),
-          value: section.id,
-          type: 'section',
-          level: 0,
-        })
-      : null
+    if (section.label === 'body')
+      optionsList.push({
+        label: section.label
+          .replace(/([a-z0-9])([A-Z])/g, '$1 $2')
+          .toUpperCase(),
+        value: section.id,
+        type: 'section',
+        level: 0,
+      })
 
     treeList &&
       treeList

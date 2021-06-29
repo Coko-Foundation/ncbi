@@ -1,7 +1,6 @@
 /* eslint-disable no-console */
 /* eslint-disable jsx-a11y/label-has-associated-control */
 /* eslint-disable jsx-a11y/label-has-for */
-/* eslint-disable no-unused-expressions */
 /* eslint-disable react/prop-types */
 /* eslint-disable camelcase */
 /* eslint-disable prefer-destructuring */
@@ -122,9 +121,9 @@ const FormBookPart = withFormik({
   validate: (values, ...props) => {
     const errors = {}
 
-    !values.name || !values.name?.trim()
-      ? (errors.name = 'Title is required')
-      : null
+    if (!values.name || !values.name?.trim()) {
+      errors.name = 'Title is required'
+    }
 
     return errors
   },

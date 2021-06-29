@@ -51,8 +51,7 @@ const GroupForm = withFormik({
   }),
   validate: values => {
     const errors = {}
-    // eslint-disable-next-line no-unused-expressions
-    !values.title ? (errors.title = 'Title is required') : null
+    if (!values.title) errors.title = 'Title is required'
     return errors
   },
 })(Basic)

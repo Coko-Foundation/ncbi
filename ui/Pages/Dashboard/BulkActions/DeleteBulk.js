@@ -21,7 +21,6 @@ export default ({ selectedRows, setSelectedRows }) => {
   const [checkAll] = useMutation(query.CHECKALL_BOOK)
 
   React.useEffect(() => {
-    // eslint-disable-next-line no-unused-expressions
     error ? setErrorMutation(error) : setErrorMutation(null)
   }, [modalIsOpen])
 

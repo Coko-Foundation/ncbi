@@ -1,7 +1,7 @@
 /* eslint-disable no-param-reassign */
 /* eslint-disable object-shorthand */
 /* eslint-disable react/prop-types */
-/* eslint-disable no-unused-expressions */
+
 import React, { useState } from 'react'
 import { useMutation } from '@apollo/client'
 import { getOperationName } from '@apollo/client/utilities'
@@ -103,14 +103,14 @@ export default ({
     setCheckedOption(Comment)
 
     //   remove file
-    fileVersion && fileVersion.name
-      ? dispatch({
-          payload: {
-            name: fileVersion.name,
-          },
-          type: 'remove',
-        })
-      : null
+    if (fileVersion && fileVersion.name) {
+      dispatch({
+        payload: {
+          name: fileVersion.name,
+        },
+        type: 'remove',
+      })
+    }
 
     newMessage({
       refetchQueries:
@@ -133,11 +133,11 @@ export default ({
   }
 
   React.useEffect(() => {
-    inputRef ? inputRef.focus() : null
+    if (inputRef) inputRef.focus()
   }, [inputRef])
 
   React.useEffect(() => {
-    commentInput ? setEmptyComment(null) : null
+    if (commentInput) setEmptyComment(null)
   }, [commentInput])
 
   React.useEffect(() => {

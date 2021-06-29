@@ -1,4 +1,3 @@
-/* eslint-disable no-unused-expressions */
 /* eslint-disable no-param-reassign */
 /* eslint-disable react/prop-types */
 import React, { useState, useRef } from 'react'
@@ -35,9 +34,9 @@ export default ({ collection }) => {
 
   const [collectionData, setcollectionData] = useState(cloneDeep(collection))
 
-  !collection.metadata.notes ? (collectionData.metadata.notes = []) : null
-  !collection.metadata.author ? (collectionData.metadata.author = []) : null
-  !collection.metadata.editor ? (collectionData.metadata.editor = []) : null
+  if (!collection.metadata.notes) collectionData.metadata.notes = []
+  if (!collection.metadata.author) collectionData.metadata.author = []
+  if (!collection.metadata.editor) collectionData.metadata.editor = []
 
   const modalRef = useRef(null)
 

@@ -1,4 +1,3 @@
-/* eslint-disable no-unused-expressions */
 /* eslint-disable react/no-access-state-in-setstate */
 /* eslint-disable react/destructuring-assignment */
 /* eslint-disable react/no-did-mount-set-state */
@@ -175,7 +174,7 @@ class Pagination extends Component {
 
   handleClick = (page, evt) => {
     evt.preventDefault()
-    this.state.currentPage !== page ? this.gotoPage(page) : null
+    if (this.state.currentPage !== page) this.gotoPage(page)
   }
 
   handleMoveLeft = evt => {

@@ -2,7 +2,6 @@
 /* eslint-disable react/prop-types */
 /* eslint-disable consistent-return */
 /* eslint-disable no-restricted-globals */
-/* eslint-disable no-unused-expressions */
 /* eslint-disable no-shadow  */
 
 import React, { useState, useEffect } from 'react'
@@ -150,7 +149,7 @@ const convertStringToDate = (format, dateString) => {
 
     case YearRange: {
       const years = dateString?.split('-') || ['', '']
-      years.length < 2 ? years.push('') : null
+      if (years.length < 2) years.push('')
       years[0] = moment(years[0], Year, true).isValid() ? years[0] : null
       years[1] = moment(years[1], Year, true).isValid() ? years[1] : null
 

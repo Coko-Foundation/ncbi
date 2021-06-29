@@ -23,8 +23,8 @@ import {
   Spinner,
   FixedLoader,
 } from '../../../components'
-// eslint-disable-next-line no-unused-vars
-import { canUploadBulk, canPublish } from '../../../common/userRights'
+
+import { canUploadBulk } from '../../../common/userRights'
 import { FilterButton } from '../../Filters'
 import useMenu from '../../../common/useMenu'
 import { ConfirmPublishing, ReadyToPublishModal } from '../BookComponent'

@@ -1,4 +1,3 @@
-/* eslint-disable no-unused-expressions */
 /* eslint-disable react/jsx-newline */
 /* eslint-disable jsx-a11y/no-static-element-interactions */
 /* eslint-disable jsx-a11y/click-events-have-key-events */
@@ -99,34 +98,35 @@ const Errors = ({ book, values }) => {
   const getTablesWithErrors = () => {
     const tables = []
 
-    data?.getErrors.forEach(errorGroup => {
-      const { jobId, sessionId, status, url, updated, errors } = errorGroup
+    data &&
+      data.getErrors.forEach(errorGroup => {
+        const { jobId, sessionId, status, url, updated, errors } = errorGroup
 
-      const noDataMessage =
-        status === 3
-          ? 'System error: please contact NCBI Bookshelf System Admin by email at booksauthors@ncbi.nlm.nih.gov or by BCMS chat mentioning @Sysadmin.'
-          : 'No errors available'
+        const noDataMessage =
+          status === 3
+            ? 'System error: please contact NCBI Bookshelf System Admin by email at booksauthors@ncbi.nlm.nih.gov or by BCMS chat mentioning @Sysadmin.'
+            : 'No errors available'
 
-      tables.push(
-        <>
-          <strong>
-            {`Errors reported for Job ID: ${jobId}`}(
-            <a href={url} rel="noreferrer" target="_blank">
-              {sessionId}
-            </a>
-            ){`  ${moment(updated).format('YYYY-MM-DD hh:mm:ss')}`}
-          </strong>
+        tables.push(
+          <>
+            <strong>
+              {`Errors reported for Job ID: ${jobId}`}(
+              <a href={url} rel="noreferrer" target="_blank">
+                {sessionId}
+              </a>
+              ){`  ${moment(updated).format('YYYY-MM-DD hh:mm:ss')}`}
+            </strong>
 
-          <TableLocalData
-            columns={columns}
-            dataTable={errors || []}
-            headerHeight="50"
-            key={`book-component-errors-${jobId}`}
-            noDataMessage={noDataMessage}
-          />
-        </>,
-      )
-    })
+            <TableLocalData
+              columns={columns}
+              dataTable={errors || []}
+              headerHeight="50"
+              key={`book-component-errors-${jobId}`}
+              noDataMessage={noDataMessage}
+            />
+          </>,
+        )
+      })
 
     return tables
   }

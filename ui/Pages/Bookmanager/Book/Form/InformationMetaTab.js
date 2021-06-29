@@ -1,6 +1,5 @@
 /* eslint-disable jsx-a11y/label-has-associated-control */
 /* eslint-disable prefer-destructuring */
-/* eslint-disable no-unused-expressions */
 /* eslint-disable camelcase */
 /* eslint-disable react/prop-types */
 import React, { useImperativeHandle, useEffect, useState } from 'react'
@@ -378,11 +377,13 @@ const InformationMetaTab = withFormik({
           moment(pubDate, 'DD/MM/YYYY', true).isValid() ||
           moment(pubDate, dateformat, stictMode).isValid()
 
-        pubDate && !isValidDate ? (errors.pub_date = `Not a valid date`) : null
+        if (pubDate && !isValidDate) {
+          errors.pub_date = `Not a valid date`
+        }
       } else {
         let isValid = false
         const years = pubDate?.split('-') || ['', '']
-        years.length < 2 ? years.push('') : null
+        if (years.length < 2) years.push('')
 
         years[0] = moment(years[0], Year, true).isValid()
           ? moment(years[0], Year)
@@ -398,9 +399,9 @@ const InformationMetaTab = withFormik({
           isValid = years[0]
         }
 
-        pubDate && !isValid
-          ? (errors.pub_date = `Not a valid date range`)
-          : null
+        if (pubDate && !isValid) {
+          errors.pub_date = `Not a valid date range`
+        }
       }
     }
 

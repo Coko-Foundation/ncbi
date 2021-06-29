@@ -4,7 +4,6 @@
 /* eslint-disable no-shadow */
 /* eslint-disable no-param-reassign */
 /* eslint-disable jsx-a11y/label-has-for */
-/* eslint-disable no-unused-expressions */
 /* eslint-disable react/prop-types */
 
 import React, { useContext } from 'react'
@@ -142,13 +141,13 @@ const validateDate = (value, dateformat) => {
         moment(value, StandartFormat, true).isValid() ||
         moment(value, 'YYYY-M-D', true).isValid()
 
-      value && !isValidDate ? (error = `Not a valid date`) : null
+      if (value && !isValidDate) error = `Not a valid date`
     } else {
       const isValid =
         moment(value, dateformat).isValid() ||
         moment(value, StandartFormat).isValid()
 
-      value && !isValid ? (error = `Not a valid date range`) : null
+      if (value && !isValid) error = `Not a valid date range`
     }
   }
 
@@ -202,8 +201,10 @@ const BookComponentMetadata = ({ values, dateformat }) => {
       >
         {props => {
           const { values, errors, handleSubmit } = props
-          !values.metadata ? (values.metadata = {}) : null
-          !values.metadata.author ? (values.metadata.author = []) : null
+
+          if (!values.metadata) values.metadata = {}
+          if (!values.metadata.author) values.metadata.author = []
+
           return (
             <form onSubmit={handleSubmit}>
               <FormRoot>

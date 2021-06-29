@@ -1,4 +1,3 @@
-/* eslint-disable no-unused-expressions */
 /* eslint-disable react/jsx-props-no-spreading */
 /* eslint-disable react/prop-types */
 import React, {
@@ -321,15 +320,13 @@ const AccessForm = withFormik({
     const errors = {}
 
     if (values.organizationType === 'funder') {
-      !values.number ? (errors.number = 'Award number is required') : null
+      if (!values.number) errors.number = 'Award number is required'
 
-      !values['awardee.number']
-        ? (errors['awardee.number'] = 'You need to select one Grantee')
-        : null
+      if (!values['awardee.number'])
+        errors['awardee.number'] = 'You need to select one Grantee'
 
-      !values['awardee.name']
-        ? (errors['awardee.name'] = 'Fundation Awardee is required')
-        : null
+      if (!values['awardee.name'])
+        errors['awardee.name'] = 'Fundation Awardee is required'
     }
 
     return errors

@@ -1,4 +1,3 @@
-/* eslint-disable no-unused-expressions */
 /* eslint-disable react/prop-types */
 
 import React from 'react'
@@ -102,17 +101,15 @@ const AuthorsList = ({ values, errors, type, key }) => {
   let arrayValues = values.metadata.author || []
 
   if (type === 'editor') {
-    values.metadata.editor.length < 1
-      ? values.metadata.editor.push({ surname: '' })
-      : null
+    if (values.metadata.editor.length < 1) {
+      values.metadata.editor.push({ surname: '' })
+    }
 
     name = 'metadata.editor'
     formName = 'Editor'
     arrayValues = values.metadata.editor || []
-  } else {
-    values.metadata.author.length < 1
-      ? values.metadata.author.push({ surname: '' })
-      : null
+  } else if (values.metadata.author.length < 1) {
+    values.metadata.author.push({ surname: '' })
   }
 
   return (

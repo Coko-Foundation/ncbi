@@ -1,5 +1,4 @@
 /* eslint-disable no-param-reassign */
-/* eslint-disable no-unused-expressions */
 /* eslint-disable react/prop-types */
 
 import React, { useContext, useImperativeHandle } from 'react'
@@ -250,11 +249,12 @@ const getUserRoles = (userId, teams) => {
   }
 
   teams.forEach(team => {
-    team.members?.forEach(item => {
-      if (item.user.id === userId && item.status === 'enabled') {
-        roles.push(team.name)
-      }
-    })
+    team.members &&
+      team.members.forEach(item => {
+        if (item.user.id === userId && item.status === 'enabled') {
+          roles.push(team.name)
+        }
+      })
   })
 
   return roles.filter(x => !x.includes('Org User')).join(', ') || 'member'
@@ -305,17 +305,17 @@ const UserForm = withFormik({
   validate: values => {
     const errors = {}
 
-    !values.givenName ? (errors.givenName = 'Given name is Required') : null
+    if (!values.givenName) errors.givenName = 'Given name is Required'
 
-    !values.surname ? (errors.surname = 'Surname is Required') : null
+    if (!values.surname) errors.surname = 'Surname is Required'
 
-    !values.username ? (errors.username = 'Username is Required') : null
+    if (!values.username) errors.username = 'Username is Required'
 
-    !/^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}$/i.test(values.email)
-      ? (errors.email = 'Invalid email address')
-      : null
+    if (!/^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}$/i.test(values.email))
+      errors.email = 'Invalid email address'
 
-    !values.email ? (errors.email = 'Email is Required') : null
+    if (!values.email) errors.email = 'Email is Required'
+
     return errors
   },
 

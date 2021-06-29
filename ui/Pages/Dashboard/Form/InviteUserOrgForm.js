@@ -1,5 +1,4 @@
 /* eslint-disable react/jsx-props-no-spreading */
-/* eslint-disable no-unused-expressions */
 /* eslint-disable jsx-a11y/label-has-associated-control */
 /* eslint-disable react/prop-types */
 /* eslint-disable jsx-a11y/label-has-for */
@@ -61,11 +60,10 @@ const UserForm = withFormik({
   validate: values => {
     const errors = {}
 
-    !/^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}$/i.test(values.email)
-      ? (errors.email = 'Invalid email address')
-      : null
+    if (!/^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}$/i.test(values.email))
+      errors.email = 'Invalid email address'
 
-    !values.email ? (errors.email = 'Email is Required') : null
+    if (!values.email) errors.email = 'Email is Required'
     return errors
   },
 
