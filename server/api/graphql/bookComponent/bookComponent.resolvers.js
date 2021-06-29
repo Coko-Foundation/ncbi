@@ -259,10 +259,10 @@ const submitBookComponents = async (_, { bookComponents }, context) => {
 
   const dbFileModels = await Promise.all(
     component.map(async bc => {
-      const bcv = await bc.getLatestBookComponentVersion()
+      const bcf = await bc.getLatestBookComponentFiles('source')
 
-      const fileIds = Object.values(bcv).map(bcVer => {
-        bcFileMapper[bcVer.metadata.fileId] = bc.id
+      const fileIds = bcf.map(bcVer => {
+        bcFileMapper[bcVer.fileId] = bc.id
         return bcVer.metadata.fileId
       })
 
@@ -628,37 +628,37 @@ module.exports = {
       return await BookComponent.getFiles({})
         .where({ 'book_component_files.category': 'supplement' })
         .for(bookComponent.id)
-        .orderByRaw('bookComponent_files.version_name::int desc')
+        .orderByRaw('book_component_files.version_name::int desc')
     },
     async pdf(bookComponent) {
       return await BookComponent.getFiles({})
         .where({ 'book_component_files.category': 'pdf' })
         .for(bookComponent.id)
-        .orderByRaw('bookComponent_files.version_name::int desc')
+        .orderByRaw('book_component_files.version_name::int desc')
     },
     async images(bookComponent) {
       return await BookComponent.getFiles({})
         .where({ 'book_component_files.category': 'image' })
         .for(bookComponent.id)
-        .orderByRaw('bookComponent_files.version_name::int desc')
+        .orderByRaw('book_component_files.version_name::int desc')
     },
     async supportFiles(bookComponent) {
       return await BookComponent.getFiles({})
         .where({ 'book_component_files.category': 'support' })
         .for(bookComponent.id)
-        .orderByRaw('bookComponent_files.version_name::int desc')
+        .orderByRaw('book_component_files.version_name::int desc')
     },
     async convertedFile(bookComponent) {
       return await BookComponent.getFiles({})
         .where({ 'book_component_files.category': 'converted' })
         .for(bookComponent.id)
-        .orderByRaw('bookComponent_files.version_name::int desc')
+        .orderByRaw('book_component_files.version_name::int desc')
     },
     async sourceFiles(bookComponent, _, ctx) {
       return await BookComponent.getFiles({})
         .where({ 'book_component_files.category': 'source' })
         .for(bookComponent)
-        .orderByRaw('bookComponent_files.version_name::int desc')
+        .orderByRaw('book_component_files.version_name::int desc')
     },
   },
   Mutation: {
@@ -680,13 +680,6 @@ module.exports = {
   },
   Subscription: {
     conversionCompleted: {
-      resolve: async (bookComponent, _, context) => {
-        const bc = new BookComponent(bookComponent)
-
-        return await bc
-          .getBookComponentVersions()
-          .orderByRaw('file_versions.version_name::int desc')
-      },
       subscribe: async (_, vars, context) => {
         const pubsub = await getPubsub()
         return pubsub.asyncIterator(`${CONVERSION_COMPLETED}.${vars.bookId}`)
