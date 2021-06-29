@@ -1,6 +1,5 @@
 /* eslint-disable no-console */
 /* eslint-disable jsx-a11y/label-has-associated-control */
-/* eslint-disable no-unused-vars */
 /* eslint-disable no-debugger */
 /* eslint-disable sort-keys */
 /* eslint-disable jsx-a11y/label-has-for */
@@ -8,8 +7,8 @@
 /* eslint-disable react/prop-types */
 /* eslint-disable camelcase */
 /* eslint-disable prefer-destructuring */
-import React, { useImperativeHandle, useMemo, useEffect, useState } from 'react'
-import { withFormik, Form, Field, ErrorMessage } from 'formik'
+import React, { useImperativeHandle, useMemo } from 'react'
+import { withFormik, Form, ErrorMessage } from 'formik'
 import { ErrorText } from '@pubsweet/ui'
 import { th } from '@pubsweet/ui-toolkit'
 import { isEmpty } from 'lodash'

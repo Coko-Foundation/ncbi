@@ -1,5 +1,3 @@
-/* eslint-disable react/jsx-key */
-/* eslint-disable no-unused-vars */
 /* eslint-disable react/prop-types */
 
 import React, { useState, useEffect } from 'react'
@@ -8,12 +6,7 @@ import { th } from '@pubsweet/ui-toolkit'
 import { useMutation } from '@apollo/client'
 import { getOperationName } from '@apollo/client/utilities'
 import query from '../../graphql'
-import {
-  Button,
-  ActionBar as uiActionBar,
-  TableWithToolbar,
-  Notification,
-} from '../../../../components'
+import { Button, TableWithToolbar, Notification } from '../../../../components'
 import { getDisplayName, getLongDate } from '../../../../common/utils'
 import { Table } from '../../../../components/Datatable'
 import IssueModal from './IssueModal'
@@ -30,12 +23,6 @@ const TopButtons = styled.div`
   button:nth-child(${props => props.pushRightAfter}) {
     margin-left: auto;
   }
-`
-
-const ActionBar = styled(uiActionBar)`
-  bottom: 0;
-  position: fixed;
-  width: 100%;
 `
 
 const ContentWrapper = styled.div`

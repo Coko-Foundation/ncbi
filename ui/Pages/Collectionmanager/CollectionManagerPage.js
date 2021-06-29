@@ -1,4 +1,3 @@
-/* eslint-disable no-unused-vars */
 /* eslint-disable react/jsx-props-no-spreading */
 /* eslint-disable no-unused-expressions */
 /* eslint-disable react/jsx-props-no-spreading */
@@ -11,17 +10,15 @@
 
 import React, { useEffect, useState } from 'react'
 import styled from 'styled-components'
-import { useQuery, useApolloClient } from '@apollo/client'
-import { th } from '@pubsweet/ui-toolkit'
+import { useQuery } from '@apollo/client'
 import { cloneDeep } from 'lodash'
+
 import query from './graphql'
 import {
   ActionBar,
   DragAndDrop,
   NavBar,
   Button,
-  Line,
-  Notification,
   SvgIcon,
 } from '../../components'
 
@@ -32,8 +29,6 @@ import {
   BookRow,
   CollectionGroupRow,
   MoveBookToGroup,
-  AddGroup,
-  CollectionTeam,
   CollectionSettings,
 } from './index'
 
@@ -44,24 +39,10 @@ const Root = styled.div`
   margin-right: 20px;
 `
 
-const SelectAll = styled.div`
-  margin-left: 32px;
-  padding: 8px;
-`
-
 const IconWraper = styled.div`
   margin-left: 8px;
   margin-right: 8px;
 `
-
-const SecondNavBar = styled.div`
-  display: flex;
-  margin-bottom: ${th('gridUnit')};
-  margin-left: calc(${th('gridUnit')}*2);
-  margin-top: ${th('gridUnit')};
-`
-
-const PART = 'part'
 
 const BookManagerPage = ({
   history,
@@ -69,12 +50,12 @@ const BookManagerPage = ({
     params: { collectionId },
   },
 }) => {
-  const client = useApolloClient()
   const [selectedRows, setSelectedRows] = useState([])
-  const [collapseAll, setcollapseAll] = useState(false)
+  // const [collapseAll, setcollapseAll] = useState(false)
+  // eslint-disable-next-line no-unused-vars
   const [selectAll, setSelectAll] = useState(false)
   const [collapsed, setCollapsed] = useState([])
-  const [modalIsOpen, setIsOpen] = useState(false)
+  // const [modalIsOpen, setIsOpen] = useState(false)
 
   // #region  Tree and hande data change
 

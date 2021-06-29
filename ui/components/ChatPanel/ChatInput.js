@@ -1,6 +1,5 @@
 /* eslint-disable no-param-reassign */
 /* eslint-disable object-shorthand */
-/* eslint-disable no-unused-vars */
 /* eslint-disable sort-keys */
 /* eslint-disable react/prop-types */
 /* eslint-disable no-unused-expressions */
@@ -23,7 +22,7 @@ import {
   Label,
 } from './styles'
 
-import { LetterIcon, ApproveIcon, ReviewIcon, ReviseIcon } from '../Icons'
+import { ApproveIcon, ReviewIcon, ReviseIcon } from '../Icons'
 import { Spinner } from '../common'
 import Notification from '../Notification'
 
