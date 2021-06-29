@@ -15,7 +15,8 @@ class Submitted extends ExtractFiles {
 
     const lines = files[fname]
       .toString()
-      .split(this.getLineBreakChar(files[fname].toString()))
+      .replace(/(\r\n|\n|\r)/gm, '\n')
+      .split('\n')
 
     const fileToSave = []
 
@@ -27,6 +28,10 @@ class Submitted extends ExtractFiles {
       if (
         category === 'chapter' ||
         category === 'book' ||
+        // category === 'fm' ||
+        // category === 'part' ||
+        // category === 'addendum' ||
+        // category === 'appendix' ||
         category === 'main_xml'
       ) {
         const source = files[filename]
@@ -66,7 +71,8 @@ class Submitted extends ExtractFiles {
 
     const lines = files[fname]
       .toString()
-      .split(this.getLineBreakChar(files[fname].toString()))
+      .replace(/(\r\n|\n|\r)/gm, '\n')
+      .split('\n')
 
     const fileToSave = []
 
@@ -103,7 +109,8 @@ class Submitted extends ExtractFiles {
 
     const lines = files[fname]
       .toString()
-      .split(this.getLineBreakChar(files[fname].toString()))
+      .replace(/(\r\n|\n|\r)/gm, '\n')
+      .split('\n')
 
     const fileToSave = []
 
@@ -140,7 +147,8 @@ class Submitted extends ExtractFiles {
 
     const lines = files[fname]
       .toString()
-      .split(this.getLineBreakChar(files[fname].toString()))
+      .replace(/(\r\n|\n|\r)/gm, '\n')
+      .split('\n')
 
     const fileToSave = []
 
