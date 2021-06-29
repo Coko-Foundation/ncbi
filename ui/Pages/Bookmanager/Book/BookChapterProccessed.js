@@ -161,11 +161,8 @@ const BookManagerPage = ({
     })
   }
 
-  // values.fileVersions[0].metadata.url
   const disablePublish = row => {
-    const hasPreviewLink =
-      row.fileVersions[0].metadata.url !== '' &&
-      row.fileVersions[0].metadata.url !== null
+    const hasPreviewLink = row.metadata.url !== '' && row.metadata.url !== null
 
     // if we have preview link
     if (hasPreviewLink) {
@@ -192,19 +189,22 @@ const BookManagerPage = ({
   const readyToPublish =
     selectedRows.length > 0
       ? selectedRows.every(x => {
-          let isReadyTopublish =
-            x.status === 'preview' ||
-            x.status === 'approve' ||
-            x.status === 'in-review'
+          const allowedStatuses = ['preview', 'approve', 'in-review']
 
-          if (x.fileVersions.length > 0) {
-            isReadyTopublish =
-              isReadyTopublish &&
-              x.fileVersions[0].status !== 'error' &&
-              x.fileVersions[0].status !== 'converting' &&
-              x.fileVersions[0].status !== 'new-upload' &&
-              x.fileVersions[0].status !== 'loading-preview'
-          }
+          // eslint-disable-next-line no-unused-vars
+          const notAllowedStatuses = [
+            'error',
+            'converting',
+            'new-upload',
+            'loading-preview',
+          ]
+
+          const isReadyTopublish = allowedStatuses.includes(x.status)
+
+          // if (x.sourceFiles.length > 0) {
+          //   isReadyTopublish =
+          //     isReadyTopublish && !notAllowedStatuses.includes(x.status)
+          // }
 
           return isReadyTopublish
         })
