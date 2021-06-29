@@ -1,10 +1,12 @@
 /* eslint-disable react/prop-types */
 import React from 'react'
 import styled from 'styled-components'
-import { Link, ErrorText } from '@pubsweet/ui'
-import { th } from '@pubsweet/ui-toolkit'
 import { Field } from 'formik'
 import { useLazyQuery } from '@apollo/client'
+
+import { Link, ErrorText } from '@pubsweet/ui'
+import { th } from '@pubsweet/ui-toolkit'
+
 import userquery from './graphql'
 
 import { FormWrapper, SuccessText } from '../../components/FormElements'
@@ -99,7 +101,11 @@ const SignupForm = ({ handleSubmit, isValid, status, setFieldValue }) => {
           <SuccessText>{status.success}</SuccessText>
         )}
         {status && status.error && <ErrorText>{status.error}</ErrorText>}
-        <SubmitButton disabled={!isValid} onClick={handleSubmit} status="primary">
+        <SubmitButton
+          disabled={!isValid}
+          onClick={handleSubmit}
+          status="primary"
+        >
           Register
         </SubmitButton>
       </form>

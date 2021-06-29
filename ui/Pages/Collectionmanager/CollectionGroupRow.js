@@ -13,7 +13,8 @@ import { Checkbox } from '../../components'
 
 // #region styled-components
 const BookComponentStyled = styled.div`
-  background-color: ${props => (props.checked ? th('colorTextPlaceholder') : 'none')};
+  background-color: ${props =>
+    props.checked ? th('colorTextPlaceholder') : 'none'};
   border-bottom: 1px solid ${th('colorTextPlaceholder')};
   display: flex;
   flex-direction: column;

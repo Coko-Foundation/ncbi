@@ -38,9 +38,11 @@ const customStyles = {
     textAlign: 'start',
   }),
 }
+
 const SelectField = ({ children, ...props }) => (
   <Select styles={customStyles} {...props}>
     {children}
   </Select>
 )
+
 export default SelectField

@@ -8,32 +8,37 @@ import { Button as UIButton } from './common'
 
 const UserIcon = styled.img`
   height: 28px;
-  vertical-align: middle;
   padding: 0 calc(${th('gridUnit')});
+  vertical-align: middle;
 `
 
 const StyledDropdown = styled.div`
+  background: #ffffff;
+  border-radius: ${props => props.theme.borderRadius};
+  color: #205493;
   display: inline-block;
-  position: relative;
   margin: 0;
   padding-left: ${th('gridUnit')};
-  color: #205493;
-  border-radius: ${props => props.theme.borderRadius};
-  background: #ffffff;
+  position: relative;
+
   /* stylelint-disable-next-line order/properties-alphabetical-order */
   ${override('ui.Dropdown.Wrapper')}
 `
 
 const DropdownTitle = styled(UIButton)`
   border: none;
+  color: #205493;
   cursor: pointer;
   display: inline-block;
-  white-space: nowrap;
+  font-family: ${props => props.theme.fontInterface};
+  font-size: ${th('fontSizeBase')};
+  font-weight: 400;
   height: 100%;
   line-height: calc(${th('gridUnit')} * 3);
-  text-decoration: none;
   padding: ${props => (props.size === 'small' ? '2px' : '8px')};
-  color: #205493;
+  text-decoration: none;
+  text-transform: capitalize;
+  white-space: nowrap;
 
   &:hover,
   &:focus,
@@ -41,10 +46,7 @@ const DropdownTitle = styled(UIButton)`
     border: none;
     color: #205493;
   }
-  text-transform: capitalize;
-  font-family: ${props => props.theme.fontInterface};
-  font-weight: 400;
-  font-size: ${th('fontSizeBase')};
+
   [disabled] {
     background-color: #f1f1f1;
   }
@@ -52,21 +54,22 @@ const DropdownTitle = styled(UIButton)`
   /* stylelint-disable-next-line order/properties-alphabetical-order */
   ${override('ui.Dropdown.Title')}
 `
+
 const DropdownMenu = styled.ul`
   background-color: ${th('colorBackground')};
   border: ${th('borderWidth')} ${th('borderStyle')} ${th('colorPrimary')};
   border-radius: ${props => props.theme.borderRadius};
+  bottom: ${props => (props.direction === 'down' ? '-' : '100%')};
   color: ${th('colorText')};
   display: ${props => (props.menuIsOpen ? 'block' : 'none')};
   font-family: ${props => props.theme.fontInterface};
-  font-weight: 400;
   font-size: ${th('fontSizeBase')};
+  font-weight: 400;
   list-style-type: none;
   margin: calc(${th('gridUnit')} / 4) 0 0 -${th('gridUnit')};
   padding: 0;
   position: absolute;
   top: ${props => (props.direction === 'down' ? '100%' : '-')};
-  bottom: ${props => (props.direction === 'down' ? '-' : '100%')};
   width: 100%;
   z-index: 9;
 

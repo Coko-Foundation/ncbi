@@ -72,34 +72,32 @@ const UsersTable = ({
   ]
 
   return (
-    <>
-      <Root>
-        <TableWithToolbar selected={[]}>
-          {({
-            checkboxColumn,
-            selectedRows: inerSelectedRows,
-            setSelectedRows: inerSetSelctedRows,
-          }) => {
-            useEffect(() => {
-              setSelectedRows(inerSelectedRows)
-            }, [inerSelectedRows])
+    <Root>
+      <TableWithToolbar selected={[]}>
+        {({
+          checkboxColumn,
+          selectedRows: inerSelectedRows,
+          setSelectedRows: inerSetSelctedRows,
+        }) => {
+          useEffect(() => {
+            setSelectedRows(inerSelectedRows)
+          }, [inerSelectedRows])
 
-            return (
-              <TableLocalData
-                columns={[checkboxColumn].concat(columns)}
-                dataTable={data || []}
-                headerHeight="0"
-                key={key}
-                props={props}
-                rowHeight="40"
-                selectedRows={inerSelectedRows}
-                setSelectedRows={inerSetSelctedRows}
-              />
-            )
-          }}
-        </TableWithToolbar>
-      </Root>
-    </>
+          return (
+            <TableLocalData
+              columns={[checkboxColumn].concat(columns)}
+              dataTable={data || []}
+              headerHeight="0"
+              key={key}
+              props={props}
+              rowHeight="40"
+              selectedRows={inerSelectedRows}
+              setSelectedRows={inerSetSelctedRows}
+            />
+          )
+        }}
+      </TableWithToolbar>
+    </Root>
   )
 }
 

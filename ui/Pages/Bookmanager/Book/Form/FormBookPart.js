@@ -75,43 +75,39 @@ const Basic = ({
 
   const MemorizedWaxContent = useMemo(
     () => (
-      <>
-        <Editor
-          onChange={data => {
-            setFieldValue('content', data)
-          }}
-          value={values.content}
-        />
-      </>
+      <Editor
+        onChange={data => {
+          setFieldValue('content', data)
+        }}
+        value={values.content}
+      />
     ),
     [],
   )
 
   return (
-    <>
-      <Form onSubmit={handleSubmit}>
-        <div>
-          <label>Title</label>
-          {MemorizedWaxTitle}
-          <ErrorMessage component={ErrorText} name="name" />
+    <Form onSubmit={handleSubmit}>
+      <div>
+        <label>Title</label>
+        {MemorizedWaxTitle}
+        <ErrorMessage component={ErrorText} name="name" />
 
-          {showContent && (
-            <Block>
-              <br />
-              <label>Body content</label>
-              {MemorizedWaxContent}
-              <ErrorMessage component={ErrorText} name="content" />
-            </Block>
-          )}
-        </div>
-        <br />
-        <br />
-        <TabContainer>
-          <TabTitle>Editors </TabTitle>
-        </TabContainer>
-        <AuthorsContainer errors={errors} type="editor" values={values} />
-      </Form>
-    </>
+        {showContent && (
+          <Block>
+            <br />
+            <label>Body content</label>
+            {MemorizedWaxContent}
+            <ErrorMessage component={ErrorText} name="content" />
+          </Block>
+        )}
+      </div>
+      <br />
+      <br />
+      <TabContainer>
+        <TabTitle>Editors </TabTitle>
+      </TabContainer>
+      <AuthorsContainer errors={errors} type="editor" values={values} />
+    </Form>
   )
 }
 

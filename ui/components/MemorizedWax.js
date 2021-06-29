@@ -6,20 +6,18 @@ import { EditorCustom } from './wax'
 const MemorizedWax = ({ name, value, setFieldValue, editorType = 'notes' }) => {
   const MemorizedWaxContent = useMemo(
     () => (
-      <>
-        <EditorCustom
-          editorType={editorType}
-          onChange={data => {
-            setFieldValue(name, data)
-          }}
-          value={value}
-        />
-      </>
+      <EditorCustom
+        editorType={editorType}
+        onChange={data => {
+          setFieldValue(name, data)
+        }}
+        value={value}
+      />
     ),
     [],
   )
 
-  return <>{MemorizedWaxContent}</>
+  return MemorizedWaxContent
 }
 
 export default MemorizedWax

@@ -170,67 +170,65 @@ const Basic = ({
 
           <Column grow={0}>
             {values.admin ? (
-              <>
-                <SelectList
-                  defaultSelection={values.teams
-                    .filter(
-                      x =>
-                        x.members.findIndex(mem => mem.user.id === values.id) >
-                        -1,
-                    )
-                    .map(tm => ({
-                      label: organizationsList.find(
-                        org => org?.id === tm?.object?.objectId,
-                      )?.name,
-                      value: tm?.object?.objectId,
-                    }))}
-                  description="System admins have access to all organizations. Selecting specific organizations here will notify this user of the organization's activity."
-                  label="Organization access"
-                  onChange={optionsSelected => {
-                    const teams = []
+              <SelectList
+                defaultSelection={values.teams
+                  .filter(
+                    x =>
+                      x.members.findIndex(mem => mem.user.id === values.id) >
+                      -1,
+                  )
+                  .map(tm => ({
+                    label: organizationsList.find(
+                      org => org?.id === tm?.object?.objectId,
+                    )?.name,
+                    value: tm?.object?.objectId,
+                  }))}
+                description="System admins have access to all organizations. Selecting specific organizations here will notify this user of the organization's activity."
+                label="Organization access"
+                onChange={optionsSelected => {
+                  const teams = []
 
-                    optionsSelected.forEach(optSelected => {
-                      organizationsList.forEach(org => {
-                        const organisation = cloneDeep(org)
+                  optionsSelected.forEach(optSelected => {
+                    organizationsList.forEach(org => {
+                      const organisation = cloneDeep(org)
 
-                        const tm = organisation.teams.find(
-                          t => t.role === 'sysAdmin',
-                        )
+                      const tm = organisation.teams.find(
+                        t => t.role === 'sysAdmin',
+                      )
 
-                        if (optSelected.value === organisation.id) {
-                          if (!tm.members.find(v => v.user.id === values.id)) {
-                            tm.members.push({
-                              status: 'enabled',
-                              user: { id: values.id, username: values.label },
-                            })
-                          }
-
-                          teams.push(tm)
+                      if (optSelected.value === organisation.id) {
+                        if (!tm.members.find(v => v.user.id === values.id)) {
+                          tm.members.push({
+                            status: 'enabled',
+                            user: { id: values.id, username: values.label },
+                          })
                         }
-                      })
-                    })
 
-                    values.teams.forEach(item => {
-                      const tmCloned = cloneDeep(item)
-
-                      if (!teams.find(tm => tm.id === tmCloned.id)) {
-                        tmCloned.members = tmCloned.members.filter(
-                          mb => mb.user.id !== values.id,
-                        )
-
-                        teams.push(tmCloned)
+                        teams.push(tm)
                       }
                     })
+                  })
 
-                    setFieldValue('teams', teams)
-                  }}
-                  options={organizationsList.map(x => ({
-                    label: x.name,
-                    value: x.id,
-                  }))}
-                  placeholder="Select organizations"
-                />
-              </>
+                  values.teams.forEach(item => {
+                    const tmCloned = cloneDeep(item)
+
+                    if (!teams.find(tm => tm.id === tmCloned.id)) {
+                      tmCloned.members = tmCloned.members.filter(
+                        mb => mb.user.id !== values.id,
+                      )
+
+                      teams.push(tmCloned)
+                    }
+                  })
+
+                  setFieldValue('teams', teams)
+                }}
+                options={organizationsList.map(x => ({
+                  label: x.name,
+                  value: x.id,
+                }))}
+                placeholder="Select organizations"
+              />
             ) : null}
           </Column>
         </ColumnWraper>

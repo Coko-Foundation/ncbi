@@ -1,11 +1,16 @@
 /* eslint-disable no-unused-expressions */
 /* eslint-disable react/prop-types */
+
+/* stylelint-disable declaration-no-important */
+
 import React from 'react'
+import styled from 'styled-components'
 import { Field, FieldArray } from 'formik'
+import { v4 as uuid } from 'uuid'
+
 import { TextField as uiTextField, Icon } from '@pubsweet/ui'
 import { th } from '@pubsweet/ui-toolkit'
 
-import styled from 'styled-components'
 import { Button } from '../../../../components'
 
 const DeleteIcon = styled(Icon)`
@@ -17,6 +22,7 @@ const ContentRoot = styled.div`
   display: flex;
   flex-direction: column;
 `
+
 const FlexColumn = styled.div`
   display: flex;
   flex-direction: column;
@@ -24,62 +30,62 @@ const FlexColumn = styled.div`
 `
 
 const FlexRow = styled.div`
-  width: 100%;
+  align-items: center;
   display: flex;
   flex-flow: row nowrap;
   font-family: ${props => props.theme.fontInterface};
-  align-items: center;
+  width: 100%;
 `
 
 const RowItemCounter = styled.div`
+  align-items: center;
   display: flex;
   flex-flow: row nowrap;
-  word-break: break-word;
+  height: 36px;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
   width: 1%;
-  height: 36px;
-  align-items: center;
+  word-break: break-word;
 `
 
 const RowItemDelete = styled.div`
   display: flex;
   flex-flow: row nowrap;
-  word-break: break-word;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
   width: 3%;
+  word-break: break-word;
 `
 
 const RowItem = styled.div`
   display: flex;
+  flex-basis: 0;
   flex-flow: row nowrap;
   flex-grow: 1;
-  flex-basis: 0;
-  padding: 0.5em;
-  word-break: break-word;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  min-width: 0px;
-  white-space: nowrap;
   height: 36px;
+  min-width: 0px;
+  overflow: hidden;
+  padding: 0.5em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  word-break: break-word;
 `
 
 const UiTableField = styled(Field)`
-  width: ${props => props.width};
-  height: calc(${th('gridUnit')} * 4);
+  border: 1px solid red;
   display: flex;
   flex-flow: row wrap;
-  border: 1px solid red;
-  /* di splay: block !important; */
+  height: calc(${th('gridUnit')} * 4);
   max-width: 100% !important;
+  width: ${props => props.width};
+
   input {
-    margin: 5px !important;
-    display: block !important;
-    max-width: 100% !important;
     border: 1px solid red;
+    display: block !important;
+    margin: 5px !important;
+    max-width: 100% !important;
   }
 `
 
@@ -101,6 +107,7 @@ const AuthorsList = ({ values, errors, type, key }) => {
     values.metadata.editor.length < 1
       ? values.metadata.editor.push({ surname: '' })
       : null
+
     name = 'metadata.editor'
     formName = 'Editor'
     arrayValues = values.metadata.editor || []
@@ -139,7 +146,7 @@ const AuthorsList = ({ values, errors, type, key }) => {
                 <RowItemDelete />
               </FlexRow>
               {arrayValues.map((item, index) => (
-                <FlexRow>
+                <FlexRow key={uuid()}>
                   <RowItemCounter>{index + 1}</RowItemCounter>
                   <RowItem>
                     <UiTableField name={`${name}[${index}].id`} type="hidden" />

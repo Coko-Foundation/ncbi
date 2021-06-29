@@ -66,18 +66,16 @@ const Basic = ({
 
           <Column grow={0}>
             {checkedOption === 'sysAdmin' ? (
-              <>
-                <SelectList
-                  defaultSelection={[]}
-                  description="System admins have access to all organizations. Selecting specific organizations here will notify this user of the organization's activity."
-                  label="Organization access"
-                  onChange={value => {
-                    // setFieldValue('organizations', [])
-                  }}
-                  options={[]}
-                  placeholder="Select organizations"
-                />
-              </>
+              <SelectList
+                defaultSelection={[]}
+                description="System admins have access to all organizations. Selecting specific organizations here will notify this user of the organization's activity."
+                label="Organization access"
+                onChange={value => {
+                  // setFieldValue('organizations', [])
+                }}
+                options={[]}
+                placeholder="Select organizations"
+              />
             ) : null}
           </Column>
         </ColumnWraper>
