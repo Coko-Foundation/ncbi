@@ -1,7 +1,6 @@
 /* eslint-disable no-param-reassign */
 /* eslint-disable no-shadow */
 /* eslint-disable spaced-comment */
-/* eslint-disable no-debugger */
 /* eslint-disable react/prop-types */
 /* eslint-disable sort-keys */
 import React from 'react'

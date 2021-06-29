@@ -1,6 +1,5 @@
 /* eslint-disable no-param-reassign */
 /* eslint-disable react/prop-types */
-/* eslint-disable no-debugger */
 import React from 'react'
 import styled from 'styled-components'
 import { Checkbox as UICheckbox } from '../common'

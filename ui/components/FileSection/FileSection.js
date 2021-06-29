@@ -2,7 +2,6 @@
 /* eslint-disable no-param-reassign */
 /* eslint-disable jsx-a11y/anchor-is-valid */
 /* eslint-disable no-shadow */
-/* eslint-disable no-debugger */
 /* eslint-disable react/prop-types */
 import React from 'react'
 import styled from 'styled-components'

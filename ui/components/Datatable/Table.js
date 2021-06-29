@@ -1,6 +1,5 @@
 /* eslint-disable no-empty-pattern */
 /* eslint-disable react/prop-types */
-/* eslint-disable no-debugger */
 /* eslint-disable no-param-reassign */
 /* eslint-disable jsx-a11y/label-has-for */
 import React from 'react'

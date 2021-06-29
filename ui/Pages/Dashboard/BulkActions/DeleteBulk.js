@@ -1,4 +1,3 @@
-/* eslint-disable no-debugger */
 /* eslint-disable react/prop-types */
 import React, { useState } from 'react'
 import { useMutation } from '@apollo/client'

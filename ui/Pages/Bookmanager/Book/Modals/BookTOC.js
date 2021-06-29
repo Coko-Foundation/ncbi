@@ -4,7 +4,6 @@
 /* eslint-disable import/no-unresolved */
 /* eslint-disable camelcase */
 /* eslint-disable no-param-reassign */
-/* eslint-disable no-debugger */
 /* eslint-disable prettier/prettier */
 /* eslint-disable react/prop-types */
 

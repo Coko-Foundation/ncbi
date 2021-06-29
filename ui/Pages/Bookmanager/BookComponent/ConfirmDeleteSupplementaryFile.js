@@ -1,4 +1,3 @@
-/* eslint-disable no-debugger */
 /* eslint-disable no-param-reassign */
 /* eslint-disable react/prop-types */
 /* eslint-disable camelcase */
