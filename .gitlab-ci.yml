@@ -5,7 +5,7 @@ ncbi-pipeline:
   stage: run-pipeline
   only:
     variables:
-      - $CI_SERVER_HOST == "gltest11.be-md.ncbi.nlm.nih.gov"
+      - $CI_SERVER_HOST == "gitlab.be-md.ncbi.nlm.nih.gov"
   trigger:
     include:
       - local: .gitlab-ci.ncbi.yml
@@ -15,7 +15,7 @@ coko-pipeline:
   stage: run-pipeline
   except:
     variables:
-      - $CI_SERVER_HOST == "gltest11.be-md.ncbi.nlm.nih.gov"
+      - $CI_SERVER_HOST == "gitlab.be-md.ncbi.nlm.nih.gov"
   trigger:
     include:
       - local: .gitlab-ci.coko.yml
