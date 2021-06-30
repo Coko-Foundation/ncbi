@@ -144,9 +144,22 @@ const UserPage = props => {
     returnSections = [booksCollectionsTab]
   }
 
+  /* Handle saving last tab in localstorage */
+  const organizationId = organization?.getOrganisation.id
+
+  const activeKey =
+    localStorage.getItem(`${organizationId}-tab-key`) || returnSections[0].key
+
+  const handleChangeTab = key =>
+    localStorage.setItem(`${organizationId}-tab-key`, key)
+
   return (
     <Root>
-      <Tabs activeKey={returnSections[0].key} tabItems={returnSections} />
+      <Tabs
+        activeKey={activeKey}
+        onChangeTab={handleChangeTab}
+        tabItems={returnSections}
+      />
     </Root>
   )
 }

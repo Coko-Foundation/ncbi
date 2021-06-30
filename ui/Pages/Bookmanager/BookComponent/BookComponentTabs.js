@@ -176,12 +176,22 @@ const BookComponentTabs = ({
     hasOneModifierRoles ||
     currentUser?.auth.isPDF2XMLVendor
 
+  /* Handle saving last tab in localstorage */
+  const savedTab = localStorage.getItem(`${bookComponent.id}-tab-key`)
+
+  const activeKey =
+    savedTab || (isOnlyPreviewerRole && previewTab.key) || sections[0].key
+
+  const handleChangeTab = key =>
+    localStorage.setItem(`${bookComponent.id}-tab-key`, key)
+
   return (
     <Wrapper>
       {canViewTabs ? (
         <Tabs
-          activeKey={isOnlyPreviewerRole ? previewTab.key : sections[0].key}
+          activeKey={activeKey}
           book={book}
+          onChangeTab={handleChangeTab}
           rightComponent={tabsRightComponent}
           tabItems={isOnlyPreviewerRole ? [previewTab] : sections}
         />
