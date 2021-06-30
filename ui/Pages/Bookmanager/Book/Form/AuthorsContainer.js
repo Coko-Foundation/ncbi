@@ -93,7 +93,7 @@ const AuthorsContainer = ({ values, type, key }) => {
   }
 
   if (type === 'editor') {
-    if (formValues?.metadata?.editor?.length) {
+    if (!formValues?.metadata?.editor?.length) {
       formValues.metadata.editor.push(emptyRow)
     }
 
