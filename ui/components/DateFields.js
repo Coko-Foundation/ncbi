@@ -1,7 +1,6 @@
 /* eslint-disable jsx-a11y/label-has-for */
 /* eslint-disable react/prop-types */
 /* eslint-disable consistent-return */
-/* eslint-disable no-restricted-globals */
 /* eslint-disable no-shadow  */
 
 import React, { useState, useEffect } from 'react'
@@ -247,7 +246,7 @@ const DateFields = ({
   // #region Handle sepparate filed changes
   const changeDay = event => {
     const { value } = event.target
-    if (isNaN(value)) return setDay('')
+    if (Number.isNaN(value)) return setDay('')
     if (value > 31 && value !== '') return setDay(31)
     if (value < 0 && value !== '') return setDay(1)
     setDay(value)
@@ -255,7 +254,7 @@ const DateFields = ({
 
   const changeMonth = event => {
     const { value } = event.target
-    if (isNaN(value)) return setMonth('')
+    if (Number.isNaN(value)) return setMonth('')
     if (value > 12 && value !== '') return setMonth(12)
     if (value < 0 && value !== '') return setMonth(1)
     setMonth(value)
@@ -263,14 +262,14 @@ const DateFields = ({
 
   const changeYear = event => {
     const { value } = event.target
-    const IsValidDate = isNaN(value) || (value < 0 && value !== '')
+    const IsValidDate = Number.isNaN(value) || (value < 0 && value !== '')
     if (IsValidDate) return setYear('')
     setYear(value)
   }
 
   const changeYear2 = event => {
     const { value } = event.target
-    const IsValidDate = isNaN(value) || (value < 0 && value !== '')
+    const IsValidDate = Number.isNaN(value) || (value < 0 && value !== '')
     if (IsValidDate) return setYear2('')
     setYear2(value)
   }

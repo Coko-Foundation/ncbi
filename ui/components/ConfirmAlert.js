@@ -1,5 +1,4 @@
 /* eslint-disable react/prop-types */
-/* eslint-disable react/button-has-type */
 import React from 'react'
 import { confirmAlert } from 'react-confirm-alert' // Import
 import './react-confirm-alert.css'
@@ -25,10 +24,13 @@ const ConfirmAlert = ({ title, message, onConfirm, onCancel = () => {} }) => {
                       onConfirm()
                       closeFn()
                     }}
+                    type="button"
                   >
                     Yes
                   </button>
-                  <button onClick={closeFn}>No</button>
+                  <button onClick={closeFn} type="button">
+                    No
+                  </button>
                 </div>
               </div>
             </div>
