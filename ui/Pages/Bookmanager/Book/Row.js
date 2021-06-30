@@ -290,7 +290,7 @@ const RowElement = React.forwardRef(
                 {row.componentType === 'part' && <EmptySpace />}
                 <Column flexgrow={0}>
                   <Version>
-                    V{row.versionName}.{row.fileVersions?.length}
+                    V{row.versionName}.{row.sourceFiles?.length}
                   </Version>{' '}
                 </Column>
                 {row.status === 'in-review' &&
