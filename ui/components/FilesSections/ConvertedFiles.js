@@ -3,8 +3,13 @@ import React, { useState, useEffect } from 'react'
 import styled from 'styled-components'
 import { Link } from '@pubsweet/ui'
 import moment from 'moment'
+import useUploadFile from '../../common/useUploadFile'
 import { FileSection, Button } from '..'
-import { getDownloadLink } from '../../common/utils'
+import {
+  getDownloadLink,
+  getDisplayName,
+  validateFileNameConverted,
+} from '../../common/utils'
 import { getDataTableFiles } from './common'
 import {
   versionName as versionNameCol,
@@ -19,12 +24,29 @@ const StyledLink = styled(Link)`
 const ConvertedFiles = ({
   files = [],
   selectedRows,
+  canUpload,
   setSelectedRows,
-  reconvertBookComponent,
   checkboxColumn,
   versionName: bcVersion,
+  disableUploadButton,
+  saveFileFn,
+  refetchQueries,
+  isUploading,
+  validateFile,
+  sourceFile,
 }) => {
-  const [blockLoadPrev, setblockLoadPrev] = useState(false)
+  const {
+    dispatch,
+    getInputProps,
+    getRootProps,
+    fileList,
+    open,
+  } = useUploadFile({
+    validationFn: uploadedfiles =>
+      validateFile
+        ? validateFileNameConverted(uploadedfiles, sourceFile)
+        : uploadedfiles,
+  })
 
   const [displayFiles, setDisplayFiles] = useState({
     files,
@@ -40,47 +62,13 @@ const ConvertedFiles = ({
     })
   }, [files])
 
-  const showReloadPreview = rowData =>
-    files?.length !== 0 && rowData.id === files[files.length - 1].id
-
   const columns = [
     {
       cellRenderer: () => ({ cellData, rowData }) => {
         return (
-          <>
-            <StyledLink to={getDownloadLink(rowData.id || '', 'converted')}>
-              {cellData}
-            </StyledLink>
-
-            {showReloadPreview(rowData) && (
-              <>
-                <Button
-                  disabled={
-                    blockLoadPrev || rowData.status === 'loading-preview'
-                  }
-                  icon="eye"
-                  onClick={() => {
-                    reconvertBookComponent()
-                    setblockLoadPrev(true)
-                  }}
-                  outlined
-                  size="small"
-                  title="Load preview"
-                />
-
-                <Button
-                  disabled
-                  icon="share"
-                  onClick={() => {
-                    // reconvertBookComponent()
-                  }}
-                  outlined
-                  size="small"
-                  title="Replace converted xml"
-                />
-              </>
-            )}
-          </>
+          <StyledLink to={getDownloadLink(rowData.id || '', 'converted')}>
+            {cellData}
+          </StyledLink>
         )
       },
       dataKey: 'name',
@@ -90,10 +78,12 @@ const ConvertedFiles = ({
     versionNameCol(bcVersion),
     statusCol,
     {
-      cellRenderer: () => ({ cellData }) => (
+      cellRenderer: () => ({ cellData, rowData }) => (
         <>
           {moment.utc(cellData).utcOffset(moment().utcOffset()).format('L LT')}{' '}
-          by system [FTP]
+          {rowData.owner
+            ? `by ${getDisplayName(rowData.owner)}`
+            : 'by system [FTP]'}
         </>
       ),
       dataKey: 'created',
@@ -103,13 +93,65 @@ const ConvertedFiles = ({
     },
   ]
 
+  const saveuploadFileFn = () => {
+    const filesUpl = fileList.map(file => ({
+      data: file,
+      fileSize: file.size,
+    }))
+
+    saveFileFn({
+      fileUpload: filesUpl,
+      dispatch: () =>
+        dispatch({
+          type: 'reset',
+        }),
+    })
+  }
+
   const dataTable = getDataTableFiles({ displayFiles })
 
   return (
     <FileSection
       columns={[checkboxColumn].concat(columns)}
       data={dataTable || []}
+      headerRightComponent={[
+        canUpload && (
+          <span
+            key="upload_btn"
+            {...getRootProps({
+              className: 'dropzone',
+              accept:
+                '.doc,.docx,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+              multiple: false,
+              onClick: e => {
+                e.stopPropagation()
+                open()
+              },
+            })}
+          >
+            <input {...getInputProps({ multiple: false })} />
+
+            <Button disabled={disableUploadButton} icon="plus" status="primary">
+              Upload
+            </Button>
+          </span>
+        ),
+      ]}
+      isUploading={isUploading}
       more={displayFiles.more}
+      removeFn={file =>
+        file
+          ? dispatch({
+              payload: {
+                name: file.name,
+              },
+              type: 'remove',
+            })
+          : dispatch({
+              type: 'reset',
+            })
+      }
+      saveuploadFileFn={() => saveuploadFileFn()}
       selectedRows={selectedRows}
       setSelectedRows={setSelectedRows}
       showLessFn={() =>
@@ -120,6 +162,7 @@ const ConvertedFiles = ({
       }
       startExpanded
       title="Converted"
+      uploadingFiles={fileList || []}
     />
   )
 }

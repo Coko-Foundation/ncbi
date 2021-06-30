@@ -10,7 +10,6 @@ import config from 'config'
 import CurrentUserContext from '../../../../app/userContext'
 import { getLatestVersionFiles } from '../../../components/FilesSections/common'
 import {
-  SourceConvertedFiles,
   SourceFiles,
   ConvertedFiles,
   SupplementaryFiles,
@@ -49,7 +48,6 @@ const Files = ({ values = {}, canUpload }) => {
   const { currentUser } = useContext(CurrentUserContext)
   // Both workflows allow file uploads in the UI, however in the PDF workflow only System admins and the PDF2XML vendor have permission to do this.
   const { isPDF2XMLVendor, isSysAdmin } = currentUser.auth
-  const fileName = values.metadata.filename
 
   const {
     sourceFiles,
@@ -96,7 +94,9 @@ const Files = ({ values = {}, canUpload }) => {
       : null
   }
 
-  const [reconvertBookComponent] = useMutation(query.RECONVERT_FILE)
+  const [reconvertBookComponent, { loading: reconvertingBc }] = useMutation(
+    query.RECONVERT_FILE,
+  )
 
   const refetchQueriesFileVersion = [
     getOperationName(query.GET_BOOK_USERS),
@@ -140,6 +140,7 @@ const Files = ({ values = {}, canUpload }) => {
       convertedFile[0].status === 'loading-preview') ||
     false
 
+  const disableUploadConvertedFile = status === 'new-upload' || isFileConverting
   //  //#endregion
 
   // #region  supplementary files
@@ -162,6 +163,10 @@ const Files = ({ values = {}, canUpload }) => {
         )
 
         switch (category) {
+          case 'converted':
+            data.getBookComponent.convertedFile.push(...uploadFile)
+
+            break
           case 'pdf':
             data.getBookComponent.pdf.push(...uploadFile)
 
@@ -195,9 +200,17 @@ const Files = ({ values = {}, canUpload }) => {
         id,
         category,
       },
-    }).then(() => {
-      dispatch()
     })
+      .then(() => {
+        dispatch()
+      })
+      .catch(e => {
+        Notification({
+          type: 'danger',
+          message: e.message,
+          title: 'Error uploading file',
+        })
+      })
   }
 
   const areFilesTaged = () => {
@@ -245,6 +258,11 @@ const Files = ({ values = {}, canUpload }) => {
     })
   }
 
+  const getSourceFileMatch = name => {
+    const namearr = name.split('.')
+    return `${namearr[0]}.xml`
+  }
+
   const isTagged = areFilesTaged()
   //  //#endregion
   return (
@@ -253,73 +271,42 @@ const Files = ({ values = {}, canUpload }) => {
         return (
           <Root>
             <Wrapper>
-              {chapterIndependently ? (
-                <SourceConvertedFiles
+              <>
+                <SourceFiles
                   checkboxColumn={checkboxColumn}
-                  convertedFiles={convertedFile}
                   disableUploadButton={isFileConverting}
-                  fileName={fileName}
                   files={sourceFiles}
                   hideButtonUpload={canUpload}
                   isUploading={isUploading}
-                  reconvertBookComponent={async () =>
-                    reconvertBookComponent({
-                      refetchQueries: [getOperationName(query.GET_BOOK_USERS)],
-                      variables: {
-                        id,
-                      },
-                    })
-                  }
                   refetchQueries={refetchQueriesFileVersion}
                   saveFileVersion={saveFileVersion}
                   sectionProps={sectionProps}
                   selectedRows={selectedRows}
                   setSelectedRows={setSelectedRows}
+                  showTags={workflow === 'xml' && !chapterIndependently}
+                  updateTagFile={saveTagFile}
                   versionName={versionName}
                 />
-              ) : (
-                <>
-                  <SourceFiles
-                    checkboxColumn={checkboxColumn}
-                    disableUploadButton={isFileConverting}
-                    files={sourceFiles}
-                    hideButtonUpload={canUpload}
-                    isUploading={isUploading}
-                    refetchQueries={refetchQueriesFileVersion}
-                    saveFileVersion={saveFileVersion}
-                    sectionProps={sectionProps}
-                    selectedRows={selectedRows}
-                    setSelectedRows={setSelectedRows}
-                    showTags={workflow === 'xml' && !chapterIndependently}
-                    updateTagFile={saveTagFile}
-                    versionName={versionName}
-                  />
 
-                  <ConvertedFiles
-                    checkboxColumn={checkboxColumn}
-                    disableUploadButton={isFileConverting}
-                    files={convertedFile}
-                    hideButtonUpload={canUpload}
-                    isUploading={isUploading}
-                    reconvertBookComponent={async () =>
-                      reconvertBookComponent({
-                        refetchQueries: [
-                          getOperationName(query.GET_BOOK_USERS),
-                        ],
-                        variables: {
-                          id,
-                        },
-                      })
-                    }
-                    refetchQueries={refetchQueriesFileVersion}
-                    saveFileVersion={saveFileVersion}
-                    sectionProps={sectionProps}
-                    selectedRows={selectedRows}
-                    setSelectedRows={setSelectedRows}
-                    versionName={versionName}
-                  />
-                </>
-              )}
+                <ConvertedFiles
+                  canUpload={isSysAdmin}
+                  checkboxColumn={checkboxColumn}
+                  disableUploadButton={disableUploadConvertedFile}
+                  files={convertedFile}
+                  isUploading={isLoadingSup}
+                  refetchQueries={refetchQueriesFileVersion}
+                  saveFileFn={uploadFilesFn('converted')}
+                  sectionProps={sectionProps}
+                  selectedRows={selectedRows}
+                  setSelectedRows={setSelectedRows}
+                  sourceFile={
+                    sourceFiles.length &&
+                    getSourceFileMatch(sourceFiles[0].name)
+                  }
+                  validateFile={chapterIndependently}
+                  versionName={versionName}
+                />
+              </>
 
               {showBookShelfPdf && (
                 <SupplementaryFiles
@@ -401,6 +388,12 @@ const Files = ({ values = {}, canUpload }) => {
                 Submiting files...
               </FixedLoader>
             )}
+            {reconvertingBc && (
+              <FixedLoader>
+                <Spinner />
+                Reloading Preview...
+              </FixedLoader>
+            )}
 
             <ActionBar
               leftComponent={[
@@ -417,6 +410,25 @@ const Files = ({ values = {}, canUpload }) => {
                   Submit
                 </Button>,
                 <Button
+                  disabled={status !== 'error'}
+                  key="book"
+                  onClick={() => {
+                    reconvertBookComponent({
+                      refetchQueries: [getOperationName(query.GET_BOOK_USERS)],
+                      variables: {
+                        id,
+                      },
+                    })
+                  }}
+                  outlined
+                  status="primary"
+                >
+                  Reaload Preview
+                </Button>,
+              ]}
+              rightComponent={[
+                <Button
+                  disabled={selectedRows.length === 0}
                   icon="download"
                   key="book"
                   onClick={() => {

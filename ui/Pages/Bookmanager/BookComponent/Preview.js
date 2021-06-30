@@ -44,13 +44,13 @@ const disableReadyToPublish = bc => {
 
   let isDisable = allowedStatus.includes(bc?.status)
 
-  if (bc.fileVersions.length > 0) {
+  if (bc.convertedFile?.length > 0) {
     isDisable =
       isDisable ||
-      bc.fileVersions[0].status === 'error' ||
-      bc.fileVersions[0].status === 'converting' ||
-      bc.fileVersions[0].status === 'new-upload' ||
-      bc.fileVersions[0].status === 'loading-preview'
+      bc.convertedFile[0].status === 'error' ||
+      bc.convertedFile[0].status === 'converting' ||
+      bc.convertedFile[0].status === 'new-upload' ||
+      bc.convertedFile[0].status === 'loading-preview'
   }
 
   return isDisable
@@ -148,30 +148,28 @@ const Preview = ({ book, values, canPublish }) => {
   }
 
   useEffect(() => {
-    if (values?.fileVersions.length > 0) {
-      setLink(values.fileVersions[0].metadata.url)
-    }
-  }, [values?.fileVersions])
+    values.metadata.url && setLink(values.metadata.url)
+  }, [values])
 
   let previewTabText = ''
-  const { status: bcStatus, fileVersions } = values
+  const { status: bcStatus, convertedFile, sourceFiles } = values
 
   // book component status = "In review" and file status = "Loading preview"
   const isLoadingPreview =
     bcStatus === 'loading-preview' ||
     (bcStatus === 'in-review' &&
-      fileVersions.length > 0 &&
-      fileVersions[0].status === 'loading-preview')
+      convertedFile?.length > 0 &&
+      convertedFile[0].status === 'loading-preview')
 
   const isinReviewConverting =
     bcStatus === 'converting' ||
     (bcStatus === 'in-review' &&
-      fileVersions.length > 0 &&
-      fileVersions[0].status === 'converting')
+      sourceFiles?.length > 0 &&
+      sourceFiles[0].status === 'converting')
 
   const isConverting =
     bcStatus === 'converting' ||
-    (fileVersions.length > 0 && fileVersions[0].status === 'converting')
+    (sourceFiles.length > 0 && sourceFiles[0].status === 'converting')
 
   if (isLoadingPreview || isConverting) {
     previewTabText = 'Preview will display when file loads successfully.'
