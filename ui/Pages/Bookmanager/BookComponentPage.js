@@ -1,14 +1,17 @@
 /* eslint-disable no-nested-ternary */
-/* eslint-disable react/jsx-key */
 /* eslint-disable react/destructuring-assignment */
 /* eslint-disable no-shadow */
 /* eslint-disable react/prop-types */
+/* eslint-disable react/jsx-no-useless-fragment */
+
 import React, { useEffect } from 'react'
 import styled from 'styled-components'
-
 import { useQuery, useMutation } from '@apollo/client'
+import { v4 as uuid } from 'uuid'
+
 import { Icon, Link } from '@pubsweet/ui'
 import { th, grid } from '@pubsweet/ui-toolkit'
+
 import {
   DragAndDrop,
   Pagination,
@@ -155,12 +158,16 @@ const BookComponentPage = props => {
       setPageMenu({
         payload: {
           page: [
-            <MenuLink to={bookurl}>
+            <MenuLink key={uuid()} to={bookurl}>
               {data && data.getBook && data.getBook.title}
             </MenuLink>,
-            <BookMetadata book={data.getBook} />,
-            <BookSettings book={data.getBook} />,
-            <BookTeams book={data.getBook} organizationid={organizationid} />,
+            <BookMetadata book={data.getBook} key={uuid()} />,
+            <BookSettings book={data.getBook} key={uuid()} />,
+            <BookTeams
+              book={data.getBook}
+              key={uuid()}
+              organizationid={organizationid}
+            />,
           ],
           pushRightAfter: 2,
         },

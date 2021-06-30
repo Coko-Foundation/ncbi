@@ -1,4 +1,3 @@
-/* eslint-disable sort-keys */
 import { gql } from '@apollo/client'
 
 const GET_COLLECTION = gql`

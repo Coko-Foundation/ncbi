@@ -1,14 +1,15 @@
 /* eslint-disable no-param-reassign */
-/* eslint-disable no-unused-expressions */
 /* eslint-disable jsx-a11y/label-has-associated-control */
 /* eslint-disable react/jsx-props-no-spreading */
-/* eslint-disable react/jsx-key */
 /* eslint-disable react/prop-types */
 /* eslint-disable jsx-a11y/label-has-for */
+
 import React, { useImperativeHandle } from 'react'
 import styled from 'styled-components'
 import { withFormik, Form, Field, getIn } from 'formik'
 import { cloneDeep, keyBy, omit } from 'lodash'
+import { v4 as uuid } from 'uuid'
+
 import { grid } from '@pubsweet/ui-toolkit'
 
 import {
@@ -158,19 +159,20 @@ const Basic = ({
 
             <label htmlFor="team">Organization Roles</label>
             <RolesWrapper>
-              {values.teamMembers.map((item, index) => (
-                <>
-                  {filter(item) ? (
-                    <Field
-                      checked={!!item.user}
-                      component={ToggleTeam}
-                      disabled={readonly || status === 'disabled'}
-                      name={`teamMembers.${index}`}
-                      team={item}
-                    />
-                  ) : null}
-                </>
-              ))}
+              {values.teamMembers.map((item, index) => {
+                if (!filter(item)) return null
+
+                return (
+                  <Field
+                    checked={!!item.user}
+                    component={ToggleTeam}
+                    disabled={readonly || status === 'disabled'}
+                    key={uuid()}
+                    name={`teamMembers.${index}`}
+                    team={item}
+                  />
+                )
+              })}
             </RolesWrapper>
           </Column>
           <Column>
@@ -264,17 +266,16 @@ const UserForm = withFormik({
   validate: values => {
     const errors = {}
 
-    !values.givenName ? (errors.givenName = 'Given name is Required') : null
+    if (!values.givenName) errors.givenName = 'Given name is Required'
 
-    !values.surname ? (errors.surname = 'Surname is Required') : null
+    if (!values.surname) errors.surname = 'Surname is Required'
 
-    !values.username ? (errors.username = 'Username is Required') : null
+    if (!values.username) errors.username = 'Username is Required'
 
-    !/^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}$/i.test(values.email)
-      ? (errors.email = 'Invalid email address')
-      : null
+    if (!/^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}$/i.test(values.email))
+      errors.email = 'Invalid email address'
 
-    !values.email ? (errors.email = 'Email is Required') : null
+    if (!values.email) errors.email = 'Email is Required'
     return errors
   },
 

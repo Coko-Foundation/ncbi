@@ -6,7 +6,7 @@ import Footer from '../../components/LayoutElement/PageFooter'
 import SignupContainer from './SignUpContainer'
 
 const PageWrapper = styled.div`
-  font-family: 'Source Sans Pro';
+  font-family: ${props => props.theme.fontInterface};
   font-weight: 400;
 `
 

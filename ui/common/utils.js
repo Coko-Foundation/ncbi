@@ -1,6 +1,5 @@
-/* eslint-disable no-unused-vars */
 /* eslint-disable no-param-reassign */
-/* eslint-disable import/prefer-default-export */
+
 import React from 'react'
 import _ from 'lodash'
 import config from 'config'
@@ -395,8 +394,8 @@ export const validateFileNameConverted = (files, fileNameCompare) => {
 
 export const validateSupportFile = files => {
   files.map(file => {
-    const parts = file.name.split('.')
-    const fileExtention = parts[parts.length - 1]
+    // const parts = file.name.split('.')
+    // const fileExtention = parts[parts.length - 1]
 
     const filename = file.name.replace(/\.[^/.]+$/, '')
     const regex = new RegExp('^[A-Za-z0-9-_\\.]+$')
@@ -431,8 +430,8 @@ export const validateSupportFile = files => {
 
 export const validateImagesFile = files => {
   files.map(file => {
-    const parts = file.name.split('.')
-    const fileExtention = parts[parts.length - 1]
+    // const parts = file.name.split('.')
+    // const fileExtention = parts[parts.length - 1]
 
     const filename = file.name.replace(/\.[^/.]+$/, '')
     const regex = new RegExp('^[A-Za-z0-9-_\\.]+$')

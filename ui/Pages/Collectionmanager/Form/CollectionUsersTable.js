@@ -1,12 +1,7 @@
 /* eslint-disable no-param-reassign */
 /* eslint-disable no-shadow */
-/* eslint-disable spaced-comment */
-/* eslint-disable no-unused-vars */
-/* eslint-disable no-debugger */
 /* eslint-disable react/prop-types */
-/* eslint-disable sort-keys */
-import React, { useState } from 'react'
-import { flatten } from 'lodash'
+import React from 'react'
 import styled from 'styled-components'
 // import { Field, getIn } from 'formik'
 // import { ErrorText } from '@pubsweet/ui'
@@ -14,11 +9,11 @@ import styled from 'styled-components'
 import { TableLocalData } from '../../../components/Datatable'
 import { Button } from '../../../components'
 
-//#region Styles
+// #region Styles
 const Root = styled.div`
   display: flex;
 `
-//#endregion
+// #endregion
 
 const UsersTable = ({
   data,

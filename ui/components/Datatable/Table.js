@@ -1,16 +1,11 @@
 /* eslint-disable no-empty-pattern */
 /* eslint-disable react/prop-types */
-/* eslint-disable no-debugger */
-/* eslint-disable no-unused-vars */
 /* eslint-disable no-param-reassign */
 /* eslint-disable jsx-a11y/label-has-for */
-import React, { useEffect, useState } from 'react'
-import merge from 'deepmerge'
-import { useLazyQuery } from '@apollo/client'
+import React from 'react'
 import { th } from '@pubsweet/ui-toolkit'
 import {
   InfiniteLoader,
-  SortDirection,
   Table as Tablet,
   AutoSizer,
   Column,
@@ -18,14 +13,12 @@ import {
 } from 'react-virtualized'
 import 'react-virtualized/styles.css'
 
-import { clone, get, uniqueId } from 'lodash'
+import { uniqueId } from 'lodash'
 
 import styled from 'styled-components'
 
 import { calculateColumnProps } from './utils'
 import CellMeasurer from './CellMeasurer'
-import Pagination from './Pagination'
-import useCustomQuery from '../../common/useCustomQuery'
 
 // #region styled-components
 const Root = styled.div`

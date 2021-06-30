@@ -1,4 +1,3 @@
-/* eslint-disable no-unused-vars */
 /* eslint-disable react/forbid-prop-types */
 /* eslint-disable react/require-default-props */
 /* eslint-disable react/prop-types */
@@ -172,18 +171,18 @@ const cardTarget = {
     try {
       const item = monitor.getItem()
       const targetRow = props?.row
-      const source = item.row
+      // const source = item.row
       const dragIndex = item.index
       const hoverIndex = props.index
 
       // item we are draging type and its parent
-      const { sorceParentType, sourceType } = item
+      // const { sorceParentType, sourceType } = item
 
-      const [targetType, targetParentType, moveCordinates] = [
-        component.getNode().dataset?.type,
-        component.getNode().parentNode?.dataset?.type,
-        monitor.getDifferenceFromInitialOffset(),
-      ]
+      // const [targetType, targetParentType, moveCordinates] = [
+      //   component.getNode().dataset?.type,
+      //   component.getNode().parentNode?.dataset?.type,
+      //   monitor.getDifferenceFromInitialOffset(),
+      // ]
 
       const { dragComponent } = props.props
       const CASE = 'moveCard'

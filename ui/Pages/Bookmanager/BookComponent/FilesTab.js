@@ -82,14 +82,12 @@ const Files = ({ values = {}, canUpload }) => {
       variables: { id: fileId, tag },
     })
 
-    // eslint-disable-next-line no-unused-expressions
-    updateTagError
-      ? Notification({
-          message: 'Could not update tag   ',
-          type: 'danger',
-          title: 'Error',
-        })
-      : null
+    if (updateTagError)
+      Notification({
+        message: 'Could not update tag   ',
+        type: 'danger',
+        title: 'Error',
+      })
   }
 
   const [reconvertBookComponent, { loading: reconvertingBc }] = useMutation(
@@ -121,14 +119,12 @@ const Files = ({ values = {}, canUpload }) => {
       dispatch()
     })
 
-    // eslint-disable-next-line no-unused-expressions
-    uploadError
-      ? Notification({
-          message: 'Could not upload file ',
-          type: 'danger',
-          title: 'Error',
-        })
-      : null
+    if (uploadError)
+      Notification({
+        message: 'Could not upload file ',
+        type: 'danger',
+        title: 'Error',
+      })
   }
 
   const isFileConverting =

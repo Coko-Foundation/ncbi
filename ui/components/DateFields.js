@@ -1,15 +1,12 @@
-/* eslint-disable sort-keys */
 /* eslint-disable jsx-a11y/label-has-for */
 /* eslint-disable react/prop-types */
 /* eslint-disable consistent-return */
-/* eslint-disable no-restricted-globals */
-/* eslint-disable no-unused-vars */
-/* eslint-disable no-unused-expressions */
 /* eslint-disable no-shadow  */
+
 import React, { useState, useEffect } from 'react'
 import styled from 'styled-components'
 import { TextField, Icon as uiIcon } from '@pubsweet/ui'
-import { th, override } from '@pubsweet/ui-toolkit'
+import { th } from '@pubsweet/ui-toolkit'
 import moment from 'moment'
 
 // #region Styled components
@@ -151,7 +148,7 @@ const convertStringToDate = (format, dateString) => {
 
     case YearRange: {
       const years = dateString?.split('-') || ['', '']
-      years.length < 2 ? years.push('') : null
+      if (years.length < 2) years.push('')
       years[0] = moment(years[0], Year, true).isValid() ? years[0] : null
       years[1] = moment(years[1], Year, true).isValid() ? years[1] : null
 
@@ -249,7 +246,7 @@ const DateFields = ({
   // #region Handle sepparate filed changes
   const changeDay = event => {
     const { value } = event.target
-    if (isNaN(value)) return setDay('')
+    if (Number.isNaN(value)) return setDay('')
     if (value > 31 && value !== '') return setDay(31)
     if (value < 0 && value !== '') return setDay(1)
     setDay(value)
@@ -257,7 +254,7 @@ const DateFields = ({
 
   const changeMonth = event => {
     const { value } = event.target
-    if (isNaN(value)) return setMonth('')
+    if (Number.isNaN(value)) return setMonth('')
     if (value > 12 && value !== '') return setMonth(12)
     if (value < 0 && value !== '') return setMonth(1)
     setMonth(value)
@@ -265,15 +262,14 @@ const DateFields = ({
 
   const changeYear = event => {
     const { value } = event.target
-    const IsValidDate = isNaN(value) || (value < 0 && value !== '')
+    const IsValidDate = Number.isNaN(value) || (value < 0 && value !== '')
     if (IsValidDate) return setYear('')
     setYear(value)
   }
 
   const changeYear2 = event => {
     const { value } = event.target
-    const thisyear = moment().format('YYYY')
-    const IsValidDate = isNaN(value) || (value < 0 && value !== '')
+    const IsValidDate = Number.isNaN(value) || (value < 0 && value !== '')
     if (IsValidDate) return setYear2('')
     setYear2(value)
   }

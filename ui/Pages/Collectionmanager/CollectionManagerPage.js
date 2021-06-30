@@ -1,25 +1,22 @@
-/* eslint-disable no-unused-vars */
 /* eslint-disable react/jsx-props-no-spreading */
-/* eslint-disable no-unused-expressions */
 /* eslint-disable react/jsx-props-no-spreading */
-/* eslint-disable react/jsx-key */
 /* eslint-disable no-param-reassign */
 /* eslint-disable consistent-return */
-/* eslint-disable react/jsx-sort-props */
 /* eslint-disable react/prop-types */
+/* eslint-disable react/jsx-no-useless-fragment */
+
 import React, { useEffect, useState } from 'react'
 import styled from 'styled-components'
-import { useQuery, useApolloClient } from '@apollo/client'
-import { th } from '@pubsweet/ui-toolkit'
+import { useQuery } from '@apollo/client'
 import { cloneDeep } from 'lodash'
+import { v4 as uuid } from 'uuid'
+
 import query from './graphql'
 import {
   ActionBar,
   DragAndDrop,
   NavBar,
   Button,
-  Line,
-  Notification,
   SvgIcon,
 } from '../../components'
 
@@ -30,8 +27,6 @@ import {
   BookRow,
   CollectionGroupRow,
   MoveBookToGroup,
-  AddGroup,
-  CollectionTeam,
   CollectionSettings,
 } from './index'
 
@@ -42,24 +37,10 @@ const Root = styled.div`
   margin-right: 20px;
 `
 
-const SelectAll = styled.div`
-  margin-left: 32px;
-  padding: 8px;
-`
-
 const IconWraper = styled.div`
   margin-left: 8px;
   margin-right: 8px;
 `
-
-const SecondNavBar = styled.div`
-  display: flex;
-  margin-bottom: ${th('gridUnit')};
-  margin-left: calc(${th('gridUnit')}*2);
-  margin-top: ${th('gridUnit')};
-`
-
-const PART = 'part'
 
 const BookManagerPage = ({
   history,
@@ -67,12 +48,12 @@ const BookManagerPage = ({
     params: { collectionId },
   },
 }) => {
-  const client = useApolloClient()
   const [selectedRows, setSelectedRows] = useState([])
-  const [collapseAll, setcollapseAll] = useState(false)
+  // const [collapseAll, setcollapseAll] = useState(false)
+  // eslint-disable-next-line no-unused-vars
   const [selectAll, setSelectAll] = useState(false)
   const [collapsed, setCollapsed] = useState([])
-  const [modalIsOpen, setIsOpen] = useState(false)
+  // const [modalIsOpen, setIsOpen] = useState(false)
 
   // #region  Tree and hande data change
 
@@ -89,11 +70,11 @@ const BookManagerPage = ({
       setPageMenu({
         payload: {
           page: [
-            <CollectionSettings key="book_upload" book={data} values={data} />,
+            <CollectionSettings book={data} key="book_upload" values={data} />,
             // <CollectionTeam key="collection_team" book={data} values={data} />,
             <CollectionMetadata
-              key="collection_meta"
               collection={data?.getCollection}
+              key="collection_meta"
             />,
           ],
           pushRightAfter: 1,
@@ -190,30 +171,30 @@ const BookManagerPage = ({
           <>
             {(data?.getCollection?.groups || []).map(group => (
               <CollectionGroupRow
-                row={group}
-                selectedRows={selectedRows}
                 book={group}
                 canDrag
+                check={check}
                 collapsed={
                   collapsed && collapsed.findIndex(x => x === group.id) > -1
                 }
-                // disableCheck={disableCheck(row)}
                 index={group.id}
+                // disableCheck={disableCheck(row)}
                 key={`l0${group.id}`}
+                row={group}
                 // listId={this.props.listId}
+                selectedRows={selectedRows}
                 setCollapsed={() => setCollapsedGroup(group.id)}
-                check={check}
                 unCheck={unCheck}
               >
                 {data?.getCollection?.books.map(book =>
                   group.books.findIndex(i => i === book.id) > -1 ? (
                     <BookRow
-                      check={check}
-                      unCheck={unCheck}
                       book={book}
+                      check={check}
+                      history={history}
                       inGroup
                       selectedRows={selectedRows}
-                      history={history}
+                      unCheck={unCheck}
                     />
                   ) : null,
                 )}
@@ -225,9 +206,10 @@ const BookManagerPage = ({
             {data?.getCollection?.books.map(book => (
               <BookRow
                 book={book}
-                selectedRows={selectedRows}
-                history={history}
                 check={check}
+                history={history}
+                key={uuid()}
+                selectedRows={selectedRows}
                 unCheck={unCheck}
               />
             ))}
@@ -237,36 +219,39 @@ const BookManagerPage = ({
       <ActionBar
         items={[
           <MoveBookToGroup
-            key="3-update-book-component-status"
             books={selectedRows}
             disabled={selectedRows.length}
-            setSelectedRows={setSelectedRows}
-            setSelectAll={setSelectAll}
             groups={data?.getCollection?.groups}
+            key="3-update-book-component-status"
+            setSelectAll={setSelectAll}
+            setSelectedRows={setSelectedRows}
           />,
           <Button
+            icon="download"
+            key={uuid()}
             outlined
             status="primary"
-            icon="download"
             // onClick={() => setIsOpen(false)}
           >
             Download
           </Button>,
           <Button
-            outlined
             icon="archive"
+            key={uuid()}
+            outlined
             status="primary"
             // onClick={() => setIsOpen(false)}
           >
             Archive
           </Button>,
           <Button
-            status="danger"
             data-test-id="cancel-book-metadata"
             icon="x"
             iconPosition="end"
-            // onClick={() => setIsOpen(false)}
+            key={uuid()}
             outlined
+            // onClick={() => setIsOpen(false)}
+            status="danger"
           >
             Remove from collection
           </Button>,

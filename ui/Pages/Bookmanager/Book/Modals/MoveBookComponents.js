@@ -1,7 +1,7 @@
 /* eslint-disable array-callback-return */
 /* eslint-disable camelcase */
 /* eslint-disable react/prop-types */
-/* stylelint-disable property-no-vendor-prefix */
+
 import React, { useState } from 'react'
 import { useMutation } from '@apollo/client'
 import { getOperationName } from '@apollo/client/utilities'
@@ -81,17 +81,15 @@ export default ({
   const optionsList = []
 
   book.divisions.map(section => {
-    // eslint-disable-next-line no-unused-expressions
-    section.label === 'body'
-      ? optionsList.push({
-          label: section.label
-            .replace(/([a-z0-9])([A-Z])/g, '$1 $2')
-            .toUpperCase(),
-          value: section.id,
-          type: 'section',
-          level: 0,
-        })
-      : null
+    if (section.label === 'body')
+      optionsList.push({
+        label: section.label
+          .replace(/([a-z0-9])([A-Z])/g, '$1 $2')
+          .toUpperCase(),
+        value: section.id,
+        type: 'section',
+        level: 0,
+      })
 
     treeList &&
       treeList

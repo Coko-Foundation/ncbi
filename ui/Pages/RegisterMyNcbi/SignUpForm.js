@@ -12,6 +12,7 @@ import { TextFieldComponent, Button } from '../../components'
 const InlineInputs = styled.div`
   display: flex;
   flex-direction: row;
+
   > div {
     width: 50%;
   }

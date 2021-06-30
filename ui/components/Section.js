@@ -3,20 +3,15 @@ import PropTypes, { object } from 'prop-types'
 import styled from 'styled-components'
 
 import { List } from '@pubsweet/ui'
-import { override } from '@pubsweet/ui-toolkit'
 
 const Root = styled.div`
   display: flex;
   flex-direction: column;
-
-  ${override('ui.Section')};
 `
 
 const Header = styled.div`
   display: flex;
   margin-bottom: ${props => props.theme.gridUnit};
-
-  ${override('ui.Section.Header')};
 `
 
 const Title = styled.div`
@@ -24,14 +19,10 @@ const Title = styled.div`
   font-size: ${props => props.theme.fontSizeHeading1};
   line-height: ${props => props.theme.lineHeightHeading1};
   text-transform: uppercase;
-
-  /* stylelint-disable-next-line order/properties-alphabetical-order */
-  ${override('ui.Section.Title')}
 `
 
 const StyledRightComponent = styled.div`
   flex-grow: 1;
-  ${override('ui.Section.RightComponent')}
 `
 
 const StyledEmptyMessage = styled.div`
@@ -39,9 +30,6 @@ const StyledEmptyMessage = styled.div`
   font-style: italic;
   padding: ${props => `calc(2* ${props.theme.gridUnit})`};
   text-align: center;
-
-  /* stylelint-disable-next-line order/properties-alphabetical-order */
-  ${override('ui.Section.EmptyMessage')}
 `
 
 /**

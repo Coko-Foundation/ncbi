@@ -1,7 +1,6 @@
 /* eslint-disable no-param-reassign */
 /* eslint-disable no-shadow */
 /* eslint-disable react/prop-types */
-/* eslint-disable no-unused-vars */
 import React, { useEffect, useState } from 'react'
 import { useMutation } from '@apollo/client'
 import styled from 'styled-components'
@@ -53,7 +52,7 @@ const disableReadyToPublish = bc => {
 }
 
 const Preview = ({ book, values, canPublish }) => {
-  const [readyToPublishComponents, { error }] = useMutation(
+  const [readyToPublishComponents] = useMutation(
     query.BOOK_COMPONENT_READY_TO_PUBLISH,
   )
 

@@ -1,4 +1,3 @@
-/* eslint-disable react/jsx-key */
 /* eslint-disable react/prop-types */
 import React, { useEffect, useContext, useState } from 'react'
 import styled from 'styled-components'
@@ -24,8 +23,8 @@ import {
   Spinner,
   FixedLoader,
 } from '../../../components'
-// eslint-disable-next-line no-unused-vars
-import { canUploadBulk, canPublish } from '../../../common/userRights'
+
+import { canUploadBulk } from '../../../common/userRights'
 import { FilterButton } from '../../Filters'
 import useMenu from '../../../common/useMenu'
 import { ConfirmPublishing, ReadyToPublishModal } from '../BookComponent'
@@ -457,7 +456,7 @@ const BookManagerPage = ({
           //   onChange={event => setSearch({ value: event.target.value })}
           //   placeholder="search"
           //   value={search.value}
-          //   width="50px!important"
+          //   width="50px"
           // />,
           !isXML && <BookTOC book={data?.getBook} key="nav_1" />,
           <FilterButton key="nav_2" />,

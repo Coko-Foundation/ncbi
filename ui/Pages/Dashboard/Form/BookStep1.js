@@ -1,7 +1,5 @@
 /* eslint-disable camelcase */
 /* eslint-disable jsx-a11y/label-has-associated-control */
-/* eslint-disable no-unused-expressions */
-/* eslint-disable sort-keys */
 /* eslint-disable jsx-a11y/label-has-for */
 /* eslint-disable react/prop-types */
 import React, { useImperativeHandle, useContext, useEffect } from 'react'
@@ -236,9 +234,11 @@ const FormBook = withFormik({
   },
   mapPropsToValues: ({ values, organization }) => {
     let selectedWorkfolow = ''
-    organization.settings.word ? (selectedWorkfolow = 'word') : null
-    organization.settings.pdf ? (selectedWorkfolow = 'pdf') : null
-    organization.settings.xml ? (selectedWorkfolow = 'xml') : null
+
+    if (organization.settings.word) selectedWorkfolow = 'word'
+    if (organization.settings.pdf) selectedWorkfolow = 'pdf'
+    if (organization.settings.xml) selectedWorkfolow = 'xml'
+
     return {
       title: (values || {}).name || '',
       organisationId: organization.id,
@@ -258,35 +258,25 @@ const FormBook = withFormik({
 
   validate: values => {
     const errors = { metadata: {}, settings: {} }
-    !values.title ? (errors.title = 'Title is required') : null
+    if (values.title) errors.title = 'Title is required'
 
     const { pub_date, pub_name, pub_loc } = values.metadata
 
     const { formatPublicationDate, formatChapterDate } = values.settings
 
-    !formatPublicationDate
-      ? (errors.settings.formatPublicationDate =
-          'Format publication date is required')
-      : null
+    if (!formatPublicationDate)
+      errors.settings.formatPublicationDate =
+        'Format publication date is required'
 
-    if (values.settings.chapterIndependently) {
-      !formatChapterDate
-        ? (errors.settings.formatChapterDate =
-            'Format Chapter date is required')
-        : null
+    if (values.settings.chapterIndependently && !formatChapterDate) {
+      errors.settings.formatChapterDate = 'Format Chapter date is required'
     }
 
-    !pub_date
-      ? (errors.metadata.pub_date = 'Publication date is required')
-      : null
+    if (!pub_date) errors.metadata.pub_date = 'Publication date is required'
 
-    !pub_name
-      ? (errors.metadata.pub_name = 'Publication name is required')
-      : null
+    if (!pub_name) errors.metadata.pub_name = 'Publication name is required'
 
-    !pub_loc
-      ? (errors.metadata.pub_loc = 'Publication location is required')
-      : null
+    if (!pub_loc) errors.metadata.pub_loc = 'Publication location is required'
 
     if (
       isEmpty(errors.metadata) &&

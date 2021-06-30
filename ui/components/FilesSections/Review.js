@@ -1,4 +1,3 @@
-/* eslint-disable no-unused-expressions */
 /* eslint-disable react/prop-types */
 import React from 'react'
 import { FileSection } from '..'

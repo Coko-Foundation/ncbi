@@ -1,6 +1,5 @@
 /* eslint-disable no-unreachable */
 /* eslint-disable react/no-danger */
-/* eslint-disable no-unused-expressions */
 import React from 'react'
 import moment from 'moment'
 import { Icon } from '@pubsweet/ui'
@@ -46,7 +45,11 @@ const formatComment = comment => {
 
         const correctDisplay = display.replace('[', '')
         let color = 'rgb(208, 229, 242)'
-        display.charAt(0) === '#' ? (color = 'rgb(242, 213, 208)') : null
+
+        if (display.charAt(0) === '#') {
+          color = 'rgb(242, 213, 208)'
+        }
+
         output += `${c}<span userId="${id}" style="background: ${color}; color: #686868">${correctDisplay}</span>`
       }
     }

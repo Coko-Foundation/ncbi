@@ -1,9 +1,9 @@
-/* eslint-disable no-unused-vars */
 /* eslint-disable react/prop-types */
 import React, { useState, useRef, useContext } from 'react'
-import { useMutation } from '@apollo/client'
-import { th } from '@pubsweet/ui-toolkit'
+
 import { ErrorText } from '@pubsweet/ui'
+import { th } from '@pubsweet/ui-toolkit'
+
 import {
   Button,
   Modal as CreateModal,
@@ -12,7 +12,6 @@ import {
   ModalHeader,
 } from '../../../components'
 import { InviteUserAdminForm, InviteUserOrgForm } from '../Form'
-import query from '../graphql'
 import ConstantsContext from '../../../../app/constantsContext'
 
 export default ({ organization }) => {

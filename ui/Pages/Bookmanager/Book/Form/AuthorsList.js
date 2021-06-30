@@ -1,7 +1,4 @@
-/* eslint-disable no-unused-expressions */
 /* eslint-disable react/prop-types */
-
-/* stylelint-disable declaration-no-important */
 
 import React from 'react'
 import styled from 'styled-components'
@@ -78,19 +75,19 @@ const UiTableField = styled(Field)`
   display: flex;
   flex-flow: row wrap;
   height: calc(${th('gridUnit')} * 4);
-  max-width: 100% !important;
+  max-width: 100%;
   width: ${props => props.width};
 
   input {
     border: 1px solid red;
-    display: block !important;
-    margin: 5px !important;
-    max-width: 100% !important;
+    display: block;
+    margin: 5px;
+    max-width: 100%;
   }
 `
 
 const TextField = styled(uiTextField)`
-  margin-bottom: 0 !important;
+  margin-bottom: 0;
   width: 100%;
 `
 
@@ -104,17 +101,15 @@ const AuthorsList = ({ values, errors, type, key }) => {
   let arrayValues = values.metadata.author || []
 
   if (type === 'editor') {
-    values.metadata.editor.length < 1
-      ? values.metadata.editor.push({ surname: '' })
-      : null
+    if (values.metadata.editor.length < 1) {
+      values.metadata.editor.push({ surname: '' })
+    }
 
     name = 'metadata.editor'
     formName = 'Editor'
     arrayValues = values.metadata.editor || []
-  } else {
-    values.metadata.author.length < 1
-      ? values.metadata.author.push({ surname: '' })
-      : null
+  } else if (values.metadata.author.length < 1) {
+    values.metadata.author.push({ surname: '' })
   }
 
   return (

@@ -1,8 +1,6 @@
 /* eslint-disable prefer-object-spread */
-/* eslint-disable react/jsx-key */
 /* eslint-disable react/jsx-props-no-spreading */
 /* eslint-disable no-plusplus */
-/* eslint-disable no-debugger */
 /* eslint-disable no-shadow */
 /* eslint-disable no-param-reassign */
 /* eslint-disable react/prop-types */
@@ -11,8 +9,11 @@ import { useMutation } from '@apollo/client'
 import isEmpty from 'lodash/isEmpty'
 import cloneDeep from 'lodash/cloneDeep'
 import styled from 'styled-components'
+import { v4 as uuid } from 'uuid'
+
 import { ErrorText, Icon, Action as ActionButton } from '@pubsweet/ui'
 import { th } from '@pubsweet/ui-toolkit'
+
 import ConstantsContext from '../../../../../app/constantsContext'
 import useUploadFile from '../../../../common/useUploadFile'
 import {
@@ -231,7 +232,7 @@ export default ({ book }) => {
                         <ul>
                           {item.errors.length > 0
                             ? item.errors.map(error => (
-                                <li>
+                                <li key={uuid()}>
                                   <ErrorText>{error}</ErrorText>
                                 </li>
                               ))

@@ -1,5 +1,3 @@
-/* eslint-disable no-unused-expressions */
-/* eslint-disable sort-keys */
 /* eslint-disable react/prop-types */
 import React, { useState, useContext } from 'react'
 import { useMutation } from '@apollo/client'

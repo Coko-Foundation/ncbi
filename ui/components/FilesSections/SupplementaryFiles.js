@@ -1,6 +1,5 @@
 /* eslint-disable react/jsx-newline */
 /* eslint-disable react/prop-types */
-/* stylelint-disable declaration-no-important */
 
 import React, { useEffect, useState } from 'react'
 import moment from 'moment'
@@ -147,22 +146,20 @@ const SupplementaryFiles = ({
           return count > 1
         }
 
+        if (!isMaxfileVersion(rowData) && !hideButtonUpload) return null
+
         return (
-          <>
-            {isMaxfileVersion(rowData) && hideButtonUpload && (
-              <FlexSpace>
-                <ConfirmDeleteSupplementaryFile
-                  deleteFileMutation={deleteFileMutation}
-                  disabled={disableUploadButton}
-                  fileDetails={rowData}
-                  filesList={supplementary}
-                  hasMultipleVersions={hasMultipleVersions}
-                  setSupplementaryFiles={setSupplementaryFiles}
-                  versionName={rowData.versionName}
-                />
-              </FlexSpace>
-            )}
-          </>
+          <FlexSpace>
+            <ConfirmDeleteSupplementaryFile
+              deleteFileMutation={deleteFileMutation}
+              disabled={disableUploadButton}
+              fileDetails={rowData}
+              filesList={supplementary}
+              hasMultipleVersions={hasMultipleVersions}
+              setSupplementaryFiles={setSupplementaryFiles}
+              versionName={rowData.versionName}
+            />
+          </FlexSpace>
         )
       },
       dataKey: 'bcfId',

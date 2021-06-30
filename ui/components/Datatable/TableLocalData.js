@@ -1,7 +1,6 @@
 /* eslint-disable react/prop-types */
 /* eslint-disable no-param-reassign */
 /* eslint-disable react/jsx-props-no-spreading */
-/* stylelint-disable declaration-no-important */
 import React from 'react'
 import PropTypes from 'prop-types'
 import { th, grid } from '@pubsweet/ui-toolkit'
@@ -57,13 +56,11 @@ const TableWrapper = styled.div`
 
   .ReactVirtualized__Table__headerColumn {
     font-size: ${th('fontSizeBase')};
-    justify-content: left !important;
     margin-right: 0;
   }
 
   .ReactVirtualized__Table__rowColumn {
     font-size: ${th('fontSizeBase')};
-    justify-content: left !important;
   }
 
   .ReactVirtualized__Table__row {
@@ -78,7 +75,7 @@ const TableWrapper = styled.div`
 
 const TableContainer = styled.div`
   margin-top: ${grid(1)};
-  /* border: 1px solid #e0e0e0; */
+
   .ReactVirtualized__Table__headerColumn,
   .ReactVirtualized__Table__rowColumn {
     align-items: center;
@@ -86,13 +83,10 @@ const TableContainer = styled.div`
     flex-direction: row;
     font-size: ${th('fontSizeBase')};
     height: 100%;
-    justify-content: center;
     margin: 0;
     padding: 0 0.5em;
     width: 100%;
   }
-
-  /* .ReactVirtualized__Table__rowColumn {} */
 
   .ReactVirtualized__Table__headerRow {
     text-transform: none;
@@ -105,7 +99,7 @@ const TableContainer = styled.div`
   }
 
   .ReactVirtualized__Grid__innerScrollContainer {
-    height: 100% !important;
+    /* height: 100%; */
 
     .ReactVirtualized__Table__row {
       &:nth-child(1) {
@@ -128,7 +122,7 @@ const TableContainer = styled.div`
   }
 
   .ReactVirtualized__Table__headerColumn {
-    min-height: 27px !important;
+    min-height: 27px;
   }
 
   .ReactVirtualized__Table__row :hover {

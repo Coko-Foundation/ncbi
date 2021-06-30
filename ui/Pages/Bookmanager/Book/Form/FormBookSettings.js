@@ -1,7 +1,5 @@
 /* eslint-disable jsx-a11y/label-has-associated-control */
-/* eslint-disable sort-keys */
 /* eslint-disable jsx-a11y/label-has-for */
-/* eslint-disable no-unused-expressions */
 /* eslint-disable react/prop-types */
 import React, { useImperativeHandle, useContext } from 'react'
 import { withFormik, Form, Field, ErrorMessage } from 'formik'
@@ -436,9 +434,9 @@ const FormBookSettings = withFormik({
     const { publishPdfDownload, eachChapter, wholeBook } = values.settings
     const hasSelectedOne = eachChapter || wholeBook
 
-    publishPdfDownload && !hasSelectedOne
-      ? (errors.publishPdfDownload = 'You must select at least one option')
-      : null
+    if (publishPdfDownload && !hasSelectedOne) {
+      errors.publishPdfDownload = 'You must select at least one option'
+    }
 
     return errors
   },

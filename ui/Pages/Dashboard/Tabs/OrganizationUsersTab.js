@@ -1,12 +1,11 @@
 /* eslint-disable no-shadow */
-/* eslint-disable no-unused-vars */
 /* eslint-disable react/prop-types */
-/* stylelint-disable declaration-no-important */
+
 import React, { useState, useContext, useEffect } from 'react'
 import styled from 'styled-components'
-import { Icon, TextField as uiTextField, Action } from '@pubsweet/ui'
+import { TextField as uiTextField } from '@pubsweet/ui'
 import { CellMeasurerCache } from 'react-virtualized'
-import { assign, omit, cloneDeep } from 'lodash'
+import { omit, cloneDeep } from 'lodash'
 import { useQuery } from '@apollo/client'
 import query from '../graphql'
 import { Table } from '../../../components/Datatable'
@@ -29,13 +28,6 @@ const TextField = styled(uiTextField)`
   max-height: 30px;
   padding-left: 10px;
 `
-
-const RoundIcon = styled(Icon)`
-  background: ${props => props.background};
-  border-radius: 50%;
-  padding-left: 4px !important;
-`
-
 // #endregion
 
 const cache = new CellMeasurerCache({

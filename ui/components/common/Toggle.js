@@ -114,12 +114,12 @@ const Toggle = ({
             ))}
         </ToggleButton>
       </ToggleUI>
+
       {lock}
-      <>
-        <Label data-test-id={`${dataTestId}-label`}>
-          {labelChecked && checked ? labelChecked : label}
-        </Label>
-      </>
+
+      <Label data-test-id={`${dataTestId}-label`}>
+        {labelChecked && checked ? labelChecked : label}
+      </Label>
     </Wrapper>
   )
 }

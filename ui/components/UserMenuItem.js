@@ -2,7 +2,7 @@
 import React, { useState } from 'react'
 import PropTypes from 'prop-types'
 import styled from 'styled-components'
-import { override, th } from '@pubsweet/ui-toolkit'
+import { th } from '@pubsweet/ui-toolkit'
 import UserIconPath from '../../public/profile-placeholder.png'
 import { Button as UIButton } from './common'
 
@@ -20,9 +20,6 @@ const StyledDropdown = styled.div`
   margin: 0;
   padding-left: ${th('gridUnit')};
   position: relative;
-
-  /* stylelint-disable-next-line order/properties-alphabetical-order */
-  ${override('ui.Dropdown.Wrapper')}
 `
 
 const DropdownTitle = styled(UIButton)`
@@ -50,9 +47,6 @@ const DropdownTitle = styled(UIButton)`
   [disabled] {
     background-color: #f1f1f1;
   }
-
-  /* stylelint-disable-next-line order/properties-alphabetical-order */
-  ${override('ui.Dropdown.Title')}
 `
 
 const DropdownMenu = styled.ul`
@@ -72,9 +66,6 @@ const DropdownMenu = styled.ul`
   top: ${props => (props.direction === 'down' ? '100%' : '-')};
   width: 100%;
   z-index: 9;
-
-  /* stylelint-disable-next-line order/properties-alphabetical-order */
-  ${override('ui.Dropdown.Menu')}
 `
 
 const Item = styled.li`
@@ -88,9 +79,6 @@ const Item = styled.li`
   &:hover {
     background-color: ${th('colorBackgroundHue')};
   }
-
-  /* stylelint-disable-next-line order/properties-alphabetical-order */
-  ${override('ui.Dropdown.MenuItem')}
 `
 
 const UserMenuItem = ({

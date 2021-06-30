@@ -1,7 +1,5 @@
 /* eslint-disable camelcase */
 /* eslint-disable jsx-a11y/label-has-associated-control */
-/* eslint-disable no-unused-expressions */
-/* eslint-disable sort-keys */
 /* eslint-disable jsx-a11y/label-has-for */
 /* eslint-disable react/prop-types */
 import React, { useImperativeHandle, useContext } from 'react'
@@ -458,21 +456,21 @@ const FormBook = withFormik({
     const hasSelectedOne = eachChapter || wholeBook
 
     if (chapterIndependently) {
-      publishPdfDownload && !hasSelectedOne
-        ? (errors.settings.publishPdfDownload =
-            'You must select at least one option')
-        : null
+      if (publishPdfDownload && !hasSelectedOne)
+        errors.settings.publishPdfDownload =
+          'You must select at least one option'
 
-      createdisplayPDFDownload && !hasSelectedOne
-        ? (errors.settings.publishPdfDownload =
-            'You must select at least one option')
-        : null
+      if (createdisplayPDFDownload && !hasSelectedOne)
+        errors.settings.publishPdfDownload =
+          'You must select at least one option'
     }
 
-    if (workflow === 'word' && settings?.chapterIndependently) {
-      citationType < 0 || citationType === null
-        ? (errors.settings.citationType = 'Citation style is required')
-        : null
+    if (
+      workflow === 'word' &&
+      settings?.chapterIndependently &&
+      (citationType < 0 || citationType === null)
+    ) {
+      errors.settings.citationType = 'Citation style is required'
     }
 
     return errors

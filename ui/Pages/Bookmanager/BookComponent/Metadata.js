@@ -3,24 +3,23 @@
 /* eslint-disable no-underscore-dangle */
 /* eslint-disable no-shadow */
 /* eslint-disable no-param-reassign */
-/* eslint-disable no-unused-vars */
 /* eslint-disable jsx-a11y/label-has-for */
-/* eslint-disable no-unused-expressions */
 /* eslint-disable react/prop-types */
-/* stylelint-disable declaration-no-important */
 
 import React, { useContext } from 'react'
 import { Formik, Field, ErrorMessage } from 'formik'
 import { pick, omit, uniqueId } from 'lodash'
+import { useMutation } from '@apollo/client'
+import moment from 'moment'
+import styled from 'styled-components'
+
 import {
   ErrorText,
   TextField as uiTextField,
   TextArea as uiTextArea,
 } from '@pubsweet/ui'
-import { useMutation } from '@apollo/client'
-import moment from 'moment'
 import { th } from '@pubsweet/ui-toolkit'
-import styled from 'styled-components'
+
 import query from '../graphql'
 import {
   ActionBar,
@@ -28,7 +27,7 @@ import {
   DateFields,
   Button,
 } from '../../../components'
-import AuthorsContainer from '../Book/Form'
+import { AuthorsContainer } from '../Book/Form'
 import ConstantsContext from '../../../../app/constantsContext'
 
 // #region  Styled components
@@ -68,13 +67,13 @@ const InputWrapper = styled.div`
 `
 
 const TextField = styled(uiTextField)`
-  margin-bottom: 0 !important;
+  margin-bottom: 0;
   width: 100%;
 `
 
 const TextArea = styled(uiTextArea)`
   border: 1px dashed ${th('colorBorder')};
-  margin-bottom: 0 !important;
+  margin-bottom: 0;
   margin-left: auto;
 
   &:focus {
@@ -122,6 +121,7 @@ const TextAreaComponent = ({ field, form, ...props }) => (
   <TextArea {...field} {...props} />
 )
 
+// eslint-disable-next-line no-unused-vars
 const [Year, YearRange, MonthYear, DayMonthYear, StandartFormat] = [
   'YYYY',
   'YYYY-YYYY',
@@ -141,13 +141,13 @@ const validateDate = (value, dateformat) => {
         moment(value, StandartFormat, true).isValid() ||
         moment(value, 'YYYY-M-D', true).isValid()
 
-      value && !isValidDate ? (error = `Not a valid date`) : null
+      if (value && !isValidDate) error = `Not a valid date`
     } else {
       const isValid =
         moment(value, dateformat).isValid() ||
         moment(value, StandartFormat).isValid()
 
-      value && !isValid ? (error = `Not a valid date range`) : null
+      if (value && !isValid) error = `Not a valid date range`
     }
   }
 
@@ -182,7 +182,7 @@ const BookComponentMetadata = ({ values, dateformat }) => {
             values.metadata.date_updated,
           )
 
-          const saveData = await updateBookComponent({
+          await updateBookComponent({
             variables: {
               id: values.id,
               input: pick(values, ['abstract', 'metadata', 'title']),
@@ -200,9 +200,11 @@ const BookComponentMetadata = ({ values, dateformat }) => {
         }}
       >
         {props => {
-          const { values, errors, handleSubmit, setFieldValue } = props
-          !values.metadata ? (values.metadata = {}) : null
-          !values.metadata.author ? (values.metadata.author = []) : null
+          const { values, errors, handleSubmit } = props
+
+          if (!values.metadata) values.metadata = {}
+          if (!values.metadata.author) values.metadata.author = []
+
           return (
             <form onSubmit={handleSubmit}>
               <FormRoot>

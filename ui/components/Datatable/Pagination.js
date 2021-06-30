@@ -1,10 +1,8 @@
-/* eslint-disable no-unused-expressions */
 /* eslint-disable react/no-access-state-in-setstate */
 /* eslint-disable react/destructuring-assignment */
 /* eslint-disable react/no-did-mount-set-state */
 /* eslint-disable react/prop-types */
 /* eslint-disable react/no-array-index-key */
-/* stylelint-disable declaration-no-important */
 import React, { Component } from 'react'
 import styled from 'styled-components'
 
@@ -23,9 +21,9 @@ const Ul = styled.ul`
     align-items: center;
     border: 2px solid
       ${props => (props.versionStyle ? th('colorBorder') : th('colorPrimary'))};
-    box-shadow: none !important;
+    box-shadow: none;
     color: ${props =>
-      props.versionStyle ? th('colorText') : th('colorPrimary')} !important;
+      props.versionStyle ? th('colorText') : th('colorPrimary')};
     display: flex;
     height: 35px;
     justify-content: center;
@@ -40,9 +38,7 @@ const Ul = styled.ul`
   button.elipsis {
     border: none;
     color: ${props =>
-      props.versionStyle
-        ? th('colorInterface')
-        : th('colorPrimary')} !important;
+      props.versionStyle ? th('colorInterface') : th('colorPrimary')};
     font-size: 16pt;
     /* margin-right: -1px; */
   }
@@ -68,9 +64,8 @@ const Ul = styled.ul`
 
   > li.page-item.active button.page-link {
     background-color: ${props =>
-      props.versionStyle ? th('colorBorder') : th('colorPrimary')}!important;
-    color: ${props =>
-      props.versionStyle ? th('colorText') : '#fff'} !important;
+      props.versionStyle ? th('colorBorder') : th('colorPrimary')};
+    color: ${props => (props.versionStyle ? th('colorText') : '#fff')};
     font-weight: bold;
     text-decoration: none;
   }
@@ -179,7 +174,7 @@ class Pagination extends Component {
 
   handleClick = (page, evt) => {
     evt.preventDefault()
-    this.state.currentPage !== page ? this.gotoPage(page) : null
+    if (this.state.currentPage !== page) this.gotoPage(page)
   }
 
   handleMoveLeft = evt => {

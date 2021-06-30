@@ -1,6 +1,3 @@
-/* eslint-disable sort-keys */
-/* eslint-disable no-debugger */
-/* eslint-disable prettier/prettier */
 /* eslint-disable react/prop-types */
 import React, { useState, useContext, useRef, useEffect } from 'react'
 import { useParams } from 'react-router-dom'

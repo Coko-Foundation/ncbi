@@ -1,4 +1,3 @@
-/* eslint-disable no-unused-expressions */
 /* eslint-disable no-console */
 /* eslint-disable no-param-reassign */
 /* eslint-disable camelcase */
@@ -37,8 +36,9 @@ export default ({ book }) => {
   const modalRef = useRef(null)
   const [updateBookMetadata, { loading }] = useMutation(query.UPDATE_BOOK, {})
   const bookDataTemp = cloneDeep(book)
-  !book.metadata.author ? (bookDataTemp.metadata.author = []) : null
-  !book.metadata.editor ? (bookDataTemp.metadata.editor = []) : null
+
+  if (!book.metadata.author) bookDataTemp.metadata.author = []
+  if (!book.metadata.editor) bookDataTemp.metadata.editor = []
 
   const [bookData, setBookData] = useState(bookDataTemp)
 

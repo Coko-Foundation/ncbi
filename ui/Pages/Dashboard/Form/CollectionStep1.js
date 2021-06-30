@@ -1,6 +1,4 @@
 /* eslint-disable jsx-a11y/label-has-associated-control */
-/* eslint-disable no-unused-expressions */
-/* eslint-disable sort-keys */
 /* eslint-disable jsx-a11y/label-has-for */
 /* eslint-disable react/prop-types */
 import React, { useImperativeHandle, useContext, useMemo } from 'react'
@@ -117,7 +115,7 @@ const FormCollection = withFormik({
 
   validate: values => {
     const errors = {}
-    !values.title ? (errors.title = 'Title is required') : null
+    if (!values.title) errors.title = 'Title is required'
     return errors
   },
 })(Basic)

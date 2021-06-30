@@ -4,7 +4,7 @@ import React, { useState } from 'react'
 import PropTypes from 'prop-types'
 import styled from 'styled-components'
 import { Icon as UIIcon } from '@pubsweet/ui'
-import { override, th } from '@pubsweet/ui-toolkit'
+import { th } from '@pubsweet/ui-toolkit'
 import { Button as UIButton } from './common'
 
 const Icon = styled(UIIcon)`
@@ -12,9 +12,6 @@ const Icon = styled(UIIcon)`
   font-size: ${th('fontSizeBase')};
   height: ${th('fontSizeBase')};
   vertical-align: top;
-
-  /* stylelint-disable-next-line order/properties-alphabetical-order */
-  ${override('ui.Button.Icon')}
 `
 
 const ChevronIcon = styled(Icon)`
@@ -26,8 +23,6 @@ const StyledDropdown = styled.div`
   height: 100%;
   margin: 0;
   position: relative;
-  /* stylelint-disable-next-line order/properties-alphabetical-order */
-  ${override('ui.Dropdown.Wrapper')}
 `
 
 const DropdownTitle = styled(UIButton)`
@@ -49,9 +44,6 @@ const DropdownTitle = styled(UIButton)`
   [disabled] {
     background-color: #f1f1f1;
   }
-
-  /* stylelint-disable-next-line order/properties-alphabetical-order */
-  ${override('ui.Dropdown.Title')}
 `
 
 const DropdownMenu = styled.ul`
@@ -70,9 +62,6 @@ const DropdownMenu = styled.ul`
   top: ${props => (props.direction === 'down' ? '100%' : '')};
   width: 100%;
   z-index: 9;
-
-  /* stylelint-disable-next-line order/properties-alphabetical-order */
-  ${override('ui.Dropdown.Menu')}
 `
 
 const Item = styled.li`
@@ -89,9 +78,6 @@ const Item = styled.li`
   &:hover {
     background-color: ${th('colorBackgroundHue')};
   }
-
-  /* stylelint-disable-next-line order/properties-alphabetical-order */
-  ${override('ui.Dropdown.MenuItem')}
 `
 
 const Dropdown = ({

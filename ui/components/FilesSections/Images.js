@@ -1,4 +1,3 @@
-/* eslint-disable no-unused-expressions */
 /* eslint-disable react/prop-types */
 import React, { useState, useEffect } from 'react'
 import moment from 'moment'
@@ -127,22 +126,21 @@ const Images = ({
           return count > 1
         }
 
+        if (!(canEditImages && isMaxfileVersion(rowData) && canUpload))
+          return null
+
         return (
-          <>
-            {canEditImages && isMaxfileVersion(rowData) && canUpload && (
-              <FlexSpace>
-                <ConfirmDeleteSupplementaryFile
-                  deleteFileMutation={deleteFileMutation}
-                  disabled={disableUploadButton}
-                  fileDetails={rowData}
-                  filesList={image}
-                  hasMultipleVersions={hasMultipleVersions}
-                  setSupplementaryFiles={setImageFiles}
-                  versionName={rowData.versionName}
-                />
-              </FlexSpace>
-            )}
-          </>
+          <FlexSpace>
+            <ConfirmDeleteSupplementaryFile
+              deleteFileMutation={deleteFileMutation}
+              disabled={disableUploadButton}
+              fileDetails={rowData}
+              filesList={image}
+              hasMultipleVersions={hasMultipleVersions}
+              setSupplementaryFiles={setImageFiles}
+              versionName={rowData.versionName}
+            />
+          </FlexSpace>
         )
       },
       dataKey: 'bcfId',

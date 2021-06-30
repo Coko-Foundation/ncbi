@@ -1,6 +1,4 @@
 /* eslint-disable react/prop-types */
-/* eslint-disable import/prefer-default-export */
-/* eslint-disable no-unused-expressions */
 import React from 'react'
 import { FieldArray } from 'formik'
 import styled from 'styled-components'
@@ -74,7 +72,7 @@ const RowItem = styled.div`
 
 // #endregion
 
-export const AuthorsContainer = ({ values, type, key }) => {
+const AuthorsContainer = ({ values, type, key }) => {
   const formValues = cloneDeep(values)
   let name = 'metadata.author'
   let formName = 'Author'
@@ -95,17 +93,15 @@ export const AuthorsContainer = ({ values, type, key }) => {
   }
 
   if (type === 'editor') {
-    !formValues?.metadata?.editor?.length
-      ? formValues.metadata.editor.push(emptyRow)
-      : null
+    if (formValues?.metadata?.editor?.length) {
+      formValues.metadata.editor.push(emptyRow)
+    }
 
     name = 'metadata.editor'
     formName = 'Editor'
     arrayValues = formValues?.metadata?.editor || []
-  } else {
-    formValues?.metadata?.author.length < 1
-      ? formValues.metadata.author.push(emptyRow)
-      : null
+  } else if (formValues?.metadata?.author.length < 1) {
+    formValues.metadata.author.push(emptyRow)
   }
 
   return (
@@ -166,3 +162,5 @@ export const AuthorsContainer = ({ values, type, key }) => {
     </div>
   )
 }
+
+export default AuthorsContainer

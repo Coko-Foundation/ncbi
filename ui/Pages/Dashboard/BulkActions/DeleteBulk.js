@@ -1,4 +1,3 @@
-/* eslint-disable no-debugger */
 /* eslint-disable react/prop-types */
 import React, { useState } from 'react'
 import { useMutation } from '@apollo/client'
@@ -22,7 +21,6 @@ export default ({ selectedRows, setSelectedRows }) => {
   const [checkAll] = useMutation(query.CHECKALL_BOOK)
 
   React.useEffect(() => {
-    // eslint-disable-next-line no-unused-expressions
     error ? setErrorMutation(error) : setErrorMutation(null)
   }, [modalIsOpen])
 

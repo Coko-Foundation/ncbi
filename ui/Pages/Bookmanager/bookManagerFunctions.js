@@ -1,6 +1,5 @@
 /* eslint-disable react/prop-types */
 /* eslint-disable no-param-reassign */
-/* eslint-disable no-unused-expressions */
 /* eslint-disable no-plusplus */
 import React from 'react'
 import _, { cloneDeep } from 'lodash'
@@ -348,6 +347,7 @@ export const dragComponentFn = async ({
 
               itm.bookComponents.splice(index, 1)
 
+              /* eslint-disable-next-line no-unused-expressions */
               childrenindex > -1 ? itm.children?.splice(childrenindex, 1) : null
             }
 

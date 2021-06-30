@@ -1,9 +1,7 @@
 /* eslint-disable no-param-reassign */
 /* eslint-disable object-shorthand */
-/* eslint-disable no-unused-vars */
-/* eslint-disable sort-keys */
 /* eslint-disable react/prop-types */
-/* eslint-disable no-unused-expressions */
+
 import React, { useState } from 'react'
 import { useMutation } from '@apollo/client'
 import { getOperationName } from '@apollo/client/utilities'
@@ -23,7 +21,7 @@ import {
   Label,
 } from './styles'
 
-import { LetterIcon, ApproveIcon, ReviewIcon, ReviseIcon } from '../Icons'
+import { ApproveIcon, ReviewIcon, ReviseIcon } from '../Icons'
 import { Spinner } from '../common'
 import Notification from '../Notification'
 
@@ -105,14 +103,14 @@ export default ({
     setCheckedOption(Comment)
 
     //   remove file
-    fileVersion && fileVersion.name
-      ? dispatch({
-          payload: {
-            name: fileVersion.name,
-          },
-          type: 'remove',
-        })
-      : null
+    if (fileVersion && fileVersion.name) {
+      dispatch({
+        payload: {
+          name: fileVersion.name,
+        },
+        type: 'remove',
+      })
+    }
 
     newMessage({
       refetchQueries:
@@ -135,11 +133,11 @@ export default ({
   }
 
   React.useEffect(() => {
-    inputRef ? inputRef.focus() : null
+    if (inputRef) inputRef.focus()
   }, [inputRef])
 
   React.useEffect(() => {
-    commentInput ? setEmptyComment(null) : null
+    if (commentInput) setEmptyComment(null)
   }, [commentInput])
 
   React.useEffect(() => {
