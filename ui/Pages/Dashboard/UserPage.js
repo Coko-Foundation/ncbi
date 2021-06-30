@@ -146,11 +146,7 @@ const UserPage = props => {
 
   return (
     <Root>
-      <Tabs
-        // eslint-disable-next-line no-restricted-globals
-        activeKey={location.hash || returnSections[0].key}
-        tabItems={returnSections}
-      />
+      <Tabs activeKey={returnSections[0].key} tabItems={returnSections} />
     </Root>
   )
 }

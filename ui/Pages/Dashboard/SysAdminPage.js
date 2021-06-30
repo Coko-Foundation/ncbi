@@ -53,8 +53,7 @@ const SysAdminPage = props => {
   return (
     <Root>
       <Tabs
-        // eslint-disable-next-line no-restricted-globals
-        activeKey={location.hash || sections[0].key}
+        activeKey={sections[0].key}
         tabItems={isPDF2XMLVendor ? [BooksCollectionsTab] : sections}
       />
     </Root>

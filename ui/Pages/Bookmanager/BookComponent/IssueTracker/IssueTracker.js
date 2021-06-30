@@ -1,5 +1,4 @@
 /* eslint-disable react/jsx-key */
-/* eslint-disable no-restricted-globals */
 /* eslint-disable no-unused-vars */
 /* eslint-disable react/prop-types */
 /* stylelint-disable declaration-no-important */
@@ -100,8 +99,6 @@ const columns = [
 ]
 
 const IssueTracker = ({ bookComponentId }) => {
-  location.hash = 'vendorissues'
-
   const [hideClosed, setHideClosed] = useState(true)
 
   const [updateIssue] = useMutation(query.UPDATE_ISSUE)

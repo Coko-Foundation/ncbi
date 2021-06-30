@@ -1,6 +1,4 @@
-/* eslint-disable no-restricted-globals */
 /* eslint-disable prefer-destructuring */
-/* eslint-disable sort-keys */
 /* eslint-disable react/prop-types */
 import React, { useContext } from 'react'
 import styled from 'styled-components'
@@ -173,9 +171,6 @@ const BookComponentTabs = ({
       sections = [previewTab]
   }
 
-  const locationHash =
-    isOldVersion && location.hash === '#teams' ? '#preview' : location.hash
-
   const canViewTabs =
     isOnlyPreviewerRole ||
     hasOneModifierRoles ||
@@ -185,7 +180,7 @@ const BookComponentTabs = ({
     <Wrapper>
       {canViewTabs ? (
         <Tabs
-          activeKey={locationHash === '' ? '#preview' : locationHash}
+          activeKey={isOnlyPreviewerRole ? previewTab.key : sections[0].key}
           book={book}
           rightComponent={tabsRightComponent}
           tabItems={isOnlyPreviewerRole ? [previewTab] : sections}

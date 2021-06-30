@@ -137,8 +137,6 @@ const BooksCollectionsPage = ({
   const [selectedStatus, setSelectedStatus] = useState(null)
 
   const bookQuery = query.GET_DASHBOARD
-  // eslint-disable-next-line no-restricted-globals
-  location.hash = 'books-collections'
 
   const columns = [
     {

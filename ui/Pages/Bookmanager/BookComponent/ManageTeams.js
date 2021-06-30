@@ -1,5 +1,4 @@
 /* eslint-disable react/prop-types */
-/* eslint-disable no-restricted-globals */
 import React, { useEffect, useRef, useState } from 'react'
 import { useMutation, useQuery } from '@apollo/client'
 import { getOperationName } from '@apollo/client/utilities'
@@ -25,8 +24,6 @@ const FormWrapper = styled.div`
 `
 
 const ManageTeams = ({ values, book, organizationid }) => {
-  location.hash = 'teams'
-
   const modalRef = useRef(null)
   const [updateBookTeam] = useMutation(query.UPDATE_BOOK_TEAM)
 

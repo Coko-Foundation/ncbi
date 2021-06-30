@@ -1,6 +1,8 @@
 /* eslint-disable react/prop-types */
 import React, { useContext } from 'react'
+import { useHistory } from 'react-router-dom'
 import styled from 'styled-components'
+
 import { TableLocalData } from '../../components/Datatable'
 import useMenu from '../../common/useMenu'
 import ConstantsContext from '../../../app/constantsContext'
@@ -16,8 +18,8 @@ const Root = styled.div`
 
 const OrganizationsPage = props => {
   const { s } = useContext(ConstantsContext)
-
   const { currentUser } = useContext(CurrentUserContext)
+  const history = useHistory()
 
   useMenu({
     page: [
@@ -70,7 +72,7 @@ const OrganizationsPage = props => {
           if (cprops.dataKey === 'id') cprops.event.stopPropagation()
         }}
         onRowClick={({ rowData, index, data }) => {
-          window.location = `/organizations/${rowData.id}`
+          history.push(`/organizations/${rowData.id}`)
         }}
         rowHeight={40}
       />

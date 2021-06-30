@@ -17,8 +17,6 @@ const Root = styled.div`
 `
 
 const OrganisationsList = ({ props }) => {
-  // eslint-disable-next-line no-restricted-globals
-  location.hash = 'organizations'
   // const [searchValue, setSearchValue] = useState('')
   const searchValue = ''
 
