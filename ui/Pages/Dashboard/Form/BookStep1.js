@@ -258,7 +258,7 @@ const FormBook = withFormik({
 
   validate: values => {
     const errors = { metadata: {}, settings: {} }
-    if (values.title) errors.title = 'Title is required'
+    if (!values.title) errors.title = 'Title is required'
 
     const { pub_date, pub_name, pub_loc } = values.metadata
 

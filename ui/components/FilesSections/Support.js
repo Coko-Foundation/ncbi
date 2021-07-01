@@ -95,7 +95,7 @@ const Support = ({
           return count > 1
         }
 
-        if (!isMaxfileVersion(rowData) && !hideButtonUpload) return null
+        if (!isMaxfileVersion(rowData) && hideButtonUpload) return null
 
         return (
           <FlexSpace>
