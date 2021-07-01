@@ -253,7 +253,7 @@ const Files = ({ values = {}, canUpload }) => {
 
   const getSourceFileMatch = name => {
     const namearr = name.split('.')
-    return `${namearr[0]}.xml`
+    return workflow === 'xml' ? `${namearr[0]}.bxml` : `${namearr[0]}.xml`
   }
 
   const isTagged = areFilesTaged()
@@ -403,7 +403,7 @@ const Files = ({ values = {}, canUpload }) => {
                   Submit
                 </Button>,
                 <Button
-                  disabled={status !== 'error'}
+                  // disabled={status !== 'error'}
                   key="book"
                   onClick={() => {
                     reconvertBookComponent({
@@ -416,7 +416,7 @@ const Files = ({ values = {}, canUpload }) => {
                   outlined
                   status="primary"
                 >
-                  Reaload Preview
+                  Reload Preview
                 </Button>,
               ]}
               rightComponent={[
