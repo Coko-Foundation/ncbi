@@ -1,5 +1,4 @@
 const TeamMemberFactory = require('./team/teamMemberFactory')
-const BookService = require('./book/bookService')
 const BookComponentOrder = require('./bookComponent/bookComponentOrder')
 const DivisionService = require('./division/divisionService')
 const SearchService = require('./search/searchService')
@@ -12,7 +11,6 @@ const XmlFactory = require('./xmlBaseModel/xmlFactory')
 const ParseMessage = require('./review/parseMessage')
 const ReviewService = require('./review/review')
 const BookComponentStatus = require('./bookComponent/bookComponentStatus')
-const FileVersionStatus = require('./bookComponent/fileVersionStatus')
 const Chapter = require('./CommandService/chapterCommands/chapter')
 const Domain = require('./CommandService/domainCommands/domain')
 const Publisher = require('./CommandService/publisherCommands/publisher')
@@ -23,12 +21,10 @@ module.exports = {
   BookComponentStatus,
   BookComponentOrder,
   BookPart,
-  BookService,
   Chapter,
   DivisionService,
   Domain,
   FileService,
-  FileVersionStatus,
   Notify,
   ParseMessage,
   Publisher,

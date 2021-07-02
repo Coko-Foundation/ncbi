@@ -1,23 +1,18 @@
 /* eslint-disable no-param-reassign */
 /* eslint-disable no-return-await */
 /* eslint-disable class-methods-use-this */
-const { File, BookComponent, BookComponentFile } = require('@pubsweet/models')
+const { File, BookComponent } = require('@pubsweet/models')
 const XmlFactory = require('../../xmlBaseModel/xmlFactory')
 const PubHistory = require('../../xmlBaseModel/builder/pubHistory')
 const ContribGroup = require('../../xmlBaseModel/builder/contribGroup')
 
 class UpdateXmlFile {
   async handle({ data }) {
-    const bookComponentVersions = await new BookComponent(data)
-      .getBookComponentVersions()
-      .orderByRaw('file_versions.version_name::int desc')
+    const [convertedFile] = await new BookComponent(
+      data,
+    ).getLatestBookComponentFiles('converted')
 
-    if (bookComponentVersions.fileVersions.length > 0) {
-      const convertedFile = await BookComponentFile.query().findOne({
-        bookComponentVersionId: bookComponentVersions.fileVersions[0].id,
-        category: 'converted',
-      })
-
+    if (convertedFile) {
       const pubHistory = new PubHistory({
         date: {
           created: data.metadata.date_created,
@@ -34,14 +29,14 @@ class UpdateXmlFile {
 
       const contrib = contribGroup.build()
 
-      const source = XmlFactory.replaceXmlTags(convertedFile[0].file.source, {
-        'book-part book-part-meta contrib-group': contrib,
-        'book-part book-part-meta pub-history': date,
+      const source = XmlFactory.replaceXmlTags(convertedFile.file.source, {
+        'book-part-meta contrib-group': contrib,
+        'book-part-meta pub-history': date,
       })
 
       await File.query()
         .patch({ source: Buffer.from(source, 'utf8') })
-        .findOne({ id: convertedFile[0].file.id })
+        .findOne({ id: convertedFile.file.id })
     }
   }
 }

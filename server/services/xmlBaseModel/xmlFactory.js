@@ -1,34 +1,17 @@
 /* eslint-disable class-methods-use-this */
 const cheerio = require('cheerio')
 const camelCase = require('lodash/camelCase')
+const { Book } = require('@pubsweet/models')
 const XmlToc = require('./builder/xmlToc')
-const BookService = require('../book/bookService')
 const EntityBuilder = require('./builder')
 
 class XmlFactory {
   static async createToc(id) {
-    const bookService = await BookService.getBook({
-      id,
-    })
+    const book = await Book.query().findOne({ id })
 
     const xmlToc = new XmlToc({
-      ...bookService.model,
-      divisions: await bookService.getBookComponentsByDivision({
-        statusfilter: ['pre-published', 'published'],
-      }),
-    })
-
-    return xmlToc.build()
-  }
-
-  static async createBookMetadata(id) {
-    const bookService = await BookService.getBook({
-      id,
-    })
-
-    const xmlToc = new XmlToc({
-      ...bookService.model,
-      divisions: await bookService.getBookComponentsByDivision({
+      ...book,
+      divisions: book.getBookComponentsByDivision({
         statusfilter: ['pre-published', 'published'],
       }),
     })

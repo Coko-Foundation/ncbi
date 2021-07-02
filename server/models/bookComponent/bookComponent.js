@@ -241,10 +241,6 @@ class BookComponent extends BaseModel {
     return this.$query().joinEager('division')
   }
 
-  getBookComponentVersions() {
-    return this.$query().joinEager('fileVersions')
-  }
-
   static async publishedVersions(bookComponent) {
     const parentId = bookComponent.parentId
       ? bookComponent.parentId
@@ -331,27 +327,6 @@ class BookComponent extends BaseModel {
       .returning('*')
 
     return bookComponentFile
-  }
-
-  async getLatestBookComponentVersion() {
-    const { fileVersions } = await this.getBookComponentVersions()
-
-    const bcvLatest = {}
-
-    fileVersions.forEach(bv => {
-      if (bcvLatest[bv.metadata.filename]) {
-        if (
-          parseInt(bcvLatest[bv.metadata.filename].versionName, 10) <
-          parseInt(bv.versionName, 10)
-        ) {
-          bcvLatest[bv.metadata.filename] = bv
-        }
-      } else {
-        bcvLatest[bv.metadata.filename] = bv
-      }
-    })
-
-    return bcvLatest
   }
 
   async getLatestBookComponentFiles(category) {

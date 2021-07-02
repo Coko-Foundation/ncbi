@@ -133,41 +133,41 @@ const MoveIcon = forwardRef(
 )
 
 // const date = moment.utc(latest).utcOffset(moment().utcOffset()).format('L LT')
-
+// todo: refactor published date
+// eslint-disable-next-line no-unused-vars
 const publishedDate = row => {
-  let publishedVersions = []
+  // const publishedVersions = []
 
-  row.publishedVersions.forEach(published => {
-    publishedVersions = publishedVersions.concat(
-      published.fileVersions
-        .filter(fv => fv.status === 'published')
-        .map(fv => ({ ...fv, majorVesion: published.versionName || 1 })),
-    )
-  })
+  // row.publishedVersions.forEach(published => {
+  //   publishedVersions = publishedVersions.concat(
+  //     published.fileVersions
+  //       .filter(fv => fv.status === 'published')
+  //       .map(fv => ({ ...fv, majorVesion: published.versionName || 1 })),
+  //   )
+  // })
 
-  const mostRecentDate = new Date(
-    Math.max.apply(
-      null,
-      publishedVersions.map(e => {
-        return new Date(e.publishedDate)
-      }),
-    ),
-  )
+  // const mostRecentDate = new Date(
+  //   Math.max.apply(
+  //     null,
+  //     publishedVersions.map(e => {
+  //       return new Date(e.publishedDate)
+  //     }),
+  //   ),
+  // )
 
-  const mostRecentObject = publishedVersions.filter(e => {
-    const d = new Date(e.publishedDate)
-    return d.getTime() === mostRecentDate.getTime()
-  })[0]
+  // const mostRecentObject = publishedVersions.filter(e => {
+  //   const d = new Date(e.publishedDate)
+  //   return d.getTime() === mostRecentDate.getTime()
+  // })[0]
 
   // eslint-disable-next-line no-shadow
   const date = moment
-    .utc(mostRecentDate)
+    .utc(row.publishedDate)
     .utcOffset(moment().utcOffset())
     .format('L LT')
 
-  return mostRecentObject
-    ? `${date} (V${mostRecentObject.majorVesion}.${mostRecentObject.versionName})`
-    : '-'
+  // (V${mostRecentObject.majorVesion}.${mostRecentObject.versionName})`
+  return row.publishedDate ? `${date} ` : '-'
 }
 
 const RowElement = React.forwardRef(
@@ -290,20 +290,14 @@ const RowElement = React.forwardRef(
                 {row.componentType === 'part' && <EmptySpace />}
                 <Column flexgrow={0}>
                   <Version>
-                    V{row.versionName}.{row.fileVersions.length}
+                    V{row.versionName}.{row.sourceFiles?.length}
                   </Version>{' '}
                 </Column>
                 {row.status === 'in-review' &&
-                row.fileVersions?.length &&
-                row.fileVersions[0].status !== row.status ? (
+                row.sourceFiles?.length &&
+                row.sourceFiles[0].status !== row.status ? (
                   <Column flexgrow={1}>
-                    <Status
-                      status={
-                        row.fileVersions[0].status === 'error'
-                          ? 'errors'
-                          : row.fileVersions[0].status
-                      }
-                    />{' '}
+                    <Status status={row.sourceFiles[0].status} />{' '}
                   </Column>
                 ) : null}
                 <Column flexgrow={1}>
