@@ -1,6 +1,6 @@
 const axios = require('axios')
 
-const apiRoot = 'https://preview.ncbi.nlm.nih.gov'
+const apiRoot = `${process.env.NCBI_DOMAIN_URL}`
 
 /**
  * Create an Axios Client with baseURL as default
@@ -11,20 +11,20 @@ const client = axios.create({
 
 const request = async options => {
   const onSuccess = response => {
-    console.log('Request successfull:', response)
+    // console.log('Request successfull:', response)
     return response
   }
 
   const onError = error => {
-    console.log('Request failed:', error.config)
+    // console.log('Request failed:', error.config)
 
     if (error.response) {
-      console.log('Status:', error.response.status)
-      console.log('Data:', error.response.data)
-      console.log('Headers:', error.response.headers)
+      // console.log('Status:', error.response.status)
+      // console.log('Data:', error.response.data)
+      // console.log('Headers:', error.response.headers)
     } else {
       // log message if it wasn't based on the response
-      console.log('Error Message:', error.message)
+      // console.log('Error Message:', error.message)
     }
 
     return error.response || error.message
