@@ -22,6 +22,7 @@ module.exports = [
   './server/services/events/eventService',
   './server/api/rest/book',
   './server/api/rest/bookComponentVersion',
+  './server/api/rest/ncbiDomainService',
   './server/models/issue',
   './server/models/comment',
   './server/api/graphql',
