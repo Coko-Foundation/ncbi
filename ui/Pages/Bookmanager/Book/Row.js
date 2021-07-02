@@ -294,16 +294,10 @@ const RowElement = React.forwardRef(
                   </Version>{' '}
                 </Column>
                 {row.status === 'in-review' &&
-                row.fileVersions?.length &&
-                row.fileVersions[0].status !== row.status ? (
+                row.sourceFiles?.length &&
+                row.sourceFiles[0].status !== row.status ? (
                   <Column flexgrow={1}>
-                    <Status
-                      status={
-                        row.fileVersions[0].status === 'error'
-                          ? 'errors'
-                          : row.fileVersions[0].status
-                      }
-                    />{' '}
+                    <Status status={row.sourceFiles[0].status} />{' '}
                   </Column>
                 ) : null}
                 <Column flexgrow={1}>

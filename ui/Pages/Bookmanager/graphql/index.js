@@ -209,7 +209,10 @@ const GET_BOOK_USERS = gql`
         divisionId
         versionName
         status
-
+        sourceFiles {
+          id
+          status
+        }
          teams {
           id
           role
