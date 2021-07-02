@@ -98,6 +98,16 @@ const AppBar = ({
   user,
   rightComponent: RightComponent = DefaultRightComponent,
 }) => {
+  const compRegex = new RegExp(
+    /\/bookmanager\/[0-9a-fA-F]{8}\b-[0-9a-fA-F]{4}\b-[0-9a-fA-F]{4}\b-[0-9a-fA-F]{4}\b-[0-9a-fA-F]{12}\/[0-9a-fA-F]{8}\b-[0-9a-fA-F]{4}\b-[0-9a-fA-F]{4}\b-[0-9a-fA-F]{4}\b-[0-9a-fA-F]{12}/,
+  )
+
+  const isInComponentUrl = !!window.location.pathname.match(compRegex)
+
+  if (!isInComponentUrl) {
+    localStorage.removeItem('bookComponentTabKey')
+  }
+
   return (
     <Root className={className}>
       {brand && (

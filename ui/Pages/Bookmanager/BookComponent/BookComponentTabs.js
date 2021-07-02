@@ -1,8 +1,10 @@
 /* eslint-disable prefer-destructuring */
 /* eslint-disable react/prop-types */
+
 import React, { useContext } from 'react'
 import styled from 'styled-components'
 import 'react-datepicker/dist/react-datepicker.css'
+
 import { Tabs } from '../../../components'
 import { Files, Preview, ManageTeams, Errors, BookComponentMetadata } from '.'
 import IssuesTracker from './IssueTracker/IssueTracker'
@@ -177,13 +179,13 @@ const BookComponentTabs = ({
     currentUser?.auth.isPDF2XMLVendor
 
   /* Handle saving last tab in localstorage */
-  const savedTab = localStorage.getItem(`${bookComponent.id}-tab-key`)
+  const savedTab = localStorage.getItem(`bookComponentTabKey`)
 
   const activeKey =
     savedTab || (isOnlyPreviewerRole && previewTab.key) || sections[0].key
 
   const handleChangeTab = key =>
-    localStorage.setItem(`${bookComponent.id}-tab-key`, key)
+    localStorage.setItem(`bookComponentTabKey`, key)
 
   return (
     <Wrapper>
