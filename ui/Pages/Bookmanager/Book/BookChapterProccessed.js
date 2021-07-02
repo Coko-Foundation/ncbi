@@ -3,13 +3,17 @@ import React, { useEffect, useContext, useState } from 'react'
 import styled from 'styled-components'
 import { useQuery, useMutation, useApolloClient } from '@apollo/client'
 import { getOperationName } from '@apollo/client/utilities'
-import { th } from '@pubsweet/ui-toolkit'
 import { cloneDeep } from 'lodash'
+import { useHistory, useParams } from 'react-router-dom'
+
+import { th } from '@pubsweet/ui-toolkit'
+
 import DivisionContainer from './DivisionContainer'
 import query from '../graphql'
 import CurrentUserContext from '../../../../app/userContext'
 import {
   ActionBar as uiActionBar,
+  BackLink,
   Button,
   DragAndDrop,
   NavBar,
@@ -85,13 +89,11 @@ const PART = 'part'
 // eslint-disable-next-line no-unused-vars
 const [WORD, PDF, XML] = ['word', 'pdf', 'xml']
 
-const BookManagerPage = ({
-  history,
-  match: {
-    params: { bookId, organizationid },
-  },
-}) => {
+const BookManagerPage = () => {
+  const history = useHistory()
+  const { bookId, organizationid } = useParams()
   const client = useApolloClient()
+
   const [selectedRows, setSelectedRows] = useState([])
   const [collapseAll, setcollapseAll] = useState(false)
   const [selectAll, setSelectAll] = useState(false)
@@ -114,6 +116,12 @@ const BookManagerPage = ({
       },
     },
   })
+
+  const { data: organizationData } = useQuery(query.GET_ORGANIZATION, {
+    variables: { id: organizationid },
+  })
+
+  const organization = organizationData?.getOrganisation
 
   const { workflow } = data?.getBook
   const { chapterIndependently } = data?.getBook.settings
@@ -389,6 +397,9 @@ const BookManagerPage = ({
       setPageMenu({
         payload: {
           page: [
+            <BackLink key="back" to={`/organizations/${organizationid}`}>
+              Back to {organization?.name}
+            </BackLink>,
             canUpload && (
               <BookUpload book={data && data.getBook} key="book_upload" />
             ),
@@ -396,7 +407,7 @@ const BookManagerPage = ({
             <BookSettings book={data && data.getBook} key="book_settings" />,
             <BookTeams book={data && data.getBook} key="book_teams" />,
           ],
-          pushRightAfter: canUpload ? 2 : 1,
+          pushRightAfter: canUpload ? 3 : 2,
         },
         type: 'update',
       })
@@ -419,7 +430,7 @@ const BookManagerPage = ({
       const bcFullList = bcListFlat(data)
       setTreeList(bcFullList)
     }
-  }, [JSON.stringify(data)])
+  }, [JSON.stringify(data), organizationData])
   // #endregion
 
   useEffect(() => {
