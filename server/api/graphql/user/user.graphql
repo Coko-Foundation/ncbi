@@ -83,6 +83,11 @@ type MyNcbiUrls {
   homePageURL: String!
 }
 
+type UserOutput {
+  metadata: MetadataOutput!
+  results: [User!]
+}
+
 extend type Mutation {
   createMyNcbiUser(input: NcbiUserCreateInput): User!
   createCokoUser(input: CokoUserCreateInput): User!
@@ -101,4 +106,5 @@ extend type Mutation {
 
 extend type Query {
   checkUser(search: String!): User
+  searchUsers(input: SearchModelInput): UserOutput!
 }
