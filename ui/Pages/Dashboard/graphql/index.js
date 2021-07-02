@@ -420,32 +420,34 @@ const CHECKALL_ORGANISATION_USER = gql`
 `
 
 const GET_ALL_USERS = gql`
-  query AllUsers {
-    users {
-      id
-      username
-      email
-      givenName
-      surname
-      status
-      auth {
-        isSysAdmin
-        isPDF2XMLVendor
-        sysAdminForOrganisation
-        orgAdminForOrganisation
-      }
-      organisations {
+  query AllUsers($input: SearchModelInput) {
+    searchUsers(input: $input) {
+      results {
         id
-        name
-        teams {
+        username
+        email
+        givenName
+        surname
+        status
+        auth {
+          isSysAdmin
+          isPDF2XMLVendor
+          sysAdminForOrganisation
+          orgAdminForOrganisation
+        }
+        organisations {
           id
-          role
           name
-          members {
+          teams {
             id
-            status
-            user {
+            role
+            name
+            members {
               id
+              status
+              user {
+                id
+              }
             }
           }
         }

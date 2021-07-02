@@ -4,13 +4,13 @@
 const fetch = require('node-fetch')
 const authentication = require('pubsweet-server/src/authentication')
 const { parseString } = require('xml2js')
-const { forEach } = require('lodash')
+const { forEach, get } = require('lodash')
 
 const { useTransaction } = require('@coko/server')
 const { Team, TeamMember } = require('@pubsweet/models')
 
 const notify = require('../../../services/notify')
-const { TeamMemberFactory } = require('../../../services')
+const { SearchService, TeamMemberFactory } = require('../../../services')
 
 const clientAuth = async (parent, __, ctx) => {
   const user = parent
@@ -500,6 +500,21 @@ const checkAllOrganizationUsers = async (
   return true
 }
 
+const searchUsers = async (_, args, ctx) => {
+  const User = ctx.connectors.User.model
+
+  const searchedUsers = new SearchService(User, {
+    filter: get(args, 'input.search.criteria'),
+  })
+
+  const results = await searchedUsers.search()
+
+  return {
+    metadata: searchedUsers.metadata,
+    results,
+  }
+}
+
 module.exports = {
   Mutation: {
     changeStatusUser,
@@ -515,6 +530,7 @@ module.exports = {
   },
   Query: {
     checkUser,
+    searchUsers,
   },
   User: {
     auth: clientAuth,
