@@ -44,6 +44,7 @@ const UsersPage = ({ ...props }) => {
   const [searchValue, setSearchValue] = useState('')
   const [rowModal, setRowModal] = useState()
   const { s } = useContext(ConstantsContext)
+  const delay = 1000
 
   const { loading, data, refetch } = useQuery(query.GET_ALL_USERS, {
     notifyOnNetworkStatusChange: true,
@@ -129,7 +130,7 @@ const UsersPage = ({ ...props }) => {
           },
         },
       })
-    }, 1000),
+    }, delay),
     [],
   )
 

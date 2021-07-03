@@ -215,9 +215,9 @@ const Basic = ({
                 ])
               }
             }}
-            options={data?.users
-              .filter(user => user.auth.isSysAdmin)
-              .map(item => ({
+            options={data?.searchUsers.results
+              ?.filter(user => user.auth.isSysAdmin)
+              ?.map(item => ({
                 value: item.id,
                 label:
                   item.givenName && item.surname

@@ -28,19 +28,24 @@ const ModalStyled = styled.div`
   width: ${props => (props.width ? props.width : '50vw')};
 `
 
-const ModalComponent = ({ children, width, isOpen, fullSize, style }) => (
-  <StyledModal isOpen={isOpen} style={style || {}}>
-    <ModalStyled fullSize={fullSize} width={width}>
-      {children}
-    </ModalStyled>
-  </StyledModal>
-)
+const ModalComponent = props => {
+  const { children, fullSize, isOpen, onClose, style, width } = props
+
+  return (
+    <StyledModal isOpen={isOpen} onRequestClose={onClose} style={style || {}}>
+      <ModalStyled fullSize={fullSize} width={width}>
+        {children}
+      </ModalStyled>
+    </StyledModal>
+  )
+}
 
 ModalComponent.propTypes = {
   /** The contents of the Modal   */
   children: PropTypes.node,
   fullSize: PropTypes.bool,
   isOpen: PropTypes.bool,
+  onClose: PropTypes.func,
   style: PropTypes.string,
   width: PropTypes.string,
 }
@@ -49,6 +54,7 @@ ModalComponent.defaultProps = {
   children: null,
   fullSize: false,
   isOpen: false,
+  onClose: null,
   style: '',
   width: '90vw',
 }
