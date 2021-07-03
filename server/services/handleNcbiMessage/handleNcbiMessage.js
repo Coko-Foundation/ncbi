@@ -12,6 +12,7 @@ const logger = getRawLogger()
 class HandleNcbiMessage {
   constructor() {
     this.remotePath = ''
+    this.bookComponent = null
   }
 
   setNotification(notification) {

@@ -3,13 +3,8 @@
 /* eslint-disable no-console */
 /* eslint-disable no-await-in-loop */
 /* eslint-disable no-restricted-syntax */
-const {
-  Errors,
-  NcbiNotificationMessage,
-  BookComponent,
-} = require('@pubsweet/models')
+const { NcbiNotificationMessage, BookComponent } = require('@pubsweet/models')
 
-const pick = require('lodash/pick')
 const { pubsubManager } = require('pubsweet-server')
 
 const {
@@ -19,8 +14,6 @@ const {
 const HandleNcbiMessage = require('./handleNcbiMessage')
 const Chapter = require('../CommandService/chapterCommands/chapter')
 const PreviewCreate = require('../bookComponent/previewCreate')
-
-const notify = require('../notify')
 
 const { getPubsub } = pubsubManager
 
@@ -79,56 +72,17 @@ class BookComponentConversion extends HandleNcbiMessage {
           status: this.notification.hasErrors() ? 'error' : 'converting',
         })
 
-    const createdBookComponent = await chapter.executeCommand('update')
+    this.bookComponent = await chapter.executeCommand('update')
 
     pubsub.publish(`${CONVERSION_COMPLETED}.${bookId}`, {
-      id: createdBookComponent.id,
+      id: this.bookComponent.id,
     })
 
     if (!this.notification.hasErrors()) {
       logger.kafka(`Start Preview job id: ${this.notification.data.id}`)
-      const previewCreate = new PreviewCreate(createdBookComponent)
+      const previewCreate = new PreviewCreate(this.bookComponent)
       await previewCreate.start()
       logger.kafka(`Preview has ended job id: ${this.notification.data.id}`)
-    }
-
-    await this.logErrors(this.notification.data, createdBookComponent)
-
-    notify('errors', {
-      bookComponentId,
-      bookComponentTitle: title,
-      errors: this.notification.data.notices,
-      ownerId,
-      type: 'conversion',
-    })
-  }
-
-  // eslint-disable-next-line class-methods-use-this
-  async logErrors(data = [], bookComponent) {
-    if (bookComponent) {
-      logger.kafka(
-        `Start saving Errors for BookComponent id: ${bookComponent.id} `,
-      )
-
-      if (data.status === 3 && data.notices.length === 0) {
-        await Errors.query().insert({
-          bookComponentId: bookComponent.id,
-          jobId: data.id,
-        })
-      } else {
-        await Errors.query().insert(
-          data.notices.map(notice =>
-            Object.assign(pick(notice, ['assignee', 'severity', 'message']), {
-              noticeTypeName: notice.notice_type_name,
-              errorType: notice.error_type,
-              bookComponentId: bookComponent.id,
-              jobId: data.id,
-            }),
-          ),
-        )
-      }
-
-      logger.kafka(`Errors Saved for BookComponent id: ${bookComponent.id} `)
     }
   }
 }

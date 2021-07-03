@@ -4,7 +4,6 @@
 /* eslint-disable no-await-in-loop */
 /* eslint-disable no-restricted-syntax */
 const {
-  Errors,
   NcbiNotificationMessage,
   BookComponent,
   BookComponentFile,
@@ -17,7 +16,6 @@ const {
 
 const { pubsubManager } = require('pubsweet-server')
 
-const pick = require('lodash/pick')
 const HandleNcbiMessage = require('./handleNcbiMessage')
 
 const { getPubsub } = pubsubManager
@@ -47,8 +45,6 @@ class BookComponentPreview extends HandleNcbiMessage {
       })
       .throwIfNotFound()
 
-    let updatedBookComponent = null
-
     bookComponent.metadata.url = this.notification.data.url
 
     let { status } = bookComponent
@@ -57,7 +53,7 @@ class BookComponentPreview extends HandleNcbiMessage {
       status = this.notification.hasErrors() ? 'error' : 'preview'
     }
 
-    updatedBookComponent = await BookComponent.query()
+    this.bookComponent = await BookComponent.query()
       .patch({
         status,
         metadata: bookComponent.metadata,
@@ -87,54 +83,17 @@ class BookComponentPreview extends HandleNcbiMessage {
     const book = await Book.query().findOne({ id: bookComponent.bookId })
     await book.updateStatus()
 
-    if (this.notification.hasErrors()) {
-      logger.kafka(
-        `Notification data has errors job id: ${this.notification.data.id}`,
-      )
-
-      this.logErrors(this.notification.data, updatedBookComponent)
-
-      notify('errors', {
-        bookComponentId: updatedBookComponent.id,
-        bookComponentTitle: updatedBookComponent.title,
-        errors: this.notification.data.notices,
-        ownerId: updatedBookComponent.ownerId,
-        type: 'preview',
-      })
-    } else {
+    if (!this.notification.hasErrors()) {
       notify('previewGenerated', {
         bookComponentTitle: bookComponent.title,
         ownerId: bookComponent.ownerId,
       })
     }
 
-    if (updatedBookComponent) {
-      pubsub.publish(`${CONVERSION_COMPLETED}.${updatedBookComponent.bookId}`, {
-        id: updatedBookComponent.id,
+    if (this.bookComponent) {
+      pubsub.publish(`${CONVERSION_COMPLETED}.${this.bookComponent.bookId}`, {
+        id: this.bookComponent.id,
       })
-    }
-  }
-
-  // eslint-disable-next-line class-methods-use-this
-  async logErrors(data = [], bookComponent) {
-    if (bookComponent) {
-      if (data.status === 3 && data.notices.length === 0) {
-        await Errors.query().insert({
-          bookComponentId: bookComponent.id,
-          jobId: data.id,
-        })
-      } else {
-        await Errors.query().insert(
-          data.notices.map(notice =>
-            Object.assign(pick(notice, ['assignee', 'severity', 'message']), {
-              noticeTypeName: notice.notice_type_name,
-              errorType: notice.error_type,
-              bookComponentId: bookComponent.id,
-              jobId: data.id,
-            }),
-          ),
-        )
-      }
     }
   }
 }

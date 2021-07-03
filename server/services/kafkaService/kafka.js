@@ -10,6 +10,9 @@ const ChapterXmlConversion = require('../handleNcbiMessage/chapterXmlConversion'
 const BookXmlConversion = require('../handleNcbiMessage/bookXmlConversion')
 const BookComponentPreview = require('../handleNcbiMessage/bookComponentPreview')
 const FtpSubmitPackage = require('../handleNcbiMessage/ftpSubmitPackage')
+const ConversionError = require('../handleNcbiMessage/error/ConversionError')
+const PreviewError = require('../handleNcbiMessage/error/PreviewError')
+const SubmissionError = require('../handleNcbiMessage/error/SubmissionError')
 
 const entity = {
   ChapterXmlConversion,
@@ -17,6 +20,12 @@ const entity = {
   BookComponentConversion,
   BookComponentPreview,
   FtpSubmitPackage,
+}
+
+const errors = {
+  ConversionError,
+  PreviewError,
+  SubmissionError,
 }
 
 const REST_PROXY_KAFKA_URL = 'https://test.ncbi.nlm.nih.gov/books/kafka'
@@ -61,7 +70,7 @@ const make = async args => {
       streamConsumerWord.setupStreamToEntity(
         entity[args[i].route],
         args[i].topic,
-        args[i].error,
+        errors[args[i].error],
         restart,
       )
     }
