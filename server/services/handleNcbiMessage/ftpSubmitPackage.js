@@ -1,8 +1,5 @@
-/* eslint-disable consistent-return */
 /* eslint-disable no-return-await */
-/* eslint-disable no-console */
 /* eslint-disable no-await-in-loop */
-/* eslint-disable no-restricted-syntax */
 const {
   NcbiNotificationMessage,
   // ActivityLog,
@@ -25,46 +22,11 @@ const { PackageCollection, Domain } = require('..')
 class FtpSubmitPackage extends HandleNcbiMessage {
   remoteFolderPath = '/submit'
   async handleMessage() {
-    const incomingMessage = new NcbiNotificationMessage({
-      jobId: this.notification.data.id,
-      data: this.notification.data,
-      topic: this.notification.topic,
-    })
-
-    await incomingMessage.save()
-
-    // await ActivityLog.query()
-    //   .patch({ objectId: incomingMessageSaved.id })
-    //   .findOne({
-    //     id: this.notification.id,
-    //   })
-
     const submitMeta = new SubmitMeta(
       this.extract.files[this.notification.data.id]['meta.xml'],
     )
 
-    const organization = await Organisation.query().findOne({
-      abbreviation: this.notification.data.publisher,
-    })
-
-    if (!organization) {
-      throw Error(
-        `There is not a organization in the bcms with abbrevation ${this.notification.data.publisher}`,
-      )
-    }
-
-    const checkNumber = /\d/.test(submitMeta.bookSubmitId)
-
-    let [book] = await Book.query()
-      .where(builder => {
-        builder
-          .where(
-            'alias',
-            checkNumber ? submitMeta.bookSubmitId.replace(/\D/g, '') : 0,
-          )
-          .orWhere('bookSubmitId', submitMeta.bookSubmitId)
-      })
-      .andWhere({ organisationId: organization.id })
+    let book = await this.checkBookBySubmitId(submitMeta.bookSubmitId)
 
     if (!book) {
       if (submitMeta.submissionType === 'book') {
@@ -72,7 +34,7 @@ class FtpSubmitPackage extends HandleNcbiMessage {
           bookSubmitId: submitMeta.bookSubmitId,
           title: submitMeta.bookSubmitId,
           workflow: submitMeta.workflow,
-          organisationId: organization.id,
+          organisationId: this.organization.id,
           settings: {
             chapterIndependently: false,
             formatPublicationDate: 'YYYY',
@@ -153,13 +115,31 @@ class FtpSubmitPackage extends HandleNcbiMessage {
     }
   }
 
+  async checkBookBySubmitId(bookSubmitId) {
+    const isAlias = /^BCMS.+\d$/.test(bookSubmitId)
+
+    const search = {
+      organisationId: this.organization.id,
+    }
+
+    if (isAlias) {
+      search.alias = bookSubmitId.replace(/\D/g, '')
+    } else {
+      search.bookSubmitId = bookSubmitId
+    }
+
+    const [book] = await Book.query().where(search)
+
+    return book
+  }
+
   // eslint-disable-next-line class-methods-use-this
   async validateMessage(notification) {
-    return await NcbiNotificationMessage.query().findOne({
-      jobId: notification.data.id,
-      proccessed: false,
-      uploaded: false,
+    this.organization = await Organisation.query().findOne({
+      abbreviation: notification.data.publisher,
     })
+
+    return this.organization
   }
 
   async messageProcessed() {
