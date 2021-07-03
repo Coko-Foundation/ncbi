@@ -129,6 +129,7 @@ const BooksCollectionsPage = ({
   },
 }) => {
   const { s } = useContext(ConstantsContext)
+  const delay = 1000
 
   const [searchValue, setSearchValue] = useState('')
   const [showFilters, setShowFilters] = useState(false)
@@ -290,7 +291,7 @@ const BooksCollectionsPage = ({
             <Search
               triggerSearch={debounce(v => {
                 setSearchValue(v)
-              }, 500)}
+              }, delay)}
             />
           </RightContainer>
         </ButtonsWrapper>

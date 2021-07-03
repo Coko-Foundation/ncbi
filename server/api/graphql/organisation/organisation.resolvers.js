@@ -1,27 +1,17 @@
 /* eslint-disable no-return-await */
 /* eslint-disable no-param-reassign */
 
-const flatten = require('lodash/flatten')
+const { flatten, get } = require('lodash')
 
 const { Organisation, Team } = require('@pubsweet/models')
 
 const { SearchService, Publisher } = require('../../../services')
 
-const getOrganisations = async (_, args, ctx) => {
-  const { input } = args
+const getOrganisations = async (_, args) => {
+  const searchedOrganisations = new SearchService(Organisation, {
+    filter: get(args, 'input.search.criteria'),
+  })
 
-  if (input && input.search && input.search.criteria[0].operator.fullSearch) {
-    input.filter = [
-      {
-        whereRaw: [
-          `${input.search.criteria[0].field} @@ to_tsquery(?)`,
-          [`${input.search.criteria[0].operator.fullSearch}:*`],
-        ],
-      },
-    ]
-  }
-
-  const searchedOrganisations = new SearchService(Organisation, input)
   let results = await searchedOrganisations.search()
 
   results = results.map(user => {

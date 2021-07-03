@@ -1,8 +1,9 @@
 /* eslint-disable react/prop-types */
-import React, { useContext, useState, useRef } from 'react'
+
+import React, { useContext, useRef } from 'react'
 import { useMutation } from '@apollo/client'
 import { getOperationName } from '@apollo/client/utilities'
-// import { th } from '@pubsweet/ui-toolkit'
+
 import {
   Modal,
   ModalBody,
@@ -17,115 +18,108 @@ import ConstantsContext from '../../../../app/constantsContext'
 
 import query from '../graphql'
 
-export default ({ refetchData }) => {
-  const [modalIsOpen, setIsOpen] = useState(false)
+const CreateOrganisationModal = props => {
+  const { isOpen, onClose } = props
+
   const modalRef = useRef(null)
   const [createOrg, { loading }] = useMutation(query.CREATE_ORGANISATION)
   const { s } = useContext(ConstantsContext)
 
   return (
-    <>
-      <Button
-        data-test-id="create-organisation"
-        onClick={e => {
-          setIsOpen(true)
-        }}
-        outlined
-        status="primary"
-      >
-        {s('pages.button.newOrg')}
-      </Button>
-      <Modal isOpen={modalIsOpen}>
-        <ModalHeader hideModal={() => setIsOpen(false)}>
-          {loading ? (
-            <>
-              <Spinner />
-              Creating organization
-            </>
-          ) : (
-            s('pages.button.newOrg')
-          )}
-        </ModalHeader>
-        <ModalBody>
-          <FormOrganisation formikFormRef={modalRef} />
-        </ModalBody>
-        <ModalFooter>
-          <Button
-            data-test-id="save-new-organisation"
-            disabled={loading}
-            onClick={async () => {
-              const data = await modalRef.current.triggerSave()
+    <Modal isOpen={isOpen} onClose={onClose}>
+      <ModalHeader hideModal={onClose}>
+        {loading ? (
+          <>
+            <Spinner />
+            Creating organization
+          </>
+        ) : (
+          s('pages.button.newOrg')
+        )}
+      </ModalHeader>
 
-              if (data) {
-                await createOrg({
-                  refetchQueries: [getOperationName(query.GET_ORGANISATIONS)],
-                  variables: { input: data },
+      <ModalBody>
+        <FormOrganisation formikFormRef={modalRef} />
+      </ModalBody>
+
+      <ModalFooter>
+        <Button
+          data-test-id="save-new-organisation"
+          disabled={loading}
+          onClick={async () => {
+            const data = await modalRef.current.triggerSave()
+
+            if (data) {
+              await createOrg({
+                refetchQueries: [getOperationName(query.GET_ORGANISATIONS)],
+                variables: { input: data },
+              })
+                .then(res => {
+                  onClose()
+
+                  const notification = {
+                    message: s('notifications.successNewOrg'),
+                    type: 'success',
+                  }
+
+                  Notification(notification)
                 })
-                  .then(res => {
-                    setIsOpen(false)
+                .catch(res => {
+                  const errDetail = res.graphQLErrors[0].extensions.detail
+                  let errorMessage = ''
 
-                    const notification = {
-                      message: s('notifications.successNewOrg'),
-                      type: 'success',
+                  if (
+                    typeof errDetail === 'string' ||
+                    errDetail instanceof String
+                  ) {
+                    errorMessage =
+                      `${errDetail}`.replace(/[<>]/g, "'") ||
+                      s('notifications.errorNewOrg')
+                  } else {
+                    const keys = Object.keys(
+                      res.graphQLErrors[0].extensions.detail,
+                    )
+
+                    const messages = []
+
+                    if (keys.length > 0) {
+                      keys.forEach(item => {
+                        messages.push(
+                          res.graphQLErrors[0].extensions.detail[item],
+                        )
+                      })
                     }
 
-                    Notification(notification)
-                  })
-                  .catch(res => {
-                    const errDetail = res.graphQLErrors[0].extensions.detail
-                    let errorMessage = ''
+                    errorMessage = messages.join(x => `${x}<br/>`)
+                  }
 
-                    if (
-                      typeof errDetail === 'string' ||
-                      errDetail instanceof String
-                    ) {
-                      errorMessage =
-                        `${errDetail}`.replace(/[<>]/g, "'") ||
-                        s('notifications.errorNewOrg')
-                    } else {
-                      const keys = Object.keys(
-                        res.graphQLErrors[0].extensions.detail,
-                      )
+                  const notification = {
+                    message: errorMessage,
+                    type: 'danger',
+                    title: res.graphQLErrors[0]?.message,
+                  }
 
-                      const messages = []
+                  Notification(notification)
+                })
+            }
+          }}
+          status="primary"
+        >
+          {s('form.save')}
+        </Button>
 
-                      if (keys.length > 0) {
-                        keys.forEach(item => {
-                          messages.push(
-                            res.graphQLErrors[0].extensions.detail[item],
-                          )
-                        })
-                      }
-
-                      errorMessage = messages.join(x => `${x}<br/>`)
-                    }
-
-                    const notification = {
-                      message: errorMessage,
-                      type: 'danger',
-                      title: res.graphQLErrors[0]?.message,
-                    }
-
-                    Notification(notification)
-                  })
-              }
-            }}
-            status="primary"
-          >
-            {s('form.save')}
-          </Button>
-
-          <Button
-            data-test-id="cancel-new-organisation"
-            disabled={loading}
-            onClick={() => setIsOpen(false)}
-            outlined
-            status="primary"
-          >
-            {s('form.cancel')}
-          </Button>
-        </ModalFooter>
-      </Modal>
-    </>
+        <Button
+          data-test-id="cancel-new-organisation"
+          disabled={loading}
+          onClick={onClose}
+          outlined
+          status="primary"
+        >
+          {s('form.cancel')}
+        </Button>
+      </ModalFooter>
+    </Modal>
   )
 }
+
+export default CreateOrganisationModal
