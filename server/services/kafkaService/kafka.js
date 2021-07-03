@@ -61,6 +61,7 @@ const make = async args => {
       streamConsumerWord.setupStreamToEntity(
         entity[args[i].route],
         args[i].topic,
+        args[i].error,
         restart,
       )
     }
@@ -74,26 +75,32 @@ const makeOptions = [
   {
     topic: 'convert_word_book_chapter_receipt',
     route: 'BookComponentConversion',
+    error: 'ConversionError',
   },
   {
     topic: 'ingest_book_chapter_receipt',
     route: 'BookComponentPreview',
+    error: 'PreviewError',
   },
   {
     topic: 'ingest_book_wholebook_receipt',
     route: 'BookComponentPreview',
+    error: 'PreviewError',
   },
   {
     topic: 'submit_package_receipt',
     route: 'FtpSubmitPackage',
+    error: 'SubmissionError',
   },
   {
     topic: 'convert_xml_book_chapter_receipt',
     route: 'ChapterXmlConversion',
+    error: 'ConversionError',
   },
   {
     topic: 'convert_xml_book_receipt',
     route: 'BookXmlConversion',
+    error: 'ConversionError',
   },
 ]
 

@@ -12,11 +12,10 @@ const logger = getRawLogger()
 class HandleNcbiMessage {
   constructor() {
     this.remotePath = ''
-    this.notifications = []
   }
 
-  setNotifications(notification) {
-    this.notifications.push(notification)
+  setNotification(notification) {
+    this.notification = notification
   }
 
   setExtract(extract) {
@@ -25,7 +24,6 @@ class HandleNcbiMessage {
 
   // eslint-disable-next-line class-methods-use-this
   async validateMessage(notification) {
-    if (!notification) return false
     return await NcbiNotificationMessage.query().findOne({
       jobId: notification.data.id,
       proccessed: false,
@@ -33,34 +31,33 @@ class HandleNcbiMessage {
     })
   }
 
+  // eslint-disable-next-line class-methods-use-this
   async messageProcessed() {
-    return await Promise.all(
-      this.notifications.map(async notification => {
-        await NcbiNotificationMessage.query()
-          .patch({
-            proccessed: true,
-          })
-          .findOne({
-            jobId: notification.data.id,
-            proccessed: false,
-            uploaded: true,
-          })
-      }),
-    )
+    return await NcbiNotificationMessage.query()
+      .patch({
+        proccessed: true,
+      })
+      .findOne({
+        jobId: this.notification.data.id,
+        proccessed: false,
+        uploaded: true,
+      })
   }
 
-  async extractDatafromConvertedFile(val) {
+  async extractDatafromConvertedFile() {
     let parsedData = null
 
+    const {
+      data: { id },
+    } = this.notification
+
     try {
-      const { source } = this.extract.filesCategory[val.data.id].convertedFile
+      const { source } = this.extract.filesCategory[id].convertedFile
       parsedData = new BookPart(source.toString())
 
-      logger.kafka(
-        `Parsed Message ${JSON.stringify(parsedData)} job id: ${val.data.id}`,
-      )
+      logger.kafka(`Parsed Message ${JSON.stringify(parsedData)} job id: ${id}`)
     } catch (e) {
-      logger.error(` ${e} job id: ${val.data.id}`)
+      logger.error(` ${e} job id: ${id}`)
       parsedData = null
     }
 

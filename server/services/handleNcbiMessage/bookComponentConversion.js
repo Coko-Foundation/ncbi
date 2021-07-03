@@ -33,78 +33,74 @@ class BookComponentConversion extends HandleNcbiMessage {
   async handleMessage() {
     const pubsub = await getPubsub()
 
-    for (const val of this.notifications) {
-      const parsedData = await this.extractDatafromConvertedFile(val)
+    const parsedData = await this.extractDatafromConvertedFile()
 
-      const { bookComponentId } = await NcbiNotificationMessage.query().findOne(
-        {
-          jobId: val.data.id,
-        },
-      )
+    const { bookComponentId } = await NcbiNotificationMessage.query().findOne({
+      jobId: this.notification.data.id,
+    })
 
-      const {
-        bookId,
-        metadata,
-        ownerId,
-        title,
-        componentType,
-      } = await BookComponent.query().findOne({
-        id: bookComponentId,
-      })
+    const {
+      bookId,
+      metadata,
+      ownerId,
+      title,
+      componentType,
+    } = await BookComponent.query().findOne({
+      id: bookComponentId,
+    })
 
-      const chapter = parsedData
-        ? new Chapter({
-            abstract: parsedData.metadata.abstract,
-            componentType: parsedData.type,
-            files: await this.transformFiles(val.data.id, ownerId),
-            id: bookComponentId,
-            metadata: {
-              ...parsedData.metadata,
-              book_component_id: parsedData.id,
-              date_created: await parsedData.metadata.date_created,
-              date_updated: await parsedData.metadata.date_updated,
-              fileId: metadata.fileId,
-              filename: metadata.filename,
-              section_titles: (
-                (parsedData.body || parsedData.namedBookPartBody || {})
-                  .section || []
-              ).map(sec => sec.title),
-            },
-            status: val.hasErrors() ? 'error' : 'converting',
-            title: parsedData.metadata.title,
-          })
-        : new Chapter({
-            id: bookComponentId,
-            metadata,
-            title,
-            abstract: metadata.abstract,
-            componentType,
-            status: val.hasErrors() ? 'error' : 'converting',
-          })
+    const chapter = parsedData
+      ? new Chapter({
+          abstract: parsedData.metadata.abstract,
+          componentType: parsedData.type,
+          files: await this.transformFiles(this.notification.data.id, ownerId),
+          id: bookComponentId,
+          metadata: {
+            ...parsedData.metadata,
+            book_component_id: parsedData.id,
+            date_created: await parsedData.metadata.date_created,
+            date_updated: await parsedData.metadata.date_updated,
+            fileId: metadata.fileId,
+            filename: metadata.filename,
+            section_titles: (
+              (parsedData.body || parsedData.namedBookPartBody || {}).section ||
+              []
+            ).map(sec => sec.title),
+          },
+          status: this.notification.hasErrors() ? 'error' : 'converting',
+          title: parsedData.metadata.title,
+        })
+      : new Chapter({
+          id: bookComponentId,
+          metadata,
+          title,
+          abstract: metadata.abstract,
+          componentType,
+          status: this.notification.hasErrors() ? 'error' : 'converting',
+        })
 
-      const createdBookComponent = await chapter.executeCommand('update')
+    const createdBookComponent = await chapter.executeCommand('update')
 
-      pubsub.publish(`${CONVERSION_COMPLETED}.${bookId}`, {
-        id: createdBookComponent.id,
-      })
+    pubsub.publish(`${CONVERSION_COMPLETED}.${bookId}`, {
+      id: createdBookComponent.id,
+    })
 
-      if (!val.hasErrors()) {
-        logger.kafka(`Start Preview job id: ${val.data.id}`)
-        const previewCreate = new PreviewCreate(createdBookComponent)
-        await previewCreate.start()
-        logger.kafka(`Preview has ended job id: ${val.data.id}`)
-      }
-
-      await this.logErrors(val.data, createdBookComponent)
-
-      notify('errors', {
-        bookComponentId,
-        bookComponentTitle: title,
-        errors: val.data.notices,
-        ownerId,
-        type: 'conversion',
-      })
+    if (!this.notification.hasErrors()) {
+      logger.kafka(`Start Preview job id: ${this.notification.data.id}`)
+      const previewCreate = new PreviewCreate(createdBookComponent)
+      await previewCreate.start()
+      logger.kafka(`Preview has ended job id: ${this.notification.data.id}`)
     }
+
+    await this.logErrors(this.notification.data, createdBookComponent)
+
+    notify('errors', {
+      bookComponentId,
+      bookComponentTitle: title,
+      errors: this.notification.data.notices,
+      ownerId,
+      type: 'conversion',
+    })
   }
 
   // eslint-disable-next-line class-methods-use-this

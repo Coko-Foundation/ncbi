@@ -71,7 +71,7 @@ class StreamConsumer {
     }
   }
 
-  setupStreamToEntity(Entity, topic, restart) {
+  setupStreamToEntity(Entity, topic, Error, restart) {
     this.stream[topic].on('data', async msgs => {
       const entity = new Entity()
 
@@ -96,36 +96,39 @@ class StreamConsumer {
         const notification = await ncbiParse.parseMessage(data)
 
         if (await entity.validateMessage(notification)) {
-          if (notification) {
-            await ActivityLog.query()
-              .patch({
-                objectId: notification.id,
-              })
-              .findOne({
-                id: savedActivity.id,
-              })
+          entity.setNotification(ncbiParse)
+
+          await ActivityLog.query()
+            .patch({
+              objectId: notification.id,
+            })
+            .findOne({
+              id: savedActivity.id,
+            })
+
+          logger.kafka(`Start extract files of notification`)
+
+          const extractFiles = ExtractFactory.create(entity)
+
+          if (extractFiles) {
+            await extractFiles.start()
+            entity.setExtract(extractFiles)
           }
 
-          entity.setNotifications(ncbiParse)
+          await entity.handleMessage()
+
+          if (ncbiParse.hasErrors()) {
+            const errors = new Error(entity)
+            await errors.handleError()
+          }
+
+          await entity.messageProcessed()
         }
       }
-
-      logger.kafka(`Start extract files of notification`)
-
-      const extractFiles = ExtractFactory.create(entity)
-
-      if (extractFiles) {
-        await extractFiles.start()
-        entity.setExtract(extractFiles)
-      }
-
-      await entity.handleMessage()
-
-      await entity.messageProcessed()
     })
 
-    this.stream[topic].on('error', async error => {
-      logger.kafka(`Consumer instance reported an error ${topic}: ${error}`)
+    this.stream[topic].on('error', async err => {
+      logger.kafka(`Consumer instance reported an error ${topic}: ${err}`)
 
       logger.kafka(`Attempting to shut down consumer instance...`)
 
