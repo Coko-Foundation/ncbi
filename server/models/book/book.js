@@ -398,7 +398,7 @@ class Book extends BaseModel {
     const { model: BookComponent } = require('../bookComponent')
     let status = null
 
-    const bookComponents = await BookComponent.query().where({
+    const bookComponents = await BookComponent.query(transaction).where({
       bookId: this.id,
       parentId: null,
     })
@@ -417,7 +417,7 @@ class Book extends BaseModel {
 
       const [
         bookComponentFile,
-      ] = await bookComponent.getLatestBookComponentFiles('source')
+      ] = await bookComponent.getLatestBookComponentFiles('source', transaction)
 
       if (this.status !== bookComponentFile.status) {
         status = bookComponentFile.status

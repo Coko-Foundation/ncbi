@@ -31,6 +31,7 @@ module.exports = {
       { BookXmlConversionEnd: ['CreatePreview'] },
       { ChapterXmlConversionEnd: ['CreatePreview'] },
       { BookComponentPreviewEnd: [] },
+      { FtpSubmitPackageEnd: [] },
     ],
     pool: { idleTimeoutMillis: 1000, max: 10, min: 0 },
     tokenExpiresIn: '360 days',

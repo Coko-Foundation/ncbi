@@ -96,7 +96,7 @@ class DivisionService {
   }
 
   static async getDivision(data, transaction) {
-    const division = await Division.query().findOne(data)
+    const division = await Division.query(transaction).findOne(data)
 
     const divisionService = new DivisionService(division, transaction)
 

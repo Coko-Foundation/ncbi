@@ -64,7 +64,7 @@ class BookComponentPreview extends HandleNcbiMessage {
       .returning('*')
 
     // Update ConvertedFile
-    const bookComponentFile = await BookComponentFile.query()
+    const bookComponentFile = await BookComponentFile.query(this.trx)
       .select(['*'])
       .distinctOn('parent_id')
       .where({
@@ -99,6 +99,12 @@ class BookComponentPreview extends HandleNcbiMessage {
       pubsub.publish(`${CONVERSION_COMPLETED}.${this.bookComponent.bookId}`, {
         id: this.bookComponent.id,
       })
+    }
+
+    return {
+      bookComponent: this.bookComponent,
+      error: this.notification.hasErrors(),
+      notification: this.notification,
     }
   }
 }

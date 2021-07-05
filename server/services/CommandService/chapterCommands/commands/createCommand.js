@@ -40,7 +40,7 @@ class CreateCommand {
   }
 
   async run() {
-    const division = await Division.query().findOne({
+    const division = await Division.query(this.transaction).findOne({
       bookId: this.data.bookId,
       label: 'body',
     })
@@ -62,12 +62,14 @@ class CreateCommand {
       return { model: createdBookComponent }
 
     const bookComponentInstance = new BookComponent(createdBookComponent)
-
     await this.addUserToTeams(bookComponentInstance)
 
     await this.createChannels(createdBookComponent)
 
-    const book = await Book.query().findOne({ id: this.data.bookId })
+    const book = await Book.query(this.transaction).findOne({
+      id: this.data.bookId,
+    })
+
     await book.updateStatus(this.transaction)
 
     return createdBookComponent
@@ -88,10 +90,13 @@ class CreateCommand {
 
   // eslint-disable-next-line class-methods-use-this
   async updateDivision(bc) {
-    const divisionService = await DivisionService.getDivision({
-      bookId: bc.bookId,
-      label: 'body',
-    })
+    const divisionService = await DivisionService.getDivision(
+      {
+        bookId: bc.bookId,
+        label: 'body',
+      },
+      this.transaction,
+    )
 
     const addedToDivision = await divisionService.addBookComponents([bc])
 
@@ -99,9 +104,9 @@ class CreateCommand {
   }
 
   async addUserToTeams(bookComponentInstance) {
-    const teams = await bookComponentInstance.createTeams()
+    const teams = await bookComponentInstance.createTeams(this.transaction)
 
-    const bookAuthorTeam = await Team.query().findOne({
+    const bookAuthorTeam = await Team.query(this.transaction).findOne({
       objectId: bookComponentInstance.bookId,
       objectType: 'book',
       role: 'author',
@@ -110,7 +115,7 @@ class CreateCommand {
     let bookAuthor = null
 
     if (this.data.ownerId) {
-      bookAuthor = await TeamMember.query().findOne({
+      bookAuthor = await TeamMember.query(this.transaction).findOne({
         teamId: bookAuthorTeam.id,
         userId: this.data.ownerId,
       })
@@ -120,7 +125,7 @@ class CreateCommand {
       /* find Author Team and assigning current user to the created BookComponent */
       const team = teams.find(tm => tm.role === 'author')
 
-      await TeamMember.query().insert({
+      await TeamMember.query(this.transaction).insert({
         status: 'enabled',
         teamId: team.id,
         userId: this.data.ownerId,
@@ -135,7 +140,9 @@ class CreateCommand {
       ? [{ user: { id: this.data.ownerId } }]
       : []
 
-    const feedbackPanel = await Channel.query().upsertGraphAndFetch(
+    const feedbackPanel = await Channel.query(
+      this.transaction,
+    ).upsertGraphAndFetch(
       {
         bookComponentId: createdBookComponent.id,
         members,
@@ -144,7 +151,9 @@ class CreateCommand {
       { relate: true },
     )
 
-    const errorChannel = await Channel.query().upsertGraphAndFetch(
+    const errorChannel = await Channel.query(
+      this.transaction,
+    ).upsertGraphAndFetch(
       {
         bookComponentId: createdBookComponent.id,
         members,
