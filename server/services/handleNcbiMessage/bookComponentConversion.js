@@ -7,17 +7,10 @@ const { NcbiNotificationMessage, BookComponent } = require('@pubsweet/models')
 
 const { pubsubManager } = require('pubsweet-server')
 
-const {
-  logger: { getRawLogger },
-} = require('@coko/server')
-
 const HandleNcbiMessage = require('./handleNcbiMessage')
 const Chapter = require('../CommandService/chapterCommands/chapter')
-const PreviewCreate = require('../bookComponent/previewCreate')
 
 const { getPubsub } = pubsubManager
-
-const logger = getRawLogger()
 
 const CONVERSION_COMPLETED = 'CONVERSION_COMPLETED'
 
@@ -28,7 +21,9 @@ class BookComponentConversion extends HandleNcbiMessage {
 
     const parsedData = await this.extractDatafromConvertedFile()
 
-    const { bookComponentId } = await NcbiNotificationMessage.query().findOne({
+    const { bookComponentId } = await NcbiNotificationMessage.query(
+      this.trx,
+    ).findOne({
       jobId: this.notification.data.id,
     })
 
@@ -38,12 +33,13 @@ class BookComponentConversion extends HandleNcbiMessage {
       ownerId,
       title,
       componentType,
-    } = await BookComponent.query().findOne({
+    } = await BookComponent.query(this.trx).findOne({
       id: bookComponentId,
     })
 
     const chapter = parsedData
       ? new Chapter({
+          transaction: this.trx,
           abstract: parsedData.metadata.abstract,
           componentType: parsedData.type,
           files: await this.transformFiles(this.notification.data.id, ownerId),
@@ -64,6 +60,7 @@ class BookComponentConversion extends HandleNcbiMessage {
           title: parsedData.metadata.title,
         })
       : new Chapter({
+          transaction: this.trx,
           id: bookComponentId,
           metadata,
           title,
@@ -78,11 +75,10 @@ class BookComponentConversion extends HandleNcbiMessage {
       id: this.bookComponent.id,
     })
 
-    if (!this.notification.hasErrors()) {
-      logger.kafka(`Start Preview job id: ${this.notification.data.id}`)
-      const previewCreate = new PreviewCreate(this.bookComponent)
-      await previewCreate.start()
-      logger.kafka(`Preview has ended job id: ${this.notification.data.id}`)
+    return {
+      bookComponent: this.bookComponent,
+      error: this.notification.hasErrors(),
+      notification: this.notification,
     }
   }
 }

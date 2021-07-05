@@ -1,7 +1,13 @@
 const { BookComponent, Book } = require('@pubsweet/models')
 
 class IncreaseFileVersionCommand {
-  constructor({ isWholeBook, latestBookComponentFile, files, ...data }) {
+  constructor({
+    isWholeBook,
+    latestBookComponentFile,
+    transaction,
+    files,
+    ...data
+  }) {
     this.isWholeBook = isWholeBook
 
     const status = data.status === 'in-review' ? 'in-review' : 'new-upload'
@@ -30,6 +36,8 @@ class IncreaseFileVersionCommand {
         name: data.metadata.filename,
       },
     ]
+
+    this.transaction = transaction
   }
 
   // eslint-disable-next-line class-methods-use-this
@@ -39,7 +47,7 @@ class IncreaseFileVersionCommand {
 
   async run() {
     const bookComponent = new BookComponent(this.data)
-    await bookComponent.save()
+    await bookComponent.save(this.transaction)
 
     let fileCover = null
 
@@ -51,6 +59,7 @@ class IncreaseFileVersionCommand {
           this.files[i],
           this.files[i].category,
           'new-upload',
+          this.transaction,
         )
 
         if (this.files[i].category === 'cover') {
@@ -60,13 +69,13 @@ class IncreaseFileVersionCommand {
     }
 
     if (fileCover) {
-      await Book.query()
+      await Book.query(this.transaction)
         .patch({ fileCover })
         .findOne({ id: bookComponent.bookId })
     }
 
     const book = await Book.query().findOne({ id: this.data.bookId })
-    await book.updateStatus()
+    await book.updateStatus(this.transaction)
 
     return bookComponent
   }

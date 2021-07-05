@@ -35,11 +35,13 @@ class BookComponentPreview extends HandleNcbiMessage {
       }`,
     )
 
-    const { bookComponentId } = await NcbiNotificationMessage.query().findOne({
+    const { bookComponentId } = await NcbiNotificationMessage.query(
+      this.trx,
+    ).findOne({
       jobId: this.notification.data.id,
     })
 
-    const bookComponent = await BookComponent.query()
+    const bookComponent = await BookComponent.query(this.trx)
       .findOne({
         id: bookComponentId,
       })
@@ -53,7 +55,7 @@ class BookComponentPreview extends HandleNcbiMessage {
       status = this.notification.hasErrors() ? 'error' : 'preview'
     }
 
-    this.bookComponent = await BookComponent.query()
+    this.bookComponent = await BookComponent.query(this.trx)
       .patch({
         status,
         metadata: bookComponent.metadata,
@@ -70,7 +72,7 @@ class BookComponentPreview extends HandleNcbiMessage {
       })
       .orderByRaw('parent_id, created desc')
 
-    await BookComponentFile.query()
+    await BookComponentFile.query(this.trx)
       .patch({
         status: this.notification.hasErrors() ? 'error' : 'preview',
       })
@@ -80,8 +82,11 @@ class BookComponentPreview extends HandleNcbiMessage {
       )
 
     // Update Book status if necessary
-    const book = await Book.query().findOne({ id: bookComponent.bookId })
-    await book.updateStatus()
+    const book = await Book.query(this.trx).findOne({
+      id: bookComponent.bookId,
+    })
+
+    await book.updateStatus(this.trx)
 
     if (!this.notification.hasErrors()) {
       notify('previewGenerated', {

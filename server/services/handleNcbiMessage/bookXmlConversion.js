@@ -11,7 +11,7 @@ class BookXmlConversion extends BookComponentConversion {
   remoteFolderPath = '/convert/xml/book/out'
 
   async handleMessage() {
-    super.handleMessage()
+    const dataConversion = super.handleMessage()
 
     // eslint-disable-next-line no-restricted-syntax
 
@@ -26,10 +26,12 @@ class BookXmlConversion extends BookComponentConversion {
     })
 
     if (parsedData) {
-      await Book.query()
+      await Book.query(this.trx)
         .patch({ title: parsedData.bookTitle })
         .findOne({ id: bookId })
     }
+
+    return dataConversion
   }
 }
 

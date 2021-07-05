@@ -85,14 +85,12 @@ class NewVersionCommand {
       { relate: true },
     )
 
-    await trx.commit()
-
     // Copy supplementary files to new Version
     const supplementaryFiles = await new BookComponent(
       savedPreviousComponent,
     ).getLatestBookComponentFiles('supplement')
 
-    await BookComponent.relatedQuery('files')
+    await BookComponent.relatedQuery('files', trx)
       .for(newVersion)
       .insert(
         supplementaryFiles.map(sf =>
@@ -118,8 +116,9 @@ class NewVersionCommand {
       )
 
     const book = await Book.query().findOne({ id: this.data.bookId })
-    await book.updateStatus()
+    await book.updateStatus(trx)
 
+    await trx.commit()
     return newVersion
   }
 }

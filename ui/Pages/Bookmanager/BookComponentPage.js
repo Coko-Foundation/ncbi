@@ -319,12 +319,10 @@ const BookComponentPage = props => {
                       <LastPublishedDate
                         bookComponent={bookComponent?.getBookComponent}
                       />
-
                       <StatusView
                         book={bookObject}
                         bookComponent={bookComponent?.getBookComponent}
                       />
-
                       {bookObject?.settings?.multiplePublishedVersions && (
                         <>
                           <Separator />

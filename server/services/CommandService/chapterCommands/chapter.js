@@ -43,7 +43,9 @@ class Chapter extends BaseCommand {
     const createdBookComponent = { data: {}, action: '' }
 
     if (bookComponent) {
-      const latestBookComponentFile = await BookComponentFile.query()
+      const latestBookComponentFile = await BookComponentFile.query(
+        data.transaction,
+      )
         .select(['*'])
         .distinctOn('book_component_files.parent_id')
         .joinEager('file')
@@ -69,6 +71,7 @@ class Chapter extends BaseCommand {
           fileId: data.fileId,
           filename: data.filename,
           ownerId: data.ownerId,
+          transaction: data.transaction,
         })
 
         createdBookComponent.data = await chapter.executeCommand(
@@ -88,6 +91,7 @@ class Chapter extends BaseCommand {
           },
           files: data.files || null,
           isWholeBook: data.isWholeBook,
+          transaction: data.transaction,
         })
 
         createdBookComponent.data = await chapter.executeCommand(

@@ -20,7 +20,7 @@ const FtpAdapter = require('../ftp/ftpAdapter')
 const logger = getRawLogger()
 
 class ExtractFiles {
-  constructor(entity) {
+  constructor(entity, trx) {
     this.entity = entity
 
     // start ftp for download
@@ -30,6 +30,7 @@ class ExtractFiles {
     this.files = {}
     this.filesCategory = {}
     this.notification = this.entity.notification.data
+    this.transaction = trx
   }
 
   async start() {
@@ -115,7 +116,7 @@ class ExtractFiles {
       source: data.source,
     })
 
-    return await fileService.save()
+    return await fileService.save(this.transaction)
   }
 
   async image(files) {

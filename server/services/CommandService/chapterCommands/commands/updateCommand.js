@@ -14,8 +14,9 @@ const DivisionService = require('../../../division/divisionService')
 
 class UpdateCommand {
   constructor(data) {
-    this.data = omit(data, ['files'])
+    this.data = omit(data, ['files', 'transaction'])
     this.files = data.files || []
+    this.transaction = data.transaction
   }
 
   // eslint-disable-next-line class-methods-use-this
@@ -24,11 +25,11 @@ class UpdateCommand {
   }
 
   async run() {
-    const { status } = await BookComponent.query().findOne({
+    const { status } = await BookComponent.query(this.transaction).findOne({
       id: this.data.id,
     })
 
-    const bookComponent = await BookComponent.query()
+    const bookComponent = await BookComponent.query(this.transaction)
       .patch({
         abstract: this.data.abstract,
         componentType: this.data.componentType,
@@ -52,6 +53,7 @@ class UpdateCommand {
           this.files[i],
           this.files[i].category,
           fileStatus,
+          this.transaction,
         )
 
         if (bookComponentFile.category === 'converted') {
@@ -65,7 +67,7 @@ class UpdateCommand {
       'source',
     )
 
-    await BookComponentFile.query()
+    await BookComponentFile.query(this.transaction)
       .patch({ status: fileStatus })
       .whereIn(
         'id',
@@ -73,7 +75,7 @@ class UpdateCommand {
       )
 
     if (converted) {
-      await SourceConvertedFile.query().insert(
+      await SourceConvertedFile.query(this.transaction).insert(
         latestSource.map(source => ({
           sourceId: source.id,
           convertedId: converted.id,
@@ -81,15 +83,18 @@ class UpdateCommand {
       )
     }
 
-    const book = await Book.query().findOne({ id: bookComponent.bookId })
-    await book.updateStatus()
+    const book = await Book.query(this.transaction).findOne({
+      id: bookComponent.bookId,
+    })
+
+    await book.updateStatus(this.transaction)
 
     return bookComponent
   }
 
   // eslint-disable-next-line class-methods-use-this
   async updateDivision(bc) {
-    const divisions = await Division.query().where({
+    const divisions = await Division.query(this.transaction).where({
       bookId: bc.bookId,
     })
 
@@ -101,7 +106,7 @@ class UpdateCommand {
       division = divisions.find(div => div.label === 'body')
     }
 
-    const divisionService = new DivisionService(division)
+    const divisionService = new DivisionService(division, this.transaction)
     await divisionService.addBookComponents([bc])
   }
 }

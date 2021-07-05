@@ -21,11 +21,13 @@ class CreateCommand {
     return 'Domain Create Command'
   }
 
-  constructor(data) {
+  constructor({ transaction, ...data }) {
     this.data = {
       ...data,
       clone_from: 'a1aaageneric',
     }
+
+    this.transaction = transaction
   }
 
   async run() {
@@ -47,6 +49,7 @@ class CreateCommand {
         status: 'new-book',
         ownerId: this.data.user,
         domainId: `${data.body.id}`,
+        transaction: this.transaction,
       })
 
       await Organisation.query()

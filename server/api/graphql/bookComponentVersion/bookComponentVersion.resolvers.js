@@ -11,15 +11,19 @@ const {
   SourceConvertedFile,
 } = require('@pubsweet/models')
 
+const { useTransaction } = require('@coko/server')
+
 const PreviewCreate = require('../../../services/bookComponent/previewCreate')
 
 const reconvertBookComponent = async (_, { id }, ctx) => {
-  const bookComponent = await BookComponent.query().findOne({ id })
+  return useTransaction(async trx => {
+    const bookComponent = await BookComponent.query().findOne({ id })
 
-  const previewCreate = new PreviewCreate(bookComponent)
-  await previewCreate.start()
+    const previewCreate = new PreviewCreate(bookComponent, trx)
+    await previewCreate.start()
 
-  return bookComponent
+    return bookComponent
+  })
 }
 
 const updateTagFile = async (_, { id, tag }, ctx) => {

@@ -9,6 +9,7 @@ class OverwriteCommand {
     ownerId,
     filename,
     latestBookComponentFile,
+    transaction,
   }) {
     this.data = {
       ...bookComponent,
@@ -23,6 +24,8 @@ class OverwriteCommand {
     this.latestBookComponentFile = latestBookComponentFile
 
     this.oldFileId = bookComponent.metadata.fileId
+
+    this.transaction = transaction
   }
 
   // eslint-disable-next-line class-methods-use-this
@@ -36,7 +39,7 @@ class OverwriteCommand {
     try {
       const updatedBookComponent = await bookComponent.save()
 
-      BookComponentFile.query()
+      BookComponentFile.query(this.transaction)
         .patch({
           created: new Date().toISOString(),
           fileId: updatedBookComponent.metadata.fileId,
@@ -44,7 +47,7 @@ class OverwriteCommand {
         })
         .findOne({ id: this.latestBookComponentFile[0].id })
 
-      await File.query()
+      await File.query(this.transaction)
         .delete()
         .findOne({ id: this.latestBookComponentFile[0].fileId })
 

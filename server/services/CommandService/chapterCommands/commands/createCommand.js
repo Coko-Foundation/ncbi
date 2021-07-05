@@ -30,6 +30,8 @@ class CreateCommand {
         name: data.filename,
       },
     ]
+
+    this.transaction = data.transaction
   }
 
   // eslint-disable-next-line class-methods-use-this
@@ -48,7 +50,7 @@ class CreateCommand {
       divisionId: division.id,
     })
 
-    const createdBookComponent = await bookComponent.save()
+    const createdBookComponent = await bookComponent.save(this.transaction)
 
     await this.updateDivision(createdBookComponent)
 
@@ -66,7 +68,7 @@ class CreateCommand {
     await this.createChannels(createdBookComponent)
 
     const book = await Book.query().findOne({ id: this.data.bookId })
-    await book.updateStatus()
+    await book.updateStatus(this.transaction)
 
     return createdBookComponent
   }
@@ -78,6 +80,7 @@ class CreateCommand {
           { ...f, bookComponentId: data.id },
           f.category,
           'new-upload',
+          this.transaction,
         )
       })
     }

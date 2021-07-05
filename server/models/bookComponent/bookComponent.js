@@ -285,10 +285,10 @@ class BookComponent extends BaseModel {
     }
   }
 
-  async addFile(file, category, status = null) {
+  async addFile(file, category, status = null, transaction = null) {
     const { model: BookComponentFile } = require('../bookComponentFile')
 
-    const bookComponentFileExists = await BookComponentFile.query()
+    const bookComponentFileExists = await BookComponentFile.query(transaction)
       .alias('bookComponentFile')
       .joinEager('file')
       .where({
@@ -312,7 +312,10 @@ class BookComponent extends BaseModel {
       )
     }
 
-    const bookComponentFile = await BookComponent.relatedQuery('files')
+    const bookComponentFile = await BookComponent.relatedQuery(
+      'files',
+      transaction,
+    )
       .for(this)
       .insert({
         bookComponentVersionId: null,
@@ -325,6 +328,7 @@ class BookComponent extends BaseModel {
         tag: file.tag || maxElement.tag,
       })
       .returning('*')
+      .debug()
 
     return bookComponentFile
   }

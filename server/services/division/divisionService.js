@@ -4,8 +4,9 @@ const { Division, BookComponent } = require('@pubsweet/models')
 const BookComponentOrder = require('../bookComponent/bookComponentOrder')
 
 class DivisionService {
-  constructor(data) {
+  constructor(data, transaction) {
     this.baseModel = new Division(data)
+    this.transaction = transaction
   }
 
   get model() {
@@ -18,7 +19,7 @@ class DivisionService {
 
   // eslint-disable-next-line class-methods-use-this
   async findAndRemoveFromDivision(bookComponent) {
-    const divisions = await Division.query().where({
+    const divisions = await Division.query(this.transaction).where({
       bookId: this.baseModel.bookId,
     })
 
@@ -36,7 +37,7 @@ class DivisionService {
           this.baseModel.bookComponents = division.bookComponents
         }
 
-        return await Division.query()
+        return await Division.query(this.transaction)
           .patch({
             bookComponents: division.bookComponents,
           })
@@ -44,7 +45,7 @@ class DivisionService {
       }),
     )
 
-    const bookComponents = await BookComponent.query().where({
+    const bookComponents = await BookComponent.query(this.transaction).where({
       bookId: this.baseModel.bookId,
       parentId: null,
     })
@@ -65,7 +66,7 @@ class DivisionService {
 
     await Promise.all(
       bookComponentsUpdate.map(async bcU => {
-        return await BookComponent.query()
+        return await BookComponent.query(this.transaction)
           .patch({ bookComponents: bcU.bookComponents })
           .findOne({ id: bcU.id })
       }),
@@ -83,7 +84,7 @@ class DivisionService {
       }
     })
 
-    await BookComponent.query()
+    await BookComponent.query(this.transaction)
       .patch({ divisionId: this.baseModel.id })
       .whereIn(
         'id',
@@ -94,10 +95,10 @@ class DivisionService {
     await orderService.orderBy()
   }
 
-  static async getDivision(data) {
+  static async getDivision(data, transaction) {
     const division = await Division.query().findOne(data)
 
-    const divisionService = new DivisionService(division)
+    const divisionService = new DivisionService(division, transaction)
 
     return divisionService
   }

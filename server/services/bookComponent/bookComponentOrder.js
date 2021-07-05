@@ -4,20 +4,21 @@ const { Book, BookComponent } = require('@pubsweet/models')
 class BookComponentOrder {
   constructor(entity) {
     this.entity = entity
+    this.transaction = entity.transaction || null
   }
 
   async orderBy(orderBy = null) {
     let order = orderBy
 
     if (!order) {
-      const book = await Book.query().findOne({
+      const book = await Book.query(this.transaction).findOne({
         id: this.entity.baseModel.bookId,
       })
 
       order = (book.settings.toc || {}).order_chapters_by || 'manual'
     }
 
-    let bookComponents = await BookComponent.query().whereIn(
+    let bookComponents = await BookComponent.query(this.transaction).whereIn(
       'id',
       this.entity.baseModel.bookComponents,
     )
@@ -83,7 +84,7 @@ class BookComponentOrder {
     }
 
     return await this.entity.baseModel.constructor
-      .query()
+      .query(this.transaction)
       .patch({
         bookComponents: bookComponents.map(bc => bc.id),
       })

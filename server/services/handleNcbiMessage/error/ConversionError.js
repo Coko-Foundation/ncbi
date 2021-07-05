@@ -26,12 +26,12 @@ class ConversionError extends Error {
       )
 
       if (status === 3 && notices.length === 0) {
-        await Errors.query().insert({
+        await Errors.query(this.entity.trx).insert({
           bookComponentId: bookComponent.id,
           jobId: id,
         })
       } else {
-        await Errors.query().insert(
+        await Errors.query(this.entity.trx).insert(
           notices.map(notice =>
             Object.assign(pick(notice, ['assignee', 'severity', 'message']), {
               noticeTypeName: notice.notice_type_name,
