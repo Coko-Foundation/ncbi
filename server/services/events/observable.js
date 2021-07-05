@@ -21,8 +21,10 @@ class Observable {
 
   notifyObservers(message) {
     for (let i = this.observers.length - 1; i >= 0; i--) {
-      const listener = new Model[this.observers[i]]()
-      listener.handle(message)
+      if (Model[this.observers[i]]) {
+        const listener = new Model[this.observers[i]]()
+        listener.handle(message)
+      }
     }
   }
 }

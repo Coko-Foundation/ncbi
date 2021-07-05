@@ -41,24 +41,10 @@ class FtpSubmitPackage extends HandleNcbiMessage {
             formatChapterDate: null,
           },
           user: null,
+          transaction: this.trx,
         })
 
         book = await domain.executeCommand('create')
-
-        // create bookComponent only for the case of wholebook scenario
-        // with empty filename
-        if (book.settings && book.settings.chapterIndependently === false) {
-          await Chapter.createVersion({
-            bookId: book.id,
-            versionName: '1',
-            componentType: 'chapter',
-            filename: null,
-            fileId: null,
-            ownerId: null,
-            files: [],
-            isWholeBook: true,
-          })
-        }
       } else {
         throw Error(
           `There is no book id ${submitMeta.domainId} for publisher ${this.notification.data.publisher}`,
@@ -83,6 +69,7 @@ class FtpSubmitPackage extends HandleNcbiMessage {
       ownerId: null,
       files,
       isWholeBook: submitMeta.submissionType === 'book',
+      transaction: this.trx,
     })
 
     let iteration = {}
@@ -106,7 +93,11 @@ class FtpSubmitPackage extends HandleNcbiMessage {
 
     while (!msg.done) {
       const data = msg.value
-      const chapter = new Chapter({ id: createdBookComponent.id })
+
+      const chapter = new Chapter({
+        id: createdBookComponent.id,
+        transaction: this.trx,
+      })
 
       await chapter.executeCommand('submitComponent')
 
@@ -143,7 +134,7 @@ class FtpSubmitPackage extends HandleNcbiMessage {
   }
 
   async messageProcessed() {
-    return await NcbiNotificationMessage.query()
+    return await NcbiNotificationMessage.query(this.trx)
       .patch({
         proccessed: true,
       })

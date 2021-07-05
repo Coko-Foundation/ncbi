@@ -1,6 +1,6 @@
 /* eslint-disable no-shadow */
-const Observable = require('./observable')
 const config = require('config')
+const Observable = require('./observable')
 
 class EventService {
   constructor(config) {

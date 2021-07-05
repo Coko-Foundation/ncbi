@@ -19,8 +19,12 @@ class HandleNcbiMessage {
     this.notification = notification
   }
 
-  setExtract(extract) {
+  async setExtract(extract) {
     this.extract = extract
+  }
+
+  setTransaction(trx) {
+    this.trx = trx
   }
 
   // eslint-disable-next-line class-methods-use-this
@@ -34,7 +38,7 @@ class HandleNcbiMessage {
 
   // eslint-disable-next-line class-methods-use-this
   async messageProcessed() {
-    return await NcbiNotificationMessage.query()
+    return await NcbiNotificationMessage.query(this.trx)
       .patch({
         proccessed: true,
       })

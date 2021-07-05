@@ -12,12 +12,13 @@ const PackageCollection = require('../ncbiConnectionManager/packageCollection')
 const logger = getRawLogger()
 
 class PreviewCreate {
-  constructor(bookComponent) {
+  constructor(bookComponent, transaction) {
     this.bookComponent = bookComponent
+    this.transaction = transaction
   }
 
   async start() {
-    const files = await BookComponentFile.query()
+    const files = await BookComponentFile.query(this.transaction)
       .select(['*'])
       .distinctOn('book_component_files.parent_id')
       .joinEager('file')
@@ -106,11 +107,11 @@ class PreviewCreate {
         : 'loading-preview'
 
     // Update BookComponent
-    await BookComponent.query()
+    await BookComponent.query(this.transaction)
       .patch({ status })
       .findOne({ id: this.bookComponent.id })
 
-    await BookComponentFile.query()
+    await BookComponentFile.query(this.transaction)
       .patch({ status: 'loading-preview' })
       .whereIn(
         'id',
@@ -118,7 +119,7 @@ class PreviewCreate {
       )
 
     const book = await Book.query().findOne({ id: this.bookComponent.bookId })
-    await book.updateStatus()
+    await book.updateStatus(this.transaction)
   }
 }
 

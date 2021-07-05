@@ -5,12 +5,15 @@
 
 const {
   logger: { getRawLogger },
+  useTransaction,
 } = require('@coko/server')
 
-const { ActivityLog } = require('@pubsweet/models')
+const { ActivityLog, Events } = require('@pubsweet/models')
 
 const NcbiParse = require('../handleNcbiMessage/ncbiParse')
 const ExtractFactory = require('../ExtractFiles/ExtractFactory')
+
+// const notify = require('../notify')
 
 const logger = getRawLogger()
 class StreamConsumer {
@@ -71,7 +74,7 @@ class StreamConsumer {
     }
   }
 
-  setupStreamToEntity(Entity, topic, Error, restart) {
+  setupStreamToEntity(Entity, topic, Error, route, restart) {
     this.stream[topic].on('data', async msgs => {
       const entity = new Entity()
 
@@ -106,23 +109,30 @@ class StreamConsumer {
               id: savedActivity.id,
             })
 
-          logger.kafka(`Start extract files of notification`)
+          const eventData = await useTransaction(async trx => {
+            entity.setTransaction(trx)
+            logger.kafka(`Start extract files of notification`)
 
-          const extractFiles = ExtractFactory.create(entity)
+            const extractFiles = ExtractFactory.create(entity, trx)
 
-          if (extractFiles) {
-            await extractFiles.start()
-            entity.setExtract(extractFiles)
-          }
+            if (extractFiles) {
+              await extractFiles.start()
+              entity.setExtract(extractFiles)
+            }
 
-          await entity.handleMessage()
+            const result = await entity.handleMessage()
 
-          if (ncbiParse.hasErrors()) {
-            const errors = new Error(entity)
-            await errors.handleError()
-          }
+            if (ncbiParse.hasErrors()) {
+              const errors = new Error(entity)
+              await errors.handleError()
+            }
 
-          await entity.messageProcessed()
+            await entity.messageProcessed()
+
+            return result
+          })
+
+          Events.notify(`${route}End`, eventData)
         }
       }
     })
@@ -140,9 +150,6 @@ class StreamConsumer {
 
       await restart()
     })
-
-    // eslint-disable-next-line no-console
-    // console.log(this.stream)
   }
 }
 

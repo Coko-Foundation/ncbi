@@ -3,6 +3,7 @@ const { BookComponent, BookComponentFile, Book } = require('@pubsweet/models')
 class SubmitComponent {
   constructor(data) {
     this.id = data.id
+    this.transaction = data.transaction
   }
 
   // eslint-disable-next-line class-methods-use-this
@@ -11,24 +12,28 @@ class SubmitComponent {
   }
 
   async run() {
-    const bookComponent = await BookComponent.query()
+    const bookComponent = await BookComponent.query(this.transaction)
       .patch({ status: 'converting' })
       .findOne({ id: this.id })
       .returning('*')
 
     const filesConverted = await bookComponent.getLatestBookComponentFiles(
       'source',
+      this.transaction,
     )
 
-    await BookComponentFile.query()
+    await BookComponentFile.query(this.transaction)
       .patch({ status: 'converting' })
       .whereIn(
         'id',
         filesConverted.map(f => f.id),
       )
 
-    const book = await Book.query().findOne({ id: bookComponent.bookId })
-    await book.updateStatus()
+    const book = await Book.query(this.transaction).findOne({
+      id: bookComponent.bookId,
+    })
+
+    await book.updateStatus(this.transaction)
   }
 }
 

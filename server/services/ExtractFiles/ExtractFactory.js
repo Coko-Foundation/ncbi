@@ -10,13 +10,13 @@ const Submitted = require('./Submitted')
 const WordConverted = require('./WordConverted')
 
 class ExtractFactory {
-  static create(entity) {
+  static create(entity, trx) {
     if (entity instanceof BookComponentConversion) {
-      return new WordConverted(entity)
+      return new WordConverted(entity, trx)
     }
 
     if (entity instanceof FtpSubmitPackage) {
-      return new Submitted(entity)
+      return new Submitted(entity, trx)
     }
 
     logger.kafka(`No Extraction needed`)

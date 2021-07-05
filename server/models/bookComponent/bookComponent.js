@@ -285,10 +285,10 @@ class BookComponent extends BaseModel {
     }
   }
 
-  async addFile(file, category, status = null) {
+  async addFile(file, category, status = null, transaction = null) {
     const { model: BookComponentFile } = require('../bookComponentFile')
 
-    const bookComponentFileExists = await BookComponentFile.query()
+    const bookComponentFileExists = await BookComponentFile.query(transaction)
       .alias('bookComponentFile')
       .joinEager('file')
       .where({
@@ -312,7 +312,10 @@ class BookComponent extends BaseModel {
       )
     }
 
-    const bookComponentFile = await BookComponent.relatedQuery('files')
+    const bookComponentFile = await BookComponent.relatedQuery(
+      'files',
+      transaction,
+    )
       .for(this)
       .insert({
         bookComponentVersionId: null,
@@ -329,11 +332,11 @@ class BookComponent extends BaseModel {
     return bookComponentFile
   }
 
-  async getLatestBookComponentFiles(category) {
+  async getLatestBookComponentFiles(category, trx) {
     const { BookComponentFile } = require('@pubsweet/models')
 
     // eslint-disable-next-line no-return-await
-    return await BookComponentFile.query()
+    return await BookComponentFile.query(trx)
       .select(['*'])
       .distinctOn('book_component_files.parent_id')
       .joinEager('file')
@@ -346,7 +349,7 @@ class BookComponent extends BaseModel {
       )
   }
 
-  async createTeams() {
+  async createTeams(trx) {
     const { Team } = require('@pubsweet/models')
 
     const teams = [
@@ -371,7 +374,7 @@ class BookComponent extends BaseModel {
     ]
 
     // eslint-disable-next-line no-return-await
-    return await Team.query().insert(teams).returning('*')
+    return await Team.query(trx).insert(teams).returning('*')
   }
 }
 

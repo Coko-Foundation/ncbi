@@ -394,11 +394,11 @@ class Book extends BaseModel {
     return this.$query().joinEager('abstractCover')
   }
 
-  async updateStatus() {
+  async updateStatus(transaction = null) {
     const { model: BookComponent } = require('../bookComponent')
     let status = null
 
-    const bookComponents = await BookComponent.query().where({
+    const bookComponents = await BookComponent.query(transaction).where({
       bookId: this.id,
       parentId: null,
     })
@@ -417,7 +417,7 @@ class Book extends BaseModel {
 
       const [
         bookComponentFile,
-      ] = await bookComponent.getLatestBookComponentFiles('source')
+      ] = await bookComponent.getLatestBookComponentFiles('source', transaction)
 
       if (this.status !== bookComponentFile.status) {
         status = bookComponentFile.status
@@ -425,7 +425,10 @@ class Book extends BaseModel {
     }
 
     if (status) {
-      await Book.query().patch({ status }).findOne({ id: this.id }).debug()
+      await Book.query(transaction)
+        .patch({ status })
+        .findOne({ id: this.id })
+        .debug()
     }
   }
 
@@ -467,11 +470,11 @@ class Book extends BaseModel {
     )
   }
 
-  static async create(data) {
+  static async create({ transaction, ...data }) {
     const { model: Division } = require('../division')
     // Create Book
     const book = new Book(data)
-    const savedBook = await book.save()
+    const savedBook = await book.save(transaction)
 
     // Create Division
     const createdDivisions = await Promise.all(
@@ -482,14 +485,14 @@ class Book extends BaseModel {
             bookComponents: [],
             bookId: book.id,
             label,
-          }).save(),
+          }).save(transaction),
       ),
     )
 
     // Update Divisions to the book
     savedBook.divisions = createdDivisions.map(d => d.id)
 
-    await savedBook.save()
+    await savedBook.save(transaction)
 
     const bookTeams = Book.Teams()
 
@@ -497,7 +500,7 @@ class Book extends BaseModel {
       Object.keys(bookTeams).map(
         async team =>
           // eslint-disable-next-line no-return-await
-          await Team.query().upsertGraphAndFetch({
+          await Team.query(transaction).upsertGraphAndFetch({
             name: bookTeams[team].name,
             objectId: savedBook.id,
             objectType: savedBook.type,
