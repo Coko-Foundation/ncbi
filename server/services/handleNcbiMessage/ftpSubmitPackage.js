@@ -1,8 +1,5 @@
-/* eslint-disable consistent-return */
 /* eslint-disable no-return-await */
-/* eslint-disable no-console */
 /* eslint-disable no-await-in-loop */
-/* eslint-disable no-restricted-syntax */
 const {
   NcbiNotificationMessage,
   // ActivityLog,
@@ -25,95 +22,58 @@ const { PackageCollection, Domain } = require('..')
 class FtpSubmitPackage extends HandleNcbiMessage {
   remoteFolderPath = '/submit'
   async handleMessage() {
-    for (const notification of this.notifications) {
-      const incomingMessage = new NcbiNotificationMessage({
-        jobId: notification.data.id,
-        data: notification.data,
-        topic: notification.topic,
-      })
+    const submitMeta = new SubmitMeta(
+      this.extract.files[this.notification.data.id]['meta.xml'],
+    )
 
-      await incomingMessage.save()
+    let book = await this.checkBookBySubmitId(submitMeta.bookSubmitId)
 
-      // await ActivityLog.query()
-      //   .patch({ objectId: incomingMessageSaved.id })
-      //   .findOne({
-      //     id: notification.id,
-      //   })
+    if (!book) {
+      if (submitMeta.submissionType === 'book') {
+        const domain = new Domain({
+          bookSubmitId: submitMeta.bookSubmitId,
+          title: submitMeta.bookSubmitId,
+          workflow: submitMeta.workflow,
+          organisationId: this.organization.id,
+          settings: {
+            chapterIndependently: false,
+            formatPublicationDate: 'YYYY',
+            formatChapterDate: null,
+          },
+          user: null,
+        })
 
-      const submitMeta = new SubmitMeta(
-        this.extract.files[notification.data.id]['meta.xml'],
-      )
+        book = await domain.executeCommand('create')
 
-      const organization = await Organisation.query().findOne({
-        abbreviation: notification.data.publisher,
-      })
-
-      if (!organization) {
+        // create bookComponent only for the case of wholebook scenario
+        // with empty filename
+        if (book.settings && book.settings.chapterIndependently === false) {
+          await Chapter.createVersion({
+            bookId: book.id,
+            versionName: '1',
+            componentType: 'chapter',
+            filename: null,
+            fileId: null,
+            ownerId: null,
+            files: [],
+            isWholeBook: true,
+          })
+        }
+      } else {
         throw Error(
-          `There is not a organization in the bcms with abbrevation ${notification.data.publisher}`,
+          `There is no book id ${submitMeta.domainId} for publisher ${this.notification.data.publisher}`,
         )
       }
-
-      const checkNumber = /\d/.test(submitMeta.bookSubmitId)
-
-      let [book] = await Book.query()
-        .where(builder => {
-          builder
-            .where(
-              'alias',
-              checkNumber ? submitMeta.bookSubmitId.replace(/\D/g, '') : 0,
-            )
-            .orWhere('bookSubmitId', submitMeta.bookSubmitId)
-        })
-        .andWhere({ organisationId: organization.id })
-
-      if (!book) {
-        if (submitMeta.submissionType === 'book') {
-          const domain = new Domain({
-            bookSubmitId: submitMeta.bookSubmitId,
-            title: submitMeta.bookSubmitId,
-            workflow: submitMeta.workflow,
-            organisationId: organization.id,
-            settings: {
-              chapterIndependently: false,
-              formatPublicationDate: 'YYYY',
-              formatChapterDate: null,
-            },
-            user: null,
-          })
-
-          book = await domain.executeCommand('create')
-
-          // create bookComponent only for the case of wholebook scenario
-          // with empty filename
-          if (book.settings && book.settings.chapterIndependently === false) {
-            await Chapter.createVersion({
-              bookId: book.id,
-              versionName: '1',
-              componentType: 'chapter',
-              filename: null,
-              fileId: null,
-              ownerId: null,
-              files: [],
-              isWholeBook: true,
-            })
-          }
-        } else {
-          throw Error(
-            `There is no book id ${submitMeta.domainId} for publisher ${notification.data.publisher}`,
-          )
-        }
-      }
-
-      await this.sentForConversion(book, notification, submitMeta)
     }
+
+    await this.sentForConversion(book, submitMeta)
   }
 
   // eslint-disable-next-line class-methods-use-this
-  async sentForConversion(book, notification, submitMeta) {
-    const files = await this.transformFiles(notification.data.id)
+  async sentForConversion(book, submitMeta) {
+    const files = await this.transformFiles(this.notification.data.id)
 
-    const { source } = this.extract.filesCategory[notification.data.id]
+    const { source } = this.extract.filesCategory[this.notification.data.id]
 
     const { data: createdBookComponent } = await Chapter.createVersion({
       bookId: book.id,
@@ -155,24 +115,42 @@ class FtpSubmitPackage extends HandleNcbiMessage {
     }
   }
 
+  async checkBookBySubmitId(bookSubmitId) {
+    const isAlias = /^BCMS.+\d$/.test(bookSubmitId)
+
+    const search = {
+      organisationId: this.organization.id,
+    }
+
+    if (isAlias) {
+      search.alias = bookSubmitId.replace(/\D/g, '')
+    } else {
+      search.bookSubmitId = bookSubmitId
+    }
+
+    const [book] = await Book.query().where(search)
+
+    return book
+  }
+
   // eslint-disable-next-line class-methods-use-this
-  async validateMessage() {
-    return true
+  async validateMessage(notification) {
+    this.organization = await Organisation.query().findOne({
+      abbreviation: notification.data.publisher,
+    })
+
+    return this.organization
   }
 
   async messageProcessed() {
-    return await Promise.all(
-      this.notifications.map(async notification => {
-        await NcbiNotificationMessage.query()
-          .patch({
-            proccessed: true,
-          })
-          .findOne({
-            jobId: notification.data.id,
-            proccessed: false,
-          })
-      }),
-    )
+    return await NcbiNotificationMessage.query()
+      .patch({
+        proccessed: true,
+      })
+      .findOne({
+        jobId: this.notification.data.id,
+        proccessed: false,
+      })
   }
 }
 

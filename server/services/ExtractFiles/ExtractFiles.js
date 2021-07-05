@@ -29,6 +29,7 @@ class ExtractFiles {
 
     this.files = {}
     this.filesCategory = {}
+    this.notification = this.entity.notification.data
   }
 
   async start() {
@@ -39,34 +40,34 @@ class ExtractFiles {
   async downLoadFile() {
     await this.service.connection()
 
-    for (const val of this.entity.notifications) {
-      if (val.data.remoteFiles) {
-        logger.kafka(
-          `Download file from ftp for parsing: ${this.entity.remoteFolderPath}/${val.data.remoteFiles} ${val.data.id}`,
-        )
+    if (this.notification.remoteFiles) {
+      logger.kafka(
+        `Download file from ftp for parsing: ${this.entity.remoteFolderPath}/${this.notification.remoteFiles} ${this.notification.id}`,
+      )
 
-        const zipStream = []
-        const zipTransform = await new stream.Transform()
+      const zipStream = []
+      const zipTransform = await new stream.Transform()
 
-        // eslint-disable-next-line no-underscore-dangle
-        zipTransform._transform = async (fileChunk, encoding, callback) => {
-          zipStream.push(Buffer.from(fileChunk))
-          callback()
-        }
-
-        await this.service.receive(
-          zipTransform,
-          `${this.entity.remoteFolderPath}/${val.data.remoteFiles}`,
-        )
-
-        zipTransform.pipe(process.stdout)
-
-        logger.kafka(`Unzip stream ${val.data.id}`)
-
-        this.files[val.data.id] = await this.unzipFile(Buffer.concat(zipStream))
-
-        await this.categorizeFiles(val.data.id)
+      // eslint-disable-next-line no-underscore-dangle
+      zipTransform._transform = async (fileChunk, encoding, callback) => {
+        zipStream.push(Buffer.from(fileChunk))
+        callback()
       }
+
+      await this.service.receive(
+        zipTransform,
+        `${this.entity.remoteFolderPath}/${this.notification.remoteFiles}`,
+      )
+
+      zipTransform.pipe(process.stdout)
+
+      logger.kafka(`Unzip stream ${this.notification.id}`)
+
+      this.files[this.notification.id] = await this.unzipFile(
+        Buffer.concat(zipStream),
+      )
+
+      await this.categorizeFiles(this.notification.id)
     }
 
     await this.service.close()

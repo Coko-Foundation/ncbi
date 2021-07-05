@@ -41,11 +41,27 @@ class NcbiParse {
 
   async saveNotification() {
     const { topic, id } = this.data
+
+    const notification = await NcbiNotificationMessage.query().findOne({
+      jobId: id,
+    })
+
+    if (notification) {
+      // eslint-disable-next-line no-return-await
+      return await NcbiNotificationMessage.query()
+        .patch({ data: JSON.stringify(this.data), topic })
+        .findOne({ jobId: id })
+        .returning('*')
+    }
+
+    const incomingMessage = new NcbiNotificationMessage({
+      jobId: id,
+      data: this.data,
+      topic,
+    })
+
     // eslint-disable-next-line no-return-await
-    return await NcbiNotificationMessage.query()
-      .patch({ data: JSON.stringify(this.data), topic })
-      .findOne({ jobId: id })
-      .returning('*')
+    return await incomingMessage.save()
   }
 
   hasErrors() {

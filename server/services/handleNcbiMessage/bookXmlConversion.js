@@ -14,22 +14,21 @@ class BookXmlConversion extends BookComponentConversion {
     super.handleMessage()
 
     // eslint-disable-next-line no-restricted-syntax
-    for (const notification of this.notifications) {
-      const parsedData = await this.extractDatafromConvertedFile(notification)
 
-      const notificationData = await NcbiNotificationMessage.query().findOne({
-        jobId: notification.data.id,
-      })
+    const parsedData = await this.extractDatafromConvertedFile()
 
-      const { bookId } = await BookComponent.query().findOne({
-        id: notificationData.bookComponentId,
-      })
+    const notificationData = await NcbiNotificationMessage.query().findOne({
+      jobId: this.notification.data.id,
+    })
 
-      if (parsedData) {
-        await Book.query()
-          .patch({ title: parsedData.bookTitle })
-          .findOne({ id: bookId })
-      }
+    const { bookId } = await BookComponent.query().findOne({
+      id: notificationData.bookComponentId,
+    })
+
+    if (parsedData) {
+      await Book.query()
+        .patch({ title: parsedData.bookTitle })
+        .findOne({ id: bookId })
     }
   }
 }
