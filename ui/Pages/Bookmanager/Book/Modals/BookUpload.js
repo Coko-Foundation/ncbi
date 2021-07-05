@@ -7,7 +7,8 @@
 import React, { useState, useContext, useEffect } from 'react'
 import { useMutation } from '@apollo/client'
 import isEmpty from 'lodash/isEmpty'
-import cloneDeep from 'lodash/cloneDeep'
+import { getOperationName } from '@apollo/client/utilities'
+
 import styled from 'styled-components'
 import { v4 as uuid } from 'uuid'
 
@@ -286,37 +287,7 @@ export default ({ book }) => {
               })
 
               uploadBookComponent({
-                update: (store, { data: { uploadConvertFiles } }) => {
-                  // Read the data from our cache for this query.
-                  const data = cloneDeep(
-                    store.readQuery({
-                      query: query.GET_BOOK_USERS,
-                      variables: {
-                        id: book.id,
-                        input: {
-                          skip: 0,
-                          sort: { direction: 'asc', field: ['username'] },
-                          take: 10,
-                        },
-                      },
-                    }),
-                  )
-
-                  data.getBook.divisions = uploadConvertFiles.divisions
-
-                  store.writeQuery({
-                    data,
-                    query: query.GET_BOOK_USERS,
-                    variables: {
-                      id: book.id,
-                      input: {
-                        skip: 0,
-                        sort: { direction: 'asc', field: ['username'] },
-                        take: 10,
-                      },
-                    },
-                  })
-                },
+                refetchQueries: [getOperationName(query.GET_BOOK_USERS)],
                 variables: {
                   files: fileList
                     .filter(f => f.status !== 'uploaded')
