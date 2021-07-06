@@ -8,6 +8,8 @@ const FixedLoader = styled.div`
   bottom: 10%;
   color: ${th('colorPrimary')};
   display: flex;
+  /* stylelint-disable-next-line declaration-no-important */
+  height: 54px !important;
   padding: 10px;
   position: fixed;
   right: 2%;
