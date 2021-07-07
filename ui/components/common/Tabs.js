@@ -36,12 +36,20 @@ const TabContent = styled.div`
 `
 // #endregion
 
-const Tabs = ({ activeKey, className, tabItems, outlined, rightComponent }) => {
+const Tabs = ({
+  activeKey,
+  className,
+  tabItems,
+  outlined,
+  rightComponent,
+  onChangeTab,
+}) => {
   const [allTabs, setAllTabs] = useState([])
   const [activeTab, setActiveTab] = useState(activeKey)
 
   const onClickTabItem = key => {
     setActiveTab(key)
+    onChangeTab && onChangeTab(key)
   }
 
   useEffect(() => {
@@ -84,6 +92,8 @@ Tabs.propTypes = {
   tabItems: PropTypes.arrayOf(PropTypes.element),
   /** An optional component aligned to the right */
   rightComponent: PropTypes.node,
+  /** Function to run when the tab changes */
+  onChangeTab: PropTypes.func,
 }
 
 Tabs.defaultProps = {
@@ -91,6 +101,7 @@ Tabs.defaultProps = {
   outlined: false,
   tabItems: [],
   rightComponent: null,
+  onChangeTab: null,
 }
 
 export default Tabs

@@ -50,10 +50,15 @@ const SysAdminPage = props => {
     },
   ]
 
+  /* Handle saving last visited in localstorage */
+  const activeKey = localStorage.getItem(`dash-tab-key`) || sections[0].key
+  const handleChangeTab = key => localStorage.setItem(`dash-tab-key`, key)
+
   return (
     <Root>
       <Tabs
-        activeKey={sections[0].key}
+        activeKey={activeKey}
+        onChangeTab={handleChangeTab}
         tabItems={isPDF2XMLVendor ? [BooksCollectionsTab] : sections}
       />
     </Root>

@@ -1207,6 +1207,15 @@ const COMMENTS_SUBSCRIPTION = gql`
   }
 `
 
+const GET_ORGANIZATION = gql`
+  query GetOrganisation($id: ID!) {
+    getOrganisation(id: $id) {
+      id
+      name
+    }
+  }
+`
+
 export default {
   UPDATE_BOOK,
   UPDATE_BOOK_COMPONENT,
@@ -1242,4 +1251,5 @@ export default {
   GET_COMMENTS,
   UPDATE_ISSUE,
   COMMENTS_SUBSCRIPTION,
+  GET_ORGANIZATION,
 }
