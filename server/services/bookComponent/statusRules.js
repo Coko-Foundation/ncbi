@@ -1,27 +1,27 @@
 const BOOK_COMPONENT_STATUS = {
-  error: [{ by: ['userIsAuthor'], status: 'preview' }],
+  error: [{ by: ['isSysAdmin', 'userIsAuthor'], status: 'preview' }],
   preview: [
-    { by: ['userIsAuthor', 'userIsEditor'], status: 'in-review' },
-    { by: ['userIsEditor'], status: 'pre-published' },
-    { by: ['userIsEditor'], status: 'published' },
+    { by: ['isSysAdmin', 'userIsAuthor', 'userIsEditor'], status: 'in-review' },
+    { by: ['isSysAdmin', 'userIsEditor'], status: 'pre-published' },
+    { by: ['isSysAdmin', 'userIsEditor'], status: 'published' },
   ],
   'in-review': [
     {
-      by: ['userIsPreviewer'],
+      by: ['isSysAdmin', 'userIsPreviewer'],
       customRule: ['allReviewsApproved'],
       status: 'approve',
     },
-    { by: ['userIsEditor'], status: 'pre-published' },
-    { by: ['userIsEditor'], status: 'published' },
+    { by: ['isSysAdmin', 'userIsEditor'], status: 'pre-published' },
+    { by: ['isSysAdmin', 'userIsEditor'], status: 'published' },
   ],
   approve: [
-    { by: ['userIsEditor'], status: 'pre-published' },
-    { by: ['userIsEditor'], status: 'published' },
-    { by: ['userIsEditor'], status: 'in-review' },
+    { by: ['isSysAdmin', 'userIsEditor'], status: 'pre-published' },
+    { by: ['isSysAdmin', 'userIsEditor'], status: 'published' },
+    { by: ['isSysAdmin', 'userIsEditor'], status: 'in-review' },
   ],
   'pre-published': [
-    { by: ['userIsEditor'], status: 'published' },
-    { by: ['userIsEditor'], status: 'in-review' },
+    { by: ['isSysAdmin', 'userIsEditor'], status: 'published' },
+    { by: ['isSysAdmin', 'userIsEditor'], status: 'in-review' },
   ],
   published: [],
 }

@@ -43,22 +43,24 @@ class BookComponentService {
       userId,
     )
 
-    const bookComponentFile = await BookComponentFile.query()
-      .select(['*'])
-      .distinctOn('parent_id')
-      .where({
-        bookComponentId: bookComponent.id,
-      })
-      .orderByRaw('parent_id, created desc')
+    if (bookComponent) {
+      const bookComponentFile = await BookComponentFile.query()
+        .select(['*'])
+        .distinctOn('parent_id')
+        .where({
+          bookComponentId: bookComponent.id,
+        })
+        .orderByRaw('parent_id, created desc')
 
-    await BookComponentFile.query()
-      .patch({
-        status: 'published',
-      })
-      .whereIn(
-        'id',
-        bookComponentFile.map(bcf => bcf.id),
-      )
+      await BookComponentFile.query()
+        .patch({
+          status: 'published',
+        })
+        .whereIn(
+          'id',
+          bookComponentFile.map(bcf => bcf.id),
+        )
+    }
 
     return bookComponent
   }
