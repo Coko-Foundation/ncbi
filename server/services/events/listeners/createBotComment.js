@@ -24,10 +24,6 @@ class CreateBotComment {
   async handle({ user, data }) {
     const pubsub = await getPubsub()
 
-    if (data.every(d => d === false)) return false
-
-    data = data.filter(d => !!d)
-
     const channels = await Channel.query().whereIn(
       'bookComponentId',
       data.map(bc => bc.id),

@@ -453,16 +453,20 @@ const publishBookComponents = async (_, { bookComponent }, ctx) => {
     ),
   )
 
-  const publishedVersions = await Promise.all(
+  let publishedVersions = await Promise.all(
     allBookComponentServices.map(
       async bc => await bc.newPublishedVersion(ctx.user),
     ),
   )
 
-  ctx.connectors.Events.model.notify('published', {
-    data: publishedVersions,
-    user: ctx.user,
-  })
+  publishedVersions = publishedVersions.filter(d => !!d)
+
+  if (publishedVersions.length) {
+    ctx.connectors.Events.model.notify('published', {
+      data: publishedVersions,
+      user: ctx.user,
+    })
+  }
 
   publishedVersions.forEach(bc => {
     notify('bookComponentPublished', {
@@ -472,15 +476,15 @@ const publishBookComponents = async (_, { bookComponent }, ctx) => {
   })
 
   // Update Book status if necessary
-  const book = await Book.query().findOne({
-    id: publishedVersions[0].bookId,
-  })
+  if (publishedVersions.length) {
+    const book = await Book.query().findOne({
+      id: publishedVersions[0].bookId,
+    })
 
-  if (book) {
-    await book.updateStatus()
+    if (book) {
+      await book.updateStatus()
+    }
   }
-
-  if (publishedVersions.every(d => d === false)) return []
 
   return publishedVersions.map(async publish => {
     return {
@@ -609,7 +613,7 @@ module.exports = {
     async reviewsResponse(bookComponent) {
       return (
         (await Review.query().where({
-          bookComponentVersionId: bookComponent.bookComponentVersionId,
+          bookComponentVersionId: bookComponent.id,
         })) || []
       )
     },
