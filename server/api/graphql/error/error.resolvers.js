@@ -28,6 +28,7 @@ module.exports = {
       return !!job.history
     },
     async sessionId(job) {
+      if (!job.data.url) return ''
       const url = new URL(job.data.url)
       return url.searchParams.get('sessid')
     },

@@ -108,11 +108,13 @@ const Errors = ({ book, values }) => {
         tables.push(
           <>
             <strong>
-              {`Errors reported for Job ID: ${jobId}`}(
-              <a href={url} rel="noreferrer" target="_blank">
-                {sessionId}
-              </a>
-              ){`  ${moment(updated).format('YYYY-MM-DD hh:mm:ss')}`}
+              {`Errors reported for Job ID: ${jobId}`}{' '}
+              {sessionId && (
+                <a href={url} rel="noreferrer" target="_blank">
+                  ({sessionId})
+                </a>
+              )}
+              {`  ${moment(updated).format('YYYY-MM-DD hh:mm:ss')}`}
             </strong>
 
             <TableLocalData
