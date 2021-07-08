@@ -9,6 +9,7 @@ create table ncbi_notification_messages (
   data jsonb,
   topic text,
   book_component_id uuid,
+  history boolean default false,
   job_id text,
   proccessed boolean default false,
   uploaded boolean

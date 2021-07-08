@@ -72,6 +72,10 @@ class NcbiNotificationMessage extends BaseModel {
           minLength: 1,
           type: 'string',
         },
+        history: {
+          default: false,
+          type: ['boolean', false],
+        },
         proccessed: {
           default: false,
           type: ['boolean', false],

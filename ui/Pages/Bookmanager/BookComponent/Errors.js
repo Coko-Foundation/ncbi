@@ -1,7 +1,5 @@
-/* eslint-disable react/jsx-newline */
 /* eslint-disable jsx-a11y/no-static-element-interactions */
 /* eslint-disable jsx-a11y/click-events-have-key-events */
-/* eslint-disable jsx-a11y/label-has-for */
 /* eslint-disable react/prop-types */
 import React, { useState } from 'react'
 import { useQuery } from '@apollo/client'
