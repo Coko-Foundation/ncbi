@@ -53,6 +53,10 @@ class PackageCollection {
         }
 
         await NcbiNotificationMessage.query()
+          .patch({ history: true })
+          .where({ bookComponentId: packageInstance.bookComponentId })
+
+        await NcbiNotificationMessage.query()
           .patch({
             bookComponentId: packageInstance.bookComponentId,
             uploaded: true,

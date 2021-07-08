@@ -1,7 +1,5 @@
-/* eslint-disable react/jsx-newline */
 /* eslint-disable jsx-a11y/no-static-element-interactions */
 /* eslint-disable jsx-a11y/click-events-have-key-events */
-/* eslint-disable jsx-a11y/label-has-for */
 /* eslint-disable react/prop-types */
 import React, { useState } from 'react'
 import { useQuery } from '@apollo/client'
@@ -110,11 +108,13 @@ const Errors = ({ book, values }) => {
         tables.push(
           <>
             <strong>
-              {`Errors reported for Job ID: ${jobId}`}(
-              <a href={url} rel="noreferrer" target="_blank">
-                {sessionId}
-              </a>
-              ){`  ${moment(updated).format('YYYY-MM-DD hh:mm:ss')}`}
+              {`Errors reported for Job ID: ${jobId}`}{' '}
+              {sessionId && (
+                <a href={url} rel="noreferrer" target="_blank">
+                  ({sessionId})
+                </a>
+              )}
+              {`  ${moment(updated).format('YYYY-MM-DD hh:mm:ss')}`}
             </strong>
 
             <TableLocalData

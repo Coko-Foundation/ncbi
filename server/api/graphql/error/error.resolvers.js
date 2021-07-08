@@ -1,24 +1,14 @@
 const { Errors, NcbiNotificationMessage } = require('@pubsweet/models')
 
 const getErrors = async (_, { bookComponentId, showHistory }, ctx) => {
-  let errors = []
+  const errors = await Errors.query()
+    .where({ bookComponentId })
+    .orderBy('created')
 
-  if (!showHistory) {
-    if (bookComponentId) {
-      const { jobId } = await Errors.query()
-        .findOne({ bookComponentId })
-        .orderBy('created', 'desc')
-
-      errors = await Errors.query().where({ jobId }).orderBy('created')
-    }
-  } else {
-    errors = await Errors.query().where({ bookComponentId }).orderBy('created')
-  }
-
-  const jobs = await NcbiNotificationMessage.query().whereIn(
-    'jobId',
-    errors.map(err => err.jobId),
-  )
+  const jobs = await NcbiNotificationMessage.query().where({
+    bookComponentId,
+    history: showHistory,
+  })
 
   const groupedErrors = jobs.map(job => {
     // eslint-disable-next-line no-param-reassign
@@ -34,7 +24,11 @@ const getErrors = async (_, { bookComponentId, showHistory }, ctx) => {
 
 module.exports = {
   JobReportError: {
+    async history(job) {
+      return !!job.history
+    },
     async sessionId(job) {
+      if (!job.data.url) return ''
       const url = new URL(job.data.url)
       return url.searchParams.get('sessid')
     },

@@ -20,6 +20,7 @@ type JobReportError {
   url: String
   updated: DateTime
   errors: [Error]
+  history: Boolean
 }
 
 extend type Query {
