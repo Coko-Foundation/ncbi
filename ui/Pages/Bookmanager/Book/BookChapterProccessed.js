@@ -709,7 +709,7 @@ const BookManagerPage = () => {
           <FixedLoader>
             <Spinner />
 
-            <span>Submiting Files...</span>
+            <span>Submitting Files...</span>
           </FixedLoader>
         )}
       </Root>
