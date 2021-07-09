@@ -204,7 +204,7 @@ const BookComponentPage = props => {
       data: { createNewPublishedVersion },
     } = await newBookCompVersion({
       variables: {
-        id: bookComponentId,
+        id: bookComponent?.id,
       },
     })
 

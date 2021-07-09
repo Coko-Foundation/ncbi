@@ -21,6 +21,7 @@ const bookComponentFile = `
   status
   bcfId
   parentId
+  copied
   tag
   owner {
     id

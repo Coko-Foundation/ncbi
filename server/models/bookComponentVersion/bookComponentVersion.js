@@ -138,6 +138,7 @@ class BookComponentVersion extends BaseModel {
       'files.mimeType',
       'files.name',
       'files.category',
+      'book_component_files.copied',
       'book_component_files.version_name',
       'book_component_files.status',
       'book_component_files.id as bcfId',
