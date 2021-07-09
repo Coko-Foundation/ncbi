@@ -88,7 +88,7 @@ class NewVersionCommand {
     // Copy supplementary files to new Version
     const supplementaryFiles = await new BookComponent(
       savedPreviousComponent,
-    ).getLatestBookComponentFiles('supplement')
+    ).getLatestBookComponentFiles('supplement', trx)
 
     await BookComponent.relatedQuery('files', trx)
       .for(newVersion)
@@ -115,7 +115,7 @@ class NewVersionCommand {
         ),
       )
 
-    const book = await Book.query().findOne({ id: this.data.bookId })
+    const book = await Book.query(trx).findOne({ id: this.data.bookId })
     await book.updateStatus(trx)
 
     await trx.commit()
