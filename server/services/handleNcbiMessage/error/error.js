@@ -21,8 +21,8 @@ class Error {
       },
     } = this.entity
 
-    logger.kafka(
-      `Start saving Errors for BookComponent id: ${bookComponent.id}`,
+    logger.info(
+      `Kafka Start saving Errors for BookComponent id: ${bookComponent.id}`,
     )
 
     if (status === 3 && notices.length === 0) {
@@ -47,7 +47,7 @@ class Error {
       ),
     )
 
-    logger.kafka(`Errors Saved for BookComponent id: ${bookComponent.id} `)
+    logger.info(`kafka Errors Saved for BookComponent id: ${bookComponent.id} `)
   }
 }
 

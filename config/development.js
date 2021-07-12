@@ -17,15 +17,6 @@ const date = new Date()
 const logDate = `${date.getDate()}-${date.getMonth() + 1}-${date.getFullYear()}`
 
 const logger = winston.createLogger({
-  levels: {
-    kafka: 0,
-    error: 1,
-    warning: 2,
-    warn: 3,
-    status: 4,
-    info: 5,
-    debug: 6,
-  },
   format: combine(
     // colorize({ all: true }),
     timestamp(),
@@ -74,9 +65,7 @@ module.exports = {
     },
   },
   'pubsweet-client': {
-    baseUrl: deferConfig(
-      cfg => `http://localhost:${cfg['pubsweet-server'].port}`,
-    ),
+    baseUrl: deferConfig(cfg => `http://ncbi-staging.coko.foundation`),
     myNcbi: 'https://www.ncbi.nlm.nih.gov/labs/account/?back_url=',
   },
   'pubsweet-server': {

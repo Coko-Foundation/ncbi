@@ -29,10 +29,10 @@ class BookComponentPreview extends HandleNcbiMessage {
   async handleMessage() {
     const pubsub = await getPubsub()
 
-    logger.kafka(
-      `Parsed Message data: ${JSON.stringify(this.notification)} job id: ${
-        this.notification.data.id
-      }`,
+    logger.info(
+      `Kafka Parsed Message data: ${JSON.stringify(
+        this.notification,
+      )} job id: ${this.notification.data.id}`,
     )
 
     const { bookComponentId } = await NcbiNotificationMessage.query(

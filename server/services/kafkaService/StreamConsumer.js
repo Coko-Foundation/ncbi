@@ -40,7 +40,9 @@ class StreamConsumer {
         // eslint-disable-next-line consistent-return
         async (err, consumerInstance) => {
           if (err) {
-            logger.kafka(`Failed to create instance in consumer group : ${err}`)
+            logger.info(
+              `kafka Failed to create instance in consumer group : ${err}`,
+            )
 
             reject(err)
           }
@@ -61,7 +63,9 @@ class StreamConsumer {
       topics: [topic],
     })
 
-    logger.kafka(`Connected ${this.options.consumerGroup} with topic: ${topic}`)
+    logger.info(
+      `kafka Connected ${this.options.consumerGroup} with topic: ${topic}`,
+    )
 
     return this.stream[topic]
   }
@@ -70,7 +74,7 @@ class StreamConsumer {
     if (err) {
       logger.error(`Error while shutting down: ${err}`)
     } else {
-      logger.kafka('Shutdown cleanly.')
+      logger.info(`kafka Shutdown cleanly.`)
     }
   }
 
@@ -89,8 +93,8 @@ class StreamConsumer {
 
         const savedActivity = await activitylog.save()
 
-        logger.kafka(
-          `Got Message from ncbi server topic: ${topic} data: ${data}`,
+        logger.info(
+          `kafka Got Message from ncbi server topic: ${topic} data: ${data}`,
         )
 
         // Parse Message
@@ -111,7 +115,7 @@ class StreamConsumer {
 
           const eventData = await useTransaction(async trx => {
             entity.setTransaction(trx)
-            logger.kafka(`Start extract files of notification`)
+            logger.info(`kafka Start extract files of notification`)
 
             const extractFiles = ExtractFactory.create(entity, trx)
 
@@ -138,9 +142,9 @@ class StreamConsumer {
     })
 
     this.stream[topic].on('error', async err => {
-      logger.kafka(`Consumer instance reported an error ${topic}: ${err}`)
+      logger.info(`kafka Consumer instance reported an error ${topic}: ${err}`)
 
-      logger.kafka(`Attempting to shut down consumer instance...`)
+      logger.info(`kafka Attempting to shut down consumer instance...`)
 
       const consumerInstance = Object.keys(this.consumerInstance)
 

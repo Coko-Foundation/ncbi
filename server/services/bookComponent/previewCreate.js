@@ -67,7 +67,7 @@ class PreviewCreate {
         versionName,
       }))
 
-    logger.kafka(`Sent FileVersion ${this.bookComponent.id} to get the Preview`)
+    logger.info(`Sent FileVersion ${this.bookComponent.id} to get the Preview`)
 
     let iteration = {}
 

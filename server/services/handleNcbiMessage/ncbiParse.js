@@ -24,15 +24,17 @@ class NcbiParse {
         })
       }
     } catch (error) {
-      logger.kafka(
-        `Couldn't Parsed Message ${JSON.stringify(error)} message: ${message}`,
+      logger.info(
+        `kafka Couldn't Parsed Message ${JSON.stringify(
+          error,
+        )} message: ${message}`,
       )
 
       throw Error(`could not read message ${error}`)
     }
 
     if (this._data && this._data.status > 0) {
-      logger.kafka(`There was an error during ncbi conversion`)
+      logger.info(`kafka There was an error during ncbi conversion`)
     }
 
     // eslint-disable-next-line no-return-await

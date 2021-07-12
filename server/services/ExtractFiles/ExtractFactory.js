@@ -19,7 +19,7 @@ class ExtractFactory {
       return new Submitted(entity, trx)
     }
 
-    logger.kafka(`No Extraction needed`)
+    logger.info(`kafka No Extraction needed`)
     return false
   }
 }
