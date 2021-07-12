@@ -60,7 +60,9 @@ class HandleNcbiMessage {
       const { source } = this.extract.filesCategory[id].convertedFile
       parsedData = new BookPart(source.toString())
 
-      logger.kafka(`Parsed Message ${JSON.stringify(parsedData)} job id: ${id}`)
+      logger.info(
+        `kafka Parsed Message ${JSON.stringify(parsedData)} job id: ${id}`,
+      )
     } catch (e) {
       logger.error(` ${e} job id: ${id}`)
       parsedData = null

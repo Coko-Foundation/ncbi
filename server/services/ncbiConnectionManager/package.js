@@ -38,7 +38,7 @@ class Package {
 
     // eslint-disable-next-line guard-for-in
     for (const f in this.files) {
-      logger.kafka(`create Zip File: ${this.files[f].name}`)
+      logger.info(`kafka create Zip File: ${this.files[f].name}`)
       zipper.addFile(this.files[f].name, this.files[f].source)
     }
 

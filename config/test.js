@@ -1,3 +1,23 @@
+const { raw } = require('config/raw')
+const winston = require('winston')
+require('winston-daily-rotate-file')
+
+const { splat, combine, timestamp, printf } = winston.format
+
+const logger = winston.createLogger({
+  format: combine(
+    // colorize({ all: true }),
+    timestamp(),
+    splat(),
+    printf(info => {
+      return `${info.timestamp} [${info.level}] : ${JSON.stringify(
+        info.message,
+      )} ${(info[Symbol.for('splat')] || []).join(' ')}`
+    }),
+  ),
+  transports: [new winston.transports.Console()],
+})
+
 module.exports = {
   dbManager: {
     admin: true,
@@ -6,6 +26,7 @@ module.exports = {
     username: 'testusername',
   },
   'pubsweet-server': {
+    logger: raw(logger),
     db: {
       database: 'ncbi_dev_test',
       password: 'secretpassword',

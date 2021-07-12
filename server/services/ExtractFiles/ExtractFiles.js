@@ -42,7 +42,7 @@ class ExtractFiles {
     await this.service.connection()
 
     if (this.notification.remoteFiles) {
-      logger.kafka(
+      logger.info(
         `Download file from ftp for parsing: ${this.entity.remoteFolderPath}/${this.notification.remoteFiles} ${this.notification.id}`,
       )
 
@@ -62,7 +62,7 @@ class ExtractFiles {
 
       zipTransform.pipe(process.stdout)
 
-      logger.kafka(`Unzip stream ${this.notification.id}`)
+      logger.info(`kafka Unzip stream ${this.notification.id}`)
 
       this.files[this.notification.id] = await this.unzipFile(
         Buffer.concat(zipStream),
