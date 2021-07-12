@@ -1,12 +1,9 @@
 /* eslint-disable no-param-reassign */
 /* eslint-disable no-await-in-loop */
-const config = require('config')
 const { NcbiNotificationMessage } = require('@pubsweet/models')
 
 const PackageFactory = require('./packageFactory')
-
-const FtpAdapter = require('../ftp/ftpAdapter')
-const NcbiService = require('./ncbiService')
+const NcbiConnectionService = require('./ncbiConnectionService')
 
 class PackageCollection {
   static async *sendForConversion(packageType, files, options = {}) {
@@ -17,9 +14,7 @@ class PackageCollection {
       }),
     )
 
-    // Create FTP Adapter to sent Files
-    const ftpAdapter = new FtpAdapter(config)
-    this.service = new NcbiService(ftpAdapter)
+    this.service = NcbiConnectionService.create()
 
     await this.service.connection()
 

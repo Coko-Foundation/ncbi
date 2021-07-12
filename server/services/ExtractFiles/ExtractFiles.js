@@ -4,7 +4,7 @@
 /* eslint-disable class-methods-use-this */
 /* eslint-disable no-restricted-syntax */
 /* eslint-disable no-await-in-loop */
-const config = require('config')
+
 const stream = require('stream')
 const Zip = require('adm-zip')
 const { File } = require('@pubsweet/models')
@@ -14,8 +14,7 @@ const {
   logger: { getRawLogger },
 } = require('@coko/server')
 
-const NcbiService = require('../ncbiConnectionManager/ncbiService')
-const FtpAdapter = require('../ftp/ftpAdapter')
+const NcbiConnectionService = require('../ncbiConnectionManager/ncbiConnectionService')
 
 const logger = getRawLogger()
 
@@ -23,9 +22,7 @@ class ExtractFiles {
   constructor(entity, trx) {
     this.entity = entity
 
-    // start ftp for download
-    const ftpAdapter = new FtpAdapter(config)
-    this.service = new NcbiService(ftpAdapter)
+    this.service = NcbiConnectionService.create()
 
     this.files = {}
     this.filesCategory = {}
