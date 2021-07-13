@@ -1,13 +1,13 @@
-/* eslint-disable no-console */
 /* eslint-disable no-param-reassign */
 /* eslint-disable camelcase */
 /* eslint-disable react/prop-types */
 import React, { useState, useRef } from 'react'
 import { useMutation } from '@apollo/client'
+import { getOperationName } from '@apollo/client/utilities'
 import styled from 'styled-components'
 import { Action as ActionButton } from '@pubsweet/ui'
 import { th, darken } from '@pubsweet/ui-toolkit'
-import { omit, cloneDeep } from 'lodash'
+import { omit, pick, cloneDeep } from 'lodash'
 import {
   Modal,
   ModalBody,
@@ -76,17 +76,17 @@ export default ({ book }) => {
               const formdt = await modalRef.current.triggerSave()
               if (!formdt) return
 
-              const submitData = omit(bookData, [
-                'id',
-                'settings',
-                'organisation',
-                'bookComponents',
-                'parts',
-                'divisions',
-                'teams',
-                'workflow',
-                'alias',
-                'bookSubmitId',
+              const submitData = pick(bookData, [
+                'title',
+                'fileCover',
+                'fileAbstract',
+                'subTitle',
+                'altTitle',
+                'edition',
+                'abstract',
+                'abstractTitle',
+                'metadata',
+                'domain',
               ])
 
               submitData.metadata.editor = bookData.metadata.editor.map(item =>
@@ -101,40 +101,7 @@ export default ({ book }) => {
 
               if (submitData) {
                 await updateBookMetadata({
-                  update: (store, { data: { updateBook } }) => {
-                    const data = store.readQuery({
-                      query: query.GET_BOOK_USERS,
-                      variables: {
-                        id: updateBook.id,
-                        input: {
-                          skip: 0,
-                          sort: { direction: 'asc', field: ['username'] },
-                          take: 10,
-                        },
-                      },
-                    })
-
-                    const updatedDAta = { getBook: {} }
-                    updatedDAta.getBook = { ...data.getBook, ...updateBook }
-
-                    // Write our data back to the cache.
-                    store.writeQuery({
-                      data: updatedDAta,
-                      query: query.GET_BOOK_USERS,
-                      variables: {
-                        id: book.id,
-                        input: {
-                          skip: 0,
-                          sort: { direction: 'asc', field: ['username'] },
-                          take: 10,
-                        },
-                      },
-                    })
-
-                    console.log(updatedDAta)
-                  },
-
-                  // refetchQueries: [getOperationName(query.GET_BOOK_USERS)],
+                  refetchQueries: [getOperationName(query.GET_BOOK_USERS)],
                   variables: { id: book.id, input: submitData },
                 })
                   .then(() => {

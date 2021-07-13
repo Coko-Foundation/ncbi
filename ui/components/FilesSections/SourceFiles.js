@@ -24,6 +24,7 @@ const Source = ({
   versionName: bcVersion,
   updateTagFile,
   showTags = false,
+  validateUpload,
 }) => {
   const {
     dispatch,
@@ -32,7 +33,7 @@ const Source = ({
     fileList,
     open,
   } = useUploadFile({
-    validationFn: filesuploaded => filesuploaded,
+    validationFn: filesuploaded => validateUpload(filesuploaded),
   })
 
   const [displayFiles, setDisplayFiles] = useState({
@@ -149,12 +150,10 @@ const Source = ({
       }
       saveuploadFileFn={() =>
         saveFileVersion({
-          dispatch: dispatch({
-            payload: {
-              name: fileList.name,
-            },
-            type: 'remove',
-          }),
+          dispatch: () =>
+            dispatch({
+              type: 'reset',
+            }),
           fileList,
           refetchQueries,
         })

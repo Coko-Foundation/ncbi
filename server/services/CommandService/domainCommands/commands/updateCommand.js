@@ -1,8 +1,12 @@
 /* eslint-disable no-param-reassign */
 const { UserInputError } = require('apollo-server-express')
 
-const { isEmpty, has, get, omit, merge, cloneDeep } = require('lodash')
-
+const has = require('lodash/has')
+const get = require('lodash/get')
+const omit = require('lodash/omit')
+const merge = require('lodash/merge')
+const cloneDeep = require('lodash/cloneDeep')
+const isEmpty = require('lodash/isEmpty')
 const FileType = require('file-type')
 const concat = require('concat-stream')
 
@@ -113,7 +117,7 @@ class UpdateCommand {
       } else {
         this.data = cloneDeep({
           ...this.data,
-          fileCover: null,
+          fileCover: isEmpty(this.fileCover) ? null : book.fileCover,
         })
       }
 
@@ -127,7 +131,7 @@ class UpdateCommand {
       } else {
         this.data = cloneDeep({
           ...this.data,
-          fileAbstract: null,
+          fileAbstract: isEmpty(this.fileAbstract) ? null : book.fileAbstract,
         })
       }
 
