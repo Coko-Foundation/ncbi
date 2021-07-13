@@ -10,6 +10,10 @@ class PackageFactory {
 
     if (packageType === 'wordConversion') {
       packageInstance = new WordPackage(options)
+    } else if (packageType === 'publish') {
+      packageInstance = options.wholeBook
+        ? new WholeBookPreview(options)
+        : new ChapterPreview(options)
     } else if (packageType === 'preview') {
       packageInstance = new ChapterPreview(options)
     } else if (packageType === 'xmlConversion') {
