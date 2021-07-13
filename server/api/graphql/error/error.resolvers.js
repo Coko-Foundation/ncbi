@@ -7,16 +7,16 @@ const getErrors = async (_, { bookComponentId, showHistory }, ctx) => {
 
   const errors = await Errors.query().where(errorWhere).orderBy('created')
 
-  const jobs = await NcbiNotificationMessage.query().where({ bookComponentId })
+  const jobs = await NcbiNotificationMessage.query()
+    .where({ bookComponentId })
+    .orderBy('created', 'desc')
 
   const groupedErrors = jobs
     .map(job => {
       // eslint-disable-next-line no-param-reassign
-      job.errors = errors.every(err => err.severity === null)
-        ? []
-        : errors.filter(err => err.jobId === job.jobId)
+      job.errors = errors.filter(err => err.jobId === job.jobId)
 
-      if (job.data.notices.length > 0) return job
+      if (job.errors.length > 0) return job
       return null
     })
     .filter(jb => !!jb)
