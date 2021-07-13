@@ -13,8 +13,8 @@ class ChapterPreview extends Package {
     this.data = {
       ...this.data,
       chapter: null,
-      release: false,
-      target_database: 'dev',
+      release: options.release || false,
+      target_database: options.target_database || 'dev',
       version: options.versionName,
       xml_file: null,
     }

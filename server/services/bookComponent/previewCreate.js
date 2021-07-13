@@ -78,6 +78,8 @@ class PreviewCreate {
         {
           domain: book.domain,
           versionName: this.bookComponent.versionName,
+          release: false,
+          target_database: 'dev',
         },
       )
     } else {
@@ -87,6 +89,8 @@ class PreviewCreate {
         {
           domain: book.domain,
           book,
+          release: false,
+          target_database: 'dev',
         },
       )
     }
