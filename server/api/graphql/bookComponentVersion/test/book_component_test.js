@@ -4,6 +4,7 @@ const { User } = require('@pubsweet/models')
 // const { createBookAndOrganization } = require('../../book/test/book_test')
 
 const { startServer } = require('pubsweet-server')
+// eslint-disable-next-line import/no-extraneous-dependencies
 const supertest = require('supertest')
 
 const authentication = require('pubsweet-server/src/authentication')
@@ -50,6 +51,7 @@ describe.skip('BookComponent GraphQL', () => {
 
     graphqlQueryUpload = (query, variables) => {
       const request = supertest(server)
+
       const req = request
         .post('/graphql')
         .field(
@@ -63,10 +65,11 @@ describe.skip('BookComponent GraphQL', () => {
         .field(
           'map',
           JSON.stringify({
-            '0': ['variables.file.data'],
+            0: ['variables.file.data'],
           }),
         )
         .attach('0', Buffer.from('hello world'), 'hello.txt')
+
       if (token) req.set('Authorization', `Bearer ${token}`)
       return req
     }
@@ -80,57 +83,51 @@ describe.skip('BookComponent GraphQL', () => {
     await dbCleaner()
   })
 
-  it('can upload a new version of bookComponent', async () => {
-    const input = {
-      email: 'org@test.org',
-      name: 'testorg',
-    }
+  // it('can upload a new version of bookComponent', async () => {
+  // const input = {
+  //   email: 'org@test.org',
+  //   name: 'testorg',
+  // }
 
-    const createInput = {
-      settings: {
-        chapterIndependently: false,
-        wholeBook: false,
-        eachChapter: true,
-        multiplePublishedVersions: true,
-        publishPdfDownload: false,
-      },
-      title: 'test book',
-      workflow: 'word',
-    }
+  // const createInput = {
+  //   settings: {
+  //     chapterIndependently: false,
+  //     wholeBook: false,
+  //     eachChapter: true,
+  //     multiplePublishedVersions: true,
+  //     publishPdfDownload: false,
+  //   },
+  //   title: 'test book',
+  //   workflow: 'word',
+  // }
 
-    const { book } = await createBookAndOrganization(
-      input,
-      createInput,
-      graphqlQuery,
-    )
+  // const { book } = await createBookAndOrganization(
+  //   input,
+  //   createInput,
+  //   graphqlQuery,
+  // )
 
-    const bookComponent = await BookComponentService.create({
-      bookId: book.data.createBook.id,
-      files: ['81eaa085-1cd1-4ee7-9968-2236de4eab5b'],
-      title: 'test',
-    })
+  // const { body } = await graphqlQueryUpload(
+  //   `mutation($file: FileUploadInput, $id: ID!) {
+  //     uploadBookComponentVersion(file: $file, id: $id) {
+  //         id
+  //         title
+  //         versionName
+  //       }
+  //     }`,
+  //   {
+  //     file: { data: '' },
+  //     id: bookComponent.model.id,
+  //   },
+  // )
 
-    const { body } = await graphqlQueryUpload(
-      `mutation($file: FileUploadInput, $id: ID!) {
-        uploadBookComponentVersion(file: $file, id: $id) {
-            id
-            title
-            versionName
-          }
-        }`,
-      {
-        file: { data: '' },
-        id: bookComponent.model.id,
-      },
-    )
+  // const [previousBookComponent] = await FileVersion.query().where(
+  //   'bookComponentId',
+  //   '=',
+  //   bookComponent.model.id,
+  // )
 
-    const [previousBookComponent] = await FileVersion.query().where(
-      'bookComponentId',
-      '=',
-      bookComponent.model.id,
-    )
-
-    expect(previousBookComponent.versionName).toBe('1')
-    expect(body.data.uploadBookComponentVersion.versionName).toBe('2')
-  })
+  // expect(previousBookComponent.versionName).toBe('1')
+  // expect(body.data.uploadBookComponentVersion.versionName).toBe('2')
+  // })
 })

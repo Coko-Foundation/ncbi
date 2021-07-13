@@ -4,7 +4,6 @@ const DivisionService = require('./division/divisionService')
 const SearchService = require('./search/searchService')
 const StreamService = require('./stream/streamService')
 const PackageCollection = require('./ncbiConnectionManager/packageCollection')
-const BookComponentService = require('./bookComponent/bookComponentService')
 const FileService = require('./file/fileService')
 const BookPart = require('./xmlBaseModel/bookPart')
 const XmlFactory = require('./xmlBaseModel/xmlFactory')
@@ -17,7 +16,6 @@ const Publisher = require('./CommandService/publisherCommands/publisher')
 const Notify = require('./notify')
 
 module.exports = {
-  BookComponentService,
   BookComponentStatus,
   BookComponentOrder,
   BookPart,

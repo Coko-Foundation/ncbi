@@ -163,35 +163,22 @@ export default ({ book, bookComponents, setBookComponentStatus, ...props }) => {
               publishBookComponent({
                 update: (store, { data: { publishBookComponents } }) => {
                   publishBookComponents.forEach(updateBookComponent => {
-                    const { current } = updateBookComponent
-
                     try {
                       const data = cloneDeep(
                         store.readQuery({
                           query: query.GET_BOOK_COMPONENT,
                           variables: {
-                            id: current.id,
+                            id: updateBookComponent.id,
                           },
                         }),
                       )
-
-                      // data.getBookComponent.file_Versions = data.getBookComponent.file_Versions.map(
-                      //   (file, index) => {
-                      //     if (index === 0) {
-                      //       file.publishedDate = new Date().toISOString()
-                      //       file.status = 'published'
-                      //     }
-
-                      //     return file
-                      //   },
-                      // )
 
                       // Write our data back to the cache.
                       store.writeQuery({
                         data,
                         query: query.GET_BOOK_COMPONENT,
                         variables: {
-                          id: current.id,
+                          id: updateBookComponent.id,
                         },
                       })
                     } catch (e) {}
@@ -200,10 +187,7 @@ export default ({ book, bookComponents, setBookComponentStatus, ...props }) => {
                 variables: {
                   bookComponent: selectedOptions
                     .filter(sel => sel.checked)
-                    .map(item => ({
-                      id: item.id,
-                      type: item.option.value,
-                    })),
+                    .map(item => item.id),
                 },
               }).catch(e => {
                 Notification({

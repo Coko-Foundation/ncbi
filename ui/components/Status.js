@@ -101,6 +101,7 @@ const Status = ({ status, ...props }) => {
     ['revise', 'status.revise'], // 13
     ['approve', 'status.approve'], // 14
     ['published', 'status.published'], // 15
+    ['publishing', 'status.publishing'], // 15
     ['pre-published', 'status.pre-published'], // 16
     ['archived', 'status.archived'], // 17
     ['reviewRequested', 'status.reviewRequested'], // 18

@@ -761,15 +761,10 @@ const DELETE_FILE = gql`
 
 const BOOK_COMPONENT_PUBLISH = gql`
 mutation publishBookComponents(
-    $bookComponent: [BookComponentPublishInput]
+    $bookComponent: [ID!]
   ) {
     publishBookComponents(bookComponent: $bookComponent) {
-      current {
-        ${bookComponent}
-      }
-      previous {
-        ${bookComponent}
-      }
+      ${bookComponent}
     }
   }
 `

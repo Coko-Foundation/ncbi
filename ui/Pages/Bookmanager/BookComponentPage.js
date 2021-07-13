@@ -131,7 +131,6 @@ const BookComponentPage = props => {
   const { loading: loadingBook, data: bookData } = useQuery(
     query.GET_BOOK_USERS,
     {
-      notifyOnNetworkStatusChange: true,
       variables: {
         id: bookId,
         input: {

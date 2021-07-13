@@ -8,6 +8,7 @@ const {
   IncreaseFileVersion,
   OverwriteComponent,
   SubmitComponent,
+  PublishComponent,
 } = require('./commands')
 
 const COMMANDS = {
@@ -17,6 +18,7 @@ const COMMANDS = {
   increaseFileVersion: IncreaseFileVersion,
   overwriteComponent: OverwriteComponent,
   submitComponent: SubmitComponent,
+  publishComponent: PublishComponent,
 }
 
 class Chapter extends BaseCommand {

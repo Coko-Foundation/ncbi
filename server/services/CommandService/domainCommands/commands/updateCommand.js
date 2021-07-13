@@ -1,24 +1,16 @@
 /* eslint-disable no-param-reassign */
 const { UserInputError } = require('apollo-server-express')
 
-const has = require('lodash/has')
-const get = require('lodash/get')
-const omit = require('lodash/omit')
-const merge = require('lodash/merge')
-const cloneDeep = require('lodash/cloneDeep')
+const { isEmpty, has, get, omit, merge, cloneDeep } = require('lodash')
 
 const FileType = require('file-type')
 const concat = require('concat-stream')
 
-const { Book, File } = require('@pubsweet/models')
+const { Book, BookComponent, File } = require('@pubsweet/models')
 
 const { domainRequest } = require('../../../axiosService')
 
-const {
-  DivisionService,
-  BookComponentOrder,
-  BookComponentService,
-} = require('../../..')
+const { DivisionService, BookComponentOrder } = require('../../..')
 
 class UpdateCommand {
   // eslint-disable-next-line class-methods-use-this
@@ -26,32 +18,39 @@ class UpdateCommand {
     return 'Domain Update Command'
   }
 
-  ncbiAttributes = {
-    'toc-max-depth': 'settings.toc.tocMaxDepth',
-    'toc-contributors': 'settings.toc.contributors',
-    'toc-all-title': 'settings.toc.allTitle',
-    'toc-document-history': 'settings.toc.documentHistory',
-    'toc-sub-title': 'settings.toc.subtitle',
-    'ignore-bookorder': 'settings.ignoreBookOrderFile',
-    'issue-versions': 'settings.multiplePublishedVersions',
-    'alternate-versions-pdf-book': 'wholeBook',
-    'alternate-versions-pdf': 'eachChapter',
-    'create-wholebook-pdf': 'wholeBook',
-    'create-pdf': 'eachChapter',
+  ncbi = {
+    attributes: {
+      'toc-max-depth': 'data.settings.toc.tocMaxDepth',
+      'toc-contributors': 'data.settings.toc.contributors',
+      'toc-all-title': 'data.settings.toc.allTitle',
+      'toc-document-history': 'data.settings.toc.documentHistory',
+      'toc-sub-title': 'data.settings.toc.subtitle',
+      'ignore-bookorder': 'data.settings.ignoreBookOrderFile',
+      'issue-versions': 'data.settings.multiplePublishedVersions',
+      'alternate-versions-pdf-book': 'data.wholeBook',
+      'alternate-versions-pdf': 'data.eachChapter',
+      'create-wholebook-pdf': 'data.wholeBook',
+      'create-pdf': 'data.eachChapter',
+      'ukpmc-journal': 'ncbiData.ukpmc-journal',
+    },
+    properties: {
+      entire_journal_open_access: 'ncbiData.entire_journal_open_access',
+    },
   }
 
   constructor(data) {
     this.id = data.id
 
     this.data = omit(data.input, ['fileCover', 'fileAbstract'])
-    this.fileCover = data.input.fileCover
-    this.fileAbstract = data.input.fileAbstract
+    this.fileCover = data.input && data.input.fileCover
+    this.fileAbstract = data.input && data.input.fileAbstract
+    this.ncbiData = data.ncbiData
   }
 
   async saveFilecover() {
     const { stream, filename } = await this.fileCover
 
-    return new Promise((resolve, reject) => {
+    return new Promise(resolve => {
       stream.pipe(
         concat(async sourceBuffer => {
           const fileModelSource = new File({
@@ -70,7 +69,7 @@ class UpdateCommand {
 
   async saveFileAbstact() {
     const { stream, filename } = await this.fileAbstract
-    return new Promise((resolve, reject) => {
+    return new Promise(resolve => {
       stream.pipe(
         concat(async sourceBuffer => {
           const fileModelSource = new File({
@@ -97,10 +96,10 @@ class UpdateCommand {
     const { status, data } = await domainRequest(
       `domains/${book.domainId}/`,
       'PATCH',
-      this.updateAttributes(ncbiBook),
+      this.update(ncbiBook),
     )
 
-    if (status === 204) {
+    if (status === 204 && isEmpty(this.data)) {
       let cover = {}
       let abstractfile = {}
 
@@ -162,23 +161,32 @@ class UpdateCommand {
     return false
   }
 
-  updateAttributes(ncbiBook) {
+  update(ncbiBook) {
+    const properties = {}
+
+    // eslint-disable-next-line no-restricted-syntax
+    for (const key of Object.keys(this.ncbi.properties)) {
+      properties[key] = get(this, this.ncbi.properties[key])
+    }
+
+    ncbiBook.properties = { ...ncbiBook.properties, ...properties }
+
     ncbiBook.attributes = ncbiBook.attributes
       .map(attr => {
-        if (has(this.data, this.ncbiAttributes[attr.name])) {
-          attr.value = get(this.data, this.ncbiAttributes[attr.name])
+        if (has(this, this.ncbi.attributes[attr.name])) {
+          attr.value = get(this, this.ncbi.attributes[attr.name])
 
           if (
-            get(this.data, this.ncbiAttributes[attr.name]) === true ||
-            get(this.data, this.ncbiAttributes[attr.name]) === false
+            get(this, this.ncbi.attributes[attr.name]) === true ||
+            get(this, this.ncbi.attributes[attr.name]) === false
           ) {
             attr.value =
-              get(this.data, this.ncbiAttributes[attr.name]) === true
-                ? 'yes'
-                : 'no'
+              get(this, this.ncbi.attributes[attr.name]) === true ? 'yes' : 'no'
           }
-        } else if (typeof this[this.ncbiAttributes[attr.name]] === 'function') {
-          attr.value = this[this.ncbiAttributes[attr.name]]()
+        } else if (
+          typeof this[this.ncbi.attributes[attr.name]] === 'function'
+        ) {
+          attr.value = this[this.ncbi.attributes[attr.name]]()
         } else {
           return null
         }
@@ -211,15 +219,15 @@ class UpdateCommand {
       const orderService = new BookComponentOrder(divisionService)
       await orderService.orderBy(restUpdate.settings.toc.order_chapters_by)
 
-      const bookComponentServices = await BookComponentService.getParts({
+      const bookComponents = await BookComponent.query().where({
         bookId: book.id,
         componentType: 'part',
       })
 
       await Promise.all(
-        bookComponentServices.map(async bcService => {
+        bookComponents.map(async bc => {
           // eslint-disable-next-line no-shadow
-          const orderService = new BookComponentOrder(bcService)
+          const orderService = new BookComponentOrder({ baseModel: bc })
           // eslint-disable-next-line no-return-await
           return await orderService.orderBy(
             restUpdate.settings.toc.order_chapters_by,
