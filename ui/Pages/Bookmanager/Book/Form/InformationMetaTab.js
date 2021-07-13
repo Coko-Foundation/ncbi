@@ -155,8 +155,8 @@ const Basic = ({
 
       if (isEmpty(isValid)) {
         return Object.assign(values, {
-          fileCover: acceptedFilesCover[0] || {},
-          fileAbstract: acceptedFilesAbstract[0] || {},
+          fileCover: acceptedFilesCover[0] || values.fileCover,
+          fileAbstract: acceptedFilesAbstract[0] || values.fileAbstract,
         })
       }
 
@@ -341,7 +341,7 @@ const Basic = ({
                 onCancelClick={() => {
                   setFileListAbstract([])
                   setUrlAbstract('')
-                  setFieldValue('fileId', null)
+                  setFieldValue('fileAbstract', null)
                 }}
                 placeholder="drop graphic here"
                 rootProps={getRootPropsAbstract({ className: 'dropzone' })}

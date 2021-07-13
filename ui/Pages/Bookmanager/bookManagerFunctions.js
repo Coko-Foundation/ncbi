@@ -518,7 +518,7 @@ export const StatusView = ({ bookComponent, book }) => {
 export const getNavigationCompoennts = (bookObject, bookComponentId) => {
   let [prevComp, nextComp] = [null, null]
 
-  if (bookObject.bookComponents) {
+  if (bookObject?.bookComponents) {
     const divisionId = bookObject?.bookComponents?.find(
       x =>
         x.bookComponentVersionId === bookComponentId ||

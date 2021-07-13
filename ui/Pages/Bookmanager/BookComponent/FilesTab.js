@@ -5,7 +5,6 @@ import { getOperationName } from '@apollo/client/utilities'
 import { th } from '@pubsweet/ui-toolkit'
 import 'react-datepicker/dist/react-datepicker.css'
 import styled from 'styled-components'
-import { cloneDeep } from 'lodash'
 import config from 'config'
 import CurrentUserContext from '../../../../app/userContext'
 import { getLatestVersionFiles } from '../../../components/FilesSections/common'
@@ -26,6 +25,7 @@ import {
   FixedLoader,
 } from '../../../components'
 import query from '../graphql'
+import { validateFileName } from '../../../common/utils'
 
 const Root = styled.div`
   display: flex;
@@ -58,7 +58,6 @@ const Files = ({ values = {}, canUpload }) => {
     status,
     bookId,
     versionName,
-    bookComponentVersionId,
     workflow,
     chapterIndependently,
   } = values
@@ -145,49 +144,7 @@ const Files = ({ values = {}, canUpload }) => {
 
   const uploadFilesFn = category => ({ fileUpload, dispatch }) => {
     uploadFiles({
-      update: (store, { data: { uploadFile } }) => {
-        const data = cloneDeep(
-          store.readQuery({
-            query: query.GET_BOOK_COMPONENT,
-            variables: {
-              id: bookComponentVersionId,
-            },
-          }),
-        )
-
-        switch (category) {
-          case 'converted':
-            data.getBookComponent.convertedFile.push(...uploadFile)
-
-            break
-          case 'pdf':
-            data.getBookComponent.pdf.push(...uploadFile)
-
-            break
-          case 'supplement':
-            data.getBookComponent.supplementaryFiles.push(...uploadFile)
-
-            break
-          case 'image':
-            data.getBookComponent.images.push(...uploadFile)
-
-            break
-          case 'support':
-            data.getBookComponent.supportFiles.push(...uploadFile)
-
-            break
-          default:
-          // code block
-        }
-
-        store.writeQuery({
-          data,
-          query: query.GET_BOOK_COMPONENT,
-          variables: {
-            id: bookComponentVersionId,
-          },
-        })
-      },
+      refetchQueries: [getOperationName(query.GET_BOOK_COMPONENT)],
       variables: {
         files: fileUpload,
         id,
@@ -256,6 +213,14 @@ const Files = ({ values = {}, canUpload }) => {
     return workflow === 'xml' ? `${namearr[0]}.bxml` : `${namearr[0]}.xml`
   }
 
+  const validateSourceUpload = filesuploaded => {
+    if (chapterIndependently) {
+      return validateFileName(filesuploaded, values.metadata.filename)
+    }
+
+    return filesuploaded
+  }
+
   const isTagged = areFilesTaged()
   //  //#endregion
   return (
@@ -278,6 +243,7 @@ const Files = ({ values = {}, canUpload }) => {
                   setSelectedRows={setSelectedRows}
                   showTags={workflow === 'xml' && !chapterIndependently}
                   updateTagFile={saveTagFile}
+                  validateUpload={validateSourceUpload}
                   versionName={versionName}
                 />
 

@@ -466,20 +466,14 @@ export const validateImagesFile = files => {
 
 export const validateSuplementaryFile = files => {
   files.map(file => {
-    const parts = file.name.split('.')
-    const fileExtention = parts[parts.length - 1]
-
     const filename = file.name.replace(/\.[^/.]+$/, '')
     const regex = new RegExp('^[A-Za-z0-9-_\\.]+$')
     const whitespaceregex = /\s/
 
-    const ACCEPTED_TYPES_SUPPLEMENTARY =
-      '.avi,.dotx,.eps,.jpg,.png,.ppt,.prt,.pzf,.sch,.sh,.tif,.tsv,.xlsm,.xltm,.xsl,.doc,.docx,application/msword,.pdf,.pptx,.txt,.xml,.ods,.csv,.xls,.xlsx,.mov,.mpg,.mpeg,.mp4,.mkv,.flv,.wmv,.zip,.tar,.gz,.tgz'
-
-    const validextentions = ACCEPTED_TYPES_SUPPLEMENTARY.split(',')
-
-    if (!validextentions.includes(`.${fileExtention}`)) {
-      file.errors.push('Not a valid file type')
+    if (file.size / (1024 * 1024 * 1024) >= 1) {
+      file.errors.push('The file size should not be bigger than 1GB')
+      file.status = 'inValid'
+      return file
     }
 
     if (whitespaceregex.test(filename)) {
