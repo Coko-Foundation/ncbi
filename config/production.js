@@ -1,7 +1,6 @@
 const { deferConfig } = require('config/defer')
 const { raw } = require('config/raw')
 const winston = require('winston')
-require('winston-daily-rotate-file')
 
 const { splat, combine, timestamp, printf } = winston.format
 
@@ -26,7 +25,7 @@ module.exports = {
     },
   },
   'pubsweet-client': {
-    baseUrl: deferConfig(cfg => `http://ncbi.coko.foundation`),
+    baseUrl: deferConfig(cfg => cfg['pubsweet-server'].publicUrl),
     myNcbi: 'https://www.ncbi.nlm.nih.gov/labs/account/?back_url=',
   },
   'pubsweet-server': {
