@@ -405,7 +405,7 @@ const FormBookSettings = withFormik({
         (values || {}).settings.requireApprovalPreview || false,
       formatPublicationDate:
         (values || {}).settings.formatPublicationDate || false,
-      formatChapterDate: (values || {}).settings.formatChapterDate || false,
+      formatChapterDate: (values || {}).settings.formatChapterDate || null,
       group_chapters_in_parts:
         (values || {}).settings.group_chapters_in_parts || false,
       add_body_to_parts: (values || {}).settings.add_body_to_parts || false,

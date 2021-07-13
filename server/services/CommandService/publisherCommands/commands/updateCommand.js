@@ -2,6 +2,7 @@
 const { UserInputError } = require('apollo-server-express')
 
 const flatten = require('lodash/flatten')
+const omit = require('lodash/omit')
 
 const { Organisation, Team } = require('@pubsweet/models')
 
@@ -34,8 +35,10 @@ class UpdateCommand {
         )
 
         if (status === 204) {
+          const patchData = omit(organisation, 'teams')
+
           const organization = await Organisation.query()
-            .patch(organisation)
+            .patch(patchData)
             .where('id', '=', organisation.id)
             .returning('*')
 

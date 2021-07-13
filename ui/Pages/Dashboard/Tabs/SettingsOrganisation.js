@@ -12,6 +12,8 @@ import {
   Notification,
   ButtonGroup,
   Button,
+  FixedLoader,
+  Spinner,
 } from '../../../components'
 
 const Wrapper = styled.div`
@@ -32,7 +34,7 @@ const ContentWraper = styled.div`
 const SettingsOrganisation = ({ organization }) => {
   const modalRef = useRef(null)
 
-  const [updateOrg, { error }] = useMutation(query.UPDATE_ORGANISATION)
+  const [updateOrg, { loading }] = useMutation(query.UPDATE_ORGANISATION)
 
   const { s } = useContext(ConstantsContext)
 
@@ -53,6 +55,7 @@ const SettingsOrganisation = ({ organization }) => {
           <ButtonGroup>
             <Button
               data-test-id="save-edit-organisation"
+              disabled={loading}
               onClick={async () => {
                 const createdData = await modalRef.current.triggerSave()
 
@@ -91,15 +94,18 @@ const SettingsOrganisation = ({ organization }) => {
                       input: [formData],
                     },
                   })
-
-                  const notification = {
-                    message: error
-                      ? s('notifications.errorUpdateOrg')
-                      : s('notifications.successUpdateOrg'),
-                    type: error ? 'danger' : 'success',
-                  }
-
-                  Notification(notification)
+                    .then(() => {
+                      Notification({
+                        message: s('notifications.successUpdateOrg'),
+                        type: 'success',
+                      })
+                    })
+                    .catch(() => {
+                      Notification({
+                        message: s('notifications.errorUpdateOrg'),
+                        type: 'danger',
+                      })
+                    })
                 }
               }}
               status="primary"
@@ -109,6 +115,7 @@ const SettingsOrganisation = ({ organization }) => {
 
             <Button
               data-test-id="cancel-edit-organisation"
+              disabled={loading}
               onClick={() => {
                 // refetch()
               }}
@@ -120,6 +127,12 @@ const SettingsOrganisation = ({ organization }) => {
           </ButtonGroup>
         }
       />
+      {loading && (
+        <FixedLoader>
+          <Spinner />
+          Saving Settings
+        </FixedLoader>
+      )}
     </Wrapper>
   )
 }
