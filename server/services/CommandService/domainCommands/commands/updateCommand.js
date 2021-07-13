@@ -103,7 +103,7 @@ class UpdateCommand {
       this.update(ncbiBook),
     )
 
-    if (status === 204 && isEmpty(this.data)) {
+    if (status === 204 && !isEmpty(this.data)) {
       let cover = {}
       let abstractfile = {}
 
@@ -170,7 +170,7 @@ class UpdateCommand {
 
     // eslint-disable-next-line no-restricted-syntax
     for (const key of Object.keys(this.ncbi.properties)) {
-      properties[key] = get(this, this.ncbi.properties[key])
+      properties[key] = get(this, this.ncbi.properties[key], false)
     }
 
     ncbiBook.properties = { ...ncbiBook.properties, ...properties }
