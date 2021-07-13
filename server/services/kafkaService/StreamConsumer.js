@@ -126,10 +126,8 @@ class StreamConsumer {
 
             const result = await entity.handleMessage()
 
-            if (ncbiParse.hasErrors()) {
-              const errors = new Error(entity)
-              await errors.handleError()
-            }
+            const errors = new Error(entity)
+            await errors.handleError()
 
             await entity.messageProcessed()
 

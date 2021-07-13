@@ -3,7 +3,7 @@ const { Errors, NcbiNotificationMessage } = require('@pubsweet/models')
 const getErrors = async (_, { bookComponentId, showHistory }, ctx) => {
   const errorWhere = showHistory
     ? { bookComponentId }
-    : { bookComponentId, showHistory: false }
+    : { bookComponentId, history: false }
 
   const errors = await Errors.query().where(errorWhere).orderBy('created')
 
