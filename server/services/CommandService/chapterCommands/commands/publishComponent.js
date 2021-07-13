@@ -1,8 +1,10 @@
 const { UserInputError } = require('apollo-server-express')
 
 const { BookComponent, Book } = require('@pubsweet/models')
+const { useTransaction } = require('@coko/server')
 const { agreementRequest } = require('../../../axiosService')
 
+const PreviewCreate = require('../../../bookComponent/previewCreate')
 const notify = require('../../../notify')
 
 const UNIQUE_ACCEPTABLE_AGGREMENTS = [
@@ -61,10 +63,23 @@ class PublishComponent {
       const domain = new Domain({ id: book.id, ncbiData })
       await domain.executeCommand('update')
 
+      await this.releaseToNCBI()
+
       return bookComponent
     }
 
     throw new UserInputError(this.agreementError)
+  }
+
+  releaseToNCBI() {
+    return useTransaction(async trx => {
+      const bookComponent = await BookComponent.query().findOne({ id: this.id })
+
+      const previewCreate = new PreviewCreate(bookComponent, trx)
+      await previewCreate.start()
+
+      return bookComponent
+    })
   }
 
   async hasExactlyOneAgreement(domain) {
