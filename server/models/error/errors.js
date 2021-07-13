@@ -35,6 +35,10 @@ class Errors extends BaseModel {
         jobId: {
           type: ['string', 'null'],
         },
+        history: {
+          default: false,
+          type: ['boolean', false],
+        },
       },
       type: 'object',
     }

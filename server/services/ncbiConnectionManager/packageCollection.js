@@ -1,7 +1,7 @@
 /* eslint-disable no-param-reassign */
 /* eslint-disable no-await-in-loop */
 const config = require('config')
-const { NcbiNotificationMessage } = require('@pubsweet/models')
+const { NcbiNotificationMessage, Errors } = require('@pubsweet/models')
 
 const PackageFactory = require('./packageFactory')
 
@@ -52,7 +52,7 @@ class PackageCollection {
           yield packageInstance
         }
 
-        await NcbiNotificationMessage.query()
+        await Errors.query()
           .patch({ history: true })
           .where({ bookComponentId: packageInstance.bookComponentId })
 
