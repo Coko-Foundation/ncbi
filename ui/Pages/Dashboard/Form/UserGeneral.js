@@ -5,11 +5,8 @@ import React, { useContext, useImperativeHandle } from 'react'
 import { pick, cloneDeep, omit } from 'lodash'
 import { withFormik, Form, Field } from 'formik'
 import styled from 'styled-components'
-
 import { Link as UILink, Checkbox } from '@pubsweet/ui'
 import { grid } from '@pubsweet/ui-toolkit'
-
-import { getDisplayName } from '../../../common/utils'
 import ConstantsContext from '../../../../app/constantsContext'
 import {
   Column,
@@ -25,6 +22,10 @@ const Link = styled(UILink)`
 
 const RolesHeader = styled.div`
   margin-bottom: ${grid(1)};
+`
+
+const Member = styled.div`
+  margin-left: ${grid(1)};
 `
 
 const Basic = ({
@@ -112,12 +113,8 @@ const Basic = ({
           <ColumnWraper key={org.id}>
             {getUserRoles(values.id, org.teams) !== null && (
               <>
-                {`${getDisplayName(values)} is ${getUserRoles(
-                  values.id,
-                  org.teams,
-                )} of `}
-
                 <Link to={`/organizations/${org.id}`}>{` ${org.name}`}</Link>
+                <Member>{` ${getUserRoles(values.id, org.teams)} `}</Member>
               </>
             )}
           </ColumnWraper>
@@ -240,6 +237,29 @@ const getUserRoles = (userId, teams) => {
   const roles = []
   const userRole = teams.find(tm => tm.role === 'user')
 
+  if (
+    userRole.members?.find(x => x.user.id === userId)?.status === 'unverified'
+  ) {
+    return 'Membership pending'
+  }
+
+  if (
+    userRole.members?.find(x => x.user.id === userId)?.status === 'disabled'
+  ) {
+    teams.forEach(team => {
+      team.members &&
+        team.members.forEach(item => {
+          if (item.user.id === userId) {
+            roles.push(team.name)
+          }
+        })
+    })
+
+    return `Membership disabled (${roles
+      .filter(x => !x.includes('Org User'))
+      .join(', ')})`
+  }
+
   //  check if user is rejected from this organizations
   if (
     userRole.members?.findIndex(x => x.user.id === userId) === -1 ||
@@ -257,7 +277,7 @@ const getUserRoles = (userId, teams) => {
       })
   })
 
-  return roles.filter(x => !x.includes('Org User')).join(', ') || 'member'
+  return roles.filter(x => !x.includes('Org User')).join(', ') || 'Member'
 }
 
 const UserForm = withFormik({
