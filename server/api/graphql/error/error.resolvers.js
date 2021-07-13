@@ -14,8 +14,8 @@ const getErrors = async (_, { bookComponentId, showHistory }, ctx) => {
         ? []
         : errors.filter(err => err.jobId === job.jobId)
 
-      if (job.data.status > 0) return null
-      return job
+      if (job.data.notices.length > 0) return job
+      return null
     })
     .filter(jb => !!jb)
 
