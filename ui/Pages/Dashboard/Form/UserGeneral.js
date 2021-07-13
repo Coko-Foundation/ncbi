@@ -255,9 +255,13 @@ const getUserRoles = (userId, teams) => {
         })
     })
 
-    return `Membership disabled (${roles
-      .filter(x => !x.includes('Org User'))
-      .join(', ')})`
+    const hasroles = roles.filter(x => !x.includes('Org User')).length > 0
+
+    const rolesList = hasroles
+      ? `(${roles.filter(x => !x.includes('Org User')).join(', ')})`
+      : ''
+
+    return `Membership disabled ${rolesList} `
   }
 
   //  check if user is rejected from this organizations
