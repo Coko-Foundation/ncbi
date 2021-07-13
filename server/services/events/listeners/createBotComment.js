@@ -15,6 +15,7 @@ const getContentFromStatus = bookComponentVersion => {
     'pre-published': 'Ready to publish',
     preview: `${bookComponentVersion.metadata.filename} (V${bookComponentVersion.versionName}) preview generated`,
     published: 'Published',
+    publishing: 'Publishing',
   }
 
   return status[bookComponentVersion.status]

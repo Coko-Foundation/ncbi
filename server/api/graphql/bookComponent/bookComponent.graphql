@@ -97,16 +97,6 @@ input MetadataBookComponentInput {
   section_titles: [String]
 }
 
-input BookComponentPublishInput {
-  id: ID!
-  type: PublishType
-}
-
-type PublishedBookComponent {
-  current: BookComponent
-  previous: BookComponent
-}
-
 type ResultProgress {
   percentage: Int!
   file: String
@@ -148,9 +138,7 @@ extend type Mutation {
     partId: ID
     bookId: ID
   ): Book!
-  publishBookComponents(
-    bookComponent: [BookComponentPublishInput]
-  ): [PublishedBookComponent]
+  publishBookComponents(bookComponent: [ID!]): [BookComponent]
   readyToPublishComponents(
     bookComponents: [UpdateBookComponentInput]
   ): [BookComponent!]

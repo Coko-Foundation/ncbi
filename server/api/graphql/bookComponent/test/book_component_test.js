@@ -1,11 +1,13 @@
+/* eslint-disable no-unused-vars */
 /* eslint-disable jest/no-disabled-tests */
 const { User } = require('@pubsweet/models')
 
 const { startServer } = require('pubsweet-server')
+// eslint-disable-next-line import/no-extraneous-dependencies
 const supertest = require('supertest')
 
 const authentication = require('pubsweet-server/src/authentication')
-const { createBookAndOrganization } = require('../../book/test/book_test')
+// const { createBookAndOrganization } = require('../../book/test/book_test')
 const dbCleaner = require('../../helpers/db_cleaner')
 
 const fixtures = {
@@ -104,12 +106,6 @@ describe.skip('BookComponent GraphQL', () => {
   //     createInput,
   //     graphqlQuery,
   //   )
-
-  //   const bookComponent = await BookComponentService.create({
-  //     bookId: book.data.createBook.id,
-  //     files: ['81eaa085-1cd1-4ee7-9968-2236de4eab5b'],
-  //     title: 'test',
-  //   })
 
   //   const { body } = await graphqlQueryUpload(
   //     `mutation($file: FileUploadInput, $id: ID!) {

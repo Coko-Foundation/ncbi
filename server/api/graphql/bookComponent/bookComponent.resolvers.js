@@ -23,16 +23,15 @@ const {
   User,
 } = require('@pubsweet/models')
 
+const notify = require('../../../services/notify')
+
 const {
   BookComponentOrder,
-  BookComponentService,
   Chapter,
   DivisionService,
   FileService,
   PackageCollection,
 } = require('../../../services')
-
-const notify = require('../../../services/notify')
 
 const { ON_UPLOAD_PROGRESS } = asyncIterators
 
@@ -445,40 +444,37 @@ const updateBookComponentOrder = async (
 }
 
 const publishBookComponents = async (_, { bookComponent }, ctx) => {
-  const allBookComponentServices = await Promise.all(
-    bookComponent.map(async bc =>
-      BookComponentService.getBookComponent({
-        id: bc.id,
-      }),
-    ),
-  )
+  let publishedBookComponents = []
 
-  let publishedVersions = await Promise.all(
-    allBookComponentServices.map(
-      async bc => await bc.newPublishedVersion(ctx.user),
-    ),
-  )
+  // eslint-disable-next-line no-plusplus
+  for (let i = 0, len = bookComponent.length; i < len; i++) {
+    const chapter = new Chapter({ id: bookComponent[i], userId: ctx.user })
 
-  publishedVersions = publishedVersions.filter(d => !!d)
+    publishedBookComponents.push(
+      await chapter.executeCommand('publishComponent'),
+    )
+  }
 
-  if (publishedVersions.length) {
+  publishedBookComponents = publishedBookComponents.filter(d => !!d)
+
+  if (publishedBookComponents.length) {
     ctx.connectors.Events.model.notify('published', {
-      data: publishedVersions,
+      data: publishedBookComponents,
       user: ctx.user,
     })
   }
 
-  publishedVersions.forEach(bc => {
+  publishedBookComponents.forEach(bc => {
     notify('bookComponentPublished', {
       id: bc.id,
       title: bc.title,
     })
   })
 
-  // Update Book status if necessary
-  if (publishedVersions.length) {
+  if (publishedBookComponents.length) {
+    // Update Book status if necessary
     const book = await Book.query().findOne({
-      id: publishedVersions[0].bookId,
+      id: publishedBookComponents[0].bookId,
     })
 
     if (book) {
@@ -486,11 +482,9 @@ const publishBookComponents = async (_, { bookComponent }, ctx) => {
     }
   }
 
-  return publishedVersions.map(async publish => {
-    return {
-      current: publish,
-    }
-  })
+  if (publishedBookComponents.every(d => d === false)) return []
+
+  return publishedBookComponents
 }
 
 const readyToPublishComponents = async (_, { bookComponents }, ctx) => {

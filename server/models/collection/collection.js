@@ -192,6 +192,7 @@ class Collection extends BaseModel {
             'in-review',
             'pre-published',
             'published',
+            'publishing',
           ],
           type: ['string', 'new-book'],
         },
