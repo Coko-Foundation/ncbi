@@ -1,9 +1,11 @@
 const { Errors, NcbiNotificationMessage } = require('@pubsweet/models')
 
 const getErrors = async (_, { bookComponentId, showHistory }, ctx) => {
-  const errors = await Errors.query()
-    .where({ bookComponentId, history: showHistory })
-    .orderBy('created')
+  const errorWhere = showHistory
+    ? { bookComponentId }
+    : { bookComponentId, showHistory: false }
+
+  const errors = await Errors.query().where(errorWhere).orderBy('created')
 
   const jobs = await NcbiNotificationMessage.query().where({ bookComponentId })
 
@@ -24,9 +26,6 @@ const getErrors = async (_, { bookComponentId, showHistory }, ctx) => {
 
 module.exports = {
   JobReportError: {
-    async history(job) {
-      return !!job.history
-    },
     async sessionId(job) {
       if (!job.data.url) return ''
       const url = new URL(job.data.url)
