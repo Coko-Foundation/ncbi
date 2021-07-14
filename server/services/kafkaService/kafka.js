@@ -32,6 +32,8 @@ const REST_PROXY_KAFKA_URL = 'https://test.ncbi.nlm.nih.gov/books/kafka'
 
 const logger = getRawLogger()
 
+const consumerGroup = `console-consumer-${Math.round(Math.random() * 100000)}`
+
 const make = async args => {
   let restarting = false
 
@@ -39,15 +41,19 @@ const make = async args => {
 
   const kafka = new KafkaRest({ url: REST_PROXY_KAFKA_URL, version: 2 })
 
-  const streamConsumerWord = new StreamConsumer(kafka, { topics: args })
+  const streamConsumerWord = new StreamConsumer(kafka, {
+    topics: args,
+    consumerGroup,
+  })
 
   const restart = async () => {
     if (!restarting) {
       restarting = true
       logger.info(`kafka Retry to connect to kafka waiting for 60 sec `)
+
       // eslint-disable-next-line promise/param-names
       await new Promise(r => setTimeout(r, 60000))
-      logger.info(`kafka Start retrying to connect after waiting time`)
+
       await make(args)
     }
   }
@@ -60,23 +66,24 @@ const make = async args => {
       // eslint-disable-next-line no-await-in-loop
       await streamConsumerWord
         .subscribeConsumer(args[i].topic)
+        .then(() => {
+          logger.info(`kafka setup entity to topic ${args[i].topic}`)
+
+          streamConsumerWord.setupStreamToEntity(
+            entity[args[i].route],
+            args[i].topic,
+            errors[args[i].error],
+            args[i].route,
+            restart,
+          )
+        })
         .catch(async () => {
           logger.info(`kafka Please wait more time`)
           await restart()
         })
-
-      logger.info(`kafka setup entity to topic ${args[i].topic}`)
-
-      streamConsumerWord.setupStreamToEntity(
-        entity[args[i].route],
-        args[i].topic,
-        errors[args[i].error],
-        args[i].route,
-        restart,
-      )
     }
   } catch (error) {
-    logger.error(`Error: ${error} during try catch`)
+    logger.error(`Error: ${error} initialize streams to kafka`)
     await restart()
   }
 }
