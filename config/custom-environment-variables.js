@@ -9,6 +9,7 @@ module.exports = {
     port: 'SERVER_PORT',
     secret: 'PUBSWEET_SECRET',
     serveClient: 'SERVER_SERVE_CLIENT',
+    publicUrl: 'SERVER_PUBLIC_URL',
     db: {
       user: 'POSTGRES_USER',
       password: 'POSTGRES_PASSWORD',
