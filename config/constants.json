@@ -208,6 +208,12 @@
     "published": "Published",
     "pre-published": "Ready To Publish",
     "archived": "Archived",
-    "converting": "Converting"
+    "converting": "Converting",
+    "submissionErrors": "Submission Errors",
+    "tagging": "Tagging",
+    "failed": "Failed",
+    "conversionErrors": "Conversion Errors",
+    "previewErrors": "Preview Errors",
+    "publishingFailed": "Publishing Failed"
   }
 }
