@@ -50,7 +50,7 @@ const reconvertBookComponent = async (_, { id }) => {
       )
     }
 
-    const previewCreate = new PreviewCreate(bc, trx)
+    const previewCreate = new PreviewCreate({ bookComponent: bc }, trx)
     await previewCreate.start()
 
     return bc
