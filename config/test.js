@@ -1,6 +1,5 @@
 const { raw } = require('config/raw')
 const winston = require('winston')
-require('winston-daily-rotate-file')
 
 const { splat, combine, timestamp, printf } = winston.format
 

@@ -1,8 +1,8 @@
-const createPublisher = require('../../../../cypress/fixtures/ncbiDomain/createPublisher')
-const updatePublisher = require('../../../../cypress/fixtures/ncbiDomain/updatePublisher')
-const createBook = require('../../../../cypress/fixtures/ncbiDomain/createBook')
-const updateBook = require('../../../../cypress/fixtures/ncbiDomain/updateBook')
-const getBook = require('../../../../cypress/fixtures/ncbiDomain/getBook')
+const createPublisher = require('./mockResponses/createPublisher')
+const updatePublisher = require('./mockResponses/updatePublisher')
+const createBook = require('./mockResponses/createBook')
+const updateBook = require('./mockResponses/updateBook')
+const getBook = require('./mockResponses/getBook')
 
 module.exports = app => {
   // Organization Domain
