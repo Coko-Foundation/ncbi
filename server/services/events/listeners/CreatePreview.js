@@ -15,7 +15,7 @@ class CreatePreview {
     if (!error) {
       useTransaction(async trx => {
         logger.info(`kafka Start Preview job id: ${notification.data.id}`)
-        const previewCreate = new PreviewCreate(bookComponent, trx)
+        const previewCreate = new PreviewCreate({ bookComponent }, trx)
         await previewCreate.start()
         logger.info(`kafka Preview has ended job id: ${notification.data.id}`)
       })

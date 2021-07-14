@@ -17,9 +17,29 @@ const PackageCollection = require('../ncbiConnectionManager/packageCollection')
 const logger = getRawLogger()
 
 class PreviewCreate {
-  constructor(bookComponent, transaction) {
+  constructor({ bookComponent, publish = 'firstPublish' }, transaction) {
     this.bookComponent = bookComponent
     this.transaction = transaction
+    this.setPreviewOptions(publish)
+  }
+
+  setPreviewOptions(publishType) {
+    if (publishType === 'firstPublish') {
+      this.options = {
+        release: false,
+        target_database: 'dev',
+      }
+    } else if (publishType === 'rePublish') {
+      this.options = {
+        release: false,
+        target_database: 'dev',
+      }
+    } else if (publishType === 'finalPublish') {
+      this.options = {
+        release: true,
+        target_database: 'dev',
+      }
+    }
   }
 
   async start() {
@@ -78,8 +98,7 @@ class PreviewCreate {
         {
           domain: book.domain,
           versionName: this.bookComponent.versionName,
-          release: false,
-          target_database: 'dev',
+          ...this.options,
         },
       )
     } else {
@@ -89,8 +108,7 @@ class PreviewCreate {
         {
           domain: book.domain,
           book,
-          release: false,
-          target_database: 'dev',
+          ...this.options,
         },
       )
     }

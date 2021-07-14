@@ -75,7 +75,22 @@ class PublishComponent {
     return useTransaction(async trx => {
       const bookComponent = await BookComponent.query().findOne({ id: this.id })
 
-      const previewCreate = new PreviewCreate(bookComponent, trx)
+      // const publishedFiles = await BookComponent.hasPublishedVersions(
+      //   bookComponent,
+      //   trx,
+      // )
+
+      // const book = await Book.query(trx).findOne({ id: bookComponent.bookId })
+
+      // if (publishedFiles.length > 0 && book.settings.requireApprovalPreview) {
+
+      // }
+
+      const previewCreate = new PreviewCreate(
+        { bookComponent, publish: 'finalPublish' },
+        trx,
+      )
+
       await previewCreate.start()
 
       return bookComponent
