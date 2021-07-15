@@ -60,9 +60,7 @@ const Source = ({
         return (
           <>
             <ButtonGroup>
-              <Link to={getDownloadLink(rowData.sourceFile?.id, 'source')}>
-                {cellData}
-              </Link>
+              <Link to={getDownloadLink(rowData.id, 'source')}>{cellData}</Link>
             </ButtonGroup>
 
             {showTags && (
