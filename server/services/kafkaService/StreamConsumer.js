@@ -31,6 +31,49 @@ class StreamConsumer {
     this.kafkaRest = kafkaRest
   }
 
+  setTopics(topics) {
+    this.options.topics = topics
+  }
+
+  *subscribe() {
+    // eslint-disable-next-line no-restricted-syntax
+    for (let i = 0; i < this.options.topics.length; i++) {
+      const { topic } = this.options.topics[i]
+
+      if (this.stream[topic]) yield Promise.resolve(false)
+
+      yield new Promise((resolve, reject) => {
+        this.kafkaRest.consumer(this.options.consumerGroup).join(
+          {
+            format: 'binary',
+          },
+          // eslint-disable-next-line consistent-return
+          async (err, consumerInstance) => {
+            if (err) {
+              logger.info(
+                `kafka Failed to create instance in consumer group : ${err}`,
+              )
+
+              reject(err)
+            }
+
+            if (consumerInstance) {
+              this.consumerInstance[topic] = consumerInstance
+
+              this.stream[topic] = await this.consumerInstance[
+                topic
+              ].subscription({
+                topics: [topic],
+              })
+
+              resolve(topic)
+            }
+          },
+        )
+      })
+    }
+  }
+
   subscribeConsumer(topic) {
     const promise = new Promise((resolve, reject) => {
       this.kafkaRest.consumer(this.options.consumerGroup).join(
@@ -75,6 +118,20 @@ class StreamConsumer {
       logger.error(`Error while shutting down: ${err}`)
     } else {
       logger.info(`kafka Shutdown cleanly.`)
+    }
+  }
+
+  clear() {
+    // eslint-disable-next-line no-plusplus
+    for (let i = 0; i < this.options.topics.length; i++) {
+      this.stream[this.options.topics[i].topic] = null
+
+      // const consumerInstance = Object.keys(this.consumerInstance)
+
+      // consumerInstance.forEach(instance => {
+      //   // this.consumerInstance[instance].shutdown(this.logShutdown)
+      //   this.consumerInstance[instance] = null
+      // })
     }
   }
 

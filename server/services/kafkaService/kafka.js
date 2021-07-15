@@ -34,58 +34,93 @@ const logger = getRawLogger()
 
 const consumerGroup = `console-consumer-${Math.round(Math.random() * 100000)}`
 
+const kafka = new KafkaRest({ url: REST_PROXY_KAFKA_URL, version: 2 })
+
+const streamConsumerWord = new StreamConsumer(kafka, {
+  consumerGroup,
+})
+
 const make = async args => {
   let restarting = false
-
   logger.info(`kafka start make with args ${JSON.stringify(args)}`)
 
-  const kafka = new KafkaRest({ url: REST_PROXY_KAFKA_URL, version: 2 })
-
-  const streamConsumerWord = new StreamConsumer(kafka, {
-    topics: args,
-    consumerGroup,
-  })
+  streamConsumerWord.setTopics(args)
 
   const restart = async () => {
     if (!restarting) {
       restarting = true
       logger.info(`kafka Retry to connect to kafka waiting for 60 sec `)
+      streamConsumerWord.clear()
 
       // eslint-disable-next-line promise/param-names
-      await new Promise(r => setTimeout(r, 60000))
+      await new Promise(r => setTimeout(r, 10000))
 
       await make(args)
     }
   }
 
-  try {
-    // eslint-disable-next-line no-plusplus
-    for (let i = 0; i < args.length; i++) {
-      logger.info(`kafka Subscribe topic ${args[i].topic}`)
+  const job = streamConsumerWord.subscribe()
+
+  let msg = await job.next()
+
+  while (!msg.done) {
+    try {
+      // eslint-disable-next-line no-await-in-loop
+      const topic = await msg.value
+
+      if (topic) {
+        logger.info(`kafka setup entity to topic ${topic}`)
+        const { route, error } = args.find(arg => arg.topic === topic)
+
+        streamConsumerWord.setupStreamToEntity(
+          entity[route],
+          topic,
+          errors[error],
+          route,
+          restart,
+        )
+      }
 
       // eslint-disable-next-line no-await-in-loop
-      await streamConsumerWord
-        .subscribeConsumer(args[i].topic)
-        .then(() => {
-          logger.info(`kafka setup entity to topic ${args[i].topic}`)
+      msg = await job.next()
+    } catch (error) {
+      logger.info(`kafka Please wait more time ${error} `)
 
-          streamConsumerWord.setupStreamToEntity(
-            entity[args[i].route],
-            args[i].topic,
-            errors[args[i].error],
-            args[i].route,
-            restart,
-          )
-        })
-        .catch(async () => {
-          logger.info(`kafka Please wait more time`)
-          await restart()
-        })
+      // eslint-disable-next-line no-await-in-loop
+      // await restart()
     }
-  } catch (error) {
-    logger.error(`Error: ${error} initialize streams to kafka`)
-    await restart()
   }
+
+  // try {
+  //   // eslint-disable-next-line no-plusplus
+  //   for (let i = 0; i < args.length; i++) {
+  //     if (!streamConsumerWord.stream[args[i].topic]) {
+  //       logger.info(`kafka Subscribe topic ${args[i].topic}`)
+
+  //       // eslint-disable-next-line no-await-in-loop
+  //       await streamConsumerWord
+  //         .subscribeConsumer(args[i].topic)
+  //         .then(() => {
+  //           logger.info(`kafka setup entity to topic ${args[i].topic}`)
+
+  //           streamConsumerWord.setupStreamToEntity(
+  //             entity[args[i].route],
+  //             args[i].topic,
+  //             errors[args[i].error],
+  //             args[i].route,
+  //             restart,
+  //           )
+  //         })
+  //         .catch(async () => {
+  //           logger.info(`kafka Please wait more time`)
+  //           await restart()
+  //         })
+  //     }
+  //   }
+  // } catch (error) {
+  //   logger.error(`Error: ${error} initialize streams to kafka`)
+  //   await restart()
+  // }
 }
 
 const makeOptions = [
