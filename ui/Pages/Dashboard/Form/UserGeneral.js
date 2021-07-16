@@ -5,27 +5,85 @@ import React, { useContext, useImperativeHandle } from 'react'
 import { pick, cloneDeep, omit } from 'lodash'
 import { withFormik, Form, Field } from 'formik'
 import styled from 'styled-components'
-import { Link as UILink, Checkbox } from '@pubsweet/ui'
-import { grid } from '@pubsweet/ui-toolkit'
+import { v4 as uuid } from 'uuid'
+
+import { Link as UILink, Checkbox, Icon } from '@pubsweet/ui'
+import { grid, th } from '@pubsweet/ui-toolkit'
+
 import ConstantsContext from '../../../../app/constantsContext'
 import {
   Column,
-  ColumnWraper,
+  ColumnWraper as CommonColumnWrapper,
   TextFieldComponent,
   SelectList,
 } from '../../../components'
 
-const Link = styled(UILink)`
+const Organization = styled.div`
+  border-left: 3px solid transparent;
+  margin-bottom: ${grid(1)};
   padding-left: 4px;
+  transition: border-color 0.2s ease-in-out;
+
+  &:hover {
+    border-color: ${th('colorBorder')};
+  }
+`
+
+const OrgMembershipWrapper = styled.div`
+  > div:first-child {
+    font-weight: bold;
+    margin-bottom: ${grid(1)};
+  }
+`
+
+const OrganizationName = styled.div`
+  display: flex;
+  margin-bottom: ${grid(0.5)};
+`
+
+const Wrapper = styled.div`
+  > form > div:not(:last-child) {
+    border-bottom: 1px solid ${th('colorFurniture')};
+    margin-bottom: ${grid(2)};
+    padding-bottom: ${grid(2)};
+  }
+`
+
+const Link = styled(UILink)`
+  color: ${th('colorText')};
   text-decoration: none;
 `
 
 const RolesHeader = styled.div`
+  font-weight: bold;
   margin-bottom: ${grid(1)};
 `
 
-const Member = styled.div`
+const Member = styled.span`
+  background-color: ${th('colorSecondary')};
+  border-radius: 5px;
+  color: white;
+  font-size: ${th('fontSizeBaseSmall')};
+  padding: 2px 6px;
+`
+
+const Banner = styled.span`
+  background: ${th('colorFurniture')};
+  border-radius: 5px;
+  font-size: ${th('fontSizeBaseSmall')};
+  line-height: ${th('lineHeightBaseSmall')};
   margin-left: ${grid(1)};
+  padding: 2px 6px;
+`
+
+const RoleList = styled.div`
+  > span:not(:last-child) {
+    margin-right: ${grid(0.5)};
+  }
+`
+
+const ColumnWrapper = styled(CommonColumnWrapper)`
+  padding: 0;
 `
 
 const Basic = ({
@@ -71,9 +129,9 @@ const Basic = ({
   }))
 
   return (
-    <div>
+    <Wrapper>
       <Form onSubmit={handleSubmit}>
-        <ColumnWraper>
+        <ColumnWrapper>
           <Column>
             <Field
               component={TextFieldComponent}
@@ -107,20 +165,58 @@ const Basic = ({
           </Column>
 
           <Column />
-        </ColumnWraper>
+        </ColumnWrapper>
 
-        {organizationsList.map(org => (
-          <ColumnWraper key={org.id}>
-            {getUserRoles(values.id, org.teams) !== null && (
-              <>
-                <Link to={`/organizations/${org.id}`}>{` ${org.name}`}</Link>
-                <Member>{` ${getUserRoles(values.id, org.teams)} `}</Member>
-              </>
-            )}
-          </ColumnWraper>
-        ))}
+        <OrgMembershipWrapper>
+          <div>Organization Membership</div>
+          {organizationsList.map(org => (
+            <Organization key={org.id}>
+              {getUserRoles(values.id, org.teams) !== null && (
+                <>
+                  <OrganizationName>
+                    <Link to={`/organizations/${org.id}`}>
+                      {` ${org.name}`} <Icon size={2}>link</Icon>
+                    </Link>
 
-        <ColumnWraper>
+                    <div>
+                      {hasMembershipStatus(
+                        values.id,
+                        org.teams,
+                        'unverified',
+                      ) && <Banner>membership pending</Banner>}
+                    </div>
+
+                    <div>
+                      {hasMembershipStatus(
+                        values.id,
+                        org.teams,
+                        'disabled',
+                      ) && <Banner>membership disabled</Banner>}
+                    </div>
+                  </OrganizationName>
+
+                  {!hasMembershipStatus(values.id, org.teams, 'unverified') && (
+                    <RoleList>
+                      {getUserRoles(values.id, org.teams).length === 0 && (
+                        <div>
+                          There are no roles associated with this user in this
+                          organization
+                        </div>
+                      )}
+
+                      {getUserRoles(values.id, org.teams).length > 0 &&
+                        getUserRoles(values.id, org.teams).map(role => (
+                          <Member key={uuid()}>{role}</Member>
+                        ))}
+                    </RoleList>
+                  )}
+                </>
+              )}
+            </Organization>
+          ))}
+        </OrgMembershipWrapper>
+
+        <ColumnWrapper>
           <Column>
             <RolesHeader>BCMS role</RolesHeader>
 
@@ -227,61 +323,41 @@ const Basic = ({
               />
             ) : null}
           </Column>
-        </ColumnWraper>
+        </ColumnWrapper>
       </Form>
-    </div>
+    </Wrapper>
   )
+}
+
+const hasMembershipStatus = (userId, teams, status) => {
+  const userRole = teams.find(tm => tm.role === 'user')
+
+  if (userRole.members?.find(x => x.user.id === userId)?.status === status)
+    return true
+
+  return false
 }
 
 const getUserRoles = (userId, teams) => {
   const roles = []
-  const userRole = teams.find(tm => tm.role === 'user')
+  const userTeam = teams.find(tm => tm.role === 'user')
 
-  if (
-    userRole.members?.find(x => x.user.id === userId)?.status === 'unverified'
-  ) {
-    return 'Membership pending'
-  }
+  // not a member
+  if (userTeam.members?.findIndex(x => x.user.id === userId) === -1) return null
 
-  if (
-    userRole.members?.find(x => x.user.id === userId)?.status === 'disabled'
-  ) {
-    teams.forEach(team => {
-      team.members &&
-        team.members.forEach(item => {
-          if (item.user.id === userId) {
-            roles.push(team.name)
-          }
-        })
-    })
-
-    const hasroles = roles.filter(x => !x.includes('Org User')).length > 0
-
-    const rolesList = hasroles
-      ? `(${roles.filter(x => !x.includes('Org User')).join(', ')})`
-      : ''
-
-    return `Membership disabled ${rolesList} `
-  }
-
-  //  check if user is rejected from this organizations
-  if (
-    userRole.members?.findIndex(x => x.user.id === userId) === -1 ||
-    userRole.members?.find(x => x.user.id === userId)?.status === 'rejected'
-  ) {
-    return null
-  }
+  // rejected member
+  if (hasMembershipStatus(userId, teams, 'rejected')) return null
 
   teams.forEach(team => {
     team.members &&
       team.members.forEach(item => {
-        if (item.user.id === userId && item.status === 'enabled') {
+        if (item.user.id === userId) {
           roles.push(team.name)
         }
       })
   })
 
-  return roles.filter(x => !x.includes('Org User')).join(', ') || 'Member'
+  return roles.filter(x => !x.includes('Org User'))
 }
 
 const UserForm = withFormik({
