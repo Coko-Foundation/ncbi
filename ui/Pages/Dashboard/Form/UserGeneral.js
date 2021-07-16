@@ -63,7 +63,6 @@ const Member = styled.span`
   background-color: ${th('colorSecondary')};
   border-radius: 5px;
   color: white;
-  font-size: ${th('fontSizeBaseSmall')};
   padding: 2px 6px;
 `
 
@@ -77,6 +76,8 @@ const Banner = styled.span`
 `
 
 const RoleList = styled.div`
+  font-size: ${th('fontSizeBaseSmall')};
+
   > span:not(:last-child) {
     margin-right: ${grid(0.5)};
   }
