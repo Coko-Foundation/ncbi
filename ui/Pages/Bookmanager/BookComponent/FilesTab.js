@@ -201,7 +201,7 @@ const Files = ({ values = {}, canUpload }) => {
       },
     }).catch(e => {
       Notification({
-        title: 'Error happened while submiting',
+        title: 'Error happened while submitting',
         message: e.message,
         type: 'danger',
       })
@@ -344,7 +344,7 @@ const Files = ({ values = {}, canUpload }) => {
             {isLoadingSubmit && (
               <FixedLoader>
                 <Spinner />
-                Submiting files...
+                Submitting files...
               </FixedLoader>
             )}
             {reconvertingBc && (

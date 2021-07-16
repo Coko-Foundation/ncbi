@@ -62,7 +62,7 @@ const AccessModal = ({
                 .then(() => {
                   Notification({
                     type: 'success',
-                    title: 'Request Submited',
+                    title: 'Request Submitted',
                     message:
                       "You'll be notified when the organization accepts your request ",
                     duration: 6000,
