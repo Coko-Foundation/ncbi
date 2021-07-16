@@ -5,6 +5,9 @@ services:
     build:
       context: .
       dockerfile: ./Dockerfile
+      args:
+        - server_protocol=${SERVER_PROTOCOL}
+        - server_public_url=${SERVER_PUBLIC_URL}
     ports:
       - ${SERVER_PORT}:3000
     environment:

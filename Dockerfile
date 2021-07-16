@@ -18,8 +18,13 @@ RUN yarn install --frozen-lockfile --production=false
 
 COPY . .
 
+ARG server_protocol
+ARG server_public_url
+
 ENV NODE_ENV=production
 ENV SERVER_SERVE_CLIENT=true
+ENV SERVER_PROTOCOL=server_protocol
+ENV SERVER_PUBLIC_URL=server_public_url
 
 RUN yarn pubsweet build
 
