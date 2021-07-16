@@ -45,11 +45,28 @@ const make = async args => {
     if (!restarting) {
       restarting = true
       logger.info(`kafka Retry to connect to kafka waiting for 60 sec `)
+
+      const consumerInstance = Object.keys(streamConsumerWord.consumerInstance)
+
+      consumerInstance.forEach(insta => {
+        streamConsumerWord.consumerInstance[insta].shutdown(
+          streamConsumerWord.logShutdown,
+        )
+      })
+
+      // eslint-disable-next-line no-plusplus
+      for (let i = 0; i < args.length; i++) {
+        logger.info(`kafka clear stream topics ${args[i].topic}`)
+        streamConsumerWord.stream[args[i].topic] = null
+      }
+
       // eslint-disable-next-line promise/param-names
-      await new Promise(r => setTimeout(r, 60000))
+      await new Promise(r => setTimeout(r, 80000))
       logger.info(`kafka Start retrying to connect after waiting time`)
       await make(args)
     }
+
+    return false
   }
 
   try {
@@ -57,23 +74,28 @@ const make = async args => {
     for (let i = 0; i < args.length; i++) {
       logger.info(`kafka Subscribe topic ${args[i].topic}`)
 
-      // eslint-disable-next-line no-await-in-loop
-      await streamConsumerWord
-        .subscribeConsumer(args[i].topic)
-        .catch(async () => {
-          logger.info(`kafka Please wait more time`)
-          await restart()
-        })
+      if (!streamConsumerWord.stream[args[i].topic]) {
+        // eslint-disable-next-line no-await-in-loop
+        streamConsumerWord
+          .subscribeConsumer(args[i].topic)
+          .then(() => {
+            logger.info(
+              `kafka setup entity to topic ${args[i].topic}- ${streamConsumerWord.options.consumerGroup}`,
+            )
 
-      logger.info(`kafka setup entity to topic ${args[i].topic}`)
-
-      streamConsumerWord.setupStreamToEntity(
-        entity[args[i].route],
-        args[i].topic,
-        errors[args[i].error],
-        args[i].route,
-        restart,
-      )
+            streamConsumerWord.setupStreamToEntity(
+              entity[args[i].route],
+              args[i].topic,
+              errors[args[i].error],
+              args[i].route,
+              restart,
+            )
+          })
+          .catch(async () => {
+            logger.info(`kafka Please wait more time`)
+            await restart()
+          })
+      }
     }
   } catch (error) {
     logger.error(`Error: ${error} during try catch`)

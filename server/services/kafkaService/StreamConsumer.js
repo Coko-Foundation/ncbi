@@ -14,7 +14,7 @@ const NcbiParse = require('../handleNcbiMessage/ncbiParse')
 const ExtractFactory = require('../ExtractFiles/ExtractFactory')
 
 // const notify = require('../notify')
-
+let instance = null
 const logger = getRawLogger()
 class StreamConsumer {
   constructor(kafkaRest, options = {}) {
@@ -22,13 +22,17 @@ class StreamConsumer {
     this.consumerInstance = {}
     this.stream = {}
 
-    if (!options.consumerGroup) {
-      this.options.consumerGroup = `console-consumer-${Math.round(
-        Math.random() * 100000,
-      )}`
+    this.kafkaRest = kafkaRest
+
+    if (!instance) {
+      instance = this
     }
 
-    this.kafkaRest = kafkaRest
+    instance.options.consumerGroup = `console-consumer-${Math.round(
+      Math.random() * 100000,
+    )}`
+
+    return instance
   }
 
   subscribeConsumer(topic) {
@@ -139,17 +143,8 @@ class StreamConsumer {
       }
     })
 
+    // eslint-disable-next-line handle-callback-err
     this.stream[topic].on('error', async err => {
-      logger.info(`kafka Consumer instance reported an error ${topic}: ${err}`)
-
-      logger.info(`kafka Attempting to shut down consumer instance...`)
-
-      const consumerInstance = Object.keys(this.consumerInstance)
-
-      consumerInstance.forEach(instance => {
-        this.consumerInstance[instance].shutdown(this.logShutdown)
-      })
-
       await restart()
     })
   }
