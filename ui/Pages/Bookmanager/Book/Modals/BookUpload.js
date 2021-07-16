@@ -130,7 +130,8 @@ export default ({ book }) => {
   const [uploadBookComponent] = useMutation(query.UPLOAD_CONVERT_FILE)
   const { s } = useContext(ConstantsContext)
 
-  const conversionBulkFinished = fileList.every(f => f.status === 'uploaded')
+  const conversionBulkFinished =
+    fileList?.length > 0 && fileList.every(f => f.status === 'uploaded')
 
   useEffect(() => {
     if (conversionBulkFinished) {
