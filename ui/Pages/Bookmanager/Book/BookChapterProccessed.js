@@ -28,7 +28,7 @@ import {
   FixedLoader,
 } from '../../../components'
 
-import { canUploadBulk } from '../../../common/userRights'
+import { canUploadBulk, canPublishMultiple } from '../../../common/userRights'
 import { FilterButton } from '../../Filters'
 import useMenu from '../../../common/useMenu'
 import { ConfirmPublishing, ReadyToPublishModal } from '../BookComponent'
@@ -198,22 +198,7 @@ const BookManagerPage = () => {
       ? selectedRows.every(x => {
           const allowedStatuses = ['preview', 'approve', 'in-review']
 
-          // eslint-disable-next-line no-unused-vars
-          const notAllowedStatuses = [
-            'error',
-            'converting',
-            'new-upload',
-            'loading-preview',
-          ]
-
-          const isReadyTopublish = allowedStatuses.includes(x.status)
-
-          // if (x.sourceFiles.length > 0) {
-          //   isReadyTopublish =
-          //     isReadyTopublish && !notAllowedStatuses.includes(x.status)
-          // }
-
-          return isReadyTopublish
+          return allowedStatuses.includes(x.status)
         })
       : false
 
@@ -225,13 +210,12 @@ const BookManagerPage = () => {
   const { currentUser } = useContext(CurrentUserContext)
   const canUpload = canUploadBulk({ currentUser, organizationid, bookId })
 
-  const canPublishBc = true
-  //  canPublish({
-  //   currentUser,
-  //   organizationid,
-  //   bookId: data?.getBook.id,
-  //   bookComponentId: bookComponent.id,
-  // })
+  const canPublishBc = canPublishMultiple({
+    currentUser,
+    organizationid,
+    bookId: data?.getBook.id,
+    bookComponentId: selectedRows.map(x => x.id),
+  })
 
   // Data and columns for Ready to publish
   const columns = [

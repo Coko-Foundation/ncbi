@@ -125,14 +125,79 @@ const Files = ({ values = {}, canUpload }) => {
       })
   }
 
-  const isFileConverting =
-    status === 'loading-preview' ||
-    status === 'converting' ||
-    (convertedFile?.length > 0 &&
-      convertedFile[0].status === 'loading-preview') ||
-    false
+  const disableUploadSource = [
+    'error',
+    'errors',
+    'converting',
+    'failed',
+    'loading-preview',
+    'publishing',
+    'publishing-failed',
+  ].includes(status)
 
-  const disableUploadConvertedFile = status === 'new-upload' || isFileConverting
+  const disableUploadConverted = [
+    'error',
+    'errors',
+    'submission-errors',
+    'converting',
+    'loading-preview',
+    'tagging',
+    'failed',
+    'publishing',
+    'publishing-failed',
+  ].includes(status)
+
+  const disableUploadSupplementary = [
+    'converting',
+    'loading-preview',
+    'failed',
+    'publishing',
+    'publishing-failed',
+  ].includes(status)
+
+  const disableUploadImages = disableUploadSupplementary
+  const disableUploadSupport = disableUploadSupplementary
+
+  const disableUploadPDFs = [
+    'converting',
+    'tagging',
+    'loading-preview',
+    'failed',
+    'publishing',
+    'publishing-failed',
+  ].includes(status)
+
+  const disabledSubmit = () => {
+    const hasOldSource =
+      sourceFiles.length > 0 ? sourceFiles[0].status !== 'new-upload' : true
+
+    if (workflow !== 'pdf') {
+      return hasOldSource
+    }
+
+    return hasOldSource || status !== 'tagging'
+  }
+
+  const disableReloadPreview = () => {
+    const hasOldConverted =
+      convertedFile.length > 0 ? convertedFile[0].status !== 'new-upload' : true
+
+    return (
+      hasOldConverted ||
+      [
+        'submision-errors',
+        'conversion -errors',
+        'error',
+        'errors',
+        'converting',
+        'loading-preview',
+        'failed',
+        'tagging',
+        'publishing',
+        'publishing-failed',
+      ].includes(status)
+    )
+  }
   //  //#endregion
 
   // #region  supplementary files
@@ -232,7 +297,7 @@ const Files = ({ values = {}, canUpload }) => {
               <>
                 <SourceFiles
                   checkboxColumn={checkboxColumn}
-                  disableUploadButton={isFileConverting}
+                  disableUploadButton={disableUploadSource}
                   files={sourceFiles}
                   hideButtonUpload={canUpload}
                   isUploading={isUploading}
@@ -250,7 +315,7 @@ const Files = ({ values = {}, canUpload }) => {
                 <ConvertedFiles
                   canUpload={isSysAdmin}
                   checkboxColumn={checkboxColumn}
-                  disableUploadButton={disableUploadConvertedFile}
+                  disableUploadButton={disableUploadConverted}
                   files={convertedFile}
                   isUploading={isLoadingSup}
                   refetchQueries={refetchQueriesFileVersion}
@@ -271,7 +336,7 @@ const Files = ({ values = {}, canUpload }) => {
                 <SupplementaryFiles
                   checkboxColumn={checkboxColumn}
                   deleteFileMutation={deleteFile}
-                  disableUploadButton={isFileConverting}
+                  disableUploadButton={disableUploadPDFs}
                   files={pdf || []}
                   hideButtonUpload={
                     workflow === 'pdf' ? allowPdfXmlVendor : canUpload
@@ -292,7 +357,7 @@ const Files = ({ values = {}, canUpload }) => {
               <SupplementaryFiles
                 checkboxColumn={checkboxColumn}
                 deleteFileMutation={deleteFile}
-                disableUploadButton={isFileConverting}
+                disableUploadButton={disableUploadSupplementary}
                 files={supplementaryFiles}
                 hideButtonUpload={canUpload}
                 isUploading={isLoadingSup}
@@ -307,7 +372,7 @@ const Files = ({ values = {}, canUpload }) => {
                 canUpload={canUpload}
                 checkboxColumn={checkboxColumn}
                 deleteFileMutation={deleteFile}
-                disableUploadButton={isFileConverting}
+                disableUploadButton={disableUploadImages}
                 files={images || []}
                 isUploading={isLoadingSup}
                 saveFileFn={uploadFilesFn('image')}
@@ -320,7 +385,7 @@ const Files = ({ values = {}, canUpload }) => {
               <Support
                 checkboxColumn={checkboxColumn}
                 deleteFileMutation={deleteFile}
-                disableUploadButton={isFileConverting}
+                disableUploadButton={disableUploadSupport}
                 files={supportFiles || []}
                 hideButtonUpload={workflow === 'pdf' && canUpload}
                 isUploading={isLoadingSup}
@@ -340,7 +405,6 @@ const Files = ({ values = {}, canUpload }) => {
                 workflow={workflow}
               />
             </Wrapper>
-
             {isLoadingSubmit && (
               <FixedLoader>
                 <Spinner />
@@ -353,23 +417,17 @@ const Files = ({ values = {}, canUpload }) => {
                 Reloading Preview...
               </FixedLoader>
             )}
-
             <ActionBar
               leftComponent={[
                 <Button
-                  disabled={
-                    !isTagged ||
-                    isLoadingSubmit ||
-                    status === 'converting' ||
-                    status === 'loading-preview'
-                  }
+                  disabled={!isTagged || isLoadingSubmit || disabledSubmit()}
                   key="sumbit"
                   onClick={() => submitComponents()}
                 >
                   Submit
                 </Button>,
                 <Button
-                  // disabled={status !== 'error'}
+                  disabled={disableReloadPreview()}
                   key="book"
                   onClick={() => {
                     reconvertBookComponent({

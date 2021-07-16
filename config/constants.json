@@ -214,6 +214,7 @@
     "failed": "Failed",
     "conversionErrors": "Conversion Errors",
     "previewErrors": "Preview Errors",
-    "publishingFailed": "Publishing Failed"
+    "publishingFailed": "Publishing Failed",
+    "publishing": "Publishing"
   }
 }

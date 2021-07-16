@@ -212,6 +212,16 @@ const GET_BOOK_USERS = gql`
         sourceFiles {
           id
           status
+          id
+          created
+          updated
+        }
+        convertedFile {
+          id
+          status
+          id
+          created
+          updated
         }
          teams {
           id

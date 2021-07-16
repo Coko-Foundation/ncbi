@@ -29,31 +29,6 @@ const NoPreviewNote = styled.div`
   justify-content: center;
 `
 
-const disableReadyToPublish = bc => {
-  const allowedStatus = [
-    'published',
-    'pre-published',
-    'new-version',
-    'new-upload',
-    'error',
-    'converting',
-    'loading-preview',
-  ]
-
-  let isDisable = allowedStatus.includes(bc?.status)
-
-  if (bc.convertedFile?.length > 0) {
-    isDisable =
-      isDisable ||
-      bc.convertedFile[0].status === 'error' ||
-      bc.convertedFile[0].status === 'converting' ||
-      bc.convertedFile[0].status === 'new-upload' ||
-      bc.convertedFile[0].status === 'loading-preview'
-  }
-
-  return isDisable
-}
-
 const Preview = ({ book, values, canPublish }) => {
   const [readyToPublishComponents] = useMutation(
     query.BOOK_COMPONENT_READY_TO_PUBLISH,
@@ -158,10 +133,9 @@ const Preview = ({ book, values, canPublish }) => {
       convertedFile[0].status === 'loading-preview')
 
   const isinReviewConverting =
-    bcStatus === 'converting' ||
-    (bcStatus === 'in-review' &&
-      sourceFiles?.length > 0 &&
-      sourceFiles[0].status === 'converting')
+    bcStatus === 'in-review' &&
+    sourceFiles?.length > 0 &&
+    sourceFiles[0].status === 'converting'
 
   const isConverting =
     bcStatus === 'converting' ||
@@ -213,6 +187,18 @@ const Preview = ({ book, values, canPublish }) => {
     )
   }
 
+  const disabledOptions = {
+    requestReview:
+      !['preview', 'approved', 'pre-published'].includes(bcStatus) ||
+      isinReviewConverting,
+    revise: !['in-review', 'preview'].includes(bcStatus),
+    approve: !['in-review', 'preview'].includes(bcStatus),
+  }
+
+  const disableReadyToPublish = !['preview', 'in-review', 'approved'].includes(
+    bcStatus,
+  )
+
   return (
     <Wrapper>
       <PreviewWrapper>{previewContent}</PreviewWrapper>
@@ -234,7 +220,7 @@ const Preview = ({ book, values, canPublish }) => {
             {book?.settings?.requireApprovalPreview && (
               <Button
                 data-test-id="ready-to-publishin-bc"
-                disabled={disableReadyToPublish(values)}
+                disabled={disableReadyToPublish}
                 key="2"
                 onClick={() => {
                   if (values?.status === 'in-review') {
@@ -264,7 +250,7 @@ const Preview = ({ book, values, canPublish }) => {
             bookComponent={values}
             data-test-id="book-component-feedback"
             disabled={values?.status === 'new-version'}
-            disableOptions={isLoadingPreview || isinReviewConverting}
+            disableOptions={disabledOptions}
             key="3"
             primary
           />
