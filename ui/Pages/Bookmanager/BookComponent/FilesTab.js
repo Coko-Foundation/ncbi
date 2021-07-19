@@ -125,49 +125,68 @@ const Files = ({ values = {}, canUpload }) => {
       })
   }
 
-  const disableUploadSource = [
-    'error',
-    'errors',
-    'converting',
-    'failed',
-    'loading-preview',
-    'publishing',
-    'publishing-failed',
-  ].includes(status)
+  const inReviewConverting = () => {
+    if (status === 'in-review') {
+      return (
+        [('converting', 'loading-preview')].includes(sourceFiles[0].status) ||
+        [('converting', 'loading-preview')].includes(convertedFile[0].status)
+      )
+    }
 
-  const disableUploadConverted = [
-    'error',
-    'errors',
-    'submission-errors',
-    'converting',
-    'loading-preview',
-    'tagging',
-    'failed',
-    'publishing',
-    'publishing-failed',
-  ].includes(status)
+    return false
+  }
 
-  const disableUploadSupplementary = [
-    'converting',
-    'loading-preview',
-    'failed',
-    'publishing',
-    'publishing-failed',
-  ].includes(status)
+  const disableUploadSource =
+    [
+      'error',
+      'errors',
+      'converting',
+      'failed',
+      'loading-preview',
+      'publishing',
+      'publishing-failed',
+    ].includes(status) || inReviewConverting()
+
+  const disableUploadConverted =
+    [
+      'error',
+      'errors',
+      'submission-errors',
+      'converting',
+      'loading-preview',
+      'tagging',
+      'failed',
+      'publishing',
+      'publishing-failed',
+    ].includes(status) || inReviewConverting()
+
+  const disableUploadSupplementary =
+    [
+      'converting',
+      'loading-preview',
+      'failed',
+      'publishing',
+      'publishing-failed',
+    ].includes(status) || inReviewConverting()
 
   const disableUploadImages = disableUploadSupplementary
   const disableUploadSupport = disableUploadSupplementary
 
-  const disableUploadPDFs = [
-    'converting',
-    'tagging',
-    'loading-preview',
-    'failed',
-    'publishing',
-    'publishing-failed',
-  ].includes(status)
+  const disableUploadPDFs =
+    [
+      'converting',
+      'tagging',
+      'loading-preview',
+      'failed',
+      'publishing',
+      'publishing-failed',
+    ].includes(status) || inReviewConverting()
 
   const disabledSubmit = () => {
+    if (status === 'in-review') {
+      return sourceFiles[0].status !== 'new-upload'
+    }
+
     const hasOldSource =
       sourceFiles.length > 0 ? sourceFiles[0].status !== 'new-upload' : true
 
@@ -181,6 +200,8 @@ const Files = ({ values = {}, canUpload }) => {
   const disableReloadPreview = () => {
     const hasOldConverted =
       convertedFile.length > 0 ? convertedFile[0].status !== 'new-upload' : true
+
+    if (inReviewConverting()) return true
 
     return (
       hasOldConverted ||

@@ -132,10 +132,21 @@ const Preview = ({ book, values, canPublish }) => {
       convertedFile?.length > 0 &&
       convertedFile[0].status === 'loading-preview')
 
-  const isinReviewConverting =
-    bcStatus === 'in-review' &&
-    sourceFiles?.length > 0 &&
-    sourceFiles[0].status === 'converting'
+  const inReviewConverting = () => {
+    if (bcStatus === 'in-review') {
+      return (
+        [('converting', 'loading-preview')].includes(sourceFiles[0].status) ||
+        [('converting', 'loading-preview')].includes(convertedFile[0].status)
+      )
+    }
+
+    return false
+  }
+
+  // const isinReviewConverting =
+  //   bcStatus === 'in-review' &&
+  //   sourceFiles?.length > 0 &&
+  //   sourceFiles[0].status === 'converting'
 
   const isConverting =
     bcStatus === 'converting' ||
@@ -188,11 +199,11 @@ const Preview = ({ book, values, canPublish }) => {
   }
 
   const disabledOptions = {
-    requestReview:
-      !['preview', 'approved', 'pre-published'].includes(bcStatus) ||
-      isinReviewConverting,
-    revise: !['in-review', 'preview'].includes(bcStatus),
-    approve: !['in-review', 'preview'].includes(bcStatus),
+    requestReview: !['preview', 'approved', 'pre-published'].includes(bcStatus),
+    revise:
+      !['in-review', 'preview'].includes(bcStatus) || inReviewConverting(),
+    approve:
+      !['in-review', 'preview'].includes(bcStatus) || inReviewConverting(),
   }
 
   const disableReadyToPublish = !['preview', 'in-review', 'approved'].includes(

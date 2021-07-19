@@ -337,8 +337,8 @@ const RowElement = React.forwardRef(
                 </Column>
 
                 {row.status === 'in-review' &&
-                row.sourceFiles?.length &&
-                row.sourceFiles[0].status !== row.status ? (
+                getLatestFileStatus(row.sourceFiles, row.convertedFile) !==
+                  row.status ? (
                   <Column flexgrow={1}>
                     <Status
                       status={getLatestFileStatus(
