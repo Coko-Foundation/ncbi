@@ -1,0 +1,132 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE book-part SYSTEM "BITS-book2.dtd">
+<book-part id="introduction" book-part-type="chapter">
+<?word-to-xml processor="extyles"?>
+<book-part-meta>
+<title-group>
+<title>Introduction</title>
+</title-group>
+</book-part-meta>
+<body>
+<table-wrap id="introduction.Ta" position="anchor">
+<table frame="hsides" rules="groups">
+<tbody>
+<tr>
+<td valign="middle" colspan="7" align="left" style="background-color:rgb(230,230,230)" scope="col"><p><bold>Document Information</bold></p></td>
+</tr>
+<tr>
+<td valign="bottom" align="left" scope="row"><p>Document Title</p></td>
+<td valign="bottom" align="left"><p>Created (YYYY-MM-DD)</p></td>
+<td valign="bottom" align="left"><p>Updated (YYYY-MM-DD)</p></td>
+<td valign="bottom" align="left"><p>Revised (YYYY-MM-DD)</p>
+<p>(<italic>GeneReviews</italic> Project)</p></td>
+<td valign="bottom" align="left"><p>Label</p></td>
+<td valign="bottom" align="left"><p>Indicate &#x201C;chapter&#x201D; or &#x201C;appendix&#x201D;</p></td>
+<td valign="bottom" colspan="2" align="left"><p>Alternate Form (pdf)</p></td>
+</tr>
+<tr>
+<td valign="bottom" align="left" scope="row"><p>Introduction</p></td>
+<td valign="bottom" align="left"><p>2016-09-15</p></td>
+<td valign="bottom" align="left"></td>
+<td valign="bottom" align="left"></td>
+<td valign="bottom" align="left"></td>
+<td valign="bottom" align="left"><p>preface</p></td>
+<td valign="bottom" colspan="2" align="left"></td>
+</tr>
+</tbody></table></table-wrap>
+<table-wrap id="introduction.Tb" position="anchor">
+<table frame="hsides" rules="groups">
+<tbody>
+<tr>
+<td valign="middle" colspan="8" align="left" style="background-color:rgb(230,230,230)" scope="col"><p><bold>Author Information</bold></p></td>
+</tr>
+<tr>
+<td valign="bottom" align="left" scope="row"><p>Given Name(s)</p></td>
+<td valign="bottom" align="left"><p>Last Name</p></td>
+<td valign="bottom" align="left"><p>Suffix</p></td>
+<td valign="bottom" align="left"><p>Degrees</p></td>
+<td valign="bottom" align="left"><p>Affiliation</p></td>
+<td valign="bottom" align="left"><p>Email</p></td>
+<td valign="bottom" align="left"><p>Corr. Au. ?</p>
+<p>(Yes)</p></td>
+<td valign="bottom" align="left"><p>Au. Footnote</p></td>
+</tr>
+<tr>
+<td valign="middle" align="left" scope="row"><p>Laura</p></td>
+<td valign="middle" align="left"><p>Dean</p></td>
+<td valign="middle" align="left"></td>
+<td valign="middle" align="left"><p>MD</p></td>
+<td valign="middle" align="left"><p>NCBI</p></td>
+<td valign="middle" align="left"><p><email xlink:href="dean@ncbi.nlm.nih.gov">dean@ncbi.nlm.nih.gov</email></p></td>
+<td valign="middle" align="left"><p>Yes</p></td>
+<td valign="middle" align="left"></td>
+</tr>
+<tr>
+<td valign="middle" align="left" scope="col"></td>
+<td valign="middle" align="left"></td>
+<td valign="middle" align="left"></td>
+<td valign="middle" align="left"></td>
+<td valign="middle" align="left"></td>
+<td valign="middle" align="left"></td>
+<td valign="middle" align="left"></td>
+<td valign="middle" align="left"></td>
+</tr>
+<tr>
+<td valign="middle" align="left" scope="col"></td>
+<td valign="middle" align="left"></td>
+<td valign="middle" align="left"></td>
+<td valign="middle" align="left"></td>
+<td valign="middle" align="left"></td>
+<td valign="middle" align="left"></td>
+<td valign="middle" align="left"></td>
+<td valign="middle" align="left"></td>
+</tr>
+</tbody></table></table-wrap>
+<p><italic>Medical Genetics Summaries (MGS)</italic> is a collection of articles that feature conditions with a genetic component, for which information useful at the point of care is limited. Topics fall into two broad categories: diseases and drug responses.</p>
+<p>The intended audience of <italic>MGS</italic> is clinicians who seek practical, evidence-based information to use in clinical care settings. The summaries are guideline-driven, drawn from authoritative sources, undergo a formal review process, and are regularly updated.</p>
+<sec id="introduction.Genetic_variants_and_diseas">
+<title>Genetic variants and disease</title>
+<p><related-object document-type="book-part" document-id="pitthopkins">Pitt-Hopkins syndrome</related-object> has a clear genetic component. A variant in the TCF4 gene results in the syndrome, and genetic testing of the <italic>TCF4</italic> gene confirms the diagnosis. However, for many other diseases, the underlying genetics is complex. For example, although <related-object document-type="book-part" document-id="schizophrenia">schizophrenia</related-object> is highly heritable, many genes have been implicated as contributing to the disease, and genetic testing is not currently available.</p>
+<p>A person's <related-object document-type="book-part" document-id="abo">blood group</related-object> is determined by genetics&#x2014;the four common blood groups (A, B, AB, and O) are encoded by <italic>ABO</italic> alleles. Serological testing is commonly used to determine an individual's blood type, e.g., before receiving a blood transfusion. However, in other settings, genetic testing may be used to determine an individual's ABO genotype, such as in the research setting, e.g., investigating the associations between ABO blood groups and the risk of diseases such as pancreatic cancer and thromboembolic disease.</p>
+</sec>
+<sec id="introduction.Genetic_variants_and_drug_r">
+<title>Genetic variants and drug responses</title>
+<p>There is often a wide variability in how different individuals respond to standard doses of the same drug. This is because a drug response can be influenced by age, gender, drug-drug interactions, drug-food interactions, comorbidity, liver and renal function, pregnancy, and genetic factors. For an increasing number of drugs, genetic testing (also known as pharmacogenetic testing) can be used to optimize drug therapy.</p>
+<p>Currently, about 10% of drug labels approved by the U.S. Food and Drug Administration (FDA) contain pharmacogenetic information. However, actionable information on genetic variants can be hard to find, and sources often differ in their recommendations. <italic>MGS</italic> draws together information from different authoritative sources to one place, and includes a summary&#x2014;thus providing accessible information at the point of care.</p>
+<p>To avoid confusion, only generic drug names are used. Nomenclature tables include both the official and commonly used terms for alleles, and phenotypes are termed &#x201C;drug responses&#x201D;, e.g., omeprazole drug response. Finally, each summary links to the NIH&#x2019;s Genetic Testing Registry, which provides information about laboratories that offer genetic tests and details about the tests, including ordering information.</p>
+<p><bold>Genetic testing to ensure the drug has a therapeutic target</bold></p>
+<p>A small number of drugs are prescribed after genetic testing has been performed. One reason for this is that the drug is effective for specific genotypes. These drugs include <related-object document-type="book-part" document-id="trastuzumab">trastuzumab</related-object>&#x2014;a chemotherapy agent only indicated for specific tumors that overexpress HER2, and <related-object document-type="book-part" document-id="maraviroc">maraviroc</related-object>&#x2014;an antiviral agent that is only indicated for a specific strain of the HIV virus (CCR-5 trophic HIV-1).</p>
+<p><bold>Genetic testing can help avoid idiosyncratic drug reactions</bold></p>
+<p>Another reason for genetic testing is to avoid severe, and potentially fatal, drug reactions. A category of drug reactions are idiosyncratic&#x2014;they are unpredictable, severe, and not related to the dose and duration of the drug therapy.</p>
+<p>The FDA recommends that all individuals be screened for the <italic>HLA-B*57:01</italic> allele before starting treatment with <related-object document-type="book-part" document-id="abacavir">abacavir</related-object>, a drug used in the treatment of HIV. This is because around 6% of Caucasians of European origin carry this variant allele, placing them at high risk of abacavir-induced hypersensitivity reaction. Symptoms include fever, rash, and acute respiratory symptoms.</p>
+<p><bold>An individual&#x2019;s ancestry may be important</bold></p>
+<p>For the epilepsy drug <related-object document-type="book-part" document-id="carbamazepine">carbamazepine</related-object>, the FDA states that patients with ancestry in &#x201C;genetically at-risk populations&#x201D; should be screened for the presence of <italic>HLA-B*15:02</italic> prior to initiating treatment. Carriers of this variant, which is most commonly found in individuals of Han Chinese descent, are at a high risk of developing Stevens-Johnson syndrome (SJS) and toxic epidermal necrolysis (TEN)&#x2014;both potentially fatal conditions&#x2014;during carbamazepine therapy.</p>
+<p>Also common in individuals with Han Chinese ancestry is the <italic>HLA-B*58:01</italic> allele, which is strongly associated with severe cutaneous adverse reactions (SCAR) triggered by <related-object document-type="book-part" document-id="allopurinol">allopurinol</related-object> therapy, which is used to treat gout.</p>
+<p><bold>A wide range of gene variants are associated with idiosyncratic drug reactions</bold></p>
+<p>Idiosyncratic drug reactions are not just limited to variant <italic>HLA-B</italic> alleles. For the antibiotic <related-object document-type="book-part" document-id="gentamicin">gentamicin</related-object>, genetically predisposed individuals who carry a variant in a mitochondrial gene (<italic>MT-RNR1</italic>) may suffer from irreversible hearing loss after just a single dose of gentamicin. And for individuals who require treatment with thiopurines (e.g., <related-object document-type="book-part" document-id="azathioprine">azathioprine</related-object>), the FDA recommends <italic>TPMT</italic> genotyping or phenotyping prior to treatment. This is because patients who carry two non-functional <italic>TPMT</italic> alleles universally experience life-threatening myelosuppression when treated with thiopurines.</p>
+<p><bold>Genetic testing can help optimize the drug dose</bold></p>
+<p>Drug labels always provide standard dosing information. But a growing number of labels also include recommendations for adjusting the dose, or selecting an alternative drug, based on a patient&#x2019;s genotype (if known). Generally, dose adjustment is recommended for variants in genes that are known to influence drug metabolism, leading to altered plasma levels of active drugs and metabolites.</p>
+<p><bold>Cytochrome P450 (CYP) genes influence drug levels</bold></p>
+<p>The &#x201C;CYP&#x201D; gene family encodes enzymes that metabolize over a quarter of commonly prescribed drugs. One of these genes, <italic>CYP2D6</italic>, is particularly complex. Over 100 variants are known, many of which encode enzymes with different levels of activity. Depending on the level of CYP2D6 activity, individuals may respond poorly to the analgesics <related-object document-type="book-part" document-id="codeine">codeine</related-object> and <related-object document-type="book-part" document-id="tramadol">tramadol</related-object>. A standard dose of codeine may provide inadequate pain relief in some, and severe toxicity, such as respiratory depression, in others.</p>
+<p>In addition, standard doses of a wide range of drugs (e.g., <related-object document-type="book-part" document-id="atomoxetine">atomoxetine</related-object>&#x2014;used in ADHD, <related-object document-type="book-part" document-id="venlafaxine">venlafaxine</related-object>&#x2014;an antidepressant, <related-object document-type="book-part" document-id="clozapine">clozapine</related-object>&#x2014;an antipsychotic, and <related-object document-type="book-part" document-id="tamoxifen">tamoxifen</related-object>&#x2014;used to treat breast cancer) will lead to higher than expected active drug plasma levels in individuals who have low or absent CYP2D6 activity. This can increase the risk of side effects, and may contribute to non-compliance and treatment failure.</p>
+<p><bold>Barriers to genetic testing</bold></p>
+<p>Ordering a genetic test to help determine whether a particular drug will be effective or safe is a relatively new area for doctors and genetic counselors. The field is rapidly evolving, evidenced by an increasing panorama of genetic tests becoming available. And there are potential legal concerns, such as a cause for liability in cases where the optimal dose of a drug was not given. Education and training are needed.</p>
+<p>More prospective randomized trials are needed to investigate the clinical outcomes when drug therapy or a specific dose is selected on the basis of genotype. The effectiveness data can be used for cost-effectiveness analysis, and be summarized into actionable clinical guidelines with prescribing recommendations.</p>
+<p>Sometimes, genetic testing has not been possible because of the acute nature of the clinical scenario (e.g., gentamicin and neonatal sepsis). However, as technology improves and turn-around time is reduced, the use of genetic testing can be expected to increase.</p>
+<p>For example, <related-object document-type="book-part" document-id="clopidogrel">clopidogrel</related-object> is an antiplatelet agent that is used in patients presenting with acute coronary syndrome, and patients who may need to undergo percutaneous intervention. Because clopidogrel is a pro-drug, it must first be metabolized by CYP2C19 before it becomes effective. However, in the 3% of Caucasians and 15 to 20% of Asians who have low or absent CYP2C19 activity, clopidogrel will have a smaller or no effect on platelet function. Fortunately, the advent of &#x201C;bedside testing&#x201D; and a faster turn-around of results means that more of these patients can be identified and offered alternative antiplatelet agents.</p>
+<p><bold>The use of genetic testing is often not clear-cut</bold></p>
+<p>In the case of <related-object document-type="book-part" document-id="warfarin">warfarin</related-object>, the FDA-approved drug label provides a dosing table, allowing for the adjustment of initial doses of warfarin based on <italic>CYP2C9</italic> and <italic>VKORC1</italic> genotypes. Warfarin is an anticoagulant, given to prevent the formation of blood clots. If the dose of warfarin is too low, the risk of thrombosis remains, but if the dose is too high, there is an increased risk of bleeding. And both outcomes can be a cause of a stroke.</p>
+<p>Despite the drug label&#x2019;s dosing table, it is thought that less than 1% of patients commence warfarin therapy with their <italic>CYP2C9</italic> and <italic>VKORC1</italic> genotypes known. Interestingly, however, the most recent evidence suggests that <italic>CYP2C9</italic> and <italic>VKORC1</italic> variants may have less of an effect on warfarin levels than previously thought, with many other clinical factors having more of an impact.</p>
+<p><bold>The future</bold></p>
+<p>Genetic testing is important&#x2014;it can help avoid drug toxicity and help optimize drug efficacy. As the number of genetic tests grows, <italic>Medical Genetics Summaries</italic> will expand to help ensure that healthcare providers have the information they need to provide evidence-based care.</p>
+</sec>
+<sec id="introduction.Helpful_Links">
+<title>Helpful Links</title>
+<?sec-type link-group?>
+<p><ext-link xmlns:xlink="http://www.w3.org/1999/xlink" ext-link-type="uri" xlink:href="https://www.ncbi.nlm.nih.gov/gtr/">NIH Genetic Testing Registry</ext-link></p>
+<p><ext-link xmlns:xlink="http://www.w3.org/1999/xlink" ext-link-type="uri" xlink:href="http://www.fda.gov/Drugs/ScienceResearch/ResearchAreas/Pharmacogenetics/ucm083378.htm">FDA Table of Pharmacogenomic Biomarkers in Drug Labeling</ext-link></p>
+<p><ext-link xmlns:xlink="http://www.w3.org/1999/xlink" ext-link-type="uri" xlink:href="https://www.pharmgkb.org/view/dosing-guidelines.do?source=CPIC">CPIC Dosing Guidelines</ext-link></p>
+</sec>
+</body>
+</book-part>
+
