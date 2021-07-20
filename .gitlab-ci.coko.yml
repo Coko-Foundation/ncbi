@@ -10,7 +10,6 @@ stages:
 
 image: node:12-slim
 
-# Cache modules in between jobs
 cache:
   key: $CI_COMMIT_REF_SLUG
   paths:
@@ -21,8 +20,15 @@ before_script:
 
 lint js:
   stage: lint
+  allow_failure: true
   script:
     - yarn eslint .
+
+lint css:
+  stage: lint
+  # allow_failure: true
+  script:
+    - yarn stylelint **.js
 
 # lint:
 #   allow_failure: true # linting errors should be fix, but are not a blocker right now
@@ -33,12 +39,6 @@ lint js:
 #   script:
 #     - cd ${HOME}
 #     - npm run lint
-
-# node modules:
-  # image: node:12-slim
-  # stage: install
-  # script:
-  #   - yarn install
 
 # build:
 #   image: docker:19.03.12
