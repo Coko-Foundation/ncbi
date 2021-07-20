@@ -1,70 +1,77 @@
-variables:
-  IMAGE_ORG: ncbidev
-  IMAGE_NAME: ncbidev
+# variables:
+#   IMAGE_ORG: ncbidev
+#   IMAGE_NAME: ncbidev
 
 stages:
-  - build
-  - test
+  - install
+  # - build
+  # - test
 
-build:
-  image: docker:19.03.12
-  services:
-    - docker:19.03.12-dind
-  stage: build
+node modules:
+  image: node:12-alpine
+  stage: install
   script:
-    - if [ -z "$DOCKERHUB_USERNAME" ] || [ -z "$DOCKERHUB_PASSWORD" ]; then echo "Not pushing" && exit 0; fi
-    - docker login -u $DOCKERHUB_USERNAME -p $DOCKERHUB_PASSWORD
-    - docker pull $IMAGE_ORG/$IMAGE_NAME:latest || true
-    - docker build --cache-from $CI_REGISTRY_IMAGE:latest --tag $IMAGE_ORG/$IMAGE_NAME:$CI_COMMIT_SHA --tag $IMAGE_ORG/$IMAGE_NAME:latest . -f Dockerfile-CI
-    - docker push $IMAGE_ORG/$IMAGE_NAME:$CI_COMMIT_SHA
-    - docker push $IMAGE_ORG/$IMAGE_NAME:latest
+    - yarn install
 
-lint:
-  allow_failure: true # linting errors should be fix, but are not a blocker right now
-  image: $IMAGE_ORG/$IMAGE_NAME:$CI_COMMIT_SHA
-  stage: test
-  variables:
-    GIT_STRATEGY: none
-  script:
-    - cd ${HOME}
-    - npm run lint
+# build:
+#   image: docker:19.03.12
+#   services:
+#     - docker:19.03.12-dind
+#   stage: build
+#   script:
+#     - if [ -z "$DOCKERHUB_USERNAME" ] || [ -z "$DOCKERHUB_PASSWORD" ]; then echo "Not pushing" && exit 0; fi
+#     - docker login -u $DOCKERHUB_USERNAME -p $DOCKERHUB_PASSWORD
+#     - docker pull $IMAGE_ORG/$IMAGE_NAME:latest || true
+#     - docker build --cache-from $CI_REGISTRY_IMAGE:latest --tag $IMAGE_ORG/$IMAGE_NAME:$CI_COMMIT_SHA --tag $IMAGE_ORG/$IMAGE_NAME:latest . -f Dockerfile-CI
+#     - docker push $IMAGE_ORG/$IMAGE_NAME:$CI_COMMIT_SHA
+#     - docker push $IMAGE_ORG/$IMAGE_NAME:latest
 
-test:
-  image: $IMAGE_ORG/$IMAGE_NAME:$CI_COMMIT_SHA
-  stage: test
-  variables:
-    GIT_STRATEGY: none
-    # setup data for postgres image
-    POSTGRES_USER: test
-    POSTGRES_PASSWORD: pw
-    # connection details for tests
-    PGUSER: test
-    PGPASSWORD: pw
-    NODE_ENV: test
-  services:
-    - postgres
-  script:
-    - cd ${HOME}
-    - env $(cat .env.ci | xargs) yarn test
+# lint:
+#   allow_failure: true # linting errors should be fix, but are not a blocker right now
+#   image: $IMAGE_ORG/$IMAGE_NAME:$CI_COMMIT_SHA
+#   stage: test
+#   variables:
+#     GIT_STRATEGY: none
+#   script:
+#     - cd ${HOME}
+#     - npm run lint
 
-test-chrome:
-  image: $IMAGE_ORG/$IMAGE_NAME:$CI_COMMIT_SHA
-  stage: test
-  variables:
-    GIT_STRATEGY: none
-    # setup data for postgres image
-    POSTGRES_USER: test
-    POSTGRES_PASSWORD: pw
-    # connection details for tests
-    PGUSER: test
-    PGPASSWORD: pw
-    NODE_ENV: test
-  services:
-    - postgres
-  before_script:
-    - echo fs.inotify.max_user_instances=524288 | tee -a /etc/sysctl.conf && sysctl -p
-    - echo fs.inotify.max_user_watches=524288 | tee -a /etc/sysctl.conf && sysctl -p
-    - echo fs.inotify.max_queued_events=524288 | tee -a /etc/sysctl.conf && sysctl -p
-  script:
-    - cd ${HOME}
-    - env $(cat .env.ci | xargs) yarn test:integration
+# test:
+#   image: $IMAGE_ORG/$IMAGE_NAME:$CI_COMMIT_SHA
+#   stage: test
+#   variables:
+#     GIT_STRATEGY: none
+#     # setup data for postgres image
+#     POSTGRES_USER: test
+#     POSTGRES_PASSWORD: pw
+#     # connection details for tests
+#     PGUSER: test
+#     PGPASSWORD: pw
+#     NODE_ENV: test
+#   services:
+#     - postgres
+#   script:
+#     - cd ${HOME}
+#     - env $(cat .env.ci | xargs) yarn test
+
+# test-chrome:
+#   image: $IMAGE_ORG/$IMAGE_NAME:$CI_COMMIT_SHA
+#   stage: test
+#   variables:
+#     GIT_STRATEGY: none
+#     # setup data for postgres image
+#     POSTGRES_USER: test
+#     POSTGRES_PASSWORD: pw
+#     # connection details for tests
+#     PGUSER: test
+#     PGPASSWORD: pw
+#     NODE_ENV: test
+#   services:
+#     - postgres
+#   before_script:
+#     - echo fs.inotify.max_user_instances=524288 | tee -a /etc/sysctl.conf && sysctl -p
+#     - echo fs.inotify.max_user_watches=524288 | tee -a /etc/sysctl.conf && sysctl -p
+#     - echo fs.inotify.max_queued_events=524288 | tee -a /etc/sysctl.conf && sysctl -p
+#   script:
+#     - cd ${HOME}
+#     - env $(cat .env.ci | xargs) yarn test:integration
