@@ -5,6 +5,8 @@ require('fs')
   .readdirSync(normalizedPath)
   .forEach(async file => {
     if (file === 'index.js') return
-    const seed = require(`./${file}`)
-    await seed()
+    if (file.endsWith('.js')) {
+      const seed = require(`./${file}`)
+      await seed()
+    }
   })

@@ -1,7 +1,8 @@
 const { logger } = require('@coko/server')
-const { Team, TeamMember, User } = require('@pubsweet/models')
+const { Team, TeamMember, User, Organisation } = require('@pubsweet/models')
 const { transaction } = require('objection')
 
+const fsPromises = require('fs').promises
 /**
  * GLOBAL TEAMS
  */
@@ -97,6 +98,115 @@ const createAdmin = async userData => {
   return false
 }
 
+const seedOrganizations = async () => {
+  const allOrganizations = await Organisation.query()
+  const organizationsExist = allOrganizations.length > 0
+
+  if (!organizationsExist) {
+    try {
+      return transaction(User.knex(), async trx => {
+
+        const publisherFile = await fsPromises.readFile(
+          `${__dirname}/importData/publishers.csv`,
+          'utf-8',
+        )
+
+        const publishersList = publisherFile
+          .split('\n')
+          .map(line => line.split(','))
+
+        publishersList.shift() // remove first row
+
+        const futureOrganisations = publishersList.map(
+          async ([abbreviation, id, workflows, name]) => {
+            const workflowList = workflows.split(' ')
+
+            return createOrg(name.trim(), id, abbreviation, workflowList)
+          },
+        )
+
+        await Promise.all(futureOrganisations)
+      })
+    } catch (e) {
+      throw new Error(e)
+    }
+  }
+
+  return false
+}
+
+const createOrg = async (name, publisherId, abbreviation, workflowList) => {
+  const funders = ['nap', 'nih', 'wt']
+
+  const authorNotFunderOrPublisher = [
+    'Borgaonkar',
+    'irwig',
+    'lactmeded',
+    'livertoxed',
+    'marog',
+    'pammarcus',
+    'peter',
+    'pglas',
+  ]
+
+  if (authorNotFunderOrPublisher.includes(abbreviation)) return
+
+  const type = funders.includes(abbreviation) ? 'funder' : 'publisher'
+
+  const word = workflowList.includes('word')
+  const xml = workflowList.includes('xml')
+  const pdf = workflowList.includes('pdf')
+  const collections = workflowList.includes('collection')
+
+  const organisation = await Organisation.create({
+    email: 'booksauthors@ncbi.nlm.nih.gov',
+    name,
+    publisherId,
+    abbreviation,
+    settings: {
+      collections,
+      word,
+      xml,
+      pdf,
+      type,
+    },
+  })
+
+  logger.info(`Created organization ${name}, '${abbreviation}'`)
+
+  const teams = [
+    {
+      role: 'sysAdmin',
+      members: [
+        {
+          status: 'enabled',
+          user: { id: this.ownerId },
+        },
+      ],
+    },
+  ]
+
+  await Promise.all(
+    teams.map(async team => {
+      const foundTeam = await Team.query().findOne({
+        objectId: organisation.id,
+        objectType: 'Organisation',
+        role: team.role,
+      })
+
+      await Team.query()
+        .upsertGraphAndFetch(
+          {
+            id: foundTeam.id,
+            ...team,
+          },
+          { eager: 'members.user.teams', relate: true, unrelate: false },
+        )
+        .eager('members.user.teams')
+    }),
+  )
+}
+
 const seedAdmin = async () => {
   const {
     ADMIN_USERNAME: username,
@@ -113,6 +223,7 @@ const seedAdmin = async () => {
 const run = async () => {
   await seedGlobalTeams()
   await seedAdmin()
+  await seedOrganizations()
 }
 
 module.exports = run

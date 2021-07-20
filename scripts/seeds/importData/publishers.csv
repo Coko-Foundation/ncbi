@@ -1,0 +1,216 @@
+ACMG,577,pdf,American College of Medical Genetics and Genomics
+ADAM,636,xml,ADAM
+AHCPR,553,collection pdf,Agency for Health Care Policy and Research (US)
+AHRQ,122,collection xml pdf,Agency for Healthcare Research and Quality (US)
+ASHSP,575,xml,American Society of Health-System Pharmacists
+BPS,568,pdf,British Psychological Society
+Borgaonkar,598,xml,Digamber Borgaonkar
+CABI,659,pdf,CAB International
+CADTH,597,collection xml pdf,Canadian Agency for Drugs and Technologies in Health
+CDC,552,pdf word,Centers for Disease Control and Prevention (US)
+CSHLP,510,xml pdf,Cold Spring Harbor Laboratory Press
+DAN,646,collection xml,Divers Alert Network
+FP,663,pdf,The Federation Press
+KFSTS,647,pdf,Korean Federation of Science and Technology Societies
+MDH,572,pdf,Minnesota Department of Health
+MEEI,616,word,Massachusetts Eye and Ear Infirmary
+NCHS,550,collection pdf,National Center for Health Statistics (US)
+NETSCC,583,collection xml pdf,NIHR Journals Library
+OECD,617,xml,OECD Publishing
+OHSU,529,collection xml pdf,Oregon Health & Science University
+OSG,551,collection pdf,Office of the Surgeon General (US)
+RTI,655,collection xml,RTI Press
+SAMHSA,549,collection xml pdf,Substance Abuse and Mental Health Services Administration (US)
+SEPAR,565,pdf,Sociedad Española de Neumología y Cirugía Torácica
+TIF,608,pdf,Thalassaemia International Federation
+TayFran,717,collection xml pdf,Taylor & Francis
+UNESCO,671,pdf,United Nations Educational, Scientific and Cultural Organisation (UNESCO)
+VA,570,collection pdf,Department of Veterans Affairs (US)
+WHO,594,collection xml pdf word,World Health Organization
+aca,502,pdf,Academia
+ada,695,xml,American Diabetes Association
+adelaide,679,xml pdf,University of Adelaide Press
+adis,681,xml,Adis
+aes,653,xml pdf,American Epilepsy Society
+afpi,725,xml,Academic Forensic Pathology International
+aosis,713,xml,AOSIS
+ap,571,pdf,Elsevier/Academic Press
+aries,658,xml,Ariesdue
+asmp,504,collection xml pdf,American Society for Microbiology
+astmh,505,collection pdf,American Society of Tropical Medicine and Hygiene
+atsdr,596,collection xml pdf,Agency for Toxic Substances and Disease Registry (US)
+bcbsa,619,pdf,Blue Cross and Blue Shield Association
+bcd,506,pdf,BC Decker
+berg,613,pdf,Berghahn Books
+bios,507,pdf,BIOS Scientific Publishers
+bladon,508,pdf,Bladon Medical Publishing
+bloomsbury,673,pdf,Bloomsbury Academic
+bookshelf,500,xml pdf word,publisher unknown
+boydell,638,pdf,Boydell & Brewer
+brill,641,pdf,Brill
+bw,509,pdf,Butterworths
+campcollab,691,xml,Campbell Collaboration
+carta,682,xml,Center for Academic Research and Training in Anthropogeny
+cbhsq,643,xml pdf,Center for Behavioral Health Statistics and Quality (CBHSQ)
+clsi,678,collection xml,Clinical and Laboratory Standards Institute
+cms,621,xml,Centers for Medicare & Medicaid Services (US)
+codon,650,xml,Codon Publications
+colunivpress,683,pdf,Columbia University Press
+crc,511,collection xml pdf,CRC Press
+crd,586,xml,Centre for Reviews and Dissemination (UK)
+cua,721,xml,Canadian Urological Association
+cup,635,xml pdf,Cambridge University Press
+degruyter,626,pdf,De Gruyter
+demos,512,pdf,Demos Medical Publishing
+dica,723,collection xml,Dutch Institute for Clinical Auditing
+duke,628,pdf,Duke University Press
+elncats,573,word,Eli Lilly & Company and the National Center for Advancing Translational Sciences
+elsevier,685,pdf,Elsevier
+ers,664,pdf,European Respiratory Society
+eup,652,pdf,Edinburgh University Press
+exon,720,xml,Exon Publications
+fda,645,word ,Food and Drug Administration (US)
+fhcrc,603,pdf,Fred Hutchinson Research Center
+frangeli,703,pdf,FrancoAngeli
+freeman,540,pdf,W. H. Freeman
+gaskell,579,pdf,Gaskell
+genalliance,589,collection xml pdf,Genetic Alliance
+gfr,611,word,George F. Rohrmann
+gld,513,pdf,Garland Science
+glycoed,602,xml pdf,Consortium of Glycobiology Editors
+guilford,639,pdf,Guilford Press
+hamsm,585,pdf,Hammersmith Press
+hart,630,pdf,Hart Publishing
+hhs,539,xml pdf,US Department of Health and Human Services
+hjs,719,pdf,Hans-Joachim Schurek
+hlpr,692,pdf,Howard League for Penal Reform
+hmp,516,xml pdf,Humana Press
+hrf,514,pdf,Heart Research Foundation
+hsci,555,xml,Harvard Stem Cell Institute
+hzb,515,pdf,Horizon Bioscience
+iarc,625,collection xml,International Agency for Research on Cancer
+iawg,637,pdf,Inter-agency Working Group on Reproductive Health in Crises
+icer,651,xml,Institute for Clinical and Economic Review
+ihe,666,collection xml,Institute of Health Economics
+imprint,668,pdf,Imprint Academic, Ltd.
+inserm,547,pdf,Institut national de la santé et de la recherche médicale
+intech,657,pdf,InTech
+iqwig,559,collection xml pdf,Institute for Quality and Efficiency in Health Care (IQWiG)
+irwig,605,pdf,Les Irwig
+iseas,649,pdf,ISEAS Publishing
+istanbul,680,pdf,Istanbul Research Institute
+iu,661,word,Indiana University
+jhu,698,collection pdf word,Johns Hopkins University
+klw,519,pdf,Kluwer Academic
+kohlhammer,726,pdf,Kohlhammer Verlag
+lactmeded,705,word,LactMed Editorial
+ldb,520,xml,Landes Bioscience
+livertoxed,704,word,LiverTox Editorial
+lrav,521,pdf,Lippincott-Raven
+lshtm,697,pdf,London School of Hygiene & Tropical Medicine
+marog,607,pdf,Michael A. Rogawski, M.D., Ph.D.
+maven,674,pdf,Maven Publishers
+mcp,574,collection xml,Morgan & Claypool Life Sciences
+mdt,612,word,MDText.com, Inc
+mitpress,696,xml,MIT Press
+mscpt,522,pdf,Mediscript
+mup,623,pdf,Manchester University Press
+nap,535,collection xml pdf,National Academies Press (US)
+nas,578,pdf,National Academy of Sciences (US)
+ncats,727,pdf word,National Center for Advancing Translational Sciences (NCATS)
+ncbi,523,collection xml pdf word,National Center for Biotechnology Information (US)
+nccac,567,pdf,National Collaborating Centre for Acute Care (UK)
+nccc,524,pdf,National Collaborating Centre for Cancer (UK)
+nccnsc,561,pdf,National Collaborating Centre for Nursing and Supportive Care
+nccpc,557,pdf,National Collaborating Centre for Primary Care
+nci,588,xml word,National Cancer Institute (US)
+nhlbi,525,pdf,National Heart, Lung, and Blood Institute (US)
+nhpf,708,collection pdf,National Health Policy Forum
+nhschoice,606,xml,NHS Choices, Department of Health
+nhsdig,684,xml,NHS Digital, Department of Health
+nice,546,collection xml pdf,National Institute for Health and Care Excellence (UK)
+nichd,709,collection pdf,National Institute of Child Health and Human Development (US)
+nidcr,558,pdf,National Institute of Dental and Craniofacial Research
+niddk,699,pdf word,National Institute of Diabetes and Digestive and Kidney Diseases (US)
+niehs,706,collection xml pdf,National Institute of Environmental Health Sciences
+nih,527,pdf word,National Institutes of Health (US)
+nin,580,pdf,National Institute of Neuroscience (JP)
+niph,629,xml,Norwegian Institute for Public Health
+niphenv,715,collection pdf word,National Institute for Public Health and the Environment
+njr,710,collection xml,National Joint Registry
+nlm,528,collection xml pdf word,National Library of Medicine (US)
+ntp,675,collection xml pdf,National Toxicology Program
+nus,670,pdf,National University of Singapore Press
+nysdhaids,707,pdf word,New York State Department of Health AIDS Institute
+nyupress,724,pdf,New York University Press
+obswan,640,pdf,Orient Blackswan
+osu,662,word,Oregon State University
+ouhsc,634,word,University of Oklahoma Health Sciences Center
+oup,631,xml pdf word,Oxford University Press
+oxph,530,pdf,Oxford PharmaGenesis
+palgrave,610,xml pdf,Palgrave Macmillan
+palgravepiv,693,xml pdf,Palgrave Pivot
+pammarcus,702,word,Pamela Marcus
+pcori,700,collection xml,Patient-Centered Outcomes Research Institute (PCORI)
+peter,677,pdf,Peter Lang
+pglas,599,pdf,Paul Glasziou
+phra,536,pdf,The Publishing House of the Romanian Academy
+physmyddfai,694,pdf,Physicians of Myddfai Society
+pickchatto,627,pdf,Pickering & Chatto
+pm,587,pdf,Pinter & Martin
+poz,648,pdf,Poznań Archaeological Museum
+psu,711,pdf,Pennsylvania State University Press
+publisher,id,collection corrected workflow,publisher name
+pup,531,pdf,Princeton University Press
+racgp,667,xml,The Royal Australian College of General Practitioners
+rbg,672,pdf,Royal Botanic Gardens, Kew
+rcn,566,pdf,Royal College of Nursing (UK)
+rcog,562,pdf,Royal College of Obstetricians & Gynaecologists
+rcp,560,pdf,Royal College of Physicians (UK)
+remed,532,pdf,Remedica
+rihomoscow,722,pdf,Research Institute for Healthcare Organization and Medical Management, Moscow Healthcare Department
+rkop,604,pdf,Robert Koprowski, Zygmunt Wrobel
+rodopi,624,pdf,Rodopi
+rosario,669,xml,El Rosario University Press
+rout,614,xml pdf,Routledge
+rowlit,689,pdf,Rowman & Littlefield International
+royalcgp,62,pdf,Royal College of General Practitioners (UK)
+rsc,714,pdf,Royal Society of Chemistry
+rutgers,654,pdf,Rutgers University Press
+saf,600,pdf,Steven A Frank
+saun,533,pdf,Saunders
+sbu,622,collection xml,Swedish Agency for Health Technology Assessment and Assessment of Social Services (SBU)
+silesiau,591,pdf,University of Silesia
+sin,534,pdf,Sinauer Associates
+springer,609,collection xml pdf,Springer
+statpearls,665,xml,StatPearls Publishing
+stst,601,xml,The Society of Thoracic Surgeons of Thailand
+sunypress,690,pdf,State University of New York Press
+toch,687,pdf,Toc H
+truven,590,xml,Truven Health Analytics
+tvu,564,pdf,Thames Valley University
+twrn,592,pdf,Transworld Research Network
+ubiquity,656,pdf,Ubiquity Press
+ucal,595,pdf,University of California Press
+uhsc,537,word,University of Utah Health Sciences Center
+umich,686,collection xml,Michigan Medicine University of Michigan
+umuenster,718,pdf,University of Münster
+unc,688,pdf,University of North Carolina at Chapel Hill, University Libraries
+unew,563,pdf,University of Newcastle
+uri,660,word,University of Rhode Island
+uroch,615,pdf,University of Rochester Press
+usheff,582,pdf,University of Sheffield
+usphs,556,pdf,US Public Health Service
+utmb,548,pdf,University of Texas Medical Branch at Galveston
+uvic,676,xml,University of Victoria
+uw,538,word,University of Washington, Seattle
+uwales,712,pdf,University of Wales Press
+uwashpress,701,pdf,University of Washington Press
+wb,543,xml pdf,The International Bank for Reconstruction and Development / The World Bank
+wiley,581,xml,Wiley
+wl,542,pdf,Wiley-Liss
+worm,544,xml,WormBook
+wt,642,collection xml pdf,Wellcome Trust
+ww,620,pdf,Williams & Wilkins
+wwnc,618,pdf,W. W. Norton & Company
+zuc,541,pdf,Zuckschwerdt
