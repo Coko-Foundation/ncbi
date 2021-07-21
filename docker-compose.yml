@@ -14,7 +14,8 @@ services:
         './webpack/webpack.development.config.js',
       ]
     ports:
-      - ${CLIENT_PORT:-4000}:3020
+      - ${CLIENT_PORT:-4000}:8080
+
     environment:
       - SERVER_SERVE_CLIENT=true
       - NODE_ENV=development
@@ -91,3 +92,26 @@ services:
       - POSTGRES_USER=${POSTGRES_USER:-dev}
       - POSTGRES_PASSWORD=${POSTGRES_PASSWORD:-password}
       - POSTGRES_DB=${POSTGRES_DB:-ncbi_dev}
+
+  ftpd_server:
+    image: stilliard/pure-ftpd
+    container_name: pure-ftpd
+    ports:
+      - '21:21'
+      - '30000-30009:30000-30009'
+    volumes: # remember to replace /folder_on_disk/ with the path to where you want to store the files on the host machine
+      - '/folder_on_disk/data:/home/username/'
+      - '/folder_on_disk/passwd:/etc/pure-ftpd/passwd'
+    # uncomment for ssl/tls, see https://github.com/stilliard/docker-pure-ftpd#tls
+    #      - "/folder_on_disk/ssl:/etc/ssl/private/"
+    # or ssl/tls with Let's Encrypt (cert and key as two files)
+    #      - "/etc/letsencrypt/live/<your_server>/cert.pem:/etc/ssl/private/pure-ftpd-cert.pem"
+    #      - "/etc/letsencrypt/live/<your_server>/privkey.pem:/etc/ssl/private/pure-ftpd-key.pem"
+    environment:
+      PUBLICHOST: 'localhost'
+      FTP_USER_NAME: ${NCBI_FTP_USER}
+      FTP_USER_PASS: ${NCBI_FTP_PASSWORD}
+      FTP_USER_HOME: /home/${NCBI_FTP_USER}
+    # also for ssl/tls:
+    #      ADDED_FLAGS: "--tls=2"
+    restart: always
