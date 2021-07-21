@@ -33,14 +33,14 @@ RUN apk add --no-cache git python make g++
 
 WORKDIR /home/node/app
 
-COPY package.json .
-COPY yarn.lock .
+RUN chown -R node:node .
+USER node
+
+COPY --chown=node:node package.json .
+COPY --chown=node:node yarn.lock .
 
 # Install development node modules, so that we get linters and test runners
 RUN yarn install --frozen-lockfile --production=false
-
-RUN chown -R node:node .
-USER node
 
 COPY --chown=node:node . .
 
