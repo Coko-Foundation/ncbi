@@ -14,10 +14,12 @@ services:
         './webpack/webpack.development.config.js',
       ]
     ports:
-      - ${CLIENT_PORT:-4000}:8080
+      - ${CLIENT_PORT:-4000}:3020
     environment:
+      - SERVER_SERVE_CLIENT=true
       - NODE_ENV=development
       - CLIENT_HOST=0.0.0.0
+      - CLIENT_PORT=${CLIENT_PORT}
       - SERVER_PROTOCOL=${SERVER_PROTOCOL:-http}
       - SERVER_HOST=${SERVER_HOST:-localhost}
       - SERVER_PORT=${SERVER_PORT:-3000}
