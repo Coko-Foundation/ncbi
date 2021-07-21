@@ -40,4 +40,4 @@ CONTRIBUTING.md
 .commitlintrc.js
 .cz-config.js
 .gitlab-ci.*
-.linstagedrc.js
+.lintstagedrc.js
