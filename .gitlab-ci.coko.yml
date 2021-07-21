@@ -48,9 +48,9 @@ lint js:
     GIT_STRATEGY: none
   script:
     - cd /home/node/app
-    - pwd
+    # - pwd
     - ls -la
-    - ls node_modules
+    # - ls node_modules
     - yarn eslint .
 
 # lint css:
