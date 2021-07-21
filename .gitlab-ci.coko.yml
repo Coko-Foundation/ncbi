@@ -26,16 +26,16 @@ build:
 lint js:
   stage: lint
   image: $IMAGE_ORG/$IMAGE_NAME:$CI_COMMIT_SHA
-  variables:
-    GIT_STRATEGY: none
   script:
-    - cd /home/node/app
+    - cd $WORKDIR
     - yarn eslint .
 
-# lint css:
-#   stage: lint
-#   script:
-#     - yarn stylelint **.js
+lint css:
+  stage: lint
+  image: $IMAGE_ORG/$IMAGE_NAME:$CI_COMMIT_SHA
+  script:
+    - cd $WORKDIR
+    - yarn stylelint '{app,ui}/**/*.js'
 
 # lint:
 #   allow_failure: true
