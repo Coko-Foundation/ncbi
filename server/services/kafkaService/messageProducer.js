@@ -2,6 +2,8 @@
 /* eslint-disable no-unused-vars */
 /* eslint-disable block-scoped-var */
 /* eslint-disable no-continue */
+/* eslint-disable no-console */
+/* eslint-disable func-names */
 /* eslint-disable vars-on-top */
 /* eslint-disable no-var */
 /* eslint-disable eqeqeq */
@@ -9,6 +11,7 @@
 /* eslint-disable camelcase */
 /* eslint-disable prefer-rest-params */
 /* eslint-disable consistent-return */
+
 /**
  * Copyright 2014 Confluent Inc.
  *

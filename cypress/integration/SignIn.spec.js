@@ -4,6 +4,7 @@ describe('Ncbi Sign in  ', () => {
   before(() => {
     cy.exec('node ./scripts/seeds/index.js')
   })
+
   it('Logs in the user succesfully ', () => {
     cy.visit('/login')
 

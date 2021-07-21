@@ -22,6 +22,7 @@ const { model: Organisation } = require('../../organisation')
 const dbCleaner = require('../../helpers/db_cleaner')
 
 let book
+
 describe('Division', () => {
   beforeEach(async () => {
     await dbCleaner()
@@ -38,6 +39,7 @@ describe('Division', () => {
       bookId: book.id,
       label: 'Test',
     }).save()
+
     expect(division.label).toEqual('Test')
     const now = new Date().toISOString()
     expect(division.updated.toISOString()).toHaveLength(now.length)
@@ -48,6 +50,7 @@ describe('Division', () => {
       bookId: book.id,
       label: 'Test',
     }).save()
+
     expect(division.label).toEqual('Test')
 
     const foundDivision = await Division.find(division.id)
@@ -58,6 +61,7 @@ describe('Division', () => {
     async function tryToFind() {
       await Division.find(foundDivision.id)
     }
+
     await expect(tryToFind()).rejects.toThrow('Object not found')
   })
 
@@ -91,11 +95,13 @@ describe('Division', () => {
 
   it('can save new entity with known ID', async () => {
     const id = '1838d074-fb9d-4ed6-9c63-39e6bc7429ce'
+
     const division = await new Division({
       bookId: book.id,
       id,
       label: 'Test',
     }).save()
+
     expect(division.id).toEqual(id)
   })
 })

@@ -3,10 +3,11 @@ import styled from 'styled-components'
 import { Dropdown } from '../ui/components'
 
 const LargeDiv = styled.div`
-  height: 300px;
   display: flex;
+  height: 300px;
   margin-top: auto;
 `
+
 const itemsList = [
   {
     id: 1,

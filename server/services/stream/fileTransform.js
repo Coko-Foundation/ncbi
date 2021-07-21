@@ -12,13 +12,17 @@ class FileTransform extends Transform {
         options.finish(this.getBody())
       }
     })
+
     this.body = []
   }
 
+  /* eslint-disable-next-line no-underscore-dangle */
   _transform(chunk, encoding, callback) {
     this.body.push(chunk)
     callback(null)
   }
+
+  /* eslint-disable-next-line no-underscore-dangle */
   _flush(done) {
     done()
   }
@@ -42,8 +46,10 @@ class FileTransform extends Transform {
 
   getBody() {
     const bufs = []
+
     for (let i = 0; i < this.body.length; i++) {
       const p = this.body[i]
+
       if (Buffer.isBuffer(p)) {
         bufs.push(p)
       } else if (this.isBufferish(p)) {
@@ -52,6 +58,7 @@ class FileTransform extends Transform {
         bufs.push(bufferFrom(String(p)))
       }
     }
+
     return Buffer.concat(bufs)
   }
 }
