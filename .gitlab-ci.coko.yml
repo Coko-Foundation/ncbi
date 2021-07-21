@@ -47,6 +47,7 @@ lint js:
   variables:
     GIT_STRATEGY: none
   script:
+    - cd /home/node/app
     - pwd
     - ls -la
     - ls node_modules
