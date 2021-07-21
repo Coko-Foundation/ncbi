@@ -3,32 +3,31 @@
 #   IMAGE_NAME: ncbidev
 
 stages:
-  - install
-  - lint
-  # - build
+  # - install
+  # - lint
+  - build
   # - test
 
-image: node:12-slim
+# image: node:12-slim
 
-cache:
-  key: $CI_COMMIT_REF_SLUG
-  paths:
-    - .yarn-cache
+# cache:
+#   key: $CI_COMMIT_REF_SLUG
+#   paths:
+#     - .yarn-cache
 
-before_script:
-  - yarn install --cache-folder .yarn-cache
+# before_script:
+#   - yarn install --cache-folder .yarn-cache
 
-lint js:
-  stage: lint
-  allow_failure: true
-  script:
-    - yarn eslint .
+# lint js:
+#   stage: lint
+#   allow_failure: true
+#   script:
+#     - yarn eslint .
 
-lint css:
-  stage: lint
-  # allow_failure: true
-  script:
-    - yarn stylelint **.js
+# lint css:
+#   stage: lint
+#   script:
+#     - yarn stylelint **.js
 
 # lint:
 #   allow_failure: true # linting errors should be fix, but are not a blocker right now
@@ -40,11 +39,13 @@ lint css:
 #     - cd ${HOME}
 #     - npm run lint
 
-# build:
+build:
 #   image: docker:19.03.12
 #   services:
 #     - docker:19.03.12-dind
-#   stage: build
+  stage: build
+  before_script:
+    - docker info
 #   script:
 #     - if [ -z "$DOCKERHUB_USERNAME" ] || [ -z "$DOCKERHUB_PASSWORD" ]; then echo "Not pushing" && exit 0; fi
 #     - docker login -u $DOCKERHUB_USERNAME -p $DOCKERHUB_PASSWORD
