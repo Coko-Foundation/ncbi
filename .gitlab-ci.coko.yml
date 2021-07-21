@@ -40,15 +40,14 @@ stages:
 #     - npm run lint
 
 build:
-#   image: docker:19.03.12
-#   services:
-#     - docker:19.03.12-dind
+  image: docker:19.03.12
+  services:
+    - docker:19.03.12-dind
   stage: build
   before_script:
     - docker info
   script:
-    - docker-compose --version
-#     - if [ -z "$DOCKERHUB_USERNAME" ] || [ -z "$DOCKERHUB_PASSWORD" ]; then echo "Not pushing" && exit 0; fi
+    - if [ -z "$DOCKERHUB_USERNAME" ] || [ -z "$DOCKERHUB_PASSWORD" ]; then echo "Not pushing" && exit 0; fi
 #     - docker login -u $DOCKERHUB_USERNAME -p $DOCKERHUB_PASSWORD
 #     - docker pull $IMAGE_ORG/$IMAGE_NAME:latest || true
 #     - docker build --cache-from $CI_REGISTRY_IMAGE:latest --tag $IMAGE_ORG/$IMAGE_NAME:$CI_COMMIT_SHA --tag $IMAGE_ORG/$IMAGE_NAME:latest . -f Dockerfile-CI
