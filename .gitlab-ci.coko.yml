@@ -43,7 +43,7 @@ lint js:
   image: $IMAGE_ORG/$IMAGE_NAME:latest
   allow_failure: true
   script:
-    - ls
+    - ls -la
     - ls node_modules
     - yarn eslint .
 
