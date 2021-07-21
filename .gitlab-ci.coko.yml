@@ -53,7 +53,7 @@ build:
     - docker login -u $DOCKERHUB_USERNAME -p $DOCKERHUB_PASSWORD
   script:
     - if [ -z "$DOCKERHUB_USERNAME" ] || [ -z "$DOCKERHUB_PASSWORD" ]; then echo "Not pushing" && exit 0; fi
-    - docker pull $IMAGE_ORG/$IMAGE_NAME:latest || true
+    - docker pull $IMAGE_ORG/$IMAGE_NAME:latest
 #     - docker build --cache-from $CI_REGISTRY_IMAGE:latest --tag $IMAGE_ORG/$IMAGE_NAME:$CI_COMMIT_SHA --tag $IMAGE_ORG/$IMAGE_NAME:latest . -f Dockerfile-CI
 #     - docker push $IMAGE_ORG/$IMAGE_NAME:$CI_COMMIT_SHA
 #     - docker push $IMAGE_ORG/$IMAGE_NAME:latest
