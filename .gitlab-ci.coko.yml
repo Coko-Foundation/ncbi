@@ -1,26 +1,12 @@
-# variables:
-#   IMAGE_ORG: ncbidev
-#   IMAGE_NAME: ncbidev
-
 variables:
   IMAGE_ORG: cokoapps
   IMAGE_NAME: ncbi-ci-build
+  WORKDIR: /home/node/app
 
 stages:
-  # - install
   - build
   - lint
   # - test
-
-# image: node:12-slim
-
-# cache:
-#   key: $CI_COMMIT_REF_SLUG
-#   paths:
-#     - .yarn-cache
-
-# before_script:
-#   - yarn install --cache-folder .yarn-cache
 
 build:
   image: docker:19.03.12
@@ -40,17 +26,10 @@ build:
 lint js:
   stage: lint
   image: $IMAGE_ORG/$IMAGE_NAME:$CI_COMMIT_SHA
-  # image:
-  #   name: $IMAGE_ORG/$IMAGE_NAME:latest
-  #   entrypoint: ["/bin/sh", "-c"]
-  allow_failure: true
   variables:
     GIT_STRATEGY: none
   script:
     - cd /home/node/app
-    # - pwd
-    - ls -la
-    # - ls node_modules
     - yarn eslint .
 
 # lint css:
