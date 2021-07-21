@@ -8,8 +8,8 @@ variables:
 
 stages:
   # - install
-  # - lint
   - build
+  - lint
   # - test
 
 # image: node:12-slim
@@ -21,27 +21,6 @@ stages:
 
 # before_script:
 #   - yarn install --cache-folder .yarn-cache
-
-# lint js:
-#   stage: lint
-#   allow_failure: true
-#   script:
-#     - yarn eslint .
-
-# lint css:
-#   stage: lint
-#   script:
-#     - yarn stylelint **.js
-
-# lint:
-#   allow_failure: true # linting errors should be fix, but are not a blocker right now
-#   image: $IMAGE_ORG/$IMAGE_NAME:$CI_COMMIT_SHA
-#   stage: test
-#   variables:
-#     GIT_STRATEGY: none
-#   script:
-#     - cd ${HOME}
-#     - npm run lint
 
 build:
   image: docker:19.03.12
@@ -57,6 +36,28 @@ build:
     - docker build --cache-from $IMAGE_ORG/$IMAGE_NAME:latest --tag $IMAGE_ORG/$IMAGE_NAME:$CI_COMMIT_SHA --tag $IMAGE_ORG/$IMAGE_NAME:latest . -f Dockerfile-CI
     - docker push $IMAGE_ORG/$IMAGE_NAME:$CI_COMMIT_SHA
     - docker push $IMAGE_ORG/$IMAGE_NAME:latest
+
+lint js:
+  stage: lint
+  image: $IMAGE_ORG/$IMAGE_NAME:$CI_COMMIT_SHA
+  allow_failure: true
+  script:
+    - yarn eslint .
+
+# lint css:
+#   stage: lint
+#   script:
+#     - yarn stylelint **.js
+
+# lint:
+#   allow_failure: true # linting errors should be fix, but are not a blocker right now
+#   image: $IMAGE_ORG/$IMAGE_NAME:$CI_COMMIT_SHA
+#   stage: test
+#   variables:
+#     GIT_STRATEGY: none
+#   script:
+#     - cd ${HOME}
+#     - npm run lint
 
 # test:
 #   image: $IMAGE_ORG/$IMAGE_NAME:$CI_COMMIT_SHA
