@@ -37,33 +37,33 @@ stages:
 #     - docker push $IMAGE_ORG/$IMAGE_NAME:$CI_COMMIT_SHA
 #     - docker push $IMAGE_ORG/$IMAGE_NAME:latest
 
-# lint js:
-#   stage: lint
-#   # image: $IMAGE_ORG/$IMAGE_NAME:$CI_COMMIT_SHA
-#   image: $IMAGE_ORG/$IMAGE_NAME:latest
-#   allow_failure: true
-#   variables:
-#     GIT_STRATEGY: none
-#   script:
-#     - ls -la
-#     - ls node_modules
-#     - yarn eslint .
+lint js:
+  stage: lint
+  # image: $IMAGE_ORG/$IMAGE_NAME:$CI_COMMIT_SHA
+  image: $IMAGE_ORG/$IMAGE_NAME:latest
+  allow_failure: true
+  variables:
+    GIT_STRATEGY: none
+  script:
+    - ls -la
+    - ls node_modules
+    - yarn eslint .
 
 # lint css:
 #   stage: lint
 #   script:
 #     - yarn stylelint **.js
 
-lint:
-  allow_failure: true
-  # image: $IMAGE_ORG/$IMAGE_NAME:$CI_COMMIT_SHA
-  image: $IMAGE_ORG/$IMAGE_NAME:latest
-  stage: lint
-  variables:
-    GIT_STRATEGY: none
-  script:
-    - cd ${HOME}
-    - npm run lint
+# lint:
+#   allow_failure: true
+#   # image: $IMAGE_ORG/$IMAGE_NAME:$CI_COMMIT_SHA
+#   image: $IMAGE_ORG/$IMAGE_NAME:latest
+#   stage: lint
+#   variables:
+#     GIT_STRATEGY: none
+#   script:
+#     - cd ${HOME}
+#     - npm run lint
 
 # test:
 #   image: $IMAGE_ORG/$IMAGE_NAME:$CI_COMMIT_SHA
