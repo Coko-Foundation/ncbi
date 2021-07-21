@@ -37,17 +37,6 @@ lint css:
     - cd $WORKDIR
     - yarn stylelint '{app,ui}/**/*.js'
 
-# lint:
-#   allow_failure: true
-#   # image: $IMAGE_ORG/$IMAGE_NAME:$CI_COMMIT_SHA
-#   image: $IMAGE_ORG/$IMAGE_NAME:latest
-#   stage: lint
-#   variables:
-#     GIT_STRATEGY: none
-#   script:
-#     - cd ${HOME}
-#     - npm run lint
-
 # test:
 #   image: $IMAGE_ORG/$IMAGE_NAME:$CI_COMMIT_SHA
 #   stage: test
