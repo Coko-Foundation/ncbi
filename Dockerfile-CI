@@ -54,3 +54,4 @@ RUN yarn pubsweet build
 # ENTRYPOINT ["sh", "./scripts/setupProdServer.sh"]
 
 # CMD ["node", "./startServer.js"]
+CMD []

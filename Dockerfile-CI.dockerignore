@@ -39,7 +39,5 @@ CONTRIBUTING.md
 # development config files
 .commitlintrc.js
 .cz-config.js
-.gitlab-ci.yml
-.gitlab-ci.coko.yml
-.gitlab-ci.ncbi.yml
+.gitlab-ci.*
 .linstagedrc.js
