@@ -42,7 +42,7 @@ lint js:
   # image: $IMAGE_ORG/$IMAGE_NAME:$CI_COMMIT_SHA
   image:
     name: $IMAGE_ORG/$IMAGE_NAME:latest
-    entrypoint: [""]
+    entrypoint: ["/bin/sh", "-c"]
   allow_failure: true
   variables:
     GIT_STRATEGY: none
