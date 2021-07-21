@@ -39,7 +39,8 @@ stages:
 
 lint js:
   stage: lint
-  image: $IMAGE_ORG/$IMAGE_NAME:$CI_COMMIT_SHA
+  # image: $IMAGE_ORG/$IMAGE_NAME:$CI_COMMIT_SHA
+  image: $IMAGE_ORG/$IMAGE_NAME:latest
   allow_failure: true
   script:
     - ls
