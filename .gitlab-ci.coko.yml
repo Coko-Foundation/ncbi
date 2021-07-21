@@ -46,7 +46,7 @@ build:
   stage: build
   before_script:
     - docker info
-    - docker login -u $DOCKERHUB_USERNAME -p $DOCKERHUB_PASSWORD
+    - docker login -u $DOCKERHUB_USERNAME --password-stdin $DOCKERHUB_PASSWORD
   script:
     - if [ -z "$DOCKERHUB_USERNAME" ] || [ -z "$DOCKERHUB_PASSWORD" ]; then echo "Not pushing" && exit 0; fi
 #     - docker pull $IMAGE_ORG/$IMAGE_NAME:latest || true
