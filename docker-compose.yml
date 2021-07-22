@@ -16,7 +16,6 @@ services:
     ports:
       - ${CLIENT_PORT:-4000}:8080
     environment:
-      - SERVER_SERVE_CLIENT=0
       - NODE_ENV=development
       - CLIENT_HOST=0.0.0.0
       - SERVER_PROTOCOL=${SERVER_PROTOCOL:-http}
