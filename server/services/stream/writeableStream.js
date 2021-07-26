@@ -14,6 +14,7 @@ class WriteableStream extends Writable {
         options.finish(this.getData())
       }
     })
+
     this.data = []
   }
 
@@ -25,8 +26,10 @@ class WriteableStream extends Writable {
 
   getData() {
     const bufs = []
+
     for (let i = 0; i < this.data.length; i++) {
       const p = this.data[i]
+
       if (Buffer.isBuffer(p)) {
         bufs.push(p)
       } else if (this.isBufferish(p)) {
@@ -35,6 +38,7 @@ class WriteableStream extends Writable {
         bufs.push(bufferFrom(String(p)))
       }
     }
+
     return Buffer.concat(bufs)
   }
 }

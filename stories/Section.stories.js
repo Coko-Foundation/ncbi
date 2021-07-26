@@ -1,3 +1,5 @@
+/* eslint-disable react/prop-types */
+
 import React from 'react'
 import styled from 'styled-components'
 
@@ -20,7 +22,8 @@ const StyledRightTestComponent = styled.div`
   justify-content: flex-end;
 `
 
-const CustomComponentItem = item => <ListItem>{` ${item.name}`}</ListItem>
+const CustomComponentItem = ({ name }) => <ListItem>{` ${name}`}</ListItem>
+
 const actionitems = [
   { id: 1, text: 'Edit' },
   { id: 2, text: 'Delete' },
@@ -41,11 +44,11 @@ const actionComponent = (
   </ActionGroup>
 )
 
-const SectionItemComponent = item => (
+const SectionItemComponent = ({ name }) => (
   <SectionItem
     rightComponent={actionComponent}
-    title={item.name}
-  >{` ${item.name}`}</SectionItem>
+    title={name}
+  >{` ${name}`}</SectionItem>
 )
 
 const items = [

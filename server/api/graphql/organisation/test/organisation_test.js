@@ -101,6 +101,7 @@ describe.skip('Organisation GraphQL', () => {
       email: 'org@test.org',
       name: 'testorg',
     }
+
     const { body } = await graphqlQuery(
       `mutation($input: CreateOrganisationInput!) {
         createOrganisation(input: $input) {
@@ -137,6 +138,7 @@ describe.skip('Organisation GraphQL', () => {
       email: 'Email',
       name: 'Org',
     }).save()
+
     const input = [
       {
         email: 'OrgEmail',
@@ -144,6 +146,7 @@ describe.skip('Organisation GraphQL', () => {
         name: 'OrgName',
       },
     ]
+
     const { body } = await graphqlQuery(
       `mutation($input: [UpdateOrganisationInput]!) {
         updateOrganisation(input: $input) {
@@ -169,6 +172,7 @@ describe.skip('Organisation GraphQL', () => {
       email: 'emailOrg',
       name: 'To delete',
     }).save()
+
     const { body } = await graphqlQuery(
       `mutation($id: [ID]) {
           deleteOrganisation(id: $id)
@@ -182,6 +186,7 @@ describe.skip('Organisation GraphQL', () => {
     })
   })
 
+  /* eslint-disable-next-line jest/no-commented-out-tests */
   // it('can get organisation and users Teams', async () => {
   //   const otherUser = await new User(fixtures.otherUser).save()
   //   const otherUser1 = await new User(fixtures.otherUser1).save()

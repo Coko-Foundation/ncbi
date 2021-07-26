@@ -47,6 +47,7 @@ describe('Book', () => {
     async function tryToFind() {
       await Book.find(foundBook.id)
     }
+
     await expect(tryToFind()).rejects.toThrow('Object not found')
   })
 
@@ -80,11 +81,13 @@ describe('Book', () => {
 
   it('can save new entity with known ID', async () => {
     const id = '1838d074-fb9d-4ed6-9c63-39e6bc7429ce'
+
     const book = await new Book({
       id,
       organisationId,
       title: 'Test',
     }).save()
+
     expect(book.id).toEqual(id)
   })
 

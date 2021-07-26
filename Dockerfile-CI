@@ -1,22 +1,57 @@
-FROM cypress/browsers:node12.18.0-chrome83-ff77
+# FROM cypress/browsers:node12.18.0-chrome83-ff77
 
-ARG EXPOSE_SERVER_PORT=3000
+# ARG EXPOSE_SERVER_PORT=3000
 
-ENV EXPOSE_SERVER_PORT=${EXPOSE_SERVER_PORT}
+# ENV EXPOSE_SERVER_PORT=${EXPOSE_SERVER_PORT}
 
-ENV HOME "/home/ncbi"
-RUN mkdir -p ${HOME}
-WORKDIR ${HOME}
+# ENV HOME "/home/ncbi"
+# RUN mkdir -p ${HOME}
+# WORKDIR ${HOME}
 
-ENV NODE_ENV "development"
+# ENV NODE_ENV "development"
 
-COPY . .
+# COPY . .
 
-RUN [ "yarn", "install", "--frozen-lockfile" ]
+# RUN [ "yarn", "install", "--frozen-lockfile" ]
 
-ENV NODE_ENV ${NODE_ENV}
+# ENV NODE_ENV ${NODE_ENV}
 
-EXPOSE ${PORT}
+# EXPOSE ${PORT}
 
+# CMD []
+
+
+# XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
+# XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
+# XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
+# XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
+
+
+FROM node:12.20-alpine
+
+RUN apk add --no-cache git python make g++
+
+WORKDIR /home/node/app
+
+RUN chown -R node:node .
+USER node
+
+COPY --chown=node:node package.json .
+COPY --chown=node:node yarn.lock .
+
+# Install development node modules, so that we get linters and test runners
+RUN yarn install --frozen-lockfile --production=false
+
+COPY --chown=node:node . .
+
+ENV NODE_ENV=production
+ENV SERVER_SERVE_CLIENT=true
+# ENV SERVER_PROTOCOL=$server_protocol
+# ENV SERVER_PUBLIC_URL=$server_public_url
+
+RUN yarn pubsweet build
+
+# ENTRYPOINT ["sh", "./scripts/setupProdServer.sh"]
+
+# CMD ["node", "./startServer.js"]
 CMD []
-

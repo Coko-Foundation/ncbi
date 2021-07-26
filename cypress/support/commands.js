@@ -1,4 +1,5 @@
 import 'cypress-file-upload'
+
 // ***********************************************
 // This example commands.js shows you how to
 // create various custom commands and overwrite
@@ -16,9 +17,9 @@ Cypress.Commands.add('login', ({ username, password }) => {
 
   cy.get('input[name="username"]').type(username)
   cy.get('input[name="password"]').type(password)
-  cy.get('button[type="submit"]').click()
+  cy.get('button[type="button"]').click()
 
-  cy.url().should('eq', `${Cypress.config().baseUrl}/`)
+  cy.url().should('eq', `${Cypress.config().baseUrl}/dashboard`)
 })
 
 Cypress.Commands.add('logout', () => {
