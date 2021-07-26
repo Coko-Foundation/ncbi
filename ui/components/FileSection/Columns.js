@@ -40,7 +40,9 @@ export const created = {
     <>
       {moment.utc(cellData).utcOffset(moment().utcOffset()).format('L LT')}
 
-      {rowData?.owner?.username && ` by ${getDisplayName(rowData.owner)}`}
+      {rowData.owner
+        ? `by ${getDisplayName(rowData.owner)}`
+        : 'by system [FTP]'}
     </>
   ),
   dataKey: 'created',

@@ -6,6 +6,7 @@ const truncateDB = async () => {
     FROM pg_tables
     WHERE schemaname = current_schema
   `)
+
   const truncateQuery = `START TRANSACTION;
   ${rows.map(row => `TRUNCATE "${row.tablename}" CASCADE`).join(';')};
   COMMIT`

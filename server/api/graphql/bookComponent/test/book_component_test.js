@@ -83,6 +83,7 @@ describe.skip('BookComponent GraphQL', () => {
     await dbCleaner()
   })
 
+  /* eslint-disable-next-line jest/no-commented-out-tests */
   // it('can upload a new version of bookComponent', async () => {
   //   const input = {
   //     email: 'org@test.org',
@@ -131,6 +132,7 @@ describe.skip('BookComponent GraphQL', () => {
   //   expect(body.data.uploadBookComponentVersion.versionName).toBe('2')
   // })
 
+  /* eslint-disable-next-line jest/no-commented-out-tests */
   // it('can publish multiple bookComponents', async () => {
   //   const input = {
   //     email: 'org@test.org',

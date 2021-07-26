@@ -1,10 +1,9 @@
 /* eslint-disable no-nested-ternary */
 /* eslint-disable class-methods-use-this */
+const { flatten, map, groupBy } = require('lodash')
 const XmlBuilder = require('./xmlBuilder')
 const TocEntry = require('./tocEntry')
 const TitleGroup = require('./titleGroup')
-
-const { flatten, map, groupBy } = require('lodash')
 
 const ContentType = {
   backMatter: 'back-matter',
@@ -31,6 +30,7 @@ class TocDiv extends XmlBuilder {
         attrs = Object.assign(attrs, attr)
       }
     })
+
     return attrs
   }
 
@@ -48,14 +48,18 @@ class TocDiv extends XmlBuilder {
           ),
       )
     }
+
     const entries = this.data.tocEntries.map(toc => {
       const tocEntry = new TocEntry(toc, this.context)
       return tocEntry
     })
+
     const titleGroup = []
+
     if (this.data.title) {
       titleGroup.push(new TitleGroup({ title: this.data.title }, this.context))
     }
+
     return flatten(titleGroup.concat(entries))
   }
 

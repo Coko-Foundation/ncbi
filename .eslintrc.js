@@ -1,12 +1,10 @@
 const { eslint } = require('@coko/lint')
 
-/**
- * You can edit the eslint config file here.
- *
- * eg.
- * eslint.rules['no-console'] = ['warn', { allow: ['error', 'warn'] }],
- *
- */
+eslint.ignorePatterns.push('node_modules')
+
+eslint.rules['import/no-extraneous-dependencies'][1].devDependencies.push(
+  '**/test/**/*.js',
+)
 
 eslint.rules['react/jsx-props-no-spreading'] = 0
 

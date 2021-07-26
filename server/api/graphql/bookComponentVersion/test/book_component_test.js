@@ -83,6 +83,7 @@ describe.skip('BookComponent GraphQL', () => {
     await dbCleaner()
   })
 
+  /* eslint-disable-next-line jest/no-commented-out-tests */
   // it('can upload a new version of bookComponent', async () => {
   // const input = {
   //   email: 'org@test.org',

@@ -5,6 +5,7 @@ class Contrib extends XmlBuilder {
   get isFragment() {
     return true
   }
+
   get mainTag() {
     return 'contrib'
   }

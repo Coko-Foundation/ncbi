@@ -90,6 +90,7 @@ const createBook = async (input, graphqlQuery) => {
   return body
 }
 
+/* eslint-disable-next-line jest/no-export */
 module.exports = {
   createBook,
   createBookAndOrganization,

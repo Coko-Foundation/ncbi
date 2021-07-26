@@ -5,6 +5,7 @@ class BookTitleGroup extends XmlBuilder {
   get isFragment() {
     return true
   }
+
   get mainTag() {
     return 'book-title-group'
   }
