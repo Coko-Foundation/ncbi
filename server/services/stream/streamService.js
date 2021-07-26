@@ -1,8 +1,8 @@
 /* eslint-disable no-return-await */
 /* eslint-disable no-underscore-dangle */
+const { Duplex } = require('stream')
 const FileTransform = require('./fileTransform')
 const ReadableStream = require('./readableStream')
-const { Duplex } = require('stream')
 
 class StreamService {
   constructor(stream) {
@@ -39,6 +39,7 @@ class StreamService {
               source: data,
             })
           }
+
           resolve({
             filename,
             fileSize,
@@ -52,6 +53,7 @@ class StreamService {
       const readable = new ReadableStream(stream, chunk => {
         uploadedSize += chunk.length
         let uploadProgress
+
         if (fileSize) {
           uploadProgress = Math.floor((uploadedSize * 100) / fileSize)
         } else {
@@ -62,6 +64,7 @@ class StreamService {
           options.uploadProgress(uploadProgress)
         }
       })
+
       readable.setTransformStream(fileTransform)
     })
   }

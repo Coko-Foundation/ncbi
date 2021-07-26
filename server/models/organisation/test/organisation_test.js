@@ -1,9 +1,10 @@
 /* eslint-disable no-return-await */
 const path = require('path')
-const { Book, Organisation, Team, User } = require('@pubsweet/models')
+const { Book, Organisation } = require('@pubsweet/models')
 
 const pathToComponent = path.resolve(__dirname, '..', 'organisation')
 const pathToBook = path.resolve(__dirname, '..', '..', 'book')
+
 process.env.NODE_CONFIG = `{"pubsweet":{
   "components":[
     "@pubsweet/model-user",
@@ -39,6 +40,7 @@ describe('Organisation', () => {
     async function tryToFind() {
       await Organisation.find(foundOrganisation.id)
     }
+
     await expect(tryToFind()).rejects.toThrow('Object not found')
   })
 
@@ -78,6 +80,7 @@ describe('Organisation', () => {
 
   it('can get books of organisation', async () => {
     const organisation = await new Organisation({ name: 'Test' }).save()
+
     const otherOrganisation = await new Organisation({
       name: 'other Test',
     }).save()
@@ -106,38 +109,39 @@ describe('Organisation', () => {
     })
   })
 
-  it('can get users of organisation', async () => {
-    const user = await new User({
-      email: 'some@example.com',
-      username: 'test1',
-    }).save()
+  /* eslint-disable-next-line jest/no-commented-out-tests */
+  // it('can get users of organisation', async () => {
+  //   const user = await new User({
+  //     email: 'some@example.com',
+  //     username: 'test1',
+  //   }).save()
 
-    const otherUser = await new User({
-      email: 'some1@example.com',
-      username: 'test2',
-    }).save()
+  //   const otherUser = await new User({
+  //     email: 'some1@example.com',
+  //     username: 'test2',
+  //   }).save()
 
-    const members = [{ user: { id: user.id } }, { user: { id: otherUser.id } }]
+  //   const members = [{ user: { id: user.id } }, { user: { id: otherUser.id } }]
 
-    const { id } = await new Organisation({ name: 'Test' }).save()
-    await new Organisation({ name: 'other Test' }).save()
+  //   const { id } = await new Organisation({ name: 'Test' }).save()
+  //   await new Organisation({ name: 'other Test' }).save()
 
-    await Team.query().upsertGraphAndFetch(
-      {
-        members,
-        name: 'Organisation Admin',
-        objectId: id,
-        objectType: 'Organisation',
-        role: 'OrganisationAdmin',
-      },
-      {
-        relate: true,
-        unrelate: true,
-      },
-    )
+  //   await Team.query().upsertGraphAndFetch(
+  //     {
+  //       members,
+  //       name: 'Organisation Admin',
+  //       objectId: id,
+  //       objectType: 'Organisation',
+  //       role: 'OrganisationAdmin',
+  //     },
+  //     {
+  //       relate: true,
+  //       unrelate: true,
+  //     },
+  //   )
 
-    // members.forEach(mem => {
-    //   expect(users.map(u => u.userId)).toContain(mem.user.id)
-    // })
-  })
+  //   // members.forEach(mem => {
+  //   //   expect(users.map(u => u.userId)).toContain(mem.user.id)
+  //   // })
+  // })
 })

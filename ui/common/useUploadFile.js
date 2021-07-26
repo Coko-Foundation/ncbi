@@ -108,7 +108,7 @@ export default ({
 
       // we don't allow adding same file multiple times
       const uniquefilesArray = filesArray.filter(
-        x => state?.files?.findIndex(y => y.name === x.name) < 0,
+        x => (state?.files || []).findIndex(y => y.name === x.name) < 0,
       )
 
       dispatch({

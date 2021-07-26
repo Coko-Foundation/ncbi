@@ -7,6 +7,8 @@ const credentials = {
     username: 'user',
     password: 'User123456',
     email: 'user@test.com',
+    givenName: 'Peter',
+    surname: 'Paul',
   },
   generalUser: {
     username: 'generaluser',

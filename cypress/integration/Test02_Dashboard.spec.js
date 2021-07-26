@@ -5,6 +5,7 @@ describe('Create Book workflow', () => {
     cy.exec('node ./scripts/truncateDB.js')
     cy.exec('node ./scripts/seeds/index.js')
   })
+
   it('Creates new organisation for testing book create', () => {
     cy.login(admin)
 
@@ -18,6 +19,7 @@ describe('Create Book workflow', () => {
     cy.get('button[data-test-id="save-new-organisation"]').click()
     cy.contains(organisation.name)
   })
+
   it('Visits the dashboard', () => {
     cy.login(admin)
     cy.contains('New')
@@ -33,6 +35,7 @@ describe('Create Book workflow', () => {
       .click()
       .get('[data-test-id="newBook"]')
       .click()
+
     cy.contains('New Book')
   })
 
@@ -45,6 +48,7 @@ describe('Create Book workflow', () => {
       .click()
       .get('[data-test-id="newBook"]')
       .click()
+
     cy.contains('New Book')
 
     cy.get('[data-test-id="save-new-book"]').click()
@@ -69,6 +73,7 @@ describe('Create Book workflow', () => {
       .type(organisation.name)
       .type('{enter}')
       .blur({ force: true })
+
     cy.should('not.contain', 'Organization is required')
 
     cy.get('.test-conversion-workflow').type('{enter}').blur({ force: true })
@@ -97,6 +102,7 @@ describe('Create Book workflow', () => {
       .click()
       .get('[data-test-id="newBook"]')
       .click()
+
     cy.contains('New Book')
 
     cy.get('input[name="title"]').type(book.title)
@@ -114,9 +120,11 @@ describe('Create Book workflow', () => {
     )
 
     cy.get('[data-test-id="save-new-book"]').click({ force: true })
+
     cy.get('.react-confirm-alert-button-group button:first').click({
       force: true,
     })
+
     cy.contains(book.title)
     cy.get('[aria-colindex="4"]:first').click()
     cy.contains(book.title)

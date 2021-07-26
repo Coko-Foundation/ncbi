@@ -5,6 +5,7 @@ class TitleGroup extends XmlBuilder {
   get isFragment() {
     return true
   }
+
   get mainTag() {
     return 'toc-title-group'
   }

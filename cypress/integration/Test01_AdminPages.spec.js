@@ -47,6 +47,7 @@ describe('System Admin pages (Organisation)', () => {
     cy.contains(organisation.name)
   })
 
+  /* eslint-disable-next-line jest/no-commented-out-tests */
   // it('Searches organisation ', () => {
   //   cy.login(admin)
 
@@ -77,6 +78,7 @@ describe('System Admin pages (Organisation)', () => {
     cy.visit('/admin/organization')
     cy.url().should('eq', `${Cypress.config().baseUrl}/admin/organization`)
     cy.get('[data-test-id="select-all"]').click()
+
     cy.get('input[type="checkbox"]').each(($el, index, $list) => {
       cy.get($el).should('have.prop', 'checked', true)
     })
@@ -108,6 +110,7 @@ describe('System Admin pages (Organisation)', () => {
     cy.get('.ReactVirtualized__Table__rowColumn:first label').click({
       force: true,
     })
+
     cy.get('[data-test-id="bulk-delete-organisations"]').click()
     cy.get('[data-test-id="confirmation-confirm"]').click()
     cy.url().should('eq', `${Cypress.config().baseUrl}/admin/organization`)
@@ -129,10 +132,12 @@ describe('System Admin pages (Organisation)', () => {
     cy.get('[aria-colindex="2"]').click({
       force: true,
     })
+
     cy.get('input[name="name"]').should('have.value', organisation.name)
 
     cy.get('input[name="name"]').type(`-edit`)
     cy.get('[data-test-id="save-edit-organisation"]').click()
+
     cy.get('input[name="name"]').should(
       'have.value',
       `${organisation.name}-edit`,
@@ -143,11 +148,14 @@ describe('System Admin pages (Organisation)', () => {
     cy.login(admin)
 
     cy.visit('/admin/organization')
+
     cy.get('.ReactVirtualized__Table__row [aria-colindex="2"]').click({
       force: true,
     })
+
     cy.get('input[name="name"]').type(`-cancel`)
     cy.get('[data-test-id="cancel-edit-organisation"]').click()
+
     cy.get('input[name="name"]').should($input => {
       const val = $input.val()
       expect(val).not.to.include('-cancel')
@@ -158,9 +166,11 @@ describe('System Admin pages (Organisation)', () => {
     cy.login(admin)
 
     cy.visit('/admin/organization')
+
     cy.get('.ReactVirtualized__Table__row [aria-colindex="2"]').click({
       force: true,
     })
+
     cy.get('[data-test-id="delete-edit-organisation"]').click()
     cy.get('[data-test-id="confirmation-confirm"]').click()
     cy.url().should('eq', `${Cypress.config().baseUrl}/admin/organization`)
@@ -191,10 +201,12 @@ describe('System Admin pages (Organisation)', () => {
     cy.get('input[name="email"]').type(generalUser.email)
     cy.get('input[name="password"]').type(generalUser.password)
     cy.get('input[name="confirmpassword"]').type(generalUser.password)
+
     cy.get('.basic-single')
       .type(organisation.name)
       .type('{downarrow}{enter}')
       .blur({ force: true })
+
     cy.get('button[type="submit"]').click({ force: true })
     cy.contains('User has been created successfully!')
   })
@@ -241,6 +253,7 @@ describe('System Admin pages (Organisation)', () => {
     cy.get('[data-test-id="bulk-update-accept"]').click({ force: true })
     cy.get('li').contains('Accept').click({ force: true })
     cy.get('[data-test-id="confirmation-confirm"]').click({ force: true })
+
     cy.get('[aria-colindex="7"] span')
       .invoke('attr', 'title')
       .should('contain', 'Accepted')
@@ -261,6 +274,7 @@ describe('System Admin pages (Organisation)', () => {
     cy.get('[data-test-id="confirmation-confirm"]').click({ force: true })
     cy.get('[aria-colindex="6"] ').contains('Editor')
   })
+
   it('User modal, change data and make Org Admin', () => {
     cy.login(admin)
 
@@ -269,18 +283,23 @@ describe('System Admin pages (Organisation)', () => {
     cy.get('.ReactVirtualized__Table__row').contains(organisation.name).click()
     cy.get('input[name="name"]').should('have.value', organisation.name)
     cy.get('[data-test-id="users-page"]').click()
+
     cy.get('[aria-colindex="2"]').click({
       force: true,
     })
+
     cy.contains('Edit User')
+
     // todo: refactor this, as it is not a good practice
     cy.get(
       ':nth-child(2) > :nth-child(2) > .Toggle__ToggleUI-sc-1rl240e-1',
     ).click()
+
     cy.get(':nth-child(4) > .Toggle__ToggleUI-sc-1rl240e-1').click()
     cy.get("[name='givenName']").type('-Admin')
     cy.get("[data-test-id='saveUserModal']").click({ force: true })
     cy.get('[aria-colindex="2"]').contains('-Admin')
+
     cy.get('[aria-colindex="7"] span')
       .invoke('attr', 'title')
       .should('contain', 'Disabled')

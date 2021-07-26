@@ -6,6 +6,7 @@ class ContribGroup extends XmlBuilder {
   get isFragment() {
     return true
   }
+
   get mainTag() {
     return 'contrib-group'
   }
@@ -13,6 +14,7 @@ class ContribGroup extends XmlBuilder {
   get children() {
     let authors = []
     let editors = []
+
     if (this.data.author) {
       authors = this.data.author.map(
         author =>
