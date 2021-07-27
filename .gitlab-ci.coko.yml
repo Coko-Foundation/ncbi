@@ -94,6 +94,6 @@ build_branch_image:
     - docker push $IMAGE_ORG/ncbi-$CI_COMMIT_BRANCH:latest
   only:
     - develop
-    - staging
-    - master
+    # - staging
+    # - master
 
