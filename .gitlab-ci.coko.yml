@@ -6,6 +6,7 @@ variables:
 stages:
   - build
   - lint
+  - build_deploy_image
   # - test
 
 build:
@@ -76,3 +77,23 @@ lint css:
 #   script:
 #     - cd ${HOME}
 #     - env $(cat .env.ci | xargs) yarn test:integration
+
+build_branch_image:
+  stage: build_deploy_image
+  image: docker:19.03.12
+  services:
+    - docker:19.03.12-dind
+  before_script:
+    - docker info
+    - docker login -u $DOCKERHUB_USERNAME -p $DOCKERHUB_PASSWORD
+  script:
+    - if [ -z "$DOCKERHUB_USERNAME" ] || [ -z "$DOCKERHUB_PASSWORD" ]; then echo "Not pushing" && exit 0; fi
+    - docker pull $IMAGE_ORG/ncbi-$CI_COMMIT_BRANCH:latest || true
+    - docker build --cache-from $IMAGE_ORG/ncbi-$CI_COMMIT_BRANCH:latest --tag $IMAGE_ORG/ncbi-$CI_COMMIT_BRANCH:$CI_COMMIT_SHA --tag $IMAGE_ORG/ncbi-$CI_COMMIT_BRANCH:latest . -f Dockerfile
+    - docker push $IMAGE_ORG/ncbi-$CI_COMMIT_BRANCH:$CI_COMMIT_SHA
+    - docker push $IMAGE_ORG/ncbi-$CI_COMMIT_BRANCH:latest
+  only:
+    - develop
+    - staging
+    - master
+
