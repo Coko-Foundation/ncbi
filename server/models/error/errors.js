@@ -32,6 +32,9 @@ class Errors extends BaseModel {
         errorType: {
           type: ['string', 'null'],
         },
+        errorCategory: {
+          type: ['string', 'null'],
+        },
         jobId: {
           type: ['string', 'null'],
         },

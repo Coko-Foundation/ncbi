@@ -3,6 +3,7 @@
 /* eslint-disable arrow-body-style */
 /* eslint-disable no-param-reassign */
 // const pubsweetServer = require('pubsweet-server')
+const { UserInputError } = require('apollo-server-express')
 
 const {
   BookComponent,
@@ -15,14 +16,44 @@ const { useTransaction } = require('@coko/server')
 
 const PreviewCreate = require('../../../services/bookComponent/previewCreate')
 
-const reconvertBookComponent = async (_, { id }, ctx) => {
+const reconvertBookComponent = async (_, { id }) => {
   return useTransaction(async trx => {
-    const bookComponent = await BookComponent.query().findOne({ id })
+    const bc = await BookComponent.query(trx).findOne({ id })
 
-    const previewCreate = new PreviewCreate(bookComponent, trx)
+    const [sourceFile] = await BookComponent.latestComponentFiles(
+      bc,
+      'source',
+      trx,
+    )
+
+    const [convertedFile] = await BookComponent.latestComponentFiles(
+      bc,
+      'converted',
+      trx,
+    )
+
+    if (!convertedFile) {
+      throw new UserInputError(
+        'You cannot load preview without a converted file',
+      )
+    }
+
+    if (
+      (sourceFile && sourceFile.status === 'loading-preview') ||
+      sourceFile.status === 'converting' ||
+      (((convertedFile && convertedFile.status === 'loading-preview') ||
+        convertedFile.status === 'converting') &&
+        bc.status === 'in-review')
+    ) {
+      throw new UserInputError(
+        'You cannot load preview of the file and status of bookComponent in Review.',
+      )
+    }
+
+    const previewCreate = new PreviewCreate(bc, trx)
     await previewCreate.start()
 
-    return bookComponent
+    return bc
   })
 }
 

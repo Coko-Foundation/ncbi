@@ -212,6 +212,16 @@ const GET_BOOK_USERS = gql`
         sourceFiles {
           id
           status
+          id
+          created
+          updated
+        }
+        convertedFile {
+          id
+          status
+          id
+          created
+          updated
         }
          teams {
           id
@@ -546,8 +556,8 @@ const SUBMIT_BOOK_COMPONENTS = gql`
 `
 
 const UPLOAD_CONVERT_FILE = gql`
-  mutation uploadConvertFiles($files: [FileUploadInput!], $id: ID! $versionName: Int) {
-    uploadConvertFiles(files: $files, id: $id, versionName: $versionName) {
+  mutation uploadConvertFiles($files: [FileUploadInput!], $id: ID! $versionName: Int, $category: String!) {
+    uploadConvertFiles(files: $files, id: $id, versionName: $versionName, category: $category) {
       id
       title
       bookComponents {

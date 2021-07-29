@@ -87,7 +87,7 @@ class StreamConsumer {
       const entity = new Entity()
 
       for (let i = 0; i < msgs.length; i++) {
-        const data = msgs[i].value.toString('utf8')
+        const data = (msgs[i].value || '').toString('utf8')
 
         const activitylog = new ActivityLog({
           data,

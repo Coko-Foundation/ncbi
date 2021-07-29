@@ -3,7 +3,7 @@ const { BookComponent, BookComponentFile, Book } = require('@pubsweet/models')
 class SubmitComponent {
   constructor(data) {
     this.id = data.id
-    this.transaction = data.transaction
+    this.transaction = data.transaction || null
   }
 
   // eslint-disable-next-line class-methods-use-this
@@ -17,7 +17,8 @@ class SubmitComponent {
       .findOne({ id: this.id })
       .returning('*')
 
-    const filesConverted = await bookComponent.getLatestBookComponentFiles(
+    const filesConverted = await BookComponent.latestComponentFiles(
+      bookComponent,
       'source',
       this.transaction,
     )

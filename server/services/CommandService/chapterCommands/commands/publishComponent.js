@@ -3,8 +3,6 @@ const { UserInputError } = require('apollo-server-express')
 const { BookComponent, Book } = require('@pubsweet/models')
 const { agreementRequest } = require('../../../axiosService')
 
-const BookComponentStatus = require('../../../bookComponent/bookComponentStatus')
-
 const notify = require('../../../notify')
 
 const UNIQUE_ACCEPTABLE_AGGREMENTS = [
@@ -35,25 +33,25 @@ class PublishComponent {
     // eslint-disable-next-line global-require
     const Domain = require('../../domainCommands/domain')
 
-    const { bookId: id, title } = await BookComponent.query().findOne({
-      id: this.id,
-    })
+    let bookComponent = await BookComponent.query().findOne({ id: this.id })
 
-    const book = await Book.query().findOne({ id })
+    const book = await Book.query().findOne({ id: bookComponent.bookId })
 
     await this.hasExactlyOneAgreement(book.domain)
 
     if (!this.agreementError) {
-      const bookComponentStatus = await BookComponentStatus.startInstance(
-        this.id,
-      )
+      bookComponent = bookComponent
+        .$query()
+        .patch({
+          publishedDate: new Date().toISOString(),
+          status: 'publishing',
+        })
+        .returning('*')
 
-      const bookComponent = await bookComponentStatus.setPublishStatus(
-        { publishedDate: new Date().toISOString(), status: 'publishing' },
-        this.userId,
-      )
-
-      notify('bookComponentPublished', { id, title })
+      notify('bookComponentPublished', {
+        id: bookComponent.bookId,
+        title: bookComponent.title,
+      })
 
       const ncbiData = {
         ...(await this.openAccessMatchesPmcBook()),

@@ -56,7 +56,9 @@ class BookComponentConversion extends HandleNcbiMessage {
               []
             ).map(sec => sec.title),
           },
-          status: this.notification.hasErrors() ? 'error' : 'converting',
+          status: this.notification.hasErrors()
+            ? 'conversion-errors'
+            : 'converting',
           title: parsedData.metadata.title,
         })
       : new Chapter({
@@ -66,7 +68,9 @@ class BookComponentConversion extends HandleNcbiMessage {
           title,
           abstract: metadata.abstract,
           componentType,
-          status: this.notification.hasErrors() ? 'error' : 'converting',
+          status: this.notification.hasErrors()
+            ? 'conversion-errors'
+            : 'converting',
         })
 
     this.bookComponent = await chapter.executeCommand('update')

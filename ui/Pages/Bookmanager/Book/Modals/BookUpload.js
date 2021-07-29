@@ -296,6 +296,7 @@ export default ({ book }) => {
                       Object.assign({ data: file }, { fileSize: file.size }),
                     ),
                   id: book.id,
+                  category: 'source',
                 },
               })
             }}

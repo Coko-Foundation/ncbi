@@ -86,9 +86,11 @@ class NewVersionCommand {
     )
 
     // Copy supplementary files to new Version
-    const supplementaryFiles = await new BookComponent(
+    const supplementaryFiles = await BookComponent.latestComponentFiles(
       savedPreviousComponent,
-    ).getLatestBookComponentFiles('supplement', trx)
+      'supplement',
+      trx,
+    )
 
     await BookComponent.relatedQuery('files', trx)
       .for(newVersion)
