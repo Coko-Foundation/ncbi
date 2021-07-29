@@ -8,7 +8,7 @@ const {
   FileService,
   ReviewService,
   ParseMessage,
-  BookComponentStatus,
+  StatusService,
 } = require('../../../services')
 
 const { getPubsub, asyncIterators } = pubsubManager
@@ -112,14 +112,15 @@ const resolvers = {
 
       if (type !== 'comment' && type !== 'requestChanges') {
         // Change Status
-        const bookComponentStatus = await BookComponentStatus.startInstance(
-          parsedMessage.channel.bookComponentId,
-        )
+        const entity = await BookComponent.query().findOne({
+          id: parsedMessage.channel.bookComponentId,
+        })
 
-        updatedBookComponent = await bookComponentStatus.setStatus(
-          { status: type },
-          context.user,
-        )
+        await StatusService.update({
+          entity,
+          status: type,
+          userId: context.user,
+        })
       }
 
       if (type === 'in-review') {

@@ -1,3 +1,4 @@
+/* eslint-disable prefer-destructuring */
 /* eslint-disable jsx-a11y/no-static-element-interactions */
 /* eslint-disable jsx-a11y/click-events-have-key-events */
 /* eslint-disable no-param-reassign */
@@ -170,6 +171,43 @@ const publishedDate = row => {
   return row.publishedDate ? `${date} ` : '-'
 }
 
+const getLatestFileStatus = (sourceFiles, convertedFiles) => {
+  const sortedSource = sourceFiles.sort((a, b) => {
+    return new Date(b.created) - new Date(a.created)
+  })
+
+  const sortedConverted = convertedFiles.sort((a, b) => {
+    return new Date(b.created) - new Date(a.created)
+  })
+
+  let lastSource = null
+  let lastConverted = null
+
+  if (sortedSource.length) {
+    lastSource = sortedSource[0]
+  }
+
+  if (sortedConverted.length) {
+    lastConverted = sortedConverted[0]
+  }
+
+  if (lastSource && lastConverted) {
+    return new Date(lastSource.created) - new Date(lastConverted.created) < 0
+      ? lastConverted.status
+      : lastSource.status
+  }
+
+  if (lastSource && !lastConverted) {
+    return lastSource.status
+  }
+
+  if (!lastSource && lastConverted) {
+    return lastConverted.status
+  }
+
+  return ''
+}
+
 const RowElement = React.forwardRef(
   (
     {
@@ -202,7 +240,6 @@ const RowElement = React.forwardRef(
     let isChecked = !!(
       selectedRows.length && selectedRows.find(x => x.id === row.id)
     )
-
     connectDragSource(dragHandlerRef)
     connectDragPreview(elementRef)
     connectDropTarget(elementRef)
@@ -289,24 +326,28 @@ const RowElement = React.forwardRef(
               <LeftAlign>
                 {row.componentType === 'part' && <EmptySpace />}
                 <Column flexgrow={0}>
-                  <Version>
-                    V{row.versionName}.{row.sourceFiles?.length}
-                  </Version>{' '}
+                  <Version>V{row.versionName}</Version>{' '}
                 </Column>
-                {row.status === 'in-review' &&
-                row.sourceFiles?.length &&
-                row.sourceFiles[0].status !== row.status ? (
-                  <Column flexgrow={1}>
-                    <Status status={row.sourceFiles[0].status} />{' '}
-                  </Column>
-                ) : null}
                 <Column flexgrow={1}>
                   <Status
                     approved={reviewData?.approved}
                     revise={reviewData?.revise}
-                    status={row.status === 'error' ? 'errors' : row.status}
+                    status={row.status}
                   />{' '}
                 </Column>
+
+                {row.status === 'in-review' &&
+                getLatestFileStatus(row.sourceFiles, row.convertedFile) !==
+                  row.status ? (
+                  <Column flexgrow={1}>
+                    <Status
+                      status={getLatestFileStatus(
+                        row.sourceFiles,
+                        row.convertedFile,
+                      )}
+                    />{' '}
+                  </Column>
+                ) : null}
               </LeftAlign>
               <RightAlign>
                 <Column flexgrow={1}>

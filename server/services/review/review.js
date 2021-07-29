@@ -3,8 +3,10 @@
 
 const pick = require('lodash/pick')
 const flatten = require('lodash/flatten')
+const { Team } = require('@pubsweet/models')
 
-const { BookComponent, Review, Team } = require('@pubsweet/models')
+const { model: BookComponent } = require('../../models/bookComponent')
+const { model: Review } = require('../../models/review')
 
 class ReviewService {
   constructor(message = {}) {

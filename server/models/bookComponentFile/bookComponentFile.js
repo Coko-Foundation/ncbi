@@ -2,6 +2,8 @@
 const { Model } = require('objection')
 const BaseModel = require('@pubsweet/base-model')
 
+const StatusService = require('../../services/statusService/statusService')
+
 class BookComponentFile extends BaseModel {
   constructor(properties) {
     super(properties)
@@ -10,6 +12,36 @@ class BookComponentFile extends BaseModel {
 
   static get tableName() {
     return 'book_component_files'
+  }
+
+  static async beforeInsert({ transaction, inputItems }) {
+    super.beforeInsert()
+    const [item] = inputItems
+
+    if (item.status) {
+      item.status = await StatusService.updateEntity(item, item, transaction)
+    }
+  }
+
+  static async beforeUpdate({ transaction, inputItems, asFindQuery, context }) {
+    super.beforeUpdate()
+
+    const [item] = inputItems
+
+    if (
+      (item.status && context.ignoreUpdate === undefined) ||
+      context.ignoreUpdate === false
+    ) {
+      const [entity] = await asFindQuery()
+
+      if (item.status !== entity.status) {
+        item.status = await StatusService.updateEntity(
+          entity,
+          item,
+          transaction,
+        )
+      }
+    }
   }
 
   static get relationMappings() {
@@ -55,8 +87,25 @@ class BookComponentFile extends BaseModel {
           type: ['string', 'null'],
         },
         status: {
-          default: 'new-upload',
-          type: ['string', 'null'],
+          enum: [
+            'new-book',
+            'submission-errors',
+            'new-upload',
+            'converting',
+            'tagging',
+            'failed',
+            'conversion-errors',
+            'loading-preview',
+            'loading-errors',
+            'preview',
+            'approve',
+            'pre-published',
+            'published',
+            'publishing',
+            'publish-failed',
+            'error', // TODO deprecated after changing the errors
+          ],
+          type: ['string', 'new-upload'],
         },
         tag: {
           type: ['string', 'null'],

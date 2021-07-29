@@ -1,8 +1,10 @@
+/* eslint-disable no-return-await */
 /* eslint-disable global-require */
 
 const { Model } = require('objection')
 const BaseModel = require('@pubsweet/base-model')
 const uuid = require('uuid')
+const StatusService = require('../../services/statusService/statusService')
 
 class BookComponent extends BaseModel {
   constructor(properties) {
@@ -17,6 +19,36 @@ class BookComponent extends BaseModel {
   $beforeInsert() {
     super.$beforeInsert()
     this.bookComponentVersionId = this.bookComponentVersionId || uuid.v4()
+  }
+
+  static async beforeInsert({ transaction, inputItems }) {
+    super.beforeInsert()
+    const [item] = inputItems
+
+    if (item.status) {
+      item.status = await StatusService.updateEntity(item, item, transaction)
+    }
+  }
+
+  static async beforeUpdate({ transaction, inputItems, asFindQuery, context }) {
+    super.beforeUpdate()
+
+    const [item] = inputItems
+
+    if (
+      (item.status && context.ignoreUpdate === undefined) ||
+      context.ignoreUpdate === false
+    ) {
+      const [entity] = await asFindQuery()
+
+      if (item.status !== entity.status) {
+        item.status = await StatusService.updateEntity(
+          entity,
+          item,
+          transaction,
+        )
+      }
+    }
   }
 
   static get relationMappings() {
@@ -214,8 +246,26 @@ class BookComponent extends BaseModel {
           type: ['string', 'null'],
         },
         status: {
-          default: 'new-upload',
-          type: ['string', 'null'],
+          enum: [
+            'submission-errors',
+            'new-upload',
+            'converting',
+            'tagging',
+            'failed',
+            'conversion-errors',
+            'loading-preview',
+            'loading-errors',
+            'preview',
+            'in-review',
+            'approve',
+            'pre-published',
+            'published',
+            'publishing',
+            'publish-failed',
+            'error', // TODO deprecated after changing the errors
+            'new-version',
+          ],
+          type: ['string', 'new-upload'],
         },
         title: {
           type: ['string', 'null'],
@@ -313,10 +363,7 @@ class BookComponent extends BaseModel {
       )
     }
 
-    const bookComponentFile = await BookComponent.relatedQuery(
-      'files',
-      transaction,
-    )
+    return await BookComponent.relatedQuery('files', transaction)
       .for(this)
       .insert({
         bookComponentVersionId: null,
@@ -329,22 +376,25 @@ class BookComponent extends BaseModel {
         tag: file.tag || maxElement.tag,
       })
       .returning('*')
-
-    return bookComponentFile
   }
 
-  async getLatestBookComponentFiles(category, trx) {
+  static async latestComponentFiles(entity, category = null, trx) {
     const { BookComponentFile } = require('@pubsweet/models')
+
+    const search = {
+      bookComponentId: entity.id,
+    }
+
+    if (category) {
+      search['book_component_files.category'] = category
+    }
 
     // eslint-disable-next-line no-return-await
     return await BookComponentFile.query(trx)
       .select(['*'])
       .distinctOn('book_component_files.parent_id')
       .joinEager('file')
-      .where({
-        bookComponentId: this.id,
-        'book_component_files.category': category,
-      })
+      .where(search)
       .orderByRaw(
         '"book_component_files"."parent_id" , "book_component_files"."created" desc',
       )

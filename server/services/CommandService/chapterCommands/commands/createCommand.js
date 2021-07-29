@@ -24,7 +24,7 @@ class CreateCommand {
     this.files = data.files || [
       {
         bookComponentId: null,
-        category: 'source',
+        category: data.category || 'source',
         ownerId: data.ownerId,
         id: data.fileId,
         name: data.filename,
@@ -45,12 +45,12 @@ class CreateCommand {
       label: 'body',
     })
 
-    const bookComponent = new BookComponent({
+    const createdBookComponent = await BookComponent.query(
+      this.transaction,
+    ).insertAndFetch({
       ...this.data,
       divisionId: division.id,
     })
-
-    const createdBookComponent = await bookComponent.save(this.transaction)
 
     await this.updateDivision(createdBookComponent)
 

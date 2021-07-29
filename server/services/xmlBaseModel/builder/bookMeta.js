@@ -21,6 +21,7 @@ class BookMeta extends XmlBuilder {
     let publisher = ''
 
     if (
+      this.data.metadata &&
       this.data.metadata.author &&
       this.hasAuthors(this.data.metadata.author)
     ) {
@@ -34,7 +35,7 @@ class BookMeta extends XmlBuilder {
       bookTitleGroup = new BookTitleGroup(this.data)
     }
 
-    if (this.data.metadata.pub_date !== '') {
+    if (this.data.metadata && this.data.metadata.pub_date !== '') {
       pubDate = new PubDate({
         date: this.data.metadata.pub_date,
         format: this.data.settings.formatPublicationDate,
@@ -42,8 +43,8 @@ class BookMeta extends XmlBuilder {
     }
 
     if (
-      this.data.metadata.pub_loc !== '' ||
-      this.data.metadata.pub_name !== ''
+      this.data.metadata &&
+      (this.data.metadata.pub_loc !== '' || this.data.metadata.pub_name !== '')
     ) {
       publisher = new Publisher(this.data.metadata)
     }

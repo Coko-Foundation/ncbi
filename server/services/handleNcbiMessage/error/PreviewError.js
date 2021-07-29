@@ -3,6 +3,7 @@ const notify = require('../../notify')
 const Error = require('./error')
 
 class PreviewError extends Error {
+  errorCategory = 'loading-errors'
   async handleError() {
     await this.saveErrors()
 

@@ -9,14 +9,14 @@ const BookPart = require('./xmlBaseModel/bookPart')
 const XmlFactory = require('./xmlBaseModel/xmlFactory')
 const ParseMessage = require('./review/parseMessage')
 const ReviewService = require('./review/review')
-const BookComponentStatus = require('./bookComponent/bookComponentStatus')
 const Chapter = require('./CommandService/chapterCommands/chapter')
 const Domain = require('./CommandService/domainCommands/domain')
 const Publisher = require('./CommandService/publisherCommands/publisher')
 const Notify = require('./notify')
+const StatusService = require('./statusService/statusService')
 
 module.exports = {
-  BookComponentStatus,
+  StatusService,
   BookComponentOrder,
   BookPart,
   Chapter,

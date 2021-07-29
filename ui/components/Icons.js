@@ -168,6 +168,13 @@ export const TechnicalReviewIcon = () => (
 export const PublishedIcon = () => (
   <LetterIcon background={th('colorApprove')}> </LetterIcon>
 )
+export const PublishingIcon = () => (
+  <LetterIcon background={th('colorApprove')}>
+    <Icon color="#fff" size={2} style={{ marginTop: '3px' }}>
+      refresh-ccw
+    </Icon>
+  </LetterIcon>
+)
 
 export const ReadyToPublishIcon = () => (
   <CircleIcon background={th('colorApprove')} />

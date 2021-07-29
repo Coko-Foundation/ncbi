@@ -1,25 +1,18 @@
 const { BookComponent, Book } = require('@pubsweet/models')
 
 class IncreaseFileVersionCommand {
-  constructor({
-    isWholeBook,
-    latestBookComponentFile,
-    transaction,
-    files,
-    ...data
-  }) {
+  constructor({ isWholeBook, transaction, files, category, ...data }) {
     this.isWholeBook = isWholeBook
 
-    const status = data.status === 'in-review' ? 'in-review' : 'new-upload'
-
-    this.latestBookComponentFile = latestBookComponentFile
+    // save this for the validation
+    this.previousStatus = data.status
 
     this.data = {
       ...data,
       publishedDate: data.publishedDate
         ? new Date(data.publishedDate).toISOString()
         : null,
-      status,
+      status: 'new-upload',
       metadata: {
         ...data.metadata,
         url: '',
@@ -29,8 +22,7 @@ class IncreaseFileVersionCommand {
     this.files = files || [
       {
         bookComponentId: this.data.id,
-        category: 'source',
-        status,
+        category: category || 'source',
         ownerId: data.ownerId,
         id: data.metadata.fileId,
         name: data.metadata.filename,
@@ -45,9 +37,32 @@ class IncreaseFileVersionCommand {
     return 'Chapter IncreaseFileVersion Command'
   }
 
+  // async validate() {
+  //   const [sourceFile] = await BookComponent.latestComponentFiles(
+  //     this.data,
+  //     'source',
+  //     this.transaction,
+  //   )
+
+  //   const [convertedFile] = await BookComponent.latestComponentFiles(
+  //     this.data,
+  //     'converted',
+  //     this.transaction,
+  //   )
+
+  //   return !(
+  //     ((sourceFile && sourceFile.status === 'loading-preview') ||
+  //       (sourceFile && sourceFile.status === 'converting') ||
+  //       (convertedFile && convertedFile.status === 'loading-preview') ||
+  //       (convertedFile && convertedFile.status === 'converting')) &&
+  //     this.previousStatus === 'in-review'
+  //   )
+  // }
+
   async run() {
-    const bookComponent = new BookComponent(this.data)
-    await bookComponent.save(this.transaction)
+    const bookComponent = await BookComponent.query(
+      this.transaction,
+    ).patchAndFetchById(this.data.id, this.data)
 
     let fileCover = null
 
@@ -74,7 +89,10 @@ class IncreaseFileVersionCommand {
         .findOne({ id: bookComponent.bookId })
     }
 
-    const book = await Book.query().findOne({ id: this.data.bookId })
+    const book = await Book.query(this.transaction).findOne({
+      id: this.data.bookId,
+    })
+
     await book.updateStatus(this.transaction)
 
     return bookComponent
