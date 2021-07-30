@@ -3,7 +3,8 @@
 /* eslint-disable jsx-a11y/label-has-for */
 /* eslint-disable react/prop-types */
 import React, { useImperativeHandle, useContext } from 'react'
-import { withFormik, Form, Field } from 'formik'
+import { withFormik, Form, Field, ErrorMessage } from 'formik'
+import { th } from '@pubsweet/ui-toolkit'
 import { ErrorText } from '@pubsweet/ui'
 import { isEmpty } from 'lodash'
 
@@ -24,6 +25,14 @@ const InputWrapperSpace = styled(InputWrapper)`
 
   div {
     display: flex;
+  }
+`
+
+const ChildInput = styled.div`
+  label {
+    color: ${th('colorText')};
+    padding-left: calc(${th('gridUnit')} * 4);
+    width: 38%;
   }
 `
 
@@ -157,11 +166,36 @@ const Basic = ({
               <label htmlFor="approvalPreview">
                 {s('book.requireApprovalPreview')}
               </label>
+              <ChildInput>
+                <InputWrapper>
+                  <label htmlFor="settings.approvalOrgAdminEditor">
+                    {s('book.approvalOrgAdminEditor')}
+                  </label>
+                  <Field
+                    component={ToggleComponent}
+                    name="settings.approvalOrgAdminEditor"
+                  />
+                </InputWrapper>
+                <ErrorMessage
+                  component={ErrorText}
+                  name="settings.approvalOrgAdminEditor"
+                />
 
-              <Field
-                component={ToggleComponent}
-                name="settings.requireApprovalPreview"
-              />
+                <InputWrapper>
+                  <label htmlFor="settings.approvalPreviewer">
+                    {s('book.approvalPreviewer')}
+                  </label>
+                  <Field
+                    component={ToggleComponent}
+                    disabled
+                    name="settings.approvalPreviewer"
+                  />
+                </InputWrapper>
+                <ErrorMessage
+                  component={ErrorText}
+                  name="settings.approvalPreviewer"
+                />
+              </ChildInput>
             </InputWrapperSpace>
 
             <InputWrapperSpace
@@ -423,10 +457,11 @@ const FormBook = withFormik({
         publishPdfDownload: (values || {}).publishPdfDownload || false,
         createdisplayPDFDownload:
           (values || {}).createdisplayPDFDownload || false,
+        approvalOrgAdminEditor:
+          (values || {}).settings.approvalOrgAdminEditor || false,
+        approvalPreviewer: (values || {}).settings.approvalPreviewer || false,
         wholeBook: false,
-
         eachChapter: (values || {}).eachChapter || false,
-        requireApprovalPreview: (values || {}).requireApprovalPreview || false,
         group_chapters_in_parts: false,
         add_body_to_parts: false,
         toc: {

@@ -140,6 +140,13 @@ const getBookDivisions = async (_, { bookId }, ctx) => {}
 
 module.exports = {
   Book: {
+    async settings(book) {
+      // eslint-disable-next-line no-param-reassign
+      book.settings.requireApprovalPreview =
+        book.settings.approvalOrgAdminEditor || book.settings.approvalPreviewer
+
+      return book.settings
+    },
     async fileCover(book) {
       const { bookCover } = await new Book(book).getFile()
       return bookCover

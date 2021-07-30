@@ -256,7 +256,8 @@ class Book extends BaseModel {
             eachChapter: false,
             multiplePublishedVersions: false,
             publishPdfDownload: false,
-            requireApprovalPreview: false,
+            approvalOrgAdminEditor: false,
+            approvalPreviewer: false,
             ignoreBookOrderFile: false,
             toc: {
               allTitle: false,
@@ -307,7 +308,10 @@ class Book extends BaseModel {
             publishPdfDownload: {
               type: ['boolean', false],
             },
-            requireApprovalPreview: {
+            approvalOrgAdminEditor: {
+              type: ['boolean', false],
+            },
+            approvalPreviewer: {
               type: ['boolean', false],
             },
             toc: {
