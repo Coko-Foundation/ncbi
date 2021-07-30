@@ -150,6 +150,8 @@
     "createdisplayPDF": "Create and display PDF for download",
     "eachChapter": "Each chapter",
     "requireApprovalPreview": "Require Previewers approval before publishing",
+    "approvalOrgAdminEditor": "Org Admin or Editor",
+    "approvalPreviewer": "Previewers",
     "tableOfContents": "Table of contents settings",
     "groupChaptersIntoParts": "Group chapters into parts",
     "addBodyContentToParts": "Add body content to parts",

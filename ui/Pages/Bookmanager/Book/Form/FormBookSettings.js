@@ -221,16 +221,37 @@ const Basic = ({
             <label htmlFor="settings.requireApprovalPreview">
               {s('book.requireApprovalPreview')}
             </label>
-            <Field
-              component={ToggleComponent}
-              name="settings.requireApprovalPreview"
-              readonly={editMode}
-            />
           </InputWrapper>
-          <ErrorMessage
-            component={ErrorText}
-            name="settings.requireApprovalPreview"
-          />
+          <ChildInput>
+            <InputWrapper>
+              <label htmlFor="settings.approvalOrgAdminEditor">
+                {s('book.approvalOrgAdminEditor')}
+              </label>
+              <Field
+                component={ToggleComponent}
+                name="settings.approvalOrgAdminEditor"
+              />
+            </InputWrapper>
+            <ErrorMessage
+              component={ErrorText}
+              name="settings.approvalOrgAdminEditor"
+            />
+
+            <InputWrapper>
+              <label htmlFor="settings.approvalPreviewer">
+                {s('book.approvalPreviewer')}
+              </label>
+              <Field
+                component={ToggleComponent}
+                disabled
+                name="settings.approvalPreviewer"
+              />
+            </InputWrapper>
+            <ErrorMessage
+              component={ErrorText}
+              name="settings.approvalPreviewer"
+            />
+          </ChildInput>
           <InputWrapper>
             <label htmlFor="settings.citationType">
               {s('book.citationType.name')}
@@ -399,10 +420,11 @@ const FormBookSettings = withFormik({
       multiplePublishedVersions:
         (values || {}).settings.multiplePublishedVersions || false,
       publishPdfDownload: (values || {}).settings.publishPdfDownload || false,
+      approvalOrgAdminEditor:
+        (values || {}).settings.approvalOrgAdminEditor || false,
+      approvalPreviewer: (values || {}).settings.approvalPreviewer || false,
       wholeBook: (values || {}).settings.wholeBook || false,
       eachChapter: (values || {}).settings.eachChapter || false,
-      requireApprovalPreview:
-        (values || {}).settings.requireApprovalPreview || false,
       formatPublicationDate:
         (values || {}).settings.formatPublicationDate || false,
       formatChapterDate: (values || {}).settings.formatChapterDate || null,
