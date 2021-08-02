@@ -5,7 +5,6 @@ import { getOperationName } from '@apollo/client/utilities'
 import { th } from '@pubsweet/ui-toolkit'
 import 'react-datepicker/dist/react-datepicker.css'
 import styled from 'styled-components'
-import config from 'config'
 import CurrentUserContext from '../../../../app/userContext'
 import { getLatestVersionFiles } from '../../../components/FilesSections/common'
 import {
@@ -23,9 +22,14 @@ import {
   Button,
   Spinner,
   FixedLoader,
+  Dropdown as uiDropdown,
 } from '../../../components'
 import query from '../graphql'
-import { validateFileName } from '../../../common/utils'
+import {
+  validateFileName,
+  onClickAllFilesDownload,
+  onClickSelectedFilesDownload,
+} from '../../../common/utils'
 
 const Root = styled.div`
   display: flex;
@@ -39,6 +43,10 @@ const Wrapper = styled.div`
   flex-direction: column;
   margin-left: ${th('gridUnit')};
   padding: ${th('gridUnit')};
+`
+
+const Dropdown = styled(uiDropdown)`
+  background: white;
 `
 
 const Files = ({ values = {}, canUpload }) => {
@@ -346,6 +354,36 @@ const Files = ({ values = {}, canUpload }) => {
     return filesuploaded
   }
 
+  const optionsDownload = selectedRows => {
+    return [
+      {
+        title: 'Download selected',
+        value: 1,
+        disabled: (selectedRows && selectedRows.length > 0) === false,
+        onClick: () => {
+          // Call into the API to get the file download
+          // just selected rows will be included in ZIP.
+          if (selectedRows && selectedRows.length > 0)
+            window.location.href = onClickSelectedFilesDownload(
+              selectedRows,
+              values.id,
+            )
+        },
+      },
+      {
+        title: 'Download all',
+        value: 2,
+        disabled: false,
+        onClick: () => {
+          // Call into the API to get the file download
+          // all associated files will be included in ZIP.
+
+          window.location.href = onClickAllFilesDownload(values.id)
+        },
+      },
+    ]
+  }
+
   const isTagged = areFilesTaged()
   //  //#endregion
   return (
@@ -504,22 +542,19 @@ const Files = ({ values = {}, canUpload }) => {
                 </Button>,
               ]}
               rightComponent={[
-                <Button
-                  disabled={selectedRows.length === 0}
+                <Dropdown
+                  dataTestId="files-tab-downloader"
+                  direction="up"
+                  disabled={false}
                   icon="download"
+                  itemsList={optionsDownload(selectedRows)}
                   key="book"
-                  onClick={() => {
-                    // TO DO -- this is not working, but there's no api on the backend to download multiple files yet
-                    selectedRows.map(
-                      row =>
-                        (window.location.href = `${config['pubsweet-client'].baseUrl}/downloadFileVersion?id=${row} `),
-                    )
-                  }}
                   outlined
+                  primary
                   status="primary"
                 >
                   Download
-                </Button>,
+                </Dropdown>,
               ]}
             />
           </Root>

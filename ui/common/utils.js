@@ -267,6 +267,21 @@ export const getDownloadLink = (fileId, category) => {
   return `${config['pubsweet-client'].baseUrl}/downloadFileVersion?id=${fileId}&category=${category}`
 }
 
+export const onClickSelectedFilesDownload = (
+  selectedFiles,
+  bookComponentId,
+) => {
+  return `${
+    config['pubsweet-client'].baseUrl
+  }/downloadFileVersionsAsZip?${selectedFiles
+    .map(fileId => `fileIds[]=${fileId}`)
+    .join('&')}&bookComponentId=${bookComponentId}&allFiles=false`
+}
+
+export const onClickAllFilesDownload = bookComponentId => {
+  return `${config['pubsweet-client'].baseUrl}/downloadFileVersionsAsZip?bookComponentId=${bookComponentId}&allFiles=true`
+}
+
 export const checkFileNames = (file1, file2) =>
   file2 &&
   file1 &&
