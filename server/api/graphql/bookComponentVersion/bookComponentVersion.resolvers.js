@@ -40,7 +40,7 @@ const reconvertBookComponent = async (_, { id }) => {
 
     if (
       (sourceFile && sourceFile.status === 'loading-preview') ||
-      sourceFile.status === 'converting' ||
+      (sourceFile && sourceFile.status === 'converting') ||
       (((convertedFile && convertedFile.status === 'loading-preview') ||
         convertedFile.status === 'converting') &&
         bc.status === 'in-review')
