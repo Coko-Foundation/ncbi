@@ -190,7 +190,6 @@ class Collection extends BaseModel {
             'error',
             'preview',
             'in-review',
-            'pre-published',
             'published',
             'publishing',
           ],

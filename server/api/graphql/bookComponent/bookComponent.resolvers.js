@@ -445,57 +445,6 @@ const publishBookComponents = async (_, { bookComponent }, ctx) => {
   return publishedBookComponents
 }
 
-const readyToPublishComponents = async (_, { bookComponents }, ctx) => {
-  const allBookComponentServices = await Promise.all(
-    bookComponents.map(async bc => {
-      const bookComponent = await BookComponent.query().patchAndFetchById(
-        bc.id,
-        {
-          status: 'pre-published',
-        },
-      )
-
-      return bookComponent
-    }),
-  )
-
-  const bookComponentFile = await BookComponentFile.query()
-    .select(['*'])
-    .distinctOn('parent_id')
-    .whereIn(
-      'bookComponentId',
-      bookComponents.map(bc => bc.id),
-    )
-    .orderByRaw('parent_id, created desc')
-
-  await BookComponentFile.query()
-    .patch({
-      status: 'pre-published',
-    })
-    .whereIn(
-      'id',
-      bookComponentFile.map(bcf => bcf.id),
-    )
-
-  // Update Book status if necessary
-  const book = await Book.query().findOne({
-    id: allBookComponentServices[0].bookId,
-  })
-
-  if (book) {
-    await book.updateStatus()
-  }
-
-  ctx.connectors.Events.model.notify('readyToPublish', {
-    data: allBookComponentServices,
-    user: ctx.user,
-  })
-
-  // NOTIFY ready to publish
-
-  return allBookComponentServices
-}
-
 const addBookComponent = async (_, { id: bookId, input }, context) => {
   const division = await Division.query().findOne({ bookId, label: 'body' })
 
@@ -616,7 +565,6 @@ module.exports = {
     createNewPublishedVersion,
     deleteFile,
     publishBookComponents,
-    readyToPublishComponents,
     updateBookComponent,
     updateBookComponentOrder,
     updateBookComponents,

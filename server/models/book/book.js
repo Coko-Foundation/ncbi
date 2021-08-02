@@ -362,7 +362,6 @@ class Book extends BaseModel {
             'preview',
             'in-review',
             'approve',
-            'pre-published',
             'published',
             'publishing',
             'publish-failed',

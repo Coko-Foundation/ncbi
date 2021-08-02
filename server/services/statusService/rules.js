@@ -23,7 +23,6 @@ const bookComponent = {
   ],
   preview: [
     { by: ['isSysAdmin', 'userIsAuthor', 'userIsEditor'], status: 'in-review' },
-    { by: ['isSysAdmin', 'userIsEditor'], status: 'pre-published' },
     { by: ['isSysAdmin', 'userIsEditor'], status: 'published' },
   ],
   'in-review': [
@@ -32,15 +31,9 @@ const bookComponent = {
       customRule: ['allReviewsApproved'],
       status: 'approve',
     },
-    { by: ['isSysAdmin', 'userIsEditor'], status: 'pre-published' },
     { by: ['isSysAdmin', 'userIsEditor'], status: 'published' },
   ],
   approve: [
-    { by: ['isSysAdmin', 'userIsEditor'], status: 'pre-published' },
-    { by: ['isSysAdmin', 'userIsEditor'], status: 'published' },
-    { by: ['isSysAdmin', 'userIsEditor'], status: 'in-review' },
-  ],
-  'pre-published': [
     { by: ['isSysAdmin', 'userIsEditor'], status: 'published' },
     { by: ['isSysAdmin', 'userIsEditor'], status: 'in-review' },
   ],
@@ -59,11 +52,6 @@ const bookComponentFiles = {
     },
   ],
   approve: [
-    { by: ['isSysAdmin', 'userIsEditor'], status: 'pre-published' },
-    { by: ['isSysAdmin', 'userIsEditor'], status: 'published' },
-    { by: ['isSysAdmin', 'userIsEditor'], status: 'in-review' },
-  ],
-  'pre-published': [
     { by: ['isSysAdmin', 'userIsEditor'], status: 'published' },
     { by: ['isSysAdmin', 'userIsEditor'], status: 'in-review' },
   ],
