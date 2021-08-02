@@ -4,7 +4,7 @@
 /* eslint-disable react/prop-types */
 import React, { useImperativeHandle, useContext } from 'react'
 import { withFormik, Form, Field, ErrorMessage } from 'formik'
-import { th } from '@pubsweet/ui-toolkit'
+import { grid } from '@pubsweet/ui-toolkit'
 import { ErrorText } from '@pubsweet/ui'
 import { isEmpty } from 'lodash'
 
@@ -22,17 +22,10 @@ import { getPdfDowloadSettings } from '../../../common/utils'
 
 const InputWrapperSpace = styled(InputWrapper)`
   justify-content: space-between;
+  margin-left: ${props => (props.isChildren ? grid(1) : 0)};
 
   div {
     display: flex;
-  }
-`
-
-const ChildInput = styled.div`
-  label {
-    color: ${th('colorText')};
-    padding-left: calc(${th('gridUnit')} * 4);
-    width: 38%;
   }
 `
 
@@ -161,41 +154,47 @@ const Basic = ({
                 />
               </InputWrapperSpace>
             )}
-
             <InputWrapperSpace>
               <label htmlFor="approvalPreview">
                 {s('book.requireApprovalPreview')}
               </label>
-              <ChildInput>
-                <InputWrapper>
-                  <label htmlFor="settings.approvalOrgAdminEditor">
-                    {s('book.approvalOrgAdminEditor')}
-                  </label>
-                  <Field
-                    component={ToggleComponent}
-                    name="settings.approvalOrgAdminEditor"
-                  />
-                </InputWrapper>
-                <ErrorMessage
-                  component={ErrorText}
-                  name="settings.approvalOrgAdminEditor"
-                />
+            </InputWrapperSpace>
+            <InputWrapperSpace
+              isChildren
+              title={
+                book.workflow === WORD
+                  ? 'This setting is turned ON by defaut in word workflow'
+                  : ''
+              }
+            >
+              <label htmlFor="settings.approvalOrgAdminEditor">
+                {s('book.approvalOrgAdminEditor')}
+              </label>
+              <Field
+                component={ToggleComponent}
+                disabled={book.workflow === WORD}
+                name="settings.approvalOrgAdminEditor"
+              />
 
-                <InputWrapper>
-                  <label htmlFor="settings.approvalPreviewer">
-                    {s('book.approvalPreviewer')}
-                  </label>
-                  <Field
-                    component={ToggleComponent}
-                    disabled
-                    name="settings.approvalPreviewer"
-                  />
-                </InputWrapper>
-                <ErrorMessage
-                  component={ErrorText}
-                  name="settings.approvalPreviewer"
-                />
-              </ChildInput>
+              <ErrorMessage
+                component={ErrorText}
+                name="settings.approvalOrgAdminEditor"
+              />
+            </InputWrapperSpace>
+            <InputWrapperSpace isChildren>
+              <label htmlFor="settings.approvalPreviewer">
+                {s('book.approvalPreviewer')}
+              </label>
+              <Field
+                component={ToggleComponent}
+                disabled
+                name="settings.approvalPreviewer"
+              />
+
+              <ErrorMessage
+                component={ErrorText}
+                name="settings.approvalPreviewer"
+              />
             </InputWrapperSpace>
 
             <InputWrapperSpace
@@ -451,15 +450,17 @@ const FormBook = withFormik({
       book,
       settings: {
         citationType: null,
-        ignoreBookOrderFile: book?.settings?.chapterIndependently,
+        ignoreBookOrderFile: (book || {})?.settings?.chapterIndependently,
         multiplePublishedVersions:
           (values || {}).multiplePublishedVersions || false,
         publishPdfDownload: (values || {}).publishPdfDownload || false,
         createdisplayPDFDownload:
           (values || {}).createdisplayPDFDownload || false,
         approvalOrgAdminEditor:
-          (values || {}).settings.approvalOrgAdminEditor || false,
-        approvalPreviewer: (values || {}).settings.approvalPreviewer || false,
+          book.workflow === 'word' ||
+          (values || {}).settings?.approvalOrgAdminEditor ||
+          false,
+        approvalPreviewer: (values || {}).settings?.approvalPreviewer || false,
         wholeBook: false,
         eachChapter: (values || {}).eachChapter || false,
         group_chapters_in_parts: false,
