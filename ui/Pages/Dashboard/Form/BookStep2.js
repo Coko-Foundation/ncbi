@@ -197,11 +197,6 @@ const Basic = ({
               />
             </InputWrapperSpace>
 
-            <InputWrapperSpace
-              component={ErrorText}
-              name="settings.requireApprovalPreview"
-            />
-
             {removeOptions && (
               <InputWrapper>
                 <label htmlFor="settings.citationType">
