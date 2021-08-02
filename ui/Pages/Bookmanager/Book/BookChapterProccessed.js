@@ -125,8 +125,8 @@ const BookManagerPage = () => {
 
   const organization = organizationData?.getOrganisation
 
-  const { workflow } = data?.getBook
-  const { chapterIndependently } = data?.getBook.settings
+  const workflow = data?.getBook.workflow
+  const chapterIndependently = data?.getBook.settings.chapterIndependently
   const isXML = workflow === XML
   // const isPDF = workflow === PDF
 
