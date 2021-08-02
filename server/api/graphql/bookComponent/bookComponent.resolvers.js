@@ -499,7 +499,7 @@ const readyToPublishComponents = async (_, { bookComponents }, ctx) => {
 const addBookComponent = async (_, { id: bookId, input }, context) => {
   const division = await Division.query().findOne({ bookId, label: 'body' })
 
-  const bookComponent = new BookComponent({
+  const createdBookComponent = await BookComponent.query().insert({
     abstract: input.content,
     bookId,
     componentType: 'part',
@@ -512,8 +512,6 @@ const addBookComponent = async (_, { id: bookId, input }, context) => {
     ownerId: context.user,
     title: input.name,
   })
-
-  const createdBookComponent = await bookComponent.save()
 
   const divisionService = await DivisionService.getDivision({
     bookId,
