@@ -27,6 +27,7 @@ type BookComponent {
   channels: [Channel!]
   owner: User
   alias: String
+  errors: [Error]
 }
 
 type ReviewResponse {

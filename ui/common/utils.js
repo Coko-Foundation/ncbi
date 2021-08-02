@@ -565,7 +565,7 @@ export const getPdfDowloadSettings = ({ book, organizationType }) => {
 }
 
 export const getLongDate = dt =>
-  moment.utc(dt).utcOffset(moment().utcOffset()).format('L LT')
+  moment.utc(dt).utcOffset(moment().utcOffset()).format('MM/DD/YYYY hh:mm A')
 
 export const WordBulkUploadText = () => (
   <p>

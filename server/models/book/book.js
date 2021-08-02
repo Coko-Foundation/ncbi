@@ -432,15 +432,12 @@ class Book extends BaseModel {
     })
 
     if (this.settings.chapterIndependently) {
-      if (
-        bookComponents.every(bc => bc.status === bookComponents[0].status) &&
-        this.status !== bookComponents[0].status
-      ) {
+      if (bookComponents.every(bc => bc.status === bookComponents[0].status)) {
         status = bookComponents[0].status
-      } else if (this.status !== 'in-production') {
+      } else {
         status = 'in-production'
       }
-    } else if (this.status !== bookComponents[0].status) {
+    } else {
       const bookComponentFiles = await BookComponent.latestComponentFiles(
         bookComponents[0],
         null,

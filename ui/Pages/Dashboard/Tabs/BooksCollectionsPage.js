@@ -3,11 +3,10 @@
 
 import React, { useContext, useState } from 'react'
 import styled from 'styled-components'
-import { debounce } from 'lodash'
-
+import { debounce, uniq } from 'lodash'
+import moment from 'moment'
 import { TextField } from '@pubsweet/ui'
 import { grid } from '@pubsweet/ui-toolkit'
-
 import query from '../graphql'
 import ConstantsContext from '../../../../app/constantsContext'
 import { Table } from '../../../components/Datatable'
@@ -21,9 +20,10 @@ import {
   SvgIcon,
   TableWithToolbar,
 } from '../../../components'
+import { getLongDate } from '../../../common/utils'
 
 import SelectField from '../../../components/FormElements/SelectField'
-
+import { ErrorIcon, QueryIcon } from '../../../components/Icons'
 // import CurrentUserContext from '../../../../app/userContext'
 
 import {
@@ -139,6 +139,37 @@ const BooksCollectionsPage = ({
 
   const bookQuery = query.GET_DASHBOARD
 
+  const getErrorAsignees = (errors, chapterIndependently) => {
+    const asignes = errors.map(err => err.assignee).sort()
+    const unique = uniq(asignes)
+
+    if (unique.length) {
+      return chapterIndependently ? (
+        <ErrorIcon title="Chapters have errors" />
+      ) : (
+        <>
+          <ErrorIcon /> {unique.join(' | ')}
+        </>
+      )
+    }
+
+    return ''
+  }
+
+  const getWarnings = (errors, chapterIndependently) => {
+    const warnings = errors.filter(err => err.severity === 'query')
+
+    if (warnings.length) {
+      return chapterIndependently ? (
+        <QueryIcon title="Chapters have errors with severity Query" />
+      ) : (
+        <Status status="query" />
+      )
+    }
+
+    return ''
+  }
+
   const columns = [
     {
       cellRenderer: () => ({ cellData }) => (
@@ -147,7 +178,7 @@ const BooksCollectionsPage = ({
       ),
       dataKey: 'workflow',
       disableSort: true,
-      width: 100,
+      width: 120,
       label: 'Source',
     },
     {
@@ -171,7 +202,7 @@ const BooksCollectionsPage = ({
       },
       dataKey: 'workflow',
       disableSort: true,
-      width: 70,
+      width: 100,
       label: 'Type',
     },
     {
@@ -193,24 +224,57 @@ const BooksCollectionsPage = ({
       label: 'Title',
     },
     {
+      cellRenderer: () => ({ cellData }) => (
+        <span title={getLongDate(cellData)}>{moment(cellData).fromNow()}</span>
+      ),
+      dynamicHeight: true,
+      dataKey: 'updated',
+      disableSort: true,
+      label: 'Last Updated',
+      width: 300,
+    },
+    {
       cellRenderer: () => ({ cellData, rowData }) => (
         <Status status={cellData} />
       ),
       dataKey: 'status',
       disableSort: true,
-      width: 300,
+      width: 400,
       label: 'Status',
     },
-
-    // {
-    //   cellRenderer: () => ({ cellData, rowData }) => (
-    //     <span title={cellData}>{new Date(cellData).toLocaleDateString()}</span>
-    //   ),
-    //   dynamicHeight: true,
-    //   dataKey: 'updated',
-    //   disableSort: true,
-    //   label: 'Last Published',
-    // },
+    {
+      cellRenderer: () => ({ cellData, rowData }) => {
+        return (
+          <>
+            {[
+              'error',
+              'submission-errors',
+              'conversion-errors',
+              'loading-errors',
+              'in-production',
+            ].includes(cellData) &&
+              getErrorAsignees(
+                rowData.errors,
+                rowData.settings.chapterIndependently,
+              )}
+            {[
+              'preview',
+              'pre-published',
+              'published',
+              'in-production',
+            ].includes(cellData) &&
+              getWarnings(
+                rowData.errors,
+                rowData.settings.chapterIndependently,
+              )}
+          </>
+        )
+      },
+      dataKey: 'status',
+      disableSort: true,
+      width: 350,
+      label: 'Errors',
+    },
   ]
 
   const tools = {

@@ -7,9 +7,9 @@ import React, { forwardRef, useImperativeHandle, useRef } from 'react'
 import styled from 'styled-components'
 import moment from 'moment'
 import { Icon } from '@pubsweet/ui'
-import { cloneDeep } from 'lodash'
+import { cloneDeep, uniq } from 'lodash'
 import { DragSource, DropTarget } from 'react-dnd'
-import { th } from '@pubsweet/ui-toolkit'
+import { th, grid } from '@pubsweet/ui-toolkit'
 import * as icons from 'react-feather'
 
 import { Status, Checkbox } from '../../../components'
@@ -35,6 +35,12 @@ const BookComponentStyled = styled.div`
   :hover {
     cursor: pointer;
   }
+`
+
+const Separator = styled.div`
+  border-right: 2px solid #eee;
+  height: 35px;
+  margin: 0 ${grid(1)};
 `
 
 const Row = styled.div`
@@ -267,6 +273,27 @@ const RowElement = React.forwardRef(
     const showRowDetails =
       row.componentType !== 'part' || !!row.metadata.filename
 
+    const getErrorAsignees = errors => {
+      const asignes = errors.map(err => err.assignee).sort()
+      const unique = uniq(asignes)
+
+      if (unique.length) {
+        return (
+          <>
+            <Separator /> {unique.join(' | ')}
+          </>
+        )
+      }
+
+      return ''
+    }
+
+    const getWarnings = errors => {
+      const warnings = errors.filter(err => err.severity === 'query')
+
+      return warnings.length ? <Status status="query" /> : ''
+    }
+
     return (
       <Wrapper
         data-type={row.componentType}
@@ -334,6 +361,15 @@ const RowElement = React.forwardRef(
                     revise={reviewData?.revise}
                     status={row.status}
                   />{' '}
+                  {[
+                    'error',
+                    'submission-errors',
+                    'conversion-errors',
+                    'loading-errors',
+                  ].includes(row.status) && getErrorAsignees(row.errors)}
+                  {['preview', 'pre-published', 'published'].includes(
+                    row.status,
+                  ) && getWarnings(row.errors)}
                 </Column>
 
                 {row.status === 'in-review' &&
