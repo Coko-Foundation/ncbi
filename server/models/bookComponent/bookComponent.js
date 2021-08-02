@@ -246,6 +246,7 @@ class BookComponent extends BaseModel {
           type: ['string', 'null'],
         },
         status: {
+          default: 'new-upload',
           enum: [
             'submission-errors',
             'new-upload',
