@@ -1,7 +1,7 @@
 /* eslint-disable no-return-await */
 const flatten = require('lodash/flatten')
 
-const { Book, TeamMember, BookComponent } = require('@pubsweet/models')
+const { Book, TeamMember, BookComponent, Errors } = require('@pubsweet/models')
 
 const { SearchService, Domain, Notify, Chapter } = require('../../../services')
 
@@ -158,6 +158,23 @@ module.exports = {
       })
 
       return bookComponents
+    },
+    async errors(book) {
+      const bookComponents = await BookComponent.query().where({
+        bookId: book.id,
+        parentId: null,
+      })
+
+      const errorslist = await Errors.query()
+        // .where({ bookComponentId: bookComponent.id })
+        .whereIn(
+          'bookComponentId',
+          bookComponents.map(x => x.id),
+        )
+        .where({ history: false })
+        .orderBy('created')
+
+      return errorslist
     },
     async organisation(book, _, ctx) {
       const teams = await ctx.connectors.Team.fetchAll(

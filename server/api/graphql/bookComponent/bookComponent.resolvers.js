@@ -23,6 +23,7 @@ const {
   File,
   Review,
   User,
+  Errors,
 } = require('@pubsweet/models')
 
 const util = require('../util')
@@ -603,6 +604,13 @@ module.exports = {
         .where({ 'book_component_files.category': 'source' })
         .for(bookComponent)
         .orderByRaw('book_component_files.version_name::int desc')
+    },
+    async errors(bookComponent, _, ctx) {
+      const errorslist = await Errors.query()
+        .where({ bookComponentId: bookComponent.id, history: false })
+        .orderBy('created')
+
+      return errorslist
     },
   },
   Mutation: {

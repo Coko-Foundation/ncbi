@@ -50,6 +50,11 @@ const GET_DASHBOARD = gql`
           status
           workflow
           updated
+          errors {
+            id
+            severity
+            assignee
+          }
           bookComponents {
             id
             bookComponentVersionId

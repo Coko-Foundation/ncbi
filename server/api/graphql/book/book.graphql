@@ -21,6 +21,7 @@ type Book {
   domain: String
   bookSubmitId: String
   alias: String
+  errors: [Error]
 }
 
 type BookTeam {

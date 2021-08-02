@@ -126,7 +126,7 @@ export const ErrorIcon = styled.div`
     color: ${props => props.color || 'white'};
     content: '! ';
     display: flex;
-    font-size: 18px;
+    font-size: 16px;
     justify-content: center;
   }
 

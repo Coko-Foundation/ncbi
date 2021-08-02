@@ -141,6 +141,14 @@ const bookComponent = `
     givenName
     surname
   }
+  errors {
+      id
+      noticeTypeName
+      severity
+      assignee
+      message
+      bookComponentId
+  }
 `
 
 const GET_BOOK_USERS = gql`
@@ -209,6 +217,14 @@ const GET_BOOK_USERS = gql`
         divisionId
         versionName
         status
+        errors {
+          id
+          noticeTypeName
+          severity
+          assignee
+          message
+          bookComponentId
+        }
         sourceFiles {
           id
           status
