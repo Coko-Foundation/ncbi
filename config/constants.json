@@ -1,6 +1,7 @@
 {
   "form": {
     "cancel": "Cancel",
+    "close": "Close",
     "next": "Next",
     "save": "Save",
     "requestAccess": "Request access",
@@ -149,7 +150,7 @@
     "displayPDF": "Display PDF for download",
     "createdisplayPDF": "Create and display PDF for download",
     "eachChapter": "Each chapter",
-    "requireApprovalPreview": "Require Previewers approval before publishing",
+    "requireApprovalPreview": "Require approval before publishing",
     "approvalOrgAdminEditor": "Org Admin or Editor",
     "approvalPreviewer": "Previewers",
     "tableOfContents": "Table of contents settings",

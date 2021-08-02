@@ -223,12 +223,19 @@ const Basic = ({
             </label>
           </InputWrapper>
           <ChildInput>
-            <InputWrapper>
+            <InputWrapper
+              title={
+                (values?.workflow || '').includes('word')
+                  ? 'This setting is turned ON by defaut in word workflow'
+                  : ''
+              }
+            >
               <label htmlFor="settings.approvalOrgAdminEditor">
                 {s('book.approvalOrgAdminEditor')}
               </label>
               <Field
                 component={ToggleComponent}
+                disabled={(values?.workflow || '').includes('word')}
                 name="settings.approvalOrgAdminEditor"
               />
             </InputWrapper>

@@ -1,14 +1,21 @@
+/* eslint-disable no-unused-vars */
 /* eslint-disable no-param-reassign */
 /* eslint-disable no-shadow */
 /* eslint-disable react/prop-types */
 import React, { useEffect, useState } from 'react'
 import { useMutation } from '@apollo/client'
 import styled from 'styled-components'
+import { isEmpty } from 'lodash'
 import query from '../graphql'
-import { ActionBar, ButtonGroup, Button } from '../../../components'
+import {
+  ActionBar,
+  ButtonGroup,
+  Button,
+  Notification,
+} from '../../../components'
 import ConfirmPublishing from './ConfirmPublishing'
 import FeedBack from './FeedBack'
-import ReadyToPublishModal from './ReadyToPublishModal'
+import ConfirmReviewPublishModal from './ConfirmReviewPublish'
 import { getBookComponentReviewResponse } from '../../../common/utils'
 
 const Wrapper = styled.div`
@@ -30,13 +37,35 @@ const NoPreviewNote = styled.div`
 `
 
 const Preview = ({ book, values, canPublish }) => {
-  const [readyToPublishComponents] = useMutation(
-    query.BOOK_COMPONENT_READY_TO_PUBLISH,
-  )
-
   const [previewLink, setLink] = useState(null)
 
-  const [modalIsOpen, setIsOpen] = useState(false)
+  const [confimIsOpen, setConfimIsOpen] = useState(false)
+  const [reviewConfirmIsOpen, setReviewConfirmIsOpen] = useState(false)
+
+  const [publishBookComponent, { loading: publishing }] = useMutation(
+    query.BOOK_COMPONENT_PUBLISH,
+  )
+
+  const publishBookcompFn = selectedBookComponents => {
+    return publishBookComponent({
+      variables: {
+        bookComponent: selectedBookComponents
+          .filter(sel => sel.checked)
+          .map(item => item.id),
+      },
+    })
+      .then(() => {
+        setConfimIsOpen(false)
+        setReviewConfirmIsOpen(false)
+      })
+      .catch(e => {
+        Notification({
+          type: 'danger',
+          message: e.message || "Can't publish",
+          title: 'Error',
+        })
+      })
+  }
 
   const {
     approvedUsers,
@@ -51,22 +80,6 @@ const Preview = ({ book, values, canPublish }) => {
     revisedUsers.length >= pendingUsers.length
       ? revisedUsers.length
       : pendingUsers.length
-
-  // Data and columns for Ready to publish
-  const columns = [
-    {
-      dataKey: 'approve',
-      label: 'Approved',
-    },
-    {
-      dataKey: 'revise',
-      label: 'Revise',
-    },
-    {
-      dataKey: 'pending',
-      label: 'Pending decision',
-    },
-  ]
 
   const getReviewData = () => {
     const reviewData = []
@@ -85,37 +98,6 @@ const Preview = ({ book, values, canPublish }) => {
     }
 
     return reviewData
-  }
-
-  const setReadyToPublish = () => {
-    readyToPublishComponents({
-      update: (store, { data: { readyToPublishComponents } }) => {
-        const data = store.readQuery({
-          query: query.GET_BOOK_COMPONENT,
-          variables: { id: values.bookComponentVersionId },
-        })
-
-        const updatedData = {
-          ...data.getBookComponent,
-          ...readyToPublishComponents[0],
-        }
-        // Write our data back to the cache.
-
-        store.writeQuery({
-          data: { getBookComponent: updatedData },
-          query: query.GET_BOOK_COMPONENT,
-          variables: { id: values.id },
-        })
-      },
-      variables: {
-        bookComponents: [
-          {
-            id: values.id,
-            status: 'pre-published',
-          },
-        ],
-      },
-    })
   }
 
   useEffect(() => {
@@ -143,11 +125,6 @@ const Preview = ({ book, values, canPublish }) => {
     return false
   }
 
-  // const isinReviewConverting =
-  //   bcStatus === 'in-review' &&
-  //   sourceFiles?.length > 0 &&
-  //   sourceFiles[0].status === 'converting'
-
   const isConverting =
     bcStatus === 'converting' ||
     (sourceFiles.length > 0 && sourceFiles[0].status === 'converting')
@@ -170,14 +147,15 @@ const Preview = ({ book, values, canPublish }) => {
 
   let previewContent = <NoPreviewNote>{previewTabText}</NoPreviewNote>
 
-  const hasPreviewLink = previewLink !== '' && previewLink !== null
+  const hasPreviewLink = !isEmpty(values.metadata.url)
 
   const disablePublish = () => {
     // if we have preview link
     if (hasPreviewLink) {
-      return !book.settings.requireApprovalPreview
-        ? values?.status === 'pre-published'
-        : values?.status === 'preview'
+      return (
+        !['in-review', 'preview', 'approved'].includes(bcStatus) ||
+        inReviewConverting()
+      )
     }
 
     return true
@@ -206,51 +184,24 @@ const Preview = ({ book, values, canPublish }) => {
       !['in-review', 'preview'].includes(bcStatus) || inReviewConverting(),
   }
 
-  const disableReadyToPublish =
-    inReviewConverting() ||
-    !['preview', 'in-review', 'approve'].includes(bcStatus)
-
   return (
     <Wrapper>
       <PreviewWrapper>{previewContent}</PreviewWrapper>
-
       <ActionBar
         leftComponent={
           <ButtonGroup>
             {canPublish && (
-              <ConfirmPublishing
-                book={book}
-                bookComponents={values ? [values] : []}
-                data-test-id="publishin-bc"
-                disabled={disablePublish()}
-                key="1"
-                status="primary"
-              />
-            )}
-
-            {book?.settings?.requireApprovalPreview && (
               <Button
-                data-test-id="ready-to-publishin-bc"
-                disabled={disableReadyToPublish}
-                key="2"
+                dataTestId="book-comp-publish"
+                disabled={publishing || disablePublish()}
                 onClick={() => {
-                  if (values?.status === 'in-review') {
-                    if (blockingLength > 0) {
-                      setIsOpen(true)
-                    } else {
-                      setReadyToPublish()
-                    }
-                  } else if (
-                    values?.status !== 'published' ||
-                    values?.status !== 'converting' ||
-                    values?.status !== 'error' ||
-                    values?.status !== 'new-version'
-                  ) {
-                    setReadyToPublish()
-                  }
+                  values.status === 'in-review'
+                    ? setReviewConfirmIsOpen(true)
+                    : setConfimIsOpen(true)
                 }}
+                status="primary"
               >
-                Ready to publish
+                Publish {publishing ? '...' : ''}
               </Button>
             )}
           </ButtonGroup>
@@ -267,16 +218,19 @@ const Preview = ({ book, values, canPublish }) => {
           />
         }
       />
-
-      <ReadyToPublishModal
-        columns={columns}
+      <ConfirmReviewPublishModal
         componentTitle={values?.title}
-        confirmAction={setReadyToPublish}
         data={getReviewData()}
-        hideModal={() => setIsOpen(false)}
-        modalIsOpen={modalIsOpen}
-        setIsOpen={setIsOpen}
-        title="Ready to publish"
+        modalIsOpen={reviewConfirmIsOpen}
+        publishing={publishing}
+        setIsOpen={setReviewConfirmIsOpen}
+      />
+      <ConfirmPublishing
+        bookComponents={values ? [values] : []}
+        modalIsOpen={confimIsOpen}
+        publishBookComponent={publishBookcompFn}
+        publishing={publishing}
+        setIsOpen={setConfimIsOpen}
       />
     </Wrapper>
   )

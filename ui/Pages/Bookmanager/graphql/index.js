@@ -310,7 +310,6 @@ const GET_BOOK_USERS = gql`
         eachChapter
         multiplePublishedVersions
         publishPdfDownload
-        requireApprovalPreview
         approvalOrgAdminEditor
         approvalPreviewer
         group_chapters_in_parts
