@@ -140,9 +140,6 @@ extend type Mutation {
     bookId: ID
   ): Book!
   publishBookComponents(bookComponent: [ID!]): [BookComponent]
-  readyToPublishComponents(
-    bookComponents: [UpdateBookComponentInput]
-  ): [BookComponent!]
   createNewPublishedVersion(id: ID!): BookComponent!
   addBookComponent(id: ID!, input: BookPart): BookComponent!
 }
