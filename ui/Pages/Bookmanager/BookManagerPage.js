@@ -26,8 +26,8 @@ const BookManagerPage = ({
 
   if (loading) return null
 
-  const { workflow } = data?.getBook
-  const { chapterIndependently } = data?.getBook.settings
+  const workflow = data?.getBook.workflow
+  const chapterIndependently = data?.getBook.settings.chapterIndependently
 
   // 1. word, 2. pdf chapter procesed , 3.xml chapter procesed
   if (workflow === WORD || chapterIndependently)
