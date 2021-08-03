@@ -7,7 +7,7 @@ const {
   useTransaction,
 } = require('@coko/server')
 
-const { Chapter } = require('../../CommandService/chapterCommands/chapter')
+const { Chapter } = require('../..')
 
 const logger = getRawLogger()
 class CreatePreview {
