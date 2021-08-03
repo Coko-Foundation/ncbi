@@ -115,20 +115,19 @@ describe('Book Manager', () => {
       expect($el.eq(2)).to.contain('Accepted')
     })
 
-    cy.get('[aria-rowindex="1"] input[type="checkbox"]').check({ force: true })
-    cy.get('[data-test-id="bulk-update-teams"]').click()
-    cy.get('li').contains('Org Admin').click({ force: true })
-    cy.get('[data-test-id="confirmation-confirm"]').click({ force: true })
+    cy.contains(user.givenName).click()
+    cy.get(':nth-child(4) > :nth-child(1) > :nth-child(2) svg:first').click()
+    cy.get('[data-test-id="saveUserModal"]').click()
+    cy.contains(`User ${user.givenName} modified succesfully`)
     cy.reload()
-    cy.get('[aria-rowindex="2"] input[type="checkbox"]').check({ force: true })
-    cy.get('[data-test-id="bulk-update-teams"]').click()
-    cy.get('li').contains('Editor').click({ force: true })
-    cy.get('[data-test-id="confirmation-confirm"]').click({ force: true })
+    cy.contains(generalUser.givenName).click()
+    cy.get(':nth-child(4) > :nth-child(2) > :nth-child(2) svg').click()
+    cy.get('[data-test-id="saveUserModal"]').click()
+    cy.contains(`User ${generalUser.givenName} modified succesfully`)
     cy.reload()
-    cy.get('[aria-rowindex="3"] input[type="checkbox"]').check({ force: true })
-    cy.get('[data-test-id="bulk-update-teams"]').click()
-    cy.get('li').contains('Author').click({ force: true })
-    cy.get('[data-test-id="confirmation-confirm"]').click({ force: true })
+    cy.contains(testUserBookTeam.givenName).click()
+    cy.get(':nth-child(4) > :nth-child(3) > :nth-child(2) svg').click()
+    cy.get('[data-test-id="saveUserModal"]').click()
 
     cy.get('[aria-colindex="6"]').should($el => {
       expect($el).to.have.length(3)
@@ -147,8 +146,9 @@ describe('Book Manager', () => {
 
     cy.get('#react-select-2-option-0').should($el => {
       expect($el).to.have.length(1)
-      expect($el.eq(0)).to.contain(testUserBookTeam.givenName)
+      expect($el.eq(0)).to.contain(generalUser.givenName)
     })
+    // to do: check that to a book we can only add users based on the role they have at the org users tab
   })
 
   // it('Book Metadata change', () => {
@@ -302,52 +302,6 @@ describe('Book Manager', () => {
   //     cy.contains('Introduction')
   //   })
 
-  //   it('TOC preview when settings change', () => {
-  //     cy.login(admin)
-  //     cy.contains(book.title)
-  //     cy.get('[aria-colindex="4"]:first').click()
-  //     cy.contains(book.title)
-  //     cy.contains('Venlafaxine Therapy and CYP2D6 Genotype').click()
-
-  //     cy.get('[data-test-id="save-book-component-metadata"]')
-  //       .contains('Ready to publish')
-  //       .click()
-
-  //     cy.contains(book.title).click()
-  //     cy.get('[data-test-id="book-toc"]').click()
-  //     cy.contains('Table of contents')
-  //     cy.get('[data-test-id="modalBody"]').contains('Venlafaxine Therapy')
-  //     cy.contains('Close').click()
-  //     cy.get('[data-test-id="bookSettings"]').click()
-  //     cy.get('[data-test-id="modalBody"]').scrollTo(0, 500).blur({ force: true })
-
-  //     cy.get('.tocMaxDepth')
-  //       .type('Chapter title and main section headings')
-  //       .type('{downarrow}{enter}')
-  //       .blur({ force: true })
-
-  //     cy.get('[data-test-id="settings.toc.documentHistory"]').click()
-  //     cy.get('[data-test-id="save-book-metadata"]').click()
-  //     cy.get('[data-test-id="book-toc"]').click()
-  //     cy.contains('Created: July 27, 2015')
-  //     cy.contains('Last Update: April 30, 2020')
-  //     cy.get('.rstm-toggle-icon-symbol').click()
-  //     cy.contains('Drug: Venlafaxine')
-  //     cy.contains('The Cytochrome P450 Superfamily')
-  //     cy.contains('Gene: CYP2D6')
-
-  //     cy.contains(
-  //       'Linking CYP2D6 Genetic Variation with the Risk of Side Effects and Treatment Response',
-  //     )
-
-  //     cy.contains('Genetic Testing')
-  //     cy.contains('Therapeutic Recommendations based on Genotype')
-  //     cy.contains('Nomenclature')
-  //     cy.contains('Acknowledgments')
-  //     cy.contains('Version History')
-  //     cy.contains('References')
-  //   })
-
   //   it('Book Settings change', () => {
   //     cy.login(admin)
   //     cy.contains(book.title)
@@ -388,42 +342,6 @@ describe('Book Manager', () => {
 
   //     cy.get('[data-test-id="save-book-metadata"]').click()
   //     cy.contains(book.title)
-  //   })
-
-  //   it('Bulk upload filename requirements and remove selected file', () => {
-  //     cy.login(admin)
-  //     cy.contains(book.title)
-  //     cy.get('[aria-colindex="4"]:first').click()
-  //     cy.contains(book.title)
-  //     cy.get('[data-test-id="bookUpload"]').click({ force: true })
-
-  //     const chapterFile = [
-  //       'Type document.docx',
-  //       'Type$doc.docx',
-  //       'Type_of_Document_You_Wish_to_Create.docx',
-  //       '1typedoc.docx',
-  //     ]
-
-  //     cy.get('[type="file"]').attachFile(chapterFile[0], { force: true })
-  //     cy.contains('Filenames must not contain spaces')
-  //     cy.get('[data-test-id="modalBody"]').scrollTo(0, 1000)
-  //     cy.get(':nth-child(4) > .sc-htoDjs > svg ').click()
-  //     cy.get('[data-test-id="bookUpload"]').click({ force: true })
-  //     cy.get('[type="file"]').attachFile(chapterFile[3], { force: true })
-  //     cy.get('[data-test-id="modalBody"]').scrollTo(0, 500)
-  //     cy.contains('Filenames must not begin with a numeral')
-  //     cy.get('[type="file"]').attachFile(chapterFile[2], { force: true })
-  //     cy.get('[data-test-id="modalBody"]').scrollTo(0, 500)
-  //     cy.get('[type="file"]').attachFile(chapterFile[1], { force: true })
-  //     cy.get('[data-test-id="modalBody"]').scrollTo(0, 1500)
-
-  //     cy.contains(
-  //       'The filename is too long. Filenames are limited to 20 characters',
-  //     )
-
-  //     cy.contains(
-  //       'The filename includes unsupported characters. Filenames must only contain letters, numbers, hyphens, dashes, periods and underscores',
-  //     )
   //   })
 
   //   it('Upload new file from Files tab', () => {
