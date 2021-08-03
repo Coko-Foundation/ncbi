@@ -70,31 +70,41 @@ describe('Create Book workflow', () => {
     cy.contains('New Upload')
   })
 
-  // it('Creates new book and go to book manager page', () => {
-  //   cy.login(admin)
-  //   cy.contains('Organizations').click()
-  //   cy.contains('Cypress Test Organisation').click()
+  it('Bulk upload filename requirements for word WF and remove selected file', () => {
+    cy.login(admin)
+    cy.contains(book.title)
+    cy.get('[aria-colindex="4"]:first').click()
+    cy.contains(book.title)
+    cy.get('[data-test-id="bookUpload"]').click({ force: true })
 
-  //   cy.get('button').get('[data-test-id="newBook"]').click()
+    const chapterFile = [
+      'Type document.docx',
+      'Type$doc.docx',
+      'Type_of_Document_You_Wish_to_Create.docx',
+      '1typedoc.docx',
+    ]
 
-  //   cy.contains('New Book')
-  //   cy.get('input[name="title"]').type(book.title)
-  //   cy.get('#react-select-2-input').click({ force: true })
-  //   cy.get('#react-select-2-option-0').click()
-  //   cy.get('input[placeholder="YYYY"]').type('2020')
-  //   cy.get('input[name="metadata.pub_name"]').type('tester')
-  //   cy.get('#react-select-3-input').click({ force: true })
-  //   cy.get('#react-select-3-option-1').click()
-  //   cy.get('input[name="metadata.pub_loc"]').type('everywhere')
-  //   cy.get('#react-select-4-input').click({ force: true })
-  //   cy.get('#react-select-4-option-0').click()
-  //   cy.get('[data-test-id="modalBody"]').scrollTo(0, 500)
-  //   cy.get('[data-test-id="settings.group_chapters_in_parts"]').click()
+    cy.get('[type="file"]').attachFile(chapterFile[0], { force: true })
+    cy.contains('Filenames must not contain spaces')
+    cy.get('[data-test-id="modalBody"]').scrollTo(0, 1000)
+    cy.get(':nth-child(4) > .sc-htoDjs > svg ').click()
+    cy.get('[data-test-id="bookUpload"]').click({ force: true })
+    cy.get('[type="file"]').attachFile(chapterFile[3], { force: true })
+    cy.get('[data-test-id="modalBody"]').scrollTo(0, 500)
+    cy.contains('Filenames must not begin with a numeral')
+    cy.get('[type="file"]').attachFile(chapterFile[2], { force: true })
+    cy.get('[data-test-id="modalBody"]').scrollTo(0, 500)
+    cy.get('[type="file"]').attachFile(chapterFile[1], { force: true })
+    cy.get('[data-test-id="modalBody"]').scrollTo(0, 1500)
 
-  //   cy.get('[data-test-id="save-new-book"]').click({ force: true })
+    cy.contains(
+      'The filename is too long. Filenames are limited to 20 characters',
+    )
 
-  //   cy.get('.react-confirm-alert-button-group button:first').click({
-  //     force: true,
-  //   })
-  // })
+    cy.contains(
+      'The filename includes unsupported characters. Filenames must only contain letters, numbers, hyphens, dashes, periods and underscores',
+    )
+  })
+
+  // to do: add books of diffeerent workflows, and test search & filter options
 })
