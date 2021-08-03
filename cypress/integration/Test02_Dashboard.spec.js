@@ -8,125 +8,93 @@ describe('Create Book workflow', () => {
 
   it('Creates new organisation for testing book create', () => {
     cy.login(admin)
-
-    cy.visit('/admin/organization')
-    cy.url().should('eq', `${Cypress.config().baseUrl}/admin/organization`)
-
+    cy.contains('Organizations').click()
     cy.get('button[data-test-id="create-organisation"]').click()
     cy.contains('New Organization')
     cy.get('input[name="name"]').type(organisation.name)
+    cy.get('input[name="abbreviation"]').type('testorg1')
     cy.get('input[name="email"]').type(organisation.email)
+
+    cy.get(
+      ':nth-child(2) > .Toggle__Wrapper-sc-1hc4adp-0 > .Toggle__ToggleUI-sc-1hc4adp-1 > .Toggle__ToggleButton-sc-1hc4adp-2 > .sc-htoDjs > svg',
+    ).click()
+
     cy.get('button[data-test-id="save-new-organisation"]').click()
     cy.contains(organisation.name)
   })
 
-  it('Visits the dashboard', () => {
+  it('Opens book modal and validates it and create first book', () => {
     cy.login(admin)
-    cy.contains('New')
-    cy.url().should('eq', `${Cypress.config().baseUrl}/`)
-  })
+    cy.contains('Organizations').click()
+    cy.contains('Cypress Test Organisation').click()
 
-  it('Opens book modal', () => {
-    cy.login(admin)
-    cy.contains('New')
-
-    cy.get('button')
-      .get('[data-test-id="create-from-dashboard"]')
-      .click()
-      .get('[data-test-id="newBook"]')
-      .click()
-
+    cy.get('button').get('[data-test-id="newBook"]').click()
     cy.contains('New Book')
-  })
-
-  it('Validates new book form', () => {
-    cy.login(admin)
-    cy.contains('New')
-
-    cy.get('button')
-      .get('[data-test-id="create-from-dashboard"]')
-      .click()
-      .get('[data-test-id="newBook"]')
-      .click()
-
-    cy.contains('New Book')
-
-    cy.get('[data-test-id="save-new-book"]').click()
-
+    cy.contains('Next').click()
     cy.contains('Title is required')
-    cy.contains('Organization is required')
-    cy.contains('Conversion workflow is required')
-
-    // cy.get(':nth-child(8) > .Toggle__ToggleUI-sc-1rl240e-1').click()
-    // cy.get('[data-test-id="save-new-book"]').click()
-    // cy.contains('You must select at least one option')
-    // cy.get('input[name="settings.wholeBook"]')
-    //   .parent()
-    //   .click()
-
-    // cy.should('not.contain', 'You must select at least one option')
-
+    cy.contains('Format publication date is required')
+    cy.contains('Publication date is required')
+    cy.contains('Publication name is required')
+    cy.contains('Format Chapter date is required')
+    cy.contains('Publication location is required')
     cy.get('input[name="title"]').type(book.title)
-    cy.should('not.contain', 'Title is required')
-
-    cy.get('.basic-single')
-      .type(organisation.name)
-      .type('{enter}')
-      .blur({ force: true })
-
-    cy.should('not.contain', 'Organization is required')
-
-    cy.get('.test-conversion-workflow').type('{enter}').blur({ force: true })
-
-    // cy.get('input[name="settings.chapterIndependently"]').should(
-    //   'have.value',
-    //   'true',
-    // )
-
-    // cy.get(':nth-child(6) > .Toggle__ToggleUI-sc-1rl240e-1').click()
-
-    // cy.get('input[name="settings.chapterIndependently"]').should(
-    //   'have.value',
-    //   'true',
-    // )
-
-    // cy.should('not.contain', 'Conversion  workflow  is required')
-  })
-
-  it('Creates new book and go to book manager page', () => {
-    cy.login(admin)
-    cy.contains('New')
-
-    cy.get('button')
-      .get('[data-test-id="create-from-dashboard"]')
-      .click()
-      .get('[data-test-id="newBook"]')
-      .click()
-
-    cy.contains('New Book')
-
-    cy.get('input[name="title"]').type(book.title)
-
-    cy.get('.basic-single')
-      // .type(organisation.name)
-      .type('{enter}')
-      .blur({ force: true })
-
-    cy.get('.test-conversion-workflow').type('{enter}').blur({ force: true })
-
-    cy.get('input[name="settings.chapterIndependently"]').should(
-      'have.value',
-      'true',
-    )
-
+    cy.get('input[name="metadata.pub_name"]').type('tester')
+    cy.get('input[name="metadata.pub_loc"]').type('everywhere')
+    cy.get('#react-select-3-input').click({ force: true })
+    cy.get('#react-select-3-option-0').click()
+    cy.get('input[placeholder="YYYY"]').type('2020')
+    cy.get('#react-select-4-input').click({ force: true })
+    cy.get('#react-select-4-option-1').click()
+    cy.contains('Next').click()
+    cy.get('[data-test-id="save-new-book"]').click({ force: true })
+    cy.contains('Citation style is required')
+    cy.get('#react-select-5-input').click({ force: true })
+    cy.get('#react-select-5-option-0').click()
+    cy.get('[data-test-id="modalBody"]').scrollTo(0, 500)
+    // cy.get('[data-test-id="settings.group_chapters_in_parts"]').click()  //I need to find a way to click the toggles properly. Created a book without parts
     cy.get('[data-test-id="save-new-book"]').click({ force: true })
 
-    cy.get('.react-confirm-alert-button-group button:first').click({
+    cy.get('.react-confirm-alert-button-group1 button:first').click({
       force: true,
     })
-
-    cy.contains(book.title)
-    cy.get('[aria-colindex="4"]:first').click()
-    cy.contains(book.title)
   })
+
+  it('Login and view book', () => {
+    cy.login(admin)
+    cy.contains(book.title).click()
+    cy.get('[data-test-id="bookUpload"]').click({ force: true })
+    const chapterFile = 'lesinurad.docx'
+    cy.get('[type="file"]').attachFile(chapterFile, { force: true })
+    cy.get('[data-test-id="modalBody"]').scrollTo(0, 500)
+    cy.get('[data-test-id="book-uplaod"]').click()
+    cy.contains('New Upload')
+  })
+
+  // it('Creates new book and go to book manager page', () => {
+  //   cy.login(admin)
+  //   cy.contains('Organizations').click()
+  //   cy.contains('Cypress Test Organisation').click()
+
+  //   cy.get('button').get('[data-test-id="newBook"]').click()
+
+  //   cy.contains('New Book')
+  //   cy.get('input[name="title"]').type(book.title)
+  //   cy.get('#react-select-2-input').click({ force: true })
+  //   cy.get('#react-select-2-option-0').click()
+  //   cy.get('input[placeholder="YYYY"]').type('2020')
+  //   cy.get('input[name="metadata.pub_name"]').type('tester')
+  //   cy.get('#react-select-3-input').click({ force: true })
+  //   cy.get('#react-select-3-option-1').click()
+  //   cy.get('input[name="metadata.pub_loc"]').type('everywhere')
+  //   cy.get('#react-select-4-input').click({ force: true })
+  //   cy.get('#react-select-4-option-0').click()
+  //   cy.get('[data-test-id="modalBody"]').scrollTo(0, 500)
+  //   cy.get('[data-test-id="settings.group_chapters_in_parts"]').click()
+
+  //   cy.get('[data-test-id="save-new-book"]').click({ force: true })
+
+  //   cy.get('.react-confirm-alert-button-group button:first').click({
+  //     force: true,
+  //   })
+  // })
 })

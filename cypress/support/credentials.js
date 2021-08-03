@@ -14,11 +14,15 @@ const credentials = {
     username: 'generaluser',
     password: 'User123456',
     email: 'generaluser@test.com',
+    givenName: 'generalname',
+    surname: 'generalsurname',
   },
   testUserBookTeam: {
     username: 'generaluser123',
     password: 'User123456',
     email: 'generaluser123@test.com',
+    givenName: 'testUser',
+    surname: 'tester',
   },
   author: {
     username: 'author',
