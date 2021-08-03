@@ -78,6 +78,11 @@ const Item = styled.li`
   &:hover {
     background-color: ${th('colorBackgroundHue')};
   }
+
+  &[disabled] {
+    color: ${th('colorDisabled')};
+    cursor: not-allowed;
+  }
 `
 
 const Dropdown = ({
@@ -149,11 +154,14 @@ const Dropdown = ({
           <Item
             key={item.id}
             onClick={() => {
-              item.onClick()
-              setMenuIsOpen(false)
+              if (!item.disabled) {
+                item.onClick()
+                setMenuIsOpen(false)
+              }
             }}
             {...item.props}
             data-test-id={item.dataTestId}
+            disabled={item.disabled}
             onMouseDown={e => e.preventDefault()}
           >
             {item.title}
@@ -187,6 +195,9 @@ Dropdown.propTypes = {
 
       /** The title for the item  */
       title: PropTypes.node.isRequired,
+
+      /** Is item  disabled */
+      disabled: PropTypes.bool,
     }),
   ),
 

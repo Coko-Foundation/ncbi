@@ -1,5 +1,10 @@
 /* eslint-disable no-await-in-loop */
-const { Book, BookComponentFile, BookComponent } = require('@pubsweet/models')
+const {
+  Book,
+  BookComponentFile,
+  BookComponent,
+  SourceConvertedFile,
+} = require('@pubsweet/models')
 
 const {
   logger: { getRawLogger },
@@ -18,20 +23,15 @@ class PreviewCreate {
   }
 
   async start() {
-    const files = await BookComponentFile.query(this.transaction)
-      .select(['*'])
-      .distinctOn('book_component_files.parent_id')
-      .joinEager('file')
-      .where({
-        bookComponentId: this.bookComponent.id,
-      })
-      .orderByRaw(
-        '"book_component_files"."parent_id" , "book_component_files"."created" desc',
-      )
-
-    await this.updateStatus(files)
+    const files = await BookComponent.latestComponentFiles(
+      this.bookComponent,
+      null,
+      this.transaction,
+    )
 
     const convertedXml = files.find(file => file.category === 'converted')
+
+    await this.updateStatus(convertedXml)
 
     if (!convertedXml) {
       throw Error(
@@ -100,23 +100,25 @@ class PreviewCreate {
     }
   }
 
-  async updateStatus(files) {
-    const status =
-      this.bookComponent.status === 'in-review'
-        ? 'in-review'
-        : 'loading-preview'
+  async updateStatus(convertedFile) {
+    const sourceFiles = await SourceConvertedFile.query(this.transaction).where(
+      {
+        convertedId: convertedFile.id,
+      },
+    )
+
+    let filesUpdate = (sourceFiles || []).map(f => f.sourceId)
+
+    filesUpdate = filesUpdate.concat([convertedFile.id])
 
     // Update BookComponent
     await BookComponent.query(this.transaction)
-      .patch({ status })
+      .patch({ status: 'loading-preview' })
       .findOne({ id: this.bookComponent.id })
 
     await BookComponentFile.query(this.transaction)
       .patch({ status: 'loading-preview' })
-      .whereIn(
-        'id',
-        files.map(f => f.id),
-      )
+      .whereIn('id', filesUpdate)
 
     const book = await Book.query().findOne({ id: this.bookComponent.bookId })
     await book.updateStatus(this.transaction)

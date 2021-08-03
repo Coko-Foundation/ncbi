@@ -9,7 +9,12 @@ const FtpAdapter = require('../ftp/ftpAdapter')
 const NcbiService = require('./ncbiService')
 
 class PackageCollection {
-  static async *sendForConversion(packageType, files, options = {}) {
+  static async *sendForConversion(
+    packageType,
+    files,
+    options = {},
+    transaction,
+  ) {
     const packageInstances = await Promise.all(
       files.map(async file => {
         // eslint-disable-next-line no-return-await
@@ -36,7 +41,7 @@ class PackageCollection {
           jobId: packageInstance.data[packageInstance.id],
         })
 
-        const savedJobQueue = await jobQueue.save()
+        const savedJobQueue = await jobQueue.save(transaction)
 
         await this.service.send(
           metadataFile,
@@ -52,11 +57,11 @@ class PackageCollection {
           yield packageInstance
         }
 
-        await Errors.query()
+        await Errors.query(transaction)
           .patch({ history: true })
           .where({ bookComponentId: packageInstance.bookComponentId })
 
-        await NcbiNotificationMessage.query()
+        await NcbiNotificationMessage.query(transaction)
           .patch({
             bookComponentId: packageInstance.bookComponentId,
             uploaded: true,

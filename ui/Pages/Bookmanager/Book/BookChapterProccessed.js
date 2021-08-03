@@ -28,7 +28,7 @@ import {
   FixedLoader,
 } from '../../../components'
 
-import { canUploadBulk } from '../../../common/userRights'
+import { canUploadBulk, canPublishMultiple } from '../../../common/userRights'
 import { FilterButton } from '../../Filters'
 import useMenu from '../../../common/useMenu'
 import { ConfirmPublishing, ReadyToPublishModal } from '../BookComponent'
@@ -193,27 +193,27 @@ const BookManagerPage = () => {
       ? selectedRows.every(x => x.divisionId === body?.id)
       : false
 
+  const inReviewConverting = bc => {
+    if (bc.status === 'in-review') {
+      return (
+        [('converting', 'loading-preview')].includes(
+          bc.sourceFiles[0].status,
+        ) ||
+        [('converting', 'loading-preview')].includes(bc.convertedFile[0].status)
+      )
+    }
+
+    return false
+  }
+
   const readyToPublish =
     selectedRows.length > 0
       ? selectedRows.every(x => {
           const allowedStatuses = ['preview', 'approve', 'in-review']
 
-          // eslint-disable-next-line no-unused-vars
-          const notAllowedStatuses = [
-            'error',
-            'converting',
-            'new-upload',
-            'loading-preview',
-          ]
+          if (x.status === 'in-review') return !inReviewConverting(x)
 
-          const isReadyTopublish = allowedStatuses.includes(x.status)
-
-          // if (x.sourceFiles.length > 0) {
-          //   isReadyTopublish =
-          //     isReadyTopublish && !notAllowedStatuses.includes(x.status)
-          // }
-
-          return isReadyTopublish
+          return allowedStatuses.includes(x.status)
         })
       : false
 
@@ -225,13 +225,12 @@ const BookManagerPage = () => {
   const { currentUser } = useContext(CurrentUserContext)
   const canUpload = canUploadBulk({ currentUser, organizationid, bookId })
 
-  const canPublishBc = true
-  //  canPublish({
-  //   currentUser,
-  //   organizationid,
-  //   bookId: data?.getBook.id,
-  //   bookComponentId: bookComponent.id,
-  // })
+  const canPublishBc = canPublishMultiple({
+    currentUser,
+    organizationid,
+    bookId: data?.getBook.id,
+    bookComponentId: selectedRows.map(x => x.id),
+  })
 
   // Data and columns for Ready to publish
   const columns = [
@@ -241,7 +240,7 @@ const BookManagerPage = () => {
       label: 'Title',
     },
     {
-      dataKey: 'approved',
+      dataKey: 'approve',
       label: 'Approved',
     },
     {
@@ -448,6 +447,35 @@ const BookManagerPage = () => {
 
   const bodyTreeList =
     data && treeList && getTreeList(bodysection.bookComponents, treeList)
+
+  // returns true if item fills conditions to be disabled
+  const disableSubmit = item => {
+    if (item.sourceFiles.length === 0) {
+      return true
+    }
+
+    if (item.status === 'in-review') {
+      return item.sourceFiles[0].status !== 'new-upload'
+    }
+
+    if (
+      item.sourceFiles.length > 0 &&
+      item.sourceFiles[0].status === 'new-upload'
+    ) {
+      return false
+    }
+
+    const hasOldSource =
+      item.sourceFiles.length > 0
+        ? item.sourceFiles[0].status !== 'new-upload'
+        : false
+
+    if (workflow !== 'pdf') {
+      return hasOldSource
+    }
+
+    return hasOldSource || item.status !== 'tagging'
+  }
 
   if (loading || !treeList) return null
   return (
@@ -747,15 +775,13 @@ const BookManagerPage = () => {
                 Ready to publish
               </Button>
             )}
-
             <Button
               data-test-id="submit-book-component"
               disabled={
-                selectedRows.filter(
-                  item =>
-                    item.status === 'converting' ||
-                    item.status === 'loading-preview',
-                ).length > 0
+                selectedRows.length > 0
+                  ? selectedRows.filter(item => !disableSubmit(item)).length !==
+                    selectedRows.length
+                  : true
               }
               key="submit-book-component"
               onClick={() => {

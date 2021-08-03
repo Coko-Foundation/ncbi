@@ -33,28 +33,46 @@ class OverwriteCommand {
     return 'Chapter Overwrite Command'
   }
 
+  async validate() {
+    const [sourceFile] = await BookComponent.latestComponentFiles(
+      this.data,
+      'source',
+      this.transaction,
+    )
+
+    const [convertedFile] = await BookComponent.latestComponentFiles(
+      this.data,
+      'converted',
+      this.transaction,
+    )
+
+    return !(
+      ((sourceFile && sourceFile.status === 'loading-preview') ||
+        (sourceFile && sourceFile.status === 'converting') ||
+        (convertedFile && convertedFile.status === 'loading-preview') ||
+        (convertedFile && convertedFile.status === 'converting')) &&
+      this.previousStatus === 'in-review'
+    )
+  }
+
   async run() {
-    const bookComponent = new BookComponent(this.data)
+    const updatedBookComponent = await BookComponent.query(
+      this.transaction,
+    ).patchAndFetchById(this.data.id, this.data)
 
-    try {
-      const updatedBookComponent = await bookComponent.save()
+    await BookComponentFile.query(this.transaction)
+      .patch({
+        created: new Date().toISOString(),
+        fileId: updatedBookComponent.metadata.fileId,
+        ownerId: this.data.ownerId,
+      })
+      .findOne({ id: this.latestBookComponentFile[0].id })
 
-      BookComponentFile.query(this.transaction)
-        .patch({
-          created: new Date().toISOString(),
-          fileId: updatedBookComponent.metadata.fileId,
-          ownerId: this.data.ownerId,
-        })
-        .findOne({ id: this.latestBookComponentFile[0].id })
+    await File.query(this.transaction)
+      .delete()
+      .findOne({ id: this.latestBookComponentFile[0].fileId })
 
-      await File.query(this.transaction)
-        .delete()
-        .findOne({ id: this.latestBookComponentFile[0].fileId })
-
-      return updatedBookComponent
-    } catch (e) {
-      throw new Error(e)
-    }
+    return updatedBookComponent
   }
 }
 

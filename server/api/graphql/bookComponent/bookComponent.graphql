@@ -27,6 +27,7 @@ type BookComponent {
   channels: [Channel!]
   owner: User
   alias: String
+  errors: [Error]
 }
 
 type ReviewResponse {
@@ -119,6 +120,7 @@ extend type Mutation {
     files: [FileUploadInput!]
     id: ID!
     versionName: Int
+    category: String!
   ): Book!
   submitBookComponents(bookComponents: [ID]): Book!
   deleteFile(versionName: String, parentId: ID!): String

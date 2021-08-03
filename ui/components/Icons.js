@@ -126,7 +126,7 @@ export const ErrorIcon = styled.div`
     color: ${props => props.color || 'white'};
     content: '! ';
     display: flex;
-    font-size: 18px;
+    font-size: 16px;
     justify-content: center;
   }
 
@@ -167,6 +167,13 @@ export const TechnicalReviewIcon = () => (
 
 export const PublishedIcon = () => (
   <LetterIcon background={th('colorApprove')}> </LetterIcon>
+)
+export const PublishingIcon = () => (
+  <LetterIcon background={th('colorApprove')}>
+    <Icon color="#fff" size={2} style={{ marginTop: '3px' }}>
+      refresh-ccw
+    </Icon>
+  </LetterIcon>
 )
 
 export const ReadyToPublishIcon = () => (

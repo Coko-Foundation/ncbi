@@ -44,6 +44,7 @@ module.exports = webpackEnv => {
           ws: true,
         },
         '/downloadFileVersion': serverUrlWithProtocol,
+        '/downloadFileVersionsAsZip': serverUrlWithProtocol,
         '/downloadTocXml': serverUrlWithProtocol,
       },
       publicPath: '/',

@@ -127,7 +127,7 @@ class Submitted extends ExtractFiles {
           category: 'pdf',
           filename,
           source,
-          tag: 'book_pdf',
+          tag: category === 'book_pdf' ? 'book_pdf' : null,
         })
       }
     }

@@ -4,6 +4,8 @@ const { Model } = require('objection')
 const BaseModel = require('@pubsweet/base-model')
 const { Team } = require('@pubsweet/models')
 
+// const { StatusService } = require('../../services/statusService/statusService')
+
 class Book extends BaseModel {
   constructor(properties) {
     super(properties)
@@ -13,6 +15,24 @@ class Book extends BaseModel {
   static get tableName() {
     return 'books'
   }
+
+  // static async beforeInsert({ transaction, inputItems }) {
+  //   super.beforeInsert()
+  //   const item = [inputItems]
+
+  //   if (item.status) {
+  //     this.status = await StatusService.updateEntity(item, transaction)
+  //   }
+  // }
+
+  // static async beforeUpdate({ transaction, asFindQuery }) {
+  //   super.beforeUpdate()
+
+  //   if (this.status) {
+  //     const [entity] = await asFindQuery()
+  //     this.status = await StatusService.updateEntity(entity, transaction)
+  //   }
+  // }
 
   static get relationMappings() {
     const { model: Organisation } = require('../organisation')
@@ -326,17 +346,24 @@ class Book extends BaseModel {
         status: {
           enum: [
             'new-book',
+            'submission-errors',
             'new-upload',
-            'converting',
             'in-production',
-            'error',
+            'converting',
+            'tagging',
+            'failed',
+            'conversion-errors',
+            'loading-preview',
+            'loading-errors',
             'preview',
             'in-review',
+            'approve',
             'pre-published',
             'published',
             'publishing',
+            'publish-failed',
+            'error', // TODO deprecated after changing the errors
             'new-version',
-            'loading-preview',
           ],
           type: ['string', 'new-book'],
         },
@@ -365,10 +392,10 @@ class Book extends BaseModel {
     return this.$query().joinEager('organisation')
   }
 
-  getDivisions() {
+  getDivisions(trx) {
     const { model: Division } = require('../division')
 
-    return this.$query()
+    return this.$query(trx)
       .joinEager('divisions')
       .orderByRaw(
         `array_position(array['${Division.DivisionConfig.join(
@@ -405,31 +432,29 @@ class Book extends BaseModel {
     })
 
     if (this.settings.chapterIndependently) {
-      if (
-        bookComponents.every(bc => bc.status === bookComponents[0].status) &&
-        this.status !== bookComponents[0].status
-      ) {
+      if (bookComponents.every(bc => bc.status === bookComponents[0].status)) {
         status = bookComponents[0].status
-      } else if (this.status !== 'in-production') {
+      } else {
         status = 'in-production'
       }
     } else {
-      const bookComponent = new BookComponent(bookComponents[0])
+      const bookComponentFiles = await BookComponent.latestComponentFiles(
+        bookComponents[0],
+        null,
+        transaction,
+      )
 
-      const [
-        bookComponentFile,
-      ] = await bookComponent.getLatestBookComponentFiles('source', transaction)
+      const sourceAndConverted = bookComponentFiles.filter(
+        bcf => bcf.category === 'source' || bcf.category === 'converted',
+      )
 
-      if (this.status !== bookComponentFile.status) {
-        status = bookComponentFile.status
+      if (sourceAndConverted.length > 0) {
+        status = bookComponents[0].status
       }
     }
 
     if (status) {
-      await Book.query(transaction)
-        .patch({ status })
-        .findOne({ id: this.id })
-        .debug()
+      await Book.query(transaction).patch({ status }).findOne({ id: this.id })
     }
   }
 

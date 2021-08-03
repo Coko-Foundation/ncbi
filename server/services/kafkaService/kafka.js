@@ -54,14 +54,15 @@ const make = async args => {
         )
       })
 
+      // eslint-disable-next-line promise/param-names
+      await new Promise(r => setTimeout(r, 80000))
+
       // eslint-disable-next-line no-plusplus
       for (let i = 0; i < args.length; i++) {
         logger.info(`kafka clear stream topics ${args[i].topic}`)
         streamConsumerWord.stream[args[i].topic] = null
       }
 
-      // eslint-disable-next-line promise/param-names
-      await new Promise(r => setTimeout(r, 80000))
       logger.info(`kafka Start retrying to connect after waiting time`)
       await make(args)
     }

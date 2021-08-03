@@ -25,24 +25,18 @@ class UpdateCommand {
   }
 
   async run() {
-    const { status } = await BookComponent.query(this.transaction).findOne({
-      id: this.data.id,
-    })
-
     const bookComponent = await BookComponent.query(this.transaction)
       .patch({
         abstract: this.data.abstract,
         componentType: this.data.componentType,
         metadata: this.data.metadata,
-        status: status === 'in-review' ? 'in-review' : this.data.status,
+        status: this.data.status,
         title: this.data.title,
       })
       .findOne({ id: this.data.id })
       .returning('*')
 
     await this.updateDivision(bookComponent)
-
-    const fileStatus = status === 'in-review' ? 'in-review' : this.data.status
 
     let converted = null
 
@@ -52,7 +46,7 @@ class UpdateCommand {
         const bookComponentFile = await bookComponent.addFile(
           this.files[i],
           this.files[i].category,
-          fileStatus,
+          this.data.status,
           this.transaction,
         )
 
@@ -63,12 +57,13 @@ class UpdateCommand {
     }
 
     // update source files
-    const latestSource = await bookComponent.getLatestBookComponentFiles(
+    const latestSource = await BookComponent.latestComponentFiles(
+      bookComponent,
       'source',
     )
 
     await BookComponentFile.query(this.transaction)
-      .patch({ status: fileStatus })
+      .patch({ status: this.data.status })
       .whereIn(
         'id',
         latestSource.map(ls => ls.id),

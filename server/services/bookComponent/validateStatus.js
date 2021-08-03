@@ -25,16 +25,6 @@ class ValidateStatus {
     )
   }
 
-  async bookComponentNotInReview() {
-    const { status } = this.bookComponent
-    return status !== 'in-review'
-  }
-
-  async bookComponentInReview() {
-    const { status } = this.bookComponent
-    return status === 'in-review'
-  }
-
   async validate(reviewStatus, userId) {
     const { status } = this.model
 

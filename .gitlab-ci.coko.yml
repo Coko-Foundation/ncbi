@@ -6,6 +6,8 @@ variables:
 stages:
   - build
   - lint
+  - build_deploy_image
+  - deploy
   # - test
 
 build:
@@ -76,3 +78,69 @@ lint css:
 #   script:
 #     - cd ${HOME}
 #     - env $(cat .env.ci | xargs) yarn test:integration
+
+build_develop_image:
+  stage: build_deploy_image
+  image: docker:19.03.12
+  services:
+    - docker:19.03.12-dind
+  before_script:
+    - docker info
+    - docker login -u $DOCKERHUB_USERNAME -p $DOCKERHUB_PASSWORD
+  script:
+    - if [ -z "$DOCKERHUB_USERNAME" ] || [ -z "$DOCKERHUB_PASSWORD" ]; then echo "Not pushing" && exit 0; fi
+    - docker pull $IMAGE_ORG/ncbi-develop:latest || true
+    - docker build --cache-from $IMAGE_ORG/ncbi-develop:latest --tag $IMAGE_ORG/ncbi-develop:$CI_COMMIT_SHA --tag $IMAGE_ORG/ncbi-develop:latest --build-arg server_protocol=https --build-arg server_public_url=https://ncbidev.cloud68.co . -f Dockerfile
+    - docker push $IMAGE_ORG/ncbi-develop:$CI_COMMIT_SHA
+    - docker push $IMAGE_ORG/ncbi-develop:latest
+  only:
+    - develop
+
+build_staging_image:
+  stage: build_deploy_image
+  image: docker:19.03.12
+  services:
+    - docker:19.03.12-dind
+  before_script:
+    - docker info
+    - docker login -u $DOCKERHUB_USERNAME -p $DOCKERHUB_PASSWORD
+  script:
+    - if [ -z "$DOCKERHUB_USERNAME" ] || [ -z "$DOCKERHUB_PASSWORD" ]; then echo "Not pushing" && exit 0; fi
+    - docker pull $IMAGE_ORG/ncbi-staging:latest || true
+    - docker build --cache-from $IMAGE_ORG/ncbi-staging:latest --tag $IMAGE_ORG/ncbi-staging:$CI_COMMIT_SHA --tag $IMAGE_ORG/ncbi-staging:latest --build-arg server_protocol=https --build-arg server_public_url=https://ncbi.cloud68.co . -f Dockerfile
+    - docker push $IMAGE_ORG/ncbi-staging:$CI_COMMIT_SHA
+    - docker push $IMAGE_ORG/ncbi-staging:latest
+  only:
+    - staging
+
+deploy to develop server:
+  image: debian:stable-slim
+  stage: deploy
+  before_script:
+    - 'command -v ssh-agent >/dev/null || ( apt-get update -y && apt-get install openssh-client -y )'
+    - eval $(ssh-agent -s)
+    - echo "$DEVELOP_SSH_PRIVATE_KEY" | tr -d '\r' | ssh-add -
+    - mkdir -p ~/.ssh && touch ~/.ssh/known_hosts
+    - chmod 700 ~/.ssh
+    - echo "$DEVELOP_SSH_KNOWN_HOSTS" >> ~/.ssh/known_hosts
+    - chmod 644 ~/.ssh/known_hosts
+  script:
+    - ssh ${DEVELOP_SSH_USER}@${DEVELOP_SSH_URL} -p ${DEVELOP_SSH_PORT} "docker pull cokoapps/ncbi-develop:latest && sudo systemctl restart ncbi.service"
+  only:
+    - develop
+
+deploy to staging server:
+  image: debian:stable-slim
+  stage: deploy
+  before_script:
+    - 'command -v ssh-agent >/dev/null || ( apt-get update -y && apt-get install openssh-client -y )'
+    - eval $(ssh-agent -s)
+    - echo "$STAGING_SSH_PRIVATE_KEY" | tr -d '\r' | ssh-add -
+    - mkdir -p ~/.ssh && touch ~/.ssh/known_hosts
+    - chmod 700 ~/.ssh
+    - echo "$STAGING_SSH_KNOWN_HOSTS" >> ~/.ssh/known_hosts
+    - chmod 644 ~/.ssh/known_hosts
+  script:
+    - ssh ${STAGING_SSH_USER}@${STAGING_SSH_URL} -p ${STAGING_SSH_PORT} "docker pull cokoapps/ncbi-staging:latest && sudo systemctl restart ncbi.service"
+  only:
+    - staging
