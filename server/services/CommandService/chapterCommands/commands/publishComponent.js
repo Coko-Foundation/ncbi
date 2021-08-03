@@ -55,6 +55,7 @@ class PublishComponent {
           status: 'publishing',
         })
         .returning('*')
+        .debug()
 
       notify('bookComponentPublished', {
         id: bookComponent.bookId,
@@ -80,7 +81,7 @@ class PublishComponent {
         transaction: this.transaction,
       })
 
-      await domainChapter.executeCommand('publishComponent')
+      await domainChapter.executeCommand('ingestToPMC')
 
       return bookComponent
     }

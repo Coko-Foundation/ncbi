@@ -42,18 +42,15 @@ class IngestToPMC {
   }
 
   async run() {
-    // eslint-disable-next-line global-require
-    const Chapter = require('../chapter')
-
     const files = await BookComponent.latestComponentFiles(
       this.bookComponent,
       null,
       this.transaction,
     )
 
-    const convertedXml = files.find(file => file.category === 'converted')
+    this.convertedXml = files.find(file => file.category === 'converted')
 
-    if (!convertedXml) {
+    if (!this.convertedXml) {
       throw Error(
         `There is no Converted File for Loading Preview. BookComponent ${this.bookComponent.id}`,
       )
@@ -63,15 +60,15 @@ class IngestToPMC {
       id: this.bookComponent.bookId,
     })
 
-    this.convertedSource = this.updateExtractConvertedFile(book, convertedXml)
+    const convertedSource = this.updateExtractConvertedFile(book)
 
     const packageFiles = files
       .filter(file => file.category !== 'converted')
-      .concat([convertedXml])
+      .concat([this.convertedXml])
       .map(({ file, category, versionName }) => ({
         ...file,
         chapter: this.bookComponent.metadata.book_component_id,
-        source: category === 'converted' ? this.convertedSource : file.source,
+        source: category === 'converted' ? convertedSource : file.source,
         versionName,
       }))
 
@@ -110,29 +107,23 @@ class IngestToPMC {
       msg = await iteration.next()
     }
 
-    if (this.type === 'preview') {
-      this.previewStep()
-    } else if (this.type === 'publish') {
-      const domain = new Chapter({
-        id: this.bookComponent.id,
-        userId: this.bookComponent.ownerId,
-        transaction: this.transaction,
-      })
-
-      await domain.executeCommand('publishComponent')
+    if (this.type === 'preview' || this.type === 'preview-published') {
+      await this.previewStep()
     }
+    // } else if (this.type === 'publish') {
+    // }
   }
 
   async previewStep() {
     const sourceFiles = await SourceConvertedFile.query(this.transaction).where(
       {
-        convertedId: this.convertedSource.id,
+        convertedId: this.convertedXml.id,
       },
     )
 
     let filesUpdate = (sourceFiles || []).map(f => f.sourceId)
 
-    filesUpdate = filesUpdate.concat([this.convertedSource.id])
+    filesUpdate = filesUpdate.concat([this.convertedXml.id])
 
     // Update BookComponent
     await BookComponent.query(this.transaction)
@@ -151,17 +142,20 @@ class IngestToPMC {
   }
 
   // eslint-disable-next-line class-methods-use-this
-  updateExtractConvertedFile(book, convertedXml) {
+  updateExtractConvertedFile(book) {
     const bookMeta = new BookMeta(book)
 
     const bookMetadata = bookMeta.build()
 
-    let convertedSource = convertedXml.file.source
+    let convertedSource = this.convertedXml.file.source
 
     if (book.settings.chapterIndependently) {
-      convertedSource = XmlFactory.replaceXmlTags(convertedXml.file.source, {
-        'book-part-wrapper book-meta': bookMetadata,
-      })
+      convertedSource = XmlFactory.replaceXmlTags(
+        this.convertedXml.file.source,
+        {
+          'book-part-wrapper book-meta': bookMetadata,
+        },
+      )
     }
 
     return convertedSource

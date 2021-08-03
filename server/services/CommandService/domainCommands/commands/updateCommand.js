@@ -49,6 +49,7 @@ class UpdateCommand {
     this.fileCover = data.input && data.input.fileCover
     this.fileAbstract = data.input && data.input.fileAbstract
     this.ncbiData = data.ncbiData
+    this.transaction = data.transaction
   }
 
   async saveFilecover() {
@@ -65,7 +66,7 @@ class UpdateCommand {
             source: sourceBuffer,
           })
 
-          resolve(fileModelSource.save())
+          resolve(fileModelSource.save(this.transaction))
         }),
       )
     })
@@ -84,7 +85,7 @@ class UpdateCommand {
             source: sourceBuffer,
           })
 
-          resolve(fileModelSource.save())
+          resolve(fileModelSource.save(this.transaction))
         }),
       )
     })
@@ -94,7 +95,7 @@ class UpdateCommand {
     // eslint-disable-next-line global-require
     const Domain = require('../domain')
 
-    const domain = new Domain({ id: this.id })
+    const domain = new Domain({ id: this.id, transaction: this.transaction })
     const { ncbiBook, book } = await domain.executeCommand('getDetails')
 
     const { status, data } = await domainRequest(
@@ -135,7 +136,7 @@ class UpdateCommand {
         })
       }
 
-      const updatedBook = await Book.query()
+      const updatedBook = await Book.query(this.transaction)
         .patch({
           ...this.data,
           settings: merge(book.settings, this.data.settings),
@@ -149,9 +150,12 @@ class UpdateCommand {
       // check and delete if needed
       await this.deleteBookCover(updatedBook, book)
 
-      const bookResult = await Book.query().findOne({ id: book.id })
+      const bookResult = await Book.query(this.transaction).findOne({
+        id: book.id,
+      })
+
       // eslint-disable-next-line no-return-await
-      return await bookResult.getFile()
+      return await bookResult.getFile(this.transaction)
     }
 
     if (status === 400) {
@@ -215,15 +219,18 @@ class UpdateCommand {
       restUpdate.settings.toc.order_chapters_by !==
         book.settings.toc.order_chapters_by
     ) {
-      const divisionService = await DivisionService.getDivision({
-        bookId: this.id,
-        label: 'body',
-      })
+      const divisionService = await DivisionService.getDivision(
+        {
+          bookId: this.id,
+          label: 'body',
+        },
+        this.transaction,
+      )
 
       const orderService = new BookComponentOrder(divisionService)
       await orderService.orderBy(restUpdate.settings.toc.order_chapters_by)
 
-      const bookComponents = await BookComponent.query().where({
+      const bookComponents = await BookComponent.query(this.transaction).where({
         bookId: book.id,
         componentType: 'part',
       })
@@ -246,7 +253,7 @@ class UpdateCommand {
     // remove image from Files if null
     // use relations to delete automatically
     if (restUpdate.fileCover === null && book.fileCover !== null) {
-      await File.query().deleteById(book.fileCover)
+      await File.query(this.transaction).deleteById(book.fileCover)
     }
   }
 }
