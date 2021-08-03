@@ -13,8 +13,7 @@ const {
 } = require('@pubsweet/models')
 
 const { useTransaction } = require('@coko/server')
-
-const PreviewCreate = require('../../../services/bookComponent/previewCreate')
+const { Chapter } = require('../../../services')
 
 const reconvertBookComponent = async (_, { id }) => {
   return useTransaction(async trx => {
@@ -50,8 +49,16 @@ const reconvertBookComponent = async (_, { id }) => {
       )
     }
 
-    const previewCreate = new PreviewCreate({ bookComponent: bc }, trx)
-    await previewCreate.start()
+    const publishedVersions = await BookComponent.hasPublishedVersions(bc, trx)
+
+    const chapter = new Chapter({
+      bookComponent: bc,
+      transaction: trx,
+      publishType:
+        publishedVersions.length > 0 ? 'preview-published' : 'preview',
+    })
+
+    await chapter.executeCommand('ingestToPMC')
 
     return bc
   })
