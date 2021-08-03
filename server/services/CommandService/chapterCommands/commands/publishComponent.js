@@ -1,11 +1,12 @@
 const { UserInputError } = require('apollo-server-express')
 
 const { BookComponent, Book } = require('@pubsweet/models')
-const { useTransaction } = require('@coko/server')
+
 const { agreementRequest } = require('../../../axiosService')
 
-const PreviewCreate = require('../../../bookComponent/previewCreate')
 const notify = require('../../../notify')
+
+const { Chapter } = require('../chapter')
 
 const UNIQUE_ACCEPTABLE_AGGREMENTS = [
   'Works of the U.S. Government',
@@ -24,6 +25,7 @@ class PublishComponent {
     this.agreementError = false
     this.bookAgreements = []
     this.collectionAgreements = []
+    this.transaction = data.transaction
   }
 
   // eslint-disable-next-line class-methods-use-this
@@ -35,15 +37,19 @@ class PublishComponent {
     // eslint-disable-next-line global-require
     const Domain = require('../../domainCommands/domain')
 
-    let bookComponent = await BookComponent.query().findOne({ id: this.id })
+    let bookComponent = await BookComponent.query(this.transaction).findOne({
+      id: this.id,
+    })
 
-    const book = await Book.query().findOne({ id: bookComponent.bookId })
+    const book = await Book.query(this.transaction).findOne({
+      id: bookComponent.bookId,
+    })
 
     await this.hasExactlyOneAgreement(book.domain)
 
     if (!this.agreementError) {
       bookComponent = bookComponent
-        .$query()
+        .$query(this.transaction)
         .patch({
           publishedDate: new Date().toISOString(),
           status: 'publishing',
@@ -60,41 +66,26 @@ class PublishComponent {
         ...(await this.ukpmcMatchesPmcBook()),
       }
 
-      const domain = new Domain({ id: book.id, ncbiData })
+      const domain = new Domain({
+        id: book.id,
+        ncbiData,
+        transaction: this.transaction,
+      })
+
       await domain.executeCommand('update')
 
-      await this.releaseToNCBI()
+      const domainChapter = new Chapter({
+        bookComponent,
+        publishType: 'publish',
+        transaction: this.transaction,
+      })
+
+      await domainChapter.executeCommand('publishComponent')
 
       return bookComponent
     }
 
     throw new UserInputError(this.agreementError)
-  }
-
-  releaseToNCBI() {
-    return useTransaction(async trx => {
-      const bookComponent = await BookComponent.query().findOne({ id: this.id })
-
-      // const publishedFiles = await BookComponent.hasPublishedVersions(
-      //   bookComponent,
-      //   trx,
-      // )
-
-      // const book = await Book.query(trx).findOne({ id: bookComponent.bookId })
-
-      // if (publishedFiles.length > 0 && book.settings.requireApprovalPreview) {
-
-      // }
-
-      const previewCreate = new PreviewCreate(
-        { bookComponent, publish: 'finalPublish' },
-        trx,
-      )
-
-      await previewCreate.start()
-
-      return bookComponent
-    })
   }
 
   async hasExactlyOneAgreement(domain) {
