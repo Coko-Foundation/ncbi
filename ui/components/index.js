@@ -69,7 +69,6 @@ export {
   PreviewIcon,
   TechnicalReviewIcon,
   PublishedIcon,
-  ReadyToPublishIcon,
   ArchivedIcon,
   InProductionIcon,
   NewFtpIcon,

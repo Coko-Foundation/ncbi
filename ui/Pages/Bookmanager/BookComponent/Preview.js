@@ -175,7 +175,7 @@ const Preview = ({ book, values, canPublish }) => {
   }
 
   const disabledOptions = {
-    requestReview: !['preview', 'approve', 'pre-published'].includes(bcStatus),
+    requestReview: !['preview', 'approve'].includes(bcStatus),
     revise:
       !['in-review', 'preview'].includes(bcStatus) || inReviewConverting(),
     approve:

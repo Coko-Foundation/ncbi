@@ -176,10 +176,6 @@ export const PublishingIcon = () => (
   </LetterIcon>
 )
 
-export const ReadyToPublishIcon = () => (
-  <CircleIcon background={th('colorApprove')} />
-)
-
 export const ArchivedIcon = () => (
   <CircleIcon background={th('colorArchive')} fill />
 )
