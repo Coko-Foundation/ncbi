@@ -32,6 +32,7 @@ describe('Ncbi Register  ', () => {
     cy.get('input[name="username"]').focus().blur()
     cy.get('input[name="email"]').focus().blur()
     cy.get('input[name="password"]').focus().blur()
+    cy.get('button[type="button"]').should('be.disabled')
     cy.get('button[type="button"]').click({ force: true })
 
     cy.contains('Register')
