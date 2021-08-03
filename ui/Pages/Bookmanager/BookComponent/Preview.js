@@ -46,12 +46,10 @@ const Preview = ({ book, values, canPublish }) => {
     query.BOOK_COMPONENT_PUBLISH,
   )
 
-  const publishBookcompFn = selectedBookComponents => {
+  const publishBookcompFn = () => {
     return publishBookComponent({
       variables: {
-        bookComponent: selectedBookComponents
-          .filter(sel => sel.checked)
-          .map(item => item.id),
+        bookComponent: [values.id],
       },
     })
       .then(() => {
