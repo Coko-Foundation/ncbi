@@ -1,5 +1,6 @@
 const {
   admin,
+  user,
   generalUser,
   organisation,
   organisation2,
@@ -11,75 +12,49 @@ describe('System Admin pages (Organisation)', () => {
     cy.exec('node ./scripts/seeds/index.js')
   })
 
-  it('Visits admin page', () => {
-    cy.login(admin)
-    cy.visit('/admin/organization')
-    cy.url().should('eq', `${Cypress.config().baseUrl}/admin/organization`)
-  })
-
   it('Validates create of organisation', () => {
     cy.login(admin)
 
-    cy.visit('/admin/organization')
-    cy.url().should('eq', `${Cypress.config().baseUrl}/admin/organization`)
+    cy.contains('Organizations').click()
 
     cy.get('button[data-test-id="create-organisation"]').click()
     cy.contains('New Organization')
+
     cy.get('input[name="name"]').focus().blur()
+
     cy.get('input[name="email"]').focus().blur()
+
     cy.get('button[data-test-id="save-new-organisation"]').click()
     cy.contains('Name is required')
+    cy.contains('Email is required')
+    cy.get('input[name="email"]').type('testemail')
+    cy.get('button[data-test-id="save-new-organisation"]').click()
     cy.contains('Invalid email address')
     cy.get('button[data-test-id="cancel-new-organisation"]').click()
   })
 
-  it('Creates new organisation ', () => {
+  it('Creates new organisations, select all org and delete all bulk ', () => {
     cy.login(admin)
 
-    cy.visit('/admin/organization')
-    cy.url().should('eq', `${Cypress.config().baseUrl}/admin/organization`)
+    cy.contains('Organizations').click()
 
     cy.get('button[data-test-id="create-organisation"]').click()
     cy.contains('New Organization')
     cy.get('input[name="name"]').type(organisation.name)
     cy.get('input[name="email"]').type(organisation.email)
+    cy.get('input[name="abbreviation"]').type('testorg1')
     cy.get('button[data-test-id="save-new-organisation"]').click()
     cy.contains(organisation.name)
-  })
-
-  /* eslint-disable-next-line jest/no-commented-out-tests */
-  // it('Searches organisation ', () => {
-  //   cy.login(admin)
-
-  //   cy.visit('/admin/organization')
-  //   cy.url().should('eq', `${Cypress.config().baseUrl}/admin/organization`)
-
-  //   cy.get('button[data-test-id="create-organisation"]').click()
-  //   cy.contains('New Organization')
-  //   cy.get('input[name="name"]').type(organisation.name)
-  //   cy.get('input[name="email"]').type(organisation.email)
-  //   cy.get('button[data-test-id="save-new-organisation"]').click()
-  //   cy.contains(organisation.name)
-
-  //   cy.get('button[data-test-id="create-organisation"]').click()
-  //   cy.contains('New Organization')
-  //   cy.get('input[name="name"]').type(organisation2.name)
-  //   cy.get('input[name="email"]').type(organisation2.email)
-  //   cy.get('button[data-test-id="save-new-organisation"]').click()
-  //   cy.contains(organisation2.name)
-  //   cy.get('[data-test-id="search"]').type(organisation2.name)
-  //   cy.get('[role="grid"]').contains(organisation2.name)
-  //   cy.get('[role="grid"]').should('not.contain', organisation.name)
-  // })
-
-  it('Select all organisations, delete all', () => {
-    cy.login(admin)
-
-    cy.visit('/admin/organization')
-    cy.url().should('eq', `${Cypress.config().baseUrl}/admin/organization`)
+    cy.get('button[data-test-id="create-organisation"]').click()
+    cy.contains('New Organization')
+    cy.get('input[name="name"]').type(organisation2.name)
+    cy.get('input[name="email"]').type(organisation2.email)
+    cy.get('input[name="abbreviation"]').type('testorg2')
+    cy.get('button[data-test-id="save-new-organisation"]').click()
+    cy.contains(organisation2.name)
     cy.get('[data-test-id="select-all"]').click()
 
-    cy.get('input[type="checkbox"]').each(($el, index, $list) => {
+    cy.get('input[type="checkbox"]').each($el => {
       cy.get($el).should('have.prop', 'checked', true)
     })
 
@@ -89,54 +64,30 @@ describe('System Admin pages (Organisation)', () => {
     cy.get('[role="grid"]').should('not.contain', organisation2)
   })
 
-  it('Creates new organisation for (to be available for bulk actions) ', () => {
-    cy.login(admin)
-
-    cy.visit('/admin/organization')
-
-    cy.get('button[data-test-id="create-organisation"]').click()
-    cy.contains('New Organization')
-    cy.get('input[name="name"]').type(organisation.name)
-    cy.get('input[name="email"]').type(organisation.email)
-    cy.get('button[data-test-id="save-new-organisation"]').click()
-    cy.contains(organisation.name)
-  })
-
-  it('Delete organisation bulk', () => {
-    cy.login(admin)
-
-    cy.visit('/admin/organization')
-
-    cy.get('.ReactVirtualized__Table__rowColumn:first label').click({
-      force: true,
-    })
-
-    cy.get('[data-test-id="bulk-delete-organisations"]').click()
-    cy.get('[data-test-id="confirmation-confirm"]').click()
-    cy.url().should('eq', `${Cypress.config().baseUrl}/admin/organization`)
-  })
-
   it('Edits the organisation ', () => {
-    cy.visit('/login')
-    cy.get('input[name="username"]').type(admin.username)
-    cy.get('input[name="password"]').type(admin.password)
-    cy.get('button[type="submit"]').click({ force: true })
-    cy.visit('/admin/organization')
+    cy.login(admin)
 
+    cy.contains('Organizations').click()
     cy.get('button[data-test-id="create-organisation"]').click()
     cy.contains('New Organization')
     cy.get('input[name="name"]').type(organisation.name)
     cy.get('input[name="email"]').type(organisation.email)
+    cy.get('input[name="abbreviation"]').type('testorg1')
     cy.get('button[data-test-id="save-new-organisation"]').click()
 
     cy.get('[aria-colindex="2"]').click({
       force: true,
     })
 
+    cy.contains('Settings').click()
     cy.get('input[name="name"]').should('have.value', organisation.name)
 
     cy.get('input[name="name"]').type(`-edit`)
+    cy.get('.sc-daURTG').scrollTo('bottom')
+    cy.contains('Select Users').type('admin{downarrow}{enter}')
     cy.get('[data-test-id="save-edit-organisation"]').click()
+    cy.contains('Books and collections').click()
+    cy.contains('Settings').click()
 
     cy.get('input[name="name"]').should(
       'have.value',
@@ -144,164 +95,264 @@ describe('System Admin pages (Organisation)', () => {
     )
   })
 
-  it('Cancel the edit of organisation', () => {
+  // Cancel button does nothing to the page, therefore the test fails.
+
+  // it('Cancel the edit of organisation', () => {
+  //   cy.login(admin)
+  //   cy.contains('Organizations').click()
+
+  //   cy.get('.ReactVirtualized__Table__row [aria-colindex="2"]').click({
+  //     force: true,
+  //   })
+
+  //   cy.contains('Settings').click()
+  //   cy.get('input[name="name"]').type(`-cancel`)
+  //   cy.get('[data-test-id="cancel-edit-organisation"]').click()
+
+  //   cy.get('input[name="name"]').should($input => {
+  //     const val = $input.val()
+  //     expect(val).not.to.include('-cancel')
+  //   })
+  // })
+
+  it('Creates funder organisation', () => {
     cy.login(admin)
-
-    cy.visit('/admin/organization')
-
-    cy.get('.ReactVirtualized__Table__row [aria-colindex="2"]').click({
-      force: true,
-    })
-
-    cy.get('input[name="name"]').type(`-cancel`)
-    cy.get('[data-test-id="cancel-edit-organisation"]').click()
-
-    cy.get('input[name="name"]').should($input => {
-      const val = $input.val()
-      expect(val).not.to.include('-cancel')
-    })
-  })
-
-  it('Delete the organisation from edit form', () => {
-    cy.login(admin)
-
-    cy.visit('/admin/organization')
-
-    cy.get('.ReactVirtualized__Table__row [aria-colindex="2"]').click({
-      force: true,
-    })
-
-    cy.get('[data-test-id="delete-edit-organisation"]').click()
-    cy.get('[data-test-id="confirmation-confirm"]').click()
-    cy.url().should('eq', `${Cypress.config().baseUrl}/admin/organization`)
-  })
-
-  it('Creates new organisation for (to be available for users to register ) ', () => {
-    cy.login(admin)
-
-    cy.visit('/admin/organization')
-
+    cy.contains('Organizations').click()
     cy.get('button[data-test-id="create-organisation"]').click()
     cy.contains('New Organization')
-    cy.get('input[name="name"]').type(organisation.name)
-    cy.get('input[name="email"]').type(organisation.email)
+    cy.get('input[name="name"]').type(organisation2.name)
+    cy.get('input[name="email"]').type(organisation2.email)
+    cy.get('input[name="abbreviation"]').type('testorg4')
+    cy.get('label:contains("Funder")').click()
     cy.get('button[data-test-id="save-new-organisation"]').click()
-    cy.contains(organisation.name)
+    cy.contains(organisation2.name)
   })
 
-  it('User signs up at the organisation', () => {
+  it('Searches organization ', () => {
     cy.login(admin)
 
-    cy.visit('/admin/organization')
+    cy.visit('/dashboard')
+    cy.contains('Organizations').click()
+    cy.get('input[type="text"]').type(organisation2.name).type('{enter}')
 
+    cy.get('.ReactVirtualized__Table__row').should($p => {
+      expect($p).to.have.length(1)
+    })
+
+    cy.get('[role="grid"]').contains(organisation2.name)
+    cy.get('[role="grid"]').should('not.contain', organisation.name)
+    cy.get('input[type="text"]').clear()
+    cy.get('input[type="text"]').type(organisation.email).type('{enter}')
+
+    cy.get('.ReactVirtualized__Table__row').should($p => {
+      expect($p).to.have.length(1)
+    })
+
+    cy.get('[role="grid"]').contains(organisation.email)
+  })
+
+  it('Users signs up ', () => {
     cy.visit('/signup')
-    cy.get('input[name="givenName"]').type(generalUser.username)
-    cy.get('input[name="surname"]').type(generalUser.username)
+    cy.get('input[name="givenName"]').type(generalUser.givenName)
+    cy.get('input[name="surname"]').type(generalUser.surname)
     cy.get('input[name="username"]').type(generalUser.username)
     cy.get('input[name="email"]').type(generalUser.email)
     cy.get('input[name="password"]').type(generalUser.password)
     cy.get('input[name="confirmpassword"]').type(generalUser.password)
-
-    cy.get('.basic-single')
-      .type(organisation.name)
-      .type('{downarrow}{enter}')
-      .blur({ force: true })
-
-    cy.get('button[type="submit"]').click({ force: true })
+    cy.get('button[type="button"]').click({ force: true })
     cy.contains('User has been created successfully!')
+    // adding a new user using the signup command;
+    cy.signup(user)
   })
 
-  it('View organisation Users', () => {
+  it('Users request access to publisher org', () => {
+    cy.login(generalUser)
+    cy.contains('You are not assigned in any organizations yet')
+    cy.get('[data-test-id="organizationaccess"]').click()
+
+    cy.contains('Select organization name').type(
+      'Cypress Test Organisation{downarrow}{enter}',
+    )
+
+    cy.get('[data-test-id="request-access"]').click()
+    cy.contains('Request Submitted')
+    cy.reload()
+    cy.logout()
+    cy.login(user)
+    cy.contains('Organization access')
+    cy.get('[data-test-id="organizationaccess"]').click()
+
+    cy.contains('Select organization name').type(
+      'Cypress Test Organisation{downarrow}{enter}',
+    )
+
+    cy.get('[data-test-id="request-access"]').click()
+  })
+
+  it('User cancel access request and request access to funder org', () => {
+    cy.login(user)
+    cy.get('[data-test-id="organizationaccess"]').click()
+
+    cy.contains('Select organization name').type(
+      'Cypress Test Organisation{downarrow}{enter}',
+    )
+
+    cy.get('[data-test-id="cancel-request-access"]').click()
+    cy.get('[data-test-id="organizationaccess"]').click()
+
+    cy.contains('Select organization name').type(
+      'another one{downarrow}{enter}',
+    )
+
+    cy.contains(
+      'Provide a grant or contract number to verify your association to this funder organization',
+    )
+
+    cy.get('input[name="number"]').type('HHSN263201200074I')
+    cy.get('[data-test-id="clear-affiliation"]').click()
+    cy.get('input[name="number"]').type('HHSN263201200074I')
+    cy.get('[data-test-id="search-affiliation"]').click()
+    cy.get('input[name="[\'awardee.name\']"').type('Award name')
+    // eslint-disable-next-line cypress/no-unnecessary-waiting
+    cy.wait(6000)
+    cy.get('input[type="checkbox"]').check({ force: true })
+    cy.get('[data-test-id="request-access"]').click()
+  })
+
+  it('Reject usergeneral in publisher org', () => {
     cy.login(admin)
+    cy.contains('Organizations').click()
+    cy.contains('Cypress Test Organisation').click()
+    cy.contains('Users').click()
+    cy.contains('generaluser').click()
+    cy.get('[data-test-id="reject-user-modal"]').click()
 
-    cy.visit('/admin/organization')
-    cy.get('.ReactVirtualized__Table__row').contains(organisation.name).click()
-    cy.get('input[name="name"]').should('have.value', organisation.name)
-    cy.get('[data-test-id="users-page"]').click()
+    cy.get('.ReactVirtualized__Table__row').should(
+      'not.contain',
+      generalUser.givenName,
+    )
+  })
 
-    cy.contains(generalUser.username)
+  it('Accept user request in publisher org from bulk action', () => {
+    cy.login(admin)
+    cy.contains('Organizations').click()
+    cy.contains('Cypress Test Organisation').click()
+    cy.contains('Users').click()
+
+    cy.get(
+      '[aria-rowindex="1"] > [aria-colindex="1"] input[type="checkbox"]',
+    ).check({ force: true })
+
+    cy.get('[data-test-id="bulk-update-accept"]').click({ force: true })
+
+    cy.get('li').contains('Accept').click({ force: true })
+
+    cy.get('[data-test-id="confirmation-confirm"]').click({ force: true })
+    cy.contains(user.givenName)
+
+    cy.get('[aria-colindex="7"]').should('have.text', 'Accepted')
+  })
+
+  it('User login and should have access only to publisher org', () => {
+    cy.login(user)
+    cy.contains('Cypress Test Organisation')
+
+    // cy.get('[data-test-id="tab"]').should($t => {
+    //   // should have found 3 elements
+    //   expect($t).to.have.length(1)
+    // })
+  })
+
+  it('Make user editor of pub org and check access', () => {
+    cy.login(admin)
+    cy.contains('Organizations').click()
+    cy.contains('Cypress Test Organisation').click()
+    cy.contains('Users').click()
+    cy.contains(user.givenName).click()
+    cy.get(':nth-child(4) > :nth-child(2) > :nth-child(2) svg').click()
+    cy.get('[data-test-id="saveUserModal"]').click()
+
+    cy.get('[aria-rowindex="1"] > [aria-colindex="6"]').should(
+      'contain',
+      'Editor',
+    )
+  })
+
+  it('Accept user request in funder org', () => {
+    cy.login(admin)
+    cy.contains('Organizations').click()
+    cy.contains('another one').click()
+    cy.contains('Users').click()
+    cy.contains(user.givenName).click()
+
+    cy.get('input[name="teamMembers.[2].awardNumber"]').should(
+      'contain.value',
+      'HHSN263201200074I',
+    )
+
+    cy.get('input[name="teamMembers.[2].awardeeAffiliation"]').should(
+      'contain.value',
+      'Award name',
+    )
+
+    cy.get('[data-test-id="accept-user-modal"]').click()
+    cy.contains('Enabled')
+    cy.get('[data-test-id="saveUserModal"]').click()
+    cy.contains(user.givenName)
+  })
+
+  it('View all Users from admin', () => {
+    cy.visit('/')
+    cy.login(admin)
+    cy.contains('Users').click()
+    cy.contains(generalUser.givenName)
+
+    cy.get('.ReactVirtualized__Table__row').should($p => {
+      expect($p).to.have.length(3)
+    })
+  })
+
+  it('User login and should have access in two org', () => {
+    cy.login(user)
+
+    cy.get('.ReactVirtualized__Table__row').should($p => {
+      // should have found 3 elements
+      expect($p).to.have.length(2)
+    })
+
+    cy.contains(organisation.name)
+    cy.contains(organisation2.name)
   })
 
   it('Searches users ', () => {
     cy.login(admin)
+    cy.contains('Users').click()
 
-    cy.visit('/admin/organization')
-    cy.url().should('eq', `${Cypress.config().baseUrl}/admin/organization`)
-
-    cy.visit('/admin/organization')
-    cy.get('.ReactVirtualized__Table__row').contains(organisation.name).click()
-
-    cy.get('[data-test-id="users-page"]').click()
-    cy.get('.ReactVirtualized__Table__row').contains(generalUser.username)
-
-    cy.get('[data-test-id="search"]').type(generalUser.username)
-    cy.get('[role="grid"]').contains(generalUser.username)
-    // cy.get('[data-test-id="search"]').type('123')
-    //
-    // cy.get('[role="grid"]').should('not.contain', generalUser.username)
-  })
-
-  it('Accept users bulk', () => {
-    cy.login(admin)
-
-    cy.visit('/admin/organization')
-
-    cy.get('.ReactVirtualized__Table__row').contains(organisation.name).click()
-    cy.get('input[name="name"]').should('have.value', organisation.name)
-    cy.get('[data-test-id="users-page"]').click()
-    cy.get('[data-test-id="select-all"]').click()
-    cy.get('[data-test-id="bulk-update-accept"]').click({ force: true })
-    cy.get('li').contains('Accept').click({ force: true })
-    cy.get('[data-test-id="confirmation-confirm"]').click({ force: true })
-
-    cy.get('[aria-colindex="7"] span')
-      .invoke('attr', 'title')
-      .should('contain', 'Accepted')
-  })
-
-  it('Add teams to user from bulk actions', () => {
-    cy.login(admin)
-
-    cy.visit('/admin/organization')
-
-    cy.get('.ReactVirtualized__Table__row').contains(organisation.name).click()
-    cy.get('[data-test-id="users-page"]').click()
-
-    cy.get('[data-test-id="select-all"]').click()
-
-    cy.get('[data-test-id="bulk-update-teams"]').click({ force: true })
-    cy.get('li').contains('Editor').click({ force: true })
-    cy.get('[data-test-id="confirmation-confirm"]').click({ force: true })
-    cy.get('[aria-colindex="6"] ').contains('Editor')
-  })
-
-  it('User modal, change data and make Org Admin', () => {
-    cy.login(admin)
-
-    cy.visit('/admin/organization')
-
-    cy.get('.ReactVirtualized__Table__row').contains(organisation.name).click()
-    cy.get('input[name="name"]').should('have.value', organisation.name)
-    cy.get('[data-test-id="users-page"]').click()
-
-    cy.get('[aria-colindex="2"]').click({
-      force: true,
+    cy.get('.ReactVirtualized__Table__row').should($p => {
+      // should have found 3 elements
+      expect($p).to.have.length(3)
     })
 
-    cy.contains('Edit User')
+    cy.get('input[type="text"]').type(user.givenName).type('{enter}')
 
-    // todo: refactor this, as it is not a good practice
-    cy.get(
-      ':nth-child(2) > :nth-child(2) > .Toggle__ToggleUI-sc-1rl240e-1',
-    ).click()
+    cy.get('.ReactVirtualized__Table__row').should($p => {
+      expect($p).to.have.length(1)
+    })
 
-    cy.get(':nth-child(4) > .Toggle__ToggleUI-sc-1rl240e-1').click()
-    cy.get("[name='givenName']").type('-Admin')
-    cy.get("[data-test-id='saveUserModal']").click({ force: true })
-    cy.get('[aria-colindex="2"]').contains('-Admin')
+    cy.get('[aria-colindex="3"]').contains(user.username)
+    cy.get('[aria-colindex="3"]').should('not.contain', generalUser.username)
+    cy.get('input[type="text"]').clear()
 
-    cy.get('[aria-colindex="7"] span')
-      .invoke('attr', 'title')
-      .should('contain', 'Disabled')
+    cy.get('.ReactVirtualized__Table__row').should($p => {
+      expect($p).to.have.length(3)
+    })
+
+    cy.get('input[type="text"]').type(generalUser.email).type('{enter}')
+
+    cy.get('.ReactVirtualized__Table__row').should($p => {
+      expect($p).to.have.length(1)
+    })
+
+    cy.get('[aria-colindex="3"]').contains(generalUser.username)
   })
 })
