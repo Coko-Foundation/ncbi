@@ -1,3 +1,4 @@
+/* eslint-disable global-require */
 const { UserInputError } = require('apollo-server-express')
 
 const { BookComponent, Book } = require('@pubsweet/models')
@@ -5,8 +6,6 @@ const { BookComponent, Book } = require('@pubsweet/models')
 const { agreementRequest } = require('../../../axiosService')
 
 const notify = require('../../../notify')
-
-const { Chapter } = require('../chapter')
 
 const UNIQUE_ACCEPTABLE_AGGREMENTS = [
   'Works of the U.S. Government',
@@ -34,8 +33,8 @@ class PublishComponent {
   }
 
   async run() {
-    // eslint-disable-next-line global-require
     const Domain = require('../../domainCommands/domain')
+    const { Chapter } = require('../../..')
 
     let bookComponent = await BookComponent.query(this.transaction).findOne({
       id: this.id,
@@ -48,14 +47,13 @@ class PublishComponent {
     await this.hasExactlyOneAgreement(book.domain)
 
     if (!this.agreementError) {
-      bookComponent = bookComponent
-        .$query(this.transaction)
+      bookComponent = await BookComponent.query(this.transaction)
         .patch({
           publishedDate: new Date().toISOString(),
           status: 'publishing',
         })
+        .findOne({ id: bookComponent.id })
         .returning('*')
-        .debug()
 
       notify('bookComponentPublished', {
         id: bookComponent.bookId,

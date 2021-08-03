@@ -45,7 +45,7 @@ class UpdateCommand {
   constructor(data) {
     this.id = data.id
 
-    this.data = omit(data.input, ['fileCover', 'fileAbstract'])
+    this.data = omit(data.input, ['fileCover', 'fileAbstract', 'transaction'])
     this.fileCover = data.input && data.input.fileCover
     this.fileAbstract = data.input && data.input.fileAbstract
     this.ncbiData = data.ncbiData

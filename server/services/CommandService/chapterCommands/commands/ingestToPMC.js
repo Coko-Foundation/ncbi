@@ -38,7 +38,7 @@ class IngestToPMC {
 
   // eslint-disable-next-line class-methods-use-this
   title() {
-    return 'Chapter/Book Ingest Command'
+    return 'Chapter/Book Ingest To PMC Command'
   }
 
   async run() {
@@ -107,14 +107,14 @@ class IngestToPMC {
       msg = await iteration.next()
     }
 
-    if (this.type === 'preview' || this.type === 'preview-published') {
-      await this.previewStep()
-    }
-    // } else if (this.type === 'publish') {
-    // }
+    this.updateStatus(
+      this.type === 'preview' || this.type === 'preview-published'
+        ? 'loading-preview'
+        : 'published',
+    )
   }
 
-  async previewStep() {
+  async updateStatus(status) {
     const sourceFiles = await SourceConvertedFile.query(this.transaction).where(
       {
         convertedId: this.convertedXml.id,
@@ -127,11 +127,11 @@ class IngestToPMC {
 
     // Update BookComponent
     await BookComponent.query(this.transaction)
-      .patch({ status: 'loading-preview' })
+      .patch({ status })
       .findOne({ id: this.bookComponent.id })
 
     await BookComponentFile.query(this.transaction)
-      .patch({ status: 'loading-preview' })
+      .patch({ status })
       .whereIn('id', filesUpdate)
 
     const book = await Book.query(this.transaction).findOne({
