@@ -5,7 +5,8 @@ import styled from 'styled-components'
 
 import { Action, ActionGroup } from '@pubsweet/ui'
 
-import { Section, SectionItem } from '../ui/components'
+import Section from '../ui/components/Section'
+import SectionItem from '../ui/components/SectionItem'
 
 const ListItem = styled.li`
   background: gainsboro;

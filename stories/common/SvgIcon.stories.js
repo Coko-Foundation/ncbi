@@ -1,6 +1,6 @@
 import React from 'react'
 
-import { SvgIcon } from '../../ui/components/common'
+import SvgIcon from '../../ui/components/common/SvgIcon'
 
 export const Base = args => <SvgIcon {...args} />
 

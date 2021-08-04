@@ -1,10 +1,10 @@
 /* eslint-disable react/no-access-state-in-setstate */
 /* eslint-disable react/destructuring-assignment */
-/* eslint-disable react/no-did-mount-set-state */
 /* eslint-disable react/prop-types */
-/* eslint-disable react/no-array-index-key */
+
 import React, { Component } from 'react'
 import styled from 'styled-components'
+import { v4 as uuid } from 'uuid'
 
 import { Icon } from '@pubsweet/ui'
 import { th } from '@pubsweet/ui-toolkit'
@@ -272,7 +272,7 @@ class Pagination extends Component {
           {pages.map((page, index) => {
             if (page === LEFT_PAGE)
               return (
-                <li className="page-item" key={`pagination-${index}`}>
+                <li className="page-item" key={`pagination-${uuid()}`}>
                   <Button className="page-link elipsis" outlined>
                     <span aria-hidden="true">&#8230;</span>
                   </Button>
@@ -281,7 +281,7 @@ class Pagination extends Component {
 
             if (page === RIGHT_PAGE)
               return (
-                <li className="page-item" key={`pagination-${index}`}>
+                <li className="page-item" key={`pagination-${uuid()}`}>
                   <Button className="page-link elipsis" outlined>
                     <span aria-hidden="true">&#8230;</span>
                   </Button>
@@ -291,7 +291,7 @@ class Pagination extends Component {
             return (
               <li
                 className={`page-item${currentPage === page ? ' active' : ''}`}
-                key={`pagination-${index}`}
+                key={`pagination-${uuid()}`}
               >
                 <Button
                   className="page-link"
