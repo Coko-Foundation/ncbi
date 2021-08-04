@@ -99,7 +99,6 @@ class BookComponentFile extends BaseModel {
             'loading-errors',
             'preview',
             'approve',
-            'pre-published',
             'published',
             'publishing',
             'publish-failed',

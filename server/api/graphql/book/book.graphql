@@ -96,7 +96,8 @@ type SettingsBook {
   publishPdfDownload: Boolean
   eachChapter: Boolean
   wholeBook: Boolean
-  requireApprovalPreview: Boolean
+  approvalOrgAdminEditor: Boolean
+  approvalPreviewer: Boolean
   toc: TocSettings
   ignoreBookOrderFile: Boolean
   citationType: Int
@@ -113,7 +114,8 @@ input SettingsBookInput {
   ignoreBookOrderFile: Boolean
   eachChapter: Boolean
   wholeBook: Boolean
-  requireApprovalPreview: Boolean
+  approvalOrgAdminEditor: Boolean
+  approvalPreviewer: Boolean
   toc: TocSettingsInput
   citationType: Int
   formatPublicationDate: String

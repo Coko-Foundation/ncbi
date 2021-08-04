@@ -11,10 +11,13 @@ class UpdateCommand {
 
   constructor(data) {
     this.data = data
+    this.transaction = data.transaction
   }
 
   async run() {
-    const book = await Book.query().findOne({ id: this.data.id })
+    const book = await Book.query(this.transaction).findOne({
+      id: this.data.id,
+    })
 
     const { status, data } = await domainRequest(
       `domains/${book.domainId}`,

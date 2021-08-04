@@ -12,7 +12,6 @@ const MESSAGE_CREATED = 'MESSAGE_CREATED'
 
 const getContentFromStatus = bookComponentVersion => {
   const status = {
-    'pre-published': 'Ready to publish',
     preview: `${bookComponentVersion.metadata.filename} (V${bookComponentVersion.versionName}) preview generated`,
     published: 'Published',
     publishing: 'Publishing',

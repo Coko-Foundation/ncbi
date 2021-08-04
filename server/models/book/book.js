@@ -256,7 +256,8 @@ class Book extends BaseModel {
             eachChapter: false,
             multiplePublishedVersions: false,
             publishPdfDownload: false,
-            requireApprovalPreview: false,
+            approvalOrgAdminEditor: false,
+            approvalPreviewer: false,
             ignoreBookOrderFile: false,
             toc: {
               allTitle: false,
@@ -307,7 +308,10 @@ class Book extends BaseModel {
             publishPdfDownload: {
               type: ['boolean', false],
             },
-            requireApprovalPreview: {
+            approvalOrgAdminEditor: {
+              type: ['boolean', false],
+            },
+            approvalPreviewer: {
               type: ['boolean', false],
             },
             toc: {
@@ -358,7 +362,6 @@ class Book extends BaseModel {
             'preview',
             'in-review',
             'approve',
-            'pre-published',
             'published',
             'publishing',
             'publish-failed',
@@ -414,8 +417,8 @@ class Book extends BaseModel {
     return BookComponent.query().where(whereClause)
   }
 
-  getFile() {
-    return this.$query().joinEager('bookCover')
+  getFile(trx) {
+    return this.$query(trx).joinEager('bookCover')
   }
 
   getFileAbstract() {

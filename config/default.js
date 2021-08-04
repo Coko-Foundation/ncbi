@@ -30,7 +30,7 @@ module.exports = {
       { BookComponentConversionEnd: ['CreatePreview'] },
       { BookXmlConversionEnd: ['CreatePreview'] },
       { ChapterXmlConversionEnd: ['CreatePreview'] },
-      { BookComponentPreviewEnd: [] },
+      { BookComponentPreviewEnd: ['Publish'] },
       { FtpSubmitPackageEnd: [] },
     ],
     pool: { idleTimeoutMillis: 1000, max: 10, min: 0 },

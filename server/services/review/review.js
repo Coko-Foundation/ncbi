@@ -169,10 +169,7 @@ class ReviewService {
     if (this.type === 'in-review') {
       Promise.all(
         previewerUsers.map(async user => {
-          if (
-            this.bookComponent.status === 'pre-published' ||
-            this.bookComponent.status === 'approve'
-          ) {
+          if (this.bookComponent.status === 'approve') {
             return await Review.query()
               .patch({
                 messageId: this.message.id,

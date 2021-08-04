@@ -402,7 +402,6 @@ const BooksCollectionsPage = ({
                 { value: 'error', label: s('status.error') },
                 { value: 'preview', label: s('status.preview') },
                 { value: 'in-review', label: s('status.inReview') },
-                { value: 'pre-published', label: s('status.pre-published') },
                 { value: 'published', label: s('status.published') },
               ]}
               placeholder="Status"
