@@ -58,12 +58,13 @@ const BookComponentTabs = ({
     bookComponentId: bookComponent.id,
   })
 
-  const canPublishBc = canPublish({
-    currentUser,
-    organizationid,
-    bookId: book.id,
-    bookComponentId: bookComponent.id,
-  })
+  const canPublishBc =
+    canPublish({
+      currentUser,
+      organizationid,
+      bookId: book.id,
+      bookComponentId: bookComponent.id,
+    }) && book.settings.approvalOrgAdminEditor
 
   const previewTab = {
     label: 'Preview',

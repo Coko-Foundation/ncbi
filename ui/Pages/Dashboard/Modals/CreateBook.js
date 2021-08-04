@@ -64,6 +64,7 @@ export default ({ organization }) => {
         setStep(currentStep + 1)
       })
       .catch(res => {
+        console.error(res)
         const errDetail = res.graphQLErrors[0].extensions.detail
 
         Notification({

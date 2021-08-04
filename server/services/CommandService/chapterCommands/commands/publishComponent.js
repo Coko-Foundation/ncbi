@@ -1,6 +1,8 @@
+/* eslint-disable global-require */
 const { UserInputError } = require('apollo-server-express')
 
-const { BookComponent, Book } = require('@pubsweet/models')
+const { BookComponent, Book, Errors } = require('@pubsweet/models')
+
 const { agreementRequest } = require('../../../axiosService')
 
 const notify = require('../../../notify')
@@ -22,6 +24,7 @@ class PublishComponent {
     this.agreementError = false
     this.bookAgreements = []
     this.collectionAgreements = []
+    this.transaction = data.transaction
   }
 
   // eslint-disable-next-line class-methods-use-this
@@ -29,23 +32,39 @@ class PublishComponent {
     return 'Chapter/Book Publish Command'
   }
 
+  async validate() {
+    const loadingErrors = await Errors.query(this.transaction)
+      .distinctOn('severity')
+      .where({
+        bookComponentId: this.id,
+        history: false,
+        errorCategory: 'loading-errors',
+      })
+
+    return loadingErrors.every(error => error.severity === 'warning')
+  }
+
   async run() {
-    // eslint-disable-next-line global-require
     const Domain = require('../../domainCommands/domain')
+    const { Chapter } = require('../../..')
 
-    let bookComponent = await BookComponent.query().findOne({ id: this.id })
+    let bookComponent = await BookComponent.query(this.transaction).findOne({
+      id: this.id,
+    })
 
-    const book = await Book.query().findOne({ id: bookComponent.bookId })
+    const book = await Book.query(this.transaction).findOne({
+      id: bookComponent.bookId,
+    })
 
     await this.hasExactlyOneAgreement(book.domain)
 
     if (!this.agreementError) {
-      bookComponent = bookComponent
-        .$query()
+      bookComponent = await BookComponent.query(this.transaction)
         .patch({
           publishedDate: new Date().toISOString(),
           status: 'publishing',
         })
+        .findOne({ id: bookComponent.id })
         .returning('*')
 
       notify('bookComponentPublished', {
@@ -58,8 +77,21 @@ class PublishComponent {
         ...(await this.ukpmcMatchesPmcBook()),
       }
 
-      const domain = new Domain({ id: book.id, ncbiData })
+      const domain = new Domain({
+        id: book.id,
+        ncbiData,
+        transaction: this.transaction,
+      })
+
       await domain.executeCommand('update')
+
+      const domainChapter = new Chapter({
+        bookComponent,
+        publishType: 'publish',
+        transaction: this.transaction,
+      })
+
+      await domainChapter.executeCommand('ingestToPMC')
 
       return bookComponent
     }

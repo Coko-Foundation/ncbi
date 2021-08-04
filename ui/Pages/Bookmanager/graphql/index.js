@@ -326,7 +326,8 @@ const GET_BOOK_USERS = gql`
         eachChapter
         multiplePublishedVersions
         publishPdfDownload
-        requireApprovalPreview
+        approvalOrgAdminEditor
+        approvalPreviewer
         group_chapters_in_parts
         add_body_to_parts
         toc {
@@ -795,17 +796,6 @@ mutation publishBookComponents(
   }
 `
 
-const BOOK_COMPONENT_READY_TO_PUBLISH = gql`
-  mutation readyToPublishComponents(
-    $bookComponents: [UpdateBookComponentInput]
-  ) {
-    readyToPublishComponents(bookComponents: $bookComponents) {
-      id
-      status
-    }
-  }
-`
-
 const NEW_BOOK_COMPONENT_VERSION = gql`
 mutation createNewPublishedVersion($id: ID!) {
   createNewPublishedVersion(id:$id){
@@ -1259,7 +1249,6 @@ export default {
   UPLOAD_FILE,
   DELETE_FILE,
   BOOK_COMPONENT_PUBLISH,
-  BOOK_COMPONENT_READY_TO_PUBLISH,
   RECONVERT_FILE,
   NEW_BOOK_COMPONENT_VERSION,
   NEW_MESSAGE,

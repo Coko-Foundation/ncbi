@@ -1,0 +1,165 @@
+/* eslint-disable no-await-in-loop */
+const {
+  Book,
+  BookComponentFile,
+  BookComponent,
+  SourceConvertedFile,
+} = require('@pubsweet/models')
+
+const PackageCollection = require('../../../ncbiConnectionManager/packageCollection')
+
+const BookMeta = require('../../../xmlBaseModel/builder/bookMeta')
+const XmlFactory = require('../../../xmlBaseModel/xmlFactory')
+
+class IngestToPMC {
+  constructor(data) {
+    this.type = data.publishType
+
+    this.bookComponent = data.bookComponent
+    this.transaction = data.transaction
+
+    if (data.publishType === 'preview') {
+      this.options = {
+        release: false,
+        target_database: 'prod',
+      }
+    } else if (data.publishType === 'preview-published') {
+      this.options = {
+        release: true,
+        target_database: 'preview',
+      }
+    } else if (data.publishType === 'publish') {
+      this.options = {
+        release: true,
+        target_database: 'prod',
+      }
+    }
+  }
+
+  // eslint-disable-next-line class-methods-use-this
+  title() {
+    return 'Chapter/Book Ingest To PMC Command'
+  }
+
+  async run() {
+    const files = await BookComponent.latestComponentFiles(
+      this.bookComponent,
+      null,
+      this.transaction,
+    )
+
+    this.convertedXml = files.find(file => file.category === 'converted')
+
+    if (!this.convertedXml) {
+      throw Error(
+        `There is no Converted File for Loading Preview. BookComponent ${this.bookComponent.id}`,
+      )
+    }
+
+    const book = await Book.query(this.transaction).findOne({
+      id: this.bookComponent.bookId,
+    })
+
+    const convertedSource = this.updateExtractConvertedFile(book)
+
+    const packageFiles = files
+      .filter(file => file.category !== 'converted')
+      .concat([this.convertedXml])
+      .map(({ file, category, versionName }) => ({
+        ...file,
+        chapter: this.bookComponent.metadata.book_component_id,
+        source: category === 'converted' ? convertedSource : file.source,
+        versionName,
+      }))
+
+    let iteration = {}
+
+    if (book.settings.chapterIndependently) {
+      iteration = await PackageCollection.sendForConversion(
+        'preview',
+        [packageFiles],
+        {
+          domain: book.domain,
+          versionName: this.bookComponent.versionName,
+          ...this.options,
+        },
+        this.transaction,
+      )
+    } else {
+      iteration = await PackageCollection.sendForConversion(
+        'wholeBookPreview',
+        [packageFiles],
+        {
+          domain: book.domain,
+          book,
+          ...this.options,
+        },
+        this.transaction,
+      )
+    }
+
+    let msg = await iteration.next()
+
+    while (!msg.done) {
+      const data = msg.value
+      data.bookComponentId = this.bookComponent.id
+      // eslint-disable-next-line no-await-in-loop
+      msg = await iteration.next()
+    }
+
+    await this.updateStatus(
+      this.type === 'preview' || this.type === 'preview-published'
+        ? 'loading-preview'
+        : 'published',
+    )
+  }
+
+  async updateStatus(status) {
+    const sourceFiles = await SourceConvertedFile.query(this.transaction).where(
+      {
+        convertedId: this.convertedXml.id,
+      },
+    )
+
+    let filesUpdate = (sourceFiles || []).map(f => f.sourceId)
+
+    filesUpdate = filesUpdate.concat([this.convertedXml.id])
+
+    // Update BookComponent
+    await BookComponent.query(this.transaction)
+      .patch({ status })
+      .findOne({ id: this.bookComponent.id })
+
+    await BookComponentFile.query(this.transaction)
+      .patch({ status })
+      .whereIn('id', filesUpdate)
+
+    const book = await Book.query(this.transaction).findOne({
+      id: this.bookComponent.bookId,
+    })
+
+    await book.updateStatus(this.transaction)
+  }
+
+  // eslint-disable-next-line class-methods-use-this
+  updateExtractConvertedFile(book) {
+    const bookMeta = new BookMeta(book)
+
+    const bookMetadata = bookMeta.build()
+
+    let convertedSource = this.convertedXml.file.source
+
+    if (book.settings.chapterIndependently) {
+      convertedSource = XmlFactory.replaceXmlTags(
+        this.convertedXml.file.source,
+        {
+          'book-part-wrapper book-meta': bookMetadata,
+        },
+      )
+    }
+
+    return convertedSource
+  }
+}
+
+module.exports = IngestToPMC

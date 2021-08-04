@@ -16,7 +16,6 @@ import {
   TechnicalReviewIcon,
   PublishedIcon,
   PublishingIcon,
-  ReadyToPublishIcon,
   ArchivedIcon,
   InProductionIcon,
   NewFtpIcon,
@@ -76,8 +75,7 @@ const Status = ({ status, ...props }) => {
     Revise, // 13
     Approve, // 14
     Published, // 15
-    Publishing, // 15
-    ReadyToPublish, // 16
+    Publishing, // 16
     Archived, // 17
     ReviewRequested, // 18
     RequestChanges, // 19
@@ -110,8 +108,7 @@ const Status = ({ status, ...props }) => {
     ['revise', 'status.revise'], // 13
     ['approve', 'status.approve'], // 14
     ['published', 'status.published'], // 15
-    ['publishing', 'status.publishing'], // 15
-    ['pre-published', 'status.pre-published'], // 16
+    ['publishing', 'status.publishing'], // 16
     ['archived', 'status.archived'], // 17
     ['reviewRequested', 'status.reviewRequested'], // 18
     ['requestChanges', 'status.revise'], // 19
@@ -222,10 +219,6 @@ const Status = ({ status, ...props }) => {
     case Publishing[0]:
       icon = !icon ? <PublishingIcon /> : icon
       text = s(Publishing[1])
-      break
-    case ReadyToPublish[0]:
-      icon = !icon ? <ReadyToPublishIcon /> : icon
-      text = s(ReadyToPublish[1])
       break
     case Archived[0]:
       icon = !icon ? <ArchivedIcon /> : icon

@@ -19,6 +19,6 @@ export { default as FeedBack } from './FeedBack'
 
 export { default as ErrorsHelp } from './ErrorsHelp'
 
-export { default as ReadyToPublishModal } from './ReadyToPublishModal'
+export { default as ConfirmReviewPublish } from './ConfirmReviewPublish'
 
 export { default as ConfirmDeleteSupplementaryFile } from './ConfirmDeleteSupplementaryFile'
