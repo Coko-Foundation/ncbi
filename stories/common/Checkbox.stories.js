@@ -1,5 +1,5 @@
 import React, { useState } from 'react'
-import { Checkbox } from '../../ui/components'
+import Checkbox from '../../ui/components/common/Checkbox'
 
 export const Base = args => {
   const [isChecked, setIsChecked] = useState(false)

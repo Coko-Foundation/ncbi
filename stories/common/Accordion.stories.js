@@ -1,7 +1,10 @@
 import React from 'react'
 import styled from 'styled-components'
 import { th } from '@pubsweet/ui-toolkit'
-import { Button, Accordion, ButtonGroup } from '../../ui/components'
+
+import Accordion from '../../ui/components/common/Accordion'
+import Button from '../../ui/components/common/Button'
+import ButtonGroup from '../../ui/components/common/ButtonGroup'
 
 const Content = styled.div`
   align-items: center;

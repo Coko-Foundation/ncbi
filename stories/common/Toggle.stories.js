@@ -1,5 +1,5 @@
 import React, { useState } from 'react'
-import { Toggle } from '../../ui/components'
+import Toggle from '../../ui/components/common/Toggle'
 
 export const Base = args => {
   const [isChecked, setIsChecked] = useState(false)

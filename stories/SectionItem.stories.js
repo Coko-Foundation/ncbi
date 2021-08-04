@@ -1,10 +1,9 @@
 import React from 'react'
-
 import styled from 'styled-components'
 // import faker from 'faker'
 
 import { Action, ActionGroup, Icon } from '@pubsweet/ui'
-import { SectionItem } from '../ui/components'
+import SectionItem from '../ui/components/SectionItem'
 
 const items = [
   { id: 1, text: 'Edit' },
