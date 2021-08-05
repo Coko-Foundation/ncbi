@@ -23,8 +23,15 @@ const bookComponent = {
   ],
   preview: [
     { by: ['isSysAdmin', 'userIsAuthor', 'userIsEditor'], status: 'in-review' },
-    { by: ['isSysAdmin', 'userIsEditor'], status: 'published' },
-    { by: ['isSysAdmin', 'userIsEditor'], status: 'loading-preview' },
+    { by: ['isSysAdmin', 'userIsAuthor', 'userIsEditor'], status: 'published' },
+    {
+      by: ['isSysAdmin', 'userIsAuthor', 'userIsEditor'],
+      status: 'loading-preview',
+    },
+    {
+      by: ['isSysAdmin', 'userIsAuthor', 'userIsEditor'],
+      status: 'new-upload',
+    },
   ],
   'in-review': [
     {

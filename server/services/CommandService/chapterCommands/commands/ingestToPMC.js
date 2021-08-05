@@ -107,11 +107,9 @@ class IngestToPMC {
       msg = await iteration.next()
     }
 
-    await this.updateStatus(
-      this.type === 'preview' || this.type === 'preview-published'
-        ? 'loading-preview'
-        : 'published',
-    )
+    if (this.type === 'preview' || this.type === 'preview-published') {
+      await this.updateStatus('loading-preview')
+    }
   }
 
   async updateStatus(status) {
