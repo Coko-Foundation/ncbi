@@ -66,11 +66,31 @@ export default ({ organization }) => {
       .catch(res => {
         console.error(res)
         const errDetail = res.graphQLErrors[0].extensions.detail
+        let errorMessage = ''
 
-        Notification({
+        if (typeof errDetail === 'string' || errDetail instanceof String) {
+          errorMessage = `${errDetail}`.replace(/[<>]/g, "'")
+        } else {
+          const keys = Object.keys(res.graphQLErrors[0].extensions.detail)
+
+          const messages = []
+
+          if (keys.length > 0) {
+            keys.forEach(item => {
+              messages.push(res.graphQLErrors[0].extensions.detail[item])
+            })
+          }
+
+          errorMessage = messages.join(x => `${x}<br/>`)
+        }
+
+        const notification = {
+          message: errorMessage,
           type: 'danger',
-          message: <div>{errDetail.domain.join(x => `${x}<br/>`)}</div>,
-        })
+          title: res.graphQLErrors[0]?.message,
+        }
+
+        Notification(notification)
       })
   }
 
