@@ -21,7 +21,7 @@ const logger = winston.createLogger({
 module.exports = {
   mailer: {
     transport: {
-      secure: true,
+      secure: false,
     },
   },
   'pubsweet-client': {
