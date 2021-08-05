@@ -85,7 +85,7 @@ class CreateCommand {
       throw new UserInputError('Book invalid User Input', data.body)
     }
 
-    if (status === 500) {
+    if (status >= 500) {
       // eslint-disable-next-line no-console
       console.log(JSON.stringify(data.body))
       throw new Error('Creating ncbi Book Request failed ', data.body)
