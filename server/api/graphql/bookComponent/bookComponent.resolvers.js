@@ -28,8 +28,6 @@ const {
 
 const util = require('../util')
 
-const notify = require('../../../services/notify')
-
 const {
   BookComponentOrder,
   Chapter,
@@ -420,24 +418,6 @@ const publishBookComponents = async (_, { bookComponent }, ctx) => {
       data: publishedBookComponents,
       user: ctx.user,
     })
-  }
-
-  publishedBookComponents.forEach(bc => {
-    notify('bookComponentPublished', {
-      id: bc.id,
-      title: bc.title,
-    })
-  })
-
-  if (publishedBookComponents.length) {
-    // Update Book status if necessary
-    const book = await Book.query().findOne({
-      id: publishedBookComponents[0].bookId,
-    })
-
-    if (book) {
-      await book.updateStatus()
-    }
   }
 
   if (publishedBookComponents.every(d => d === false)) return []

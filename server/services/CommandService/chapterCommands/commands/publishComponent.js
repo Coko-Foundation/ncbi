@@ -1,7 +1,11 @@
 /* eslint-disable global-require */
-const { UserInputError } = require('apollo-server-express')
-
-const { BookComponent, Book, Errors } = require('@pubsweet/models')
+const {
+  BookComponent,
+  BookComponentFile,
+  SourceConvertedFile,
+  Book,
+  Errors,
+} = require('@pubsweet/models')
 
 const { agreementRequest } = require('../../../axiosService')
 
@@ -61,14 +65,13 @@ class PublishComponent {
     if (!this.agreementError) {
       bookComponent = await BookComponent.query(this.transaction)
         .patch({
-          publishedDate: new Date().toISOString(),
           status: 'publishing',
         })
         .findOne({ id: bookComponent.id })
         .returning('*')
 
       notify('bookComponentPublished', {
-        id: bookComponent.bookId,
+        id: bookComponent.id,
         title: bookComponent.title,
       })
 
@@ -93,10 +96,12 @@ class PublishComponent {
 
       await domainChapter.executeCommand('ingestToPMC')
 
-      return bookComponent
+      await this.updateStatus('published')
+    } else {
+      await this.updateStatus('publish-failed')
     }
 
-    throw new UserInputError(this.agreementError)
+    return bookComponent
   }
 
   async hasExactlyOneAgreement(domain) {
@@ -196,6 +201,51 @@ class PublishComponent {
         filteredAgreements &&
         filteredAgreements.sites.toLowerCase().includes('ukpmc'),
     }
+  }
+
+  async updateStatus(status) {
+    const bookComponent = await BookComponent.query(this.transaction).findOne({
+      id: this.id,
+    })
+
+    const files = await BookComponent.latestComponentFiles(
+      bookComponent,
+      'converted',
+      this.transaction,
+    )
+
+    const convertedId = files[0].id
+
+    const sourceFiles = await SourceConvertedFile.query(this.transaction).where(
+      {
+        convertedId,
+      },
+    )
+
+    let filesUpdate = (sourceFiles || []).map(f => f.sourceId)
+
+    filesUpdate = filesUpdate.concat([convertedId])
+
+    const update = { status }
+
+    if (status === 'published') {
+      update.publishedDate = new Date().toISOString()
+    }
+
+    // Update BookComponent
+    await BookComponent.query(this.transaction)
+      .patch(update)
+      .findOne({ id: this.id })
+
+    await BookComponentFile.query(this.transaction)
+      .patch({ status })
+      .whereIn('id', filesUpdate)
+
+    const book = await Book.query(this.transaction).findOne({
+      id: bookComponent.bookId,
+    })
+
+    await book.updateStatus(this.transaction)
   }
 }
 
