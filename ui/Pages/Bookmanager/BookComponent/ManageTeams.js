@@ -28,7 +28,15 @@ const ManageTeams = ({ values, book, organizationid }) => {
   const [updateBookTeam] = useMutation(query.UPDATE_BOOK_TEAM)
 
   const { loading, data } = useQuery(query.GET_ORGANISATION_USERS, {
-    variables: { id: organizationid },
+    variables: {
+      id: organizationid,
+      input: {
+        sort: {
+          direction: 'asc',
+          field: ['givenName', 'lastName', 'username'],
+        },
+      },
+    },
   })
 
   const [formValues, setValues] = useState(null)
