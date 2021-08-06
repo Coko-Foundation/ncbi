@@ -25,6 +25,7 @@ class Publish {
           id: bookComponent.id,
           userId: bookComponent.ownerId,
           transaction,
+          manual: false,
         })
 
         await chapter.executeCommand('publishComponent')

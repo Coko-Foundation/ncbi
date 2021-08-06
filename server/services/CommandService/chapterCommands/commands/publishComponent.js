@@ -25,6 +25,7 @@ class PublishComponent {
   constructor(data) {
     this.id = data.id
     this.userId = data.userId
+    this.manual = data.manual || true
     this.agreementError = false
     this.bookAgreements = []
     this.collectionAgreements = []
@@ -37,6 +38,12 @@ class PublishComponent {
   }
 
   async validate() {
+    const bookComponent = await BookComponent.query(this.transaction).findOne({
+      id: this.id,
+    })
+
+    if (bookComponent.status !== 'preview') return false
+
     const loadingErrors = await Errors.query(this.transaction)
       .distinctOn('severity')
       .where({
@@ -44,6 +51,12 @@ class PublishComponent {
         history: false,
         errorCategory: 'loading-errors',
       })
+
+    if (this.manual) {
+      return loadingErrors.every(
+        error => error.severity === 'warning' || error.severity === 'query',
+      )
+    }
 
     return loadingErrors.every(error => error.severity === 'warning')
   }
