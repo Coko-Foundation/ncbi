@@ -7,7 +7,7 @@ import 'react-datepicker/dist/react-datepicker.css'
 
 import { Tabs } from '../../../components'
 import { Files, Preview, ManageTeams, Errors, BookComponentMetadata } from '.'
-import IssuesTracker from './IssueTracker/IssueTracker'
+// import IssuesTracker from './IssueTracker/IssueTracker'
 import CurrentUserContext from '../../../../app/userContext'
 import {
   isOnlyPreviewer,
@@ -107,16 +107,15 @@ const BookComponentTabs = ({
     ),
   }
 
-  // eslint-disable-next-line no-unused-vars
-  const vendorIssuesTab = {
-    label: 'Vendor Issues',
-    key: '#vendorissues',
-    content: (
-      <TabContainer>
-        <IssuesTracker book={book} bookComponentId={bookComponent?.id} />
-      </TabContainer>
-    ),
-  }
+  // const vendorIssuesTab = {
+  //   label: 'Vendor Issues',
+  //   key: '#vendorissues',
+  //   content: (
+  //     <TabContainer>
+  //       <IssuesTracker book={book} bookComponentId={bookComponent?.id} />
+  //     </TabContainer>
+  //   ),
+  // }
 
   const manageTeamTab = {
     label: 'Manage Team',
