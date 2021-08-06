@@ -4,6 +4,8 @@
 /* eslint-disable react/prop-types */
 import React, { useEffect, useState } from 'react'
 import { useMutation } from '@apollo/client'
+import { getOperationName } from '@apollo/client/utilities'
+
 import styled from 'styled-components'
 import { isEmpty } from 'lodash'
 import query from '../graphql'
@@ -12,6 +14,8 @@ import {
   ButtonGroup,
   Button,
   Notification,
+  FixedLoader,
+  Spinner,
 } from '../../../components'
 import ConfirmPublishing from './ConfirmPublishing'
 import FeedBack from './FeedBack'
@@ -48,6 +52,7 @@ const Preview = ({ book, values, canPublish }) => {
 
   const publishBookcompFn = () => {
     return publishBookComponent({
+      refetchQueries: [getOperationName(query.GET_BOOK_USERS)],
       variables: {
         bookComponent: [values.id],
       },
@@ -199,7 +204,7 @@ const Preview = ({ book, values, canPublish }) => {
                 }}
                 status="primary"
               >
-                Publish {publishing ? '...' : ''}
+                {publishing ? 'Publishing...' : 'Publish'}
               </Button>
             )}
           </ButtonGroup>
@@ -230,6 +235,13 @@ const Preview = ({ book, values, canPublish }) => {
         publishing={publishing}
         setIsOpen={setConfimIsOpen}
       />
+      {publishing && (
+        <FixedLoader>
+          <Spinner />
+
+          <span>Publishing ...</span>
+        </FixedLoader>
+      )}
     </Wrapper>
   )
 }
