@@ -26,12 +26,7 @@ import SelectField from '../../../components/FormElements/SelectField'
 import { ErrorIcon, QueryIcon } from '../../../components/Icons'
 // import CurrentUserContext from '../../../../app/userContext'
 
-import {
-  DeleteBulk,
-  ArchiveBulk,
-  DownloadBulk,
-  PublishBulk,
-} from '../BulkActions'
+import { DeleteBulk } from '../BulkActions'
 import CreateBook from '../Modals/CreateBook'
 
 import Collection from '../Modals/CreateCollection'
@@ -279,8 +274,8 @@ const BooksCollectionsPage = ({
   ]
 
   const tools = {
-    left: [PublishBulk],
-    right: [DownloadBulk, ArchiveBulk, DeleteBulk],
+    left: [],
+    right: [DeleteBulk], // [DownloadBulk, ArchiveBulk, DeleteBulk],
   }
 
   useMenu({

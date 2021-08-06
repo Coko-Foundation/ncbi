@@ -107,6 +107,7 @@ const BookComponentTabs = ({
     ),
   }
 
+  // eslint-disable-next-line no-unused-vars
   const vendorIssuesTab = {
     label: 'Vendor Issues',
     key: '#vendorissues',
@@ -165,9 +166,13 @@ const BookComponentTabs = ({
             filesTab,
             metadataTab,
             errorsTab,
-            vendorIssuesTab,
+            // vendorIssuesTab,
           ]
-        : [previewTab, filesTab, errorsTab, vendorIssuesTab]
+        : [
+            previewTab,
+            filesTab,
+            errorsTab, // vendorIssuesTab
+          ]
 
       break
     default:

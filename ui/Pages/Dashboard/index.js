@@ -6,8 +6,6 @@ export { default as ArchiveBulk } from './BulkActions/ArchiveBulk'
 
 export { default as ApproveBulk } from './BulkActions/ApproveBulk'
 
-export { default as PublishBulk } from './BulkActions/PublishBulk'
-
 export { default as OrganizationAccess } from './OrganizationAccess'
 
 export { default as OrganizationsPage } from './OrganizationsPage'

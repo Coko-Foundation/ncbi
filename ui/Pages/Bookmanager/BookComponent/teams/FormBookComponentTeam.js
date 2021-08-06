@@ -259,7 +259,11 @@ const BookTeams = withFormik({
   },
   mapPropsToValues: ({ values }) => {
     const itemorder = ['editor', 'previewer', 'author']
-    const tempTeam = cloneDeep(values.teams)
+
+    const tempTeam = cloneDeep(
+      values.teams.filter(x => !['previewer', 'author'].includes(x.role)),
+    ) // todo: remove filter to show 2 roles
+
     const orderedArray = mapOrder(tempTeam, itemorder, 'role')
     return {
       teams: orderedArray,

@@ -36,10 +36,9 @@ export default ({
   const options = []
 
   const filterRolesPublisher = tm =>
-    tm.role === 'editor' ||
-    tm.role === 'orgAdmin' ||
-    tm.role === 'previewer' ||
-    tm.role === 'author'
+    tm.role === 'editor' || tm.role === 'orgAdmin'
+  // || tm.role === 'previewer' ||
+  // tm.role === 'author'
 
   const filterRolesFunder = tm =>
     tm.role === 'orgAdmin' || tm.role === 'awardee'
