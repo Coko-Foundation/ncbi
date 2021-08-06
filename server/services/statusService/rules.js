@@ -45,7 +45,12 @@ const bookComponent = {
     { by: ['isSysAdmin', 'userIsEditor'], status: 'published' },
     { by: ['isSysAdmin', 'userIsEditor'], status: 'in-review' },
   ],
-  published: [],
+  published: [
+    {
+      by: ['isSysAdmin', 'userIsEditor', 'userIsAuthor'],
+      status: 'new-version',
+    },
+  ],
 }
 
 const bookComponentFiles = {
