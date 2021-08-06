@@ -140,7 +140,8 @@ const BooksCollectionsPage = ({
   const bookQuery = query.GET_DASHBOARD
 
   const getErrorAsignees = (errors, chapterIndependently) => {
-    const asignes = errors.map(err => err.assignee).sort()
+    const asignes = errors.filter(x => x.severity === 'error')
+
     const unique = uniq(asignes)
 
     if (unique.length) {
@@ -272,7 +273,7 @@ const BooksCollectionsPage = ({
       },
       dataKey: 'status',
       disableSort: true,
-      width: 350,
+      width: 400,
       label: 'Errors',
     },
   ]
