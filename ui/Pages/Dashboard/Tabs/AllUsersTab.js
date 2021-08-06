@@ -48,6 +48,14 @@ const UsersPage = ({ ...props }) => {
 
   const { loading, data, refetch } = useQuery(query.GET_ALL_USERS, {
     notifyOnNetworkStatusChange: true,
+    variables: {
+      input: {
+        sort: {
+          direction: 'asc',
+          field: ['givenName', 'lastName', 'username'],
+        },
+      },
+    },
   })
 
   const { data: orgList } = useQuery(query.GET_ORGANISATIONS)
@@ -71,7 +79,7 @@ const UsersPage = ({ ...props }) => {
     {
       dataKey: 'username',
       disableSort: true,
-      label: 'username',
+      label: 'Username',
     },
     {
       dataKey: 'email',

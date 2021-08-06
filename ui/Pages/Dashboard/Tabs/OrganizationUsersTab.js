@@ -113,7 +113,7 @@ const UsersTab = ({ organisationId, props }) => {
     {
       dataKey: 'username',
       disableSort: true,
-      label: 'username',
+      label: 'Username',
     },
     {
       dataKey: 'email',

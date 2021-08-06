@@ -69,7 +69,16 @@ const Basic = ({
     values.settings.type || 'publisher',
   )
 
-  const { data, loading } = useQuery(query.GET_ALL_USERS)
+  const { data, loading } = useQuery(query.GET_ALL_USERS, {
+    variables: {
+      input: {
+        sort: {
+          direction: 'asc',
+          field: ['givenName', 'lastName', 'username'],
+        },
+      },
+    },
+  })
 
   useEffect(() => {
     if (checkedOption) {
