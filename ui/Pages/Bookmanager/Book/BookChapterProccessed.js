@@ -205,6 +205,7 @@ const BookManagerPage = () => {
 
   const publishBookcompFn = selectedBookComponents => {
     return publishBookComponent({
+      refetchQueries: [getOperationName(query.GET_BOOK_USERS)],
       variables: {
         bookComponent: selectedBookComponents
           .filter(sel => sel.checked)
@@ -713,6 +714,13 @@ const BookManagerPage = () => {
             <span>Submitting Files...</span>
           </FixedLoader>
         )}
+        {publishing && (
+          <FixedLoader>
+            <Spinner />
+
+            <span>Publishing ...</span>
+          </FixedLoader>
+        )}
       </Root>
 
       <ActionBar
@@ -731,7 +739,7 @@ const BookManagerPage = () => {
                 }}
                 status="primary"
               >
-                Publish {publishing ? '...' : ''}
+                {publishing ? 'Publishing...' : 'Publish'}
               </Button>
             )}
 

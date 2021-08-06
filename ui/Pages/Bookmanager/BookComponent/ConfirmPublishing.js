@@ -10,6 +10,7 @@ import {
   TableWithToolbar,
   Button,
   Status,
+  QueryIcon,
 } from '../../../components'
 import ConstantsContext from '../../../../app/constantsContext'
 import { TableLocalData } from '../../../components/Datatable'
@@ -43,6 +44,8 @@ export default ({
       bookComponents.map(item => ({
         ...item,
         checked: true,
+        hasQueries:
+          item.errors.filter(itm => itm.severity === 'query').length > 0,
         option: { label: 'New Published version', value: 'new' },
       })),
     )
@@ -54,6 +57,8 @@ export default ({
   //   { label: 'New Published version', value: 'new' },
   //   { label: 'Replacement', value: 'replacement' },
   // ]
+  const hasQueries = obj =>
+    obj.errors.filter(x => x.severity === 'query').length > 0
 
   const columns = [
     {
@@ -78,7 +83,12 @@ export default ({
       width: 250,
     },
     {
-      cellRenderer: () => ({ cellData }) => <Status status={cellData} />,
+      cellRenderer: () => ({ cellData, rowData }) => (
+        <>
+          <Status status={cellData} />
+          {hasQueries(rowData) ? <QueryIcon /> : ''}
+        </>
+      ),
       dataKey: 'status',
       disableSort: true,
       label: 'Status',
@@ -90,6 +100,7 @@ export default ({
     <TableWithToolbar selected={selectedOptions.map(sel => sel.id)}>
       {({ checkboxColumn, selectedRows, setSelectedRows }) => (
         <Modal
+          fullSize={bookComponents.length > 1}
           isOpen={modalIsOpen}
           style={{
             overlay: { zIndex: 1 },
@@ -108,6 +119,7 @@ export default ({
                   <Inline>
                     {s('pages.status')}:{' '}
                     <Status status={bookComponents[0]?.status} />
+                    {hasQueries(bookComponents[0]) ? <QueryIcon /> : ''}
                   </Inline>
                 </Part>
               </Inline>
@@ -121,13 +133,30 @@ export default ({
             <Body>
               {bookComponents.length === 1 ? (
                 <>
-                  {s('confirm.publishBook')}{' '}
-                  <strong>
-                    {bookComponents[0].title.replace(/<[^>]+>/g, '')}
-                  </strong>
+                  {s('confirm.publishBook')} {/* if has Query errors */}
+                  {hasQueries(bookComponents[0]) ? (
+                    <>
+                      ? There are unresolved queries in{' '}
+                      <strong>
+                        {bookComponents[0].title.replace(/<[^>]+>/g, '')}
+                      </strong>
+                      . Refer to the Errors tab.
+                    </>
+                  ) : (
+                    <strong>
+                      {bookComponents[0].title.replace(/<[^>]+>/g, '')} ?
+                    </strong>
+                  )}
                 </>
               ) : (
                 <div>
+                  {s('confirm.publishBook')} ?{' '}
+                  {selectedRows.length > 0 &&
+                  selectedOptions
+                    .filter(x => selectedRows.includes(x.id))
+                    .some(arr => hasQueries(arr))
+                    ? 'There are unresolved queries. Refer to the Errors tab.'
+                    : null}
                   <TableLocalData
                     columns={[checkboxColumn].concat(columns)}
                     dataTable={selectedOptions}
