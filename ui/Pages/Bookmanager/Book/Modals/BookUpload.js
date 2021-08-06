@@ -299,6 +299,8 @@ export default ({ book }) => {
                   category: 'source',
                 },
               })
+                .catch(err => console.error(err))
+                .finally(() => setIsOpen(false))
             }}
             status="primary"
           >
