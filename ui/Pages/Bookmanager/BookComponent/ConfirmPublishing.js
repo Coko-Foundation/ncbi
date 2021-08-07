@@ -33,11 +33,21 @@ const Inline = styled.span`
 export default ({
   modalIsOpen,
   setIsOpen,
-  bookComponents,
+  bookComponents = [],
   publishBookComponent,
   publishing,
 }) => {
-  const [selectedOptions, setSelectedOptions] = useState([])
+  const [selectedRows, setSelectedRows] = useState([])
+
+  const [selectedOptions, setSelectedOptions] = useState(
+    bookComponents.map(item => ({
+      ...item,
+      checked: true,
+      hasQueries:
+        item.errors.filter(itm => itm.severity === 'query').length > 0,
+      option: { label: 'New Published version', value: 'new' },
+    })) || [],
+  )
 
   useEffect(() => {
     setSelectedOptions(
@@ -53,10 +63,6 @@ export default ({
 
   const { s } = useContext(ConstantsContext)
 
-  // const options = [
-  //   { label: 'New Published version', value: 'new' },
-  //   { label: 'Replacement', value: 'replacement' },
-  // ]
   const hasQueries = obj =>
     obj.errors.filter(x => x.severity === 'query').length > 0
 
@@ -97,109 +103,119 @@ export default ({
   ]
 
   return (
-    <TableWithToolbar selected={selectedOptions.map(sel => sel.id)}>
-      {({ checkboxColumn, selectedRows, setSelectedRows }) => (
-        <Modal
-          fullSize={bookComponents.length > 1}
-          isOpen={modalIsOpen}
-          style={{
-            overlay: { zIndex: 1 },
-          }}
-        >
-          <ModalHeader hideModal={() => setIsOpen(false)}>
-            {bookComponents.length === 1 ? (
+    <Modal
+      fullSize={bookComponents.length > 1}
+      isOpen={modalIsOpen}
+      style={{
+        overlay: { zIndex: 1 },
+      }}
+    >
+      <ModalHeader hideModal={() => setIsOpen(false)}>
+        {bookComponents.length === 1 ? (
+          <Inline>
+            <Part>
+              <strong> {s('pages.publish')}</strong>
+            </Part>
+            <Part>
+              {s('pages.version')} {bookComponents[0]?.versionName}{' '}
+            </Part>
+            <Part>
               <Inline>
-                <Part>
-                  <strong> {s('pages.publish')}</strong>
-                </Part>
-                <Part>
-                  {s('pages.version')} {bookComponents[0]?.versionName}{' '}
-                </Part>
-                <Part>
-                  <Inline>
-                    {s('pages.status')}:{' '}
-                    <Status status={bookComponents[0]?.status} />
-                    {hasQueries(bookComponents[0]) ? <QueryIcon /> : ''}
-                  </Inline>
-                </Part>
+                {s('pages.status')}:{' '}
+                <Status status={bookComponents[0]?.status} />
+                {hasQueries(bookComponents[0]) ? <QueryIcon /> : ''}
               </Inline>
-            ) : (
-              <>{s('pages.publish')}</>
-            )}
-          </ModalHeader>
-          <ModalBody
-            style={{ height: bookComponents.length <= 3 ? '20vh' : '70vh' }}
-          >
-            <Body>
-              {bookComponents.length === 1 ? (
+            </Part>
+          </Inline>
+        ) : (
+          <>{s('pages.publish')}</>
+        )}
+      </ModalHeader>
+      <ModalBody
+        style={{ height: bookComponents.length <= 3 ? '20vh' : '70vh' }}
+      >
+        <Body>
+          {bookComponents.length === 1 ? (
+            <>
+              {s('confirm.publishBook')} {/* if has Query errors */}
+              {hasQueries(bookComponents[0]) ? (
                 <>
-                  {s('confirm.publishBook')} {/* if has Query errors */}
-                  {hasQueries(bookComponents[0]) ? (
-                    <>
-                      ? There are unresolved queries in{' '}
-                      <strong>
-                        {bookComponents[0].title.replace(/<[^>]+>/g, '')}
-                      </strong>
-                      . Refer to the Errors tab.
-                    </>
-                  ) : (
-                    <strong>
-                      {bookComponents[0].title.replace(/<[^>]+>/g, '')} ?
-                    </strong>
-                  )}
+                  ? There are unresolved queries in{' '}
+                  <strong>
+                    {bookComponents[0].title.replace(/<[^>]+>/g, '')}
+                  </strong>
+                  . Refer to the Errors tab.
                 </>
               ) : (
-                <div>
-                  {s('confirm.publishBook')} ?{' '}
-                  {selectedRows.length > 0 &&
-                  selectedOptions
-                    .filter(x => selectedRows.includes(x.id))
-                    .some(arr => hasQueries(arr))
-                    ? 'There are unresolved queries. Refer to the Errors tab.'
-                    : null}
-                  <TableLocalData
-                    columns={[checkboxColumn].concat(columns)}
-                    dataTable={selectedOptions}
-                    headerHeight={40}
-                    key="book-component-for-publish"
-                    noDataMessage="No book components  available"
-                    rowHeight={40}
-                    selectedRows={selectedRows}
-                    setSelectedRows={setSelectedRows}
-                  />
-                </div>
+                <strong>
+                  {bookComponents[0].title.replace(/<[^>]+>/g, '')} ?
+                </strong>
               )}
-            </Body>
-          </ModalBody>
-          <ModalFooter>
-            <Button
-              data-test-id="save-book-comp-publish"
-              disabled={
-                (selectedOptions.length === 1
-                  ? false
-                  : selectedRows.length === 0) || publishing
-              }
-              onClick={() => {
-                publishBookComponent(
-                  selectedOptions.filter(x => selectedRows.includes(x.id)),
-                )
-              }}
-              status="primary"
-            >
-              {!publishing ? s('pages.publish') : 'Publishing...'}
-            </Button>
+            </>
+          ) : (
+            <div>
+              {s('confirm.publishBook')} ?{' '}
+              {selectedRows.length > 0 &&
+              selectedOptions
+                .filter(x => selectedRows.includes(x.id))
+                .some(arr => hasQueries(arr))
+                ? 'There are unresolved queries. Refer to the Errors tab.'
+                : null}
+              <TableWithToolbar selected={selectedOptions.map(sel => sel.id)}>
+                {({
+                  checkboxColumn,
+                  selectedRows: inerSelectedRows,
+                  setSelectedRows: inerSetSelctedRows,
+                }) => {
+                  useEffect(() => {
+                    setSelectedRows(inerSelectedRows)
+                  }, [inerSelectedRows])
 
-            <Button
-              data-test-id="cancel-book-comp-publish"
-              onClick={() => setIsOpen(false)}
-              outlined
-              status="primary"
-            >
-              {publishing ? s('form.close') : s('form.cancel')}
-            </Button>
-          </ModalFooter>
-        </Modal>
-      )}
-    </TableWithToolbar>
+                  return (
+                    <TableLocalData
+                      columns={[checkboxColumn].concat(columns)}
+                      dataTable={selectedOptions}
+                      headerHeight={40}
+                      key="book-component-for-publish"
+                      noDataMessage="No book components  available"
+                      rowHeight={40}
+                      selectedRows={inerSelectedRows}
+                      setSelectedRows={inerSetSelctedRows}
+                    />
+                  )
+                }}
+              </TableWithToolbar>
+            </div>
+          )}
+        </Body>
+      </ModalBody>
+      <ModalFooter>
+        <Button
+          data-test-id="save-book-comp-publish"
+          disabled={
+            (selectedOptions.length === 1
+              ? false
+              : selectedRows.length === 0) || publishing
+          }
+          onClick={() => {
+            publishBookComponent(
+              selectedOptions.filter(x => selectedRows.includes(x.id)),
+            )
+          }}
+          status="primary"
+        >
+          {!publishing ? s('pages.publish') : 'Publishing...'}
+        </Button>
+
+        <Button
+          data-test-id="cancel-book-comp-publish"
+          onClick={() => setIsOpen(false)}
+          outlined
+          status="primary"
+        >
+          {publishing ? s('form.close') : s('form.cancel')}
+        </Button>
+      </ModalFooter>
+    </Modal>
   )
 }

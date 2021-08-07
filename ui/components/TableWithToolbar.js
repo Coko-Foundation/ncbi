@@ -26,10 +26,6 @@ export default ({
   const [selectedRows, setSelectedRows] = useState(selected || [])
 
   useEffect(() => {
-    setSelectedRows(selected || [])
-  }, [selected])
-
-  useEffect(() => {
     if (getData != null) {
       getData({
         variables: { ...variables, ...initVariables },
