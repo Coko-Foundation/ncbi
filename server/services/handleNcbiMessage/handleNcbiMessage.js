@@ -5,7 +5,8 @@ const {
   logger: { getRawLogger },
 } = require('@coko/server')
 
-const BookPart = require('../xmlBaseModel/bookPart')
+const BookPartWrapper = require('../xmlBaseModel/bookPartWrapper')
+const Book = require('../xmlBaseModel/book')
 
 const logger = getRawLogger()
 
@@ -49,6 +50,13 @@ class HandleNcbiMessage {
       })
   }
 
+  // eslint-disable-next-line class-methods-use-this
+  checkIfTagExists(src, tag) {
+    // eslint-disable-next-line no-useless-escape
+    const re = `<${tag}>\.+<\\/${tag}>`
+    return new RegExp(re).test(src)
+  }
+
   async extractDatafromConvertedFile() {
     let parsedData = null
 
@@ -58,7 +66,12 @@ class HandleNcbiMessage {
 
     try {
       const { source } = this.extract.filesCategory[id].convertedFile
-      parsedData = new BookPart(source.toString())
+
+      if (this.checkIfTagExists(source.toString(), 'book')) {
+        parsedData = new Book(source.toString())
+      } else {
+        parsedData = new BookPartWrapper(source.toString())
+      }
 
       logger.info(
         `kafka Parsed Message ${JSON.stringify(parsedData)} job id: ${id}`,
