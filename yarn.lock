@@ -1238,10 +1238,10 @@
     stylelint-order "^4.1.0"
     stylelint-processor-styled-components "^1.10.0"
 
-"@coko/server@^1.15.2":
-  version "1.15.2"
-  resolved "https://registry.yarnpkg.com/@coko/server/-/server-1.15.2.tgz#5f240d360b4461686e9e3e0a6ec5782dbf07c2a9"
-  integrity sha512-OwrmJb33ejmowui+Ya8lylQNnVSc+CGexiNIjXuqG7lnKWXzryKOqrf2+QamCKWRoMd9T16gHUj6Gi2t7+0uWQ==
+"@coko/server@^1.15.3":
+  version "1.15.3"
+  resolved "https://registry.yarnpkg.com/@coko/server/-/server-1.15.3.tgz#31fc29402a4238375676ec2753fe6950aa5e02ba"
+  integrity sha512-/2IRSZR2H1iYUo5d59CojO18ubmpQ+PpSjqcLjTtuEG6w/Qrb7e6WR9Vfz/pO6hoaZvndkiTTjXJ2coI03+J6w==
   dependencies:
     "@pubsweet/base-model" "^4.0.10"
     "@pubsweet/component-send-email" "^0.4.13"
