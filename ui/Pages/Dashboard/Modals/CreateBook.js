@@ -64,14 +64,17 @@ export default ({ organization }) => {
         setStep(currentStep + 1)
       })
       .catch(res => {
-        console.error(res)
-        const errDetail = res.graphQLErrors[0].extensions.detail
+        console.error(typeof res, res)
+
+        const errDetail =
+          res.graphQLErrors[0].extensions.detail || res.graphQLErrors[0].message
+
         let errorMessage = ''
 
         if (typeof errDetail === 'string' || errDetail instanceof String) {
           errorMessage = `${errDetail}`.replace(/[<>]/g, "'")
         } else {
-          const keys = Object.keys(res.graphQLErrors[0].extensions.detail)
+          const keys = Object.keys(errDetail)
 
           const messages = []
 
