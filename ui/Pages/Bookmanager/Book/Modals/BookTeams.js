@@ -12,6 +12,7 @@ import {
   ModalHeader,
   TableWithToolbar,
   Button,
+  FixedLoader,
 } from '../../../../components'
 
 import { FormBookTeam } from '../Form'
@@ -38,7 +39,7 @@ const Root = styled.div`
 export default ({ book }) => {
   const [modalIsOpen, setIsOpen] = useState(false)
   const modalRef = useRef(null)
-  const [updateBookTeam] = useMutation(query.UPDATE_BOOK_TEAM)
+  const [updateBookTeam, { loading }] = useMutation(query.UPDATE_BOOK_TEAM)
 
   return (
     <Root>
@@ -68,6 +69,7 @@ export default ({ book }) => {
                 <div>
                   <Button
                     data-test-id="save-book-team"
+                    disabled={loading}
                     onClick={async () => {
                       const formData = await modalRef.current.triggerSave()
 
@@ -92,13 +94,23 @@ export default ({ book }) => {
                             input: members,
                           },
                         })
+                          .then(() => {
+                            setIsOpen(false)
+                          })
+                          .catch(res => {
+                            console.error(res)
 
-                        setIsOpen(false)
+                            Notification({
+                              message: 'Could not update',
+                              type: 'danger',
+                              title: 'Error',
+                            })
+                          })
                       }
                     }}
                     status="primary"
                   >
-                    Save
+                    {loading ? 'Saving...' : 'Save'}
                   </Button>
 
                   <Button
@@ -108,7 +120,7 @@ export default ({ book }) => {
                     outlined
                     size="small"
                   >
-                    Cancel
+                    {loading ? 'Close' : 'Cancel'}
                   </Button>
                 </div>
                 <Button
@@ -128,6 +140,7 @@ export default ({ book }) => {
           </Modal>
         )}
       </TableWithToolbar>
+      {loading && <FixedLoader title="Saving book teams..." />}
     </Root>
   )
 }

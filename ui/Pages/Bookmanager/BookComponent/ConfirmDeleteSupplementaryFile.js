@@ -23,6 +23,7 @@ const ConfirmDeleteSupplementaryFile = ({
   filesList,
   disabled,
   deleteFileMutation,
+  deletingFile,
 }) => {
   const [modalIsOpen, setIsOpen] = useState(false)
 
@@ -50,7 +51,7 @@ const ConfirmDeleteSupplementaryFile = ({
     <>
       <Button
         data-test-id="book-comp-delete"
-        disabled={disabled}
+        disabled={disabled || deletingFile}
         icon="trash-2"
         onClick={e => {
           setIsOpen(true)
@@ -87,6 +88,7 @@ const ConfirmDeleteSupplementaryFile = ({
         <ModalFooter>
           <Button
             data-test-id="confirm"
+            disabled={deletingFile}
             onClick={async () => {
               await deleteFileMutation({
                 variables: {
@@ -94,6 +96,14 @@ const ConfirmDeleteSupplementaryFile = ({
                   versionName:
                     selectOptions.find(sel => sel.selected).value || undefined,
                 },
+              }).catch(res => {
+                console.error(res)
+
+                Notification({
+                  message: 'Could not delete file',
+                  type: 'danger',
+                  title: 'Error',
+                })
               })
 
               if (
@@ -118,7 +128,7 @@ const ConfirmDeleteSupplementaryFile = ({
             }}
             status="primary"
           >
-            Delete
+            {deletingFile ? 'Deleting...' : 'Delete'}
           </Button>
 
           <Button
@@ -127,7 +137,7 @@ const ConfirmDeleteSupplementaryFile = ({
             outlined
             status="primary"
           >
-            Cancel
+            {deletingFile ? 'Close' : 'Cancel'}
           </Button>
         </ModalFooter>
       </Modal>

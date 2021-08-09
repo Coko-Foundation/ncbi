@@ -26,6 +26,7 @@ import {
   Notification,
   DateFields,
   Button,
+  FixedLoader,
 } from '../../../components'
 import { AuthorsContainer } from '../Book/Form'
 import ConstantsContext from '../../../../app/constantsContext'
@@ -158,7 +159,7 @@ const validateDate = (value, dateformat) => {
 const BookComponentMetadata = ({ values, dateformat }) => {
   const { s } = useContext(ConstantsContext)
 
-  const [updateBookComponent, { error }] = useMutation(
+  const [updateBookComponent, { loading: updateingMeta, error }] = useMutation(
     query.UPDATE_BOOK_COMPONENT,
   )
 
@@ -170,23 +171,27 @@ const BookComponentMetadata = ({ values, dateformat }) => {
       <Formik
         initialValues={values}
         onSubmit={async values => {
-          values.metadata.author = values.metadata.author.map(item =>
+          const submitData = omit(values, ['metadata.url'])
+
+          submitData.metadata.author = values.metadata.author.map(item =>
             omit(item, ['__typename', 'id']),
           )
 
-          values.metadata.date_created = getStandartDate(
+          submitData.metadata.date_created = getStandartDate(
             values.metadata.date_created,
           )
 
-          values.metadata.date_updated = getStandartDate(
+          submitData.metadata.date_updated = getStandartDate(
             values.metadata.date_updated,
           )
 
           await updateBookComponent({
             variables: {
               id: values.id,
-              input: pick(values, ['abstract', 'metadata', 'title']),
+              input: pick(submitData, ['abstract', 'metadata', 'title']),
             },
+          }).catch(res => {
+            console.error(res)
           })
 
           const notification = {
@@ -354,14 +359,16 @@ const BookComponentMetadata = ({ values, dateformat }) => {
                 leftComponent={
                   <Button
                     data-test-id="save-book-component-metadata"
+                    disabled={updateingMeta}
                     key={uniqueId()}
                     onClick={handleSubmit}
                     status="primary"
                   >
-                    Save
+                    {updateingMeta ? 'Saving...' : 'Save'}
                   </Button>
                 }
               />
+              {updateingMeta && <FixedLoader title="Saving metadata..." />}
             </form>
           )
         }}

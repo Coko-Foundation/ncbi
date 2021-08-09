@@ -24,7 +24,6 @@ import {
   Checkbox,
   Accordion,
   ButtonGroup,
-  Spinner,
   FixedLoader,
 } from '../../../components'
 
@@ -130,7 +129,7 @@ const BookManagerPage = () => {
   const isXML = workflow === XML
   // const isPDF = workflow === PDF
 
-  const [updateBookComponentOrder] = useMutation(
+  const [updateBookComponentOrder, { loading: updateingOrder }] = useMutation(
     query.UPDATE_BOOK_COMPONENT_ORDER,
   )
 
@@ -683,6 +682,14 @@ const BookManagerPage = () => {
                       index,
                       partId: idPart,
                     },
+                  }).catch(res => {
+                    console.error(res)
+
+                    Notification({
+                      message: 'Could not update order',
+                      type: 'danger',
+                      title: 'Error',
+                    })
                   })
                 } else {
                   if (!correctDivision) {
@@ -704,23 +711,12 @@ const BookManagerPage = () => {
           </Accordion>,
           sectionIndex !== 2 ? <Line key="line" /> : '',
         ])}
-
         <Space />
 
-        {isSubmiting && (
-          <FixedLoader>
-            <Spinner />
-
-            <span>Submitting Files...</span>
-          </FixedLoader>
-        )}
-        {publishing && (
-          <FixedLoader>
-            <Spinner />
-
-            <span>Publishing ...</span>
-          </FixedLoader>
-        )}
+        {publishing && <FixedLoader title="Publishing in progress..." />}
+        {isSubmiting && <FixedLoader title="Submitting Files..." />}
+        {updateingOrder && <FixedLoader title="Updating order" />}
+        {/*  todo: should we remove this?  */}
       </Root>
 
       <ActionBar

@@ -64,9 +64,18 @@ const StyledFooter = ({ children }) => {
 
 const IssueModal = ({ bookComponentId, issue, modalIsOpen, setIsOpen }) => {
   const modalRef = useRef(null)
-  const [createIssue] = useMutation(query.NEW_ISSUE)
-  const [updateIssue] = useMutation(query.UPDATE_ISSUE)
-  const [createComment] = useMutation(query.NEW_COMMENT)
+
+  const [createIssue, { loading: createingIssue }] = useMutation(
+    query.NEW_ISSUE,
+  )
+
+  const [updateIssue, { loading: updateingIssue }] = useMutation(
+    query.UPDATE_ISSUE,
+  )
+
+  const [createComment, { loading: creatingComment }] = useMutation(
+    query.NEW_COMMENT,
+  )
 
   const [comment, setComment] = useState('')
   const [commentSubmited, setCommentSubmited] = useState(false)
@@ -114,20 +123,22 @@ const IssueModal = ({ bookComponentId, issue, modalIsOpen, setIsOpen }) => {
                       fileList.map(fileVersion => (
                         <FileWrapper key={fileVersion.name}>
                           {fileVersion.name}
-                          <Icon
-                            color="red"
-                            onClick={() => {
-                              dispatch({
-                                payload: {
-                                  name: fileVersion.name,
-                                },
-                                type: 'remove',
-                              })
-                            }}
-                            style={{ cursor: 'pointer' }}
-                          >
-                            x
-                          </Icon>
+                          {!creatingComment && (
+                            <Icon
+                              color="red"
+                              onClick={() => {
+                                dispatch({
+                                  payload: {
+                                    name: fileVersion.name,
+                                  },
+                                  type: 'remove',
+                                })
+                              }}
+                              style={{ cursor: 'pointer' }}
+                            >
+                              x
+                            </Icon>
+                          )}
                         </FileWrapper>
                       ))}
                   </div>
@@ -142,11 +153,16 @@ const IssueModal = ({ bookComponentId, issue, modalIsOpen, setIsOpen }) => {
                     })}
                   >
                     <input {...getInputProps({ multiple: true })} type="file" />
-                    <Button icon="paperclip" outline />
+                    <Button
+                      disabled={creatingComment}
+                      icon="paperclip"
+                      outline
+                    />
                   </span>
                 </AlignEnd>
               </Inline>
               <Button
+                disabled={createingIssue || updateingIssue || creatingComment}
                 onClick={async () => {
                   if (comment !== '') {
                     await createComment({
@@ -160,6 +176,14 @@ const IssueModal = ({ bookComponentId, issue, modalIsOpen, setIsOpen }) => {
                           fileSize: fileVersion.size,
                         })),
                       },
+                    }).catch(res => {
+                      console.error(res)
+
+                      Notification({
+                        message: 'Could not create comment',
+                        type: 'danger',
+                        title: 'Error',
+                      })
                     })
 
                     fileList &&
@@ -178,7 +202,7 @@ const IssueModal = ({ bookComponentId, issue, modalIsOpen, setIsOpen }) => {
                 }}
                 status="primary"
               >
-                Comment
+                {creatingComment ? 'Adding comment...' : 'Comment'}
               </Button>
             </CommentsBlock>
           )}
@@ -187,6 +211,7 @@ const IssueModal = ({ bookComponentId, issue, modalIsOpen, setIsOpen }) => {
           {issue.id && issue.status === 'open' && (
             <Button
               data-test-id="open-issue"
+              disabled={createingIssue || updateingIssue || creatingComment}
               onClick={async () => {
                 const formData = await modalRef.current.triggerSave()
 
@@ -223,6 +248,14 @@ const IssueModal = ({ bookComponentId, issue, modalIsOpen, setIsOpen }) => {
                       issueId: issue.id,
                       content: 'Issue closed',
                     },
+                  }).catch(res => {
+                    console.error(res)
+
+                    Notification({
+                      message: 'Could not create bot comment',
+                      type: 'danger',
+                      title: 'Error',
+                    })
                   })
                 }
               }}
@@ -235,6 +268,7 @@ const IssueModal = ({ bookComponentId, issue, modalIsOpen, setIsOpen }) => {
           {!issue.id && (
             <Button
               data-test-id="open-issue"
+              disabled={createingIssue || updateingIssue || creatingComment}
               onClick={async () => {
                 const formData = await modalRef.current.triggerSave()
 

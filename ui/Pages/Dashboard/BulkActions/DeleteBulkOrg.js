@@ -10,18 +10,26 @@ import {
   DeleteConfirmation,
   SelectInformation,
   Button,
+  FixedLoader,
 } from '../../../components'
 
 export default ({ selectedRows, setSelectedRows }) => {
   const [modalIsOpen, setIsOpen] = useState(false)
   const { s } = useContext(ConstantsContext)
-  const [deleteOrg] = useMutation(query.DELETE_ORGANISATION)
-  const [checkAll] = useMutation(query.CHECKALL_ORGANISATION)
+
+  const [deleteOrg, { loading: deleting }] = useMutation(
+    query.DELETE_ORGANISATION,
+  )
+
+  const [checkAll, { loading: deletingAll }] = useMutation(
+    query.CHECKALL_ORGANISATION,
+  )
 
   return (
     <>
       <Button
         data-test-id="bulk-delete-organisations"
+        disabled={deleting || deletingAll}
         icon="trash-2"
         onClick={() => {
           setIsOpen(true)
@@ -29,7 +37,9 @@ export default ({ selectedRows, setSelectedRows }) => {
         outlined
         status="danger"
       />
-
+      {(deleting || deletingAll) && (
+        <FixedLoader title="Deleting organizations..." />
+      )}
       {selectedRows.length ? (
         <DeleteConfirmation
           confirmAction={async () => {
@@ -42,27 +52,47 @@ export default ({ selectedRows, setSelectedRows }) => {
                   variables: {
                     action: 'DELETE',
                   },
-                }).then(() => {
-                  setSelectedRows([])
-                  setIsOpen(false)
-                  const message = s('notifications.successDeleteOrgs')
-                  Notification({ message })
                 })
+                  .then(() => {
+                    setSelectedRows([])
+                    setIsOpen(false)
+                    const message = s('notifications.successDeleteOrgs')
+                    Notification({ message })
+                  })
+                  .catch(res => {
+                    console.error(res)
+
+                    Notification({
+                      message: 'Could not delete',
+                      type: 'danger',
+                      title: 'Error',
+                    })
+                  })
               } else {
                 await deleteOrg({
                   refetchQueries: [getOperationName(query.GET_ORGANISATIONS)],
                   variables: { id: selectedRows },
-                }).then(props => {
-                  setSelectedRows([])
-                  setIsOpen(false)
-
-                  const message =
-                    selectedRows.length > 1
-                      ? s('notifications.successDeleteOrgs')
-                      : s('notifications.successDeleteOrg')
-
-                  Notification({ message })
                 })
+                  .then(props => {
+                    setSelectedRows([])
+                    setIsOpen(false)
+
+                    const message =
+                      selectedRows.length > 1
+                        ? s('notifications.successDeleteOrgs')
+                        : s('notifications.successDeleteOrg')
+
+                    Notification({ message })
+                  })
+                  .catch(res => {
+                    console.error(res)
+
+                    Notification({
+                      message: 'Could not delete',
+                      type: 'danger',
+                      title: 'Error',
+                    })
+                  })
               }
             } catch (e) {
               Notification({
