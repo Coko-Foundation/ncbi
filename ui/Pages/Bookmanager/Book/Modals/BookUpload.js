@@ -152,7 +152,7 @@ export default ({ book }) => {
       </ActionButton>
 
       {!conversionBulkFinished && !modalIsOpen && !isEmpty(currentFile) && (
-        <FixedLoader>
+        <FixedLoader hideSpiner>
           <ProgressBar
             circleOneStroke="#d9edfe"
             circleTwoStroke="#0B65CB"
@@ -299,7 +299,15 @@ export default ({ book }) => {
                   category: 'source',
                 },
               })
-                .catch(err => console.error(err))
+                .catch(err => {
+                  console.error(err)
+
+                  Notification({
+                    message: 'Could not upload',
+                    type: 'danger',
+                    title: 'Error',
+                  })
+                })
                 .finally(() => setIsOpen(false))
             }}
             status="primary"

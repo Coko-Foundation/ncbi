@@ -14,6 +14,7 @@ import {
   ModalMenu,
   Notification,
   Button,
+  FixedLoader,
 } from '../../../components'
 import { getDisplayName } from '../../../common/utils'
 import { UserGeneral } from '../Form'
@@ -24,7 +25,9 @@ export default ({ editMode, organizationsList, rowData, setRowData }) => {
   const [modalIsOpen, setIsOpen] = useState(true)
   const modalRef = useRef(null)
 
-  const [updateNcbiUser] = useMutation(query.UPDATE_USER)
+  const [updateNcbiUser, { loading: updateingUser }] = useMutation(
+    query.UPDATE_USER,
+  )
 
   const { s } = useContext(ConstantsContext)
 
@@ -103,6 +106,7 @@ export default ({ editMode, organizationsList, rowData, setRowData }) => {
       <ModalFooter>
         <Button
           data-test-id="saveUserModal"
+          disabled={updateingUser}
           onClick={() => {
             const formData = modalRef.current.triggerSave(rowData)
 
@@ -128,20 +132,27 @@ export default ({ editMode, organizationsList, rowData, setRowData }) => {
 
                   Notification({ message })
                 })
-                .catch(e => {
-                  console.error(e)
+                .catch(res => {
+                  console.error(res)
+
+                  Notification({
+                    message: 'Could not update',
+                    type: 'danger',
+                    title: 'Error',
+                  })
                 })
             }
           }}
           status="primary"
         >
-          {s('form.save')}
+          {updateingUser ? 'Saving' : s('form.save')}
         </Button>
 
         <Button onClick={() => closeModal()} outlined status="primary">
-          {s('form.cancel')}
+          {updateingUser ? s('form.close') : s('form.cancel')}
         </Button>
       </ModalFooter>
+      {updateingUser && <FixedLoader title="Updating user..." />}
     </Modal>
   )
 }

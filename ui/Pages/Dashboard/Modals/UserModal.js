@@ -12,6 +12,7 @@ import {
   ModalMenu,
   Notification,
   Button,
+  FixedLoader,
 } from '../../../components'
 import { getDisplayName } from '../../../common/utils'
 import { UserForm } from '../Form'
@@ -23,11 +24,14 @@ export default ({ editMode, rowData, setRowData }) => {
   const modalRef = useRef(null)
   // const [userForm, setFormData] = useState(rowData)
 
-  const [updateNcbiUser] = useMutation(query.UPDATE_USER)
-  const [verify] = useMutation(query.VERIFY_USER)
-  const [reject] = useMutation(query.REJECT_USER)
-  const { s } = useContext(ConstantsContext)
+  const [updateNcbiUser, { loading: loadingUpdate }] = useMutation(
+    query.UPDATE_USER,
+  )
 
+  const [verify, { loading: loadingVerify }] = useMutation(query.VERIFY_USER)
+  const [reject, { loading: loadingReject }] = useMutation(query.REJECT_USER)
+  const { s } = useContext(ConstantsContext)
+  const isLoading = loadingUpdate || loadingVerify || loadingReject
   // useEffect(() => {
   //   setFormData(rowData)
   // }, [rowData.status, rowData.id])
@@ -107,6 +111,7 @@ export default ({ editMode, rowData, setRowData }) => {
           <>
             <Button
               data-test-id="accept-user-modal"
+              disabled={isLoading}
               icon="check"
               onClick={async () => {
                 const formData = modalRef.current.triggerSave()
@@ -120,6 +125,14 @@ export default ({ editMode, rowData, setRowData }) => {
                       id: [rowData.id],
                       organisationId: rowData.organisation.id,
                     },
+                  }).catch(res => {
+                    console.error(res)
+
+                    Notification({
+                      message: 'Could not update',
+                      type: 'danger',
+                      title: 'Error',
+                    })
                   })
                 }
               }}
@@ -129,6 +142,7 @@ export default ({ editMode, rowData, setRowData }) => {
             </Button>
             <Button
               data-test-id="reject-user-modal"
+              disabled={isLoading}
               icon="x"
               onClick={() => {
                 const formData = modalRef.current.triggerSave()
@@ -142,6 +156,14 @@ export default ({ editMode, rowData, setRowData }) => {
                       id: [rowData.id],
                       organisationId: rowData.organisation.id,
                     },
+                  }).catch(res => {
+                    console.error(res)
+
+                    Notification({
+                      message: 'Could not update',
+                      type: 'danger',
+                      title: 'Error',
+                    })
                   })
 
                   closeModal()
@@ -155,6 +177,7 @@ export default ({ editMode, rowData, setRowData }) => {
         ) : (
           <Button
             data-test-id="saveUserModal"
+            disabled={isLoading}
             onClick={() => {
               const formData = modalRef.current.triggerSave(rowData)
 
@@ -170,6 +193,14 @@ export default ({ editMode, rowData, setRowData }) => {
                     id: rowData.id,
                     input: formData,
                   },
+                }).catch(res => {
+                  console.error(res)
+
+                  Notification({
+                    message: 'Could not update',
+                    type: 'danger',
+                    title: 'Error',
+                  })
                 })
 
                 closeModal()
@@ -188,9 +219,10 @@ export default ({ editMode, rowData, setRowData }) => {
           </Button>
         )}
         <Button onClick={() => closeModal()} outlined status="primary">
-          {s('form.cancel')}
+          {isLoading ? 'Close' : s('form.cancel')}
         </Button>
       </ModalFooter>
+      {isLoading && <FixedLoader title="Saving user..." />}
     </Modal>
   )
 }

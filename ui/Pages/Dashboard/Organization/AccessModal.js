@@ -68,9 +68,14 @@ const AccessModal = ({
                     duration: 6000,
                   })
                 })
-                .catch(e => {
-                  console.error(e)
-                  // you can do something with the error here
+                .catch(res => {
+                  console.error(res)
+
+                  Notification({
+                    message: 'Could not submit request',
+                    type: 'danger',
+                    title: 'Error',
+                  })
                 })
 
               setIsOpen(false)

@@ -1,7 +1,10 @@
+import React from 'react'
 import styled from 'styled-components'
 import { th } from '@pubsweet/ui-toolkit'
+import PropTypes from 'prop-types'
+import Spinner from './Spinner'
 
-const FixedLoader = styled.div`
+const FixedLoaderUi = styled.div`
   align-items: center;
   background: #fff;
   border: 1px solid #0b65cb;
@@ -20,5 +23,27 @@ const FixedLoader = styled.div`
     margin-right: 5px;
   }
 `
+
+const FixedLoader = ({ title, hideSpiner, children }) => {
+  return (
+    <FixedLoaderUi>
+      {!hideSpiner && <Spinner />}
+      {title}
+      {children}
+    </FixedLoaderUi>
+  )
+}
+
+FixedLoader.propTypes = {
+  title: PropTypes.string,
+  hideSpiner: PropTypes.bool,
+  children: PropTypes.node,
+}
+
+FixedLoader.defaultProps = {
+  title: 'Processing...',
+  hideSpiner: false,
+  children: null,
+}
 
 export default FixedLoader

@@ -86,8 +86,6 @@ const Basic = ({
     }
   }, [checkedOption])
 
-  if (loading) return null
-
   return (
     <Form onSubmit={handleSubmit} style={{ width: '100%' }}>
       <ColumnWraper>
@@ -224,15 +222,19 @@ const Basic = ({
                 ])
               }
             }}
-            options={data?.searchUsers.results
-              ?.filter(user => user.auth.isSysAdmin)
-              ?.map(item => ({
-                value: item.id,
-                label:
-                  item.givenName && item.surname
-                    ? `${item.givenName} ${item.surname}`
-                    : item.username,
-              }))}
+            options={
+              !loading
+                ? data?.searchUsers.results
+                    ?.filter(user => user.auth.isSysAdmin)
+                    ?.map(item => ({
+                      value: item.id,
+                      label:
+                        item.givenName && item.surname
+                          ? `${item.givenName} ${item.surname}`
+                          : item.username,
+                    }))
+                : []
+            }
             placeholder={s('form.selectUsers')}
             secondaryLabel={s('form.username')}
           />

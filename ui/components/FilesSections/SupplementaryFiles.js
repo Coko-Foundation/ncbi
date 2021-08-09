@@ -24,6 +24,7 @@ const SupplementaryFiles = ({
   saveFileFn,
   isUploading,
   deleteFileMutation,
+  deletingFile,
   title = 'Supplementary',
   selectedRows,
   setSelectedRows,
@@ -156,6 +157,7 @@ const SupplementaryFiles = ({
           <FlexSpace>
             <ConfirmDeleteSupplementaryFile
               deleteFileMutation={deleteFileMutation}
+              deletingFile={deletingFile}
               disabled={disableUploadButton}
               fileDetails={rowData}
               filesList={supplementary}

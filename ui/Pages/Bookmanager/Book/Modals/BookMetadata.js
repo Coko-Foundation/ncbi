@@ -16,6 +16,7 @@ import {
   DragAndDrop,
   Button,
   Notification,
+  FixedLoader,
 } from '../../../../components'
 import { BookMetadataTabs } from '../Tabs'
 
@@ -72,6 +73,7 @@ export default ({ book }) => {
         <ModalFooter>
           <Button
             data-test-id="save-book-metadata"
+            disabled={loading}
             onClick={async () => {
               const formdt = await modalRef.current.triggerSave()
               if (!formdt) return
@@ -112,11 +114,13 @@ export default ({ book }) => {
                       message: 'Metadata were updated successfully',
                     })
                   })
-                  .catch(() => {
+                  .catch(res => {
                     Notification({
                       type: 'danger',
                       message: 'Metadata could not be saved',
                     })
+
+                    console.error(res)
                   })
                   .finally(() => {})
 
@@ -138,6 +142,7 @@ export default ({ book }) => {
           </Button>
         </ModalFooter>
       </Modal>
+      {!modalIsOpen && loading && <FixedLoader title="Saving metadata..." />}
     </Root>
   )
 }

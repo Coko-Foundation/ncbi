@@ -198,9 +198,11 @@ export default ({
               : selectedRows.length === 0) || publishing
           }
           onClick={() => {
-            publishBookComponent(
-              selectedOptions.filter(x => selectedRows.includes(x.id)),
-            )
+            bookComponents.length > 1
+              ? publishBookComponent(
+                  selectedOptions.filter(x => selectedRows.includes(x.id)),
+                )
+              : publishBookComponent(selectedOptions)
           }}
           status="primary"
         >
