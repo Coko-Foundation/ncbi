@@ -1,6 +1,19 @@
 const path = require('path')
+const winston = require('winston')
+
 const components = require('./components')
 const permissions = require('../server/api/graphql/_permissions')
+
+const logger = new winston.Logger({
+  transports: [
+    new winston.transports.Console({
+      colorize: true,
+      handleExceptions: true,
+      humanReadableUnhandledException: true,
+      prettyPrint: true,
+    }),
+  ],
+})
 
 module.exports = {
   authsome: {
@@ -33,6 +46,7 @@ module.exports = {
       { BookComponentPreviewEnd: ['Publish'] },
       { FtpSubmitPackageEnd: [] },
     ],
+    logger,
     pool: { idleTimeoutMillis: 1000, max: 10, min: 0 },
     tokenExpiresIn: '360 days',
     useJobQueue: false,

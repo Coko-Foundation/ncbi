@@ -1,21 +1,16 @@
 const { deferConfig } = require('config/defer')
-const { raw } = require('config/raw')
 const winston = require('winston')
 
-const { splat, combine, timestamp, printf } = winston.format
-
-const logger = winston.createLogger({
-  format: combine(
-    // colorize({ all: true }),
-    timestamp(),
-    splat(),
-    printf(info => {
-      return `${info.timestamp} [${info.level}] : ${JSON.stringify(
-        info.message,
-      )} ${(info[Symbol.for('splat')] || []).join(' ')}`
+const logger = new winston.Logger({
+  transports: [
+    new winston.transports.Console({
+      colorize: true,
+      handleExceptions: true,
+      humanReadableUnhandledException: true,
+      prettyPrint: true,
+      timestamp: true,
     }),
-  ),
-  transports: [new winston.transports.Console()],
+  ],
 })
 
 module.exports = {
@@ -29,6 +24,6 @@ module.exports = {
     myNcbi: 'https://www.ncbi.nlm.nih.gov/labs/account/?back_url=',
   },
   'pubsweet-server': {
-    logger: raw(logger),
+    logger,
   },
 }

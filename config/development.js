@@ -1,62 +1,12 @@
 const { deferConfig } = require('config/defer')
-const { raw } = require('config/raw')
-const winston = require('winston')
-require('winston-daily-rotate-file')
 
 const fs = require('fs')
-
-const { splat, combine, timestamp, printf } = winston.format
 
 const logDir = `logs/`
 
 if (!fs.existsSync(logDir)) {
   fs.mkdirSync(logDir, { recursive: true })
 }
-
-const date = new Date()
-const logDate = `${date.getDate()}-${date.getMonth() + 1}-${date.getFullYear()}`
-
-const logger = winston.createLogger({
-  format: combine(
-    // colorize({ all: true }),
-    timestamp(),
-    splat(),
-    printf(info => {
-      return `${info.timestamp} [${info.level}] : ${JSON.stringify(
-        info.message,
-      )} ${(info[Symbol.for('splat')] || []).join(' ')}`
-    }),
-  ),
-  transports: [
-    new winston.transports.File({
-      level: 'kafka',
-      filename: `${logDir}/kafka-${logDate}.log`,
-      handleExceptions: true,
-      json: true,
-      colorize: 'all',
-    }),
-    new winston.transports.File({
-      level: 'info',
-      filename: `${logDir}/app-${logDate}.log`,
-      handleExceptions: true,
-      json: true,
-      colorize: 'all',
-    }),
-    new winston.transports.File({
-      level: 'error',
-      filename: `${logDir}/error-${logDate}.log`,
-      handleExceptions: true,
-      json: true,
-      colorize: 'all',
-    }),
-    new winston.transports.Console(),
-  ],
-  exceptionHandlers: [
-    new winston.transports.File({
-      filename: `${logDir}/exceptions-${logDate}.log`,
-    }),
-  ],
-})
 
 module.exports = {
   mailer: {
@@ -82,6 +32,5 @@ module.exports = {
       port: 5400,
       user: 'dev',
     },
-    logger: raw(logger),
   },
 }
