@@ -8,7 +8,7 @@ stages:
   - lint
   - build_deploy_image
   - deploy
-  # - test
+  - test
 
 build:
   image: docker:19.03.12
