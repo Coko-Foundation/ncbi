@@ -25,7 +25,7 @@
     "stop": "./scripts/ncbi --stop",
     "storybook": "coko-storybook",
     "test": "jest --maxWorkers=1 --config=.jest.config.js",
-    "test:chrome": "cypress run --browser chrome",
+    "test:chrome": "cypress run --headless --browser chrome",
     "test:integration": "start-test test:setup:server-and-client 3010 test:chrome",
     "test:setup:client": "pubsweet start:client",
     "test:setup:seed": "pubsweet migrate && node ./scripts/seeds",
