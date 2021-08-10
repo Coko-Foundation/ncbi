@@ -37,27 +37,26 @@ class IncreaseFileVersionCommand {
     return 'Chapter IncreaseFileVersion Command'
   }
 
-  // async validate() {
-  //   const [sourceFile] = await BookComponent.latestComponentFiles(
-  //     this.data,
-  //     'source',
-  //     this.transaction,
-  //   )
+  async validate() {
+    const [sourceFile] = await BookComponent.latestComponentFiles(
+      this.data,
+      'source',
+      this.transaction,
+    )
 
-  //   const [convertedFile] = await BookComponent.latestComponentFiles(
-  //     this.data,
-  //     'converted',
-  //     this.transaction,
-  //   )
+    const [convertedFile] = await BookComponent.latestComponentFiles(
+      this.data,
+      'converted',
+      this.transaction,
+    )
 
-  //   return !(
-  //     ((sourceFile && sourceFile.status === 'loading-preview') ||
-  //       (sourceFile && sourceFile.status === 'converting') ||
-  //       (convertedFile && convertedFile.status === 'loading-preview') ||
-  //       (convertedFile && convertedFile.status === 'converting')) &&
-  //     this.previousStatus === 'in-review'
-  //   )
-  // }
+    return !(
+      (sourceFile && sourceFile.status === 'loading-preview') ||
+      (sourceFile && sourceFile.status === 'converting') ||
+      (convertedFile && convertedFile.status === 'loading-preview') ||
+      (convertedFile && convertedFile.status === 'converting')
+    )
+  }
 
   async run() {
     const bookComponent = await BookComponent.query(
