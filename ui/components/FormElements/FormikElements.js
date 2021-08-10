@@ -212,12 +212,11 @@ export const ToggleComponent = ({
   labelChecked,
   locked,
   disabled,
-  'data-test-id': dataTestId,
 }) => (
   <Wrapper>
     <Toggle
       checked={field.value}
-      data-test-id={dataTestId}
+      dataTestId={field.name}
       disabled={disabled}
       label={label}
       labelChecked={labelChecked}

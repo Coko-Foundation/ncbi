@@ -15,9 +15,7 @@ describe('Create Book workflow', () => {
     cy.get('input[name="abbreviation"]').type('testorg1')
     cy.get('input[name="email"]').type(organisation.email)
 
-    cy.get(
-      ':nth-child(2) > .Toggle__Wrapper-sc-1hc4adp-0 > .Toggle__ToggleUI-sc-1hc4adp-1 > .Toggle__ToggleButton-sc-1hc4adp-2 > .sc-htoDjs > svg',
-    ).click()
+    cy.get('[data-test-id="settings.word"]').click({ force: true })
 
     cy.get('button[data-test-id="save-new-organisation"]').click()
     cy.contains(organisation.name)
