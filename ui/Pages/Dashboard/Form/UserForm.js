@@ -130,8 +130,7 @@ const Basic = ({
   // team.role === 'previewer' ||
   // team.role === 'author'
 
-  const filterRolesFunder = team =>
-    team.role === 'orgAdmin' || team.role === 'awardee'
+  const filterRolesFunder = team => team.role === 'orgAdmin' // || team.role === 'awardee'
 
   const filter =
     organisation?.settings?.type === 'publisher'
