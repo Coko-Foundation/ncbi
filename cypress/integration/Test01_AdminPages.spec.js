@@ -193,35 +193,37 @@ describe('System Admin pages (Organisation)', () => {
     cy.get('[data-test-id="request-access"]').click()
   })
 
-  it('User cancel access request and request access to funder org', () => {
-    cy.login(user)
-    cy.get('[data-test-id="organizationaccess"]').click()
+  // this is not active as an option right now
 
-    cy.contains('Select organization name').type(
-      'Cypress Test Organisation{downarrow}{enter}',
-    )
+  // it('User cancel access request and request access to funder org', () => {
+  //   cy.login(user)
+  //   cy.get('[data-test-id="organizationaccess"]').click()
 
-    cy.get('[data-test-id="cancel-request-access"]').click()
-    cy.get('[data-test-id="organizationaccess"]').click()
+  //   cy.contains('Select organization name').type(
+  //     'Cypress Test Organisation{downarrow}{enter}',
+  //   )
 
-    cy.contains('Select organization name').type(
-      'another one{downarrow}{enter}',
-    )
+  //   cy.get('[data-test-id="cancel-request-access"]').click()
+  //   cy.get('[data-test-id="organizationaccess"]').click()
 
-    cy.contains(
-      'Provide a grant or contract number to verify your association to this funder organization',
-    )
+  //   cy.contains('Select organization name').type(
+  //     'another one{downarrow}{enter}',
+  //   )
 
-    cy.get('input[name="number"]').type('HHSN263201200074I')
-    cy.get('[data-test-id="clear-affiliation"]').click()
-    cy.get('input[name="number"]').type('HHSN263201200074I')
-    cy.get('[data-test-id="search-affiliation"]').click()
-    cy.get('input[name="[\'awardee.name\']"').type('Award name')
-    // eslint-disable-next-line cypress/no-unnecessary-waiting
-    cy.wait(6000)
-    cy.get('input[type="checkbox"]').check({ force: true })
-    cy.get('[data-test-id="request-access"]').click()
-  })
+  //   cy.contains(
+  //     'Provide a grant or contract number to verify your association to this funder organization',
+  //   )
+
+  //   cy.get('input[name="number"]').type('HHSN263201200074I')
+  //   cy.get('[data-test-id="clear-affiliation"]').click()
+  //   cy.get('input[name="number"]').type('HHSN263201200074I')
+  //   cy.get('[data-test-id="search-affiliation"]').click()
+  //   cy.get('input[name="[\'awardee.name\']"').type('Award name')
+  //   // eslint-disable-next-line cypress/no-unnecessary-waiting
+  //   cy.wait(6000)
+  //   cy.get('input[type="checkbox"]').check({ force: true })
+  //   cy.get('[data-test-id="request-access"]').click()
+  // })
 
   it('Reject usergeneral in publisher org', () => {
     cy.login(admin)
@@ -273,7 +275,7 @@ describe('System Admin pages (Organisation)', () => {
     cy.contains('Cypress Test Organisation').click()
     cy.contains('Users').click()
     cy.contains(user.givenName).click()
-    cy.get(':nth-child(4) > :nth-child(2) > :nth-child(2) svg').click()
+    cy.get('[data-test-id="teamMembers.3"]').click({ force: true })
     cy.get('[data-test-id="saveUserModal"]').click()
 
     cy.get('[aria-rowindex="1"] > [aria-colindex="6"]').should(
@@ -282,51 +284,43 @@ describe('System Admin pages (Organisation)', () => {
     )
   })
 
-  it('Accept user request in funder org', () => {
-    cy.login(admin)
-    cy.contains('Organizations').click()
-    cy.contains('another one').click()
-    cy.contains('Users').click()
-    cy.contains(user.givenName).click()
+  // Right now we do not list funder orgs
 
-    cy.get('input[name="teamMembers.[2].awardNumber"]').should(
-      'contain.value',
-      'HHSN263201200074I',
-    )
+  // it('Accept user request in funder org', () => {
+  //   cy.login(admin)
+  //   cy.contains('Organizations').click()
+  //   cy.contains('another one').click()
+  //   cy.contains('Users').click()
+  //   cy.contains(user.givenName).click()
 
-    cy.get('input[name="teamMembers.[2].awardeeAffiliation"]').should(
-      'contain.value',
-      'Award name',
-    )
+  //   cy.get('input[name="teamMembers.[2].awardNumber"]').should(
+  //     'contain.value',
+  //     'HHSN263201200074I',
+  //   )
 
-    cy.get('[data-test-id="accept-user-modal"]').click()
-    cy.contains('Enabled')
-    cy.get('[data-test-id="saveUserModal"]').click()
-    cy.contains(user.givenName)
-  })
+  //   cy.get('input[name="teamMembers.[2].awardeeAffiliation"]').should(
+  //     'contain.value',
+  //     'Award name',
+  //   )
 
-  it('View all Users from admin', () => {
-    cy.visit('/')
-    cy.login(admin)
-    cy.contains('Users').click()
-    cy.contains(generalUser.givenName)
+  //   cy.get('[data-test-id="accept-user-modal"]').click()
+  //   cy.contains('Enabled')
+  //   cy.get('[data-test-id="saveUserModal"]').click()
+  //   cy.contains(user.givenName)
+  // })
 
-    cy.get('.ReactVirtualized__Table__row').should($p => {
-      expect($p).to.have.length(3)
-    })
-  })
+  // this needs to be uncommented at the same time when we allow users to reqyest access to funder org
+  // it('User login and should have access in two org', () => {
+  //   cy.login(user)
 
-  it('User login and should have access in two org', () => {
-    cy.login(user)
+  //   cy.get('.ReactVirtualized__Table__row').should($p => {
+  //     // should have found 3 elements
+  //     expect($p).to.have.length(2)
+  //   })
 
-    cy.get('.ReactVirtualized__Table__row').should($p => {
-      // should have found 3 elements
-      expect($p).to.have.length(2)
-    })
-
-    cy.contains(organisation.name)
-    cy.contains(organisation2.name)
-  })
+  //   cy.contains(organisation.name)
+  //   cy.contains(organisation2.name)
+  // })
 
   it('Searches users ', () => {
     cy.login(admin)
