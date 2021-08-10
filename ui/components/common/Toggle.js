@@ -71,7 +71,7 @@ const Toggle = ({
   checked,
   onClick,
   locked,
-  'data-test-id': dataTestId,
+  dataTestId,
 }) => {
   const [isLocked, setLocked] = useState(locked)
 
@@ -127,6 +127,8 @@ const Toggle = ({
 Toggle.propTypes = {
   /** Boolean, determines if Toggle is checked */
   checked: PropTypes.bool,
+  /** Data-test-id used for testing */
+  dataTestId: PropTypes.string,
   /** Toggle disabled state */
   disabled: PropTypes.bool,
   /** Boolean, determines if Toggle is locked */
@@ -141,6 +143,7 @@ Toggle.propTypes = {
 
 Toggle.defaultProps = {
   checked: false,
+  dataTestId: null,
   disabled: false,
   locked: null,
   label: null,
