@@ -22,11 +22,7 @@ describe('Book Manager', () => {
     cy.get('input[name="name"]').type(organisation.name)
     cy.get('input[name="abbreviation"]').type('testorg1')
     cy.get('input[name="email"]').type(organisation.email)
-
-    cy.get(
-      ':nth-child(2) > .Toggle__Wrapper-sc-1hc4adp-0 > .Toggle__ToggleUI-sc-1hc4adp-1 > .Toggle__ToggleButton-sc-1hc4adp-2 > .sc-htoDjs > svg',
-    ).click()
-
+    cy.get('[data-test-id="settings.word"]').click({ force: true })
     cy.get('button[data-test-id="save-new-organisation"]').click()
     cy.contains(organisation.name).click()
     cy.get('button').get('[data-test-id="newBook"]').click()
@@ -116,24 +112,24 @@ describe('Book Manager', () => {
     })
 
     cy.contains(user.givenName).click()
-    cy.get(':nth-child(4) > :nth-child(1) > :nth-child(2) svg:first').click()
+    cy.get('[data-test-id="teamMembers.0"]').click({ force: true })
     cy.get('[data-test-id="saveUserModal"]').click()
     cy.contains(`User ${user.givenName} modified succesfully`)
     cy.reload()
     cy.contains(generalUser.givenName).click()
-    cy.get(':nth-child(4) > :nth-child(2) > :nth-child(2) svg').click()
+    cy.get('[data-test-id="teamMembers.3"]').click({ force: true })
     cy.get('[data-test-id="saveUserModal"]').click()
     cy.contains(`User ${generalUser.givenName} modified succesfully`)
     cy.reload()
     cy.contains(testUserBookTeam.givenName).click()
-    cy.get(':nth-child(4) > :nth-child(3) > :nth-child(2) svg').click()
+    cy.get('[data-test-id="teamMembers.3"]').click({ force: true })
     cy.get('[data-test-id="saveUserModal"]').click()
 
     cy.get('[aria-colindex="6"]').should($el => {
       expect($el).to.have.length(3)
-      expect($el.eq(0)).to.contain('Admin')
-      expect($el.eq(1)).to.contain('Editor')
-      expect($el.eq(2)).to.contain('Author')
+      expect($el.eq(0)).to.contain('Editor')
+      expect($el.eq(1)).to.contain('Admin')
+      expect($el.eq(2)).to.contain('Editor')
     })
   })
 
@@ -145,8 +141,8 @@ describe('Book Manager', () => {
     // check it only should have one options
 
     cy.get('#react-select-2-option-0').should($el => {
-      expect($el).to.have.length(1)
-      expect($el.eq(0)).to.contain(generalUser.givenName)
+      expect($el).to.have.length(2)
+      expect($el.eq(1)).to.contain(generalUser.givenName)
     })
     // to do: check that to a book we can only add users based on the role they have at the org users tab
   })
