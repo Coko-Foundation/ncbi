@@ -50,6 +50,14 @@ const bookComponent = {
       by: ['isSysAdmin', 'userIsEditor', 'userIsAuthor'],
       status: 'new-version',
     },
+    {
+      by: ['isSysAdmin', 'userIsAuthor', 'userIsEditor'],
+      status: 'new-upload',
+    },
+    {
+      by: ['isSysAdmin', 'userIsAuthor', 'userIsEditor'],
+      status: 'loading-preview',
+    },
   ],
 }
 
