@@ -30,7 +30,7 @@
     "test:setup:client": "pubsweet start:client",
     "test:setup:seed": "pubsweet migrate && node ./scripts/seeds",
     "test:setup:server": "pubsweet start:server",
-    "test:setup:server-and-client": "yarn test:setup:seed && yarn test:setup:client && yarn start-test test:setup:server 'http://localhost:3010/'"
+    "test:setup:server-and-client": "yarn test:setup:client && yarn start-test test:setup:server 'http://localhost:3010/' && yarn test:setup:seed"
   },
   "husky": {
     "hooks": {
@@ -157,7 +157,7 @@
     "copy-webpack-plugin": "^4.5.1",
     "css-loader": "^0.28.11",
     "cypress": "^8.0.0",
-    "cypress-file-upload": "^4.1.1",
+    "cypress-file-upload": "^5.0.8",
     "enzyme": "^3.11.0",
     "enzyme-adapter-react-16": "^1.15.2",
     "enzyme-to-json": "^3.4.4",
