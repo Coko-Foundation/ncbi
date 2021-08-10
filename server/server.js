@@ -12,7 +12,7 @@ const task = cron.schedule(
   },
   {
     scheduled: true,
-    timezone: 'America/New York',
+    timezone: 'America/New_York',
   },
 )
 

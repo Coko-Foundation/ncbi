@@ -1,4 +1,5 @@
 const ChapterPreview = require('./chapterPreview')
+const TocPreview = require('./tocPreview')
 const WordPackage = require('./wordPackage')
 const ChapterXmlConversion = require('./chapterXmlConversion')
 const WholeBookPreview = require('./wholeBookPreview')
@@ -16,6 +17,8 @@ class PackageFactory {
         : new ChapterPreview(options)
     } else if (packageType === 'preview') {
       packageInstance = new ChapterPreview(options)
+    } else if (packageType === 'tocPreview') {
+      packageInstance = new TocPreview(options)
     } else if (packageType === 'xmlConversion') {
       packageInstance = new ChapterXmlConversion(options)
     } else if (packageType === 'wholeBookPreview') {

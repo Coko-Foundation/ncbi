@@ -1,8 +1,9 @@
+/* eslint-disable no-plusplus */
+/* eslint-disable no-await-in-loop */
 /* eslint-disable no-param-reassign */
 /* eslint-disable no-return-await */
 /* eslint-disable class-methods-use-this */
 const { File } = require('@pubsweet/models')
-const FileType = require('file-type')
 
 const {
   logger: { getRawLogger },
@@ -13,22 +14,27 @@ const Book = require('../../../models/book/book')
 
 const logger = getRawLogger()
 class CreatePreview {
-  async handle({ bookComponent }) {
-    logger.info(`Create Toc for book: ${bookComponent.bookId}`)
-    const source = await XmlFactory.createToc(bookComponent.bookId)
+  async handle({ data: bookComponents }) {
+    for (let i = 0, len = bookComponents.length; i < len; i++) {
+      logger.info(`Create Toc for book: ${bookComponents[i].bookId}`)
 
-    const file = await File.query().insert({
-      category: 'toc',
-      fileSize: Buffer.byteLength(source),
-      mimeType: ((await FileType.fromBuffer(source)) || { mime: 'text/plain' })
-        .mime,
-      name: 'toc.xml',
-      source,
-    })
+      const source = Buffer.from(
+        await XmlFactory.createToc(bookComponents[i].bookId),
+      )
 
-    await Book.query()
-      .patch({ fileToc: file.id })
-      .findOne({ id: bookComponent.bookId })
+      const file = await File.query().insert({
+        category: 'toc',
+        fileSize: Buffer.byteLength(source),
+        mimeType: 'text/xml',
+        name: 'toc.xml',
+        source,
+      })
+
+      await Book.query()
+        .patch({ fileToc: file.id })
+        .findOne({ id: bookComponents[i].bookId })
+        .debug()
+    }
   }
 }
 

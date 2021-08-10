@@ -15,6 +15,7 @@ class TocPreview extends Package {
       chapter: 'toc',
       version: 1,
       xml_file: 'toc.xml',
+      thumb: null,
     }
   }
 
@@ -28,7 +29,11 @@ class TocPreview extends Package {
     return FTP_WORD_INPUT_PATH
   }
 
-  buildPackage() {
+  async buildPackage() {
+    const file = this.files.find(f => f.category === 'cover')
+
+    this.data.thumb = file.name || null
+
     const name = `${this.data.domain}.toc.1.${
       this.data[this.id]
     }.${moment().format('YYYY_MM_DD-hh_mm_ss')}`

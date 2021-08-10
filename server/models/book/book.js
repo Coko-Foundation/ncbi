@@ -117,6 +117,10 @@ class Book extends BaseModel {
           format: 'uuid',
           type: ['string', 'null'],
         },
+        fileToc: {
+          format: 'uuid',
+          type: ['string', 'null'],
+        },
         domainId: {
           type: ['string', 'null'],
         },
