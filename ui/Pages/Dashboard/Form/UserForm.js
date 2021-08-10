@@ -38,6 +38,7 @@ const ToggleTeam = ({
   const teamName = team.name === 'Org Admin' ? 'Organization Admin' : team.name
   return (
     <Toggle
+      dataTestId={field.name}
       label={teamName}
       onClick={value => {
         const currentValue = getIn(values, field.name)
@@ -60,6 +61,7 @@ const ToggleTeam = ({
 
 const ToggleStatus = ({ field, form: { setFieldValue, values }, ...props }) => (
   <Toggle
+    dataTestId={field.name}
     label="Disabled"
     labelChecked="Enabled"
     onClick={value => {
