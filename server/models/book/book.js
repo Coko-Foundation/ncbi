@@ -463,7 +463,7 @@ class Book extends BaseModel {
 
   async getBookComponentsByDivision(options) {
     const { model: BookComponent } = require('../bookComponent')
-    const { divisions } = await this.baseModel.getDivisions()
+    const { divisions } = await this.getDivisions()
 
     return Promise.all(
       divisions.map(async division => {
