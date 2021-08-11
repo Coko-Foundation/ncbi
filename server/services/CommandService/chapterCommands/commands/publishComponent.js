@@ -110,11 +110,12 @@ class PublishComponent {
       await domainChapter.executeCommand('ingestToPMC')
 
       await this.updateStatus('published')
-    } else {
-      await this.updateStatus('publish-failed')
+      return bookComponent
     }
 
-    return bookComponent
+    await this.updateStatus('publish-failed')
+
+    return false
   }
 
   async hasExactlyOneAgreement(domain) {
