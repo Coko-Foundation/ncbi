@@ -25,6 +25,9 @@ class XmlToc extends XmlBuilder {
     const bookMeta = new BookMeta(this.data, this.context)
 
     const tocDiv = this.data.divisions.map(div => {
+      if (div.bookComponents && div.bookComponents.length === 0)
+        return undefined
+
       if (
         div.label === 'body' &&
         this.data.settings.toc.order_chapters_by === 'alphabetical'

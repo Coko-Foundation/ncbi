@@ -1,4 +1,5 @@
 /* eslint-disable class-methods-use-this */
+const dateFormat = require('dateformat')
 const XmlBuilder = require('./xmlBuilder')
 const ContribGroup = require('./contribGroup')
 
@@ -68,19 +69,21 @@ class TocEntry extends XmlBuilder {
     }
 
     if (this.context.settings.toc.documentHistory === true) {
+      // Here we want to make sure months and days are leading zero formatted
+      // if they are single digits
       chapterLevelDates = `${
         this.data.metadata.date_created
-          ? `<?date-created ${this.data.metadata.date_created.replace(
-              /-/g,
-              '',
+          ? `<?date-created ${dateFormat(
+              this.data.metadata.date_created,
+              'yyyymmdd',
             )}?>`
           : ''
       }
       ${
         this.data.metadata.date_updated
-          ? `<?date-updated ${this.data.metadata.date_updated.replace(
-              /-/g,
-              '',
+          ? `<?date-updated ${dateFormat(
+              this.data.metadata.date_updated,
+              'yyyymmdd',
             )}?>`
           : ''
       }`
