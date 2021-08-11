@@ -6,10 +6,13 @@ const TocEntry = require('./tocEntry')
 const TitleGroup = require('./titleGroup')
 
 const ContentType = {
-  backMatter: 'back-matter',
+  // https://jats.nlm.nih.gov/extensions/bits/tag-library/2.0/element/book-back.html
+  backMatter: 'book-back',
   body: 'book-body',
   frontMatter: 'front-matter',
 }
+
+const alphaindexPI = '<?alpha-index-location?>'
 
 class TocDiv extends XmlBuilder {
   get mainTag() {
@@ -36,7 +39,9 @@ class TocDiv extends XmlBuilder {
 
   get children() {
     if (this.data.group === 'alpha-index') {
-      return this.groupEntriesByFirstLetter(this.data.tocEntries).map(
+      const alphaindexEntries = this.groupEntriesByFirstLetter(
+        this.data.tocEntries,
+      ).map(
         entry =>
           new TocDiv(
             {
@@ -47,6 +52,8 @@ class TocDiv extends XmlBuilder {
             this.context,
           ),
       )
+
+      return alphaindexEntries
     }
 
     const entries = this.data.tocEntries.map(toc => {
@@ -61,6 +68,14 @@ class TocDiv extends XmlBuilder {
     }
 
     return flatten(titleGroup.concat(entries))
+  }
+
+  contentHook(content) {
+    if (this.data.group === 'alpha-index') {
+      return `${alphaindexPI}${content.join('')}`
+    }
+
+    return content.join('')
   }
 
   groupEntriesByFirstLetter(data) {

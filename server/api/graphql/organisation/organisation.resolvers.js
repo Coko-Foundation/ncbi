@@ -1,7 +1,7 @@
 /* eslint-disable no-return-await */
 /* eslint-disable no-param-reassign */
 
-const { flatten, get } = require('lodash')
+const { flatten, get, sortBy } = require('lodash')
 
 const { Organisation, Team } = require('@pubsweet/models')
 
@@ -10,6 +10,7 @@ const { SearchService, Publisher } = require('../../../services')
 const getOrganisations = async (_, args) => {
   const searchedOrganisations = new SearchService(Organisation, {
     filter: get(args, 'input.search.criteria'),
+    sort: get(args, 'input.sort'),
   })
 
   let results = await searchedOrganisations.search()
@@ -73,11 +74,15 @@ const getOrganisation = async (_, args, ctx) => {
     }
   })
 
+  const nameSorter = user => user.givenName.toLowerCase()
+  const surnameSorter = user => user.surname.toLowerCase()
+  const usernameSorter = user => user.username.toLowerCase()
+
   return {
     ...organization,
     users: {
       metadata: { skip: 0, take: 10, total: users.length },
-      results: users,
+      results: sortBy(users, [nameSorter, surnameSorter, usernameSorter]),
     },
     teams,
   }

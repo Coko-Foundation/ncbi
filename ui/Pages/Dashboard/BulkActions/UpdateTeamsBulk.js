@@ -29,20 +29,24 @@ export default ({
   const [modalIsOpen, setIsOpen] = useState(false)
   const [team, setTeam] = useState({})
 
-  const [updateUserTeam] = useMutation(query.UPDATE_MEMBER_TEAMS)
-  const [checkAll] = useMutation(query.CHECKALL_ORGANISATION_USER)
+  const [updateUserTeam, { loading }] = useMutation(query.UPDATE_MEMBER_TEAMS)
+
+  const [checkAll, { loading: loadingAll }] = useMutation(
+    query.CHECKALL_ORGANISATION_USER,
+  )
+
+  const mutationsLoading = loading || loadingAll
+
   const organisationId = organization?.id
 
   const options = []
 
   const filterRolesPublisher = tm =>
-    tm.role === 'editor' ||
-    tm.role === 'orgAdmin' ||
-    tm.role === 'previewer' ||
-    tm.role === 'author'
+    tm.role === 'editor' || tm.role === 'orgAdmin'
+  // || tm.role === 'previewer' ||
+  // tm.role === 'author'
 
-  const filterRolesFunder = tm =>
-    tm.role === 'orgAdmin' || tm.role === 'awardee'
+  const filterRolesFunder = tm => tm.role === 'orgAdmin' // || tm.role === 'awardee'
 
   const filter =
     organization?.settings?.type === 'publisher'
@@ -61,9 +65,11 @@ export default ({
     })
   })
 
-  const disabled = users
-    .filter(usr => selectedRows.includes(usr.id))
-    .every(sel => sel.status === 'unverified' || sel.status === 'disabled')
+  const disabled =
+    mutationsLoading ||
+    users
+      .filter(usr => selectedRows.includes(usr.id))
+      .every(sel => sel.status === 'unverified' || sel.status === 'disabled')
 
   const onlyEnabled = users
     .filter(usr => selectedRows.includes(usr.id))
@@ -74,7 +80,7 @@ export default ({
       <Dropdown
         dataTestId="bulk-update-teams"
         direction="up"
-        disabled={selectedRows.length > 0 ? disabled : false}
+        disabled={selectedRows.length > 0 ? disabled : true}
         itemsList={options}
         primary
       >
@@ -99,14 +105,24 @@ export default ({
                     role: team.role,
                   },
                 },
-              }).then(() => {
-                setSelectedRows([])
-                setIsOpen(false)
-
-                if (!onlyEnabled) {
-                  Notification({ message, type: 'warning' })
-                }
               })
+                .then(() => {
+                  setSelectedRows([])
+                  setIsOpen(false)
+
+                  if (!onlyEnabled) {
+                    Notification({ message, type: 'warning' })
+                  }
+                })
+                .catch(res => {
+                  console.error(res)
+
+                  Notification({
+                    message: 'Could not update',
+                    type: 'danger',
+                    title: 'Error',
+                  })
+                })
             } else {
               updateUserTeam({
                 refetchQueries: [
@@ -121,14 +137,24 @@ export default ({
 
                   role: team.role,
                 },
-              }).then(() => {
-                setIsOpen(false)
-                setSelectedRows([])
-
-                if (!onlyEnabled) {
-                  Notification({ message, type: 'warning' })
-                }
               })
+                .then(() => {
+                  setIsOpen(false)
+                  setSelectedRows([])
+
+                  if (!onlyEnabled) {
+                    Notification({ message, type: 'warning' })
+                  }
+                })
+                .catch(res => {
+                  console.error(res)
+
+                  Notification({
+                    message: 'Could not update',
+                    type: 'danger',
+                    title: 'Error',
+                  })
+                })
             }
           }}
           modalIsOpen={modalIsOpen}

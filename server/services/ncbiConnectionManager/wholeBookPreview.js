@@ -12,8 +12,8 @@ class WholeBookPreview extends Package {
 
     this.data = {
       ...this.data,
-      release: false,
-      target_database: 'dev',
+      release: options.release || false,
+      target_database: options.target_database || 'dev',
       thumb: null,
       main_xml: null,
     }

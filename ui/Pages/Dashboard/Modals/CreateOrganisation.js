@@ -11,7 +11,7 @@ import {
   ModalHeader,
   Notification,
   Button,
-  Spinner,
+  FixedLoader,
 } from '../../../components'
 import { FormOrganisation } from '../Form'
 import ConstantsContext from '../../../../app/constantsContext'
@@ -28,14 +28,7 @@ const CreateOrganisationModal = props => {
   return (
     <Modal isOpen={isOpen} onClose={onClose}>
       <ModalHeader hideModal={onClose}>
-        {loading ? (
-          <>
-            <Spinner />
-            Creating organization
-          </>
-        ) : (
-          s('pages.button.newOrg')
-        )}
+        {loading ? <>Creating organization</> : s('pages.button.newOrg')}
       </ModalHeader>
 
       <ModalBody>
@@ -105,7 +98,7 @@ const CreateOrganisationModal = props => {
           }}
           status="primary"
         >
-          {s('form.save')}
+          {loading ? 'Saving...' : 'Save'}
         </Button>
 
         <Button
@@ -115,9 +108,10 @@ const CreateOrganisationModal = props => {
           outlined
           status="primary"
         >
-          {s('form.cancel')}
+          {loading ? 'Close' : 'Cancel'}
         </Button>
       </ModalFooter>
+      {!isOpen && loading && <FixedLoader title="Createing organization..." />}
     </Modal>
   )
 }

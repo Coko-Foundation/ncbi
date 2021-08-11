@@ -24,6 +24,7 @@ const SupplementaryFiles = ({
   saveFileFn,
   isUploading,
   deleteFileMutation,
+  deletingFile,
   title = 'Supplementary',
   selectedRows,
   setSelectedRows,
@@ -124,18 +125,22 @@ const SupplementaryFiles = ({
       width: 250,
     },
     {
-      cellRenderer: () => ({ cellData, rowData }) => (
-        <>
-          {moment.utc(cellData).utcOffset(moment().utcOffset()).format('L LT')}{' '}
-          {rowData.owner
+      cellRenderer: () => ({ cellData, rowData }) =>
+        `${
+          rowData.copied ? `Copied from V${parseInt(versionName, 10) - 1} ` : ''
+        }${moment
+          .utc(cellData)
+          .utcOffset(moment().utcOffset())
+          .format('L LT')}  ${
+          rowData.owner
             ? `by ${getDisplayName(rowData.owner)}`
-            : 'by system [FTP]'}
-        </>
-      ),
+            : 'by system [FTP]'
+        }`,
+
       dataKey: 'created',
       disableSort: true,
       label: 'Uploaded ',
-      width: 400,
+      width: 800,
     },
     {
       cellRenderer: () => ({ cellData, rowData }) => {
@@ -152,6 +157,7 @@ const SupplementaryFiles = ({
           <FlexSpace>
             <ConfirmDeleteSupplementaryFile
               deleteFileMutation={deleteFileMutation}
+              deletingFile={deletingFile}
               disabled={disableUploadButton}
               fileDetails={rowData}
               filesList={supplementary}

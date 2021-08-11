@@ -20,7 +20,6 @@ import {
   TableWithToolbar,
   ActionBar,
   Button,
-  Spinner,
   FixedLoader,
   Dropdown as uiDropdown,
 } from '../../../components'
@@ -73,14 +72,14 @@ const Files = ({ values = {}, canUpload }) => {
   const allowPdfXmlVendor =
     workflow === 'pdf' && (isPDF2XMLVendor || isSysAdmin)
 
-  const [
-    uploadBookComponent,
-    { loading: isUploading, error: uploadError },
-  ] = useMutation(query.UPLOAD_CONVERT_FILE)
-
-  const [updateTagFile, { error: updateTagError }] = useMutation(
-    query.UPDATETAGFILE,
+  const [uploadBookComponent, { loading: isUploading }] = useMutation(
+    query.UPLOAD_CONVERT_FILE,
   )
+
+  const [
+    updateTagFile,
+    { loading: loadingTagUpdate, error: updateTagError },
+  ] = useMutation(query.UPDATETAGFILE)
 
   const saveTagFile = ({ tag, fileId }) => {
     updateTagFile({
@@ -122,15 +121,18 @@ const Files = ({ values = {}, canUpload }) => {
         versionName: parseInt(versionName, 10),
         category: 'source',
       },
-    }).then(() => {
-      dispatch()
     })
+      .then(() => {
+        dispatch()
+      })
+      .catch(res => {
+        console.error(res)
 
-    if (uploadError)
-      Notification({
-        message: 'Could not upload file ',
-        type: 'danger',
-        title: 'Error',
+        Notification({
+          message: 'Could not upload file ',
+          type: 'danger',
+          title: 'Error',
+        })
       })
   }
 
@@ -173,6 +175,7 @@ const Files = ({ values = {}, canUpload }) => {
       'loading-preview',
       'failed',
       'publishing',
+      'published',
       'publish-failed',
     ].includes(status) || inReviewConverting()
 
@@ -186,6 +189,7 @@ const Files = ({ values = {}, canUpload }) => {
       'loading-preview',
       'failed',
       'publishing',
+      'published',
       'publish-failed',
     ].includes(status) || inReviewConverting()
 
@@ -236,6 +240,7 @@ const Files = ({ values = {}, canUpload }) => {
       'failed',
       'tagging',
       'publishing',
+      'published',
       'new-book',
       'publish-failed',
     ].includes(status)
@@ -243,7 +248,7 @@ const Files = ({ values = {}, canUpload }) => {
   //  //#endregion
 
   // #region  supplementary files
-  const [deleteFile] = useMutation(query.DELETE_FILE)
+  const [deleteFile, { loading: deletingFile }] = useMutation(query.DELETE_FILE)
 
   const [uploadFiles, { loading: isLoadingSup }] = useMutation(
     query.UPLOAD_FILE,
@@ -434,6 +439,7 @@ const Files = ({ values = {}, canUpload }) => {
                 <SupplementaryFiles
                   checkboxColumn={checkboxColumn}
                   deleteFileMutation={deleteFile}
+                  deletingFile={deletingFile}
                   disableUploadButton={disableUploadPDFs}
                   files={pdf || []}
                   hideButtonUpload={
@@ -455,6 +461,7 @@ const Files = ({ values = {}, canUpload }) => {
               <SupplementaryFiles
                 checkboxColumn={checkboxColumn}
                 deleteFileMutation={deleteFile}
+                deletingFile={deletingFile}
                 disableUploadButton={disableUploadSupplementary}
                 files={supplementaryFiles}
                 hideButtonUpload={canUpload}
@@ -470,6 +477,7 @@ const Files = ({ values = {}, canUpload }) => {
                 canUpload={canUpload}
                 checkboxColumn={checkboxColumn}
                 deleteFileMutation={deleteFile}
+                deletingFile={deletingFile}
                 disableUploadButton={disableUploadImages}
                 files={images || []}
                 isUploading={isLoadingSup}
@@ -483,6 +491,7 @@ const Files = ({ values = {}, canUpload }) => {
               <Support
                 checkboxColumn={checkboxColumn}
                 deleteFileMutation={deleteFile}
+                deletingFile={deletingFile}
                 disableUploadButton={disableUploadSupport}
                 files={supportFiles || []}
                 hideButtonUpload={workflow === 'pdf' && canUpload}
@@ -503,18 +512,11 @@ const Files = ({ values = {}, canUpload }) => {
                 workflow={workflow}
               />
             </Wrapper>
-            {isLoadingSubmit && (
-              <FixedLoader>
-                <Spinner />
-                Submitting files...
-              </FixedLoader>
-            )}
-            {reconvertingBc && (
-              <FixedLoader>
-                <Spinner />
-                Reloading Preview...
-              </FixedLoader>
-            )}
+
+            {isLoadingSubmit && <FixedLoader title="Submitting files..." />}
+            {reconvertingBc && <FixedLoader title=" Reloading preview..." />}
+            {loadingTagUpdate && <FixedLoader title=" Updateing tags ..." />}
+            {deletingFile && <FixedLoader title=" Deleting file ..." />}
             <ActionBar
               leftComponent={[
                 <Button
@@ -533,6 +535,14 @@ const Files = ({ values = {}, canUpload }) => {
                       variables: {
                         id,
                       },
+                    }).catch(res => {
+                      console.error(res)
+
+                      Notification({
+                        message: 'Could not reload preview',
+                        type: 'danger',
+                        title: 'Error',
+                      })
                     })
                   }}
                   outlined

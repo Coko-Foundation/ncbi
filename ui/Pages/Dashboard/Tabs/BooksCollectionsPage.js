@@ -26,12 +26,7 @@ import SelectField from '../../../components/FormElements/SelectField'
 import { ErrorIcon, QueryIcon } from '../../../components/Icons'
 // import CurrentUserContext from '../../../../app/userContext'
 
-import {
-  DeleteBulk,
-  ArchiveBulk,
-  DownloadBulk,
-  PublishBulk,
-} from '../BulkActions'
+import { DeleteBulk } from '../BulkActions'
 import CreateBook from '../Modals/CreateBook'
 
 import Collection from '../Modals/CreateCollection'
@@ -140,7 +135,8 @@ const BooksCollectionsPage = ({
   const bookQuery = query.GET_DASHBOARD
 
   const getErrorAsignees = (errors, chapterIndependently) => {
-    const asignes = errors.map(err => err.assignee).sort()
+    const asignes = errors.filter(x => x.severity === 'error')
+
     const unique = uniq(asignes)
 
     if (unique.length) {
@@ -272,14 +268,14 @@ const BooksCollectionsPage = ({
       },
       dataKey: 'status',
       disableSort: true,
-      width: 350,
+      width: 400,
       label: 'Errors',
     },
   ]
 
   const tools = {
-    left: [PublishBulk],
-    right: [DownloadBulk, ArchiveBulk, DeleteBulk],
+    left: [],
+    right: [DeleteBulk], // [DownloadBulk, ArchiveBulk, DeleteBulk],
   }
 
   useMenu({
@@ -402,7 +398,6 @@ const BooksCollectionsPage = ({
                 { value: 'error', label: s('status.error') },
                 { value: 'preview', label: s('status.preview') },
                 { value: 'in-review', label: s('status.inReview') },
-                { value: 'pre-published', label: s('status.pre-published') },
                 { value: 'published', label: s('status.published') },
               ]}
               placeholder="Status"

@@ -51,15 +51,16 @@ class XmlBase {
       let value = {}
 
       const location = this.chooseExistingPath(path)
+      const [node, attribute] = location.split(':')
 
-      if (path.type === 'attribute') {
-        value = this.xmlObject(location).attr(path.name || field)
+      if (attribute) {
+        value = this.xmlObject(node).attr(attribute)
       } else if (path.children) {
-        value = this.xmlObject(location)
+        value = this.xmlObject(node)
           .children()
           .filter((i, el) => el.name.includes(path.children))
       } else {
-        value = this.xmlObject(location).html()
+        value = this.xmlObject(node).html()
       }
 
       this.model[field] = this[field] ? this[field](value) : value
@@ -71,8 +72,16 @@ class XmlBase {
       let found = null
 
       path.location.forEach(loc => {
-        if (this.xmlObject('*').is(loc) && !found) {
-          found = loc
+        const [node, attribute] = loc.split(':')
+
+        if (this.xmlObject('*').is(node)) {
+          if (attribute) {
+            if (!!this.xmlObject(node).attr(attribute) && !found) {
+              found = loc
+            }
+          } else if (!found) {
+            found = loc
+          }
         }
       })
 
@@ -86,27 +95,11 @@ class XmlBase {
     return {
       id: {
         path: {
-          location: this.root,
-          type: 'attribute',
-        },
-      },
-      type: {
-        path: {
-          location: this.root,
-          name: `content-type`,
-          type: 'attribute',
+          location: `${this.root}:id`,
         },
       },
     }
   }
-
-  // type(value) {
-  //   if (this.root === 'book-app' || this.root === 'book-part') {
-  //     return value
-  //   }
-
-  //   return this.root
-  // }
 }
 
 module.exports = XmlBase

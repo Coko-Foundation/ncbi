@@ -176,14 +176,14 @@ const Basic = ({
           setFieldValue('organizationType', e.orgType)
         }}
         options={
-          data?.getOrganisations?.results?.map(
-            ({ id, name, settings, teams }) => ({
+          data?.getOrganisations?.results
+            ?.filter(x => x.settings.type === 'publisher')
+            .map(({ id, name, settings, teams }) => ({
               label: name,
               value: id,
               orgType: settings.type,
               teams,
-            }),
-          ) || []
+            })) || []
         }
         placeholder="Select organization name"
       />

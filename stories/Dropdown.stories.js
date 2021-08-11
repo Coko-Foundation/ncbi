@@ -1,6 +1,6 @@
 import React from 'react'
 import styled from 'styled-components'
-import { Dropdown } from '../ui/components'
+import Dropdown from '../ui/components/Dropdown'
 
 const LargeDiv = styled.div`
   display: flex;
@@ -22,9 +22,11 @@ export const DropDownButtonPrimary = () => (
     Test
   </Dropdown>
 )
+
 export const DropDownButtonSecondary = () => (
   <Dropdown itemsList={itemsList}>Test Test dsfsdgs dsgdsgdsg</Dropdown>
 )
+
 export const DropDownButtonUp = () => (
   <LargeDiv>
     <Dropdown direction="up" itemsList={itemsList} primary>
@@ -32,11 +34,13 @@ export const DropDownButtonUp = () => (
     </Dropdown>
   </LargeDiv>
 )
+
 export const DropDownButtonPrimaryIcon = () => (
   <Dropdown icon="user" itemsList={itemsList} primary>
     Test
   </Dropdown>
 )
+
 export const DropDownButtonIconEnd = () => (
   <Dropdown icon="user" iconPosition="end" itemsList={itemsList} secondary>
     Test dsfsdgs dsgdsgdsg Test dsfsdgs dsgdsgdsg

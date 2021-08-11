@@ -69,15 +69,22 @@ const Basic = ({
     values.settings.type || 'publisher',
   )
 
-  const { data, loading } = useQuery(query.GET_ALL_USERS)
+  const { data, loading } = useQuery(query.GET_ALL_USERS, {
+    variables: {
+      input: {
+        sort: {
+          direction: 'asc',
+          field: ['givenName', 'lastName', 'username'],
+        },
+      },
+    },
+  })
 
   useEffect(() => {
     if (checkedOption) {
       setFieldValue('settings.type', checkedOption)
     }
   }, [checkedOption])
-
-  if (loading) return null
 
   return (
     <Form onSubmit={handleSubmit} style={{ width: '100%' }}>
@@ -215,15 +222,19 @@ const Basic = ({
                 ])
               }
             }}
-            options={data?.searchUsers.results
-              ?.filter(user => user.auth.isSysAdmin)
-              ?.map(item => ({
-                value: item.id,
-                label:
-                  item.givenName && item.surname
-                    ? `${item.givenName} ${item.surname}`
-                    : item.username,
-              }))}
+            options={
+              !loading
+                ? data?.searchUsers.results
+                    ?.filter(user => user.auth.isSysAdmin)
+                    ?.map(item => ({
+                      value: item.id,
+                      label:
+                        item.givenName && item.surname
+                          ? `${item.givenName} ${item.surname}`
+                          : item.username,
+                    }))
+                : []
+            }
             placeholder={s('form.selectUsers')}
             secondaryLabel={s('form.username')}
           />

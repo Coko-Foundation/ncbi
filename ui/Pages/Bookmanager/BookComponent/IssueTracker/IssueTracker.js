@@ -88,7 +88,10 @@ const columns = [
 const IssueTracker = ({ bookComponentId }) => {
   const [hideClosed, setHideClosed] = useState(true)
 
-  const [updateIssue] = useMutation(query.UPDATE_ISSUE)
+  const [updateIssue, { loading: updateingIssue }] = useMutation(
+    query.UPDATE_ISSUE,
+  )
+
   const [createComment] = useMutation(query.NEW_COMMENT)
 
   const [issue, setIssue] = useState({})
@@ -139,13 +142,23 @@ const IssueTracker = ({ bookComponentId }) => {
   }
 
   const CloseIssue = () => (
-    <Button key="1" onClick={() => updateStatus('closed')} outlined>
+    <Button
+      disabled={updateingIssue}
+      key="1"
+      onClick={() => updateStatus('closed')}
+      outlined
+    >
       Close Issue
     </Button>
   )
 
   const OpenIssue = () => (
-    <Button key="2" onClick={() => updateStatus('open')} outlined>
+    <Button
+      disabled={updateingIssue}
+      key="2"
+      onClick={() => updateStatus('open')}
+      outlined
+    >
       Reopen Issue
     </Button>
   )
@@ -176,6 +189,7 @@ const IssueTracker = ({ bookComponentId }) => {
     <Page>
       <TopButtons pushRightAfter={2}>
         <Button
+          disabled={updateingIssue}
           onClick={e => {
             setIssue({})
             setIsOpen(true)
@@ -186,6 +200,7 @@ const IssueTracker = ({ bookComponentId }) => {
         </Button>
 
         <Button
+          disabled={updateingIssue}
           onClick={() => {
             setHideClosed(!hideClosed)
           }}

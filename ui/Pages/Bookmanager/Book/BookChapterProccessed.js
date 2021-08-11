@@ -3,7 +3,7 @@ import React, { useEffect, useContext, useState } from 'react'
 import styled from 'styled-components'
 import { useQuery, useMutation, useApolloClient } from '@apollo/client'
 import { getOperationName } from '@apollo/client/utilities'
-import { cloneDeep } from 'lodash'
+import { cloneDeep, isEmpty } from 'lodash'
 import { useHistory, useParams } from 'react-router-dom'
 
 import { th } from '@pubsweet/ui-toolkit'
@@ -24,14 +24,13 @@ import {
   Checkbox,
   Accordion,
   ButtonGroup,
-  Spinner,
   FixedLoader,
 } from '../../../components'
 
 import { canUploadBulk, canPublishMultiple } from '../../../common/userRights'
 import { FilterButton } from '../../Filters'
 import useMenu from '../../../common/useMenu'
-import { ConfirmPublishing, ReadyToPublishModal } from '../BookComponent'
+import { ConfirmPublishing, ConfirmReviewPublish } from '../BookComponent'
 import {
   BookMetadata,
   BookSettings,
@@ -94,12 +93,14 @@ const BookManagerPage = () => {
   const { bookId, organizationid } = useParams()
   const client = useApolloClient()
 
+  const [confimIsOpen, setConfimIsOpen] = useState(false)
+  const [reviewConfirmIsOpen, setReviewConfirmIsOpen] = useState(false)
+
   const [selectedRows, setSelectedRows] = useState([])
   const [collapseAll, setcollapseAll] = useState(false)
   const [selectAll, setSelectAll] = useState(false)
   const [collapsed, setCollapsed] = useState([])
   const [treeList, setTreeList] = useState()
-  const [modalIsOpen, setIsOpen] = useState(false)
   const [modalPartIsOpen, setPartIsOpen] = useState(false)
   const [modalValues, setModalValues] = useState({})
 
@@ -123,36 +124,22 @@ const BookManagerPage = () => {
 
   const organization = organizationData?.getOrganisation
 
-  const { workflow } = data?.getBook
-  const { chapterIndependently } = data?.getBook.settings
+  const workflow = data?.getBook.workflow
+  const chapterIndependently = data?.getBook.settings.chapterIndependently
   const isXML = workflow === XML
   // const isPDF = workflow === PDF
 
-  const [updateBookComponentOrder] = useMutation(
+  const [updateBookComponentOrder, { loading: updateingOrder }] = useMutation(
     query.UPDATE_BOOK_COMPONENT_ORDER,
-  )
-
-  const [readyToPublishComponents] = useMutation(
-    query.BOOK_COMPONENT_READY_TO_PUBLISH,
   )
 
   const [submitComponentsFn, { loading: isSubmiting }] = useMutation(
     query.SUBMIT_BOOK_COMPONENTS,
   )
 
-  const setReadyToPublish = () => {
-    readyToPublishComponents({
-      // refetchQueries: getOperationName([query.GET_BOOK_USERS]),
-      variables: {
-        bookComponents: selectedRows.map(selected => ({
-          id: selected.id,
-          status: 'pre-published',
-        })),
-      },
-    })
-
-    setSelectedRows([])
-  }
+  const [publishBookComponent, { loading: publishing }] = useMutation(
+    query.BOOK_COMPONENT_PUBLISH,
+  )
 
   const submitComponents = () => {
     submitComponentsFn({
@@ -168,31 +155,6 @@ const BookManagerPage = () => {
     })
   }
 
-  const disablePublish = row => {
-    const hasPreviewLink = row.metadata.url !== '' && row.metadata.url !== null
-
-    // if we have preview link
-    if (hasPreviewLink) {
-      return !data?.getBook.settings.requireApprovalPreview
-        ? row?.status === 'pre-published'
-        : row?.status === 'preview'
-    }
-
-    return true
-  }
-
-  const Publish =
-    selectedRows.length > 0
-      ? selectedRows.every(x => !disablePublish(x))
-      : false
-
-  const body = data?.getBook.divisions.find(div => div.label === 'body')
-
-  const selectedBodyChapters =
-    selectedRows.length > 0
-      ? selectedRows.every(x => x.divisionId === body?.id)
-      : false
-
   const inReviewConverting = bc => {
     if (bc.status === 'in-review') {
       return (
@@ -206,52 +168,61 @@ const BookManagerPage = () => {
     return false
   }
 
-  const readyToPublish =
+  const disablePublish = row => {
+    // if we have preview link
+    if (!isEmpty(row.metadata.url)) {
+      return (
+        !['in-review', 'preview', 'approved'].includes(row?.status) ||
+        inReviewConverting(row)
+      )
+    }
+
+    return true
+  }
+
+  const DisablePublish =
+    selectedRows.length > 0 &&
+    selectedRows.filter(x => disablePublish(x)).length > 0
+
+  const body = data?.getBook.divisions.find(div => div.label === 'body')
+
+  const selectedBodyChapters =
     selectedRows.length > 0
-      ? selectedRows.every(x => {
-          const allowedStatuses = ['preview', 'approve', 'in-review']
-
-          if (x.status === 'in-review') return !inReviewConverting(x)
-
-          return allowedStatuses.includes(x.status)
-        })
-      : false
-
-  const showReadyToPublishModal =
-    selectedRows?.length > 0
-      ? selectedRows.filter(x => x.status === 'in-review')?.length > 0
+      ? selectedRows.every(x => x.divisionId === body?.id)
       : false
 
   const { currentUser } = useContext(CurrentUserContext)
   const canUpload = canUploadBulk({ currentUser, organizationid, bookId })
 
-  const canPublishBc = canPublishMultiple({
-    currentUser,
-    organizationid,
-    bookId: data?.getBook.id,
-    bookComponentId: selectedRows.map(x => x.id),
-  })
+  const canPublishBc =
+    canPublishMultiple({
+      currentUser,
+      organizationid,
+      bookId: data?.getBook.id,
+      bookComponentId: selectedRows.map(x => x.id),
+    }) && data?.getBook.settings.approvalOrgAdminEditor
 
-  // Data and columns for Ready to publish
-  const columns = [
-    {
-      dataKey: 'title',
-      dynamicHeight: true,
-      label: 'Title',
-    },
-    {
-      dataKey: 'approve',
-      label: 'Approved',
-    },
-    {
-      dataKey: 'revise',
-      label: 'Revise',
-    },
-    {
-      dataKey: 'pending',
-      label: 'Pending',
-    },
-  ]
+  const publishBookcompFn = selectedBookComponents => {
+    return publishBookComponent({
+      refetchQueries: [getOperationName(query.GET_BOOK_USERS)],
+      variables: {
+        bookComponent: selectedBookComponents
+          .filter(sel => sel.checked)
+          .map(item => item.id),
+      },
+    })
+      .then(() => {
+        setConfimIsOpen(false)
+        setReviewConfirmIsOpen(false)
+      })
+      .catch(e => {
+        Notification({
+          type: 'danger',
+          message: e.message || "Can't publish",
+          title: 'Error',
+        })
+      })
+  }
 
   const getReviewData = () => {
     const userRoles = data?.getBook.teams.filter(
@@ -287,6 +258,7 @@ const BookManagerPage = () => {
 
       if (component.status === 'preview') {
         return {
+          id: component.id,
           title: component.title,
           approved: 'No review requested',
           revise: '',
@@ -316,6 +288,7 @@ const BookManagerPage = () => {
       const revisedUsers = getUserList(revised, allPreviewers)
 
       return {
+        id: component.id,
         title: component.title,
         approved: approvedUsers,
         revise: revisedUsers,
@@ -709,6 +682,14 @@ const BookManagerPage = () => {
                       index,
                       partId: idPart,
                     },
+                  }).catch(res => {
+                    console.error(res)
+
+                    Notification({
+                      message: 'Could not update order',
+                      type: 'danger',
+                      title: 'Error',
+                    })
                   })
                 } else {
                   if (!correctDivision) {
@@ -730,51 +711,34 @@ const BookManagerPage = () => {
           </Accordion>,
           sectionIndex !== 2 ? <Line key="line" /> : '',
         ])}
-
         <Space />
 
-        {isSubmiting && (
-          <FixedLoader>
-            <Spinner />
-
-            <span>Submitting Files...</span>
-          </FixedLoader>
-        )}
+        {publishing && <FixedLoader title="Publishing in progress..." />}
+        {isSubmiting && <FixedLoader title="Submitting Files..." />}
+        {updateingOrder && <FixedLoader title="Updating order" />}
+        {/*  todo: should we remove this?  */}
       </Root>
 
       <ActionBar
         leftComponent={
           <ButtonGroup>
             {canPublishBc && (
-              <ConfirmPublishing
-                book={data?.getBook}
-                bookComponents={selectedRows}
-                data-test-id="update-book-component-status"
-                disabled={!Publish}
-                key="1-update-book-component-status"
-              />
-            )}
-
-            {data?.getBook.settings.requireApprovalPreview && (
               <Button
-                background={th('colorPrimary')}
-                data-test-id="update-book-component-status"
-                disabled={!readyToPublish}
-                icon="check"
-                key="2-update-book-component-status"
+                dataTestId="book-comp-publish"
+                disabled={
+                  selectedRows.length === 0 || publishing || DisablePublish
+                }
                 onClick={() => {
-                  if (showReadyToPublishModal) {
-                    setIsOpen(true)
-                  } else {
-                    setReadyToPublish()
-                  }
+                  data?.getBook.settings.approvalPreviewer
+                    ? setReviewConfirmIsOpen(true)
+                    : setConfimIsOpen(true)
                 }}
-                primary
-                size="small"
+                status="primary"
               >
-                Ready to publish
+                {publishing ? 'Publishing...' : 'Publish'}
               </Button>
             )}
+
             <Button
               data-test-id="submit-book-component"
               disabled={
@@ -809,14 +773,20 @@ const BookManagerPage = () => {
         }
       />
 
-      <ReadyToPublishModal
-        columns={columns}
-        confirmAction={setReadyToPublish}
+      <ConfirmReviewPublish
         data={getReviewData() || []}
-        hideModal={() => setIsOpen(false)}
-        modalIsOpen={modalIsOpen}
-        setIsOpen={setIsOpen}
-        title="Ready to publish"
+        hasTitle
+        modalIsOpen={reviewConfirmIsOpen}
+        publishBookComponent={publishBookcompFn}
+        publishing={publishing}
+        setIsOpen={setReviewConfirmIsOpen}
+      />
+      <ConfirmPublishing
+        bookComponents={selectedRows}
+        modalIsOpen={confimIsOpen}
+        publishBookComponent={publishBookcompFn}
+        publishing={publishing}
+        setIsOpen={setConfimIsOpen}
       />
     </RootPage>
   )

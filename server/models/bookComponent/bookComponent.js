@@ -25,7 +25,7 @@ class BookComponent extends BaseModel {
     super.beforeInsert()
     const [item] = inputItems
 
-    if (item.status) {
+    if (item && item.status) {
       item.status = await StatusService.updateEntity(item, item, transaction)
     }
   }
@@ -259,7 +259,6 @@ class BookComponent extends BaseModel {
             'preview',
             'in-review',
             'approve',
-            'pre-published',
             'published',
             'publishing',
             'publish-failed',
@@ -292,12 +291,12 @@ class BookComponent extends BaseModel {
     return this.$query().joinEager('division')
   }
 
-  static async publishedVersions(bookComponent) {
+  static async publishedVersions(bookComponent, trx) {
     const parentId = bookComponent.parentId
       ? bookComponent.parentId
       : bookComponent.id
 
-    const bookComponentModel = await BookComponent.query()
+    const bookComponentModel = await BookComponent.query(trx)
       .where({
         parentId,
       })
@@ -308,6 +307,25 @@ class BookComponent extends BaseModel {
       .orderByRaw('book_component.version_name::int asc')
 
     return bookComponentModel
+  }
+
+  static async hasPublishedVersions(bookComponent, trx) {
+    const { model: BookComponentFile } = require('../bookComponentFile')
+
+    const BookComponentVersions = await BookComponent.publishedVersions(
+      bookComponent,
+      trx,
+    )
+
+    // eslint-disable-next-line no-return-await
+    return await BookComponentFile.query(trx)
+      .whereIn(
+        'bookComponentId',
+        BookComponentVersions.map(bc => bc.id),
+      )
+      .andWhere(query => {
+        query.where({ status: 'published' })
+      })
   }
 
   static getFiles() {

@@ -25,6 +25,7 @@ const Support = ({
   isUploading,
   deleteFileMutation,
   versionName,
+  deletingFile,
 }) => {
   const [support, setSupportFiles] = useState({
     files,
@@ -101,6 +102,7 @@ const Support = ({
           <FlexSpace>
             <ConfirmDeleteSupplementaryFile
               deleteFileMutation={deleteFileMutation}
+              deletingFile={deletingFile}
               disabled={disableUploadButton}
               fileDetails={rowData}
               filesList={support}

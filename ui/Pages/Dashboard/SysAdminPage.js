@@ -43,11 +43,11 @@ const SysAdminPage = props => {
       label: 'Users',
       content: <AllUsersTab props={props} />,
     },
-    {
-      key: '#error_managment',
-      label: 'Error management',
-      content: <div>Error management content</div>,
-    },
+    // {
+    //   key: '#error_managment',
+    //   label: 'Error management',
+    //   content: <div>Error management content</div>,
+    // },
   ]
 
   /* Handle saving last visited in localstorage */

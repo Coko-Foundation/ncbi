@@ -1,5 +1,5 @@
 import React from 'react'
-import { DocumentIcon } from '../../ui/components'
+import DocumentIcon from '../../ui/components/common/DocumentIcon'
 
 export const Base = args => <DocumentIcon {...args} />
 

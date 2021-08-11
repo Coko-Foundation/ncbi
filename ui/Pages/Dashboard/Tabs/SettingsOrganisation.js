@@ -13,7 +13,6 @@ import {
   ButtonGroup,
   Button,
   FixedLoader,
-  Spinner,
 } from '../../../components'
 
 const Wrapper = styled.div`
@@ -37,8 +36,6 @@ const SettingsOrganisation = ({ organization }) => {
   const [updateOrg, { loading }] = useMutation(query.UPDATE_ORGANISATION)
 
   const { s } = useContext(ConstantsContext)
-
-  if (!organization) return <span>{s('utils.loading')}</span>
 
   return (
     <Wrapper>
@@ -127,12 +124,8 @@ const SettingsOrganisation = ({ organization }) => {
           </ButtonGroup>
         }
       />
-      {loading && (
-        <FixedLoader>
-          <Spinner />
-          Saving Settings
-        </FixedLoader>
-      )}
+      {loading && <FixedLoader title="Saving organization settings..." />}
+      {!organization && <FixedLoader title="Loading organization data..." />}
     </Wrapper>
   )
 }

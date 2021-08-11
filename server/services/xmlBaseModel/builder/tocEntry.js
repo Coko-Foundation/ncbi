@@ -1,5 +1,6 @@
 /* eslint-disable class-methods-use-this */
 const XmlBuilder = require('./xmlBuilder')
+const ContribGroup = require('./contribGroup')
 
 class TocEntry extends XmlBuilder {
   get isFragment() {
@@ -10,40 +11,103 @@ class TocEntry extends XmlBuilder {
     return 'toc-entry'
   }
 
-  content() {
+  get children() {
+    let contribgroup
+
+    if (this.context.settings.toc.contributors === true) {
+      if (
+        this.data.metadata &&
+        this.data.metadata.author &&
+        this.hasAuthors(this.data.metadata.author)
+      ) {
+        contribgroup = new ContribGroup({
+          author: this.data.metadata.author,
+        })
+      }
+
+      return [contribgroup]
+    }
+
+    return []
+  }
+
+  contentHook(content) {
     let label = ''
+    let navpointer = ''
+    let altTitle = ''
+    let subTitle = ''
+    let chapterLevelDates = ''
 
     if (this.context.settings.toc.order_chapters_by === 'number') {
       label = `<label>${this.data.metadata.chapter_number}</label>`
     }
 
-    return `
-    ${label}
-    <title>${this.data.title}</title>
-    ${
-      this.data.metadata.date_created
-        ? `<?date-created ${this.data.metadata.date_created.replace(
-            /-/g,
-            '',
-          )}?>`
-        : ''
-    }
-    ${
-      this.data.metadata.date_updated
-        ? `<?date-updated ${this.data.metadata.date_updated.replace(
-            /-/g,
-            '',
-          )}?>`
-        : ''
-    }
-    <nav-pointer>
+    if (this.data.convertedFile && this.data.convertedFile.length > 0) {
+      navpointer = `<nav-pointer>
       <related-object document-id="${
         this.data.metadata.book_component_id || ''
       }" document-type="${this.data.componentType || ''}">
         <?xml_file ${this.data.convertedFile[0].name || ''}?>
         <?version ${this.data.convertedFile[0].versionName}?>
       </related-object>
-    </nav-pointer>`
+      </nav-pointer>`
+    }
+
+    if (
+      this.context.settings.toc.allTitle === true &&
+      this.data.metadata.alt_title
+    ) {
+      altTitle = `<subtitle content-type="alt-title">${this.data.metadata.alt_title}</subtitle>`
+    }
+
+    if (
+      this.context.settings.toc.subtitle === true &&
+      this.data.metadata.sub_title
+    ) {
+      subTitle = `<subtitle>${this.data.metadata.sub_title}</subtitle>`
+    }
+
+    if (this.context.settings.toc.documentHistory === true) {
+      chapterLevelDates = `${
+        this.data.metadata.date_created
+          ? `<?date-created ${this.data.metadata.date_created.replace(
+              /-/g,
+              '',
+            )}?>`
+          : ''
+      }
+      ${
+        this.data.metadata.date_updated
+          ? `<?date-updated ${this.data.metadata.date_updated.replace(
+              /-/g,
+              '',
+            )}?>`
+          : ''
+      }`
+    }
+
+    return `
+    ${label}
+    <title>${this.data.title}</title>
+    ${altTitle}
+    ${subTitle}
+    ${chapterLevelDates}
+    ${content.join('')}
+    ${navpointer}
+    `
+  }
+
+  hasAuthors(authors) {
+    let exist = false
+
+    authors.forEach(author => {
+      exist =
+        Object.keys(author).some(prop => author[prop] !== '') && exist === false
+          ? true
+          : exist
+    })
+
+    return exist
   }
 }
 

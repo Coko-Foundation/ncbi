@@ -18,7 +18,7 @@ class BookComponentFile extends BaseModel {
     super.beforeInsert()
     const [item] = inputItems
 
-    if (item.status) {
+    if (item && item.status) {
       item.status = await StatusService.updateEntity(item, item, transaction)
     }
   }
@@ -99,7 +99,6 @@ class BookComponentFile extends BaseModel {
             'loading-errors',
             'preview',
             'approve',
-            'pre-published',
             'published',
             'publishing',
             'publish-failed',

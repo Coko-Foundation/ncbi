@@ -64,12 +64,36 @@ export default ({ organization }) => {
         setStep(currentStep + 1)
       })
       .catch(res => {
-        const errDetail = res.graphQLErrors[0].extensions.detail
+        console.error(typeof res, res)
 
-        Notification({
+        const errDetail =
+          res.graphQLErrors[0].extensions.detail || res.graphQLErrors[0].message
+
+        let errorMessage = ''
+
+        if (typeof errDetail === 'string' || errDetail instanceof String) {
+          errorMessage = `${errDetail}`.replace(/[<>]/g, "'")
+        } else {
+          const keys = Object.keys(errDetail)
+
+          const messages = []
+
+          if (keys.length > 0) {
+            keys.forEach(item => {
+              messages.push(res.graphQLErrors[0].extensions.detail[item])
+            })
+          }
+
+          errorMessage = messages.join(x => `${x}<br/>`)
+        }
+
+        const notification = {
+          message: errorMessage,
           type: 'danger',
-          message: <div>{errDetail.domain.join(x => `${x}<br/>`)}</div>,
-        })
+          title: res.graphQLErrors[0]?.message,
+        }
+
+        Notification(notification)
       })
   }
 

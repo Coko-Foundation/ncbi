@@ -1,5 +1,5 @@
 import React from 'react'
-import { Button } from '../../ui/components'
+import Button from '../../ui/components/common/Button'
 
 export const Base = args => <Button {...args}>Publish</Button>
 

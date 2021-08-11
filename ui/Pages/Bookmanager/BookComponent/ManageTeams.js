@@ -8,6 +8,7 @@ import {
   ActionBar,
   Notification,
   Button,
+  FixedLoader,
 } from '../../../components'
 import FormBookComponentTeam from './teams/FormBookComponentTeam'
 
@@ -25,10 +26,21 @@ const FormWrapper = styled.div`
 
 const ManageTeams = ({ values, book, organizationid }) => {
   const modalRef = useRef(null)
-  const [updateBookTeam] = useMutation(query.UPDATE_BOOK_TEAM)
+
+  const [updateBookTeam, { loading: updateingTeam }] = useMutation(
+    query.UPDATE_BOOK_TEAM,
+  )
 
   const { loading, data } = useQuery(query.GET_ORGANISATION_USERS, {
-    variables: { id: organizationid },
+    variables: {
+      id: organizationid,
+      input: {
+        sort: {
+          direction: 'asc',
+          field: ['givenName', 'lastName', 'username'],
+        },
+      },
+    },
   })
 
   const [formValues, setValues] = useState(null)
@@ -44,42 +56,44 @@ const ManageTeams = ({ values, book, organizationid }) => {
   }, [loading])
 
   const handleClickSave = async () => {
-    try {
-      const formData = await modalRef.current.triggerSave()
+    const formData = await modalRef.current.triggerSave()
 
-      if (formData) {
-        const members = formData.teams.map(team => ({
-          id: team.id,
-          team: {
-            members: team.members.map(tm => ({
-              status: tm.status,
-              user: { id: tm.user.id },
-            })),
-          },
-        }))
+    if (formData) {
+      const members = formData.teams.map(team => ({
+        id: team.id,
+        team: {
+          members: team.members.map(tm => ({
+            status: tm.status,
+            user: { id: tm.user.id },
+          })),
+        },
+      }))
 
-        updateBookTeam({
-          awaitRefetchQueries: true,
-          refetchQueries: [
-            getOperationName(query.GET_BOOK_USERS),
-            getOperationName(query.GET_BOOK_COMPONENT),
-          ],
-          variables: {
-            input: members,
-          },
-        })
-
-        Notification({
-          message: 'User teams saved successfully',
-          type: 'success',
-        })
-      }
-    } catch (e) {
-      Notification({
-        message: 'User teams could not be saved ',
-        title: 'Error',
-        type: 'danger',
+      updateBookTeam({
+        awaitRefetchQueries: true,
+        refetchQueries: [
+          getOperationName(query.GET_BOOK_USERS),
+          getOperationName(query.GET_BOOK_COMPONENT),
+        ],
+        variables: {
+          input: members,
+        },
       })
+        .then(() => {
+          Notification({
+            message: 'User teams saved successfully',
+            type: 'success',
+          })
+        })
+        .catch(res => {
+          console.error(res)
+
+          Notification({
+            message: 'User teams could not be saved ',
+            type: 'danger',
+            title: 'Error',
+          })
+        })
     }
   }
 
@@ -102,14 +116,22 @@ const ManageTeams = ({ values, book, organizationid }) => {
             tableProps={tableProps}
             values={formValues}
           />
+          {updateingTeam && <FixedLoader title="Updating team ..." />}
+
           <ActionBar
             leftComponent={
-              <Button key="save" onClick={handleClickSave} status="primary">
-                Save
+              <Button
+                disabled={updateingTeam}
+                key="save"
+                onClick={handleClickSave}
+                status="primary"
+              >
+                {updateingTeam ? 'Saving...' : 'Save'}
               </Button>
             }
             rightComponent={
               <Button
+                disabled={updateingTeam}
                 icon="trash-2"
                 iconPosition="end"
                 key="trash"

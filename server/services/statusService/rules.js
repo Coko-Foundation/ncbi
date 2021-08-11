@@ -23,8 +23,15 @@ const bookComponent = {
   ],
   preview: [
     { by: ['isSysAdmin', 'userIsAuthor', 'userIsEditor'], status: 'in-review' },
-    { by: ['isSysAdmin', 'userIsEditor'], status: 'pre-published' },
-    { by: ['isSysAdmin', 'userIsEditor'], status: 'published' },
+    { by: ['isSysAdmin', 'userIsAuthor', 'userIsEditor'], status: 'published' },
+    {
+      by: ['isSysAdmin', 'userIsAuthor', 'userIsEditor'],
+      status: 'loading-preview',
+    },
+    {
+      by: ['isSysAdmin', 'userIsAuthor', 'userIsEditor'],
+      status: 'new-upload',
+    },
   ],
   'in-review': [
     {
@@ -32,19 +39,26 @@ const bookComponent = {
       customRule: ['allReviewsApproved'],
       status: 'approve',
     },
-    { by: ['isSysAdmin', 'userIsEditor'], status: 'pre-published' },
     { by: ['isSysAdmin', 'userIsEditor'], status: 'published' },
   ],
   approve: [
-    { by: ['isSysAdmin', 'userIsEditor'], status: 'pre-published' },
     { by: ['isSysAdmin', 'userIsEditor'], status: 'published' },
     { by: ['isSysAdmin', 'userIsEditor'], status: 'in-review' },
   ],
-  'pre-published': [
-    { by: ['isSysAdmin', 'userIsEditor'], status: 'published' },
-    { by: ['isSysAdmin', 'userIsEditor'], status: 'in-review' },
+  published: [
+    {
+      by: ['isSysAdmin', 'userIsEditor', 'userIsAuthor'],
+      status: 'new-version',
+    },
+    {
+      by: ['isSysAdmin', 'userIsAuthor', 'userIsEditor'],
+      status: 'new-upload',
+    },
+    {
+      by: ['isSysAdmin', 'userIsAuthor', 'userIsEditor'],
+      status: 'loading-preview',
+    },
   ],
-  published: [],
 }
 
 const bookComponentFiles = {
@@ -59,11 +73,6 @@ const bookComponentFiles = {
     },
   ],
   approve: [
-    { by: ['isSysAdmin', 'userIsEditor'], status: 'pre-published' },
-    { by: ['isSysAdmin', 'userIsEditor'], status: 'published' },
-    { by: ['isSysAdmin', 'userIsEditor'], status: 'in-review' },
-  ],
-  'pre-published': [
     { by: ['isSysAdmin', 'userIsEditor'], status: 'published' },
     { by: ['isSysAdmin', 'userIsEditor'], status: 'in-review' },
   ],

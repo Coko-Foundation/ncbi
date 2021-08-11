@@ -1,6 +1,9 @@
 import React from 'react'
 
-import { NavBar, ButtonGroup, Button, SvgIcon } from '../../ui/components'
+import NavBar from '../../ui/components/common/NavBar'
+import Button from '../../ui/components/common/Button'
+import ButtonGroup from '../../ui/components/common/ButtonGroup'
+import SvgIcon from '../../ui/components/common/SvgIcon'
 
 export const Base = () => (
   <NavBar

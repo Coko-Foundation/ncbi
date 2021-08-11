@@ -14,6 +14,7 @@ import {
   DragAndDrop,
   Button,
   Notification,
+  FixedLoader,
 } from '../../../components'
 import query from '../graphql'
 
@@ -141,6 +142,7 @@ export default ({ collection }) => {
           <Button
             color={th('colorPrimary')}
             data-test-id="save-collection-metadata"
+            disabled={loading}
             onClick={submitMetadata}
             outline
             status="primary"
@@ -159,6 +161,7 @@ export default ({ collection }) => {
           </Button>
         </ModalFooter>
       </Modal>
+      {loading && <FixedLoader title="Saving collection metadata..." />}
     </Root>
   )
 }

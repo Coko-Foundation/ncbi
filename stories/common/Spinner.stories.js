@@ -1,5 +1,5 @@
 import React from 'react'
-import { Spinner } from '../../ui/components'
+import Spinner from '../../ui/components/common/Spinner'
 
 export const Base = args => <Spinner {...args} />
 

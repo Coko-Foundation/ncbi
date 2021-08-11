@@ -274,7 +274,11 @@ const RowElement = React.forwardRef(
       row.componentType !== 'part' || !!row.metadata.filename
 
     const getErrorAsignees = errors => {
-      const asignes = errors.map(err => err.assignee).sort()
+      const asignes = errors
+        .filter(x => x.severity === 'error')
+        .map(err => err.assignee)
+        .sort()
+
       const unique = uniq(asignes)
 
       if (unique.length) {

@@ -26,7 +26,10 @@ const BookComponentPart = props => {
   const { addBodyToParts, bookComponent, backPressed } = { ...props }
 
   const modalRef = useRef(null)
-  const [updateBookComponent] = useMutation(query.UPDATE_BOOK_COMPONENT)
+
+  const [updateBookComponent, { loading }] = useMutation(
+    query.UPDATE_BOOK_COMPONENT,
+  )
 
   return (
     <Wrapper>
@@ -42,6 +45,7 @@ const BookComponentPart = props => {
           <ButtonGroup>
             <Button
               data-test-id="save-book-metadata"
+              disabled={loading}
               onClick={async () => {
                 const formData = await modalRef.current.triggerSave()
 
@@ -64,6 +68,14 @@ const BookComponentPart = props => {
                       id: bookComponent.id,
                       input,
                     },
+                  }).catch(res => {
+                    console.error(res)
+
+                    Notification({
+                      message: 'Could not update',
+                      type: 'danger',
+                      title: 'Error',
+                    })
                   })
 
                   backPressed()
@@ -71,7 +83,7 @@ const BookComponentPart = props => {
               }}
               status="primary"
             >
-              Save
+              {loading ? 'Saving...' : 'Save'}
             </Button>
             <Button
               data-test-id="cancel-book-metadata"
@@ -79,7 +91,7 @@ const BookComponentPart = props => {
               outlined
               status="primary"
             >
-              Cancel
+              {loading ? 'Close' : 'Cancel'}
             </Button>
           </ButtonGroup>
         }

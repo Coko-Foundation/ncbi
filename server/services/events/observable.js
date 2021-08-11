@@ -8,7 +8,7 @@ class Observable {
   }
 
   subscribe(observer) {
-    this.observers.push(observer)
+    this.observers = this.observers.concat(observer)
   }
 
   unsubscribe(observer) {

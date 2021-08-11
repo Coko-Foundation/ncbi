@@ -21,6 +21,8 @@ import {
   NavBar,
   DocumentIcon,
   SvgIcon,
+  FixedLoader,
+  Notification,
 } from '../../components'
 import query from './graphql'
 import useMenu from '../../common/useMenu'
@@ -122,11 +124,16 @@ const BookComponentPage = props => {
   const setPageMenu = useMenu()
 
   /* GRAPHQL */
-  const [newBookCompVersion] = useMutation(query.NEW_BOOK_COMPONENT_VERSION)
+  const [newBookCompVersion, { loading: loadingNewVersion }] = useMutation(
+    query.NEW_BOOK_COMPONENT_VERSION,
+  )
 
-  const { data: organizationData } = useQuery(query.GET_ORGANIZATION, {
-    variables: { id: organizationId },
-  })
+  const { data: organizationData, loading: loadingOrg } = useQuery(
+    query.GET_ORGANIZATION,
+    {
+      variables: { id: organizationId },
+    },
+  )
 
   const { loading: loadingBook, data: bookData } = useQuery(
     query.GET_BOOK_USERS,
@@ -142,9 +149,12 @@ const BookComponentPage = props => {
     },
   )
 
-  const { data: bookComponentData } = useQuery(query.GET_BOOK_COMPONENT, {
-    variables: { id: bookComponentId },
-  })
+  const { data: bookComponentData, loading: loadingBookComponent } = useQuery(
+    query.GET_BOOK_COMPONENT,
+    {
+      variables: { id: bookComponentId },
+    },
+  )
 
   /* DATA WRANGLING */
   const organization = organizationData?.getOrganisation
@@ -205,6 +215,14 @@ const BookComponentPage = props => {
       variables: {
         id: bookComponent?.id,
       },
+    }).catch(res => {
+      console.error(res)
+
+      Notification({
+        message: 'Could not create new version',
+        type: 'danger',
+        title: 'Error',
+      })
     })
 
     window.location.assign(
@@ -229,10 +247,9 @@ const BookComponentPage = props => {
     ) + 1,
   ]
 
-  if (!book) return null
-
   const { prevComp, nextComp } = getNavigationCompoennts(book, bookComponentId)
-
+  if (loadingBook || loadingBookComponent || loadingOrg)
+    return <FixedLoader title="Loading data..." />
   return (
     <Wrapper>
       {!book?.settings.chapterIndependently && (
@@ -302,6 +319,7 @@ const BookComponentPage = props => {
         </PageMenu>
       )}
       <Root>
+        {loadingNewVersion && <FixedLoader title="Creating new version..." />}
         {bookComponent && book ? (
           <>
             {!loadingBook ? (
@@ -327,6 +345,7 @@ const BookComponentPage = props => {
 
                           <Button
                             disabled={
+                              loadingNewVersion ||
                               activeBookComponentVersion !==
                                 bookComponentVersionsCount ||
                               (bookComponent &&
@@ -356,7 +375,7 @@ const BookComponentPage = props => {
                 />
               )
             ) : (
-              'loading...'
+              <FixedLoader title="Loading book..." />
             )}
           </>
         ) : null}

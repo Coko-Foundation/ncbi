@@ -9,6 +9,7 @@ const {
   OverwriteComponent,
   SubmitComponent,
   PublishComponent,
+  IngestToPMC,
 } = require('./commands')
 
 const COMMANDS = {
@@ -19,6 +20,7 @@ const COMMANDS = {
   overwriteComponent: OverwriteComponent,
   submitComponent: SubmitComponent,
   publishComponent: PublishComponent,
+  ingestToPMC: IngestToPMC,
 }
 
 class Chapter extends BaseCommand {

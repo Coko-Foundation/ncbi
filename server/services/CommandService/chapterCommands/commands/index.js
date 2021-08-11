@@ -5,6 +5,7 @@ const IncreaseFileVersion = require('./increaseFileVersion')
 const OverwriteComponent = require('./overwriteComponent')
 const SubmitComponent = require('./submitComponent')
 const PublishComponent = require('./publishComponent')
+const IngestToPMC = require('./ingestToPMC')
 
 module.exports = {
   CreateCommand,
@@ -14,4 +15,5 @@ module.exports = {
   OverwriteComponent,
   SubmitComponent,
   PublishComponent,
+  IngestToPMC,
 }
