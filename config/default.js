@@ -36,7 +36,7 @@ module.exports = {
     enableExperimentalGraphql: true,
     events: [
       { readyToPublish: ['CreateBotComment'] },
-      { published: ['CreateBotComment'] },
+      { published: ['CreateBotComment', 'CreateTocXml'] },
       { newFileVersion: ['CreateBotComment'] },
       { messageSend: ['NotifyUsers'] },
       { BookComponentUpdated: ['UpdateXmlFile'] },
