@@ -175,6 +175,7 @@ const Files = ({ values = {}, canUpload }) => {
       'loading-preview',
       'failed',
       'publishing',
+      'published',
       'publish-failed',
     ].includes(status) || inReviewConverting()
 
@@ -188,6 +189,7 @@ const Files = ({ values = {}, canUpload }) => {
       'loading-preview',
       'failed',
       'publishing',
+      'published',
       'publish-failed',
     ].includes(status) || inReviewConverting()
 
@@ -238,6 +240,7 @@ const Files = ({ values = {}, canUpload }) => {
       'failed',
       'tagging',
       'publishing',
+      'published',
       'new-book',
       'publish-failed',
     ].includes(status)
