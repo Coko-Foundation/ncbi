@@ -90,6 +90,7 @@ const BookComponentTabs = ({
           values={{
             workflow: book.workflow,
             chapterIndependently: book.settings.chapterIndependently,
+            bookStatus: book.status,
             ...bookComponent,
           }}
         />
