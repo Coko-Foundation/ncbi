@@ -135,9 +135,11 @@ const BooksCollectionsPage = ({
   const bookQuery = query.GET_DASHBOARD
 
   const getErrorAsignees = (errors, chapterIndependently) => {
-    const asignes = errors.filter(x => x.severity === 'error')
+    const asignes = errors
+      .filter(x => x.severity === 'error')
+      .map(x => x.assignee)
 
-    const unique = uniq(asignes)
+    const unique = uniq(asignes).filter(x => x && x.toLowerCase() !== 'unknown')
 
     if (unique.length) {
       return chapterIndependently ? (
