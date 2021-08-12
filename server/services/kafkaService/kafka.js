@@ -32,10 +32,16 @@ const REST_PROXY_KAFKA_URL = 'https://test.ncbi.nlm.nih.gov/books/kafka'
 
 const logger = getRawLogger()
 
+let restartTimes = 0
+
 const make = async args => {
   let restarting = false
 
-  logger.info(`kafka start make with args ${JSON.stringify(args)}`)
+  logger.info(
+    `start Connecting to Kafka ${restartTimes} times with args ${JSON.stringify(
+      args,
+    )}`,
+  )
 
   const kafka = new KafkaRest({ url: REST_PROXY_KAFKA_URL, version: 2 })
 
@@ -43,19 +49,14 @@ const make = async args => {
 
   const restart = async () => {
     if (!restarting) {
+      restartTimes += 1
       restarting = true
       logger.info(`kafka Retry to connect to kafka waiting for 60 sec `)
 
-      const consumerInstance = Object.keys(streamConsumerWord.consumerInstance)
-
-      consumerInstance.forEach(insta => {
-        streamConsumerWord.consumerInstance[insta].shutdown(
-          streamConsumerWord.logShutdown,
-        )
-      })
-
       // eslint-disable-next-line promise/param-names
       await new Promise(r => setTimeout(r, 80000))
+
+      await streamConsumerWord.clear(args)
 
       // eslint-disable-next-line no-plusplus
       for (let i = 0; i < args.length; i++) {
@@ -77,25 +78,28 @@ const make = async args => {
 
       if (!streamConsumerWord.stream[args[i].topic]) {
         // eslint-disable-next-line no-await-in-loop
-        streamConsumerWord
-          .subscribeConsumer(args[i].topic)
-          .then(() => {
-            logger.info(
-              `kafka setup entity to topic ${args[i].topic}- ${streamConsumerWord.options.consumerGroup}`,
-            )
+        try {
+          // eslint-disable-next-line no-await-in-loop
+          await streamConsumerWord.subscribeConsumer(args[i].topic)
 
-            streamConsumerWord.setupStreamToEntity(
-              entity[args[i].route],
-              args[i].topic,
-              errors[args[i].error],
-              args[i].route,
-              restart,
-            )
-          })
-          .catch(async () => {
-            logger.info(`kafka Please wait more time`)
-            await restart()
-          })
+          logger.info(
+            `kafka setup entity to topic ${args[i].topic}-${streamConsumerWord.options.consumerGroup}`,
+          )
+
+          streamConsumerWord.setupStreamToEntity(
+            entity[args[i].route],
+            args[i].topic,
+            errors[args[i].error],
+            args[i].route,
+            restart,
+          )
+        } catch (error) {
+          logger.error(`kafka Please wait more time an error occurred ${error}`)
+          // eslint-disable-next-line no-await-in-loop
+          await restart()
+        }
+      } else {
+        logger.info('There is an active stream already')
       }
     }
   } catch (error) {

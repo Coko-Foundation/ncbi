@@ -1,3 +1,4 @@
+/* eslint-disable no-underscore-dangle */
 /* eslint-disable no-await-in-loop */
 /* eslint-disable no-return-await */
 /* eslint-disable no-plusplus */
@@ -28,9 +29,11 @@ class StreamConsumer {
       instance = this
     }
 
-    instance.options.consumerGroup = `console-consumer-${Math.round(
-      Math.random() * 100000,
-    )}`
+    // instance.options.consumerGroup = `console-consumer-${Math.round(
+    //   Math.random() * 100000,
+    // )}`
+
+    instance.options.consumerGroup = `console-consumer-${process.env.KAFKA_CONSUMER_GROUP}`
 
     return instance
   }
@@ -53,7 +56,20 @@ class StreamConsumer {
 
           if (consumerInstance) {
             this.consumerInstance[topic] = consumerInstance
-            resolve(await this.consumeFn(topic))
+
+            consumerInstance
+              .subscription({
+                topics: [topic],
+              })
+              .then(stream => {
+                logger.info(
+                  `kafka Connected ${this.options.consumerGroup} with topic: ${topic}`,
+                )
+
+                this.stream[topic] = stream
+                resolve(stream)
+              })
+              .catch(error => reject(error))
           }
         },
       )
@@ -62,16 +78,26 @@ class StreamConsumer {
     return promise
   }
 
-  async consumeFn(topic) {
-    this.stream[topic] = await this.consumerInstance[topic].subscription({
-      topics: [topic],
+  clear(args) {
+    const promise = new Promise(resolve => {
+      let clearCounts = 0
+
+      for (let i = 0; i < args.length; i++) {
+        logger.info(`kafka clear stream topics ${args[i].topic}`)
+
+        // eslint-disable-next-line no-loop-func
+        this.consumerInstance[args[i].topic].shutdown(() => {
+          clearCounts += 1
+          this.stream[args[i].topic] = null
+
+          if (clearCounts === args.length) {
+            resolve()
+          }
+        })
+      }
     })
 
-    logger.info(
-      `kafka Connected ${this.options.consumerGroup} with topic: ${topic}`,
-    )
-
-    return this.stream[topic]
+    return promise
   }
 
   logShutdown(err) {
@@ -145,6 +171,7 @@ class StreamConsumer {
 
     // eslint-disable-next-line handle-callback-err
     this.stream[topic].on('error', async err => {
+      logger.error(`There was an error at the stream ${err}`)
       await restart()
     })
   }
