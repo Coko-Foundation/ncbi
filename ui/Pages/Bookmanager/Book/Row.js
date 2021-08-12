@@ -279,7 +279,9 @@ const RowElement = React.forwardRef(
         .map(err => err.assignee)
         .sort()
 
-      const unique = uniq(asignes)
+      const unique = (uniq(asignes) || []).filter(
+        x => x.toLowerCase() !== 'unknown',
+      )
 
       if (unique.length) {
         return (
