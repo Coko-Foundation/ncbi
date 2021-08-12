@@ -428,8 +428,8 @@ const Files = ({ values = {}, canUpload }) => {
                   selectedRows={selectedRows}
                   setSelectedRows={setSelectedRows}
                   sourceFile={
-                    sourceFiles.length &&
-                    getSourceFileMatch(sourceFiles[0].name)
+                    values.metadata.filename &&
+                    getSourceFileMatch(values.metadata.filename)
                   }
                   validateFile={chapterIndependently}
                   versionName={versionName}
