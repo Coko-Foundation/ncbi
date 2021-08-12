@@ -358,14 +358,25 @@ class BookComponent extends BaseModel {
   async addFile(file, category, status = null, transaction = null) {
     const { model: BookComponentFile } = require('../bookComponentFile')
 
-    const bookComponentFileExists = await BookComponentFile.query(transaction)
+    const bookComponentQuery = BookComponentFile.query(transaction)
       .alias('bookComponentFile')
       .joinEager('file')
       .where({
         bookComponentId: this.id,
-        name: file.name,
         'bookComponentFile.category': category,
       })
+
+    if (category === 'review') {
+      bookComponentQuery.andWhere(builder => {
+        builder.where({ name: file.name })
+      })
+    } else {
+      bookComponentQuery.andWhere(builder => {
+        builder.where('name', 'like', `${file.name.replace(/\.[^/.]+$/, '')}%`)
+      })
+    }
+
+    const bookComponentFileExists = await bookComponentQuery
 
     let parentId = uuid.v4()
     let versionName = '1'
