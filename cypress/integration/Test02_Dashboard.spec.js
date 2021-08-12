@@ -1,4 +1,9 @@
-const { admin, book, organisation } = require('../support/credentials')
+const {
+  admin,
+  book,
+  organisation,
+  organisation2,
+} = require('../support/credentials')
 
 describe('Create Book workflow', () => {
   before(() => {
@@ -106,5 +111,157 @@ describe('Create Book workflow', () => {
     )
   })
 
+  it('Creates new organisation for all types of submissions', () => {
+    cy.login(admin)
+    cy.contains('Organizations').click()
+    cy.get('button[data-test-id="create-organisation"]').click()
+    cy.contains('New Organization')
+    cy.get('input[name="name"]').type(organisation2.name)
+    cy.get('input[name="abbreviation"]').type('testorg1')
+    cy.get('input[name="email"]').type(organisation2.email)
+    cy.get('[data-test-id="settings.collections"]').click({ force: true })
+    cy.get('[data-test-id="settings.word"]').click({ force: true })
+    cy.get('[data-test-id="settings.pdf"]').click({ force: true })
+    cy.get('[data-test-id="settings.xml"]').click({ force: true })
+    cy.get('button[data-test-id="save-new-organisation"]').click()
+    cy.contains(organisation2.name)
+  })
+
+  // to do: it needs to check if book displays with correct icon in dashboard for each of book types
+  it('Create an xml wholebook', () => {
+    cy.login(admin)
+    cy.contains('Organizations').click()
+    cy.contains(organisation2.name).click()
+    cy.get('button').get('[data-test-id="newBook"]').click()
+    cy.contains('New Book')
+    cy.get('input[name="title"]').type('XML wholebook test')
+    cy.get('input[name="metadata.pub_name"]').type('tester')
+    cy.get('input[name="metadata.pub_loc"]').type('everywhere')
+    cy.get('#react-select-3-input').click({ force: true })
+    cy.get('#react-select-3-option-0').click()
+    cy.get('input[placeholder="YYYY"]').type('2020')
+    cy.get('#react-select-4-input').click({ force: true })
+    cy.get('#react-select-4-option-1').click()
+    cy.contains('Next').click()
+    cy.get('[data-test-id="save-new-book"]').click({ force: true })
+
+    cy.get('.react-confirm-alert-button-group1 button:first').click({
+      force: true,
+    })
+
+    cy.contains('Books and collections')
+    cy.contains('XML wholebook test')
+  })
+
+  it('Create an xml chapters submission type', () => {
+    cy.login(admin)
+    cy.contains('Organizations').click()
+    cy.contains(organisation2.name).click()
+    cy.get('button').get('[data-test-id="newBook"]').click()
+    cy.contains('New Book')
+    cy.get('input[name="chapterIndependently"]:last').click({ force: true })
+    cy.get('input[name="title"]').type('XML chapters test')
+    cy.get('input[name="metadata.pub_name"]').type('tester')
+    cy.get('input[name="metadata.pub_loc"]').type('everywhere')
+    cy.get('#react-select-3-input').click({ force: true })
+    cy.get('#react-select-3-option-0').click()
+    cy.get('input[placeholder="YYYY"]').type('2020')
+    cy.get('#react-select-4-input').click({ force: true })
+    cy.get('#react-select-4-option-1').click()
+    cy.contains('Next').click()
+    cy.get('[data-test-id="save-new-book"]').click({ force: true })
+
+    cy.get('.react-confirm-alert-button-group1 button:first').click({
+      force: true,
+    })
+
+    // cy.contains('Books and collections')
+    // cy.contains('XML chapters test')
+  })
+
+  it('Create an pdf wholebook', () => {
+    cy.login(admin)
+    cy.contains('Organizations').click()
+    cy.contains(organisation2.name).click()
+    cy.get('button').get('[data-test-id="newBook"]').click()
+    cy.contains('New Book')
+    cy.get('#react-select-2-input').click({ force: true })
+    cy.get('#react-select-2-option-1').click()
+    cy.get('input[name="title"]').type('PDF wholebook test')
+    cy.get('input[name="metadata.pub_name"]').type('tester')
+    cy.get('input[name="metadata.pub_loc"]').type('everywhere')
+    cy.get('#react-select-3-input').click({ force: true })
+    cy.get('#react-select-3-option-0').click()
+    cy.get('input[placeholder="YYYY"]').type('2020')
+    cy.get('#react-select-4-input').click({ force: true })
+    cy.get('#react-select-4-option-1').click()
+    cy.contains('Next').click()
+    cy.get('[data-test-id="save-new-book"]').click({ force: true })
+
+    cy.get('.react-confirm-alert-button-group1 button:first').click({
+      force: true,
+    })
+
+    // cy.contains('Books and collections')
+    // cy.contains('PDF wholebook test')
+  })
+
+  it('Create an pdf chapters submission type', () => {
+    cy.login(admin)
+    cy.contains('Organizations').click()
+    cy.contains(organisation2.name).click()
+    cy.get('button').get('[data-test-id="newBook"]').click()
+    cy.contains('New Book')
+    cy.get('#react-select-2-input').click({ force: true })
+    cy.get('#react-select-2-option-1').click()
+    cy.get('input[name="chapterIndependently"]:last').click({ force: true })
+    cy.get('input[name="title"]').type('PDF chapters test')
+    cy.get('input[name="metadata.pub_name"]').type('tester')
+    cy.get('input[name="metadata.pub_loc"]').type('everywhere')
+    cy.get('#react-select-3-input').click({ force: true })
+    cy.get('#react-select-3-option-0').click()
+    cy.get('input[placeholder="YYYY"]').type('2020')
+    cy.get('#react-select-4-input').click({ force: true })
+    cy.get('#react-select-4-option-1').click()
+    cy.contains('Next').click()
+    cy.get('[data-test-id="save-new-book"]').click({ force: true })
+
+    cy.get('.react-confirm-alert-button-group1 button:first').click({
+      force: true,
+    })
+
+    // cy.contains('Books and collections')
+    // cy.contains('XML chapters test')
+  })
   // to do: add books of diffeerent workflows, and test search & filter options
+
+  it('Show filter option and filter based on source type', () => {
+    cy.login(admin)
+
+    cy.get('.ReactVirtualized__Table__row').should($p => {
+      expect($p).to.have.length(5)
+    })
+
+    cy.get('input[type="checkbox"]:first').click({ force: true })
+    cy.get('#react-select-2-input').click({ force: true })
+    cy.get('#react-select-2-option-0').click()
+
+    cy.get('.ReactVirtualized__Table__row').should($p => {
+      expect($p).to.have.length(1)
+    })
+
+    cy.get('#react-select-2-input').click({ force: true })
+    cy.get('#react-select-2-option-1').click()
+
+    cy.get('.ReactVirtualized__Table__row').should($p => {
+      expect($p).to.have.length(2)
+    })
+
+    cy.get('#react-select-2-input').click({ force: true })
+    cy.get('#react-select-2-option-2').click()
+
+    cy.get('.ReactVirtualized__Table__row').should($p => {
+      expect($p).to.have.length(2)
+    })
+  })
 })
