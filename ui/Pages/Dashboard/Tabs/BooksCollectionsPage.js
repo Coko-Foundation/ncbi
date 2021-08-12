@@ -330,6 +330,17 @@ const BooksCollectionsPage = ({
         operator: { eq: organizationid },
       })
 
+  const queryVariables = {
+    input: {
+      skip: 0,
+      sort: { direction: 'desc', field: ['updated'] },
+      take: 10,
+      search: {
+        criteria,
+      },
+    },
+  }
+
   return (
     <Root>
       <Top>
@@ -411,16 +422,7 @@ const BooksCollectionsPage = ({
         query={bookQuery}
         target="getDashboard"
         tools={tools}
-        variables={{
-          input: {
-            skip: 0,
-            sort: { direction: 'asc', field: ['title'] },
-            take: 10,
-            search: {
-              criteria,
-            },
-          },
-        }}
+        variables={queryVariables}
       >
         {({
           checkboxColumn,
@@ -460,19 +462,9 @@ const BooksCollectionsPage = ({
             }}
             rowHeight={100}
             selectedRows={selectedRows}
-            // setPagination={setPagination}
             setSelectedRows={setSelectedRows}
             target="getBooks"
-            variables={{
-              input: {
-                skip: 0,
-                sort: { direction: 'asc', field: ['title'] },
-                take: 10,
-                search: {
-                  criteria,
-                },
-              },
-            }}
+            variables={queryVariables}
           />
         )}
       </TableWithToolbar>
