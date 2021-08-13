@@ -214,7 +214,6 @@ const Preview = ({ book, values, canPublish }) => {
             book={book}
             bookComponent={values}
             data-test-id="book-component-feedback"
-            disabled={values?.status === 'new-version'}
             disableOptions={disabledOptions}
             key="3"
             primary
