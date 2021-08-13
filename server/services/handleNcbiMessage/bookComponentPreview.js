@@ -51,6 +51,7 @@ class BookComponentPreview extends HandleNcbiMessage {
     const [convertedFile] = await BookComponent.latestComponentFiles(
       bookComponent,
       'converted',
+      this.trx,
     )
 
     const sourceFile = await SourceConvertedFile.query(this.transaction).where({
