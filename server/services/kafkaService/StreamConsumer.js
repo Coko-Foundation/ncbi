@@ -29,11 +29,11 @@ class StreamConsumer {
       instance = this
     }
 
-    // instance.options.consumerGroup = `console-consumer-${Math.round(
-    //   Math.random() * 100000,
-    // )}`
+    instance.options.consumerGroup = `console-consumer-${Math.round(
+      Math.random() * 100000,
+    )}`
 
-    instance.options.consumerGroup = `console-consumer-${process.env.KAFKA_CONSUMER_GROUP}`
+    // instance.options.consumerGroup = `console-consumer-${process.env.KAFKA_CONSUMER_GROUP}`
 
     return instance
   }

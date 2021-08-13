@@ -51,18 +51,12 @@ const make = async args => {
     if (!restarting) {
       restartTimes += 1
       restarting = true
-      logger.info(`kafka Retry to connect to kafka waiting for 60 sec `)
+      logger.info(`kafka Retry to connect to kafka waiting for 80 sec `)
 
       // eslint-disable-next-line promise/param-names
       await new Promise(r => setTimeout(r, 80000))
 
       await streamConsumerWord.clear(args)
-
-      // eslint-disable-next-line no-plusplus
-      for (let i = 0; i < args.length; i++) {
-        logger.info(`kafka clear stream topics ${args[i].topic}`)
-        streamConsumerWord.stream[args[i].topic] = null
-      }
 
       logger.info(`kafka Start retrying to connect after waiting time`)
       await make(args)
