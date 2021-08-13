@@ -67,6 +67,7 @@ const Files = ({ values = {}, canUpload }) => {
     versionName,
     workflow,
     chapterIndependently,
+    bookStatus,
   } = values
 
   const allowPdfXmlVendor =
@@ -427,8 +428,8 @@ const Files = ({ values = {}, canUpload }) => {
                   selectedRows={selectedRows}
                   setSelectedRows={setSelectedRows}
                   sourceFile={
-                    sourceFiles.length &&
-                    getSourceFileMatch(sourceFiles[0].name)
+                    values.metadata.filename &&
+                    getSourceFileMatch(values.metadata.filename)
                   }
                   validateFile={chapterIndependently}
                   versionName={versionName}
@@ -555,7 +556,11 @@ const Files = ({ values = {}, canUpload }) => {
                 <Dropdown
                   dataTestId="files-tab-downloader"
                   direction="up"
-                  disabled={false}
+                  disabled={
+                    chapterIndependently
+                      ? ['new-book', 'new-version'].includes(status)
+                      : ['new-book', 'new-version'].includes(bookStatus)
+                  }
                   icon="download"
                   itemsList={optionsDownload(selectedRows)}
                   key="book"
