@@ -60,6 +60,7 @@ class UpdateCommand {
     const latestSource = await BookComponent.latestComponentFiles(
       bookComponent,
       'source',
+      this.transaction,
     )
 
     await BookComponentFile.query(this.transaction)
