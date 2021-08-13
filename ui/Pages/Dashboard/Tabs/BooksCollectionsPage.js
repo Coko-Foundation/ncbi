@@ -135,9 +135,11 @@ const BooksCollectionsPage = ({
   const bookQuery = query.GET_DASHBOARD
 
   const getErrorAsignees = (errors, chapterIndependently) => {
-    const asignes = errors.filter(x => x.severity === 'error')
+    const asignes = errors
+      .filter(x => x.severity === 'error')
+      .map(x => x.assignee)
 
-    const unique = uniq(asignes)
+    const unique = uniq(asignes).filter(x => x && x.toLowerCase() !== 'unknown')
 
     if (unique.length) {
       return chapterIndependently ? (
@@ -330,6 +332,17 @@ const BooksCollectionsPage = ({
         operator: { eq: organizationid },
       })
 
+  const queryVariables = {
+    input: {
+      skip: 0,
+      sort: { direction: 'desc', field: ['updated'] },
+      take: 10,
+      search: {
+        criteria,
+      },
+    },
+  }
+
   return (
     <Root>
       <Top>
@@ -411,16 +424,7 @@ const BooksCollectionsPage = ({
         query={bookQuery}
         target="getDashboard"
         tools={tools}
-        variables={{
-          input: {
-            skip: 0,
-            sort: { direction: 'asc', field: ['title'] },
-            take: 10,
-            search: {
-              criteria,
-            },
-          },
-        }}
+        variables={queryVariables}
       >
         {({
           checkboxColumn,
@@ -460,19 +464,9 @@ const BooksCollectionsPage = ({
             }}
             rowHeight={100}
             selectedRows={selectedRows}
-            // setPagination={setPagination}
             setSelectedRows={setSelectedRows}
             target="getBooks"
-            variables={{
-              input: {
-                skip: 0,
-                sort: { direction: 'asc', field: ['title'] },
-                take: 10,
-                search: {
-                  criteria,
-                },
-              },
-            }}
+            variables={queryVariables}
           />
         )}
       </TableWithToolbar>

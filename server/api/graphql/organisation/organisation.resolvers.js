@@ -74,9 +74,14 @@ const getOrganisation = async (_, args, ctx) => {
     }
   })
 
-  const nameSorter = user => user.givenName.toLowerCase()
-  const surnameSorter = user => user.surname.toLowerCase()
-  const usernameSorter = user => user.username.toLowerCase()
+  const nameSorter = user =>
+    user && user.givenName && user.givenName.toLowerCase()
+
+  const surnameSorter = user =>
+    user && user.surname && user.surname.toLowerCase()
+
+  const usernameSorter = user =>
+    user && user.username && user.username.toLowerCase()
 
   return {
     ...organization,

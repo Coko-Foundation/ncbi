@@ -470,31 +470,6 @@ export const StatusView = ({ bookComponent, book }) => {
     return <Status hasBackground status={book.status} />
   }
 
-  const multiplePublishedVersions =
-    book?.settings?.multiplePublishedVersions || false
-
-  const nextVersion = bookComponent.publishedVersions.find(
-    bc =>
-      parseInt(bookComponent.versionName, 10) + 1 ===
-      parseInt(bc.versionName, 10),
-  )
-
-  if (
-    nextVersion &&
-    multiplePublishedVersions &&
-    nextVersion.status === 'published'
-  ) {
-    return null
-  }
-
-  if (
-    !multiplePublishedVersions &&
-    nextVersion &&
-    nextVersion.status === 'published'
-  ) {
-    return null
-  }
-
   const revise = bookComponent.reviewsResponse.filter(
     item => item.decision === 'requestChanges',
   ).length
