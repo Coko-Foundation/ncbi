@@ -47,6 +47,11 @@ loadJobMessage () {
 
 loadJobString () {
   node ./server/services/kafkaService/consoleProducer.js --topic submit_package_receipt
+  node ./server/services/kafkaService/consoleProducer.js --topic convert_word_book_chapter_receipt
+  node ./server/services/kafkaService/consoleProducer.js --topic ingest_book_chapter_receipt
+  node ./server/services/kafkaService/consoleProducer.js --topic ingest_book_wholebook_receipt
+  node ./server/services/kafkaService/consoleProducer.js --topic convert_xml_book_chapter_receipt
+  node ./server/services/kafkaService/consoleProducer.js --topic convert_xml_book_receipt
 }
 
 restartApp () {
