@@ -3,7 +3,13 @@
 /* eslint-disable no-console */
 /* eslint-disable no-await-in-loop */
 /* eslint-disable no-restricted-syntax */
-const { NcbiNotificationMessage, BookComponent } = require('@pubsweet/models')
+const {
+  NcbiNotificationMessage,
+  BookComponent,
+  BookComponentFile,
+  SourceConvertedFile,
+  Book,
+} = require('@pubsweet/models')
 
 const { pubsubManager } = require('pubsweet-server')
 
@@ -75,6 +81,8 @@ class BookComponentConversion extends HandleNcbiMessage {
 
     this.bookComponent = await chapter.executeCommand('update')
 
+    await this.updateStatus()
+
     pubsub.publish(`${CONVERSION_COMPLETED}.${bookId}`, {
       id: this.bookComponent.id,
     })
@@ -84,6 +92,44 @@ class BookComponentConversion extends HandleNcbiMessage {
       error: this.notification.hasErrors(),
       notification: this.notification,
     }
+  }
+
+  async updateStatus() {
+    // update source files
+    const latestSource = await BookComponent.latestComponentFiles(
+      this.bookComponent,
+      'source',
+      this.trx,
+    )
+
+    await BookComponentFile.query(this.trx)
+      .patch({ status: this.bookComponent.status })
+      .whereIn(
+        'id',
+        latestSource.map(ls => ls.id),
+      )
+
+    if (this.extract.filesCategory[this.notification.data.id].convertedFile) {
+      const latestConverted = await BookComponentFile.query(this.trx).findOne({
+        bookComponentId: this.bookComponent.id,
+        fileId: this.extract.filesCategory[this.notification.data.id]
+          .convertedFile.id,
+        category: 'converted',
+      })
+
+      await SourceConvertedFile.query(this.trx).insert(
+        latestSource.map(source => ({
+          sourceId: source.id,
+          convertedId: latestConverted.id,
+        })),
+      )
+    }
+
+    const book = await Book.query(this.trx).findOne({
+      id: this.bookComponent.bookId,
+    })
+
+    await book.updateStatus(this.trx)
   }
 }
 

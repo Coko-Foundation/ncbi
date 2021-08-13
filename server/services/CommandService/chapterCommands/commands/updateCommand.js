@@ -2,13 +2,7 @@
 /* eslint-disable no-return-await */
 const omit = require('lodash/omit')
 
-const {
-  Book,
-  BookComponent,
-  BookComponentFile,
-  SourceConvertedFile,
-  Division,
-} = require('@pubsweet/models')
+const { BookComponent, Division } = require('@pubsweet/models')
 
 const DivisionService = require('../../../division/divisionService')
 
@@ -38,52 +32,17 @@ class UpdateCommand {
 
     await this.updateDivision(bookComponent)
 
-    let converted = null
-
     if (this.files.length > 0) {
       // eslint-disable-next-line no-plusplus
       for (let i = 0, len = this.files.length; i < len; i++) {
-        const bookComponentFile = await bookComponent.addFile(
+        await bookComponent.addFile(
           this.files[i],
           this.files[i].category,
           this.data.status,
           this.transaction,
         )
-
-        if (bookComponentFile.category === 'converted') {
-          converted = bookComponentFile
-        }
       }
     }
-
-    // update source files
-    const latestSource = await BookComponent.latestComponentFiles(
-      bookComponent,
-      'source',
-      this.transaction,
-    )
-
-    await BookComponentFile.query(this.transaction)
-      .patch({ status: this.data.status })
-      .whereIn(
-        'id',
-        latestSource.map(ls => ls.id),
-      )
-
-    if (converted) {
-      await SourceConvertedFile.query(this.transaction).insert(
-        latestSource.map(source => ({
-          sourceId: source.id,
-          convertedId: converted.id,
-        })),
-      )
-    }
-
-    const book = await Book.query(this.transaction).findOne({
-      id: bookComponent.bookId,
-    })
-
-    await book.updateStatus(this.transaction)
 
     return bookComponent
   }
