@@ -32,7 +32,7 @@ RUN yarn pubsweet build
 ######################################################################
 
 # IMAGE FOR RUNNING
-FROM node:12.22-slim as server
+FROM node:12.22-buster-slim as server
 
 WORKDIR /home/node/app
 
