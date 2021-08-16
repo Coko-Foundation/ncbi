@@ -514,18 +514,21 @@ class Book extends BaseModel {
           )
         }
 
-        if (partsOn) {
-          for (let i = 0; i < division.bookComponents.length; i += 1) {
-            const bc = division.bookComponents[i]
+        if (partsOn && division.bookComponents) {
+          division.bookComponents = await Promise.all(
+            division.bookComponents.map(async bc => {
+              if (bc.bookComponents.length > 0) {
+                bc.secondLevel = await this.loadBookComponents(
+                  bc.bookComponents,
+                  options,
+                )
+              } else {
+                bc.secondLevel = []
+              }
 
-            if (bc.bookComponents.length > 0) {
-              // eslint-disable-next-line no-await-in-loop
-              bc.secondLevel = await this.loadBookComponents(
-                bc.bookComponents,
-                options,
-              )
-            }
-          }
+              return bc
+            }),
+          )
         }
 
         return division
