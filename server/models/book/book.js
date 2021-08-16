@@ -466,9 +466,44 @@ class Book extends BaseModel {
   }
 
   // eslint-disable-next-line class-methods-use-this
+  async filterUUIDsByLatestPyublishedVersion(uuidx) {
+    const { model: BookComponent } = require('../bookComponent')
+
+    const latestPublishedVersion = await BookComponent.query()
+      .where({
+        status: 'published',
+        componentType: 'chapter',
+      })
+      .andWhere(builder => {
+        builder.orWhere({
+          id: uuidx,
+          parentId: null,
+        })
+
+        builder.orWhere({
+          parentId: uuidx,
+        })
+      })
+      .orderByRaw('book_component.version_name::int desc')
+      .limit(1)
+
+    if (latestPublishedVersion && latestPublishedVersion.length === 1) {
+      return latestPublishedVersion[0].id
+    }
+
+    return uuidx
+  }
+
+  // eslint-disable-next-line class-methods-use-this
   async loadBookComponents(bookComponentUUIDArray, options) {
     const { model: BookComponent } = require('../bookComponent')
     const partsOn = options.group_chapters_in_parts === true
+
+    bookComponentUUIDArray = await Promise.all(
+      bookComponentUUIDArray.map(async uuidx => {
+        return this.filterUUIDsByLatestPyublishedVersion(uuidx)
+      }),
+    )
 
     let bcs = await BookComponent.query()
       .skipUndefined()
