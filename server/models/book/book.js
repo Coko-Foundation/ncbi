@@ -514,6 +514,8 @@ class Book extends BaseModel {
           )
         }
 
+        // Second level of hierarchy
+
         if (partsOn && division.bookComponents) {
           division.bookComponents = await Promise.all(
             division.bookComponents.map(async bc => {
@@ -521,6 +523,22 @@ class Book extends BaseModel {
                 bc.secondLevel = await this.loadBookComponents(
                   bc.bookComponents,
                   options,
+                )
+
+                // Go down one more level. This is the third, and last, in the allowed hierarchy
+                bc.secondLevelbook = await Promise.all(
+                  bc.secondLevel.map(async bc2nd => {
+                    if (bc2nd.bookComponents.length > 0) {
+                      bc2nd.secondLevel = await this.loadBookComponents(
+                        bc2nd.bookComponents,
+                        options,
+                      )
+                    } else {
+                      bc2nd.secondLevel = []
+                    }
+
+                    return bc
+                  }),
                 )
               } else {
                 bc.secondLevel = []
