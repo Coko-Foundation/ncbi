@@ -25,13 +25,9 @@ class XmlBuilder {
     if (this.content) {
       content = this.content()
     } else {
-      if (this.children && this.children.length > 0) {
-        content = this.children.map(
-          child => child && child.build && child.build(),
-        )
-      } else {
-        content = []
-      }
+      content = this.children.map(
+        child => child && child.build && child.build(),
+      )
 
       if (this.contentHook) {
         content = this.contentHook(content)

@@ -2,6 +2,7 @@ const { Duplex } = require('stream')
 const Zip = require('adm-zip')
 const lodash = require('lodash')
 const moment = require('moment')
+const Book = require('../../../models/book/book')
 const BookComponent = require('../../../models/bookComponent/bookComponent')
 const BookComponentFile = require('../../../models/bookComponentFile/bookComponentFile')
 const File = require('../../../models/file/file')
@@ -32,6 +33,8 @@ module.exports = app => {
     })
 
     if (!bookComponent) return
+
+    const bookParent = await Book.query().findOne({ id: bookComponent.bookId })
 
     let files = []
 
@@ -80,7 +83,15 @@ module.exports = app => {
 
     const tsStr = moment().format('YYYY_MM_DD-hh_mm_ss')
 
-    const fileNameStr = `BCMS-${bookComponent.alias}-version-${bookComponent.versionName}-${tsStr}.zip`
+    let fnAlias = ''
+
+    if (bookParent.settings.chapterIndependently === false) {
+      fnAlias = `${bookParent.alias}`
+    } else {
+      fnAlias = `${bookComponent.alias}`
+    }
+
+    const fileNameStr = `BCMS-${fnAlias}-version-${bookComponent.versionName}-${tsStr}.zip`
 
     res.setHeader(
       'Content-disposition',
