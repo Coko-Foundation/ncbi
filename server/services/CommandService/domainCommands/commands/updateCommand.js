@@ -10,11 +10,12 @@ const isEmpty = require('lodash/isEmpty')
 const FileType = require('file-type')
 const concat = require('concat-stream')
 
+// const { logger } = require('@coko/server')
 const { Book, BookComponent, File } = require('@pubsweet/models')
 
+const DivisionService = require('../../../division/divisionService')
+const BookComponentOrder = require('../../../bookComponent/bookComponentOrder')
 const { domainRequest } = require('../../../axiosService')
-
-const { DivisionService, BookComponentOrder } = require('../../..')
 
 class UpdateCommand {
   // eslint-disable-next-line class-methods-use-this
@@ -139,7 +140,7 @@ class UpdateCommand {
       const updatedBook = await Book.query(this.transaction)
         .patch({
           ...this.data,
-          settings: merge(book.settings, this.data.settings),
+          settings: merge(cloneDeep(book.settings), this.data.settings),
         })
         .findOne({ id: this.id })
         .returning('*')
