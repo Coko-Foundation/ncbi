@@ -465,38 +465,68 @@ class Book extends BaseModel {
     }
   }
 
-  async getBookComponentsByDivision(options) {
+  // eslint-disable-next-line class-methods-use-this
+  async loadBookComponents(bookComponentUUIDArray, options) {
     const { model: BookComponent } = require('../bookComponent')
+    const partsOn = options.group_chapters_in_parts === true
+
+    let bcs = await BookComponent.query()
+      .skipUndefined()
+      .whereIn('id', bookComponentUUIDArray)
+      .andWhere(builder => {
+        if (((options || {}).statusfilter || []).length > 0) {
+          builder.orWhereIn('status', (options || {}).statusfilter)
+        }
+
+        if (partsOn) {
+          builder.orWhereIn('component_type', ['part'])
+        }
+      })
+      .orderByRaw(
+        `array_position(array['${bookComponentUUIDArray.join(
+          "'::uuid,'",
+        )}'::uuid], id)`,
+      )
+
+    return (bcs = await Promise.all(
+      (bcs || []).map(async bookComponent => {
+        bookComponent.convertedFile = await BookComponent.getFiles({})
+          .where({ 'book_component_files.category': 'converted' })
+          .for(bookComponent.id)
+          .orderByRaw('book_component_files.version_name::int desc')
+
+        return bookComponent
+      }),
+    ))
+  }
+
+  async getBookComponentsByDivision(options) {
     const { divisions } = await this.getDivisions()
+
+    const partsOn = options.group_chapters_in_parts === true
 
     return Promise.all(
       divisions.map(async division => {
         if (division.bookComponents.length > 0) {
-          division.bookComponents = await BookComponent.query()
-            .skipUndefined()
-            .whereIn('id', division.bookComponents)
-            .andWhere(builder => {
-              if (((options || {}).statusfilter || []).length > 0) {
-                builder.whereIn('status', (options || {}).statusfilter)
-              }
-            })
-            .orderByRaw(
-              `array_position(array['${division.bookComponents.join(
-                "'::uuid,'",
-              )}'::uuid], id)`,
-            )
+          division.bookComponents = await this.loadBookComponents(
+            division.bookComponents,
+            options,
+          )
         }
 
-        division.bookComponents = await Promise.all(
-          (division.bookComponents || []).map(async bookComponent => {
-            bookComponent.convertedFile = await BookComponent.getFiles({})
-              .where({ 'book_component_files.category': 'converted' })
-              .for(bookComponent.id)
-              .orderByRaw('book_component_files.version_name::int desc')
+        if (partsOn) {
+          for (let i = 0; i < division.bookComponents.length; i += 1) {
+            const bc = division.bookComponents[i]
 
-            return bookComponent
-          }),
-        )
+            if (bc.bookComponents.length > 0) {
+              // eslint-disable-next-line no-await-in-loop
+              bc.secondLevel = await this.loadBookComponents(
+                bc.bookComponents,
+                options,
+              )
+            }
+          }
+        }
 
         return division
       }),
