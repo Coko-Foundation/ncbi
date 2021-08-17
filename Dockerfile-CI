@@ -1,24 +1,24 @@
-# FROM cypress/browsers:node12.18.0-chrome83-ff77
+FROM cypress/browsers:node12.18.0-chrome83-ff77
 
-# ARG EXPOSE_SERVER_PORT=3000
+ARG EXPOSE_SERVER_PORT=3000
 
-# ENV EXPOSE_SERVER_PORT=${EXPOSE_SERVER_PORT}
+ENV EXPOSE_SERVER_PORT=${EXPOSE_SERVER_PORT}
 
-# ENV HOME "/home/ncbi"
-# RUN mkdir -p ${HOME}
-# WORKDIR ${HOME}
+ENV HOME "/home/ncbi"
+RUN mkdir -p ${HOME}
+WORKDIR ${HOME}
 
-# ENV NODE_ENV "development"
+ENV NODE_ENV "development"
 
-# COPY . .
+COPY . .
 
-# RUN [ "yarn", "install", "--frozen-lockfile" ]
+RUN [ "yarn", "install", "--frozen-lockfile" ]
 
-# ENV NODE_ENV ${NODE_ENV}
+ENV NODE_ENV ${NODE_ENV}
 
-# EXPOSE ${PORT}
+EXPOSE ${PORT}
 
-# CMD []
+CMD []
 
 
 # XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
