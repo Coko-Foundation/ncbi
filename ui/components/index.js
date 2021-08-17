@@ -46,6 +46,7 @@ export {
   Toggle,
   Tags,
   FixedLoader,
+  Icon,
 } from './common'
 
 export { default as SecondaryMenu } from './SecondaryMenu'

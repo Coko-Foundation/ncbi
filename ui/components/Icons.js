@@ -1,7 +1,8 @@
 import React from 'react'
 import styled from 'styled-components'
-import { Icon } from '@pubsweet/ui'
+// import { Icon } from '@pubsweet/ui'
 import { th } from '@pubsweet/ui-toolkit'
+import { Icon } from './common'
 
 /* List of icons :
       Warning Icon
