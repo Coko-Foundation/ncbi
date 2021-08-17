@@ -1,28 +1,7 @@
-FROM node:12.22-slim
+# FROM node:12.22-slim
+FROM cypress/browsers:node12.18.3-chrome89-ff86
 
-RUN apt-get update && apt-get install -y \
-  git \
-  python \
-  make \
-  g++ \
-  libgtk2.0-0 \
-  libgtk-3-0 \
-  libgbm-dev \
-  libnotify-dev \
-  libgconf-2-4 \
-  libnss3 \
-  libxss1 \
-  libasound2 \
-  libxtst6 \
-  xauth \
-  xvfb
-
-# Install chrome
-RUN /bin/sh -c wget -O /usr/src/google-chrome-stable_current_amd64.deb \
-  "http://dl.google.com/linux/chrome/deb/pool/main/g/google-chrome-stable/google-chrome-stable_${CHROME_VERSION}-1_amd64.deb" && \
-  dpkg -i /usr/src/google-chrome-stable_current_amd64.deb; \
-  apt-get install -f -y && \
-  rm -f /usr/src/google-chrome-stable_current_amd64.deb
+RUN apt-get update && apt-get install -y git python make g++
 
 WORKDIR /home/node/app
 
