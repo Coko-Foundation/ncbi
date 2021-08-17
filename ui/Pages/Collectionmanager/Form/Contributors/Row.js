@@ -4,10 +4,9 @@
 import React, { useImperativeHandle, useRef } from 'react'
 import { DragSource, DropTarget } from 'react-dnd'
 import { Field } from 'formik'
-import { Icon } from '@pubsweet/ui'
 import { th } from '@pubsweet/ui-toolkit'
 import styled from 'styled-components'
-import { DeleteIcon, TextFieldComponent } from '../../../../components'
+import { DeleteIcon, Icon, TextFieldComponent } from '../../../../components'
 
 const FlexRow = styled.div`
   align-items: left;

@@ -5,10 +5,8 @@
 import React, { Component } from 'react'
 import styled from 'styled-components'
 import { v4 as uuid } from 'uuid'
-
-import { Icon } from '@pubsweet/ui'
 import { th } from '@pubsweet/ui-toolkit'
-import { Button } from '../common'
+import { Button, Icon } from '../common'
 
 const Ul = styled.ul`
   background: transparent;
@@ -262,7 +260,7 @@ class Pagination extends Component {
                 status="primary"
               >
                 {this.state.navigationIcons ? (
-                  <Icon color={th('colorBorder')}>chevrons-left</Icon>
+                  <Icon color="colorPrimaryDark">chevrons-left</Icon>
                 ) : (
                   <span className="">Previous</span>
                 )}
@@ -314,7 +312,7 @@ class Pagination extends Component {
                 status="primary"
               >
                 {this.state.navigationIcons ? (
-                  <Icon color={th('colorBorder')}>chevrons-right</Icon>
+                  <Icon color="colorPrimaryDark">chevrons-right</Icon>
                 ) : (
                   <span className="">Next</span>
                 )}

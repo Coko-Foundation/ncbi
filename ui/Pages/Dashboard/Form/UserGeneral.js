@@ -7,7 +7,7 @@ import { withFormik, Form, Field } from 'formik'
 import styled from 'styled-components'
 import { v4 as uuid } from 'uuid'
 
-import { Link as UILink, Checkbox, Icon } from '@pubsweet/ui'
+import { Link as UILink, Checkbox } from '@pubsweet/ui'
 import { grid, th } from '@pubsweet/ui-toolkit'
 
 import ConstantsContext from '../../../../app/constantsContext'
@@ -16,6 +16,7 @@ import {
   ColumnWraper as CommonColumnWrapper,
   TextFieldComponent,
   SelectList,
+  Icon,
 } from '../../../components'
 
 const Organization = styled.div`
