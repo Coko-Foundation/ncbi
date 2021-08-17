@@ -87,7 +87,7 @@ const Basic = ({
   }, [checkedOption])
 
   return (
-    <Form onSubmit={handleSubmit} style={{ width: '100%' }}>
+    <Form onSubmit={handleSubmit}>
       <ColumnWraper>
         <Column grow={0}>
           <Field

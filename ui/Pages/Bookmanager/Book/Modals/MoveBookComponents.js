@@ -1,5 +1,4 @@
 /* eslint-disable array-callback-return */
-/* eslint-disable camelcase */
 /* eslint-disable react/prop-types */
 
 import React, { useState } from 'react'
