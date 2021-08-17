@@ -49,11 +49,12 @@ import {
 } from '../bookManagerFunctions'
 
 const Root = styled.div`
+  box-sizing: border-box;
   display: flex;
   flex-direction: column;
   height: 100%;
-  margin-left: 20px;
-  margin-right: 20px;
+  overflow-y: auto;
+  padding: 0 20px;
 `
 
 const IconWraper = styled.div`
@@ -72,11 +73,7 @@ const Space = styled.br`
   width: 100%;
 `
 
-const ActionBar = styled(uiActionBar)`
-  bottom: 0;
-  position: fixed;
-  width: 100%;
-`
+const ActionBar = styled(uiActionBar)``
 
 const SelectAll = styled.div`
   border-bottom: 1px solid ${th('colorGreyLight')};

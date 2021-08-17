@@ -20,13 +20,11 @@ const Wrapper = styled.div`
   flex-direction: column;
   height: 100%;
   width: 100%;
-
-  > form {
-    flex-grow: 1;
-  }
 `
 
 const ContentWraper = styled.div`
+  flex-grow: 1;
+  overflow-y: auto;
   padding: 8px;
 `
 

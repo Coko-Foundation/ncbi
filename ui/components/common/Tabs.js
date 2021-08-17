@@ -32,7 +32,16 @@ const RightBox = styled.div`
 
 const TabContent = styled.div`
   flex-grow: 1;
-  padding-top: ${grid(1)};
+  height: 1px; /* hack */
+`
+
+const TabItemContentWrapper = styled.div`
+  height: 100%;
+  overflow-y: auto;
+
+  > div:first-child {
+    padding-top: ${grid(1)};
+  }
 `
 // #endregion
 
@@ -75,7 +84,10 @@ const Tabs = ({
       </TabsContainer>
       <TabContent>
         {allTabs.map((tabItem, index) => {
-          if (tabItem.key === activeTab) return tabItem.content
+          if (tabItem.key === activeTab)
+            return (
+              <TabItemContentWrapper>{tabItem.content}</TabItemContentWrapper>
+            )
           return ''
         })}
       </TabContent>
