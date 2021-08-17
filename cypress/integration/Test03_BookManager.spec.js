@@ -137,13 +137,25 @@ describe('Book Manager', () => {
     cy.login(admin)
     cy.contains(book.title).click()
     cy.get('[data-test-id="bookTeams"]').click()
-    cy.get('#react-select-2-input').click({ force: true })
+
+    cy.get('#react-select-2-input')
+      .focus({ force: true })
+      .type(generalUser.givenName)
+      .type('{enter}')
     // check it only should have one options
 
-    cy.get('#react-select-2-option-0').should($el => {
-      expect($el).to.have.length(2)
-      expect($el.eq(1)).to.contain(generalUser.givenName)
-    })
+    cy.get('.select-user-role').contains(generalUser.givenName)
+    cy.contains('Add Member').click()
+
+    cy.get('.ReactVirtualized__Table__row:last').should(
+      'contain',
+      generalUser.givenName,
+    )
+
+    cy.get('[data-test-id="save-book-team"]').click()
+    cy.get('[data-test-id="save-book-team"]').should('be.disabled')
+    cy.get('[data-test-id="bookTeams"]').click()
+    cy.contains(generalUser.givenName)
     // to do: check that to a book we can only add users based on the role they have at the org users tab
   })
 
