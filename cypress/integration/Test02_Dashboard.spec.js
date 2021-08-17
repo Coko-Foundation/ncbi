@@ -146,9 +146,6 @@ describe('Create Book workflow', () => {
     cy.get('.react-confirm-alert-button-group1 button:first').click({
       force: true,
     })
-
-    cy.contains('Books and collections')
-    cy.contains('XML wholebook test')
   })
 
   it('Create an xml chapters submission type', () => {
