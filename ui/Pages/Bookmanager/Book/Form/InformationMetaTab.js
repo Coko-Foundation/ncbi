@@ -24,12 +24,8 @@ import {
 
 // #region  Styled Components
 const Wrapper = styled.div`
-  display: flex;
+  height: 100%;
   padding: ${grid(2)};
-
-  > form {
-    flex-grow: 1;
-  }
 `
 
 const SectionTitle = styled.div`
