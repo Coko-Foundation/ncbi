@@ -7,6 +7,7 @@ import Tab from './Tab'
 const Wrapper = styled.div`
   display: flex;
   flex-direction: column;
+  height: 100%;
 `
 
 // #region styled-components
@@ -32,7 +33,7 @@ const RightBox = styled.div`
 
 const TabContent = styled.div`
   flex-grow: 1;
-  height: 1px; /* hack */
+  height: calc(100% - 47px);
 `
 
 const TabItemContentWrapper = styled.div`
