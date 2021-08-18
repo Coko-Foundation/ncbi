@@ -32,7 +32,6 @@ const RightBox = styled.div`
 
 const TabContent = styled.div`
   flex-grow: 1;
-  height: 1px; /* hack */
 `
 
 const TabItemContentWrapper = styled.div`
