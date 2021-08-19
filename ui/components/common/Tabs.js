@@ -7,6 +7,7 @@ import Tab from './Tab'
 const Wrapper = styled.div`
   display: flex;
   flex-direction: column;
+  height: 100%;
 `
 
 // #region styled-components
@@ -32,7 +33,16 @@ const RightBox = styled.div`
 
 const TabContent = styled.div`
   flex-grow: 1;
-  padding-top: ${grid(1)};
+  height: calc(100% - 47px);
+`
+
+const TabItemContentWrapper = styled.div`
+  height: 100%;
+  overflow-y: auto;
+
+  > div:first-child {
+    padding-top: ${grid(1)};
+  }
 `
 // #endregion
 
@@ -75,7 +85,10 @@ const Tabs = ({
       </TabsContainer>
       <TabContent>
         {allTabs.map((tabItem, index) => {
-          if (tabItem.key === activeTab) return tabItem.content
+          if (tabItem.key === activeTab)
+            return (
+              <TabItemContentWrapper>{tabItem.content}</TabItemContentWrapper>
+            )
           return ''
         })}
       </TabContent>

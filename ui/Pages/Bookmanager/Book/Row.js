@@ -6,13 +6,13 @@
 import React, { forwardRef, useImperativeHandle, useRef } from 'react'
 import styled from 'styled-components'
 import moment from 'moment'
-import { Icon } from '@pubsweet/ui'
 import { cloneDeep, uniq } from 'lodash'
 import { DragSource, DropTarget } from 'react-dnd'
 import { th, grid } from '@pubsweet/ui-toolkit'
 import * as icons from 'react-feather'
 
 import { Status, Checkbox } from '../../../components'
+import { Icon } from '../../../components/common'
 import { getLongDate } from '../../../common/utils'
 
 // #region  Styles
@@ -319,7 +319,7 @@ const RowElement = React.forwardRef(
           >
             <Flex>
               {row.componentType === 'part' && (
-                <Icon color={th('colorText')} onClick={() => setCollapsed()}>
+                <Icon color="colorText" onClick={() => setCollapsed()}>
                   {collapsed ? 'chevron-right' : 'chevron-down'}
                 </Icon>
               )}

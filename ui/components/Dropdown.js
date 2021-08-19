@@ -3,14 +3,10 @@
 import React, { useState } from 'react'
 import PropTypes from 'prop-types'
 import styled from 'styled-components'
-import { Icon as UIIcon } from '@pubsweet/ui'
 import { th } from '@pubsweet/ui-toolkit'
-import { Button as UIButton } from './common'
+import { Button as UIButton, Icon as UIIcon } from './common'
 
 const Icon = styled(UIIcon)`
-  font-family: ${th('fontInterface')};
-  font-size: ${th('fontSizeBase')};
-  height: ${th('fontSizeBase')};
   vertical-align: top;
 `
 

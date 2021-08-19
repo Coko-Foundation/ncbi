@@ -4,11 +4,10 @@
 import React, { forwardRef, useImperativeHandle, useRef } from 'react'
 import styled from 'styled-components'
 import { th } from '@pubsweet/ui-toolkit'
-import { Icon } from '@pubsweet/ui'
 import * as icons from 'react-feather'
 import { cloneDeep } from 'lodash'
 import { DragSource, DropTarget } from 'react-dnd'
-import { Checkbox } from '../../components'
+import { Checkbox, Icon } from '../../components'
 
 // #region styled-components
 const BookComponentStyled = styled.div`
@@ -130,7 +129,7 @@ const RowElement = React.forwardRef(
                 }
               }}
             />
-            <Icon color={th('colorText')} onClick={() => setCollapsed()}>
+            <Icon color="colorText" onClick={() => setCollapsed()}>
               {collapsed ? 'chevron-right' : 'chevron-down'}
             </Icon>
 

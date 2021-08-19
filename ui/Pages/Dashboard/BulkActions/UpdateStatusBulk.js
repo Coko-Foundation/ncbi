@@ -3,8 +3,7 @@
 import React, { useState, useContext } from 'react'
 import { useMutation } from '@apollo/client'
 import { getOperationName } from '@apollo/client/utilities'
-import { th } from '@pubsweet/ui-toolkit'
-import { ErrorText as uiErrorText, Icon } from '@pubsweet/ui'
+import { ErrorText as uiErrorText } from '@pubsweet/ui'
 import styled from 'styled-components'
 import query from '../graphql'
 
@@ -12,6 +11,7 @@ import {
   SelectInformation,
   UpdateConfirmation,
   Dropdown,
+  Icon,
 } from '../../../components'
 import ConstantsContext from '../../../../app/constantsContext'
 
@@ -51,7 +51,7 @@ export default ({
     {
       title: (
         <SuccessText>
-          <Icon color={th('colorPrimary')}>check</Icon> Accept user
+          <Icon color="colorPrimary">check</Icon> Accept user
         </SuccessText>
       ),
       value: true,
@@ -63,7 +63,7 @@ export default ({
     {
       title: (
         <ErrorText>
-          <Icon color={th('colorError')}>x</Icon> Reject user
+          <Icon color="colorError">x</Icon> Reject user
         </ErrorText>
       ),
       value: false,

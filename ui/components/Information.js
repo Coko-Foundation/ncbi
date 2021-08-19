@@ -1,9 +1,7 @@
 import React from 'react'
 import styled from 'styled-components'
 import PropTypes from 'prop-types'
-// import { th } from '@pubsweet/ui-toolkit'
-import { Icon } from '@pubsweet/ui'
-import { Button } from './common'
+import { Button, Icon } from './common'
 import { Modal, ModalBody, ModalHeader, ModalFooter } from '../index'
 
 const Center = styled.div`

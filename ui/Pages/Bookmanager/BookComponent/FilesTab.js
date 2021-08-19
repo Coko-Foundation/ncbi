@@ -40,7 +40,7 @@ const Root = styled.div`
 const Wrapper = styled.div`
   display: flex;
   flex-direction: column;
-  margin-left: ${th('gridUnit')};
+  flex-grow: 1;
   padding: ${th('gridUnit')};
 `
 

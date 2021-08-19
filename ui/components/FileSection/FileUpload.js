@@ -6,8 +6,9 @@
 import React, { useContext, useEffect, useState } from 'react'
 
 import styled from 'styled-components'
-import { ErrorText, Icon } from '@pubsweet/ui'
+import { ErrorText } from '@pubsweet/ui'
 import { th } from '@pubsweet/ui-toolkit'
+import { Icon } from '../common'
 import { Button, ProgressBar, ButtonGroup } from '..'
 import ConstantsContext from '../../../app/constantsContext'
 
@@ -104,7 +105,7 @@ const FileUpload = ({
 
             <RowItemIcon>
               {item.status === 'readyToUpload' || item.errors?.length > 0 ? (
-                <Icon color={th('colorError')} onClick={() => removeFn(item)}>
+                <Icon color="colorError" onClick={() => removeFn(item)}>
                   x-circle
                 </Icon>
               ) : null}
