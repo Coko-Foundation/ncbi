@@ -39,6 +39,7 @@ class TocEntry extends XmlBuilder {
     let altTitle = ''
     let subTitle = ''
     let chapterLevelDates = ''
+    let sectionTitles = ''
 
     if (
       this.context.settings.toc.order_chapters_by === 'number' &&
@@ -93,6 +94,15 @@ class TocEntry extends XmlBuilder {
           : ''
       }`
 
+    sectionTitles = (this.data.metadata.section_titles || []).map(
+      (title, index) => {
+        return `<toc-entry><title>${(title || '').replace(
+          /<[^>]+>/g,
+          '',
+        )}</title></toc-entry>`
+      },
+    )
+
     return `
     ${label}
     <title>${this.data.title}</title>
@@ -101,6 +111,7 @@ class TocEntry extends XmlBuilder {
     ${chapterLevelDates}
     ${content.join('')}
     ${navpointer}
+    ${sectionTitles.join('')}
     `
   }
 
