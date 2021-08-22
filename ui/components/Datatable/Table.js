@@ -3,7 +3,7 @@
 /* eslint-disable no-param-reassign */
 /* eslint-disable jsx-a11y/label-has-for */
 import React from 'react'
-import { grid, th } from '@pubsweet/ui-toolkit'
+import { th } from '@pubsweet/ui-toolkit'
 import {
   InfiniteLoader,
   Table as Tablet,
@@ -48,7 +48,6 @@ const TableWrapper = styled.div`
     font-family: ${th('fontInterface')};
     font-size: 11pt;
     font-weight: 600;
-    margin-top: ${grid(2)};
     text-transform: none;
   }
 
