@@ -56,7 +56,18 @@ class TocDiv extends XmlBuilder {
       return alphaindexEntries
     }
 
-    const entries = this.data.tocEntries.map(toc => {
+    const entries = (this.data.tocEntries || []).map(toc => {
+      if (toc.componentType === 'part') {
+        return new TocDiv(
+          {
+            attributes: [{ 'content-type': 'part' }],
+            title: toc.title,
+            tocEntries: toc.secondLevel,
+          },
+          this.context,
+        )
+      }
+
       const tocEntry = new TocEntry(toc, this.context)
       return tocEntry
     })

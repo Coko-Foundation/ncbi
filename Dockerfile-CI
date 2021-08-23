@@ -27,9 +27,9 @@
 # XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
 
 
-FROM node:12.20-alpine
+FROM node:12.22-slim
 
-RUN apk add --no-cache git python make g++
+RUN apt-get update && apt-get install -y git python make g++
 
 WORKDIR /home/node/app
 

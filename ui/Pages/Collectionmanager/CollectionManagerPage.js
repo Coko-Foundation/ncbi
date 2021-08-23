@@ -256,7 +256,6 @@ const BookManagerPage = ({
             Remove from collection
           </Button>,
         ]}
-        position="fixed"
         pushRightAfter={1}
       />
     </>

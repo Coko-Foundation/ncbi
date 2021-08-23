@@ -5,9 +5,10 @@
 
 import React, { useState, useEffect } from 'react'
 import styled from 'styled-components'
-import { TextField, Icon as uiIcon } from '@pubsweet/ui'
+import { TextField } from '@pubsweet/ui'
 import { th } from '@pubsweet/ui-toolkit'
 import moment from 'moment'
+import { Icon as uiIcon } from './common'
 
 // #region Styled components
 const Root = styled.div`

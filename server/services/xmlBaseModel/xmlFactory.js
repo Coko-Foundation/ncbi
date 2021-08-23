@@ -12,7 +12,8 @@ class XmlFactory {
     const xmlToc = new XmlToc({
       ...book,
       divisions: await book.getBookComponentsByDivision({
-        statusfilter: [],
+        statusfilter: ['published'],
+        group_chapters_in_parts: book.settings.group_chapters_in_parts,
       }),
     })
 
