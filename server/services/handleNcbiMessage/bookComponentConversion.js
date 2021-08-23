@@ -1,8 +1,3 @@
-/* eslint-disable consistent-return */
-/* eslint-disable no-return-await */
-/* eslint-disable no-console */
-/* eslint-disable no-await-in-loop */
-/* eslint-disable no-restricted-syntax */
 const { NcbiNotificationMessage, BookComponent } = require('@pubsweet/models')
 
 const { pubsubManager } = require('pubsweet-server')
