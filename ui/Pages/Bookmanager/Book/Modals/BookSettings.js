@@ -12,6 +12,7 @@ import {
   ModalHeader,
   Button,
   FixedLoader,
+  Notification,
 } from '../../../../components'
 import { FormBookSettings } from '../Form'
 
@@ -73,7 +74,7 @@ export default ({ book }) => {
                     console.error(res)
 
                     Notification({
-                      message: 'Could not update',
+                      message: `Could not update - ${res.message}`,
                       type: 'danger',
                       title: 'Error',
                     })
