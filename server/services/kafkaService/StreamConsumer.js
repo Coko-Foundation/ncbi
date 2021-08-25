@@ -1,6 +1,4 @@
-/* eslint-disable no-underscore-dangle */
 /* eslint-disable no-await-in-loop */
-/* eslint-disable no-return-await */
 /* eslint-disable no-plusplus */
 /* eslint-disable class-methods-use-this */
 
@@ -47,7 +45,7 @@ class StreamConsumer {
         // eslint-disable-next-line consistent-return
         async (err, consumerInstance) => {
           if (err) {
-            logger.info(
+            logger.error(
               `kafka Failed to create instance in consumer group : ${err}`,
             )
 
@@ -83,10 +81,18 @@ class StreamConsumer {
       let clearCounts = 0
 
       for (let i = 0; i < args.length; i++) {
-        logger.info(`kafka clear stream topics ${args[i].topic}`)
+        const arg = args && args[i]
+        const topic = arg && arg.topic
+
+        logger.info(`kafka clear stream topics ${topic}`)
+
+        if (!this.consumerInstance || !this.consumerInstance[topic]) {
+          logger.info(`kafka: No ${topic} in consumer instance. Skipping.`)
+          resolve()
+        }
 
         // eslint-disable-next-line no-loop-func
-        this.consumerInstance[args[i].topic].shutdown(() => {
+        this.consumerInstance[topic].shutdown(() => {
           clearCounts += 1
           this.stream[args[i].topic] = null
 
