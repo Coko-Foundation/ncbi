@@ -6,7 +6,8 @@ import Row from './Row'
 
 const canDragComp = (comp, canDrag, divisionName, workflow) => {
   if (workflow === 'xml') return canDrag
-  if (comp.status === 'converting') return false
+  if (!['loading-preview', 'loading-errors', 'preview'].includes(comp.status))
+    return false
   if (divisionName !== 'body' || comp.componentType === 'part') return true
   return canDrag
 }

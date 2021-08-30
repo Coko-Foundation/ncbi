@@ -185,7 +185,10 @@ const BookManagerPage = () => {
 
   const selectedBodyChapters =
     selectedRows.length > 0
-      ? selectedRows.every(x => x.divisionId === body?.id)
+      ? selectedRows.every(x => x.divisionId === body?.id) &&
+        selectedRows.every(x =>
+          ['loading-preview', 'loading-errors', 'preview'].includes(x.status),
+        )
       : false
 
   const { currentUser } = useContext(CurrentUserContext)
