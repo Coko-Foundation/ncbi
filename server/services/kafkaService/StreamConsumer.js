@@ -77,7 +77,7 @@ class StreamConsumer {
   }
 
   clear(args) {
-    const promise = new Promise(resolve => {
+    return new Promise(resolve => {
       let clearCounts = 0
 
       for (let i = 0; i < args.length; i++) {
@@ -88,7 +88,7 @@ class StreamConsumer {
 
         if (!this.consumerInstance || !this.consumerInstance[topic]) {
           logger.info(`kafka: No ${topic} in consumer instance. Skipping.`)
-          resolve()
+          resolve(false)
         }
 
         // eslint-disable-next-line no-loop-func
@@ -96,14 +96,18 @@ class StreamConsumer {
           clearCounts += 1
           this.stream[args[i].topic] = null
 
+          logger.info(`counter: ${clearCounts} , length: ${args.length}`)
+
           if (clearCounts === args.length) {
-            resolve()
+            resolve('resolved from callback')
           }
         })
       }
-    })
 
-    return promise
+      setTimeout(() => {
+        resolve('resolved from timeout')
+      }, 10000)
+    })
   }
 
   logShutdown(err) {
