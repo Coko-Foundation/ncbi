@@ -58,7 +58,7 @@ const Basic = ({
   organization,
   isValid,
 }) => {
-  const { pdf, word, xml, type: organizationType } = organization?.settings
+  const { pdf, word, xml } = organization?.settings
 
   useEffect(() => {
     if (values.workflow === WORD) {
@@ -131,7 +131,7 @@ const Basic = ({
                   {s('book.individualchapters')}
                 </Label>
               </Column>
-              {organizationType === 'funder' && (
+              {/* {organizationType.funder && (
                 <Column grow={0}>
                   <div>{s('form.contentType')}:</div>
                   <Label>
@@ -172,7 +172,7 @@ const Basic = ({
                     {s('form.prepublicationdraft')}
                   </Label>
                 </Column>
-              )}
+              )} */}
             </ColumnWraper>
           </Column>
         </ColumnWraper>

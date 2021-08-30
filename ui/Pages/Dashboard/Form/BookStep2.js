@@ -29,8 +29,7 @@ const InputWrapperSpace = styled(InputWrapper)`
   }
 `
 
-// eslint-disable-next-line no-unused-vars
-const [WORD, PDF, XML, FUNDER] = ['word', 'pdf', 'xml', 'funder']
+const [WORD, PDF, XML] = ['word', 'pdf', 'xml']
 
 const Basic = ({
   submitForm,

@@ -343,6 +343,10 @@ const BooksCollectionsPage = ({
     },
   }
 
+  const canCreateColl =
+    organization?.settings.collections?.funded ||
+    organization?.settings.collections?.bookSeries
+
   return (
     <Root>
       <Top>
@@ -350,7 +354,7 @@ const BooksCollectionsPage = ({
           {canCreateBookCollection && (
             <ButtonGroup>
               <CreateBook organization={organization} />
-              <Collection organization={organization} />
+              {canCreateColl && <Collection organization={organization} />}
             </ButtonGroup>
           )}
 
