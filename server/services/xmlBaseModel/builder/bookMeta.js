@@ -54,7 +54,7 @@ class BookMeta extends XmlBuilder {
 
   contentHook(content) {
     return `<book-id book-id-type="pmc-domain-name">${
-      this.data.domainId
+      this.data.domain
     }</book-id>${content.join('')}`
   }
 
