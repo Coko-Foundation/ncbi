@@ -132,10 +132,9 @@ const Basic = ({
 
   const filterRolesFunder = team => team.role === 'orgAdmin' // || team.role === 'awardee'
 
-  const filter =
-    organisation?.settings?.type === 'publisher'
-      ? filterRolesPublisher
-      : filterRolesFunder
+  const filter = organisation?.settings?.type.publisher
+    ? filterRolesPublisher
+    : filterRolesFunder
 
   return (
     <div>
@@ -204,7 +203,7 @@ const Basic = ({
             )}
           </Column>
           <Column>
-            {organisation?.settings?.type === 'funder' ? (
+            {/* {organisation?.settings?.type.funder ? (
               <>
                 <Field
                   component={TextFieldComponent}
@@ -227,7 +226,7 @@ const Basic = ({
                   )}
                 />
               </>
-            ) : null}
+            ) : null} */}
           </Column>
         </ColumnWraper>
       </Form>

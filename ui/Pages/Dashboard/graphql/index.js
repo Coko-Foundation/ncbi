@@ -115,7 +115,6 @@ const CREATE_ORGANISATION = gql`
     createOrganisation(input: $input) {
       id
       name
-      email
       agreement
     }
   }
@@ -126,13 +125,18 @@ const UPDATE_ORGANISATION = gql`
     updateOrganisation(input: $input) {
       id
       name
-      email
       agreement
       abbreviation
       publisherId
       settings {
-        type
-        collections
+        type {
+          publisher
+          funder
+        }
+        collections {
+          funded
+          bookSeries
+        }
         xml
         pdf
         word
@@ -158,13 +162,18 @@ const GET_ORGANISATION = gql`
     getOrganisation(id: $id) {
       id
       name
-      email
       agreement
       abbreviation
       publisherId
       settings {
-        type
-        collections
+        type {
+          publisher
+          funder
+        }
+        collections {
+          funded
+          bookSeries
+        }
         xml
         pdf
         word
@@ -240,10 +249,12 @@ const GET_ORGANISATIONS = gql`
       results {
         id
         name
-        email
         agreement
         settings {
-          type
+          type {
+            publisher
+            funder
+          }
         }
         teams {
           id
@@ -313,9 +324,11 @@ const GET_ORGANISATION_USERS = gql`
     getOrganisation(input: $input, id: $id) {
       id
       name
-      email
       settings {
-        type
+        type {
+          publisher
+          funder
+        }
       }
       teams {
         id

@@ -48,6 +48,7 @@ const TableWrapper = styled.div`
     font-family: ${th('fontInterface')};
     font-size: 11pt;
     font-weight: 600;
+    padding-top: ${th('gridUnit')};
     text-transform: none;
   }
 

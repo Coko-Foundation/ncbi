@@ -1001,9 +1001,15 @@ const GET_ORGANISATION_USERS = gql`
     getOrganisation(input: $input, id: $id) {
       id
       name
-      email
       settings {
-        type
+        type {
+          publisher
+          funder
+        }
+        collections {
+          funded
+          bookSeries
+        }
       }
       teams {
         id
