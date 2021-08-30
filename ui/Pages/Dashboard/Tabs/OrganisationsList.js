@@ -67,18 +67,12 @@ const OrganisationsList = ({ props }) => {
     {
       cellRenderer: () => ({ cellData }) => (
         <span>
-          {cellData.type
-            ? cellData.type[0].toUpperCase() + cellData.type.slice(1)
-            : ''}
+          {cellData.type.publisher && 'Publisher '}
+          {cellData.type.funder && 'Funder'}
         </span>
       ),
       dataKey: 'settings',
       label: 'Type',
-    },
-    {
-      dataKey: 'email',
-      disableSort: true,
-      label: 'E-mail',
     },
   ]
 

@@ -22,7 +22,7 @@
     "pdf2xmlVendor": "PDF2XML vendor",
     "assignNcbiSysAdmins": "Assign NCBI System Admins to the organisation. Notifications are sent to these users.",
     "orgSettings": "Organization Settings",
-    "acceptedSourceSubmissions": "Accepted Submissions",
+    "acceptedSourceSubmissions": "Accepted workflow submissions",
     "pendingUserRequest": "Pending user request",
     "year": "Year",
     "currentArchived": "Current--Archived",
@@ -54,9 +54,9 @@
     "selectUsers": "Select Users",
     "selectUser": "Select User",
     "collections": "Collections",
-    "wordBook": "Word Book",
-    "pdfBook": "PDF Book",
-    "xmlBook": "XML Book",
+    "wordBook": "Word workflow",
+    "pdfBook": "PDF workflow",
+    "xmlBook": "XML workflow",
     "abbreviatedName": "Abbreviated name",
     "publisherID": "Publisher ID",
     "username": "Username",
@@ -72,7 +72,9 @@
       "orgEmail": "Email",
       "orgName": "Name",
       "publisher": "Publisher",
-      "funder": "Funder"
+      "funder": "Funder",
+      "fundedCollection": "Funded collection",
+      "bookSeriesCollection": "Book Series collection"
     }
   },
   "utils": {

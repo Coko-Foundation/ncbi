@@ -206,13 +206,14 @@ export const SelectComponent = ({
 
 export const ToggleComponent = ({
   field,
-  form: { setFieldValue },
+  form: { setFieldValue, setFieldTouched },
   onClick,
   label,
   labelChecked,
   locked,
   disabled,
   'data-test-id': dataTestId,
+  labelPosition,
 }) => (
   <Wrapper>
     <Toggle
@@ -221,9 +222,12 @@ export const ToggleComponent = ({
       disabled={disabled}
       label={label}
       labelChecked={labelChecked}
+      labelPosition={labelPosition}
       locked={locked}
       name={field.name}
+      {...field}
       onClick={value => {
+        setFieldTouched(field.name)
         setFieldValue(field.name, !field.value)
 
         if (onClick) {
