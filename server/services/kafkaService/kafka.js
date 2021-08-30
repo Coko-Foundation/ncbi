@@ -61,8 +61,9 @@ const make = async args => {
       // eslint-disable-next-line promise/param-names
       await new Promise(r => setTimeout(r, RESTART_MILLISECONDS))
 
-      await streamConsumerWord.clear(args)
+      const returnStream = await streamConsumerWord.clear(args)
 
+      logger.info(`returned from Clearing stream ${returnStream}`)
       logger.info(`kafka Start retrying to connect after waiting time`)
       await make(args)
     }
