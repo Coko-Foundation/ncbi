@@ -1,5 +1,5 @@
 # IMAGE FOR BUILDING
-FROM node:12.22-slim
+FROM node:12.22-buster-slim
 
 RUN apt-get update && apt-get install -y git python make g++
 
@@ -32,7 +32,7 @@ RUN yarn pubsweet build
 ######################################################################
 
 # IMAGE FOR RUNNING
-FROM node:12.22-slim as server
+FROM node:12.22-buster-slim as server
 
 WORKDIR /home/node/app
 

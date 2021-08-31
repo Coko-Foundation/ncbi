@@ -11,6 +11,7 @@ const logger = new winston.Logger({
       handleExceptions: true,
       humanReadableUnhandledException: true,
       prettyPrint: true,
+      timestamp: true,
     }),
   ],
 })
@@ -18,6 +19,11 @@ const logger = new winston.Logger({
 module.exports = {
   authsome: {
     mode: path.join(__dirname, 'authsome.js'),
+  },
+  mailer: {
+    transport: {
+      secure: false,
+    },
   },
   ncbi: {
     ftp: {
@@ -30,6 +36,7 @@ module.exports = {
   pubsweet: { components },
   'pubsweet-client': {
     'login-redirect': '/',
+    myNcbi: 'https://www.ncbi.nlm.nih.gov/labs/account/?back_url=',
   },
   'pubsweet-server': {
     app: path.resolve(__dirname, '..', 'server', 'server.js'),

@@ -48,10 +48,9 @@ export default ({
 
   const filterRolesFunder = tm => tm.role === 'orgAdmin' // || tm.role === 'awardee'
 
-  const filter =
-    organization?.settings?.type === 'publisher'
-      ? filterRolesPublisher
-      : filterRolesFunder
+  const filter = organization?.settings?.type.publisher
+    ? filterRolesPublisher
+    : filterRolesFunder
 
   // remove the first item as it is Organisation Admin
   teams.filter(filter).forEach((item, i) => {

@@ -117,7 +117,7 @@ export default ({ organization }) => {
             <CollectionStep2
               collection={collectionData?.createCollection}
               formikFormRef={modalRef}
-              funderOrg={organization.settings.type === 'funder'}
+              funderOrg={organization.settings.type.funder}
             />
           )}
         </ModalBody>
