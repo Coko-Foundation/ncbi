@@ -152,7 +152,7 @@ module.exports = {
       return abstractCover
     },
     async alias(book) {
-      return `BCMS${book.alias}`
+      return `bcms${book.alias}`
     },
     async bookComponents(book, _, ctx) {
       const bookComponents = await BookComponent.query().where({

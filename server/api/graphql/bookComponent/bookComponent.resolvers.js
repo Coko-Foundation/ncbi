@@ -454,7 +454,7 @@ const addBookComponent = async (_, { id: bookId, input }, context) => {
 module.exports = {
   BookComponent: {
     async alias(bookComponent) {
-      return `BCMS${bookComponent.alias}`
+      return `bcms${bookComponent.alias}`
     },
     async channels(bookComponent, _, ctx) {
       return Channel.query().where({

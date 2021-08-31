@@ -229,7 +229,7 @@ const Basic = ({
 
             <Field
               component={TextFieldComponent}
-              label="PMCID / Domain ID"
+              label="PMCID / Domain name"
               name="domain"
               readonly
             />
