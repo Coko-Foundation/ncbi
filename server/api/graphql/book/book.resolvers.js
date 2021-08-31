@@ -1,5 +1,6 @@
 /* eslint-disable no-return-await */
 const flatten = require('lodash/flatten')
+const { useTransaction } = require('@coko/server')
 
 const { Book, TeamMember, BookComponent, Errors } = require('@pubsweet/models')
 
@@ -19,27 +20,29 @@ const getBooks = async (_, args, ctx) => {
   }
 }
 
-const createBook = async (_, { input }, ctx) => {
-  const domain = new Domain({ ...input, user: ctx.user })
-  const book = await domain.executeCommand('create')
+const createBook = async (_, { input }, ctx) =>
+  useTransaction(async transaction => {
+    const domain = new Domain({ ...input, user: ctx.user, transaction })
+    const book = await domain.executeCommand('create')
 
-  // create bookComponent only for the case of wholebook scenario
-  // with empty filename
-  if (input.settings && input.settings.chapterIndependently === false) {
-    await Chapter.createVersion({
-      bookId: book.id,
-      versionName: '1',
-      componentType: 'chapter',
-      filename: null,
-      fileId: null,
-      ownerId: ctx.user,
-      files: [],
-      isWholeBook: true,
-    })
-  }
+    // create bookComponent only for the case of wholebook scenario
+    // with empty filename
+    if (input.settings && input.settings.chapterIndependently === false) {
+      await Chapter.createVersion({
+        bookId: book.id,
+        versionName: '1',
+        componentType: 'chapter',
+        filename: null,
+        fileId: null,
+        ownerId: ctx.user,
+        files: [],
+        isWholeBook: true,
+        transaction,
+      })
+    }
 
-  return book
-}
+    return book
+  })
 
 const getBook = async (_, args, ctx) => {
   const { id, limit = 50, before } = args
