@@ -91,7 +91,7 @@ module.exports = app => {
       fnAlias = `${bookComponent.alias}`
     }
 
-    const fileNameStr = `BCMS-${fnAlias}-version-${bookComponent.versionName}-${tsStr}.zip`
+    const fileNameStr = `bcms-${fnAlias}-version-${bookComponent.versionName}-${tsStr}.zip`
 
     res.setHeader(
       'Content-disposition',
