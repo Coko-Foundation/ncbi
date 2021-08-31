@@ -78,7 +78,6 @@ describe('System Admin pages (Organisation)', () => {
     cy.contains('Settings').click()
     cy.get('input[name="name"]').should('have.value', organisation.name)
     cy.get('input[name="name"]').type(`-edit`)
-    cy.get('.sc-daURTG').scrollTo('bottom')
     cy.contains('Select Users').type('admin{downarrow}{enter}')
     cy.get('[data-test-id="save-edit-organisation"]').click()
     cy.contains('Success')
@@ -119,8 +118,8 @@ describe('System Admin pages (Organisation)', () => {
     cy.contains('New Organization')
     cy.get('input[name="name"]').type(organisation2.name)
     cy.get('input[name="abbreviation"]').type(organisation2.abbreviation)
-    cy.get('[data-test-id="settings.type.publisher"]').click({ force: true })
-    cy.get('label:contains("Funder")').click()
+    cy.get('[data-test-id="settings.type.funder"]').click({ force: true })
+    // cy.get('label:contains("Funder")').click()
     cy.get('button[data-test-id="save-new-organisation"]').click()
     cy.contains(organisation2.name)
   })
@@ -138,8 +137,8 @@ describe('System Admin pages (Organisation)', () => {
 
     cy.get('[role="grid"]').contains(organisation2.name)
     cy.get('[role="grid"]').should('not.contain', organisation.name)
-    cy.get('input[type="text"]').clear()
-    cy.get('input[type="text"]').type(organisation.email).type('{enter}')
+    cy.get('input[type="text"]').clear().type('{enter}')
+    cy.get('input[type="text"]').type(organisation.name).type('{enter}')
 
     cy.get('.ReactVirtualized__Table__row').should($p => {
       expect($p).to.have.length(1)
