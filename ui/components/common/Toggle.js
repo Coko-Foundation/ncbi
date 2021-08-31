@@ -20,6 +20,7 @@ const ToggleUI = styled.div`
   border-radius: 10px;
   cursor: ${props => (props.disabled ? 'not-allowed' : 'pointer')};
   height: 6px;
+  margin-left: ${props => (props.labelPosition === 'left' ? 'auto' : 0)};
   min-width: ${grid(5)};
   position: relative;
   width: ${grid(5)};
@@ -44,6 +45,7 @@ const Label = styled.div`
   font-size: ${th('fontSizeBase')};
   line-height: ${grid(2)};
   margin-left: ${grid(1)};
+  margin-right: ${grid(1)};
 `
 
 const Input = styled.input`
@@ -64,8 +66,10 @@ const LockIcon = styled(Icon)`
  * Often useful in forms, but not limited to them.
  */
 const Toggle = ({
+  className,
   label,
   labelChecked,
+  labelPosition,
   name,
   disabled,
   checked,
@@ -93,12 +97,18 @@ const Toggle = ({
   }
 
   return (
-    <Wrapper>
+    <Wrapper className={className}>
+      {labelPosition === 'left' && (
+        <Label data-test-id={`${dataTestId}-label`}>
+          {labelChecked && checked ? labelChecked : label}
+        </Label>
+      )}
       <Input name={name} type="checkbox" value={checked} />
       <ToggleUI
         checked={checked}
         data-test-id={dataTestId}
         disabled={disabled || isLocked}
+        labelPosition={labelPosition}
         onClick={() => !isLocked && !disabled && onClick(!checked)}
       >
         <ToggleButton checked={checked} disabled={disabled}>
@@ -117,9 +127,11 @@ const Toggle = ({
 
       {lock}
 
-      <Label data-test-id={`${dataTestId}-label`}>
-        {labelChecked && checked ? labelChecked : label}
-      </Label>
+      {labelPosition === 'right' && (
+        <Label data-test-id={`${dataTestId}-label`}>
+          {labelChecked && checked ? labelChecked : label}
+        </Label>
+      )}
     </Wrapper>
   )
 }
@@ -137,6 +149,7 @@ Toggle.propTypes = {
   label: PropTypes.string,
   /** Label if Toggle is checked */
   labelChecked: PropTypes.string,
+  labelPosition: PropTypes.oneOf(['left', 'right']),
   /** Toggle input name */
   name: PropTypes.string,
 }
@@ -148,6 +161,7 @@ Toggle.defaultProps = {
   locked: null,
   label: null,
   labelChecked: null,
+  labelPosition: 'right',
   name: null,
 }
 

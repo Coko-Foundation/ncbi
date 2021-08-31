@@ -44,12 +44,12 @@ const OrganizationsPage = props => {
       disableSort: true,
       label: 'Email',
     },
+
     {
       cellRenderer: () => ({ cellData }) => (
         <span>
-          {cellData.type
-            ? cellData.type[0].toUpperCase() + cellData.type.slice(1)
-            : ''}
+          {cellData.type.publisher && 'Publisher '}
+          {cellData.type.funder && 'Funder'}
         </span>
       ),
       dataKey: 'settings',

@@ -122,8 +122,7 @@ const UsersTab = ({ organisationId, props }) => {
     },
     {
       cellRenderer: () => ({ ...params }) => {
-        const isPublisher =
-          orgData?.getOrganisation.settings.type === 'publisher'
+        const isPublisher = orgData?.getOrganisation.settings.type.publisher
 
         const admin =
           (params.cellData || []).filter(cell => cell.role === 'orgAdmin')

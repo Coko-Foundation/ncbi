@@ -9,17 +9,11 @@ if (!fs.existsSync(logDir)) {
 }
 
 module.exports = {
-  mailer: {
-    transport: {
-      secure: false,
-    },
-  },
   'pubsweet-client': {
     baseUrl: deferConfig(
       cfg =>
         `http://${cfg['pubsweet-server'].host}:${cfg['pubsweet-server'].port}`,
     ),
-    myNcbi: 'https://www.ncbi.nlm.nih.gov/labs/account/?back_url=',
   },
   'pubsweet-server': {
     host: 'localhost',

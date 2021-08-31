@@ -29,9 +29,11 @@ export const CURRENT_USER = gql`
       organisations {
         id
         name
-        email
         settings {
-          type
+          type {
+            publisher
+            funder
+          }
         }
         teams {
           id

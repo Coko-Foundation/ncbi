@@ -1,4 +1,3 @@
-/* eslint-disable no-return-await */
 const {
   logger: { getRawLogger },
 } = require('@coko/server')
@@ -29,6 +28,7 @@ const errors = {
 }
 
 const REST_PROXY_KAFKA_URL = 'https://test.ncbi.nlm.nih.gov/books/kafka'
+const RESTART_MILLISECONDS = 80000
 
 const logger = getRawLogger()
 
@@ -51,13 +51,19 @@ const make = async args => {
     if (!restarting) {
       restartTimes += 1
       restarting = true
-      logger.info(`kafka Retry to connect to kafka waiting for 80 sec `)
+
+      logger.info(
+        `kafka Retry to connect to kafka waiting for ${
+          RESTART_MILLISECONDS / 1000
+        } sec `,
+      )
 
       // eslint-disable-next-line promise/param-names
-      await new Promise(r => setTimeout(r, 80000))
+      await new Promise(r => setTimeout(r, RESTART_MILLISECONDS))
 
-      await streamConsumerWord.clear(args)
+      const returnStream = await streamConsumerWord.clear(args)
 
+      logger.info(`returned from Clearing stream ${returnStream}`)
       logger.info(`kafka Start retrying to connect after waiting time`)
       await make(args)
     }
