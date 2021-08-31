@@ -116,7 +116,15 @@ describe('Create Book workflow', () => {
     cy.get('input[name="name"]').type(organisation2.name)
     cy.get('input[name="abbreviation"]').type(organisation2.abbreviation)
     cy.get('[data-test-id="settings.type.publisher"]').click({ force: true })
-    cy.get('[data-test-id="settings.collections"]').click({ force: true })
+
+    cy.get('[data-test-id="settings.collections.funded"]').click({
+      force: true,
+    })
+
+    cy.get('[data-test-id="settings.collections.bookSeries"]').click({
+      force: true,
+    })
+
     cy.get('[data-test-id="settings.word"]').click({ force: true })
     cy.get('[data-test-id="settings.pdf"]').click({ force: true })
     cy.get('[data-test-id="settings.xml"]').click({ force: true })
