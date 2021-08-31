@@ -31,38 +31,35 @@ class CreateCommand {
   }
 
   async run() {
-    const organisation = await Organisation.query().findOne({
+    const book = await Book.create({
+      ...omit(this.data, ['user', 'clone_from']),
+      status: 'new-book',
+      ownerId: this.data.user,
+      transaction: this.transaction,
+    })
+
+    const organisation = await Organisation.query(this.transaction).findOne({
       id: this.data.organisationId,
     })
 
-    this.data.domain =
-      this.data.domain || (await this.createDomain(organisation))
-
     const { status, data } = await domainRequest('domains/', 'POST', {
       publisher: organisation.abbreviation,
-      ...pick(this.data, ['domain', 'title', 'clone_from']),
+      domain: `bcms${book.alias}`,
+      ...pick(this.data, ['title', 'clone_from']),
     })
 
     if (status === 201) {
-      const book = await Book.create({
-        ...omit(this.data, ['user', 'clone_from']),
-        status: 'new-book',
-        ownerId: this.data.user,
-        domainId: `${data.body.id}`,
-        transaction: this.transaction,
-      })
-
-      await Organisation.query()
-        .patch({ bookCount: `${parseInt(organisation.bookCount, 10) + 1}` })
+      await Book.query(this.transaction)
+        .patch({ domainId: `${data.body.id}`, domain: `bcms${book.alias}` })
         .findOne({
-          id: this.data.organisationId,
+          id: book.id,
         })
 
       /* find Editor Team and assigning current user to the created Book */
       const teamEditor = book.teams.find(team => team.role === 'editor')
 
       if (this.data.user) {
-        await TeamMember.query().insert({
+        await TeamMember.query(this.transaction).insert({
           status: 'enabled',
           teamId: teamEditor.id,
           userId: this.data.user,
@@ -91,21 +88,7 @@ class CreateCommand {
       throw new Error('Creating ncbi Book Request failed ', data.body)
     }
 
-    return false
-  }
-
-  // eslint-disable-next-line class-methods-use-this
-  async createDomain(organisation) {
-    const abrv = organisation.abbreviation.substring(0, 5)
-
-    const uniqueDomain = `${abrv.toLowerCase()} ${
-      parseInt(organisation.bookCount, 10) + 1
-    }`
-      .replace(/ /g, '_')
-      .replace(/\W/, '')
-      .replace(/[&/\\#,+()$~%.'":*?<>{}]/g, '')
-
-    return uniqueDomain
+    throw new Error('Could not create domain')
   }
 }
 

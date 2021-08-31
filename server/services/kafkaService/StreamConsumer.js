@@ -91,12 +91,11 @@ class StreamConsumer {
           resolve(false)
         }
 
+        this.stream[topic] = null
+
         // eslint-disable-next-line no-loop-func
         this.consumerInstance[topic].shutdown(() => {
           clearCounts += 1
-          this.stream[args[i].topic] = null
-
-          logger.info(`counter: ${clearCounts} , length: ${args.length}`)
 
           if (clearCounts === args.length) {
             resolve('resolved from callback')
