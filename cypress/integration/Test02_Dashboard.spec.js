@@ -17,9 +17,8 @@ describe('Create Book workflow', () => {
     cy.get('button[data-test-id="create-organisation"]').click()
     cy.contains('New Organization')
     cy.get('input[name="name"]').type(organisation.name)
-    cy.get('input[name="abbreviation"]').type('testorg1')
-    cy.get('input[name="email"]').type(organisation.email)
-
+    cy.get('input[name="abbreviation"]').type(organisation.abbreviation)
+    cy.get('[data-test-id="settings.type.publisher"]').click({ force: true })
     cy.get('[data-test-id="settings.word"]').click({ force: true })
 
     cy.get('button[data-test-id="save-new-organisation"]').click()
@@ -115,8 +114,8 @@ describe('Create Book workflow', () => {
     cy.get('button[data-test-id="create-organisation"]').click()
     cy.contains('New Organization')
     cy.get('input[name="name"]').type(organisation2.name)
-    cy.get('input[name="abbreviation"]').type('testorg1')
-    cy.get('input[name="email"]').type(organisation2.email)
+    cy.get('input[name="abbreviation"]').type(organisation2.abbreviation)
+    cy.get('[data-test-id="settings.type.publisher"]').click({ force: true })
     cy.get('[data-test-id="settings.collections"]').click({ force: true })
     cy.get('[data-test-id="settings.word"]').click({ force: true })
     cy.get('[data-test-id="settings.pdf"]').click({ force: true })

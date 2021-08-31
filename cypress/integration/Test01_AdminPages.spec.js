@@ -14,22 +14,16 @@ describe('System Admin pages (Organisation)', () => {
 
   it('Validates create of organisation', () => {
     cy.login(admin)
-
     cy.contains('Organizations').click()
-
     cy.get('button[data-test-id="create-organisation"]').click()
     cy.contains('New Organization')
-
     cy.get('input[name="name"]').focus().blur()
-
-    cy.get('input[name="email"]').focus().blur()
-
+    cy.get('input[name="abbreviation"]').focus().blur()
     cy.get('button[data-test-id="save-new-organisation"]').click()
     cy.contains('Name is required')
-    cy.contains('Email is required')
-    cy.get('input[name="email"]').type('testemail')
-    cy.get('button[data-test-id="save-new-organisation"]').click()
-    cy.contains('Invalid email address')
+    cy.contains('Abbreviated name is required')
+    cy.contains('Please select at least one option')
+    cy.get('input[name="name"]').type(organisation.name)
     cy.get('button[data-test-id="cancel-new-organisation"]').click()
   })
 
@@ -41,15 +35,15 @@ describe('System Admin pages (Organisation)', () => {
     cy.get('button[data-test-id="create-organisation"]').click()
     cy.contains('New Organization')
     cy.get('input[name="name"]').type(organisation.name)
-    cy.get('input[name="email"]').type(organisation.email)
-    cy.get('input[name="abbreviation"]').type('testorg1')
+    cy.get('input[name="abbreviation"]').type(organisation.abbreviation)
+    cy.get('[data-test-id="settings.type.publisher"]').click({ force: true })
     cy.get('button[data-test-id="save-new-organisation"]').click()
     cy.contains(organisation.name)
     cy.get('button[data-test-id="create-organisation"]').click()
     cy.contains('New Organization')
     cy.get('input[name="name"]').type(organisation2.name)
-    cy.get('input[name="email"]').type(organisation2.email)
-    cy.get('input[name="abbreviation"]').type('testorg2')
+    cy.get('input[name="abbreviation"]').type(organisation2.abbreviation)
+    cy.get('[data-test-id="settings.type.publisher"]').click({ force: true })
     cy.get('button[data-test-id="save-new-organisation"]').click()
     cy.contains(organisation2.name)
     cy.get('[data-test-id="select-all"]').click()
@@ -71,8 +65,8 @@ describe('System Admin pages (Organisation)', () => {
     cy.get('button[data-test-id="create-organisation"]').click()
     cy.contains('New Organization')
     cy.get('input[name="name"]').type(organisation.name)
-    cy.get('input[name="email"]').type(organisation.email)
-    cy.get('input[name="abbreviation"]').type('testorg1')
+    cy.get('input[name="abbreviation"]').type(organisation.abbreviation)
+    cy.get('[data-test-id="settings.type.publisher"]').click({ force: true })
     cy.get('button[data-test-id="save-new-organisation"]').click()
     cy.contains('Success')
     cy.reload()
@@ -83,7 +77,6 @@ describe('System Admin pages (Organisation)', () => {
 
     cy.contains('Settings').click()
     cy.get('input[name="name"]').should('have.value', organisation.name)
-
     cy.get('input[name="name"]').type(`-edit`)
     cy.get('.sc-daURTG').scrollTo('bottom')
     cy.contains('Select Users').type('admin{downarrow}{enter}')
@@ -125,8 +118,8 @@ describe('System Admin pages (Organisation)', () => {
     cy.get('button[data-test-id="create-organisation"]').click()
     cy.contains('New Organization')
     cy.get('input[name="name"]').type(organisation2.name)
-    cy.get('input[name="email"]').type(organisation2.email)
-    cy.get('input[name="abbreviation"]').type('testorg4')
+    cy.get('input[name="abbreviation"]').type(organisation2.abbreviation)
+    cy.get('[data-test-id="settings.type.publisher"]').click({ force: true })
     cy.get('label:contains("Funder")').click()
     cy.get('button[data-test-id="save-new-organisation"]').click()
     cy.contains(organisation2.name)
