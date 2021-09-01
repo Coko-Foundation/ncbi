@@ -5,6 +5,7 @@
 /* eslint-disable no-restricted-syntax */
 /* eslint-disable no-await-in-loop */
 const config = require('config')
+const path = require('path')
 const stream = require('stream')
 const Zip = require('adm-zip')
 const { File } = require('@pubsweet/models')
@@ -108,15 +109,15 @@ class ExtractFiles {
   }
 
   async fileSave(data) {
-    const fileService = new File({
+    return await File.query(this.transaction).insert({
       category: data.category,
       fileSize: Buffer.byteLength(data.source),
-      mimeType: await FileType.fromBuffer(data.source).mime,
+      mimeType:
+        ((await FileType.fromBuffer(data.source)) || {}).mime ||
+        `application/${path.extname(data.filename).substr(1)}`,
       name: data.filename,
       source: data.source,
     })
-
-    return await fileService.save(this.transaction)
   }
 
   async image(files) {

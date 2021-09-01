@@ -141,6 +141,15 @@ class HandleNcbiMessage {
       })),
     )
 
+    files = files.concat(
+      (this.extract.filesCategory[id].supplement || []).map(supplement => ({
+        ...supplement,
+        bookComponentVersionId: null,
+        category: 'supplement',
+        ownerId,
+      })),
+    )
+
     return files
   }
 }
