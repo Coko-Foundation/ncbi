@@ -1,0 +1,147 @@
+import React, { useContext, useEffect, useState } from 'react'
+import { useQuery, useMutation } from '@apollo/client'
+import { useHistory, useParams } from 'react-router-dom'
+
+import CurrentUserContext from '../userContext'
+import useMenu from '../../ui/common/useMenu'
+import CreateBookUI from '../../ui/Pages/CreateBook/CreateBook'
+import {
+  CREATE_BOOK,
+  GET_ORGANIZATION,
+  UPDATE_BOOK,
+} from '../graphql/createBook'
+import { bookSettingsToBookAPI } from './_helpers'
+
+// const Wrapper = styled.div``
+
+const CreateBook = props => {
+  const history = useHistory()
+  const { organizationId } = useParams()
+  const { currentUser } = useContext(CurrentUserContext)
+
+  const [currentStep, setCurrentStep] = useState(0)
+  const [workflow, setWorkflow] = useState(null)
+  const [bookType, setBookType] = useState(null)
+  const [bookId, setBookId] = useState(null)
+
+  // QUERIES
+
+  const { loading, data } = useQuery(GET_ORGANIZATION, {
+    variables: { id: organizationId },
+  })
+
+  const organization = data?.getOrganisation
+
+  // MUTATIONS
+
+  const [createBook, { loading: isSavingCreate }] = useMutation(CREATE_BOOK)
+
+  const createBookFn = values => {
+    const transformed = {
+      title: values.title,
+      workflow: values.conversionWorkflow,
+      organisationId: organization.id,
+      // collection: collectionId
+      metadata: {
+        pub_name: values.publisherName,
+        pub_loc: values.publisherLocation,
+        pub_date: values.publicationDate,
+      },
+      settings: {
+        formatChapterDate: values.chapterDateFormat,
+        formatPublicationDate: values.bookDateFormat,
+        chapterIndependently: values.submissionType === 'individualChapters',
+      },
+    }
+
+    return createBook({
+      variables: {
+        input: transformed,
+      },
+    })
+      .then(createBookResponse => {
+        const responseData = createBookResponse.data.createBook
+        const { id, settings, workflow: responseWorkflow } = responseData
+
+        const responseBookType = settings.chapterIndependently
+          ? 'chapterProcessed'
+          : 'wholeBook'
+
+        setBookId(id)
+        setBookType(responseBookType)
+        setWorkflow(responseWorkflow)
+        setCurrentStep(1)
+      })
+      .catch(err => {
+        console.error(err)
+      })
+  }
+
+  const [updateBook, { loading: isSavingUpdate }] = useMutation(UPDATE_BOOK)
+
+  const updateBookSettingsFn = values => {
+    const input = bookSettingsToBookAPI(values)
+
+    updateBook({
+      variables: {
+        id: bookId,
+        input,
+      },
+    })
+      .then(() => {
+        history.push(`bookmanager/${bookId}`)
+      })
+      .catch(err => {
+        console.error(err)
+      })
+  }
+
+  // AUTH
+
+  const {
+    editorForOrganisation,
+    orgAdminForOrganisation,
+    isSysAdmin,
+  } = currentUser.auth
+
+  const isOrgAdmin = orgAdminForOrganisation.includes(organization?.id)
+  const isEditor = editorForOrganisation.includes(organization?.id)
+
+  // MENU
+
+  const setPageMenu = useMenu()
+
+  useEffect(() => {
+    setPageMenu({
+      payload: {
+        page: [<strong key="title">{organization?.name}</strong>],
+        pushRightAfter: 2,
+      },
+      type: 'update',
+    })
+  }, [organization])
+
+  // UI
+
+  return (
+    <CreateBookUI
+      bookType={bookType}
+      // collectionOptions
+      createBook={createBookFn}
+      currentStep={currentStep}
+      isEditor={isEditor}
+      isOrgAdmin={isOrgAdmin}
+      isSaving={isSavingCreate || isSavingUpdate}
+      isSysAdmin={isSysAdmin}
+      loading={loading}
+      updateBookSettings={updateBookSettingsFn}
+      workflow={workflow}
+    />
+  )
+}
+
+CreateBook.propTypes = {}
+
+CreateBook.defaultProps = {}
+
+export default CreateBook

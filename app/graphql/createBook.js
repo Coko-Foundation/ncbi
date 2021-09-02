@@ -1,0 +1,94 @@
+import { gql } from '@apollo/client'
+
+// const roleFields = `
+//   affiliation
+//   degrees
+//   email
+//   givenName
+//   role
+//   suffix
+//   surname
+// `
+
+const GET_ORGANIZATION = gql`
+  query GetOrganisation($id: ID!) {
+    getOrganisation(id: $id) {
+      id
+      name
+    }
+  }
+`
+
+const CREATE_BOOK = gql`
+  mutation($input: CreateBookInput!) {
+    createBook(input: $input) {
+      id
+      organisation {
+        id
+        name
+      }
+      updated
+      title
+      workflow
+      status
+      settings {
+        chapterIndependently
+      }
+    }
+  }
+`
+
+const UPDATE_BOOK = gql`
+  mutation($id: ID!, $input: UpdateInput) {
+    updateBook(id: $id, input: $input) {
+      id
+    }
+  }
+`
+
+// # title
+// # abstract
+// # edition
+// # alias
+// # bookSubmitId
+// # fileCover {
+// #   id
+// #   name
+// # }
+// # fileAbstract {
+// #   id
+// #   name
+// # }
+// # domain
+
+// # metadata {
+// #   author {
+// #     ${roleFields}
+// #   }
+// #   editor {
+// #     ${roleFields}
+// #   }
+// #   catalogId
+// #   language
+// #   pub_date
+// #   pub_loc
+// #   pub_name
+// #   copyrightStatement
+// #   copyrightYear
+// #   copyrightHolder
+// #   openAccess
+// #   licenceType
+// #   otherLicenceType
+// #   licenceStatement
+// #   nlmId
+// #   ccLicenseType
+// #   otherLicenseType
+// #   licenseStatement
+// #   publicationType
+// #   custom {
+// #     type
+// #     value
+// #   }
+// # }
+
+export { CREATE_BOOK, GET_ORGANIZATION, UPDATE_BOOK }

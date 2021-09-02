@@ -45,7 +45,7 @@ const Wrapper = styled.div`
 
 const Dropzone = styled.div`
   align-items: center;
-  background-color: th('colorWhite');
+  background-color: th('colorBackground');
   border: 2px dashed
     ${props => (!props.isDragging ? th('colorBorder') : th('colorPrimary'))};
   display: flex;

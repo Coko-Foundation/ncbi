@@ -16,7 +16,7 @@ const StyledModal = styled(Modal)`
 `
 
 const ModalStyled = styled.div`
-  background-color: ${th('colorWhite')};
+  background-color: ${th('colorBackground')};
   border: 1px solid rgba(104, 104, 104, 0.3);
   color: ${th('colorText')};
   display: flex;

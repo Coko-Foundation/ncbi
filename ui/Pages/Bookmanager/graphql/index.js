@@ -340,9 +340,8 @@ const GET_BOOK_USERS = gql`
         publishPdfDownload
         approvalOrgAdminEditor
         approvalPreviewer
-        group_chapters_in_parts
-        add_body_to_parts
         toc {
+          add_body_to_parts
           group_chapters_in_parts
           order_chapters_by
           tocMaxDepth
@@ -351,6 +350,28 @@ const GET_BOOK_USERS = gql`
           subtitle
           allTitle
         }
+
+        bookLevelAffiliationStyle
+        bookLevelLinks
+        bookLevelLinksMarkdown
+        chapterLevelAffiliationStyle
+        createVersionLink
+        displayObjectsLocation
+        indexChaptersInPubmed
+        indexInPubmed
+        # publisher
+        # publisherUrl
+        # qaStatus
+        questionAnswerStyle
+        referenceListStyle
+        # releaseStatus
+        # supportMultiplePublishedVersions
+        tocExpansionLevel
+        versionLinkText
+        versionLinkUri
+        xrefAnchorStyle
+        UKPMC
+        footnotesDecimal
       }
       teams {
         id
@@ -450,9 +471,9 @@ const UPDATE_BOOK = gql`
         licenseStatement
         publicationType
         custom {
-                type
-                value
-              }
+          type
+          value
+        }
       }
     }
   }

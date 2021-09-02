@@ -4,7 +4,7 @@ import ReactNotification from 'react-notifications-component'
 import 'react-notifications-component/dist/theme.css'
 
 import { ModalProvider } from '@pubsweet/ui/src/molecules/modal'
-import * as constants from '../../config/constants.json'
+import constants from '../../config/constants'
 import { MenuProvider } from '../menuContext'
 
 import { CurrentUserProvider } from '../userContext'
@@ -19,7 +19,7 @@ const App = ({ children }) => {
     <ModalProvider>
       <ReactNotification />
       <CurrentUserProvider value={{ currentUser, setCurrentUser }}>
-        <ConstantsProvider value={{ s: str => get(constants.default, str) }}>
+        <ConstantsProvider value={{ s: str => get(constants, str) }}>
           <MenuProvider value={{ menu, setMenu }}>{children}</MenuProvider>
         </ConstantsProvider>
       </CurrentUserProvider>

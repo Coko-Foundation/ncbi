@@ -38,7 +38,7 @@ export default ({ book, values = {} }) => {
   return (
     <>
       <ActionButton
-        color={th('colorWhite')}
+        color={th('colorTextReverse')}
         data-test-id="collectionTeam"
         icon="plus"
         onClick={e => {

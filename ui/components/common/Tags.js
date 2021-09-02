@@ -1,144 +1,123 @@
-/* eslint-disable jsx-a11y/click-events-have-key-events */
-/* eslint-disable react/jsx-props-no-spreading */
-/* eslint-disable react/prop-types */
 import React from 'react'
-import Select from 'react-select'
+import PropTypes from 'prop-types'
 import styled from 'styled-components'
+import without from 'lodash/without'
 
-import { Icon as UIIcon } from '@pubsweet/ui'
-import { grid } from '@pubsweet/ui-toolkit'
+import { Icon } from '@pubsweet/ui'
+import { grid, th } from '@pubsweet/ui-toolkit'
 
-const Icon = styled(UIIcon)`
-  max-height: 10px;
-`
+import SelectUI from './Select'
 
-const Label = styled.span`
-  padding-left: ${grid(1)};
-`
+// #region styled
 
-const Container = styled.div`
-  align-content: center;
+const Wrapper = styled.div`
   align-items: center;
-  color: #fff;
-  display: flex;
-  justify-content: center;
-  padding: 8px;
-  width: max-content;
+  display: inline-flex;
 `
 
-const Tag = styled.div`
-  align-content: center;
+const TagsWrapper = styled.div`
+  display: inline-block;
+  margin-right: ${grid(1)};
+
+  > span:not(:last-child) {
+    margin-right: ${grid(0.5)};
+  }
+`
+
+const Tag = styled.span`
+  align-items: center;
   background-color: ${props => props.color || 'grey'};
-  border-radius: 10px;
-  color: #fff;
-  display: flex;
-  height: max-content;
-  justify-content: center;
-  padding-left: 4px;
-  padding-right: 4px;
-  width: max-content;
+  border-radius: 6px;
+  color: ${th('colorTextReverse')};
+  display: inline-flex;
+  padding: 2px 8px;
+
+  > span:last-child {
+    padding-right: 0;
+  }
 `
 
-const customStyles = {
-  control: (provided, state) => ({
-    ...provided,
-    border: '0px',
-    boxShadow: 'none',
-    backgroundColor: 'transparent',
-    width: '200px',
-  }),
-  placeholder: (provided, state) => ({
-    ...provided,
-    textDecorationLine: 'underline',
-    backgroundColor: 'transparent',
-    color: '#205493',
-  }),
-  dropdownIndicator: (provided, state) => ({
-    ...provided,
-    border: 'none',
-    display: 'none',
-  }),
-  indicatorSeparator: (provided, state) => ({
-    ...provided,
-    display: 'none',
-  }),
-  menu: (provided, state) => ({
-    ...provided,
-    border: '1px solid #aeb0b5',
-    borderRadius: '2px',
-    boxShadow: '0px 0px 4px rgba(0, 0, 0, 0.25)',
-    boxSizing: 'border-box',
-    marginTop: '6px',
-    zIndex: '999999',
-  }),
-  menuPortal: (provided, state) => ({
-    ...provided,
-    zIndex: '999999',
-  }),
-  menuList: (provided, state) => ({
-    ...provided,
-    padding: 0,
-    zIndex: '999999',
-  }),
-  option: (styles, { data, isDisabled, isFocused, isSelected }) => ({
-    ...styles,
-    backgroundColor: isFocused || isSelected ? '#d2dde9' : 'transparent',
-    borderBottom: '1px solid #aeb0b5',
-    color: '#212121',
-    paddingLeft: '24px',
-    textAlign: 'start',
-  }),
-}
+const Select = styled(SelectUI)`
+  .select__control {
+    border: 0;
+    padding: 0;
+    width: 200px;
+  }
 
-const Tags = ({ tagTitle = '+Add Tag', options, values, onChange }) => {
+  .select__indicators {
+    display: none;
+  }
+`
+
+// #endregion styled
+
+const Tags = props => {
+  const { addLabel, onChange, options, values } = props
+
+  const dropdownOptions = options.filter(
+    option => !values.find(v => v.value === option.value),
+  )
+
+  const handleAdd = selected => {
+    onChange && onChange([...values, selected])
+  }
+
+  const handleRemove = deleted => {
+    const item = values.find(v => v.value === deleted)
+    onChange && onChange(without(values, item))
+  }
+
   return (
-    <Container>
-      {values.map(selected => {
-        const { value, label, color } = selected
-        return (
-          <Tag color={color} key={label}>
-            <Label>{label}</Label>
+    <Wrapper>
+      <TagsWrapper>
+        {values.map(selected => {
+          const { value, label, color } = selected
 
-            <Icon
-              color="white"
-              onClick={() => {
-                const exists = values.findIndex(item => item.value === value)
-
-                if (exists > -1) {
-                  values.splice(exists, 1)
-                }
-
-                onChange && onChange(null)
-              }}
-              size={2}
-            >
-              x
-            </Icon>
-          </Tag>
-        )
-      })}
+          return (
+            <Tag color={color} key={label}>
+              <span>{label}</span>
+              <Icon color="white" onClick={() => handleRemove(value)} size={2}>
+                x
+              </Icon>
+            </Tag>
+          )
+        })}
+      </TagsWrapper>
 
       <Select
         isSearchable={false}
         menuPortalTarget={document.body}
-        onChange={selected => {
-          const exists = values.filter(item => item.value === selected.value)
-
-          if (!exists.length) {
-            values.push(selected)
-          }
-
-          onChange && onChange(values)
-        }}
-        options={options.filter(
-          x => values.findIndex(y => y.value === x.value) === -1,
-        )}
-        placeholder={tagTitle}
-        styles={customStyles}
-        value={[]}
+        onChange={handleAdd}
+        options={dropdownOptions}
+        placeholder={addLabel}
+        value={null}
       />
-    </Container>
+    </Wrapper>
   )
+}
+
+Tags.propTypes = {
+  onChange: PropTypes.func.isRequired,
+  options: PropTypes.arrayOf(
+    PropTypes.shape({
+      label: PropTypes.string.isRequired,
+      value: PropTypes.string.isRequired,
+      color: PropTypes.string,
+    }),
+  ).isRequired,
+  values: PropTypes.arrayOf(
+    PropTypes.shape({
+      label: PropTypes.string.isRequired,
+      value: PropTypes.string.isRequired,
+      color: PropTypes.string,
+    }),
+  ).isRequired,
+
+  addLabel: PropTypes.string,
+}
+
+Tags.defaultProps = {
+  addLabel: '+ add tag',
 }
 
 export default Tags

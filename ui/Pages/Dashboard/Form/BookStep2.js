@@ -85,14 +85,22 @@ const Basic = ({
 
   const orderChapterOptions = [
     {
-      label: s('book.orderChapters.manualOrder'),
+      label: s('book.orderChaptersBy.manual'),
       value: 'manual',
       selected: true,
     },
-    { label: s('book.orderChapters.az'), value: 'title' },
+    { label: s('book.orderChaptersBy.alphabetical'), value: 'title' },
     {
-      label: s('book.orderChapters.chapterNumber'),
-      value: 'metadata.chapter_number',
+      label: s('book.orderChaptersBy.chapterNumber'),
+      value: 'number',
+    },
+    {
+      label: s('book.orderChaptersBy.dateCreated'),
+      value: 'created',
+    },
+    {
+      label: s('book.orderChaptersBy.dateUpdated'),
+      value: 'updated',
     },
     // {
     //   label: s('book.orderChapters.dateCreated'),
@@ -339,7 +347,7 @@ const Basic = ({
 
               <InputWrapper>
                 <label htmlFor="settings.toc.order_chapters_by">
-                  {s('book.orderChaptersBy')}
+                  {s('book.orderChaptersBy.name')}
                 </label>
 
                 <Field

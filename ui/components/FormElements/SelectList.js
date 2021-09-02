@@ -1,10 +1,14 @@
 /* eslint-disable react/prop-types */
 import React, { useEffect, useState } from 'react'
-import Select from 'react-select'
-import { Icon } from '@pubsweet/ui'
-import { th } from '@pubsweet/ui-toolkit'
-import { cloneDeep } from 'lodash'
 import styled from 'styled-components'
+import { cloneDeep } from 'lodash'
+
+import { Icon } from '@pubsweet/ui'
+import { grid, th } from '@pubsweet/ui-toolkit'
+
+import SelectUI from '../common/Select'
+
+// #region styled
 
 const Row = styled.div`
   align-items: center;
@@ -15,15 +19,6 @@ const Row = styled.div`
   justify-content: space-between;
   margin-bottom: ${th('gridUnit')};
   padding: 0 0 ${th('gridUnit')} ${th('gridUnit')};
-  width: 100%;
-`
-
-const Label = styled.div`
-  font-weight: 600;
-`
-
-const Space = styled.div`
-  margin-top: 16px;
   width: 100%;
 `
 
@@ -38,11 +33,17 @@ const SecondaryText = styled.div`
   color: ${th('colorBorder')};
 `
 
-const Selection = styled.div`
+const Wrapper = styled.div`
   display: flex;
   flex-direction: column;
   max-width: 500px;
 `
+
+const Select = styled(SelectUI)`
+  margin-bottom: ${grid(1)};
+`
+
+// #endregion styled
 
 const SelectList = ({
   label,
@@ -61,56 +62,56 @@ const SelectList = ({
     setSelectedOpt(defaultSelection || [])
   }, [defaultSelection])
 
+  const handleChange = selected => {
+    const exists = selectedOpt.filter(item => item.value === selected.value)
+
+    if (!exists.length) {
+      selectedOpt.push(selected)
+      setSelectedOpt([...selectedOpt])
+    }
+
+    onChange(selectedOpt)
+  }
+
+  const selectOptions = options.filter(
+    x => selectedOpt.findIndex(y => y.value === x.value) === -1,
+  )
+
   return (
-    <>
-      <Label>{label}</Label>
-      <div>{description}</div>
-      <Selection>
-        <Select
-          closeMenuOnSelect={false}
-          multiple
-          onChange={selected => {
-            const exists = selectedOpt.filter(
-              item => item.value === selected.value,
-            )
+    <Wrapper>
+      <Select
+        description={description}
+        label={label}
+        onChange={handleChange}
+        options={selectOptions}
+        placeholder={placeholder}
+        props={props}
+        value={[]}
+      />
 
-            if (!exists.length) {
-              selectedOpt.push(selected)
-              setSelectedOpt([...selectedOpt])
-            }
+      {secondaryLabel && <ListLabel>{secondaryLabel}</ListLabel>}
 
-            onChange(selectedOpt)
-          }}
-          options={options.filter(
-            x => selectedOpt.findIndex(y => y.value === x.value) === -1,
-          )}
-          placeholder={placeholder || ''}
-          props={props}
-          value={[]}
-        />
-        <Space />
-        {secondaryLabel ? <ListLabel>{secondaryLabel}</ListLabel> : null}
-        {selectedOpt.length === 0 && secondaryLabel ? (
-          <SecondaryText>Nothing selected</SecondaryText>
-        ) : null}
-        {selectedOpt.map((x, index) => (
-          <Row key={x.value}>
-            {x.label}
-            <Icon
-              color={th('colorError')}
-              onClick={() => {
-                const selectedOptCopy = cloneDeep(selectedOpt)
-                selectedOptCopy.splice(index, 1)
-                setSelectedOpt([...selectedOptCopy])
-                onChange(selectedOptCopy)
-              }}
-            >
-              x
-            </Icon>
-          </Row>
-        ))}
-      </Selection>
-    </>
+      {selectedOpt.length === 0 && secondaryLabel && (
+        <SecondaryText>Nothing selected</SecondaryText>
+      )}
+
+      {selectedOpt.map((x, index) => (
+        <Row key={x.value}>
+          {x.label}
+          <Icon
+            color={th('colorError')}
+            onClick={() => {
+              const selectedOptCopy = cloneDeep(selectedOpt)
+              selectedOptCopy.splice(index, 1)
+              setSelectedOpt([...selectedOptCopy])
+              onChange(selectedOptCopy)
+            }}
+          >
+            x
+          </Icon>
+        </Row>
+      ))}
+    </Wrapper>
   )
 }
 

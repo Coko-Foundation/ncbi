@@ -8,7 +8,7 @@ import { Link } from '.'
 import { getDownloadLink } from '../common/utils'
 
 const Wrapper = styled.div`
-  background: ${th('colorWhite')};
+  background: ${th('colorBackground')};
   border: 1px solid ${th('colorInnerBorder')};
   border-radius: ${th('borderRadius')};
   display: flex;

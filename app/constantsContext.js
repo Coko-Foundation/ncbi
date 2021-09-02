@@ -1,12 +1,10 @@
-/* eslint-disable react/no-unused-state */
-/* eslint-disable react/prop-types */
 import React from 'react'
-import _ from 'lodash'
-import * as constants from '../config/constants.json'
+import { get } from 'lodash'
+import constants from '../config/constants'
 
 const ConstantsContext = React.createContext({
   constants,
-  s: str => _.get(constants.default, str),
+  s: str => get(constants, str),
 })
 
 const { Provider, Consumer } = ConstantsContext

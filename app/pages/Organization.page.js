@@ -1,0 +1,128 @@
+import React, { useContext, useEffect } from 'react'
+import { useHistory, useParams } from 'react-router-dom'
+import { useQuery, useMutation } from '@apollo/client'
+
+import CurrentUserContext from '../userContext'
+import { GET_ORGANIZATION, SAVE_BOOK_SETTINGS_TEMPLATE } from '../graphql'
+
+import { Spinner } from '../../ui/components/common'
+import { Organization as OrganizationUI } from '../../ui/Pages'
+import OrganizationAccess from '../../ui/Pages/Dashboard/OrganizationAccess'
+import useMenu from '../../ui/common/useMenu'
+
+const Organization = () => {
+  const history = useHistory()
+  const { organizationId } = useParams()
+  const { currentUser } = useContext(CurrentUserContext)
+
+  // QUERIES
+
+  const { loading, data } = useQuery(GET_ORGANIZATION, {
+    variables: { id: organizationId },
+  })
+
+  const organization = data?.getOrganisation
+
+  // MUTATIONS
+
+  const [saveTemplate, { loading: isSavingBookSettings }] = useMutation(
+    SAVE_BOOK_SETTINGS_TEMPLATE,
+  )
+
+  const saveTemplateFn = (templateId, type, values) =>
+    saveTemplate({
+      variables: {
+        input: {
+          templateId,
+          organizationId,
+          type,
+          values,
+        },
+      },
+    })
+
+  // AUTH
+
+  const {
+    orgAdminForOrganisation,
+    editorForOrganisation,
+    isPDF2XMLVendor,
+    isSysAdmin,
+  } = currentUser.auth
+
+  const isOrgAdmin = orgAdminForOrganisation.includes(organization?.id)
+  const isEditor = editorForOrganisation.includes(organization?.id)
+
+  const canCreateBookCollection = isSysAdmin || isOrgAdmin || isEditor
+  const canViewSettingsTab = isSysAdmin || isOrgAdmin
+  const canViewMetadataTab = isSysAdmin || isOrgAdmin
+  const canViewUsersTab = isSysAdmin || isOrgAdmin || isEditor
+  const canViewBooksCollectionsTab = true
+  const canViewBookSettingsTemplatesTab = isSysAdmin
+
+  // MENU
+
+  const setPageMenu = useMenu()
+
+  useEffect(() => {
+    setPageMenu({
+      payload: {
+        page: [
+          <strong key="title">{organization?.name}</strong>,
+          !isSysAdmin ? <OrganizationAccess key="organization-access" /> : null,
+        ],
+        pushRightAfter: 2,
+      },
+      type: 'update',
+    })
+  }, [organization])
+
+  // LOCALSTORAGE
+
+  // Handle saving last visited tab in localstorage
+  const savedTabKey = localStorage.getItem(`${organization?.id}-tab-key`)
+
+  const handleChangeTab = key => {
+    localStorage.setItem(`${organization.id}-tab-key`, key)
+  }
+
+  // UI
+
+  const handleCreateBook = () => {
+    history.push(`/organizations/${organization.id}/createBook`)
+  }
+
+  if (loading) return <Spinner pageLoader />
+
+  if (!data?.getOrganisation) {
+    console.error('No data')
+    return null
+  }
+
+  return (
+    <OrganizationUI
+      canCreateBookCollection={canCreateBookCollection}
+      canViewBooksCollectionsTab={canViewBooksCollectionsTab}
+      canViewBookSettingsTemplatesTab={canViewBookSettingsTemplatesTab}
+      canViewMetadataTab={canViewMetadataTab}
+      canViewSettingsTab={canViewSettingsTab}
+      canViewUsersTab={canViewUsersTab}
+      isEditor={isEditor}
+      isOrgAdmin={isOrgAdmin}
+      isPDF2XMLVendor={isPDF2XMLVendor}
+      isSavingBookSettings={isSavingBookSettings}
+      isSysAdmin={isSysAdmin}
+      onChangeTab={handleChangeTab}
+      onClickCreateBook={handleCreateBook}
+      organization={organization}
+      savedTabKey={savedTabKey}
+      saveTemplate={saveTemplateFn}
+    />
+  )
+}
+
+Organization.propTypes = {}
+
+Organization.defaultProps = {}
+
+export default Organization

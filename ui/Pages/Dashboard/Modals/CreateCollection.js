@@ -35,6 +35,7 @@ export default ({ organization }) => {
     { loading: savingCollection, data: collectionData },
   ] = useMutation(query.CREATE_COLLECTION)
 
+  // NOTE: get organisation has been moved to app
   const { refetch } = useQuery(query.GET_ORGANISATION, {
     variables: { id: organization.id },
   })
@@ -46,7 +47,7 @@ export default ({ organization }) => {
     { loading: updateingCollectionSetting },
   ] = useMutation(queryUpdate.UPDATE_COLLECTION)
 
-  const { organizationid } = useParams()
+  const { organizationId } = useParams()
 
   const [currentStep, setStep] = useState(0)
   const { s } = useContext(ConstantsContext)
@@ -63,7 +64,7 @@ export default ({ organization }) => {
     ])
 
     await createCollection({
-      variables: { input: { organisationId: organizationid, ...oldData } },
+      variables: { input: { organisationId: organizationId, ...oldData } },
       refetchQueries: [getOperationName(query.GET_DASHBOARD)],
     })
       .then(() => {

@@ -1,14 +1,50 @@
 import React, { useState } from 'react'
 import PropTypes from 'prop-types'
-import styled from 'styled-components'
+import styled, { css } from 'styled-components'
+
 import { th, grid } from '@pubsweet/ui-toolkit'
-import { Icon } from '@pubsweet/ui'
+import UIFieldDescription from './FieldDescription'
+import Icon from './Icon'
+
+const spacing = css`
+  > * {
+    margin-left: ${grid(0.5)};
+    margin-right: ${grid(0.5)};
+
+    &:first-child {
+      margin-left: 0;
+    }
+
+    &:last-child {
+      margin-right: 0;
+    }
+  }
+`
 
 const Wrapper = styled.div`
   align-items: center;
+  border-bottom: 1px solid transparent;
+  cursor: ${props => (props.disabled ? 'not-allowed' : 'pointer')};
   display: inline-flex;
   height: 36px;
-  justify-content: flex-start;
+  justify-content: space-between;
+  padding-right: 2px;
+  transition: border-bottom 0.2s;
+
+  /* stylelint-disable-next-line order/properties-alphabetical-order */
+  ${spacing};
+
+  &:hover {
+    border-bottom: 1px solid ${th('colorBorder')};
+  }
+`
+
+const SideWrapper = styled.div`
+  align-items: center;
+  display: inline-flex;
+
+  /* stylelint-disable-next-line order/properties-alphabetical-order */
+  ${spacing};
 `
 
 const ToggleUI = styled.div`
@@ -18,17 +54,25 @@ const ToggleUI = styled.div`
     ${props =>
       props.disabled ? th('colorTextPlaceholder') : th('colorDisabled')};
   border-radius: 10px;
-  cursor: ${props => (props.disabled ? 'not-allowed' : 'pointer')};
   height: 6px;
-  margin-left: ${props => (props.labelPosition === 'left' ? 'auto' : 0)};
   min-width: ${grid(5)};
   position: relative;
+  transition: all 0.2s;
   width: ${grid(5)};
 `
 
 const ToggleButton = styled.div`
   align-items: center;
-  background: ${props => (props.checked ? th('colorPrimary') : '#D5D5D5')};
+  background: ${props => {
+    const { checked, disabled } = props
+    let color
+
+    if (!checked && !disabled) color = '#D5D5D5'
+    if (checked && !disabled) color = th('colorPrimary')
+    if (disabled) color = th('colorDisabled')
+
+    return color
+  }};
   border-radius: 50%;
   display: inline-flex;
   height: ${grid(3)};
@@ -36,7 +80,7 @@ const ToggleButton = styled.div`
   position: relative;
   right: ${props => (props.checked ? '-16px' : '1px')};
   top: -10px;
-  transition: right 0.3s;
+  transition: all 0.2s;
   width: ${grid(3)};
 `
 
@@ -44,8 +88,6 @@ const Label = styled.div`
   font-family: ${th('fontInterface')};
   font-size: ${th('fontSizeBase')};
   line-height: ${grid(2)};
-  margin-left: ${grid(1)};
-  margin-right: ${grid(1)};
 `
 
 const Input = styled.input`
@@ -54,11 +96,18 @@ const Input = styled.input`
 
 const StyledIcon = styled(Icon)`
   padding: 0;
+
+  > svg {
+    transition: stroke 0.2s;
+  }
 `
 
 const LockIcon = styled(Icon)`
   cursor: pointer;
-  margin-left: ${grid(1)};
+`
+
+const FieldDescription = styled(UIFieldDescription)`
+  margin-top: 2px;
 `
 
 /**
@@ -66,72 +115,86 @@ const LockIcon = styled(Icon)`
  * Often useful in forms, but not limited to them.
  */
 const Toggle = ({
+  checked,
   className,
+  'data-test-id': dataTestId,
+  description,
+  disabled,
   label,
   labelChecked,
   labelPosition,
-  name,
-  disabled,
-  checked,
-  onClick,
   locked,
-  'data-test-id': dataTestId,
+  lockPosition,
+  name,
+  onClick,
 }) => {
   const [isLocked, setLocked] = useState(locked)
 
   let lock
 
-  if (locked !== null) {
+  if (!disabled && locked !== null) {
     lock = (
       <LockIcon
         color={isLocked ? 'black' : '#3d4446'}
-        onClick={() => {
+        onClick={e => {
+          e.stopPropagation()
           setLocked(!isLocked)
         }}
         size="2"
-        title="Only System Admins can change this setting."
       >
         {isLocked ? 'lock' : 'unlock'}
       </LockIcon>
     )
   }
 
+  const LabelPart = (
+    <SideWrapper>
+      <Label data-test-id={`${dataTestId}-label`}>
+        {labelChecked && checked ? labelChecked : label}
+      </Label>
+      {description && <FieldDescription content={description} />}
+    </SideWrapper>
+  )
+
   return (
-    <Wrapper className={className}>
-      {labelPosition === 'left' && (
-        <Label data-test-id={`${dataTestId}-label`}>
-          {labelChecked && checked ? labelChecked : label}
-        </Label>
-      )}
-      <Input name={name} type="checkbox" value={checked} />
-      <ToggleUI
-        checked={checked}
-        data-test-id={dataTestId}
-        disabled={disabled || isLocked}
-        labelPosition={labelPosition}
-        onClick={() => !isLocked && !disabled && onClick(!checked)}
-      >
-        <ToggleButton checked={checked} disabled={disabled}>
-          {!disabled &&
-            (checked ? (
-              <StyledIcon color={th('colorBackground')} size="3">
+    <Wrapper
+      className={className}
+      disabled={disabled || isLocked}
+      onClick={() => !isLocked && !disabled && onClick(!checked)}
+    >
+      {labelPosition === 'left' && LabelPart}
+
+      <SideWrapper>
+        {lockPosition === 'left' && lock}
+
+        <ToggleUI
+          checked={checked}
+          data-test-id={dataTestId}
+          disabled={disabled || isLocked}
+        >
+          <Input name={name} type="checkbox" value={checked} />
+          <ToggleButton checked={checked} disabled={disabled || isLocked}>
+            {checked ? (
+              <StyledIcon color="colorBackground" size="3">
                 check
               </StyledIcon>
             ) : (
-              <StyledIcon color={th('colorPrimary')} size="3">
+              <StyledIcon
+                color={
+                  disabled || isLocked ? 'colorBackground' : 'colorPrimary'
+                }
+                size="3"
+              >
                 x
               </StyledIcon>
-            ))}
-        </ToggleButton>
-      </ToggleUI>
+            )}
+          </ToggleButton>
+        </ToggleUI>
 
-      {lock}
+        {lockPosition === 'right' && lock}
+      </SideWrapper>
 
-      {labelPosition === 'right' && (
-        <Label data-test-id={`${dataTestId}-label`}>
-          {labelChecked && checked ? labelChecked : label}
-        </Label>
-      )}
+      {labelPosition === 'right' && LabelPart}
     </Wrapper>
   )
 }
@@ -139,6 +202,8 @@ const Toggle = ({
 Toggle.propTypes = {
   /** Boolean, determines if Toggle is checked */
   checked: PropTypes.bool,
+  /** Optional tooltip with extra info about field */
+  description: PropTypes.string,
   /** Toggle disabled state */
   disabled: PropTypes.bool,
   /** Boolean, determines if Toggle is locked */
@@ -147,18 +212,23 @@ Toggle.propTypes = {
   label: PropTypes.string,
   /** Label if Toggle is checked */
   labelChecked: PropTypes.string,
+  /** Position of the label */
   labelPosition: PropTypes.oneOf(['left', 'right']),
+  /** Show lock to the left or right of the toggle button */
+  lockPosition: PropTypes.oneOf(['left', 'right']),
   /** Toggle input name */
   name: PropTypes.string,
 }
 
 Toggle.defaultProps = {
   checked: false,
+  description: null,
   disabled: false,
   locked: null,
   label: null,
   labelChecked: null,
   labelPosition: 'right',
+  lockPosition: 'right',
   name: null,
 }
 

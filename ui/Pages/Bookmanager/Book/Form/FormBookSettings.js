@@ -78,14 +78,22 @@ const Basic = ({
 
   const orderChapterOptions = [
     {
-      label: s('book.orderChapters.manualOrder'),
+      label: s('book.orderChaptersBy.manual'),
       value: 'manual',
       selected: true,
     },
-    { label: s('book.orderChapters.az'), value: 'title' },
+    { label: s('book.orderChaptersBy.alphabetical'), value: 'title' },
     {
-      label: s('book.orderChapters.chapterNumber'),
-      value: 'metadata.chapter_number',
+      label: s('book.orderChaptersBy.chapterNumber'),
+      value: 'number',
+    },
+    {
+      label: s('book.orderChaptersBy.dateCreated'),
+      value: 'created',
+    },
+    {
+      label: s('book.orderChaptersBy.dateUpdated'),
+      value: 'updated',
     },
     // {
     //   label: s('book.orderChapters.dateCreated'),
@@ -337,7 +345,7 @@ const Basic = ({
             </InputWrapper>
             <InputWrapper>
               <label htmlFor="settings.toc.order_chapters_by">
-                {s('book.orderChaptersBy')}
+                {s('book.orderChaptersBy.name')}
               </label>
               <Field
                 component={SelectComponent}
@@ -436,8 +444,8 @@ const FormBookSettings = withFormik({
         (values || {}).settings.formatPublicationDate || false,
       formatChapterDate: (values || {}).settings.formatChapterDate || null,
       group_chapters_in_parts:
-        (values || {}).settings.group_chapters_in_parts || false,
-      add_body_to_parts: (values || {}).settings.add_body_to_parts || false,
+        (values || {}).settings.toc.group_chapters_in_parts || false,
+      add_body_to_parts: (values || {}).settings.toc.add_body_to_parts || false,
       toc: {
         group_chapters_in_parts:
           (((values || {}).settings || {}).toc || {}).group_chapters_in_parts ||

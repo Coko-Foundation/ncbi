@@ -520,7 +520,7 @@ const Files = ({ values = {}, canUpload }) => {
 
             {isLoadingSubmit && <FixedLoader title="Submitting files..." />}
             {reconvertingBc && <FixedLoader title=" Reloading preview..." />}
-            {loadingTagUpdate && <FixedLoader title=" Updateing tags ..." />}
+            {loadingTagUpdate && <FixedLoader title=" Updating tags ..." />}
             {deletingFile && <FixedLoader title=" Deleting file ..." />}
             <ActionBar
               leftComponent={[

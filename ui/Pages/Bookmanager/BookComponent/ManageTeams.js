@@ -24,7 +24,7 @@ const FormWrapper = styled.div`
   }
 `
 
-const ManageTeams = ({ values, book, organizationid }) => {
+const ManageTeams = ({ values, book, organizationId }) => {
   const modalRef = useRef(null)
 
   const [updateBookTeam, { loading: updateingTeam }] = useMutation(
@@ -33,7 +33,7 @@ const ManageTeams = ({ values, book, organizationid }) => {
 
   const { loading, data } = useQuery(query.GET_ORGANISATION_USERS, {
     variables: {
-      id: organizationid,
+      id: organizationId,
       input: {
         sort: {
           direction: 'asc',

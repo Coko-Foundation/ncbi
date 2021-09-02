@@ -1,8 +1,11 @@
-import React from 'react'
+import React, { useContext } from 'react'
 
+import ConstantsContext from '../app/constantsContext'
 import SelectList from '../ui/components/FormElements/SelectList'
 
 export const SelectListSysAdmins = () => {
+  const { s } = useContext(ConstantsContext)
+
   const options = [
     { label: 'Option 1', value: 'new' },
     { label: 'Option 2', value: 'replacement' },
@@ -13,7 +16,7 @@ export const SelectListSysAdmins = () => {
   return (
     <div style={{ width: '50%' }}>
       <SelectList
-        description="Assign System Admins to the organization. Notifications are send to these users"
+        description={s('NCBISystemAdminsDescription')}
         label="NCBI System Admins"
         options={options}
         placeholder="Select org"

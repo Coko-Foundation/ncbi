@@ -114,11 +114,7 @@ const Separator = styled.div`
 `
 
 const BookComponentPage = props => {
-  const {
-    bookId,
-    bookComponentId,
-    organizationid: organizationId,
-  } = useParams()
+  const { bookId, bookComponentId, organizationId } = useParams()
 
   const history = useHistory()
   const setPageMenu = useMenu()
@@ -202,11 +198,7 @@ const BookComponentPage = props => {
             </BackLink>,
             <BookMetadata book={book} key={uuid()} />,
             <BookSettings book={book} key={uuid()} />,
-            <BookTeams
-              book={book}
-              key={uuid()}
-              organizationid={organizationId}
-            />,
+            <BookTeams book={book} key={uuid()} />,
           ],
           pushRightAfter: 2,
         },
@@ -336,7 +328,7 @@ const BookComponentPage = props => {
             {!loadingBook ? (
               isPart && isWord ? (
                 <BookComponentPart
-                  addBodyToParts={book.settings.add_body_to_parts}
+                  addBodyToParts={book.settings.toc.add_body_to_parts}
                   backPressed={backPressed}
                   bookComponent={bookComponent}
                 />
@@ -344,7 +336,7 @@ const BookComponentPage = props => {
                 <BookComponentTabs
                   book={book}
                   bookComponent={bookComponent}
-                  organizationid={organizationId}
+                  organizationId={organizationId}
                   tabsRightComponent={
                     <RightComponent>
                       <LastPublishedDate bookComponent={bookComponent} />

@@ -1,8 +1,10 @@
 const {
   BookComponent,
   BookComponentFile,
+  BookSettingsTemplate,
   Channel,
   ChannelMember,
+  Organisation,
   Team,
   TeamMember,
   User,
@@ -16,6 +18,8 @@ const clear = async () => {
   await TeamMember.query().delete()
   await Team.query().delete()
   await User.query().delete()
+  await BookSettingsTemplate.query().delete()
+  await Organisation.query().delete()
 }
 
 module.exports = clear

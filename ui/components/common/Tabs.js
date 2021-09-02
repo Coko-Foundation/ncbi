@@ -40,9 +40,9 @@ const TabItemContentWrapper = styled.div`
   height: 100%;
   overflow-y: auto;
 
-  > div:first-child {
+  /* > div:first-child {
     padding-top: ${grid(1)};
-  }
+  } */
 `
 // #endregion
 
@@ -66,6 +66,8 @@ const Tabs = ({
     setAllTabs(tabItems)
   }, [tabItems])
 
+  const activeTabItem = allTabs.find(t => t.key === activeTab)
+
   return (
     <Wrapper className={className}>
       <TabsContainer outlined={outlined}>
@@ -83,14 +85,11 @@ const Tabs = ({
         </TabItemsWrapper>
         <RightBox>{rightComponent}</RightBox>
       </TabsContainer>
+
       <TabContent>
-        {allTabs.map((tabItem, index) => {
-          if (tabItem.key === activeTab)
-            return (
-              <TabItemContentWrapper>{tabItem.content}</TabItemContentWrapper>
-            )
-          return ''
-        })}
+        {activeTabItem && (
+          <TabItemContentWrapper>{activeTabItem.content}</TabItemContentWrapper>
+        )}
       </TabContent>
     </Wrapper>
   )
@@ -102,7 +101,13 @@ Tabs.propTypes = {
   /** Boolean, Tab design is outlined if `outlined=true` */
   outlined: PropTypes.bool,
   /** List of Tab elements */
-  tabItems: PropTypes.arrayOf(PropTypes.element),
+  tabItems: PropTypes.arrayOf(
+    PropTypes.shape({
+      key: PropTypes.string.isRequired,
+      label: PropTypes.string.isRequired,
+      content: PropTypes.node,
+    }),
+  ),
   /** An optional component aligned to the right */
   rightComponent: PropTypes.node,
   /** Function to run when the tab changes */

@@ -19,4 +19,4 @@ export { Signup } from './Register'
 
 export { SignUpNcbi } from './RegisterMyNcbi'
 
-export { OrganizationsPage, UserPage, SysAdminPage } from './Dashboard'
+export { OrganizationsPage, Organization, SysAdminPage } from './Dashboard'

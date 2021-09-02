@@ -82,6 +82,7 @@ type MetadataBookUser {
 }
 
 type TocSettings {
+  add_body_to_parts: Boolean
   group_chapters_in_parts: Boolean
   order_chapters_by: String
   tocMaxDepth: String
@@ -104,28 +105,69 @@ type SettingsBook {
   citationType: Int
   formatPublicationDate: String
   formatChapterDate: String
-  group_chapters_in_parts: Boolean
-  add_body_to_parts: Boolean
+
+  bookLevelAffiliationStyle: String
+  bookLevelLinks: Boolean
+  bookLevelLinksMarkdown: String
+  chapterLevelAffiliationStyle: String
+  createVersionLink: Boolean
+  displayObjectsLocation: String
+  indexChaptersInPubmed: Boolean
+  indexInPubmed: Boolean
+  # publisher
+  # publisherUrl
+  # qaStatus
+  questionAnswerStyle: String
+  referenceListStyle: String
+  # releaseStatus
+  # supportMultiplePublishedVersions
+  tocExpansionLevel: String
+  versionLinkText: String
+  versionLinkUri: String
+  xrefAnchorStyle: String
+  UKPMC: Boolean
+  footnotesDecimal: Boolean
 }
 
 input SettingsBookInput {
-  chapterIndependently: Boolean
-  multiplePublishedVersions: Boolean
-  publishPdfDownload: Boolean
-  ignoreBookOrderFile: Boolean
-  eachChapter: Boolean
-  wholeBook: Boolean
   approvalOrgAdminEditor: Boolean
   approvalPreviewer: Boolean
-  toc: TocSettingsInput
-  citationType: Int
-  formatPublicationDate: String
+  chapterIndependently: Boolean
+  citationType: String
+  eachChapter: Boolean
   formatChapterDate: String
-  group_chapters_in_parts: Boolean
-  add_body_to_parts: Boolean
+  formatPublicationDate: String
+  ignoreBookOrderFile: Boolean
+  multiplePublishedVersions: Boolean
+  publishPdfDownload: Boolean
+  toc: TocSettingsInput
+  wholeBook: Boolean
+
+  bookLevelAffiliationStyle: String
+  bookLevelLinks: Boolean
+  bookLevelLinksMarkdown: String
+  chapterLevelAffiliationStyle: String
+  createVersionLink: Boolean
+  displayObjectsLocation: String
+  indexChaptersInPubmed: Boolean
+  indexInPubmed: Boolean
+  # publisher
+  # publisherUrl
+  # qaStatus
+  questionAnswerStyle: String
+  referenceListStyle: String
+  # releaseStatus
+  # supportMultiplePublishedVersions
+  tocExpansionLevel: String
+  versionLinkText: String
+  versionLinkUri: String
+  xrefAnchorStyle: String
+  UKPMC: Boolean
+  footnotesDecimal: Boolean
 }
 
 input TocSettingsInput {
+  add_body_to_parts: Boolean
   group_chapters_in_parts: Boolean
   order_chapters_by: String
   tocMaxDepth: String

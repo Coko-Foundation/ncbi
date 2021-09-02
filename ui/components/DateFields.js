@@ -1,14 +1,14 @@
-/* eslint-disable jsx-a11y/label-has-for */
 /* eslint-disable react/prop-types */
 /* eslint-disable consistent-return */
-/* eslint-disable no-shadow  */
 
 import React, { useState, useEffect } from 'react'
 import styled from 'styled-components'
+import moment from 'moment'
+
 import { TextField } from '@pubsweet/ui'
 import { th } from '@pubsweet/ui-toolkit'
-import moment from 'moment'
-import { Icon as uiIcon } from './common'
+
+import { Icon as uiIcon, Label } from './common'
 
 // #region Styled components
 const Root = styled.div`
@@ -20,13 +20,6 @@ const Root = styled.div`
 const ElementWraper = styled.div`
   display: flex;
   flex-direction: column;
-  line-height: 16px;
-`
-
-const Label = styled.label`
-  font-weight: ${props => (props.strong ? '600' : '400')};
-  line-height: 16px;
-  margin-bottom: 4px;
 `
 
 const SeparatourUi = styled.div`
@@ -38,7 +31,7 @@ const TextFieldUI = styled(TextField)`
   border-width: 0px;
   height: 34px;
   line-height: 16px;
-  margin-bottom: calc(${th('gridUnit')} * 2);
+  margin-bottom: 0;
   max-width: 64px;
   width: ${props => (props.width ? props.width : '100%')};
 
@@ -56,6 +49,7 @@ const Icon = styled(uiIcon)`
 `
 
 // #endregion
+
 // #region Constants and functions
 const [Year, YearRange, MonthYear, DayMonthYear, StandartFormat] = [
   'YYYY',
@@ -279,11 +273,11 @@ const DateFields = ({
   // #region Icons click functions
   const setTodayDate = () => {
     clearDate()
-    const day = moment().format('DD')
-    const month = moment().format('MM')
+    const thisDay = moment().format('DD')
+    const thisMonth = moment().format('MM')
     const thisyear = moment().format('YYYY')
-    setDay(day)
-    setMonth(month)
+    setDay(thisDay)
+    setMonth(thisMonth)
     setYear(thisyear)
     setYear2(thisyear)
   }
@@ -319,7 +313,7 @@ const DateFields = ({
   // #endregion
   return (
     <ElementWraper>
-      {label && <Label>{label}</Label>}
+      {label && <Label value={label} />}
       <Root>
         {showDay ? (
           <TextFieldUI

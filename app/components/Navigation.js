@@ -20,12 +20,6 @@ const Navigation = () => {
   const { menu: outerMenu } = useContext(MenuContext)
   const { menu } = outerMenu
 
-  // const location = useRouteMatch({
-  //   path: '/admin/organization',
-  //   sensitive: true,
-  //   strict: true,
-  // })
-
   const logoutUser = async () => {
     localStorage.removeItem('token')
     client.cache.reset()

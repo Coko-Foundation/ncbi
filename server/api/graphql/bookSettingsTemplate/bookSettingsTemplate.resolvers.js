@@ -1,0 +1,211 @@
+const config = require('config')
+const cloneDeep = require('lodash/cloneDeep')
+const pickBy = require('lodash/pickBy')
+
+const { logger } = require('@coko/server')
+const { BookSettingsTemplate, Organisation } = require('@pubsweet/models')
+
+const Domain = require('../../../services/CommandService/domainCommands/domain')
+const DomainTranslation = require('../../../services/domainTranslation/domainTranslation')
+const { domainRequest } = require('../../../services/axiosService')
+
+const BASE_MESSAGE = 'Book settings template resolver:'
+
+// #region HELPERS
+
+/**
+ * Accepts a BookSettingsTemplate as found in the db, and returns the same
+ * book settings template, but with all the values stored on the NCBI domain
+ * service as well.
+ */
+const getTemplate = async template => {
+  try {
+    const { domainId } = template
+
+    const { data: detailsData } = await domainRequest(
+      `domains/${domainId}`,
+      'GET',
+    )
+
+    if (detailsData.meta.status !== 'ok') {
+      logger.error(detailsData.body)
+      throw new Error('Get domain details request failed')
+    }
+
+    const domainTemplate = detailsData.body
+
+    const translatedDomainValues = DomainTranslation.domainTemplateToData(
+      domainTemplate,
+    )
+
+    const fullTemplate = cloneDeep(template)
+
+    fullTemplate.values = {
+      ...fullTemplate.values,
+      ...translatedDomainValues,
+    }
+
+    return fullTemplate
+  } catch (error) {
+    error.message = `Get template: ${error.message}`
+    throw error
+  }
+}
+
+// #endregion HELPERS
+
+/**
+ * If there is a stored template of type X for the organization, return that.
+ * If not, return the ncbi default template for that type (as stored in the config).
+ */
+const getOrganizationBookSettingsTemplates = async organization => {
+  try {
+    const response = {}
+    const types = ['chapterProcessed', 'wholeBook']
+    const bcmsDefaults = config.get('bookSettings.BCMSDefaults')
+
+    const foundTemplates = await BookSettingsTemplate.query().where({
+      organizationId: organization.id,
+      collectionId: null,
+    })
+
+    await Promise.all(
+      types.map(async type => {
+        let toReturn
+        const foundTemplate = foundTemplates.find(t => t.templateType === type)
+
+        if (foundTemplate) {
+          toReturn = await getTemplate(foundTemplate)
+          toReturn.isCustom = true
+        } else {
+          const defaultTemplate = config.get(
+            `bookSettings.domainTemplates.${type}`,
+          )
+
+          const translatedTemplate = DomainTranslation.domainTemplateToData(
+            defaultTemplate,
+          )
+
+          toReturn = {
+            isCustom: false,
+            templateType: type,
+            values: {
+              ...bcmsDefaults,
+              ...translatedTemplate,
+            },
+          }
+        }
+
+        response[type] = toReturn
+      }),
+    )
+
+    return response
+  } catch (error) {
+    logger.error(
+      `${BASE_MESSAGE} Get organization book settings templates: ${error}`,
+    )
+
+    throw error
+  }
+}
+
+/* eslint-disable-next-line consistent-return */
+const saveBookSettingsTemplate = async (_, { input }) => {
+  try {
+    const { organizationId, templateId, type, values } = input
+    const BCMSSettings = config.get('bookSettings.BCMSSettings')
+
+    const settingsToStore = pickBy(values, (value, key) =>
+      BCMSSettings.includes(key),
+    )
+
+    const organization = await Organisation.query()
+      .findById(organizationId)
+      .throwIfNotFound()
+
+    /**
+     * Create a new book settings template for this org
+     */
+
+    if (!templateId) {
+      // make sure we don't already have a template for this type
+      const existingTemplate = await BookSettingsTemplate.query().findOne({
+        organizationId,
+        templateType: type,
+      })
+
+      if (existingTemplate)
+        throw new Error(
+          `A template type ${type} already exists for organization ${organizationId}, but no templateId provided!`,
+        )
+
+      // send domain data to ncbi service
+
+      const domain = new Domain({
+        data: {
+          organizationAbbreviation: organization.abbreviation,
+          templateType: type,
+          values,
+        },
+      })
+
+      const domainResponse = await domain.executeCommand('createDomainTemplate')
+      const { domainId, domainName } = domainResponse
+
+      // store own data in db
+
+      await BookSettingsTemplate.query().insert({
+        organizationId,
+        templateType: type,
+        domainId,
+        domainName,
+        values: settingsToStore,
+      })
+    } else {
+      /**
+       * Update existing book settings template
+       */
+
+      const existingTemplate = await BookSettingsTemplate.query()
+        .findById(templateId)
+        .throwIfNotFound()
+
+      // update data on ncbi service
+
+      const domain = new Domain({
+        data: {
+          domainId: existingTemplate.domainId,
+          values,
+        },
+      })
+
+      await domain.executeCommand('updateDomainTemplate')
+
+      // update own data in db
+
+      await BookSettingsTemplate.query()
+        .patch({
+          values: settingsToStore,
+        })
+        .findById(templateId)
+    }
+
+    return organization
+  } catch (error) {
+    error.message = `${BASE_MESSAGE} Save template: ${error.message}`
+    throw error
+  }
+}
+
+module.exports = {
+  // Query: {
+  //   getOrganizationTemplates,
+  // },
+  Mutation: {
+    saveBookSettingsTemplate,
+  },
+  Organisation: {
+    bookSettingsTemplates: getOrganizationBookSettingsTemplates,
+  },
+}

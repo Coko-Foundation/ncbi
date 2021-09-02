@@ -87,7 +87,7 @@ const [WORD, PDF, XML] = ['word', 'pdf', 'xml']
 
 const BookManagerPage = () => {
   const history = useHistory()
-  const { bookId, organizationid } = useParams()
+  const { bookId, organizationId } = useParams()
   const client = useApolloClient()
 
   const [confimIsOpen, setConfimIsOpen] = useState(false)
@@ -116,7 +116,7 @@ const BookManagerPage = () => {
   })
 
   const { data: organizationData } = useQuery(query.GET_ORGANIZATION, {
-    variables: { id: organizationid },
+    variables: { id: organizationId },
   })
 
   const organization = organizationData?.getOrganisation
@@ -190,12 +190,12 @@ const BookManagerPage = () => {
       : false
 
   const { currentUser } = useContext(CurrentUserContext)
-  const canUpload = canUploadBulk({ currentUser, organizationid, bookId })
+  const canUpload = canUploadBulk({ currentUser, organizationId, bookId })
 
   const canPublishBc =
     canPublishMultiple({
       currentUser,
-      organizationid,
+      organizationId,
       bookId: data?.getBook.id,
       bookComponentId: selectedRows.map(x => x.id),
     }) && data?.getBook.settings.approvalOrgAdminEditor
@@ -367,7 +367,7 @@ const BookManagerPage = () => {
       setPageMenu({
         payload: {
           page: [
-            <BackLink key="back" to={`/organizations/${organizationid}`}>
+            <BackLink key="back" to={`/organizations/${organizationId}`}>
               Back to {organization?.name}
             </BackLink>,
             canUpload && (
@@ -573,7 +573,7 @@ const BookManagerPage = () => {
               id={section.id}
               key={`division${section.id}`}
               onRowClick={item => {
-                const bookComponentUrl = `/organizations/${organizationid}/bookmanager/${bookId}/${item.bookComponentVersionId}`
+                const bookComponentUrl = `/organizations/${organizationId}/bookmanager/${bookId}/${item.bookComponentVersionId}`
                 history.push(bookComponentUrl)
               }}
               pushCard={(bookComponent, index, sectionId) => {

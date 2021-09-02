@@ -1,0 +1,117 @@
+type BookSettingsTemplate {
+  id: ID
+  isCustom: Boolean!
+  templateType: BookSettingsTemplateType!
+  values: BookSettingsTemplateValues!
+}
+
+enum BookSettingsTemplateType {
+  chapterProcessed
+  wholeBook
+}
+
+type BookSettingsTemplateValues {
+  bookLevelAffiliationStyle: String
+  bookLevelLinks: Boolean
+  bookLevelLinksMarkdown: String
+  chapterLevelAffiliationStyle: String
+  createBookLevelPdf: Boolean
+  createChapterLevelPdf: Boolean
+  createVersionLink: Boolean
+  displayHeadingLevel: String
+  displayObjectsLocation: String
+  footnotesDecimal: Boolean
+  indexChaptersInPubmed: Boolean
+  indexInPubmed: Boolean
+  openAccessStatus: Boolean
+  qaStatus: String
+  questionAnswerStyle: String
+  referenceListStyle: String
+  releaseStatus: Boolean
+  supportMultiplePublishedVersions: Boolean
+  tocAltTitle: Boolean
+  tocChapterLevelDates: Boolean
+  tocContributors: Boolean
+  tocExpansionLevel: String
+  tocSubtitle: Boolean
+  UKPMC: Boolean
+  versionLinkText: String
+  versionLinkUri: String
+  xrefAnchorStyle: String
+
+  addBodyToParts: Boolean
+  citationStyle: String
+  # contentType: String
+  # conversionWorkflow: String
+  groupChaptersInParts: Boolean
+  orderChaptersBy: String
+  requireApprovalByEditor: Boolean
+  requireApprovalByOrgAdmin: Boolean
+  requireApprovalByPreviewers: Boolean
+  # submissionType: String
+}
+
+input BookSettingsTemplateValuesInput {
+  bookLevelAffiliationStyle: String
+  bookLevelLinks: Boolean
+  bookLevelLinksMarkdown: String
+  chapterLevelAffiliationStyle: String
+  createBookLevelPdf: Boolean
+  createChapterLevelPdf: Boolean
+  createVersionLink: Boolean
+  displayHeadingLevel: String
+  displayObjectsLocation: String
+  footnotesDecimal: Boolean
+  indexChaptersInPubmed: Boolean
+  indexInPubmed: Boolean
+  openAccessStatus: Boolean
+  qaStatus: String
+  questionAnswerStyle: String
+  referenceListStyle: String
+  releaseStatus: Boolean
+  supportMultiplePublishedVersions: Boolean
+  tocAltTitle: Boolean
+  tocChapterLevelDates: Boolean
+  tocContributors: Boolean
+  tocExpansionLevel: String
+  tocSubtitle: Boolean
+  UKPMC: Boolean
+  versionLinkText: String
+  versionLinkUri: String
+  xrefAnchorStyle: String
+
+  addBodyToParts: Boolean
+  citationStyle: String
+  # contentType: String
+  # conversionWorkflow: String
+  groupChaptersInParts: Boolean
+  orderChaptersBy: String
+  requireApprovalByEditor: Boolean
+  requireApprovalByOrgAdmin: Boolean
+  requireApprovalByPreviewers: Boolean
+  # submissionType: String
+}
+
+type OrganizationBookSettingsTemplatesResponse {
+  chapterProcessed: BookSettingsTemplate!
+  wholeBook: BookSettingsTemplate!
+}
+
+input SaveBookSettingsTemplateInput {
+  organizationId: ID!
+  templateId: ID
+  type: BookSettingsTemplateType!
+  values: BookSettingsTemplateValuesInput!
+}
+
+extend type Organisation {
+  bookSettingsTemplates: OrganizationBookSettingsTemplatesResponse
+}
+
+# extend type Query {
+#   getOrganizationBookSettingsTemplates(organizationId: ID!): OrganizationBookSettingsTemplatesResponse
+# }
+
+extend type Mutation {
+  saveBookSettingsTemplate(input: SaveBookSettingsTemplateInput!): Organisation!
+}
