@@ -31,7 +31,7 @@ class CreateCommand {
   }
 
   async run() {
-    const book = await Book.create({
+    const { teams, alias, id } = await Book.create({
       ...omit(this.data, ['user', 'clone_from']),
       status: 'new-book',
       ownerId: this.data.user,
@@ -44,19 +44,18 @@ class CreateCommand {
 
     const { status, data } = await domainRequest('domains/', 'POST', {
       publisher: organisation.abbreviation,
-      domain: `bcms${book.alias}`,
+      domain: `bcms${alias}`,
       ...pick(this.data, ['title', 'clone_from']),
     })
 
     if (status === 201) {
-      await Book.query(this.transaction)
-        .patch({ domainId: `${data.body.id}`, domain: `bcms${book.alias}` })
-        .findOne({
-          id: book.id,
-        })
+      const book = await Book.query(this.transaction)
+        .patch({ domainId: `${data.body.id}`, domain: `bcms${alias}` })
+        .findOne({ id })
+        .returning('*')
 
       /* find Editor Team and assigning current user to the created Book */
-      const teamEditor = book.teams.find(team => team.role === 'editor')
+      const teamEditor = teams.find(team => team.role === 'editor')
 
       if (this.data.user) {
         await TeamMember.query(this.transaction).insert({
@@ -69,11 +68,11 @@ class CreateCommand {
           bookTitle: book.title,
           organisationId: book.organisationId,
           userId: this.data.user,
-          alias: book.alias,
+          alias,
         })
       }
 
-      return book
+      return { ...book, teams }
     }
 
     if (status === 400 || status === 404) {
