@@ -35,7 +35,7 @@ class BookPartWrapper extends XmlBase {
 
   metadata(value) {
     if (!value) return null
-    return new Metadata(value)
+    return new Metadata(`<book-part-meta>${value}</book-part-meta>`)
   }
 
   body(value) {

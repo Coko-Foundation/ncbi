@@ -39,7 +39,8 @@ class TocEntry extends XmlBuilder {
     let altTitle = ''
     let subTitle = ''
     let chapterLevelDates = ''
-    let sectionTitles = ''
+    let abstractTocEntry = ''
+    let nestedSections = ''
 
     if (
       this.context.settings.toc.order_chapters_by === 'number' &&
@@ -94,12 +95,37 @@ class TocEntry extends XmlBuilder {
           : ''
       }`
 
-    sectionTitles = (this.data.metadata.section_titles || []).map(
-      (title, index) => {
-        return `<toc-entry><title>${(title || '').replace(
+    if (
+      this.data.metadata.abstract &&
+      this.data.metadata.abstract[0] &&
+      this.data.metadata.abstract[0].title
+    ) {
+      abstractTocEntry = `<toc-entry><title>${(
+        this.data.metadata.abstract[0].title || ''
+      ).replace(/<[^>]+>/g, '')}</title>
+          <nav-pointer>
+          <related-object document-id="${
+            this.data.metadata.book_component_id || ''
+          }" document-type="chapter" object-id="${
+        this.data.metadata.abstract[0].id
+      }" object-type="sec"/>
+          </nav-pointer>
+          </toc-entry>`
+    }
+
+    nestedSections = (this.data.metadata.section_details || []).map(
+      (sec, index) => {
+        return `<toc-entry><title>${(sec[0].title || '').replace(
           /<[^>]+>/g,
           '',
-        )}</title></toc-entry>`
+        )}</title>
+        <label>${sec[0].label || ''}</label>
+        <nav-pointer>
+        <related-object document-id="${
+          this.data.metadata.book_component_id || ''
+        }" document-type="chapter" object-id="${sec[0].id}" object-type="sec"/>
+        </nav-pointer>
+        </toc-entry>`
       },
     )
 
@@ -111,7 +137,8 @@ class TocEntry extends XmlBuilder {
     ${chapterLevelDates}
     ${content.join('')}
     ${navpointer}
-    ${sectionTitles.join('')}
+    ${abstractTocEntry}
+    ${nestedSections.join('')}
     `
   }
 

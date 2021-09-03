@@ -16,29 +16,37 @@ class ContribGroup extends XmlBuilder {
     let editors = []
 
     if (this.data.author) {
-      authors = this.data.author.map(
-        author =>
-          new Contrib(
-            {
-              attributes: { type: 'author' },
-              user: author,
-            },
-            this.context,
-          ),
-      )
+      authors = this.data.author
+        .filter(el => {
+          return el.surname && el.givenName
+        })
+        .map(
+          author =>
+            new Contrib(
+              {
+                attributes: { type: 'author' },
+                user: author,
+              },
+              this.context,
+            ),
+        )
     }
 
     if (this.data.editor) {
-      editors = this.data.editor.map(
-        editor =>
-          new Contrib(
-            {
-              attributes: { type: 'editor' },
-              user: editor,
-            },
-            this.context,
-          ),
-      )
+      editors = this.data.editor
+        .filter(el => {
+          return el.surname && el.givenName
+        })
+        .map(
+          editor =>
+            new Contrib(
+              {
+                attributes: { type: 'editor' },
+                user: editor,
+              },
+              this.context,
+            ),
+        )
     }
 
     return authors.concat(editors)

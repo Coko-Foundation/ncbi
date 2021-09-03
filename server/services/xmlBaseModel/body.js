@@ -31,9 +31,14 @@ class Body extends XmlBase {
     const section = []
 
     value
-      .filter((i, el) => el.attribs['sec-type'] !== 'figs-and-tables')
+      .filter((i, el) => {
+        return (
+          el.attribs['sec-type'] !== 'figs-and-tables' &&
+          el.attribs['sec-type'] !== 'link-group'
+        )
+      })
       .map((index, v) => {
-        section.push(new Sec(v.children))
+        section.push(new Sec(v.children, v.attribs.id))
       })
 
     return section
