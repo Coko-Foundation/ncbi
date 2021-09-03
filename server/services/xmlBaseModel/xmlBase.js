@@ -23,6 +23,7 @@ class XmlBase {
           : this.xmlObject('*').get(0)
 
         this.loadFromSchema()
+
         return this.model
       })
     } else {
