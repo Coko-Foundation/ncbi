@@ -1,7 +1,7 @@
-FROM node:12.22-slim
+# FROM node:12.22-slim
 FROM cypress/browsers:node12.18.3-chrome89-ff86
 
-RUN apt-get update
+RUN apt-get update && apt-get install -y
 RUN apt-get install -y fonts-liberation libappindicator3-1 xdg-utils
 
 WORKDIR /home/node/app
