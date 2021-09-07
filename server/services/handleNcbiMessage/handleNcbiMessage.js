@@ -53,8 +53,8 @@ class HandleNcbiMessage {
   // eslint-disable-next-line class-methods-use-this
   checkIfTagExists(src, tag) {
     // eslint-disable-next-line no-useless-escape
-    const re = `<${tag}>\.+<\\/${tag}>`
-    return new RegExp(re).test(src)
+    const re = `\.+<${tag} \.+>\.+<\\/${tag}>`
+    return new RegExp(re, 's').test(src)
   }
 
   async extractDatafromConvertedFile() {
@@ -73,11 +73,9 @@ class HandleNcbiMessage {
         parsedData = new BookPartWrapper(source.toString())
       }
 
-      logger.info(
-        `kafka Parsed Message ${JSON.stringify(parsedData)} job id: ${id}`,
-      )
+      logger.info(`kafka Parsed Message successfully - job id: ${id}`)
     } catch (e) {
-      logger.error(` ${e} job id: ${id}`)
+      logger.error(` ${e} , on job id: ${id}`)
       parsedData = null
     }
 
@@ -137,6 +135,15 @@ class HandleNcbiMessage {
         ...cover,
         bookComponentVersionId: null,
         category: 'cover',
+        ownerId,
+      })),
+    )
+
+    files = files.concat(
+      (this.extract.filesCategory[id].supplement || []).map(supplement => ({
+        ...supplement,
+        bookComponentVersionId: null,
+        category: 'supplement',
         ownerId,
       })),
     )

@@ -6,6 +6,7 @@
 const { parseString } = require('xml2js')
 const XmlBase = require('./xmlBase')
 const Contributor = require('./contributor')
+const Abstract = require('./abstract')
 
 class Metadata extends XmlBase {
   get OverwriteSchema() {
@@ -16,7 +17,8 @@ class Metadata extends XmlBase {
     return {
       abstract: {
         path: {
-          location: `abstract`,
+          children: [`abstract`],
+          location: `book-part-meta`,
         },
       },
       alt_title: {
@@ -81,6 +83,17 @@ class Metadata extends XmlBase {
         },
       )
     })
+  }
+
+  abstract(value) {
+    if (!value) return null
+    const abstracts = []
+
+    value.map((index, v) => {
+      abstracts.push(new Abstract(v.children, v.attribs.id))
+    })
+
+    return abstracts
   }
 
   author(value) {
