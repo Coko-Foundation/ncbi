@@ -445,6 +445,39 @@ const UPDATE_BOOK = gql`
   }
 `
 
+const UPDATE_COLLECTION = gql`
+  mutation($id: ID!, $input: UpdateCollectionInput) {
+    updateCollection(id: $id, input: $input) {
+      id
+      title
+      abstract
+      abstractTitle
+      domain
+      settings {
+        group_books_by
+        order_books_by
+        author_manuscript
+        published_pdf
+        prepublication_draft
+        collectionType
+
+        approvalOrgAdminEditor
+        approvalPreviewer
+        toc {
+          contributors
+          publisher
+        }
+      }
+
+      metadata {
+        pub_date
+        pub_loc
+        pub_name
+      }
+    }
+  }
+`
+
 const DELETE_BOOKS = gql`
   mutation($id: [ID]) {
     deleteBook(id: $id)
@@ -1240,6 +1273,7 @@ export default {
   UPDATE_BOOK_COMPONENTS,
   UPDATE_BOOK_COMPONENT_ORDER,
   UPDATETAGFILE,
+  UPDATE_COLLECTION,
   GET_BOOK_COMPONENT_ERRORS,
   GET_BOOK_USERS,
   GET_BOOK_DIVISIONS,

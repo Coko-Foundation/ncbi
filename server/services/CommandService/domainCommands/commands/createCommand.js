@@ -18,7 +18,7 @@ const notify = require('../../../notify')
 class CreateCommand {
   // eslint-disable-next-line class-methods-use-this
   title() {
-    return 'Domain Create Command'
+    return 'Book Create Command'
   }
 
   constructor({ transaction, ...data }) {

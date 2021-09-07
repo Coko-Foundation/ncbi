@@ -2,14 +2,18 @@ const BaseCommand = require('../baseCommand')
 
 const {
   CreateCommand,
+  CreateCollectionCommand,
   UpdateCommand,
+  UpdateCollectionCommand,
   GetDetails,
   SendTocPMC,
 } = require('./commands')
 
 const COMMANDS = {
   create: CreateCommand,
+  createCollection: CreateCollectionCommand,
   update: UpdateCommand,
+  updateCollection: UpdateCollectionCommand,
   getDetails: GetDetails,
   sendTocPMC: SendTocPMC,
 }

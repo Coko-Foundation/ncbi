@@ -70,7 +70,11 @@ const BookManagerPage = ({
       setPageMenu({
         payload: {
           page: [
-            <CollectionSettings book={data} key="book_upload" values={data} />,
+            <CollectionSettings
+              book={data}
+              key="book_upload"
+              values={data?.getCollection}
+            />,
             // <CollectionTeam key="collection_team" book={data} values={data} />,
             <CollectionMetadata
               collection={data?.getCollection}
