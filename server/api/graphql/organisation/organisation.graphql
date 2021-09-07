@@ -1,7 +1,7 @@
 type Organisation {
   id: ID!
   name: String!
-
+  collections: [Collection]
   abbreviation: String!
   publisherId: String
   agreement: Boolean

@@ -1,7 +1,7 @@
 /* eslint-disable react/prop-types */
 import React, { useState, useContext, useRef, useEffect } from 'react'
 import { useParams } from 'react-router-dom'
-import { useMutation } from '@apollo/client'
+import { useMutation, useQuery } from '@apollo/client'
 import { getOperationName } from '@apollo/client/utilities'
 import { Steps } from '@pubsweet/ui'
 import styled from 'styled-components'
@@ -32,6 +32,10 @@ export default ({ organization }) => {
     createCollection,
     { loading: savingCollection, data: collectionData },
   ] = useMutation(query.CREATE_COLLECTION)
+
+  const { refetch } = useQuery(query.GET_ORGANISATION, {
+    variables: { id: organization.id },
+  })
 
   const updateingCollection = false
   // const [updateBookMetadata, { loading: updateingCollection }] = useMutation(
@@ -68,6 +72,7 @@ export default ({ organization }) => {
           ),
         })
 
+        refetch()
         setStep(currentStep + 1)
       })
       .catch(res => {
