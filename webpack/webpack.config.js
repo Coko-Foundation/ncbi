@@ -69,7 +69,7 @@ module.exports = webpackEnv => {
       futureEmitAssets: true,
       // There are also additional JS chunk files if you use code splitting.
       path: contentBase,
-      publicPath: isEnvProduction ? 'assets/' : '/',
+      publicPath: isEnvProduction ? '/assets/' : '/',
     },
     plugins: plugins({
       env: webpackEnv,
