@@ -37,6 +37,11 @@ const organisationTeams = async (organisation, __, ctx) =>
     objectId: organisation.id,
   })
 
+const organisationCollections = async (organisation, __, ctx) =>
+  ctx.connectors.Collection.model
+    .query()
+    .where('organisation_id', organisation.id)
+
 const getOrganisation = async (_, args, ctx) => {
   const { id } = args
   const organization = await Organisation.query().findOne({ id })
@@ -146,5 +151,6 @@ module.exports = {
   },
   Organisation: {
     teams: organisationTeams,
+    collections: organisationCollections,
   },
 }

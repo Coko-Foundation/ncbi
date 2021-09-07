@@ -165,6 +165,10 @@ const GET_ORGANISATION = gql`
       agreement
       abbreviation
       publisherId
+      collections {
+        id
+        title
+      }
       settings {
         type {
           publisher

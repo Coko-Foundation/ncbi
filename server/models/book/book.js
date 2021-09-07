@@ -87,13 +87,9 @@ class Book extends BaseModel {
         agreement: {
           type: ['boolean', false],
         },
-        collections: {
-          default: [],
-          items: {
-            format: 'uuid',
-            type: ['string', 'null'],
-          },
-          type: 'array',
+        collectionId: {
+          format: 'uuid',
+          type: ['string', 'null'],
         },
         divisions: {
           default: [],

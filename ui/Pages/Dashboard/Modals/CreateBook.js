@@ -176,6 +176,7 @@ export default ({ organization }) => {
 
                       await updateBookMetadata({
                         refetchQueries: [
+                          getOperationName(query.GET_DASHBOARD),
                           getOperationName(queryBookUpdate.GET_BOOK_USERS),
                         ],
                         variables: {
