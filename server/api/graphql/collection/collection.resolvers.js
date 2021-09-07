@@ -1,15 +1,12 @@
-const FileType = require('file-type')
-const concat = require('concat-stream')
+/* eslint-disable no-return-await */
 const cloneDeep = require('lodash/cloneDeep')
 const isNan = require('lodash/isNaN')
-const merge = require('lodash/merge')
-const omit = require('lodash/omit')
 const startsWith = require('lodash/startsWith')
+const { useTransaction } = require('@coko/server')
 
-const { Book, Collection, DashboardView, File } = require('@pubsweet/models')
+const { Book, Collection, DashboardView } = require('@pubsweet/models')
 
-const { SearchService } = require('../../../services')
-const notify = require('../../../services/notify')
+const { SearchService, Domain } = require('../../../services')
 
 const getCollections = async (_, args, ctx) => {
   const searchedCollections = new SearchService(Collection, {
@@ -33,62 +30,16 @@ const getCollection = async (_, { id }, ctx) => {
   return { ...collection, fileCover }
 }
 
-const saveFilecover = async fileCover => {
-  const { stream, filename } = await fileCover
-
-  return new Promise((resolve, reject) => {
-    stream.pipe(
-      concat(async sourceBuffer => {
-        const fileModelSource = new File({
-          category: 'bookCover',
-          fileSize: 1,
-          mimeType: (await FileType.fromBuffer(sourceBuffer)).mime,
-          name: filename,
-          source: sourceBuffer,
-        })
-
-        resolve(fileModelSource.save())
-      }),
-    )
-  })
-}
-
 const updateCollection = async (_, { id, input }, ctx) => {
-  const collection = ctx.connectors.Collection.model.query().findById({ id })
-  let collectionObj = cloneDeep({
-    ...omit(input, 'fileCover'),
-    metadata: merge(collection.metadata, input.metadata),
-    settings: merge(collection.settings, input.settings),
-  })
-
-  if (input.fileCover instanceof Promise) {
-    let cover = null
-    cover = await saveFilecover(input.fileCover)
-
-    if (cover) {
-      collectionObj = cloneDeep({
-        ...collectionObj,
-        fileCover: cover.id,
-      })
-    }
-  }
-
-  return ctx.connectors.Collection.model
-    .query()
-    .patchAndFetchById(id, collectionObj)
+  const domain = new Domain({ id, input })
+  return domain.executeCommand('updateCollection')
 }
 
 const createCollection = async (_, { input }, ctx) => {
-  const collection = new Collection({ ...input, ownerId: ctx.user })
-  const saved = await collection.save()
-
-  notify('collectionCreated', {
-    collectionTitle: collection.title,
-    organisationId: input.organisationId,
-    userId: ctx.user,
+  return useTransaction(async transaction => {
+    const domain = new Domain({ ...input, user: ctx.user, transaction })
+    return await domain.executeCommand('createCollection')
   })
-
-  return saved
 }
 
 const modifyAliasInput = input => {

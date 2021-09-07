@@ -4,15 +4,37 @@
 import React, { useImperativeHandle, useContext, useMemo } from 'react'
 import { withFormik, Form, Field, ErrorMessage } from 'formik'
 import { ErrorText } from '@pubsweet/ui'
-import { isEmpty } from 'lodash'
+import styled, { css } from 'styled-components'
+import { isEmpty, omit } from 'lodash'
 import {
   TextFieldComponent,
   ColumnWraper,
   Column,
   Editor,
   DateFields,
+  SelectComponent,
 } from '../../../components'
 import ConstantsContext from '../../../../app/constantsContext'
+
+const Wrapper = styled.div`
+  display: flex;
+  flex-direction: ${props => (props.inline ? 'row' : 'column')};
+  justify-content: start;
+  margin-bottom: 8px;
+
+  ${props =>
+    props.inline &&
+    css`
+      justify-content: space-between;
+    `};
+  width: 100%;
+`
+
+const Label = styled.label`
+  font-weight: ${props => (props.strong ? '600' : '400')};
+  line-height: 16px;
+  margin-bottom: 4px;
+`
 
 const Basic = ({
   setValidationAction,
@@ -25,7 +47,7 @@ const Basic = ({
   validateForm,
   setFieldValue,
   formikFormRef,
-  ...props
+  organization,
 }) => {
   useImperativeHandle(formikFormRef, () => ({
     triggerSave: async () => {
@@ -55,27 +77,37 @@ const Basic = ({
 
   const { s } = useContext(ConstantsContext)
 
+  const optionsCollectionTypes = [
+    {
+      label: 'Funded Collection',
+      value: 'funded',
+      isDisabled: !organization?.settings.collections.funded,
+    },
+    {
+      label: 'Book Series Collection',
+      value: 'bookSeries',
+      isDisabled: !organization?.settings.collections.bookSeries,
+    },
+  ]
+
   return (
     <div>
       <Form onSubmit={handleSubmit}>
         <ColumnWraper>
           <Column grow={0}>
-            {`${s('form.title')}*`}
-            {MemorizedWaxTitle}
-            <ErrorMessage component={ErrorText} name="title" />
-          </Column>
-          <Column grow={0}>
             <Field
-              component={TextFieldComponent}
-              label={s('form.publisherName')}
-              name="metadata.pub_name"
-              readonly={editMode}
+              component={SelectComponent}
+              disabled={false}
+              label={`${s('form.collectionType')}`}
+              name="settings.collectionType"
+              options={optionsCollectionTypes}
             />
-            <ErrorMessage component={ErrorText} name="metadata.pub_name" />
-          </Column>
-        </ColumnWraper>
-        <ColumnWraper>
-          <Column grow={0}>
+            <Wrapper>
+              <Label>{`${s('form.title')}*`}</Label>
+              {MemorizedWaxTitle}
+              <ErrorMessage component={ErrorText} name="title" />
+            </Wrapper>
+            <br />
             <Field
               component={TextFieldComponent}
               label={s('form.publisherLocation')}
@@ -85,6 +117,13 @@ const Basic = ({
             <ErrorMessage component={ErrorText} name="metadata.pub_loc" />
           </Column>
           <Column grow={0}>
+            <Field
+              component={TextFieldComponent}
+              label={s('form.publisherName')}
+              name="metadata.pub_name"
+              readonly={editMode}
+            />
+            <ErrorMessage component={ErrorText} name="metadata.pub_name" />
             <Field
               component={DateFields}
               format="YYYY-YYYY"
@@ -104,18 +143,40 @@ const FormCollection = withFormik({
   handleSubmit: (values, { setSubmitting }) => {
     setSubmitting(false)
   },
-  mapPropsToValues: ({ values }) => ({
-    title: (values || {}).title || '',
-    metadata: {
-      pub_name: '',
-      pub_loc: '',
-      pub_date: '',
-    },
-  }),
+  mapPropsToValues: ({ values, organization }) => {
+    let selectedCollType = null
+
+    if (organization?.settings.collections.bookSeries)
+      selectedCollType = 'bookSeries'
+    if (organization?.settings.collections.funded) selectedCollType = 'funded'
+
+    return {
+      title: (values || {}).title || '',
+      settings: {
+        collectionType: selectedCollType,
+      },
+      metadata: {
+        pub_name: '',
+        pub_loc: '',
+        pub_date: '',
+      },
+    }
+  },
 
   validate: values => {
-    const errors = {}
+    const errors = { settings: {} }
     if (!values.title) errors.title = 'Title is required'
+    if (!values.settings.collectionType)
+      errors.settings.collectionType = 'Collection type is required'
+
+    if (
+      isEmpty(errors.metadata) &&
+      isEmpty(errors.settings) &&
+      isEmpty(omit(errors, ['settings', 'metadata']))
+    ) {
+      return {}
+    }
+
     return errors
   },
 })(Basic)
