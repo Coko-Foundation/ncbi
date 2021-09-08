@@ -11,7 +11,10 @@ class Submitted extends ExtractFiles {
   async source(files) {
     const fileNames = Object.keys(files)
 
-    const fname = fileNames.find(file => file.includes('manifest.txt'))
+    // Make sure we dont match on things like __MACOSX/._manifest.txt
+    const fname = fileNames.find(
+      file => file.match(/^manifest[.]txt$/) !== null,
+    )
 
     const lines = files[fname]
       .toString()
