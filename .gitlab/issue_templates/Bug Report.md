@@ -30,4 +30,4 @@
 [Select "Y" for the relevant priority and provide an explanation]
 
 1. Resolving this bug is required for migration (Y/N)
-2. This can be proritised after migration (Y/N)
+2. This can be prioritised after migration (Y/N)
