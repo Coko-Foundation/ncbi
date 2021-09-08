@@ -1,4 +1,5 @@
 const pick = require('lodash/pick')
+const FileType = require('file-type')
 
 const {
   BookComponent,
@@ -8,6 +9,8 @@ const {
   Team,
   Book,
 } = require('@pubsweet/models')
+
+const VendorMeta = require('../../../xmlBaseModel/builder/vendorMeta')
 
 const DivisionService = require('../../../division/divisionService')
 
@@ -54,8 +57,25 @@ class CreateCommand {
 
     await this.updateDivision(createdBookComponent)
 
+    const book = await Book.query(this.transaction).findOne({
+      id: this.data.bookId,
+    })
+
+    if (book.workflow === 'pdf')
+      await this.createVendorMetaFile(
+        book.settings.chapterIndependently,
+        createdBookComponent.alias,
+      )
+
     if (this.files.length > 0) {
-      await this.createFileVersion(createdBookComponent)
+      this.files.forEach(async f => {
+        await createdBookComponent.addFile(
+          { ...f, bookComponentId: createdBookComponent.id },
+          f.category,
+          'new-upload',
+          this.transaction,
+        )
+      })
     }
 
     if (this.data.componentType === 'part')
@@ -66,26 +86,38 @@ class CreateCommand {
 
     await this.createChannels(createdBookComponent)
 
-    const book = await Book.query(this.transaction).findOne({
-      id: this.data.bookId,
-    })
-
     await book.updateStatus(this.transaction)
 
     return createdBookComponent
   }
 
-  async createFileVersion(data = {}) {
-    if (this.files.length > 0) {
-      this.files.forEach(async f => {
-        await data.addFile(
-          { ...f, bookComponentId: data.id },
-          f.category,
-          'new-upload',
-          this.transaction,
-        )
+  async createVendorMetaFile(chapterIndependently, alias) {
+    const vendorMeta = new VendorMeta({
+      submissionType: chapterIndependently ? 'chapter' : 'book',
+      bcmsId: `bcmsid${alias}`,
+    })
+
+    const vendorMetadata = vendorMeta.build()
+
+    const { id, name } = await File.query(this.transaction)
+      .insert({
+        category: 'support',
+        fileSize: Buffer.byteLength(vendorMetadata),
+        mimeType:
+          ((await FileType.fromBuffer(vendorMetadata)) || {}).mime ||
+          `application/xml`,
+        name: 'apex-meta.xml',
+        source: vendorMetadata,
       })
-    }
+      .returning('*')
+
+    this.files.push({
+      bookComponentId: null,
+      category: 'support',
+      ownerId: this.data.ownerId,
+      id,
+      name,
+    })
   }
 
   // eslint-disable-next-line class-methods-use-this

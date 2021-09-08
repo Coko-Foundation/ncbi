@@ -32,6 +32,13 @@ module.exports = {
       user: '',
     },
   },
+  apex: {
+    ftp: {
+      host: '',
+      password: '',
+      user: '',
+    },
+  },
   publicKeys: ['pubsweet-client'],
   pubsweet: { components },
   'pubsweet-client': {

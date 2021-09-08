@@ -21,7 +21,9 @@ class WordPackage extends Package {
   }
 
   buildPackage() {
-    const name = `${this.data.domain}.${this.files[0].name}.${
+    const file = this.files.find(f => f.category === 'source')
+
+    const name = `${this.data.domain}.${file.name}.${
       this.data[this.id]
     }.${moment().format('YYYY_MM_DD-hh_mm_ss')}`
 
