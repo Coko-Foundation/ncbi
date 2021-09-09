@@ -24,3 +24,10 @@
 ## Possible solution
 
 [Not required. Suggest a fix for the bug]
+
+## Priority 
+
+[Select "Y" for the relevant priority and provide an explanation]
+
+1. Resolving this bug is required for migration (Y/N)
+2. This can be prioritised after migration (Y/N)
