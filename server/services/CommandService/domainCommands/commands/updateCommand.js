@@ -166,6 +166,10 @@ class UpdateCommand {
       return await bookResult.getFile(this.transaction)
     }
 
+    if (status === 204) {
+      return true
+    }
+
     if (status === 400) {
       throw new UserInputError('Book invalid User Input', data.body)
     }
