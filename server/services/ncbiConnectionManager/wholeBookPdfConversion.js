@@ -2,7 +2,7 @@ const moment = require('moment')
 const { BookComponentFile, File } = require('@pubsweet/models')
 const Package = require('./package')
 
-const FTP_XML_INPUT_PATH = '/convert/xml/book/in/'
+const FTP_XML_INPUT_PATH = '/new/'
 
 class WholeBookPdfPackage extends Package {
   constructor(options = {}) {

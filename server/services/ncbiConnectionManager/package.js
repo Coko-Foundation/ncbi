@@ -33,7 +33,7 @@ class Package {
     return 'job_id'
   }
 
-  zipFile(options) {
+  zipFile(options = {}) {
     const zipper = new Zip()
 
     // eslint-disable-next-line guard-for-in
@@ -43,7 +43,7 @@ class Package {
       let filename = this.files[f].name
 
       if (options.structureByCategory) {
-        zipper.addFile(`${this.files[f].category}/`, null)
+        zipper.addFile(`${this.files[f].category}/`, Buffer.from([0x00]))
         filename = `${this.files[f].category}/${filename}`
       }
 

@@ -212,19 +212,21 @@ const submitBookComponents = async (_, { bookComponents }, context) => {
 
     const dbFileModels = await Promise.all(
       component.map(async bc => {
-        const bcf = await BookComponent.latestComponentFiles(bc, 'source', trx)
+        let bcf = await BookComponent.latestComponentFiles(bc, 'source', trx)
 
         if (bcf && bcf.some(f => f.status !== 'new-upload')) {
           return null
         }
 
-        bcf.concat(await BookComponent.latestComponentFiles(bc, 'support', trx))
+        bcf = bcf.concat(
+          await BookComponent.latestComponentFiles(bc, 'support', trx),
+        )
 
-        bcf.concat(
+        bcf = bcf.concat(
           await BookComponent.latestComponentFiles(bc, 'supplement', trx),
         )
 
-        bcf.concat(
+        bcf = bcf.concat(
           await BookComponent.latestComponentFiles(bc, 'converted', trx),
         )
 

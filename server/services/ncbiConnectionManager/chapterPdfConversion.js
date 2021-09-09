@@ -4,7 +4,7 @@ const { File } = require('@pubsweet/models')
 const WordPackage = require('./wordPackage')
 const VendorMeta = require('../xmlBaseModel/vendorMeta')
 
-const FTP_PDF_INPUT_PATH = '/APEX/new'
+const FTP_PDF_INPUT_PATH = '/new/'
 
 class ChapterPdfConversion extends WordPackage {
   constructor(options = {}) {
@@ -22,14 +22,14 @@ class ChapterPdfConversion extends WordPackage {
     const { source } = await File.query().findOne({ id })
     const vendorMeta = new VendorMeta(source)
 
-    this.data[this.id] = vendorMeta['job-id']
+    this.data[this.id] = vendorMeta.jobId
 
-    const name = `${this.data.domain}.${
-      vendorMeta['bcms-id']
-    }.${moment().format('YYYY_MM_DD-hh_mm_ss')}`
+    const name = `${this.data.domain}.${vendorMeta.bcmsId}.${moment().format(
+      'YYYY_MM_DD-hh_mm_ss',
+    )}`
 
     const metadataFile = this.metafileJSON(name)
-    const zippedFile = this.zipFile()
+    const zippedFile = this.zipFile({ structureByCategory: true })
 
     return { metadataFile, name, zippedFile }
   }

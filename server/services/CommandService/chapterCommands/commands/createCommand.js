@@ -8,6 +8,7 @@ const {
   TeamMember,
   Team,
   Book,
+  File,
 } = require('@pubsweet/models')
 
 const VendorMeta = require('../../../xmlBaseModel/builder/vendorMeta')
@@ -94,10 +95,10 @@ class CreateCommand {
   async createVendorMetaFile(chapterIndependently, alias) {
     const vendorMeta = new VendorMeta({
       submissionType: chapterIndependently ? 'chapter' : 'book',
-      bcmsId: `bcmsid${alias}`,
+      bcmsId: `bcms${alias}`,
     })
 
-    const vendorMetadata = vendorMeta.build()
+    const vendorMetadata = Buffer.from(vendorMeta.build())
 
     const { id, name } = await File.query(this.transaction)
       .insert({
