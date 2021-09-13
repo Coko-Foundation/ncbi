@@ -41,6 +41,11 @@ class XmlBuilder {
     }
 
     content = this.root.end()
+
+    if (this.doctype) {
+      content = `<!DOCTYPE ${this.doctype}>${content}`
+    }
+
     return content
   }
 }

@@ -7,6 +7,10 @@ class VendorMeta extends XmlBuilder {
     return true
   }
 
+  get doctype() {
+    return `book-submit SYSTEM "books-submit-vendor.dtd"`
+  }
+
   get attributes() {
     return {
       'bcms-id': this.data.bcmsId,

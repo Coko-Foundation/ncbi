@@ -17,7 +17,7 @@ class ChapterPdfConversion extends WordPackage {
   }
 
   async buildPackage() {
-    const { id } = this.files.find(f => f.name === 'apex-meta.xml')
+    const { id } = this.files.find(f => f.name === 'vendor-meta.xml')
 
     const { source } = await File.query().findOne({ id })
     const vendorMeta = new VendorMeta(source)

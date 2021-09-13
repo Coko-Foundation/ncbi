@@ -107,7 +107,7 @@ class CreateCommand {
         mimeType:
           ((await FileType.fromBuffer(vendorMetadata)) || {}).mime ||
           `application/xml`,
-        name: 'apex-meta.xml',
+        name: 'vendor-meta.xml',
         source: vendorMetadata,
       })
       .returning('*')
