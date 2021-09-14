@@ -37,8 +37,8 @@ class BookComponentConversion extends HandleNcbiMessage {
       ? new Chapter({
           transaction: this.trx,
           abstract:
-            parsedData.metadata.abstract && parsedData.metadata.abstract[0]
-              ? parsedData.metadata.abstract[0].text
+            parsedData.metadata.abstract && parsedData.metadata.abstract
+              ? parsedData.metadata.abstract.text
               : '',
           componentType: parsedData.type,
           files: await this.transformFiles(this.notification.data.id, ownerId),
