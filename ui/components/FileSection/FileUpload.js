@@ -104,7 +104,9 @@ const FileUpload = ({
             </RowItem>
 
             <RowItemIcon>
-              {item.status === 'readyToUpload' || item.errors?.length > 0 ? (
+              {item.status === 'readyToUpload' ||
+              item.errors?.length > 0 ||
+              !isUploading ? (
                 <Icon color="colorError" onClick={() => removeFn(item)}>
                   x-circle
                 </Icon>

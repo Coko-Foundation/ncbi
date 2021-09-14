@@ -371,8 +371,10 @@ class BookComponent extends BaseModel {
         builder.where({ name: file.name })
       })
     } else {
+      const filename = (file || {}).name || ''
+
       bookComponentQuery.andWhere(builder => {
-        builder.where('name', 'like', `${file.name.replace(/\.[^/.]+$/, '')}%`)
+        builder.where('name', 'like', `${filename.replace(/\.[^/.]+$/, '')}%`)
       })
     }
 

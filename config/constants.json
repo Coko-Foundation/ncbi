@@ -191,7 +191,8 @@
   "upload": {
     "readyToUpload": "Ready for Upload",
     "uploading": "Uploading File ...",
-    "uploaded": "File Uploaded"
+    "uploaded": "File Uploaded",
+    "upload-failed": "Upload failed"
   },
   "status": {
     "newVersion": "New Version",
