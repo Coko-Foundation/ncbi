@@ -93,6 +93,7 @@ describe('System Admin pages (Organisation)', () => {
 
   // Cancel button does nothing to the page, therefore the test fails.
 
+  // eslint-disable-next-line jest/no-commented-out-tests
   // it('Cancel the edit of organisation', () => {
   //   cy.login(admin)
   //   cy.contains('Organizations').click()
@@ -187,6 +188,7 @@ describe('System Admin pages (Organisation)', () => {
 
   // this is not active as an option right now
 
+  // eslint-disable-next-line jest/no-commented-out-tests
   // it('User cancel access request and request access to funder org', () => {
   //   cy.login(user)
   //   cy.get('[data-test-id="organizationaccess"]').click()
@@ -278,6 +280,7 @@ describe('System Admin pages (Organisation)', () => {
 
   // Right now we do not list funder orgs
 
+  // eslint-disable-next-line jest/no-commented-out-tests
   // it('Accept user request in funder org', () => {
   //   cy.login(admin)
   //   cy.contains('Organizations').click()
@@ -302,6 +305,7 @@ describe('System Admin pages (Organisation)', () => {
   // })
 
   // this needs to be uncommented at the same time when we allow users to reqyest access to funder org
+  // eslint-disable-next-line jest/no-commented-out-tests
   // it('User login and should have access in two org', () => {
   //   cy.login(user)
 

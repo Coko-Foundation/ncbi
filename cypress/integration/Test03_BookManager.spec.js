@@ -159,6 +159,7 @@ describe('Book Manager', () => {
     // to do: check that to a book we can only add users based on the role they have at the org users tab
   })
 
+  // eslint-disable-next-line jest/no-commented-out-tests
   // it('Book Metadata change', () => {
   //   cy.login(admin)
   //   cy.contains(book.title).click()
@@ -188,6 +189,7 @@ describe('Book Manager', () => {
   //   // )
   // })
 
+  // eslint-disable-next-line jest/no-commented-out-tests
   //   it('Bulk upload chapter docx files', () => {
   //     cy.login(admin)
   //     cy.contains(book.title)
@@ -201,6 +203,7 @@ describe('Book Manager', () => {
   //     cy.contains('Lesinurad Therapy and CYP2C9 Genotype')
   //   })
 
+  // eslint-disable-next-line jest/no-commented-out-tests
   //   it('TOC preview', () => {
   //     cy.login(admin)
   //     cy.contains(book.title)
@@ -218,6 +221,7 @@ describe('Book Manager', () => {
   //     cy.get('[data-test-id="modalBody"]').contains('Lesinurad Therapy')
   //   })
 
+  // eslint-disable-next-line jest/no-commented-out-tests
   //   it('Bulk upload chapter docx files again and check for V2', () => {
   //     cy.login(admin)
   //     cy.contains(book.title)
@@ -236,6 +240,7 @@ describe('Book Manager', () => {
   //     cy.contains('V2')
   //   })
 
+  // eslint-disable-next-line jest/no-commented-out-tests
   //   it('Publish chapter and check that file version upload is disabled', () => {
   //     cy.login(admin)
   //     cy.get('[aria-colindex="4"]:first').click()
@@ -254,6 +259,7 @@ describe('Book Manager', () => {
   //     cy.get('.dropzone > button').should('be.disabled')
   //   })
 
+  // eslint-disable-next-line jest/no-commented-out-tests
   //   it('Publish chapter and bulk upload file again to create V2', () => {
   //     cy.login(admin)
   //     cy.get('[aria-colindex="4"]:first').click()
@@ -265,6 +271,7 @@ describe('Book Manager', () => {
   //     cy.contains('V2')
   //   })
 
+  // eslint-disable-next-line jest/no-commented-out-tests
   //   it('Drag and drop chapters', () => {
   //     cy.login(admin)
   //     cy.contains(book.title)
@@ -286,6 +293,7 @@ describe('Book Manager', () => {
   //     cy.get('[data-test-id="frontMatter"]').contains('Lesinurad Therapy')
   //   })
 
+  // eslint-disable-next-line jest/no-commented-out-tests
   //   it('Bulk upload two chapters ', () => {
   //     cy.login(admin)
   //     cy.contains(book.title)
@@ -310,6 +318,7 @@ describe('Book Manager', () => {
   //     cy.contains('Introduction')
   //   })
 
+  // eslint-disable-next-line jest/no-commented-out-tests
   //   it('Book Settings change', () => {
   //     cy.login(admin)
   //     cy.contains(book.title)
@@ -352,6 +361,7 @@ describe('Book Manager', () => {
   //     cy.contains(book.title)
   //   })
 
+  // eslint-disable-next-line jest/no-commented-out-tests
   //   it('Upload new file from Files tab', () => {
   //     cy.login(admin)
   //     cy.contains(book.title)
@@ -365,6 +375,7 @@ describe('Book Manager', () => {
   //     cy.get('[aria-rowindex="1"] > [aria-colindex="4"]').should('contain', 'V2')
   //   })
 
+  // eslint-disable-next-line jest/no-commented-out-tests
   //   it('Upload wrong file from the Files tab', () => {
   //     cy.login(admin)
   //     cy.contains(book.title)
@@ -376,6 +387,7 @@ describe('Book Manager', () => {
   //     cy.contains('Filename does not match previous version')
   //   })
 
+  // eslint-disable-next-line jest/no-commented-out-tests
   //   it('Check metadata date of publication format dd/mm/yyyy', () => {
   //     cy.login(admin)
   //     cy.contains(book.title)
@@ -399,6 +411,7 @@ describe('Book Manager', () => {
   //     cy.get('[data-test-id="save-book-metadata"]').click()
   //   })
 
+  // eslint-disable-next-line jest/no-commented-out-tests
   //   it('Change metadata date of publication formats', () => {
   //     cy.login(admin)
   //     cy.contains(book.title)
@@ -443,6 +456,7 @@ describe('Book Manager', () => {
   //     cy.get('#\\35').should('have.value', '2020')
   //   })
 
+  // eslint-disable-next-line jest/no-commented-out-tests
   //   it('Check for date created and updated for book components in format dd/mm/yyyy', () => {
   //     cy.login(admin)
   //     cy.contains(book.title).click()
@@ -475,6 +489,7 @@ describe('Book Manager', () => {
   //     cy.get('#\\32 9').should('be.empty')
   //   })
 
+  // eslint-disable-next-line jest/no-commented-out-tests
   //   it('Change date format to mm/yyyy', () => {
   //     cy.login(admin)
   //     cy.contains(book.title).click()
@@ -499,6 +514,7 @@ describe('Book Manager', () => {
   //     cy.wait(100)
   //   })
 
+  // eslint-disable-next-line jest/no-commented-out-tests
   //   it('Display author in TOC', () => {
   //     cy.login(admin)
   //     cy.contains(book.title).click()

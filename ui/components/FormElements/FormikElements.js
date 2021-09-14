@@ -212,6 +212,7 @@ export const ToggleComponent = ({
   labelChecked,
   locked,
   disabled,
+  labelPosition,
 }) => (
   <Wrapper>
     <Toggle
