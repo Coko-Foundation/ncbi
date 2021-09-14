@@ -20,7 +20,7 @@ const { domainRequest } = require('../../../axiosService')
 class UpdateCommand {
   // eslint-disable-next-line class-methods-use-this
   title() {
-    return 'Domain Update Command'
+    return 'Domain Book Update Command'
   }
 
   ncbi = {
@@ -96,8 +96,15 @@ class UpdateCommand {
     // eslint-disable-next-line global-require
     const Domain = require('../domain')
 
-    const domain = new Domain({ id: this.id, transaction: this.transaction })
-    const { ncbiBook, book } = await domain.executeCommand('getDetails')
+    const domain = new Domain({
+      entity: 'Book',
+      id: this.id,
+      transaction: this.transaction,
+    })
+
+    const { domain: ncbiBook, model: book } = await domain.executeCommand(
+      'getDetails',
+    )
 
     const { status, data } = await domainRequest(
       `domains/${book.domainId}/`,
@@ -159,6 +166,10 @@ class UpdateCommand {
       return await bookResult.getFile(this.transaction)
     }
 
+    if (status === 204) {
+      return true
+    }
+
     if (status === 400) {
       throw new UserInputError('Book invalid User Input', data.body)
     }
@@ -167,7 +178,7 @@ class UpdateCommand {
       throw new Error('Creating ncbi Book Request failed ', data.body)
     }
 
-    return false
+    throw new Error('Could not update Book domain')
   }
 
   update(ncbiBook) {

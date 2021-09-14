@@ -2,20 +2,33 @@
 /* eslint-disable jsx-a11y/label-has-for */
 /* eslint-disable react/prop-types */
 import React, { useImperativeHandle, useContext } from 'react'
-import { withFormik, Form, Field } from 'formik'
+import { withFormik, Form, Field, ErrorMessage } from 'formik'
 import { isEmpty } from 'lodash'
 import styled from 'styled-components'
-// import query from '../../Admin/graphql'
+import { ErrorText } from '@pubsweet/ui'
+import { th } from '@pubsweet/ui-toolkit'
+
 import {
   SelectComponent,
   ToggleComponent,
+  InputWrapper,
   ColumnWraper,
   Column,
 } from '../../../components'
+
 import ConstantsContext from '../../../../app/constantsContext'
 
 const Label = styled.div`
   font-weight: 600;
+  min-height: 36px;
+`
+
+const ChildInput = styled.div`
+  label {
+    color: ${th('colorText')};
+    padding-left: calc(${th('gridUnit')} * 4);
+    width: 38%;
+  }
 `
 
 const publicationDateOptions = [
@@ -24,12 +37,8 @@ const publicationDateOptions = [
 ]
 
 const Basic = ({
-  setValidationAction,
   submitForm,
   handleSubmit,
-  errors,
-  editForm,
-  editMode,
   values,
   validateForm,
   setFieldValue,
@@ -51,23 +60,70 @@ const Basic = ({
   const { s } = useContext(ConstantsContext)
 
   const groupBooksBy = [
-    { label: s('form.year'), value: 'Year' },
-    { label: s('form.volume'), value: 'Volume' },
-    { label: s('form.currentArchived'), value: 'Current--Archived' },
-    { label: s('form.yearCurrentArchived'), value: 'Year-Current--Archived' },
-    { label: s('form.customGroups'), value: 'CustomGroups' },
+    { label: s('form.year'), value: 'year' },
+    { label: s('form.volume'), value: 'volume' },
+    { label: s('form.currentArchived'), value: 'status' },
+    { label: s('form.yearCurrentArchived'), value: 'year-status' },
+    { label: s('form.customGroupTitles'), value: 'customGroupTitles' },
   ]
 
   const orderBooksBy = [
-    { label: s('form.year'), value: 'year' },
-    { label: s('form.title'), value: 'Title' },
-    { label: s('form.volume'), value: 'Volume' },
-    { label: s('form.publicationDate'), value: 'PublicationDate' },
+    { label: s('form.title'), value: 'title' },
+    { label: s('form.volume'), value: 'volume' },
+    { label: s('form.publicationDate'), value: 'date' },
   ]
 
   return (
     <div>
       <Form onSubmit={handleSubmit}>
+        <ColumnWraper>
+          <Column grow={0}>
+            <strong>{s('book.publishingSettings')}</strong>
+            <InputWrapper>
+              <label htmlFor="settings.requireApprovalPreview">
+                {s('book.requireApprovalPreview')}
+              </label>
+            </InputWrapper>
+            <ChildInput>
+              <InputWrapper
+                title={
+                  (values?.workflow || '').includes('word')
+                    ? 'This setting is turned ON by defaut in word workflow'
+                    : ''
+                }
+              >
+                <label htmlFor="settings.approvalOrgAdminEditor">
+                  {s('book.approvalOrgAdminEditor')}
+                </label>
+                <Field
+                  component={ToggleComponent}
+                  disabled={(values?.workflow || '').includes('word')}
+                  name="settings.approvalOrgAdminEditor"
+                />
+              </InputWrapper>
+              <ErrorMessage
+                component={ErrorText}
+                name="settings.approvalOrgAdminEditor"
+              />
+
+              <InputWrapper>
+                <label htmlFor="settings.approvalPreviewer">
+                  {s('book.approvalPreviewer')}
+                </label>
+                <Field
+                  component={ToggleComponent}
+                  disabled
+                  name="settings.approvalPreviewer"
+                />
+              </InputWrapper>
+              <ErrorMessage
+                component={ErrorText}
+                name="settings.approvalPreviewer"
+              />
+            </ChildInput>
+          </Column>
+        </ColumnWraper>
+
         <ColumnWraper>
           <Column>
             {s('form.publicationDateFormat')}
@@ -131,52 +187,6 @@ const Basic = ({
                 }
               }}
             />
-            <Field
-              component={ToggleComponent}
-              label={s('form.publicationDate')}
-              name="settings.toc.publication_date"
-              onClick={value => {
-                if (!value) {
-                  setFieldValue('settings.toc.publication_date', value)
-                }
-              }}
-            />
-          </Column>
-          <Column>
-            <Label>{s('form.sourceSubmissions')}</Label>
-            <br />
-            <div>{s('form.contentType')}:</div>
-            <br />
-            <Field
-              component={ToggleComponent}
-              label={s('form.authorManuscript')}
-              name="setting.author_manuscript"
-              onClick={value => {
-                if (!value) {
-                  setFieldValue('settings.author_manuscript', value)
-                }
-              }}
-            />
-            <Field
-              component={ToggleComponent}
-              label={s('form.publishedPDF')}
-              name="settings.published_pdf"
-              onClick={value => {
-                if (!value) {
-                  setFieldValue('settings.toc.publication_date', value)
-                }
-              }}
-            />
-            <Field
-              component={ToggleComponent}
-              label={s('form.prepublicationdraft')}
-              name="settings.prepublication_draft"
-              onClick={value => {
-                if (!value) {
-                  setFieldValue('settings.prepublication_draft', value)
-                }
-              }}
-            />
           </Column>
         </ColumnWraper>
       </Form>
@@ -185,26 +195,35 @@ const Basic = ({
 }
 
 const FormCollection = withFormik({
-  handleSubmit: (values, { setSubmitting }) => {
+  handleSubmit: ({ setSubmitting }) => {
     setSubmitting(false)
   },
-  mapPropsToValues: ({ values }) => ({
-    publisherName: '',
-    publisherLocation: '',
-    publisherDate: '',
-    settings: {
-      group_books: false,
-      formatPublicationDate: '',
-      group_books_by: false,
-      author_manuscript: '',
-      prepublication_draft: '',
-      toc: { publication_date: '' },
-    },
-  }),
+  mapPropsToValues: ({ values: incomingValues }) => {
+    let values = incomingValues
+
+    if (!incomingValues || !incomingValues.settings) {
+      values = { settings: { toc: {} } }
+    }
+
+    return {
+      publisherName: values.publisherName || '',
+      publisherLocation: values.publisherLocation || '',
+      publisherDate: values.publisherDate || '',
+      settings: {
+        group_books_by: values.settings.group_books_by,
+        order_books_by: values.settings.order_books_by,
+        author_manuscript: values.settings.author_manuscript,
+        prepublication_draft: values.settings.prepublication_draft,
+        toc: {
+          contributors: values.settings.toc.contributors || false,
+          fullBookCitations: values.settings.toc.fullBookCitations || false,
+        },
+      },
+    }
+  },
 
   validate: values => {
     const errors = {}
-    // !values.title ? (errors.title = 'Title is required') : null
     return errors
   },
 })(Basic)

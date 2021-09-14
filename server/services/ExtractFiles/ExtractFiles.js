@@ -123,14 +123,16 @@ class ExtractFiles {
   async image(files) {
     const fileNames = Object.keys(files)
 
+    // Make sure we dont match on things like __MACOSX/._manifest.txt
     const filenames = fileNames.filter(
       file =>
-        file.toLowerCase().endsWith('.jpg') ||
-        file.toLowerCase().endsWith('.jpeg') ||
-        file.toLowerCase().endsWith('.png') ||
-        file.toLowerCase().endsWith('.gif') ||
-        file.toLowerCase().endsWith('.tif') ||
-        file.toLowerCase().endsWith('.tiff'),
+        file.toLowerCase().startsWith('__macosx') !== true &&
+        (file.toLowerCase().endsWith('.jpg') ||
+          file.toLowerCase().endsWith('.jpeg') ||
+          file.toLowerCase().endsWith('.png') ||
+          file.toLowerCase().endsWith('.gif') ||
+          file.toLowerCase().endsWith('.tif') ||
+          file.toLowerCase().endsWith('.tiff')),
     )
 
     const source = {}
@@ -157,9 +159,10 @@ class ExtractFiles {
 
     const filenames = fileNames.filter(
       file =>
-        file.includes('eXtyles') ||
-        file.includes('meta.xml') ||
-        file.includes('manifest.txt'),
+        file.toLowerCase().startsWith('__macosx') !== true &&
+        (file.includes('eXtyles') ||
+          file.includes('meta.xml') ||
+          file.includes('manifest.txt')),
     )
 
     const source = {}

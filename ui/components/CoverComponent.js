@@ -72,7 +72,7 @@ const CoverComponent = ({
           <input {...inputProps} />
           {url ? (
             <img
-              alt="Preview not available"
+              alt="BCMS display not supported for file size or type"
               height="154"
               src={url}
               width="100"

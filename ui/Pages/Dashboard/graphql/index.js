@@ -86,7 +86,6 @@ const GET_DASHBOARD = gql`
             toc {
               contributors
               publisher
-              publication_date
             }
             author_manuscript
             published_pdf
@@ -165,6 +164,10 @@ const GET_ORGANISATION = gql`
       agreement
       abbreviation
       publisherId
+      collections {
+        id
+        title
+      }
       settings {
         type {
           publisher

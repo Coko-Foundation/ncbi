@@ -87,6 +87,9 @@ type SettingsCollection {
   author_manuscript: Boolean
   published_pdf: Boolean
   prepublication_draft: Boolean
+  collectionType: String
+  approvalOrgAdminEditor: Boolean
+  approvalPreviewer: Boolean
 }
 
 input SettingsCollectionInput {
@@ -97,18 +100,21 @@ input SettingsCollectionInput {
   author_manuscript: Boolean
   published_pdf: Boolean
   prepublication_draft: Boolean
+  collectionType: String
+  approvalOrgAdminEditor: Boolean
+  approvalPreviewer: Boolean
 }
 
 type tocSettings {
   contributors: Boolean
-  publisher: Boolean
-  publication_date: Boolean
+  publisher: String
+  fullBookCitations: Boolean
 }
 
 input tocSettingsInput {
   contributors: Boolean
-  publisher: Boolean
-  publication_date: Boolean
+  publisher: String
+  fullBookCitations: Boolean
 }
 
 input CreateCollectionInput {

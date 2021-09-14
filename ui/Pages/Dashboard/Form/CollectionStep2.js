@@ -2,13 +2,15 @@
 /* eslint-disable jsx-a11y/label-has-for */
 /* eslint-disable react/prop-types */
 import React, { useImperativeHandle, useContext } from 'react'
-import { withFormik, Form, Field } from 'formik'
+import { withFormik, Form, Field, ErrorMessage } from 'formik'
 import { isEmpty } from 'lodash'
 import styled from 'styled-components'
-// import query from '../../Admin/graphql'
+import { ErrorText } from '@pubsweet/ui'
+import { th } from '@pubsweet/ui-toolkit'
 import {
   SelectComponent,
   ToggleComponent,
+  InputWrapper,
   ColumnWraper,
   Column,
 } from '../../../components'
@@ -16,6 +18,15 @@ import ConstantsContext from '../../../../app/constantsContext'
 
 const Label = styled.div`
   font-weight: 600;
+  min-height: 36px;
+`
+
+const ChildInput = styled.div`
+  label {
+    color: ${th('colorText')};
+    padding-left: calc(${th('gridUnit')} * 4);
+    width: 38%;
+  }
 `
 
 const Basic = ({
@@ -48,25 +59,72 @@ const Basic = ({
   const { s } = useContext(ConstantsContext)
 
   const groupBooksBy = [
-    { label: s('form.year'), value: 'Year' },
-    { label: s('form.volume'), value: 'Volume' },
-    { label: s('form.currentArchived'), value: 'Current--Archived' },
-    { label: s('form.yearCurrentArchived'), value: 'Year-Current--Archived' },
-    { label: s('form.customGroups'), value: 'CustomGroups' },
+    { label: s('form.year'), value: 'year' },
+    { label: s('form.volume'), value: 'volume' },
+    { label: s('form.currentArchived'), value: 'status' },
+    { label: s('form.yearCurrentArchived'), value: 'year-status' },
+    { label: s('form.customGroupTitles'), value: 'customGroupTitles' },
   ]
 
   const orderBooksBy = [
-    { label: s('form.title'), value: 'Title' },
-    { label: s('form.volume'), value: 'Volume' },
-    { label: s('form.publicationDate'), value: 'PublicationDate' },
+    { label: s('form.title'), value: 'title' },
+    { label: s('form.volume'), value: 'volume' },
+    { label: s('form.publicationDate'), value: 'date' },
   ]
 
   return (
     <div>
       <Form onSubmit={handleSubmit}>
         <ColumnWraper>
-          <Column>
-            <Label>{s('form.tableOfContents')}</Label>
+          <Column grow={0}>
+            <strong>{s('book.publishingSettings')}</strong>
+            <InputWrapper>
+              <label htmlFor="settings.requireApprovalPreview">
+                {s('book.requireApprovalPreview')}
+              </label>
+            </InputWrapper>
+            <ChildInput>
+              <InputWrapper
+                title={
+                  (values?.workflow || '').includes('word')
+                    ? 'This setting is turned ON by defaut in word workflow'
+                    : ''
+                }
+              >
+                <label htmlFor="settings.approvalOrgAdminEditor">
+                  {s('book.approvalOrgAdminEditor')}
+                </label>
+                <Field
+                  component={ToggleComponent}
+                  disabled={(values?.workflow || '').includes('word')}
+                  name="settings.approvalOrgAdminEditor"
+                />
+              </InputWrapper>
+              <ErrorMessage
+                component={ErrorText}
+                name="settings.approvalOrgAdminEditor"
+              />
+
+              <InputWrapper>
+                <label htmlFor="settings.approvalPreviewer">
+                  {s('book.approvalPreviewer')}
+                </label>
+                <Field
+                  component={ToggleComponent}
+                  disabled
+                  name="settings.approvalPreviewer"
+                />
+              </InputWrapper>
+              <ErrorMessage
+                component={ErrorText}
+                name="settings.approvalPreviewer"
+              />
+            </ChildInput>
+          </Column>
+        </ColumnWraper>
+        <Label>{s('book.tableOfContents')}</Label>
+        <ColumnWraper>
+          <Column grow={0}>
             <Field
               component={ToggleComponent}
               label={s('form.groupBooksOnTOC')}
@@ -82,6 +140,7 @@ const Basic = ({
             </label>
             <Field
               component={SelectComponent}
+              disabled={!values.settings.group_books}
               name="settings.group_books_by"
               options={groupBooksBy}
             />
@@ -94,7 +153,7 @@ const Basic = ({
               options={orderBooksBy}
             />
           </Column>
-          <Column>
+          <Column grow={0}>
             <Label>{s('form.displayBookMetdataTOC')}</Label>
             <Field
               component={ToggleComponent}
@@ -107,18 +166,6 @@ const Basic = ({
               }}
             />
 
-            <Field
-              component={ToggleComponent}
-              label={s('form.publicationDate')}
-              name="settings.toc.publication_date"
-              onClick={value => {
-                if (!value) {
-                  setFieldValue('settings.toc.publication_date', value)
-                }
-              }}
-            />
-            <br />
-            <Label>Display book metadata on TOC: </Label>
             <Field
               component={ToggleComponent}
               label="Full book citations"
@@ -148,7 +195,7 @@ const Basic = ({
                   }
                 }}
               />
-              <Field
+              {/* <Field
                 component={ToggleComponent}
                 label={s('form.publishedPDF')}
                 name="settings.published_pdf"
@@ -157,7 +204,7 @@ const Basic = ({
                     setFieldValue('settings.toc.publication_date', value)
                   }
                 }}
-              />
+              /> */}
               <Field
                 component={ToggleComponent}
                 label={s('form.prepublicationdraft')}
@@ -188,8 +235,6 @@ const FormCollection = withFormik({
       author_manuscript: false,
       prepublication_draft: false,
       toc: {
-        publication_date: false,
-        publisher: false,
         contributors: false,
         fullBookCitations: false,
       },
@@ -197,8 +242,14 @@ const FormCollection = withFormik({
   }),
 
   validate: values => {
-    const errors = {}
+    const errors = { settings: {} }
+    if (values.settings.group_books && !values.settings.group_books_by)
+      errors.settings.group_books_by = 'Group books By is required'
 
+    if (!values.settings.order_books_by)
+      errors.settings.order_books_by = 'Order books By is required'
+
+    if (isEmpty(errors.settings)) return {}
     return errors
   },
 })(Basic)

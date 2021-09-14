@@ -32,6 +32,8 @@ class SendTocPmcCommand {
         [file],
         {
           domain: books[i].domain,
+          release: true,
+          target_database: 'prod',
         },
       )
 

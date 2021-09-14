@@ -123,8 +123,6 @@ const BookManagerPage = () => {
 
   const workflow = data?.getBook.workflow
   const chapterIndependently = data?.getBook.settings.chapterIndependently
-  const isXML = workflow === XML
-  // const isPDF = workflow === PDF
 
   const [updateBookComponentOrder, { loading: updateingOrder }] = useMutation(
     query.UPDATE_BOOK_COMPONENT_ORDER,
@@ -185,7 +183,10 @@ const BookManagerPage = () => {
 
   const selectedBodyChapters =
     selectedRows.length > 0
-      ? selectedRows.every(x => x.divisionId === body?.id)
+      ? selectedRows.every(x => x.divisionId === body?.id) &&
+        selectedRows.every(x =>
+          ['loading-preview', 'loading-errors', 'preview'].includes(x.status),
+        )
       : false
 
   const { currentUser } = useContext(CurrentUserContext)
@@ -467,7 +468,7 @@ const BookManagerPage = () => {
           //   value={search.value}
           //   width="50px"
           // />,
-          !isXML && <BookTOC book={data?.getBook} key="nav_1" />,
+          <BookTOC book={data?.getBook} key="nav_1" />,
           <FilterButton key="nav_2" />,
         ]}
       >
@@ -493,21 +494,19 @@ const BookManagerPage = () => {
               section.label === 'body' &&
               data?.getBook?.settings.group_chapters_in_parts ? (
                 <ButtonGroup>
-                  {!isXML && (
-                    <Button
-                      data-test-id="addBookPart"
-                      icon="plus"
-                      onClick={e => {
-                        e.stopPropagation()
-                        setPartIsOpen(true)
-                        setModalValues({})
-                      }}
-                      primary
-                      size="small"
-                    >
-                      Add Part
-                    </Button>
-                  )}
+                  <Button
+                    data-test-id="addBookPart"
+                    icon="plus"
+                    onClick={e => {
+                      e.stopPropagation()
+                      setPartIsOpen(true)
+                      setModalValues({})
+                    }}
+                    primary
+                    size="small"
+                  >
+                    Add Part
+                  </Button>
 
                   <Button
                     color={th('colorPrimaryDarker')}
@@ -755,7 +754,7 @@ const BookManagerPage = () => {
               Submit
             </Button>
 
-            {data?.getBook?.settings.group_chapters_in_parts && !isXML ? (
+            {data?.getBook?.settings.group_chapters_in_parts && (
               <MoveBookComponents
                 book={data?.getBook}
                 bookComponents={selectedRows}
@@ -765,7 +764,7 @@ const BookManagerPage = () => {
                 setSelectedRows={setSelectedRows}
                 treeList={bodyTreeList}
               />
-            ) : null}
+            )}
           </ButtonGroup>
         }
       />

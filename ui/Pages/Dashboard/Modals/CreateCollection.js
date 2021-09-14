@@ -1,7 +1,8 @@
+/* eslint-disable no-unused-vars */
 /* eslint-disable react/prop-types */
 import React, { useState, useContext, useRef, useEffect } from 'react'
 import { useParams } from 'react-router-dom'
-import { useMutation } from '@apollo/client'
+import { useMutation, useQuery } from '@apollo/client'
 import { getOperationName } from '@apollo/client/utilities'
 import { Steps } from '@pubsweet/ui'
 import styled from 'styled-components'
@@ -18,6 +19,7 @@ import {
 import { CollectionStep1, CollectionStep2 } from '../Form'
 import query from '../graphql'
 import ConstantsContext from '../../../../app/constantsContext'
+import queryUpdate from '../../Bookmanager/graphql'
 
 const StepsWrapper = styled.div`
   display: flex;
@@ -33,10 +35,16 @@ export default ({ organization }) => {
     { loading: savingCollection, data: collectionData },
   ] = useMutation(query.CREATE_COLLECTION)
 
+  const { refetch } = useQuery(query.GET_ORGANISATION, {
+    variables: { id: organization.id },
+  })
+
   const updateingCollection = false
-  // const [updateBookMetadata, { loading: updateingCollection }] = useMutation(
-  //   query.UPDATE_COLLECTION,
-  // )
+
+  const [
+    updateCollection,
+    { loading: updateingCollectionSetting },
+  ] = useMutation(queryUpdate.UPDATE_COLLECTION)
 
   const { organizationid } = useParams()
 
@@ -68,6 +76,7 @@ export default ({ organization }) => {
           ),
         })
 
+        refetch()
         setStep(currentStep + 1)
       })
       .catch(res => {
@@ -112,12 +121,17 @@ export default ({ organization }) => {
               <Steps.Step title={s('form.updatecollection')} />
             </Steps>
           </StepsWrapper>
-          {currentStep === 0 && <CollectionStep1 formikFormRef={modalRef} />}
+          {currentStep === 0 && (
+            <CollectionStep1
+              formikFormRef={modalRef}
+              organization={organization}
+            />
+          )}
           {currentStep === 1 && (
             <CollectionStep2
               collection={collectionData?.createCollection}
               formikFormRef={modalRef}
-              funderOrg={organization.settings.type.funder}
+              // funderOrg={organization.settings.type.funder}
             />
           )}
         </ModalBody>
@@ -142,18 +156,40 @@ export default ({ organization }) => {
               data-test-id="save-new-collection"
               disabled={updateingCollection}
               onClick={async () => {
-                const data = await modalRef.current.triggerSave()
+                const submitData = await modalRef.current.triggerSave()
 
-                if (data) {
+                if (submitData) {
                   ConfirmAlert({
                     title: 'Are you sure your publishing settings are correct?',
                     message:
                       'Only System Admins can change these settings after the collection is created',
-                    onConfirm: () => {
-                      Notification({
-                        message: "Update can't be done",
-                        type: 'danger',
-                      })
+                    onConfirm: async () => {
+                      collectionData.workflow !== 'word' &&
+                        (await updateCollection({
+                          refetchQueries: [
+                            getOperationName(queryUpdate.GET_BOOK_USERS),
+                          ],
+                          variables: {
+                            id: collectionData.createCollection.id,
+                            input: submitData,
+                          },
+                        })
+                          .then(() => {
+                            setIsOpen(false)
+                            setStep(0)
+                          })
+                          .catch(res => {
+                            const errDetail =
+                              res.graphQLErrors.length > 1 &&
+                              res.graphQLErrors[0].message
+
+                            Notification({
+                              type: 'danger',
+                              message: (
+                                <div>Update was unsuccessful {errDetail}</div>
+                              ),
+                            })
+                          }))
 
                       setIsOpen(false)
                     },

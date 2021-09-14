@@ -103,7 +103,7 @@ const customStyles = {
     marginBottom: '16px',
     padding: 0,
     width: '100%',
-    minHeight: '34px',
+    height: '34px',
   }),
   dropdownIndicator: (provided, state) => ({
     ...provided,

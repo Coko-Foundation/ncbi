@@ -7,7 +7,7 @@ const omit = require('lodash/omit')
 const {
   Book,
   TeamMember,
-  // Collection,
+  Collection,
   Organisation,
 } = require('@pubsweet/models')
 
@@ -18,7 +18,7 @@ const notify = require('../../../notify')
 class CreateCommand {
   // eslint-disable-next-line class-methods-use-this
   title() {
-    return 'Domain Create Command'
+    return 'Book Create Command'
   }
 
   constructor({ transaction, ...data }) {
@@ -53,6 +53,22 @@ class CreateCommand {
         .patch({ domainId: `${data.body.id}`, domain: `bcms${alias}` })
         .findOne({ id })
         .returning('*')
+
+      if (this.data.collectionId) {
+        const currentCollection = await Collection.query(
+          this.transaction,
+        ).findOne({
+          id: this.data.collectionId,
+        })
+
+        currentCollection.books.push(book.id)
+
+        await Collection.query(this.transaction)
+          .patch({
+            books: currentCollection.books,
+          })
+          .where('id', this.data.collectionId)
+      }
 
       /* find Editor Team and assigning current user to the created Book */
       const teamEditor = teams.find(team => team.role === 'editor')

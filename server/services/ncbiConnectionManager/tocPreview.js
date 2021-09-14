@@ -15,6 +15,8 @@ class TocPreview extends Package {
       chapter: 'toc',
       version: 1,
       xml_file: 'toc.xml',
+      target_database: options.target_database || 'dev',
+      release: options.release || false,
       thumb: null,
     }
   }
@@ -30,15 +32,17 @@ class TocPreview extends Package {
   }
 
   async buildPackage() {
-    const file = this.files.find(f => f.category === 'cover')
+    const file = this.files.find(f => f.category === 'cover') || {}
 
     this.data.thumb = file.name || null
 
     const name = `${this.data.domain}.toc.1.${
       this.data[this.id]
     }.${moment().format('YYYY_MM_DD-hh_mm_ss')}`
+
     const metadataFile = this.metafileJSON(name)
     const zippedFile = this.zipFile()
+
     return { metadataFile, name, zippedFile }
   }
 }

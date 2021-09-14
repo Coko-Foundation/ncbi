@@ -390,11 +390,24 @@ const updateBookComponentOrder = async (
     await BookComponent.query()
       .patch({ bookComponents: uniq(bookPart.bookComponents) })
       .findOne({ id: partId })
+
+    const orderService = new BookComponentOrder({ baseModel: bookPart })
+    await orderService.orderBy()
   }
 
   await BookComponent.query().patch({ divisionId }).whereIn('id', ids)
 
   const book = await Book.query().findOne({ id: bookId })
+
+  // if update bookComponent date created and dated updated needs to reorder bookComponents
+  const divisionService = await DivisionService.getDivision({
+    bookId,
+    label: 'body',
+  })
+
+  const orderService = new BookComponentOrder(divisionService)
+  await orderService.orderBy()
+
   return book
 }
 
