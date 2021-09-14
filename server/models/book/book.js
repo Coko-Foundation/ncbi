@@ -627,6 +627,28 @@ class Book extends BaseModel {
     return savedBook
   }
 
+  static domainSchema() {
+    return {
+      attributes: {
+        'toc-max-depth': 'settings.toc.tocMaxDepth',
+        'toc-contributors': 'settings.toc.contributors',
+        'toc-all-title': 'settings.toc.allTitle',
+        'toc-document-history': 'settings.toc.documentHistory',
+        'toc-sub-title': 'settings.toc.subtitle',
+        'ignore-bookorder': 'settings.ignoreBookOrderFile',
+        'issue-versions': 'settings.multiplePublishedVersions',
+        'alternate-versions-pdf-book': 'wholeBook',
+        'alternate-versions-pdf': 'eachChapter',
+        'create-wholebook-pdf': 'wholeBook',
+        'create-pdf': 'eachChapter',
+        'ukpmc-journal': 'ukpmc-journal',
+      },
+      properties: {
+        entire_journal_open_access: 'ncbiData.entire_journal_open_access',
+      },
+    }
+  }
+
   static Teams() {
     return {
       author: {

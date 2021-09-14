@@ -242,6 +242,18 @@ class Collection extends BaseModel {
     return this.$query(trx).joinEager('bookCover')
   }
 
+  static domainSchema() {
+    return {
+      attributes: {
+        'toc-pub-info': 'data.settings.toc.fullBookCitations',
+        'collection-auto-rebuild': 'groupBooksBy',
+        'collection-sort': 'data.settings.order_books_by',
+        'collection-group': 'collectionGroup',
+      },
+      properties: {},
+    }
+  }
+
   static Teams() {
     return {
       author: {

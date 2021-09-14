@@ -22,16 +22,6 @@ class UpdateCommand {
     return 'Domain Collection Update Command'
   }
 
-  ncbi = {
-    attributes: {
-      'toc-pub-info': 'data.settings.toc.fullBookCitations',
-      'collection-auto-rebuild': 'groupBooksBy',
-      'collection-sort': 'data.settings.order_books_by',
-      'collection-group': 'collectionGroup',
-    },
-    properties: {},
-  }
-
   constructor(data) {
     this.id = data.id
 
@@ -39,6 +29,8 @@ class UpdateCommand {
     this.fileCover = data.input && data.input.fileCover
     this.ncbiData = data.ncbiData
     this.transaction = data.transaction
+
+    this.updateOnlyDomain = isEmpty(this.data)
   }
 
   async saveFilecover() {
@@ -79,7 +71,11 @@ class UpdateCommand {
       this.update(domain),
     )
 
-    if (status === 204 && !isEmpty(this.data)) {
+    if (this.updateOnlyDomain) {
+      return data
+    }
+
+    if (status === 204) {
       let cover = {}
 
       if (this.fileCover instanceof Promise) {

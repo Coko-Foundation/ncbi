@@ -1,5 +1,4 @@
 const { UserInputError } = require('apollo-server-express')
-const Models = require('@pubsweet/models')
 
 const { domainRequest } = require('../../../axiosService')
 
@@ -15,11 +14,9 @@ class UpdateCommand {
   }
 
   async run() {
-    const model = await Models[this.data.entity]
-      .query(this.transaction)
-      .findOne({
-        id: this.data.id,
-      })
+    const model = await this.data.Model.query(this.transaction).findOne({
+      id: this.data.id,
+    })
 
     const { status, data } = await domainRequest(
       `domains/${model.domainId}`,

@@ -51,6 +51,8 @@ class UpdateCommand {
     this.fileAbstract = data.input && data.input.fileAbstract
     this.ncbiData = data.ncbiData
     this.transaction = data.transaction
+
+    this.updateOnlyDomain = isEmpty(this.data)
   }
 
   async saveFilecover() {
@@ -112,7 +114,11 @@ class UpdateCommand {
       this.update(ncbiBook),
     )
 
-    if (status === 204 && !isEmpty(this.data)) {
+    if (this.updateOnlyDomain) {
+      return data
+    }
+
+    if (status === 204) {
       let cover = {}
       let abstractfile = {}
 
@@ -164,10 +170,6 @@ class UpdateCommand {
 
       // eslint-disable-next-line no-return-await
       return await bookResult.getFile(this.transaction)
-    }
-
-    if (status === 204) {
-      return true
     }
 
     if (status === 400) {
