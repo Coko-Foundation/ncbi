@@ -82,19 +82,19 @@ const Basic = ({
       value: 'manual',
       selected: true,
     },
-    { label: s('book.orderChapters.az'), value: 'alphabetical' },
+    { label: s('book.orderChapters.az'), value: 'title' },
     {
       label: s('book.orderChapters.chapterNumber'),
-      value: 'number',
+      value: 'metadata.chapter_number',
     },
-    {
-      label: s('book.orderChapters.dateCreated'),
-      value: 'created',
-    },
-    {
-      label: s('book.orderChapters.dateUpdated'),
-      value: 'updated',
-    },
+    // {
+    //   label: s('book.orderChapters.dateCreated'),
+    //   value: 'metadata.date_created',
+    // },
+    // {
+    //   label: s('book.orderChapters.dateUpdated'),
+    //   value: 'metadata.date_updated',
+    // },
   ]
 
   const displayheadingsOptions = [

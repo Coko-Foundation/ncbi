@@ -285,6 +285,7 @@ const GET_BOOK_USERS = gql`
           author {
             ${editorAuthor}
           }
+          chapter_number
           book_component_id
           language
           alt_title
