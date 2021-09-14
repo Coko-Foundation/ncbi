@@ -12,6 +12,7 @@ const concat = require('concat-stream')
 
 const { Collection, BookComponent, File } = require('@pubsweet/models')
 
+const UpdateDomain = require('./helper/updateDomain')
 const DivisionService = require('../../../division/divisionService')
 const BookComponentOrder = require('../../../bookComponent/bookComponentOrder')
 const { domainRequest } = require('../../../axiosService')
@@ -54,21 +55,19 @@ class UpdateCommand {
   }
 
   async run() {
-    // eslint-disable-next-line global-require
-    const Domain = require('../domain')
+    const updateDomain = new UpdateDomain(
+      this.id,
+      { ...this.data, ...this.ncbiData },
+      Collection,
+      this.transaction,
+    )
 
-    const ncbiDomain = new Domain({
-      entity: 'Collection',
-      id: this.id,
-      transaction: this.transaction,
-    })
-
-    const { domain, model } = await ncbiDomain.executeCommand('getDetails')
+    const { domain, model } = await updateDomain.update()
 
     const { status, data } = await domainRequest(
       `domains/${model.domainId}/`,
       'PATCH',
-      this.update(domain),
+      domain,
     )
 
     if (this.updateOnlyDomain) {

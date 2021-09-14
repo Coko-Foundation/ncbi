@@ -12,7 +12,7 @@ class UpdateDomain {
   }
 
   async update() {
-    const { domain } = await this.domain.executeCommand('getDetails')
+    const { domain, model } = await this.domain.executeCommand('getDetails')
 
     const properties = {}
 
@@ -55,7 +55,7 @@ class UpdateDomain {
       })
       .filter(attr => attr != null)
 
-    return domain
+    return { domain, model }
   }
 }
 
