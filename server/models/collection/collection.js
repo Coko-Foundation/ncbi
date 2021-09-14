@@ -245,13 +245,23 @@ class Collection extends BaseModel {
   static domainSchema() {
     return {
       attributes: {
-        'toc-pub-info': 'data.settings.toc.fullBookCitations',
+        'toc-pub-info': 'settings.toc.fullBookCitations',
         'collection-auto-rebuild': 'groupBooksBy',
-        'collection-sort': 'data.settings.order_books_by',
+        'collection-sort': 'settings.order_books_by',
         'collection-group': 'collectionGroup',
       },
       properties: {},
     }
+  }
+
+  static groupBooksBy(data) {
+    return data.settings.group_books_by === 'customGroupTitles' ? 'yes' : 'no'
+  }
+
+  static collectionGroup(data) {
+    if (data.settings.group_books === false) return 'NONE'
+    if (data.settings.group_books_by === 'customGroupTitles') return 'NONE'
+    return data.settings.group_books_by
   }
 
   static Teams() {

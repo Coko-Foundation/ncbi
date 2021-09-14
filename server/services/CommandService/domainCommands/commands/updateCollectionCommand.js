@@ -1,8 +1,6 @@
 /* eslint-disable no-param-reassign */
 const { UserInputError } = require('apollo-server-express')
 
-const has = require('lodash/has')
-const get = require('lodash/get')
 const omit = require('lodash/omit')
 const merge = require('lodash/merge')
 const cloneDeep = require('lodash/cloneDeep')
@@ -124,61 +122,6 @@ class UpdateCommand {
     }
 
     throw new Error('Could not update Collection domain')
-  }
-
-  groupBooksBy() {
-    return this.data.settings.group_books_by === 'customGroupTitles'
-      ? 'yes'
-      : 'no'
-  }
-
-  collectionGroup() {
-    if (this.data.settings.group_books === false) return 'NONE'
-    if (this.data.settings.group_books_by === 'customGroupTitles') return 'NONE'
-    return this.data.settings.group_books_by
-  }
-
-  update(domain) {
-    const properties = {}
-
-    // eslint-disable-next-line no-restricted-syntax
-    for (const key of Object.keys(this.ncbi.properties)) {
-      properties[key] = get(this, this.ncbi.properties[key], false)
-    }
-
-    domain.properties = { ...domain.properties, ...properties }
-
-    domain.attributes = domain.attributes
-      .map(attr => {
-        if (has(this, this.ncbi.attributes[attr.name])) {
-          attr.value = get(this, this.ncbi.attributes[attr.name])
-
-          if (
-            get(this, this.ncbi.attributes[attr.name]) === true ||
-            get(this, this.ncbi.attributes[attr.name]) === false
-          ) {
-            attr.value =
-              get(this, this.ncbi.attributes[attr.name]) === true ? 'yes' : 'no'
-          }
-        } else if (
-          typeof this[this.ncbi.attributes[attr.name]] === 'function'
-        ) {
-          attr.value = this[this.ncbi.attributes[attr.name]]()
-        } else {
-          return null
-        }
-
-        const valueId = attr.restrictions.find(v => v.value === attr.value)
-        attr.value_id = valueId ? valueId.id : attr.value_id
-
-        return {
-          name: attr.name,
-          value: attr.value_id,
-        }
-      })
-      .filter(attr => attr != null)
-
-    return domain
   }
 
   async updateComponentsOrder(restUpdate, book) {

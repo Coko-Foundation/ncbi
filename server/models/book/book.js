@@ -644,7 +644,7 @@ class Book extends BaseModel {
         'ukpmc-journal': 'ukpmc-journal',
       },
       properties: {
-        entire_journal_open_access: 'ncbiData.entire_journal_open_access',
+        entire_journal_open_access: 'entire_journal_open_access',
       },
     }
   }

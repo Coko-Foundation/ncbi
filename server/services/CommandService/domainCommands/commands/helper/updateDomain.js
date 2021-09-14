@@ -38,9 +38,9 @@ class UpdateDomain {
                 : 'no'
           }
         } else if (
-          typeof this[this.schema.attributes[attr.name]] === 'function'
+          typeof this.model[this.schema.attributes[attr.name]] === 'function'
         ) {
-          attr.value = this[this.schema.attributes[attr.name]]()
+          attr.value = this.model[this.schema.attributes[attr.name]](this.data)
         } else {
           return null
         }

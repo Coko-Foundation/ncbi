@@ -1,8 +1,6 @@
 /* eslint-disable no-param-reassign */
 const { UserInputError } = require('apollo-server-express')
 
-const has = require('lodash/has')
-const get = require('lodash/get')
 const omit = require('lodash/omit')
 const merge = require('lodash/merge')
 const cloneDeep = require('lodash/cloneDeep')
@@ -22,26 +20,6 @@ class UpdateCommand {
   // eslint-disable-next-line class-methods-use-this
   title() {
     return 'Domain Book Update Command'
-  }
-
-  ncbi = {
-    attributes: {
-      'toc-max-depth': 'data.settings.toc.tocMaxDepth',
-      'toc-contributors': 'data.settings.toc.contributors',
-      'toc-all-title': 'data.settings.toc.allTitle',
-      'toc-document-history': 'data.settings.toc.documentHistory',
-      'toc-sub-title': 'data.settings.toc.subtitle',
-      'ignore-bookorder': 'data.settings.ignoreBookOrderFile',
-      'issue-versions': 'data.settings.multiplePublishedVersions',
-      'alternate-versions-pdf-book': 'data.wholeBook',
-      'alternate-versions-pdf': 'data.eachChapter',
-      'create-wholebook-pdf': 'data.wholeBook',
-      'create-pdf': 'data.eachChapter',
-      'ukpmc-journal': 'ncbiData.ukpmc-journal',
-    },
-    properties: {
-      entire_journal_open_access: 'ncbiData.entire_journal_open_access',
-    },
   }
 
   constructor(data) {
@@ -178,49 +156,6 @@ class UpdateCommand {
     }
 
     throw new Error('Could not update Book domain')
-  }
-
-  update(ncbiBook) {
-    const properties = {}
-
-    // eslint-disable-next-line no-restricted-syntax
-    for (const key of Object.keys(this.ncbi.properties)) {
-      properties[key] = get(this, this.ncbi.properties[key], false)
-    }
-
-    ncbiBook.properties = { ...ncbiBook.properties, ...properties }
-
-    ncbiBook.attributes = ncbiBook.attributes
-      .map(attr => {
-        if (has(this, this.ncbi.attributes[attr.name])) {
-          attr.value = get(this, this.ncbi.attributes[attr.name])
-
-          if (
-            get(this, this.ncbi.attributes[attr.name]) === true ||
-            get(this, this.ncbi.attributes[attr.name]) === false
-          ) {
-            attr.value =
-              get(this, this.ncbi.attributes[attr.name]) === true ? 'yes' : 'no'
-          }
-        } else if (
-          typeof this[this.ncbi.attributes[attr.name]] === 'function'
-        ) {
-          attr.value = this[this.ncbi.attributes[attr.name]]()
-        } else {
-          return null
-        }
-
-        const valueId = attr.restrictions.find(v => v.value === attr.value)
-        attr.value_id = valueId ? valueId.id : attr.value_id
-
-        return {
-          name: attr.name,
-          value: attr.value_id,
-        }
-      })
-      .filter(attr => attr != null)
-
-    return ncbiBook
   }
 
   async updateComponentsOrder(restUpdate, book) {
