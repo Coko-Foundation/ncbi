@@ -6,7 +6,7 @@
 import React, { forwardRef, useImperativeHandle, useRef } from 'react'
 import styled from 'styled-components'
 import moment from 'moment'
-import { cloneDeep, uniq } from 'lodash'
+import { get, cloneDeep, uniq } from 'lodash'
 import { DragSource, DropTarget } from 'react-dnd'
 import { th, grid } from '@pubsweet/ui-toolkit'
 import * as icons from 'react-feather'
@@ -91,7 +91,15 @@ const Version = styled.span`
 `
 
 const Label = styled.span`
+  align-items: center;
+  background: ${props => (props.background ? props.background : 'transparent')};
+  border-radius: 16px;
+  color: ${props => (props.color ? props.color : 'black')};
+  display: flex;
   font-size: ${th('fontSizeBaseSmall')};
+  height: min-content;
+  justify-content: center;
+  padding: 0px 8px 0px 8px;
 
   span {
     font-weight: 600;
@@ -217,6 +225,8 @@ const getLatestFileStatus = (sourceFiles, convertedFiles) => {
 const RowElement = React.forwardRef(
   (
     {
+      book,
+      divisionName,
       row,
       index,
       selectedRows = [],
@@ -300,6 +310,20 @@ const RowElement = React.forwardRef(
       return warnings.length ? <Status status="query" /> : ''
     }
 
+    let showTOCLabel = false
+
+    if (divisionName === 'body') {
+      if (book?.settings?.toc?.order_chapters_by === 'title') {
+        showTOCLabel =
+          get(row, book?.settings?.toc?.order_chapters_by) === 'Untitled'
+      } else if (
+        book?.settings?.toc?.order_chapters_by !== 'manual' &&
+        row.componentType !== 'part'
+      ) {
+        showTOCLabel = !get(row, book?.settings?.toc?.order_chapters_by)
+      }
+    }
+
     return (
       <Wrapper
         data-type={row.componentType}
@@ -353,6 +377,15 @@ const RowElement = React.forwardRef(
               {/* eslint-disable-next-line react/no-danger */}
               <div dangerouslySetInnerHTML={{ __html: row.title || '' }} />
             </ColumnTitle>
+            {row.metadata.chapter_number
+              ? `Ch. No: ${row.metadata.chapter_number}`
+              : ''}
+
+            {showTOCLabel && (
+              <Label background="#323232" color="white">
+                TOC ?
+              </Label>
+            )}
           </Row>
           {showRowDetails && (
             <Row onClick={() => onRowClick(row)}>
@@ -394,10 +427,11 @@ const RowElement = React.forwardRef(
               <RightAlign>
                 <Column flexgrow={1}>
                   <Label>
+                    {moment(row.created).fromNow()}
                     <span>Last Updated: </span>
                     {getLongDate(row.updated)}
                   </Label>
-                </Column>{' '}
+                </Column>
                 <Column flexgrow={1} onClick={() => onRowClick(row)}>
                   <CenterSpan>
                     <Label>

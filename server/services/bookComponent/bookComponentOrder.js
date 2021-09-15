@@ -1,10 +1,89 @@
 /* eslint-disable no-return-await */
 const { Book, BookComponent } = require('@pubsweet/models')
+const _ = require('lodash')
 
 class BookComponentOrder {
   constructor(entity) {
     this.entity = entity
     this.transaction = entity.transaction || null
+  }
+
+  keepPartPositions = bookComponentData => {
+    const mapper = {}
+
+    // eslint-disable-next-line array-callback-return
+    bookComponentData.filter(item => {
+      if (item.componentType === 'part')
+        mapper[item.id] = bookComponentData.indexOf(item)
+    })
+
+    return mapper
+  }
+
+  // sort by whatever - if same, sort by reverse chronological
+  sortByPredicateThenCreated = (data, predicate) => {
+    // If sort(a, b) returns a value > than 0, sort b before a.
+    // If sort(a, b) returns a value < than 0, sort a before b.
+    return data
+      .map(x => (x.title === 'Untitled' ? { ...x, title: null } : x))
+      .sort((a, b) => {
+        let diff = 0
+
+        if (!_.get(a, predicate) && _.get(b, predicate)) diff = -1
+        if (_.get(a, predicate) && !_.get(b, predicate)) diff = 1
+        if (!_.get(a, predicate) && !_.get(b, predicate)) diff = 0
+
+        if (_.get(a, predicate) && _.get(b, predicate)) {
+          if (predicate !== 'title') {
+            diff =
+              _.get(a, predicate) - _.get(b, predicate) ||
+              _.get(a, predicate).localeCompare(_.get(b, predicate))
+          } else {
+            const bandA = _.get(a, predicate)
+              .replace(/<[^>]*>?/gm, '')
+              .toUpperCase()
+
+            const bandB = _.get(b, predicate)
+              .replace(/<[^>]*>?/gm, '')
+              .toUpperCase()
+
+            diff = bandA.localeCompare(bandB)
+          }
+        }
+
+        if (diff !== 0) return diff
+        return new Date(b.created) - new Date(a.created)
+      })
+      .map(x => (x.title === null ? { ...x, title: 'Untitled' } : x))
+  }
+
+  // main function: remove parts, sort, reinsert parts at same position
+  sortOrOrder = (data, predicate) => {
+    const partPositions = this.keepPartPositions(data)
+    const listWithoutParts = data.filter(item => item.componentType !== 'part')
+
+    const sortedList = this.sortByPredicateThenCreated(
+      listWithoutParts,
+      predicate,
+    )
+
+    _.keys(partPositions).forEach(partId => {
+      const partPosition = partPositions[partId]
+      const part = data.find(i => i.id === partId)
+
+      // recursion!
+      if (part.bookComponents && part.bookComponents.length) {
+        const partComponentsObj = data.filter(x =>
+          part.bookComponents.includes(x.id),
+        )
+
+        part.bookComponents = this.sortOrOrder(partComponentsObj, predicate)
+      }
+
+      sortedList.splice(partPosition, 0, part)
+    })
+
+    return sortedList
   }
 
   async orderBy(orderBy = null) {
@@ -23,65 +102,16 @@ class BookComponentOrder {
       this.entity.baseModel.bookComponents,
     )
 
-    if (order === 'alphabetical') {
-      bookComponents = bookComponents.sort((a, b) => {
-        const bandA = a.title.replace(/<[^>]*>?/gm, '').toUpperCase()
-        const bandB = b.title.replace(/<[^>]*>?/gm, '').toUpperCase()
+    const sorderdBC = this.entity.baseModel.bookComponents
 
-        let comparison = 0
+    bookComponents.sort((x, y) => {
+      const xkey = sorderdBC.indexOf(x.id)
+      const ykey = sorderdBC.indexOf(y.id)
+      return xkey - ykey
+    })
 
-        if (bandA > bandB) {
-          comparison = 1
-        } else if (bandA < bandB) {
-          comparison = -1
-        }
-
-        return comparison
-      })
-    } else if (order === 'number') {
-      bookComponents = bookComponents.sort((a, b) => {
-        if (a.metadata.chapter_number === null) {
-          return 1
-        }
-
-        if (b.metadata.chapter_number === null) {
-          return -1
-        }
-
-        return (
-          parseInt(a.metadata.chapter_number, 10) -
-          parseInt(b.metadata.chapter_number, 10)
-        )
-      })
-    } else if (order === 'created') {
-      bookComponents.sort((a, b) => {
-        if (a.metadata.date_created === null) {
-          return 1
-        }
-
-        if (b.metadata.date_created === null) {
-          return -1
-        }
-
-        return (
-          new Date(b.metadata.date_created) - new Date(a.metadata.date_created)
-        )
-      })
-    } else if (order === 'updated') {
-      bookComponents.sort((a, b) => {
-        if (a.metadata.date_updated === null) {
-          return 1
-        }
-
-        if (b.metadata.date_updated === null) {
-          return -1
-        }
-
-        return (
-          new Date(b.metadata.date_updated) - new Date(a.metadata.date_updated)
-        )
-      })
-    }
+    if (order !== 'manual')
+      bookComponents = await this.sortOrOrder(bookComponents, order)
 
     return await this.entity.baseModel.constructor
       .query(this.transaction)
