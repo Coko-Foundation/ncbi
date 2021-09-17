@@ -98,14 +98,9 @@ class Metadata extends XmlBase {
   }
 
   abstract(value) {
-    if (!value) return null
-    const abstracts = []
-
-    value.map((index, v) => {
-      abstracts.push(new Abstract(v.children, v.attribs.id))
-    })
-
-    return abstracts
+    if (!value || !value[0]) return null
+    // value[0] is the Abstract tag and contents
+    return new Abstract(this.xmlObject(value[0]).html(), value[0].attribs.id)
   }
 }
 
