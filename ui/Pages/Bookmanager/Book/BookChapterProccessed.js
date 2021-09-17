@@ -561,6 +561,7 @@ const BookManagerPage = () => {
                   moveIndex,
                   client,
                   data,
+                  bookData: data?.getBook,
                 })
 
                 return returnObj
