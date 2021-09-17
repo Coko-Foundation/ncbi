@@ -116,8 +116,8 @@ const Files = ({ values = {}, canUpload }) => {
       refetchQueries,
       variables: {
         files: fileVersion
-          ? [{ fileSize: fileVersion.size, data: fileVersion }]
-          : fileList.map(f => ({ fileSize: f.size, data: f })),
+          ? [{ data: fileVersion }]
+          : fileList.map(f => ({ data: f })),
         id: bookId,
         versionName: parseInt(versionName, 10),
         category: 'source',

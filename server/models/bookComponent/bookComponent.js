@@ -333,7 +333,6 @@ class BookComponent extends BaseModel {
       'files.id',
       'files.created',
       'files.updated',
-      'files.fileSize',
       'files.mimeType',
       'files.name',
       'files.category',

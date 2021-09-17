@@ -42,7 +42,6 @@ class StreamService {
 
           resolve({
             filename,
-            fileSize,
             source: data,
           })
         },

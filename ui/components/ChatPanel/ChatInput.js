@@ -122,7 +122,6 @@ export default ({
         files: fileVersion && [
           {
             data: fileVersion,
-            fileSize: fileVersion.size,
           },
         ],
         type: checkedOption,

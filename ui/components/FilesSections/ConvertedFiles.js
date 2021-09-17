@@ -96,7 +96,6 @@ const ConvertedFiles = ({
   const saveuploadFileFn = () => {
     const filesUpl = fileList.map(file => ({
       data: file,
-      fileSize: file.size,
     }))
 
     saveFileFn({
