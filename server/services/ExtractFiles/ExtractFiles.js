@@ -111,7 +111,6 @@ class ExtractFiles {
   async fileSave(data) {
     return await File.query(this.transaction).insert({
       category: data.category,
-      fileSize: Buffer.byteLength(data.source),
       mimeType:
         ((await FileType.fromBuffer(data.source)) || {}).mime ||
         `application/${path.extname(data.filename).substr(1)}`,

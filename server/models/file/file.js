@@ -49,9 +49,6 @@ class File extends BaseModel {
           minLength: 1,
           type: 'string',
         },
-        fileSize: {
-          type: 'integer',
-        },
         mimeType: {
           default: 'application/octet-stream',
           pattern:

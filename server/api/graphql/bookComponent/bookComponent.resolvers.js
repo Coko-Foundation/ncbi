@@ -122,7 +122,6 @@ const uploadConvertFiles = async (
         async file =>
           // eslint-disable-next-line no-async-promise-executor
           new Promise(async (resolve, reject) => {
-            const { fileSize } = file
             const { stream, filename } = await file.data
 
             pubsub.publish(`${ON_UPLOAD_PROGRESS}.${context.user}`, {
@@ -138,7 +137,6 @@ const uploadConvertFiles = async (
               concat(async sourceBuffer => {
                 const fileSource = new File({
                   category,
-                  fileSize,
                   mimeType:
                     ((await FileType.fromBuffer(sourceBuffer)) || {}).mime ||
                     `application/${path.extname(filename).substr(1)}`,

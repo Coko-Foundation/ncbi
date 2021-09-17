@@ -32,7 +32,6 @@ class FileService {
   static async saveSupplementaryFile(data) {
     const fileServiceSource = new FileService({
       category: 'supplement',
-      fileSize: data.fileSize,
       mimeType: (
         (await FileType.fromBuffer(data.source)) || { mime: 'text/plain' }
       ).mime,
@@ -46,7 +45,6 @@ class FileService {
   static async saveCommentFile(data) {
     const fileServiceSource = new FileService({
       category: 'comment',
-      fileSize: data.fileSize,
       mimeType: (
         (await FileType.fromBuffer(data.source)) || { mime: 'text/plain' }
       ).mime,
@@ -60,7 +58,6 @@ class FileService {
   static async saveIsssueFile(data) {
     const fileServiceSource = new FileService({
       category: 'issue',
-      fileSize: data.fileSize,
       mimeType: (
         (await FileType.fromBuffer(data.source)) || { mime: 'text/plain' }
       ).mime,
