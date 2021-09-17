@@ -95,19 +95,15 @@ class TocEntry extends XmlBuilder {
           : ''
       }`
 
-    if (
-      this.data.metadata.abstract &&
-      this.data.metadata.abstract[0] &&
-      this.data.metadata.abstract[0].title
-    ) {
+    if (this.data.metadata.abstract && this.data.metadata.abstract.title) {
       abstractTocEntry = `<toc-entry><title>${(
-        this.data.metadata.abstract[0].title || ''
+        this.data.metadata.abstract.title || ''
       ).replace(/<[^>]+>/g, '')}</title>
           <nav-pointer>
           <related-object document-id="${
             this.data.metadata.book_component_id || ''
           }" document-type="chapter" object-id="${
-        this.data.metadata.abstract[0].id
+        this.data.metadata.abstract.id
       }" object-type="sec"/>
           </nav-pointer>
           </toc-entry>`
