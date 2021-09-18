@@ -65,7 +65,9 @@ class CreateCommand {
     if (book.workflow === 'pdf')
       await this.createVendorMetaFile(
         book.settings.chapterIndependently,
-        createdBookComponent.alias,
+        book.settings.chapterIndependently
+          ? createdBookComponent.alias
+          : book.alias,
       )
 
     if (this.files.length > 0) {
@@ -103,7 +105,6 @@ class CreateCommand {
     const { id, name } = await File.query(this.transaction)
       .insert({
         category: 'support',
-        fileSize: Buffer.byteLength(vendorMetadata),
         mimeType:
           ((await FileType.fromBuffer(vendorMetadata)) || {}).mime ||
           `application/xml`,
