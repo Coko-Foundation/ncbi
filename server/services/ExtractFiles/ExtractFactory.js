@@ -14,7 +14,7 @@ class ExtractFactory {
       return new WordConverted(entity, trx)
     }
 
-    if (entity.constructor.name === 'ChapterPdfConversion') {
+    if (entity.constructor.name === 'PdfConversion') {
       return new PdfConverted(entity, trx)
     }
 

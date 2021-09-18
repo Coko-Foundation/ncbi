@@ -6,7 +6,7 @@ const KafkaRest = require('kafka-rest')
 const StreamConsumer = require('./StreamConsumer')
 const BookComponentConversion = require('../handleNcbiMessage/bookComponentConversion')
 const ChapterXmlConversion = require('../handleNcbiMessage/chapterXmlConversion')
-const PdfConversion = require('../handleNcbiMessage/pdfConversion')
+const ProxyConversion = require('../handleNcbiMessage/proxyConversion')
 const BookXmlConversion = require('../handleNcbiMessage/bookXmlConversion')
 const BookComponentPreview = require('../handleNcbiMessage/bookComponentPreview')
 const FtpSubmitPackage = require('../handleNcbiMessage/ftpSubmitPackage')
@@ -20,7 +20,7 @@ const entity = {
   BookComponentConversion,
   BookComponentPreview,
   FtpSubmitPackage,
-  PdfConversion,
+  ProxyConversion,
 }
 
 const errors = {
@@ -143,7 +143,7 @@ const makeOptions = [
   },
   {
     topic: 'submit_apex_package_receipt',
-    route: 'PdfConversion',
+    route: 'ProxyConversion',
     error: 'ConversionError',
   },
 ]
