@@ -3,7 +3,7 @@
 /* eslint-disable no-param-reassign */
 /* eslint-disable no-return-await */
 /* eslint-disable class-methods-use-this */
-const { BookComponent } = require('@pubsweet/models')
+const { BookComponent, Book: BookModel } = require('@pubsweet/models')
 
 const { pubsubManager } = require('pubsweet-server')
 
@@ -69,8 +69,14 @@ class ParseUploadedFile {
           title: parsedData.metadata.title,
         })
 
-        await chapter.executeCommand('update')
+        return await chapter.executeCommand('update')
       })
+
+      if (this.checkIfTagExists(source.toString(), 'book')) {
+        await BookModel.query()
+          .patch({ title: parsedData.bookTitle })
+          .findOne({ id: bookId })
+      }
 
       pubsub.publish(`${CONVERSION_COMPLETED}.${bookId}`, {
         id: UpdatedBookComponent.id,
