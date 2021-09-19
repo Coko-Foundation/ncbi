@@ -1,0 +1,88 @@
+/* eslint-disable no-plusplus */
+/* eslint-disable no-await-in-loop */
+/* eslint-disable no-param-reassign */
+/* eslint-disable no-return-await */
+/* eslint-disable class-methods-use-this */
+const { BookComponent } = require('@pubsweet/models')
+
+const { pubsubManager } = require('pubsweet-server')
+
+const { getPubsub } = pubsubManager
+
+const CONVERSION_COMPLETED = 'CONVERSION_COMPLETED'
+
+const {
+  logger: { getRawLogger },
+  useTransaction,
+} = require('@coko/server')
+
+const Chapter = require('../../CommandService/chapterCommands/chapter')
+
+const BookPartWrapper = require('../../xmlBaseModel/bookPartWrapper')
+const Book = require('../../xmlBaseModel/book')
+
+const logger = getRawLogger()
+class ParseUploadedFile {
+  async handle({ data: { category, files, bookComponent } }) {
+    if (category === 'converted') {
+      const pubsub = await getPubsub()
+      const { source } = files[0]
+      let parsedData = ''
+
+      if (this.checkIfTagExists(source.toString(), 'book')) {
+        parsedData = new Book(source.toString())
+      } else {
+        parsedData = new BookPartWrapper(source.toString())
+      }
+
+      logger.info(`Parsing Manually Uploaded Converted File`)
+
+      const { bookId, metadata } = await BookComponent.query().findOne({
+        id: bookComponent.id,
+      })
+
+      const UpdatedBookComponent = await useTransaction(async trx => {
+        const chapter = new Chapter({
+          transaction: trx,
+          abstract: parsedData.metadata.abstract
+            ? parsedData.metadata.abstract.text
+            : '',
+          componentType: parsedData.type,
+          files: [],
+          id: bookComponent.id,
+          metadata: {
+            ...parsedData.metadata,
+            book_component_id: parsedData.id,
+            date_created: await parsedData.metadata.date_created,
+            date_updated: await parsedData.metadata.date_updated,
+            fileId: metadata.fileId,
+            filename: metadata.filename,
+            section_titles: (
+              (parsedData.body || parsedData.namedBookPartBody || {}).section ||
+              []
+            ).map(sec => sec.title),
+            section_details: (
+              (parsedData.body || parsedData.namedBookPartBody || {}).section ||
+              []
+            ).map(sec => [{ id: sec.id, title: sec.title, label: sec.label }]),
+          },
+          title: parsedData.metadata.title,
+        })
+
+        await chapter.executeCommand('update')
+      })
+
+      pubsub.publish(`${CONVERSION_COMPLETED}.${bookId}`, {
+        id: UpdatedBookComponent.id,
+      })
+    }
+  }
+
+  checkIfTagExists(src, tag) {
+    // eslint-disable-next-line no-useless-escape
+    const re = `\.+<${tag} \.+>\.+<\\/${tag}>`
+    return new RegExp(re, 's').test(src)
+  }
+}
+
+module.exports = ParseUploadedFile
