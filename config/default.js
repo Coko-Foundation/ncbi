@@ -57,7 +57,7 @@ module.exports = {
       { BookComponentConversionEnd: ['CreatePreview'] },
       { BookXmlConversionEnd: ['CreatePreview'] },
       { ChapterXmlConversionEnd: ['CreatePreview'] },
-      { ProxyConversionEnd: ['CreatePreview'] },
+      { PdfConversionEnd: ['CreatePreview'] },
       { BookComponentPreviewEnd: ['Publish'] },
       { FtpSubmitPackageEnd: [] },
       { FileUpload: ['ParseUploadedFile'] },
