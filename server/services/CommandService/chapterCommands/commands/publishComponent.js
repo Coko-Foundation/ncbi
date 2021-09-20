@@ -7,6 +7,12 @@ const {
   Errors,
 } = require('@pubsweet/models')
 
+const {
+  logger: { getRawLogger },
+} = require('@coko/server')
+
+const logger = getRawLogger()
+
 const { agreementRequest } = require('../../../axiosService')
 
 const notify = require('../../../notify')
@@ -42,7 +48,10 @@ class PublishComponent {
       id: this.id,
     })
 
-    if (bookComponent.status !== 'preview') return false
+    if (bookComponent.status !== 'preview') {
+      logger.info(' Status is not in preview')
+      return false
+    }
 
     const loadingErrors = await Errors.query(this.transaction)
       .distinctOn('severity')
@@ -52,13 +61,20 @@ class PublishComponent {
         errorCategory: 'loading-errors',
       })
 
+    let loadingError = ''
+
     if (this.manual) {
-      return loadingErrors.every(
+      loadingError = loadingErrors.every(
         error => error.severity === 'warning' || error.severity === 'query',
       )
+
+      logger.info(`Loading Error Query result: ${loadingError}`)
+      return loadingError
     }
 
-    return loadingErrors.every(error => error.severity === 'warning')
+    logger.info(`Loading Error Warning result: ${loadingError}`)
+    loadingError = loadingErrors.every(error => error.severity === 'warning')
+    return loadingError
   }
 
   async run() {
