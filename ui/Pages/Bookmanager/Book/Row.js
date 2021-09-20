@@ -10,10 +10,8 @@ import { get, cloneDeep, uniq } from 'lodash'
 import { DragSource, DropTarget } from 'react-dnd'
 import { th, grid } from '@pubsweet/ui-toolkit'
 import * as icons from 'react-feather'
-
 import { Status, Checkbox } from '../../../components'
 import { Icon } from '../../../components/common'
-import { getLongDate } from '../../../common/utils'
 
 // #region  Styles
 const Wrapper = styled.div`
@@ -101,10 +99,11 @@ const Label = styled.span`
   font-size: ${th('fontSizeBaseSmall')};
   height: min-content;
   justify-content: center;
-  padding: 0px 8px 0px 8px;
+  padding: 0 8px;
 
   span {
     font-weight: 600;
+    padding: 0 4px;
   }
 `
 
@@ -437,9 +436,8 @@ const RowElement = React.forwardRef(
               <RightAlign>
                 <Column flexgrow={1}>
                   <Label>
-                    {moment(row.created).fromNow()}
-                    <span>Last Updated: </span>
-                    {getLongDate(row.updated)}
+                    <span>Last Updated:</span>
+                    {moment(row.updated).fromNow()}
                   </Label>
                 </Column>
                 <Column flexgrow={1} onClick={() => onRowClick(row)}>
