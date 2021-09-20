@@ -49,7 +49,6 @@ class UpdateCommand {
         concat(async sourceBuffer => {
           const fileModelSource = new File({
             category: 'cover',
-            fileSize: 1,
             mimeType: (await FileType.fromBuffer(sourceBuffer)).mime,
             name: filename,
             source: sourceBuffer,

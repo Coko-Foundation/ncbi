@@ -24,7 +24,6 @@ class CreatePreview {
 
       const file = await File.query().insert({
         category: 'toc',
-        fileSize: Buffer.byteLength(source),
         mimeType: 'text/xml',
         name: 'toc.xml',
         source,

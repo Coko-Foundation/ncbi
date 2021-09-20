@@ -9,7 +9,6 @@ input SearchInput {
 
 input FileUploadInput {
   data: Upload!
-  fileSize: Int
 }
 
 input SearchCriteria {

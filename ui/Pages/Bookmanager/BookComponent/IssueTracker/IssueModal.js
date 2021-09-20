@@ -173,7 +173,6 @@ const IssueModal = ({ bookComponentId, issue, modalIsOpen, setIsOpen }) => {
                         type: 'comment',
                         files: fileList.map(fileVersion => ({
                           data: fileVersion,
-                          fileSize: fileVersion.size,
                         })),
                       },
                     }).catch(res => {

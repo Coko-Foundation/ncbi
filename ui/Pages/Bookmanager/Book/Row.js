@@ -10,10 +10,8 @@ import { get, cloneDeep, uniq } from 'lodash'
 import { DragSource, DropTarget } from 'react-dnd'
 import { th, grid } from '@pubsweet/ui-toolkit'
 import * as icons from 'react-feather'
-
 import { Status, Checkbox } from '../../../components'
 import { Icon } from '../../../components/common'
-import { getLongDate } from '../../../common/utils'
 
 // #region  Styles
 const Wrapper = styled.div`
@@ -92,17 +90,20 @@ const Version = styled.span`
 
 const Label = styled.span`
   align-items: center;
-  background: ${props => (props.background ? props.background : 'transparent')};
+  background: ${props =>
+    props.reverseColor ? th('colorText') : th('colorBackground')};
   border-radius: 16px;
-  color: ${props => (props.color ? props.color : 'black')};
+  color: ${props =>
+    props.reverseColor ? th('colorTextReverse') : th('colorText')};
   display: flex;
   font-size: ${th('fontSizeBaseSmall')};
   height: min-content;
   justify-content: center;
-  padding: 0px 8px 0px 8px;
+  padding: 0 8px;
 
   span {
     font-weight: 600;
+    padding: 0 4px;
   }
 `
 
@@ -312,7 +313,15 @@ const RowElement = React.forwardRef(
 
     let showTOCLabel = false
 
-    if (divisionName === 'body') {
+    const tocStatusShow = [
+      'conversion-errors',
+      'loading-preview',
+      'loading-errors',
+      'tagging-errors',
+      'preview',
+    ].includes(row.status)
+
+    if (divisionName === 'body' && tocStatusShow) {
       if (book?.settings?.toc?.order_chapters_by === 'title') {
         showTOCLabel =
           get(row, book?.settings?.toc?.order_chapters_by) === 'Untitled'
@@ -382,7 +391,7 @@ const RowElement = React.forwardRef(
               : ''}
 
             {showTOCLabel && (
-              <Label background="#323232" color="white">
+              <Label reverseColor title="Ordering value missing from metadata">
                 TOC ?
               </Label>
             )}
@@ -427,9 +436,8 @@ const RowElement = React.forwardRef(
               <RightAlign>
                 <Column flexgrow={1}>
                   <Label>
-                    {moment(row.created).fromNow()}
-                    <span>Last Updated: </span>
-                    {getLongDate(row.updated)}
+                    <span>Last Updated:</span>
+                    {moment(row.updated).fromNow()}
                   </Label>
                 </Column>
                 <Column flexgrow={1} onClick={() => onRowClick(row)}>
