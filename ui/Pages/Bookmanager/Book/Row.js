@@ -92,9 +92,11 @@ const Version = styled.span`
 
 const Label = styled.span`
   align-items: center;
-  background: ${props => (props.background ? props.background : 'transparent')};
+  background: ${props =>
+    props.reverseColor ? th('colorText') : th('colorBackground')};
   border-radius: 16px;
-  color: ${props => (props.color ? props.color : 'black')};
+  color: ${props =>
+    props.reverseColor ? th('colorTextReverse') : th('colorText')};
   display: flex;
   font-size: ${th('fontSizeBaseSmall')};
   height: min-content;
@@ -312,7 +314,15 @@ const RowElement = React.forwardRef(
 
     let showTOCLabel = false
 
-    if (divisionName === 'body') {
+    const tocStatusShow = [
+      'conversion-errors',
+      'loading-preview',
+      'loading-errors',
+      'tagging-errors',
+      'preview',
+    ].includes(row.status)
+
+    if (divisionName === 'body' && tocStatusShow) {
       if (book?.settings?.toc?.order_chapters_by === 'title') {
         showTOCLabel =
           get(row, book?.settings?.toc?.order_chapters_by) === 'Untitled'
@@ -382,7 +392,7 @@ const RowElement = React.forwardRef(
               : ''}
 
             {showTOCLabel && (
-              <Label background="#323232" color="white">
+              <Label reverseColor title="Ordering value missing from metadata">
                 TOC ?
               </Label>
             )}
