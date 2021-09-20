@@ -3,8 +3,6 @@ stages:
   
 ncbi-pipeline:
   stage: run-pipeline
-  variables:
-    DO_CD_LIB_BRANCH: $DO_CD_LIB_BRANCH
   only:
     variables:
       - $CI_SERVER_HOST == "gitlab.be-md.ncbi.nlm.nih.gov"
@@ -22,4 +20,3 @@ coko-pipeline:
     include:
       - local: .gitlab-ci.coko.yml
     strategy: depend
-
