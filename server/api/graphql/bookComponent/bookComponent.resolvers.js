@@ -164,7 +164,7 @@ const uploadConvertFiles = async (
         },
       })
 
-      await Chapter.createVersion({
+      const { data: createdBookComponent } = await Chapter.createVersion({
         bookId,
         versionName,
         componentType: 'chapter',
@@ -175,6 +175,14 @@ const uploadConvertFiles = async (
         isWholeBook:
           book.settings && book.settings.chapterIndependently === false,
         transaction: trx,
+      })
+
+      context.connectors.Events.model.notify('FileUpload', {
+        data: {
+          files: dbFileModels[i],
+          category,
+          bookComponent: createdBookComponent,
+        },
       })
     }
 
