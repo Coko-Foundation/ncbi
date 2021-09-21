@@ -132,8 +132,8 @@ class UpdateCommand {
 
   groupBooksBy() {
     return this.data.settings.group_books_by === 'customGroupTitles'
-      ? 'yes'
-      : 'no'
+      ? 'no'
+      : 'yes'
   }
 
   collectionGroup() {
