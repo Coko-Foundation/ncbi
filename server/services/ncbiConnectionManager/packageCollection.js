@@ -22,8 +22,13 @@ class PackageCollection {
       }),
     )
 
+    const isApex =
+      packageType === 'pdfConversion' ||
+      packageType === 'wholeBookPdfConversion'
+
     // Create FTP Adapter to sent Files
-    const ftpAdapter = new FtpAdapter(config)
+    const ftpAdapter = new FtpAdapter(config, isApex)
+
     this.service = new NcbiService(ftpAdapter)
 
     await this.service.connection()
