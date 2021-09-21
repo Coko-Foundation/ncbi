@@ -58,7 +58,12 @@ class OverwriteCommand {
   async run() {
     const updatedBookComponent = await BookComponent.query(
       this.transaction,
-    ).patchAndFetchById(this.data.id, this.data)
+    ).patchAndFetchById(this.data.id, {
+      ...this.data,
+      publishedDate: this.data.publishedDate
+        ? new Date(this.data.publishedDate).toISOString()
+        : null,
+    })
 
     await BookComponentFile.query(this.transaction)
       .patch({
