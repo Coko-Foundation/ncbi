@@ -3,10 +3,24 @@ const ftp = require('basic-ftp')
 const logger = require('@pubsweet/logger')
 
 class FtpAdapter {
-  constructor(config) {
-    this.config = { ...config.get('ncbi.ftp') }
+  constructor(config, isApex = false) {
+    this.config = isApex
+      ? { ...config.get('apex.ftp') }
+      : { ...config.get('ncbi.ftp') }
 
-    if (process.env.NCBI_FTP_HOST) {
+    if (isApex) {
+      if (process.env.APEX_FTP_HOST) {
+        this.config.host = process.env.APEX_FTP_HOST
+
+        if (process.env.APEX_FTP_PASSWORD) {
+          this.config.password = process.env.APEX_FTP_PASSWORD
+        }
+
+        if (process.env.APEX_FTP_USER) {
+          this.config.user = process.env.APEX_FTP_USER
+        }
+      }
+    } else if (process.env.NCBI_FTP_HOST) {
       this.config.host = process.env.NCBI_FTP_HOST
 
       if (process.env.NCBI_FTP_PASSWORD) {

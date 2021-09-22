@@ -18,7 +18,7 @@ const USER_EMAIL = 'jkopanas@gmail.com'
 class Package {
   constructor(options = {}) {
     this.data = {
-      [this.id]: crypto.randomBytes(3).toString('hex'),
+      [this.id]: options.id || crypto.randomBytes(3).toString('hex'),
       user_name: USER,
       package: null,
       domain: options.domain || 'cokotestword3',
@@ -33,13 +33,21 @@ class Package {
     return 'job_id'
   }
 
-  zipFile() {
+  zipFile(options = {}) {
     const zipper = new Zip()
 
     // eslint-disable-next-line guard-for-in
     for (const f in this.files) {
       logger.info(`kafka create Zip File: ${this.files[f].name}`)
-      zipper.addFile(this.files[f].name, this.files[f].source)
+
+      let filename = this.files[f].name
+
+      if (options.structureByCategory) {
+        zipper.addFile(`${this.files[f].category}/`, Buffer.from([0x00]))
+        filename = `${this.files[f].category}/${filename}`
+      }
+
+      zipper.addFile(filename, this.files[f].source)
     }
 
     const readStream = Duplex()

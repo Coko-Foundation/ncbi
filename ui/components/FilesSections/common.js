@@ -1,3 +1,4 @@
+// eslint-disable-next-line import/no-unresolved
 import { groupBy, map } from 'lodash'
 
 // eslint-disable-next-line import/prefer-default-export
@@ -27,7 +28,7 @@ export const getDataTableFiles = ({ displayFiles }) => {
       groupBy(displayFiles.files, item => item.parentId),
     ).map(entries =>
       entries[1].reduce((prev, current) =>
-        prev.versionName > current.versionName ? prev : current,
+        Number(prev.versionName) > Number(current.versionName) ? prev : current,
       ),
     )
   }
@@ -62,7 +63,7 @@ export const getLatestVersionFiles = files => {
     groupBy(files, item => item.parentId),
   ).map(entries =>
     entries[1].reduce((prev, current) =>
-      prev.versionName > current.versionName ? prev : current,
+      Number(prev.versionName) > Number(current.versionName) ? prev : current,
     ),
   )
   // }

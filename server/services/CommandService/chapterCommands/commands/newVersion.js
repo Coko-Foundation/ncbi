@@ -38,6 +38,10 @@ class NewVersionCommand {
       status: 'new-version',
       publishedDate: null,
       parentId: null,
+      metadata: {
+        ...this.data.metadata,
+        url: null,
+      },
       bookComponentVersionId: uuid.v4(),
     })
 
