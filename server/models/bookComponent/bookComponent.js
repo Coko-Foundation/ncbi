@@ -1,3 +1,4 @@
+/* eslint-disable import/no-unresolved */
 /* eslint-disable no-return-await */
 /* eslint-disable global-require */
 
@@ -387,7 +388,9 @@ class BookComponent extends BaseModel {
 
       maxElement = bookComponentFileExists.reduce(
         (prev, current) =>
-          prev.versionName > current.versionName ? prev : current,
+          Number(prev.versionName) > Number(current.versionName)
+            ? prev
+            : current,
         1,
       )
     }

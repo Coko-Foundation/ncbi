@@ -32,6 +32,13 @@ module.exports = {
       user: '',
     },
   },
+  apex: {
+    ftp: {
+      host: '',
+      password: '',
+      user: '',
+    },
+  },
   publicKeys: ['pubsweet-client'],
   pubsweet: { components },
   'pubsweet-client': {
@@ -50,8 +57,10 @@ module.exports = {
       { BookComponentConversionEnd: ['CreatePreview'] },
       { BookXmlConversionEnd: ['CreatePreview'] },
       { ChapterXmlConversionEnd: ['CreatePreview'] },
+      { PdfConversionEnd: ['CreatePreview'] },
       { BookComponentPreviewEnd: ['Publish'] },
       { FtpSubmitPackageEnd: [] },
+      { FileUpload: ['ParseUploadedFile'] },
     ],
     logger,
     pool: { idleTimeoutMillis: 1000, max: 10, min: 0 },
