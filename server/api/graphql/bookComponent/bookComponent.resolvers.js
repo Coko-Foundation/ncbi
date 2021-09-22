@@ -212,11 +212,23 @@ const submitBookComponents = async (_, { bookComponents }, context) => {
 
     const dbFileModels = await Promise.all(
       component.map(async bc => {
-        const bcf = await BookComponent.latestComponentFiles(bc, 'source', trx)
+        let bcf = await BookComponent.latestComponentFiles(bc, 'source', trx)
 
         if (bcf && bcf.some(f => f.status !== 'new-upload')) {
           return null
         }
+
+        bcf = bcf.concat(
+          await BookComponent.latestComponentFiles(bc, 'support', trx),
+        )
+
+        bcf = bcf.concat(
+          await BookComponent.latestComponentFiles(bc, 'supplement', trx),
+        )
+
+        bcf = bcf.concat(
+          await BookComponent.latestComponentFiles(bc, 'converted', trx),
+        )
 
         const fileIds = bcf.map(bcVer => {
           bcFileMapper[bcVer.fileId] = bc.id
@@ -242,6 +254,10 @@ const submitBookComponents = async (_, { bookComponents }, context) => {
       action = !book.settings.chapterIndependently
         ? 'wholeBookXmlConversion'
         : 'xmlConversion'
+    } else if (book.workflow === 'pdf') {
+      action = !book.settings.chapterIndependently
+        ? 'wholeBookPdfConversion'
+        : 'pdfConversion'
     }
 
     const iteration = await PackageCollection.sendForConversion(

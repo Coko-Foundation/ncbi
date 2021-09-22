@@ -27,7 +27,7 @@ class BookXmlConversion extends BookComponentConversion {
 
     if (parsedData) {
       await Book.query(this.trx)
-        .patch({ title: parsedData.bookTitle })
+        .patch({ title: parsedData.metadata.title })
         .findOne({ id: bookId })
     }
 
