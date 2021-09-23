@@ -53,10 +53,8 @@ class IncreaseFileVersionCommand {
     return !(
       (sourceFile && sourceFile.status === 'loading-preview') ||
       (sourceFile && sourceFile.status === 'converting') ||
-      (sourceFile && sourceFile.status === 'tagging') ||
       (convertedFile && convertedFile.status === 'loading-preview') ||
-      (convertedFile && convertedFile.status === 'converting') ||
-      (convertedFile && convertedFile.status === 'tagging')
+      (convertedFile && convertedFile.status === 'converting')
     )
   }
 
