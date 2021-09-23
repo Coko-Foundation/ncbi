@@ -4,7 +4,7 @@ const { File } = require('@pubsweet/models')
 const WordPackage = require('./wordPackage')
 const VendorMeta = require('../xmlBaseModel/vendorMeta')
 
-const FTP_PDF_INPUT_PATH = '/new/'
+const FTP_PDF_INPUT_PATH = '/new/testbcms/'
 
 class ChapterPdfConversion extends WordPackage {
   constructor(options = {}) {
