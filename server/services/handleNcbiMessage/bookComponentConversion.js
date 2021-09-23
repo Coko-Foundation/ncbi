@@ -1,4 +1,8 @@
-const { NcbiNotificationMessage, BookComponent } = require('@pubsweet/models')
+const {
+  NcbiNotificationMessage,
+  BookComponent,
+  Book,
+} = require('@pubsweet/models')
 
 const { pubsubManager } = require('pubsweet-server')
 
@@ -33,6 +37,12 @@ class BookComponentConversion extends HandleNcbiMessage {
       id: bookComponentId,
     })
 
+    const book = await Book.query(this.transaction).findOne({
+      id: bookId,
+    })
+
+    const status = book.workflow === 'pdf' ? 'tagging' : 'converting'
+
     const chapter = parsedData
       ? new Chapter({
           transaction: this.trx,
@@ -58,9 +68,7 @@ class BookComponentConversion extends HandleNcbiMessage {
               []
             ).map(sec => [{ id: sec.id, title: sec.title, label: sec.label }]),
           },
-          status: this.notification.hasErrors()
-            ? 'conversion-errors'
-            : 'converting',
+          status: this.notification.hasErrors() ? 'conversion-errors' : status,
           title: parsedData.metadata.title,
         })
       : new Chapter({
@@ -70,9 +78,7 @@ class BookComponentConversion extends HandleNcbiMessage {
           title,
           abstract,
           componentType,
-          status: this.notification.hasErrors()
-            ? 'conversion-errors'
-            : 'converting',
+          status: this.notification.hasErrors() ? 'conversion-errors' : status,
         })
 
     this.bookComponent = await chapter.executeCommand('update')

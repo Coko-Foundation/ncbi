@@ -182,6 +182,7 @@ class Collection extends BaseModel {
           enum: [
             'new-book',
             'converting',
+            'tagging',
             'in-production',
             'error',
             'preview',

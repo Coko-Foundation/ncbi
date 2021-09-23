@@ -12,10 +12,19 @@ class SubmitComponent {
   }
 
   async run() {
-    const bookComponent = await BookComponent.query(this.transaction)
-      .patch({ status: 'converting' })
-      .findOne({ id: this.id })
-      .returning('*')
+    const bookComponent = await BookComponent.query(this.transaction).findOne({
+      id: this.id,
+    })
+
+    const book = await Book.query(this.transaction).findOne({
+      id: bookComponent.bookId,
+    })
+
+    const status = book.workflow === 'pdf' ? 'tagging' : 'converting'
+
+    await BookComponent.query(this.transaction)
+      .patch({ status })
+      .findOne({ id: bookComponent.id })
 
     const filesConverted = await BookComponent.latestComponentFiles(
       bookComponent,
@@ -24,15 +33,11 @@ class SubmitComponent {
     )
 
     await BookComponentFile.query(this.transaction)
-      .patch({ status: 'converting' })
+      .patch({ status })
       .whereIn(
         'id',
         filesConverted.map(f => f.id),
       )
-
-    const book = await Book.query(this.transaction).findOne({
-      id: bookComponent.bookId,
-    })
 
     await book.updateStatus(this.transaction)
   }
