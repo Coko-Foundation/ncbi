@@ -429,6 +429,10 @@ const BookManagerPage = () => {
       return item.sourceFiles[0].status !== 'new-upload'
     }
 
+    if (item.status === 'tagging') {
+      return false
+    }
+
     if (
       item.sourceFiles.length > 0 &&
       item.sourceFiles[0].status === 'new-upload'
@@ -445,7 +449,7 @@ const BookManagerPage = () => {
       return hasOldSource
     }
 
-    return hasOldSource || item.status !== 'tagging'
+    return hasOldSource
   }
 
   if (loading || !treeList) return null

@@ -203,6 +203,10 @@ const Files = ({ values = {}, canUpload }) => {
       return sourceFiles[0].status !== 'new-upload'
     }
 
+    if (status === 'tagging') {
+      return false
+    }
+
     if (sourceFiles.length > 0 && sourceFiles[0].status === 'new-upload') {
       return false
     }
@@ -214,7 +218,7 @@ const Files = ({ values = {}, canUpload }) => {
       return hasOldSource
     }
 
-    return hasOldSource || status !== 'tagging'
+    return hasOldSource
   }
 
   const disableReloadPreview = () => {
