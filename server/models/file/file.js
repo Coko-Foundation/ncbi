@@ -51,6 +51,8 @@ class File extends BaseModel {
         },
         mimeType: {
           default: 'application/octet-stream',
+          pattern:
+            '^(application|audio|font|image|model|multipart|text|video)/[a-z0-9]+([-+.][a-z0-9]+)*$',
           type: 'string',
         },
         name: {

@@ -91,7 +91,7 @@ class PdfConverted extends ExtractFiles {
     const fileNames = Object.keys(files)
 
     const filteredFiles = fileNames.filter(
-      file => file.match(/^display-pdfs\/*/) !== null,
+      file => file.match(/^bookshelf-display-pdfs\/*/) !== null,
     )
 
     return await Promise.all(
