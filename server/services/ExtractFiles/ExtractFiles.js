@@ -95,7 +95,7 @@ class ExtractFiles {
     const tempFiles = { ...this.files[id] }
 
     // eslint-disable-next-line no-plusplus
-    for (let i = 0, len = this.files.length; i < len; i++) {
+    for (let i = 0, len = Object.keys(this.files[id]).length; i < len; i++) {
       files.push({
         [this.packageSchema[i]]: await this[this.packageSchema[i]](tempFiles),
       })
