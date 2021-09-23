@@ -80,8 +80,11 @@ class ExtractFiles {
     const allFiles = {}
 
     zip.getEntries().forEach(async entry => {
-      const { entryName } = entry
-      allFiles[entryName] = zip.readFile(entry)
+      const { entryName, isDirectory } = entry
+
+      if (!isDirectory) {
+        allFiles[entryName] = zip.readFile(entry)
+      }
     })
 
     return allFiles
