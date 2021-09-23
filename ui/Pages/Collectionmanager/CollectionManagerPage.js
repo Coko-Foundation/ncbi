@@ -10,14 +10,17 @@ import styled from 'styled-components'
 import { useQuery } from '@apollo/client'
 import { cloneDeep } from 'lodash'
 import { v4 as uuid } from 'uuid'
+import { th } from '@pubsweet/ui-toolkit'
 
 import query from './graphql'
 import {
   ActionBar,
   DragAndDrop,
   NavBar,
-  Button,
   SvgIcon,
+  Checkbox,
+  Button,
+  ButtonGroup,
 } from '../../components'
 
 import { FilterButton } from '../Filters'
@@ -28,13 +31,28 @@ import {
   CollectionGroupRow,
   MoveBookToGroup,
   CollectionSettings,
+  AddGroup,
 } from './index'
 
 const Root = styled.div`
+  box-sizing: border-box;
   display: flex;
   flex-direction: column;
-  margin-left: 20px;
-  margin-right: 20px;
+  height: 100%;
+  overflow-y: auto;
+  padding: 0 20px;
+`
+
+const RootPage = styled.div`
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+`
+
+const CollectionBar = styled.div`
+  display: flex;
+  flex-direction: row;
+  padding: ${th('gridUnit')};
 `
 
 const IconWraper = styled.div`
@@ -42,15 +60,19 @@ const IconWraper = styled.div`
   margin-right: 8px;
 `
 
-const BookManagerPage = ({
+const SelectAll = styled.div`
+  padding: ${th('gridUnit')};
+  padding-left: calc(${th('gridUnit')}*2);
+`
+
+const CollectionManagerPage = ({
   history,
   match: {
     params: { collectionId },
   },
 }) => {
   const [selectedRows, setSelectedRows] = useState([])
-  // const [collapseAll, setcollapseAll] = useState(false)
-  // eslint-disable-next-line no-unused-vars
+  const [collapseAll, setcollapseAll] = useState(false)
   const [selectAll, setSelectAll] = useState(false)
   const [collapsed, setCollapsed] = useState([])
   // const [modalIsOpen, setIsOpen] = useState(false)
@@ -63,6 +85,19 @@ const BookManagerPage = ({
     },
   })
 
+  const collectionData = data?.getCollection || {
+    books: [],
+    settings: {},
+    groups: [],
+  }
+
+  const hasGroups = collectionData.settings.group_books
+
+  const hascustomgroups =
+    collectionData.settings.group_books &&
+    collectionData.settings.group_books_by === 'customGroupTitles'
+
+  // console.log({ hascustomgroups, collectionData })
   const setPageMenu = useMenu()
 
   useEffect(() => {
@@ -73,11 +108,11 @@ const BookManagerPage = ({
             <CollectionSettings
               book={data}
               key="book_upload"
-              values={data?.getCollection}
+              values={collectionData}
             />,
             // <CollectionTeam key="collection_team" book={data} values={data} />,
             <CollectionMetadata
-              collection={data?.getCollection}
+              collection={collectionData}
               key="collection_meta"
             />,
           ],
@@ -102,41 +137,32 @@ const BookManagerPage = ({
     }
   }
 
-  // useEffect(() => {
-  //   if (collapseAll) {
-  //     setCollapsed(
-  //       cloneDeep(
-  //         // eslint-disable-next-line array-callback-return
-  //         data?.groups.map(itm => {
-  //           return itm.id
-  //         }),
-  //       ),
-  //     )
-  //   } else {
-  //     setCollapsed([])
-  //   }
-  // }, [collapseAll])
+  useEffect(() => {
+    if (collapseAll) {
+      setCollapsed(
+        cloneDeep(
+          // eslint-disable-next-line array-callback-return
+          (collectionData.groups || []).map(itm => {
+            return itm.id
+          }),
+        ),
+      )
+    } else {
+      setCollapsed([])
+    }
+  }, [collapseAll])
 
-  // useEffect(() => {
-  //   if (selectAll) {
-  //     const body = data.getCollection.divisions.find(
-  //       div => div.label === 'body',
-  //     )
-
-  //     setSelectedRows(
-  //       cloneDeep(
-  //         data?.getCollection?.books.filter(
-  //           itm =>
-  //             itm.componentType !== PART &&
-  //             itm.status !== 'converting' &&
-  //             itm.divisionId === body.id,
-  //         ),
-  //       ),
-  //     )
-  //   } else {
-  //     setSelectedRows([])
-  //   }
-  // }, [selectAll])
+  useEffect(() => {
+    if (selectAll) {
+      setSelectedRows(
+        cloneDeep(
+          collectionData.books.filter(itm => itm.componentType !== 'group'),
+        ),
+      )
+    } else {
+      setSelectedRows([])
+    }
+  }, [selectAll])
 
   const check = selectedItem => {
     setSelectedRows([...selectedRows, selectedItem])
@@ -154,7 +180,7 @@ const BookManagerPage = ({
   }
 
   return (
-    <>
+    <RootPage>
       <NavBar rightComponent={<FilterButton key="nav_2" />}>
         <IconWraper>
           <SvgIcon name="collection" />
@@ -162,18 +188,43 @@ const BookManagerPage = ({
         <div
           // eslint-disable-next-line react/no-danger
           dangerouslySetInnerHTML={{
-            __html: data?.getCollection?.title,
+            __html: collectionData?.title,
           }}
         />
       </NavBar>
       <Root>
-        <br />
-        {data?.getCollection?.books.length === 0 ? (
+        <CollectionBar>
+          <SelectAll>
+            <Checkbox
+              checked={selectAll}
+              label="Select all"
+              name="selectAll"
+              onClick={() => setSelectAll(!selectAll)}
+              value={selectAll}
+            />
+          </SelectAll>
+          {hascustomgroups && <AddGroup collection={collectionData} />}
+          {hasGroups && (
+            <Button
+              color={th('colorPrimaryDarker')}
+              onClick={e => {
+                e.stopPropagation()
+                setcollapseAll(!collapseAll)
+              }}
+              outlined
+              size="small"
+              status="primary"
+            >
+              {collapseAll ? 'Expand all' : 'Collapse all'}
+            </Button>
+          )}
+        </CollectionBar>
+        {collectionData?.books.length === 0 ? (
           <center>No books added in this collection yet</center>
         ) : null}
-        {(data?.getCollection?.groups || []).length ? (
+        {(collectionData?.groups || []).length ? (
           <>
-            {(data?.getCollection?.groups || []).map(group => (
+            {(collectionData?.groups || []).map(group => (
               <CollectionGroupRow
                 book={group}
                 canDrag
@@ -190,7 +241,7 @@ const BookManagerPage = ({
                 setCollapsed={() => setCollapsedGroup(group.id)}
                 unCheck={unCheck}
               >
-                {data?.getCollection?.books.map(book =>
+                {collectionData?.books.map(book =>
                   group.books.findIndex(i => i === book.id) > -1 ? (
                     <BookRow
                       book={book}
@@ -207,7 +258,7 @@ const BookManagerPage = ({
           </>
         ) : (
           <>
-            {data?.getCollection?.books.map(book => (
+            {collectionData?.books.map(book => (
               <BookRow
                 book={book}
                 check={check}
@@ -221,53 +272,25 @@ const BookManagerPage = ({
         )}
       </Root>
       <ActionBar
-        items={[
-          <MoveBookToGroup
-            books={selectedRows}
-            disabled={selectedRows.length}
-            groups={data?.getCollection?.groups}
-            key="3-update-book-component-status"
-            setSelectAll={setSelectAll}
-            setSelectedRows={setSelectedRows}
-          />,
-          <Button
-            icon="download"
-            key={uuid()}
-            outlined
-            status="primary"
-            // onClick={() => setIsOpen(false)}
-          >
-            Download
-          </Button>,
-          <Button
-            icon="archive"
-            key={uuid()}
-            outlined
-            status="primary"
-            // onClick={() => setIsOpen(false)}
-          >
-            Archive
-          </Button>,
-          <Button
-            data-test-id="cancel-book-metadata"
-            icon="x"
-            iconPosition="end"
-            key={uuid()}
-            outlined
-            // onClick={() => setIsOpen(false)}
-            status="danger"
-          >
-            Remove from collection
-          </Button>,
-        ]}
-        pushRightAfter={1}
+        leftComponent={
+          <ButtonGroup>
+            <MoveBookToGroup
+              books={selectedRows}
+              disabled={!hascustomgroups || selectedRows.length === 0}
+              groups={collectionData?.groups || []}
+              key="3-update-book-component-status"
+              setSelectAll={setSelectAll}
+              setSelectedRows={setSelectedRows}
+            />
+          </ButtonGroup>
+        }
       />
-    </>
+    </RootPage>
   )
 }
 
 export default props => (
   <DragAndDrop>
-    <BookManagerPage {...props} />
+    <CollectionManagerPage {...props} />
   </DragAndDrop>
 )

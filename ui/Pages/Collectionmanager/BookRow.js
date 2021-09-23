@@ -1,3 +1,4 @@
+/* eslint-disable camelcase */
 /* eslint-disable react/forbid-prop-types */
 /* eslint-disable react/require-default-props */
 /* eslint-disable react/prop-types */
@@ -22,26 +23,50 @@ const BookComponentStyled = styled.div`
   }
 `
 
-const Row = styled.div`
-  display: flex;
-  flex-grow: 1;
-  margin-left: ${props => (props.secondData ? '80px' : '0')};
-  text-align: left;
-`
-
 const IconWraper = styled.div`
   margin-left: 8px;
   margin-right: 8px;
 `
 
+const ElementValue = styled.span`
+  min-width: 100px;
+`
+
+const Row = styled.div`
+  display: flex;
+  justify-content: space-between;
+  margin-left: ${props => (props.secondData ? '80px' : '0')};
+  text-align: left;
+  width: 100%;
+`
+
 const Column = styled.div`
   align-self: center;
   display: flex;
-  flex-basis: 0;
-  flex-grow: ${props => props.flexgrow};
+  flex: 0 0 auto;
   justify-content: flex-start;
   margin: 0px;
   margin-left: ${props => (props.inGroup ? '30px' : '0px')};
+  padding-right: 24px;
+
+  b {
+    padding-right: 4px;
+  }
+`
+
+const ColumnTitle = styled.div`
+  align-self: center;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: flex-start;
+  margin: 0px;
+  margin-left: ${props => (props.inGroup ? '30px' : '0px')};
+
+  span {
+    color: grey;
+    font-size: small;
+  }
 `
 
 // #endregion
@@ -58,11 +83,11 @@ const BookRow = ({
   const {
     id,
     title,
-    updated,
     edition: volume,
     status,
     organisation,
     workflow,
+    metadata: { pub_date },
   } = book
 
   let iconName = 'book'
@@ -99,12 +124,22 @@ const BookRow = ({
             <SvgIcon name={iconName} />
           </IconWraper>
         </Column>
-        <Column data-test-id="book-title" flexgrow={1}>
-          {title}
+        <ColumnTitle data-test-id="book-title">
+          <div>
+            <strong> {title}</strong>
+            <u>{volume}</u>
+          </div>
+          <span> {organisation?.name}</span>
+        </ColumnTitle>
+
+        <Column>
+          <b>Publication date:</b>{' '}
+          <ElementValue>{pub_date || '-'}</ElementValue>
         </Column>
-        <Column flexgrow={1}>Publication date: {updated || '-'}</Column>
-        <Column flexgrow={1}>Volume: {volume || '-'}</Column>
-        <Column flexgrow={1}>
+        <Column>
+          <b>Volume:</b> <ElementValue>{volume || '-'}</ElementValue>
+        </Column>
+        <Column>
           <Status status={status} />
         </Column>
       </Row>

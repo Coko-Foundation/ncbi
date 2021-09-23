@@ -1,10 +1,11 @@
+/* eslint-disable no-unused-vars */
 /* eslint-disable react/no-danger */
 /* eslint-disable jsx-a11y/no-static-element-interactions */
 /* eslint-disable camelcase */
 /* eslint-disable react/prop-types */
 
 import React, { useState, useRef } from 'react'
-// import { useMutation } from '@apollo/client'
+import { useMutation } from '@apollo/client'
 import styled from 'styled-components'
 import { th, darken } from '@pubsweet/ui-toolkit'
 import {
@@ -15,7 +16,7 @@ import {
   Button,
 } from '../../../components'
 import { AddGroupForm } from '../index'
-// import query from '../../graphql'
+import query from '../graphql'
 
 const BookTitle = styled.span`
   color: ${darken('colorPrimary', 0.1)};
@@ -26,10 +27,10 @@ const Root = styled.div`
   font-family: ${th('fontInterface')};
 `
 
-export default ({ book, values = {} }) => {
+export default ({ collection, group: values = {} }) => {
   const [modalIsOpen, setIsOpen] = useState(false)
   const modalRef = useRef(null)
-  //   const [addPart] = useMutation(query.NEW_PART, {})
+  // const [addGroup, { loading }] = useMutation(query.NEW_GROUP, {})
   //   const [updateBookComponent] = useMutation(query.UPDATE_BOOK_COMPONENT)
 
   return (
@@ -38,7 +39,7 @@ export default ({ book, values = {} }) => {
         // eslint-disable-next-line jsx-a11y/click-events-have-key-events
         <span
           dangerouslySetInnerHTML={{ __html: values.title || '' }}
-          data-test-id="addBookPart"
+          data-test-id="AddCollectionGroup"
           data-test-modify={values.title}
           onClick={() => {
             setIsOpen(true)
@@ -46,12 +47,13 @@ export default ({ book, values = {} }) => {
         />
       ) : (
         <Button
-          data-test-id="addBookPart"
+          data-test-id="AddCollectionGroup"
           icon="plus"
           onClick={e => {
             setIsOpen(true)
           }}
           outlined
+          size="small"
           status="primary"
         >
           Add Group
@@ -65,7 +67,7 @@ export default ({ book, values = {} }) => {
             ) : (
               <>
                 Add new Group
-                <BookTitle> {book.title}</BookTitle>
+                <BookTitle> {collection.title}</BookTitle>
               </>
             )}
           </ModalHeader>
@@ -79,6 +81,8 @@ export default ({ book, values = {} }) => {
                 const formData = await modalRef.current.triggerSave()
 
                 if (formData) {
+                  // console.log(addGroup)
+
                   if (values.id) {
                     // const input = {
                     //   id: values.id,
@@ -136,7 +140,7 @@ export default ({ book, values = {} }) => {
                   }
 
                   setIsOpen(false)
-                  Object.assign(book.settings, formData.settings)
+                  Object.assign(collection.settings, formData.settings)
                 }
               }}
               status="primary"

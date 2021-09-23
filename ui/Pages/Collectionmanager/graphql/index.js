@@ -74,6 +74,20 @@ const GET_COLLECTION = gql`
       books {
         id
         title
+        organisation {
+          name
+          id
+        }
+        edition
+        status
+        workflow
+        updated
+        settings {
+          chapterIndependently
+        }
+        metadata {
+          pub_date
+        }
       }
     }
   }
