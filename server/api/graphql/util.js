@@ -51,7 +51,6 @@ const validateUpload = async bc => {
 
 const uploadStreamFile = async (files, category, context) => {
   const pubsub = await getPubsub()
-
   // eslint-disable-next-line no-return-await
   return await Promise.all(
     files.map(async file =>
@@ -60,6 +59,21 @@ const uploadStreamFile = async (files, category, context) => {
         try {
           const { fileSize } = file
           const { stream, filename } = await file.data
+
+          if (!fileSize) {
+            pubsub.publish(`${ON_UPLOAD_PROGRESS}.${context.user}`, {
+              uploadConvertFileProgress: {
+                file: filename,
+                percentage: 0,
+                status: 'upload-failed',
+                total: files.length,
+              },
+            })
+
+            return resolve({})
+          }
+
+          logger.info('0->', filename)
 
           pubsub.publish(`${ON_UPLOAD_PROGRESS}.${context.user}`, {
             uploadConvertFileProgress: {
@@ -70,16 +84,19 @@ const uploadStreamFile = async (files, category, context) => {
             },
           })
 
+          logger.info('1 ->', filename)
+
           stream.pipe(
             concat(async sourceBuffer => {
               let mimeType = 'text/plain'
+              logger.info('2 ->', sourceBuffer, filename, fileSize)
 
               try {
                 mimeType =
                   ((await FileType.fromBuffer(sourceBuffer)) || {}).mime ||
                   'text/plain'
               } catch (e) {
-                logger.error(filename, e)
+                logger.error('error', filename, e)
                 const message = `Could not upload ${filename} ${e.message}`
                 e.message = message
 
@@ -92,17 +109,19 @@ const uploadStreamFile = async (files, category, context) => {
                   },
                 })
 
-                reject(e)
+                // reject(e)
                 return e
               }
 
               const fileItem = new File({
                 category,
-                fileSize,
+                // fileSize,
                 mimeType,
                 name: filename,
                 source: sourceBuffer,
               })
+
+              const updated = await fileItem.save()
 
               pubsub.publish(`${ON_UPLOAD_PROGRESS}.${context.user}`, {
                 uploadConvertFileProgress: {
@@ -113,18 +132,19 @@ const uploadStreamFile = async (files, category, context) => {
                 },
               })
 
-              return resolve(await fileItem.save())
+              return resolve(updated)
             }),
           )
         } catch (e) {
-          reject(e)
-          return e
+          logger.error(e, { file })
         }
-      }).catch(function (err) {
+      }).catch(err => {
         return err
       }),
     ),
-  ).catch(function (err) {
+  ).catch(err => {
+    logger.error('promise all', err)
+
     return err
   })
 }
