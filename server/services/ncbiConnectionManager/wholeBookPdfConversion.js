@@ -1,6 +1,7 @@
 const moment = require('moment')
 const { BookComponentFile, File } = require('@pubsweet/models')
 const Package = require('./package')
+const VendorMeta = require('../xmlBaseModel/vendorMeta')
 
 const FTP_XML_INPUT_PATH = '/new/testbcms/'
 
@@ -37,6 +38,13 @@ class WholeBookPdfPackage extends Package {
   }
 
   async buildPackage() {
+    const { id } = this.files.find(f => f.name === 'vendor-meta.xml')
+
+    const { source } = await File.query().findOne({ id })
+    const vendorMeta = new VendorMeta(source)
+
+    this.data[this.id] = vendorMeta.jobId
+
     let file = {}
 
     try {
@@ -54,7 +62,7 @@ class WholeBookPdfPackage extends Package {
 
     this.data.main_xml = file.name
 
-    const name = `${this.data.domain}.${this.data[this.id]}.${moment().format(
+    const name = `${this.data.domain}.${vendorMeta.bcmsId}.${moment().format(
       'YYYY_MM_DD-hh_mm_ss',
     )}`
 
