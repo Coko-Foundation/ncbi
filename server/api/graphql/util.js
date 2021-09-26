@@ -7,7 +7,6 @@ const {
 const { BookComponent, File } = require('@pubsweet/models')
 const FileType = require('file-type')
 const concat = require('concat-stream')
-const { logger } = require('@coko/server')
 
 const { ON_UPLOAD_PROGRESS } = asyncIterators
 
@@ -51,14 +50,14 @@ const validateUpload = async bc => {
 
 const uploadStreamFile = async (files, category, context) => {
   const pubsub = await getPubsub()
+
   // eslint-disable-next-line no-return-await
-  return await Promise.all(
-    files.map(async file =>
-      // eslint-disable-next-line no-async-promise-executor
-      new Promise(async (resolve, reject) => {
-        try {
-          const { fileSize } = file
-          const { stream, filename } = await file.data
+  const fileObjects = await Promise.all(
+    files.map(
+      async ({ fileSize, data }) =>
+        // eslint-disable-next-line no-async-promise-executor
+        new Promise(async resolve => {
+          const { stream, filename } = await data
 
           if (!fileSize) {
             pubsub.publish(`${ON_UPLOAD_PROGRESS}.${context.user}`, {
@@ -70,10 +69,8 @@ const uploadStreamFile = async (files, category, context) => {
               },
             })
 
-            return resolve({})
+            resolve(null)
           }
-
-          logger.info('0->', filename)
 
           pubsub.publish(`${ON_UPLOAD_PROGRESS}.${context.user}`, {
             uploadConvertFileProgress: {
@@ -84,45 +81,8 @@ const uploadStreamFile = async (files, category, context) => {
             },
           })
 
-          logger.info('1 ->', filename)
-
           stream.pipe(
             concat(async sourceBuffer => {
-              let mimeType = 'text/plain'
-              logger.info('2 ->', sourceBuffer, filename, fileSize)
-
-              try {
-                mimeType =
-                  ((await FileType.fromBuffer(sourceBuffer)) || {}).mime ||
-                  'text/plain'
-              } catch (e) {
-                logger.error('error', filename, e)
-                const message = `Could not upload ${filename} ${e.message}`
-                e.message = message
-
-                pubsub.publish(`${ON_UPLOAD_PROGRESS}.${context.user}`, {
-                  uploadConvertFileProgress: {
-                    file: filename,
-                    percentage: 0,
-                    status: 'upload-failed',
-                    total: files.length,
-                  },
-                })
-
-                // reject(e)
-                return e
-              }
-
-              const fileItem = new File({
-                category,
-                // fileSize,
-                mimeType,
-                name: filename,
-                source: sourceBuffer,
-              })
-
-              const updated = await fileItem.save()
-
               pubsub.publish(`${ON_UPLOAD_PROGRESS}.${context.user}`, {
                 uploadConvertFileProgress: {
                   file: filename,
@@ -132,21 +92,30 @@ const uploadStreamFile = async (files, category, context) => {
                 },
               })
 
-              return resolve(updated)
+              try {
+                resolve(
+                  new File({
+                    category,
+                    mimeType:
+                      ((await FileType.fromBuffer(sourceBuffer)) || {}).mime ||
+                      'text/plain',
+                    name: filename,
+                    source: sourceBuffer,
+                  }),
+                )
+              } catch (e) {
+                resolve(null)
+              }
             }),
           )
-        } catch (e) {
-          logger.error(e, { file })
-        }
-      }).catch(err => {
-        return err
-      }),
+        }),
     ),
-  ).catch(err => {
-    logger.error('promise all', err)
+  )
 
-    return err
-  })
+  const cleanObjects = fileObjects.filter(el => el != null)
+
+  // eslint-disable-next-line no-return-await
+  return cleanObjects.map(async fileItem => await fileItem.save())
 }
 
 module.exports = {
