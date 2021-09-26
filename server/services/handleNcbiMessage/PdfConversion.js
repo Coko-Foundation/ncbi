@@ -12,7 +12,7 @@ class PdfConversion extends BookComponentConversion {
   async handleMessage() {
     const dataConversion = super.handleMessage()
 
-    if (this.notification.data.book !== '') {
+    if (!this.notification.data.chapter) {
       // eslint-disable-next-line no-restricted-syntax
 
       const parsedData = await this.extractDatafromConvertedFile()
