@@ -24,6 +24,10 @@ const validateUpload = async bc => {
     throw new Error('You cannot upload file during Converting')
   }
 
+  if (bc.workflow === 'pdf' && bc.status === 'tagging') {
+    throw new Error('You cannot upload display pdfs during Tagging')
+  }
+
   if (bc.status === 'loading-preview' || bc.status === 'converting') {
     throw new Error(
       'You cannot upload file during converting or loading preview.',

@@ -18,6 +18,10 @@ const bookComponent = {
     },
     {
       by: ['isSysAdmin', 'userIsEditor', 'userIsAuthor'],
+      status: 'tagging',
+    },
+    {
+      by: ['isSysAdmin', 'userIsEditor', 'userIsAuthor'],
       status: 'loading-preview',
     },
   ],
@@ -66,6 +70,10 @@ const bookComponentFiles = {
     {
       by: ['isSysAdmin', 'userIsEditor', 'userIsAuthor'],
       status: 'converting',
+    },
+    {
+      by: ['isSysAdmin', 'userIsEditor', 'userIsAuthor'],
+      status: 'tagging',
     },
     {
       by: ['isSysAdmin', 'userIsEditor', 'userIsAuthor'],

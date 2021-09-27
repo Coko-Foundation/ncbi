@@ -23,7 +23,7 @@ class Collection extends BaseModel {
         modelClass: Organisation,
         relation: Model.BelongsToOneRelation,
       },
-      bookCover: {
+      fileCover: {
         join: {
           from: 'collections.file_cover',
           to: 'files.id',
@@ -182,6 +182,7 @@ class Collection extends BaseModel {
           enum: [
             'new-book',
             'converting',
+            'tagging',
             'in-production',
             'error',
             'preview',
@@ -239,7 +240,7 @@ class Collection extends BaseModel {
   }
 
   getFile(trx) {
-    return this.$query(trx).joinEager('bookCover')
+    return this.$query(trx).joinEager('fileCover')
   }
 
   static Teams() {

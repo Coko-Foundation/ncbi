@@ -80,8 +80,11 @@ class ExtractFiles {
     const allFiles = {}
 
     zip.getEntries().forEach(async entry => {
-      const { entryName } = entry
-      allFiles[entryName] = zip.readFile(entry)
+      const { entryName, isDirectory } = entry
+
+      if (!isDirectory) {
+        allFiles[entryName] = zip.readFile(entry)
+      }
     })
 
     return allFiles
@@ -90,17 +93,16 @@ class ExtractFiles {
   async categorizeFiles(id) {
     this.filesCategory[id] = {}
 
-    const files = await Promise.all(
-      this.packageSchema.map(async name => {
-        const tempFiles = { ...this.files[id] }
+    const files = []
 
-        const obj = {
-          [name]: await this[name](tempFiles),
-        }
+    const tempFiles = { ...this.files[id] }
 
-        return obj
-      }),
-    )
+    // eslint-disable-next-line no-plusplus
+    for (let i = 0, len = this.packageSchema.length; i < len; i++) {
+      files.push({
+        [this.packageSchema[i]]: await this[this.packageSchema[i]](tempFiles),
+      })
+    }
 
     files.forEach((f, index) => {
       const keys = Object.keys(f)
