@@ -54,23 +54,10 @@ const uploadStreamFile = async (files, category, context) => {
   // eslint-disable-next-line no-return-await
   const fileObjects = await Promise.all(
     files.map(
-      async ({ fileSize, data }) =>
+      async ({ data }) =>
         // eslint-disable-next-line no-async-promise-executor
         new Promise(async resolve => {
           const { stream, filename } = await data
-
-          if (!fileSize) {
-            pubsub.publish(`${ON_UPLOAD_PROGRESS}.${context.user}`, {
-              uploadConvertFileProgress: {
-                file: filename,
-                percentage: 0,
-                status: 'upload-failed',
-                total: files.length,
-              },
-            })
-
-            resolve(null)
-          }
 
           pubsub.publish(`${ON_UPLOAD_PROGRESS}.${context.user}`, {
             uploadConvertFileProgress: {
@@ -83,15 +70,6 @@ const uploadStreamFile = async (files, category, context) => {
 
           stream.pipe(
             concat(async sourceBuffer => {
-              pubsub.publish(`${ON_UPLOAD_PROGRESS}.${context.user}`, {
-                uploadConvertFileProgress: {
-                  file: filename,
-                  percentage: 100,
-                  status: 'uploaded',
-                  total: files.length,
-                },
-              })
-
               try {
                 resolve(
                   new File({
@@ -103,7 +81,25 @@ const uploadStreamFile = async (files, category, context) => {
                     source: sourceBuffer,
                   }),
                 )
+
+                pubsub.publish(`${ON_UPLOAD_PROGRESS}.${context.user}`, {
+                  uploadConvertFileProgress: {
+                    file: filename,
+                    percentage: 100,
+                    status: 'uploaded',
+                    total: files.length,
+                  },
+                })
               } catch (e) {
+                pubsub.publish(`${ON_UPLOAD_PROGRESS}.${context.user}`, {
+                  uploadConvertFileProgress: {
+                    file: filename,
+                    percentage: 0,
+                    status: 'upload-failed',
+                    total: files.length,
+                  },
+                })
+
                 resolve(null)
               }
             }),
@@ -112,10 +108,10 @@ const uploadStreamFile = async (files, category, context) => {
     ),
   )
 
-  const cleanObjects = fileObjects.filter(el => el != null)
+  const cleanObjects = fileObjects.filter(el => el !== null)
 
   // eslint-disable-next-line no-return-await
-  return cleanObjects.map(async fileItem => await fileItem.save())
+  return await Promise.all(cleanObjects.map(fileItem => fileItem.save()))
 }
 
 module.exports = {

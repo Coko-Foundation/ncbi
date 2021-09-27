@@ -181,10 +181,27 @@ const SupplementaryFiles = ({
 
     saveFileFn({
       fileUpload: filesUpl,
-      dispatch: () =>
-        dispatch({
-          type: 'reset',
-        }),
+      dispatch: () => {
+        if (
+          filesUpl.length ===
+          filesUpl.filter(x => x.data.status === 'uploaded').length
+        ) {
+          return dispatch({
+            type: 'reset',
+          })
+        }
+
+        return filesUpl.forEach(x => {
+          if (x.data.status === 'uploaded') {
+            dispatch({
+              type: 'remove',
+              payload: {
+                name: x.data.name,
+              },
+            })
+          }
+        })
+      },
     })
   }
 
