@@ -569,13 +569,8 @@ const BookManagerPage = () => {
               id={section.id}
               key={`division${section.id}`}
               onRowClick={item => {
-                if (item.componentType === 'part') {
-                  setPartIsOpen(true)
-                  setModalValues(item)
-                } else {
-                  const bookComponentUrl = `/organizations/${organizationid}/bookmanager/${bookId}/${item.bookComponentVersionId}`
-                  history.push(bookComponentUrl)
-                }
+                const bookComponentUrl = `/organizations/${organizationid}/bookmanager/${bookId}/${item.bookComponentVersionId}`
+                history.push(bookComponentUrl)
               }}
               pushCard={(bookComponent, index, sectionId) => {
                 try {
