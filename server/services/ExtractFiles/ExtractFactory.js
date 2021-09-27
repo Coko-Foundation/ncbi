@@ -10,7 +10,11 @@ const PdfConverted = require('./PdfConverted')
 
 class ExtractFactory {
   static create(entity, trx) {
-    if (entity.constructor.name === 'BookComponentConversion') {
+    if (
+      entity.constructor.name === 'BookComponentConversion' ||
+      entity.constructor.name === 'BookXmlConversion' ||
+      entity.constructor.name === 'ChapterXmlConversion'
+    ) {
       return new WordConverted(entity, trx)
     }
 
