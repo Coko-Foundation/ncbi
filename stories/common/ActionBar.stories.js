@@ -1,6 +1,8 @@
 import React from 'react'
 
-import { ActionBar, ButtonGroup, Button } from '../../ui/components'
+import ActionBar from '../../ui/components/common/ActionBar'
+import Button from '../../ui/components/common/Button'
+import ButtonGroup from '../../ui/components/common/ButtonGroup'
 
 export const Base = () => (
   <ActionBar

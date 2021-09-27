@@ -3,8 +3,10 @@
 
 const pick = require('lodash/pick')
 const flatten = require('lodash/flatten')
+const { Team } = require('@pubsweet/models')
 
-const { BookComponent, Review, Team } = require('@pubsweet/models')
+const { model: BookComponent } = require('../../models/bookComponent')
+const { model: Review } = require('../../models/review')
 
 class ReviewService {
   constructor(message = {}) {
@@ -167,10 +169,7 @@ class ReviewService {
     if (this.type === 'in-review') {
       Promise.all(
         previewerUsers.map(async user => {
-          if (
-            this.bookComponent.status === 'pre-published' ||
-            this.bookComponent.status === 'approve'
-          ) {
+          if (this.bookComponent.status === 'approve') {
             return await Review.query()
               .patch({
                 messageId: this.message.id,

@@ -5,7 +5,6 @@ import { getOperationName } from '@apollo/client/utilities'
 import { th } from '@pubsweet/ui-toolkit'
 import 'react-datepicker/dist/react-datepicker.css'
 import styled from 'styled-components'
-import config from 'config'
 import CurrentUserContext from '../../../../app/userContext'
 import { getLatestVersionFiles } from '../../../components/FilesSections/common'
 import {
@@ -21,11 +20,15 @@ import {
   TableWithToolbar,
   ActionBar,
   Button,
-  Spinner,
   FixedLoader,
+  Dropdown as uiDropdown,
 } from '../../../components'
 import query from '../graphql'
-import { validateFileName } from '../../../common/utils'
+import {
+  validateFileName,
+  onClickAllFilesDownload,
+  onClickSelectedFilesDownload,
+} from '../../../common/utils'
 
 const Root = styled.div`
   display: flex;
@@ -37,8 +40,12 @@ const Root = styled.div`
 const Wrapper = styled.div`
   display: flex;
   flex-direction: column;
-  margin-left: ${th('gridUnit')};
+  flex-grow: 1;
   padding: ${th('gridUnit')};
+`
+
+const Dropdown = styled(uiDropdown)`
+  background: white;
 `
 
 const Files = ({ values = {}, canUpload }) => {
@@ -60,19 +67,20 @@ const Files = ({ values = {}, canUpload }) => {
     versionName,
     workflow,
     chapterIndependently,
+    bookStatus,
   } = values
 
   const allowPdfXmlVendor =
     workflow === 'pdf' && (isPDF2XMLVendor || isSysAdmin)
 
-  const [
-    uploadBookComponent,
-    { loading: isUploading, error: uploadError },
-  ] = useMutation(query.UPLOAD_CONVERT_FILE)
-
-  const [updateTagFile, { error: updateTagError }] = useMutation(
-    query.UPDATETAGFILE,
+  const [uploadBookComponent, { loading: isUploading }] = useMutation(
+    query.UPLOAD_CONVERT_FILE,
   )
+
+  const [
+    updateTagFile,
+    { loading: loadingTagUpdate, error: updateTagError },
+  ] = useMutation(query.UPDATETAGFILE)
 
   const saveTagFile = ({ tag, fileId }) => {
     updateTagFile({
@@ -108,38 +116,147 @@ const Files = ({ values = {}, canUpload }) => {
       refetchQueries,
       variables: {
         files: fileVersion
-          ? [{ fileSize: fileVersion.size, data: fileVersion }]
-          : fileList.map(f => ({ fileSize: f.size, data: f })),
+          ? [{ data: fileVersion }]
+          : fileList.map(f => ({ data: f })),
         id: bookId,
         versionName: parseInt(versionName, 10),
+        category: 'source',
       },
-    }).then(() => {
-      dispatch()
     })
+      .then(() => {
+        dispatch()
+      })
+      .catch(res => {
+        console.error(res)
 
-    if (uploadError)
-      Notification({
-        message: 'Could not upload file ',
-        type: 'danger',
-        title: 'Error',
+        Notification({
+          message: 'Could not upload file ',
+          type: 'danger',
+          title: 'Error',
+        })
       })
   }
 
-  const isFileConverting =
-    status === 'loading-preview' ||
-    status === 'converting' ||
-    (convertedFile?.length > 0 &&
-      convertedFile[0].status === 'loading-preview') ||
-    false
+  const inReviewConverting = () => {
+    if (status === 'in-review') {
+      return (
+        [('converting', 'loading-preview')].includes(sourceFiles[0].status) ||
+        [('converting', 'loading-preview')].includes(convertedFile[0].status)
+      )
+    }
 
-  const disableUploadConvertedFile = status === 'new-upload' || isFileConverting
+    return false
+  }
+
+  const disableUploadSource =
+    [
+      'error',
+      'converting',
+      'failed',
+      'loading-preview',
+      'publishing',
+      'publish-failed',
+    ].includes(status) || inReviewConverting()
+
+  const disableUploadConverted =
+    [
+      'error',
+      'submission-errors',
+      'converting',
+      'tagging',
+      'failed',
+      'loading-preview',
+      'publishing',
+      'publish-failed',
+    ].includes(status) || inReviewConverting()
+
+  const disableUploadSupplementary =
+    [
+      'converting',
+      'loading-preview',
+      'failed',
+      'publishing',
+      'published',
+      'publish-failed',
+    ].includes(status) || inReviewConverting()
+
+  const disableUploadImages = disableUploadSupplementary
+  const disableUploadSupport = disableUploadSupplementary
+
+  const disableUploadPDFs =
+    [
+      'converting',
+      'tagging',
+      'loading-preview',
+      'failed',
+      'publishing',
+      'published',
+      'publish-failed',
+    ].includes(status) || inReviewConverting()
+
+  const disabledSubmit = () => {
+    if (sourceFiles.length === 0) {
+      return true
+    }
+
+    if (status === 'in-review') {
+      return sourceFiles[0].status !== 'new-upload'
+    }
+
+    if (sourceFiles.length > 0 && sourceFiles[0].status === 'new-upload') {
+      return false
+    }
+
+    const hasOldSource =
+      sourceFiles.length > 0 ? sourceFiles[0].status !== 'new-upload' : true
+
+    if (workflow !== 'pdf') {
+      return hasOldSource
+    }
+
+    return hasOldSource || status !== 'tagging'
+  }
+
+  const disableReloadPreview = () => {
+    if (convertedFile.length === 0) {
+      return true
+    }
+
+    if (convertedFile.length > 0 && convertedFile[0].status === 'new-upload') {
+      return false
+    }
+
+    if (sourceFiles.length > 0 && sourceFiles[0].status === 'new-upload') {
+      return true
+    }
+
+    if (inReviewConverting()) return true
+
+    return [
+      'submision-errors',
+      'conversion-errors',
+      'error',
+      'converting',
+      'loading-preview',
+      'failed',
+      'tagging',
+      'publishing',
+      'published',
+      'new-book',
+      'publish-failed',
+    ].includes(status)
+  }
   //  //#endregion
 
   // #region  supplementary files
-  const [deleteFile] = useMutation(query.DELETE_FILE)
+  const [deleteFile, { loading: deletingFile }] = useMutation(query.DELETE_FILE)
 
   const [uploadFiles, { loading: isLoadingSup }] = useMutation(
     query.UPLOAD_FILE,
+  )
+
+  const [uploadConvertedFiles, { loading: isLoadingConv }] = useMutation(
+    query.UPLOAD_CONVERT_FILE,
   )
 
   const uploadFilesFn = category => ({ fileUpload, dispatch }) => {
@@ -149,6 +266,28 @@ const Files = ({ values = {}, canUpload }) => {
         files: fileUpload,
         id,
         category,
+      },
+    })
+      .then(() => {
+        dispatch()
+      })
+      .catch(e => {
+        Notification({
+          type: 'danger',
+          message: e.message,
+          title: 'Error uploading file',
+        })
+      })
+  }
+
+  const uploadConvertedFilesFn = () => ({ fileUpload, dispatch }) => {
+    uploadConvertedFiles({
+      refetchQueries: [getOperationName(query.GET_BOOK_COMPONENT)],
+      variables: {
+        files: fileUpload,
+        id: bookId,
+        versionName: parseInt(versionName, 10),
+        category: 'converted',
       },
     })
       .then(() => {
@@ -221,6 +360,36 @@ const Files = ({ values = {}, canUpload }) => {
     return filesuploaded
   }
 
+  const optionsDownload = selectedRows => {
+    return [
+      {
+        title: 'Download selected',
+        value: 1,
+        disabled: (selectedRows && selectedRows.length > 0) === false,
+        onClick: () => {
+          // Call into the API to get the file download
+          // just selected rows will be included in ZIP.
+          if (selectedRows && selectedRows.length > 0)
+            window.location.href = onClickSelectedFilesDownload(
+              selectedRows,
+              values.id,
+            )
+        },
+      },
+      {
+        title: 'Download all',
+        value: 2,
+        disabled: false,
+        onClick: () => {
+          // Call into the API to get the file download
+          // all associated files will be included in ZIP.
+
+          window.location.href = onClickAllFilesDownload(values.id)
+        },
+      },
+    ]
+  }
+
   const isTagged = areFilesTaged()
   //  //#endregion
   return (
@@ -232,7 +401,7 @@ const Files = ({ values = {}, canUpload }) => {
               <>
                 <SourceFiles
                   checkboxColumn={checkboxColumn}
-                  disableUploadButton={isFileConverting}
+                  disableUploadButton={disableUploadSource}
                   files={sourceFiles}
                   hideButtonUpload={canUpload}
                   isUploading={isUploading}
@@ -250,17 +419,17 @@ const Files = ({ values = {}, canUpload }) => {
                 <ConvertedFiles
                   canUpload={isSysAdmin}
                   checkboxColumn={checkboxColumn}
-                  disableUploadButton={disableUploadConvertedFile}
+                  disableUploadButton={disableUploadConverted}
                   files={convertedFile}
-                  isUploading={isLoadingSup}
+                  isUploading={isLoadingConv}
                   refetchQueries={refetchQueriesFileVersion}
-                  saveFileFn={uploadFilesFn('converted')}
+                  saveFileFn={uploadConvertedFilesFn()}
                   sectionProps={sectionProps}
                   selectedRows={selectedRows}
                   setSelectedRows={setSelectedRows}
                   sourceFile={
-                    sourceFiles.length &&
-                    getSourceFileMatch(sourceFiles[0].name)
+                    values.metadata.filename &&
+                    getSourceFileMatch(values.metadata.filename)
                   }
                   validateFile={chapterIndependently}
                   versionName={versionName}
@@ -271,7 +440,8 @@ const Files = ({ values = {}, canUpload }) => {
                 <SupplementaryFiles
                   checkboxColumn={checkboxColumn}
                   deleteFileMutation={deleteFile}
-                  disableUploadButton={isFileConverting}
+                  deletingFile={deletingFile}
+                  disableUploadButton={disableUploadPDFs}
                   files={pdf || []}
                   hideButtonUpload={
                     workflow === 'pdf' ? allowPdfXmlVendor : canUpload
@@ -292,7 +462,8 @@ const Files = ({ values = {}, canUpload }) => {
               <SupplementaryFiles
                 checkboxColumn={checkboxColumn}
                 deleteFileMutation={deleteFile}
-                disableUploadButton={isFileConverting}
+                deletingFile={deletingFile}
+                disableUploadButton={disableUploadSupplementary}
                 files={supplementaryFiles}
                 hideButtonUpload={canUpload}
                 isUploading={isLoadingSup}
@@ -307,7 +478,8 @@ const Files = ({ values = {}, canUpload }) => {
                 canUpload={canUpload}
                 checkboxColumn={checkboxColumn}
                 deleteFileMutation={deleteFile}
-                disableUploadButton={isFileConverting}
+                deletingFile={deletingFile}
+                disableUploadButton={disableUploadImages}
                 files={images || []}
                 isUploading={isLoadingSup}
                 saveFileFn={uploadFilesFn('image')}
@@ -320,7 +492,8 @@ const Files = ({ values = {}, canUpload }) => {
               <Support
                 checkboxColumn={checkboxColumn}
                 deleteFileMutation={deleteFile}
-                disableUploadButton={isFileConverting}
+                deletingFile={deletingFile}
+                disableUploadButton={disableUploadSupport}
                 files={supportFiles || []}
                 hideButtonUpload={workflow === 'pdf' && canUpload}
                 isUploading={isLoadingSup}
@@ -341,35 +514,21 @@ const Files = ({ values = {}, canUpload }) => {
               />
             </Wrapper>
 
-            {isLoadingSubmit && (
-              <FixedLoader>
-                <Spinner />
-                Submitting files...
-              </FixedLoader>
-            )}
-            {reconvertingBc && (
-              <FixedLoader>
-                <Spinner />
-                Reloading Preview...
-              </FixedLoader>
-            )}
-
+            {isLoadingSubmit && <FixedLoader title="Submitting files..." />}
+            {reconvertingBc && <FixedLoader title=" Reloading preview..." />}
+            {loadingTagUpdate && <FixedLoader title=" Updateing tags ..." />}
+            {deletingFile && <FixedLoader title=" Deleting file ..." />}
             <ActionBar
               leftComponent={[
                 <Button
-                  disabled={
-                    !isTagged ||
-                    isLoadingSubmit ||
-                    status === 'converting' ||
-                    status === 'loading-preview'
-                  }
+                  disabled={!isTagged || isLoadingSubmit || disabledSubmit()}
                   key="sumbit"
                   onClick={() => submitComponents()}
                 >
                   Submit
                 </Button>,
                 <Button
-                  // disabled={status !== 'error'}
+                  disabled={disableReloadPreview()}
                   key="book"
                   onClick={() => {
                     reconvertBookComponent({
@@ -377,6 +536,14 @@ const Files = ({ values = {}, canUpload }) => {
                       variables: {
                         id,
                       },
+                    }).catch(res => {
+                      console.error(res)
+
+                      Notification({
+                        message: 'Could not reload preview',
+                        type: 'danger',
+                        title: 'Error',
+                      })
                     })
                   }}
                   outlined
@@ -386,22 +553,23 @@ const Files = ({ values = {}, canUpload }) => {
                 </Button>,
               ]}
               rightComponent={[
-                <Button
-                  disabled={selectedRows.length === 0}
+                <Dropdown
+                  dataTestId="files-tab-downloader"
+                  direction="up"
+                  disabled={
+                    chapterIndependently
+                      ? ['new-book', 'new-version'].includes(status)
+                      : ['new-book', 'new-version'].includes(bookStatus)
+                  }
                   icon="download"
+                  itemsList={optionsDownload(selectedRows)}
                   key="book"
-                  onClick={() => {
-                    // TO DO -- this is not working, but there's no api on the backend to download multiple files yet
-                    selectedRows.map(
-                      row =>
-                        (window.location.href = `${config['pubsweet-client'].baseUrl}/downloadFileVersion?id=${row} `),
-                    )
-                  }}
                   outlined
+                  primary
                   status="primary"
                 >
                   Download
-                </Button>,
+                </Dropdown>,
               ]}
             />
           </Root>

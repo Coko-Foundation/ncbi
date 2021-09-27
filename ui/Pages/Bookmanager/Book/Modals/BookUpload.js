@@ -152,7 +152,7 @@ export default ({ book }) => {
       </ActionButton>
 
       {!conversionBulkFinished && !modalIsOpen && !isEmpty(currentFile) && (
-        <FixedLoader>
+        <FixedLoader hideSpiner>
           <ProgressBar
             circleOneStroke="#d9edfe"
             circleTwoStroke="#0B65CB"
@@ -292,12 +292,21 @@ export default ({ book }) => {
                 variables: {
                   files: fileList
                     .filter(f => f.status !== 'uploaded')
-                    .map(file =>
-                      Object.assign({ data: file }, { fileSize: file.size }),
-                    ),
+                    .map(file => Object.assign({ data: file })),
                   id: book.id,
+                  category: 'source',
                 },
               })
+                .catch(err => {
+                  console.error(err)
+
+                  Notification({
+                    message: 'Could not upload',
+                    type: 'danger',
+                    title: 'Error',
+                  })
+                })
+                .finally(() => setIsOpen(false))
             }}
             status="primary"
           >

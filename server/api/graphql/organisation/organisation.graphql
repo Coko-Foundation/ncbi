@@ -1,7 +1,7 @@
 type Organisation {
   id: ID!
   name: String!
-  email: String!
+  collections: [Collection]
   abbreviation: String!
   publisherId: String
   agreement: Boolean
@@ -11,16 +11,24 @@ type Organisation {
 }
 
 type OrganisationSettings {
-  collections: Boolean
+  collections: CollectionType
   word: Boolean
   xml: Boolean
   pdf: Boolean
-  type: String
+  type: TypeOrg
+}
+type CollectionType {
+  funded: Boolean
+  bookSeries: Boolean
+}
+
+type TypeOrg {
+  publisher: Boolean
+  funder: Boolean
 }
 
 input CreateOrganisationInput {
   name: String!
-  email: String!
   abbreviation: String!
   agreement: Boolean
   teams: [TeamInput]
@@ -30,7 +38,7 @@ input CreateOrganisationInput {
 input UpdateOrganisationInput {
   id: ID!
   name: String
-  email: String
+
   agreement: Boolean
   teams: [TeamInput]
   settings: OrganisationSettingsInput
@@ -42,17 +50,24 @@ type OrganisationOutput {
 }
 
 input OrganisationSettingsInput {
-  collections: Boolean
+  collections: CollectionsInput
   word: Boolean
   xml: Boolean
   pdf: Boolean
-  type: String
+  type: TypeInput
+}
+input CollectionsInput {
+  funded: Boolean
+  bookSeries: Boolean
+}
+input TypeInput {
+  publisher: Boolean
+  funder: Boolean
 }
 
 input CheckAllOrganisationInput {
   id: ID
   name: String
-  email: String
   agreement: Boolean
 }
 

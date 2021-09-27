@@ -5,6 +5,7 @@
 /* eslint-disable no-restricted-syntax */
 /* eslint-disable no-await-in-loop */
 const config = require('config')
+const path = require('path')
 const stream = require('stream')
 const Zip = require('adm-zip')
 const { File } = require('@pubsweet/models')
@@ -108,28 +109,29 @@ class ExtractFiles {
   }
 
   async fileSave(data) {
-    const fileService = new File({
+    return await File.query(this.transaction).insert({
       category: data.category,
-      fileSize: Buffer.byteLength(data.source),
-      mimeType: await FileType.fromBuffer(data.source).mime,
+      mimeType:
+        ((await FileType.fromBuffer(data.source)) || {}).mime ||
+        `application/${path.extname(data.filename).substr(1)}`,
       name: data.filename,
       source: data.source,
     })
-
-    return await fileService.save(this.transaction)
   }
 
   async image(files) {
     const fileNames = Object.keys(files)
 
+    // Make sure we dont match on things like __MACOSX/._manifest.txt
     const filenames = fileNames.filter(
       file =>
-        file.toLowerCase().endsWith('.jpg') ||
-        file.toLowerCase().endsWith('.jpeg') ||
-        file.toLowerCase().endsWith('.png') ||
-        file.toLowerCase().endsWith('.gif') ||
-        file.toLowerCase().endsWith('.tif') ||
-        file.toLowerCase().endsWith('.tiff'),
+        file.toLowerCase().startsWith('__macosx') !== true &&
+        (file.toLowerCase().endsWith('.jpg') ||
+          file.toLowerCase().endsWith('.jpeg') ||
+          file.toLowerCase().endsWith('.png') ||
+          file.toLowerCase().endsWith('.gif') ||
+          file.toLowerCase().endsWith('.tif') ||
+          file.toLowerCase().endsWith('.tiff')),
     )
 
     const source = {}
@@ -156,9 +158,10 @@ class ExtractFiles {
 
     const filenames = fileNames.filter(
       file =>
-        file.includes('eXtyles') ||
-        file.includes('meta.xml') ||
-        file.includes('manifest.txt'),
+        file.toLowerCase().startsWith('__macosx') !== true &&
+        (file.includes('eXtyles') ||
+          file.includes('meta.xml') ||
+          file.includes('manifest.txt')),
     )
 
     const source = {}

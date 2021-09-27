@@ -1,7 +1,7 @@
 # IMAGE FOR BUILDING
-FROM node:12.20-alpine
+FROM node:12.22-buster-slim
 
-RUN apk add --no-cache git python make g++
+RUN apt-get update && apt-get install -y git python make g++
 
 WORKDIR /home/node/app
 
@@ -32,7 +32,7 @@ RUN yarn pubsweet build
 ######################################################################
 
 # IMAGE FOR RUNNING
-FROM node:12.20-alpine as server
+FROM node:12.22-buster-slim as server
 
 WORKDIR /home/node/app
 

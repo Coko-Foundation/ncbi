@@ -1,5 +1,6 @@
 /* eslint-disable react/prop-types */
 import React, { useState, useEffect } from 'react'
+import styled from 'styled-components'
 import merge from 'deepmerge'
 import { get } from 'lodash'
 
@@ -8,11 +9,18 @@ import useCustomQuery from '../common/useCustomQuery'
 import { ActionBar, ButtonGroup } from './common'
 import Pagination from './Datatable/Pagination'
 
+const Wrapper = styled.div`
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+`
+
 export default ({
   tools,
   toolBarProps,
   pushRightAfter,
   children,
+  className,
   selected,
   query,
   target,
@@ -114,7 +122,7 @@ export default ({
   }
 
   return (
-    <>
+    <Wrapper className={className}>
       {children({
         checkboxColumn,
         count,
@@ -179,6 +187,6 @@ export default ({
           }
         />
       )}
-    </>
+    </Wrapper>
   )
 }

@@ -164,33 +164,30 @@ export const dragComponentFn = async ({
   moveIndex,
   client,
   data,
+  bookData,
 }) => {
   const source = monitor.getItem()
   const sourceRow = source.row
   const returnObj = source
 
   // get old data from main query
-  const dataUpdate = cloneDeep(
-    client.readQuery({
-      query: query.GET_BOOK_USERS,
-      variables: {
-        id: data.getBook.id,
-        input: {
-          skip: 0,
-          sort: { direction: 'asc', field: ['username'] },
-          take: 10,
+  const dataUpdate =
+    cloneDeep(
+      client.readQuery({
+        query: query.GET_BOOK_USERS,
+        variables: {
+          id: data.getBook.id,
+          input: {
+            skip: 0,
+            sort: { direction: 'asc', field: ['username'] },
+            take: 10,
+          },
         },
-      },
-    }),
-  )
+      }),
+    ) || bookData
 
   if (!moveIndex) {
-    const divComps = dataUpdate.getBook.divisions.find(
-      x => x.id === targetRow.divisionId,
-    )
-
-    moveIndex =
-      divComps.bookComponents.findIndex(x => x === targetRow.id) || null
+    moveIndex = 0
   }
 
   const divisions = cloneDeep(dataUpdate.getBook.divisions)
@@ -468,31 +465,6 @@ export const LastPublishedDate = ({ bookComponent }) => {
 export const StatusView = ({ bookComponent, book }) => {
   if (!book.settings.chapterIndependently) {
     return <Status hasBackground status={book.status} />
-  }
-
-  const multiplePublishedVersions =
-    book?.settings?.multiplePublishedVersions || false
-
-  const nextVersion = bookComponent.publishedVersions.find(
-    bc =>
-      parseInt(bookComponent.versionName, 10) + 1 ===
-      parseInt(bc.versionName, 10),
-  )
-
-  if (
-    nextVersion &&
-    multiplePublishedVersions &&
-    nextVersion.status === 'published'
-  ) {
-    return null
-  }
-
-  if (
-    !multiplePublishedVersions &&
-    nextVersion &&
-    nextVersion.status === 'published'
-  ) {
-    return null
   }
 
   const revise = bookComponent.reviewsResponse.filter(

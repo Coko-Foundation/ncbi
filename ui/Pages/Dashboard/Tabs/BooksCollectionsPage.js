@@ -3,11 +3,10 @@
 
 import React, { useContext, useState } from 'react'
 import styled from 'styled-components'
-import { debounce } from 'lodash'
-
+import { debounce, uniq } from 'lodash'
+import moment from 'moment'
 import { TextField } from '@pubsweet/ui'
 import { grid } from '@pubsweet/ui-toolkit'
-
 import query from '../graphql'
 import ConstantsContext from '../../../../app/constantsContext'
 import { Table } from '../../../components/Datatable'
@@ -21,17 +20,13 @@ import {
   SvgIcon,
   TableWithToolbar,
 } from '../../../components'
+import { getLongDate } from '../../../common/utils'
 
 import SelectField from '../../../components/FormElements/SelectField'
-
+import { ErrorIcon, QueryIcon } from '../../../components/Icons'
 // import CurrentUserContext from '../../../../app/userContext'
 
-import {
-  DeleteBulk,
-  ArchiveBulk,
-  DownloadBulk,
-  PublishBulk,
-} from '../BulkActions'
+import { DeleteBulk } from '../BulkActions'
 import CreateBook from '../Modals/CreateBook'
 
 import Collection from '../Modals/CreateCollection'
@@ -139,6 +134,40 @@ const BooksCollectionsPage = ({
 
   const bookQuery = query.GET_DASHBOARD
 
+  const getErrorAsignees = (errors, chapterIndependently) => {
+    const asignes = errors
+      .filter(x => x.severity === 'error')
+      .map(x => x.assignee)
+
+    const unique = uniq(asignes).filter(x => x && x.toLowerCase() !== 'unknown')
+
+    if (unique.length) {
+      return chapterIndependently ? (
+        <ErrorIcon title="Chapters have errors" />
+      ) : (
+        <>
+          <ErrorIcon /> {unique.join(' | ')}
+        </>
+      )
+    }
+
+    return ''
+  }
+
+  const getWarnings = (errors, chapterIndependently) => {
+    const warnings = errors.filter(err => err.severity === 'query')
+
+    if (warnings.length) {
+      return chapterIndependently ? (
+        <QueryIcon title="Chapters have errors with severity Query" />
+      ) : (
+        <Status status="query" />
+      )
+    }
+
+    return ''
+  }
+
   const columns = [
     {
       cellRenderer: () => ({ cellData }) => (
@@ -147,7 +176,7 @@ const BooksCollectionsPage = ({
       ),
       dataKey: 'workflow',
       disableSort: true,
-      width: 100,
+      width: 120,
       label: 'Source',
     },
     {
@@ -171,7 +200,7 @@ const BooksCollectionsPage = ({
       },
       dataKey: 'workflow',
       disableSort: true,
-      width: 70,
+      width: 100,
       label: 'Type',
     },
     {
@@ -193,29 +222,62 @@ const BooksCollectionsPage = ({
       label: 'Title',
     },
     {
+      cellRenderer: () => ({ cellData }) => (
+        <span title={getLongDate(cellData)}>{moment(cellData).fromNow()}</span>
+      ),
+      dynamicHeight: true,
+      dataKey: 'updated',
+      disableSort: true,
+      label: 'Last Updated',
+      width: 300,
+    },
+    {
       cellRenderer: () => ({ cellData, rowData }) => (
         <Status status={cellData} />
       ),
       dataKey: 'status',
       disableSort: true,
-      width: 300,
+      width: 400,
       label: 'Status',
     },
-
-    // {
-    //   cellRenderer: () => ({ cellData, rowData }) => (
-    //     <span title={cellData}>{new Date(cellData).toLocaleDateString()}</span>
-    //   ),
-    //   dynamicHeight: true,
-    //   dataKey: 'updated',
-    //   disableSort: true,
-    //   label: 'Last Published',
-    // },
+    {
+      cellRenderer: () => ({ cellData, rowData }) => {
+        return (
+          <>
+            {[
+              'error',
+              'submission-errors',
+              'conversion-errors',
+              'loading-errors',
+              'in-production',
+            ].includes(cellData) &&
+              getErrorAsignees(
+                rowData.errors,
+                rowData.settings.chapterIndependently,
+              )}
+            {[
+              'preview',
+              'pre-published',
+              'published',
+              'in-production',
+            ].includes(cellData) &&
+              getWarnings(
+                rowData.errors,
+                rowData.settings.chapterIndependently,
+              )}
+          </>
+        )
+      },
+      dataKey: 'status',
+      disableSort: true,
+      width: 400,
+      label: 'Errors',
+    },
   ]
 
   const tools = {
-    left: [PublishBulk],
-    right: [DownloadBulk, ArchiveBulk, DeleteBulk],
+    left: [],
+    right: [DeleteBulk], // [DownloadBulk, ArchiveBulk, DeleteBulk],
   }
 
   useMenu({
@@ -270,6 +332,21 @@ const BooksCollectionsPage = ({
         operator: { eq: organizationid },
       })
 
+  const queryVariables = {
+    input: {
+      skip: 0,
+      sort: { direction: 'desc', field: ['updated'] },
+      take: 10,
+      search: {
+        criteria,
+      },
+    },
+  }
+
+  const canCreateColl =
+    organization?.settings.collections?.funded ||
+    organization?.settings.collections?.bookSeries
+
   return (
     <Root>
       <Top>
@@ -277,7 +354,7 @@ const BooksCollectionsPage = ({
           {canCreateBookCollection && (
             <ButtonGroup>
               <CreateBook organization={organization} />
-              <Collection organization={organization} />
+              {canCreateColl && <Collection organization={organization} />}
             </ButtonGroup>
           )}
 
@@ -338,7 +415,6 @@ const BooksCollectionsPage = ({
                 { value: 'error', label: s('status.error') },
                 { value: 'preview', label: s('status.preview') },
                 { value: 'in-review', label: s('status.inReview') },
-                { value: 'pre-published', label: s('status.pre-published') },
                 { value: 'published', label: s('status.published') },
               ]}
               placeholder="Status"
@@ -352,16 +428,7 @@ const BooksCollectionsPage = ({
         query={bookQuery}
         target="getDashboard"
         tools={tools}
-        variables={{
-          input: {
-            skip: 0,
-            sort: { direction: 'asc', field: ['title'] },
-            take: 10,
-            search: {
-              criteria,
-            },
-          },
-        }}
+        variables={queryVariables}
       >
         {({
           checkboxColumn,
@@ -401,19 +468,9 @@ const BooksCollectionsPage = ({
             }}
             rowHeight={100}
             selectedRows={selectedRows}
-            // setPagination={setPagination}
             setSelectedRows={setSelectedRows}
             target="getBooks"
-            variables={{
-              input: {
-                skip: 0,
-                sort: { direction: 'asc', field: ['title'] },
-                take: 10,
-                search: {
-                  criteria,
-                },
-              },
-            }}
+            variables={queryVariables}
           />
         )}
       </TableWithToolbar>

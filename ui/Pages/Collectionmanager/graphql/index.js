@@ -25,7 +25,6 @@ const GET_COLLECTION = gql`
         toc {
           contributors
           publisher
-          publication_date
         }
         author_manuscript
         published_pdf
@@ -105,7 +104,6 @@ const UPDATE_COLLECTION = gql`
         toc {
           contributors
           publisher
-          publication_date
         }
         author_manuscript
         published_pdf

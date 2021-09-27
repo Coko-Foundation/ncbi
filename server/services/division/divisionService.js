@@ -75,14 +75,12 @@ class DivisionService {
 
   async addBookComponents(bookComponent) {
     await this.findAndRemoveFromDivision(bookComponent)
+    const baseModelComponents = this.baseModel.bookComponents
+    baseModelComponents.unshift(bookComponent[0].id)
 
-    bookComponent.forEach(bc => {
-      if (bc.componentType === 'part') {
-        this.baseModel.bookComponents.unshift([bc.id])
-      } else {
-        this.baseModel.bookComponents.push(bc.id)
-      }
-    })
+    await Division.query(this.transaction)
+      .where('id', this.baseModel.id)
+      .patch({ bookComponents: baseModelComponents })
 
     await BookComponent.query(this.transaction)
       .patch({ divisionId: this.baseModel.id })
@@ -91,7 +89,9 @@ class DivisionService {
         bookComponent.map(bcv => bcv.id),
       )
 
+    this.baseModel.bookComponents = baseModelComponents
     const orderService = new BookComponentOrder(this)
+
     await orderService.orderBy()
   }
 

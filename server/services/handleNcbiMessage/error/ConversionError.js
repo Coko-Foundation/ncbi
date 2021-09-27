@@ -3,6 +3,7 @@ const notify = require('../../notify')
 const Error = require('./error')
 
 class ConversionError extends Error {
+  errorCategory = 'conversion-errors'
   async handleError() {
     await this.saveErrors()
 

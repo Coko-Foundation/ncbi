@@ -58,7 +58,7 @@ const Basic = ({
   organization,
   isValid,
 }) => {
-  const { pdf, word, xml, type: organizationType } = organization?.settings
+  const { pdf, word, xml } = organization?.settings
 
   useEffect(() => {
     if (values.workflow === WORD) {
@@ -90,12 +90,23 @@ const Basic = ({
     { label: 'XML', value: 'xml', isDisabled: !xml },
   ]
 
+  const collections = organization?.collections.map(x => ({
+    label: x.title,
+    value: x.id,
+  }))
+
   return (
     <div>
       <Form onSubmit={handleSubmit}>
         <strong>{s('book.contentSubmition')}</strong>
         <ColumnWraper>
           <Column grow={0}>
+            <Field
+              component={SelectComponent}
+              label={`${s('form.collection')}`}
+              name="collectionId"
+              options={collections}
+            />
             <Field
               component={SelectComponent}
               disabled={disableWorkflow}
@@ -131,7 +142,7 @@ const Basic = ({
                   {s('book.individualchapters')}
                 </Label>
               </Column>
-              {organizationType === 'funder' && (
+              {/* {organizationType.funder && (
                 <Column grow={0}>
                   <div>{s('form.contentType')}:</div>
                   <Label>
@@ -172,7 +183,7 @@ const Basic = ({
                     {s('form.prepublicationdraft')}
                   </Label>
                 </Column>
-              )}
+              )} */}
             </ColumnWraper>
           </Column>
         </ColumnWraper>
@@ -241,6 +252,7 @@ const FormBook = withFormik({
 
     return {
       title: (values || {}).name || '',
+      collectionId: null,
       organisationId: organization.id,
       workflow: selectedWorkfolow,
       settings: {

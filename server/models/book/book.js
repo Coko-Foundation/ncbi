@@ -4,6 +4,8 @@ const { Model } = require('objection')
 const BaseModel = require('@pubsweet/base-model')
 const { Team } = require('@pubsweet/models')
 
+// const { StatusService } = require('../../services/statusService/statusService')
+
 class Book extends BaseModel {
   constructor(properties) {
     super(properties)
@@ -13,6 +15,24 @@ class Book extends BaseModel {
   static get tableName() {
     return 'books'
   }
+
+  // static async beforeInsert({ transaction, inputItems }) {
+  //   super.beforeInsert()
+  //   const item = [inputItems]
+
+  //   if (item.status) {
+  //     this.status = await StatusService.updateEntity(item, transaction)
+  //   }
+  // }
+
+  // static async beforeUpdate({ transaction, asFindQuery }) {
+  //   super.beforeUpdate()
+
+  //   if (this.status) {
+  //     const [entity] = await asFindQuery()
+  //     this.status = await StatusService.updateEntity(entity, transaction)
+  //   }
+  // }
 
   static get relationMappings() {
     const { model: Organisation } = require('../organisation')
@@ -67,13 +87,9 @@ class Book extends BaseModel {
         agreement: {
           type: ['boolean', false],
         },
-        collections: {
-          default: [],
-          items: {
-            format: 'uuid',
-            type: ['string', 'null'],
-          },
-          type: 'array',
+        collectionId: {
+          format: 'uuid',
+          type: ['string', 'null'],
         },
         divisions: {
           default: [],
@@ -94,6 +110,10 @@ class Book extends BaseModel {
           type: ['string', 'null'],
         },
         fileAbstract: {
+          format: 'uuid',
+          type: ['string', 'null'],
+        },
+        fileToc: {
           format: 'uuid',
           type: ['string', 'null'],
         },
@@ -236,7 +256,8 @@ class Book extends BaseModel {
             eachChapter: false,
             multiplePublishedVersions: false,
             publishPdfDownload: false,
-            requireApprovalPreview: false,
+            approvalOrgAdminEditor: false,
+            approvalPreviewer: false,
             ignoreBookOrderFile: false,
             toc: {
               allTitle: false,
@@ -287,7 +308,10 @@ class Book extends BaseModel {
             publishPdfDownload: {
               type: ['boolean', false],
             },
-            requireApprovalPreview: {
+            approvalOrgAdminEditor: {
+              type: ['boolean', false],
+            },
+            approvalPreviewer: {
               type: ['boolean', false],
             },
             toc: {
@@ -326,17 +350,23 @@ class Book extends BaseModel {
         status: {
           enum: [
             'new-book',
+            'submission-errors',
             'new-upload',
-            'converting',
             'in-production',
-            'error',
+            'converting',
+            'tagging',
+            'failed',
+            'conversion-errors',
+            'loading-preview',
+            'loading-errors',
             'preview',
             'in-review',
-            'pre-published',
+            'approve',
             'published',
             'publishing',
+            'publish-failed',
+            'error', // TODO deprecated after changing the errors
             'new-version',
-            'loading-preview',
           ],
           type: ['string', 'new-book'],
         },
@@ -365,10 +395,10 @@ class Book extends BaseModel {
     return this.$query().joinEager('organisation')
   }
 
-  getDivisions() {
+  getDivisions(trx) {
     const { model: Division } = require('../division')
 
-    return this.$query()
+    return this.$query(trx)
       .joinEager('divisions')
       .orderByRaw(
         `array_position(array['${Division.DivisionConfig.join(
@@ -387,8 +417,8 @@ class Book extends BaseModel {
     return BookComponent.query().where(whereClause)
   }
 
-  getFile() {
-    return this.$query().joinEager('bookCover')
+  getFile(trx) {
+    return this.$query(trx).joinEager('bookCover')
   }
 
   getFileAbstract() {
@@ -405,66 +435,150 @@ class Book extends BaseModel {
     })
 
     if (this.settings.chapterIndependently) {
-      if (
-        bookComponents.every(bc => bc.status === bookComponents[0].status) &&
-        this.status !== bookComponents[0].status
-      ) {
+      if (bookComponents.every(bc => bc.status === bookComponents[0].status)) {
         status = bookComponents[0].status
-      } else if (this.status !== 'in-production') {
+      } else {
         status = 'in-production'
       }
     } else {
-      const bookComponent = new BookComponent(bookComponents[0])
+      const bookComponentFiles = await BookComponent.latestComponentFiles(
+        bookComponents[0],
+        null,
+        transaction,
+      )
 
-      const [
-        bookComponentFile,
-      ] = await bookComponent.getLatestBookComponentFiles('source', transaction)
+      const sourceAndConverted = bookComponentFiles.filter(
+        bcf => bcf.category === 'source' || bcf.category === 'converted',
+      )
 
-      if (this.status !== bookComponentFile.status) {
-        status = bookComponentFile.status
+      if (sourceAndConverted.length > 0) {
+        status = bookComponents[0].status
       }
     }
 
     if (status) {
-      await Book.query(transaction)
-        .patch({ status })
-        .findOne({ id: this.id })
-        .debug()
+      await Book.query(transaction).patch({ status }).findOne({ id: this.id })
     }
   }
 
-  async getBookComponentsByDivision(options) {
+  // eslint-disable-next-line class-methods-use-this
+  async filterUUIDsByLatestPyublishedVersion(uuidx) {
     const { model: BookComponent } = require('../bookComponent')
-    const { divisions } = await this.baseModel.getDivisions()
+
+    const latestPublishedVersion = await BookComponent.query()
+      .where({
+        status: 'published',
+        componentType: 'chapter',
+      })
+      .andWhere(builder => {
+        builder.orWhere({
+          id: uuidx,
+          parentId: null,
+        })
+
+        builder.orWhere({
+          parentId: uuidx,
+        })
+      })
+      .orderByRaw('book_component.version_name::int desc')
+      .limit(1)
+
+    if (latestPublishedVersion && latestPublishedVersion.length === 1) {
+      return latestPublishedVersion[0].id
+    }
+
+    return uuidx
+  }
+
+  // eslint-disable-next-line class-methods-use-this
+  async loadBookComponents(bookComponentUUIDArray, options) {
+    const { model: BookComponent } = require('../bookComponent')
+    const partsOn = options.group_chapters_in_parts === true
+
+    bookComponentUUIDArray = await Promise.all(
+      bookComponentUUIDArray.map(async uuidx => {
+        return this.filterUUIDsByLatestPyublishedVersion(uuidx)
+      }),
+    )
+
+    let bcs = await BookComponent.query()
+      .skipUndefined()
+      .whereIn('id', bookComponentUUIDArray)
+      .andWhere(builder => {
+        if (((options || {}).statusfilter || []).length > 0) {
+          builder.orWhereIn('status', (options || {}).statusfilter)
+        }
+
+        if (partsOn) {
+          builder.orWhereIn('component_type', ['part'])
+        }
+      })
+      .orderByRaw(
+        `array_position(array['${bookComponentUUIDArray.join(
+          "'::uuid,'",
+        )}'::uuid], id)`,
+      )
+
+    return (bcs = await Promise.all(
+      (bcs || []).map(async bookComponent => {
+        bookComponent.convertedFile = await BookComponent.getFiles({})
+          .where({ 'book_component_files.category': 'converted' })
+          .for(bookComponent.id)
+          .orderByRaw('book_component_files.version_name::int desc')
+
+        return bookComponent
+      }),
+    ))
+  }
+
+  async getBookComponentsByDivision(options) {
+    const { divisions } = await this.getDivisions()
+
+    const partsOn = options.group_chapters_in_parts === true
 
     return Promise.all(
       divisions.map(async division => {
         if (division.bookComponents.length > 0) {
-          division.bookComponents = await BookComponent.query()
-            .skipUndefined()
-            .whereIn('id', division.bookComponents)
-            .andWhere(builder => {
-              if (((options || {}).statusfilter || []).length > 0) {
-                builder.whereIn('status', (options || {}).statusfilter)
-              }
-            })
-            .orderByRaw(
-              `array_position(array['${division.bookComponents.join(
-                "'::uuid,'",
-              )}'::uuid], id)`,
-            )
+          division.bookComponents = await this.loadBookComponents(
+            division.bookComponents,
+            options,
+          )
         }
 
-        division.bookComponents = await Promise.all(
-          (division.bookComponents || []).map(async bookComponent => {
-            bookComponent.convertedFile = await BookComponent.getFiles({})
-              .where({ 'book_component_files.category': 'converted' })
-              .for(bookComponent.id)
-              .orderByRaw('book_component_files.version_name::int desc')
+        // Second level of hierarchy
 
-            return bookComponent
-          }),
-        )
+        if (partsOn && division.bookComponents) {
+          division.bookComponents = await Promise.all(
+            division.bookComponents.map(async bc => {
+              if (bc.bookComponents.length > 0) {
+                bc.secondLevel = await this.loadBookComponents(
+                  bc.bookComponents,
+                  options,
+                )
+
+                // Go down one more level. This is the third, and last, in the allowed hierarchy
+                bc.secondLevelbook = await Promise.all(
+                  bc.secondLevel.map(async bc2nd => {
+                    if (bc2nd.bookComponents.length > 0) {
+                      bc2nd.secondLevel = await this.loadBookComponents(
+                        bc2nd.bookComponents,
+                        options,
+                      )
+                    } else {
+                      bc2nd.secondLevel = []
+                    }
+
+                    return bc
+                  }),
+                )
+              } else {
+                bc.secondLevel = []
+              }
+
+              return bc
+            }),
+          )
+        }
 
         return division
       }),

@@ -141,6 +141,14 @@ const bookComponent = `
     givenName
     surname
   }
+  errors {
+      id
+      noticeTypeName
+      severity
+      assignee
+      message
+      bookComponentId
+  }
 `
 
 const GET_BOOK_USERS = gql`
@@ -209,9 +217,27 @@ const GET_BOOK_USERS = gql`
         divisionId
         versionName
         status
+        errors {
+          id
+          noticeTypeName
+          severity
+          assignee
+          message
+          bookComponentId
+        }
         sourceFiles {
           id
           status
+          id
+          created
+          updated
+        }
+        convertedFile {
+          id
+          status
+          id
+          created
+          updated
         }
          teams {
           id
@@ -259,6 +285,7 @@ const GET_BOOK_USERS = gql`
           author {
             ${editorAuthor}
           }
+          chapter_number
           book_component_id
           language
           alt_title
@@ -300,7 +327,8 @@ const GET_BOOK_USERS = gql`
         eachChapter
         multiplePublishedVersions
         publishPdfDownload
-        requireApprovalPreview
+        approvalOrgAdminEditor
+        approvalPreviewer
         group_chapters_in_parts
         add_body_to_parts
         toc {
@@ -413,6 +441,39 @@ const UPDATE_BOOK = gql`
                 type
                 value
               }
+      }
+    }
+  }
+`
+
+const UPDATE_COLLECTION = gql`
+  mutation($id: ID!, $input: UpdateCollectionInput) {
+    updateCollection(id: $id, input: $input) {
+      id
+      title
+      abstract
+      abstractTitle
+      domain
+      settings {
+        group_books_by
+        order_books_by
+        author_manuscript
+        published_pdf
+        prepublication_draft
+        collectionType
+
+        approvalOrgAdminEditor
+        approvalPreviewer
+        toc {
+          contributors
+          publisher
+        }
+      }
+
+      metadata {
+        pub_date
+        pub_loc
+        pub_name
       }
     }
   }
@@ -546,8 +607,8 @@ const SUBMIT_BOOK_COMPONENTS = gql`
 `
 
 const UPLOAD_CONVERT_FILE = gql`
-  mutation uploadConvertFiles($files: [FileUploadInput!], $id: ID! $versionName: Int) {
-    uploadConvertFiles(files: $files, id: $id, versionName: $versionName) {
+  mutation uploadConvertFiles($files: [FileUploadInput!], $id: ID! $versionName: Int, $category: String!) {
+    uploadConvertFiles(files: $files, id: $id, versionName: $versionName, category: $category) {
       id
       title
       bookComponents {
@@ -769,17 +830,6 @@ mutation publishBookComponents(
   }
 `
 
-const BOOK_COMPONENT_READY_TO_PUBLISH = gql`
-  mutation readyToPublishComponents(
-    $bookComponents: [UpdateBookComponentInput]
-  ) {
-    readyToPublishComponents(bookComponents: $bookComponents) {
-      id
-      status
-    }
-  }
-`
-
 const NEW_BOOK_COMPONENT_VERSION = gql`
 mutation createNewPublishedVersion($id: ID!) {
   createNewPublishedVersion(id:$id){
@@ -985,9 +1035,15 @@ const GET_ORGANISATION_USERS = gql`
     getOrganisation(input: $input, id: $id) {
       id
       name
-      email
       settings {
-        type
+        type {
+          publisher
+          funder
+        }
+        collections {
+          funded
+          bookSeries
+        }
       }
       teams {
         id
@@ -1218,6 +1274,7 @@ export default {
   UPDATE_BOOK_COMPONENTS,
   UPDATE_BOOK_COMPONENT_ORDER,
   UPDATETAGFILE,
+  UPDATE_COLLECTION,
   GET_BOOK_COMPONENT_ERRORS,
   GET_BOOK_USERS,
   GET_BOOK_DIVISIONS,
@@ -1233,7 +1290,6 @@ export default {
   UPLOAD_FILE,
   DELETE_FILE,
   BOOK_COMPONENT_PUBLISH,
-  BOOK_COMPONENT_READY_TO_PUBLISH,
   RECONVERT_FILE,
   NEW_BOOK_COMPONENT_VERSION,
   NEW_MESSAGE,

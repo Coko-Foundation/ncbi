@@ -3,7 +3,8 @@
 /* eslint-disable jsx-a11y/label-has-for */
 /* eslint-disable react/prop-types */
 import React, { useImperativeHandle, useContext } from 'react'
-import { withFormik, Form, Field } from 'formik'
+import { withFormik, Form, Field, ErrorMessage } from 'formik'
+import { grid } from '@pubsweet/ui-toolkit'
 import { ErrorText } from '@pubsweet/ui'
 import { isEmpty } from 'lodash'
 
@@ -21,14 +22,14 @@ import { getPdfDowloadSettings } from '../../../common/utils'
 
 const InputWrapperSpace = styled(InputWrapper)`
   justify-content: space-between;
+  margin-left: ${props => (props.isChildren ? grid(1) : 0)};
 
   div {
     display: flex;
   }
 `
 
-// eslint-disable-next-line no-unused-vars
-const [WORD, PDF, XML, FUNDER] = ['word', 'pdf', 'xml', 'funder']
+const [WORD, PDF, XML] = ['word', 'pdf', 'xml']
 
 const Basic = ({
   submitForm,
@@ -88,19 +89,19 @@ const Basic = ({
       value: 'manual',
       selected: true,
     },
-    { label: s('book.orderChapters.az'), value: 'alphabetical' },
+    { label: s('book.orderChapters.az'), value: 'title' },
     {
       label: s('book.orderChapters.chapterNumber'),
-      value: 'number',
+      value: 'metadata.chapter_number',
     },
-    {
-      label: s('book.orderChapters.dateCreated'),
-      value: 'created',
-    },
-    {
-      label: s('book.orderChapters.dateUpdated'),
-      value: 'updated',
-    },
+    // {
+    //   label: s('book.orderChapters.dateCreated'),
+    //   value: 'metadata.date_created',
+    // },
+    // {
+    //   label: s('book.orderChapters.dateUpdated'),
+    //   value: 'metadata.date_updated',
+    // },
   ]
 
   const displayheadingsOptions = [
@@ -152,22 +153,48 @@ const Basic = ({
                 />
               </InputWrapperSpace>
             )}
-
             <InputWrapperSpace>
               <label htmlFor="approvalPreview">
                 {s('book.requireApprovalPreview')}
               </label>
-
+            </InputWrapperSpace>
+            <InputWrapperSpace
+              isChildren
+              title={
+                book.workflow === WORD
+                  ? 'This setting is turned ON by defaut in word workflow'
+                  : ''
+              }
+            >
+              <label htmlFor="settings.approvalOrgAdminEditor">
+                {s('book.approvalOrgAdminEditor')}
+              </label>
               <Field
                 component={ToggleComponent}
-                name="settings.requireApprovalPreview"
+                disabled={book.workflow === WORD}
+                name="settings.approvalOrgAdminEditor"
+              />
+
+              <ErrorMessage
+                component={ErrorText}
+                name="settings.approvalOrgAdminEditor"
               />
             </InputWrapperSpace>
+            <InputWrapperSpace isChildren>
+              <label htmlFor="settings.approvalPreviewer">
+                {s('book.approvalPreviewer')}
+              </label>
+              <Field
+                component={ToggleComponent}
+                disabled
+                name="settings.approvalPreviewer"
+              />
 
-            <InputWrapperSpace
-              component={ErrorText}
-              name="settings.requireApprovalPreview"
-            />
+              <ErrorMessage
+                component={ErrorText}
+                name="settings.approvalPreviewer"
+              />
+            </InputWrapperSpace>
 
             {removeOptions && (
               <InputWrapper>
@@ -417,16 +444,19 @@ const FormBook = withFormik({
       book,
       settings: {
         citationType: null,
-        ignoreBookOrderFile: book?.settings?.chapterIndependently,
+        ignoreBookOrderFile: (book || {})?.settings?.chapterIndependently,
         multiplePublishedVersions:
           (values || {}).multiplePublishedVersions || false,
         publishPdfDownload: (values || {}).publishPdfDownload || false,
         createdisplayPDFDownload:
           (values || {}).createdisplayPDFDownload || false,
+        approvalOrgAdminEditor:
+          book.workflow === 'word' ||
+          (values || {}).settings?.approvalOrgAdminEditor ||
+          false,
+        approvalPreviewer: (values || {}).settings?.approvalPreviewer || false,
         wholeBook: false,
-
         eachChapter: (values || {}).eachChapter || false,
-        requireApprovalPreview: (values || {}).requireApprovalPreview || false,
         group_chapters_in_parts: false,
         add_body_to_parts: false,
         toc: {

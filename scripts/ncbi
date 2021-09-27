@@ -42,11 +42,16 @@ startApp () {
 }
 
 loadJobMessage () {
-  node ./server/services/kafkaService/messageProducer.js --message 88353b48-7e9c-47d7-b1f1-cc6094b5c5f6
+  node ./server/services/kafkaService/messageProducer.js --message 42ad1719-0f1b-4ae4-ab83-4d8686da679e
 }
 
 loadJobString () {
   node ./server/services/kafkaService/consoleProducer.js --topic submit_package_receipt
+  node ./server/services/kafkaService/consoleProducer.js --topic convert_word_book_chapter_receipt
+  node ./server/services/kafkaService/consoleProducer.js --topic ingest_book_chapter_receipt
+  node ./server/services/kafkaService/consoleProducer.js --topic ingest_book_wholebook_receipt
+  node ./server/services/kafkaService/consoleProducer.js --topic convert_xml_book_chapter_receipt
+  node ./server/services/kafkaService/consoleProducer.js --topic convert_xml_book_receipt
 }
 
 restartApp () {

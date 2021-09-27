@@ -82,19 +82,19 @@ const Basic = ({
       value: 'manual',
       selected: true,
     },
-    { label: s('book.orderChapters.az'), value: 'alphabetical' },
+    { label: s('book.orderChapters.az'), value: 'title' },
     {
       label: s('book.orderChapters.chapterNumber'),
-      value: 'number',
+      value: 'metadata.chapter_number',
     },
-    {
-      label: s('book.orderChapters.dateCreated'),
-      value: 'created',
-    },
-    {
-      label: s('book.orderChapters.dateUpdated'),
-      value: 'updated',
-    },
+    // {
+    //   label: s('book.orderChapters.dateCreated'),
+    //   value: 'metadata.date_created',
+    // },
+    // {
+    //   label: s('book.orderChapters.dateUpdated'),
+    //   value: 'metadata.date_updated',
+    // },
   ]
 
   const displayheadingsOptions = [
@@ -221,16 +221,44 @@ const Basic = ({
             <label htmlFor="settings.requireApprovalPreview">
               {s('book.requireApprovalPreview')}
             </label>
-            <Field
-              component={ToggleComponent}
-              name="settings.requireApprovalPreview"
-              readonly={editMode}
-            />
           </InputWrapper>
-          <ErrorMessage
-            component={ErrorText}
-            name="settings.requireApprovalPreview"
-          />
+          <ChildInput>
+            <InputWrapper
+              title={
+                (values?.workflow || '').includes('word')
+                  ? 'This setting is turned ON by defaut in word workflow'
+                  : ''
+              }
+            >
+              <label htmlFor="settings.approvalOrgAdminEditor">
+                {s('book.approvalOrgAdminEditor')}
+              </label>
+              <Field
+                component={ToggleComponent}
+                disabled={(values?.workflow || '').includes('word')}
+                name="settings.approvalOrgAdminEditor"
+              />
+            </InputWrapper>
+            <ErrorMessage
+              component={ErrorText}
+              name="settings.approvalOrgAdminEditor"
+            />
+
+            <InputWrapper>
+              <label htmlFor="settings.approvalPreviewer">
+                {s('book.approvalPreviewer')}
+              </label>
+              <Field
+                component={ToggleComponent}
+                disabled
+                name="settings.approvalPreviewer"
+              />
+            </InputWrapper>
+            <ErrorMessage
+              component={ErrorText}
+              name="settings.approvalPreviewer"
+            />
+          </ChildInput>
           <InputWrapper>
             <label htmlFor="settings.citationType">
               {s('book.citationType.name')}
@@ -399,10 +427,11 @@ const FormBookSettings = withFormik({
       multiplePublishedVersions:
         (values || {}).settings.multiplePublishedVersions || false,
       publishPdfDownload: (values || {}).settings.publishPdfDownload || false,
+      approvalOrgAdminEditor:
+        (values || {}).settings.approvalOrgAdminEditor || false,
+      approvalPreviewer: (values || {}).settings.approvalPreviewer || false,
       wholeBook: (values || {}).settings.wholeBook || false,
       eachChapter: (values || {}).settings.eachChapter || false,
-      requireApprovalPreview:
-        (values || {}).settings.requireApprovalPreview || false,
       formatPublicationDate:
         (values || {}).settings.formatPublicationDate || false,
       formatChapterDate: (values || {}).settings.formatChapterDate || null,

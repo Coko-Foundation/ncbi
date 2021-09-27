@@ -13,7 +13,6 @@ import {
   ButtonGroup,
   Button,
   FixedLoader,
-  Spinner,
 } from '../../../components'
 
 const Wrapper = styled.div`
@@ -21,13 +20,11 @@ const Wrapper = styled.div`
   flex-direction: column;
   height: 100%;
   width: 100%;
-
-  > form {
-    flex-grow: 1;
-  }
 `
 
 const ContentWraper = styled.div`
+  flex-grow: 1;
+  overflow-y: auto;
   padding: 8px;
 `
 
@@ -37,8 +34,6 @@ const SettingsOrganisation = ({ organization }) => {
   const [updateOrg, { loading }] = useMutation(query.UPDATE_ORGANISATION)
 
   const { s } = useContext(ConstantsContext)
-
-  if (!organization) return <span>{s('utils.loading')}</span>
 
   return (
     <Wrapper>
@@ -127,12 +122,8 @@ const SettingsOrganisation = ({ organization }) => {
           </ButtonGroup>
         }
       />
-      {loading && (
-        <FixedLoader>
-          <Spinner />
-          Saving Settings
-        </FixedLoader>
-      )}
+      {loading && <FixedLoader title="Saving organization settings..." />}
+      {!organization && <FixedLoader title="Loading organization data..." />}
     </Wrapper>
   )
 }

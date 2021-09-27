@@ -3,8 +3,7 @@
 import React, { useState, useContext } from 'react'
 import { useMutation } from '@apollo/client'
 import { getOperationName } from '@apollo/client/utilities'
-import { th } from '@pubsweet/ui-toolkit'
-import { ErrorText as uiErrorText, Icon } from '@pubsweet/ui'
+import { ErrorText as uiErrorText } from '@pubsweet/ui'
 import styled from 'styled-components'
 import query from '../graphql'
 
@@ -12,6 +11,7 @@ import {
   SelectInformation,
   UpdateConfirmation,
   Dropdown,
+  Icon,
 } from '../../../components'
 import ConstantsContext from '../../../../app/constantsContext'
 
@@ -38,16 +38,20 @@ export default ({
   const { s } = useContext(ConstantsContext)
   const [userQuery, setQuery] = useState('verify')
 
-  const [verify] = useMutation(query.VERIFY_USER)
-  const [reject] = useMutation(query.REJECT_USER)
-  const [checkAll] = useMutation(query.CHECKALL_ORGANISATION_USER)
+  const [verify, { loading: loadingVerify }] = useMutation(query.VERIFY_USER)
+  const [reject, { loading: loadingReject }] = useMutation(query.REJECT_USER)
+
+  const [checkAll, { loading: loadingAll }] = useMutation(
+    query.CHECKALL_ORGANISATION_USER,
+  )
+
   const organisationId = organization?.id
 
   const options = [
     {
       title: (
         <SuccessText>
-          <Icon color={th('colorPrimary')}>check</Icon> Accept user
+          <Icon color="colorPrimary">check</Icon> Accept user
         </SuccessText>
       ),
       value: true,
@@ -59,7 +63,7 @@ export default ({
     {
       title: (
         <ErrorText>
-          <Icon color={th('colorError')}>x</Icon> Reject user
+          <Icon color="colorError">x</Icon> Reject user
         </ErrorText>
       ),
       value: false,
@@ -70,16 +74,20 @@ export default ({
     },
   ]
 
-  const disabled = users
-    .filter(usr => selectedRows.includes(usr.id))
-    .every(sel => sel.status === 'enabled' || sel.status === 'disabled')
+  const mutationsLoading = loadingVerify || loadingReject || loadingAll
+
+  const disabled =
+    mutationsLoading ||
+    users
+      .filter(usr => selectedRows.includes(usr.id))
+      .every(sel => sel.status === 'enabled' || sel.status === 'disabled')
 
   return (
     <>
       <Dropdown
         dataTestId="bulk-update-accept"
         direction="up"
-        disabled={selectedRows.length > 0 ? disabled : false}
+        disabled={selectedRows.length > 0 ? disabled : true}
         itemsList={options}
         primary
       >
@@ -102,10 +110,20 @@ export default ({
                     organisationId,
                   },
                 },
-              }).then(() => {
-                setSelectedRows([])
-                setIsOpen(false)
               })
+                .then(() => {
+                  setSelectedRows([])
+                  setIsOpen(false)
+                })
+                .catch(res => {
+                  console.error(res)
+
+                  Notification({
+                    message: 'Could not update',
+                    type: 'danger',
+                    title: 'Error',
+                  })
+                })
             } else {
               userQuery === 'accept'
                 ? verify({
@@ -116,10 +134,20 @@ export default ({
                       id: selectedRows,
                       organisationId: organisationId,
                     },
-                  }).then(param => {
-                    setIsOpen(false)
-                    setSelectedRows([])
                   })
+                    .then(param => {
+                      setIsOpen(false)
+                      setSelectedRows([])
+                    })
+                    .catch(res => {
+                      console.error(res)
+
+                      Notification({
+                        message: 'Could not update',
+                        type: 'danger',
+                        title: 'Error',
+                      })
+                    })
                 : reject({
                     refetchQueries: [
                       getOperationName(query.GET_ORGANISATION_USERS),
@@ -128,10 +156,20 @@ export default ({
                       id: selectedRows,
                       organisationId: organisationId,
                     },
-                  }).then(() => {
-                    setIsOpen(false)
-                    setSelectedRows([])
                   })
+                    .then(() => {
+                      setIsOpen(false)
+                      setSelectedRows([])
+                    })
+                    .catch(res => {
+                      console.error(res)
+
+                      Notification({
+                        message: 'Could not update',
+                        type: 'danger',
+                        title: 'Error',
+                      })
+                    })
             }
           }}
           modalIsOpen={modalIsOpen}

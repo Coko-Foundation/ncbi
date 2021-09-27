@@ -1,5 +1,4 @@
 /* eslint-disable no-await-in-loop */
-/* eslint-disable no-return-await */
 /* eslint-disable no-plusplus */
 /* eslint-disable class-methods-use-this */
 
@@ -32,6 +31,8 @@ class StreamConsumer {
       Math.random() * 100000,
     )}`
 
+    // instance.options.consumerGroup = `console-consumer-${process.env.KAFKA_CONSUMER_GROUP}`
+
     return instance
   }
 
@@ -44,7 +45,7 @@ class StreamConsumer {
         // eslint-disable-next-line consistent-return
         async (err, consumerInstance) => {
           if (err) {
-            logger.info(
+            logger.error(
               `kafka Failed to create instance in consumer group : ${err}`,
             )
 
@@ -53,7 +54,20 @@ class StreamConsumer {
 
           if (consumerInstance) {
             this.consumerInstance[topic] = consumerInstance
-            resolve(await this.consumeFn(topic))
+
+            consumerInstance
+              .subscription({
+                topics: [topic],
+              })
+              .then(stream => {
+                logger.info(
+                  `kafka Connected ${this.options.consumerGroup} with topic: ${topic}`,
+                )
+
+                this.stream[topic] = stream
+                resolve(stream)
+              })
+              .catch(error => reject(error))
           }
         },
       )
@@ -62,16 +76,37 @@ class StreamConsumer {
     return promise
   }
 
-  async consumeFn(topic) {
-    this.stream[topic] = await this.consumerInstance[topic].subscription({
-      topics: [topic],
+  clear(args) {
+    return new Promise(resolve => {
+      let clearCounts = 0
+
+      for (let i = 0; i < args.length; i++) {
+        const arg = args && args[i]
+        const topic = arg && arg.topic
+
+        logger.info(`kafka clear stream topics ${topic}`)
+
+        if (!this.consumerInstance || !this.consumerInstance[topic]) {
+          logger.info(`kafka: No ${topic} in consumer instance. Skipping.`)
+          resolve(false)
+        }
+
+        this.stream[topic] = null
+
+        // eslint-disable-next-line no-loop-func
+        this.consumerInstance[topic].shutdown(() => {
+          clearCounts += 1
+
+          if (clearCounts === args.length) {
+            resolve('resolved from callback')
+          }
+        })
+      }
+
+      setTimeout(() => {
+        resolve('resolved from timeout')
+      }, 10000)
     })
-
-    logger.info(
-      `kafka Connected ${this.options.consumerGroup} with topic: ${topic}`,
-    )
-
-    return this.stream[topic]
   }
 
   logShutdown(err) {
@@ -87,7 +122,7 @@ class StreamConsumer {
       const entity = new Entity()
 
       for (let i = 0; i < msgs.length; i++) {
-        const data = msgs[i].value.toString('utf8')
+        const data = (msgs[i].value || '').toString('utf8')
 
         const activitylog = new ActivityLog({
           data,
@@ -145,6 +180,7 @@ class StreamConsumer {
 
     // eslint-disable-next-line handle-callback-err
     this.stream[topic].on('error', async err => {
+      logger.error(`There was an error at the stream ${err}`)
       await restart()
     })
   }

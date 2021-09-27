@@ -4,11 +4,10 @@
 import React, { useImperativeHandle, useRef } from 'react'
 import { DragSource, DropTarget } from 'react-dnd'
 import { Field } from 'formik'
-import { Icon } from '@pubsweet/ui'
 import { th } from '@pubsweet/ui-toolkit'
 
 import styled from 'styled-components'
-import { TextFieldComponent, DeleteIcon } from '../../../../components'
+import { TextFieldComponent, DeleteIcon, Icon } from '../../../../components'
 
 const FlexRow = styled.div`
   align-items: center;

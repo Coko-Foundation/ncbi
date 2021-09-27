@@ -3,14 +3,10 @@
 import React, { useState } from 'react'
 import PropTypes from 'prop-types'
 import styled from 'styled-components'
-import { Icon as UIIcon } from '@pubsweet/ui'
 import { th } from '@pubsweet/ui-toolkit'
-import { Button as UIButton } from './common'
+import { Button as UIButton, Icon as UIIcon } from './common'
 
 const Icon = styled(UIIcon)`
-  font-family: ${th('fontInterface')};
-  font-size: ${th('fontSizeBase')};
-  height: ${th('fontSizeBase')};
   vertical-align: top;
 `
 
@@ -77,6 +73,11 @@ const Item = styled.li`
 
   &:hover {
     background-color: ${th('colorBackgroundHue')};
+  }
+
+  &[disabled] {
+    color: ${th('colorDisabled')};
+    cursor: not-allowed;
   }
 `
 
@@ -149,11 +150,14 @@ const Dropdown = ({
           <Item
             key={item.id}
             onClick={() => {
-              item.onClick()
-              setMenuIsOpen(false)
+              if (!item.disabled) {
+                item.onClick()
+                setMenuIsOpen(false)
+              }
             }}
             {...item.props}
             data-test-id={item.dataTestId}
+            disabled={item.disabled}
             onMouseDown={e => e.preventDefault()}
           >
             {item.title}
@@ -187,6 +191,9 @@ Dropdown.propTypes = {
 
       /** The title for the item  */
       title: PropTypes.node.isRequired,
+
+      /** Is item  disabled */
+      disabled: PropTypes.bool,
     }),
   ),
 

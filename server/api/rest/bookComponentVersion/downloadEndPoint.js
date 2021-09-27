@@ -1,3 +1,10 @@
+const { Duplex } = require('stream')
+const Zip = require('adm-zip')
+const lodash = require('lodash')
+const moment = require('moment')
+const Book = require('../../../models/book/book')
+const BookComponent = require('../../../models/bookComponent/bookComponent')
+const BookComponentFile = require('../../../models/bookComponentFile/bookComponentFile')
 const File = require('../../../models/file/file')
 
 module.exports = app => {
@@ -16,5 +23,82 @@ module.exports = app => {
 
     res.setHeader('Content-type', file.mimeType)
     res.end(file.source)
+  })
+
+  app.get('/downloadFileVersionsAsZip', async (req, res) => {
+    const { bookComponentId, fileIds, allFiles } = req.query
+
+    const bookComponent = await BookComponent.query().findOne({
+      id: bookComponentId,
+    })
+
+    if (!bookComponent) return
+
+    const bookParent = await Book.query().findOne({ id: bookComponent.bookId })
+
+    let files = []
+
+    // Find the file objects via the ids passed into the HTTP GET
+    // This path includes fileIds that might be old versions (non-latest) of Files
+    if (fileIds && fileIds.length > 0 && allFiles === 'false')
+      files = await File.query().findByIds(fileIds)
+    // else set up the files to be all the linked Files via the Book Component File
+    else if (allFiles === 'true') {
+      // All the latest versions of the Book Component Files.
+      // As written this SQL will never return older versions of Files.
+      const bookComponentFiles = await BookComponentFile.query()
+        .select(['*'])
+        .distinctOn('book_component_files.parent_id')
+        .joinEager('file')
+        .where({ bookComponentId })
+        .orderByRaw(
+          '"book_component_files"."parent_id" , "book_component_files"."created" desc',
+        )
+
+      files = lodash.map(
+        bookComponentFiles,
+        item => lodash.pick(item, 'file').file,
+      )
+    }
+
+    const zipper = new Zip()
+
+    for (let index = 0; index < files.length; index += 1) {
+      // Need to get versionName string from bookComponentFile
+      // We can't assume the path of allFiles === true BookComponetFiles objects include old versions
+      // eslint-disable-next-line no-await-in-loop
+      const associatedBookComponentFile = await BookComponentFile.query().findOne(
+        { fileId: files[index].id },
+      )
+
+      zipper.addFile(
+        `${files[index].category}/version-${associatedBookComponentFile.versionName}/${files[index].name}`,
+        files[index].source,
+      )
+    }
+
+    const readStream = Duplex()
+    readStream.push(Buffer.from(zipper.toBuffer()))
+    readStream.push(null)
+
+    const tsStr = moment().format('YYYY_MM_DD-hh_mm_ss')
+
+    let fnAlias = ''
+
+    if (bookParent.settings.chapterIndependently === false) {
+      fnAlias = `${bookParent.alias}`
+    } else {
+      fnAlias = `${bookComponent.alias}`
+    }
+
+    const fileNameStr = `bcms-${fnAlias}-version-${bookComponent.versionName}-${tsStr}.zip`
+
+    res.setHeader(
+      'Content-disposition',
+      `attachment; filename=${encodeURIComponent(fileNameStr)}`,
+    )
+
+    res.setHeader('Content-type', 'application/zip')
+    res.end(readStream.read())
   })
 }

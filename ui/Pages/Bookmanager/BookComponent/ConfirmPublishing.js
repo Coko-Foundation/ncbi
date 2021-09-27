@@ -1,13 +1,7 @@
-/* eslint-disable react/jsx-props-no-spreading */
-/* eslint-disable react/no-unescaped-entities */
-/* eslint-disable no-empty */
-/* eslint-disable no-param-reassign */
 /* eslint-disable react/prop-types */
 import React, { useState, useContext, useEffect } from 'react'
-import { useMutation } from '@apollo/client'
 import styled from 'styled-components'
-import cloneDeep from 'lodash/cloneDeep'
-import { th } from '@pubsweet/ui-toolkit'
+import { grid } from '@pubsweet/ui-toolkit'
 import {
   Modal,
   ModalBody,
@@ -15,48 +9,62 @@ import {
   ModalHeader,
   TableWithToolbar,
   Button,
-  Notification,
+  Status,
+  QueryIcon,
 } from '../../../components'
-import query from '../graphql'
 import ConstantsContext from '../../../../app/constantsContext'
 import { TableLocalData } from '../../../components/Datatable'
 
 const Part = styled.span`
-  font-family: ${th('fontInterface')};
-  margin-left: 20px;
-  margin-right: 20px;
+  margin-left: ${grid(3)};
+  margin-right: ${grid(3)};
 `
 
 const Body = styled.div`
-  font-family: ${th('fontInterface')};
-  margin: 20px;
+  margin: ${grid(3)};
 `
 
-const Status = styled.div`
-  text-transform: capitalize;
+const Inline = styled.span`
+  align-items: center;
+  display: flex;
+  flex-direction: row;
 `
 
-export default ({ book, bookComponents, setBookComponentStatus, ...props }) => {
-  const [modalIsOpen, setIsOpen] = useState(false)
-  const [selectedOptions, setSelectedOptions] = useState([])
+export default ({
+  modalIsOpen,
+  setIsOpen,
+  bookComponents = [],
+  publishBookComponent,
+  publishing,
+}) => {
+  const [selectedRows, setSelectedRows] = useState([])
+
+  const [selectedOptions, setSelectedOptions] = useState(
+    bookComponents.map(item => ({
+      ...item,
+      checked: true,
+      hasQueries:
+        item.errors.filter(itm => itm.severity === 'query').length > 0,
+      option: { label: 'New Published version', value: 'new' },
+    })) || [],
+  )
 
   useEffect(() => {
     setSelectedOptions(
       bookComponents.map(item => ({
         ...item,
         checked: true,
+        hasQueries:
+          item.errors.filter(itm => itm.severity === 'query').length > 0,
         option: { label: 'New Published version', value: 'new' },
       })),
     )
   }, [bookComponents])
 
-  const [publishBookComponent] = useMutation(query.BOOK_COMPONENT_PUBLISH)
   const { s } = useContext(ConstantsContext)
 
-  // const options = [
-  //   { label: 'New Published version', value: 'new' },
-  //   { label: 'Replacement', value: 'replacement' },
-  // ]
+  const hasQueries = obj =>
+    obj.errors.filter(x => x.severity === 'query').length > 0
 
   const columns = [
     {
@@ -81,8 +89,11 @@ export default ({ book, bookComponents, setBookComponentStatus, ...props }) => {
       width: 250,
     },
     {
-      cellRenderer: () => ({ cellData }) => (
-        <Status>{s(`bookComponent.status.${cellData}`)}</Status>
+      cellRenderer: () => ({ cellData, rowData }) => (
+        <>
+          <Status status={cellData} />
+          {hasQueries(rowData) ? <QueryIcon /> : ''}
+        </>
       ),
       dataKey: 'status',
       disableSort: true,
@@ -92,53 +103,75 @@ export default ({ book, bookComponents, setBookComponentStatus, ...props }) => {
   ]
 
   return (
-    <>
-      <Button
-        dataTestId="book-comp-publish"
-        onClick={() => {
-          setIsOpen(true)
-        }}
-        status="primary"
-        {...props}
+    <Modal
+      fullSize={bookComponents.length > 1}
+      isOpen={modalIsOpen}
+      style={{
+        overlay: { zIndex: 1 },
+      }}
+    >
+      <ModalHeader hideModal={() => setIsOpen(false)}>
+        {bookComponents.length === 1 ? (
+          <Inline>
+            <Part>
+              <strong> {s('pages.publish')}</strong>
+            </Part>
+            <Part>
+              {s('pages.version')} {bookComponents[0]?.versionName}{' '}
+            </Part>
+            <Part>
+              <Inline>
+                {s('pages.status')}:{' '}
+                <Status status={bookComponents[0]?.status} />
+                {hasQueries(bookComponents[0]) ? <QueryIcon /> : ''}
+              </Inline>
+            </Part>
+          </Inline>
+        ) : (
+          <>{s('pages.publish')}</>
+        )}
+      </ModalHeader>
+      <ModalBody
+        style={{ height: bookComponents.length <= 3 ? '20vh' : '70vh' }}
       >
-        Publish
-      </Button>
-      <Modal
-        isOpen={modalIsOpen}
-        style={{
-          overlay: { zIndex: 1 },
-        }}
-      >
-        <ModalHeader hideModal={() => setIsOpen(false)}>
+        <Body>
           {bookComponents.length === 1 ? (
             <>
-              <Part>
-                <strong> {s('pages.publish')}</strong>
-              </Part>
-              <Part>
-                {s('pages.version')} {bookComponents[0]?.versionName}{' '}
-              </Part>
-              <Part> {s('pages.status')}: Ready to publish </Part>
+              {s('confirm.publishBook')} {/* if has Query errors */}
+              {hasQueries(bookComponents[0]) ? (
+                <>
+                  ? There are unresolved queries in{' '}
+                  <strong>
+                    {bookComponents[0].title.replace(/<[^>]+>/g, '')}
+                  </strong>
+                  . Refer to the Errors tab.
+                </>
+              ) : (
+                <strong>
+                  {bookComponents[0].title.replace(/<[^>]+>/g, '')} ?
+                </strong>
+              )}
             </>
           ) : (
-            <>{s('pages.publish')}</>
-          )}
-        </ModalHeader>
-        <ModalBody
-          style={{ height: bookComponents.length <= 3 ? '20vh' : '70vh' }}
-        >
-          <Body>
-            {bookComponents.length === 1 ? (
-              <>
-                {s('confirm.publishBook')}{' '}
-                <strong>
-                  {bookComponents[0].title.replace(/<[^>]+>/g, '')}
-                </strong>
-              </>
-            ) : (
-              <div>
-                <TableWithToolbar selected={selectedOptions.map(sel => sel.id)}>
-                  {({ checkboxColumn, selectedRows, setSelectedRows }) => (
+            <div>
+              {s('confirm.publishBook')} ?{' '}
+              {selectedRows.length > 0 &&
+              selectedOptions
+                .filter(x => selectedRows.includes(x.id))
+                .some(arr => hasQueries(arr))
+                ? 'There are unresolved queries. Refer to the Errors tab.'
+                : null}
+              <TableWithToolbar selected={selectedOptions.map(sel => sel.id)}>
+                {({
+                  checkboxColumn,
+                  selectedRows: inerSelectedRows,
+                  setSelectedRows: inerSetSelctedRows,
+                }) => {
+                  useEffect(() => {
+                    setSelectedRows(inerSelectedRows)
+                  }, [inerSelectedRows])
+
+                  return (
                     <TableLocalData
                       columns={[checkboxColumn].concat(columns)}
                       dataTable={selectedOptions}
@@ -146,74 +179,45 @@ export default ({ book, bookComponents, setBookComponentStatus, ...props }) => {
                       key="book-component-for-publish"
                       noDataMessage="No book components  available"
                       rowHeight={40}
-                      selectedRows={selectedRows}
-                      setSelectedRows={setSelectedRows}
+                      selectedRows={inerSelectedRows}
+                      setSelectedRows={inerSetSelctedRows}
                     />
-                  )}
-                </TableWithToolbar>
-              </div>
-            )}
-          </Body>
-        </ModalBody>
-        <ModalFooter>
-          <Button
-            data-test-id="save-book-comp-publish"
-            onClick={async () => {
-              // todo: add refetch data or ddefine what to update in cashe
-              publishBookComponent({
-                update: (store, { data: { publishBookComponents } }) => {
-                  publishBookComponents.forEach(updateBookComponent => {
-                    try {
-                      const data = cloneDeep(
-                        store.readQuery({
-                          query: query.GET_BOOK_COMPONENT,
-                          variables: {
-                            id: updateBookComponent.id,
-                          },
-                        }),
-                      )
+                  )
+                }}
+              </TableWithToolbar>
+            </div>
+          )}
+        </Body>
+      </ModalBody>
+      <ModalFooter>
+        <Button
+          data-test-id="save-book-comp-publish"
+          disabled={
+            (selectedOptions.length === 1
+              ? false
+              : selectedRows.length === 0) || publishing
+          }
+          onClick={() => {
+            bookComponents.length > 1
+              ? publishBookComponent(
+                  selectedOptions.filter(x => selectedRows.includes(x.id)),
+                )
+              : publishBookComponent(selectedOptions)
+          }}
+          status="primary"
+        >
+          {!publishing ? s('pages.publish') : 'Publishing...'}
+        </Button>
 
-                      // Write our data back to the cache.
-                      store.writeQuery({
-                        data,
-                        query: query.GET_BOOK_COMPONENT,
-                        variables: {
-                          id: updateBookComponent.id,
-                        },
-                      })
-                    } catch (e) {}
-                  })
-                },
-                variables: {
-                  bookComponent: selectedOptions
-                    .filter(sel => sel.checked)
-                    .map(item => item.id),
-                },
-              }).catch(e => {
-                Notification({
-                  type: 'danger',
-                  message: e.message || "Can't publish",
-                  title: 'Error',
-                })
-              })
-
-              setIsOpen(false)
-            }}
-            status="primary"
-          >
-            {s('pages.publish')}
-          </Button>
-
-          <Button
-            data-test-id="cancel-book-comp-publish"
-            onClick={() => setIsOpen(false)}
-            outlined
-            status="primary"
-          >
-            {s('form.cancel')}
-          </Button>
-        </ModalFooter>
-      </Modal>
-    </>
+        <Button
+          data-test-id="cancel-book-comp-publish"
+          onClick={() => setIsOpen(false)}
+          outlined
+          status="primary"
+        >
+          {publishing ? s('form.close') : s('form.cancel')}
+        </Button>
+      </ModalFooter>
+    </Modal>
   )
 }

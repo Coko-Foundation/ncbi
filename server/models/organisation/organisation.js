@@ -20,9 +20,7 @@ class Organisation extends BaseModel {
         agreement: {
           type: ['boolean', false],
         },
-        email: {
-          type: ['string', 'null'],
-        },
+
         name: {
           type: ['string', 'null'],
         },
@@ -37,13 +35,13 @@ class Organisation extends BaseModel {
             xml: false,
             pdf: false,
             word: false,
-            collections: false,
-            type: '',
+            collections: { funded: false, bookSeries: false },
+            type: {
+              publisher: false,
+              funder: false,
+            },
           },
           type: 'object',
-        },
-        bookCount: {
-          type: ['string', '0'],
         },
         required: ['name'],
       },

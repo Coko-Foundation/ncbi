@@ -156,7 +156,6 @@ export default ({ book }) => {
       const foundBc = book.bookComponents.find(bc => bc.id === bcId)
 
       if (
-        foundBc?.status === 'pre-published' ||
         foundBc?.status === 'published' ||
         foundBc?.componentType === 'part'
       ) {

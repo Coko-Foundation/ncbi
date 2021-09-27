@@ -38,6 +38,10 @@ class NewVersionCommand {
       status: 'new-version',
       publishedDate: null,
       parentId: null,
+      metadata: {
+        ...this.data.metadata,
+        url: null,
+      },
       bookComponentVersionId: uuid.v4(),
     })
 
@@ -86,9 +90,11 @@ class NewVersionCommand {
     )
 
     // Copy supplementary files to new Version
-    const supplementaryFiles = await new BookComponent(
+    const supplementaryFiles = await BookComponent.latestComponentFiles(
       savedPreviousComponent,
-    ).getLatestBookComponentFiles('supplement', trx)
+      'supplement',
+      trx,
+    )
 
     await BookComponent.relatedQuery('files', trx)
       .for(newVersion)

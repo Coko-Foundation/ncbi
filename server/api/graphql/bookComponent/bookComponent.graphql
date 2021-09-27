@@ -27,6 +27,7 @@ type BookComponent {
   channels: [Channel!]
   owner: User
   alias: String
+  errors: [Error]
 }
 
 type ReviewResponse {
@@ -68,6 +69,7 @@ type MetadataBookComponent {
   fileId: ID
   section_titles: [String]
   url: String
+  chapter_number: String
 }
 
 input UpdateBookComponentInput {
@@ -119,6 +121,7 @@ extend type Mutation {
     files: [FileUploadInput!]
     id: ID!
     versionName: Int
+    category: String!
   ): Book!
   submitBookComponents(bookComponents: [ID]): Book!
   deleteFile(versionName: String, parentId: ID!): String
@@ -139,9 +142,6 @@ extend type Mutation {
     bookId: ID
   ): Book!
   publishBookComponents(bookComponent: [ID!]): [BookComponent]
-  readyToPublishComponents(
-    bookComponents: [UpdateBookComponentInput]
-  ): [BookComponent!]
   createNewPublishedVersion(id: ID!): BookComponent!
   addBookComponent(id: ID!, input: BookPart): BookComponent!
 }

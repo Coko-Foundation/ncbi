@@ -1,16 +1,11 @@
 /* eslint-disable class-methods-use-this */
 const XmlBase = require('./xmlBase')
-const Metadata = require('./metadata')
+const MetadataBook = require('./metadataBook')
 const Body = require('./body')
 
-class BookPart extends XmlBase {
+class BookPartWrapper extends XmlBase {
   schema() {
     return {
-      bookTitle: {
-        path: {
-          location: [`book-title-group book-title`],
-        },
-      },
       body: {
         path: {
           location: `body`,
@@ -18,7 +13,7 @@ class BookPart extends XmlBase {
       },
       metadata: {
         path: {
-          location: [`book-meta`, `book-part-meta`, `article-meta`],
+          location: [`book-meta`, `article-meta`],
         },
       },
       namedBookPartBody: {
@@ -31,7 +26,7 @@ class BookPart extends XmlBase {
 
   metadata(value) {
     if (!value) return null
-    return new Metadata(value)
+    return new MetadataBook(`<book-meta>${value}</book-meta>`)
   }
 
   body(value) {
@@ -45,4 +40,4 @@ class BookPart extends XmlBase {
   }
 }
 
-module.exports = BookPart
+module.exports = BookPartWrapper

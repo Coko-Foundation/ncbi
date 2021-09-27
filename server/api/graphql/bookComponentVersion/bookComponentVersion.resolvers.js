@@ -3,6 +3,7 @@
 /* eslint-disable arrow-body-style */
 /* eslint-disable no-param-reassign */
 // const pubsweetServer = require('pubsweet-server')
+const { UserInputError } = require('apollo-server-express')
 
 const {
   BookComponent,
@@ -12,17 +13,54 @@ const {
 } = require('@pubsweet/models')
 
 const { useTransaction } = require('@coko/server')
+const { Chapter } = require('../../../services')
 
-const PreviewCreate = require('../../../services/bookComponent/previewCreate')
-
-const reconvertBookComponent = async (_, { id }, ctx) => {
+const reconvertBookComponent = async (_, { id }) => {
   return useTransaction(async trx => {
-    const bookComponent = await BookComponent.query().findOne({ id })
+    const bc = await BookComponent.query(trx).findOne({ id })
 
-    const previewCreate = new PreviewCreate(bookComponent, trx)
-    await previewCreate.start()
+    const [sourceFile] = await BookComponent.latestComponentFiles(
+      bc,
+      'source',
+      trx,
+    )
 
-    return bookComponent
+    const [convertedFile] = await BookComponent.latestComponentFiles(
+      bc,
+      'converted',
+      trx,
+    )
+
+    if (!convertedFile) {
+      throw new UserInputError(
+        'You cannot load preview without a converted file',
+      )
+    }
+
+    if (
+      (sourceFile && sourceFile.status === 'loading-preview') ||
+      (sourceFile && sourceFile.status === 'converting') ||
+      (((convertedFile && convertedFile.status === 'loading-preview') ||
+        convertedFile.status === 'converting') &&
+        bc.status === 'in-review')
+    ) {
+      throw new UserInputError(
+        'You cannot load preview of the file and status of bookComponent in Review.',
+      )
+    }
+
+    const publishedVersions = await BookComponent.hasPublishedVersions(bc, trx)
+
+    const chapter = new Chapter({
+      bookComponent: bc,
+      transaction: trx,
+      publishType:
+        publishedVersions.length > 0 ? 'preview-published' : 'preview',
+    })
+
+    await chapter.executeCommand('ingestToPMC')
+
+    return bc
   })
 }
 

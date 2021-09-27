@@ -1,5 +1,5 @@
 const { UserInputError } = require('apollo-server-express')
-const { Book } = require('@pubsweet/models')
+const Models = require('@pubsweet/models')
 
 const { domainRequest } = require('../../../axiosService')
 
@@ -11,29 +11,34 @@ class UpdateCommand {
 
   constructor(data) {
     this.data = data
+    this.transaction = data.transaction
   }
 
   async run() {
-    const book = await Book.query().findOne({ id: this.data.id })
+    const model = await Models[this.data.entity]
+      .query(this.transaction)
+      .findOne({
+        id: this.data.id,
+      })
 
     const { status, data } = await domainRequest(
-      `domains/${book.domainId}`,
+      `domains/${model.domainId}`,
       'GET',
     )
 
     if (status === 200) {
       return {
-        ncbiBook: data.body,
-        book,
+        domain: data.body,
+        model,
       }
     }
 
     if (status === 404) {
-      throw new UserInputError("Book couldn't be found", data.body)
+      throw new UserInputError("Domain couldn't be found", data.body)
     }
 
     if (status === 500) {
-      throw new Error('Get ncbi Book Request failed ', data.body)
+      throw new Error('Get ncbi Domain Request failed ', data.body)
     }
 
     return false

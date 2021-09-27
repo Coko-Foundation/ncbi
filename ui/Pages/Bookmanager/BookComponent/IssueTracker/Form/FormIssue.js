@@ -69,7 +69,6 @@ const Basic = ({
           ...values,
           files: fileList.map(fileVersion => ({
             data: fileVersion,
-            fileSize: fileVersion.size,
           })),
         }
 

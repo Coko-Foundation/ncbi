@@ -25,7 +25,9 @@ class XmlBuilder {
     if (this.content) {
       content = this.content()
     } else {
-      content = this.children.map(child => child.build && child.build())
+      content = this.children.map(
+        child => child && child.build && child.build(),
+      )
 
       if (this.contentHook) {
         content = this.contentHook(content)
@@ -39,6 +41,11 @@ class XmlBuilder {
     }
 
     content = this.root.end()
+
+    if (this.doctype) {
+      content = `<!DOCTYPE ${this.doctype}>${content}`
+    }
+
     return content
   }
 }

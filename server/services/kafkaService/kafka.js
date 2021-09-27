@@ -1,4 +1,3 @@
-/* eslint-disable no-return-await */
 const {
   logger: { getRawLogger },
 } = require('@coko/server')
@@ -7,6 +6,7 @@ const KafkaRest = require('kafka-rest')
 const StreamConsumer = require('./StreamConsumer')
 const BookComponentConversion = require('../handleNcbiMessage/bookComponentConversion')
 const ChapterXmlConversion = require('../handleNcbiMessage/chapterXmlConversion')
+const PdfConversion = require('../handleNcbiMessage/PdfConversion')
 const BookXmlConversion = require('../handleNcbiMessage/bookXmlConversion')
 const BookComponentPreview = require('../handleNcbiMessage/bookComponentPreview')
 const FtpSubmitPackage = require('../handleNcbiMessage/ftpSubmitPackage')
@@ -20,6 +20,7 @@ const entity = {
   BookComponentConversion,
   BookComponentPreview,
   FtpSubmitPackage,
+  PdfConversion,
 }
 
 const errors = {
@@ -29,13 +30,20 @@ const errors = {
 }
 
 const REST_PROXY_KAFKA_URL = 'https://test.ncbi.nlm.nih.gov/books/kafka'
+const RESTART_MILLISECONDS = 80000
 
 const logger = getRawLogger()
+
+let restartTimes = 0
 
 const make = async args => {
   let restarting = false
 
-  logger.info(`kafka start make with args ${JSON.stringify(args)}`)
+  logger.info(
+    `start Connecting to Kafka ${restartTimes} times with args ${JSON.stringify(
+      args,
+    )}`,
+  )
 
   const kafka = new KafkaRest({ url: REST_PROXY_KAFKA_URL, version: 2 })
 
@@ -43,25 +51,21 @@ const make = async args => {
 
   const restart = async () => {
     if (!restarting) {
+      restartTimes += 1
       restarting = true
-      logger.info(`kafka Retry to connect to kafka waiting for 60 sec `)
 
-      const consumerInstance = Object.keys(streamConsumerWord.consumerInstance)
-
-      consumerInstance.forEach(insta => {
-        streamConsumerWord.consumerInstance[insta].shutdown(
-          streamConsumerWord.logShutdown,
-        )
-      })
-
-      // eslint-disable-next-line no-plusplus
-      for (let i = 0; i < args.length; i++) {
-        logger.info(`kafka clear stream topics ${args[i].topic}`)
-        streamConsumerWord.stream[args[i].topic] = null
-      }
+      logger.info(
+        `kafka Retry to connect to kafka waiting for ${
+          RESTART_MILLISECONDS / 1000
+        } sec `,
+      )
 
       // eslint-disable-next-line promise/param-names
-      await new Promise(r => setTimeout(r, 80000))
+      await new Promise(r => setTimeout(r, RESTART_MILLISECONDS))
+
+      const returnStream = await streamConsumerWord.clear(args)
+
+      logger.info(`returned from Clearing stream ${returnStream}`)
       logger.info(`kafka Start retrying to connect after waiting time`)
       await make(args)
     }
@@ -76,25 +80,28 @@ const make = async args => {
 
       if (!streamConsumerWord.stream[args[i].topic]) {
         // eslint-disable-next-line no-await-in-loop
-        streamConsumerWord
-          .subscribeConsumer(args[i].topic)
-          .then(() => {
-            logger.info(
-              `kafka setup entity to topic ${args[i].topic}- ${streamConsumerWord.options.consumerGroup}`,
-            )
+        try {
+          // eslint-disable-next-line no-await-in-loop
+          await streamConsumerWord.subscribeConsumer(args[i].topic)
 
-            streamConsumerWord.setupStreamToEntity(
-              entity[args[i].route],
-              args[i].topic,
-              errors[args[i].error],
-              args[i].route,
-              restart,
-            )
-          })
-          .catch(async () => {
-            logger.info(`kafka Please wait more time`)
-            await restart()
-          })
+          logger.info(
+            `kafka setup entity to topic ${args[i].topic}-${streamConsumerWord.options.consumerGroup}`,
+          )
+
+          streamConsumerWord.setupStreamToEntity(
+            entity[args[i].route],
+            args[i].topic,
+            errors[args[i].error],
+            args[i].route,
+            restart,
+          )
+        } catch (error) {
+          logger.error(`kafka Please wait more time an error occurred ${error}`)
+          // eslint-disable-next-line no-await-in-loop
+          await restart()
+        }
+      } else {
+        logger.info('There is an active stream already')
       }
     }
   } catch (error) {
@@ -132,6 +139,11 @@ const makeOptions = [
   {
     topic: 'convert_xml_book_receipt',
     route: 'BookXmlConversion',
+    error: 'ConversionError',
+  },
+  {
+    topic: 'submit_apex_package_receipt',
+    route: 'PdfConversion',
     error: 'ConversionError',
   },
 ]

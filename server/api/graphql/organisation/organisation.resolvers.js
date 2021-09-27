@@ -1,7 +1,7 @@
 /* eslint-disable no-return-await */
 /* eslint-disable no-param-reassign */
 
-const { flatten, get } = require('lodash')
+const { flatten, get, sortBy } = require('lodash')
 
 const { Organisation, Team } = require('@pubsweet/models')
 
@@ -10,6 +10,7 @@ const { SearchService, Publisher } = require('../../../services')
 const getOrganisations = async (_, args) => {
   const searchedOrganisations = new SearchService(Organisation, {
     filter: get(args, 'input.search.criteria'),
+    sort: get(args, 'input.sort'),
   })
 
   let results = await searchedOrganisations.search()
@@ -35,6 +36,11 @@ const organisationTeams = async (organisation, __, ctx) =>
   ctx.connectors.Team.model.query().where({
     objectId: organisation.id,
   })
+
+const organisationCollections = async (organisation, __, ctx) =>
+  ctx.connectors.Collection.model
+    .query()
+    .where('organisation_id', organisation.id)
 
 const getOrganisation = async (_, args, ctx) => {
   const { id } = args
@@ -73,11 +79,20 @@ const getOrganisation = async (_, args, ctx) => {
     }
   })
 
+  const nameSorter = user =>
+    user && user.givenName && user.givenName.toLowerCase()
+
+  const surnameSorter = user =>
+    user && user.surname && user.surname.toLowerCase()
+
+  const usernameSorter = user =>
+    user && user.username && user.username.toLowerCase()
+
   return {
     ...organization,
     users: {
       metadata: { skip: 0, take: 10, total: users.length },
-      results: users,
+      results: sortBy(users, [nameSorter, surnameSorter, usernameSorter]),
     },
     teams,
   }
@@ -136,5 +151,6 @@ module.exports = {
   },
   Organisation: {
     teams: organisationTeams,
+    collections: organisationCollections,
   },
 }

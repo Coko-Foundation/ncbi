@@ -71,7 +71,12 @@ const CoverComponent = ({
         <Dropzone {...rootProps}>
           <input {...inputProps} />
           {url ? (
-            <img alt="preview" height="154" src={url} width="100" />
+            <img
+              alt="BCMS display not supported for file size or type"
+              height="154"
+              src={url}
+              width="100"
+            />
           ) : (
             <span>{placeholder}</span>
           )}

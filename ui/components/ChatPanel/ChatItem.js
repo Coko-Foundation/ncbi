@@ -2,8 +2,8 @@
 /* eslint-disable react/no-danger */
 import React from 'react'
 import moment from 'moment'
-import { Icon } from '@pubsweet/ui'
 import { capitalize } from 'lodash'
+import { Icon } from '../common'
 import { Container, FeedBack, Author, Date, File, Action } from './styles'
 import Status from '../Status'
 

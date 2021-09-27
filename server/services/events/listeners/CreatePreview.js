@@ -7,17 +7,22 @@ const {
   useTransaction,
 } = require('@coko/server')
 
-const PreviewCreate = require('../../bookComponent/previewCreate')
+const { Chapter } = require('../..')
 
 const logger = getRawLogger()
 class CreatePreview {
   async handle({ bookComponent, notification, error }) {
     if (!error) {
-      useTransaction(async trx => {
+      useTransaction(async transaction => {
         logger.info(`kafka Start Preview job id: ${notification.data.id}`)
-        const previewCreate = new PreviewCreate(bookComponent, trx)
-        await previewCreate.start()
-        logger.info(`kafka Preview has ended job id: ${notification.data.id}`)
+
+        const chapter = new Chapter({
+          bookComponent,
+          transaction,
+          publishType: 'preview',
+        })
+
+        await chapter.executeCommand('ingestToPMC')
       })
     }
   }

@@ -70,6 +70,7 @@ class FtpSubmitPackage extends HandleNcbiMessage {
       files,
       isWholeBook: submitMeta.submissionType === 'book',
       transaction: this.trx,
+      category: 'source',
     })
 
     let iteration = {}
@@ -89,25 +90,24 @@ class FtpSubmitPackage extends HandleNcbiMessage {
 
     iteration = await PackageCollection.sendForConversion(type, [source], opt)
 
-    let msg = await iteration.next()
+    const { value } = await iteration.next()
 
-    while (!msg.done) {
-      const data = msg.value
+    value.bookComponentId = createdBookComponent.id
 
-      const chapter = new Chapter({
-        id: createdBookComponent.id,
-        transaction: this.trx,
-      })
+    await iteration.next()
 
-      await chapter.executeCommand('submitComponent')
+    const chapter = new Chapter({
+      id: createdBookComponent.id,
+      transaction: this.trx,
+    })
 
-      data.bookComponentId = createdBookComponent.id
-      msg = await iteration.next()
-    }
+    await chapter.executeCommand('submitComponent')
+
+    this.bookComponent = createdBookComponent
   }
 
   async checkBookBySubmitId(bookSubmitId) {
-    const isAlias = /^BCMS.+\d$/.test(bookSubmitId)
+    const isAlias = /^bcms.+\d$/.test(bookSubmitId.toLowerCase())
 
     const search = {
       organisationId: this.organization.id,

@@ -1,6 +1,7 @@
 import React from 'react'
 
-import { Tabs, Button } from '../../ui/components'
+import Tabs from '../../ui/components/common/Tabs'
+import Button from '../../ui/components/common/Button'
 
 export const Base = args => {
   return <Tabs {...args} />

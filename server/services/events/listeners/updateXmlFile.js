@@ -8,9 +8,10 @@ const ContribGroup = require('../../xmlBaseModel/builder/contribGroup')
 
 class UpdateXmlFile {
   async handle({ data }) {
-    const [convertedFile] = await new BookComponent(
+    const [convertedFile] = await BookComponent.latestComponentFiles(
       data,
-    ).getLatestBookComponentFiles('converted')
+      'converted',
+    )
 
     if (convertedFile) {
       const pubHistory = new PubHistory({

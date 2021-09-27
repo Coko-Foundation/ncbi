@@ -6,30 +6,22 @@ class SubmitMeta extends XmlBase {
     return {
       bookSubmitId: {
         path: {
-          location: `book-submit`,
-          type: 'attribute',
-          name: `book-submit-id`,
+          location: `book-submit:book-submit-id`,
         },
       },
       chapterId: {
         path: {
-          location: `book-submit`,
-          type: 'attribute',
-          name: `chapter-id`,
+          location: `book-submit:chapter-id`,
         },
       },
       workflow: {
         path: {
-          location: `book-submit`,
-          type: 'attribute',
-          name: `workflow`,
+          location: `book-submit:workflow`,
         },
       },
       submissionType: {
         path: {
-          location: `book-submit`,
-          type: 'attribute',
-          name: `submission-type`,
+          location: `book-submit:submission-type`,
         },
       },
     }

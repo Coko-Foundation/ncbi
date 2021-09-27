@@ -1,7 +1,8 @@
 import React from 'react'
 import styled from 'styled-components'
-import { Icon } from '@pubsweet/ui'
+// import { Icon } from '@pubsweet/ui'
 import { th } from '@pubsweet/ui-toolkit'
+import { Icon } from './common'
 
 /* List of icons :
       Warning Icon
@@ -126,7 +127,7 @@ export const ErrorIcon = styled.div`
     color: ${props => props.color || 'white'};
     content: '! ';
     display: flex;
-    font-size: 18px;
+    font-size: 16px;
     justify-content: center;
   }
 
@@ -168,9 +169,12 @@ export const TechnicalReviewIcon = () => (
 export const PublishedIcon = () => (
   <LetterIcon background={th('colorApprove')}> </LetterIcon>
 )
-
-export const ReadyToPublishIcon = () => (
-  <CircleIcon background={th('colorApprove')} />
+export const PublishingIcon = () => (
+  <LetterIcon background={th('colorApprove')}>
+    <Icon color="#fff" size={2} style={{ marginTop: '3px' }}>
+      refresh-ccw
+    </Icon>
+  </LetterIcon>
 )
 
 export const ArchivedIcon = () => (

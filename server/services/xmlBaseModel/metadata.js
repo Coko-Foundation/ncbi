@@ -6,6 +6,7 @@
 const { parseString } = require('xml2js')
 const XmlBase = require('./xmlBase')
 const Contributor = require('./contributor')
+const Abstract = require('./abstract')
 
 class Metadata extends XmlBase {
   get OverwriteSchema() {
@@ -16,12 +17,13 @@ class Metadata extends XmlBase {
     return {
       abstract: {
         path: {
-          location: `abstract`,
+          children: [`abstract`],
+          location: `book-part-meta`,
         },
       },
       alt_title: {
         path: {
-          location: [`title-group alt-title`, `book-title-group alt-title`],
+          location: [`title-group alt-title`],
         },
       },
       author: {
@@ -31,7 +33,7 @@ class Metadata extends XmlBase {
       },
       chapter_number: {
         path: {
-          location: [`title-group label`, `book-title-group label`],
+          location: [`title-group label`],
         },
       },
       date_created: {
@@ -46,16 +48,12 @@ class Metadata extends XmlBase {
       },
       sub_title: {
         path: {
-          location: [`title-group sub-title`, `book-title-group sub-title`],
+          location: [`title-group sub-title`],
         },
       },
       title: {
         path: {
-          location: [
-            `title-group title`,
-            `title-group article-title`,
-            `book-title-group book-title`,
-          ],
+          location: [`title-group title`, `title-group article-title`],
         },
       },
     }
@@ -85,6 +83,12 @@ class Metadata extends XmlBase {
         },
       )
     })
+  }
+
+  abstract(value) {
+    if (!value || !value[0]) return null
+    // value[0] is the Abstract tag and contents
+    return new Abstract(this.xmlObject(value[0]).html(), value[0].attribs.id)
   }
 
   author(value) {

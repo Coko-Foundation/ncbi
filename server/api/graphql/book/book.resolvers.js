@@ -1,7 +1,8 @@
 /* eslint-disable no-return-await */
 const flatten = require('lodash/flatten')
+const { useTransaction } = require('@coko/server')
 
-const { Book, TeamMember, BookComponent } = require('@pubsweet/models')
+const { Book, TeamMember, BookComponent, Errors } = require('@pubsweet/models')
 
 const { SearchService, Domain, Notify, Chapter } = require('../../../services')
 
@@ -19,27 +20,29 @@ const getBooks = async (_, args, ctx) => {
   }
 }
 
-const createBook = async (_, { input }, ctx) => {
-  const domain = new Domain({ ...input, user: ctx.user })
-  const book = await domain.executeCommand('create')
+const createBook = async (_, { input }, ctx) =>
+  useTransaction(async transaction => {
+    const domain = new Domain({ ...input, user: ctx.user, transaction })
+    const book = await domain.executeCommand('create')
 
-  // create bookComponent only for the case of wholebook scenario
-  // with empty filename
-  if (input.settings && input.settings.chapterIndependently === false) {
-    await Chapter.createVersion({
-      bookId: book.id,
-      versionName: '1',
-      componentType: 'chapter',
-      filename: null,
-      fileId: null,
-      ownerId: ctx.user,
-      files: [],
-      isWholeBook: true,
-    })
-  }
+    // create bookComponent only for the case of wholebook scenario
+    // with empty filename
+    if (input.settings && input.settings.chapterIndependently === false) {
+      await Chapter.createVersion({
+        bookId: book.id,
+        versionName: '1',
+        componentType: 'chapter',
+        filename: null,
+        fileId: null,
+        ownerId: ctx.user,
+        files: [],
+        isWholeBook: true,
+        transaction,
+      })
+    }
 
-  return book
-}
+    return book
+  })
 
 const getBook = async (_, args, ctx) => {
   const { id, limit = 50, before } = args
@@ -149,7 +152,7 @@ module.exports = {
       return abstractCover
     },
     async alias(book) {
-      return `BCMS${book.alias}`
+      return `bcms${book.alias}`
     },
     async bookComponents(book, _, ctx) {
       const bookComponents = await BookComponent.query().where({
@@ -158,6 +161,23 @@ module.exports = {
       })
 
       return bookComponents
+    },
+    async errors(book) {
+      const bookComponents = await BookComponent.query().where({
+        bookId: book.id,
+        parentId: null,
+      })
+
+      const errorslist = await Errors.query()
+        // .where({ bookComponentId: bookComponent.id })
+        .whereIn(
+          'bookComponentId',
+          bookComponents.map(x => x.id),
+        )
+        .where({ history: false })
+        .orderBy('created')
+
+      return errorslist
     },
     async organisation(book, _, ctx) {
       const teams = await ctx.connectors.Team.fetchAll(

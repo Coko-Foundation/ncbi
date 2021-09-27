@@ -1,12 +1,38 @@
 const path = require('path')
+const winston = require('winston')
+
 const components = require('./components')
 const permissions = require('../server/api/graphql/_permissions')
+
+const logger = new winston.Logger({
+  transports: [
+    new winston.transports.Console({
+      colorize: true,
+      handleExceptions: true,
+      humanReadableUnhandledException: true,
+      prettyPrint: true,
+      timestamp: true,
+    }),
+  ],
+})
 
 module.exports = {
   authsome: {
     mode: path.join(__dirname, 'authsome.js'),
   },
+  mailer: {
+    transport: {
+      secure: false,
+    },
+  },
   ncbi: {
+    ftp: {
+      host: '',
+      password: '',
+      user: '',
+    },
+  },
+  apex: {
     ftp: {
       host: '',
       password: '',
@@ -17,22 +43,26 @@ module.exports = {
   pubsweet: { components },
   'pubsweet-client': {
     'login-redirect': '/',
+    myNcbi: 'https://www.ncbi.nlm.nih.gov/labs/account/?back_url=',
   },
   'pubsweet-server': {
     app: path.resolve(__dirname, '..', 'server', 'server.js'),
     enableExperimentalGraphql: true,
     events: [
       { readyToPublish: ['CreateBotComment'] },
-      { published: ['CreateBotComment'] },
+      { published: ['CreateBotComment', 'CreateTocXml'] },
       { newFileVersion: ['CreateBotComment'] },
       { messageSend: ['NotifyUsers'] },
       { BookComponentUpdated: ['UpdateXmlFile'] },
       { BookComponentConversionEnd: ['CreatePreview'] },
       { BookXmlConversionEnd: ['CreatePreview'] },
       { ChapterXmlConversionEnd: ['CreatePreview'] },
-      { BookComponentPreviewEnd: [] },
+      { PdfConversionEnd: ['CreatePreview'] },
+      { BookComponentPreviewEnd: ['Publish'] },
       { FtpSubmitPackageEnd: [] },
+      { FileUpload: ['ParseUploadedFile'] },
     ],
+    logger,
     pool: { idleTimeoutMillis: 1000, max: 10, min: 0 },
     tokenExpiresIn: '360 days',
     useJobQueue: false,

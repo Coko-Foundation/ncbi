@@ -46,6 +46,7 @@ export {
   Toggle,
   Tags,
   FixedLoader,
+  Icon,
 } from './common'
 
 export { default as SecondaryMenu } from './SecondaryMenu'
@@ -69,7 +70,6 @@ export {
   PreviewIcon,
   TechnicalReviewIcon,
   PublishedIcon,
-  ReadyToPublishIcon,
   ArchivedIcon,
   InProductionIcon,
   NewFtpIcon,

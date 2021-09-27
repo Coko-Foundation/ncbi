@@ -1,5 +1,4 @@
 /* eslint-disable array-callback-return */
-/* eslint-disable camelcase */
 /* eslint-disable react/prop-types */
 
 import React, { useState } from 'react'
@@ -17,6 +16,7 @@ import {
   ModalFooter,
   ModalHeader,
   Button,
+  FixedLoader,
 } from '../../../../components'
 
 import query from '../../graphql'
@@ -43,7 +43,7 @@ export default ({
   const [selectedOption, setSelectedOption] = useState()
   const [type, setType] = useState()
 
-  const [updateBookComponentOrder] = useMutation(
+  const [updateBookComponentOrder, { loading }] = useMutation(
     query.UPDATE_BOOK_COMPONENT_ORDER,
   )
 
@@ -162,7 +162,7 @@ export default ({
     <>
       <Button
         data-test-id="move-chapters-to"
-        disabled={disabled}
+        disabled={disabled || loading}
         icon="corner-left-up"
         onClick={e => {
           setIsOpen(true)
@@ -170,7 +170,7 @@ export default ({
         outlined
         status="primary"
       >
-        Move
+        {loading ? 'Moving...' : 'Move'}
       </Button>
       <Root>
         <Modal isOpen={modalIsOpen}>
@@ -219,7 +219,7 @@ export default ({
           <ModalFooter>
             <Button
               data-test-id="save-book-metadata"
-              disabled={!selectedOption}
+              disabled={!selectedOption || loading}
               onClick={async () => {
                 if (bookComponents.length) {
                   const grouped = _.mapValues(
@@ -245,6 +245,14 @@ export default ({
                   updateBookComponentOrder({
                     refetchQueries: [getOperationName(query.GET_BOOK_USERS)],
                     variables: finalPostObject,
+                  }).catch(res => {
+                    console.error(res)
+
+                    Notification({
+                      message: 'Could not update',
+                      type: 'danger',
+                      title: 'Error',
+                    })
                   })
 
                   setSelectedRows([])
@@ -254,7 +262,7 @@ export default ({
               }}
               status="primary"
             >
-              Save
+              {loading ? 'Saving...' : 'Save'}
             </Button>
 
             <Button
@@ -263,10 +271,11 @@ export default ({
               outlined
               status="primary"
             >
-              Cancel
+              {loading ? 'Close' : 'Cancel'}
             </Button>
           </ModalFooter>
         </Modal>
+        {loading && <FixedLoader title="Updating order..." />}
       </Root>
     </>
   )

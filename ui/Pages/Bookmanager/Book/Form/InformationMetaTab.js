@@ -24,12 +24,8 @@ import {
 
 // #region  Styled Components
 const Wrapper = styled.div`
-  display: flex;
+  height: 100%;
   padding: ${grid(2)};
-
-  > form {
-    flex-grow: 1;
-  }
 `
 
 const SectionTitle = styled.div`
@@ -52,12 +48,15 @@ const Basic = ({
   formikFormRef,
   setBookData,
 }) => {
+  const ACCEPTED_TYPES_COVER =
+    '.jpeg,.jpg,.png,.gif,.tif,.tiff,.bmp,.eps,.raw,.cr2,.nef,.orf,.sr2,.psd'
+
   const {
     acceptedFiles: acceptedFilesCover,
     getRootProps: getRootProsCover,
     getInputProps: getInputPropsCover,
   } = useDropzone({
-    accept: '.jpeg,.jpg,.png,.gif',
+    accept: ACCEPTED_TYPES_COVER,
   })
 
   const {
@@ -65,8 +64,7 @@ const Basic = ({
     getRootProps: getRootPropsAbstract,
     getInputProps: getInputPropsAbstract,
   } = useDropzone({
-    accept:
-      '.jpeg,.jpg,.png,.gif,.tif, .tiff,.bmp,.eps,.raw, .cr2, .nef, .orf, .sr2',
+    accept: ACCEPTED_TYPES_COVER,
   })
 
   const [fileListCover, setFileListCover] = useState([])
@@ -231,7 +229,7 @@ const Basic = ({
 
             <Field
               component={TextFieldComponent}
-              label="PMCID / Domain ID"
+              label="PMCID / Domain name"
               name="domain"
               readonly
             />

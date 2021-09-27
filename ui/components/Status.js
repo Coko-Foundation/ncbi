@@ -15,7 +15,7 @@ import {
   NewVersionIcon,
   TechnicalReviewIcon,
   PublishedIcon,
-  ReadyToPublishIcon,
+  PublishingIcon,
   ArchivedIcon,
   InProductionIcon,
   NewFtpIcon,
@@ -59,7 +59,7 @@ const Status = ({ status, ...props }) => {
   const { s } = useContext(ConstantsContext)
 
   const [
-    NewVersion,
+    NewVersion, // 0
     Error, // 1
     Errors, // 2
     Query, // 3
@@ -75,7 +75,7 @@ const Status = ({ status, ...props }) => {
     Revise, // 13
     Approve, // 14
     Published, // 15
-    ReadyToPublish, // 16
+    Publishing, // 16
     Archived, // 17
     ReviewRequested, // 18
     RequestChanges, // 19
@@ -84,9 +84,16 @@ const Status = ({ status, ...props }) => {
     NewUpload, // 22
     NewBook, // 23
     Production, // 24
+    SubmissionErrors, // 25
+    Tagging, // 26
+    Failed, // 27
+    ConversionErrors, // 28
+    PreviewErrors, // 29
+    PublishingFailed, // 30
+    LoadingErrors, // 31
   ] = [
-    ['new-version', 'status.newVersion'],
-    ['error', 'status.error'], // 1
+    ['new-version', 'status.newVersion'], // 0
+    ['error', 'status.errors'], // 1
     ['errors', 'status.errors'], // 2
     ['query', 'status.query'], // 3
     ['warning', 'status.warning'], // 4
@@ -101,8 +108,7 @@ const Status = ({ status, ...props }) => {
     ['revise', 'status.revise'], // 13
     ['approve', 'status.approve'], // 14
     ['published', 'status.published'], // 15
-    ['publishing', 'status.publishing'], // 15
-    ['pre-published', 'status.pre-published'], // 16
+    ['publishing', 'status.publishing'], // 16
     ['archived', 'status.archived'], // 17
     ['reviewRequested', 'status.reviewRequested'], // 18
     ['requestChanges', 'status.revise'], // 19
@@ -110,7 +116,14 @@ const Status = ({ status, ...props }) => {
     ['loading-preview', 'bookComponent.status.loading-preview'], // 21 LoadingPreview
     ['new-upload', 'status.newUpload'], // 22 new Upload
     ['new-book', 'status.newBook'], // 23 new Book
-    ['progress', 'status.inProduction'], // 23 new Book
+    ['progress', 'status.inProduction'], // 24 new Book
+    ['submission-errors', 'status.submissionErrors'], // 25 Submission errors
+    ['tagging', 'status.tagging'], // 26 Tagging
+    ['failed', 'status.failed'], // 27 Failed
+    ['conversion-errors', 'status.conversionErrors'], // 28
+    ['preview-errors', 'status.previewErrors'], // 29
+    ['publish-failed', 'status.publishingFailed'], // 30
+    ['loading-errors', 'status.loadingErrors'],
   ]
 
   switch (status) {
@@ -203,9 +216,9 @@ const Status = ({ status, ...props }) => {
       icon = !icon ? <PublishedIcon /> : icon
       text = s(Published[1])
       break
-    case ReadyToPublish[0]:
-      icon = !icon ? <ReadyToPublishIcon /> : icon
-      text = s(ReadyToPublish[1])
+    case Publishing[0]:
+      icon = !icon ? <PublishingIcon /> : icon
+      text = s(Publishing[1])
       break
     case Archived[0]:
       icon = !icon ? <ArchivedIcon /> : icon
@@ -230,9 +243,35 @@ const Status = ({ status, ...props }) => {
     case Production[0]:
       icon = !icon ? <InProductionIcon /> : icon
       text = s(InProduction[1])
-
       break
-
+    case SubmissionErrors[0]: // 25
+      icon = !icon ? <ErrorIcon /> : icon
+      text = s(SubmissionErrors[1])
+      break
+    case Tagging[0]: // 26
+      icon = !icon ? <ConvertingIcon /> : icon
+      text = s(Tagging[1])
+      break
+    case Failed[0]: // 27
+      icon = !icon ? <ErrorIcon /> : icon
+      text = s(Failed[1])
+      break
+    case ConversionErrors[0]: // 28
+      icon = !icon ? <ErrorIcon /> : icon
+      text = s(ConversionErrors[1])
+      break
+    case PreviewErrors[0]: // 29
+      icon = !icon ? <ErrorIcon /> : icon
+      text = s(PreviewErrors[1])
+      break
+    case PublishingFailed[0]: // 30
+      icon = !icon ? <ErrorIcon /> : icon
+      text = s(PublishingFailed[1])
+      break
+    case LoadingErrors[0]: // 31
+      icon = !icon ? <ErrorIcon /> : icon
+      text = s(LoadingErrors[1])
+      break
     default:
       icon = ''
       text = status

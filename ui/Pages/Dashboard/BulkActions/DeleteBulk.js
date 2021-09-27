@@ -17,8 +17,11 @@ export default ({ selectedRows, setSelectedRows }) => {
   const [modalIsOpen, setIsOpen] = useState(false)
   const [ErrorMutation, setErrorMutation] = useState(false)
 
-  const [deleteMutation, { error }] = useMutation(query.DELETE_BOOKS)
-  const [checkAll] = useMutation(query.CHECKALL_BOOK)
+  const [deleteMutation, { loading: deleting, error }] = useMutation(
+    query.DELETE_BOOKS,
+  )
+
+  const [checkAll, { loading: checking }] = useMutation(query.CHECKALL_BOOK)
 
   React.useEffect(() => {
     error ? setErrorMutation(error) : setErrorMutation(null)
@@ -36,6 +39,7 @@ export default ({ selectedRows, setSelectedRows }) => {
     <>
       <Button
         data-test-id="delete-bulk"
+        disabled={checking || deleting}
         icon="trash-2"
         onClick={() => {
           setIsOpen(true)
@@ -54,19 +58,39 @@ export default ({ selectedRows, setSelectedRows }) => {
                 variables: {
                   action: 'DELETE',
                 },
-              }).then(() => {
-                setSelectedRows([])
-                setIsOpen(false)
               })
+                .then(() => {
+                  setSelectedRows([])
+                  setIsOpen(false)
+                })
+                .catch(res => {
+                  console.error(res)
+
+                  Notification({
+                    message: 'Could not delete',
+                    type: 'danger',
+                    title: 'Error',
+                  })
+                })
             }
 
             deleteMutation({
               refetchQueries: [getOperationName(query.GET_DASHBOARD)],
               variables: { id: selectedRows },
-            }).finally(() => {
-              setSelectedRows([])
-              setIsOpen(false)
             })
+              .catch(res => {
+                console.error(res)
+
+                Notification({
+                  message: 'Could not delete',
+                  type: 'danger',
+                  title: 'Error',
+                })
+              })
+              .finally(() => {
+                setSelectedRows([])
+                setIsOpen(false)
+              })
           }}
           modalIsOpen={modalIsOpen}
           setIsOpen={setIsOpen}

@@ -11,7 +11,10 @@ class Submitted extends ExtractFiles {
   async source(files) {
     const fileNames = Object.keys(files)
 
-    const fname = fileNames.find(file => file.includes('manifest.txt'))
+    // Make sure we dont match on things like __MACOSX/._manifest.txt
+    const fname = fileNames.find(
+      file => file.match(/^manifest[.]txt$/) !== null,
+    )
 
     const lines = files[fname]
       .toString()
@@ -67,7 +70,10 @@ class Submitted extends ExtractFiles {
   async cover(files) {
     const fileNames = Object.keys(files)
 
-    const fname = fileNames.find(file => file.includes('manifest.txt'))
+    // Make sure we dont match on things like __MACOSX/._manifest.txt
+    const fname = fileNames.find(
+      file => file.match(/^manifest[.]txt$/) !== null,
+    )
 
     const lines = files[fname]
       .toString()
@@ -105,7 +111,10 @@ class Submitted extends ExtractFiles {
   async pdf(files) {
     const fileNames = Object.keys(files)
 
-    const fname = fileNames.find(file => file.includes('manifest.txt'))
+    // Make sure we dont match on things like __MACOSX/._manifest.txt
+    const fname = fileNames.find(
+      file => file.match(/^manifest[.]txt$/) !== null,
+    )
 
     const lines = files[fname]
       .toString()
@@ -127,7 +136,7 @@ class Submitted extends ExtractFiles {
           category: 'pdf',
           filename,
           source,
-          tag: 'book_pdf',
+          tag: category === 'book_pdf' ? 'book_pdf' : null,
         })
       }
     }
@@ -143,7 +152,10 @@ class Submitted extends ExtractFiles {
   async supplement(files) {
     const fileNames = Object.keys(files)
 
-    const fname = fileNames.find(file => file.includes('manifest.txt'))
+    // Make sure we dont match on things like __MACOSX/._manifest.txt
+    const fname = fileNames.find(
+      file => file.match(/^manifest[.]txt$/) !== null,
+    )
 
     const lines = files[fname]
       .toString()

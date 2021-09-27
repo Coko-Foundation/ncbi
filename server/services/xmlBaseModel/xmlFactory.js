@@ -11,8 +11,9 @@ class XmlFactory {
 
     const xmlToc = new XmlToc({
       ...book,
-      divisions: book.getBookComponentsByDivision({
-        statusfilter: ['pre-published', 'published'],
+      divisions: await book.getBookComponentsByDivision({
+        statusfilter: ['published'],
+        group_chapters_in_parts: book.settings.group_chapters_in_parts,
       }),
     })
 
@@ -31,8 +32,11 @@ class XmlFactory {
         if (xmlObject(selector).get().length === 0) {
           const appendTo = key.split(selector)
           const entity = camelCase(selector)
-          const xmlEntity = new EntityBuilder[entity]({})
-          xmlObject(xmlEntity.build()).appendTo(appendTo[0])
+
+          if (EntityBuilder[entity]) {
+            const xmlEntity = new EntityBuilder[entity]({})
+            xmlObject(xmlEntity.build()).appendTo(appendTo[0])
+          }
         }
       })
 

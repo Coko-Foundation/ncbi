@@ -1,5 +1,7 @@
 import React from 'react'
-import { ButtonGroup, Button } from '../../ui/components'
+
+import Button from '../../ui/components/common/Button'
+import ButtonGroup from '../../ui/components/common/ButtonGroup'
 
 export const Base = args => (
   <ButtonGroup {...args}>

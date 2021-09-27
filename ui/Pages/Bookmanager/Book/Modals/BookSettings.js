@@ -12,7 +12,7 @@ import {
   ModalHeader,
   Button,
   FixedLoader,
-  Spinner,
+  Notification,
 } from '../../../../components'
 import { FormBookSettings } from '../Form'
 
@@ -28,7 +28,7 @@ const Root = styled.div`
   width: 100%;
 `
 
-export default ({ refetchData, book }) => {
+export default ({ book }) => {
   const [modalIsOpen, setIsOpen] = useState(false)
   const modalRef = useRef(null)
   const [updateBookMetadata, { loading }] = useMutation(query.UPDATE_BOOK)
@@ -56,6 +56,7 @@ export default ({ refetchData, book }) => {
         <ModalFooter>
           <Button
             data-test-id="save-book-settings"
+            disabled={loading}
             onClick={async () => {
               const formData = await modalRef.current.triggerSave()
 
@@ -66,14 +67,23 @@ export default ({ refetchData, book }) => {
                   refetchQueries: [getOperationName(query.GET_BOOK_USERS)],
                   variables: { id: book.id, input: formData },
                 })
+                  .then(() => {
+                    setIsOpen(false)
+                  })
+                  .catch(res => {
+                    console.error(res)
 
-                setIsOpen(false)
-                // Object.assign(book.settings, formData.settings)
+                    Notification({
+                      message: `Could not update - ${res.message}`,
+                      type: 'danger',
+                      title: 'Error',
+                    })
+                  })
               }
             }}
             status="primary"
           >
-            Save
+            {loading ? 'Saving...' : 'Save'}
           </Button>
 
           <Button
@@ -82,17 +92,12 @@ export default ({ refetchData, book }) => {
             outlined
             status="primary"
           >
-            Cancel
+            {loading ? 'Close' : 'Cancel'}
           </Button>
         </ModalFooter>
       </Modal>
 
-      {loading && (
-        <FixedLoader>
-          <Spinner />
-          Saving Settings
-        </FixedLoader>
-      )}
+      {loading && <FixedLoader title="Saving book settings..." />}
     </Root>
   )
 }

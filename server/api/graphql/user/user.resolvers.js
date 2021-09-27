@@ -505,6 +505,7 @@ const searchUsers = async (_, args, ctx) => {
 
   const searchedUsers = new SearchService(User, {
     filter: get(args, 'input.search.criteria'),
+    sort: get(args, 'input.sort'),
   })
 
   const results = await searchedUsers.search()

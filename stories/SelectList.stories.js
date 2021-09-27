@@ -1,6 +1,6 @@
 import React from 'react'
 
-import { SelectList } from '../ui/components'
+import SelectList from '../ui/components/FormElements/SelectList'
 
 export const SelectListSysAdmins = () => {
   const options = [

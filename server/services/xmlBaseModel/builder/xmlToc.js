@@ -1,6 +1,6 @@
 /* eslint-disable class-methods-use-this */
 const XmlBuilder = require('./xmlBuilder')
-const CollectionMeta = require('./collectionMeta')
+// const CollectionMeta = require('./collectionMeta')
 const BookMeta = require('./bookMeta')
 const TocDiv = require('./TocDiv')
 
@@ -21,10 +21,13 @@ class XmlToc extends XmlBuilder {
   }
 
   get children() {
-    const collectionMeta = new CollectionMeta()
+    // const collectionMeta = new CollectionMeta()
     const bookMeta = new BookMeta(this.data, this.context)
 
     const tocDiv = this.data.divisions.map(div => {
+      if (div.bookComponents && div.bookComponents.length === 0)
+        return undefined
+
       if (
         div.label === 'body' &&
         this.data.settings.toc.order_chapters_by === 'alphabetical'
@@ -52,12 +55,18 @@ class XmlToc extends XmlBuilder {
       return tD
     })
 
-    return [collectionMeta, bookMeta].concat(tocDiv)
+    // Until we sort out Collections , leave out CollectionMeta
+    // return [collectionMeta, bookMeta].concat(tocDiv)
+    return [bookMeta].concat(tocDiv)
   }
 
   contentHook(content) {
-    const rest = content.splice(0, 2)
-    return `${rest[0]}${rest[1]}<toc>${content.join('')}</toc>`
+    // Until we sort out Collections , leave out CollectionMeta
+    // const rest = content.splice(0, 2)
+    // return `${rest[0]}${rest[1]}<toc>${content.join('')}</toc>`
+
+    const rest = content.splice(0, 1)
+    return `${rest[0]}<toc>${content.join('')}</toc>`
   }
 }
 

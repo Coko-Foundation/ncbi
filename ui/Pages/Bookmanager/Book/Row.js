@@ -1,3 +1,4 @@
+/* eslint-disable prefer-destructuring */
 /* eslint-disable jsx-a11y/no-static-element-interactions */
 /* eslint-disable jsx-a11y/click-events-have-key-events */
 /* eslint-disable no-param-reassign */
@@ -5,14 +6,12 @@
 import React, { forwardRef, useImperativeHandle, useRef } from 'react'
 import styled from 'styled-components'
 import moment from 'moment'
-import { Icon } from '@pubsweet/ui'
-import { cloneDeep } from 'lodash'
+import { get, cloneDeep, uniq } from 'lodash'
 import { DragSource, DropTarget } from 'react-dnd'
-import { th } from '@pubsweet/ui-toolkit'
+import { th, grid } from '@pubsweet/ui-toolkit'
 import * as icons from 'react-feather'
-
 import { Status, Checkbox } from '../../../components'
-import { getLongDate } from '../../../common/utils'
+import { Icon } from '../../../components/common'
 
 // #region  Styles
 const Wrapper = styled.div`
@@ -34,6 +33,12 @@ const BookComponentStyled = styled.div`
   :hover {
     cursor: pointer;
   }
+`
+
+const Separator = styled.div`
+  border-right: 2px solid #eee;
+  height: 35px;
+  margin: 0 ${grid(1)};
 `
 
 const Row = styled.div`
@@ -84,10 +89,21 @@ const Version = styled.span`
 `
 
 const Label = styled.span`
+  align-items: center;
+  background: ${props =>
+    props.reverseColor ? th('colorText') : th('colorBackground')};
+  border-radius: 16px;
+  color: ${props =>
+    props.reverseColor ? th('colorTextReverse') : th('colorText')};
+  display: flex;
   font-size: ${th('fontSizeBaseSmall')};
+  height: min-content;
+  justify-content: center;
+  padding: 0 8px;
 
   span {
     font-weight: 600;
+    padding: 0 4px;
   }
 `
 
@@ -170,9 +186,48 @@ const publishedDate = row => {
   return row.publishedDate ? `${date} ` : '-'
 }
 
+const getLatestFileStatus = (sourceFiles, convertedFiles) => {
+  const sortedSource = sourceFiles.sort((a, b) => {
+    return new Date(b.created) - new Date(a.created)
+  })
+
+  const sortedConverted = convertedFiles.sort((a, b) => {
+    return new Date(b.created) - new Date(a.created)
+  })
+
+  let lastSource = null
+  let lastConverted = null
+
+  if (sortedSource.length) {
+    lastSource = sortedSource[0]
+  }
+
+  if (sortedConverted.length) {
+    lastConverted = sortedConverted[0]
+  }
+
+  if (lastSource && lastConverted) {
+    return new Date(lastSource.created) - new Date(lastConverted.created) < 0
+      ? lastConverted.status
+      : lastSource.status
+  }
+
+  if (lastSource && !lastConverted) {
+    return lastSource.status
+  }
+
+  if (!lastSource && lastConverted) {
+    return lastConverted.status
+  }
+
+  return ''
+}
+
 const RowElement = React.forwardRef(
   (
     {
+      book,
+      divisionName,
       row,
       index,
       selectedRows = [],
@@ -202,7 +257,6 @@ const RowElement = React.forwardRef(
     let isChecked = !!(
       selectedRows.length && selectedRows.find(x => x.id === row.id)
     )
-
     connectDragSource(dragHandlerRef)
     connectDragPreview(elementRef)
     connectDropTarget(elementRef)
@@ -230,6 +284,55 @@ const RowElement = React.forwardRef(
     const showRowDetails =
       row.componentType !== 'part' || !!row.metadata.filename
 
+    const getErrorAsignees = errors => {
+      const asignes = errors
+        .filter(x => x.severity === 'error')
+        .map(err => err.assignee)
+        .sort()
+
+      const unique = (uniq(asignes) || []).filter(
+        x => x.toLowerCase() !== 'unknown',
+      )
+
+      if (unique.length) {
+        return (
+          <>
+            <Separator /> {unique.join(' | ')}
+          </>
+        )
+      }
+
+      return ''
+    }
+
+    const getWarnings = errors => {
+      const warnings = errors.filter(err => err.severity === 'query')
+
+      return warnings.length ? <Status status="query" /> : ''
+    }
+
+    let showTOCLabel = false
+
+    const tocStatusShow = [
+      'conversion-errors',
+      'loading-preview',
+      'loading-errors',
+      'tagging-errors',
+      'preview',
+    ].includes(row.status)
+
+    if (divisionName === 'body' && tocStatusShow) {
+      if (book?.settings?.toc?.order_chapters_by === 'title') {
+        showTOCLabel =
+          get(row, book?.settings?.toc?.order_chapters_by) === 'Untitled'
+      } else if (
+        book?.settings?.toc?.order_chapters_by !== 'manual' &&
+        row.componentType !== 'part'
+      ) {
+        showTOCLabel = !get(row, book?.settings?.toc?.order_chapters_by)
+      }
+    }
+
     return (
       <Wrapper
         data-type={row.componentType}
@@ -249,7 +352,7 @@ const RowElement = React.forwardRef(
           >
             <Flex>
               {row.componentType === 'part' && (
-                <Icon color={th('colorText')} onClick={() => setCollapsed()}>
+                <Icon color="colorText" onClick={() => setCollapsed()}>
                   {collapsed ? 'chevron-right' : 'chevron-down'}
                 </Icon>
               )}
@@ -283,38 +386,60 @@ const RowElement = React.forwardRef(
               {/* eslint-disable-next-line react/no-danger */}
               <div dangerouslySetInnerHTML={{ __html: row.title || '' }} />
             </ColumnTitle>
+            {row.metadata.chapter_number
+              ? `Ch. No: ${row.metadata.chapter_number}`
+              : ''}
+
+            {showTOCLabel && (
+              <Label reverseColor title="Ordering value missing from metadata">
+                TOC ?
+              </Label>
+            )}
           </Row>
           {showRowDetails && (
             <Row onClick={() => onRowClick(row)}>
               <LeftAlign>
                 {row.componentType === 'part' && <EmptySpace />}
                 <Column flexgrow={0}>
-                  <Version>
-                    V{row.versionName}.{row.sourceFiles?.length}
-                  </Version>{' '}
+                  <Version>V{row.versionName}</Version>{' '}
                 </Column>
-                {row.status === 'in-review' &&
-                row.sourceFiles?.length &&
-                row.sourceFiles[0].status !== row.status ? (
-                  <Column flexgrow={1}>
-                    <Status status={row.sourceFiles[0].status} />{' '}
-                  </Column>
-                ) : null}
                 <Column flexgrow={1}>
                   <Status
                     approved={reviewData?.approved}
                     revise={reviewData?.revise}
-                    status={row.status === 'error' ? 'errors' : row.status}
+                    status={row.status}
                   />{' '}
+                  {[
+                    'error',
+                    'submission-errors',
+                    'conversion-errors',
+                    'loading-errors',
+                  ].includes(row.status) && getErrorAsignees(row.errors)}
+                  {['preview', 'pre-published', 'published'].includes(
+                    row.status,
+                  ) && getWarnings(row.errors)}
                 </Column>
+
+                {row.status === 'in-review' &&
+                getLatestFileStatus(row.sourceFiles, row.convertedFile) !==
+                  row.status ? (
+                  <Column flexgrow={1}>
+                    <Status
+                      status={getLatestFileStatus(
+                        row.sourceFiles,
+                        row.convertedFile,
+                      )}
+                    />{' '}
+                  </Column>
+                ) : null}
               </LeftAlign>
               <RightAlign>
                 <Column flexgrow={1}>
                   <Label>
-                    <span>Last Updated: </span>
-                    {getLongDate(row.updated)}
+                    <span>Last Updated:</span>
+                    {moment(row.updated).fromNow()}
                   </Label>
-                </Column>{' '}
+                </Column>
                 <Column flexgrow={1} onClick={() => onRowClick(row)}>
                   <CenterSpan>
                     <Label>

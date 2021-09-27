@@ -26,6 +26,7 @@ const Images = ({
   checkboxColumn,
   canUpload,
   versionName,
+  deletingFile,
 }) => {
   const [image, setImageFiles] = useState({
     files,
@@ -67,7 +68,6 @@ const Images = ({
   const saveuploadFileFn = () => {
     const filesUpl = fileList.map(file => ({
       data: file,
-      fileSize: file.size,
     }))
 
     saveFileFn({
@@ -135,6 +135,7 @@ const Images = ({
           <FlexSpace>
             <ConfirmDeleteSupplementaryFile
               deleteFileMutation={deleteFileMutation}
+              deletingFile={deletingFile}
               disabled={disableUploadButton}
               fileDetails={rowData}
               filesList={image}

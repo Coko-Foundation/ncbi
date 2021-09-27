@@ -47,7 +47,7 @@ export default ({
         reviewsResponse: bookComp.reviewsResponse || [],
       }}
       showChatOptions={
-        book?.settings?.requireApprovalPreview &&
+        book?.settings?.approvalPreviewer &&
         bookComp.status !== 'published' &&
         bookComp.status !== 'new-version'
       }

@@ -9,6 +9,7 @@ const {
   OverwriteComponent,
   SubmitComponent,
   PublishComponent,
+  IngestToPMC,
 } = require('./commands')
 
 const COMMANDS = {
@@ -19,6 +20,7 @@ const COMMANDS = {
   overwriteComponent: OverwriteComponent,
   submitComponent: SubmitComponent,
   publishComponent: PublishComponent,
+  ingestToPMC: IngestToPMC,
 }
 
 class Chapter extends BaseCommand {
@@ -54,6 +56,7 @@ class Chapter extends BaseCommand {
         .where({
           bookComponentId: bookComponent.id,
           status: 'new-upload',
+          'book_component_files.category': data.category,
         })
         .andWhere(builder => {
           builder.where(
@@ -83,7 +86,6 @@ class Chapter extends BaseCommand {
         createdBookComponent.action = 'overwriteComponent'
       } else {
         const chapter = new Chapter({
-          latestBookComponentFile,
           ...bookComponent,
           ownerId: data.ownerId,
           metadata: {
@@ -94,6 +96,7 @@ class Chapter extends BaseCommand {
           files: data.files || null,
           isWholeBook: data.isWholeBook,
           transaction: data.transaction,
+          category: data.category || 'source',
         })
 
         createdBookComponent.data = await chapter.executeCommand(

@@ -1,8 +1,3 @@
-/* eslint-disable consistent-return */
-/* eslint-disable no-return-await */
-/* eslint-disable no-console */
-/* eslint-disable no-await-in-loop */
-/* eslint-disable no-restricted-syntax */
 const { NcbiNotificationMessage, BookComponent } = require('@pubsweet/models')
 
 const { pubsubManager } = require('pubsweet-server')
@@ -33,6 +28,7 @@ class BookComponentConversion extends HandleNcbiMessage {
       ownerId,
       title,
       componentType,
+      abstract,
     } = await BookComponent.query(this.trx).findOne({
       id: bookComponentId,
     })
@@ -40,7 +36,9 @@ class BookComponentConversion extends HandleNcbiMessage {
     const chapter = parsedData
       ? new Chapter({
           transaction: this.trx,
-          abstract: parsedData.metadata.abstract,
+          abstract: parsedData.metadata.abstract
+            ? parsedData.metadata.abstract.text
+            : '',
           componentType: parsedData.type,
           files: await this.transformFiles(this.notification.data.id, ownerId),
           id: bookComponentId,
@@ -55,8 +53,14 @@ class BookComponentConversion extends HandleNcbiMessage {
               (parsedData.body || parsedData.namedBookPartBody || {}).section ||
               []
             ).map(sec => sec.title),
+            section_details: (
+              (parsedData.body || parsedData.namedBookPartBody || {}).section ||
+              []
+            ).map(sec => [{ id: sec.id, title: sec.title, label: sec.label }]),
           },
-          status: this.notification.hasErrors() ? 'error' : 'converting',
+          status: this.notification.hasErrors()
+            ? 'conversion-errors'
+            : 'converting',
           title: parsedData.metadata.title,
         })
       : new Chapter({
@@ -64,15 +68,30 @@ class BookComponentConversion extends HandleNcbiMessage {
           id: bookComponentId,
           metadata,
           title,
-          abstract: metadata.abstract,
+          abstract,
           componentType,
-          status: this.notification.hasErrors() ? 'error' : 'converting',
+          status: this.notification.hasErrors()
+            ? 'conversion-errors'
+            : 'converting',
         })
 
     this.bookComponent = await chapter.executeCommand('update')
 
     pubsub.publish(`${CONVERSION_COMPLETED}.${bookId}`, {
-      id: this.bookComponent.id,
+      conversionCompleted: {
+        id: this.bookComponent.id,
+        title: this.bookComponent.title,
+        status: this.bookComponent.status,
+        updated: this.bookComponent.updated,
+        bookId,
+        divisionId: this.bookComponent.divisionId,
+        bookComponentVersionId: this.bookComponent.bookComponentVersionId,
+        componentType: this.bookComponent.componentType,
+        metadata: {
+          chapter_number: this.bookComponent.metadata.chapter_number,
+          filename: this.bookComponent.metadata.filename,
+        },
+      },
     })
 
     return {

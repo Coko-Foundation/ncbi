@@ -6,11 +6,6 @@ import BookComponentRow from './BookComponentRow'
 import { Notification } from '../../../components'
 
 class Container extends Component {
-  // eslint-disable-next-line no-useless-constructor
-  constructor(props) {
-    super(props)
-  }
-
   render() {
     const {
       connectDropTarget,

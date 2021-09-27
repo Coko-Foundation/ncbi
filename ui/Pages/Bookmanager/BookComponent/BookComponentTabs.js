@@ -7,7 +7,7 @@ import 'react-datepicker/dist/react-datepicker.css'
 
 import { Tabs } from '../../../components'
 import { Files, Preview, ManageTeams, Errors, BookComponentMetadata } from '.'
-import IssuesTracker from './IssueTracker/IssueTracker'
+// import IssuesTracker from './IssueTracker/IssueTracker'
 import CurrentUserContext from '../../../../app/userContext'
 import {
   isOnlyPreviewer,
@@ -58,12 +58,13 @@ const BookComponentTabs = ({
     bookComponentId: bookComponent.id,
   })
 
-  const canPublishBc = canPublish({
-    currentUser,
-    organizationid,
-    bookId: book.id,
-    bookComponentId: bookComponent.id,
-  })
+  const canPublishBc =
+    canPublish({
+      currentUser,
+      organizationid,
+      bookId: book.id,
+      bookComponentId: bookComponent.id,
+    }) && book.settings.approvalOrgAdminEditor
 
   const previewTab = {
     label: 'Preview',
@@ -89,6 +90,7 @@ const BookComponentTabs = ({
           values={{
             workflow: book.workflow,
             chapterIndependently: book.settings.chapterIndependently,
+            bookStatus: book.status,
             ...bookComponent,
           }}
         />
@@ -106,15 +108,15 @@ const BookComponentTabs = ({
     ),
   }
 
-  const vendorIssuesTab = {
-    label: 'Vendor Issues',
-    key: '#vendorissues',
-    content: (
-      <TabContainer>
-        <IssuesTracker book={book} bookComponentId={bookComponent?.id} />
-      </TabContainer>
-    ),
-  }
+  // const vendorIssuesTab = {
+  //   label: 'Vendor Issues',
+  //   key: '#vendorissues',
+  //   content: (
+  //     <TabContainer>
+  //       <IssuesTracker book={book} bookComponentId={bookComponent?.id} />
+  //     </TabContainer>
+  //   ),
+  // }
 
   const manageTeamTab = {
     label: 'Manage Team',
@@ -164,9 +166,13 @@ const BookComponentTabs = ({
             filesTab,
             metadataTab,
             errorsTab,
-            vendorIssuesTab,
+            // vendorIssuesTab,
           ]
-        : [previewTab, filesTab, errorsTab, vendorIssuesTab]
+        : [
+            previewTab,
+            filesTab,
+            errorsTab, // vendorIssuesTab
+          ]
 
       break
     default:

@@ -41,6 +41,7 @@ class Error {
         Object.assign(pick(notice, ['assignee', 'severity', 'message']), {
           noticeTypeName: notice.notice_type_name,
           errorType: notice.error_type,
+          errorCategory: this.errorCategory,
           bookComponentId: bookComponent.id,
           jobId: id,
         }),

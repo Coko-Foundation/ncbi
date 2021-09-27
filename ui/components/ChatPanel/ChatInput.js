@@ -122,7 +122,6 @@ export default ({
         files: fileVersion && [
           {
             data: fileVersion,
-            fileSize: fileVersion.size,
           },
         ],
         type: checkedOption,
@@ -210,10 +209,10 @@ export default ({
         {showChatOptions ? (
           <FeedBackOptions>
             {showReviewRequest && (
-              <Label disabled={disableOptions}>
+              <Label disabled={disableOptions.requestReview}>
                 <Radio
                   checked={checkedOption === RequestReview}
-                  disabled={disableOptions}
+                  disabled={disableOptions.requestReview}
                   name="action"
                   onChange={event => setCheckedOption(RequestReview)}
                 />
@@ -222,10 +221,10 @@ export default ({
             )}
 
             {showRevise && (
-              <Label disabled={disableOptions}>
+              <Label disabled={disableOptions.revise}>
                 <Radio
                   checked={checkedOption === RequestChanges}
-                  disabled={disableOptions}
+                  disabled={disableOptions.revise}
                   name="action"
                   onChange={event => setCheckedOption(RequestChanges)}
                 />
@@ -235,10 +234,10 @@ export default ({
             )}
 
             {showApprove && (
-              <Label disabled={disableOptions}>
+              <Label disabled={disableOptions.approve}>
                 <Radio
                   checked={checkedOption === Approve}
-                  disabled={disableOptions}
+                  disabled={disableOptions.approve}
                   name="action"
                   onChange={event => setCheckedOption(Approve)}
                 />

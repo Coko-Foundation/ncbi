@@ -29,6 +29,7 @@ const ReadyToPublishModal = ({
   componentTitle,
   data,
   columns,
+  loading,
 }) => {
   const { s } = useContext(ConstantsContext)
   return (
@@ -50,6 +51,7 @@ const ReadyToPublishModal = ({
       <ModalFooter>
         <Button
           data-test-id="ready-to-publish"
+          disabled={loading}
           onClick={async () => {
             confirmAction()
             setIsOpen(false)

@@ -2,6 +2,7 @@
 import React from 'react'
 import { useQuery } from '@apollo/client'
 import query from './graphql'
+import { FixedLoader } from '../../components'
 import BookChapterProccessed from './Book/BookChapterProccessed'
 import BookComponentPage from './BookComponentPage'
 
@@ -24,10 +25,10 @@ const BookManagerPage = ({
     },
   })
 
-  if (loading) return null
+  if (loading) return <FixedLoader title="Loading data..." />
 
-  const { workflow } = data?.getBook
-  const { chapterIndependently } = data?.getBook.settings
+  const workflow = data?.getBook.workflow
+  const chapterIndependently = data?.getBook.settings.chapterIndependently
 
   // 1. word, 2. pdf chapter procesed , 3.xml chapter procesed
   if (workflow === WORD || chapterIndependently)

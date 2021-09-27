@@ -1,16 +1,10 @@
 /* eslint-disable react/prop-types */
 
-import React, {
-  useContext,
-  useImperativeHandle,
-  useState,
-  useEffect,
-} from 'react'
+import React, { useContext, useImperativeHandle } from 'react'
 import { useQuery } from '@apollo/client'
 import { withFormik, Form, Field } from 'formik'
+import { ErrorText } from '@pubsweet/ui'
 import { isEmpty, pick, cloneDeep } from 'lodash'
-import { Radio } from '@pubsweet/ui'
-import styled from 'styled-components'
 import query from '../graphql'
 
 import ConstantsContext from '../../../../app/constantsContext'
@@ -22,10 +16,6 @@ import {
   SelectList,
 } from '../../../components'
 
-const Title = styled.div`
-  font-weight: 700;
-`
-
 const Basic = ({
   submitForm,
   handleSubmit,
@@ -34,7 +24,12 @@ const Basic = ({
   validateForm,
   formikFormRef,
   setFieldValue,
+  errors,
+  touched,
 }) => {
+  const isTouchedType =
+    touched?.settings?.type?.publisher || touched?.settings?.type?.funder
+
   useImperativeHandle(formikFormRef, () => ({
     triggerSave: async () => {
       submitForm()
@@ -65,22 +60,19 @@ const Basic = ({
 
   const { s } = useContext(ConstantsContext)
 
-  const [checkedOption, setCheckedOption] = useState(
-    values.settings.type || 'publisher',
-  )
-
-  const { data, loading } = useQuery(query.GET_ALL_USERS)
-
-  useEffect(() => {
-    if (checkedOption) {
-      setFieldValue('settings.type', checkedOption)
-    }
-  }, [checkedOption])
-
-  if (loading) return null
+  const { data, loading } = useQuery(query.GET_ALL_USERS, {
+    variables: {
+      input: {
+        sort: {
+          direction: 'asc',
+          field: ['givenName', 'lastName', 'username'],
+        },
+      },
+    },
+  })
 
   return (
-    <Form onSubmit={handleSubmit} style={{ width: '100%' }}>
+    <Form onSubmit={handleSubmit}>
       <ColumnWraper>
         <Column grow={0}>
           <Field
@@ -88,22 +80,6 @@ const Basic = ({
             label={`${s('form.label.orgName')} *`}
             name="name"
           />
-
-          <Field
-            component={TextFieldComponent}
-            label={`${s('form.label.orgEmail')} *`}
-            name="email"
-          />
-        </Column>
-
-        <Column grow={0}>
-          <Field
-            component={TextFieldComponent}
-            label={s('form.abbreviatedName')}
-            name="abbreviation"
-            readonly={editMode}
-          />
-
           {values.publisherId && (
             <Field
               component={TextFieldComponent}
@@ -114,77 +90,85 @@ const Basic = ({
           )}
         </Column>
 
+        <Column grow={0}>
+          <Field
+            component={TextFieldComponent}
+            label={`${s('form.abbreviatedName')} *`}
+            name="abbreviation"
+            readonly={editMode}
+          />
+        </Column>
+
         <Column />
       </ColumnWraper>
 
       <ColumnWraper>
         <Column grow={0}>
-          <Title> {s('form.orgSettings')}</Title>
-
-          <br />
-
-          {s('form.typesOrganisation')}
-
-          <Radio
-            checked={checkedOption === 'publisher'}
+          <div>Bookshelf participant type</div>
+          <Field
+            component={ToggleComponent}
             label={s('form.label.publisher')}
-            name="settings.type"
-            onChange={() => setCheckedOption('publisher')}
+            labelPosition="left"
+            name="settings.type.publisher"
           />
-
-          <Radio
-            checked={checkedOption === 'funder'}
+          <Field
+            component={ToggleComponent}
             label={s('form.label.funder')}
-            name="settings.type"
-            onChange={() => setCheckedOption('funder')}
+            labelPosition="left"
+            name="settings.type.funder"
+          />
+          {isTouchedType && errors.orgtype && (
+            <ErrorText>{errors.orgtype}</ErrorText>
+          )}
+        </Column>
+        <Column grow={0}>
+          Create collection type
+          <Field
+            component={ToggleComponent}
+            label={s('form.label.fundedCollection')}
+            labelPosition="left"
+            name="settings.collections.funded"
+          />
+          <Field
+            component={ToggleComponent}
+            label={s('form.label.bookSeriesCollection')}
+            labelPosition="left"
+            name="settings.collections.bookSeries"
           />
         </Column>
+        <Column />
       </ColumnWraper>
 
       <ColumnWraper>
         <Column grow={0}>
-          <br />
-
-          <br />
-
           {s('form.acceptedSourceSubmissions')}
 
-          <ColumnWraper>
-            <Column grow={0}>
-              <Field
-                component={ToggleComponent}
-                label={s('form.collections')}
-                name="settings.collections"
-                readonly={editMode}
-              />
+          <Field
+            component={ToggleComponent}
+            label={s('form.wordBook')}
+            labelPosition="left"
+            name="settings.word"
+            readonly={editMode}
+          />
 
-              <Field
-                component={ToggleComponent}
-                label={s('form.wordBook')}
-                name="settings.word"
-                readonly={editMode}
-              />
+          <Field
+            component={ToggleComponent}
+            label={s('form.pdfBook')}
+            labelPosition="left"
+            name="settings.pdf"
+            readonly={editMode}
+          />
 
-              <Field
-                component={ToggleComponent}
-                label={s('form.pdfBook')}
-                name="settings.pdf"
-                readonly={editMode}
-              />
-
-              <Field
-                component={ToggleComponent}
-                label={s('form.xmlBook')}
-                name="settings.xml"
-                readonly={editMode}
-              />
-            </Column>
-          </ColumnWraper>
+          <Field
+            component={ToggleComponent}
+            label={s('form.xmlBook')}
+            labelPosition="left"
+            name="settings.xml"
+            readonly={editMode}
+          />
         </Column>
-      </ColumnWraper>
 
-      <ColumnWraper>
-        <Column>
+        <Column grow={0}>
           <SelectList
             defaultSelection={values.teams[0]?.members?.map(member => ({
               value: member.user.id,
@@ -215,19 +199,24 @@ const Basic = ({
                 ])
               }
             }}
-            options={data?.searchUsers.results
-              ?.filter(user => user.auth.isSysAdmin)
-              ?.map(item => ({
-                value: item.id,
-                label:
-                  item.givenName && item.surname
-                    ? `${item.givenName} ${item.surname}`
-                    : item.username,
-              }))}
+            options={
+              !loading
+                ? data?.searchUsers.results
+                    ?.filter(user => user.auth.isSysAdmin)
+                    ?.map(item => ({
+                      value: item.id,
+                      label:
+                        item.givenName && item.surname
+                          ? `${item.givenName} ${item.surname}`
+                          : item.username,
+                    }))
+                : []
+            }
             placeholder={s('form.selectUsers')}
             secondaryLabel={s('form.username')}
           />
         </Column>
+        <Column />
       </ColumnWraper>
     </Form>
   )
@@ -239,7 +228,6 @@ const FormOrganisation = withFormik({
   },
   mapPropsToValues: ({ values }) => {
     return {
-      email: (values || {}).email || null,
       name: (values || {}).name || null,
       abbreviation: (values || {}).abbreviation || null,
       publisherId: values?.publisherId,
@@ -248,8 +236,14 @@ const FormOrganisation = withFormik({
         xml: values?.settings?.xml || false,
         pdf: values?.settings?.pdf || false,
         word: values?.settings?.word || false,
-        collections: values?.settings?.collections || false,
-        type: values?.settings?.type || null,
+        collections: {
+          funded: values?.settings.collections?.funded || false,
+          bookSeries: values?.settings.collections?.bookSeries || false,
+        },
+        type: {
+          publisher: values?.settings?.type?.publisher || false,
+          funder: values?.settings?.type?.funder || false,
+        },
       },
     }
   },
@@ -266,17 +260,13 @@ const FormOrganisation = withFormik({
       errors.abbreviation = 'Abbreviated name is required'
     }
 
-    if (!/^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}$/i.test(values.email)) {
-      errors.email = 'Invalid email address'
-    }
-
-    if (!values.email) {
-      errors.email = 'Email is required'
-    }
-
     if (values.abbreviation && !/^[0-9A-Za-z_]+$/i.test(values.abbreviation)) {
       errors.abbreviation =
         'Abbreviated name may only contain letters, numbers, and underscore character'
+    }
+
+    if (!(values.settings.type.publisher || values.settings.type.funder)) {
+      errors.orgtype = 'Please select at least one option'
     }
 
     return errors

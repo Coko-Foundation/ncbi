@@ -8,11 +8,8 @@ const {
   BookComponent,
   BookComponentFile,
   Book,
+  SourceConvertedFile,
 } = require('@pubsweet/models')
-
-const {
-  logger: { getRawLogger },
-} = require('@coko/server')
 
 const { pubsubManager } = require('pubsweet-server')
 
@@ -22,18 +19,11 @@ const { getPubsub } = pubsubManager
 
 const CONVERSION_COMPLETED = 'CONVERSION_COMPLETED'
 
-const logger = getRawLogger()
 const notify = require('../notify')
 
 class BookComponentPreview extends HandleNcbiMessage {
   async handleMessage() {
     const pubsub = await getPubsub()
-
-    logger.info(
-      `Kafka Parsed Message data: ${JSON.stringify(
-        this.notification,
-      )} job id: ${this.notification.data.id}`,
-    )
 
     const { bookComponentId } = await NcbiNotificationMessage.query(
       this.trx,
@@ -49,37 +39,34 @@ class BookComponentPreview extends HandleNcbiMessage {
 
     bookComponent.metadata.url = this.notification.data.url
 
-    let { status } = bookComponent
-
-    if (bookComponent.status !== 'in-review') {
-      status = this.notification.hasErrors() ? 'error' : 'preview'
-    }
-
     this.bookComponent = await BookComponent.query(this.trx)
       .patch({
-        status,
+        status: this.notification.hasErrors() ? 'loading-errors' : 'preview',
         metadata: bookComponent.metadata,
       })
       .findOne({ id: bookComponentId })
       .returning('*')
 
     // Update ConvertedFile
-    const bookComponentFile = await BookComponentFile.query(this.trx)
-      .select(['*'])
-      .distinctOn('parent_id')
-      .where({
-        bookComponentId,
-      })
-      .orderByRaw('parent_id, created desc')
+    const [convertedFile] = await BookComponent.latestComponentFiles(
+      bookComponent,
+      'converted',
+      this.trx,
+    )
+
+    const sourceFile = await SourceConvertedFile.query(this.transaction).where({
+      convertedId: convertedFile.id,
+    })
+
+    let filesUpdate = (sourceFile || []).map(f => f.sourceId)
+
+    filesUpdate = filesUpdate.concat([convertedFile.id])
 
     await BookComponentFile.query(this.trx)
       .patch({
-        status: this.notification.hasErrors() ? 'error' : 'preview',
+        status: this.notification.hasErrors() ? 'loading-errors' : 'preview',
       })
-      .whereIn(
-        'id',
-        bookComponentFile.map(bcf => bcf.id),
-      )
+      .whereIn('id', filesUpdate)
 
     // Update Book status if necessary
     const book = await Book.query(this.trx).findOne({

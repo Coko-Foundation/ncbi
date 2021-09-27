@@ -5,9 +5,10 @@ import _ from 'lodash'
 import Row from './Row'
 
 const canDragComp = (comp, canDrag, divisionName, workflow) => {
-  if (workflow === 'xml') return canDrag
-  if (comp.status === 'converting') return false
   if (divisionName !== 'body' || comp.componentType === 'part') return true
+  if (workflow === 'xml') return canDrag
+  if (!['loading-preview', 'loading-errors', 'preview'].includes(comp.status))
+    return false
   return canDrag
 }
 
@@ -63,6 +64,7 @@ class BookComponentRow extends Component {
           collapsedParts && collapsedParts.findIndex(x => x === row.id) > -1
         }
         disableCheck={disableCheck(row)}
+        divisionName={this.props.divisionName}
         index={index}
         key={`l0${row.id}`}
         listId={this.props.listId}
@@ -91,6 +93,7 @@ class BookComponentRow extends Component {
                 collapsedParts.findIndex(x => x === rowL1.id) > -1
               }
               disableCheck={disableCheck(rowL1)}
+              divisionName={this.props.divisionName}
               index={keyL1}
               key={`l1${rowL1.id}`}
               // index={`${index}.${keyL1}`}
@@ -122,6 +125,7 @@ class BookComponentRow extends Component {
                         collapsedParts.findIndex(x => x === rowL2.id) > -1
                       }
                       disableCheck={disableCheck(rowL2)}
+                      divisionName={this.props.divisionName}
                       // index={`${index}.${keyL1}.${keyL2}`}
                       index={keyL2}
                       key={`l2${rowL2.id}`}

@@ -7,7 +7,7 @@ const omit = require('lodash/omit')
 const {
   Book,
   TeamMember,
-  // Collection,
+  Collection,
   Organisation,
 } = require('@pubsweet/models')
 
@@ -18,7 +18,7 @@ const notify = require('../../../notify')
 class CreateCommand {
   // eslint-disable-next-line class-methods-use-this
   title() {
-    return 'Domain Create Command'
+    return 'Book Create Command'
   }
 
   constructor({ transaction, ...data }) {
@@ -31,38 +31,50 @@ class CreateCommand {
   }
 
   async run() {
-    const organisation = await Organisation.query().findOne({
+    const { teams, alias, id } = await Book.create({
+      ...omit(this.data, ['user', 'clone_from']),
+      status: 'new-book',
+      ownerId: this.data.user,
+      transaction: this.transaction,
+    })
+
+    const organisation = await Organisation.query(this.transaction).findOne({
       id: this.data.organisationId,
     })
 
-    this.data.domain =
-      this.data.domain || (await this.createDomain(organisation))
-
     const { status, data } = await domainRequest('domains/', 'POST', {
       publisher: organisation.abbreviation,
-      ...pick(this.data, ['domain', 'title', 'clone_from']),
+      domain: `bcms${alias}`,
+      ...pick(this.data, ['title', 'clone_from']),
     })
 
     if (status === 201) {
-      const book = await Book.create({
-        ...omit(this.data, ['user', 'clone_from']),
-        status: 'new-book',
-        ownerId: this.data.user,
-        domainId: `${data.body.id}`,
-        transaction: this.transaction,
-      })
+      const book = await Book.query(this.transaction)
+        .patch({ domainId: `${data.body.id}`, domain: `bcms${alias}` })
+        .findOne({ id })
+        .returning('*')
 
-      await Organisation.query()
-        .patch({ bookCount: `${parseInt(organisation.bookCount, 10) + 1}` })
-        .findOne({
-          id: this.data.organisationId,
+      if (this.data.collectionId) {
+        const currentCollection = await Collection.query(
+          this.transaction,
+        ).findOne({
+          id: this.data.collectionId,
         })
 
+        currentCollection.books.push(book.id)
+
+        await Collection.query(this.transaction)
+          .patch({
+            books: currentCollection.books,
+          })
+          .where('id', this.data.collectionId)
+      }
+
       /* find Editor Team and assigning current user to the created Book */
-      const teamEditor = book.teams.find(team => team.role === 'editor')
+      const teamEditor = teams.find(team => team.role === 'editor')
 
       if (this.data.user) {
-        await TeamMember.query().insert({
+        await TeamMember.query(this.transaction).insert({
           status: 'enabled',
           teamId: teamEditor.id,
           userId: this.data.user,
@@ -72,11 +84,11 @@ class CreateCommand {
           bookTitle: book.title,
           organisationId: book.organisationId,
           userId: this.data.user,
-          alias: book.alias,
+          alias,
         })
       }
 
-      return book
+      return { ...book, teams }
     }
 
     if (status === 400 || status === 404) {
@@ -85,27 +97,13 @@ class CreateCommand {
       throw new UserInputError('Book invalid User Input', data.body)
     }
 
-    if (status === 500) {
+    if (status >= 500) {
       // eslint-disable-next-line no-console
       console.log(JSON.stringify(data.body))
       throw new Error('Creating ncbi Book Request failed ', data.body)
     }
 
-    return false
-  }
-
-  // eslint-disable-next-line class-methods-use-this
-  async createDomain(organisation) {
-    const abrv = organisation.abbreviation.substring(0, 5)
-
-    const uniqueDomain = `${abrv.toLowerCase()} ${
-      parseInt(organisation.bookCount, 10) + 1
-    }`
-      .replace(/ /g, '_')
-      .replace(/\W/, '')
-      .replace(/[&/\\#,+()$~%.'":*?<>{}]/g, '')
-
-    return uniqueDomain
+    throw new Error('Could not create domain')
   }
 }
 

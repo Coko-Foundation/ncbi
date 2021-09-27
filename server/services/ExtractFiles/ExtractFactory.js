@@ -4,18 +4,21 @@ const {
 
 const logger = getRawLogger()
 
-const BookComponentConversion = require('../handleNcbiMessage/bookComponentConversion')
-const FtpSubmitPackage = require('../handleNcbiMessage/ftpSubmitPackage')
 const Submitted = require('./Submitted')
 const WordConverted = require('./WordConverted')
+const PdfConverted = require('./PdfConverted')
 
 class ExtractFactory {
   static create(entity, trx) {
-    if (entity instanceof BookComponentConversion) {
+    if (entity.constructor.name === 'BookComponentConversion') {
       return new WordConverted(entity, trx)
     }
 
-    if (entity instanceof FtpSubmitPackage) {
+    if (entity.constructor.name === 'PdfConversion') {
+      return new PdfConverted(entity, trx)
+    }
+
+    if (entity.constructor.name === 'FtpSubmitPackage') {
       return new Submitted(entity, trx)
     }
 

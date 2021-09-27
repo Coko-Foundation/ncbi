@@ -23,7 +23,7 @@ class Collection extends BaseModel {
         modelClass: Organisation,
         relation: Model.BelongsToOneRelation,
       },
-      fileCover: {
+      bookCover: {
         join: {
           from: 'collections.file_cover',
           to: 'files.id',
@@ -155,16 +155,12 @@ class Collection extends BaseModel {
               default: {
                 contributors: false,
                 publisher: false,
-                publication_date: false,
               },
               properties: {
                 contributors: {
                   type: ['boolean', false],
                 },
                 publisher: {
-                  type: ['boolean', false],
-                },
-                publication_date: {
                   type: ['boolean', false],
                 },
               },
@@ -190,7 +186,6 @@ class Collection extends BaseModel {
             'error',
             'preview',
             'in-review',
-            'pre-published',
             'published',
             'publishing',
           ],
@@ -243,8 +238,8 @@ class Collection extends BaseModel {
     return this.$query().joinEager('organisation')
   }
 
-  getFile() {
-    return this.$query().joinEager('fileCover')
+  getFile(trx) {
+    return this.$query(trx).joinEager('bookCover')
   }
 
   static Teams() {

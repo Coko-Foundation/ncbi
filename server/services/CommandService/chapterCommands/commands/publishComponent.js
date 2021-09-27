@@ -1,9 +1,19 @@
-const { UserInputError } = require('apollo-server-express')
+/* eslint-disable global-require */
+const {
+  BookComponent,
+  BookComponentFile,
+  SourceConvertedFile,
+  Book,
+  Errors,
+} = require('@pubsweet/models')
 
-const { BookComponent, Book } = require('@pubsweet/models')
+const {
+  logger: { getRawLogger },
+} = require('@coko/server')
+
+const logger = getRawLogger()
+
 const { agreementRequest } = require('../../../axiosService')
-
-const BookComponentStatus = require('../../../bookComponent/bookComponentStatus')
 
 const notify = require('../../../notify')
 
@@ -21,9 +31,11 @@ class PublishComponent {
   constructor(data) {
     this.id = data.id
     this.userId = data.userId
+    this.manual = data.manual || true
     this.agreementError = false
     this.bookAgreements = []
     this.collectionAgreements = []
+    this.transaction = data.transaction
   }
 
   // eslint-disable-next-line class-methods-use-this
@@ -31,42 +43,95 @@ class PublishComponent {
     return 'Chapter/Book Publish Command'
   }
 
-  async run() {
-    // eslint-disable-next-line global-require
-    const Domain = require('../../domainCommands/domain')
-
-    const { bookId: id, title } = await BookComponent.query().findOne({
+  async validate() {
+    const bookComponent = await BookComponent.query(this.transaction).findOne({
       id: this.id,
     })
 
-    const book = await Book.query().findOne({ id })
+    if (bookComponent.status !== 'preview') {
+      logger.info(' Status is not in preview')
+      return false
+    }
+
+    const loadingErrors = await Errors.query(this.transaction)
+      .distinctOn('severity')
+      .where({
+        bookComponentId: this.id,
+        history: false,
+        errorCategory: 'loading-errors',
+      })
+
+    let loadingError = ''
+
+    if (this.manual) {
+      loadingError = loadingErrors.every(
+        error => error.severity === 'warning' || error.severity === 'query',
+      )
+
+      logger.info(`Loading Error Query result: ${loadingError}`)
+      return loadingError
+    }
+
+    logger.info(`Loading Error Warning result: ${loadingError}`)
+    loadingError = loadingErrors.every(error => error.severity === 'warning')
+    return loadingError
+  }
+
+  async run() {
+    const Domain = require('../../domainCommands/domain')
+    const { Chapter } = require('../../..')
+
+    let bookComponent = await BookComponent.query(this.transaction).findOne({
+      id: this.id,
+    })
+
+    const book = await Book.query(this.transaction).findOne({
+      id: bookComponent.bookId,
+    })
 
     await this.hasExactlyOneAgreement(book.domain)
 
     if (!this.agreementError) {
-      const bookComponentStatus = await BookComponentStatus.startInstance(
-        this.id,
-      )
+      bookComponent = await BookComponent.query(this.transaction)
+        .patch({
+          status: 'publishing',
+        })
+        .findOne({ id: bookComponent.id })
+        .returning('*')
 
-      const bookComponent = await bookComponentStatus.setPublishStatus(
-        { publishedDate: new Date().toISOString(), status: 'publishing' },
-        this.userId,
-      )
-
-      notify('bookComponentPublished', { id, title })
+      notify('bookComponentPublished', {
+        id: bookComponent.id,
+        title: bookComponent.title,
+      })
 
       const ncbiData = {
         ...(await this.openAccessMatchesPmcBook()),
         ...(await this.ukpmcMatchesPmcBook()),
       }
 
-      const domain = new Domain({ id: book.id, ncbiData })
+      const domain = new Domain({
+        id: book.id,
+        ncbiData,
+        transaction: this.transaction,
+      })
+
       await domain.executeCommand('update')
 
+      const domainChapter = new Chapter({
+        bookComponent,
+        publishType: 'publish',
+        transaction: this.transaction,
+      })
+
+      await domainChapter.executeCommand('ingestToPMC')
+
+      await this.updateStatus('published')
       return bookComponent
     }
 
-    throw new UserInputError(this.agreementError)
+    await this.updateStatus('publish-failed')
+
+    return false
   }
 
   async hasExactlyOneAgreement(domain) {
@@ -166,6 +231,51 @@ class PublishComponent {
         filteredAgreements &&
         filteredAgreements.sites.toLowerCase().includes('ukpmc'),
     }
+  }
+
+  async updateStatus(status) {
+    const bookComponent = await BookComponent.query(this.transaction).findOne({
+      id: this.id,
+    })
+
+    const files = await BookComponent.latestComponentFiles(
+      bookComponent,
+      'converted',
+      this.transaction,
+    )
+
+    const convertedId = files[0].id
+
+    const sourceFiles = await SourceConvertedFile.query(this.transaction).where(
+      {
+        convertedId,
+      },
+    )
+
+    let filesUpdate = (sourceFiles || []).map(f => f.sourceId)
+
+    filesUpdate = filesUpdate.concat([convertedId])
+
+    const update = { status }
+
+    if (status === 'published') {
+      update.publishedDate = new Date().toISOString()
+    }
+
+    // Update BookComponent
+    await BookComponent.query(this.transaction)
+      .patch(update)
+      .findOne({ id: this.id })
+
+    await BookComponentFile.query(this.transaction)
+      .patch({ status })
+      .whereIn('id', filesUpdate)
+
+    const book = await Book.query(this.transaction).findOne({
+      id: bookComponent.bookId,
+    })
+
+    await book.updateStatus(this.transaction)
   }
 }
 

@@ -21,6 +21,7 @@ type Book {
   domain: String
   bookSubmitId: String
   alias: String
+  errors: [Error]
 }
 
 type BookTeam {
@@ -95,7 +96,8 @@ type SettingsBook {
   publishPdfDownload: Boolean
   eachChapter: Boolean
   wholeBook: Boolean
-  requireApprovalPreview: Boolean
+  approvalOrgAdminEditor: Boolean
+  approvalPreviewer: Boolean
   toc: TocSettings
   ignoreBookOrderFile: Boolean
   citationType: Int
@@ -112,7 +114,8 @@ input SettingsBookInput {
   ignoreBookOrderFile: Boolean
   eachChapter: Boolean
   wholeBook: Boolean
-  requireApprovalPreview: Boolean
+  approvalOrgAdminEditor: Boolean
+  approvalPreviewer: Boolean
   toc: TocSettingsInput
   citationType: Int
   formatPublicationDate: String
@@ -135,6 +138,7 @@ input CreateBookInput {
   title: String!
   workflow: String!
   organisationId: ID!
+  collectionId: ID
   metadata: MetadataBookInput
   settings: SettingsBookInput
 }
