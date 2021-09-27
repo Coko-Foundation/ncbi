@@ -367,13 +367,17 @@ const updateBookComponentOrder = async (
       return { id: division.id, bookComponents: division.bookComponents }
     })
 
-    await Promise.all(
-      divisionBookComponents.map(async div => {
-        return await Division.query()
-          .patch({ bookComponents: div.bookComponents })
-          .findOne({ id: div.id })
-      }),
-    )
+    try {
+      await Promise.all(
+        divisionBookComponents.map(async div => {
+          return await Division.query()
+            .patch({ bookComponents: div.bookComponents })
+            .findOne({ id: div.id })
+        }),
+      )
+    } catch (err1) {
+      logger.error('divisionBookComponents', err1)
+    }
 
     const allBookComponent = await BookComponent.query().where({ bookId })
 
@@ -398,14 +402,18 @@ const updateBookComponentOrder = async (
       })
       .filter(bc => bc != null)
 
-    // remove bookcomponents ids from nested previous book components (parts)
-    await Promise.all(
-      bookComponentsOrder.map(async bc => {
-        return await BookComponent.query()
-          .patch({ bookComponents: bc.bookComponents })
-          .findOne({ id: bc.id })
-      }),
-    )
+    try {
+      // remove bookcomponents ids from nested previous book components (parts)
+      await Promise.all(
+        bookComponentsOrder.map(async bc => {
+          return await BookComponent.query()
+            .patch({ bookComponents: bc.bookComponents })
+            .findOne({ id: bc.id })
+        }),
+      )
+    } catch (e2) {
+      logger.error('parts', e2)
+    }
 
     if (partId) {
       const bookPart = await BookComponent.query().findOne({ id: partId })
