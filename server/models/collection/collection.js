@@ -37,7 +37,10 @@ class Collection extends BaseModel {
   static get schema() {
     return {
       properties: {
-        books: {
+        collectionType: {
+          type: ['string', 'collection'],
+        },
+        components: {
           default: [],
           items: {
             format: 'uuid',

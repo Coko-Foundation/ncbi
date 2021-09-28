@@ -14,6 +14,8 @@ import {
   ModalFooter,
   ModalHeader,
   Button,
+  Notification,
+  FixedLoader,
 } from '../../../components'
 import { AddGroupForm } from '../index'
 import query from '../graphql'
@@ -30,8 +32,14 @@ const Root = styled.div`
 export default ({ collection, group: values = {} }) => {
   const [modalIsOpen, setIsOpen] = useState(false)
   const modalRef = useRef(null)
-  // const [addGroup, { loading }] = useMutation(query.NEW_GROUP, {})
-  //   const [updateBookComponent] = useMutation(query.UPDATE_BOOK_COMPONENT)
+
+  const [createCustomGroup, { loading }] = useMutation(
+    query.CREATE_CUSTOM_GROUP,
+  )
+
+  const [updateCustomGroup, { loading: loadingEdit }] = useMutation(
+    query.UPDATE_CUSTOM_GROUP,
+  )
 
   return (
     <>
@@ -84,59 +92,60 @@ export default ({ collection, group: values = {} }) => {
                   // console.log(addGroup)
 
                   if (values.id) {
-                    // const input = {
-                    //   id: values.id,
-                    //   title: formData.name,
-                    //   abstract: formData.content,
-                    //   metadata: {
-                    //     author: formData.metadata.editor,
-                    //   },
-                    // }
-                    // await updateBookComponent({
-                    //   variables: {
-                    //     id: values.id,
-                    //     input,
-                    //   },
-                    // })
+                    const input = {
+                      id: values.id,
+                      title: formData.name,
+                      organisationId: collection.organisationId,
+                    }
+
+                    await updateCustomGroup({
+                      variables: {
+                        id: values.id,
+                        input,
+                      },
+                    })
+                      .then(() => {
+                        setIsOpen(false)
+
+                        Notification({
+                          type: 'success',
+                          message: 'Custom group was updated',
+                        })
+                      })
+                      .catch(res => {
+                        Notification({
+                          type: 'danger',
+                          message: `Custom group  could not be saved${res.message}`,
+                        })
+
+                        console.error(res)
+                      })
                   } else {
-                    // addPart({
-                    //   update: (store, { data: { addBookComponent } }) => {
-                    //     // eslint-disable-next-line no-param-reassign
-                    //     addBookComponent.bookComponents = []
-                    //     // Read the data from our cache for this query.
-                    //     const data = cloneDeep(
-                    //       store.readQuery({
-                    //         query: query.GET_BOOK_USERS,
-                    //         variables: {
-                    //           id: book.id,
-                    //           input: {
-                    //             skip: 0,
-                    //             sort: {
-                    //               direction: 'asc',
-                    //               field: ['username'],
-                    //             },
-                    //             take: 10,
-                    //           },
-                    //         },
-                    //       }),
-                    //     )
-                    //     data.getBook.parts.push(addBookComponent)
-                    //     data.getBook.bookComponents.push(addBookComponent)
-                    //     store.writeQuery({
-                    //       data,
-                    //       query: query.GET_BOOK_USERS,
-                    //       variables: {
-                    //         id: book.id,
-                    //         input: {
-                    //           skip: 0,
-                    //           sort: { direction: 'asc', field: ['username'] },
-                    //           take: 10,
-                    //         },
-                    //       },
-                    //     })
-                    //   },
-                    //   variables: { id: book.id, input: formData },
-                    // })
+                    createCustomGroup({
+                      variables: {
+                        id: collection.id,
+                        input: {
+                          ...formData,
+                          organisationId: collection.organisation.id,
+                        },
+                      },
+                    })
+                      .then(() => {
+                        setIsOpen(false)
+
+                        Notification({
+                          type: 'success',
+                          message: 'Custom group was created',
+                        })
+                      })
+                      .catch(res => {
+                        Notification({
+                          type: 'danger',
+                          message: `Custom group  could not be created${res.message}`,
+                        })
+
+                        console.error(res)
+                      })
                   }
 
                   setIsOpen(false)
@@ -157,6 +166,8 @@ export default ({ collection, group: values = {} }) => {
             </Button>
           </ModalFooter>
         </Modal>
+        {loadingEdit ||
+          (loading && <FixedLoader title="Saving custom group..." />)}
       </Root>
     </>
   )

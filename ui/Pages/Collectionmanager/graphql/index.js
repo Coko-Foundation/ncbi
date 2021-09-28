@@ -71,6 +71,30 @@ const GET_COLLECTION = gql`
           description
         }
       }
+      components
+      customGroups {
+        id
+        title
+        collectionType
+        books {
+          id
+          title
+          organisation {
+            name
+            id
+          }
+          edition
+          status
+          workflow
+          updated
+          settings {
+            chapterIndependently
+          }
+          metadata {
+            pub_date
+          }
+        }
+      }
       books {
         id
         title
@@ -172,7 +196,25 @@ const UPDATE_COLLECTION = gql`
   }
 `
 
+const CREATE_CUSTOM_GROUP = gql`
+  mutation($id: ID!, $input: CreateCollectionInput) {
+    createCustomGroup(id: $id, input: $input) {
+      title
+    }
+  }
+`
+
+const UPDATE_CUSTOM_GROUP = gql`
+  mutation($id: ID!, $input: UpdateCollectionInput) {
+    updateCustomGroup(id: $id, input: $input) {
+      title
+    }
+  }
+`
+
 export default {
   GET_COLLECTION,
   UPDATE_COLLECTION,
+  CREATE_CUSTOM_GROUP,
+  UPDATE_CUSTOM_GROUP,
 }

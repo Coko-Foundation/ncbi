@@ -2,7 +2,7 @@
 /* eslint-disable react/prop-types */
 import React, { Component } from 'react'
 import _ from 'lodash'
-import Row from './Row'
+// import Row from './Row'
 
 const canDragComp = (comp, canDrag, divisionName, workflow) => {
   if (divisionName !== 'body' || comp.componentType === 'part') return true
@@ -45,18 +45,19 @@ class BookComponentRow extends Component {
       setCollapsed,
       setPartIsOpen,
       setPartModalValues,
+      rowComponent: RowComponent,
     } = this.props
 
     // const allowClick = rowData => rowData.componentType === 'part'
 
     return (
-      <Row
+      <RowComponent
         book={book}
         canDrag={canDragComp(
           row,
           this.props.canDrag,
           this.props.divisionName,
-          book.workflow,
+          book?.workflow,
         )}
         changeSection={this.props.changeSection}
         check={this.check}
@@ -79,7 +80,7 @@ class BookComponentRow extends Component {
       >
         {row.children &&
           _.map(row.children, (rowL1, keyL1) => (
-            <Row
+            <RowComponent
               book={book}
               canDrag={canDragComp(
                 rowL1,
@@ -111,7 +112,7 @@ class BookComponentRow extends Component {
               {rowL1.children &&
                 _.map(rowL1.children, (rowL2, keyL2) => (
                   <div>
-                    <Row
+                    <RowComponent
                       book={book}
                       canDrag={canDragComp(
                         rowL2,
@@ -140,9 +141,9 @@ class BookComponentRow extends Component {
                     />
                   </div>
                 ))}
-            </Row>
+            </RowComponent>
           ))}
-      </Row>
+      </RowComponent>
     )
   }
 }

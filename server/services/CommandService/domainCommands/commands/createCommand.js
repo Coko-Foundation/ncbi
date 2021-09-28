@@ -61,11 +61,11 @@ class CreateCommand {
           id: this.data.collectionId,
         })
 
-        currentCollection.books.push(book.id)
+        currentCollection.components.unshift(book.id)
 
         await Collection.query(this.transaction)
           .patch({
-            books: currentCollection.books,
+            components: currentCollection.components,
           })
           .where('id', this.data.collectionId)
 

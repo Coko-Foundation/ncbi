@@ -91,6 +91,43 @@ const getDashboard = async (_, args, ctx) => {
   }
 }
 
+// create group
+const createCustomGroup = async (_, { id, input }, ctx) => {
+  return useTransaction(async trx => {
+    // eslint-disable-next-line no-useless-catch
+    try {
+      const newCollectionGroup = await Collection.query(trx).insert({
+        ...input,
+        ownerId: ctx.user,
+        collectionType: 'customGroup',
+      })
+
+      const parentCollection = (await Collection.query(trx).findOne({ id }))
+        .components
+
+      const componentsList =
+        parentCollection && parentCollection.length ? parentCollection : []
+
+      componentsList.unshift(newCollectionGroup.id)
+
+      await Collection.query(trx).findOne({ id }).patch({
+        components: componentsList,
+      })
+
+      return newCollectionGroup
+    } catch (e) {
+      throw e
+    }
+  })
+}
+
+// update group
+const updateCustomGroup = async (_, { input, id }, ctx) => {
+  return useTransaction(async trx => {
+    return await Collection.query(trx).where('id', id).patch(input)
+  })
+}
+
 module.exports = {
   Collection: {
     // async teams(collection, _, ctx) {
@@ -117,7 +154,10 @@ module.exports = {
       return booksCol.length === 1 ? booksCol[0].workflow : null
     },
     async books(collection, _, ctx) {
-      return Book.query().whereIn('id', collection.books)
+      return Book.query().whereIn('id', collection.components)
+    },
+    async customGroups(collection, _, ctx) {
+      return Collection.query().whereIn('id', collection.components)
     },
     async organisation(collection, _, ctx) {
       const teams = await ctx.connectors.Team.fetchAll(
@@ -154,6 +194,8 @@ module.exports = {
   Mutation: {
     createCollection,
     updateCollection,
+    createCustomGroup,
+    updateCustomGroup,
   },
   Query: {
     getCollections,
