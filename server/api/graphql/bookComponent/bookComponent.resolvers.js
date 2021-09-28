@@ -208,6 +208,8 @@ const submitBookComponents = async (_, { bookComponents }, context) => {
 
     const { bookId } = component[0]
 
+    let book = await Book.query(trx).findOne({ id: bookId })
+
     const bcFileMapper = {}
 
     const dbFileModels = await Promise.all(
@@ -218,17 +220,23 @@ const submitBookComponents = async (_, { bookComponents }, context) => {
           return null
         }
 
-        bcf = bcf.concat(
-          await BookComponent.latestComponentFiles(bc, 'support', trx),
-        )
+        if (book.workflow === 'pdf') {
+          bcf = bcf.concat(
+            await BookComponent.latestComponentFiles(bc, 'support', trx),
+          )
 
-        bcf = bcf.concat(
-          await BookComponent.latestComponentFiles(bc, 'supplement', trx),
-        )
+          bcf = bcf.concat(
+            await BookComponent.latestComponentFiles(bc, 'supplement', trx),
+          )
 
-        bcf = bcf.concat(
-          await BookComponent.latestComponentFiles(bc, 'converted', trx),
-        )
+          bcf = bcf.concat(
+            await BookComponent.latestComponentFiles(bc, 'image', trx),
+          )
+
+          bcf = bcf.concat(
+            await BookComponent.latestComponentFiles(bc, 'converted', trx),
+          )
+        }
 
         const fileIds = bcf.map(bcVer => {
           bcFileMapper[bcVer.fileId] = bc.id
@@ -243,8 +251,6 @@ const submitBookComponents = async (_, { bookComponents }, context) => {
     if (flatten(dbFileModels).filter(f => !!f).length === 0) {
       throw new UserInputError('There are no files to sent for Conversion')
     }
-
-    let book = await Book.query(trx).findOne({ id: bookId })
 
     let action = ''
 
