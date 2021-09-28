@@ -5,7 +5,6 @@
 /* eslint-disable react/prop-types */
 import React from 'react'
 import styled from 'styled-components'
-import sortBy from 'lodash/sortBy'
 
 import { TableLocalData } from '../Datatable'
 import { Accordion, Button, Line } from '..'
@@ -52,7 +51,6 @@ const FileSection = ({
   onRowClick,
 }) => {
   const showFooterButton = showMoreFn && showLessFn
-  const tableData = sortBy(data, 'created')
 
   return (
     <>
@@ -72,7 +70,7 @@ const FileSection = ({
 
         <StyledTableLocalData
           columns={columns}
-          dataTable={tableData}
+          dataTable={data}
           headerHeight={50}
           key="book-component-files"
           noDataMessage="No files available"
