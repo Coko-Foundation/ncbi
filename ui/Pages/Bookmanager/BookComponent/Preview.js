@@ -110,47 +110,78 @@ const Preview = ({ book, values, canPublish }) => {
   let previewTabText = ''
   const { status: bcStatus, convertedFile, sourceFiles } = values
 
-  // book component status = "In review" and file status = "Loading preview"
-  const isLoadingPreview =
-    bcStatus === 'loading-preview' ||
-    (bcStatus === 'in-review' &&
-      convertedFile?.length > 0 &&
-      convertedFile[0].status === 'loading-preview')
-
   const inReviewConverting = () => {
     if (bcStatus === 'in-review') {
       return (
-        [('converting', 'loading-preview')].includes(sourceFiles[0].status) ||
-        [('converting', 'loading-preview')].includes(convertedFile[0].status)
+        [('converting', 'loading-preview')].includes(
+          sourceFiles[0].status || null,
+        ) ||
+        [('converting', 'loading-preview')].includes(
+          convertedFile[0].status || null,
+        )
       )
     }
 
     return false
   }
 
-  const isConverting =
-    bcStatus === 'converting' ||
-    (sourceFiles.length > 0 && sourceFiles[0].status === 'converting')
+  let hasPreviewLink = !isEmpty(values.metadata.url)
 
-  if (isLoadingPreview || isConverting) {
-    previewTabText = 'Preview will display when file loads successfully.'
-  } else if (bcStatus === 'error') {
-    previewTabText =
-      'No preview available. Resolve errors to generate the preview.'
-  } else if (bcStatus === 'new-version') {
-    previewTabText = 'Upload a file to generate a preview.'
-  }
+  switch (bcStatus) {
+    case 'converting':
+    case 'loading-preview':
+      previewTabText = 'Preview will display when file loads successfully.'
+      hasPreviewLink = false
+      break
 
-  if (bcStatus === 'new-upload') {
-    previewTabText =
-      book.workflow !== 'pdf'
-        ? 'Submit files for conversion to generate the preview'
-        : 'Submit files for tagging to generate the preview'
+    case 'in-review':
+      if (
+        (convertedFile?.length > 0 &&
+          [('converting', 'loading-preview')].includes(
+            convertedFile[0].status,
+          )) ||
+        (sourceFiles?.length > 0 &&
+          [('converting', 'loading-preview')].includes(sourceFiles[0].status))
+      ) {
+        previewTabText = 'Preview will display when file loads successfully.'
+        hasPreviewLink = false
+      }
+
+      break
+    case 'loading-errors':
+    case 'conversion-errors':
+      previewTabText =
+        'No preview available. Resolve errors to generate the preview.'
+
+      hasPreviewLink = false
+
+      break
+    case 'new-upload':
+    case 'new-version':
+      previewTabText =
+        book.workflow !== 'pdf'
+          ? 'Submit files for conversion to generate the preview'
+          : 'Submit files for tagging to generate the preview'
+
+      hasPreviewLink = false
+
+      break
+
+    default:
+      if (
+        (sourceFiles.length &&
+          ['converting', 'loading-preview'].includes(sourceFiles[0].status)) ||
+        (convertedFile.length &&
+          ['converting', 'loading-preview'].includes(convertedFile[0].status))
+      ) {
+        previewTabText = 'Preview will display when file loads successfully.'
+        // hasPreviewLink = false
+      } else {
+        previewTabText = ''
+      }
   }
 
   let previewContent = <NoPreviewNote>{previewTabText}</NoPreviewNote>
-
-  const hasPreviewLink = !isEmpty(values.metadata.url)
 
   const disablePublish = () => {
     // if we have preview link
