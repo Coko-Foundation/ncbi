@@ -51,6 +51,19 @@ class ContribGroup extends XmlBuilder {
 
     return authors.concat(editors)
   }
+
+  static hasAuthors(authors) {
+    let exist = false
+
+    authors.forEach(author => {
+      exist =
+        Object.keys(author).some(prop => author[prop] !== '') && exist === false
+          ? true
+          : exist
+    })
+
+    return exist
+  }
 }
 
 module.exports = ContribGroup

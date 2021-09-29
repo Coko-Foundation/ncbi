@@ -4,6 +4,7 @@ const { flatten, map, groupBy } = require('lodash')
 const XmlBuilder = require('./xmlBuilder')
 const TocEntry = require('./tocEntry')
 const TitleGroup = require('./titleGroup')
+const ContribGroup = require('./contribGroup')
 
 const ContentType = {
   // https://jats.nlm.nih.gov/extensions/bits/tag-library/2.0/element/book-back.html
@@ -58,17 +59,42 @@ class TocDiv extends XmlBuilder {
 
     const entries = (this.data.tocEntries || []).map(toc => {
       if (toc.componentType === 'part') {
-        return new TocDiv(
+        let contribgroup = []
+
+        if (
+          toc.metadata &&
+          toc.metadata.author &&
+          ContribGroup.hasAuthors(toc.metadata.author)
+        ) {
+          contribgroup = new ContribGroup(
+            {
+              author: toc.metadata.author,
+            },
+            this.context,
+          )
+        }
+
+        return new TocEntry(
           {
-            attributes: [{ 'content-type': 'part' }],
             title: toc.title,
             tocEntries: toc.secondLevel,
+            contributors: contribgroup,
+            partBased: true,
           },
           this.context,
         )
       }
 
-      const tocEntry = new TocEntry(toc, this.context)
+      // Not a part , but a chapter
+      const tocEntry = new TocEntry(
+        {
+          toc,
+          tocEntries: null,
+          partBased: false,
+        },
+        this.context,
+      )
+
       return tocEntry
     })
 
@@ -78,7 +104,7 @@ class TocDiv extends XmlBuilder {
       titleGroup.push(new TitleGroup({ title: this.data.title }, this.context))
     }
 
-    return flatten(titleGroup.concat(entries))
+    return flatten([titleGroup, this.data.contributors].concat(entries))
   }
 
   contentHook(content) {

@@ -1,7 +1,9 @@
 /* eslint-disable class-methods-use-this */
 const dateFormat = require('dateformat')
+const { flatten } = require('lodash')
 const XmlBuilder = require('./xmlBuilder')
 const ContribGroup = require('./contribGroup')
+const TitleGroup = require('./titleGroup')
 
 class TocEntry extends XmlBuilder {
   get isFragment() {
@@ -13,27 +15,86 @@ class TocEntry extends XmlBuilder {
   }
 
   get children() {
+    // Check if this is a part based toc-entry
+    if (this.data.partBased === true) {
+      const entries = (this.data.tocEntries || []).map(toc => {
+        if (toc.componentType === 'part') {
+          let contribgroup = []
+
+          if (
+            toc.metadata &&
+            toc.metadata.author &&
+            ContribGroup.hasAuthors(toc.metadata.author)
+          ) {
+            contribgroup = new ContribGroup(
+              {
+                author: toc.metadata.author,
+              },
+              this.context,
+            )
+          }
+
+          return new TocEntry(
+            {
+              title: toc.title,
+              tocEntries: toc.secondLevel,
+              contributors: contribgroup,
+              partBased: true,
+            },
+            this.context,
+          )
+        }
+
+        // Not a part , but a chapter
+        const tocEntry = new TocEntry(
+          {
+            toc,
+            tocEntries: null,
+            partBased: false,
+          },
+          this.context,
+        )
+
+        return tocEntry
+      })
+
+      const titleGroup = []
+
+      if (this.data.title) {
+        titleGroup.push(
+          new TitleGroup({ title: this.data.title }, this.context),
+        )
+      }
+
+      return flatten([titleGroup, this.data.contributors].concat(entries))
+    }
+
     let contribgroup
 
-    // if (this.context.settings.toc.contributors === true) {
     if (
-      this.data.metadata &&
-      this.data.metadata.author &&
-      this.hasAuthors(this.data.metadata.author)
+      this.data.toc.metadata &&
+      this.data.toc.metadata.author &&
+      ContribGroup.hasAuthors(this.data.toc.metadata.author)
     ) {
-      contribgroup = new ContribGroup({
-        author: this.data.metadata.author,
-      })
+      contribgroup = new ContribGroup(
+        {
+          author: this.data.toc.metadata.author,
+        },
+        this.context,
+      )
 
       return [contribgroup]
     }
-
-    // }
 
     return []
   }
 
   contentHook(content) {
+    // Check if this is a part based toc-entry
+    if (this.data.partBased === true) {
+      return content.join('')
+    }
+
     let label = ''
     let navpointer = ''
     let altTitle = ''
@@ -44,72 +105,68 @@ class TocEntry extends XmlBuilder {
 
     if (
       this.context.settings.toc.order_chapters_by === 'number' &&
-      this.data.metadata.chapter_number
+      this.data.toc.metadata.chapter_number
     ) {
-      label = `<label>${this.data.metadata.chapter_number}</label>`
+      label = `<label>${this.data.toc.metadata.chapter_number}</label>`
     }
 
     // We use the versionName of the Book Component not the File !
-    if (this.data.convertedFile && this.data.convertedFile.length > 0) {
+    if (this.data.toc.convertedFile && this.data.toc.convertedFile.length > 0) {
       navpointer = `<nav-pointer>
       <related-object document-id="${
-        this.data.metadata.book_component_id || ''
-      }" document-type="${this.data.componentType || ''}">
-        <?xml_file ${this.data.convertedFile[0].name || ''}?>
-        <?version ${this.data.versionName}?>
+        this.data.toc.metadata.book_component_id || ''
+      }" document-type="${this.data.toc.componentType || ''}">
+        <?xml_file ${this.data.toc.convertedFile[0].name || ''}?>
+        <?version ${this.data.toc.versionName}?>
       </related-object>
       </nav-pointer>`
     }
 
-    if (
-      // this.context.settings.toc.allTitle === true &&
-      this.data.metadata.alt_title
-    ) {
-      altTitle = `<subtitle content-type="alt-title">${this.data.metadata.alt_title}</subtitle>`
+    if (this.data.toc.metadata.alt_title) {
+      altTitle = `<subtitle content-type="alt-title">${this.data.toc.metadata.alt_title}</subtitle>`
     }
 
-    if (
-      // this.context.settings.toc.subtitle === true &&
-      this.data.metadata.sub_title
-    ) {
-      subTitle = `<subtitle>${this.data.metadata.sub_title}</subtitle>`
+    if (this.data.toc.metadata.sub_title) {
+      subTitle = `<subtitle>${this.data.toc.metadata.sub_title}</subtitle>`
     }
 
-    // if (this.context.settings.toc.documentHistory === true) {
     // Here we want to make sure months and days are leading zero formatted
     // if they are single digits
     chapterLevelDates = `${
-      this.data.metadata.date_created
+      this.data.toc.metadata.date_created
         ? `<?date-created ${dateFormat(
-            this.data.metadata.date_created,
+            this.data.toc.metadata.date_created,
             'yyyymmdd',
           )}?>`
         : ''
     }
       ${
-        this.data.metadata.date_updated
+        this.data.toc.metadata.date_updated
           ? `<?date-updated ${dateFormat(
-              this.data.metadata.date_updated,
+              this.data.toc.metadata.date_updated,
               'yyyymmdd',
             )}?>`
           : ''
       }`
 
-    if (this.data.metadata.abstract && this.data.metadata.abstract.title) {
+    if (
+      this.data.toc.metadata.abstract &&
+      this.data.toc.metadata.abstract.title
+    ) {
       abstractTocEntry = `<toc-entry><title>${(
-        this.data.metadata.abstract.title || ''
+        this.data.toc.metadata.abstract.title || ''
       ).replace(/<[^>]+>/g, '')}</title>
           <nav-pointer>
           <related-object document-id="${
-            this.data.metadata.book_component_id || ''
+            this.data.toc.metadata.book_component_id || ''
           }" document-type="chapter" object-id="${
-        this.data.metadata.abstract.id
+        this.data.toc.metadata.abstract.id
       }" object-type="sec"/>
           </nav-pointer>
           </toc-entry>`
     }
 
-    nestedSections = (this.data.metadata.section_details || []).map(
+    nestedSections = (this.data.toc.metadata.section_details || []).map(
       (sec, index) => {
         return `<toc-entry><title>${(sec[0].title || '').replace(
           /<[^>]+>/g,
@@ -118,7 +175,7 @@ class TocEntry extends XmlBuilder {
         <label>${sec[0].label || ''}</label>
         <nav-pointer>
         <related-object document-id="${
-          this.data.metadata.book_component_id || ''
+          this.data.toc.metadata.book_component_id || ''
         }" document-type="chapter" object-id="${sec[0].id}" object-type="sec"/>
         </nav-pointer>
         </toc-entry>`
@@ -127,7 +184,7 @@ class TocEntry extends XmlBuilder {
 
     return `
     ${label}
-    <title>${this.data.title}</title>
+    <title>${this.data.toc.title}</title>
     ${altTitle}
     ${subTitle}
     ${chapterLevelDates}
@@ -136,19 +193,6 @@ class TocEntry extends XmlBuilder {
     ${abstractTocEntry}
     ${nestedSections.join('')}
     `
-  }
-
-  hasAuthors(authors) {
-    let exist = false
-
-    authors.forEach(author => {
-      exist =
-        Object.keys(author).some(prop => author[prop] !== '') && exist === false
-          ? true
-          : exist
-    })
-
-    return exist
   }
 }
 
