@@ -5,7 +5,8 @@ const ExtractFiles = require('./ExtractFiles')
 class Submitted extends ExtractFiles {
   // eslint-disable-next-line class-methods-use-this
   get packageSchema() {
-    return ['source', 'support', 'image', 'supplement', 'pdf', 'cover']
+    // Support should be the last category because it gets all other files that didnot make it to a category
+    return ['source', 'image', 'supplement', 'pdf', 'cover', 'support']
   }
 
   async source(files) {
@@ -175,6 +176,43 @@ class Submitted extends ExtractFiles {
 
         fileToSave.push({
           category: 'supplement',
+          filename,
+          source,
+        })
+      }
+    }
+
+    return await Promise.all(
+      fileToSave.map(async filename => await this.fileSave(filename)),
+    )
+  }
+
+  async image(files) {
+    const fileNames = Object.keys(files)
+
+    // Make sure we dont match on things like __MACOSX/._manifest.txt
+    const fname = fileNames.find(
+      file => file.match(/^manifest[.]txt$/) !== null,
+    )
+
+    const lines = files[fname]
+      .toString()
+      .replace(/(\r\n|\n|\r)/gm, '\n')
+      .split('\n')
+
+    const fileToSave = []
+
+    // eslint-disable-next-line no-restricted-syntax
+    for (const line of lines) {
+      const category = line.split('\t')[0]
+      const filename = line.split('\t')[1]
+
+      if (category === 'image') {
+        const source = files[filename]
+        delete files[filename]
+
+        fileToSave.push({
+          category: 'image',
           filename,
           source,
         })
