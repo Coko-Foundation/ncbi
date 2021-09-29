@@ -23,7 +23,7 @@ class BookMeta extends XmlBuilder {
     if (
       this.data.metadata &&
       this.data.metadata.author &&
-      this.hasAuthors(this.data.metadata.author)
+      ContribGroup.hasAuthors(this.data.metadata.author)
     ) {
       contribGroup = new ContribGroup({
         author: this.data.metadata.author,
@@ -56,19 +56,6 @@ class BookMeta extends XmlBuilder {
     return `<book-id book-id-type="pmc-domain-name">${
       this.data.domain
     }</book-id>${content.join('')}`
-  }
-
-  hasAuthors(authors) {
-    let exist = false
-
-    authors.forEach(author => {
-      exist =
-        Object.keys(author).some(prop => author[prop] !== '') && exist === false
-          ? true
-          : exist
-    })
-
-    return exist
   }
 }
 
