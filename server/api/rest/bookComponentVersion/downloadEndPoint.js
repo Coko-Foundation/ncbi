@@ -71,8 +71,31 @@ module.exports = app => {
         { fileId: files[index].id },
       )
 
+      // We do a custom re-naming from category to special name for some categories, for the ZIP folder name
+      let folderName = files[index].category
+
+      switch (files[index].category) {
+        case 'pdf':
+          folderName = 'display-pdfs'
+          break
+        case 'image':
+          folderName = 'images'
+          break
+        case 'cover':
+          folderName = 'metadata'
+          break
+        case 'comment':
+          folderName = 'review'
+          break
+        case 'supplement':
+          folderName = 'suppl'
+          break
+        default:
+          break
+      }
+
       zipper.addFile(
-        `${files[index].category}/version-${associatedBookComponentFile.versionName}/${files[index].name}`,
+        `${folderName}/version-${associatedBookComponentFile.versionName}/${files[index].name}`,
         files[index].source,
       )
     }
