@@ -6,15 +6,18 @@ import React, { useState } from 'react'
 import styled from 'styled-components'
 import { th } from '@pubsweet/ui-toolkit'
 import Select from 'react-select'
+import { useMutation } from '@apollo/client'
+import { getOperationName } from '@apollo/client/utilities'
 import {
   Modal,
   ModalBody,
   ModalFooter,
   ModalHeader,
   Button,
+  FixedLoader,
 } from '../../../components'
 
-// import query from '../../graphql'
+import query from '../graphql'
 
 const Root = styled.div`
   font-family: ${th('fontInterface')};
@@ -30,9 +33,9 @@ export default ({ books, setSelectedRows, setSelectAll, groups }) => {
   const [modalIsOpen, setIsOpen] = useState(false)
   const [selectedOption, setSelectedOption] = useState()
 
-  //   const [updateBookComponentOrder] = useMutation(
-  //     query.UPDATE_BOOK_COMPONENT_ORDER,
-  //   )
+  const [updateCollectionOrder, { loading }] = useMutation(
+    query.UPDATE_CUSTOM_GROUP_ORDER,
+  )
 
   const optionsList = groups.map(item => ({
     label: item.title,
@@ -51,7 +54,7 @@ export default ({ books, setSelectedRows, setSelectAll, groups }) => {
         outlined
         status="primary"
       >
-        Move
+        {loading ? 'Moving...' : 'Move'}
       </Button>
       <Root>
         <Modal isOpen={modalIsOpen}>
@@ -87,10 +90,25 @@ export default ({ books, setSelectedRows, setSelectAll, groups }) => {
               isClearable
               onClick={async () => {
                 if (books.length) {
-                  // updateBookComponentOrder({
-                  // refetchQueries: [getOperationName(query.GET_BOOK_USERS)],
-                  // variables: postObject,
-                  // })
+                  const finalPostObject = {
+                    collectionId: selectedOption,
+                    ids: books.map(x => x.id),
+                    index: 0,
+                  }
+
+                  updateCollectionOrder({
+                    refetchQueries: [getOperationName(query.GET_COLLECTION)],
+                    variables: finalPostObject,
+                  }).catch(res => {
+                    console.error(res)
+
+                    Notification({
+                      message: 'Could not update',
+                      type: 'danger',
+                      title: 'Error',
+                    })
+                  })
+
                   setSelectedRows([])
                   setSelectAll(false)
                   setIsOpen(false)
@@ -98,7 +116,7 @@ export default ({ books, setSelectedRows, setSelectAll, groups }) => {
               }}
               status="primary"
             >
-              Save
+              {loading ? 'Saving...' : 'Save'}
             </Button>
 
             <Button
@@ -107,11 +125,12 @@ export default ({ books, setSelectedRows, setSelectAll, groups }) => {
               outlined
               status="primary"
             >
-              Cancel
+              {loading ? 'Close' : 'Cancel'}
             </Button>
           </ModalFooter>
         </Modal>
       </Root>
+      {loading && <FixedLoader title="Updating order..." />}
     </>
   )
 }

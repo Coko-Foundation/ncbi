@@ -162,6 +162,7 @@ extend type Mutation {
   createCollection(input: CreateCollectionInput): Collection!
   createCustomGroup(id: ID!, input: CreateCollectionInput): Collection!
   updateCustomGroup(id: ID!, input: UpdateCollectionInput): Collection!
+  updateCollectionOrder(collectionId: ID!, ids: [ID], index: Int): Collection
 }
 
 union BookCollection = Collection | Book

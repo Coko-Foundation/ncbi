@@ -29,8 +29,7 @@ const Root = styled.div`
   font-family: ${th('fontInterface')};
 `
 
-export default ({ collection, group: values = {} }) => {
-  const [modalIsOpen, setIsOpen] = useState(false)
+export default ({ collection, values = {}, modalIsOpen, setIsOpen }) => {
   const modalRef = useRef(null)
 
   const [createCustomGroup, { loading }] = useMutation(
@@ -42,133 +41,105 @@ export default ({ collection, group: values = {} }) => {
   )
 
   return (
-    <>
-      {values.title ? (
-        // eslint-disable-next-line jsx-a11y/click-events-have-key-events
-        <span
-          dangerouslySetInnerHTML={{ __html: values.title || '' }}
-          data-test-id="AddCollectionGroup"
-          data-test-modify={values.title}
-          onClick={() => {
-            setIsOpen(true)
-          }}
-        />
-      ) : (
-        <Button
-          data-test-id="AddCollectionGroup"
-          icon="plus"
-          onClick={e => {
-            setIsOpen(true)
-          }}
-          outlined
-          size="small"
-          status="primary"
-        >
-          Add Group
-        </Button>
-      )}
-      <Root>
-        <Modal isOpen={modalIsOpen}>
-          <ModalHeader hideModal={() => setIsOpen(false)}>
-            {values.title ? (
-              'Modify Group'
-            ) : (
-              <>
-                Add new Group
-                <BookTitle> {collection.title}</BookTitle>
-              </>
-            )}
-          </ModalHeader>
-          <ModalBody>
-            <AddGroupForm formikFormRef={modalRef} values={{}} />
-          </ModalBody>
-          <ModalFooter>
-            <Button
-              data-test-id="save-book-metadata"
-              onClick={async () => {
-                const formData = await modalRef.current.triggerSave()
+    <Root>
+      <Modal isOpen={modalIsOpen}>
+        <ModalHeader hideModal={() => setIsOpen(false)}>
+          {values.title ? (
+            'Modify Group'
+          ) : (
+            <>
+              Add new Group
+              <BookTitle> {collection.title}</BookTitle>
+            </>
+          )}
+        </ModalHeader>
+        <ModalBody>
+          <AddGroupForm formikFormRef={modalRef} values={values} />
+        </ModalBody>
+        <ModalFooter>
+          <Button
+            data-test-id="save-book-metadata"
+            onClick={async () => {
+              const formData = await modalRef.current.triggerSave()
 
-                if (formData) {
-                  // console.log(addGroup)
+              if (formData) {
+                // .log(addGroup)
 
-                  if (values.id) {
-                    const input = {
-                      id: values.id,
-                      title: formData.name,
-                      organisationId: collection.organisationId,
-                    }
-
-                    await updateCustomGroup({
-                      variables: {
-                        id: values.id,
-                        input,
-                      },
-                    })
-                      .then(() => {
-                        setIsOpen(false)
-
-                        Notification({
-                          type: 'success',
-                          message: 'Custom group was updated',
-                        })
-                      })
-                      .catch(res => {
-                        Notification({
-                          type: 'danger',
-                          message: `Custom group  could not be saved${res.message}`,
-                        })
-
-                        console.error(res)
-                      })
-                  } else {
-                    createCustomGroup({
-                      variables: {
-                        id: collection.id,
-                        input: {
-                          ...formData,
-                          organisationId: collection.organisation.id,
-                        },
-                      },
-                    })
-                      .then(() => {
-                        setIsOpen(false)
-
-                        Notification({
-                          type: 'success',
-                          message: 'Custom group was created',
-                        })
-                      })
-                      .catch(res => {
-                        Notification({
-                          type: 'danger',
-                          message: `Custom group  could not be created${res.message}`,
-                        })
-
-                        console.error(res)
-                      })
+                if (values.id) {
+                  const input = {
+                    ...formData,
                   }
 
-                  setIsOpen(false)
-                  Object.assign(collection.settings, formData.settings)
+                  await updateCustomGroup({
+                    variables: {
+                      id: values.id,
+                      input,
+                    },
+                  })
+                    .then(() => {
+                      setIsOpen(false)
+
+                      Notification({
+                        type: 'success',
+                        message: 'Custom group was updated',
+                      })
+                    })
+                    .catch(res => {
+                      Notification({
+                        type: 'danger',
+                        message: `Custom group  could not be saved${res.message}`,
+                      })
+
+                      console.error(res)
+                    })
+                } else {
+                  createCustomGroup({
+                    variables: {
+                      id: collection.id,
+                      input: {
+                        ...formData,
+                        organisationId: collection.organisation.id,
+                      },
+                    },
+                  })
+                    .then(() => {
+                      setIsOpen(false)
+
+                      Notification({
+                        type: 'success',
+                        message: 'Custom group was created',
+                      })
+                    })
+                    .catch(res => {
+                      Notification({
+                        type: 'danger',
+                        message: `Custom group  could not be created${res.message}`,
+                      })
+
+                      console.error(res)
+                    })
                 }
-              }}
-              status="primary"
-            >
-              Save
-            </Button>
-            <Button
-              data-test-id="cancel-book-metadata"
-              onClick={() => setIsOpen(false)}
-              outlined
-              status="primary"
-            >
-              Cancel
-            </Button>
-          </ModalFooter>
-        </Modal>
-        {loadingEdit ||
-          (loading && <FixedLoader title="Saving custom group..." />)}
-      </Root>
-    </>
+
+                setIsOpen(false)
+                Object.assign(collection.settings, formData.settings)
+              }
+            }}
+            status="primary"
+          >
+            Save
+          </Button>
+          <Button
+            data-test-id="cancel-book-metadata"
+            onClick={() => setIsOpen(false)}
+            outlined
+            status="primary"
+          >
+            Cancel
+          </Button>
+        </ModalFooter>
+      </Modal>
+      {loadingEdit ||
+        (loading && <FixedLoader title="Saving custom group..." />)}
+    </Root>
   )
 }

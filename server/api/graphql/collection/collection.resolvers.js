@@ -123,8 +123,56 @@ const createCustomGroup = async (_, { id, input }, ctx) => {
 
 // update group
 const updateCustomGroup = async (_, { input, id }, ctx) => {
+  await Collection.query().patch(input).findOne({ id })
+  return await Collection.query().findOne({ id })
+}
+
+const updateCollectionOrder = async (
+  _,
+  { collectionId, ids, index = 0 },
+  ctx,
+) => {
   return useTransaction(async trx => {
-    return await Collection.query(trx).where('id', id).patch(input)
+    const collection = await Collection.query(trx).where('id', collectionId)
+    const books = await Book.query(trx).whereIn('id', ids)
+
+    const previousCollectionIds = books.map(x => x.collectionId)
+
+    // find current collections/custom groups and remove books from there
+    const previousCollections = await Collection.query(trx).whereIn(
+      'id',
+      previousCollectionIds,
+    )
+
+    await Promise.all(
+      previousCollections.map(thiscollection => {
+        return Collection.query(trx)
+          .patch({
+            components: thiscollection.components.filter(c => !ids.includes(c)),
+          })
+          .findOne({ id: thiscollection.id })
+      }),
+    )
+
+    const newComponents = cloneDeep(collection.components) || []
+    newComponents.splice(index, 0, ...ids)
+
+    await Collection.query(trx)
+      .patch({
+        components: newComponents,
+      })
+      .where('id', collectionId)
+
+    // update books custom group id
+    await Promise.all(
+      books.map(async thisbook => {
+        return await Book.query(trx)
+          .patch({ collectionId })
+          .where('id', thisbook.id)
+      }),
+    )
+
+    return await Collection.query(trx).findOne({ id: collectionId })
   })
 }
 
@@ -154,7 +202,24 @@ module.exports = {
       return booksCol.length === 1 ? booksCol[0].workflow : null
     },
     async books(collection, _, ctx) {
-      return Book.query().whereIn('id', collection.components)
+      const allBookIds = []
+
+      if (collection.components) {
+        allBookIds.push(...collection.components)
+      }
+
+      const allCollections = await Collection.query().whereIn(
+        'id',
+        collection.components,
+      )
+
+      allCollections.forEach(element => {
+        if (element.components) {
+          allBookIds.push(...element.components)
+        }
+      })
+
+      return Book.query().whereIn('id', allBookIds)
     },
     async customGroups(collection, _, ctx) {
       return Collection.query().whereIn('id', collection.components)
@@ -196,6 +261,7 @@ module.exports = {
     updateCollection,
     createCustomGroup,
     updateCustomGroup,
+    updateCollectionOrder,
   },
   Query: {
     getCollections,

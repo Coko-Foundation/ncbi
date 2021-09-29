@@ -212,9 +212,131 @@ const UPDATE_CUSTOM_GROUP = gql`
   }
 `
 
+const UPDATE_CUSTOM_GROUP_ORDER = gql`
+  mutation($collectionId: ID!, $ids: [ID], $index: Int) {
+    updateCollectionOrder(
+      collectionId: $collectionId
+      ids: $ids
+      index: $index
+    ) {
+      id
+      title
+      domain
+      workflow
+      updated
+      abstract
+      abstractTitle
+      fileCover {
+        id
+        name
+      }
+      organisation {
+        name
+        id
+      }
+      settings {
+        group_books
+        group_books_by
+        order_books_by
+        toc {
+          contributors
+          publisher
+        }
+        author_manuscript
+        published_pdf
+        prepublication_draft
+      }
+      metadata {
+        catalogId
+        bookSeriesTitle
+        bookSeriesId
+        pub_id
+        pub_name
+        pub_date
+        pub_loc
+        pub_date
+        pub_loc
+        pub_name
+        publicationType
+        copyrightStatement
+        copyrightYear
+        copyrightHolder
+        openAccess
+        licenceType
+        otherLicenceType
+        licenceStatement
+        ccLicenseType
+        otherLicenseType
+        licenseStatement
+        nlmId
+        custom {
+          type
+          value
+        }
+        author {
+          givenName
+        }
+        editor {
+          givenName
+          surname
+          role
+        }
+        notes {
+          type
+          title
+          description
+        }
+      }
+      components
+      customGroups {
+        id
+        title
+        collectionType
+        books {
+          id
+          title
+          organisation {
+            name
+            id
+          }
+          edition
+          status
+          workflow
+          updated
+          settings {
+            chapterIndependently
+          }
+          metadata {
+            pub_date
+          }
+        }
+      }
+      books {
+        id
+        title
+        organisation {
+          name
+          id
+        }
+        edition
+        status
+        workflow
+        updated
+        settings {
+          chapterIndependently
+        }
+        metadata {
+          pub_date
+        }
+      }
+    }
+  }
+`
+
 export default {
   GET_COLLECTION,
   UPDATE_COLLECTION,
   CREATE_CUSTOM_GROUP,
   UPDATE_CUSTOM_GROUP,
+  UPDATE_CUSTOM_GROUP_ORDER,
 }

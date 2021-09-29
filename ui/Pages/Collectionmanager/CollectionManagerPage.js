@@ -75,7 +75,9 @@ const CollectionManagerPage = ({
   const [collapseAll, setcollapseAll] = useState(false)
   const [selectAll, setSelectAll] = useState(false)
   const [collapsed, setCollapsed] = useState([])
-  // const [modalIsOpen, setIsOpen] = useState(false)
+
+  const [modalPartIsOpen, setPartIsOpen] = useState(false)
+  const [modalValues, setModalValues] = useState({})
 
   // #region  Tree and hande data change
 
@@ -123,12 +125,12 @@ const CollectionManagerPage = ({
     }
   }, [JSON.stringify(data)])
 
-  const setCollapsedGroup = partId => {
-    const indx = collapsed.findIndex(x => x === partId)
+  const setCollapsedGroup = customcollectionId => {
+    const indx = collapsed.findIndex(x => x === customcollectionId)
 
     if (indx < 0) {
       const arr = cloneDeep(collapsed)
-      arr.push(partId)
+      arr.push(customcollectionId)
       setCollapsed(arr)
     } else {
       const arr = cloneDeep(collapsed)
@@ -142,7 +144,7 @@ const CollectionManagerPage = ({
       setCollapsed(
         cloneDeep(
           // eslint-disable-next-line array-callback-return
-          (collectionData.groups || []).map(itm => {
+          (collectionData.customGroups || []).map(itm => {
             return itm.id
           }),
         ),
@@ -179,38 +181,8 @@ const CollectionManagerPage = ({
     setSelectedRows(selectedCloned)
   }
 
-  const getSubList = (list, allList) => {
-    const returnarray = []
-
-    _.forEach(list, node => {
-      returnarray.push({ ...allList.find(x => x.id === node), children: [] })
-    })
-
-    return returnarray
-  }
-
-  const getTreeList = (list, allList) => {
-    const newTree = []
-
-    // build the list
-    _.forEach(list, node => {
-      newTree.push({ ...allList.find(x => x.id === node.id), children: [] })
-    })
-
-    // iterate to push the children
-    _.forEach(newTree, node => {
-      if (node.components) {
-        node.children = cloneDeep(getSubList(node.components, allList)) || []
-
-        // _.forEach(node.children, nodeL1 => {
-        //   if (nodeL1.components) {
-        //     nodeL1.children = cloneDeep(getSubList(nodeL1.components, allList))
-        //   }
-        // })
-      }
-    })
-
-    return newTree
+  const getTreeList = list => {
+    return list.map(x => ({ ...x, children: x.books }))
   }
 
   const merge = _.unionBy(
@@ -222,10 +194,15 @@ const CollectionManagerPage = ({
   const rootComponents =
     merge && merge.filter(x => collectionData.components.includes(x.id))
 
-  const treeList = getTreeList(rootComponents, merge)
-
+  const treeList = getTreeList(rootComponents)
   return (
     <RootPage>
+      <AddGroup
+        collection={collectionData}
+        modalIsOpen={modalPartIsOpen}
+        setIsOpen={setPartIsOpen}
+        values={modalValues}
+      />
       <NavBar rightComponent={<FilterButton key="nav_2" />}>
         <IconWraper>
           <SvgIcon name="collection" />
@@ -248,7 +225,21 @@ const CollectionManagerPage = ({
               value={selectAll}
             />
           </SelectAll>
-          {hascustomgroups && <AddGroup collection={collectionData} />}
+          {hascustomgroups && (
+            <Button
+              data-test-id="addBookPart"
+              icon="plus"
+              onClick={e => {
+                e.stopPropagation()
+                setPartIsOpen(true)
+                setModalValues({})
+              }}
+              primary
+              size="small"
+            >
+              Add Group
+            </Button>
+          )}
           {hasGroups && (
             <Button
               color={th('colorPrimaryDarker')}
@@ -264,11 +255,8 @@ const CollectionManagerPage = ({
             </Button>
           )}
         </CollectionBar>
-        {/* {collectionData?.components.length === 0 ? (
-          <center>No books added in this collection yet</center>
-        ) : null} */}
         <DivisionContainer
-          allComponents={treeList}
+          allComponents={merge}
           canDrag={false}
           collapsed={collapsed}
           divisionId={collectionData.id}
@@ -292,72 +280,24 @@ const CollectionManagerPage = ({
           id={collectionData.id}
           key={`division${collectionData.id}`}
           onRowClick={item => {
-            // if (item.componentType === 'part') {
-            //   setPartIsOpen(true)
-            //   setModalValues(item)
-            // } else {
-            //   const bookComponentUrl = `/organizations/${organizationid}/bookmanager/${bookId}/${item.bookComponentVersionId}`
-            //   history.push(bookComponentUrl)
-            // }
+            const { organizationId, id } = item
+
+            if (item.collectionType === 'customGroup') {
+              setPartIsOpen(true)
+              setModalValues(item)
+            } else {
+              const bookComponentUrl = `/organizations/${organizationId}/bookmanager/${id}`
+              history.push(bookComponentUrl)
+            }
           }}
-          rootComponents={rootComponents || []}
+          rootComponents={treeList || []}
           rowComponent={CollectionRow}
           selectedRows={selectedRows}
-          // setCollapsedPart={setCollapsedPart}
-          // setPartIsOpen={setPartIsOpen}
-          // setPartModalValues={setModalValues}
+          setCollapsedPart={setCollapsedGroup}
           setSelectedRows={setSelectedRows}
           testId={collectionData.title}
           updateOrder={() => {}}
         />
-        {/* {(treeList || []).length ? (
-          <>
-            {(collectionData?.customGroups || []).map(group => (
-              <CollectionGroupRow
-                book={group}
-                canDrag
-                check={check}
-                collapsed={
-                  collapsed && collapsed.findIndex(x => x === group.id) > -1
-                }
-                index={group.id}
-                // disableCheck={disableCheck(row)}
-                key={`l0${group.id}`}
-                row={group}
-                // listId={this.props.listId}
-                selectedRows={selectedRows}
-                setCollapsed={() => setCollapsedGroup(group.id)}
-                unCheck={unCheck}
-              >
-                {collectionData?.books.map(book =>
-                  group.books.findIndex(i => i === book.id) > -1 ? (
-                    <CollectionRow
-                      book={book}
-                      check={check}
-                      history={history}
-                      inGroup
-                      selectedRows={selectedRows}
-                      unCheck={unCheck}
-                    />
-                  ) : null,
-                )}
-              </CollectionGroupRow>
-            ))}
-          </>
-        ) : (
-          <>
-            {collectionData?.books.map(book => (
-              <CollectionRow
-                book={book}
-                check={check}
-                history={history}
-                key={uuid()}
-                selectedRows={selectedRows}
-                unCheck={unCheck}
-              />
-            ))}
-          </>
-        )} */}
       </Root>
       <ActionBar
         leftComponent={
@@ -365,7 +305,7 @@ const CollectionManagerPage = ({
             <MoveBookToGroup
               books={selectedRows}
               disabled={!hascustomgroups || selectedRows.length === 0}
-              groups={collectionData?.groups || []}
+              groups={collectionData?.customGroups || []}
               key="3-update-book-component-status"
               setSelectAll={setSelectAll}
               setSelectedRows={setSelectedRows}

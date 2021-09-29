@@ -465,6 +465,7 @@ const BooksCollectionsPage = ({
                   : 'collectionmanager'
 
               const bcId =
+                pageType === 'bookmanager' &&
                 (rowData.workflow === 'xml' || rowData.workflow === 'pdf') &&
                 !rowData.settings.chapterIndependently
                   ? rowData.bookComponents[0]?.bookComponentVersionId
