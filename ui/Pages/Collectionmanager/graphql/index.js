@@ -76,6 +76,7 @@ const GET_COLLECTION = gql`
         id
         title
         collectionType
+        components
         books {
           id
           title
@@ -87,6 +88,10 @@ const GET_COLLECTION = gql`
           status
           workflow
           updated
+          bookComponents {
+            id
+            bookComponentVersionId
+          }
           settings {
             chapterIndependently
           }
@@ -108,6 +113,10 @@ const GET_COLLECTION = gql`
         updated
         settings {
           chapterIndependently
+        }
+        bookComponents {
+          id
+          bookComponentVersionId
         }
         metadata {
           pub_date
@@ -299,6 +308,10 @@ const UPDATE_CUSTOM_GROUP_ORDER = gql`
             name
             id
           }
+          bookComponents {
+            id
+            bookComponentVersionId
+          }
           edition
           status
           workflow
@@ -306,6 +319,7 @@ const UPDATE_CUSTOM_GROUP_ORDER = gql`
           settings {
             chapterIndependently
           }
+
           metadata {
             pub_date
           }
@@ -324,6 +338,10 @@ const UPDATE_CUSTOM_GROUP_ORDER = gql`
         updated
         settings {
           chapterIndependently
+        }
+        bookComponents {
+          id
+          bookComponentVersionId
         }
         metadata {
           pub_date

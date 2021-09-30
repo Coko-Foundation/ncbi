@@ -46,6 +46,7 @@ class BookComponentRow extends Component {
       setPartIsOpen,
       setPartModalValues,
       rowComponent: RowComponent,
+      updateOrder,
     } = this.props
 
     // const allowClick = rowData => rowData.componentType === 'part'
@@ -77,6 +78,7 @@ class BookComponentRow extends Component {
         setPartIsOpen={setPartIsOpen}
         setPartModalValues={setPartModalValues}
         unCheck={this.unCheck}
+        updateOrder={updateOrder}
       >
         {row.children &&
           _.map(row.children, (rowL1, keyL1) => (
@@ -97,8 +99,8 @@ class BookComponentRow extends Component {
               divisionName={this.props.divisionName}
               index={keyL1}
               key={`l1${rowL1.id}`}
-              // index={`${index}.${keyL1}`}
               listId={this.props.listId}
+              // index={`${index}.${keyL1}`}
               marginChildren="30px"
               onRowClick={onRowClick}
               props={this.props}
@@ -108,6 +110,7 @@ class BookComponentRow extends Component {
               setPartIsOpen={setPartIsOpen}
               setPartModalValues={setPartModalValues}
               unCheck={this.unCheck}
+              updateOrder={updateOrder}
             >
               {rowL1.children &&
                 _.map(rowL1.children, (rowL2, keyL2) => (
@@ -138,6 +141,7 @@ class BookComponentRow extends Component {
                       selectedRows={this.props.selectedRows}
                       setCollapsed={() => setCollapsed(rowL2.id)}
                       unCheck={this.unCheck}
+                      updateOrder={updateOrder}
                     />
                   </div>
                 ))}

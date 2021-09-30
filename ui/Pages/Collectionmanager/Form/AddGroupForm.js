@@ -23,7 +23,7 @@ const Basic = ({
       submitForm()
       // eslint-disable-next-line no-unreachable
       const isValid = await validateForm()
-      return isEmpty(isValid) ? values : false
+      return isEmpty(isValid) ? { title: values.title.trim() } : false
     },
   }))
 
@@ -44,14 +44,14 @@ const Basic = ({
 
 const GroupForm = withFormik({
   handleSubmit: ({ setSubmitting }) => {
-    setSubmitting(false)
+    setSubmitting && setSubmitting(false)
   },
   mapPropsToValues: ({ values }) => ({
     title: values.title || '',
   }),
   validate: values => {
     const errors = {}
-    if (!values.title) errors.title = 'Title is required'
+    if (!(values.title || '').trim()) errors.title = 'Title is required'
     return errors
   },
 })(Basic)

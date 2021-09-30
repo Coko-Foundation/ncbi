@@ -93,7 +93,6 @@ export default ({ books, setSelectedRows, setSelectAll, groups }) => {
                   const finalPostObject = {
                     collectionId: selectedOption,
                     ids: books.map(x => x.id),
-                    index: 0,
                   }
 
                   updateCollectionOrder({

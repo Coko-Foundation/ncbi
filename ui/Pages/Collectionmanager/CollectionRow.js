@@ -146,7 +146,6 @@ const publishedDate = row => {
 const RowElement = React.forwardRef(
   (
     {
-      divisionName,
       row,
       index,
       selectedRows = [],
@@ -160,13 +159,10 @@ const RowElement = React.forwardRef(
       disableCheck,
       isDragging,
       isOver,
-      isOverCurrent,
       connectDragPreview,
       connectDragSource,
       connectDropTarget,
       canDrag,
-      setPartIsOpen,
-      setPartModalValues,
     },
     ref,
   ) => {
@@ -302,41 +298,21 @@ const cardSource = {
 const cardTarget = {
   drop(props, monitor, component) {
     if (!monitor.didDrop()) {
-      const sourceObj = monitor.getItem()
-
-      if (sourceObj.listId === component.props.divisionId) {
-        // eslint-disable-next-line no-param-reassign
-        monitor.getItem().index = monitor.index
-        props.props.updateOrder(monitor.getItem())
-      }
+      props.props.updateOrder(monitor.getItem())
     }
   },
   async hover(props, monitor, component) {
     try {
-      const item = monitor.getItem()
-      const targetRow = props?.row
-      const dragIndex = item.index
       const hoverIndex = props.index
 
-      const { dragComponent } = props.props
-
       if (props.row.id !== monitor.getItem().row.id) {
-        const sourceChanged = await dragComponent({
-          operation: 'moveCard',
-          monitor,
-          targetRow,
-          updateIndex: hoverIndex,
-          dragIndex,
-          moveIndex: hoverIndex,
-        })
-
-        item.row.partId = sourceChanged.row.parentid
+        // item.row.partId = sourceChanged.row.parentid
         // Note: we're mutating the monitor item here!
         // Generally it's better to avoid mutations,
         // but it's good here for the sake of performance
         // to avoid expensive index searches.
         monitor.index = hoverIndex // sourceChanged.index
-        monitor.getItem().index = sourceChanged.index
+        monitor.getItem().index = hoverIndex // sourceChanged.index
       }
 
       return

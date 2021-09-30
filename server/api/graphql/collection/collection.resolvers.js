@@ -110,9 +110,11 @@ const createCustomGroup = async (_, { id, input }, ctx) => {
 
       componentsList.unshift(newCollectionGroup.id)
 
-      await Collection.query(trx).findOne({ id }).patch({
-        components: componentsList,
-      })
+      await Collection.query(trx)
+        .patch({
+          components: componentsList,
+        })
+        .where('id', id)
 
       return newCollectionGroup
     } catch (e) {
@@ -133,44 +135,64 @@ const updateCollectionOrder = async (
   ctx,
 ) => {
   return useTransaction(async trx => {
-    const collection = await Collection.query(trx).where('id', collectionId)
+    // collection where [ids] are going
+    const collection = await Collection.query(trx).findOne({ id: collectionId })
+    // book object of ids
     const books = await Book.query(trx).whereIn('id', ids)
-
-    const previousCollectionIds = books.map(x => x.collectionId)
-
-    // find current collections/custom groups and remove books from there
-    const previousCollections = await Collection.query(trx).whereIn(
-      'id',
-      previousCollectionIds,
-    )
-
-    await Promise.all(
-      previousCollections.map(thiscollection => {
-        return Collection.query(trx)
-          .patch({
-            components: thiscollection.components.filter(c => !ids.includes(c)),
-          })
-          .findOne({ id: thiscollection.id })
-      }),
-    )
-
     const newComponents = cloneDeep(collection.components) || []
-    newComponents.splice(index, 0, ...ids)
 
-    await Collection.query(trx)
-      .patch({
-        components: newComponents,
-      })
-      .where('id', collectionId)
+    if (books.length > 0) {
+      const previousCollectionIds = books.map(x => x.collectionId)
 
-    // update books custom group id
-    await Promise.all(
-      books.map(async thisbook => {
-        return await Book.query(trx)
-          .patch({ collectionId })
-          .where('id', thisbook.id)
-      }),
-    )
+      // find current collections/custom groups and remove books from there
+      const previousCollections = await Collection.query(trx).whereIn(
+        'id',
+        previousCollectionIds,
+      )
+
+      await Promise.all(
+        previousCollections.map(thiscollection => {
+          const filteredComponents = cloneDeep(
+            thiscollection.components,
+          ).filter(c => !ids.includes(c))
+
+          return Collection.query(trx)
+            .patch({
+              components: filteredComponents,
+            })
+            .findOne({ id: thiscollection.id })
+        }),
+      )
+
+      newComponents.splice(index, 0, ...ids)
+
+      await Collection.query(trx)
+        .patch({
+          components: newComponents.filter((value, inx, self) => {
+            return self.indexOf(value) === inx
+          }),
+        })
+        .where('id', collectionId)
+
+      // update books custom group id
+      await Promise.all(
+        books.map(async thisbook => {
+          return await Book.query(trx)
+            .patch({ collectionId })
+            .where('id', thisbook.id)
+        }),
+      )
+    } else {
+      const oldIndex = newComponents.findIndex(x => x === ids[0])
+      newComponents.splice(oldIndex, 1)
+      newComponents.splice(index, 0, ids[0])
+
+      await Collection.query(trx)
+        .patch({
+          components: newComponents,
+        })
+        .where('id', collectionId)
+    }
 
     return await Collection.query(trx).findOne({ id: collectionId })
   })

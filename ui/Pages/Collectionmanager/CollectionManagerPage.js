@@ -8,11 +8,11 @@
 
 import React, { useEffect, useState } from 'react'
 import styled from 'styled-components'
-import { useQuery } from '@apollo/client'
+import { useQuery, useMutation } from '@apollo/client'
+import { getOperationName } from '@apollo/client/utilities'
 import _, { cloneDeep } from 'lodash'
 import { th } from '@pubsweet/ui-toolkit'
 import DivisionContainer from '../Bookmanager/Book/DivisionContainer'
-
 import query from './graphql'
 import {
   ActionBar,
@@ -87,10 +87,13 @@ const CollectionManagerPage = ({
     },
   })
 
+  const [updateCollectionOrder] = useMutation(query.UPDATE_CUSTOM_GROUP_ORDER)
+
   const collectionData = data?.getCollection || {
     books: [],
     settings: {},
-    groups: [],
+    customGroups: [],
+    components: [],
   }
 
   const hasGroups = collectionData.settings.group_books
@@ -99,7 +102,6 @@ const CollectionManagerPage = ({
     collectionData.settings.group_books &&
     collectionData.settings.group_books_by === 'customGroupTitles'
 
-  // console.log({ hascustomgroups, collectionData })
   const setPageMenu = useMenu()
 
   useEffect(() => {
@@ -166,23 +168,29 @@ const CollectionManagerPage = ({
     }
   }, [selectAll])
 
-  const check = selectedItem => {
-    setSelectedRows([...selectedRows, selectedItem])
+  const sortComponents = (itemsArray = [], sortingArr = []) => {
+    itemsArray.sort((a, b) => {
+      return sortingArr.indexOf(a.id) - sortingArr.indexOf(b.id)
+    })
+
+    return itemsArray
   }
 
-  const unCheck = selectedItem => {
-    const selectedCloned = cloneDeep(selectedRows)
+  const getTreeList = (list = [], components = []) => {
+    const listItems = sortComponents(list, components)
+    return listItems.map(x => {
+      const thisBooks = cloneDeep(x.books)
+      const thisComponents = cloneDeep(x.components)
 
-    selectedCloned.splice(
-      selectedRows.findIndex(x => x.id === selectedItem.id),
-      1,
-    )
+      if (x.collectionType === 'customGroup') {
+        return {
+          ...x,
+          children: sortComponents(thisBooks, thisComponents),
+        }
+      }
 
-    setSelectedRows(selectedCloned)
-  }
-
-  const getTreeList = list => {
-    return list.map(x => ({ ...x, children: x.books }))
+      return x
+    })
   }
 
   const merge = _.unionBy(
@@ -194,7 +202,8 @@ const CollectionManagerPage = ({
   const rootComponents =
     merge && merge.filter(x => collectionData.components.includes(x.id))
 
-  const treeList = getTreeList(rootComponents)
+  const treeList = getTreeList(rootComponents, collectionData.components)
+
   return (
     <RootPage>
       <AddGroup
@@ -260,34 +269,25 @@ const CollectionManagerPage = ({
           canDrag={false}
           collapsed={collapsed}
           divisionId={collectionData.id}
-          dragComponent={async ({
-            operation,
-            monitor,
-            targetRow,
-            moveIndex,
-          }) => {
-            // const { returnObj } = await dragComponentFn({
-            //   operation,
-            //   monitor,
-            //   targetRow,
-            //   moveIndex,
-            //   client,
-            //   data,
-            //   bookData: data?.getBook,
-            // })
-            // return returnObj
-          }}
+          dragComponent={() => {}}
           id={collectionData.id}
           key={`division${collectionData.id}`}
           onRowClick={item => {
-            const { organizationId, id } = item
+            const { id } = item
 
             if (item.collectionType === 'customGroup') {
               setPartIsOpen(true)
               setModalValues(item)
             } else {
-              const bookComponentUrl = `/organizations/${organizationId}/bookmanager/${id}`
-              history.push(bookComponentUrl)
+              const bcId =
+                (item.workflow === 'xml' || item.workflow === 'pdf') &&
+                !item.settings.chapterIndependently
+                  ? item.bookComponents[0]?.bookComponentVersionId
+                  : ''
+
+              history.push(
+                `/organizations/${collectionData.organisation.id}/bookmanager/${id}/${bcId}`,
+              )
             }
           }}
           rootComponents={treeList || []}
@@ -296,16 +296,39 @@ const CollectionManagerPage = ({
           setCollapsedPart={setCollapsedGroup}
           setSelectedRows={setSelectedRows}
           testId={collectionData.title}
-          updateOrder={() => {}}
+          updateOrder={item => {
+            const finalPostObject = {
+              collectionId: collectionData.id,
+              ids: [item.row.id],
+              index: item.index,
+            }
+
+            updateCollectionOrder({
+              refetchQueries: [getOperationName(query.GET_COLLECTION)],
+              variables: finalPostObject,
+            }).catch(res => {
+              console.error(res)
+
+              Notification({
+                message: 'Could not update',
+                type: 'danger',
+                title: 'Error',
+              })
+            })
+          }}
         />
       </Root>
+
       <ActionBar
         leftComponent={
           <ButtonGroup>
             <MoveBookToGroup
               books={selectedRows}
               disabled={!hascustomgroups || selectedRows.length === 0}
-              groups={collectionData?.customGroups || []}
+              groups={sortComponents(
+                cloneDeep(collectionData.customGroups),
+                collectionData.components,
+              )}
               key="3-update-book-component-status"
               setSelectAll={setSelectAll}
               setSelectedRows={setSelectedRows}

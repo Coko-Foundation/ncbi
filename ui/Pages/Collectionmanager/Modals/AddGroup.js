@@ -8,6 +8,7 @@ import React, { useState, useRef } from 'react'
 import { useMutation } from '@apollo/client'
 import styled from 'styled-components'
 import { th, darken } from '@pubsweet/ui-toolkit'
+import { getOperationName } from '@apollo/client/utilities'
 import {
   Modal,
   ModalBody,
@@ -71,6 +72,7 @@ export default ({ collection, values = {}, modalIsOpen, setIsOpen }) => {
                   }
 
                   await updateCustomGroup({
+                    refetchQueries: [getOperationName(query.GET_COLLECTION)],
                     variables: {
                       id: values.id,
                       input,
@@ -94,6 +96,7 @@ export default ({ collection, values = {}, modalIsOpen, setIsOpen }) => {
                     })
                 } else {
                   createCustomGroup({
+                    refetchQueries: [getOperationName(query.GET_COLLECTION)],
                     variables: {
                       id: collection.id,
                       input: {
