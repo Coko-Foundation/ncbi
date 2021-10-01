@@ -29,7 +29,7 @@ const BookComponents = styled.div`
   margin-left: 30px;
 `
 
-export default ({ books, setSelectedRows, setSelectAll, groups }) => {
+export default ({ books, setSelectedRows, setSelectAll, groups, disabled }) => {
   const [modalIsOpen, setIsOpen] = useState(false)
   const [selectedOption, setSelectedOption] = useState()
 
@@ -46,7 +46,7 @@ export default ({ books, setSelectedRows, setSelectAll, groups }) => {
     <>
       <Button
         data-test-id="move-chapters-to"
-        // disabled={books.length <= 0}
+        disabled={disabled}
         icon="corner-left-up"
         onClick={e => {
           setIsOpen(true)

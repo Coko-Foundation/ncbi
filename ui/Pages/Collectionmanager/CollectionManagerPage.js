@@ -22,6 +22,7 @@ import {
   Checkbox,
   Button,
   ButtonGroup,
+  BackLink,
 } from '../../components'
 
 import { FilterButton } from '../Filters'
@@ -81,11 +82,15 @@ const CollectionManagerPage = ({
 
   // #region  Tree and hande data change
 
-  const { data } = useQuery(query.GET_COLLECTION, {
+  const { data, refetch } = useQuery(query.GET_COLLECTION, {
     variables: {
       id: collectionId,
     },
   })
+
+  useEffect(() => {
+    refetch()
+  }, [])
 
   const [updateCollectionOrder] = useMutation(query.UPDATE_CUSTOM_GROUP_ORDER)
 
@@ -109,6 +114,13 @@ const CollectionManagerPage = ({
       setPageMenu({
         payload: {
           page: [
+            <BackLink
+              key="back"
+              to={`/organizations/${collectionData.organisation.id}`}
+            >
+              Back to {collectionData.organisation?.name}
+            </BackLink>,
+
             <CollectionSettings
               book={data}
               key="book_upload"
@@ -120,7 +132,7 @@ const CollectionManagerPage = ({
               key="collection_meta"
             />,
           ],
-          pushRightAfter: 1,
+          pushRightAfter: 2,
         },
         type: 'update',
       })
