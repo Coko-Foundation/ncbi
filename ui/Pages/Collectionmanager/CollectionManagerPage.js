@@ -264,6 +264,7 @@ const CollectionManagerPage = ({
             </Button>
           )}
         </CollectionBar>
+        {treeList.length === 0 && <center>No books added yet</center>}
         <DivisionContainer
           allComponents={merge}
           canDrag={false}
