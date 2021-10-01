@@ -100,7 +100,11 @@ const uploadStreamFile = async (files, category, context) => {
                   },
                 })
 
-                resolve(await fileItem.save())
+                try {
+                  resolve(await fileItem.save())
+                } catch (e) {
+                  logger.error(`when it is saved : ${e}`)
+                }
               }),
             )
             .on('error', e => {
