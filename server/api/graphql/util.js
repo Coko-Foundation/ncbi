@@ -1,17 +1,23 @@
+/* eslint-disable no-return-await */
+/* eslint-disable no-await-in-loop */
 const {
   getPubsub,
   asyncIterators,
 } = require('pubsweet-server/src/graphql/pubsub')
 
+const { LargeObjectManager } = require('pg-large-object')
+
+const FileType = require('file-type')
+const concat = require('concat-stream')
+
 const {
   logger: { getRawLogger },
+  useTransaction,
 } = require('@coko/server')
 
 const logger = getRawLogger()
 
 const { BookComponent, File } = require('@pubsweet/models')
-const FileType = require('file-type')
-const concat = require('concat-stream')
 
 const { ON_UPLOAD_PROGRESS } = asyncIterators
 
@@ -56,68 +62,88 @@ const validateUpload = async bc => {
 const uploadStreamFile = async (files, category, context) => {
   const pubsub = await getPubsub()
 
-  // eslint-disable-next-line no-return-await
-  return await Promise.all(
-    files.map(
-      async file =>
-        // eslint-disable-next-line no-async-promise-executor
-        new Promise(async (resolve, reject) => {
-          const { stream, filename } = await file.data
+  // eslint-disable-next-line no-plusplus
+  const filesLoaded = await useTransaction(async trx => {
+    const connection = await trx.client.acquireConnection()
 
-          pubsub.publish(`${ON_UPLOAD_PROGRESS}.${context.user}`, {
-            uploadConvertFileProgress: {
-              file: filename,
-              percentage: 1,
-              status: 'uploading',
-              total: files.length,
-            },
-          })
+    const blobManager = new LargeObjectManager({
+      pg: connection,
+    })
 
-          stream
-            .pipe(
-              concat(async sourceBuffer => {
-                let fileItem = {}
+    const filesSaved = []
 
-                try {
-                  fileItem = new File({
-                    category,
-                    mimeType:
-                      ((await FileType.fromBuffer(sourceBuffer)) || {}).mime ||
-                      'text/plain',
-                    name: filename,
-                    source: sourceBuffer,
-                  })
-                } catch (e) {
-                  logger.error(`Inside stream: ${e}`)
-                }
+    // eslint-disable-next-line no-plusplus
+    for (let i = 0; i < files.length; i++) {
+      const { stream, filename } = await files[i].data
 
-                pubsub.publish(`${ON_UPLOAD_PROGRESS}.${context.user}`, {
-                  uploadConvertFileProgress: {
-                    file: filename,
-                    percentage: 100,
-                    status: 'uploaded',
-                    total: files.length,
-                  },
-                })
+      pubsub.publish(`${ON_UPLOAD_PROGRESS}.${context.user}`, {
+        uploadConvertFileProgress: {
+          file: filename,
+          percentage: 1,
+          status: 'uploading',
+          total: files.length,
+        },
+      })
 
-                let fil = {}
-                logger.error(`before saving`)
+      const bufferSize = 16384
 
-                try {
-                  fil = await fileItem.save()
-                } catch (e) {
-                  logger.error(`when it is saved : ${e}`)
-                }
+      const [oid, streamFile] = await blobManager.createAndWritableStreamAsync(
+        bufferSize,
+      )
 
-                logger.error('after saving')
-                resolve(fil)
-              }),
-            )
-            .on('error', e => {
-              logger.error(`Stream Pipe: ${e}`)
-            })
+      // The server has generated an oid
+      logger.info(`Creating a large object with the oid: ${oid}`)
+      let mime = ''
+
+      stream.pipe(
+        concat(async sourceBuffer => {
+          mime =
+            ((await FileType.fromBuffer(sourceBuffer)) || {}).mime ||
+            'text/plain'
         }),
-    ),
+      )
+
+      stream.pipe(streamFile)
+
+      filesSaved.push(
+        await new Promise((resolve, reject) => {
+          streamFile.on('finish', data => {
+            resolve({ oid, streamFile: stream, filename, mime })
+          })
+        }),
+      )
+    }
+
+    return filesSaved
+  })
+
+  const fileObjects = await Promise.all(
+    filesLoaded.map(async ({ streamFile, oid, filename, mime }) => {
+      const fileItem = new File({
+        category,
+        mimeType: mime || 'text/plain',
+        name: filename,
+        oid,
+        source: Buffer.from(''),
+      })
+
+      return fileItem
+    }),
+  )
+
+  return await Promise.all(
+    fileObjects.map(async file => {
+      pubsub.publish(`${ON_UPLOAD_PROGRESS}.${context.user}`, {
+        uploadConvertFileProgress: {
+          file: file.filename,
+          percentage: 100,
+          status: 'uploaded',
+          total: files.length,
+        },
+      })
+
+      return await file.save()
+    }),
   )
 }
 

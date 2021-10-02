@@ -57,6 +57,9 @@ class File extends BaseModel {
           minLength: 1,
           type: 'string',
         },
+        oid: {
+          type: 'integer',
+        },
         source: { instanceof: 'Buffer' },
       },
       required: ['name'],
