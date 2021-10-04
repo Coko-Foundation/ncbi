@@ -10,6 +10,26 @@ const editorAuthor = `
   surname
 `
 
+const publishedVersions = `
+  id
+  bookId
+  bookComponentVersionId
+  metadata {
+    filename
+  }
+  convertedFile {
+    id
+    status
+    id
+    created
+    updated
+    versionName
+  }
+  publishedDate
+  status
+  versionName
+`
+
 const bookComponentFile = `
   id
   created
@@ -166,6 +186,7 @@ const GET_BOOK_USERS = gql`
       alias
       status
       bookSubmitId
+      publishedDate
       fileCover {
         id
         name
@@ -268,18 +289,8 @@ const GET_BOOK_USERS = gql`
           userId
           decision
         }
-
         publishedVersions {
-          id
-          bookId
-          bookComponentVersionId
-          metadata {
-            filename
-          }
-          publishedDate
-          status
-          versionName
-          
+          ${publishedVersions}
         }
         metadata {
           author {
@@ -407,6 +418,7 @@ const UPDATE_BOOK = gql`
         id
         name
       }
+      publishedDate
       fileAbstract {
         id
         name
@@ -527,16 +539,7 @@ const SUBMIT_BOOK_COMPONENTS = gql`
           status
           
           publishedVersions {
-            id
-            bookId
-            bookComponentVersionId
-            metadata {
-              filename
-            }
-            publishedDate
-            status
-            versionName
-            
+            ${publishedVersions}
           }
           teams {
             id
@@ -566,16 +569,7 @@ const SUBMIT_BOOK_COMPONENTS = gql`
             decision
           }
           publishedVersions {
-            id
-            bookId
-            bookComponentVersionId
-            metadata {
-              filename
-            }
-            publishedDate
-            status
-            versionName
-            
+            ${publishedVersions}
           }
           metadata {
             author {
@@ -627,16 +621,7 @@ const UPLOAD_CONVERT_FILE = gql`
           status
           
           publishedVersions {
-            id
-            bookId
-            bookComponentVersionId
-            metadata {
-              filename
-            }
-            publishedDate
-            status
-            versionName
-            
+            ${publishedVersions}
           }
           teams {
             id
@@ -666,16 +651,7 @@ const UPLOAD_CONVERT_FILE = gql`
             decision
           }
           publishedVersions {
-            id
-            bookId
-            bookComponentVersionId
-            metadata {
-              filename
-            }
-            publishedDate
-            status
-            versionName
-            
+            ${publishedVersions}
           }
           metadata {
             author {
@@ -727,14 +703,7 @@ const GET_BOOK_COMPONENT = gql`
     getBookComponent(id: $id) {
       ${bookComponent}
       publishedVersions {
-        id
-        bookId
-        bookComponentVersionId
-        metadata {
-          filename
-        }
-        status
-        versionName
+        ${publishedVersions}
       }
       supplementaryFiles {
         ${bookComponentFile}
@@ -898,15 +867,7 @@ const NEW_PART = gql`
         decision
       }
       publishedVersions {
-        id
-        bookId
-        bookComponentVersionId
-        metadata {
-          filename
-        }
-        publishedDate
-        status
-        versionName
+        ${publishedVersions}
       }
     }
   }

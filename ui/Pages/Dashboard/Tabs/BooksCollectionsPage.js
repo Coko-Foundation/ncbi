@@ -230,6 +230,18 @@ const BooksCollectionsPage = ({
       width: 300,
     },
     {
+      cellRenderer: () => ({ cellData }) => (
+        <span title={cellData ? getLongDate(cellData) : '-'}>
+          {cellData ? moment(cellData).fromNow() : '-'}
+        </span>
+      ),
+      dynamicHeight: true,
+      dataKey: 'publishedDate',
+      disableSort: true,
+      label: 'Last Published',
+      width: 300,
+    },
+    {
       cellRenderer: () => ({ cellData, rowData }) => (
         <Status status={cellData} />
       ),

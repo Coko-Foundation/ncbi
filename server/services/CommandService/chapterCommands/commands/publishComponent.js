@@ -258,8 +258,16 @@ class PublishComponent {
 
     const update = { status }
 
+    const book = await Book.query(this.transaction).findOne({
+      id: bookComponent.bookId,
+    })
+
     if (status === 'published') {
       update.publishedDate = new Date().toISOString()
+
+      await Book.query(this.transaction).patch({
+        publishedDate: update.publishedDate,
+      })
     }
 
     // Update BookComponent
@@ -270,10 +278,6 @@ class PublishComponent {
     await BookComponentFile.query(this.transaction)
       .patch({ status })
       .whereIn('id', filesUpdate)
-
-    const book = await Book.query(this.transaction).findOne({
-      id: bookComponent.bookId,
-    })
 
     await book.updateStatus(this.transaction)
   }

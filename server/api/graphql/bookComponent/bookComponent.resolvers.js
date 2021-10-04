@@ -508,9 +508,6 @@ module.exports = {
         bookComponentId: bookComponent.id,
       })
     },
-    async fileVersions(bookComponent) {
-      return []
-    },
     async publishedVersions(bookComponent, _, ctx) {
       return BookComponent.publishedVersions(bookComponent)
     },

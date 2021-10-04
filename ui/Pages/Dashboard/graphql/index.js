@@ -27,6 +27,7 @@ const GET_BOOK = gql`
       bookComponents {
         id
       }
+      publishedDate
       settings {
         group_chapters_in_parts
         add_body_to_parts
@@ -55,6 +56,7 @@ const GET_DASHBOARD = gql`
             severity
             assignee
           }
+          publishedDate
           bookComponents {
             id
             bookComponentVersionId

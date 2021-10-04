@@ -36,7 +36,9 @@ class UpdateCommand {
       .findOne({ id: this.data.id })
       .returning('*')
 
-    await this.updateDivision(bookComponent)
+    if (bookComponent.parent_id != null) {
+      await this.updateDivision(bookComponent)
+    }
 
     let converted = null
 
