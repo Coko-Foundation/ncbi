@@ -222,6 +222,7 @@
     "previewErrors": "Preview Errors",
     "publishingFailed": "Publishing Failed",
     "publishing": "Publishing",
-    "loadingErrors": "Loading Errors"
+    "loadingErrors": "Loading Errors",
+    "newCollection": "New Collection"
   }
 }

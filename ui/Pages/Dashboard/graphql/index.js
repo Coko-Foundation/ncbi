@@ -68,13 +68,13 @@ const GET_DASHBOARD = gql`
             name
             id
           }
-          status
         }
         ... on Collection {
           id
           title
           workflow
           updated
+          status
           organisation {
             name
             id

@@ -38,6 +38,7 @@ class Book extends BaseModel {
     const { model: Organisation } = require('../organisation')
     const { model: File } = require('../file')
     const { model: Division } = require('../division')
+    const { model: Collection } = require('../collection')
     return {
       divisions: {
         join: {
@@ -47,7 +48,14 @@ class Book extends BaseModel {
         modelClass: Division,
         relation: Model.HasManyRelation,
       },
-
+      collection: {
+        join: {
+          from: 'books.collection_id',
+          to: 'collections.id',
+        },
+        modelClass: Collection,
+        relation: Model.BelongsToOneRelation,
+      },
       organisation: {
         join: {
           from: 'books.organisation_id',
@@ -425,6 +433,31 @@ class Book extends BaseModel {
     return this.$query().joinEager('abstractCover')
   }
 
+  async updateCollectionStatus(transaction) {
+    const { collection: currentCollection } = await this.$query(
+      transaction,
+    ).joinEager('collection')
+
+    const allCollectionBooks = await Book.query(transaction).whereIn(
+      'id',
+      currentCollection.books,
+    )
+
+    let collectionStatus = null
+
+    if (allCollectionBooks.every(x => x.status === this.status)) {
+      collectionStatus = this.status
+    } else {
+      collectionStatus = 'in-production'
+    }
+
+    if (collectionStatus !== currentCollection.status) {
+      await currentCollection.$query(transaction).patch({
+        status: collectionStatus,
+      })
+    }
+  }
+
   async updateStatus(transaction = null) {
     const { model: BookComponent } = require('../bookComponent')
     let status = null
@@ -458,6 +491,11 @@ class Book extends BaseModel {
 
     if (status) {
       await Book.query(transaction).patch({ status }).findOne({ id: this.id })
+      const book = await Book.query().findOne({ id: this.id })
+
+      if (book.collectionId) {
+        await this.updateCollectionStatus(transaction)
+      }
     }
   }
 
