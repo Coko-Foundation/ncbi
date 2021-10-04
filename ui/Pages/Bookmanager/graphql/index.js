@@ -1017,7 +1017,18 @@ const GET_BOOK_COMPONENT_ERRORS = gql`
 const CONVERT_SUBSCRIPTION = gql`
   subscription conversionCompleted($bookId: ID) {
     conversionCompleted(bookId: $bookId) {
-      ${bookComponent}
+      id
+      title
+      updated
+      status
+      bookId
+      divisionId
+      bookComponentVersionId
+      componentType
+      metadata {
+        chapter_number
+        filename
+      }
     }
   }
 `

@@ -135,7 +135,7 @@ const BookComponentPage = props => {
     },
   )
 
-  const { loading: loadingBook, data: bookData } = useQuery(
+  const { loading: loadingBook, data: bookData, subscribeToMore } = useQuery(
     query.GET_BOOK_USERS,
     {
       variables: {
@@ -148,6 +148,17 @@ const BookComponentPage = props => {
       },
     },
   )
+
+  useEffect(() => {
+    subscribeToMore({
+      document: query.CONVERT_SUBSCRIPTION,
+      updateQuery: (prev, { subscriptionData }) => {
+        if (!subscriptionData.data) return prev
+        return null
+      },
+      variables: { bookId },
+    })
+  })
 
   const { data: bookComponentData, loading: loadingBookComponent } = useQuery(
     query.GET_BOOK_COMPONENT,
