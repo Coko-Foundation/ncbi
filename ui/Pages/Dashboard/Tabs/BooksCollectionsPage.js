@@ -134,7 +134,7 @@ const BooksCollectionsPage = ({
 
   const bookQuery = query.GET_DASHBOARD
 
-  const getErrorAsignees = (errors, chapterIndependently) => {
+  const getErrorAsignees = (errors = [], chapterIndependently) => {
     const asignes = errors
       .filter(x => x.severity === 'error')
       .map(x => x.assignee)
@@ -154,7 +154,7 @@ const BooksCollectionsPage = ({
     return ''
   }
 
-  const getWarnings = (errors, chapterIndependently) => {
+  const getWarnings = (errors = [], chapterIndependently) => {
     const warnings = errors.filter(err => err.severity === 'query')
 
     if (warnings.length) {

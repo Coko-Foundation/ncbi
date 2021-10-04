@@ -13,6 +13,7 @@ type Collection {
   organisation: Organisation
   groups: [Collection]
   books: [Book]
+  status: String
 }
 
 type MetadataCollection {

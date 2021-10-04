@@ -91,6 +91,7 @@ const Status = ({ status, ...props }) => {
     PreviewErrors, // 29
     PublishingFailed, // 30
     LoadingErrors, // 31
+    NewCollection, // 32
   ] = [
     ['new-version', 'status.newVersion'], // 0
     ['error', 'status.errors'], // 1
@@ -124,6 +125,7 @@ const Status = ({ status, ...props }) => {
     ['preview-errors', 'status.previewErrors'], // 29
     ['publish-failed', 'status.publishingFailed'], // 30
     ['loading-errors', 'status.loadingErrors'],
+    ['new-collection', 'status.newCollection'], // 32
   ]
 
   switch (status) {
@@ -271,6 +273,10 @@ const Status = ({ status, ...props }) => {
     case LoadingErrors[0]: // 31
       icon = !icon ? <ErrorIcon /> : icon
       text = s(LoadingErrors[1])
+      break
+    case NewCollection[0]: // 32
+      icon = !icon ? <NewVersionIcon /> : icon
+      text = s(NewCollection[1])
       break
     default:
       icon = ''
