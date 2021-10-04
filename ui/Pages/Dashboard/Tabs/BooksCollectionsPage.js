@@ -170,10 +170,8 @@ const BooksCollectionsPage = ({
 
   const columns = [
     {
-      cellRenderer: () => ({ cellData }) => (
-        // todo: this has to be changed depending on the collection type
-        <DocumentIcon format={cellData || 'word'} />
-      ),
+      cellRenderer: () => ({ cellData }) =>
+        cellData && <DocumentIcon format={cellData} />,
       dataKey: 'workflow',
       disableSort: true,
       width: 120,
