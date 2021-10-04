@@ -84,7 +84,20 @@ class BookComponentPreview extends HandleNcbiMessage {
 
     if (this.bookComponent) {
       pubsub.publish(`${CONVERSION_COMPLETED}.${this.bookComponent.bookId}`, {
-        id: this.bookComponent.id,
+        conversionCompleted: {
+          id: this.bookComponent.id,
+          title: this.bookComponent.title,
+          status: this.bookComponent.status,
+          updated: this.bookComponent.updated,
+          bookId: this.bookComponent.bookId,
+          divisionId: this.bookComponent.divisionId,
+          bookComponentVersionId: this.bookComponent.bookComponentVersionId,
+          componentType: this.bookComponent.componentType,
+          metadata: {
+            chapter_number: this.bookComponent.metadata.chapter_number,
+            filename: this.bookComponent.metadata.filename,
+          },
+        },
       })
     }
 
