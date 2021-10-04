@@ -91,6 +91,10 @@ class Book extends BaseModel {
           format: 'uuid',
           type: ['string', 'null'],
         },
+        publishedDate: {
+          default: null,
+          type: ['string', 'null'],
+        },
         divisions: {
           default: [],
           items: {

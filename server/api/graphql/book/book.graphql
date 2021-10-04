@@ -3,6 +3,7 @@ type Book {
   abstract: String
   abstractTitle: String
   updated: DateTime
+  publishedDate: DateTime
   divisions: [Division]!
   bookComponents: [BookComponent]
   parts: [BookComponent]

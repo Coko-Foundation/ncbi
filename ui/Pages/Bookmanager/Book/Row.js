@@ -12,6 +12,7 @@ import { th, grid } from '@pubsweet/ui-toolkit'
 import * as icons from 'react-feather'
 import { Status, Checkbox } from '../../../components'
 import { Icon } from '../../../components/common'
+import { getLongDate } from '../../../common/utils'
 
 // #region  Styles
 const Wrapper = styled.div`
@@ -148,42 +149,22 @@ const MoveIcon = forwardRef(
   },
 )
 
-// const date = moment.utc(latest).utcOffset(moment().utcOffset()).format('L LT')
-// todo: refactor published date
-// eslint-disable-next-line no-unused-vars
 const publishedDate = row => {
-  // const publishedVersions = []
+  let publishedVersions = []
 
-  // row.publishedVersions.forEach(published => {
-  //   publishedVersions = publishedVersions.concat(
-  //     published.fileVersions
-  //       .filter(fv => fv.status === 'published')
-  //       .map(fv => ({ ...fv, majorVesion: published.versionName || 1 })),
-  //   )
-  // })
+  row.publishedVersions.forEach(published => {
+    publishedVersions = publishedVersions.concat(
+      published.convertedFile
+        .filter(fv => fv.status === 'published')
+        .map(fv => ({
+          ...fv,
+          publishedDate: published.publishedDate,
+          majorVersion: published.versionName || 1,
+        })),
+    )
+  })
 
-  // const mostRecentDate = new Date(
-  //   Math.max.apply(
-  //     null,
-  //     publishedVersions.map(e => {
-  //       return new Date(e.publishedDate)
-  //     }),
-  //   ),
-  // )
-
-  // const mostRecentObject = publishedVersions.filter(e => {
-  //   const d = new Date(e.publishedDate)
-  //   return d.getTime() === mostRecentDate.getTime()
-  // })[0]
-
-  // eslint-disable-next-line no-shadow
-  const date = moment
-    .utc(row.publishedDate)
-    .utcOffset(moment().utcOffset())
-    .format('L LT')
-
-  // (V${mostRecentObject.majorVesion}.${mostRecentObject.versionName})`
-  return row.publishedDate ? `${date} ` : '-'
+  return publishedVersions.length ? publishedVersions[0] : null
 }
 
 const getLatestFileStatus = (sourceFiles, convertedFiles) => {
@@ -444,7 +425,21 @@ const RowElement = React.forwardRef(
                   <CenterSpan>
                     <Label>
                       <span>Last Published:</span>
-                      {publishedDate(row)}
+                      <span
+                        title={
+                          publishedDate(row)
+                            ? getLongDate(publishedDate(row).publishedDate)
+                            : ''
+                        }
+                      >
+                        {publishedDate(row)
+                          ? `${moment(
+                              publishedDate(row).publishedDate,
+                            ).fromNow()} (V${publishedDate(row).majorVersion}.${
+                              publishedDate(row).versionName
+                            })`
+                          : '-'}
+                      </span>
                     </Label>
                   </CenterSpan>
                 </Column>
