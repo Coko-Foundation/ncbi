@@ -233,7 +233,9 @@ const handleShow = (
     contentSubmission: isBookSettings,
     publishingSettings: true,
     landingPageLinks: isTemplate || isBookSettings,
-    landingPageDownloads: isBookSettings,
+    landingPageDownloads:
+      isBookSettings &&
+      ((isChapterProcessed && isWordWorkflow) || isAuthorManuscript),
     landingPageTableOfContents: true,
     displayContent: isTemplate || isBookSettings,
     displayMetadata: isTemplate || isBookSettings,
