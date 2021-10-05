@@ -323,6 +323,7 @@ module.exports = {
     inReview: 'In Review',
     loadingErrors: 'Loading Errors',
     newBook: 'New Book',
+    newcollection: 'New Collection',
     newFtp: 'New FTP',
     newUpload: 'New Upload',
     newVersion: 'New Version',
