@@ -17,6 +17,7 @@ const Wrapper = styled.div`
 
 const TagsWrapper = styled.div`
   display: inline-block;
+  font-size: ${th('fontSizeBaseSmall')};
   margin-right: ${grid(1)};
 
   > span:not(:last-child) {
@@ -39,9 +40,18 @@ const Tag = styled.span`
 
 const Select = styled(SelectUI)`
   .select__control {
+    background: transparent;
     border: 0;
     padding: 0;
     width: 200px;
+  }
+
+  .select__value-container {
+    padding: 0;
+  }
+
+  .select__placeholder {
+    margin: 0;
   }
 
   .select__indicators {
@@ -52,7 +62,7 @@ const Select = styled(SelectUI)`
 // #endregion styled
 
 const Tags = props => {
-  const { addLabel, onChange, options, values } = props
+  const { addLabel, className, onChange, options, values } = props
 
   const dropdownOptions = options.filter(
     option => !values.find(v => v.value === option.value),
@@ -68,7 +78,7 @@ const Tags = props => {
   }
 
   return (
-    <Wrapper>
+    <Wrapper className={className}>
       <TagsWrapper>
         {values.map(selected => {
           const { value, label, color } = selected

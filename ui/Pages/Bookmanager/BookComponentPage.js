@@ -120,14 +120,17 @@ const BookComponentPage = props => {
   const setPageMenu = useMenu()
 
   /* GRAPHQL */
-  const [newBookCompVersion, { loading: loadingNewVersion }] = useMutation(
-    query.NEW_BOOK_COMPONENT_VERSION,
-  )
-
   const { data: organizationData, loading: loadingOrg } = useQuery(
     query.GET_ORGANIZATION,
     {
       variables: { id: organizationId },
+    },
+  )
+
+  const { data: bookComponentData, loading: loadingBookComponent } = useQuery(
+    query.GET_BOOK_COMPONENT,
+    {
+      variables: { id: bookComponentId },
     },
   )
 
@@ -145,6 +148,10 @@ const BookComponentPage = props => {
     },
   )
 
+  const [newBookCompVersion, { loading: loadingNewVersion }] = useMutation(
+    query.NEW_BOOK_COMPONENT_VERSION,
+  )
+
   useEffect(() => {
     subscribeToMore({
       document: query.CONVERT_SUBSCRIPTION,
@@ -155,13 +162,6 @@ const BookComponentPage = props => {
       variables: { bookId },
     })
   })
-
-  const { data: bookComponentData, loading: loadingBookComponent } = useQuery(
-    query.GET_BOOK_COMPONENT,
-    {
-      variables: { id: bookComponentId },
-    },
-  )
 
   /* DATA WRANGLING */
   const organization = organizationData?.getOrganisation

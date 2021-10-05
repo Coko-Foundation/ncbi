@@ -42,6 +42,13 @@ const UPDATE_BOOK = gql`
   mutation($id: ID!, $input: UpdateInput) {
     updateBook(id: $id, input: $input) {
       id
+      workflow
+      settings {
+        chapterIndependently
+      }
+      bookComponents {
+        id
+      }
     }
   }
 `

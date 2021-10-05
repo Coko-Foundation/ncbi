@@ -43,9 +43,7 @@ const getBookComponents = async (_, { bookId }, ctx) => {
 }
 
 const getBookComponent = async (_, { id }, ctx) =>
-  BookComponent.query().findOne({
-    bookComponentVersionId: id,
-  })
+  BookComponent.query().findById(id).throwIfNotFound()
 
 const createNewPublishedVersion = async (_, { id }, context) => {
   const bookComponent = await BookComponent.query().findOne({ id })

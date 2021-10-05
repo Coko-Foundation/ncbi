@@ -88,8 +88,25 @@ const CreateBook = props => {
         input,
       },
     })
-      .then(() => {
-        history.push(`bookmanager/${bookId}`)
+      .then(response => {
+        const responseData = response.data.updateBook
+
+        const {
+          settings,
+          bookComponents,
+          workflow: responseWorkflow,
+        } = responseData
+
+        if (
+          ['xml', 'pdf'].includes(responseWorkflow) &&
+          !settings.chapterIndependently &&
+          bookComponents.length > 0
+        ) {
+          const bookComponentId = bookComponents[0].id
+          history.push(`bookmanager/${bookId}/${bookComponentId}`)
+        } else {
+          history.push(`bookmanager/${bookId}`)
+        }
       })
       .catch(err => {
         console.error(err)

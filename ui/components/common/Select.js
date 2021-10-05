@@ -39,6 +39,7 @@ const customStyles = {
     borderRadius: '2px',
     boxShadow: '0px 0px 4px rgba(0, 0, 0, 0.25)',
     boxSizing: 'border-box',
+    fontFamily: 'Source Sans Pro',
     marginTop: '4px',
   }),
   menuList: (provided, state) => ({

@@ -396,6 +396,7 @@ const Files = ({ values = {}, canUpload }) => {
 
   const isTagged = areFilesTaged()
   //  //#endregion
+
   return (
     <TableWithToolbar>
       {({ checkboxColumn, selectedRows, setSelectedRows }) => {
