@@ -781,6 +781,8 @@ const BookSettings = props => {
                       form={formProps}
                       label="Add body content to parts"
                       labelPosition="left"
+                      locked
+                      lockPosition="left"
                     />
                   )}
 
