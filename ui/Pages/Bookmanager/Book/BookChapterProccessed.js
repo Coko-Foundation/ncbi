@@ -453,6 +453,7 @@ const BookManagerPage = () => {
   }
 
   if (loading || !treeList) return null
+
   return (
     <RootPage>
       <BookPartModal
@@ -754,12 +755,11 @@ const BookManagerPage = () => {
                 setSelectedRows([])
               }}
               primary
-              size="small"
             >
               Submit
             </Button>
 
-            {data?.getBook?.settings.group_chapters_in_parts && (
+            {data?.getBook?.settings.toc.group_chapters_in_parts && (
               <MoveBookComponents
                 book={data?.getBook}
                 bookComponents={selectedRows}

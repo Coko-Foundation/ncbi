@@ -58,6 +58,7 @@ const customStyles = {
     // eslint-disable-next-line no-nested-ternary
     color: isDisabled ? '#888' : isSelected ? 'white' : `${th('colorText')}`,
     cursor: isDisabled ? 'not-allowed' : 'pointer',
+    fontFamily: 'Source Sans Pro',
     paddingLeft: '24px',
     textAlign: 'start',
   }),

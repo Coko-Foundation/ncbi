@@ -2,14 +2,14 @@
 /* eslint-disable react/prop-types */
 
 import React, { useState } from 'react'
+import styled from 'styled-components'
 import { useMutation } from '@apollo/client'
 import { getOperationName } from '@apollo/client/utilities'
-import styled from 'styled-components'
-import _ from 'lodash'
-// import Modal from 'react-modal'
+import { mapValues, groupBy, forEach } from 'lodash'
+
 import { Accordion } from '@pubsweet/ui'
 import { th } from '@pubsweet/ui-toolkit'
-import Select from 'react-select'
+
 import {
   Modal,
   ModalBody,
@@ -17,8 +17,8 @@ import {
   ModalHeader,
   Button,
   FixedLoader,
+  Select,
 } from '../../../../components'
-
 import query from '../../graphql'
 
 const Root = styled.div`
@@ -46,20 +46,6 @@ export default ({
   const [updateBookComponentOrder, { loading }] = useMutation(
     query.UPDATE_BOOK_COMPONENT_ORDER,
   )
-
-  const customStyles = {
-    option: (provided, state) => ({
-      ...provided,
-      color: state.data.type === 'section' ? '#0071BC' : '#212121',
-      fontWeight: state.data.type === 'part' ? '700' : '500',
-      paddingLeft: `${(state.data.level + 1) * 10}px`,
-    }),
-    singleValue: (provided, state) => {
-      const opacity = state.isDisabled ? 0.5 : 1
-      const transition = 'opacity 300ms'
-      return { ...provided, opacity, transition }
-    },
-  }
 
   const getLevel = item => {
     let level = 1
@@ -212,8 +198,6 @@ export default ({
                 }
               }}
               options={optionsList}
-              styles={customStyles}
-              // selectedOption
             />
           </ModalBody>
           <ModalFooter>
@@ -222,8 +206,8 @@ export default ({
               disabled={!selectedOption || loading}
               onClick={async () => {
                 if (bookComponents.length) {
-                  const grouped = _.mapValues(
-                    _.groupBy(bookComponents, 'divisionId'),
+                  const grouped = mapValues(
+                    groupBy(bookComponents, 'divisionId'),
                   )
 
                   const finalPostObject = {
@@ -234,7 +218,7 @@ export default ({
                     partId: null,
                   }
 
-                  _.forEach(grouped, (itm, key) => {
+                  forEach(grouped, (itm, key) => {
                     const postObject = getPostObject(type, key, itm)
                     finalPostObject.ids.push(...postObject.ids)
                     finalPostObject.divisionId = postObject.divisionId
