@@ -66,6 +66,12 @@ export const LoadingPrimary = () => (
   </Button>
 )
 
+export const FullWidth = () => (
+  <Button status="primary" style={{ width: '100%' }}>
+    Yes
+  </Button>
+)
+
 export default {
   component: Button,
   title: 'Common/Button',

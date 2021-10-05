@@ -68,6 +68,7 @@ const StyledButton = styled(UIButton)`
 
   cursor: pointer;
   display: inline-flex;
+  justify-content: space-around;
   margin: ${grid(0.25)} ${grid(0.25)};
   min-width: auto;
   padding: ${grid(0.25)} ${grid(1.5)};

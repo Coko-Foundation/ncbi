@@ -127,12 +127,20 @@ const BookComponentPage = props => {
     },
   )
 
-  const { data: bookComponentData, loading: loadingBookComponent } = useQuery(
-    query.GET_BOOK_COMPONENT,
-    {
-      variables: { id: bookComponentId },
-    },
-  )
+  const {
+    data: bookComponentData,
+    // error,
+    loading: loadingBookComponent,
+  } = useQuery(query.GET_BOOK_COMPONENT, {
+    variables: { id: bookComponentId },
+  })
+
+  // console.log('data', bookComponentData)
+  // console.log('loading', loadingBookComponent)
+
+  // if (error) {
+  //   console.error(error)
+  // }
 
   const { loading: loadingBook, data: bookData, subscribeToMore } = useQuery(
     query.GET_BOOK_USERS,
