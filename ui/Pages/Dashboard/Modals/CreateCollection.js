@@ -22,8 +22,8 @@ import ConstantsContext from '../../../../app/constantsContext'
 import queryUpdate from '../../Bookmanager/graphql'
 
 const StepsWrapper = styled.div`
-  display: flex;
-  justify-content: space-around;
+  margin: 0 auto 30px auto;
+  max-width: 600px;
 `
 
 export default ({ organization }) => {
