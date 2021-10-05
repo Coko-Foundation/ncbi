@@ -1,5 +1,5 @@
 /* eslint-disable global-require */
-const { BookComponent, Book, Errors } = require('@pubsweet/models')
+const { BookComponent, Book, Errors, Collection } = require('@pubsweet/models')
 
 const {
   logger: { getRawLogger },
@@ -80,7 +80,7 @@ class PublishComponent {
       id: bookComponent.bookId,
     })
 
-    await this.hasExactlyOneAgreement(book.domain)
+    await this.hasExactlyOneAgreement(book)
 
     if (!this.agreementError) {
       const chapterUpdate = new Chapter({
@@ -136,7 +136,7 @@ class PublishComponent {
     return false
   }
 
-  async hasExactlyOneAgreement(domain) {
+  async hasExactlyOneAgreement({ domain, collectionId }) {
     // Check Book Agreement
     const {
       data: { results },
@@ -154,26 +154,40 @@ class PublishComponent {
       this.agreementError = `The book is linked to more than one agreement of the following types: ${UNIQUE_ACCEPTABLE_AGGREMENTS}`
     }
 
-    // // Check Collection of the Book Agreement
-    // this.collectionAgreements = await agreementRequest('gene')
+    let collection = null
+    let collectionMainAgreements = []
 
-    // const collectionMainAgreements = this.collectionAgreements.filter(
-    //   result =>
-    //     UNIQUE_ACCEPTABLE_AGGREMENTS.includes(
-    //       result.agreement.agreement_type.title,
-    //     ),
-    // )
+    if (collectionId) {
+      collection = await Collection.query().findOne({
+        id: collectionId,
+      })
+    }
 
-    // if (collectionMainAgreements.length > 1) {
-    //   this.agreementError = `The book is linked to more than one agreement of the following types: ${UNIQUE_ACCEPTABLE_AGGREMENTS}`
-    // }
+    if (collection) {
+      // Check Collection of the Book Agreement
+      const {
+        data: { results: collectionResult },
+      } = await agreementRequest(collection.domain)
 
-    // if (
-    //   bookMainAgreements.length === 0 &&
-    //   collectionMainAgreements.length === 0
-    // ) {
-    //   this.agreementError = `Neither the book nor the parent collection is linked to an agreement.`
-    // }
+      this.collectionAgreements = collectionResult
+
+      collectionMainAgreements = this.collectionAgreements.filter(result =>
+        UNIQUE_ACCEPTABLE_AGGREMENTS.includes(
+          result.agreement.agreement_type.title,
+        ),
+      )
+
+      if (collectionMainAgreements.length > 1) {
+        this.agreementError = `The book is linked to more than one agreement of the following types: ${UNIQUE_ACCEPTABLE_AGGREMENTS}`
+      }
+    }
+
+    if (
+      bookMainAgreements.length === 0 &&
+      collectionMainAgreements.length === 0
+    ) {
+      this.agreementError = `Neither the book nor the parent collection is linked to an agreement.`
+    }
   }
 
   async openAccessMatchesPmcBook() {
