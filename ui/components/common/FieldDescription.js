@@ -23,7 +23,7 @@ const FieldDescription = props => {
 
   return (
     <Wrapper className={className} onClick={handleClick}>
-      <StyledIcon data-event="click" data-for={id} data-tip size={2}>
+      <StyledIcon data-event="click focus" data-for={id} data-tip size={2}>
         help_circle
       </StyledIcon>
 

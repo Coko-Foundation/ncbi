@@ -19,7 +19,12 @@ const Tooltip = props => {
   const { className, children, ...rest } = props
 
   return (
-    <StyledTooltip className={className} effect="solid" {...rest}>
+    <StyledTooltip
+      className={className}
+      effect="solid"
+      globalEventOff="click"
+      {...rest}
+    >
       {children}
     </StyledTooltip>
   )
