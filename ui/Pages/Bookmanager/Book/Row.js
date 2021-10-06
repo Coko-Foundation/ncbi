@@ -152,7 +152,9 @@ const MoveIcon = forwardRef(
 const publishedDate = row => {
   let publishedVersions = []
 
-  row.publishedVersions.forEach(published => {
+  const Published = [...row.publishedVersions].reverse()
+
+  Published.forEach(published => {
     publishedVersions = publishedVersions.concat(
       published.convertedFile
         .filter(fv => fv.status === 'published')
