@@ -102,7 +102,7 @@ const CreateBook = props => {
           !settings.chapterIndependently &&
           bookComponents.length > 0
         ) {
-          const bookComponentId = bookComponents[0].id
+          const bookComponentId = bookComponents[0].bookComponentVersionId
           history.push(`bookmanager/${bookId}/${bookComponentId}`)
         } else {
           history.push(`bookmanager/${bookId}`)

@@ -48,6 +48,7 @@ const UPDATE_BOOK = gql`
       }
       bookComponents {
         id
+        bookComponentVersionId
       }
     }
   }

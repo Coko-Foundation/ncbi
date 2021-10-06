@@ -68,7 +68,7 @@ class CreateCommand {
     const { status, data } = await domainRequest('domains/', 'POST', {
       publisher: organisation.abbreviation,
       // domain: `bcms${alias}`,
-      domain: `bcms_test_a_${alias}`,
+      domain: `bcms_test_b_${alias}`,
       title: this.data.title,
       clone_from: cloneFrom,
     })
