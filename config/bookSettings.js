@@ -1,30 +1,49 @@
-/** List of settings that need to be stored on our side */
+/**
+ * List of settings that need to be stored on our side
+ *
+ * You can filter using the flattenKeys function in the _helpers file:
+ * pickBy(flattenKeys(values), (value, key) => BCMSSettings.includes(key))
+ */
 
-const BCMSSettings = [
-  'addBodyToParts',
-  'citationStyle',
-  'groupChaptersInParts',
-  'orderChaptersBy',
-  'requireApprovalByEditor',
-  'requireApprovalByOrgAdmin',
-  'requireApprovalByPreviewers',
+const BCMSTemplateSettings = [
+  'approvalOrgAdminEditor',
+  'approvalPreviewer',
+  'citationType',
+  'toc.add_body_to_parts',
+  'toc.group_chapters_in_parts',
+  'toc.order_chapters_by',
 ]
+// chapterIndependently: boolean,
+// createVersionLink
+// formatChapterDate: stringNullable,
+// formatPublicationDate: stringNullable,
+// ignoreBookOrderFile: boolean,
+// publishPdfDownload: boolean,
+// contentType: null,
+// conversionWorkflow: null,
+// submissionType: null,
+
+// const BCMSBookSettings = [...BCMSTemplateSettings]
 
 /**
  * Default values for book settings that are NOT part of the domain
+ * Book settings have a longer list of acceptable values compared
+ * to the templates
  */
 
-const BCMSDefaults = {
-  addBodyToParts: false,
-  citationStyle: null,
-  // contentType: null,
-  // conversionWorkflow: null,
-  groupChaptersInParts: false,
-  orderChaptersBy: null,
-  // requireApprovalByEditor: false,
-  // requireApprovalByOrgAdmin: false,
-  requireApprovalByPreviewers: false,
-  // submissionType: null,
+const BCMSTemplateDefaults = {
+  approvalOrgAdminEditor: false,
+  approvalPreviewer: false,
+  citationType: null,
+  toc: {
+    add_body_to_parts: false,
+    group_chapters_in_parts: false,
+    order_chapters_by: null,
+  },
+}
+
+const BCMSBookDefaults = {
+  ...BCMSTemplateDefaults,
 }
 
 /**
@@ -3823,8 +3842,9 @@ const chapterProcessedTemplate = {
 }
 
 module.exports = {
-  BCMSDefaults,
-  BCMSSettings,
+  BCMSTemplateDefaults,
+  BCMSBookDefaults,
+  BCMSTemplateSettings,
   domainTemplates: {
     chapterProcessed: chapterProcessedTemplate,
     wholeBook: wholeBookTemplate,

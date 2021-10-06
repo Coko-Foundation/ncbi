@@ -8,6 +8,7 @@ const { BookSettingsTemplate, Organisation } = require('@pubsweet/models')
 const Domain = require('../../../services/CommandService/domainCommands/domain')
 const DomainTranslation = require('../../../services/domainTranslation/domainTranslation')
 const { domainRequest } = require('../../../services/axiosService')
+const { flattenKeys } = require('../../../_helpers')
 
 const BASE_MESSAGE = 'Book settings template resolver:'
 
@@ -34,7 +35,7 @@ const getTemplate = async template => {
 
     const domainTemplate = detailsData.body
 
-    const translatedDomainValues = DomainTranslation.domainTemplateToData(
+    const translatedDomainValues = DomainTranslation.domainToBookSettings(
       domainTemplate,
     )
 
@@ -62,7 +63,7 @@ const getOrganizationBookSettingsTemplates = async organization => {
   try {
     const response = {}
     const types = ['chapterProcessed', 'wholeBook']
-    const bcmsDefaults = config.get('bookSettings.BCMSDefaults')
+    const bcmsDefaults = config.get('bookSettings.BCMSTemplateDefaults')
 
     const foundTemplates = await BookSettingsTemplate.query().where({
       organizationId: organization.id,
@@ -82,7 +83,7 @@ const getOrganizationBookSettingsTemplates = async organization => {
             `bookSettings.domainTemplates.${type}`,
           )
 
-          const translatedTemplate = DomainTranslation.domainTemplateToData(
+          const translatedTemplate = DomainTranslation.domainToBookSettings(
             defaultTemplate,
           )
 
@@ -114,9 +115,9 @@ const getOrganizationBookSettingsTemplates = async organization => {
 const saveBookSettingsTemplate = async (_, { input }) => {
   try {
     const { organizationId, templateId, type, values } = input
-    const BCMSSettings = config.get('bookSettings.BCMSSettings')
+    const BCMSSettings = config.get('bookSettings.BCMSTemplateSettings')
 
-    const settingsToStore = pickBy(values, (value, key) =>
+    const settingsToStore = pickBy(flattenKeys(values), (value, key) =>
       BCMSSettings.includes(key),
     )
 

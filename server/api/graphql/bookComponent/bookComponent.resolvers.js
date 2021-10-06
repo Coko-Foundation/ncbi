@@ -267,6 +267,7 @@ const submitBookComponents = async (_, { bookComponents }, context) => {
       dbFileModels,
       {
         domain: book.domain,
+        // CITATION TYPE
         citation_type: book.settings.citationType,
       },
       trx,

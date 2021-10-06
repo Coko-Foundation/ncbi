@@ -30,8 +30,8 @@ const GET_BOOK = gql`
       publishedDate
       settings {
         toc {
-          group_chapters_in_parts
           add_body_to_parts
+          group_chapters_in_parts
         }
       }
     }

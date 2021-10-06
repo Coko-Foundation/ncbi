@@ -41,10 +41,8 @@ class CreateDomainTemplateCommand {
        */
 
       const modifiedDomainData = DomainTranslation.createDomainUpdateObjectFromData(
-        {
-          template,
-          values,
-        },
+        template,
+        values,
       )
 
       const { data: updatedData } = await domainRequest(

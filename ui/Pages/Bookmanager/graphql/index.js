@@ -330,48 +330,48 @@ const GET_BOOK_USERS = gql`
         label
       }
       settings {
-        chapterIndependently
-        citationType
-        formatPublicationDate 
-        formatChapterDate 
-        wholeBook
-        eachChapter
-        multiplePublishedVersions
-        publishPdfDownload
         approvalOrgAdminEditor
         approvalPreviewer
-        toc {
-          add_body_to_parts
-          group_chapters_in_parts
-          order_chapters_by
-          tocMaxDepth
-          contributors
-          documentHistory
-          subtitle
-          allTitle
-        }
-
         bookLevelAffiliationStyle
         bookLevelLinks
         bookLevelLinksMarkdown
+        chapterIndependently
         chapterLevelAffiliationStyle
+        citationType
+        createPdf
         createVersionLink
+        createWholebookPdf 
         displayObjectsLocation
+        footnotesDecimal
+        formatChapterDate
+        formatPublicationDate 
         indexChaptersInPubmed
         indexInPubmed
-        # publisher
-        # publisherUrl
-        # qaStatus
+        multiplePublishedVersions
+        publishPdfDownload
         questionAnswerStyle
         referenceListStyle
-        # releaseStatus
-        # supportMultiplePublishedVersions
+        toc {
+          add_body_to_parts
+          allTitle
+          contributors
+          documentHistory
+          group_chapters_in_parts
+          order_chapters_by
+          subtitle
+          tocMaxDepth
+        }
         tocExpansionLevel
+        UKPMC
         versionLinkText
         versionLinkUri
         xrefAnchorStyle
-        UKPMC
-        footnotesDecimal
+
+        # publisher
+        # publisherUrl
+        # qaStatus
+        # releaseStatus
+        # supportMultiplePublishedVersions
       }
       teams {
         id

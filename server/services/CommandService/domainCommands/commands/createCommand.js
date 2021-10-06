@@ -2,6 +2,7 @@
 
 const config = require('config')
 const { UserInputError } = require('apollo-server-express')
+const merge = require('lodash/merge')
 
 const {
   Book,
@@ -90,20 +91,16 @@ class CreateCommand {
 
       const domainData = detailsData.body
 
-      const domainDataToStore = DomainTranslation.domainObjectToBookSettings(
+      const domainDataToStore = DomainTranslation.domainToBookSettings(
         domainData,
       )
 
       // GET DEFAULT VALUES FROM OWN TEMPLATE
 
-      let ownData
+      let ownData = config.get('bookSettings.BCMSBookDefaults')
 
-      if (!customTemplate) {
-        ownData = config.get('bookSettings.BCMSDefaults')
-      } else {
-        ownData = DomainTranslation.bookSettingsTemplateToBookSettings(
-          customTemplate.values,
-        )
+      if (customTemplate) {
+        ownData = merge(ownData, customTemplate.values)
       }
 
       // merge new settings and metadata with existing and BCMS defaults

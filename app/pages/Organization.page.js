@@ -1,6 +1,7 @@
 import React, { useContext, useEffect } from 'react'
 import { useHistory, useParams } from 'react-router-dom'
 import { useQuery, useMutation } from '@apollo/client'
+import { cloneDeep } from 'lodash'
 
 import CurrentUserContext from '../userContext'
 import { GET_ORGANIZATION, SAVE_BOOK_SETTINGS_TEMPLATE } from '../graphql'
@@ -9,6 +10,7 @@ import { Spinner } from '../../ui/components/common'
 import { Organization as OrganizationUI } from '../../ui/Pages'
 import OrganizationAccess from '../../ui/Pages/Dashboard/OrganizationAccess'
 import useMenu from '../../ui/common/useMenu'
+import { bookAPIToBookSettings, bookSettingsToBookAPI } from './_helpers'
 
 const Organization = () => {
   const history = useHistory()
@@ -36,7 +38,7 @@ const Organization = () => {
           templateId,
           organizationId,
           type,
-          values,
+          values: bookSettingsToBookAPI(values),
         },
       },
     })
@@ -98,6 +100,18 @@ const Organization = () => {
     console.error('No data')
     return null
   }
+
+  // transform template values from API to form
+  const organizationData = cloneDeep(organization)
+
+  organizationData.bookSettingsTemplates.map(template => {
+    const { values, ...rest } = template
+
+    return {
+      values: bookAPIToBookSettings(template.values),
+      ...rest,
+    }
+  })
 
   return (
     <OrganizationUI

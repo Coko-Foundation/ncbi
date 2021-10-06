@@ -12,8 +12,6 @@ import {
 } from '../graphql/createBook'
 import { bookSettingsToBookAPI } from './_helpers'
 
-// const Wrapper = styled.div``
-
 const CreateBook = props => {
   const history = useHistory()
   const { organizationId } = useParams()

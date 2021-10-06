@@ -83,98 +83,96 @@ type MetadataBookUser {
 
 type TocSettings {
   add_body_to_parts: Boolean
+  allTitle: Boolean
+  contributors: Boolean
+  documentHistory: Boolean
   group_chapters_in_parts: Boolean
   order_chapters_by: String
-  tocMaxDepth: String
-  contributors: Boolean
   subtitle: Boolean
-  allTitle: Boolean
-  documentHistory: Boolean
+  tocMaxDepth: String
 }
 
 type SettingsBook {
-  chapterIndependently: Boolean
-  multiplePublishedVersions: Boolean
-  publishPdfDownload: Boolean
-  eachChapter: Boolean
-  wholeBook: Boolean
   approvalOrgAdminEditor: Boolean
   approvalPreviewer: Boolean
-  toc: TocSettings
-  ignoreBookOrderFile: Boolean
-  citationType: Int
-  formatPublicationDate: String
-  formatChapterDate: String
-
   bookLevelAffiliationStyle: String
   bookLevelLinks: Boolean
   bookLevelLinksMarkdown: String
+  chapterIndependently: Boolean
   chapterLevelAffiliationStyle: String
+  citationType: String
+  createPdf: Boolean
   createVersionLink: Boolean
+  createWholebookPdf: Boolean
   displayObjectsLocation: String
+  footnotesDecimal: Boolean
+  formatChapterDate: String
+  formatPublicationDate: String
+  ignoreBookOrderFile: Boolean
   indexChaptersInPubmed: Boolean
   indexInPubmed: Boolean
-  # publisher
-  # publisherUrl
-  # qaStatus
+  multiplePublishedVersions: Boolean
+  publishPdfDownload: Boolean
   questionAnswerStyle: String
   referenceListStyle: String
-  # releaseStatus
-  # supportMultiplePublishedVersions
+  toc: TocSettings
   tocExpansionLevel: String
+  UKPMC: Boolean
   versionLinkText: String
   versionLinkUri: String
   xrefAnchorStyle: String
-  UKPMC: Boolean
-  footnotesDecimal: Boolean
+
+  # qaStatus: String
+  # releaseStatus: String
+  # publisher
+  # publisherUrl
 }
 
 input SettingsBookInput {
   approvalOrgAdminEditor: Boolean
   approvalPreviewer: Boolean
-  chapterIndependently: Boolean
-  citationType: String
-  eachChapter: Boolean
-  formatChapterDate: String
-  formatPublicationDate: String
-  ignoreBookOrderFile: Boolean
-  multiplePublishedVersions: Boolean
-  publishPdfDownload: Boolean
-  toc: TocSettingsInput
-  wholeBook: Boolean
-
   bookLevelAffiliationStyle: String
   bookLevelLinks: Boolean
   bookLevelLinksMarkdown: String
+  chapterIndependently: Boolean
   chapterLevelAffiliationStyle: String
+  citationType: String
+  createPdf: Boolean
   createVersionLink: Boolean
+  createWholebookPdf: Boolean
   displayObjectsLocation: String
+  footnotesDecimal: Boolean
+  formatChapterDate: String
+  formatPublicationDate: String
+  ignoreBookOrderFile: Boolean
   indexChaptersInPubmed: Boolean
   indexInPubmed: Boolean
-  # publisher
-  # publisherUrl
-  # qaStatus
+  multiplePublishedVersions: Boolean
+  publishPdfDownload: Boolean
   questionAnswerStyle: String
   referenceListStyle: String
-  # releaseStatus
-  # supportMultiplePublishedVersions
+  toc: TocSettings
   tocExpansionLevel: String
+  UKPMC: Boolean
   versionLinkText: String
   versionLinkUri: String
   xrefAnchorStyle: String
-  UKPMC: Boolean
-  footnotesDecimal: Boolean
+
+  # qaStatus
+  # releaseStatus
+  # publisher
+  # publisherUrl
 }
 
 input TocSettingsInput {
   add_body_to_parts: Boolean
+  allTitle: Boolean
+  contributors: Boolean
+  documentHistory: Boolean
   group_chapters_in_parts: Boolean
   order_chapters_by: String
-  tocMaxDepth: String
-  contributors: Boolean
   subtitle: Boolean
-  allTitle: Boolean
-  documentHistory: Boolean
+  tocMaxDepth: String
 }
 
 input CreateBookInput {

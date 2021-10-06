@@ -11,85 +11,87 @@ enum BookSettingsTemplateType {
 }
 
 type BookSettingsTemplateValues {
+  approvalOrgAdminEditor: Boolean
+  approvalPreviewer: Boolean
   bookLevelAffiliationStyle: String
   bookLevelLinks: Boolean
   bookLevelLinksMarkdown: String
   chapterLevelAffiliationStyle: String
-  createBookLevelPdf: Boolean
-  createChapterLevelPdf: Boolean
+  citationType: String
+  createPdf: Boolean
   createVersionLink: Boolean
-  displayHeadingLevel: String
+  createWholebookPdf: Boolean
   displayObjectsLocation: String
   footnotesDecimal: Boolean
+  # ignoreBookOrderFile: Boolean
   indexChaptersInPubmed: Boolean
   indexInPubmed: Boolean
-  openAccessStatus: Boolean
-  qaStatus: String
+  multiplePublishedVersions: Boolean
+  # openAccessStatus: Boolean # not in book // metadata?
+  # publishPdfDownload: Boolean
+  # qaStatus: String # not in book
   questionAnswerStyle: String
   referenceListStyle: String
-  releaseStatus: Boolean
-  supportMultiplePublishedVersions: Boolean
-  tocAltTitle: Boolean
-  tocChapterLevelDates: Boolean
-  tocContributors: Boolean
+  # releaseStatus: Boolean # not in book // live in pmc?
+  toc: TOCTemplateValues
   tocExpansionLevel: String
-  tocSubtitle: Boolean
   UKPMC: Boolean
   versionLinkText: String
   versionLinkUri: String
   xrefAnchorStyle: String
+}
 
-  addBodyToParts: Boolean
-  citationStyle: String
-  # contentType: String
-  # conversionWorkflow: String
-  groupChaptersInParts: Boolean
-  orderChaptersBy: String
-  requireApprovalByEditor: Boolean
-  requireApprovalByOrgAdmin: Boolean
-  requireApprovalByPreviewers: Boolean
-  # submissionType: String
+type TOCTemplateValues {
+  add_body_to_parts: Boolean
+  allTitle: Boolean
+  contributors: Boolean
+  documentHistory: Boolean
+  group_chapters_in_parts: Boolean
+  order_chapters_by: String
+  subtitle: Boolean
+  tocMaxDepth: String
 }
 
 input BookSettingsTemplateValuesInput {
+  approvalOrgAdminEditor: Boolean
+  approvalPreviewer: Boolean
   bookLevelAffiliationStyle: String
   bookLevelLinks: Boolean
   bookLevelLinksMarkdown: String
   chapterLevelAffiliationStyle: String
-  createBookLevelPdf: Boolean
-  createChapterLevelPdf: Boolean
+  citationType: String
+  createPdf: Boolean
   createVersionLink: Boolean
-  displayHeadingLevel: String
+  createWholebookPdf: Boolean
   displayObjectsLocation: String
   footnotesDecimal: Boolean
+  # ignoreBookOrderFile: Boolean
   indexChaptersInPubmed: Boolean
   indexInPubmed: Boolean
-  openAccessStatus: Boolean
-  qaStatus: String
+  multiplePublishedVersions: Boolean
+  # openAccessStatus: Boolean # not in book // metadata?
+  # publishPdfDownload: Boolean
+  # qaStatus: String # not in book
   questionAnswerStyle: String
   referenceListStyle: String
-  releaseStatus: Boolean
-  supportMultiplePublishedVersions: Boolean
-  tocAltTitle: Boolean
-  tocChapterLevelDates: Boolean
-  tocContributors: Boolean
+  # releaseStatus: Boolean # not in book // live in pmc?
+  toc: TOCTemplateValuesInput
   tocExpansionLevel: String
-  tocSubtitle: Boolean
   UKPMC: Boolean
   versionLinkText: String
   versionLinkUri: String
   xrefAnchorStyle: String
+}
 
-  addBodyToParts: Boolean
-  citationStyle: String
-  # contentType: String
-  # conversionWorkflow: String
-  groupChaptersInParts: Boolean
-  orderChaptersBy: String
-  requireApprovalByEditor: Boolean
-  requireApprovalByOrgAdmin: Boolean
-  requireApprovalByPreviewers: Boolean
-  # submissionType: String
+input TOCTemplateValuesInput {
+  add_body_to_parts: Boolean
+  allTitle: Boolean
+  contributors: Boolean
+  documentHistory: Boolean
+  group_chapters_in_parts: Boolean
+  order_chapters_by: String
+  subtitle: Boolean
+  tocMaxDepth: String
 }
 
 type OrganizationBookSettingsTemplatesResponse {

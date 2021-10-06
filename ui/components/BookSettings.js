@@ -58,13 +58,7 @@ const ButtonWrapper = styled.div`
 // #endregion styled
 
 const handlePermissions = (key, roles, type, workflow) => {
-  if (
-    [
-      '__typename',
-      'requireApprovalByOrgAdmin',
-      'requireApprovalByPreviewers',
-    ].includes(key)
-  ) {
+  if (['__typename', 'requireApprovalByPreviewers'].includes(key)) {
     return false
   }
 
@@ -86,7 +80,7 @@ const handlePermissions = (key, roles, type, workflow) => {
     bookLevelLinks: isEditorAndAbove,
     bookLevelLinksMarkdown: isEditorAndAbove,
     chapterLevelAffiliationStyle: isEditorAndAbove,
-    citationStyle: isEditorAndAbove,
+    citationType: isEditorAndAbove,
     collection: isSysAdmin,
     contentType: isSysAdmin,
     conversionWorkflow: isSysAdmin,
@@ -109,9 +103,8 @@ const handlePermissions = (key, roles, type, workflow) => {
     questionAnswerStyle: isEditorAndAbove,
     referenceListStyle: isEditorAndAbove,
     releaseStatus: false,
-    requireApprovalByEditor:
+    requireApprovalByOrgAdminOrEditor:
       (!isWordWorkflow && isEditorAndAbove) || (isWordWorkflow && false),
-    // requireApprovalByOrgAdmin: ,
     // requireApprovalByPreviewers: ,
     submissionType: isSysAdmin,
     supportMultiplePublishedVersions: isSysAdmin,
@@ -145,13 +138,7 @@ const handleShow = (
   contentType,
   formValues,
 ) => {
-  if (
-    [
-      '__typename',
-      'requireApprovalByOrgAdmin',
-      'requireApprovalByPreviewers',
-    ].includes(key)
-  ) {
+  if (['__typename', 'requireApprovalByPreviewers'].includes(key)) {
     return false
   }
 
@@ -182,7 +169,7 @@ const handleShow = (
     bookLevelLinks: isBookSettings,
     bookLevelLinksMarkdown: isBookSettings && formValues.bookLevelLinks,
     chapterLevelAffiliationStyle: isTemplate || isBookSettings,
-    citationStyle:
+    citationType:
       isChapterProcessed &&
       (isTemplate || (isWordWorkflow && (isNewBook || isBookSettings))),
     collection: isBookSettings,
@@ -211,8 +198,8 @@ const handleShow = (
     referenceListStyle: isTemplate || isBookSettings,
     releaseStatus: isBookSettings,
     requireApproval: (isNewBook && !inCollection) || isBookSettings,
-    requireApprovalByEditor: (isNewBook && !inCollection) || isBookSettings,
-    // requireApprovalByOrgAdmin: (isNewBook && !inCollection) || isBookSettings,
+    requireApprovalByOrgAdminOrEditor:
+      (isNewBook && !inCollection) || isBookSettings,
     // requireApprovalByPreviewers: (isNewBook && !inCollection) || isBookSettings,
     submissionType: isBookSettings,
     supportMultiplePublishedVersions: isChapterProcessed,
@@ -261,7 +248,7 @@ const defaultInitialValues = {
   bookLevelLinks: false,
   bookLevelLinksMarkdown: '',
   chapterLevelAffiliationStyle: null,
-  citationStyle: null,
+  citationType: null,
   collection: null,
   contentType: null,
   conversionWorkflow: null,
@@ -282,8 +269,7 @@ const defaultInitialValues = {
   questionAnswerStyle: null,
   referenceListStyle: null,
   releaseStatus: false,
-  requireApprovalByEditor: false,
-  // requireApprovalByOrgAdmin: false,
+  requireApprovalByOrgAdminOrEditor: false,
   // requireApprovalByPreviewers: false,
   submissionType: null,
   supportMultiplePublishedVersions: false,
@@ -383,7 +369,7 @@ const BookSettings = props => {
             bookLevelLinks,
             bookLevelLinksMarkdown,
             chapterLevelAffiliationStyle,
-            citationStyle,
+            citationType,
             collection,
             conversionWorkflow,
             createBookLevelPdf,
@@ -403,8 +389,7 @@ const BookSettings = props => {
             questionAnswerStyle,
             referenceListStyle,
             releaseStatus,
-            requireApprovalByEditor,
-            // requireApprovalByOrgAdmin,
+            requireApprovalByOrgAdminOrEditor,
             // requireApprovalByPreviewers,
             submissionType,
             supportMultiplePublishedVersions,
@@ -517,34 +502,24 @@ const BookSettings = props => {
                       <div>Require approval before publishing</div>
 
                       <div>
-                        {show('requireApprovalByEditor') && (
+                        {show('requireApprovalByOrgAdminOrEditor') && (
                           <Toggle
-                            disabled={!allowed('requireApprovalByEditor')}
+                            disabled={
+                              !allowed('requireApprovalByOrgAdminOrEditor')
+                            }
                             field={{
-                              name: 'requireApprovalByEditor',
+                              name: 'requireApprovalByOrgAdminOrEditor',
                               value: isWordWorkflow
                                 ? true
-                                : requireApprovalByEditor,
+                                : requireApprovalByOrgAdminOrEditor,
                             }}
                             form={formProps}
-                            label="Editor"
+                            label="Org Admin or Editor"
                             labelPosition="left"
                             locked={isWordWorkflow ? null : true}
                             lockPosition="left"
                           />
                         )}
-
-                        {/* {show('requireApprovalByOrgAdmin') && (
-                          <Toggle
-                            field={{
-                              name: 'requireApprovalByOrgAdmin',
-                              value: requireApprovalByOrgAdmin,
-                            }}
-                            form={formProps}
-                            label="Org Admin"
-                            labelPosition="left"
-                          />
-                        )} */}
 
                         {/* {show('requireApprovalByPreviewers') && (
                           <Toggle
@@ -1045,13 +1020,13 @@ const BookSettings = props => {
 
               {show('displayReferenceCitations') && (
                 <FormSection label="Display: Reference Citations">
-                  {show('citationStyle') && (
+                  {show('citationType') && (
                     <Select
-                      description={getDescription('citationStyle')}
-                      disabled={!allowed('citationStyle')}
+                      description={getDescription('citationType')}
+                      disabled={!allowed('citationType')}
                       field={{
-                        name: 'citationStyle',
-                        value: citationStyle,
+                        name: 'citationType',
+                        value: citationType,
                       }}
                       form={formProps}
                       isSearchable={false}

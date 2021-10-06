@@ -7,41 +7,43 @@ const BookSettingsTemplateFieldsFragment = gql`
     templateType
 
     values {
+      approvalOrgAdminEditor
+      approvalPreviewer
       bookLevelAffiliationStyle
       bookLevelLinks
       bookLevelLinksMarkdown
       chapterLevelAffiliationStyle
-      createBookLevelPdf
-      createChapterLevelPdf
+      citationType
+      createWholebookPdf
+      createPdf
       createVersionLink
-      displayHeadingLevel
       displayObjectsLocation
       footnotesDecimal
       indexChaptersInPubmed
       indexInPubmed
-      openAccessStatus
-      qaStatus
       questionAnswerStyle
       referenceListStyle
-      releaseStatus
-      supportMultiplePublishedVersions
-      tocAltTitle
-      tocChapterLevelDates
-      tocContributors
-      tocExpansionLevel
-      tocSubtitle
+      multiplePublishedVersions
       UKPMC
       versionLinkText
       versionLinkUri
       xrefAnchorStyle
 
-      addBodyToParts
-      citationStyle
-      groupChaptersInParts
-      orderChaptersBy
-      requireApprovalByEditor
-      requireApprovalByOrgAdmin
-      requireApprovalByPreviewers
+      toc {
+        add_body_to_parts
+        allTitle
+        contributors
+        documentHistory
+        group_chapters_in_parts
+        order_chapters_by
+        subtitle
+        tocMaxDepth
+      }
+      tocExpansionLevel
+
+      # openAccessStatus
+      # qaStatus
+      # releaseStatus
     }
   }
 `

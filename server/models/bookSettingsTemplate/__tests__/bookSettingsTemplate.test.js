@@ -20,23 +20,31 @@ describe('Template', () => {
     const template = await BookSettingsTemplate.query().insert({
       organizationId: org.id,
       templateType: 'chapterProcessed',
+      domainId: 'ipsum',
+      domainName: 'lorem',
       values: {
-        addBodyToParts: true,
+        toc: {
+          add_body_to_parts: true,
+        },
       },
     })
 
     expect(template.organizationId).toBe(org.id)
     expect(template.type).toBe('bookSettingsTemplate')
     expect(template.templateType).toBe('chapterProcessed')
-    expect(template.values.addBodyToParts).toBe(true)
+    expect(template.values.toc.add_body_to_parts).toBe(true)
   })
 
   test('does not allow missing organization id', async () => {
     const createTemplate = () =>
       BookSettingsTemplate.query().insert({
         templateType: 'chapterProcessed',
+        domainId: 'ipsum',
+        domainName: 'lorem',
         values: {
-          addBodyToParts: true,
+          toc: {
+            add_body_to_parts: true,
+          },
         },
       })
 
@@ -50,6 +58,8 @@ describe('Template', () => {
       BookSettingsTemplate.query().insert({
         organizationId: org.id,
         templateType: 'chapterProcessed',
+        domainId: 'ipsum',
+        domainName: 'lorem',
       })
 
     await expect(createTemplate()).rejects.toThrow()
@@ -61,9 +71,41 @@ describe('Template', () => {
     const createTemplate = () =>
       BookSettingsTemplate.query().insert({
         organizationId: org.id,
+        domainId: 'ipsum',
+        domainName: 'lorem',
         values: {
-          addBodyToParts: true,
+          toc: {
+            add_body_to_parts: true,
+          },
         },
+      })
+
+    await expect(createTemplate()).rejects.toThrow()
+  })
+
+  test('does not allow missing domain name', async () => {
+    const org = await Organization.query().insert({})
+
+    const createTemplate = () =>
+      BookSettingsTemplate.query().insert({
+        organizationId: org.id,
+        templateType: 'chapterProcessed',
+        domainId: 'ipsum',
+        values: {},
+      })
+
+    await expect(createTemplate()).rejects.toThrow()
+  })
+
+  test('does not allow missing domain id', async () => {
+    const org = await Organization.query().insert({})
+
+    const createTemplate = () =>
+      BookSettingsTemplate.query().insert({
+        organizationId: org.id,
+        templateType: 'chapterProcessed',
+        domainName: 'lorem',
+        values: {},
       })
 
     await expect(createTemplate()).rejects.toThrow()
@@ -74,8 +116,12 @@ describe('Template', () => {
       BookSettingsTemplate.query().insert({
         organizationId: uuid(),
         templateType: 'chapterProcessed',
+        domainId: 'ipsum',
+        domainName: 'lorem',
         values: {
-          addBodyToParts: true,
+          toc: {
+            add_body_to_parts: true,
+          },
         },
       })
 
@@ -89,8 +135,12 @@ describe('Template', () => {
       BookSettingsTemplate.query().insert({
         organizationId: org.id,
         templateType: 'randomstring',
+        domainId: 'ipsum',
+        domainName: 'lorem',
         values: {
-          addBodyToParts: true,
+          toc: {
+            add_body_to_parts: true,
+          },
         },
       })
 
@@ -104,8 +154,12 @@ describe('Template', () => {
       BookSettingsTemplate.query().insert({
         organizationId: org.id,
         templateType: 'chapterProcessed',
+        domainId: 'ipsum',
+        domainName: 'lorem',
         values: {
-          addBodyToParts: true,
+          toc: {
+            add_body_to_parts: true,
+          },
           random: true,
         },
       })
@@ -120,8 +174,12 @@ describe('Template', () => {
     await BookSettingsTemplate.query().insert({
       organizationId: org.id,
       templateType: 'chapterProcessed',
+      domainId: 'ipsum',
+      domainName: 'lorem',
       values: {
-        addBodyToParts: true,
+        toc: {
+          add_body_to_parts: true,
+        },
       },
     })
 
@@ -130,8 +188,12 @@ describe('Template', () => {
       BookSettingsTemplate.query().insert({
         organizationId: org.id,
         templateType: 'chapterProcessed',
+        domainId: 'ipsum',
+        domainName: 'lorem',
         values: {
-          addBodyToParts: true,
+          toc: {
+            add_body_to_parts: true,
+          },
         },
       })
 

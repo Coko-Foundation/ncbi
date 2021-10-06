@@ -9,19 +9,22 @@ const mapper = {
   bookLevelLinksMarkdown: 'settings.bookLevelLinksMarkdown',
   chapterLevelAffiliationStyle: 'settings.chapterLevelAffiliationStyle',
   conversionWorkflow: 'workflow',
-  citationStyle: 'settings.citationType',
-  createBookLevelPdf: 'settings.wholeBook',
+  citationType: 'settings.citationType',
+  createBookLevelPdf: 'settings.createWholebookPdf',
+  createChapterLevelPdf: 'settings.createPdf',
   createVersionLink: 'settings.createVersionLink',
   displayHeadingLevel: 'settings.toc.tocMaxDepth',
-  footnotesDecimal: 'settings.footnotesDecimal',
   displayObjectsLocation: 'settings.displayObjectsLocation',
+  footnotesDecimal: 'settings.footnotesDecimal',
   groupChaptersInParts: 'settings.toc.group_chapters_in_parts',
   indexChaptersInPubmed: 'settings.indexChaptersInPubmed',
   indexInPubmed: 'settings.indexInPubmed',
-  openAccessStatus: 'metadata.openAccess',
   orderChaptersBy: 'settings.toc.order_chapters_by',
   questionAnswerStyle: 'settings.questionAnswerStyle',
   referenceListStyle: 'settings.referenceListStyle',
+  requireApprovalByOrgAdminOrEditor: 'settings.approvalOrgAdminEditor',
+  requireApprovalByPreviewers: 'settings.approvalPreviewer',
+  supportMultiplePublishedVersions: 'settings.multiplePublishedVersions',
   tocAltTitle: 'settings.toc.allTitle',
   tocChapterLevelDates: 'settings.toc.documentHistory',
   tocContributors: 'settings.toc.contributors',
@@ -32,25 +35,15 @@ const mapper = {
   versionLinkUri: 'settings.versionLinkUri',
   xrefAnchorStyle: 'settings.xrefAnchorStyle',
 }
+// openAccessStatus: 'metadata.openAccess',
+// qaStatus: null,
+// releaseStatus: false,
 
 // NOT NEEDED ??
 // collection: null,
 // contentType: null,
-// conversionWorkflow: null,
 // publisher: null,
 // publisherUrl: '',
-// submissionType: null,
-// template: '',
-
-// NOT IN API ??
-// createChapterLevelPdf: false,
-
-// qaStatus: null,
-// releaseStatus: false,
-// requireApprovalByEditor: false,
-// requireApprovalByOrgAdmin: false,
-// requireApprovalByPreviewers: false,
-// supportMultiplePublishedVersions: false,
 
 const reverseMapperCreator = original =>
   Object.keys(original).reduce((obj, currentKey) => {

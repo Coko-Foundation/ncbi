@@ -140,7 +140,7 @@ module.exports = {
       bookLevelLinksMarkdown: 'Contains the book level links as markdown',
       chapterLevelAffiliationStyle:
         'Sets the presentation for chapter contributor information: "At-end" produces a string of all contributors followed by all affiliations; "by contrib" shows each contributor separately and is directly followed by the respective affiliation',
-      citationStyle:
+      citationType:
         'Sets the citiation style. Only relevant to books in the Word workflow.',
       collection:
         'Stores the name of the main collection to which the current domain belongs',
