@@ -30,7 +30,7 @@ class XmlToc extends XmlBuilder {
 
       if (
         div.label === 'body' &&
-        this.data.settings.toc.order_chapters_by === 'alphabetical'
+        this.data.settings.toc.order_chapters_by === 'title'
       ) {
         const tD = new TocDiv(
           {

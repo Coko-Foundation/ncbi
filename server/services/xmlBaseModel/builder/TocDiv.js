@@ -68,7 +68,9 @@ class TocDiv extends XmlBuilder {
         ) {
           contribgroup = new ContribGroup(
             {
-              author: toc.metadata.author,
+              // Parts can ONLY have editors
+              //
+              editor: toc.metadata.author,
             },
             this.context,
           )
