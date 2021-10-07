@@ -124,10 +124,8 @@ const createCustomGroup = async (_, { id, input }, ctx) => {
 }
 
 // update group
-const updateCustomGroup = async (_, { input, id }, ctx) => {
-  await Collection.query().patch(input).findOne({ id })
-  return await Collection.query().findOne({ id })
-}
+const updateCustomGroup = async (_, { input, id }, ctx) =>
+  Collection.query().patch(input).findOne({ id }).returning('*')
 
 const updateCollectionOrder = async (
   _,
