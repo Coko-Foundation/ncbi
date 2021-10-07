@@ -1,6 +1,7 @@
 /* eslint-disable no-return-await */
 const cloneDeep = require('lodash/cloneDeep')
 const isNan = require('lodash/isNaN')
+const uniqBy = require('lodash/uniqBy')
 const startsWith = require('lodash/startsWith')
 const { useTransaction } = require('@coko/server')
 
@@ -101,6 +102,20 @@ module.exports = {
     //     { eager: '[members.[user, alias]]' },
     //   )
     // },
+    async workflow(collection) {
+      //   console.log(collection.books)
+      const books = await Book.query().where({ collectionId: collection.id })
+
+      const booksCol = uniqBy(
+        await Book.query().whereIn(
+          'id',
+          books.map(b => b.id),
+        ),
+        'workflow',
+      )
+
+      return booksCol.length === 1 ? booksCol[0].workflow : null
+    },
     async books(collection, _, ctx) {
       return Book.query().whereIn('id', collection.books)
     },

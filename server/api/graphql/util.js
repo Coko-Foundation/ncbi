@@ -3,6 +3,12 @@ const {
   asyncIterators,
 } = require('pubsweet-server/src/graphql/pubsub')
 
+const {
+  logger: { getRawLogger },
+} = require('@coko/server')
+
+const logger = getRawLogger()
+
 const { BookComponent, File } = require('@pubsweet/models')
 const FileType = require('file-type')
 const concat = require('concat-stream')
@@ -67,29 +73,49 @@ const uploadStreamFile = async (files, category, context) => {
             },
           })
 
-          stream.pipe(
-            concat(async sourceBuffer => {
-              const fileItem = new File({
-                category,
-                mimeType:
-                  ((await FileType.fromBuffer(sourceBuffer)) || {}).mime ||
-                  'text/plain',
-                name: filename,
-                source: sourceBuffer,
-              })
+          stream
+            .pipe(
+              concat(async sourceBuffer => {
+                let fileItem = {}
 
-              pubsub.publish(`${ON_UPLOAD_PROGRESS}.${context.user}`, {
-                uploadConvertFileProgress: {
-                  file: filename,
-                  percentage: 100,
-                  status: 'uploaded',
-                  total: files.length,
-                },
-              })
+                try {
+                  fileItem = new File({
+                    category,
+                    mimeType:
+                      ((await FileType.fromBuffer(sourceBuffer)) || {}).mime ||
+                      'text/plain',
+                    name: filename,
+                    source: sourceBuffer,
+                  })
+                } catch (e) {
+                  logger.error(`Inside stream: ${e}`)
+                }
 
-              resolve(await fileItem.save())
-            }),
-          )
+                pubsub.publish(`${ON_UPLOAD_PROGRESS}.${context.user}`, {
+                  uploadConvertFileProgress: {
+                    file: filename,
+                    percentage: 100,
+                    status: 'uploaded',
+                    total: files.length,
+                  },
+                })
+
+                let fil = {}
+                logger.error(`before saving`)
+
+                try {
+                  fil = await fileItem.save()
+                } catch (e) {
+                  logger.error(`when it is saved : ${e}`)
+                }
+
+                logger.error('after saving')
+                resolve(fil)
+              }),
+            )
+            .on('error', e => {
+              logger.error(`Stream Pipe: ${e}`)
+            })
         }),
     ),
   )

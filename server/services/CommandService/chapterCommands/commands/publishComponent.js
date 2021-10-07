@@ -260,6 +260,12 @@ class PublishComponent {
 
     if (status === 'published') {
       update.publishedDate = new Date().toISOString()
+
+      await Book.query(this.transaction)
+        .patch({
+          publishedDate: update.publishedDate,
+        })
+        .findOne({ id: bookComponent.bookId })
     }
 
     // Update BookComponent

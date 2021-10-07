@@ -134,7 +134,7 @@ const BooksCollectionsPage = ({
 
   const bookQuery = query.GET_DASHBOARD
 
-  const getErrorAsignees = (errors, chapterIndependently) => {
+  const getErrorAsignees = (errors = [], chapterIndependently) => {
     const asignes = errors
       .filter(x => x.severity === 'error')
       .map(x => x.assignee)
@@ -154,7 +154,7 @@ const BooksCollectionsPage = ({
     return ''
   }
 
-  const getWarnings = (errors, chapterIndependently) => {
+  const getWarnings = (errors = [], chapterIndependently) => {
     const warnings = errors.filter(err => err.severity === 'query')
 
     if (warnings.length) {
@@ -170,10 +170,8 @@ const BooksCollectionsPage = ({
 
   const columns = [
     {
-      cellRenderer: () => ({ cellData }) => (
-        // todo: this has to be changed depending on the collection type
-        <DocumentIcon format={cellData || 'word'} />
-      ),
+      cellRenderer: () => ({ cellData }) =>
+        cellData && <DocumentIcon format={cellData} />,
       dataKey: 'workflow',
       disableSort: true,
       width: 120,
@@ -229,6 +227,18 @@ const BooksCollectionsPage = ({
       dataKey: 'updated',
       disableSort: true,
       label: 'Last Updated',
+      width: 300,
+    },
+    {
+      cellRenderer: () => ({ cellData }) => (
+        <span title={cellData ? getLongDate(cellData) : '-'}>
+          {cellData ? moment(cellData).fromNow() : '-'}
+        </span>
+      ),
+      dynamicHeight: true,
+      dataKey: 'publishedDate',
+      disableSort: true,
+      label: 'Last Published',
       width: 300,
     },
     {

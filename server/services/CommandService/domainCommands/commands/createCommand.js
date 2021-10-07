@@ -68,6 +68,8 @@ class CreateCommand {
             books: currentCollection.books,
           })
           .where('id', this.data.collectionId)
+
+        await book.updateCollectionStatus(this.transaction)
       }
 
       /* find Editor Team and assigning current user to the created Book */

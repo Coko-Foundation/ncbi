@@ -28,7 +28,7 @@ class NewVersionCommand {
   }
 
   async run() {
-    const { bookComponentVersionId, versionName } = this.data
+    const { bookComponentVersionId, versionName, publishedDate } = this.data
 
     const trx = await BookComponent.startTransaction()
 
@@ -51,7 +51,7 @@ class NewVersionCommand {
       Object.assign(omit(this.data, ['id', 'alias']), {
         bookComponentVersionId,
         parentId: this.data.id,
-        publishedDate: new Date().toISOString(),
+        publishedDate: new Date(publishedDate).toISOString(),
         status: 'published',
         versionName,
       }),

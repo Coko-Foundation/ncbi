@@ -13,7 +13,6 @@ type BookComponent {
   metadata: MetadataBookComponent
   bookComponentVersionId: ID!
   bookComponents: [ID]
-  fileVersions: [BookComponentVersion]
   sourceFiles: [BookComponentFile]
   convertedFile: [BookComponentFile]
   reviewsFiles: [BookComponentFile]
