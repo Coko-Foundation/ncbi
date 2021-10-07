@@ -3,7 +3,6 @@ const dateFormat = require('dateformat')
 const { flatten } = require('lodash')
 const XmlBuilder = require('./xmlBuilder')
 const ContribGroup = require('./contribGroup')
-const TitleGroup = require('./titleGroup')
 
 class TocEntry extends XmlBuilder {
   get isFragment() {
@@ -58,15 +57,7 @@ class TocEntry extends XmlBuilder {
         return tocEntry
       })
 
-      const titleGroup = []
-
-      if (this.data.title) {
-        titleGroup.push(
-          new TitleGroup({ title: this.data.title }, this.context),
-        )
-      }
-
-      return flatten([titleGroup, this.data.contributors].concat(entries))
+      return flatten([this.data.contributors].concat(entries))
     }
 
     let contribgroup
@@ -92,7 +83,7 @@ class TocEntry extends XmlBuilder {
   contentHook(content) {
     // Check if this is a part based toc-entry
     if (this.data.partBased === true) {
-      return content.join('')
+      return `<title>${this.data.title}</title>${content.join('')}`
     }
 
     let label = ''
@@ -168,11 +159,15 @@ class TocEntry extends XmlBuilder {
 
     nestedSections = (this.data.toc.metadata.section_details || []).map(
       (sec, index) => {
-        return `<toc-entry><title>${(sec[0].title || '').replace(
-          /<[^>]+>/g,
-          '',
-        )}</title>
-        <label>${sec[0].label || ''}</label>
+        let secLabel = ''
+
+        if (sec[0].label) {
+          secLabel = `<label>${sec[0].label}</label>`
+        }
+
+        return `<toc-entry>
+        ${secLabel}
+        <title>${(sec[0].title || 'Untitled').replace(/<[^>]+>/g, '')}</title>
         <nav-pointer>
         <related-object document-id="${
           this.data.toc.metadata.book_component_id || ''

@@ -2,9 +2,10 @@
 const XmlBase = require('./xmlBase')
 
 class Section extends XmlBase {
-  constructor(path, id) {
+  constructor(path, id, label) {
     const xml = super(path)
     this.id = id
+    this.label = label
     return xml
   }
 
@@ -14,11 +15,6 @@ class Section extends XmlBase {
 
   schema() {
     return {
-      label: {
-        path: {
-          location: 'label',
-        },
-      },
       p: {
         path: {
           location: `p`,

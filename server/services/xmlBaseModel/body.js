@@ -38,7 +38,17 @@ class Body extends XmlBase {
         )
       })
       .map((index, v) => {
-        section.push(new Sec(v.children, v.attribs.id))
+        // Check ONLY direct children of a section for a label tag
+        //
+        let sec_label = ''
+
+        this.xmlObject(v.children).map((index2, sec_child) => {
+          if (this.xmlObject(sec_child).is('label')) {
+            sec_label = this.xmlObject(sec_child).html()
+          }
+        })
+
+        section.push(new Sec(v.children, v.attribs.id, sec_label))
       })
 
     return section
