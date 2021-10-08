@@ -1,3 +1,4 @@
+/* eslint-disable global-require */
 const { Model } = require('objection')
 const BaseModel = require('@pubsweet/base-model')
 const { model: Organisation } = require('../organisation')
@@ -14,7 +15,16 @@ class Collection extends BaseModel {
   }
 
   static get relationMappings() {
+    const { model: Book } = require('../book')
     return {
+      books: {
+        relation: Model.HasManyRelation,
+        modelClass: Book,
+        join: {
+          from: 'collections.id',
+          to: 'books.collection_id',
+        },
+      },
       organisation: {
         join: {
           from: 'collections.organisation_id',
@@ -255,6 +265,10 @@ class Collection extends BaseModel {
     return this.$query(trx).joinEager('fileCover')
   }
 
+  getBooks(trx) {
+    return this.$query(trx).joinEager('books')
+  }
+
   static Teams() {
     return {
       author: {
@@ -269,6 +283,40 @@ class Collection extends BaseModel {
         name: 'Previewer',
       },
     }
+  }
+
+  async updateCollectionStatus(transaction) {
+    const { books } = await this.getBooks(transaction).debug()
+
+    let collectionStatus = null
+
+    if (books.every(x => x.status === books[0].status)) {
+      collectionStatus = this.status
+    } else {
+      collectionStatus = 'in-production'
+    }
+
+    if (collectionStatus !== this.status) {
+      await this.$query(transaction).patch({
+        status: collectionStatus,
+      })
+    }
+  }
+
+  static async addBookToCollection({ collectionId, bookId }, transaction) {
+    const currentCollection = await Collection.query(transaction).findOne({
+      id: collectionId,
+    })
+
+    currentCollection.components.unshift(bookId)
+
+    await Collection.query(transaction)
+      .patch({
+        components: currentCollection.components,
+      })
+      .where('id', collectionId)
+
+    await currentCollection.updateCollectionStatus(transaction)
   }
 }
 

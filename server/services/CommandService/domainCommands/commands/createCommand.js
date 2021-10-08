@@ -55,21 +55,10 @@ class CreateCommand {
         .returning('*')
 
       if (this.data.collectionId) {
-        const currentCollection = await Collection.query(
+        await Collection.addBookToCollection(
+          { collectionId: this.data.collectionId, bookId: book.id },
           this.transaction,
-        ).findOne({
-          id: this.data.collectionId,
-        })
-
-        currentCollection.components.unshift(book.id)
-
-        await Collection.query(this.transaction)
-          .patch({
-            components: currentCollection.components,
-          })
-          .where('id', this.data.collectionId)
-
-        await book.updateCollectionStatus(this.transaction)
+        )
       }
 
       /* find Editor Team and assigning current user to the created Book */
