@@ -1,6 +1,6 @@
 import get from 'lodash/get'
 import set from 'lodash/set'
-import isNil from 'lodash/isNil'
+// import isNil from 'lodash/isNil'
 
 const mapper = {
   addBodyToParts: 'settings.toc.add_body_to_parts',
@@ -83,10 +83,10 @@ export const bookAPIToBookSettings = values => {
   Object.keys(thisMapper).forEach(key => {
     const value = get(values, key)
 
-    if (!isNil(value)) {
-      const mappedKey = thisMapper[key]
-      formValues[mappedKey] = value
-    }
+    // if (!isNil(value)) {
+    const mappedKey = thisMapper[key]
+    formValues[mappedKey] = value
+    // }
   })
 
   return formValues

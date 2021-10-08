@@ -17,6 +17,7 @@ type OrganisationSettings {
   pdf: Boolean
   type: TypeOrg
 }
+
 type CollectionType {
   funded: Boolean
   bookSeries: Boolean

@@ -11,6 +11,11 @@ enum BookSettingsTemplateType {
 }
 
 type BookSettingsTemplateValues {
+  settings: SettingsTemplateValues
+  metadata: MetadataTemplateValues
+}
+
+type SettingsTemplateValues {
   approvalOrgAdminEditor: Boolean
   approvalPreviewer: Boolean
   bookLevelAffiliationStyle: String
@@ -52,7 +57,16 @@ type TOCTemplateValues {
   tocMaxDepth: String
 }
 
+type MetadataTemplateValues {
+  openAccess: Boolean
+}
+
 input BookSettingsTemplateValuesInput {
+  settings: SettingsTemplateValuesInput
+  metadata: MetadataTemplateValuesInput
+}
+
+input SettingsTemplateValuesInput {
   approvalOrgAdminEditor: Boolean
   approvalPreviewer: Boolean
   bookLevelAffiliationStyle: String
@@ -92,6 +106,10 @@ input TOCTemplateValuesInput {
   order_chapters_by: String
   subtitle: Boolean
   tocMaxDepth: String
+}
+
+input MetadataTemplateValuesInput {
+  openAccess: Boolean
 }
 
 type OrganizationBookSettingsTemplatesResponse {

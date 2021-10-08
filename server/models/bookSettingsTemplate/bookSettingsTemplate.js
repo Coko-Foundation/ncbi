@@ -1,7 +1,6 @@
 const BaseModel = require('@pubsweet/base-model')
 
 const {
-  boolean,
   booleanNullable,
   id,
   string,
@@ -41,13 +40,26 @@ class BookSettingsTemplate extends BaseModel {
           required: [],
           additionalProperties: false,
           properties: {
-            approvalOrgAdminEditor: boolean,
-            approvalPreviewer: booleanNullable,
-            citationType: string,
-            toc: {
-              add_body_to_parts: boolean,
-              group_chapters_in_parts: boolean,
-              order_chapters_by: stringNullable,
+            settings: {
+              type: 'object',
+              additionalProperties: false,
+              properties: {
+                approvalOrgAdminEditor: booleanNullable,
+                approvalPreviewer: booleanNullable,
+                citationType: stringNullable,
+                toc: {
+                  add_body_to_parts: booleanNullable,
+                  group_chapters_in_parts: booleanNullable,
+                  order_chapters_by: stringNullable,
+                },
+              },
+            },
+            metadata: {
+              type: 'object',
+              additionalProperties: false,
+              properties: {
+                openAccess: booleanNullable,
+              },
             },
           },
         },

@@ -151,7 +151,7 @@ input SettingsBookInput {
   publishPdfDownload: Boolean
   questionAnswerStyle: String
   referenceListStyle: String
-  toc: TocSettings
+  toc: TocSettingsInput
   tocExpansionLevel: String
   UKPMC: Boolean
   versionLinkText: String

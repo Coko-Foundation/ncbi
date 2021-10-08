@@ -1,6 +1,7 @@
 const config = require('config')
 const cloneDeep = require('lodash/cloneDeep')
 const pickBy = require('lodash/pickBy')
+const merge = require('lodash/merge')
 
 const { logger } = require('@coko/server')
 const { BookSettingsTemplate, Organisation } = require('@pubsweet/models')
@@ -8,11 +9,24 @@ const { BookSettingsTemplate, Organisation } = require('@pubsweet/models')
 const Domain = require('../../../services/CommandService/domainCommands/domain')
 const DomainTranslation = require('../../../services/domainTranslation/domainTranslation')
 const { domainRequest } = require('../../../services/axiosService')
-const { flattenKeys } = require('../../../_helpers')
+const { flattenKeys, unflattenKeys } = require('../../../_helpers')
 
 const BASE_MESSAGE = 'Book settings template resolver:'
 
 // #region HELPERS
+
+/**
+ * Grabs a list of template settings and returns only the settings which need
+ * to be stored on our db (as opposed to the domain)
+ */
+
+const ownSettings = settings => {
+  const BCMSSettings = config.get('bookSettings.BCMSTemplateSettings')
+  const flattened = flattenKeys(settings)
+  const filtered = pickBy(flattened, (value, key) => BCMSSettings.includes(key))
+  const unflattened = unflattenKeys(filtered)
+  return unflattened
+}
 
 /**
  * Accepts a BookSettingsTemplate as found in the db, and returns the same
@@ -40,11 +54,7 @@ const getTemplate = async template => {
     )
 
     const fullTemplate = cloneDeep(template)
-
-    fullTemplate.values = {
-      ...fullTemplate.values,
-      ...translatedDomainValues,
-    }
+    fullTemplate.values = merge(translatedDomainValues, fullTemplate.values)
 
     return fullTemplate
   } catch (error) {
@@ -115,11 +125,7 @@ const getOrganizationBookSettingsTemplates = async organization => {
 const saveBookSettingsTemplate = async (_, { input }) => {
   try {
     const { organizationId, templateId, type, values } = input
-    const BCMSSettings = config.get('bookSettings.BCMSTemplateSettings')
-
-    const settingsToStore = pickBy(flattenKeys(values), (value, key) =>
-      BCMSSettings.includes(key),
-    )
+    const settingsToStore = ownSettings(values)
 
     const organization = await Organisation.query()
       .findById(organizationId)

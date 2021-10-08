@@ -7,41 +7,45 @@ const BookSettingsTemplateFieldsFragment = gql`
     templateType
 
     values {
-      approvalOrgAdminEditor
-      approvalPreviewer
-      bookLevelAffiliationStyle
-      bookLevelLinks
-      bookLevelLinksMarkdown
-      chapterLevelAffiliationStyle
-      citationType
-      createWholebookPdf
-      createPdf
-      createVersionLink
-      displayObjectsLocation
-      footnotesDecimal
-      indexChaptersInPubmed
-      indexInPubmed
-      questionAnswerStyle
-      referenceListStyle
-      multiplePublishedVersions
-      UKPMC
-      versionLinkText
-      versionLinkUri
-      xrefAnchorStyle
-
-      toc {
-        add_body_to_parts
-        allTitle
-        contributors
-        documentHistory
-        group_chapters_in_parts
-        order_chapters_by
-        subtitle
-        tocMaxDepth
+      metadata {
+        openAccess
       }
-      tocExpansionLevel
 
-      # openAccessStatus
+      settings {
+        approvalOrgAdminEditor
+        approvalPreviewer
+        bookLevelAffiliationStyle
+        bookLevelLinks
+        bookLevelLinksMarkdown
+        chapterLevelAffiliationStyle
+        citationType
+        createWholebookPdf
+        createPdf
+        createVersionLink
+        displayObjectsLocation
+        footnotesDecimal
+        indexChaptersInPubmed
+        indexInPubmed
+        questionAnswerStyle
+        referenceListStyle
+        multiplePublishedVersions
+        UKPMC
+        versionLinkText
+        versionLinkUri
+        xrefAnchorStyle
+        toc {
+          add_body_to_parts
+          allTitle
+          contributors
+          documentHistory
+          group_chapters_in_parts
+          order_chapters_by
+          subtitle
+          tocMaxDepth
+        }
+        tocExpansionLevel
+      }
+
       # qaStatus
       # releaseStatus
     }

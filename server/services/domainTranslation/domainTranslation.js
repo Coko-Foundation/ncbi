@@ -3,8 +3,10 @@ const {
   // get,
   isEmpty,
   isNil,
-  // set,
+  set,
 } = require('lodash')
+
+const { flattenKeys } = require('../../_helpers')
 
 const BASE_MESSAGE = `Domain translation service:`
 
@@ -175,12 +177,12 @@ class DomainTranslation {
 
       domainPropertiesValues.forEach(key => {
         const mappedKey = mapper[key]
-        if (mappedKey) data[mappedKey] = template.properties[key]
+        if (mappedKey) set(data, mappedKey, template.properties[key])
       })
 
       domainToplevelValues.forEach(key => {
         const mappedKey = mapper[key]
-        if (mappedKey) data[mappedKey] = template[key]
+        if (mappedKey) set(data, mappedKey, template[key])
       })
 
       template.attributes.forEach(attribute => {
@@ -194,7 +196,7 @@ class DomainTranslation {
             if (attribute.value === 'no') value = false
           }
 
-          data[mappedKey] = value
+          set(data, mappedKey, value)
         }
       })
 
@@ -220,6 +222,7 @@ class DomainTranslation {
 
       const baseTemplate = template
       const newDomainObject = cloneDeep(baseTemplate)
+      const flattenedValues = flattenKeys(values)
 
       /**
        * BUILD VALUES THAT NEED TO BE UPDATED
@@ -228,8 +231,8 @@ class DomainTranslation {
       // replace attributes object with update (constructed below)
       newDomainObject.attributes = []
 
-      Object.keys(values).forEach(key => {
-        const value = values[key]
+      Object.keys(flattenedValues).forEach(key => {
+        const value = flattenedValues[key]
         const keyInDomain = mapper[key]
 
         // disallow sending null or undefined values to API
@@ -274,7 +277,7 @@ class DomainTranslation {
           } else {
             newDomainObject.attributes.push({
               name,
-              valueToWrite,
+              value: valueToWrite,
             })
           }
         }

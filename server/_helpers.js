@@ -1,4 +1,4 @@
-/* eslint-disable import/prefer-default-export */
+const { cloneDeep, set } = require('lodash')
 
 /**
  * Flattens the keys of an object
@@ -43,8 +43,23 @@ const flattenKeys = data => {
     }
   }
 
-  recurse(data, '')
+  recurse(cloneDeep(data), '')
   return result
 }
 
-export { flattenKeys }
+/**
+ * Reverses flattened keys
+ */
+const unflattenKeys = data => {
+  const values = cloneDeep(data)
+
+  const obj = {}
+
+  Object.keys(values).forEach(key => {
+    set(obj, key, values[key])
+  })
+
+  return obj
+}
+
+module.exports = { flattenKeys, unflattenKeys }

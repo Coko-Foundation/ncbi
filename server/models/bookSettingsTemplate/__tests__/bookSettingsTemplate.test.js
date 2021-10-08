@@ -23,8 +23,10 @@ describe('Template', () => {
       domainId: 'ipsum',
       domainName: 'lorem',
       values: {
-        toc: {
-          add_body_to_parts: true,
+        settings: {
+          toc: {
+            add_body_to_parts: true,
+          },
         },
       },
     })
@@ -32,7 +34,7 @@ describe('Template', () => {
     expect(template.organizationId).toBe(org.id)
     expect(template.type).toBe('bookSettingsTemplate')
     expect(template.templateType).toBe('chapterProcessed')
-    expect(template.values.toc.add_body_to_parts).toBe(true)
+    expect(template.values.settings.toc.add_body_to_parts).toBe(true)
   })
 
   test('does not allow missing organization id', async () => {
@@ -42,8 +44,10 @@ describe('Template', () => {
         domainId: 'ipsum',
         domainName: 'lorem',
         values: {
-          toc: {
-            add_body_to_parts: true,
+          settings: {
+            toc: {
+              add_body_to_parts: true,
+            },
           },
         },
       })
@@ -74,8 +78,10 @@ describe('Template', () => {
         domainId: 'ipsum',
         domainName: 'lorem',
         values: {
-          toc: {
-            add_body_to_parts: true,
+          settings: {
+            toc: {
+              add_body_to_parts: true,
+            },
           },
         },
       })
@@ -119,8 +125,10 @@ describe('Template', () => {
         domainId: 'ipsum',
         domainName: 'lorem',
         values: {
-          toc: {
-            add_body_to_parts: true,
+          settings: {
+            toc: {
+              add_body_to_parts: true,
+            },
           },
         },
       })
@@ -138,8 +146,10 @@ describe('Template', () => {
         domainId: 'ipsum',
         domainName: 'lorem',
         values: {
-          toc: {
-            add_body_to_parts: true,
+          settings: {
+            toc: {
+              add_body_to_parts: true,
+            },
           },
         },
       })
@@ -157,8 +167,10 @@ describe('Template', () => {
         domainId: 'ipsum',
         domainName: 'lorem',
         values: {
-          toc: {
-            add_body_to_parts: true,
+          settings: {
+            toc: {
+              add_body_to_parts: true,
+            },
           },
           random: true,
         },
@@ -177,8 +189,10 @@ describe('Template', () => {
       domainId: 'ipsum',
       domainName: 'lorem',
       values: {
-        toc: {
-          add_body_to_parts: true,
+        settings: {
+          toc: {
+            add_body_to_parts: true,
+          },
         },
       },
     })
@@ -191,8 +205,10 @@ describe('Template', () => {
         domainId: 'ipsum',
         domainName: 'lorem',
         values: {
-          toc: {
-            add_body_to_parts: true,
+          settings: {
+            toc: {
+              add_body_to_parts: true,
+            },
           },
         },
       })

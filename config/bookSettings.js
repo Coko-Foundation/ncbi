@@ -6,12 +6,12 @@
  */
 
 const BCMSTemplateSettings = [
-  'approvalOrgAdminEditor',
-  'approvalPreviewer',
-  'citationType',
-  'toc.add_body_to_parts',
-  'toc.group_chapters_in_parts',
-  'toc.order_chapters_by',
+  'settings.approvalOrgAdminEditor',
+  'settings.approvalPreviewer',
+  'settings.citationType',
+  'settings.toc.add_body_to_parts',
+  'settings.toc.group_chapters_in_parts',
+  'settings.toc.order_chapters_by',
 ]
 // chapterIndependently: boolean,
 // createVersionLink

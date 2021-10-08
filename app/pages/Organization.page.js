@@ -31,8 +31,8 @@ const Organization = () => {
     SAVE_BOOK_SETTINGS_TEMPLATE,
   )
 
-  const saveTemplateFn = (templateId, type, values) =>
-    saveTemplate({
+  const saveTemplateFn = (templateId, type, values) => {
+    return saveTemplate({
       variables: {
         input: {
           templateId,
@@ -42,6 +42,7 @@ const Organization = () => {
         },
       },
     })
+  }
 
   // AUTH
 
@@ -102,14 +103,19 @@ const Organization = () => {
   }
 
   // transform template values from API to form
-  const organizationData = cloneDeep(organization)
+  const organizationTransformed = cloneDeep(organization)
+  organizationTransformed.bookSettingsTemplates = {}
 
-  organizationData.bookSettingsTemplates.map(template => {
-    const { values, ...rest } = template
+  Object.keys(organization.bookSettingsTemplates).forEach(key => {
+    if (key === '__typename') return
+    const template = organization.bookSettingsTemplates[key]
+    const { values, id, isCustom, templateType } = template
 
-    return {
-      values: bookAPIToBookSettings(template.values),
-      ...rest,
+    organizationTransformed.bookSettingsTemplates[key] = {
+      values: bookAPIToBookSettings(values),
+      id,
+      isCustom,
+      templateType,
     }
   })
 
@@ -128,7 +134,7 @@ const Organization = () => {
       isSysAdmin={isSysAdmin}
       onChangeTab={handleChangeTab}
       onClickCreateBook={handleCreateBook}
-      organization={organization}
+      organization={organizationTransformed}
       savedTabKey={savedTabKey}
       saveTemplate={saveTemplateFn}
     />
