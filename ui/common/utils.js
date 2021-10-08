@@ -8,6 +8,10 @@ import { Link } from '@pubsweet/ui'
 
 const [WORD, PDF, XML, FUNDER] = ['word', 'pdf', 'xml', 'funder']
 
+export const serverUrl = config['pubsweet-client'].baseUrl
+  ? config['pubsweet-client'].baseUrl
+  : window.location.origin
+
 export const getDisplayName = ({ givenName, surname, username }) => {
   return givenName || surname ? `${givenName || ''} ${surname || ''}` : username
 }
@@ -259,27 +263,25 @@ export const getBookComponentReviewResponse = ({ bookTeams, component }) => {
 }
 
 export const onClickFileDownload = fileId => {
-  const fileLink = `${config['pubsweet-client'].baseUrl}/downloadFileVersion?id=${fileId}&category=comment`
+  const fileLink = `${serverUrl}/downloadFileVersion?id=${fileId}&category=comment`
   window.location.href = fileLink
 }
 
 export const getDownloadLink = (fileId, category) => {
-  return `${config['pubsweet-client'].baseUrl}/downloadFileVersion?id=${fileId}&category=${category}`
+  return `${serverUrl}/downloadFileVersion?id=${fileId}&category=${category}`
 }
 
 export const onClickSelectedFilesDownload = (
   selectedFiles,
   bookComponentId,
 ) => {
-  return `${
-    config['pubsweet-client'].baseUrl
-  }/downloadFileVersionsAsZip?${selectedFiles
+  return `${serverUrl}/downloadFileVersionsAsZip?${selectedFiles
     .map(fileId => `fileIds[]=${fileId}`)
     .join('&')}&bookComponentId=${bookComponentId}&allFiles=false`
 }
 
 export const onClickAllFilesDownload = bookComponentId => {
-  return `${config['pubsweet-client'].baseUrl}/downloadFileVersionsAsZip?bookComponentId=${bookComponentId}&allFiles=true`
+  return `${serverUrl}/downloadFileVersionsAsZip?bookComponentId=${bookComponentId}&allFiles=true`
 }
 
 export const checkFileNames = (file1, file2) =>

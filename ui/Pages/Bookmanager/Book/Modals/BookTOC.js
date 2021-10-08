@@ -4,7 +4,6 @@
 /* eslint-disable no-param-reassign */
 /* eslint-disable react/prop-types */
 
-import config from 'config'
 import React, { useState } from 'react'
 import styled from 'styled-components'
 import { cloneDeep } from 'lodash'
@@ -15,6 +14,8 @@ import 'react-simple-tree-menu/dist/main.css'
 
 import { H3 } from '@pubsweet/ui'
 import { th, darken, grid } from '@pubsweet/ui-toolkit'
+
+import { serverUrl } from '../../../../common/utils'
 
 import {
   Modal,
@@ -276,7 +277,7 @@ export default ({ book }) => {
           <Button
             data-test-id="cancel-book-toc"
             onClick={() => {
-              const link = `${config['pubsweet-client'].baseUrl}/downloadTocXml?id=${book.id}`
+              const link = `${serverUrl}/downloadTocXml?id=${book.id}`
               window.location.href = link
             }}
           >

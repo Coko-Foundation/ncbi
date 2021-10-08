@@ -11,7 +11,6 @@ import { grid } from '@pubsweet/ui-toolkit'
 import { isEmpty } from 'lodash'
 import moment from 'moment'
 import styled from 'styled-components'
-import config from 'config'
 import {
   MemorizedWax,
   DateFields,
@@ -21,6 +20,8 @@ import {
   TextFieldComponent,
   CoverComponent,
 } from '../../../../components'
+
+import { serverUrl } from '../../../../common/utils'
 
 // #region  Styled Components
 const Wrapper = styled.div`
@@ -83,15 +84,10 @@ const Basic = ({
     fileAbstract?.name
 
   useEffect(() => {
-    fileCover?.id &&
-      setUrlCover(
-        `${config['pubsweet-client'].baseUrl}/getImage?id=${fileCover.id}`,
-      )
+    fileCover?.id && setUrlCover(`${serverUrl}/getImage?id=${fileCover.id}`)
 
     fileAbstract?.id &&
-      setUrlAbstract(
-        `${config['pubsweet-client'].baseUrl}/getImage?id=${fileAbstract.id}`,
-      )
+      setUrlAbstract(`${serverUrl}/getImage?id=${fileAbstract.id}`)
 
     !values.metadata.language && setFieldValue('metadata.language', 'en')
   }, [])
