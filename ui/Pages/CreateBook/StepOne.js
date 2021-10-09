@@ -1,8 +1,9 @@
-import React from 'react'
+import React, { useState } from 'react'
 import PropTypes from 'prop-types'
 import styled from 'styled-components'
 import { Formik, Form, Field, ErrorMessage } from 'formik'
 import * as yup from 'yup'
+import { v4 as uuid } from 'uuid'
 
 import { grid, th, fadeIn } from '@pubsweet/ui-toolkit'
 
@@ -132,10 +133,18 @@ const validations = yup.object().shape({
 const StepOne = props => {
   const { acceptedWorkflows, className, collectionOptions, onSubmit } = props
 
+  const initialSubmissionTypeOptions = submissionTypeOptions.map(option => ({
+    ...option,
+    disabled: false,
+  }))
+
   const workflowOptions = conversionWorkflowOptions.map(option => ({
     ...option,
     disabled: !acceptedWorkflows.includes(option.value),
   }))
+
+  const [typeOptions, setTypeOptions] = useState(initialSubmissionTypeOptions)
+  const [submissionTypeKey, setSubmissionTypeKey] = useState(uuid())
 
   return (
     <Wrapper className={className}>
@@ -145,7 +154,25 @@ const StepOne = props => {
         validationSchema={validations}
       >
         {formProps => {
-          const { values } = formProps
+          const { setFieldValue, values } = formProps
+
+          const handleWorkflowChange = v => {
+            if (v === 'word') {
+              setTypeOptions(
+                typeOptions.map(option => {
+                  const newOption = { ...option }
+                  if (option.value === 'wholeBook') newOption.disabled = true
+                  return newOption
+                }),
+              )
+
+              setFieldValue('submissionType', 'individualChapters')
+              /** HACK to bypass pubsweet radio group not being a controlled component */
+              setSubmissionTypeKey(uuid())
+            } else {
+              setTypeOptions(initialSubmissionTypeOptions)
+            }
+          }
 
           return (
             <Form noValidate>
@@ -153,8 +180,9 @@ const StepOne = props => {
                 <Radio
                   field={{ name: 'submissionType' }}
                   form={formProps}
+                  key={submissionTypeKey}
                   label="Submission type"
-                  options={submissionTypeOptions}
+                  options={typeOptions}
                   required
                   value={values.submissionType}
                 />
@@ -163,6 +191,7 @@ const StepOne = props => {
                   field={{ name: 'conversionWorkflow' }}
                   form={formProps}
                   label="Conversion workflow"
+                  onChange={handleWorkflowChange}
                   options={workflowOptions}
                   required
                   value={values.conversionWorkflow}

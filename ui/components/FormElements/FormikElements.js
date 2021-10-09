@@ -232,7 +232,7 @@ export const NumberInputComponent = props => {
 }
 
 export const RadioComponent = props => {
-  const { field, form, ...rest } = props
+  const { field, form, onChange, ...rest } = props
   const { name } = field
   const { setFieldTouched, setFieldValue } = form
 
@@ -242,6 +242,7 @@ export const RadioComponent = props => {
 
   const handleChange = v => {
     setFieldValue(name, v)
+    onChange && onChange(v)
   }
 
   return (
