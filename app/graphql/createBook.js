@@ -32,7 +32,18 @@ const CREATE_BOOK = gql`
       workflow
       status
       settings {
+        approvalOrgAdminEditor
         chapterIndependently
+        citationType
+        multiplePublishedVersions
+        toc {
+          add_body_to_parts
+          contributors
+          documentHistory
+          group_chapters_in_parts
+          order_chapters_by
+          tocMaxDepth
+        }
       }
     }
   }

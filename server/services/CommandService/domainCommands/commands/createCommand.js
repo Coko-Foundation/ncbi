@@ -77,8 +77,7 @@ class CreateCommand {
     const { id: domainId, domain } = data.body
 
     if (status === 201) {
-      // GET DEFAULT VALUES FROM DOMAIN
-
+      // GET DOMAIN VALUES
       const { data: detailsData } = await domainRequest(
         `domains/${domainId}`,
         'GET',
@@ -91,36 +90,29 @@ class CreateCommand {
 
       const domainData = detailsData.body
 
-      const domainDataToStore = DomainTranslation.domainToBookSettings(
-        domainData,
-      )
+      // MERGE DOMAIN VALUES, TEMPLATE VALUES & INCOMING VALUES
 
-      // GET DEFAULT VALUES FROM OWN TEMPLATE
+      const domainValues = DomainTranslation.domainToBookSettings(domainData)
 
-      let ownData = config.get('bookSettings.BCMSBookDefaults')
+      let ownValues = config.get('bookSettings.BCMSBookDefaults')
 
       if (customTemplate) {
-        ownData = merge(ownData, customTemplate.values)
+        ownValues = merge(ownValues, customTemplate.values)
       }
 
-      // merge new settings and metadata with existing and BCMS defaults
-      domainDataToStore.metadata = {
-        ...metadataAfterCreate,
-        ...domainDataToStore.metadata,
+      const incomingValues = {
+        metadata: metadataAfterCreate,
+        settings: settingsAfterCreate,
       }
 
-      domainDataToStore.settings = {
-        ...settingsAfterCreate,
-        ...domainDataToStore.settings,
-        ...ownData,
-      }
+      const valuesToStore = merge(domainValues, ownValues, incomingValues)
 
       // UPDATE BOOK SETTINGS ACCORDING TO DOMAIN
 
       const patchData = {
         domain,
         domainId: String(domainId),
-        ...domainDataToStore,
+        ...valuesToStore,
       }
 
       const book = await Book.query(this.transaction)

@@ -100,10 +100,7 @@ const getOrganizationBookSettingsTemplates = async organization => {
           toReturn = {
             isCustom: false,
             templateType: type,
-            values: {
-              ...bcmsDefaults,
-              ...translatedTemplate,
-            },
+            values: merge(bcmsDefaults, translatedTemplate),
           }
         }
 

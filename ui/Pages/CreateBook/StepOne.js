@@ -151,6 +151,7 @@ const StepOne = props => {
                   label="Submission type"
                   options={submissionTypeOptions}
                   required
+                  value={values.submissionType}
                 />
 
                 <Radio
@@ -159,6 +160,7 @@ const StepOne = props => {
                   label="Conversion workflow"
                   options={conversionWorkflowOptions}
                   required
+                  value={values.conversionWorkflow}
                 />
 
                 <Select

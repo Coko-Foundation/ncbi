@@ -39,6 +39,7 @@ const CreateBook = props => {
     // second step (after creation)
     bookType,
     workflow,
+    stepTwoInitialValues,
 
     // submit methods
     createBook,
@@ -82,6 +83,7 @@ const CreateBook = props => {
             // inCollection
             // inFundedCollection
             // publisherOptions
+            initialFormValues={stepTwoInitialValues}
             isEditor={isEditor}
             isOrgAdmin={isOrgAdmin}
             isSysAdmin={isSysAdmin}
@@ -112,6 +114,8 @@ CreateBook.propTypes = {
 
   bookType: PropTypes.oneOf(['chapterProcessed', 'wholeBook']),
   workflow: PropTypes.oneOf(['word', 'xml', 'pdf']),
+  /* eslint-disable-next-line react/forbid-prop-types */
+  stepTwoInitialValues: PropTypes.object,
 
   loading: PropTypes.bool,
   isSaving: PropTypes.bool,
@@ -124,6 +128,7 @@ CreateBook.propTypes = {
 CreateBook.defaultProps = {
   bookType: null,
   workflow: null,
+  stepTwoInitialValues: null,
 
   loading: false,
   isSaving: false,

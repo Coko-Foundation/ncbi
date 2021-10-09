@@ -183,7 +183,6 @@ const handleShow = (
       ((isChapterProcessed && isWordWorkflow) || isAuthorManuscript),
     createVersionLink: isBookSettings && isWholeBook,
     displayHeadingLevel: true,
-    displayMetadataOnTOC: true,
     displayObjectsLocation: isTemplate || isBookSettings,
     footnotesDecimal: isTemplate || isBookSettings,
     groupChaptersInParts: isChapterProcessed,
@@ -193,17 +192,18 @@ const handleShow = (
     orderChaptersBy: isChapterProcessed,
     publisher: isBookSettings,
     publisherUrl: isTemplate || isBookSettings,
-    qaStatus: isBookSettings,
+    // qaStatus: isBookSettings,
+    qaStatus: false,
     questionAnswerStyle: isTemplate || isBookSettings,
     referenceListStyle: isTemplate || isBookSettings,
-    releaseStatus: isBookSettings,
-    requireApproval: (isNewBook && !inCollection) || isBookSettings,
+    // releaseStatus: isBookSettings,
+    releaseStatus: false,
     requireApprovalByOrgAdminOrEditor:
       (isNewBook && !inCollection) || isBookSettings,
     // requireApprovalByPreviewers: (isNewBook && !inCollection) || isBookSettings,
     submissionType: isBookSettings,
     supportMultiplePublishedVersions: isChapterProcessed,
-    template: isTemplate,
+    // template: isTemplate,
     tocAltTitle: isTemplate || isBookSettings,
     tocChapterLevelDates: true,
     tocContributors: true,
@@ -215,6 +215,10 @@ const handleShow = (
     versionLinkUri:
       isBookSettings && isWholeBook && formValues.createVersionLink,
     xrefAnchorStyle: isTemplate || isBookSettings,
+
+    // toggle groups
+    displayMetadataOnTOC: true,
+    requireApproval: (isNewBook && !inCollection) || isBookSettings,
 
     // sections
     contentSubmission: isBookSettings,
@@ -273,7 +277,7 @@ const defaultInitialValues = {
   // requireApprovalByPreviewers: false,
   submissionType: null,
   supportMultiplePublishedVersions: false,
-  template: '',
+  // template: '',
   tocAltTitle: false,
   tocChapterLevelDates: false,
   tocContributors: false,

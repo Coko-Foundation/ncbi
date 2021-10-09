@@ -32,13 +32,15 @@ const BCMSTemplateSettings = [
  */
 
 const BCMSTemplateDefaults = {
-  approvalOrgAdminEditor: false,
-  approvalPreviewer: false,
-  citationType: null,
-  toc: {
-    add_body_to_parts: false,
-    group_chapters_in_parts: false,
-    order_chapters_by: null,
+  settings: {
+    approvalOrgAdminEditor: false,
+    approvalPreviewer: false,
+    citationType: null,
+    toc: {
+      add_body_to_parts: false,
+      group_chapters_in_parts: false,
+      order_chapters_by: null,
+    },
   },
 }
 

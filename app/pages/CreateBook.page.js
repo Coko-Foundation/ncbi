@@ -10,7 +10,7 @@ import {
   GET_ORGANIZATION,
   UPDATE_BOOK,
 } from '../graphql/createBook'
-import { bookSettingsToBookAPI } from './_helpers'
+import { bookSettingsToBookAPI, bookAPIToBookSettings } from './_helpers'
 
 const CreateBook = props => {
   const history = useHistory()
@@ -21,6 +21,7 @@ const CreateBook = props => {
   const [workflow, setWorkflow] = useState(null)
   const [bookType, setBookType] = useState(null)
   const [bookId, setBookId] = useState(null)
+  const [stepTwoInitialValues, setStepTwoInitialValues] = useState(null)
 
   // QUERIES
 
@@ -69,6 +70,7 @@ const CreateBook = props => {
         setBookType(responseBookType)
         setWorkflow(responseWorkflow)
         setCurrentStep(1)
+        setStepTwoInitialValues(bookAPIToBookSettings(responseData))
       })
       .catch(err => {
         console.error(err)
@@ -149,6 +151,7 @@ const CreateBook = props => {
       isSaving={isSavingCreate || isSavingUpdate}
       isSysAdmin={isSysAdmin}
       loading={loading}
+      stepTwoInitialValues={stepTwoInitialValues}
       updateBookSettings={updateBookSettingsFn}
       workflow={workflow}
     />

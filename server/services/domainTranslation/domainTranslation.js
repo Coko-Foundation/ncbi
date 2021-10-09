@@ -52,10 +52,10 @@ const bookSettingsToDomainMapper = {
   'settings.indexChaptersInPubmed': 'index-chapter-level',
   'settings.indexInPubmed': 'index-book-in-pubmed',
   'settings.multiplePublishedVersions': 'publisher-version', // or issue-versions
-  'settings.qaStatus': 'journal_qa_status',
+  // 'settings.qaStatus': 'journal_qa_status',
   'settings.questionAnswerStyle': 'question-answer-style',
   'settings.referenceListStyle': 'back-reference-list-style',
-  'settings.releaseStatus': 'live_in_pmc',
+  // 'settings.releaseStatus': 'live_in_pmc',
   'settings.toc.contributors': 'toc-contributors',
   'settings.toc.documentHistory': 'toc-document-history',
   'settings.toc.subtitle': 'toc-subtitle',
@@ -76,96 +76,6 @@ const bookSettingsToDomainMapper = {
 // #endregion DATA MAPPING
 
 class DomainTranslation {
-  // static translateBookSettings(data) {
-  //   const onlyDomainSettings = Object.keys(flatten(data))
-  //     .filter(key => domainSettings.includes(key))
-  //     .reduce((obj, key) => {
-  //       set(obj, mapper[key], get(data, key))
-
-  //       if (mapper[key] === 'attributes.create-wholebook-pdf') {
-  //         set(obj, 'attributes.alternate-versions-pdf-book', get(data, key))
-  //       }
-
-  //       if (mapper[key] === 'attributes.create-pdf') {
-  //         set(obj, 'attributes.alternate-versions-pdf', get(data, key))
-  //       }
-
-  //       return obj
-  //     }, {})
-
-  //   // eslint-disable-next-line no-console
-  //   console.log(onlyDomainSettings)
-  // }
-
-  /**
-   * Reads a domain object (as fetched from the domain service) and returns an
-   * object as defined by the the book model
-   */
-  // static domainObjectToBookSettings(domainObject) {
-  //   // if (mapper[key] === 'attributes.create-wholebook-pdf') {
-  //   //   set(obj, 'attributes.alternate-versions-pdf-book', get(data, key))
-  //   // }
-
-  //   // if (mapper[key] === 'attributes.create-pdf') {
-  //   //   set(obj, 'attributes.alternate-versions-pdf', get(data, key))
-  //   // }
-
-  //   try {
-  //     const data = {}
-  //     const template = domainObject
-  //     const reverseMapper = reverseMapperCreator(bookSettingsToDomainMapper)
-
-  //     domainPropertiesValues.forEach(key => {
-  //       const mappedKey = reverseMapper[key]
-  //       if (mappedKey) set(data, mappedKey, template.properties[key])
-  //     })
-
-  //     domainToplevelValues.forEach(key => {
-  //       const mappedKey = reverseMapper[key]
-  //       if (mappedKey) set(data, mappedKey, template[key])
-  //     })
-
-  //     template.attributes.forEach(attribute => {
-  //       const mappedKey = reverseMapper[attribute.name]
-
-  //       if (mappedKey) {
-  //         let value = data[attribute.value]
-
-  //         if (attribute.datatype === 'boolean') {
-  //           if (attribute.value === 'yes') value = true
-  //           if (attribute.value === 'no') value = false
-  //         }
-
-  //         set(data, mappedKey, value)
-  //       }
-  //     })
-
-  //     return data
-  //   } catch (error) {
-  //     error.message = `${BASE_MESSAGE} Domain object to book settings: ${error}`
-  //     throw error
-  //   }
-  // }
-
-  /**
-   * Reads the values of a BCMS-stored book settings template and returns
-   * an object that is valid according to the book model
-   */
-  // static bookSettingsTemplateToBookSettings(template) {
-  //   const data = {}
-  //   const thisMapper = bookSettingsTemplateToBookSettingsMapper
-
-  //   Object.keys(template).forEach(key => {
-  //     const mappedKey = thisMapper[key]
-
-  //     if (mappedKey) {
-  //       set(data, mappedKey, template[key])
-  //     }
-  //   })
-
-  //   return data
-  // }
-
   /**
    * Reads a template and returns an object of values that comply with our
    * GraphQL API
@@ -189,14 +99,14 @@ class DomainTranslation {
         const mappedKey = mapper[attribute.name]
 
         if (mappedKey) {
-          let value = data[attribute.value]
+          let valueToSet = attribute.value
 
           if (attribute.datatype === 'boolean') {
-            if (attribute.value === 'yes') value = true
-            if (attribute.value === 'no') value = false
+            if (attribute.value === 'yes') valueToSet = true
+            if (attribute.value === 'no') valueToSet = false
           }
 
-          set(data, mappedKey, value)
+          set(data, mappedKey, valueToSet)
         }
       })
 
