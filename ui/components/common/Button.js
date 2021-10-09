@@ -156,19 +156,22 @@ const Icon = styled(UIIcon)`
   padding-left: 0;
 `
 
-const Button = ({ children, icon, ...props }) => {
+const Button = props => {
   const {
-    iconPosition,
-    status,
-    outlined,
+    className,
+    children,
     'data-test-id': dataTestId,
+
     disabled,
+    icon,
+    iconPosition,
     loading,
     onClick,
-    className,
-  } = {
-    ...props,
-  }
+    outlined,
+    status,
+
+    ...rest
+  } = props
 
   let buttonIconColor = ''
 
@@ -193,7 +196,7 @@ const Button = ({ children, icon, ...props }) => {
       onClick={onClick}
       outlined={outlined}
       status={status}
-      {...props}
+      {...rest}
     >
       {loading && <Spinner outlined={outlined} status={status} />}
 
@@ -229,6 +232,8 @@ Button.propTypes = {
   icon: PropTypes.string,
   /** Icon Position (Defines the position of the icon (if is is at the start of the button , or at the end)) */
   iconPosition: PropTypes.oneOf(['start', 'end']),
+  /** Indicates whether the spinner should be displayed */
+  loading: PropTypes.bool,
   /** Makes button a outlined */
   outlined: PropTypes.bool,
 }
@@ -238,6 +243,7 @@ Button.defaultProps = {
   disabled: false,
   icon: null,
   iconPosition: 'start',
+  loading: false,
   outlined: false,
 }
 
