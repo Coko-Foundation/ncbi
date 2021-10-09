@@ -57,16 +57,13 @@ const ButtonWrapper = styled.div`
 
 // #endregion styled
 
-const handlePermissions = (key, roles, type, workflow) => {
+const handlePermissions = (key, roles, type, workflow, variant) => {
   if (['__typename', 'requireApprovalByPreviewers'].includes(key)) {
     return false
   }
 
   const { isEditor, isOrgAdmin, isSysAdmin } = roles
-
-  // const appliedType = type || formValues.template
-  // const isWholeBook = appliedType === 'wholeBook'
-  // const isChapterProcessed = appliedType === 'chapterProcessed'
+  // const isNewBook = variant === 'newBook'
   const isWholeBook = type === 'wholeBook'
   const isChapterProcessed = type === 'chapterProcessed'
 
@@ -83,7 +80,7 @@ const handlePermissions = (key, roles, type, workflow) => {
     citationType: isEditorAndAbove,
     collection: isSysAdmin,
     contentType: isSysAdmin,
-    conversionWorkflow: isSysAdmin,
+    conversionWorkflow: false,
     createBookLevelPdf: isSysAdmin,
     createChapterLevelPdf: isSysAdmin,
     createVersionLink: isEditorAndAbove,
@@ -106,7 +103,7 @@ const handlePermissions = (key, roles, type, workflow) => {
     requireApprovalByOrgAdminOrEditor:
       (!isWordWorkflow && isEditorAndAbove) || (isWordWorkflow && false),
     // requireApprovalByPreviewers: ,
-    submissionType: isSysAdmin,
+    submissionType: false,
     supportMultiplePublishedVersions: isSysAdmin,
     tocAltTitle: isEditorAndAbove,
     tocChapterLevelDates: isEditorAndAbove,
@@ -339,6 +336,7 @@ const BookSettings = props => {
       { isEditor, isOrgAdmin, isSysAdmin },
       type,
       workflow,
+      variant,
     )
   }
 
@@ -466,7 +464,7 @@ const BookSettings = props => {
                           label: s('book.submissionType.wholeBook'),
                         },
                         {
-                          value: 'Individual chapters',
+                          value: 'chapterProcessed',
                           label: s('book.submissionType.chapterProcessed'),
                         },
                       ]}
