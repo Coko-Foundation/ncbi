@@ -113,6 +113,18 @@ const initialFormValues = {
   title: '',
 }
 
+// const initialFormValues = {
+//   bookDateFormat: 'YYYY',
+//   chapterDateFormat: 'MM/YYYY',
+//   collection: null,
+//   conversionWorkflow: 'word',
+//   publicationDate: new Date(),
+//   publisherLocation: 'Antarctica',
+//   publisherName: 'Me',
+//   submissionType: 'individualChapters',
+//   title: 'My book',
+// }
+
 const validations = yup.object().shape({
   bookDateFormat: yup
     .string()

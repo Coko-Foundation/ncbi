@@ -5,6 +5,7 @@ import { useHistory, useParams } from 'react-router-dom'
 import CurrentUserContext from '../userContext'
 import useMenu from '../../ui/common/useMenu'
 import CreateBookUI from '../../ui/Pages/CreateBook/CreateBook'
+import { ConfirmCreateBookStepOne } from '../../ui/modals'
 import {
   CREATE_BOOK,
   GET_ORGANIZATION,
@@ -22,6 +23,8 @@ const CreateBook = props => {
   const [bookType, setBookType] = useState(null)
   const [bookId, setBookId] = useState(null)
   const [stepTwoInitialValues, setStepTwoInitialValues] = useState(null)
+  const [showConfimationModal, setShowConfirmationModal] = useState(false)
+  const [createBookValues, setCreateBookValues] = useState(null)
 
   // QUERIES
 
@@ -151,23 +154,47 @@ const CreateBook = props => {
     showFundedContentType = organization.settings.collections.funded
   }
 
+  const handleClickNext = values => {
+    setShowConfirmationModal(true)
+    setCreateBookValues(values)
+  }
+
+  const handleClickConfirm = () => {
+    createBookFn(createBookValues)
+
+    setShowConfirmationModal(false)
+    setCreateBookValues(null)
+  }
+
+  const handleClickCancelModal = () => {
+    setShowConfirmationModal(false)
+  }
+
   return (
-    <CreateBookUI
-      acceptedWorkflows={acceptedWorkflows}
-      bookType={bookType}
-      collectionOptions={[]}
-      createBook={createBookFn}
-      currentStep={currentStep}
-      isEditor={isEditor}
-      isOrgAdmin={isOrgAdmin}
-      isSaving={isSavingCreate || isSavingUpdate}
-      isSysAdmin={isSysAdmin}
-      loading={loading}
-      showFundedContentType={showFundedContentType}
-      stepTwoInitialValues={stepTwoInitialValues}
-      updateBookSettings={updateBookSettingsFn}
-      workflow={workflow}
-    />
+    <>
+      <CreateBookUI
+        acceptedWorkflows={acceptedWorkflows}
+        bookType={bookType}
+        collectionOptions={[]}
+        createBook={handleClickNext}
+        currentStep={currentStep}
+        isEditor={isEditor}
+        isOrgAdmin={isOrgAdmin}
+        isSaving={isSavingCreate || isSavingUpdate}
+        isSysAdmin={isSysAdmin}
+        loading={loading}
+        showFundedContentType={showFundedContentType}
+        stepTwoInitialValues={stepTwoInitialValues}
+        updateBookSettings={updateBookSettingsFn}
+        workflow={workflow}
+      />
+
+      <ConfirmCreateBookStepOne
+        isOpen={showConfimationModal}
+        onClickCancel={handleClickCancelModal}
+        onClickSuccess={handleClickConfirm}
+      />
+    </>
   )
 }
 
