@@ -1200,7 +1200,7 @@ const BookSettings = props => {
               {showSubmitButton && (
                 <ButtonWrapper>
                   <Button
-                    disabled={(!variant === 'newBook' && !dirty) || isSaving}
+                    disabled={(variant !== 'newBook' && !dirty) || isSaving}
                     loading={isSaving}
                     status="primary"
                     type="submit"
