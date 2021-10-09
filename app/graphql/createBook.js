@@ -19,6 +19,9 @@ const GET_ORGANIZATION = gql`
         pdf
         word
         xml
+        collections {
+          funded
+        }
       }
     }
   }

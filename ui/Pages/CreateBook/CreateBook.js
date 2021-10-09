@@ -36,6 +36,7 @@ const CreateBook = props => {
     acceptedWorkflows,
     collectionOptions,
     currentStep,
+    showFundedContentType,
 
     // second step (after creation)
     bookType,
@@ -75,6 +76,7 @@ const CreateBook = props => {
             acceptedWorkflows={acceptedWorkflows}
             collectionOptions={collectionOptions}
             onSubmit={createBook}
+            showFundedContentType={showFundedContentType}
           />
         )}
 
@@ -111,6 +113,7 @@ CreateBook.propTypes = {
     }),
   ).isRequired,
   currentStep: PropTypes.number.isRequired,
+  showFundedContentType: PropTypes.bool.isRequired,
 
   createBook: PropTypes.func.isRequired,
   updateBookSettings: PropTypes.func.isRequired,

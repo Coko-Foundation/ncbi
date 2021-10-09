@@ -41,6 +41,7 @@ const CreateBook = props => {
       workflow: values.conversionWorkflow,
       organisationId: organization.id,
       // collection: collectionId
+      // fundedContentType
       metadata: {
         pub_name: values.publisherName,
         pub_loc: values.publisherLocation,
@@ -140,12 +141,14 @@ const CreateBook = props => {
 
   // UI
 
-  let acceptedWorkflows
+  let acceptedWorkflows, showFundedContentType
 
   if (organization) {
     acceptedWorkflows = ['pdf', 'word', 'xml'].filter(
       wf => organization.settings[wf],
     )
+
+    showFundedContentType = organization.settings.collections.funded
   }
 
   return (
@@ -160,6 +163,7 @@ const CreateBook = props => {
       isSaving={isSavingCreate || isSavingUpdate}
       isSysAdmin={isSysAdmin}
       loading={loading}
+      showFundedContentType={showFundedContentType}
       stepTwoInitialValues={stepTwoInitialValues}
       updateBookSettings={updateBookSettingsFn}
       workflow={workflow}

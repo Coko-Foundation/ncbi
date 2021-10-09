@@ -72,6 +72,21 @@ const conversionWorkflowOptions = [
   },
 ]
 
+const fundedContentTypeOptions = [
+  {
+    label: 'Author manuscript',
+    value: 'authorManuscript',
+  },
+  {
+    label: 'Published PDF',
+    value: 'publishedPDF',
+  },
+  {
+    label: 'Prepublication draft',
+    value: 'prepublicationdraft',
+  },
+]
+
 const bookDateFormatOptions = [
   { label: 'Year (YYYY)', value: 'YYYY' },
   { label: 'Year range (YYYY-YYYY)', value: 'YYYY-YYYY' },
@@ -131,7 +146,14 @@ const validations = yup.object().shape({
 // #endregion form-setup
 
 const StepOne = props => {
-  const { acceptedWorkflows, className, collectionOptions, onSubmit } = props
+  const {
+    className,
+
+    acceptedWorkflows,
+    collectionOptions,
+    onSubmit,
+    showFundedContentType,
+  } = props
 
   const initialSubmissionTypeOptions = submissionTypeOptions.map(option => ({
     ...option,
@@ -161,13 +183,45 @@ const StepOne = props => {
               setTypeOptions(
                 typeOptions.map(option => {
                   const newOption = { ...option }
-                  if (option.value === 'wholeBook') newOption.disabled = true
+
+                  if (option.value === 'individualChapters') {
+                    newOption.disabled = false
+                  } else {
+                    newOption.disabled = true
+                  }
+
                   return newOption
                 }),
               )
 
               setFieldValue('submissionType', 'individualChapters')
               /** HACK to bypass pubsweet radio group not being a controlled component */
+              setSubmissionTypeKey(uuid())
+            } else {
+              setTypeOptions(initialSubmissionTypeOptions)
+            }
+          }
+
+          const handleFundedContentTypeChange = option => {
+            if (
+              option &&
+              ['prepublicationdraft', 'publishedPDF'].includes(option.value)
+            ) {
+              setTypeOptions(
+                typeOptions.map(o => {
+                  const newOption = { ...o }
+
+                  if (o.value === 'wholeBook') {
+                    newOption.disabled = false
+                  } else {
+                    newOption.disabled = true
+                  }
+
+                  return newOption
+                }),
+              )
+
+              setFieldValue('submissionType', 'wholeBook')
               setSubmissionTypeKey(uuid())
             } else {
               setTypeOptions(initialSubmissionTypeOptions)
@@ -204,6 +258,20 @@ const StepOne = props => {
                   label="Collection"
                   options={collectionOptions}
                 />
+
+                {showFundedContentType && (
+                  <Select
+                    field={{
+                      name: 'fundedContentType',
+                      value: values.fundedContentType,
+                    }}
+                    form={formProps}
+                    isClearable
+                    label="Funded content type"
+                    onChange={handleFundedContentTypeChange}
+                    options={fundedContentTypeOptions}
+                  />
+                )}
               </FormSection>
 
               <FormSection label="Title Information">
@@ -295,6 +363,7 @@ StepOne.propTypes = {
     }),
   ).isRequired,
   onSubmit: PropTypes.func.isRequired,
+  showFundedContentType: PropTypes.bool.isRequired,
 }
 
 StepOne.defaultProps = {}
