@@ -15,6 +15,11 @@ const GET_ORGANIZATION = gql`
     getOrganisation(id: $id) {
       id
       name
+      settings {
+        pdf
+        word
+        xml
+      }
     }
   }
 `

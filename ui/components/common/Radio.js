@@ -31,11 +31,30 @@ const StyledRadio = styled(RadioGroup)`
       transition: background-color 0.1s ease-in;
       width: 10px;
     }
+
+    &[disabled] {
+      color: ${th('colorDisabled')};
+
+      &:before {
+        color: ${th('colorDisabled')};
+      }
+
+      &:hover {
+        color: ${th('colorDisabled')};
+      }
+    }
   }
 
   &:hover {
     span {
       color: ${th('colorText')};
+
+      &[disabled] {
+        &:before {
+          box-shadow: 0 0 0 ${th('borderWidth')} ${th('colorBorder')};
+          color: ${th('colorDisabled')};
+        }
+      }
 
       &:before {
         animation: none;

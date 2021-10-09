@@ -140,10 +140,19 @@ const CreateBook = props => {
 
   // UI
 
+  let acceptedWorkflows
+
+  if (organization) {
+    acceptedWorkflows = ['pdf', 'word', 'xml'].filter(
+      wf => organization.settings[wf],
+    )
+  }
+
   return (
     <CreateBookUI
+      acceptedWorkflows={acceptedWorkflows}
       bookType={bookType}
-      // collectionOptions
+      collectionOptions={[]}
       createBook={createBookFn}
       currentStep={currentStep}
       isEditor={isEditor}

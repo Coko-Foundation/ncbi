@@ -33,6 +33,7 @@ const CreateBook = props => {
     className,
 
     // initial data
+    acceptedWorkflows,
     collectionOptions,
     currentStep,
 
@@ -71,6 +72,7 @@ const CreateBook = props => {
 
         {!isSaving && currentStep === 0 && (
           <StepOne
+            acceptedWorkflows={acceptedWorkflows}
             collectionOptions={collectionOptions}
             onSubmit={createBook}
           />
@@ -101,6 +103,7 @@ const CreateBook = props => {
 }
 
 CreateBook.propTypes = {
+  acceptedWorkflows: PropTypes.arrayOf(PropTypes.oneOf(['pdf', 'xml', 'word'])),
   collectionOptions: PropTypes.arrayOf(
     PropTypes.shape({
       label: PropTypes.string.isRequired,
@@ -126,6 +129,7 @@ CreateBook.propTypes = {
 }
 
 CreateBook.defaultProps = {
+  acceptedWorkflows: [],
   bookType: null,
   workflow: null,
   stepTwoInitialValues: null,

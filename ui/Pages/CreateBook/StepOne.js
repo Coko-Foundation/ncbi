@@ -130,7 +130,12 @@ const validations = yup.object().shape({
 // #endregion form-setup
 
 const StepOne = props => {
-  const { className, collectionOptions, onSubmit } = props
+  const { acceptedWorkflows, className, collectionOptions, onSubmit } = props
+
+  const workflowOptions = conversionWorkflowOptions.map(option => ({
+    ...option,
+    disabled: !acceptedWorkflows.includes(option.value),
+  }))
 
   return (
     <Wrapper className={className}>
@@ -158,7 +163,7 @@ const StepOne = props => {
                   field={{ name: 'conversionWorkflow' }}
                   form={formProps}
                   label="Conversion workflow"
-                  options={conversionWorkflowOptions}
+                  options={workflowOptions}
                   required
                   value={values.conversionWorkflow}
                 />
@@ -252,6 +257,8 @@ const StepOne = props => {
 }
 
 StepOne.propTypes = {
+  acceptedWorkflows: PropTypes.arrayOf(PropTypes.oneOf(['pdf', 'xml', 'word']))
+    .isRequired,
   collectionOptions: PropTypes.arrayOf(
     PropTypes.shape({
       label: PropTypes.string.isRequired,
