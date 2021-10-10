@@ -126,6 +126,7 @@ const BooksCollectionsPage = ({
   onClickCreateBook,
   organization,
   isPDF2XMLVendor,
+  showCreateNewBook,
 }) => {
   const history = useHistory()
   const { organizationId } = useParams
@@ -371,9 +372,11 @@ const BooksCollectionsPage = ({
           {canCreateBookCollection && (
             <ButtonGroup>
               {/* <CreateBook organization={organization} /> */}
-              <Button onClick={onClickCreateBook} outlined status="primary">
-                New Book
-              </Button>
+              {showCreateNewBook && (
+                <Button onClick={onClickCreateBook} outlined status="primary">
+                  New Book
+                </Button>
+              )}
 
               {canCreateColl && <Collection organization={organization} />}
             </ButtonGroup>

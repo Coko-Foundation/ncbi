@@ -40,6 +40,7 @@ const Organization = props => {
     organization,
     savedTabKey,
     saveTemplate,
+    showCreateNewBook,
   } = props
 
   // store chosen template so that it doesn't disappear if you switch tabs
@@ -62,7 +63,8 @@ const Organization = props => {
         isPDF2XMLVendor={isPDF2XMLVendor}
         onClickCreateBook={onClickCreateBook}
         organization={organization}
-        props={props}
+        // props={props}
+        showCreateNewBook={showCreateNewBook}
       />
     ),
   }
@@ -136,6 +138,7 @@ Organization.propTypes = {
   onClickCreateBook: PropTypes.func.isRequired,
   onChangeTab: PropTypes.func.isRequired,
   saveTemplate: PropTypes.func.isRequired,
+  showCreateNewBook: PropTypes.bool.isRequired,
 
   /* eslint-disable-next-line react/forbid-prop-types */
   organization: PropTypes.object.isRequired,

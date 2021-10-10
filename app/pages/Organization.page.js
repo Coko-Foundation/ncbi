@@ -119,6 +119,9 @@ const Organization = () => {
     }
   })
 
+  const { pdf, word, xml } = organization.settings
+  const showCreateNewBook = pdf || word || xml
+
   return (
     <OrganizationUI
       canCreateBookCollection={canCreateBookCollection}
@@ -137,6 +140,7 @@ const Organization = () => {
       organization={organizationTransformed}
       savedTabKey={savedTabKey}
       saveTemplate={saveTemplateFn}
+      showCreateNewBook={showCreateNewBook}
     />
   )
 }
