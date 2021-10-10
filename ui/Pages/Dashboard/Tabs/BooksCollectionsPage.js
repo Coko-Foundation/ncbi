@@ -129,7 +129,7 @@ const BooksCollectionsPage = ({
   showCreateNewBook,
 }) => {
   const history = useHistory()
-  const { organizationId } = useParams
+  const { organizationId } = useParams()
 
   const { s } = useContext(ConstantsContext)
   const delay = 1000
