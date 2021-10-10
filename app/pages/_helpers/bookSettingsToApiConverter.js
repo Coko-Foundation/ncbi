@@ -63,8 +63,7 @@ export const bookSettingsToBookAPI = values => {
     const mappedKey = mapper[key]
 
     if (mappedKey) {
-      let value = values[key]
-      if (key === 'displayHeadingLevel') value = String(value)
+      const value = values[key]
       set(input, mappedKey, value)
     }
   })

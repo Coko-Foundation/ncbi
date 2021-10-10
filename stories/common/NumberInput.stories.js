@@ -7,22 +7,25 @@ const label = lorem.words(2)
 const description = lorem.sentences(3)
 
 export const Base = args => {
-  const [currentValue, setCurrentValue] = useState(1)
+  const [currentValue, setCurrentValue] = useState('1')
 
   return (
     <NumberInput
-      description={description}
-      label={label}
-      max={10}
-      min={1}
-      onChange={v => setCurrentValue(v)}
+      onChange={v => {
+        setCurrentValue(v)
+      }}
       value={currentValue}
       {...args}
     />
   )
 }
 
-Base.args = {}
+Base.args = {
+  description,
+  label,
+  max: 10,
+  min: 1,
+}
 
 export default {
   component: NumberInput,

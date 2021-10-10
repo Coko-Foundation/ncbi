@@ -6,6 +6,7 @@ import { grid, th } from '@pubsweet/ui-toolkit'
 
 import FieldDescription from './FieldDescription'
 
+// #region styled
 const Wrapper = styled.div`
   align-items: center;
   display: flex;
@@ -18,8 +19,15 @@ const Wrapper = styled.div`
   > input {
     color: ${props => {
       const { max, min, value } = props
-      if ((min && value && value < min) || (max && value && value > max))
-        return th('colorError')
+
+      if (value) {
+        const valueToCompare = Number(value)
+
+        if ((min && valueToCompare < min) || (max && valueToCompare > max)) {
+          return th('colorError')
+        }
+      }
+
       return th('colorText')
     }};
     font-family: ${th('fontInterface')};
@@ -44,6 +52,7 @@ const Label = styled.span`
     content: ':';
   }
 `
+// #endregion styled
 
 /**
  * This is still an input, so it prefers using text as values.
@@ -66,18 +75,18 @@ const NumberInput = props => {
   } = props
 
   const handleChange = e => {
-    let currentValue = Number(e.target.value)
-    if (!currentValue) currentValue = null
+    let currentValue = e.target.value
+    if (!currentValue) currentValue = ''
     onChange && onChange(currentValue)
   }
 
   const handleBlur = e => {
-    if (min && e.target.value && e.target.value < min) {
-      onChange && onChange(min)
+    if (min && e.target.value && Number(e.target.value) < min) {
+      onChange && onChange(String(min))
     }
 
-    if (max && e.target.value && e.target.value > max) {
-      onChange && onChange(max)
+    if (max && e.target.value && Number(e.target.value) > max) {
+      onChange && onChange(String(max))
     }
 
     onBlur && onBlur(e)
@@ -101,7 +110,7 @@ const NumberInput = props => {
         onBlur={handleBlur}
         onChange={handleChange}
         type="number"
-        value={value ? String(value) : ''}
+        value={value}
       />
 
       {description && <FieldDescription content={description} />}
@@ -118,7 +127,7 @@ NumberInput.propTypes = {
   name: PropTypes.string,
   onBlur: PropTypes.func,
   onChange: PropTypes.func,
-  value: PropTypes.number,
+  value: PropTypes.string,
 }
 
 NumberInput.defaultProps = {
@@ -130,7 +139,7 @@ NumberInput.defaultProps = {
   name: null,
   onBlur: null,
   onChange: null,
-  value: null,
+  value: '',
 }
 
 export default NumberInput
