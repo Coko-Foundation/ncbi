@@ -103,7 +103,7 @@ export default ({ organization }) => {
           outlined
           status="primary"
         >
-          {s('form.newcollection')}
+          {s('form.newCollection')}
         </Button>
       )}
       <Modal isOpen={modalIsOpen}>
@@ -113,7 +113,7 @@ export default ({ organization }) => {
           }
           hideModal={() => setIsOpen(false)}
         >
-          {s('form.newcollection')}
+          {s('form.newCollection')}
         </ModalHeader>
         <ModalBody>
           <StepsWrapper>

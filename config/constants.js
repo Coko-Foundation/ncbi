@@ -231,7 +231,7 @@ module.exports = {
     NCBISystemAdmins: 'NCBI System Admins',
     NCBISystemAdminsDescription:
       'Assign System Admins to the organization. Notifications are sent to these users',
-    newcollection: 'New collection',
+    newCollection: 'New collection',
     next: 'Next',
     orderBooksBy: 'Order books by',
     orgSettings: 'Organization Settings',
@@ -323,7 +323,7 @@ module.exports = {
     inReview: 'In Review',
     loadingErrors: 'Loading Errors',
     newBook: 'New Book',
-    newcollection: 'New Collection',
+    newCollection: 'New Collection',
     newFtp: 'New FTP',
     newUpload: 'New Upload',
     newVersion: 'New Version',

@@ -105,7 +105,7 @@ const Basic = ({
                 name="settings.approvalOrgAdminEditor"
               />
 
-              <InputWrapper>
+              {/* <InputWrapper>
                 <label htmlFor="settings.approvalPreviewer">
                   {s('book.approvalPreviewer')}
                 </label>
@@ -118,7 +118,7 @@ const Basic = ({
               <ErrorMessage
                 component={ErrorText}
                 name="settings.approvalPreviewer"
-              />
+              /> */}
             </ChildInput>
           </Column>
         </ColumnWraper>

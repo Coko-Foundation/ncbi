@@ -102,7 +102,12 @@ const Basic = ({
         <ColumnWraper>
           <Column grow={0}>
             <Field
-              component={SelectComponent}
+              component={itemProps => (
+                <SelectComponent
+                  menuPortalTarget={document.body}
+                  {...itemProps}
+                />
+              )}
               disabled={false}
               label={`${s('form.collectionType')}`}
               name="settings.collectionType"
