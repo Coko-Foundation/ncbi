@@ -29,6 +29,7 @@ const publisherOptions = [
 
 export const Base = args => (
   <DomainTemplates
+    onSubmit={v => console.log(v)}
     publisherOptions={publisherOptions}
     templateOptions={templateOptions}
     {...args}
@@ -38,12 +39,13 @@ export const Base = args => (
 Base.args = {
   type: 'chapterProcessed',
   // type: 'wholeBook',
-  variant: 'template',
-  // variant: 'newBook',
+  // variant: 'template',
+  variant: 'newBook',
   isSysAdmin: true,
   workflow: 'word',
   contentType: 'authorManuscript',
   showSubmitButton: true,
+  initialFormValues: { conversionWorkflow: 'word' },
 }
 
 export const SubmitTriggeredOutsideForm = () => {

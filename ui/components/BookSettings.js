@@ -6,6 +6,7 @@ import PropTypes from 'prop-types'
 import styled from 'styled-components'
 import { Formik, Form } from 'formik'
 import merge from 'lodash/merge'
+import * as yup from 'yup'
 
 import { grid } from '@pubsweet/ui-toolkit'
 
@@ -243,6 +244,18 @@ const handleShow = (
   return mapper[key]
 }
 
+const handleRequired = (key, variant, workflow) => {
+  const isNewBook = variant === 'newBook'
+  const isWord = workflow === 'word'
+
+  const rules = {
+    citationType: isNewBook && isWord,
+  }
+
+  const isRequired = rules[key] || false
+  return isRequired
+}
+
 const defaultInitialValues = {
   addBodyToParts: false,
   bookLevelAffiliationStyle: null,
@@ -285,6 +298,17 @@ const defaultInitialValues = {
   versionLinkUri: '',
   xrefAnchorStyle: null,
 }
+
+const validations = yup.object().shape({
+  citationType: yup.string().when('conversionWorkflow', {
+    is: 'word',
+    then: yup
+      .string()
+      .nullable()
+      .required('Citation style is required for the word workflow'),
+    otherwise: yup.string().nullable(),
+  }),
+})
 
 const BookSettings = props => {
   const {
@@ -340,6 +364,8 @@ const BookSettings = props => {
     )
   }
 
+  const isRequired = key => handleRequired(key, variant, workflow)
+
   // Only send outside the values that are relevant in the current scenario
   const handleSubmit = values => {
     const submittedValues = Object.keys(values)
@@ -361,6 +387,7 @@ const BookSettings = props => {
         initialValues={initialValues}
         innerRef={innerRef}
         onSubmit={handleSubmit}
+        validationSchema={validations}
       >
         {formProps => {
           const { dirty, values } = formProps
@@ -1057,6 +1084,7 @@ const BookSettings = props => {
                           ),
                         },
                       ]}
+                      required={isRequired('citationType')}
                     />
                   )}
 
