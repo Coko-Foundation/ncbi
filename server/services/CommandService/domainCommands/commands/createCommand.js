@@ -94,11 +94,11 @@ class CreateCommand {
 
       const domainValues = DomainTranslation.domainToBookSettings(domainData)
 
-      let ownValues = config.get('bookSettings.BCMSBookDefaults')
+      const ownDefaultValues = config.get('bookSettings.BCMSBookDefaults')
+      let ownValues
 
-      if (customTemplate) {
-        ownValues = merge(ownValues, customTemplate.values)
-      }
+      if (customTemplate) ownValues = merge(ownValues, customTemplate.values)
+      else ownValues = ownDefaultValues
 
       const incomingValues = {
         metadata: metadataAfterCreate,
