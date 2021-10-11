@@ -371,7 +371,6 @@ const BooksCollectionsPage = ({
         <ButtonsWrapper showLeftSide={canCreateBookCollection}>
           {canCreateBookCollection && (
             <ButtonGroup>
-              {/* <CreateBook organization={organization} /> */}
               {showCreateNewBook && (
                 <Button onClick={onClickCreateBook} outlined status="primary">
                   New Book

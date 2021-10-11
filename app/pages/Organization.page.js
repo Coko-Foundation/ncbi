@@ -130,7 +130,9 @@ const Organization = () => {
   })
 
   const { pdf, word, xml } = organization.settings
-  const showCreateNewBook = pdf || word || xml
+
+  const showCreateNewBook =
+    (pdf || word || xml) && (isSysAdmin || isOrgAdmin || isEditor)
 
   return (
     <OrganizationUI
