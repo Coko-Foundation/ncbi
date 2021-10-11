@@ -17,6 +17,7 @@ const { logger } = require('@coko/server')
 const { domainRequest } = require('../../../axiosService')
 const DomainTranslation = require('../../../domainTranslation/domainTranslation')
 const notify = require('../../../notify')
+const { makeRandomString } = require('../../../../_helpers')
 
 class CreateCommand {
   // eslint-disable-next-line class-methods-use-this
@@ -66,10 +67,16 @@ class CreateCommand {
       ? customTemplate.domainName
       : config.get(`bookSettings.domainTemplates.${submissionType}.domain`)
 
+    let domainName = `bcms${alias}`
+    const useRandomString = config.get('useRandomStringForDomainNames')
+
+    if (useRandomString) {
+      domainName = makeRandomString(10)
+    }
+
     const { status, data } = await domainRequest('domains/', 'POST', {
       publisher: organisation.abbreviation,
-      // domain: `bcms${alias}`,
-      domain: `bcms_test_c_${alias}`,
+      domain: domainName,
       title: this.data.title,
       clone_from: cloneFrom,
     })

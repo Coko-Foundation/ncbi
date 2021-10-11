@@ -70,4 +70,5 @@ module.exports = {
   },
   permissions,
   bookSettings,
+  useRandomStringForDomainNames: false,
 }
