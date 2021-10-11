@@ -1,9 +1,9 @@
-import React, { useContext, useEffect } from 'react'
+import React, { useContext, useEffect, useState } from 'react'
 import PropTypes from 'prop-types'
 import styled from 'styled-components'
 import { v4 as uuid } from 'uuid'
 
-import { th } from '@pubsweet/ui-toolkit'
+import { th, grid } from '@pubsweet/ui-toolkit'
 
 import ConstantsContext from '../../../app/constantsContext'
 import BookSettings from '../../components/BookSettings'
@@ -15,8 +15,9 @@ const Wrapper = styled.div`
   padding-top: 20px;
 `
 
-const IsCustomWrapper = styled.div`
+const LabelWrapper = styled.div`
   display: flex;
+  justify-content: end;
   visibility: ${props => (props.show ? 'visible' : 'hidden')};
 
   > div {
@@ -24,9 +25,12 @@ const IsCustomWrapper = styled.div`
     border-radius: 2px;
     color: ${th('colorTextReverse')};
     font-size: ${th('fontSizeBaseVerySmall')};
-    margin-left: auto;
+    margin-right: ${grid(0.5)};
     padding: 0 6px;
-    text-transform: uppercase;
+
+    &:last-child {
+      margin-right: 0;
+    }
   }
 `
 
@@ -48,6 +52,30 @@ const BookSettingsTemplateChooser = props => {
   const { s } = useContext(ConstantsContext)
   const templateType = chosenTemplate
 
+  let initialFormValues
+  let isCustom
+  let initialDomainId
+  let initialDomainName
+
+  if (templateType) {
+    if (templateType === 'chapterProcessed') {
+      initialFormValues = chapterProcessedTemplate.values
+      isCustom = chapterProcessedTemplate.isCustom
+      initialDomainId = chapterProcessedTemplate.domainId
+      initialDomainName = chapterProcessedTemplate.domainName
+    }
+
+    if (templateType === 'wholeBook') {
+      initialFormValues = wholeBookTemplate.values
+      isCustom = wholeBookTemplate.isCustom
+      initialDomainId = wholeBookTemplate.domainId
+      initialDomainName = wholeBookTemplate.domainName
+    }
+  }
+
+  const [domainId, setDomainId] = useState(initialDomainId || null)
+  const [domainName, setDomainName] = useState(initialDomainName || null)
+
   // Make a new form key after saving, so that the initial values reset
   // and we get correct results of when the form is dirty from formik
   // (compared to the saved data, not the original rendered data)
@@ -59,11 +87,21 @@ const BookSettingsTemplateChooser = props => {
     // (it would still be functional, but it looks strange)
     if (!isSaving) {
       setTemplateKey(`${templateType}-${uuid()}`)
+
+      setDomainId(initialDomainId)
+      setDomainName(initialDomainName)
     }
   }, [chosenTemplate, isSaving])
 
   const handleTemplateChange = choice => {
     onChooseTemplate(choice.value)
+
+    let template
+    if (choice.value === 'chapterProcessed') template = chapterProcessedTemplate
+    else if (choice.value === 'wholeBook') template = wholeBookTemplate
+
+    setDomainId(template.domainId)
+    setDomainName(template.domainName)
   }
 
   const handleSave = values => {
@@ -78,21 +116,6 @@ const BookSettingsTemplateChooser = props => {
     }
 
     saveTemplate(templateId, templateType, values)
-  }
-
-  let initialFormValues
-  let isCustom
-
-  if (templateType) {
-    if (templateType === 'chapterProcessed') {
-      initialFormValues = chapterProcessedTemplate.values
-      isCustom = chapterProcessedTemplate.isCustom
-    }
-
-    if (templateType === 'wholeBook') {
-      initialFormValues = wholeBookTemplate.values
-      isCustom = wholeBookTemplate.isCustom
-    }
   }
 
   const submitButtonLabel = `${isCustom ? 'Update' : 'Create'} custom template`
@@ -114,11 +137,18 @@ const BookSettingsTemplateChooser = props => {
 
   return (
     <Wrapper className={className}>
-      <IsCustomWrapper show={!!templateType}>
+      <LabelWrapper show={!!templateType}>
         <div>
-          {isCustom ? 'custom organization template' : 'ncbi default template'}
+          {isCustom ? 'CUSTOM ORGANIZATION TEMPLATE' : 'NCBI DEFAULT TEMPLATE'}
         </div>
-      </IsCustomWrapper>
+
+        {isCustom && domainId && domainName && (
+          <>
+            <div>DOMAIN ID: {domainId}</div>
+            <div>DOMAIN NAME: {domainName}</div>
+          </>
+        )}
+      </LabelWrapper>
 
       <Select
         defaultValue={templateChooserDefaultValue}
@@ -153,6 +183,8 @@ BookSettingsTemplateChooser.propTypes = {
   chapterProcessedTemplate: PropTypes.shape({
     id: PropTypes.string,
     isCustom: PropTypes.bool.isRequired,
+    domainId: PropTypes.string,
+    domainName: PropTypes.string,
     /* eslint-disable-next-line react/forbid-prop-types */
     values: PropTypes.object.isRequired,
   }).isRequired,
@@ -160,6 +192,8 @@ BookSettingsTemplateChooser.propTypes = {
   wholeBookTemplate: PropTypes.shape({
     id: PropTypes.string,
     isCustom: PropTypes.bool.isRequired,
+    domainId: PropTypes.string,
+    domainName: PropTypes.string,
     /* eslint-disable-next-line react/forbid-prop-types */
     values: PropTypes.object.isRequired,
   }).isRequired,

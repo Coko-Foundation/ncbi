@@ -51,7 +51,7 @@ const bookSettingsToDomainMapper = {
   'settings.footnotesDecimal': 'relabel-footnotes',
   'settings.indexChaptersInPubmed': 'index-chapter-level',
   'settings.indexInPubmed': 'index-book-in-pubmed',
-  'settings.multiplePublishedVersions': 'publisher-version', // or issue-versions
+  'settings.multiplePublishedVersions': 'publisher-version',
   // 'settings.qaStatus': 'journal_qa_status',
   'settings.questionAnswerStyle': 'question-answer-style',
   'settings.referenceListStyle': 'back-reference-list-style',

@@ -22,7 +22,7 @@ class CreateDomainTemplateCommand {
 
   async run() {
     try {
-      const { organizationAbbreviation, templateType, values } = this.data
+      const { publisherId, templateType, values } = this.data
 
       /**
        * CREATE A NEW DOMAIN
@@ -30,12 +30,7 @@ class CreateDomainTemplateCommand {
 
       // 'chapter' or 'whole'
       const domainNameType = snakeCase(templateType).split('_')[0]
-      const domainName = `${organizationAbbreviation}_${domainNameType}`
-
-      // For testing only
-      // const domainName = `${organizationAbbreviation}_${domainNameType}_${faker.random.number(
-      //   { min: 100, max: 999 },
-      // )}`
+      const domainName = `templ_${publisherId}_${domainNameType}`
 
       if (domainName.length > 20) {
         throw new Error(

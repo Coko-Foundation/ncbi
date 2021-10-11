@@ -148,7 +148,7 @@ const saveBookSettingsTemplate = async (_, { input }) => {
 
       const domain = new Domain({
         data: {
-          organizationAbbreviation: organization.abbreviation,
+          publisherId: organization.publisherId,
           templateType: type,
           values,
         },

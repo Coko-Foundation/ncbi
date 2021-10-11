@@ -1,4 +1,6 @@
 type BookSettingsTemplate {
+  domainId: String
+  domainName: String
   id: ID
   isCustom: Boolean!
   templateType: BookSettingsTemplateType!

@@ -109,13 +109,23 @@ const Organization = () => {
   Object.keys(organization.bookSettingsTemplates).forEach(key => {
     if (key === '__typename') return
     const template = organization.bookSettingsTemplates[key]
-    const { values, id, isCustom, templateType } = template
+
+    const {
+      values,
+      id,
+      isCustom,
+      templateType,
+      domainId,
+      domainName,
+    } = template
 
     organizationTransformed.bookSettingsTemplates[key] = {
       values: bookAPIToBookSettings(values),
       id,
       isCustom,
       templateType,
+      domainId,
+      domainName,
     }
   })
 

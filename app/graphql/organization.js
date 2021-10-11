@@ -6,6 +6,9 @@ const BookSettingsTemplateFieldsFragment = gql`
     isCustom
     templateType
 
+    domainId
+    domainName
+
     values {
       metadata {
         openAccess
