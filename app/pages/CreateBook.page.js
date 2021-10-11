@@ -128,6 +128,11 @@ const CreateBook = props => {
   const isOrgAdmin = orgAdminForOrganisation.includes(organization?.id)
   const isEditor = editorForOrganisation.includes(organization?.id)
 
+  const canViewPage = isSysAdmin || isOrgAdmin || isEditor
+
+  if (!canViewPage)
+    return 'You do not have sufficient permissions to view this page'
+
   // MENU
 
   const setPageMenu = useMenu()
