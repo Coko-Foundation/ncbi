@@ -135,9 +135,6 @@ const BookComponentPage = props => {
     variables: { id: bookComponentId },
   })
 
-  // console.log('data', bookComponentData)
-  // console.log('loading', loadingBookComponent)
-
   // if (error) {
   //   console.error(error)
   // }

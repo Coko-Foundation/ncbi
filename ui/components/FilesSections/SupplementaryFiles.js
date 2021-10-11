@@ -93,7 +93,6 @@ const SupplementaryFiles = ({
     ) || 1)
 
   const tagOptions = [{ label: 'book_pdf', value: 'book_pdf', color: 'red' }]
-  // console.log(supplementary.files.filter(x => x.tag === 'book_pdf').length)
 
   const columns = [
     {
