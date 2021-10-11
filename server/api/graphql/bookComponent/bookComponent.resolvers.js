@@ -12,7 +12,7 @@ const {
   asyncIterators,
 } = require('pubsweet-server/src/graphql/pubsub')
 
-const { useTransaction, logger } = require('@coko/server')
+const { useTransaction } = require('@coko/server')
 
 const {
   Book,
@@ -28,12 +28,10 @@ const {
 
 const util = require('../util')
 
-const {
-  BookComponentOrder,
-  Chapter,
-  DivisionService,
-  PackageCollection,
-} = require('../../../services')
+const { Chapter, PackageCollection } = require('../../../services')
+
+const DivisionService = require('../../../services/division/divisionService')
+const BookComponentOrder = require('../../../services/bookComponent/bookComponentOrder')
 
 const { ON_UPLOAD_PROGRESS } = asyncIterators
 
@@ -357,92 +355,82 @@ const updateBookComponentOrder = async (
   { divisionId, index = 0, ids, partId = null, bookId },
   ctx,
 ) => {
-  try {
-    // Clear divisions of bookComponents
-    const divisions = await Division.query().where({ bookId })
+  // Clear divisions of bookComponents
+  const divisions = await Division.query().where({ bookId }).debug()
 
-    const divisionBookComponents = divisions.map(division => {
-      division.bookComponents = division.bookComponents.filter(
-        bc => !ids.includes(bc),
-      )
-
-      if (division.id === divisionId && partId === null) {
-        division.bookComponents.splice(index, 0, ...ids)
-      }
-
-      return { id: division.id, bookComponents: division.bookComponents }
-    })
-
-    await Promise.all(
-      divisionBookComponents.map(async div => {
-        return await Division.query()
-          .patch({ bookComponents: div.bookComponents })
-          .findOne({ id: div.id })
-      }),
+  const divisionBookComponents = divisions.map(division => {
+    division.bookComponents = division.bookComponents.filter(
+      bc => !ids.includes(bc),
     )
 
-    const allBookComponent = await BookComponent.query().where({ bookId })
-
-    const bookComponentsOrder = ids
-      .map(id => {
-        const bookComponent = allBookComponent.find(
-          bc => bc.bookComponents.indexOf(id) >= 0,
-        )
-
-        if (bookComponent) {
-          bookComponent.bookComponents = bookComponent.bookComponents.filter(
-            bc => bc !== id,
-          )
-
-          return {
-            id: bookComponent.id,
-            bookComponents: bookComponent.bookComponents,
-          }
-        }
-
-        return null
-      })
-      .filter(bc => bc != null)
-
-    // remove bookcomponents ids from nested previous book components (parts)
-    await Promise.all(
-      bookComponentsOrder.map(async bc => {
-        return await BookComponent.query()
-          .patch({ bookComponents: bc.bookComponents })
-          .findOne({ id: bc.id })
-      }),
-    )
-
-    if (partId) {
-      const bookPart = await BookComponent.query().findOne({ id: partId })
-      bookPart.bookComponents.splice(index, 0, ...ids)
-
-      await BookComponent.query()
-        .patch({ bookComponents: uniq(bookPart.bookComponents) })
-        .findOne({ id: partId })
-
-      const orderService = new BookComponentOrder({ baseModel: bookPart })
-      await orderService.orderBy()
+    if (division.id === divisionId && partId === null) {
+      division.bookComponents.splice(index, 0, ...ids)
     }
 
-    await BookComponent.query().patch({ divisionId }).whereIn('id', ids)
+    return { id: division.id, bookComponents: division.bookComponents }
+  })
 
-    const book = await Book.query().findOne({ id: bookId })
+  await Promise.all(
+    divisionBookComponents.map(async div => {
+      return await Division.query()
+        .patch({ bookComponents: div.bookComponents })
+        .findOne({ id: div.id })
+    }),
+  )
 
-    // if update bookComponent date created and dated updated needs to reorder bookComponents
-    const divisionService = await DivisionService.getDivision({
-      bookId,
-      label: 'body',
+  const allBookComponent = await BookComponent.query().where({ bookId })
+
+  const bookComponentsOrder = allBookComponent
+    .map(bc => {
+      const previousLength = bc.bookComponents.length
+      bc.bookComponents = bc.bookComponents.filter(el => !ids.includes(el))
+
+      if (previousLength > bc.bookComponents.length) {
+        return {
+          id: bc.id,
+          bookComponents: bc.bookComponents,
+        }
+      }
+
+      return null
     })
+    .filter(bc => bc != null)
 
-    const orderService = new BookComponentOrder(divisionService)
+  // remove bookcomponents ids from nested previous book components (parts)
+  await Promise.all(
+    bookComponentsOrder.map(async bc => {
+      return await BookComponent.query()
+        .patch({ bookComponents: bc.bookComponents })
+        .findOne({ id: bc.id })
+    }),
+  )
+
+  if (partId) {
+    const bookPart = await BookComponent.query().findOne({ id: partId })
+    bookPart.bookComponents.splice(index, 0, ...ids)
+
+    await BookComponent.query()
+      .patch({ bookComponents: uniq(bookPart.bookComponents) })
+      .findOne({ id: partId })
+
+    const orderService = new BookComponentOrder({ baseModel: bookPart })
     await orderService.orderBy()
-
-    return book
-  } catch (err) {
-    logger.error(err)
-    throw new Error(err)
   }
+
+  await BookComponent.query().patch({ divisionId }).whereIn('id', ids)
+
+  const book = await Book.query().findOne({ id: bookId })
+
+  // if update bookComponent date created and dated updated needs to reorder bookComponents
+  const divisionService = await DivisionService.getDivision({
+    bookId,
+    label: 'body',
+  })
+
+  const orderService = new BookComponentOrder(divisionService)
+  await orderService.orderBy()
+
+  return book
 }
 
 const publishBookComponents = async (_, { bookComponent }, ctx) => {
