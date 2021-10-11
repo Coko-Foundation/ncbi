@@ -815,14 +815,14 @@ const BookSettings = props => {
                           value: 'number',
                           label: s('book.orderChaptersBy.chapterNumber'),
                         },
-                        {
-                          value: 'created',
-                          label: s('book.orderChaptersBy.dateCreated'),
-                        },
-                        {
-                          value: 'updated',
-                          label: s('book.orderChaptersBy.dateUpdated'),
-                        },
+                        // {
+                        //   value: 'created',
+                        //   label: s('book.orderChaptersBy.dateCreated'),
+                        // },
+                        // {
+                        //   value: 'updated',
+                        //   label: s('book.orderChaptersBy.dateUpdated'),
+                        // },
                       ]}
                     />
                   )}
