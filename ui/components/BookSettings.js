@@ -58,7 +58,14 @@ const ButtonWrapper = styled.div`
 
 // #endregion styled
 
-const handlePermissions = (key, roles, type, workflow, variant) => {
+const handlePermissions = (
+  key,
+  roles,
+  type,
+  workflow,
+  variant,
+  contentType,
+) => {
   if (['__typename', 'requireApprovalByPreviewers'].includes(key)) {
     return false
   }
@@ -69,6 +76,8 @@ const handlePermissions = (key, roles, type, workflow, variant) => {
   const isChapterProcessed = type === 'chapterProcessed'
 
   const isWordWorkflow = workflow === 'word'
+
+  const isAuthorManuscript = contentType === 'authorManuscript'
 
   const isEditorAndAbove = isEditor || isOrgAdmin || isSysAdmin
 
@@ -85,6 +94,12 @@ const handlePermissions = (key, roles, type, workflow, variant) => {
     createBookLevelPdf: isSysAdmin,
     createChapterLevelPdf: isSysAdmin,
     createVersionLink: isEditorAndAbove,
+    displayBookLevelPdf:
+      isSysAdmin &&
+      !((isChapterProcessed && isWordWorkflow) || isAuthorManuscript),
+    displayChapterLevelPdf:
+      isSysAdmin &&
+      !((isChapterProcessed && isWordWorkflow) || isAuthorManuscript),
     displayHeadingLevel: isEditorAndAbove,
     displayObjectsLocation: isEditorAndAbove,
     footnotesDecimal: isEditorAndAbove,
@@ -180,6 +195,8 @@ const handleShow = (
       isBookSettings &&
       ((isChapterProcessed && isWordWorkflow) || isAuthorManuscript),
     createVersionLink: isBookSettings && isWholeBook,
+    displayBookLevelPdf: isBookSettings,
+    displayChapterLevelPdf: isBookSettings,
     displayHeadingLevel: true,
     displayObjectsLocation: isTemplate || isBookSettings,
     footnotesDecimal: isTemplate || isBookSettings,
@@ -222,9 +239,7 @@ const handleShow = (
     contentSubmission: isBookSettings,
     publishingSettings: true,
     landingPageLinks: isTemplate || isBookSettings,
-    landingPageDownloads:
-      isBookSettings &&
-      ((isChapterProcessed && isWordWorkflow) || isAuthorManuscript),
+    landingPageDownloads: isBookSettings,
     landingPageTableOfContents: true,
     displayContent: isTemplate || isBookSettings,
     displayMetadata: isTemplate || isBookSettings,
@@ -269,6 +284,8 @@ const defaultInitialValues = {
   createBookLevelPdf: false,
   createChapterLevelPdf: false,
   createVersionLink: false,
+  displayBookLevelPdf: false,
+  displayChapterLevelPdf: false,
   displayHeadingLevel: null,
   displayObjectsLocation: null,
   footnotesDecimal: false,
@@ -361,6 +378,7 @@ const BookSettings = props => {
       type,
       workflow,
       variant,
+      contentType,
     )
   }
 
@@ -379,6 +397,11 @@ const BookSettings = props => {
     onSubmit && onSubmit(submittedValues)
   }
 
+  const bindPdfSettings =
+    variant === 'bookSettings' &&
+    ((type === 'chapterProcessed' && workflow === 'word') ||
+      contentType === 'authorManuscript')
+
   const initialValues = merge(defaultInitialValues, initialFormValues)
 
   return (
@@ -390,7 +413,7 @@ const BookSettings = props => {
         validationSchema={validations}
       >
         {formProps => {
-          const { dirty, values } = formProps
+          const { dirty, setFieldValue, values } = formProps
 
           const {
             addBodyToParts,
@@ -404,6 +427,8 @@ const BookSettings = props => {
             createBookLevelPdf,
             createChapterLevelPdf,
             createVersionLink,
+            displayBookLevelPdf,
+            displayChapterLevelPdf,
             displayHeadingLevel,
             displayObjectsLocation,
             footnotesDecimal,
@@ -434,6 +459,14 @@ const BookSettings = props => {
           } = values
 
           const show = key => showHandler(key, values)
+
+          const handleCreateBookLevelPdfChange = value => {
+            if (bindPdfSettings) setFieldValue('displayBookLevelPdf', value)
+          }
+
+          const handleCreateChapterLevelPdfChange = value => {
+            if (bindPdfSettings) setFieldValue('displayChapterLevelPdf', value)
+          }
 
           return (
             <Form>
@@ -739,6 +772,23 @@ const BookSettings = props => {
                       labelPosition="left"
                       locked
                       lockPosition="left"
+                      onClick={handleCreateBookLevelPdfChange}
+                    />
+                  )}
+
+                  {show('displayBookLevelPdf') && (
+                    <Toggle
+                      description={getDescription('displayBookLevelPdf')}
+                      disabled={!allowed('displayBookLevelPdf')}
+                      field={{
+                        name: 'displayBookLevelPdf',
+                        value: displayBookLevelPdf,
+                      }}
+                      form={formProps}
+                      label="Display book-level PDF for download"
+                      labelPosition="left"
+                      locked
+                      lockPosition="left"
                     />
                   )}
 
@@ -752,6 +802,23 @@ const BookSettings = props => {
                       }}
                       form={formProps}
                       label="Create chapter-level PDF for download"
+                      labelPosition="left"
+                      locked
+                      lockPosition="left"
+                      onClick={handleCreateChapterLevelPdfChange}
+                    />
+                  )}
+
+                  {show('displayChapterLevelPdf') && (
+                    <Toggle
+                      description={getDescription('displayChapterLevelPdf')}
+                      disabled={!allowed('displayChapterLevelPdf')}
+                      field={{
+                        name: 'displayChapterLevelPdf',
+                        value: displayChapterLevelPdf,
+                      }}
+                      form={formProps}
+                      label="Display chapter-level PDF for download"
                       labelPosition="left"
                       locked
                       lockPosition="left"

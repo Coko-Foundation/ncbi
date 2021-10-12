@@ -13,6 +13,8 @@ const mapper = {
   createBookLevelPdf: 'settings.createWholebookPdf',
   createChapterLevelPdf: 'settings.createPdf',
   createVersionLink: 'settings.createVersionLink',
+  displayBookLevelPdf: 'settings.alternateVersionsPdfBook',
+  displayChapterLevelPdf: 'settings.alternateVersionsPdf',
   displayHeadingLevel: 'settings.toc.tocMaxDepth',
   displayObjectsLocation: 'settings.displayObjectsLocation',
   footnotesDecimal: 'settings.footnotesDecimal',

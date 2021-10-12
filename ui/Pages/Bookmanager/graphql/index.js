@@ -330,6 +330,8 @@ const GET_BOOK_USERS = gql`
         label
       }
       settings {
+        alternateVersionsPdf
+        alternateVersionsPdfBook
         approvalOrgAdminEditor
         approvalPreviewer
         bookLevelAffiliationStyle

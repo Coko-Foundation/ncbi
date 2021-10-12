@@ -37,13 +37,14 @@ export const Base = args => (
 )
 
 Base.args = {
-  type: 'chapterProcessed',
-  // type: 'wholeBook',
+  // type: 'chapterProcessed',
+  type: 'wholeBook',
   // variant: 'template',
-  variant: 'newBook',
+  // variant: 'newBook',
+  variant: 'bookSettings',
   isSysAdmin: true,
   workflow: 'word',
-  contentType: 'authorManuscript',
+  // contentType: 'authorManuscript',
   showSubmitButton: true,
   initialFormValues: { conversionWorkflow: 'word' },
 }

@@ -40,6 +40,8 @@ const domainPropertiesValues = ['entire_journal_open_access']
 
 const bookSettingsToDomainMapper = {
   'metadata.openAccess': 'entire_journal_open_access',
+  'settings.alternateVersionsPdf': 'alternate-versions-pdf',
+  'settings.alternateVersionsPdfBook': 'alternate-versions-pdf-book',
   'settings.bookLevelAffiliationStyle': 'toc-aff-style',
   'settings.bookLevelLinks': 'book-level-links',
   'settings.bookLevelLinksMarkdown': 'book-level-links-md',

@@ -18,6 +18,8 @@ type BookSettingsTemplateValues {
 }
 
 type SettingsTemplateValues {
+  alternateVersionsPdf: Boolean
+  alternateVersionsPdfBook: Boolean
   approvalOrgAdminEditor: Boolean
   approvalPreviewer: Boolean
   bookLevelAffiliationStyle: String
@@ -69,6 +71,8 @@ input BookSettingsTemplateValuesInput {
 }
 
 input SettingsTemplateValuesInput {
+  alternateVersionsPdf: Boolean
+  alternateVersionsPdfBook: Boolean
   approvalOrgAdminEditor: Boolean
   approvalPreviewer: Boolean
   bookLevelAffiliationStyle: String

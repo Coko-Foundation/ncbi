@@ -216,6 +216,8 @@ class Book extends BaseModel {
             },
           },
           properties: {
+            alternateVersionsPdf: boolean,
+            alternateVersionsPdfBook: boolean,
             approvalOrgAdminEditor: boolean,
             approvalPreviewer: boolean,
             bookLevelAffiliationStyle: stringNullable,

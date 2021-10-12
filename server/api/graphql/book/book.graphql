@@ -93,6 +93,8 @@ type TocSettings {
 }
 
 type SettingsBook {
+  alternateVersionsPdf: Boolean
+  alternateVersionsPdfBook: Boolean
   approvalOrgAdminEditor: Boolean
   approvalPreviewer: Boolean
   bookLevelAffiliationStyle: String
@@ -129,6 +131,8 @@ type SettingsBook {
 }
 
 input SettingsBookInput {
+  alternateVersionsPdf: Boolean
+  alternateVersionsPdfBook: Boolean
   approvalOrgAdminEditor: Boolean
   approvalPreviewer: Boolean
   bookLevelAffiliationStyle: String
