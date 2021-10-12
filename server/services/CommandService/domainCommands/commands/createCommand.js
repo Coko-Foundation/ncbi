@@ -105,7 +105,7 @@ class CreateCommand {
       let ownValues
 
       if (customTemplate)
-        ownValues = merge(ownDefaultValues, customTemplate.values)
+        ownValues = merge({}, ownDefaultValues, customTemplate.values)
       else ownValues = ownDefaultValues
 
       const incomingValues = {
