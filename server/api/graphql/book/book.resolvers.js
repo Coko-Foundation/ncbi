@@ -2,7 +2,13 @@
 const flatten = require('lodash/flatten')
 const { useTransaction } = require('@coko/server')
 
-const { Book, TeamMember, BookComponent, Errors } = require('@pubsweet/models')
+const {
+  Book,
+  TeamMember,
+  BookComponent,
+  Errors,
+  Division,
+} = require('@pubsweet/models')
 
 const { SearchService, Domain, Notify, Chapter } = require('../../../services')
 
@@ -47,7 +53,15 @@ const createBook = async (_, { input }, ctx) =>
 const getBook = async (_, args, ctx) => {
   const { id, limit = 50, before } = args
 
-  const book = await (await Book.query().findOne({ id })).getDivisions()
+  const book = await Book.query().findOne({ id })
+
+  book.divisions = await Division.query()
+    .where({ bookId: book.id })
+    .orderByRaw(
+      `array_position(array['${Division.DivisionConfig.join(
+        "'::text,'",
+      )}'::text], label)`,
+    )
 
   let bookComponents = flatten(
     book.divisions.map(division => division.bookComponents),
