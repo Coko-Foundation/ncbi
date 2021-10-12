@@ -64,12 +64,12 @@ module.exports = {
     ignoreBookOrderFile: 'Ignore book order file',
     individualchapters: ' Individual chapters',
     orderChaptersBy: {
-      alphabetical: 'A > Z',
       chapterNumber: 'Chapter number',
       dateCreated: 'Date created',
       dateUpdated: 'Date updated',
       manual: 'Manual order',
       name: 'Order chapters by',
+      title: 'A > Z',
     },
     publishChaptersIndependently: 'Publish chapters independently',
     publishingSettings: 'Publishing Settings',

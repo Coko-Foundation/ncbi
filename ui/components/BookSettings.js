@@ -808,8 +808,8 @@ const BookSettings = props => {
                           label: s('book.orderChaptersBy.manual'),
                         },
                         {
-                          value: 'alphabetical',
-                          label: s('book.orderChaptersBy.alphabetical'),
+                          value: 'title',
+                          label: s('book.orderChaptersBy.title'),
                         },
                         {
                           value: 'number',
