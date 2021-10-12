@@ -2,7 +2,7 @@ import React, { useState } from 'react'
 import PropTypes from 'prop-types'
 import styled, { css } from 'styled-components'
 
-import { th, grid } from '@pubsweet/ui-toolkit'
+import { th, grid, lighten } from '@pubsweet/ui-toolkit'
 import UIFieldDescription from './FieldDescription'
 import Icon from './Icon'
 
@@ -69,7 +69,8 @@ const ToggleButton = styled.div`
 
     if (!checked && !disabled) color = '#D5D5D5'
     if (checked && !disabled) color = th('colorPrimary')
-    if (disabled) color = th('colorDisabled')
+    if (!checked && disabled) color = th('colorDisabled')
+    if (checked && disabled) color = lighten('colorSecondary', 30)
 
     return color
   }};
@@ -227,7 +228,7 @@ Toggle.defaultProps = {
   locked: null,
   label: null,
   labelChecked: null,
-  labelPosition: 'right',
+  labelPosition: 'left',
   lockPosition: 'right',
   name: null,
 }

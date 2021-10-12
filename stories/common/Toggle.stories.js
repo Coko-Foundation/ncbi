@@ -61,29 +61,14 @@ export const DisabledNotChecked = () => {
   )
 }
 
-export const withLabelChecked = () => {
-  const [isChecked, setIsChecked] = useState(false)
-
-  return (
-    <Toggle
-      checked={isChecked}
-      label="Not Admin"
-      labelChecked="Is Admin"
-      onClick={() => {
-        setIsChecked(!isChecked)
-      }}
-    />
-  )
-}
-
-export const withLabelLeft = () => {
+export const WithLabelRight = () => {
   const [isChecked, setIsChecked] = useState(false)
 
   return (
     <Toggle
       checked={isChecked}
       label="Enable access"
-      labelPosition="left"
+      labelPosition="right"
       onClick={() => {
         setIsChecked(!isChecked)
       }}
