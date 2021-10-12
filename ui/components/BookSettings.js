@@ -244,17 +244,17 @@ const handleShow = (
   return mapper[key]
 }
 
-const handleRequired = (key, variant, workflow) => {
-  const isNewBook = variant === 'newBook'
-  const isWord = workflow === 'word'
+// const handleRequired = (key, variant, workflow) => {
+//   const isNewBook = variant === 'newBook'
+//   const isWord = workflow === 'word'
 
-  const rules = {
-    citationType: isNewBook && isWord,
-  }
+//   const rules = {
+//     citationType: isNewBook && isWord,
+//   }
 
-  const isRequired = rules[key] || false
-  return isRequired
-}
+//   const isRequired = rules[key] || false
+//   return isRequired
+// }
 
 const defaultInitialValues = {
   addBodyToParts: false,
@@ -364,7 +364,7 @@ const BookSettings = props => {
     )
   }
 
-  const isRequired = key => handleRequired(key, variant, workflow)
+  // const isRequired = key => handleRequired(key, variant, workflow)
 
   // Only send outside the values that are relevant in the current scenario
   const handleSubmit = values => {
@@ -1084,7 +1084,7 @@ const BookSettings = props => {
                           ),
                         },
                       ]}
-                      required={isRequired('citationType')}
+                      // required={isRequired('citationType')}
                     />
                   )}
 

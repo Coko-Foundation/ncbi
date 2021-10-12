@@ -35,11 +35,11 @@ const BCMSTemplateDefaults = {
   settings: {
     approvalOrgAdminEditor: false,
     approvalPreviewer: false,
-    citationType: null,
+    citationType: 'harvard',
     toc: {
       add_body_to_parts: false,
       group_chapters_in_parts: false,
-      order_chapters_by: null,
+      order_chapters_by: 'title',
     },
   },
 }
