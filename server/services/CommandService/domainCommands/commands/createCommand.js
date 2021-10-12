@@ -104,7 +104,8 @@ class CreateCommand {
       const ownDefaultValues = config.get('bookSettings.BCMSBookDefaults')
       let ownValues
 
-      if (customTemplate) ownValues = merge(ownValues, customTemplate.values)
+      if (customTemplate)
+        ownValues = merge(ownDefaultValues, customTemplate.values)
       else ownValues = ownDefaultValues
 
       const incomingValues = {
