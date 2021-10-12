@@ -13,7 +13,7 @@ class XmlFactory {
       ...book,
       divisions: await book.getBookComponentsByDivision({
         statusfilter: ['published'],
-        group_chapters_in_parts: book.settings.group_chapters_in_parts,
+        group_chapters_in_parts: book.settings.toc.group_chapters_in_parts,
       }),
     })
 

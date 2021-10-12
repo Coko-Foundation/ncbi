@@ -497,7 +497,7 @@ const BookManagerPage = () => {
           <Accordion
             headerRightComponent={
               section.label === 'body' &&
-              data?.getBook?.settings.group_chapters_in_parts ? (
+              data?.getBook?.settings.toc.group_chapters_in_parts ? (
                 <ButtonGroup>
                   <Button
                     data-test-id="addBookPart"
