@@ -171,7 +171,6 @@ export default ({ organization }) => {
                     onConfirm: async () => {
                       const ommitData = ['settings.createdisplayPDFDownload']
 
-                      // CITATION TYPE
                       bookData.workflow !== 'word' &&
                         ommitData.push('settings.citationType')
 

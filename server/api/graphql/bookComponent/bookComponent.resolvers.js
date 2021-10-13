@@ -6,6 +6,7 @@ const { flatten, uniq } = require('lodash')
 const path = require('path')
 const FileType = require('file-type')
 const concat = require('concat-stream')
+const config = require('config')
 
 const {
   getPubsub,
@@ -262,13 +263,16 @@ const submitBookComponents = async (_, { bookComponents }, context) => {
         : 'pdfConversion'
     }
 
+    const citationTypeId = config.get('bookSettings.citationTypeIds')[
+      book.settings.citationType
+    ]
+
     const iteration = await PackageCollection.sendForConversion(
       action,
       dbFileModels,
       {
         domain: book.domain,
-        // CITATION TYPE
-        citation_type: book.settings.citationType,
+        citation_type: citationTypeId,
       },
       trx,
     )
