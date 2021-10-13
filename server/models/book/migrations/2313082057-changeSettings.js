@@ -1,8 +1,17 @@
 const { useTransaction } = require('@coko/server')
 const { isNumber } = require('lodash')
 
-const Book = require('../book')
-const DomainTranslation = require('../../../services/domainTranslation/domainTranslation')
+// const domainTranslationPath = require.resolve(
+//   '../server/services/domainTranslation/domainTranslation',
+// )
+
+// console.log('hey', DomainTranslation.getAttributeValueIdByValue())
+
+// Paths are relative to the generated migrations folder
+/* eslint-disable import/no-unresolved */
+const Book = require('../server/models/book/book')
+const DomainTranslation = require('../server/services/domainTranslation/domainTranslation')
+/* eslint-enable import/no-unresolved */
 
 exports.up = async knex => {
   try {
@@ -11,6 +20,7 @@ exports.up = async knex => {
 
       return Promise.all(
         books.map(book => {
+          // console.log(book)
           const { settings } = book
           if (!settings) return null
           const patchData = { ...settings }
@@ -61,14 +71,14 @@ exports.up = async knex => {
            */
 
           if (settings['create-wholebook-pdf']) {
-            settings.createWholebookPdf = settings['create-wholebook-pdf']
+            patchData.createWholebookPdf = settings['create-wholebook-pdf']
             delete patchData['create-wholebook-pdf']
           }
 
-          if (settings.wholebook) {
+          if (settings.wholeBook) {
             // in case both values were set, let wholebook override create-wholebook-pdf
-            settings.createWholebookPdf = settings.wholebook
-            delete patchData.createWholebookPdf
+            patchData.createWholebookPdf = settings.wholeBook
+            delete patchData.wholeBook
           }
 
           /**
@@ -125,6 +135,8 @@ exports.up = async knex => {
 
           // console.log('settings', settings)
           // console.log('patchData', patchData)
+
+          // throw 'jflkdsjlfjkdsjf'
 
           /**
            * Patch the settings
