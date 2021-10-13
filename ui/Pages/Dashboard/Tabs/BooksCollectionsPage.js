@@ -31,7 +31,6 @@ import { ErrorIcon, QueryIcon } from '../../../components/Icons'
 // import CurrentUserContext from '../../../../app/userContext'
 
 import { DeleteBulk } from '../BulkActions'
-// import CreateBook from '../Modals/CreateBook'
 
 import Collection from '../Modals/CreateCollection'
 
@@ -300,7 +299,6 @@ const BooksCollectionsPage = ({
 
   useMenu({
     pushRightAfter: 1,
-    // page: [<CreateBook key={1} />],
   })
 
   const criteria = [
