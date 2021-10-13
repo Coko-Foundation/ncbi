@@ -51,11 +51,14 @@ export const Base = args => {
       isSaving={isSaving}
       isSysAdmin
       updateBookSettings={handleUpdate}
+      {...args}
     />
   )
 }
 
-Base.args = {}
+Base.args = {
+  loading: false,
+}
 
 export default {
   component: CreateBook,

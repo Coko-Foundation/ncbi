@@ -11,10 +11,8 @@ import BookSettings from '../../components/BookSettings'
 
 // #region styled
 const Wrapper = styled.div`
+  height: 100%;
   padding: 30px 20px 50px 20px;
-  /* display: flex; */
-  /* flex-direction: column; */
-  /* height: 100%; */
 `
 
 const StepsWrapper = styled.div`
@@ -23,8 +21,7 @@ const StepsWrapper = styled.div`
 `
 
 const Main = styled.div`
-  /* flex-grow: 1; */
-  /* height: 100%; */
+  height: calc(100% - 131px);
 `
 // #endregion styled
 
