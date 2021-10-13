@@ -6,6 +6,8 @@ const {
   set,
 } = require('lodash')
 
+const config = require('config')
+
 const { flattenKeys } = require('../../_helpers')
 
 const BASE_MESSAGE = `Domain translation service:`
@@ -198,6 +200,56 @@ class DomainTranslation {
       return newDomainObject
     } catch (error) {
       error.message = `${BASE_MESSAGE} Create domain update object from data: ${error.message}`
+      throw error
+    }
+  }
+
+  static getAttributeValueIdByValue(attributeName, value) {
+    try {
+      // it shouldn't make a difference which template we're using
+      const someTemplate = config.get(
+        'bookSettings.domainTemplates.chapterProcessed',
+      )
+
+      if (!someTemplate) {
+        throw new Error('Template not found!')
+      }
+
+      const attribute = someTemplate.attributes.find(
+        attr => attr.name === attributeName,
+      )
+
+      if (!attribute) {
+        throw new Error(`Attribute ${attributeName} not found!`)
+      }
+
+      if (!attribute.restrictions || attribute.restrictions.length === 0) {
+        throw new Error(
+          `Attribute ${attributeName} does not have a set of predefined acceptable values!`,
+        )
+      }
+
+      const valueObject = attribute.restrictions.find(
+        option => option.value === value,
+      )
+
+      if (!valueObject) {
+        throw new Error(
+          `No value found for ${value} in attribute ${attributeName}`,
+        )
+      }
+
+      const valueId = valueObject.id
+
+      if (!valueId) {
+        throw new Error(
+          `Found value ${valueObject} in attribute ${attributeName} has no "id" property!`,
+        )
+      }
+
+      return valueId
+    } catch (error) {
+      error.message = `${BASE_MESSAGE} getAttributeValueidByValue: Cannot get value id: ${error.message}`
       throw error
     }
   }
