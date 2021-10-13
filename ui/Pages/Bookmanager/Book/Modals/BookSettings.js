@@ -96,6 +96,10 @@ export default ({ book }) => {
       })
   }
 
+  const closeModal = () => {
+    setIsOpen(false)
+  }
+
   return (
     <Root>
       <ActionButton
@@ -106,8 +110,8 @@ export default ({ book }) => {
         Settings
       </ActionButton>
 
-      <Modal isOpen={modalIsOpen}>
-        <ModalHeader hideModal={() => setIsOpen(false)}>
+      <Modal isOpen={modalIsOpen} onClose={closeModal}>
+        <ModalHeader hideModal={closeModal}>
           Settings: <BookTitle>{book.title}</BookTitle>
         </ModalHeader>
 
