@@ -17,7 +17,6 @@ const BCMSTemplateSettings = [
 // createVersionLink
 // formatChapterDate: stringNullable,
 // formatPublicationDate: stringNullable,
-// ignoreBookOrderFile: boolean,
 // publishPdfDownload: boolean,
 // contentType: null,
 // conversionWorkflow: null,

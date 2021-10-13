@@ -29,14 +29,6 @@ const reverseMapperCreator = original =>
 
 // #endregion HELPERS
 
-// #region DATA MAPPING
-
-// const domainSettings = [
-//   'settings.createBookLevelPdf',
-//   'settings.multiplePublishedVersions',
-//   'settings.toc.tocMaxDepth',
-// ]
-
 const domainToplevelValues = ['journal_qa_status', 'live_in_pmc']
 const domainPropertiesValues = ['entire_journal_open_access']
 
@@ -53,6 +45,7 @@ const bookSettingsToDomainMapper = {
   'settings.createVersionLink': 'create-version-link',
   'settings.displayObjectsLocation': 'display-objects-location',
   'settings.footnotesDecimal': 'relabel-footnotes',
+  'settings.ignoreBookOrderFile': 'ignore-bookorder',
   'settings.indexChaptersInPubmed': 'index-chapter-level',
   'settings.indexInPubmed': 'index-book-in-pubmed',
   'settings.multiplePublishedVersions': 'publisher-version',
@@ -74,10 +67,7 @@ const bookSettingsToDomainMapper = {
   // collection: 'book-collection-name',
   // publisher / organization: 'publisher',
   // publisherUrl: 'journal-url',
-  // ignoreBookOrderFile: 'ignore-bookorder',
 }
-
-// #endregion DATA MAPPING
 
 class DomainTranslation {
   /**
