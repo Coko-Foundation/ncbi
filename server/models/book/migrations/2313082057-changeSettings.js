@@ -1,17 +1,11 @@
+const config = require('config')
+
 const { useTransaction } = require('@coko/server')
-const { isNumber } = require('lodash')
-
-// const domainTranslationPath = require.resolve(
-//   '../server/services/domainTranslation/domainTranslation',
-// )
-
-// console.log('hey', DomainTranslation.getAttributeValueIdByValue())
+const { has, isNumber } = require('lodash')
 
 // Paths are relative to the generated migrations folder
-/* eslint-disable import/no-unresolved */
+/* eslint-disable-next-line import/no-unresolved */
 const Book = require('../server/models/book/book')
-const DomainTranslation = require('../server/services/domainTranslation/domainTranslation')
-/* eslint-enable import/no-unresolved */
 
 exports.up = async knex => {
   try {
@@ -20,7 +14,6 @@ exports.up = async knex => {
 
       return Promise.all(
         books.map(book => {
-          // console.log(book)
           const { settings } = book
           if (!settings) return null
           const patchData = { ...settings }
@@ -31,12 +24,14 @@ exports.up = async knex => {
            * Now we store the value itself as a string.
            */
 
-          if (settings.citationType) {
+          if (has(settings, 'citationType')) {
             const citationTypeValueId = settings.citationType
 
             if (isNumber(citationTypeValueId)) {
-              const citationTypeValue = DomainTranslation.getAttributeValueIdByValue(
-                citationTypeValueId,
+              const citationTypeIds = config.get('bookSettings.citationTypeIds')
+
+              const citationTypeValue = Object.keys(citationTypeIds).find(
+                key => citationTypeIds[key] === citationTypeValueId,
               )
 
               patchData.citationType = citationTypeValue
@@ -51,12 +46,12 @@ exports.up = async knex => {
            * the exact same concept, so these two are now merged.
            */
 
-          if (settings['create-pdf']) {
+          if (has(settings, 'create-pdf')) {
             patchData.createPdf = settings['create-pdf']
             delete patchData['create-pdf']
           }
 
-          if (settings.eachChapter) {
+          if (has(settings, 'eachChapter')) {
             // in case both values were set, let eachChapter override create-pdf
             patchData.createPdf = settings.eachChapter
             delete patchData.eachChapter
@@ -70,12 +65,12 @@ exports.up = async knex => {
            * the exact same concept, so these two are now merged.
            */
 
-          if (settings['create-wholebook-pdf']) {
+          if (has(settings, 'create-wholebook-pdf')) {
             patchData.createWholebookPdf = settings['create-wholebook-pdf']
             delete patchData['create-wholebook-pdf']
           }
 
-          if (settings.wholeBook) {
+          if (has(settings, 'wholeBook')) {
             // in case both values were set, let wholebook override create-wholebook-pdf
             patchData.createWholebookPdf = settings.wholeBook
             delete patchData.wholeBook
@@ -86,13 +81,13 @@ exports.up = async knex => {
            * Convert to camelcase.
            */
 
-          if (settings['alternate-versions-pdf']) {
+          if (has(settings, 'alternate-versions-pdf')) {
             patchData.alternateVersionsPdf = settings['alternate-versions-pdf']
 
             delete patchData['alternate-versions-pdf']
           }
 
-          if (settings['alternate-versions-pdf-book']) {
+          if (has(settings, 'alternate-versions-pdf-book')) {
             patchData.alternateVersionsPdfBook =
               settings['alternate-versions-pdf-book']
 
@@ -106,12 +101,11 @@ exports.up = async knex => {
            * Merge "issue-versions" into "multiplePublishedVersions".
            */
 
-          if (settings['issue-versions']) {
+          if (has(settings, 'issue-versions')) {
             patchData.multiplePublishedVersions = settings['issue-versions']
             delete patchData['issue-versions']
           }
 
-          // settings group_chapters_in_parts & add_body_to_parts should be under toc
           /**
            * group_chapters_in_parts & add_body_to_parts:
            * There were duplicate settings for these two, both at the settings
@@ -121,22 +115,17 @@ exports.up = async knex => {
            * the ones under "toc".
            */
 
-          if (settings.group_chapters_in_parts) {
+          if (has(settings, 'group_chapters_in_parts')) {
             patchData.toc.group_chapters_in_parts =
               settings.group_chapters_in_parts
 
             delete patchData.group_chapters_in_parts
           }
 
-          if (settings.add_body_to_parts) {
+          if (has(settings, 'add_body_to_parts')) {
             patchData.toc.add_body_to_parts = settings.add_body_to_parts
             delete patchData.add_body_to_parts
           }
-
-          // console.log('settings', settings)
-          // console.log('patchData', patchData)
-
-          // throw 'jflkdsjlfjkdsjf'
 
           /**
            * Patch the settings

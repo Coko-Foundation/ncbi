@@ -48,6 +48,14 @@ const BCMSBookDefaults = {
   ...BCMSTemplateDefaults,
 }
 
+const citationTypeIds = {
+  harvard: 0,
+  numberedSquare: 1,
+  numberedParentheses: 2,
+  harvardNumberedSquare: 3,
+  harvardNumberedParentheses: 4,
+}
+
 /**
  * These are the default templates as provided by NCBI
  *
@@ -3847,6 +3855,7 @@ module.exports = {
   BCMSTemplateDefaults,
   BCMSBookDefaults,
   BCMSTemplateSettings,
+  citationTypeIds,
   domainTemplates: {
     chapterProcessed: chapterProcessedTemplate,
     wholeBook: wholeBookTemplate,

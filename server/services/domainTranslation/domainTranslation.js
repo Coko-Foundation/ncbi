@@ -6,7 +6,7 @@ const {
   set,
 } = require('lodash')
 
-const config = require('config')
+// const config = require('config')
 
 const { flattenKeys } = require('../../_helpers')
 
@@ -204,55 +204,63 @@ class DomainTranslation {
     }
   }
 
-  static getAttributeValueIdByValue(attributeName, value) {
-    try {
-      // it shouldn't make a difference which template we're using
-      const someTemplate = config.get(
-        'bookSettings.domainTemplates.chapterProcessed',
-      )
+  // NO USE CASE FOR THIS FOR THE TIME BEING
+  /**
+   * Gets an attribute name and a value, and returns the value id according
+   * to the attribute's restrictions in the domain service.
+   *
+   * eg. getAttributeValueIdByValue('question-answer-style', 'normal') will return 3
+   */
 
-      if (!someTemplate) {
-        throw new Error('Template not found!')
-      }
+  // static getAttributeValueIdByValue(attributeName, value) {
+  //   try {
+  //     // it shouldn't make a difference which template we're using
+  //     const someTemplate = config.get(
+  //       'bookSettings.domainTemplates.chapterProcessed',
+  //     )
 
-      const attribute = someTemplate.attributes.find(
-        attr => attr.name === attributeName,
-      )
+  //     if (!someTemplate) {
+  //       throw new Error('Template not found!')
+  //     }
 
-      if (!attribute) {
-        throw new Error(`Attribute ${attributeName} not found!`)
-      }
+  //     const attribute = someTemplate.attributes.find(
+  //       attr => attr.name === attributeName,
+  //     )
 
-      if (!attribute.restrictions || attribute.restrictions.length === 0) {
-        throw new Error(
-          `Attribute ${attributeName} does not have a set of predefined acceptable values!`,
-        )
-      }
+  //     if (!attribute) {
+  //       throw new Error(`Attribute ${attributeName} not found!`)
+  //     }
 
-      const valueObject = attribute.restrictions.find(
-        option => option.value === value,
-      )
+  //     if (!attribute.restrictions || attribute.restrictions.length === 0) {
+  //       throw new Error(
+  //         `Attribute ${attributeName} does not have a set of predefined acceptable values!`,
+  //       )
+  //     }
 
-      if (!valueObject) {
-        throw new Error(
-          `No value found for ${value} in attribute ${attributeName}`,
-        )
-      }
+  //     const valueObject = attribute.restrictions.find(
+  //       option => option.value === value,
+  //     )
 
-      const valueId = valueObject.id
+  //     if (!valueObject) {
+  //       throw new Error(
+  //         `No value found for ${value} in attribute ${attributeName}`,
+  //       )
+  //     }
 
-      if (!valueId) {
-        throw new Error(
-          `Found value ${valueObject} in attribute ${attributeName} has no "id" property!`,
-        )
-      }
+  //     const valueId = valueObject.id
 
-      return valueId
-    } catch (error) {
-      error.message = `${BASE_MESSAGE} getAttributeValueidByValue: Cannot get value id: ${error.message}`
-      throw error
-    }
-  }
+  //     if (!valueId) {
+  //       throw new Error(
+  //         `Found value ${valueObject} in attribute ${attributeName} has no "id" property!`,
+  //       )
+  //     }
+
+  //     return valueId
+  //   } catch (error) {
+  //     error.message = `${BASE_MESSAGE} getAttributeValueidByValue: Cannot get value id: ${error.message}`
+  //     throw error
+  //   }
+  // }
 }
 
 module.exports = DomainTranslation
