@@ -17,7 +17,6 @@ import {
   Notification,
 } from '../../../../components'
 
-// import { FormBookSettings } from '../Form'
 import BookSettingsForm from '../../../../components/BookSettings'
 import {
   bookAPIToBookSettings,
