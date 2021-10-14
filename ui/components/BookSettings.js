@@ -117,7 +117,7 @@ const handlePermissions = (
     referenceListStyle: isEditorAndAbove,
     releaseStatus: false,
     requireApprovalByOrgAdminOrEditor:
-      (!isWordWorkflow && isEditorAndAbove) || (isWordWorkflow && false),
+      (!isWordWorkflow && isEditorAndAbove) || isWordWorkflow,
     // requireApprovalByPreviewers: ,
     submissionType: false,
     supportMultiplePublishedVersions: isSysAdmin,
@@ -351,8 +351,6 @@ const BookSettings = props => {
     workflow,
   } = props
 
-  const isWordWorkflow = workflow === 'word'
-
   const { s } = useContext(ConstantsContext)
   const getDescription = key => s(`fieldDescriptions.bookSettingsForm.${key}`)
 
@@ -571,14 +569,12 @@ const BookSettings = props => {
                             }
                             field={{
                               name: 'requireApprovalByOrgAdminOrEditor',
-                              value: isWordWorkflow
-                                ? true
-                                : requireApprovalByOrgAdminOrEditor,
+                              value: requireApprovalByOrgAdminOrEditor,
                             }}
                             form={formProps}
                             label="Org Admin or Editor"
                             labelPosition="left"
-                            locked={isWordWorkflow ? null : true}
+                            locked
                             lockPosition="left"
                           />
                         )}
