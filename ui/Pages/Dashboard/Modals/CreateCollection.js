@@ -22,8 +22,8 @@ import ConstantsContext from '../../../../app/constantsContext'
 import queryUpdate from '../../Bookmanager/graphql'
 
 const StepsWrapper = styled.div`
-  display: flex;
-  justify-content: space-around;
+  margin: 0 auto 30px auto;
+  max-width: 600px;
 `
 
 export default ({ organization }) => {
@@ -35,6 +35,7 @@ export default ({ organization }) => {
     { loading: savingCollection, data: collectionData },
   ] = useMutation(query.CREATE_COLLECTION)
 
+  // NOTE: get organisation has been moved to app
   const { refetch } = useQuery(query.GET_ORGANISATION, {
     variables: { id: organization.id },
   })
@@ -46,7 +47,7 @@ export default ({ organization }) => {
     { loading: updateingCollectionSetting },
   ] = useMutation(queryUpdate.UPDATE_COLLECTION)
 
-  const { organizationid } = useParams()
+  const { organizationId } = useParams()
 
   const [currentStep, setStep] = useState(0)
   const { s } = useContext(ConstantsContext)
@@ -63,7 +64,7 @@ export default ({ organization }) => {
     ])
 
     await createCollection({
-      variables: { input: { organisationId: organizationid, ...oldData } },
+      variables: { input: { organisationId: organizationId, ...oldData } },
       refetchQueries: [getOperationName(query.GET_DASHBOARD)],
     })
       .then(() => {
@@ -102,7 +103,7 @@ export default ({ organization }) => {
           outlined
           status="primary"
         >
-          {s('form.newcollection')}
+          {s('form.newCollection')}
         </Button>
       )}
       <Modal isOpen={modalIsOpen}>
@@ -112,7 +113,7 @@ export default ({ organization }) => {
           }
           hideModal={() => setIsOpen(false)}
         >
-          {s('form.newcollection')}
+          {s('form.newCollection')}
         </ModalHeader>
         <ModalBody>
           <StepsWrapper>

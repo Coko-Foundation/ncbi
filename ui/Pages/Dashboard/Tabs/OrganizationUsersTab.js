@@ -230,8 +230,6 @@ const UsersTab = ({ organisationId, props }) => {
         ]}
       />
 
-      <br />
-
       {!loading && (
         <TableWithToolbar
           query={query.GET_ORGANISATION_USERS}

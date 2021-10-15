@@ -346,7 +346,6 @@ describe('Book Manager', () => {
     cy.get('[data-test-id="bookSettings"]').click()
     cy.contains(book.title)
 
-    cy.get('[data-test-id="settings.publishPdfDownload"]').click()
     cy.get('[data-test-id="settings.eachChapter"]').click()
     cy.get('[data-test-id="settings.requireApprovalPreview"]').click()
 

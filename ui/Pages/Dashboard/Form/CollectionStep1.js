@@ -9,7 +9,7 @@ import { isEmpty, omit } from 'lodash'
 import {
   TextFieldComponent,
   ColumnWraper,
-  Column,
+  Column as ColumnDefault,
   Editor,
   DateFields,
   SelectComponent,
@@ -34,6 +34,12 @@ const Label = styled.label`
   font-weight: ${props => (props.strong ? '600' : '400')};
   line-height: 16px;
   margin-bottom: 4px;
+`
+
+const Column = styled(ColumnDefault)`
+  > div:not(:last-child) {
+    margin-bottom: 8px;
+  }
 `
 
 const Basic = ({
@@ -96,26 +102,34 @@ const Basic = ({
         <ColumnWraper>
           <Column grow={0}>
             <Field
-              component={SelectComponent}
+              component={itemProps => (
+                <SelectComponent
+                  menuPortalTarget={document.body}
+                  {...itemProps}
+                />
+              )}
               disabled={false}
               label={`${s('form.collectionType')}`}
               name="settings.collectionType"
               options={optionsCollectionTypes}
             />
+
             <Wrapper>
               <Label>{`${s('form.title')}*`}</Label>
               {MemorizedWaxTitle}
               <ErrorMessage component={ErrorText} name="title" />
             </Wrapper>
-            <br />
+
             <Field
               component={TextFieldComponent}
               label={s('form.publisherLocation')}
               name="metadata.pub_loc"
               readonly={editMode}
             />
+
             <ErrorMessage component={ErrorText} name="metadata.pub_loc" />
           </Column>
+
           <Column grow={0}>
             <Field
               component={TextFieldComponent}
@@ -123,7 +137,9 @@ const Basic = ({
               name="metadata.pub_name"
               readonly={editMode}
             />
+
             <ErrorMessage component={ErrorText} name="metadata.pub_name" />
+
             <Field
               component={DateFields}
               format="YYYY-YYYY"
@@ -131,6 +147,7 @@ const Basic = ({
               name="metadata.pub_date"
               readonly={editMode}
             />
+
             <ErrorMessage component={ErrorText} name="metadata.pub_date" />
           </Column>
         </ColumnWraper>

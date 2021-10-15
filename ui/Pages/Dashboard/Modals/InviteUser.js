@@ -29,7 +29,7 @@ export default ({ organization }) => {
         color={th('colorPrimary')}
         onClick={() => setIsOpen(true)}
         outlined
-        size="small"
+        // size="small"
       >
         {organization ? s('form.inviteOrgAdmin') : s('form.inviteUser')}
       </Button>

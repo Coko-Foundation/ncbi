@@ -1,5 +1,6 @@
 /* eslint-disable react/prop-types */
 import React, { useContext, useRef } from 'react'
+import styled from 'styled-components'
 import { useMutation } from '@apollo/client'
 import { getOperationName } from '@apollo/client/utilities'
 import PropTypes from 'prop-types'
@@ -7,15 +8,19 @@ import PropTypes from 'prop-types'
 import {
   Button,
   Modal,
-  ModalBody,
+  ModalBody as DefaultModalBody,
   ModalHeader,
   ModalFooter,
   Notification,
 } from '../../../components'
 import AccessForm from './AccessForm'
 import ConstantsContext from '../../../../app/constantsContext'
-
 import query from '../graphql'
+
+const ModalBody = styled(DefaultModalBody)`
+  flex-grow: 1;
+  margin-bottom: 0;
+`
 
 const AccessModal = ({
   title,

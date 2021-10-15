@@ -8,7 +8,7 @@ const oneOf = (...arg) => {
 
 export const hasOneModifierRole = ({
   currentUser,
-  organizationid,
+  organizationId,
   bookId,
   bookComponentId,
 }) => {
@@ -21,7 +21,7 @@ export const hasOneModifierRole = ({
     authorForBookComponent,
   } = currentUser.auth
 
-  const isOrgAdmin = orgAdminForOrganisation.includes(organizationid)
+  const isOrgAdmin = orgAdminForOrganisation.includes(organizationId)
   const isEditorForBook = editorForBook.includes(bookId)
   const isAuthorForBook = authorForBook.includes(bookId)
 
@@ -45,7 +45,7 @@ export const hasOneModifierRole = ({
 
 export const canPublishMultiple = ({
   currentUser,
-  organizationid,
+  organizationId,
   bookId,
   bookComponentIds,
 }) => {
@@ -55,7 +55,7 @@ export const canPublishMultiple = ({
     editorForBook,
   } = currentUser.auth
 
-  const isOrgAdmin = orgAdminForOrganisation.includes(organizationid)
+  const isOrgAdmin = orgAdminForOrganisation.includes(organizationId)
   const isEditorForBook = editorForBook.includes(bookId)
 
   return oneOf(isSysAdmin, isOrgAdmin, isEditorForBook)
@@ -63,7 +63,7 @@ export const canPublishMultiple = ({
 
 export const canPublish = ({
   currentUser,
-  organizationid,
+  organizationId,
   bookId,
   bookComponentId,
 }) => {
@@ -74,7 +74,7 @@ export const canPublish = ({
     editorForBookComponent,
   } = currentUser.auth
 
-  const isOrgAdmin = orgAdminForOrganisation.includes(organizationid)
+  const isOrgAdmin = orgAdminForOrganisation.includes(organizationId)
   const isEditorForBook = editorForBook.includes(bookId)
 
   const isEditorForBookComponent = editorForBookComponent.includes(
@@ -89,7 +89,7 @@ export const canPublish = ({
   )
 }
 
-export const canUploadBulk = ({ currentUser, organizationid, bookId }) => {
+export const canUploadBulk = ({ currentUser, organizationId, bookId }) => {
   const {
     orgAdminForOrganisation,
     editorForBook,
@@ -97,7 +97,7 @@ export const canUploadBulk = ({ currentUser, organizationid, bookId }) => {
     isSysAdmin,
   } = currentUser.auth
 
-  const isOrgAdmin = orgAdminForOrganisation.includes(organizationid)
+  const isOrgAdmin = orgAdminForOrganisation.includes(organizationId)
   const isEditorForBook = editorForBook.includes(bookId)
   const isAuthorForBook = authorForBook.includes(bookId)
 
@@ -106,13 +106,13 @@ export const canUploadBulk = ({ currentUser, organizationid, bookId }) => {
 
 export const canUploadFilesTab = ({
   currentUser,
-  organizationid,
+  organizationId,
   bookId,
   bookComponentId,
 }) => {
   return hasOneModifierRole({
     currentUser,
-    organizationid,
+    organizationId,
     bookId,
     bookComponentId,
   })
@@ -120,13 +120,13 @@ export const canUploadFilesTab = ({
 
 export const isOnlyPreviewer = ({
   currentUser,
-  organizationid,
+  organizationId,
   bookId,
   bookComponentId,
 }) => {
   const hasOneofModifierRoles = hasOneModifierRole({
     currentUser,
-    organizationid,
+    organizationId,
     bookId,
     bookComponentId,
   })

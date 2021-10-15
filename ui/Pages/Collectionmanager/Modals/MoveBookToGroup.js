@@ -5,13 +5,14 @@
 import React, { useState } from 'react'
 import styled from 'styled-components'
 import { th } from '@pubsweet/ui-toolkit'
-import Select from 'react-select'
+
 import {
   Modal,
   ModalBody,
   ModalFooter,
   ModalHeader,
   Button,
+  Select,
 } from '../../../components'
 
 // import query from '../../graphql'
@@ -77,7 +78,6 @@ export default ({ books, setSelectedRows, setSelectAll, groups }) => {
                 }
               }}
               options={optionsList}
-              // selectedOption
             />
           </ModalBody>
           <ModalFooter>

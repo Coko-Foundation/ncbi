@@ -1,15 +1,23 @@
 /* eslint-disable react/prop-types */
 import React, { useState, useEffect } from 'react'
+import styled from 'styled-components'
 import moment from 'moment'
+
 import { Link } from '@pubsweet/ui'
+import { grid } from '@pubsweet/ui-toolkit'
+
 import useUploadFile from '../../common/useUploadFile'
-import { ButtonGroup, Button, FileSection, Tags } from '..'
 import { getDataTableFiles } from './common'
+import { getDownloadLink, getDisplayName } from '../../common/utils'
+import { ButtonGroup, Button, FileSection, Tags as TagsDefault } from '..'
 import {
   versionName as versionNameCol,
   status as statusCol,
 } from '../FileSection/Columns'
-import { getDownloadLink, getDisplayName } from '../../common/utils'
+
+const Tags = styled(TagsDefault)`
+  margin: 0 ${grid(1)};
+`
 
 const Source = ({
   files = [],
@@ -66,15 +74,12 @@ const Source = ({
             {showTags && (
               <Tags
                 onChange={selected => {
-                  selected
-                    ? updateTagFile({
-                        fileId: rowData.bcfId,
-                        tag: selected[0]?.value,
-                      })
-                    : updateTagFile({
-                        fileId: rowData.bcfId,
-                        tag: '',
-                      })
+                  const value = selected[0]?.value || ''
+
+                  updateTagFile({
+                    fileId: rowData.bcfId,
+                    tag: value,
+                  })
                 }}
                 options={sourceTagsOptions}
                 values={sourceTagsOptions.filter(x => x.value === rowData.tag)}

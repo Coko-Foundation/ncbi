@@ -12,13 +12,14 @@ import {
   SignUpNcbi,
   Login,
   LoginNcbi,
-  UserPage,
   SysAdminPage,
   BookManagerPage,
   BookComponentPage,
   OrganizationsPage,
   CollectionManagerPage,
 } from '../ui/Pages'
+
+import { CreateBook, Organization } from './pages'
 
 const routes = (
   <App>
@@ -99,27 +100,33 @@ const routes = (
         />
 
         <PrivateRoute
-          component={props => <UserPage {...props} />}
+          component={Organization}
           exact
-          path="/organizations/:organizationid"
+          path="/organizations/:organizationId"
+        />
+
+        <PrivateRoute
+          component={CreateBook}
+          exact
+          path="/organizations/:organizationId/createBook"
         />
 
         <PrivateRoute
           component={props => <BookManagerPage {...props} />}
           exact
-          path="/organizations/:organizationid/bookmanager/:bookId"
+          path="/organizations/:organizationId/bookmanager/:bookId"
         />
 
         <PrivateRoute
           component={props => <BookComponentPage {...props} />}
           exact
-          path="/organizations/:organizationid/bookmanager/:bookId/:bookComponentId"
+          path="/organizations/:organizationId/bookmanager/:bookId/:bookComponentId"
         />
 
         <PrivateRoute
           component={props => <CollectionManagerPage {...props} />}
           exact
-          path="/organizations/:organizationid/collectionmanager/:collectionId"
+          path="/organizations/:organizationId/collectionmanager/:collectionId"
         />
 
         <Route

@@ -3,19 +3,23 @@ const BaseCommand = require('../baseCommand')
 const {
   CreateCommand,
   CreateCollectionCommand,
-  UpdateCommand,
-  UpdateCollectionCommand,
+  CreateDomainTemplate,
   GetDetails,
   SendTocPMC,
+  UpdateCollectionCommand,
+  UpdateCommand,
+  UpdateDomainTemplate,
 } = require('./commands')
 
 const COMMANDS = {
   create: CreateCommand,
   createCollection: CreateCollectionCommand,
-  update: UpdateCommand,
-  updateCollection: UpdateCollectionCommand,
+  createDomainTemplate: CreateDomainTemplate,
   getDetails: GetDetails,
   sendTocPMC: SendTocPMC,
+  updateCollection: UpdateCollectionCommand,
+  update: UpdateCommand,
+  updateDomainTemplate: UpdateDomainTemplate,
 }
 
 class Domain extends BaseCommand {

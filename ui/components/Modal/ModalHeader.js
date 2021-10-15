@@ -6,7 +6,7 @@ import { Icon as UIIcon } from '../common'
 
 const ModalHeaderStyled = styled.div`
   align-items: center;
-  border-bottom: 1px solid rgba(104, 104, 104, 0.3);
+  border-bottom: 1px solid ${th('colorFurniture')};
   color: ${th('colorText')};
   display: flex;
   font-family: ${th('fontInterface')};

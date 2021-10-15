@@ -1,15 +1,19 @@
 const CreateCommand = require('./createCommand')
 const CreateCollectionCommand = require('./createCollectionCommand')
-const UpdateCommand = require('./updateCommand')
-const UpdateCollectionCommand = require('./updateCollectionCommand')
+const CreateDomainTemplate = require('./createDomainTemplate')
 const GetDetails = require('./getDetails')
 const SendTocPMC = require('./sendTocPMC')
+const UpdateCollectionCommand = require('./updateCollectionCommand')
+const UpdateCommand = require('./updateCommand')
+const UpdateDomainTemplate = require('./updateDomainTemplate')
 
 module.exports = {
   CreateCommand,
   CreateCollectionCommand,
-  UpdateCommand,
-  UpdateCollectionCommand,
+  CreateDomainTemplate,
   GetDetails,
   SendTocPMC,
+  UpdateCollectionCommand,
+  UpdateCommand,
+  UpdateDomainTemplate,
 }

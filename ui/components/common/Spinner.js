@@ -13,7 +13,8 @@ const SpinnerAnimation = styled.div`
 
   &:after {
     animation: ${rotate360} 1s linear infinite;
-    border: 5px solid ${th('colorSecondary')};
+    border: ${props => (props.pageLoader ? '5px' : '3px')} solid
+      ${th('colorSecondary')};
     border-color: ${th('colorSecondary')} transparent ${th('colorSecondary')}
       transparent;
     border-radius: 50%;
@@ -40,13 +41,13 @@ const Wrapper = styled.div`
   justify-content: center;
 `
 
-const Spinner = ({ pageLoader, label }) =>
+const Spinner = ({ className, pageLoader, label }) =>
   pageLoader ? (
-    <LoadingPage>
+    <LoadingPage className={className}>
       <SpinnerAnimation pageLoader />
     </LoadingPage>
   ) : (
-    <Wrapper>
+    <Wrapper className={className}>
       <SpinnerAnimation />
       {label}
     </Wrapper>

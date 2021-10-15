@@ -22,7 +22,7 @@ export default ({ component: Component, ...rest }) => (
       })
 
       if (token) {
-        if (!props.match?.params.organizationid)
+        if (!props.match?.params.organizationId)
           return <Component {...props} currentUser={data && data.currentUser} />
 
         if (currentUser) {
@@ -37,7 +37,7 @@ export default ({ component: Component, ...rest }) => (
           if (
             currentUser?.organisations &&
             currentUser?.organisations.findIndex(
-              x => x.id === props.match?.params.organizationid,
+              x => x.id === props.match?.params.organizationId,
             ) > -1
           ) {
             return (

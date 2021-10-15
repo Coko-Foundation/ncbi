@@ -1,10 +1,11 @@
 /* eslint-disable jsx-a11y/label-has-for */
 /* eslint-disable react/prop-types */
 import React, { useEffect } from 'react'
-import Select from 'react-select'
 import styled from 'styled-components'
 import { useLazyQuery } from '@apollo/client'
+
 import query from '../Dashboard/graphql'
+import Select from '../../components/common/Select'
 
 const OrgSelection = styled.div`
   display: flex;
@@ -13,7 +14,6 @@ const OrgSelection = styled.div`
 
 const StyledSelect = styled(Select)`
   min-width: 200px;
-  /* height: calc(8px * 8); */
 `
 
 const OrganizationFilter = ({ organisationId, changeFilterValue, isMulti }) => {
@@ -50,7 +50,7 @@ const OrganizationFilter = ({ organisationId, changeFilterValue, isMulti }) => {
         classNamePrefix="select"
         dataTestId="selectOrganization"
         defaultOptions
-        isMulti={isMulti}
+        multiple={isMulti}
         name="search"
         onChange={selected => {
           if (selected) {

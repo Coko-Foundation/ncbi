@@ -26,9 +26,20 @@ const getOrganisations = async (_, args) => {
   }
 }
 
+// Returns the organizations that this organization can set as publishers
+// If the org is only a publisher org, then they need to choose themselves
+const publisherOptions = async organization => {
+  if (!organization.settings.type.funder) {
+    return [organization]
+  }
+
+  return Organisation.query().whereJsonSupersetOf('settings:type', {
+    publisher: true,
+  })
+}
+
 const createOrganisation = async (_, { input }, ctx) => {
   const publisher = new Publisher(input)
-
   return publisher.executeCommand('create')
 }
 
@@ -152,5 +163,6 @@ module.exports = {
   Organisation: {
     teams: organisationTeams,
     collections: organisationCollections,
+    publisherOptions,
   },
 }

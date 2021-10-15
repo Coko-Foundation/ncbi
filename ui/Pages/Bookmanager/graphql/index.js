@@ -187,6 +187,9 @@ const GET_BOOK_USERS = gql`
       status
       bookSubmitId
       publishedDate
+      collection {
+        id
+      }
       fileCover {
         id
         name
@@ -202,6 +205,14 @@ const GET_BOOK_USERS = gql`
             id
             username
           }
+        }
+        publisherOptions {
+          id
+          name
+        }
+        collections {
+          id
+          title
         }
         teams {
           id
@@ -330,27 +341,53 @@ const GET_BOOK_USERS = gql`
         label
       }
       settings {
-        chapterIndependently
-        citationType
-        formatPublicationDate 
-        formatChapterDate 
-        wholeBook
-        eachChapter
-        multiplePublishedVersions
-        publishPdfDownload
+        alternateVersionsPdf
+        alternateVersionsPdfBook
         approvalOrgAdminEditor
         approvalPreviewer
-        group_chapters_in_parts
-        add_body_to_parts
+        bookLevelAffiliationStyle
+        bookLevelLinks
+        bookLevelLinksMarkdown
+        chapterIndependently
+        chapterLevelAffiliationStyle
+        citationType
+        createPdf
+        createVersionLink
+        createWholebookPdf 
+        displayObjectsLocation
+        footnotesDecimal
+        formatChapterDate
+        formatPublicationDate 
+        indexChaptersInPubmed
+        indexInPubmed
+        multiplePublishedVersions
+        publisher {
+          id
+          name
+        }
+        publisherUrl
+        questionAnswerStyle
+        referenceListStyle
         toc {
-          group_chapters_in_parts
-          order_chapters_by
-          tocMaxDepth
+          add_body_to_parts
+          allTitle
           contributors
           documentHistory
+          group_chapters_in_parts
+          order_chapters_by
           subtitle
-          allTitle
+          tocMaxDepth
         }
+        tocExpansionLevel
+        UKPMC
+        versionLinkText
+        versionLinkUri
+        xrefAnchorStyle
+
+        # publisher
+        # qaStatus
+        # releaseStatus
+        # supportMultiplePublishedVersions
       }
       teams {
         id
@@ -450,9 +487,9 @@ const UPDATE_BOOK = gql`
         licenseStatement
         publicationType
         custom {
-                type
-                value
-              }
+          type
+          value
+        }
       }
     }
   }

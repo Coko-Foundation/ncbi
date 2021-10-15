@@ -1,23 +1,21 @@
-/* eslint-disable react/jsx-props-no-spreading */
-/* eslint-disable jsx-a11y/label-has-for */
 /* eslint-disable react/prop-types */
 import React from 'react'
 import styled, { css } from 'styled-components'
 import { ErrorMessage } from 'formik'
 
 import { TextField, TextArea } from '@pubsweet/ui'
-import Select from 'react-select'
 import { fadeIn, th } from '@pubsweet/ui-toolkit'
-import { get } from 'lodash'
 
-import { Checkbox, Toggle } from '../common'
+import { Checkbox, Label, Radio, Select, Toggle, NumberInput } from '../common'
 
-const Error = styled.div.attrs(props => ({ role: 'alert' }))`
+// #region styled
+
+export const Error = styled.div.attrs(props => ({ role: 'alert' }))`
   animation: ${fadeIn} 0.2s;
   color: ${th('colorError')};
+  font-size: ${th('fontSizeBaseSmall')};
   line-height: ${th('lineHeightBaseSmall')};
-  margin-bottom: 18px;
-  margin-top: -12px;
+  margin-top: 4px;
   text-align: left;
 `
 
@@ -40,190 +38,115 @@ const FieldWithError = styled.div`
   width: 100%;
 `
 
-const Label = styled.label`
-  font-weight: ${props => (props.strong ? '600' : '400')};
-  line-height: 16px;
-  margin-bottom: 4px;
-`
+// #endregion styled
+
+const showError = (name, form) =>
+  form.errors[name] && (form.submitCount > 0 || form.touched[name])
 
 export const TextFieldComponent = ({
+  description,
   field,
-  form: { errors, touched },
+  form,
+  label,
   ...props
 }) => {
-  const { className, inline, label, value, required, strong, type } = props
+  const { className, inline, value, required, type } = props
+  const { handleBlur, handleChange } = form
   const { name } = { ...field }
 
-  const fieldLabel = label && `${label}${required ? ' *' : ' *'}`
-  const isTouched = get(touched, name)
-  const error = get(errors, name)
-
-  const showError = () => {
-    if (!error) return false
-    if (isTouched) return true
-    return false
-  }
+  const showThisError = showError(name, form)
 
   const validationStatus = () => {
-    if (showError()) return 'error'
+    if (showThisError) return 'error'
     return 'default'
   }
 
   return (
     <Wrapper className={className} inline={inline}>
-      {inline && (
-        <Label htmlFor="fieldLabel" strong={strong}>
-          {fieldLabel}
-        </Label>
-      )}
-      <FieldWithError>
-        <TextField
-          label={inline ? null : fieldLabel}
-          name={name}
-          type={type}
-          validationStatus={validationStatus()}
-          value={value}
-          {...props}
-          {...field}
+      {label && (
+        <Label
+          description={description}
+          htmlFor={name}
+          required={required}
+          value={label}
         />
-        <ErrorMessage component={Error} name={name} />
-      </FieldWithError>
+      )}
+
+      <TextField
+        name={name}
+        onBlur={handleBlur}
+        onChange={handleChange}
+        type={type}
+        validationStatus={validationStatus()}
+        value={value}
+        {...props}
+        {...field}
+      />
+
+      <ErrorMessage component={Error} name={name} />
     </Wrapper>
   )
 }
 
-const customStyles = {
-  control: (provided, state) => ({
-    ...provided,
-    border: '1px solid #aeb0b5',
-    borderRadius: '2px',
-    // boxShadow: '0px 0px 4px rgba(0, 0, 0, 0.25)',
-    boxShadow: 'none',
-    lineHeight: th('lineHeightBase'),
-    marginBottom: '16px',
-    padding: 0,
-    width: '100%',
-    height: '34px',
-  }),
-  dropdownIndicator: (provided, state) => ({
-    ...provided,
-    border: 'none',
-  }),
-  indicatorSeparator: (provided, state) => ({
-    ...provided,
-    display: 'none',
-  }),
-  menu: (provided, state) => ({
-    ...provided,
-    border: `1px solid ${th('colorBorder')}`,
-    borderRadius: '2px',
-    boxShadow: '0px 0px 4px rgba(0, 0, 0, 0.25)',
-    boxSizing: 'border-box',
-    marginTop: '6px',
-  }),
-  menuList: (provided, state) => ({
-    ...provided,
-    padding: 0,
-  }),
-  option: (styles, { data, isDisabled, isFocused, isSelected }) => ({
-    ...styles,
-    // eslint-disable-next-line no-nested-ternary
-    backgroundColor: isSelected
-      ? '#205493'
-      : isFocused
-      ? '#9CB8D9'
-      : 'transparent',
-    borderBottom: '1px solid #aeb0b5',
-    // eslint-disable-next-line no-nested-ternary
-    color: isDisabled ? '#888' : isSelected ? 'white' : `${th('colorText')}`,
-    cursor: isDisabled ? 'not-allowed' : 'pointer',
-    paddingLeft: '24px',
-    textAlign: 'start',
-  }),
-}
-
 export const SelectComponent = ({
   field: { name, value },
-  form: { setFieldValue },
-  menuPortalTarget,
-  className,
+  form,
   multiple,
   onChange,
   options,
-  placeholder,
-  label,
-  required,
-  strong,
-  disabled = false,
+  ...rest
 }) => {
-  const fieldLabel = label && `${label}${required ? ' *' : ' '}`
+  const { setFieldValue } = form
+
+  const handleChange = selected => {
+    if (selected) {
+      setFieldValue(
+        name,
+        multiple ? selected.map(select => select.value) : selected.value,
+      )
+    } else {
+      setFieldValue(name, null)
+    }
+
+    if (onChange) {
+      onChange(selected)
+    }
+  }
+
+  const hasError = showError(name, form)
+
+  const selectValue = multiple
+    ? options?.filter(option => (value || []).includes(option.value))
+    : options?.filter(option => option.value === value)
 
   return (
     <Wrapper>
-      {fieldLabel && (
-        <Label htmlFor="fieldLabel" strong={strong}>
-          {fieldLabel}
-        </Label>
-      )}
-      <FieldWithError>
-        <Select
-          className={className || 'select-test'}
-          closeMenuOnSelect={!multiple}
-          isDisabled={disabled}
-          isMulti={multiple}
-          menuPortalTarget={menuPortalTarget || document.body}
-          name={name}
-          onChange={selected => {
-            if (selected) {
-              setFieldValue(
-                name,
-                multiple
-                  ? selected.map(select => select.value)
-                  : selected.value,
-              )
-            } else {
-              setFieldValue(name, null)
-            }
+      <Select
+        hasError={hasError}
+        multiple={multiple}
+        name={name}
+        onChange={handleChange}
+        options={options}
+        value={selectValue}
+        {...rest}
+      />
 
-            if (onChange) {
-              onChange(selected)
-            }
-          }}
-          options={options}
-          placeholder={placeholder != null ? placeholder : 'Select...'}
-          styles={customStyles}
-          value={
-            multiple
-              ? options.filter(option => (value || []).includes(option.value))
-              : options.filter(option => option.value === value)
-          }
-        />
-        <ErrorMessage component={Error} name={name} />
-      </FieldWithError>
+      <ErrorMessage component={Error} name={name} />
     </Wrapper>
   )
 }
 
 export const ToggleComponent = ({
+  className,
   field,
   form: { setFieldValue, setFieldTouched },
   onClick,
-  label,
-  labelChecked,
-  locked,
-  disabled,
-  'data-test-id': dataTestId,
-  labelPosition,
+  ...rest
 }) => (
   <Wrapper>
     <Toggle
       checked={field.value}
-      data-test-id={dataTestId}
-      disabled={disabled}
-      label={label}
-      labelChecked={labelChecked}
-      labelPosition={labelPosition}
-      locked={locked}
+      className={className}
       name={field.name}
       {...field}
       onClick={value => {
@@ -234,6 +157,7 @@ export const ToggleComponent = ({
           onClick(!field.value)
         }
       }}
+      {...rest}
     />
   </Wrapper>
 )
@@ -257,43 +181,80 @@ export const CheckBoxComponent = ({
   )
 }
 
-export const TextAreaFieldComponent = ({
-  field,
-  form: { errors, touched },
-  ...props
-}) => {
+export const TextAreaFieldComponent = ({ field, form, ...props }) => {
   const { className, inline, label, value, required } = props
   const { name } = { ...field }
 
-  const fieldLabel = `${label}${required ? ' *' : ' *'}`
-
-  const isTouched = get(touched, name)
-  const error = get(errors, name)
-
-  const showError = () => {
-    if (!error) return false
-    if (isTouched) return true
-    return false
-  }
+  const showThisError = showError(name, form)
 
   const validationStatus = () => {
-    if (showError()) return 'error'
+    if (showThisError) return 'error'
     return 'default'
   }
 
   return (
     <Wrapper className={className} inline={inline}>
-      {inline && <Label>{fieldLabel}</Label>}
+      {label && <Label htmlFor={name} required={required} value={label} />}
+
       <FieldWithError>
         <TextArea
-          label={inline ? null : fieldLabel}
           validationStatus={validationStatus()}
           value={value}
           {...props}
           {...field}
         />
+
         <ErrorMessage component={Error} name={name} />
       </FieldWithError>
     </Wrapper>
+  )
+}
+
+export const NumberInputComponent = props => {
+  const { field, form, ...rest } = props
+
+  const { name, value } = field
+  const { handleBlur, setFieldValue } = form
+
+  const handleChange = v => {
+    setFieldValue(name, v)
+  }
+
+  return (
+    <NumberInput
+      name={name}
+      onBlur={handleBlur}
+      onChange={handleChange}
+      value={value}
+      {...rest}
+    />
+  )
+}
+
+export const RadioComponent = props => {
+  const { field, form, onChange, ...rest } = props
+  const { name } = field
+  const { setFieldTouched, setFieldValue } = form
+
+  const handleBlur = () => {
+    setFieldTouched(name)
+  }
+
+  const handleChange = v => {
+    setFieldValue(name, v)
+    onChange && onChange(v)
+  }
+
+  return (
+    <div>
+      <Radio
+        name={name}
+        onBlur={handleBlur}
+        onChange={handleChange}
+        {...rest}
+      />
+
+      <ErrorMessage component={Error} name={name} />
+    </div>
   )
 }

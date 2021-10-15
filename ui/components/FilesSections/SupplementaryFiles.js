@@ -2,21 +2,37 @@
 /* eslint-disable react/prop-types */
 
 import React, { useEffect, useState } from 'react'
+import styled from 'styled-components'
 import moment from 'moment'
+
 import { Link } from '@pubsweet/ui'
+import { grid } from '@pubsweet/ui-toolkit'
+
+import { getDataTableFiles } from './common'
 import useUploadFile from '../../common/useUploadFile'
-import { ButtonGroup, Button, FileSection, Tags, FlexSpace } from '..'
+import { ConfirmDeleteSupplementaryFile } from '../../Pages/Bookmanager/BookComponent'
+
+import {
+  ButtonGroup,
+  Button,
+  FileSection,
+  Tags as TagsDefault,
+  FlexSpace,
+} from '..'
+
 import {
   getDisplayName,
   validateSuplementaryFile,
   validateFileName,
   getDownloadLink,
 } from '../../common/utils'
-import { ConfirmDeleteSupplementaryFile } from '../../Pages/Bookmanager/BookComponent'
-import { getDataTableFiles } from './common'
 
 const ACCEPTED_TYPES_SUPPLEMENTARY =
   '.doc,.docx,application/mswor.pdf,.ppt,.txt,.xml,.csv,.xls ,.mov,.avi,.mpg,.mpeg,.mp4,.mkv,.flv,.wmv,.zip'
+
+const Tags = styled(TagsDefault)`
+  margin: 0 ${grid(1)};
+`
 
 const SupplementaryFiles = ({
   files = [],
@@ -77,7 +93,6 @@ const SupplementaryFiles = ({
     ) || 1)
 
   const tagOptions = [{ label: 'book_pdf', value: 'book_pdf', color: 'red' }]
-  // console.log(supplementary.files.filter(x => x.tag === 'book_pdf').length)
 
   const columns = [
     {
@@ -91,15 +106,12 @@ const SupplementaryFiles = ({
             {showTags && (
               <Tags
                 onChange={selected => {
-                  selected
-                    ? updateTagFile({
-                        fileId: rowData.bcfId,
-                        tag: selected[0]?.value,
-                      })
-                    : updateTagFile({
-                        fileId: rowData.bcfId,
-                        tag: '',
-                      })
+                  const value = selected[0]?.value || ''
+
+                  updateTagFile({
+                    fileId: rowData.bcfId,
+                    tag: value,
+                  })
                 }}
                 options={tagOptions}
                 values={tagOptions.filter(x => x.value === rowData.tag)}

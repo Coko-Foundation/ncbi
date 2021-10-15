@@ -114,26 +114,30 @@ const Separator = styled.div`
 `
 
 const BookComponentPage = props => {
-  const {
-    bookId,
-    bookComponentId,
-    organizationid: organizationId,
-  } = useParams()
+  const { bookId, bookComponentId, organizationId } = useParams()
 
   const history = useHistory()
   const setPageMenu = useMenu()
 
   /* GRAPHQL */
-  const [newBookCompVersion, { loading: loadingNewVersion }] = useMutation(
-    query.NEW_BOOK_COMPONENT_VERSION,
-  )
-
   const { data: organizationData, loading: loadingOrg } = useQuery(
     query.GET_ORGANIZATION,
     {
       variables: { id: organizationId },
     },
   )
+
+  const {
+    data: bookComponentData,
+    // error,
+    loading: loadingBookComponent,
+  } = useQuery(query.GET_BOOK_COMPONENT, {
+    variables: { id: bookComponentId },
+  })
+
+  // if (error) {
+  //   console.error(error)
+  // }
 
   const { loading: loadingBook, data: bookData, subscribeToMore } = useQuery(
     query.GET_BOOK_USERS,
@@ -149,6 +153,10 @@ const BookComponentPage = props => {
     },
   )
 
+  const [newBookCompVersion, { loading: loadingNewVersion }] = useMutation(
+    query.NEW_BOOK_COMPONENT_VERSION,
+  )
+
   useEffect(() => {
     subscribeToMore({
       document: query.CONVERT_SUBSCRIPTION,
@@ -159,13 +167,6 @@ const BookComponentPage = props => {
       variables: { bookId },
     })
   })
-
-  const { data: bookComponentData, loading: loadingBookComponent } = useQuery(
-    query.GET_BOOK_COMPONENT,
-    {
-      variables: { id: bookComponentId },
-    },
-  )
 
   /* DATA WRANGLING */
   const organization = organizationData?.getOrganisation
@@ -202,11 +203,7 @@ const BookComponentPage = props => {
             </BackLink>,
             <BookMetadata book={book} key={uuid()} />,
             <BookSettings book={book} key={uuid()} />,
-            <BookTeams
-              book={book}
-              key={uuid()}
-              organizationid={organizationId}
-            />,
+            <BookTeams book={book} key={uuid()} />,
           ],
           pushRightAfter: 2,
         },
@@ -336,7 +333,7 @@ const BookComponentPage = props => {
             {!loadingBook ? (
               isPart && isWord ? (
                 <BookComponentPart
-                  addBodyToParts={book.settings.add_body_to_parts}
+                  addBodyToParts={book.settings.toc.add_body_to_parts}
                   backPressed={backPressed}
                   bookComponent={bookComponent}
                 />
@@ -344,7 +341,7 @@ const BookComponentPage = props => {
                 <BookComponentTabs
                   book={book}
                   bookComponent={bookComponent}
-                  organizationid={organizationId}
+                  organizationId={organizationId}
                   tabsRightComponent={
                     <RightComponent>
                       <LastPublishedDate bookComponent={bookComponent} />

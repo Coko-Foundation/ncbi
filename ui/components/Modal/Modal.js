@@ -16,7 +16,7 @@ const StyledModal = styled(Modal)`
 `
 
 const ModalStyled = styled.div`
-  background-color: ${th('colorWhite')};
+  background-color: ${th('colorBackground')};
   border: 1px solid rgba(104, 104, 104, 0.3);
   color: ${th('colorText')};
   display: flex;
@@ -29,11 +29,11 @@ const ModalStyled = styled.div`
 `
 
 const ModalComponent = props => {
-  const { children, fullSize, isOpen, onClose, style, width } = props
+  const { children, className, fullSize, isOpen, onClose, style, width } = props
 
   return (
     <StyledModal isOpen={isOpen} onRequestClose={onClose} style={style || {}}>
-      <ModalStyled fullSize={fullSize} width={width}>
+      <ModalStyled className={className} fullSize={fullSize} width={width}>
         {children}
       </ModalStyled>
     </StyledModal>

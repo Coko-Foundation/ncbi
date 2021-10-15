@@ -16,7 +16,7 @@ import Logo from '../../public/bcms-logo.png'
 const Root = styled.nav`
   align-items: center;
   background: ${th('colorPrimary')};
-  color: ${th('colorWhite')};
+  color: ${th('colorTextReverse')};
   display: flex;
   justify-content: space-between;
   min-height: calc(${th('gridUnit')} * 6);
@@ -80,7 +80,7 @@ const MenuItems = styled.div`
 const Item = styled.div`
   align-items: center;
   display: inline-flex;
-  font-family: ${th('fontDefault')};
+  font-family: ${th('fontInterface')};
   height: ${th('menuItemHeight')};
   margin: 0 calc(${th('gridUnit')} / 2);
   min-width: calc(${th('gridUnit')} * 12);
