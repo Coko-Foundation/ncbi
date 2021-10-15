@@ -11,7 +11,7 @@ const [WORD, PDF, XML] = ['word', 'pdf', 'xml']
 const BookManagerPage = ({
   history,
   match: {
-    params: { bookId, organizationid },
+    params: { bookId, organizationId },
   },
 }) => {
   const { data, loading } = useQuery(query.GET_BOOK_USERS, {
@@ -35,7 +35,7 @@ const BookManagerPage = ({
     return (
       <BookChapterProccessed
         history={history}
-        match={{ params: { bookId, organizationid } }}
+        match={{ params: { bookId, organizationId } }}
       />
     )
   // 4. pdf(book procesed),  5.xml (book procesed)
@@ -43,7 +43,7 @@ const BookManagerPage = ({
     return (
       <BookComponentPage
         history={history}
-        match={{ params: { bookId, organizationid } }}
+        match={{ params: { bookId, organizationId } }}
       />
     )
   return <div>unknown workflow</div>

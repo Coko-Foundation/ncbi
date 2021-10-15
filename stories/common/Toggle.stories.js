@@ -1,5 +1,6 @@
 import React, { useState } from 'react'
 import styled from 'styled-components'
+import { lorem } from 'faker'
 
 import Toggle from '../../ui/components/common/Toggle'
 
@@ -25,11 +26,11 @@ export const Base = args => {
 
 Base.args = {
   disabled: false,
-  labelChecked: 'Published ',
+  labelChecked: 'Published',
   label: 'Not Published',
 }
 
-export const BasicLockedToggle = () => {
+export const Locked = () => {
   const [isChecked, setIsChecked] = useState(false)
 
   return (
@@ -45,18 +46,29 @@ export const BasicLockedToggle = () => {
   )
 }
 
-export const withLabelChecked = () => (
-  <Toggle label="Not Admin" labelChecked="Is admin" />
-)
+export const DisabledChecked = () => {
+  return <Toggle checked disabled label="Enable access" labelPosition="left" />
+}
 
-export const withLabelLeft = () => {
+export const DisabledNotChecked = () => {
+  return (
+    <Toggle
+      checked={false}
+      disabled
+      label="Enable access"
+      labelPosition="left"
+    />
+  )
+}
+
+export const WithLabelRight = () => {
   const [isChecked, setIsChecked] = useState(false)
 
   return (
     <Toggle
       checked={isChecked}
       label="Enable access"
-      labelPosition="left"
+      labelPosition="right"
       onClick={() => {
         setIsChecked(!isChecked)
       }}
@@ -75,6 +87,17 @@ export const FullWidthWithLabelLeft = () => {
       onClick={() => {
         setIsChecked(!isChecked)
       }}
+    />
+  )
+}
+
+export const WithDescription = () => {
+  return (
+    <Toggle
+      checked={false}
+      description={lorem.sentences(2)}
+      label="Enable access"
+      labelPosition="left"
     />
   )
 }

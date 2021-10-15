@@ -33,7 +33,7 @@ const TabContainer = styled.div`
 const BookComponentTabs = ({
   book,
   bookComponent,
-  organizationid,
+  organizationId,
   tabsRightComponent,
 }) => {
   const isOldVersion =
@@ -46,14 +46,14 @@ const BookComponentTabs = ({
 
   const isOnlyPreviewerRole = isOnlyPreviewer({
     currentUser,
-    organizationid,
+    organizationId,
     bookId: book.id,
     bookComponentId: bookComponent.id,
   })
 
   const hasOneModifierRoles = hasOneModifierRole({
     currentUser,
-    organizationid,
+    organizationId,
     bookId: book.id,
     bookComponentId: bookComponent.id,
   })
@@ -61,7 +61,7 @@ const BookComponentTabs = ({
   const canPublishBc =
     canPublish({
       currentUser,
-      organizationid,
+      organizationId,
       bookId: book.id,
       bookComponentId: bookComponent.id,
     }) && book.settings.approvalOrgAdminEditor
@@ -124,7 +124,7 @@ const BookComponentTabs = ({
     content: (
       <ManageTeams
         book={book}
-        organizationid={organizationid}
+        organizationId={organizationId}
         values={bookComponent}
       />
     ),

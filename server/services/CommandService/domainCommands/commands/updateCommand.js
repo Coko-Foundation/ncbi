@@ -1,8 +1,5 @@
-/* eslint-disable no-param-reassign */
 const { UserInputError } = require('apollo-server-express')
 
-const has = require('lodash/has')
-const get = require('lodash/get')
 const omit = require('lodash/omit')
 const merge = require('lodash/merge')
 const cloneDeep = require('lodash/cloneDeep')
@@ -10,9 +7,10 @@ const isEmpty = require('lodash/isEmpty')
 const FileType = require('file-type')
 const concat = require('concat-stream')
 
+const { Book, BookComponent, File, Organisation } = require('@pubsweet/models')
 // const { logger } = require('@coko/server')
-const { Book, BookComponent, File } = require('@pubsweet/models')
 
+const DomainTranslation = require('../../../domainTranslation/domainTranslation')
 const DivisionService = require('../../../division/divisionService')
 const BookComponentOrder = require('../../../bookComponent/bookComponentOrder')
 const { domainRequest } = require('../../../axiosService')
@@ -21,26 +19,6 @@ class UpdateCommand {
   // eslint-disable-next-line class-methods-use-this
   title() {
     return 'Domain Book Update Command'
-  }
-
-  ncbi = {
-    attributes: {
-      'toc-max-depth': 'data.settings.toc.tocMaxDepth',
-      'toc-contributors': 'data.settings.toc.contributors',
-      'toc-all-title': 'data.settings.toc.allTitle',
-      'toc-document-history': 'data.settings.toc.documentHistory',
-      'toc-sub-title': 'data.settings.toc.subtitle',
-      'ignore-bookorder': 'data.settings.ignoreBookOrderFile',
-      'issue-versions': 'data.settings.multiplePublishedVersions',
-      'alternate-versions-pdf-book': 'data.wholeBook',
-      'alternate-versions-pdf': 'data.eachChapter',
-      'create-wholebook-pdf': 'data.wholeBook',
-      'create-pdf': 'data.eachChapter',
-      'ukpmc-journal': 'ncbiData.ukpmc-journal',
-    },
-    properties: {
-      entire_journal_open_access: 'ncbiData.entire_journal_open_access',
-    },
   }
 
   constructor(data) {
@@ -104,10 +82,12 @@ class UpdateCommand {
       'getDetails',
     )
 
+    const updateObject = await this.update(ncbiBook)
+
     const { status, data } = await domainRequest(
       `domains/${book.domainId}/`,
       'PATCH',
-      this.update(ncbiBook),
+      updateObject,
     )
 
     if (status === 204 && !isEmpty(this.data)) {
@@ -179,47 +159,27 @@ class UpdateCommand {
     throw new Error('Could not update Book domain')
   }
 
-  update(ncbiBook) {
-    const properties = {}
+  async update(ncbiBook) {
+    const template = ncbiBook
+    const values = cloneDeep(this.data)
 
-    // eslint-disable-next-line no-restricted-syntax
-    for (const key of Object.keys(this.ncbi.properties)) {
-      properties[key] = get(this, this.ncbi.properties[key], false)
+    // publisher for the domain is the abbreviation, not our id
+    if (values.settings.publisher) {
+      const publisherId = values.settings.publisher
+
+      const publisherOrg = await Organisation.query(this.transaction).findById(
+        publisherId,
+      )
+
+      values.settings.publisher = publisherOrg.abbreviation
     }
 
-    ncbiBook.properties = { ...ncbiBook.properties, ...properties }
+    const domainUpdateData = DomainTranslation.createDomainUpdateObjectFromData(
+      template,
+      values,
+    )
 
-    ncbiBook.attributes = ncbiBook.attributes
-      .map(attr => {
-        if (has(this, this.ncbi.attributes[attr.name])) {
-          attr.value = get(this, this.ncbi.attributes[attr.name])
-
-          if (
-            get(this, this.ncbi.attributes[attr.name]) === true ||
-            get(this, this.ncbi.attributes[attr.name]) === false
-          ) {
-            attr.value =
-              get(this, this.ncbi.attributes[attr.name]) === true ? 'yes' : 'no'
-          }
-        } else if (
-          typeof this[this.ncbi.attributes[attr.name]] === 'function'
-        ) {
-          attr.value = this[this.ncbi.attributes[attr.name]]()
-        } else {
-          return null
-        }
-
-        const valueId = attr.restrictions.find(v => v.value === attr.value)
-        attr.value_id = valueId ? valueId.id : attr.value_id
-
-        return {
-          name: attr.name,
-          value: attr.value_id,
-        }
-      })
-      .filter(attr => attr != null)
-
-    return ncbiBook
+    return domainUpdateData
   }
 
   async updateComponentsOrder(restUpdate, book) {

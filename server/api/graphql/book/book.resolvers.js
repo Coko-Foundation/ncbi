@@ -8,6 +8,8 @@ const {
   BookComponent,
   Errors,
   Division,
+  Organisation,
+  Collection,
 } = require('@pubsweet/models')
 
 const { SearchService, Domain, Notify, Chapter } = require('../../../services')
@@ -79,6 +81,11 @@ const getBook = async (_, args, ctx) => {
   bookComponents = bookComponents.slice(start, limit)
 
   return { ...book, bookComponents }
+}
+
+const getSettingsPublisher = async settings => {
+  const publisherId = settings.publisher
+  return await Organisation.query().findById(publisherId).throwIfNotFound()
 }
 
 const updateBook = async (_, { id, input }, ctx) => {
@@ -154,6 +161,9 @@ const updateBookTeamMembers = async (_, { input }, ctx) =>
   )
 
 const getBookDivisions = async (_, { bookId }, ctx) => {}
+
+const getBookCollection = async book =>
+  Collection.query().findById(book.collectionId)
 
 module.exports = {
   Book: {
@@ -233,6 +243,10 @@ module.exports = {
         { eager: '[members.[user, alias]]' },
       )
     },
+    collection: getBookCollection,
+  },
+  SettingsBook: {
+    publisher: getSettingsPublisher,
   },
   Mutation: {
     checkAllBook,

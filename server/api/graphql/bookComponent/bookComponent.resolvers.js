@@ -6,6 +6,7 @@ const { flatten, uniq } = require('lodash')
 const path = require('path')
 const FileType = require('file-type')
 const concat = require('concat-stream')
+const config = require('config')
 
 const {
   getPubsub,
@@ -43,9 +44,7 @@ const getBookComponents = async (_, { bookId }, ctx) => {
 }
 
 const getBookComponent = async (_, { id }, ctx) =>
-  BookComponent.query().findOne({
-    bookComponentVersionId: id,
-  })
+  BookComponent.query().findOne({ bookComponentVersionId: id })
 
 const createNewPublishedVersion = async (_, { id }, context) => {
   const bookComponent = await BookComponent.query().findOne({ id })
@@ -264,12 +263,16 @@ const submitBookComponents = async (_, { bookComponents }, context) => {
         : 'pdfConversion'
     }
 
+    const citationTypeId = config.get('bookSettings.citationTypeIds')[
+      book.settings.citationType
+    ]
+
     const iteration = await PackageCollection.sendForConversion(
       action,
       dbFileModels,
       {
         domain: book.domain,
-        citation_type: book.settings.citationType,
+        citation_type: citationTypeId,
       },
       trx,
     )

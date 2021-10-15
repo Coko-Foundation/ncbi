@@ -63,6 +63,7 @@ const SettingsOrganisation = ({ organization }) => {
                   updateOrg({
                     update: (store, { data: { updateOrganisation } }) => {
                       const data = store.readQuery({
+                        // NOTE: get organisation has been moved to app
                         query: query.GET_ORGANISATION,
                         variables: {
                           id: organization.id,
@@ -79,6 +80,7 @@ const SettingsOrganisation = ({ organization }) => {
                       // // Write our data back to the cache.
                       store.writeQuery({
                         data: newData,
+                        // NOTE: get organisation has been moved to app
                         query: query.GET_ORGANISATION,
                         variables: {
                           id: organization.id,

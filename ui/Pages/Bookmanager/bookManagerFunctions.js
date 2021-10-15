@@ -422,7 +422,7 @@ export const bcListFlatDivison = (data, divisionId) => {
 
   const division = data?.divisions.find(x => x.id === divisionId)
 
-  const sortedDivisionBc = division.bookComponents
+  const sortedDivisionBc = division?.bookComponents
     .map(bcID => dt.find(x => x.id === bcID))
     .filter(x => x.divisionId === divisionId)
 

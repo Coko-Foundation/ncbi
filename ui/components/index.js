@@ -41,6 +41,7 @@ export {
   DocumentIcon,
   Spinner,
   NavBar,
+  Select,
   Tabs,
   Tab,
   Toggle,

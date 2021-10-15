@@ -29,8 +29,10 @@ const GET_BOOK = gql`
       }
       publishedDate
       settings {
-        group_chapters_in_parts
-        add_body_to_parts
+        toc {
+          add_body_to_parts
+          group_chapters_in_parts
+        }
       }
     }
   }
@@ -62,8 +64,10 @@ const GET_DASHBOARD = gql`
             bookComponentVersionId
           }
           settings {
-            group_chapters_in_parts
-            add_body_to_parts
+            toc {
+              group_chapters_in_parts
+              add_body_to_parts
+            }
             chapterIndependently
           }
           organisation {

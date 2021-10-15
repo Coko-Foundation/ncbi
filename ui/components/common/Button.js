@@ -1,8 +1,38 @@
 import React from 'react'
 import PropTypes from 'prop-types'
-import styled from 'styled-components'
+import styled, { css } from 'styled-components'
 import { Button as UIButton, Icon as UIIcon } from '@pubsweet/ui'
 import { th, grid } from '@pubsweet/ui-toolkit'
+
+import DefaultSpinner from './Spinner'
+
+const Spinner = styled(DefaultSpinner)`
+  margin: auto 6px auto 0;
+
+  > div {
+    display: inline-flex;
+    height: ${grid(3)};
+    width: ${grid(3)};
+
+    &:after {
+      border-color: ${props => {
+        const { outlined, status } = props
+        let color = 'colorTextReverse'
+
+        if (outlined) {
+          if (status === 'primary') color = 'colorPrimary'
+          if (status === 'secondary') color = 'colorSecondary'
+          if (status === 'danger') color = 'colorError'
+        }
+
+        return css`
+          ${th(color)} transparent
+        `
+      }} !important;
+      border-width: 2px;
+    }
+  }
+`
 
 const StyledButton = styled(UIButton)`
   background: ${props => {
@@ -29,6 +59,7 @@ const StyledButton = styled(UIButton)`
 
     if (outlined) {
       if (status === 'danger') return th('colorError')
+      if (status === 'secondary') return th('colorSecondary')
       return th('colorPrimary')
     }
 
@@ -36,7 +67,8 @@ const StyledButton = styled(UIButton)`
   }};
 
   cursor: pointer;
-  /* line-height: ${grid(3)}; */
+  display: inline-flex;
+  justify-content: space-around;
   margin: ${grid(0.25)} ${grid(0.25)};
   min-width: auto;
   padding: ${grid(0.25)} ${grid(1.5)};
@@ -115,35 +147,31 @@ const StyledButton = styled(UIButton)`
 `
 
 const Icon = styled(UIIcon)`
-  display: inline-block;
-  height: 24px;
   margin: ${props => {
     const { iconPosition } = props
     if (iconPosition === 'start') return '0 4px 0 0'
     if (iconPosition === 'end') return '0 0 0 4px'
     return '0 auto'
   }};
-  padding: 0;
-  vertical-align: text-bottom;
-
-  svg {
-    display: inline-block;
-    vertical-align: text-bottom;
-  }
+  padding-left: 0;
 `
 
-const Button = ({ children, icon, ...props }) => {
+const Button = props => {
   const {
-    iconPosition,
-    status,
-    outlined,
-    'data-test-id': dataTestId,
-    disabled,
-    onClick,
     className,
-  } = {
-    ...props,
-  }
+    children,
+    'data-test-id': dataTestId,
+
+    disabled,
+    icon,
+    iconPosition,
+    loading,
+    onClick,
+    outlined,
+    status,
+
+    ...rest
+  } = props
 
   let buttonIconColor = ''
 
@@ -168,8 +196,10 @@ const Button = ({ children, icon, ...props }) => {
       onClick={onClick}
       outlined={outlined}
       status={status}
-      {...props}
+      {...rest}
     >
+      {loading && <Spinner outlined={outlined} status={status} />}
+
       {icon && iconPosition === 'start' && (
         <Icon
           color={buttonIconColor}
@@ -178,7 +208,9 @@ const Button = ({ children, icon, ...props }) => {
           {icon}
         </Icon>
       )}
+
       {children}
+
       {icon && iconPosition === 'end' && (
         <Icon
           color={buttonIconColor}
@@ -200,6 +232,8 @@ Button.propTypes = {
   icon: PropTypes.string,
   /** Icon Position (Defines the position of the icon (if is is at the start of the button , or at the end)) */
   iconPosition: PropTypes.oneOf(['start', 'end']),
+  /** Indicates whether the spinner should be displayed */
+  loading: PropTypes.bool,
   /** Makes button a outlined */
   outlined: PropTypes.bool,
 }
@@ -209,6 +243,7 @@ Button.defaultProps = {
   disabled: false,
   icon: null,
   iconPosition: 'start',
+  loading: false,
   outlined: false,
 }
 

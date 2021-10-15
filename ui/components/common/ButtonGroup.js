@@ -3,6 +3,8 @@ import styled from 'styled-components'
 import { grid } from '@pubsweet/ui-toolkit'
 
 const Wrapper = styled.div`
+  display: inline-flex;
+
   > button {
     margin: 0 ${grid(0.5)};
   }

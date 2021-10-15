@@ -9,6 +9,7 @@ Base.args = {
   status: 'primary',
   icon: 'plus-circle',
   iconPosition: 'start',
+  loading: false,
 }
 
 export const Primary = () => <Button status="primary">Publish</Button>
@@ -57,6 +58,18 @@ export const FilterButton = () => <Button icon="filter" outlined />
 
 export const IconOnlyButtonDanger = () => (
   <Button icon="trash-2" outlined status="danger" />
+)
+
+export const LoadingPrimary = () => (
+  <Button loading status="primary">
+    Saving
+  </Button>
+)
+
+export const FullWidth = () => (
+  <Button status="primary" style={{ width: '100%' }}>
+    Yes
+  </Button>
 )
 
 export default {

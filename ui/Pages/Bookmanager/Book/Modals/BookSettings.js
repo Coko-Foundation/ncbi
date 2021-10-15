@@ -1,10 +1,12 @@
 /* eslint-disable react/prop-types */
-import React, { useState, useRef } from 'react'
+import React, { useContext, useState, useRef } from 'react'
 import { useMutation } from '@apollo/client'
 import { getOperationName } from '@apollo/client/utilities'
 import styled from 'styled-components'
+
 import { Action as ActionButton } from '@pubsweet/ui'
 import { th, darken } from '@pubsweet/ui-toolkit'
+
 import {
   Modal,
   ModalBody,
@@ -14,8 +16,13 @@ import {
   FixedLoader,
   Notification,
 } from '../../../../components'
-import { FormBookSettings } from '../Form'
 
+import BookSettingsForm from '../../../../components/BookSettings'
+import {
+  bookAPIToBookSettings,
+  bookSettingsToBookAPI,
+} from '../../../../../app/pages/_helpers'
+import CurrentUserContext from '../../../../../app/userContext'
 import query from '../../graphql'
 
 const BookTitle = styled.span`
@@ -30,57 +37,120 @@ const Root = styled.div`
 
 export default ({ book }) => {
   const [modalIsOpen, setIsOpen] = useState(false)
-  const modalRef = useRef(null)
-  const [updateBookMetadata, { loading }] = useMutation(query.UPDATE_BOOK)
+  const formRef = useRef(null)
+  const { currentUser } = useContext(CurrentUserContext)
+
+  const organizationId = book.organisation.id
+
+  const {
+    orgAdminForOrganisation,
+    editorForOrganisation,
+    isSysAdmin,
+  } = currentUser.auth
+
+  const isOrgAdmin = orgAdminForOrganisation.includes(organizationId)
+  const isEditor = editorForOrganisation.includes(organizationId)
+
+  const { workflow } = book
+
+  const bookType = book.settings.chapterIndependently
+    ? 'chapterProcessed'
+    : 'wholeBook'
+
+  const initialFormValues = bookAPIToBookSettings(book)
+
+  const publisherOptions = book.organisation.publisherOptions.map(
+    publisher => ({
+      value: publisher.id,
+      label: publisher.name,
+    }),
+  )
+
+  const collectionOptions = book.organisation.collections.map(collection => ({
+    value: collection.id,
+    label: collection.title,
+  }))
+
+  const [updateBook, { loading }] = useMutation(query.UPDATE_BOOK)
+
+  const handleClickButton = () => {
+    setIsOpen(true)
+  }
+
+  const handleClickCancel = () => {
+    setIsOpen(false)
+  }
+
+  const handleClickSave = () => {
+    formRef.current.handleSubmit()
+  }
+
+  const handleSubmit = values => {
+    const toSend = bookSettingsToBookAPI(values)
+
+    delete toSend.workflow
+
+    updateBook({
+      refetchQueries: [getOperationName(query.GET_BOOK_USERS)],
+      variables: { id: book.id, input: toSend },
+    })
+      .then(() => {
+        setIsOpen(false)
+      })
+      .catch(res => {
+        console.error(res)
+
+        Notification({
+          message: `Could not update - ${res.message}`,
+          type: 'danger',
+          title: 'Error',
+        })
+      })
+  }
+
+  const closeModal = () => {
+    setIsOpen(false)
+  }
+
   return (
     <Root>
       <ActionButton
         data-test-id="bookSettings"
-        onClick={e => {
-          setIsOpen(true)
-        }}
+        onClick={handleClickButton}
         outline
       >
         Settings
       </ActionButton>
 
-      <Modal isOpen={modalIsOpen}>
-        <ModalHeader hideModal={() => setIsOpen(false)}>
+      <Modal isOpen={modalIsOpen} onClose={closeModal}>
+        <ModalHeader hideModal={closeModal}>
           Settings: <BookTitle>{book.title}</BookTitle>
         </ModalHeader>
 
         <ModalBody>
-          <FormBookSettings formikFormRef={modalRef} values={book} />
+          <BookSettingsForm
+            collectionOptions={collectionOptions}
+            // contentType
+            initialFormValues={initialFormValues}
+            // inCollection
+            // inFundedCollection
+            innerRef={formRef}
+            isEditor={isEditor}
+            isOrgAdmin={isOrgAdmin}
+            isSysAdmin={isSysAdmin}
+            onSubmit={handleSubmit}
+            publisherOptions={publisherOptions}
+            type={bookType}
+            variant="bookSettings"
+            workflow={workflow}
+          />
         </ModalBody>
 
         <ModalFooter>
           <Button
             data-test-id="save-book-settings"
             disabled={loading}
-            onClick={async () => {
-              const formData = await modalRef.current.triggerSave()
-
-              if (formData) {
-                delete formData.workflow
-
-                updateBookMetadata({
-                  refetchQueries: [getOperationName(query.GET_BOOK_USERS)],
-                  variables: { id: book.id, input: formData },
-                })
-                  .then(() => {
-                    setIsOpen(false)
-                  })
-                  .catch(res => {
-                    console.error(res)
-
-                    Notification({
-                      message: `Could not update - ${res.message}`,
-                      type: 'danger',
-                      title: 'Error',
-                    })
-                  })
-              }
-            }}
+            onClick={handleClickSave}
             status="primary"
           >
             {loading ? 'Saving...' : 'Save'}
@@ -88,7 +158,7 @@ export default ({ book }) => {
 
           <Button
             data-test-id="cancel-book-metadata"
-            onClick={() => setIsOpen(false)}
+            onClick={handleClickCancel}
             outlined
             status="primary"
           >

@@ -76,7 +76,6 @@ const createBook = async (input, graphqlQuery) => {
             settings {
               chapterIndependently
               multiplePublishedVersions
-              publishPdfDownload
               wholeBook
               eachChapter
             }
@@ -180,7 +179,6 @@ describe.skip('Book GraphQL', () => {
         wholeBook: false,
         eachChapter: true,
         multiplePublishedVersions: true,
-        publishPdfDownload: false,
       },
       title: 'test book',
       workflow: 'word',
@@ -217,7 +215,6 @@ describe.skip('Book GraphQL', () => {
         wholeBook: false,
         eachChapter: true,
         multiplePublishedVersions: true,
-        publishPdfDownload: false,
       },
       title: 'test book',
       workflow: 'word',
@@ -272,7 +269,6 @@ describe.skip('Book GraphQL', () => {
               wholeBook
               eachChapter
               multiplePublishedVersions
-              publishPdfDownload
             }
             metadata {
               author {
@@ -326,7 +322,6 @@ describe.skip('Book GraphQL', () => {
         wholeBook: false,
         eachChapter: true,
         multiplePublishedVersions: true,
-        publishPdfDownload: false,
       },
       title: 'test book',
       workflow: 'word',

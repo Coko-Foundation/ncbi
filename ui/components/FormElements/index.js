@@ -1,4 +1,3 @@
-export { default as SelectField } from './SelectField'
 export { default as FormWrapper } from './AuthFormWrapper'
 export { default as SuccessText } from './SuccessText'
 export { default as Label } from './Label'
@@ -7,6 +6,7 @@ export {
   TextFieldComponent,
   SelectComponent,
   CheckBoxComponent,
+  RadioComponent,
   ToggleComponent,
   TextAreaFieldComponent,
 } from './FormikElements'

@@ -12,7 +12,6 @@ const {
 } = require('@pubsweet/models')
 
 const VendorMeta = require('../../../xmlBaseModel/builder/vendorMeta')
-
 const DivisionService = require('../../../division/divisionService')
 
 class CreateCommand {

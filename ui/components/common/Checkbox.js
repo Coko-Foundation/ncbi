@@ -91,13 +91,14 @@ Checkbox.propTypes = {
   /** Checkbox label */
   label: PropTypes.string,
   /** Input name */
-  name: PropTypes.string.isRequired,
+  name: PropTypes.string,
 }
 
 Checkbox.defaultProps = {
   checked: false,
   disabled: false,
   label: null,
+  name: null,
 }
 
 export default Checkbox

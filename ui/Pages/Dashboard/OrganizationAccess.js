@@ -1,11 +1,13 @@
 /* eslint-disable react/prop-types */
-import React, { useState } from 'react'
+import React, { useContext, useState } from 'react'
 import { Action as ActionButton } from '@pubsweet/ui'
 
+import CurrentUserContext from '../../../app/userContext'
 import { AccessModal } from './Organization'
 
-export default ({ currentUser }) => {
+const OrganizationAccess = () => {
   const [modalIsOpen, setIsOpen] = useState(false)
+  const { currentUser } = useContext(CurrentUserContext)
 
   return (
     <>
@@ -34,3 +36,5 @@ export default ({ currentUser }) => {
     </>
   )
 }
+
+export default OrganizationAccess

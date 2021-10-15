@@ -12,7 +12,7 @@ import { th } from '@pubsweet/ui-toolkit'
 const Root = styled.nav`
   align-items: center;
   display: flex;
-  height: calc(${th('gridUnit')} * 4);
+  /* height: calc(${th('gridUnit')} * 4); */
   justify-content: space-between;
   margin-left: calc(${th('gridUnit')} * 2);
   margin-right: calc(${th('gridUnit')} * 2);
