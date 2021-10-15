@@ -13,6 +13,8 @@ import {
 } from '../graphql/createBook'
 import { bookSettingsToBookAPI, bookAPIToBookSettings } from './_helpers'
 
+import { Notification } from '../../ui/components'
+
 const CreateBook = props => {
   const history = useHistory()
   const { organizationId } = useParams()
@@ -78,6 +80,12 @@ const CreateBook = props => {
       })
       .catch(err => {
         console.error(err)
+
+        Notification({
+          message: `Could not create book - ${err.detail}`,
+          type: 'danger',
+          title: 'Error',
+        })
       })
   }
 
@@ -114,6 +122,12 @@ const CreateBook = props => {
       })
       .catch(err => {
         console.error(err)
+
+        Notification({
+          message: `Could not update book - ${err.detail}`,
+          type: 'danger',
+          title: 'Error',
+        })
       })
   }
 
