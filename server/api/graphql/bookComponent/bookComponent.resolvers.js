@@ -437,7 +437,7 @@ const updateBookComponentOrder = async (
 }
 
 const publishBookComponents = async (_, { bookComponent }, ctx) => {
-  let publishedBookComponents = []
+  const publishedBookComponents = []
 
   // eslint-disable-next-line no-plusplus
   for (let i = 0, len = bookComponent.length; i < len; i++) {
@@ -448,18 +448,7 @@ const publishBookComponents = async (_, { bookComponent }, ctx) => {
     )
   }
 
-  publishedBookComponents = publishedBookComponents.filter(d => !!d)
-
-  if (publishedBookComponents.length) {
-    ctx.connectors.Events.model.notify('published', {
-      data: publishedBookComponents,
-      user: ctx.user,
-    })
-  }
-
-  if (publishedBookComponents.every(d => d === false)) return []
-
-  return publishedBookComponents
+  return publishedBookComponents.filter(d => !!d)
 }
 
 const addBookComponent = async (_, { id: bookId, input }, context) => {
