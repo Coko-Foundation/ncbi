@@ -6,6 +6,7 @@ const {
   BookComponent,
   Channel,
   Book,
+  Errors,
   NcbiNotificationMessage,
   BookComponentFile,
   Issue,
@@ -68,6 +69,10 @@ class NewVersionCommand {
       .andWhere('bookComponentId', this.data.id)
 
     await Issue.query(trx)
+      .patch({ bookComponentId: savedPreviousComponent.id })
+      .andWhere('bookComponentId', this.data.id)
+
+    await Errors.query(trx)
       .patch({ bookComponentId: savedPreviousComponent.id })
       .andWhere('bookComponentId', this.data.id)
 
