@@ -190,18 +190,19 @@ input CreateBookInput {
 }
 
 input UpdateInput {
-  title: String
-  fileCover: Upload
-  fileAbstract: Upload
-  subTitle: String
-  altTitle: String
-  edition: String
   abstract: String
   abstractTitle: String
+  altTitle: String
+  bookSubmitId: String
+  collection: ID
+  domain: String
+  edition: String
+  fileAbstract: Upload
+  fileCover: Upload
   metadata: MetadataBookInput
   settings: SettingsBookInput
-  domain: String
-  bookSubmitId: String
+  subTitle: String
+  title: String
 }
 
 input MetadataBookInput {

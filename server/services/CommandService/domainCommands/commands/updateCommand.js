@@ -164,7 +164,7 @@ class UpdateCommand {
     const values = cloneDeep(this.data)
 
     // publisher for the domain is the abbreviation, not our id
-    if (values.settings.publisher) {
+    if (values.settings && values.settings.publisher) {
       const publisherId = values.settings.publisher
 
       const publisherOrg = await Organisation.query(this.transaction).findById(

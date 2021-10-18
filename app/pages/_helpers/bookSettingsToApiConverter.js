@@ -2,6 +2,8 @@ import get from 'lodash/get'
 import set from 'lodash/set'
 import isNil from 'lodash/isNil'
 
+const nestedObjectList = ['collection', 'publisher']
+
 const mapper = {
   addBodyToParts: 'settings.toc.add_body_to_parts',
   bookLevelAffiliationStyle: 'settings.bookLevelAffiliationStyle',
@@ -10,7 +12,7 @@ const mapper = {
   chapterLevelAffiliationStyle: 'settings.chapterLevelAffiliationStyle',
   conversionWorkflow: 'workflow',
   citationType: 'settings.citationType',
-  collection: 'collection.id',
+  collection: 'collection',
   createBookLevelPdf: 'settings.createWholebookPdf',
   createChapterLevelPdf: 'settings.createPdf',
   createVersionLink: 'settings.createVersionLink',
@@ -23,7 +25,7 @@ const mapper = {
   indexChaptersInPubmed: 'settings.indexChaptersInPubmed',
   indexInPubmed: 'settings.indexInPubmed',
   orderChaptersBy: 'settings.toc.order_chapters_by',
-  publisher: 'settings.publisher.id',
+  publisher: 'settings.publisher',
   publisherUrl: 'settings.publisherUrl',
   questionAnswerStyle: 'settings.questionAnswerStyle',
   referenceListStyle: 'settings.referenceListStyle',
@@ -83,10 +85,16 @@ export const bookAPIToBookSettings = values => {
   Object.keys(thisMapper).forEach(key => {
     const value = get(values, key)
 
-    // if (!isNil(value)) {
     const mappedKey = thisMapper[key]
-    formValues[mappedKey] = value
-    // }
+
+    // Some fields will return an object
+    // eg. publisher = { id: '1', ...otherProperties }
+    // Capture the id and pass it down
+    if (nestedObjectList.includes(mappedKey) && value && value.id) {
+      formValues[mappedKey] = value.id
+    } else {
+      formValues[mappedKey] = value
+    }
   })
 
   const { chapterIndependently } = values.settings
