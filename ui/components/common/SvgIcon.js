@@ -106,7 +106,12 @@ const SvgIcon = ({ className, name, theme, ...rest }) => {
 
 SvgIcon.propTypes = {
   /** Name of the icon you want rendered */
-  name: PropTypes.oneOf(['book', 'bookWithChapters', 'collection']).isRequired,
+  name: PropTypes.oneOf([
+    'book',
+    'bookWithChapters',
+    'collection',
+    'organization',
+  ]).isRequired,
 }
 
 export default withTheme(SvgIcon)
