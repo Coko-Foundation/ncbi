@@ -135,8 +135,13 @@ const validateDate = (value, dateformat) => {
   let error
 
   if (value) {
+    if (value.indexOf('/') === 0) {
+      value = value.slice(1)
+    }
+
     if (dateformat !== YearRange) {
       const isValidDate =
+        moment(value, MonthYear, true).isValid() ||
         moment(value, DayMonthYear, true).isValid() ||
         moment(value, dateformat, true).isValid() ||
         moment(value, StandartFormat, true).isValid() ||
@@ -155,18 +160,22 @@ const validateDate = (value, dateformat) => {
   return error
 }
 
+const getStandartDate = date => {
+  if (date.indexOf('/') === 0)
+    return moment(date.slice(1), MonthYear).format(StandartFormat)
+  return moment(date, DayMonthYear).format(StandartFormat)
+}
+
 // #endregion
-const BookComponentMetadata = ({ values, dateformat }) => {
+const BookComponentMetadata = ({ values }) => {
   const { s } = useContext(ConstantsContext)
 
   const [updateBookComponent, { loading: updateingMeta, error }] = useMutation(
     query.UPDATE_BOOK_COMPONENT,
   )
 
-  const getStandartDate = date =>
-    date ? moment(date, DayMonthYear).format(StandartFormat) : null
-
-  return values && dateformat ? (
+  const dateformat = 'DD/MM/YYYY'
+  return values ? (
     <Wrapper>
       <Formik
         initialValues={values}
