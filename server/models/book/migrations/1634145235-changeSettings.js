@@ -14,9 +14,15 @@ exports.up = async knex => {
 
       return Promise.all(
         books.map(book => {
-          const { settings } = book
+          const { organisationId, settings } = book
+
           if (!settings) return null
           const patchData = { ...settings }
+          const organizationId = organisationId
+
+          if (!organisationId) {
+            throw new Error(`Organization id not found for book ${book.id}`)
+          }
 
           /**
            * citationType:
@@ -160,7 +166,7 @@ exports.up = async knex => {
            * the book belongs to.
            */
 
-          patchData.publisher = book.organizationId
+          patchData.publisher = organizationId
 
           /**
            * Patch the settings
