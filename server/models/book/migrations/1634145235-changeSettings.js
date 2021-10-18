@@ -128,6 +128,41 @@ exports.up = async knex => {
           }
 
           /**
+           * publishPdfDownload & ignoreBookOrderFile:
+           * These settings are not used anymore.
+           */
+
+          if (has(settings, 'publishPdfDownload')) {
+            delete patchData.publishPdfDownload
+          }
+
+          if (has(settings, 'ignoreBookOrderFile')) {
+            delete patchData.ignoreBookOrderFile
+          }
+
+          /**
+           * There must have been some iterations where an invalid setting
+           * "requireApprovalPreview" was being written in the book settings.
+           * Remove it completely. No need to reassign to a new value, as the
+           * value exists in the "approvalPreviewer" setting.
+           */
+
+          if (has(settings, 'requireApprovalPreview')) {
+            delete patchData.requireApprovalPreview
+          }
+
+          /**
+           * Existing books don't have a publisher field in their settings.
+           * This field is an organization id, which when asked for by the UI
+           * will run a `findById`, so it needs to exist.
+           *
+           * Make the publisher for all existing books the organization that
+           * the book belongs to.
+           */
+
+          patchData.publisher = book.organizationId
+
+          /**
            * Patch the settings
            */
 
