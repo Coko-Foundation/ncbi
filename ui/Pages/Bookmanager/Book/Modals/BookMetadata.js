@@ -103,7 +103,10 @@ export default ({ book }) => {
                 omit(item, ['id']),
               )
 
-              submitData.metadata = omit(submitData.metadata, ['custom'])
+              submitData.metadata = omit(submitData.metadata, [
+                'custom',
+                'pubDate.type',
+              ])
 
               if (submitData) {
                 await updateBookMetadata({

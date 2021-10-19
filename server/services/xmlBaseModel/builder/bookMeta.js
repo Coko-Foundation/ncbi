@@ -17,7 +17,8 @@ class BookMeta extends XmlBuilder {
   get children() {
     let contribGroup = ''
     let bookTitleGroup = ''
-    let pubDate = ''
+    let pubDateStart = ''
+    let pubDateEnd = ''
     let publisher = ''
 
     if (
@@ -35,11 +36,38 @@ class BookMeta extends XmlBuilder {
       bookTitleGroup = new BookTitleGroup(this.data)
     }
 
-    if (this.data.metadata && this.data.metadata.pub_date !== '') {
-      pubDate = new PubDate({
-        date: this.data.metadata.pub_date,
-        format: this.data.settings.formatPublicationDate,
-      })
+    if (this.data.metadata) {
+      if (
+        this.data.metadata.pubDate &&
+        this.data.metadata.pubDate.dateType === 'pubr'
+      ) {
+        pubDateStart = new PubDate({
+          pubDate: {
+            ...this.data.metadata.pubDate,
+            date: {
+              ...this.data.metadata.pubDate.date,
+              year: this.data.metadata.pubDate.dateRange.startYear,
+            },
+          },
+        })
+
+        pubDateEnd = new PubDate({
+          pubDate: {
+            ...this.data.metadata.pubDate,
+            date: {
+              ...this.data.metadata.pubDate.date,
+              year: this.data.metadata.pubDate.dateRange.endYear,
+            },
+          },
+        })
+      } else if (
+        this.data.metadata.pubDate &&
+        this.data.metadata.pubDate.dateType === 'pub'
+      ) {
+        pubDateStart = new PubDate({
+          pubDate: this.data.metadata.pubDate,
+        })
+      }
     }
 
     if (
@@ -49,7 +77,7 @@ class BookMeta extends XmlBuilder {
       publisher = new Publisher(this.data.metadata)
     }
 
-    return [bookTitleGroup, contribGroup, pubDate, publisher]
+    return [bookTitleGroup, contribGroup, pubDateStart, pubDateEnd, publisher]
   }
 
   contentHook(content) {
