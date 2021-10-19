@@ -125,7 +125,7 @@ class Book extends BaseModel {
             author: [],
             editor: [],
             language: 'en',
-            pub_date: null,
+            pubDate: {},
             pub_loc: '',
             pub_name: '',
             copyrightStatement: '',
@@ -173,9 +173,58 @@ class Book extends BaseModel {
             language: {
               type: string,
             },
-            pub_date: {
-              default: '',
-              ...stringNullable,
+            pubDate: {
+              additionalProperties: false,
+              default: {
+                dateType: null,
+                publicationFormat: null,
+                date: {
+                  day: null,
+                  month: null,
+                  year: null,
+                },
+                dateRange: {
+                  startYear: null,
+                  endYear: null,
+                },
+              },
+              properties: {
+                default: {
+                  dateType: null,
+                  publicationFormat: null,
+                },
+                dateType: stringNullable,
+                publicationFormat: stringNullable,
+                date: {
+                  additionalProperties: false,
+                  properties: {
+                    day: stringNullable,
+                    month: stringNullable,
+                    year: stringNullable,
+                    startYear: stringNullable,
+                    endYear: stringNullable,
+                  },
+                  default: {
+                    day: null,
+                    month: null,
+                    year: null,
+                  },
+                  type: ['object'],
+                },
+                dateRange: {
+                  additionalProperties: false,
+                  properties: {
+                    startYear: stringNullable,
+                    endYear: stringNullable,
+                  },
+                  default: {
+                    startYear: null,
+                    endYear: null,
+                  },
+                  type: ['object'],
+                },
+              },
+              type: ['object'],
             },
             pub_loc: stringNullable,
             pub_name: stringNullable,

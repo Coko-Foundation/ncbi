@@ -418,7 +418,19 @@ const GET_BOOK_USERS = gql`
         }
         catalogId
         language
-        pub_date 
+        pubDate {
+          dateType
+          publicationFormat
+          date {
+            day
+            month
+            year
+          }
+          dateRange {
+            startYear
+            endYear
+          }
+        }  
         pub_loc
         pub_name
         copyrightStatement
@@ -432,7 +444,6 @@ const GET_BOOK_USERS = gql`
         ccLicenseType
         otherLicenseType
         licenseStatement
-        publicationType
         custom {
                 type
                 value
@@ -471,7 +482,19 @@ const UPDATE_BOOK = gql`
         }
         catalogId
         language
-        pub_date 
+        pubDate {
+          dateType
+          publicationFormat
+          date {
+            day
+            month
+            year
+          }
+          dateRange {
+            startYear
+            endYear
+          }
+        }  
         pub_loc
         pub_name
         copyrightStatement
@@ -485,7 +508,6 @@ const UPDATE_BOOK = gql`
         ccLicenseType
         otherLicenseType
         licenseStatement
-        publicationType
         custom {
           type
           value

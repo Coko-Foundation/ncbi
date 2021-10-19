@@ -163,6 +163,14 @@ const convertStringToDate = (format, dateString) => {
   return returnObject
 }
 
+const convertDateToObj = (_format, day, month, year, year2) => {
+  if (_format === YearRange) {
+    return { startYear: String(year), endYear: String(year2) }
+  }
+
+  return { day: String(day), month: String(month), year: String(year) }
+}
+
 const convertDateToString = (_format, _day, _month, _year, _year2) => {
   let date = ''
 
@@ -201,6 +209,7 @@ const DateFields = ({
   field,
   label,
   form: { setFieldValue, validateForm },
+  shuldReturnObject = false,
 }) => {
   // conditions to show the fields
   const showDay = format === DayMonthYear
@@ -221,20 +230,34 @@ const DateFields = ({
 
   useEffect(() => {
     if (day || month || year || year2) {
-      const dt = convertDateToString(format, day, month, year, year2)
+      const dt = shuldReturnObject
+        ? convertDateToObj(format, day, month, year, year2)
+        : convertDateToString(format, day, month, year, year2)
+
       setFieldValue(field.name, dt)
+
       validateForm()
     }
   }, [day, month, year, year2])
 
   useEffect(() => {
-    const dateObject = convertStringToDate(format, field.value)
+    if (typeof field.value === 'string') {
+      const dateObject = convertStringToDate(format, field.value)
 
-    if (dateObject) {
-      setDay(dateObject.day)
-      setMonth(dateObject.month)
-      setYear(dateObject.year)
-      setYear2(dateObject.year2)
+      if (dateObject) {
+        setDay(dateObject.day)
+        setMonth(dateObject.month)
+        setYear(dateObject.year)
+        setYear2(dateObject.year2)
+      }
+    } else if (format === YearRange) {
+      setYear(field.value.startYear)
+      setYear2(field.value.endYear)
+    } else {
+      setDay(field.value.day)
+      setMonth(field.value.month)
+      setYear(field.value.year)
+      setYear2(field.value.year2)
     }
   }, [])
 
@@ -287,7 +310,12 @@ const DateFields = ({
     setMonth('')
     setYear('')
     setYear2('')
-    setFieldValue(field.name, '')
+
+    const dt = shuldReturnObject
+      ? convertDateToObj(format, day, month, year, year2)
+      : ''
+
+    setFieldValue(field.name, dt)
   }
   // #endregion
 

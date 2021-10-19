@@ -1,12 +1,4 @@
 /* eslint-disable class-methods-use-this */
-const moment = require('moment')
-
-const {
-  logger: { getRawLogger },
-} = require('@coko/server')
-
-const logger = getRawLogger()
-
 const XmlBuilder = require('./xmlBuilder')
 
 class PubDate extends XmlBuilder {
@@ -20,23 +12,20 @@ class PubDate extends XmlBuilder {
 
   get attributes() {
     return {
-      'date-type': 'pubr',
-      'publication-format': 'electronic',
+      'date-type': this.data.pubDate.dateType,
+      'publication-format': this.data.pubDate.publicationFormat,
     }
   }
 
   content() {
-    const year = this.data.date
-      ? moment(this.data.date, this.data.format).format('YYYY')
-      : ''
+    const { day, year, month } = this.data.pubDate.date
 
-    logger.info(
-      `build xml pub Date: ${this.data.date}, format: ${
-        this.data.format
-      } : result ${moment(this.data.date, this.data.format).format('YYYY')} `,
-    )
+    let content = ''
+    if (day) content = `${content}<day>${day}</day>`
+    if (month) content = `${content}<month>${month}</month>`
+    if (year) content = `${content}<year>${year}</year>`
 
-    return `<year>${year}</year>`
+    return content
   }
 }
 
