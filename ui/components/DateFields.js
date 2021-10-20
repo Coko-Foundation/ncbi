@@ -254,10 +254,10 @@ const DateFields = ({
       setYear(field.value.startYear)
       setYear2(field.value.endYear)
     } else {
-      setDay(field.value.day)
-      setMonth(field.value.month)
-      setYear(field.value.year)
-      setYear2(field.value.year2)
+      setDay(field.value?.day)
+      setMonth(field.value?.month)
+      setYear(field.value?.year)
+      setYear2(field.value?.year2)
     }
   }, [])
 
