@@ -54,7 +54,10 @@ const findSpecifiedTeam = (teams, teamname, exclude, allTeams) => {
 
   const finalTeam = foundTeam.members
     .filter(el => {
-      return exclude.members.findIndex(x => x.user.id === el.user.id) === -1
+      return (
+        el.status === 'enabled' &&
+        exclude.members.findIndex(x => x.user.id === el.user.id) === -1
+      )
     })
     .map(tm => ({
       value: tm.user.id,
