@@ -21,6 +21,87 @@ import {
 
 import { CreateBook, Organization } from './pages'
 
+const getAccessedOrganizations = currentUser => {
+  const accessedORgs = currentUser.organisations.filter(x => {
+    const userRole = x.teams.find(y => y.role === 'user')
+    const member = userRole?.members.find(mem => mem.user.id === currentUser.id)
+    return member.status === 'enabled'
+  })
+
+  return accessedORgs
+}
+
+const getOrganizationComponent = props => {
+  const { currentUser } = useContext(CurrentUserContext)
+  const [loading, setIsLoading] = useState(true)
+
+  useEffect(() => {
+    setIsLoading(false)
+  }, [currentUser])
+
+  if (!loading && currentUser) {
+    const accesedOrgs = getAccessedOrganizations(currentUser)
+
+    if (
+      currentUser?.auth.isSysAdmin ||
+      currentUser?.auth.isPDF2XMLVendor ||
+      accesedOrgs.find(x => x.id === props.match.params.organizationId)
+    ) {
+      return <Organization {...props} />
+    }
+
+    return <Redirect to="/organizations" />
+  }
+
+  return 'loading'
+}
+
+const getDashboardComponent = props => {
+  const { currentUser } = useContext(CurrentUserContext)
+  const [loading, setIsLoading] = useState(true)
+
+  useEffect(() => {
+    setIsLoading(false)
+  }, [currentUser])
+
+  if (!loading && currentUser) {
+    if (currentUser?.auth.isSysAdmin || currentUser?.auth.isPDF2XMLVendor) {
+      return <SysAdminPage {...props} />
+    }
+
+    return <Redirect to="/organizations" />
+  }
+
+  return 'Loading...'
+}
+
+const getOrganizationListComponent = props => {
+  const { currentUser } = useContext(CurrentUserContext)
+  const [loading, setIsLoading] = useState(true)
+
+  useEffect(() => {
+    setIsLoading(false)
+  }, [currentUser])
+
+  if (!loading && currentUser) {
+    if (currentUser?.auth.isSysAdmin || currentUser?.auth.isPDF2XMLVendor) {
+      return <Redirect to="/dashboard" />
+    }
+
+    if (getAccessedOrganizations(currentUser).length !== 1) {
+      return <OrganizationsPage {...props} />
+    }
+
+    return (
+      <Redirect
+        to={`/organizations/${getAccessedOrganizations(currentUser)[0].id}`}
+      />
+    )
+  }
+
+  return 'Loading...'
+}
+
 const routes = (
   <App>
     <PageLayout navComponent={Navigation} padPages={false}>
@@ -40,67 +121,19 @@ const routes = (
         />
 
         <PrivateRoute
-          component={props => {
-            const { currentUser } = useContext(CurrentUserContext)
-            const [loading, setIsLoading] = useState(true)
-
-            useEffect(() => {
-              setIsLoading(false)
-            }, [currentUser])
-
-            if (!loading && currentUser) {
-              if (
-                currentUser?.auth.isSysAdmin ||
-                currentUser?.auth.isPDF2XMLVendor
-              ) {
-                return <Redirect to="/dashboard" />
-              }
-
-              if (currentUser?.organisations.length !== 1) {
-                return <OrganizationsPage {...props} />
-              }
-
-              return (
-                <Redirect
-                  to={`/organizations/${currentUser?.organisations[0].id}`}
-                />
-              )
-            }
-
-            return 'Loading...'
-          }}
+          component={getOrganizationListComponent}
           exact
           path="/organizations"
         />
 
         <PrivateRoute
-          component={props => {
-            const { currentUser } = useContext(CurrentUserContext)
-            const [loading, setIsLoading] = useState(true)
-
-            useEffect(() => {
-              setIsLoading(false)
-            }, [currentUser])
-
-            if (!loading && currentUser) {
-              if (
-                currentUser?.auth.isSysAdmin ||
-                currentUser?.auth.isPDF2XMLVendor
-              ) {
-                return <SysAdminPage {...props} />
-              }
-
-              return <Redirect to="/organizations" />
-            }
-
-            return 'Loading...'
-          }}
+          component={getDashboardComponent}
           exact
           path="/dashboard"
         />
 
         <PrivateRoute
-          component={Organization}
+          component={getOrganizationComponent}
           exact
           path="/organizations/:organizationId"
         />

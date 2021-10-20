@@ -17,7 +17,6 @@ const Organization = () => {
   const history = useHistory()
   const { organizationId } = useParams()
   const { currentUser } = useContext(CurrentUserContext)
-
   // QUERIES
 
   const { loading, data } = useQuery(GET_ORGANIZATION, {

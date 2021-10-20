@@ -57,6 +57,20 @@ const OrganizationsPage = props => {
     },
   ]
 
+  const getAccessedOrganizations = () => {
+    const accessedORgs = currentUser.organisations.filter(x => {
+      const userRole = x.teams.find(y => y.role === 'user')
+
+      const member = userRole?.members.find(
+        mem => mem.user.id === currentUser.id,
+      )
+
+      return member.status === 'enabled'
+    })
+
+    return accessedORgs
+  }
+
   return (
     <Root>
       <div>
@@ -64,7 +78,7 @@ const OrganizationsPage = props => {
       </div>
       <TableLocalData
         columns={columns}
-        dataTable={currentUser?.organisations || []}
+        dataTable={getAccessedOrganizations() || []}
         headerHeight={40}
         key="usersPage"
         noDataMessage={s('pages.noOrgAssigned')}
