@@ -15,8 +15,10 @@ const ModalFooterStyled = styled.div`
   }
 `
 
-const ModalFooter = ({ children, borderTop }) => (
-  <ModalFooterStyled borderTop={borderTop}>{children}</ModalFooterStyled>
+const ModalFooter = ({ children, className, borderTop }) => (
+  <ModalFooterStyled borderTop={borderTop} className={className}>
+    {children}
+  </ModalFooterStyled>
 )
 
 ModalFooter.propTypes = {

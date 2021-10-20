@@ -1,0 +1,142 @@
+type BookSettingsTemplate {
+  domainId: String
+  domainName: String
+  id: ID
+  isCustom: Boolean!
+  templateType: BookSettingsTemplateType!
+  values: BookSettingsTemplateValues!
+}
+
+enum BookSettingsTemplateType {
+  chapterProcessed
+  wholeBook
+}
+
+type BookSettingsTemplateValues {
+  settings: SettingsTemplateValues
+  metadata: MetadataTemplateValues
+}
+
+type SettingsTemplateValues {
+  alternateVersionsPdf: Boolean
+  alternateVersionsPdfBook: Boolean
+  approvalOrgAdminEditor: Boolean
+  approvalPreviewer: Boolean
+  bookLevelAffiliationStyle: String
+  bookLevelLinks: Boolean
+  bookLevelLinksMarkdown: String
+  chapterLevelAffiliationStyle: String
+  citationType: String
+  createPdf: Boolean
+  createVersionLink: Boolean
+  createWholebookPdf: Boolean
+  displayObjectsLocation: String
+  footnotesDecimal: Boolean
+  indexChaptersInPubmed: Boolean
+  indexInPubmed: Boolean
+  multiplePublishedVersions: Boolean
+  # openAccessStatus: Boolean # not in book // metadata?
+  publisherUrl: String
+  # qaStatus: String # not in book
+  questionAnswerStyle: String
+  referenceListStyle: String
+  # releaseStatus: Boolean # not in book // live in pmc?
+  toc: TOCTemplateValues
+  tocExpansionLevel: String
+  UKPMC: Boolean
+  versionLinkText: String
+  versionLinkUri: String
+  xrefAnchorStyle: String
+}
+
+type TOCTemplateValues {
+  add_body_to_parts: Boolean
+  allTitle: Boolean
+  contributors: Boolean
+  documentHistory: Boolean
+  group_chapters_in_parts: Boolean
+  order_chapters_by: String
+  subtitle: Boolean
+  tocMaxDepth: String
+}
+
+type MetadataTemplateValues {
+  openAccess: Boolean
+}
+
+input BookSettingsTemplateValuesInput {
+  settings: SettingsTemplateValuesInput
+  metadata: MetadataTemplateValuesInput
+}
+
+input SettingsTemplateValuesInput {
+  alternateVersionsPdf: Boolean
+  alternateVersionsPdfBook: Boolean
+  approvalOrgAdminEditor: Boolean
+  approvalPreviewer: Boolean
+  bookLevelAffiliationStyle: String
+  bookLevelLinks: Boolean
+  bookLevelLinksMarkdown: String
+  chapterLevelAffiliationStyle: String
+  citationType: String
+  createPdf: Boolean
+  createVersionLink: Boolean
+  createWholebookPdf: Boolean
+  displayObjectsLocation: String
+  footnotesDecimal: Boolean
+  indexChaptersInPubmed: Boolean
+  indexInPubmed: Boolean
+  multiplePublishedVersions: Boolean
+  # openAccessStatus: Boolean # not in book // metadata?
+  publisherUrl: String
+  # qaStatus: String # not in book
+  questionAnswerStyle: String
+  referenceListStyle: String
+  # releaseStatus: Boolean # not in book // live in pmc?
+  toc: TOCTemplateValuesInput
+  tocExpansionLevel: String
+  UKPMC: Boolean
+  versionLinkText: String
+  versionLinkUri: String
+  xrefAnchorStyle: String
+}
+
+input TOCTemplateValuesInput {
+  add_body_to_parts: Boolean
+  allTitle: Boolean
+  contributors: Boolean
+  documentHistory: Boolean
+  group_chapters_in_parts: Boolean
+  order_chapters_by: String
+  subtitle: Boolean
+  tocMaxDepth: String
+}
+
+input MetadataTemplateValuesInput {
+  openAccess: Boolean
+}
+
+type OrganizationBookSettingsTemplatesResponse {
+  chapterProcessed: BookSettingsTemplate!
+  wholeBook: BookSettingsTemplate!
+}
+
+input SaveBookSettingsTemplateInput {
+  isCustom: Boolean
+  organizationId: ID!
+  templateId: ID
+  type: BookSettingsTemplateType!
+  values: BookSettingsTemplateValuesInput!
+}
+
+extend type Organisation {
+  bookSettingsTemplates: OrganizationBookSettingsTemplatesResponse
+}
+
+# extend type Query {
+#   getOrganizationBookSettingsTemplates(organizationId: ID!): OrganizationBookSettingsTemplatesResponse
+# }
+
+extend type Mutation {
+  saveBookSettingsTemplate(input: SaveBookSettingsTemplateInput!): Organisation!
+}

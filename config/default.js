@@ -3,6 +3,7 @@ const winston = require('winston')
 
 const components = require('./components')
 const permissions = require('../server/api/graphql/_permissions')
+const bookSettings = require('./bookSettings')
 
 const logger = new winston.Logger({
   transports: [
@@ -68,4 +69,6 @@ module.exports = {
     useJobQueue: false,
   },
   permissions,
+  bookSettings,
+  useRandomStringForDomainNames: false,
 }

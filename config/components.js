@@ -21,6 +21,7 @@ module.exports = [
   './server/models/sourceConvertedFile',
   './server/models/issue',
   './server/models/comment',
+  './server/models/bookSettingsTemplate',
   './server/services/events/eventService',
   './server/api/rest/book',
   './server/api/rest/bookComponentVersion',

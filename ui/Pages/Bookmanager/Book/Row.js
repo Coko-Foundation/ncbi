@@ -92,7 +92,7 @@ const Version = styled.span`
 const Label = styled.span`
   align-items: center;
   background: ${props =>
-    props.reverseColor ? th('colorText') : th('colorBackground')};
+    props.reverseColor ? th('colorText') : 'transparent'};
   border-radius: 16px;
   color: ${props =>
     props.reverseColor ? th('colorTextReverse') : th('colorText')};

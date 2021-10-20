@@ -2,7 +2,15 @@
 const flatten = require('lodash/flatten')
 const { useTransaction } = require('@coko/server')
 
-const { Book, TeamMember, BookComponent, Errors } = require('@pubsweet/models')
+const {
+  Book,
+  TeamMember,
+  BookComponent,
+  Errors,
+  Division,
+  Organisation,
+  Collection,
+} = require('@pubsweet/models')
 
 const { SearchService, Domain, Notify, Chapter } = require('../../../services')
 
@@ -47,7 +55,15 @@ const createBook = async (_, { input }, ctx) =>
 const getBook = async (_, args, ctx) => {
   const { id, limit = 50, before } = args
 
-  const book = await (await Book.query().findOne({ id })).getDivisions()
+  const book = await Book.query().findOne({ id })
+
+  book.divisions = await Division.query()
+    .where({ bookId: book.id })
+    .orderByRaw(
+      `array_position(array['${Division.DivisionConfig.join(
+        "'::text,'",
+      )}'::text], label)`,
+    )
 
   let bookComponents = flatten(
     book.divisions.map(division => division.bookComponents),
@@ -65,6 +81,11 @@ const getBook = async (_, args, ctx) => {
   bookComponents = bookComponents.slice(start, limit)
 
   return { ...book, bookComponents }
+}
+
+const getSettingsPublisher = async settings => {
+  const publisherId = settings.publisher
+  return await Organisation.query().findById(publisherId).throwIfNotFound()
 }
 
 const updateBook = async (_, { id, input }, ctx) => {
@@ -140,6 +161,9 @@ const updateBookTeamMembers = async (_, { input }, ctx) =>
   )
 
 const getBookDivisions = async (_, { bookId }, ctx) => {}
+
+const getBookCollection = async book =>
+  Collection.query().findById(book.collectionId)
 
 module.exports = {
   Book: {
@@ -219,6 +243,10 @@ module.exports = {
         { eager: '[members.[user, alias]]' },
       )
     },
+    collection: getBookCollection,
+  },
+  SettingsBook: {
+    publisher: getSettingsPublisher,
   },
   Mutation: {
     checkAllBook,

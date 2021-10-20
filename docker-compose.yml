@@ -80,6 +80,7 @@ services:
       - ADMIN_USERNAME=${ADMIN_USERNAME}
       - ADMIN_PASSWORD=${ADMIN_PASSWORD}
       - ADMIN_EMAIL=${ADMIN_EMAIL}
+      - USE_RANDOM_STRING_FOR_DOMAIN_NAMES=${USE_RANDOM_STRING_FOR_DOMAIN_NAMES}
     volumes:
       - ./config:/home/node/app/config
       - ./server:/home/node/app/server

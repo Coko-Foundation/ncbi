@@ -1,14 +1,14 @@
-/* eslint-disable jsx-a11y/label-has-for */
 /* eslint-disable react/prop-types */
 /* eslint-disable consistent-return */
-/* eslint-disable no-shadow  */
 
 import React, { useState, useEffect } from 'react'
 import styled from 'styled-components'
+import moment from 'moment'
+
 import { TextField } from '@pubsweet/ui'
 import { th } from '@pubsweet/ui-toolkit'
-import moment from 'moment'
-import { Icon as uiIcon } from './common'
+
+import { Icon as uiIcon, Label } from './common'
 
 // #region Styled components
 const Root = styled.div`
@@ -20,13 +20,6 @@ const Root = styled.div`
 const ElementWraper = styled.div`
   display: flex;
   flex-direction: column;
-  line-height: 16px;
-`
-
-const Label = styled.label`
-  font-weight: ${props => (props.strong ? '600' : '400')};
-  line-height: 16px;
-  margin-bottom: 4px;
 `
 
 const SeparatourUi = styled.div`
@@ -38,7 +31,7 @@ const TextFieldUI = styled(TextField)`
   border-width: 0px;
   height: 34px;
   line-height: 16px;
-  margin-bottom: calc(${th('gridUnit')} * 2);
+  margin-bottom: 0;
   max-width: 64px;
   width: ${props => (props.width ? props.width : '100%')};
 
@@ -56,6 +49,7 @@ const Icon = styled(uiIcon)`
 `
 
 // #endregion
+
 // #region Constants and functions
 const [Year, YearRange, MonthYear, DayMonthYear, StandartFormat] = [
   'YYYY',
@@ -169,6 +163,14 @@ const convertStringToDate = (format, dateString) => {
   return returnObject
 }
 
+const convertDateToObj = (_format, day, month, year, year2) => {
+  if (_format === YearRange) {
+    return { startYear: String(year), endYear: String(year2) }
+  }
+
+  return { day: String(day), month: String(month), year: String(year) }
+}
+
 const convertDateToString = (_format, _day, _month, _year, _year2) => {
   let date = ''
 
@@ -207,6 +209,7 @@ const DateFields = ({
   field,
   label,
   form: { setFieldValue, validateForm },
+  shuldReturnObject = false,
 }) => {
   // conditions to show the fields
   const showDay = format === DayMonthYear
@@ -227,20 +230,34 @@ const DateFields = ({
 
   useEffect(() => {
     if (day || month || year || year2) {
-      const dt = convertDateToString(format, day, month, year, year2)
+      const dt = shuldReturnObject
+        ? convertDateToObj(format, day, month, year, year2)
+        : convertDateToString(format, day, month, year, year2)
+
       setFieldValue(field.name, dt)
+
       validateForm()
     }
   }, [day, month, year, year2])
 
   useEffect(() => {
-    const dateObject = convertStringToDate(format, field.value)
+    if (typeof field.value === 'string') {
+      const dateObject = convertStringToDate(format, field.value)
 
-    if (dateObject) {
-      setDay(dateObject.day)
-      setMonth(dateObject.month)
-      setYear(dateObject.year)
-      setYear2(dateObject.year2)
+      if (dateObject) {
+        setDay(dateObject.day)
+        setMonth(dateObject.month)
+        setYear(dateObject.year)
+        setYear2(dateObject.year2)
+      }
+    } else if (format === YearRange) {
+      setYear(field.value.startYear)
+      setYear2(field.value.endYear)
+    } else {
+      setDay(field.value?.day)
+      setMonth(field.value?.month)
+      setYear(field.value?.year)
+      setYear2(field.value?.year2)
     }
   }, [])
 
@@ -279,11 +296,11 @@ const DateFields = ({
   // #region Icons click functions
   const setTodayDate = () => {
     clearDate()
-    const day = moment().format('DD')
-    const month = moment().format('MM')
+    const thisDay = moment().format('DD')
+    const thisMonth = moment().format('MM')
     const thisyear = moment().format('YYYY')
-    setDay(day)
-    setMonth(month)
+    setDay(thisDay)
+    setMonth(thisMonth)
     setYear(thisyear)
     setYear2(thisyear)
   }
@@ -293,7 +310,12 @@ const DateFields = ({
     setMonth('')
     setYear('')
     setYear2('')
-    setFieldValue(field.name, '')
+
+    const dt = shuldReturnObject
+      ? convertDateToObj(format, day, month, year, year2)
+      : ''
+
+    setFieldValue(field.name, dt)
   }
   // #endregion
 
@@ -319,7 +341,7 @@ const DateFields = ({
   // #endregion
   return (
     <ElementWraper>
-      {label && <Label>{label}</Label>}
+      {label && <Label value={label} />}
       <Root>
         {showDay ? (
           <TextFieldUI

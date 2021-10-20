@@ -1,10 +1,20 @@
 /* eslint-disable no-param-reassign */
 /* eslint-disable global-require */
 const { Model } = require('objection')
+
 const BaseModel = require('@pubsweet/base-model')
 const { Team } = require('@pubsweet/models')
 
 // const { StatusService } = require('../../services/statusService/statusService')
+const {
+  boolean,
+  booleanNullable,
+  id,
+  idNullable,
+  integerNullable,
+  string,
+  stringNullable,
+} = require('../_helpers/types')
 
 class Book extends BaseModel {
   constructor(properties) {
@@ -85,65 +95,37 @@ class Book extends BaseModel {
 
   static get schema() {
     return {
+      type: 'object',
+      required: ['organisationId', 'title'],
+      default: {
+        agreement: false,
+        publishedDate: null,
+      },
       properties: {
-        abstract: {
-          type: ['string', 'null'],
-        },
-        abstractTitle: {
-          type: ['string', 'null'],
-        },
-        agreement: {
-          type: ['boolean', false],
-        },
-        collectionId: {
-          format: 'uuid',
-          type: ['string', 'null'],
-        },
-        publishedDate: {
-          default: null,
-          type: ['string', 'null'],
-        },
+        abstract: stringNullable,
+        abstractTitle: stringNullable,
+        agreement: boolean,
+        collectionId: idNullable,
+        publishedDate: stringNullable,
         divisions: {
           default: [],
-          items: {
-            format: 'uuid',
-            type: ['string', 'null'],
-          },
+          items: idNullable,
           type: 'array',
         },
-        ownerId: {
-          type: ['string', 'null'],
-        },
-        edition: {
-          type: ['string', 'null'],
-        },
-        fileCover: {
-          format: 'uuid',
-          type: ['string', 'null'],
-        },
-        fileAbstract: {
-          format: 'uuid',
-          type: ['string', 'null'],
-        },
-        fileToc: {
-          format: 'uuid',
-          type: ['string', 'null'],
-        },
-        domainId: {
-          type: ['string', 'null'],
-        },
-        domain: {
-          type: ['string', 'null'],
-        },
-        bookSubmitId: {
-          type: ['string', 'null'],
-        },
+        ownerId: idNullable,
+        edition: stringNullable,
+        fileCover: idNullable,
+        fileAbstract: stringNullable,
+        fileToc: stringNullable,
+        domainId: stringNullable,
+        domain: stringNullable,
+        bookSubmitId: stringNullable,
         metadata: {
           default: {
             author: [],
             editor: [],
             language: 'en',
-            pub_date: null,
+            pubDate: {},
             pub_loc: '',
             pub_name: '',
             copyrightStatement: '',
@@ -160,27 +142,13 @@ class Book extends BaseModel {
               default: [],
               items: {
                 properties: {
-                  affiliation: {
-                    type: ['string', 'null'],
-                  },
-                  degrees: {
-                    type: ['string', 'null'],
-                  },
-                  email: {
-                    type: ['string', 'null'],
-                  },
-                  givenName: {
-                    type: ['string', 'null'],
-                  },
-                  role: {
-                    type: ['string', 'null'],
-                  },
-                  suffix: {
-                    type: ['string', 'null'],
-                  },
-                  surname: {
-                    type: ['string', 'null'],
-                  },
+                  affiliation: stringNullable,
+                  degrees: stringNullable,
+                  email: stringNullable,
+                  givenName: stringNullable,
+                  role: stringNullable,
+                  suffix: stringNullable,
+                  surname: stringNullable,
                 },
                 type: ['object'],
               },
@@ -190,176 +158,159 @@ class Book extends BaseModel {
               default: [],
               items: {
                 properties: {
-                  affiliation: {
-                    type: ['string', 'null'],
-                  },
-                  degrees: {
-                    type: ['string', 'null'],
-                  },
-                  email: {
-                    type: ['string', 'null'],
-                  },
-                  givenName: {
-                    type: ['string', 'null'],
-                  },
-                  role: {
-                    type: ['string', 'null'],
-                  },
-                  suffix: {
-                    type: ['string', 'null'],
-                  },
-                  surname: {
-                    type: ['string', 'null'],
-                  },
+                  affiliation: stringNullable,
+                  degrees: stringNullable,
+                  email: stringNullable,
+                  givenName: stringNullable,
+                  role: stringNullable,
+                  suffix: stringNullable,
+                  surname: stringNullable,
                 },
                 type: ['object'],
               },
               type: 'array',
             },
             language: {
-              type: ['string', 'en'],
+              type: string,
             },
-            pub_date: {
-              default: '',
-              type: ['string', 'null'],
-            },
-            pub_loc: {
-              type: ['string', 'null'],
-            },
-            pub_name: {
-              type: ['string', 'null'],
-            },
-            nlmId: {
-              type: ['string', 'null'],
-            },
-            copyrightStatement: {
-              type: ['string', 'null'],
-            },
-            copyrightYear: {
-              type: ['string', 'null'],
-            },
-            copyrightHolder: {
-              type: ['string', 'null'],
-            },
-            openAccess: {
-              type: ['boolean', 'null'],
-            },
-            licenceType: {
-              type: ['string', 'null'],
-            },
-            otherLicenceType: {
-              type: ['string', 'null'],
-            },
-            licenceStatement: {
-              type: ['string', 'null'],
-            },
-            type: ['object'],
-          },
-          type: ['object'],
-        },
-        organisationId: {
-          format: 'uuid',
-          type: ['string'],
-        },
-        settings: {
-          default: {
-            chapterIndependently: false,
-            wholeBook: false,
-            eachChapter: false,
-            multiplePublishedVersions: false,
-            publishPdfDownload: false,
-            approvalOrgAdminEditor: false,
-            approvalPreviewer: false,
-            ignoreBookOrderFile: false,
-            toc: {
-              allTitle: false,
-              contributors: false,
-              documentHistory: false,
-              tocMaxDepth: null,
-              group_chapters_in_parts: false,
-              add_body_to_parts: false,
-              order_chapters_by: 'manual',
-              subtitle: false,
-            },
-            citationType: 0,
-          },
-          properties: {
-            chapterIndependently: {
-              type: ['boolean', false],
-            },
-            citationType: {
-              type: ['number'],
-            },
-            formatPublicationDate: {
-              type: ['string', 'null'],
-            },
-            formatChapterDate: {
-              type: ['string', 'null'],
-            },
-            // wholeBook
-            'create-wholebook-pdf': {
-              type: ['boolean', false],
-            },
-            ignoreBookOrderFile: {
-              type: ['boolean', false],
-            },
-            'alternate-versions-pdf-book': {
-              type: ['boolean', false],
-            },
-            // eachChapter
-            'alternate-versions-pdf': {
-              type: ['boolean', false],
-            },
-            'create-pdf': {
-              type: ['boolean', false],
-            },
-            // multiplePublishedVersions
-            'issue-versions': {
-              type: ['boolean', false],
-            },
-            publishPdfDownload: {
-              type: ['boolean', false],
-            },
-            approvalOrgAdminEditor: {
-              type: ['boolean', false],
-            },
-            approvalPreviewer: {
-              type: ['boolean', false],
-            },
-            toc: {
+            pubDate: {
+              additionalProperties: false,
+              default: {
+                dateType: null,
+                publicationFormat: null,
+                date: {
+                  day: null,
+                  month: null,
+                  year: null,
+                },
+                dateRange: {
+                  startYear: null,
+                  endYear: null,
+                },
+              },
               properties: {
-                allTitle: {
-                  type: ['boolean', false],
+                default: {
+                  dateType: null,
+                  publicationFormat: null,
                 },
-                contributors: {
-                  type: ['boolean', false],
+                dateType: stringNullable,
+                publicationFormat: stringNullable,
+                date: {
+                  additionalProperties: false,
+                  properties: {
+                    day: stringNullable,
+                    month: stringNullable,
+                    year: stringNullable,
+                    startYear: stringNullable,
+                    endYear: stringNullable,
+                  },
+                  default: {
+                    day: null,
+                    month: null,
+                    year: null,
+                  },
+                  type: ['object'],
                 },
-                documentHistory: {
-                  type: ['boolean', false],
-                },
-                tocMaxDepth: {
-                  type: ['string', 'null'],
-                },
-                group_chapters_in_parts: {
-                  type: ['boolean', false],
-                },
-                add_body_to_parts: {
-                  type: ['boolean', false],
-                },
-                order_chapters_by: {
-                  default: 'manual',
-                  type: ['string', 'null'],
-                },
-                subtitle: {
-                  type: ['boolean', false],
+                dateRange: {
+                  additionalProperties: false,
+                  properties: {
+                    startYear: stringNullable,
+                    endYear: stringNullable,
+                  },
+                  default: {
+                    startYear: null,
+                    endYear: null,
+                  },
+                  type: ['object'],
                 },
               },
               type: ['object'],
             },
-            type: ['object'],
+            pub_loc: stringNullable,
+            pub_name: stringNullable,
+            nlmId: stringNullable,
+            copyrightStatement: stringNullable,
+            copyrightYear: stringNullable,
+            copyrightHolder: stringNullable,
+            openAccess: booleanNullable,
+            licenceType: stringNullable,
+            otherLicenceType: stringNullable,
+            licenceStatement: stringNullable,
+          },
+          type: ['object'],
+        },
+        organisationId: id,
+        settings: {
+          additionalProperties: false,
+          default: {
+            approvalOrgAdminEditor: false,
+            approvalPreviewer: false,
+            bookLevelLinks: false,
+            chapterIndependently: false,
+            createPdf: false,
+            createVersionLink: false,
+            createWholebookPdf: false,
+            multiplePublishedVersions: false,
+            toc: {
+              add_body_to_parts: false,
+              allTitle: false,
+              contributors: false,
+              documentHistory: false,
+              group_chapters_in_parts: false,
+              order_chapters_by: 'manual',
+              subtitle: false,
+              tocMaxDepth: null,
+            },
+          },
+          properties: {
+            alternateVersionsPdf: boolean,
+            alternateVersionsPdfBook: boolean,
+            approvalOrgAdminEditor: boolean,
+            approvalPreviewer: boolean,
+            bookLevelAffiliationStyle: stringNullable,
+            bookLevelLinks: boolean,
+            bookLevelLinksMarkdown: stringNullable,
+            chapterIndependently: boolean,
+            chapterLevelAffiliationStyle: stringNullable,
+            citationType: stringNullable,
+            createPdf: boolean,
+            createVersionLink: boolean,
+            createWholebookPdf: boolean,
+            displayObjectsLocation: stringNullable,
+            footnotesDecimal: boolean,
+            formatChapterDate: stringNullable,
+            formatPublicationDate: stringNullable,
+            indexChaptersInPubmed: boolean,
+            indexInPubmed: boolean,
+            multiplePublishedVersions: boolean,
+            publisher: id,
+            publisherUrl: stringNullable,
+            questionAnswerStyle: stringNullable,
+            referenceListStyle: stringNullable,
+            toc: {
+              properties: {
+                add_body_to_parts: boolean,
+                allTitle: boolean,
+                contributors: boolean,
+                documentHistory: boolean,
+                group_chapters_in_parts: boolean,
+                order_chapters_by: stringNullable,
+                subtitle: boolean,
+                tocMaxDepth: stringNullable,
+              },
+              type: ['object'],
+            },
+            tocExpansionLevel: stringNullable,
+            UKPMC: boolean,
+            versionLinkText: stringNullable,
+            versionLinkUri: stringNullable,
+            xrefAnchorStyle: stringNullable,
+            // qaStatus: 'journal_qa_status',
+            // releaseStatus: 'live_in_pmc',
           },
         },
         status: {
+          default: 'new-book',
           enum: [
             'new-book',
             'submission-errors',
@@ -380,26 +331,17 @@ class Book extends BaseModel {
             'error', // TODO deprecated after changing the errors
             'new-version',
           ],
-          type: ['string', 'new-book'],
+          type: string,
         },
-        title: {
-          type: ['string', 'null'],
-        },
-        subTitle: {
-          type: ['string', 'null'],
-        },
-        altTitle: {
-          type: ['string', 'null'],
-        },
+        title: stringNullable,
+        subTitle: stringNullable,
+        altTitle: stringNullable,
         workflow: {
-          type: ['string', 'word'],
+          default: 'word',
+          type: string,
         },
-        alias: {
-          type: ['integer', 'null'],
-        },
+        alias: integerNullable,
       },
-      required: ['organisationId', 'title'],
-      type: 'object',
     }
   }
 

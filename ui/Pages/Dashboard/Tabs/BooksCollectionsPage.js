@@ -5,14 +5,18 @@ import React, { useContext, useState } from 'react'
 import styled from 'styled-components'
 import { debounce, uniq } from 'lodash'
 import moment from 'moment'
+import { useHistory, useParams } from 'react-router-dom'
+
 import { TextField } from '@pubsweet/ui'
 import { grid } from '@pubsweet/ui-toolkit'
+
 import query from '../graphql'
 import ConstantsContext from '../../../../app/constantsContext'
 import { Table } from '../../../components/Datatable'
 import useMenu from '../../../common/useMenu'
 
 import {
+  Button,
   ButtonGroup,
   Checkbox,
   DocumentIcon,
@@ -22,14 +26,15 @@ import {
 } from '../../../components'
 import { getLongDate } from '../../../common/utils'
 
-import SelectField from '../../../components/FormElements/SelectField'
+import Select from '../../../components/common/Select'
 import { ErrorIcon, QueryIcon } from '../../../components/Icons'
 // import CurrentUserContext from '../../../../app/userContext'
 
 import { DeleteBulk } from '../BulkActions'
-import CreateBook from '../Modals/CreateBook'
 
 import Collection from '../Modals/CreateCollection'
+
+// #region styled
 
 const Root = styled.div`
   display: flex;
@@ -41,6 +46,7 @@ const Root = styled.div`
 const Top = styled.div`
   display: flex;
   flex-direction: column;
+  padding-top: ${grid(1)};
 `
 
 const FiltersRow = styled.div`
@@ -49,7 +55,7 @@ const FiltersRow = styled.div`
   padding: ${grid(1)} ${grid(2)};
 `
 
-const Filter = styled(SelectField)`
+const Filter = styled(Select)`
   width: 200px;
 
   &:not(:last-child) {
@@ -93,6 +99,8 @@ const TitleWrap = styled.div`
   }
 `
 
+// #endregion styled
+
 const Search = ({ triggerSearch }) => {
   const [textSearch, setTextSearch] = useState('')
 
@@ -114,15 +122,14 @@ const Search = ({ triggerSearch }) => {
 
 const BooksCollectionsPage = ({
   canCreateBookCollection,
+  onClickCreateBook,
   organization,
   isPDF2XMLVendor,
-  props: {
-    history,
-    match: {
-      params: { organizationid },
-    },
-  },
+  showCreateNewBook,
 }) => {
+  const history = useHistory()
+  const { organizationId } = useParams()
+
   const { s } = useContext(ConstantsContext)
   const delay = 1000
 
@@ -292,7 +299,6 @@ const BooksCollectionsPage = ({
 
   useMenu({
     pushRightAfter: 1,
-    // page: [<CreateBook key={1} />],
   })
 
   const criteria = [
@@ -339,7 +345,7 @@ const BooksCollectionsPage = ({
       })
     : criteria.push({
         field: 'organisationId',
-        operator: { eq: organizationid },
+        operator: { eq: organizationId },
       })
 
   const queryVariables = {
@@ -363,7 +369,12 @@ const BooksCollectionsPage = ({
         <ButtonsWrapper showLeftSide={canCreateBookCollection}>
           {canCreateBookCollection && (
             <ButtonGroup>
-              <CreateBook organization={organization} />
+              {showCreateNewBook && (
+                <Button onClick={onClickCreateBook} outlined status="primary">
+                  New Book
+                </Button>
+              )}
+
               {canCreateColl && <Collection organization={organization} />}
             </ButtonGroup>
           )}

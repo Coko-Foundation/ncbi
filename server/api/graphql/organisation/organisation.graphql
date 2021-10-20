@@ -8,6 +8,7 @@ type Organisation {
   teams: [Team]
   users: UserSearchInput
   settings: OrganisationSettings
+  publisherOptions: [Organisation!]!
 }
 
 type OrganisationSettings {
@@ -17,6 +18,7 @@ type OrganisationSettings {
   pdf: Boolean
   type: TypeOrg
 }
+
 type CollectionType {
   funded: Boolean
   bookSeries: Boolean
@@ -56,6 +58,7 @@ input OrganisationSettingsInput {
   pdf: Boolean
   type: TypeInput
 }
+
 input CollectionsInput {
   funded: Boolean
   bookSeries: Boolean

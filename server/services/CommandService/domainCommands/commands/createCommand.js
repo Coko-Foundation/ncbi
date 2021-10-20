@@ -1,19 +1,24 @@
 /* eslint-disable no-plusplus */
-const { UserInputError } = require('apollo-server-express')
 
-const pick = require('lodash/pick')
-const omit = require('lodash/omit')
+const config = require('config')
+const { UserInputError } = require('apollo-server-express')
+const cloneDeep = require('lodash/cloneDeep')
+const merge = require('lodash/merge')
 
 const {
   Book,
   TeamMember,
+  BookSettingsTemplate,
   Collection,
   Organisation,
 } = require('@pubsweet/models')
 
-const { domainRequest } = require('../../../axiosService')
+const { logger } = require('@coko/server')
 
+const { domainRequest } = require('../../../axiosService')
+const DomainTranslation = require('../../../domainTranslation/domainTranslation')
 const notify = require('../../../notify')
+const { makeRandomString } = require('../../../../_helpers')
 
 class CreateCommand {
   // eslint-disable-next-line class-methods-use-this
@@ -21,39 +26,184 @@ class CreateCommand {
     return 'Book Create Command'
   }
 
-  constructor({ transaction, ...data }) {
+  constructor({ transaction, user, ...data }) {
     this.data = {
       ...data,
-      clone_from: 'a1aaageneric',
     }
 
+    this.userId = user
     this.transaction = transaction
   }
 
   async run() {
-    const { teams, alias, id } = await Book.create({
-      ...omit(this.data, ['user', 'clone_from']),
+    // CREATE BOOK
+    const {
+      settings: settingsAfterCreate,
+      metadata: metadataAfterCreate,
+      teams,
+      alias,
+      id,
+    } = await Book.create({
+      ...this.data,
       status: 'new-book',
-      ownerId: this.data.user,
+      ownerId: this.userId,
       transaction: this.transaction,
     })
 
+    // CREATE DOMAIN FOR BOOK
     const organisation = await Organisation.query(this.transaction).findOne({
       id: this.data.organisationId,
     })
 
-    const { status, data } = await domainRequest('domains/', 'POST', {
-      publisher: organisation.abbreviation,
-      domain: `bcms${alias}`,
-      ...pick(this.data, ['title', 'clone_from']),
+    // publisher must be the org you chose in the form
+    const publisherId = this.data.settings.publisher
+    let publisherOrganization
+
+    if (publisherId !== organisation.id) {
+      const publisherOrg = await Organisation.query(this.transaction)
+        .findById(publisherId)
+        .throwIfNotFound()
+
+      publisherOrganization = publisherOrg
+    } else {
+      publisherOrganization = organisation
+    }
+
+    const submissionType = this.data.settings.chapterIndependently
+      ? 'chapterProcessed'
+      : 'wholeBook'
+
+    const customTemplate = await BookSettingsTemplate.query().findOne({
+      organizationId: this.data.organisationId,
+      templateType: submissionType,
     })
 
+    const cloneFrom = customTemplate
+      ? customTemplate.domainName
+      : config.get(`bookSettings.domainTemplates.${submissionType}.domain`)
+
+    let domainName = `bcms${alias}`
+    const useRandomString = config.get('useRandomStringForDomainNames')
+
+    if (useRandomString) {
+      domainName = makeRandomString(10)
+    }
+
+    const { status, data } = await domainRequest('domains/', 'POST', {
+      publisher: publisherOrganization.abbreviation,
+      domain: domainName,
+      title: this.data.title,
+      clone_from: cloneFrom,
+    })
+
+    const { id: domainId, domain } = data.body
+
     if (status === 201) {
+      // GET DOMAIN VALUES
+      const { data: detailsData } = await domainRequest(
+        `domains/${domainId}`,
+        'GET',
+      )
+
+      if (detailsData.meta.status !== 'ok') {
+        logger.error(detailsData.body)
+        throw new Error('Get domain details request failed')
+      }
+
+      const domainData = detailsData.body
+
+      /**
+       * WHY
+       *
+       * According to the 'clonechapterprocess' template, the default values
+       * for 'createPdf' and 'alternateVersionsPdf' are no and yes respectively.
+       * However if a chapter processed book is of the 'word' workflow or if it
+       * is of funded content type 'authorManuscript', those settings must be
+       * in sync with each other. To accommodate that, on book creation, under
+       * the above conditions, we set 'createPdf' manually to true.
+       *
+       * This unfortunately results in an extra call to the domain service.
+       * What we don't do is refetch the data from the domain after the patch,
+       * assumming that if the patch had failed to set the right value, it
+       * would have thrown an error.
+       *
+       * By not refetching the data however, there is an edge case that the
+       * patch silently failed, and we have set a value on our db that is
+       * potentially different than the domain service.
+       * Any subsequent patch (eg. by saving the settings) would fix that.
+       */
+
+      let extraPatchData = {}
+
+      if (
+        submissionType === 'chapterProcessed' &&
+        this.data.workflow === 'word'
+      ) {
+        extraPatchData = {
+          settings: {
+            createPdf: true,
+          },
+        }
+
+        const extraPatchDomainData = DomainTranslation.createDomainUpdateObjectFromData(
+          domainData,
+          extraPatchData,
+        )
+
+        const { data: updatedData } = await domainRequest(
+          `domains/${domainId}/`,
+          'PATCH',
+          extraPatchDomainData,
+        )
+
+        if (updatedData.meta && updatedData.meta.status !== 'ok') {
+          logger.error(updatedData.body)
+          throw new Error('Update domain request failed')
+        }
+      }
+
+      // MERGE DOMAIN VALUES, TEMPLATE VALUES & INCOMING VALUES
+
+      const domainValues = DomainTranslation.domainToBookSettings(domainData)
+
+      const ownDefaultValues = config.get('bookSettings.BCMSBookDefaults')
+      let ownValues
+
+      if (customTemplate)
+        ownValues = merge({}, ownDefaultValues, customTemplate.values)
+      else ownValues = cloneDeep(ownDefaultValues)
+
+      if (this.data.workflow === 'word') {
+        ownValues.settings.approvalOrgAdminEditor = true
+      }
+
+      const incomingValues = {
+        metadata: metadataAfterCreate,
+        settings: settingsAfterCreate,
+      }
+
+      const valuesToStore = merge(
+        {},
+        domainValues,
+        ownValues,
+        incomingValues,
+        extraPatchData,
+      )
+
+      // UPDATE BOOK SETTINGS ACCORDING TO DOMAIN
+
+      const patchData = {
+        domain,
+        domainId: String(domainId),
+        ...valuesToStore,
+      }
+
       const book = await Book.query(this.transaction)
-        .patch({ domainId: `${data.body.id}`, domain: `bcms${alias}` })
-        .findOne({ id })
+        .patch(patchData)
+        .findById(id)
         .returning('*')
 
+      // HANDLE BOOK BELONGING TO COLLECTION
       if (this.data.collectionId) {
         const currentCollection = await Collection.query(
           this.transaction,
@@ -72,20 +222,20 @@ class CreateCommand {
         await book.updateCollectionStatus(this.transaction)
       }
 
-      /* find Editor Team and assigning current user to the created Book */
+      /* FIND EDITOR TEAM AND ASSIGN CURRENT USER TO THE CREATED BOOK */
       const teamEditor = teams.find(team => team.role === 'editor')
 
-      if (this.data.user) {
+      if (this.userId) {
         await TeamMember.query(this.transaction).insert({
           status: 'enabled',
           teamId: teamEditor.id,
-          userId: this.data.user,
+          userId: this.userId,
         })
 
         notify('bookCreated', {
           bookTitle: book.title,
           organisationId: book.organisationId,
-          userId: this.data.user,
+          userId: this.userId,
           alias,
         })
       }
@@ -94,14 +244,12 @@ class CreateCommand {
     }
 
     if (status === 400 || status === 404) {
-      // eslint-disable-next-line no-console
-      console.log(JSON.stringify(data.body))
+      logger.error(JSON.stringify(data.body))
       throw new UserInputError('Book invalid User Input', data.body)
     }
 
     if (status >= 500) {
-      // eslint-disable-next-line no-console
-      console.log(JSON.stringify(data.body))
+      logger.error(JSON.stringify(data.body))
       throw new Error('Creating ncbi Book Request failed ', data.body)
     }
 

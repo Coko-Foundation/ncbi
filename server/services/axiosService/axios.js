@@ -1,5 +1,6 @@
-/* eslint-disable no-console */
 const axios = require('axios')
+
+const { logger } = require('@coko/server')
 
 const apiRoot = `${process.env.NCBI_DOMAIN_URL}`
 
@@ -19,20 +20,21 @@ const request = async ({ clientOptions, ...options }) => {
   }
 
   const onSuccess = response => {
-    console.log('Request successfull:', response)
+    logger.info('Request successful:', response)
     return response
   }
 
   const onError = error => {
-    console.log('Request failed:', error.config)
+    logger.error(error)
+    logger.error('Request failed:', error.config)
 
     if (error.response) {
-      console.log('Status:', error.response.status)
-      console.log('Data:', error.response.data)
-      console.log('Headers:', error.response.headers)
+      logger.error('Status:', error.response.status)
+      logger.error('Data:', error.response.data)
+      logger.error('Headers:', error.response.headers)
     } else {
       // log message if it wasn't based on the response
-      console.log('Error Message:', error.message)
+      logger.error('Error Message:', error.message)
     }
 
     return error.response || error.message

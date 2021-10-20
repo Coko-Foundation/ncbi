@@ -8,7 +8,8 @@ import { ErrorText } from '@pubsweet/ui'
 import { isEmpty } from 'lodash'
 import moment from 'moment'
 import styled from 'styled-components'
-import config from 'config'
+
+import { serverUrl } from '../../../common/utils'
 
 import {
   MemorizedWax,
@@ -61,7 +62,7 @@ const Basic = ({
   useEffect(() => {
     values?.fileCover?.id &&
       setUrlCover(
-        `${config['pubsweet-client'].baseUrl}/getImage?id=${values?.fileCover.id}&category=cover`,
+        `${serverUrl}/getImage?id=${values?.fileCover.id}&category=cover`,
       )
   }, [])
 

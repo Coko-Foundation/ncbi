@@ -52,7 +52,7 @@ export default ({ book, modalIsOpen, setIsOpen, values = {} }) => {
           <DragAndDrop>
             <FormBookPart
               formikFormRef={modalRef}
-              showContent={book.settings.add_body_to_parts}
+              showContent={book.settings.toc.add_body_to_parts}
               values={values}
             />
           </DragAndDrop>

@@ -12,7 +12,6 @@ const BookMetadataTabs = ({ book, formikFormRef, setBookData }) => {
       key: '#title',
       content: (
         <InformationMetaTab
-          dateformat={book?.settings?.formatPublicationDate || 'YYYY-YYYY'}
           fileAbstract={book.fileAbstract}
           fileCover={book.fileCover}
           formikFormRef={formikFormRef}

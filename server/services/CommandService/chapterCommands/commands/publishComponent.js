@@ -5,6 +5,7 @@ const {
   SourceConvertedFile,
   Book,
   Errors,
+  Events,
 } = require('@pubsweet/models')
 
 const {
@@ -126,6 +127,12 @@ class PublishComponent {
       await domainChapter.executeCommand('ingestToPMC')
 
       await this.updateStatus('published')
+
+      Events.notify('published', {
+        data: [bookComponent],
+        user: this.userId,
+      })
+
       return bookComponent
     }
 

@@ -36,7 +36,8 @@ class UpdateCommand {
       .findOne({ id: this.data.id })
       .returning('*')
 
-    if (bookComponent.parent_id != null) {
+    // UPDATE the division of the chapter only if is the latest bookComponent
+    if (!bookComponent.parent_id) {
       await this.updateDivision(bookComponent)
     }
 

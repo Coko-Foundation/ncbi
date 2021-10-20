@@ -10,7 +10,7 @@ export { default as OrganizationAccess } from './OrganizationAccess'
 
 export { default as OrganizationsPage } from './OrganizationsPage'
 
-export { default as UserPage } from './UserPage'
+export { default as Organization } from './OrganizationPage'
 
 export { default as SysAdminPage } from './SysAdminPage'
 

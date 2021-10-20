@@ -43,6 +43,10 @@ export default ({ book }) => {
 
   const [bookData, setBookData] = useState(bookDataTemp)
 
+  const handleClose = () => {
+    setIsOpen(false)
+  }
+
   return (
     <Root>
       <ActionButton
@@ -55,8 +59,8 @@ export default ({ book }) => {
         Metadata
       </ActionButton>
 
-      <Modal fullSize isOpen={modalIsOpen}>
-        <ModalHeader hideModal={() => setIsOpen(false)}>
+      <Modal fullSize isOpen={modalIsOpen} onClose={handleClose}>
+        <ModalHeader hideModal={handleClose}>
           Metadata: <BookTitle>{book.title}</BookTitle>
         </ModalHeader>
 
@@ -99,7 +103,10 @@ export default ({ book }) => {
                 omit(item, ['id']),
               )
 
-              submitData.metadata = omit(submitData.metadata, ['custom'])
+              submitData.metadata = omit(submitData.metadata, [
+                'custom',
+                'pubDate.type',
+              ])
 
               if (submitData) {
                 await updateBookMetadata({

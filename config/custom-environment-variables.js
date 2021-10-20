@@ -29,4 +29,5 @@ module.exports = {
       },
     },
   },
+  useRandomStringForDomainNames: 'USE_RANDOM_STRING_FOR_DOMAIN_NAMES',
 }
