@@ -331,7 +331,7 @@ const BookComponentPage = props => {
         {bookComponent && book ? (
           <>
             {!loadingBook ? (
-              isPart && isWord ? (
+              isPart ? (
                 <BookComponentPart
                   addBodyToParts={book.settings.toc.add_body_to_parts}
                   backPressed={backPressed}
