@@ -158,6 +158,14 @@ exports.up = async knex => {
           }
 
           /**
+           * This invalid setting existed on the staging deployment
+           */
+
+          if (has(settings, 'submitFilesByUpload')) {
+            delete patchData.submitFilesByUpload
+          }
+
+          /**
            * Existing books don't have a publisher field in their settings.
            * This field is an organization id, which when asked for by the UI
            * will run a `findById`, so it needs to exist.
