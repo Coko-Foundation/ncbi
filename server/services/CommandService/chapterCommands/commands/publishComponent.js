@@ -5,7 +5,6 @@ const {
   SourceConvertedFile,
   Book,
   Errors,
-  Events,
 } = require('@pubsweet/models')
 
 const {
@@ -15,6 +14,8 @@ const {
 const logger = getRawLogger()
 
 const { agreementRequest } = require('../../../axiosService')
+
+const { model: Events } = require('../../../events/eventService')
 
 const notify = require('../../../notify')
 
