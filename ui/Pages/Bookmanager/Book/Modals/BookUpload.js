@@ -12,7 +12,7 @@ import { getOperationName } from '@apollo/client/utilities'
 import styled from 'styled-components'
 import { v4 as uuid } from 'uuid'
 
-import { ErrorText, Icon, Action as ActionButton } from '@pubsweet/ui'
+import { ErrorText, Icon } from '@pubsweet/ui'
 import { th } from '@pubsweet/ui-toolkit'
 
 import ConstantsContext from '../../../../../app/constantsContext'
@@ -34,10 +34,6 @@ import {
   XMLBulkUploadText,
 } from '../../../../common/utils'
 import query from '../../graphql'
-
-const Root = styled.div`
-  font-family: ${th('fontInterface')};
-`
 
 const Wrapper = styled.div`
   min-height: 300px;
@@ -141,15 +137,17 @@ export default ({ book }) => {
   }, [conversionBulkFinished])
 
   return (
-    <Root>
-      <ActionButton
+    <>
+      <Button
         data-test-id="bookUpload"
+        icon="upload"
         onClick={e => {
           setIsOpen(true)
         }}
+        status="primary"
       >
-        Bulk upload
-      </ActionButton>
+        Upload chapters
+      </Button>
 
       {!conversionBulkFinished && !modalIsOpen && !isEmpty(currentFile) && (
         <FixedLoader hideSpiner>
@@ -314,6 +312,6 @@ export default ({ book }) => {
           </Button>
         </ModalFooter>
       </Modal>
-    </Root>
+    </>
   )
 }

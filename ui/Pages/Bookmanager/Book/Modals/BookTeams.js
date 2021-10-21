@@ -3,7 +3,6 @@ import React, { useState, useRef } from 'react'
 import { useMutation } from '@apollo/client'
 import { getOperationName } from '@apollo/client/utilities'
 import styled from 'styled-components'
-import { Action as ActionButton } from '@pubsweet/ui'
 import { th, darken } from '@pubsweet/ui-toolkit'
 import {
   Modal,
@@ -31,26 +30,24 @@ const Container = styled.div`
   width: 100%;
 `
 
-const Root = styled.div`
-  font-family: ${th('fontInterface')};
-  width: 100%;
-`
-
 export default ({ book }) => {
   const [modalIsOpen, setIsOpen] = useState(false)
   const modalRef = useRef(null)
   const [updateBookTeam, { loading }] = useMutation(query.UPDATE_BOOK_TEAM)
 
   return (
-    <Root>
-      <ActionButton
+    <>
+      <Button
         data-test-id="bookTeams"
         onClick={e => {
           setIsOpen(true)
         }}
+        outlined
+        status="primary"
       >
         Team
-      </ActionButton>
+      </Button>
+
       <TableWithToolbar>
         {tableProps => (
           <Modal isOpen={modalIsOpen}>
@@ -141,6 +138,6 @@ export default ({ book }) => {
         )}
       </TableWithToolbar>
       {loading && <FixedLoader title="Saving book teams..." />}
-    </Root>
+    </>
   )
 }

@@ -5,9 +5,10 @@ import React, { useState, useRef } from 'react'
 import { useMutation } from '@apollo/client'
 import { getOperationName } from '@apollo/client/utilities'
 import styled from 'styled-components'
-import { Action as ActionButton } from '@pubsweet/ui'
-import { th, darken } from '@pubsweet/ui-toolkit'
 import { omit, pick, cloneDeep } from 'lodash'
+
+import { th, darken } from '@pubsweet/ui-toolkit'
+
 import {
   Modal,
   ModalBody,
@@ -27,11 +28,6 @@ const BookTitle = styled.span`
   font-family: ${th('fontInterface')};
 `
 
-const Root = styled.div`
-  font-family: ${th('fontInterface')};
-  width: 100%;
-`
-
 export default ({ book }) => {
   const [modalIsOpen, setIsOpen] = useState(false)
   const modalRef = useRef(null)
@@ -48,16 +44,17 @@ export default ({ book }) => {
   }
 
   return (
-    <Root>
-      <ActionButton
+    <>
+      <Button
         data-test-id="bookMetadata"
         onClick={e => {
           setIsOpen(true)
         }}
-        outline
+        outlined
+        status="primary"
       >
         Metadata
-      </ActionButton>
+      </Button>
 
       <Modal fullSize isOpen={modalIsOpen} onClose={handleClose}>
         <ModalHeader hideModal={handleClose}>
@@ -150,6 +147,6 @@ export default ({ book }) => {
         </ModalFooter>
       </Modal>
       {!modalIsOpen && loading && <FixedLoader title="Saving metadata..." />}
-    </Root>
+    </>
   )
 }

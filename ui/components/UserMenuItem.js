@@ -2,50 +2,24 @@
 import React, { useState } from 'react'
 import PropTypes from 'prop-types'
 import styled from 'styled-components'
-import { th } from '@pubsweet/ui-toolkit'
-import UserIconPath from '../../public/profile-placeholder.png'
+import { th, grid } from '@pubsweet/ui-toolkit'
+// import UserIconPath from '../../public/profile-placeholder.png'
 import { Button as UIButton } from './common'
 
-const UserIcon = styled.img`
-  height: 28px;
-  padding: 0 calc(${th('gridUnit')});
-  vertical-align: middle;
-`
-
 const StyledDropdown = styled.div`
-  background: #ffffff;
-  border-radius: ${props => props.theme.borderRadius};
-  color: #205493;
-  display: inline-block;
-  margin: 0;
-  padding-left: ${th('gridUnit')};
   position: relative;
 `
 
 const DropdownTitle = styled(UIButton)`
-  border: none;
-  color: #205493;
-  cursor: pointer;
-  display: inline-block;
-  font-family: ${props => props.theme.fontInterface};
-  font-size: ${th('fontSizeBase')};
-  font-weight: 400;
-  height: 100%;
-  line-height: calc(${th('gridUnit')} * 3);
-  padding: ${props => (props.size === 'small' ? '2px' : '8px')};
-  text-decoration: none;
-  text-transform: capitalize;
-  white-space: nowrap;
+  background-color: ${th('colorBackground')};
+  border: 1px solid ${th('colorBackground')};
+  color: ${th('colorPrimary')};
 
   &:hover,
-  &:focus,
-  &:active {
-    border: none;
-    color: #205493;
-  }
-
-  [disabled] {
-    background-color: #f1f1f1;
+  &:focus {
+    background-color: ${th('colorBackground')};
+    border: 1px solid ${th('colorBackground')};
+    color: ${th('colorPrimary')};
   }
 `
 
@@ -53,19 +27,15 @@ const DropdownMenu = styled.ul`
   background-color: ${th('colorBackground')};
   border: ${th('borderWidth')} ${th('borderStyle')} ${th('colorPrimary')};
   border-radius: ${props => props.theme.borderRadius};
-  bottom: ${props => (props.direction === 'down' ? '-' : '100%')};
-  color: ${th('colorText')};
+  color: ${th('colorPrimary')};
   display: ${props => (props.menuIsOpen ? 'block' : 'none')};
-  font-family: ${props => props.theme.fontInterface};
-  font-size: ${th('fontSizeBase')};
-  font-weight: 400;
+  left: 1px;
   list-style-type: none;
-  margin: calc(${th('gridUnit')} / 4) 0 0 -${th('gridUnit')};
+  margin: ${grid(0.25)} 0 0 0;
   padding: 0;
   position: absolute;
-  top: ${props => (props.direction === 'down' ? '100%' : '-')};
-  width: 100%;
-  z-index: 9;
+  width: calc(100% - 2px);
+  /* z-index: 9; */
 `
 
 const Item = styled.li`
@@ -101,21 +71,16 @@ const UserMenuItem = ({
         color={color}
         data-test-id={dataTestId}
         disabled={disabled}
+        icon="user"
         onBlur={() => setMenuIsOpen(false)}
         onClick={() => setMenuIsOpen(!menuIsOpen)}
         outlined
         primary={primary}
-        size={size}
         variant={variant}
       >
-        <span data-testid="iconButton">
-          {iconPosition === 'start' && <UserIcon src={UserIconPath} />}
-
-          <span>{children}</span>
-
-          {iconPosition === 'end' && <UserIcon src={UserIconPath} />}
-        </span>
+        {children}
       </DropdownTitle>
+
       <DropdownMenu direction={direction} menuIsOpen={menuIsOpen}>
         {itemsList.map(item => (
           <Item
