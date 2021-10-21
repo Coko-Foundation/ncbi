@@ -7,7 +7,7 @@ import { th, grid } from '@pubsweet/ui-toolkit'
 
 import ConstantsContext from '../../../app/constantsContext'
 import BookSettings from '../../components/BookSettings'
-import Select from '../../components/common/Select'
+import { Select, Spinner } from '../../components/common'
 
 const Wrapper = styled.div`
   margin: 0 auto;
@@ -36,10 +36,14 @@ const LabelWrapper = styled.div`
 
 const BookSettingsTemplateChooser = props => {
   const {
+    className,
+
     chapterProcessedTemplate,
     wholeBookTemplate,
 
-    className,
+    getTemplates,
+    loading,
+
     chosenTemplate,
     isEditor,
     isOrgAdmin,
@@ -48,6 +52,11 @@ const BookSettingsTemplateChooser = props => {
     onChooseTemplate,
     saveTemplate,
   } = props
+
+  // trigger potentially expensive call to get templates only when you go to this tab
+  if (!(chapterProcessedTemplate && wholeBookTemplate) && !loading) {
+    getTemplates()
+  }
 
   const { s } = useContext(ConstantsContext)
   const templateType = chosenTemplate
@@ -137,6 +146,9 @@ const BookSettingsTemplateChooser = props => {
     opt => opt.value === templateType,
   )
 
+  if (loading)
+    return <Spinner label="Fetching organization templates..." pageLoader />
+
   return (
     <Wrapper className={className}>
       <LabelWrapper show={!!templateType}>
@@ -189,7 +201,7 @@ BookSettingsTemplateChooser.propTypes = {
     domainName: PropTypes.string,
     /* eslint-disable-next-line react/forbid-prop-types */
     values: PropTypes.object.isRequired,
-  }).isRequired,
+  }),
 
   wholeBookTemplate: PropTypes.shape({
     id: PropTypes.string,
@@ -198,11 +210,13 @@ BookSettingsTemplateChooser.propTypes = {
     domainName: PropTypes.string,
     /* eslint-disable-next-line react/forbid-prop-types */
     values: PropTypes.object.isRequired,
-  }).isRequired,
+  }),
 
+  getTemplates: PropTypes.func.isRequired,
   isEditor: PropTypes.bool.isRequired,
   isOrgAdmin: PropTypes.bool.isRequired,
   isSysAdmin: PropTypes.bool.isRequired,
+  loading: PropTypes.bool.isRequired,
   onChooseTemplate: PropTypes.func.isRequired,
   saveTemplate: PropTypes.func.isRequired,
 
@@ -211,8 +225,10 @@ BookSettingsTemplateChooser.propTypes = {
 }
 
 BookSettingsTemplateChooser.defaultProps = {
+  chapterProcessedTemplate: null,
   chosenTemplate: null,
   isSaving: false,
+  wholeBookTemplate: null,
 }
 
 export default BookSettingsTemplateChooser
