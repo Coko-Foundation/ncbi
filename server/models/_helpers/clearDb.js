@@ -5,7 +5,9 @@ const {
   BookSettingsTemplate,
   Channel,
   ChannelMember,
+  Collection,
   Division,
+  Errors,
   Organisation,
   Team,
   TeamMember,
@@ -15,6 +17,8 @@ const {
 const clear = async () => {
   await ChannelMember.query().delete()
   await Channel.query().delete()
+  await Collection.query().delete()
+  await Errors.query().delete()
   await BookComponentFile.query().delete()
   await BookComponent.query().delete()
   await Division.query().delete()
