@@ -1,7 +1,6 @@
+/* eslint-disable global-require */
 /* eslint-disable no-plusplus */
 /* eslint-disable no-bitwise */
-const Model = require('./listeners')
-
 class Observable {
   constructor() {
     this.observers = []
@@ -20,6 +19,8 @@ class Observable {
   }
 
   notifyObservers(message) {
+    const Model = require('./listeners')
+
     for (let i = this.observers.length - 1; i >= 0; i--) {
       if (Model[this.observers[i]]) {
         const listener = new Model[this.observers[i]]()
