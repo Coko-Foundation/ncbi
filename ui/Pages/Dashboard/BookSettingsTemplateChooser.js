@@ -146,7 +146,8 @@ const BookSettingsTemplateChooser = props => {
     opt => opt.value === templateType,
   )
 
-  if (loading) return <Spinner pageLoader />
+  if (loading)
+    return <Spinner label="Fetching organization templates..." pageLoader />
 
   return (
     <Wrapper className={className}>
