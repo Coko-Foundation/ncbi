@@ -32,22 +32,23 @@ export { default as CoverComponent } from './CoverComponent'
 
 export {
   Accordion,
-  ButtonGroup,
   ActionBar,
   BackLink,
-  SvgIcon,
+  BookHeader,
   Button,
+  ButtonGroup,
   Checkbox,
   DocumentIcon,
-  Spinner,
-  NavBar,
-  Select,
-  Tabs,
-  Tab,
-  Toggle,
-  Tags,
   FixedLoader,
   Icon,
+  NavBar,
+  Select,
+  Spinner,
+  SvgIcon,
+  Tab,
+  Tabs,
+  Tags,
+  Toggle,
 } from './common'
 
 export { default as SecondaryMenu } from './SecondaryMenu'

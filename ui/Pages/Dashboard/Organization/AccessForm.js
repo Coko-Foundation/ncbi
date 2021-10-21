@@ -123,7 +123,6 @@ const Basic = ({
   formikFormRef,
   validateForm,
   setFieldValue,
-  funderNotes,
   ...props
 }) => {
   const [getOrganisations, { data }] = useLazyQuery(query.GET_ORGANISATIONS)
@@ -189,7 +188,10 @@ const Basic = ({
       />
       {/* todo: in the future we will show funder org fields */}
       <NoteWrapper>
-        <Label strong>{funderNotes}</Label>
+        <Label strong>
+          Provide a grant or contract number to verify your association to this
+          funder organization
+        </Label>
       </NoteWrapper>
       <FunderContainer>
         <FunderSearch>

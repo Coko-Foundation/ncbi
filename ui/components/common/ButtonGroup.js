@@ -6,7 +6,7 @@ const Wrapper = styled.div`
   display: inline-flex;
 
   > button {
-    margin: 0 ${grid(0.5)};
+    margin: 0 ${grid(0.25)};
   }
 
   > button:first-child {

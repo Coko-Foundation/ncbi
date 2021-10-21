@@ -1,4 +1,4 @@
-import React, { useContext, useEffect } from 'react'
+import React, { useContext } from 'react'
 import { useHistory, useParams } from 'react-router-dom'
 import { useQuery, useMutation } from '@apollo/client'
 import { cloneDeep } from 'lodash'
@@ -9,8 +9,6 @@ import { GET_ORGANIZATION, SAVE_BOOK_SETTINGS_TEMPLATE } from '../graphql'
 import { Notification } from '../../ui/components'
 import { Spinner } from '../../ui/components/common'
 import { Organization as OrganizationUI } from '../../ui/Pages'
-import OrganizationAccess from '../../ui/Pages/Dashboard/OrganizationAccess'
-import useMenu from '../../ui/common/useMenu'
 import { bookAPIToBookSettings, bookSettingsToBookAPI } from './_helpers'
 
 const Organization = () => {
@@ -80,23 +78,6 @@ const Organization = () => {
   const canViewUsersTab = isSysAdmin || isOrgAdmin || isEditor
   const canViewBooksCollectionsTab = true
   const canViewBookSettingsTemplatesTab = isSysAdmin
-
-  // MENU
-
-  const setPageMenu = useMenu()
-
-  useEffect(() => {
-    setPageMenu({
-      payload: {
-        page: [
-          <strong key="title">{organization?.name}</strong>,
-          !isSysAdmin ? <OrganizationAccess key="organization-access" /> : null,
-        ],
-        pushRightAfter: 2,
-      },
-      type: 'update',
-    })
-  }, [organization])
 
   // LOCALSTORAGE
 

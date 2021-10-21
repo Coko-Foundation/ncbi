@@ -5,7 +5,7 @@
 /* eslint-disable react/prop-types */
 /* eslint-disable react/jsx-no-useless-fragment */
 
-import React, { useEffect, useState } from 'react'
+import React, { useState } from 'react'
 import styled from 'styled-components'
 import { useQuery } from '@apollo/client'
 import { cloneDeep } from 'lodash'
@@ -14,15 +14,14 @@ import { v4 as uuid } from 'uuid'
 import query from './graphql'
 import {
   ActionBar,
-  DragAndDrop,
-  NavBar,
+  BookHeader,
   Button,
-  SvgIcon,
+  ButtonGroup,
+  DragAndDrop,
 } from '../../components'
 
 import { FilterButton } from '../Filters'
 import CollectionMetadata from './Modals/CollectionMetadata'
-import useMenu from '../../common/useMenu'
 import {
   BookRow,
   CollectionGroupRow,
@@ -35,11 +34,6 @@ const Root = styled.div`
   flex-direction: column;
   margin-left: 20px;
   margin-right: 20px;
-`
-
-const IconWraper = styled.div`
-  margin-left: 8px;
-  margin-right: 8px;
 `
 
 const BookManagerPage = ({
@@ -62,31 +56,6 @@ const BookManagerPage = ({
       id: collectionId,
     },
   })
-
-  const setPageMenu = useMenu()
-
-  useEffect(() => {
-    if (data) {
-      setPageMenu({
-        payload: {
-          page: [
-            <CollectionSettings
-              book={data}
-              key="book_upload"
-              values={data?.getCollection}
-            />,
-            // <CollectionTeam key="collection_team" book={data} values={data} />,
-            <CollectionMetadata
-              collection={data?.getCollection}
-              key="collection_meta"
-            />,
-          ],
-          pushRightAfter: 1,
-        },
-        type: 'update',
-      })
-    }
-  }, [JSON.stringify(data)])
 
   const setCollapsedGroup = partId => {
     const indx = collapsed.findIndex(x => x === partId)
@@ -155,17 +124,19 @@ const BookManagerPage = ({
 
   return (
     <>
-      <NavBar rightComponent={<FilterButton key="nav_2" />}>
-        <IconWraper>
-          <SvgIcon name="collection" />
-        </IconWraper>
-        <div
-          // eslint-disable-next-line react/no-danger
-          dangerouslySetInnerHTML={{
-            __html: data?.getCollection?.title,
-          }}
-        />
-      </NavBar>
+      <BookHeader
+        childrenRight={
+          <ButtonGroup>
+            <CollectionMetadata collection={data?.getCollection} />
+            <CollectionSettings book={data} values={data?.getCollection} />
+            {/* <CollectionTeam key="collection_team" book={data} values={data} /> */}
+            <FilterButton key="nav_2" />
+          </ButtonGroup>
+        }
+        title={data?.getCollection?.title}
+        type="collection"
+      />
+
       <Root>
         <br />
         {data?.getCollection?.books.length === 0 ? (

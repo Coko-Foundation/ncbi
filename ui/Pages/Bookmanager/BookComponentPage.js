@@ -7,25 +7,21 @@
 import React, { useEffect } from 'react'
 import styled from 'styled-components'
 import { useQuery, useMutation } from '@apollo/client'
-import { v4 as uuid } from 'uuid'
 import { useHistory, useParams } from 'react-router-dom'
 
 import { Icon, Link } from '@pubsweet/ui'
 import { th, grid } from '@pubsweet/ui-toolkit'
 
 import {
-  BackLink,
-  DragAndDrop,
-  Pagination,
+  BookHeader,
   Button,
-  NavBar,
-  DocumentIcon,
-  SvgIcon,
+  ButtonGroup,
+  DragAndDrop,
   FixedLoader,
   Notification,
+  Pagination,
 } from '../../components'
 import query from './graphql'
-import useMenu from '../../common/useMenu'
 import { BookMetadata, BookSettings, BookTeams } from './Book/Modals'
 import { BookComponentTabs } from './BookComponent'
 import BookComponentPart from './BookComponent/BookPartComponent'
@@ -97,11 +93,6 @@ const Right = styled.div`
   justify-content: flex-end;
 `
 
-const IconWraper = styled.div`
-  margin-left: 8px;
-  margin-right: 8px;
-`
-
 const RightComponent = styled.div`
   align-items: center;
   display: flex;
@@ -117,15 +108,6 @@ const BookComponentPage = props => {
   const { bookId, bookComponentId, organizationId } = useParams()
 
   const history = useHistory()
-  const setPageMenu = useMenu()
-
-  /* GRAPHQL */
-  const { data: organizationData, loading: loadingOrg } = useQuery(
-    query.GET_ORGANIZATION,
-    {
-      variables: { id: organizationId },
-    },
-  )
 
   const {
     data: bookComponentData,
@@ -169,12 +151,9 @@ const BookComponentPage = props => {
   })
 
   /* DATA WRANGLING */
-  const organization = organizationData?.getOrganisation
   const book = bookData?.getBook
 
   const bookComponent = bookComponentData?.getBookComponent
-
-  const organizationName = organization?.name
 
   const isMultiChapterBook = book?.settings.chapterIndependently
   const workflow = book?.workflow
@@ -189,28 +168,7 @@ const BookComponentPage = props => {
     iconName = 'bookWithChapters'
   }
 
-  const organizationUrl = `/organizations/${organizationId}`
   const bookUrl = `/organizations/${organizationId}/bookmanager/${bookId}`
-  const backUrl = isMultiChapterBook ? bookUrl : organizationUrl
-
-  useEffect(() => {
-    if (book) {
-      setPageMenu({
-        payload: {
-          page: [
-            <BackLink key={uuid()} to={backUrl}>
-              Back to {isMultiChapterBook ? book.title : organizationName}
-            </BackLink>,
-            <BookMetadata book={book} key={uuid()} />,
-            <BookSettings book={book} key={uuid()} />,
-            <BookTeams book={book} key={uuid()} />,
-          ],
-          pushRightAfter: 2,
-        },
-        type: 'update',
-      })
-    }
-  }, [bookData])
 
   const backPressed = () => {
     history.push(bookUrl)
@@ -256,20 +214,24 @@ const BookComponentPage = props => {
   ]
 
   const { prevComp, nextComp } = getNavigationCompoennts(book, bookComponentId)
-  if (loadingBook || loadingBookComponent || loadingOrg)
+  if (loadingBook || loadingBookComponent)
     return <FixedLoader title="Loading data..." />
+
   return (
     <Wrapper>
       {!book?.settings.chapterIndependently && (
-        <NavBar pushRightAfter={1} rightComponent={[]}>
-          <DocumentIcon format={workflow} />
-
-          <IconWraper>
-            <SvgIcon name={iconName} />
-          </IconWraper>
-
-          <div> {book.title}</div>
-        </NavBar>
+        <BookHeader
+          childrenRight={
+            <ButtonGroup>
+              <BookMetadata book={book} />
+              <BookSettings book={book} />
+              <BookTeams book={book} />
+            </ButtonGroup>
+          }
+          title={book.title}
+          type={iconName}
+          workflow={workflow}
+        />
       )}
 
       {isMultiChapterBook && (

@@ -24,16 +24,15 @@ const Wrapper = styled.div`
 `
 
 /**
- * A component that can shows Word, Pdf , Execel or onother word document
+ * Small component that just displays the workflow type with a corresponding color
  */
+
 const DocumentIcon = ({ format }) => <Wrapper format={format}>{format}</Wrapper>
 
 DocumentIcon.propTypes = {
-  format: PropTypes.oneOf(['word', 'pdf', 'xml']),
+  format: PropTypes.oneOf(['word', 'pdf', 'xml']).isRequired,
 }
 
-DocumentIcon.defaultProps = {
-  format: 'word',
-}
+DocumentIcon.defaultProps = {}
 
 export default DocumentIcon

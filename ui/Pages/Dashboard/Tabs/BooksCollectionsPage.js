@@ -13,7 +13,6 @@ import { grid } from '@pubsweet/ui-toolkit'
 import query from '../graphql'
 import ConstantsContext from '../../../../app/constantsContext'
 import { Table } from '../../../components/Datatable'
-import useMenu from '../../../common/useMenu'
 
 import {
   Button,
@@ -296,10 +295,6 @@ const BooksCollectionsPage = ({
     left: [],
     right: [DeleteBulk], // [DownloadBulk, ArchiveBulk, DeleteBulk],
   }
-
-  useMenu({
-    pushRightAfter: 1,
-  })
 
   const criteria = [
     {
