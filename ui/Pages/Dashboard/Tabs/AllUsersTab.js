@@ -11,7 +11,6 @@ import { grid } from '@pubsweet/ui-toolkit'
 import query from '../graphql'
 import { TableLocalData } from '../../../components/Datatable'
 import { AdminIcon } from '../../../components'
-import useMenu from '../../../common/useMenu'
 import ConstantsContext from '../../../../app/constantsContext'
 import GeneralUser from '../Modals/GeneralUser'
 
@@ -101,10 +100,6 @@ const UsersPage = ({ ...props }) => {
       label: 'PDF2XML Vendor',
     },
   ]
-
-  useMenu({
-    pushRightAfter: 1,
-  })
 
   const triggerSearch = useCallback(
     debounce(value => {

@@ -4,7 +4,6 @@ import { useMutation } from '@apollo/client'
 import { getOperationName } from '@apollo/client/utilities'
 import styled from 'styled-components'
 
-import { Action as ActionButton } from '@pubsweet/ui'
 import { th, darken } from '@pubsweet/ui-toolkit'
 
 import {
@@ -28,11 +27,6 @@ import query from '../../graphql'
 const BookTitle = styled.span`
   color: ${darken('colorPrimary', 0.5)};
   font-family: ${th('fontInterface')};
-`
-
-const Root = styled.div`
-  font-family: ${th('fontInterface')};
-  width: 100%;
 `
 
 export default ({ book }) => {
@@ -113,14 +107,15 @@ export default ({ book }) => {
   }
 
   return (
-    <Root>
-      <ActionButton
+    <>
+      <Button
         data-test-id="bookSettings"
         onClick={handleClickButton}
-        outline
+        outlined
+        status="primary"
       >
         Settings
-      </ActionButton>
+      </Button>
 
       <Modal isOpen={modalIsOpen} onClose={closeModal}>
         <ModalHeader hideModal={closeModal}>
@@ -168,6 +163,6 @@ export default ({ book }) => {
       </Modal>
 
       {loading && <FixedLoader title="Saving book settings..." />}
-    </Root>
+    </>
   )
 }

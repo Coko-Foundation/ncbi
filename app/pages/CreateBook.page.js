@@ -1,9 +1,8 @@
-import React, { useContext, useEffect, useState } from 'react'
+import React, { useContext, useState } from 'react'
 import { useQuery, useMutation } from '@apollo/client'
 import { useHistory, useParams } from 'react-router-dom'
 
 import CurrentUserContext from '../userContext'
-import useMenu from '../../ui/common/useMenu'
 import CreateBookUI from '../../ui/Pages/CreateBook/CreateBook'
 import { ConfirmCreateBookStepOne } from '../../ui/modals'
 import { Notification } from '../../ui/components'
@@ -137,20 +136,6 @@ const CreateBook = props => {
 
   if (!canViewPage)
     return 'You do not have sufficient permissions to view this page'
-
-  // MENU
-
-  const setPageMenu = useMenu()
-
-  useEffect(() => {
-    setPageMenu({
-      payload: {
-        page: [<strong key="title">{organization?.name}</strong>],
-        pushRightAfter: 2,
-      },
-      type: 'update',
-    })
-  }, [organization])
 
   // UI
 

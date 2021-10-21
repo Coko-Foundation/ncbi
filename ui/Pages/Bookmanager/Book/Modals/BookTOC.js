@@ -13,7 +13,7 @@ import TreeMenu, { ItemComponent } from 'react-simple-tree-menu'
 import 'react-simple-tree-menu/dist/main.css'
 
 import { H3 } from '@pubsweet/ui'
-import { th, darken, grid } from '@pubsweet/ui-toolkit'
+import { th, darken } from '@pubsweet/ui-toolkit'
 
 import { serverUrl } from '../../../../common/utils'
 
@@ -54,11 +54,6 @@ const Authors = styled.div`
   font-size: 18px;
   margin-left: calc(${th('gridUnit')}* 2);
   /* text-transform: capitalize; */
-`
-
-const Root = styled.div`
-  font-family: ${th('fontInterface')};
-  padding-right: ${grid(1)};
 `
 
 const UlStyled = styled.ul`
@@ -178,7 +173,7 @@ export default ({ book }) => {
     })
 
   return (
-    <Root>
+    <>
       <Button
         data-test-id="book-toc"
         onClick={e => {
@@ -285,6 +280,6 @@ export default ({ book }) => {
           </Button>
         </ModalFooter>
       </Modal>
-    </Root>
+    </>
   )
 }

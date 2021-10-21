@@ -71,23 +71,47 @@ const Collection = props => {
   )
 }
 
+const Organization = props => {
+  const { className, theme, reverse } = props
+
+  return (
+    <Svg
+      className={className}
+      fill={reverse ? theme.colorTextReverse : theme.colorPrimary}
+      viewBox="0 0 24 24"
+    >
+      <path d="M0 0h24v24H0V0z" fill="none" />
+      <path d="M12 7V3H2v18h20V7H12zM6 19H4v-2h2v2zm0-4H4v-2h2v2zm0-4H4V9h2v2zm0-4H4V5h2v2zm4 12H8v-2h2v2zm0-4H8v-2h2v2zm0-4H8V9h2v2zm0-4H8V5h2v2zm10 12h-8v-2h2v-2h-2v-2h2v-2h-2V9h8v10zm-2-8h-2v2h2v-2zm0 4h-2v2h2v-2z" />
+    </Svg>
+  )
+}
+
+Organization.propTypes = { reverse: PropTypes.bool }
+Organization.defaultProps = { reverse: false }
+
 /* EXPORTED COMPONENT */
 
 const mapper = {
   book: Book,
   bookWithChapters: BookWithChapters,
   collection: Collection,
+  organization: Organization,
 }
 
 /** All different SVG icons used in NCBI */
-const SvgIcon = ({ className, name, theme }) => {
+const SvgIcon = ({ className, name, theme, ...rest }) => {
   const Comp = mapper[name]
-  return <Comp className={className} theme={theme} />
+  return <Comp className={className} theme={theme} {...rest} />
 }
 
 SvgIcon.propTypes = {
   /** Name of the icon you want rendered */
-  name: PropTypes.oneOf(['book', 'bookWithChapters', 'collection']).isRequired,
+  name: PropTypes.oneOf([
+    'book',
+    'bookWithChapters',
+    'collection',
+    'organization',
+  ]).isRequired,
 }
 
 export default withTheme(SvgIcon)

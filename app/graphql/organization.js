@@ -72,8 +72,6 @@ const BookSettingsTemplates = gql`
 `
 
 const GET_ORGANIZATION = gql`
-  ${BookSettingsTemplates}
-
   query GetOrganisation($id: ID!) {
     getOrganisation(id: $id) {
       id
@@ -110,7 +108,16 @@ const GET_ORGANIZATION = gql`
           }
         }
       }
+    }
+  }
+`
 
+const ORGANIZATION_TEMPLATES = gql`
+  ${BookSettingsTemplates}
+
+  query GetOrganisation($id: ID!) {
+    getOrganisation(id: $id) {
+      id
       ...BookSettingsTemplates
     }
   }
@@ -128,4 +135,4 @@ const SAVE_BOOK_SETTINGS_TEMPLATE = gql`
 `
 
 /* eslint-disable-next-line import/prefer-default-export */
-export { GET_ORGANIZATION, SAVE_BOOK_SETTINGS_TEMPLATE }
+export { GET_ORGANIZATION, ORGANIZATION_TEMPLATES, SAVE_BOOK_SETTINGS_TEMPLATE }

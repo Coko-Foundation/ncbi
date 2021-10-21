@@ -6,7 +6,7 @@
 import React, { useState, useRef } from 'react'
 // import { useMutation } from '@apollo/client'
 import styled from 'styled-components'
-import { Action as ActionButton, ErrorText } from '@pubsweet/ui'
+import { ErrorText } from '@pubsweet/ui'
 import { th } from '@pubsweet/ui-toolkit'
 import {
   Modal,
@@ -30,18 +30,16 @@ export default ({ values = {} }) => {
 
   return (
     <>
-      <ActionButton
-        color={th('colorTextReverse')}
+      <Button
         data-test-id="collectionSettings"
-        icon="plus"
         onClick={e => {
           setIsOpen(true)
         }}
         outlined
-        size="small"
+        status="primary"
       >
         Settings
-      </ActionButton>
+      </Button>
 
       <Root>
         <Modal isOpen={modalIsOpen}>

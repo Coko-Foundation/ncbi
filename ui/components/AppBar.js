@@ -1,7 +1,3 @@
-/* eslint-disable react/forbid-prop-types */
-/* eslint-disable react/require-default-props */
-/* eslint-disable react/prop-types */
-
 import React from 'react'
 import styled from 'styled-components'
 import PropTypes from 'prop-types'
@@ -10,169 +6,164 @@ import { Action, Link } from '@pubsweet/ui'
 import { grid, th } from '@pubsweet/ui-toolkit'
 
 import UserMenuItem from './UserMenuItem'
+import {
+  BackLink,
+  Button as DefaultButton,
+  SvgIcon as DefaultSvgIcon,
+} from './common'
 import Logo from '../../public/bcms-logo.png'
 
-// #region styled-components
+// #region styled
 const Root = styled.nav`
-  align-items: center;
   background: ${th('colorPrimary')};
   color: ${th('colorTextReverse')};
   display: flex;
   justify-content: space-between;
-  min-height: calc(${th('gridUnit')} * 6);
-  padding: ${th('gridUnit')} calc(${th('gridUnit')} * 2);
-
-  a,
-  div {
-    height: 100%;
-  }
+  padding: ${grid(0.5)} ${grid(2)};
 `
 
-const Section = styled.div`
-  align-items: left;
+const Side = styled.div`
+  align-items: center;
   display: flex;
-  flex-grow: 1;
 `
-
-// const HomeIcon = styled(Icon)`
-//   svg {
-//     height: 20px;
-//     margin-right: 4px;
-//     stroke: ${th('colorTextReverse')};
-//     width: 20px;
-//   }
-// `
 
 const TopLogo = styled.img`
-  max-height: 20px;
+  height: 20px;
 `
 
 const LogoLink = styled(Link)`
-  /* border: 1px solid transparent; */
-  /* border-radius: ${th('borderRadius')}; */
-  padding: ${grid(0.5)} ${grid(1)} ${grid(0.5)} ${grid(0.5)};
-  transition: border 0.1s ease-in;
+  margin-right: ${grid(1)};
+  padding: 10px ${grid(1)} ${grid(0.5)} ${grid(0.5)};
+`
 
-  /* &:hover { */
-  /* border: 1px solid ${th('colorTextReverse')}; */
-  /* } */
+const Item = styled.div``
 
+const Button = styled(DefaultButton)`
+  border-color: ${th('colorTextReverse')};
+  color: ${th('colorTextReverse')};
+
+  &:hover,
   &:focus {
-    color: black;
+    border-color: ${th('colorTextReverse')};
+    color: ${th('colorTextReverse')};
   }
 `
 
-const MenuItems = styled.div`
-  display: flex;
-  flex-grow: 1;
-  padding: 0 calc(${th('gridUnit')} * 2);
-
-  div {
-    align-self: center;
-    display: flex;
-  }
-
-  div:nth-child(${props => props.pushRightAfter}) {
-    margin-left: auto;
-  }
+const AdminLabel = styled.span`
+  border: 1px solid ${th('colorPrimary')};
+  border-radius: 3px;
+  color: ${th('colorPrimary')};
+  font-size: ${th('fontSizeBaseSmall')};
+  font-weight: bold;
+  height: 24px;
+  line-height: 23px;
+  margin-left: ${grid(1)};
+  margin-top: 4px;
+  padding: 0 ${grid(1)};
+  text-transform: uppercase;
 `
 
-const Item = styled.div`
-  align-items: center;
-  display: inline-flex;
-  font-family: ${th('fontInterface')};
-  height: ${th('menuItemHeight')};
-  margin: 0 calc(${th('gridUnit')} / 2);
-  min-width: calc(${th('gridUnit')} * 12);
+const SvgIcon = styled(DefaultSvgIcon)`
+  margin-right: ${grid(1)};
 `
-// #endregion
+// #endregion styled
 
 const AppBar = ({
-  brand,
-  className,
-  loginLink = '/login',
+  loginLink,
   onLogoutClick,
-  pushRightAfter,
-  navLinkComponents,
-  navLinkComponentsRight,
-  user,
-  rightComponent: RightComponent = DefaultRightComponent,
+
+  displayName,
+  isSysAdmin,
+
+  canViewOrganizationAccess,
+  onClickOrganizationAccess,
+
+  showOrganization,
+  showBackToOrganization,
+  showBackToBook,
+  organizationName,
+  organizationUrl,
+  bookName,
+  bookUrl,
 }) => {
-  const compRegex = new RegExp(
-    /\/bookmanager\/[0-9a-fA-F]{8}\b-[0-9a-fA-F]{4}\b-[0-9a-fA-F]{4}\b-[0-9a-fA-F]{4}\b-[0-9a-fA-F]{12}\/[0-9a-fA-F]{8}\b-[0-9a-fA-F]{4}\b-[0-9a-fA-F]{4}\b-[0-9a-fA-F]{4}\b-[0-9a-fA-F]{12}/,
-  )
-
-  const isInComponentUrl = !!window.location.pathname.match(compRegex)
-
-  if (!isInComponentUrl) {
-    localStorage.removeItem('bookComponentTabKey')
-  }
+  const userExists = !!displayName
 
   return (
-    <Root className={className}>
-      {brand && (
+    <Root>
+      <Side>
         <LogoLink to="/">
           <TopLogo src={Logo} />
-          {/* <HomeIcon>home</HomeIcon> */}
         </LogoLink>
-      )}
 
-      <Section>
-        <MenuItems pushRightAfter={pushRightAfter}>
-          {navLinkComponents &&
-            navLinkComponents.map((NavLinkComponent, index) => (
-              <div key={`act_comp_${index + 1}`}>
-                <Item>{NavLinkComponent}</Item>
-              </div>
-            ))}
-        </MenuItems>
-      </Section>
+        {showOrganization && (
+          <Item>
+            <SvgIcon name="organization" reverse />
+            {organizationName}
+          </Item>
+        )}
 
-      <RightComponent
-        loginLink={loginLink}
-        onLogoutClick={onLogoutClick}
-        user={user}
-      />
+        {showBackToOrganization && (
+          <BackLink to={organizationUrl}>Back to {organizationName}</BackLink>
+        )}
+
+        {showBackToBook && <BackLink to={bookUrl}>Back to {bookName}</BackLink>}
+      </Side>
+
+      <Side>
+        {canViewOrganizationAccess && (
+          <Button onClick={onClickOrganizationAccess} outlined>
+            Organization Access
+          </Button>
+        )}
+
+        {userExists && (
+          <UserMenuItem
+            itemsList={[{ id: 1, title: 'Log out', onClick: onLogoutClick }]}
+            size="small"
+          >
+            {displayName}
+            {isSysAdmin && <AdminLabel>NCBI Admin</AdminLabel>}
+          </UserMenuItem>
+        )}
+
+        {!userExists && (
+          <Item>
+            <Action to={loginLink}>Login</Action>
+          </Item>
+        )}
+      </Side>
     </Root>
   )
 }
 
-const DefaultRightComponent = ({ user, onLogoutClick, loginLink }) => {
-  const { isSysAdmin } = user.auth
+AppBar.propTypes = {
+  loginLink: PropTypes.string.isRequired,
+  onLogoutClick: PropTypes.func.isRequired,
 
-  const { username, givenName, surname } = user
-  const fullName = user ? `${givenName || ''} ${surname || ''}` : ' '
-  const displayName = fullName !== ' ' ? fullName : username
+  displayName: PropTypes.string,
+  isSysAdmin: PropTypes.bool.isRequired,
 
-  return (
-    <>
-      {user && (
-        <UserMenuItem
-          itemsList={[{ id: 1, title: 'Log out', onClick: onLogoutClick }]}
-          size="small"
-        >
-          {displayName}
+  canViewOrganizationAccess: PropTypes.bool.isRequired,
+  onClickOrganizationAccess: PropTypes.func.isRequired,
 
-          {isSysAdmin && ' - NCBI Admin'}
-        </UserMenuItem>
-      )}
-
-      {!user && (
-        <Item>
-          <Action to={loginLink}>Login</Action>
-        </Item>
-      )}
-    </>
-  )
+  showOrganization: PropTypes.bool,
+  showBackToOrganization: PropTypes.bool,
+  showBackToBook: PropTypes.bool,
+  organizationName: PropTypes.string,
+  organizationUrl: PropTypes.string,
+  bookName: PropTypes.string,
+  bookUrl: PropTypes.string,
 }
 
-AppBar.propTypes = {
-  brand: PropTypes.node,
-  loginLink: PropTypes.string,
-  navLinkComponents: PropTypes.arrayOf(PropTypes.element),
-  onLogoutClick: PropTypes.func,
-  rightComponent: PropTypes.oneOfType([PropTypes.element, PropTypes.func]),
-  user: PropTypes.object,
+AppBar.defaultProps = {
+  displayName: null,
+  showOrganization: false,
+  showBackToOrganization: false,
+  showBackToBook: false,
+  organizationName: null,
+  organizationUrl: null,
+  bookName: null,
+  bookUrl: null,
 }
 
 export default AppBar

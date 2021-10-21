@@ -28,10 +28,16 @@ const SpinnerAnimation = styled.div`
 
 const LoadingPage = styled.div`
   align-items: center;
+  color: ${th('colorSecondary')};
   display: flex;
+  flex-direction: column;
   height: 100%;
   justify-content: center;
-  /* padding-bottom: ${grid(2)}; */
+  margin-top: ${props => (props.hasLabel ? '-5%' : '0')};
+
+  > div:first-child {
+    margin-bottom: ${grid(2)};
+  }
 `
 
 const Wrapper = styled.div`
@@ -43,7 +49,8 @@ const Wrapper = styled.div`
 
 const Spinner = ({ className, pageLoader, label }) =>
   pageLoader ? (
-    <LoadingPage className={className}>
+    <LoadingPage className={className} hasLabel={!!label}>
+      <div>{label}</div>
       <SpinnerAnimation pageLoader />
     </LoadingPage>
   ) : (

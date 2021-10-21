@@ -6,30 +6,26 @@ import { getOperationName } from '@apollo/client/utilities'
 import { cloneDeep, isEmpty } from 'lodash'
 import { useHistory, useParams } from 'react-router-dom'
 
-import { th } from '@pubsweet/ui-toolkit'
+import { th, grid } from '@pubsweet/ui-toolkit'
 
 import DivisionContainer from './DivisionContainer'
 import query from '../graphql'
 import CurrentUserContext from '../../../../app/userContext'
 import {
-  ActionBar as uiActionBar,
-  BackLink,
-  Button,
-  DragAndDrop,
-  NavBar,
-  DocumentIcon,
-  Line,
-  SvgIcon,
-  Notification,
-  Checkbox,
   Accordion,
+  ActionBar as uiActionBar,
+  BookHeader,
+  Button,
   ButtonGroup,
+  Checkbox,
+  DragAndDrop,
   FixedLoader,
+  Line,
+  Notification,
 } from '../../../components'
 
 import { canUploadBulk, canPublishMultiple } from '../../../common/userRights'
 import { FilterButton } from '../../Filters'
-import useMenu from '../../../common/useMenu'
 import { ConfirmPublishing, ConfirmReviewPublish } from '../BookComponent'
 import {
   BookMetadata,
@@ -54,12 +50,7 @@ const Root = styled.div`
   flex-direction: column;
   height: 100%;
   overflow-y: auto;
-  padding: 0 20px;
-`
-
-const IconWraper = styled.div`
-  margin-left: ${th('gridUnit')};
-  margin-right: ${th('gridUnit')};
+  padding: ${grid(1)} ${grid(2)} 0;
 `
 
 const RootPage = styled.div`
@@ -102,8 +93,6 @@ const BookManagerPage = () => {
   const [modalValues, setModalValues] = useState({})
 
   // #region  Tree and hande data change
-  const setPageMenu = useMenu()
-
   const { data, loading, subscribeToMore } = useQuery(query.GET_BOOK_USERS, {
     variables: {
       id: bookId,
@@ -118,8 +107,6 @@ const BookManagerPage = () => {
   const { data: organizationData } = useQuery(query.GET_ORGANIZATION, {
     variables: { id: organizationId },
   })
-
-  const organization = organizationData?.getOrganisation
 
   const workflow = data?.getBook.workflow
   const chapterIndependently = data?.getBook.settings.chapterIndependently
@@ -364,24 +351,6 @@ const BookManagerPage = () => {
 
   useEffect(() => {
     if (data && data.getBook) {
-      setPageMenu({
-        payload: {
-          page: [
-            <BackLink key="back" to={`/organizations/${organizationId}`}>
-              Back to {organization?.name}
-            </BackLink>,
-            canUpload && (
-              <BookUpload book={data && data.getBook} key="book_upload" />
-            ),
-            <BookMetadata book={data && data.getBook} key="book_meta" />,
-            <BookSettings book={data && data.getBook} key="book_settings" />,
-            <BookTeams book={data && data.getBook} key="book_teams" />,
-          ],
-          pushRightAfter: canUpload ? 3 : 2,
-        },
-        type: 'update',
-      })
-
       const updatedSelection = selectedRows.map(item => {
         let selectedItem = item
 
@@ -463,36 +432,28 @@ const BookManagerPage = () => {
         values={modalValues}
       />
 
-      <NavBar
-        pushRightAfter={1}
-        rightComponent={[
-          // <TextField
-          //   name="search"
-          //   onChange={event => setSearch({ value: event.target.value })}
-          //   placeholder="search"
-          //   value={search.value}
-          //   width="50px"
-          // />,
-          <BookTOC book={data?.getBook} key="nav_1" />,
-          <FilterButton key="nav_2" />,
-        ]}
-      >
-        <DocumentIcon format={data?.getBook.workflow} />
-
-        <IconWraper>
-          <SvgIcon
-            name={
-              workflow === 'word' || chapterIndependently
-                ? 'bookWithChapters'
-                : 'book'
-            }
-          />
-        </IconWraper>
-
-        <div> {data?.getBook.title}</div>
-      </NavBar>
+      <BookHeader
+        childrenRight={
+          <ButtonGroup>
+            <BookMetadata book={data && data.getBook} />
+            <BookSettings book={data && data.getBook} />
+            <BookTeams book={data && data.getBook} />
+            <BookTOC book={data?.getBook} />
+            <FilterButton />
+          </ButtonGroup>
+        }
+        title={data?.getBook.title}
+        type={
+          workflow === 'word' || chapterIndependently
+            ? 'bookWithChapters'
+            : 'book'
+        }
+        workflow={workflow}
+      />
 
       <Root>
+        <div>{canUpload && <BookUpload book={data && data.getBook} />}</div>
+
         {data.getBook.divisions.map((section, sectionIndex) => [
           <Accordion
             headerRightComponent={

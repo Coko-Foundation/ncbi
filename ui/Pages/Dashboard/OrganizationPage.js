@@ -3,7 +3,7 @@ import PropTypes from 'prop-types'
 import styled from 'styled-components'
 
 import BookSettingsTemplateChooser from './BookSettingsTemplateChooser'
-import { Tabs } from '../../components'
+import { Spinner, Tabs } from '../../components'
 
 import {
   BooksCollectionsPage,
@@ -30,11 +30,14 @@ const Organization = props => {
     canViewSettingsTab,
     canViewBookSettingsTemplatesTab,
     canViewUsersTab,
+    getTemplates,
     isEditor,
     isOrgAdmin,
     isPDF2XMLVendor,
     isSavingBookSettings,
     isSysAdmin,
+    loading,
+    loadingTemplates,
     onClickCreateBook,
     onChangeTab,
     organization,
@@ -51,6 +54,8 @@ const Organization = props => {
   const handleChooseBookSettingsTemplate = choice => {
     setChosenBookSettingsTemplate(choice)
   }
+
+  if (loading) return <Spinner pageLoader />
 
   const { bookSettingsTemplates } = organization
 
@@ -94,15 +99,17 @@ const Organization = props => {
     label: 'Book Templates',
     content: (
       <BookSettingsTemplateChooser
-        chapterProcessedTemplate={bookSettingsTemplates.chapterProcessed}
+        chapterProcessedTemplate={bookSettingsTemplates?.chapterProcessed}
         chosenTemplate={chosenBookSettingsTemplate}
+        getTemplates={getTemplates}
         isEditor={isEditor}
         isOrgAdmin={isOrgAdmin}
         isSaving={isSavingBookSettings}
         isSysAdmin={isSysAdmin}
+        loading={loadingTemplates}
         onChooseTemplate={handleChooseBookSettingsTemplate}
         saveTemplate={saveTemplate}
-        wholeBookTemplate={bookSettingsTemplates.wholeBook}
+        wholeBookTemplate={bookSettingsTemplates?.wholeBook}
       />
     ),
   }
@@ -131,17 +138,20 @@ Organization.propTypes = {
   canViewSettingsTab: PropTypes.bool.isRequired,
   canViewBookSettingsTemplatesTab: PropTypes.bool.isRequired,
   canViewUsersTab: PropTypes.bool.isRequired,
+  getTemplates: PropTypes.func.isRequired,
   isEditor: PropTypes.bool.isRequired,
   isOrgAdmin: PropTypes.bool.isRequired,
   isPDF2XMLVendor: PropTypes.bool.isRequired,
   isSysAdmin: PropTypes.bool.isRequired,
+  loading: PropTypes.bool.isRequired,
+  loadingTemplates: PropTypes.bool.isRequired,
   onClickCreateBook: PropTypes.func.isRequired,
   onChangeTab: PropTypes.func.isRequired,
   saveTemplate: PropTypes.func.isRequired,
   showCreateNewBook: PropTypes.bool.isRequired,
 
   /* eslint-disable-next-line react/forbid-prop-types */
-  organization: PropTypes.object.isRequired,
+  organization: PropTypes.object,
 
   isSavingBookSettings: PropTypes.bool,
   savedTabKey: PropTypes.string,
@@ -149,6 +159,7 @@ Organization.propTypes = {
 
 Organization.defaultProps = {
   isSavingBookSettings: false,
+  organization: null,
   savedTabKey: null,
 }
 

@@ -4,11 +4,9 @@ import { useHistory } from 'react-router-dom'
 import styled from 'styled-components'
 
 import { TableLocalData } from '../../components/Datatable'
-import useMenu from '../../common/useMenu'
 import ConstantsContext from '../../../app/constantsContext'
 import CurrentUserContext from '../../../app/userContext'
 import { NavBar } from '../../components'
-import OrganizationAccess from './OrganizationAccess'
 
 const Root = styled.div`
   display: flex;
@@ -20,16 +18,6 @@ const OrganizationsPage = props => {
   const { s } = useContext(ConstantsContext)
   const { currentUser } = useContext(CurrentUserContext)
   const history = useHistory()
-
-  useMenu({
-    page: [
-      <OrganizationAccess
-        currentUser={currentUser}
-        key="organization-access"
-      />,
-    ],
-    pushRightAfter: 1,
-  })
 
   const columns = [
     {

@@ -22,23 +22,17 @@ const ModalBody = styled(DefaultModalBody)`
   margin-bottom: 0;
 `
 
-const AccessModal = ({
-  title,
-  currentUser,
-  setIsOpen,
-  modalIsOpen,
-  hideModal,
-  funderNotes,
-}) => {
+const AccessModal = ({ currentUser, modalIsOpen, hideModal }) => {
   const [updateUserTeam] = useMutation(query.REQUEST_ACCESS_TO_ORGANISATION)
   const modalRef = useRef(null)
   const { s } = useContext(ConstantsContext)
 
   return (
-    <Modal fullSize isOpen={modalIsOpen} role="dialog">
-      <ModalHeader hideModal={hideModal}>{title}</ModalHeader>
+    <Modal fullSize isOpen={modalIsOpen} onClose={hideModal} role="dialog">
+      <ModalHeader hideModal={hideModal}>Organization Access</ModalHeader>
+
       <ModalBody>
-        <AccessForm formikFormRef={modalRef} funderNotes={funderNotes} />
+        <AccessForm formikFormRef={modalRef} />
       </ModalBody>
 
       <ModalFooter>
@@ -83,7 +77,7 @@ const AccessModal = ({
                   })
                 })
 
-              setIsOpen(false)
+              hideModal()
             }
           }}
           status="primary"
@@ -93,7 +87,7 @@ const AccessModal = ({
 
         <Button
           data-test-id="cancel-request-access"
-          onClick={() => setIsOpen(false)}
+          onClick={hideModal}
           outlined
           status="primary"
         >
@@ -106,15 +100,11 @@ const AccessModal = ({
 
 AccessModal.propTypes = {
   hideModal: PropTypes.func.isRequired,
-  funderNotes: PropTypes.node,
   modalIsOpen: PropTypes.bool,
-  title: PropTypes.node,
 }
 
 AccessModal.defaultProps = {
-  funderNotes: '',
   modalIsOpen: false,
-  title: 'Organization access',
 }
 
 export default AccessModal

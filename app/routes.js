@@ -1,12 +1,13 @@
 import React, { useContext, useEffect, useState } from 'react'
 import { Route, Switch, Redirect } from 'react-router-dom'
-// import { useQuery } from '@apollo/client'
+
 import { PageLayout } from '@coko/client'
+
 import App from './components/App'
 import PrivateRoute from './components/PrivateRoute'
 import CurrentUserContext from './userContext'
 
-import Navigation from './components/Navigation'
+// import Navigation from './components/Navigation'
 import {
   Signup,
   SignUpNcbi,
@@ -19,18 +20,15 @@ import {
   CollectionManagerPage,
 } from '../ui/Pages'
 
-import { CreateBook, Organization } from './pages'
+import { CreateBook, Navigation, Organization } from './pages'
 
 const routes = (
   <App>
     <PageLayout navComponent={Navigation} padPages={false}>
       <Switch>
         <Route component={Signup} exact path="/signup" />
-
         <Route component={Login} path="/login" />
-
         <Route component={SignUpNcbi} exact path="/signUpNcbi" />
-
         <Route component={LoginNcbi} path="/loginNcbi" />
 
         <PrivateRoute

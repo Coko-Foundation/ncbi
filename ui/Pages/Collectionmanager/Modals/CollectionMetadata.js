@@ -2,10 +2,11 @@
 /* eslint-disable react/prop-types */
 import React, { useState, useRef } from 'react'
 import styled from 'styled-components'
-import { Action as ActionButton } from '@pubsweet/ui'
-import { th, darken } from '@pubsweet/ui-toolkit'
 import { omit, cloneDeep } from 'lodash'
 import { useMutation } from '@apollo/client'
+
+import { th, darken } from '@pubsweet/ui-toolkit'
+
 import {
   Modal,
   ModalBody,
@@ -25,12 +26,8 @@ const CollectionTitle = styled.span`
   font-family: ${th('fontInterface')};
 `
 
-const Root = styled.div`
-  font-family: ${th('fontInterface')};
-  width: 100%;
-`
-
 export default ({ collection }) => {
+  if (!collection) return null
   const [modalIsOpen, setIsOpen] = useState(false)
 
   const [collectionData, setcollectionData] = useState(cloneDeep(collection))
@@ -115,16 +112,18 @@ export default ({ collection }) => {
   }
 
   return (
-    <Root>
-      <ActionButton
+    <>
+      <Button
         data-test-id="collectionMetadata"
         onClick={e => {
           setIsOpen(true)
         }}
-        outline
+        outlined
+        status="primary"
       >
         Metadata
-      </ActionButton>
+      </Button>
+
       <Modal fullSize isOpen={modalIsOpen}>
         <ModalHeader hideModal={() => setIsOpen(false)}>
           Metadata: <CollectionTitle>{collection.title}</CollectionTitle>
@@ -162,6 +161,6 @@ export default ({ collection }) => {
         </ModalFooter>
       </Modal>
       {loading && <FixedLoader title="Saving collection metadata..." />}
-    </Root>
+    </>
   )
 }

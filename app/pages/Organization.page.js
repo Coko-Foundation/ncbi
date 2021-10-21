@@ -1,16 +1,17 @@
-import React, { useContext, useEffect } from 'react'
+import React, { useContext } from 'react'
 import { useHistory, useParams } from 'react-router-dom'
-import { useQuery, useMutation } from '@apollo/client'
+import { useQuery, useLazyQuery, useMutation } from '@apollo/client'
 import { cloneDeep } from 'lodash'
 
 import CurrentUserContext from '../userContext'
-import { GET_ORGANIZATION, SAVE_BOOK_SETTINGS_TEMPLATE } from '../graphql'
+import {
+  GET_ORGANIZATION,
+  ORGANIZATION_TEMPLATES,
+  SAVE_BOOK_SETTINGS_TEMPLATE,
+} from '../graphql'
 
 import { Notification } from '../../ui/components'
-import { Spinner } from '../../ui/components/common'
 import { Organization as OrganizationUI } from '../../ui/Pages'
-import OrganizationAccess from '../../ui/Pages/Dashboard/OrganizationAccess'
-import useMenu from '../../ui/common/useMenu'
 import { bookAPIToBookSettings, bookSettingsToBookAPI } from './_helpers'
 
 const Organization = () => {
@@ -25,6 +26,13 @@ const Organization = () => {
   })
 
   const organization = data?.getOrganisation
+
+  const [
+    getTemplates,
+    { loading: templatesLoading, data: templatesData },
+  ] = useLazyQuery(ORGANIZATION_TEMPLATES, {
+    variables: { id: organizationId },
+  })
 
   // MUTATIONS
 
@@ -71,8 +79,8 @@ const Organization = () => {
     isSysAdmin,
   } = currentUser.auth
 
-  const isOrgAdmin = orgAdminForOrganisation.includes(organization?.id)
-  const isEditor = editorForOrganisation.includes(organization?.id)
+  const isOrgAdmin = orgAdminForOrganisation.includes(organizationId)
+  const isEditor = editorForOrganisation.includes(organizationId)
 
   const canCreateBookCollection = isSysAdmin || isOrgAdmin || isEditor
   const canViewSettingsTab = isSysAdmin || isOrgAdmin
@@ -81,76 +89,73 @@ const Organization = () => {
   const canViewBooksCollectionsTab = true
   const canViewBookSettingsTemplatesTab = isSysAdmin
 
-  // MENU
-
-  const setPageMenu = useMenu()
-
-  useEffect(() => {
-    setPageMenu({
-      payload: {
-        page: [
-          <strong key="title">{organization?.name}</strong>,
-          !isSysAdmin ? <OrganizationAccess key="organization-access" /> : null,
-        ],
-        pushRightAfter: 2,
-      },
-      type: 'update',
-    })
-  }, [organization])
-
   // LOCALSTORAGE
 
   // Handle saving last visited tab in localstorage
-  const savedTabKey = localStorage.getItem(`${organization?.id}-tab-key`)
+  const savedTabKey = localStorage.getItem(`${organizationId}-tab-key`)
 
   const handleChangeTab = key => {
-    localStorage.setItem(`${organization.id}-tab-key`, key)
+    localStorage.setItem(`${organizationId}-tab-key`, key)
   }
 
   // UI
 
   const handleCreateBook = () => {
-    history.push(`/organizations/${organization.id}/createBook`)
+    history.push(`/organizations/${organizationId}/createBook`)
   }
 
-  if (loading) return <Spinner pageLoader />
-
-  if (!data?.getOrganisation) {
+  if (!loading && !organization) {
     console.error('No data')
     return null
   }
 
-  // transform template values from API to form
-  const organizationTransformed = cloneDeep(organization)
-  organizationTransformed.bookSettingsTemplates = {}
+  let organizationTransformed = null
+  let showCreateNewBook = false
 
-  Object.keys(organization.bookSettingsTemplates).forEach(key => {
-    if (key === '__typename') return
-    const template = organization.bookSettingsTemplates[key]
+  if (!loading && organization) {
+    organizationTransformed = organization
 
-    const {
-      values,
-      id,
-      isCustom,
-      templateType,
-      domainId,
-      domainName,
-    } = template
+    if (templatesData) {
+      // transform template values from API to form
+      const organizationWithTemplates = cloneDeep(templatesData.getOrganisation)
+      const bookSettingsTemplates = {}
 
-    organizationTransformed.bookSettingsTemplates[key] = {
-      values: bookAPIToBookSettings(values),
-      id,
-      isCustom,
-      templateType,
-      domainId,
-      domainName,
+      Object.keys(organizationWithTemplates.bookSettingsTemplates).forEach(
+        key => {
+          if (key === '__typename') return
+          const template = organizationWithTemplates.bookSettingsTemplates[key]
+
+          const {
+            values,
+            id,
+            isCustom,
+            templateType,
+            domainId,
+            domainName,
+          } = template
+
+          bookSettingsTemplates[key] = {
+            values: bookAPIToBookSettings(values),
+            id,
+            isCustom,
+            templateType,
+            domainId,
+            domainName,
+          }
+        },
+      )
+
+      organizationTransformed = {
+        ...organizationTransformed,
+        bookSettingsTemplates,
+      }
     }
-  })
 
-  const { pdf, word, xml } = organization.settings
+    const { pdf, word, xml } = organization.settings
 
-  const showCreateNewBook =
-    (pdf || word || xml) && (isSysAdmin || isOrgAdmin || isEditor)
+    showCreateNewBook =
+      (pdf || word || xml) && (isSysAdmin || isOrgAdmin || isEditor)
+  }
 
   return (
     <OrganizationUI
@@ -160,11 +165,14 @@ const Organization = () => {
       canViewMetadataTab={canViewMetadataTab}
       canViewSettingsTab={canViewSettingsTab}
       canViewUsersTab={canViewUsersTab}
+      getTemplates={getTemplates}
       isEditor={isEditor}
       isOrgAdmin={isOrgAdmin}
       isPDF2XMLVendor={isPDF2XMLVendor}
       isSavingBookSettings={isSavingBookSettings}
       isSysAdmin={isSysAdmin}
+      loading={loading}
+      loadingTemplates={templatesLoading}
       onChangeTab={handleChangeTab}
       onClickCreateBook={handleCreateBook}
       organization={organizationTransformed}
