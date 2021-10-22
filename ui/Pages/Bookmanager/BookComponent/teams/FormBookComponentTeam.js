@@ -43,12 +43,10 @@ const cutOrganizationBook = (orgaizationTeam, bookTeam, bookComponentTeam) => {
   })
 
   if (final) {
-    return final
-      .filter(x => x.status === 'enabled')
-      .map(tm => ({
-        value: tm.user.id,
-        label: `${tm.user.givenName} ${tm.user.surname}`,
-      }))
+    return final.map(tm => ({
+      value: tm.user.id,
+      label: `${tm.user.givenName} ${tm.user.surname}`,
+    }))
   }
 
   return []
