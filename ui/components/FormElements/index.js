@@ -9,5 +9,6 @@ export {
   RadioComponent,
   ToggleComponent,
   TextAreaFieldComponent,
+  DateInputComponent,
 } from './FormikElements'
 export { default as SelectList } from './SelectList'

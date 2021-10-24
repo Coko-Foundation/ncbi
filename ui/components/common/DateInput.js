@@ -67,6 +67,7 @@ const get2DigitNumber = number => {
   return number
 }
 
+// eslint-disable-next-line no-unused-vars
 const convertStringToDate = (format, dateString) => {
   const emptyObject = { day: null, month: null, year: null, year2: null }
   let isValid, returnObject
@@ -285,9 +286,9 @@ const DateInput = ({
   onChange,
 }) => {
   // conditions to show the fields
-  const formatCalc = isDateRange ? 'YYYY-YYYY' : 'DD/MM/YYYY'
-  const dateObject = convertStringToDate(formatCalc, value) || {}
-  const [state, dispatch] = useReducer(reducer, dateObject)
+  // const formatCalc = isDateRange ? 'YYYY-YYYY' : 'DD/MM/YYYY'
+  // const dateObject = convertStringToDate(formatCalc, value) || {}
+  const [state, dispatch] = useReducer(reducer, value)
 
   useEffect(() => {
     onChange(state)
