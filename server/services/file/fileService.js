@@ -29,19 +29,6 @@ class FileService {
     return fileService
   }
 
-  static async saveSupplementaryFile(data) {
-    const fileServiceSource = new FileService({
-      category: 'supplement',
-      mimeType: (
-        (await FileType.fromBuffer(data.source)) || { mime: 'text/plain' }
-      ).mime,
-      name: data.filename,
-      source: data.source,
-    })
-
-    return await fileServiceSource.save()
-  }
-
   static async saveCommentFile(data) {
     const fileServiceSource = new FileService({
       category: 'comment',
