@@ -130,6 +130,54 @@ const Basic = ({
     },
   }))
 
+  const selectedOrganizations = values.teams
+    .filter(x => x.members.findIndex(mem => mem.user.id === values.id) > -1)
+    .map(tm => ({
+      label: organizationsList.find(org => org?.id === tm?.object?.objectId)
+        ?.name,
+      value: tm?.object?.objectId,
+    }))
+
+  const removeAdminRoleInOrganizations = () => {
+    const teams = []
+
+    selectedOrganizations.forEach(optSelected => {
+      organizationsList.forEach(org => {
+        const organisation = cloneDeep(org)
+
+        const tm = organisation.teams.find(t => t.role === 'sysAdmin')
+
+        if (optSelected.value === organisation.id) {
+          const userAdminOrg = tm.members.find(v => v.user.id === values.id)
+
+          if (userAdminOrg) {
+            const filteredMembers = tm.members.filter(
+              v => v.user.id !== values.id,
+            )
+
+            tm.members = filteredMembers
+          }
+
+          teams.push(tm)
+        }
+      })
+    })
+
+    values.teams.forEach(item => {
+      const tmCloned = cloneDeep(item)
+
+      if (!teams.find(tm => tm.id === tmCloned.id)) {
+        tmCloned.members = tmCloned.members.filter(
+          mb => mb.user.id !== values.id,
+        )
+
+        teams.push(tmCloned)
+      }
+    })
+
+    setFieldValue('teams', teams)
+  }
+
   return (
     <Wrapper>
       <Form onSubmit={handleSubmit}>
@@ -226,13 +274,15 @@ const Basic = ({
               checked={values.admin}
               label={s('form.sysAdmin')}
               name="admin"
-              onChange={v => {
+              onChange={element => {
                 const newAdminValue = !values.admin
 
                 if (newAdminValue === true)
                   setFieldValue('pdf2xmlVendor', false)
 
                 setFieldValue('admin', newAdminValue)
+
+                if (!newAdminValue) removeAdminRoleInOrganizations()
               }}
             />
 
@@ -242,7 +292,12 @@ const Basic = ({
               name="pdf2xmlVendor"
               onChange={() => {
                 const newVendorValue = !values.pdf2xmlVendor
-                if (newVendorValue === true) setFieldValue('admin', false)
+
+                if (newVendorValue === true) {
+                  setFieldValue('admin', false)
+                  removeAdminRoleInOrganizations()
+                }
+
                 setFieldValue('pdf2xmlVendor', newVendorValue)
 
                 const teams = []
@@ -265,18 +320,7 @@ const Basic = ({
           <Column grow={0}>
             {values.admin ? (
               <SelectList
-                defaultSelection={values.teams
-                  .filter(
-                    x =>
-                      x.members.findIndex(mem => mem.user.id === values.id) >
-                      -1,
-                  )
-                  .map(tm => ({
-                    label: organizationsList.find(
-                      org => org?.id === tm?.object?.objectId,
-                    )?.name,
-                    value: tm?.object?.objectId,
-                  }))}
+                defaultSelection={selectedOrganizations}
                 description="System admins have access to all organizations. Selecting specific organizations here will notify this user of the organization's activity."
                 label="Organization access"
                 onChange={optionsSelected => {
