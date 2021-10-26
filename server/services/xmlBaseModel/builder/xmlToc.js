@@ -36,6 +36,7 @@ class XmlToc extends XmlBuilder {
           {
             attributes: [{ 'content-type': div.label }],
             group: 'alpha-index',
+            emitPI: true,
             tocEntries: div.bookComponents,
           },
           this.data,

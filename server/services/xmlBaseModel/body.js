@@ -30,26 +30,28 @@ class Body extends XmlBase {
   section(value) {
     const section = []
 
-    value
-      .filter((i, el) => {
-        return (
-          el.attribs['sec-type'] !== 'figs-and-tables' &&
-          el.attribs['sec-type'] !== 'link-group'
-        )
-      })
-      .map((index, v) => {
-        // Check ONLY direct children of a section for a label tag
-        //
-        let sec_label = ''
-
-        this.xmlObject(v.children).map((index2, sec_child) => {
-          if (this.xmlObject(sec_child).is('label')) {
-            sec_label = this.xmlObject(sec_child).html()
-          }
+    if (this.options.parseSectionChildren === true) {
+      value
+        .filter((i, el) => {
+          return (
+            el.attribs['sec-type'] !== 'figs-and-tables' &&
+            el.attribs['sec-type'] !== 'link-group'
+          )
         })
+        .map((index, v) => {
+          // Check ONLY direct children of a section for a label tag
+          //
+          let sec_label = ''
 
-        section.push(new Sec(v.children, v.attribs.id, sec_label))
-      })
+          this.xmlObject(v.children).map((index2, sec_child) => {
+            if (this.xmlObject(sec_child).is('label')) {
+              sec_label = this.xmlObject(sec_child).html()
+            }
+          })
+
+          section.push(new Sec(v.children, v.attribs.id, sec_label))
+        })
+    }
 
     return section
   }

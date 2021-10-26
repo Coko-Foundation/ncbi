@@ -1,13 +1,15 @@
 /* eslint-disable handle-callback-err */
-/* eslint-disable no-console */
+
 const cheerio = require('cheerio')
 const isArray = require('lodash/isArray')
 const fs = require('fs')
+const decoder = require('html-entities')
 
 class XmlBase {
-  constructor(path) {
+  constructor(path, options) {
     this.path = path
     this.cheerio = cheerio
+    this.options = options
     return this.parseXml()
   }
 
@@ -16,7 +18,13 @@ class XmlBase {
 
     if (fs.existsSync(path)) {
       fs.readFile(path, (err, data) => {
-        this.xmlObject = cheerio.load(data, { xml: true })
+        this.xmlObject = cheerio.load(data, {
+          xmlMode: true,
+          decodeEntities: false,
+          xml: {
+            decodeEntities: false,
+          },
+        })
 
         this.root = this.xmlObject('*').get(0)
           ? this.xmlObject('*').get(0).tagName
@@ -27,7 +35,13 @@ class XmlBase {
         return this.model
       })
     } else {
-      this.xmlObject = cheerio.load(path, { xml: true })
+      this.xmlObject = cheerio.load(path, {
+        xmlMode: true,
+        decodeEntities: false,
+        xml: {
+          decodeEntities: false,
+        },
+      })
 
       this.root = this.xmlObject('*').get(0)
         ? this.xmlObject('*').get(0).tagName
@@ -64,7 +78,19 @@ class XmlBase {
         value = this.xmlObject(node).html()
       }
 
-      this.model[field] = this[field] ? this[field](value) : value
+      let modelVal
+
+      if (this[field]) {
+        modelVal = this[field](value)
+      } else if (value) {
+        // Decode strings back from html-entities escaping
+        // if they are leaf nodes, and not being passed into a method
+        modelVal = decoder.decode(value)
+      } else {
+        modelVal = null
+      }
+
+      this.model[field] = modelVal
     })
   }
 
