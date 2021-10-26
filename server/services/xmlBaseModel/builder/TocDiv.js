@@ -40,48 +40,96 @@ class TocDiv extends XmlBuilder {
 
   get children() {
     if (this.data.group === 'alpha-index') {
-      const alphaindexEntries = this.groupEntriesByFirstLetter(
-        this.data.tocEntries,
-      ).map(
-        entry =>
+      const alphaindexEntries = []
+
+      let nonPartEntries = []
+
+      // eslint-disable-next-line array-callback-return
+      this.data.tocEntries.map(entry => {
+        if (entry.componentType === 'part') {
+          // First, deal with all the chapters seen so far.
+          this.groupEntriesByFirstLetter(nonPartEntries).map(entryInner =>
+            alphaindexEntries.push(
+              new TocDiv(
+                {
+                  attributes: [{ 'specific-use': 'alpha-index' }],
+                  title: entryInner.index,
+                  tocEntries: entryInner.data,
+                },
+                this.context,
+              ),
+            ),
+          )
+
+          nonPartEntries = []
+
+          const contribgroup = ContribGroup.contribGroupData(
+            entry.metadata,
+            this.context,
+            true,
+          )
+
+          alphaindexEntries.push(
+            new TocDiv(
+              {
+                attributes: [],
+                contributors: contribgroup,
+                title: entry.title,
+                tocEntries: entry.secondLevel,
+                group: this.data.group,
+              },
+              this.context,
+            ),
+          )
+        } else {
+          // Accumulate chapters, until we strike a part
+          nonPartEntries.push(entry)
+        }
+      })
+
+      // Deal with any remaining nonPartEntries.
+      this.groupEntriesByFirstLetter(nonPartEntries).map(entryInner =>
+        alphaindexEntries.push(
           new TocDiv(
             {
               attributes: [{ 'specific-use': 'alpha-index' }],
-              title: entry.index,
-              tocEntries: entry.data,
+              title: entryInner.index,
+              tocEntries: entryInner.data,
             },
             this.context,
           ),
+        ),
       )
 
-      return alphaindexEntries
+      const titleGroup = []
+
+      if (this.data.title) {
+        titleGroup.push(
+          new TitleGroup({ title: this.data.title }, this.context),
+        )
+      }
+
+      return flatten(
+        [titleGroup, this.data.contributors].concat(alphaindexEntries),
+      )
     }
+
+    // All other types of sorting, except 'alpha-index'
 
     const entries = (this.data.tocEntries || []).map(toc => {
       if (toc.componentType === 'part') {
-        let contribgroup = []
+        const contribgroup = ContribGroup.contribGroupData(
+          toc.metadata,
+          this.context,
+          true,
+        )
 
-        if (
-          toc.metadata &&
-          toc.metadata.author &&
-          ContribGroup.hasAuthors(toc.metadata.author)
-        ) {
-          contribgroup = new ContribGroup(
-            {
-              // Parts can ONLY have editors
-              //
-              editor: toc.metadata.author,
-            },
-            this.context,
-          )
-        }
-
-        return new TocEntry(
+        return new TocDiv(
           {
+            attributes: [],
             title: toc.title,
             tocEntries: toc.secondLevel,
             contributors: contribgroup,
-            partBased: true,
           },
           this.context,
         )
@@ -110,7 +158,7 @@ class TocDiv extends XmlBuilder {
   }
 
   contentHook(content) {
-    if (this.data.group === 'alpha-index') {
+    if (this.data.group === 'alpha-index' && this.data.emitPI === true) {
       return `${alphaindexPI}${content.join('')}`
     }
 

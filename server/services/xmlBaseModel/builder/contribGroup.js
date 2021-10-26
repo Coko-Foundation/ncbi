@@ -52,6 +52,26 @@ class ContribGroup extends XmlBuilder {
     return authors.concat(editors)
   }
 
+  static contribGroupData(metadata, context, editorRole) {
+    let contribgroup
+
+    if (
+      metadata &&
+      metadata.author &&
+      ContribGroup.hasAuthors(metadata.author)
+    ) {
+      contribgroup = new ContribGroup(
+        {
+          editor: editorRole ? metadata.author : undefined,
+          author: editorRole ? undefined : metadata.author,
+        },
+        context,
+      )
+    }
+
+    return contribgroup
+  }
+
   static hasAuthors(authors) {
     let exist = false
 
