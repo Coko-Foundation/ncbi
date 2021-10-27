@@ -18,7 +18,7 @@ startApp () {
     if [ -d "${current_dir}/${dir}" ]; then
     
       # run migration scripts
-      npx wait-for-it "${WAIT_POSTGRES_PORT}" --strict --timeout="${WAIT_POSTGRES_TIMEOUT}" -- pubsweet migrate 
+      npx wait-for-it "${POSTGRES_HOST}:${POSTGRES_PORT}" --strict --timeout="${WAIT_POSTGRES_TIMEOUT}" -- pubsweet migrate 
     
       # run seed scripts
       if [ -d "./scripts/seeds" ]; then
