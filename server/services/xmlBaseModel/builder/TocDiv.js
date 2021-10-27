@@ -69,18 +69,20 @@ class TocDiv extends XmlBuilder {
             true,
           )
 
-          alphaindexEntries.push(
-            new TocDiv(
-              {
-                attributes: [],
-                contributors: contribgroup,
-                title: entry.title,
-                tocEntries: entry.secondLevel,
-                group: this.data.group,
-              },
-              this.context,
-            ),
-          )
+          if (entry.secondLevel.length > 0) {
+            alphaindexEntries.push(
+              new TocDiv(
+                {
+                  attributes: [],
+                  contributors: contribgroup,
+                  title: entry.title,
+                  tocEntries: entry.secondLevel,
+                  group: this.data.group,
+                },
+                this.context,
+              ),
+            )
+          }
         } else {
           // Accumulate chapters, until we strike a part
           nonPartEntries.push(entry)
@@ -124,15 +126,19 @@ class TocDiv extends XmlBuilder {
           true,
         )
 
-        return new TocDiv(
-          {
-            attributes: [],
-            title: toc.title,
-            tocEntries: toc.secondLevel,
-            contributors: contribgroup,
-          },
-          this.context,
-        )
+        if (toc.secondLevel.length > 0) {
+          return new TocDiv(
+            {
+              attributes: [],
+              title: toc.title,
+              tocEntries: toc.secondLevel,
+              contributors: contribgroup,
+            },
+            this.context,
+          )
+        }
+
+        return null
       }
 
       // Not a part , but a chapter

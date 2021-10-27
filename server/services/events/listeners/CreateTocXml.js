@@ -13,7 +13,7 @@ const { XmlFactory } = require('../..')
 const Book = require('../../../models/book/book')
 
 const logger = getRawLogger()
-class CreatePreview {
+class CreateTocXml {
   async handle({ data: bookComponents }) {
     for (let i = 0, len = bookComponents.length; i < len; i++) {
       logger.info(`Create Toc for book: ${bookComponents[i].bookId}`)
@@ -37,4 +37,4 @@ class CreatePreview {
   }
 }
 
-module.exports = CreatePreview
+module.exports = CreateTocXml
