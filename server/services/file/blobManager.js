@@ -61,7 +61,7 @@ class FileStore {
 
     const pubsub = await getPubsub()
 
-    pubsub.publish(`${ON_UPLOAD_PROGRESS}.${publishName}`, {
+    pubsub.publish(`${ON_UPLOAD_PROGRESS}.${file}.${publishName}`, {
       uploadConvertFileProgress: {
         file,
         percentage: 1,
@@ -82,7 +82,7 @@ class FileStore {
 
     return new Promise(resolve => {
       streamFile.on('finish', () => {
-        pubsub.publish(`${ON_UPLOAD_PROGRESS}.${publishName}`, {
+        pubsub.publish(`${ON_UPLOAD_PROGRESS}.${file}.${publishName}`, {
           uploadConvertFileProgress: {
             file,
             percentage: 100,

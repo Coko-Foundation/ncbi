@@ -3,9 +3,6 @@
 /* eslint-disable no-param-reassign */
 const { UserInputError } = require('apollo-server-express')
 const { flatten, uniq } = require('lodash')
-const path = require('path')
-const FileType = require('file-type')
-const concat = require('concat-stream')
 const config = require('config')
 
 const {
@@ -111,62 +108,18 @@ const uploadConvertFiles = async (
   { files, id: bookId, versionName, category },
   context,
 ) => {
+  const dbFileModels = await util.uploadStreamFile(files, category, context)
   return await useTransaction(async trx => {
-    const pubsub = await getPubsub()
-
-    const dbFileModels = await Promise.all(
-      files.map(
-        async file =>
-          // eslint-disable-next-line no-async-promise-executor
-          new Promise(async (resolve, reject) => {
-            const { stream, filename } = await file.data
-
-            pubsub.publish(`${ON_UPLOAD_PROGRESS}.${context.user}`, {
-              uploadConvertFileProgress: {
-                file: filename,
-                percentage: 1,
-                status: 'uploading',
-                total: files.length,
-              },
-            })
-
-            stream.pipe(
-              concat(async sourceBuffer => {
-                const fileSource = new File({
-                  category,
-                  mimeType:
-                    ((await FileType.fromBuffer(sourceBuffer)) || {}).mime ||
-                    `application/${path.extname(filename).substr(1)}`,
-                  name: filename,
-                  source: sourceBuffer,
-                })
-
-                resolve([await fileSource.save(trx)])
-              }),
-            )
-          }),
-      ),
-    )
-
     let book = await Book.query(trx).findOne({ id: bookId })
 
     // eslint-disable-next-line no-plusplus
     for (let i = 0; i < dbFileModels.length; i++) {
-      pubsub.publish(`${ON_UPLOAD_PROGRESS}.${context.user}`, {
-        uploadConvertFileProgress: {
-          file: dbFileModels[i][0].name,
-          percentage: 100,
-          status: 'uploaded',
-          total: files.length,
-        },
-      })
-
       const { data: createdBookComponent } = await Chapter.createVersion({
         bookId,
         versionName,
         componentType: 'chapter',
-        filename: dbFileModels[i][0].name,
-        fileId: dbFileModels[i][0].id,
+        filename: dbFileModels[i].name,
+        fileId: dbFileModels[i].id,
         ownerId: context.user,
         category,
         isWholeBook:

@@ -26,7 +26,7 @@ class ParseUploadedFile {
   async handle({ data: { category, files, bookComponent } }) {
     if (category === 'converted') {
       const pubsub = await getPubsub()
-      const { source } = files[0]
+      const { source } = files
       let parsedData = ''
 
       if (this.checkIfTagExists(source.toString(), 'book')) {
