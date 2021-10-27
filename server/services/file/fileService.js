@@ -4,6 +4,9 @@
 const { File } = require('@pubsweet/models')
 const FileType = require('file-type')
 
+const { useTransaction } = require('@coko/server')
+const BlobManager = require('./blobManager')
+
 class FileService {
   constructor(data) {
     this.baseModel = new File(data)
@@ -53,6 +56,32 @@ class FileService {
     })
 
     return await fileServiceSource.save()
+  }
+
+  static async write(data, category, filepublishName) {
+    const { stream, filename } = data
+
+    return await useTransaction(async trx => {
+      const blobManager = new BlobManager(stream, trx)
+      const modelData = await blobManager.write(filename, filepublishName)
+
+      return await File.query(trx)
+        .insert({
+          category,
+          mimeType: modelData.mime,
+          name: filename,
+          oid: modelData.oid,
+          source: Buffer.from(''),
+        })
+        .returning('*')
+    })
+  }
+
+  static async read(stream, oid) {
+    await useTransaction(async trx => {
+      const blobManager = new BlobManager(stream, trx)
+      await blobManager.read(oid)
+    })
   }
 }
 

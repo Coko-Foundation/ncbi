@@ -6,6 +6,7 @@ const Book = require('../../../models/book/book')
 const BookComponent = require('../../../models/bookComponent/bookComponent')
 const BookComponentFile = require('../../../models/bookComponentFile/bookComponentFile')
 const File = require('../../../models/file/file')
+const FileService = require('../../../services/file/fileService')
 
 module.exports = app => {
   // const authBearer = app.locals.passport.authenticate('bearer', {
@@ -22,7 +23,13 @@ module.exports = app => {
     )
 
     res.setHeader('Content-type', file.mimeType)
-    res.end(file.source)
+
+    if (file.oid) {
+      await FileService.read(res, file.oid)
+      res.end()
+    } else {
+      res.end(file.source)
+    }
   })
 
   app.get('/downloadFileVersionsAsZip', async (req, res) => {

@@ -1,8 +1,7 @@
 /* eslint-disable no-return-await */
 /* eslint-disable no-await-in-loop */
-const { BookComponent, File } = require('@pubsweet/models')
-
-const FileStore = require('../../services/file/fileStore')
+const { BookComponent } = require('@pubsweet/models')
+const FileService = require('../../services/file/fileService')
 
 const validateUpload = async bc => {
   const [sourceFile] = await BookComponent.latestComponentFiles(bc, 'source')
@@ -42,35 +41,17 @@ const validateUpload = async bc => {
   }
 }
 
-const uploadStreamFile = async (files, category, context) => {
+const uploadStreamFile = async (files, cat, context) => {
   const filesSaved = []
 
   // eslint-disable-next-line no-plusplus
   for (let i = 0; i < files.length; i++) {
-    const fileStore = new FileStore(await files[i].data, category, context.user)
+    const file = await FileService.write(await files[i].data, cat, context.user)
 
-    filesSaved.push(await fileStore.upload())
+    filesSaved.push(file)
   }
 
-  const fileObjects = await Promise.all(
-    filesSaved.map(async ({ streamFile, oid, filename, mime }) => {
-      const fileItem = new File({
-        category,
-        mimeType: mime || 'text/plain',
-        name: filename,
-        oid,
-        source: Buffer.from(''),
-      })
-
-      return fileItem
-    }),
-  )
-
-  return await Promise.all(
-    fileObjects.map(async file => {
-      return await file.save()
-    }),
-  )
+  return filesSaved
 }
 
 module.exports = {
