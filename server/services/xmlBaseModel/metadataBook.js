@@ -48,7 +48,7 @@ class Metadata extends XmlBase {
       },
       sub_title: {
         path: {
-          location: [`book-title-group sub-title`],
+          location: [`book-title-group subtitle`],
         },
       },
       title: {
