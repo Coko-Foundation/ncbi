@@ -1,5 +1,5 @@
 const { Errors } = require('@pubsweet/models')
-
+const decoder = require('html-entities')
 const pick = require('lodash/pick')
 
 const {
@@ -38,7 +38,8 @@ class Error {
 
     await Errors.query(this.entity.trx).insert(
       notices.map(notice =>
-        Object.assign(pick(notice, ['assignee', 'severity', 'message']), {
+        Object.assign(pick(notice, ['assignee', 'severity']), {
+          message: decoder.decode(notice.message),
           noticeTypeName: notice.notice_type_name,
           errorType: notice.error_type,
           errorCategory: this.errorCategory,

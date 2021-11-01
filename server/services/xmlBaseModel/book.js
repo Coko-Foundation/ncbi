@@ -31,7 +31,7 @@ class BookPartWrapper extends XmlBase {
 
   body(value) {
     if (!value) return null
-    return new Body(`<body>${value}</body>`)
+    return new Body(`<body>${value}</body>`, { parseSectionChildren: false })
   }
 
   namedBookPartBody(value) {

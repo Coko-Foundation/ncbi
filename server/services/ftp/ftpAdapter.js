@@ -72,12 +72,13 @@ class FtpAdapter {
   }
 
   close() {
-    this.client.close()
+    if (this.client) this.client.close()
     this.client = null
   }
 
   get isClosed() {
-    return this.client.closed
+    if (this.client) return this.client.closed
+    return true
   }
 }
 module.exports = FtpAdapter

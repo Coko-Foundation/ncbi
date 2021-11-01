@@ -21,6 +21,9 @@ const CONVERSION_COMPLETED = 'CONVERSION_COMPLETED'
 
 const notify = require('../notify')
 
+const DivisionService = require('../division/divisionService')
+const BookComponentOrder = require('../bookComponent/bookComponentOrder')
+
 class BookComponentPreview extends HandleNcbiMessage {
   async handleMessage() {
     const pubsub = await getPubsub()
@@ -67,6 +70,17 @@ class BookComponentPreview extends HandleNcbiMessage {
         status: this.notification.hasErrors() ? 'loading-errors' : 'preview',
       })
       .whereIn('id', filesUpdate)
+
+    const divisionService = await DivisionService.getDivision(
+      {
+        bookId: bookComponent.bookId,
+        label: 'body',
+      },
+      this.trx,
+    )
+
+    const orderService = new BookComponentOrder(divisionService)
+    await orderService.orderBy()
 
     // Update Book status if necessary
     const book = await Book.query(this.trx).findOne({

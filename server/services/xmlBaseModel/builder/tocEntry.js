@@ -1,6 +1,5 @@
 /* eslint-disable class-methods-use-this */
 const dateFormat = require('dateformat')
-const { flatten } = require('lodash')
 const XmlBuilder = require('./xmlBuilder')
 const ContribGroup = require('./contribGroup')
 
@@ -14,78 +13,16 @@ class TocEntry extends XmlBuilder {
   }
 
   get children() {
-    // Check if this is a part based toc-entry
-    if (this.data.partBased === true) {
-      const entries = (this.data.tocEntries || []).map(toc => {
-        if (toc.componentType === 'part') {
-          let contribgroup = []
+    const contribgroup = ContribGroup.contribGroupData(
+      this.data.toc.metadata,
+      this.context,
+      false,
+    )
 
-          if (
-            toc.metadata &&
-            toc.metadata.author &&
-            ContribGroup.hasAuthors(toc.metadata.author)
-          ) {
-            contribgroup = new ContribGroup(
-              {
-                author: toc.metadata.author,
-              },
-              this.context,
-            )
-          }
-
-          return new TocEntry(
-            {
-              title: toc.title,
-              tocEntries: toc.secondLevel,
-              contributors: contribgroup,
-              partBased: true,
-            },
-            this.context,
-          )
-        }
-
-        // Not a part , but a chapter
-        const tocEntry = new TocEntry(
-          {
-            toc,
-            tocEntries: null,
-            partBased: false,
-          },
-          this.context,
-        )
-
-        return tocEntry
-      })
-
-      return flatten([this.data.contributors].concat(entries))
-    }
-
-    let contribgroup
-
-    if (
-      this.data.toc.metadata &&
-      this.data.toc.metadata.author &&
-      ContribGroup.hasAuthors(this.data.toc.metadata.author)
-    ) {
-      contribgroup = new ContribGroup(
-        {
-          author: this.data.toc.metadata.author,
-        },
-        this.context,
-      )
-
-      return [contribgroup]
-    }
-
-    return []
+    return [contribgroup]
   }
 
   contentHook(content) {
-    // Check if this is a part based toc-entry
-    if (this.data.partBased === true) {
-      return `<title>${this.data.title}</title>${content.join('')}`
-    }
-
     let label = ''
     let navpointer = ''
     let altTitle = ''

@@ -40,7 +40,12 @@ class BookPartWrapper extends XmlBase {
 
   body(value) {
     if (!value) return null
-    return new Body(`<body>${value}</body>`)
+
+    const typeFlag = !!(
+      this.model.type === 'section' || this.model.type === 'chapter'
+    )
+
+    return new Body(`<body>${value}</body>`, { parseSectionChildren: typeFlag })
   }
 
   namedBookPartBody(value) {
