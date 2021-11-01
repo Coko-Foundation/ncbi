@@ -14,14 +14,18 @@ class BookStatus {
       parentId: null,
     })
 
-    const sameStatus = bookComponents.every(
-      bc => bc.status === bookComponents[0].status,
+    const noPartComponents = bookComponents.filter(
+      x => x.componentType !== 'part',
+    )
+
+    const sameStatus = noPartComponents.every(
+      bc => bc.status === noPartComponents[0].status,
     )
 
     if (this.entity.settings.chapterIndependently) {
-      status = sameStatus ? bookComponents[0].status : 'in-production'
-    } else if (this.entity.status !== bookComponents[0].status) {
-      status = bookComponents[0].status
+      status = sameStatus ? noPartComponents[0].status : 'in-production'
+    } else if (this.entity.status !== noPartComponents[0].status) {
+      status = noPartComponents[0].status
     }
 
     return status

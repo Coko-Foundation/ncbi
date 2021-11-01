@@ -414,8 +414,14 @@ class Book extends BaseModel {
     })
 
     if (this.settings.chapterIndependently) {
-      if (bookComponents.every(bc => bc.status === bookComponents[0].status)) {
-        status = bookComponents[0].status
+      const noPartComponents = bookComponents.filter(
+        x => x.componentType !== 'part',
+      )
+
+      if (
+        noPartComponents.every(bc => bc.status === noPartComponents[0].status)
+      ) {
+        status = noPartComponents[0].status
       } else {
         status = 'in-production'
       }
