@@ -18,7 +18,7 @@ const { ON_UPLOAD_PROGRESS } = asyncIterators
 const logger = getRawLogger()
 
 class FileStore {
-  constructor(stream, trx) {
+  constructor({ stream, trx }) {
     this.stream = stream
     this.trx = trx
     this.mime = 'text/plain'
@@ -32,7 +32,7 @@ class FileStore {
     this.manager = new LargeObjectManager({ pg: this.connection })
   }
 
-  async read(oid) {
+  read(oid) {
     // eslint-disable-next-line no-async-promise-executor
     return new Promise(async (resolve, reject) => {
       await this.getConnectionFromTransaction()
@@ -46,11 +46,11 @@ class FileStore {
             return
           }
 
-          blobStream.on('end', () => {
-            resolve()
-          })
+          resolve(blobStream)
 
-          blobStream.pipe(this.stream)
+          if (this.stream) {
+            blobStream.pipe(this.stream)
+          }
         },
       )
     })

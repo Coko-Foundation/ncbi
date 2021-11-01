@@ -39,11 +39,15 @@ class FileService {
     })
   }
 
-  static async read(stream, oid) {
-    await useTransaction(async trx => {
-      const blobManager = new BlobManager(stream, trx)
-      await blobManager.read(oid)
-    })
+  static read({ stream, oid, transaction, id }) {
+    if (!oid && id) return File.query().findById(id)
+
+    if (transaction) {
+      const blobManager = new BlobManager({ stream, transaction })
+      return blobManager.read(oid)
+    }
+
+    throw Error('Please provide a transaction.')
   }
 }
 
