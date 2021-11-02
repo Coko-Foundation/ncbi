@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import React, { useContext, useState } from 'react'
 import PropTypes from 'prop-types'
 import styled from 'styled-components'
 import { Formik, Form } from 'formik'
@@ -14,6 +14,7 @@ import {
   RadioComponent as Radio,
   TextFieldComponent as UITextField,
 } from '../../components/FormElements/FormikElements'
+import ConstantsContext from '../../../app/constantsContext'
 
 // #region styled
 const Wrapper = styled.div`
@@ -106,6 +107,8 @@ const StepOne = props => {
     publisherOptions,
     showFundedContentType,
   } = props
+
+  const { s } = useContext(ConstantsContext)
 
   const initialSubmissionTypeOptions = submissionTypeOptions.map(option => ({
     ...option,
@@ -234,6 +237,9 @@ const StepOne = props => {
 
                 {showFundedContentType && (
                   <Select
+                    description={s(
+                      'fieldDescriptions.bookSettingsForm.contentType',
+                    )}
                     field={{
                       name: 'fundedContentType',
                       value: values.fundedContentType,
@@ -247,6 +253,9 @@ const StepOne = props => {
                 )}
 
                 <Radio
+                  description={s(
+                    'fieldDescriptions.bookSettingsForm.conversionWorkflow',
+                  )}
                   field={{ name: 'conversionWorkflow' }}
                   form={formProps}
                   label="Conversion workflow"
@@ -257,6 +266,9 @@ const StepOne = props => {
                 />
 
                 <Radio
+                  description={s(
+                    'fieldDescriptions.bookSettingsForm.submissionType',
+                  )}
                   field={{ name: 'submissionType' }}
                   form={formProps}
                   key={submissionTypeKey}
