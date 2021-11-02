@@ -51,7 +51,8 @@ const organisationTeams = async (organisation, __, ctx) =>
 const organisationCollections = async (organisation, __, ctx) =>
   ctx.connectors.Collection.model
     .query()
-    .where('organisation_id', organisation.id)
+    .where({ organisationId: organisation.id, collectionType: 'collection' })
+    .orderBy('title')
 
 const getOrganisation = async (_, args, ctx) => {
   const { id } = args

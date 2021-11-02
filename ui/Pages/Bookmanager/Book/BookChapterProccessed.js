@@ -569,6 +569,7 @@ const BookManagerPage = () => {
                   })
                 }
               }}
+              rootComponents={getTreeList(section.bookComponents, treeList)}
               selectedRows={selectedRows}
               setCollapsedPart={setCollapsedPart}
               setPartIsOpen={setPartIsOpen}

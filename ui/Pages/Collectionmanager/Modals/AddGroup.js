@@ -1,21 +1,25 @@
+/* eslint-disable no-unused-vars */
 /* eslint-disable react/no-danger */
 /* eslint-disable jsx-a11y/no-static-element-interactions */
 /* eslint-disable camelcase */
 /* eslint-disable react/prop-types */
 
 import React, { useState, useRef } from 'react'
-// import { useMutation } from '@apollo/client'
+import { useMutation } from '@apollo/client'
 import styled from 'styled-components'
 import { th, darken } from '@pubsweet/ui-toolkit'
+import { getOperationName } from '@apollo/client/utilities'
 import {
   Modal,
   ModalBody,
   ModalFooter,
   ModalHeader,
   Button,
+  Notification,
+  FixedLoader,
 } from '../../../components'
 import { AddGroupForm } from '../index'
-// import query from '../../graphql'
+import query from '../graphql'
 
 const BookTitle = styled.span`
   color: ${darken('colorPrimary', 0.1)};
@@ -26,134 +30,120 @@ const Root = styled.div`
   font-family: ${th('fontInterface')};
 `
 
-export default ({ book, values = {} }) => {
-  const [modalIsOpen, setIsOpen] = useState(false)
+export default ({ collection, values = {}, modalIsOpen, setIsOpen }) => {
   const modalRef = useRef(null)
-  //   const [addPart] = useMutation(query.NEW_PART, {})
-  //   const [updateBookComponent] = useMutation(query.UPDATE_BOOK_COMPONENT)
 
+  const [createCustomGroup, { loading }] = useMutation(
+    query.CREATE_CUSTOM_GROUP,
+  )
+
+  const [updateCustomGroup, { loading: loadingEdit }] = useMutation(
+    query.UPDATE_CUSTOM_GROUP,
+  )
+
+  const hideModal = () => setIsOpen(false)
   return (
-    <>
-      {values.title ? (
-        // eslint-disable-next-line jsx-a11y/click-events-have-key-events
-        <span
-          dangerouslySetInnerHTML={{ __html: values.title || '' }}
-          data-test-id="addBookPart"
-          data-test-modify={values.title}
-          onClick={() => {
-            setIsOpen(true)
-          }}
-        />
-      ) : (
-        <Button
-          data-test-id="addBookPart"
-          icon="plus"
-          onClick={e => {
-            setIsOpen(true)
-          }}
-          outlined
-          status="primary"
-        >
-          Add Group
-        </Button>
-      )}
-      <Root>
-        <Modal isOpen={modalIsOpen}>
-          <ModalHeader hideModal={() => setIsOpen(false)}>
-            {values.title ? (
-              'Modify Group'
-            ) : (
-              <>
-                Add new Group
-                <BookTitle> {book.title}</BookTitle>
-              </>
-            )}
-          </ModalHeader>
-          <ModalBody>
-            <AddGroupForm formikFormRef={modalRef} values={{}} />
-          </ModalBody>
-          <ModalFooter>
-            <Button
-              data-test-id="save-book-metadata"
-              onClick={async () => {
-                const formData = await modalRef.current.triggerSave()
+    <Root>
+      <Modal isOpen={modalIsOpen} onClose={hideModal}>
+        <ModalHeader hideModal={hideModal}>
+          {values.title ? (
+            'Modify Group'
+          ) : (
+            <>
+              Add new Group
+              <BookTitle> {collection.title}</BookTitle>
+            </>
+          )}
+        </ModalHeader>
+        <ModalBody>
+          <AddGroupForm formikFormRef={modalRef} values={values} />
+        </ModalBody>
+        <ModalFooter>
+          <Button
+            data-test-id="save-book-metadata"
+            onClick={async () => {
+              const formData = await modalRef.current.triggerSave()
 
-                if (formData) {
-                  if (values.id) {
-                    // const input = {
-                    //   id: values.id,
-                    //   title: formData.name,
-                    //   abstract: formData.content,
-                    //   metadata: {
-                    //     author: formData.metadata.editor,
-                    //   },
-                    // }
-                    // await updateBookComponent({
-                    //   variables: {
-                    //     id: values.id,
-                    //     input,
-                    //   },
-                    // })
-                  } else {
-                    // addPart({
-                    //   update: (store, { data: { addBookComponent } }) => {
-                    //     // eslint-disable-next-line no-param-reassign
-                    //     addBookComponent.bookComponents = []
-                    //     // Read the data from our cache for this query.
-                    //     const data = cloneDeep(
-                    //       store.readQuery({
-                    //         query: query.GET_BOOK_USERS,
-                    //         variables: {
-                    //           id: book.id,
-                    //           input: {
-                    //             skip: 0,
-                    //             sort: {
-                    //               direction: 'asc',
-                    //               field: ['username'],
-                    //             },
-                    //             take: 10,
-                    //           },
-                    //         },
-                    //       }),
-                    //     )
-                    //     data.getBook.parts.push(addBookComponent)
-                    //     data.getBook.bookComponents.push(addBookComponent)
-                    //     store.writeQuery({
-                    //       data,
-                    //       query: query.GET_BOOK_USERS,
-                    //       variables: {
-                    //         id: book.id,
-                    //         input: {
-                    //           skip: 0,
-                    //           sort: { direction: 'asc', field: ['username'] },
-                    //           take: 10,
-                    //         },
-                    //       },
-                    //     })
-                    //   },
-                    //   variables: { id: book.id, input: formData },
-                    // })
+              if (formData) {
+                // .log(addGroup)
+
+                if (values.id) {
+                  const input = {
+                    ...formData,
                   }
 
-                  setIsOpen(false)
-                  Object.assign(book.settings, formData.settings)
+                  await updateCustomGroup({
+                    refetchQueries: [getOperationName(query.GET_COLLECTION)],
+                    variables: {
+                      id: values.id,
+                      input,
+                    },
+                  })
+                    .then(() => {
+                      setIsOpen(false)
+
+                      Notification({
+                        type: 'success',
+                        message: 'Custom group was updated',
+                      })
+                    })
+                    .catch(res => {
+                      Notification({
+                        type: 'danger',
+                        message: `Custom group  could not be saved${res.message}`,
+                      })
+
+                      console.error(res)
+                    })
+                } else {
+                  createCustomGroup({
+                    refetchQueries: [getOperationName(query.GET_COLLECTION)],
+                    variables: {
+                      id: collection.id,
+                      input: {
+                        ...formData,
+                        organisationId: collection.organisation.id,
+                      },
+                    },
+                  })
+                    .then(() => {
+                      setIsOpen(false)
+
+                      Notification({
+                        type: 'success',
+                        message: 'Custom group was created',
+                      })
+                    })
+                    .catch(res => {
+                      Notification({
+                        type: 'danger',
+                        message: `Custom group  could not be created${res.message}`,
+                      })
+
+                      console.error(res)
+                    })
                 }
-              }}
-              status="primary"
-            >
-              Save
-            </Button>
-            <Button
-              data-test-id="cancel-book-metadata"
-              onClick={() => setIsOpen(false)}
-              outlined
-              status="primary"
-            >
-              Cancel
-            </Button>
-          </ModalFooter>
-        </Modal>
-      </Root>
-    </>
+
+                setIsOpen(false)
+                Object.assign(collection.settings, formData.settings)
+              }
+            }}
+            status="primary"
+          >
+            Save
+          </Button>
+          <Button
+            data-test-id="cancel-book-metadata"
+            onClick={hideModal}
+            outlined
+            status="primary"
+          >
+            Cancel
+          </Button>
+        </ModalFooter>
+      </Modal>
+      {loadingEdit ||
+        (loading && <FixedLoader title="Saving custom group..." />)}
+    </Root>
   )
 }

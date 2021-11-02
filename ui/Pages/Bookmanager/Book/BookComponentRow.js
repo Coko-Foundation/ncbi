@@ -2,7 +2,7 @@
 /* eslint-disable react/prop-types */
 import React, { Component } from 'react'
 import _ from 'lodash'
-import Row from './Row'
+// import Row from './Row'
 
 const canDragComp = (comp, canDrag, divisionName, workflow) => {
   if (divisionName !== 'body' || comp.componentType === 'part') return true
@@ -12,7 +12,10 @@ const canDragComp = (comp, canDrag, divisionName, workflow) => {
   return canDrag
 }
 
-const disableCheck = comp => comp.status === 'converting'
+const disableCheck = comp => {
+  // eslint-disable-next-line no-underscore-dangle
+  return comp.__typename !== 'Book' && comp.status === 'converting'
+}
 
 class BookComponentRow extends Component {
   // eslint-disable-next-line no-useless-constructor
@@ -45,18 +48,20 @@ class BookComponentRow extends Component {
       setCollapsed,
       setPartIsOpen,
       setPartModalValues,
+      rowComponent: RowComponent,
+      updateOrder,
     } = this.props
 
     // const allowClick = rowData => rowData.componentType === 'part'
 
     return (
-      <Row
+      <RowComponent
         book={book}
         canDrag={canDragComp(
           row,
           this.props.canDrag,
           this.props.divisionName,
-          book.workflow,
+          book?.workflow,
         )}
         changeSection={this.props.changeSection}
         check={this.check}
@@ -76,10 +81,11 @@ class BookComponentRow extends Component {
         setPartIsOpen={setPartIsOpen}
         setPartModalValues={setPartModalValues}
         unCheck={this.unCheck}
+        updateOrder={updateOrder}
       >
         {row.children &&
           _.map(row.children, (rowL1, keyL1) => (
-            <Row
+            <RowComponent
               book={book}
               canDrag={canDragComp(
                 rowL1,
@@ -96,8 +102,8 @@ class BookComponentRow extends Component {
               divisionName={this.props.divisionName}
               index={keyL1}
               key={`l1${rowL1.id}`}
-              // index={`${index}.${keyL1}`}
               listId={this.props.listId}
+              // index={`${index}.${keyL1}`}
               marginChildren="30px"
               onRowClick={onRowClick}
               props={this.props}
@@ -107,11 +113,12 @@ class BookComponentRow extends Component {
               setPartIsOpen={setPartIsOpen}
               setPartModalValues={setPartModalValues}
               unCheck={this.unCheck}
+              updateOrder={updateOrder}
             >
               {rowL1.children &&
                 _.map(rowL1.children, (rowL2, keyL2) => (
                   <div>
-                    <Row
+                    <RowComponent
                       book={book}
                       canDrag={canDragComp(
                         rowL2,
@@ -137,12 +144,13 @@ class BookComponentRow extends Component {
                       selectedRows={this.props.selectedRows}
                       setCollapsed={() => setCollapsed(rowL2.id)}
                       unCheck={this.unCheck}
+                      updateOrder={updateOrder}
                     />
                   </div>
                 ))}
-            </Row>
+            </RowComponent>
           ))}
-      </Row>
+      </RowComponent>
     )
   }
 }
