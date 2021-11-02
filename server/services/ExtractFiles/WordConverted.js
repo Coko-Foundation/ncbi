@@ -17,7 +17,7 @@ class WordConverted extends ExtractFiles {
         !file.includes('eXtyles'),
     )
 
-    const source = files[filename]
+    const { source } = files[filename]
     delete files[filename]
 
     if (!source) return false
@@ -26,6 +26,7 @@ class WordConverted extends ExtractFiles {
       category: 'converted',
       filename,
       source,
+      oid: null,
     })
   }
 }

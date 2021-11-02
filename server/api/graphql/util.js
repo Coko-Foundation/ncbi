@@ -66,7 +66,11 @@ const uploadStreamFile = async (files, cat, context) => {
       },
     })
 
-    const file = await FileService.write(await files[i].data, cat, context.user)
+    const file = await FileService.writeByCategory(
+      await files[i].data,
+      cat,
+      context.user,
+    )
 
     filesSaved.push(file)
 

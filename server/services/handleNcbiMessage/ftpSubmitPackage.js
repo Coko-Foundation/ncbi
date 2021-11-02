@@ -23,7 +23,7 @@ class FtpSubmitPackage extends HandleNcbiMessage {
   remoteFolderPath = '/submit'
   async handleMessage() {
     const submitMeta = new SubmitMeta(
-      this.extract.files[this.notification.data.id]['meta.xml'],
+      this.extract.files[this.notification.data.id]['meta.xml'].source,
     )
 
     let book = await this.checkBookBySubmitId(submitMeta.bookSubmitId)

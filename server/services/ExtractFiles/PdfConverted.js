@@ -19,7 +19,7 @@ class PdfConverted extends ExtractFiles {
     return await this.fileSave({
       category: 'converted',
       filename: path.parse(filteredFiles[0]).base,
-      source: files[filteredFiles[0]],
+      ...files[filteredFiles[0]],
     })
   }
 
@@ -37,7 +37,7 @@ class PdfConverted extends ExtractFiles {
         return await this.fileSave({
           category: 'support',
           filename: path.parse(file).base,
-          source: files[file],
+          ...files[file],
         })
       }),
     )
@@ -63,7 +63,7 @@ class PdfConverted extends ExtractFiles {
         return await this.fileSave({
           category: 'cover',
           filename: path.parse(file).base,
-          source: files[file],
+          ...files[file],
         })
       }),
     )
@@ -81,7 +81,7 @@ class PdfConverted extends ExtractFiles {
         return await this.fileSave({
           category: 'image',
           filename: path.parse(file).base,
-          source: files[file],
+          ...files[file],
         })
       }),
     )
@@ -99,7 +99,7 @@ class PdfConverted extends ExtractFiles {
         return await this.fileSave({
           category: 'pdf',
           filename: path.parse(file).base,
-          source: files[file],
+          ...files[file],
         })
       }),
     )
@@ -117,7 +117,7 @@ class PdfConverted extends ExtractFiles {
         return await this.fileSave({
           category: 'supplement',
           filename: path.parse(file).base,
-          source: files[file],
+          ...files[file],
         })
       }),
     )

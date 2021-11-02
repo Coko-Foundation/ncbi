@@ -17,18 +17,19 @@ const { ON_UPLOAD_PROGRESS } = asyncIterators
 
 const logger = getRawLogger()
 
-class FileStore {
-  constructor({ stream, trx }) {
+class BlobManager {
+  constructor({ stream, transaction, end }) {
     this.stream = stream
-    this.trx = trx
-    this.mime = 'text/plain'
+    this.transaction = transaction
+    this.mimeType = 'text/plain'
     this.bufferSize = 16384
+    this.end = end
 
     this.setupFileTypeDetector()
   }
 
   async getConnectionFromTransaction() {
-    this.connection = await this.trx.client.acquireConnection()
+    this.connection = await this.transaction.client.acquireConnection()
     this.manager = new LargeObjectManager({ pg: this.connection })
   }
 
@@ -45,6 +46,8 @@ class FileStore {
             reject(err)
             return
           }
+
+          if (this.end) blobStream.on('end', this.end)
 
           resolve(blobStream)
 
@@ -95,7 +98,7 @@ class FileStore {
           oid,
           streamFile: this.stream,
           filename: file,
-          mime: this.mime,
+          mimeType: this.mimeType,
         })
       })
     })
@@ -108,11 +111,11 @@ class FileStore {
       if (fileType === null) {
         logger.info(`The mime type of the file could not be determined`)
       } else {
-        this.mime = fileType.mime
+        this.mimeType = fileType.mime
         logger.info(`"${fileType.mime}" mime type`)
       }
     })
   }
 }
 
-module.exports = FileStore
+module.exports = BlobManager

@@ -6,8 +6,8 @@
 /* eslint-disable no-await-in-loop */
 const config = require('config')
 const path = require('path')
-const stream = require('stream')
 const Zip = require('adm-zip')
+const unzip = require('unzip-stream')
 const { File } = require('@pubsweet/models')
 const FileType = require('file-type')
 
@@ -17,6 +17,7 @@ const {
 
 const NcbiService = require('../ncbiConnectionManager/ncbiService')
 const FtpAdapter = require('../ftp/ftpAdapter')
+const FileService = require('../file/fileService')
 
 const logger = getRawLogger()
 
@@ -47,28 +48,28 @@ class ExtractFiles {
         `Download file from ftp for parsing: ${this.entity.remoteFolderPath}/${this.notification.remoteFiles} ${this.notification.id}`,
       )
 
-      const zipStream = []
-      const zipTransform = await new stream.Transform()
-
-      // eslint-disable-next-line no-underscore-dangle
-      zipTransform._transform = async (fileChunk, encoding, callback) => {
-        zipStream.push(Buffer.from(fileChunk))
-        callback()
-      }
-
-      await this.service.receive(
-        zipTransform,
+      const [readableZip] = await this.service.receive(
         `${this.entity.remoteFolderPath}/${this.notification.remoteFiles}`,
       )
 
-      zipTransform.pipe(process.stdout)
+      this.files[this.notification.id] = {}
+
+      readableZip.pipe(unzip.Parse()).on('entry', stream => {
+        const filename = stream.path
+
+        if (stream.type === 'File') {
+          this.files[this.notification.id][
+            filename
+          ] = FileService.writeByextension({
+            filename,
+            stream,
+          })
+        } else {
+          stream.autodrain()
+        }
+      })
 
       logger.info(`kafka Unzip stream ${this.notification.id}`)
-
-      this.files[this.notification.id] = await this.unzipFile(
-        Buffer.concat(zipStream),
-      )
-
       await this.categorizeFiles(this.notification.id)
     }
 
@@ -136,10 +137,10 @@ class ExtractFiles {
           file.toLowerCase().endsWith('.tiff')),
     )
 
-    const source = {}
+    const fileStream = {}
 
     filenames.forEach(file => {
-      source[file] = files[file]
+      fileStream[file] = files[file]
       delete files[file]
     })
 
@@ -149,7 +150,7 @@ class ExtractFiles {
           await this.fileSave({
             category: 'image',
             filename,
-            source: source[filename],
+            ...fileStream[filename],
           }),
       ),
     )
@@ -166,10 +167,10 @@ class ExtractFiles {
           file.includes('manifest.txt')),
     )
 
-    const source = {}
+    const fileStream = {}
 
     filenames.forEach(file => {
-      source[file] = files[file]
+      fileStream[file] = files[file]
       delete files[file]
     })
 
@@ -179,7 +180,7 @@ class ExtractFiles {
           await this.fileSave({
             category: 'support',
             filename,
-            source: source[filename],
+            ...fileStream[filename],
           }),
       ),
     )
@@ -194,7 +195,7 @@ class ExtractFiles {
           await this.fileSave({
             category: 'supplement',
             filename,
-            source: files[filename],
+            ...files[filename],
           }),
       ),
     )

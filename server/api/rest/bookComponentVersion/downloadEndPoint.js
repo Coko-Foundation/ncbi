@@ -11,128 +11,34 @@ const File = require('../../../models/file/file')
 const FileService = require('../../../services/file/fileService')
 
 module.exports = app => {
-  // const authBearer = app.locals.passport.authenticate('bearer', {
-  //   session: false,
-  // })
-
   app.get('/downloadFileVersion', async (req, res) => {
     const { id } = req.query
-    const file = await File.query().findOne({ id })
+    const { name, oid, mimeType, source } = await File.query().findOne({ id })
 
     res.setHeader(
       'Content-disposition',
-      `attachment; filename=${encodeURIComponent(file.name)}`,
+      `attachment; filename=${encodeURIComponent(name)}`,
     )
 
-    res.setHeader('Content-type', file.mimeType)
+    res.setHeader('Content-type', mimeType)
 
-    if (file.oid) {
-      await FileService.read(res, file.oid)
+    if (oid) {
+      await useTransaction(async transaction => {
+        return new Promise(resolve => {
+          FileService.read({
+            stream: res,
+            oid,
+            transaction,
+            end: resolve,
+          })
+        })
+      })
+
       res.end()
     } else {
-      res.end(file.source)
+      res.end(source)
     }
   })
-
-  // app.get('/downloadFileVersionsAsZip', async (req, res) => {
-  //   const { bookComponentId, fileIds, allFiles } = req.query
-
-  //   const bookComponent = await BookComponent.query().findOne({
-  //     id: bookComponentId,
-  //   })
-
-  //   if (!bookComponent) return
-
-  //   const bookParent = await Book.query().findOne({ id: bookComponent.bookId })
-
-  //   let files = []
-
-  //   // Find the file objects via the ids passed into the HTTP GET
-  //   // This path includes fileIds that might be old versions (non-latest) of Files
-  //   if (fileIds && fileIds.length > 0 && allFiles === 'false')
-  //     files = await File.query().findByIds(fileIds)
-  //   // else set up the files to be all the linked Files via the Book Component File
-  //   else if (allFiles === 'true') {
-  //     // All the latest versions of the Book Component Files.
-  //     // As written this SQL will never return older versions of Files.
-  //     const bookComponentFiles = await BookComponentFile.query()
-  //       .select(['*'])
-  //       .distinctOn('book_component_files.parent_id')
-  //       .joinEager('file')
-  //       .where({ bookComponentId })
-  //       .orderByRaw(
-  //         '"book_component_files"."parent_id" , "book_component_files"."created" desc',
-  //       )
-
-  //     files = lodash.map(
-  //       bookComponentFiles,
-  //       item => lodash.pick(item, 'file').file,
-  //     )
-  //   }
-
-  //   const zipper = new Zip()
-
-  //   for (let index = 0; index < files.length; index += 1) {
-  //     // Need to get versionName string from bookComponentFile
-  //     // We can't assume the path of allFiles === true BookComponetFiles objects include old versions
-  //     // eslint-disable-next-line no-await-in-loop
-  //     const associatedBookComponentFile = await BookComponentFile.query().findOne(
-  //       { fileId: files[index].id },
-  //     )
-
-  //     // We do a custom re-naming from category to special name for some categories, for the ZIP folder name
-  //     let folderName = files[index].category
-
-  //     switch (files[index].category) {
-  //       case 'pdf':
-  //         folderName = 'display-pdfs'
-  //         break
-  //       case 'image':
-  //         folderName = 'images'
-  //         break
-  //       case 'cover':
-  //         folderName = 'metadata'
-  //         break
-  //       case 'comment':
-  //         folderName = 'review'
-  //         break
-  //       case 'supplement':
-  //         folderName = 'suppl'
-  //         break
-  //       default:
-  //         break
-  //     }
-
-  //     zipper.addFile(
-  //       `${folderName}/version-${associatedBookComponentFile.versionName}/${files[index].name}`,
-  //       files[index].source,
-  //     )
-  //   }
-
-  //   const readStream = Duplex()
-  //   readStream.push(Buffer.from(zipper.toBuffer()))
-  //   readStream.push(null)
-
-  //   const tsStr = moment().format('YYYY_MM_DD-hh_mm_ss')
-
-  //   let fnAlias = ''
-
-  //   if (bookParent.settings.chapterIndependently === false) {
-  //     fnAlias = `${bookParent.alias}`
-  //   } else {
-  //     fnAlias = `${bookComponent.alias}`
-  //   }
-
-  //   const fileNameStr = `bcms-${fnAlias}-version-${bookComponent.versionName}-${tsStr}.zip`
-
-  //   res.setHeader(
-  //     'Content-disposition',
-  //     `attachment; filename=${encodeURIComponent(fileNameStr)}`,
-  //   )
-
-  //   res.setHeader('Content-type', 'application/zip')
-  //   res.end(readStream.read())
-  // })
 
   app.get('/downloadFileVersionsAsZip', async (req, res) => {
     useTransaction(async trx => {
@@ -158,14 +64,9 @@ module.exports = app => {
       else if (allFiles === 'true') {
         // All the latest versions of the Book Component Files.
         // As written this SQL will never return older versions of Files.
-        const bookComponentFiles = await BookComponentFile.query()
-          .select(['*'])
-          .distinctOn('book_component_files.parent_id')
-          .joinEager('file')
-          .where({ bookComponentId })
-          .orderByRaw(
-            '"book_component_files"."parent_id" , "book_component_files"."created" desc',
-          )
+        const bookComponentFiles = await BookComponent.latestComponentFiles(
+          bookComponent,
+        )
 
         files = lodash.map(
           bookComponentFiles,

@@ -10,7 +10,7 @@ const path = require('path')
 const { ON_UPLOAD_PROGRESS } = asyncIterators
 
 class StreamManager {
-  constructor(filename, filepublishName) {
+  constructor(filename, filepublishName = null) {
     this.publishName = filepublishName
     this.filename = filename
   }
@@ -18,17 +18,19 @@ class StreamManager {
   async write(stream) {
     const pubsub = await getPubsub()
 
-    pubsub.publish(
-      `${ON_UPLOAD_PROGRESS}.${this.filename}.${this.publishName}`,
-      {
-        uploadConvertFileProgress: {
-          file: this.filename,
-          percentage: 1,
-          status: 'uploading',
-          total: 1,
+    if (this.publishName) {
+      pubsub.publish(
+        `${ON_UPLOAD_PROGRESS}.${this.filename}.${this.publishName}`,
+        {
+          uploadConvertFileProgress: {
+            file: this.filename,
+            percentage: 1,
+            status: 'uploading',
+            total: 1,
+          },
         },
-      },
-    )
+      )
+    }
 
     // eslint-disable-next-line no-async-promise-executor
     return new Promise(async resolve => {
@@ -41,17 +43,19 @@ class StreamManager {
             source: sourceBuffer,
           })
 
-          pubsub.publish(
-            `${ON_UPLOAD_PROGRESS}.${this.filename}.${this.publishName}`,
-            {
-              uploadConvertFileProgress: {
-                file: this.filename,
-                percentage: 100,
-                status: 'uploaded',
-                total: 1,
+          if (this.publishName) {
+            pubsub.publish(
+              `${ON_UPLOAD_PROGRESS}.${this.filename}.${this.publishName}`,
+              {
+                uploadConvertFileProgress: {
+                  file: this.filename,
+                  percentage: 100,
+                  status: 'uploaded',
+                  total: 1,
+                },
               },
-            },
-          )
+            )
+          }
         }),
       )
     })

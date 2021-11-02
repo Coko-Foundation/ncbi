@@ -17,7 +17,13 @@ class Submitted extends ExtractFiles {
       file => file.match(/^manifest[.]txt$/) !== null,
     )
 
-    const lines = files[fname]
+    // console.log(
+    //   fname,
+    //   files[fname],
+    //   '&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&',
+    // )
+
+    const lines = files[fname].source
       .toString()
       .replace(/(\r\n|\n|\r)/gm, '\n')
       .split('\n')
@@ -45,6 +51,7 @@ class Submitted extends ExtractFiles {
           category: 'source',
           filename,
           source,
+          oid: null,
           fileType: category,
           tag: category === 'main_xml' ? 'main_xml' : null,
         })
@@ -76,7 +83,7 @@ class Submitted extends ExtractFiles {
       file => file.match(/^manifest[.]txt$/) !== null,
     )
 
-    const lines = files[fname]
+    const lines = files[fname].source
       .toString()
       .replace(/(\r\n|\n|\r)/gm, '\n')
       .split('\n')
@@ -89,13 +96,13 @@ class Submitted extends ExtractFiles {
       const filename = line.split('\t')[1]
 
       if (category === 'cover') {
-        const source = files[filename]
+        const fileStream = files[filename]
         delete files[filename]
 
         fileToSave.push({
           category: 'cover',
           filename,
-          source,
+          ...fileStream,
           tag: null,
         })
       }
@@ -117,7 +124,7 @@ class Submitted extends ExtractFiles {
       file => file.match(/^manifest[.]txt$/) !== null,
     )
 
-    const lines = files[fname]
+    const lines = files[fname].source
       .toString()
       .replace(/(\r\n|\n|\r)/gm, '\n')
       .split('\n')
@@ -130,13 +137,13 @@ class Submitted extends ExtractFiles {
       const filename = line.split('\t')[1]
 
       if (category === 'chapter_pdf' || category === 'book_pdf') {
-        const source = files[filename]
+        const fileStream = files[filename]
         delete files[filename]
 
         fileToSave.push({
           category: 'pdf',
           filename,
-          source,
+          ...fileStream,
           tag: category === 'book_pdf' ? 'book_pdf' : null,
         })
       }
@@ -158,7 +165,7 @@ class Submitted extends ExtractFiles {
       file => file.match(/^manifest[.]txt$/) !== null,
     )
 
-    const lines = files[fname]
+    const lines = files[fname].source
       .toString()
       .replace(/(\r\n|\n|\r)/gm, '\n')
       .split('\n')
@@ -171,13 +178,13 @@ class Submitted extends ExtractFiles {
       const filename = line.split('\t')[1]
 
       if (category === 'supplement') {
-        const source = files[filename]
+        const fileStream = files[filename]
         delete files[filename]
 
         fileToSave.push({
           category: 'supplement',
           filename,
-          source,
+          ...fileStream,
         })
       }
     }
@@ -195,7 +202,7 @@ class Submitted extends ExtractFiles {
       file => file.match(/^manifest[.]txt$/) !== null,
     )
 
-    const lines = files[fname]
+    const lines = files[fname].source
       .toString()
       .replace(/(\r\n|\n|\r)/gm, '\n')
       .split('\n')
@@ -208,13 +215,13 @@ class Submitted extends ExtractFiles {
       const filename = line.split('\t')[1]
 
       if (category === 'image') {
-        const source = files[filename]
+        const fileStream = files[filename]
         delete files[filename]
 
         fileToSave.push({
           category: 'image',
           filename,
-          source,
+          ...fileStream,
         })
       }
     }
