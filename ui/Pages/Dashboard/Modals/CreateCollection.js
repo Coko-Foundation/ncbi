@@ -109,7 +109,10 @@ export default ({ organization }) => {
       <Modal isOpen={modalIsOpen}>
         <ModalHeader
           disableClose={
-            currentStep === 1 || savingCollection || updateingCollection
+            currentStep === 1 ||
+            savingCollection ||
+            updateingCollection ||
+            updateingCollectionSetting
           }
           hideModal={() => setIsOpen(false)}
         >
@@ -155,7 +158,7 @@ export default ({ organization }) => {
           {currentStep === 1 && (
             <Button
               data-test-id="save-new-collection"
-              disabled={updateingCollection}
+              disabled={updateingCollection || updateingCollectionSetting}
               onClick={async () => {
                 const submitData = await modalRef.current.triggerSave()
 
@@ -199,14 +202,19 @@ export default ({ organization }) => {
               }}
               status="primary"
             >
-              {updateingCollection ? 'Saving...' : 'Save'}
+              {updateingCollection || updateingCollectionSetting
+                ? 'Saving...'
+                : 'Save'}
             </Button>
           )}
 
           <Button
             data-test-id="cancel-new-collection"
             disabled={
-              currentStep === 1 || savingCollection || updateingCollection
+              currentStep === 1 ||
+              savingCollection ||
+              updateingCollection ||
+              updateingCollectionSetting
             }
             onClick={() => setIsOpen(false)}
             outlined

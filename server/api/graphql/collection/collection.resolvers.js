@@ -91,6 +91,117 @@ const getDashboard = async (_, args, ctx) => {
   }
 }
 
+// create group
+const createCustomGroup = async (_, { id, input }, ctx) => {
+  return useTransaction(async trx => {
+    // eslint-disable-next-line no-useless-catch
+    try {
+      const newCollectionGroup = await Collection.query(trx).insert({
+        ...input,
+        ownerId: ctx.user,
+        collectionType: 'customGroup',
+      })
+
+      const parentCollection = (await Collection.query(trx).findOne({ id }))
+        .components
+
+      const componentsList =
+        parentCollection && parentCollection.length ? parentCollection : []
+
+      componentsList.unshift(newCollectionGroup.id)
+
+      await Collection.query(trx)
+        .patch({
+          components: componentsList,
+        })
+        .where('id', id)
+
+      return newCollectionGroup
+    } catch (e) {
+      throw e
+    }
+  })
+}
+
+// update group
+const updateCustomGroup = async (_, { input, id }, ctx) =>
+  Collection.query().patch(input).findOne({ id }).returning('*')
+
+const updateCollectionOrder = async (
+  _,
+  { parentCollectionId, collectionId, ids, index = 0 },
+  ctx,
+) => {
+  return useTransaction(async trx => {
+    // book object of ids
+    const books = await Book.query(trx).whereIn('id', ids)
+
+    // if ids are not books -> changing groups positions
+    if (books.length === 0) {
+      // collection where [ids] are going
+      const collection = await Collection.query(trx).findOne({
+        id: collectionId,
+      })
+
+      const newComponents = cloneDeep(collection.components) || []
+      const oldIndex = newComponents.findIndex(x => x === ids[0])
+      newComponents.splice(oldIndex, 1)
+      newComponents.splice(index, 0, ids[0])
+
+      await Collection.query(trx)
+        .patch({
+          components: newComponents,
+        })
+        .where('id', collectionId)
+
+      return await Collection.query(trx).findOne({ id: collectionId })
+    }
+
+    const parentCollection = await Collection.query(trx).findOne({
+      id: parentCollectionId,
+    })
+
+    const allCustomGroups = await Collection.query().whereIn('id', [
+      ...parentCollection.components,
+      parentCollectionId,
+    ])
+
+    // adding books to target collection and removing from existing ones
+    await Promise.all(
+      allCustomGroups.map(async group => {
+        if (group.id !== collectionId) {
+          const thisComponents =
+            cloneDeep(group.components).filter(x => !ids.includes(x)) || []
+
+          // remove components if exist
+          if (thisComponents.length !== group.components.length)
+            await Collection.query(trx)
+              .patch({
+                components: thisComponents.filter((value, inx, self) => {
+                  return self.indexOf(value) === inx
+                }),
+              })
+              .where('id', group.id)
+        } else {
+          // add component to targed group
+          const newComponents = cloneDeep(group.components) || []
+          newComponents.splice(index, 0, ...ids)
+
+          await Collection.query(trx)
+            .patch({
+              components: newComponents.filter((value, inx, self) => {
+                return self.indexOf(value) === inx
+              }),
+            })
+            .where('id', collectionId)
+        }
+      }),
+    )
+
+    return await Collection.query(trx).findOne({ id: collectionId })
+  })
+}
+
 module.exports = {
   Collection: {
     // async teams(collection, _, ctx) {
@@ -117,7 +228,27 @@ module.exports = {
       return booksCol.length === 1 ? booksCol[0].workflow : null
     },
     async books(collection, _, ctx) {
-      return Book.query().whereIn('id', collection.books)
+      const allBookIds = []
+
+      if (collection.components) {
+        allBookIds.push(...collection.components)
+      }
+
+      const allCollections = await Collection.query().whereIn(
+        'id',
+        collection.components,
+      )
+
+      allCollections.forEach(element => {
+        if (element.components) {
+          allBookIds.push(...element.components)
+        }
+      })
+
+      return Book.query().whereIn('id', allBookIds)
+    },
+    async customGroups(collection, _, ctx) {
+      return Collection.query().whereIn('id', collection.components)
     },
     async organisation(collection, _, ctx) {
       const teams = await ctx.connectors.Team.fetchAll(
@@ -154,6 +285,9 @@ module.exports = {
   Mutation: {
     createCollection,
     updateCollection,
+    createCustomGroup,
+    updateCustomGroup,
+    updateCollectionOrder,
   },
   Query: {
     getCollections,
