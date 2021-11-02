@@ -488,6 +488,7 @@ const BookSettings = props => {
 
                   {show('conversionWorkflow') && (
                     <Select
+                      description={getDescription('conversionWorkflow')}
                       disabled={!allowed('conversionWorkflow')}
                       field={{
                         name: 'conversionWorkflow',
@@ -515,6 +516,7 @@ const BookSettings = props => {
 
                   {show('submissionType') && (
                     <Select
+                      description={getDescription('submissionType')}
                       disabled={!allowed('submissionType')}
                       field={{ name: 'submissionType', value: submissionType }}
                       form={formProps}
@@ -535,6 +537,7 @@ const BookSettings = props => {
 
                   {show('contentType') && (
                     <Select
+                      description={getDescription('contentType')}
                       disabled={!allowed('contentType')}
                       field={{ name: 'contentType', value: contentType }}
                       form={formProps}
@@ -568,6 +571,9 @@ const BookSettings = props => {
                       <div>
                         {show('requireApprovalByOrgAdminOrEditor') && (
                           <Toggle
+                            description={getDescription(
+                              'requireApprovalByOrgAdminOrEditor',
+                            )}
                             disabled={
                               !allowed('requireApprovalByOrgAdminOrEditor')
                             }
@@ -585,6 +591,7 @@ const BookSettings = props => {
 
                         {/* {show('requireApprovalByPreviewers') && (
                           <Toggle
+                            description={getDescription('requireApprovalByPreviewers')}
                             disabled
                             field={{
                               name: 'requireApprovalByPreviewers',
@@ -615,6 +622,7 @@ const BookSettings = props => {
 
                   {show('releaseStatus') && (
                     <Toggle
+                      description={getDescription('releaseStatus')}
                       disabled={!allowed('releaseStatus')}
                       field={{
                         name: 'releaseStatus',
@@ -639,6 +647,7 @@ const BookSettings = props => {
 
                   {show('openAccessStatus') && (
                     <Toggle
+                      description={getDescription('openAccessStatus')}
                       disabled={!allowed('openAccessStatus')}
                       field={{
                         name: 'openAccessStatus',
@@ -846,6 +855,7 @@ const BookSettings = props => {
 
                   {show('addBodyToParts') && (
                     <Toggle
+                      description={getDescription('addBodyToParts')}
                       disabled={!allowed('addBodyToParts')}
                       field={{
                         name: 'addBodyToParts',
@@ -861,6 +871,7 @@ const BookSettings = props => {
 
                   {show('orderChaptersBy') && (
                     <Select
+                      description={getDescription('orderChaptersBy')}
                       disabled={!allowed('orderChaptersBy')}
                       field={{
                         name: 'orderChaptersBy',
