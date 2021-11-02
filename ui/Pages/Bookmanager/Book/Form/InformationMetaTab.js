@@ -13,7 +13,7 @@ import moment from 'moment'
 import styled from 'styled-components'
 import {
   MemorizedWax,
-  DateFields,
+  DateInputComponent,
   Column,
   ColumnWraper,
   SelectComponent,
@@ -159,18 +159,17 @@ const Basic = ({
 
   const handlePubDateTypeChange = opt => {
     const pubOptions = opt.value.split('-')
-
     setFieldValue('metadata.pubDate.dateType', pubOptions[0])
 
     setFieldValue('metadata.pubDate.publicationFormat', pubOptions[1])
 
-    if (values.metadata.pubDate.dateType === 'pub') {
-      setFieldValue('metadata.pubDate.date', values.metadata.pubDate.date)
-    } else {
-      setFieldValue(
-        'metadata.pubDate.dateRange',
-        values.metadata.pubDate.dateRange,
-      )
+    if (pubOptions[0] !== values.metadata.pubDate.dateType) {
+      setFieldValue('metadata.pubDate.date', { day: '', month: '', year: '' })
+
+      setFieldValue('metadata.pubDate.dateRange', {
+        startYear: '',
+        endYear: '',
+      })
     }
 
     setFieldValue(
@@ -323,23 +322,21 @@ const Basic = ({
             {errors.formatPublicationDate && (
               <ErrorText>{errors.formatPublicationDate}</ErrorText>
             )}
-
-            <Field
-              component={DateFields}
-              format={
-                values.metadata.pubDate.dateType === 'pub'
-                  ? 'DD/MM/YYYY'
-                  : 'YYYY-YYYY'
-              }
-              label="Date of publication"
-              name={
-                values.metadata.pubDate.dateType === 'pub'
-                  ? 'metadata.pubDate.date'
-                  : 'metadata.pubDate.dateRange'
-              }
-              separator="/"
-              shuldReturnObject
-            />
+            {values.metadata.pubDate.dateType &&
+              (values.metadata.pubDate.dateType === 'pub' ? (
+                <Field
+                  component={DateInputComponent}
+                  label="Date of publication"
+                  name="metadata.pubDate.date"
+                />
+              ) : (
+                <Field
+                  component={DateInputComponent}
+                  isDateRange
+                  label="Date of publication"
+                  name="metadata.pubDate.dateRange"
+                />
+              ))}
 
             {errors?.pub_date ? (
               <ErrorText>{errors?.pub_date}</ErrorText>
@@ -393,13 +390,13 @@ const InformationMetaTab = withFormik({
           dateType: values.metadata.pubDate?.dateType || '',
           publicationFormat: values.metadata.pubDate?.publicationFormat || '',
           date: values.metadata.pubDate?.date || {
-            day: null,
-            month: null,
-            year: null,
+            day: '',
+            month: '',
+            year: '',
           },
           dateRange: values.metadata.pubDate?.dateRange || {
-            startYear: null,
-            endYear: null,
+            startYear: '',
+            endYear: '',
           },
         },
       },
@@ -412,41 +409,50 @@ const InformationMetaTab = withFormik({
     !values.metadata.language &&
       (errors.metadata = { language: 'Language is required' })
 
-    // const { dateformat } = props[0]
     const { dateType, date, dateRange } = values.metadata.pubDate
 
-    const dateformat = dateType === 'pub' ? 'DD/MM/YYYY' : 'YYYY-YYYY'
-
-    const Year = 'YYYY'
+    let isValidDate = false
 
     if (date || dateRange) {
-      if (dateformat === 'DD/MM/YYYY') {
+      if (dateType === 'pub') {
         const { day, month, year } = date
 
-        const isValidDate = moment(
-          `${day}/${month}/${year}`,
-          'DD/MM/YYYY',
-          true,
-        ).isValid()
+        if (!day && !month && year) {
+          isValidDate = moment(`${year}`, 'YYYY', true).isValid()
+        } else if (!day && month && year) {
+          isValidDate = moment(`${month}/${year}`, 'MM/YYYY', true).isValid()
+        } else if (day && month && year) {
+          isValidDate = moment(
+            `${day}/${month}/${year}`,
+            'DD/MM/YYYY',
+            true,
+          ).isValid()
+        }
 
-        if (date && !isValidDate) {
+        if (!year) {
+          errors.pub_date = `Date is required`
+        }
+
+        if (year && !isValidDate) {
           errors.pub_date = `Not a valid date`
         }
       } else {
-        let isValid = false
         const { startYear, endYear } = dateRange
 
-        isValid = isValid && moment(startYear, Year, true).isValid()
-
-        isValid = isValid && moment(endYear, Year, true).isValid()
-
         if (startYear && endYear) {
-          isValid = startYear <= endYear
+          isValidDate =
+            moment(startYear, 'YYYY', true).isValid() &&
+            moment(endYear, 'YYYY', true).isValid() &&
+            startYear <= endYear
         } else {
-          isValid = startYear
+          isValidDate = moment(startYear, 'YYYY', true).isValid()
         }
 
-        if (dateRange && !isValid) {
+        if (!startYear) {
+          errors.pub_date = `Date is required`
+        }
+
+        if (startYear && !isValidDate) {
           errors.pub_date = `Not a valid date range`
         }
       }

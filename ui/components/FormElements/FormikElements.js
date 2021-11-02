@@ -6,7 +6,15 @@ import { ErrorMessage } from 'formik'
 import { TextField, TextArea } from '@pubsweet/ui'
 import { fadeIn, th } from '@pubsweet/ui-toolkit'
 
-import { Checkbox, Label, Radio, Select, Toggle, NumberInput } from '../common'
+import {
+  Checkbox,
+  Label,
+  Radio,
+  Select,
+  Toggle,
+  NumberInput,
+  DateInput,
+} from '../common'
 
 // #region styled
 
@@ -207,6 +215,21 @@ export const TextAreaFieldComponent = ({ field, form, ...props }) => {
         <ErrorMessage component={Error} name={name} />
       </FieldWithError>
     </Wrapper>
+  )
+}
+
+export const DateInputComponent = props => {
+  const { field, form, ...rest } = props
+
+  const { name, value } = field
+  const { setFieldValue } = form
+
+  const handleChange = v => {
+    setFieldValue(name, v)
+  }
+
+  return (
+    <DateInput name={name} onChange={handleChange} value={value} {...rest} />
   )
 }
 
