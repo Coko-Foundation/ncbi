@@ -350,6 +350,7 @@ const GET_BOOK_USERS = gql`
         bookLevelLinksMarkdown
         chapterIndependently
         chapterLevelAffiliationStyle
+        citationSelfUrl
         citationType
         createPdf
         createVersionLink
@@ -368,6 +369,8 @@ const GET_BOOK_USERS = gql`
         publisherUrl
         questionAnswerStyle
         referenceListStyle
+        specialPublisherLinkText
+        specialPublisherLinkUrl
         toc {
           add_body_to_parts
           allTitle

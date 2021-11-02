@@ -272,6 +272,7 @@ class Book extends BaseModel {
             bookLevelLinksMarkdown: stringNullable,
             chapterIndependently: boolean,
             chapterLevelAffiliationStyle: stringNullable,
+            citationSelfUrl: stringNullable,
             citationType: stringNullable,
             createPdf: boolean,
             createVersionLink: boolean,
@@ -287,6 +288,8 @@ class Book extends BaseModel {
             publisherUrl: stringNullable,
             questionAnswerStyle: stringNullable,
             referenceListStyle: stringNullable,
+            specialPublisherLinkText: stringNullable,
+            specialPublisherLinkUrl: stringNullable,
             toc: {
               properties: {
                 add_body_to_parts: boolean,

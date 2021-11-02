@@ -26,6 +26,7 @@ type SettingsTemplateValues {
   bookLevelLinks: Boolean
   bookLevelLinksMarkdown: String
   chapterLevelAffiliationStyle: String
+  citationSelfUrl: String
   citationType: String
   createPdf: Boolean
   createVersionLink: Boolean
@@ -35,18 +36,21 @@ type SettingsTemplateValues {
   indexChaptersInPubmed: Boolean
   indexInPubmed: Boolean
   multiplePublishedVersions: Boolean
-  # openAccessStatus: Boolean # not in book // metadata?
   publisherUrl: String
-  # qaStatus: String # not in book
   questionAnswerStyle: String
   referenceListStyle: String
-  # releaseStatus: Boolean # not in book // live in pmc?
+  specialPublisherLinkText: String
+  specialPublisherLinkUrl: String
   toc: TOCTemplateValues
   tocExpansionLevel: String
   UKPMC: Boolean
   versionLinkText: String
   versionLinkUri: String
   xrefAnchorStyle: String
+
+  # openAccessStatus: Boolean # not in book // metadata?
+  # qaStatus: String # not in book
+  # releaseStatus: Boolean # not in book // live in pmc?
 }
 
 type TOCTemplateValues {
@@ -78,6 +82,7 @@ input SettingsTemplateValuesInput {
   bookLevelLinks: Boolean
   bookLevelLinksMarkdown: String
   chapterLevelAffiliationStyle: String
+  citationSelfUrl: String
   citationType: String
   createPdf: Boolean
   createVersionLink: Boolean
@@ -87,18 +92,21 @@ input SettingsTemplateValuesInput {
   indexChaptersInPubmed: Boolean
   indexInPubmed: Boolean
   multiplePublishedVersions: Boolean
-  # openAccessStatus: Boolean # not in book // metadata?
   publisherUrl: String
-  # qaStatus: String # not in book
   questionAnswerStyle: String
   referenceListStyle: String
-  # releaseStatus: Boolean # not in book // live in pmc?
+  specialPublisherLinkText: String
+  specialPublisherLinkUrl: String
   toc: TOCTemplateValuesInput
   tocExpansionLevel: String
   UKPMC: Boolean
   versionLinkText: String
   versionLinkUri: String
   xrefAnchorStyle: String
+
+  # openAccessStatus: Boolean # not in book // metadata?
+  # qaStatus: String # not in book
+  # releaseStatus: Boolean # not in book // live in pmc?
 }
 
 input TOCTemplateValuesInput {

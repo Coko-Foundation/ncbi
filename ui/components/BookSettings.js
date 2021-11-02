@@ -87,6 +87,7 @@ const handlePermissions = (
     bookLevelLinks: isEditorAndAbove,
     bookLevelLinksMarkdown: isEditorAndAbove,
     chapterLevelAffiliationStyle: isEditorAndAbove,
+    citationSelfUrl: isEditorAndAbove,
     citationType: isEditorAndAbove,
     collection: isSysAdmin,
     contentType: isSysAdmin,
@@ -118,6 +119,8 @@ const handlePermissions = (
     releaseStatus: false,
     requireApprovalByOrgAdminOrEditor: !isWordWorkflow && isEditorAndAbove,
     // requireApprovalByPreviewers: ,
+    specialPublisherLinkText: isEditorAndAbove,
+    specialPublisherLinkUrl: isEditorAndAbove,
     submissionType: false,
     supportMultiplePublishedVersions: isSysAdmin,
     tocAltTitle: isEditorAndAbove,
@@ -181,6 +184,7 @@ const handleShow = (
     bookLevelLinks: isBookSettings,
     bookLevelLinksMarkdown: isBookSettings && formValues.bookLevelLinks,
     chapterLevelAffiliationStyle: isTemplate || isBookSettings,
+    citationSelfUrl: isTemplate || isBookSettings,
     citationType:
       isChapterProcessed &&
       (isTemplate || (isWordWorkflow && (isNewBook || isBookSettings))),
@@ -217,6 +221,8 @@ const handleShow = (
     requireApprovalByOrgAdminOrEditor:
       (isNewBook && !inCollection) || isBookSettings,
     // requireApprovalByPreviewers: (isNewBook && !inCollection) || isBookSettings,
+    specialPublisherLinkText: isTemplate || isBookSettings,
+    specialPublisherLinkUrl: isTemplate || isBookSettings,
     submissionType: isBookSettings,
     supportMultiplePublishedVersions: isChapterProcessed,
     // template: isTemplate,
@@ -278,6 +284,7 @@ const defaultInitialValues = {
   bookLevelLinks: false,
   bookLevelLinksMarkdown: '',
   chapterLevelAffiliationStyle: null,
+  citationSelfUrl: '',
   citationType: null,
   collection: null,
   contentType: null,
@@ -303,6 +310,8 @@ const defaultInitialValues = {
   releaseStatus: false,
   requireApprovalByOrgAdminOrEditor: false,
   // requireApprovalByPreviewers: false,
+  specialPublisherLinkText: '',
+  specialPublisherLinkUrl: '',
   submissionType: null,
   supportMultiplePublishedVersions: false,
   // template: '',
@@ -422,6 +431,7 @@ const BookSettings = props => {
             bookLevelLinks,
             bookLevelLinksMarkdown,
             chapterLevelAffiliationStyle,
+            citationSelfUrl,
             citationType,
             collection,
             conversionWorkflow,
@@ -446,6 +456,8 @@ const BookSettings = props => {
             releaseStatus,
             requireApprovalByOrgAdminOrEditor,
             // requireApprovalByPreviewers,
+            specialPublisherLinkText,
+            specialPublisherLinkUrl,
             submissionType,
             supportMultiplePublishedVersions,
             tocAltTitle,
@@ -734,6 +746,45 @@ const BookSettings = props => {
                       field={{ name: 'publisherUrl', value: publisherUrl }}
                       form={formProps}
                       label="Publisher URL"
+                    />
+                  )}
+
+                  {show('citationSelfUrl') && (
+                    <TextField
+                      description={getDescription('citationSelfUrl')}
+                      disabled={!allowed('citationSelfUrl')}
+                      field={{
+                        name: 'citationSelfUrl',
+                        value: citationSelfUrl,
+                      }}
+                      form={formProps}
+                      label="Citation Self URL"
+                    />
+                  )}
+
+                  {show('specialPublisherLinkUrl') && (
+                    <TextField
+                      description={getDescription('specialPublisherLinkUrl')}
+                      disabled={!allowed('specialPublisherLinkUrl')}
+                      field={{
+                        name: 'specialPublisherLinkUrl',
+                        value: specialPublisherLinkUrl,
+                      }}
+                      form={formProps}
+                      label="Special Publisher Link URL"
+                    />
+                  )}
+
+                  {show('specialPublisherLinkText') && (
+                    <TextField
+                      description={getDescription('specialPublisherLinkText')}
+                      disabled={!allowed('specialPublisherLinkText')}
+                      field={{
+                        name: 'specialPublisherLinkText',
+                        value: specialPublisherLinkText,
+                      }}
+                      form={formProps}
+                      label="Special Publisher Link Text"
                     />
                   )}
 

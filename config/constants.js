@@ -141,6 +141,8 @@ module.exports = {
       bookLevelLinksMarkdown: 'Contains the book level links as markdown',
       chapterLevelAffiliationStyle:
         'Sets the presentation for chapter contributor information: "At-end" produces a string of all contributors followed by all affiliations; "by contrib" shows each contributor separately and is directly followed by the respective affiliation',
+      citationSelfUrl:
+        'Links the thumbnail on TOC pages to the book on the publisher site',
       citationType:
         'Sets the citiation style. Only relevant to books in the Word workflow.',
       collection:
@@ -185,6 +187,10 @@ module.exports = {
         'An editor or a participating organization or publisher is required to approve a preview of submitted content before it is released live to the Bookshelf site for public access',
       requireApprovalByPreviewers:
         'A previewer selected by a submitter is required to approve a preview of submitted content before it is released live to the Bookshelf site for public access',
+      specialPublisherLinkText:
+        'Indicates the text for the special publisher link URL, such as a DOI, requested by the content provider to display under the bibliographic information on Bookshelf',
+      specialPublisherLinkUrl:
+        'Indicates a special publisher link URL, such as a DOI, requested by the content provider to display under the bibliographic information on Bookshelf',
       submissionType:
         'Whether content is submitted, converted, and added to Bookshelf as individual chapters or as whole books',
       supportMultiplePublishedVersions:
