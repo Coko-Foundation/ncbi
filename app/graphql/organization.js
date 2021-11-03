@@ -21,22 +21,21 @@ const BookSettingsTemplateFieldsFragment = gql`
         bookLevelLinks
         bookLevelLinksMarkdown
         chapterLevelAffiliationStyle
+        citationSelfUrl
         citationType
-        createWholebookPdf
         createPdf
         createVersionLink
+        createWholebookPdf
         displayObjectsLocation
         footnotesDecimal
         indexChaptersInPubmed
         indexInPubmed
+        multiplePublishedVersions
         publisherUrl
         questionAnswerStyle
         referenceListStyle
-        multiplePublishedVersions
-        UKPMC
-        versionLinkText
-        versionLinkUri
-        xrefAnchorStyle
+        specialPublisherLinkText
+        specialPublisherLinkUrl
         toc {
           add_body_to_parts
           allTitle
@@ -48,6 +47,10 @@ const BookSettingsTemplateFieldsFragment = gql`
           tocMaxDepth
         }
         tocExpansionLevel
+        UKPMC
+        versionLinkText
+        versionLinkUri
+        xrefAnchorStyle
       }
 
       # qaStatus

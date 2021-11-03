@@ -120,6 +120,7 @@ type SettingsBook {
   bookLevelLinksMarkdown: String
   chapterIndependently: Boolean
   chapterLevelAffiliationStyle: String
+  citationSelfUrl: String
   citationType: String
   createPdf: Boolean
   createVersionLink: Boolean
@@ -135,6 +136,8 @@ type SettingsBook {
   publisherUrl: String
   questionAnswerStyle: String
   referenceListStyle: String
+  specialPublisherLinkText: String
+  specialPublisherLinkUrl: String
   toc: TocSettings
   tocExpansionLevel: String
   UKPMC: Boolean
@@ -158,6 +161,7 @@ input SettingsBookInput {
   bookLevelLinksMarkdown: String
   chapterIndependently: Boolean
   chapterLevelAffiliationStyle: String
+  citationSelfUrl: String
   citationType: String
   createPdf: Boolean
   createVersionLink: Boolean
@@ -173,6 +177,8 @@ input SettingsBookInput {
   publisherUrl: String
   questionAnswerStyle: String
   referenceListStyle: String
+  specialPublisherLinkText: String
+  specialPublisherLinkUrl: String
   toc: TocSettingsInput
   tocExpansionLevel: String
   UKPMC: Boolean
