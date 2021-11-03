@@ -14,7 +14,7 @@ class TocPreview extends Package {
       ...this.data,
       chapter: 'toc',
       version: 1,
-      xml_file: 'toc.xml',
+      xml_file: 'TOC.xml',
       target_database: options.target_database || 'dev',
       release: options.release || false,
       thumb: null,
