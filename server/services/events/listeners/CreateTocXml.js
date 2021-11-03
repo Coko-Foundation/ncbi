@@ -25,7 +25,7 @@ class CreateTocXml {
       const file = await File.query().insert({
         category: 'toc',
         mimeType: 'text/xml',
-        name: 'toc.xml',
+        name: 'TOC.xml',
         source,
       })
 
