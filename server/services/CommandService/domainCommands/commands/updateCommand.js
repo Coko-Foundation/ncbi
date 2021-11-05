@@ -58,8 +58,11 @@ class UpdateCommand {
       let abstractfile = {}
 
       if (this.fileCover instanceof Promise) {
+        const { filename, createReadStream: stream } = await this.fileCover
+
         cover = await FileService.write({
-          ...(await this.fileCover),
+          filename,
+          stream: stream(),
           category: 'cover',
         })
 
@@ -75,8 +78,11 @@ class UpdateCommand {
       }
 
       if (this.fileAbstract instanceof Promise) {
+        const { filename, createReadStream: stream } = await this.fileAbstract
+
         abstractfile = await FileService.write({
-          ...(await this.fileAbstract),
+          filename,
+          stream: stream(),
           category: 'cover',
         })
 

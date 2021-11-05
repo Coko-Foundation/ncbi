@@ -55,7 +55,7 @@ const uploadStreamFile = async (files, category, context) => {
 
   // eslint-disable-next-line no-plusplus
   for (let i = 0; i < files.length; i++) {
-    const { filename } = await files[i].data
+    const { filename, createReadStream: stream } = await files[i].data
 
     pubsub.publish(`${ON_UPLOAD_PROGRESS}.${context.user}`, {
       uploadConvertFileProgress: {
@@ -67,7 +67,7 @@ const uploadStreamFile = async (files, category, context) => {
     })
 
     const file = await FileService.write(
-      { ...(await files[i].data), category },
+      { stream: stream(), filename, category },
       context.user,
     )
 
