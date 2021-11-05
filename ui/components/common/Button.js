@@ -1,6 +1,7 @@
 import React from 'react'
 import PropTypes from 'prop-types'
 import styled, { css } from 'styled-components'
+
 import { Button as UIButton, Icon as UIIcon } from '@pubsweet/ui'
 import { th, grid } from '@pubsweet/ui-toolkit'
 
@@ -35,6 +36,7 @@ const Spinner = styled(DefaultSpinner)`
 `
 
 const StyledButton = styled(UIButton)`
+  align-items: center;
   background: ${props => {
     const { status, outlined } = props
     if (outlined) return props.background || 'transparent'
@@ -68,10 +70,11 @@ const StyledButton = styled(UIButton)`
 
   cursor: pointer;
   display: inline-flex;
+  line-height: unset;
   justify-content: space-around;
   margin: ${grid(0.25)} ${grid(0.25)};
   min-width: auto;
-  padding: ${grid(0.25)} ${grid(1.5)};
+  padding: ${grid(0.25)} ${props => (props.separator ? grid(1) : grid(1.5))};
   text-decoration: none;
   text-transform: none;
   white-space: nowrap;
@@ -144,16 +147,39 @@ const StyledButton = styled(UIButton)`
       cursor: not-allowed;
     }
   }
+
+  > span,
+  div {
+    padding: ${grid(0.5)} 0;
+  }
+`
+
+const VerticalSeparator = styled.div`
+  align-self: stretch;
+  border-left: ${props =>
+    props.hasLine &&
+    props.linePosition === 'left' &&
+    `2px solid ${props.theme.colorBorder}`};
+  border-right: ${props =>
+    props.hasLine &&
+    props.linePosition === 'right' &&
+    `2px solid ${props.theme.colorBorder}`};
+  margin: 0 ${props => (props.hasLine ? grid(1) : grid(0.5))};
 `
 
 const Icon = styled(UIIcon)`
-  margin: ${props => {
-    const { iconPosition } = props
-    if (iconPosition === 'start') return '0 4px 0 0'
-    if (iconPosition === 'end') return '0 0 0 4px'
-    return '0 auto'
-  }};
-  padding-left: 0;
+  padding: 0;
+`
+
+const IconWraper = styled.div`
+  display: flex;
+  align-content: center;
+  align-items: center;
+  justify-content: center;
+
+  > span {
+    padding: 0;
+  }
 `
 
 const Button = props => {
@@ -169,6 +195,7 @@ const Button = props => {
     onClick,
     outlined,
     status,
+    separator,
 
     ...rest
   } = props
@@ -188,6 +215,38 @@ const Button = props => {
     buttonIconColor = '#ffffff'
   }
 
+  // eslint-disable-next-line no-shadow
+  const IconComponent = () => {
+    let iconComponent
+
+    if (typeof icon === 'string') {
+      iconComponent = (
+        <Icon
+          color={buttonIconColor}
+          iconPosition={children != null && iconPosition}
+        >
+          {icon}
+        </Icon>
+      )
+    } else {
+      iconComponent = <IconWraper>{icon}</IconWraper>
+    }
+
+    return (
+      <>
+        {!!children && iconPosition === 'end' && (
+          <VerticalSeparator hasLine={separator} linePosition="left" />
+        )}
+
+        {iconComponent}
+
+        {!!children && iconPosition === 'start' && (
+          <VerticalSeparator hasLine={separator} linePosition="right" />
+        )}
+      </>
+    )
+  }
+
   return (
     <StyledButton
       className={className}
@@ -195,29 +254,20 @@ const Button = props => {
       disabled={disabled}
       onClick={onClick}
       outlined={outlined}
+      separator={separator}
       status={status}
       {...rest}
     >
       {loading && <Spinner outlined={outlined} status={status} />}
 
       {icon && iconPosition === 'start' && (
-        <Icon
-          color={buttonIconColor}
-          iconPosition={children != null && iconPosition}
-        >
-          {icon}
-        </Icon>
+        <IconComponent hasChildren={!!children} />
       )}
 
-      {children}
+      <span>{children}</span>
 
       {icon && iconPosition === 'end' && (
-        <Icon
-          color={buttonIconColor}
-          iconPosition={children != null && iconPosition}
-        >
-          {icon}
-        </Icon>
+        <IconComponent hasChildren={!!children} />
       )}
     </StyledButton>
   )
@@ -228,8 +278,10 @@ Button.propTypes = {
   status: PropTypes.oneOf(['primary', 'secondary', 'danger']),
   /** Makes button disabled */
   disabled: PropTypes.bool,
+  /** Adds a vertical separator in the button */
+  separator: PropTypes.bool,
   /** Icon name (An icon name, from the Feather icon set.) */
-  icon: PropTypes.string,
+  icon: PropTypes.oneOfType([PropTypes.string, PropTypes.node]),
   /** Icon Position (Defines the position of the icon (if is is at the start of the button , or at the end)) */
   iconPosition: PropTypes.oneOf(['start', 'end']),
   /** Indicates whether the spinner should be displayed */
@@ -241,6 +293,7 @@ Button.propTypes = {
 Button.defaultProps = {
   status: 'secondary',
   disabled: false,
+  separator: false,
   icon: null,
   iconPosition: 'start',
   loading: false,
