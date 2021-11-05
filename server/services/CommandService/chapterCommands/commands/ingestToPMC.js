@@ -108,8 +108,11 @@ class IngestToPMC {
     }
 
     if (this.type === 'preview' || this.type === 'preview-published') {
-      await this.updateStatus('loading-preview')
+      const result = await this.updateStatus('loading-preview')
+      return result
     }
+
+    return this.bookComponent
   }
 
   async updateStatus(status) {
@@ -124,9 +127,10 @@ class IngestToPMC {
     filesUpdate = filesUpdate.concat([this.convertedXml.id])
 
     // Update BookComponent
-    await BookComponent.query(this.transaction)
+    const bookComponent = await BookComponent.query(this.transaction)
       .patch({ status })
       .findOne({ id: this.bookComponent.id })
+      .returning('*')
 
     await BookComponentFile.query(this.transaction)
       .patch({ status })
@@ -137,6 +141,7 @@ class IngestToPMC {
     })
 
     await book.updateStatus(this.transaction)
+    return bookComponent
   }
 
   // eslint-disable-next-line class-methods-use-this
