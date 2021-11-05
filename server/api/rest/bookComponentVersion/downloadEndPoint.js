@@ -13,7 +13,7 @@ const FileService = require('../../../services/file/fileService')
 module.exports = app => {
   app.get('/downloadFileVersion', async (req, res) => {
     const { id } = req.query
-    const { name, oid, mimeType, source } = await File.query().findOne({ id })
+    const { name, oid, mimeType } = await File.query().findOne({ id })
 
     res.setHeader(
       'Content-disposition',
@@ -22,22 +22,18 @@ module.exports = app => {
 
     res.setHeader('Content-type', mimeType)
 
-    if (oid) {
-      await useTransaction(async transaction => {
-        return new Promise(resolve => {
-          FileService.read({
-            stream: res,
-            oid,
-            transaction,
-            end: resolve,
-          })
+    await useTransaction(async transaction => {
+      return new Promise(resolve => {
+        FileService.read({
+          stream: res,
+          oid,
+          transaction,
+          end: resolve,
         })
       })
+    })
 
-      res.end()
-    } else {
-      res.end(source)
-    }
+    res.end()
   })
 
   app.get('/downloadFileVersionsAsZip', async (req, res) => {

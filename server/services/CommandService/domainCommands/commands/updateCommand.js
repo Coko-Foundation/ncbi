@@ -4,8 +4,6 @@ const omit = require('lodash/omit')
 const merge = require('lodash/merge')
 const cloneDeep = require('lodash/cloneDeep')
 const isEmpty = require('lodash/isEmpty')
-const FileType = require('file-type')
-const concat = require('concat-stream')
 
 const { Book, BookComponent, File, Organisation } = require('@pubsweet/models')
 // const { logger } = require('@coko/server')
@@ -15,6 +13,7 @@ const DivisionService = require('../../../division/divisionService')
 const BookComponentOrder = require('../../../bookComponent/bookComponentOrder')
 const { domainRequest } = require('../../../axiosService')
 const { model: Events } = require('../../../events/eventService')
+const FileService = require('../../../file/fileService')
 
 class UpdateCommand {
   // eslint-disable-next-line class-methods-use-this
@@ -30,43 +29,6 @@ class UpdateCommand {
     this.fileAbstract = data.input && data.input.fileAbstract
     this.ncbiData = data.ncbiData
     this.transaction = data.transaction
-  }
-
-  async saveFilecover() {
-    const { stream, filename } = await this.fileCover
-
-    return new Promise(resolve => {
-      stream.pipe(
-        concat(async sourceBuffer => {
-          const fileModelSource = new File({
-            category: 'cover',
-            mimeType: (await FileType.fromBuffer(sourceBuffer)).mime,
-            name: filename,
-            source: sourceBuffer,
-          })
-
-          resolve(fileModelSource.save(this.transaction))
-        }),
-      )
-    })
-  }
-
-  async saveFileAbstact() {
-    const { stream, filename } = await this.fileAbstract
-    return new Promise(resolve => {
-      stream.pipe(
-        concat(async sourceBuffer => {
-          const fileModelSource = new File({
-            category: 'cover',
-            mimeType: (await FileType.fromBuffer(sourceBuffer)).mime,
-            name: filename,
-            source: sourceBuffer,
-          })
-
-          resolve(fileModelSource.save(this.transaction))
-        }),
-      )
-    })
   }
 
   async run() {
@@ -96,7 +58,10 @@ class UpdateCommand {
       let abstractfile = {}
 
       if (this.fileCover instanceof Promise) {
-        cover = await this.saveFilecover()
+        cover = await FileService.write({
+          ...(await this.fileCover),
+          category: 'cover',
+        })
 
         this.data = cloneDeep({
           ...this.data,
@@ -110,7 +75,10 @@ class UpdateCommand {
       }
 
       if (this.fileAbstract instanceof Promise) {
-        abstractfile = await this.saveFileAbstact()
+        abstractfile = await FileService.write({
+          ...(await this.fileAbstract),
+          category: 'cover',
+        })
 
         this.data = cloneDeep({
           ...this.data,

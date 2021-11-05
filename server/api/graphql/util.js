@@ -49,7 +49,7 @@ const validateUpload = async bc => {
   }
 }
 
-const uploadStreamFile = async (files, cat, context) => {
+const uploadStreamFile = async (files, category, context) => {
   const pubsub = await getPubsub()
   const filesSaved = []
 
@@ -66,9 +66,8 @@ const uploadStreamFile = async (files, cat, context) => {
       },
     })
 
-    const file = await FileService.writeByCategory(
-      await files[i].data,
-      cat,
+    const file = await FileService.write(
+      { ...(await files[i].data), category },
       context.user,
     )
 

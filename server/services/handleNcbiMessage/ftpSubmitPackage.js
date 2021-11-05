@@ -15,6 +15,7 @@ const HandleNcbiMessage = require('./handleNcbiMessage')
 
 const { PackageCollection, Domain } = require('..')
 
+const FileService = require('../file/fileService')
 // const { getPubsub } = pubsubManager
 
 // const logger = getRawLogger()
@@ -23,7 +24,9 @@ class FtpSubmitPackage extends HandleNcbiMessage {
   remoteFolderPath = '/submit'
   async handleMessage() {
     const submitMeta = new SubmitMeta(
-      this.extract.files[this.notification.data.id]['meta.xml'].source,
+      await FileService.getSourceToBuffer(
+        (await this.extract.files[this.notification.data.id]['meta.xml']).id,
+      ),
     )
 
     let book = await this.checkBookBySubmitId(submitMeta.bookSubmitId)

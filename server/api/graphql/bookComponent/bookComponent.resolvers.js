@@ -461,7 +461,7 @@ module.exports = {
     async reviewsFiles(bookComponent, _, ctx) {
       if (bookComponent.componentType === 'part') return []
 
-      return await BookComponent.getFiles({})
+      return await BookComponent.getFiles()
         .where({ 'book_component_files.category': 'review' })
         .for([bookComponent.id])
     },
@@ -473,37 +473,37 @@ module.exports = {
       )
     },
     async supplementaryFiles(bookComponent) {
-      return await BookComponent.getFiles({})
+      return await BookComponent.getFiles()
         .where({ 'book_component_files.category': 'supplement' })
         .for(bookComponent.id)
         .orderByRaw('book_component_files.version_name::int desc')
     },
     async pdf(bookComponent) {
-      return await BookComponent.getFiles({})
+      return await BookComponent.getFiles()
         .where({ 'book_component_files.category': 'pdf' })
         .for(bookComponent.id)
         .orderByRaw('book_component_files.version_name::int desc')
     },
     async images(bookComponent) {
-      return await BookComponent.getFiles({})
+      return await BookComponent.getFiles()
         .where({ 'book_component_files.category': 'image' })
         .for(bookComponent.id)
         .orderByRaw('book_component_files.version_name::int desc')
     },
     async supportFiles(bookComponent) {
-      return await BookComponent.getFiles({})
+      return await BookComponent.getFiles()
         .where({ 'book_component_files.category': 'support' })
         .for(bookComponent.id)
         .orderByRaw('book_component_files.version_name::int desc')
     },
     async convertedFile(bookComponent) {
-      return await BookComponent.getFiles({})
+      return await BookComponent.getFiles()
         .where({ 'book_component_files.category': 'converted' })
         .for(bookComponent.id)
         .orderByRaw('book_component_files.version_name::int desc')
     },
     async sourceFiles(bookComponent, _, ctx) {
-      return await BookComponent.getFiles({})
+      return await BookComponent.getFiles()
         .where({ 'book_component_files.category': 'source' })
         .for(bookComponent)
         .orderByRaw('book_component_files.version_name::int desc')

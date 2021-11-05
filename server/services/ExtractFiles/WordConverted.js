@@ -17,17 +17,10 @@ class WordConverted extends ExtractFiles {
         !file.includes('eXtyles'),
     )
 
-    const { source } = files[filename]
+    const id = files[filename]
     delete files[filename]
 
-    if (!source) return false
-
-    return await this.fileSave({
-      category: 'converted',
-      filename,
-      source,
-      oid: null,
-    })
+    return await this.UpdateCategory(id, 'converted')
   }
 }
 

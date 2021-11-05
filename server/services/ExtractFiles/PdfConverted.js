@@ -1,6 +1,5 @@
 /* eslint-disable no-param-reassign */
 /* eslint-disable no-return-await */
-const path = require('path')
 const ExtractFiles = require('./ExtractFiles')
 
 class PdfConverted extends ExtractFiles {
@@ -16,11 +15,7 @@ class PdfConverted extends ExtractFiles {
       file => file.match(/^converted\/*/) !== null,
     )
 
-    return await this.fileSave({
-      category: 'converted',
-      filename: path.parse(filteredFiles[0]).base,
-      ...files[filteredFiles[0]],
-    })
+    return await this.UpdateCategory(files[filteredFiles[0]], 'converted')
   }
 
   async support(files) {
@@ -34,11 +29,7 @@ class PdfConverted extends ExtractFiles {
 
     return await Promise.all(
       filteredFiles.map(async file => {
-        return await this.fileSave({
-          category: 'support',
-          filename: path.parse(file).base,
-          ...files[file],
-        })
+        return await this.UpdateCategory(files[file], 'support')
       }),
     )
   }
@@ -60,11 +51,7 @@ class PdfConverted extends ExtractFiles {
 
     return await Promise.all(
       filteredFiles.map(async file => {
-        return await this.fileSave({
-          category: 'cover',
-          filename: path.parse(file).base,
-          ...files[file],
-        })
+        return await this.UpdateCategory(files[file], 'cover')
       }),
     )
   }
@@ -78,11 +65,7 @@ class PdfConverted extends ExtractFiles {
 
     return await Promise.all(
       filteredFiles.map(async file => {
-        return await this.fileSave({
-          category: 'image',
-          filename: path.parse(file).base,
-          ...files[file],
-        })
+        return await this.UpdateCategory(files[file], 'image')
       }),
     )
   }
@@ -96,11 +79,7 @@ class PdfConverted extends ExtractFiles {
 
     return await Promise.all(
       filteredFiles.map(async file => {
-        return await this.fileSave({
-          category: 'pdf',
-          filename: path.parse(file).base,
-          ...files[file],
-        })
+        return await this.UpdateCategory(files[file], 'pdf')
       }),
     )
   }
@@ -114,11 +93,7 @@ class PdfConverted extends ExtractFiles {
 
     return await Promise.all(
       filteredFiles.map(async file => {
-        return await this.fileSave({
-          category: 'supplement',
-          filename: path.parse(file).base,
-          ...files[file],
-        })
+        return await this.UpdateCategory(files[file], 'supplement')
       }),
     )
   }
