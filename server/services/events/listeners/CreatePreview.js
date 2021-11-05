@@ -7,8 +7,12 @@ const {
   useTransaction,
 } = require('@coko/server')
 
+const { pubsubManager } = require('pubsweet-server')
 const { Chapter } = require('../..')
 
+const { getPubsub } = pubsubManager
+
+const CONVERSION_COMPLETED = 'CONVERSION_COMPLETED'
 const logger = getRawLogger()
 class CreatePreview {
   async handle({ bookComponent, notification, error }) {
@@ -22,7 +26,29 @@ class CreatePreview {
           publishType: 'preview',
         })
 
-        await chapter.executeCommand('ingestToPMC')
+        const updateBookComponent = await chapter.executeCommand('ingestToPMC')
+        const pubsub = await getPubsub()
+
+        pubsub.publish(
+          `${CONVERSION_COMPLETED}.${updateBookComponent.bookId}`,
+          {
+            conversionCompleted: {
+              id: updateBookComponent.id,
+              title: updateBookComponent.title,
+              status: updateBookComponent.status,
+              updated: updateBookComponent.updated,
+              bookId: updateBookComponent.bookId,
+              divisionId: updateBookComponent.divisionId,
+              bookComponentVersionId:
+                updateBookComponent.bookComponentVersionId,
+              componentType: updateBookComponent.componentType,
+              metadata: {
+                chapter_number: updateBookComponent.metadata.chapter_number,
+                filename: updateBookComponent.metadata.filename,
+              },
+            },
+          },
+        )
       })
     }
   }
