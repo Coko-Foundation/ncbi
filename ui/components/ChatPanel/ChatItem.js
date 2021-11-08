@@ -74,7 +74,7 @@ const FeedBackItem = (item, users, onClickFileDownload) => {
   const fileComp =
     files?.length > 0 ? (
       <Container onClick={() => onClickFileDownload(item.files[0]?.id)}>
-        <Icon color={colorComment} size="2">
+        <Icon color={colorComment} size={2}>
           paperclip
         </Icon>
         <File> {files && files[0]?.name}</File>

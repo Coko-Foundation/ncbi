@@ -188,7 +188,9 @@ const BookComponentTabs = ({
   const savedTab = localStorage.getItem(`bookComponentTabKey`)
 
   const activeKey =
-    savedTab || (isOnlyPreviewerRole && previewTab.key) || sections[0].key
+    savedTab ||
+    (isOnlyPreviewerRole && previewTab.key) ||
+    (sections.length && sections[0].key)
 
   const handleChangeTab = key =>
     localStorage.setItem(`bookComponentTabKey`, key)

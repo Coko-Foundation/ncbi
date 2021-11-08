@@ -21,7 +21,6 @@ const UsersTable = ({
   setFieldValue,
   values,
   team,
-  key,
   props,
 }) => {
   // todo: replace with getdisplayname from utils1 after merge
@@ -88,7 +87,6 @@ const UsersTable = ({
               columns={[checkboxColumn].concat(columns)}
               dataTable={data || []}
               headerHeight="0"
-              key={key}
               props={props}
               rowHeight="40"
               selectedRows={inerSelectedRows}

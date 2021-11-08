@@ -119,7 +119,7 @@ export default ({
     disableSort: true,
     headerRenderer: 'checkbox',
     headerRowRenderer: 'checkbox',
-    width: '150',
+    width: 150,
   }
 
   return (

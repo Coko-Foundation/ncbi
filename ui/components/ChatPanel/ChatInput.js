@@ -315,7 +315,7 @@ export default ({
                   color="#686868"
                   dataTestId="file-feedback"
                   disabled={!!fileVersion}
-                  size="3"
+                  size={3}
                 >
                   paperclip
                 </PapperIcon>

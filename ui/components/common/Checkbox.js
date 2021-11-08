@@ -67,7 +67,7 @@ const Checkbox = ({
       {checked && (
         <StyledIcon
           color={disabled ? th('colorDisabled') : th('colorText')}
-          size="2"
+          size={2}
         >
           check
         </StyledIcon>
