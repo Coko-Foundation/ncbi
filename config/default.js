@@ -62,6 +62,7 @@ module.exports = {
       { BookComponentPreviewEnd: ['Publish'] },
       { FtpSubmitPackageEnd: [] },
       { FileUpload: ['ParseUploadedFile'] },
+      { BookUpdated: ['CreateTocXml'] },
     ],
     logger,
     pool: { idleTimeoutMillis: 1000, max: 10, min: 0 },
