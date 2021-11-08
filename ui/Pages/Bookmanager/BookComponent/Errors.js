@@ -44,14 +44,14 @@ const TextWrapper = styled.div`
 const ShowMore = styled.div`
   border-bottom: 1px solid ${th('colorPrimary')};
   display: flex;
-  line-height: 0.1em;
+  line-height: 1.5em;
   margin: 10px 0 20px;
   position: relative;
   width: 100%;
 
   button {
     background: ${th('colorBackground')};
-    bottom: -17px;
+    bottom: -18px;
     padding: 0 10px;
     position: absolute;
 
@@ -204,7 +204,7 @@ const Errors = ({ book, values }) => {
             outlined
             status="primary"
           >
-            {`${showHistory ? 'hide history' : ' show history'}`}
+            {`${showHistory ? 'Hide history' : ' Show history'}`}
           </Button>
         </ShowMore>
       </ErrorsWrapper>
