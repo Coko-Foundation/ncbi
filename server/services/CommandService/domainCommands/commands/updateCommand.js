@@ -14,6 +14,7 @@ const DomainTranslation = require('../../../domainTranslation/domainTranslation'
 const DivisionService = require('../../../division/divisionService')
 const BookComponentOrder = require('../../../bookComponent/bookComponentOrder')
 const { domainRequest } = require('../../../axiosService')
+const { model: Events } = require('../../../events/eventService')
 
 class UpdateCommand {
   // eslint-disable-next-line class-methods-use-this
@@ -139,6 +140,18 @@ class UpdateCommand {
       const bookResult = await Book.query(this.transaction).findOne({
         id: book.id,
       })
+
+      const bookComponent = await BookComponent.query(this.transaction).findOne(
+        {
+          bookId: bookResult.id,
+        },
+      )
+
+      if (bookComponent !== undefined) {
+        Events.notify('BookUpdated', {
+          data: [bookComponent],
+        })
+      }
 
       // eslint-disable-next-line no-return-await
       return await bookResult.getFile(this.transaction)
