@@ -483,7 +483,7 @@ const BooksCollectionsPage = ({
                 )
               }
             }}
-            rowHeight={100}
+            rowHeight="100"
             selectedRows={selectedRows}
             setSelectedRows={setSelectedRows}
             target="getBooks"

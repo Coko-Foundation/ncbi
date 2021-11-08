@@ -120,7 +120,7 @@ const Errors = ({ book, values }) => {
             <TableLocalData
               columns={columns}
               dataTable={errors || []}
-              headerHeight="50"
+              headerHeight={50}
               key={`book-component-errors-${jobId}`}
               noDataMessage={noDataMessage}
             />

@@ -230,7 +230,7 @@ export default ({ book }) => {
                     </RowItem>
 
                     <RowItem>
-                      <span>
+                      <div>
                         <ul>
                           {item.errors.length > 0
                             ? item.errors.map(error => (
@@ -240,7 +240,7 @@ export default ({ book }) => {
                               ))
                             : s(`upload.${item.status}`)}
                         </ul>
-                      </span>
+                      </div>
                     </RowItem>
 
                     <RowItemIcon>

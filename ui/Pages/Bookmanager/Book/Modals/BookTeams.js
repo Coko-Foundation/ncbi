@@ -111,7 +111,6 @@ export default ({ book }) => {
                   </Button>
 
                   <Button
-                    color={th('colorPrimary')}
                     data-test-id="cancel-book-metadata"
                     onClick={() => setIsOpen(false)}
                     outlined
