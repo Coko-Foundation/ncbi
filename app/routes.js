@@ -1,11 +1,10 @@
-import React, { useContext, useEffect, useState } from 'react'
+import React from 'react'
 import { Route, Switch, Redirect } from 'react-router-dom'
 
 import { PageLayout } from '@coko/client'
 
 import App from './components/App'
 import PrivateRoute from './components/PrivateRoute'
-import CurrentUserContext from './userContext'
 
 // import Navigation from './components/Navigation'
 import {
@@ -16,11 +15,10 @@ import {
   SysAdminPage,
   BookManagerPage,
   BookComponentPage,
-  OrganizationsPage,
   CollectionManagerPage,
 } from '../ui/Pages'
 
-import { CreateBook, Navigation, Organization } from './pages'
+import { CreateBook, Navigation, Organization, Organizations } from './pages'
 
 const routes = (
   <App>
@@ -37,65 +35,9 @@ const routes = (
           path="/"
         />
 
-        <PrivateRoute
-          component={props => {
-            const { currentUser } = useContext(CurrentUserContext)
-            const [loading, setIsLoading] = useState(true)
+        <PrivateRoute component={Organizations} exact path="/organizations" />
 
-            useEffect(() => {
-              setIsLoading(false)
-            }, [currentUser])
-
-            if (!loading && currentUser) {
-              if (
-                currentUser?.auth.isSysAdmin ||
-                currentUser?.auth.isPDF2XMLVendor
-              ) {
-                return <Redirect to="/dashboard" />
-              }
-
-              if (currentUser?.organisations.length !== 1) {
-                return <OrganizationsPage {...props} />
-              }
-
-              return (
-                <Redirect
-                  to={`/organizations/${currentUser?.organisations[0].id}`}
-                />
-              )
-            }
-
-            return 'Loading...'
-          }}
-          exact
-          path="/organizations"
-        />
-
-        <PrivateRoute
-          component={props => {
-            const { currentUser } = useContext(CurrentUserContext)
-            const [loading, setIsLoading] = useState(true)
-
-            useEffect(() => {
-              setIsLoading(false)
-            }, [currentUser])
-
-            if (!loading && currentUser) {
-              if (
-                currentUser?.auth.isSysAdmin ||
-                currentUser?.auth.isPDF2XMLVendor
-              ) {
-                return <SysAdminPage {...props} />
-              }
-
-              return <Redirect to="/organizations" />
-            }
-
-            return 'Loading...'
-          }}
-          exact
-          path="/dashboard"
-        />
+        <PrivateRoute component={SysAdminPage} exact path="/dashboard" />
 
         <PrivateRoute
           component={Organization}

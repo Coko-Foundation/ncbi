@@ -1,5 +1,6 @@
 import React, { useContext } from 'react'
 import styled from 'styled-components'
+import { Redirect } from 'react-router-dom'
 import { BooksCollectionsPage, OrganisationsList, AllUsersTab } from './Tabs'
 import { Tabs } from '../../components'
 import CurrentUserContext from '../../../app/userContext'
@@ -17,6 +18,10 @@ const Root = styled.div`
 
 const SysAdminPage = props => {
   const { currentUser } = useContext(CurrentUserContext)
+
+  if (!(currentUser?.auth.isSysAdmin || currentUser?.auth.isPDF2XMLVendor)) {
+    return <Redirect to="/organizations" />
+  }
 
   const { isPDF2XMLVendor } = currentUser.auth
 
