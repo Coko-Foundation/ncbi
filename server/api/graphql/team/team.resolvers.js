@@ -29,6 +29,10 @@ module.exports = {
             .map(m => {
               const user = isMember.find(member => member.userId === m.user.id)
 
+              if (user && user.status === 'rejected') {
+                return { ...m, status: 'unverified' }
+              }
+
               if (user && user.status === 'unverified') return null
 
               return { ...m, status: user ? user.status : 'unverified' }
@@ -37,7 +41,7 @@ module.exports = {
         },
         ctx,
         {
-          noDelete: true,
+          noDelete: false,
           unrelate: false,
           eager: 'members.user.teams',
         },

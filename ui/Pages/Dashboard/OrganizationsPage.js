@@ -2,10 +2,8 @@
 import React, { useContext } from 'react'
 import { useHistory } from 'react-router-dom'
 import styled from 'styled-components'
-
 import { TableLocalData } from '../../components/Datatable'
 import ConstantsContext from '../../../app/constantsContext'
-import CurrentUserContext from '../../../app/userContext'
 import { NavBar } from '../../components'
 
 const Root = styled.div`
@@ -16,8 +14,8 @@ const Root = styled.div`
 
 const OrganizationsPage = props => {
   const { s } = useContext(ConstantsContext)
-  const { currentUser } = useContext(CurrentUserContext)
   const history = useHistory()
+  const { organizationsList } = props
 
   const columns = [
     {
@@ -52,7 +50,7 @@ const OrganizationsPage = props => {
       </div>
       <TableLocalData
         columns={columns}
-        dataTable={currentUser?.organisations || []}
+        dataTable={organizationsList}
         headerHeight={40}
         key="usersPage"
         noDataMessage={s('pages.noOrgAssigned')}

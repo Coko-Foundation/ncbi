@@ -1,5 +1,5 @@
 import React, { useContext } from 'react'
-import { useHistory, useParams } from 'react-router-dom'
+import { useHistory, useParams, Redirect } from 'react-router-dom'
 import { useQuery, useLazyQuery, useMutation } from '@apollo/client'
 import { cloneDeep } from 'lodash'
 
@@ -12,12 +12,26 @@ import {
 
 import { Notification } from '../../ui/components'
 import { Organization as OrganizationUI } from '../../ui/Pages'
-import { bookAPIToBookSettings, bookSettingsToBookAPI } from './_helpers'
+import {
+  bookAPIToBookSettings,
+  bookSettingsToBookAPI,
+  getAccessedOrganizations,
+} from './_helpers'
 
 const Organization = () => {
   const history = useHistory()
   const { organizationId } = useParams()
   const { currentUser } = useContext(CurrentUserContext)
+
+  const accesedOrgs = getAccessedOrganizations(currentUser)
+
+  // redirect if is not System admin or PDF2XMLVendor AND has not accaec specifically on that organization
+  if (
+    !(currentUser?.auth.isSysAdmin || currentUser?.auth.isPDF2XMLVendor) &&
+    accesedOrgs.findIndex(x => x.id === organizationId) === -1
+  ) {
+    return <Redirect to="/organizations" />
+  }
 
   // QUERIES
 
