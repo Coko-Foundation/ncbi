@@ -66,6 +66,9 @@ const uploadStreamFile = async (files, category, context) => {
       },
     })
 
+    // eslint-disable-next-line no-console
+    console.log(filename, stream, '&&&&&&&&&&&&&&&&&&&')
+
     const file = await FileService.write(
       { stream: stream(), filename, category },
       context.user,

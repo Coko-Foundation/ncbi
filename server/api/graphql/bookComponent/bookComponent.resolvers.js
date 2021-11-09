@@ -75,8 +75,12 @@ const uploadFile = async (_, { files, id, category }, context) => {
   try {
     await util.validateUpload(bookComponent)
 
+    // eslint-disable-next-line no-console
+    console.log(category, '&&&&&&&&&&&&&&&&&&7')
     dbModels = await util.uploadStreamFile(files, category, context)
   } catch (e) {
+    // eslint-disable-next-line no-console
+    console.log(e)
     throw new UserInputError(e)
   }
 
