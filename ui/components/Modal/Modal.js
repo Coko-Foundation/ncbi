@@ -46,7 +46,7 @@ ModalComponent.propTypes = {
   fullSize: PropTypes.bool,
   isOpen: PropTypes.bool,
   onClose: PropTypes.func,
-  style: PropTypes.string,
+  style: PropTypes.oneOfType([PropTypes.object, PropTypes.array]),
   width: PropTypes.string,
 }
 
@@ -55,7 +55,7 @@ ModalComponent.defaultProps = {
   fullSize: false,
   isOpen: false,
   onClose: null,
-  style: '',
+  style: {},
   width: '90vw',
 }
 

@@ -132,6 +132,8 @@ module.exports = {
   },
   fieldDescriptions: {
     bookSettingsForm: {
+      addBodyToParts:
+        'Manually add body content at the part-level. Note this content will not be included in PubMed as substantive content records',
       bookLevelAffiliationStyle:
         'Sets the presentation for book contributor information: "At-end" produces a string of all contributors followed by all affiliations; "by contrib" shows each contributor separately and is directly followed by the respective affiliation',
       bookLevelLinks:
@@ -139,10 +141,16 @@ module.exports = {
       bookLevelLinksMarkdown: 'Contains the book level links as markdown',
       chapterLevelAffiliationStyle:
         'Sets the presentation for chapter contributor information: "At-end" produces a string of all contributors followed by all affiliations; "by contrib" shows each contributor separately and is directly followed by the respective affiliation',
+      citationSelfUrl:
+        'Links the thumbnail on TOC pages to the book on the publisher site',
       citationType:
         'Sets the citiation style. Only relevant to books in the Word workflow.',
       collection:
         'Stores the name of the main collection to which the current domain belongs',
+      contentType:
+        'Which supported content type is submitted to a funder to comply with their policy',
+      conversionWorkflow:
+        'Whether conversion to the Bookshelf stylized XML is done from submitted source XML, PDF, or Word file(s)',
       createBookLevelPdf:
         'Triggers the automatic book-level PDF build process during data ingest. This setting is only relevant to books in the Word conversion workflow and funded Author manuscripts.',
       createChapterLevelPdf:
@@ -163,12 +171,28 @@ module.exports = {
         'Indicates whether chapter-level records have been submitted to PubMed or triggers submission of the records',
       indexInPubmed:
         'Indicates whether a book-level record has been submitted to PubMed or triggers submission of the record',
+      openAccessStatus:
+        'Whether submitted content is permitted by a Bookshelf agreement to be available to the public for download and reuse in the Bookshelf Open Access Subset',
+      orderChaptersBy:
+        "Sets the value for how chapters are ordered within the body of a book's table of contents, or within a part in the body of a book's table of contents",
       publisherUrl:
         'Links the cover image and the publisher name on the table of contents and chapter pages to the indicated URL',
       questionAnswerStyle:
         'Sets the presentation style for question-answer sets',
       referenceListStyle:
         'Sets the display style for reference citations in reference lists, such as indented or numbered (decimal) lists',
+      releaseStatus:
+        'Whether content is only available on Preview site(s) for QA or is released to the live Bookshelf website for public access',
+      requireApprovalByOrgAdminOrEditor:
+        'An editor or a participating organization or publisher is required to approve a preview of submitted content before it is released live to the Bookshelf site for public access',
+      requireApprovalByPreviewers:
+        'A previewer selected by a submitter is required to approve a preview of submitted content before it is released live to the Bookshelf site for public access',
+      specialPublisherLinkText:
+        'Indicates the text for the special publisher link URL, such as a DOI, requested by the content provider to display under the bibliographic information on Bookshelf',
+      specialPublisherLinkUrl:
+        'Indicates a special publisher link URL, such as a DOI, requested by the content provider to display under the bibliographic information on Bookshelf',
+      submissionType:
+        'Whether content is submitted, converted, and added to Bookshelf as individual chapters or as whole books',
       supportMultiplePublishedVersions:
         'Indicates that publisher will communicate published versions of chapters through the BCMS or in supplied FTP deposits',
       tocAltTitle:
@@ -181,7 +205,7 @@ module.exports = {
         'Sets the level down to which TOC entries appear expanded',
       tocSubtitle:
         'Renders subtitles for each chapter on the table of contents',
-      ukpmc: 'Indicates whether the book is to be included in UKPMC',
+      UKPMC: 'Indicates whether the book is to be included in UKPMC',
       versionLinkText: 'Provides the link-text of a version link',
       versionLinkUri:
         'Provides the domain of the newer version based on which the link is to be built',

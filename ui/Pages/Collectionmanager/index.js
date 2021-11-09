@@ -1,5 +1,5 @@
 /* eslint-disable import/no-cycle */
-export { default as BookRow } from './BookRow'
+export { default as CollectionRow } from './CollectionRow'
 
 export { default as CollectionGroupRow } from './CollectionGroupRow'
 

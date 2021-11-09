@@ -570,7 +570,7 @@ export const getLongDate = dt =>
   moment.utc(dt).utcOffset(moment().utcOffset()).format('MM/DD/YYYY hh:mm A')
 
 export const WordBulkUploadText = () => (
-  <p>
+  <div>
     Bulk upload only supports uploading one or more Word documents using the
     Bookshelf Word template and styled according to the specifications provided
     in the{' '}
@@ -605,11 +605,11 @@ export const WordBulkUploadText = () => (
     Please note that it can take up to 20 to 30 minutes before a preview is
     available. Any errors in preparing the preview will be reported before a
     preview may be generated.
-  </p>
+  </div>
 )
 
 export const PDFBulkUploadText = () => (
-  <p>
+  <div>
     Bulk upload only supports uploading one or more PDF documents . <br />
     Supplementary files must be uploaded directly to the associated chapter.{' '}
     <br />
@@ -632,11 +632,11 @@ export const PDFBulkUploadText = () => (
       WARNING! Do not modify the PDF document filename for an existing record
       when you are updating it.
     </div>
-  </p>
+  </div>
 )
 
 export const XMLBulkUploadText = () => (
-  <p>
+  <div>
     Bulk upload only supports uploading one or more XML documents. <br />
     Images and supplementary files must be uploaded directly to the associated
     chapter.
@@ -663,5 +663,5 @@ export const XMLBulkUploadText = () => (
       available. Any errors in preparing the preview will be reported before a
       preview may be generated.
     </div>
-  </p>
+  </div>
 )

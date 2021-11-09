@@ -54,7 +54,10 @@ const findSpecifiedTeam = (teams, teamname, exclude, allTeams) => {
 
   const finalTeam = foundTeam.members
     .filter(el => {
-      return exclude.members.findIndex(x => x.user.id === el.user.id) === -1
+      return (
+        el.status === 'enabled' &&
+        exclude.members.findIndex(x => x.user.id === el.user.id) === -1
+      )
     })
     .map(tm => ({
       value: tm.user.id,
@@ -141,7 +144,7 @@ const Basic = ({
         <Wraper>
           {values.teams?.map((team, index) => {
             return (
-              <>
+              <div key={team.name}>
                 <Accordion key={team.id} label={`${team.name}s`} startExpanded>
                   <HorizontalWraper>
                     <UserSelect>
@@ -200,7 +203,7 @@ const Basic = ({
 
                   <UsersTable
                     data={teamdata(team.members)}
-                    key={`users${team.role}`}
+                    key={`users_${team.role}`}
                     selectedRows={selectedRows}
                     setFieldValue={setFieldValue}
                     setSelectedRows={setSelectedRows}
@@ -210,7 +213,7 @@ const Basic = ({
                   <br />
                 </Accordion>
                 <br />
-              </>
+              </div>
             )
           })}
         </Wraper>

@@ -8,7 +8,7 @@ module.exports = app => {
 
     res.setHeader(
       'Content-disposition',
-      `attachment; filename=${encodeURIComponent('toc.xml')}`,
+      `attachment; filename=${encodeURIComponent('TOC.xml')}`,
     )
 
     res.setHeader('Content-type', 'text/xml')

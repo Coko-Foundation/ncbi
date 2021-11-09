@@ -272,6 +272,7 @@ class Book extends BaseModel {
             bookLevelLinksMarkdown: stringNullable,
             chapterIndependently: boolean,
             chapterLevelAffiliationStyle: stringNullable,
+            citationSelfUrl: stringNullable,
             citationType: stringNullable,
             createPdf: boolean,
             createVersionLink: boolean,
@@ -287,6 +288,8 @@ class Book extends BaseModel {
             publisherUrl: stringNullable,
             questionAnswerStyle: stringNullable,
             referenceListStyle: stringNullable,
+            specialPublisherLinkText: stringNullable,
+            specialPublisherLinkUrl: stringNullable,
             toc: {
               properties: {
                 add_body_to_parts: boolean,
@@ -379,31 +382,6 @@ class Book extends BaseModel {
     return this.$query().joinEager('abstractCover')
   }
 
-  async updateCollectionStatus(transaction) {
-    const { collection: currentCollection } = await this.$query(
-      transaction,
-    ).joinEager('collection')
-
-    const allCollectionBooks = await Book.query(transaction).whereIn(
-      'id',
-      currentCollection.books,
-    )
-
-    let collectionStatus = null
-
-    if (allCollectionBooks.every(x => x.status === this.status)) {
-      collectionStatus = this.status
-    } else {
-      collectionStatus = 'in-production'
-    }
-
-    if (collectionStatus !== currentCollection.status) {
-      await currentCollection.$query(transaction).patch({
-        status: collectionStatus,
-      })
-    }
-  }
-
   async updateStatus(transaction = null) {
     const { model: BookComponent } = require('../bookComponent')
     let status = null
@@ -446,7 +424,11 @@ class Book extends BaseModel {
       const book = await Book.query().findOne({ id: this.id })
 
       if (book.collectionId) {
-        await this.updateCollectionStatus(transaction)
+        const { collection } = await this.$query(transaction).joinEager(
+          'collection',
+        )
+
+        await collection.updateCollectionStatus(transaction)
       }
     }
   }

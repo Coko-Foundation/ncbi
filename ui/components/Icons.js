@@ -1,6 +1,5 @@
 import React from 'react'
 import styled from 'styled-components'
-// import { Icon } from '@pubsweet/ui'
 import { th } from '@pubsweet/ui-toolkit'
 import { Icon } from './common'
 
@@ -35,6 +34,13 @@ export const LetterIcon = styled.div`
 
   span {
     padding: 0;
+  }
+`
+
+const GreenCircle = styled(Icon)`
+  > svg {
+    fill: ${th('colorSuccess')};
+    stroke: ${th('colorSuccess')};
   }
 `
 
@@ -166,9 +172,8 @@ export const TechnicalReviewIcon = () => (
   <LetterIcon background={th('colorReview')}>T</LetterIcon>
 )
 
-export const PublishedIcon = () => (
-  <LetterIcon background={th('colorApprove')}> </LetterIcon>
-)
+export const PublishedIcon = () => <GreenCircle>circle</GreenCircle>
+
 export const PublishingIcon = () => (
   <LetterIcon background={th('colorApprove')}>
     <Icon color="#fff" size={2} style={{ marginTop: '3px' }}>

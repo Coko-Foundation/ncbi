@@ -87,6 +87,7 @@ const handlePermissions = (
     bookLevelLinks: isEditorAndAbove,
     bookLevelLinksMarkdown: isEditorAndAbove,
     chapterLevelAffiliationStyle: isEditorAndAbove,
+    citationSelfUrl: isEditorAndAbove,
     citationType: isEditorAndAbove,
     collection: isSysAdmin,
     contentType: isSysAdmin,
@@ -118,6 +119,8 @@ const handlePermissions = (
     releaseStatus: false,
     requireApprovalByOrgAdminOrEditor: !isWordWorkflow && isEditorAndAbove,
     // requireApprovalByPreviewers: ,
+    specialPublisherLinkText: isEditorAndAbove,
+    specialPublisherLinkUrl: isEditorAndAbove,
     submissionType: false,
     supportMultiplePublishedVersions: isSysAdmin,
     tocAltTitle: isEditorAndAbove,
@@ -181,6 +184,7 @@ const handleShow = (
     bookLevelLinks: isBookSettings,
     bookLevelLinksMarkdown: isBookSettings && formValues.bookLevelLinks,
     chapterLevelAffiliationStyle: isTemplate || isBookSettings,
+    citationSelfUrl: isTemplate || isBookSettings,
     citationType:
       isChapterProcessed &&
       (isTemplate || (isWordWorkflow && (isNewBook || isBookSettings))),
@@ -217,6 +221,8 @@ const handleShow = (
     requireApprovalByOrgAdminOrEditor:
       (isNewBook && !inCollection) || isBookSettings,
     // requireApprovalByPreviewers: (isNewBook && !inCollection) || isBookSettings,
+    specialPublisherLinkText: isTemplate || isBookSettings,
+    specialPublisherLinkUrl: isTemplate || isBookSettings,
     submissionType: isBookSettings,
     supportMultiplePublishedVersions: isChapterProcessed,
     // template: isTemplate,
@@ -278,6 +284,7 @@ const defaultInitialValues = {
   bookLevelLinks: false,
   bookLevelLinksMarkdown: '',
   chapterLevelAffiliationStyle: null,
+  citationSelfUrl: '',
   citationType: null,
   collection: null,
   contentType: null,
@@ -303,6 +310,8 @@ const defaultInitialValues = {
   releaseStatus: false,
   requireApprovalByOrgAdminOrEditor: false,
   // requireApprovalByPreviewers: false,
+  specialPublisherLinkText: '',
+  specialPublisherLinkUrl: '',
   submissionType: null,
   supportMultiplePublishedVersions: false,
   // template: '',
@@ -422,6 +431,7 @@ const BookSettings = props => {
             bookLevelLinks,
             bookLevelLinksMarkdown,
             chapterLevelAffiliationStyle,
+            citationSelfUrl,
             citationType,
             collection,
             conversionWorkflow,
@@ -446,6 +456,8 @@ const BookSettings = props => {
             releaseStatus,
             requireApprovalByOrgAdminOrEditor,
             // requireApprovalByPreviewers,
+            specialPublisherLinkText,
+            specialPublisherLinkUrl,
             submissionType,
             supportMultiplePublishedVersions,
             tocAltTitle,
@@ -488,6 +500,7 @@ const BookSettings = props => {
 
                   {show('conversionWorkflow') && (
                     <Select
+                      description={getDescription('conversionWorkflow')}
                       disabled={!allowed('conversionWorkflow')}
                       field={{
                         name: 'conversionWorkflow',
@@ -515,6 +528,7 @@ const BookSettings = props => {
 
                   {show('submissionType') && (
                     <Select
+                      description={getDescription('submissionType')}
                       disabled={!allowed('submissionType')}
                       field={{ name: 'submissionType', value: submissionType }}
                       form={formProps}
@@ -535,6 +549,7 @@ const BookSettings = props => {
 
                   {show('contentType') && (
                     <Select
+                      description={getDescription('contentType')}
                       disabled={!allowed('contentType')}
                       field={{ name: 'contentType', value: contentType }}
                       form={formProps}
@@ -568,6 +583,9 @@ const BookSettings = props => {
                       <div>
                         {show('requireApprovalByOrgAdminOrEditor') && (
                           <Toggle
+                            description={getDescription(
+                              'requireApprovalByOrgAdminOrEditor',
+                            )}
                             disabled={
                               !allowed('requireApprovalByOrgAdminOrEditor')
                             }
@@ -585,6 +603,7 @@ const BookSettings = props => {
 
                         {/* {show('requireApprovalByPreviewers') && (
                           <Toggle
+                            description={getDescription('requireApprovalByPreviewers')}
                             disabled
                             field={{
                               name: 'requireApprovalByPreviewers',
@@ -615,6 +634,7 @@ const BookSettings = props => {
 
                   {show('releaseStatus') && (
                     <Toggle
+                      description={getDescription('releaseStatus')}
                       disabled={!allowed('releaseStatus')}
                       field={{
                         name: 'releaseStatus',
@@ -639,6 +659,7 @@ const BookSettings = props => {
 
                   {show('openAccessStatus') && (
                     <Toggle
+                      description={getDescription('openAccessStatus')}
                       disabled={!allowed('openAccessStatus')}
                       field={{
                         name: 'openAccessStatus',
@@ -725,6 +746,45 @@ const BookSettings = props => {
                       field={{ name: 'publisherUrl', value: publisherUrl }}
                       form={formProps}
                       label="Publisher URL"
+                    />
+                  )}
+
+                  {show('citationSelfUrl') && (
+                    <TextField
+                      description={getDescription('citationSelfUrl')}
+                      disabled={!allowed('citationSelfUrl')}
+                      field={{
+                        name: 'citationSelfUrl',
+                        value: citationSelfUrl,
+                      }}
+                      form={formProps}
+                      label="Citation Self URL"
+                    />
+                  )}
+
+                  {show('specialPublisherLinkUrl') && (
+                    <TextField
+                      description={getDescription('specialPublisherLinkUrl')}
+                      disabled={!allowed('specialPublisherLinkUrl')}
+                      field={{
+                        name: 'specialPublisherLinkUrl',
+                        value: specialPublisherLinkUrl,
+                      }}
+                      form={formProps}
+                      label="Special Publisher Link URL"
+                    />
+                  )}
+
+                  {show('specialPublisherLinkText') && (
+                    <TextField
+                      description={getDescription('specialPublisherLinkText')}
+                      disabled={!allowed('specialPublisherLinkText')}
+                      field={{
+                        name: 'specialPublisherLinkText',
+                        value: specialPublisherLinkText,
+                      }}
+                      form={formProps}
+                      label="Special Publisher Link Text"
                     />
                   )}
 
@@ -846,6 +906,7 @@ const BookSettings = props => {
 
                   {show('addBodyToParts') && (
                     <Toggle
+                      description={getDescription('addBodyToParts')}
                       disabled={!allowed('addBodyToParts')}
                       field={{
                         name: 'addBodyToParts',
@@ -861,6 +922,7 @@ const BookSettings = props => {
 
                   {show('orderChaptersBy') && (
                     <Select
+                      description={getDescription('orderChaptersBy')}
                       disabled={!allowed('orderChaptersBy')}
                       field={{
                         name: 'orderChaptersBy',

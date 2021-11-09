@@ -95,7 +95,7 @@ const Card = React.forwardRef(
       <div>
         <FlexRow>
           <RowItemCounter ref={elementRef} style={{ ...style }}>
-            <Icon color="#686868" size="2">
+            <Icon color="#686868" size={2}>
               move
             </Icon>
             {index + 1}

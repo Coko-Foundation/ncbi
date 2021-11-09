@@ -1,5 +1,6 @@
 import React from 'react'
 import Button from '../../ui/components/common/Button'
+import { PublishedIcon } from '../../ui/components/Icons'
 
 export const Base = args => <Button {...args}>Publish</Button>
 
@@ -39,6 +40,24 @@ export const DangerDisabled = () => (
 )
 
 export const OutlinedPrimary = () => <Button outlined>Collapse all</Button>
+
+export const IconSeparator = () => (
+  <Button icon="plus-circle" iconPosition="end" outlined separator>
+    Separator
+  </Button>
+)
+
+export const CustomIconSeparator = () => (
+  <Button icon={<PublishedIcon />} iconPosition="end" outlined separator>
+    TOC
+  </Button>
+)
+
+export const CustomIconStartSeparator = () => (
+  <Button icon={<PublishedIcon />} iconPosition="start" outlined separator>
+    TOC
+  </Button>
+)
 
 export const OutlinedPrimaryDisabled = () => (
   <Button disabled outlined>

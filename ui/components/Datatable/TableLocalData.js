@@ -224,7 +224,13 @@ const Table = ({
                     )
                   }
 
-                  return <Column key={`column_${index + 1}`} {...columnProps} />
+                  return (
+                    <Column
+                      key={`column_${index + 1}`}
+                      {...columnProps}
+                      width={Number(columnProps.width)}
+                    />
+                  )
                 })}
               </Tablet>
             </TableContainer>
@@ -250,9 +256,9 @@ Table.propTypes = {
   onRowClick: PropTypes.func,
   onColumnClick: PropTypes.func,
   dataTable: PropTypes.arrayOf(Object),
-  rowHeight: PropTypes.string,
-  headerHeight: PropTypes.string,
-  rowStyle: PropTypes.string,
+  rowHeight: PropTypes.number,
+  headerHeight: PropTypes.number,
+  rowStyle: PropTypes.oneOfType([PropTypes.object, PropTypes.array]),
   highlightFirstRow: PropTypes.bool,
 }
 
@@ -265,7 +271,7 @@ Table.defaultProps = {
   dataTable: [],
   rowHeight: 80,
   headerHeight: 80,
-  rowStyle: '',
+  rowStyle: {},
   highlightFirstRow: false,
 }
 

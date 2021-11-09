@@ -205,21 +205,10 @@ class CreateCommand {
 
       // HANDLE BOOK BELONGING TO COLLECTION
       if (this.data.collectionId) {
-        const currentCollection = await Collection.query(
+        await Collection.addBookToCollection(
+          { collectionId: this.data.collectionId, bookId: book.id },
           this.transaction,
-        ).findOne({
-          id: this.data.collectionId,
-        })
-
-        currentCollection.books.push(book.id)
-
-        await Collection.query(this.transaction)
-          .patch({
-            books: currentCollection.books,
-          })
-          .where('id', this.data.collectionId)
-
-        await book.updateCollectionStatus(this.transaction)
+        )
       }
 
       /* FIND EDITOR TEAM AND ASSIGN CURRENT USER TO THE CREATED BOOK */

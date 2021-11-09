@@ -105,6 +105,7 @@ const Select = props => {
         isDisabled={disabled}
         isMulti={multiple}
         isSearchable={isSearchable}
+        menuPortalTarget={document.body}
         name={name}
         onChange={onChange}
         options={options}

@@ -43,7 +43,7 @@ module.exports = {
   publicKeys: ['pubsweet-client'],
   pubsweet: { components },
   'pubsweet-client': {
-    'login-redirect': '/',
+    'login-redirect': '/organizations',
     myNcbi: 'https://www.ncbi.nlm.nih.gov/labs/account/?back_url=',
   },
   'pubsweet-server': {
@@ -62,6 +62,7 @@ module.exports = {
       { BookComponentPreviewEnd: ['Publish'] },
       { FtpSubmitPackageEnd: [] },
       { FileUpload: ['ParseUploadedFile'] },
+      { BookUpdated: ['CreateTocXml'] },
     ],
     logger,
     pool: { idleTimeoutMillis: 1000, max: 10, min: 0 },

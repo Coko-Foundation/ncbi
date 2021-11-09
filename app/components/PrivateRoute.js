@@ -1,58 +1,50 @@
-/* eslint-disable react/prop-types */
-
 import React, { useContext, useEffect } from 'react'
-import { Redirect, Route } from 'react-router-dom'
+import { Redirect, Route, useLocation, useParams } from 'react-router-dom'
 import { useQuery } from '@apollo/client'
-import CurrentUserContext from '../userContext'
 
 import { CURRENT_USER } from '../graphql'
-import { loginUrl } from '../../ui/common/uri'
+import CurrentUserContext from '../userContext'
+import { Spinner } from '../../ui/components'
 
-export default ({ component: Component, ...rest }) => (
-  <Route
-    component={props => {
-      const { currentUser, setCurrentUser } = useContext(CurrentUserContext)
-      const token = localStorage.getItem('token')
-      const { data } = useQuery(CURRENT_USER)
+const PrivateRoute = props => {
+  const { organizationId } = useParams()
+  const location = useLocation()
 
-      useEffect(() => {
-        if (data && data.currentUser) {
-          setCurrentUser(data.currentUser)
-        }
-      })
+  const { currentUser, setCurrentUser } = useContext(CurrentUserContext)
+  const token = localStorage.getItem('token')
+  const { data, error } = useQuery(CURRENT_USER, { skip: !token })
 
-      if (token) {
-        if (!props.match?.params.organizationId)
-          return <Component {...props} currentUser={data && data.currentUser} />
+  // update context when data arrives
+  useEffect(() => {
+    if (data && data.currentUser) {
+      setCurrentUser(data.currentUser)
+    }
+  }, [data])
 
-        if (currentUser) {
-          if (currentUser?.auth.isSysAdmin || currentUser?.auth.isPDF2XMLVendor)
-            // sys admin has access to all pages
-            return (
-              <Component {...props} currentUser={data && data.currentUser} />
-            )
+  const loginUrl = `/login?next=${location.pathname}`
+  const RedirectToLogin = <Redirect to={loginUrl} />
 
-          // in case a user requests acces to an organization
-          // check for any other users to have access
-          if (
-            currentUser?.organisations &&
-            currentUser?.organisations.findIndex(
-              x => x.id === props.match?.params.organizationId,
-            ) > -1
-          ) {
-            return (
-              <Component {...props} currentUser={data && data.currentUser} />
-            )
-          }
+  if (!token) return RedirectToLogin
 
-          return <Redirect to="/organizations" />
-        }
+  if (error) {
+    console.error(error)
+    return RedirectToLogin
+  }
 
-        return 'Loading'
-      }
+  if (!currentUser) return <Spinner label="Logging you in" pageLoader />
 
-      return <Redirect to={loginUrl(props.location, 'login')} />
-    }}
-    {...rest}
-  />
-)
+  const { isSysAdmin, isPDF2XMLVendor } = currentUser.auth
+
+  const hasOrganizationAccess =
+    isSysAdmin ||
+    isPDF2XMLVendor ||
+    !!currentUser.organisations.find(org => org.id === organizationId)
+
+  if (organizationId && !hasOrganizationAccess) {
+    return <Redirect to="/organizations" />
+  }
+
+  return <Route {...props} />
+}
+
+export default PrivateRoute

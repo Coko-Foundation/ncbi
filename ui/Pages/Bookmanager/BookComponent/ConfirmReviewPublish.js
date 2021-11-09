@@ -104,10 +104,10 @@ const ConfirmReviewPublish = ({
           columns={columns}
           count={data.length}
           dataTable={data || []}
-          headerHeight="40"
+          headerHeight={40}
           key="table"
           noDataMessage={s('pages.noData')}
-          rowHeight="40"
+          rowHeight={40}
         />
       </ModalBody>
 

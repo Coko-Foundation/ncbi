@@ -98,6 +98,7 @@ export {
   CheckBoxComponent,
   ToggleComponent,
   TextAreaFieldComponent,
+  DateInputComponent,
 } from './FormElements/FormikElements'
 
 export { default as SelectList } from './FormElements/SelectList'

@@ -4,12 +4,13 @@ import React, { Component } from 'react'
 import { DropTarget } from 'react-dnd'
 import BookComponentRow from './BookComponentRow'
 import { Notification } from '../../../components'
+import Row from './Row'
 
 class Container extends Component {
   render() {
     const {
       connectDropTarget,
-      bookComponents,
+      rootComponents,
       book,
       setPartIsOpen,
       setPartModalValues,
@@ -38,6 +39,7 @@ class Container extends Component {
       setCollapsedPart,
       setSelectedRows,
       updateOrder,
+      rowComponent = Row,
     } = this.props
 
     if (isOver) {
@@ -46,7 +48,7 @@ class Container extends Component {
 
     return connectDropTarget(
       <div data-test-id={testId} style={{ ...style }}>
-        {bookComponents.map(
+        {rootComponents.map(
           (bookComponent, i) =>
             bookComponent.title && (
               <BookComponentRow
@@ -65,6 +67,7 @@ class Container extends Component {
                 removeCard={removeCard}
                 reorderPartComponent={reorderPartComponent}
                 row={bookComponent}
+                rowComponent={rowComponent}
                 selectedRows={selectedRows}
                 setCardChild={setCardChild}
                 setCollapsed={setCollapsedPart}

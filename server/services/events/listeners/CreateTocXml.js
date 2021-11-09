@@ -22,17 +22,30 @@ class CreateTocXml {
         await XmlFactory.createToc(bookComponents[i].bookId),
       )
 
-      const file = await File.query().insert({
-        category: 'toc',
-        mimeType: 'text/xml',
-        name: 'toc.xml',
-        source,
-      })
+      const book = await Book.query().findOne({ id: bookComponents[i].bookId })
 
-      await Book.query()
-        .patch({ fileToc: file.id })
-        .findOne({ id: bookComponents[i].bookId })
-        .debug()
+      // In the Book, the "fileToc" is NULL if there is no associated TOC xml file
+      // ready to be sent.
+
+      const existingFile = await File.query().findOne({ id: book.fileToc })
+
+      if (!existingFile) {
+        const file = await File.query().insert({
+          category: 'toc',
+          mimeType: 'text/xml',
+          name: 'TOC.xml',
+          source,
+        })
+
+        await Book.query()
+          .patch({ fileToc: file.id })
+          .findOne({ id: bookComponents[i].bookId })
+          .debug()
+      } else {
+        // update the existing File toc record
+
+        await File.query().patch({ source }).findOne({ id: existingFile.id })
+      }
     }
   }
 }

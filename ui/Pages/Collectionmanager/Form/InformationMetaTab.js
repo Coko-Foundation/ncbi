@@ -13,7 +13,7 @@ import { serverUrl } from '../../../common/utils'
 
 import {
   MemorizedWax,
-  DateFields,
+  // DateFields,
   Column,
   ColumnWraper,
   TextFieldComponent,
@@ -226,13 +226,13 @@ const Basic = ({
               <ErrorText>{errors.formatPublicationDate}</ErrorText>
             )}
 
-            <Field
+            {/* <Field
               component={DateFields}
               format={dateformat}
               label="Date of publication"
               name="metadata.pub_date"
               separator="/"
-            />
+            /> */}
 
             {errors?.pub_date ? (
               <ErrorText>{errors?.pub_date}</ErrorText>

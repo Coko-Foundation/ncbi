@@ -1,6 +1,8 @@
 type Collection {
   id: ID!
   title: String!
+  collectionType: String
+  components: [ID]
   abstract: String
   abstractTitle: String
   domain: String
@@ -11,7 +13,7 @@ type Collection {
   metadata: MetadataCollection
   settings: SettingsCollection
   organisation: Organisation
-  groups: [Collection]
+  customGroups: [Collection]
   books: [Book]
   status: String
 }
@@ -122,6 +124,7 @@ input CreateCollectionInput {
   organisationId: ID!
   parent_id: ID
   title: String
+  collectionType: String
   metadata: MetadataCollectionInput
   settings: SettingsCollectionInput
 }
@@ -133,6 +136,7 @@ input UpdateCollectionInput {
   abstract: String
   abstractTitle: String
   domain: String
+  components: [ID]
   metadata: MetadataCollectionInput
   settings: SettingsCollectionInput
 }
@@ -156,6 +160,14 @@ extend type Query {
 extend type Mutation {
   updateCollection(id: ID!, input: UpdateCollectionInput): Collection!
   createCollection(input: CreateCollectionInput): Collection!
+  createCustomGroup(id: ID!, input: CreateCollectionInput): Collection!
+  updateCustomGroup(id: ID!, input: UpdateCollectionInput): Collection!
+  updateCollectionOrder(
+    parentCollectionId: ID!
+    collectionId: ID!
+    ids: [ID]
+    index: Int
+  ): Collection
 }
 
 union BookCollection = Collection | Book

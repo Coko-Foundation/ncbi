@@ -209,7 +209,11 @@ const Table = ({
                         }
 
                         return (
-                          <Column key={uniqueId('column-')} {...columnProps} />
+                          <Column
+                            key={uniqueId('column-')}
+                            {...columnProps}
+                            width={Number(columnProps.width)}
+                          />
                         )
                       })}
                     </Tablet>
@@ -269,7 +273,11 @@ const Table = ({
                         }
 
                         return (
-                          <Column key={uniqueId('column-')} {...columnProps} />
+                          <Column
+                            key={uniqueId('column-')}
+                            {...columnProps}
+                            width={Number(columnProps.width)}
+                          />
                         )
                       })}
                     </Tablet>

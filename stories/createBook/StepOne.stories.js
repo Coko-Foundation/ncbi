@@ -14,10 +14,13 @@ const collectionOptions = range(5).map(() => {
   }
 })
 
-export const Base = () => (
+export const Base = args => (
   <StepOne
+    acceptedWorkflows={['word', 'pdf', 'xml']}
     collectionOptions={collectionOptions}
     onSubmit={values => console.log(values)}
+    publisherOptions={[]}
+    {...args}
   />
 )
 
