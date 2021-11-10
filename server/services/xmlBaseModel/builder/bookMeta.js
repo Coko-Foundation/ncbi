@@ -51,15 +51,19 @@ class BookMeta extends XmlBuilder {
           },
         })
 
-        pubDateEnd = new PubDate({
-          pubDate: {
-            ...this.data.metadata.pubDate,
-            date: {
-              ...this.data.metadata.pubDate.date,
-              year: this.data.metadata.pubDate.dateRange.endYear,
+        // Actually, we can have a range where only the start year is defined
+
+        if (this.data.metadata.pubDate.dateRange.endYear) {
+          pubDateEnd = new PubDate({
+            pubDate: {
+              ...this.data.metadata.pubDate,
+              date: {
+                ...this.data.metadata.pubDate.date,
+                year: this.data.metadata.pubDate.dateRange.endYear,
+              },
             },
-          },
-        })
+          })
+        }
       } else if (
         this.data.metadata.pubDate &&
         this.data.metadata.pubDate.dateType === 'pub'
