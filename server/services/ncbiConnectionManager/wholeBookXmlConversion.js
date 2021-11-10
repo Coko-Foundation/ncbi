@@ -36,7 +36,7 @@ class WholeBookXmlPackage extends Package {
     return FTP_XML_INPUT_PATH
   }
 
-  async buildPackage() {
+  async buildPackage(transaction) {
     let file = {}
 
     try {
@@ -59,7 +59,7 @@ class WholeBookXmlPackage extends Package {
     )}`
 
     const metadataFile = this.metafileJSON(name)
-    const zippedFile = this.zipFile()
+    const zippedFile = await this.zipFile({ transaction })
 
     return { metadataFile, name, zippedFile }
   }

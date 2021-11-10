@@ -272,10 +272,17 @@ const Files = ({ values = {}, canUpload }) => {
         category,
       },
     })
-      .then(() => {
+      .then(e => {
+        // eslint-disable-next-line no-console
+        console.log(e, 'finished')
         dispatch()
       })
       .catch(e => {
+        // eslint-disable-next-line no-console
+        console.log(e)
+        // eslint-disable-next-line no-debugger
+        debugger
+
         Notification({
           type: 'danger',
           message: e.message,

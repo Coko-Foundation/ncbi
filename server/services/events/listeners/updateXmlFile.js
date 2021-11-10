@@ -1,10 +1,11 @@
 /* eslint-disable no-param-reassign */
 /* eslint-disable no-return-await */
 /* eslint-disable class-methods-use-this */
-const { File, BookComponent } = require('@pubsweet/models')
+const { BookComponent } = require('@pubsweet/models')
 const XmlFactory = require('../../xmlBaseModel/xmlFactory')
 const PubHistory = require('../../xmlBaseModel/builder/pubHistory')
 const ContribGroup = require('../../xmlBaseModel/builder/contribGroup')
+const FileService = require('../../file/fileService')
 
 class UpdateXmlFile {
   async handle({ data }) {
@@ -30,14 +31,17 @@ class UpdateXmlFile {
 
       const contrib = contribGroup.build()
 
-      const source = XmlFactory.replaceXmlTags(convertedFile.file.source, {
+      let content = await FileService.getSourceToBuffer(convertedFile.file.id)
+
+      content = XmlFactory.replaceXmlTags(content, {
         'book-part-meta contrib-group': contrib,
         'book-part-meta pub-history': date,
       })
 
-      await File.query()
-        .patch({ source: Buffer.from(source, 'utf8') })
-        .findOne({ id: convertedFile.file.id })
+      await FileService.update(convertedFile.file.id, {
+        content,
+        filename: convertedFile.file.name,
+      })
     }
   }
 }

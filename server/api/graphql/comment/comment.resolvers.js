@@ -2,15 +2,12 @@
 const { pubsubManager } = require('pubsweet-server')
 
 const { File } = require('@pubsweet/models')
+const util = require('../util')
 
-const { StreamService, FileService } = require('../../../services')
-
-const { getPubsub, asyncIterators } = pubsubManager
+const { getPubsub } = pubsubManager
 
 // Fires immediately when the comment is created
 const COMMENT_CREATED = 'COMMENT_CREATED'
-
-const { ON_UPLOAD_PROGRESS } = asyncIterators
 
 const Comment = require('../../../models/comment/comment')
 
@@ -28,37 +25,12 @@ const resolvers = {
     ) => {
       const pubsub = await getPubsub()
 
-      const dbModels = await Promise.all(
-        files.map(async file => {
-          const { fileSize } = file
-          const { stream, filename } = await file.data
-
-          /* Save File to Database */
-          return await StreamService.fileToDatabase(
-            { filename, fileSize, stream },
-            {
-              uploadProgress: percentage => {
-                pubsub.publish(`${ON_UPLOAD_PROGRESS}.${context.user}`, {
-                  uploadConvertFileProgress: {
-                    file: filename,
-                    percentage,
-                    status: percentage === 100 ? 'uploaded' : 'uploading',
-                  },
-                })
-              },
-            },
-          )
-        }),
-      )
-
-      const commentFiles = await Promise.all(
-        dbModels.map(async data => await FileService.saveCommentFile(data)),
-      )
+      const fileModels = await util.uploadStreamFile(files, 'comment', context)
 
       const savedComment = await new Comment({
         issueId,
         content,
-        files: (commentFiles || []).map(f => f.id),
+        files: (fileModels || []).map(f => f.id),
         userId: context.user,
         type,
       }).save()

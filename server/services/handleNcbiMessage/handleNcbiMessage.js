@@ -5,6 +5,8 @@ const {
   logger: { getRawLogger },
 } = require('@coko/server')
 
+const FileService = require('../file/fileService')
+
 const BookPartWrapper = require('../xmlBaseModel/bookPartWrapper')
 const Book = require('../xmlBaseModel/book')
 
@@ -65,12 +67,14 @@ class HandleNcbiMessage {
     } = this.notification
 
     try {
-      const { source } = this.extract.filesCategory[id].convertedFile
+      const content = await FileService.getSourceToBuffer(
+        this.extract.filesCategory[id].convertedFile.id,
+      )
 
-      if (this.checkIfTagExists(source.toString(), 'book')) {
-        parsedData = new Book(source.toString())
+      if (this.checkIfTagExists(content.toString(), 'book')) {
+        parsedData = new Book(content.toString())
       } else {
-        parsedData = new BookPartWrapper(source.toString())
+        parsedData = new BookPartWrapper(content.toString())
       }
 
       logger.info(`kafka Parsed Message successfully - job id: ${id}`)

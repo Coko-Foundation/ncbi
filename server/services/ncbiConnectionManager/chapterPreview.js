@@ -30,7 +30,7 @@ class ChapterPreview extends Package {
     return FTP_WORD_INPUT_PATH
   }
 
-  buildPackage() {
+  async buildPackage(transaction) {
     const file = this.files.find(f => f.category === 'converted')
 
     this.data.xml_file = file.name
@@ -41,7 +41,7 @@ class ChapterPreview extends Package {
       file.versionName
     }.${this.data[this.id]}.${moment().format('YYYY_MM_DD-hh_mm_ss')}`
     const metadataFile = this.metafileJSON(name)
-    const zippedFile = this.zipFile()
+    const zippedFile = await this.zipFile({ transaction })
     return { metadataFile, name, zippedFile }
   }
 }

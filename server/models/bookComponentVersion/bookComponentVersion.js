@@ -128,29 +128,6 @@ class BookComponentVersion extends BaseModel {
   getBook() {
     return this.$relatedQuery('book')
   }
-
-  getFiles({ addSource = null }) {
-    const fields = [
-      'files.id',
-      'files.created',
-      'files.updated',
-      'files.mimeType',
-      'files.name',
-      'files.category',
-      'book_component_files.copied',
-      'book_component_files.version_name',
-      'book_component_files.status',
-      'book_component_files.id as bcfId',
-      'book_component_files.parentId',
-      'book_component_files.ownerId',
-    ]
-
-    if (addSource) {
-      fields.push('files.source')
-    }
-
-    return this.$relatedQuery('fileVersions').select(fields)
-  }
 }
 
 module.exports = BookComponentVersion

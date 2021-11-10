@@ -3,12 +3,15 @@
 /* eslint-disable no-restricted-syntax */
 /* eslint-disable no-return-await */
 const { Duplex } = require('stream')
-const Zip = require('adm-zip')
+const fs = require('fs')
+const archiver = require('archiver')
 const crypto = require('crypto')
 
 const {
   logger: { getRawLogger },
 } = require('@coko/server')
+
+const FileService = require('../file/fileService')
 
 const logger = getRawLogger()
 
@@ -33,28 +36,33 @@ class Package {
     return 'job_id'
   }
 
-  zipFile(options = {}) {
-    const zipper = new Zip()
+  async zipFile(options = {}) {
+    const packageName = `/tmp/package-${+new Date()}`
+    const writeStream = fs.createWriteStream(packageName)
+    const archive = archiver('zip', { zlib: { level: 9 } })
+
+    archive.pipe(writeStream)
 
     // eslint-disable-next-line guard-for-in
     for (const f in this.files) {
+      const { name, oid, category } = this.files[f]
       logger.info(`kafka create Zip File: ${this.files[f].name}`)
 
-      let filename = this.files[f].name
+      const filename = options.structureByCategory
+        ? `${category}/${name}`
+        : name
 
-      if (options.structureByCategory) {
-        zipper.addFile(`${this.files[f].category}/`, Buffer.from([0x00]))
-        filename = `${this.files[f].category}/${filename}`
-      }
+      const readStream = await FileService.read({
+        oid,
+        transaction: options.transaction,
+      })
 
-      zipper.addFile(filename, this.files[f].source)
+      archive.append(readStream, { name: filename })
     }
 
-    const readStream = Duplex()
-    readStream.push(Buffer.from(zipper.toBuffer()))
-    readStream.push(null)
+    await archive.finalize()
 
-    return readStream
+    return packageName
   }
 
   addFiles(files) {
