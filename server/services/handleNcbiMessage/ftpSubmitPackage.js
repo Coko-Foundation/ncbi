@@ -42,6 +42,7 @@ class FtpSubmitPackage extends HandleNcbiMessage {
             chapterIndependently: false,
             formatPublicationDate: 'YYYY',
             formatChapterDate: null,
+            publisher: this.organization.id,
           },
           user: null,
           transaction: this.trx,
