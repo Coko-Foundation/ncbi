@@ -1,17 +1,13 @@
+/* eslint-disable no-return-await */
+/* eslint-disable no-await-in-loop */
+const { BookComponent } = require('@pubsweet/models')
+
 const {
   getPubsub,
   asyncIterators,
 } = require('pubsweet-server/src/graphql/pubsub')
 
-const {
-  logger: { getRawLogger },
-} = require('@coko/server')
-
-const logger = getRawLogger()
-
-const { BookComponent, File } = require('@pubsweet/models')
-const FileType = require('file-type')
-const concat = require('concat-stream')
+const FileService = require('../../services/file/fileService')
 
 const { ON_UPLOAD_PROGRESS } = asyncIterators
 
@@ -55,70 +51,42 @@ const validateUpload = async bc => {
 
 const uploadStreamFile = async (files, category, context) => {
   const pubsub = await getPubsub()
+  const filesSaved = []
 
-  // eslint-disable-next-line no-return-await
-  return await Promise.all(
-    files.map(
-      async file =>
-        // eslint-disable-next-line no-async-promise-executor
-        new Promise(async (resolve, reject) => {
-          const { stream, filename } = await file.data
+  // eslint-disable-next-line no-plusplus
+  for (let i = 0; i < files.length; i++) {
+    const { filename, createReadStream: stream } = await files[i].data
 
-          pubsub.publish(`${ON_UPLOAD_PROGRESS}.${context.user}`, {
-            uploadConvertFileProgress: {
-              file: filename,
-              percentage: 1,
-              status: 'uploading',
-              total: files.length,
-            },
-          })
+    pubsub.publish(`${ON_UPLOAD_PROGRESS}.${context.user}`, {
+      uploadConvertFileProgress: {
+        file: filename,
+        percentage: 1,
+        status: 'uploading',
+        total: files.length,
+      },
+    })
 
-          stream
-            .pipe(
-              concat(async sourceBuffer => {
-                let fileItem = {}
+    // eslint-disable-next-line no-console
+    console.log(filename, stream, '&&&&&&&&&&&&&&&&&&&')
 
-                try {
-                  fileItem = new File({
-                    category,
-                    mimeType:
-                      ((await FileType.fromBuffer(sourceBuffer)) || {}).mime ||
-                      'text/plain',
-                    name: filename,
-                    source: sourceBuffer,
-                  })
-                } catch (e) {
-                  logger.error(`Inside stream: ${e}`)
-                }
+    const file = await FileService.write(
+      { stream: stream(), filename, category },
+      context.user,
+    )
 
-                pubsub.publish(`${ON_UPLOAD_PROGRESS}.${context.user}`, {
-                  uploadConvertFileProgress: {
-                    file: filename,
-                    percentage: 100,
-                    status: 'uploaded',
-                    total: files.length,
-                  },
-                })
+    filesSaved.push(file)
 
-                let fil = {}
-                logger.error(`before saving`)
+    pubsub.publish(`${ON_UPLOAD_PROGRESS}.${context.user}`, {
+      uploadConvertFileProgress: {
+        file: filename,
+        percentage: 100,
+        status: 'uploaded',
+        total: files.length,
+      },
+    })
+  }
 
-                try {
-                  fil = await fileItem.save()
-                } catch (e) {
-                  logger.error(`when it is saved : ${e}`)
-                }
-
-                logger.error('after saving')
-                resolve(fil)
-              }),
-            )
-            .on('error', e => {
-              logger.error(`Stream Pipe: ${e}`)
-            })
-        }),
-    ),
-  )
+  return filesSaved
 }
 
 module.exports = {

@@ -1,12 +1,24 @@
+/* eslint-disable no-await-in-loop */
 /* eslint-disable no-param-reassign */
 /* eslint-disable no-return-await */
 const ExtractFiles = require('./ExtractFiles')
+const FileService = require('../file/fileService')
 
 class Submitted extends ExtractFiles {
   // eslint-disable-next-line class-methods-use-this
   get packageSchema() {
     // Support should be the last category because it gets all other files that didnot make it to a category
     return ['source', 'image', 'supplement', 'pdf', 'cover', 'support']
+  }
+
+  // eslint-disable-next-line class-methods-use-this
+  async readFileById(id) {
+    const content = await FileService.getSourceToBuffer(id)
+
+    return content
+      .toString()
+      .replace(/(\r\n|\n|\r)/gm, '\n')
+      .split('\n')
   }
 
   async source(files) {
@@ -17,10 +29,7 @@ class Submitted extends ExtractFiles {
       file => file.match(/^manifest[.]txt$/) !== null,
     )
 
-    const lines = files[fname]
-      .toString()
-      .replace(/(\r\n|\n|\r)/gm, '\n')
-      .split('\n')
+    const lines = await this.readFileById(files[fname])
 
     const fileToSave = []
 
@@ -38,16 +47,13 @@ class Submitted extends ExtractFiles {
         category === 'appendix' ||
         category === 'main_xml'
       ) {
-        const source = files[filename]
-        delete files[filename]
-
         fileToSave.push({
-          category: 'source',
-          filename,
-          source,
+          id: files[filename],
           fileType: category,
           tag: category === 'main_xml' ? 'main_xml' : null,
         })
+
+        delete files[filename]
       }
     }
 
@@ -62,7 +68,7 @@ class Submitted extends ExtractFiles {
 
     return await Promise.all(
       fileToSave.map(async filename => {
-        const file = await this.fileSave(filename)
+        const file = await this.UpdateCategory(filename.id, 'source')
         return { ...file, tag: filename.tag }
       }),
     )
@@ -76,10 +82,7 @@ class Submitted extends ExtractFiles {
       file => file.match(/^manifest[.]txt$/) !== null,
     )
 
-    const lines = files[fname]
-      .toString()
-      .replace(/(\r\n|\n|\r)/gm, '\n')
-      .split('\n')
+    const lines = await this.readFileById(files[fname])
 
     const fileToSave = []
 
@@ -89,21 +92,18 @@ class Submitted extends ExtractFiles {
       const filename = line.split('\t')[1]
 
       if (category === 'cover') {
-        const source = files[filename]
-        delete files[filename]
-
         fileToSave.push({
-          category: 'cover',
-          filename,
-          source,
+          id: files[filename],
           tag: null,
         })
+
+        delete files[filename]
       }
     }
 
     return await Promise.all(
       fileToSave.map(async filename => {
-        const file = await this.fileSave(filename)
+        const file = await this.UpdateCategory(filename.id, 'cover')
         return { ...file, tag: filename.tag }
       }),
     )
@@ -117,10 +117,7 @@ class Submitted extends ExtractFiles {
       file => file.match(/^manifest[.]txt$/) !== null,
     )
 
-    const lines = files[fname]
-      .toString()
-      .replace(/(\r\n|\n|\r)/gm, '\n')
-      .split('\n')
+    const lines = await this.readFileById(files[fname])
 
     const fileToSave = []
 
@@ -130,21 +127,18 @@ class Submitted extends ExtractFiles {
       const filename = line.split('\t')[1]
 
       if (category === 'chapter_pdf' || category === 'book_pdf') {
-        const source = files[filename]
-        delete files[filename]
-
         fileToSave.push({
-          category: 'pdf',
-          filename,
-          source,
+          id: files[filename],
           tag: category === 'book_pdf' ? 'book_pdf' : null,
         })
+
+        delete files[filename]
       }
     }
 
     return await Promise.all(
       fileToSave.map(async filename => {
-        const file = await this.fileSave(filename)
+        const file = await this.UpdateCategory(filename.id, 'pdf')
         return { ...file, tag: filename.tag }
       }),
     )
@@ -158,10 +152,7 @@ class Submitted extends ExtractFiles {
       file => file.match(/^manifest[.]txt$/) !== null,
     )
 
-    const lines = files[fname]
-      .toString()
-      .replace(/(\r\n|\n|\r)/gm, '\n')
-      .split('\n')
+    const lines = await this.readFileById(files[fname])
 
     const fileToSave = []
 
@@ -171,19 +162,15 @@ class Submitted extends ExtractFiles {
       const filename = line.split('\t')[1]
 
       if (category === 'supplement') {
-        const source = files[filename]
+        fileToSave.push({ id: files[filename] })
         delete files[filename]
-
-        fileToSave.push({
-          category: 'supplement',
-          filename,
-          source,
-        })
       }
     }
 
     return await Promise.all(
-      fileToSave.map(async filename => await this.fileSave(filename)),
+      fileToSave.map(
+        async filename => await this.UpdateCategory(filename.id, 'supplement'),
+      ),
     )
   }
 
@@ -195,10 +182,7 @@ class Submitted extends ExtractFiles {
       file => file.match(/^manifest[.]txt$/) !== null,
     )
 
-    const lines = files[fname]
-      .toString()
-      .replace(/(\r\n|\n|\r)/gm, '\n')
-      .split('\n')
+    const lines = await this.readFileById(files[fname])
 
     const fileToSave = []
 
@@ -208,19 +192,15 @@ class Submitted extends ExtractFiles {
       const filename = line.split('\t')[1]
 
       if (category === 'image') {
-        const source = files[filename]
+        fileToSave.push({ id: files[filename] })
         delete files[filename]
-
-        fileToSave.push({
-          category: 'image',
-          filename,
-          source,
-        })
       }
     }
 
     return await Promise.all(
-      fileToSave.map(async filename => await this.fileSave(filename)),
+      fileToSave.map(
+        async filename => await this.UpdateCategory(filename.id, 'image'),
+      ),
     )
   }
 }

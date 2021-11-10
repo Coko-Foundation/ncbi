@@ -29,7 +29,7 @@ class WholeBookPreview extends Package {
     return FTP_BOOK_INPUT_PATH
   }
 
-  async buildPackage() {
+  async buildPackage(transaction) {
     const file = this.files.find(f => f.category === 'converted')
 
     this.data.main_xml = file.name
@@ -45,7 +45,7 @@ class WholeBookPreview extends Package {
     )}`
 
     const metadataFile = this.metafileJSON(name)
-    const zippedFile = this.zipFile()
+    const zippedFile = await this.zipFile({ transaction })
     return { metadataFile, name, zippedFile }
   }
 }
