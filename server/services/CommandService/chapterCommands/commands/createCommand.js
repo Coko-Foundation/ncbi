@@ -1,5 +1,4 @@
 const pick = require('lodash/pick')
-const FileType = require('file-type')
 
 const {
   BookComponent,
@@ -8,8 +7,9 @@ const {
   TeamMember,
   Team,
   Book,
-  File,
 } = require('@pubsweet/models')
+
+const FileService = require('../../../file/fileService')
 
 const VendorMeta = require('../../../xmlBaseModel/builder/vendorMeta')
 const DivisionService = require('../../../division/divisionService')
@@ -99,18 +99,11 @@ class CreateCommand {
       bcmsId: `bcms${alias}`,
     })
 
-    const vendorMetadata = Buffer.from(vendorMeta.build())
-
-    const { id, name } = await File.query(this.transaction)
-      .insert({
-        category: 'support',
-        mimeType:
-          ((await FileType.fromBuffer(vendorMetadata)) || {}).mime ||
-          `application/xml`,
-        name: 'vendor-meta.xml',
-        source: vendorMetadata,
-      })
-      .returning('*')
+    const { id, name } = await FileService.write({
+      filename: 'vendor-meta.xml',
+      category: 'support',
+      content: vendorMeta.build(),
+    })
 
     this.files.push({
       bookComponentId: null,

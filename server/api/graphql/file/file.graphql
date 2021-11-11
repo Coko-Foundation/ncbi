@@ -1,7 +1,6 @@
 type File {
   id: ID!
   name: String!
-  source: String!
   mimeType: String!
   created: DateTime
 }

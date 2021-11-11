@@ -1,8 +1,8 @@
 const omit = require('lodash/omit')
 const moment = require('moment')
-const { File } = require('@pubsweet/models')
 const WordPackage = require('./wordPackage')
 const VendorMeta = require('../xmlBaseModel/vendorMeta')
+const FileService = require('../file/fileService')
 
 const FTP_PDF_INPUT_PATH = '/new/testbcms/'
 
@@ -16,11 +16,10 @@ class ChapterPdfConversion extends WordPackage {
     }
   }
 
-  async buildPackage() {
+  async buildPackage(transaction) {
     const { id } = this.files.find(f => f.name === 'vendor-meta.xml')
 
-    const { source } = await File.query().findOne({ id })
-    const vendorMeta = new VendorMeta(source)
+    const vendorMeta = new VendorMeta(await FileService.getSourceToBuffer(id))
 
     this.data[this.id] = vendorMeta.jobId
 
@@ -29,7 +28,11 @@ class ChapterPdfConversion extends WordPackage {
     )}`
 
     const metadataFile = this.metafileJSON(name)
-    const zippedFile = this.zipFile({ structureByCategory: true })
+
+    const zippedFile = await this.zipFile({
+      structureByCategory: true,
+      transaction,
+    })
 
     return { metadataFile, name, zippedFile }
   }

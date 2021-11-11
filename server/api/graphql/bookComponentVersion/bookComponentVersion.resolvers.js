@@ -86,7 +86,7 @@ module.exports = {
         bookComponentVersionId: bookComponentVersion.bookComponentId,
       })
 
-      return await BookComponent.getFiles({})
+      return await BookComponent.getFiles()
         .where({ 'book_component_files.category': 'source' })
         .for(bookComponent)
     },

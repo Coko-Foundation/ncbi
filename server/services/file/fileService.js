@@ -1,71 +1,110 @@
-/* eslint-disable camelcase */
 /* eslint-disable no-param-reassign */
 /* eslint-disable no-return-await */
 const { File } = require('@pubsweet/models')
-const FileType = require('file-type')
+const concat = require('concat-stream')
+const { Readable } = require('stream')
+const { useTransaction } = require('@coko/server')
+const BlobManager = require('./blobManager')
 
 class FileService {
-  constructor(data) {
-    this.baseModel = new File(data)
-  }
+  static async streamToDatabase({ stream, filename }, filepublishName = null) {
+    return await useTransaction(async transaction => {
+      const blobManager = new BlobManager({ stream, transaction })
 
-  get model() {
-    return this.baseModel
-  }
-
-  async save() {
-    return await this.baseModel.save()
-  }
-
-  async update(fields) {
-    this.baseModel = Object.assign(this.baseModel, fields)
-    return await this.baseModel.save()
-  }
-
-  static async getFile(data) {
-    const file = await File.query().findOne(data)
-
-    const fileService = new FileService(file)
-    return fileService
-  }
-
-  static async saveSupplementaryFile(data) {
-    const fileServiceSource = new FileService({
-      category: 'supplement',
-      mimeType: (
-        (await FileType.fromBuffer(data.source)) || { mime: 'text/plain' }
-      ).mime,
-      name: data.filename,
-      source: data.source,
+      return await blobManager.write(filename, filepublishName)
     })
-
-    return await fileServiceSource.save()
   }
 
-  static async saveCommentFile(data) {
-    const fileServiceSource = new FileService({
-      category: 'comment',
-      mimeType: (
-        (await FileType.fromBuffer(data.source)) || { mime: 'text/plain' }
-      ).mime,
-      name: data.filename,
-      source: data.source,
-    })
+  static async write(
+    { stream, filename, category = null, content },
+    filepublishName,
+  ) {
+    if (content && !stream) {
+      stream = new Readable()
 
-    return await fileServiceSource.save()
+      // eslint-disable-next-line no-underscore-dangle
+      stream._read = () => {}
+
+      stream.push(Buffer.from(content, 'utf8'))
+      stream.push(null)
+    }
+
+    return await useTransaction(async transaction => {
+      const blobManager = new BlobManager({ stream, transaction })
+
+      const modelData = await blobManager.write(filename, filepublishName)
+
+      return await File.query(transaction)
+        .insert({
+          category,
+          mimeType: modelData.mimeType,
+          name: filename,
+          oid: modelData.oid,
+        })
+        .returning('*')
+    })
   }
 
-  static async saveIsssueFile(data) {
-    const fileServiceSource = new FileService({
-      category: 'issue',
-      mimeType: (
-        (await FileType.fromBuffer(data.source)) || { mime: 'text/plain' }
-      ).mime,
-      name: data.filename,
-      source: data.source,
-    })
+  static async update(id, data, filepublishName) {
+    let { stream, filename, category, content } = data
 
-    return await fileServiceSource.save()
+    if (content && !stream) {
+      stream = new Readable()
+
+      // eslint-disable-next-line no-underscore-dangle
+      stream._read = () => {}
+
+      stream.push(Buffer.from(content, 'utf8'))
+      stream.push(null)
+    }
+
+    return await useTransaction(async transaction => {
+      const blobManager = new BlobManager({ stream, transaction })
+
+      const modelData = await blobManager.write(filename, filepublishName)
+
+      const updateData = {
+        mimeType: modelData.mimeType,
+        name: filename,
+        oid: modelData.oid,
+      }
+
+      if (category) {
+        updateData.category = category
+      }
+
+      return await File.query(transaction)
+        .patch(updateData)
+        .findOne({ id })
+        .returning('*')
+    })
+  }
+
+  static async getSourceToBuffer(identifier) {
+    return await useTransaction(async transaction => {
+      const search = /^\d+$/.test(identifier)
+        ? { oid: identifier }
+        : { id: identifier }
+
+      const fileModel = await File.query(transaction).findOne(search)
+
+      // eslint-disable-next-line no-async-promise-executor
+      return await new Promise(async resolve => {
+        const blobManager = new BlobManager({ transaction })
+        const readStream = await blobManager.read(fileModel.oid)
+
+        readStream.pipe(concat(async sourceBuffer => resolve(sourceBuffer)))
+      })
+    })
+  }
+
+  static async read({ stream, oid, transaction, end }) {
+    if (transaction) {
+      const blobManager = new BlobManager({ stream, transaction, end })
+      return blobManager.read(oid)
+    }
+
+    throw Error('Please provide a transaction.')
   }
 }
 

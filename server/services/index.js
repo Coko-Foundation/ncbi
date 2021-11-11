@@ -2,7 +2,6 @@ const TeamMemberFactory = require('./team/teamMemberFactory')
 const BookComponentOrder = require('./bookComponent/bookComponentOrder')
 const DivisionService = require('./division/divisionService')
 const SearchService = require('./search/searchService')
-const StreamService = require('./stream/streamService')
 const PackageCollection = require('./ncbiConnectionManager/packageCollection')
 const FileService = require('./file/fileService')
 const BookPartWrapper = require('./xmlBaseModel/bookPartWrapper')
@@ -30,7 +29,6 @@ module.exports = {
   Publisher,
   ReviewService,
   SearchService,
-  StreamService,
   TeamMemberFactory,
   PackageCollection,
   XmlFactory,
