@@ -7,6 +7,7 @@ const {
   logger: { getRawLogger },
 } = require('@coko/server')
 
+const { File } = require('@pubsweet/models')
 const { XmlFactory } = require('../..')
 const Book = require('../../../models/book/book')
 const FileService = require('../../file/fileService')
