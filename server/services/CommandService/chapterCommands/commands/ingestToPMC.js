@@ -63,6 +63,14 @@ class IngestToPMC {
 
     await this.updateExtractConvertedFile(book)
 
+    // need to re-read convertedXml Book Component File from database
+    this.convertedXml = await BookComponentFile.query()
+      .select(['*'])
+      .joinEager('file')
+      .findOne({
+        'book_component_files.id': this.convertedXml.id,
+      })
+
     const packageFiles = files
       .filter(file => file.category !== 'converted')
       .concat([this.convertedXml])
@@ -157,7 +165,9 @@ class IngestToPMC {
         'book-part-wrapper book-meta': bookMetadata,
       })
 
-      await FileService.update(this.convertedXml.file.id, { content })
+      await FileService.update(this.convertedXml.file.id, {
+        content,
+      })
     }
   }
 }
