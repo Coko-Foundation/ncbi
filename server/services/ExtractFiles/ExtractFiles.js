@@ -75,12 +75,27 @@ class ExtractFiles {
 
           await this.categorizeFiles(this.notification.id)
           await this.service.close()
+          await this.cleanExtractedFiles([filename, outputZipFolder])
           resolve(true)
         })
       })
     }
 
     return false
+  }
+
+  // eslint-disable-next-line class-methods-use-this
+  async cleanExtractedFiles(paths) {
+    // eslint-disable-next-line no-plusplus
+    for (let i = 0, len = paths; i < len; i++) {
+      if (fs.existsSync(paths[i])) {
+        if (fs.lstatSync(paths[i]).isDirectory()) {
+          fs.rmSync(paths[i], { recursive: true, force: true })
+        } else if (fs.lstatSync(paths[i]).isFile()) {
+          fs.unlinkSync(paths[i])
+        }
+      }
+    }
   }
 
   async categorizeFiles(id) {
