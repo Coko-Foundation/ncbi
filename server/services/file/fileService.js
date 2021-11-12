@@ -18,6 +18,7 @@ class FileService {
   static async write(
     { stream, filename, category = null, content },
     filepublishName,
+    transaction,
   ) {
     if (content && !stream) {
       stream = new Readable()
@@ -29,12 +30,12 @@ class FileService {
       stream.push(null)
     }
 
-    return await useTransaction(async transaction => {
-      const blobManager = new BlobManager({ stream, transaction })
+    const blobwrite = async trx => {
+      const blobManager = new BlobManager({ stream, transaction: trx })
 
       const modelData = await blobManager.write(filename, filepublishName)
 
-      return await File.query(transaction)
+      return await File.query(trx)
         .insert({
           category,
           mimeType: modelData.mimeType,
@@ -42,6 +43,15 @@ class FileService {
           oid: modelData.oid,
         })
         .returning('*')
+    }
+
+    if (transaction) {
+      return await blobwrite(transaction)
+    }
+
+    // eslint-disable-next-line no-shadow
+    return await useTransaction(async transaction => {
+      return await blobwrite(transaction)
     })
   }
 
