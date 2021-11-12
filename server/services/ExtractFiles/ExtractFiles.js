@@ -1,12 +1,12 @@
-/* eslint-disable no-async-promise-executor */
-/* eslint-disable consistent-return */
 /* eslint-disable no-param-reassign */
 /* eslint-disable no-return-await */
 /* eslint-disable no-restricted-syntax */
 
 const config = require('config')
-const unzip = require('unzip-stream')
+const Seven = require('node-7z')
 const { File } = require('@pubsweet/models')
+const path = require('path')
+const fs = require('fs')
 
 const {
   logger: { getRawLogger },
@@ -41,40 +41,46 @@ class ExtractFiles {
     await this.service.connection()
 
     if (this.notification.remoteFiles) {
+      const filename = `/tmp/${new Date().getTime().toString()}-${path.basename(
+        `${this.entity.remoteFolderPath}/${this.notification.remoteFiles}`,
+      )}`
+
       logger.info(
         `Download file from ftp for parsing: ${this.entity.remoteFolderPath}/${this.notification.remoteFiles} ${this.notification.id}`,
       )
 
-      return new Promise(async resolve => {
-        const [readableZip] = await this.service.receive(
-          `${this.entity.remoteFolderPath}/${this.notification.remoteFiles}`,
-        )
+      await this.service.receive(
+        filename,
+        `${this.entity.remoteFolderPath}/${this.notification.remoteFiles}`,
+      )
 
+      return new Promise(resolve => {
         this.files[this.notification.id] = {}
-        const unzipParser = unzip.Parse()
+        const outputZipFolder = filename.replace(/\.[^/.]+$/, '')
 
-        readableZip
-          .pipe(unzipParser)
-          .on('entry', async stream => {
-            const filename = stream.path
+        const myStream = Seven.extractFull(filename, outputZipFolder, {
+          $progress: true,
+        })
 
-            if (stream.type === 'File') {
-              this.files[this.notification.id][filename] = FileService.write({
-                filename,
-                stream,
-              })
-            } else {
-              stream.autodrain()
-            }
+        myStream.on('end', async () => {
+          const filenames = fs.readdirSync(outputZipFolder)
+
+          filenames.forEach(file => {
+            this.files[this.notification.id][file] = FileService.write({
+              filename: file,
+              stream: fs.createReadStream(`${outputZipFolder}/${file}`),
+              transaction: this.transaction,
+            })
           })
-          .on('close', async () => {
-            logger.info(`Unzip stream ${this.notification.id}`)
-            await this.categorizeFiles(this.notification.id)
-            await this.service.close()
-            resolve()
-          })
+
+          await this.categorizeFiles(this.notification.id)
+          await this.service.close()
+          resolve(true)
+        })
       })
     }
+
+    return false
   }
 
   async categorizeFiles(id) {

@@ -157,7 +157,10 @@ class IngestToPMC {
         'book-part-wrapper book-meta': bookMetadata,
       })
 
-      await FileService.update(this.convertedXml.file.id, { content })
+      this.convertedXml.file = await FileService.update(
+        this.convertedXml.file.id,
+        { content },
+      )
     }
   }
 }
