@@ -1,6 +1,5 @@
 /* eslint-disable no-return-await */
 const ftp = require('basic-ftp')
-const { Readable, Writable } = require('stream')
 const logger = require('@pubsweet/logger')
 
 class FtpAdapter {
@@ -58,30 +57,14 @@ class FtpAdapter {
     }
   }
 
-  async receive(remotePath) {
-    const read = new Readable()
-
-    // eslint-disable-next-line no-underscore-dangle
-    read._read = () => {}
-
-    const zipWrite = new Writable()
-
-    // eslint-disable-next-line no-underscore-dangle
-    zipWrite._write = (fileChunk, encoding, callback) => {
-      read.push(fileChunk)
-      callback()
-    }
-
+  async receive(localPath, remotePath) {
     try {
-      await this.client.downloadTo(zipWrite, remotePath)
-      read.push(null)
+      logger.info(`Download file ${remotePath}`)
+      return await this.client.downloadTo(localPath, remotePath)
     } catch (error) {
       logger.error(error)
       throw error
     }
-
-    logger.info(`Download file ${remotePath}`)
-    return read
   }
 
   close() {

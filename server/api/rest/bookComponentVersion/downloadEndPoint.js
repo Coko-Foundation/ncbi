@@ -1,6 +1,5 @@
 /* eslint-disable no-await-in-loop */
 const { useTransaction } = require('@coko/server')
-// const Zip = require('adm-zip')
 const archiver = require('archiver')
 const lodash = require('lodash')
 const moment = require('moment')
