@@ -37,10 +37,6 @@ class Abstract extends XmlBuilder {
         element.tagName = 'italic'
       })
 
-      abstractHtmlObject('em').each((index, element) => {
-        element.tagName = 'italic'
-      })
-
       abstractHtmlObject('li').each((index, element) => {
         element.tagName = 'list-item'
       })
@@ -56,8 +52,6 @@ class Abstract extends XmlBuilder {
       abstractHtmlObject('ul').each((index, element) => {
         element.tagName = 'list'
       })
-
-      abstractHtmlObject('ol').attr('list-type', 'order')
 
       abstractHtmlObject('a').removeAttr('target')
       abstractHtmlObject('a').removeAttr('rel')
