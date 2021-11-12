@@ -1,7 +1,7 @@
 # IMAGE FOR BUILDING
 FROM node:12.22-buster-slim
 
-RUN apt-get update && apt-get install -y git python make g++
+RUN apt-get update && apt-get install -y git python make g++ p7zip-full
 
 WORKDIR /home/node/app
 
