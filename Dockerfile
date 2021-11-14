@@ -1,7 +1,7 @@
 # IMAGE FOR BUILDING
 FROM node:12.22-buster-slim
 
-RUN apt-get update && apt-get install -y git python make g++ p7zip-full
+RUN apt-get update && apt-get install -y git python make g++
 
 WORKDIR /home/node/app
 
@@ -33,6 +33,8 @@ RUN yarn pubsweet build
 
 # IMAGE FOR RUNNING
 FROM node:12.22-buster-slim as server
+
+RUN apt-get update && apt-get install -y p7zip-full
 
 WORKDIR /home/node/app
 

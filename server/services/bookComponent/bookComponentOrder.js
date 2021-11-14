@@ -21,7 +21,17 @@ class BookComponentOrder {
   }
 
   // sort by whatever - if same, sort by reverse chronological
-  sortByPredicateThenCreated = (data, predicate) => {
+  sortByPredicateThenCreated = (data, predicateName) => {
+    let predicate = predicateName
+
+    // Find values of predicateName from UI
+    // in ui/components/BookSettings.js
+    // so far : 'title' (A/Z) , 'number' (Chapter number), 'manual' (User defined)
+
+    if (predicateName === 'number') {
+      predicate = 'metadata.chapter_number'
+    }
+
     // If sort(a, b) returns a value > than 0, sort b before a.
     // If sort(a, b) returns a value < than 0, sort a before b.
     return data
