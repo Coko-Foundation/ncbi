@@ -46,6 +46,12 @@ const transformHTMLToXML = html => {
 
   abstractHtmlObject('p').removeAttr('class')
 
+  abstractHtmlObject('p')
+    .filter(function (index, element) {
+      return abstractHtmlObject(this).contents().length === 0
+    })
+    .remove()
+
   return abstractHtmlObject.html()
 }
 
