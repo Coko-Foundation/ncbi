@@ -63,7 +63,7 @@ module.exports = {
     groupChaptersIntoParts: 'Group chapters into parts',
     individualchapters: ' Individual chapters',
     orderChaptersBy: {
-      chapterNumber: 'Chapter number',
+      chapterNumber: 'Chapter number - ascending',
       dateCreated: 'Date created',
       dateUpdated: 'Date updated',
       manual: 'Manual order',

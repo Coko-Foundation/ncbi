@@ -10,6 +10,7 @@ const PackageCollection = require('../../../ncbiConnectionManager/packageCollect
 
 const BookMeta = require('../../../xmlBaseModel/builder/bookMeta')
 const XmlFactory = require('../../../xmlBaseModel/xmlFactory')
+const FileService = require('../../../file/fileService')
 
 class IngestToPMC {
   constructor(data) {
@@ -60,7 +61,7 @@ class IngestToPMC {
       id: this.bookComponent.bookId,
     })
 
-    const convertedSource = this.updateExtractConvertedFile(book)
+    await this.updateExtractConvertedFile(book)
 
     const packageFiles = files
       .filter(file => file.category !== 'converted')
@@ -68,7 +69,6 @@ class IngestToPMC {
       .map(({ file, category, versionName }) => ({
         ...file,
         chapter: this.bookComponent.metadata.book_component_id,
-        source: category === 'converted' ? convertedSource : file.source,
         versionName,
       }))
 
@@ -145,23 +145,23 @@ class IngestToPMC {
   }
 
   // eslint-disable-next-line class-methods-use-this
-  updateExtractConvertedFile(book) {
+  async updateExtractConvertedFile(book) {
     const bookMeta = new BookMeta(book)
 
     const bookMetadata = bookMeta.build()
 
-    let convertedSource = this.convertedXml.file.source
+    let content = await FileService.getSourceToBuffer(this.convertedXml.file.id)
 
     if (book.settings.chapterIndependently) {
-      convertedSource = XmlFactory.replaceXmlTags(
-        this.convertedXml.file.source,
-        {
-          'book-part-wrapper book-meta': bookMetadata,
-        },
+      content = XmlFactory.replaceXmlTags(content, {
+        'book-part-wrapper book-meta': bookMetadata,
+      })
+
+      this.convertedXml.file = await FileService.update(
+        this.convertedXml.file.id,
+        { content },
       )
     }
-
-    return convertedSource
   }
 }
 

@@ -1,15 +1,12 @@
-/* eslint-disable consistent-return */
 /* eslint-disable no-param-reassign */
 /* eslint-disable no-return-await */
-/* eslint-disable class-methods-use-this */
 /* eslint-disable no-restricted-syntax */
-/* eslint-disable no-await-in-loop */
+
 const config = require('config')
-const path = require('path')
-const stream = require('stream')
-const Zip = require('adm-zip')
+const Seven = require('node-7z')
 const { File } = require('@pubsweet/models')
-const FileType = require('file-type')
+const path = require('path')
+const fs = require('fs')
 
 const {
   logger: { getRawLogger },
@@ -17,6 +14,7 @@ const {
 
 const NcbiService = require('../ncbiConnectionManager/ncbiService')
 const FtpAdapter = require('../ftp/ftpAdapter')
+const FileService = require('../file/fileService')
 
 const logger = getRawLogger()
 
@@ -43,51 +41,61 @@ class ExtractFiles {
     await this.service.connection()
 
     if (this.notification.remoteFiles) {
+      const filename = `/tmp/${new Date().getTime().toString()}-${path.basename(
+        `${this.entity.remoteFolderPath}/${this.notification.remoteFiles}`,
+      )}`
+
       logger.info(
         `Download file from ftp for parsing: ${this.entity.remoteFolderPath}/${this.notification.remoteFiles} ${this.notification.id}`,
       )
 
-      const zipStream = []
-      const zipTransform = await new stream.Transform()
-
-      // eslint-disable-next-line no-underscore-dangle
-      zipTransform._transform = async (fileChunk, encoding, callback) => {
-        zipStream.push(Buffer.from(fileChunk))
-        callback()
-      }
-
       await this.service.receive(
-        zipTransform,
+        filename,
         `${this.entity.remoteFolderPath}/${this.notification.remoteFiles}`,
       )
 
-      zipTransform.pipe(process.stdout)
+      return new Promise(resolve => {
+        this.files[this.notification.id] = {}
+        const outputZipFolder = filename.replace(/\.[^/.]+$/, '')
 
-      logger.info(`kafka Unzip stream ${this.notification.id}`)
+        const myStream = Seven.extractFull(filename, outputZipFolder, {
+          $progress: true,
+        })
 
-      this.files[this.notification.id] = await this.unzipFile(
-        Buffer.concat(zipStream),
-      )
+        myStream.on('end', async () => {
+          const filenames = fs.readdirSync(outputZipFolder)
 
-      await this.categorizeFiles(this.notification.id)
+          filenames.forEach(file => {
+            this.files[this.notification.id][file] = FileService.write({
+              filename: file,
+              stream: fs.createReadStream(`${outputZipFolder}/${file}`),
+              transaction: this.transaction,
+            })
+          })
+
+          await this.categorizeFiles(this.notification.id)
+          await this.service.close()
+          await this.cleanExtractedFiles([filename, outputZipFolder])
+          resolve(true)
+        })
+      })
     }
 
-    await this.service.close()
+    return false
   }
 
-  async unzipFile(file) {
-    const zip = new Zip(file)
-    const allFiles = {}
-
-    zip.getEntries().forEach(async entry => {
-      const { entryName, isDirectory } = entry
-
-      if (!isDirectory) {
-        allFiles[entryName] = zip.readFile(entry)
+  // eslint-disable-next-line class-methods-use-this
+  async cleanExtractedFiles(paths) {
+    // eslint-disable-next-line no-plusplus
+    for (let i = 0, len = paths; i < len; i++) {
+      if (fs.existsSync(paths[i])) {
+        if (fs.lstatSync(paths[i]).isDirectory()) {
+          fs.rmSync(paths[i], { recursive: true, force: true })
+        } else if (fs.lstatSync(paths[i]).isFile()) {
+          fs.unlinkSync(paths[i])
+        }
       }
-    })
-
-    return allFiles
+    }
   }
 
   async categorizeFiles(id) {
@@ -95,11 +103,17 @@ class ExtractFiles {
 
     const files = []
 
-    const tempFiles = { ...this.files[id] }
+    const tempFiles = {}
+
+    for (const [key, value] of Object.entries(this.files[id])) {
+      // eslint-disable-next-line no-await-in-loop
+      tempFiles[key] = (await value).id
+    }
 
     // eslint-disable-next-line no-plusplus
     for (let i = 0, len = this.packageSchema.length; i < len; i++) {
       files.push({
+        // eslint-disable-next-line no-await-in-loop
         [this.packageSchema[i]]: await this[this.packageSchema[i]](tempFiles),
       })
     }
@@ -110,15 +124,13 @@ class ExtractFiles {
     })
   }
 
-  async fileSave(data) {
-    return await File.query(this.transaction).insert({
-      category: data.category,
-      mimeType:
-        ((await FileType.fromBuffer(data.source)) || {}).mime ||
-        `application/${path.extname(data.filename).substr(1)}`,
-      name: data.filename,
-      source: data.source,
-    })
+  async UpdateCategory(id, category) {
+    return await File.query(this.transaction)
+      .patch({
+        category,
+      })
+      .findOne({ id })
+      .returning('*')
   }
 
   async image(files) {
@@ -136,21 +148,17 @@ class ExtractFiles {
           file.toLowerCase().endsWith('.tiff')),
     )
 
-    const source = {}
+    const fileStream = {}
 
-    filenames.forEach(file => {
-      source[file] = files[file]
+    filenames.forEach(async file => {
+      fileStream[file] = files[file]
       delete files[file]
     })
 
     return await Promise.all(
       filenames.map(
         async filename =>
-          await this.fileSave({
-            category: 'image',
-            filename,
-            source: source[filename],
-          }),
+          await this.UpdateCategory(fileStream[filename], 'image'),
       ),
     )
   }
@@ -166,21 +174,17 @@ class ExtractFiles {
           file.includes('manifest.txt')),
     )
 
-    const source = {}
+    const fileStream = {}
 
     filenames.forEach(file => {
-      source[file] = files[file]
+      fileStream[file] = files[file]
       delete files[file]
     })
 
     return await Promise.all(
       filenames.map(
         async filename =>
-          await this.fileSave({
-            category: 'support',
-            filename,
-            source: source[filename],
-          }),
+          await this.UpdateCategory(fileStream[filename], 'support'),
       ),
     )
   }
@@ -191,15 +195,12 @@ class ExtractFiles {
     return await Promise.all(
       filenames.map(
         async filename =>
-          await this.fileSave({
-            category: 'supplement',
-            filename,
-            source: files[filename],
-          }),
+          await this.UpdateCategory(files[filename], 'supplement'),
       ),
     )
   }
 
+  /* eslint-disable class-methods-use-this */
   getLineBreakChar(string) {
     const indexOfLF = string.indexOf('\n', 1) // No need to check first-character
 

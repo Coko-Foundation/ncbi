@@ -3,9 +3,6 @@
 /* eslint-disable no-param-reassign */
 const { UserInputError } = require('apollo-server-express')
 const { flatten, uniq } = require('lodash')
-const path = require('path')
-const FileType = require('file-type')
-const concat = require('concat-stream')
 const config = require('config')
 
 const {
@@ -78,8 +75,12 @@ const uploadFile = async (_, { files, id, category }, context) => {
   try {
     await util.validateUpload(bookComponent)
 
+    // eslint-disable-next-line no-console
+    console.log(category, '&&&&&&&&&&&&&&&&&&7')
     dbModels = await util.uploadStreamFile(files, category, context)
   } catch (e) {
+    // eslint-disable-next-line no-console
+    console.log(e)
     throw new UserInputError(e)
   }
 
@@ -111,62 +112,18 @@ const uploadConvertFiles = async (
   { files, id: bookId, versionName, category },
   context,
 ) => {
+  const dbFileModels = await util.uploadStreamFile(files, category, context)
   return await useTransaction(async trx => {
-    const pubsub = await getPubsub()
-
-    const dbFileModels = await Promise.all(
-      files.map(
-        async file =>
-          // eslint-disable-next-line no-async-promise-executor
-          new Promise(async (resolve, reject) => {
-            const { stream, filename } = await file.data
-
-            pubsub.publish(`${ON_UPLOAD_PROGRESS}.${context.user}`, {
-              uploadConvertFileProgress: {
-                file: filename,
-                percentage: 1,
-                status: 'uploading',
-                total: files.length,
-              },
-            })
-
-            stream.pipe(
-              concat(async sourceBuffer => {
-                const fileSource = new File({
-                  category,
-                  mimeType:
-                    ((await FileType.fromBuffer(sourceBuffer)) || {}).mime ||
-                    `application/${path.extname(filename).substr(1)}`,
-                  name: filename,
-                  source: sourceBuffer,
-                })
-
-                resolve([await fileSource.save(trx)])
-              }),
-            )
-          }),
-      ),
-    )
-
     let book = await Book.query(trx).findOne({ id: bookId })
 
     // eslint-disable-next-line no-plusplus
     for (let i = 0; i < dbFileModels.length; i++) {
-      pubsub.publish(`${ON_UPLOAD_PROGRESS}.${context.user}`, {
-        uploadConvertFileProgress: {
-          file: dbFileModels[i][0].name,
-          percentage: 100,
-          status: 'uploaded',
-          total: files.length,
-        },
-      })
-
       const { data: createdBookComponent } = await Chapter.createVersion({
         bookId,
         versionName,
         componentType: 'chapter',
-        filename: dbFileModels[i][0].name,
-        fileId: dbFileModels[i][0].id,
+        filename: dbFileModels[i].name,
+        fileId: dbFileModels[i].id,
         ownerId: context.user,
         category,
         isWholeBook:
@@ -508,7 +465,7 @@ module.exports = {
     async reviewsFiles(bookComponent, _, ctx) {
       if (bookComponent.componentType === 'part') return []
 
-      return await BookComponent.getFiles({})
+      return await BookComponent.getFiles()
         .where({ 'book_component_files.category': 'review' })
         .for([bookComponent.id])
     },
@@ -520,37 +477,37 @@ module.exports = {
       )
     },
     async supplementaryFiles(bookComponent) {
-      return await BookComponent.getFiles({})
+      return await BookComponent.getFiles()
         .where({ 'book_component_files.category': 'supplement' })
         .for(bookComponent.id)
         .orderByRaw('book_component_files.version_name::int desc')
     },
     async pdf(bookComponent) {
-      return await BookComponent.getFiles({})
+      return await BookComponent.getFiles()
         .where({ 'book_component_files.category': 'pdf' })
         .for(bookComponent.id)
         .orderByRaw('book_component_files.version_name::int desc')
     },
     async images(bookComponent) {
-      return await BookComponent.getFiles({})
+      return await BookComponent.getFiles()
         .where({ 'book_component_files.category': 'image' })
         .for(bookComponent.id)
         .orderByRaw('book_component_files.version_name::int desc')
     },
     async supportFiles(bookComponent) {
-      return await BookComponent.getFiles({})
+      return await BookComponent.getFiles()
         .where({ 'book_component_files.category': 'support' })
         .for(bookComponent.id)
         .orderByRaw('book_component_files.version_name::int desc')
     },
     async convertedFile(bookComponent) {
-      return await BookComponent.getFiles({})
+      return await BookComponent.getFiles()
         .where({ 'book_component_files.category': 'converted' })
         .for(bookComponent.id)
         .orderByRaw('book_component_files.version_name::int desc')
     },
     async sourceFiles(bookComponent, _, ctx) {
-      return await BookComponent.getFiles({})
+      return await BookComponent.getFiles()
         .where({ 'book_component_files.category': 'source' })
         .for(bookComponent)
         .orderByRaw('book_component_files.version_name::int desc')

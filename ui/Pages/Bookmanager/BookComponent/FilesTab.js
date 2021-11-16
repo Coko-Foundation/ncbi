@@ -26,6 +26,7 @@ import {
 import query from '../graphql'
 import {
   validateFileName,
+  validateWholeBookSourceFiles,
   onClickAllFilesDownload,
   onClickSelectedFilesDownload,
 } from '../../../common/utils'
@@ -272,10 +273,17 @@ const Files = ({ values = {}, canUpload }) => {
         category,
       },
     })
-      .then(() => {
+      .then(e => {
+        // eslint-disable-next-line no-console
+        console.log(e, 'finished')
         dispatch()
       })
       .catch(e => {
+        // eslint-disable-next-line no-console
+        console.log(e)
+        // eslint-disable-next-line no-debugger
+        debugger
+
         Notification({
           type: 'danger',
           message: e.message,
@@ -361,7 +369,7 @@ const Files = ({ values = {}, canUpload }) => {
       return validateFileName(filesuploaded, values.metadata.filename)
     }
 
-    return filesuploaded
+    return validateWholeBookSourceFiles(filesuploaded, workflow)
   }
 
   const optionsDownload = selectedRows => {

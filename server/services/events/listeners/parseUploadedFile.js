@@ -20,19 +20,20 @@ const Chapter = require('../../CommandService/chapterCommands/chapter')
 
 const BookPartWrapper = require('../../xmlBaseModel/bookPartWrapper')
 const Book = require('../../xmlBaseModel/book')
+const FileService = require('../../file/fileService')
 
 const logger = getRawLogger()
 class ParseUploadedFile {
   async handle({ data: { category, files, bookComponent } }) {
     if (category === 'converted') {
       const pubsub = await getPubsub()
-      const { source } = files[0]
+      const content = await FileService.getSourceToBuffer(files.id)
       let parsedData = ''
 
-      if (this.checkIfTagExists(source.toString(), 'book')) {
-        parsedData = new Book(source.toString())
+      if (this.checkIfTagExists(content.toString(), 'book')) {
+        parsedData = new Book(content.toString())
       } else {
-        parsedData = new BookPartWrapper(source.toString())
+        parsedData = new BookPartWrapper(content.toString())
       }
 
       logger.info(`Parsing Manually Uploaded Converted File`)
@@ -72,7 +73,7 @@ class ParseUploadedFile {
         return await chapter.executeCommand('update')
       })
 
-      if (this.checkIfTagExists(source.toString(), 'book')) {
+      if (this.checkIfTagExists(content.toString(), 'book')) {
         await BookModel.query()
           .patch({ title: parsedData.bookTitle })
           .findOne({ id: bookId })

@@ -493,7 +493,7 @@ class Book extends BaseModel {
 
     return (bcs = await Promise.all(
       (bcs || []).map(async bookComponent => {
-        bookComponent.convertedFile = await BookComponent.getFiles({})
+        bookComponent.convertedFile = await BookComponent.getFiles()
           .where({ 'book_component_files.category': 'converted' })
           .for(bookComponent.id)
           .orderByRaw('book_component_files.version_name::int desc')

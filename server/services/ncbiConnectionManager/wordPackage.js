@@ -20,7 +20,7 @@ class WordPackage extends Package {
     }
   }
 
-  buildPackage() {
+  async buildPackage(transaction) {
     const file = this.files.find(f => f.category === 'source')
 
     const name = `${this.data.domain}.${file.name}.${
@@ -28,7 +28,7 @@ class WordPackage extends Package {
     }.${moment().format('YYYY_MM_DD-hh_mm_ss')}`
 
     const metadataFile = this.metafileJSON(name)
-    const zippedFile = this.zipFile()
+    const zippedFile = await this.zipFile({ transaction })
 
     return { metadataFile, name, zippedFile }
   }

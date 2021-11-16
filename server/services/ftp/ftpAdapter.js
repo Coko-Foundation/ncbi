@@ -57,18 +57,14 @@ class FtpAdapter {
     }
   }
 
-  async receive(writeStream, remotePath) {
-    let receivedFile = false
-
+  async receive(localPath, remotePath) {
     try {
-      receivedFile = await this.client.downloadTo(writeStream, remotePath)
+      logger.info(`Download file ${remotePath}`)
+      return await this.client.downloadTo(localPath, remotePath)
     } catch (error) {
       logger.error(error)
       throw error
     }
-
-    logger.info(`Download file ${remotePath}`)
-    return receivedFile
   }
 
   close() {

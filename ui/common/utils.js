@@ -409,6 +409,52 @@ export const validateFileNameConverted = (files, fileNameCompare) => {
   return files
 }
 
+export const validateWholeBookSourceFiles = (files, workflow) => {
+  files.map(file => {
+    const filename = file.name.replace(/\.[^/.]+$/, '')
+    const regex = new RegExp('^[A-Za-z0-9-_\\.]+$')
+    const whitespaceregex = /\s/
+
+    if (whitespaceregex.test(filename)) {
+      file.errors.push('Filenames must not contain spaces')
+      file.status = 'inValid'
+      return file
+    }
+
+    if (!regex.test(filename)) {
+      file.errors.push(
+        'The filename includes unsupported characters. Filenames must only contain letters, numbers, hyphens, dashes, periods and underscores',
+      )
+    }
+
+    if (workflow === 'pdf') {
+      const regexNoNumbers = new RegExp('^[0-9]')
+
+      if (regexNoNumbers.test(filename)) {
+        file.errors.push('The filename can not start with number')
+      }
+    }
+
+    const size = file.size / (1024 * 1024 * 1024)
+
+    if (file.size === 0) {
+      file.errors.push('You are trying to upload an empty file')
+    }
+
+    if (size > 2) {
+      file.errors.push(
+        `${'Files should be less than 2GB. This file size is: '}${size.toFixed(
+          2,
+        )}GB`,
+      )
+    }
+
+    return file
+  })
+
+  return files
+}
+
 export const validateSupportFile = files => {
   files.map(file => {
     // const parts = file.name.split('.')
