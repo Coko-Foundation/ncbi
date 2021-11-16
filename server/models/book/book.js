@@ -421,7 +421,7 @@ class Book extends BaseModel {
 
     if (status) {
       await Book.query(transaction).patch({ status }).findOne({ id: this.id })
-      const book = await Book.query().findOne({ id: this.id })
+      const book = await Book.query(transaction).findOne({ id: this.id })
 
       if (book.collectionId) {
         const { collection } = await this.$query(transaction).joinEager(
