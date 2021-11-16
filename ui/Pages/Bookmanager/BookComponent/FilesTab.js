@@ -26,6 +26,7 @@ import {
 import query from '../graphql'
 import {
   validateFileName,
+  validateWholeBookSourceFiles,
   onClickAllFilesDownload,
   onClickSelectedFilesDownload,
 } from '../../../common/utils'
@@ -368,7 +369,7 @@ const Files = ({ values = {}, canUpload }) => {
       return validateFileName(filesuploaded, values.metadata.filename)
     }
 
-    return filesuploaded
+    return validateWholeBookSourceFiles(filesuploaded, workflow)
   }
 
   const optionsDownload = selectedRows => {
