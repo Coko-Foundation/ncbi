@@ -67,12 +67,8 @@ class XmlToc extends XmlBuilder {
   }
 
   contentHook(content) {
-    // Until we sort out Collections , leave out CollectionMeta
-    // const rest = content.splice(0, 2)
-    // return `${rest[0]}${rest[1]}<toc>${content.join('')}</toc>`
-
-    const rest = content.splice(0, 1)
-    return `${rest[0]}<toc>${content.join('')}</toc>`
+    const rest = content.splice(0, 2)
+    return `${rest[0]}${rest[1]}<toc>${content.join('')}</toc>`
   }
 }
 
