@@ -23,7 +23,7 @@ class XmlToc extends XmlBuilder {
   get children() {
     // console.log(this.data)
 
-    let collectionMeta = null
+    let collectionMeta = ''
 
     if (this.data.collection) {
       collectionMeta = new CollectionMeta(this.data.collection, this.context)
