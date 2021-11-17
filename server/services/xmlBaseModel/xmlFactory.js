@@ -1,7 +1,7 @@
 /* eslint-disable class-methods-use-this */
 const cheerio = require('cheerio')
 const camelCase = require('lodash/camelCase')
-const { Book } = require('@pubsweet/models')
+const { Book, Collection } = require('@pubsweet/models')
 const XmlToc = require('./builder/xmlToc')
 const EntityBuilder = require('./builder')
 
@@ -15,6 +15,7 @@ class XmlFactory {
         statusfilter: ['published'],
         group_chapters_in_parts: book.settings.toc.group_chapters_in_parts,
       }),
+      collection: await Collection.query().findOne({ id: book.collectionId }),
     })
 
     return xmlToc.build()

@@ -1,6 +1,6 @@
 /* eslint-disable class-methods-use-this */
 const XmlBuilder = require('./xmlBuilder')
-// const CollectionMeta = require('./collectionMeta')
+const CollectionMeta = require('./collectionMeta')
 const BookMeta = require('./bookMeta')
 const TocDiv = require('./TocDiv')
 
@@ -21,7 +21,14 @@ class XmlToc extends XmlBuilder {
   }
 
   get children() {
-    // const collectionMeta = new CollectionMeta()
+    // console.log(this.data)
+
+    let collectionMeta = null
+
+    if (this.data.collection) {
+      collectionMeta = new CollectionMeta(this.data.collection, this.context)
+    }
+
     const bookMeta = new BookMeta(this.data, this.context)
 
     const tocDiv = this.data.divisions.map(div => {
@@ -56,9 +63,7 @@ class XmlToc extends XmlBuilder {
       return tD
     })
 
-    // Until we sort out Collections , leave out CollectionMeta
-    // return [collectionMeta, bookMeta].concat(tocDiv)
-    return [bookMeta].concat(tocDiv)
+    return [collectionMeta, bookMeta].concat(tocDiv)
   }
 
   contentHook(content) {

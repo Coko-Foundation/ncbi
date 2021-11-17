@@ -10,8 +10,20 @@ class CollectionMeta extends XmlBuilder {
     return 'collection-meta'
   }
 
+  get attributes() {
+    return {
+      'collection-type':
+        this.data.settings.collectionType === 'bookSeries'
+          ? 'book-series'
+          : 'ncbi-books-collection',
+    }
+  }
+
   content() {
-    return ''
+    // console.log('COLLECTION')
+    // console.log(this.data)
+
+    return `<title-group><title>${this.data.title}</title></title-group>`
   }
 }
 
