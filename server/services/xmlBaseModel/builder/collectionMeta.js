@@ -20,10 +20,17 @@ class CollectionMeta extends XmlBuilder {
   }
 
   content() {
-    // console.log('COLLECTION')
     // console.log(this.data)
 
-    return `<title-group><title>${this.data.title}</title></title-group>`
+    let collectionId = ''
+
+    if (this.data.settings.collectionType === 'funded') {
+      collectionId = `<collection-id collection-id-type='pmcid'>${this.data.domain}</collection-id>`
+    }
+
+    const collectionTitle = `<title-group><title>${this.data.title}</title></title-group>`
+
+    return `${collectionId}${collectionTitle}`
   }
 }
 
