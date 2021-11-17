@@ -8,7 +8,7 @@ class SubmitComponent {
 
   // eslint-disable-next-line class-methods-use-this
   title() {
-    return 'Chapter Submit Command'
+    return `Chapter Submit Command for bookComponent ${this.id}`
   }
 
   async run() {
