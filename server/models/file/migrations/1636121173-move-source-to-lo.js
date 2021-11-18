@@ -10,31 +10,31 @@ const FileService = require('../server/services/file/fileService')
 exports.up = async knex => {
   try {
     return useTransaction(async trx => {
-      let files = await File.query()
+      let files = await File.query(trx)
         .select(['id'])
         .whereNotNull('source')
         .andWhere(builder => {
           builder.whereNull('oid')
         })
 
-      files = files.slice(0, 100)
+      files = files.slice(0, 10)
 
-      // eslint-disable-next-line no-plusplus
-      for (let i = 0, len = files.length; i < len; i++) {
-        // eslint-disable-next-line no-console
-        console.log(i)
+      const filesWithContent = await Promise.all(
+        files.map(file =>
+          File.query(trx).findOne({
+            id: file.id,
+          }),
+        ),
+      )
 
-        // eslint-disable-next-line no-await-in-loop
-        const { source: content, name } = await File.query().findOne({
-          id: files[i].id,
-        })
-
-        // eslint-disable-next-line no-await-in-loop
-        await FileService.update(files[i].id, {
-          content,
-          filename: name,
-        })
-      }
+      await Promise.all(
+        filesWithContent.map(({ source: content, name, id }) =>
+          FileService.update(id, {
+            content,
+            filename: name,
+          }),
+        ),
+      )
     })
   } catch (error) {
     throw new Error(error)

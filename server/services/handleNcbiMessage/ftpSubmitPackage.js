@@ -59,66 +59,76 @@ class FtpSubmitPackage extends HandleNcbiMessage {
       }
     }
 
+    logger.info(
+      `Start converting ***********************************************`,
+    )
+
     await this.sentForConversion(book, submitMeta)
   }
 
   // eslint-disable-next-line class-methods-use-this
   async sentForConversion(book, submitMeta) {
-    const files = await this.transformFiles(this.notification.data.id)
+    try {
+      logger.info(book)
+      logger.info(submitMeta)
+      const files = await this.transformFiles(this.notification.data.id)
 
-    const { source } = this.extract.filesCategory[this.notification.data.id]
+      const { source } = this.extract.filesCategory[this.notification.data.id]
 
-    logger.info('Creating packageeeeeeeeeeeeeee ************************')
+      logger.info('Creating packageeeeeeeeeeeeeee ************************')
 
-    const { data: createdBookComponent } = await Chapter.createVersion({
-      bookId: book.id,
-      componentType: 'chapter',
-      filename: source.find(s => s.category === 'source').name,
-      fileId: source.find(s => s.category === 'source').id,
-      ownerId: null,
-      files,
-      isWholeBook: submitMeta.submissionType === 'book',
-      transaction: this.trx,
-      category: 'source',
-    })
+      const { data: createdBookComponent } = await Chapter.createVersion({
+        bookId: book.id,
+        componentType: 'chapter',
+        filename: source.find(s => s.category === 'source').name,
+        fileId: source.find(s => s.category === 'source').id,
+        ownerId: null,
+        files,
+        isWholeBook: submitMeta.submissionType === 'book',
+        transaction: this.trx,
+        category: 'source',
+      })
 
-    let iteration = {}
+      let iteration = {}
 
-    const opt = {
-      domain: book.domain,
+      const opt = {
+        domain: book.domain,
+      }
+
+      let type = ''
+
+      if (submitMeta.submissionType === 'book') {
+        type = 'wholeBookXmlConversion'
+      } else if (submitMeta.submissionType === 'chapter') {
+        type = 'xmlConversion'
+        opt.chapter = submitMeta.chapterId
+      }
+
+      logger.info(
+        'Trying to send package for conversion ************************',
+      )
+
+      logger.info(`${type}-${JSON.stringify(opt)}`)
+
+      iteration = await PackageCollection.sendForConversion(type, [source], opt)
+
+      const { value } = await iteration.next()
+
+      value.bookComponentId = createdBookComponent.id
+
+      await iteration.next()
+
+      const chapter = new Chapter({
+        id: createdBookComponent.id,
+        transaction: this.trx,
+      })
+
+      await chapter.executeCommand('submitComponent')
+
+      this.bookComponent = createdBookComponent
+    } catch (e) {
+      logger.info(e)
     }
-
-    let type = ''
-
-    if (submitMeta.submissionType === 'book') {
-      type = 'wholeBookXmlConversion'
-    } else if (submitMeta.submissionType === 'chapter') {
-      type = 'xmlConversion'
-      opt.chapter = submitMeta.chapterId
-    }
-
-    logger.info(
-      'Trying to send package for conversion ************************',
-    )
-
-    logger.info(`${type}-${JSON.stringify(opt)}`)
-
-    iteration = await PackageCollection.sendForConversion(type, [source], opt)
-
-    const { value } = await iteration.next()
-
-    value.bookComponentId = createdBookComponent.id
-
-    await iteration.next()
-
-    const chapter = new Chapter({
-      id: createdBookComponent.id,
-      transaction: this.trx,
-    })
-
-    await chapter.executeCommand('submitComponent')
-
-    this.bookComponent = createdBookComponent
   }
 
   async checkBookBySubmitId(bookSubmitId) {
