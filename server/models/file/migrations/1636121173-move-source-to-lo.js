@@ -1,5 +1,5 @@
 /* eslint-disable no-return-await */
-// const { useTransaction } = require('@coko/server')
+const { useTransaction } = require('@coko/server')
 
 // Paths are relative to the generated migrations folder
 /* eslint-disable-next-line import/no-unresolved */
@@ -9,17 +9,33 @@ const FileService = require('../server/services/file/fileService')
 
 exports.up = async knex => {
   try {
-    const files = await File.query().select(['id']).whereNotNull('source')
-
-    return Promise.all(
-      files.map(async file => {
-        const { source: content, name } = await File.query().findOne({
-          id: file.id,
+    return useTransaction(async trx => {
+      let files = await File.query()
+        .select(['id'])
+        .whereNotNull('source')
+        .andWhere(builder => {
+          builder.whereNull('oid')
         })
 
-        return await FileService.update(file.id, { content, filename: name })
-      }),
-    )
+      files = files.slice(0, 100)
+
+      // eslint-disable-next-line no-plusplus
+      for (let i = 0, len = files.length; i < len; i++) {
+        // eslint-disable-next-line no-console
+        console.log(i)
+
+        // eslint-disable-next-line no-await-in-loop
+        const { source: content, name } = await File.query().findOne({
+          id: files[i].id,
+        })
+
+        // eslint-disable-next-line no-await-in-loop
+        await FileService.update(files[i].id, {
+          content,
+          filename: name,
+        })
+      }
+    })
   } catch (error) {
     throw new Error(error)
   }

@@ -7,6 +7,7 @@ const {
   Organisation,
 } = require('@pubsweet/models')
 
+const { logger } = require('@coko/server')
 const { Chapter } = require('..')
 
 const SubmitMeta = require('../xmlBaseModel/submitMeta')
@@ -32,6 +33,8 @@ class FtpSubmitPackage extends HandleNcbiMessage {
     let book = await this.checkBookBySubmitId(submitMeta.bookSubmitId)
 
     if (!book) {
+      logger.info('creating bookkkkkkkkkkk ************************')
+
       if (submitMeta.submissionType === 'book') {
         const domain = new Domain({
           bookSubmitId: submitMeta.bookSubmitId,
@@ -65,6 +68,8 @@ class FtpSubmitPackage extends HandleNcbiMessage {
 
     const { source } = this.extract.filesCategory[this.notification.data.id]
 
+    logger.info('Creating packageeeeeeeeeeeeeee ************************')
+
     const { data: createdBookComponent } = await Chapter.createVersion({
       bookId: book.id,
       componentType: 'chapter',
@@ -91,6 +96,12 @@ class FtpSubmitPackage extends HandleNcbiMessage {
       type = 'xmlConversion'
       opt.chapter = submitMeta.chapterId
     }
+
+    logger.info(
+      'Trying to send package for conversion ************************',
+    )
+
+    logger.info(`${type}-${JSON.stringify(opt)}`)
 
     iteration = await PackageCollection.sendForConversion(type, [source], opt)
 
