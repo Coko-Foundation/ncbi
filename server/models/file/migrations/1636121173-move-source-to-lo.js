@@ -17,7 +17,8 @@ exports.up = async knex => {
           builder.whereNull('oid')
         })
 
-      files = files.slice(0, 100)
+      files = files.slice(0, 1000)
+      let counter = 0
 
       await Promise.all(
         files.map(async file => {
@@ -25,12 +26,15 @@ exports.up = async knex => {
             id: file.id,
           })
 
+          counter = counter + counter + 1
+          // eslint-disable-next-line no-console
+          console.log(`${counter}/${files.length}`)
           return await FileService.update(file.id, { content, filename: name })
         }),
       )
 
       // eslint-disable-next-line no-console
-      console.log('Done !!!!!!!!!!1')
+      console.log('Done')
 
       return true
     })
