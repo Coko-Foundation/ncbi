@@ -17,24 +17,22 @@ exports.up = async knex => {
           builder.whereNull('oid')
         })
 
-      files = files.slice(0, 10)
-
-      const filesWithContent = await Promise.all(
-        files.map(file =>
-          File.query(trx).findOne({
-            id: file.id,
-          }),
-        ),
-      )
+      files = files.slice(0, 100)
 
       await Promise.all(
-        filesWithContent.map(({ source: content, name, id }) =>
-          FileService.update(id, {
-            content,
-            filename: name,
-          }),
-        ),
+        files.map(async file => {
+          const { source: content, name } = await File.query(trx).findOne({
+            id: file.id,
+          })
+
+          return await FileService.update(file.id, { content, filename: name })
+        }),
       )
+
+      // eslint-disable-next-line no-console
+      console.log('Done !!!!!!!!!!1')
+
+      return true
     })
   } catch (error) {
     throw new Error(error)

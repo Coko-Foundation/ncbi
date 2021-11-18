@@ -110,7 +110,12 @@ class FtpSubmitPackage extends HandleNcbiMessage {
 
       logger.info(`${type}-${JSON.stringify(opt)}`)
 
-      iteration = await PackageCollection.sendForConversion(type, [source], opt)
+      iteration = await PackageCollection.sendForConversion(
+        type,
+        [source],
+        opt,
+        this.trx,
+      )
 
       const { value } = await iteration.next()
 
