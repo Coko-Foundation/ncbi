@@ -1,5 +1,5 @@
 /* eslint-disable no-return-await */
-const { useTransaction } = require('@coko/server')
+// const { useTransaction } = require('@coko/server')
 
 // Paths are relative to the generated migrations folder
 /* eslint-disable-next-line import/no-unresolved */
@@ -9,19 +9,17 @@ const FileService = require('../server/services/file/fileService')
 
 exports.up = async knex => {
   try {
-    return useTransaction(async trx => {
-      const files = await File.query(trx).select(['id']).whereNotNull('source')
+    const files = await File.query().select(['id']).whereNotNull('source')
 
-      return Promise.all(
-        files.map(async file => {
-          const { source: content, name } = await File.query(trx).findOne({
-            id: file.id,
-          })
+    return Promise.all(
+      files.map(async file => {
+        const { source: content, name } = await File.query().findOne({
+          id: file.id,
+        })
 
-          return await FileService.update(file.id, { content, filename: name })
-        }),
-      )
-    })
+        return await FileService.update(file.id, { content, filename: name })
+      }),
+    )
   } catch (error) {
     throw new Error(error)
   }
