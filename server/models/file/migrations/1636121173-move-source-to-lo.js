@@ -26,7 +26,7 @@ exports.up = async knex => {
             id: file.id,
           })
 
-          counter = counter + counter + 1
+          counter += 1
           // eslint-disable-next-line no-console
           console.log(`${counter}/${files.length}`)
           return await FileService.update(file.id, { content, filename: name })
