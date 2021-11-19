@@ -71,7 +71,7 @@ class HandleNcbiMessage {
         this.extract.filesCategory[id].convertedFile.id,
       )
 
-      if (this.checkIfTagExists(content.toString(), 'book')) {
+      if (this.checkIfTagExists(content.toString().substring(0, 100), 'book')) {
         parsedData = new Book(content.toString())
       } else {
         parsedData = new BookPartWrapper(content.toString())
