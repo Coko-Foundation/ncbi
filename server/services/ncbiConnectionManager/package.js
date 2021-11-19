@@ -16,7 +16,7 @@ const FileService = require('../file/fileService')
 const logger = getRawLogger()
 
 const USER = 'coko'
-const USER_EMAIL = 'jkopanas@gmail.com'
+const USER_EMAIL = ['jkopanas@gmail.com', 'ncbi@dionementis.com']
 
 class Package {
   constructor(options = {}) {
@@ -25,7 +25,7 @@ class Package {
       user_name: USER,
       package: null,
       domain: options.domain || 'cokotestword3',
-      recipients: { failure: [USER_EMAIL], success: [USER_EMAIL] },
+      recipients: { failure: USER_EMAIL, success: USER_EMAIL },
     }
 
     this.bookComponentId = null
