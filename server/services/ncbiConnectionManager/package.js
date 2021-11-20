@@ -46,7 +46,10 @@ class Package {
     // eslint-disable-next-line guard-for-in
     for (const f in this.files) {
       const { name, oid, category } = this.files[f]
-      logger.info(`kafka create Zip File: ${this.files[f].name}`)
+
+      logger.info(
+        `kafka create Zip File: ${this.files[f].name} on ${packageName}`,
+      )
 
       const filename = options.structureByCategory
         ? `${category}/${name}`
