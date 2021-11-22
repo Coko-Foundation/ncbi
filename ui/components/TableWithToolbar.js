@@ -17,22 +17,24 @@ const Wrapper = styled.div`
 `
 
 export default ({
-  tools,
-  toolBarProps,
-  pushRightAfter,
   children,
   className,
-  selected,
+  data: dataFromProps,
+  pushRightAfter,
   query,
+  selected,
   target,
+  toolBarProps,
+  tools,
   variables: initVariables,
-  ...props
 }) => {
   const [getData, { data, variables }] = query
     ? useCustomQuery(query)
     : [null, [null, null]]
 
   const [selectedRows, setSelectedRows] = useState(selected || [])
+
+  const useDataFromProps = !query && dataFromProps
 
   useEffect(() => {
     if (getData != null) {
@@ -42,10 +44,12 @@ export default ({
     }
   }, [JSON.stringify(initVariables)])
 
-  const rootResults = get(data || [], target) || {
-    metadata: { total: 0 },
-    results: [],
-  }
+  const rootResults = useDataFromProps
+    ? dataFromProps
+    : get(data || [], target) || {
+        metadata: { total: 0 },
+        results: [],
+      }
 
   const loadedData = rootResults.results.map(row => {
     const rowChecked = { ...row, checked: selectedRows.includes(row.id) }

@@ -1,18 +1,12 @@
 /* eslint-disable react/prop-types */
-import React, { useState, useContext } from 'react'
-import { useMutation } from '@apollo/client'
-import { getOperationName } from '@apollo/client/utilities'
+import React, { useState } from 'react'
 import styled from 'styled-components'
-import query from '../graphql'
 
 import {
   SelectInformation,
   UpdateConfirmation,
   Dropdown as uiDropdown,
-  Notification,
 } from '../../../components'
-
-import ConstantsContext from '../../../../app/constantsContext'
 
 const Dropdown = styled(uiDropdown)`
   background: white;
@@ -22,22 +16,14 @@ export default ({
   selectedRows = [],
   setSelectedRows,
   teams = [],
-  organization,
+  isPublisherOrganization,
   users = [],
+
+  checkAll,
+  updateUserTeam,
 }) => {
-  const { s } = useContext(ConstantsContext)
   const [modalIsOpen, setIsOpen] = useState(false)
   const [team, setTeam] = useState({})
-
-  const [updateUserTeam, { loading }] = useMutation(query.UPDATE_MEMBER_TEAMS)
-
-  const [checkAll, { loading: loadingAll }] = useMutation(
-    query.CHECKALL_ORGANISATION_USER,
-  )
-
-  const mutationsLoading = loading || loadingAll
-
-  const organisationId = organization?.id
 
   const options = []
 
@@ -48,7 +34,7 @@ export default ({
 
   const filterRolesFunder = tm => tm.role === 'orgAdmin' // || tm.role === 'awardee'
 
-  const filter = organization?.settings?.type.publisher
+  const filter = isPublisherOrganization
     ? filterRolesPublisher
     : filterRolesFunder
 
@@ -64,15 +50,37 @@ export default ({
     })
   })
 
-  const disabled =
-    mutationsLoading ||
-    users
-      .filter(usr => selectedRows.includes(usr.id))
-      .every(sel => sel.status === 'unverified' || sel.status === 'disabled')
+  const disabled = users
+    .filter(usr => selectedRows.includes(usr.id))
+    .every(sel => sel.status === 'unverified' || sel.status === 'disabled')
 
   const onlyEnabled = users
     .filter(usr => selectedRows.includes(usr.id))
     .every(sel => sel.status === 'enabled')
+
+  const handleConfirm = () => {
+    const selectedAll = selectedRows.includes('all')
+
+    if (selectedAll) {
+      const action = 'ASSIGNTEAM'
+      const { role } = team
+
+      checkAll(action, role, onlyEnabled).then(() => {
+        setSelectedRows([])
+        setIsOpen(false)
+      })
+    } else {
+      const members = selectedRows.map(id => ({
+        user: { id },
+        status: 'enabled',
+      }))
+
+      updateUserTeam(team.id, members, team.role, onlyEnabled).then(() => {
+        setIsOpen(false)
+        setSelectedRows([])
+      })
+    }
+  }
 
   return (
     <>
@@ -86,81 +94,16 @@ export default ({
         Assign Roles
       </Dropdown>
 
-      {selectedRows.length ? (
+      {!!selectedRows.length && (
         <UpdateConfirmation
-          confirmAction={() => {
-            const message = s('notifications.assignRolesWarning')
-            const selectedAll = selectedRows.includes('all')
-
-            if (selectedAll) {
-              checkAll({
-                refetchQueries: [
-                  getOperationName(query.GET_ORGANISATION_USERS),
-                ],
-                variables: {
-                  action: 'ASSIGNTEAM',
-                  input: {
-                    organisationId,
-                    role: team.role,
-                  },
-                },
-              })
-                .then(() => {
-                  setSelectedRows([])
-                  setIsOpen(false)
-
-                  if (!onlyEnabled) {
-                    Notification({ message, type: 'warning' })
-                  }
-                })
-                .catch(res => {
-                  console.error(res)
-
-                  Notification({
-                    message: 'Could not update',
-                    type: 'danger',
-                    title: 'Error',
-                  })
-                })
-            } else {
-              updateUserTeam({
-                refetchQueries: [
-                  getOperationName(query.GET_ORGANISATION_USERS),
-                ],
-                variables: {
-                  id: team.id,
-                  members: selectedRows.map(id => ({
-                    user: { id },
-                    status: 'enabled',
-                  })),
-
-                  role: team.role,
-                },
-              })
-                .then(() => {
-                  setIsOpen(false)
-                  setSelectedRows([])
-
-                  if (!onlyEnabled) {
-                    Notification({ message, type: 'warning' })
-                  }
-                })
-                .catch(res => {
-                  console.error(res)
-
-                  Notification({
-                    message: 'Could not update',
-                    type: 'danger',
-                    title: 'Error',
-                  })
-                })
-            }
-          }}
+          confirmAction={handleConfirm}
           modalIsOpen={modalIsOpen}
           setIsOpen={setIsOpen}
           title={`Are you sure you want to assign "${team.name}" to these users? `}
         />
-      ) : (
+      )}
+
+      {!selectedRows.length && (
         <SelectInformation modalIsOpen={modalIsOpen} setIsOpen={setIsOpen} />
       )}
     </>

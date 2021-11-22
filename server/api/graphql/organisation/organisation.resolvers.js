@@ -1,9 +1,10 @@
 /* eslint-disable no-return-await */
 /* eslint-disable no-param-reassign */
 
-const { flatten, get, sortBy } = require('lodash')
+const { get } = require('lodash')
 
 const { Organisation, Team } = require('@pubsweet/models')
+const User = require('../../../models/user/user')
 
 const { SearchService, Publisher } = require('../../../services')
 
@@ -56,57 +57,51 @@ const organisationCollections = async (organisation, __, ctx) =>
 
 const getOrganisation = async (_, args, ctx) => {
   const { id } = args
-  const organization = await Organisation.query().findOne({ id })
+  return Organisation.query().findById(id).throwIfNotFound()
+}
 
-  const users = []
+const organisationUsersQuery = organisationId => {
+  const query = User.query()
+    .leftJoin('team_members', 'users.id', 'team_members.user_id')
+    .leftJoin('teams', 'teams.id', 'team_members.team_id')
+    .where({
+      'teams.objectId': organisationId,
+      'teams.role': 'user',
+    })
+    .whereNot('team_members.status', 'rejected')
+    .orderByRaw('lower("given_name"), lower("surname"), lower("username")')
 
-  const teams = await ctx.connectors.Team.fetchAll(
-    {
-      objectId: id,
-    },
-    ctx,
-    { eager: '[members(allButRejectedUsers).[user, alias]]' },
-  )
+  return query
+}
 
-  const teamMembers = flatten(teams.map(team => team.members))
-
-  teamMembers.forEach(tm => {
-    const foundUserIndex = users.findIndex(user => user.id === tm.user.id)
-    const findTeam = teams.find(team => team.id === tm.teamId)
-
-    if (foundUserIndex < 0) {
-      users.push({
-        ...tm.user,
-        status: tm.status,
-        awardeeAffiliation: tm.awardeeAffiliation,
-        awardNumber: tm.awardNumber,
-        teams: [findTeam],
-      })
-    } else {
-      users[foundUserIndex].teams.push(findTeam)
-
-      if (findTeam.role === 'user') {
-        users[foundUserIndex].status = tm.status
-      }
-    }
-  })
-
-  const nameSorter = user =>
-    user && user.givenName && user.givenName.toLowerCase()
-
-  const surnameSorter = user =>
-    user && user.surname && user.surname.toLowerCase()
-
-  const usernameSorter = user =>
-    user && user.username && user.username.toLowerCase()
+const getOrganisationUsers = async organisation => {
+  const query = organisationUsersQuery(organisation.id)
+  const results = await query
 
   return {
-    ...organization,
-    users: {
-      metadata: { skip: 0, take: 10, total: users.length },
-      results: sortBy(users, [nameSorter, surnameSorter, usernameSorter]),
-    },
-    teams,
+    metadata: { skip: 0, take: 10, total: results.length },
+    results,
+  }
+}
+
+const searchOrganisationUsers = async (_, args, ctx) => {
+  const { organisationId, searchValue } = args
+
+  const query = organisationUsersQuery(organisationId)
+
+  if (searchValue) {
+    // ilike email explicitly otherwise it only works with an exact full match
+    query.andWhere(builder => {
+      builder.whereRaw(`document @@ to_tsquery('${searchValue}:*')`)
+      builder.orWhere('email', 'ilike', `%${searchValue}%`)
+    })
+  }
+
+  const results = await query
+
+  return {
+    metadata: { skip: 0, take: 10, total: results.length },
+    results,
   }
 }
 
@@ -160,10 +155,12 @@ module.exports = {
   Query: {
     getOrganisation,
     getOrganisations,
+    searchOrganisationUsers,
   },
   Organisation: {
-    teams: organisationTeams,
     collections: organisationCollections,
     publisherOptions,
+    teams: organisationTeams,
+    users: getOrganisationUsers,
   },
 }

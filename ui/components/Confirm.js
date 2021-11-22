@@ -3,14 +3,14 @@ import styled from 'styled-components'
 import PropTypes from 'prop-types'
 import { Button } from './common'
 
-import { Modal, ModalBody, ModalHeader, ModalFooter } from '../index'
+import { Modal as UIModal, ModalBody, ModalHeader, ModalFooter } from '../index'
 
 const Center = styled.div`
   text-align: center;
 `
 
-const ButtonRight = styled(Button)`
-  margin-left: auto;
+const Modal = styled(UIModal)`
+  min-height: unset;
 `
 
 const Confirm = ({
@@ -22,7 +22,7 @@ const Confirm = ({
   confirmText,
   cancelText,
 }) => (
-  <Modal isOpen={isOpen} role="dialog" width="500px">
+  <Modal isOpen={isOpen} onClose={hideModal} role="dialog" width="500px">
     <ModalHeader hideModal={hideModal} />
     <ModalBody>
       <Center>
@@ -33,20 +33,20 @@ const Confirm = ({
 
     <ModalFooter>
       <Button
-        data-test-id="confirmation-confirm"
-        onClick={confirmAction}
-        status="primary"
-      >
-        {confirmText}
-      </Button>
-      <ButtonRight
         data-test-id="confirmation-cancel"
         onClick={hideModal}
         outlined
         status="primary"
       >
         {cancelText}
-      </ButtonRight>
+      </Button>
+      <Button
+        data-test-id="confirmation-confirm"
+        onClick={confirmAction}
+        status="primary"
+      >
+        {confirmText}
+      </Button>
     </ModalFooter>
   </Modal>
 )

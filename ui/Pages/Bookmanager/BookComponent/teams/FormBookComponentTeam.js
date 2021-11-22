@@ -8,13 +8,13 @@ import UsersTable from './UsersTable'
 import { Accordion, SelectComponent, Button } from '../../../../components'
 import { mapOrder } from '../../../../common/utils'
 
-const Wraper = styled.div`
+const Wrapper = styled.div`
   display: flex;
   flex-direction: column;
   padding: ${th('gridUnit')};
 `
 
-const HorizontalWraper = styled.div`
+const HorizontalWrapper = styled.div`
   display: flex;
   flex-direction: row;
   justify-content: space-between;
@@ -30,9 +30,14 @@ const teamdata = members =>
     ...user,
   }))
 
-const cutOrganizationBook = (orgaizationTeam, bookTeam, bookComponentTeam) => {
+const cutOrganizationBook = (
+  organizationTeam,
+  organizationUserTeam,
+  bookTeam,
+  bookComponentTeam,
+) => {
   const orgNotbookTeam =
-    orgaizationTeam?.members.filter(el => {
+    organizationTeam?.members.filter(el => {
       return bookTeam.members.findIndex(x => x.user.id === el.user.id) === -1
     }) || []
 
@@ -42,9 +47,17 @@ const cutOrganizationBook = (orgaizationTeam, bookTeam, bookComponentTeam) => {
     )
   })
 
+  const isUserEnabled = x => {
+    const memberInUserTeam = organizationUserTeam.members.find(
+      member => member.user.id === x.user.id,
+    )
+
+    return memberInUserTeam.status === 'enabled'
+  }
+
   if (final) {
     return final
-      .filter(x => x.status === 'enabled')
+      .filter(x => isUserEnabled(x))
       .map(tm => ({
         value: tm.user.id,
         label: `${tm.user.givenName} ${tm.user.surname}`,
@@ -56,14 +69,16 @@ const cutOrganizationBook = (orgaizationTeam, bookTeam, bookComponentTeam) => {
 
 const findSpecifiedTeam = ({
   role,
-  orgaizationTeam,
+  organizationTeam,
+  organizationUserTeam,
   bookComponentTeam,
   bookTeam,
   allBookCompTeam,
 }) => {
   //  list of users of one team(from organization) except the ones assigned in the book
   const cutOrganizationBookTeams = cutOrganizationBook(
-    orgaizationTeam,
+    organizationTeam,
+    organizationUserTeam,
     bookTeam,
     bookComponentTeam,
   )
@@ -167,12 +182,12 @@ const Basic = ({
   return (
     <div>
       <Form onSubmit={handleSubmit}>
-        <Wraper>
+        <Wrapper>
           {values.teams?.map((team, index) => {
             return (
               <>
                 <Accordion key={team.id} label={`${team.name}s`} startExpanded>
-                  <HorizontalWraper>
+                  <HorizontalWrapper>
                     <UserSelect>
                       <Field
                         cacheOptions
@@ -186,8 +201,11 @@ const Basic = ({
                         name={`added[${team.role}]`}
                         options={findSpecifiedTeam({
                           role: team.role,
-                          orgaizationTeam: values.organizationTeams.find(
+                          organizationTeam: values.organizationTeams.find(
                             x => x.role === team.role,
+                          ),
+                          organizationUserTeam: values.organizationTeams.find(
+                            t => t.role === 'user',
                           ),
                           bookComponentTeam: team,
                           bookTeam: values.bookTeams.find(
@@ -231,7 +249,7 @@ const Basic = ({
                         Add Member
                       </Button>
                     </div>
-                  </HorizontalWraper>
+                  </HorizontalWrapper>
 
                   <UsersTable
                     data={teamdata(team.members)}
@@ -249,7 +267,7 @@ const Basic = ({
               </>
             )
           })}
-        </Wraper>
+        </Wrapper>
       </Form>
     </div>
   )
@@ -267,6 +285,7 @@ const BookTeams = withFormik({
     ) // todo: remove filter to show 2 roles
 
     const orderedArray = mapOrder(tempTeam, itemorder, 'role')
+
     return {
       teams: orderedArray,
       organizationTeams: values.organization?.teams,

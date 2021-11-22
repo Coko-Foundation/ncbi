@@ -1,10 +1,7 @@
 extend type User {
   givenName: String
   surname: String
-  status: String
   auth: Auth!
-  awardeeAffiliation: String
-  awardNumber: String
   ncbiAccountId: String
   organisations: [Organisation]
 }
@@ -54,7 +51,7 @@ input NcbiUserUpdateInput {
 
 type UserSearchInput {
   metadata: MetadataOutput!
-  results: [User!]
+  results: [User!]!
 }
 
 input UpdatePasswordInput {

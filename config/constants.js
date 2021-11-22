@@ -308,7 +308,9 @@ module.exports = {
     successDeleteOrg: 'Organization was deleted',
     successDeleteOrgs: 'Organizations were deleted',
     successNewOrg: 'Organization was created succesfully',
+    successRejectUser: "User $name's access request has been rejected",
     successUpdateOrg: 'Organization was updated succesfully',
+    successVerifyUser: "User $name's access request has been verified",
     succesUpdateMetadata: 'Metadata updated successfully',
     succesUpdateUser: ' User $name modified succesfully',
     usersStatusChange:

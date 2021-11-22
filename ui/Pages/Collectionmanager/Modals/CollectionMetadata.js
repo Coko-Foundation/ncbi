@@ -137,7 +137,7 @@ export default ({ collection }) => {
             />
           </DragAndDrop>
         </ModalBody>
-        <ModalFooter borderTop>
+        <ModalFooter>
           <Button
             color={th('colorPrimary')}
             data-test-id="save-collection-metadata"
