@@ -40,12 +40,10 @@ const CURRENT_USER = gql`
           name
           members {
             id
+            status
             user {
               id
             }
-            status
-            awardeeAffiliation
-            awardNumber
           }
         }
       }

@@ -1,11 +1,7 @@
-/* eslint-disable object-shorthand */
 /* eslint-disable react/prop-types */
 import React, { useState, useContext } from 'react'
-import { useMutation } from '@apollo/client'
-import { getOperationName } from '@apollo/client/utilities'
 import { ErrorText as uiErrorText } from '@pubsweet/ui'
 import styled from 'styled-components'
-import query from '../graphql'
 
 import {
   SelectInformation,
@@ -29,23 +25,17 @@ const ErrorText = styled(uiErrorText)`
 `
 
 export default ({
-  organization,
   selectedRows = [],
   setSelectedRows,
-  users,
+  users = [],
+
+  checkAll,
+  verifyUser,
+  rejectUser,
 }) => {
   const [modalIsOpen, setIsOpen] = useState(false)
   const { s } = useContext(ConstantsContext)
   const [userQuery, setQuery] = useState('verify')
-
-  const [verify, { loading: loadingVerify }] = useMutation(query.VERIFY_USER)
-  const [reject, { loading: loadingReject }] = useMutation(query.REJECT_USER)
-
-  const [checkAll, { loading: loadingAll }] = useMutation(
-    query.CHECKALL_ORGANISATION_USER,
-  )
-
-  const organisationId = organization?.id
 
   const options = [
     {
@@ -74,13 +64,32 @@ export default ({
     },
   ]
 
-  const mutationsLoading = loadingVerify || loadingReject || loadingAll
+  const disabled = users
+    .filter(usr => selectedRows.includes(usr.id))
+    .every(sel => sel.status === 'enabled' || sel.status === 'disabled')
 
-  const disabled =
-    mutationsLoading ||
-    users
-      .filter(usr => selectedRows.includes(usr.id))
-      .every(sel => sel.status === 'enabled' || sel.status === 'disabled')
+  const onConfirm = () => {
+    const selectedAll = selectedRows.includes('all')
+
+    if (selectedAll) {
+      const action = userQuery === 'accept' ? 'VERIFY' : 'REJECT'
+
+      checkAll(action).then(() => {
+        setSelectedRows([])
+        setIsOpen(false)
+      })
+    } else if (userQuery === 'accept') {
+      verifyUser(selectedRows).then(() => {
+        setIsOpen(false)
+        setSelectedRows([])
+      })
+    } else if (userQuery === 'reject') {
+      rejectUser(selectedRows).then(() => {
+        setIsOpen(false)
+        setSelectedRows([])
+      })
+    }
+  }
 
   return (
     <>
@@ -94,89 +103,16 @@ export default ({
         {s('pages.button.acceptUser')}
       </Dropdown>
 
-      {selectedRows.length ? (
+      {!!selectedRows.length && (
         <UpdateConfirmation
-          confirmAction={() => {
-            const selectedAll = selectedRows.includes('all')
-
-            if (selectedAll) {
-              checkAll({
-                refetchQueries: [
-                  getOperationName(query.GET_ORGANISATION_USERS),
-                ],
-                variables: {
-                  action: userQuery === 'accept' ? 'VERIFY' : 'REJECT',
-                  input: {
-                    organisationId,
-                  },
-                },
-              })
-                .then(() => {
-                  setSelectedRows([])
-                  setIsOpen(false)
-                })
-                .catch(res => {
-                  console.error(res)
-
-                  Notification({
-                    message: 'Could not update',
-                    type: 'danger',
-                    title: 'Error',
-                  })
-                })
-            } else {
-              userQuery === 'accept'
-                ? verify({
-                    refetchQueries: [
-                      getOperationName(query.GET_ORGANISATION_USERS),
-                    ],
-                    variables: {
-                      id: selectedRows,
-                      organisationId: organisationId,
-                    },
-                  })
-                    .then(param => {
-                      setIsOpen(false)
-                      setSelectedRows([])
-                    })
-                    .catch(res => {
-                      console.error(res)
-
-                      Notification({
-                        message: 'Could not update',
-                        type: 'danger',
-                        title: 'Error',
-                      })
-                    })
-                : reject({
-                    refetchQueries: [
-                      getOperationName(query.GET_ORGANISATION_USERS),
-                    ],
-                    variables: {
-                      id: selectedRows,
-                      organisationId: organisationId,
-                    },
-                  })
-                    .then(() => {
-                      setIsOpen(false)
-                      setSelectedRows([])
-                    })
-                    .catch(res => {
-                      console.error(res)
-
-                      Notification({
-                        message: 'Could not update',
-                        type: 'danger',
-                        title: 'Error',
-                      })
-                    })
-            }
-          }}
+          confirmAction={onConfirm}
           modalIsOpen={modalIsOpen}
           setIsOpen={setIsOpen}
           title={`Are you sure you want to ${userQuery} these users? `}
         />
-      ) : (
+      )}
+
+      {!selectedRows.length && (
         <SelectInformation modalIsOpen={modalIsOpen} setIsOpen={setIsOpen} />
       )}
     </>

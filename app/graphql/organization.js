@@ -115,6 +115,42 @@ const GET_ORGANIZATION = gql`
   }
 `
 
+const ORGANIZATION_USERS = gql`
+  query OrganisationUsers($organisationId: ID!, $searchValue: String) {
+    searchOrganisationUsers(
+      organisationId: $organisationId
+      searchValue: $searchValue
+    ) {
+      metadata {
+        total
+        skip
+        take
+      }
+      results {
+        id
+        username
+        email
+        givenName
+        surname
+        teams {
+          id
+          role
+          name
+          members {
+            id
+            user {
+              id
+            }
+            status
+            awardeeAffiliation
+            awardNumber
+          }
+        }
+      }
+    }
+  }
+`
+
 const ORGANIZATION_TEMPLATES = gql`
   ${BookSettingsTemplates}
 
@@ -137,5 +173,81 @@ const SAVE_BOOK_SETTINGS_TEMPLATE = gql`
   }
 `
 
+const UPDATE_USER = gql`
+  mutation UpdateUser($id: ID, $input: NcbiUserUpdateInput) {
+    updateNcbiUser(id: $id, input: $input) {
+      id
+      username
+      email
+      givenName
+      surname
+      # verificationAwardNumber
+    }
+  }
+`
+
+const VERIFY_USER = gql`
+  mutation VerifyUser($id: [ID!]!, $organisationId: ID!) {
+    verifyUsers(id: $id, organisationId: $organisationId) {
+      id
+      username
+      email
+      givenName
+      surname
+      # verificationAwardNumber
+    }
+  }
+`
+
+const REJECT_USER = gql`
+  mutation RejectUser($id: [ID!]!, $organisationId: ID!) {
+    rejectUsers(id: $id, organisationId: $organisationId) {
+      id
+      username
+      email
+      givenName
+      surname
+      # verificationAwardNumber
+    }
+  }
+`
+
+const CHECKALL_ORGANIZATION_USERS = gql`
+  mutation CheckAllOrganizationUsers(
+    $input: CheckAllOrganizationUser
+    $action: Actions!
+  ) {
+    checkAllOrganizationUsers(input: $input, action: $action)
+  }
+`
+
+const UPDATE_MEMBER_TEAMS = gql`
+  mutation UpdateMemberTeams($id: ID!, $members: [TeamMemberInput]) {
+    assignMembersToTeam(id: $id, members: $members) {
+      name
+      members {
+        id
+        user {
+          username
+          givenName
+          surname
+          id
+        }
+        status
+      }
+    }
+  }
+`
+
 /* eslint-disable-next-line import/prefer-default-export */
-export { GET_ORGANIZATION, ORGANIZATION_TEMPLATES, SAVE_BOOK_SETTINGS_TEMPLATE }
+export {
+  CHECKALL_ORGANIZATION_USERS,
+  GET_ORGANIZATION,
+  ORGANIZATION_TEMPLATES,
+  ORGANIZATION_USERS,
+  REJECT_USER,
+  SAVE_BOOK_SETTINGS_TEMPLATE,
+  UPDATE_MEMBER_TEAMS,
+  UPDATE_USER,
+  VERIFY_USER,
+}

@@ -3,7 +3,6 @@
 
 import React, { useState, useRef, useContext } from 'react'
 import { useMutation } from '@apollo/client'
-import { getOperationName } from '@apollo/client/utilities'
 import { omit } from 'lodash'
 
 import {
@@ -18,15 +17,26 @@ import {
 } from '../../../components'
 import { getDisplayName } from '../../../common/utils'
 import { UserGeneral } from '../Form'
-import query from '../graphql'
 import ConstantsContext from '../../../../app/constantsContext'
+import query from '../graphql'
+import {
+  ORGANIZATION_USERS,
+  UPDATE_USER,
+} from '../../../../app/graphql/organization'
 
 export default ({ editMode, organizationsList, rowData, setRowData }) => {
   const [modalIsOpen, setIsOpen] = useState(true)
   const modalRef = useRef(null)
 
   const [updateNcbiUser, { loading: updateingUser }] = useMutation(
-    query.UPDATE_USER,
+    UPDATE_USER,
+    {
+      refetchQueries: [
+        { query: query.GET_ALL_USERS },
+        { query: ORGANIZATION_USERS },
+        { query: query.GET_ORGANISATIONS },
+      ],
+    },
   )
 
   const { s } = useContext(ConstantsContext)
@@ -72,11 +82,9 @@ export default ({ editMode, organizationsList, rowData, setRowData }) => {
       : null
 
   return (
-    <Modal isOpen={modalIsOpen}>
-      <ModalHeader hideModal={() => closeModal()}>
-        {editMode && rowData.status === 'unverified'
-          ? s('form.pendingUserRequest')
-          : getDisplayName(rowData)}
+    <Modal isOpen={modalIsOpen} onClose={closeModal}>
+      <ModalHeader hideModal={closeModal}>
+        {getDisplayName(rowData)}
       </ModalHeader>
 
       <ModalMenu
@@ -112,11 +120,6 @@ export default ({ editMode, organizationsList, rowData, setRowData }) => {
 
             if (formData) {
               updateNcbiUser({
-                refetchQueries: [
-                  getOperationName(query.GET_ALL_USERS),
-                  getOperationName(query.GET_ORGANISATION_USERS),
-                  getOperationName(query.GET_ORGANISATIONS),
-                ],
                 variables: {
                   id: rowData.id,
                   input: omit(formData, 'organizations', 'id'),

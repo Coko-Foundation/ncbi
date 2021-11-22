@@ -39,6 +39,12 @@ const findSpecifiedTeam = (teams, teamname, exclude, allTeams) => {
 
   if (!foundTeam || foundTeam.length === 0) return []
 
+  const isEnabled = userId => {
+    const orgUserTeam = teams.find(t => t.role === 'user')
+    const member = orgUserTeam.members.find(m => m.user.id === userId)
+    return member?.status === 'enabled'
+  }
+
   //  current editors of the book
   const editors =
     allTeams.find(x => x.role === 'editor')?.members?.map(x => x.user.id) || []
@@ -55,7 +61,7 @@ const findSpecifiedTeam = (teams, teamname, exclude, allTeams) => {
   const finalTeam = foundTeam.members
     .filter(el => {
       return (
-        el.status === 'enabled' &&
+        isEnabled(el.user.id) &&
         exclude.members.findIndex(x => x.user.id === el.user.id) === -1
       )
     })

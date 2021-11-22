@@ -2,7 +2,6 @@
 import React, { useContext, useRef } from 'react'
 import styled from 'styled-components'
 import { useMutation } from '@apollo/client'
-import { getOperationName } from '@apollo/client/utilities'
 import PropTypes from 'prop-types'
 
 import {
@@ -43,9 +42,6 @@ const AccessModal = ({ currentUser, modalIsOpen, hideModal }) => {
 
             if (formData) {
               updateUserTeam({
-                refetchQueries: [
-                  getOperationName(query.GET_ORGANISATION_USERS),
-                ],
                 variables: {
                   id: formData.organisation.teams.find(tm => tm.role === 'user')
                     .id,
