@@ -2,7 +2,6 @@
 /* eslint-disable no-await-in-loop */
 const {
   NcbiNotificationMessage,
-  // ActivityLog,
   Book,
   Organisation,
 } = require('@pubsweet/models')
@@ -16,9 +15,6 @@ const HandleNcbiMessage = require('./handleNcbiMessage')
 const { PackageCollection, Domain } = require('..')
 
 const FileService = require('../file/fileService')
-// const { getPubsub } = pubsubManager
-
-// const logger = getRawLogger()
 
 class FtpSubmitPackage extends HandleNcbiMessage {
   remoteFolderPath = '/submit'
@@ -92,7 +88,12 @@ class FtpSubmitPackage extends HandleNcbiMessage {
       opt.chapter = submitMeta.chapterId
     }
 
-    iteration = await PackageCollection.sendForConversion(type, [source], opt)
+    iteration = await PackageCollection.sendForConversion(
+      type,
+      [source],
+      opt,
+      this.trx,
+    )
 
     const { value } = await iteration.next()
 

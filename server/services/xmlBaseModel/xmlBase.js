@@ -9,7 +9,7 @@ class XmlBase {
   constructor(path, options) {
     this.path = path
     this.cheerio = cheerio
-    this.options = options
+    this.options = options || {}
     return this.parseXml()
   }
 

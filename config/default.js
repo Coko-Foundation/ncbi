@@ -66,7 +66,7 @@ module.exports = {
     ],
     logger,
     pool: { idleTimeoutMillis: 1000, max: 10, min: 0 },
-    acquireConnectionTimeout: 120000,
+    acquireConnectionTimeout: 850000,
     tokenExpiresIn: '360 days',
     useJobQueue: false,
   },

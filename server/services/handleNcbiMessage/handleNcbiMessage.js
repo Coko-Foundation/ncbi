@@ -55,7 +55,7 @@ class HandleNcbiMessage {
   // eslint-disable-next-line class-methods-use-this
   checkIfTagExists(src, tag) {
     // eslint-disable-next-line no-useless-escape
-    const re = `\.+<${tag} \.+>\.+<\\/${tag}>`
+    const re = `\.+<${tag} \.+>\.+`
     return new RegExp(re, 's').test(src)
   }
 
@@ -71,7 +71,7 @@ class HandleNcbiMessage {
         this.extract.filesCategory[id].convertedFile.id,
       )
 
-      if (this.checkIfTagExists(content.toString(), 'book')) {
+      if (content.toString().substring(0, 100).includes('<book>')) {
         parsedData = new Book(content.toString())
       } else {
         parsedData = new BookPartWrapper(content.toString())

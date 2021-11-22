@@ -86,7 +86,7 @@ const UsersTable = ({
             <TableLocalData
               columns={[checkboxColumn].concat(columns)}
               dataTable={data || []}
-              headerHeight="0"
+              disableHeader
               props={props}
               rowHeight="40"
               selectedRows={inerSelectedRows}

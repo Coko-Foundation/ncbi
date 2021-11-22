@@ -20,7 +20,7 @@ const request = async ({ clientOptions, ...options }) => {
   }
 
   const onSuccess = response => {
-    logger.info('Request successful:', response)
+    // logger.info('Request successful:', response)
     return response
   }
 
