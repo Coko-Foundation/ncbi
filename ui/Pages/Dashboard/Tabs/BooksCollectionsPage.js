@@ -428,10 +428,19 @@ const BooksCollectionsPage = ({
                 { value: 'new-book', label: s('status.newBook') },
                 { value: 'converting', label: s('status.converting') },
                 { value: 'in-production', label: s('status.inProduction') },
-                { value: 'error', label: s('status.error') },
+                { value: 'tagging', label: s('status.tagging') },
                 { value: 'preview', label: s('status.preview') },
                 { value: 'in-review', label: s('status.inReview') },
                 { value: 'published', label: s('status.published') },
+                {
+                  value: 'conversion-errors',
+                  label: s('status.conversionErrors'),
+                },
+                { value: 'loading-errors', label: s('status.loadingErrors') },
+                {
+                  value: 'submission-errors',
+                  label: s('status.submissionErrors'),
+                },
               ]}
               placeholder="Status"
             />
