@@ -306,13 +306,14 @@ const RowElement = React.forwardRef(
 
     if (divisionName === 'body' && tocStatusShow) {
       if (book?.settings?.toc?.order_chapters_by === 'title') {
-        showTOCLabel =
-          get(row, book?.settings?.toc?.order_chapters_by) === 'Untitled'
+        showTOCLabel = get(row, 'title') === 'Untitled'
       } else if (
         book?.settings?.toc?.order_chapters_by !== 'manual' &&
         row.componentType !== 'part'
       ) {
-        showTOCLabel = !get(row, book?.settings?.toc?.order_chapters_by)
+        // To be here, order_chapters_by must be 'number'
+        // Check if there is a chapter number assigned.
+        showTOCLabel = !get(row, 'metadata.chapter_number')
       }
     }
 
