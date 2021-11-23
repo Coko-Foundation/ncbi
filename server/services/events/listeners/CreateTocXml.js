@@ -14,13 +14,13 @@ const FileService = require('../../file/fileService')
 
 const logger = getRawLogger()
 class CreateTocXml {
-  async handle({ data: bookComponents }) {
-    for (let i = 0, len = bookComponents.length; i < len; i++) {
-      logger.info(`Create Toc for book: ${bookComponents[i].bookId}`)
+  async handle({ books }) {
+    for (let i = 0, len = books.length; i < len; i++) {
+      logger.info(`Create Toc for book: ${books[i]}`)
 
-      const content = await XmlFactory.createToc(bookComponents[i].bookId)
+      const content = await XmlFactory.createToc(books[i])
 
-      const book = await Book.query().findOne({ id: bookComponents[i].bookId })
+      const book = await Book.query().findOne({ id: books[i] })
 
       // In the Book, the "fileToc" is NULL if there is no associated TOC xml file
       // ready to be sent.

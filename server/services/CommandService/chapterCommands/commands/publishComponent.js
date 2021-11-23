@@ -131,6 +131,7 @@ class PublishComponent {
 
       Events.notify('published', {
         data: [bookComponent],
+        books: [bookComponent.bookId],
         user: this.userId,
       })
 

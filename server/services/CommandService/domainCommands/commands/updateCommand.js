@@ -124,6 +124,7 @@ class UpdateCommand {
       if (bookComponent !== undefined) {
         Events.notify('BookUpdated', {
           data: [bookComponent],
+          books: [bookComponent.bookId],
         })
       }
 
