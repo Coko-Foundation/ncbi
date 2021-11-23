@@ -15,7 +15,7 @@ exports.up = async knex => {
       for (let i = 0, len = ncbiNotificationMessage.length; i < len; i++) {
         // eslint-disable-next-line no-await-in-loop
         const bookComponent = await BookComponent.query(trx).findOne({
-          id: ncbiNotificationMessage[i].bookComponentId,
+          id: ncbiNotificationMessage[i].bcmsId,
         })
 
         if (bookComponent) {
