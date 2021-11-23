@@ -2,18 +2,18 @@ const { BookComponent, BookComponentFile, Book } = require('@pubsweet/models')
 
 class SubmitComponent {
   constructor(data) {
-    this.id = data.id
+    this.alias = data.alias
     this.transaction = data.transaction || null
   }
 
   // eslint-disable-next-line class-methods-use-this
   title() {
-    return `Chapter Submit Command for bookComponent ${this.id}`
+    return `Chapter Submit Command for bookComponent alias: ${this.alias}`
   }
 
   async run() {
     const bookComponent = await BookComponent.query(this.transaction).findOne({
-      id: this.id,
+      alias: this.alias,
     })
 
     const book = await Book.query(this.transaction).findOne({

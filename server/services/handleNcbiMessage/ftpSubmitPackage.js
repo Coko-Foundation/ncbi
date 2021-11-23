@@ -97,12 +97,12 @@ class FtpSubmitPackage extends HandleNcbiMessage {
 
     const { value } = await iteration.next()
 
-    value.bookComponentId = createdBookComponent.id
+    value.bcmsId = createdBookComponent.alias
 
     await iteration.next()
 
     const chapter = new Chapter({
-      id: createdBookComponent.id,
+      alias: createdBookComponent.alias,
       transaction: this.trx,
     })
 

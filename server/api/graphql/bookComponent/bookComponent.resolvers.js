@@ -194,7 +194,7 @@ const submitBookComponents = async (_, { bookComponents }, context) => {
         }
 
         const fileIds = bcf.map(bcVer => {
-          bcFileMapper[bcVer.fileId] = bc.id
+          bcFileMapper[bcVer.fileId] = bc.alias
           return bcVer.fileId
         })
 
@@ -249,10 +249,10 @@ const submitBookComponents = async (_, { bookComponents }, context) => {
         },
       })
 
-      data.bookComponentId = bcFileMapper[data.files[0].id]
+      data.bcmsId = bcFileMapper[data.files[0].id]
 
       const chapter = new Chapter({
-        id: bcFileMapper[data.files[0].id],
+        alias: bcFileMapper[data.files[0].id],
         transaction: trx,
       })
 

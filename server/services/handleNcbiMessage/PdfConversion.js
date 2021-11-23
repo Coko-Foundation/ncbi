@@ -22,7 +22,7 @@ class PdfConversion extends BookComponentConversion {
       })
 
       const { bookId } = await BookComponent.query().findOne({
-        id: notificationData.bookComponentId,
+        alias: notificationData.bcmsId,
       })
 
       if (parsedData) {

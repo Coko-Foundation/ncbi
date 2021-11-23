@@ -1,8 +1,12 @@
 /* eslint-disable no-param-reassign */
 /* eslint-disable no-await-in-loop */
 const config = require('config')
-const fs = require('fs')
-const { NcbiNotificationMessage, Errors } = require('@pubsweet/models')
+
+const {
+  NcbiNotificationMessage,
+  Errors,
+  BookComponent,
+} = require('@pubsweet/models')
 
 const PackageFactory = require('./packageFactory')
 
@@ -62,13 +66,17 @@ class PackageCollection {
           yield packageInstance
         }
 
+        const { id } = await BookComponent.query(transaction).findOne({
+          alias: packageInstance.bcmsId,
+        })
+
         await Errors.query(transaction)
           .patch({ history: true })
-          .where({ bookComponentId: packageInstance.bookComponentId })
+          .where({ bookComponentId: id })
 
         await NcbiNotificationMessage.query(transaction)
           .patch({
-            bookComponentId: packageInstance.bookComponentId,
+            bcmsId: packageInstance.bcmsId,
             uploaded: true,
           })
           .findOne({

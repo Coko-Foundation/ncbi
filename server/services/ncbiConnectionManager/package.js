@@ -28,7 +28,7 @@ class Package {
       recipients: { failure: USER_EMAIL, success: USER_EMAIL },
     }
 
-    this.bookComponentId = null
+    this.bcmsId = null
   }
 
   // eslint-disable-next-line class-methods-use-this

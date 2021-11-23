@@ -20,13 +20,12 @@ class BookComponentConversion extends HandleNcbiMessage {
 
     const parsedData = await this.extractDatafromConvertedFile()
 
-    const { bookComponentId } = await NcbiNotificationMessage.query(
-      this.trx,
-    ).findOne({
+    const { bcmsId } = await NcbiNotificationMessage.query(this.trx).findOne({
       jobId: this.notification.data.id,
     })
 
     const {
+      id,
       bookId,
       metadata,
       ownerId,
@@ -34,7 +33,7 @@ class BookComponentConversion extends HandleNcbiMessage {
       componentType,
       abstract,
     } = await BookComponent.query(this.trx).findOne({
-      id: bookComponentId,
+      alias: bcmsId,
     })
 
     const book = await Book.query(this.transaction).findOne({
@@ -51,7 +50,7 @@ class BookComponentConversion extends HandleNcbiMessage {
             : '',
           componentType: parsedData.type,
           files: await this.transformFiles(this.notification.data.id, ownerId),
-          id: bookComponentId,
+          id,
           metadata: {
             ...parsedData.metadata,
             book_component_id: parsedData.id,
@@ -73,7 +72,7 @@ class BookComponentConversion extends HandleNcbiMessage {
         })
       : new Chapter({
           transaction: this.trx,
-          id: bookComponentId,
+          id,
           metadata,
           title,
           abstract,
