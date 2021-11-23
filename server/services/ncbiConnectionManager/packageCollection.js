@@ -6,8 +6,12 @@ const {
 
 const logger = getRawLogger()
 const config = require('config')
-const fs = require('fs')
-const { NcbiNotificationMessage, Errors } = require('@pubsweet/models')
+
+const {
+  NcbiNotificationMessage,
+  Errors,
+  BookComponent,
+} = require('@pubsweet/models')
 
 const PackageFactory = require('./packageFactory')
 
@@ -68,6 +72,10 @@ class PackageCollection {
         if (upload) {
           yield packageInstance
         }
+
+        const { id } = await BookComponent.query(transaction).findOne({
+          alias: packageInstance.bcmsId,
+        })
 
         await Errors.query(transaction)
           .patch({ history: true })
