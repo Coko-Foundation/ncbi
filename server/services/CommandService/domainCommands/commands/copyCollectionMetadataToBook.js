@@ -1,5 +1,4 @@
 /* eslint-disable no-param-reassign */
-/* eslint-disable no-await-in-loop */
 const { Book, Collection, File } = require('@pubsweet/models')
 
 class CopyCollectionMetadataToBook {
@@ -29,7 +28,7 @@ class CopyCollectionMetadataToBook {
     // https://gitlab.coko.foundation/ncbi/ncbi/-/issues/813
     //
 
-    if (bookToUpdate.settings.chapterIndependently) {
+    if (bookToUpdate.settings.chapterIndependently === true) {
       // Chapter books
       // All workflows : Copy cover, publisher name, publisher location.
       const cover = await File.query().findOne({
