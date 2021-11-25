@@ -46,15 +46,6 @@ class PublishComponent {
   }
 
   async validate() {
-    const bookComponent = await BookComponent.query(this.transaction).findOne({
-      id: this.id,
-    })
-
-    if (bookComponent.status !== 'preview') {
-      logger.info(' Status is not in preview')
-      return false
-    }
-
     const loadingErrors = await Errors.query(this.transaction)
       .distinctOn('severity')
       .where({
@@ -119,13 +110,19 @@ class PublishComponent {
 
       await domain.executeCommand('update')
 
-      const domainChapter = new Chapter({
-        bookComponent,
-        publishType: 'publish',
-        transaction: this.transaction,
-      })
+      if (bookComponent.componentType === 'toc') {
+        logger.info(`Start sending Toc xml to be previewed`)
+        const domainToc = new Domain({ bookComponent })
+        await domainToc.executeCommand('sendTocPMC')
+      } else {
+        const domainChapter = new Chapter({
+          bookComponent,
+          publishType: 'publish',
+          transaction: this.transaction,
+        })
 
-      await domainChapter.executeCommand('ingestToPMC')
+        await domainChapter.executeCommand('ingestToPMC')
+      }
 
       await this.updateStatus('published')
 

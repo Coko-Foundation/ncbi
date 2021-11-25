@@ -147,11 +147,10 @@ const StyledButton = styled(UIButton)`
       cursor: not-allowed;
     }
   }
+`
 
-  > span,
-  div {
-    padding: ${grid(0.5)} 0;
-  }
+const ChildrenWrapper = styled.div`
+  padding: ${grid(0.5)} 0;
 `
 
 const VerticalSeparator = styled.div`
@@ -164,7 +163,7 @@ const VerticalSeparator = styled.div`
     props.hasLine &&
     props.linePosition === 'right' &&
     `2px solid ${props.theme.colorBorder}`};
-  margin: 0 ${props => (props.hasLine ? grid(1) : grid(0.5))};
+  margin: 4px ${props => (props.hasLine ? grid(1) : grid(0.5))};
 `
 
 const Icon = styled(UIIcon)`
@@ -176,10 +175,7 @@ const IconWraper = styled.div`
   align-content: center;
   align-items: center;
   justify-content: center;
-
-  > span {
-    padding: 0;
-  }
+  padding: 0 0;
 `
 
 const Button = props => {
@@ -264,7 +260,7 @@ const Button = props => {
         <IconComponent hasChildren={!!children} />
       )}
 
-      <span>{children}</span>
+      <ChildrenWrapper>{children}</ChildrenWrapper>
 
       {icon && iconPosition === 'end' && (
         <IconComponent hasChildren={!!children} />

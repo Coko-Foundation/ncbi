@@ -52,6 +52,10 @@ const bookComponent = {
   published: [
     {
       by: ['isSysAdmin', 'userIsEditor', 'userIsAuthor'],
+      status: 'publishing',
+    },
+    {
+      by: ['isSysAdmin', 'userIsEditor', 'userIsAuthor'],
       status: 'new-version',
     },
     {
