@@ -30,7 +30,7 @@ class ParseUploadedFile {
       const content = await FileService.getSourceToBuffer(files.id)
       let parsedData = ''
 
-      if (content.toString().substring(0, 100).includes('<book>')) {
+      if (this.checkIfTagExists(content.toString().substring(0, 500), 'book')) {
         parsedData = new Book(content.toString())
       } else {
         parsedData = new BookPartWrapper(content.toString())
@@ -73,7 +73,7 @@ class ParseUploadedFile {
         return await chapter.executeCommand('update')
       })
 
-      if (content.toString().substring(0, 100).includes('<book>')) {
+      if (this.checkIfTagExists(content.toString().substring(0, 500), 'book')) {
         await BookModel.query()
           .patch({ title: parsedData.bookTitle })
           .findOne({ id: bookId })
@@ -83,6 +83,12 @@ class ParseUploadedFile {
         id: UpdatedBookComponent.id,
       })
     }
+  }
+
+  checkIfTagExists(src, tag) {
+    // eslint-disable-next-line no-useless-escape
+    const re = `\.+<${tag}[> ]\.+`
+    return new RegExp(re, 'si').test(src)
   }
 }
 
