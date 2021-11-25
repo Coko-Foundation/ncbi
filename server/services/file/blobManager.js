@@ -43,11 +43,16 @@ class BlobManager {
         this.bufferSize,
         async (err, size, blobStream) => {
           if (err) {
+            logger.error(`error creating stream: ${err}`)
             reject(err)
             return
           }
 
           if (this.end) blobStream.on('end', this.end)
+
+          blobStream.on('error', error => {
+            logger.error(`blob error: ${error}`)
+          })
 
           resolve(blobStream)
 

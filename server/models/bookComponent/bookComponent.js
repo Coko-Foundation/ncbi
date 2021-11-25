@@ -260,6 +260,7 @@ class BookComponent extends BaseModel {
             'preview',
             'in-review',
             'approve',
+            'unpublished',
             'published',
             'publishing',
             'publish-failed',
