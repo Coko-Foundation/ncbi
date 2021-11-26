@@ -14,6 +14,7 @@ const FileService = require('../../../file/fileService')
 const DivisionService = require('../../../division/divisionService')
 const BookComponentOrder = require('../../../bookComponent/bookComponentOrder')
 const { domainRequest } = require('../../../axiosService')
+const { model: Events } = require('../../../events/eventService')
 
 class UpdateCommand {
   // eslint-disable-next-line class-methods-use-this
@@ -59,7 +60,7 @@ class UpdateCommand {
     )
 
     if (status === 204 && !isEmpty(this.data)) {
-      let cover = {}
+      let cover = null
 
       if (this.fileCover instanceof Promise) {
         const { filename, createReadStream: stream } = await this.fileCover
@@ -100,6 +101,13 @@ class UpdateCommand {
           id: model.id,
         },
       )
+
+      if (collectionResult) {
+        Events.notify('CollectionUpdated', {
+          domains: [collectionResult.alias],
+          cover,
+        })
+      }
 
       // eslint-disable-next-line no-return-await
       return await collectionResult.getFile(this.transaction)

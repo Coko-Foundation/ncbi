@@ -54,8 +54,8 @@ class UpdateCommand {
     )
 
     if (status === 204 && !isEmpty(this.data)) {
-      let cover = {}
-      let abstractfile = {}
+      let cover = null
+      let abstractfile = null
 
       if (this.fileCover instanceof Promise) {
         const { filename, createReadStream: stream } = await this.fileCover
@@ -115,16 +115,10 @@ class UpdateCommand {
         id: book.id,
       })
 
-      const bookComponent = await BookComponent.query(this.transaction).findOne(
-        {
-          bookId: bookResult.id,
-        },
-      )
-
-      if (bookComponent !== undefined) {
+      if (updatedBook) {
         Events.notify('BookUpdated', {
-          data: [bookComponent],
-          books: [bookComponent.bookId],
+          domains: [book.alias],
+          cover,
         })
       }
 

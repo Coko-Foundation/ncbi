@@ -9,19 +9,21 @@ const {
 
 const { XmlFactory } = require('../..')
 const BookComponent = require('../../../models/bookComponent/bookComponent')
+const Book = require('../../../models/book/book')
 const FileService = require('../../file/fileService')
 
 const logger = getRawLogger()
 class CreateTocXml {
-  async handle({ books }) {
-    for (let i = 0, len = books.length; i < len; i++) {
-      logger.info(`Create Toc for book: ${books[i]}`)
+  async handle({ domains }) {
+    for (let i = 0, len = domains.length; i < len; i++) {
+      logger.info(`Create Toc for book: ${domains[i]}`)
 
-      const content = await XmlFactory.createToc(books[i])
+      const book = await Book.query().findOne({ alias: domains[i] })
+      const content = await XmlFactory.createToc(book.id)
 
       const tocComponent = await BookComponent.query().findOne({
         componentType: 'toc',
-        bookId: books[i],
+        bookId: book.id,
       })
 
       const file = await FileService.write({
