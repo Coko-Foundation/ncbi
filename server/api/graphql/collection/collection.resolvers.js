@@ -99,7 +99,9 @@ const createCustomGroup = async (_, { id, input }, ctx) => {
       const newCollectionGroup = await Collection.query(trx).insert({
         ...input,
         ownerId: ctx.user,
-        collectionType: 'customGroup',
+        settings: {
+          isCollectionGroup: true,
+        },
       })
 
       const parentCollection = (await Collection.query(trx).findOne({ id }))
@@ -202,6 +204,20 @@ const updateCollectionOrder = async (
   })
 }
 
+const getFundedCollectionsOfOtherOrganisations = (_, { organisationId }) => {
+  return Collection.query()
+    .select('collections.*')
+    .leftJoin(
+      'organisations',
+      'organisations.id',
+      'collections.organisation_id',
+    )
+    .where({ collectionType: 'funded' })
+    .whereJsonSupersetOf('organisations.settings:type', { funder: true })
+    .whereNot('organisationId', organisationId)
+    .orderBy('organisations.name')
+}
+
 module.exports = {
   Collection: {
     // async teams(collection, _, ctx) {
@@ -293,5 +309,6 @@ module.exports = {
     getCollections,
     getCollection,
     getDashboard,
+    getFundedCollectionsOfOtherOrganisations,
   },
 }

@@ -1,16 +1,15 @@
 /* eslint-disable no-param-reassign */
 const { UserInputError } = require('apollo-server-express')
-
-const has = require('lodash/has')
-const get = require('lodash/get')
 const omit = require('lodash/omit')
 const merge = require('lodash/merge')
 const cloneDeep = require('lodash/cloneDeep')
 const isEmpty = require('lodash/isEmpty')
 
 const { Collection, BookComponent, File } = require('@pubsweet/models')
-const FileService = require('../../../file/fileService')
+const db = require('@pubsweet/db-manager/src/db')
 
+const FileService = require('../../../file/fileService')
+const DomainTranslation = require('../../../domainTranslation/domainTranslation')
 const DivisionService = require('../../../division/divisionService')
 const BookComponentOrder = require('../../../bookComponent/bookComponentOrder')
 const { domainRequest } = require('../../../axiosService')
@@ -20,16 +19,6 @@ class UpdateCommand {
   // eslint-disable-next-line class-methods-use-this
   title() {
     return 'Domain Collection Update Command'
-  }
-
-  ncbi = {
-    attributes: {
-      'toc-pub-info': 'data.settings.toc.fullBookCitations',
-      'collection-auto-rebuild': 'groupBooksBy',
-      'collection-sort': 'data.settings.order_books_by',
-      'collection-group': 'collectionGroup',
-    },
-    properties: {},
   }
 
   constructor(data) {
@@ -82,13 +71,38 @@ class UpdateCommand {
         })
       }
 
-      const updatedCollection = await Collection.query(this.transaction)
-        .patch({
-          ...this.data,
-          settings: merge(cloneDeep(model.settings), this.data.settings),
-        })
-        .findOne({ id: this.id })
-        .returning('*')
+      const updatedCollection = await Collection.query(
+        this.transaction,
+      ).patchAndFetchById(this.id, {
+        ...this.data,
+        settings: merge(cloneDeep(model.settings), this.data.settings),
+      })
+
+      // These settings need to apply to all books that belong to the collection
+      // If you edit which settings do that, make sure to also update the path
+      // where a book is added to a collection, as it should inherit the collection's settings
+      const settingsThatApplyToAllCollectionBooks = ['approvalOrgAdminEditor']
+
+      await Promise.all(
+        settingsThatApplyToAllCollectionBooks.map(async setting => {
+          const originalValue = model.settings[setting]
+          const newValue = updatedCollection.settings[setting]
+
+          let updateQuery = `
+            UPDATE books
+            SET settings = jsonb_set(settings, '{${setting}}', '${newValue}'::jsonb)
+            WHERE collection_id = '${this.id}'
+          `
+
+          if (setting === 'approvalOrgAdminEditor') {
+            updateQuery += ` AND settings @> '{ "chapterIndependently": false }'`
+          }
+
+          if (originalValue !== newValue) {
+            await db.raw(updateQuery)
+          }
+        }),
+      )
 
       // check and update if needed
       await this.updateComponentsOrder(updatedCollection, model)
@@ -118,65 +132,17 @@ class UpdateCommand {
     }
 
     if (status === 500) {
-      throw new Error('Creating ncbi Book Request failed ', data.body)
+      throw new Error('Creating ncbi Book Request failed', data.body)
     }
 
     throw new Error('Could not update Collection domain')
   }
 
-  groupBooksBy() {
-    return this.data.settings.group_books_by === 'customGroupTitles'
-      ? 'no'
-      : 'yes'
-  }
-
-  collectionGroup() {
-    if (this.data.settings.group_books === false) return 'NONE'
-    if (this.data.settings.group_books_by === 'customGroupTitles') return 'NONE'
-    return this.data.settings.group_books_by
-  }
-
   update(domain) {
-    const properties = {}
-
-    // eslint-disable-next-line no-restricted-syntax
-    for (const key of Object.keys(this.ncbi.properties)) {
-      properties[key] = get(this, this.ncbi.properties[key], false)
-    }
-
-    domain.properties = { ...domain.properties, ...properties }
-
-    domain.attributes = domain.attributes
-      .map(attr => {
-        if (has(this, this.ncbi.attributes[attr.name])) {
-          attr.value = get(this, this.ncbi.attributes[attr.name])
-
-          if (
-            get(this, this.ncbi.attributes[attr.name]) === true ||
-            get(this, this.ncbi.attributes[attr.name]) === false
-          ) {
-            attr.value =
-              get(this, this.ncbi.attributes[attr.name]) === true ? 'yes' : 'no'
-          }
-        } else if (
-          typeof this[this.ncbi.attributes[attr.name]] === 'function'
-        ) {
-          attr.value = this[this.ncbi.attributes[attr.name]]()
-        } else {
-          return null
-        }
-
-        const valueId = attr.restrictions.find(v => v.value === attr.value)
-        attr.value_id = valueId ? valueId.id : attr.value_id
-
-        return {
-          name: attr.name,
-          value: attr.value_id,
-        }
-      })
-      .filter(attr => attr != null)
-
-    return domain
+    return DomainTranslation.createCollectionDomainUpdateObjectFromData(
+      domain,
+      this.data,
+    )
   }
 
   async updateComponentsOrder(restUpdate, book) {

@@ -1,5 +1,5 @@
 /* eslint-disable react/prop-types */
-import React from 'react'
+import React, { useMemo } from 'react'
 import styled, { css } from 'styled-components'
 import { ErrorMessage } from 'formik'
 
@@ -15,6 +15,8 @@ import {
   NumberInput,
   DateInput,
 } from '../common'
+
+import Editor from '../wax/Editor'
 
 // #region styled
 
@@ -44,6 +46,17 @@ const FieldWithError = styled.div`
   flex-direction: column;
   padding: 0;
   width: 100%;
+`
+
+const EditorWrapper = styled.div`
+  /* wax toolbar */
+  > div:nth-child(2) > div:first-child {
+    z-index: 0;
+  }
+
+  div[contenteditable] {
+    line-height: ${th('lineHeightBase')};
+  }
 `
 
 // #endregion styled
@@ -256,7 +269,7 @@ export const NumberInputComponent = props => {
 
 export const RadioComponent = props => {
   const { field, form, onChange, ...rest } = props
-  const { name } = field
+  const { name, value } = field
   const { setFieldTouched, setFieldValue } = form
 
   const handleBlur = () => {
@@ -274,10 +287,38 @@ export const RadioComponent = props => {
         name={name}
         onBlur={handleBlur}
         onChange={handleChange}
+        value={value}
         {...rest}
       />
 
       <ErrorMessage component={Error} name={name} />
     </div>
+  )
+}
+
+export const EditorComponent = props => {
+  const { field, form, label, required, ...rest } = props
+  const { name, value } = props
+  const { setFieldValue } = form
+
+  const Wax = useMemo(
+    () => (
+      <Editor
+        inline
+        name={name}
+        onChange={data => setFieldValue(name, data)}
+        value={value}
+        {...rest}
+      />
+    ),
+    [],
+  )
+
+  return (
+    <EditorWrapper>
+      <Label required={required} value={label} />
+      {Wax}
+      <ErrorMessage component={Error} name={name} />
+    </EditorWrapper>
   )
 }

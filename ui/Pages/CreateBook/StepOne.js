@@ -4,8 +4,9 @@ import styled from 'styled-components'
 import { Formik, Form } from 'formik'
 import * as yup from 'yup'
 import { v4 as uuid } from 'uuid'
+import { components } from 'react-select'
 
-import { grid } from '@pubsweet/ui-toolkit'
+import { grid, th } from '@pubsweet/ui-toolkit'
 
 import { Button } from '../../components/common'
 import FormSection from '../../components/common/FormSection'
@@ -34,50 +35,26 @@ const ButtonWrapper = styled.div`
   display: flex;
   justify-content: end;
 `
+
+const CustomOptionWrapper = styled.div`
+  display: flex;
+  justify-content: space-between;
+`
+
+const CustomOptionLabel = styled.div`
+  display: inline;
+`
+
+const CustomOptionOrganization = styled.div`
+  background-color: gray;
+  border-radius: 3px;
+  color: ${th('colorTextReverse')};
+  display: inline;
+  font-size: ${th('fontSizeBaseSmall')};
+  line-height: ${th('lineHeightBaseSmall')};
+  padding: ${grid(0.25)};
+`
 // #endregion styled
-
-// #region options
-const submissionTypeOptions = [
-  {
-    label: 'Whole book',
-    value: 'wholeBook',
-  },
-  {
-    label: 'Individual chapters',
-    value: 'individualChapters',
-  },
-]
-
-const conversionWorkflowOptions = [
-  {
-    label: 'Word',
-    value: 'word',
-  },
-  {
-    label: 'PDF',
-    value: 'pdf',
-  },
-  {
-    label: 'XML',
-    value: 'xml',
-  },
-]
-
-const fundedContentTypeOptions = [
-  {
-    label: 'Author manuscript',
-    value: 'authorManuscript',
-  },
-  {
-    label: 'Published PDF',
-    value: 'publishedPDF',
-  },
-  {
-    label: 'Prepublication draft',
-    value: 'prepublicationdraft',
-  },
-]
-// #endregion options
 
 // #region form-setup
 const validations = yup.object().shape({
@@ -96,12 +73,33 @@ const validations = yup.object().shape({
 })
 // #endregion form-setup
 
+/* eslint-disable react/prop-types */
+const CustomOption = ({ children, data, ...rest }) => {
+  const { label, organization } = data
+
+  return (
+    <components.Option data={data} {...rest}>
+      <CustomOptionWrapper>
+        <CustomOptionLabel>{label}</CustomOptionLabel>
+
+        {organization && (
+          <CustomOptionOrganization>
+            Organization: {organization}
+          </CustomOptionOrganization>
+        )}
+      </CustomOptionWrapper>
+    </components.Option>
+  )
+}
+/* eslint-enable react/prop-types */
+
 const StepOne = props => {
   const {
     className,
 
     acceptedWorkflows,
     collectionOptions,
+    isBothPublisherAndFunderOrganization,
     onSubmit,
     organizationId,
     publisherOptions,
@@ -109,19 +107,8 @@ const StepOne = props => {
   } = props
 
   const { s } = useContext(ConstantsContext)
-
-  const initialSubmissionTypeOptions = submissionTypeOptions.map(option => ({
-    ...option,
-    disabled: false,
-  }))
-
-  const workflowOptions = conversionWorkflowOptions.map(option => ({
-    ...option,
-    disabled: !acceptedWorkflows.includes(option.value),
-  }))
-
-  const [typeOptions, setTypeOptions] = useState(initialSubmissionTypeOptions)
   const [submissionTypeKey, setSubmissionTypeKey] = useState(uuid())
+  const [workflowKey, setWorkflowKey] = useState(uuid())
 
   const initialFormValues = {
     collection: null,
@@ -135,18 +122,6 @@ const StepOne = props => {
     title: '',
   }
 
-  // const initialFormValues = {
-  //   collection: null,
-  //   contentType: null,
-  //   conversionWorkflow: 'word',
-  //   publisher:
-  //     (publisherOptions.length === 1 && publisherOptions[0].value) ||
-  //     publisherOptions.find(option => option.value === organizationId)?.value ||
-  //     publisherOptions[0].value,
-  //   submissionType: 'wholeBook',
-  //   title: 'My book',
-  // }
-
   return (
     <Wrapper className={className}>
       <Formik
@@ -157,53 +132,108 @@ const StepOne = props => {
         {formProps => {
           const { setFieldValue, values } = formProps
 
+          const {
+            title,
+            publisher,
+            collection,
+            fundedContentType,
+            conversionWorkflow,
+            submissionType,
+          } = values
+
+          // #region options
+          const fundedContentTypeOptions = [
+            {
+              label: 'Author manuscript',
+              value: 'authorManuscript',
+            },
+            {
+              label: 'Published PDF',
+              value: 'publishedPDF',
+            },
+            {
+              label: 'Prepublication draft',
+              value: 'prepublicationDraft',
+            },
+          ]
+
+          const conversionWorkflowOptions = [
+            {
+              label: 'Word',
+              value: 'word',
+              disabled:
+                !acceptedWorkflows.includes('word') || fundedContentType,
+            },
+            {
+              label: 'PDF',
+              value: 'pdf',
+              disabled: !acceptedWorkflows.includes('pdf'),
+            },
+            {
+              label: 'XML',
+              value: 'xml',
+              disabled:
+                !acceptedWorkflows.includes('xml') ||
+                fundedContentType === 'authorManuscript',
+            },
+          ]
+
+          const submissionTypeOptions = [
+            {
+              label: 'Whole book',
+              value: 'wholeBook',
+              disabled: conversionWorkflow === 'word',
+            },
+            {
+              label: 'Individual chapters',
+              value: 'individualChapters',
+              disabled: ['prepublicationDraft', 'publishedPDF'].includes(
+                fundedContentType,
+              ),
+            },
+          ]
+
+          const finalCollectionOptions =
+            isBothPublisherAndFunderOrganization && publisher === organizationId
+              ? collectionOptions
+              : collectionOptions.filter(o => !o.organization)
+          // #endregion options
+
+          const handlePublisherChange = ({ value }) => {
+            if (!isBothPublisherAndFunderOrganization) return
+            const newPublisherIsSelf = value === organizationId
+            const currentCollectionIsOfAnotherOrg = !!collection.organization
+
+            // if not you, you shouldn't see funded collections of other orgs
+            if (!newPublisherIsSelf && currentCollectionIsOfAnotherOrg) {
+              setFieldValue('collection', null)
+            }
+          }
+
           const handleWorkflowChange = v => {
             if (v === 'word') {
-              setTypeOptions(
-                typeOptions.map(option => {
-                  const newOption = { ...option }
-
-                  if (option.value === 'individualChapters') {
-                    newOption.disabled = false
-                  } else {
-                    newOption.disabled = true
-                  }
-
-                  return newOption
-                }),
-              )
-
               setFieldValue('submissionType', 'individualChapters')
-              /** HACK to bypass pubsweet radio group not being a controlled component */
+              // HACK bypass pubsweet radio group not being a controlled component
               setSubmissionTypeKey(uuid())
-            } else {
-              setTypeOptions(initialSubmissionTypeOptions)
             }
           }
 
           const handleFundedContentTypeChange = option => {
             if (
-              option &&
-              ['prepublicationdraft', 'publishedPDF'].includes(option.value)
+              ['prepublicationDraft', 'publishedPDF'].includes(option?.value)
             ) {
-              setTypeOptions(
-                typeOptions.map(o => {
-                  const newOption = { ...o }
-
-                  if (o.value === 'wholeBook') {
-                    newOption.disabled = false
-                  } else {
-                    newOption.disabled = true
-                  }
-
-                  return newOption
-                }),
-              )
-
               setFieldValue('submissionType', 'wholeBook')
               setSubmissionTypeKey(uuid())
-            } else {
-              setTypeOptions(initialSubmissionTypeOptions)
+
+              if (conversionWorkflow === 'word') {
+                setFieldValue('conversionWorkflow', null)
+                setWorkflowKey(uuid())
+              }
+            }
+
+            if (option?.value === 'authorManuscript') {
+              setFieldValue('conversionWorkflow', 'pdf')
+              setWorkflowKey(uuid())
             }
           }
 
@@ -211,28 +241,33 @@ const StepOne = props => {
             <Form noValidate>
               <FormSection gutterSize={3} label="Content Submission">
                 <TextField
-                  field={{ name: 'title', value: values.title }}
+                  field={{ name: 'title', value: title }}
                   form={formProps}
                   label="Book title"
                   required
                 />
 
                 <Select
-                  field={{ name: 'publisher', value: values.publisher }}
+                  field={{ name: 'publisher', value: publisher }}
                   form={formProps}
                   isClearable={false}
                   isSearchable
                   label="Publisher"
+                  onChange={handlePublisherChange}
                   options={publisherOptions}
                   required
                 />
 
                 <Select
-                  field={{ name: 'collection', value: values.collection }}
+                  components={{
+                    Option: CustomOption,
+                  }}
+                  disabled={isBothPublisherAndFunderOrganization && !publisher}
+                  field={{ name: 'collection', value: collection }}
                   form={formProps}
                   isClearable
                   label="Collection"
-                  options={collectionOptions}
+                  options={finalCollectionOptions}
                 />
 
                 {showFundedContentType && (
@@ -242,10 +277,11 @@ const StepOne = props => {
                     )}
                     field={{
                       name: 'fundedContentType',
-                      value: values.fundedContentType,
+                      value: fundedContentType,
                     }}
                     form={formProps}
                     isClearable
+                    isSearchable={false}
                     label="Funded content type"
                     onChange={handleFundedContentTypeChange}
                     options={fundedContentTypeOptions}
@@ -256,26 +292,28 @@ const StepOne = props => {
                   description={s(
                     'fieldDescriptions.bookSettingsForm.conversionWorkflow',
                   )}
-                  field={{ name: 'conversionWorkflow' }}
+                  field={{
+                    name: 'conversionWorkflow',
+                    value: conversionWorkflow,
+                  }}
                   form={formProps}
+                  key={workflowKey}
                   label="Conversion workflow"
                   onChange={handleWorkflowChange}
-                  options={workflowOptions}
+                  options={conversionWorkflowOptions}
                   required
-                  value={values.conversionWorkflow}
                 />
 
                 <Radio
                   description={s(
                     'fieldDescriptions.bookSettingsForm.submissionType',
                   )}
-                  field={{ name: 'submissionType' }}
+                  field={{ name: 'submissionType', value: submissionType }}
                   form={formProps}
                   key={submissionTypeKey}
                   label="Submission type"
-                  options={typeOptions}
+                  options={submissionTypeOptions}
                   required
-                  value={values.submissionType}
                 />
               </FormSection>
 
@@ -301,6 +339,7 @@ StepOne.propTypes = {
       value: PropTypes.string,
     }),
   ).isRequired,
+  isBothPublisherAndFunderOrganization: PropTypes.bool.isRequired,
   onSubmit: PropTypes.func.isRequired,
   organizationId: PropTypes.string.isRequired,
   publisherOptions: PropTypes.arrayOf(

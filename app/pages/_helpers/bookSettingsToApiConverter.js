@@ -2,6 +2,8 @@ import get from 'lodash/get'
 import set from 'lodash/set'
 import isNil from 'lodash/isNil'
 
+import { reverseMapperCreator } from './conversionHelpers'
+
 const nestedObjectList = ['collection', 'publisher']
 
 const mapper = {
@@ -11,11 +13,10 @@ const mapper = {
   bookLevelLinksMarkdown: 'settings.bookLevelLinksMarkdown',
   chapterLevelAffiliationStyle: 'settings.chapterLevelAffiliationStyle',
   citationSelfUrl: 'settings.citationSelfUrl',
-  specialPublisherLinkText: 'settings.specialPublisherLinkText',
-  specialPublisherLinkUrl: 'settings.specialPublisherLinkUrl',
-  conversionWorkflow: 'workflow',
   citationType: 'settings.citationType',
   collection: 'collection',
+  contentType: 'settings.fundedContentType',
+  conversionWorkflow: 'workflow',
   createBookLevelPdf: 'settings.createWholebookPdf',
   createChapterLevelPdf: 'settings.createPdf',
   createVersionLink: 'settings.createVersionLink',
@@ -34,6 +35,8 @@ const mapper = {
   referenceListStyle: 'settings.referenceListStyle',
   requireApprovalByOrgAdminOrEditor: 'settings.approvalOrgAdminEditor',
   requireApprovalByPreviewers: 'settings.approvalPreviewer',
+  specialPublisherLinkText: 'settings.specialPublisherLinkText',
+  specialPublisherLinkUrl: 'settings.specialPublisherLinkUrl',
   supportMultiplePublishedVersions: 'settings.multiplePublishedVersions',
   tocAltTitle: 'settings.toc.allTitle',
   tocChapterLevelDates: 'settings.toc.documentHistory',
@@ -49,16 +52,6 @@ const mapper = {
 // qaStatus: null,
 // releaseStatus: false,
 
-// contentType: null,
-
-const reverseMapperCreator = original =>
-  Object.keys(original).reduce((obj, currentKey) => {
-    const currentValue = original[currentKey]
-    /* eslint-disable-next-line no-param-reassign */
-    obj[currentValue] = currentKey
-    return obj
-  }, {})
-
 /**
  * As it exists in the book settings form => As it is valid in the API
  */
@@ -66,7 +59,8 @@ export const bookSettingsToBookAPI = values => {
   const input = {}
 
   Object.keys(values).forEach(key => {
-    const mappedKey = mapper[key]
+    let mappedKey = mapper[key]
+    if (key === 'collection') mappedKey = 'collectionId'
 
     if (mappedKey) {
       const value = values[key]

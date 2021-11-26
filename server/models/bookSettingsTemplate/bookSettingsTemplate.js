@@ -17,6 +17,36 @@ class BookSettingsTemplate extends BaseModel {
     return 'book_settings_templates'
   }
 
+  async $beforeInsert(queryContext) {
+    await super.$beforeInsert(queryContext)
+    const { collectionId } = this
+
+    if (collectionId) {
+      /* eslint-disable-next-line global-require */
+      const { Collection } = require('@pubsweet/models')
+
+      try {
+        const collection = await Collection.query()
+          .findById(collectionId)
+          .throwIfNotFound()
+
+        const acceptedCollectionTypes = ['bookSeries']
+
+        if (!acceptedCollectionTypes.includes(collection.collectionType)) {
+          throw new Error(
+            `
+              Book settings templates: Templates for colllection members can 
+              only exist for collections of the following types: 
+              ${acceptedCollectionTypes.join(', ')}
+            `,
+          )
+        }
+      } catch (e) {
+        throw new Error(e)
+      }
+    }
+  }
+
   static get schema() {
     return {
       type: 'object',

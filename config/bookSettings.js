@@ -17,7 +17,6 @@ const BCMSTemplateSettings = [
 // createVersionLink
 // formatChapterDate: stringNullable,
 // formatPublicationDate: stringNullable,
-// contentType: null,
 // conversionWorkflow: null,
 // submissionType: null,
 
