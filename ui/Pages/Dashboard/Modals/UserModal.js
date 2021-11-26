@@ -16,7 +16,7 @@ import { UserForm } from '../Form'
 import ConstantsContext from '../../../../app/constantsContext'
 
 const Modal = styled(UIModal)`
-  height: 770px;
+  max-height: 770px;
   max-width: 1000px;
 `
 
