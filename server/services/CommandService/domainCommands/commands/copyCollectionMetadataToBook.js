@@ -31,7 +31,7 @@ class CopyCollectionMetadataToBook {
     if (bookToUpdate.settings.chapterIndependently === true) {
       // Chapter books
       // All workflows : Copy cover, publisher name, publisher location.
-      const cover = await File.query().findOne({
+      const cover = await File.query(this.transaction).findOne({
         id: collectionToCopy.fileCover,
       })
 
@@ -58,7 +58,7 @@ class CopyCollectionMetadataToBook {
       // wholebooks.
       // For PDF and XML : Copy cover
       if (bookToUpdate.workflow === 'pdf' || bookToUpdate.workflow === 'xml') {
-        const cover = await File.query().findOne({
+        const cover = await File.query(this.transaction).findOne({
           id: collectionToCopy.fileCover,
         })
 
