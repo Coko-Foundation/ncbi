@@ -31,8 +31,6 @@ import { ErrorIcon, QueryIcon } from '../../../components/Icons'
 
 import { DeleteBulk } from '../BulkActions'
 
-import Collection from '../Modals/CreateCollection'
-
 // #region styled
 
 const Root = styled.div`
@@ -121,10 +119,12 @@ const Search = ({ triggerSearch }) => {
 
 const BooksCollectionsPage = ({
   canCreateBookCollection,
-  onClickCreateBook,
-  organization,
   isPDF2XMLVendor,
+  onClickCreateBook,
+  onClickCreateCollection,
+  organization,
   showCreateNewBook,
+  showCreateNewCollection,
 }) => {
   const history = useHistory()
   const { organizationId } = useParams()
@@ -354,10 +354,6 @@ const BooksCollectionsPage = ({
     },
   }
 
-  const canCreateColl =
-    organization?.settings.collections?.funded ||
-    organization?.settings.collections?.bookSeries
-
   return (
     <Root>
       <Top>
@@ -370,7 +366,15 @@ const BooksCollectionsPage = ({
                 </Button>
               )}
 
-              {canCreateColl && <Collection organization={organization} />}
+              {showCreateNewCollection && (
+                <Button
+                  onClick={onClickCreateCollection}
+                  outlined
+                  status="primary"
+                >
+                  New Collection
+                </Button>
+              )}
             </ButtonGroup>
           )}
 

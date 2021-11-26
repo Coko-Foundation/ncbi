@@ -1,21 +1,21 @@
 type Collection {
-  id: ID!
-  title: String!
-  collectionType: String
-  components: [ID]
   abstract: String
   abstractTitle: String
+  books: [Book]
+  collectionType: String
+  components: [ID]
+  created: DateTime
+  customGroups: [Collection]
   domain: String
   fileCover: File
-  updated: DateTime
-  created: DateTime
-  workflow: String
+  id: ID!
   metadata: MetadataCollection
-  settings: SettingsCollection
   organisation: Organisation
-  customGroups: [Collection]
-  books: [Book]
+  settings: SettingsCollection
   status: String
+  title: String!
+  updated: DateTime
+  workflow: String
 }
 
 type MetadataCollection {
@@ -83,29 +83,29 @@ input MetadataNotesInput {
 }
 
 type SettingsCollection {
-  group_books: Boolean
-  group_books_by: String
-  order_books_by: String
-  toc: tocSettings
-  author_manuscript: Boolean
-  published_pdf: Boolean
-  prepublication_draft: Boolean
-  collectionType: String
   approvalOrgAdminEditor: Boolean
   approvalPreviewer: Boolean
+  citationSelfUrl: String
+  groupBooks: Boolean
+  groupBooksBy: String
+  isCollectionGroup: Boolean
+  orderBooksBy: String
+  publisherUrl: String
+  toc: tocSettings
+  UKPMC: Boolean
 }
 
 input SettingsCollectionInput {
-  group_books: Boolean
-  group_books_by: String
-  order_books_by: String
-  toc: tocSettingsInput
-  author_manuscript: Boolean
-  published_pdf: Boolean
-  prepublication_draft: Boolean
-  collectionType: String
   approvalOrgAdminEditor: Boolean
   approvalPreviewer: Boolean
+  citationSelfUrl: String
+  groupBooks: Boolean
+  groupBooksBy: String
+  isCollectionGroup: Boolean
+  orderBooksBy: String
+  publisherUrl: String
+  toc: tocSettingsInput
+  UKPMC: Boolean
 }
 
 type tocSettings {
@@ -155,6 +155,7 @@ extend type Query {
   getCollection(id: ID!): Collection!
   getCollections(input: SearchModelInput): CollectionOutput!
   getDashboard(input: SearchModelInput): BookCollectionOutput!
+  getFundedCollectionsOfOtherOrganisations(organisationId: ID!): [Collection!]!
 }
 
 extend type Mutation {

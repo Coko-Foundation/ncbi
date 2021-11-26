@@ -1,78 +1,10 @@
 import { gql } from '@apollo/client'
 
-const BookSettingsTemplateFieldsFragment = gql`
-  fragment BookSettingsTemplateFields on BookSettingsTemplate {
-    id
-    isCustom
-    templateType
-
-    domainId
-    domainName
-
-    values {
-      metadata {
-        openAccess
-      }
-
-      settings {
-        approvalOrgAdminEditor
-        approvalPreviewer
-        bookLevelAffiliationStyle
-        bookLevelLinks
-        bookLevelLinksMarkdown
-        chapterLevelAffiliationStyle
-        citationSelfUrl
-        citationType
-        createPdf
-        createVersionLink
-        createWholebookPdf
-        displayObjectsLocation
-        footnotesDecimal
-        indexChaptersInPubmed
-        indexInPubmed
-        multiplePublishedVersions
-        publisherUrl
-        questionAnswerStyle
-        referenceListStyle
-        specialPublisherLinkText
-        specialPublisherLinkUrl
-        toc {
-          add_body_to_parts
-          allTitle
-          contributors
-          documentHistory
-          group_chapters_in_parts
-          order_chapters_by
-          subtitle
-          tocMaxDepth
-        }
-        tocExpansionLevel
-        UKPMC
-        versionLinkText
-        versionLinkUri
-        xrefAnchorStyle
-      }
-
-      # qaStatus
-      # releaseStatus
-    }
-  }
-`
-
-const BookSettingsTemplates = gql`
-  ${BookSettingsTemplateFieldsFragment}
-
-  fragment BookSettingsTemplates on Organisation {
-    bookSettingsTemplates {
-      chapterProcessed {
-        ...BookSettingsTemplateFields
-      }
-      wholeBook {
-        ...BookSettingsTemplateFields
-      }
-    }
-  }
-`
+import {
+  BOOK_SETTINGS_TEMPLATE_FIELDS,
+  CREATE_BOOK_SETTINGS_TEMPLATE,
+  UPDATE_BOOK_SETTINGS_TEMPLATE,
+} from './bookSettingsTemplates'
 
 const GET_ORGANIZATION = gql`
   query GetOrganisation($id: ID!) {
@@ -152,23 +84,11 @@ const ORGANIZATION_USERS = gql`
 `
 
 const ORGANIZATION_TEMPLATES = gql`
-  ${BookSettingsTemplates}
+  ${BOOK_SETTINGS_TEMPLATE_FIELDS}
 
-  query GetOrganisation($id: ID!) {
-    getOrganisation(id: $id) {
-      id
-      ...BookSettingsTemplates
-    }
-  }
-`
-
-const SAVE_BOOK_SETTINGS_TEMPLATE = gql`
-  ${BookSettingsTemplates}
-
-  mutation SaveBookSettingsTemplate($input: SaveBookSettingsTemplateInput!) {
-    saveBookSettingsTemplate(input: $input) {
-      id
-      ...BookSettingsTemplates
+  query GetOrganisationTemplates($organizationId: ID!) {
+    bookSettingsTemplates(organizationId: $organizationId) {
+      ...BookSettingsTemplateFields
     }
   }
 `
@@ -242,12 +162,13 @@ const UPDATE_MEMBER_TEAMS = gql`
 /* eslint-disable-next-line import/prefer-default-export */
 export {
   CHECKALL_ORGANIZATION_USERS,
+  CREATE_BOOK_SETTINGS_TEMPLATE,
   GET_ORGANIZATION,
   ORGANIZATION_TEMPLATES,
   ORGANIZATION_USERS,
   REJECT_USER,
-  SAVE_BOOK_SETTINGS_TEMPLATE,
   UPDATE_MEMBER_TEAMS,
   UPDATE_USER,
+  UPDATE_BOOK_SETTINGS_TEMPLATE,
   VERIFY_USER,
 }

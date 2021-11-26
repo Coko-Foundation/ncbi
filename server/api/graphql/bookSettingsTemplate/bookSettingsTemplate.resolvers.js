@@ -4,7 +4,12 @@ const pickBy = require('lodash/pickBy')
 const merge = require('lodash/merge')
 
 const { logger } = require('@coko/server')
-const { BookSettingsTemplate, Organisation } = require('@pubsweet/models')
+
+const {
+  BookSettingsTemplate,
+  Collection,
+  Organisation,
+} = require('@pubsweet/models')
 
 const Domain = require('../../../services/CommandService/domainCommands/domain')
 const DomainTranslation = require('../../../services/domainTranslation/domainTranslation')
@@ -33,7 +38,7 @@ const ownSettings = settings => {
  * book settings template, but with all the values stored on the NCBI domain
  * service as well.
  */
-const getTemplate = async template => {
+const getTemplateFromNCBI = async template => {
   try {
     const { domainId } = template
 
@@ -58,26 +63,24 @@ const getTemplate = async template => {
 
     return fullTemplate
   } catch (error) {
-    error.message = `Get template: ${error.message}`
+    error.message = `Get template from NCBI: ${error.message}`
     throw error
   }
 }
-
-// #endregion HELPERS
 
 /**
  * If there is a stored template of type X for the organization, return that.
  * If not, return the ncbi default template for that type (as stored in the config).
  */
-const getOrganizationBookSettingsTemplates = async organization => {
+const getTemplates = async (organizationId, collectionId = null) => {
   try {
-    const response = {}
+    const response = []
     const types = ['chapterProcessed', 'wholeBook']
     const bcmsDefaults = config.get('bookSettings.BCMSTemplateDefaults')
 
     const foundTemplates = await BookSettingsTemplate.query().where({
-      organizationId: organization.id,
-      collectionId: null,
+      organizationId,
+      collectionId,
     })
 
     await Promise.all(
@@ -86,7 +89,7 @@ const getOrganizationBookSettingsTemplates = async organization => {
         const foundTemplate = foundTemplates.find(t => t.templateType === type)
 
         if (foundTemplate) {
-          toReturn = await getTemplate(foundTemplate)
+          toReturn = await getTemplateFromNCBI(foundTemplate)
           toReturn.isCustom = true
         } else {
           const defaultTemplate = config.get(
@@ -98,117 +101,156 @@ const getOrganizationBookSettingsTemplates = async organization => {
           )
 
           toReturn = {
-            id: `${organization.id}-default-${type}`,
+            id: `${collectionId || organizationId}-default-${type}`,
             isCustom: false,
             templateType: type,
             values: merge({}, bcmsDefaults, translatedTemplate),
           }
         }
 
-        response[type] = toReturn
+        response.push(toReturn)
       }),
     )
 
     return response
   } catch (error) {
-    logger.error(
-      `${BASE_MESSAGE} Get organization book settings templates: ${error}`,
-    )
+    logger.error(`${BASE_MESSAGE} Get book settings templates: ${error}`)
 
     throw error
   }
 }
 
-/* eslint-disable-next-line consistent-return */
-const saveBookSettingsTemplate = async (_, { input }) => {
+// #endregion HELPERS
+
+const getBookSettingsTemplates = (_, args) => {
+  const { organizationId, collectionId } = args
+
   try {
-    const { isCustom, organizationId, templateId, type, values } = input
+    return getTemplates(organizationId, collectionId)
+  } catch (error) {
+    logger.error(`${BASE_MESSAGE} Get book settings templates: ${error}`)
+    throw error
+  }
+}
+
+const createBookSettingsTemplate = async (_, args) => {
+  try {
+    const { collectionId, organizationId, type, values } = args.input
     const settingsToStore = ownSettings(values)
 
     const organization = await Organisation.query()
       .findById(organizationId)
       .throwIfNotFound()
 
-    /**
-     * Create a new book settings template for this org
-     */
+    let collection
 
-    if (!isCustom) {
-      // make sure we don't already have a template for this type
-      const existingTemplate = await BookSettingsTemplate.query().findOne({
-        organizationId,
-        templateType: type,
-      })
-
-      if (existingTemplate)
-        throw new Error(
-          `A template type ${type} already exists for organization ${organizationId}, but no templateId provided!`,
-        )
-
-      // send domain data to ncbi service
-
-      const domain = new Domain({
-        data: {
-          abbreviation: organization.abbreviation,
-          publisherId: organization.publisherId,
-          templateType: type,
-          values,
-        },
-      })
-
-      const domainResponse = await domain.executeCommand('createDomainTemplate')
-      const { domainId, domainName } = domainResponse
-
-      // store own data in db
-
-      await BookSettingsTemplate.query().insert({
-        organizationId,
-        templateType: type,
-        domainId,
-        domainName,
-        values: settingsToStore,
-      })
-    } else {
-      /**
-       * Update existing book settings template
-       */
-
-      const existingTemplate = await BookSettingsTemplate.query()
-        .findById(templateId)
+    if (collectionId) {
+      collection = await Collection.query()
+        .findById(collectionId)
         .throwIfNotFound()
 
-      // update data on ncbi service
+      if (collection.organisationId !== organization.id) {
+        throw new Error(
+          `Collection with id ${collectionId} does not belond to organization ${organization.id}`,
+        )
+      }
 
-      const domain = new Domain({
-        data: {
-          domainId: existingTemplate.domainId,
-          values,
-        },
-      })
-
-      await domain.executeCommand('updateDomainTemplate')
-
-      // update own data in db
-
-      await BookSettingsTemplate.query()
-        .patch({
-          values: settingsToStore,
-        })
-        .findById(templateId)
+      if (collection.collectionType !== 'bookSeries') {
+        throw new Error(
+          `Collection ${collectionId} is not a book series collection. 
+          Only book series collections are allowed to have settings templates for their books.`,
+        )
+      }
     }
 
-    return organization
+    // send domain data to ncbi service
+
+    const domain = new Domain({
+      data: {
+        abbreviation: organization.abbreviation,
+        collectionDomainId: collection && collection.domainId,
+        publisherId: organization.publisherId,
+        templateType: type,
+        values,
+      },
+    })
+
+    const domainResponse = await domain.executeCommand('createDomainTemplate')
+    const { domainId, domainName } = domainResponse
+
+    // store own data in db
+
+    const template = await BookSettingsTemplate.query().insert({
+      organizationId,
+      collectionId,
+      templateType: type,
+      domainId,
+      domainName,
+      values: settingsToStore,
+    })
+
+    // get full list of values and return
+
+    const templateWithNCBIData = await getTemplateFromNCBI(template)
+
+    return {
+      ...templateWithNCBIData,
+      isCustom: true,
+    }
   } catch (error) {
-    error.message = `${BASE_MESSAGE} Save template: ${error.message}`
+    error.message = `${BASE_MESSAGE} Create book settings template: ${error.message}`
     throw error
   }
 }
 
+const updateBookSettingsTemplate = async (_, args) => {
+  const { templateId, values } = args.input
+  const settingsToStore = ownSettings(values)
+
+  /**
+   * Update existing book settings template
+   */
+
+  const existingTemplate = await BookSettingsTemplate.query()
+    .findById(templateId)
+    .throwIfNotFound()
+
+  // update data on ncbi service
+
+  const domain = new Domain({
+    data: {
+      domainId: existingTemplate.domainId,
+      values,
+    },
+  })
+
+  await domain.executeCommand('updateDomainTemplate')
+
+  // update own data in db
+
+  const template = await BookSettingsTemplate.query().patchAndFetchById(
+    templateId,
+    {
+      values: settingsToStore,
+    },
+  )
+
+  // get full list of values and return
+
+  const templateWithNCBIData = await getTemplateFromNCBI(template)
+
+  return {
+    ...templateWithNCBIData,
+    isCustom: true,
+  }
+}
+
 module.exports = {
-  Mutation: {
-    saveBookSettingsTemplate,
+  Query: {
+    bookSettingsTemplates: getBookSettingsTemplates,
   },
-  Organisation: {
-    bookSettingsTemplates: getOrganizationBookSettingsTemplates,
+  Mutation: {
+    createBookSettingsTemplate,
+    updateBookSettingsTemplate,
   },
 }

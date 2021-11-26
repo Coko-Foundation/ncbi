@@ -65,6 +65,7 @@ const handlePermissions = (
   workflow,
   variant,
   contentType,
+  inCollection,
 ) => {
   if (['__typename', 'requireApprovalByPreviewers'].includes(key)) {
     return false
@@ -117,7 +118,8 @@ const handlePermissions = (
     questionAnswerStyle: isEditorAndAbove,
     referenceListStyle: isEditorAndAbove,
     releaseStatus: false,
-    requireApprovalByOrgAdminOrEditor: !isWordWorkflow && isEditorAndAbove,
+    requireApprovalByOrgAdminOrEditor:
+      !inCollection && !isChapterProcessed && isEditorAndAbove,
     // requireApprovalByPreviewers: ,
     specialPublisherLinkText: isEditorAndAbove,
     specialPublisherLinkUrl: isEditorAndAbove,
@@ -341,8 +343,6 @@ const BookSettings = props => {
   const {
     className,
     collectionOptions,
-    // NOTE: content type should come with the form values and set initalValues
-    contentType,
     inCollection,
     inFundedCollection,
     initialFormValues,
@@ -365,6 +365,8 @@ const BookSettings = props => {
 
   const { s } = useContext(ConstantsContext)
   const getDescription = key => s(`fieldDescriptions.bookSettingsForm.${key}`)
+  const initialValues = merge({}, defaultInitialValues, initialFormValues)
+  const { contentType } = initialValues
 
   const showHandler = (key, formValues) =>
     handleShow(
@@ -389,6 +391,7 @@ const BookSettings = props => {
       workflow,
       variant,
       contentType,
+      inCollection,
     )
   }
 
@@ -411,8 +414,6 @@ const BookSettings = props => {
     variant === 'bookSettings' &&
     type === 'chapterProcessed' &&
     (workflow === 'word' || contentType === 'authorManuscript')
-
-  const initialValues = merge({}, defaultInitialValues, initialFormValues)
 
   return (
     <Wrapper className={className}>
@@ -488,8 +489,7 @@ const BookSettings = props => {
                   {show('collection') && (
                     <Select
                       description={getDescription('collection')}
-                      // disabled={!allowed('collection')}
-                      disabled
+                      disabled={!allowed('collection')}
                       field={{ name: 'collection', value: collection }}
                       form={formProps}
                       isSearchable={false}
@@ -565,8 +565,8 @@ const BookSettings = props => {
                           label: s('book.contentType.publishedPDF'),
                         },
                         {
-                          value: 'prepublicationdraft',
-                          label: s('book.contentType.prepublicationdraft'),
+                          value: 'prepublicationDraft',
+                          label: s('book.contentType.prepublicationDraft'),
                         },
                       ]}
                     />
@@ -1384,11 +1384,6 @@ BookSettings.propTypes = {
       label: PropTypes.string.isRequired,
     }),
   ),
-  contentType: PropTypes.oneOf([
-    'authorManuscript',
-    'publishedPDF',
-    'prepublicationdraft',
-  ]),
   inCollection: PropTypes.bool,
   inFundedCollection: PropTypes.bool,
   isEditor: PropTypes.bool,
@@ -1408,7 +1403,6 @@ BookSettings.propTypes = {
 
 BookSettings.defaultProps = {
   collectionOptions: null,
-  contentType: null,
   inCollection: false,
   inFundedCollection: false,
   isEditor: false,

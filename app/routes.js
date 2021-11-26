@@ -15,11 +15,12 @@ import {
   SysAdminPage,
   BookManagerPage,
   BookComponentPage,
-  CollectionManagerPage,
 } from '../ui/Pages'
 
 import {
   CreateBook,
+  CreateCollection,
+  CollectionManager,
   Navigation,
   Organization,
   Organizations,
@@ -58,6 +59,12 @@ const routes = (
         />
 
         <PrivateRoute
+          component={CreateCollection}
+          exact
+          path="/organizations/:organizationId/createCollection"
+        />
+
+        <PrivateRoute
           component={props => <BookManagerPage {...props} />}
           exact
           path="/organizations/:organizationId/bookmanager/:bookId"
@@ -74,7 +81,7 @@ const routes = (
           path="/organizations/:organizationId/bookmanager/:bookId/toc/:bookComponentId"
         />
         <PrivateRoute
-          component={props => <CollectionManagerPage {...props} />}
+          component={CollectionManager}
           exact
           path="/organizations/:organizationId/collectionmanager/:collectionId"
         />

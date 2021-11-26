@@ -1,29 +1,29 @@
 type Book {
-  id: ID!
   abstract: String
   abstractTitle: String
-  updated: DateTime
-  publishedDate: DateTime
-  divisions: [Division]!
+  alias: String
+  altTitle: String
   bookComponents: [BookComponent]
-  parts: [BookComponent]
-  fileCover: File
+  bookSubmitId: String
+  collection: Collection
+  divisions: [Division]!
+  domain: String
+  edition: String
+  errors: [Error]
   fileAbstract: File
+  fileCover: File
+  id: ID!
+  metadata: MetadataBook
   organisation: Organisation
+  parts: [BookComponent]
+  publishedDate: DateTime
+  settings: SettingsBook
+  status: String
+  subTitle: String
   teams: [BookTeam]
   title: String!
-  subTitle: String
-  altTitle: String
-  status: String
+  updated: DateTime
   workflow: String
-  edition: String
-  metadata: MetadataBook
-  settings: SettingsBook
-  domain: String
-  bookSubmitId: String
-  alias: String
-  errors: [Error]
-  collection: Collection
 }
 
 type BookTeam {
@@ -110,6 +110,12 @@ type TocSettings {
   tocMaxDepth: String
 }
 
+enum FundedContentType {
+  authorManuscript
+  prepublicationDraft
+  publishedPDF
+}
+
 type SettingsBook {
   alternateVersionsPdf: Boolean
   alternateVersionsPdfBook: Boolean
@@ -129,6 +135,7 @@ type SettingsBook {
   footnotesDecimal: Boolean
   formatChapterDate: String
   formatPublicationDate: String
+  fundedContentType: FundedContentType
   indexChaptersInPubmed: Boolean
   indexInPubmed: Boolean
   multiplePublishedVersions: Boolean
@@ -170,6 +177,7 @@ input SettingsBookInput {
   footnotesDecimal: Boolean
   formatChapterDate: String
   formatPublicationDate: String
+  fundedContentType: FundedContentType
   indexChaptersInPubmed: Boolean
   indexInPubmed: Boolean
   multiplePublishedVersions: Boolean
@@ -217,7 +225,7 @@ input UpdateInput {
   abstractTitle: String
   altTitle: String
   bookSubmitId: String
-  collection: ID
+  collectionId: ID
   domain: String
   edition: String
   fileAbstract: Upload

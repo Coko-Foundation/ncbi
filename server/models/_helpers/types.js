@@ -6,6 +6,11 @@ const booleanNullable = {
   type: ['boolean', null],
 }
 
+const booleanDefaultFalse = {
+  ...boolean,
+  default: false,
+}
+
 const id = {
   type: 'string',
   format: 'uuid',
@@ -32,13 +37,27 @@ const stringNullable = {
   type: ['string', null],
 }
 
+const stringNullableDefaultEmpty = {
+  ...stringNullable,
+  default: '',
+}
+
+const arrayOfIdsDefaultEmpty = {
+  default: [],
+  items: id,
+  type: 'array',
+}
+
 module.exports = {
+  arrayOfIdsDefaultEmpty,
   boolean,
   booleanNullable,
+  booleanDefaultFalse,
   id,
   idNullable,
   integerNullable,
   number,
   string,
   stringNullable,
+  stringNullableDefaultEmpty,
 }
