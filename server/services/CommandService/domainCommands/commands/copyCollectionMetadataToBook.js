@@ -7,20 +7,25 @@ class CopyCollectionMetadataToBook {
     return 'Copy Collection Metadata To Book Command'
   }
 
-  constructor({ data, transaction }) {
-    this.data = data
+  constructor({ bookId, collectionId, transaction }) {
+    this.bookId = bookId
+    this.collectionId = collectionId
     this.transaction = transaction
   }
 
   // eslint-disable-next-line class-methods-use-this
   async run() {
     const collectionToCopy = await Collection.query(this.transaction).findOne({
-      id: this.data.collection.id,
+      id: this.collectionId,
     })
 
     const bookToUpdate = await Book.query(this.transaction).findOne({
-      id: this.data.book.id,
+      id: this.bookId,
     })
+
+    if (!collectionToCopy || !bookToUpdate) {
+      return false
+    }
 
     // console.log(collectionToCopy)
     // console.log(bookToUpdate)
@@ -80,6 +85,8 @@ class CopyCollectionMetadataToBook {
           .findOne({ id: bookToUpdate.id })
       }
     }
+
+    return true
   }
 
   copyCopyrights = ({ bookToUpdate, collectionToCopy }) => {

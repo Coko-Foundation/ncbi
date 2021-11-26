@@ -49,6 +49,19 @@ const createBook = async (_, { input }, ctx) =>
       })
     }
 
+    // Copy metadata from Collection
+    //
+    const domainCopyFromCollection = new Domain({
+      ...input,
+      user: ctx.user,
+      transaction,
+      bookId: book.id,
+    })
+
+    await domainCopyFromCollection.executeCommand(
+      'copyCollectionMetadataToBook',
+    )
+
     return book
   })
 
