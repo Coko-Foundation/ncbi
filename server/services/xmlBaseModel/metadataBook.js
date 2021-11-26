@@ -90,7 +90,7 @@ class Metadata extends XmlBase {
 
     this.xmlObject(value).map((index, v) => {
       if (this.xmlObject(v).html()) {
-        author.push(new Contributor(this.xmlObject(v).html()))
+        author.push(new Contributor(v))
       }
     })
 
@@ -100,7 +100,7 @@ class Metadata extends XmlBase {
   abstract(value) {
     if (!value || !value[0]) return null
     // value[0] is the Abstract tag and contents
-    return new Abstract(this.xmlObject(value[0]).html(), value[0].attribs.id)
+    return new Abstract(value[0], value[0].attribs.id)
   }
 }
 
