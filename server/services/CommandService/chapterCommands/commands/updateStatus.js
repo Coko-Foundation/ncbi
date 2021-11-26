@@ -68,7 +68,7 @@ class UpdateStatus {
       .returning('*')
 
     await BookComponentFile.query(this.transaction)
-      .patch({ status: this.data.status })
+      .patch({ status: this.status })
       .whereIn('id', filesUpdate)
 
     const book = await Book.query(this.transaction).findOne({
@@ -78,7 +78,7 @@ class UpdateStatus {
     await book.updateStatus(this.transaction)
 
     logger.info(
-      `BookComponent ${this.bookComponent.id} has been updated successfully with status: ${this.data.status}`,
+      `BookComponent ${this.bookComponent.id} has been updated successfully with status: ${this.status}`,
     )
 
     return bookComponent
