@@ -28,11 +28,18 @@ class BookComponentPreview extends HandleNcbiMessage {
   async handleMessage() {
     const pubsub = await getPubsub()
 
-    const { bookComponentId } = await NcbiNotificationMessage.query(
-      this.trx,
-    ).findOne({
+    const {
+      bookComponentId,
+      packageType,
+    } = await NcbiNotificationMessage.query(this.trx).findOne({
       jobId: this.notification.data.id,
     })
+
+    let status = this.notification.hasErrors() ? 'loading-errors' : 'preview'
+
+    if (packageType === 'tocPreview') {
+      status = this.notification.hasErrors() ? 'publish-failed' : 'published'
+    }
 
     const bookComponent = await BookComponent.query(this.trx)
       .findOne({
@@ -42,12 +49,18 @@ class BookComponentPreview extends HandleNcbiMessage {
 
     bookComponent.metadata.url = this.notification.data.url
 
+    const updateData = {
+      status,
+      metadata: bookComponent.metadata,
+    }
+
+    if (status === 'published') {
+      updateData.publishedDate = new Date().toISOString()
+    }
+
     this.bookComponent = await BookComponent.query(this.trx)
-      .patch({
-        status: this.notification.hasErrors() ? 'loading-errors' : 'preview',
-        metadata: bookComponent.metadata,
-      })
-      .findOne({ id: bookComponentId })
+      .patch(updateData)
+      .findOne({ id: bookComponent.id })
       .returning('*')
 
     // Update ConvertedFile
@@ -66,9 +79,7 @@ class BookComponentPreview extends HandleNcbiMessage {
     filesUpdate = filesUpdate.concat([convertedFile.id])
 
     await BookComponentFile.query(this.trx)
-      .patch({
-        status: this.notification.hasErrors() ? 'loading-errors' : 'preview',
-      })
+      .patch({ status })
       .whereIn('id', filesUpdate)
 
     const divisionService = await DivisionService.getDivision(

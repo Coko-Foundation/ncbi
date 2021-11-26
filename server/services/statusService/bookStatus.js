@@ -15,7 +15,7 @@ class BookStatus {
     })
 
     const noPartComponents = bookComponents.filter(
-      x => x.componentType !== 'part',
+      x => x.componentType !== 'part' && x.componentType !== 'toc',
     )
 
     const sameStatus = noPartComponents.every(

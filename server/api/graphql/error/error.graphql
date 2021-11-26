@@ -18,6 +18,7 @@ type JobReportError {
   sessionId: String
   jobType: String
   jobId: String!
+  isCurrent: Boolean
   url: String
   updated: DateTime
   errors: [Error]

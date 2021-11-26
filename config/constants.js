@@ -364,6 +364,7 @@ module.exports = {
     submitter: 'Submitter',
     tagging: 'Tagging',
     technicalReview: 'Technical Review',
+    unpublished: 'Unpublished',
     warning: 'Warning',
   },
   upload: {

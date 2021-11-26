@@ -116,7 +116,6 @@ class Book extends BaseModel {
         edition: stringNullable,
         fileCover: idNullable,
         fileAbstract: stringNullable,
-        fileToc: stringNullable,
         domainId: stringNullable,
         domain: stringNullable,
         bookSubmitId: stringNullable,
@@ -393,7 +392,7 @@ class Book extends BaseModel {
 
     if (this.settings.chapterIndependently) {
       const noPartComponents = bookComponents.filter(
-        x => x.componentType !== 'part',
+        x => x.componentType !== 'part' || x.componentType !== 'toc',
       )
 
       if (
