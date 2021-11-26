@@ -48,7 +48,7 @@ class PackageCollection {
         ).insert({
           jobId: packageInstance.data[packageInstance.id],
           packageType,
-          options,
+          options: JSON.stringify(options),
         })
 
         const destFolder = `${packageInstance.path()}${name}`
