@@ -3,15 +3,10 @@
 /* eslint-disable no-console */
 /* eslint-disable no-await-in-loop */
 /* eslint-disable no-restricted-syntax */
-const {
-  NcbiNotificationMessage,
-  BookComponent,
-  BookComponentFile,
-  Book,
-  SourceConvertedFile,
-} = require('@pubsweet/models')
+const { NcbiNotificationMessage, BookComponent } = require('@pubsweet/models')
 
 const { pubsubManager } = require('pubsweet-server')
+const { model: Events } = require('../events/eventService')
 
 const HandleNcbiMessage = require('./handleNcbiMessage')
 
@@ -24,20 +19,21 @@ const notify = require('../notify')
 const DivisionService = require('../division/divisionService')
 const BookComponentOrder = require('../bookComponent/bookComponentOrder')
 
+const { Chapter } = require('..')
+
 class BookComponentPreview extends HandleNcbiMessage {
   async handleMessage() {
     const pubsub = await getPubsub()
 
-    const {
-      bookComponentId,
-      packageType,
-    } = await NcbiNotificationMessage.query(this.trx).findOne({
+    const { bookComponentId, options } = await NcbiNotificationMessage.query(
+      this.trx,
+    ).findOne({
       jobId: this.notification.data.id,
     })
 
     let status = this.notification.hasErrors() ? 'loading-errors' : 'preview'
 
-    if (packageType === 'tocPreview') {
+    if (options && options.release === true) {
       status = this.notification.hasErrors() ? 'publish-failed' : 'published'
     }
 
@@ -61,26 +57,14 @@ class BookComponentPreview extends HandleNcbiMessage {
     this.bookComponent = await BookComponent.query(this.trx)
       .patch(updateData)
       .findOne({ id: bookComponent.id })
-      .returning('*')
 
-    // Update ConvertedFile
-    const [convertedFile] = await BookComponent.latestComponentFiles(
+    const chapterUpdate = new Chapter({
+      status,
       bookComponent,
-      'converted',
-      this.trx,
-    )
-
-    const sourceFile = await SourceConvertedFile.query(this.transaction).where({
-      convertedId: convertedFile.id,
+      transaction: this.trx,
     })
 
-    let filesUpdate = (sourceFile || []).map(f => f.sourceId)
-
-    filesUpdate = filesUpdate.concat([convertedFile.id])
-
-    await BookComponentFile.query(this.trx)
-      .patch({ status })
-      .whereIn('id', filesUpdate)
+    this.bookComponent = await chapterUpdate.executeCommand('updateStatus')
 
     const divisionService = await DivisionService.getDivision(
       {
@@ -93,14 +77,17 @@ class BookComponentPreview extends HandleNcbiMessage {
     const orderService = new BookComponentOrder(divisionService)
     await orderService.orderBy()
 
-    // Update Book status if necessary
-    const book = await Book.query(this.trx).findOne({
-      id: bookComponent.bookId,
-    })
+    if (status === 'published') {
+      notify('bookComponentPublished', {
+        id: bookComponent.id,
+        title: bookComponent.title,
+      })
 
-    await book.updateStatus(this.trx)
-
-    if (!this.notification.hasErrors()) {
+      Events.notify('published', {
+        data: [this.bookComponent],
+        user: this.userId,
+      })
+    } else if (status === 'preview') {
       notify('previewGenerated', {
         bookComponentTitle: bookComponent.title,
         ownerId: bookComponent.ownerId,
