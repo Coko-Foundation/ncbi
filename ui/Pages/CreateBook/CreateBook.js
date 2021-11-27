@@ -41,6 +41,8 @@ const CreateBook = props => {
     bookType,
     workflow,
     stepTwoInitialValues,
+    inCollection,
+    inFundedCollection,
 
     // submit methods
     createBook,
@@ -54,6 +56,8 @@ const CreateBook = props => {
     isEditor,
     isOrgAdmin,
     isSysAdmin,
+
+    isBothPublisherAndFunderOrganization,
   } = props
 
   if (loading) return <Spinner pageLoader />
@@ -74,6 +78,9 @@ const CreateBook = props => {
           <StepOne
             acceptedWorkflows={acceptedWorkflows}
             collectionOptions={collectionOptions}
+            isBothPublisherAndFunderOrganization={
+              isBothPublisherAndFunderOrganization
+            }
             onSubmit={createBook}
             organizationId={organizationId}
             publisherOptions={publisherOptions}
@@ -83,10 +90,8 @@ const CreateBook = props => {
 
         {!isSaving && currentStep === 1 && stepTwoInitialValues && (
           <BookSettings
-            // collectionOptions
-            // contentType
-            // inCollection
-            // inFundedCollection
+            inCollection={inCollection}
+            inFundedCollection={inFundedCollection}
             initialFormValues={stepTwoInitialValues}
             isEditor={isEditor}
             isOrgAdmin={isOrgAdmin}
@@ -125,6 +130,9 @@ CreateBook.propTypes = {
   createBook: PropTypes.func.isRequired,
   updateBookSettings: PropTypes.func.isRequired,
 
+  inCollection: PropTypes.bool,
+  inFundedCollection: PropTypes.bool,
+
   bookType: PropTypes.oneOf(['chapterProcessed', 'wholeBook']),
   workflow: PropTypes.oneOf(['word', 'xml', 'pdf']),
   /* eslint-disable-next-line react/forbid-prop-types */
@@ -136,6 +144,7 @@ CreateBook.propTypes = {
   isEditor: PropTypes.bool.isRequired,
   isOrgAdmin: PropTypes.bool.isRequired,
   isSysAdmin: PropTypes.bool.isRequired,
+  isBothPublisherAndFunderOrganization: PropTypes.bool.isRequired,
 }
 
 CreateBook.defaultProps = {
@@ -146,6 +155,9 @@ CreateBook.defaultProps = {
   stepTwoInitialValues: null,
   publisherOptions: [],
   showFundedContentType: false,
+
+  inCollection: false,
+  inFundedCollection: false,
 
   loading: false,
   isSaving: false,

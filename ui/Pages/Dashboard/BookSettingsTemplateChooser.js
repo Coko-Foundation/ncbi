@@ -37,26 +37,21 @@ const LabelWrapper = styled.div`
 const BookSettingsTemplateChooser = props => {
   const {
     className,
+    innerRef, // will be passed on to the form
 
     chapterProcessedTemplate,
-    wholeBookTemplate,
-
-    getTemplates,
-    loading,
-
     chosenTemplate,
+    createTemplate,
     isEditor,
     isOrgAdmin,
     isSaving,
     isSysAdmin,
+    loading,
     onChooseTemplate,
-    saveTemplate,
+    showSubmitButton,
+    updateTemplate,
+    wholeBookTemplate,
   } = props
-
-  // trigger potentially expensive call to get templates only when you go to this tab
-  if (!(chapterProcessedTemplate && wholeBookTemplate) && !loading) {
-    getTemplates()
-  }
 
   const { s } = useContext(ConstantsContext)
   const templateType = chosenTemplate
@@ -66,7 +61,7 @@ const BookSettingsTemplateChooser = props => {
   let initialDomainId
   let initialDomainName
 
-  if (templateType) {
+  if (chapterProcessedTemplate && wholeBookTemplate && templateType) {
     if (templateType === 'chapterProcessed') {
       initialFormValues = chapterProcessedTemplate.values
       isCustom = chapterProcessedTemplate.isCustom
@@ -126,7 +121,8 @@ const BookSettingsTemplateChooser = props => {
       isTemplateCustom = wholeBookTemplate.isCustom
     }
 
-    saveTemplate(templateId, templateType, isTemplateCustom, values)
+    if (!isTemplateCustom) createTemplate(templateType, values)
+    else updateTemplate(templateId, values)
   }
 
   const submitButtonLabel = `${isCustom ? 'Update' : 'Create'} custom template`
@@ -146,8 +142,7 @@ const BookSettingsTemplateChooser = props => {
     opt => opt.value === templateType,
   )
 
-  if (loading)
-    return <Spinner label="Fetching organization templates..." pageLoader />
+  if (loading) return <Spinner label="Fetching templates..." pageLoader />
 
   return (
     <Wrapper className={className}>
@@ -177,13 +172,14 @@ const BookSettingsTemplateChooser = props => {
       {templateType && (
         <BookSettings
           initialFormValues={initialFormValues}
+          innerRef={innerRef}
           isEditor={isEditor}
           isOrgAdmin={isOrgAdmin}
           isSaving={isSaving}
           isSysAdmin={isSysAdmin}
           key={templateKey}
           onSubmit={handleSave}
-          showSubmitButton
+          showSubmitButton={showSubmitButton}
           submitButtonLabel={submitButtonLabel}
           type={templateType}
           variant="template"
@@ -212,16 +208,19 @@ BookSettingsTemplateChooser.propTypes = {
     values: PropTypes.object.isRequired,
   }),
 
-  getTemplates: PropTypes.func.isRequired,
+  // getTemplates: PropTypes.func.isRequired,
   isEditor: PropTypes.bool.isRequired,
   isOrgAdmin: PropTypes.bool.isRequired,
   isSysAdmin: PropTypes.bool.isRequired,
   loading: PropTypes.bool.isRequired,
   onChooseTemplate: PropTypes.func.isRequired,
-  saveTemplate: PropTypes.func.isRequired,
+
+  createTemplate: PropTypes.func.isRequired,
+  updateTemplate: PropTypes.func.isRequired,
 
   chosenTemplate: PropTypes.string,
   isSaving: PropTypes.bool,
+  showSubmitButton: PropTypes.bool,
 }
 
 BookSettingsTemplateChooser.defaultProps = {
@@ -229,6 +228,7 @@ BookSettingsTemplateChooser.defaultProps = {
   chosenTemplate: null,
   isSaving: false,
   wholeBookTemplate: null,
+  showSubmitButton: true,
 }
 
 export default BookSettingsTemplateChooser

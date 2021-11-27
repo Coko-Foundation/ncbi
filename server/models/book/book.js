@@ -280,6 +280,7 @@ class Book extends BaseModel {
             footnotesDecimal: boolean,
             formatChapterDate: stringNullable,
             formatPublicationDate: stringNullable,
+            fundedContentType: stringNullable,
             indexChaptersInPubmed: boolean,
             indexInPubmed: boolean,
             multiplePublishedVersions: boolean,

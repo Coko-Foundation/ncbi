@@ -188,6 +188,7 @@ const GET_BOOK_USERS = gql`
       publishedDate
       collection {
         id
+        collectionType
       }
       fileCover {
         id
@@ -355,7 +356,8 @@ const GET_BOOK_USERS = gql`
         displayObjectsLocation
         footnotesDecimal
         formatChapterDate
-        formatPublicationDate 
+        formatPublicationDate
+        fundedContentType 
         indexChaptersInPubmed
         indexInPubmed
         multiplePublishedVersions
@@ -524,16 +526,13 @@ const UPDATE_COLLECTION = gql`
       abstract
       abstractTitle
       domain
+      collectionType
       settings {
-        group_books_by
-        order_books_by
-        author_manuscript
-        published_pdf
-        prepublication_draft
-        collectionType
-
         approvalOrgAdminEditor
         approvalPreviewer
+        groupBooksBy
+        isCollectionGroup
+        orderBooksBy
         toc {
           contributors
           publisher

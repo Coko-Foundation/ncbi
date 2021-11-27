@@ -10,17 +10,18 @@ import {
   ORGANIZATION_TEMPLATES,
   ORGANIZATION_USERS,
   REJECT_USER,
-  SAVE_BOOK_SETTINGS_TEMPLATE,
   UPDATE_MEMBER_TEAMS,
   UPDATE_USER,
   VERIFY_USER,
+  CREATE_BOOK_SETTINGS_TEMPLATE,
+  UPDATE_BOOK_SETTINGS_TEMPLATE,
 } from '../graphql/organization'
 
 import { Notification } from '../../ui/components'
 import { Organization as OrganizationUI } from '../../ui/Pages'
 import {
-  bookAPIToBookSettings,
   bookSettingsToBookAPI,
+  transformTemplatesToUIData,
   getAccessedOrganizations,
 } from './_helpers'
 import ConstantsContext from '../constantsContext'
@@ -50,12 +51,12 @@ const Organization = () => {
 
   const organization = data?.getOrganisation
 
-  const [
-    getTemplates,
-    { loading: templatesLoading, data: templatesData },
-  ] = useLazyQuery(ORGANIZATION_TEMPLATES, {
-    variables: { id: organizationId },
-  })
+  const { data: templatesData, loading: templatesLoading } = useQuery(
+    ORGANIZATION_TEMPLATES,
+    {
+      variables: { organizationId },
+    },
+  )
 
   const [
     getOrganizationUsers,
@@ -80,16 +81,55 @@ const Organization = () => {
 
   // #region MUTATIONS
 
-  const [saveTemplate, { loading: isSavingBookSettings }] = useMutation(
-    SAVE_BOOK_SETTINGS_TEMPLATE,
+  const templateSuccess = {
+    type: 'success',
+    title: 'Success',
+    message: 'Template successfully saved',
+  }
+
+  const templateError = error => ({
+    message: `Could not save template: ${error.message}`,
+    type: 'danger',
+    title: 'Error',
+  })
+
+  const [createTemplate, { loading: isSavingCreateBookSettings }] = useMutation(
+    CREATE_BOOK_SETTINGS_TEMPLATE,
+    {
+      update: (cache, { data: createTemplateResponse }) => {
+        const responseData = createTemplateResponse.createBookSettingsTemplate
+        const { templateType } = responseData
+
+        const queryParams = {
+          query: ORGANIZATION_TEMPLATES,
+          variables: { organizationId },
+        }
+
+        const currentTemplateData = cache.readQuery({ ...queryParams })
+          ?.bookSettingsTemplates
+
+        // replace default template in our list with newly created one
+        const newData = currentTemplateData.filter(
+          template =>
+            template.id !== `${organizationId}-default-${templateType}`,
+        )
+
+        newData.push(responseData)
+
+        cache.writeQuery({
+          ...queryParams,
+          data: {
+            bookSettingsTemplates: newData,
+          },
+        })
+      },
+    },
   )
 
-  const saveTemplateFn = (templateId, type, isCustom, values) => {
-    return saveTemplate({
+  const createTemplateFn = (type, values) => {
+    return createTemplate({
       variables: {
         input: {
-          isCustom,
-          templateId,
           organizationId,
           type,
           values: bookSettingsToBookAPI(values),
@@ -97,20 +137,33 @@ const Organization = () => {
       },
     })
       .then(() => {
-        Notification({
-          type: 'success',
-          title: 'Success',
-          message: 'Template successfully saved',
-        })
+        Notification(templateSuccess)
       })
       .catch(error => {
         console.error(error)
+        Notification(templateError(error))
+      })
+  }
 
-        Notification({
-          message: `Could not save template: ${error.message}`,
-          type: 'danger',
-          title: 'Error',
-        })
+  const [updateTemplate, { loading: isSavingUpdateBookSettings }] = useMutation(
+    UPDATE_BOOK_SETTINGS_TEMPLATE,
+  )
+
+  const updateTemplateFn = (templateId, values) => {
+    return updateTemplate({
+      variables: {
+        input: {
+          templateId,
+          values: bookSettingsToBookAPI(values),
+        },
+      },
+    })
+      .then(() => {
+        Notification(templateSuccess)
+      })
+      .catch(error => {
+        console.error(error)
+        Notification(templateError(error))
       })
   }
 
@@ -465,59 +518,32 @@ const Organization = () => {
     history.push(`/organizations/${organizationId}/createBook`)
   }
 
+  const handleCreateCollection = () => {
+    history.push(`/organizations/${organizationId}/createCollection`)
+  }
+
   if (!loading && !organization) {
     console.error('No data')
     return null
   }
 
-  let organizationTransformed = null
   let showCreateNewBook = false
-  let isPublisherOrganization = false
+  let showCreateNewCollection = false
+  let templates
+  const isPublisherOrganization = false
 
   if (!loading && organization) {
-    organizationTransformed = organization
-    isPublisherOrganization = organization.settings.type.publisher
-
-    if (templatesData) {
-      // transform template values from API to form
-      const organizationWithTemplates = cloneDeep(templatesData.getOrganisation)
-      const bookSettingsTemplates = {}
-
-      Object.keys(organizationWithTemplates.bookSettingsTemplates).forEach(
-        key => {
-          if (key === '__typename') return
-          const template = organizationWithTemplates.bookSettingsTemplates[key]
-
-          const {
-            values,
-            id,
-            isCustom,
-            templateType,
-            domainId,
-            domainName,
-          } = template
-
-          bookSettingsTemplates[key] = {
-            values: bookAPIToBookSettings(values),
-            id,
-            isCustom,
-            templateType,
-            domainId,
-            domainName,
-          }
-        },
-      )
-
-      organizationTransformed = {
-        ...organizationTransformed,
-        bookSettingsTemplates,
-      }
-    }
-
-    const { pdf, word, xml } = organization.settings
+    const { pdf, word, xml, collections } = organization.settings
 
     showCreateNewBook =
       (pdf || word || xml) && (isSysAdmin || isOrgAdmin || isEditor)
+
+    showCreateNewCollection =
+      (collections.funded || collections.bookSeries) && isSysAdmin
+  }
+
+  if (!templatesLoading && templatesData) {
+    templates = transformTemplatesToUIData(templatesData.bookSettingsTemplates)
   }
 
   const usersTransformed = users?.results.map(user => {
@@ -553,25 +579,30 @@ const Organization = () => {
       canViewSettingsTab={canViewSettingsTab}
       canViewUsersTab={canViewUsersTab}
       checkAllOrganizationUsers={checkAllOrganizationUsers}
-      getTemplates={getTemplates}
+      createTemplate={createTemplateFn}
       isEditor={isEditor}
       isOrgAdmin={isOrgAdmin}
       isPDF2XMLVendor={isPDF2XMLVendor}
       isPublisherOrganization={isPublisherOrganization}
-      isSavingBookSettings={isSavingBookSettings}
+      isSavingBookSettings={
+        isSavingCreateBookSettings || isSavingUpdateBookSettings
+      }
       isSysAdmin={isSysAdmin}
       loading={loading}
       loadingTemplates={templatesLoading}
       loadingUsers={!usersCalled || loadingUsers || loading}
       onChangeTab={handleChangeTab}
       onClickCreateBook={handleCreateBook}
-      organization={organizationTransformed}
+      onClickCreateCollection={handleCreateCollection}
+      organization={organization}
       rejectUser={rejectUser}
       savedTabKey={savedTabKey}
-      saveTemplate={saveTemplateFn}
       searchUsers={searchUsers}
       showCreateNewBook={showCreateNewBook}
+      showCreateNewCollection={showCreateNewCollection}
+      templates={templates}
       updateMemberTeams={updateMemberTeams}
+      updateTemplate={updateTemplateFn}
       updateUser={updateUser}
       users={usersObject}
       verifyUser={verifyUser}

@@ -1,7 +1,9 @@
 const { v4: uuid } = require('uuid')
 
 const Organization = require('../../organisation/organisation')
+const Collection = require('../../collection/collection')
 const BookSettingsTemplate = require('../bookSettingsTemplate')
+const User = require('../../user/user')
 
 const clearDb = require('../../_helpers/clearDb')
 
@@ -201,6 +203,112 @@ describe('Template', () => {
     const createTemplate = () =>
       BookSettingsTemplate.query().insert({
         organizationId: org.id,
+        templateType: 'chapterProcessed',
+        domainId: 'ipsum',
+        domainName: 'lorem',
+        values: {
+          settings: {
+            toc: {
+              add_body_to_parts: true,
+            },
+          },
+        },
+      })
+
+    await expect(createTemplate()).rejects.toThrow()
+  })
+
+  test('does not allow multiple templates of the same type for collection', async () => {
+    const user = await User.query().insert({})
+    const org = await Organization.query().insert({})
+
+    const collection = await Collection.query().insert({
+      title: 'collection',
+      ownerId: user.id,
+      organisationId: org.id,
+      collectionType: 'bookSeries',
+    })
+
+    // first chapter processed
+    await BookSettingsTemplate.query().insert({
+      organizationId: org.id,
+      collectionId: collection.id,
+      templateType: 'chapterProcessed',
+      domainId: 'ipsum',
+      domainName: 'lorem',
+      values: {
+        settings: {
+          toc: {
+            add_body_to_parts: true,
+          },
+        },
+      },
+    })
+
+    // second chapter processed
+    const createTemplate = () =>
+      BookSettingsTemplate.query().insert({
+        organizationId: org.id,
+        collectionId: collection.id,
+        templateType: 'chapterProcessed',
+        domainId: 'ipsum',
+        domainName: 'lorem',
+        values: {
+          settings: {
+            toc: {
+              add_body_to_parts: true,
+            },
+          },
+        },
+      })
+
+    await expect(createTemplate()).rejects.toThrow()
+  })
+
+  test('allows a collection id if the collection is a book series collection', async () => {
+    const user = await User.query().insert({})
+    const org = await Organization.query().insert({})
+
+    const collection = await Collection.query().insert({
+      title: 'collection',
+      ownerId: user.id,
+      organisationId: org.id,
+      collectionType: 'bookSeries',
+    })
+
+    const template = await BookSettingsTemplate.query().insert({
+      organizationId: org.id,
+      collectionId: collection.id,
+      templateType: 'chapterProcessed',
+      domainId: 'ipsum',
+      domainName: 'lorem',
+      values: {
+        settings: {
+          toc: {
+            add_body_to_parts: true,
+          },
+        },
+      },
+    })
+
+    expect(template.collectionId).toEqual(collection.id)
+  })
+
+  test('does not allow a collection id if the collection is not a book series collection', async () => {
+    const user = await User.query().insert({})
+    const org = await Organization.query().insert({})
+
+    const collection = await Collection.query().insert({
+      title: 'collection',
+      ownerId: user.id,
+      organisationId: org.id,
+      collectionType: 'funded',
+    })
+
+    const createTemplate = () =>
+      BookSettingsTemplate.query().insert({
+        organizationId: org.id,
+        collectionId: collection.id,
         templateType: 'chapterProcessed',
         domainId: 'ipsum',
         domainName: 'lorem',

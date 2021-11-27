@@ -1,14 +1,18 @@
 /* eslint-disable no-plusplus */
 const { UserInputError } = require('apollo-server-express')
+const config = require('config')
 
 const pick = require('lodash/pick')
 const omit = require('lodash/omit')
 
 const { Collection, Organisation } = require('@pubsweet/models')
+const { logger } = require('@coko/server')
 
 const { domainRequest } = require('../../../axiosService')
+const DomainTranslation = require('../../../domainTranslation/domainTranslation')
 
 const notify = require('../../../notify')
+const { makeRandomString } = require('../../../../_helpers')
 
 class CreateCollectionCommand {
   // eslint-disable-next-line class-methods-use-this
@@ -39,13 +43,32 @@ class CreateCollectionCommand {
       id: this.data.organisationId,
     })
 
+    let domainName = `bcms${alias}collect`
+    const useRandomString = config.get('useRandomStringForDomainNames')
+    if (useRandomString) domainName = makeRandomString(10)
+
     const { status, data } = await domainRequest('domains/', 'POST', {
       publisher: organisation.abbreviation,
-      domain: `bcms${alias}collect`,
+      domain: domainName,
       ...pick(this.data, ['title', 'clone_from']),
     })
 
     if (status === 201) {
+      const bookCollectionNamePatch = DomainTranslation.createBookCollectionNameUpdateObject(
+        data.body,
+      )
+
+      const { data: updatedData } = await domainRequest(
+        `domains/${data.body.id}/`,
+        'PATCH',
+        bookCollectionNamePatch,
+      )
+
+      if (updatedData.meta && updatedData.meta.status !== 'ok') {
+        logger.error(updatedData.body)
+        throw new Error('Update domain request failed')
+      }
+
       const collection = await Collection.query(this.transaction)
         .patch({ domainId: `${data.body.id}`, domain: `bcms${alias}collect` })
         .findOne({ id })

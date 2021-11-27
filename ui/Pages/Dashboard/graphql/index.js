@@ -86,16 +86,13 @@ const GET_DASHBOARD = gql`
             id
           }
           settings {
-            group_books
-            group_books_by
-            order_books_by
+            groupBooks
+            groupBooksBy
+            orderBooksBy
             toc {
               contributors
               publisher
             }
-            author_manuscript
-            published_pdf
-            prepublication_draft
           }
         }
       }

@@ -61,15 +61,11 @@ const get2DigitNumber = number => {
 
 const reducer = (state, action) => {
   let newState
-  // eslint-disable-next-line no-console
-  console.log({ state, action })
 
   switch (action.type) {
     case 'setDay':
       {
         let inputValue = action.payload.value
-        // eslint-disable-next-line no-console
-        console.log(inputValue)
         if (Number.isNaN(inputValue)) inputValue = ''
         if (inputValue > 31 && inputValue !== '') inputValue = '31'
         if (inputValue < 0 && inputValue !== '') inputValue = '01'
