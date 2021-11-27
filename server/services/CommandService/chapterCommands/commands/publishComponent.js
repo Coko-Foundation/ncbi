@@ -36,6 +36,12 @@ class PublishComponent {
   }
 
   async validate() {
+    const { status } = await BookComponent.query(this.transaction).findOne({
+      id: this.id,
+    })
+
+    if (status === 'publish-failed') return true
+
     const loadingErrors = await Errors.query(this.transaction)
       .distinctOn('severity')
       .where({
