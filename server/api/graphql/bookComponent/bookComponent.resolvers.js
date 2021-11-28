@@ -399,11 +399,17 @@ const publishBookComponents = async (_, { bookComponent }, ctx) => {
 
   // eslint-disable-next-line no-plusplus
   for (let i = 0, len = bookComponent.length; i < len; i++) {
-    const chapter = new Chapter({ id: bookComponent[i], userId: ctx.user })
+    await useTransaction(async transaction => {
+      const chapter = new Chapter({
+        id: bookComponent[i],
+        userId: ctx.user,
+        transaction,
+      })
 
-    publishedBookComponents.push(
-      await chapter.executeCommand('publishComponent'),
-    )
+      publishedBookComponents.push(
+        await chapter.executeCommand('publishComponent'),
+      )
+    })
   }
 
   return publishedBookComponents.filter(d => !!d)

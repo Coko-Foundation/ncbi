@@ -6,6 +6,7 @@ const WholeBookPreview = require('./wholeBookPreview')
 const WholeBookXmlConversion = require('./wholeBookXmlConversion')
 const ChapterPdfConversion = require('./chapterPdfConversion')
 const WholeBookPdfConversion = require('./wholeBookPdfConversion')
+const CoverPreview = require('./coverPreview')
 
 class PackageFactory {
   static async create(packageType, fileCollection, options = {}) {
@@ -19,6 +20,8 @@ class PackageFactory {
         : new ChapterPreview(options)
     } else if (packageType === 'preview') {
       packageInstance = new ChapterPreview(options)
+    } else if (packageType === 'coverPreview') {
+      packageInstance = new CoverPreview(options)
     } else if (packageType === 'tocPreview') {
       packageInstance = new TocPreview(options)
     } else if (packageType === 'xmlConversion') {

@@ -52,7 +52,12 @@ const organisationTeams = async (organisation, __, ctx) =>
 const organisationCollections = async (organisation, __, ctx) =>
   ctx.connectors.Collection.model
     .query()
-    .where({ organisationId: organisation.id, collectionType: 'collection' })
+    .where({
+      organisationId: organisation.id,
+    })
+    .whereJsonSupersetOf('settings', {
+      isCollectionGroup: false,
+    })
     .orderBy('title')
 
 const getOrganisation = async (_, args, ctx) => {

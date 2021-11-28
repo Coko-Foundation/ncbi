@@ -102,8 +102,15 @@ const getSettingsPublisher = async settings => {
 }
 
 const updateBook = async (_, { id, input }, ctx) => {
-  const domain = new Domain({ id, input })
-  return domain.executeCommand('update')
+  return useTransaction(transaction => {
+    const domain = new Domain({
+      id,
+      input,
+      transaction,
+    })
+
+    return domain.executeCommand('update')
+  })
 }
 
 const deleteBook = async (_, { id }, ctx) => {

@@ -1,15 +1,5 @@
 import { gql } from '@apollo/client'
 
-// const roleFields = `
-//   affiliation
-//   degrees
-//   email
-//   givenName
-//   role
-//   suffix
-//   surname
-// `
-
 const GET_ORGANIZATION = gql`
   query GetOrganisation($id: ID!) {
     getOrganisation(id: $id) {
@@ -40,17 +30,17 @@ const GET_ORGANIZATION = gql`
 `
 
 const CREATE_BOOK = gql`
-  mutation($input: CreateBookInput!) {
+  mutation CreateBook($input: CreateBookInput!) {
     createBook(input: $input) {
       id
+      collection {
+        id
+        collectionType
+      }
       organisation {
         id
         name
       }
-      updated
-      title
-      workflow
-      status
       settings {
         approvalOrgAdminEditor
         chapterIndependently
@@ -65,6 +55,10 @@ const CREATE_BOOK = gql`
           tocMaxDepth
         }
       }
+      status
+      title
+      updated
+      workflow
     }
   }
 `
@@ -85,49 +79,35 @@ const UPDATE_BOOK = gql`
   }
 `
 
-// # title
-// # abstract
-// # edition
-// # alias
-// # bookSubmitId
-// # fileCover {
-// #   id
-// #   name
-// # }
-// # fileAbstract {
-// #   id
-// #   name
-// # }
-// # domain
+const REFETCH_COLLECTION_ON_BOOK_CREATION = gql`
+  query RefetchCollectionOnBookCreation($id: ID!) {
+    getCollection(id: $id) {
+      id
+      books {
+        id
+      }
+    }
+  }
+`
 
-// # metadata {
-// #   author {
-// #     ${roleFields}
-// #   }
-// #   editor {
-// #     ${roleFields}
-// #   }
-// #   catalogId
-// #   language
-// #   pub_date
-// #   pub_loc
-// #   pub_name
-// #   copyrightStatement
-// #   copyrightYear
-// #   copyrightHolder
-// #   openAccess
-// #   licenceType
-// #   otherLicenceType
-// #   licenceStatement
-// #   nlmId
-// #   ccLicenseType
-// #   otherLicenseType
-// #   licenseStatement
-// #   publicationType
-// #   custom {
-// #     type
-// #     value
-// #   }
-// # }
+const GET_FUNDED_COLLECTIONS_OF_OTHER_ORGANIZATIONS = gql`
+  query GetFundedCollectionsOfOtherOrganizations($organisationId: ID!) {
+    getFundedCollectionsOfOtherOrganisations(organisationId: $organisationId) {
+      id
+      collectionType
+      title
+      organisation {
+        id
+        name
+      }
+    }
+  }
+`
 
-export { CREATE_BOOK, GET_ORGANIZATION, UPDATE_BOOK }
+export {
+  CREATE_BOOK,
+  GET_ORGANIZATION,
+  GET_FUNDED_COLLECTIONS_OF_OTHER_ORGANIZATIONS,
+  REFETCH_COLLECTION_ON_BOOK_CREATION,
+  UPDATE_BOOK,
+}

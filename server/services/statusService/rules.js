@@ -30,6 +30,10 @@ const bookComponent = {
     { by: ['isSysAdmin', 'userIsAuthor', 'userIsEditor'], status: 'published' },
     {
       by: ['isSysAdmin', 'userIsAuthor', 'userIsEditor'],
+      status: 'publishing',
+    },
+    {
+      by: ['isSysAdmin', 'userIsAuthor', 'userIsEditor'],
       status: 'loading-preview',
     },
     {

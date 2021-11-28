@@ -5,7 +5,13 @@ const merge = require('lodash/merge')
 const cloneDeep = require('lodash/cloneDeep')
 const isEmpty = require('lodash/isEmpty')
 
-const { Book, BookComponent, File, Organisation } = require('@pubsweet/models')
+const {
+  Book,
+  BookComponent,
+  Collection,
+  File,
+  Organisation,
+} = require('@pubsweet/models')
 // const { logger } = require('@coko/server')
 
 const DomainTranslation = require('../../../domainTranslation/domainTranslation')
@@ -54,8 +60,8 @@ class UpdateCommand {
     )
 
     if (status === 204 && !isEmpty(this.data)) {
-      let cover = {}
-      let abstractfile = {}
+      let cover = null
+      let abstractfile = null
 
       if (this.fileCover instanceof Promise) {
         const { filename, createReadStream: stream } = await this.fileCover
@@ -97,13 +103,37 @@ class UpdateCommand {
         })
       }
 
-      const updatedBook = await Book.query(this.transaction)
-        .patch({
+      const updatedBook = await Book.query(this.transaction).patchAndFetchById(
+        this.id,
+        {
           ...this.data,
           settings: merge(cloneDeep(book.settings), this.data.settings),
-        })
-        .findOne({ id: this.id })
-        .returning('*')
+        },
+      )
+
+      // handle collection assignment change
+      if (this.data.collectionId) {
+        const originalData = book
+        const existingCollectionId = originalData.collectionId
+
+        if (existingCollectionId) {
+          await Collection.removeBookFromCollection(
+            {
+              collectionId: existingCollectionId,
+              bookId: this.id,
+            },
+            this.transaction,
+          )
+        }
+
+        await Collection.addBookToCollection(
+          {
+            collectionId: this.data.collectionId,
+            bookId: this.id,
+          },
+          this.transaction,
+        )
+      }
 
       // check and update if needed
       await this.updateComponentsOrder(updatedBook, book)
@@ -115,16 +145,10 @@ class UpdateCommand {
         id: book.id,
       })
 
-      const bookComponent = await BookComponent.query(this.transaction).findOne(
-        {
-          bookId: bookResult.id,
-        },
-      )
-
-      if (bookComponent !== undefined) {
+      if (updatedBook) {
         Events.notify('BookUpdated', {
-          data: [bookComponent],
-          books: [bookComponent.bookId],
+          domains: [book.alias],
+          cover,
         })
       }
 
@@ -178,7 +202,7 @@ class UpdateCommand {
       values.settings.publisher = publisherOrg.abbreviation
     }
 
-    const domainUpdateData = DomainTranslation.createDomainUpdateObjectFromData(
+    const domainUpdateData = DomainTranslation.createBookDomainUpdateObjectFromData(
       template,
       values,
     )

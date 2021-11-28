@@ -1,65 +1,81 @@
-/* eslint-disable jsx-a11y/label-has-associated-control */
-/* eslint-disable jsx-a11y/label-has-for */
-/* eslint-disable react/prop-types */
-import React, { useImperativeHandle, useContext } from 'react'
-import { withFormik, Form, Field, ErrorMessage } from 'formik'
-import { isEmpty } from 'lodash'
+/* stylelint-disable no-descending-specificity */
+
+import React, { useContext } from 'react'
+import PropTypes from 'prop-types'
 import styled from 'styled-components'
-import { ErrorText } from '@pubsweet/ui'
-import { th } from '@pubsweet/ui-toolkit'
+import { Formik, Form } from 'formik'
+import { merge } from 'lodash'
 
+import { grid } from '@pubsweet/ui-toolkit'
+
+import { Button } from '../../../components/common'
 import {
-  SelectComponent,
-  ToggleComponent,
-  InputWrapper,
-  ColumnWraper,
-  Column,
-} from '../../../components'
-
+  SelectComponent as Select,
+  TextFieldComponent as UITextField,
+  ToggleComponent as UIToggle,
+} from '../../../components/FormElements/FormikElements'
+import FormSection from '../../../components/common/FormSection'
 import ConstantsContext from '../../../../app/constantsContext'
 
-const Label = styled.div`
-  font-weight: 600;
-  min-height: 36px;
-`
+// #region styled
+const Wrapper = styled.div`
+  margin: 0 auto;
+  max-width: 800px;
+  padding-bottom: 50px;
+  padding-top: 20px;
 
-const ChildInput = styled.div`
-  label {
-    color: ${th('colorText')};
-    padding-left: calc(${th('gridUnit')} * 4);
-    width: 38%;
+  > form > div:not(:last-child) {
+    margin-bottom: ${grid(2)};
   }
 `
 
-const publicationDateOptions = [
-  { label: 'Year (YYYY)', value: 'YYYY' },
-  { label: 'Year range (YYYY-YYYY)', value: 'YYYY-YYYY' },
-]
+const Toggle = styled(UIToggle)`
+  max-width: 400px;
+`
 
-const Basic = ({
-  submitForm,
-  handleSubmit,
-  values,
-  validateForm,
-  setFieldValue,
-  formikFormRef,
-}) => {
-  useImperativeHandle(formikFormRef, () => ({
-    triggerSave: async () => {
-      submitForm()
-      const isValid = await validateForm()
+const ToggleGroup = styled.div`
+  > div:first-child {
+    font-weight: bold;
+    margin-bottom: ${grid(1)};
+  }
+`
 
-      if (isEmpty(isValid)) {
-        return values
-      }
+const TextField = styled(UITextField)`
+  margin-bottom: 0;
+`
 
-      return false
-    },
-  }))
+const ButtonWrapper = styled.div`
+  display: flex;
+  justify-content: flex-end;
+`
+// #endregion styled
+
+const defaultInitialValues = {
+  citationSelfUrl: null,
+  groupBooksBy: null,
+  groupBooksOnTOC: false,
+  openAccess: false,
+  orderBooksBy: null,
+  publisherUrl: null,
+  requireApprovalByOrgAdminOrEditor: false,
+  tocContributors: false,
+  tocFullBookCitations: false,
+  UKPMC: false,
+}
+
+const CollectionSettingsForm = props => {
+  const {
+    className,
+    initialFormValues,
+    innerRef,
+    isSaving,
+    onSubmit,
+    showSubmitButton,
+  } = props
 
   const { s } = useContext(ConstantsContext)
 
-  const groupBooksBy = [
+  const groupBooksByOptions = [
     { label: s('form.year'), value: 'year' },
     { label: s('form.volume'), value: 'volume' },
     { label: s('form.currentArchived'), value: 'status' },
@@ -67,165 +83,192 @@ const Basic = ({
     { label: s('form.customGroupTitles'), value: 'customGroupTitles' },
   ]
 
-  const orderBooksBy = [
+  const orderBooksByOptions = [
     { label: s('form.title'), value: 'title' },
     { label: s('form.volume'), value: 'volume' },
     { label: s('form.publicationDate'), value: 'date' },
   ]
 
+  const initialValues = merge({}, defaultInitialValues, initialFormValues)
+  const readOnly = isSaving
+
   return (
-    <div>
-      <Form onSubmit={handleSubmit}>
-        <ColumnWraper>
-          <Column grow={0}>
-            <strong>{s('book.publishingSettings')}</strong>
-            <InputWrapper>
-              <label htmlFor="settings.requireApprovalPreview">
-                {s('book.requireApprovalPreview')}
-              </label>
-            </InputWrapper>
-            <ChildInput>
-              <InputWrapper
-                title={
-                  (values?.workflow || '').includes('word')
-                    ? 'This setting is turned ON by defaut in word workflow'
-                    : ''
-                }
-              >
-                <label htmlFor="settings.approvalOrgAdminEditor">
-                  {s('book.approvalOrgAdminEditor')}
-                </label>
-                <Field
-                  component={ToggleComponent}
-                  disabled={(values?.workflow || '').includes('word')}
-                  name="settings.approvalOrgAdminEditor"
-                />
-              </InputWrapper>
-              <ErrorMessage
-                component={ErrorText}
-                name="settings.approvalOrgAdminEditor"
-              />
+    <Wrapper className={className}>
+      <Formik
+        enableReinitialize
+        initialValues={initialValues}
+        innerRef={innerRef}
+        onSubmit={onSubmit}
+      >
+        {formProps => {
+          const { values } = formProps
 
-              <InputWrapper>
-                <label htmlFor="settings.approvalPreviewer">
-                  {s('book.approvalPreviewer')}
-                </label>
-                <Field
-                  component={ToggleComponent}
-                  disabled
-                  name="settings.approvalPreviewer"
-                />
-              </InputWrapper>
-              <ErrorMessage
-                component={ErrorText}
-                name="settings.approvalPreviewer"
-              />
-            </ChildInput>
-          </Column>
-        </ColumnWraper>
+          const {
+            citationSelfUrl,
+            groupBooksBy,
+            groupBooksOnTOC,
+            openAccess,
+            orderBooksBy,
+            publisherUrl,
+            requireApprovalByOrgAdminOrEditor,
+            tocContributors,
+            tocFullBookCitations,
+            UKPMC,
+          } = values
 
-        <ColumnWraper>
-          <Column>
-            {s('form.publicationDateFormat')}
-            <Field
-              component={SelectComponent}
-              name="settings.formatPublicationDate"
-              options={publicationDateOptions}
-            />
-          </Column>
-          <Column />
-        </ColumnWraper>
-        <ColumnWraper>
-          <Column>
-            <Label>{s('form.tableOfContents')}</Label>
-            <Field
-              component={ToggleComponent}
-              label={s('form.groupBooksOnTOC')}
-              name="settings.group_books"
-              onClick={value => {
-                if (!value) {
-                  setFieldValue('settings.group_books', value)
-                }
-              }}
-            />
-            <label htmlFor="settings.group_books_by">
-              {s('form.groupBooksBy')}
-            </label>
-            <Field
-              component={SelectComponent}
-              name="settings.group_books_by"
-              options={groupBooksBy}
-            />
-            <label htmlFor="settings.order_books_by">
-              {s('form.orderBooksBy')}
-            </label>
-            <Field
-              component={SelectComponent}
-              name="settings.order_books_by"
-              options={orderBooksBy}
-            />
-          </Column>
-          <Column>
-            <Label>{s('form.displayBookMetdataTOC')}</Label>
-            <Field
-              component={ToggleComponent}
-              label={s('form.contributors')}
-              name="settings.toc.contributors"
-              onClick={value => {
-                if (!value) {
-                  setFieldValue('settings.toc.contributors', value)
-                }
-              }}
-            />
-            <Field
-              component={ToggleComponent}
-              label={s('form.publisher')}
-              name="settings.toc.publisher"
-              onClick={value => {
-                if (!value) {
-                  setFieldValue('settings.toc.publisher', value)
-                }
-              }}
-            />
-          </Column>
-        </ColumnWraper>
-      </Form>
-    </div>
+          return (
+            <Form>
+              <FormSection label="Publishing settings">
+                <ToggleGroup>
+                  <div>Require approval before publishing</div>
+
+                  <div>
+                    <Toggle
+                      disabled={readOnly}
+                      field={{
+                        name: 'requireApprovalByOrgAdminOrEditor',
+                        value: requireApprovalByOrgAdminOrEditor,
+                      }}
+                      form={formProps}
+                      label="Org Admin or Editor"
+                      labelPosition="left"
+                      locked
+                      lockPosition="left"
+                      note="Approval by Org Admin/Editor applies to all ‘wholebooks’ submitted to the collection."
+                    />
+                  </div>
+                </ToggleGroup>
+
+                <Toggle
+                  disabled={readOnly}
+                  field={{
+                    name: 'openAccess',
+                    value: openAccess,
+                  }}
+                  form={formProps}
+                  label="Open Access Status"
+                />
+
+                <Toggle
+                  disabled={readOnly}
+                  field={{
+                    name: 'UKPMC',
+                    value: UKPMC,
+                  }}
+                  form={formProps}
+                  label="UKPMC"
+                />
+              </FormSection>
+
+              <FormSection label="Landing Page: Links">
+                <TextField
+                  disabled={readOnly}
+                  field={{ name: 'publisherUrl', value: publisherUrl }}
+                  form={formProps}
+                  label="Publisher URL"
+                />
+
+                <TextField
+                  disabled={readOnly}
+                  field={{ name: 'citationSelfUrl', value: citationSelfUrl }}
+                  form={formProps}
+                  label="Self-citation URL"
+                />
+              </FormSection>
+
+              <FormSection label="Table of Contents settings">
+                <Toggle
+                  disabled={readOnly}
+                  field={{
+                    name: 'groupBooksOnTOC',
+                    value: groupBooksOnTOC,
+                  }}
+                  form={formProps}
+                  label="Group books on TOC"
+                />
+
+                <Select
+                  disabled={readOnly}
+                  field={{
+                    name: 'groupBooksBy',
+                    value: groupBooksBy,
+                  }}
+                  form={formProps}
+                  label="Group books by"
+                  options={groupBooksByOptions}
+                />
+
+                <Select
+                  disabled={readOnly}
+                  field={{
+                    name: 'orderBooksBy',
+                    value: orderBooksBy,
+                  }}
+                  form={formProps}
+                  label="Order books by"
+                  options={orderBooksByOptions}
+                />
+
+                <ToggleGroup>
+                  <div>Display book metadata on TOC</div>
+
+                  <div>
+                    <Toggle
+                      disabled={readOnly}
+                      field={{
+                        name: 'tocContributors',
+                        value: tocContributors,
+                      }}
+                      form={formProps}
+                      label="Contributors"
+                      labelPosition="left"
+                      lockPosition="left"
+                    />
+
+                    <Toggle
+                      disabled={readOnly}
+                      field={{
+                        name: 'tocFullBookCitations',
+                        value: tocFullBookCitations,
+                      }}
+                      form={formProps}
+                      label="Full Book Citations"
+                      labelPosition="left"
+                      lockPosition="left"
+                    />
+                  </div>
+                </ToggleGroup>
+              </FormSection>
+
+              {showSubmitButton && (
+                <ButtonWrapper>
+                  <Button disabled={readOnly} status="primary" type="submit">
+                    Submit
+                  </Button>
+                </ButtonWrapper>
+              )}
+            </Form>
+          )
+        }}
+      </Formik>
+    </Wrapper>
   )
 }
 
-const FormCollection = withFormik({
-  handleSubmit: ({ setSubmitting }) => {
-    setSubmitting(false)
-  },
-  mapPropsToValues: ({ values: incomingValues }) => {
-    let values = incomingValues
+CollectionSettingsForm.propTypes = {
+  onSubmit: PropTypes.func.isRequired,
 
-    if (!incomingValues || !incomingValues.settings) {
-      values = { settings: { toc: {} } }
-    }
+  /* eslint-disable-next-line react/forbid-prop-types */
+  initialFormValues: PropTypes.object,
 
-    return {
-      publisherName: values.publisherName || '',
-      publisherLocation: values.publisherLocation || '',
-      publisherDate: values.publisherDate || '',
-      settings: {
-        group_books_by: values.settings.group_books_by,
-        order_books_by: values.settings.order_books_by,
-        author_manuscript: values.settings.author_manuscript,
-        prepublication_draft: values.settings.prepublication_draft,
-        toc: {
-          contributors: values.settings.toc.contributors || false,
-          fullBookCitations: values.settings.toc.fullBookCitations || false,
-        },
-      },
-    }
-  },
+  isSaving: PropTypes.bool,
+  showSubmitButton: PropTypes.bool,
+}
 
-  validate: values => {
-    const errors = {}
-    return errors
-  },
-})(Basic)
+CollectionSettingsForm.defaultProps = {
+  initialFormValues: {},
+  isSaving: false,
+  showSubmitButton: false,
+}
 
-export default FormCollection
+export default CollectionSettingsForm

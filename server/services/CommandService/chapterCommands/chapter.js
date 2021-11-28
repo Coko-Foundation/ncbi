@@ -10,6 +10,7 @@ const {
   SubmitComponent,
   PublishComponent,
   IngestToPMC,
+  UpdateStatus,
 } = require('./commands')
 
 const COMMANDS = {
@@ -21,6 +22,7 @@ const COMMANDS = {
   submitComponent: SubmitComponent,
   publishComponent: PublishComponent,
   ingestToPMC: IngestToPMC,
+  updateStatus: UpdateStatus,
 }
 
 class Chapter extends BaseCommand {

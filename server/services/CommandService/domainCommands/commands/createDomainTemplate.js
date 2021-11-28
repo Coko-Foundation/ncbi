@@ -22,7 +22,13 @@ class CreateDomainTemplateCommand {
 
   async run() {
     try {
-      const { abbreviation, publisherId, templateType, values } = this.data
+      const {
+        abbreviation,
+        collectionDomainId,
+        publisherId,
+        templateType,
+        values,
+      } = this.data
 
       /**
        * CREATE A NEW DOMAIN
@@ -30,7 +36,12 @@ class CreateDomainTemplateCommand {
 
       // 'chapter' or 'whole'
       const domainNameType = snakeCase(templateType).split('_')[0]
-      const domainName = `templ_${publisherId}_${domainNameType}`
+
+      const domainNameFirstPart = collectionDomainId
+        ? `col_${collectionDomainId}`
+        : `templ_${publisherId}`
+
+      const domainName = `${domainNameFirstPart}_${domainNameType}`
 
       if (domainName.length > 20) {
         throw new Error(
@@ -74,7 +85,7 @@ class CreateDomainTemplateCommand {
        * UPDATE VALUES OF NEWLY CREATED DOMAIN WITH USER VALUES
        */
 
-      const modifiedDomainData = DomainTranslation.createDomainUpdateObjectFromData(
+      const modifiedDomainData = DomainTranslation.createBookDomainUpdateObjectFromData(
         template,
         values,
       )
