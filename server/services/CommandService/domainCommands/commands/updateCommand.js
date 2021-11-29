@@ -133,6 +133,18 @@ class UpdateCommand {
           },
           this.transaction,
         )
+
+        // Copy metadata from Collection
+        //
+        const domainCopyFromCollection = new Domain({
+          transaction: this.transaction,
+          bookId: book.id,
+          collectionId: updatedBook.collectionId,
+        })
+
+        await domainCopyFromCollection.executeCommand(
+          'copyCollectionMetadataToBook',
+        )
       }
 
       // check and update if needed
@@ -150,22 +162,6 @@ class UpdateCommand {
           domains: [book.alias],
           cover,
         })
-      }
-
-      // If collectionId has changed, copy over the metadata
-      //
-      if (book.collectionId !== updatedBook.collectionId) {
-        // Copy metadata from Collection
-        //
-        const domainCopyFromCollection = new Domain({
-          transaction: this.transaction,
-          bookId: book.id,
-          collectionId: updatedBook.collectionId,
-        })
-
-        await domainCopyFromCollection.executeCommand(
-          'copyCollectionMetadataToBook',
-        )
       }
 
       // eslint-disable-next-line no-return-await
