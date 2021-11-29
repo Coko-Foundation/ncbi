@@ -1,0 +1,226 @@
+import React, { useContext } from 'react'
+import { useQuery, useMutation } from '@apollo/client'
+import { useParams } from 'react-router-dom'
+
+import {
+  GET_COLLECTION,
+  COLLECTION_TEMPLATES,
+  CREATE_BOOK_SETTINGS_TEMPLATE,
+  UPDATE_BOOK_SETTINGS_TEMPLATE,
+  UPDATE_COLLECTION,
+  UPDATE_CUSTOM_GROUP_ORDER,
+} from '../graphql/collectionManager'
+import CollectionManagerUI from '../../ui/Pages/Collectionmanager/CollectionManagerPage'
+import { transformTemplatesToUIData, bookSettingsToBookAPI } from './_helpers'
+import UserContext from '../userContext'
+import {
+  collectionAPIToCollectionSettings,
+  collectionSettingsToCollectionAPI,
+} from './_helpers/collectionSettingsToApiConverter'
+import { Notification } from '../../ui/components'
+
+const CollectionManager = () => {
+  const { currentUser } = useContext(UserContext)
+  const { collectionId, organizationId } = useParams()
+
+  const templatesQueryVariables = {
+    organizationId,
+    collectionId,
+  }
+
+  // #region QUERIES
+
+  const { data, loading } = useQuery(GET_COLLECTION, {
+    variables: {
+      id: collectionId,
+    },
+  })
+
+  const {
+    data: templatesData,
+    loading: templatesLoading,
+  } = useQuery(COLLECTION_TEMPLATES, { variables: templatesQueryVariables })
+
+  // #endregion QUERIES
+
+  // #region MUTATIONS
+
+  const [updateCollection, { loading: isUpdatingCollection }] = useMutation(
+    UPDATE_COLLECTION,
+  )
+
+  const updateCollectionFn = values => {
+    return updateCollection({
+      variables: {
+        id: collectionId,
+        input: values,
+      },
+    })
+  }
+
+  const saveCollectionSettings = values => {
+    const transformedValues = collectionSettingsToCollectionAPI(values)
+    return updateCollectionFn(transformedValues)
+  }
+
+  const [updateCollectionOrder] = useMutation(UPDATE_CUSTOM_GROUP_ORDER)
+
+  const updateCollectionOrderFn = (itemId, itemIndex) => {
+    const finalPostObject = {
+      parentCollectionId: collection.id,
+      collectionId: collection.id,
+      ids: [itemId],
+      index: itemIndex,
+    }
+
+    return updateCollectionOrder({
+      // refetchQueries: [getOperationName(query.GET_COLLECTION)],
+      variables: finalPostObject,
+    }).catch(res => {
+      console.error(res)
+
+      Notification({
+        message: 'Could not update',
+        type: 'danger',
+        title: 'Error',
+      })
+    })
+  }
+
+  const templateSuccess = {
+    type: 'success',
+    title: 'Success',
+    message: "Collection members' template successfully saved",
+  }
+
+  const templateError = error => ({
+    message: `Could not save collection members' template: ${error.message}`,
+    type: 'danger',
+    title: 'Error',
+  })
+
+  const [createTemplate, { loading: isSavingCreateBookSettings }] = useMutation(
+    CREATE_BOOK_SETTINGS_TEMPLATE,
+    {
+      update: (cache, { data: createTemplateResponse }) => {
+        const responseData = createTemplateResponse.createBookSettingsTemplate
+        const { templateType } = responseData
+
+        const queryParams = {
+          query: COLLECTION_TEMPLATES,
+          variables: templatesQueryVariables,
+        }
+
+        const currentTemplateData = cache.readQuery({ ...queryParams })
+          ?.bookSettingsTemplates
+
+        // replace default template in our list with newly created one
+        const newData = currentTemplateData.filter(
+          template => template.id !== `${collectionId}-default-${templateType}`,
+        )
+
+        newData.push(responseData)
+
+        cache.writeQuery({
+          ...queryParams,
+          data: {
+            bookSettingsTemplates: newData,
+          },
+        })
+      },
+    },
+  )
+
+  const createTemplateFn = (type, values) => {
+    return createTemplate({
+      variables: {
+        input: {
+          collectionId,
+          organizationId,
+          type,
+          values: bookSettingsToBookAPI(values),
+        },
+      },
+    })
+      .then(() => {
+        Notification(templateSuccess)
+      })
+      .catch(error => {
+        console.error(error)
+        Notification(templateError(error))
+      })
+  }
+
+  const [updateTemplate, { loading: isSavingUpdateBookSettings }] = useMutation(
+    UPDATE_BOOK_SETTINGS_TEMPLATE,
+  )
+
+  const updateTemplateFn = (templateId, values) => {
+    return updateTemplate({
+      variables: {
+        input: {
+          templateId,
+          values: bookSettingsToBookAPI(values),
+        },
+      },
+    })
+      .then(() => {
+        Notification(templateSuccess)
+      })
+      .catch(error => {
+        console.error(error)
+        Notification(templateError(error))
+      })
+  }
+
+  // #endregion MUTATIONS
+
+  // #region UI
+
+  const collection = data?.getCollection
+
+  const collectionSettings =
+    collection && collectionAPIToCollectionSettings(collection)
+
+  const templates = transformTemplatesToUIData(
+    templatesData?.bookSettingsTemplates,
+  )
+
+  const {
+    orgAdminForOrganisation,
+    editorForOrganisation,
+    isSysAdmin,
+  } = currentUser.auth
+
+  const isOrgAdmin = orgAdminForOrganisation.includes(organizationId)
+  const isEditor = editorForOrganisation.includes(organizationId)
+
+  return (
+    <CollectionManagerUI
+      collection={collection}
+      collectionSettings={collectionSettings}
+      createTemplate={createTemplateFn}
+      isEditor={isEditor}
+      isOrgAdmin={isOrgAdmin}
+      isSavingSettings={isUpdatingCollection}
+      isSavingTemplate={
+        isSavingCreateBookSettings || isSavingUpdateBookSettings
+      }
+      isSysAdmin={isSysAdmin}
+      loading={loading}
+      saveCollectionSettings={saveCollectionSettings}
+      templates={templates}
+      templatesLoading={templatesLoading}
+      updateCollectionOrder={updateCollectionOrderFn}
+      updateTemplate={updateTemplateFn}
+    />
+  )
+
+  // #endregion UI
+}
+
+CollectionManager.propTypes = {}
+
+CollectionManager.defaultProps = {}
+
+export default CollectionManager

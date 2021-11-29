@@ -4,6 +4,7 @@ const GET_COLLECTION = gql`
   query getCollection($id: ID!) {
     getCollection(id: $id) {
       id
+      collectionType
       title
       domain
       workflow
@@ -17,18 +18,22 @@ const GET_COLLECTION = gql`
       organisation {
         name
         id
+        settings {
+          collections {
+            bookSeries
+            funded
+          }
+        }
       }
       settings {
-        group_books
-        group_books_by
-        order_books_by
+        groupBooks
+        groupBooksBy
+        orderBooksBy
+        isCollectionGroup
         toc {
           contributors
           publisher
         }
-        author_manuscript
-        published_pdf
-        prepublication_draft
       }
       metadata {
         catalogId
@@ -71,6 +76,9 @@ const GET_COLLECTION = gql`
         title
         collectionType
         components
+        settings {
+          isCollectionGroup
+        }
         books {
           id
           title
@@ -163,16 +171,14 @@ const UPDATE_COLLECTION = gql`
         id
       }
       settings {
-        group_books
-        group_books_by
-        order_books_by
+        groupBooks
+        groupBooksBy
+        isCollectionGroup
+        orderBooksBy
         toc {
           contributors
           publisher
         }
-        author_manuscript
-        published_pdf
-        prepublication_draft
       }
       metadata {
         catalogId
@@ -262,16 +268,14 @@ const UPDATE_CUSTOM_GROUP_ORDER = gql`
         id
       }
       settings {
-        group_books
-        group_books_by
-        order_books_by
+        groupBooks
+        groupBooksBy
+        orderBooksBy
+        isCollectionGroup
         toc {
           contributors
           publisher
         }
-        author_manuscript
-        published_pdf
-        prepublication_draft
       }
       metadata {
         catalogId
@@ -313,6 +317,9 @@ const UPDATE_CUSTOM_GROUP_ORDER = gql`
         id
         title
         collectionType
+        settings {
+          isCollectionGroup
+        }
         books {
           id
           title

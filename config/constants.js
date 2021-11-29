@@ -32,7 +32,7 @@ module.exports = {
     contentType: {
       authorManuscript: 'Author manuscript',
       name: 'Funded content type',
-      prepublicationdraft: 'Prepublication draft',
+      prepublicationDraft: 'Prepublication draft',
       publishedPDF: 'Published PDF',
     },
     contributors: 'Contributors',
@@ -261,7 +261,7 @@ module.exports = {
     pdf2xmlVendor: 'PDF2XML vendor',
     pdfBook: 'PDF workflow',
     pendingUserRequest: 'Pending user request',
-    prepublicationdraft: 'Prepublication draft',
+    prepublicationDraft: 'Prepublication draft',
     publicationDate: 'Publication date',
     publicationDateFormat: 'Publication date format',
     publishedPDF: 'Published PDF',

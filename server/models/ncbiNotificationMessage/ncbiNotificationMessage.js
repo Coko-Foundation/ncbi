@@ -75,6 +75,10 @@ class NcbiNotificationMessage extends BaseModel {
         packageType: {
           type: ['string', 'null'],
         },
+        options: {
+          minLength: 1,
+          type: 'string',
+        },
         proccessed: {
           default: false,
           type: ['boolean', false],

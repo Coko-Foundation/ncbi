@@ -35,6 +35,8 @@ input OperatorInput {
   fullSearch: String
   ne: String
   eq: String
+  noteq: String
+  is: Boolean
   le: String
   lt: String
   ge: String

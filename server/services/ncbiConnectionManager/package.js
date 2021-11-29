@@ -43,15 +43,6 @@ class Package {
 
     archive.pipe(writeStream)
 
-    archive.on('warning', err => {
-      if (err.code === 'ENOENT') {
-        // log warning
-      } else {
-        // throw error
-        throw err
-      }
-    })
-
     // eslint-disable-next-line no-shadow
     archive.on('progress', ({ entries, fs }) => {
       logger.info(`${entries.total} / ${entries.processed}`)

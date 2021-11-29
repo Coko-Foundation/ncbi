@@ -1,6 +1,17 @@
 const isEmpty = require('lodash/isEmpty')
 const isFunction = require('lodash/isFunction')
 
+const parseJsonField = (criterion, operator) => {
+  const pieces = criterion.field.split('.')
+  const lastPiece = pieces.pop()
+  const objForQuery = {}
+  objForQuery[lastPiece] = criterion.operator[operator]
+
+  return {
+    whereJsonSupersetOf: [pieces.join(':'), objForQuery],
+  }
+}
+
 class SearchService {
   constructor(Model, options = {}) {
     this.skip = options.skip || 0
@@ -63,9 +74,29 @@ class SearchService {
       }
     }
 
+    if ('is' in criterion.operator) {
+      if (criterion.field.includes('.')) {
+        return parseJsonField(criterion, 'is')
+      }
+
+      return {
+        where: [criterion.field, criterion.operator.is],
+      }
+    }
+
     if (criterion.operator.eq) {
+      if (criterion.field.includes('.')) {
+        return parseJsonField(criterion, 'eq')
+      }
+
       return {
         where: [criterion.field, criterion.operator.eq],
+      }
+    }
+
+    if (criterion.operator.noteq) {
+      return {
+        whereNot: [criterion.field, criterion.operator.noteq],
       }
     }
 

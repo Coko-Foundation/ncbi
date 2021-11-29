@@ -102,4 +102,15 @@ export const WithDescription = () => {
   )
 }
 
+export const WithNote = () => {
+  return (
+    <Toggle
+      checked={false}
+      label="Enable access"
+      labelPosition="left"
+      note={lorem.sentences(2)}
+    />
+  )
+}
+
 export default { component: Toggle, title: 'common/Toggle' }

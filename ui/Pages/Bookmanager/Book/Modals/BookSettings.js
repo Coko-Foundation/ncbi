@@ -65,6 +65,9 @@ export default ({ book }) => {
     label: collection.title,
   }))
 
+  const inCollection = !!book.collection
+  const inFundedCollection = book.collection?.collectionType === 'funded'
+
   const [updateBook, { loading }] = useMutation(query.UPDATE_BOOK)
 
   const handleClickButton = () => {
@@ -125,10 +128,9 @@ export default ({ book }) => {
         <ModalBody>
           <BookSettingsForm
             collectionOptions={collectionOptions}
-            // contentType
+            inCollection={inCollection}
+            inFundedCollection={inFundedCollection}
             initialFormValues={initialFormValues}
-            // inCollection
-            // inFundedCollection
             innerRef={formRef}
             isEditor={isEditor}
             isOrgAdmin={isOrgAdmin}

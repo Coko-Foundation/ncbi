@@ -6,6 +6,7 @@ const OverwriteComponent = require('./overwriteComponent')
 const SubmitComponent = require('./submitComponent')
 const PublishComponent = require('./publishComponent')
 const IngestToPMC = require('./ingestToPMC')
+const UpdateStatus = require('./updateStatus')
 
 module.exports = {
   CreateCommand,
@@ -16,4 +17,5 @@ module.exports = {
   SubmitComponent,
   PublishComponent,
   IngestToPMC,
+  UpdateStatus,
 }
