@@ -8,6 +8,7 @@ class SendTocPmcCommand {
   constructor({ bookComponent }) {
     this.bookComponent = bookComponent || null
     this.tocs = []
+    this.scheduled = !bookComponent
   }
 
   // eslint-disable-next-line class-methods-use-this
@@ -45,12 +46,21 @@ class SendTocPmcCommand {
           id: tocs[i].bookId,
         })
 
-        const files = await File.query().whereRaw(
-          "id = ? and updated > now() - interval '1 day' or id = ?",
-          [convertedFile.fileId, (fileCover || {}).id || null],
-        )
+        let files = []
 
-        if (files) {
+        if (this.scheduled) {
+          files = await File.query().whereRaw(
+            "id = ? and updated > now() - interval '1 day' or id = ?",
+            [convertedFile.fileId, (fileCover || {}).id || null],
+          )
+        } else {
+          files = await File.query().whereIn('id', [
+            convertedFile.fileId,
+            (fileCover || {}).id || null,
+          ])
+        }
+
+        if (files.length) {
           updatedToc = updatedToc.concat({
             domain,
             files,

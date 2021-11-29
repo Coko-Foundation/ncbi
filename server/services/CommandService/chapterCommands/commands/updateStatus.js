@@ -10,8 +10,6 @@ const {
   logger: { getRawLogger },
 } = require('@coko/server')
 
-const { model: Events } = require('../../../events/eventService')
-
 const logger = getRawLogger()
 
 class UpdateStatus {
@@ -48,17 +46,11 @@ class UpdateStatus {
     if (this.status === 'published') {
       update.publishedDate = new Date().toISOString()
 
-      const bookUpdated = await Book.query(this.transaction)
+      await Book.query(this.transaction)
         .patch({
           publishedDate: update.publishedDate,
         })
         .findOne({ id: this.bookComponent.bookId })
-
-      Events.notify('published', {
-        data: [this.bookComponent],
-        domains: [bookUpdated.alias],
-        user: this.bookComponent.ownerId,
-      })
     }
 
     // Update BookComponent
