@@ -31,13 +31,13 @@ const BCMSTemplateSettings = [
 
 const BCMSTemplateDefaults = {
   settings: {
-    approvalOrgAdminEditor: false,
+    approvalOrgAdminEditor: true,
     approvalPreviewer: false,
-    citationType: 'harvard',
+    citationType: 'numberedParentheses',
     toc: {
       add_body_to_parts: false,
       group_chapters_in_parts: false,
-      order_chapters_by: 'title',
+      order_chapters_by: 'manual',
     },
   },
 }
@@ -135,7 +135,7 @@ const wholeBookTemplate = {
         'Links the cover thumb on TOC pages as well as the publisher name on TOC / chapter pages to the indicated URL',
       datatype: 'string',
       value: '',
-      value_id: 16714,
+      value_id: 16795,
       attribute_id: 21,
     },
     {
@@ -340,8 +340,8 @@ const wholeBookTemplate = {
       label: 'Maximum TOC depth',
       description: 'Indicates the level down to which TOC entries are rendered',
       datatype: 'string',
-      value: '99',
-      value_id: 1,
+      value: '4',
+      value_id: 4133,
       attribute_id: 59,
     },
     {
@@ -1247,8 +1247,8 @@ const wholeBookTemplate = {
       label: 'TOC expansion level',
       description: 'Sets the level down to which TOC entries appear expanded',
       datatype: 'string',
-      value: '',
-      value_id: 1,
+      value: '4',
+      value_id: 1336,
       attribute_id: 97,
     },
     {
@@ -1385,8 +1385,8 @@ const wholeBookTemplate = {
       description:
         'Indicates to the loader whether to use the "BookOrder file" when deleting articles',
       datatype: 'boolean',
-      value: 'no',
-      value_id: 2,
+      value: 'yes',
+      value_id: 1,
       attribute_id: 106,
     },
     {
@@ -2027,7 +2027,7 @@ const chapterProcessedTemplate = {
         'Links the cover thumb on TOC pages as well as the publisher name on TOC / chapter pages to the indicated URL',
       datatype: 'string',
       value: '',
-      value_id: 16713,
+      value_id: 16799,
       attribute_id: 21,
     },
     {
@@ -2232,8 +2232,8 @@ const chapterProcessedTemplate = {
       label: 'Maximum TOC depth',
       description: 'Indicates the level down to which TOC entries are rendered',
       datatype: 'string',
-      value: '99',
-      value_id: 1,
+      value: '4',
+      value_id: 4154,
       attribute_id: 59,
     },
     {
@@ -3139,8 +3139,8 @@ const chapterProcessedTemplate = {
       label: 'TOC expansion level',
       description: 'Sets the level down to which TOC entries appear expanded',
       datatype: 'string',
-      value: '',
-      value_id: 1,
+      value: '4',
+      value_id: 1341,
       attribute_id: 97,
     },
     {
@@ -3834,8 +3834,8 @@ const chapterProcessedTemplate = {
       description:
         'Indicates that chapter version numbers are supplied by the publisher',
       datatype: 'boolean',
-      value: 'yes',
-      value_id: 1,
+      value: 'no',
+      value_id: 2,
       attribute_id: 128,
     },
   ],
