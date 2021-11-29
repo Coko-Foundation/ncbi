@@ -966,7 +966,7 @@ const BookSettings = props => {
                       }}
                       form={formProps}
                       label="Display heading level"
-                      max={3}
+                      max={4}
                       min={1}
                     />
                   )}
