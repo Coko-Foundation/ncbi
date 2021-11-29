@@ -50,11 +50,13 @@ class SendTocPmcCommand {
           [convertedFile.fileId, (fileCover || {}).id || null],
         )
 
-        updatedToc = updatedToc.concat({
-          domain,
-          files,
-          bookComponentId: convertedFile.bookComponentId,
-        })
+        if (files) {
+          updatedToc = updatedToc.concat({
+            domain,
+            files,
+            bookComponentId: convertedFile.bookComponentId,
+          })
+        }
       }
     }
 
