@@ -3,7 +3,11 @@
 /* eslint-disable no-console */
 /* eslint-disable no-await-in-loop */
 /* eslint-disable no-restricted-syntax */
-const { NcbiNotificationMessage, BookComponent } = require('@pubsweet/models')
+const {
+  NcbiNotificationMessage,
+  BookComponent,
+  Book,
+} = require('@pubsweet/models')
 
 const { pubsubManager } = require('pubsweet-server')
 const { model: Events } = require('../events/eventService')
@@ -83,9 +87,14 @@ class BookComponentPreview extends HandleNcbiMessage {
         title: bookComponent.title,
       })
 
+      const bookUpdated = await Book.query(this.transaction).findOne({
+        id: this.bookComponent.bookId,
+      })
+
       Events.notify('published', {
         data: [this.bookComponent],
-        user: this.userId,
+        domains: [bookUpdated.alias],
+        user: this.bookComponent.ownerId,
       })
     } else if (status === 'preview') {
       notify('previewGenerated', {
