@@ -5,6 +5,7 @@ import PropTypes from 'prop-types'
 import styled from 'styled-components'
 import { Formik, Form } from 'formik'
 import { merge } from 'lodash'
+import * as yup from 'yup'
 
 import { grid } from '@pubsweet/ui-toolkit'
 
@@ -63,6 +64,13 @@ const defaultInitialValues = {
   UKPMC: false,
 }
 
+const validations = yup.object().shape({
+  orderBooksBy: yup
+    .string()
+    .nullable()
+    .required('Order books by is a required field'),
+})
+
 const CollectionSettingsForm = props => {
   const {
     className,
@@ -99,9 +107,10 @@ const CollectionSettingsForm = props => {
         initialValues={initialValues}
         innerRef={innerRef}
         onSubmit={onSubmit}
+        validationSchema={validations}
       >
         {formProps => {
-          const { values } = formProps
+          const { setFieldValue, values } = formProps
 
           const {
             citationSelfUrl,
@@ -115,6 +124,12 @@ const CollectionSettingsForm = props => {
             tocFullBookCitations,
             UKPMC,
           } = values
+
+          const handleGroupBooksOnTOCChange = v => {
+            if (!v) {
+              setFieldValue('groupBooksBy', null)
+            }
+          }
 
           return (
             <Form>
@@ -185,18 +200,21 @@ const CollectionSettingsForm = props => {
                   }}
                   form={formProps}
                   label="Group books on TOC"
+                  onClick={handleGroupBooksOnTOCChange}
                 />
 
-                <Select
-                  disabled={readOnly}
-                  field={{
-                    name: 'groupBooksBy',
-                    value: groupBooksBy,
-                  }}
-                  form={formProps}
-                  label="Group books by"
-                  options={groupBooksByOptions}
-                />
+                {groupBooksOnTOC && (
+                  <Select
+                    disabled={readOnly}
+                    field={{
+                      name: 'groupBooksBy',
+                      value: groupBooksBy,
+                    }}
+                    form={formProps}
+                    label="Group books by"
+                    options={groupBooksByOptions}
+                  />
+                )}
 
                 <Select
                   disabled={readOnly}
@@ -207,6 +225,7 @@ const CollectionSettingsForm = props => {
                   form={formProps}
                   label="Order books by"
                   options={orderBooksByOptions}
+                  required
                 />
 
                 <ToggleGroup>
