@@ -74,9 +74,6 @@ const uploadFile = async (_, { files, id, category }, context) => {
 
   try {
     await util.validateUpload(bookComponent)
-
-    // eslint-disable-next-line no-console
-    console.log(category, '&&&&&&&&&&&&&&&&&&7')
     dbModels = await util.uploadStreamFile(files, category, context)
   } catch (e) {
     // eslint-disable-next-line no-console
@@ -170,7 +167,11 @@ const submitBookComponents = async (_, { bookComponents }, context) => {
       component.map(async bc => {
         let bcf = await BookComponent.latestComponentFiles(bc, 'source', trx)
 
-        if (bcf && bcf.some(f => f.status !== 'new-upload')) {
+        if (
+          bcf &&
+          bcf.some(f => f.status !== 'new-upload') &&
+          book.workflow !== 'pdf'
+        ) {
           return null
         }
 
@@ -398,11 +399,17 @@ const publishBookComponents = async (_, { bookComponent }, ctx) => {
 
   // eslint-disable-next-line no-plusplus
   for (let i = 0, len = bookComponent.length; i < len; i++) {
-    const chapter = new Chapter({ id: bookComponent[i], userId: ctx.user })
+    await useTransaction(async transaction => {
+      const chapter = new Chapter({
+        id: bookComponent[i],
+        userId: ctx.user,
+        transaction,
+      })
 
-    publishedBookComponents.push(
-      await chapter.executeCommand('publishComponent'),
-    )
+      publishedBookComponents.push(
+        await chapter.executeCommand('publishComponent'),
+      )
+    })
   }
 
   return publishedBookComponents.filter(d => !!d)

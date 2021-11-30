@@ -40,7 +40,7 @@ class CreateDomainTemplateCommand {
        * UPDATE VALUES OF NEWLY CREATED DOMAIN WITH USER VALUES
        */
 
-      const modifiedDomainData = DomainTranslation.createDomainUpdateObjectFromData(
+      const modifiedDomainData = DomainTranslation.createBookDomainUpdateObjectFromData(
         template,
         values,
       )

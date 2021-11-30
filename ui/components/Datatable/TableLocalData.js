@@ -147,6 +147,7 @@ const Table = ({
   rowRenderer,
   rowStyle,
   highlightFirstRow,
+  disableHeader,
 }) => {
   const deferredMeasurementCache = new CellMeasurerCache({
     fixedWidth: true,
@@ -169,8 +170,9 @@ const Table = ({
           {({ width, height }) => (
             <TableContainer highlightFirstRow={highlightFirstRow}>
               <Tablet
-                headerHeight={headerHeight}
+                disableHeader={disableHeader}
                 // height={height}
+                headerHeight={headerHeight}
                 height={
                   parseInt(rowHeight, 10) +
                   loadedData.length * parseInt(rowHeight, 10)

@@ -163,6 +163,8 @@ class StreamConsumer {
               entity.setExtract(extractFiles)
             }
 
+            logger.info(`Extracting files finished successfully`)
+
             const result = await entity.handleMessage()
 
             const errors = new Error(entity)

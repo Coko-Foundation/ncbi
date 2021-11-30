@@ -137,15 +137,15 @@ const deferredMeasurementCache = new CellMeasurerCache({
 
 const Table = ({
   columns,
-  infinityScroll,
-  selectedRows,
-  noDataMessage,
-  onRowClick,
-  onColumnClick,
-  rowStyle,
-  mergeDataVariables,
-  loadedData,
   count,
+  infinityScroll,
+  loadedData,
+  mergeDataVariables,
+  noDataMessage,
+  onColumnClick,
+  onRowClick,
+  rowStyle,
+  selectedRows,
 }) => {
   return (
     <Root>

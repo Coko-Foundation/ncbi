@@ -32,6 +32,7 @@ const edits = {
 
   colorApprove: '#578000',
   colorBorder: '#aeb0b5',
+  colorBlue: '#0071BC',
   colorDisabled: '#BDBDBD',
   colorErrorLight: '#B40422',
   colorInnerBorder: '#D9D9DA',
@@ -43,7 +44,7 @@ const edits = {
   colorSuccess: '#2E8540',
   colorText: '#212121',
   colorTextPlaceholder: '#E7E7E7',
-
+  colorSubMenu: '#828282',
   // colors for statuses
   colorRevise: '#FDB81E',
   colorReview: '#5792D8',

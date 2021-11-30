@@ -34,7 +34,7 @@ class FtpAdapter {
   }
 
   async connection() {
-    this.client = new ftp.Client()
+    this.client = new ftp.Client(300000)
     this.client.ftp.verbose = true
 
     try {

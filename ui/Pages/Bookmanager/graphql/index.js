@@ -109,7 +109,6 @@ const bookComponent = `
         givenName
         surname
         id
-        status
       }
       status
     }
@@ -189,6 +188,7 @@ const GET_BOOK_USERS = gql`
       publishedDate
       collection {
         id
+        collectionType
       }
       fileCover {
         id
@@ -224,9 +224,8 @@ const GET_BOOK_USERS = gql`
               givenName
               surname
               id
-              status
             }
-          status
+            status
           }
           object {
             objectId
@@ -281,9 +280,8 @@ const GET_BOOK_USERS = gql`
               givenName
               surname
               id
-              status
             }
-          status
+            status
           }
           object {
             objectId
@@ -358,7 +356,8 @@ const GET_BOOK_USERS = gql`
         displayObjectsLocation
         footnotesDecimal
         formatChapterDate
-        formatPublicationDate 
+        formatPublicationDate
+        fundedContentType 
         indexChaptersInPubmed
         indexInPubmed
         multiplePublishedVersions
@@ -402,9 +401,8 @@ const GET_BOOK_USERS = gql`
             givenName
             surname
             id
-            status
           }
-        status
+          status
         }
         object {
           objectId
@@ -528,16 +526,13 @@ const UPDATE_COLLECTION = gql`
       abstract
       abstractTitle
       domain
+      collectionType
       settings {
-        group_books_by
-        order_books_by
-        author_manuscript
-        published_pdf
-        prepublication_draft
-        collectionType
-
         approvalOrgAdminEditor
         approvalPreviewer
+        groupBooksBy
+        isCollectionGroup
+        orderBooksBy
         toc {
           contributors
           publisher
@@ -613,7 +608,6 @@ const SUBMIT_BOOK_COMPONENTS = gql`
                 givenName
                 surname
                 id
-                status
               }
               status
             }
@@ -695,7 +689,6 @@ const UPLOAD_CONVERT_FILE = gql`
                 givenName
                 surname
                 id
-                status
               }
               status
             }
@@ -894,7 +887,6 @@ const NEW_PART = gql`
             givenName
             surname
             id
-            status
           }
           status
         }
@@ -1108,9 +1100,6 @@ const GET_ORGANISATION_USERS = gql`
           email
           givenName
           surname
-          status
-          awardeeAffiliation
-          awardNumber
           teams {
             id
             role
@@ -1149,7 +1138,6 @@ const GET_VENDOR_ISSUESDT = gql`
           givenName
           surname
           id
-          status
         }
         status
         created
@@ -1184,7 +1172,6 @@ const NEW_ISSUE = gql`
         givenName
         surname
         id
-        status
       }
       created
       updated
@@ -1216,7 +1203,6 @@ const NEW_COMMENT = gql`
         givenName
         surname
         id
-        status
       }
       type
       created
@@ -1240,7 +1226,6 @@ const GET_COMMENTS = gql`
         givenName
         surname
         id
-        status
       }
       created
       updated
@@ -1287,7 +1272,6 @@ const COMMENTS_SUBSCRIPTION = gql`
         givenName
         surname
         id
-        status
       }
     }
   }

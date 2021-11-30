@@ -1,11 +1,5 @@
 /* eslint-disable global-require */
-const {
-  BookComponent,
-  BookComponentFile,
-  SourceConvertedFile,
-  Book,
-  Errors,
-} = require('@pubsweet/models')
+const { BookComponent, Book, Errors } = require('@pubsweet/models')
 
 const {
   logger: { getRawLogger },
@@ -14,10 +8,6 @@ const {
 const logger = getRawLogger()
 
 const { agreementRequest } = require('../../../axiosService')
-
-const { model: Events } = require('../../../events/eventService')
-
-const notify = require('../../../notify')
 
 const UNIQUE_ACCEPTABLE_AGGREMENTS = [
   'Works of the U.S. Government',
@@ -46,14 +36,11 @@ class PublishComponent {
   }
 
   async validate() {
-    const bookComponent = await BookComponent.query(this.transaction).findOne({
+    const { status } = await BookComponent.query(this.transaction).findOne({
       id: this.id,
     })
 
-    if (bookComponent.status !== 'preview') {
-      logger.info(' Status is not in preview')
-      return false
-    }
+    if (status === 'publish-failed') return true
 
     const loadingErrors = await Errors.query(this.transaction)
       .distinctOn('severity')
@@ -94,17 +81,13 @@ class PublishComponent {
     await this.hasExactlyOneAgreement(book.domain)
 
     if (!this.agreementError) {
-      bookComponent = await BookComponent.query(this.transaction)
-        .patch({
-          status: 'publishing',
-        })
-        .findOne({ id: bookComponent.id })
-        .returning('*')
-
-      notify('bookComponentPublished', {
-        id: bookComponent.id,
-        title: bookComponent.title,
+      const chapterUpdate = new Chapter({
+        status: 'publishing',
+        bookComponent,
+        transaction: this.transaction,
       })
+
+      bookComponent = await chapterUpdate.executeCommand('updateStatus')
 
       const ncbiData = {
         ...(await this.openAccessMatchesPmcBook()),
@@ -119,25 +102,30 @@ class PublishComponent {
 
       await domain.executeCommand('update')
 
-      const domainChapter = new Chapter({
-        bookComponent,
-        publishType: 'publish',
-        transaction: this.transaction,
-      })
+      if (bookComponent.componentType === 'toc') {
+        logger.info(`Start sending Toc xml to be previewed`)
+        const domainToc = new Domain({ bookComponent })
+        await domainToc.executeCommand('sendTocPMC')
+      } else {
+        const domainChapter = new Chapter({
+          bookComponent,
+          publishType: 'publish',
+          transaction: this.transaction,
+        })
 
-      await domainChapter.executeCommand('ingestToPMC')
-
-      await this.updateStatus('published')
-
-      Events.notify('published', {
-        data: [bookComponent],
-        user: this.userId,
-      })
+        await domainChapter.executeCommand('ingestToPMC')
+      }
 
       return bookComponent
     }
 
-    await this.updateStatus('publish-failed')
+    const chapterUpdate = new Chapter({
+      status: 'publish-failed',
+      bookComponent,
+      transaction: this.transaction,
+    })
+
+    await chapterUpdate.executeCommand('updateStatus')
 
     return false
   }
@@ -239,57 +227,6 @@ class PublishComponent {
         filteredAgreements &&
         filteredAgreements.sites.toLowerCase().includes('ukpmc'),
     }
-  }
-
-  async updateStatus(status) {
-    const bookComponent = await BookComponent.query(this.transaction).findOne({
-      id: this.id,
-    })
-
-    const files = await BookComponent.latestComponentFiles(
-      bookComponent,
-      'converted',
-      this.transaction,
-    )
-
-    const convertedId = files[0].id
-
-    const sourceFiles = await SourceConvertedFile.query(this.transaction).where(
-      {
-        convertedId,
-      },
-    )
-
-    let filesUpdate = (sourceFiles || []).map(f => f.sourceId)
-
-    filesUpdate = filesUpdate.concat([convertedId])
-
-    const update = { status }
-
-    if (status === 'published') {
-      update.publishedDate = new Date().toISOString()
-
-      await Book.query(this.transaction)
-        .patch({
-          publishedDate: update.publishedDate,
-        })
-        .findOne({ id: bookComponent.bookId })
-    }
-
-    // Update BookComponent
-    await BookComponent.query(this.transaction)
-      .patch(update)
-      .findOne({ id: this.id })
-
-    await BookComponentFile.query(this.transaction)
-      .patch({ status })
-      .whereIn('id', filesUpdate)
-
-    const book = await Book.query(this.transaction).findOne({
-      id: bookComponent.bookId,
-    })
-
-    await book.updateStatus(this.transaction)
   }
 }
 

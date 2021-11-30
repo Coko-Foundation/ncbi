@@ -64,7 +64,9 @@ class IngestToPMC {
     await this.updateExtractConvertedFile(book)
 
     const packageFiles = files
-      .filter(file => file.category !== 'converted')
+      .filter(
+        file => file.category !== 'converted' && file.category !== 'review',
+      )
       .concat([this.convertedXml])
       .map(({ file, category, versionName }) => ({
         ...file,

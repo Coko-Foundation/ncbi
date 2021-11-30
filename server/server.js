@@ -15,7 +15,7 @@ const task = cron.schedule(
   '0 2 * * *',
   async () => {
     logger.info(`Start sending Toc xml to be previewed`)
-    const domain = new Domain()
+    const domain = new Domain({})
     await domain.executeCommand('sendTocPMC')
   },
   {

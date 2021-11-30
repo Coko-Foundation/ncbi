@@ -3,7 +3,9 @@
 import React, { useState } from 'react'
 import PropTypes from 'prop-types'
 import styled from 'styled-components'
-import { th } from '@pubsweet/ui-toolkit'
+
+import { grid, th } from '@pubsweet/ui-toolkit'
+
 import { Button as UIButton, Icon as UIIcon } from './common'
 
 const Icon = styled(UIIcon)`
@@ -39,6 +41,10 @@ const DropdownTitle = styled(UIButton)`
 
   [disabled] {
     background-color: #f1f1f1;
+  }
+
+  > span {
+    line-height: ${grid(4)};
   }
 `
 

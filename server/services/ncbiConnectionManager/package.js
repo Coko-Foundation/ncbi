@@ -16,7 +16,7 @@ const FileService = require('../file/fileService')
 const logger = getRawLogger()
 
 const USER = 'coko'
-const USER_EMAIL = 'jkopanas@gmail.com'
+const USER_EMAIL = ['jkopanas@gmail.com', 'ncbi@dionementis.com']
 
 class Package {
   constructor(options = {}) {
@@ -25,7 +25,7 @@ class Package {
       user_name: USER,
       package: null,
       domain: options.domain || 'cokotestword3',
-      recipients: { failure: [USER_EMAIL], success: [USER_EMAIL] },
+      recipients: { failure: USER_EMAIL, success: USER_EMAIL },
     }
 
     this.bookComponentId = null
@@ -43,10 +43,19 @@ class Package {
 
     archive.pipe(writeStream)
 
+    // eslint-disable-next-line no-shadow
+    archive.on('progress', ({ entries, fs }) => {
+      logger.info(`${entries.total} / ${entries.processed}`)
+      logger.info(`${fs.totalBytes} ** ${fs.processedBytes}`)
+    })
+
     // eslint-disable-next-line guard-for-in
     for (const f in this.files) {
       const { name, oid, category } = this.files[f]
-      logger.info(`kafka create Zip File: ${this.files[f].name}`)
+
+      logger.info(
+        `kafka create Zip File: ${this.files[f].name} on ${packageName}`,
+      )
 
       const filename = options.structureByCategory
         ? `${category}/${name}`

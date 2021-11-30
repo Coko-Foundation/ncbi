@@ -116,7 +116,6 @@ class Book extends BaseModel {
         edition: stringNullable,
         fileCover: idNullable,
         fileAbstract: stringNullable,
-        fileToc: stringNullable,
         domainId: stringNullable,
         domain: stringNullable,
         bookSubmitId: stringNullable,
@@ -281,6 +280,7 @@ class Book extends BaseModel {
             footnotesDecimal: boolean,
             formatChapterDate: stringNullable,
             formatPublicationDate: stringNullable,
+            fundedContentType: stringNullable,
             indexChaptersInPubmed: boolean,
             indexInPubmed: boolean,
             multiplePublishedVersions: boolean,
@@ -393,7 +393,7 @@ class Book extends BaseModel {
 
     if (this.settings.chapterIndependently) {
       const noPartComponents = bookComponents.filter(
-        x => x.componentType !== 'part',
+        x => x.componentType !== 'part' || x.componentType !== 'toc',
       )
 
       if (
@@ -421,7 +421,7 @@ class Book extends BaseModel {
 
     if (status) {
       await Book.query(transaction).patch({ status }).findOne({ id: this.id })
-      const book = await Book.query().findOne({ id: this.id })
+      const book = await Book.query(transaction).findOne({ id: this.id })
 
       if (book.collectionId) {
         const { collection } = await this.$query(transaction).joinEager(

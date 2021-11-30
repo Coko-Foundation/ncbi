@@ -1,283 +1,187 @@
-/* eslint-disable no-param-reassign */
-/* eslint-disable jsx-a11y/label-has-associated-control */
-/* eslint-disable react/jsx-props-no-spreading */
 /* eslint-disable react/prop-types */
-/* eslint-disable jsx-a11y/label-has-for */
+/* stylelint-disable no-descending-specificity */
 
-import React, { useImperativeHandle } from 'react'
+import React from 'react'
 import styled from 'styled-components'
-import { withFormik, Form, Field, getIn } from 'formik'
-import { cloneDeep, keyBy, omit } from 'lodash'
-import { v4 as uuid } from 'uuid'
+import { Formik, Form } from 'formik'
+import * as yup from 'yup'
 
 import { grid } from '@pubsweet/ui-toolkit'
 
 import {
-  Toggle,
-  Column,
-  ColumnWraper,
-  TextFieldComponent,
-} from '../../../components'
+  TextFieldComponent as UITextField,
+  ToggleComponent as UIToggle,
+} from '../../../components/FormElements/FormikElements'
 
-const RolesWrapper = styled.div`
-  display: flex;
-  flex-direction: column;
+// #region styled
+const Wrapper = styled.div`
+  margin: 0 auto;
+  max-width: 500px;
+  padding-bottom: 50px;
+  padding-top: 20px;
 
-  > div {
-    margin-top: ${grid(2)};
+  > form > div:not(:last-child) {
+    margin-bottom: ${grid(2)};
   }
 `
 
-const ToggleTeam = ({
-  field,
-  form: { setFieldValue, values },
-  team,
-  name,
-  ...props
-}) => {
-  const teamName = team.name === 'Org Admin' ? 'Organization Admin' : team.name
-  return (
-    <Toggle
-      label={teamName}
-      onClick={value => {
-        const currentValue = getIn(values, field.name)
+const TextField = styled(UITextField)`
+  margin-bottom: 0;
+`
 
-        if (value) {
-          setFieldValue(field.name, {
-            ...currentValue,
-            user: { id: values.id },
-            status: 'enabled',
-          })
-        } else {
-          delete currentValue.user
-          setFieldValue(field.name, currentValue)
-        }
-      }}
-      {...props}
-    />
-  )
-}
+const ToggleGroup = styled.div`
+  > div:first-child {
+    font-weight: bold;
+    margin-bottom: ${grid(1)};
+  }
+`
 
-const ToggleStatus = ({ field, form: { setFieldValue, values }, ...props }) => (
-  <Toggle
-    label="Disabled"
-    labelChecked="Enabled"
-    onClick={value => {
-      const currentValue = values.teamMembers.map(tm => ({
-        ...tm,
-        status: value === true ? 'enabled' : 'disabled',
-      }))
+const Toggle = styled(UIToggle)`
+  max-width: 500px;
+`
+// #endregion styled
 
-      setFieldValue(field.name, currentValue)
-    }}
-    {...props}
-  />
-)
-
-const cleanObject = obj => {
-  const omitTypename = (key, value) =>
-    key === '__typename' ? undefined : value
-
-  return JSON.parse(JSON.stringify(obj), omitTypename)
-}
+const validations = yup.object().shape({
+  givenName: yup.string().required('Given name is required'),
+  surname: yup.string().required('Surname is required'),
+  username: yup.string().required('Username is required'),
+  email: yup
+    .string()
+    .email('Not a valid email address')
+    .required('Email is required'),
+})
 
 const Basic = ({
-  submitForm,
-  handleSubmit,
-  formikFormRef,
-  values,
-  isValid,
-  organisation = {},
+  email,
+  givenName,
+  innerRef,
+  isEditor,
+  isEnabled,
+  isFunderOrganization,
+  isOrgAdmin,
+  isPublisherOrganization,
+  isStatusDisabled,
+  isVerified,
+  surname,
+  username,
 }) => {
-  useImperativeHandle(formikFormRef, () => ({
-    triggerSave: (userForm = {}) => {
-      if (isValid) {
-        submitForm()
+  const readOnly = !isVerified || isStatusDisabled
 
-        const formData = cleanObject(values)
-        formData.teamMembers = keyBy(formData.teamMembers, 'role')
-
-        formData.teams = (userForm.teams || []).map(tm => {
-          tm = cloneDeep(tm)
-
-          tm.members = tm.members.filter(mem => mem.user?.id !== formData.id)
-
-          if (formData.teamMembers[tm.role].user?.id === formData.id) {
-            tm.members.push(
-              omit(formData.teamMembers[tm.role], ['role', 'name']),
-            )
-          }
-
-          return tm
-        })
-
-        return omit(formData, ['teamMembers', 'id'])
-      }
-
-      return false
-    },
-  }))
-
-  const memberIndex = values.teamMembers.findIndex(tm => tm.role === 'user')
-
-  const { status } = values.teamMembers.find(tm => tm.role === 'user')
-
-  const readonly = status === 'unverified'
-
-  const filterRolesPublisher = team =>
-    team.role === 'editor' || team.role === 'orgAdmin'
-  // ||
-  // team.role === 'previewer' ||
-  // team.role === 'author'
-
-  const filterRolesFunder = team => team.role === 'orgAdmin' // || team.role === 'awardee'
-
-  const filter = organisation?.settings?.type.publisher
-    ? filterRolesPublisher
-    : filterRolesFunder
+  const initialValues = {
+    givenName: givenName || '',
+    surname: surname || '',
+    username: username || '',
+    email: email || '',
+    orgAdmin: isOrgAdmin || false,
+    editor: isEditor || false,
+    enabled: isEnabled || false,
+  }
 
   return (
-    <div>
-      <Form onSubmit={handleSubmit}>
-        <ColumnWraper>
-          <Column>
-            <Field
-              component={TextFieldComponent}
-              label="Given Name *"
-              name="givenName"
-              readonly={readonly}
-            />
+    <Wrapper>
+      <Formik
+        enableReinitialize
+        initialValues={initialValues}
+        innerRef={innerRef}
+        validationSchema={validations}
+      >
+        {formProps => {
+          const { values } = formProps
 
-            <Field
-              component={TextFieldComponent}
-              label="Username *"
-              name="username"
-              readonly={readonly}
-            />
+          return (
+            <Form noValidate>
+              <TextField
+                disabled={readOnly}
+                field={{ name: 'givenName', value: values.givenName }}
+                form={formProps}
+                label="Given name"
+                required
+              />
 
-            <label htmlFor="team">Organization Roles</label>
-            <RolesWrapper>
-              {values.teamMembers.map((item, index) => {
-                if (!filter(item)) return null
+              <TextField
+                disabled={readOnly}
+                field={{ name: 'surname', value: values.surname }}
+                form={formProps}
+                label="Surname"
+                required
+              />
 
-                return (
-                  <Field
-                    checked={!!item.user}
-                    component={ToggleTeam}
-                    disabled={readonly || status === 'disabled'}
-                    key={uuid()}
-                    name={`teamMembers.${index}`}
-                    team={item}
+              <TextField
+                disabled={readOnly}
+                field={{ name: 'username', value: values.username }}
+                form={formProps}
+                label="Username"
+                required
+              />
+
+              <TextField
+                disabled={readOnly}
+                field={{ name: 'email', value: values.email }}
+                form={formProps}
+                label="Email"
+                required
+              />
+
+              {/* {isFunderOrganization && (
+                <>
+                  <TextField
+                    field={{ name: 'awardNumber', value: values.awardNumber }}
+                    form={formProps}
+                    label="Verification award number"
                   />
-                )
-              })}
-            </RolesWrapper>
-          </Column>
-          <Column>
-            <Field
-              component={TextFieldComponent}
-              label="Surname *"
-              name="surname"
-              readonly={readonly}
-            />
-            <Field
-              component={TextFieldComponent}
-              label="Email *"
-              name="email"
-              readonly={readonly}
-            />
-            {!readonly && (
-              <>
-                <label htmlFor="status">Organization Membership</label>
-                <RolesWrapper>
-                  <Field
-                    checked={
-                      values.teamMembers[memberIndex].status === 'enabled'
-                    }
-                    component={ToggleStatus}
-                    disabled={readonly}
-                    name="teamMembers"
-                  />
-                </RolesWrapper>
-              </>
-            )}
-          </Column>
-          <Column>
-            {/* {organisation?.settings?.type.funder ? (
-              <>
-                <Field
-                  component={TextFieldComponent}
-                  label="Verification award number"
-                  name={`teamMembers.[${memberIndex}].awardNumber`}
-                  readonly
-                  value={getIn(
-                    values,
-                    `teamMembers.[${memberIndex}].awardNumber`,
-                  )}
-                />
 
-                <Field
-                  component={TextFieldComponent}
-                  label="Institutional affiliation"
-                  name={`teamMembers.[${memberIndex}].awardeeAffiliation`}
-                  value={getIn(
-                    values,
-                    `teamMembers.[${memberIndex}].awardeeAffiliation`,
+                  <TextField
+                    field={{
+                      name: 'awardeeAffiliation',
+                      value: values.awardeeAffiliation,
+                    }}
+                    form={formProps}
+                    label="Institutional affiliations"
+                  />
+                </>
+              )} */}
+
+              <ToggleGroup>
+                <div htmlFor="team">Organization Roles</div>
+
+                <div>
+                  <Toggle
+                    disabled={readOnly}
+                    field={{ name: 'orgAdmin', value: values.orgAdmin }}
+                    form={formProps}
+                    label="Org admin"
+                  />
+
+                  {isPublisherOrganization && (
+                    <Toggle
+                      disabled={readOnly}
+                      field={{ name: 'editor', value: values.editor }}
+                      form={formProps}
+                      label="Editor"
+                    />
                   )}
-                />
-              </>
-            ) : null} */}
-          </Column>
-        </ColumnWraper>
-      </Form>
-    </div>
+                </div>
+              </ToggleGroup>
+
+              {isVerified && (
+                <ToggleGroup>
+                  <div>Organization membership</div>
+
+                  <div>
+                    <Toggle
+                      field={{ name: 'enabled', value: values.enabled }}
+                      form={formProps}
+                      label="Enabled"
+                    />
+                  </div>
+                </ToggleGroup>
+              )}
+            </Form>
+          )
+        }}
+      </Formik>
+    </Wrapper>
   )
 }
 
-const UserForm = withFormik({
-  enableReinitialize: true,
-  handleSubmit: (values, { setSubmitting }) => {
-    setSubmitting(false)
-  },
-
-  mapPropsToValues: ({ values }) => {
-    const teamMembers = []
-
-    values.teams.forEach(team => {
-      teamMembers.push({
-        role: team.role,
-        name: team.name,
-        ...team.members.find(tm => tm.user.id === values.id),
-      })
-    })
-
-    return {
-      teamMembers,
-      id: values.id,
-      email: values.email || '',
-      givenName: values.givenName || '',
-      surname: values.surname || '',
-      username: values.username || '',
-    }
-  },
-
-  validate: values => {
-    const errors = {}
-
-    if (!values.givenName) errors.givenName = 'Given name is Required'
-
-    if (!values.surname) errors.surname = 'Surname is Required'
-
-    if (!values.username) errors.username = 'Username is Required'
-
-    if (!/^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}$/i.test(values.email))
-      errors.email = 'Invalid email address'
-
-    if (!values.email) errors.email = 'Email is Required'
-    return errors
-  },
-
-  validateOnChange: true,
-})(Basic)
-
-export default UserForm
+export default Basic

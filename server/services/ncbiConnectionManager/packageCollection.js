@@ -1,6 +1,7 @@
 /* eslint-disable no-param-reassign */
 /* eslint-disable no-await-in-loop */
 const config = require('config')
+const fs = require('fs')
 const { NcbiNotificationMessage, Errors } = require('@pubsweet/models')
 
 const PackageFactory = require('./packageFactory')
@@ -42,21 +43,20 @@ class PackageCollection {
           name,
         } = await packageInstance.buildPackage(transaction)
 
-        const jobQueue = new NcbiNotificationMessage({
+        const savedJobQueue = await NcbiNotificationMessage.query(
+          transaction,
+        ).insert({
           jobId: packageInstance.data[packageInstance.id],
+          packageType,
+          options: JSON.stringify(options),
         })
 
-        const savedJobQueue = await jobQueue.save(transaction)
+        const destFolder = `${packageInstance.path()}${name}`
 
-        await this.service.send(
-          metadataFile,
-          `${packageInstance.path()}${name}.json`,
-        )
+        await this.service.send(metadataFile, `${destFolder}.json`)
 
-        const upload = await this.service.send(
-          zippedFile,
-          `${packageInstance.path()}${name}.zip`,
-        )
+        const upload = await this.service.send(zippedFile, `${destFolder}.zip`)
+        fs.unlinkSync(zippedFile)
 
         if (upload) {
           yield packageInstance

@@ -3,7 +3,9 @@
 const config = require('config')
 const { UserInputError } = require('apollo-server-express')
 const cloneDeep = require('lodash/cloneDeep')
+const isEmpty = require('lodash/isEmpty')
 const merge = require('lodash/merge')
+const set = require('lodash/set')
 
 const {
   Book,
@@ -11,6 +13,8 @@ const {
   BookSettingsTemplate,
   Collection,
   Organisation,
+  BookComponent,
+  Division,
 } = require('@pubsweet/models')
 
 const { logger } = require('@coko/server')
@@ -73,10 +77,23 @@ class CreateCommand {
       ? 'chapterProcessed'
       : 'wholeBook'
 
-    const customTemplate = await BookSettingsTemplate.query().findOne({
-      organizationId: this.data.organisationId,
-      templateType: submissionType,
-    })
+    const customCollectionTemplate = await BookSettingsTemplate.query().findOne(
+      {
+        organizationId: this.data.organisationId,
+        collectionId: this.data.collectionId,
+        templateType: submissionType,
+      },
+    )
+
+    const customOrganizationTemplate = await BookSettingsTemplate.query().findOne(
+      {
+        organizationId: this.data.organisationId,
+        templateType: submissionType,
+      },
+    )
+
+    const customTemplate =
+      customCollectionTemplate || customOrganizationTemplate
 
     const cloneFrom = customTemplate
       ? customTemplate.domainName
@@ -84,10 +101,7 @@ class CreateCommand {
 
     let domainName = `bcms${alias}`
     const useRandomString = config.get('useRandomStringForDomainNames')
-
-    if (useRandomString) {
-      domainName = makeRandomString(10)
-    }
+    if (useRandomString) domainName = makeRandomString(10)
 
     const { status, data } = await domainRequest('domains/', 'POST', {
       publisher: publisherOrganization.abbreviation,
@@ -133,19 +147,22 @@ class CreateCommand {
        * Any subsequent patch (eg. by saving the settings) would fix that.
        */
 
-      let extraPatchData = {}
+      const extraPatchData = {}
+      const isChapterProcessed = submissionType === 'chapterProcessed'
+      const isWholeBook = submissionType === 'wholeBook'
+      const isWordWorkflow = this.data.workflow === 'word'
 
-      if (
-        submissionType === 'chapterProcessed' &&
-        this.data.workflow === 'word'
-      ) {
-        extraPatchData = {
-          settings: {
-            createPdf: true,
-          },
-        }
+      const isAuthorManuscript =
+        this.data.settings.fundedContentType === 'authorManuscript'
 
-        const extraPatchDomainData = DomainTranslation.createDomainUpdateObjectFromData(
+      if (isChapterProcessed && (isWordWorkflow || isAuthorManuscript))
+        set(extraPatchData, 'settings.createPdf', true)
+
+      if (isWholeBook && isAuthorManuscript)
+        set(extraPatchData, 'settings.createWholebookPdf', true)
+
+      if (!isEmpty(extraPatchData)) {
+        const extraPatchDomainData = DomainTranslation.createBookDomainUpdateObjectFromData(
           domainData,
           extraPatchData,
         )
@@ -173,7 +190,7 @@ class CreateCommand {
         ownValues = merge({}, ownDefaultValues, customTemplate.values)
       else ownValues = cloneDeep(ownDefaultValues)
 
-      if (this.data.workflow === 'word') {
+      if (isChapterProcessed) {
         ownValues.settings.approvalOrgAdminEditor = true
       }
 
@@ -203,8 +220,27 @@ class CreateCommand {
         .findById(id)
         .returning('*')
 
+      // CREATE TOC FOR CHAPTER PROCCESSED BOOKS
+      if (submissionType === 'chapterProcessed') {
+        const division = await Division.query(this.transaction).findOne({
+          bookId: id,
+          label: 'frontMatter',
+        })
+
+        await BookComponent.query(this.transaction).insertAndFetch({
+          bookId: id,
+          componentType: 'toc',
+          status: 'unpublished',
+          title: 'Table of contents',
+          divisionId: division.id,
+          ownerId: this.userId,
+        })
+      }
+
       // HANDLE BOOK BELONGING TO COLLECTION
       if (this.data.collectionId) {
+        // make sure this runs after we've patched the book settings, as the
+        // collection settings could override the existing ones
         await Collection.addBookToCollection(
           { collectionId: this.data.collectionId, bookId: book.id },
           this.transaction,

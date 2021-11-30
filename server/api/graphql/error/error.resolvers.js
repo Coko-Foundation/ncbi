@@ -31,6 +31,10 @@ module.exports = {
       const url = new URL(job.data.url)
       return url.searchParams.get('sessid')
     },
+    async isCurrent(job) {
+      if (job.errors.length > 0) return !job.errors[0].history
+      return false
+    },
     async jobType(job) {
       return null
     },

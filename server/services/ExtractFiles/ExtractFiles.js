@@ -63,12 +63,17 @@ class ExtractFiles {
         })
 
         myStream.on('end', async () => {
-          const filenames = fs.readdirSync(outputZipFolder)
+          const filenames = this.readDir(outputZipFolder)
 
           filenames.forEach(file => {
-            this.files[this.notification.id][file] = FileService.write({
-              filename: file,
-              stream: fs.createReadStream(`${outputZipFolder}/${file}`),
+            const fileKey = file.substring(
+              `${outputZipFolder}/`.length,
+              file.length,
+            )
+
+            this.files[this.notification.id][fileKey] = FileService.write({
+              filename: path.basename(file),
+              stream: fs.createReadStream(file),
               transaction: this.transaction,
             })
           })
@@ -82,6 +87,22 @@ class ExtractFiles {
     }
 
     return false
+  }
+
+  readDir(dir) {
+    let files = []
+
+    fs.readdirSync(dir).forEach(file => {
+      const Absolute = path.join(dir, file)
+
+      if (fs.statSync(Absolute).isDirectory()) {
+        files = files.concat(this.readDir(Absolute))
+      } else {
+        files.push(Absolute)
+      }
+    })
+
+    return files
   }
 
   // eslint-disable-next-line class-methods-use-this

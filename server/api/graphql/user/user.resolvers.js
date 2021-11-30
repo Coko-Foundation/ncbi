@@ -535,7 +535,7 @@ module.exports = {
   },
   User: {
     auth: clientAuth,
-    teams: (parent, _, ctx) => parent.teams,
+    // teams: (parent, _, ctx) => parent.teams,
     organisations: async (parent, _, ctx) => {
       const OrganizationIds = (
         await ctx.connectors.Team.model

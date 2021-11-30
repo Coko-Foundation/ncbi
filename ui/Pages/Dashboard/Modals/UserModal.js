@@ -1,225 +1,137 @@
-/* eslint-disable no-param-reassign */
 /* eslint-disable react/prop-types */
-import React, { useState, useRef, useContext } from 'react'
-import { useMutation } from '@apollo/client'
-import { getOperationName } from '@apollo/client/utilities'
+import React, { useRef, useContext } from 'react'
+import styled from 'styled-components'
 
 import {
-  Modal,
+  Button,
+  ButtonGroup,
+  Modal as UIModal,
   ModalBody,
   ModalFooter,
   ModalHeader,
   ModalMenu,
-  Notification,
-  Button,
-  FixedLoader,
 } from '../../../components'
 import { getDisplayName } from '../../../common/utils'
 import { UserForm } from '../Form'
-import query from '../graphql'
 import ConstantsContext from '../../../../app/constantsContext'
 
-export default ({ editMode, rowData, setRowData }) => {
-  const [modalIsOpen, setIsOpen] = useState(true)
-  const modalRef = useRef(null)
-  // const [userForm, setFormData] = useState(rowData)
+const Modal = styled(UIModal)`
+  max-height: 770px;
+  max-width: 1000px;
+`
 
-  const [updateNcbiUser, { loading: loadingUpdate }] = useMutation(
-    query.UPDATE_USER,
-  )
-
-  const [verify, { loading: loadingVerify }] = useMutation(query.VERIFY_USER)
-  const [reject, { loading: loadingReject }] = useMutation(query.REJECT_USER)
+export default ({
+  closeModal,
+  isEditor,
+  isModalOpen,
+  isOrgAdmin,
+  isPublisherOrganization,
+  nextDisplayName,
+  onClickNext,
+  onClickPrevious,
+  previousDisplayName,
+  reject,
+  rowData,
+  updateUser,
+  verify,
+}) => {
   const { s } = useContext(ConstantsContext)
-  const isLoading = loadingUpdate || loadingVerify || loadingReject
-  // useEffect(() => {
-  //   setFormData(rowData)
-  // }, [rowData.status, rowData.id])
 
-  const closeModal = () => {
-    setRowData(null)
-    setIsOpen(false)
+  const formRef = useRef(null)
+
+  const userId = rowData.id
+  const { email, givenName, surname, username } = rowData
+  const isVerified = rowData.status !== 'unverified'
+  const isEnabled = rowData.status === 'enabled'
+  const isStatusDisabled = rowData.status === 'disabled'
+
+  const headerText = !isVerified
+    ? s('form.pendingUserRequest')
+    : getDisplayName(rowData)
+
+  const currentDisplayName = getDisplayName(rowData)
+
+  const handleSave = () => {
+    const formData = formRef.current.values
+    updateUser(userId, formData)
   }
 
-  const count = rowData.data.length - 1
+  const handleReject = () => {
+    reject(userId)
+  }
 
-  const prevProp =
-    rowData.index !== 0
-      ? e => {
-          e.preventDefault()
-          const prev = rowData.data[rowData.index - 1]
-
-          setRowData({
-            ...Object.assign(prev, {
-              data: rowData.data,
-              teams: rowData.teams,
-              index: rowData.index - 1,
-              organisation: rowData.organisation,
-            }),
-          })
-        }
-      : null
-
-  const nextProp =
-    count !== rowData.index
-      ? e => {
-          e.preventDefault()
-          const next = rowData.data[rowData.index + 1]
-
-          setRowData({
-            ...Object.assign(next, {
-              data: rowData.data,
-              teams: rowData.teams,
-              index: rowData.index + 1,
-              organisation: rowData.organisation,
-            }),
-          })
-        }
-      : null
+  const handleAccept = () => {
+    verify(userId)
+  }
 
   return (
-    <Modal isOpen={modalIsOpen}>
-      <ModalHeader hideModal={() => closeModal()}>
-        {editMode && rowData.status === 'unverified'
-          ? s('form.pendingUserRequest')
-          : getDisplayName(rowData)}
-      </ModalHeader>
+    <Modal isOpen={isModalOpen} onClose={closeModal}>
+      <ModalHeader hideModal={closeModal}>{headerText}</ModalHeader>
+
       <ModalMenu
-        current={getDisplayName(rowData.data[rowData.index])}
-        next={nextProp}
-        nextUser={
-          rowData.index + 1 < rowData.data.length
-            ? getDisplayName(rowData.data[rowData.index + 1])
-            : ''
-        }
-        prev={prevProp}
-        prevUser={
-          rowData.index - 1 >= 0
-            ? getDisplayName(rowData.data[rowData.index - 1])
-            : ''
-        }
+        current={currentDisplayName}
+        next={nextDisplayName && onClickNext}
+        nextUser={nextDisplayName}
+        prev={previousDisplayName && onClickPrevious}
+        prevUser={previousDisplayName}
       />
-      <ModalBody style={{ maxHeight: '40vh' }}>
+
+      <ModalBody>
         <UserForm
-          formikFormRef={modalRef}
-          organisation={rowData.organisation}
-          values={rowData}
+          email={email}
+          givenName={givenName}
+          innerRef={formRef}
+          isEditor={isEditor}
+          isEnabled={isEnabled}
+          isOrgAdmin={isOrgAdmin}
+          isPublisherOrganization={isPublisherOrganization}
+          // isFunderOrganization
+          isStatusDisabled={isStatusDisabled}
+          isVerified={isVerified}
+          surname={surname}
+          username={username}
         />
       </ModalBody>
+
       <ModalFooter>
-        {rowData?.status === 'unverified' ? (
-          <>
+        <ButtonGroup>
+          <Button onClick={closeModal} outlined status="primary">
+            {s('form.cancel')}
+          </Button>
+
+          {!isVerified && (
+            <>
+              <Button
+                data-test-id="accept-user-modal"
+                icon="check"
+                onClick={handleAccept}
+                status="primary"
+              >
+                Accept user
+              </Button>
+
+              <Button
+                data-test-id="reject-user-modal"
+                icon="x"
+                onClick={handleReject}
+                status="danger"
+              >
+                Reject user
+              </Button>
+            </>
+          )}
+
+          {isVerified && (
             <Button
-              data-test-id="accept-user-modal"
-              disabled={isLoading}
-              icon="check"
-              onClick={async () => {
-                const formData = modalRef.current.triggerSave()
-
-                if (formData) {
-                  await verify({
-                    refetchQueries: [
-                      getOperationName(query.GET_ORGANISATION_USERS),
-                    ],
-                    variables: {
-                      id: [rowData.id],
-                      organisationId: rowData.organisation.id,
-                    },
-                  }).catch(res => {
-                    console.error(res)
-
-                    Notification({
-                      message: 'Could not update',
-                      type: 'danger',
-                      title: 'Error',
-                    })
-                  })
-                }
-              }}
+              data-test-id="saveUserModal"
+              onClick={handleSave}
               status="primary"
             >
-              Accept user
+              {s('form.save')}
             </Button>
-            <Button
-              data-test-id="reject-user-modal"
-              disabled={isLoading}
-              icon="x"
-              onClick={() => {
-                const formData = modalRef.current.triggerSave()
-
-                if (formData) {
-                  reject({
-                    refetchQueries: [
-                      getOperationName(query.GET_ORGANISATION_USERS),
-                    ],
-                    variables: {
-                      id: [rowData.id],
-                      organisationId: rowData.organisation.id,
-                    },
-                  }).catch(res => {
-                    console.error(res)
-
-                    Notification({
-                      message: 'Could not update',
-                      type: 'danger',
-                      title: 'Error',
-                    })
-                  })
-
-                  closeModal()
-                }
-              }}
-              status="danger"
-            >
-              Reject user
-            </Button>
-          </>
-        ) : (
-          <Button
-            data-test-id="saveUserModal"
-            disabled={isLoading}
-            onClick={() => {
-              const formData = modalRef.current.triggerSave(rowData)
-
-              if (formData) {
-                updateNcbiUser({
-                  refetchQueries: [
-                    getOperationName(query.GET_ORGANISATION_USERS),
-                  ],
-                  variables: {
-                    id: rowData.id,
-                    input: formData,
-                  },
-                }).catch(res => {
-                  console.error(res)
-
-                  Notification({
-                    message: 'Could not update',
-                    type: 'danger',
-                    title: 'Error',
-                  })
-                })
-
-                closeModal()
-
-                const message = s('notifications.succesUpdateUser').replace(
-                  '$name',
-                  formData.givenName,
-                )
-
-                Notification({ message })
-              }
-            }}
-            status="primary"
-          >
-            {s('form.save')}
-          </Button>
-        )}
-        <Button onClick={() => closeModal()} outlined status="primary">
-          {isLoading ? 'Close' : s('form.cancel')}
-        </Button>
+          )}
+        </ButtonGroup>
       </ModalFooter>
-      {isLoading && <FixedLoader title="Saving user..." />}
     </Modal>
   )
 }

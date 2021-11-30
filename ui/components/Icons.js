@@ -27,20 +27,12 @@ export const LetterIcon = styled.div`
   color: ${props => props.color || 'white'};
   display: inline-block;
   height: 23px;
-  margin-right: 8px;
   position: relative;
   text-align: center;
   width: 23px;
 
   span {
     padding: 0;
-  }
-`
-
-const GreenCircle = styled(Icon)`
-  > svg {
-    fill: ${th('colorSuccess')};
-    stroke: ${th('colorSuccess')};
   }
 `
 
@@ -52,8 +44,6 @@ export const CircleIcon = styled.div`
   border-radius: 50%;
   display: inline-block;
   height: 23px;
-  /* margin-left: ${th('gridUnit')}; */
-  margin-right: ${th('gridUnit')};
   width: 23px;
 
   span {
@@ -67,7 +57,6 @@ export const WarningIcon = styled.span`
   border-right: 12px solid transparent;
   display: inline-block;
   height: 0;
-  margin-right: 8px;
   position: relative;
   width: 0;
 
@@ -78,9 +67,6 @@ export const WarningIcon = styled.span`
     display: flex;
     font-size: 18px;
     justify-content: center;
-    margin-top: 1px;
-    position: absolute;
-    right: -3px;
   }
 
   @-moz-document url-prefix() {
@@ -96,7 +82,6 @@ export const QueryIcon = styled.span`
   border-right: 12px solid transparent;
   display: inline-block;
   height: 0;
-  margin-right: 8px;
   position: relative;
   width: 0;
 
@@ -124,7 +109,6 @@ export const ErrorIcon = styled.div`
   border-radius: 50%;
   display: inline-block;
   height: 20px;
-  margin-right: 8px;
   position: relative;
   width: 20px;
 
@@ -133,8 +117,9 @@ export const ErrorIcon = styled.div`
     color: ${props => props.color || 'white'};
     content: '! ';
     display: flex;
-    font-size: 16px;
+    font-size: 20px;
     justify-content: center;
+    line-height: 1;
   }
 
   @-moz-document url-prefix() {
@@ -146,7 +131,7 @@ export const ErrorIcon = styled.div`
 
 export const ApproveIcon = () => (
   <LetterIcon background={th('colorApprove')}>
-    <Icon color="#fff" size={3}>
+    <Icon color={th('colorBackground')} size={3}>
       check
     </Icon>
   </LetterIcon>
@@ -172,11 +157,13 @@ export const TechnicalReviewIcon = () => (
   <LetterIcon background={th('colorReview')}>T</LetterIcon>
 )
 
-export const PublishedIcon = () => <GreenCircle>circle</GreenCircle>
+export const PublishedIcon = () => (
+  <CircleIcon background={th('colorSuccess')} fill />
+)
 
 export const PublishingIcon = () => (
   <LetterIcon background={th('colorApprove')}>
-    <Icon color="#fff" size={2} style={{ marginTop: '3px' }}>
+    <Icon color={th('colorBackground')} size={1.7}>
       refresh-ccw
     </Icon>
   </LetterIcon>
@@ -201,19 +188,26 @@ export const LockIcon = () => (
 )
 
 export const UnLockIcon = () => (
-  <Icon color="#212121" size={2}>
+  <Icon color={th('colorPrimaryDark')} size={2}>
     unlock
   </Icon>
 )
 
 export const ConvertingIcon = () => (
-  <LetterIcon background="#0071BC">
-    <Icon color="#fff" size={2} style={{ marginTop: '3px' }}>
+  <LetterIcon background={th('colorBlue')}>
+    <Icon color={th('colorBackground')} size={1.7}>
       refresh-ccw
     </Icon>
   </LetterIcon>
 )
 
+export const UnPublishedIcon = () => (
+  <LetterIcon background={th('colorPrimaryDark')}>
+    <Icon color={th('colorBackground')} size={1.8}>
+      pause
+    </Icon>
+  </LetterIcon>
+)
 export const DeleteIcon = styled(Icon)`
   background: #b80d40;
   border-radius: 8px;
@@ -221,8 +215,8 @@ export const DeleteIcon = styled(Icon)`
 `
 
 export const AdminIcon = ({ className }) => (
-  <LetterIcon background="#0071BC" className={className}>
-    <Icon color="#fff" size={2} style={{ marginTop: '3px' }}>
+  <LetterIcon background={th('colorBlue')} className={className}>
+    <Icon color={th('colorBackground')} size={1.7}>
       check
     </Icon>
   </LetterIcon>

@@ -1,6 +1,6 @@
 /* eslint-disable func-names */
 
-const logger = require('@coko/server')
+const { logger } = require('@coko/server')
 
 exports.up = knex => {
   try {

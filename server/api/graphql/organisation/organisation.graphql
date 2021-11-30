@@ -77,6 +77,10 @@ input CheckAllOrganisationInput {
 extend type Query {
   getOrganisations(input: SearchModelInput): OrganisationOutput!
   getOrganisation(id: ID!, input: SearchModelInput): Organisation!
+  searchOrganisationUsers(
+    organisationId: ID!
+    searchValue: String
+  ): UserSearchInput
 }
 
 extend type Mutation {
