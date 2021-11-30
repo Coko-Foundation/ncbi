@@ -5,6 +5,7 @@ const BookTitleGroup = require('./bookTitleGroup')
 const PubDate = require('./pubDate')
 const Publisher = require('./publisher')
 const Abstract = require('./abstract')
+const Permissions = require('./permissions')
 
 class BookMeta extends XmlBuilder {
   get isFragment() {
@@ -22,6 +23,7 @@ class BookMeta extends XmlBuilder {
     let pubDateEnd = ''
     let publisher = ''
     let abstract = ''
+    let permissions = ''
 
     if (
       this.data.metadata &&
@@ -84,8 +86,16 @@ class BookMeta extends XmlBuilder {
     }
 
     if (
+      this.data.metadata &&
+      (this.data.metadata.copyrightYear !== '' ||
+        this.data.metadata.copyrightHolder !== '')
+    ) {
+      permissions = new Permissions(this.data)
+    }
+
+    if (
       this.data &&
-      (this.data.abstract !== '' || this.data.abstractTitle !== '')
+      (this.data.abstract !== null || this.data.abstractTitle !== null)
     ) {
       abstract = new Abstract(this.data)
     }
@@ -96,6 +106,7 @@ class BookMeta extends XmlBuilder {
       pubDateStart,
       pubDateEnd,
       publisher,
+      permissions,
       abstract,
     ]
   }
