@@ -57,7 +57,8 @@ const CreateBook = props => {
     isOrgAdmin,
     isSysAdmin,
 
-    isBothPublisherAndFunderOrganization,
+    isFunderOrganization,
+    isPublisherOrganization,
   } = props
 
   if (loading) return <Spinner pageLoader />
@@ -78,9 +79,8 @@ const CreateBook = props => {
           <StepOne
             acceptedWorkflows={acceptedWorkflows}
             collectionOptions={collectionOptions}
-            isBothPublisherAndFunderOrganization={
-              isBothPublisherAndFunderOrganization
-            }
+            isFunderOrganization={isFunderOrganization}
+            isPublisherOrganization={isPublisherOrganization}
             onSubmit={createBook}
             organizationId={organizationId}
             publisherOptions={publisherOptions}
@@ -144,7 +144,9 @@ CreateBook.propTypes = {
   isEditor: PropTypes.bool.isRequired,
   isOrgAdmin: PropTypes.bool.isRequired,
   isSysAdmin: PropTypes.bool.isRequired,
-  isBothPublisherAndFunderOrganization: PropTypes.bool.isRequired,
+
+  isFunderOrganization: PropTypes.bool.isRequired,
+  isPublisherOrganization: PropTypes.bool.isRequired,
 }
 
 CreateBook.defaultProps = {
