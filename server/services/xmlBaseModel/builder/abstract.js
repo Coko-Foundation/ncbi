@@ -20,7 +20,7 @@ class Abstract extends XmlBuilder {
 
   content() {
     const title =
-      this.data.abstractTitle !== ''
+      this.data.abstractTitle !== null
         ? `<title>${this.data.abstractTitle}</title>`
         : ''
 
