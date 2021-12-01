@@ -440,7 +440,6 @@ class Book extends BaseModel {
     const latestPublishedVersion = await BookComponent.query()
       .where({
         status: 'published',
-        componentType: 'chapter',
       })
       .andWhere(builder => {
         builder.orWhere({
