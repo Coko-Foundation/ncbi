@@ -25,4 +25,19 @@ const task = cron.schedule(
 
 task.start()
 
+const checkStatus = cron.schedule(
+  '*/5 * * * *',
+  async () => {
+    logger.info(`Checking for statuses Converting, Loading preview, publishing`)
+
+    const domain = new Domain({})
+    await domain.executeCommand('sendTocPMC')
+  },
+  {
+    scheduled: true,
+  },
+)
+
+checkStatus.start()
+
 module.exports = app
