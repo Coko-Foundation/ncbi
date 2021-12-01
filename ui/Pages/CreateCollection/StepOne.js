@@ -46,6 +46,9 @@ const initialValues = {
 const validations = yup.object().shape({
   collectionType: yup.string().required('Collection type is required'),
   title: yup.string().required('Title is required'),
+  publisherLocation: yup.string().required('Publisher location is required'),
+  publisherName: yup.string().required('Publisher name is required'),
+  publicationDate: yup.string().required('Publication date is required'),
 })
 
 const StepOne = props => {
@@ -92,7 +95,7 @@ const StepOne = props => {
           } = values
 
           return (
-            <Form>
+            <Form noValidate>
               <Select
                 field={{ name: 'collectionType', value: collectionType }}
                 form={formProps}
@@ -111,17 +114,19 @@ const StepOne = props => {
               />
 
               <TextField
-                field={{ name: 'publisherLocation', value: publisherLocation }}
-                form={formProps}
-                label={s('form.publisherLocation')}
-                name="publisherLocation"
-              />
-
-              <TextField
                 field={{ name: 'publisherName', value: publisherName }}
                 form={formProps}
                 label={s('form.publisherName')}
                 name="publisherName"
+                required
+              />
+
+              <TextField
+                field={{ name: 'publisherLocation', value: publisherLocation }}
+                form={formProps}
+                label={s('form.publisherLocation')}
+                name="publisherLocation"
+                required
               />
 
               <DateFields
@@ -130,6 +135,7 @@ const StepOne = props => {
                 format="YYYY-YYYY"
                 label={s('form.publisherDate')}
                 name="publicationDate"
+                required
               />
 
               <ButtonWrapper>

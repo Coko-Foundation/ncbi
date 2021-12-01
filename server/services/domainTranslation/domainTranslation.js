@@ -246,14 +246,22 @@ class DomainTranslation {
     }
   }
 
-  static createBookCollectionNameUpdateObject(template) {
+  /**
+   * Creates a patch that edits the book-collection-name attribute in the domain.
+   * When updating a collection (ie. setting the value of book-collection-name
+   * to the collection's own domain name), the second argument is not needed.
+   * When updating a book, pass the book template as the first argument and the
+   * domain name of the collection it is being added to as the second argument.
+   */
+  static createBookCollectionNameUpdateObject(template, collectionDomain) {
     try {
       if (!template.domain) throw new Error('Template must have a domain')
       const newDomainObject = cloneDeep(template)
+      const patchValue = collectionDomain || template.domain
 
       const bookCollectionNamePatch = {
         name: 'book-collection-name',
-        value: template.domain,
+        value: patchValue,
       }
 
       newDomainObject.attributes = [bookCollectionNamePatch]

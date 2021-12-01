@@ -302,6 +302,7 @@ class Collection extends BaseModel {
 
     const bookCollectionNamePatch = DomainTranslation.createBookCollectionNameUpdateObject(
       bookTemplate,
+      currentCollection.domain,
     )
 
     const { data: updatedData } = await domainRequest(

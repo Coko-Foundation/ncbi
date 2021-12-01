@@ -45,7 +45,7 @@ class CreateCollectionCommand {
 
     let domainName = `bcms${alias}collect`
     const useRandomString = config.get('useRandomStringForDomainNames')
-    if (useRandomString) domainName = makeRandomString(10)
+    if (useRandomString) domainName = `${makeRandomString(10)}collect`
 
     const { status, data } = await domainRequest('domains/', 'POST', {
       publisher: organisation.abbreviation,
@@ -70,7 +70,7 @@ class CreateCollectionCommand {
       }
 
       const collection = await Collection.query(this.transaction)
-        .patch({ domainId: `${data.body.id}`, domain: `bcms${alias}collect` })
+        .patch({ domainId: `${data.body.id}`, domain: domainName })
         .findOne({ id })
         .returning('*')
 

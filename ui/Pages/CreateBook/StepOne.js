@@ -75,14 +75,14 @@ const validations = yup.object().shape({
 
 /* eslint-disable react/prop-types */
 const CustomOption = ({ children, data, ...rest }) => {
-  const { label, organization } = data
+  const { label, organization, isOwnCollection } = data
 
   return (
     <components.Option data={data} {...rest}>
       <CustomOptionWrapper>
         <CustomOptionLabel>{label}</CustomOptionLabel>
 
-        {organization && (
+        {!isOwnCollection && (
           <CustomOptionOrganization>
             Organization: {organization}
           </CustomOptionOrganization>
@@ -99,7 +99,8 @@ const StepOne = props => {
 
     acceptedWorkflows,
     collectionOptions,
-    isBothPublisherAndFunderOrganization,
+    isFunderOrganization,
+    isPublisherOrganization,
     onSubmit,
     organizationId,
     publisherOptions,
@@ -193,14 +194,21 @@ const StepOne = props => {
             },
           ]
 
-          const finalCollectionOptions =
-            isBothPublisherAndFunderOrganization && publisher === organizationId
-              ? collectionOptions
-              : collectionOptions.filter(o => !o.organization)
+          let finalCollectionOptions = collectionOptions
+
+          if (
+            isFunderOrganization &&
+            isPublisherOrganization &&
+            publisher !== organizationId
+          ) {
+            finalCollectionOptions = collectionOptions.filter(
+              o => o.isOwnCollection,
+            )
+          }
           // #endregion options
 
           const handlePublisherChange = ({ value }) => {
-            if (!isBothPublisherAndFunderOrganization) return
+            if (!(isFunderOrganization && isPublisherOrganization)) return
             const newPublisherIsSelf = value === organizationId
             const currentCollectionIsOfAnotherOrg = !!collection.organization
 
@@ -262,7 +270,11 @@ const StepOne = props => {
                   components={{
                     Option: CustomOption,
                   }}
-                  disabled={isBothPublisherAndFunderOrganization && !publisher}
+                  disabled={
+                    isFunderOrganization &&
+                    isPublisherOrganization &&
+                    !publisher
+                  }
                   field={{ name: 'collection', value: collection }}
                   form={formProps}
                   isClearable
@@ -339,7 +351,8 @@ StepOne.propTypes = {
       value: PropTypes.string,
     }),
   ).isRequired,
-  isBothPublisherAndFunderOrganization: PropTypes.bool.isRequired,
+  isFunderOrganization: PropTypes.bool.isRequired,
+  isPublisherOrganization: PropTypes.bool.isRequired,
   onSubmit: PropTypes.func.isRequired,
   organizationId: PropTypes.string.isRequired,
   publisherOptions: PropTypes.arrayOf(
