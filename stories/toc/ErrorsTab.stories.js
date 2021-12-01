@@ -82,18 +82,22 @@ const dummyData = [
   },
 ]
 
-export const NoErrors = () => {
+export const Base = args => {
   return (
     <Wrapper>
-      <ErrorsTab errorData={[]} />
+      <ErrorsTab {...args} errorData={dummyData} />
     </Wrapper>
   )
 }
 
-export const BaseWithErrors = () => {
+Base.args = {
+  isUpdating: false,
+}
+
+export const NoErrors = () => {
   return (
     <Wrapper>
-      <ErrorsTab errorData={dummyData} />
+      <ErrorsTab errorData={[]} />
     </Wrapper>
   )
 }

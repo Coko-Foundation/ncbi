@@ -20,7 +20,7 @@ const PUBLISHFAILED = 'publish-failed'
 
 const getMessage = status => {
   if (status === PUBLISHING)
-    return 'Preview will display when TOC loads successfully.'
+    return 'Live view will display when TOC loads successfully'
   if (status === UNPUBLISHED)
     return 'To create a table of contents page for the book, chapters must be published. This page is updated with the published table of contents page on Bookshelf only once overnight when new chapters are published.'
 
@@ -40,27 +40,29 @@ const Toc = () => {
     variables: { id: bookComponentId },
   })
 
+  const {
+    loading: loadingErrors,
+    data: errors,
+    refetch: refetchErrors,
+  } = useQuery(GET_BOOK_COMPONENT_ERRORS, {
+    skip: !data?.getBookComponent.id,
+    variables: {
+      bookComponentId: data?.getBookComponent.id,
+      showHistory: true,
+    },
+  })
+
   useEffect(() => {
     subscribeToMore({
       document: CONVERT_SUBSCRIPTION,
       updateQuery: (prev, { subscriptionData }) => {
+        refetchErrors()
         if (!subscriptionData.data) return prev
         return null
       },
       variables: { bookId },
     })
   })
-
-  const { loading: loadingErrors, data: errors } = useQuery(
-    GET_BOOK_COMPONENT_ERRORS,
-    {
-      skip: !data?.getBookComponent.id,
-      variables: {
-        bookComponentId: data?.getBookComponent.id,
-        showHistory: true,
-      },
-    },
-  )
 
   // Mutations
   const [publishBookComponent, { loading: isUpdatingToc }] = useMutation(
@@ -87,10 +89,12 @@ const Toc = () => {
   const status = data?.getBookComponent.status
   const errorData = errors?.getErrors || []
 
-  const lastPublishedDate = moment
-    .utc(data?.getBookComponent.publishedDate)
-    .utcOffset(moment().utcOffset())
-    .format('L LT')
+  const lastPublishedDate =
+    data?.getBookComponent.publishedDate &&
+    moment
+      .utc(data?.getBookComponent.publishedDate)
+      .utcOffset(moment().utcOffset())
+      .format('L LT')
 
   const {
     orgAdminForOrganisation,
@@ -123,11 +127,14 @@ const Toc = () => {
     window.location.href = link
   }
 
+  const disableDownloadToc =
+    (data?.getBookComponent.convertedFile || []).length === 0
+
   return (
     <TocUI
       canPublishToc={canViewTabs}
       canViewTabs={canViewTabs}
-      disableDownloadToc={status !== 'published'}
+      disableDownloadToc={disableDownloadToc}
       disablePublishToc={disablePublishToc}
       errorData={errorData}
       handleDownloadToc={handleDownloadToc}
