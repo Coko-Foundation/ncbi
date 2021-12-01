@@ -257,7 +257,6 @@ const UsersTab = props => {
           isEditor={hasRole('Editor')}
           isModalOpen={showRowModal}
           isOrgAdmin={hasRole('Org Admin')}
-          isPublisherOrganization={isPublisherOrganization}
           nextDisplayName={nextDisplayName}
           onClickNext={onClickNext}
           onClickPrevious={onClickPrevious}

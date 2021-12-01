@@ -20,21 +20,22 @@ const Modal = styled(UIModal)`
   max-width: 1000px;
 `
 
-export default ({
-  closeModal,
-  isEditor,
-  isModalOpen,
-  isOrgAdmin,
-  isPublisherOrganization,
-  nextDisplayName,
-  onClickNext,
-  onClickPrevious,
-  previousDisplayName,
-  reject,
-  rowData,
-  updateUser,
-  verify,
-}) => {
+export default props => {
+  const {
+    closeModal,
+    isEditor,
+    isModalOpen,
+    isOrgAdmin,
+    nextDisplayName,
+    onClickNext,
+    onClickPrevious,
+    previousDisplayName,
+    reject,
+    rowData,
+    updateUser,
+    verify,
+  } = props
+
   const { s } = useContext(ConstantsContext)
 
   const formRef = useRef(null)
@@ -84,8 +85,6 @@ export default ({
           isEditor={isEditor}
           isEnabled={isEnabled}
           isOrgAdmin={isOrgAdmin}
-          isPublisherOrganization={isPublisherOrganization}
-          // isFunderOrganization
           isStatusDisabled={isStatusDisabled}
           isVerified={isVerified}
           surname={surname}

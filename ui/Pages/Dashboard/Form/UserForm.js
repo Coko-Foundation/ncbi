@@ -51,20 +51,20 @@ const validations = yup.object().shape({
     .required('Email is required'),
 })
 
-const Basic = ({
-  email,
-  givenName,
-  innerRef,
-  isEditor,
-  isEnabled,
-  isFunderOrganization,
-  isOrgAdmin,
-  isPublisherOrganization,
-  isStatusDisabled,
-  isVerified,
-  surname,
-  username,
-}) => {
+const Basic = props => {
+  const {
+    email,
+    givenName,
+    innerRef,
+    isEditor,
+    isEnabled,
+    isOrgAdmin,
+    isStatusDisabled,
+    isVerified,
+    surname,
+    username,
+  } = props
+
   const readOnly = !isVerified || isStatusDisabled
 
   const initialValues = {
@@ -152,14 +152,12 @@ const Basic = ({
                     label="Org admin"
                   />
 
-                  {isPublisherOrganization && (
-                    <Toggle
-                      disabled={readOnly}
-                      field={{ name: 'editor', value: values.editor }}
-                      form={formProps}
-                      label="Editor"
-                    />
-                  )}
+                  <Toggle
+                    disabled={readOnly}
+                    field={{ name: 'editor', value: values.editor }}
+                    form={formProps}
+                    label="Editor"
+                  />
                 </div>
               </ToggleGroup>
 
