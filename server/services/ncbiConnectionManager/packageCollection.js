@@ -75,7 +75,7 @@ class PackageCollection {
 
         await NcbiNotificationMessage.query(transaction)
           .patch({
-            bookComponentId: packageInstance.bookComponentId,
+            bcmsId: packageInstance.bcmsId,
             uploaded: true,
           })
           .findOne({
