@@ -162,7 +162,7 @@ export const PublishedIcon = () => (
 )
 
 export const PublishingIcon = () => (
-  <LetterIcon background={th('colorApprove')}>
+  <LetterIcon background={th('colorSuccess')}>
     <Icon color={th('colorBackground')} size={1.7}>
       refresh-ccw
     </Icon>
