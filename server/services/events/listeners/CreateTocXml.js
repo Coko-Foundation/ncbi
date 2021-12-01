@@ -7,38 +7,36 @@ const {
   logger: { getRawLogger },
 } = require('@coko/server')
 
-const { File } = require('@pubsweet/models')
 const { XmlFactory } = require('../..')
+const BookComponent = require('../../../models/bookComponent/bookComponent')
 const Book = require('../../../models/book/book')
 const FileService = require('../../file/fileService')
 
 const logger = getRawLogger()
 class CreateTocXml {
-  async handle({ data: bookComponents }) {
-    for (let i = 0, len = bookComponents.length; i < len; i++) {
-      logger.info(`Create Toc for book: ${bookComponents[i].bookId}`)
+  async handle({ domains }) {
+    for (let i = 0, len = domains.length; i < len; i++) {
+      logger.info(`Create Toc for book: ${domains[i]}`)
 
-      const content = await XmlFactory.createToc(bookComponents[i].bookId)
+      const book = await Book.query().findOne({ alias: domains[i] })
+      const content = await XmlFactory.createToc(book.id)
 
-      const book = await Book.query().findOne({ id: bookComponents[i].bookId })
+      const tocComponent = await BookComponent.query().findOne({
+        componentType: 'toc',
+        bookId: book.id,
+      })
 
-      // In the Book, the "fileToc" is NULL if there is no associated TOC xml file
-      // ready to be sent.
+      const file = await FileService.write({
+        content,
+        filename: 'TOC.xml',
+        category: 'toc',
+      })
 
-      const existingFile = await File.query().findOne({ id: book.fileToc })
-
-      if (!existingFile) {
-        const file = await FileService.write({
-          content,
-          filename: 'TOC.xml',
-          category: 'toc',
-        })
-
-        await Book.query().patch({ fileToc: file.id }).findOne({ id: book.id })
-      } else {
-        // update the existing File toc record
-        await FileService.update(existingFile.id, { content })
-      }
+      await tocComponent.addFile(
+        { ...file, bookComponentId: tocComponent.id },
+        'converted',
+        'loading-preview',
+      )
     }
   }
 }

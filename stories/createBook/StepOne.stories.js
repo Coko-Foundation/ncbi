@@ -20,6 +20,7 @@ export const Base = args => (
     collectionOptions={collectionOptions}
     onSubmit={values => console.log(values)}
     publisherOptions={[]}
+    showFundedContentType
     {...args}
   />
 )

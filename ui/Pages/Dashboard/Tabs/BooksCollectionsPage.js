@@ -31,8 +31,6 @@ import { ErrorIcon, QueryIcon } from '../../../components/Icons'
 
 import { DeleteBulk } from '../BulkActions'
 
-import Collection from '../Modals/CreateCollection'
-
 // #region styled
 
 const Root = styled.div`
@@ -121,10 +119,12 @@ const Search = ({ triggerSearch }) => {
 
 const BooksCollectionsPage = ({
   canCreateBookCollection,
-  onClickCreateBook,
-  organization,
   isPDF2XMLVendor,
+  onClickCreateBook,
+  onClickCreateCollection,
+  organization,
   showCreateNewBook,
+  showCreateNewCollection,
 }) => {
   const history = useHistory()
   const { organizationId } = useParams()
@@ -354,10 +354,6 @@ const BooksCollectionsPage = ({
     },
   }
 
-  const canCreateColl =
-    organization?.settings.collections?.funded ||
-    organization?.settings.collections?.bookSeries
-
   return (
     <Root>
       <Top>
@@ -370,7 +366,15 @@ const BooksCollectionsPage = ({
                 </Button>
               )}
 
-              {canCreateColl && <Collection organization={organization} />}
+              {showCreateNewCollection && (
+                <Button
+                  onClick={onClickCreateCollection}
+                  outlined
+                  status="primary"
+                >
+                  New Collection
+                </Button>
+              )}
             </ButtonGroup>
           )}
 
@@ -428,10 +432,19 @@ const BooksCollectionsPage = ({
                 { value: 'new-book', label: s('status.newBook') },
                 { value: 'converting', label: s('status.converting') },
                 { value: 'in-production', label: s('status.inProduction') },
-                { value: 'error', label: s('status.error') },
+                { value: 'tagging', label: s('status.tagging') },
                 { value: 'preview', label: s('status.preview') },
                 { value: 'in-review', label: s('status.inReview') },
                 { value: 'published', label: s('status.published') },
+                {
+                  value: 'conversion-errors',
+                  label: s('status.conversionErrors'),
+                },
+                { value: 'loading-errors', label: s('status.loadingErrors') },
+                {
+                  value: 'submission-errors',
+                  label: s('status.submissionErrors'),
+                },
               ]}
               placeholder="Status"
             />

@@ -5,7 +5,9 @@ import styled, { css } from 'styled-components'
 import { th, grid, lighten } from '@pubsweet/ui-toolkit'
 import UIFieldDescription from './FieldDescription'
 import Icon from './Icon'
+import Note from './Note'
 
+// #region styled
 const spacing = css`
   > * {
     margin-left: ${grid(0.5)};
@@ -21,7 +23,9 @@ const spacing = css`
   }
 `
 
-const Wrapper = styled.div`
+const Wrapper = styled.div``
+
+const ToggleWrapper = styled.div`
   align-items: center;
   border-bottom: 1px solid transparent;
   cursor: ${props => (props.disabled ? 'not-allowed' : 'pointer')};
@@ -30,6 +34,7 @@ const Wrapper = styled.div`
   justify-content: space-between;
   padding-right: 2px;
   transition: border-bottom 0.2s;
+  width: 100%;
 
   /* stylelint-disable-next-line order/properties-alphabetical-order */
   ${spacing};
@@ -110,6 +115,7 @@ const LockIcon = styled(Icon)`
 const FieldDescription = styled(UIFieldDescription)`
   margin-top: 2px;
 `
+// #endregion styled
 
 /**
  * A component that can acts as switch input  .
@@ -127,6 +133,7 @@ const Toggle = ({
   locked,
   lockPosition,
   name,
+  note,
   onClick,
 }) => {
   const [isLocked, setLocked] = useState(locked)
@@ -163,39 +170,43 @@ const Toggle = ({
       disabled={disabled || isLocked}
       onClick={() => !isLocked && !disabled && onClick(!checked)}
     >
-      {labelPosition === 'left' && LabelPart}
+      <div>{note && <Note compact content={note} />}</div>
 
-      <SideWrapper>
-        {lockPosition === 'left' && lock}
+      <ToggleWrapper>
+        {labelPosition === 'left' && LabelPart}
 
-        <ToggleUI
-          checked={checked}
-          data-test-id={dataTestId}
-          disabled={disabled || isLocked}
-        >
-          <Input name={name} type="checkbox" value={checked} />
-          <ToggleButton checked={checked} disabled={disabled || isLocked}>
-            {checked ? (
-              <StyledIcon color="colorBackground" size="3">
-                check
-              </StyledIcon>
-            ) : (
-              <StyledIcon
-                color={
-                  disabled || isLocked ? 'colorBackground' : 'colorPrimary'
-                }
-                size="3"
-              >
-                x
-              </StyledIcon>
-            )}
-          </ToggleButton>
-        </ToggleUI>
+        <SideWrapper>
+          {lockPosition === 'left' && lock}
 
-        {lockPosition === 'right' && lock}
-      </SideWrapper>
+          <ToggleUI
+            checked={checked}
+            data-test-id={dataTestId}
+            disabled={disabled || isLocked}
+          >
+            <Input name={name} type="checkbox" value={checked} />
+            <ToggleButton checked={checked} disabled={disabled || isLocked}>
+              {checked ? (
+                <StyledIcon color="colorBackground" size="3">
+                  check
+                </StyledIcon>
+              ) : (
+                <StyledIcon
+                  color={
+                    disabled || isLocked ? 'colorBackground' : 'colorPrimary'
+                  }
+                  size="3"
+                >
+                  x
+                </StyledIcon>
+              )}
+            </ToggleButton>
+          </ToggleUI>
 
-      {labelPosition === 'right' && LabelPart}
+          {lockPosition === 'right' && lock}
+        </SideWrapper>
+
+        {labelPosition === 'right' && LabelPart}
+      </ToggleWrapper>
     </Wrapper>
   )
 }
@@ -219,6 +230,8 @@ Toggle.propTypes = {
   lockPosition: PropTypes.oneOf(['left', 'right']),
   /** Toggle input name */
   name: PropTypes.string,
+  /** Display a note about the toggle above it */
+  note: PropTypes.string,
 }
 
 Toggle.defaultProps = {
@@ -231,6 +244,7 @@ Toggle.defaultProps = {
   labelPosition: 'left',
   lockPosition: 'right',
   name: null,
+  note: null,
 }
 
 export default Toggle

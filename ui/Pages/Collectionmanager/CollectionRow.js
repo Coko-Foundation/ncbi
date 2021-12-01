@@ -180,13 +180,15 @@ const RowElement = React.forwardRef(
       getNode: () => elementRef.current,
     }))
 
-    const showRowDetails = row.collectionType !== 'customGroup'
+    const { isCollectionGroup } = row.settings
+    const showRowDetails = !isCollectionGroup
+    const groupType = isCollectionGroup ? 'customGroup' : 'collection'
 
     const showTOCLabel = false
 
     return (
       <Wrapper
-        data-type={row.collectionType}
+        data-type={groupType}
         hide={isDragging}
         index={index}
         ref={elementRef}
@@ -197,14 +199,11 @@ const RowElement = React.forwardRef(
         >
           <Row
             style={{
-              background:
-                isOver && row.collectionType === 'customGroup'
-                  ? '#efeaea8a'
-                  : 'none',
+              background: isOver && isCollectionGroup ? '#efeaea8a' : 'none',
             }}
           >
             <Flex>
-              {row.collectionType === 'customGroup' && (
+              {isCollectionGroup && (
                 <Icon color="colorText" onClick={() => setCollapsed()}>
                   {collapsed ? 'chevron-right' : 'chevron-down'}
                 </Icon>
@@ -234,7 +233,7 @@ const RowElement = React.forwardRef(
             <ColumnTitle
               data-test-id="chapter-title"
               onClick={() => onRowClick(row)}
-              type={row.collectionType}
+              type={groupType}
             >
               {/* eslint-disable-next-line react/no-danger */}
               <div dangerouslySetInnerHTML={{ __html: row.title || '' }} />
@@ -247,9 +246,7 @@ const RowElement = React.forwardRef(
             )}
             {showRowDetails && (
               <div onClick={() => onRowClick(row)}>
-                <LeftAlign>
-                  {row.collectionType === 'customGroup' && <EmptySpace />}
-                </LeftAlign>
+                <LeftAlign>{isCollectionGroup && <EmptySpace />}</LeftAlign>
                 <RightAlign>
                   <Column flexgrow={1}>
                     <Label>

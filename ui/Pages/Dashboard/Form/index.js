@@ -1,5 +1,3 @@
-export { default as CollectionStep1 } from './CollectionStep1'
-export { default as CollectionStep2 } from './CollectionStep2'
 export { default as OrganisationInput } from './OrganisationInput'
 export { default as FormOrganisation } from './FormOrganisation'
 export { default as InviteUserAdminForm } from './InviteUserAdminForm'

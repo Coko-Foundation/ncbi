@@ -208,6 +208,13 @@ const Files = ({ values = {}, canUpload }) => {
       return false
     }
 
+    if (
+      status === 'new-upload' &&
+      sourceFiles.map(x => x.status).includes('new-upload')
+    ) {
+      return false
+    }
+
     if (sourceFiles.length > 0 && sourceFiles[0].status === 'new-upload') {
       return false
     }

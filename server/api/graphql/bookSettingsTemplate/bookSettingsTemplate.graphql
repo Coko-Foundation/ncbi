@@ -124,27 +124,35 @@ input MetadataTemplateValuesInput {
   openAccess: Boolean
 }
 
-type OrganizationBookSettingsTemplatesResponse {
+type BookSettingsTemplatesResponse {
   chapterProcessed: BookSettingsTemplate!
   wholeBook: BookSettingsTemplate!
 }
 
-input SaveBookSettingsTemplateInput {
-  isCustom: Boolean
+input CreateBookSettingsTemplateInput {
+  collectionId: ID
   organizationId: ID!
-  templateId: ID
   type: BookSettingsTemplateType!
   values: BookSettingsTemplateValuesInput!
 }
 
-extend type Organisation {
-  bookSettingsTemplates: OrganizationBookSettingsTemplatesResponse
+input UpdateBookSettingsTemplateInput {
+  templateId: ID
+  values: BookSettingsTemplateValuesInput!
 }
 
-# extend type Query {
-#   getOrganizationBookSettingsTemplates(organizationId: ID!): OrganizationBookSettingsTemplatesResponse
-# }
+extend type Query {
+  bookSettingsTemplates(
+    organizationId: ID!
+    collectionId: ID
+  ): [BookSettingsTemplate!]!
+}
 
 extend type Mutation {
-  saveBookSettingsTemplate(input: SaveBookSettingsTemplateInput!): Organisation!
+  createBookSettingsTemplate(
+    input: CreateBookSettingsTemplateInput
+  ): BookSettingsTemplate!
+  updateBookSettingsTemplate(
+    input: UpdateBookSettingsTemplateInput
+  ): BookSettingsTemplate!
 }

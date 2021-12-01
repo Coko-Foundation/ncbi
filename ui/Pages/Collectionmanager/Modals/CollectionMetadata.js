@@ -111,6 +111,10 @@ export default ({ collection }) => {
     }
   }
 
+  const closeModal = () => {
+    setIsOpen(false)
+  }
+
   return (
     <>
       <Button
@@ -124,8 +128,8 @@ export default ({ collection }) => {
         Metadata
       </Button>
 
-      <Modal fullSize isOpen={modalIsOpen}>
-        <ModalHeader hideModal={() => setIsOpen(false)}>
+      <Modal fullSize isOpen={modalIsOpen} onClose={closeModal}>
+        <ModalHeader hideModal={closeModal}>
           Metadata: <CollectionTitle>{collection.title}</CollectionTitle>
         </ModalHeader>
         <ModalBody noPadding>
@@ -137,7 +141,7 @@ export default ({ collection }) => {
             />
           </DragAndDrop>
         </ModalBody>
-        <ModalFooter borderTop>
+        <ModalFooter>
           <Button
             color={th('colorPrimary')}
             data-test-id="save-collection-metadata"

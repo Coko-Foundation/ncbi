@@ -86,16 +86,13 @@ const GET_DASHBOARD = gql`
             id
           }
           settings {
-            group_books
-            group_books_by
-            order_books_by
+            groupBooks
+            groupBooksBy
+            orderBooksBy
             toc {
               contributors
               publisher
             }
-            author_manuscript
-            published_pdf
-            prepublication_draft
           }
         }
       }
@@ -220,7 +217,6 @@ const UPDATE_MEMBER_TEAMS = gql`
           givenName
           surname
           id
-          status
         }
         status
       }
@@ -239,7 +235,6 @@ const REQUEST_ACCESS_TO_ORGANISATION = gql`
           givenName
           surname
           id
-          status
         }
         status
       }
@@ -306,83 +301,8 @@ const GET_SYSADMIN_USERS = gql`
           givenName
           surname
           id
-          status
         }
         status
-      }
-    }
-  }
-`
-
-// const GET_ALL_USERS = gql`
-//   query users() {
-//     users() {
-//       id
-//       givenName
-//       surname
-//       status
-//       auth
-//       awardeeAffiliation
-//       awardNumber
-//     }
-//   }
-// `
-
-const GET_ORGANISATION_USERS = gql`
-  query getOrganisation($input: SearchModelInput, $id: ID!) {
-    getOrganisation(input: $input, id: $id) {
-      id
-      name
-      settings {
-        type {
-          publisher
-          funder
-        }
-      }
-      teams {
-        id
-        role
-        name
-        members {
-          id
-          user {
-            id
-          }
-          status
-          awardeeAffiliation
-          awardNumber
-        }
-      }
-      users {
-        metadata {
-          total
-          skip
-          take
-        }
-        results {
-          id
-          username
-          email
-          givenName
-          surname
-          status
-          awardeeAffiliation
-          awardNumber
-          teams {
-            id
-            role
-            name
-            members {
-              id
-              user {
-                id
-              }
-              status
-              awardeeAffiliation
-              awardNumber
-            }
-          }
-        }
       }
     }
   }
@@ -401,51 +321,6 @@ const CREATE_USER = gql`
   }
 `
 
-const UPDATE_USER = gql`
-  mutation($id: ID, $input: NcbiUserUpdateInput) {
-    updateNcbiUser(id: $id, input: $input) {
-      id
-      username
-      email
-      givenName
-      surname
-      # verificationAwardNumber
-    }
-  }
-`
-
-const VERIFY_USER = gql`
-  mutation($id: [ID!]!, $organisationId: ID!) {
-    verifyUsers(id: $id, organisationId: $organisationId) {
-      id
-      username
-      email
-      givenName
-      surname
-      # verificationAwardNumber
-    }
-  }
-`
-
-const REJECT_USER = gql`
-  mutation($id: [ID!]!, $organisationId: ID!) {
-    rejectUsers(id: $id, organisationId: $organisationId) {
-      id
-      username
-      email
-      givenName
-      surname
-      # verificationAwardNumber
-    }
-  }
-`
-
-const CHECKALL_ORGANISATION_USER = gql`
-  mutation($input: CheckAllOrganizationUser, $action: Actions!) {
-    checkAllOrganizationUsers(input: $input, action: $action)
-  }
-`
-
 const GET_ALL_USERS = gql`
   query AllUsers($input: SearchModelInput) {
     searchUsers(input: $input) {
@@ -455,7 +330,6 @@ const GET_ALL_USERS = gql`
         email
         givenName
         surname
-        status
         auth {
           isSysAdmin
           isPDF2XMLVendor
@@ -504,27 +378,22 @@ const GET_COLLECTIONS = gql`
 `
 
 export default {
+  CHECKALL_BOOK,
+  CHECKALL_ORGANISATION,
   CREATE_BOOK,
   CREATE_COLLECTION,
+  CREATE_ORGANISATION,
+  CREATE_USER,
+  DELETE_BOOKS,
+  DELETE_ORGANISATION,
+  GET_ALL_USERS,
   GET_BOOK,
   GET_COLLECTIONS,
   GET_DASHBOARD,
-  DELETE_BOOKS,
-  CHECKALL_BOOK,
-  GET_ORGANISATIONS,
-  CREATE_ORGANISATION,
   GET_ORGANISATION,
-  UPDATE_ORGANISATION,
-  DELETE_ORGANISATION,
-  CHECKALL_ORGANISATION,
-  GET_ALL_USERS,
-  GET_ORGANISATION_USERS,
-  CREATE_USER,
-  UPDATE_MEMBER_TEAMS,
-  REQUEST_ACCESS_TO_ORGANISATION,
-  UPDATE_USER,
-  VERIFY_USER,
-  REJECT_USER,
-  CHECKALL_ORGANISATION_USER,
+  GET_ORGANISATIONS,
   GET_SYSADMIN_USERS,
+  REQUEST_ACCESS_TO_ORGANISATION,
+  UPDATE_MEMBER_TEAMS,
+  UPDATE_ORGANISATION,
 }

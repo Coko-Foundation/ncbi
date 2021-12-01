@@ -17,19 +17,21 @@ class Publish {
       settings: { approvalOrgAdminEditor, approvalPreviewer },
     } = await Book.query().findOne({ id: bookComponent.bookId })
 
-    if (!(approvalOrgAdminEditor || approvalPreviewer)) {
-      useTransaction(async transaction => {
-        logger.info(`kafka Start Publishing Automatically`)
+    if (bookComponent.componentType !== 'toc') {
+      if (!(approvalOrgAdminEditor || approvalPreviewer)) {
+        useTransaction(async transaction => {
+          logger.info(`kafka Start Publishing Automatically`)
 
-        const chapter = new Chapter({
-          id: bookComponent.id,
-          userId: bookComponent.ownerId,
-          transaction,
-          manual: false,
+          const chapter = new Chapter({
+            id: bookComponent.id,
+            userId: bookComponent.ownerId,
+            transaction,
+            manual: false,
+          })
+
+          await chapter.executeCommand('publishComponent')
         })
-
-        await chapter.executeCommand('publishComponent')
-      })
+      }
     }
   }
 }

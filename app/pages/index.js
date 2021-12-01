@@ -1,4 +1,7 @@
 export { default as CreateBook } from './CreateBook.page'
+export { default as CreateCollection } from './CreateCollection.page'
+export { default as CollectionManager } from './CollectionManager.page'
 export { default as Navigation } from './Navigation.page'
 export { default as Organization } from './Organization.page'
 export { default as Organizations } from './Organizations.page'
+export { default as Toc } from './Toc.page'

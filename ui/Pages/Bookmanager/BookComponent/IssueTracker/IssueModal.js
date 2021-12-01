@@ -59,7 +59,7 @@ const FileWrapper = styled.div`
 `
 
 const StyledFooter = ({ children }) => {
-  return <ModalFooter borderTop="2px solid #205493">{children}</ModalFooter>
+  return <ModalFooter>{children}</ModalFooter>
 }
 
 const IssueModal = ({ bookComponentId, issue, modalIsOpen, setIsOpen }) => {

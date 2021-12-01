@@ -17,7 +17,7 @@ module.exports = {
         role: 'user',
       })
 
-      const isMember = await TeamMember.query().where({
+      const teamMembers = await TeamMember.query().where({
         teamId: userTeam.id,
       })
 
@@ -27,21 +27,23 @@ module.exports = {
         {
           members: members
             .map(m => {
-              const user = isMember.find(member => member.userId === m.user.id)
+              const member = teamMembers.find(
+                teamMember => teamMember.userId === m.user.id,
+              )
 
-              if (user && user.status === 'rejected') {
-                return { ...m, status: 'unverified' }
+              if (member && member.status === 'rejected') {
+                return { ...member, status: 'unverified' }
               }
 
-              if (user && user.status === 'unverified') return null
+              if (member && member.status === 'unverified') return null
 
-              return { ...m, status: user ? user.status : 'unverified' }
+              return { ...m, status: member ? member.status : 'unverified' }
             })
             .filter(el => el != null),
         },
         ctx,
         {
-          noDelete: false,
+          noDelete: true,
           unrelate: false,
           eager: 'members.user.teams',
         },

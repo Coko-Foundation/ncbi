@@ -1,99 +1,204 @@
-/* eslint-disable react/no-danger */
-/* eslint-disable jsx-a11y/no-static-element-interactions */
-/* eslint-disable camelcase */
-/* eslint-disable react/prop-types */
-
 import React, { useState, useRef } from 'react'
-// import { useMutation } from '@apollo/client'
+import PropTypes from 'prop-types'
 import styled from 'styled-components'
-import { ErrorText } from '@pubsweet/ui'
-import { th } from '@pubsweet/ui-toolkit'
+
 import {
-  Modal,
-  ModalBody,
+  Modal as UIModal,
+  ModalBody as UIModalBody,
   ModalFooter,
   ModalHeader,
   Button,
+  Tabs as UITabs,
 } from '../../../components'
 import { CollectionSettingsForm } from '../index'
-// import query from '../../graphql'
+import BookSettingsTemplateChooser from '../../Dashboard/BookSettingsTemplateChooser'
 
-const Root = styled.div`
-  font-family: ${th('fontInterface')};
+const Modal = styled(UIModal)`
+  height: 810px;
+  max-height: 90vh;
+  min-height: unset;
 `
 
-export default ({ values = {} }) => {
+const ModalBody = styled(UIModalBody)`
+  height: 100%;
+  margin: 0;
+  padding: 0;
+`
+
+const Tabs = styled(UITabs)``
+
+const CollectionSettings = props => {
+  const {
+    createTemplate,
+    collectionTitle,
+    isBookSeriesCollection,
+    isEditor,
+    isOrgAdmin,
+    isSavingSettings,
+    isSavingTemplate,
+    isSysAdmin,
+    saveCollectionSettings,
+    settingsValues,
+    templates,
+    templatesLoading,
+    updateTemplate,
+  } = props
+
   const [modalIsOpen, setIsOpen] = useState(false)
-  const modalRef = useRef(null)
-  //   const [addPart] = useMutation(query.NEW_PART, {})
-  //   const [updateBookComponent] = useMutation(query.UPDATE_BOOK_COMPONENT)
+
+  const [currentTab, setCurrentTab] = useState('settings')
+
+  // store chosen template so that it doesn't disappear if you switch tabs
+  const [chosenBookSettingsTemplate, setChosenBookSettingsTemplate] = useState(
+    null,
+  )
+
+  const settingsFormRef = useRef(null)
+  const templatesFormRef = useRef(null)
+
+  const toggleModal = () => setIsOpen(!modalIsOpen)
+
+  const handleChooseBookSettingsTemplate = choice => {
+    setChosenBookSettingsTemplate(choice)
+  }
+
+  const settingsForm = (
+    <CollectionSettingsForm
+      initialFormValues={settingsValues}
+      innerRef={settingsFormRef}
+      isSaving={isSavingSettings}
+      onSubmit={saveCollectionSettings}
+      showSubmitButton={false}
+    />
+  )
+
+  const handleClickSave = () => {
+    if (currentTab === 'settings') {
+      settingsFormRef.current.handleSubmit()
+    } else if (currentTab === 'templates') {
+      templatesFormRef.current.handleSubmit()
+    }
+  }
+
+  let body = null
+
+  if (isBookSeriesCollection) {
+    const tabSections = [
+      {
+        label: 'Collection settings',
+        key: 'settings',
+        content: settingsForm,
+      },
+      {
+        label: "Collection members' settings templates",
+        key: 'templates',
+        content: (
+          <BookSettingsTemplateChooser
+            chapterProcessedTemplate={templates?.chapterProcessed}
+            chosenTemplate={chosenBookSettingsTemplate}
+            createTemplate={createTemplate}
+            innerRef={templatesFormRef}
+            isEditor={isEditor}
+            isOrgAdmin={isOrgAdmin}
+            isSaving={isSavingTemplate}
+            isSysAdmin={isSysAdmin}
+            loading={templatesLoading}
+            onChooseTemplate={handleChooseBookSettingsTemplate}
+            showSubmitButton={false}
+            updateTemplate={updateTemplate}
+            wholeBookTemplate={templates?.wholeBook}
+          />
+        ),
+      },
+    ]
+
+    body = (
+      <Tabs
+        activeKey="settings"
+        onChangeTab={k => setCurrentTab(k)}
+        tabItems={tabSections}
+      />
+    )
+  } else {
+    body = settingsForm
+  }
 
   return (
     <>
       <Button
         data-test-id="collectionSettings"
-        onClick={e => {
-          setIsOpen(true)
-        }}
+        onClick={toggleModal}
         outlined
         status="primary"
       >
         Settings
       </Button>
 
-      <Root>
-        <Modal isOpen={modalIsOpen}>
-          <ModalHeader hideModal={() => setIsOpen(false)}>
-            Collection settings
-          </ModalHeader>
-          <ModalBody>
-            <ErrorText>
-              Attention: This form is not functional yet, you can only see the
-              UI
-            </ErrorText>
-            <CollectionSettingsForm formikFormRef={modalRef} values={values} />
-          </ModalBody>
-          <ModalFooter>
-            <Button
-              data-test-id="save-book-metadata"
-              disabled
-              onClick={async () => {
-                const formData = await modalRef.current.triggerSave()
+      <Modal
+        isOpen={modalIsOpen}
+        // isOpen
+        onClose={toggleModal}
+      >
+        <ModalHeader hideModal={toggleModal}>
+          Settings: {collectionTitle}
+        </ModalHeader>
 
-                if (formData) {
-                  if (values.id) {
-                    // const input = {
-                    //   id: values.id,
-                    //   title: formData.name,
-                    //   abstract: formData.content,
-                    //   metadata: {
-                    //     author: formData.metadata.editor,
-                    //   },
-                    // }
-                    // await updateBookComponent({
-                    //   variables: {
-                    //     id: values.id,
-                    //     input,
-                    //   },
-                    // })
-                  }
-                }
-              }}
-              status="primary"
-            >
-              Save
-            </Button>
-            <Button
-              data-test-id="cancel-book-metadata"
-              onClick={() => setIsOpen(false)}
-              outlined
-              status="primary"
-            >
-              Cancel
-            </Button>
-          </ModalFooter>
-        </Modal>
-      </Root>
+        <ModalBody>{body}</ModalBody>
+
+        <ModalFooter>
+          <Button
+            data-test-id="cancel-collection-settings"
+            onClick={toggleModal}
+            outlined
+            status="primary"
+          >
+            Cancel
+          </Button>
+
+          <Button
+            data-test-id="save-collection-settings"
+            disabled={isSavingSettings || isSavingTemplate}
+            loading={isSavingSettings || isSavingTemplate}
+            onClick={handleClickSave}
+            status="primary"
+          >
+            Save
+          </Button>
+        </ModalFooter>
+      </Modal>
     </>
   )
 }
+
+CollectionSettings.propTypes = {
+  collectionTitle: PropTypes.string.isRequired,
+
+  saveCollectionSettings: PropTypes.func.isRequired,
+  createTemplate: PropTypes.func.isRequired,
+  updateTemplate: PropTypes.func.isRequired,
+
+  isEditor: PropTypes.bool.isRequired,
+  isOrgAdmin: PropTypes.bool.isRequired,
+  isSysAdmin: PropTypes.bool.isRequired,
+
+  isBookSeriesCollection: PropTypes.bool,
+  isSavingSettings: PropTypes.bool,
+  isSavingTemplate: PropTypes.bool,
+  templatesLoading: PropTypes.bool,
+
+  /* eslint-disable react/forbid-prop-types */
+  settingsValues: PropTypes.object,
+  templates: PropTypes.object,
+  /* eslint-enable react/forbid-prop-types */
+}
+
+CollectionSettings.defaultProps = {
+  isBookSeriesCollection: false,
+  templatesLoading: false,
+  isSavingSettings: false,
+  isSavingTemplate: false,
+  settingsValues: {},
+  templates: {},
+}
+
+export default CollectionSettings

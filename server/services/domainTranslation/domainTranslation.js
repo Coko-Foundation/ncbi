@@ -49,12 +49,10 @@ const bookSettingsToDomainMapper = {
   'settings.indexChaptersInPubmed': 'index-chapter-level',
   'settings.indexInPubmed': 'index-book-in-pubmed',
   'settings.multiplePublishedVersions': 'publisher-version',
-  // 'settings.qaStatus': 'journal_qa_status',
   'settings.publisher': 'publisher',
   'settings.publisherUrl': 'journal-url',
   'settings.questionAnswerStyle': 'question-answer-style',
   'settings.referenceListStyle': 'back-reference-list-style',
-  // 'settings.releaseStatus': 'live_in_pmc',
   'settings.specialPublisherLinkText': 'special-publisher-link-text',
   'settings.specialPublisherLinkUrl': 'special-publisher-link-url',
   'settings.toc.contributors': 'toc-contributors',
@@ -68,7 +66,22 @@ const bookSettingsToDomainMapper = {
   'settings.versionLinkUri': 'version-link-uri',
   'settings.xrefAnchorStyle': 'xref-ancor-style',
 
-  // collection: 'book-collection-name',
+  // 'settings.qaStatus': 'journal_qa_status',
+  // 'settings.releaseStatus': 'live_in_pmc',
+}
+
+const collectionSettingsToDomainMapper = {
+  'metadata.openAccess': 'entire_journal_open_access',
+  'settings.citationSelfUrl': 'citation-self-url',
+  'settings.groupBooksBy': 'collection-group',
+  'settings.orderBooksBy': 'collection-sort',
+  'settings.publisherUrl': 'journal-url',
+  'settings.toc.contributors': 'toc-contributors',
+  'settings.toc.fullBookCitations': 'toc-pub-info',
+  'settings.UKPMC': 'ukpmc-journal',
+
+  // Settings that are not in the model but are built dynamically in this file
+  'settings.collectionAutoRebuild': 'collection-auto-rebuild',
 }
 
 class DomainTranslation {
@@ -113,15 +126,9 @@ class DomainTranslation {
     }
   }
 
-  /**
-   * Reads an object of values as they're coming from our GraphQL API
-   * (for book settings templates) and returns an object that can be sent for
-   * a domain update request
-   */
-  static createDomainUpdateObjectFromData(template, values) {
+  // FOR INTERNAL CLASS USE ONLY
+  static createDomainUpdateObjectFromData(template, values, mapper) {
     try {
-      const mapper = bookSettingsToDomainMapper
-
       /**
        * CLONE EXISTING
        */
@@ -148,7 +155,7 @@ class DomainTranslation {
           newDomainObject[keyInDomain] = value
         }
 
-        if (domainPropertiesValues.includes[keyInDomain]) {
+        if (domainPropertiesValues.includes(keyInDomain)) {
           newDomainObject.properties[keyInDomain] = value
         }
 
@@ -173,12 +180,12 @@ class DomainTranslation {
 
             if (!optionToWrite)
               throw new Error(
-                `Value id for ${valueToWrite} not found in list of restrictions for attribute ${name}`,
+                `Value for ${valueToWrite} not found in list of restrictions for attribute ${name}`,
               )
 
             newDomainObject.attributes.push({
               name,
-              value: optionToWrite.id,
+              value: optionToWrite.value,
             })
           } else {
             newDomainObject.attributes.push({
@@ -192,6 +199,75 @@ class DomainTranslation {
       return newDomainObject
     } catch (error) {
       error.message = `${BASE_MESSAGE} Create domain update object from data: ${error.message}`
+      throw error
+    }
+  }
+
+  /**
+   * Reads an object of values as they're coming from our GraphQL API
+   * (for book settings) and returns an object that can be sent for
+   * a domain update request
+   */
+  static createBookDomainUpdateObjectFromData(template, values) {
+    try {
+      const mapper = bookSettingsToDomainMapper
+      return this.createDomainUpdateObjectFromData(template, values, mapper)
+    } catch (error) {
+      error.message = `${BASE_MESSAGE} Create book domain update object from data: ${error.message}`
+      throw error
+    }
+  }
+
+  /**
+   * Reads an object of values as they're coming from our GraphQL API
+   * (for collection settings) and returns an object that can be sent for
+   * a domain update request
+   */
+  static createCollectionDomainUpdateObjectFromData(template, values) {
+    try {
+      const mapper = collectionSettingsToDomainMapper
+      const data = cloneDeep(values)
+
+      if (!values.settings.groupBooks) {
+        data.settings.groupBooksBy = 'NONE'
+      }
+
+      if (values.settings.groupBooksBy === 'customGroupTitles') {
+        data.settings.groupBooksBy = 'NONE'
+        data.settings.collectionAutoRebuild = false
+      } else {
+        data.settings.collectionAutoRebuild = true
+      }
+
+      return this.createDomainUpdateObjectFromData(template, data, mapper)
+    } catch (error) {
+      error.message = `${BASE_MESSAGE} Create book domain update object from data: ${error.message}`
+      throw error
+    }
+  }
+
+  /**
+   * Creates a patch that edits the book-collection-name attribute in the domain.
+   * When updating a collection (ie. setting the value of book-collection-name
+   * to the collection's own domain name), the second argument is not needed.
+   * When updating a book, pass the book template as the first argument and the
+   * domain name of the collection it is being added to as the second argument.
+   */
+  static createBookCollectionNameUpdateObject(template, collectionDomain) {
+    try {
+      if (!template.domain) throw new Error('Template must have a domain')
+      const newDomainObject = cloneDeep(template)
+      const patchValue = collectionDomain || template.domain
+
+      const bookCollectionNamePatch = {
+        name: 'book-collection-name',
+        value: patchValue,
+      }
+
+      newDomainObject.attributes = [bookCollectionNamePatch]
+      return newDomainObject
+    } catch (error) {
+      error.message = `${BASE_MESSAGE} Create book collection name update object: ${error.message}`
       throw error
     }
   }

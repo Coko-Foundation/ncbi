@@ -26,24 +26,36 @@ const Organization = props => {
   const {
     canCreateBookCollection,
     canViewBooksCollectionsTab,
+    canViewBookSettingsTemplatesTab,
     canViewMetadataTab,
     canViewSettingsTab,
-    canViewBookSettingsTemplatesTab,
     canViewUsersTab,
-    getTemplates,
+    checkAllOrganizationUsers,
+    createTemplate,
     isEditor,
     isOrgAdmin,
     isPDF2XMLVendor,
+    isPublisherOrganization,
     isSavingBookSettings,
     isSysAdmin,
     loading,
     loadingTemplates,
-    onClickCreateBook,
+    loadingUsers,
     onChangeTab,
+    onClickCreateBook,
+    onClickCreateCollection,
     organization,
+    rejectUser,
     savedTabKey,
-    saveTemplate,
+    searchUsers,
     showCreateNewBook,
+    showCreateNewCollection,
+    templates,
+    updateMemberTeams,
+    updateTemplate,
+    updateUser,
+    users,
+    verifyUser,
   } = props
 
   // store chosen template so that it doesn't disappear if you switch tabs
@@ -57,7 +69,7 @@ const Organization = props => {
 
   if (loading) return <Spinner pageLoader />
 
-  const { bookSettingsTemplates } = organization
+  const { teams } = organization
 
   const booksCollectionsTab = {
     key: 'books-collections',
@@ -67,9 +79,10 @@ const Organization = props => {
         canCreateBookCollection={canCreateBookCollection}
         isPDF2XMLVendor={isPDF2XMLVendor}
         onClickCreateBook={onClickCreateBook}
+        onClickCreateCollection={onClickCreateCollection}
         organization={organization}
-        // props={props}
         showCreateNewBook={showCreateNewBook}
+        showCreateNewCollection={showCreateNewCollection}
       />
     ),
   }
@@ -78,7 +91,18 @@ const Organization = props => {
     key: 'orgusers',
     label: 'Users',
     content: (
-      <OrganizationUsersTab organisationId={organization.id} props={props} />
+      <OrganizationUsersTab
+        checkAllOrganizationUsers={checkAllOrganizationUsers}
+        isPublisherOrganization={isPublisherOrganization}
+        loading={loadingUsers}
+        organizationTeams={teams}
+        rejectUser={rejectUser}
+        searchUsers={searchUsers}
+        updateMemberTeams={updateMemberTeams}
+        updateUser={updateUser}
+        users={users}
+        verifyUser={verifyUser}
+      />
     ),
   }
 
@@ -99,17 +123,17 @@ const Organization = props => {
     label: 'Book Templates',
     content: (
       <BookSettingsTemplateChooser
-        chapterProcessedTemplate={bookSettingsTemplates?.chapterProcessed}
+        chapterProcessedTemplate={templates?.chapterProcessed}
         chosenTemplate={chosenBookSettingsTemplate}
-        getTemplates={getTemplates}
+        createTemplate={createTemplate}
         isEditor={isEditor}
         isOrgAdmin={isOrgAdmin}
         isSaving={isSavingBookSettings}
         isSysAdmin={isSysAdmin}
         loading={loadingTemplates}
         onChooseTemplate={handleChooseBookSettingsTemplate}
-        saveTemplate={saveTemplate}
-        wholeBookTemplate={bookSettingsTemplates?.wholeBook}
+        updateTemplate={updateTemplate}
+        wholeBookTemplate={templates?.wholeBook}
       />
     ),
   }
@@ -134,24 +158,37 @@ const Organization = props => {
 Organization.propTypes = {
   canCreateBookCollection: PropTypes.bool.isRequired,
   canViewBooksCollectionsTab: PropTypes.bool.isRequired,
+  canViewBookSettingsTemplatesTab: PropTypes.bool.isRequired,
   canViewMetadataTab: PropTypes.bool.isRequired,
   canViewSettingsTab: PropTypes.bool.isRequired,
-  canViewBookSettingsTemplatesTab: PropTypes.bool.isRequired,
   canViewUsersTab: PropTypes.bool.isRequired,
-  getTemplates: PropTypes.func.isRequired,
+  checkAllOrganizationUsers: PropTypes.func.isRequired,
+  createTemplate: PropTypes.func.isRequired,
   isEditor: PropTypes.bool.isRequired,
   isOrgAdmin: PropTypes.bool.isRequired,
   isPDF2XMLVendor: PropTypes.bool.isRequired,
+  isPublisherOrganization: PropTypes.bool.isRequired,
   isSysAdmin: PropTypes.bool.isRequired,
   loading: PropTypes.bool.isRequired,
   loadingTemplates: PropTypes.bool.isRequired,
-  onClickCreateBook: PropTypes.func.isRequired,
+  loadingUsers: PropTypes.bool.isRequired,
   onChangeTab: PropTypes.func.isRequired,
-  saveTemplate: PropTypes.func.isRequired,
+  onClickCreateBook: PropTypes.func.isRequired,
+  onClickCreateCollection: PropTypes.func.isRequired,
+  rejectUser: PropTypes.func.isRequired,
+  searchUsers: PropTypes.func.isRequired,
   showCreateNewBook: PropTypes.bool.isRequired,
+  showCreateNewCollection: PropTypes.bool.isRequired,
+  updateMemberTeams: PropTypes.func.isRequired,
+  updateTemplate: PropTypes.func.isRequired,
+  updateUser: PropTypes.func.isRequired,
+  verifyUser: PropTypes.func.isRequired,
 
-  /* eslint-disable-next-line react/forbid-prop-types */
+  /* eslint-disable react/forbid-prop-types */
   organization: PropTypes.object,
+  templates: PropTypes.object,
+  users: PropTypes.object,
+  /* eslint-enable react/forbid-prop-types */
 
   isSavingBookSettings: PropTypes.bool,
   savedTabKey: PropTypes.string,
@@ -161,6 +198,8 @@ Organization.defaultProps = {
   isSavingBookSettings: false,
   organization: null,
   savedTabKey: null,
+  templates: null,
+  users: null,
 }
 
 export default Organization

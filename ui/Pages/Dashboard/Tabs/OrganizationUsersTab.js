@@ -1,21 +1,22 @@
-/* eslint-disable no-shadow */
 /* eslint-disable react/prop-types */
 
-import React, { useState, useContext, useEffect } from 'react'
+import React, { useState, useContext, useEffect, useCallback } from 'react'
 import styled from 'styled-components'
+import { cloneDeep, debounce, findIndex, without } from 'lodash'
+import { useParams } from 'react-router-dom'
+
 import { TextField as uiTextField } from '@pubsweet/ui'
-import { CellMeasurerCache } from 'react-virtualized'
-import { omit, cloneDeep } from 'lodash'
-import { useQuery } from '@apollo/client'
-import query from '../graphql'
+import { grid } from '@pubsweet/ui-toolkit'
+
 import { Table } from '../../../components/Datatable'
 import { UpdateStatusBulk, UpdateTeamsBulk } from '../BulkActions'
-import UsersModal from '../Modals/UserModal'
-import { TableWithToolbar, SecondaryMenu } from '../../../components'
+import UserModal from '../Modals/UserModal'
+import { TableWithToolbar } from '../../../components'
 import ConstantsContext from '../../../../app/constantsContext'
 import InviteUser from '../Modals/InviteUser'
+import { getDisplayName } from '../../../common/utils'
 
-// #region Styles
+// #region styled
 const Root = styled.div`
   display: flex;
   flex-direction: column;
@@ -23,76 +24,71 @@ const Root = styled.div`
   width: 100%;
 `
 
-const TextField = styled(uiTextField)`
-  margin: 0;
-  max-height: 30px;
-  padding-left: 10px;
+const Top = styled.div`
+  align-items: center;
+  display: flex;
+  justify-content: space-between;
+  padding: ${grid(1)} ${grid(2)} 0 ${grid(2)};
+
+  > button {
+    margin: 0;
+  }
 `
-// #endregion
 
-const cache = new CellMeasurerCache({
-  fixedWidth: true,
-  minHeight: 40,
-})
+const TextField = styled(uiTextField)`
+  display: inline-flex;
+  margin-bottom: 0;
+  width: 400px;
+`
+// #endregion styled
 
-const initialValues = params => ({
-  id: params.organization,
-  input: {
-    skip: 0,
-    sort: { direction: 'asc', field: ['username'] },
-    take: 10,
-    search: {
-      criteria: [
-        {
-          field: 'document',
-          operator: { fullSearch: params.searchValue },
-        },
-      ],
-    },
-  },
-})
+const UsersTab = props => {
+  const {
+    checkAllOrganizationUsers,
+    isPublisherOrganization,
+    loading,
+    organizationTeams,
+    rejectUser,
+    searchUsers,
+    updateMemberTeams,
+    updateUser,
+    users,
+    verifyUser,
+  } = props
 
-const Search = ({ setSearchValue, searchValue }) => (
-  <TextField
-    data-test-id="search"
-    key="searh"
-    onChange={event => {
-      setSearchValue(event.target.value)
-    }}
-    placeholder="search"
-    value={searchValue}
-  />
-)
+  const { organizationId } = useParams()
+  const { s } = useContext(ConstantsContext)
 
-const UsersTab = ({ organisationId, props }) => {
   const [searchValue, setSearchValue] = useState('')
-  const [rowModal, setRowModal] = useState()
-
-  const variables = initialValues({
-    organization: organisationId,
-    searchValue,
-  })
-
-  const { loading, data: orgData } = useQuery(query.GET_ORGANISATION_USERS, {
-    // notifyOnNetworkStatusChange: true,
-    variables,
-  })
-
-  const teams = orgData?.getOrganisation.teams
+  const [rowData, setRowData] = useState(null)
+  const [showRowModal, setShowRowModal] = useState(false)
 
   useEffect(() => {
-    if (rowModal && rowModal.id) {
-      setRowModal({
-        ...orgData?.getOrganisation?.users.results.find(
-          x => x.id === rowModal.id,
-        ),
-        data: orgData?.getOrganisation?.users.results,
-        index: rowModal.index,
-        teams,
-        organisation: rowModal.organisation,
-      })
+    if (showRowModal && rowData) {
+      const userData = cloneDeep(users.results.find(u => u.id === rowData.id))
+      userData.index = findIndex(users.results, u => u.id === rowData.id)
+
+      if (userData) {
+        setRowData(userData)
+      }
     }
-  }, [JSON.stringify(orgData)])
+  }, [users])
+
+  const search = useCallback(
+    debounce(v => searchUsers(v), 500),
+    [],
+  )
+
+  const closeModal = () => {
+    setRowData(null)
+    setShowRowModal(false)
+  }
+
+  const reject = userId => {
+    rejectUser(userId).then(() => {
+      closeModal()
+    })
+  }
 
   const columns = [
     {
@@ -121,126 +117,115 @@ const UsersTab = ({ organisationId, props }) => {
       label: 'Email',
     },
     {
-      cellRenderer: () => ({ ...params }) => {
-        const isPublisher = orgData?.getOrganisation.settings.type.publisher
+      cellRenderer: () => ({ cellData }) => {
+        const roles = cellData
+        const isOrgAdmin = roles.includes('Org Admin')
+        const cleanRoles = without(roles, 'Org Admin')
 
-        const admin =
-          (params.cellData || []).filter(cell => cell.role === 'orgAdmin')
-            .length === 1
-            ? 'Admin'
-            : ''
-
-        let secondRole = ''
-
-        if (isPublisher) {
-          secondRole = (params.cellData || [])
-            .filter(
-              cell =>
-                cell.role !== 'user' &&
-                cell.role !== 'awardee' &&
-                cell.role !== 'orgAdmin',
-            )
-            .map(x => x.name)
-        } else {
-          secondRole =
-            (params.cellData || []).filter(cell => cell.role === 'awardee')
-              .length === 1
-              ? (params.cellData || []).filter(
-                  cell => cell.role === 'awardee',
-                )[0].name
-              : ''
-        }
-
-        const separator = admin && secondRole !== '' ? ', ' : ''
         return (
           <>
-            <strong>{admin}</strong>
-
-            {`${separator}${secondRole}`}
+            {isOrgAdmin && <strong>Admin</strong>}
+            {isOrgAdmin && cleanRoles.length > 0 && ', '}
+            {cleanRoles.length > 0 && cleanRoles.join(', ')}
           </>
         )
       },
       dynamicHeight: true,
-      dataKey: 'teams',
+      dataKey: 'roles',
       disableSort: true,
       label: 'Organization Roles',
     },
     {
-      cellRenderer: () => ({ cellData, rowData }) => {
-        const status = (teams || [])
-          .find(tm => tm.role === 'user')
-          ?.members?.find(mb => mb.user.id === rowData.id)?.status
-
-        if (cellData === 'disabled') {
-          return 'Disabled'
+      cellRenderer: () => ({ cellData }) => {
+        const statusMapper = {
+          disabled: 'Disabled',
+          enabled: 'Accepted',
+          unverified: 'Pending',
         }
 
-        if (status === 'enabled') {
-          return 'Accepted'
-        }
-
-        if (status === 'unverified') {
-          return 'Pending'
-        }
-
-        return null
+        return statusMapper[cellData] || null
       },
       dataKey: 'status',
       disableSort: true,
       label: 'Status',
-      width: 500,
     },
   ]
 
-  const { s } = useContext(ConstantsContext)
+  const setRowStyle = ({ index }) =>
+    users.results[index]?.status === 'disabled' && {
+      color: '#616161',
+      background: 'rgb(247, 247, 247)',
+    }
 
-  // eslint-disable-next-line consistent-return
-  const setRowStyle = ({ index }) => {
-    if (orgData?.getOrganisation?.users?.results[index]) {
-      const { status } = orgData.getOrganisation.users.results[index]
+  const handleRowClick = ({ rowData: incoming, index, data }) => {
+    const clickedRowData = { ...incoming }
+    clickedRowData.index = index
 
-      if (status === 'disabled')
-        return {
-          color: '#616161',
-          background: 'rgb(247, 247, 247)',
-        }
+    setShowRowModal(true)
+    setRowData(clickedRowData)
+  }
+
+  const handleSearch = e => {
+    const { value } = e.target
+    setSearchValue(value)
+    search(value)
+  }
+
+  const hasRole = role => rowData.roles.includes(role)
+
+  let nextDisplayName, previousDisplayName, onClickNext, onClickPrevious
+
+  if (rowData) {
+    const currentIndex = rowData.index
+    const userList = users.results
+
+    if (currentIndex !== userList.length) {
+      const nextIndex = currentIndex + 1
+      const next = { ...userList[nextIndex] }
+      next.index = nextIndex
+
+      nextDisplayName = getDisplayName(next)
+      onClickNext = () => setRowData(next)
+    }
+
+    if (currentIndex > 0) {
+      const previousIndex = currentIndex - 1
+      const previous = { ...userList[previousIndex] }
+      previous.index = previousIndex
+
+      previousDisplayName = getDisplayName(previous)
+      onClickPrevious = () => setRowData(previous)
     }
   }
 
   return (
     <Root>
-      <SecondaryMenu
-        navLinkComponents={[
-          <InviteUser key={1} organization={organisationId} />,
-        ]}
-        // navLinkComponents={[
-        //   <OrganizationFilter
-        //     changeFilterValue={organisationId => {
-        //       props.history.push(`/admin/users/${organisationId}`)
-        //     }}
-        //     organisationId={organisationId}
-        //   />,
-        // ]}
-        navLinkComponentsRight={[
-          <Search
-            key={2}
-            searchValue={searchValue}
-            setSearchValue={setSearchValue}
-          />,
-        ]}
-      />
+      <Top>
+        <InviteUser key={1} organization={organizationId} />
+
+        <TextField
+          data-test-id="search"
+          key={2}
+          onChange={handleSearch}
+          placeholder="Search"
+          value={searchValue}
+        />
+      </Top>
 
       {!loading && (
         <TableWithToolbar
-          query={query.GET_ORGANISATION_USERS}
+          data={users}
           target="getOrganisation.users"
           toolBarProps={{
-            organization: orgData?.getOrganisation,
-            teams: orgData?.getOrganisation.teams,
-            users: orgData?.getOrganisation?.users?.results,
+            checkAll: checkAllOrganizationUsers,
+            isPublisherOrganization,
+            teams: organizationTeams,
+            updateUserTeam: updateMemberTeams,
+            users: users.results,
+            verifyUser,
+            rejectUser,
           }}
           tools={{ left: [UpdateStatusBulk, UpdateTeamsBulk] }}
-          variables={variables}
         >
           {({
             checkboxColumn,
@@ -252,41 +237,35 @@ const UsersTab = ({ organisationId, props }) => {
             <Table
               columns={[checkboxColumn].concat(columns)}
               count={count}
-              dataTable={orgData}
-              deferredMeasurementCache={cache}
               key="usersPage"
               loadedData={loadedData}
               noDataMessage={s('pages.noUsers')}
-              onColumnClick={props => {
-                if (props.dataKey === 'id') props.event.stopPropagation()
+              onColumnClick={rowProps => {
+                if (rowProps.dataKey === 'id') rowProps.event.stopPropagation()
               }}
-              onRowClick={({ rowData, index, data }) => {
-                if (orgData?.getOrganisation?.teams) {
-                  setRowModal({
-                    index,
-                    data,
-                    teams,
-                    ...omit(rowData, ['teams']),
-                    organisation: orgData?.getOrganisation,
-                  })
-                }
-              }}
-              query={query.GET_ORGANISATION_USERS}
+              onRowClick={handleRowClick}
               rowStyle={setRowStyle}
               selectedRows={selectedRows}
-              setSelectedRows={setSelectedRows}
-              target="getOrganisation.users"
-              variables={variables}
             />
           )}
         </TableWithToolbar>
       )}
 
-      {rowModal && (
-        <UsersModal
-          editMode
-          rowData={cloneDeep(rowModal)}
-          setRowData={setRowModal}
+      {rowData && (
+        <UserModal
+          closeModal={closeModal}
+          isEditor={hasRole('Editor')}
+          isModalOpen={showRowModal}
+          isOrgAdmin={hasRole('Org Admin')}
+          isPublisherOrganization={isPublisherOrganization}
+          nextDisplayName={nextDisplayName}
+          onClickNext={onClickNext}
+          onClickPrevious={onClickPrevious}
+          previousDisplayName={previousDisplayName}
+          reject={reject}
+          rowData={rowData}
+          updateUser={updateUser}
+          verify={verifyUser}
         />
       )}
     </Root>

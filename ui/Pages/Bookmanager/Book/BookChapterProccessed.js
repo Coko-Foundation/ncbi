@@ -22,6 +22,7 @@ import {
   FixedLoader,
   Line,
   Notification,
+  Status,
 } from '../../../components'
 
 import { canUploadBulk, canPublishMultiple } from '../../../common/userRights'
@@ -32,7 +33,6 @@ import {
   BookSettings,
   BookTeams,
   BookUpload,
-  BookTOC,
   MoveBookComponents,
   BookPartModal,
 } from './Modals'
@@ -104,6 +104,10 @@ const BookManagerPage = () => {
     },
   })
 
+  const tocComponent = data?.getBook.bookComponents.find(
+    x => x.componentType === 'toc',
+  )
+
   const { data: organizationData } = useQuery(query.GET_ORGANIZATION, {
     variables: { id: organizationId },
   })
@@ -154,8 +158,9 @@ const BookManagerPage = () => {
     // if we have preview link
     if (!isEmpty(row.metadata.url)) {
       return (
-        !['in-review', 'preview', 'approved'].includes(row?.status) ||
-        inReviewConverting(row)
+        !['in-review', 'preview', 'approved', 'publish-failed'].includes(
+          row?.status,
+        ) || inReviewConverting(row)
       )
     }
 
@@ -438,7 +443,22 @@ const BookManagerPage = () => {
             <BookMetadata book={data && data.getBook} />
             <BookSettings book={data && data.getBook} />
             <BookTeams book={data && data.getBook} />
-            <BookTOC book={data?.getBook} />
+            <Button
+              data-test-id="book-toc"
+              icon={<Status hideText status={tocComponent?.status} />}
+              iconPosition="end"
+              onClick={() => {
+                const bookUrl = `/organizations/${organizationId}/bookmanager/${bookId}/toc/${tocComponent.bookComponentVersionId}`
+
+                history.push(bookUrl)
+              }}
+              outlined
+              separator
+              status="primary"
+            >
+              TOC
+            </Button>
+
             <FilterButton />
           </ButtonGroup>
         }

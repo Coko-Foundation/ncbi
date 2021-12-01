@@ -9,7 +9,9 @@ import { Notification } from '../../ui/components'
 import {
   CREATE_BOOK,
   GET_ORGANIZATION,
+  GET_FUNDED_COLLECTIONS_OF_OTHER_ORGANIZATIONS,
   UPDATE_BOOK,
+  REFETCH_COLLECTION_ON_BOOK_CREATION,
 } from '../graphql/createBook'
 import { bookSettingsToBookAPI, bookAPIToBookSettings } from './_helpers'
 
@@ -25,6 +27,8 @@ const CreateBook = props => {
   const [stepTwoInitialValues, setStepTwoInitialValues] = useState(null)
   const [showConfimationModal, setShowConfirmationModal] = useState(false)
   const [createBookValues, setCreateBookValues] = useState(null)
+  const [inCollection, setInCollection] = useState(false)
+  const [inFundedCollection, setInFundedCollection] = useState(false)
 
   // QUERIES
 
@@ -34,6 +38,19 @@ const CreateBook = props => {
 
   const organization = data?.getOrganisation
 
+  const {
+    data: fundedCollectionsData,
+    loading: fundedCollectionsLoading,
+  } = useQuery(GET_FUNDED_COLLECTIONS_OF_OTHER_ORGANIZATIONS, {
+    variables: { organisationId: organizationId },
+    skip: !organization?.settings.type.publisher,
+  })
+
+  const fundedCollections =
+    fundedCollectionsData?.getFundedCollectionsOfOtherOrganisations
+
+  // MUTATIONS
+
   const [createBook, { loading: isSavingCreate }] = useMutation(CREATE_BOOK)
 
   const createBookFn = values => {
@@ -42,31 +59,53 @@ const CreateBook = props => {
       workflow: values.conversionWorkflow,
       organisationId: organization.id,
       collectionId: values.collection,
-      // fundedContentType
       settings: {
         chapterIndependently: values.submissionType === 'individualChapters',
+        fundedContentType: values.fundedContentType,
         publisher: values.publisher,
       },
     }
 
-    return createBook({
-      variables: {
-        input: transformed,
+    return createBook(
+      {
+        variables: {
+          input: transformed,
+        },
       },
-    })
+      {
+        refetchQueries: [
+          {
+            query: REFETCH_COLLECTION_ON_BOOK_CREATION,
+            variables: { id: transformed.collectionId },
+            skip: !transformed.collectionId,
+          },
+        ],
+      },
+    )
       .then(createBookResponse => {
         const responseData = createBookResponse.data.createBook
-        const { id, settings, workflow: responseWorkflow } = responseData
+
+        const {
+          id,
+          collection,
+          settings,
+          workflow: responseWorkflow,
+        } = responseData
 
         const responseBookType = settings.chapterIndependently
           ? 'chapterProcessed'
           : 'wholeBook'
+
+        const isInCollection = !!collection
+        const isInFundedCollection = collection?.collectionType === 'funded'
 
         setBookId(id)
         setBookType(responseBookType)
         setWorkflow(responseWorkflow)
         setCurrentStep(1)
         setStepTwoInitialValues(bookAPIToBookSettings(responseData))
+        setInCollection(isInCollection)
+        setInFundedCollection(isInFundedCollection)
       })
       .catch(err => {
         console.error(err)
@@ -159,8 +198,26 @@ const CreateBook = props => {
     collectionOptions = organization.collections.map(collection => ({
       value: collection.id,
       label: collection.title,
+      organization: organization.name,
+      isOwnCollection: true,
     }))
+
+    if (fundedCollections) {
+      const transformedFundedCollections = fundedCollections.map(
+        collection => ({
+          value: collection.id,
+          label: collection.title,
+          organization: collection.organisation.name,
+          isOwnCollection: false,
+        }),
+      )
+
+      collectionOptions = collectionOptions.concat(transformedFundedCollections)
+    }
   }
+
+  const isFunderOrganization = organization?.settings.type.funder
+  const isPublisherOrganization = organization?.settings.type.publisher
 
   const handleClickNext = values => {
     setShowConfirmationModal(true)
@@ -186,11 +243,15 @@ const CreateBook = props => {
         collectionOptions={collectionOptions}
         createBook={handleClickNext}
         currentStep={currentStep}
+        inCollection={inCollection}
+        inFundedCollection={inFundedCollection}
         isEditor={isEditor}
+        isFunderOrganization={isFunderOrganization}
         isOrgAdmin={isOrgAdmin}
+        isPublisherOrganization={isPublisherOrganization}
         isSaving={isSavingCreate || isSavingUpdate}
         isSysAdmin={isSysAdmin}
-        loading={loading}
+        loading={loading || fundedCollectionsLoading}
         organizationId={organizationId}
         publisherOptions={publisherOptions}
         showFundedContentType={showFundedContentType}

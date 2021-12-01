@@ -29,6 +29,11 @@ const Navigation = () => {
     path: '/organizations/:organizationId/bookmanager/',
   })
 
+  const tocMatch = matchPath(pathname, {
+    path:
+      '/organizations/:organizationId/bookmanager/:bookId/toc/:bookComponentId',
+  })
+
   const collectionManagerMatch = matchPath(pathname, {
     path: '/organizations/:organizationId/collectionmanager/',
   })
@@ -38,12 +43,15 @@ const Navigation = () => {
   })
 
   const isBookManager = !!bookManagerMatch
+  const isTocManager = !!tocMatch
   const isCollectionManager = !!collectionManagerMatch
 
   const organizationId =
     organizationMatch && organizationMatch.params.organizationId
 
-  const bookId = bookComponentMatch && bookComponentMatch.params.bookId
+  const bookId =
+    (bookComponentMatch && bookComponentMatch.params.bookId) ||
+    (tocMatch && tocMatch.params.bookId)
 
   const { data: organizationData } = useQuery(NAVIGATION_ORGANIZATION, {
     skip: !organizationId,
@@ -71,9 +79,12 @@ const Navigation = () => {
     organizationName = organizationData.getOrganisation.name
     organizationUrl = `/organizations/${organizationId}`
 
-    if (bookData?.getBook && bookData.getBook.settings.chapterIndependently) {
+    if (
+      isTocManager ||
+      (bookData?.getBook && bookData.getBook.settings.chapterIndependently)
+    ) {
       showBackToBook = true
-      bookName = bookData.getBook.title
+      bookName = bookData?.getBook.title
       bookUrl = `/organizations/${organizationId}/bookmanager/${bookId}`
     } else if (isBookManager || isCollectionManager) {
       showBackToOrganization = true

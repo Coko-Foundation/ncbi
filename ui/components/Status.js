@@ -22,6 +22,7 @@ import {
   LockIcon,
   UnLockIcon,
   ConvertingIcon,
+  UnPublishedIcon,
 } from './Icons'
 import ConstantsContext from '../../app/constantsContext'
 
@@ -45,10 +46,21 @@ const Number = styled.div`
   margin-right: 4px;
 `
 
+const IconWrapper = styled.div`
+  display: flex;
+  justify-content: center;
+  margin-right: 4px;
+`
+
+const EmptyIconWrapper = styled.div`
+  display: flex;
+  padding: 0;
+`
+
 /**
  * A component that can shows  Status of book and book components
  */
-const Status = ({ status, ...props }) => {
+const Status = ({ status, hideText, ...props }) => {
   let icon, text
   const { locked, type } = props
 
@@ -92,6 +104,7 @@ const Status = ({ status, ...props }) => {
     PublishingFailed, // 30
     LoadingErrors, // 31
     NewCollection, // 32
+    Unpublished, // 33
   ] = [
     ['new-version', 'status.newVersion'], // 0
     ['error', 'status.errors'], // 1
@@ -126,6 +139,7 @@ const Status = ({ status, ...props }) => {
     ['publish-failed', 'status.publishingFailed'], // 30
     ['loading-errors', 'status.loadingErrors'],
     ['new-collection', 'status.newCollection'], // 32
+    ['unpublished', 'status.unpublished'], // 33
   ]
 
   switch (status) {
@@ -278,24 +292,32 @@ const Status = ({ status, ...props }) => {
       icon = !icon ? <NewVersionIcon /> : icon
       text = s(NewCollection[1])
       break
+    case Unpublished[0]: // 33
+      icon = !icon ? <UnPublishedIcon /> : icon
+      text = s(Unpublished[1])
+      break
     default:
       icon = ''
       text = status
   }
 
-  return (
-    // eslint-disable-next-line react/jsx-props-no-spreading
+  return !hideText ? (
     <Root {...props}>
-      {icon}
+      <IconWrapper>{icon}</IconWrapper>
       {text}
     </Root>
+  ) : (
+    <EmptyIconWrapper> {icon}</EmptyIconWrapper>
   )
 }
 
 Status.propTypes = {
   status: PropTypes.string.isRequired,
+  hideText: PropTypes.bool,
 }
 
-Status.defaultProps = {}
+Status.defaultProps = {
+  hideText: false,
+}
 
 export default Status

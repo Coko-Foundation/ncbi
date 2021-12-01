@@ -116,7 +116,6 @@ class Book extends BaseModel {
         edition: stringNullable,
         fileCover: idNullable,
         fileAbstract: stringNullable,
-        fileToc: stringNullable,
         domainId: stringNullable,
         domain: stringNullable,
         bookSubmitId: stringNullable,
@@ -281,6 +280,7 @@ class Book extends BaseModel {
             footnotesDecimal: boolean,
             formatChapterDate: stringNullable,
             formatPublicationDate: stringNullable,
+            fundedContentType: stringNullable,
             indexChaptersInPubmed: boolean,
             indexInPubmed: boolean,
             multiplePublishedVersions: boolean,
@@ -393,7 +393,7 @@ class Book extends BaseModel {
 
     if (this.settings.chapterIndependently) {
       const noPartComponents = bookComponents.filter(
-        x => x.componentType !== 'part',
+        x => x.componentType !== 'part' || x.componentType !== 'toc',
       )
 
       if (
@@ -440,7 +440,6 @@ class Book extends BaseModel {
     const latestPublishedVersion = await BookComponent.query()
       .where({
         status: 'published',
-        componentType: 'chapter',
       })
       .andWhere(builder => {
         builder.orWhere({

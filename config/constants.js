@@ -32,7 +32,7 @@ module.exports = {
     contentType: {
       authorManuscript: 'Author manuscript',
       name: 'Funded content type',
-      prepublicationdraft: 'Prepublication draft',
+      prepublicationDraft: 'Prepublication draft',
       publishedPDF: 'Published PDF',
     },
     contributors: 'Contributors',
@@ -261,7 +261,7 @@ module.exports = {
     pdf2xmlVendor: 'PDF2XML vendor',
     pdfBook: 'PDF workflow',
     pendingUserRequest: 'Pending user request',
-    prepublicationdraft: 'Prepublication draft',
+    prepublicationDraft: 'Prepublication draft',
     publicationDate: 'Publication date',
     publicationDateFormat: 'Publication date format',
     publishedPDF: 'Published PDF',
@@ -308,7 +308,9 @@ module.exports = {
     successDeleteOrg: 'Organization was deleted',
     successDeleteOrgs: 'Organizations were deleted',
     successNewOrg: 'Organization was created succesfully',
+    successRejectUser: "User $name's access request has been rejected",
     successUpdateOrg: 'Organization was updated succesfully',
+    successVerifyUser: "User $name's access request has been verified",
     succesUpdateMetadata: 'Metadata updated successfully',
     succesUpdateUser: ' User $name modified succesfully',
     usersStatusChange:
@@ -362,6 +364,7 @@ module.exports = {
     submitter: 'Submitter',
     tagging: 'Tagging',
     technicalReview: 'Technical Review',
+    unpublished: 'Unpublished',
     warning: 'Warning',
   },
   upload: {

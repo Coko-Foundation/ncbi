@@ -1,8 +1,22 @@
 /* eslint-disable global-require */
 const { Model } = require('objection')
+const { without } = require('lodash')
+
 const BaseModel = require('@pubsweet/base-model')
+const { logger } = require('@coko/server')
+
+const DomainTranslation = require('../../services/domainTranslation/domainTranslation')
+const { domainRequest } = require('../../services/axiosService')
 const { model: Organisation } = require('../organisation')
 const { model: File } = require('../file')
+
+const {
+  arrayOfIdsDefaultEmpty,
+  boolean,
+  booleanDefaultFalse,
+  booleanNullable,
+  stringNullable,
+} = require('../_helpers/types')
 
 class Collection extends BaseModel {
   constructor(properties) {
@@ -48,16 +62,10 @@ class Collection extends BaseModel {
     return {
       properties: {
         collectionType: {
-          type: ['string', 'collection'],
+          enum: ['bookSeries', 'funded'],
+          type: 'string',
         },
-        components: {
-          default: [],
-          items: {
-            format: 'uuid',
-            type: 'string',
-          },
-          type: 'array',
-        },
+        components: arrayOfIdsDefaultEmpty,
         metadata: {
           default: {
             author: [],
@@ -79,9 +87,7 @@ class Collection extends BaseModel {
               default: [],
               items: {
                 properties: {
-                  givenName: {
-                    type: ['string', 'null'],
-                  },
+                  givenName: stringNullable,
                 },
                 type: ['object'],
               },
@@ -91,103 +97,69 @@ class Collection extends BaseModel {
               default: [],
               items: {
                 properties: {
-                  givenName: {
-                    type: ['string', 'null'],
-                  },
-                  surname: {
-                    type: ['string', 'null'],
-                  },
-                  role: {
-                    type: ['string', 'null'],
-                  },
+                  givenName: stringNullable,
+                  surname: stringNullable,
+                  role: stringNullable,
                 },
                 type: ['object'],
               },
               type: 'array',
             },
 
-            pub_date: {
-              default: null,
-              type: ['string', 'null'],
-            },
-            pub_loc: {
-              type: ['string', 'null'],
-            },
-            pub_name: {
-              type: ['string', 'null'],
-            },
-            nlmId: {
-              type: ['string', 'null'],
-            },
-            copyrightStatement: {
-              type: ['string', 'null'],
-            },
-            copyrightYear: {
-              type: ['string', 'null'],
-            },
-            copyrightHolder: {
-              type: ['string', 'null'],
-            },
-            openAccess: {
-              type: ['boolean', 'null'],
-            },
-            licenceType: {
-              type: ['string', 'null'],
-            },
-            otherLicenceType: {
-              type: ['string', 'null'],
-            },
-            licenceStatement: {
-              type: ['string', 'null'],
-            },
+            pub_date: stringNullable,
+            pub_loc: stringNullable,
+            pub_name: stringNullable,
+            nlmId: stringNullable,
+            copyrightStatement: stringNullable,
+            copyrightYear: stringNullable,
+            copyrightHolder: stringNullable,
+            openAccess: booleanNullable,
+            licenceType: stringNullable,
+            otherLicenceType: stringNullable,
+            licenceStatement: stringNullable,
           },
           type: ['object'],
         },
         settings: {
+          additionalProperties: false,
           default: {
-            group_books: false,
-            group_books_by: null,
-            order_books_by: null,
-            toc: {},
-            author_manuscript: false,
-            published_pdf: false,
-            prepublication_draft: false,
+            approvalOrgAdminEditor: false,
+            citationSelfUrl: null,
+            groupBooks: false,
+            groupBooksBy: null,
+            isCollectionGroup: false,
+            orderBooksBy: null,
+            publisherUrl: null,
+            toc: {
+              contributors: false,
+              fullBookCitations: false,
+              publisher: false,
+            },
+            UKPMC: false,
           },
           properties: {
-            group_books_by: {
-              default: '',
-              type: ['string', 'null'],
-            },
-            order_books_by: {
-              type: ['string', 'null'],
-            },
-            group_books: {
-              type: ['boolean', false],
-            },
+            approvalOrgAdminEditor: booleanDefaultFalse,
+            citationSelfUrl: stringNullable,
+            groupBooks: booleanDefaultFalse,
+            groupBooksBy: stringNullable,
+            isCollectionGroup: boolean,
+            orderBooksBy: stringNullable,
+            publisherUrl: stringNullable,
             toc: {
+              additionalProperties: false,
               default: {
                 contributors: false,
+                fullBookCitations: false,
                 publisher: false,
               },
               properties: {
-                contributors: {
-                  type: ['boolean', false],
-                },
-                publisher: {
-                  type: ['boolean', false],
-                },
+                contributors: booleanDefaultFalse,
+                fullBookCitations: booleanDefaultFalse,
+                publisher: booleanDefaultFalse,
               },
               type: ['object'],
             },
-            author_manuscript: {
-              type: ['boolean', false],
-            },
-            published_pdf: {
-              type: ['boolean', false],
-            },
-            prepublication_draft: {
-              type: ['boolean', false],
-            },
+            UKPMC: booleanDefaultFalse,
           },
           type: ['object'],
         },
@@ -304,19 +276,89 @@ class Collection extends BaseModel {
   }
 
   static async addBookToCollection({ collectionId, bookId }, transaction) {
+    const { model: Book } = require('../book')
+
+    const book = await Book.query(transaction)
+      .findById(bookId)
+      .throwIfNotFound()
+
     const currentCollection = await Collection.query(transaction).findOne({
       id: collectionId,
     })
 
+    if (currentCollection.components.includes(bookId)) return
+
+    const { data: bookTemplateResponse } = await domainRequest(
+      `domains/${book.domainId}`,
+      'GET',
+    )
+
+    if (bookTemplateResponse.meta.status !== 'ok') {
+      logger.error(bookTemplateResponse.body)
+      throw new Error('Get domain details request failed')
+    }
+
+    const bookTemplate = bookTemplateResponse.body
+
+    const bookCollectionNamePatch = DomainTranslation.createBookCollectionNameUpdateObject(
+      bookTemplate,
+      currentCollection.domain,
+    )
+
+    const { data: updatedData } = await domainRequest(
+      `domains/${book.domainId}/`,
+      'PATCH',
+      bookCollectionNamePatch,
+    )
+
+    if (updatedData.meta && updatedData.meta.status !== 'ok') {
+      logger.error(updatedData.body)
+      throw new Error('Update domain request failed')
+    }
+
     currentCollection.components.unshift(bookId)
 
-    await Collection.query(transaction)
-      .patch({
-        components: currentCollection.components,
-      })
-      .where('id', collectionId)
+    await Collection.query(transaction).findById(collectionId).patch({
+      components: currentCollection.components,
+    })
 
     await currentCollection.updateCollectionStatus(transaction)
+
+    // Update book settings
+    const currentCollectionSettings = currentCollection.settings
+    const { approvalOrgAdminEditor } = currentCollectionSettings
+
+    const currentBookSettings = book.settings
+
+    // these are the settings where the collection overrides the book settings
+    // if you edit this, make sure to also edit the update collection command
+    // (if the overriding value changes in the collection, it should change in
+    // all the collection books)
+    const bookPatchData = {
+      settings: {
+        ...currentBookSettings,
+      },
+    }
+
+    const isWholeBook = !currentBookSettings.chapterIndependently
+
+    if (isWholeBook) {
+      bookPatchData.settings.approvalOrgAdminEditor = approvalOrgAdminEditor
+    }
+
+    await Book.query(transaction).findById(bookId).patch(bookPatchData)
+  }
+
+  static async removeBookFromCollection({ collectionId, bookId }, transaction) {
+    const currentCollection = await Collection.query(transaction).findOne({
+      id: collectionId,
+    })
+
+    const newComponents = without(currentCollection.components, bookId)
+
+    await Collection.query(transaction).findById(collectionId).patch({
+      components: newComponents,
+    })
   }
 }
 
