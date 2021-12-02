@@ -48,8 +48,8 @@ const CreateCollection = props => {
     <Wrapper className={className}>
       <StepsWrapper>
         <Steps currentStep={currentStep}>
-          <Steps.Step title="Create book" />
-          <Steps.Step title="Book settings" />
+          <Steps.Step title="Create collection" />
+          <Steps.Step title="Collection settings" />
         </Steps>
       </StepsWrapper>
 
