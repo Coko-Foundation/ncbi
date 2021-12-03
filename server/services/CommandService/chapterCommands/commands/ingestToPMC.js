@@ -59,9 +59,11 @@ class IngestToPMC {
       )
     }
 
-    const book = await Book.query(this.transaction).findOne({
-      id: this.bookComponent.bookId,
-    })
+    const book = await Book.query(this.transaction)
+      .joinEager('collection')
+      .findOne({
+        'books.id': this.bookComponent.bookId,
+      })
 
     await this.updateExtractConvertedFile(book)
 
