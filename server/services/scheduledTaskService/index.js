@@ -11,6 +11,7 @@ const {
   Book,
   BookComponent,
   BookComponentFile,
+  Errors,
   NcbiNotificationMessage,
 } = require('@pubsweet/models')
 
@@ -78,6 +79,20 @@ class ScheduledTaskService {
                   'id',
                   notProcessed.map(np => np.id),
                 )
+
+              await Errors.query(trx).insert(
+                notProcessed.map(({ jobId, bookComponentId }) => ({
+                  assignee: 'publisher',
+                  severity: 'error',
+                  message:
+                    'The process failed because it took too long. Please try again or contact an NCBI System Admin.',
+                  noticeTypeName: 'Failed: Timeout',
+                  errorType: 'failed',
+                  errorCategory: 'Timeout',
+                  bookComponentId,
+                  jobId,
+                })),
+              )
             }
 
             const notifications = await NcbiNotificationMessage.activeNotifications(
@@ -94,11 +109,15 @@ class ScheduledTaskService {
               !hasNotfications
             ) {
               await BookComponent.query(trx)
-                .patch({ status: 'failed' })
+                .patch({
+                  status: status === 'publishing' ? 'publish-failed' : 'failed',
+                })
                 .findOne({ id, status })
 
               await BookComponentFile.query(trx)
-                .patch({ status: 'failed' })
+                .patch({
+                  status: status === 'publishing' ? 'publish-failed' : 'failed',
+                })
                 .where({ bookComponentId: id, status })
 
               const book = await Book.query(trx).findOne({
