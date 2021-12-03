@@ -94,7 +94,17 @@ class BookMeta extends XmlBuilder {
         ? '<?select_chapters ?>'
         : ''
 
-    return `${selectChaptersPI}<book-id book-id-type="pmc-domain-name">${
+    const authorManuscriptPI =
+      // eslint-disable-next-line no-nested-ternary
+      this.data.collection === null
+        ? ''
+        : this.data.settings.chapterIndependently &&
+          this.data.collection.collectionType === 'funded' &&
+          this.data.workflow === 'pdf'
+        ? '<?book-chapter-manuscript ?>'
+        : ''
+
+    return `${selectChaptersPI}${authorManuscriptPI}<book-id book-id-type="pmc-domain-name">${
       this.data.domain
     }</book-id>${content.join('')}`
   }
