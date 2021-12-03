@@ -158,8 +158,9 @@ const BookManagerPage = () => {
     // if we have preview link
     if (!isEmpty(row.metadata.url)) {
       return (
-        !['in-review', 'preview', 'approved'].includes(row?.status) ||
-        inReviewConverting(row)
+        !['in-review', 'preview', 'approved', 'publish-failed'].includes(
+          row?.status,
+        ) || inReviewConverting(row)
       )
     }
 

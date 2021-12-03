@@ -530,10 +530,12 @@ const Organization = () => {
   let showCreateNewBook = false
   let showCreateNewCollection = false
   let templates
-  const isPublisherOrganization = false
+  let isPublisherOrganization = false
 
   if (!loading && organization) {
     const { pdf, word, xml, collections } = organization.settings
+
+    isPublisherOrganization = organization.settings.type.publisher
 
     showCreateNewBook =
       (pdf || word || xml) && (isSysAdmin || isOrgAdmin || isEditor)

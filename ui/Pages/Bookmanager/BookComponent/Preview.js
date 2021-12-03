@@ -187,8 +187,9 @@ const Preview = ({ book, values, canPublish }) => {
     // if we have preview link
     if (hasPreviewLink) {
       return (
-        !['in-review', 'preview', 'approved'].includes(bcStatus) ||
-        inReviewConverting()
+        !['in-review', 'preview', 'approved', 'publish-failed'].includes(
+          bcStatus,
+        ) || inReviewConverting()
       )
     }
 
