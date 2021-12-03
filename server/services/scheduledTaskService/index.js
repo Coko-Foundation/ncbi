@@ -8,6 +8,7 @@ const {
 const { uniqBy } = require('lodash')
 
 const {
+  Book,
   BookComponent,
   BookComponentFile,
   NcbiNotificationMessage,
@@ -51,9 +52,6 @@ class ScheduledTaskService {
             .orWhere({
               status: 'publishing',
             })
-          // .andWhere({
-          //   id: '442c02e7-7889-4fe5-af83-caf9683b2034',
-          // })
 
           logger.info(`stuck bookComponents: ${stuckBc.length}`)
 
@@ -61,8 +59,12 @@ class ScheduledTaskService {
 
           // eslint-disable-next-line no-plusplus
           for (let i = 0; i < stuckBc.length; i++) {
-            const { id, status } = stuckBc[i]
+            const { id, status, bookId } = stuckBc[i]
             logger.info(`********* Checking BookComponent ${id} **************`)
+
+            const hasNotfications = await NcbiNotificationMessage.query(
+              trx,
+            ).findOne({ bookComponentId: id })
 
             const notProcessed = await NcbiNotificationMessage.expiredNotifications(
               id,
@@ -87,7 +89,10 @@ class ScheduledTaskService {
 
             logger.info(`Active Notifications: ${notifications.length}`)
 
-            if (notProcessed.length > 0 && notifications.length === 0) {
+            if (
+              (notProcessed.length > 0 && notifications.length === 0) ||
+              !hasNotfications
+            ) {
               await BookComponent.query(trx)
                 .patch({ status: 'failed' })
                 .findOne({ id, status })
@@ -95,10 +100,14 @@ class ScheduledTaskService {
               await BookComponentFile.query(trx)
                 .patch({ status: 'failed' })
                 .where({ bookComponentId: id, status })
+
+              const book = await Book.query(trx).findOne({
+                id: bookId,
+              })
+
+              await book.updateStatus(trx)
             }
           }
-
-          throw Error("Don't apply changes")
         })
       },
       options,

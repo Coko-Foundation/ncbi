@@ -215,7 +215,11 @@ const Files = ({ values = {}, canUpload }) => {
       return false
     }
 
-    if (sourceFiles.length > 0 && sourceFiles[0].status === 'new-upload') {
+    if (
+      sourceFiles.length > 0 &&
+      (sourceFiles[0].status === 'new-upload' ||
+        sourceFiles[0].status === 'failed')
+    ) {
       return false
     }
 
@@ -230,11 +234,17 @@ const Files = ({ values = {}, canUpload }) => {
   }
 
   const disableReloadPreview = () => {
+    if (status === 'failed' && convertedFile.length === 0) return true
+
     if (convertedFile.length === 0) {
       return true
     }
 
-    if (convertedFile.length > 0 && convertedFile[0].status === 'new-upload') {
+    if (
+      convertedFile.length > 0 &&
+      (convertedFile[0].status === 'new-upload' ||
+        convertedFile[0].status === 'failed')
+    ) {
       return false
     }
 

@@ -220,7 +220,7 @@ const submitBookComponents = async (_, { bookComponents }, context) => {
 
         if (
           bcf &&
-          bcf.some(f => f.status !== 'new-upload') &&
+          bcf.some(f => f.status !== 'new-upload' && f.status !== 'failed') &&
           book.workflow !== 'pdf'
         ) {
           return null
