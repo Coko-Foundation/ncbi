@@ -15,6 +15,7 @@ import {
   SysAdminPage,
   BookManagerPage,
   BookComponentPage,
+  ChaptersPanel,
 } from '../ui/Pages'
 
 import {
@@ -45,6 +46,8 @@ const routes = (
         <PrivateRoute component={Organizations} exact path="/organizations" />
 
         <PrivateRoute component={SysAdminPage} exact path="/dashboard" />
+
+        <PrivateRoute component={ChaptersPanel} exact path="/chaptersPanel" />
 
         <PrivateRoute
           component={Organization}
