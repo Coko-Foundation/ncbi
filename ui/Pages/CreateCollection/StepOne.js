@@ -140,7 +140,7 @@ const StepOne = props => {
 
               <ButtonWrapper>
                 <Button status="primary" type="submit">
-                  Submit
+                  Next
                 </Button>
               </ButtonWrapper>
             </Form>
