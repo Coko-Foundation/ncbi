@@ -35,7 +35,7 @@ const DropdownMenu = styled.ul`
   padding: 0;
   position: absolute;
   width: calc(100% - 2px);
-  /* z-index: 9; */
+  z-index: 9;
 `
 
 const Item = styled.li`

@@ -1,19 +1,21 @@
 import React, { useState } from 'react'
 import PropTypes from 'prop-types'
-import 'react-datepicker/dist/react-datepicker.css'
-import { th, grid } from '@pubsweet/ui-toolkit'
-import moment from 'moment'
 import styled from 'styled-components'
+import moment from 'moment'
+import 'react-datepicker/dist/react-datepicker.css'
+
+import { th, grid } from '@pubsweet/ui-toolkit'
+
 import Button from '../../../components/common/Button'
 import Status from '../../../components/Status'
+import Spinner from '../../../components/common/Spinner'
+import { TableLocalData } from '../../../components/Datatable'
 import {
   Modal,
   ModalBody,
   ModalFooter,
   ModalHeader,
 } from '../../../components/Modal'
-
-import { TableLocalData } from '../../../components/Datatable'
 
 const ErrorsWrapper = styled.div`
   display: flex;
@@ -67,7 +69,7 @@ const noDataMessage = status =>
     ? 'System error: please contact NCBI Bookshelf System Admin by email at booksauthors@ncbi.nlm.nih.gov or by BCMS chat mentioning @Sysadmin.'
     : 'No errors available'
 
-const Errors = ({ errorData }) => {
+const Errors = ({ errorData, isUpdating }) => {
   const [modalIsOpen, setIsOpen] = useState(false)
   const [modalContent, setModalContent] = useState()
   const [showHistoryErrors, setShowHistoryErrors] = useState(false)
@@ -182,9 +184,13 @@ const Errors = ({ errorData }) => {
           </Severities>
         </TextWrapper>
 
-        {tables.length === 0 && <div>There are no errors</div>}
-        {tables}
-        {tables.length > 0 && (
+        {errorData.length === 0 && <div>There are no errors</div>}
+
+        {isUpdating && <Spinner pageLoader />}
+
+        {!isUpdating && tables}
+
+        {!isUpdating && errorData.length > 0 && (
           <ShowMore>
             <HistoryButton
               onClick={() => {
@@ -222,6 +228,7 @@ const Errors = ({ errorData }) => {
 }
 
 Errors.propTypes = {
+  isUpdating: PropTypes.bool.isRequired,
   errorData: PropTypes.arrayOf(PropTypes.object),
 }
 
