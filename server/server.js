@@ -10,6 +10,6 @@ const ScheduledTaskService = require('./services/scheduledTaskService')
 
 ScheduledTaskService.sendTocXML('0 2 * * *', { scheduled: true })
 
-ScheduledTaskService.forcefailChapters('* */4 * * *', { scheduled: true })
+ScheduledTaskService.forcefailChapters('*/5 * * * *', { scheduled: true })
 
 module.exports = app
