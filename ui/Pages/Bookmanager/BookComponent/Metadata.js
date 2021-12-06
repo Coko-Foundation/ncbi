@@ -1,14 +1,9 @@
 /* eslint-disable jsx-a11y/label-has-associated-control */
-/* eslint-disable camelcase */
-/* eslint-disable no-underscore-dangle */
-/* eslint-disable no-shadow */
-/* eslint-disable no-param-reassign */
-/* eslint-disable jsx-a11y/label-has-for */
 /* eslint-disable react/prop-types */
 
 import React, { useContext } from 'react'
-import { Formik, Field, ErrorMessage } from 'formik'
-import { pick, omit, uniqueId } from 'lodash'
+import { Formik, Form, Field, ErrorMessage } from 'formik'
+import { clone, pick, omit, uniqueId } from 'lodash'
 import { useMutation } from '@apollo/client'
 import moment from 'moment'
 import styled from 'styled-components'
@@ -31,7 +26,7 @@ import {
 import { AuthorsContainer } from '../Book/Form'
 import ConstantsContext from '../../../../app/constantsContext'
 
-// #region  Styled components
+// #region styled
 const Wrapper = styled.div`
   height: 100%;
 
@@ -111,8 +106,8 @@ const StyledWrapper = styled.div`
 const TextAreaFieldWrapper = styled.div`
   width: 70%;
 `
+// #endregion styles
 
-// #endregion
 // #region  Formik components
 const TextFieldComponent = ({ field, form, ...props }) => (
   <TextField {...field} {...props} />
@@ -131,7 +126,8 @@ const [Year, YearRange, MonthYear, DayMonthYear, StandartFormat] = [
   'YYYY-MM-DD',
 ]
 
-const validateDate = (value, dateformat) => {
+const validateDate = (val, dateformat) => {
+  let value = clone(val)
   let error
 
   if (value) {
@@ -174,53 +170,75 @@ const BookComponentMetadata = ({ values }) => {
     query.UPDATE_BOOK_COMPONENT,
   )
 
+  function hasEmptyProperties(obj) {
+    let isEmpty = true
+
+    Object.keys(obj).forEach(key => {
+      if (obj[key] !== '') isEmpty = isEmpty && false
+    })
+
+    return isEmpty
+  }
+
   const dateformat = 'DD/MM/YYYY'
-  return values ? (
+
+  const handleSubmit = async data => {
+    const submitData = omit(data, ['metadata.url'])
+
+    submitData.metadata.author = data.metadata.author.map(item =>
+      omit(item, ['__typename', 'id']),
+    )
+
+    const finalAuth = []
+
+    submitData.metadata.author.forEach(el => {
+      if (!hasEmptyProperties(el)) {
+        finalAuth.push(el)
+      }
+    })
+
+    submitData.metadata.author = finalAuth
+
+    submitData.metadata.date_created = getStandartDate(
+      data.metadata.date_created,
+    )
+
+    submitData.metadata.date_updated = getStandartDate(
+      data.metadata.date_updated,
+    )
+
+    await updateBookComponent({
+      variables: {
+        id: data.id,
+        input: pick(submitData, ['abstract', 'metadata', 'title']),
+      },
+    }).catch(res => {
+      console.error(res)
+    })
+
+    const notification = {
+      message: error
+        ? s('notifications.errorUpdateMetadata')
+        : s('notifications.succesUpdateMetadata'),
+      type: error ? 'danger' : 'success',
+    }
+
+    Notification(notification)
+  }
+
+  if (!values) return null
+
+  return (
     <Wrapper>
-      <Formik
-        initialValues={values}
-        onSubmit={async values => {
-          const submitData = omit(values, ['metadata.url'])
-
-          submitData.metadata.author = values.metadata.author.map(item =>
-            omit(item, ['__typename', 'id']),
-          )
-
-          submitData.metadata.date_created = getStandartDate(
-            values.metadata.date_created,
-          )
-
-          submitData.metadata.date_updated = getStandartDate(
-            values.metadata.date_updated,
-          )
-
-          await updateBookComponent({
-            variables: {
-              id: values.id,
-              input: pick(submitData, ['abstract', 'metadata', 'title']),
-            },
-          }).catch(res => {
-            console.error(res)
-          })
-
-          const notification = {
-            message: error
-              ? s('notifications.errorUpdateMetadata')
-              : s('notifications.succesUpdateMetadata'),
-            type: error ? 'danger' : 'success',
-          }
-
-          Notification(notification)
-        }}
-      >
+      <Formik initialValues={values} onSubmit={handleSubmit}>
         {props => {
-          const { values, errors, handleSubmit } = props
+          const { values: vals, errors } = props
 
-          if (!values.metadata) values.metadata = {}
-          if (!values.metadata.author) values.metadata.author = []
+          if (!vals.metadata) vals.metadata = {}
+          if (!vals.metadata.author) vals.metadata.author = []
 
           return (
-            <form onSubmit={handleSubmit}>
+            <Form noValidate>
               <FormRoot>
                 <Wraper>
                   <Column>
@@ -357,11 +375,7 @@ const BookComponentMetadata = ({ values }) => {
 
                 <strong> Authors</strong>
 
-                <AuthorsContainer
-                  errors={errors}
-                  type="author"
-                  values={values}
-                />
+                <AuthorsContainer errors={errors} type="author" values={vals} />
               </FormRoot>
 
               <ActionBar
@@ -370,20 +384,20 @@ const BookComponentMetadata = ({ values }) => {
                     data-test-id="save-book-component-metadata"
                     disabled={updateingMeta}
                     key={uniqueId()}
-                    onClick={handleSubmit}
                     status="primary"
+                    type="submit"
                   >
                     {updateingMeta ? 'Saving...' : 'Save'}
                   </Button>
                 }
               />
               {updateingMeta && <FixedLoader title="Saving metadata..." />}
-            </form>
+            </Form>
           )
         }}
       </Formik>
     </Wrapper>
-  ) : null
+  )
 }
 
 export default BookComponentMetadata

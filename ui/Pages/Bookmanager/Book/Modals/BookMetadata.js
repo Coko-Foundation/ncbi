@@ -1,9 +1,6 @@
-/* eslint-disable no-param-reassign */
-/* eslint-disable camelcase */
 /* eslint-disable react/prop-types */
 import React, { useState, useRef } from 'react'
 import { useMutation } from '@apollo/client'
-import { getOperationName } from '@apollo/client/utilities'
 import styled from 'styled-components'
 import { omit, pick, cloneDeep } from 'lodash'
 
@@ -39,25 +36,112 @@ export default ({ book }) => {
 
   const [bookData, setBookData] = useState(bookDataTemp)
 
-  const handleClose = () => {
-    setIsOpen(false)
+  const hasEmptyProperties = obj => {
+    let isEmpty = true
+
+    Object.keys(obj).forEach(key => {
+      if (obj[key] !== '') isEmpty = isEmpty && false
+    })
+
+    return isEmpty
+  }
+
+  const toggleModal = () => setIsOpen(!modalIsOpen)
+
+  const handleSave = async () => {
+    const formdt = await modalRef.current.triggerSave()
+    if (!formdt) return
+
+    const submitData = pick(bookData, [
+      'title',
+      'fileCover',
+      'fileAbstract',
+      'subTitle',
+      'altTitle',
+      'edition',
+      'abstract',
+      'abstractTitle',
+      'metadata',
+      'domain',
+    ])
+
+    submitData.metadata.editor = bookData.metadata.editor.map(item =>
+      omit(item, ['id']),
+    )
+
+    submitData.metadata.author = bookData.metadata.author.map(item =>
+      omit(item, ['id']),
+    )
+
+    const finalAuth = []
+
+    submitData.metadata.author.forEach(el => {
+      if (!hasEmptyProperties(el)) {
+        finalAuth.push(el)
+      }
+    })
+
+    submitData.metadata.author = finalAuth
+
+    const finalEditors = []
+
+    submitData.metadata.editor.forEach(el => {
+      if (!hasEmptyProperties(el)) {
+        finalEditors.push(el)
+      }
+    })
+
+    submitData.metadata.editor = finalEditors
+
+    submitData.metadata = omit(submitData.metadata, ['custom', 'pubDate.type'])
+
+    if (submitData) {
+      await updateBookMetadata({
+        refetchQueries: [
+          {
+            query: query.GET_BOOK_USERS,
+            variables: {
+              id: book.id,
+            },
+          },
+        ],
+        variables: { id: book.id, input: submitData },
+      })
+        .then(() => {
+          setIsOpen(false)
+
+          Notification({
+            type: 'success',
+            message: 'Metadata were updated successfully',
+          })
+        })
+        .catch(res => {
+          console.error(res)
+
+          Notification({
+            type: 'danger',
+            message: 'Metadata could not be saved',
+          })
+        })
+        .finally(() => {})
+
+      Object.assign(bookData.settings || {}, bookData.settings)
+    }
   }
 
   return (
     <>
       <Button
         data-test-id="bookMetadata"
-        onClick={e => {
-          setIsOpen(true)
-        }}
+        onClick={toggleModal}
         outlined
         status="primary"
       >
         Metadata
       </Button>
 
-      <Modal fullSize isOpen={modalIsOpen} onClose={handleClose}>
-        <ModalHeader hideModal={handleClose}>
+      <Modal fullSize isOpen={modalIsOpen} onClose={toggleModal}>
+        <ModalHeader hideModal={toggleModal}>
           Metadata: <BookTitle>{book.title}</BookTitle>
         </ModalHeader>
 
@@ -75,62 +159,7 @@ export default ({ book }) => {
           <Button
             data-test-id="save-book-metadata"
             disabled={loading}
-            onClick={async () => {
-              const formdt = await modalRef.current.triggerSave()
-              if (!formdt) return
-
-              const submitData = pick(bookData, [
-                'title',
-                'fileCover',
-                'fileAbstract',
-                'subTitle',
-                'altTitle',
-                'edition',
-                'abstract',
-                'abstractTitle',
-                'metadata',
-                'domain',
-              ])
-
-              submitData.metadata.editor = bookData.metadata.editor.map(item =>
-                omit(item, ['id']),
-              )
-
-              submitData.metadata.author = bookData.metadata.author.map(item =>
-                omit(item, ['id']),
-              )
-
-              submitData.metadata = omit(submitData.metadata, [
-                'custom',
-                'pubDate.type',
-              ])
-
-              if (submitData) {
-                await updateBookMetadata({
-                  refetchQueries: [getOperationName(query.GET_BOOK_USERS)],
-                  variables: { id: book.id, input: submitData },
-                })
-                  .then(() => {
-                    setIsOpen(false)
-
-                    Notification({
-                      type: 'success',
-                      message: 'Metadata were updated successfully',
-                    })
-                  })
-                  .catch(res => {
-                    Notification({
-                      type: 'danger',
-                      message: 'Metadata could not be saved',
-                    })
-
-                    console.error(res)
-                  })
-                  .finally(() => {})
-
-                Object.assign(bookData.settings || {}, bookData.settings)
-              }
-            }}
+            onClick={handleSave}
             status="primary"
           >
             {loading ? 'Saving...' : 'Save'}
@@ -138,7 +167,7 @@ export default ({ book }) => {
 
           <Button
             data-test-id="cancel-book-metadata"
-            onClick={() => setIsOpen(false)}
+            onClick={toggleModal}
             outlined
             status="primary"
           >
