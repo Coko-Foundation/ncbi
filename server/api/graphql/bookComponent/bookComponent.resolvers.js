@@ -2,7 +2,8 @@
 /* eslint-disable no-return-await */
 /* eslint-disable no-param-reassign */
 const { UserInputError } = require('apollo-server-express')
-const { flatten, uniq } = require('lodash')
+const { flatten, uniq, get } = require('lodash')
+const moment = require('moment')
 const config = require('config')
 
 const {
@@ -22,11 +23,16 @@ const {
   Review,
   User,
   Errors,
+  NcbiNotificationMessage,
 } = require('@pubsweet/models')
 
 const util = require('../util')
 
-const { Chapter, PackageCollection } = require('../../../services')
+const {
+  Chapter,
+  PackageCollection,
+  SearchService,
+} = require('../../../services')
 
 const DivisionService = require('../../../services/division/divisionService')
 const BookComponentOrder = require('../../../services/bookComponent/bookComponentOrder')
@@ -49,6 +55,51 @@ const createNewPublishedVersion = async (_, { id }, context) => {
   const chapter = new Chapter({ bookComponent, ownerId: context.user })
 
   return chapter.executeCommand('newVersion')
+}
+
+const getChaptersOverview = async (_, args, ctx) => {
+  const searchedChapters = new SearchService(BookComponent, {
+    filter: get(args, 'input.search.criteria'),
+    sort: get(args, 'input.sort'),
+  })
+
+  const results = await searchedChapters.search()
+
+  const now = moment(new Date())
+
+  // eslint-disable-next-line no-plusplus
+  for (let i = 0; i < results.length; i++) {
+    const book = await Book.query().findOne({
+      id: results[i].bookId,
+    })
+
+    results[i].organisationId = book.organisationId
+
+    results[i].notification = await NcbiNotificationMessage.query()
+      .findOne({
+        bookComponentId: results[i].id,
+      })
+      .orderByRaw('"ncbi_notification_messages"."created" desc')
+
+    if (results[i].notification) {
+      const timeToExpire = moment(results[i].notification.updated).add(
+        4,
+        'hours',
+      )
+
+      const duration = moment.duration(now.diff(timeToExpire))
+      results[i].notification.timeout = duration.asHours()
+
+      results[i].notification.options = JSON.stringify(
+        results[i].notification.options,
+      )
+    }
+  }
+
+  return {
+    metadata: searchedChapters.metadata,
+    results,
+  }
 }
 
 const deleteFile = async (_, { versionName, parentId }) => {
@@ -169,7 +220,7 @@ const submitBookComponents = async (_, { bookComponents }, context) => {
 
         if (
           bcf &&
-          bcf.some(f => f.status !== 'new-upload') &&
+          bcf.some(f => f.status !== 'new-upload' && f.status !== 'failed') &&
           book.workflow !== 'pdf'
         ) {
           return null
@@ -542,6 +593,7 @@ module.exports = {
   Query: {
     getBookComponent,
     getBookComponents,
+    getChaptersOverview,
   },
   Subscription: {
     conversionCompleted: {
