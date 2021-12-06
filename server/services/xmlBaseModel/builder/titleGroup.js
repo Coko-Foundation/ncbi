@@ -1,5 +1,6 @@
 /* eslint-disable class-methods-use-this */
 const XmlBuilder = require('./xmlBuilder')
+const { transformHTMLToXML } = require('./transform')
 
 class TitleGroup extends XmlBuilder {
   get isFragment() {
@@ -11,7 +12,7 @@ class TitleGroup extends XmlBuilder {
   }
 
   content() {
-    return `<title>${this.data.title}</title>`
+    return `<title>${transformHTMLToXML(this.data.title)}</title>`
   }
 }
 
