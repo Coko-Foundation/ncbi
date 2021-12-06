@@ -290,8 +290,23 @@ const updateBookComponent = async (_, { id, input }, ctx) => {
   const orderService = new BookComponentOrder(divisionService)
   await orderService.orderBy()
 
+  const domains = []
+
+  if (bookComponent.componentType === 'part') {
+    const bookComponents = await bookComponent.hasPublishedChildren()
+
+    if (bookComponents.length > 0) {
+      const { alias } = await Book.query().findOne({ id: bookComponent.bookId })
+
+      if (alias) {
+        domains.push(alias)
+      }
+    }
+  }
+
   ctx.connectors.Events.model.notify('BookComponentUpdated', {
     data: bookComponent,
+    domains,
   })
 
   return bookComponent
@@ -381,6 +396,10 @@ const updateBookComponentOrder = async (
   await BookComponent.query().patch({ divisionId }).whereIn('id', ids)
 
   const book = await Book.query().findOne({ id: bookId })
+
+  ctx.connectors.Events.model.notify('BookComponentOrderUpdated', {
+    domains: [book.alias],
+  })
 
   // if update bookComponent date created and dated updated needs to reorder bookComponents
   const divisionService = await DivisionService.getDivision({
