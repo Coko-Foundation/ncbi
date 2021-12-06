@@ -96,8 +96,8 @@ class NcbiNotificationMessage extends BaseModel {
           type: ['boolean', false],
         },
         retry: {
-          default: false,
-          type: ['boolean', false],
+          default: 0,
+          type: ['integer', false],
         },
       },
       type: 'object',
