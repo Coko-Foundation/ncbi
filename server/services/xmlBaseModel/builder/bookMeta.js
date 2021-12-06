@@ -4,6 +4,8 @@ const ContribGroup = require('./contribGroup')
 const BookTitleGroup = require('./bookTitleGroup')
 const PubDate = require('./pubDate')
 const Publisher = require('./publisher')
+const Abstract = require('./abstract')
+const Permissions = require('./permissions')
 
 class BookMeta extends XmlBuilder {
   get isFragment() {
@@ -20,6 +22,8 @@ class BookMeta extends XmlBuilder {
     let pubDateStart = ''
     let pubDateEnd = ''
     let publisher = ''
+    let abstract = ''
+    let permissions = ''
 
     if (
       this.data.metadata &&
@@ -81,7 +85,30 @@ class BookMeta extends XmlBuilder {
       publisher = new Publisher(this.data.metadata)
     }
 
-    return [bookTitleGroup, contribGroup, pubDateStart, pubDateEnd, publisher]
+    if (
+      this.data.metadata &&
+      (this.data.metadata.copyrightYear !== '' ||
+        this.data.metadata.copyrightHolder !== '')
+    ) {
+      permissions = new Permissions(this.data)
+    }
+
+    if (
+      this.data &&
+      (this.data.abstract !== null || this.data.abstractTitle !== null)
+    ) {
+      abstract = new Abstract(this.data)
+    }
+
+    return [
+      bookTitleGroup,
+      contribGroup,
+      pubDateStart,
+      pubDateEnd,
+      publisher,
+      permissions,
+      abstract,
+    ]
   }
 
   contentHook(content) {
