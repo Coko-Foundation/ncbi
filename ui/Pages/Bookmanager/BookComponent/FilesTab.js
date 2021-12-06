@@ -182,7 +182,18 @@ const Files = ({ values = {}, canUpload }) => {
     ].includes(status) || inReviewConverting()
 
   const disableUploadImages = disableUploadSupplementary
-  const disableUploadSupport = disableUploadSupplementary
+
+  const disableUploadSupport =
+    [
+      'converting',
+      'loading-preview',
+      'loading-errors',
+      'failed',
+      'preview',
+      'publishing',
+      'published',
+      'publish-failed',
+    ].includes(status) || inReviewConverting()
 
   const disableUploadPDFs =
     [

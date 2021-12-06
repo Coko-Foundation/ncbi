@@ -26,6 +26,14 @@ errors {
   message
   bookComponentId
 }
+convertedFile {
+  id
+  status
+  id
+  created
+  updated
+  name
+}
 `
 
 const GET_TOC_BOOK_COMPONENT = gql`

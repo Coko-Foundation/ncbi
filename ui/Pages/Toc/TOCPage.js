@@ -97,7 +97,7 @@ const TocPage = props => {
     key: '#errors',
     content: (
       <TabContainer>
-        <Errors errorData={errorData} />
+        <Errors errorData={errorData} isUpdating={isUpdatingToc} />
       </TabContainer>
     ),
   }

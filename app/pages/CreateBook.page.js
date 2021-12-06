@@ -198,6 +198,8 @@ const CreateBook = props => {
     collectionOptions = organization.collections.map(collection => ({
       value: collection.id,
       label: collection.title,
+      organization: organization.name,
+      isOwnCollection: true,
     }))
 
     if (fundedCollections) {
@@ -206,6 +208,7 @@ const CreateBook = props => {
           value: collection.id,
           label: collection.title,
           organization: collection.organisation.name,
+          isOwnCollection: false,
         }),
       )
 
@@ -213,8 +216,8 @@ const CreateBook = props => {
     }
   }
 
-  const isBothPublisherAndFunderOrganization =
-    organization?.settings.type.publisher && organization?.settings.type.funder
+  const isFunderOrganization = organization?.settings.type.funder
+  const isPublisherOrganization = organization?.settings.type.publisher
 
   const handleClickNext = values => {
     setShowConfirmationModal(true)
@@ -242,11 +245,10 @@ const CreateBook = props => {
         currentStep={currentStep}
         inCollection={inCollection}
         inFundedCollection={inFundedCollection}
-        isBothPublisherAndFunderOrganization={
-          isBothPublisherAndFunderOrganization
-        }
         isEditor={isEditor}
+        isFunderOrganization={isFunderOrganization}
         isOrgAdmin={isOrgAdmin}
+        isPublisherOrganization={isPublisherOrganization}
         isSaving={isSavingCreate || isSavingUpdate}
         isSysAdmin={isSysAdmin}
         loading={loading || fundedCollectionsLoading}
