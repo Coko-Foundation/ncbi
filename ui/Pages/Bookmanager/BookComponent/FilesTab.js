@@ -42,6 +42,7 @@ const Wrapper = styled.div`
   display: flex;
   flex-direction: column;
   flex-grow: 1;
+  overflow-y: auto;
   padding: ${th('gridUnit')};
 `
 
@@ -476,7 +477,6 @@ const Files = ({ values = {}, canUpload }) => {
                   versionName={versionName}
                 />
               </>
-
               {showBookShelfPdf && (
                 <SupplementaryFiles
                   checkboxColumn={checkboxColumn}
@@ -499,7 +499,6 @@ const Files = ({ values = {}, canUpload }) => {
                   versionName={versionName}
                 />
               )}
-
               <SupplementaryFiles
                 checkboxColumn={checkboxColumn}
                 deleteFileMutation={deleteFile}
@@ -514,7 +513,6 @@ const Files = ({ values = {}, canUpload }) => {
                 setSelectedRows={setSelectedRows}
                 versionName={versionName}
               />
-
               <Images
                 canUpload={canUpload}
                 checkboxColumn={checkboxColumn}
@@ -529,7 +527,6 @@ const Files = ({ values = {}, canUpload }) => {
                 setSelectedRows={setSelectedRows}
                 versionName={versionName}
               />
-
               <Support
                 checkboxColumn={checkboxColumn}
                 deleteFileMutation={deleteFile}
@@ -544,7 +541,6 @@ const Files = ({ values = {}, canUpload }) => {
                 setSelectedRows={setSelectedRows}
                 versionName={versionName}
               />
-
               <Review
                 checkboxColumn={checkboxColumn}
                 files={reviewsFiles || []}
