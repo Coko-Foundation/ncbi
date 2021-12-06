@@ -60,6 +60,14 @@ const ChaptersPanel = props => {
       width: 200,
     },
     {
+      cellRenderer: () => ({ cellData }) => <span>bcms{cellData}</span>,
+      dataKey: 'alias',
+      dynamicHeight: true,
+      disableSort: true,
+      label: 'bcmsId',
+      width: 200,
+    },
+    {
       cellRenderer: () => ({ cellData }) => <span>{cellData}</span>,
       dataKey: 'status',
       dynamicHeight: true,
@@ -227,6 +235,7 @@ const ChaptersPanel = props => {
               if (v) setSelectedStatus(v.value)
             }}
             options={[
+              { value: 'failed', label: 'Failed' },
               { value: 'converting', label: 'Converting' },
               { value: 'loading-preview', label: 'Loading Preview' },
               { value: 'publishing', label: 'Publishing' },
