@@ -31,15 +31,28 @@ class UpdateStatus {
       this.transaction,
     )
 
-    const sourceFiles = await SourceConvertedFile.query(this.transaction).where(
-      {
+    let filesUpdate = []
+    let sourceFiles = []
+
+    if (convertedFile) {
+      sourceFiles = await SourceConvertedFile.query(this.transaction).where({
         convertedId: convertedFile.id,
-      },
-    )
+      })
 
-    let filesUpdate = (sourceFiles || []).map(f => f.sourceId)
+      filesUpdate = (sourceFiles || []).map(f => f.sourceId)
+    } else {
+      sourceFiles = await BookComponent.latestComponentFiles(
+        this.bookComponent,
+        'source',
+        this.transaction,
+      )
 
-    filesUpdate = filesUpdate.concat([convertedFile.id])
+      filesUpdate = sourceFiles.map(f => f.id)
+    }
+
+    if (convertedFile) {
+      filesUpdate = filesUpdate.concat([convertedFile.id])
+    }
 
     const update = { status: this.status }
 
