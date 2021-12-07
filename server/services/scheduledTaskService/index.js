@@ -63,10 +63,6 @@ class ScheduledTaskService {
             const { id, status, bookId } = stuckBc[i]
             logger.info(`********* Checking BookComponent ${id} **************`)
 
-            const hasNotfications = await NcbiNotificationMessage.query(
-              trx,
-            ).findOne({ bookComponentId: id })
-
             const notProcessed = await NcbiNotificationMessage.expiredNotifications(
               id,
               trx,
@@ -104,10 +100,7 @@ class ScheduledTaskService {
 
             logger.info(`Active Notifications: ${notifications.length}`)
 
-            if (
-              (notProcessed.length > 0 && notifications.length === 0) ||
-              !hasNotfications
-            ) {
+            if (notProcessed.length > 0 && notifications.length === 0) {
               await BookComponent.query(trx)
                 .patch({
                   status: status === 'publishing' ? 'publish-failed' : 'failed',
