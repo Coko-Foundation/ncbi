@@ -16,6 +16,8 @@ import UserContext from '../userContext'
 import {
   collectionAPIToCollectionSettings,
   collectionSettingsToCollectionAPI,
+  collectionAPIToCollectionMetadata,
+  collectionMetadataToCollectionAPI,
 } from './_helpers/collectionSettingsToApiConverter'
 import { Notification } from '../../ui/components'
 
@@ -61,6 +63,44 @@ const CollectionManager = () => {
   const saveCollectionSettings = values => {
     const transformedValues = collectionSettingsToCollectionAPI(values)
     return updateCollectionFn(transformedValues)
+      .then(() => {
+        Notification({
+          message: 'Successfully updated settings',
+          type: 'success',
+          title: 'Success',
+        })
+      })
+      .catch(res => {
+        console.error(res)
+
+        Notification({
+          message: 'Could not update',
+          type: 'danger',
+          title: 'Error',
+        })
+      })
+  }
+
+  const saveCollectionMetadata = values => {
+    const transformedValues = collectionMetadataToCollectionAPI(values)
+
+    return updateCollectionFn(transformedValues)
+      .then(() => {
+        Notification({
+          message: 'Successfully updated metadata',
+          type: 'success',
+          title: 'Success',
+        })
+      })
+      .catch(res => {
+        console.error(res)
+
+        Notification({
+          message: 'Could not update',
+          type: 'danger',
+          title: 'Error',
+        })
+      })
   }
 
   const [updateCollectionOrder] = useMutation(UPDATE_CUSTOM_GROUP_ORDER)
@@ -74,7 +114,6 @@ const CollectionManager = () => {
     }
 
     return updateCollectionOrder({
-      // refetchQueries: [getOperationName(query.GET_COLLECTION)],
       variables: finalPostObject,
     }).catch(res => {
       console.error(res)
@@ -175,16 +214,7 @@ const CollectionManager = () => {
 
   // #endregion MUTATIONS
 
-  // #region UI
-
-  const collection = data?.getCollection
-
-  const collectionSettings =
-    collection && collectionAPIToCollectionSettings(collection)
-
-  const templates = transformTemplatesToUIData(
-    templatesData?.bookSettingsTemplates,
-  )
+  // #region PERMISSIONS
 
   const {
     orgAdminForOrganisation,
@@ -195,22 +225,44 @@ const CollectionManager = () => {
   const isOrgAdmin = orgAdminForOrganisation.includes(organizationId)
   const isEditor = editorForOrganisation.includes(organizationId)
 
+  if (!isSysAdmin || isOrgAdmin) {
+    return 'You do not have sufficient permissions to access this page'
+  }
+
+  // #endregion PERMISSIONS
+
+  // #region UI
+
+  const collection = data?.getCollection
+
+  const collectionSettings =
+    collection && collectionAPIToCollectionSettings(collection)
+
+  const collectionMetadata =
+    collection && collectionAPIToCollectionMetadata(collection)
+
+  const templates = transformTemplatesToUIData(
+    templatesData?.bookSettingsTemplates,
+  )
+
   return (
     <CollectionManagerUI
       collection={collection}
+      collectionMetadata={collectionMetadata}
       collectionSettings={collectionSettings}
       createTemplate={createTemplateFn}
       isEditor={isEditor}
       isOrgAdmin={isOrgAdmin}
-      isSavingSettings={isUpdatingCollection}
       isSavingTemplate={
         isSavingCreateBookSettings || isSavingUpdateBookSettings
       }
       isSysAdmin={isSysAdmin}
+      isUpdatingCollection={isUpdatingCollection}
       loading={loading}
       saveCollectionSettings={saveCollectionSettings}
       templates={templates}
       templatesLoading={templatesLoading}
+      updateCollectionMetadata={saveCollectionMetadata}
       updateCollectionOrder={updateCollectionOrderFn}
       updateTemplate={updateTemplateFn}
     />

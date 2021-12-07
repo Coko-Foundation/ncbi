@@ -9,7 +9,7 @@ import config from './config'
 import layout from './layout'
 
 // eslint-disable-next-line react/prop-types
-const Editor = ({ onChange, value, editorType }) => {
+const Editor = ({ onChange, value, editorType, ...rest }) => {
   let configuration = config
 
   switch (editorType) {
@@ -39,6 +39,7 @@ const Editor = ({ onChange, value, editorType }) => {
       layout={layout}
       onChange={data => onChange(data)}
       value={value}
+      {...rest}
     />
   )
 }

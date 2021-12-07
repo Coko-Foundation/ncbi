@@ -492,6 +492,7 @@ const BookSettings = props => {
                       disabled={!allowed('collection')}
                       field={{ name: 'collection', value: collection }}
                       form={formProps}
+                      hasHtmlLabels
                       isSearchable={false}
                       label="Submit to collection"
                       options={collectionOptions}

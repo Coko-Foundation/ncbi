@@ -1,6 +1,6 @@
 import React from 'react'
 import styled from 'styled-components'
-import { th } from '@pubsweet/ui-toolkit'
+import { th, darken } from '@pubsweet/ui-toolkit'
 import { Icon } from './common'
 
 /* List of icons :
@@ -209,9 +209,13 @@ export const UnPublishedIcon = () => (
   </LetterIcon>
 )
 export const DeleteIcon = styled(Icon)`
-  background: #b80d40;
+  background: ${th('colorError')};
   border-radius: 8px;
   cursor: pointer;
+
+  &:hover {
+    background: ${darken('colorError', 20)};
+  }
 `
 
 export const AdminIcon = ({ className }) => (

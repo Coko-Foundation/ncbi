@@ -1,9 +1,11 @@
 import React, { useEffect, useReducer } from 'react'
-import styled from 'styled-components'
+import styled, { css } from 'styled-components'
 import moment from 'moment'
 import PropTypes from 'prop-types'
+
 import { TextField } from '@pubsweet/ui'
 import { th } from '@pubsweet/ui-toolkit'
+
 import Icon from './Icon'
 import Label from './Label'
 
@@ -35,11 +37,23 @@ const TextFieldUI = styled(TextField)`
   width: ${props => (props.width ? props.width : '100%')};
 
   [type='text'] {
-    border-color: ${th('colorBorder')};
+    border-color: ${props =>
+      props.validationStatus === 'error'
+        ? th('colorError')
+        : th('colorBorder')};
     border-radius: ${th('borderRadius')};
     border-style: solid;
     border-width: 1px;
     color: ${th('colorText')};
+  }
+
+  input {
+    ${props =>
+      props.disabled &&
+      css`
+        background-color: ${th('colorBackgroundHue')};
+        cursor: not-allowed;
+      `}
   }
 `
 
@@ -168,13 +182,16 @@ const reducer = (state, action) => {
 }
 
 const DateInput = ({
+  disabled,
+  onBlur,
   isDateRange,
-  separator,
   label,
   name,
-  value,
-  disabled,
   onChange,
+  required,
+  separator,
+  validationStatus,
+  value,
 }) => {
   const [state, dispatch] = useReducer(reducer, value)
 
@@ -275,8 +292,9 @@ const DateInput = ({
   }
 
   return (
-    <Wrapper>
-      {label && <Label value={label} />}
+    <Wrapper onBlur={onBlur}>
+      {label && <Label required={required} value={label} />}
+
       <Main>
         <Input name={name} type="checkbox" value={state} />
         {!isDateRange && (
@@ -286,7 +304,8 @@ const DateInput = ({
               onBlur={handleDayBlur}
               onChange={handleDayChange}
               placeholder="DD"
-              value={state.day}
+              validationStatus={validationStatus}
+              value={state?.day}
             />
             <Separator>{separator}</Separator>
             <TextFieldUI
@@ -294,7 +313,8 @@ const DateInput = ({
               onBlur={handleMonthBlur}
               onChange={handleMonthChange}
               placeholder="MM"
-              value={state.month}
+              validationStatus={validationStatus}
+              value={state?.month}
             />
             <Separator>{separator}</Separator>
             <TextFieldUI
@@ -302,7 +322,8 @@ const DateInput = ({
               onBlur={handleYearBlur}
               onChange={handleYearChange}
               placeholder="YYYY"
-              value={state.year}
+              validationStatus={validationStatus}
+              value={state?.year}
             />
           </>
         )}
@@ -312,14 +333,16 @@ const DateInput = ({
               disabled={disabled}
               onChange={handleStartYearChange}
               placeholder="YYYY"
-              value={state.startYear}
+              validationStatus={validationStatus}
+              value={state?.startYear}
             />
             -
             <TextFieldUI
               disabled={disabled}
               onChange={handleEndYearChange}
               placeholder="YYYY"
-              value={state.endYear}
+              validationStatus={validationStatus}
+              value={state?.endYear}
             />
           </>
         )}
@@ -374,7 +397,10 @@ DateInput.propTypes = {
   ]),
   /**  input name */
   name: PropTypes.string,
+  onBlur: PropTypes.func,
   onChange: PropTypes.func,
+  required: PropTypes.bool,
+  validationStatus: PropTypes.oneOf(['error', 'default']),
 }
 
 DateInput.defaultProps = {
@@ -384,7 +410,10 @@ DateInput.defaultProps = {
   label: null,
   value: { day: '', month: '', year: '' },
   name: null,
+  onBlur: () => {},
   onChange: () => {},
+  required: false,
+  validationStatus: 'default',
 }
 
 export default DateInput

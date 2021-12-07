@@ -47,4 +47,4 @@ export const DropDownButtonIconEnd = () => (
   </Dropdown>
 )
 
-export default { component: Dropdown, title: 'Dropdown Button' }
+export default { component: Dropdown, title: 'Common/Dropdown Button' }

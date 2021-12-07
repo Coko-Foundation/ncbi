@@ -3,17 +3,18 @@ import PropTypes from 'prop-types'
 import styled from 'styled-components'
 import { Formik, Form } from 'formik'
 import * as yup from 'yup'
+import moment from 'moment'
 
 import { grid } from '@pubsweet/ui-toolkit'
 
 import ConstantsContext from '../../../app/constantsContext'
 import {
+  DateInputComponent as DateInput,
   EditorComponent as Editor,
   SelectComponent as Select,
-  TextFieldComponent as UITextField,
+  TextFieldComponent as TextField,
 } from '../../components/FormElements/FormikElements'
 import { Button } from '../../components/common'
-import DateFields from '../../components/DateFields'
 
 // #region styled
 const Wrapper = styled.div`
@@ -25,10 +26,6 @@ const Wrapper = styled.div`
   }
 `
 
-const TextField = styled(UITextField)`
-  margin-bottom: 0;
-`
-
 const ButtonWrapper = styled.div`
   display: flex;
   justify-content: end;
@@ -37,7 +34,10 @@ const ButtonWrapper = styled.div`
 
 const initialValues = {
   collectionType: '',
-  publicationDate: '',
+  dateOfPublication: {
+    startYear: null,
+    endYear: null,
+  },
   publisherLocation: '',
   publisherName: '',
   title: '',
@@ -48,7 +48,40 @@ const validations = yup.object().shape({
   title: yup.string().required('Title is required'),
   publisherLocation: yup.string().required('Publisher location is required'),
   publisherName: yup.string().required('Publisher name is required'),
-  publicationDate: yup.string().required('Publication date is required'),
+  dateOfPublication: yup
+    .object()
+    .shape({
+      startYear: yup.string().nullable(),
+      endYear: yup.string().nullable(),
+    })
+    .test(
+      'date-required',
+      'Date of publication is required',
+      function validateDateOfPublication(val) {
+        const { startYear, endYear } = val
+
+        let isValid = false
+
+        if (endYear) {
+          isValid =
+            moment(startYear, 'YYYY', true).isValid() &&
+            moment(endYear, 'YYYY', true).isValid()
+        } else {
+          isValid = moment(startYear, 'YYYY', true).isValid()
+        }
+
+        return isValid
+      },
+    )
+    .test(
+      'date-range-valid',
+      'End year should be the same or later than start year',
+      function validateDateOfPublication(val) {
+        const { startYear, endYear } = val
+        const isValid = endYear ? startYear <= endYear : true
+        return isValid
+      },
+    ),
 })
 
 const StepOne = props => {
@@ -88,7 +121,7 @@ const StepOne = props => {
 
           const {
             collectionType,
-            publicationDate,
+            dateOfPublication,
             publisherLocation,
             publisherName,
             title,
@@ -129,12 +162,12 @@ const StepOne = props => {
                 required
               />
 
-              <DateFields
-                field={{ name: 'publicationDate', value: publicationDate }}
+              <DateInput
+                field={{ name: 'dateOfPublication', value: dateOfPublication }}
                 form={formProps}
-                format="YYYY-YYYY"
-                label={s('form.publisherDate')}
-                name="publicationDate"
+                isDateRange
+                label={s('form.dateOfPublication')}
+                name="dateOfPublication"
                 required
               />
 

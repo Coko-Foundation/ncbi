@@ -19,67 +19,69 @@ type Collection {
 }
 
 type MetadataCollection {
-  catalogId: String
-  bookSeriesTitle: String
-  bookSeriesId: String
-  pub_id: String
-  pub_name: String
-  pub_loc: String
-  pub_date: DateTime
-  publicationType: String
+  applyCoverToBooks: Boolean
+  applyPermissionsToBooks: Boolean
+  applyPublisherToBooks: Boolean
+  author: [MetadataBookUser]
+  chapterProcessedSourceType: String
+  copyrightHolder: String
   copyrightStatement: String
   copyrightYear: String
-  copyrightHolder: String
-  openAccess: Boolean
-  licenceType: String
-  otherLicenceType: String
-  licenceStatement: String
-  ccLicenseType: String
-  otherLicenseType: String
-  licenseStatement: String
-  nlmId: String
-  custom: [Custom]
-  author: [MetadataBookUser]
   editor: [MetadataBookUser]
+  issn: String
+  licenseStatement: String
+  licenseType: String
+  nlmId: String
   notes: [MetadataNotes]
+  openAccess: Boolean
+  openAccessLicense: Boolean
+  otherLicenseType: String
+  pubDate: PubDate
+  pub_loc: String
+  pub_name: String
+  publisherBookSeriesTitle: String
+  sourceType: String
+  wholeBookSourceType: String
+}
+
+input MetadataCollectionInput {
+  applyCoverToBooks: Boolean
+  applyPermissionsToBooks: Boolean
+  applyPublisherToBooks: Boolean
+  author: [MetadataBookUserInput]
+  chapterProcessedSourceType: String
+  copyrightHolder: String
+  copyrightStatement: String
+  copyrightYear: String
+  editor: [MetadataBookUserInput]
+  issn: String
+  licenseStatement: String
+  licenseType: String
+  nlmId: String
+  notes: [MetadataNotesInput]
+  openAccess: Boolean
+  openAccessLicense: Boolean
+  otherLicenseType: String
+  pubDate: PubDateInput
+  pub_loc: String
+  pub_name: String
+  publisherBookSeriesTitle: String
+  sourceType: String
+  wholeBookSourceType: String
 }
 
 type MetadataNotes {
   type: String
   title: String
   description: String
-}
-
-input MetadataCollectionInput {
-  catalogId: String
-  bookSeriesTitle: String
-  bookSeriesId: String
-  pub_id: String
-  pub_date: DateTime
-  pub_loc: String
-  pub_name: String
-  publicationType: String
-  copyrightStatement: String
-  copyrightYear: String
-  copyrightHolder: String
-  openAccess: Boolean
-  licenceType: String
-  otherLicenceType: String
-  licenceStatement: String
-  ccLicenseType: String
-  otherLicenseType: String
-  licenseStatement: String
-  nlmId: String
-  custom: [CustomInput]
-  author: [MetadataBookUserInput]
-  editor: [MetadataBookUserInput]
-  notes: [MetadataNotesInput]
+  applyNotePdf: Boolean
 }
 
 input MetadataNotesInput {
-  type: String
+  type: String!
   title: String
-  description: String
+  description: String!
+  applyNotePdf: Boolean
 }
 
 type SettingsCollection {
@@ -91,7 +93,7 @@ type SettingsCollection {
   isCollectionGroup: Boolean
   orderBooksBy: String
   publisherUrl: String
-  toc: tocSettings
+  toc: TocCollectionSettings
   UKPMC: Boolean
 }
 
@@ -104,17 +106,17 @@ input SettingsCollectionInput {
   isCollectionGroup: Boolean
   orderBooksBy: String
   publisherUrl: String
-  toc: tocSettingsInput
+  toc: TocCollectionSettingsInput
   UKPMC: Boolean
 }
 
-type tocSettings {
+type TocCollectionSettings {
   contributors: Boolean
   publisher: String
   fullBookCitations: Boolean
 }
 
-input tocSettingsInput {
+input TocCollectionSettingsInput {
   contributors: Boolean
   publisher: String
   fullBookCitations: Boolean

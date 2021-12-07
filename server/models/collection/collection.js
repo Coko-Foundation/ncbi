@@ -15,7 +15,11 @@ const {
   boolean,
   booleanDefaultFalse,
   booleanNullable,
+  idNullable,
+  integerNullable,
+  string,
   stringNullable,
+  stringNullableDefaultNull,
 } = require('../_helpers/types')
 
 class Collection extends BaseModel {
@@ -61,65 +65,172 @@ class Collection extends BaseModel {
   static get schema() {
     return {
       properties: {
+        abstract: stringNullable,
+        abstractTitle: stringNullable,
+        alias: integerNullable,
         collectionType: {
           enum: ['bookSeries', 'funded'],
           type: 'string',
         },
         components: arrayOfIdsDefaultEmpty,
+        domain: stringNullable,
+
+        domainId: stringNullable,
+        fileCover: idNullable,
         metadata: {
+          additionalProperties: false,
           default: {
+            applyCoverToBooks: false,
+            applyPermissionsToBooks: false,
+            applyPublisherToBooks: false,
             author: [],
+            chapterProcessedSourceType: null,
+            copyrightHolder: null,
+            copyrightStatement: null,
+            copyrightYear: null,
             editor: [],
-            pub_date: null,
-            pub_loc: '',
-            pub_name: '',
-            copyrightStatement: '',
-            copyrightYear: '',
-            copyrightHolder: '',
-            openAccess: null,
-            licenceType: '',
-            otherLicenceType: '',
-            licenceStatement: '',
-            nlmId: '',
+            issn: null,
+            licenseStatement: null,
+            licenseType: null,
+            nlmId: null,
+            notes: [],
+            openAccess: false,
+            openAccessLicense: false,
+            otherLicenseType: null,
+            pubDate: {
+              date: {
+                day: null,
+                month: null,
+                year: null,
+              },
+              dateRange: {
+                startYear: null,
+                endYear: null,
+              },
+              dateType: null,
+              publicationFormat: null,
+            },
+            pub_loc: null,
+            pub_name: null,
+            publisherBookSeriesTitle: null,
+            sourceType: null,
+            wholeBookSourceType: null,
           },
           properties: {
+            applyCoverToBooks: booleanDefaultFalse,
+            applyPermissionsToBooks: booleanDefaultFalse,
+            applyPublisherToBooks: booleanDefaultFalse,
             author: {
               default: [],
               items: {
+                type: 'object',
+                additionalProperties: false,
                 properties: {
                   givenName: stringNullable,
                 },
-                type: ['object'],
               },
               type: 'array',
             },
+            chapterProcessedSourceType: stringNullableDefaultNull,
+            copyrightHolder: stringNullableDefaultNull,
+            copyrightStatement: stringNullableDefaultNull,
+            copyrightYear: stringNullableDefaultNull,
             editor: {
               default: [],
               items: {
+                type: 'object',
+                additionalProperties: false,
                 properties: {
                   givenName: stringNullable,
                   surname: stringNullable,
                   role: stringNullable,
                 },
-                type: ['object'],
               },
               type: 'array',
             },
-
-            pub_date: stringNullable,
-            pub_loc: stringNullable,
-            pub_name: stringNullable,
-            nlmId: stringNullable,
-            copyrightStatement: stringNullable,
-            copyrightYear: stringNullable,
-            copyrightHolder: stringNullable,
-            openAccess: booleanNullable,
-            licenceType: stringNullable,
-            otherLicenceType: stringNullable,
-            licenceStatement: stringNullable,
+            issn: stringNullableDefaultNull,
+            licenseStatement: stringNullableDefaultNull,
+            licenseType: stringNullableDefaultNull,
+            nlmId: stringNullableDefaultNull,
+            notes: {
+              type: 'array',
+              default: [],
+              items: {
+                type: 'object',
+                additionalProperties: false,
+                required: ['type', 'description'],
+                properties: {
+                  type: string,
+                  title: stringNullable,
+                  description: string,
+                  applyNotePdf: booleanNullable,
+                },
+              },
+            },
+            openAccess: booleanDefaultFalse,
+            openAccessLicense: booleanDefaultFalse,
+            otherLicenseType: stringNullableDefaultNull,
+            pubDate: {
+              type: 'object',
+              default: {
+                date: {
+                  day: null,
+                  month: null,
+                  year: null,
+                },
+                dateRange: {
+                  startYear: null,
+                  endYear: null,
+                },
+              },
+              properties: {
+                day: {
+                  type: 'object',
+                  default: {
+                    day: null,
+                    month: null,
+                    year: null,
+                  },
+                  properties: {
+                    day: stringNullableDefaultNull,
+                    month: stringNullableDefaultNull,
+                    year: stringNullableDefaultNull,
+                  },
+                },
+                dateRange: {
+                  type: 'object',
+                  default: {
+                    startYear: null,
+                    endYear: null,
+                  },
+                  properties: {
+                    startYear: stringNullableDefaultNull,
+                    endYear: stringNullableDefaultNull,
+                  },
+                },
+                dateType: {
+                  ...stringNullable,
+                  default: null,
+                  enum: ['pub', 'pubr', null],
+                },
+                publicationFormat: {
+                  ...stringNullable,
+                  default: null,
+                  enum: ['electronic', 'print', null],
+                },
+              },
+            },
+            pub_loc: stringNullableDefaultNull,
+            pub_name: stringNullableDefaultNull,
+            publisherBookSeriesTitle: stringNullableDefaultNull,
+            sourceType: stringNullableDefaultNull,
+            wholeBookSourceType: stringNullableDefaultNull,
           },
-          type: ['object'],
+          type: 'object',
         },
+        organisationId: idNullable,
+        ownerId: idNullable,
+        parentId: idNullable,
         settings: {
           additionalProperties: false,
           default: {
@@ -164,6 +275,7 @@ class Collection extends BaseModel {
           type: ['object'],
         },
         status: {
+          default: 'new-collection',
           enum: [
             'new-collection',
             'new-book',
@@ -184,45 +296,10 @@ class Collection extends BaseModel {
             'publish-failed',
             'new-version',
           ],
-          type: ['string', 'new-collection'],
+          type: 'string',
         },
-        ownerId: {
-          type: ['string', 'null'],
-          format: 'uuid',
-        },
-        organisationId: {
-          type: ['string', 'null'],
-          format: 'uuid',
-        },
-        workflow: {
-          type: ['string', 'null'],
-        },
-        parentId: {
-          type: ['string', 'null'],
-          format: 'uuid',
-        },
-        title: {
-          type: ['string', 'null'],
-        },
-        fileCover: {
-          format: 'uuid',
-          type: ['string', 'null'],
-        },
-        domainId: {
-          type: ['string', 'null'],
-        },
-        domain: {
-          type: ['string', 'null'],
-        },
-        abstract: {
-          type: ['string', 'null'],
-        },
-        abstractTitle: {
-          type: ['string', 'null'],
-        },
-        alias: {
-          type: ['integer', 'null'],
-        },
+        title: stringNullable,
+        workflow: stringNullable,
       },
       required: ['title'],
       type: 'object',

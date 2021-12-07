@@ -8,7 +8,10 @@ import {
   CREATE_COLLECTION,
   UPDATE_COLLECTION,
 } from '../graphql/createCollection'
-import { collectionSettingsToCollectionAPI } from './_helpers/collectionSettingsToApiConverter'
+import {
+  collectionSettingsToCollectionAPI,
+  collectionMetadataToCollectionAPI,
+} from './_helpers/collectionSettingsToApiConverter'
 import { Notification } from '../../ui/components'
 
 const CreateCollection = props => {
@@ -31,20 +34,26 @@ const CreateCollection = props => {
     const {
       title,
       collectionType,
-      publicationDate,
+      dateOfPublication,
       publisherLocation,
       publisherName,
     } = formData
 
+    const metadataToConvert = {
+      title,
+      dateOfPublication,
+      publisherLocation,
+      publisherName,
+    }
+
+    const convertedMetadata = collectionMetadataToCollectionAPI(
+      metadataToConvert,
+    )
+
     const input = {
       organisationId: organizationId,
-      title,
       collectionType,
-      metadata: {
-        pub_date: publicationDate,
-        pub_loc: publisherLocation,
-        pub_name: publisherName,
-      },
+      ...convertedMetadata,
     }
 
     return createCollection({ variables: { input } })

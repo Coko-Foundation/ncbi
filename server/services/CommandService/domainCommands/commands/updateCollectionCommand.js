@@ -76,6 +76,7 @@ class UpdateCommand {
       ).patchAndFetchById(this.id, {
         ...this.data,
         settings: merge(cloneDeep(model.settings), this.data.settings),
+        metadata: merge({}, model.metadata, this.data.metadata),
       })
 
       // These settings need to apply to all books that belong to the collection
