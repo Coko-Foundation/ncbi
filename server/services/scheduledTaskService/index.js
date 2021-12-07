@@ -8,14 +8,12 @@ const {
 const { uniqBy } = require('lodash')
 
 const {
-  Book,
   BookComponent,
-  BookComponentFile,
   Errors,
   NcbiNotificationMessage,
 } = require('@pubsweet/models')
 
-const { Domain } = require('..')
+const { Domain, Chapter } = require('..')
 
 const logger = getRawLogger()
 
@@ -60,7 +58,7 @@ class ScheduledTaskService {
 
           // eslint-disable-next-line no-plusplus
           for (let i = 0; i < stuckBc.length; i++) {
-            const { id, status, bookId } = stuckBc[i]
+            const { id, status } = stuckBc[i]
             logger.info(`********* Checking BookComponent ${id} **************`)
 
             const notProcessed = await NcbiNotificationMessage.expiredNotifications(
@@ -101,23 +99,18 @@ class ScheduledTaskService {
             logger.info(`Active Notifications: ${notifications.length}`)
 
             if (notProcessed.length > 0 && notifications.length === 0) {
-              await BookComponent.query(trx)
-                .patch({
-                  status: status === 'publishing' ? 'publish-failed' : 'failed',
-                })
-                .findOne({ id, status })
-
-              await BookComponentFile.query(trx)
-                .patch({
-                  status: status === 'publishing' ? 'publish-failed' : 'failed',
-                })
-                .where({ bookComponentId: id, status })
-
-              const book = await Book.query(trx).findOne({
-                id: bookId,
+              const bookComponent = await BookComponent.query(trx).findOne({
+                id,
+                status,
               })
 
-              await book.updateStatus(trx)
+              const chapterUpdate = new Chapter({
+                status: status === 'publishing' ? 'publish-failed' : 'failed',
+                bookComponent,
+                transaction: trx,
+              })
+
+              await chapterUpdate.executeCommand('updateStatus')
             }
           }
         })
