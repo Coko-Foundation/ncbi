@@ -42,6 +42,7 @@ const Wrapper = styled.div`
   display: flex;
   flex-direction: column;
   flex-grow: 1;
+  overflow-y: auto;
   padding: ${th('gridUnit')};
 `
 
@@ -226,7 +227,11 @@ const Files = ({ values = {}, canUpload }) => {
       return false
     }
 
-    if (sourceFiles.length > 0 && sourceFiles[0].status === 'new-upload') {
+    if (
+      sourceFiles.length > 0 &&
+      (sourceFiles[0].status === 'new-upload' ||
+        sourceFiles[0].status === 'failed')
+    ) {
       return false
     }
 
@@ -241,11 +246,17 @@ const Files = ({ values = {}, canUpload }) => {
   }
 
   const disableReloadPreview = () => {
+    if (status === 'failed' && convertedFile.length === 0) return true
+
     if (convertedFile.length === 0) {
       return true
     }
 
-    if (convertedFile.length > 0 && convertedFile[0].status === 'new-upload') {
+    if (
+      convertedFile.length > 0 &&
+      (convertedFile[0].status === 'new-upload' ||
+        convertedFile[0].status === 'failed')
+    ) {
       return false
     }
 
@@ -466,7 +477,6 @@ const Files = ({ values = {}, canUpload }) => {
                   versionName={versionName}
                 />
               </>
-
               {showBookShelfPdf && (
                 <SupplementaryFiles
                   checkboxColumn={checkboxColumn}
@@ -489,7 +499,6 @@ const Files = ({ values = {}, canUpload }) => {
                   versionName={versionName}
                 />
               )}
-
               <SupplementaryFiles
                 checkboxColumn={checkboxColumn}
                 deleteFileMutation={deleteFile}
@@ -504,7 +513,6 @@ const Files = ({ values = {}, canUpload }) => {
                 setSelectedRows={setSelectedRows}
                 versionName={versionName}
               />
-
               <Images
                 canUpload={canUpload}
                 checkboxColumn={checkboxColumn}
@@ -519,7 +527,6 @@ const Files = ({ values = {}, canUpload }) => {
                 setSelectedRows={setSelectedRows}
                 versionName={versionName}
               />
-
               <Support
                 checkboxColumn={checkboxColumn}
                 deleteFileMutation={deleteFile}
@@ -534,7 +541,6 @@ const Files = ({ values = {}, canUpload }) => {
                 setSelectedRows={setSelectedRows}
                 versionName={versionName}
               />
-
               <Review
                 checkboxColumn={checkboxColumn}
                 files={reviewsFiles || []}

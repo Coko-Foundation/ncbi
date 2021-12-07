@@ -56,14 +56,18 @@ class NcbiParse {
         .returning('*')
     }
 
-    const incomingMessage = new NcbiNotificationMessage({
-      jobId: id,
-      data: this.data,
-      topic,
-    })
+    if (topic === 'submit_package_receipt') {
+      const incomingMessage = new NcbiNotificationMessage({
+        jobId: id,
+        data: this.data,
+        topic,
+      })
 
-    // eslint-disable-next-line no-return-await
-    return await incomingMessage.save()
+      // eslint-disable-next-line no-return-await
+      return await incomingMessage.save()
+    }
+
+    return null
   }
 
   hasErrors() {

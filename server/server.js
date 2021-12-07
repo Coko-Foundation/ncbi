@@ -1,28 +1,15 @@
-const {
-  app,
-  cron,
-  logger: { getRawLogger },
-} = require('@coko/server')
+/* eslint-disable no-return-await */
+/* eslint-disable no-await-in-loop */
+const { app } = require('@coko/server')
 
-const logger = getRawLogger()
+// const connectKafka = require('./services/kafkaService/kafka')
 
-const connectKafka = require('./services/kafkaService/kafka')
-const { Domain } = require('./services')
+const ScheduledTaskService = require('./services/scheduledTaskService')
 
-connectKafka()
+// connectKafka()
 
-const task = cron.schedule(
-  '0 2 * * *',
-  async () => {
-    logger.info(`Start sending Toc xml to be previewed`)
-    const domain = new Domain({})
-    await domain.executeCommand('sendTocPMC')
-  },
-  {
-    scheduled: true,
-  },
-)
+ScheduledTaskService.sendTocXML('0 2 * * *', { scheduled: true })
 
-task.start()
+ScheduledTaskService.forcefailChapters('*/5 * * * *', { scheduled: true })
 
 module.exports = app

@@ -433,6 +433,36 @@ class BookComponent extends BaseModel {
       )
   }
 
+  async hasPublishedChildren() {
+    let published = []
+
+    const children = await BookComponent.query().whereIn(
+      'id',
+      this.bookComponents,
+    )
+
+    const filtered = children.filter(child => child.componentType === 'part')
+
+    const filterPublished = children.filter(
+      child =>
+        child.componentType !== 'part' &&
+        child.componentType !== 'toc' &&
+        child.status === 'published',
+    )
+
+    if (filterPublished.length > 0) {
+      published = published.concat(filterPublished)
+    }
+
+    published = published.concat(
+      await Promise.all(
+        filtered.map(async bc => await bc.hasPublishedChildren()),
+      ),
+    )
+
+    return published.length > 0 ? published.filter(pub => pub !== null) : null
+  }
+
   async createTeams(trx) {
     const { Team } = require('@pubsweet/models')
 

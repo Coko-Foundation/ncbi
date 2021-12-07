@@ -34,6 +34,7 @@ class FtpSubmitPackage extends HandleNcbiMessage {
           title: submitMeta.bookSubmitId,
           workflow: submitMeta.workflow,
           organisationId: this.organization.id,
+          collectionId: null,
           settings: {
             chapterIndependently: false,
             formatPublicationDate: 'YYYY',

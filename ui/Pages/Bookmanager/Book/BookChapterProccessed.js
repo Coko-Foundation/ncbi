@@ -409,7 +409,8 @@ const BookManagerPage = () => {
 
     if (
       item.sourceFiles.length > 0 &&
-      item.sourceFiles[0].status === 'new-upload'
+      (item.sourceFiles[0].status === 'new-upload' ||
+        item.sourceFiles[0].status === 'failed')
     ) {
       return false
     }
