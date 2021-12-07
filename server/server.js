@@ -2,11 +2,11 @@
 /* eslint-disable no-await-in-loop */
 const { app } = require('@coko/server')
 
-// const connectKafka = require('./services/kafkaService/kafka')
+const connectKafka = require('./services/kafkaService/kafka')
 
 const ScheduledTaskService = require('./services/scheduledTaskService')
 
-// connectKafka()
+connectKafka()
 
 ScheduledTaskService.sendTocXML('0 2 * * *', { scheduled: true })
 
