@@ -445,6 +445,10 @@ const BooksCollectionsPage = ({
                   value: 'submission-errors',
                   label: s('status.submissionErrors'),
                 },
+                {
+                  value: 'failed',
+                  label: s('status.failed'),
+                },
               ]}
               placeholder="Status"
             />
