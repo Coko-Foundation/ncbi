@@ -67,10 +67,20 @@ type MetadataBook {
 }
 
 type PubDate {
-  dateType: String # pub, pubr
-  publicationFormat: String #electronic, print
+  dateType: DateType
+  publicationFormat: PublicationFormat
   date: Date
   dateRange: DateRange
+}
+
+enum DateType {
+  pub
+  pubr
+}
+
+enum PublicationFormat {
+  electronic
+  print
 }
 
 type Date {
@@ -255,7 +265,6 @@ input MetadataBookInput {
   otherLicenceType: String
   licenceStatement: String
   nlmId: String
-  # custom: [CustomInput]
 }
 
 input PubDateInput {
@@ -274,11 +283,6 @@ input DateValueInput {
 input DateRangeInput {
   startYear: String
   endYear: String
-}
-
-input CustomInput {
-  type: String
-  value: String
 }
 
 input MetadataBookUserInput {

@@ -169,9 +169,7 @@ class Book extends BaseModel {
               },
               type: 'array',
             },
-            language: {
-              type: string,
-            },
+            language: string,
             pubDate: {
               additionalProperties: false,
               default: {
@@ -334,14 +332,14 @@ class Book extends BaseModel {
             'error', // TODO deprecated after changing the errors
             'new-version',
           ],
-          type: string,
+          ...string,
         },
         title: stringNullable,
         subTitle: stringNullable,
         altTitle: stringNullable,
         workflow: {
           default: 'word',
-          type: string,
+          ...string,
         },
         alias: integerNullable,
       },

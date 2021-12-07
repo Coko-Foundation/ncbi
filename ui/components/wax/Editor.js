@@ -5,14 +5,14 @@ import config from './config'
 import layout from './layout'
 
 // eslint-disable-next-line react/prop-types
-const Editor = ({ onChange, value, inline, ...props }) => {
+const Editor = ({ onChange, value, inline, ...rest }) => {
   return (
     <Wax
       config={inline ? configInline : config}
       layout={layout}
       onChange={data => onChange(data)}
       value={value}
-      {...props}
+      {...rest}
     />
   )
 }

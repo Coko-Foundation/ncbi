@@ -3,8 +3,8 @@ import React, { useMemo } from 'react'
 import styled, { css } from 'styled-components'
 import { ErrorMessage } from 'formik'
 
-import { TextField, TextArea } from '@pubsweet/ui'
-import { fadeIn, th } from '@pubsweet/ui-toolkit'
+import { TextField as UITextField, TextArea } from '@pubsweet/ui'
+import { fadeIn, grid, th } from '@pubsweet/ui-toolkit'
 
 import {
   Checkbox,
@@ -16,7 +16,7 @@ import {
   DateInput,
 } from '../common'
 
-import Editor from '../wax/Editor'
+import Editor from '../wax/EditorCustom'
 
 // #region styled
 
@@ -49,38 +49,82 @@ const FieldWithError = styled.div`
 `
 
 const EditorWrapper = styled.div`
+  > div:nth-child(2) {
+    ${props =>
+      props.disabled &&
+      css`
+        cursor: not-allowed;
+      `}
+  }
+
   /* wax toolbar */
   > div:nth-child(2) > div:first-child {
+    margin: 0;
     z-index: 0;
+
+    button {
+      ${props =>
+        props.disabled &&
+        css`
+          /* background-color: ${th('colorBackgroundHue')}; */
+          cursor: not-allowed;
+          pointer-events: none;
+        `}
+    }
   }
 
   div[contenteditable] {
     line-height: ${th('lineHeightBase')};
+    margin: 0;
+
+    p {
+      margin: ${grid(1)} 0;
+    }
+  }
+
+  div[contenteditable='false'] {
+    background-color: ${th('colorBackgroundHue')};
   }
 `
 
+const TextField = styled(UITextField)`
+  margin-bottom: 0;
+
+  input {
+    ${props =>
+      props.disabled &&
+      css`
+        background-color: ${th('colorBackgroundHue')};
+        cursor: not-allowed;
+      `}
+  }
+`
 // #endregion styled
 
 const showError = (name, form) =>
   form.errors[name] && (form.submitCount > 0 || form.touched[name])
 
-export const TextFieldComponent = ({
-  description,
-  field,
-  form,
-  label,
-  ...props
-}) => {
-  const { className, inline, value, required, type } = props
+export const TextFieldComponent = props => {
+  const {
+    className,
+    description,
+    disabled,
+    field,
+    form,
+    inline,
+    label,
+    value,
+    required,
+    type,
+    ...rest
+  } = props
+
   const { handleBlur, handleChange } = form
-  const { name } = { ...field }
+  const { name } = field
 
   const showThisError = showError(name, form)
 
-  const validationStatus = () => {
-    if (showThisError) return 'error'
-    return 'default'
-  }
+  const validationStatus = showThisError ? 'error' : 'default'
 
   return (
     <Wrapper className={className} inline={inline}>
@@ -94,13 +138,14 @@ export const TextFieldComponent = ({
       )}
 
       <TextField
+        disabled={disabled}
         name={name}
         onBlur={handleBlur}
         onChange={handleChange}
         type={type}
-        validationStatus={validationStatus()}
+        validationStatus={validationStatus}
         value={value}
-        {...props}
+        {...rest}
         {...field}
       />
 
@@ -117,7 +162,9 @@ export const SelectComponent = ({
   options,
   ...rest
 }) => {
-  const { setFieldValue } = form
+  const { setFieldTouched, setFieldValue } = form
+
+  const handleBlur = () => setFieldTouched(name)
 
   const handleChange = selected => {
     if (selected) {
@@ -146,6 +193,7 @@ export const SelectComponent = ({
         hasError={hasError}
         multiple={multiple}
         name={name}
+        onBlur={handleBlur}
         onChange={handleChange}
         options={options}
         value={selectValue}
@@ -160,28 +208,31 @@ export const SelectComponent = ({
 export const ToggleComponent = ({
   className,
   field,
-  form: { setFieldValue, setFieldTouched },
+  form,
   onClick,
   ...rest
-}) => (
-  <Wrapper>
-    <Toggle
-      checked={field.value}
-      className={className}
-      name={field.name}
-      {...field}
-      onClick={value => {
-        setFieldTouched(field.name)
-        setFieldValue(field.name, !field.value)
+}) => {
+  const { name, value } = field
+  const { setFieldTouched, setFieldValue } = form
 
-        if (onClick) {
-          onClick(!field.value)
-        }
-      }}
-      {...rest}
-    />
-  </Wrapper>
-)
+  const handleClick = v => {
+    setFieldTouched(name)
+    setFieldValue(name, v)
+    if (onClick) onClick(v)
+  }
+
+  return (
+    <Wrapper>
+      <Toggle
+        checked={value}
+        className={className}
+        onClick={handleClick}
+        {...field}
+        {...rest}
+      />
+    </Wrapper>
+  )
+}
 
 export const CheckBoxComponent = ({
   field,
@@ -208,10 +259,7 @@ export const TextAreaFieldComponent = ({ field, form, ...props }) => {
 
   const showThisError = showError(name, form)
 
-  const validationStatus = () => {
-    if (showThisError) return 'error'
-    return 'default'
-  }
+  const validationStatus = showThisError ? 'error' : 'default'
 
   return (
     <Wrapper className={className} inline={inline}>
@@ -219,7 +267,7 @@ export const TextAreaFieldComponent = ({ field, form, ...props }) => {
 
       <FieldWithError>
         <TextArea
-          validationStatus={validationStatus()}
+          validationStatus={validationStatus}
           value={value}
           {...props}
           {...field}
@@ -235,14 +283,26 @@ export const DateInputComponent = props => {
   const { field, form, ...rest } = props
 
   const { name, value } = field
-  const { setFieldValue } = form
+  const { setFieldTouched, setFieldValue } = form
 
-  const handleChange = v => {
-    setFieldValue(name, v)
-  }
+  const showThisError = showError(name, form)
+  const handleBlur = () => setFieldTouched(name)
+  const handleChange = v => setFieldValue(name, v)
 
+  const validationStatus = showThisError ? 'error' : 'default'
   return (
-    <DateInput name={name} onChange={handleChange} value={value} {...rest} />
+    <div>
+      <DateInput
+        name={name}
+        onBlur={handleBlur}
+        onChange={handleChange}
+        validationStatus={validationStatus}
+        value={value}
+        {...rest}
+      />
+
+      <ErrorMessage component={Error} name={name} />
+    </div>
   )
 }
 
@@ -297,25 +357,31 @@ export const RadioComponent = props => {
 }
 
 export const EditorComponent = props => {
-  const { field, form, label, required, ...rest } = props
-  const { name, value } = props
-  const { setFieldValue } = form
+  const { disabled, field, form, label, required, ...rest } = props
+  const { name, value } = field
+  const { setFieldTouched, setFieldValue } = form
+
+  const handleBlur = () => setFieldTouched(name)
+  const handleChange = data => setFieldValue(name, data)
 
   const Wax = useMemo(
     () => (
       <Editor
         inline
+        key={disabled}
         name={name}
-        onChange={data => setFieldValue(name, data)}
+        onBlur={handleBlur}
+        onChange={handleChange}
+        readonly={disabled}
         value={value}
         {...rest}
       />
     ),
-    [],
+    [disabled],
   )
 
   return (
-    <EditorWrapper>
+    <EditorWrapper disabled={disabled}>
       <Label required={required} value={label} />
       {Wax}
       <ErrorMessage component={Error} name={name} />

@@ -3,7 +3,6 @@ import React from 'react'
 import { Tabs } from '../../../../components'
 
 import { InformationMetaTab, ContributersMetaTab } from '../Form'
-import { Permissions } from '../../../Collectionmanager/Form'
 
 const BookMetadataTabs = ({ book, formikFormRef, setBookData }) => {
   const sections = [
@@ -35,13 +34,7 @@ const BookMetadataTabs = ({ book, formikFormRef, setBookData }) => {
     {
       label: 'Permissions',
       key: '#permissions',
-      content: (
-        <Permissions
-          formikFormRef={formikFormRef}
-          setData={setBookData}
-          values={book}
-        />
-      ),
+      content: <div>Permissions Todo</div>,
     },
 
     {

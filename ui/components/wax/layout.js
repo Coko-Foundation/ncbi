@@ -50,7 +50,7 @@ const WaxSurfaceScroll = styled.div`
   overflow-y: none;
   position: relative;
   width: 100%;
-  /* PM styles  for main content*/
+  /* PM styles for main content*/
 
   /* stylelint-disable-next-line order/properties-alphabetical-order */
   ${EditorElements}

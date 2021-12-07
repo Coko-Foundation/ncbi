@@ -4,9 +4,15 @@
 import React, { useImperativeHandle, useRef } from 'react'
 import { DragSource, DropTarget } from 'react-dnd'
 import { Field } from 'formik'
-import { th } from '@pubsweet/ui-toolkit'
+import { grid, th } from '@pubsweet/ui-toolkit'
 import styled from 'styled-components'
-import { DeleteIcon, Icon, TextFieldComponent } from '../../../../components'
+
+import { Button as UIButton, Icon } from '../../../../components/common'
+import { TextFieldComponent } from '../../../../components/FormElements/FormikElements'
+
+const Wrapper = styled.div`
+  margin-bottom: ${grid(1)};
+`
 
 const FlexRow = styled.div`
   align-items: left;
@@ -18,6 +24,7 @@ const FlexRow = styled.div`
 
 const RowItemCounter = styled.div`
   align-items: center;
+  cursor: move;
   display: flex;
   flex-flow: row nowrap;
   height: 36px;
@@ -30,24 +37,16 @@ const RowItemCounter = styled.div`
   word-break: break-word;
 `
 
-const RowItemDelete = styled.div`
-  align-content: center;
-  align-items: center;
-  display: flex;
-  flex-flow: row nowrap;
-  justify-content: center;
-  margin-left: calc(${th('gridUnit')} * 2);
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  width: 3%;
-  word-break: break-word;
+const Button = styled(UIButton)`
+  margin: 0;
+  padding: 1px 12px;
 `
 
 const RowItem = styled.div`
   display: flex;
   height: 36px;
+  margin-right: ${grid(1)};
   min-width: 176px;
-  padding: 8px;
   white-space: nowrap;
   width: ${props => (props.singleColumn ? '40%' : ' 176px')};
   word-break: break-word;
@@ -58,73 +57,67 @@ const UiTableField = styled(Field)`
   flex-flow: row wrap;
   height: calc(${th('gridUnit')} * 4);
   width: ${props => props.width};
-
-  input {
-    display: block;
-    width: 100%;
-  }
 `
 
-const style = {
-  cursor: 'move',
-}
+const Row = React.forwardRef((props, ref) => {
+  const {
+    arrayHelpers,
+    columns,
+    connectDragSource,
+    connectDropTarget,
+    disabled,
+    index,
+    name,
+  } = props
 
-const Row = React.forwardRef(
-  (
-    {
-      arrayHelpers,
-      index,
-      name,
-      connectDragSource,
-      connectDropTarget,
-      columns,
-    },
-    ref,
-  ) => {
-    const elementRef = useRef(null)
-    connectDragSource(elementRef)
-    connectDropTarget(elementRef)
+  const elementRef = useRef(null)
+  connectDragSource(elementRef)
+  connectDropTarget(elementRef)
 
-    useImperativeHandle(ref, () => ({
-      getNode: () => elementRef.current,
-    }))
+  useImperativeHandle(ref, () => ({
+    getNode: () => elementRef.current,
+  }))
 
-    return (
-      <div>
-        <FlexRow>
-          <RowItemCounter ref={elementRef} style={{ ...style }}>
-            <Icon color="#686868" size={2}>
-              move
-            </Icon>
-            {index + 1}
-          </RowItemCounter>
-          <UiTableField name={`${name}[${index}].id`} type="hidden" />
+  const deleteRow = () => arrayHelpers.remove(index)
 
-          {columns.map(col => (
+  return (
+    <Wrapper>
+      <FlexRow>
+        <RowItemCounter ref={elementRef}>
+          <Icon color="#686868" size={2}>
+            move
+          </Icon>
+
+          {index + 1}
+        </RowItemCounter>
+
+        <UiTableField name={`${name}[${index}].id`} type="hidden" />
+
+        {columns.map(col => {
+          return (
             <RowItem key={`col-${col.key}`} singleColumn={columns.length === 1}>
               <UiTableField
                 component={TextFieldComponent}
+                disabled={disabled}
                 name={`${name}[${index}].${col.key}`}
                 placeholder={col.placeholder || ''}
               />
             </RowItem>
-          ))}
+          )
+        })}
 
-          <RowItemDelete>
-            <DeleteIcon
-              color="#fff"
-              onClick={() => {
-                arrayHelpers.remove(index)
-              }}
-            >
-              trash
-            </DeleteIcon>
-          </RowItemDelete>
-        </FlexRow>
-      </div>
-    )
-  },
-)
+        <Button
+          disabled={disabled}
+          icon="trash-2"
+          onClick={deleteRow}
+          status="danger"
+        >
+          Delete
+        </Button>
+      </FlexRow>
+    </Wrapper>
+  )
+})
 
 export default DropTarget(
   'Row',

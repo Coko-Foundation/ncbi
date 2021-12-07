@@ -1,170 +1,115 @@
-/* eslint-disable no-param-reassign */
-/* eslint-disable react/prop-types */
-import React, { useState, useRef } from 'react'
+import React, { useState, useRef, useContext } from 'react'
+import PropTypes from 'prop-types'
 import styled from 'styled-components'
-import { omit, cloneDeep } from 'lodash'
-import { useMutation } from '@apollo/client'
 
 import { th, darken } from '@pubsweet/ui-toolkit'
 
 import {
+  Button,
+  ButtonGroup,
+  DragAndDrop,
+  FixedLoader,
   Modal,
   ModalBody,
   ModalFooter,
   ModalHeader,
-  DragAndDrop,
-  Button,
-  Notification,
-  FixedLoader,
 } from '../../../components'
-import query from '../graphql'
-
-import { CollectionMetadataTabs } from '../Tabs'
+import CollectionMetaForm from '../Form/CollectionMetaForm'
+import ConstantsContext from '../../../../app/constantsContext'
+import DisplayInlineEditor from '../../../components/wax/DisplayInlneEditor'
 
 const CollectionTitle = styled.span`
   color: ${darken('colorPrimary', 0.5)};
   font-family: ${th('fontInterface')};
 `
 
-export default ({ collection }) => {
-  if (!collection) return null
+const CollectionMetadata = props => {
+  const { data, loading, isSaving, update } = props
+
   const [modalIsOpen, setIsOpen] = useState(false)
+  const { s } = useContext(ConstantsContext)
+  const formRef = useRef(null)
 
-  const [collectionData, setcollectionData] = useState(cloneDeep(collection))
-
-  if (!collection.metadata.notes) collectionData.metadata.notes = []
-  if (!collection.metadata.author) collectionData.metadata.author = []
-  if (!collection.metadata.editor) collectionData.metadata.editor = []
-
-  const modalRef = useRef(null)
-
-  const [updateCollectionMeta, { loading }] = useMutation(
-    query.UPDATE_COLLECTION,
-    {},
-  )
-
-  const submitMetadata = async () => {
-    const formData = await modalRef.current.triggerSave()
-
-    const submitData = cloneDeep(formData)
-
-    submitData.metadata.author = formData.metadata.author.map(item =>
-      omit(item, ['__typename', 'id']),
-    )
-
-    submitData.metadata.editor = formData.metadata.editor.map(item =>
-      omit(item, ['__typename', 'id']),
-    )
-
-    if (submitData) {
-      updateCollectionMeta({
-        update: (store, { data: { updateCollection } }) => {
-          const data = store.readQuery({
-            query: query.GET_COLLECTION,
-            variables: {
-              id: collection.id,
-            },
-          })
-
-          const updatedDAta = { getCollection: {} }
-
-          updatedDAta.getCollection = {
-            ...data.getCollection,
-            updateCollection,
-          }
-
-          // Write our data back to the cache.
-          store.writeQuery({
-            data: updatedDAta,
-            query: query.GET_COLLECTION,
-            variables: {
-              id: collection.id,
-            },
-          })
-        },
-        variables: {
-          id: collectionData.id,
-          input: omit(submitData, [
-            'id',
-            'books',
-            'organisation',
-            'settings',
-            'updated',
-            'workflow',
-          ]),
-        },
-      })
-        .then(res => {
-          setIsOpen(false)
-
-          Notification({
-            type: 'success',
-            message: 'Metadata were updated successfully',
-          })
-        })
-        .catch(res => {
-          Notification({
-            type: 'danger',
-            message: 'Metadata could not be saved',
-          })
-        })
-    }
+  const handleSubmit = async () => {
+    formRef.current.handleSubmit()
   }
 
-  const closeModal = () => {
-    setIsOpen(false)
-  }
+  const toggleModal = () => setIsOpen(!modalIsOpen)
 
   return (
     <>
       <Button
         data-test-id="collectionMetadata"
-        onClick={e => {
-          setIsOpen(true)
-        }}
+        onClick={toggleModal}
         outlined
         status="primary"
       >
-        Metadata
+        {s('form.metadata')}
       </Button>
 
-      <Modal fullSize isOpen={modalIsOpen} onClose={closeModal}>
-        <ModalHeader hideModal={closeModal}>
-          Metadata: <CollectionTitle>{collection.title}</CollectionTitle>
+      <Modal fullSize isOpen={modalIsOpen} onClose={toggleModal}>
+        <ModalHeader hideModal={toggleModal}>
+          Metadata:{' '}
+          <CollectionTitle>
+            <DisplayInlineEditor content={data.title} />
+          </CollectionTitle>
         </ModalHeader>
+
         <ModalBody noPadding>
           <DragAndDrop>
-            <CollectionMetadataTabs
-              collection={collectionData}
-              modalFormRef={modalRef}
-              setcollectionData={setcollectionData}
+            <CollectionMetaForm
+              initialFormValues={data}
+              innerRef={formRef}
+              isSaving={isSaving}
+              onSubmit={update}
             />
           </DragAndDrop>
         </ModalBody>
-        <ModalFooter>
-          <Button
-            color={th('colorPrimary')}
-            data-test-id="save-collection-metadata"
-            disabled={loading}
-            onClick={submitMetadata}
-            outline
-            status="primary"
-          >
-            {loading ? 'Saving...' : 'Save'}
-          </Button>
 
-          <Button
-            color={th('colorPrimary')}
-            data-test-id="cancel-collection-metadata"
-            onClick={() => setIsOpen(false)}
-            outlined
-            size="small"
-          >
-            {loading ? 'Close' : 'Cancel'}
-          </Button>
+        <ModalFooter>
+          <ButtonGroup>
+            <Button
+              color={th('colorPrimary')}
+              data-test-id="save-collection-metadata"
+              disabled={isSaving}
+              loading={isSaving}
+              onClick={handleSubmit}
+              outline
+              status="primary"
+            >
+              {loading ? s('form.saving') : s('form.save')}
+            </Button>
+
+            <Button
+              color={th('colorPrimary')}
+              data-test-id="cancel-collection-metadata"
+              onClick={() => setIsOpen(false)}
+              outlined
+              size="small"
+            >
+              {loading ? s('form.close') : s('form.cancel')}
+            </Button>
+          </ButtonGroup>
         </ModalFooter>
       </Modal>
-      {loading && <FixedLoader title="Saving collection metadata..." />}
+
+      {loading && <FixedLoader title={s('form.savingCollectionMeta')} />}
     </>
   )
 }
+
+CollectionMetadata.propTypes = {
+  /* eslint-disable-next-line react/forbid-prop-types */
+  data: PropTypes.object,
+  loading: PropTypes.bool,
+  isSaving: PropTypes.bool,
+  update: PropTypes.func.isRequired,
+}
+
+CollectionMetadata.defaultProps = {
+  data: {},
+  loading: false,
+  isSaving: false,
+}
+
+export default CollectionMetadata

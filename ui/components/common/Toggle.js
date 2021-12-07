@@ -172,7 +172,7 @@ const Toggle = ({
     >
       <div>{note && <Note compact content={note} />}</div>
 
-      <ToggleWrapper>
+      <ToggleWrapper disabled={disabled || isLocked}>
         {labelPosition === 'left' && LabelPart}
 
         <SideWrapper>

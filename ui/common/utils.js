@@ -711,3 +711,54 @@ export const XMLBulkUploadText = () => (
     </div>
   </div>
 )
+
+export const validateDate = ({ dateType, date, dateRange }) => {
+  let isValidDate = false
+
+  if (date || dateRange) {
+    if (dateType === 'pub') {
+      const { day, month, year } = date
+
+      if (!day && !month && year) {
+        isValidDate = moment(`${year}`, 'YYYY', true).isValid()
+      } else if (!day && month && year) {
+        isValidDate = moment(`${month}/${year}`, 'MM/YYYY', true).isValid()
+      } else if (day && month && year) {
+        isValidDate = moment(
+          `${day}/${month}/${year}`,
+          'DD/MM/YYYY',
+          true,
+        ).isValid()
+      }
+
+      if (!year) {
+        return `Date is required`
+      }
+
+      if (year && !isValidDate) {
+        return `Not a valid date`
+      }
+    } else {
+      const { startYear, endYear } = dateRange
+
+      if (startYear && endYear) {
+        isValidDate =
+          moment(startYear, 'YYYY', true).isValid() &&
+          moment(endYear, 'YYYY', true).isValid() &&
+          startYear <= endYear
+      } else {
+        isValidDate = moment(startYear, 'YYYY', true).isValid()
+      }
+
+      if (!startYear) {
+        return `Date is required`
+      }
+
+      if (startYear && !isValidDate) {
+        return `Not a valid date range`
+      }
+    }
+  }
+
+  return null
+}

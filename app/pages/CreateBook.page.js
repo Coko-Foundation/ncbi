@@ -209,6 +209,7 @@ const CreateBook = props => {
           label: collection.title,
           organization: collection.organisation.name,
           isOwnCollection: false,
+          tag: collection.organisation.name,
         }),
       )
 

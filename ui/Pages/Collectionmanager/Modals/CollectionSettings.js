@@ -12,6 +12,7 @@ import {
 } from '../../../components'
 import { CollectionSettingsForm } from '../index'
 import BookSettingsTemplateChooser from '../../Dashboard/BookSettingsTemplateChooser'
+import DisplayInlineEditor from '../../../components/wax/DisplayInlneEditor'
 
 const Modal = styled(UIModal)`
   height: 810px;
@@ -134,13 +135,9 @@ const CollectionSettings = props => {
         Settings
       </Button>
 
-      <Modal
-        isOpen={modalIsOpen}
-        // isOpen
-        onClose={toggleModal}
-      >
+      <Modal isOpen={modalIsOpen} onClose={toggleModal}>
         <ModalHeader hideModal={toggleModal}>
-          Settings: {collectionTitle}
+          Settings: <DisplayInlineEditor content={collectionTitle} />
         </ModalHeader>
 
         <ModalBody>{body}</ModalBody>

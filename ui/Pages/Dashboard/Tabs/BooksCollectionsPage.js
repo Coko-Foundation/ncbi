@@ -13,6 +13,7 @@ import { grid } from '@pubsweet/ui-toolkit'
 import query from '../graphql'
 import ConstantsContext from '../../../../app/constantsContext'
 import { Table } from '../../../components/Datatable'
+import DisplayInlineEditor from '../../../components/wax/DisplayInlneEditor'
 
 import {
   Button,
@@ -210,13 +211,7 @@ const BooksCollectionsPage = ({
     {
       cellRenderer: () => ({ cellData, rowData }) => (
         <TitleWrap>
-          <strong>
-            <div
-              // eslint-disable-next-line react/no-danger
-              dangerouslySetInnerHTML={{ __html: cellData }}
-              title={cellData}
-            />
-          </strong>
+          <DisplayInlineEditor content={cellData} />
           <span> {rowData.organisation?.name}</span>
         </TitleWrap>
       ),

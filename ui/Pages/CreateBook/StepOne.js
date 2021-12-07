@@ -4,10 +4,10 @@ import styled from 'styled-components'
 import { Formik, Form } from 'formik'
 import * as yup from 'yup'
 import { v4 as uuid } from 'uuid'
-import { components } from 'react-select'
 
-import { grid, th } from '@pubsweet/ui-toolkit'
+import { grid } from '@pubsweet/ui-toolkit'
 
+import ConstantsContext from '../../../app/constantsContext'
 import { Button } from '../../components/common'
 import FormSection from '../../components/common/FormSection'
 import {
@@ -15,7 +15,6 @@ import {
   RadioComponent as Radio,
   TextFieldComponent as UITextField,
 } from '../../components/FormElements/FormikElements'
-import ConstantsContext from '../../../app/constantsContext'
 
 // #region styled
 const Wrapper = styled.div`
@@ -35,25 +34,6 @@ const ButtonWrapper = styled.div`
   display: flex;
   justify-content: end;
 `
-
-const CustomOptionWrapper = styled.div`
-  display: flex;
-  justify-content: space-between;
-`
-
-const CustomOptionLabel = styled.div`
-  display: inline;
-`
-
-const CustomOptionOrganization = styled.div`
-  background-color: gray;
-  border-radius: 3px;
-  color: ${th('colorTextReverse')};
-  display: inline;
-  font-size: ${th('fontSizeBaseSmall')};
-  line-height: ${th('lineHeightBaseSmall')};
-  padding: ${grid(0.25)};
-`
 // #endregion styled
 
 // #region form-setup
@@ -72,26 +52,6 @@ const validations = yup.object().shape({
   title: yup.string().required('Title is required'),
 })
 // #endregion form-setup
-
-/* eslint-disable react/prop-types */
-const CustomOption = ({ children, data, ...rest }) => {
-  const { label, organization, isOwnCollection } = data
-
-  return (
-    <components.Option data={data} {...rest}>
-      <CustomOptionWrapper>
-        <CustomOptionLabel>{label}</CustomOptionLabel>
-
-        {!isOwnCollection && (
-          <CustomOptionOrganization>
-            Organization: {organization}
-          </CustomOptionOrganization>
-        )}
-      </CustomOptionWrapper>
-    </components.Option>
-  )
-}
-/* eslint-enable react/prop-types */
 
 const StepOne = props => {
   const {
@@ -267,9 +227,6 @@ const StepOne = props => {
                 />
 
                 <Select
-                  components={{
-                    Option: CustomOption,
-                  }}
                   disabled={
                     isFunderOrganization &&
                     isPublisherOrganization &&
@@ -277,6 +234,7 @@ const StepOne = props => {
                   }
                   field={{ name: 'collection', value: collection }}
                   form={formProps}
+                  hasHtmlLabels
                   isClearable
                   label="Collection"
                   options={finalCollectionOptions}
