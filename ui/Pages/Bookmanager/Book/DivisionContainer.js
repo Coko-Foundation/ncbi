@@ -23,7 +23,7 @@ class Container extends Component {
     const {
       isOver,
       testId,
-      canDrag,
+      canDragItemsInDivision,
       pushCard,
       collapsed,
       divisionName,
@@ -40,6 +40,7 @@ class Container extends Component {
       setSelectedRows,
       updateOrder,
       rowComponent = Row,
+      allowedStatusesToMove,
     } = this.props
 
     if (isOver) {
@@ -52,8 +53,9 @@ class Container extends Component {
           (bookComponent, i) =>
             bookComponent.title && (
               <BookComponentRow
+                allowedStatusesToMove={allowedStatusesToMove}
                 book={book}
-                canDrag={canDrag}
+                canDragItemsInDivision={canDragItemsInDivision}
                 changeSection={pushCard}
                 collapsedParts={collapsed}
                 divisionName={divisionName}

@@ -1,15 +1,28 @@
 /* eslint-disable react/destructuring-assignment */
 /* eslint-disable react/prop-types */
 import React, { Component } from 'react'
-import _ from 'lodash'
+import { map } from 'lodash'
 // import Row from './Row'
 
-const canDragComp = (comp, canDrag, divisionName, workflow) => {
-  if (divisionName !== 'body' || comp.componentType === 'part') return true
-  if (workflow === 'xml') return canDrag
-  if (!['loading-preview', 'loading-errors', 'preview'].includes(comp.status))
+const canDragComp = ({
+  allowedStatusesToMove,
+  row,
+  canDragItemsInDivision,
+  divisionName,
+  workflow,
+}) => {
+  const { componentType, status } = row
+  // always allow drag for parts and  any component in front & back Matter
+  if (divisionName !== 'body' || componentType === 'part') return true
+  // if XML allow if its in settings
+  if (workflow === 'xml') return canDragItemsInDivision
+
+  // Allowed list of statuses of components to drag and drop
+  if (!allowedStatusesToMove.includes(status)) {
     return false
-  return canDrag
+  }
+
+  return canDragItemsInDivision
 }
 
 const disableCheck = comp => {
@@ -50,33 +63,39 @@ class BookComponentRow extends Component {
       setPartModalValues,
       rowComponent: RowComponent,
       updateOrder,
+      canDragItemsInDivision,
+      divisionName,
+      changeSection,
+      listId,
+      selectedRows,
+      allowedStatusesToMove,
     } = this.props
 
-    // const allowClick = rowData => rowData.componentType === 'part'
-
+    const workflow = book?.workflow
     return (
       <RowComponent
         book={book}
-        canDrag={canDragComp(
+        canDrag={canDragComp({
           row,
-          this.props.canDrag,
-          this.props.divisionName,
-          book?.workflow,
-        )}
-        changeSection={this.props.changeSection}
+          canDragItemsInDivision,
+          divisionName,
+          workflow,
+          allowedStatusesToMove,
+        })}
+        changeSection={changeSection}
         check={this.check}
         collapsed={
           collapsedParts && collapsedParts.findIndex(x => x === row.id) > -1
         }
         disableCheck={disableCheck(row)}
-        divisionName={this.props.divisionName}
+        divisionName={divisionName}
         index={index}
         key={`l0${row.id}`}
-        listId={this.props.listId}
+        listId={listId}
         onRowClick={onRowClick}
         props={this.props}
         row={row}
-        selectedRows={this.props.selectedRows}
+        selectedRows={selectedRows}
         setCollapsed={() => setCollapsed(row.id)}
         setPartIsOpen={setPartIsOpen}
         setPartModalValues={setPartModalValues}
@@ -84,31 +103,33 @@ class BookComponentRow extends Component {
         updateOrder={updateOrder}
       >
         {row.children &&
-          _.map(row.children, (rowL1, keyL1) => (
+          map(row.children, (rowL1, keyL1) => (
             <RowComponent
               book={book}
-              canDrag={canDragComp(
-                rowL1,
-                this.props.canDrag,
-                this.props.divisionName,
-              )}
-              changeSection={this.props.changeSection}
+              canDrag={canDragComp({
+                allowedStatusesToMove,
+                row: rowL1,
+                canDragItemsInDivision,
+                divisionName,
+                workflow,
+              })}
+              changeSection={changeSection}
               check={this.check}
               collapsed={
                 collapsedParts &&
                 collapsedParts.findIndex(x => x === rowL1.id) > -1
               }
               disableCheck={disableCheck(rowL1)}
-              divisionName={this.props.divisionName}
+              divisionName={divisionName}
               index={keyL1}
               key={`l1${rowL1.id}`}
-              listId={this.props.listId}
+              listId={listId}
               // index={`${index}.${keyL1}`}
               marginChildren="30px"
               onRowClick={onRowClick}
               props={this.props}
               row={rowL1}
-              selectedRows={this.props.selectedRows}
+              selectedRows={selectedRows}
               setCollapsed={() => setCollapsed(rowL1.id)}
               setPartIsOpen={setPartIsOpen}
               setPartModalValues={setPartModalValues}
@@ -116,32 +137,34 @@ class BookComponentRow extends Component {
               updateOrder={updateOrder}
             >
               {rowL1.children &&
-                _.map(rowL1.children, (rowL2, keyL2) => (
+                map(rowL1.children, (rowL2, keyL2) => (
                   <div>
                     <RowComponent
                       book={book}
-                      canDrag={canDragComp(
-                        rowL2,
-                        this.props.canDrag,
-                        this.props.divisionName,
-                      )}
-                      changeSection={this.props.changeSection}
+                      canDrag={canDragComp({
+                        allowedStatusesToMove,
+                        row: rowL2,
+                        canDragItemsInDivision,
+                        divisionName,
+                        workflow,
+                      })}
+                      changeSection={changeSection}
                       check={this.check}
                       collapsed={
                         collapsedParts &&
                         collapsedParts.findIndex(x => x === rowL2.id) > -1
                       }
                       disableCheck={disableCheck(rowL2)}
-                      divisionName={this.props.divisionName}
+                      divisionName={divisionName}
                       // index={`${index}.${keyL1}.${keyL2}`}
                       index={keyL2}
                       key={`l2${rowL2.id}`}
-                      listId={this.props.listId}
+                      listId={listId}
                       marginChildren="60px"
                       onRowClick={onRowClick}
                       props={this.props}
                       row={rowL2}
-                      selectedRows={this.props.selectedRows}
+                      selectedRows={selectedRows}
                       setCollapsed={() => setCollapsed(rowL2.id)}
                       unCheck={this.unCheck}
                       updateOrder={updateOrder}
