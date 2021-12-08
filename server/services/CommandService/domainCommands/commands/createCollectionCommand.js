@@ -4,6 +4,7 @@ const config = require('config')
 
 const pick = require('lodash/pick')
 const omit = require('lodash/omit')
+const merge = require('lodash/merge')
 
 const { Collection, Organisation } = require('@pubsweet/models')
 const { logger } = require('@coko/server')
@@ -21,11 +22,14 @@ class CreateCollectionCommand {
   }
 
   constructor({ transaction, ...data }) {
-    this.data = {
-      ...data,
+    const hardcodedValues = {
       clone_from: 'a1aaageneric',
+      metadata: {
+        sourceType: 'Collection',
+      },
     }
 
+    this.data = merge({}, data, hardcodedValues)
     this.transaction = transaction
   }
 

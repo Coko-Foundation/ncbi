@@ -419,7 +419,7 @@ const CollectionMetatadataForm = props => {
                 <SubSection>{s('form.NCBICustomMeta')}</SubSection>
 
                 <TextField
-                  disabled={readOnly}
+                  disabled
                   field={{
                     name: 'sourceType',
                     value: values.sourceType,
