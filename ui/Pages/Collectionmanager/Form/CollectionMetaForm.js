@@ -223,6 +223,7 @@ const CollectionMetatadataForm = props => {
     coverUrl,
     initialFormValues,
     innerRef,
+    isFundedCollection,
     isSaving,
     onSubmit,
     showSubmitButton,
@@ -326,16 +327,18 @@ const CollectionMetatadataForm = props => {
                   label={s('form.pmcDomainName')}
                 />
 
-                <Editor
-                  disabled={readOnly}
-                  editorType="inline"
-                  field={{
-                    name: 'publisherBookSeriesTitle',
-                    value: values.publisherBookSeriesTitle,
-                  }}
-                  form={formProps}
-                  label={s('form.publisherBookSeriesTitle')}
-                />
+                {!isFundedCollection && (
+                  <Editor
+                    disabled={readOnly}
+                    editorType="inline"
+                    field={{
+                      name: 'publisherBookSeriesTitle',
+                      value: values.publisherBookSeriesTitle,
+                    }}
+                    form={formProps}
+                    label={s('form.publisherBookSeriesTitle')}
+                  />
+                )}
 
                 <TextField
                   disabled={readOnly}
@@ -602,6 +605,7 @@ CollectionMetatadataForm.propTypes = {
   coverUrl: PropTypes.string,
   /* eslint-disable-next-line react/forbid-prop-types */
   initialFormValues: PropTypes.object,
+  isFundedCollection: PropTypes.bool,
   isSaving: PropTypes.bool,
   showSubmitButton: PropTypes.bool,
   submitButtonLabel: PropTypes.string,
@@ -611,6 +615,7 @@ CollectionMetatadataForm.defaultProps = {
   coverFilename: null,
   coverUrl: null,
   initialFormValues: {},
+  isFundedCollection: false,
   isSaving: false,
   showSubmitButton: false,
   submitButtonLabel: 'Submit',

@@ -33,6 +33,7 @@ export const Base = args => (
 )
 
 Base.args = {
+  isFundedCollection: false,
   isSaving: false,
 }
 
