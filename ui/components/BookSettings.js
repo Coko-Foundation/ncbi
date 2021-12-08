@@ -427,7 +427,7 @@ const BookSettings = props => {
           const { dirty, setFieldValue, values } = formProps
 
           const {
-            addBodyToParts,
+            // addBodyToParts,
             bookLevelAffiliationStyle,
             bookLevelLinks,
             bookLevelLinksMarkdown,
@@ -905,7 +905,7 @@ const BookSettings = props => {
                     />
                   )}
 
-                  {show('addBodyToParts') && (
+                  {/* {show('addBodyToParts') && (
                     <Toggle
                       description={getDescription('addBodyToParts')}
                       disabled={!allowed('addBodyToParts')}
@@ -919,7 +919,7 @@ const BookSettings = props => {
                       locked
                       lockPosition="left"
                     />
-                  )}
+                  )} */}
 
                   {show('orderChaptersBy') && (
                     <Select
