@@ -112,6 +112,7 @@ const defaultInitialValues = {
   domain: '',
   editors: [],
   issn: '',
+  licenseStatement: '',
   licenseType: null,
   notes: [],
   openAccessLicense: false,
@@ -526,6 +527,18 @@ const CollectionMetatadataForm = props => {
                   form={formProps}
                   label={s('form.licenseType')}
                   options={transformedLicenseTypeOptions}
+                />
+
+                <Editor
+                  disabled={readOnly}
+                  editorType="statement"
+                  field={{
+                    name: 'licenseStatement',
+                    value: values.licenseStatement,
+                  }}
+                  form={formProps}
+                  label={s('form.licenseStatement')}
+                  name="licenseStatement"
                 />
 
                 <Toggle

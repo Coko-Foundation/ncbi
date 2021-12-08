@@ -18,6 +18,7 @@ const metadataMapper = {
   domain: 'domain',
   editors: 'metadata.editor',
   issn: 'metadata.issn',
+  licenseStatement: 'metadata.licenseStatement',
   licenseType: 'metadata.licenseType',
   notes: 'metadata.notes',
   openAccessLicense: 'metadata.openAccessLicense',
