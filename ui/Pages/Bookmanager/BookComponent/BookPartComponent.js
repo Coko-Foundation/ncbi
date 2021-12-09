@@ -1,3 +1,5 @@
+/* eslint-disable react/prop-types */
+
 import React, { useRef } from 'react'
 import styled from 'styled-components'
 import { grid } from '@pubsweet/ui-toolkit'
@@ -23,7 +25,11 @@ const FormWrapper = styled.div`
 `
 
 const BookComponentPart = props => {
-  const { addBodyToParts, bookComponent, backPressed } = { ...props }
+  const {
+    // addBodyToParts,
+    bookComponent,
+    backPressed,
+  } = props
 
   const modalRef = useRef(null)
 
@@ -36,7 +42,8 @@ const BookComponentPart = props => {
       <FormWrapper>
         <FormBookPart
           formikFormRef={modalRef}
-          showContent={addBodyToParts}
+          // showContent={addBodyToParts}
+          showContent={false}
           values={bookComponent}
         />
       </FormWrapper>
