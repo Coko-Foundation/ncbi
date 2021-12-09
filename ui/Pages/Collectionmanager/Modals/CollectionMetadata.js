@@ -24,7 +24,7 @@ const CollectionTitle = styled.span`
 `
 
 const CollectionMetadata = props => {
-  const { data, loading, isSaving, update } = props
+  const { data, loading, isFundedCollection, isSaving, update } = props
 
   const [modalIsOpen, setIsOpen] = useState(false)
   const { s } = useContext(ConstantsContext)
@@ -60,6 +60,7 @@ const CollectionMetadata = props => {
             <CollectionMetaForm
               initialFormValues={data}
               innerRef={formRef}
+              isFundedCollection={isFundedCollection}
               isSaving={isSaving}
               onSubmit={update}
             />
@@ -102,12 +103,14 @@ CollectionMetadata.propTypes = {
   /* eslint-disable-next-line react/forbid-prop-types */
   data: PropTypes.object,
   loading: PropTypes.bool,
+  isFundedCollection: PropTypes.bool,
   isSaving: PropTypes.bool,
   update: PropTypes.func.isRequired,
 }
 
 CollectionMetadata.defaultProps = {
   data: {},
+  isFundedCollection: false,
   loading: false,
   isSaving: false,
 }

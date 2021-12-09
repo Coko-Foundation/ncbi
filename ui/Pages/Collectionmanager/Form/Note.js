@@ -39,11 +39,9 @@ const Toggle = styled(UIToggle)`
 
 const typeOptions = [
   { label: 'Disclaimer', value: 'disclaimer' },
-  { label: 'Author notes', value: 'author-notes' },
-  { label: 'Editorial notes', value: 'editorial-notes' },
+  { label: 'Author note', value: 'author-note' },
   { label: 'Generic', value: 'generic' },
   { label: 'Funder courtesy note', value: 'courtesy-note' },
-  { label: 'None', value: 'none' },
 ]
 
 const NotesContainer = props => {

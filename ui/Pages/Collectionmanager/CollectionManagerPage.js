@@ -167,6 +167,7 @@ const CollectionManagerPage = props => {
   const treeList = getTreeList(rootComponents, collection.components)
 
   const isBookSeriesCollection = collection.collectionType === 'bookSeries'
+  const isFundedCollection = collection.collectionType === 'funded'
 
   const handleClickExpandCollapse = e => {
     e.stopPropagation()
@@ -211,6 +212,7 @@ const CollectionManagerPage = props => {
           <ButtonGroup>
             <CollectionMetadata
               data={collectionMetadata}
+              isFundedCollection={isFundedCollection}
               isSaving={isUpdatingCollection}
               update={updateCollectionMetadata}
             />

@@ -112,6 +112,7 @@ const defaultInitialValues = {
   domain: '',
   editors: [],
   issn: '',
+  licenseStatement: '',
   licenseType: null,
   notes: [],
   openAccessLicense: false,
@@ -222,6 +223,7 @@ const CollectionMetatadataForm = props => {
     coverUrl,
     initialFormValues,
     innerRef,
+    isFundedCollection,
     isSaving,
     onSubmit,
     showSubmitButton,
@@ -325,16 +327,18 @@ const CollectionMetatadataForm = props => {
                   label={s('form.pmcDomainName')}
                 />
 
-                <Editor
-                  disabled={readOnly}
-                  editorType="inline"
-                  field={{
-                    name: 'publisherBookSeriesTitle',
-                    value: values.publisherBookSeriesTitle,
-                  }}
-                  form={formProps}
-                  label={s('form.publisherBookSeriesTitle')}
-                />
+                {!isFundedCollection && (
+                  <Editor
+                    disabled={readOnly}
+                    editorType="inline"
+                    field={{
+                      name: 'publisherBookSeriesTitle',
+                      value: values.publisherBookSeriesTitle,
+                    }}
+                    form={formProps}
+                    label={s('form.publisherBookSeriesTitle')}
+                  />
+                )}
 
                 <TextField
                   disabled={readOnly}
@@ -419,7 +423,7 @@ const CollectionMetatadataForm = props => {
                 <SubSection>{s('form.NCBICustomMeta')}</SubSection>
 
                 <TextField
-                  disabled={readOnly}
+                  disabled
                   field={{
                     name: 'sourceType',
                     value: values.sourceType,
@@ -528,6 +532,18 @@ const CollectionMetatadataForm = props => {
                   options={transformedLicenseTypeOptions}
                 />
 
+                <Editor
+                  disabled={readOnly}
+                  editorType="statement"
+                  field={{
+                    name: 'licenseStatement',
+                    value: values.licenseStatement,
+                  }}
+                  form={formProps}
+                  label={s('form.licenseStatement')}
+                  name="licenseStatement"
+                />
+
                 <Toggle
                   disabled={readOnly}
                   field={{
@@ -589,6 +605,7 @@ CollectionMetatadataForm.propTypes = {
   coverUrl: PropTypes.string,
   /* eslint-disable-next-line react/forbid-prop-types */
   initialFormValues: PropTypes.object,
+  isFundedCollection: PropTypes.bool,
   isSaving: PropTypes.bool,
   showSubmitButton: PropTypes.bool,
   submitButtonLabel: PropTypes.string,
@@ -598,6 +615,7 @@ CollectionMetatadataForm.defaultProps = {
   coverFilename: null,
   coverUrl: null,
   initialFormValues: {},
+  isFundedCollection: false,
   isSaving: false,
   showSubmitButton: false,
   submitButtonLabel: 'Submit',

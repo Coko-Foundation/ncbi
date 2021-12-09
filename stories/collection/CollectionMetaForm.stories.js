@@ -18,9 +18,14 @@ const fakeOptions = [
 
 const submitFn = values => console.log(values)
 
+const initialFormValues = {
+  sourceType: 'Collection',
+}
+
 export const Base = args => (
   <CollectionMetadataForm
     coverAcceptedFileTypes="image/*"
+    initialFormValues={initialFormValues}
     onSubmit={submitFn}
     showSubmitButton
     {...args}
@@ -28,6 +33,7 @@ export const Base = args => (
 )
 
 Base.args = {
+  isFundedCollection: false,
   isSaving: false,
 }
 
@@ -42,6 +48,7 @@ export const TriggerFromOutsideForm = () => {
     <>
       <CollectionMetadataForm
         coverAcceptedFileTypes="image/*"
+        initialFormValues={initialFormValues}
         licenseTypeOptions={fakeOptions}
         onSubmit={submitFn}
       />
