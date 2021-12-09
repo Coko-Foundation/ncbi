@@ -19,6 +19,8 @@ class IngestToPMC {
     this.bookComponent = data.bookComponent
     this.transaction = data.transaction
 
+    // Check issue https://gitlab.coko.foundation/ncbi/ncbi/-/issues/435
+    // For database selection and release flag
     if (data.publishType === 'preview') {
       this.options = {
         release: false,
@@ -26,7 +28,7 @@ class IngestToPMC {
       }
     } else if (data.publishType === 'preview-published') {
       this.options = {
-        release: true,
+        release: false,
         target_database: 'preview',
       }
     } else if (data.publishType === 'publish') {
