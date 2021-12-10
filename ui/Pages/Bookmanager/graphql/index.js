@@ -1049,8 +1049,8 @@ const CONVERT_SUBSCRIPTION = gql`
 `
 
 const RECONVERT_FILE = gql`
-  mutation reconvertBookComponent($id: ID!) {
-    reconvertBookComponent(id: $id) {
+  mutation reconvertBookComponent($ids: [ID!]!) {
+    reconvertBookComponent(ids: $ids) {
       ${bookComponent}
     }
   }
