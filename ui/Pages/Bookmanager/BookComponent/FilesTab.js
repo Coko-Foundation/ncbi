@@ -1,7 +1,6 @@
 /* eslint-disable react/prop-types */
 import React, { useContext } from 'react'
 import { useMutation } from '@apollo/client'
-import { getOperationName } from '@apollo/client/utilities'
 import { th } from '@pubsweet/ui-toolkit'
 import 'react-datepicker/dist/react-datepicker.css'
 import styled from 'styled-components'
@@ -24,6 +23,7 @@ import {
   Dropdown as uiDropdown,
 } from '../../../components'
 import query from '../graphql'
+
 import {
   validateFileName,
   validateWholeBookSourceFiles,
@@ -56,6 +56,17 @@ const Files = ({ values = {}, canUpload }) => {
   const { isPDF2XMLVendor, isSysAdmin } = currentUser.auth
 
   const {
+    UPLOAD_CONVERT_FILE,
+    UPDATETAGFILE,
+    GET_BOOK_COMPONENT,
+    RECONVERT_FILE,
+    GET_BOOK_USERS,
+    DELETE_FILE,
+    UPLOAD_FILE,
+    SUBMIT_BOOK_COMPONENTS,
+  } = query
+
+  const {
     sourceFiles,
     convertedFile,
     supplementaryFiles,
@@ -76,17 +87,17 @@ const Files = ({ values = {}, canUpload }) => {
     workflow === 'pdf' && (isPDF2XMLVendor || isSysAdmin)
 
   const [uploadBookComponent, { loading: isUploading }] = useMutation(
-    query.UPLOAD_CONVERT_FILE,
+    UPLOAD_CONVERT_FILE,
   )
 
   const [
     updateTagFile,
     { loading: loadingTagUpdate, error: updateTagError },
-  ] = useMutation(query.UPDATETAGFILE)
+  ] = useMutation(UPDATETAGFILE)
 
   const saveTagFile = ({ tag, fileId }) => {
     updateTagFile({
-      refetchQueries: [getOperationName(query.GET_BOOK_COMPONENT)],
+      refetchQueries: [{ query: GET_BOOK_COMPONENT, variables: { id } }],
       variables: { id: fileId, tag },
     })
 
@@ -99,12 +110,28 @@ const Files = ({ values = {}, canUpload }) => {
   }
 
   const [reconvertBookComponent, { loading: reconvertingBc }] = useMutation(
-    query.RECONVERT_FILE,
+    RECONVERT_FILE,
   )
 
+  const handleReloadPreview = () =>
+    reconvertBookComponent({
+      refetchQueries: [{ query: GET_BOOK_USERS, variables: { id: bookId } }],
+      variables: {
+        ids: [id],
+      },
+    }).catch(res => {
+      console.error(res)
+
+      Notification({
+        message: 'Could not reload preview',
+        type: 'danger',
+        title: 'Error',
+      })
+    })
+
   const refetchQueriesFileVersion = [
-    getOperationName(query.GET_BOOK_USERS),
-    getOperationName(query.GET_BOOK_COMPONENT),
+    { query: GET_BOOK_USERS, variables: { id: bookId } },
+    { query: GET_BOOK_COMPONENT, variables: { id } },
   ]
   // #region sourcefiles
 
@@ -280,22 +307,21 @@ const Files = ({ values = {}, canUpload }) => {
       'publish-failed',
     ].includes(status)
   }
+
   //  //#endregion
 
   // #region  supplementary files
-  const [deleteFile, { loading: deletingFile }] = useMutation(query.DELETE_FILE)
+  const [deleteFile, { loading: deletingFile }] = useMutation(DELETE_FILE)
 
-  const [uploadFiles, { loading: isLoadingSup }] = useMutation(
-    query.UPLOAD_FILE,
-  )
+  const [uploadFiles, { loading: isLoadingSup }] = useMutation(UPLOAD_FILE)
 
   const [uploadConvertedFiles, { loading: isLoadingConv }] = useMutation(
-    query.UPLOAD_CONVERT_FILE,
+    UPLOAD_CONVERT_FILE,
   )
 
   const uploadFilesFn = category => ({ fileUpload, dispatch }) => {
     uploadFiles({
-      refetchQueries: [getOperationName(query.GET_BOOK_COMPONENT)],
+      refetchQueries: [{ query: GET_BOOK_COMPONENT, variables: { id } }],
       variables: {
         files: fileUpload,
         id,
@@ -316,7 +342,7 @@ const Files = ({ values = {}, canUpload }) => {
 
   const uploadConvertedFilesFn = () => ({ fileUpload, dispatch }) => {
     uploadConvertedFiles({
-      refetchQueries: [getOperationName(query.GET_BOOK_COMPONENT)],
+      refetchQueries: [{ query: GET_BOOK_COMPONENT, variables: { id } }],
       variables: {
         files: fileUpload,
         id: bookId,
@@ -363,12 +389,12 @@ const Files = ({ values = {}, canUpload }) => {
   const showBookShelfPdf = workflow !== 'word'
 
   const [submitComponentsFn, { loading: isLoadingSubmit }] = useMutation(
-    query.SUBMIT_BOOK_COMPONENTS,
+    SUBMIT_BOOK_COMPONENTS,
   )
 
   const submitComponents = () => {
     submitComponentsFn({
-      refetchQueries: [getOperationName(query.GET_BOOK_COMPONENT)],
+      refetchQueries: [{ query: GET_BOOK_COMPONENT, variables: { id } }],
       variables: {
         bookComponents: [id],
       },
@@ -551,35 +577,20 @@ const Files = ({ values = {}, canUpload }) => {
             <ActionBar
               leftComponent={[
                 <Button
-                  disabled={!isTagged || isLoadingSubmit || disabledSubmit()}
-                  key="sumbit"
-                  onClick={() => submitComponents()}
-                >
-                  Submit
-                </Button>,
-                <Button
                   disabled={disableReloadPreview()}
                   key="book"
-                  onClick={() => {
-                    reconvertBookComponent({
-                      refetchQueries: [getOperationName(query.GET_BOOK_USERS)],
-                      variables: {
-                        id,
-                      },
-                    }).catch(res => {
-                      console.error(res)
-
-                      Notification({
-                        message: 'Could not reload preview',
-                        type: 'danger',
-                        title: 'Error',
-                      })
-                    })
-                  }}
-                  outlined
-                  status="primary"
+                  onClick={handleReloadPreview}
+                  primary
                 >
                   Reload Preview
+                </Button>,
+                <Button
+                  disabled={!isTagged || isLoadingSubmit || disabledSubmit()}
+                  key="sumbit"
+                  onClick={submitComponents}
+                  primary
+                >
+                  Submit
                 </Button>,
               ]}
               rightComponent={[

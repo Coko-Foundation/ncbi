@@ -136,6 +136,7 @@ const Dropdown = ({
               color={colorIcon}
               data-testid="leftIconButton"
               primary={primary}
+              size={2}
             >
               {icon}{' '}
             </Icon>
@@ -144,12 +145,14 @@ const Dropdown = ({
           <span>{children}</span>
 
           {icon && iconPosition === 'end' && (
-            <Icon color={colorIcon} data-testid="rightIconButton">
+            <Icon color={colorIcon} data-testid="rightIconButton" size={2}>
               {icon}{' '}
             </Icon>
           )}
         </span>
-        <ChevronIcon color={colorIcon}>{getIconDirection()}</ChevronIcon>
+        <ChevronIcon color={colorIcon} size={2}>
+          {getIconDirection()}
+        </ChevronIcon>
       </DropdownTitle>
       <DropdownMenu direction={direction} menuIsOpen={menuIsOpen}>
         {itemsList.map(item => (

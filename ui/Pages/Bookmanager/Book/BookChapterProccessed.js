@@ -2,10 +2,8 @@
 import React, { useEffect, useContext, useState } from 'react'
 import styled from 'styled-components'
 import { useQuery, useMutation, useApolloClient } from '@apollo/client'
-import { getOperationName } from '@apollo/client/utilities'
 import { cloneDeep, isEmpty } from 'lodash'
 import { useHistory, useParams } from 'react-router-dom'
-
 import { th, grid } from '@pubsweet/ui-toolkit'
 
 import DivisionContainer from './DivisionContainer'
@@ -91,8 +89,18 @@ const BookManagerPage = () => {
   const [modalPartIsOpen, setPartIsOpen] = useState(false)
   const [modalValues, setModalValues] = useState({})
 
+  const {
+    GET_BOOK_USERS,
+    GET_ORGANIZATION,
+    UPDATE_BOOK_COMPONENT_ORDER,
+    SUBMIT_BOOK_COMPONENTS,
+    BOOK_COMPONENT_PUBLISH,
+    CONVERT_SUBSCRIPTION,
+    RECONVERT_FILE,
+  } = query
+
   // #region  Tree and hande data change
-  const { data, loading, subscribeToMore } = useQuery(query.GET_BOOK_USERS, {
+  const { data, loading, subscribeToMore } = useQuery(GET_BOOK_USERS, {
     variables: {
       id: bookId,
       input: {
@@ -107,7 +115,7 @@ const BookManagerPage = () => {
     x => x.componentType === 'toc',
   )
 
-  const { data: organizationData } = useQuery(query.GET_ORGANIZATION, {
+  const { data: organizationData } = useQuery(GET_ORGANIZATION, {
     variables: { id: organizationId },
   })
 
@@ -115,15 +123,15 @@ const BookManagerPage = () => {
   const chapterIndependently = data?.getBook.settings.chapterIndependently
 
   const [updateBookComponentOrder, { loading: updateingOrder }] = useMutation(
-    query.UPDATE_BOOK_COMPONENT_ORDER,
+    UPDATE_BOOK_COMPONENT_ORDER,
   )
 
   const [submitComponentsFn, { loading: isSubmiting }] = useMutation(
-    query.SUBMIT_BOOK_COMPONENTS,
+    SUBMIT_BOOK_COMPONENTS,
   )
 
   const [publishBookComponent, { loading: publishing }] = useMutation(
-    query.BOOK_COMPONENT_PUBLISH,
+    BOOK_COMPONENT_PUBLISH,
   )
 
   const submitComponents = () => {
@@ -202,7 +210,7 @@ const BookManagerPage = () => {
 
   const publishBookcompFn = selectedBookComponents => {
     return publishBookComponent({
-      refetchQueries: [getOperationName(query.GET_BOOK_USERS)],
+      refetchQueries: [{ query: GET_BOOK_USERS, variables: { id: bookId } }],
       variables: {
         bookComponent: selectedBookComponents
           .filter(sel => sel.checked)
@@ -387,7 +395,7 @@ const BookManagerPage = () => {
 
   useEffect(() => {
     subscribeToMore({
-      document: query.CONVERT_SUBSCRIPTION,
+      document: CONVERT_SUBSCRIPTION,
       updateQuery: (prev, { subscriptionData }) => {
         if (!subscriptionData.data) return prev
         return null
@@ -534,7 +542,7 @@ const BookManagerPage = () => {
       })
 
       updateBookComponentOrder({
-        refetchQueries: [getOperationName(query.GET_BOOK_USERS)],
+        refetchQueries: [{ query: GET_BOOK_USERS, variables: { id: bookId } }],
         variables: {
           bookId: data.getBook.id,
           divisionId,
@@ -571,6 +579,63 @@ const BookManagerPage = () => {
   const canDragItemsInDivision =
     data.getBook.settings?.toc?.order_chapters_by === 'manual' &&
     data.getBook.workflow !== 'xml'
+
+  const disableReloadPreview = item => {
+    const { convertedFile, sourceFiles, status: thisStatus } = item
+
+    if (thisStatus === 'failed' && convertedFile.length === 0) return true
+
+    if (convertedFile.length === 0) {
+      return true
+    }
+
+    if (
+      convertedFile.length > 0 &&
+      (convertedFile[0].status === 'new-upload' ||
+        convertedFile[0].status === 'failed')
+    ) {
+      return false
+    }
+
+    if (sourceFiles.length > 0 && sourceFiles[0].status === 'new-upload') {
+      return true
+    }
+
+    if (inReviewConverting(item)) return true
+
+    return [
+      'submision-errors',
+      'conversion-errors',
+      'error',
+      'converting',
+      'loading-preview',
+      'failed',
+      'tagging',
+      'publishing',
+      'published',
+      'new-book',
+      'publish-failed',
+    ].includes(thisStatus)
+  }
+
+  const [reconvertBookComponent, { loading: reconvertingBc }] = useMutation(
+    RECONVERT_FILE,
+  )
+
+  const handleReloadPreview = () => {
+    reconvertBookComponent({
+      refetchQueries: [{ query: GET_BOOK_USERS, variables: { id: bookId } }],
+      variables: {
+        ids: selectedRows.map(selected => selected.id),
+      },
+    })
+  }
+
+  const disableReloadPreviewBtn =
+    reconvertingBc || selectedRows.length > 0
+      ? selectedRows.filter(item => !disableReloadPreview(item)).length !==
+        selectedRows.length
+      : true
 
   if (loading || !treeList) return null
 
@@ -691,6 +756,7 @@ const BookManagerPage = () => {
         {publishing && <FixedLoader title="Publishing in progress..." />}
         {isSubmiting && <FixedLoader title="Submitting Files..." />}
         {updateingOrder && <FixedLoader title="Updating order" />}
+        {reconvertingBc && <FixedLoader title="Reloading preview..." />}
         {/*  todo: should we remove this?  */}
       </Root>
 
@@ -703,6 +769,7 @@ const BookManagerPage = () => {
                 disabled={
                   selectedRows.length === 0 || publishing || DisablePublish
                 }
+                loading={publishing}
                 onClick={() => {
                   data?.getBook.settings.approvalPreviewer
                     ? setReviewConfirmIsOpen(true)
@@ -713,7 +780,16 @@ const BookManagerPage = () => {
                 {publishing ? 'Publishing...' : 'Publish'}
               </Button>
             )}
-
+            <Button
+              data-test-id="reload-preview-book-components"
+              disabled={disableReloadPreviewBtn}
+              key="reload-preview-book-components"
+              loading={reconvertingBc}
+              onClick={handleReloadPreview}
+              primary
+            >
+              Reload preview
+            </Button>
             <Button
               data-test-id="submit-book-component"
               disabled={
