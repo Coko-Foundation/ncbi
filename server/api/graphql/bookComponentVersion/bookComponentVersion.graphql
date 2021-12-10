@@ -33,6 +33,6 @@ type BookComponentFile {
 }
 
 extend type Mutation {
-  reconvertBookComponent(ids: [ID!]!): BookComponent
+  reconvertBookComponent(ids: [ID!]!): [BookComponent]
   updateTagFile(id: ID!, tag: String!): BookComponentFile
 }
