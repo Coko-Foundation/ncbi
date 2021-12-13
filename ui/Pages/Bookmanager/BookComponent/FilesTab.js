@@ -273,7 +273,11 @@ const Files = ({ values = {}, canUpload }) => {
   }
 
   const disableReloadPreview = () => {
-    if (status === 'failed' && convertedFile.length === 0) return true
+    if (
+      status === 'converting' ||
+      (status === 'failed' && convertedFile.length === 0)
+    )
+      return true
 
     if (convertedFile.length === 0) {
       return true
@@ -307,8 +311,6 @@ const Files = ({ values = {}, canUpload }) => {
       'publish-failed',
     ].includes(status)
   }
-
-  //  //#endregion
 
   // #region  supplementary files
   const [deleteFile, { loading: deletingFile }] = useMutation(DELETE_FILE)
@@ -577,7 +579,7 @@ const Files = ({ values = {}, canUpload }) => {
             <ActionBar
               leftComponent={[
                 <Button
-                  disabled={disableReloadPreview()}
+                  disabled={isLoadingSubmit || disableReloadPreview()}
                   key="book"
                   onClick={handleReloadPreview}
                   primary
@@ -585,7 +587,12 @@ const Files = ({ values = {}, canUpload }) => {
                   Reload Preview
                 </Button>,
                 <Button
-                  disabled={!isTagged || isLoadingSubmit || disabledSubmit()}
+                  disabled={
+                    !isTagged ||
+                    isLoadingSubmit ||
+                    reconvertingBc ||
+                    disabledSubmit()
+                  }
                   key="sumbit"
                   onClick={submitComponents}
                   primary
