@@ -2,7 +2,7 @@ import React from 'react'
 import PropTypes from 'prop-types'
 import styled from 'styled-components'
 import { th, grid } from '@pubsweet/ui-toolkit'
-import { Icon } from '@pubsweet/ui'
+import Icon from './Icon'
 
 const CheckBox = styled.span`
   border: 1px solid
@@ -76,6 +76,7 @@ const Checkbox = ({
         checked={checked}
         disabled={disabled}
         name={name}
+        onChange={() => null}
         type="checkbox"
       />
     </CheckBox>

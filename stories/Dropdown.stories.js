@@ -10,11 +10,11 @@ const LargeDiv = styled.div`
 
 const itemsList = [
   {
-    id: 1,
+    value: 1,
     onClick: () => {},
     title: 'item 1n  asfasf asfkaskfh  ',
   },
-  { id: 2, title: 'item 2' },
+  { value: 2, title: 'item 2' },
 ]
 
 export const DropDownButtonPrimary = () => (
