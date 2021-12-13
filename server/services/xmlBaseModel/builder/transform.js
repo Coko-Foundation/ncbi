@@ -2,6 +2,7 @@
 const cheerio = require('cheerio')
 
 const transformHTMLToXML = html => {
+  if (html === null || html === undefined) return ''
   const abstractHtmlObject = cheerio.load(html, null, false)
 
   abstractHtmlObject('strong').each((index, element) => {
@@ -47,6 +48,7 @@ const transformHTMLToXML = html => {
   abstractHtmlObject('p').removeAttr('class')
 
   abstractHtmlObject('p')
+    // eslint-disable-next-line func-names
     .filter(function (index, element) {
       return abstractHtmlObject(this).contents().length === 0
     })
