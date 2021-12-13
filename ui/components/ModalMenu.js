@@ -1,8 +1,8 @@
 /* eslint-disable react/prop-types */
 import React from 'react'
 import styled from 'styled-components'
-import { Icon } from '@pubsweet/ui'
 import { th } from '@pubsweet/ui-toolkit'
+import Icon from './common/Icon'
 
 const UiModalMenu = styled.a`
   align-items: center;

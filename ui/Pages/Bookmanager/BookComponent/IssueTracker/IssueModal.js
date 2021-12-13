@@ -2,7 +2,6 @@ import React, { useRef, useMemo, useState } from 'react'
 import styled from 'styled-components'
 import PropTypes from 'prop-types'
 import { th, darken } from '@pubsweet/ui-toolkit'
-import { Icon } from '@pubsweet/ui'
 import { useMutation } from '@apollo/client'
 import { getOperationName } from '@apollo/client/utilities'
 import query from '../../graphql'
@@ -15,6 +14,7 @@ import {
   ModalHeader,
   Editor,
   Notification,
+  Icon,
 } from '../../../../components'
 import { FormIssue } from './Form'
 import useUploadFile from '../../../../common/useUploadFile'
