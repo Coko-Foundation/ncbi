@@ -56,7 +56,10 @@ class NcbiParse {
         .returning('*')
     }
 
-    if (topic === 'submit_package_receipt') {
+    if (
+      topic === 'submit_package_receipt' ||
+      topic === 'submit_apex_package_receipt'
+    ) {
       const incomingMessage = new NcbiNotificationMessage({
         jobId: id,
         data: this.data,
