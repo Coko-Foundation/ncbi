@@ -42,10 +42,13 @@ const reconvertBookComponent = async (_, { ids }) => {
       }
 
       if (
-        (sourceFile && sourceFile.status === 'loading-preview') ||
-        (sourceFile && sourceFile.status === 'converting') ||
-        (((convertedFile && convertedFile.status === 'loading-preview') ||
-          convertedFile.status === 'converting') &&
+        (sourceFile &&
+          (sourceFile.status === 'loading-preview' ||
+            sourceFile.status === 'converting') &&
+          bc.status === 'in-review') ||
+        (convertedFile &&
+          (convertedFile.status === 'loading-preview' ||
+            convertedFile.status === 'converting') &&
           bc.status === 'in-review')
       ) {
         throw new UserInputError(

@@ -587,7 +587,11 @@ const BookManagerPage = () => {
   const disableReloadPreview = item => {
     const { convertedFile, sourceFiles, status: thisStatus } = item
 
-    if (thisStatus === 'failed' && convertedFile.length === 0) return true
+    if (
+      thisStatus === 'converting' ||
+      (thisStatus === 'failed' && convertedFile.length === 0)
+    )
+      return true
 
     if (convertedFile.length === 0) {
       return true
@@ -636,10 +640,20 @@ const BookManagerPage = () => {
   }
 
   const disableReloadPreviewBtn =
-    reconvertingBc || selectedRows.length > 0
+    reconvertingBc ||
+    isSubmiting ||
+    (selectedRows.length > 0
       ? selectedRows.filter(item => !disableReloadPreview(item)).length !==
         selectedRows.length
-      : true
+      : true)
+
+  const isDisabledSubmit =
+    isSubmiting ||
+    reconvertingBc ||
+    (selectedRows.length > 0
+      ? selectedRows.filter(item => !disableSubmit(item)).length !==
+        selectedRows.length
+      : true)
 
   if (loading || !treeList) return null
 
@@ -796,13 +810,9 @@ const BookManagerPage = () => {
             </Button>
             <Button
               data-test-id="submit-book-component"
-              disabled={
-                selectedRows.length > 0
-                  ? selectedRows.filter(item => !disableSubmit(item)).length !==
-                    selectedRows.length
-                  : true
-              }
+              disabled={isDisabledSubmit}
               key="submit-book-component"
+              loading={isSubmiting}
               onClick={() => {
                 submitComponents()
                 setSelectedRows([])
