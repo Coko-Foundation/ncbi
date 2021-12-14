@@ -75,7 +75,6 @@ const Files = ({ values = {}, canUpload }) => {
     pdf,
     reviewsFiles,
     id,
-    bookComponentVersionId,
     status,
     bookId,
     versionName,
