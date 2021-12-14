@@ -82,6 +82,7 @@ const Files = ({ values = {}, canUpload }) => {
     workflow,
     chapterIndependently,
     bookStatus,
+    bookComponentVersionId,
   } = values
 
   const allowPdfXmlVendor =
@@ -368,13 +369,13 @@ const Files = ({ values = {}, canUpload }) => {
         getLatestVersionFiles(sourceFiles).filter(fl => fl.tag === 'main_xml')
           .length > 0
 
-      const tagedPdf =
-        pdf.length > 0
-          ? getLatestVersionFiles(pdf).filter(fl => fl.tag === 'book_pdf')
-              .length > 0
-          : true
+      // const tagedPdf =
+      //   pdf.length > 0
+      //     ? getLatestVersionFiles(pdf).filter(fl => fl.tag === 'book_pdf')
+      //         .length > 0
+      //     : true
 
-      return tagedSource && tagedPdf
+      return tagedSource
     }
 
     return true
