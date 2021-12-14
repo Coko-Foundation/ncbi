@@ -239,37 +239,19 @@ const Files = ({ values = {}, canUpload }) => {
       return true
     }
 
+    if (
+      status === 'tagging' ||
+      (status === 'new-upload' && sourceFiles[0].status === 'new-upload') ||
+      status === 'failed'
+    ) {
+      return false
+    }
+
     if (status === 'in-review') {
       return sourceFiles[0].status !== 'new-upload'
     }
 
-    if (status === 'tagging') {
-      return false
-    }
-
-    if (
-      status === 'new-upload' &&
-      sourceFiles.map(x => x.status).includes('new-upload')
-    ) {
-      return false
-    }
-
-    if (
-      sourceFiles.length > 0 &&
-      (sourceFiles[0].status === 'new-upload' ||
-        sourceFiles[0].status === 'failed')
-    ) {
-      return false
-    }
-
-    const hasOldSource =
-      sourceFiles.length > 0 ? sourceFiles[0].status !== 'new-upload' : true
-
-    if (workflow !== 'pdf') {
-      return hasOldSource
-    }
-
-    return hasOldSource
+    return true
   }
 
   const disableReloadPreview = () => {
@@ -579,7 +561,9 @@ const Files = ({ values = {}, canUpload }) => {
             <ActionBar
               leftComponent={[
                 <Button
-                  disabled={isLoadingSubmit || disableReloadPreview()}
+                  disabled={
+                    isLoadingSubmit || reconvertingBc || disableReloadPreview()
+                  }
                   key="book"
                   onClick={handleReloadPreview}
                   primary

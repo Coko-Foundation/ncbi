@@ -423,28 +423,16 @@ const BookManagerPage = () => {
       return item.sourceFiles[0].status !== 'new-upload'
     }
 
-    if (item.status === 'tagging') {
-      return false
-    }
-
     if (
-      item.sourceFiles.length > 0 &&
-      (item.sourceFiles[0].status === 'new-upload' ||
-        item.sourceFiles[0].status === 'failed')
+      item.status === 'tagging' ||
+      (item.status === 'new-upload' &&
+        item.sourceFiles[0].status === 'new-upload') ||
+      item.status === 'failed'
     ) {
       return false
     }
 
-    const hasOldSource =
-      item.sourceFiles.length > 0
-        ? item.sourceFiles[0].status !== 'new-upload'
-        : false
-
-    if (workflow !== 'pdf') {
-      return hasOldSource
-    }
-
-    return hasOldSource
+    return true
   }
 
   const showHeaderRightComponent = section =>
@@ -639,20 +627,22 @@ const BookManagerPage = () => {
     })
   }
 
+  const selectedRowsCounter = selectedRows.length
+
   const disableReloadPreviewBtn =
     reconvertingBc ||
     isSubmiting ||
-    (selectedRows.length > 0
+    (selectedRowsCounter > 0
       ? selectedRows.filter(item => !disableReloadPreview(item)).length !==
-        selectedRows.length
+        selectedRowsCounter
       : true)
 
   const isDisabledSubmit =
     isSubmiting ||
     reconvertingBc ||
-    (selectedRows.length > 0
+    (selectedRowsCounter > 0
       ? selectedRows.filter(item => !disableSubmit(item)).length !==
-        selectedRows.length
+        selectedRowsCounter
       : true)
 
   if (loading || !treeList) return null
