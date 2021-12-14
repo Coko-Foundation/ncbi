@@ -247,7 +247,7 @@ export default ({ book }) => {
                       {item.status === 'readyToUpload' ||
                       item.errors.length > 0 ? (
                         <Icon
-                          color={th('colorError')}
+                          color="colorError"
                           onClick={() => {
                             dispatch({
                               payload: {

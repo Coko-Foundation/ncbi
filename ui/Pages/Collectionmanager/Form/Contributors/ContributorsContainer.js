@@ -3,11 +3,12 @@ import React from 'react'
 import { FieldArray } from 'formik'
 import styled from 'styled-components'
 import { cloneDeep } from 'lodash'
+
+import { grid } from '@pubsweet/ui-toolkit'
+
 import Row from './Row'
 
-const style = {
-  width: '100%',
-}
+const Wrapper = styled.div``
 
 const ContentRoot = styled.div`
   display: flex;
@@ -43,14 +44,13 @@ const RowItemCounter = styled.div`
 `
 
 const RowItem = styled.div`
+  align-self: center;
   display: flex;
-  /* flex-basis: 0; */
   flex-flow: row nowrap;
-  /* flex-grow: 1; */
   font-weight: bold;
+  margin-right: ${grid(1)};
   min-width: 176px;
   overflow: hidden;
-  padding: 8px;
   text-overflow: ellipsis;
   white-space: nowrap;
   word-break: break-word;
@@ -58,11 +58,11 @@ const RowItem = styled.div`
 
 // #endregion
 
-const ContributorsContainer = ({ contributors, name, columns }) => {
+const ContributorsContainer = ({ contributors, disabled, name, columns }) => {
   const arrayValues = cloneDeep(contributors || [])
 
   return (
-    <div style={style}>
+    <Wrapper>
       <ContentRoot>
         <FieldArray
           key="contributors-header"
@@ -76,19 +76,23 @@ const ContributorsContainer = ({ contributors, name, columns }) => {
               <FlexColumn>
                 <FlexRow>
                   <RowItemCounter />
+
                   {arrayValues.length > 0 &&
                     columns.map(x => (
                       <RowItem key={`header-${x.key}`}>{x.label}</RowItem>
                     ))}
                 </FlexRow>
+
                 {arrayValues.length === 0 && (
                   <center>No Contributors added yet</center>
                 )}
+
                 {arrayValues &&
                   arrayValues.map((item, index) => (
                     <Row
                       arrayHelpers={arrayHelpers}
                       columns={columns}
+                      disabled={disabled}
                       id={item.id}
                       index={index}
                       item={item}
@@ -102,7 +106,7 @@ const ContributorsContainer = ({ contributors, name, columns }) => {
           }}
         />
       </ContentRoot>
-    </div>
+    </Wrapper>
   )
 }
 

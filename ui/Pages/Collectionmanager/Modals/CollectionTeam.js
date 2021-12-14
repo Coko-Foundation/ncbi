@@ -1,4 +1,3 @@
-/* eslint-disable react/no-danger */
 /* eslint-disable jsx-a11y/no-static-element-interactions */
 /* eslint-disable camelcase */
 /* eslint-disable react/prop-types */
@@ -16,7 +15,6 @@ import {
   Button,
 } from '../../../components'
 import { CollectionTeamForm } from '../index'
-// import query from '../../graphql'
 
 const Root = styled.div`
   font-family: ${th('fontInterface')};
@@ -32,8 +30,6 @@ const FlexSpace = styled.div`
 export default ({ book, values = {} }) => {
   const [modalIsOpen, setIsOpen] = useState(false)
   const modalRef = useRef(null)
-  //   const [addPart] = useMutation(query.NEW_PART, {})
-  //   const [updateBookComponent] = useMutation(query.UPDATE_BOOK_COMPONENT)
 
   return (
     <>

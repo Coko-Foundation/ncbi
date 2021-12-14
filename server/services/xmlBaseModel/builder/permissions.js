@@ -20,7 +20,8 @@ class Permissions extends XmlBuilder {
 
   content() {
     const statement =
-      this.data.metadata.copyrightStatement !== ''
+      this.data.metadata.copyrightStatement !== '' &&
+      this.data.metadata.copyrightStatement !== null
         ? `<copyright-statement>${transformHTMLToXML(
             this.data.metadata.copyrightStatement,
           )}</copyright-statement>`

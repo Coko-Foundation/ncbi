@@ -6,8 +6,6 @@ export { default as Notification } from './Notification'
 export { default as Dropdown } from './Dropdown'
 export { default as UserMenuItem } from './UserMenuItem'
 
-export { default as Section } from './Section'
-export { default as SectionItem } from './SectionItem'
 export { default as Pagination } from './Datatable/Pagination'
 export { default as Datatable } from './Datatable/Table'
 
@@ -99,6 +97,7 @@ export {
   ToggleComponent,
   TextAreaFieldComponent,
   DateInputComponent,
+  Error,
 } from './FormElements/FormikElements'
 
 export { default as SelectList } from './FormElements/SelectList'

@@ -11,7 +11,7 @@ import {
   TextFieldComponent,
   SelectComponent,
   MemorizedWax,
-} from '../../../components'
+} from '../../../../components'
 
 const Root = styled.div`
   padding: 16px;

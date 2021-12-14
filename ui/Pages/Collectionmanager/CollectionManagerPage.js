@@ -56,17 +56,19 @@ const SelectAll = styled.div`
 const CollectionManagerPage = props => {
   const {
     collection,
+    collectionMetadata,
     collectionSettings,
     createTemplate,
     isEditor,
     isOrgAdmin,
-    isSavingSettings,
     isSavingTemplate,
     isSysAdmin,
+    isUpdatingCollection,
     loading,
     saveCollectionSettings,
     templates,
     templatesLoading,
+    updateCollectionMetadata,
     updateCollectionOrder,
     updateTemplate,
   } = props
@@ -165,6 +167,7 @@ const CollectionManagerPage = props => {
   const treeList = getTreeList(rootComponents, collection.components)
 
   const isBookSeriesCollection = collection.collectionType === 'bookSeries'
+  const isFundedCollection = collection.collectionType === 'funded'
 
   const handleClickExpandCollapse = e => {
     e.stopPropagation()
@@ -207,14 +210,20 @@ const CollectionManagerPage = props => {
       <BookHeader
         childrenRight={
           <ButtonGroup>
-            <CollectionMetadata collection={collection} />
+            <CollectionMetadata
+              data={collectionMetadata}
+              isFundedCollection={isFundedCollection}
+              isSaving={isUpdatingCollection}
+              update={updateCollectionMetadata}
+            />
+
             <CollectionSettings
               collectionTitle={collection.title}
               createTemplate={createTemplate}
               isBookSeriesCollection={isBookSeriesCollection}
               isEditor={isEditor}
               isOrgAdmin={isOrgAdmin}
-              isSavingSettings={isSavingSettings}
+              isSavingSettings={isUpdatingCollection}
               isSavingTemplate={isSavingTemplate}
               isSysAdmin={isSysAdmin}
               saveCollectionSettings={saveCollectionSettings}

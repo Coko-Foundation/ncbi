@@ -35,8 +35,10 @@ class Submitted extends ExtractFiles {
 
     // eslint-disable-next-line no-restricted-syntax
     for (const line of lines) {
-      const category = line.split('\t')[0]
-      const filename = line.split('\t')[1]
+      let category = line.split('\t')[0]
+      let filename = line.split('\t')[1]
+      if (category) category = category.trim()
+      if (filename) filename = filename.trim()
 
       if (
         category === 'chapter' ||
@@ -88,8 +90,10 @@ class Submitted extends ExtractFiles {
 
     // eslint-disable-next-line no-restricted-syntax
     for (const line of lines) {
-      const category = line.split('\t')[0]
-      const filename = line.split('\t')[1]
+      let category = line.split('\t')[0]
+      let filename = line.split('\t')[1]
+      if (category) category = category.trim()
+      if (filename) filename = filename.trim()
 
       if (category === 'cover') {
         fileToSave.push({
@@ -123,8 +127,10 @@ class Submitted extends ExtractFiles {
 
     // eslint-disable-next-line no-restricted-syntax
     for (const line of lines) {
-      const category = line.split('\t')[0]
-      const filename = line.split('\t')[1]
+      let category = line.split('\t')[0]
+      let filename = line.split('\t')[1]
+      if (category) category = category.trim()
+      if (filename) filename = filename.trim()
 
       if (category === 'chapter_pdf' || category === 'book_pdf') {
         fileToSave.push({
@@ -158,8 +164,10 @@ class Submitted extends ExtractFiles {
 
     // eslint-disable-next-line no-restricted-syntax
     for (const line of lines) {
-      const category = line.split('\t')[0]
-      const filename = line.split('\t')[1]
+      let category = line.split('\t')[0]
+      let filename = line.split('\t')[1]
+      if (category) category = category.trim()
+      if (filename) filename = filename.trim()
 
       if (category === 'supplement') {
         fileToSave.push({ id: files[filename] })
@@ -188,8 +196,10 @@ class Submitted extends ExtractFiles {
 
     // eslint-disable-next-line no-restricted-syntax
     for (const line of lines) {
-      const category = line.split('\t')[0]
-      const filename = line.split('\t')[1]
+      let category = line.split('\t')[0]
+      let filename = line.split('\t')[1]
+      if (category) category = category.trim()
+      if (filename) filename = filename.trim()
 
       if (category === 'image') {
         fileToSave.push({ id: files[filename] })

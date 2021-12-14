@@ -136,6 +136,7 @@ const Dropdown = ({
               color={colorIcon}
               data-testid="leftIconButton"
               primary={primary}
+              size={2}
             >
               {icon}{' '}
             </Icon>
@@ -144,17 +145,19 @@ const Dropdown = ({
           <span>{children}</span>
 
           {icon && iconPosition === 'end' && (
-            <Icon color={colorIcon} data-testid="rightIconButton">
+            <Icon color={colorIcon} data-testid="rightIconButton" size={2}>
               {icon}{' '}
             </Icon>
           )}
         </span>
-        <ChevronIcon color={colorIcon}>{getIconDirection()}</ChevronIcon>
+        <ChevronIcon color={colorIcon} size={2}>
+          {getIconDirection()}
+        </ChevronIcon>
       </DropdownTitle>
       <DropdownMenu direction={direction} menuIsOpen={menuIsOpen}>
         {itemsList.map(item => (
           <Item
-            key={item.id}
+            key={item.value}
             onClick={() => {
               if (!item.disabled) {
                 item.onClick()
@@ -190,8 +193,7 @@ Dropdown.propTypes = {
   itemsList: PropTypes.arrayOf(
     PropTypes.shape({
       /** The key for the item  */
-      id: PropTypes.number.isRequired,
-
+      value: PropTypes.number,
       /** The click function for the item  */
       onClick: PropTypes.func,
 

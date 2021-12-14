@@ -11,7 +11,6 @@ import {
   Button,
 } from '../../../components'
 import { CollectionUsersTable } from './index'
-// import query from '../../../graphql'
 // import RolesInput from './RolesInput'
 // import UsersTable from './UsersTable'
 
@@ -75,15 +74,6 @@ const Basic = ({
                 }}
                 options={[]}
                 placeholder="Username"
-                //   query={query.GET_BOOK_USERS}
-                //   variables={{
-                //     id: book.id,
-                //     input: {
-                //       skip: 0,
-                //       sort: { direction: 'asc', field: ['username'] },
-                //       take: 10,
-                //     },
-                //   }}
               />
               <ErrorMessage component={ErrorText} name="organisationId" />
             </Column>

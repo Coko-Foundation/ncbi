@@ -42,6 +42,11 @@ const stringNullableDefaultEmpty = {
   default: '',
 }
 
+const stringNullableDefaultNull = {
+  ...stringNullable,
+  default: null,
+}
+
 const arrayOfIdsDefaultEmpty = {
   default: [],
   items: id,
@@ -60,4 +65,5 @@ module.exports = {
   string,
   stringNullable,
   stringNullableDefaultEmpty,
+  stringNullableDefaultNull,
 }

@@ -36,26 +36,16 @@ const GET_COLLECTION = gql`
         }
       }
       metadata {
-        catalogId
-        bookSeriesTitle
-        bookSeriesId
-        pub_id
         pub_loc
         pub_name
-        publicationType
         copyrightStatement
         copyrightYear
         copyrightHolder
         openAccess
-        licenceType
-        otherLicenceType
-        ccLicenseType
+        licenseType
+        otherLicenseType
         licenseStatement
         nlmId
-        custom {
-          type
-          value
-        }
         author {
           givenName
         }
@@ -152,77 +142,6 @@ const GET_COLLECTION = gql`
   }
 `
 
-const UPDATE_COLLECTION = gql`
-  mutation($id: ID!, $input: UpdateCollectionInput) {
-    updateCollection(id: $id, input: $input) {
-      id
-      title
-      domain
-      workflow
-      updated
-      abstract
-      abstractTitle
-      fileCover {
-        id
-        name
-      }
-      organisation {
-        name
-        id
-      }
-      settings {
-        groupBooks
-        groupBooksBy
-        isCollectionGroup
-        orderBooksBy
-        toc {
-          contributors
-          publisher
-        }
-      }
-      metadata {
-        catalogId
-        bookSeriesTitle
-        bookSeriesId
-        pub_id
-        pub_name
-        pub_loc
-        publicationType
-        copyrightStatement
-        copyrightYear
-        copyrightHolder
-        openAccess
-        licenceType
-        otherLicenceType
-        ccLicenseType
-        licenseStatement
-        nlmId
-        custom {
-          type
-          value
-        }
-        author {
-          givenName
-        }
-        editor {
-          givenName
-          surname
-          role
-        }
-        notes {
-          type
-          title
-          description
-        }
-      }
-      books {
-        id
-        title
-      }
-    }
-  }
-`
-
 const CREATE_CUSTOM_GROUP = gql`
   mutation($id: ID!, $input: CreateCollectionInput) {
     createCustomGroup(id: $id, input: $input) {
@@ -278,26 +197,16 @@ const UPDATE_CUSTOM_GROUP_ORDER = gql`
         }
       }
       metadata {
-        catalogId
-        bookSeriesTitle
-        bookSeriesId
-        pub_id
         pub_loc
         pub_name
-        publicationType
         copyrightStatement
         copyrightYear
         copyrightHolder
         openAccess
-        licenceType
-        otherLicenceType
-        ccLicenseType
+        licenseType
+        otherLicenseType
         licenseStatement
         nlmId
-        custom {
-          type
-          value
-        }
         author {
           givenName
         }
@@ -396,7 +305,6 @@ const UPDATE_CUSTOM_GROUP_ORDER = gql`
 
 export default {
   GET_COLLECTION,
-  UPDATE_COLLECTION,
   CREATE_CUSTOM_GROUP,
   UPDATE_CUSTOM_GROUP,
   UPDATE_CUSTOM_GROUP_ORDER,

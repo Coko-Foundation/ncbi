@@ -1,6 +1,7 @@
 import React from 'react'
 import styled from 'styled-components'
-import { th } from '@pubsweet/ui-toolkit'
+import { th, darken } from '@pubsweet/ui-toolkit'
+import PropTypes from 'prop-types'
 import { Icon } from './common'
 
 /* List of icons :
@@ -50,6 +51,14 @@ export const CircleIcon = styled.div`
     padding: 0;
   }
 `
+
+CircleIcon.propTypes = {
+  fill: PropTypes.bool,
+}
+
+CircleIcon.defaultProps = {
+  fill: false,
+}
 
 export const WarningIcon = styled.span`
   border-bottom: 20px solid ${props => props.background || th('colorWarning')};
@@ -131,7 +140,7 @@ export const ErrorIcon = styled.div`
 
 export const ApproveIcon = () => (
   <LetterIcon background={th('colorApprove')}>
-    <Icon color={th('colorBackground')} size={3}>
+    <Icon color="colorBackground" size={3}>
       check
     </Icon>
   </LetterIcon>
@@ -163,7 +172,7 @@ export const PublishedIcon = () => (
 
 export const PublishingIcon = () => (
   <LetterIcon background={th('colorSuccess')}>
-    <Icon color={th('colorBackground')} size={1.7}>
+    <Icon color="colorBackground" size={1.7}>
       refresh-ccw
     </Icon>
   </LetterIcon>
@@ -188,14 +197,14 @@ export const LockIcon = () => (
 )
 
 export const UnLockIcon = () => (
-  <Icon color={th('colorPrimaryDark')} size={2}>
+  <Icon color="colorPrimaryDark" size={2}>
     unlock
   </Icon>
 )
 
 export const ConvertingIcon = () => (
   <LetterIcon background={th('colorBlue')}>
-    <Icon color={th('colorBackground')} size={1.7}>
+    <Icon color="colorBackground" size={1.7}>
       refresh-ccw
     </Icon>
   </LetterIcon>
@@ -203,20 +212,24 @@ export const ConvertingIcon = () => (
 
 export const UnPublishedIcon = () => (
   <LetterIcon background={th('colorPrimaryDark')}>
-    <Icon color={th('colorBackground')} size={1.8}>
+    <Icon color="colorBackground" size={1.8}>
       pause
     </Icon>
   </LetterIcon>
 )
 export const DeleteIcon = styled(Icon)`
-  background: #b80d40;
+  background: ${th('colorError')};
   border-radius: 8px;
   cursor: pointer;
+
+  &:hover {
+    background: ${darken('colorError', 20)};
+  }
 `
 
 export const AdminIcon = ({ className }) => (
   <LetterIcon background={th('colorBlue')} className={className}>
-    <Icon color={th('colorBackground')} size={1.7}>
+    <Icon color="colorBackground" size={1.7}>
       check
     </Icon>
   </LetterIcon>

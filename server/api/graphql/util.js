@@ -1,5 +1,6 @@
 /* eslint-disable no-return-await */
 /* eslint-disable no-await-in-loop */
+const { logger } = require('@coko/server')
 const { BookComponent } = require('@pubsweet/models')
 
 const {
@@ -49,9 +50,13 @@ const uploadStreamFile = async (files, category, context) => {
   const pubsub = await getPubsub()
   const filesSaved = []
 
+  logger.info(files)
+
   // eslint-disable-next-line no-plusplus
   for (let i = 0; i < files.length; i++) {
     const { filename, createReadStream: stream } = await files[i].data
+
+    logger.info(filename)
 
     pubsub.publish(`${ON_UPLOAD_PROGRESS}.${context.user}`, {
       uploadConvertFileProgress: {
@@ -67,6 +72,7 @@ const uploadStreamFile = async (files, category, context) => {
       context.user,
     )
 
+    logger.info(file)
     filesSaved.push(file)
 
     pubsub.publish(`${ON_UPLOAD_PROGRESS}.${context.user}`, {

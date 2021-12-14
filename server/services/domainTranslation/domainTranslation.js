@@ -228,15 +228,17 @@ class DomainTranslation {
       const mapper = collectionSettingsToDomainMapper
       const data = cloneDeep(values)
 
-      if (!values.settings.groupBooks) {
-        data.settings.groupBooksBy = 'NONE'
-      }
+      if (values.settings) {
+        if (!values.settings.groupBooks) {
+          data.settings.groupBooksBy = 'NONE'
+        }
 
-      if (values.settings.groupBooksBy === 'customGroupTitles') {
-        data.settings.groupBooksBy = 'NONE'
-        data.settings.collectionAutoRebuild = false
-      } else {
-        data.settings.collectionAutoRebuild = true
+        if (values.settings.groupBooksBy === 'customGroupTitles') {
+          data.settings.groupBooksBy = 'NONE'
+          data.settings.collectionAutoRebuild = false
+        } else {
+          data.settings.collectionAutoRebuild = true
+        }
       }
 
       return this.createDomainUpdateObjectFromData(template, data, mapper)

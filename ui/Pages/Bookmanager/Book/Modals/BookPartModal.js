@@ -1,4 +1,3 @@
-/* eslint-disable react/no-danger */
 /* eslint-disable jsx-a11y/no-static-element-interactions */
 /* eslint-disable camelcase */
 /* eslint-disable react/prop-types */
@@ -52,7 +51,8 @@ export default ({ book, modalIsOpen, setIsOpen, values = {} }) => {
           <DragAndDrop>
             <FormBookPart
               formikFormRef={modalRef}
-              showContent={book.settings.toc.add_body_to_parts}
+              // showContent={book.settings.toc.add_body_to_parts}
+              showContent={false}
               values={values}
             />
           </DragAndDrop>

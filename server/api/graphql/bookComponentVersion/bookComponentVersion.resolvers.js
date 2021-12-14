@@ -15,53 +15,66 @@ const {
 const { useTransaction } = require('@coko/server')
 const { Chapter } = require('../../../services')
 
-const reconvertBookComponent = async (_, { id }) => {
-  return useTransaction(async trx => {
-    const bc = await BookComponent.query(trx).findOne({ id })
+const reconvertBookComponent = async (_, { ids }) => {
+  const bookComponents = await BookComponent.query().whereIn('id', ids)
 
-    const [sourceFile] = await BookComponent.latestComponentFiles(
-      bc,
-      'source',
-      trx,
-    )
+  for (let i = 0; i < bookComponents.length; i += 1) {
+    const bc = bookComponents[i]
 
-    const [convertedFile] = await BookComponent.latestComponentFiles(
-      bc,
-      'converted',
-      trx,
-    )
-
-    if (!convertedFile) {
-      throw new UserInputError(
-        'You cannot load preview without a converted file',
+    // eslint-disable-next-line no-await-in-loop
+    await useTransaction(async trx => {
+      const [sourceFile] = await BookComponent.latestComponentFiles(
+        bc,
+        'source',
+        trx,
       )
-    }
 
-    if (
-      (sourceFile && sourceFile.status === 'loading-preview') ||
-      (sourceFile && sourceFile.status === 'converting') ||
-      (((convertedFile && convertedFile.status === 'loading-preview') ||
-        convertedFile.status === 'converting') &&
-        bc.status === 'in-review')
-    ) {
-      throw new UserInputError(
-        'You cannot load preview of the file and status of bookComponent in Review.',
+      const [convertedFile] = await BookComponent.latestComponentFiles(
+        bc,
+        'converted',
+        trx,
       )
-    }
 
-    const publishedVersions = await BookComponent.hasPublishedVersions(bc, trx)
+      if (!convertedFile) {
+        throw new UserInputError(
+          'You cannot load preview without a converted file',
+        )
+      }
 
-    const chapter = new Chapter({
-      bookComponent: bc,
-      transaction: trx,
-      publishType:
-        publishedVersions.length > 0 ? 'preview-published' : 'preview',
+      if (
+        (sourceFile &&
+          (sourceFile.status === 'loading-preview' ||
+            sourceFile.status === 'converting') &&
+          bc.status === 'in-review') ||
+        (convertedFile &&
+          (convertedFile.status === 'loading-preview' ||
+            convertedFile.status === 'converting') &&
+          bc.status === 'in-review')
+      ) {
+        throw new UserInputError(
+          'You cannot load preview of the file and status of bookComponent in Review.',
+        )
+      }
+
+      const publishedVersions = await BookComponent.hasPublishedVersions(
+        bc,
+        trx,
+      )
+
+      const chapter = new Chapter({
+        bookComponent: bc,
+        transaction: trx,
+        publishType:
+          publishedVersions.length > 0 ? 'preview-published' : 'preview',
+      })
+
+      await chapter.executeCommand('ingestToPMC')
+
+      return bc
     })
+  }
 
-    await chapter.executeCommand('ingestToPMC')
-
-    return bc
-  })
+  return bookComponents
 }
 
 const updateTagFile = async (_, { id, tag }, ctx) => {

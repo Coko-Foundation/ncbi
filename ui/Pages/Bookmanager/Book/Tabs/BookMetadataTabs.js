@@ -2,8 +2,7 @@
 import React from 'react'
 import { Tabs } from '../../../../components'
 
-import { InformationMetaTab, ContributersMetaTab } from '../Form'
-import { Permissions } from '../../../Collectionmanager/Form'
+import { InformationMetaTab, ContributersMetaTab, Permissions } from '../Form'
 
 const BookMetadataTabs = ({ book, formikFormRef, setBookData }) => {
   const sections = [

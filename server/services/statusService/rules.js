@@ -92,7 +92,24 @@ const bookComponentFiles = {
     { by: ['isSysAdmin', 'userIsEditor'], status: 'published' },
     { by: ['isSysAdmin', 'userIsEditor'], status: 'in-review' },
   ],
-  published: [],
+  published: [
+    {
+      by: ['isSysAdmin', 'userIsEditor', 'userIsAuthor'],
+      status: 'publishing',
+    },
+    {
+      by: ['isSysAdmin', 'userIsEditor', 'userIsAuthor'],
+      status: 'new-version',
+    },
+    {
+      by: ['isSysAdmin', 'userIsAuthor', 'userIsEditor'],
+      status: 'new-upload',
+    },
+    {
+      by: ['isSysAdmin', 'userIsAuthor', 'userIsEditor'],
+      status: 'loading-preview',
+    },
+  ],
   // 'new-upload': [
   //   {
   //     by: ['isSysAdmin', 'userIsAuthor', 'userIsEditor'],

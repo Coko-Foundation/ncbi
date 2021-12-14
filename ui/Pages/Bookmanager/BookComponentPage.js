@@ -39,8 +39,8 @@ const Wrapper = styled.div`
 
 const Root = styled.div`
   display: flex;
-  flex-direction: row;
-  height: 100%;
+  flex-grow: 1;
+  height: calc(100% - 54px);
 `
 
 const PageMenu = styled.div`
@@ -288,8 +288,10 @@ const BookComponentPage = props => {
           </Part>
         </PageMenu>
       )}
+
       <Root>
         {loadingNewVersion && <FixedLoader title="Creating new version..." />}
+
         {bookComponent && book ? (
           <>
             {!loadingBook ? (

@@ -34,5 +34,5 @@ export const TriggerFormFromOutside = () => {
 
 export default {
   component: CollectionSettingsForm,
-  title: 'Collection/Collection Settings Form',
+  title: 'Collection/Settings Form',
 }

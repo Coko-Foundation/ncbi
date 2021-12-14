@@ -35,6 +35,11 @@ class PdfConversion extends BookComponentConversion {
 
     return dataConversion
   }
+
+  // eslint-disable-next-line class-methods-use-this
+  async validateMessage() {
+    return true
+  }
 }
 
 module.exports = PdfConversion
