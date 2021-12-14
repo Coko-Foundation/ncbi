@@ -133,27 +133,32 @@ const uploadFile = async (_, { files, id, category }, context) => {
     throw new UserInputError(e)
   }
 
-  return await Promise.all(
-    dbModels.map(async data => {
-      const bookComponentFile = await bookComponent.addFile(
-        { ...data, ownerId: context.user },
-        category,
-        'new-upload',
-      )
-
-      return {
-        bcfId: bookComponentFile.id,
-        created: data.created,
-        id: data.id,
-        mimeType: data.mimeType,
-        name: data.name,
-        parentId: bookComponentFile.parentId,
-        updated: data.updated,
-        versionName: bookComponentFile.versionName,
-        ownerId: context.user,
-      }
-    }),
+  const uploaded = await Promise.all(
+    dbModels.map(
+      async data =>
+        await bookComponent.addFile(
+          { ...data, ownerId: context.user },
+          category,
+          'new-upload',
+        ),
+    ),
   )
+
+  return dbModels.map(data => {
+    const bookComponentFile = uploaded.find(bcFile => bcFile.fileId === data.id)
+
+    return {
+      bcfId: bookComponentFile.id,
+      created: data.created,
+      id: data.id,
+      mimeType: data.mimeType,
+      name: data.name,
+      parentId: bookComponentFile.parentId,
+      updated: data.updated,
+      versionName: bookComponentFile.versionName,
+      ownerId: context.user,
+    }
+  })
 }
 
 const uploadConvertFiles = async (

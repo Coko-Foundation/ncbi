@@ -1,3 +1,4 @@
+/* eslint-disable no-async-promise-executor */
 /* eslint-disable no-return-await */
 /* eslint-disable no-await-in-loop */
 const { logger } = require('@coko/server')
@@ -48,44 +49,84 @@ const validateUpload = async bc => {
 
 const uploadStreamFile = async (files, category, context) => {
   const pubsub = await getPubsub()
-  const filesSaved = []
+  // const filesSaved = []
 
   logger.info(files)
 
   // eslint-disable-next-line no-plusplus
-  for (let i = 0; i < files.length; i++) {
-    const { filename, createReadStream: stream } = await files[i].data
+  // for (let i = 0; i < files.length; i++) {
+  return await Promise.all(
+    files.map(async filePromise => {
+      return new Promise(async resolve => {
+        const { filename, createReadStream: stream } = await filePromise.data
 
-    logger.info(filename)
+        logger.info(filename)
 
-    pubsub.publish(`${ON_UPLOAD_PROGRESS}.${context.user}`, {
-      uploadConvertFileProgress: {
-        file: filename,
-        percentage: 1,
-        status: 'uploading',
-        total: files.length,
-      },
-    })
+        pubsub.publish(`${ON_UPLOAD_PROGRESS}.${context.user}`, {
+          uploadConvertFileProgress: {
+            file: filename,
+            percentage: 1,
+            status: 'uploading',
+            total: files.length,
+          },
+        })
 
-    const file = await FileService.write(
-      { stream: stream(), filename, category },
-      context.user,
-    )
+        const streamFile = stream()
 
-    logger.info(file)
-    filesSaved.push(file)
+        const file = await FileService.write(
+          { stream: streamFile, filename, category },
+          context.user,
+        )
 
-    pubsub.publish(`${ON_UPLOAD_PROGRESS}.${context.user}`, {
-      uploadConvertFileProgress: {
-        file: filename,
-        percentage: 100,
-        status: 'uploaded',
-        total: files.length,
-      },
-    })
-  }
+        pubsub.publish(`${ON_UPLOAD_PROGRESS}.${context.user}`, {
+          uploadConvertFileProgress: {
+            file: filename,
+            percentage: 100,
+            status: 'uploaded',
+            total: files.length,
+          },
+        })
 
-  return filesSaved
+        resolve(file)
+      })
+    }),
+  )
+
+  // const { filename, createReadStream: stream } = await files[i].data
+
+  // logger.info(filename)
+
+  // pubsub.publish(`${ON_UPLOAD_PROGRESS}.${context.user}`, {
+  //   uploadConvertFileProgress: {
+  //     file: filename,
+  //     percentage: 1,
+  //     status: 'uploading',
+  //     total: files.length,
+  //   },
+  // })
+
+  // logger.info(`${i} : ${filename} `)
+  // const streamFile = stream()
+
+  // const file = await FileService.write(
+  //   { stream: streamFile, filename, category },
+  //   context.user,
+  // )
+
+  // logger.info(file)
+  // filesSaved.push(file)
+
+  // pubsub.publish(`${ON_UPLOAD_PROGRESS}.${context.user}`, {
+  //   uploadConvertFileProgress: {
+  //     file: filename,
+  //     percentage: 100,
+  //     status: 'uploaded',
+  //     total: files.length,
+  //   },
+  // })
+  // }
+
+  // return filesSaved
 }
 
 module.exports = {
