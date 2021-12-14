@@ -74,7 +74,8 @@ const Files = ({ values = {}, canUpload }) => {
     images,
     pdf,
     reviewsFiles,
-    bookComponentVersionId: id,
+    id,
+    bookComponentVersionId,
     status,
     bookId,
     versionName,
@@ -97,7 +98,12 @@ const Files = ({ values = {}, canUpload }) => {
 
   const saveTagFile = ({ tag, fileId }) => {
     updateTagFile({
-      refetchQueries: [{ query: GET_BOOK_COMPONENT, variables: { id } }],
+      refetchQueries: [
+        {
+          query: GET_BOOK_COMPONENT,
+          variables: { id: bookComponentVersionId },
+        },
+      ],
       variables: { id: fileId, tag },
     })
 
@@ -131,7 +137,7 @@ const Files = ({ values = {}, canUpload }) => {
 
   const refetchQueriesFileVersion = [
     { query: GET_BOOK_USERS, variables: { id: bookId } },
-    { query: GET_BOOK_COMPONENT, variables: { id } },
+    { query: GET_BOOK_COMPONENT, variables: { id: bookComponentVersionId } },
   ]
   // #region sourcefiles
 
@@ -323,7 +329,12 @@ const Files = ({ values = {}, canUpload }) => {
 
   const uploadFilesFn = category => ({ fileUpload, dispatch }) => {
     uploadFiles({
-      refetchQueries: [{ query: GET_BOOK_COMPONENT, variables: { id } }],
+      refetchQueries: [
+        {
+          query: GET_BOOK_COMPONENT,
+          variables: { id: bookComponentVersionId },
+        },
+      ],
       variables: {
         files: fileUpload,
         id,
@@ -344,7 +355,12 @@ const Files = ({ values = {}, canUpload }) => {
 
   const uploadConvertedFilesFn = () => ({ fileUpload, dispatch }) => {
     uploadConvertedFiles({
-      refetchQueries: [{ query: GET_BOOK_COMPONENT, variables: { id } }],
+      refetchQueries: [
+        {
+          query: GET_BOOK_COMPONENT,
+          variables: { id: bookComponentVersionId },
+        },
+      ],
       variables: {
         files: fileUpload,
         id: bookId,
@@ -396,7 +412,12 @@ const Files = ({ values = {}, canUpload }) => {
 
   const submitComponents = () => {
     submitComponentsFn({
-      refetchQueries: [{ query: GET_BOOK_COMPONENT, variables: { id } }],
+      refetchQueries: [
+        {
+          query: GET_BOOK_COMPONENT,
+          variables: { id: bookComponentVersionId },
+        },
+      ],
       variables: {
         bookComponents: [id],
       },

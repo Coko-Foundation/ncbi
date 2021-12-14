@@ -120,9 +120,7 @@ const deleteFile = async (_, { versionName, parentId }) => {
 }
 
 const uploadFile = async (_, { files, id, category }, context) => {
-  const bookComponent = await BookComponent.query().findOne({
-    bookComponentVersionId: id,
-  })
+  const bookComponent = await BookComponent.query().findOne({ id })
 
   let dbModels = []
 
