@@ -53,10 +53,40 @@ class Metadata extends XmlBase {
       },
       title: {
         path: {
-          location: [`book-title-group book-title`],
+          children: [`book-title`],
+          location: [`book-title-group`],
         },
       },
     }
+  }
+
+  title(bookTitle) {
+    if (!bookTitle || !bookTitle[0]) return null
+
+    // BEFORE
+    // console.log(this.xmlObject(bookTitle[0]).html())
+
+    // Strip out certain tags
+    // https://gitlab.coko.foundation/ncbi/ncbi/-/issues/558#note_62817
+
+    this.xmlObject(bookTitle[0]).find('ext-link').remove()
+    this.xmlObject(bookTitle[0]).find('email').remove()
+    this.xmlObject(bookTitle[0]).find('uri').remove()
+
+    this.xmlObject(bookTitle[0]).find('inline-supplementary-material').remove()
+    this.xmlObject(bookTitle[0]).find('related-article').remove()
+    this.xmlObject(bookTitle[0]).find('related-object').remove()
+
+    this.xmlObject(bookTitle[0]).find('hr').remove()
+
+    this.xmlObject(bookTitle[0]).find('fn').remove()
+    this.xmlObject(bookTitle[0]).find('target').remove()
+    this.xmlObject(bookTitle[0]).find('xref').remove()
+
+    // AFTER
+    // console.log(this.xmlObject(bookTitle[0]).html())
+
+    return this.xmlObject(bookTitle[0]).html()
   }
 
   async date_created(date) {
