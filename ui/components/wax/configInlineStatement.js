@@ -1,7 +1,6 @@
 import {
   InlineAnnotationsService,
   AnnotationToolGroupService,
-  PlaceholderService,
   BaseService,
   BaseToolGroupService,
   LinkService,
@@ -14,7 +13,10 @@ const configInline = {
     {
       templateArea: 'topBar',
       toolGroups: [
-        'Base',
+        {
+          name: 'Base',
+          exclude: ['Save'],
+        },
         {
           name: 'Annotations',
           exclude: [
@@ -54,7 +56,9 @@ const configInline = {
     },
     marks: {},
   },
-
+  OrderedListService: { subList: false },
+  BulletListService: { subList: false },
+  JoinUpService: { subList: false },
   RulesService: [],
   ShortCutsService: {},
 
@@ -63,7 +67,6 @@ const configInline = {
   services: [
     new InlineAnnotationsService(),
     new AnnotationToolGroupService(),
-    new PlaceholderService(),
     new LinkService(),
     new BaseService(),
     new BaseToolGroupService(),
