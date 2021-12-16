@@ -1,9 +1,9 @@
 import styled from 'styled-components'
-import { Icon, Link as uiLink } from '@pubsweet/ui'
+import { Link as uiLink } from '@pubsweet/ui'
 import { th } from '@pubsweet/ui-toolkit'
 
 import Modal from 'react-modal'
-import { Button } from '../common'
+import { Icon, Button } from '../common'
 import uiModalBody from '../Modal/ModalBody'
 
 export const Root = styled.div`
