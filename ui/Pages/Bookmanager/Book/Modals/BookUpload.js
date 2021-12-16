@@ -12,7 +12,7 @@ import { getOperationName } from '@apollo/client/utilities'
 import styled from 'styled-components'
 import { v4 as uuid } from 'uuid'
 
-import { ErrorText, Icon } from '@pubsweet/ui'
+import { ErrorText } from '@pubsweet/ui'
 import { th } from '@pubsweet/ui-toolkit'
 
 import ConstantsContext from '../../../../../app/constantsContext'
@@ -25,6 +25,7 @@ import {
   ProgressBar,
   Button,
   FixedLoader,
+  Icon,
 } from '../../../../components'
 import {
   validateFilesBulkupload,
