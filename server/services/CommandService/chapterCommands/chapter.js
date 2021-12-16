@@ -64,7 +64,7 @@ class Chapter extends BaseCommand {
           builder.where(
             'name',
             'like',
-            `${data.filename.replace(/\.[^/.]+$/, '')}%`,
+            `${data.filename.replace(/\.[^/.]+$/, '')}.%`,
           )
         })
         .orderByRaw(
