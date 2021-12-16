@@ -52,7 +52,11 @@ class TocDiv extends XmlBuilder {
             alphaindexEntries.push(
               new TocDiv(
                 {
-                  attributes: [{ 'specific-use': 'alpha-index' }],
+                  // Only A-Z ordering attributes on toc-div tag for books sorted by 'title' (A-Z ordering) and not grouped into parts
+                  attributes:
+                    this.data.group_chapters_in_parts === false
+                      ? [{ 'specific-use': 'alpha-index' }]
+                      : [],
                   title: entryInner.index,
                   tocEntries: entryInner.data,
                 },
@@ -78,6 +82,7 @@ class TocDiv extends XmlBuilder {
                   title: entry.title,
                   tocEntries: entry.secondLevel,
                   group: this.data.group,
+                  group_chapters_in_parts: this.data.group_chapters_in_parts,
                 },
                 this.context,
               ),
@@ -94,7 +99,11 @@ class TocDiv extends XmlBuilder {
         alphaindexEntries.push(
           new TocDiv(
             {
-              attributes: [{ 'specific-use': 'alpha-index' }],
+              // Only A-Z ordering attributes on toc-div tag for books sorted by 'title' (A-Z ordering) and not grouped into parts
+              attributes:
+                this.data.group_chapters_in_parts === false
+                  ? [{ 'specific-use': 'alpha-index' }]
+                  : [],
               title: entryInner.index,
               tocEntries: entryInner.data,
             },
@@ -164,7 +173,12 @@ class TocDiv extends XmlBuilder {
   }
 
   contentHook(content) {
-    if (this.data.group === 'alpha-index' && this.data.emitPI === true) {
+    // Only A-Z ordering PIs for books sorted by 'title' (A-Z ordering) and not grouped into parts
+    if (
+      this.data.group === 'alpha-index' &&
+      this.data.emitPI === true &&
+      this.data.group_chapters_in_parts === false
+    ) {
       return `${alphaindexPI}${content.join('')}`
     }
 

@@ -38,6 +38,8 @@ class XmlToc extends XmlBuilder {
             group: 'alpha-index',
             emitPI: true,
             tocEntries: div.bookComponents,
+            group_chapters_in_parts: this.data.settings.toc
+              .group_chapters_in_parts,
           },
           this.data,
         )
