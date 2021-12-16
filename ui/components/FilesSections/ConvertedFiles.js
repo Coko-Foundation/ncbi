@@ -116,6 +116,7 @@ const ConvertedFiles = ({
       headerRightComponent={[
         canUpload && (
           <span
+            disabled={disableUploadButton}
             key="upload_btn"
             {...getRootProps({
               className: 'dropzone',
@@ -124,11 +125,14 @@ const ConvertedFiles = ({
               multiple: false,
               onClick: e => {
                 e.stopPropagation()
-                open()
+                if (!disableUploadButton) open()
               },
             })}
           >
-            <input {...getInputProps({ multiple: false })} />
+            <input
+              {...getInputProps({ multiple: false })}
+              disabled={disableUploadButton}
+            />
 
             <Button disabled={disableUploadButton} icon="plus" status="primary">
               Upload
