@@ -1,4 +1,4 @@
-const { Team, TeamMember } = require('@pubsweet/models')
+const { Team, TeamMember, Book } = require('@pubsweet/models')
 const flatten = require('lodash/flatten')
 
 class UserCheck {
@@ -23,6 +23,26 @@ class UserCheck {
     })
 
     return !!sysAdminMember
+  }
+
+  async isOrgAdmin() {
+    if (this.ownerId === null) return true
+
+    const { organisationId } = await Book.query(this.transaction).findOne({
+      id: this.bookId,
+    })
+
+    const orgTeam = await Team.query(this.transaction).findOne({
+      role: 'orgAdmin',
+      objectId: organisationId,
+    })
+
+    const orgAdminMember = await TeamMember.query(this.transaction).findOne({
+      userId: this.ownerId,
+      teamId: orgTeam.id,
+    })
+
+    return !!orgAdminMember
   }
 
   async userIsEditor() {
@@ -81,11 +101,12 @@ class UserCheck {
     )
 
     const foundUser = previewerUsers.find(user => user.id === this.ownerId)
-
     return !!foundUser
   }
 
   async userIsAuthor() {
+    if (this.ownerId === null) return true
+
     const bookComponentAthors = await Team.query(this.transaction)
       .findOne({
         objectId: this.bookComponentId,
@@ -109,7 +130,6 @@ class UserCheck {
     )
 
     const foundUser = editorsUsers.find(user => user.id === this.ownerId)
-
     return !!foundUser
   }
 }
