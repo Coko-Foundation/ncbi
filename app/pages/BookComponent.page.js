@@ -1,0 +1,157 @@
+/* eslint-disable react/prop-types */
+
+import React, { useEffect } from 'react'
+import { useQuery, useMutation } from '@apollo/client'
+import { useHistory, useParams } from 'react-router-dom'
+
+import BookComponentPage from '../../ui/Pages/Bookmanager/BookComponentPage'
+import { Spinner, Notification } from '../../ui/components'
+import { getNavigationComponents } from './_helpers/bookComponentNavigation'
+import {
+  GET_BOOK_COMPONENT,
+  NEW_BOOK_COMPONENT_VERSION,
+  GET_BOOK_USERS,
+  CONVERT_SUBSCRIPTION,
+} from '../graphql/bookComponent'
+import { componentAPIToComponentMetadata } from './_helpers/componentSettingsToApiConverter'
+
+const BookComponentManager = () => {
+  const { bookId, bookComponentId, organizationId } = useParams()
+
+  const history = useHistory()
+
+  const { data: bookComponentData, loading: loadingBookComponent } = useQuery(
+    GET_BOOK_COMPONENT,
+    {
+      variables: { id: bookComponentId },
+    },
+  )
+
+  const { loading: loadingBook, data: bookData, subscribeToMore } = useQuery(
+    GET_BOOK_USERS,
+    {
+      variables: {
+        id: bookId,
+        input: {
+          skip: 0,
+          sort: { direction: 'asc', field: ['username'] },
+          take: 10,
+        },
+      },
+    },
+  )
+
+  const [newBookCompVersion, { loading: loadingNewVersion }] = useMutation(
+    NEW_BOOK_COMPONENT_VERSION,
+  )
+
+  useEffect(() => {
+    subscribeToMore({
+      document: CONVERT_SUBSCRIPTION,
+      updateQuery: (prev, { subscriptionData }) => {
+        if (!subscriptionData.data) return prev
+        return null
+      },
+      variables: { bookId },
+    })
+  })
+
+  /* DATA WRANGLING */
+  const book = bookData?.getBook
+
+  const bookComponent = bookComponentData?.getBookComponent
+
+  const isMultiChapterBook = book?.settings.chapterIndependently
+  const workflow = book?.workflow
+  const isWord = workflow === 'word'
+
+  const filename = bookComponent?.metadata?.filename
+  const isPart = bookComponent?.componentType === 'part'
+
+  let iconName = 'book'
+
+  if (isWord || isMultiChapterBook) {
+    iconName = 'bookWithChapters'
+  }
+
+  const bookUrl = `/organizations/${organizationId}/bookmanager/${bookId}`
+
+  const backPressed = () => {
+    history.push(bookUrl)
+  }
+
+  const createNewBookcomponentVersion = async () => {
+    const {
+      data: { createNewPublishedVersion },
+    } = await newBookCompVersion({
+      variables: {
+        id: bookComponent?.id,
+      },
+    }).catch(res => {
+      console.error(res)
+
+      Notification({
+        message: 'Could not create new version',
+        type: 'danger',
+        title: 'Error',
+      })
+    })
+
+    window.location.assign(
+      `/organizations/${organizationId}/bookmanager/${bookId}/${createNewPublishedVersion?.bookComponentVersionId}`,
+    )
+  }
+
+  const onPageClick = page => {
+    const { bookComponentVersionId } = bookComponent?.publishedVersions[
+      page.currentPage - 1
+    ]
+
+    history.push(
+      `/organizations/${organizationId}/bookmanager/${bookId}/${bookComponentVersionId}`,
+    )
+  }
+
+  const [bookComponentVersionsCount, activeBookComponentVersion] = [
+    bookComponent?.publishedVersions.length || 1,
+    bookComponent?.publishedVersions.findIndex(
+      x => x.bookComponentVersionId === bookComponentId,
+    ) + 1,
+  ]
+
+  const { prevComp, nextComp } = getNavigationComponents(book, bookComponentId)
+
+  const bookComponentMetadata =
+    bookComponent && componentAPIToComponentMetadata(bookComponent)
+
+  const handleSaveMetadata = async submitedValues => {
+    console.warn('To implement save functionality')
+  }
+
+  if (loadingBook || loadingBookComponent) return <Spinner pageLoader />
+  return (
+    <BookComponentPage
+      activeBookComponentVersion={activeBookComponentVersion}
+      backPressed={backPressed}
+      book={book}
+      bookComponent={bookComponent}
+      bookComponentMetadata={bookComponentMetadata}
+      bookComponentVersionsCount={bookComponentVersionsCount}
+      createNewBookcomponentVersion={createNewBookcomponentVersion}
+      filename={filename}
+      handleSaveMetadata={handleSaveMetadata}
+      iconName={iconName}
+      isMultiChapterBook={isMultiChapterBook}
+      isPart={isPart}
+      loadingBook={loadingBook}
+      loadingBookComponent={loadingBookComponent}
+      loadingNewVersion={loadingNewVersion}
+      metadata={bookComponent.metadata}
+      nextComponent={nextComp}
+      onPageClick={onPageClick}
+      prevComponent={prevComp}
+    />
+  )
+}
+
+export default BookComponentManager

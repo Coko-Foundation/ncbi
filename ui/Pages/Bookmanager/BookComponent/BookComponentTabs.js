@@ -5,8 +5,8 @@ import React, { useContext } from 'react'
 import styled from 'styled-components'
 import 'react-datepicker/dist/react-datepicker.css'
 
-import { Tabs } from '../../../components'
-import { Files, Preview, ManageTeams, Errors, BookComponentMetadata } from '.'
+import { Tabs, ActionBar, Button } from '../../../components'
+import { Files, Preview, ManageTeams, Errors, Metadata } from '.'
 // import IssuesTracker from './IssueTracker/IssueTracker'
 import CurrentUserContext from '../../../../app/userContext'
 import {
@@ -30,11 +30,23 @@ const TabContainer = styled.div`
   width: 100%;
 `
 
+const MetadataWrapper = styled.div`
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+
+  > div:first-child {
+    overflow-y: auto;
+  }
+`
+
 const BookComponentTabs = ({
   book,
   bookComponent,
+  bookComponentMetadata,
   organizationId,
   tabsRightComponent,
+  handleSaveMetadata,
 }) => {
   const isOldVersion =
     bookComponent.teams.length === 0 &&
@@ -135,10 +147,22 @@ const BookComponentTabs = ({
     key: '#metadata',
     content: (
       <TabContainer>
-        <BookComponentMetadata
-          dateformat={book?.settings?.formatChapterDate}
-          values={bookComponent}
-        />
+        <MetadataWrapper>
+          <div>
+            <Metadata
+              initialFormValues={bookComponentMetadata}
+              onSubmit={handleSaveMetadata}
+            />
+          </div>
+
+          <ActionBar
+            leftComponent={
+              <Button key="save" status="primary">
+                Save
+              </Button>
+            }
+          />
+        </MetadataWrapper>
       </TabContainer>
     ),
   }

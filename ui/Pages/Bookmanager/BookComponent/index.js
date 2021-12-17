@@ -1,7 +1,7 @@
 // eslint-disable-next-line import/no-cycle
 export { default as BookComponentTabs } from './BookComponentTabs'
 
-export { default as BookComponentMetadata } from './Metadata'
+export { default as Metadata } from './Metadata'
 
 export { default as Files } from './FilesTab'
 
