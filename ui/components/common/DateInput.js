@@ -301,15 +301,6 @@ const DateInput = ({
           <>
             <TextFieldUI
               disabled={disabled}
-              onBlur={handleDayBlur}
-              onChange={handleDayChange}
-              placeholder="DD"
-              validationStatus={validationStatus}
-              value={state?.day}
-            />
-            <Separator>{separator}</Separator>
-            <TextFieldUI
-              disabled={disabled}
               onBlur={handleMonthBlur}
               onChange={handleMonthChange}
               placeholder="MM"
@@ -317,6 +308,15 @@ const DateInput = ({
               value={state?.month}
             />
             <Separator>{separator}</Separator>
+            <TextFieldUI
+              disabled={disabled}
+              onBlur={handleDayBlur}
+              onChange={handleDayChange}
+              placeholder="DD"
+              value={state.day}
+            />
+            <Separator>{separator}</Separator>
+
             <TextFieldUI
               disabled={disabled}
               onBlur={handleYearBlur}
