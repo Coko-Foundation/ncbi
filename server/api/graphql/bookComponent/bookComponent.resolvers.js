@@ -311,6 +311,7 @@ const submitBookComponents = async (_, { bookComponents }, context) => {
       const chapter = new Chapter({
         id: bcFileMapper[data.files[0].id],
         transaction: trx,
+        currentUser: context.user,
       })
 
       await chapter.executeCommand('submitComponent')

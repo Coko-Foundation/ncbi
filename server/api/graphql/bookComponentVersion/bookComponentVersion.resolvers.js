@@ -15,7 +15,7 @@ const {
 const { useTransaction } = require('@coko/server')
 const { Chapter } = require('../../../services')
 
-const reconvertBookComponent = async (_, { ids }) => {
+const reconvertBookComponent = async (_, { ids }, ctx) => {
   const bookComponents = await BookComponent.query().whereIn('id', ids)
 
   for (let i = 0; i < bookComponents.length; i += 1) {
@@ -66,6 +66,7 @@ const reconvertBookComponent = async (_, { ids }) => {
         transaction: trx,
         publishType:
           publishedVersions.length > 0 ? 'preview-published' : 'preview',
+        currentUser: ctx.user,
       })
 
       await chapter.executeCommand('ingestToPMC')

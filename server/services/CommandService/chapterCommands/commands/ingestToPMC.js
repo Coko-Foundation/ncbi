@@ -1,3 +1,4 @@
+/* eslint-disable no-return-await */
 /* eslint-disable no-await-in-loop */
 const {
   Book,
@@ -11,6 +12,7 @@ const PackageCollection = require('../../../ncbiConnectionManager/packageCollect
 const BookMeta = require('../../../xmlBaseModel/builder/bookMeta')
 const XmlFactory = require('../../../xmlBaseModel/xmlFactory')
 const FileService = require('../../../file/fileService')
+const StatusService = require('../../../statusService/statusService')
 
 class IngestToPMC {
   constructor(data) {
@@ -37,6 +39,8 @@ class IngestToPMC {
         target_database: 'prod',
       }
     }
+
+    this.currentUser = data.currentUser || data.bookComponent.ownerId
   }
 
   // eslint-disable-next-line class-methods-use-this
@@ -131,10 +135,16 @@ class IngestToPMC {
     filesUpdate = filesUpdate.concat([this.convertedXml.id])
 
     // Update BookComponent
-    const bookComponent = await BookComponent.query(this.transaction)
-      .patch({ status })
-      .findOne({ id: this.bookComponent.id })
-      .returning('*')
+    const bookComponent = await BookComponent.query(this.transaction).findOne({
+      id: this.bookComponent.id,
+    })
+
+    await StatusService.update({
+      entity: bookComponent,
+      status,
+      userId: this.currentUser,
+      transaction: this.transaction,
+    })
 
     await BookComponentFile.query(this.transaction)
       .patch({ status })
@@ -145,7 +155,10 @@ class IngestToPMC {
     })
 
     await book.updateStatus(this.transaction)
-    return bookComponent
+
+    return await BookComponent.query(this.transaction).findOne({
+      id: this.bookComponent.id,
+    })
   }
 
   // eslint-disable-next-line class-methods-use-this
