@@ -163,7 +163,8 @@ class IngestToPMC {
 
   // eslint-disable-next-line class-methods-use-this
   async updateExtractConvertedFile(book) {
-    const bookMeta = new BookMeta(book)
+    // We are building XML for a BITS.dtd (book) XML, not a Collection (bookCollection.dtd) XML
+    const bookMeta = new BookMeta(book, { isCollection: false })
 
     const bookMetadata = bookMeta.build()
 

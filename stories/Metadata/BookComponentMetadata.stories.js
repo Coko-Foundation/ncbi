@@ -1,7 +1,7 @@
 /* eslint-disable no-console */
 
 import React from 'react'
-import BookComponentMetadataForm from '../../ui/Pages/Bookmanager/BookComponent/MetadataNew'
+import BookComponentMetadataForm from '../../ui/Pages/Bookmanager/BookComponent/Metadata'
 
 const submitFn = values => console.log(values)
 

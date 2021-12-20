@@ -59,6 +59,7 @@ class TocDiv extends XmlBuilder {
                       : [],
                   title: entryInner.index,
                   tocEntries: entryInner.data,
+                  settings: this.data.settings,
                 },
                 this.context,
               ),
@@ -82,6 +83,7 @@ class TocDiv extends XmlBuilder {
                   title: entry.title,
                   tocEntries: entry.secondLevel,
                   group: this.data.group,
+                  settings: this.data.settings,
                   group_chapters_in_parts: this.data.group_chapters_in_parts,
                 },
                 this.context,
@@ -106,6 +108,7 @@ class TocDiv extends XmlBuilder {
                   : [],
               title: entryInner.index,
               tocEntries: entryInner.data,
+              settings: this.data.settings,
             },
             this.context,
           ),
@@ -142,6 +145,7 @@ class TocDiv extends XmlBuilder {
               title: toc.title,
               tocEntries: toc.secondLevel,
               contributors: contribgroup,
+              settings: this.data.settings,
             },
             this.context,
           )
@@ -154,6 +158,7 @@ class TocDiv extends XmlBuilder {
       const tocEntry = new TocEntry(
         {
           toc,
+          settings: this.data.settings,
           tocEntries: null,
           partBased: false,
         },

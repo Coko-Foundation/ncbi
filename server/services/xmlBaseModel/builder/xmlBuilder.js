@@ -13,8 +13,8 @@ class XmlBuilder {
       }
     } else {
       this.root = create().ele(this.mainTag).att(this.attributes).dtd({
-        pubID: '-//NLM//DTD BITS Book Interchange DTD v2.0 20151225//EN',
-        sysID: 'BITS-book2.dtd',
+        pubID: this.context.pubID,
+        sysID: this.context.sysID,
       })
     }
   }
@@ -26,7 +26,7 @@ class XmlBuilder {
       content = this.content()
     } else {
       content = this.children.map(
-        child => child && child.build && child.build(),
+        child => (child && child.build && child.build()) || child,
       )
 
       if (this.contentHook) {
