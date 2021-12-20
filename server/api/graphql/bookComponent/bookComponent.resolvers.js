@@ -32,7 +32,10 @@ const {
   Chapter,
   PackageCollection,
   SearchService,
+  FileService,
 } = require('../../../services')
+
+const BookMeta = require('../../../services/xmlBaseModel/builder/bookMeta')
 
 const DivisionService = require('../../../services/division/divisionService')
 const BookComponentOrder = require('../../../services/bookComponent/bookComponentOrder')
@@ -247,6 +250,39 @@ const submitBookComponents = async (_, { bookComponents }, context) => {
 
           bcf = bcf.concat(
             await BookComponent.latestComponentFiles(bc, 'converted', trx),
+          )
+
+          const [metadataFile] = await BookComponent.latestComponentFiles(
+            bc,
+            'metadata',
+            trx,
+          )
+
+          const bookMeta = new BookMeta(book)
+
+          const content = bookMeta.build()
+
+          if (metadataFile) {
+            await FileService.update(metadataFile.file.id, {
+              content,
+              filename: metadataFile.file.name,
+            })
+          } else {
+            const file = await FileService.write({
+              content,
+              filename: 'metadata.xml',
+              category: 'metadata',
+            })
+
+            await bc.addFile(
+              { ...file, bookComponentId: bc.id },
+              'metadata',
+              'new-upload',
+            )
+          }
+
+          bcf = bcf.concat(
+            await BookComponent.latestComponentFiles(bc, 'metadata', trx),
           )
         }
 
