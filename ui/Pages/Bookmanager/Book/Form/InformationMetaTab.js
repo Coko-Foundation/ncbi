@@ -2,14 +2,17 @@
 /* eslint-disable prefer-destructuring */
 /* eslint-disable camelcase */
 /* eslint-disable react/prop-types */
-import React, { useImperativeHandle, useEffect, useState } from 'react'
+import React, {
+  useImperativeHandle,
+  useEffect,
+  // useState
+} from 'react'
 import { withFormik, Form, Field } from 'formik'
 import { ErrorText } from '@pubsweet/ui'
-import { useDropzone } from 'react-dropzone'
+// import { useDropzone } from 'react-dropzone'
 import 'react-datepicker/dist/react-datepicker.css'
 import { grid } from '@pubsweet/ui-toolkit'
 import { isEmpty } from 'lodash'
-import moment from 'moment'
 import styled from 'styled-components'
 import {
   MemorizedWax,
@@ -21,7 +24,10 @@ import {
   CoverComponent,
 } from '../../../../components'
 
-import { serverUrl } from '../../../../common/utils'
+import {
+  // serverUrl,
+  validateDate,
+} from '../../../../common/utils'
 
 // #region  Styled Components
 const Wrapper = styled.div`
@@ -48,48 +54,51 @@ const Basic = ({
   formikFormRef,
   setBookData,
 }) => {
-  const ACCEPTED_TYPES_COVER =
+  const coverAcceptedFileTypes =
     '.jpeg,.jpg,.png,.gif,.tif,.tiff,.bmp,.eps,.raw,.cr2,.nef,.orf,.sr2,.psd'
 
-  const {
-    acceptedFiles: acceptedFilesCover,
-    getRootProps: getRootProsCover,
-    getInputProps: getInputPropsCover,
-  } = useDropzone({
-    accept: ACCEPTED_TYPES_COVER,
-  })
+  // const ACCEPTED_TYPES_COVER =
+  //   '.jpeg,.jpg,.png,.gif,.tif,.tiff,.bmp,.eps,.raw,.cr2,.nef,.orf,.sr2,.psd'
 
-  const {
-    acceptedFiles: acceptedFilesAbstract,
-    getRootProps: getRootPropsAbstract,
-    getInputProps: getInputPropsAbstract,
-  } = useDropzone({
-    accept: ACCEPTED_TYPES_COVER,
-  })
+  // const {
+  //   acceptedFiles: acceptedFilesCover,
+  //   getRootProps: getRootProsCover,
+  //   getInputProps: getInputPropsCover,
+  // } = useDropzone({
+  //   accept: ACCEPTED_TYPES_COVER,
+  // })
 
-  const [fileListCover, setFileListCover] = useState([])
-  const [fileListAbstract, setFileListAbstract] = useState([])
+  // const {
+  //   acceptedFiles: acceptedFilesAbstract,
+  //   getRootProps: getRootPropsAbstract,
+  //   getInputProps: getInputPropsAbstract,
+  // } = useDropzone({
+  //   accept: ACCEPTED_TYPES_COVER,
+  // })
 
-  const [urlCover, setUrlCover] = useState(null)
+  // const [fileListCover, setFileListCover] = useState([])
+  // const [fileListAbstract, setFileListAbstract] = useState([])
 
-  const [urlAbstract, setUrlAbstract] = useState(null)
+  // const [urlCover, setUrlCover] = useState(null)
 
-  const filenameCover =
-    (fileListCover && fileListCover[0] && fileListCover[0].name) ||
-    fileCover?.name
+  // const [urlAbstract, setUrlAbstract] = useState(null)
 
-  const filenameAbstract =
-    (fileListAbstract && fileListAbstract[0] && fileListAbstract[0].name) ||
-    fileAbstract?.name
+  // const filenameCover =
+  //   (fileListCover && fileListCover[0] && fileListCover[0].name) ||
+  //   fileCover?.name
 
-  useEffect(() => {
-    fileCover?.id && setUrlCover(`${serverUrl}/getImage?id=${fileCover.id}`)
+  // const filenameAbstract =
+  //   (fileListAbstract && fileListAbstract[0] && fileListAbstract[0].name) ||
+  //   fileAbstract?.name
 
-    fileAbstract?.id &&
-      setUrlAbstract(`${serverUrl}/getImage?id=${fileAbstract.id}`)
+  // useEffect(() => {
+  //   fileCover?.id && setUrlCover(`${serverUrl}/getImage?id=${fileCover.id}`)
 
-    !values.metadata.language && setFieldValue('metadata.language', 'en')
-  }, [])
+  //   fileAbstract?.id &&
+  //     setUrlAbstract(`${serverUrl}/getImage?id=${fileAbstract.id}`)
+
+  //   !values.metadata.language && setFieldValue('metadata.language', 'en')
+  // }, [])
 
   const publicationDateOptions = [
     { label: 'Print publication', value: 'pub-print' },
@@ -101,33 +110,33 @@ const Basic = ({
     },
   ]
 
-  useEffect(() => {
-    setFileListCover(acceptedFilesCover)
+  // useEffect(() => {
+  //   setFileListCover(acceptedFilesCover)
 
-    if (acceptedFilesCover && acceptedFilesCover[0]) {
-      const reader = new FileReader()
+  //   if (acceptedFilesCover && acceptedFilesCover[0]) {
+  //     const reader = new FileReader()
 
-      reader.onload = e => {
-        setUrlCover(e.target.result)
-      }
+  //     reader.onload = e => {
+  //       setUrlCover(e.target.result)
+  //     }
 
-      reader.readAsDataURL(acceptedFilesCover[0]) // convert to base64 string
-    }
-  }, [acceptedFilesCover])
+  //     reader.readAsDataURL(acceptedFilesCover[0]) // convert to base64 string
+  //   }
+  // }, [acceptedFilesCover])
 
-  useEffect(() => {
-    setFileListAbstract(acceptedFilesAbstract)
+  // useEffect(() => {
+  //   setFileListAbstract(acceptedFilesAbstract)
 
-    if (acceptedFilesAbstract && acceptedFilesAbstract[0]) {
-      const reader = new FileReader()
+  //   if (acceptedFilesAbstract && acceptedFilesAbstract[0]) {
+  //     const reader = new FileReader()
 
-      reader.onload = e => {
-        setUrlAbstract(e.target.result)
-      }
+  //     reader.onload = e => {
+  //       setUrlAbstract(e.target.result)
+  //     }
 
-      reader.readAsDataURL(acceptedFilesAbstract[0]) // convert to base64 string
-    }
-  }, [acceptedFilesAbstract])
+  //     reader.readAsDataURL(acceptedFilesAbstract[0]) // convert to base64 string
+  //   }
+  // }, [acceptedFilesAbstract])
 
   useEffect(() => {
     setBookData(values)
@@ -147,10 +156,11 @@ const Basic = ({
       const isValid = await validateForm()
 
       if (isEmpty(isValid)) {
-        return Object.assign(values, {
-          fileCover: acceptedFilesCover[0] || values.fileCover,
-          fileAbstract: acceptedFilesAbstract[0] || values.fileAbstract,
-        })
+        // return Object.assign(values, {
+        // fileCover: acceptedFilesCover[0] || values.fileCover,
+        // fileAbstract: acceptedFilesAbstract[0] || values.fileAbstract,
+        // })
+        return values
       }
 
       return false
@@ -183,7 +193,7 @@ const Basic = ({
       <Form onSubmit={handleSubmit}>
         <ColumnWraper>
           <Column grow={0}>
-            <CoverComponent
+            {/* <CoverComponent
               filename={filenameCover}
               inputProps={getInputPropsCover()}
               label="Cover"
@@ -195,6 +205,15 @@ const Basic = ({
               placeholder="drop cover here"
               rootProps={getRootProsCover({ className: 'dropzone' })}
               url={urlCover}
+            /> */}
+
+            <CoverComponent
+              acceptedFileTypes={coverAcceptedFileTypes}
+              // imageName={filenameCover}
+              // imageUrl={urlCover}
+              label="Cover"
+              // onChange
+              placeholder="Drop cover here"
             />
 
             <SectionTitle>Title and Ids</SectionTitle>
@@ -356,18 +375,27 @@ const Basic = ({
             {MemorizedWaxField('abstract', values.abstract, 'abstract')}
 
             {values.workflow === 'word' && (
+              // <CoverComponent
+              //   filename={filenameAbstract}
+              //   inputProps={getInputPropsAbstract()}
+              //   label="Abstract graphic"
+              //   onCancelClick={() => {
+              //     setFileListAbstract([])
+              //     setUrlAbstract('')
+              //     setFieldValue('fileAbstract', null)
+              //   }}
+              //   placeholder="drop graphic here"
+              //   rootProps={getRootPropsAbstract({ className: 'dropzone' })}
+              //   url={urlAbstract}
+              // />
+
               <CoverComponent
-                filename={filenameAbstract}
-                inputProps={getInputPropsAbstract()}
+                acceptedFileTypes={coverAcceptedFileTypes}
+                // imageName
+                // imageUrl
                 label="Abstract graphic"
-                onCancelClick={() => {
-                  setFileListAbstract([])
-                  setUrlAbstract('')
-                  setFieldValue('fileAbstract', null)
-                }}
-                placeholder="drop graphic here"
-                rootProps={getRootPropsAbstract({ className: 'dropzone' })}
-                url={urlAbstract}
+                // onChange
+                placeholder="Drop graphic here"
               />
             )}
           </Column>
@@ -409,53 +437,10 @@ const InformationMetaTab = withFormik({
     !values.metadata.language &&
       (errors.metadata = { language: 'Language is required' })
 
-    const { dateType, date, dateRange } = values.metadata.pubDate
+    const dateValidation = validateDate(values.metadata.pubDate)
 
-    let isValidDate = false
-
-    if (date || dateRange) {
-      if (dateType === 'pub') {
-        const { day, month, year } = date
-
-        if (!day && !month && year) {
-          isValidDate = moment(`${year}`, 'YYYY', true).isValid()
-        } else if (!day && month && year) {
-          isValidDate = moment(`${month}/${year}`, 'MM/YYYY', true).isValid()
-        } else if (day && month && year) {
-          isValidDate = moment(
-            `${day}/${month}/${year}`,
-            'DD/MM/YYYY',
-            true,
-          ).isValid()
-        }
-
-        if (!year) {
-          errors.pub_date = `Date is required`
-        }
-
-        if (year && !isValidDate) {
-          errors.pub_date = `Not a valid date`
-        }
-      } else {
-        const { startYear, endYear } = dateRange
-
-        if (startYear && endYear) {
-          isValidDate =
-            moment(startYear, 'YYYY', true).isValid() &&
-            moment(endYear, 'YYYY', true).isValid() &&
-            startYear <= endYear
-        } else {
-          isValidDate = moment(startYear, 'YYYY', true).isValid()
-        }
-
-        if (!startYear) {
-          errors.pub_date = `Date is required`
-        }
-
-        if (startYear && !isValidDate) {
-          errors.pub_date = `Not a valid date range`
-        }
-      }
+    if (dateValidation) {
+      errors.pubDate = validateDate(values.metadata.pubDate)
     }
 
     return errors

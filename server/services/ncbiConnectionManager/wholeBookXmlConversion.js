@@ -40,14 +40,14 @@ class WholeBookXmlPackage extends Package {
     let file = {}
 
     try {
-      const [bcfile] = await BookComponentFile.query()
+      const [bcfile] = await BookComponentFile.query(transaction)
         .whereIn(
           'fileId',
           this.files.map(f => f.id),
         )
         .andWhere('tag', 'main_xml')
 
-      file = await File.query().findOne({ id: bcfile.fileId })
+      file = await File.query(transaction).findOne({ id: bcfile.fileId })
     } catch (e) {
       file = { name: '' }
     }

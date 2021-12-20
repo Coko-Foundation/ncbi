@@ -1,389 +1,356 @@
-/* eslint-disable jsx-a11y/label-has-associated-control */
-/* eslint-disable camelcase */
-/* eslint-disable no-underscore-dangle */
-/* eslint-disable no-shadow */
-/* eslint-disable no-param-reassign */
-/* eslint-disable jsx-a11y/label-has-for */
-/* eslint-disable react/prop-types */
-
 import React, { useContext } from 'react'
-import { Formik, Field, ErrorMessage } from 'formik'
-import { pick, omit, uniqueId } from 'lodash'
-import { useMutation } from '@apollo/client'
-import moment from 'moment'
+import PropTypes from 'prop-types'
 import styled from 'styled-components'
+import merge from 'lodash/merge'
+import { Formik, Form } from 'formik'
+import * as yup from 'yup'
+import { v4 as uuid } from 'uuid'
+import { grid } from '@pubsweet/ui-toolkit'
 
 import {
-  ErrorText,
-  TextField as uiTextField,
-  TextArea as uiTextArea,
-} from '@pubsweet/ui'
-import { th } from '@pubsweet/ui-toolkit'
-
-import query from '../graphql'
-import {
-  ActionBar,
-  Notification,
-  DateFields,
-  Button,
-  FixedLoader,
-} from '../../../components'
-import { AuthorsContainer } from '../Book/Form'
+  TextFieldComponent as UITextField,
+  DateInputComponent as DateInput,
+} from '../../../components/FormElements/FormikElements'
+import Button from '../../../components/common/Button'
+import FormSection from '../../../components/common/FormSection'
 import ConstantsContext from '../../../../app/constantsContext'
 
-// #region  Styled components
+// #region styled
 const Wrapper = styled.div`
-  height: 100%;
+  margin: 0 auto;
+  max-width: 800px;
+  padding-bottom: 50px;
+  padding-top: 20px;
 
-  > form {
-    display: flex;
-    flex-direction: column;
-    height: 100%;
+  > form > div:not(:last-child) {
+    margin-bottom: ${grid(2)};
   }
 `
 
-// TO DO - rename when refactoring happens
-const Wraper = styled.div`
-  display: flex;
-  padding: ${th('gridUnit')};
-  width: 100%;
-`
-
-const FormRoot = styled.div`
-  flex-grow: 1;
-  margin-left: calc(${th('gridUnit')}* 2);
-`
-
-const Column = styled.div`
-  display: inline-block;
-  padding-right: calc(${th('gridUnit')} * 5);
-  width: 50%;
-`
-
-const InputWrapper = styled.div`
-  align-items: flex-start;
-  display: flex;
-  justify-content: space-between;
-  margin-bottom: calc(${th('gridUnit')} * 3);
-`
-
-const TextField = styled(uiTextField)`
+const TextField = styled(UITextField)`
   margin-bottom: 0;
-  width: 100%;
 `
 
-const TextArea = styled(uiTextArea)`
-  border: 1px dashed ${th('colorBorder')};
-  margin-bottom: 0;
-  margin-left: auto;
-
-  &:focus {
-    border: 1px dashed ${th('colorPrimary')};
-  }
+const Collaborator = styled.span`
+  font-style: italic;
 `
 
-const UiField = styled(Field)`
-  height: calc(${th('gridUnit')} * 4);
-  width: 70%;
+const ButtonWrapper = styled.div`
+  display: flex;
+  justify-content: flex-end;
+  margin-top: ${grid(2)};
 `
 
-const TextAreaField = styled(Field)`
-  height: calc(${th('gridUnit')} * 20);
-  width: 100%;
-`
+// #endregion styled
 
-const StyledWrapper = styled.div`
-  width: 70%;
+// #region form-setup
 
-  input {
-    border: none;
-    border-bottom: 1px dashed gray;
-    justify-content: space-around;
-    overflow: hidden;
-    width: 100%;
-  }
-
-  .react-datepicker-wrapper {
-    width: 100%;
-  }
-`
-
-const TextAreaFieldWrapper = styled.div`
-  width: 70%;
-`
-
-// #endregion
-// #region  Formik components
-const TextFieldComponent = ({ field, form, ...props }) => (
-  <TextField {...field} {...props} />
-)
-
-const TextAreaComponent = ({ field, form, ...props }) => (
-  <TextArea {...field} {...props} />
-)
-
-// eslint-disable-next-line no-unused-vars
-const [Year, YearRange, MonthYear, DayMonthYear, StandartFormat] = [
-  'YYYY',
-  'YYYY-YYYY',
-  'MM/YYYY',
-  'DD/MM/YYYY',
-  'YYYY-MM-DD',
-]
-
-const validateDate = (value, dateformat) => {
-  let error
-
-  if (value) {
-    if (value.indexOf('/') === 0) {
-      value = value.slice(1)
-    }
-
-    if (dateformat !== YearRange) {
-      const isValidDate =
-        moment(value, MonthYear, true).isValid() ||
-        moment(value, DayMonthYear, true).isValid() ||
-        moment(value, dateformat, true).isValid() ||
-        moment(value, StandartFormat, true).isValid() ||
-        moment(value, 'YYYY-M-D', true).isValid()
-
-      if (value && !isValidDate) error = `Not a valid date`
-    } else {
-      const isValid =
-        moment(value, dateformat).isValid() ||
-        moment(value, StandartFormat).isValid()
-
-      if (value && !isValid) error = `Not a valid date range`
-    }
-  }
-
-  return error
+const defaultInitialValues = {
+  title: '',
+  subTitle: '',
+  altTitle: '',
+  label: '',
+  chapterId: '',
+  bcmsId: '',
+  language: '',
+  dateOfPublication: {
+    day: '',
+    month: '',
+    year: '',
+  },
+  dateCreated: {
+    day: '',
+    month: '',
+    year: '',
+  },
+  dateUpdated: {
+    day: '',
+    month: '',
+    year: '',
+  },
+  dateRevised: {
+    day: '',
+    month: '',
+    year: '',
+  },
+  authors: [],
+  collaborativeAuthors: [],
+  editors: [],
 }
 
-const getStandartDate = date => {
-  if (date.indexOf('/') === 0)
-    return moment(date.slice(1), MonthYear).format(StandartFormat)
-  return moment(date, DayMonthYear).format(StandartFormat)
-}
+const validations = yup.object().shape({})
+// #endregion form-setup
 
-// #endregion
-const BookComponentMetadata = ({ values }) => {
+const BookComponentMetatadataForm = props => {
+  const {
+    className,
+    initialFormValues,
+    submitButtonLabel,
+    showSubmitButton,
+    onSubmit,
+    innerRef,
+  } = props
+
   const { s } = useContext(ConstantsContext)
+  const initialValues = merge({}, defaultInitialValues, initialFormValues)
 
-  const [updateBookComponent, { loading: updateingMeta, error }] = useMutation(
-    query.UPDATE_BOOK_COMPONENT,
-  )
+  const noContributors =
+    initialValues.authors?.length === 0 &&
+    initialValues.editors?.length === 0 &&
+    initialValues.collaborativeAuthors?.length === 0
 
-  const dateformat = 'DD/MM/YYYY'
-  return values ? (
-    <Wrapper>
+  return (
+    <Wrapper className={className}>
       <Formik
-        initialValues={values}
-        onSubmit={async values => {
-          const submitData = omit(values, ['metadata.url'])
-
-          submitData.metadata.author = values.metadata.author.map(item =>
-            omit(item, ['__typename', 'id']),
-          )
-
-          submitData.metadata.date_created = getStandartDate(
-            values.metadata.date_created,
-          )
-
-          submitData.metadata.date_updated = getStandartDate(
-            values.metadata.date_updated,
-          )
-
-          await updateBookComponent({
-            variables: {
-              id: values.id,
-              input: pick(submitData, ['abstract', 'metadata', 'title']),
-            },
-          }).catch(res => {
-            console.error(res)
-          })
-
-          const notification = {
-            message: error
-              ? s('notifications.errorUpdateMetadata')
-              : s('notifications.succesUpdateMetadata'),
-            type: error ? 'danger' : 'success',
-          }
-
-          Notification(notification)
-        }}
+        initialValues={initialValues}
+        innerRef={innerRef}
+        onSubmit={onSubmit}
+        validationSchema={validations}
       >
-        {props => {
-          const { values, errors, handleSubmit } = props
-
-          if (!values.metadata) values.metadata = {}
-          if (!values.metadata.author) values.metadata.author = []
+        {formProps => {
+          const { values } = formProps
 
           return (
-            <form onSubmit={handleSubmit}>
-              <FormRoot>
-                <Wraper>
-                  <Column>
-                    <InputWrapper>
-                      <label htmlFor="title">Title *</label>
-
-                      <UiField
-                        component={TextFieldComponent}
-                        disabled
-                        name="title"
-                      />
-                    </InputWrapper>
-
-                    <ErrorMessage component={ErrorText} name="title" />
-
-                    <ErrorMessage
-                      component={ErrorText}
-                      name="metadata.book_component_id"
-                    />
-
-                    <InputWrapper>
-                      <label htmlFor="sub_title">Subtitle </label>
-
-                      <UiField
-                        component={TextFieldComponent}
-                        disabled
-                        name="metadata.sub_title"
-                      />
-                    </InputWrapper>
-
-                    <InputWrapper>
-                      <label htmlFor="alt_title">Alternative title </label>
-
-                      <UiField
-                        component={TextFieldComponent}
-                        disabled
-                        name="metadata.alt_title"
-                      />
-                    </InputWrapper>
-
-                    <InputWrapper>
-                      <label htmlFor="Id">Chapter ID </label>
-
-                      <UiField
-                        component={TextFieldComponent}
-                        disabled
-                        name="metadata.book_component_id"
-                        readonly
-                      />
-                    </InputWrapper>
-
-                    <InputWrapper>
-                      <label htmlFor="Id">BCMS ID </label>
-
-                      <UiField
-                        component={TextFieldComponent}
-                        disabled
-                        name="alias"
-                        readonly
-                      />
-                    </InputWrapper>
-
-                    <InputWrapper>
-                      <label htmlFor="date_created">Date created</label>
-
-                      <StyledWrapper>
-                        <UiField
-                          component={DateFields}
-                          format={dateformat}
-                          name="metadata.date_created"
-                          separator="/"
-                          validate={value => validateDate(value, dateformat)}
-                        />
-
-                        {errors?.metadata?.date_created ? (
-                          <ErrorText>
-                            {errors?.metadata?.date_created}
-                          </ErrorText>
-                        ) : null}
-                      </StyledWrapper>
-                    </InputWrapper>
-                  </Column>
-
-                  <Column>
-                    <InputWrapper>
-                      <label htmlFor="date_updated">Date updated</label>
-
-                      <StyledWrapper>
-                        <UiField
-                          component={DateFields}
-                          format={dateformat}
-                          name="metadata.date_updated"
-                          separator="/"
-                          validate={value => validateDate(value, dateformat)}
-                        />
-
-                        {errors?.metadata?.date_updated ? (
-                          <ErrorText>
-                            {errors?.metadata?.date_updated}
-                          </ErrorText>
-                        ) : null}
-                      </StyledWrapper>
-                    </InputWrapper>
-
-                    <InputWrapper>
-                      <label htmlFor="language">Language </label>
-
-                      <UiField
-                        component={TextFieldComponent}
-                        name="metadata.language"
-                      />
-                    </InputWrapper>
-
-                    <ErrorMessage
-                      component={ErrorText}
-                      name="metadata.language"
-                    />
-
-                    <InputWrapper>
-                      <label htmlFor="abstract">Abstract</label>
-
-                      <TextAreaFieldWrapper>
-                        <TextAreaField
-                          component={TextAreaComponent}
-                          disabled
-                          name="abstract"
-                        />
-                      </TextAreaFieldWrapper>
-                    </InputWrapper>
-
-                    <ErrorMessage component={ErrorText} name="abstract" />
-                  </Column>
-                </Wraper>
-
-                <strong> Authors</strong>
-
-                <AuthorsContainer
-                  errors={errors}
-                  type="author"
-                  values={values}
+            <Form noValidate>
+              <FormSection label="Title Information">
+                <TextField
+                  disabled
+                  field={{ name: 'title', value: values.title }}
+                  form={formProps}
+                  label={s('form.title')}
                 />
-              </FormRoot>
 
-              <ActionBar
-                leftComponent={
-                  <Button
-                    data-test-id="save-book-component-metadata"
-                    disabled={updateingMeta}
-                    key={uniqueId()}
-                    onClick={handleSubmit}
-                    status="primary"
-                  >
-                    {updateingMeta ? 'Saving...' : 'Save'}
+                <TextField
+                  disabled
+                  field={{ name: 'subTitle', value: values.subTitle }}
+                  form={formProps}
+                  label={s('book.subtitle')}
+                />
+
+                <TextField
+                  disabled
+                  field={{ name: 'altTitle', value: values.altTitle }}
+                  form={formProps}
+                  label={s('book.altTitle')}
+                />
+
+                <TextField
+                  disabled
+                  field={{ name: 'label', value: values.label }}
+                  form={formProps}
+                  label={s('book.label')}
+                />
+
+                <TextField
+                  disabled
+                  field={{ name: 'chapterId', value: values.chapterId }}
+                  form={formProps}
+                  label={s('book.chapterId')}
+                />
+
+                <TextField
+                  disabled
+                  field={{ name: 'bcmsId', value: values.bcmsId }}
+                  form={formProps}
+                  label={s('form.BCMSID')}
+                />
+
+                <TextField
+                  disabled
+                  field={{ name: 'language', value: values.language }}
+                  form={formProps}
+                  label={s('form.language')}
+                />
+
+                <DateInput
+                  disabled
+                  field={{
+                    name: 'dateOfPublication',
+                    value: values.dateOfPublication,
+                  }}
+                  form={formProps}
+                  label={s('form.dateOfPublication')}
+                />
+              </FormSection>
+
+              <FormSection label="Publication history">
+                <DateInput
+                  disabled
+                  field={{
+                    name: 'dateCreated',
+                    value: values.dateCreated,
+                  }}
+                  form={formProps}
+                  label={s('form.dateCreated')}
+                />
+
+                <DateInput
+                  disabled
+                  field={{
+                    name: 'dateUpdated',
+                    value: values.dateUpdated,
+                  }}
+                  form={formProps}
+                  label={s('form.dateUpdated')}
+                />
+
+                <DateInput
+                  disabled
+                  field={{
+                    name: 'dateRevised',
+                    value: values.dateRevised,
+                  }}
+                  form={formProps}
+                  label={s('form.dateRevised')}
+                />
+              </FormSection>
+
+              <FormSection label="Contributors">
+                {noContributors && 'No contributors'}
+                {values.authors.map((author, index) => {
+                  return (
+                    <div key={uuid()}>
+                      <Collaborator>Author {index + 1} </Collaborator>
+
+                      <TextField
+                        disabled
+                        field={{
+                          name: `authors[${index}].surname`,
+                          value: values.authors[index].surname,
+                        }}
+                        form={formProps}
+                        label={s('form.surname')}
+                      />
+
+                      <TextField
+                        disabled
+                        field={{
+                          name: `authors[${index}].givenNames`,
+                          value: values.authors[index].givenNames,
+                        }}
+                        form={formProps}
+                        label={s('form.givenNames')}
+                      />
+                    </div>
+                  )
+                })}
+
+                {values.editors.map((editor, index) => {
+                  return (
+                    <div key={uuid()}>
+                      <Collaborator>Editor {index + 1} </Collaborator>
+
+                      <TextField
+                        disabled
+                        field={{
+                          name: `editors[${index}].surname`,
+                          value: values.editors[index].surname,
+                        }}
+                        form={formProps}
+                        label={s('form.surname')}
+                      />
+
+                      <TextField
+                        disabled
+                        field={{
+                          name: `editors[${index}].givenNames`,
+                          value: values.editors[index].givenNames,
+                        }}
+                        form={formProps}
+                        label={s('form.givenNames')}
+                      />
+                    </div>
+                  )
+                })}
+
+                {values.collaborativeAuthors.map((c, index) => {
+                  return (
+                    <div key={uuid()}>
+                      <Collaborator>
+                        Collaborative author {index + 1}
+                      </Collaborator>
+
+                      <TextField
+                        disabled
+                        field={{
+                          name: `collaborativeAuthors[${index}].givenName`,
+                          value: values.collaborativeAuthors[index].givenName,
+                        }}
+                        form={formProps}
+                        label={s('form.givenNames')}
+                      />
+                    </div>
+                  )
+                })}
+              </FormSection>
+
+              {showSubmitButton && (
+                <ButtonWrapper>
+                  <Button status="primary" type="submit">
+                    {submitButtonLabel}
                   </Button>
-                }
-              />
-              {updateingMeta && <FixedLoader title="Saving metadata..." />}
-            </form>
+                </ButtonWrapper>
+              )}
+            </Form>
           )
         }}
       </Formik>
     </Wrapper>
-  ) : null
+  )
 }
 
-export default BookComponentMetadata
+BookComponentMetatadataForm.propTypes = {
+  onSubmit: PropTypes.func.isRequired,
+  initialFormValues: PropTypes.shape({
+    title: PropTypes.string,
+    subTitle: PropTypes.string,
+    altTitle: PropTypes.string,
+    label: PropTypes.string,
+    chapterId: PropTypes.string,
+    bcmsId: PropTypes.string,
+    language: PropTypes.string,
+    dateOfPublication: {
+      startYear: PropTypes.string,
+      endYear: PropTypes.string,
+    },
+    dateCreated: PropTypes.shape({
+      startYear: PropTypes.string,
+      endYear: PropTypes.string,
+    }),
+    dateUpdated: PropTypes.shape({
+      startYear: PropTypes.string,
+      endYear: PropTypes.string,
+    }),
+    dateRevised: PropTypes.shape({
+      startYear: PropTypes.string,
+      endYear: PropTypes.string,
+    }),
+    authors: PropTypes.arrayOf(
+      PropTypes.shape({
+        givenNames: PropTypes.string,
+        surname: PropTypes.string,
+      }),
+    ),
+    collaborativeAuthors: PropTypes.arrayOf(
+      PropTypes.shape({
+        givenName: PropTypes.string,
+      }),
+    ),
+    editors: PropTypes.arrayOf(
+      PropTypes.shape({
+        givenNames: PropTypes.string,
+        surname: PropTypes.string,
+      }),
+    ),
+  }),
+  showSubmitButton: PropTypes.bool,
+  submitButtonLabel: PropTypes.string,
+}
+
+BookComponentMetatadataForm.defaultProps = {
+  initialFormValues: {},
+  showSubmitButton: false,
+  submitButtonLabel: 'Submit',
+}
+
+export default BookComponentMetatadataForm

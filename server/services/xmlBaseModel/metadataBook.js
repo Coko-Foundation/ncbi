@@ -53,10 +53,40 @@ class Metadata extends XmlBase {
       },
       title: {
         path: {
-          location: [`book-title-group book-title`],
+          children: [`book-title`],
+          location: [`book-title-group`],
         },
       },
     }
+  }
+
+  title(bookTitle) {
+    if (!bookTitle || !bookTitle[0]) return null
+
+    // BEFORE
+    // console.log(this.xmlObject(bookTitle[0]).html())
+
+    // Strip out certain tags
+    // https://gitlab.coko.foundation/ncbi/ncbi/-/issues/558#note_62817
+
+    this.xmlObject(bookTitle[0]).find('ext-link').remove()
+    this.xmlObject(bookTitle[0]).find('email').remove()
+    this.xmlObject(bookTitle[0]).find('uri').remove()
+
+    this.xmlObject(bookTitle[0]).find('inline-supplementary-material').remove()
+    this.xmlObject(bookTitle[0]).find('related-article').remove()
+    this.xmlObject(bookTitle[0]).find('related-object').remove()
+
+    this.xmlObject(bookTitle[0]).find('hr').remove()
+
+    this.xmlObject(bookTitle[0]).find('fn').remove()
+    this.xmlObject(bookTitle[0]).find('target').remove()
+    this.xmlObject(bookTitle[0]).find('xref').remove()
+
+    // AFTER
+    // console.log(this.xmlObject(bookTitle[0]).html())
+
+    return this.xmlObject(bookTitle[0]).html()
   }
 
   async date_created(date) {
@@ -90,7 +120,7 @@ class Metadata extends XmlBase {
 
     this.xmlObject(value).map((index, v) => {
       if (this.xmlObject(v).html()) {
-        author.push(new Contributor(this.xmlObject(v).html()))
+        author.push(new Contributor(v))
       }
     })
 
@@ -100,7 +130,7 @@ class Metadata extends XmlBase {
   abstract(value) {
     if (!value || !value[0]) return null
     // value[0] is the Abstract tag and contents
-    return new Abstract(this.xmlObject(value[0]).html(), value[0].attribs.id)
+    return new Abstract(value[0], value[0].attribs.id)
   }
 }
 

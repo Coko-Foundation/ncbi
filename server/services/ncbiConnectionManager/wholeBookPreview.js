@@ -34,7 +34,9 @@ class WholeBookPreview extends Package {
 
     this.data.main_xml = file.name
 
-    const cover = await File.query().findOne({ id: this.book.fileCover })
+    const cover = await File.query(transaction).findOne({
+      id: this.book.fileCover,
+    })
 
     if (cover) this.files.push(cover)
 

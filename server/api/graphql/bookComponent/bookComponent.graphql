@@ -29,6 +29,34 @@ type BookComponent {
   errors: [Error]
 }
 
+type BookComponentOverview {
+  id: ID!
+  url: String
+  status: String
+  bookComponentVersionId: ID
+  bookId: ID
+  organisationId: ID
+  notification: Notification
+}
+
+type Notification {
+  id: ID!
+  created: DateTime
+  updated: DateTime
+  jobId: String
+  topic: String
+  proccessed: Boolean
+  uploaded: Boolean
+  options: String
+  packageType: String
+  timeout: String
+}
+
+type BookComponentOverviewOutput {
+  metadata: MetadataOutput!
+  results: [BookComponentOverview!]
+}
+
 type ReviewResponse {
   id: ID!
   messageId: ID!
@@ -64,6 +92,8 @@ type MetadataBookComponent {
   sub_title: String
   date_created: DateTime
   date_updated: DateTime
+  date_revised: DateTime
+  date_publication: DateTime
   filename: String
   fileId: ID
   section_titles: [String]
@@ -111,6 +141,7 @@ enum PublishType {
 }
 
 extend type Query {
+  getChaptersOverview(input: SearchModelInput): BookComponentOverviewOutput!
   getBookComponents(bookId: ID!): [BookComponent!]
   getBookComponent(id: ID!): BookComponent!
 }

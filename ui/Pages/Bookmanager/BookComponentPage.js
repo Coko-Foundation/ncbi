@@ -1,14 +1,7 @@
-/* eslint-disable no-nested-ternary */
-/* eslint-disable react/destructuring-assignment */
-/* eslint-disable no-shadow */
 /* eslint-disable react/prop-types */
-/* eslint-disable react/jsx-no-useless-fragment */
-
-import React, { useEffect } from 'react'
+import React from 'react'
 import styled from 'styled-components'
-import { useQuery, useMutation } from '@apollo/client'
-import { useHistory, useParams } from 'react-router-dom'
-
+import { useParams } from 'react-router-dom'
 import { Icon, Link } from '@pubsweet/ui'
 import { th, grid } from '@pubsweet/ui-toolkit'
 
@@ -18,18 +11,12 @@ import {
   ButtonGroup,
   DragAndDrop,
   FixedLoader,
-  Notification,
   Pagination,
 } from '../../components'
-import query from './graphql'
 import { BookMetadata, BookSettings, BookTeams } from './Book/Modals'
 import { BookComponentTabs } from './BookComponent'
 import BookComponentPart from './BookComponent/BookPartComponent'
-import {
-  LastPublishedDate,
-  StatusView,
-  getNavigationCompoennts,
-} from './bookManagerFunctions'
+import { LastPublishedDate, StatusView } from './bookManagerFunctions'
 
 const Wrapper = styled.div`
   display: flex;
@@ -39,8 +26,8 @@ const Wrapper = styled.div`
 
 const Root = styled.div`
   display: flex;
-  flex-direction: row;
-  height: 100%;
+  flex-grow: 1;
+  height: calc(100% - 54px);
 `
 
 const PageMenu = styled.div`
@@ -104,116 +91,29 @@ const Separator = styled.div`
   margin: 0 ${grid(1)};
 `
 
-const BookComponentPage = props => {
-  const { bookId, bookComponentId, organizationId } = useParams()
+const BookComponentPage = ({
+  activeBookComponentVersion,
+  backPressed,
+  book,
+  bookComponent,
+  bookComponentVersionsCount,
+  createNewBookcomponentVersion,
+  filename,
+  iconName,
+  isPart,
+  isMultiChapterBook,
+  loadingNewVersion,
+  bookComponentMetadata,
+  nextComponent,
+  onPageClick,
+  prevComponent,
+  loadingBookComponent,
+  loadingBook,
+  workflow,
+  handleSaveMetadata,
+}) => {
+  const { bookId, organizationId } = useParams()
 
-  const history = useHistory()
-
-  const {
-    data: bookComponentData,
-    // error,
-    loading: loadingBookComponent,
-  } = useQuery(query.GET_BOOK_COMPONENT, {
-    variables: { id: bookComponentId },
-  })
-
-  // if (error) {
-  //   console.error(error)
-  // }
-
-  const { loading: loadingBook, data: bookData, subscribeToMore } = useQuery(
-    query.GET_BOOK_USERS,
-    {
-      variables: {
-        id: bookId,
-        input: {
-          skip: 0,
-          sort: { direction: 'asc', field: ['username'] },
-          take: 10,
-        },
-      },
-    },
-  )
-
-  const [newBookCompVersion, { loading: loadingNewVersion }] = useMutation(
-    query.NEW_BOOK_COMPONENT_VERSION,
-  )
-
-  useEffect(() => {
-    subscribeToMore({
-      document: query.CONVERT_SUBSCRIPTION,
-      updateQuery: (prev, { subscriptionData }) => {
-        if (!subscriptionData.data) return prev
-        return null
-      },
-      variables: { bookId },
-    })
-  })
-
-  /* DATA WRANGLING */
-  const book = bookData?.getBook
-
-  const bookComponent = bookComponentData?.getBookComponent
-
-  const isMultiChapterBook = book?.settings.chapterIndependently
-  const workflow = book?.workflow
-  const isWord = workflow === 'word'
-
-  const filename = bookComponent?.metadata?.filename
-  const isPart = bookComponent?.componentType === 'part'
-
-  let iconName = 'book'
-
-  if (isWord || isMultiChapterBook) {
-    iconName = 'bookWithChapters'
-  }
-
-  const bookUrl = `/organizations/${organizationId}/bookmanager/${bookId}`
-
-  const backPressed = () => {
-    history.push(bookUrl)
-  }
-
-  const createNewBookcomponentVersion = async () => {
-    const {
-      data: { createNewPublishedVersion },
-    } = await newBookCompVersion({
-      variables: {
-        id: bookComponent?.id,
-      },
-    }).catch(res => {
-      console.error(res)
-
-      Notification({
-        message: 'Could not create new version',
-        type: 'danger',
-        title: 'Error',
-      })
-    })
-
-    window.location.assign(
-      `/organizations/${organizationId}/bookmanager/${bookId}/${createNewPublishedVersion?.bookComponentVersionId}`,
-    )
-  }
-
-  const onPageClick = page => {
-    const { bookId, bookComponentVersionId } = bookComponent?.publishedVersions[
-      page.currentPage - 1
-    ]
-
-    history.push(
-      `/organizations/${organizationId}/bookmanager/${bookId}/${bookComponentVersionId}`,
-    )
-  }
-
-  const [bookComponentVersionsCount, activeBookComponentVersion] = [
-    bookComponent?.publishedVersions.length || 1,
-    bookComponent?.publishedVersions.findIndex(
-      x => x.bookComponentVersionId === bookComponentId,
-    ) + 1,
-  ]
-
-  const { prevComp, nextComp } = getNavigationCompoennts(book, bookComponentId)
   if (loadingBook || loadingBookComponent)
     return <FixedLoader title="Loading data..." />
 
@@ -237,11 +137,11 @@ const BookComponentPage = props => {
       {isMultiChapterBook && (
         <PageMenu>
           <Part align="left">
-            {prevComp ? (
+            {prevComponent ? (
               <Center>
                 <LinkNav
                   data-test-id="previous-book-component"
-                  to={`/organizations/${organizationId}/bookmanager/${bookId}/${prevComp}`}
+                  to={`/organizations/${organizationId}/bookmanager/${bookId}/${prevComponent}`}
                 >
                   <Icon>chevron-left</Icon>
 
@@ -271,11 +171,11 @@ const BookComponentPage = props => {
           </Part>
 
           <Part align="right">
-            {nextComp ? (
+            {nextComponent ? (
               <Right>
                 <LinkNav
                   data-test-id="next-book-component"
-                  to={`/organizations/${organizationId}/bookmanager/${bookId}/${nextComp}`}
+                  to={`/organizations/${organizationId}/bookmanager/${bookId}/${nextComponent}`}
                 >
                   <span>Next </span>
 
@@ -288,67 +188,62 @@ const BookComponentPage = props => {
           </Part>
         </PageMenu>
       )}
+
       <Root>
         {loadingNewVersion && <FixedLoader title="Creating new version..." />}
-        {bookComponent && book ? (
-          <>
-            {!loadingBook ? (
-              isPart ? (
-                <BookComponentPart
-                  addBodyToParts={book.settings.toc.add_body_to_parts}
-                  backPressed={backPressed}
-                  bookComponent={bookComponent}
-                />
-              ) : (
-                <BookComponentTabs
-                  book={book}
-                  bookComponent={bookComponent}
-                  organizationId={organizationId}
-                  tabsRightComponent={
-                    <RightComponent>
-                      <LastPublishedDate bookComponent={bookComponent} />
-                      <StatusView book={book} bookComponent={bookComponent} />
 
-                      {book?.settings?.multiplePublishedVersions && (
-                        <>
-                          <Separator />
+        {isPart ? (
+          <BookComponentPart
+            addBodyToParts={book.settings.toc.add_body_to_parts}
+            backPressed={backPressed}
+            bookComponent={bookComponent}
+          />
+        ) : (
+          <BookComponentTabs
+            book={book}
+            bookComponent={bookComponent}
+            bookComponentMetadata={bookComponentMetadata}
+            handleSaveMetadata={handleSaveMetadata}
+            organizationId={organizationId}
+            tabsRightComponent={
+              <RightComponent>
+                <LastPublishedDate bookComponent={bookComponent} />
+                <StatusView book={book} bookComponent={bookComponent} />
 
-                          <Button
-                            disabled={
-                              loadingNewVersion ||
-                              activeBookComponentVersion !==
-                                bookComponentVersionsCount ||
-                              (bookComponent &&
-                                bookComponent.status !== 'published')
-                            }
-                            onClick={createNewBookcomponentVersion}
-                            outlined
-                            status="primary"
-                          >
-                            New Published Version
-                          </Button>
+                {book?.settings?.multiplePublishedVersions && (
+                  <>
+                    <Separator />
 
-                          <Pagination
-                            currentPage={activeBookComponentVersion}
-                            navigationIcons
-                            onPageChanged={onPageClick}
-                            pageLimit={1}
-                            renderPage={page => `V${page}`}
-                            showFirstPage
-                            totalRecords={bookComponentVersionsCount}
-                            versionStyle
-                          />
-                        </>
-                      )}
-                    </RightComponent>
-                  }
-                />
-              )
-            ) : (
-              <FixedLoader title="Loading book..." />
-            )}
-          </>
-        ) : null}
+                    <Button
+                      disabled={
+                        loadingNewVersion ||
+                        activeBookComponentVersion !==
+                          bookComponentVersionsCount ||
+                        (bookComponent && bookComponent.status !== 'published')
+                      }
+                      onClick={createNewBookcomponentVersion}
+                      outlined
+                      status="primary"
+                    >
+                      New Published Version
+                    </Button>
+
+                    <Pagination
+                      currentPage={activeBookComponentVersion}
+                      navigationIcons
+                      onPageChanged={onPageClick}
+                      pageLimit={1}
+                      renderPage={page => `V${page}`}
+                      showFirstPage
+                      totalRecords={bookComponentVersionsCount}
+                      versionStyle
+                    />
+                  </>
+                )}
+              </RightComponent>
+            }
+          />
+        )}
       </Root>
     </Wrapper>
   )

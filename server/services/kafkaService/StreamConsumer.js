@@ -141,7 +141,7 @@ class StreamConsumer {
 
         const notification = await ncbiParse.parseMessage(data)
 
-        if (await entity.validateMessage(notification)) {
+        if (notification && (await entity.validateMessage(notification))) {
           entity.setNotification(ncbiParse)
 
           await ActivityLog.query()
@@ -176,6 +176,12 @@ class StreamConsumer {
           })
 
           Events.notify(`${route}End`, eventData)
+        } else {
+          logger.info(
+            `Notification is not for this app ${JSON.stringify(
+              ncbiParse.data,
+            )}`,
+          )
         }
       }
     })

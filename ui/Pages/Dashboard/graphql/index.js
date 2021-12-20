@@ -100,6 +100,38 @@ const GET_DASHBOARD = gql`
   }
 `
 
+const GET_CHAPTERS_OVERVIEW = gql`
+  query getChaptersOverview($input: SearchModelInput) {
+    getChaptersOverview(input: $input) {
+      metadata {
+        total
+        skip
+        take
+      }
+      results {
+        id
+        url
+        status
+        bookComponentVersionId
+        bookId
+        organisationId
+        notification {
+          id
+          created
+          updated
+          jobId
+          topic
+          proccessed
+          uploaded
+          options
+          packageType
+          timeout
+        }
+      }
+    }
+  }
+`
+
 const DELETE_BOOKS = gql`
   mutation($id: [ID]) {
     deleteBook(id: $id)
@@ -389,6 +421,7 @@ export default {
   GET_ALL_USERS,
   GET_BOOK,
   GET_COLLECTIONS,
+  GET_CHAPTERS_OVERVIEW,
   GET_DASHBOARD,
   GET_ORGANISATION,
   GET_ORGANISATIONS,

@@ -80,7 +80,7 @@ class CreateCommand {
     const customCollectionTemplate = await BookSettingsTemplate.query().findOne(
       {
         organizationId: this.data.organisationId,
-        collectionId: this.data.collectionId,
+        collectionId: this.data.collectionId || null,
         templateType: submissionType,
       },
     )

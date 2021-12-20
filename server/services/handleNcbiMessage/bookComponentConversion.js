@@ -57,6 +57,8 @@ class BookComponentConversion extends HandleNcbiMessage {
             book_component_id: parsedData.id,
             date_created: await parsedData.metadata.date_created,
             date_updated: await parsedData.metadata.date_updated,
+            date_revised: await parsedData.metadata.date_revised,
+            date_publication: await parsedData.metadata.date_publication,
             fileId: metadata.fileId,
             filename: metadata.filename,
             section_titles: (

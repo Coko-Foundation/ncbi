@@ -31,9 +31,24 @@ class Metadata extends XmlBase {
           location: `contrib-group`,
         },
       },
+      collaborativeAuthors: {
+        path: {
+          location: `contrib-group`,
+        },
+      },
       chapter_number: {
         path: {
           location: [`title-group label`],
+        },
+      },
+      date_publication: {
+        path: {
+          location: `pub-date`,
+        },
+      },
+      date_revised: {
+        path: {
+          location: `pub-history date[date-type=revised]`,
         },
       },
       date_created: {
@@ -57,6 +72,32 @@ class Metadata extends XmlBase {
         },
       },
     }
+  }
+
+  async date_publication(date) {
+    if (!date) return Promise.resolve(null)
+    return await new Promise(resolve => {
+      parseString(
+        `<date>${date}</date>`,
+        { explicitArray: false, trim: true },
+        (err, value) => {
+          resolve(`${value.date.year}-${value.date.month}-${value.date.day}`)
+        },
+      )
+    })
+  }
+
+  async date_revised(date) {
+    if (!date) return Promise.resolve(null)
+    return await new Promise(resolve => {
+      parseString(
+        `<date>${date}</date>`,
+        { explicitArray: false, trim: true },
+        (err, value) => {
+          resolve(`${value.date.year}-${value.date.month}-${value.date.day}`)
+        },
+      )
+    })
   }
 
   async date_created(date) {
@@ -88,19 +129,34 @@ class Metadata extends XmlBase {
   abstract(value) {
     if (!value || !value[0]) return null
     // value[0] is the Abstract tag and contents
-    return new Abstract(this.xmlObject(value[0]).html(), value[0].attribs.id)
+    return new Abstract(value[0], value[0].attribs.id)
   }
 
   author(value) {
     const author = []
 
     this.xmlObject(value).map((index, v) => {
-      if (this.xmlObject(v).html()) {
-        author.push(new Contributor(this.xmlObject(v).html()))
+      if (
+        this.xmlObject(v).html() &&
+        this.xmlObject(v).has('collab').length === 0
+      ) {
+        author.push(new Contributor(v))
       }
     })
 
     return author
+  }
+
+  collaborativeAuthors(value) {
+    const collabAuthors = []
+
+    this.xmlObject(value).map((index, v) => {
+      if (this.xmlObject(v).has('collab').length > 0) {
+        collabAuthors.push(this.xmlObject(v).find('collab').text())
+      }
+    })
+
+    return collabAuthors
   }
 }
 

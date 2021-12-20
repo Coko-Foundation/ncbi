@@ -1,3 +1,4 @@
+/* eslint-disable no-return-await */
 /* eslint-disable no-await-in-loop */
 const {
   Book,
@@ -11,6 +12,7 @@ const PackageCollection = require('../../../ncbiConnectionManager/packageCollect
 const BookMeta = require('../../../xmlBaseModel/builder/bookMeta')
 const XmlFactory = require('../../../xmlBaseModel/xmlFactory')
 const FileService = require('../../../file/fileService')
+const StatusService = require('../../../statusService/statusService')
 
 class IngestToPMC {
   constructor(data) {
@@ -19,6 +21,8 @@ class IngestToPMC {
     this.bookComponent = data.bookComponent
     this.transaction = data.transaction
 
+    // Check issue https://gitlab.coko.foundation/ncbi/ncbi/-/issues/435
+    // For database selection and release flag
     if (data.publishType === 'preview') {
       this.options = {
         release: false,
@@ -26,7 +30,7 @@ class IngestToPMC {
       }
     } else if (data.publishType === 'preview-published') {
       this.options = {
-        release: true,
+        release: false,
         target_database: 'preview',
       }
     } else if (data.publishType === 'publish') {
@@ -35,6 +39,8 @@ class IngestToPMC {
         target_database: 'prod',
       }
     }
+
+    this.currentUser = data.currentUser || data.bookComponent.ownerId
   }
 
   // eslint-disable-next-line class-methods-use-this
@@ -131,10 +137,16 @@ class IngestToPMC {
     filesUpdate = filesUpdate.concat([this.convertedXml.id])
 
     // Update BookComponent
-    const bookComponent = await BookComponent.query(this.transaction)
-      .patch({ status })
-      .findOne({ id: this.bookComponent.id })
-      .returning('*')
+    const bookComponent = await BookComponent.query(this.transaction).findOne({
+      id: this.bookComponent.id,
+    })
+
+    await StatusService.update({
+      entity: bookComponent,
+      status,
+      userId: this.currentUser,
+      transaction: this.transaction,
+    })
 
     await BookComponentFile.query(this.transaction)
       .patch({ status })
@@ -145,12 +157,16 @@ class IngestToPMC {
     })
 
     await book.updateStatus(this.transaction)
-    return bookComponent
+
+    return await BookComponent.query(this.transaction).findOne({
+      id: this.bookComponent.id,
+    })
   }
 
   // eslint-disable-next-line class-methods-use-this
   async updateExtractConvertedFile(book) {
-    const bookMeta = new BookMeta(book)
+    // We are building XML for a BITS.dtd (book) XML, not a Collection (bookCollection.dtd) XML
+    const bookMeta = new BookMeta(book, { isCollection: false })
 
     const bookMetadata = bookMeta.build()
 

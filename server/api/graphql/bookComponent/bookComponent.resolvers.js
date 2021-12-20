@@ -2,7 +2,8 @@
 /* eslint-disable no-return-await */
 /* eslint-disable no-param-reassign */
 const { UserInputError } = require('apollo-server-express')
-const { flatten, uniq } = require('lodash')
+const { flatten, uniq, get } = require('lodash')
+const moment = require('moment')
 const config = require('config')
 
 const {
@@ -22,11 +23,19 @@ const {
   Review,
   User,
   Errors,
+  NcbiNotificationMessage,
 } = require('@pubsweet/models')
 
 const util = require('../util')
 
-const { Chapter, PackageCollection } = require('../../../services')
+const {
+  Chapter,
+  PackageCollection,
+  SearchService,
+  FileService,
+} = require('../../../services')
+
+const BookMeta = require('../../../services/xmlBaseModel/builder/bookMeta')
 
 const DivisionService = require('../../../services/division/divisionService')
 const BookComponentOrder = require('../../../services/bookComponent/bookComponentOrder')
@@ -51,6 +60,51 @@ const createNewPublishedVersion = async (_, { id }, context) => {
   return chapter.executeCommand('newVersion')
 }
 
+const getChaptersOverview = async (_, args, ctx) => {
+  const searchedChapters = new SearchService(BookComponent, {
+    filter: get(args, 'input.search.criteria'),
+    sort: get(args, 'input.sort'),
+  })
+
+  const results = await searchedChapters.search()
+
+  const now = moment(new Date())
+
+  // eslint-disable-next-line no-plusplus
+  for (let i = 0; i < results.length; i++) {
+    const book = await Book.query().findOne({
+      id: results[i].bookId,
+    })
+
+    results[i].organisationId = book.organisationId
+
+    results[i].notification = await NcbiNotificationMessage.query()
+      .findOne({
+        bookComponentId: results[i].id,
+      })
+      .orderByRaw('"ncbi_notification_messages"."created" desc')
+
+    if (results[i].notification) {
+      const timeToExpire = moment(results[i].notification.updated).add(
+        4,
+        'hours',
+      )
+
+      const duration = moment.duration(now.diff(timeToExpire))
+      results[i].notification.timeout = duration.asHours()
+
+      results[i].notification.options = JSON.stringify(
+        results[i].notification.options,
+      )
+    }
+  }
+
+  return {
+    metadata: searchedChapters.metadata,
+    results,
+  }
+}
+
 const deleteFile = async (_, { versionName, parentId }) => {
   const deletedBookComponentFile = await BookComponentFile.query()
     .skipUndefined()
@@ -70,6 +124,7 @@ const deleteFile = async (_, { versionName, parentId }) => {
 
 const uploadFile = async (_, { files, id, category }, context) => {
   const bookComponent = await BookComponent.query().findOne({ id })
+
   let dbModels = []
 
   try {
@@ -81,27 +136,32 @@ const uploadFile = async (_, { files, id, category }, context) => {
     throw new UserInputError(e)
   }
 
-  return await Promise.all(
-    dbModels.map(async data => {
-      const bookComponentFile = await bookComponent.addFile(
-        { ...data, ownerId: context.user },
-        category,
-        'new-upload',
-      )
-
-      return {
-        bcfId: bookComponentFile.id,
-        created: data.created,
-        id: data.id,
-        mimeType: data.mimeType,
-        name: data.name,
-        parentId: bookComponentFile.parentId,
-        updated: data.updated,
-        versionName: bookComponentFile.versionName,
-        ownerId: context.user,
-      }
-    }),
+  const uploaded = await Promise.all(
+    dbModels.map(
+      async data =>
+        await bookComponent.addFile(
+          { ...data, ownerId: context.user },
+          category,
+          'new-upload',
+        ),
+    ),
   )
+
+  return dbModels.map(data => {
+    const bookComponentFile = uploaded.find(bcFile => bcFile.fileId === data.id)
+
+    return {
+      bcfId: bookComponentFile.id,
+      created: data.created,
+      id: data.id,
+      mimeType: data.mimeType,
+      name: data.name,
+      parentId: bookComponentFile.parentId,
+      updated: data.updated,
+      versionName: bookComponentFile.versionName,
+      ownerId: context.user,
+    }
+  })
 }
 
 const uploadConvertFiles = async (
@@ -169,7 +229,7 @@ const submitBookComponents = async (_, { bookComponents }, context) => {
 
         if (
           bcf &&
-          bcf.some(f => f.status !== 'new-upload') &&
+          bcf.some(f => f.status !== 'new-upload' && f.status !== 'failed') &&
           book.workflow !== 'pdf'
         ) {
           return null
@@ -190,6 +250,39 @@ const submitBookComponents = async (_, { bookComponents }, context) => {
 
           bcf = bcf.concat(
             await BookComponent.latestComponentFiles(bc, 'converted', trx),
+          )
+
+          const [metadataFile] = await BookComponent.latestComponentFiles(
+            bc,
+            'metadata',
+            trx,
+          )
+
+          const bookMeta = new BookMeta(book)
+
+          const content = bookMeta.build()
+
+          if (metadataFile) {
+            await FileService.update(metadataFile.file.id, {
+              content,
+              filename: metadataFile.file.name,
+            })
+          } else {
+            const file = await FileService.write({
+              content,
+              filename: 'metadata.xml',
+              category: 'metadata',
+            })
+
+            await bc.addFile(
+              { ...file, bookComponentId: bc.id },
+              'metadata',
+              'new-upload',
+            )
+          }
+
+          bcf = bcf.concat(
+            await BookComponent.latestComponentFiles(bc, 'metadata', trx),
           )
         }
 
@@ -254,6 +347,7 @@ const submitBookComponents = async (_, { bookComponents }, context) => {
       const chapter = new Chapter({
         id: bcFileMapper[data.files[0].id],
         transaction: trx,
+        currentUser: context.user,
       })
 
       await chapter.executeCommand('submitComponent')
@@ -290,8 +384,23 @@ const updateBookComponent = async (_, { id, input }, ctx) => {
   const orderService = new BookComponentOrder(divisionService)
   await orderService.orderBy()
 
+  const domains = []
+
+  if (bookComponent.componentType === 'part') {
+    const bookComponents = await bookComponent.hasPublishedChildren()
+
+    if (bookComponents.length > 0) {
+      const { alias } = await Book.query().findOne({ id: bookComponent.bookId })
+
+      if (alias) {
+        domains.push(alias)
+      }
+    }
+  }
+
   ctx.connectors.Events.model.notify('BookComponentUpdated', {
     data: bookComponent,
+    domains,
   })
 
   return bookComponent
@@ -381,6 +490,10 @@ const updateBookComponentOrder = async (
   await BookComponent.query().patch({ divisionId }).whereIn('id', ids)
 
   const book = await Book.query().findOne({ id: bookId })
+
+  ctx.connectors.Events.model.notify('BookComponentOrderUpdated', {
+    domains: [book.alias],
+  })
 
   // if update bookComponent date created and dated updated needs to reorder bookComponents
   const divisionService = await DivisionService.getDivision({
@@ -542,6 +655,7 @@ module.exports = {
   Query: {
     getBookComponent,
     getBookComponents,
+    getChaptersOverview,
   },
   Subscription: {
     conversionCompleted: {

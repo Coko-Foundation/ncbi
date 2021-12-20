@@ -6,6 +6,7 @@ import { grid, th } from '@pubsweet/ui-toolkit'
 
 import DocumentIcon from './DocumentIcon'
 import SvgIcon from './SvgIcon'
+import DisplayInlineEditor from '../wax/DisplayInlneEditor'
 
 const Wrapper = styled.div`
   background-color: ${th('colorTextPlaceholder')};
@@ -48,13 +49,7 @@ const BookHeader = props => {
 
         <Title>
           <SvgIcon name={type} />
-
-          <span
-            // eslint-disable-next-line react/no-danger
-            dangerouslySetInnerHTML={{
-              __html: title,
-            }}
-          />
+          <DisplayInlineEditor content={title} />
         </Title>
 
         {childrenLeft}

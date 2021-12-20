@@ -133,10 +133,10 @@ const Basic = ({
   )
 }
 
-const ContributersMetaTab = withFormik({
+const ContributorsMetaTab = withFormik({
   handleSubmit: ({ setSubmitting }) => setSubmitting && setSubmitting(false),
   mapPropsToValues: ({ values }) => values,
   validate: () => ({}),
 })(Basic)
 
-export default ContributersMetaTab
+export default ContributorsMetaTab

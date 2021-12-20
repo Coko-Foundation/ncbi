@@ -2,10 +2,11 @@ import React from 'react'
 import PropTypes from 'prop-types'
 import styled, { css } from 'styled-components'
 
-import { Button as UIButton, Icon as UIIcon } from '@pubsweet/ui'
+import { Button as UIButton } from '@pubsweet/ui'
 import { th, grid } from '@pubsweet/ui-toolkit'
 
 import DefaultSpinner from './Spinner'
+import UIIcon from './Icon'
 
 const Spinner = styled(DefaultSpinner)`
   margin: auto 6px auto 0;

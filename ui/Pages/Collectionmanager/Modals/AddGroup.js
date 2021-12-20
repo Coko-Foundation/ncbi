@@ -1,5 +1,4 @@
 /* eslint-disable no-unused-vars */
-/* eslint-disable react/no-danger */
 /* eslint-disable jsx-a11y/no-static-element-interactions */
 /* eslint-disable camelcase */
 /* eslint-disable react/prop-types */
@@ -7,7 +6,7 @@
 import React, { useState, useRef } from 'react'
 import { useMutation } from '@apollo/client'
 import styled from 'styled-components'
-import { th, darken } from '@pubsweet/ui-toolkit'
+import { grid, th, darken } from '@pubsweet/ui-toolkit'
 import { getOperationName } from '@apollo/client/utilities'
 import {
   Modal,
@@ -18,16 +17,16 @@ import {
   Notification,
   FixedLoader,
 } from '../../../components'
+import UIDisplayInlineEditor from '../../../components/wax/DisplayInlneEditor'
 import { AddGroupForm } from '../index'
 import query from '../graphql'
 
-const BookTitle = styled.span`
-  color: ${darken('colorPrimary', 0.1)};
+const Root = styled.div`
   font-family: ${th('fontInterface')};
 `
 
-const Root = styled.div`
-  font-family: ${th('fontInterface')};
+const DisplayInlineEditor = styled(UIDisplayInlineEditor)`
+  margin-left: ${grid(1)};
 `
 
 export default ({ collection, values = {}, modalIsOpen, setIsOpen }) => {
@@ -50,8 +49,7 @@ export default ({ collection, values = {}, modalIsOpen, setIsOpen }) => {
             'Modify Group'
           ) : (
             <>
-              Add new Group
-              <BookTitle> {collection.title}</BookTitle>
+              Add new Group <DisplayInlineEditor content={collection.title} />
             </>
           )}
         </ModalHeader>

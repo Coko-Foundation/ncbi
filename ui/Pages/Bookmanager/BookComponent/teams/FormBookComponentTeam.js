@@ -185,8 +185,12 @@ const Basic = ({
         <Wrapper>
           {values.teams?.map((team, index) => {
             return (
-              <>
-                <Accordion key={team.id} label={`${team.name}s`} startExpanded>
+              <div key={team.id}>
+                <Accordion
+                  key={`accordion${team.id}`}
+                  label={`${team.name}s`}
+                  startExpanded
+                >
                   <HorizontalWrapper>
                     <UserSelect>
                       <Field
@@ -253,7 +257,7 @@ const Basic = ({
 
                   <UsersTable
                     data={teamdata(team.members)}
-                    key={`users${team.role}`}
+                    key={`users_${team.role}`}
                     owners={values.owners}
                     selectedRows={selectedRows}
                     setFieldValue={setFieldValue}
@@ -264,7 +268,7 @@ const Basic = ({
                   <br />
                 </Accordion>
                 <br />
-              </>
+              </div>
             )
           })}
         </Wrapper>

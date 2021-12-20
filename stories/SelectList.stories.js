@@ -26,4 +26,4 @@ export const SelectListSysAdmins = () => {
   )
 }
 
-export default { component: SelectListSysAdmins, title: 'Select List' }
+export default { component: SelectListSysAdmins, title: 'Common/Select List' }

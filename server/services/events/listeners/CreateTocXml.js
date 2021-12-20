@@ -19,7 +19,7 @@ class CreateTocXml {
       logger.info(`Create Toc for book: ${domains[i]}`)
 
       const book = await Book.query().findOne({ alias: domains[i] })
-      const content = await XmlFactory.createToc(book.id)
+      const content = await XmlFactory.createTocXml(book.id)
 
       const tocComponent = await BookComponent.query().findOne({
         componentType: 'toc',

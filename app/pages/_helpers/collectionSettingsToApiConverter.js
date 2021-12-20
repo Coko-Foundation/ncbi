@@ -3,6 +3,33 @@ import set from 'lodash/set'
 
 import { reverseMapperCreator } from './conversionHelpers'
 
+const metadataMapper = {
+  abstract: 'abstract',
+  applyCoverToBooks: 'metadata.applyCoverToBooks',
+  applyPermissions: 'metadata.applyPermissionsToBooks',
+  applyPublisherToBooks: 'metadata.applyPublisherToBooks',
+  authors: 'metadata.author',
+  chapterProcessedSourceType: 'metadata.chapterProcessedSourceType',
+  copyrightStatement: 'metadata.copyrightStatement',
+  cover: 'fileCover',
+  dateOfPublication: 'metadata.pubDate.dateRange',
+  datePublicationFormat: 'metadata.pubDate.publicationFormat',
+  dateType: 'metadata.pubDate.dateType',
+  domain: 'domain',
+  editors: 'metadata.editor',
+  issn: 'metadata.issn',
+  licenseStatement: 'metadata.licenseStatement',
+  licenseType: 'metadata.licenseType',
+  notes: 'metadata.notes',
+  openAccessLicense: 'metadata.openAccessLicense',
+  publisherBookSeriesTitle: 'metadata.publisherBookSeriesTitle',
+  publisherLocation: 'metadata.pub_loc',
+  publisherName: 'metadata.pub_name',
+  sourceType: 'metadata.sourceType',
+  title: 'title',
+  wholeBookSourceType: 'metadata.wholeBookSourceType',
+}
+
 const settingsMapper = {
   citationSelfUrl: 'settings.citationSelfUrl',
   groupBooksBy: 'settings.groupBooksBy',
@@ -39,11 +66,55 @@ const collectionSettingsToCollectionAPI = values => {
 }
 
 /**
- * As it exists in the collection settings form => As it is valid in the API
+ * As it exists in the API => As it is valid in the collection settings form
  */
 const collectionAPIToCollectionSettings = values => {
   const reverseMapper = reverseMapperCreator(settingsMapper)
   return converter(values, reverseMapper, true)
 }
 
-export { collectionSettingsToCollectionAPI, collectionAPIToCollectionSettings }
+/**
+ * As it exists in the collection metadata form => As it is valid in the API
+ */
+const collectionMetadataToCollectionAPI = values => {
+  const modifiedValues = { ...values }
+
+  if (modifiedValues.publicationDateType) {
+    const [
+      dateType,
+      datePublicationFormat,
+    ] = modifiedValues.publicationDateType.split('-')
+
+    modifiedValues.dateType = dateType
+    modifiedValues.datePublicationFormat = datePublicationFormat
+    delete modifiedValues.publicationDateType
+  }
+
+  return converter(modifiedValues, metadataMapper)
+}
+
+/**
+ * As it exists in the API => As it is valid in the collection metadata form
+ */
+const collectionAPIToCollectionMetadata = values => {
+  const reverseMapper = reverseMapperCreator(metadataMapper)
+  const transformed = converter(values, reverseMapper, true)
+
+  if (!transformed.dateType || !transformed.datePublicationFormat) {
+    transformed.publicationDateType = null
+  } else {
+    transformed.publicationDateType = `${transformed.dateType}-${transformed.datePublicationFormat}`
+  }
+
+  delete transformed.dateType
+  delete transformed.datePublicationFormat
+
+  return transformed
+}
+
+export {
+  collectionSettingsToCollectionAPI,
+  collectionAPIToCollectionSettings,
+  collectionMetadataToCollectionAPI,
+  collectionAPIToCollectionMetadata,
+}

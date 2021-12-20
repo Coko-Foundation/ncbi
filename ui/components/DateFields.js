@@ -4,13 +4,11 @@
 import React, { useState, useEffect } from 'react'
 import styled from 'styled-components'
 import moment from 'moment'
-import { ErrorMessage } from 'formik'
 
 import { TextField } from '@pubsweet/ui'
 import { th } from '@pubsweet/ui-toolkit'
 
 import { Icon as uiIcon, Label } from './common'
-import { Error } from './FormElements/FormikElements'
 
 // #region Styled components
 const Root = styled.div`
@@ -19,7 +17,7 @@ const Root = styled.div`
   line-height: 16px;
 `
 
-const ElementWraper = styled.div`
+const ElementWrapper = styled.div`
   display: flex;
   flex-direction: column;
 `
@@ -209,7 +207,7 @@ const DateFields = ({
   separator = '/',
   field,
   label,
-  form: { errors, setFieldValue, validateForm },
+  form: { setFieldValue, validateForm },
   required,
   shuldReturnObject = false,
 }) => {
@@ -342,8 +340,9 @@ const DateFields = ({
   // #endregion
 
   return (
-    <ElementWraper>
+    <ElementWrapper>
       {label && <Label required={required} value={label} />}
+
       <Root>
         {showDay ? (
           <TextFieldUI
@@ -406,9 +405,7 @@ const DateFields = ({
           x
         </Icon>
       </Root>
-
-      <ErrorMessage component={Error} name={field.name} />
-    </ElementWraper>
+    </ElementWrapper>
   )
 }
 

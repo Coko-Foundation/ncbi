@@ -21,10 +21,16 @@ class Abstract extends XmlBase {
       },
       title: {
         path: {
-          location: `title`,
+          children: ['title'],
+          location: `abstract`,
         },
       },
     }
+  }
+
+  title(value) {
+    if (!value || !value[0]) return null
+    return this.xmlObject(value[0]).html()
   }
 }
 

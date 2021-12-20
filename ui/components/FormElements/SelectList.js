@@ -3,8 +3,8 @@ import React, { useEffect, useState } from 'react'
 import styled from 'styled-components'
 import { cloneDeep } from 'lodash'
 
-import { Icon } from '@pubsweet/ui'
 import { grid, th } from '@pubsweet/ui-toolkit'
+import Icon from '../common/Icon'
 
 import SelectUI from '../common/Select'
 
@@ -99,7 +99,7 @@ const SelectList = ({
         <Row key={x.value}>
           {x.label}
           <Icon
-            color={th('colorError')}
+            color="colorError"
             onClick={() => {
               const selectedOptCopy = cloneDeep(selectedOpt)
               selectedOptCopy.splice(index, 1)

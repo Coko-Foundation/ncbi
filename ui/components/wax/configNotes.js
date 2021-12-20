@@ -2,7 +2,6 @@ import { DefaultSchema } from 'wax-prosemirror-utilities'
 import {
   InlineAnnotationsService,
   AnnotationToolGroupService,
-  PlaceholderService,
   ListsService,
   ListToolGroupService,
   BaseService,
@@ -16,7 +15,10 @@ const configInline = {
     {
       templateArea: 'topBar',
       toolGroups: [
-        'Base',
+        {
+          name: 'Base',
+          exclude: ['Save'],
+        },
         {
           name: 'Annotations',
           exclude: [
@@ -28,10 +30,13 @@ const configInline = {
             'SmallCaps',
           ],
         },
+        'Lists',
       ],
     },
   ],
-
+  OrderedListService: { subList: false },
+  BulletListService: { subList: false },
+  JoinUpService: { subList: false },
   RulesService: [],
   ShortCutsService: {},
   LinkService: {},
@@ -41,7 +46,6 @@ const configInline = {
   services: [
     new InlineAnnotationsService(),
     new AnnotationToolGroupService(),
-    new PlaceholderService(),
     new LinkService(),
     new ListToolGroupService(),
     new BaseService(),

@@ -91,9 +91,56 @@ class NcbiNotificationMessage extends BaseModel {
           default: false,
           type: ['boolean', false],
         },
+        timeout: {
+          default: false,
+          type: ['boolean', false],
+        },
+        retry: {
+          default: 0,
+          type: ['integer', false],
+        },
       },
       type: 'object',
     }
+  }
+
+  static async expiredNotifications(bookComponentId, trx) {
+    let notProcessed = await NcbiNotificationMessage.query(trx).where({
+      bookComponentId,
+      proccessed: false,
+      uploaded: true,
+    })
+
+    const notifications = await NcbiNotificationMessage.activeNotifications(
+      bookComponentId,
+      trx,
+    )
+
+    if (notifications.length > 0) {
+      notProcessed = notProcessed.filter(
+        n => !!notifications.find(not => not.id !== n.id),
+      )
+    }
+
+    if (notProcessed.length) {
+      await NcbiNotificationMessage.query(trx)
+        .patch({ proccessed: true, timeout: true })
+        .whereIn(
+          'id',
+          notProcessed.map(np => np.id),
+        )
+    }
+
+    return notProcessed
+  }
+
+  static activeNotifications(bookComponentId, trx) {
+    return NcbiNotificationMessage.query(
+      trx,
+    ).whereRaw(
+      "book_component_id = ? and updated > now() - interval '4 hour' and proccessed is False and uploaded is True",
+      [bookComponentId],
+    )
   }
 }
 

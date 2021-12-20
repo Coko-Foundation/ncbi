@@ -14,13 +14,14 @@ import {
   LoginNcbi,
   SysAdminPage,
   BookManagerPage,
-  BookComponentPage,
+  ChaptersPanel,
 } from '../ui/Pages'
 
 import {
   CreateBook,
   CreateCollection,
   CollectionManager,
+  BookComponentManager,
   Navigation,
   Organization,
   Organizations,
@@ -46,6 +47,8 @@ const routes = (
 
         <PrivateRoute component={SysAdminPage} exact path="/dashboard" />
 
+        <PrivateRoute component={ChaptersPanel} exact path="/chaptersPanel" />
+
         <PrivateRoute
           component={Organization}
           exact
@@ -65,13 +68,13 @@ const routes = (
         />
 
         <PrivateRoute
-          component={props => <BookManagerPage {...props} />}
+          component={BookManagerPage}
           exact
           path="/organizations/:organizationId/bookmanager/:bookId"
         />
 
         <PrivateRoute
-          component={props => <BookComponentPage {...props} />}
+          component={BookComponentManager}
           exact
           path="/organizations/:organizationId/bookmanager/:bookId/:bookComponentId"
         />

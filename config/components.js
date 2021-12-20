@@ -26,5 +26,6 @@ module.exports = [
   './server/api/rest/book',
   './server/api/rest/bookComponentVersion',
   './server/api/rest/ncbiDomainService',
+  './server/api/rest/collection',
   './server/api/graphql',
 ]

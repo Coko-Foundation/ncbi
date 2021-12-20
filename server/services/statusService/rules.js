@@ -13,61 +13,67 @@ Here list all checks to automatically perform the ServiceStatus
 const bookComponent = {
   'new-upload': [
     {
-      by: ['isSysAdmin', 'userIsEditor', 'userIsAuthor'],
+      by: ['isOrgAdmin', 'isSysAdmin', 'userIsEditor', 'userIsAuthor'],
       status: 'converting',
     },
     {
-      by: ['isSysAdmin', 'userIsEditor', 'userIsAuthor'],
+      by: ['isOrgAdmin', 'isSysAdmin', 'userIsEditor', 'userIsAuthor'],
       status: 'tagging',
     },
     {
-      by: ['isSysAdmin', 'userIsEditor', 'userIsAuthor'],
+      by: ['isOrgAdmin', 'isSysAdmin', 'userIsEditor', 'userIsAuthor'],
       status: 'loading-preview',
     },
   ],
   preview: [
-    { by: ['isSysAdmin', 'userIsAuthor', 'userIsEditor'], status: 'in-review' },
-    { by: ['isSysAdmin', 'userIsAuthor', 'userIsEditor'], status: 'published' },
     {
-      by: ['isSysAdmin', 'userIsAuthor', 'userIsEditor'],
+      by: ['isOrgAdmin', 'isSysAdmin', 'userIsAuthor', 'userIsEditor'],
+      status: 'in-review',
+    },
+    {
+      by: ['isOrgAdmin', 'isSysAdmin', 'userIsAuthor', 'userIsEditor'],
+      status: 'published',
+    },
+    {
+      by: ['isOrgAdmin', 'isSysAdmin', 'userIsAuthor', 'userIsEditor'],
       status: 'publishing',
     },
     {
-      by: ['isSysAdmin', 'userIsAuthor', 'userIsEditor'],
+      by: ['isOrgAdmin', 'isSysAdmin', 'userIsAuthor', 'userIsEditor'],
       status: 'loading-preview',
     },
     {
-      by: ['isSysAdmin', 'userIsAuthor', 'userIsEditor'],
+      by: ['isOrgAdmin', 'isSysAdmin', 'userIsAuthor', 'userIsEditor'],
       status: 'new-upload',
     },
   ],
   'in-review': [
     {
-      by: ['isSysAdmin', 'userIsPreviewer'],
+      by: ['isOrgAdmin', 'isSysAdmin', 'userIsPreviewer'],
       customRule: ['allReviewsApproved'],
       status: 'approve',
     },
-    { by: ['isSysAdmin', 'userIsEditor'], status: 'published' },
+    { by: ['isOrgAdmin', 'isSysAdmin', 'userIsEditor'], status: 'published' },
   ],
   approve: [
-    { by: ['isSysAdmin', 'userIsEditor'], status: 'published' },
-    { by: ['isSysAdmin', 'userIsEditor'], status: 'in-review' },
+    { by: ['isOrgAdmin', 'isSysAdmin', 'userIsEditor'], status: 'published' },
+    { by: ['isOrgAdmin', 'isSysAdmin', 'userIsEditor'], status: 'in-review' },
   ],
   published: [
     {
-      by: ['isSysAdmin', 'userIsEditor', 'userIsAuthor'],
+      by: ['isOrgAdmin', 'isSysAdmin', 'userIsEditor', 'userIsAuthor'],
       status: 'publishing',
     },
     {
-      by: ['isSysAdmin', 'userIsEditor', 'userIsAuthor'],
+      by: ['isOrgAdmin', 'isSysAdmin', 'userIsEditor', 'userIsAuthor'],
       status: 'new-version',
     },
     {
-      by: ['isSysAdmin', 'userIsAuthor', 'userIsEditor'],
+      by: ['isOrgAdmin', 'isSysAdmin', 'userIsAuthor', 'userIsEditor'],
       status: 'new-upload',
     },
     {
-      by: ['isSysAdmin', 'userIsAuthor', 'userIsEditor'],
+      by: ['isOrgAdmin', 'isSysAdmin', 'userIsAuthor', 'userIsEditor'],
       status: 'loading-preview',
     },
   ],
@@ -76,23 +82,40 @@ const bookComponent = {
 const bookComponentFiles = {
   'new-upload': [
     {
-      by: ['isSysAdmin', 'userIsEditor', 'userIsAuthor'],
+      by: ['isOrgAdmin', 'isSysAdmin', 'userIsEditor', 'userIsAuthor'],
       status: 'converting',
     },
     {
-      by: ['isSysAdmin', 'userIsEditor', 'userIsAuthor'],
+      by: ['isOrgAdmin', 'isSysAdmin', 'userIsEditor', 'userIsAuthor'],
       status: 'tagging',
     },
     {
-      by: ['isSysAdmin', 'userIsEditor', 'userIsAuthor'],
+      by: ['isOrgAdmin', 'isSysAdmin', 'userIsEditor', 'userIsAuthor'],
       status: 'loading-preview',
     },
   ],
   approve: [
-    { by: ['isSysAdmin', 'userIsEditor'], status: 'published' },
-    { by: ['isSysAdmin', 'userIsEditor'], status: 'in-review' },
+    { by: ['isOrgAdmin', 'isSysAdmin', 'userIsEditor'], status: 'published' },
+    { by: ['isOrgAdmin', 'isSysAdmin', 'userIsEditor'], status: 'in-review' },
   ],
-  published: [],
+  published: [
+    {
+      by: ['isOrgAdmin', 'isSysAdmin', 'userIsEditor', 'userIsAuthor'],
+      status: 'publishing',
+    },
+    {
+      by: ['isOrgAdmin', 'isSysAdmin', 'userIsEditor', 'userIsAuthor'],
+      status: 'new-version',
+    },
+    {
+      by: ['isOrgAdmin', 'isSysAdmin', 'userIsAuthor', 'userIsEditor'],
+      status: 'new-upload',
+    },
+    {
+      by: ['isOrgAdmin', 'isSysAdmin', 'userIsAuthor', 'userIsEditor'],
+      status: 'loading-preview',
+    },
+  ],
   // 'new-upload': [
   //   {
   //     by: ['isSysAdmin', 'userIsAuthor', 'userIsEditor'],

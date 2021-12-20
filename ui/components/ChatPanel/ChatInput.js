@@ -5,7 +5,7 @@
 import React, { useState } from 'react'
 import { useMutation } from '@apollo/client'
 import { getOperationName } from '@apollo/client/utilities'
-import { Icon, Radio, ErrorText } from '@pubsweet/ui'
+import { Radio, ErrorText } from '@pubsweet/ui'
 import { MentionsInput, Mention } from 'react-mentions'
 import _ from 'lodash'
 import useUploadFile from '../../common/useUploadFile'
@@ -22,7 +22,7 @@ import {
 } from './styles'
 
 import { ApproveIcon, ReviewIcon, ReviseIcon } from '../Icons'
-import { Spinner } from '../common'
+import { Spinner, Icon } from '../common'
 import Notification from '../Notification'
 
 const [RequestReview, RequestChanges, Approve, Comment] = [

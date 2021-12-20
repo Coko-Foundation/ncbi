@@ -10,5 +10,6 @@ export {
   ToggleComponent,
   TextAreaFieldComponent,
   DateInputComponent,
+  Error,
 } from './FormikElements'
 export { default as SelectList } from './SelectList'
