@@ -96,6 +96,7 @@ export default ({ book }) => {
       x =>
         x.status === 'converting' ||
         x.status === 'loading-preview' ||
+        x.status === 'publishing' ||
         (x.convertedFile?.length > 0 &&
           x.convertedFile[0]?.status === 'loading-preview') ||
         (x.status === 'in-review' &&
