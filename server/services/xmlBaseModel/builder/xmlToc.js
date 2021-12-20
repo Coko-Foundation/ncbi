@@ -1,6 +1,6 @@
 /* eslint-disable class-methods-use-this */
 const XmlBuilder = require('./xmlBuilder')
-// const CollectionMeta = require('./collectionMeta')
+const CollectionMeta = require('./collectionMeta')
 const BookMeta = require('./bookMeta')
 const TocDiv = require('./TocDiv')
 
@@ -21,55 +21,72 @@ class XmlToc extends XmlBuilder {
   }
 
   get children() {
-    // const collectionMeta = new CollectionMeta()
+    const collectionMeta = []
+
+    if (this.data.settings.chapterIndependently === true) {
+      if (this.data.collection) {
+        collectionMeta.push(
+          new CollectionMeta(this.data.collection, this.context),
+        )
+
+        // Both types of collections have the 'ncbi-books-collection' type of Collection Meta XML
+        //
+        if (this.data.collection.collectionType === 'bookSeries') {
+          // We need to add a ncbi-books-collection type XML
+          collectionMeta.push(
+            new CollectionMeta(this.data.collection, {
+              ...this.context,
+              bookSeriesAdditionalNode: true,
+            }),
+          )
+        }
+      }
+    }
+
     const bookMeta = new BookMeta(this.data, this.context)
 
-    const tocDiv = this.data.divisions.map(div => {
-      if (div.bookComponents && div.bookComponents.length === 0)
-        return undefined
+    const tocDiv = this.data.divisions
+      .map(div => {
+        if (div.bookComponents && div.bookComponents.length === 0) return ''
 
-      if (
-        div.label === 'body' &&
-        this.data.settings.toc.order_chapters_by === 'title'
-      ) {
+        if (
+          div.label === 'body' &&
+          this.data.settings.toc.order_chapters_by === 'title'
+        ) {
+          const tD = new TocDiv(
+            {
+              attributes: [{ 'content-type': div.label }],
+              group: 'alpha-index',
+              emitPI: true,
+              tocEntries: div.bookComponents,
+              settings: this.data.settings,
+            },
+            this.context,
+          )
+
+          return tD
+        }
+
         const tD = new TocDiv(
           {
             attributes: [{ 'content-type': div.label }],
-            group: 'alpha-index',
-            emitPI: true,
             tocEntries: div.bookComponents,
+            settings: this.data.settings,
             group_chapters_in_parts: this.data.settings.toc
               .group_chapters_in_parts,
           },
-          this.data,
+          this.context,
         )
 
         return tD
-      }
+      })
+      .filter(x => x) // Remove empty elements!
 
-      const tD = new TocDiv(
-        {
-          attributes: [{ 'content-type': div.label }],
-          tocEntries: div.bookComponents,
-        },
-        this.data,
-      )
+    if (this.data.collection) {
+      return [...collectionMeta, bookMeta, '<toc>', ...tocDiv, '</toc>']
+    }
 
-      return tD
-    })
-
-    // Until we sort out Collections , leave out CollectionMeta
-    // return [collectionMeta, bookMeta].concat(tocDiv)
-    return [bookMeta].concat(tocDiv)
-  }
-
-  contentHook(content) {
-    // Until we sort out Collections , leave out CollectionMeta
-    // const rest = content.splice(0, 2)
-    // return `${rest[0]}${rest[1]}<toc>${content.join('')}</toc>`
-
-    const rest = content.splice(0, 1)
-    return `${rest[0]}<toc>${content.join('')}</toc>`
+    return [bookMeta, '<toc>', ...tocDiv, '</toc>']
   }
 }
 

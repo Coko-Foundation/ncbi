@@ -1,23 +1,48 @@
 /* eslint-disable class-methods-use-this */
 const cheerio = require('cheerio')
 const camelCase = require('lodash/camelCase')
-const { Book } = require('@pubsweet/models')
+const { Book, Collection } = require('@pubsweet/models')
 const XmlToc = require('./builder/xmlToc')
+const XmlCollection = require('./builder/xmlCollection')
 const EntityBuilder = require('./builder')
 
 class XmlFactory {
-  static async createToc(id) {
+  static async createTocXml(id) {
     const book = await Book.query().findOne({ id })
 
-    const xmlToc = new XmlToc({
-      ...book,
-      divisions: await book.getBookComponentsByDivision({
-        statusfilter: ['published'],
-        group_chapters_in_parts: book.settings.toc.group_chapters_in_parts,
-      }),
-    })
+    const xmlToc = new XmlToc(
+      {
+        ...book,
+        divisions: await book.getBookComponentsByDivision({
+          statusfilter: ['published'],
+          group_chapters_in_parts: book.settings.toc.group_chapters_in_parts,
+        }),
+        collection: await Collection.query().findOne({ id: book.collectionId }),
+      },
+      // Start with minimal context -- context is for processing flags, different from Object data
+      {
+        pubID: '-//NLM//DTD BITS Book Interchange DTD v2.0 20151225//EN',
+        sysID: 'BITS-book2.dtd',
+      },
+    )
 
     return xmlToc.build()
+  }
+
+  static async createCollectionXml(id) {
+    const collection = await Collection.query().findOne({ id })
+
+    const xmlCollection = new XmlCollection(
+      {
+        ...collection,
+      },
+      // Start with minimal context -- context is for processing flags, different from Object data
+      {
+        sysID: 'bookcollection.dtd',
+      },
+    )
+
+    return xmlCollection.build()
   }
 
   static replaceXmlTags(data, replacements) {

@@ -30,14 +30,17 @@ class BookMeta extends XmlBuilder {
       this.data.metadata.author &&
       ContribGroup.hasAuthors(this.data.metadata.author)
     ) {
-      contribGroup = new ContribGroup({
-        author: this.data.metadata.author,
-        editor: this.data.metadata.editor,
-      })
+      contribGroup = new ContribGroup(
+        {
+          author: this.data.metadata.author,
+          editor: this.data.metadata.editor,
+        },
+        this.context,
+      )
     }
 
     if (this.data.title) {
-      bookTitleGroup = new BookTitleGroup(this.data)
+      bookTitleGroup = new BookTitleGroup(this.data, this.context)
     }
 
     if (this.data.metadata) {
@@ -45,36 +48,45 @@ class BookMeta extends XmlBuilder {
         this.data.metadata.pubDate &&
         this.data.metadata.pubDate.dateType === 'pubr'
       ) {
-        pubDateStart = new PubDate({
-          pubDate: {
-            ...this.data.metadata.pubDate,
-            date: {
-              ...this.data.metadata.pubDate.date,
-              year: this.data.metadata.pubDate.dateRange.startYear,
-            },
-          },
-        })
-
-        // Actually, we can have a range where only the start year is defined
-
-        if (this.data.metadata.pubDate.dateRange.endYear) {
-          pubDateEnd = new PubDate({
+        pubDateStart = new PubDate(
+          {
             pubDate: {
               ...this.data.metadata.pubDate,
               date: {
                 ...this.data.metadata.pubDate.date,
-                year: this.data.metadata.pubDate.dateRange.endYear,
+                year: this.data.metadata.pubDate.dateRange.startYear,
               },
             },
-          })
+          },
+          this.context,
+        )
+
+        // Actually, we can have a range where only the start year is defined
+
+        if (this.data.metadata.pubDate.dateRange.endYear) {
+          pubDateEnd = new PubDate(
+            {
+              pubDate: {
+                ...this.data.metadata.pubDate,
+                date: {
+                  ...this.data.metadata.pubDate.date,
+                  year: this.data.metadata.pubDate.dateRange.endYear,
+                },
+              },
+            },
+            this.context,
+          )
         }
       } else if (
         this.data.metadata.pubDate &&
         this.data.metadata.pubDate.dateType === 'pub'
       ) {
-        pubDateStart = new PubDate({
-          pubDate: this.data.metadata.pubDate,
-        })
+        pubDateStart = new PubDate(
+          {
+            pubDate: this.data.metadata.pubDate,
+          },
+          this.context,
+        )
       }
     }
 
@@ -82,7 +94,7 @@ class BookMeta extends XmlBuilder {
       this.data.metadata &&
       (this.data.metadata.pub_loc !== '' || this.data.metadata.pub_name !== '')
     ) {
-      publisher = new Publisher(this.data.metadata)
+      publisher = new Publisher(this.data.metadata, this.context)
     }
 
     if (
@@ -90,14 +102,14 @@ class BookMeta extends XmlBuilder {
       (this.data.metadata.copyrightYear !== '' ||
         this.data.metadata.copyrightHolder !== '')
     ) {
-      permissions = new Permissions(this.data)
+      permissions = new Permissions(this.data, this.context)
     }
 
     if (
       this.data &&
       (this.data.abstract !== null || this.data.abstractTitle !== null)
     ) {
-      abstract = new Abstract(this.data)
+      abstract = new Abstract(this.data, this.context)
     }
 
     return [
@@ -112,7 +124,7 @@ class BookMeta extends XmlBuilder {
   }
 
   contentHook(content) {
-    return `<book-id book-id-type="pmc-domain-name">${
+    return `<book-id book-id-type="pmcid">${
       this.data.domain
     }</book-id>${content.join('')}`
   }

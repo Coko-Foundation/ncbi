@@ -4,7 +4,7 @@ module.exports = app => {
   app.get('/downloadTocXml', async (req, res, next) => {
     const { id } = req.query
 
-    const content = await XmlFactory.createToc(id)
+    const content = await XmlFactory.createTocXml(id)
 
     res.setHeader(
       'Content-disposition',
