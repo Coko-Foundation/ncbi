@@ -8,9 +8,7 @@ const EntityBuilder = require('./builder')
 
 class XmlFactory {
   static async createTocXml(id) {
-    const book = await Book.query()
-      .joinEager('collection')
-      .findOne({ 'books.id': id })
+    const book = await Book.query().findOne({ id })
 
     const xmlToc = new XmlToc(
       {
