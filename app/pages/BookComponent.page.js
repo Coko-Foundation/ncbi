@@ -124,6 +124,57 @@ const BookComponentManager = () => {
   const bookComponentMetadata =
     bookComponent && componentAPIToComponentMetadata(bookComponent)
 
+  // TODO: this should be done in backend
+  if (bookComponentMetadata) {
+    if (!bookComponentMetadata.dateCreated) {
+      bookComponentMetadata.dateCreated = { day: '', month: '', year: '' }
+    } else {
+      const dts = bookComponentMetadata.dateCreated.split('-')
+
+      bookComponentMetadata.dateCreated = {
+        day: dts[2] || '',
+        month: dts[1] || '',
+        year: dts[0] || '',
+      }
+    }
+
+    if (!bookComponentMetadata.dateUpdated) {
+      bookComponentMetadata.dateUpdated = { day: '', month: '', year: '' }
+    } else {
+      const dts = bookComponentMetadata.dateUpdated.split('-')
+
+      bookComponentMetadata.dateUpdated = {
+        day: dts[2] || '',
+        month: dts[1] || '',
+        year: dts[0] || '',
+      }
+    }
+
+    if (!bookComponentMetadata.dateRevised) {
+      bookComponentMetadata.dateRevised = { day: '', month: '', year: '' }
+    } else {
+      const dts = bookComponentMetadata.dateRevised.split('-')
+
+      bookComponentMetadata.dateRevised = {
+        day: dts[2] || '',
+        month: dts[1] || '',
+        year: dts[0] || '',
+      }
+    }
+
+    if (!bookComponentMetadata.dateOfPublication) {
+      bookComponentMetadata.dateOfPublication = { day: '', month: '', year: '' }
+    } else {
+      const dts = bookComponentMetadata.dateOfPublication.split('-')
+
+      bookComponentMetadata.dateOfPublication = {
+        day: dts[2] || '',
+        month: dts[1] || '',
+        year: dts[0] || '',
+      }
+    }
+  }
+
   const handleSaveMetadata = async submitedValues => {
     console.warn('To implement save functionality')
   }

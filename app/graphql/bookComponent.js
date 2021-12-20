@@ -101,12 +101,14 @@ const BOOK_COMPONENT_FIELDS = gql`
         suffix
         surname
       }
+      chapter_number
       book_component_id
       language
       alt_title
       sub_title
       date_created
       date_updated
+      date_revised
       section_titles
       filename
       url
@@ -293,6 +295,7 @@ const GET_BOOK_USERS = gql`
           sub_title
           date_created
           date_updated
+          date_revised
           section_titles
           filename
           url
@@ -499,6 +502,7 @@ const SUBMIT_BOOK_COMPONENTS = gql`
           sub_title
           date_created
           date_updated
+          date_revised
           section_titles
           filename
         }
@@ -592,6 +596,7 @@ const UPLOAD_CONVERT_FILE = gql`
           sub_title
           date_created
           date_updated
+          date_revised
           section_titles
           filename
         }
@@ -761,6 +766,7 @@ const NEW_PART = gql`
         sub_title
         date_created
         date_updated
+        date_revised
         section_titles
         filename
       }
