@@ -225,8 +225,8 @@ const BookComponentMetatadataForm = props => {
                       <TextField
                         disabled
                         field={{
-                          name: `authors[${index}].givenNames`,
-                          value: values.authors[index].givenNames,
+                          name: `authors[${index}].givenName`,
+                          value: values.authors[index].givenName,
                         }}
                         form={formProps}
                         label={s('form.givenNames')}
@@ -253,8 +253,8 @@ const BookComponentMetatadataForm = props => {
                       <TextField
                         disabled
                         field={{
-                          name: `editors[${index}].givenNames`,
-                          value: values.editors[index].givenNames,
+                          name: `editors[${index}].givenName`,
+                          value: values.editors[index].givenName,
                         }}
                         form={formProps}
                         label={s('form.givenNames')}
