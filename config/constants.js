@@ -239,6 +239,7 @@ module.exports = {
     assignNcbiSysAdmins:
       'Assign NCBI System Admins to the organisation. Notifications are sent to these users.',
     authorManuscript: 'Author manuscript',
+    authorName: 'Author name',
     BCMSID: 'BCMS ID',
     bookShelDdefault: 'BookShelf default',
     cancel: 'Cancel',

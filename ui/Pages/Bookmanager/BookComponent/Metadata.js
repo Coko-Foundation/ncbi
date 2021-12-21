@@ -277,7 +277,7 @@ const BookComponentMetatadataForm = props => {
                           value: values.collaborativeAuthors[index],
                         }}
                         form={formProps}
-                        label={s('form.givenNames')}
+                        label={s('form.authorName')}
                       />
                     </div>
                   )
