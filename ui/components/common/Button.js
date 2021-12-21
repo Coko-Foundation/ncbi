@@ -202,11 +202,11 @@ const Button = props => {
   // Button Icon Color
   if (outlined) {
     if (disabled) {
-      buttonIconColor = th('colorDisabled')
+      buttonIconColor = 'colorDisabled'
     } else if (status === 'danger') {
-      buttonIconColor = th('colorError')
+      buttonIconColor = 'colorError'
     } else {
-      buttonIconColor = th('colorPrimary')
+      buttonIconColor = 'colorPrimary'
     }
   } else {
     buttonIconColor = '#ffffff'

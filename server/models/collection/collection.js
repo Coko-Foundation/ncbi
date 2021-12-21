@@ -33,7 +33,8 @@ class Collection extends BaseModel {
   }
 
   static get relationMappings() {
-    const { model: Book } = require('../book')
+    const Book = require('../book/book')
+
     return {
       books: {
         relation: Model.HasManyRelation,
@@ -64,6 +65,8 @@ class Collection extends BaseModel {
 
   static get schema() {
     return {
+      type: 'object',
+      required: ['title'],
       properties: {
         abstract: stringNullable,
         abstractTitle: stringNullable,
@@ -170,6 +173,8 @@ class Collection extends BaseModel {
             openAccess: booleanDefaultFalse,
             openAccessLicense: booleanDefaultFalse,
             otherLicenseType: stringNullableDefaultNull,
+            pub_loc: stringNullableDefaultNull,
+            pub_name: stringNullableDefaultNull,
             pubDate: {
               type: 'object',
               default: {
@@ -182,10 +187,13 @@ class Collection extends BaseModel {
                   startYear: null,
                   endYear: null,
                 },
+                dateType: null,
+                publicationFormat: null,
               },
               properties: {
-                day: {
+                date: {
                   type: 'object',
+                  additionalProperties: false,
                   default: {
                     day: null,
                     month: null,
@@ -199,6 +207,7 @@ class Collection extends BaseModel {
                 },
                 dateRange: {
                   type: 'object',
+                  additionalProperties: false,
                   default: {
                     startYear: null,
                     endYear: null,
@@ -220,8 +229,6 @@ class Collection extends BaseModel {
                 },
               },
             },
-            pub_loc: stringNullableDefaultNull,
-            pub_name: stringNullableDefaultNull,
             publisherBookSeriesTitle: stringNullableDefaultNull,
             sourceType: stringNullableDefaultNull,
             wholeBookSourceType: stringNullableDefaultNull,
@@ -301,8 +308,6 @@ class Collection extends BaseModel {
         title: stringNullable,
         workflow: stringNullable,
       },
-      required: ['title'],
-      type: 'object',
     }
   }
 
@@ -353,7 +358,7 @@ class Collection extends BaseModel {
   }
 
   static async addBookToCollection({ collectionId, bookId }, transaction) {
-    const { model: Book } = require('../book')
+    const Book = require('../book/book')
 
     const book = await Book.query(transaction)
       .findById(bookId)
@@ -406,6 +411,7 @@ class Collection extends BaseModel {
     const { approvalOrgAdminEditor } = currentCollectionSettings
 
     const currentBookSettings = book.settings
+    const currentBookMetadata = book.metadata
 
     // these are the settings where the collection overrides the book settings
     // if you edit this, make sure to also edit the update collection command
@@ -414,6 +420,9 @@ class Collection extends BaseModel {
     const bookPatchData = {
       settings: {
         ...currentBookSettings,
+      },
+      metadata: {
+        ...currentBookMetadata,
       },
     }
 

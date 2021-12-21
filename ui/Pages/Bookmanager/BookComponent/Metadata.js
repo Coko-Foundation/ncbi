@@ -81,7 +81,7 @@ const defaultInitialValues = {
 const validations = yup.object().shape({})
 // #endregion form-setup
 
-const BookComponentMetatadataForm = props => {
+const BookComponentMetadataForm = props => {
   const {
     className,
     initialFormValues,
@@ -152,7 +152,7 @@ const BookComponentMetatadataForm = props => {
                   disabled
                   field={{ name: 'bcmsId', value: values.bcmsId }}
                   form={formProps}
-                  label={s('form.BCMSID')}
+                  label={s('form.bcmsId')}
                 />
 
                 <TextField
@@ -299,7 +299,7 @@ const BookComponentMetatadataForm = props => {
   )
 }
 
-BookComponentMetatadataForm.propTypes = {
+BookComponentMetadataForm.propTypes = {
   onSubmit: PropTypes.func.isRequired,
   initialFormValues: PropTypes.shape({
     title: PropTypes.string,
@@ -309,10 +309,10 @@ BookComponentMetatadataForm.propTypes = {
     chapterId: PropTypes.string,
     bcmsId: PropTypes.string,
     language: PropTypes.string,
-    dateOfPublication: {
+    dateOfPublication: PropTypes.shape({
       startYear: PropTypes.string,
       endYear: PropTypes.string,
-    },
+    }),
     dateCreated: PropTypes.shape({
       startYear: PropTypes.string,
       endYear: PropTypes.string,
@@ -343,10 +343,10 @@ BookComponentMetatadataForm.propTypes = {
   submitButtonLabel: PropTypes.string,
 }
 
-BookComponentMetatadataForm.defaultProps = {
+BookComponentMetadataForm.defaultProps = {
   initialFormValues: {},
   showSubmitButton: false,
   submitButtonLabel: 'Submit',
 }
 
-export default BookComponentMetatadataForm
+export default BookComponentMetadataForm

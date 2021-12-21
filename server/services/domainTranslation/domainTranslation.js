@@ -29,10 +29,17 @@ const reverseMapperCreator = original =>
 
 // #endregion HELPERS
 
-const domainToplevelValues = ['publisher', 'journal_qa_status', 'live_in_pmc']
+const domainToplevelValues = [
+  'publisher',
+  'journal_qa_status',
+  'journal_title',
+  'live_in_pmc',
+]
+
 const domainPropertiesValues = ['entire_journal_open_access']
 
 const bookSettingsToDomainMapper = {
+  title: 'journal_title',
   'metadata.openAccess': 'entire_journal_open_access',
   'settings.alternateVersionsPdf': 'alternate-versions-pdf',
   'settings.alternateVersionsPdfBook': 'alternate-versions-pdf-book',
@@ -145,14 +152,29 @@ class DomainTranslation {
       newDomainObject.attributes = []
 
       Object.keys(flattenedValues).forEach(key => {
-        const value = flattenedValues[key]
+        let value = flattenedValues[key]
         const keyInDomain = mapper[key]
 
         // disallow sending null or undefined values to API
         if (isNil(value)) return
 
+        // merge subtitle and edition into title value
+        if (key === 'title') {
+          const { title, subTitle, edition } = values
+
+          // [what this amounts to] "title: subTitle, edition"
+          value = `${title}${subTitle || edition ? ': ' : ''}${subTitle || ''}${
+            subTitle && edition ? ', ' : ''
+          }${edition ? `${edition}` : ''}`
+        }
+
         if (domainToplevelValues.includes(keyInDomain)) {
           newDomainObject[keyInDomain] = value
+
+          if (keyInDomain === 'journal_title') {
+            newDomainObject.pubmed_journal_title = value
+            newDomainObject.toc_journal_title = value
+          }
         }
 
         if (domainPropertiesValues.includes(keyInDomain)) {

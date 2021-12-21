@@ -58,7 +58,7 @@ const MoveIconContainer = styled.span`
 
   svg {
     height: calc(${props => props.size} * ${th('gridUnit')});
-    stroke: ${props => props.color || props.theme.colorText};
+    stroke: ${props => props.theme.colorText};
     width: calc(${props => props.size} * ${th('gridUnit')});
   }
 `
@@ -69,7 +69,7 @@ const MoveIcon = forwardRef(({ children, color, size = 3, theme }, ref) => {
   const icon = icons.Move
 
   return (
-    <MoveIconContainer color={th('colorText')} ref={ref} role="img" size={size}>
+    <MoveIconContainer ref={ref} role="img" size={size}>
       {icon ? icon({}) : ''}
     </MoveIconContainer>
   )

@@ -2,7 +2,6 @@
 import React, { useState, useRef, useContext } from 'react'
 
 import { ErrorText } from '@pubsweet/ui'
-import { th } from '@pubsweet/ui-toolkit'
 
 import {
   Button,
@@ -25,12 +24,7 @@ export default ({ organization }) => {
 
   return (
     <>
-      <Button
-        color={th('colorPrimary')}
-        onClick={() => setIsOpen(true)}
-        outlined
-        status="primary"
-      >
+      <Button onClick={() => setIsOpen(true)} outlined status="primary">
         {organization ? s('form.inviteOrgAdmin') : s('form.inviteUser')}
       </Button>
       <CreateModal isOpen={modalIsOpen}>

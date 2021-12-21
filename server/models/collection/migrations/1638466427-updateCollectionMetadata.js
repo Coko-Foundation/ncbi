@@ -85,7 +85,7 @@ exports.up = async knex => {
             modifiedMetadata,
             /* eslint-disable-next-line consistent-return */
             (originalValue, newValue, key) => {
-              // don't let non-boolean values (eg. null, '') override boolean properties
+              // don't let non-boolean values (eg. null) override boolean properties
               if (isBoolean(defaultMetadata[key] && !isBoolean(newValue))) {
                 return originalValue
               }
