@@ -5,7 +5,7 @@ import { reverseMapperCreator } from './conversionHelpers'
 
 const metadataMapper = {
   title: 'title',
-  subtitle: 'metadata.sub_title',
+  subTitle: 'metadata.sub_title',
   altTitle: 'metadata.alt_title',
   label: 'metadata.chapter_number',
   chapterId: 'metadata.book_component_id',

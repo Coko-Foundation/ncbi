@@ -273,8 +273,8 @@ const BookComponentMetatadataForm = props => {
                       <TextField
                         disabled
                         field={{
-                          name: `collaborativeAuthors[${index}].givenName`,
-                          value: values.collaborativeAuthors[index].givenName,
+                          name: `collaborativeAuthors[${index}]`,
+                          value: values.collaborativeAuthors[index],
                         }}
                         form={formProps}
                         label={s('form.givenNames')}
@@ -331,11 +331,7 @@ BookComponentMetatadataForm.propTypes = {
         surname: PropTypes.string,
       }),
     ),
-    collaborativeAuthors: PropTypes.arrayOf(
-      PropTypes.shape({
-        givenName: PropTypes.string,
-      }),
-    ),
+    collaborativeAuthors: PropTypes.arrayOf(PropTypes.string),
     editors: PropTypes.arrayOf(
       PropTypes.shape({
         givenNames: PropTypes.string,
