@@ -169,21 +169,38 @@ const GET_BOOK_USERS = gql`
   query getBook($id: ID!, $limit: Int, $before: ID) {
     getBook(id: $id, limit: $limit, before: $before) {
       id
-      title
       abstract
       abstractTitle
-      subTitle
-      altTitle
-      edition
-      workflow
-      domain
       alias
-      status
+      altTitle
       bookSubmitId
+      domain
+      edition
       publishedDate
+      status
+      subTitle
+      title
+      workflow
       collection {
         id
         collectionType
+        metadata {
+          applyCoverToBooks
+          applyPermissionsToBooks
+          applyPublisherToBooks
+          copyrightStatement
+          licenseStatement
+          licenseType
+          notes {
+            applyNotePdf
+            description
+            title
+            type
+          }
+          openAccessLicense
+          pub_loc
+          pub_name
+        }
       }
       fileCover {
         id
@@ -414,11 +431,14 @@ const GET_BOOK_USERS = gql`
         author {
           ...editorAuthor
         }
+        copyrightStatement
+        doi
         editor {
           ...editorAuthor
         }
-        catalogId
-        language
+        licenseStatement
+        licenseType
+        openAccess
         pubDate {
           dateType
           publicationFormat
@@ -434,21 +454,8 @@ const GET_BOOK_USERS = gql`
         }
         pub_loc
         pub_name
-        copyrightStatement
-        copyrightYear
-        copyrightHolder
-        openAccess
-        licenceType
-        otherLicenceType
-        licenceStatement
-        nlmId
-        ccLicenseType
-        otherLicenseType
-        licenseStatement
-        custom {
-          type
-          value
-        }
+        sourceType
+        volume
       }
     }
   }

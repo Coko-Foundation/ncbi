@@ -1,132 +1,78 @@
 /* eslint-disable react/prop-types */
 import React, { useState, useRef } from 'react'
 import { useMutation } from '@apollo/client'
-import styled from 'styled-components'
-import { omit, pick, cloneDeep } from 'lodash'
-
-import { th, darken } from '@pubsweet/ui-toolkit'
 
 import {
   Modal,
   ModalBody,
   ModalFooter,
   ModalHeader,
-  DragAndDrop,
   Button,
   Notification,
   FixedLoader,
 } from '../../../../components'
-import { BookMetadataTabs } from '../Tabs'
+import MetadataForm from '../../../../components/MetadataForm'
+import DisplayInlineEditor from '../../../../components/wax/DisplayInlneEditor'
+import {
+  bookAPIToBookMetadata,
+  bookMetadataToBookAPI,
+} from '../../../../../app/pages/_helpers/bookSettingsToApiConverter'
 
 import query from '../../graphql'
 
-const BookTitle = styled.span`
-  color: ${darken('colorPrimary', 0.5)};
-  font-family: ${th('fontInterface')};
-`
-
 export default ({ book }) => {
   const [modalIsOpen, setIsOpen] = useState(false)
-  const modalRef = useRef(null)
+  const formRef = useRef(null)
   const [updateBookMetadata, { loading }] = useMutation(query.UPDATE_BOOK, {})
-  const bookDataTemp = cloneDeep(book)
 
-  if (!book.metadata.author) bookDataTemp.metadata.author = []
-  if (!book.metadata.editor) bookDataTemp.metadata.editor = []
+  const submissionType = book.settings.chapterIndependently
+    ? 'chapterProcessed'
+    : 'wholeBook'
 
-  const [bookData, setBookData] = useState(bookDataTemp)
+  const conversionWorkflow = book.workflow
+  const applyCoverFromParent = book.collection?.metadata.applyCoverToBooks
 
-  const hasEmptyProperties = obj => {
-    let isEmpty = true
+  const applyPermissionsFromParent =
+    book.collection?.metadata.applyPermissionsToBooks && book.workflow === 'pdf'
 
-    Object.keys(obj).forEach(key => {
-      if (obj[key] !== '') isEmpty = isEmpty && false
-    })
+  const applyPublisherFromParent =
+    book.collection?.metadata.applyPublisherToBooks
 
-    return isEmpty
-  }
-
+  const formValues = bookAPIToBookMetadata(book)
   const toggleModal = () => setIsOpen(!modalIsOpen)
 
-  const handleSave = async () => {
-    const formdt = await modalRef.current.triggerSave()
-    if (!formdt) return
+  const handleSave = () => {
+    formRef.current.handleSubmit()
+  }
 
-    const submitData = pick(bookData, [
-      'title',
-      'fileCover',
-      'fileAbstract',
-      'subTitle',
-      'altTitle',
-      'edition',
-      'abstract',
-      'abstractTitle',
-      'metadata',
-      'domain',
-    ])
+  const handleSubmit = values => {
+    const transformedValues = bookMetadataToBookAPI(values)
 
-    submitData.metadata.editor = bookData.metadata.editor.map(item =>
-      omit(item, ['id']),
-    )
-
-    submitData.metadata.author = bookData.metadata.author.map(item =>
-      omit(item, ['id']),
-    )
-
-    const finalAuth = []
-
-    submitData.metadata.author.forEach(el => {
-      if (!hasEmptyProperties(el)) {
-        finalAuth.push(el)
-      }
-    })
-
-    submitData.metadata.author = finalAuth
-
-    const finalEditors = []
-
-    submitData.metadata.editor.forEach(el => {
-      if (!hasEmptyProperties(el)) {
-        finalEditors.push(el)
-      }
-    })
-
-    submitData.metadata.editor = finalEditors
-
-    submitData.metadata = omit(submitData.metadata, ['custom', 'pubDate.type'])
-
-    if (submitData) {
-      await updateBookMetadata({
-        refetchQueries: [
-          {
-            query: query.GET_BOOK_USERS,
-            variables: {
-              id: book.id,
-            },
+    updateBookMetadata({
+      refetchQueries: [
+        {
+          query: query.GET_BOOK_USERS,
+          variables: {
+            id: book.id,
           },
-        ],
-        variables: { id: book.id, input: submitData },
+        },
+      ],
+      variables: { id: book.id, input: transformedValues },
+    })
+      .then(() => {
+        Notification({
+          type: 'success',
+          message: 'Metadata were updated successfully',
+        })
       })
-        .then(() => {
-          setIsOpen(false)
+      .catch(res => {
+        console.error(res)
 
-          Notification({
-            type: 'success',
-            message: 'Metadata were updated successfully',
-          })
+        Notification({
+          type: 'danger',
+          message: 'Metadata could not be saved',
         })
-        .catch(res => {
-          console.error(res)
-
-          Notification({
-            type: 'danger',
-            message: 'Metadata could not be saved',
-          })
-        })
-        .finally(() => {})
-
-      Object.assign(bookData.settings || {}, bookData.settings)
-    }
+      })
   }
 
   return (
@@ -142,23 +88,29 @@ export default ({ book }) => {
 
       <Modal fullSize isOpen={modalIsOpen} onClose={toggleModal}>
         <ModalHeader hideModal={toggleModal}>
-          Metadata: <BookTitle>{book.title}</BookTitle>
+          Metadata: <DisplayInlineEditor content={book.title} />
         </ModalHeader>
 
         <ModalBody noPadding>
-          <DragAndDrop>
-            <BookMetadataTabs
-              book={bookData}
-              formikFormRef={modalRef}
-              setBookData={setBookData}
-            />
-          </DragAndDrop>
+          <MetadataForm
+            applyCoverFromParent={applyCoverFromParent}
+            applyPermissionsFromParent={applyPermissionsFromParent}
+            applyPublisherFromParent={applyPublisherFromParent}
+            conversionWorkflow={conversionWorkflow}
+            initialFormValues={formValues}
+            innerRef={formRef}
+            isSaving={loading}
+            onSubmit={handleSubmit}
+            submissionType={submissionType}
+            variant="book"
+          />
         </ModalBody>
 
         <ModalFooter>
           <Button
             data-test-id="save-book-metadata"
             disabled={loading}
+            loading={loading}
             onClick={handleSave}
             status="primary"
           >

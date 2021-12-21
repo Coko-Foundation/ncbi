@@ -108,6 +108,7 @@ class UpdateCommand {
         {
           ...this.data,
           settings: merge(cloneDeep(book.settings), this.data.settings),
+          metadata: merge({}, book.metadata, this.data.metadata),
         },
       )
 

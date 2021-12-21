@@ -147,6 +147,7 @@ export default ({ book }) => {
           <Button
             data-test-id="save-book-settings"
             disabled={loading}
+            loading={loading}
             onClick={handleClickSave}
             status="primary"
           >

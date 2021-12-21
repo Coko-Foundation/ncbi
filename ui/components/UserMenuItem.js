@@ -68,7 +68,6 @@ const UserMenuItem = ({
   return (
     <StyledDropdown size={size}>
       <DropdownTitle
-        color={color}
         data-test-id={dataTestId}
         disabled={disabled}
         icon="user"

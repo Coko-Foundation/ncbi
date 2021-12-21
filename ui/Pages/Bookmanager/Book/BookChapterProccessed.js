@@ -709,7 +709,7 @@ const BookManagerPage = () => {
                   </Button>
 
                   <Button
-                    color={th('colorPrimaryDarker')}
+                    color="colorPrimaryDarker"
                     onClick={handleCollapseAll}
                     outline
                     size="small"

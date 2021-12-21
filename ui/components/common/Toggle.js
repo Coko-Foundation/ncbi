@@ -148,7 +148,7 @@ const Toggle = ({
           e.stopPropagation()
           setLocked(!isLocked)
         }}
-        size="2"
+        size={2}
       >
         {isLocked ? 'lock' : 'unlock'}
       </LockIcon>
@@ -186,7 +186,7 @@ const Toggle = ({
             <Input name={name} type="checkbox" value={checked} />
             <ToggleButton checked={checked} disabled={disabled || isLocked}>
               {checked ? (
-                <StyledIcon color="colorBackground" size="3">
+                <StyledIcon color="colorBackground" size={3}>
                   check
                 </StyledIcon>
               ) : (
@@ -194,7 +194,7 @@ const Toggle = ({
                   color={
                     disabled || isLocked ? 'colorBackground' : 'colorPrimary'
                   }
-                  size="3"
+                  size={3}
                 >
                   x
                 </StyledIcon>

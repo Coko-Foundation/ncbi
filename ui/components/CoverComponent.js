@@ -24,6 +24,7 @@ const Dropzone = styled.div`
   display: flex;
   height: ${IMAGE_CONTAINER_HEIGHT};
   justify-content: center;
+  opacity: ${props => (props.disabled ? '0.3' : '1')};
   transition: border 0.2s ease-in-out;
   width: ${IMAGE_CONTAINER_WIDTH};
 `
@@ -47,8 +48,21 @@ const ButtonsContainer = styled.div`
 
 const Filename = styled.div``
 
+const acceptedImageFileTypes = [
+  '.jpeg',
+  '.jpg',
+  '.png',
+  '.tif',
+  '.tiff',
+  '.eps',
+  '.pds',
+]
+// old list
+// .jpeg,.jpg,.png,.gif,.tif,.tiff,.bmp,.eps,.raw, .cr2,.nef,.orf,.sr2
+
 const CoverComponent = ({
   acceptedFileTypes,
+  disabled,
   imageName,
   imageUrl,
   label,
@@ -68,6 +82,7 @@ const CoverComponent = ({
 
   const { getRootProps, getInputProps, isDragActive } = useDropzone({
     accept: acceptedFileTypes,
+    disabled,
     maxFiles: 1,
     onDrop: acceptedFiles => {
       const newFile = acceptedFiles[0]
@@ -78,7 +93,7 @@ const CoverComponent = ({
     },
   })
 
-  const rootProps = getRootProps({ className: 'dropzone' })
+  const { ref, ...rootProps } = getRootProps({ className: 'dropzone' })
   const inputProps = getInputProps()
   const preview = file && (file.url || URL.createObjectURL(file))
 
@@ -88,10 +103,14 @@ const CoverComponent = ({
 
   return (
     <Wrapper>
-      <Label bold value={label} />
+      {label && <Label value={label} />}
 
       <Main>
-        <Dropzone isDragActive={isDragActive} {...rootProps}>
+        <Dropzone
+          disabled={disabled}
+          isDragActive={isDragActive}
+          {...rootProps}
+        >
           <input {...inputProps} />
 
           {file && <Img alt="Cover image" src={preview} />}
@@ -99,11 +118,18 @@ const CoverComponent = ({
         </Dropzone>
 
         <ButtonsContainer>
-          <Button icon="upload-cloud" outlined {...rootProps} status="primary">
+          <Button
+            disabled={disabled}
+            icon="upload-cloud"
+            outlined
+            {...rootProps}
+            status="primary"
+          >
             Upload
           </Button>
 
           <Button
+            disabled={disabled}
             icon="trash-2"
             onClick={handleClickRemove}
             outlined
@@ -120,7 +146,8 @@ const CoverComponent = ({
 }
 
 CoverComponent.propTypes = {
-  acceptedFileTypes: PropTypes.arrayOf(PropTypes.string).isRequired,
+  acceptedFileTypes: PropTypes.arrayOf(PropTypes.string),
+  disabled: PropTypes.bool,
   imageName: PropTypes.string,
   imageUrl: PropTypes.string,
   label: PropTypes.string,
@@ -129,6 +156,8 @@ CoverComponent.propTypes = {
 }
 
 CoverComponent.defaultProps = {
+  acceptedFileTypes: acceptedImageFileTypes,
+  disabled: false,
   imageName: null,
   imageUrl: null,
   label: null,

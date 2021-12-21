@@ -202,7 +202,6 @@ const BookComponentManager = () => {
       loadingBook={loadingBook}
       loadingBookComponent={loadingBookComponent}
       loadingNewVersion={loadingNewVersion}
-      metadata={bookComponent.metadata}
       nextComponent={nextComp}
       onPageClick={onPageClick}
       prevComponent={prevComp}

@@ -45,25 +45,29 @@ type BookTeamMember {
 }
 
 type MetadataBook {
-  author: [MetadataBookUser]
-  editor: [MetadataBookUser]
-  catalogId: String
-  language: String
-  pubDate: PubDate
-  pub_loc: String
-  pub_name: String
+  author: [MetadataBookUser!]
+  collaborativeAuthors: [MetadataBookUser!]
+  copyrightHolder: String
   copyrightStatement: String
   copyrightYear: String
-  copyrightHolder: String
-  openAccess: Boolean
-  licenceType: String
-  otherLicenceType: String
-  licenceStatement: String
-  nlmId: String
-  ccLicenseType: String
-  otherLicenseType: String
+  dateCreated: Date
+  dateUpdated: Date
+  doi: String
+  editor: [MetadataBookUser!]
+  isbn: String
+  language: String
   licenseStatement: String
-  custom: [Custom]
+  licenseType: String
+  nlmId: String
+  notes: [MetadataNotes!]
+  openAccess: Boolean
+  openAccessLicense: Boolean
+  otherLicenseType: String
+  pub_loc: String
+  pub_name: String
+  pubDate: PubDate
+  sourceType: String
+  volume: String
 }
 
 type PubDate {
@@ -92,11 +96,6 @@ type Date {
 type DateRange {
   startYear: String
   endYear: String
-}
-
-type Custom {
-  type: String
-  value: String
 }
 
 type MetadataBookUser {
@@ -247,29 +246,34 @@ input UpdateInput {
 }
 
 input MetadataBookInput {
-  author: [MetadataBookUserInput]
-  editor: [MetadataBookUserInput]
-  language: String
-  pubDate: PubDateInput
-  pub_loc: String
-  pub_name: String
+  author: [MetadataBookUserInput!]
+  collaborativeAuthors: [MetadataBookUserInput!]
+  copyrightHolder: String
   copyrightStatement: String
   copyrightYear: String
-  copyrightHolder: String
-  catalogId: String
-  ccLicenseType: String
-  otherLicenseType: String
+  dateCreated: DateValueInput
+  dateUpdated: DateValueInput
+  doi: String
+  editor: [MetadataBookUserInput!]
+  isbn: String
+  language: String
   licenseStatement: String
-  openAccess: Boolean
-  licenceType: String
-  otherLicenceType: String
-  licenceStatement: String
+  licenseType: String
   nlmId: String
+  notes: [MetadataNotesInput!]
+  openAccess: Boolean
+  openAccessLicense: Boolean
+  otherLicenseType: String
+  pub_loc: String
+  pub_name: String
+  pubDate: PubDateInput
+  sourceType: String
+  volume: String
 }
 
 input PubDateInput {
-  dateType: String # pub, pubr
-  publicationFormat: String #electronic, print
+  dateType: DateType
+  publicationFormat: PublicationFormat
   date: DateValueInput
   dateRange: DateRangeInput
 }
