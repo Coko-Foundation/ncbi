@@ -101,6 +101,17 @@ const BOOK_COMPONENT_FIELDS = gql`
         suffix
         surname
       }
+      editor {
+        affiliation
+        degrees
+        email
+        givenName
+        role
+        suffix
+        surname
+      }
+      collaborativeAuthors
+      date_publication
       chapter_number
       book_component_id
       language
@@ -288,6 +299,11 @@ const GET_BOOK_USERS = gql`
           author {
             ...editorAuthor
           }
+          editor {
+            ...editorAuthor
+          }
+          collaborativeAuthors
+          date_publication
           chapter_number
           book_component_id
           language
@@ -496,6 +512,11 @@ const SUBMIT_BOOK_COMPONENTS = gql`
           author {
             ...editorAuthor
           }
+          editor {
+            ...editorAuthor
+          }
+          collaborativeAuthors
+          date_publication
           book_component_id
           language
           alt_title
@@ -590,6 +611,11 @@ const UPLOAD_CONVERT_FILE = gql`
           author {
             ...editorAuthor
           }
+          editor {
+            ...editorAuthor
+          }
+          collaborativeAuthors
+          date_publication
           book_component_id
           language
           alt_title
@@ -760,6 +786,11 @@ const NEW_PART = gql`
         author {
           ...editorAuthor
         }
+        editor {
+          ...editorAuthor
+        }
+        collaborativeAuthors
+        date_publication
         book_component_id
         language
         alt_title

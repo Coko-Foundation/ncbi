@@ -97,6 +97,7 @@ type MetadataBookComponent {
   filename: String
   fileId: ID
   section_titles: [String]
+  collaborativeAuthors: [String]
   url: String
   chapter_number: String
 }
@@ -126,6 +127,7 @@ input MetadataBookComponentInput {
   date_created: DateTime
   date_updated: DateTime
   section_titles: [String]
+  collaborativeAuthors: [String]
 }
 
 type ResultProgress {

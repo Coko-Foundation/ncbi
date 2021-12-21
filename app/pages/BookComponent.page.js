@@ -173,6 +173,11 @@ const BookComponentManager = () => {
         year: dts[0] || '',
       }
     }
+
+    if (!bookComponentMetadata.authors) bookComponentMetadata.authors = []
+    if (!bookComponentMetadata.editors) bookComponentMetadata.editors = []
+    if (!bookComponentMetadata.collaborativeAuthors)
+      bookComponentMetadata.collaborativeAuthors = []
   }
 
   const handleSaveMetadata = async submitedValues => {
