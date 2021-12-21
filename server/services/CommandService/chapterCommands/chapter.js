@@ -89,7 +89,7 @@ class Chapter extends BaseCommand {
       } else {
         const chapter = new Chapter({
           ...bookComponent,
-          ownerId: data.ownerId,
+          currentUser: data.ownerId,
           metadata: {
             ...bookComponent.metadata,
             fileId: data.fileId,
