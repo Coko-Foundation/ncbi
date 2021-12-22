@@ -1,4 +1,3 @@
-/* eslint-disable no-await-in-loop */
 const {
   NcbiNotificationMessage,
   BookComponent,
@@ -14,9 +13,6 @@ class BookXmlConversion extends BookComponentConversion {
 
   async handleMessage() {
     const dataConversion = super.handleMessage()
-
-    // eslint-disable-next-line no-restricted-syntax
-
     const parsedData = await this.extractDatafromConvertedFile()
 
     const notificationData = await NcbiNotificationMessage.query().findOne({
@@ -30,21 +26,25 @@ class BookXmlConversion extends BookComponentConversion {
     if (parsedData) {
       const pubDate = await parsedData.metadata.pubDate
 
-      await Book.query(this.trx)
-        .patch({
-          metadata: {
-            ...pick(parsedData.metadata, ['doi', 'volume']),
-            pubDate: {
-              ...pubDate,
-              ...pick(parsedData.metadata, ['dateType', 'publicationFormat']),
-            },
+      const book = await Book.query(this.trx).findById(bookId)
+
+      const patchData = {
+        altTitle: parsedData.metadata.alt_title,
+        edition: parsedData.metadata.edition,
+        subTitle: parsedData.metadata.sub_title,
+        title: parsedData.metadata.title,
+
+        metadata: {
+          ...book.metadata,
+          ...pick(parsedData.metadata, ['doi', 'volume']),
+          pubDate: {
+            ...pubDate,
+            ...pick(parsedData.metadata, ['dateType', 'publicationFormat']),
           },
-          subTitle: parsedData.metadata.sub_title,
-          altTitle: parsedData.metadata.alt_title,
-          edition: parsedData.metadata.edition,
-          title: parsedData.metadata.title,
-        })
-        .findOne({ id: bookId })
+        },
+      }
+
+      await book.$query(this.trx).patch(patchData)
     }
 
     return dataConversion
