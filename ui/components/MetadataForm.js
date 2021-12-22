@@ -293,7 +293,7 @@ const defaultInitialValues = {
   copyrightStatement: '',
   cover: null,
   dateCreated: { day: '', month: '', year: '' },
-  dateOfPublication: { startYear: null, endYear: null },
+  dateOfPublication: {},
   dateUpdated: { day: '', month: '', year: '' },
   doi: '',
   domain: '',
