@@ -19,24 +19,39 @@ class CreateTocXml {
       logger.info(`Create Toc for book: ${domains[i]}`)
 
       const book = await Book.query().findOne({ alias: domains[i] })
-      const content = await XmlFactory.createTocXml(book.id)
 
-      const tocComponent = await BookComponent.query().findOne({
-        componentType: 'toc',
-        bookId: book.id,
+      const divisions = await book.getBookComponentsByDivision({
+        statusfilter: ['published'],
+        group_chapters_in_parts: book.settings.toc.group_chapters_in_parts,
       })
 
-      const file = await FileService.write({
-        content,
-        filename: 'TOC.xml',
-        category: 'toc',
-      })
+      // Make sure the book has at least one published component
+      const skip = divisions
+        .map(div => div.bookComponents.length === 0)
+        .every(s => s === true)
 
-      await tocComponent.addFile(
-        { ...file, bookComponentId: tocComponent.id },
-        'converted',
-        'loading-preview',
-      )
+      if (skip === false) {
+        logger.info(`Writing Toc for book: ${book.id}`)
+
+        const content = await XmlFactory.createTocXml(book.id)
+
+        const tocComponent = await BookComponent.query().findOne({
+          componentType: 'toc',
+          bookId: book.id,
+        })
+
+        const file = await FileService.write({
+          content,
+          filename: 'TOC.xml',
+          category: 'toc',
+        })
+
+        await tocComponent.addFile(
+          { ...file, bookComponentId: tocComponent.id },
+          'converted',
+          'loading-preview',
+        )
+      }
     }
   }
 }
