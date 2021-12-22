@@ -750,7 +750,11 @@ class Book extends BaseModel {
 
       if (isPdf) {
         const appliedNotes = notes.filter(n => n.applyNotePdf) || []
-        modifiedBook.metadata.notes = [...appliedNotes, ...modifiedBook.notes]
+
+        modifiedBook.metadata.notes = [
+          ...appliedNotes,
+          ...modifiedBook.metadata.notes,
+        ]
       }
 
       if (isChapterProcessed) {
