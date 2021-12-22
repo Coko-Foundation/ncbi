@@ -212,6 +212,7 @@ const CollectionManagerPage = props => {
           <ButtonGroup>
             <CollectionMetadata
               data={collectionMetadata}
+              isBookSeriesCollection={isBookSeriesCollection}
               isFundedCollection={isFundedCollection}
               isSaving={isUpdatingCollection}
               update={updateCollectionMetadata}
