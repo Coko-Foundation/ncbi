@@ -142,6 +142,7 @@ const handleShow = (
   variant,
   submissionType,
   conversionWorkflow,
+  isBookSeriesCollection,
   isFundedCollection,
 ) => {
   const isBook = variant === 'book'
@@ -181,7 +182,7 @@ const handleShow = (
     notes: isCollection || isChapterProcessed,
     openAccessLicense: isCollection || isChapterProcessed,
     publicationDateType: true,
-    publisherBookSeriesTitle: isCollection && isFundedCollection,
+    publisherBookSeriesTitle: isCollection && isBookSeriesCollection,
     publisherLocation: true,
     publisherName: true,
     seriesEditors: isCollection,
@@ -512,6 +513,7 @@ const CollectionMetatadataForm = props => {
     coverUrl,
     initialFormValues,
     innerRef,
+    isBookSeriesCollection,
     isFundedCollection,
     isSaving,
     onSubmit,
@@ -570,6 +572,7 @@ const CollectionMetatadataForm = props => {
       variant,
       submissionType,
       conversionWorkflow,
+      isBookSeriesCollection,
       isFundedCollection,
     )
 
@@ -1208,6 +1211,7 @@ CollectionMetatadataForm.propTypes = {
   coverUrl: PropTypes.string,
   /* eslint-disable-next-line react/forbid-prop-types */
   initialFormValues: PropTypes.object,
+  isBookSeriesCollection: PropTypes.bool,
   isFundedCollection: PropTypes.bool,
   isSaving: PropTypes.bool,
   showSubmitButton: PropTypes.bool,
@@ -1223,6 +1227,7 @@ CollectionMetatadataForm.defaultProps = {
   coverFilename: null,
   coverUrl: null,
   initialFormValues: {},
+  isBookSeriesCollection: false,
   isFundedCollection: false,
   isSaving: false,
   showSubmitButton: false,
