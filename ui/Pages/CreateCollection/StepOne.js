@@ -15,6 +15,7 @@ import {
   TextFieldComponent as TextField,
 } from '../../components/FormElements/FormikElements'
 import { Button } from '../../components/common'
+import FormSection from '../../components/common/FormSection'
 
 // #region styled
 const Wrapper = styled.div`
@@ -33,14 +34,14 @@ const ButtonWrapper = styled.div`
 // #endregion styled
 
 const initialValues = {
+  chapterProcessedSourceType: null,
   collectionType: '',
-  dateOfPublication: {
-    startYear: null,
-    endYear: null,
-  },
+  dateOfPublication: { startYear: null, endYear: null },
+  publicationDateType: null,
   publisherLocation: '',
   publisherName: '',
   title: '',
+  wholeBookSourceType: null,
 }
 
 const validations = yup.object().shape({
@@ -48,6 +49,10 @@ const validations = yup.object().shape({
   title: yup.string().required('Title is required'),
   publisherLocation: yup.string().required('Publisher location is required'),
   publisherName: yup.string().required('Publisher name is required'),
+  publicationDateType: yup
+    .string()
+    .nullable()
+    .required('Publication date type is required'),
   dateOfPublication: yup
     .object()
     .shape({
@@ -82,6 +87,14 @@ const validations = yup.object().shape({
         return isValid
       },
     ),
+  chapterProcessedSourceType: yup
+    .string()
+    .nullable()
+    .required('Chapter processed source type is required'),
+  wholeBookSourceType: yup
+    .string()
+    .nullable()
+    .required('Whole book source type is required'),
 })
 
 const StepOne = props => {
@@ -105,6 +118,21 @@ const StepOne = props => {
       value: 'bookSeries',
       isDisabled: !bookSeriesCollectionsEnabled,
     },
+  ]
+
+  const publicationDateTypeOptions = [
+    { label: 'Print publication range', value: 'pubr-print' },
+    {
+      label: 'Electronic publication range',
+      value: 'pubr-electronic',
+    },
+  ]
+
+  const sourceTypeOptions = [
+    { label: 'Report', value: 'report' },
+    { label: 'Book', value: 'book' },
+    { label: 'Database', value: 'database' },
+    { label: 'Documentation', value: 'documentation' },
   ]
 
   const handleSubmit = v => onSubmit(v)
@@ -146,30 +174,75 @@ const StepOne = props => {
                 required
               />
 
-              <TextField
-                field={{ name: 'publisherName', value: publisherName }}
-                form={formProps}
-                label={s('form.publisherName')}
-                name="publisherName"
-                required
-              />
+              <FormSection label={s('form.publisher')}>
+                <TextField
+                  field={{ name: 'publisherName', value: publisherName }}
+                  form={formProps}
+                  label={s('form.publisherName')}
+                  name="publisherName"
+                  required
+                />
 
-              <TextField
-                field={{ name: 'publisherLocation', value: publisherLocation }}
-                form={formProps}
-                label={s('form.publisherLocation')}
-                name="publisherLocation"
-                required
-              />
+                <TextField
+                  field={{
+                    name: 'publisherLocation',
+                    value: publisherLocation,
+                  }}
+                  form={formProps}
+                  label={s('form.publisherLocation')}
+                  name="publisherLocation"
+                  required
+                />
+              </FormSection>
 
-              <DateInput
-                field={{ name: 'dateOfPublication', value: dateOfPublication }}
-                form={formProps}
-                isDateRange
-                label={s('form.dateOfPublication')}
-                name="dateOfPublication"
-                required
-              />
+              <FormSection label={s('form.publisherDate')}>
+                <Select
+                  field={{
+                    name: 'publicationDateType',
+                    value: values.publicationDateType,
+                  }}
+                  form={formProps}
+                  label={s('form.type')}
+                  options={publicationDateTypeOptions}
+                  required
+                />
+
+                <DateInput
+                  field={{
+                    name: 'dateOfPublication',
+                    value: dateOfPublication,
+                  }}
+                  form={formProps}
+                  isDateRange
+                  label={s('form.dateOfPublication')}
+                  name="dateOfPublication"
+                  required
+                />
+              </FormSection>
+
+              <FormSection label={s('form.NCBICustomMeta')}>
+                <Select
+                  field={{
+                    name: 'wholeBookSourceType',
+                    value: values.wholeBookSourceType,
+                  }}
+                  form={formProps}
+                  label={s('form.wholeBookSourceType')}
+                  options={sourceTypeOptions}
+                  required
+                />
+
+                <Select
+                  field={{
+                    name: 'chapterProcessedSourceType',
+                    value: values.chapterProcessedSourceType,
+                  }}
+                  form={formProps}
+                  label={s('form.chapterProcessedSourceType')}
+                  options={sourceTypeOptions}
+                  required
+                />
+              </FormSection>
 
               <ButtonWrapper>
                 <Button status="primary" type="submit">
