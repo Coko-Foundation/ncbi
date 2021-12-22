@@ -188,6 +188,7 @@ const GET_BOOK_USERS = gql`
           applyCoverToBooks
           applyPermissionsToBooks
           applyPublisherToBooks
+          chapterProcessedSourceType
           copyrightStatement
           licenseStatement
           licenseType
@@ -200,6 +201,7 @@ const GET_BOOK_USERS = gql`
           openAccessLicense
           pub_loc
           pub_name
+          wholeBookSourceType
         }
       }
       fileCover {

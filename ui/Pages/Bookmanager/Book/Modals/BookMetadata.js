@@ -38,6 +38,8 @@ export default ({ book }) => {
   const applyPublisherFromParent =
     book.collection?.metadata.applyPublisherToBooks
 
+  const inCollection = !!book.collection
+
   const formValues = bookAPIToBookMetadata(book)
   const toggleModal = () => setIsOpen(!modalIsOpen)
 
@@ -97,6 +99,7 @@ export default ({ book }) => {
             applyPermissionsFromParent={applyPermissionsFromParent}
             applyPublisherFromParent={applyPublisherFromParent}
             conversionWorkflow={conversionWorkflow}
+            inCollection={inCollection}
             initialFormValues={formValues}
             innerRef={formRef}
             isSaving={loading}

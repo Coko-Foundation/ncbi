@@ -191,6 +191,8 @@ export const bookMetadataToBookAPI = values => {
  */
 export const bookAPIToBookMetadata = values => {
   const data = cloneDeep(values)
+  const isChapterProcessed = data.settings.chapterIndependently
+  const isWholeBook = !isChapterProcessed
   const bookNotes = data.metadata.notes || []
 
   const appliedCollectionNotes =
@@ -230,6 +232,15 @@ export const bookAPIToBookMetadata = values => {
     transformed.licenseStatement = data.collection.metadata.licenseStatement
     transformed.licenseType = data.collection.metadata.licenseType
     transformed.openAccessLicense = data.collection.metadata.openAccessLicense
+  }
+
+  if (data.collection) {
+    if (isChapterProcessed)
+      transformed.bookSourceType =
+        data.collection.metadata.chapterProcessedSourceType
+
+    if (isWholeBook)
+      transformed.bookSourceType = data.collection.metadata.wholeBookSourceType
   }
 
   if (!transformed.dateType || !transformed.datePublicationFormat) {
