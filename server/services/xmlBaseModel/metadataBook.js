@@ -128,32 +128,6 @@ class Metadata extends XmlBase {
     })
   }
 
-  async date_created(date) {
-    if (!date) return Promise.resolve(null)
-    return await new Promise(resolve => {
-      parseString(
-        `<date>${date}</date>`,
-        { explicitArray: false, trim: true },
-        (err, value) => {
-          resolve(`${value.date.year}-${value.date.month}-${value.date.day}`)
-        },
-      )
-    })
-  }
-
-  async date_updated(date) {
-    if (!date) return Promise.resolve(null)
-    return await new Promise(resolve => {
-      parseString(
-        `<date>${date}</date>`,
-        { explicitArray: false, trim: true },
-        (err, value) => {
-          resolve(`${value.date.year}-${value.date.month}-${value.date.day}`)
-        },
-      )
-    })
-  }
-
   author(value) {
     const author = []
 

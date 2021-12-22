@@ -469,6 +469,10 @@ class Book extends BaseModel {
     return BookComponent.query().where(whereClause)
   }
 
+  getCollection(trx) {
+    this.$query(trx).joinEager('collection')
+  }
+
   getFile(trx) {
     return this.$query(trx).joinEager('bookCover')
   }

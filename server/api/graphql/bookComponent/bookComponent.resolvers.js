@@ -302,6 +302,7 @@ const submitBookComponents = async (_, { bookComponents }, context) => {
     }
 
     let action = ''
+    let options = {}
 
     if (book.workflow === 'word') {
       action = 'wordConversion'
@@ -309,6 +310,19 @@ const submitBookComponents = async (_, { bookComponents }, context) => {
       action = !book.settings.chapterIndependently
         ? 'wholeBookXmlConversion'
         : 'xmlConversion'
+
+      if (!book.settings.chapterIndependently) {
+        const bookWithAppliedValues = await book.getBookWithAppliedCollectionValues()
+        const bookCollection = await book.getCollection()
+
+        options = {
+          collection_id: bookCollection.collection.domain,
+          collection_title: bookCollection.collection.title,
+          publisher_name: bookWithAppliedValues.metadata.pub_name,
+          publisher_loc: bookWithAppliedValues.metadata.pub_loc,
+          source_type: bookWithAppliedValues.metadata.sourceType,
+        }
+      }
     } else if (book.workflow === 'pdf') {
       action = !book.settings.chapterIndependently
         ? 'wholeBookPdfConversion'
@@ -325,6 +339,7 @@ const submitBookComponents = async (_, { bookComponents }, context) => {
       {
         domain: book.domain,
         citation_type: citationTypeId,
+        ...options,
       },
       trx,
     )

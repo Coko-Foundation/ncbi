@@ -68,7 +68,10 @@ class IngestToPMC {
     })
 
     const bookWithAppliedValues = await book.getBookWithAppliedCollectionValues()
-    await this.updateExtractConvertedFile(bookWithAppliedValues)
+
+    if (book.settings.chapterIndependently) {
+      await this.updateExtractConvertedFile(bookWithAppliedValues)
+    }
 
     const packageFiles = files
       .filter(
