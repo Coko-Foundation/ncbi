@@ -4,7 +4,7 @@ import React, { useState } from 'react'
 import CreateCollection from '../../ui/Pages/CreateCollection/CreateCollection'
 
 export const Base = args => {
-  const [step, setStep] = useState(1)
+  const [step, setStep] = useState(0)
   const [isSaving, setIsSaving] = useState(false)
 
   const handleStepOneSubmit = vals => {

@@ -1,2 +1,2 @@
+/* eslint-disable import/prefer-default-export */
 export { default as CollectionUsersTable } from './CollectionUsersTable'
-export { default as CollectionMetaForm } from './CollectionMetaForm'

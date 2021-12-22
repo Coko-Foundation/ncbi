@@ -301,29 +301,33 @@ const DateInput = ({
           <>
             <TextFieldUI
               disabled={disabled}
-              onBlur={handleDayBlur}
-              onChange={handleDayChange}
-              placeholder="DD"
-              validationStatus={validationStatus}
-              value={state?.day}
-            />
-            <Separator>{separator}</Separator>
-            <TextFieldUI
-              disabled={disabled}
               onBlur={handleMonthBlur}
               onChange={handleMonthChange}
               placeholder="MM"
               validationStatus={validationStatus}
-              value={state?.month}
+              value={state?.month || ''}
             />
+
             <Separator>{separator}</Separator>
+
+            <TextFieldUI
+              disabled={disabled}
+              onBlur={handleDayBlur}
+              onChange={handleDayChange}
+              placeholder="DD"
+              validationStatus={validationStatus}
+              value={state?.day || ''}
+            />
+
+            <Separator>{separator}</Separator>
+
             <TextFieldUI
               disabled={disabled}
               onBlur={handleYearBlur}
               onChange={handleYearChange}
               placeholder="YYYY"
               validationStatus={validationStatus}
-              value={state?.year}
+              value={state?.year || ''}
             />
           </>
         )}
@@ -334,7 +338,7 @@ const DateInput = ({
               onChange={handleStartYearChange}
               placeholder="YYYY"
               validationStatus={validationStatus}
-              value={state?.startYear}
+              value={state?.startYear || ''}
             />
             -
             <TextFieldUI
@@ -342,7 +346,7 @@ const DateInput = ({
               onChange={handleEndYearChange}
               placeholder="YYYY"
               validationStatus={validationStatus}
-              value={state?.endYear}
+              value={state?.endYear || ''}
             />
           </>
         )}

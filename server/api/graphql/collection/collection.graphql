@@ -22,12 +22,12 @@ type MetadataCollection {
   applyCoverToBooks: Boolean
   applyPermissionsToBooks: Boolean
   applyPublisherToBooks: Boolean
-  author: [MetadataBookUser]
+  author: [MetadataBookUser!]
   chapterProcessedSourceType: String
   copyrightHolder: String
   copyrightStatement: String
   copyrightYear: String
-  editor: [MetadataBookUser]
+  editor: [MetadataBookUser!]
   issn: String
   licenseStatement: String
   licenseType: String
@@ -48,17 +48,17 @@ input MetadataCollectionInput {
   applyCoverToBooks: Boolean
   applyPermissionsToBooks: Boolean
   applyPublisherToBooks: Boolean
-  author: [MetadataBookUserInput]
+  author: [MetadataBookUserInput!]
   chapterProcessedSourceType: String
   copyrightHolder: String
   copyrightStatement: String
   copyrightYear: String
-  editor: [MetadataBookUserInput]
+  editor: [MetadataBookUserInput!]
   issn: String
   licenseStatement: String
   licenseType: String
   nlmId: String
-  notes: [MetadataNotesInput]
+  notes: [MetadataNotesInput!]
   openAccess: Boolean
   openAccessLicense: Boolean
   otherLicenseType: String

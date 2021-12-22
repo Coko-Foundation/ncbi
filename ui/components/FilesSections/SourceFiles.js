@@ -117,6 +117,7 @@ const Source = ({
       headerRightComponent={[
         hideButtonUpload && (
           <span
+            disabled={disableUploadButton}
             key="upload_btn"
             {...getRootProps({
               className: 'dropzone',
@@ -124,12 +125,17 @@ const Source = ({
                 '.doc,.docx,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document',
               multiple: true,
               onClick: e => {
-                e.stopPropagation()
-                open()
+                if (!disableUploadButton) {
+                  e.stopPropagation()
+                  open()
+                }
               },
             })}
           >
-            <input {...getInputProps({ multiple: true })} />
+            <input
+              {...getInputProps({ multiple: true })}
+              disabled={disableUploadButton}
+            />
 
             <Button disabled={disableUploadButton} icon="plus" status="primary">
               Upload

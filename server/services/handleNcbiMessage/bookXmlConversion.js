@@ -1,9 +1,10 @@
-/* eslint-disable no-await-in-loop */
 const {
   NcbiNotificationMessage,
   BookComponent,
   Book,
 } = require('@pubsweet/models')
+
+const { pick } = require('lodash')
 
 const BookComponentConversion = require('./bookComponentConversion')
 
@@ -12,9 +13,6 @@ class BookXmlConversion extends BookComponentConversion {
 
   async handleMessage() {
     const dataConversion = super.handleMessage()
-
-    // eslint-disable-next-line no-restricted-syntax
-
     const parsedData = await this.extractDatafromConvertedFile()
 
     const notificationData = await NcbiNotificationMessage.query().findOne({
@@ -26,9 +24,27 @@ class BookXmlConversion extends BookComponentConversion {
     })
 
     if (parsedData) {
-      await Book.query(this.trx)
-        .patch({ title: parsedData.metadata.title })
-        .findOne({ id: bookId })
+      const pubDate = await parsedData.metadata.pubDate
+
+      const book = await Book.query(this.trx).findById(bookId)
+
+      const patchData = {
+        altTitle: parsedData.metadata.alt_title,
+        edition: parsedData.metadata.edition,
+        subTitle: parsedData.metadata.sub_title,
+        title: parsedData.metadata.title,
+
+        metadata: {
+          ...book.metadata,
+          ...pick(parsedData.metadata, ['doi', 'volume']),
+          pubDate: {
+            ...pubDate,
+            ...pick(parsedData.metadata, ['dateType', 'publicationFormat']),
+          },
+        },
+      }
+
+      await book.$query(this.trx).patch(patchData)
     }
 
     return dataConversion

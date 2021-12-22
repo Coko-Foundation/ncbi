@@ -209,6 +209,7 @@ const SupplementaryFiles = ({
       headerRightComponent={[
         hideButtonUpload && (
           <span
+            disabled={disableUploadButton}
             key="upload_btn"
             {...getRootProps({
               className: 'dropzone',
@@ -216,11 +217,14 @@ const SupplementaryFiles = ({
               multiple: multipleUpload,
               onClick: e => {
                 e.stopPropagation()
-                open()
+                if (!disableUploadButton) open()
               },
             })}
           >
-            <input {...getInputProps({ multiple: multipleUpload })} />
+            <input
+              {...getInputProps({ multiple: multipleUpload })}
+              disabled={disableUploadButton}
+            />
 
             <Button disabled={disableUploadButton} icon="plus" status="primary">
               Upload

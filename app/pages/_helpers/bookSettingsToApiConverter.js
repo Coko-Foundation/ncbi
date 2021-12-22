@@ -1,3 +1,4 @@
+import cloneDeep from 'lodash/cloneDeep'
 import get from 'lodash/get'
 import set from 'lodash/set'
 import isNil from 'lodash/isNil'
@@ -6,7 +7,42 @@ import { reverseMapperCreator } from './conversionHelpers'
 
 const nestedObjectList = ['collection', 'publisher']
 
-const mapper = {
+const metadataMapper = {
+  abstract: 'abstract',
+  abstractGraphic: 'fileAbstract',
+  alternativeTitle: 'altTitle',
+  authors: 'metadata.author',
+  bcmsId: 'alias',
+  bookSourceType: 'metadata.sourceType',
+  bookSubmitId: 'bookSubmitId',
+  collaborativeAuthors: 'metadata.collaborativeAuthors',
+  copyrightStatement: 'metadata.copyrightStatement',
+  cover: 'fileCover',
+  dateCreated: 'metadata.dateCreated',
+  dateOfPublication: 'metadata.pubDate.dateRange',
+  datePublicationFormat: 'metadata.pubDate.publicationFormat',
+  dateType: 'metadata.pubDate.dateType',
+  dateUpdated: 'metadata.dateUpdated',
+  doi: 'metadata.doi',
+  domain: 'domain',
+  edition: 'edition',
+  editors: 'metadata.editor',
+  isbn: 'metadata.isbn',
+  licenseStatement: 'metadata.licenseStatement',
+  licenseType: 'metadata.licenseType',
+  notes: 'metadata.notes',
+  openAccessLicense: 'metadata.openAccessLicense',
+  publisherLocation: 'metadata.pub_loc',
+  publisherName: 'metadata.pub_name',
+  subtitle: 'subTitle',
+  title: 'title',
+  volume: 'metadata.volume',
+
+  // language
+  // nlmId
+}
+
+const settingsMapper = {
   addBodyToParts: 'settings.toc.add_body_to_parts',
   bookLevelAffiliationStyle: 'settings.bookLevelAffiliationStyle',
   bookLevelLinks: 'settings.bookLevelLinks',
@@ -52,6 +88,21 @@ const mapper = {
 // qaStatus: null,
 // releaseStatus: false,
 
+const converter = (values, mapper, reverse) => {
+  const output = {}
+
+  Object.keys(reverse ? mapper : values).forEach(key => {
+    const mappedKey = mapper[key]
+
+    if (mappedKey) {
+      const value = get(values, key)
+      set(output, mappedKey, value)
+    }
+  })
+
+  return output
+}
+
 /**
  * As it exists in the book settings form => As it is valid in the API
  */
@@ -59,7 +110,7 @@ export const bookSettingsToBookAPI = values => {
   const input = {}
 
   Object.keys(values).forEach(key => {
-    let mappedKey = mapper[key]
+    let mappedKey = settingsMapper[key]
     if (key === 'collection') mappedKey = 'collectionId'
 
     if (mappedKey) {
@@ -75,7 +126,7 @@ export const bookSettingsToBookAPI = values => {
  * As it is coming in from the API => As it is valid in the book settings form
  */
 export const bookAPIToBookSettings = values => {
-  const thisMapper = reverseMapperCreator(mapper)
+  const thisMapper = reverseMapperCreator(settingsMapper)
 
   const formValues = {}
 
@@ -105,4 +156,101 @@ export const bookAPIToBookSettings = values => {
   }
 
   return formValues
+}
+
+/**
+ * As it exists in the book metadata form => As it is valid in the API
+ */
+export const bookMetadataToBookAPI = values => {
+  const modifiedValues = { ...values }
+  const mapper = { ...metadataMapper }
+
+  if (modifiedValues.notes) {
+    modifiedValues.notes = modifiedValues.notes?.filter(
+      note => !note.fromCollection,
+    )
+  }
+
+  if (modifiedValues.publicationDateType) {
+    const [
+      dateType,
+      datePublicationFormat,
+    ] = modifiedValues.publicationDateType.split('-')
+
+    modifiedValues.dateType = dateType
+    modifiedValues.datePublicationFormat = datePublicationFormat
+    if (dateType === 'pub') mapper.dateOfPublication = 'metadata.pubDate.date'
+    delete modifiedValues.publicationDateType
+  }
+
+  return converter(modifiedValues, mapper)
+}
+
+/**
+ * As it exists in the API => As it is valid in the book metadata form
+ */
+export const bookAPIToBookMetadata = values => {
+  const data = cloneDeep(values)
+  const isChapterProcessed = data.settings.chapterIndependently
+  const isWholeBook = !isChapterProcessed
+  const bookNotes = data.metadata.notes || []
+
+  const appliedCollectionNotes =
+    (data.workflow === 'pdf' &&
+      data.collection?.metadata.notes
+        .filter(note => note.applyNotePdf)
+        .map(note => ({
+          type: note.type,
+          description: note.description,
+          title: note.title,
+          fromCollection: true,
+        }))) ||
+    []
+
+  data.metadata.notes = [...bookNotes, ...appliedCollectionNotes]
+
+  const reverseMapper = reverseMapperCreator(metadataMapper)
+
+  if (data.metadata.pubDate.dateType === 'pub') {
+    reverseMapper['metadata.pubDate.date'] = 'dateOfPublication'
+    delete reverseMapper['metadata.pubDate.dateRange']
+  }
+
+  const transformed = converter(data, reverseMapper, true)
+
+  const applyPublisher = data.collection?.metadata.applyPublisherToBooks
+
+  if (applyPublisher && isChapterProcessed) {
+    transformed.publisherLocation = data.collection.metadata.pub_loc
+    transformed.publisherName = data.collection.metadata.pub_name
+  }
+
+  const applyPermissions = data.collection?.metadata.applyPermissionsToBooks
+
+  if (applyPermissions && data.workflow === 'pdf') {
+    transformed.copyrightStatement = data.collection.metadata.copyrightStatement
+    transformed.licenseStatement = data.collection.metadata.licenseStatement
+    transformed.licenseType = data.collection.metadata.licenseType
+    transformed.openAccessLicense = data.collection.metadata.openAccessLicense
+  }
+
+  if (data.collection) {
+    if (isChapterProcessed)
+      transformed.bookSourceType =
+        data.collection.metadata.chapterProcessedSourceType
+
+    if (isWholeBook)
+      transformed.bookSourceType = data.collection.metadata.wholeBookSourceType
+  }
+
+  if (!transformed.dateType || !transformed.datePublicationFormat) {
+    transformed.publicationDateType = null
+  } else {
+    transformed.publicationDateType = `${transformed.dateType}-${transformed.datePublicationFormat}`
+  }
+
+  delete transformed.dateType
+  delete transformed.datePublicationFormat
+
+  return transformed
 }

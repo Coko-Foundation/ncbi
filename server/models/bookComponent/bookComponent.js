@@ -152,9 +152,12 @@ class BookComponent extends BaseModel {
           default: {
             alt_title: '',
             author: [],
+            collaborativeAuthors: [],
             book_component_id: '',
             date_created: null,
             date_updated: null,
+            date_revised: null,
+            date_publication: null,
             editor: [],
             language: 'en',
             section_titles: [],
@@ -195,6 +198,10 @@ class BookComponent extends BaseModel {
               },
               type: 'array',
             },
+            collaborativeAuthors: {
+              default: [],
+              type: 'array',
+            },
             book_component_id: {
               type: ['string', 'null'],
             },
@@ -207,6 +214,14 @@ class BookComponent extends BaseModel {
               type: ['string', 'null'],
             },
             date_updated: {
+              default: '',
+              type: ['string', 'null'],
+            },
+            date_revised: {
+              default: '',
+              type: ['string', 'null'],
+            },
+            date_publication: {
               default: '',
               type: ['string', 'null'],
             },
@@ -367,13 +382,13 @@ class BookComponent extends BaseModel {
         'bookComponentFile.category': category,
       })
 
-    if (category === 'review') {
+    if (category === 'source') {
       bookComponentQuery.andWhere(builder => {
-        builder.where({ name: file.name })
+        builder.where('name', 'like', `${file.name.replace(/\.[^/.]+$/, '')}.%`)
       })
     } else {
       bookComponentQuery.andWhere(builder => {
-        builder.where('name', 'like', `${file.name.replace(/\.[^/.]+$/, '')}%`)
+        builder.where({ name: file.name })
       })
     }
 

@@ -37,6 +37,10 @@ const TopMenu = styled.div`
     border: none;
     ${th('colorFurniture')};
   }
+
+  button > svg {
+    fill: ${th('colorPrimary')};
+  }
 `
 
 const EditorArea = styled.div`

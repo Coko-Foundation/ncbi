@@ -1,6 +1,7 @@
 /* eslint-disable no-param-reassign */
 /* eslint-disable global-require */
 const { Model } = require('objection')
+const cloneDeep = require('lodash/cloneDeep')
 
 const BaseModel = require('@pubsweet/base-model')
 const { Team } = require('@pubsweet/models')
@@ -49,6 +50,7 @@ class Book extends BaseModel {
     const { model: File } = require('../file')
     const { model: Division } = require('../division')
     const { model: Collection } = require('../collection')
+
     return {
       divisions: {
         join: {
@@ -105,41 +107,67 @@ class Book extends BaseModel {
         abstract: stringNullable,
         abstractTitle: stringNullable,
         agreement: boolean,
+        alias: integerNullable,
+        altTitle: stringNullable,
+        bookSubmitId: stringNullable,
         collectionId: idNullable,
-        publishedDate: stringNullable,
         divisions: {
+          type: 'array',
           default: [],
           items: idNullable,
-          type: 'array',
         },
-        ownerId: idNullable,
-        edition: stringNullable,
-        fileCover: idNullable,
-        fileAbstract: stringNullable,
-        domainId: stringNullable,
         domain: stringNullable,
-        bookSubmitId: stringNullable,
+        domainId: stringNullable,
+        edition: stringNullable,
+        fileAbstract: stringNullable,
+        fileCover: idNullable,
         metadata: {
+          type: 'object',
+          additionalProperties: false,
           default: {
             author: [],
-            editor: [],
-            language: 'en',
-            pubDate: {},
-            pub_loc: '',
-            pub_name: '',
+            collaborativeAuthors: [],
+            copyrightHolder: '',
             copyrightStatement: '',
             copyrightYear: '',
-            copyrightHolder: '',
-            openAccess: null,
-            licenceType: '',
-            otherLicenceType: '',
-            licenceStatement: '',
+            dateCreated: { day: null, month: null, year: null },
+            dateUpdated: { day: null, month: null, year: null },
+            doi: '',
+            editor: [],
+            isbn: '',
+            language: 'en',
+            licenseStatement: '',
+            licenseType: '',
             nlmId: '',
+            notes: [],
+            openAccess: false,
+            openAccessLicense: false,
+            otherLicenseType: '',
+            pub_loc: '',
+            pub_name: '',
+            pubDate: {
+              date: {
+                day: null,
+                month: null,
+                year: null,
+              },
+              dateRange: {
+                startYear: null,
+                endYear: null,
+              },
+              dateType: null,
+              publicationFormat: null,
+            },
+            sourceType: '',
+            volume: '',
           },
           properties: {
             author: {
+              type: 'array',
               default: [],
               items: {
+                type: 'object',
+                additionalProperties: false,
                 properties: {
                   affiliation: stringNullable,
                   degrees: stringNullable,
@@ -149,13 +177,57 @@ class Book extends BaseModel {
                   suffix: stringNullable,
                   surname: stringNullable,
                 },
-                type: ['object'],
+              },
+            },
+            collaborativeAuthors: {
+              default: [],
+              items: {
+                type: 'object',
+                additionalProperties: false,
+                properties: {
+                  givenName: stringNullable,
+                },
               },
               type: 'array',
             },
+            copyrightHolder: stringNullable,
+            copyrightStatement: stringNullable,
+            copyrightYear: stringNullable,
+            dateCreated: {
+              type: 'object',
+              additionalProperties: false,
+              default: {
+                day: null,
+                month: null,
+                year: null,
+              },
+              properties: {
+                day: stringNullable,
+                month: stringNullable,
+                year: stringNullable,
+              },
+            },
+            dateUpdated: {
+              type: 'object',
+              additionalProperties: false,
+              default: {
+                day: null,
+                month: null,
+                year: null,
+              },
+              properties: {
+                day: stringNullable,
+                month: stringNullable,
+                year: stringNullable,
+              },
+            },
+            doi: stringNullable,
             editor: {
+              type: 'array',
               default: [],
               items: {
+                type: 'object',
+                additionalProperties: false,
                 properties: {
                   affiliation: stringNullable,
                   degrees: stringNullable,
@@ -165,12 +237,34 @@ class Book extends BaseModel {
                   suffix: stringNullable,
                   surname: stringNullable,
                 },
-                type: ['object'],
               },
-              type: 'array',
             },
+            isbn: string,
             language: string,
+            licenseStatement: stringNullable,
+            licenseType: stringNullable,
+            nlmId: stringNullable,
+            notes: {
+              type: 'array',
+              default: [],
+              items: {
+                type: 'object',
+                additionalProperties: false,
+                required: ['type', 'description'],
+                properties: {
+                  type: string,
+                  title: stringNullable,
+                  description: string,
+                },
+              },
+            },
+            openAccess: booleanNullable,
+            openAccessLicense: booleanNullable,
+            otherLicenseType: stringNullable,
+            pub_loc: stringNullable,
+            pub_name: stringNullable,
             pubDate: {
+              type: 'object',
               additionalProperties: false,
               default: {
                 dateType: null,
@@ -186,57 +280,51 @@ class Book extends BaseModel {
                 },
               },
               properties: {
-                default: {
-                  dateType: null,
-                  publicationFormat: null,
-                },
-                dateType: stringNullable,
-                publicationFormat: stringNullable,
                 date: {
+                  type: 'object',
                   additionalProperties: false,
-                  properties: {
-                    day: stringNullable,
-                    month: stringNullable,
-                    year: stringNullable,
-                    startYear: stringNullable,
-                    endYear: stringNullable,
-                  },
                   default: {
                     day: null,
                     month: null,
                     year: null,
                   },
-                  type: ['object'],
+                  properties: {
+                    day: stringNullable,
+                    month: stringNullable,
+                    year: stringNullable,
+                  },
                 },
                 dateRange: {
+                  type: 'object',
                   additionalProperties: false,
-                  properties: {
-                    startYear: stringNullable,
-                    endYear: stringNullable,
-                  },
                   default: {
                     startYear: null,
                     endYear: null,
                   },
-                  type: ['object'],
+                  properties: {
+                    startYear: stringNullable,
+                    endYear: stringNullable,
+                  },
+                },
+                dateType: {
+                  ...stringNullable,
+                  default: null,
+                  enum: ['pub', 'pubr', null],
+                },
+                publicationFormat: {
+                  ...stringNullable,
+                  default: null,
+                  enum: ['electronic', 'print', null],
                 },
               },
-              type: ['object'],
             },
-            pub_loc: stringNullable,
-            pub_name: stringNullable,
-            nlmId: stringNullable,
-            copyrightStatement: stringNullable,
-            copyrightYear: stringNullable,
-            copyrightHolder: stringNullable,
-            openAccess: booleanNullable,
-            licenceType: stringNullable,
-            otherLicenceType: stringNullable,
-            licenceStatement: stringNullable,
+            sourceType: stringNullable,
+            volume: stringNullable,
           },
-          type: ['object'],
         },
         organisationId: id,
+        ownerId: idNullable,
+        publishedDate: stringNullable,
         settings: {
           additionalProperties: false,
           default: {
@@ -289,6 +377,18 @@ class Book extends BaseModel {
             specialPublisherLinkText: stringNullable,
             specialPublisherLinkUrl: stringNullable,
             toc: {
+              type: 'object',
+              additionalProperties: false,
+              default: {
+                add_body_to_parts: false,
+                allTitle: false,
+                contributors: false,
+                documentHistory: false,
+                group_chapters_in_parts: false,
+                order_chapters_by: 'manual',
+                subtitle: false,
+                tocMaxDepth: null,
+              },
               properties: {
                 add_body_to_parts: boolean,
                 allTitle: boolean,
@@ -299,7 +399,6 @@ class Book extends BaseModel {
                 subtitle: boolean,
                 tocMaxDepth: stringNullable,
               },
-              type: ['object'],
             },
             tocExpansionLevel: stringNullable,
             UKPMC: boolean,
@@ -334,14 +433,12 @@ class Book extends BaseModel {
           ],
           ...string,
         },
-        title: stringNullable,
         subTitle: stringNullable,
-        altTitle: stringNullable,
+        title: stringNullable,
         workflow: {
           default: 'word',
           ...string,
         },
-        alias: integerNullable,
       },
     }
   }
@@ -370,6 +467,10 @@ class Book extends BaseModel {
       : { bookId, parentId: null }
 
     return BookComponent.query().where(whereClause)
+  }
+
+  getCollection(trx) {
+    this.$query(trx).joinEager('collection')
   }
 
   getFile(trx) {
@@ -594,6 +695,84 @@ class Book extends BaseModel {
     )
 
     return savedBook
+  }
+
+  async getBookWithAppliedCollectionValues() {
+    if (!this.collectionId) return this
+
+    const { model: Collection } = require('../collection')
+
+    try {
+      const collection = await Collection.query()
+        .findById(this.collectionId)
+        .throwIfNotFound()
+
+      const modifiedBook = cloneDeep(this)
+      const isChapterProcessed = modifiedBook.settings.chapterIndependently
+      const isWholeBook = !isChapterProcessed
+      const isPdf = modifiedBook.workflow === 'pdf'
+
+      // TO DO -- APPLY COVER
+
+      const {
+        // applyCoverToBooks,
+        applyPublisherToBooks,
+        applyPermissionsToBooks,
+
+        notes,
+
+        // PUBLISHER SECTION
+        /* eslint-disable camelcase */
+        pub_loc,
+        pub_name,
+        /* eslint-enable camelcase */
+
+        // PERMISSIONS SECTION
+        copyrightStatement,
+        licenseStatement,
+        licenseType,
+        openAccessLicense,
+
+        // SOURCE TYPE SECTION
+        chapterProcessedSourceType,
+        wholeBookSourceType,
+      } = collection.metadata
+
+      if (applyPublisherToBooks && isChapterProcessed) {
+        /* eslint-disable camelcase */
+        modifiedBook.metadata.pub_loc = pub_loc
+        modifiedBook.metadata.pub_name = pub_name
+        /* eslint-enable camelcase */
+      }
+
+      if (applyPermissionsToBooks && isPdf) {
+        modifiedBook.metadata.copyrightStatement = copyrightStatement
+        modifiedBook.metadata.licenseStatement = licenseStatement
+        modifiedBook.metadata.licenseType = licenseType
+        modifiedBook.metadata.openAccessLicense = openAccessLicense
+      }
+
+      if (isPdf) {
+        const appliedNotes = notes.filter(n => n.applyNotePdf) || []
+
+        modifiedBook.metadata.notes = [
+          ...appliedNotes,
+          ...modifiedBook.metadata.notes,
+        ]
+      }
+
+      if (isChapterProcessed) {
+        modifiedBook.metadata.sourceType = chapterProcessedSourceType
+      }
+
+      if (isWholeBook) {
+        modifiedBook.metadata.sourceType = wholeBookSourceType
+      }
+
+      return modifiedBook
+    } catch (e) {
+      throw new Error(e)
+    }
   }
 
   static Teams() {

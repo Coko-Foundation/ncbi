@@ -30,7 +30,7 @@ class Status {
       if (this.entity.status === this.newStatus) return this.entity
 
       return await this.entity
-        .$query()
+        .$query(this.transaction)
         .context({ ignoreUpdate: true })
         .patch({ status: this.newStatus })
         .returning('*')

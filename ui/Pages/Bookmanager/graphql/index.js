@@ -174,21 +174,40 @@ const GET_BOOK_USERS = gql`
   query getBook($id: ID!, $limit: Int, $before: ID) {
     getBook(id: $id, limit: $limit, before: $before) {
       id
-      title
       abstract
       abstractTitle
-      subTitle
-      altTitle
-      edition
-      workflow
-      domain
       alias
-      status
+      altTitle
       bookSubmitId
+      domain
+      edition
       publishedDate
+      status
+      subTitle
+      title
+      workflow
       collection {
         id
         collectionType
+        metadata {
+          applyCoverToBooks
+          applyPermissionsToBooks
+          applyPublisherToBooks
+          chapterProcessedSourceType
+          copyrightStatement
+          licenseStatement
+          licenseType
+          notes {
+            applyNotePdf
+            description
+            title
+            type
+          }
+          openAccessLicense
+          pub_loc
+          pub_name
+          wholeBookSourceType
+        }
       }
       fileCover {
         id
@@ -289,8 +308,6 @@ const GET_BOOK_USERS = gql`
           }
           name
         }
-      
-       
         reviewsResponse {
           id
           messageId
@@ -414,11 +431,34 @@ const GET_BOOK_USERS = gql`
         author {
           ${editorAuthor}
         }
+        collaborativeAuthors {
+          givenName
+        }
+        copyrightStatement
+        dateCreated {
+          day
+          month
+          year
+        }
+        dateUpdated {
+          day
+          month
+          year
+        }
+        doi
         editor {
           ${editorAuthor}
         }
-        catalogId
-        language
+        isbn
+        licenseStatement
+        licenseType
+        notes {
+          description
+          title
+          type
+        }
+        openAccess
+        openAccessLicense 
         pubDate {
           dateType
           publicationFormat
@@ -431,24 +471,11 @@ const GET_BOOK_USERS = gql`
             startYear
             endYear
           }
-        }  
+        }
         pub_loc
         pub_name
-        copyrightStatement
-        copyrightYear
-        copyrightHolder
-        openAccess 
-        licenceType
-        otherLicenceType
-        licenceStatement
-        nlmId
-        ccLicenseType
-        otherLicenseType
-        licenseStatement
-        custom {
-                type
-                value
-              }
+        sourceType
+        volume
       }
     }
   }
@@ -458,31 +485,50 @@ const UPDATE_BOOK = gql`
   mutation($id: ID!, $input: UpdateInput) {
     updateBook(id: $id, input: $input) {
       id
-      title
       abstract
-      edition
       alias
+      altTitle
       bookSubmitId
-      fileCover {
-        id
-        name
-      }
+      domain
+      edition
       publishedDate
+      subTitle
+      title
       fileAbstract {
         id
         name
       }
-      domain
-    
+      fileCover {
+        id
+        name
+      }    
       metadata {
         author {
           ${editorAuthor}
         }
+        collaborativeAuthors {
+          ${editorAuthor}
+        }
+        copyrightStatement
+        dateCreated {
+          day
+          month
+          year
+        }
+        dateUpdated {
+          day
+          month
+          year
+        }
+        doi
         editor {
           ${editorAuthor}
         }
-        catalogId
-        language
+        isbn
+        licenseStatement
+        licenseType
+        openAccess
+        openAccessLicense 
         pubDate {
           dateType
           publicationFormat
@@ -498,21 +544,8 @@ const UPDATE_BOOK = gql`
         }  
         pub_loc
         pub_name
-        copyrightStatement
-        copyrightYear
-        copyrightHolder
-        openAccess 
-        licenceType
-        otherLicenceType
-        licenceStatement
-        nlmId
-        ccLicenseType
-        otherLicenseType
-        licenseStatement
-        custom {
-          type
-          value
-        }
+        sourceType
+        volume
       }
     }
   }

@@ -1,9 +1,11 @@
 const { BookComponent, BookComponentFile, Book } = require('@pubsweet/models')
+const StatusService = require('../../../statusService/statusService')
 
 class SubmitComponent {
   constructor(data) {
     this.id = data.id
     this.transaction = data.transaction || null
+    this.currentUser = data.currentUser || null
   }
 
   // eslint-disable-next-line class-methods-use-this
@@ -22,9 +24,12 @@ class SubmitComponent {
 
     const status = book.workflow === 'pdf' ? 'tagging' : 'converting'
 
-    await BookComponent.query(this.transaction)
-      .patch({ status })
-      .findOne({ id: bookComponent.id })
+    await StatusService.update({
+      entity: bookComponent,
+      status,
+      userId: this.currentUser,
+      transaction: this.transaction,
+    })
 
     const filesConverted = await BookComponent.latestComponentFiles(
       bookComponent,

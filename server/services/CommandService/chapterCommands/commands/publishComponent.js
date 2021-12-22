@@ -85,6 +85,7 @@ class PublishComponent {
         status: 'publishing',
         bookComponent,
         transaction: this.transaction,
+        currentUser: this.userId,
       })
 
       bookComponent = await chapterUpdate.executeCommand('updateStatus')
@@ -111,6 +112,7 @@ class PublishComponent {
           bookComponent,
           publishType: 'publish',
           transaction: this.transaction,
+          currentUser: this.userId,
         })
 
         await domainChapter.executeCommand('ingestToPMC')
@@ -123,6 +125,7 @@ class PublishComponent {
       status: 'publish-failed',
       bookComponent,
       transaction: this.transaction,
+      currentUser: this.userId,
     })
 
     await chapterUpdate.executeCommand('updateStatus')

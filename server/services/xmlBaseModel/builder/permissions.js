@@ -27,21 +27,77 @@ class Permissions extends XmlBuilder {
           )}</copyright-statement>`
         : ''
 
-    const year =
-      this.data.metadata.copyrightYear !== ''
-        ? `<copyright-year>${this.data.metadata.copyrightYear}</copyright-year>`
-        : ''
+    let license = ''
 
-    const holder =
-      this.data.metadata.copyrightHolder !== ''
-        ? `<copyright-holder>${this.data.metadata.copyrightHolder}</copyright-holder>`
-        : ''
+    if (this.context.isCollection !== true) {
+      //
+      // Book part wrapper level permissions XML
 
-    logger.info(
-      `build book level permissions : ${this.data.metadata.copyrightHolder}  `,
-    )
+      const isOpenAccess = this.data.metadata.openAccessLicense === true
+      const type = isOpenAccess ? 'license-type="open-access"' : ''
 
-    return `${statement}${year}${holder}`
+      let xlink = ''
+
+      if (
+        isOpenAccess &&
+        this.data.metadata.licenseType !== 'public-domain' &&
+        this.data.metadata.licenseType !== 'other'
+      ) {
+        xlink = `xlink:href="https://creativecommons.org/licenses/${this.data.metadata.licenseType.toLowerCase()}/4.0/"`
+      } else if (
+        isOpenAccess &&
+        this.data.metadata.licenseType === 'public-domain'
+      ) {
+        xlink = `xlink:href="https://creativecommons.org/${this.data.metadata.licenseType.toLowerCase()}/zero/1.0/"`
+      } else if (isOpenAccess && this.data.metadata.licenseType === 'other') {
+        xlink = ``
+      }
+
+      // Books use licenseStatement
+      //
+      const licenseP = this.data.metadata.licenseStatement
+        ? `<license-p>${this.data.metadata.licenseStatement}</license-p>`
+        : `<license-p>The license is${
+            isOpenAccess ? '' : ' not'
+          } open access</license-p>`
+
+      license = `<license ${type} xmlns:xlink="http://www.w3.org/1999/xlink" ${xlink}>${licenseP}</license>`
+    } else {
+      //
+      // Collections XML
+
+      const isOpenAccess = this.data.metadata.openAccessLicense === true
+      const type = isOpenAccess ? 'license-type="open-access"' : ''
+
+      let xlink = ''
+
+      if (
+        isOpenAccess &&
+        this.data.metadata.licenseType !== 'public-domain' &&
+        this.data.metadata.licenseType !== 'other'
+      ) {
+        xlink = `xlink:href="https://creativecommons.org/licenses/${this.data.metadata.licenseType.toLowerCase()}/4.0/"`
+      } else if (
+        isOpenAccess &&
+        this.data.metadata.licenseType === 'public-domain'
+      ) {
+        xlink = `xlink:href="https://creativecommons.org/${this.data.metadata.licenseType.toLowerCase()}/zero/1.0/"`
+      } else if (isOpenAccess && this.data.metadata.licenseType === 'other') {
+        xlink = ``
+      }
+
+      // Collections use licenseStatement
+      //
+      const licenseP = this.data.metadata.licenseStatement
+        ? `<p>${transformHTMLToXML(this.data.metadata.licenseStatement)}</p>`
+        : `<p>The license is${isOpenAccess ? '' : ' not'} open access</p>`
+
+      license = `<license ${type} xmlns:xlink="http://www.w3.org/1999/xlink" ${xlink}>${licenseP}</license>`
+    }
+
+    logger.info(`build permissions : ${this.data.metadata.copyrightStatement}`)
+
+    return `${statement}${license}`
   }
 }
 

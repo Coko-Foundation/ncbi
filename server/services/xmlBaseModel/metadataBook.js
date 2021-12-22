@@ -31,19 +31,44 @@ class Metadata extends XmlBase {
           location: `contrib-group`,
         },
       },
-      chapter_number: {
+      doi: {
         path: {
-          location: [`book-title-group label`],
+          location: [`book-id[book-id-type=doi]`],
         },
       },
-      date_created: {
+      edition: {
         path: {
-          location: `pub-history date[date-type=created]`,
+          location: 'edition',
         },
       },
-      date_updated: {
+      pub_name: {
         path: {
-          location: `pub-history date[date-type=updated]`,
+          location: 'publisher publisher-name',
+        },
+      },
+      pub_loc: {
+        path: {
+          location: 'publisher publisher-loc',
+        },
+      },
+      volume: {
+        path: {
+          location: 'book-volume-number',
+        },
+      },
+      pubDate: {
+        path: {
+          location: `pub-date`,
+        },
+      },
+      dateType: {
+        path: {
+          location: `pub-date:date-type`,
+        },
+      },
+      publicationFormat: {
+        path: {
+          location: `pub-date:publication-format`,
         },
       },
       sub_title: {
@@ -53,33 +78,61 @@ class Metadata extends XmlBase {
       },
       title: {
         path: {
-          location: [`book-title-group book-title`],
+          children: [`book-title`],
+          location: [`book-title-group`],
         },
       },
     }
   }
 
-  async date_created(date) {
-    if (!date) return Promise.resolve(null)
-    return await new Promise(resolve => {
-      parseString(
-        `<date>${date}</date>`,
-        { explicitArray: false, trim: true },
-        (err, value) => {
-          resolve(`${value.date.year}-${value.date.month}-${value.date.day}`)
-        },
-      )
-    })
+  title(bookTitle) {
+    if (!bookTitle || !bookTitle[0]) return null
+
+    // BEFORE
+    // console.log(this.xmlObject(bookTitle[0]).html())
+
+    // Strip out certain tags
+    // https://gitlab.coko.foundation/ncbi/ncbi/-/issues/558#note_62817
+
+    this.xmlObject(bookTitle[0]).find('ext-link').remove()
+    this.xmlObject(bookTitle[0]).find('email').remove()
+    this.xmlObject(bookTitle[0]).find('uri').remove()
+
+    this.xmlObject(bookTitle[0]).find('inline-supplementary-material').remove()
+    this.xmlObject(bookTitle[0]).find('related-article').remove()
+    this.xmlObject(bookTitle[0]).find('related-object').remove()
+
+    this.xmlObject(bookTitle[0]).find('hr').remove()
+
+    this.xmlObject(bookTitle[0]).find('fn').remove()
+    this.xmlObject(bookTitle[0]).find('target').remove()
+    this.xmlObject(bookTitle[0]).find('xref').remove()
+
+    // AFTER
+    // console.log(this.xmlObject(bookTitle[0]).html())
+
+    return this.xmlObject(bookTitle[0]).html()
   }
 
-  async date_updated(date) {
+  async pubDate(date) {
     if (!date) return Promise.resolve(null)
     return await new Promise(resolve => {
       parseString(
         `<date>${date}</date>`,
-        { explicitArray: false, trim: true },
+        {
+          explicitArray: false,
+          trim: true,
+          mergeAttrs: true,
+          ignoreAttrs: false,
+        },
         (err, value) => {
-          resolve(`${value.date.year}-${value.date.month}-${value.date.day}`)
+          resolve({
+            date: {
+              year: value.date.year || null,
+              day: value.date.day || null,
+              month: value.date.month || null,
+            },
+          })
         },
       )
     })

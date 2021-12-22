@@ -113,17 +113,14 @@ export const TextFieldComponent = props => {
     form,
     inline,
     label,
-    value,
     required,
     type,
     ...rest
   } = props
 
   const { handleBlur, handleChange } = form
-  const { name } = field
-
+  const { name, value } = field
   const showThisError = showError(name, form)
-
   const validationStatus = showThisError ? 'error' : 'default'
 
   return (
@@ -144,9 +141,8 @@ export const TextFieldComponent = props => {
         onChange={handleChange}
         type={type}
         validationStatus={validationStatus}
-        value={value}
+        value={value === null ? '' : value}
         {...rest}
-        {...field}
       />
 
       <ErrorMessage component={Error} name={name} />

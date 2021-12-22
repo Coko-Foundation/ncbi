@@ -1,4 +1,3 @@
-/* eslint-disable no-param-reassign */
 /* eslint-disable class-methods-use-this */
 const {
   logger: { getRawLogger },
@@ -27,7 +26,7 @@ class Abstract extends XmlBuilder {
     const content =
       this.data.abstract !== null ? transformHTMLToXML(this.data.abstract) : ''
 
-    logger.info(`build book level abstract : ${this.data.abstractTitle}  `)
+    logger.info(`build abstract : ${content}  `)
 
     return `${title}${content}`
   }

@@ -3,6 +3,7 @@
 /* eslint-disable no-param-reassign */
 /* eslint-disable no-return-await */
 /* eslint-disable class-methods-use-this */
+const { pick } = require('lodash')
 const { BookComponent, Book: BookModel } = require('@pubsweet/models')
 
 const { pubsubManager } = require('pubsweet-server')
@@ -56,6 +57,8 @@ class ParseUploadedFile {
             book_component_id: parsedData.id,
             date_created: await parsedData.metadata.date_created,
             date_updated: await parsedData.metadata.date_updated,
+            date_revised: await parsedData.metadata.date_revised,
+            date_publication: await parsedData.metadata.date_publication,
             fileId: metadata.fileId,
             filename: metadata.filename,
             section_titles: (
@@ -74,8 +77,30 @@ class ParseUploadedFile {
       })
 
       if (this.checkIfTagExists(content.toString().substring(0, 500), 'book')) {
+        const pubDate = await parsedData.metadata.pubDate
+
+        const book = await BookModel.query().findById(bookId)
+
         await BookModel.query()
-          .patch({ title: parsedData.bookTitle })
+          .patch({
+            metadata: {
+              ...book.metadata,
+              ...pick(parsedData.metadata, [
+                'doi',
+                'volume',
+                'pub_name',
+                'pub_loc',
+              ]),
+              pubDate: {
+                ...pubDate,
+                ...pick(parsedData.metadata, ['dateType', 'publicationFormat']),
+              },
+            },
+            subTitle: parsedData.metadata.sub_title,
+            altTitle: parsedData.metadata.alt_title,
+            edition: parsedData.metadata.edition,
+            title: parsedData.metadata.title,
+          })
           .findOne({ id: bookId })
       }
 

@@ -1,6 +1,7 @@
 /* eslint-disable no-await-in-loop */
 /* eslint-disable no-return-await */
 /* eslint-disable no-param-reassign */
+const cheerio = require('cheerio')
 const { UserInputError } = require('apollo-server-express')
 const { flatten, uniq, get } = require('lodash')
 const moment = require('moment')
@@ -32,7 +33,12 @@ const {
   Chapter,
   PackageCollection,
   SearchService,
+  FileService,
 } = require('../../../services')
+
+const BookMeta = require('../../../services/xmlBaseModel/builder/bookMeta')
+
+const XmlFactory = require('../../../services/xmlBaseModel/xmlFactory')
 
 const DivisionService = require('../../../services/division/divisionService')
 const BookComponentOrder = require('../../../services/bookComponent/bookComponentOrder')
@@ -133,27 +139,58 @@ const uploadFile = async (_, { files, id, category }, context) => {
     throw new UserInputError(e)
   }
 
-  return await Promise.all(
-    dbModels.map(async data => {
-      const bookComponentFile = await bookComponent.addFile(
-        { ...data, ownerId: context.user },
-        category,
-        'new-upload',
-      )
-
-      return {
-        bcfId: bookComponentFile.id,
-        created: data.created,
-        id: data.id,
-        mimeType: data.mimeType,
-        name: data.name,
-        parentId: bookComponentFile.parentId,
-        updated: data.updated,
-        versionName: bookComponentFile.versionName,
-        ownerId: context.user,
-      }
-    }),
+  const uploaded = await Promise.all(
+    dbModels.map(
+      async data =>
+        await bookComponent.addFile(
+          { ...data, ownerId: context.user },
+          category,
+          'new-upload',
+        ),
+    ),
   )
+
+  return dbModels.map(data => {
+    const bookComponentFile = uploaded.find(bcFile => bcFile.fileId === data.id)
+
+    return {
+      bcfId: bookComponentFile.id,
+      created: data.created,
+      id: data.id,
+      mimeType: data.mimeType,
+      name: data.name,
+      parentId: bookComponentFile.parentId,
+      updated: data.updated,
+      versionName: bookComponentFile.versionName,
+      ownerId: context.user,
+    }
+  })
+}
+
+const createCollectionMeta = async book => {
+  const content = await XmlFactory.createTocXml(book.id)
+
+  const collectionObject = cheerio.load(content, {
+    xmlMode: true,
+    decodeEntities: false,
+    xml: {
+      decodeEntities: false,
+    },
+  })
+
+  const collectionMeta = []
+
+  collectionObject('*')
+    .find('collection-meta')
+    .each((i, elem) => {
+      collectionMeta[i] = `<collection-meta>${collectionObject(
+        elem,
+      ).html()}</collection-meta>`
+    })
+
+  const collectionMetaContent = collectionMeta.join('')
+
+  return collectionMetaContent
 }
 
 const uploadConvertFiles = async (
@@ -243,6 +280,49 @@ const submitBookComponents = async (_, { bookComponents }, context) => {
           bcf = bcf.concat(
             await BookComponent.latestComponentFiles(bc, 'converted', trx),
           )
+
+          const [metadataFile] = await BookComponent.latestComponentFiles(
+            bc,
+            'metadata',
+            trx,
+          )
+
+          const bookWithAppliedValues = await book.getBookWithAppliedCollectionValues()
+
+          const bookMeta = new BookMeta(bookWithAppliedValues, {
+            isCollection: false,
+          })
+
+          const bookMetada = bookMeta.build()
+
+          const collectionMetadata = await createCollectionMeta(
+            bookWithAppliedValues,
+          )
+
+          const content = `${collectionMetadata}${bookMetada}`
+
+          if (metadataFile) {
+            await FileService.update(metadataFile.file.id, {
+              content,
+              filename: metadataFile.file.name,
+            })
+          } else {
+            const file = await FileService.write({
+              content,
+              filename: 'metadata.xml',
+              category: 'metadata',
+            })
+
+            await bc.addFile(
+              { ...file, bookComponentId: bc.id },
+              'metadata',
+              'new-upload',
+            )
+          }
+
+          bcf = bcf.concat(
+            await BookComponent.latestComponentFiles(bc, 'metadata', trx),
+          )
         }
 
         const fileIds = bcf.map(bcVer => {
@@ -260,6 +340,7 @@ const submitBookComponents = async (_, { bookComponents }, context) => {
     }
 
     let action = ''
+    let options = {}
 
     if (book.workflow === 'word') {
       action = 'wordConversion'
@@ -267,6 +348,19 @@ const submitBookComponents = async (_, { bookComponents }, context) => {
       action = !book.settings.chapterIndependently
         ? 'wholeBookXmlConversion'
         : 'xmlConversion'
+
+      if (!book.settings.chapterIndependently) {
+        const bookWithAppliedValues = await book.getBookWithAppliedCollectionValues()
+        const bookCollection = await book.getCollection()
+
+        options = {
+          collection_id: bookCollection.collection.domain,
+          collection_title: bookCollection.collection.title,
+          publisher_name: bookWithAppliedValues.metadata.pub_name,
+          publisher_loc: bookWithAppliedValues.metadata.pub_loc,
+          source_type: bookWithAppliedValues.metadata.sourceType,
+        }
+      }
     } else if (book.workflow === 'pdf') {
       action = !book.settings.chapterIndependently
         ? 'wholeBookPdfConversion'
@@ -283,6 +377,7 @@ const submitBookComponents = async (_, { bookComponents }, context) => {
       {
         domain: book.domain,
         citation_type: citationTypeId,
+        ...options,
       },
       trx,
     )
@@ -306,6 +401,7 @@ const submitBookComponents = async (_, { bookComponents }, context) => {
       const chapter = new Chapter({
         id: bcFileMapper[data.files[0].id],
         transaction: trx,
+        currentUser: context.user,
       })
 
       await chapter.executeCommand('submitComponent')

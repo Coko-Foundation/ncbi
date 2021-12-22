@@ -1,4 +1,8 @@
+/* eslint-disable no-return-await */
 /* eslint-disable no-await-in-loop */
+
+const cheerio = require('cheerio')
+
 const {
   Book,
   BookComponentFile,
@@ -10,7 +14,9 @@ const PackageCollection = require('../../../ncbiConnectionManager/packageCollect
 
 const BookMeta = require('../../../xmlBaseModel/builder/bookMeta')
 const XmlFactory = require('../../../xmlBaseModel/xmlFactory')
+
 const FileService = require('../../../file/fileService')
+const StatusService = require('../../../statusService/statusService')
 
 class IngestToPMC {
   constructor(data) {
@@ -37,6 +43,8 @@ class IngestToPMC {
         target_database: 'prod',
       }
     }
+
+    this.currentUser = data.currentUser || data.bookComponent.ownerId
   }
 
   // eslint-disable-next-line class-methods-use-this
@@ -63,7 +71,11 @@ class IngestToPMC {
       id: this.bookComponent.bookId,
     })
 
-    await this.updateExtractConvertedFile(book)
+    const bookWithAppliedValues = await book.getBookWithAppliedCollectionValues()
+
+    if (book.settings.chapterIndependently) {
+      await this.updateExtractConvertedFile(bookWithAppliedValues)
+    }
 
     const packageFiles = files
       .filter(
@@ -84,6 +96,7 @@ class IngestToPMC {
         [packageFiles],
         {
           domain: book.domain,
+          book: bookWithAppliedValues,
           versionName: this.bookComponent.versionName,
           ...this.options,
         },
@@ -95,7 +108,7 @@ class IngestToPMC {
         [packageFiles],
         {
           domain: book.domain,
-          book,
+          book: bookWithAppliedValues,
           ...this.options,
         },
         this.transaction,
@@ -131,10 +144,16 @@ class IngestToPMC {
     filesUpdate = filesUpdate.concat([this.convertedXml.id])
 
     // Update BookComponent
-    const bookComponent = await BookComponent.query(this.transaction)
-      .patch({ status })
-      .findOne({ id: this.bookComponent.id })
-      .returning('*')
+    const bookComponent = await BookComponent.query(this.transaction).findOne({
+      id: this.bookComponent.id,
+    })
+
+    await StatusService.update({
+      entity: bookComponent,
+      status,
+      userId: this.currentUser,
+      transaction: this.transaction,
+    })
 
     await BookComponentFile.query(this.transaction)
       .patch({ status })
@@ -145,21 +164,72 @@ class IngestToPMC {
     })
 
     await book.updateStatus(this.transaction)
-    return bookComponent
+
+    return await BookComponent.query(this.transaction).findOne({
+      id: this.bookComponent.id,
+    })
   }
 
   // eslint-disable-next-line class-methods-use-this
-  async updateExtractConvertedFile(book) {
-    const bookMeta = new BookMeta(book)
+  createBookMeta(book) {
+    // We are building XML for a BITS.dtd (book) XML, not a Collection (bookCollection.dtd) XML
+    const bookMeta = new BookMeta(book, { isCollection: false })
 
-    const bookMetadata = bookMeta.build()
+    return bookMeta.build()
+  }
+
+  // eslint-disable-next-line class-methods-use-this
+  async createCollectionMeta(book) {
+    const content = await XmlFactory.createTocXml(book.id)
+
+    const collectionObject = cheerio.load(content, {
+      xmlMode: true,
+      decodeEntities: false,
+      xml: {
+        decodeEntities: false,
+      },
+    })
+
+    const collectionMeta = []
+
+    collectionObject('*')
+      .find('collection-meta')
+      .each((i, elem) => {
+        collectionMeta[i] = `<collection-meta>${collectionObject(
+          elem,
+        ).html()}</collection-meta>`
+      })
+
+    const collectionMetaContent = collectionMeta.join('')
+
+    return collectionMetaContent
+  }
+
+  async updateExtractConvertedFile(book) {
+    const bookMetadata = this.createBookMeta(book)
+
+    const collectionMeta = await this.createCollectionMeta(book)
+
+    const replacements = {
+      'book-part-wrapper book-meta': bookMetadata,
+    }
 
     let content = await FileService.getSourceToBuffer(this.convertedXml.file.id)
 
     if (book.settings.chapterIndependently) {
-      content = XmlFactory.replaceXmlTags(content, {
-        'book-part-wrapper book-meta': bookMetadata,
+      content = XmlFactory.replaceXmlTags(content, replacements)
+
+      const dataContent = cheerio.load(content, {
+        xmlMode: true,
+        decodeEntities: false,
+        xml: {
+          decodeEntities: false,
+        },
       })
+
+      dataContent(collectionMeta).insertBefore('book-part-wrapper book-meta')
+
+      content = dataContent.html()
 
       this.convertedXml.file = await FileService.update(
         this.convertedXml.file.id,

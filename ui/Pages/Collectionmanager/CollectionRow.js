@@ -120,12 +120,7 @@ const MoveIcon = forwardRef(
     const icon = icons.Move
 
     return (
-      <MoveIconContainer
-        color={th('colorText')}
-        ref={ref}
-        role="img"
-        size={size}
-      >
+      <MoveIconContainer color="colorText" ref={ref} role="img" size={size}>
         {icon ? icon({}) : ''}
       </MoveIconContainer>
     )

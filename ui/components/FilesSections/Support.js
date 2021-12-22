@@ -127,6 +127,7 @@ const Support = ({
       headerRightComponent={[
         hideButtonUpload && (
           <span
+            disabled={disableUploadButton}
             key="upload_btn"
             {...getRootProps({
               className: 'dropzone',
@@ -134,11 +135,14 @@ const Support = ({
               multiple: true,
               onClick: e => {
                 e.stopPropagation()
-                open()
+                if (!disableUploadButton) open()
               },
             })}
           >
-            <input {...getInputProps({ multiple: true })} />
+            <input
+              {...getInputProps({ multiple: true })}
+              disabled={disableUploadButton}
+            />
 
             <Button disabled={disableUploadButton} icon="plus" status="primary">
               Upload

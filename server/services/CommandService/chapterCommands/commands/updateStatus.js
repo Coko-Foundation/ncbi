@@ -10,6 +10,8 @@ const {
   logger: { getRawLogger },
 } = require('@coko/server')
 
+const StatusService = require('../../../statusService/statusService')
+
 const logger = getRawLogger()
 
 class UpdateStatus {
@@ -17,6 +19,7 @@ class UpdateStatus {
     this.bookComponent = data.bookComponent
     this.status = data.status
     this.transaction = data.transaction
+    this.currentUser = data.currentUser
   }
 
   // eslint-disable-next-line class-methods-use-this
@@ -57,7 +60,9 @@ class UpdateStatus {
     const update = { status: this.status }
 
     if (this.status === 'published') {
-      update.publishedDate = new Date().toISOString()
+      await BookComponent.query(this.transaction)
+        .patch({ publishedDate: new Date().toISOString() })
+        .findOne({ id: this.bookComponent.id })
 
       await Book.query(this.transaction)
         .patch({
@@ -67,10 +72,12 @@ class UpdateStatus {
     }
 
     // Update BookComponent
-    const bookComponent = await BookComponent.query(this.transaction)
-      .patch(update)
-      .findOne({ id: this.bookComponent.id })
-      .returning('*')
+    const bookComponent = await StatusService.update({
+      entity: this.bookComponent,
+      status: this.status,
+      userId: this.currentUser,
+      transaction: this.transaction,
+    })
 
     await BookComponentFile.query(this.transaction)
       .patch({ status: this.status })
