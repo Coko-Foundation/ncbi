@@ -36,7 +36,8 @@ export default ({ book }) => {
     book.collection?.metadata.applyPermissionsToBooks && book.workflow === 'pdf'
 
   const applyPublisherFromParent =
-    book.collection?.metadata.applyPublisherToBooks
+    book.collection?.metadata.applyPublisherToBooks &&
+    submissionType === 'chapterProcessed'
 
   const inCollection = !!book.collection
 

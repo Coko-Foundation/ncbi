@@ -220,7 +220,7 @@ export const bookAPIToBookMetadata = values => {
 
   const applyPublisher = data.collection?.metadata.applyPublisherToBooks
 
-  if (applyPublisher) {
+  if (applyPublisher && isChapterProcessed) {
     transformed.publisherLocation = data.collection.metadata.pub_loc
     transformed.publisherName = data.collection.metadata.pub_name
   }
