@@ -37,6 +37,9 @@ const CreateCollection = props => {
       dateOfPublication,
       publisherLocation,
       publisherName,
+      publicationDateType,
+      wholeBookSourceType,
+      chapterProcessedSourceType,
     } = formData
 
     const metadataToConvert = {
@@ -44,6 +47,9 @@ const CreateCollection = props => {
       dateOfPublication,
       publisherLocation,
       publisherName,
+      publicationDateType,
+      wholeBookSourceType,
+      chapterProcessedSourceType,
     }
 
     const convertedMetadata = collectionMetadataToCollectionAPI(
