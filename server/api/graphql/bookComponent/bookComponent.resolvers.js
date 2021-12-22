@@ -258,7 +258,8 @@ const submitBookComponents = async (_, { bookComponents }, context) => {
             trx,
           )
 
-          const bookMeta = new BookMeta(book)
+          const bookWithAppliedValues = await book.getBookWithAppliedCollectionValues()
+          const bookMeta = new BookMeta(bookWithAppliedValues)
 
           const content = bookMeta.build()
 

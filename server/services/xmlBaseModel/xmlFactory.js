@@ -9,10 +9,11 @@ const EntityBuilder = require('./builder')
 class XmlFactory {
   static async createTocXml(id) {
     const book = await Book.query().findOne({ id })
+    const bookWithAppliedValues = await book.getBookWithAppliedCollectionValues()
 
     const xmlToc = new XmlToc(
       {
-        ...book,
+        ...bookWithAppliedValues,
         divisions: await book.getBookComponentsByDivision({
           statusfilter: ['published'],
           group_chapters_in_parts: book.settings.toc.group_chapters_in_parts,

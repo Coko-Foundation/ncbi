@@ -67,7 +67,8 @@ class IngestToPMC {
       id: this.bookComponent.bookId,
     })
 
-    await this.updateExtractConvertedFile(book)
+    const bookWithAppliedValues = await book.getBookWithAppliedCollectionValues()
+    await this.updateExtractConvertedFile(bookWithAppliedValues)
 
     const packageFiles = files
       .filter(
@@ -88,6 +89,7 @@ class IngestToPMC {
         [packageFiles],
         {
           domain: book.domain,
+          book: bookWithAppliedValues,
           versionName: this.bookComponent.versionName,
           ...this.options,
         },
@@ -99,7 +101,7 @@ class IngestToPMC {
         [packageFiles],
         {
           domain: book.domain,
-          book,
+          book: bookWithAppliedValues,
           ...this.options,
         },
         this.transaction,
