@@ -41,6 +41,16 @@ class Metadata extends XmlBase {
           location: 'edition',
         },
       },
+      pub_name: {
+        path: {
+          location: 'publisher publisher-name',
+        },
+      },
+      pub_loc: {
+        path: {
+          location: 'publisher publisher-loc',
+        },
+      },
       volume: {
         path: {
           location: 'book-volume-number',

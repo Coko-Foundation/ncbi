@@ -79,10 +79,18 @@ class ParseUploadedFile {
       if (this.checkIfTagExists(content.toString().substring(0, 500), 'book')) {
         const pubDate = await parsedData.metadata.pubDate
 
+        const book = await BookModel.query().findById(bookId)
+
         await BookModel.query()
           .patch({
             metadata: {
-              ...pick(parsedData.metadata, ['doi', 'volume']),
+              ...book.metadata,
+              ...pick(parsedData.metadata, [
+                'doi',
+                'volume',
+                'pub_name',
+                'pub_loc',
+              ]),
               pubDate: {
                 ...pubDate,
                 ...pick(parsedData.metadata, ['dateType', 'publicationFormat']),
