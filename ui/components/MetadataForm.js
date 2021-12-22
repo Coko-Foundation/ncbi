@@ -538,7 +538,7 @@ const CollectionMetatadataForm = props => {
     notesVariant = 'collection'
   }
 
-  if (variant === 'book' && submissionType === 'chapterProcessed') {
+  if (variant === 'book') {
     dateTypeOptions = bookPublicationDateTypeOptions
     notesVariant = 'chapterProcessed'
   }

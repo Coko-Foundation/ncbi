@@ -5,6 +5,8 @@ const {
   Book,
 } = require('@pubsweet/models')
 
+const { pick } = require('lodash')
+
 const BookComponentConversion = require('./bookComponentConversion')
 
 class BookXmlConversion extends BookComponentConversion {
@@ -26,8 +28,22 @@ class BookXmlConversion extends BookComponentConversion {
     })
 
     if (parsedData) {
+      const pubDate = await parsedData.metadata.pubDate
+
       await Book.query(this.trx)
-        .patch({ title: parsedData.metadata.title })
+        .patch({
+          metadata: {
+            ...pick(parsedData.metadata, ['doi', 'volume']),
+            pubDate: {
+              ...pubDate,
+              ...pick(parsedData.metadata, ['dateType', 'publicationFormat']),
+            },
+          },
+          subTitle: parsedData.metadata.sub_title,
+          altTitle: parsedData.metadata.alt_title,
+          edition: parsedData.metadata.edition,
+          title: parsedData.metadata.title,
+        })
         .findOne({ id: bookId })
     }
 
