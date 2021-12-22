@@ -1,6 +1,7 @@
 /* eslint-disable no-param-reassign */
 /* eslint-disable global-require */
 const { Model } = require('objection')
+const cloneDeep = require('lodash/cloneDeep')
 
 const BaseModel = require('@pubsweet/base-model')
 const { Team } = require('@pubsweet/models')
@@ -49,6 +50,7 @@ class Book extends BaseModel {
     const { model: File } = require('../file')
     const { model: Division } = require('../division')
     const { model: Collection } = require('../collection')
+
     return {
       divisions: {
         join: {
@@ -689,6 +691,80 @@ class Book extends BaseModel {
     )
 
     return savedBook
+  }
+
+  async getBookWithAppliedCollectionValues() {
+    if (!this.collectionId) return this
+
+    const { model: Collection } = require('../collection')
+
+    try {
+      const collection = await Collection.query()
+        .findById(this.collectionId)
+        .throwIfNotFound()
+
+      const modifiedBook = cloneDeep(this)
+      const isChapterProcessed = modifiedBook.settings.chapterIndependently
+      const isWholeBook = !isChapterProcessed
+      const isPdf = modifiedBook.workflow === 'pdf'
+
+      // TO DO -- APPLY COVER
+
+      const {
+        // applyCoverToBooks,
+        applyPublisherToBooks,
+        applyPermissionsToBooks,
+
+        notes,
+
+        // PUBLISHER SECTION
+        /* eslint-disable camelcase */
+        pub_loc,
+        pub_name,
+        /* eslint-enable camelcase */
+
+        // PERMISSIONS SECTION
+        copyrightStatement,
+        licenseStatement,
+        licenseType,
+        openAccessLicense,
+
+        // SOURCE TYPE SECTION
+        chapterProcessedSourceType,
+        wholeBookSourceType,
+      } = collection.metadata
+
+      if (applyPublisherToBooks && isChapterProcessed) {
+        /* eslint-disable camelcase */
+        modifiedBook.metadata.pub_loc = pub_loc
+        modifiedBook.metadata.pub_name = pub_name
+        /* eslint-enable camelcase */
+      }
+
+      if (applyPermissionsToBooks && isPdf) {
+        modifiedBook.metadata.copyrightStatement = copyrightStatement
+        modifiedBook.metadata.licenseStatement = licenseStatement
+        modifiedBook.metadata.licenseType = licenseType
+        modifiedBook.metadata.openAccessLicense = openAccessLicense
+      }
+
+      if (isPdf) {
+        const appliedNotes = notes.filter(n => n.applyNotePdf) || []
+        modifiedBook.metadata.notes = [...appliedNotes, ...modifiedBook.notes]
+      }
+
+      if (isChapterProcessed) {
+        modifiedBook.metadata.sourceType = chapterProcessedSourceType
+      }
+
+      if (isWholeBook) {
+        modifiedBook.metadata.sourceType = wholeBookSourceType
+      }
+
+      return modifiedBook
+    } catch (e) {
+      throw new Error(e)
+    }
   }
 
   static Teams() {
