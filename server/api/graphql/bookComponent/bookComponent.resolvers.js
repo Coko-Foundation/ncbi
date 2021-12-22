@@ -1,6 +1,7 @@
 /* eslint-disable no-await-in-loop */
 /* eslint-disable no-return-await */
 /* eslint-disable no-param-reassign */
+const cheerio = require('cheerio')
 const { UserInputError } = require('apollo-server-express')
 const { flatten, uniq, get } = require('lodash')
 const moment = require('moment')
@@ -36,6 +37,8 @@ const {
 } = require('../../../services')
 
 const BookMeta = require('../../../services/xmlBaseModel/builder/bookMeta')
+
+const XmlFactory = require('../../../services/xmlBaseModel/xmlFactory')
 
 const DivisionService = require('../../../services/division/divisionService')
 const BookComponentOrder = require('../../../services/bookComponent/bookComponentOrder')
@@ -164,6 +167,32 @@ const uploadFile = async (_, { files, id, category }, context) => {
   })
 }
 
+const createCollectionMeta = async book => {
+  const content = await XmlFactory.createTocXml(book.id)
+
+  const collectionObject = cheerio.load(content, {
+    xmlMode: true,
+    decodeEntities: false,
+    xml: {
+      decodeEntities: false,
+    },
+  })
+
+  const collectionMeta = []
+
+  collectionObject('*')
+    .find('collection-meta')
+    .each((i, elem) => {
+      collectionMeta[i] = `<collection-meta>${collectionObject(
+        elem,
+      ).html()}</collection-meta>`
+    })
+
+  const collectionMetaContent = collectionMeta.join('')
+
+  return collectionMetaContent
+}
+
 const uploadConvertFiles = async (
   _,
   { files, id: bookId, versionName, category },
@@ -259,9 +288,18 @@ const submitBookComponents = async (_, { bookComponents }, context) => {
           )
 
           const bookWithAppliedValues = await book.getBookWithAppliedCollectionValues()
-          const bookMeta = new BookMeta(bookWithAppliedValues)
 
-          const content = bookMeta.build()
+          const bookMeta = new BookMeta(bookWithAppliedValues, {
+            isCollection: false,
+          })
+
+          const bookMetada = bookMeta.build()
+
+          const collectionMetadata = await createCollectionMeta(
+            bookWithAppliedValues,
+          )
+
+          const content = `${collectionMetadata}${bookMetada}`
 
           if (metadataFile) {
             await FileService.update(metadataFile.file.id, {

@@ -1,5 +1,8 @@
 /* eslint-disable no-return-await */
 /* eslint-disable no-await-in-loop */
+
+const cheerio = require('cheerio')
+
 const {
   Book,
   BookComponentFile,
@@ -11,6 +14,7 @@ const PackageCollection = require('../../../ncbiConnectionManager/packageCollect
 
 const BookMeta = require('../../../xmlBaseModel/builder/bookMeta')
 const XmlFactory = require('../../../xmlBaseModel/xmlFactory')
+
 const FileService = require('../../../file/fileService')
 const StatusService = require('../../../statusService/statusService')
 
@@ -167,18 +171,65 @@ class IngestToPMC {
   }
 
   // eslint-disable-next-line class-methods-use-this
-  async updateExtractConvertedFile(book) {
+  createBookMeta(book) {
     // We are building XML for a BITS.dtd (book) XML, not a Collection (bookCollection.dtd) XML
     const bookMeta = new BookMeta(book, { isCollection: false })
 
-    const bookMetadata = bookMeta.build()
+    return bookMeta.build()
+  }
+
+  // eslint-disable-next-line class-methods-use-this
+  async createCollectionMeta(book) {
+    const content = await XmlFactory.createTocXml(book.id)
+
+    const collectionObject = cheerio.load(content, {
+      xmlMode: true,
+      decodeEntities: false,
+      xml: {
+        decodeEntities: false,
+      },
+    })
+
+    const collectionMeta = []
+
+    collectionObject('*')
+      .find('collection-meta')
+      .each((i, elem) => {
+        collectionMeta[i] = `<collection-meta>${collectionObject(
+          elem,
+        ).html()}</collection-meta>`
+      })
+
+    const collectionMetaContent = collectionMeta.join('')
+
+    return collectionMetaContent
+  }
+
+  async updateExtractConvertedFile(book) {
+    const bookMetadata = this.createBookMeta(book)
+
+    const collectionMeta = await this.createCollectionMeta(book)
+
+    const replacements = {
+      'book-part-wrapper book-meta': bookMetadata,
+    }
 
     let content = await FileService.getSourceToBuffer(this.convertedXml.file.id)
 
     if (book.settings.chapterIndependently) {
-      content = XmlFactory.replaceXmlTags(content, {
-        'book-part-wrapper book-meta': bookMetadata,
+      content = XmlFactory.replaceXmlTags(content, replacements)
+
+      const dataContent = cheerio.load(content, {
+        xmlMode: true,
+        decodeEntities: false,
+        xml: {
+          decodeEntities: false,
+        },
       })
+
+      dataContent(collectionMeta).insertBefore('book-part-wrapper book-meta')
+
+      content = dataContent.html()
 
       this.convertedXml.file = await FileService.update(
         this.convertedXml.file.id,
