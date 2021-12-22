@@ -322,10 +322,10 @@ const defaultInitialValues = {
 }
 
 const makeValidations = (variant, submissionType) => {
-  const isCollection = variant === 'collection'
-
   const isChapterProcessed =
     variant === 'book' && submissionType === 'chapterProcessed'
+
+  const isCollection = variant === 'collection'
 
   const isWholeBook = variant === 'book' && submissionType === 'wholeBook'
 
@@ -529,6 +529,7 @@ const CollectionMetatadataForm = props => {
   const initialValues = merge({}, defaultInitialValues, initialFormValues)
   const readOnly = isSaving
   const validations = makeValidations(variant, submissionType)
+  const isWholeBook = variant === 'book' && submissionType === 'wholeBook'
 
   const titleSectionLabel =
     variant === 'book' && submissionType === 'wholeBook'
@@ -680,37 +681,67 @@ const CollectionMetatadataForm = props => {
 
               {show('titleSection') && (
                 <FormSection label={titleSectionLabel}>
-                  {show('title') && (
-                    <Editor
-                      disabled={!allow('title')}
-                      editorType="inline"
-                      field={{ name: 'title', value: values.title }}
-                      form={formProps}
-                      label={s('form.title')}
-                      required={allow('title')}
-                    />
-                  )}
+                  {show('title') &&
+                    (isWholeBook ? (
+                      <TextField
+                        disabled={!allow('title')}
+                        field={{ name: 'title', value: values.title }}
+                        form={formProps}
+                        label={s('form.title')}
+                        required={allow('title')}
+                      />
+                    ) : (
+                      <Editor
+                        disabled={!allow('title')}
+                        editorType="inline"
+                        field={{ name: 'title', value: values.title }}
+                        form={formProps}
+                        label={s('form.title')}
+                        required={allow('title')}
+                      />
+                    ))}
 
-                  {show('subtitle') && (
-                    <TextField
-                      disabled={!allow('subtitle')}
-                      field={{ name: 'subtitle', value: values.subtitle }}
-                      form={formProps}
-                      label={s('form.subtitle')}
-                    />
-                  )}
+                  {show('subtitle') &&
+                    (isWholeBook ? (
+                      <TextField
+                        disabled={!allow('subtitle')}
+                        field={{ name: 'subtitle', value: values.subtitle }}
+                        form={formProps}
+                        label={s('form.subtitle')}
+                      />
+                    ) : (
+                      <Editor
+                        disabled={!allow('subtitle')}
+                        editorType="inline"
+                        field={{ name: 'subtitle', value: values.subtitle }}
+                        form={formProps}
+                        label={s('form.subtitle')}
+                      />
+                    ))}
 
-                  {show('alternativeTitle') && (
-                    <TextField
-                      disabled={!allow('alternativeTitle')}
-                      field={{
-                        name: 'alternativeTitle',
-                        value: values.alternativeTitle,
-                      }}
-                      form={formProps}
-                      label={s('form.alternativeTitle')}
-                    />
-                  )}
+                  {show('alternativeTitle') &&
+                    (isWholeBook ? (
+                      <TextField
+                        disabled={!allow('alternativeTitle')}
+                        field={{
+                          name: 'alternativeTitle',
+                          value: values.alternativeTitle,
+                        }}
+                        form={formProps}
+                        label={s('form.alternativeTitle')}
+                      />
+                    ) : (
+                      <Editor
+                        disabled={!allow('alternativeTitle')}
+                        editorType="inline"
+                        field={{
+                          name: 'alternativeTitle',
+                          value: values.alternativeTitle,
+                        }}
+                        form={formProps}
+                        label={s('form.alternativeTitle')}
+                      />
+                    ))}
 
                   {show('edition') && (
                     <TextField
