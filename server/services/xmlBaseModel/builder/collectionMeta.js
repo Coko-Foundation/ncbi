@@ -1,5 +1,6 @@
 /* eslint-disable class-methods-use-this */
 const XmlBuilder = require('./xmlBuilder')
+const { transformHTMLToXML } = require('./transform')
 
 // This class is for Collection meta XML inside BOOK PART WRAPPER top level XML
 // *not* inside COLLECTION top-level XML
@@ -37,7 +38,9 @@ class CollectionMeta extends XmlBuilder {
       ? `<?issn ${this.data.metadata.issn}?>`
       : ''
 
-    const collectionTitle = `<title-group><title>${this.data.title}</title></title-group>`
+    const collectionTitle = `<title-group><title>${transformHTMLToXML(
+      this.data.title,
+    )}</title></title-group>`
 
     return `${collectionId}${collectionTitle}${issn}`
   }

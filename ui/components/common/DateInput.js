@@ -316,7 +316,7 @@ const DateInput = ({
               onChange={handleDayChange}
               placeholder="DD"
               validationStatus={validationStatus}
-              value={state.day || ''}
+              value={state?.day || ''}
             />
 
             <Separator>{separator}</Separator>

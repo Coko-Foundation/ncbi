@@ -27,45 +27,29 @@ class Permissions extends XmlBuilder {
           )}</copyright-statement>`
         : ''
 
-    const year =
-      this.data.metadata.copyrightYear !== '' &&
-      this.data.metadata.copyrightYear !== null
-        ? `<copyright-year>${this.data.metadata.copyrightYear}</copyright-year>`
-        : ''
-
-    const holder =
-      this.data.metadata.copyrightHolder !== '' &&
-      this.data.metadata.copyrightHolder !== null
-        ? `<copyright-holder>${this.data.metadata.copyrightHolder}</copyright-holder>`
-        : ''
-
     let license = ''
 
     if (this.context.isCollection !== true) {
       //
       // Book part wrapper level permissions XML
 
-      const isOpenAccess = this.data.metadata.openAccess === true
+      const isOpenAccess = this.data.metadata.openAccessLicense === true
       const type = isOpenAccess ? 'license-type="open-access"' : ''
 
       let xlink = ''
 
       if (
         isOpenAccess &&
-        this.data.metadata.ccLicenseType !== 'public-domain' &&
-        this.data.metadata.ccLicenseType !== 'other'
+        this.data.metadata.licenseType !== 'public-domain' &&
+        this.data.metadata.licenseType !== 'other'
       ) {
-        xlink = `xlink:href="https://creativecommons.org/licenses/${this.data.metadata.ccLicenseType
-          .slice(3)
-          .toLowerCase()}/4.0/"`
+        xlink = `xlink:href="https://creativecommons.org/licenses/${this.data.metadata.licenseType.toLowerCase()}/4.0/"`
       } else if (
         isOpenAccess &&
-        this.data.metadata.ccLicenseType === 'public-domain'
+        this.data.metadata.licenseType === 'public-domain'
       ) {
-        xlink = `xlink:href="https://creativecommons.org/${this.data.metadata.ccLicenseType
-          .slice(3)
-          .toLowerCase()}/zero/1.0/"`
-      } else if (isOpenAccess && this.data.metadata.ccLicenseType === 'other') {
+        xlink = `xlink:href="https://creativecommons.org/${this.data.metadata.licenseType.toLowerCase()}/zero/1.0/"`
+      } else if (isOpenAccess && this.data.metadata.licenseType === 'other') {
         xlink = ``
       }
 
@@ -113,7 +97,7 @@ class Permissions extends XmlBuilder {
 
     logger.info(`build permissions : ${this.data.metadata.copyrightStatement}`)
 
-    return `${statement}${year}${holder}${license}`
+    return `${statement}${license}`
   }
 }
 

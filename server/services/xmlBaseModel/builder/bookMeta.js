@@ -1,4 +1,5 @@
 /* eslint-disable class-methods-use-this */
+const cheerio = require('cheerio')
 const XmlBuilder = require('./xmlBuilder')
 const ContribGroup = require('./contribGroup')
 const BookTitleGroup = require('./bookTitleGroup')
@@ -6,6 +7,7 @@ const PubDate = require('./pubDate')
 const Publisher = require('./publisher')
 const Abstract = require('./abstract')
 const Permissions = require('./permissions')
+const { transformHTMLToXML } = require('./transform')
 
 class BookMeta extends XmlBuilder {
   get isFragment() {
@@ -24,6 +26,11 @@ class BookMeta extends XmlBuilder {
     let publisher = ''
     let abstract = ''
     let permissions = ''
+    let edition = ''
+    let volume = ''
+    let isbn = ''
+    let pubHistory = ''
+    let customMetaWrap = ''
 
     if (
       this.data.metadata &&
@@ -34,6 +41,7 @@ class BookMeta extends XmlBuilder {
         {
           author: this.data.metadata.author,
           editor: this.data.metadata.editor,
+          collaborativeAuthors: this.data.metadata.collaborativeAuthors,
         },
         this.context,
       )
@@ -99,8 +107,8 @@ class BookMeta extends XmlBuilder {
 
     if (
       this.data.metadata &&
-      (this.data.metadata.copyrightYear !== '' ||
-        this.data.metadata.copyrightHolder !== '')
+      (this.data.metadata.licenseStatement !== '' ||
+        this.data.metadata.copyrightStatement !== '')
     ) {
       permissions = new Permissions(this.data, this.context)
     }
@@ -112,21 +120,133 @@ class BookMeta extends XmlBuilder {
       abstract = new Abstract(this.data, this.context)
     }
 
+    if (this.data && this.data.edition !== '') {
+      edition = `<edition>${this.data.edition}</edition>`
+    }
+
+    if (this.data.metadata && this.data.metadata.volume !== '') {
+      volume = `<book-volume-number>${this.data.metadata.volume}</book-volume-number>`
+    }
+
+    if (this.data.metadata && this.data.metadata.isbn !== '') {
+      isbn = `<isbn>${this.data.metadata.isbn}</isbn>`
+    }
+
+    if (
+      this.data.metadata.dateCreated.day !== null ||
+      this.data.metadata.dateUpdated.day != null
+    ) {
+      const dateCreated =
+        this.data.metadata.dateCreated.day !== null
+          ? `<date date-type="created"><day>${this.data.metadata.dateCreated.day}</day><month>${this.data.metadata.dateCreated.month}</month><year>${this.data.metadata.dateCreated.year}</year></date>`
+          : ''
+
+      const dateUpdated =
+        this.data.metadata.dateUpdated.day !== null
+          ? `<date date-type="updated"><day>${this.data.metadata.dateUpdated.day}</day><month>${this.data.metadata.dateUpdated.month}</month><year>${this.data.metadata.dateUpdated.year}</year></date>`
+          : ''
+
+      pubHistory = `<pub-history>${dateCreated}${dateUpdated}</pub-history>`
+    }
+
+    if (this.data.metadata.sourceType !== '') {
+      // custom-meta-wrap
+      customMetaWrap = `<custom-meta-group><custom-meta><meta-name>books-source-type</meta-name><meta-value>${this.data.metadata.sourceType}</meta-value></custom-meta></custom-meta-group>`
+    }
+
+    // Author notes
+    let notesAuthorContent = ''
+
+    if (this.data.metadata.notes) {
+      notesAuthorContent = this.data.metadata.notes.map(note => {
+        const noteTitle = note.title ? `<label>${note.title}</label>` : ''
+
+        const noteDescription = note.description
+          ? transformHTMLToXML(note.description)
+          : ''
+
+        switch (note.type) {
+          case 'author-note':
+            return `<author-notes><fn>${noteTitle}${noteDescription}</fn></author-notes>`
+          default:
+            return ''
+        }
+      })
+    }
+
+    // Non-author notes
+    // Notes
+
+    let notesContent = ''
+
+    if (this.data.metadata.notes) {
+      notesContent = this.data.metadata.notes.map(note => {
+        const noteTitle = note.title ? `<title>${note.title}</title>` : ''
+        // cant use <title> inside <mixed-citation>
+        const noteTitlePlain = note.title ? `${note.title}` : ''
+
+        const noteDescription = note.description
+          ? transformHTMLToXML(note.description)
+          : ''
+
+        let noteDescriptionStripped = cheerio.load(
+          note.description,
+          null,
+          false,
+        )
+
+        // We need to remove all P tags
+        noteDescriptionStripped = noteDescriptionStripped.text()
+
+        switch (note.type) {
+          case 'disclaimer':
+            return `<notes notes-type='disclaimer'>${noteTitle}${noteDescription}</notes>`
+          case 'generic':
+            return `<notes>${noteTitle}${noteDescription}</notes>`
+          case 'courtesy-note':
+            return `<notes notes-type='courtesy-note'>${noteTitle}${noteDescription}</notes>`
+          case 'suggestedCitation':
+            return `<notes notes-type='suggested-citation'><p>
+              <mixed-citation publication-type="other">
+              ${noteTitlePlain} ${noteDescriptionStripped}</mixed-citation></p></notes>`
+          case 'geneticCounseling':
+            return `<notes notes-type='ednotes'><p content-type="genetic_counseling">${noteTitlePlain} ${noteDescriptionStripped}</p></notes>`
+          case 'resources':
+            return `<notes notes-type='ednotes'><p content-type="resources">${noteTitlePlain} ${noteDescriptionStripped}</p></notes>`
+          case 'manuscriptFinalVersionNote':
+            return `<notes>${noteTitle}${noteDescription}</notes>`
+          default:
+            return ''
+        }
+      })
+    }
+
     return [
       bookTitleGroup,
       contribGroup,
+      `${notesAuthorContent.join('')}`,
       pubDateStart,
       pubDateEnd,
+      volume,
+      isbn,
       publisher,
+      edition,
+      pubHistory,
       permissions,
       abstract,
+      customMetaWrap,
+      `${notesContent.join('')}`,
     ]
   }
 
   contentHook(content) {
-    return `<book-id book-id-type="pmcid">${
-      this.data.domain
-    }</book-id>${content.join('')}`
+    const pmcid = `<book-id book-id-type="pmcid">${this.data.domain}</book-id>`
+
+    const doi = this.data.metadata.doi
+      ? `<book-id book-id-type="doi">${this.data.metadata.doi}</book-id>`
+      : ''
+
+    return `${pmcid}${doi}${content.join('')}`
   }
 }
 
