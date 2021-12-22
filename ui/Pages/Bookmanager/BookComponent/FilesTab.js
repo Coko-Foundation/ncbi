@@ -245,10 +245,11 @@ const Files = ({ values = {}, canUpload }) => {
       return true
     }
 
+    const allowedStatuses = ['tagging', 'conversion-errors', 'failed']
+
     if (
-      status === 'tagging' ||
-      (status === 'new-upload' && sourceFiles[0].status === 'new-upload') ||
-      status === 'failed'
+      allowedStatuses.includes(status) ||
+      (status === 'new-upload' && sourceFiles[0].status === 'new-upload')
     ) {
       return false
     }

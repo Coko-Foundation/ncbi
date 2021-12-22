@@ -423,11 +423,12 @@ const BookManagerPage = () => {
       return item.sourceFiles[0].status !== 'new-upload'
     }
 
+    const allowedStatuses = ['tagging', 'conversion-errors', 'failed']
+
     if (
-      item.status === 'tagging' ||
+      allowedStatuses.includes(item.status) ||
       (item.status === 'new-upload' &&
-        item.sourceFiles[0].status === 'new-upload') ||
-      item.status === 'failed'
+        item.sourceFiles[0].status === 'new-upload')
     ) {
       return false
     }
