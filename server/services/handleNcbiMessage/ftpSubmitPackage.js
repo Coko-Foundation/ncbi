@@ -84,6 +84,15 @@ class FtpSubmitPackage extends HandleNcbiMessage {
 
     if (submitMeta.submissionType === 'book') {
       type = 'wholeBookXmlConversion'
+
+      const bookWithAppliedValues = await book.getBookWithAppliedCollectionValues()
+      const bookCollection = await book.getCollection()
+
+      opt.collection_id = bookCollection.collection.domain
+      opt.collection_title = bookCollection.collection.title
+      opt.publisher_name = bookWithAppliedValues.metadata.pub_name
+      opt.publisher_loc = bookWithAppliedValues.metadata.pub_loc
+      opt.source_type = bookWithAppliedValues.metadata.sourceType
     } else if (submitMeta.submissionType === 'chapter') {
       type = 'xmlConversion'
       opt.chapter = submitMeta.chapterId
