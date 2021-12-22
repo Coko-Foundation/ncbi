@@ -79,6 +79,7 @@ const handlePermissions = (
   applyCoverFromParent,
   applyPermissionsFromParent,
   applyPublisherFromParent,
+  inCollection,
 ) => {
   if (readOnly) return false
   if (readOnlyValues.includes(key)) return false
@@ -94,7 +95,7 @@ const handlePermissions = (
     applyPublisherToBooks: true,
     authors: true,
     bcmsId: false,
-    bookSourceType: true,
+    bookSourceType: !inCollection,
     bookSubmitId: false,
     chapterProcessedSourceType: true,
     collaborativeAuthors: true,
@@ -511,6 +512,7 @@ const CollectionMetatadataForm = props => {
     conversionWorkflow,
     coverFilename,
     coverUrl,
+    inCollection,
     initialFormValues,
     innerRef,
     isBookSeriesCollection,
@@ -564,6 +566,7 @@ const CollectionMetatadataForm = props => {
       applyCoverFromParent,
       applyPermissionsFromParent,
       applyPublisherFromParent,
+      inCollection,
     )
 
   const show = key =>
@@ -1209,6 +1212,7 @@ CollectionMetatadataForm.propTypes = {
   conversionWorkflow: PropTypes.oneOf(['word', 'xml', 'pdf']),
   coverFilename: PropTypes.string,
   coverUrl: PropTypes.string,
+  inCollection: PropTypes.bool,
   /* eslint-disable-next-line react/forbid-prop-types */
   initialFormValues: PropTypes.object,
   isBookSeriesCollection: PropTypes.bool,
@@ -1226,6 +1230,7 @@ CollectionMetatadataForm.defaultProps = {
   conversionWorkflow: null,
   coverFilename: null,
   coverUrl: null,
+  inCollection: false,
   initialFormValues: {},
   isBookSeriesCollection: false,
   isFundedCollection: false,
