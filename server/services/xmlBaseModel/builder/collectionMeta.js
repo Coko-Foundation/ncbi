@@ -18,7 +18,7 @@ class CollectionMeta extends XmlBuilder {
     return {
       'collection-type':
         this.data.collectionType === 'bookSeries' &&
-        this.context.bookSeriesAdditionalNode !== true
+        this.context.bookSeriesAdditionalNode === true
           ? 'book-series'
           : 'ncbi-books-collection',
     }
@@ -27,10 +27,7 @@ class CollectionMeta extends XmlBuilder {
   content() {
     let collectionId = ''
 
-    if (
-      this.data.collectionType === 'funded' ||
-      this.context.bookSeriesAdditionalNode === true
-    ) {
+    if (this.context.bookSeriesAdditionalNode !== true) {
       collectionId = `<collection-id collection-id-type='pmcid'>${this.data.domain}</collection-id>`
     }
 
@@ -38,8 +35,17 @@ class CollectionMeta extends XmlBuilder {
       ? `<?issn ${this.data.metadata.issn}?>`
       : ''
 
+    let { title } = this.data
+
+    if (
+      this.data.collectionType === 'bookSeries' &&
+      this.context.bookSeriesAdditionalNode
+    ) {
+      title = this.data.metadata.publisherBookSeriesTitle
+    }
+
     const collectionTitle = `<title-group><title>${transformHTMLToXML(
-      this.data.title,
+      title,
     )}</title></title-group>`
 
     return `${collectionId}${collectionTitle}${issn}`
