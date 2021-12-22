@@ -93,7 +93,7 @@ const NotesContainer = props => {
             type: option.value,
           }
 
-          if (option.value === 'courtesy-note') {
+          if (variant === 'collection' && option.value === 'courtesy-note') {
             newNoteValue.applyNotePdf = false
           }
 
