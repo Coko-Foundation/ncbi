@@ -1,6 +1,3 @@
-/* eslint-disable no-plusplus */
-/* eslint-disable no-await-in-loop */
-/* eslint-disable no-param-reassign */
 /* eslint-disable no-return-await */
 /* eslint-disable class-methods-use-this */
 const { pick } = require('lodash')
@@ -53,6 +50,7 @@ class ParseUploadedFile {
           files: [],
           id: bookComponent.id,
           metadata: {
+            ...metadata,
             ...parsedData.metadata,
             book_component_id: parsedData.id,
             date_created: await parsedData.metadata.date_created,
