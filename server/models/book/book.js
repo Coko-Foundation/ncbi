@@ -470,7 +470,7 @@ class Book extends BaseModel {
   }
 
   getCollection(trx) {
-    this.$query(trx).joinEager('collection')
+    return this.$query(trx).joinEager('collection')
   }
 
   getFile(trx) {

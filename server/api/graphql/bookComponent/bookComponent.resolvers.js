@@ -354,8 +354,8 @@ const submitBookComponents = async (_, { bookComponents }, context) => {
         const bookCollection = await book.getCollection()
 
         options = {
-          collection_id: bookCollection.collection.domain,
-          collection_title: bookCollection.collection.title,
+          collection_id: (bookCollection.collection || {}).domain || null,
+          collection_title: (bookCollection.collection || {}).title || null,
           publisher_name: bookWithAppliedValues.metadata.pub_name,
           publisher_loc: bookWithAppliedValues.metadata.pub_loc,
           source_type: bookWithAppliedValues.metadata.sourceType,
