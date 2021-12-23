@@ -88,8 +88,8 @@ class FtpSubmitPackage extends HandleNcbiMessage {
       const bookWithAppliedValues = await book.getBookWithAppliedCollectionValues()
       const bookCollection = await book.getCollection()
 
-      opt.collection_id = bookCollection.collection.domain
-      opt.collection_title = bookCollection.collection.title
+      opt.collection_id = (bookCollection.collection || {}).domain || null
+      opt.collection_title = (bookCollection.collection || {}).title || null
       opt.publisher_name = bookWithAppliedValues.metadata.pub_name
       opt.publisher_loc = bookWithAppliedValues.metadata.pub_loc
       opt.source_type = bookWithAppliedValues.metadata.sourceType
