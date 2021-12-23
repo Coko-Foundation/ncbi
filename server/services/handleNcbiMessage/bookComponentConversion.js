@@ -53,6 +53,7 @@ class BookComponentConversion extends HandleNcbiMessage {
           files: await this.transformFiles(this.notification.data.id, ownerId),
           id: bookComponentId,
           metadata: {
+            ...metadata,
             ...parsedData.metadata,
             book_component_id: parsedData.id,
             date_created: await parsedData.metadata.date_created,
