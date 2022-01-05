@@ -4,7 +4,6 @@ module.exports = [
   './server/models/book',
   './server/models/bookComponent',
   './server/models/bookComponentFile',
-  './server/models/bookComponentVersion',
   './server/models/division',
   './server/models/error',
   './server/models/file',
