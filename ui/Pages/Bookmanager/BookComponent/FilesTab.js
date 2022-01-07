@@ -273,8 +273,9 @@ const Files = ({ values = {}, canUpload }) => {
 
     if (
       convertedFile.length > 0 &&
-      (convertedFile[0].status === 'new-upload' ||
-        convertedFile[0].status === 'failed')
+      ['new-upload', 'failed', 'loading-errors'].includes(
+        convertedFile[0].status,
+      )
     ) {
       return false
     }
