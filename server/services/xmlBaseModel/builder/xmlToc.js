@@ -60,6 +60,7 @@ class XmlToc extends XmlBuilder {
               emitPI: true,
               tocEntries: div.bookComponents,
               settings: this.data.settings,
+              partBased: false,
             },
             this.context,
           )
@@ -74,6 +75,7 @@ class XmlToc extends XmlBuilder {
             settings: this.data.settings,
             group_chapters_in_parts: this.data.settings.toc
               .group_chapters_in_parts,
+            partBased: false,
           },
           this.context,
         )

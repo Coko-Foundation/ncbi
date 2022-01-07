@@ -17,7 +17,10 @@ const alphaindexPI = '<?alpha-index-location?>'
 
 class TocDiv extends XmlBuilder {
   get mainTag() {
-    return 'toc-div'
+    // class TocDiv implements the model of a container of chapters or parts, i.e Divisions of Front Matter, Body, Back Matter
+    // class TocEntry simply writes out XML for a chapter.
+    // Parts are a container in our model of chapters or parts, but NCBI want them as 'toc-entry' XML tag
+    return this.data.partBased === false ? 'toc-div' : 'toc-entry'
   }
 
   get isFragment() {
@@ -39,76 +42,24 @@ class TocDiv extends XmlBuilder {
   }
 
   get children() {
-    if (this.data.group === 'alpha-index') {
+    if (
+      this.data.group === 'alpha-index' &&
+      this.data.settings.toc.group_chapters_in_parts === false
+    ) {
       const alphaindexEntries = []
 
-      let nonPartEntries = []
-
-      // eslint-disable-next-line array-callback-return
-      this.data.tocEntries.map(entry => {
-        if (entry.componentType === 'part') {
-          // First, deal with all the chapters seen so far.
-          this.groupEntriesByFirstLetter(nonPartEntries).map(entryInner =>
-            alphaindexEntries.push(
-              new TocDiv(
-                {
-                  // Only A-Z ordering attributes on toc-div tag for books sorted by 'title' (A-Z ordering) and not grouped into parts
-                  attributes:
-                    this.data.group_chapters_in_parts === false
-                      ? [{ 'specific-use': 'alpha-index' }]
-                      : [],
-                  title: entryInner.index,
-                  tocEntries: entryInner.data,
-                  settings: this.data.settings,
-                },
-                this.context,
-              ),
-            ),
-          )
-
-          nonPartEntries = []
-
-          const contribgroup = ContribGroup.contribGroupData(
-            entry.metadata,
-            this.context,
-            true,
-          )
-
-          if (entry.secondLevel.length > 0) {
-            alphaindexEntries.push(
-              new TocDiv(
-                {
-                  attributes: [],
-                  contributors: contribgroup,
-                  title: entry.title,
-                  tocEntries: entry.secondLevel,
-                  group: this.data.group,
-                  settings: this.data.settings,
-                  group_chapters_in_parts: this.data.group_chapters_in_parts,
-                },
-                this.context,
-              ),
-            )
-          }
-        } else {
-          // Accumulate chapters, until we strike a part
-          nonPartEntries.push(entry)
-        }
-      })
-
-      // Deal with any remaining nonPartEntries.
-      this.groupEntriesByFirstLetter(nonPartEntries).map(entryInner =>
+      // Sort by first letter - this is AZ ordering on Books with no parts
+      this.groupEntriesByFirstLetter(this.data.tocEntries).map(entryInner =>
         alphaindexEntries.push(
           new TocDiv(
             {
               // Only A-Z ordering attributes on toc-div tag for books sorted by 'title' (A-Z ordering) and not grouped into parts
-              attributes:
-                this.data.group_chapters_in_parts === false
-                  ? [{ 'specific-use': 'alpha-index' }]
-                  : [],
+              // Note, we call without { group: 'alpha-index' } so we go into code flow below when this TocDiv runs
+              attributes: [{ 'specific-use': 'alpha-index' }],
               title: entryInner.index,
               tocEntries: entryInner.data,
               settings: this.data.settings,
+              partBased: false,
             },
             this.context,
           ),
@@ -128,7 +79,8 @@ class TocDiv extends XmlBuilder {
       )
     }
 
-    // All other types of sorting, except 'alpha-index'
+    // All other types of sorting, except 'alpha-index' sorting on Books not organised in parts
+    //
 
     const entries = (this.data.tocEntries || []).map(toc => {
       if (toc.componentType === 'part') {
@@ -146,6 +98,7 @@ class TocDiv extends XmlBuilder {
               tocEntries: toc.secondLevel,
               contributors: contribgroup,
               settings: this.data.settings,
+              partBased: true,
             },
             this.context,
           )
@@ -160,7 +113,6 @@ class TocDiv extends XmlBuilder {
           toc,
           settings: this.data.settings,
           tocEntries: null,
-          partBased: false,
         },
         this.context,
       )
@@ -171,7 +123,13 @@ class TocDiv extends XmlBuilder {
     const titleGroup = []
 
     if (this.data.title) {
-      titleGroup.push(new TitleGroup({ title: this.data.title }, this.context))
+      if (this.data.partBased === false) {
+        titleGroup.push(
+          new TitleGroup({ title: this.data.title }, this.context),
+        )
+      } else {
+        titleGroup.push(`<title>${this.data.title}</title>`)
+      }
     }
 
     return flatten([titleGroup, this.data.contributors].concat(entries))
@@ -182,7 +140,7 @@ class TocDiv extends XmlBuilder {
     if (
       this.data.group === 'alpha-index' &&
       this.data.emitPI === true &&
-      this.data.group_chapters_in_parts === false
+      this.data.settings.toc.group_chapters_in_parts === false
     ) {
       return `${alphaindexPI}${content.join('')}`
     }
