@@ -320,7 +320,7 @@ export const validateFilesBulkupload = (files, bookComponents = []) => {
     }
 
     if (bookComponents.filter(x => x === file.name).length) {
-      file.errors.push('Duplicate upload. File is currently converting.')
+      file.errors.push('Duplicate upload. File is currently processing.')
     }
 
     if (file.errors.length > 0) {
