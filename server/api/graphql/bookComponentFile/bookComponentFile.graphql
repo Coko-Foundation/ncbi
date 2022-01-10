@@ -1,19 +1,3 @@
-type BookComponentVersion {
-  id: ID!
-  updated: DateTime
-  created: DateTime
-  bookComponentId: ID!
-  bookId: ID!
-  sourceFile: [BookComponentFile]
-  convertedFile: BookComponentFile
-  versionName: String!
-  publishedDate: DateTime
-  status: String
-  abstract: String
-  title: String
-  metadata: MetadataBookComponent
-}
-
 type BookComponentFile {
   id: ID!
   created: DateTime
