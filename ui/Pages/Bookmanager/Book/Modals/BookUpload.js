@@ -91,12 +91,18 @@ const RowItemIcon = styled.div`
 export default ({ book }) => {
   let convertingBookComp = []
 
+  const notAllowedStatuses = [
+    'failed',
+    'publish-failed',
+    'converting',
+    'loading-preview',
+    'publishing',
+  ]
+
   if (book?.bookComponents) {
     convertingBookComp = book?.bookComponents.filter(
       x =>
-        x.status === 'converting' ||
-        x.status === 'loading-preview' ||
-        x.status === 'publishing' ||
+        notAllowedStatuses.includes(x.status) ||
         (x.convertedFile?.length > 0 &&
           x.convertedFile[0]?.status === 'loading-preview') ||
         (x.status === 'in-review' &&
@@ -105,7 +111,10 @@ export default ({ book }) => {
     )
   }
 
-  convertingBookComp = convertingBookComp.map(x => x.metadata?.filename)
+  convertingBookComp = convertingBookComp.map(x =>
+    x.metadata?.filename?.replace(/\.[^/.]+$/, ''),
+  )
+
   const { workflow } = book
 
   const {
