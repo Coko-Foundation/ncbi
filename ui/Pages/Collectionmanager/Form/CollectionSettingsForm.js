@@ -77,6 +77,7 @@ const CollectionSettingsForm = props => {
     initialFormValues,
     innerRef,
     isSaving,
+    isSysAdmin,
     onSubmit,
     showSubmitButton,
   } = props
@@ -155,23 +156,27 @@ const CollectionSettingsForm = props => {
                 </ToggleGroup>
 
                 <Toggle
-                  disabled={readOnly}
+                  disabled={readOnly || !isSysAdmin}
                   field={{
                     name: 'openAccess',
                     value: openAccess,
                   }}
                   form={formProps}
                   label="Open Access Status"
+                  locked
+                  lockPosition="left"
                 />
 
                 <Toggle
-                  disabled={readOnly}
+                  disabled={readOnly || !isSysAdmin}
                   field={{
                     name: 'UKPMC',
                     value: UKPMC,
                   }}
                   form={formProps}
                   label="UKPMC"
+                  locked
+                  lockPosition="left"
                 />
               </FormSection>
 
@@ -281,12 +286,14 @@ CollectionSettingsForm.propTypes = {
   initialFormValues: PropTypes.object,
 
   isSaving: PropTypes.bool,
+  isSysAdmin: PropTypes.bool,
   showSubmitButton: PropTypes.bool,
 }
 
 CollectionSettingsForm.defaultProps = {
   initialFormValues: {},
   isSaving: false,
+  isSysAdmin: false,
   showSubmitButton: false,
 }
 

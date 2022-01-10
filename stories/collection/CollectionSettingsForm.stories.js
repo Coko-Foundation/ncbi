@@ -5,8 +5,9 @@ import React, { useRef } from 'react'
 
 import CollectionSettingsForm from '../../ui/Pages/Collectionmanager/Form/CollectionSettingsForm'
 
-export const Base = () => (
+export const Base = args => (
   <CollectionSettingsForm
+    {...args}
     onSubmit={values => console.log(values)}
     showSubmitButton
   />
