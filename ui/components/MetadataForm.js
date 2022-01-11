@@ -159,8 +159,8 @@ const handleShow = (
     abstractGraphic: isWord,
     alternativeTitle: isBook,
     applyCoverToBooks: isCollection,
-    applyPermissions: isCollection,
-    applyPublisherToBooks: isCollection,
+    applyPermissions: isCollection && isBookSeriesCollection,
+    applyPublisherToBooks: isCollection && isBookSeriesCollection,
     authors: isChapterProcessed,
     bcmsId: isBook,
     bookSourceType: isBook,
@@ -549,7 +549,12 @@ const CollectionMetatadataForm = props => {
   }
 
   const NoteEnhanced = noteProps => (
-    <Note disabled={readOnly} variant={notesVariant} {...noteProps} />
+    <Note
+      disabled={readOnly}
+      isFundedCollection={isFundedCollection}
+      variant={notesVariant}
+      {...noteProps}
+    />
   )
 
   const appliedTag = (
