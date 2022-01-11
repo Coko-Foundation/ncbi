@@ -54,7 +54,11 @@ const commonOptions = [
   { label: 'Generic', value: 'generic' },
 ]
 
-const collectionOptions = commonOptions
+const fundedCollectionOptions = commonOptions
+
+const bookSeriesCollectionOptions = commonOptions.filter(
+  o => o.value !== 'courtesy-note',
+)
 
 const chapterProcessedOptions = [
   ...commonOptions,
@@ -68,13 +72,16 @@ const chapterProcessedOptions = [
 ]
 
 const NotesContainer = props => {
-  const { remove, form, name, disabled, variant } = props
+  const { remove, form, name, disabled, variant, isFundedCollection } = props
 
   const arrayValues = cloneDeep(form.values.notes || [])
   const { s } = useContext(ConstantsContext)
 
   let typeOptions = []
-  if (variant === 'collection') typeOptions = collectionOptions
+  if (variant === 'collection' && !isFundedCollection)
+    typeOptions = bookSeriesCollectionOptions
+  if (variant === 'collection' && isFundedCollection)
+    typeOptions = fundedCollectionOptions
   if (variant === 'chapterProcessed') typeOptions = chapterProcessedOptions
   const noteTypeOptions = sortBy(typeOptions, 'label')
 
@@ -146,22 +153,24 @@ const NotesContainer = props => {
               required
             />
 
-            {variant === 'collection' && noteValue.type === 'courtesy-note' && (
-              <Toggle
-                description={s(
-                  'fieldDescriptions.metadataForm.applyToPDFBooks',
-                )}
-                disabled={disabled}
-                field={{
-                  name: `${noteName}.applyNotePdf`,
-                  value: noteValue.applyNotePdf,
-                }}
-                form={form}
-                label={s('form.applyToPDFBooksCollection')}
-                locked
-                lockPosition="left"
-              />
-            )}
+            {variant === 'collection' &&
+              noteValue.type === 'courtesy-note' &&
+              isFundedCollection && (
+                <Toggle
+                  description={s(
+                    'fieldDescriptions.metadataForm.applyToPDFBooks',
+                  )}
+                  disabled={disabled}
+                  field={{
+                    name: `${noteName}.applyNotePdf`,
+                    value: noteValue.applyNotePdf,
+                  }}
+                  form={form}
+                  label={s('form.applyToPDFBooksCollection')}
+                  locked
+                  lockPosition="left"
+                />
+              )}
 
             <RightAlign>
               <Button
