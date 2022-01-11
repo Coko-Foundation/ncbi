@@ -48,7 +48,7 @@ const CollectionMetadata = props => {
 
       <Modal fullSize isOpen={modalIsOpen} onClose={toggleModal}>
         <ModalHeader hideModal={toggleModal}>
-          Metadata:
+          Metadata:&nbsp;
           <DisplayInlineEditor content={data.title} />
         </ModalHeader>
 
