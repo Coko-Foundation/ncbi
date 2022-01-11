@@ -50,7 +50,7 @@ const columnTypes = {
   authorName: {
     label: 'Author name',
     key: 'givenName',
-    placeholder: 'Given name',
+    placeholder: 'Author name',
   },
 }
 

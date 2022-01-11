@@ -38,17 +38,3 @@ module.exports = {
   resolvers: Rslvs,
   typeDefs: Defs.join(' '),
 }
-
-// const user = require('./user')
-// const organisation = require('./organisation')
-// const common = require('./common')
-
-// module.exports = {
-//   resolvers: merge(
-//     {},
-//     common.resolvers,
-//     user.resolvers,
-//     organisation.resolvers,
-//   ),
-//   typeDefs: [user.typeDefs, organisation.typeDefs, common.typeDefs].join(' '),
-// }

@@ -54,7 +54,6 @@ class BookComponent extends BaseModel {
 
   static get relationMappings() {
     const { model: Book } = require('../book')
-    const { model: BookComponentVersion } = require('../bookComponentVersion')
     const { model: bookComponentFileModel } = require('../bookComponentFile')
     const { model: FileModel } = require('../file')
     const { model: Division } = require('../division')
@@ -87,14 +86,6 @@ class BookComponent extends BaseModel {
         },
         modelClass: bookComponentFileModel,
         relation: BaseModel.HasManyRelation,
-      },
-      fileVersions: {
-        join: {
-          from: 'book_component.book_component_version_id',
-          to: 'book_component_version.book_component_id',
-        },
-        modelClass: BookComponentVersion,
-        relation: Model.HasManyRelation,
       },
       owner: {
         join: {
