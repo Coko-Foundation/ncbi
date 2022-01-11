@@ -569,8 +569,7 @@ const BookManagerPage = () => {
   }
 
   const canDragItemsInDivision =
-    data.getBook.settings?.toc?.order_chapters_by === 'manual' &&
-    data.getBook.workflow !== 'xml'
+    data.getBook.settings?.toc?.order_chapters_by === 'manual'
 
   const disableReloadPreview = item => {
     const { convertedFile, sourceFiles, status: thisStatus } = item
