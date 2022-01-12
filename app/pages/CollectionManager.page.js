@@ -1,6 +1,8 @@
 import React, { useContext } from 'react'
 import { useQuery, useMutation } from '@apollo/client'
 import { useParams } from 'react-router-dom'
+import cloneDeep from 'lodash/cloneDeep'
+import omit from 'lodash/omit'
 
 import {
   GET_COLLECTION,
@@ -85,8 +87,17 @@ const CollectionManager = () => {
   }
 
   const saveCollectionMetadata = async values => {
+    let submittedValues = cloneDeep(values)
+
+    if (
+      values.cover?.id &&
+      values.cover.id === data?.getCollection.fileCover?.id
+    ) {
+      submittedValues = omit(submittedValues, 'cover')
+    }
+
     const transformedValues = await collectionMetadataToCollectionAPI(
-      values,
+      submittedValues,
       PAGE,
     )
 

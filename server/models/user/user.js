@@ -3,8 +3,9 @@ const {
 } = require('@pubsweet/model-user')
 
 const { ValidationError } = require('@pubsweet/errors')
-const { TeamMember } = require('@pubsweet/models')
 const { logger } = require('@coko/server')
+
+const TeamMember = require('../team/teamMember')
 
 class NcbiUser extends User {
   static get virtualAttributes() {

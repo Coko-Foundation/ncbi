@@ -5,7 +5,7 @@ const uniqBy = require('lodash/uniqBy')
 const startsWith = require('lodash/startsWith')
 const { useTransaction } = require('@coko/server')
 
-const { Book, Collection, DashboardView } = require('@pubsweet/models')
+const { Book, Collection, DashboardView, File } = require('@pubsweet/models')
 
 const { SearchService, Domain } = require('../../../services')
 
@@ -24,12 +24,8 @@ const getCollections = async (_, args, ctx) => {
 }
 
 /* eslint-disable no-param-reassign */
-const getCollection = async (_, { id }, ctx) => {
-  const collection = await Collection.query().findOne({ id })
-  //  const book = await (await Book.query().findOne({ id })).getDivisions()
-  const { fileCover } = await collection.getFile()
-  return { ...collection, fileCover }
-}
+const getCollection = async (_, { id }, ctx) =>
+  Collection.query().findById(id).throwIfNotFound()
 
 const updateCollection = async (_, { id, input }, ctx) => {
   const domain = new Domain({ id, input })
@@ -218,6 +214,9 @@ const getFundedCollectionsOfOtherOrganisations = (_, { organisationId }) => {
     .orderBy('organisations.name')
 }
 
+const collectionFileCover = async collection =>
+  File.query().findById(collection.fileCover)
+
 module.exports = {
   Collection: {
     // async teams(collection, _, ctx) {
@@ -291,6 +290,7 @@ module.exports = {
         },
       })
     },
+    fileCover: collectionFileCover,
   },
   BookCollection: {
     // eslint-disable-next-line no-underscore-dangle

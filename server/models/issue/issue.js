@@ -7,7 +7,8 @@ class Issue extends BaseModel {
   }
 
   static get relationMappings() {
-    const { User, Comment } = require('@pubsweet/models')
+    const User = require('../user/user')
+    const Comment = require('../comment/comment')
 
     return {
       comments: {
