@@ -2,7 +2,7 @@
 import React, { useContext, useState } from 'react'
 import moment from 'moment'
 import styled from 'styled-components'
-import { Redirect } from 'react-router-dom'
+import { Redirect, useHistory } from 'react-router-dom'
 
 import { grid } from '@pubsweet/ui-toolkit'
 
@@ -14,6 +14,8 @@ import ConstantsContext from '../../../app/constantsContext'
 
 import CurrentUserContext from '../../../app/userContext'
 import Select from '../../components/common/Select'
+
+import { RetryBulk } from './BulkActions'
 
 const Root = styled.div`
   display: flex;
@@ -47,17 +49,26 @@ const Filter = styled(Select)`
 `
 
 const ChaptersPanel = props => {
+  const history = useHistory()
   const { currentUser } = useContext(CurrentUserContext)
   const [selectedStatus, setSelectedStatus] = useState('converting')
 
   const columns = [
+    {
+      cellRenderer: () => ({ cellData }) => <span>BCMS{cellData}</span>,
+      dataKey: 'alias',
+      dynamicHeight: true,
+      disableSort: true,
+      label: 'BCMS Id',
+      width: 100,
+    },
     {
       cellRenderer: () => ({ cellData }) => <span>{cellData}</span>,
       dataKey: 'id',
       dynamicHeight: true,
       disableSort: true,
       label: 'BookComponent Id',
-      width: 200,
+      width: 250,
     },
     {
       cellRenderer: () => ({ cellData }) => <span>{cellData}</span>,
@@ -95,26 +106,7 @@ const ChaptersPanel = props => {
       dataKey: 'created',
       disableSort: true,
       label: 'Last Created',
-      width: 100,
-    },
-    {
-      cellRenderer: () => ({ cellData, rowData }) => (
-        <span>
-          <a
-            href={`/organizations/${rowData.organisationId}/bookmanager/${rowData.bookId}/${rowData.bookComponentVersionId}`}
-            onClick={e => e.stopPropagation()}
-            rel="noreferrer"
-            target="_blank"
-          >
-            Chapter url
-          </a>
-        </span>
-      ),
-      dataKey: '',
-      dynamicHeight: true,
-      disableSort: true,
-      label: 'URL',
-      width: 100,
+      width: 150,
     },
     {
       cellRenderer: () => ({ rowData }) => (
@@ -188,26 +180,6 @@ const ChaptersPanel = props => {
       label: 'Options',
       width: 150,
     },
-    {
-      cellRenderer: () => ({ rowData }) => (
-        <span>{rowData?.notification?.timeout}</span>
-      ),
-      dataKey: 'timeout',
-      dynamicHeight: true,
-      disableSort: true,
-      label: 'TimeOut',
-      width: 100,
-    },
-    {
-      cellRenderer: () => ({ rowData }) => (
-        <span>{rowData?.notification?.timeout}</span>
-      ),
-      dataKey: 'timeout',
-      dynamicHeight: true,
-      disableSort: true,
-      label: 'Actions',
-      width: 100,
-    },
   ]
 
   const { s } = useContext(ConstantsContext)
@@ -239,7 +211,8 @@ const ChaptersPanel = props => {
         pushRightAfter={-1}
         query={query.GET_CHAPTERS_OVERVIEW}
         target="getChaptersOverview"
-        tools={{ right: [] }}
+        toolBarProps={{ status: selectedStatus }}
+        tools={{ left: [], right: [RetryBulk] }}
         variables={{
           input: {
             skip: 0,
@@ -276,7 +249,17 @@ const ChaptersPanel = props => {
               key="table"
               loadedData={loadedData}
               noDataMessage={s('pages.noOrg')}
+              // eslint-disable-next-line no-shadow
+              onColumnClick={props => {
+                if (props.dataKey === 'id') props.event.stopPropagation()
+              }}
+              onRowClick={({ rowData, event, index }) => {
+                history.push(
+                  `/organizations/${rowData.organisationId}/bookmanager/${rowData.bookId}/${rowData.bookComponentVersionId}`,
+                )
+              }}
               selectedRows={selectedRows}
+              // eslint-disable-next-line no-shadow
               setSelectedRows={setSelectedRows}
             />
           )

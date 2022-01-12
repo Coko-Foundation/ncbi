@@ -887,6 +887,14 @@ mutation publishBookComponents(
   }
 `
 
+const RETRY = gql`
+  mutation retry($bookComponents: [ID!]) {
+    retry(bookComponents: $bookComponents) {
+      ${bookComponent}
+    }
+  }
+`
+
 const NEW_BOOK_COMPONENT_VERSION = gql`
 mutation createNewPublishedVersion($id: ID!) {
   createNewPublishedVersion(id:$id){
@@ -1355,4 +1363,5 @@ export default {
   UPDATE_ISSUE,
   COMMENTS_SUBSCRIPTION,
   GET_ORGANIZATION,
+  RETRY,
 }

@@ -239,6 +239,9 @@ const uploadConvertFiles = async (
 }
 
 const submitBookComponents = async (_, { bookComponents }, context) => {
+  const user = await User.query().findById(context.user)
+  const isSysAdmin = user.hasGlobalRole('sysAdmin')
+
   return await useTransaction(async trx => {
     const pubsub = await getPubsub()
 
@@ -259,7 +262,8 @@ const submitBookComponents = async (_, { bookComponents }, context) => {
         if (
           bcf &&
           bcf.some(f => f.status !== 'new-upload' && f.status !== 'failed') &&
-          book.workflow !== 'pdf'
+          book.workflow !== 'pdf' &&
+          !isSysAdmin
         ) {
           return null
         }
@@ -582,6 +586,26 @@ const publishBookComponents = async (_, { bookComponent }, ctx) => {
   return publishedBookComponents.filter(d => !!d)
 }
 
+const retry = async (_, { bookComponents }, ctx) => {
+  // eslint-disable-next-line no-plusplus
+  for (let i = 0, len = bookComponents.length; i < len; i++) {
+    // eslint-disable-next-line no-shadow
+    const { retry } = await NcbiNotificationMessage.query().findOne({
+      bookComponentId: bookComponents[i],
+    })
+
+    await NcbiNotificationMessage.query()
+      .patch({ retry: parseInt(retry, 10) + 1 })
+      .findOne({
+        bookComponentId: bookComponents[i],
+      })
+      .orderBy('created', 'desc')
+      .debug()
+  }
+
+  return []
+}
+
 const addBookComponent = async (_, { id: bookId, input }, context) => {
   const division = await Division.query().findOne({ bookId, label: 'body' })
 
@@ -703,6 +727,7 @@ module.exports = {
     updateBookComponentOrder,
     updateBookComponents,
     uploadConvertFiles,
+    retry,
     uploadFile,
     submitBookComponents,
   },

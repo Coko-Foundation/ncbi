@@ -43,13 +43,13 @@ class PackageCollection {
           name,
         } = await packageInstance.buildPackage(transaction)
 
-        const savedJobQueue = await NcbiNotificationMessage.query(
-          transaction,
-        ).insert({
-          jobId: packageInstance.data[packageInstance.id],
-          packageType,
-          options: JSON.stringify(options),
-        })
+        const savedJobQueue = await NcbiNotificationMessage.query(transaction)
+          .insert({
+            jobId: packageInstance.data[packageInstance.id],
+            packageType,
+            options: JSON.stringify(options),
+          })
+          .debug()
 
         const destFolder = `${packageInstance.path()}${name}`
 
