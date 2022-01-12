@@ -321,6 +321,16 @@ const defaultInitialValues = {
   wholeBookSourceType: null,
 }
 
+function validateLicense(val, { parent }) {
+  const { openAccessLicense } = parent
+
+  if (openAccessLicense) {
+    return !!val
+  }
+
+  return true
+}
+
 const makeValidations = (variant, submissionType) => {
   const isChapterProcessed =
     variant === 'book' && submissionType === 'chapterProcessed'
@@ -432,7 +442,26 @@ const makeValidations = (variant, submissionType) => {
     wholeBookSourceType:
       isCollection &&
       yup.string().nullable().required('Whole book source type is required'),
-
+    licenseType:
+      (isCollection || isChapterProcessed) &&
+      yup
+        .string()
+        .nullable()
+        .test(
+          'license-type-valid',
+          'License type is required',
+          validateLicense,
+        ),
+    licenseStatement:
+      (isCollection || isChapterProcessed) &&
+      yup
+        .string()
+        .nullable()
+        .test(
+          'license-statement-valid',
+          'License statement is required',
+          validateLicense,
+        ),
     notes:
       (isCollection || isChapterProcessed) &&
       yup
@@ -528,7 +557,9 @@ const CollectionMetatadataForm = props => {
   const { s } = useContext(ConstantsContext)
   const initialValues = merge({}, defaultInitialValues, initialFormValues)
   const readOnly = isSaving
+
   const validations = makeValidations(variant, submissionType)
+
   const isWholeBook = variant === 'book' && submissionType === 'wholeBook'
 
   const titleSectionLabel =
@@ -1160,6 +1191,7 @@ const CollectionMetatadataForm = props => {
                       form={formProps}
                       label={s('form.licenseType')}
                       options={transformedLicenseTypeOptions}
+                      required={values.openAccessLicense}
                     />
                   )}
 
@@ -1170,10 +1202,12 @@ const CollectionMetatadataForm = props => {
                       field={{
                         name: 'licenseStatement',
                         value: values.licenseStatement,
+                        required: values.openAccessLicense,
                       }}
                       form={formProps}
                       label={s('form.licenseStatement')}
                       name="licenseStatement"
+                      required={values.openAccessLicense}
                     />
                   )}
 
