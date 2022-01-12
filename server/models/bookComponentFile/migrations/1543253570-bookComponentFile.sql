@@ -17,5 +17,5 @@ create table book_component_files (
   tag text,
   version_name text,
   status text,
-  copied boolean default false,
+  copied boolean default false
 );
