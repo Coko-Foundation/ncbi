@@ -14,10 +14,11 @@ const FileService = require('../../file/fileService')
 
 const logger = getRawLogger()
 class CreateTocXml {
-  async handle({ domains, data }) {
+  async handle({ domains, data = [] }) {
     // Prevent updating the toc xml file
     // in case the event is for the toc itself
-    if (data.every(bc => bc.componentType === 'toc')) return false
+    if (data.length > 0 && data.every(bc => bc.componentType === 'toc'))
+      return false
 
     for (let i = 0, len = domains.length; i < len; i++) {
       logger.info(`Create Toc for book: ${domains[i]}`)
