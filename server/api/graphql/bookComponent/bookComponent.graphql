@@ -35,6 +35,7 @@ type BookComponentOverview {
   status: String
   bookComponentVersionId: ID
   bookId: ID
+  alias: String
   organisationId: ID
   notification: Notification
 }
@@ -174,6 +175,7 @@ extend type Mutation {
     bookId: ID
   ): Book!
   publishBookComponents(bookComponent: [ID!]): [BookComponent]
+  retry(bookComponents: [ID!]): [BookComponent]
   createNewPublishedVersion(id: ID!): BookComponent!
   addBookComponent(id: ID!, input: BookPart): BookComponent!
 }
