@@ -2,7 +2,8 @@
 import React, { useContext, useState } from 'react'
 import moment from 'moment'
 import styled from 'styled-components'
-import { Redirect, useHistory } from 'react-router-dom'
+import { Redirect } from 'react-router-dom'
+import { Link } from '@pubsweet/ui'
 
 import { grid } from '@pubsweet/ui-toolkit'
 
@@ -48,19 +49,30 @@ const Filter = styled(Select)`
   }
 `
 
+const JobLink = styled(Link)`
+  margin-right: ${grid(1)};
+  padding: 10px ${grid(1)} ${grid(0.5)} ${grid(0.5)};
+`
+
 const ChaptersPanel = props => {
-  const history = useHistory()
   const { currentUser } = useContext(CurrentUserContext)
   const [selectedStatus, setSelectedStatus] = useState('converting')
 
   const columns = [
     {
-      cellRenderer: () => ({ cellData }) => <span>BCMS{cellData}</span>,
+      cellRenderer: () => ({ cellData, rowData }) => (
+        <JobLink
+          target="_blank"
+          to={`/organizations/${rowData.organisationId}/bookmanager/${rowData.bookId}/${rowData.bookComponentVersionId}`}
+        >
+          BCMS{cellData}
+        </JobLink>
+      ),
       dataKey: 'alias',
       dynamicHeight: true,
       disableSort: true,
       label: 'BCMS Id',
-      width: 100,
+      width: 200,
     },
     {
       cellRenderer: () => ({ cellData }) => <span>{cellData}</span>,
@@ -188,6 +200,28 @@ const ChaptersPanel = props => {
     return <Redirect to="/organizations" />
   }
 
+  const variables = {
+    input: {
+      skip: 0,
+      sort: { direction: 'desc', field: ['updated'] },
+      take: 50,
+      search: {
+        criteria: [
+          {
+            or: [
+              {
+                field: 'status',
+                operator: {
+                  eq: selectedStatus,
+                },
+              },
+            ],
+          },
+        ],
+      },
+    },
+  }
+
   return (
     <Root>
       <Top>
@@ -211,29 +245,13 @@ const ChaptersPanel = props => {
         pushRightAfter={-1}
         query={query.GET_CHAPTERS_OVERVIEW}
         target="getChaptersOverview"
-        toolBarProps={{ status: selectedStatus }}
-        tools={{ left: [], right: [RetryBulk] }}
-        variables={{
-          input: {
-            skip: 0,
-            sort: { direction: 'desc', field: ['updated'] },
-            take: 50,
-            search: {
-              criteria: [
-                {
-                  or: [
-                    {
-                      field: 'status',
-                      operator: {
-                        eq: selectedStatus,
-                      },
-                    },
-                  ],
-                },
-              ],
-            },
-          },
+        toolBarProps={{
+          status: selectedStatus,
+          variables,
+          queryFn: query.GET_CHAPTERS_OVERVIEW,
         }}
+        tools={{ left: [], right: [RetryBulk] }}
+        variables={variables}
       >
         {({
           checkboxColumn,
@@ -253,11 +271,7 @@ const ChaptersPanel = props => {
               onColumnClick={props => {
                 if (props.dataKey === 'id') props.event.stopPropagation()
               }}
-              onRowClick={({ rowData, event, index }) => {
-                history.push(
-                  `/organizations/${rowData.organisationId}/bookmanager/${rowData.bookId}/${rowData.bookComponentVersionId}`,
-                )
-              }}
+              onRowClick={() => {}}
               selectedRows={selectedRows}
               // eslint-disable-next-line no-shadow
               setSelectedRows={setSelectedRows}
