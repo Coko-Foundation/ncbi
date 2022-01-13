@@ -68,7 +68,11 @@ class BookComponentPreview extends HandleNcbiMessage {
       transaction: this.trx,
     })
 
-    this.bookComponent = await chapterUpdate.executeCommand('updateStatus')
+    await chapterUpdate.executeCommand('updateStatus')
+
+    this.bookComponent = await BookComponent.query(this.trx).findOne({
+      id: bookComponent.id,
+    })
 
     const divisionService = await DivisionService.getDivision(
       {
@@ -87,7 +91,7 @@ class BookComponentPreview extends HandleNcbiMessage {
         title: bookComponent.title,
       })
 
-      const bookUpdated = await Book.query(this.transaction).findOne({
+      const bookUpdated = await Book.query(this.trx).findOne({
         id: this.bookComponent.bookId,
       })
 

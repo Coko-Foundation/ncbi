@@ -24,5 +24,5 @@ export {
   OrganizationsPage,
   Organization,
   SysAdminPage,
-  ChaptersPanel,
+  JobsPanel,
 } from './Dashboard'

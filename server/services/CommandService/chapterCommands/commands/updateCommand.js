@@ -105,8 +105,10 @@ class UpdateCommand {
       division = divisions.find(div => div.label === 'body')
     }
 
-    const divisionService = new DivisionService(division, this.transaction)
-    await divisionService.addBookComponents([bc])
+    if (division.id !== bc.divisionId) {
+      const divisionService = new DivisionService(division, this.transaction)
+      await divisionService.addBookComponents([bc])
+    }
   }
 }
 
