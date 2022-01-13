@@ -14,8 +14,6 @@ const canDragComp = ({
   const { componentType, status } = row
   // always allow drag for parts and  any component in front & back Matter
   if (divisionName !== 'body' || componentType === 'part') return true
-  // if XML allow if its in settings
-  if (workflow === 'xml') return canDragItemsInDivision
 
   // Allowed list of statuses of components to drag and drop
   if (!allowedStatusesToMove.includes(status)) {
