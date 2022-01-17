@@ -1,5 +1,5 @@
 /* eslint-disable react/prop-types */
-import React, { useState } from 'react'
+import React, { useEffect, useState } from 'react'
 import { useMutation } from '@apollo/client'
 
 // import styled from 'styled-components'
@@ -8,7 +8,7 @@ import { useMutation } from '@apollo/client'
 import query from '../../Bookmanager/graphql'
 import { Button } from '../../../components'
 
-export default ({ selectedRows, status, queryFn, variables }) => {
+export default ({ selectedRows, status, queryFn, variables, loadedData }) => {
   const refetchQueries = [
     {
       query: queryFn,
@@ -31,6 +31,20 @@ export default ({ selectedRows, status, queryFn, variables }) => {
   const [retry] = useMutation(query.RETRY)
 
   const [disable, setDisable] = useState(false)
+
+  useEffect(() => {
+    let disableBoolean = false
+
+    selectedRows.forEach(id => {
+      if (!disableBoolean) {
+        const found = loadedData.find(ld => ld.id === id)
+
+        disableBoolean = found?.notification?.proccessed === false
+      }
+    })
+
+    setDisable(disableBoolean)
+  }, [selectedRows.length])
 
   return (
     <Button
@@ -77,10 +91,8 @@ export default ({ selectedRows, status, queryFn, variables }) => {
             {
               refetchQueries,
             },
-          ).then(() => setDisable(false))
+          ).then(() => window.location.reload(false))
         }
-
-        // window.location.reload(false)
       }}
     >
       Retry Action

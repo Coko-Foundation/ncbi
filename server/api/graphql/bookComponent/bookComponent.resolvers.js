@@ -595,7 +595,7 @@ const retry = async (_, { bookComponents }, ctx) => {
     })
 
     await NcbiNotificationMessage.query()
-      .patch({ retry: parseInt(retry, 10) + 1 })
+      .patch({ retry: parseInt(retry || 0, 10) + 1 })
       .findOne({
         bookComponentId: bookComponents[i],
       })
