@@ -36,7 +36,12 @@ class BookXmlConversion extends BookComponentConversion {
 
         metadata: {
           ...book.metadata,
-          ...pick(parsedData.metadata, ['doi', 'volume']),
+          ...pick(parsedData.metadata, [
+            'doi',
+            'volume',
+            'pub_name',
+            'pub_loc',
+          ]),
           pubDate: {
             ...pubDate,
             ...pick(parsedData.metadata, ['dateType', 'publicationFormat']),
