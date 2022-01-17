@@ -111,9 +111,10 @@ export default ({ book }) => {
     )
   }
 
-  convertingBookComp = convertingBookComp.map(x =>
-    x.metadata?.filename?.replace(/\.[^/.]+$/, ''),
-  )
+  convertingBookComp = convertingBookComp.map(x => ({
+    filename: x.metadata?.filename?.replace(/\.[^/.]+$/, ''),
+    status: x.status,
+  }))
 
   const { workflow } = book
 
