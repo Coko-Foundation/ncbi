@@ -85,7 +85,7 @@ class CollectionsMeta extends XmlBuilder {
 
     const editorContribs = this.data.metadata.editor.map(editor => {
       return editor.givenName
-        ? `<contrib contrib-type="editor"><name><surname>${editor.surname}</surname><given-names>${editor.givenName}</given-names></name><role>${editor.role}</role></contrib>`
+        ? `<contrib contrib-type="editor"><name><surname>${editor.surname}</surname><given-names>${editor.givenName}</given-names></name><role>${editor.role}</role><degrees>${editor.degrees}</degrees></contrib>`
         : ''
     })
 

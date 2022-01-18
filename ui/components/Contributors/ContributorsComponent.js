@@ -82,7 +82,7 @@ const variants = {
   },
   seriesEditors: {
     label: 'Series editors',
-    columns: [surname, givenName, role],
+    columns: [surname, givenName, role, degrees],
   },
   authors: {
     label: 'Authors',

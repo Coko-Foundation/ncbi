@@ -53,6 +53,7 @@ const GET_COLLECTION = gql`
           givenName
           surname
           role
+          degrees
         }
         notes {
           type
@@ -214,6 +215,7 @@ const UPDATE_CUSTOM_GROUP_ORDER = gql`
           givenName
           surname
           role
+          degrees
         }
         notes {
           type

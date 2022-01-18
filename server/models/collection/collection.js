@@ -147,6 +147,7 @@ class Collection extends BaseModel {
                   givenName: stringNullable,
                   surname: stringNullable,
                   role: stringNullable,
+                  degrees: stringNullable,
                 },
               },
               type: 'array',
