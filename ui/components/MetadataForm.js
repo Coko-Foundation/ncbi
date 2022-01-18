@@ -339,6 +339,12 @@ const makeValidations = (variant, submissionType) => {
 
   const isWholeBook = variant === 'book' && submissionType === 'wholeBook'
 
+  const validateEditors = rows => {
+    const missing = rows.find(row => !(row.surname && row.givenName))
+    if (missing) return false
+    return true
+  }
+
   const validateContributors = rows => {
     // find a field in any row that is empty
     const missing = rows.find(row => Object.keys(row).find(key => !row[key]))
@@ -520,8 +526,8 @@ const makeValidations = (variant, submissionType) => {
         .of(yup.object())
         .test(
           'series-editors-test',
-          'Please fill out all fields',
-          validateContributors,
+          'Please fill out all given names and surnames',
+          validateEditors,
         ),
     collaborativeAuthors:
       (isCollection || isChapterProcessed) &&
@@ -540,8 +546,8 @@ const makeValidations = (variant, submissionType) => {
         .of(yup.object())
         .test(
           'authors-test',
-          'Please fill out all fields',
-          validateContributors,
+          'Please fill out all given names and surnames',
+          validateEditors,
         ),
     editors:
       isChapterProcessed &&
@@ -550,8 +556,8 @@ const makeValidations = (variant, submissionType) => {
         .of(yup.object())
         .test(
           'editors-test',
-          'Please fill out all fields',
-          validateContributors,
+          'Please fill out all given names and surnames',
+          validateEditors,
         ),
   }
 

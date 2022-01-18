@@ -78,6 +78,7 @@ const COLLECTION_FIELDS = gql`
         givenName
         surname
         role
+        degrees
       }
       issn
       licenseStatement
