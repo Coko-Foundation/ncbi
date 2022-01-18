@@ -110,19 +110,77 @@ const reducer = (state, action) => {
       break
     }
 
+    case 'setStartMonth': {
+      let inputValue = action.payload.value
+      if (Number.isNaN(inputValue)) inputValue = ''
+      if (inputValue > 12 && inputValue !== '') inputValue = '12'
+      if (inputValue < 0 && inputValue !== '') inputValue = '01'
+
+      newState = {
+        startMonth: inputValue,
+        startYear: state.startYear,
+        endMonth: state.endMonth,
+        endYear: state.endYear,
+      }
+
+      break
+    }
+
+    case 'setEndMonth': {
+      let inputValue = action.payload.value
+      if (Number.isNaN(inputValue)) inputValue = ''
+      if (inputValue > 12 && inputValue !== '') inputValue = '12'
+      if (inputValue < 0 && inputValue !== '') inputValue = '01'
+
+      newState = {
+        startMonth: state.startMonth,
+        startYear: state.startYear,
+        endMonth: inputValue,
+        endYear: state.endYear,
+      }
+
+      break
+    }
+
     case 'setStartYear': {
       let inputValue = action.payload.value
       if (Number.isNaN(inputValue) || inputValue < 0) inputValue = ''
+
       // if (inputValue < 1900 && inputValue !== '') inputValue = 1900
-      newState = { startYear: inputValue, endYear: state.endYear }
+      newState = {
+        startYear: inputValue,
+        endYear: state.endYear,
+        startMonth: state.startMonth,
+        endMonth: state.endMonth,
+      }
+
       break
     }
 
     case 'setEndYear': {
       let inputValue = action.payload.value
       if (Number.isNaN(inputValue) || inputValue < 0) inputValue = ''
+
       // if (inputValue < 1900 && inputValue !== '') inputValue = 1900
-      newState = { startYear: state.startYear, endYear: inputValue }
+      newState = {
+        startYear: state.startYear,
+        endYear: inputValue,
+        startMonth: state.startMonth,
+        endMonth: state.endMonth,
+      }
+
+      break
+    }
+
+    case 'onBlurStartMonth': {
+      const inputValue = action.payload.value
+      newState = { ...state, startMonth: get2DigitNumber(inputValue) }
+      break
+    }
+
+    case 'onBlurEndMonth': {
+      const inputValue = action.payload.value
+      newState = { ...state, endMonth: get2DigitNumber(inputValue) }
       break
     }
 
@@ -131,7 +189,7 @@ const reducer = (state, action) => {
 
       newState = !isDateRange
         ? { day: '', month: '', year: '' }
-        : { startYear: '', endYear: '' }
+        : { startMonth: '', startYear: '', endMonth: '', endYear: '' }
 
       break
     }
@@ -144,7 +202,12 @@ const reducer = (state, action) => {
 
       newState = !isDateRange
         ? { day: thisDay, month: thisMonth, year: thisyear }
-        : { startYear: thisyear, endYear: thisyear }
+        : {
+            startMonth: thisMonth,
+            startYear: thisyear,
+            endMonth: thisMonth,
+            endYear: thisyear,
+          }
 
       break
     }
@@ -255,6 +318,22 @@ const DateInput = ({
       type: 'setStartYear',
     })
 
+  const handleStartMonthChange = event =>
+    dispatch({
+      payload: {
+        value: event.target.value,
+      },
+      type: 'setStartMonth',
+    })
+
+  const handleEndMonthChange = event =>
+    dispatch({
+      payload: {
+        value: event.target.value,
+      },
+      type: 'setEndMonth',
+    })
+
   const handleEndYearChange = event =>
     dispatch({
       payload: {
@@ -269,6 +348,22 @@ const DateInput = ({
       payload: {
         isDateRange,
       },
+    })
+
+  const handleStartMonthBlur = event =>
+    dispatch({
+      payload: {
+        value: event.target.value,
+      },
+      type: 'onBlurStartMonth',
+    })
+
+  const handleEndMonthBlur = event =>
+    dispatch({
+      payload: {
+        value: event.target.value,
+      },
+      type: 'onBlurEndMonth',
     })
 
   const handleOnKeyDownToday = event => {
@@ -335,12 +430,30 @@ const DateInput = ({
           <>
             <TextFieldUI
               disabled={disabled}
+              onBlur={handleStartMonthBlur}
+              onChange={handleStartMonthChange}
+              placeholder="MM"
+              validationStatus={validationStatus}
+              value={state?.startMonth || ''}
+            />{' '}
+            <Separator>{separator}</Separator>
+            <TextFieldUI
+              disabled={disabled}
               onChange={handleStartYearChange}
               placeholder="YYYY"
               validationStatus={validationStatus}
               value={state?.startYear || ''}
             />
-            -
+            <Separator>-</Separator>
+            <TextFieldUI
+              disabled={disabled}
+              onBlur={handleEndMonthBlur}
+              onChange={handleEndMonthChange}
+              placeholder="MM"
+              validationStatus={validationStatus}
+              value={state?.endMonth || ''}
+            />{' '}
+            <Separator>{separator}</Separator>
             <TextFieldUI
               disabled={disabled}
               onChange={handleEndYearChange}

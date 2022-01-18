@@ -95,7 +95,9 @@ type Date {
 
 type DateRange {
   startYear: String
+  startMonth: String
   endYear: String
+  endMonth: String
 }
 
 type MetadataBookUser {
@@ -286,7 +288,9 @@ input DateValueInput {
 
 input DateRangeInput {
   startYear: String
+  startMonth: String
   endYear: String
+  endMonth: String
 }
 
 input MetadataBookUserInput {

@@ -108,7 +108,9 @@ class Collection extends BaseModel {
               },
               dateRange: {
                 startYear: null,
+                startMonth: null,
                 endYear: null,
+                endMonth: null,
               },
               dateType: null,
               publicationFormat: null,
@@ -185,7 +187,9 @@ class Collection extends BaseModel {
                 },
                 dateRange: {
                   startYear: null,
+                  startMonth: null,
                   endYear: null,
+                  endMonth: null,
                 },
                 dateType: null,
                 publicationFormat: null,
@@ -210,11 +214,15 @@ class Collection extends BaseModel {
                   additionalProperties: false,
                   default: {
                     startYear: null,
+                    startMonth: null,
                     endYear: null,
+                    endMonth: null,
                   },
                   properties: {
                     startYear: stringNullableDefaultNull,
+                    startMonth: stringNullableDefaultNull,
                     endYear: stringNullableDefaultNull,
+                    endMonth: stringNullableDefaultNull,
                   },
                 },
                 dateType: {
