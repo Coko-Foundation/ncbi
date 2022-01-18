@@ -47,6 +47,7 @@ class CollectionsMeta extends XmlBuilder {
             date: {
               ...this.data.metadata.pubDate.date,
               year: this.data.metadata.pubDate.dateRange.startYear,
+              month: this.data.metadata.pubDate.dateRange.startMonth,
             },
           },
         },
@@ -63,6 +64,7 @@ class CollectionsMeta extends XmlBuilder {
               date: {
                 ...this.data.metadata.pubDate.date,
                 year: this.data.metadata.pubDate.dateRange.endYear,
+                month: this.data.metadata.pubDate.dateRange.endMonth,
               },
             },
           },

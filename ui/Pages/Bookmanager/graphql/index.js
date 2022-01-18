@@ -468,7 +468,9 @@ const GET_BOOK_USERS = gql`
             year
           }
           dateRange {
+            startMonth
             startYear
+            endMonth
             endYear
           }
         }
@@ -538,9 +540,11 @@ const UPDATE_BOOK = gql`
             year
           }
           dateRange {
+            startMonth
             startYear
+            endMonth
             endYear
-          }
+      }
         }  
         pub_loc
         pub_name

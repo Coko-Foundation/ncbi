@@ -63,6 +63,7 @@ class BookMeta extends XmlBuilder {
               date: {
                 ...this.data.metadata.pubDate.date,
                 year: this.data.metadata.pubDate.dateRange.startYear,
+                month: this.data.metadata.pubDate.dateRange.startMonth,
               },
             },
           },
@@ -79,6 +80,7 @@ class BookMeta extends XmlBuilder {
                 date: {
                   ...this.data.metadata.pubDate.date,
                   year: this.data.metadata.pubDate.dateRange.endYear,
+                  month: this.data.metadata.pubDate.dateRange.startMonth,
                 },
               },
             },

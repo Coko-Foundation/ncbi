@@ -366,7 +366,9 @@ const makeValidations = (variant, submissionType) => {
       yup
         .object()
         .shape({
+          startMonth: yup.string().nullable(),
           startYear: yup.string().nullable(),
+          endMonth: yup.string().nullable(),
           endYear: yup.string().nullable(),
         })
         .test(
@@ -382,15 +384,31 @@ const makeValidations = (variant, submissionType) => {
 
             let isValid = false
 
+            // validate rage is either first year only (can include month), years range, or month-year range
             if (isDateRange) {
-              const { startYear, endYear } = val
+              const { startMonth, startYear, endMonth, endYear } = val
 
-              if (endYear) {
-                isValid =
-                  moment(startYear, 'YYYY', true).isValid() &&
-                  moment(endYear, 'YYYY', true).isValid()
+              if (endYear || endMonth) {
+                if (startMonth || endMonth) {
+                  isValid =
+                    moment(
+                      `${startMonth} ${startYear}`,
+                      'MM YYYY',
+                      true,
+                    ).isValid() &&
+                    moment(`${endMonth} ${endYear}`, 'MM YYYY', true).isValid()
+                } else {
+                  isValid =
+                    moment(startYear, 'YYYY', true).isValid() &&
+                    moment(endYear, 'YYYY', true).isValid()
+                }
               } else {
-                isValid = moment(startYear, 'YYYY', true).isValid()
+                isValid =
+                  moment(
+                    `${startMonth} ${startYear}`,
+                    'MM YYYY',
+                    true,
+                  ).isValid() || moment(`${startYear}`, 'YYYY', true).isValid()
               }
             }
 
@@ -418,14 +436,32 @@ const makeValidations = (variant, submissionType) => {
         )
         .test(
           'date-range-valid',
-          'End year should be the same or later than start year',
+          'End date should be the same or later than start date',
           function validateDateOfPublication(val, { parent }) {
             const { publicationDateType } = parent
             const isDateRange = publicationDateType?.split('-')[0] === 'pubr'
             if (!isDateRange) return true
+            const { startMonth, startYear, endMonth, endYear } = val
+            const isValid = !!startYear
 
-            const { startYear, endYear } = val
-            const isValid = endYear ? startYear <= endYear : true
+            //  if we have months
+            if (startMonth && endMonth) {
+              if (startYear < endYear) {
+                return true
+              }
+
+              if (startYear === endYear) {
+                return startMonth <= endMonth
+              }
+
+              return false
+            }
+
+            //  if we have end year (no months)
+            if (endYear) {
+              return startYear <= endYear
+            }
+
             return isValid
           },
         ),

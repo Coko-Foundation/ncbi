@@ -29,7 +29,9 @@ const COLLECTION_FIELDS = gql`
             }
             dateRange {
               startYear
+              startMonth
               endYear
+              endMonth
             }
             dateType
             publicationFormat
@@ -95,7 +97,9 @@ const COLLECTION_FIELDS = gql`
       pubDate {
         dateRange {
           startYear
+          startMonth
           endYear
+          endMonth
         }
         dateType
         publicationFormat
@@ -161,7 +165,9 @@ const COLLECTION_FIELDS = gql`
           }
           dateRange {
             startYear
+            startMonth
             endYear
+            endMonth
           }
         }
       }

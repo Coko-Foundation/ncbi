@@ -153,7 +153,9 @@ class Book extends BaseModel {
               },
               dateRange: {
                 startYear: null,
+                startMonth: null,
                 endYear: null,
+                endMonth: null,
               },
               dateType: null,
               publicationFormat: null,
@@ -276,7 +278,9 @@ class Book extends BaseModel {
                 },
                 dateRange: {
                   startYear: null,
+                  startMonth: null,
                   endYear: null,
+                  endMonth: null,
                 },
               },
               properties: {
@@ -299,11 +303,15 @@ class Book extends BaseModel {
                   additionalProperties: false,
                   default: {
                     startYear: null,
+                    startMonth: null,
                     endYear: null,
+                    endMonth: null,
                   },
                   properties: {
+                    startMonth: stringNullable,
                     startYear: stringNullable,
                     endYear: stringNullable,
+                    endMonth: stringNullable,
                   },
                 },
                 dateType: {
