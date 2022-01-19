@@ -27,6 +27,8 @@ exports.up = async knex => {
       'volume',
     ]
 
+    const contributorFields = ['author', 'editor', 'collaborativeAuthors']
+
     return useTransaction(async trx => {
       const bookComponents = await BookComponent.query(trx)
 
@@ -34,6 +36,12 @@ exports.up = async knex => {
         bookComponents.map(bookComponent => {
           const { metadata: existingMetadata } = bookComponent
           const modifiedMetadata = { ...existingMetadata }
+
+          contributorFields.forEach(field => {
+            if (!Array.isArray(existingMetadata[field])) {
+              modifiedMetadata[field] = []
+            }
+          })
 
           // deconstruct existing abstract objects into separate fields
           // abstract.text does not need assignment, since it already exists
