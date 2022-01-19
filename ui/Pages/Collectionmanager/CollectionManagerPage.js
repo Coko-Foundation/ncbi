@@ -66,6 +66,7 @@ const CollectionManagerPage = props => {
     isUpdatingCollection,
     loading,
     saveCollectionSettings,
+    searchGranthub,
     templates,
     templatesLoading,
     updateCollectionMetadata,
@@ -215,6 +216,7 @@ const CollectionManagerPage = props => {
               isBookSeriesCollection={isBookSeriesCollection}
               isFundedCollection={isFundedCollection}
               isSaving={isUpdatingCollection}
+              searchGranthub={searchGranthub}
               update={updateCollectionMetadata}
             />
 

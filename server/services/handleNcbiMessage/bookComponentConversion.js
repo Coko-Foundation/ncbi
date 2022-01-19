@@ -4,6 +4,7 @@ const {
   Book,
 } = require('@pubsweet/models')
 
+const omit = require('lodash/omit')
 const { pubsubManager } = require('pubsweet-server')
 
 const HandleNcbiMessage = require('./handleNcbiMessage')
@@ -54,7 +55,13 @@ class BookComponentConversion extends HandleNcbiMessage {
           id: bookComponentId,
           metadata: {
             ...metadata,
-            ...parsedData.metadata,
+            ...omit(parsedData.metadata, ['title', 'abstract']),
+            abstractId: parsedData.metadata.abstract
+              ? parsedData.metadata.abstract.id
+              : null,
+            abstractTitle: parsedData.metadata.abstract
+              ? parsedData.metadata.abstract.title
+              : null,
             book_component_id: parsedData.id,
             date_created: await parsedData.metadata.date_created,
             date_updated: await parsedData.metadata.date_updated,
@@ -69,7 +76,7 @@ class BookComponentConversion extends HandleNcbiMessage {
             section_details: (
               (parsedData.body || parsedData.namedBookPartBody || {}).section ||
               []
-            ).map(sec => [{ id: sec.id, title: sec.title, label: sec.label }]),
+            ).map(sec => ({ id: sec.id, title: sec.title, label: sec.label })),
           },
           status: this.notification.hasErrors() ? 'conversion-errors' : status,
           title: parsedData.metadata.title,

@@ -14,6 +14,7 @@ import {
 import Button from '../../../components/common/Button'
 import FormSection from '../../../components/common/FormSection'
 import ConstantsContext from '../../../../app/constantsContext'
+import Granthub from '../../../components/Granthub/Granthub'
 
 // #region styled
 const Wrapper = styled.div`
@@ -40,55 +41,58 @@ const ButtonWrapper = styled.div`
   justify-content: flex-end;
   margin-top: ${grid(2)};
 `
-
 // #endregion styled
 
 // #region form-setup
-
 const defaultInitialValues = {
-  title: '',
-  subTitle: '',
   altTitle: '',
-  label: '',
-  chapterId: '',
-  bcmsId: '',
-  language: '',
-  dateOfPublication: {
-    day: '',
-    month: '',
-    year: '',
-  },
-  dateCreated: {
-    day: '',
-    month: '',
-    year: '',
-  },
-  dateUpdated: {
-    day: '',
-    month: '',
-    year: '',
-  },
-  dateRevised: {
-    day: '',
-    month: '',
-    year: '',
-  },
   authors: [],
+  bcmsId: '',
+  chapterId: '',
   collaborativeAuthors: [],
+  dateCreated: { day: '', month: '', year: '' },
+  dateOfPublication: { day: '', month: '', year: '' },
+  dateRevised: { day: '', month: '', year: '' },
+  dateUpdated: { day: '', month: '', year: '' },
   editors: [],
+  funding: [],
+  label: '',
+  language: '',
+  subTitle: '',
+  title: '',
 }
 
-const validations = yup.object().shape({})
+const validations = yup.object().shape({
+  funding: yup
+    .array()
+    .of(yup.object())
+    .test(
+      'grants-empty-row',
+      'All grant rows must have an award ID or be deleted',
+      val => !val.find(row => !row.number),
+    )
+    .test(
+      'grants-duplicate',
+      'Each grant row must have a unique award ID',
+      val => {
+        const numbers = val.map(row => row.number)
+        const deduped = new Set(numbers)
+        return !(deduped.size < numbers.length)
+      },
+    ),
+})
 // #endregion form-setup
 
 const BookComponentMetadataForm = props => {
   const {
     className,
     initialFormValues,
-    submitButtonLabel,
-    showSubmitButton,
-    onSubmit,
     innerRef,
+    isSaving,
+    onSubmit,
+    searchGranthub,
+    showSubmitButton,
+    submitButtonLabel,
   } = props
 
   const { s } = useContext(ConstantsContext)
@@ -99,12 +103,18 @@ const BookComponentMetadataForm = props => {
     initialValues.editors?.length === 0 &&
     initialValues.collaborativeAuthors?.length === 0
 
+  // the only thing that is editable is funding, so only send that up
+  const handleSubmit = values => {
+    const submitData = { funding: values.funding }
+    onSubmit(submitData)
+  }
+
   return (
     <Wrapper className={className}>
       <Formik
         initialValues={initialValues}
         innerRef={innerRef}
-        onSubmit={onSubmit}
+        onSubmit={handleSubmit}
         validationSchema={validations}
       >
         {formProps => {
@@ -284,6 +294,16 @@ const BookComponentMetadataForm = props => {
                 })}
               </FormSection>
 
+              <FormSection label="funding">
+                <Granthub
+                  awards={values.funding}
+                  disabled={isSaving}
+                  name="funding"
+                  onSearch={searchGranthub}
+                  showApply={false}
+                />
+              </FormSection>
+
               {showSubmitButton && (
                 <ButtonWrapper>
                   <Button status="primary" type="submit">
@@ -339,12 +359,15 @@ BookComponentMetadataForm.propTypes = {
       }),
     ),
   }),
+  isSaving: PropTypes.bool,
+  searchGranthub: PropTypes.func.isRequired,
   showSubmitButton: PropTypes.bool,
   submitButtonLabel: PropTypes.string,
 }
 
 BookComponentMetadataForm.defaultProps = {
   initialFormValues: {},
+  isSaving: false,
   showSubmitButton: false,
   submitButtonLabel: 'Submit',
 }

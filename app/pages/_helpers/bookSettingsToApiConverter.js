@@ -4,6 +4,7 @@ import set from 'lodash/set'
 import isNil from 'lodash/isNil'
 
 import { reverseMapperCreator } from './conversionHelpers'
+import Granthub from './Granthub'
 
 const nestedObjectList = ['collection', 'publisher']
 
@@ -27,6 +28,7 @@ const metadataMapper = {
   domain: 'domain',
   edition: 'edition',
   editors: 'metadata.editor',
+  funding: 'metadata.grants',
   isbn: 'metadata.isbn',
   licenseStatement: 'metadata.licenseStatement',
   licenseType: 'metadata.licenseType',
@@ -161,12 +163,12 @@ export const bookAPIToBookSettings = values => {
 /**
  * As it exists in the book metadata form => As it is valid in the API
  */
-export const bookMetadataToBookAPI = values => {
+export const bookMetadataToBookAPI = async (values, page) => {
   const modifiedValues = { ...values }
   const mapper = { ...metadataMapper }
 
   if (modifiedValues.notes) {
-    modifiedValues.notes = modifiedValues.notes?.filter(
+    modifiedValues.notes = modifiedValues.notes.filter(
       note => !note.fromCollection,
     )
   }
@@ -181,6 +183,17 @@ export const bookMetadataToBookAPI = values => {
     modifiedValues.datePublicationFormat = datePublicationFormat
     if (dateType === 'pub') mapper.dateOfPublication = 'metadata.pubDate.date'
     delete modifiedValues.publicationDateType
+  }
+
+  if (modifiedValues.funding) {
+    modifiedValues.funding = modifiedValues.funding.filter(
+      grant => !grant.appliedFromParent,
+    )
+
+    modifiedValues.funding = await Granthub.getAwardsForAPI(
+      modifiedValues.funding,
+      page,
+    )
   }
 
   return converter(modifiedValues, mapper)
@@ -247,6 +260,17 @@ export const bookAPIToBookMetadata = values => {
     transformed.publicationDateType = null
   } else {
     transformed.publicationDateType = `${transformed.dateType}-${transformed.datePublicationFormat}`
+  }
+
+  if (isWholeBook && data.collection?.metadata.grants?.length > 0) {
+    const appliedGrants = data.collection.metadata.grants
+      .filter(g => g.apply)
+      .map(g => ({
+        ...g,
+        appliedFromParent: true,
+      }))
+
+    transformed.funding = [...appliedGrants, ...transformed.funding]
   }
 
   delete transformed.dateType

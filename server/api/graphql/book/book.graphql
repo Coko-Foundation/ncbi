@@ -54,6 +54,7 @@ type MetadataBook {
   dateUpdated: Date
   doi: String
   editor: [MetadataBookUser!]
+  grants: [Grant!]
   isbn: String
   language: String
   licenseStatement: String
@@ -257,6 +258,7 @@ input MetadataBookInput {
   dateUpdated: DateValueInput
   doi: String
   editor: [MetadataBookUserInput!]
+  grants: [GrantInput!]
   isbn: String
   language: String
   licenseStatement: String

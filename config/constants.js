@@ -136,6 +136,10 @@ module.exports = {
     bookSettingsForm: {
       addBodyToParts:
         'Manually add body content at the part-level. Note this content will not be included in PubMed as substantive content records',
+      applyAwardBook:
+        'When on, the related field is not editable at the chapter level.',
+      applyAwardCollection:
+        'When on, the related field is not editable at the book level.',
       bookLevelAffiliationStyle:
         'Sets the presentation for book contributor information: "At-end" produces a string of all contributors followed by all affiliations; "by contrib" shows each contributor separately and is directly followed by the respective affiliation',
       bookLevelLinks:

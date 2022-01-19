@@ -2,22 +2,24 @@ import get from 'lodash/get'
 import set from 'lodash/set'
 
 import { reverseMapperCreator } from './conversionHelpers'
+import Granthub from './Granthub'
 
 const metadataMapper = {
-  title: 'title',
-  subTitle: 'metadata.sub_title',
   altTitle: 'metadata.alt_title',
-  label: 'metadata.chapter_number',
-  chapterId: 'metadata.book_component_id',
-  bcmsId: 'alias',
-  language: 'metadata.language',
-  dateOfPublication: 'metadata.date_publication',
-  dateCreated: 'metadata.date_created',
-  dateUpdated: 'metadata.date_updated',
-  dateRevised: 'metadata.date_revised',
   authors: 'metadata.author',
-  editors: 'metadata.editor',
+  bcmsId: 'alias',
+  chapterId: 'metadata.book_component_id',
   collaborativeAuthors: 'metadata.collaborativeAuthors',
+  dateCreated: 'metadata.date_created',
+  dateOfPublication: 'metadata.date_publication',
+  dateRevised: 'metadata.date_revised',
+  dateUpdated: 'metadata.date_updated',
+  editors: 'metadata.editor',
+  funding: 'metadata.grants',
+  label: 'metadata.chapter_number',
+  language: 'metadata.language',
+  subTitle: 'metadata.sub_title',
+  title: 'title',
 }
 
 const settingsMapper = {
@@ -57,7 +59,7 @@ const componentAPIToComponentSettings = values => {
 /**
  * As it exists in the component metadata form => As it is valid in the API
  */
-const componentMetadataToComponentAPI = values => {
+const componentMetadataToComponentAPI = async (values, page) => {
   const modifiedValues = { ...values }
 
   if (modifiedValues.publicationDateType) {
@@ -71,13 +73,24 @@ const componentMetadataToComponentAPI = values => {
     delete modifiedValues.publicationDateType
   }
 
+  if (modifiedValues.funding) {
+    modifiedValues.funding = modifiedValues.funding.filter(
+      grant => !grant.appliedFromParent,
+    )
+
+    modifiedValues.funding = await Granthub.getAwardsForAPI(
+      modifiedValues.funding,
+      page,
+    )
+  }
+
   return converter(modifiedValues, metadataMapper)
 }
 
 /**
  * As it exists in the API => As it is valid in the component metadata form
  */
-const componentAPIToComponentMetadata = values => {
+const componentAPIToComponentMetadata = (values, book) => {
   const reverseMapper = reverseMapperCreator(metadataMapper)
   const transformed = converter(values, reverseMapper, true)
 
@@ -89,6 +102,18 @@ const componentAPIToComponentMetadata = values => {
 
   delete transformed.dateType
   delete transformed.datePublicationFormat
+
+  if (!transformed.funding) transformed.funding = []
+
+  const appliedGrants =
+    book.metadata.grants
+      ?.filter(g => g.apply)
+      .map(g => ({
+        ...g,
+        appliedFromParent: true,
+      })) || []
+
+  transformed.funding = [...appliedGrants, ...transformed.funding]
 
   return transformed
 }

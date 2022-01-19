@@ -17,8 +17,11 @@ import {
   bookAPIToBookMetadata,
   bookMetadataToBookAPI,
 } from '../../../../../app/pages/_helpers/bookSettingsToApiConverter'
+import Granthub from '../../../../../app/pages/_helpers/Granthub'
 
 import query from '../../graphql'
+
+const PAGE = 'bookManager'
 
 export default ({ book }) => {
   const [modalIsOpen, setIsOpen] = useState(false)
@@ -48,8 +51,8 @@ export default ({ book }) => {
     formRef.current.handleSubmit()
   }
 
-  const handleSubmit = values => {
-    const transformedValues = bookMetadataToBookAPI(values)
+  const handleSubmit = async values => {
+    const transformedValues = await bookMetadataToBookAPI(values, PAGE)
 
     updateBookMetadata({
       refetchQueries: [
@@ -78,6 +81,8 @@ export default ({ book }) => {
       })
   }
 
+  const searchGranthubFn = searchValue => Granthub.search(searchValue, PAGE)
+
   return (
     <>
       <Button
@@ -105,6 +110,7 @@ export default ({ book }) => {
             innerRef={formRef}
             isSaving={loading}
             onSubmit={handleSubmit}
+            searchGranthub={searchGranthubFn}
             submissionType={submissionType}
             variant="book"
           />

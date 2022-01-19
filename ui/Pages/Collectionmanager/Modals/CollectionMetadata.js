@@ -22,6 +22,7 @@ const CollectionMetadata = props => {
     isBookSeriesCollection,
     isFundedCollection,
     isSaving,
+    searchGranthub,
     update,
   } = props
 
@@ -61,6 +62,7 @@ const CollectionMetadata = props => {
               isFundedCollection={isFundedCollection}
               isSaving={isSaving}
               onSubmit={update}
+              searchGranthub={searchGranthub}
               variant="collection"
             />
           </DragAndDrop>
@@ -98,13 +100,15 @@ const CollectionMetadata = props => {
 }
 
 CollectionMetadata.propTypes = {
+  searchGranthub: PropTypes.func.isRequired,
+  update: PropTypes.func.isRequired,
+
   /* eslint-disable-next-line react/forbid-prop-types */
   data: PropTypes.object,
   loading: PropTypes.bool,
   isBookSeriesCollection: PropTypes.bool,
   isFundedCollection: PropTypes.bool,
   isSaving: PropTypes.bool,
-  update: PropTypes.func.isRequired,
 }
 
 CollectionMetadata.defaultProps = {

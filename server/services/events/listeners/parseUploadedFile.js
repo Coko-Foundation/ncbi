@@ -1,6 +1,6 @@
 /* eslint-disable no-return-await */
 /* eslint-disable class-methods-use-this */
-const { pick } = require('lodash')
+const { pick, omit } = require('lodash')
 const { BookComponent, Book: BookModel } = require('@pubsweet/models')
 
 const { pubsubManager } = require('pubsweet-server')
@@ -51,7 +51,13 @@ class ParseUploadedFile {
           id: bookComponent.id,
           metadata: {
             ...metadata,
-            ...parsedData.metadata,
+            ...omit(parsedData.metadata, ['title', 'abstract']),
+            abstractId: parsedData.metadata.abstract
+              ? parsedData.metadata.abstract.id
+              : null,
+            abstractTitle: parsedData.metadata.abstract
+              ? parsedData.metadata.abstract.title
+              : null,
             book_component_id: parsedData.id,
             date_created: await parsedData.metadata.date_created,
             date_updated: await parsedData.metadata.date_updated,
@@ -66,7 +72,7 @@ class ParseUploadedFile {
             section_details: (
               (parsedData.body || parsedData.namedBookPartBody || {}).section ||
               []
-            ).map(sec => [{ id: sec.id, title: sec.title, label: sec.label }]),
+            ).map(sec => ({ id: sec.id, title: sec.title, label: sec.label })),
           },
           title: parsedData.metadata.title,
         })

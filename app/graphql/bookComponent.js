@@ -59,19 +59,19 @@ const COMPONENT_FILE = gql`
 
 const BOOK_COMPONENT_FIELDS = gql`
   fragment bookComponent on BookComponent {
-    id
-    bookId
+    abstract
+    alias
     bookComponentVersionId
+    bookId
     componentType
+    created
+    divisionId
+    id
+    publishedDate
+    status
     title
     updated
-    created
-    publishedDate
-    abstract
-    divisionId
     versionName
-    alias
-    status
     teams {
       id
       role
@@ -92,6 +92,7 @@ const BOOK_COMPONENT_FIELDS = gql`
       name
     }
     metadata {
+      alt_title
       author {
         affiliation
         degrees
@@ -114,14 +115,21 @@ const BOOK_COMPONENT_FIELDS = gql`
       date_publication
       chapter_number
       book_component_id
-      language
-      alt_title
-      sub_title
       date_created
-      date_updated
       date_revised
-      section_titles
+      date_updated
       filename
+      grants {
+        id
+        country
+        institution_acronym
+        institution_code
+        institution_name
+        number
+      }
+      language
+      section_titles
+      sub_title
       url
     }
     channels {
@@ -166,6 +174,7 @@ const BOOK_COMPONENT_FIELDS = gql`
 const GET_BOOK_USERS = gql`
   ${CONTRIBUTOR_FIELDS}
   ${PUBLISHED_VERSION_FIELDS}
+
   query getBook($id: ID!, $limit: Int, $before: ID) {
     getBook(id: $id, limit: $limit, before: $before) {
       id
@@ -190,6 +199,15 @@ const GET_BOOK_USERS = gql`
           applyPublisherToBooks
           chapterProcessedSourceType
           copyrightStatement
+          grants {
+            id
+            apply
+            country
+            institution_acronym
+            institution_code
+            institution_name
+            number
+          }
           licenseStatement
           licenseType
           notes {
@@ -437,6 +455,15 @@ const GET_BOOK_USERS = gql`
         doi
         editor {
           ...editorAuthor
+        }
+        grants {
+          id
+          apply
+          country
+          institution_acronym
+          institution_code
+          institution_name
+          number
         }
         licenseStatement
         licenseType
