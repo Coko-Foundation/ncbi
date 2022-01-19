@@ -80,6 +80,15 @@ const COLLECTION_FIELDS = gql`
         role
         degrees
       }
+      grants {
+        id
+        apply
+        country
+        institution_acronym
+        institution_code
+        institution_name
+        number
+      }
       issn
       licenseStatement
       licenseType

@@ -24,6 +24,7 @@ eslint.rules['padding-line-between-statements'] = [
 
 eslint.rules['react/prop-types'][1].ignore.push('data-test-id')
 eslint.rules['react/prop-types'][1].ignore.push('innerRef')
+eslint.rules['react/prop-types'][1].ignore.push('onBlur')
 
 // eslint.rules['react/jsx-newline'] = 1
 eslint.rules['react/jsx-no-useless-fragment'] = 1

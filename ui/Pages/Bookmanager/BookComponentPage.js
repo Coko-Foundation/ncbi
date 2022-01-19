@@ -91,27 +91,31 @@ const Separator = styled.div`
   margin: 0 ${grid(1)};
 `
 
-const BookComponentPage = ({
-  activeBookComponentVersion,
-  backPressed,
-  book,
-  bookComponent,
-  bookComponentMetadata,
-  bookComponentVersionsCount,
-  createNewBookcomponentVersion,
-  filename,
-  handleSaveMetadata,
-  iconName,
-  isMultiChapterBook,
-  isPart,
-  loadingBook,
-  loadingBookComponent,
-  loadingNewVersion,
-  nextComponent,
-  onPageClick,
-  prevComponent,
-  workflow,
-}) => {
+const BookComponentPage = props => {
+  const {
+    activeBookComponentVersion,
+    backPressed,
+    book,
+    bookComponent,
+    bookComponentMetadata,
+    bookComponentVersionsCount,
+    createNewBookcomponentVersion,
+    filename,
+    handleSaveMetadata,
+    iconName,
+    isMultiChapterBook,
+    isPart,
+    isSaving,
+    loadingBook,
+    loadingBookComponent,
+    loadingNewVersion,
+    nextComponent,
+    onPageClick,
+    prevComponent,
+    searchGranthub,
+    workflow,
+  } = props
+
   const { bookId, organizationId } = useParams()
 
   if (loadingBook || loadingBookComponent)
@@ -204,7 +208,9 @@ const BookComponentPage = ({
             bookComponent={bookComponent}
             bookComponentMetadata={bookComponentMetadata}
             handleSaveMetadata={handleSaveMetadata}
+            isSaving={isSaving}
             organizationId={organizationId}
+            searchGranthub={searchGranthub}
             tabsRightComponent={
               <RightComponent>
                 <LastPublishedDate bookComponent={bookComponent} />

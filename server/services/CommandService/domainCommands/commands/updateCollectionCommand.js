@@ -2,6 +2,7 @@
 const { UserInputError } = require('apollo-server-express')
 const omit = require('lodash/omit')
 const merge = require('lodash/merge')
+const mergeWith = require('lodash/mergeWith')
 const cloneDeep = require('lodash/cloneDeep')
 const isEmpty = require('lodash/isEmpty')
 
@@ -71,12 +72,20 @@ class UpdateCommand {
         })
       }
 
+      const { settings, metadata, ...otherFields } = this.data
+
       const updatedCollection = await Collection.query(
         this.transaction,
       ).patchAndFetchById(this.id, {
-        ...this.data,
+        ...otherFields,
         settings: merge(cloneDeep(model.settings), this.data.settings),
-        metadata: merge({}, model.metadata, this.data.metadata),
+        metadata: mergeWith(
+          {},
+          model.metadata,
+          this.data.metadata,
+          // merge objects, but replace arrays with incoming
+          (_, newValue) => (Array.isArray(newValue) ? newValue : undefined),
+        ),
       })
 
       // These settings need to apply to all books that belong to the collection

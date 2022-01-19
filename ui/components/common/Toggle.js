@@ -33,14 +33,17 @@ const ToggleWrapper = styled.div`
   height: 36px;
   justify-content: space-between;
   padding-right: 2px;
-  transition: border-bottom 0.2s;
+  transition: border-bottom 0.1s ease-in-out;
   width: 100%;
 
   /* stylelint-disable-next-line order/properties-alphabetical-order */
   ${spacing};
 
   &:hover {
-    border-bottom: 1px solid ${th('colorBorder')};
+    border-bottom: 1px solid
+      ${props =>
+        (props.disabled && props.theme.colorTextPlaceholder) ||
+        props.theme.colorBorder};
   }
 `
 
@@ -55,9 +58,6 @@ const SideWrapper = styled.div`
 const ToggleUI = styled.div`
   background: ${props =>
     props.disabled ? th('colorTextPlaceholder') : th('colorDisabled')};
-  border: 1px solid
-    ${props =>
-      props.disabled ? th('colorTextPlaceholder') : th('colorDisabled')};
   border-radius: 10px;
   height: 6px;
   min-width: ${grid(5)};
@@ -134,6 +134,7 @@ const Toggle = ({
   lockPosition,
   name,
   note,
+  onBlur,
   onClick,
 }) => {
   const [isLocked, setLocked] = useState(locked)
@@ -168,6 +169,7 @@ const Toggle = ({
     <Wrapper
       className={className}
       disabled={disabled || isLocked}
+      onBlur={onBlur}
       onClick={() => !isLocked && !disabled && onClick(!checked)}
     >
       <div>{note && <Note compact content={note} />}</div>

@@ -11,7 +11,11 @@ import {
   UPDATE_CUSTOM_GROUP_ORDER,
 } from '../graphql/collectionManager'
 import CollectionManagerUI from '../../ui/Pages/Collectionmanager/CollectionManagerPage'
-import { transformTemplatesToUIData, bookSettingsToBookAPI } from './_helpers'
+import {
+  transformTemplatesToUIData,
+  bookSettingsToBookAPI,
+  Granthub,
+} from './_helpers'
 import UserContext from '../userContext'
 import {
   collectionAPIToCollectionSettings,
@@ -20,6 +24,8 @@ import {
   collectionMetadataToCollectionAPI,
 } from './_helpers/collectionSettingsToApiConverter'
 import { Notification } from '../../ui/components'
+
+const PAGE = 'collectionManager'
 
 const CollectionManager = () => {
   const { currentUser } = useContext(UserContext)
@@ -31,7 +37,6 @@ const CollectionManager = () => {
   }
 
   // #region QUERIES
-
   const { data, loading } = useQuery(GET_COLLECTION, {
     variables: {
       id: collectionId,
@@ -42,11 +47,9 @@ const CollectionManager = () => {
     data: templatesData,
     loading: templatesLoading,
   } = useQuery(COLLECTION_TEMPLATES, { variables: templatesQueryVariables })
-
   // #endregion QUERIES
 
   // #region MUTATIONS
-
   const [updateCollection, { loading: isUpdatingCollection }] = useMutation(
     UPDATE_COLLECTION,
   )
@@ -81,8 +84,11 @@ const CollectionManager = () => {
       })
   }
 
-  const saveCollectionMetadata = values => {
-    const transformedValues = collectionMetadataToCollectionAPI(values)
+  const saveCollectionMetadata = async values => {
+    const transformedValues = await collectionMetadataToCollectionAPI(
+      values,
+      PAGE,
+    )
 
     return updateCollectionFn(transformedValues)
       .then(() => {
@@ -211,11 +217,9 @@ const CollectionManager = () => {
         Notification(templateError(error))
       })
   }
-
   // #endregion MUTATIONS
 
   // #region PERMISSIONS
-
   const {
     orgAdminForOrganisation,
     editorForOrganisation,
@@ -228,11 +232,9 @@ const CollectionManager = () => {
   if (!isSysAdmin || isOrgAdmin) {
     return 'You do not have sufficient permissions to access this page'
   }
-
   // #endregion PERMISSIONS
 
   // #region UI
-
   const collection = data?.getCollection
 
   const collectionSettings =
@@ -244,6 +246,8 @@ const CollectionManager = () => {
   const templates = transformTemplatesToUIData(
     templatesData?.bookSettingsTemplates,
   )
+
+  const searchGranthubFn = searchValue => Granthub.search(searchValue, PAGE)
 
   return (
     <CollectionManagerUI
@@ -260,6 +264,7 @@ const CollectionManager = () => {
       isUpdatingCollection={isUpdatingCollection}
       loading={loading}
       saveCollectionSettings={saveCollectionSettings}
+      searchGranthub={searchGranthubFn}
       templates={templates}
       templatesLoading={templatesLoading}
       updateCollectionMetadata={saveCollectionMetadata}
@@ -267,7 +272,6 @@ const CollectionManager = () => {
       updateTemplate={updateTemplateFn}
     />
   )
-
   // #endregion UI
 }
 

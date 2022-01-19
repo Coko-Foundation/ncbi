@@ -46,6 +46,26 @@ input OperatorInput {
   beginsWith: String
 }
 
+type Grant {
+  id: ID!
+  apply: Boolean
+  country: String
+  institution_acronym: String
+  institution_code: String
+  institution_name: String
+  number: String
+}
+
+input GrantInput {
+  id: ID! # id created client-side, so needed as input
+  apply: Boolean
+  country: String!
+  institution_acronym: String!
+  institution_code: String!
+  institution_name: String!
+  number: String!
+}
+
 enum Actions {
   DELETE
   UPDATE

@@ -1,7 +1,7 @@
 /* eslint-disable prefer-destructuring */
 /* eslint-disable react/prop-types */
 
-import React, { useContext } from 'react'
+import React, { useContext, useRef } from 'react'
 import styled from 'styled-components'
 import 'react-datepicker/dist/react-datepicker.css'
 
@@ -40,14 +40,24 @@ const MetadataWrapper = styled.div`
   }
 `
 
-const BookComponentTabs = ({
-  book,
-  bookComponent,
-  bookComponentMetadata,
-  organizationId,
-  tabsRightComponent,
-  handleSaveMetadata,
-}) => {
+const BookComponentTabs = props => {
+  const {
+    book,
+    bookComponent,
+    bookComponentMetadata,
+    handleSaveMetadata,
+    isSaving,
+    organizationId,
+    searchGranthub,
+    tabsRightComponent,
+  } = props
+
+  const metadataFormRef = useRef(null)
+
+  const triggerMetadataSubmit = () => {
+    metadataFormRef.current.handleSubmit()
+  }
+
   const isOldVersion =
     bookComponent.teams.length === 0 &&
     bookComponent.publishedVersions.findIndex(
@@ -151,13 +161,21 @@ const BookComponentTabs = ({
           <div>
             <Metadata
               initialFormValues={bookComponentMetadata}
+              innerRef={metadataFormRef}
+              isSaving={isSaving}
               onSubmit={handleSaveMetadata}
+              searchGranthub={searchGranthub}
             />
           </div>
 
           <ActionBar
             leftComponent={
-              <Button key="save" status="primary">
+              <Button
+                disabled={isSaving}
+                loading={isSaving}
+                onClick={triggerMetadataSubmit}
+                status="primary"
+              >
                 Save
               </Button>
             }

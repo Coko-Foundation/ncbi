@@ -8,6 +8,7 @@ const Wrapper = styled.div`
   height: 200px;
 `
 
+// #region options
 const options = [
   {
     value: 'choiceA',
@@ -61,6 +62,26 @@ const optionsWithHTMLLabels = [
   },
 ]
 
+const asyncOptions = [
+  {
+    value: 'green',
+    label: 'Green',
+  },
+  {
+    value: 'blue',
+    label: 'Blue',
+  },
+  {
+    value: 'red',
+    label: 'Red',
+  },
+  {
+    value: 'yellow',
+    label: 'Yellow',
+  },
+]
+// #endregion options
+
 export const Base = args => (
   <Wrapper>
     <Select
@@ -109,6 +130,30 @@ export const OptionsWithHTMLLabels = () => (
     />
   </Wrapper>
 )
+
+export const Async = args => {
+  const loadOptions = val => {
+    const regex = new RegExp(val, 'i')
+
+    return new Promise(resolve => {
+      setTimeout(() => {
+        const results = asyncOptions.filter(option => option.label.match(regex))
+        resolve(results)
+      }, 1000)
+    })
+  }
+
+  return (
+    <Wrapper>
+      <Select
+        async
+        label={lorem.words(3)}
+        loadOptions={loadOptions}
+        {...args}
+      />
+    </Wrapper>
+  )
+}
 
 export default {
   component: Select,

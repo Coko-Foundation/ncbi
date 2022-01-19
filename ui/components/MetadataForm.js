@@ -19,6 +19,7 @@ import {
 import Button from './common/Button'
 import FormSection from './common/FormSection'
 import CoverComponent from './CoverComponent'
+import Granthub from './Granthub/Granthub'
 import ConstantsContext from '../../app/constantsContext'
 import ContributorsComponent from './Contributors/ContributorsComponent'
 import Note from './Note'
@@ -108,6 +109,7 @@ const handlePermissions = (
     domain: false,
     edition: !isWholeBook,
     editors: true,
+    funding: true,
     isbn: true,
     issn: true,
     licenseStatement: !applyPermissionsFromParent,
@@ -176,6 +178,7 @@ const handleShow = (
     domain: true,
     edition: isBook,
     editors: isChapterProcessed,
+    funding: true,
     isbn: isChapterProcessed,
     issn: isCollection,
     licenseStatement: isCollection || isChapterProcessed,
@@ -301,6 +304,7 @@ const defaultInitialValues = {
   domain: '',
   edition: '',
   editors: [],
+  funding: [],
   isbn: '',
   issn: '',
   // language: '',
@@ -559,6 +563,24 @@ const makeValidations = (variant, submissionType) => {
           'Please fill out all given names and surnames',
           validateEditors,
         ),
+
+    funding: yup
+      .array()
+      .of(yup.object())
+      .test(
+        'grants-empty-row',
+        'All grant rows must have an award ID or be deleted',
+        val => !val.find(row => !row.number),
+      )
+      .test(
+        'grants-duplicate',
+        'Each grant row must have a unique award ID',
+        val => {
+          const numbers = val.map(row => row.number)
+          const deduped = new Set(numbers)
+          return !(deduped.size < numbers.length)
+        },
+      ),
   }
 
   const relevantValidations = Object.keys(possibleValidations)
@@ -590,6 +612,7 @@ const CollectionMetatadataForm = props => {
     isFundedCollection,
     isSaving,
     onSubmit,
+    searchGranthub,
     showSubmitButton,
     submissionType,
     submitButtonLabel,
@@ -657,6 +680,10 @@ const CollectionMetatadataForm = props => {
       isBookSeriesCollection,
       isFundedCollection,
     )
+
+  const showGranthubApply =
+    variant === 'collection' ||
+    (variant === 'book' && submissionType === 'chapterProcessed')
 
   // Only send outside the values that are relevant in the current scenario
   const handleSubmit = values => {
@@ -1269,7 +1296,6 @@ const CollectionMetatadataForm = props => {
                 </FormSection>
               )}
 
-              {/* TO DO: more note types for ch */}
               {show('notes') && (
                 <FormSection label="notes">
                   {errors.notes && <Error>{errors.notes}</Error>}
@@ -1291,6 +1317,19 @@ const CollectionMetatadataForm = props => {
                       ? s('form.addNote')
                       : s('form.addAnotherNote')}
                   </Button>
+                </FormSection>
+              )}
+
+              {show('funding') && (
+                <FormSection label="funding">
+                  <Granthub
+                    awards={values.funding}
+                    disabled={isSaving}
+                    name="funding"
+                    onSearch={searchGranthub}
+                    showApply={showGranthubApply}
+                    variant={variant}
+                  />
                 </FormSection>
               )}
 
@@ -1316,6 +1355,7 @@ const CollectionMetatadataForm = props => {
 
 CollectionMetatadataForm.propTypes = {
   onSubmit: PropTypes.func.isRequired,
+  searchGranthub: PropTypes.func.isRequired,
   variant: PropTypes.oneOf(['book', 'collection']).isRequired,
 
   applyCoverFromParent: PropTypes.bool,

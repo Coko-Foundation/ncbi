@@ -31,6 +31,7 @@ export const Base = () => (
     onSubmit={submitFn}
   />
 )
+
 export const EmptyForm = () => <BookComponentMetadataForm onSubmit={submitFn} />
 
 export default {

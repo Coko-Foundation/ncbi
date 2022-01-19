@@ -30,7 +30,7 @@ const CreateCollection = props => {
     CREATE_COLLECTION,
   )
 
-  const createCollectionFn = formData => {
+  const createCollectionFn = async formData => {
     const {
       title,
       collectionType,
@@ -52,7 +52,7 @@ const CreateCollection = props => {
       chapterProcessedSourceType,
     }
 
-    const convertedMetadata = collectionMetadataToCollectionAPI(
+    const convertedMetadata = await collectionMetadataToCollectionAPI(
       metadataToConvert,
     )
 

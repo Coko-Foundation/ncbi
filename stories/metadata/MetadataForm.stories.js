@@ -29,6 +29,7 @@ export const Base = args => (
       {...args}
       initialFormValues={initialFormValues}
       onSubmit={submitFn}
+      searchGranthub={() => {}}
     />
   </DragAndDrop>
 )
@@ -56,6 +57,7 @@ export const TriggerFromOutsideForm = () => {
         initialFormValues={initialFormValues}
         licenseTypeOptions={fakeOptions}
         onSubmit={submitFn}
+        searchGranthub={() => {}}
       />
 
       <button onClick={triggerSubmit} type="submit">
