@@ -16,9 +16,7 @@ exports.up = async knex => {
           const editors = metadata.editor
           let newEditors = editors
 
-          newEditors =
-            editors.length && editors.map(x => ({ ...x, degrees: null }))
-
+          newEditors = editors.map(x => ({ ...x, degrees: null }))
           delete metadata.editor
 
           const patchData = {
