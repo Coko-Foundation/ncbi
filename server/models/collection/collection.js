@@ -128,6 +128,7 @@ class Collection extends BaseModel {
             applyPermissionsToBooks: booleanDefaultFalse,
             applyPublisherToBooks: booleanDefaultFalse,
             author: {
+              type: 'array',
               default: [],
               items: {
                 type: 'object',
@@ -136,7 +137,6 @@ class Collection extends BaseModel {
                   givenName: stringNullable,
                 },
               },
-              type: 'array',
             },
             chapterProcessedSourceType: stringNullableDefaultNull,
             copyrightHolder: stringNullableDefaultNull,
