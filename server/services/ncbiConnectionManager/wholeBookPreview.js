@@ -16,6 +16,7 @@ class WholeBookPreview extends Package {
       target_database: options.target_database || 'dev',
       thumb: null,
       main_xml: null,
+      grants: options.book.metadata.grants || [],
     }
   }
 
@@ -30,25 +31,29 @@ class WholeBookPreview extends Package {
   }
 
   async buildPackage(transaction) {
-    const file = this.files.find(f => f.category === 'converted')
+    try {
+      const file = this.files.find(f => f.category === 'converted')
 
-    this.data.main_xml = file.name
+      this.data.main_xml = file.name
 
-    const cover = await File.query(transaction).findOne({
-      id: this.book.fileCover,
-    })
+      const cover = await File.query(transaction).findOne({
+        id: this.book.fileCover,
+      })
 
-    if (cover) this.files.push(cover)
+      if (cover) this.files.push(cover)
 
-    this.data.thumb = cover ? cover.name : null
+      this.data.thumb = cover ? cover.name : null
 
-    const name = `${this.data.domain}.${this.data[this.id]}.${moment().format(
-      'YYYY_MM_DD-hh_mm_ss',
-    )}`
+      const name = `${this.data.domain}.${this.data[this.id]}.${moment().format(
+        'YYYY_MM_DD-hh_mm_ss',
+      )}`
 
-    const metadataFile = this.metafileJSON(name)
-    const zippedFile = await this.zipFile({ transaction })
-    return { metadataFile, name, zippedFile }
+      const metadataFile = this.metafileJSON(name)
+      const zippedFile = await this.zipFile({ transaction })
+      return { metadataFile, name, zippedFile }
+    } catch (e) {
+      throw new Error(e)
+    }
   }
 }
 

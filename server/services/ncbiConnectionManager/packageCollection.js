@@ -1,5 +1,10 @@
 /* eslint-disable no-param-reassign */
 /* eslint-disable no-await-in-loop */
+const {
+  logger: { getRawLogger },
+} = require('@coko/server')
+
+const logger = getRawLogger()
 const config = require('config')
 const fs = require('fs')
 const { NcbiNotificationMessage, Errors } = require('@pubsweet/models')
@@ -75,7 +80,9 @@ class PackageCollection {
             id: savedJobQueue.id,
           })
       } catch (e) {
-        yield { error: `There was an error sending files to ncbi : ${e}` }
+        packageInstance.error = `There was an error sending files to ncbi : ${e}`
+        logger.error(packageInstance.error)
+        yield packageInstance
       }
     }
 
