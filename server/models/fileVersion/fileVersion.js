@@ -4,14 +4,14 @@ const BaseModel = require('@pubsweet/base-model')
 
 const StatusService = require('../../services/statusService/statusService')
 
-class BookComponentFile extends BaseModel {
+class FileVersion extends BaseModel {
   constructor(properties) {
     super(properties)
     this.type = 'bookComponentFiles'
   }
 
   static get tableName() {
-    return 'book_component_files'
+    return 'file_versions'
   }
 
   static async beforeInsert({ transaction, inputItems }) {
@@ -51,7 +51,7 @@ class BookComponentFile extends BaseModel {
     return {
       file: {
         join: {
-          from: 'book_component_files.fileId',
+          from: 'file_versions.fileId',
           to: 'files.id',
         },
         modelClass: File,
@@ -133,13 +133,13 @@ class BookComponentFile extends BaseModel {
         'files.mimeType',
         'files.name',
         'files.category',
-        'book_component_files.copied',
-        'book_component_files.version_name',
-        'book_component_files.status',
-        'book_component_files.id as bcfId',
-        'book_component_files.parentId',
+        'file_versions.copied',
+        'file_versions.version_name',
+        'file_versions.status',
+        'file_versions.id as bcfId',
+        'file_versions.parentId',
       ])
   }
 }
 
-module.exports = BookComponentFile
+module.exports = FileVersion

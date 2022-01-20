@@ -1,4 +1,4 @@
-const { BookComponent, BookComponentFile, Book } = require('@pubsweet/models')
+const { BookComponent, FileVersion, Book } = require('@pubsweet/models')
 const StatusService = require('../../../statusService/statusService')
 
 class SubmitComponent {
@@ -37,7 +37,7 @@ class SubmitComponent {
       this.transaction,
     )
 
-    await BookComponentFile.query(this.transaction)
+    await FileVersion.query(this.transaction)
       .patch({ status })
       .whereIn(
         'id',

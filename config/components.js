@@ -3,7 +3,7 @@ module.exports = [
   '@pubsweet/model-user',
   './server/models/book',
   './server/models/bookComponent',
-  './server/models/bookComponentFile',
+  './server/models/fileVersion',
   './server/models/division',
   './server/models/error',
   './server/models/file',

@@ -1,4 +1,4 @@
-type BookComponentFile {
+type FileVersion {
   id: ID!
   created: DateTime
   updated: DateTime
@@ -18,5 +18,5 @@ type BookComponentFile {
 
 extend type Mutation {
   reconvertBookComponent(ids: [ID!]!): [BookComponent]
-  updateTagFile(id: ID!, tag: String!): BookComponentFile
+  updateTagFile(id: ID!, tag: String!): FileVersion
 }
