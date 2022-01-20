@@ -5,6 +5,17 @@
 const { Model } = require('objection')
 const BaseModel = require('@pubsweet/base-model')
 const uuid = require('uuid')
+
+const {
+  arrayOfIdsDefaultEmpty,
+  id,
+  idNullable,
+  integerNullable,
+  string,
+  stringNullableDefaultEmpty,
+  stringNullable,
+} = require('../_helpers/types')
+
 const StatusService = require('../../services/statusService/statusService')
 
 class BookComponent extends BaseModel {
@@ -50,6 +61,15 @@ class BookComponent extends BaseModel {
         )
       }
     }
+
+    // if (item.metadata) {
+    //   const [current] = await asFindQuery()
+
+    //   item.metadata = {
+    //     ...current.metadata,
+    //     ...item.metadata,
+    //   }
+    // }
   }
 
   static get relationMappings() {
@@ -112,147 +132,150 @@ class BookComponent extends BaseModel {
 
   static get schema() {
     return {
+      type: 'object',
+      required: ['bookId'],
       properties: {
-        abstract: {
-          type: ['string', 'null'],
-        },
-        bookComponents: {
-          default: [],
-          items: {
-            format: 'uuid',
-            type: 'string',
-          },
-          type: 'array',
-        },
-        bookComponentVersionId: {
-          format: 'uuid',
-          type: ['string', 'null'],
-        },
-        bookId: {
-          format: 'uuid',
-          type: ['string', 'null'],
-        },
+        abstract: stringNullable,
+        alias: integerNullable,
+        bookComponents: arrayOfIdsDefaultEmpty,
+        bookComponentVersionId: idNullable,
+        bookId: idNullable,
         componentType: {
+          type: 'string',
           default: 'chapter',
-          type: ['string', 'chapter'],
         },
-        divisionId: {
-          type: ['string', 'null'],
-        },
+        divisionId: stringNullable,
         metadata: {
+          type: 'object',
+          additionalProperties: false,
           default: {
+            abstractId: null,
+            abstractTitle: null,
             alt_title: '',
             author: [],
             collaborativeAuthors: [],
             book_component_id: '',
+            chapter_number: null,
             date_created: null,
             date_updated: null,
             date_revised: null,
             date_publication: null,
+            doi: null,
             editor: [],
+            fileId: null,
+            filename: '',
+            grants: [],
             language: 'en',
+            section_details: [],
             section_titles: [],
             sub_title: '',
             url: null,
           },
           properties: {
-            alt_title: {
-              type: ['string', 'null'],
-            },
+            abstractId: stringNullable,
+            abstractTitle: stringNullable,
+            alt_title: stringNullable,
             author: {
+              type: 'array',
               default: [],
               items: {
+                type: 'object',
                 properties: {
-                  affiliation: {
-                    type: ['string', 'null'],
-                  },
-                  degrees: {
-                    type: ['string', 'null'],
-                  },
-                  email: {
-                    type: ['string', 'null'],
-                  },
-                  givenName: {
-                    type: ['string', 'null'],
-                  },
-                  role: {
-                    type: ['string', 'null'],
-                  },
-                  suffix: {
-                    type: ['string', 'null'],
-                  },
-                  surname: {
-                    type: ['string', 'null'],
-                  },
+                  affiliation: stringNullable,
+                  degrees: stringNullable,
+                  email: stringNullable,
+                  givenName: stringNullable,
+                  role: stringNullable,
+                  suffix: stringNullable,
+                  surname: stringNullable,
                 },
-                type: ['object'],
               },
-              type: 'array',
             },
             collaborativeAuthors: {
               default: [],
               type: 'array',
             },
-            book_component_id: {
-              type: ['string', 'null'],
+            book_component_id: stringNullable,
+            chapter_number: stringNullable,
+            date_created: stringNullableDefaultEmpty,
+            date_publication: stringNullableDefaultEmpty,
+            date_revised: stringNullableDefaultEmpty,
+            date_updated: stringNullableDefaultEmpty,
+            doi: stringNullable,
+            editor: {
+              type: 'array',
+              default: [],
+              items: {
+                type: 'object',
+                properties: {
+                  affiliation: stringNullable,
+                  degrees: stringNullable,
+                  email: stringNullable,
+                  givenName: stringNullable,
+                  role: stringNullable,
+                  suffix: stringNullable,
+                  surname: stringNullable,
+                },
+              },
             },
-            chapter_number: {
-              default: null,
-              type: ['string', 'null'],
-            },
-            date_created: {
-              default: '',
-              type: ['string', 'null'],
-            },
-            date_updated: {
-              default: '',
-              type: ['string', 'null'],
-            },
-            date_revised: {
-              default: '',
-              type: ['string', 'null'],
-            },
-            date_publication: {
-              default: '',
-              type: ['string', 'null'],
-            },
-            fileId: {
-              format: 'uuid',
-              type: ['string', 'null'],
-            },
-            filename: {
-              default: '',
-              type: ['string', 'null'],
+            fileId: idNullable,
+            filename: stringNullableDefaultEmpty,
+            grants: {
+              type: 'array',
+              default: [],
+              items: {
+                type: 'object',
+                additionalProperties: false,
+                required: [
+                  'id',
+                  'country',
+                  'institution_acronym',
+                  'institution_code',
+                  'institution_name',
+                  'number',
+                ],
+                properties: {
+                  id,
+                  country: string,
+                  institution_acronym: string,
+                  institution_code: string,
+                  institution_name: string,
+                  number: string,
+                },
+              },
             },
             language: {
               default: 'en',
-              type: ['string', 'null'],
+              ...stringNullable,
+            },
+            section_details: {
+              type: 'array',
+              default: [],
+              items: {
+                type: 'object',
+                additionalProperties: false,
+                required: ['id', 'title'],
+                properties: {
+                  id: string,
+                  label: stringNullable,
+                  title: string,
+                },
+              },
             },
             section_titles: {
-              default: [],
               type: 'array',
+              default: [],
+              items: string,
             },
-            sub_title: {
-              type: ['string', 'null'],
-            },
-            url: {
-              type: ['string', 'null'],
-            },
-            type: ['object'],
+            sub_title: stringNullable,
+            url: stringNullable,
           },
-          type: ['object'],
         },
-        ownerId: {
-          type: ['string', 'null'],
-        },
-        parentId: {
-          type: ['string', 'null'],
-        },
-        publishedDate: {
-          default: null,
-          type: ['string', 'null'],
-        },
+        ownerId: stringNullable,
+        parentId: stringNullable,
+        publishedDate: stringNullable,
         status: {
+          type: 'string',
           default: 'new-upload',
           enum: [
             'submission-errors',
@@ -273,21 +296,13 @@ class BookComponent extends BaseModel {
             'error', // TODO deprecated after changing the errors
             'new-version',
           ],
-          type: ['string', 'new-upload'],
         },
-        title: {
-          type: ['string', 'null'],
-        },
+        title: stringNullable,
         versionName: {
+          type: 'string',
           default: '1',
-          type: ['string', 'null'],
-        },
-        alias: {
-          type: ['integer', 'null'],
         },
       },
-      required: ['bookId'],
-      type: 'object',
     }
   }
 

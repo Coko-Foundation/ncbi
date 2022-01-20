@@ -47,6 +47,7 @@ class CollectionsMeta extends XmlBuilder {
             date: {
               ...this.data.metadata.pubDate.date,
               year: this.data.metadata.pubDate.dateRange.startYear,
+              month: this.data.metadata.pubDate.dateRange.startMonth,
             },
           },
         },
@@ -63,6 +64,7 @@ class CollectionsMeta extends XmlBuilder {
               date: {
                 ...this.data.metadata.pubDate.date,
                 year: this.data.metadata.pubDate.dateRange.endYear,
+                month: this.data.metadata.pubDate.dateRange.endMonth,
               },
             },
           },
@@ -85,7 +87,7 @@ class CollectionsMeta extends XmlBuilder {
 
     const editorContribs = this.data.metadata.editor.map(editor => {
       return editor.givenName
-        ? `<contrib contrib-type="editor"><name><surname>${editor.surname}</surname><given-names>${editor.givenName}</given-names></name><role>${editor.role}</role></contrib>`
+        ? `<contrib contrib-type="editor"><name><surname>${editor.surname}</surname><given-names>${editor.givenName}</given-names></name><role>${editor.role}</role><degrees>${editor.degrees}</degrees></contrib>`
         : ''
     })
 

@@ -2,6 +2,8 @@ import React from 'react'
 import PropTypes from 'prop-types'
 import styled, { css } from 'styled-components'
 import ReactSelect, { components } from 'react-select'
+import AsyncSelect from 'react-select/async'
+import debounce from 'debounce-promise'
 
 import { grid, th } from '@pubsweet/ui-toolkit'
 
@@ -119,6 +121,8 @@ const CustomValue = props => {
 
 const Select = props => {
   const {
+    async,
+    asyncDebounceValue,
     className,
     boldLabel,
     description,
@@ -127,10 +131,9 @@ const Select = props => {
     hasHtmlLabels,
     isSearchable,
     label,
+    loadOptions,
     multiple,
     name,
-    onChange,
-    options,
     placeholder,
     required,
     // value,
@@ -147,6 +150,27 @@ const Select = props => {
     componentsProp.SingleValue = CustomValue
   }
 
+  const defaultPlaceholder = async ? 'Search...' : 'Select...'
+
+  const selectProps = {
+    classNamePrefix: 'select',
+    closeMenuOnSelect: !multiple,
+    components: componentsProp,
+    hasError,
+    isDisabled: disabled,
+    isMulti: multiple,
+    menuPortalTarget: document.body,
+    name,
+    placeholder: placeholder || defaultPlaceholder,
+    styles: customStyles,
+    ...rest,
+  }
+
+  const handleLoadOptions = debounce(
+    async val => loadOptions(val),
+    asyncDebounceValue,
+  )
+
   return (
     <Wrapper className={className}>
       {label && (
@@ -160,24 +184,11 @@ const Select = props => {
       )}
 
       <SelectWrapper disabled={disabled}>
-        <ReactSelect
-          className={className}
-          classNamePrefix="select"
-          closeMenuOnSelect={!multiple}
-          components={componentsProp}
-          hasError={hasError}
-          isDisabled={disabled}
-          isMulti={multiple}
-          isSearchable={isSearchable}
-          menuPortalTarget={document.body}
-          name={name}
-          onChange={onChange}
-          options={options}
-          placeholder={placeholder || 'Select...'}
-          styles={customStyles}
-          // value={value}
-          {...rest}
-        />
+        {!async && <ReactSelect {...selectProps} />}
+
+        {async && (
+          <AsyncSelect {...selectProps} loadOptions={handleLoadOptions} />
+        )}
       </SelectWrapper>
     </Wrapper>
   )
@@ -190,8 +201,11 @@ Select.propTypes = {
       label: PropTypes.string.isRequired,
       value: PropTypes.string.isRequired,
     }),
-  ).isRequired,
+  ),
 
+  async: PropTypes.bool,
+  /** [`async` only] */
+  asyncDebounceValue: PropTypes.number,
   boldLabel: PropTypes.bool,
   defaultValue: PropTypes.shape({
     label: PropTypes.string,
@@ -203,17 +217,17 @@ Select.propTypes = {
   hasHtmlLabels: PropTypes.bool,
   isSearchable: PropTypes.bool,
   label: PropTypes.string,
+  /** [`async` only] A function that returns a promise. */
+  loadOptions: PropTypes.func,
   multiple: PropTypes.bool,
   name: PropTypes.string,
   placeholder: PropTypes.string,
   required: PropTypes.bool,
-  // value: PropTypes.shape({
-  //   label: PropTypes.string.isRequired,
-  //   value: PropTypes.string.isRequired,
-  // }),
 }
 
 Select.defaultProps = {
+  async: false,
+  asyncDebounceValue: 500,
   boldLabel: false,
   defaultValue: null,
   description: null,
@@ -222,11 +236,12 @@ Select.defaultProps = {
   hasHtmlLabels: false,
   isSearchable: true,
   label: null,
+  loadOptions: null,
   multiple: false,
   name: null,
+  options: [],
   placeholder: null,
   required: false,
-  // value: null,
 }
 
 export default Select

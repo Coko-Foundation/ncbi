@@ -19,6 +19,7 @@ import {
 import Button from './common/Button'
 import FormSection from './common/FormSection'
 import CoverComponent from './CoverComponent'
+import Granthub from './Granthub/Granthub'
 import ConstantsContext from '../../app/constantsContext'
 import ContributorsComponent from './Contributors/ContributorsComponent'
 import Note from './Note'
@@ -108,6 +109,7 @@ const handlePermissions = (
     domain: false,
     edition: !isWholeBook,
     editors: true,
+    funding: true,
     isbn: true,
     issn: true,
     licenseStatement: !applyPermissionsFromParent,
@@ -176,6 +178,7 @@ const handleShow = (
     domain: true,
     edition: isBook,
     editors: isChapterProcessed,
+    funding: true,
     isbn: isChapterProcessed,
     issn: isCollection,
     licenseStatement: isCollection || isChapterProcessed,
@@ -301,6 +304,7 @@ const defaultInitialValues = {
   domain: '',
   edition: '',
   editors: [],
+  funding: [],
   isbn: '',
   issn: '',
   // language: '',
@@ -339,6 +343,12 @@ const makeValidations = (variant, submissionType) => {
 
   const isWholeBook = variant === 'book' && submissionType === 'wholeBook'
 
+  const validateEditors = rows => {
+    const missing = rows.find(row => !(row.surname && row.givenName))
+    if (missing) return false
+    return true
+  }
+
   const validateContributors = rows => {
     // find a field in any row that is empty
     const missing = rows.find(row => Object.keys(row).find(key => !row[key]))
@@ -366,7 +376,9 @@ const makeValidations = (variant, submissionType) => {
       yup
         .object()
         .shape({
+          startMonth: yup.string().nullable(),
           startYear: yup.string().nullable(),
+          endMonth: yup.string().nullable(),
           endYear: yup.string().nullable(),
         })
         .test(
@@ -382,15 +394,31 @@ const makeValidations = (variant, submissionType) => {
 
             let isValid = false
 
+            // validate rage is either first year only (can include month), years range, or month-year range
             if (isDateRange) {
-              const { startYear, endYear } = val
+              const { startMonth, startYear, endMonth, endYear } = val
 
-              if (endYear) {
-                isValid =
-                  moment(startYear, 'YYYY', true).isValid() &&
-                  moment(endYear, 'YYYY', true).isValid()
+              if (endYear || endMonth) {
+                if (startMonth || endMonth) {
+                  isValid =
+                    moment(
+                      `${startMonth} ${startYear}`,
+                      'MM YYYY',
+                      true,
+                    ).isValid() &&
+                    moment(`${endMonth} ${endYear}`, 'MM YYYY', true).isValid()
+                } else {
+                  isValid =
+                    moment(startYear, 'YYYY', true).isValid() &&
+                    moment(endYear, 'YYYY', true).isValid()
+                }
               } else {
-                isValid = moment(startYear, 'YYYY', true).isValid()
+                isValid =
+                  moment(
+                    `${startMonth} ${startYear}`,
+                    'MM YYYY',
+                    true,
+                  ).isValid() || moment(`${startYear}`, 'YYYY', true).isValid()
               }
             }
 
@@ -418,14 +446,32 @@ const makeValidations = (variant, submissionType) => {
         )
         .test(
           'date-range-valid',
-          'End year should be the same or later than start year',
+          'End date should be the same or later than start date',
           function validateDateOfPublication(val, { parent }) {
             const { publicationDateType } = parent
             const isDateRange = publicationDateType?.split('-')[0] === 'pubr'
             if (!isDateRange) return true
+            const { startMonth, startYear, endMonth, endYear } = val
+            const isValid = !!startYear
 
-            const { startYear, endYear } = val
-            const isValid = endYear ? startYear <= endYear : true
+            //  if we have months
+            if (startMonth && endMonth) {
+              if (startYear < endYear) {
+                return true
+              }
+
+              if (startYear === endYear) {
+                return startMonth <= endMonth
+              }
+
+              return false
+            }
+
+            //  if we have end year (no months)
+            if (endYear) {
+              return startYear <= endYear
+            }
+
             return isValid
           },
         ),
@@ -484,8 +530,8 @@ const makeValidations = (variant, submissionType) => {
         .of(yup.object())
         .test(
           'series-editors-test',
-          'Please fill out all fields',
-          validateContributors,
+          'Please fill out all given names and surnames',
+          validateEditors,
         ),
     collaborativeAuthors:
       (isCollection || isChapterProcessed) &&
@@ -504,8 +550,8 @@ const makeValidations = (variant, submissionType) => {
         .of(yup.object())
         .test(
           'authors-test',
-          'Please fill out all fields',
-          validateContributors,
+          'Please fill out all given names and surnames',
+          validateEditors,
         ),
     editors:
       isChapterProcessed &&
@@ -514,9 +560,27 @@ const makeValidations = (variant, submissionType) => {
         .of(yup.object())
         .test(
           'editors-test',
-          'Please fill out all fields',
-          validateContributors,
+          'Please fill out all given names and surnames',
+          validateEditors,
         ),
+
+    funding: yup
+      .array()
+      .of(yup.object())
+      .test(
+        'grants-empty-row',
+        'All grant rows must have an award ID or be deleted',
+        val => !val.find(row => !row.number),
+      )
+      .test(
+        'grants-duplicate',
+        'Each grant row must have a unique award ID',
+        val => {
+          const numbers = val.map(row => row.number)
+          const deduped = new Set(numbers)
+          return !(deduped.size < numbers.length)
+        },
+      ),
   }
 
   const relevantValidations = Object.keys(possibleValidations)
@@ -548,6 +612,7 @@ const CollectionMetatadataForm = props => {
     isFundedCollection,
     isSaving,
     onSubmit,
+    searchGranthub,
     showSubmitButton,
     submissionType,
     submitButtonLabel,
@@ -615,6 +680,10 @@ const CollectionMetatadataForm = props => {
       isBookSeriesCollection,
       isFundedCollection,
     )
+
+  const showGranthubApply =
+    variant === 'collection' ||
+    (variant === 'book' && submissionType === 'chapterProcessed')
 
   // Only send outside the values that are relevant in the current scenario
   const handleSubmit = values => {
@@ -1227,7 +1296,6 @@ const CollectionMetatadataForm = props => {
                 </FormSection>
               )}
 
-              {/* TO DO: more note types for ch */}
               {show('notes') && (
                 <FormSection label="notes">
                   {errors.notes && <Error>{errors.notes}</Error>}
@@ -1249,6 +1317,19 @@ const CollectionMetatadataForm = props => {
                       ? s('form.addNote')
                       : s('form.addAnotherNote')}
                   </Button>
+                </FormSection>
+              )}
+
+              {show('funding') && (
+                <FormSection label="funding">
+                  <Granthub
+                    awards={values.funding}
+                    disabled={isSaving}
+                    name="funding"
+                    onSearch={searchGranthub}
+                    showApply={showGranthubApply}
+                    variant={variant}
+                  />
                 </FormSection>
               )}
 
@@ -1274,6 +1355,7 @@ const CollectionMetatadataForm = props => {
 
 CollectionMetatadataForm.propTypes = {
   onSubmit: PropTypes.func.isRequired,
+  searchGranthub: PropTypes.func.isRequired,
   variant: PropTypes.oneOf(['book', 'collection']).isRequired,
 
   applyCoverFromParent: PropTypes.bool,

@@ -77,18 +77,15 @@ class TocEntry extends XmlBuilder {
           : ''
       }`
 
-    if (
-      this.data.toc.metadata.abstract &&
-      this.data.toc.metadata.abstract.title
-    ) {
+    if (this.data.toc.metadata.abstractTitle) {
       abstractTocEntry = `<toc-entry><title>${(
-        this.data.toc.metadata.abstract.title || ''
+        this.data.toc.metadata.abstractTitle || ''
       ).replace(/<[^>]+>/g, '')}</title>
           <nav-pointer>
           <related-object document-id="${
             this.data.toc.metadata.book_component_id || ''
           }" document-type="chapter" object-id="${
-        this.data.toc.metadata.abstract.id
+        this.data.toc.metadata.abstractId
       }" object-type="sec"/>
           </nav-pointer>
           </toc-entry>`
@@ -98,17 +95,17 @@ class TocEntry extends XmlBuilder {
       (sec, index) => {
         let secLabel = ''
 
-        if (sec[0].label) {
-          secLabel = `<label>${sec[0].label}</label>`
+        if (sec.label) {
+          secLabel = `<label>${sec.label}</label>`
         }
 
         return `<toc-entry>
         ${secLabel}
-        <title>${(sec[0].title || 'Untitled').replace(/<[^>]+>/g, '')}</title>
+        <title>${(sec.title || 'Untitled').replace(/<[^>]+>/g, '')}</title>
         <nav-pointer>
         <related-object document-id="${
           this.data.toc.metadata.book_component_id || ''
-        }" document-type="chapter" object-id="${sec[0].id}" object-type="sec"/>
+        }" document-type="chapter" object-id="${sec.id}" object-type="sec"/>
         </nav-pointer>
         </toc-entry>`
       },

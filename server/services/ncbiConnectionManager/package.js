@@ -29,6 +29,7 @@ class Package {
     }
 
     this.bookComponentId = null
+    this.error = false
   }
 
   // eslint-disable-next-line class-methods-use-this

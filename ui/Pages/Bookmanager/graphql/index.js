@@ -195,6 +195,15 @@ const GET_BOOK_USERS = gql`
           applyPublisherToBooks
           chapterProcessedSourceType
           copyrightStatement
+          grants {
+            id
+            apply
+            country
+            institution_acronym
+            institution_code
+            institution_name
+            number
+          }
           licenseStatement
           licenseType
           notes {
@@ -449,6 +458,15 @@ const GET_BOOK_USERS = gql`
         editor {
           ${editorAuthor}
         }
+        grants {
+          id
+          apply
+          country
+          institution_acronym
+          institution_code
+          institution_name
+          number
+        }
         isbn
         licenseStatement
         licenseType
@@ -468,7 +486,9 @@ const GET_BOOK_USERS = gql`
             year
           }
           dateRange {
+            startMonth
             startYear
+            endMonth
             endYear
           }
         }
@@ -524,6 +544,15 @@ const UPDATE_BOOK = gql`
         editor {
           ${editorAuthor}
         }
+        grants {
+          id
+          apply
+          country
+          institution_acronym
+          institution_code
+          institution_name
+          number
+        }
         isbn
         licenseStatement
         licenseType
@@ -538,9 +567,11 @@ const UPDATE_BOOK = gql`
             year
           }
           dateRange {
+            startMonth
             startYear
+            endMonth
             endYear
-          }
+      }
         }  
         pub_loc
         pub_name

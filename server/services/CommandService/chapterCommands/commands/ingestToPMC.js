@@ -115,6 +115,11 @@ class IngestToPMC {
 
     while (!msg.done) {
       const data = msg.value
+
+      if (data.error) {
+        throw new Error(data.error)
+      }
+
       data.bookComponentId = this.bookComponent.id
       // eslint-disable-next-line no-await-in-loop
       msg = await iteration.next()

@@ -51,7 +51,12 @@ class ParseUploadedFile {
           id: bookComponent.id,
           metadata: {
             ...metadata,
-            ...parsedData.metadata,
+            abstractId: parsedData.metadata.abstract
+              ? parsedData.metadata.abstract.id
+              : null,
+            abstractTitle: parsedData.metadata.abstract
+              ? parsedData.metadata.abstract.title
+              : null,
             book_component_id: parsedData.id,
             date_created: await parsedData.metadata.date_created,
             date_updated: await parsedData.metadata.date_updated,
@@ -66,7 +71,15 @@ class ParseUploadedFile {
             section_details: (
               (parsedData.body || parsedData.namedBookPartBody || {}).section ||
               []
-            ).map(sec => [{ id: sec.id, title: sec.title, label: sec.label }]),
+            ).map(sec => ({ id: sec.id, title: sec.title, label: sec.label })),
+            sub_title: parsedData.metadata.sub_title || metadata.sub_title,
+            alt_title: parsedData.metadata.alt_title || metadata.alt_title,
+            chapter_number:
+              parsedData.metadata.chapter_number || metadata.chapter_number,
+            collaborativeAuthors:
+              parsedData.metadata.collaborativeAuthors ||
+              metadata.collaborativeAuthors,
+            author: parsedData.metadata.author || metadata.author,
           },
           title: parsedData.metadata.title,
         })

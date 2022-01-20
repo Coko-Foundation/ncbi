@@ -12,8 +12,15 @@ import {
   NEW_BOOK_COMPONENT_VERSION,
   GET_BOOK_USERS,
   CONVERT_SUBSCRIPTION,
+  UPDATE_BOOK_COMPONENT,
 } from '../graphql/bookComponent'
-import { componentAPIToComponentMetadata } from './_helpers/componentSettingsToApiConverter'
+import {
+  componentAPIToComponentMetadata,
+  componentMetadataToComponentAPI,
+} from './_helpers/componentSettingsToApiConverter'
+import Granthub from './_helpers/Granthub'
+
+const PAGE = 'bookComponent'
 
 const BookComponentManager = () => {
   const { bookId, bookComponentId, organizationId } = useParams()
@@ -44,6 +51,44 @@ const BookComponentManager = () => {
   const [newBookCompVersion, { loading: loadingNewVersion }] = useMutation(
     NEW_BOOK_COMPONENT_VERSION,
   )
+
+  const [updateBookComponent, { loading: updatingBookComponent }] = useMutation(
+    UPDATE_BOOK_COMPONENT,
+    {
+      variables: {
+        id: bookComponentId,
+      },
+    },
+  )
+
+  const handleSaveMetadata = async submittedValues => {
+    const transformed = await componentMetadataToComponentAPI(
+      submittedValues,
+      PAGE,
+    )
+
+    updateBookComponent({
+      variables: {
+        input: transformed,
+      },
+    })
+      .then(() => {
+        Notification({
+          message: 'Metadata successfully updated',
+          type: 'success',
+          title: 'Success',
+        })
+      })
+      .catch(e => {
+        console.error(e)
+
+        Notification({
+          message: 'Could not update metadata',
+          type: 'danger',
+          title: 'Error',
+        })
+      })
+  }
 
   useEffect(() => {
     subscribeToMore({
@@ -122,7 +167,9 @@ const BookComponentManager = () => {
   const { prevComp, nextComp } = getNavigationComponents(book, bookComponentId)
 
   const bookComponentMetadata =
-    bookComponent && componentAPIToComponentMetadata(bookComponent)
+    bookComponent &&
+    book &&
+    componentAPIToComponentMetadata(bookComponent, book)
 
   // TODO: this should be done in backend
   if (bookComponentMetadata) {
@@ -180,11 +227,10 @@ const BookComponentManager = () => {
       bookComponentMetadata.collaborativeAuthors = []
   }
 
-  const handleSaveMetadata = async submitedValues => {
-    console.warn('To implement save functionality')
-  }
+  const searchGranthubFn = searchValue => Granthub.search(searchValue, PAGE)
 
   if (loadingBook || loadingBookComponent) return <Spinner pageLoader />
+
   return (
     <BookComponentPage
       activeBookComponentVersion={activeBookComponentVersion}
@@ -199,12 +245,14 @@ const BookComponentManager = () => {
       iconName={iconName}
       isMultiChapterBook={isMultiChapterBook}
       isPart={isPart}
+      isSaving={updatingBookComponent}
       loadingBook={loadingBook}
       loadingBookComponent={loadingBookComponent}
       loadingNewVersion={loadingNewVersion}
       nextComponent={nextComp}
       onPageClick={onPageClick}
       prevComponent={prevComp}
+      searchGranthub={searchGranthubFn}
     />
   )
 }

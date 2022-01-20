@@ -85,22 +85,23 @@ type BookComponentTeamMember {
 }
 
 type MetadataBookComponent {
+  alt_title: String
   author: [MetadataBookUser]
   book_component_id: String
-  editor: [MetadataBookUser]
-  language: String
-  alt_title: String
-  sub_title: String
-  date_created: DateTime
-  date_updated: DateTime
-  date_revised: DateTime
-  date_publication: DateTime
-  filename: String
-  fileId: ID
-  section_titles: [String]
-  collaborativeAuthors: [String]
-  url: String
   chapter_number: String
+  collaborativeAuthors: [String]
+  date_created: DateTime
+  date_publication: DateTime
+  date_revised: DateTime
+  date_updated: DateTime
+  editor: [MetadataBookUser]
+  fileId: ID
+  filename: String
+  grants: [Grant!]
+  language: String
+  section_titles: [String]
+  sub_title: String
+  url: String
 }
 
 input UpdateBookComponentInput {
@@ -118,17 +119,18 @@ input BookPart {
 }
 
 input MetadataBookComponentInput {
-  editor: [MetadataBookUserInput]
+  alt_title: String
   author: [MetadataBookUserInput]
   book_component_id: String
-  filename: String
-  language: String
-  alt_title: String
-  sub_title: String
+  collaborativeAuthors: [String]
   date_created: DateTime
   date_updated: DateTime
+  editor: [MetadataBookUserInput]
+  filename: String
+  grants: [GrantInput!]
+  language: String
   section_titles: [String]
-  collaborativeAuthors: [String]
+  sub_title: String
 }
 
 type ResultProgress {

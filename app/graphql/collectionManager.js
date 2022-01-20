@@ -29,7 +29,9 @@ const COLLECTION_FIELDS = gql`
             }
             dateRange {
               startYear
+              startMonth
               endYear
+              endMonth
             }
             dateType
             publicationFormat
@@ -76,6 +78,16 @@ const COLLECTION_FIELDS = gql`
         givenName
         surname
         role
+        degrees
+      }
+      grants {
+        id
+        apply
+        country
+        institution_acronym
+        institution_code
+        institution_name
+        number
       }
       issn
       licenseStatement
@@ -95,7 +107,9 @@ const COLLECTION_FIELDS = gql`
       pubDate {
         dateRange {
           startYear
+          startMonth
           endYear
+          endMonth
         }
         dateType
         publicationFormat
@@ -161,7 +175,9 @@ const COLLECTION_FIELDS = gql`
           }
           dateRange {
             startYear
+            startMonth
             endYear
+            endMonth
           }
         }
       }

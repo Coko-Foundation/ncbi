@@ -426,12 +426,15 @@ const submitBookComponents = async (_, { bookComponents }, context) => {
 }
 
 const updateBookComponent = async (_, { id, input }, ctx) => {
+  let bookComponent = await BookComponent.query().findOne({
+    bookComponentVersionId: id,
+  })
+
   if (input.metadata) {
-    const { metadata } = await BookComponent.query().findById(id)
-    input.metadata = { ...metadata, ...input.metadata }
+    input.metadata = { ...bookComponent.metadata, ...input.metadata }
   }
 
-  const bookComponent = await BookComponent.query().patchAndFetchById(id, input)
+  bookComponent = await bookComponent.$query().patchAndFetch(input)
 
   // if update bookComponent date created and dated updated needs to reorder bookComponents
   const divisionService = await DivisionService.getDivision({
@@ -595,7 +598,7 @@ const retry = async (_, { bookComponents }, ctx) => {
     })
 
     await NcbiNotificationMessage.query()
-      .patch({ retry: parseInt(retry, 10) + 1 })
+      .patch({ retry: parseInt(retry || 0, 10) + 1 })
       .findOne({
         bookComponentId: bookComponents[i],
       })
@@ -615,9 +618,7 @@ const addBookComponent = async (_, { id: bookId, input }, context) => {
     componentType: 'part',
     divisionId: division.id,
     metadata: {
-      abstract: input.content,
       author: input.metadata.editor,
-      title: input.name,
     },
     ownerId: context.user,
     title: input.name,

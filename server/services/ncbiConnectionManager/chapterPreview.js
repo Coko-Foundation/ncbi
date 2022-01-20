@@ -17,6 +17,7 @@ class ChapterPreview extends Package {
       target_database: options.target_database || 'dev',
       version: options.versionName,
       xml_file: null,
+      grants: options.book.metadata.grants || [],
     }
   }
 
@@ -31,18 +32,22 @@ class ChapterPreview extends Package {
   }
 
   async buildPackage(transaction) {
-    const file = this.files.find(f => f.category === 'converted')
+    try {
+      const file = this.files.find(f => f.category === 'converted')
 
-    this.data.xml_file = file.name
+      this.data.xml_file = file.name
 
-    this.data.chapter = file.chapter
+      this.data.chapter = file.chapter
 
-    const name = `${this.data.domain}.${file.name.replace(/\.[^/.]+$/, '')}.${
-      file.versionName
-    }.${this.data[this.id]}.${moment().format('YYYY_MM_DD-hh_mm_ss')}`
-    const metadataFile = this.metafileJSON(name)
-    const zippedFile = await this.zipFile({ transaction })
-    return { metadataFile, name, zippedFile }
+      const name = `${this.data.domain}.${file.name.replace(/\.[^/.]+$/, '')}.${
+        file.versionName
+      }.${this.data[this.id]}.${moment().format('YYYY_MM_DD-hh_mm_ss')}`
+      const metadataFile = this.metafileJSON(name)
+      const zippedFile = await this.zipFile({ transaction })
+      return { metadataFile, name, zippedFile }
+    } catch (e) {
+      throw new Error(e)
+    }
   }
 }
 

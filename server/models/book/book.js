@@ -9,6 +9,7 @@ const { Team } = require('@pubsweet/models')
 // const { StatusService } = require('../../services/statusService/statusService')
 const {
   boolean,
+  booleanDefaultFalse,
   booleanNullable,
   id,
   idNullable,
@@ -134,6 +135,7 @@ class Book extends BaseModel {
             dateUpdated: { day: null, month: null, year: null },
             doi: '',
             editor: [],
+            grants: [],
             isbn: '',
             language: 'en',
             licenseStatement: '',
@@ -153,7 +155,9 @@ class Book extends BaseModel {
               },
               dateRange: {
                 startYear: null,
+                startMonth: null,
                 endYear: null,
+                endMonth: null,
               },
               dateType: null,
               publicationFormat: null,
@@ -239,6 +243,31 @@ class Book extends BaseModel {
                 },
               },
             },
+            grants: {
+              type: 'array',
+              default: [],
+              items: {
+                type: 'object',
+                additionalProperties: false,
+                required: [
+                  'id',
+                  'country',
+                  'institution_acronym',
+                  'institution_code',
+                  'institution_name',
+                  'number',
+                ],
+                properties: {
+                  id,
+                  apply: booleanDefaultFalse,
+                  country: string,
+                  institution_acronym: string,
+                  institution_code: string,
+                  institution_name: string,
+                  number: string,
+                },
+              },
+            },
             isbn: string,
             language: string,
             licenseStatement: stringNullable,
@@ -276,7 +305,9 @@ class Book extends BaseModel {
                 },
                 dateRange: {
                   startYear: null,
+                  startMonth: null,
                   endYear: null,
+                  endMonth: null,
                 },
               },
               properties: {
@@ -299,11 +330,15 @@ class Book extends BaseModel {
                   additionalProperties: false,
                   default: {
                     startYear: null,
+                    startMonth: null,
                     endYear: null,
+                    endMonth: null,
                   },
                   properties: {
+                    startMonth: stringNullable,
                     startYear: stringNullable,
                     endYear: stringNullable,
+                    endMonth: stringNullable,
                   },
                 },
                 dateType: {
