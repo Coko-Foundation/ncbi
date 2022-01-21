@@ -3,5 +3,5 @@ const resolvers = require('./FileVersion.resolvers')
 
 module.exports = {
   resolvers,
-  typeDefs: graphql('fileVersion/FileVersion.graphql'),
+  typeDefs: graphql('fileVersion/fileVersion.graphql'),
 }
