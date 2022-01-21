@@ -62,6 +62,31 @@ exports.up = async knex => {
               )
             : []
 
+          // fix null titles in section details
+          modifiedMetadata.section_details = modifiedMetadata.section_details.map(
+            detail => {
+              const { title } = detail
+
+              return {
+                ...detail,
+                title: title || '',
+              }
+            },
+          )
+
+          // fix null array items in section titles
+          if (has(existingMetadata, 'section_titles')) {
+            const problem = existingMetadata.section_titles.find(
+              i => typeof i !== 'string',
+            )
+
+            if (typeof problem !== 'undefined') {
+              modifiedMetadata.section_titles = existingMetadata.section_titles.filter(
+                i => i !== null,
+              )
+            }
+          }
+
           fieldsToDelete.forEach(field => {
             if (has(existingMetadata, field)) {
               delete modifiedMetadata[field]
