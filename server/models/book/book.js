@@ -698,6 +698,7 @@ class Book extends BaseModel {
 
   static async create({ transaction, ...data }) {
     const { model: Division } = require('../division')
+    const { model: Toc } = require('../toc')
     // Create Book
     const book = new Book(data)
     const savedBook = await book.save(transaction)
@@ -734,6 +735,17 @@ class Book extends BaseModel {
           }),
       ),
     )
+
+    // create toc
+    if (data.settings.chapterIndependently === 'chapterProcessed') {
+      await Toc.query(transaction).insertAndFetch({
+        bookId: book.id,
+        collectionId: null,
+        status: 'unpublished',
+        title: 'Table of contents',
+        ownerId: this.userId,
+      })
+    }
 
     return savedBook
   }
