@@ -13,6 +13,7 @@ create table tocs (
   book_id uuid references books
 
   -- own
+  title text,
   status text,
   version_name text,
   published_date timestamp with time zone default current_timestamp,
