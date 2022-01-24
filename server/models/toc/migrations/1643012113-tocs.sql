@@ -10,7 +10,7 @@ create table tocs (
   -- foreign
   owner_id uuid references users,
   collection_id uuid references collections,
-  book_id uuid references books
+  book_id uuid references books,
 
   -- own
   title text,
