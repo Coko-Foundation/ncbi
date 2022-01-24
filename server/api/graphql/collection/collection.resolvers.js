@@ -5,7 +5,13 @@ const uniqBy = require('lodash/uniqBy')
 const startsWith = require('lodash/startsWith')
 const { useTransaction } = require('@coko/server')
 
-const { Book, Collection, DashboardView, File } = require('@pubsweet/models')
+const {
+  Book,
+  Collection,
+  DashboardView,
+  File,
+  Toc,
+} = require('@pubsweet/models')
 
 const { SearchService, Domain } = require('../../../services')
 
@@ -228,6 +234,9 @@ module.exports = {
     //     { eager: '[members.[user, alias]]' },
     //   )
     // },
+    async toc(collection) {
+      return Toc.query().findOne({ collectionId: collection.id })
+    },
     async workflow(collection) {
       //   console.log(collection.books)
       const books = await Book.query().where({ collectionId: collection.id })

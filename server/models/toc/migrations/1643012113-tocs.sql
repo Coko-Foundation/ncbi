@@ -9,10 +9,10 @@ create table tocs (
   
   -- foreign
   owner_id uuid references users,
+  collection_id uuid references collections,
+  book_id uuid references books
 
   -- own
-  book_components jsonb not null,
-  abstract text,
   status text,
   version_name text,
   published_date timestamp with time zone default current_timestamp,
