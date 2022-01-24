@@ -16,6 +16,7 @@ module.exports = [
   './server/models/message',
   './server/models/ncbiNotificationMessage',
   './server/models/collection',
+  './server/models/toc',
   './server/models/dashboardView',
   './server/models/sourceConvertedFile',
   './server/models/issue',

@@ -210,6 +210,9 @@ module.exports = {
 
       return errorslist
     },
+    async toc(book) {
+      return book
+    },
     async organisation(book, _, ctx) {
       const teams = await ctx.connectors.Team.fetchAll(
         {
