@@ -7,6 +7,6 @@ create table source_converted_files (
   -- own
 
     -- foreign
-  source_id uuid references file_versions,
-  converted_id uuid references file_versions
+  source_id uuid references book_component_files,
+  converted_id uuid references book_component_files
 );
