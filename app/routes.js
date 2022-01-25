@@ -88,7 +88,11 @@ const routes = (
           exact
           path="/organizations/:organizationId/collectionmanager/:collectionId"
         />
-
+        <PrivateRoute
+          component={Toc}
+          exact
+          path="/organizations/:organizationId/collectionmanager/:collectionId/toc/:bookComponentId"
+        />
         <Route
           component={({ location }) => (
             <div>

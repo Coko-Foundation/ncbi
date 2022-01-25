@@ -15,6 +15,7 @@ import {
   Checkbox,
   DragAndDrop,
   Spinner,
+  Status,
 } from '../../components'
 import { FilterButton } from '../Filters'
 import CollectionMetadata from './Modals/CollectionMetadata'
@@ -83,6 +84,8 @@ const CollectionManagerPage = props => {
 
   const [modalPartIsOpen, setPartIsOpen] = useState(false)
   const [modalValues, setModalValues] = useState({})
+
+  const tocComponent = {}
 
   // #region  Tree and hande data change
 
@@ -236,6 +239,21 @@ const CollectionManagerPage = props => {
               updateTemplate={updateTemplate}
             />
             {/* <CollectionTeam key="collection_team" book={data} values={data} /> */}
+            <Button
+              data-test-id="book-toc"
+              icon={<Status hideText status={tocComponent?.status} />}
+              iconPosition="end"
+              onClick={() => {
+                const bookUrl = `/organizations/${collection.organisation.id}/collectionmanager/${collection?.id}/toc/${tocComponent?.id}`
+
+                history.push(bookUrl)
+              }}
+              outlined
+              separator
+              status="primary"
+            >
+              TOC
+            </Button>
             <FilterButton key="nav_2" />
           </ButtonGroup>
         }

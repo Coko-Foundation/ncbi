@@ -667,7 +667,7 @@ const BookManagerPage = () => {
               icon={<Status hideText status={tocComponent?.status} />}
               iconPosition="end"
               onClick={() => {
-                const bookUrl = `/organizations/${organizationId}/bookmanager/${bookId}/toc/${tocComponent.bookComponentVersionId}`
+                const bookUrl = `/organizations/${organizationId}/bookmanager/${bookId}/toc/${tocComponent?.bookComponentVersionId}`
 
                 history.push(bookUrl)
               }}
