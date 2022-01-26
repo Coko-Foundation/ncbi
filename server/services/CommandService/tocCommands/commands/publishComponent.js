@@ -1,5 +1,5 @@
 /* eslint-disable global-require */
-const { BookComponent, Book, Errors } = require('@pubsweet/models')
+const { Collection, Book, Errors, Toc } = require('@pubsweet/models')
 
 const {
   logger: { getRawLogger },
@@ -7,7 +7,7 @@ const {
 
 const logger = getRawLogger()
 
-const { agreementRequest } = require('../axiosService')
+const { agreementRequest } = require('../../../axiosService')
 
 const UNIQUE_ACCEPTABLE_AGGREMENTS = [
   'Works of the U.S. Government',
@@ -19,38 +19,109 @@ const UNIQUE_ACCEPTABLE_AGGREMENTS = [
   'Additional Title Amendment',
 ]
 
-class AgreementCheck {
-  constructor(domain) {
+class PublishComponent {
+  constructor(data) {
+    this.id = data.id
+    this.userId = data.userId
+    this.manual = data.manual || true
     this.agreementError = false
     this.bookAgreements = []
     this.collectionAgreements = []
-    this.domain = domain
+    this.transaction = data.transaction
   }
 
-  async updateDomain(ncbiData) {
-    const Domain = require('../CommandService/domainCommands/domain')
+  // eslint-disable-next-line class-methods-use-this
+  title() {
+    return 'Chapter/Book Publish Command'
+  }
 
-    const domain = new Domain({
-      id: this.domain.id,
-      ncbiData,
-      transaction: this.transaction,
+  async validate() {
+    const { status, alias } = await Toc.query(this.transaction).findOne({
+      id: this.id,
     })
 
-    await domain.executeCommand('update')
+    if (status === 'publish-failed') return true
+
+    const loadingErrors = await Errors.query(this.transaction)
+      .distinctOn('severity')
+      .where({
+        bcmsId: alias,
+        history: false,
+        errorCategory: 'loading-errors',
+      })
+
+    let loadingError = ''
+
+    if (this.manual) {
+      loadingError = loadingErrors.every(
+        error => error.severity === 'warning' || error.severity === 'query',
+      )
+
+      logger.info(`Loading Error Query result: ${loadingError}`)
+      return loadingError
+    }
+
+    logger.info(`Loading Error Warning result: ${loadingError}`)
+    loadingError = loadingErrors.every(error => error.severity === 'warning')
+    return loadingError
   }
 
-  async check() {
-    await this.hasExactlyOneAgreement(this.domain.domain)
+  async run() {
+    const Domain = require('../../domainCommands/domain')
+    const { Chapter } = require('../../..')
+
+    let toc = await Toc.query(this.transaction).findOne({
+      id: this.id,
+    })
+
+    const book = await Book.query(this.transaction).findOne({
+      id: toc.bookId,
+    })
+
+    const collection = await Collection.query(this.transaction).findOne({
+      id: toc.collectionId,
+    })
+
+    await this.hasExactlyOneAgreement(book.domain || collection.domain)
 
     if (!this.agreementError) {
+      const chapterUpdate = new Chapter({
+        status: 'publishing',
+        bookComponent: toc,
+        transaction: this.transaction,
+        currentUser: this.userId,
+      })
+
+      toc = await chapterUpdate.executeCommand('updateStatus')
+
       const ncbiData = {
         ...(await this.openAccessMatchesPmcBook()),
         ...(await this.ukpmcMatchesPmcBook()),
       }
 
-      await this.updateDomain(ncbiData)
-      return true
+      const domain = new Domain({
+        id: book.id,
+        ncbiData,
+        transaction: this.transaction,
+      })
+
+      await domain.executeCommand('update')
+
+      logger.info(`Start sending Toc xml to be previewed`)
+      const domainToc = new Domain({ bookComponent: toc })
+      await domainToc.executeCommand('sendTocPMC')
+
+      return toc
     }
+
+    const chapterUpdate = new Chapter({
+      status: 'publish-failed',
+      toc,
+      transaction: this.transaction,
+      currentUser: this.userId,
+    })
+
+    await chapterUpdate.executeCommand('updateStatus')
 
     return false
   }
@@ -155,4 +226,4 @@ class AgreementCheck {
   }
 }
 
-module.exports = AgreementCheck
+module.exports = PublishComponent

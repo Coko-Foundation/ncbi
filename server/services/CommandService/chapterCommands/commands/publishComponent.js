@@ -105,20 +105,14 @@ class PublishComponent {
 
       await domain.executeCommand('update')
 
-      if (bookComponent.componentType === 'toc') {
-        logger.info(`Start sending Toc xml to be previewed`)
-        const domainToc = new Domain({ bookComponent })
-        await domainToc.executeCommand('sendTocPMC')
-      } else {
-        const domainChapter = new Chapter({
-          bookComponent,
-          publishType: 'publish',
-          transaction: this.transaction,
-          currentUser: this.userId,
-        })
+      const domainChapter = new Chapter({
+        bookComponent,
+        publishType: 'publish',
+        transaction: this.transaction,
+        currentUser: this.userId,
+      })
 
-        await domainChapter.executeCommand('ingestToPMC')
-      }
+      await domainChapter.executeCommand('ingestToPMC')
 
       return bookComponent
     }
