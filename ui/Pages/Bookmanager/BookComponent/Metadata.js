@@ -14,6 +14,7 @@ import {
 import Button from '../../../components/common/Button'
 import FormSection from '../../../components/common/FormSection'
 import ConstantsContext from '../../../../app/constantsContext'
+import Granthub from '../../../components/Granthub/Granthub'
 
 // #region styled
 const Wrapper = styled.div`
@@ -40,55 +41,58 @@ const ButtonWrapper = styled.div`
   justify-content: flex-end;
   margin-top: ${grid(2)};
 `
-
 // #endregion styled
 
 // #region form-setup
-
 const defaultInitialValues = {
-  title: '',
-  subTitle: '',
   altTitle: '',
-  label: '',
-  chapterId: '',
-  bcmsId: '',
-  language: '',
-  dateOfPublication: {
-    day: '',
-    month: '',
-    year: '',
-  },
-  dateCreated: {
-    day: '',
-    month: '',
-    year: '',
-  },
-  dateUpdated: {
-    day: '',
-    month: '',
-    year: '',
-  },
-  dateRevised: {
-    day: '',
-    month: '',
-    year: '',
-  },
   authors: [],
+  bcmsId: '',
+  chapterId: '',
   collaborativeAuthors: [],
+  dateCreated: { day: '', month: '', year: '' },
+  dateOfPublication: { day: '', month: '', year: '' },
+  dateRevised: { day: '', month: '', year: '' },
+  dateUpdated: { day: '', month: '', year: '' },
   editors: [],
+  funding: [],
+  label: '',
+  language: '',
+  subTitle: '',
+  title: '',
 }
 
-const validations = yup.object().shape({})
+const validations = yup.object().shape({
+  funding: yup
+    .array()
+    .of(yup.object())
+    .test(
+      'grants-empty-row',
+      'All grant rows must have an award ID or be deleted',
+      val => !val.find(row => !row.number),
+    )
+    .test(
+      'grants-duplicate',
+      'Each grant row must have a unique award ID',
+      val => {
+        const numbers = val.map(row => row.number)
+        const deduped = new Set(numbers)
+        return !(deduped.size < numbers.length)
+      },
+    ),
+})
 // #endregion form-setup
 
-const BookComponentMetatadataForm = props => {
+const BookComponentMetadataForm = props => {
   const {
     className,
     initialFormValues,
-    submitButtonLabel,
-    showSubmitButton,
-    onSubmit,
     innerRef,
+    isSaving,
+    onSubmit,
+    searchGranthub,
+    showSubmitButton,
+    submitButtonLabel,
   } = props
 
   const { s } = useContext(ConstantsContext)
@@ -99,12 +103,18 @@ const BookComponentMetatadataForm = props => {
     initialValues.editors?.length === 0 &&
     initialValues.collaborativeAuthors?.length === 0
 
+  // the only thing that is editable is funding, so only send that up
+  const handleSubmit = values => {
+    const submitData = { funding: values.funding }
+    onSubmit(submitData)
+  }
+
   return (
     <Wrapper className={className}>
       <Formik
         initialValues={initialValues}
         innerRef={innerRef}
-        onSubmit={onSubmit}
+        onSubmit={handleSubmit}
         validationSchema={validations}
       >
         {formProps => {
@@ -152,7 +162,7 @@ const BookComponentMetatadataForm = props => {
                   disabled
                   field={{ name: 'bcmsId', value: values.bcmsId }}
                   form={formProps}
-                  label={s('form.BCMSID')}
+                  label={s('form.bcmsId')}
                 />
 
                 <TextField
@@ -225,8 +235,8 @@ const BookComponentMetatadataForm = props => {
                       <TextField
                         disabled
                         field={{
-                          name: `authors[${index}].givenNames`,
-                          value: values.authors[index].givenNames,
+                          name: `authors[${index}].givenName`,
+                          value: values.authors[index].givenName,
                         }}
                         form={formProps}
                         label={s('form.givenNames')}
@@ -253,8 +263,8 @@ const BookComponentMetatadataForm = props => {
                       <TextField
                         disabled
                         field={{
-                          name: `editors[${index}].givenNames`,
-                          value: values.editors[index].givenNames,
+                          name: `editors[${index}].givenName`,
+                          value: values.editors[index].givenName,
                         }}
                         form={formProps}
                         label={s('form.givenNames')}
@@ -273,15 +283,25 @@ const BookComponentMetatadataForm = props => {
                       <TextField
                         disabled
                         field={{
-                          name: `collaborativeAuthors[${index}].givenName`,
-                          value: values.collaborativeAuthors[index].givenName,
+                          name: `collaborativeAuthors[${index}]`,
+                          value: values.collaborativeAuthors[index],
                         }}
                         form={formProps}
-                        label={s('form.givenNames')}
+                        label={s('form.authorName')}
                       />
                     </div>
                   )
                 })}
+              </FormSection>
+
+              <FormSection label="funding">
+                <Granthub
+                  awards={values.funding}
+                  disabled={isSaving}
+                  name="funding"
+                  onSearch={searchGranthub}
+                  showApply={false}
+                />
               </FormSection>
 
               {showSubmitButton && (
@@ -299,7 +319,7 @@ const BookComponentMetatadataForm = props => {
   )
 }
 
-BookComponentMetatadataForm.propTypes = {
+BookComponentMetadataForm.propTypes = {
   onSubmit: PropTypes.func.isRequired,
   initialFormValues: PropTypes.shape({
     title: PropTypes.string,
@@ -309,10 +329,10 @@ BookComponentMetatadataForm.propTypes = {
     chapterId: PropTypes.string,
     bcmsId: PropTypes.string,
     language: PropTypes.string,
-    dateOfPublication: {
+    dateOfPublication: PropTypes.shape({
       startYear: PropTypes.string,
       endYear: PropTypes.string,
-    },
+    }),
     dateCreated: PropTypes.shape({
       startYear: PropTypes.string,
       endYear: PropTypes.string,
@@ -331,11 +351,7 @@ BookComponentMetatadataForm.propTypes = {
         surname: PropTypes.string,
       }),
     ),
-    collaborativeAuthors: PropTypes.arrayOf(
-      PropTypes.shape({
-        givenName: PropTypes.string,
-      }),
-    ),
+    collaborativeAuthors: PropTypes.arrayOf(PropTypes.string),
     editors: PropTypes.arrayOf(
       PropTypes.shape({
         givenNames: PropTypes.string,
@@ -343,14 +359,17 @@ BookComponentMetatadataForm.propTypes = {
       }),
     ),
   }),
+  isSaving: PropTypes.bool,
+  searchGranthub: PropTypes.func.isRequired,
   showSubmitButton: PropTypes.bool,
   submitButtonLabel: PropTypes.string,
 }
 
-BookComponentMetatadataForm.defaultProps = {
+BookComponentMetadataForm.defaultProps = {
   initialFormValues: {},
+  isSaving: false,
   showSubmitButton: false,
   submitButtonLabel: 'Submit',
 }
 
-export default BookComponentMetatadataForm
+export default BookComponentMetadataForm

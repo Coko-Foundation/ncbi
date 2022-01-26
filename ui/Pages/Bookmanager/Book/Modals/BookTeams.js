@@ -34,6 +34,7 @@ export default ({ book }) => {
   const [modalIsOpen, setIsOpen] = useState(false)
   const modalRef = useRef(null)
   const [updateBookTeam, { loading }] = useMutation(query.UPDATE_BOOK_TEAM)
+  const toggleModal = () => setIsOpen(!modalIsOpen)
 
   return (
     <>
@@ -50,8 +51,8 @@ export default ({ book }) => {
 
       <TableWithToolbar>
         {tableProps => (
-          <Modal isOpen={modalIsOpen}>
-            <ModalHeader hideModal={() => setIsOpen(false)}>
+          <Modal isOpen={modalIsOpen} onClose={toggleModal}>
+            <ModalHeader hideModal={toggleModal}>
               Team: <BookTitle>{book.title}</BookTitle>
             </ModalHeader>
             <ModalBody height="60vh">

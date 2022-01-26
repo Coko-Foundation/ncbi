@@ -3,7 +3,8 @@
 import React, { useRef } from 'react'
 // import { lorem } from 'faker'
 
-import CollectionMetadataForm from '../../ui/Pages/Collectionmanager/Form/CollectionMetaForm'
+import MetadataForm from '../../ui/components/MetadataForm'
+import DragAndDrop from '../../ui/components/DragAndDrop'
 
 const fakeOptions = [
   {
@@ -23,18 +24,23 @@ const initialFormValues = {
 }
 
 export const Base = args => (
-  <CollectionMetadataForm
-    coverAcceptedFileTypes="image/*"
-    initialFormValues={initialFormValues}
-    onSubmit={submitFn}
-    showSubmitButton
-    {...args}
-  />
+  <DragAndDrop>
+    <MetadataForm
+      {...args}
+      initialFormValues={initialFormValues}
+      onSubmit={submitFn}
+      searchGranthub={() => {}}
+    />
+  </DragAndDrop>
 )
 
 Base.args = {
   isFundedCollection: false,
   isSaving: false,
+  submissionType: 'chapterProcessed',
+  variant: 'collection',
+  // variant: 'book',
+  showSubmitButton: true,
 }
 
 export const TriggerFromOutsideForm = () => {
@@ -46,11 +52,12 @@ export const TriggerFromOutsideForm = () => {
 
   return (
     <>
-      <CollectionMetadataForm
+      <MetadataForm
         coverAcceptedFileTypes="image/*"
         initialFormValues={initialFormValues}
         licenseTypeOptions={fakeOptions}
         onSubmit={submitFn}
+        searchGranthub={() => {}}
       />
 
       <button onClick={triggerSubmit} type="submit">
@@ -61,6 +68,6 @@ export const TriggerFromOutsideForm = () => {
 }
 
 export default {
-  component: CollectionMetadataForm,
-  title: 'Collection/Metadata Form',
+  component: MetadataForm,
+  title: 'Metadata/Metadata Form',
 }

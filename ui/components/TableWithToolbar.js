@@ -143,6 +143,7 @@ export default ({
                 tools.left.map(Tool => (
                   <Tool
                     key={`tool-${Tool.toString()}`}
+                    loadedData={loadedData}
                     selectedRows={selectedRows}
                     setSelectedRows={setSelectedRows}
                     {...toolBarProps}
@@ -183,6 +184,7 @@ export default ({
                 tools.right.map(Tool => (
                   <Tool
                     key={`tool-${Tool.toString()}`}
+                    loadedData={loadedData}
                     selectedRows={selectedRows}
                     setSelectedRows={setSelectedRows}
                     {...toolBarProps}

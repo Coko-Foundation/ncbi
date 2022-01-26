@@ -24,34 +24,53 @@ class Contrib extends XmlBuilder {
     let email = ''
     let nameFlag = false
     let nameTag = ''
+    let role = ''
+    let suffix = ''
 
-    if (this.data.user.surname) {
-      surname = `<surname>${this.data.user.surname}</surname>`
-      nameFlag = true
+    if (this.data.collaborativeAuthor !== true) {
+      if (this.data.user.surname) {
+        surname = `<surname>${this.data.user.surname}</surname>`
+        nameFlag = true
+      }
+
+      if (this.data.user.givenName) {
+        givenName = `<given-names>${this.data.user.givenName}</given-names>`
+        nameFlag = true
+      }
+
+      if (this.data.user.suffix) {
+        suffix = `<suffix>${this.data.user.suffix}</suffix>`
+        nameFlag = true
+      }
+
+      if (nameFlag) {
+        nameTag = `<name>${surname}${givenName}${suffix}</name>`
+      }
+
+      if (this.data.user.degrees) {
+        degrees = `<degrees>${this.data.user.degrees}</degrees>`
+      }
+
+      if (this.data.user.affiliation) {
+        affiliation = `<aff>${this.data.user.affiliation}</aff>`
+      }
+
+      if (this.data.user.email) {
+        email = `<email>${this.data.user.email}</email>`
+      }
+
+      if (this.data.user.role) {
+        role = `<role>${this.data.user.role}</role>`
+      }
+
+      if (this.data.user.suffix) {
+        role = `<role>${this.data.user.role}</role>`
+      }
+
+      return `${nameTag}${degrees}${affiliation}${email}${role}`
     }
 
-    if (this.data.user.givenName) {
-      givenName = `<given-names>${this.data.user.givenName}</given-names>`
-      nameFlag = true
-    }
-
-    if (nameFlag) {
-      nameTag = `<name>${surname}${givenName}</name>`
-    }
-
-    if (this.data.user.degrees) {
-      degrees = `<degrees>${this.data.user.degrees}</degrees>`
-    }
-
-    if (this.data.user.affiliation) {
-      affiliation = `<aff>${this.data.user.affiliation}</aff>`
-    }
-
-    if (this.data.user.email) {
-      email = `<email>${this.data.user.email}</email>`
-    }
-
-    return `${nameTag}${degrees}${affiliation}${email}`
+    return `<collab>${this.data.user.givenName}</collab>`
   }
 }
 

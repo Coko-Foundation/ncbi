@@ -39,21 +39,25 @@ class CreateBotComment {
 
     await Promise.all(
       bookComponents.map(async bc => {
-        const savedMessage = await new Message({
-          channelId: bc.channels.id,
-          content: getContentFromStatus(bc),
-          files: [],
-          type: 'bot',
-          userId: user,
-        }).save()
+        if (bc.channels) {
+          const savedMessage = await new Message({
+            channelId: bc.channels.id,
+            content: getContentFromStatus(bc),
+            files: [],
+            type: 'bot',
+            userId: user,
+          }).save()
 
-        const message = await Message.query()
-          .findById(savedMessage.id)
-          .eager('user')
+          const message = await Message.query()
+            .findById(savedMessage.id)
+            .eager('user')
 
-        pubsub.publish(`${MESSAGE_CREATED}.${bc.channels.id}`, message.id)
+          pubsub.publish(`${MESSAGE_CREATED}.${bc.channels.id}`, message.id)
 
-        return savedMessage
+          return savedMessage
+        }
+
+        return bc
       }),
     )
 

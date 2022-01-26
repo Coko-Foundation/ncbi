@@ -14,7 +14,7 @@ import {
   LoginNcbi,
   SysAdminPage,
   BookManagerPage,
-  ChaptersPanel,
+  JobsPanel,
 } from '../ui/Pages'
 
 import {
@@ -47,7 +47,7 @@ const routes = (
 
         <PrivateRoute component={SysAdminPage} exact path="/dashboard" />
 
-        <PrivateRoute component={ChaptersPanel} exact path="/chaptersPanel" />
+        <PrivateRoute component={JobsPanel} exact path="/jobs" />
 
         <PrivateRoute
           component={Organization}

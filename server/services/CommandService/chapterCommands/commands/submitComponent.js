@@ -31,10 +31,6 @@ class SubmitComponent {
       transaction: this.transaction,
     })
 
-    await BookComponent.query(this.transaction)
-      .patch({ status })
-      .findOne({ id: bookComponent.id })
-
     const filesConverted = await BookComponent.latestComponentFiles(
       bookComponent,
       'source',

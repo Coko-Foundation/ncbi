@@ -1,19 +1,19 @@
 /* eslint-disable react/prop-types */
 import React, { useContext } from 'react'
-import { cloneDeep } from 'lodash'
+import { cloneDeep, sortBy } from 'lodash'
 import styled from 'styled-components'
 
 import { grid, th } from '@pubsweet/ui-toolkit'
 
-import { RightAlign } from '../../../components/common'
-import ConstantsContext from '../../../../app/constantsContext'
+import { RightAlign } from './common'
+import ConstantsContext from '../../app/constantsContext'
 import {
   EditorComponent as Editor,
   SelectComponent as Select,
   TextFieldComponent as UITextField,
   ToggleComponent as UIToggle,
-} from '../../../components/FormElements/FormikElements'
-import Button from '../../../components/common/Button'
+} from './FormElements/FormikElements'
+import Button from './common/Button'
 
 const Note = styled.div`
   > div {
@@ -37,24 +37,60 @@ const Toggle = styled(UIToggle)`
   max-width: 500px;
 `
 
-const typeOptions = [
-  { label: 'Disclaimer', value: 'disclaimer' },
+const Tag = styled.div`
+  background-color: gray;
+  border-radius: ${th('borderRadius')};
+  color: ${th('colorTextReverse')};
+  display: inline-block;
+  font-size: ${th('fontSizeBaseSmall')};
+  line-height: ${th('lineHeightBaseSmall')};
+  padding: ${grid(0.25)} ${grid(0.5)};
+`
+
+const commonOptions = [
   { label: 'Author note', value: 'author-note' },
-  { label: 'Generic', value: 'generic' },
+  { label: 'Disclaimer', value: 'disclaimer' },
   { label: 'Funder courtesy note', value: 'courtesy-note' },
+  { label: 'Generic', value: 'generic' },
+]
+
+const fundedCollectionOptions = commonOptions
+
+const bookSeriesCollectionOptions = commonOptions.filter(
+  o => o.value !== 'courtesy-note',
+)
+
+const chapterProcessedOptions = [
+  ...commonOptions,
+  { label: 'Editorial note: genetic counselling', value: 'geneticCounseling' },
+  { label: 'Editorial note: resources', value: 'resources' },
+  {
+    label: 'Manuscript final version note',
+    value: 'manuscriptFinalVersionNote',
+  },
+  { label: 'Suggested citation', value: 'suggestedCitation' },
 ]
 
 const NotesContainer = props => {
-  const { remove, form, name, disabled } = props
+  const { remove, form, name, disabled, variant, isFundedCollection } = props
 
   const arrayValues = cloneDeep(form.values.notes || [])
   const { s } = useContext(ConstantsContext)
+
+  let typeOptions = []
+  if (variant === 'collection' && !isFundedCollection)
+    typeOptions = bookSeriesCollectionOptions
+  if (variant === 'collection' && isFundedCollection)
+    typeOptions = fundedCollectionOptions
+  if (variant === 'chapterProcessed') typeOptions = chapterProcessedOptions
+  const noteTypeOptions = sortBy(typeOptions, 'label')
 
   return (
     <Notes>
       {arrayValues.map((note, index) => {
         const noteName = `${name}[${index}]`
         const noteValue = form.values[name][index]
+        const readOnly = disabled || noteValue.fromCollection
 
         const handleRemove = () => remove(index)
 
@@ -64,7 +100,7 @@ const NotesContainer = props => {
             type: option.value,
           }
 
-          if (option.value === 'courtesy-note') {
+          if (variant === 'collection' && option.value === 'courtesy-note') {
             newNoteValue.applyNotePdf = false
           }
 
@@ -74,8 +110,14 @@ const NotesContainer = props => {
         return (
           /* eslint-disable-next-line react/no-array-index-key */
           <Note key={index}>
+            {noteValue.fromCollection && (
+              <div>
+                <Tag>Applied from collection</Tag>
+              </div>
+            )}
+
             <Select
-              disabled={disabled}
+              disabled={readOnly}
               field={{
                 name: `${noteName}.type`,
                 value: noteValue.type,
@@ -83,13 +125,13 @@ const NotesContainer = props => {
               form={form}
               label="Type"
               onChange={handleTypeChange}
-              options={typeOptions}
+              options={noteTypeOptions}
               placeholder={s('form.selectTypeNote')}
               required
             />
 
             <TextField
-              disabled={disabled}
+              disabled={readOnly}
               field={{
                 name: `${noteName}.title`,
                 value: noteValue.title,
@@ -99,34 +141,36 @@ const NotesContainer = props => {
             />
 
             <Editor
-              disabled={disabled}
+              disabled={readOnly}
               editorType="notes"
               field={{
                 name: `${noteName}.description`,
                 value: noteValue.description,
               }}
               form={form}
-              key={disabled}
+              key={readOnly}
               label="Description"
               required
             />
 
-            {noteValue.type === 'courtesy-note' && (
-              <Toggle
-                description={s(
-                  'fieldDescriptions.metadataForm.applyToPDFBooks',
-                )}
-                disabled={disabled}
-                field={{
-                  name: `${noteName}.applyNotePdf`,
-                  value: noteValue.applyNotePdf,
-                }}
-                form={form}
-                label={s('form.applyToPDFBooksCollection')}
-                locked
-                lockPosition="left"
-              />
-            )}
+            {variant === 'collection' &&
+              noteValue.type === 'courtesy-note' &&
+              isFundedCollection && (
+                <Toggle
+                  description={s(
+                    'fieldDescriptions.metadataForm.applyToPDFBooks',
+                  )}
+                  disabled={disabled}
+                  field={{
+                    name: `${noteName}.applyNotePdf`,
+                    value: noteValue.applyNotePdf,
+                  }}
+                  form={form}
+                  label={s('form.applyToPDFBooksCollection')}
+                  locked
+                  lockPosition="left"
+                />
+              )}
 
             <RightAlign>
               <Button

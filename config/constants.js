@@ -136,6 +136,10 @@ module.exports = {
     bookSettingsForm: {
       addBodyToParts:
         'Manually add body content at the part-level. Note this content will not be included in PubMed as substantive content records',
+      applyAwardBook:
+        'When on, the related field is not editable at the chapter level.',
+      applyAwardCollection:
+        'When on, the related field is not editable at the book level.',
       bookLevelAffiliationStyle:
         'Sets the presentation for book contributor information: "At-end" produces a string of all contributors followed by all affiliations; "by contrib" shows each contributor separately and is directly followed by the respective affiliation',
       bookLevelLinks:
@@ -226,11 +230,13 @@ module.exports = {
   form: {
     abbreviatedName: 'Abbreviated name',
     abstract: 'Abstract',
+    abstractGraphic: 'Abstract graphic',
     acceptedSourceSubmissions: 'Accepted workflow submissions',
     add: 'Add',
     addAnotherNote: 'Add another note',
     addNote: 'Add note',
     addUser: 'Add User',
+    alternativeTitle: 'Alternative title',
     applyCoverToBooks: 'Apply to all books in this collection',
     applyPublisherToBooks:
       'Apply to all chapter processed books in this collection',
@@ -239,8 +245,11 @@ module.exports = {
     assignNcbiSysAdmins:
       'Assign NCBI System Admins to the organisation. Notifications are sent to these users.',
     authorManuscript: 'Author manuscript',
-    BCMSID: 'BCMS ID',
+    authorName: 'Author name',
+    bcmsId: 'BCMS ID',
     bookShelDdefault: 'BookShelf default',
+    bookSourceType: 'Book source type',
+    bookSubmitId: 'Book submit ID',
     cancel: 'Cancel',
     chapterProcessedSourceType:
       'Collection members: Chapter-processed source type',
@@ -263,7 +272,9 @@ module.exports = {
     dateUpdated: 'Date updated',
     deleteNote: 'Delete note',
     displayBookMetdataTOC: 'Display book metadata on TOC',
+    doi: 'DOI',
     dropCover: 'Drop cover here',
+    edition: 'Edition',
     editUser: 'Edit User',
     email: 'e-Mail',
     givenNames: 'Given names',
@@ -273,6 +284,7 @@ module.exports = {
     inviteAdmin: 'Invite Admin',
     inviteOrgAdmin: 'Invite Organization Admin',
     inviteUser: 'Invite User',
+    isbn: 'ISBN',
     issn: 'ISSN',
     label: {
       bookSeriesCollection: 'Book Series collection',
@@ -286,7 +298,6 @@ module.exports = {
     licenseStatement: 'License statement',
     licenseType: 'License type',
     metadata: 'Metadata',
-    NCBICollectionTitle: 'NCBI Collection title',
     NCBICustomMeta: 'NCBI Custom metadata',
     ncbiSysAdmins: 'NCBI System Admins',
     NCBISystemAdmins: 'NCBI System Admins',
@@ -324,6 +335,7 @@ module.exports = {
     showHelp: 'Show Help',
     sourceSubmissions: 'Source submissions',
     sourceType: 'Source type',
+    subtitle: 'Subtitle',
     surname: 'Surname',
     sysAdmin: 'System admin',
     tableOfContents: 'Table of Contents',
@@ -339,7 +351,7 @@ module.exports = {
       reqOrgName: 'Organization name is required',
       reqTitle: 'Title is required',
     },
-    volume: 'Volume',
+    volume: 'Volume / Issue number in series',
     wholeBookSourceType: 'Collection members: Whole book source type',
     wordBook: 'Word workflow',
     xmlBook: 'XML workflow',

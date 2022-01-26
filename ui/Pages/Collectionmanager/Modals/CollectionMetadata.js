@@ -1,8 +1,5 @@
 import React, { useState, useRef, useContext } from 'react'
 import PropTypes from 'prop-types'
-import styled from 'styled-components'
-
-import { th, darken } from '@pubsweet/ui-toolkit'
 
 import {
   Button,
@@ -14,17 +11,20 @@ import {
   ModalFooter,
   ModalHeader,
 } from '../../../components'
-import CollectionMetaForm from '../Form/CollectionMetaForm'
+import MetadataForm from '../../../components/MetadataForm'
 import ConstantsContext from '../../../../app/constantsContext'
 import DisplayInlineEditor from '../../../components/wax/DisplayInlneEditor'
 
-const CollectionTitle = styled.span`
-  color: ${darken('colorPrimary', 0.5)};
-  font-family: ${th('fontInterface')};
-`
-
 const CollectionMetadata = props => {
-  const { data, loading, isFundedCollection, isSaving, update } = props
+  const {
+    data,
+    loading,
+    isBookSeriesCollection,
+    isFundedCollection,
+    isSaving,
+    searchGranthub,
+    update,
+  } = props
 
   const [modalIsOpen, setIsOpen] = useState(false)
   const { s } = useContext(ConstantsContext)
@@ -49,20 +49,21 @@ const CollectionMetadata = props => {
 
       <Modal fullSize isOpen={modalIsOpen} onClose={toggleModal}>
         <ModalHeader hideModal={toggleModal}>
-          Metadata:{' '}
-          <CollectionTitle>
-            <DisplayInlineEditor content={data.title} />
-          </CollectionTitle>
+          Metadata:&nbsp;
+          <DisplayInlineEditor content={data.title} />
         </ModalHeader>
 
         <ModalBody noPadding>
           <DragAndDrop>
-            <CollectionMetaForm
+            <MetadataForm
               initialFormValues={data}
               innerRef={formRef}
+              isBookSeriesCollection={isBookSeriesCollection}
               isFundedCollection={isFundedCollection}
               isSaving={isSaving}
               onSubmit={update}
+              searchGranthub={searchGranthub}
+              variant="collection"
             />
           </DragAndDrop>
         </ModalBody>
@@ -70,7 +71,6 @@ const CollectionMetadata = props => {
         <ModalFooter>
           <ButtonGroup>
             <Button
-              color={th('colorPrimary')}
               data-test-id="save-collection-metadata"
               disabled={isSaving}
               loading={isSaving}
@@ -82,11 +82,11 @@ const CollectionMetadata = props => {
             </Button>
 
             <Button
-              color={th('colorPrimary')}
               data-test-id="cancel-collection-metadata"
               onClick={() => setIsOpen(false)}
               outlined
               size="small"
+              status="primary"
             >
               {loading ? s('form.close') : s('form.cancel')}
             </Button>
@@ -100,16 +100,20 @@ const CollectionMetadata = props => {
 }
 
 CollectionMetadata.propTypes = {
+  searchGranthub: PropTypes.func.isRequired,
+  update: PropTypes.func.isRequired,
+
   /* eslint-disable-next-line react/forbid-prop-types */
   data: PropTypes.object,
   loading: PropTypes.bool,
+  isBookSeriesCollection: PropTypes.bool,
   isFundedCollection: PropTypes.bool,
   isSaving: PropTypes.bool,
-  update: PropTypes.func.isRequired,
 }
 
 CollectionMetadata.defaultProps = {
   data: {},
+  isBookSeriesCollection: false,
   isFundedCollection: false,
   loading: false,
   isSaving: false,

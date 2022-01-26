@@ -9,8 +9,8 @@ const {
 
 const PackageCollection = require('../../../ncbiConnectionManager/packageCollection')
 
-const BookMeta = require('../../../xmlBaseModel/builder/bookMeta')
 const XmlFactory = require('../../../xmlBaseModel/xmlFactory')
+
 const FileService = require('../../../file/fileService')
 const StatusService = require('../../../statusService/statusService')
 
@@ -67,7 +67,11 @@ class IngestToPMC {
       id: this.bookComponent.bookId,
     })
 
-    await this.updateExtractConvertedFile(book)
+    const bookWithAppliedValues = await book.getBookWithAppliedCollectionValues()
+
+    if (book.settings.chapterIndependently) {
+      await this.updateExtractConvertedFile(bookWithAppliedValues)
+    }
 
     const packageFiles = files
       .filter(
@@ -88,6 +92,7 @@ class IngestToPMC {
         [packageFiles],
         {
           domain: book.domain,
+          book: bookWithAppliedValues,
           versionName: this.bookComponent.versionName,
           ...this.options,
         },
@@ -99,7 +104,7 @@ class IngestToPMC {
         [packageFiles],
         {
           domain: book.domain,
-          book,
+          book: bookWithAppliedValues,
           ...this.options,
         },
         this.transaction,
@@ -110,6 +115,11 @@ class IngestToPMC {
 
     while (!msg.done) {
       const data = msg.value
+
+      if (data.error) {
+        throw new Error(data.error)
+      }
+
       data.bookComponentId = this.bookComponent.id
       // eslint-disable-next-line no-await-in-loop
       msg = await iteration.next()
@@ -161,19 +171,13 @@ class IngestToPMC {
     })
   }
 
-  // eslint-disable-next-line class-methods-use-this
   async updateExtractConvertedFile(book) {
-    // We are building XML for a BITS.dtd (book) XML, not a Collection (bookCollection.dtd) XML
-    const bookMeta = new BookMeta(book, { isCollection: false })
-
-    const bookMetadata = bookMeta.build()
-
-    let content = await FileService.getSourceToBuffer(this.convertedXml.file.id)
-
     if (book.settings.chapterIndependently) {
-      content = XmlFactory.replaceXmlTags(content, {
-        'book-part-wrapper book-meta': bookMetadata,
-      })
+      let content = await FileService.getSourceToBuffer(
+        this.convertedXml.file.id,
+      )
+
+      content = await XmlFactory.addMetadataCollectionToBook(book, content)
 
       this.convertedXml.file = await FileService.update(
         this.convertedXml.file.id,

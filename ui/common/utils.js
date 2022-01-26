@@ -319,8 +319,16 @@ export const validateFilesBulkupload = (files, bookComponents = []) => {
       file.errors.push('Filenames must not begin with a numeral')
     }
 
-    if (bookComponents.filter(x => x === file.name).length) {
-      file.errors.push('Duplicate upload. File is currently converting.')
+    const notAllowedToUpload = bookComponents.find(x => x.filename === filename)
+
+    if (notAllowedToUpload) {
+      const message =
+        notAllowedToUpload.status === 'failed' ||
+        notAllowedToUpload.status === 'publish-failed'
+          ? 'Current file version has not been processed. Please retry.'
+          : 'Duplicate upload. File is currently processing.'
+
+      file.errors.push(message)
     }
 
     if (file.errors.length > 0) {
@@ -357,8 +365,16 @@ export const validateXMLFilesBulkupload = (files, bookComponents = []) => {
       )
     }
 
-    if (bookComponents.filter(x => x === file.name).length) {
-      file.errors.push('Duplicate upload. File is currently converting.')
+    const notAllowedToUpload = bookComponents.find(x => x.filename === filename)
+
+    if (notAllowedToUpload) {
+      const message =
+        notAllowedToUpload.status === 'failed' ||
+        notAllowedToUpload.status === 'publish-failed'
+          ? 'Current file version has not been processed. Please retry.'
+          : 'Duplicate upload. File is currently processing.'
+
+      file.errors.push(message)
     }
 
     if (file.errors.length > 0) {

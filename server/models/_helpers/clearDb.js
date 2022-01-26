@@ -1,5 +1,4 @@
 const {
-  Book,
   BookComponent,
   BookComponentFile,
   BookSettingsTemplate,
@@ -9,16 +8,19 @@ const {
   Division,
   Errors,
   Organisation,
+  SourceConvertedFile,
   Team,
   TeamMember,
 } = require('@pubsweet/models')
 
+const Book = require('../book/book')
 const User = require('../user/user')
 
 const clear = async () => {
   await ChannelMember.query().delete()
   await Channel.query().delete()
   await Errors.query().delete()
+  await SourceConvertedFile.query().delete()
   await BookComponentFile.query().delete()
   await BookComponent.query().delete()
   await Division.query().delete()

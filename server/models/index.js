@@ -2,7 +2,6 @@ const Organisation = require('./organisation')
 const ActivityLog = require('./activityLog')
 const Book = require('./book')
 const BookComponent = require('./bookComponent')
-const BookComponentVersion = require('./bookComponentVersion')
 const BookComponentFile = require('./bookComponentFile')
 const Division = require('./division')
 const File = require('./file')
@@ -16,7 +15,6 @@ module.exports = {
   Book,
   BookComponent,
   BookComponentFile,
-  BookComponentVersion,
   Division,
   File,
   NcbiNotificationMessage,

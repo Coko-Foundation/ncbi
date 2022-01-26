@@ -68,6 +68,7 @@ const CollectionSettings = props => {
       initialFormValues={settingsValues}
       innerRef={settingsFormRef}
       isSaving={isSavingSettings}
+      isSysAdmin={isSysAdmin}
       onSubmit={saveCollectionSettings}
       showSubmitButton={false}
     />

@@ -5,14 +5,16 @@ const { Book, Collection } = require('@pubsweet/models')
 const XmlToc = require('./builder/xmlToc')
 const XmlCollection = require('./builder/xmlCollection')
 const EntityBuilder = require('./builder')
+const BookMeta = require('./builder/bookMeta')
 
 class XmlFactory {
   static async createTocXml(id) {
     const book = await Book.query().findOne({ id })
+    const bookWithAppliedValues = await book.getBookWithAppliedCollectionValues()
 
     const xmlToc = new XmlToc(
       {
-        ...book,
+        ...bookWithAppliedValues,
         divisions: await book.getBookComponentsByDivision({
           statusfilter: ['published'],
           group_chapters_in_parts: book.settings.toc.group_chapters_in_parts,
@@ -43,6 +45,50 @@ class XmlFactory {
     )
 
     return xmlCollection.build()
+  }
+
+  static async addMetadataCollectionToBook(book, content) {
+    const bookMeta = new BookMeta(book, { isCollection: false })
+
+    const metadataXml = bookMeta.build()
+
+    const collectionToc = await XmlFactory.createTocXml(book.id)
+
+    const collectionObject = cheerio.load(collectionToc, {
+      xmlMode: true,
+      decodeEntities: false,
+      xml: {
+        decodeEntities: false,
+      },
+    })
+
+    const collectionMeta = []
+
+    collectionObject('*')
+      .find('collection-meta')
+      .each((i, elem) => {
+        collectionMeta[i] = `<collection-meta>${collectionObject(
+          elem,
+        ).html()}</collection-meta>`
+      })
+
+    const collectionMetaXml = collectionMeta.join('')
+
+    const dataContent = cheerio.load(content, {
+      xmlMode: true,
+      decodeEntities: false,
+      xml: {
+        decodeEntities: false,
+      },
+    })
+
+    dataContent('book-part-wrapper book-meta').remove()
+    dataContent('book-part-wrapper collection-meta').remove()
+
+    dataContent(metadataXml).prependTo('book-part-wrapper')
+    dataContent(collectionMetaXml).prependTo('book-part-wrapper')
+
+    return dataContent.html()
   }
 
   static replaceXmlTags(data, replacements) {

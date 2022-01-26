@@ -1,6 +1,3 @@
 export { default as FormBookPart } from './FormBookPart'
 export { default as FormBookTeam } from './teams/FormBookTeam'
 export { default as AuthorsContainer } from './AuthorsContainer'
-export { default as InformationMetaTab } from './InformationMetaTab'
-export { default as ContributorsMetaTab } from './ContributorsMetaTab'
-export { default as Permissions } from './Permissions'

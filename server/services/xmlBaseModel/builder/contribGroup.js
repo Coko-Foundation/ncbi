@@ -14,6 +14,7 @@ class ContribGroup extends XmlBuilder {
   get children() {
     let authors = []
     let editors = []
+    let collabAuthors = []
 
     if (this.data.author) {
       authors = this.data.author
@@ -49,7 +50,25 @@ class ContribGroup extends XmlBuilder {
         )
     }
 
-    return authors.concat(editors)
+    if (this.data.collaborativeAuthors) {
+      collabAuthors = this.data.collaborativeAuthors
+        .filter(el => {
+          return el.givenName
+        })
+        .map(
+          collabAuthor =>
+            new Contrib(
+              {
+                attributes: { type: 'author' },
+                collaborativeAuthor: true,
+                user: collabAuthor,
+              },
+              this.context,
+            ),
+        )
+    }
+
+    return [...authors, ...editors, ...collabAuthors]
   }
 
   static contribGroupData(metadata, context, editorRole) {

@@ -59,19 +59,19 @@ const COMPONENT_FILE = gql`
 
 const BOOK_COMPONENT_FIELDS = gql`
   fragment bookComponent on BookComponent {
-    id
-    bookId
+    abstract
+    alias
     bookComponentVersionId
+    bookId
     componentType
+    created
+    divisionId
+    id
+    publishedDate
+    status
     title
     updated
-    created
-    publishedDate
-    abstract
-    divisionId
     versionName
-    alias
-    status
     teams {
       id
       role
@@ -92,6 +92,7 @@ const BOOK_COMPONENT_FIELDS = gql`
       name
     }
     metadata {
+      alt_title
       author {
         affiliation
         degrees
@@ -101,16 +102,34 @@ const BOOK_COMPONENT_FIELDS = gql`
         suffix
         surname
       }
+      editor {
+        affiliation
+        degrees
+        email
+        givenName
+        role
+        suffix
+        surname
+      }
+      collaborativeAuthors
+      date_publication
       chapter_number
       book_component_id
-      language
-      alt_title
-      sub_title
       date_created
-      date_updated
       date_revised
-      section_titles
+      date_updated
       filename
+      grants {
+        id
+        country
+        institution_acronym
+        institution_code
+        institution_name
+        number
+      }
+      language
+      section_titles
+      sub_title
       url
     }
     channels {
@@ -155,24 +174,53 @@ const BOOK_COMPONENT_FIELDS = gql`
 const GET_BOOK_USERS = gql`
   ${CONTRIBUTOR_FIELDS}
   ${PUBLISHED_VERSION_FIELDS}
+
   query getBook($id: ID!, $limit: Int, $before: ID) {
     getBook(id: $id, limit: $limit, before: $before) {
       id
-      title
       abstract
       abstractTitle
-      subTitle
-      altTitle
-      edition
-      workflow
-      domain
       alias
-      status
+      altTitle
       bookSubmitId
+      domain
+      edition
       publishedDate
+      status
+      subTitle
+      title
+      workflow
       collection {
         id
         collectionType
+        metadata {
+          applyCoverToBooks
+          applyPermissionsToBooks
+          applyPublisherToBooks
+          chapterProcessedSourceType
+          copyrightStatement
+          grants {
+            id
+            apply
+            country
+            institution_acronym
+            institution_code
+            institution_name
+            number
+          }
+          licenseStatement
+          licenseType
+          notes {
+            applyNotePdf
+            description
+            title
+            type
+          }
+          openAccessLicense
+          pub_loc
+          pub_name
+          wholeBookSourceType
+        }
       }
       fileCover {
         id
@@ -288,6 +336,11 @@ const GET_BOOK_USERS = gql`
           author {
             ...editorAuthor
           }
+          editor {
+            ...editorAuthor
+          }
+          collaborativeAuthors
+          date_publication
           chapter_number
           book_component_id
           language
@@ -398,11 +451,23 @@ const GET_BOOK_USERS = gql`
         author {
           ...editorAuthor
         }
+        copyrightStatement
+        doi
         editor {
           ...editorAuthor
         }
-        catalogId
-        language
+        grants {
+          id
+          apply
+          country
+          institution_acronym
+          institution_code
+          institution_name
+          number
+        }
+        licenseStatement
+        licenseType
+        openAccess
         pubDate {
           dateType
           publicationFormat
@@ -418,21 +483,8 @@ const GET_BOOK_USERS = gql`
         }
         pub_loc
         pub_name
-        copyrightStatement
-        copyrightYear
-        copyrightHolder
-        openAccess
-        licenceType
-        otherLicenceType
-        licenceStatement
-        nlmId
-        ccLicenseType
-        otherLicenseType
-        licenseStatement
-        custom {
-          type
-          value
-        }
+        sourceType
+        volume
       }
     }
   }
@@ -496,6 +548,11 @@ const SUBMIT_BOOK_COMPONENTS = gql`
           author {
             ...editorAuthor
           }
+          editor {
+            ...editorAuthor
+          }
+          collaborativeAuthors
+          date_publication
           book_component_id
           language
           alt_title
@@ -590,6 +647,11 @@ const UPLOAD_CONVERT_FILE = gql`
           author {
             ...editorAuthor
           }
+          editor {
+            ...editorAuthor
+          }
+          collaborativeAuthors
+          date_publication
           book_component_id
           language
           alt_title
@@ -760,6 +822,11 @@ const NEW_PART = gql`
         author {
           ...editorAuthor
         }
+        editor {
+          ...editorAuthor
+        }
+        collaborativeAuthors
+        date_publication
         book_component_id
         language
         alt_title

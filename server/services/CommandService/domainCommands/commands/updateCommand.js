@@ -2,6 +2,7 @@ const { UserInputError } = require('apollo-server-express')
 
 const omit = require('lodash/omit')
 const merge = require('lodash/merge')
+const mergeWith = require('lodash/mergeWith')
 const cloneDeep = require('lodash/cloneDeep')
 const isEmpty = require('lodash/isEmpty')
 
@@ -108,6 +109,13 @@ class UpdateCommand {
         {
           ...this.data,
           settings: merge(cloneDeep(book.settings), this.data.settings),
+          metadata: mergeWith(
+            {},
+            book.metadata,
+            this.data.metadata,
+            // merge objects, but replace arrays with incoming
+            (_, newValue) => (Array.isArray(newValue) ? newValue : undefined),
+          ),
         },
       )
 

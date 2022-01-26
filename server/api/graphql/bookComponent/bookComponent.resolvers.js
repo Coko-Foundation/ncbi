@@ -1,6 +1,7 @@
 /* eslint-disable no-await-in-loop */
 /* eslint-disable no-return-await */
 /* eslint-disable no-param-reassign */
+const cheerio = require('cheerio')
 const { UserInputError } = require('apollo-server-express')
 const { flatten, uniq, get } = require('lodash')
 const moment = require('moment')
@@ -36,6 +37,8 @@ const {
 } = require('../../../services')
 
 const BookMeta = require('../../../services/xmlBaseModel/builder/bookMeta')
+
+const XmlFactory = require('../../../services/xmlBaseModel/xmlFactory')
 
 const DivisionService = require('../../../services/division/divisionService')
 const BookComponentOrder = require('../../../services/bookComponent/bookComponentOrder')
@@ -164,6 +167,32 @@ const uploadFile = async (_, { files, id, category }, context) => {
   })
 }
 
+const createCollectionMeta = async book => {
+  const content = await XmlFactory.createTocXml(book.id)
+
+  const collectionObject = cheerio.load(content, {
+    xmlMode: true,
+    decodeEntities: false,
+    xml: {
+      decodeEntities: false,
+    },
+  })
+
+  const collectionMeta = []
+
+  collectionObject('*')
+    .find('collection-meta')
+    .each((i, elem) => {
+      collectionMeta[i] = `<collection-meta>${collectionObject(
+        elem,
+      ).html()}</collection-meta>`
+    })
+
+  const collectionMetaContent = collectionMeta.join('')
+
+  return collectionMetaContent
+}
+
 const uploadConvertFiles = async (
   _,
   { files, id: bookId, versionName, category },
@@ -210,6 +239,9 @@ const uploadConvertFiles = async (
 }
 
 const submitBookComponents = async (_, { bookComponents }, context) => {
+  const user = await User.query().findById(context.user)
+  const isSysAdmin = user.hasGlobalRole('sysAdmin')
+
   return await useTransaction(async trx => {
     const pubsub = await getPubsub()
 
@@ -230,7 +262,8 @@ const submitBookComponents = async (_, { bookComponents }, context) => {
         if (
           bcf &&
           bcf.some(f => f.status !== 'new-upload' && f.status !== 'failed') &&
-          book.workflow !== 'pdf'
+          book.workflow !== 'pdf' &&
+          !isSysAdmin
         ) {
           return null
         }
@@ -258,9 +291,19 @@ const submitBookComponents = async (_, { bookComponents }, context) => {
             trx,
           )
 
-          const bookMeta = new BookMeta(book)
+          const bookWithAppliedValues = await book.getBookWithAppliedCollectionValues()
 
-          const content = bookMeta.build()
+          const bookMeta = new BookMeta(bookWithAppliedValues, {
+            isCollection: false,
+          })
+
+          const bookMetada = bookMeta.build()
+
+          const collectionMetadata = await createCollectionMeta(
+            bookWithAppliedValues,
+          )
+
+          const content = `${collectionMetadata}${bookMetada}`
 
           if (metadataFile) {
             await FileService.update(metadataFile.file.id, {
@@ -301,6 +344,7 @@ const submitBookComponents = async (_, { bookComponents }, context) => {
     }
 
     let action = ''
+    let options = {}
 
     if (book.workflow === 'word') {
       action = 'wordConversion'
@@ -308,6 +352,19 @@ const submitBookComponents = async (_, { bookComponents }, context) => {
       action = !book.settings.chapterIndependently
         ? 'wholeBookXmlConversion'
         : 'xmlConversion'
+
+      if (!book.settings.chapterIndependently) {
+        const bookWithAppliedValues = await book.getBookWithAppliedCollectionValues()
+        const bookCollection = await book.getCollection()
+
+        options = {
+          collection_id: (bookCollection.collection || {}).domain || null,
+          collection_title: (bookCollection.collection || {}).title || null,
+          publisher_name: bookWithAppliedValues.metadata.pub_name,
+          publisher_loc: bookWithAppliedValues.metadata.pub_loc,
+          source_type: bookWithAppliedValues.metadata.sourceType,
+        }
+      }
     } else if (book.workflow === 'pdf') {
       action = !book.settings.chapterIndependently
         ? 'wholeBookPdfConversion'
@@ -324,6 +381,7 @@ const submitBookComponents = async (_, { bookComponents }, context) => {
       {
         domain: book.domain,
         citation_type: citationTypeId,
+        ...options,
       },
       trx,
     )
@@ -368,12 +426,15 @@ const submitBookComponents = async (_, { bookComponents }, context) => {
 }
 
 const updateBookComponent = async (_, { id, input }, ctx) => {
+  let bookComponent = await BookComponent.query().findOne({
+    bookComponentVersionId: id,
+  })
+
   if (input.metadata) {
-    const { metadata } = await BookComponent.query().findById(id)
-    input.metadata = { ...metadata, ...input.metadata }
+    input.metadata = { ...bookComponent.metadata, ...input.metadata }
   }
 
-  const bookComponent = await BookComponent.query().patchAndFetchById(id, input)
+  bookComponent = await bookComponent.$query().patchAndFetch(input)
 
   // if update bookComponent date created and dated updated needs to reorder bookComponents
   const divisionService = await DivisionService.getDivision({
@@ -528,6 +589,26 @@ const publishBookComponents = async (_, { bookComponent }, ctx) => {
   return publishedBookComponents.filter(d => !!d)
 }
 
+const retry = async (_, { bookComponents }, ctx) => {
+  // eslint-disable-next-line no-plusplus
+  for (let i = 0, len = bookComponents.length; i < len; i++) {
+    // eslint-disable-next-line no-shadow
+    const { retry } = await NcbiNotificationMessage.query().findOne({
+      bookComponentId: bookComponents[i],
+    })
+
+    await NcbiNotificationMessage.query()
+      .patch({ retry: parseInt(retry || 0, 10) + 1 })
+      .findOne({
+        bookComponentId: bookComponents[i],
+      })
+      .orderBy('created', 'desc')
+      .debug()
+  }
+
+  return []
+}
+
 const addBookComponent = async (_, { id: bookId, input }, context) => {
   const division = await Division.query().findOne({ bookId, label: 'body' })
 
@@ -537,9 +618,7 @@ const addBookComponent = async (_, { id: bookId, input }, context) => {
     componentType: 'part',
     divisionId: division.id,
     metadata: {
-      abstract: input.content,
       author: input.metadata.editor,
-      title: input.name,
     },
     ownerId: context.user,
     title: input.name,
@@ -649,6 +728,7 @@ module.exports = {
     updateBookComponentOrder,
     updateBookComponents,
     uploadConvertFiles,
+    retry,
     uploadFile,
     submitBookComponents,
   },

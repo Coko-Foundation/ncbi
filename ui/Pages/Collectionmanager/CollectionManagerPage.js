@@ -4,7 +4,7 @@ import styled from 'styled-components'
 import { cloneDeep, unionBy } from 'lodash'
 import { useHistory } from 'react-router-dom'
 
-import { grid, th } from '@pubsweet/ui-toolkit'
+import { grid } from '@pubsweet/ui-toolkit'
 
 import DivisionContainer from '../Bookmanager/Book/DivisionContainer'
 import {
@@ -66,6 +66,7 @@ const CollectionManagerPage = props => {
     isUpdatingCollection,
     loading,
     saveCollectionSettings,
+    searchGranthub,
     templates,
     templatesLoading,
     updateCollectionMetadata,
@@ -212,8 +213,10 @@ const CollectionManagerPage = props => {
           <ButtonGroup>
             <CollectionMetadata
               data={collectionMetadata}
+              isBookSeriesCollection={isBookSeriesCollection}
               isFundedCollection={isFundedCollection}
               isSaving={isUpdatingCollection}
+              searchGranthub={searchGranthub}
               update={updateCollectionMetadata}
             />
 
@@ -273,7 +276,7 @@ const CollectionManagerPage = props => {
 
           {hasGroups && (
             <Button
-              color={th('colorPrimaryDarker')}
+              color="colorPrimaryDarker"
               onClick={handleClickExpandCollapse}
               outlined
               status="primary"

@@ -1,7 +1,16 @@
 const { BookComponent, Book } = require('@pubsweet/models')
+const StatusService = require('../../../statusService/statusService')
 
 class IncreaseFileVersionCommand {
-  constructor({ isWholeBook, transaction, files, category, ...data }) {
+  constructor({
+    isWholeBook,
+    transaction,
+    files,
+    category,
+    currentUser,
+    ...data
+  }) {
+    this.currentUser = currentUser
     this.isWholeBook = isWholeBook
 
     // save this for the validation
@@ -62,6 +71,13 @@ class IncreaseFileVersionCommand {
     const bookComponent = await BookComponent.query(
       this.transaction,
     ).patchAndFetchById(this.data.id, this.data)
+
+    await StatusService.update({
+      entity: bookComponent,
+      status: this.data.status,
+      userId: this.currentUser,
+      transaction: this.transaction,
+    })
 
     let fileCover = null
 

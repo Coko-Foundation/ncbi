@@ -3,7 +3,7 @@ import { lorem } from 'faker'
 
 import CoverComponent from '../../ui/components/CoverComponent'
 
-export const Base = () => <CoverComponent label={lorem.words(3)} />
+export const Base = args => <CoverComponent {...args} label={lorem.words(3)} />
 
 export const WithExistingImage = () => (
   <CoverComponent

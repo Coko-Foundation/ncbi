@@ -2,21 +2,22 @@ import get from 'lodash/get'
 import set from 'lodash/set'
 
 import { reverseMapperCreator } from './conversionHelpers'
+import Granthub from './Granthub'
 
 const metadataMapper = {
   abstract: 'abstract',
   applyCoverToBooks: 'metadata.applyCoverToBooks',
   applyPermissions: 'metadata.applyPermissionsToBooks',
   applyPublisherToBooks: 'metadata.applyPublisherToBooks',
-  authors: 'metadata.author',
   chapterProcessedSourceType: 'metadata.chapterProcessedSourceType',
+  collaborativeAuthors: 'metadata.author',
   copyrightStatement: 'metadata.copyrightStatement',
   cover: 'fileCover',
   dateOfPublication: 'metadata.pubDate.dateRange',
   datePublicationFormat: 'metadata.pubDate.publicationFormat',
   dateType: 'metadata.pubDate.dateType',
   domain: 'domain',
-  editors: 'metadata.editor',
+  funding: 'metadata.grants',
   issn: 'metadata.issn',
   licenseStatement: 'metadata.licenseStatement',
   licenseType: 'metadata.licenseType',
@@ -25,6 +26,7 @@ const metadataMapper = {
   publisherBookSeriesTitle: 'metadata.publisherBookSeriesTitle',
   publisherLocation: 'metadata.pub_loc',
   publisherName: 'metadata.pub_name',
+  seriesEditors: 'metadata.editor',
   sourceType: 'metadata.sourceType',
   title: 'title',
   wholeBookSourceType: 'metadata.wholeBookSourceType',
@@ -76,7 +78,7 @@ const collectionAPIToCollectionSettings = values => {
 /**
  * As it exists in the collection metadata form => As it is valid in the API
  */
-const collectionMetadataToCollectionAPI = values => {
+const collectionMetadataToCollectionAPI = async (values, page) => {
   const modifiedValues = { ...values }
 
   if (modifiedValues.publicationDateType) {
@@ -88,6 +90,13 @@ const collectionMetadataToCollectionAPI = values => {
     modifiedValues.dateType = dateType
     modifiedValues.datePublicationFormat = datePublicationFormat
     delete modifiedValues.publicationDateType
+  }
+
+  if (modifiedValues.funding) {
+    modifiedValues.funding = await Granthub.getAwardsForAPI(
+      modifiedValues.funding,
+      page,
+    )
   }
 
   return converter(modifiedValues, metadataMapper)
