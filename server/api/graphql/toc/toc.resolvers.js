@@ -11,7 +11,7 @@ const { TocService } = require('../../../services')
 
 const getToc = async (_, { bcmsId }) => Toc.query().findOne({ alias: bcmsId })
 
-const publishBookComponents = async (_, { toc }, ctx) => {
+const publishTocs = async (_, { toc }, ctx) => {
   const publishedTocs = []
 
   // eslint-disable-next-line no-plusplus
@@ -58,6 +58,6 @@ module.exports = {
     getToc,
   },
   Mutation: {
-    publishBookComponents,
+    publishTocs,
   },
 }
