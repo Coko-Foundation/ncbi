@@ -30,7 +30,7 @@ const publishTocs = async (_, { toc }, ctx) => {
   return publishedTocs.filter(d => !!d)
 }
 
-const publishBookComponents = async (_, { toc }, ctx) => {
+const publishTocs = async (_, { toc }, ctx) => {
   const publishedTocs = []
 
   // eslint-disable-next-line no-plusplus

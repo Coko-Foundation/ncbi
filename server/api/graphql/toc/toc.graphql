@@ -27,5 +27,5 @@ extend type Mutation {
 }
 
 extend type Mutation {
-  publishBookComponents(toc: [ID!]): [Toc]
+  publishTocs(toc: [ID!]): [Toc]
 }
