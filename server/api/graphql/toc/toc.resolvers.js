@@ -5,7 +5,30 @@
 
 const { Toc, User, Errors } = require('@pubsweet/models')
 
+const { useTransaction } = require('@coko/server')
+
+const { TocService } = require('../../../services')
+
 const getToc = async (_, { bcmsId }) => Toc.query().findOne({ alias: bcmsId })
+
+const publishBookComponents = async (_, { toc }, ctx) => {
+  const publishedTocs = []
+
+  // eslint-disable-next-line no-plusplus
+  for (let i = 0, len = toc.length; i < len; i++) {
+    await useTransaction(async transaction => {
+      const chapter = new TocService({
+        id: toc[i],
+        userId: ctx.user,
+        transaction,
+      })
+
+      publishedTocs.push(await chapter.executeCommand('publishComponent'))
+    })
+  }
+
+  return publishedTocs.filter(d => !!d)
+}
 
 module.exports = {
   Toc: {
@@ -33,5 +56,8 @@ module.exports = {
   },
   Query: {
     getToc,
+  },
+  Mutation: {
+    publishBookComponents,
   },
 }
