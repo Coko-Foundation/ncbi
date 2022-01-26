@@ -25,3 +25,7 @@ extend type Query {
 extend type Mutation {
   publishTocs(toc: [ID!]): [Toc]
 }
+
+extend type Mutation {
+  publishBookComponents(toc: [ID!]): [Toc]
+}
