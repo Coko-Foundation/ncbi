@@ -8,7 +8,7 @@ const {
 } = require('@coko/server')
 
 const { XmlFactory } = require('../..')
-const BookComponent = require('../../../models/bookComponent/bookComponent')
+const Toc = require('../../../models/toc/toc')
 const Book = require('../../../models/book/book')
 const FileService = require('../../file/fileService')
 
@@ -45,10 +45,7 @@ class CreateTocXml {
 
         const content = await XmlFactory.createTocXml(book.id)
 
-        const tocComponent = await BookComponent.query().findOne({
-          componentType: 'toc',
-          bookId: book.id,
-        })
+        const tocComponent = await Toc.query().findOne({ bookId: book.id })
 
         const file = await FileService.write({
           content,
