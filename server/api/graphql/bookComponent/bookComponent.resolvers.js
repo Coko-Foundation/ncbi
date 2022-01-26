@@ -450,7 +450,7 @@ const updateBookComponent = async (_, { id, input }, ctx) => {
   if (bookComponent.componentType === 'part') {
     const bookComponents = await bookComponent.hasPublishedChildren()
 
-    if (bookComponents.length > 0) {
+    if (bookComponents && bookComponents.length > 0) {
       const { alias } = await Book.query().findOne({ id: bookComponent.bookId })
 
       if (alias) {

@@ -29,6 +29,9 @@ const transformHTMLToXML = html => {
     element.tagName = 'list'
   })
 
+  // Wrap list in a p tag
+  abstractHtmlObject('list').wrap('<p></p>')
+
   abstractHtmlObject('a').removeAttr('target')
   abstractHtmlObject('a').removeAttr('rel')
 
