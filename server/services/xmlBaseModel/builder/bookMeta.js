@@ -122,7 +122,7 @@ class BookMeta extends XmlBuilder {
       abstract = new Abstract(this.data, this.context)
     }
 
-    if (this.data && this.data.edition !== '') {
+    if (this.data && this.data.edition !== '' && this.data.edition !== null) {
       edition = `<edition>${this.data.edition}</edition>`
     }
 
@@ -135,20 +135,64 @@ class BookMeta extends XmlBuilder {
     }
 
     if (
-      this.data.metadata.dateCreated.day !== null ||
-      this.data.metadata.dateUpdated.day != null
+      this.data.metadata.dateCreated !== null &&
+      this.data.metadata.dateUpdated !== null
     ) {
+      const dateCreatedDay =
+        this.data.metadata.dateCreated.day !== null &&
+        this.data.metadata.dateCreated.day !== ''
+          ? `<day>${this.data.metadata.dateCreated.day}</day>`
+          : ''
+
+      const dateCreatedMonth =
+        this.data.metadata.dateCreated.month !== null &&
+        this.data.metadata.dateCreated.month !== ''
+          ? `<month>${this.data.metadata.dateCreated.month}</month>`
+          : ''
+
+      const dateCreatedYear =
+        this.data.metadata.dateCreated.year !== null &&
+        this.data.metadata.dateCreated.year !== ''
+          ? `<year>${this.data.metadata.dateCreated.year}</year>`
+          : ''
+
       const dateCreated =
-        this.data.metadata.dateCreated.day !== null
-          ? `<date date-type="created"><day>${this.data.metadata.dateCreated.day}</day><month>${this.data.metadata.dateCreated.month}</month><year>${this.data.metadata.dateCreated.year}</year></date>`
+        dateCreatedDay !== '' ||
+        dateCreatedMonth !== '' ||
+        dateCreatedYear !== ''
+          ? `<date date-type="created">${dateCreatedDay}${dateCreatedMonth}${dateCreatedYear}</date>`
+          : ''
+
+      // Update Date
+      const dateUpdatedDay =
+        this.data.metadata.dateUpdated.day !== null &&
+        this.data.metadata.dateUpdated.day !== ''
+          ? `<day>${this.data.metadata.dateUpdated.day}</day>`
+          : ''
+
+      const dateUpdatedMonth =
+        this.data.metadata.dateUpdated.month !== null &&
+        this.data.metadata.dateUpdated.month !== ''
+          ? `<month>${this.data.metadata.dateUpdated.month}</month>`
+          : ''
+
+      const dateUpdatedYear =
+        this.data.metadata.dateUpdated.year !== null &&
+        this.data.metadata.dateUpdated.year !== ''
+          ? `<year>${this.data.metadata.dateUpdated.year}</year>`
           : ''
 
       const dateUpdated =
-        this.data.metadata.dateUpdated.day !== null
-          ? `<date date-type="updated"><day>${this.data.metadata.dateUpdated.day}</day><month>${this.data.metadata.dateUpdated.month}</month><year>${this.data.metadata.dateUpdated.year}</year></date>`
+        dateUpdatedDay !== '' ||
+        dateUpdatedMonth !== '' ||
+        dateUpdatedYear !== ''
+          ? `<date date-type="updated">${dateUpdatedDay}${dateUpdatedMonth}${dateUpdatedYear}</date>`
           : ''
 
-      pubHistory = `<pub-history>${dateCreated}${dateUpdated}</pub-history>`
+      pubHistory =
+        dateUpdated !== '' || dateCreated !== ''
+          ? `<pub-history>${dateCreated}${dateUpdated}</pub-history>`
+          : ''
     }
 
     if (this.data.metadata.sourceType !== '') {

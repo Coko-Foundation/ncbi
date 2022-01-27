@@ -63,10 +63,6 @@ class Contrib extends XmlBuilder {
         role = `<role>${this.data.user.role}</role>`
       }
 
-      if (this.data.user.suffix) {
-        role = `<role>${this.data.user.role}</role>`
-      }
-
       return `${nameTag}${degrees}${affiliation}${email}${role}`
     }
 

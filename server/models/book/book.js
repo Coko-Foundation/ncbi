@@ -662,7 +662,7 @@ class Book extends BaseModel {
                 )
 
                 // Go down one more level. This is the third, and last, in the allowed hierarchy
-                bc.secondLevelbook = await Promise.all(
+                await Promise.all(
                   bc.secondLevel.map(async bc2nd => {
                     if (bc2nd.bookComponents.length > 0) {
                       bc2nd.secondLevel = await this.loadBookComponents(
