@@ -737,7 +737,7 @@ class Book extends BaseModel {
     )
 
     // create toc
-    if (data.settings.chapterIndependently === 'chapterProcessed') {
+    if (data.settings.chapterIndependently) {
       await Toc.query(transaction).insertAndFetch({
         bookId: book.id,
         collectionId: null,

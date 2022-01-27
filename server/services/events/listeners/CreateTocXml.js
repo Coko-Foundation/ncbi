@@ -10,6 +10,7 @@ const {
 const { XmlFactory } = require('../..')
 const Toc = require('../../../models/toc/toc')
 const Book = require('../../../models/book/book')
+const Collection = require('../../../models/collection/collection')
 const FileService = require('../../file/fileService')
 
 const logger = getRawLogger()
@@ -24,44 +25,14 @@ class CreateTocXml {
       logger.info(`Create Toc for book: ${domains[i]}`)
 
       const book = await Book.query().findOne({ alias: domains[i] })
+      const collection = await Collection.query().findOne({ alias: domains[i] })
 
-      // We just want to load any non-part published book component
-      // to check there is at least one, before creating the TOC.
-      const divisions = await book.getBookComponentsByDivision({
-        statusfilter: ['published'],
-        group_chapters_in_parts: book.settings.toc.group_chapters_in_parts,
-      })
-
-      // Make sure the book has at least one published component
-      const skip = divisions
-        .map(div => {
-          return this.recursiveCheckForPublishedComponents(div.bookComponents)
-        })
-        .flat(3)
-        .every(s => s === true)
-
-      if (skip === false) {
-        logger.info(`Writing Toc for book: ${book.id}`)
-
-        const content = await XmlFactory.createTocXml(book.id)
-
-        const tocComponent = await Toc.query().findOne({ bookId: book.id })
-
-        const file = await FileService.write({
-          content,
-          filename: 'TOC.xml',
-          category: 'toc',
-        })
-
-        if (tocComponent) {
-          await tocComponent.addFile(
-            { ...file, bookComponentId: tocComponent.id },
-            'converted',
-            'loading-preview',
-          )
-        }
+      if (book) {
+        await this.runTocBook(book)
+      } else if (collection) {
+        await this.runTocCollection(collection)
       } else {
-        logger.info(`Skipping Toc for book: ${book.id}`)
+        logger.info(`i cannot find the Model to create a toc.`)
       }
     }
 
@@ -78,6 +49,71 @@ class CreateTocXml {
         return this.recursiveCheckForPublishedComponents(bc.secondLevel)
       return false
     })
+  }
+
+  async runTocBook(book) {
+    // We just want to load any non-part published book component
+    // to check there is at least one, before creating the TOC.
+    const divisions = await book.getBookComponentsByDivision({
+      statusfilter: ['published'],
+      group_chapters_in_parts: book.settings.toc.group_chapters_in_parts,
+    })
+
+    // Make sure the book has at least one published component
+    const skip = divisions
+      .map(div => {
+        return this.recursiveCheckForPublishedComponents(div.bookComponents)
+      })
+      .flat(3)
+      .every(s => s === true)
+
+    if (skip === false) {
+      logger.info(`Writing Toc for book: ${book.id}`)
+
+      const content = await XmlFactory.createTocXml(book.id)
+
+      const tocComponent = await Toc.query().findOne({ bookId: book.id })
+
+      const file = await FileService.write({
+        content,
+        filename: 'TOC.xml',
+        category: 'toc',
+      })
+
+      if (tocComponent) {
+        await tocComponent.addFile(
+          { ...file, tocId: tocComponent.id },
+          'converted',
+          'loading-preview',
+        )
+      }
+    } else {
+      logger.info(`Skipping Toc for book: ${book.id}`)
+    }
+  }
+
+  async runTocCollection(collection) {
+    logger.info(`Writing Toc for collection: ${collection.id}`)
+
+    const content = await XmlFactory.createCollectionXml(collection.id)
+
+    const tocComponent = await Toc.query().findOne({
+      collectionId: collection.id,
+    })
+
+    const file = await FileService.write({
+      content,
+      filename: `${collection.domain}.xml`,
+      category: 'toc',
+    })
+
+    if (tocComponent) {
+      await tocComponent.addFile(
+        { ...file, tocId: tocComponent.id },
+        'converted',
+        'loading-preview',
+      )
+    }
   }
 }
 
