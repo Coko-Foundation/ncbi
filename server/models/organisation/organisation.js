@@ -50,7 +50,11 @@ class Organisation extends BaseModel {
   }
 
   static get relationMappings() {
-    const { Book, Team } = require('@pubsweet/models') // avoid require loop
+    const Book = require('../book/book')
+
+    const {
+      models: [{ model: Team }],
+    } = require('@pubsweet/model-team')
 
     return {
       books: {
@@ -84,7 +88,9 @@ class Organisation extends BaseModel {
   }
 
   static async create(data) {
-    const { Team } = require('@pubsweet/models')
+    const {
+      models: [{ model: Team }],
+    } = require('@pubsweet/model-team')
 
     const newOrg = await useTransaction(async trx => {
       const organisation = await Organisation.query(trx).insert(data)

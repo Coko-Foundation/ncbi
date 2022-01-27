@@ -199,6 +199,7 @@ const uploadConvertFiles = async (
   context,
 ) => {
   const dbFileModels = await util.uploadStreamFile(files, category, context)
+
   return await useTransaction(async trx => {
     let book = await Book.query(trx).findOne({ id: bookId })
 

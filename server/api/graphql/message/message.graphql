@@ -35,7 +35,7 @@ extend type Mutation {
     content: String
     type: String
     channelId: String
-    files: [FileUploadInput]
+    files: [FileUploadInput!]
   ): Message
 }
 

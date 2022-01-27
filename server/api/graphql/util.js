@@ -1,5 +1,3 @@
-/* eslint-disable no-async-promise-executor */
-/* eslint-disable no-return-await */
 const { BookComponent } = require('@pubsweet/models')
 
 const {
@@ -46,42 +44,49 @@ const validateUpload = async bc => {
 }
 
 const uploadStreamFile = async (files, category, context) => {
-  const pubsub = await getPubsub()
+  try {
+    const pubsub = await getPubsub()
 
-  return await Promise.all(
-    files.map(async filePromise => {
-      return new Promise(async resolve => {
-        const { filename, createReadStream: stream } = await filePromise.data
+    const handleFile = async f => {
+      const { filename, createReadStream: stream } = f
 
-        pubsub.publish(`${ON_UPLOAD_PROGRESS}.${context.user}`, {
-          uploadConvertFileProgress: {
-            file: filename,
-            percentage: 1,
-            status: 'uploading',
-            total: files.length,
-          },
-        })
-
-        const streamFile = stream()
-
-        const file = await FileService.write(
-          { stream: streamFile, filename, category },
-          context.user,
-        )
-
-        pubsub.publish(`${ON_UPLOAD_PROGRESS}.${context.user}`, {
-          uploadConvertFileProgress: {
-            file: filename,
-            percentage: 100,
-            status: 'uploaded',
-            total: files.length,
-          },
-        })
-
-        resolve(file)
+      pubsub.publish(`${ON_UPLOAD_PROGRESS}.${context.user}`, {
+        uploadConvertFileProgress: {
+          file: filename,
+          percentage: 1,
+          status: 'uploading',
+          total: files.length,
+        },
       })
-    }),
-  )
+
+      const streamFile = stream()
+
+      const file = await FileService.write(
+        { stream: streamFile, filename, category },
+        context.user,
+      )
+
+      pubsub.publish(`${ON_UPLOAD_PROGRESS}.${context.user}`, {
+        uploadConvertFileProgress: {
+          file: filename,
+          percentage: 100,
+          status: 'uploaded',
+          total: files.length,
+        },
+      })
+
+      return file
+    }
+
+    return Promise.all(
+      files.map(async fileObject => {
+        const f = await fileObject.data
+        return handleFile(f)
+      }),
+    )
+  } catch (e) {
+    throw new Error(e)
+  }
 }
 
 module.exports = {

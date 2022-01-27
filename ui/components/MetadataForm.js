@@ -603,8 +603,6 @@ const CollectionMetatadataForm = props => {
     applyPermissionsFromParent,
     applyPublisherFromParent,
     conversionWorkflow,
-    coverFilename,
-    coverUrl,
     inCollection,
     initialFormValues,
     innerRef,
@@ -691,6 +689,7 @@ const CollectionMetatadataForm = props => {
       .filter(
         key =>
           !readOnlyValues.includes(key) &&
+          !(applyCoverFromParent && key === 'cover') &&
           !(
             applyPublisherFromParent && publisherOverrideValues.includes(key)
           ) &&
@@ -729,6 +728,9 @@ const CollectionMetatadataForm = props => {
 
           const handleCoverChange = file => setFieldValue('cover', file)
 
+          const handleAbstractChange = file =>
+            setFieldValue('abstractGraphic', file)
+
           const handleOpenAccessChange = val => {
             if (values.licenseType !== 'other') {
               setFieldValue('licenseType', null)
@@ -758,8 +760,8 @@ const CollectionMetatadataForm = props => {
                   {show('cover') && (
                     <CoverComponent
                       disabled={!allow('cover')}
-                      imageName={coverFilename}
-                      imageUrl={coverUrl}
+                      imageName={values.cover?.name}
+                      imageUrl={values.cover?.url}
                       onChange={handleCoverChange}
                       placeholder={s('form.dropCover')}
                     />
@@ -977,10 +979,10 @@ const CollectionMetatadataForm = props => {
                   {show('abstractGraphic') && (
                     <CoverComponent
                       disabled={!allow('abstractGraphic')}
-                      imageName={coverFilename}
-                      imageUrl={coverUrl}
+                      imageName={values.abstractGraphic?.name}
+                      imageUrl={values.abstractGraphic?.url}
                       label={s('form.abstractGraphic')}
-                      onChange={handleCoverChange}
+                      onChange={handleAbstractChange}
                       placeholder={s('form.dropGraphic')}
                     />
                   )}
@@ -1362,8 +1364,6 @@ CollectionMetatadataForm.propTypes = {
   applyPermissionsFromParent: PropTypes.bool,
   applyPublisherFromParent: PropTypes.bool,
   conversionWorkflow: PropTypes.oneOf(['word', 'xml', 'pdf']),
-  coverFilename: PropTypes.string,
-  coverUrl: PropTypes.string,
   inCollection: PropTypes.bool,
   /* eslint-disable-next-line react/forbid-prop-types */
   initialFormValues: PropTypes.object,
@@ -1380,8 +1380,6 @@ CollectionMetatadataForm.defaultProps = {
   applyPermissionsFromParent: false,
   applyPublisherFromParent: false,
   conversionWorkflow: null,
-  coverFilename: null,
-  coverUrl: null,
   inCollection: false,
   initialFormValues: {},
   isBookSeriesCollection: false,
