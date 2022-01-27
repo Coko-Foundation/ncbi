@@ -7,9 +7,9 @@ import { TOCPage as TocUI } from '../../ui/Pages'
 import Notification from '../../ui/components/Notification'
 
 import {
-  GET_TOC_BOOK_COMPONENT,
+  GET_TOC,
   GET_BOOK_COMPONENT_ERRORS,
-  BOOK_COMPONENT_PUBLISH,
+  TOC_PUBLISH,
   CONVERT_SUBSCRIPTION,
 } from '../graphql/toc'
 import CurrentUserContext from '../userContext'
@@ -32,20 +32,22 @@ const getMessage = status => {
 }
 
 const Toc = () => {
-  const { organizationId, bookId, bookComponentId } = useParams()
+  const { organizationId, bookId, id } = useParams()
   const { currentUser } = useContext(CurrentUserContext)
 
   //    Queries
-  const { loading, data, subscribeToMore } = useQuery(GET_TOC_BOOK_COMPONENT, {
-    variables: { id: bookComponentId },
+  const { loading, data, subscribeToMore } = useQuery(GET_TOC, {
+    variables: { id },
   })
+
+  const bcmsId = Number(data?.getToc?.alias?.replace('bcmsId', '') || 0)
 
   const {
     loading: loadingErrors,
     data: errors,
     refetch: refetchErrors,
   } = useQuery(GET_BOOK_COMPONENT_ERRORS, {
-    skip: !data?.getBookComponent.id,
+    skip: !data?.getToc.id,
     variables: {
       bcmsId: parseInt(data?.getBookComponent.alias.slice(4), 10),
       showHistory: true,
@@ -65,34 +67,30 @@ const Toc = () => {
   })
 
   // Mutations
-  const [publishBookComponent, { loading: isUpdatingToc }] = useMutation(
-    BOOK_COMPONENT_PUBLISH,
-    {
-      refetchQueries: [
-        {
-          query: GET_BOOK_COMPONENT_ERRORS,
-          variables: {
-            bcmsId: parseInt(data?.getBookComponent.alias.slice(4), 10),
-            showHistory: true,
-          },
+  const [publishTocs, { loading: isUpdatingToc }] = useMutation(TOC_PUBLISH, {
+    refetchQueries: [
+      {
+        query: GET_BOOK_COMPONENT_ERRORS,
+        variables: {
+          bcmsId,
+          showHistory: true,
         },
-      ],
-    },
-  )
+      },
+    ],
+  })
 
-  const previewLink = data?.getBookComponent.metadata.url
+  const previewLink = data?.getToc.metadata?.url
 
   const disablePublishToc =
-    [PUBLISHING, UNPUBLISHED].includes(data?.getBookComponent.status) ||
-    isUpdatingToc
+    [PUBLISHING, UNPUBLISHED].includes(data?.getToc.status) || isUpdatingToc
 
-  const status = data?.getBookComponent.status
+  const status = data?.getToc.status
   const errorData = errors?.getErrors || []
 
   const lastPublishedDate =
-    data?.getBookComponent.publishedDate &&
+    data?.getToc.publishedDate &&
     moment
-      .utc(data?.getBookComponent.publishedDate)
+      .utc(data?.getToc.publishedDate)
       .utcOffset(moment().utcOffset())
       .format('L LT')
 
@@ -108,9 +106,9 @@ const Toc = () => {
   const canViewTabs = isSysAdmin || isOrgAdmin || isEditor
 
   const handlePublishToc = () =>
-    publishBookComponent({
+    publishTocs({
       variables: {
-        bookComponent: [data?.getBookComponent.id],
+        toc: [data?.getToc.id],
       },
     }).catch(e => {
       Notification({
@@ -127,8 +125,7 @@ const Toc = () => {
     window.location.href = link
   }
 
-  const disableDownloadToc =
-    (data?.getBookComponent.convertedFile || []).length === 0
+  const disableDownloadToc = (data?.getToc.convertedFile || []).length === 0
 
   return (
     <TocUI

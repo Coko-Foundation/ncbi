@@ -111,9 +111,7 @@ const BookManagerPage = () => {
     },
   })
 
-  const tocComponent = data?.getBook.bookComponents.find(
-    x => x.componentType === 'toc',
-  )
+  const tocComponent = data?.getBook.toc
 
   const { data: organizationData } = useQuery(GET_ORGANIZATION, {
     variables: { id: organizationId },
@@ -667,7 +665,7 @@ const BookManagerPage = () => {
               icon={<Status hideText status={tocComponent?.status} />}
               iconPosition="end"
               onClick={() => {
-                const bookUrl = `/organizations/${organizationId}/bookmanager/${bookId}/toc/${tocComponent?.bookComponentVersionId}`
+                const bookUrl = `/organizations/${organizationId}/bookmanager/${bookId}/toc/${tocComponent?.id}`
 
                 history.push(bookUrl)
               }}

@@ -85,7 +85,7 @@ const CollectionManagerPage = props => {
   const [modalPartIsOpen, setPartIsOpen] = useState(false)
   const [modalValues, setModalValues] = useState({})
 
-  const tocComponent = {}
+  const tocComponent = collection?.toc
 
   // #region  Tree and hande data change
 
@@ -245,7 +245,6 @@ const CollectionManagerPage = props => {
               iconPosition="end"
               onClick={() => {
                 const bookUrl = `/organizations/${collection.organisation.id}/collectionmanager/${collection?.id}/toc/${tocComponent?.id}`
-
                 history.push(bookUrl)
               }}
               outlined
