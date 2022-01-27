@@ -84,7 +84,7 @@ class Toc extends BaseModel {
   static get schema() {
     return {
       type: 'object',
-      required: ['bookId'],
+      required: ['bookId', 'title'],
       properties: {
         alias: integerNullable,
         metadata: {
@@ -101,6 +101,9 @@ class Toc extends BaseModel {
             filename: stringNullableDefaultEmpty,
           },
         },
+        title: stringNullable,
+        bookId: stringNullable,
+        collectionId: stringNullable,
         ownerId: stringNullable,
         publishedDate: stringNullable,
         status: {

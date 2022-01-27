@@ -71,6 +71,10 @@ class FileVersion extends BaseModel {
           format: 'uuid',
           type: ['string', 'null'],
         },
+        tocId: {
+          format: 'uuid',
+          type: ['string', 'null'],
+        },
         category: {
           minLength: 1,
           type: 'string',
