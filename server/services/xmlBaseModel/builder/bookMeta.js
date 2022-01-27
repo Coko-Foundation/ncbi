@@ -235,14 +235,52 @@ class BookMeta extends XmlBuilder {
           ? transformHTMLToXML(note.description)
           : ''
 
-        let noteDescriptionStripped = cheerio.load(
-          note.description,
+        const noteDescriptionHTMLObject = cheerio.load(
+          noteDescription,
           null,
           false,
         )
 
-        // We need to remove all P tags
-        noteDescriptionStripped = noteDescriptionStripped.text()
+        let noteDescriptionStripped = []
+
+        if (
+          note.type === 'suggestedCitation' ||
+          note.type === 'geneticCounseling' ||
+          note.type === 'resources'
+        ) {
+          let startTagForNote = ''
+          let endTagForNote = ''
+
+          switch (note.type) {
+            case 'suggestedCitation':
+              startTagForNote = ''
+              endTagForNote = ''
+              break
+            case 'geneticCounseling':
+              startTagForNote = '<p content-type="genetic_counseling">'
+              endTagForNote = '</p>'
+              break
+            case 'resources':
+              startTagForNote = '<p content-type="resources">'
+              endTagForNote = '</p>'
+              break
+            default:
+              startTagForNote = ''
+              endTagForNote = ''
+          }
+
+          // We need to remove all P tags for certain types of note, that are contained within a custom P tag
+          // P tags cannot embed other P tags.
+          noteDescriptionHTMLObject('p').each((index, element) => {
+            noteDescriptionStripped.push(
+              `${startTagForNote} ${noteDescriptionHTMLObject(
+                element,
+              ).html()} ${endTagForNote}`,
+            )
+          })
+
+          noteDescriptionStripped = noteDescriptionStripped.join(' ')
+        }
 
         switch (note.type) {
           case 'disclaimer':
@@ -256,9 +294,9 @@ class BookMeta extends XmlBuilder {
               <mixed-citation publication-type="other">
               ${noteTitlePlain} ${noteDescriptionStripped}</mixed-citation></p></notes>`
           case 'geneticCounseling':
-            return `<notes notes-type='ednotes'><p content-type="genetic_counseling">${noteTitlePlain} ${noteDescriptionStripped}</p></notes>`
+            return `<notes notes-type='ednotes'><p content-type="genetic_counseling">${noteTitlePlain}</p>${noteDescriptionStripped}</notes>`
           case 'resources':
-            return `<notes notes-type='ednotes'><p content-type="resources">${noteTitlePlain} ${noteDescriptionStripped}</p></notes>`
+            return `<notes notes-type='ednotes'><p content-type="resources">${noteTitlePlain}</p>${noteDescriptionStripped}</notes>`
           case 'manuscriptFinalVersionNote':
             return `<notes>${noteTitle}${noteDescription}</notes>`
           default:
