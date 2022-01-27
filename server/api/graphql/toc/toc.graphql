@@ -19,7 +19,7 @@ type MetadataToc {
 }
 
 extend type Query {
-  getToc(bcmsId: Int): Toc
+  getToc(id: ID): Toc
 }
 
 extend type Mutation {

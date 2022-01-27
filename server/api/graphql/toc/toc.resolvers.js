@@ -9,7 +9,7 @@ const { useTransaction } = require('@coko/server')
 
 const { TocService } = require('../../../services')
 
-const getToc = async (_, { bcmsId }) => Toc.query().findOne({ alias: bcmsId })
+const getToc = async (_, { id }) => Toc.query().findOne({ id })
 
 const publishTocs = async (_, { toc }, ctx) => {
   const publishedTocs = []
