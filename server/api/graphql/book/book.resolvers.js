@@ -10,10 +10,10 @@ const {
   Division,
   Organisation,
   Collection,
+  Toc,
 } = require('@pubsweet/models')
 
 const { SearchService, Domain, Notify, Chapter } = require('../../../services')
-const { Toc } = require('../toc/toc.resolvers')
 
 const getBooks = async (_, args, ctx) => {
   const searchedBooks = new SearchService(Book, {
