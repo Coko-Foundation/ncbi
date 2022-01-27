@@ -13,6 +13,7 @@ const FtpSubmitPackage = require('../handleNcbiMessage/ftpSubmitPackage')
 const ConversionError = require('../handleNcbiMessage/error/ConversionError')
 const PreviewError = require('../handleNcbiMessage/error/PreviewError')
 const SubmissionError = require('../handleNcbiMessage/error/SubmissionError')
+const TocPreview = require('../ncbiConnectionManager/tocPreview')
 
 const entity = {
   ChapterXmlConversion,
@@ -21,6 +22,7 @@ const entity = {
   BookComponentPreview,
   FtpSubmitPackage,
   PdfConversion,
+  TocPreview,
 }
 
 const errors = {
@@ -129,7 +131,8 @@ const makeOptions = [
   },
   {
     topic: 'ingest_book_chapter_receipt',
-    route: 'BookComponentPreview',
+    conditionalRoute: data =>
+      data.packageType === 'tocPreview' ? 'TocPreview' : 'BookComponentPreview',
     error: 'PreviewError',
   },
   {
