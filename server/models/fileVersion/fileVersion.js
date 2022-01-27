@@ -7,7 +7,7 @@ const StatusService = require('../../services/statusService/statusService')
 class FileVersion extends BaseModel {
   constructor(properties) {
     super(properties)
-    this.type = 'bookComponentFiles'
+    this.type = 'fileVersion'
   }
 
   static get tableName() {
