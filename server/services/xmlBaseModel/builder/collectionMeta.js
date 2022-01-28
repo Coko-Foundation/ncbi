@@ -1,4 +1,5 @@
 /* eslint-disable class-methods-use-this */
+const cheerio = require('cheerio')
 const XmlBuilder = require('./xmlBuilder')
 const { transformHTMLToXML } = require('./transform')
 
@@ -42,6 +43,14 @@ class CollectionMeta extends XmlBuilder {
       this.context.bookSeriesAdditionalNode
     ) {
       title = this.data.metadata.publisherBookSeriesTitle
+    }
+
+    const abstractHtmlObject = cheerio.load(title, null, false)
+    // remove any P tags wrapped around the content
+    const titlePstripped = abstractHtmlObject('p').html()
+
+    if (titlePstripped !== null) {
+      title = titlePstripped
     }
 
     const collectionTitle = `<title-group><title>${transformHTMLToXML(

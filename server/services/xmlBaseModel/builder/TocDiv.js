@@ -5,6 +5,7 @@ const XmlBuilder = require('./xmlBuilder')
 const TocEntry = require('./tocEntry')
 const TitleGroup = require('./titleGroup')
 const ContribGroup = require('./contribGroup')
+const { transformHTMLToXML } = require('./transform')
 
 const ContentType = {
   // https://jats.nlm.nih.gov/extensions/bits/tag-library/2.0/element/book-back.html
@@ -128,7 +129,7 @@ class TocDiv extends XmlBuilder {
           new TitleGroup({ title: this.data.title }, this.context),
         )
       } else {
-        titleGroup.push(`<title>${this.data.title}</title>`)
+        titleGroup.push(`<title>${transformHTMLToXML(this.data.title)}</title>`)
       }
     }
 

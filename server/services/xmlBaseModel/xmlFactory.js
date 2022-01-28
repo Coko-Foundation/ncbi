@@ -67,9 +67,9 @@ class XmlFactory {
     collectionObject('*')
       .find('collection-meta')
       .each((i, elem) => {
-        collectionMeta[i] = `<collection-meta>${collectionObject(
-          elem,
-        ).html()}</collection-meta>`
+        collectionMeta[i] = `<collection-meta collection-type="${
+          elem.attribs['collection-type']
+        }">${collectionObject(elem).html()}</collection-meta>`
       })
 
     const collectionMetaXml = collectionMeta.join('')

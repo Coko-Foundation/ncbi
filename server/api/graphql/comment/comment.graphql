@@ -21,7 +21,7 @@ extend type Mutation {
     status: String
     type: String
     issueId: String
-    files: [FileUploadInput]
+    files: [FileUploadInput!]
   ): Comment
 }
 

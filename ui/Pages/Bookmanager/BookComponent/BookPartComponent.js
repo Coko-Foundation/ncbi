@@ -72,7 +72,7 @@ const BookComponentPart = props => {
 
                   await updateBookComponent({
                     variables: {
-                      id: bookComponent.id,
+                      id: bookComponent.bookComponentVersionId,
                       input,
                     },
                   }).catch(res => {

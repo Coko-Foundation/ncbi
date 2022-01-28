@@ -64,7 +64,7 @@ class UpdateCommand {
       let cover = null
       let abstractfile = null
 
-      if (this.fileCover instanceof Promise) {
+      if (this.fileCover) {
         const { filename, createReadStream: stream } = await this.fileCover
 
         cover = await FileService.write({
@@ -77,14 +77,14 @@ class UpdateCommand {
           ...this.data,
           fileCover: cover.id || null,
         })
-      } else {
+      } else if (this.fileCover === null) {
         this.data = cloneDeep({
           ...this.data,
-          fileCover: isEmpty(this.fileCover) ? null : book.fileCover,
+          fileCover: null,
         })
       }
 
-      if (this.fileAbstract instanceof Promise) {
+      if (this.fileAbstract) {
         const { filename, createReadStream: stream } = await this.fileAbstract
 
         abstractfile = await FileService.write({
@@ -97,10 +97,10 @@ class UpdateCommand {
           ...this.data,
           fileAbstract: abstractfile.id,
         })
-      } else {
+      } else if (this.fileAbstract === null) {
         this.data = cloneDeep({
           ...this.data,
-          fileAbstract: isEmpty(this.fileAbstract) ? null : book.fileAbstract,
+          fileAbstract: null,
         })
       }
 

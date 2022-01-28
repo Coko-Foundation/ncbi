@@ -7,7 +7,8 @@ class ChannelMember extends BaseModel {
   }
 
   static get relationMappings() {
-    const { Channel, User } = require('@pubsweet/models')
+    const Channel = require('./channel')
+    const User = require('../user/user')
 
     return {
       user: {

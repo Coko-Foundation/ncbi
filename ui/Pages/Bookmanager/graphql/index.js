@@ -189,6 +189,10 @@ const GET_BOOK_USERS = gql`
       collection {
         id
         collectionType
+        fileCover {
+          id
+          name
+        }
         metadata {
           applyCoverToBooks
           applyPermissionsToBooks
@@ -895,7 +899,7 @@ const UPDATE_BOOK_COMPONENT_ORDER = gql`
 `
 
 const UPLOAD_FILE = gql`
-  mutation($files: [FileUploadInput], $id: ID!, $category: String) {
+  mutation($files: [FileUploadInput!], $id: ID!, $category: String) {
     uploadFile(files: $files, id: $id, category: $category) {
       ${bookComponentFile}
     }
@@ -1004,7 +1008,7 @@ const NEW_MESSAGE = gql`
     $content: String
     $type: String
     $channelId: String
-    $files: [FileUploadInput]
+    $files: [FileUploadInput!]
   ) {
     createMessage(
       content: $content
@@ -1228,7 +1232,7 @@ const NEW_ISSUE = gql`
     $title: String
     $content: String
     $bookComponentId: String
-    $files: [FileUploadInput]
+    $files: [FileUploadInput!]
   ) {
     createIssue(
       content: $content
@@ -1260,7 +1264,7 @@ const NEW_COMMENT = gql`
     $type: String
     $content: String
     $issueId: String
-    $files: [FileUploadInput]
+    $files: [FileUploadInput!]
   ) {
     createComment(
       content: $content

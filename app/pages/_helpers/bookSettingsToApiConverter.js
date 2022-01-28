@@ -5,6 +5,7 @@ import isNil from 'lodash/isNil'
 
 import { reverseMapperCreator } from './conversionHelpers'
 import Granthub from './Granthub'
+import { createImageUrl } from './imageUrl'
 
 const nestedObjectList = ['collection', 'publisher']
 
@@ -90,7 +91,8 @@ const settingsMapper = {
 // qaStatus: null,
 // releaseStatus: false,
 
-const converter = (values, mapper, reverse) => {
+const converter = (data, mapper, reverse) => {
+  const values = cloneDeep(data)
   const output = {}
 
   Object.keys(reverse ? mapper : values).forEach(key => {
@@ -167,6 +169,8 @@ export const bookMetadataToBookAPI = async (values, page) => {
   const modifiedValues = { ...values }
   const mapper = { ...metadataMapper }
 
+  if (modifiedValues.cover) delete modifiedValues.cover.url
+
   if (modifiedValues.notes) {
     modifiedValues.notes = modifiedValues.notes.filter(
       note => !note.fromCollection,
@@ -231,6 +235,12 @@ export const bookAPIToBookMetadata = values => {
 
   const transformed = converter(data, reverseMapper, true)
 
+  const applyCoverToBooks = data.collection?.metadata.applyCoverToBooks
+
+  if (applyCoverToBooks) {
+    transformed.cover = data.collection.fileCover
+  }
+
   const applyPublisher = data.collection?.metadata.applyPublisherToBooks
 
   if (applyPublisher && isChapterProcessed) {
@@ -275,6 +285,16 @@ export const bookAPIToBookMetadata = values => {
 
   delete transformed.dateType
   delete transformed.datePublicationFormat
+
+  if (transformed.cover) {
+    transformed.cover.url = createImageUrl(transformed.cover.id)
+  }
+
+  if (transformed.abstractGraphic) {
+    transformed.abstractGraphic.url = createImageUrl(
+      transformed.abstractGraphic.id,
+    )
+  }
 
   return transformed
 }

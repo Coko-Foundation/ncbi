@@ -48,7 +48,7 @@ class Permissions extends XmlBuilder {
         isOpenAccess &&
         this.data.metadata.licenseType === 'public-domain'
       ) {
-        xlink = `xlink:href="https://creativecommons.org/${this.data.metadata.licenseType.toLowerCase()}/zero/1.0/"`
+        xlink = `xlink:href="https://creativecommons.org/publicdomain/zero/1.0/"`
       } else if (isOpenAccess && this.data.metadata.licenseType === 'other') {
         xlink = ``
       }
@@ -56,12 +56,25 @@ class Permissions extends XmlBuilder {
       // Books use licenseStatement
       //
       const licenseP = this.data.metadata.licenseStatement
-        ? `<license-p>${this.data.metadata.licenseStatement}</license-p>`
+        ? `<license-p>${transformHTMLToXML(
+            this.data.metadata.licenseStatement,
+          )}</license-p>`
         : `<license-p>The license is${
             isOpenAccess ? '' : ' not'
           } open access</license-p>`
 
-      license = `<license ${type} xmlns:xlink="http://www.w3.org/1999/xlink" ${xlink}>${licenseP}</license>`
+      const emitLicense =
+        this.data.metadata.licenseType !== '' &&
+        this.data.metadata.licenseType !== null &&
+        !(
+          this.data.metadata.licenseType === 'other' &&
+          (this.data.metadata.licenseStatement === '' ||
+            this.data.metadata.licenseStatement === null)
+        )
+
+      license = emitLicense
+        ? `<license ${type} xmlns:xlink="http://www.w3.org/1999/xlink" ${xlink}>${licenseP}</license>`
+        : ''
     } else {
       //
       // Collections XML
@@ -92,7 +105,18 @@ class Permissions extends XmlBuilder {
         ? `<p>${transformHTMLToXML(this.data.metadata.licenseStatement)}</p>`
         : `<p>The license is${isOpenAccess ? '' : ' not'} open access</p>`
 
-      license = `<license ${type} xmlns:xlink="http://www.w3.org/1999/xlink" ${xlink}>${licenseP}</license>`
+      const emitLicense =
+        this.data.metadata.licenseType !== '' &&
+        this.data.metadata.licenseType !== null &&
+        !(
+          this.data.metadata.licenseType === 'other' &&
+          (this.data.metadata.licenseStatement === '' ||
+            this.data.metadata.licenseStatement === null)
+        )
+
+      license = emitLicense
+        ? `<license ${type} xmlns:xlink="http://www.w3.org/1999/xlink" ${xlink}>${licenseP}</license>`
+        : ''
     }
 
     logger.info(`build permissions : ${this.data.metadata.copyrightStatement}`)

@@ -4,7 +4,10 @@ const { Model } = require('objection')
 const cloneDeep = require('lodash/cloneDeep')
 
 const BaseModel = require('@pubsweet/base-model')
-const { Team } = require('@pubsweet/models')
+
+const {
+  models: [{ model: Team }],
+} = require('@pubsweet/model-team')
 
 // const { StatusService } = require('../../services/statusService/statusService')
 const {
@@ -662,7 +665,7 @@ class Book extends BaseModel {
                 )
 
                 // Go down one more level. This is the third, and last, in the allowed hierarchy
-                bc.secondLevelbook = await Promise.all(
+                await Promise.all(
                   bc.secondLevel.map(async bc2nd => {
                     if (bc2nd.bookComponents.length > 0) {
                       bc2nd.secondLevel = await this.loadBookComponents(
@@ -750,7 +753,7 @@ class Book extends BaseModel {
       // TO DO -- APPLY COVER
 
       const {
-        // applyCoverToBooks,
+        applyCoverToBooks,
         applyPublisherToBooks,
         applyPermissionsToBooks,
 
@@ -772,6 +775,10 @@ class Book extends BaseModel {
         chapterProcessedSourceType,
         wholeBookSourceType,
       } = collection.metadata
+
+      if (applyCoverToBooks) {
+        modifiedBook.fileCover = collection.fileCover
+      }
 
       if (applyPublisherToBooks && isChapterProcessed) {
         /* eslint-disable camelcase */
