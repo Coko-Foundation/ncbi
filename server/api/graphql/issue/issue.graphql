@@ -26,7 +26,7 @@ extend type Mutation {
     status: String
     type: String
     bookComponentId: String
-    files: [FileUploadInput]
+    files: [FileUploadInput!]
   ): Issue
   updateIssue(id: [ID], status: String): [Issue]
 }

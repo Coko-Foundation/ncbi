@@ -1,6 +1,8 @@
 /* eslint-disable react/prop-types */
 import React, { useState, useRef } from 'react'
 import { useMutation } from '@apollo/client'
+import cloneDeep from 'lodash/cloneDeep'
+import omit from 'lodash/omit'
 
 import {
   Modal,
@@ -52,7 +54,20 @@ export default ({ book }) => {
   }
 
   const handleSubmit = async values => {
-    const transformedValues = await bookMetadataToBookAPI(values, PAGE)
+    let submittedValues = cloneDeep(values)
+
+    if (values.cover?.id && values.cover.id === book.fileCover?.id) {
+      submittedValues = omit(submittedValues, 'cover')
+    }
+
+    if (
+      values.abstractGraphic?.id &&
+      values.abstractGraphic.id === book.fileAbstract?.id
+    ) {
+      submittedValues = omit(submittedValues, 'abstractGraphic')
+    }
+
+    const transformedValues = await bookMetadataToBookAPI(submittedValues, PAGE)
 
     updateBookMetadata({
       refetchQueries: [

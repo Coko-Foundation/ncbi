@@ -30,7 +30,8 @@ class Message extends BaseModel {
   }
 
   static get relationMappings() {
-    const { User, Channel } = require('@pubsweet/models')
+    const User = require('../user/user')
+    const Channel = require('../channel/channel')
 
     return {
       channel: {

@@ -8,12 +8,13 @@ class Channel extends BaseModel {
 
   static get relationMappings() {
     const {
-      ChannelMember,
-      User,
-      Message,
-      Team,
-      BookComponent,
-    } = require('@pubsweet/models')
+      models: [{ model: Team }],
+    } = require('@pubsweet/model-team')
+
+    const BookComponent = require('../bookComponent/bookComponent')
+    const User = require('../user/user')
+    const Message = require('../message/message')
+    const ChannelMember = require('./channel_member')
 
     return {
       messages: {

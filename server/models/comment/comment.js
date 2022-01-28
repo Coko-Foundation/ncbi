@@ -30,7 +30,8 @@ class Comment extends BaseModel {
   }
 
   static get relationMappings() {
-    const { User, Channel } = require('@pubsweet/models')
+    const Channel = require('../channel/channel')
+    const User = require('../user/user')
 
     return {
       channel: {
