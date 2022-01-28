@@ -26,9 +26,23 @@ class Abstract extends XmlBuilder {
     const content =
       this.data.abstract !== null ? transformHTMLToXML(this.data.abstract) : ''
 
-    logger.info(`build abstract : ${content}  `)
+    // Graphic
+    let graphicTag = ''
+    const useGraphic = this.data.fileAbstract !== null
 
-    return `${title}${content}`
+    if (useGraphic) {
+      if (this.data.abstractGraphic) {
+        const fileName = this.data.abstractGraphic.name
+
+        graphicTag = `<graphic xlink:href="${fileName}"></graphic>`
+      }
+    }
+
+    const abstractTag = `${title}${graphicTag}${content}`
+
+    logger.info(`build abstract : ${abstractTag}  `)
+
+    return abstractTag
   }
 }
 
