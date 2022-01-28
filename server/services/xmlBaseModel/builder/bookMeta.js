@@ -226,6 +226,8 @@ class BookMeta extends XmlBuilder {
     let notesContent = ''
 
     if (this.data.metadata.notes) {
+      let mixedCitationId = 0
+
       notesContent = this.data.metadata.notes.map(note => {
         const noteTitle = note.title ? `<title>${note.title}</title>` : ''
         // cant use <title> inside <mixed-citation>
@@ -290,8 +292,10 @@ class BookMeta extends XmlBuilder {
           case 'courtesy-note':
             return `<notes notes-type='courtesy-note'>${noteTitle}${noteDescription}</notes>`
           case 'suggestedCitation':
+            // eslint-disable-next-line no-plusplus
+            mixedCitationId++
             return `<notes notes-type='suggested-citation'><p>
-              <mixed-citation publication-type="other">
+              <mixed-citation publication-type="other" id="mcid-${mixedCitationId}">
               ${noteTitlePlain} ${noteDescriptionStripped}</mixed-citation></p></notes>`
           case 'geneticCounseling':
             return `<notes notes-type='ednotes'><p content-type="genetic_counseling">${noteTitlePlain}</p>${noteDescriptionStripped}</notes>`
