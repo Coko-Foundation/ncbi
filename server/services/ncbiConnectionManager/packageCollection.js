@@ -13,6 +13,7 @@ const PackageFactory = require('./packageFactory')
 
 const FtpAdapter = require('../ftp/ftpAdapter')
 const NcbiService = require('./ncbiService')
+const { LockService } = require('../lockService/lockService')
 
 class PackageCollection {
   static async *sendForConversion(
@@ -21,6 +22,8 @@ class PackageCollection {
     options = {},
     transaction,
   ) {
+    await LockService.check()
+
     const packageInstances = await Promise.all(
       files.map(async file => {
         // eslint-disable-next-line no-return-await
@@ -48,16 +51,15 @@ class PackageCollection {
           name,
         } = await packageInstance.buildPackage(transaction)
 
-        const savedJobQueue = await NcbiNotificationMessage.query(transaction)
-          .insert({
-            jobId: packageInstance.data[packageInstance.id],
-            packageType,
-            options: JSON.stringify(options),
-          })
-          .debug()
+        const savedJobQueue = await NcbiNotificationMessage.query(
+          transaction,
+        ).insert({
+          jobId: packageInstance.data[packageInstance.id],
+          packageType,
+          options: JSON.stringify(options),
+        })
 
         const destFolder = `${packageInstance.path()}${name}`
-
         await this.service.send(metadataFile, `${destFolder}.json`)
 
         const upload = await this.service.send(zippedFile, `${destFolder}.zip`)
@@ -80,6 +82,7 @@ class PackageCollection {
             id: savedJobQueue.id,
           })
       } catch (e) {
+        LockService.unlock()
         packageInstance.error = `There was an error sending files to ncbi : ${e}`
         logger.error(packageInstance.error)
         yield packageInstance
@@ -87,6 +90,8 @@ class PackageCollection {
     }
 
     await this.service.close()
+
+    LockService.unlock()
   }
 }
 

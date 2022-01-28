@@ -20,11 +20,11 @@ class BookComponentConversion extends HandleNcbiMessage {
 
     const parsedData = await this.extractDatafromConvertedFile()
 
-    const { bookComponentId } = await NcbiNotificationMessage.query(
-      this.trx,
-    ).findOne({
-      jobId: this.notification.data.id,
-    })
+    const { bookComponentId } = await NcbiNotificationMessage.query(this.trx)
+      .findOne({
+        jobId: this.notification.data.id,
+      })
+      .throwIfNotFound()
 
     const {
       bookId,
@@ -33,13 +33,15 @@ class BookComponentConversion extends HandleNcbiMessage {
       title,
       componentType,
       abstract,
-    } = await BookComponent.query(this.trx).findOne({
-      id: bookComponentId,
-    })
+    } = await BookComponent.query(this.trx)
+      .findOne({
+        id: bookComponentId,
+      })
+      .throwIfNotFound()
 
-    const book = await Book.query(this.transaction).findOne({
-      id: bookId,
-    })
+    const book = await Book.query(this.trx)
+      .findOne({ id: bookId })
+      .throwIfNotFound()
 
     const status = book.workflow === 'pdf' ? 'tagging' : 'converting'
 
