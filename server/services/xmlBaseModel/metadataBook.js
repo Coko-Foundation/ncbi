@@ -132,6 +132,12 @@ class Metadata extends XmlBase {
               day: value.date.day || null,
               month: value.date.month || null,
             },
+            dateRange: {
+              startMonth: null,
+              endMonth: null,
+              startYear: null,
+              endYear: null,
+            },
           })
         },
       )
