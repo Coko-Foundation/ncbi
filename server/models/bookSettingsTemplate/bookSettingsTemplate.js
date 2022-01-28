@@ -23,7 +23,7 @@ class BookSettingsTemplate extends BaseModel {
 
     if (collectionId) {
       /* eslint-disable-next-line global-require */
-      const { Collection } = require('@pubsweet/models')
+      const Collection = require('../collection/collection')
 
       try {
         const collection = await Collection.query()

@@ -99,6 +99,7 @@ const CoverComponent = ({
 
   const handleClickRemove = () => {
     setFile(null)
+    onChange(null)
   }
 
   return (

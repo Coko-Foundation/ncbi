@@ -73,7 +73,13 @@ const CreateBook = props => {
       </StepsWrapper>
 
       <Main>
-        {isSaving && <Spinner pageLoader />}
+        {isSaving && currentStep === 0 && (
+          <Spinner label="Creating book..." pageLoader />
+        )}
+
+        {isSaving && currentStep === 1 && (
+          <Spinner label="Updating book settings..." pageLoader />
+        )}
 
         {!isSaving && currentStep === 0 && (
           <StepOne

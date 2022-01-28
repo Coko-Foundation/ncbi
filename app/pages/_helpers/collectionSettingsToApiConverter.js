@@ -1,8 +1,10 @@
 import get from 'lodash/get'
 import set from 'lodash/set'
+import cloneDeep from 'lodash/cloneDeep'
 
 import { reverseMapperCreator } from './conversionHelpers'
 import Granthub from './Granthub'
+import { createImageUrl } from './imageUrl'
 
 const metadataMapper = {
   abstract: 'abstract',
@@ -45,7 +47,8 @@ const settingsMapper = {
   UKPMC: 'settings.UKPMC',
 }
 
-const converter = (values, mapper, reverse) => {
+const converter = (data, mapper, reverse) => {
+  const values = cloneDeep(data)
   const output = {}
 
   Object.keys(reverse ? mapper : values).forEach(key => {
@@ -80,6 +83,8 @@ const collectionAPIToCollectionSettings = values => {
  */
 const collectionMetadataToCollectionAPI = async (values, page) => {
   const modifiedValues = { ...values }
+
+  if (modifiedValues.cover) delete modifiedValues.cover.url
 
   if (modifiedValues.publicationDateType) {
     const [
@@ -117,6 +122,10 @@ const collectionAPIToCollectionMetadata = values => {
 
   delete transformed.dateType
   delete transformed.datePublicationFormat
+
+  if (transformed.cover) {
+    transformed.cover.url = createImageUrl(transformed.cover.id)
+  }
 
   return transformed
 }
