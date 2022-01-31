@@ -47,7 +47,7 @@ const Toc = () => {
   } = useQuery(GET_BOOK_COMPONENT_ERRORS, {
     skip: !data?.getBookComponent.id,
     variables: {
-      bcmsId: data?.getBookComponent.alias,
+      bcmsId: parseInt(data?.getBookComponent.alias.slice(4), 10),
       showHistory: true,
     },
   })
@@ -72,7 +72,7 @@ const Toc = () => {
         {
           query: GET_BOOK_COMPONENT_ERRORS,
           variables: {
-            bcmsId: data?.getBookComponent.alias,
+            bcmsId: parseInt(data?.getBookComponent.alias.slice(4), 10),
             showHistory: true,
           },
         },
