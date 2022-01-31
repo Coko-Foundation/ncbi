@@ -238,7 +238,7 @@ class BookMeta extends XmlBuilder {
           : ''
 
         const noteDescriptionHTMLObject = cheerio.load(
-          noteDescription,
+          note.description,
           null,
           false,
         )
@@ -250,38 +250,28 @@ class BookMeta extends XmlBuilder {
           note.type === 'geneticCounseling' ||
           note.type === 'resources'
         ) {
-          let startTagForNote = ''
-          let endTagForNote = ''
+          let contentTypeValue = ''
 
           switch (note.type) {
             case 'suggestedCitation':
-              startTagForNote = ''
-              endTagForNote = ''
+              contentTypeValue = ''
               break
             case 'geneticCounseling':
-              startTagForNote = '<p content-type="genetic_counseling">'
-              endTagForNote = '</p>'
+              contentTypeValue = 'genetic_counseling'
               break
             case 'resources':
-              startTagForNote = '<p content-type="resources">'
-              endTagForNote = '</p>'
+              contentTypeValue = 'resources'
               break
             default:
-              startTagForNote = ''
-              endTagForNote = ''
+              contentTypeValue = ''
           }
 
-          // We need to remove all P tags for certain types of note, that are contained within a custom P tag
-          // P tags cannot embed other P tags.
-          noteDescriptionHTMLObject('p').each((index, element) => {
-            noteDescriptionStripped.push(
-              `${startTagForNote} ${noteDescriptionHTMLObject(
-                element,
-              ).html()} ${endTagForNote}`,
-            )
-          })
+          // We need to massage all P tags for certain types of note : we cannot have P tags contained within another P tag.
+          noteDescriptionHTMLObject('p').attr('content-type', contentTypeValue)
 
-          noteDescriptionStripped = noteDescriptionStripped.join(' ')
+          noteDescriptionStripped = transformHTMLToXML(
+            noteDescriptionHTMLObject.html(),
+          )
         }
 
         switch (note.type) {
