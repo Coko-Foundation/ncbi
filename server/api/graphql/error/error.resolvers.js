@@ -1,14 +1,12 @@
 const { Errors, NcbiNotificationMessage } = require('@pubsweet/models')
 
-const getErrors = async (_, { bookComponentId, showHistory }, ctx) => {
-  const errorWhere = showHistory
-    ? { bookComponentId }
-    : { bookComponentId, history: false }
+const getErrors = async (_, { bcmsId, showHistory }, ctx) => {
+  const errorWhere = showHistory ? { bcmsId } : { bcmsId, history: false }
 
   const errors = await Errors.query().where(errorWhere).orderBy('created')
 
   const jobs = await NcbiNotificationMessage.query()
-    .where({ bookComponentId })
+    .where({ bcmsId })
     .orderBy('created', 'desc')
 
   const groupedErrors = jobs

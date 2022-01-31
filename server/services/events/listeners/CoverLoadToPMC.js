@@ -20,7 +20,8 @@ class CoverLoadToPMC {
           'coverPreview',
           [[cover]],
           {
-            domain,
+            domain: `bcms${domain}`,
+            id: `bcms${domain}`,
           },
           transaction,
         )
@@ -29,7 +30,8 @@ class CoverLoadToPMC {
 
         while (!msg.done) {
           const data = msg.value
-          data.bookComponentId = domain
+
+          data.bcmsId = domain
           // eslint-disable-next-line no-await-in-loop
           msg = await iteration.next()
         }
