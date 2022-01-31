@@ -472,6 +472,7 @@ const GET_BOOK_USERS = gql`
           number
         }
         isbn
+        issn
         licenseStatement
         licenseType
         notes {
@@ -558,6 +559,7 @@ const UPDATE_BOOK = gql`
           number
         }
         isbn
+        issn
         licenseStatement
         licenseType
         openAccess
