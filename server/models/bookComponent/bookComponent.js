@@ -137,10 +137,7 @@ class BookComponent extends BaseModel {
         bookComponents: arrayOfIdsDefaultEmpty,
         bookComponentVersionId: idNullable,
         bookId: idNullable,
-        componentType: {
-          type: 'string',
-          default: 'chapter',
-        },
+        componentType: stringNullable,
         divisionId: stringNullable,
         metadata: {
           type: 'object',

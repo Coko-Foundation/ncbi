@@ -22,6 +22,7 @@ module.exports = [
   './server/models/comment',
   './server/models/bookSettingsTemplate',
   './server/services/events/eventService',
+  './server/services/lockService/lockService',
   './server/api/rest/book',
   './server/api/rest/bookComponentVersion',
   './server/api/rest/ncbiDomainService',

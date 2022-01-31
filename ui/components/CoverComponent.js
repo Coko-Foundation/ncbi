@@ -11,6 +11,7 @@ const IMAGE_CONTAINER_HEIGHT = '154px'
 const IMAGE_CONTAINER_WIDTH = '100px'
 const BORDER_WIDTH = '2px'
 
+// #region styled
 const Wrapper = styled.div``
 
 const Main = styled.div`
@@ -39,6 +40,10 @@ const Placeholder = styled.span`
   text-align: center;
 `
 
+const NoPreviewMessage = styled.span`
+  text-align: center;
+`
+
 const ButtonsContainer = styled.div`
   display: flex;
   flex-direction: column;
@@ -47,6 +52,7 @@ const ButtonsContainer = styled.div`
 `
 
 const Filename = styled.div``
+// #endregion styled
 
 const acceptedImageFileTypes = [
   '.jpeg',
@@ -70,6 +76,7 @@ const CoverComponent = ({
   placeholder,
 }) => {
   const [file, setFile] = useState(null)
+  const [previewSuccess, setPreviewSuccess] = useState(true)
 
   useEffect(() => {
     if (imageUrl && imageUrl !== file?.url) {
@@ -102,6 +109,10 @@ const CoverComponent = ({
     onChange(null)
   }
 
+  const handleNoPreview = () => {
+    setPreviewSuccess(false)
+  }
+
   return (
     <Wrapper>
       {label && <Label value={label} />}
@@ -114,7 +125,14 @@ const CoverComponent = ({
         >
           <input {...inputProps} />
 
-          {file && <Img alt="Cover image" src={preview} />}
+          {file && previewSuccess && (
+            <Img alt="Cover image" onError={handleNoPreview} src={preview} />
+          )}
+
+          {file && !previewSuccess && (
+            <NoPreviewMessage>No preview available</NoPreviewMessage>
+          )}
+
           {!file && <Placeholder>{placeholder}</Placeholder>}
         </Dropzone>
 
