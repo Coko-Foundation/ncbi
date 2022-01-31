@@ -46,6 +46,7 @@ class NcbiParse {
 
     const notification = await NcbiNotificationMessage.query().findOne({
       jobId: id,
+      proccessed: false,
     })
 
     if (notification) {

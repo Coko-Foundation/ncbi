@@ -64,7 +64,7 @@ class SendTocPmcCommand {
           updatedToc = updatedToc.concat({
             domain,
             files,
-            bookComponentId: convertedFile.bookComponentId,
+            bcmsId: tocs[i].alias,
           })
         }
       }
@@ -88,7 +88,7 @@ class SendTocPmcCommand {
         let msg = await iteration.next()
 
         while (!msg.done) {
-          msg.value.bookComponentId = updatedToc[i].bookComponentId
+          msg.value.bcmsId = updatedToc[i].bcmsId
           msg = await iteration.next()
         }
       }

@@ -1,4 +1,5 @@
 const BaseModel = require('@pubsweet/base-model')
+const { integerNullable } = require('../_helpers/types')
 
 class NcbiNotificationMessage extends BaseModel {
   constructor(properties) {
@@ -13,10 +14,7 @@ class NcbiNotificationMessage extends BaseModel {
   static get schema() {
     return {
       properties: {
-        bookComponentId: {
-          minLength: 1,
-          type: 'string',
-        },
+        bcmsId: integerNullable,
         data: {
           default: {
             converted_files: null,
@@ -57,6 +55,7 @@ class NcbiNotificationMessage extends BaseModel {
               },
               type: 'array',
             },
+
             package_id: {
               type: ['string', 'null'],
             },
@@ -104,15 +103,15 @@ class NcbiNotificationMessage extends BaseModel {
     }
   }
 
-  static async expiredNotifications(bookComponentId, trx) {
+  static async expiredNotifications(bcmsId, trx) {
     let notProcessed = await NcbiNotificationMessage.query(trx).where({
-      bookComponentId,
+      bcmsId,
       proccessed: false,
       uploaded: true,
     })
 
     const notifications = await NcbiNotificationMessage.activeNotifications(
-      bookComponentId,
+      bcmsId,
       trx,
     )
 
@@ -134,12 +133,12 @@ class NcbiNotificationMessage extends BaseModel {
     return notProcessed
   }
 
-  static activeNotifications(bookComponentId, trx) {
+  static activeNotifications(bcmsId, trx) {
     return NcbiNotificationMessage.query(
       trx,
     ).whereRaw(
-      "book_component_id = ? and updated > now() - interval '4 hour' and proccessed is False and uploaded is True",
-      [bookComponentId],
+      "bcms_id = ? and updated > now() - interval '4 hour' and proccessed is False and uploaded is True",
+      [bcmsId],
     )
   }
 }

@@ -9,6 +9,7 @@ updated
 created
 publishedDate
 status
+alias
 metadata {
   url
 }
@@ -24,7 +25,7 @@ errors {
   severity
   assignee
   message
-  bookComponentId
+  bcmsId
 }
 convertedFile {
   id
@@ -116,7 +117,7 @@ const GET_BOOK = gql`
           severity
           assignee
           message
-          bookComponentId
+          bcmsId
         }
 
         metadata {
@@ -149,8 +150,8 @@ const GET_BOOK = gql`
 `
 
 const GET_BOOK_COMPONENT_ERRORS = gql`
-  query getErrors($bookComponentId: ID, $showHistory: Boolean) {
-    getErrors(bookComponentId: $bookComponentId, showHistory: $showHistory) {
+  query getErrors($bcmsId: Int, $showHistory: Boolean) {
+    getErrors(bcmsId: $bcmsId, showHistory: $showHistory) {
       id
       jobId
       sessionId
@@ -164,7 +165,6 @@ const GET_BOOK_COMPONENT_ERRORS = gql`
         severity
         assignee
         message
-        bookComponentId
       }
     }
   }

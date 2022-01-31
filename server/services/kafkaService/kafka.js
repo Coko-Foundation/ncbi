@@ -146,6 +146,11 @@ const makeOptions = [
     route: 'PdfConversion',
     error: 'ConversionError',
   },
+  {
+    topic: 'cover_receipt',
+    route: 'CoverPreview',
+    error: 'PreviewError',
+  },
 ]
 
 const connect = async () => {
