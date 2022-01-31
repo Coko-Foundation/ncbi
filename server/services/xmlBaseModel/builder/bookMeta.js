@@ -243,7 +243,8 @@ class BookMeta extends XmlBuilder {
           false,
         )
 
-        let noteDescriptionStripped = []
+        let noteDescriptionStripped = ''
+        let mixedCitationText = []
 
         if (
           note.type === 'suggestedCitation' ||
@@ -253,9 +254,6 @@ class BookMeta extends XmlBuilder {
           let contentTypeValue = ''
 
           switch (note.type) {
-            case 'suggestedCitation':
-              contentTypeValue = ''
-              break
             case 'geneticCounseling':
               contentTypeValue = 'genetic_counseling'
               break
@@ -272,6 +270,13 @@ class BookMeta extends XmlBuilder {
           noteDescriptionStripped = transformHTMLToXML(
             noteDescriptionHTMLObject.html(),
           )
+
+          // For mixed citation, there are no P tags possible inside <mixed-citation>, just styled text
+          noteDescriptionHTMLObject('p').each((index, element) => {
+            mixedCitationText.push(noteDescriptionHTMLObject(element).html())
+          })
+
+          mixedCitationText = mixedCitationText.join(' ')
         }
 
         switch (note.type) {
@@ -286,7 +291,9 @@ class BookMeta extends XmlBuilder {
             mixedCitationId++
             return `<notes notes-type='suggested-citation'><p>
               <mixed-citation publication-type="other" id="mcid-${mixedCitationId}">
-              ${noteTitlePlain} ${noteDescriptionStripped}</mixed-citation></p></notes>`
+              ${noteTitlePlain} ${transformHTMLToXML(
+              mixedCitationText,
+            )}</mixed-citation></p></notes>`
           case 'geneticCounseling':
             return `<notes notes-type='ednotes'><p content-type="genetic_counseling">${noteTitlePlain}</p>${noteDescriptionStripped}</notes>`
           case 'resources':
