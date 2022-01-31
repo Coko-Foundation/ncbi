@@ -180,7 +180,7 @@ const handleShow = (
     editors: isChapterProcessed,
     funding: true,
     isbn: isChapterProcessed,
-    issn: isCollection,
+    issn: isChapterProcessed || isCollection,
     licenseStatement: isCollection || isChapterProcessed,
     licenseType: isCollection || isChapterProcessed,
     notes: isCollection || isChapterProcessed,

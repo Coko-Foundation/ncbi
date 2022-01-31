@@ -16,6 +16,7 @@ const {
   integerNullable,
   string,
   stringNullable,
+  stringNullableDefaultNull,
 } = require('../_helpers/types')
 
 class Book extends BaseModel {
@@ -137,6 +138,7 @@ class Book extends BaseModel {
             editor: [],
             grants: [],
             isbn: '',
+            issn: '',
             language: 'en',
             licenseStatement: '',
             licenseType: '',
@@ -269,6 +271,7 @@ class Book extends BaseModel {
               },
             },
             isbn: string,
+            issn: stringNullableDefaultNull,
             language: string,
             licenseStatement: stringNullable,
             licenseType: stringNullable,

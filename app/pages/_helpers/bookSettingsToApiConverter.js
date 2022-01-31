@@ -30,6 +30,7 @@ const metadataMapper = {
   editors: 'metadata.editor',
   funding: 'metadata.grants',
   isbn: 'metadata.isbn',
+  issn: 'metadata.issn',
   licenseStatement: 'metadata.licenseStatement',
   licenseType: 'metadata.licenseType',
   notes: 'metadata.notes',
