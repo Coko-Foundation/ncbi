@@ -25,14 +25,18 @@ class XmlToc extends XmlBuilder {
 
     if (this.data.settings.chapterIndependently === true) {
       if (this.data.collection) {
+        // Both types of collections have the 'ncbi-books-collection' type of Collection Meta XML
+        //
         collectionMeta.push(
           new CollectionMeta(this.data.collection, this.context),
         )
 
-        // Both types of collections have the 'ncbi-books-collection' type of Collection Meta XML
-        //
-        if (this.data.collection.collectionType === 'bookSeries') {
-          // We need to add a ncbi-books-collection type XML
+        // We need to add a 'book-series' type XML
+        // Don't add it if the publisher book series title isn't set
+        if (
+          this.data.collection.collectionType === 'bookSeries' &&
+          this.data.collection.metadata.publisherBookSeriesTitle !== null
+        ) {
           collectionMeta.push(
             new CollectionMeta(this.data.collection, {
               ...this.context,
