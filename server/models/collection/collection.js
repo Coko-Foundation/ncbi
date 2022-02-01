@@ -407,7 +407,10 @@ class Collection extends BaseModel {
       'GET',
     )
 
-    if (bookTemplateResponse.meta.status !== 'ok') {
+    if (
+      !bookTemplateResponse.meta ||
+      bookTemplateResponse.meta.status !== 'ok'
+    ) {
       logger.error(bookTemplateResponse.body)
       throw new Error('Get domain details request failed')
     }
@@ -468,15 +471,58 @@ class Collection extends BaseModel {
   }
 
   static async removeBookFromCollection({ collectionId, bookId }, transaction) {
-    const currentCollection = await Collection.query(transaction).findOne({
-      id: collectionId,
-    })
+    try {
+      const Book = require('../book/book')
 
-    const newComponents = without(currentCollection.components, bookId)
+      const book = await Book.query(transaction)
+        .findById(bookId)
+        .throwIfNotFound()
 
-    await Collection.query(transaction).findById(collectionId).patch({
-      components: newComponents,
-    })
+      // update book-collection-name in domain service
+      const { data: bookTemplateResponse } = await domainRequest(
+        `domains/${book.domainId}`,
+        'GET',
+      )
+
+      if (
+        !bookTemplateResponse.meta ||
+        bookTemplateResponse.meta.status !== 'ok'
+      ) {
+        logger.error(bookTemplateResponse.body)
+        throw new Error('Get domain details request failed')
+      }
+
+      const bookTemplate = bookTemplateResponse.body
+
+      const bookCollectionNamePatch = DomainTranslation.createBookCollectionNameUpdateObject(
+        bookTemplate,
+        'NONE',
+      )
+
+      const { data: updatedData } = await domainRequest(
+        `domains/${book.domainId}/`,
+        'PATCH',
+        bookCollectionNamePatch,
+      )
+
+      if (updatedData.meta && updatedData.meta.status !== 'ok') {
+        logger.error(updatedData.body)
+        throw new Error('Update domain request failed')
+      }
+
+      // update collection components
+      const currentCollection = await Collection.query(transaction).findOne({
+        id: collectionId,
+      })
+
+      const newComponents = without(currentCollection.components, bookId)
+
+      await Collection.query(transaction).findById(collectionId).patch({
+        components: newComponents,
+      })
+    } catch (err) {
+      throw new Error(err)
+    }
   }
 }
 
