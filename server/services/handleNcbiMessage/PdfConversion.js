@@ -17,19 +17,25 @@ class PdfConversion extends BookComponentConversion {
 
       const parsedData = await this.extractDatafromConvertedFile()
 
-      const notificationData = await NcbiNotificationMessage.query().findOne({
-        jobId: this.notification.data.id,
-      })
+      const notificationData = await NcbiNotificationMessage.query(this.trx)
+        .findOne({
+          jobId: this.notification.data.id,
+        })
+        .throwIfNotFound()
 
-      const { bookId } = await BookComponent.query().findOne({
-        alias: notificationData.bcmsId,
-      })
+      if (notificationData.bcmsId) {
+        const bookComponent = await BookComponent.query(this.trx)
+          .findOne({
+            alias: notificationData.bcmsId,
+          })
+          .throwIfNotFound()
 
-      if (parsedData) {
-        await Book.query(this.trx)
-          .patch({ title: parsedData.metadata.title })
-          .findOne({ id: bookId })
-          .debug()
+        if (parsedData) {
+          await Book.query(this.trx)
+            .patch({ title: parsedData.metadata.title })
+            .findOne({ id: bookComponent.bookId })
+            .throwIfNotFound()
+        }
       }
     }
 

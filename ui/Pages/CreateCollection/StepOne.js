@@ -167,6 +167,7 @@ const StepOne = props => {
               />
 
               <Editor
+                editorType="inline"
                 field={{ name: 'title', value: title }}
                 form={formProps}
                 label={s('form.title')}
