@@ -203,6 +203,8 @@ export default ({
                   selectedOptions.filter(x => selectedRows.includes(x.id)),
                 )
               : publishBookComponent(selectedOptions)
+
+            setIsOpen(false)
           }}
           status="primary"
         >
