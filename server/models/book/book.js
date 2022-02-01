@@ -420,16 +420,16 @@ class Book extends BaseModel {
             toc: {
               type: 'object',
               additionalProperties: false,
-              default: {
-                add_body_to_parts: false,
-                allTitle: false,
-                contributors: false,
-                documentHistory: false,
-                group_chapters_in_parts: false,
-                order_chapters_by: 'manual',
-                subtitle: false,
-                tocMaxDepth: null,
-              },
+              // default: {
+              //   add_body_to_parts: false,
+              //   allTitle: false,
+              //   contributors: false,
+              //   documentHistory: false,
+              //   group_chapters_in_parts: false,
+              //   order_chapters_by: 'manual',
+              //   subtitle: false,
+              //   tocMaxDepth: null,
+              // },
               properties: {
                 add_body_to_parts: boolean,
                 allTitle: boolean,
