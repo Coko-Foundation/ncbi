@@ -286,7 +286,7 @@ const GET_BOOK_USERS = gql`
           severity
           assignee
           message
-          bookComponentId
+          bcmsId
         }
         sourceFiles {
           id
