@@ -141,7 +141,7 @@ class FtpSubmitPackage extends HandleNcbiMessage {
 
   // eslint-disable-next-line class-methods-use-this
   async validateMessage(notification) {
-    this.organization = await Organisation.query().findOne({
+    this.organization = await Organisation.query(this.trx).findOne({
       abbreviation: notification.data.publisher,
     })
 
