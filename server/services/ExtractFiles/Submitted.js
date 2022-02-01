@@ -49,13 +49,15 @@ class Submitted extends ExtractFiles {
         category === 'appendix' ||
         category === 'main_xml'
       ) {
-        fileToSave.push({
-          id: files[filename],
-          fileType: category,
-          tag: category === 'main_xml' ? 'main_xml' : null,
-        })
+        if (files[filename]) {
+          fileToSave.push({
+            id: files[filename],
+            fileType: category,
+            tag: category === 'main_xml' ? 'main_xml' : null,
+          })
 
-        delete files[filename]
+          delete files[filename]
+        }
       }
     }
 
@@ -95,7 +97,7 @@ class Submitted extends ExtractFiles {
       if (category) category = category.trim()
       if (filename) filename = filename.trim()
 
-      if (category === 'cover') {
+      if (category === 'cover' && files[filename]) {
         fileToSave.push({
           id: files[filename],
           tag: null,
@@ -133,12 +135,14 @@ class Submitted extends ExtractFiles {
       if (filename) filename = filename.trim()
 
       if (category === 'chapter_pdf' || category === 'book_pdf') {
-        fileToSave.push({
-          id: files[filename],
-          tag: category === 'book_pdf' ? 'book_pdf' : null,
-        })
+        if (files[filename]) {
+          fileToSave.push({
+            id: files[filename],
+            tag: category === 'book_pdf' ? 'book_pdf' : null,
+          })
 
-        delete files[filename]
+          delete files[filename]
+        }
       }
     }
 
@@ -169,7 +173,7 @@ class Submitted extends ExtractFiles {
       if (category) category = category.trim()
       if (filename) filename = filename.trim()
 
-      if (category === 'supplement') {
+      if (category === 'supplement' && files[filename]) {
         fileToSave.push({ id: files[filename] })
         delete files[filename]
       }
@@ -202,8 +206,10 @@ class Submitted extends ExtractFiles {
       if (filename) filename = filename.trim()
 
       if (category === 'image') {
-        fileToSave.push({ id: files[filename] })
-        delete files[filename]
+        if (files[filename]) {
+          fileToSave.push({ id: files[filename] })
+          delete files[filename]
+        }
       }
     }
 

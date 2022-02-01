@@ -46,6 +46,8 @@ class FtpSubmitPackage extends HandleNcbiMessage {
         })
 
         book = await domain.executeCommand('create')
+
+        book = await Book.query(this.trx).findOne({ id: book.id })
       } else {
         throw Error(
           `There is no book id ${submitMeta.domainId} for publisher ${this.notification.data.publisher}`,
@@ -53,7 +55,12 @@ class FtpSubmitPackage extends HandleNcbiMessage {
       }
     }
 
-    await this.sentForConversion(book, submitMeta)
+    // Checking if this is an object of Model Book
+    // we need to check the requests during creation because may in case of 502 gateway
+    // doesnt return a book nor throwing an error . Execute Command create book
+    if (book.type === 'book') {
+      await this.sentForConversion(book, submitMeta)
+    }
   }
 
   // eslint-disable-next-line class-methods-use-this
@@ -86,7 +93,7 @@ class FtpSubmitPackage extends HandleNcbiMessage {
       type = 'wholeBookXmlConversion'
 
       const bookWithAppliedValues = await book.getBookWithAppliedCollectionValues()
-      const bookCollection = await book.getCollection()
+      const bookCollection = await book.getCollection(this.trx)
 
       opt.collection_id = (bookCollection.collection || {}).domain || null
       opt.collection_title = (bookCollection.collection || {}).title || null
@@ -134,7 +141,7 @@ class FtpSubmitPackage extends HandleNcbiMessage {
       search.bookSubmitId = bookSubmitId
     }
 
-    const [book] = await Book.query().where(search)
+    const [book] = await Book.query(this.trx).where(search)
 
     return book
   }
