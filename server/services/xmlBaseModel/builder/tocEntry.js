@@ -67,15 +67,31 @@ class TocEntry extends XmlBuilder {
             'yyyymmdd',
           )}?>`
         : ''
+    } ${
+      this.data.toc.metadata.date_updated
+        ? `<?date-updated ${dateFormat(
+            this.data.toc.metadata.date_updated,
+            'yyyymmdd',
+          )}?>`
+        : ''
+    }   ${
+      this.data.toc.metadata.date_revised
+        ? `<?date-revised ${dateFormat(
+            this.data.toc.metadata.date_revised,
+            'yyyymmdd',
+          )}?>`
+        : ''
     }
-      ${
-        this.data.toc.metadata.date_updated
-          ? `<?date-updated ${dateFormat(
-              this.data.toc.metadata.date_updated,
-              'yyyymmdd',
-            )}?>`
-          : ''
-      }`
+        ${
+          this.data.toc.metadata.date_publication
+            ? `<?epub ${dateFormat(
+                this.data.toc.metadata.date_publication,
+                'yyyymmdd',
+              )}?>`
+            : ''
+        }
+    
+    `
 
     if (this.data.toc.metadata.abstractTitle) {
       abstractTocEntry = `<toc-entry><title>${(
