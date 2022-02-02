@@ -136,7 +136,7 @@ class FtpSubmitPackage extends HandleNcbiMessage {
   }
 
   async checkBookBySubmitId(bookSubmitId) {
-    const isAlias = /^bcms.+\d$/.test(bookSubmitId.toLowerCase())
+    const isAlias = /^bcms\d+$/.test(bookSubmitId.toLowerCase())
 
     const search = {
       organisationId: this.organization.id,
