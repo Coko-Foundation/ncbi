@@ -13,7 +13,7 @@ const FtpSubmitPackage = require('../handleNcbiMessage/ftpSubmitPackage')
 const ConversionError = require('../handleNcbiMessage/error/ConversionError')
 const PreviewError = require('../handleNcbiMessage/error/PreviewError')
 const SubmissionError = require('../handleNcbiMessage/error/SubmissionError')
-const TocPreview = require('../ncbiConnectionManager/tocPreview')
+const TocPreview = require('../handleNcbiMessage/tocPreview')
 
 const entity = {
   ChapterXmlConversion,
