@@ -101,8 +101,13 @@ const make = async args => {
             `Class Instantiation ${args[i].route} - ${entity[args[i].route]}`,
           )
 
+          const Entity =
+            typeof args[i].route === 'function'
+              ? args[i].route
+              : entity[args[i].route]
+
           streamConsumerWord.setupStreamToEntity(
-            entity[args[i].route],
+            Entity,
             args[i].topic,
             errors[args[i].error],
             args[i].route,
@@ -131,8 +136,10 @@ const makeOptions = [
   },
   {
     topic: 'ingest_book_chapter_receipt',
-    conditionalRoute: data =>
-      data.packageType === 'tocPreview' ? 'TocPreview' : 'BookComponentPreview',
+    route: data =>
+      data.packageType === 'tocPreview'
+        ? new TocPreview()
+        : new BookComponentPreview(),
     error: 'PreviewError',
   },
   {

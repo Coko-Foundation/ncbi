@@ -119,16 +119,24 @@ class StreamConsumer {
 
   setupStreamToEntity(Entity, topic, Errors, route, restart) {
     this.stream[topic].on('data', async msgs => {
-      let entity = null
-
-      try {
-        entity = new Entity()
-      } catch (e) {
-        logger.error(`Entity is not Set ${Entity} - ${topic} - ${route}`)
-      }
-
       for (let i = 0; i < msgs.length; i++) {
         const data = (msgs[i].value || '').toString('utf8')
+
+        logger.info(
+          `kafka Got Message from ncbi server topic: ${topic} data: ${data}`,
+        )
+
+        // Parse Message
+        const ncbiParse = new NcbiParse(topic)
+        const notification = await ncbiParse.parseMessage(data)
+
+        let entity = null
+
+        if (typeof Entity === 'function') {
+          entity = Entity(notification)
+        } else {
+          entity = new Entity()
+        }
 
         const activitylog = new ActivityLog({
           data,
@@ -137,15 +145,6 @@ class StreamConsumer {
         })
 
         const savedActivity = await activitylog.save()
-
-        logger.info(
-          `kafka Got Message from ncbi server topic: ${topic} data: ${data}`,
-        )
-
-        // Parse Message
-        const ncbiParse = new NcbiParse(topic)
-
-        const notification = await ncbiParse.parseMessage(data)
 
         if (notification && (await entity.validateMessage(notification))) {
           entity.setNotification(ncbiParse)
