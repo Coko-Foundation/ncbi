@@ -1269,7 +1269,7 @@ const CollectionMetatadataForm = props => {
                   {show('licenseStatement') && (
                     <Editor
                       disabled={!allow('licenseStatement')}
-                      editorType="statement"
+                      editorType="licenseStatement"
                       field={{
                         name: 'licenseStatement',
                         value: values.licenseStatement,

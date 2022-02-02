@@ -5,6 +5,7 @@ import configAffiliations from './configAffiliations'
 import configNotes from './configNotes'
 import configInline from './configInline'
 import configInlineStatement from './configInlineStatement'
+import configInlineLicenseStatement from './configInlineLicenseStatement'
 import config from './config'
 import layout from './layout'
 
@@ -18,6 +19,9 @@ const Editor = ({ onChange, value, editorType, ...rest }) => {
       break
     case 'statement':
       configuration = configInlineStatement
+      break
+    case 'licenseStatement':
+      configuration = configInlineLicenseStatement
       break
     case 'abstract':
       configuration = configAbstract

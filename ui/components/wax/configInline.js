@@ -60,7 +60,7 @@ const configInline = {
   JoinUpService: { subList: false },
   RulesService: [],
   ShortCutsService: {},
-
+  LinkService: {},
   PmPlugins: [WaxSelectionPlugin],
 
   services: [

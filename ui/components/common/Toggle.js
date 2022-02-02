@@ -83,10 +83,10 @@ const ToggleButton = styled.div`
   display: inline-flex;
   height: ${grid(3)};
   justify-content: center;
-  position: relative;
-  right: ${props => (props.checked ? '-16px' : '1px')};
+  left: ${props => (props.checked ? '16px' : '0')};
+  position: absolute;
   top: -10px;
-  transition: all 0.2s;
+  transition: all 0.2s ease-in-out;
   width: ${grid(3)};
 `
 
