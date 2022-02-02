@@ -14,6 +14,10 @@ import {
   Tabs,
   TextArea,
   TextField,
+  WaxLinkContainer,
+  WaxLinkInput,
+  WaxLinkCreate,
+  WaxLinkCancel,
 } from './themeElements'
 
 const edits = {
@@ -65,6 +69,12 @@ const edits = {
       Tabs,
       TextArea,
       TextField,
+    },
+    Wax: {
+      LinkContainer: WaxLinkContainer,
+      LinkInput: WaxLinkInput,
+      LinkCreate: WaxLinkCreate,
+      LinkCancel: WaxLinkCancel,
     },
   },
 
