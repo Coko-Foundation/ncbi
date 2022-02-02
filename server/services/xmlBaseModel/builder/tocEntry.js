@@ -13,6 +13,18 @@ class TocEntry extends XmlBuilder {
   }
 
   get children() {
+    // We need to fudge up 'collaborativeAuthors' array to shove
+    // the data into a key 'givenName' , to match the data structure
+    // at the book level metadata.
+    // c.f ContribGroup, and contrib
+    if (this.data.toc.metadata.collaborativeAuthors) {
+      this.data.toc.metadata.collaborativeAuthors = this.data.toc.metadata.collaborativeAuthors.map(
+        cauthor => {
+          return { givenName: cauthor }
+        },
+      )
+    }
+
     const contribgroup = ContribGroup.contribGroupData(
       this.data.toc.metadata,
       this.context,

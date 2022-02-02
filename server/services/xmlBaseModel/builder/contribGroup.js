@@ -50,6 +50,8 @@ class ContribGroup extends XmlBuilder {
         )
     }
 
+    // This is book level metadata collaborative author spec
+    // i.e with key 'givenName'
     if (this.data.collaborativeAuthors) {
       collabAuthors = this.data.collaborativeAuthors
         .filter(el => {
@@ -77,12 +79,17 @@ class ContribGroup extends XmlBuilder {
     if (
       metadata &&
       metadata.author &&
-      ContribGroup.hasAuthors(metadata.author)
+      ContribGroup.hasValidData(
+        metadata.author,
+        metadata.editor,
+        metadata.collaborativeAuthors,
+      )
     ) {
       contribgroup = new ContribGroup(
         {
           editor: editorRole ? metadata.author : undefined,
           author: editorRole ? undefined : metadata.author,
+          collaborativeAuthors: metadata.collaborativeAuthors,
         },
         context,
       )
@@ -91,7 +98,7 @@ class ContribGroup extends XmlBuilder {
     return contribgroup
   }
 
-  static hasAuthors(authors) {
+  static hasValidData(authors, editors, collabAuthors) {
     let exist = false
 
     authors.forEach(author => {
@@ -100,6 +107,15 @@ class ContribGroup extends XmlBuilder {
           ? true
           : exist
     })
+
+    editors.forEach(ed => {
+      exist =
+        Object.keys(ed).some(prop => ed[prop] !== '') && exist === false
+          ? true
+          : exist
+    })
+
+    exist = collabAuthors.length > 0 && exist === false ? true : exist
 
     return exist
   }
