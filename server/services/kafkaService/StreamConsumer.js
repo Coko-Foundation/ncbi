@@ -191,8 +191,6 @@ class StreamConsumer {
           )
         }
       }
-
-      return true
     })
 
     // eslint-disable-next-line handle-callback-err
