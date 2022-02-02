@@ -180,7 +180,6 @@ class StreamConsumer {
             })
           } catch (e) {
             logger.error(`Error ${e}`)
-            return false
           }
 
           Events.notify(`${route}End`, eventData)
