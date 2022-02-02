@@ -119,7 +119,7 @@ class CreateCommand {
         'GET',
       )
 
-      if (!detailsData.meta || detailsData.meta.status !== 'ok') {
+      if (detailsData.meta.status !== 'ok') {
         logger.error(detailsData.body)
         throw new Error('Get domain details request failed')
       }
