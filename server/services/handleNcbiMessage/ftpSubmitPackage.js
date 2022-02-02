@@ -159,16 +159,17 @@ class FtpSubmitPackage extends HandleNcbiMessage {
 
     const cover = files.find(f => f.category === 'cover')
 
-    await Book.query(this.trx)
-      .patch({ fileCover: cover.id })
-      .findOne({ id: book.id })
-      .debug()
+    if (cover) {
+      await Book.query(this.trx)
+        .patch({ fileCover: cover.id })
+        .findOne({ id: book.id })
+    }
   }
 
   // eslint-disable-next-line class-methods-use-this
   async validateMessage(notification) {
     if (notification.data.publisher) {
-      this.organization = await Organisation.query(this.trx).findOne({
+      this.organization = await Organisation.query().findOne({
         abbreviation: notification.data.publisher,
       })
 
