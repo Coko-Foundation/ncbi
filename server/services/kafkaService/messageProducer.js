@@ -227,5 +227,10 @@ async function start(data) {
 
   const data = JSON.parse(res.data)
   data.topicName = topicName || res.action.replace('incoming_', '')
+
+  if (!res.objectId) {
+    await ActivityLog.query().where({ id: message_id }).del()
+  }
+
   await start(data)
 })()

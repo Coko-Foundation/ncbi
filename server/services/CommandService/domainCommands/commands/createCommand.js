@@ -114,12 +114,12 @@ class CreateCommand {
 
     if (status === 201) {
       // GET DOMAIN VALUES
-      const { data: detailsData } = await domainRequest(
+      const { status: domainStatus, data: detailsData } = await domainRequest(
         `domains/${domainId}`,
         'GET',
       )
 
-      if (detailsData.meta.status !== 'ok') {
+      if (domainStatus >= 400) {
         logger.error(detailsData.body)
         throw new Error('Get domain details request failed')
       }
@@ -167,13 +167,13 @@ class CreateCommand {
           extraPatchData,
         )
 
-        const { data: updatedData } = await domainRequest(
+        const { status: patchStatus, data: updatedData } = await domainRequest(
           `domains/${domainId}/`,
           'PATCH',
           extraPatchDomainData,
         )
 
-        if (updatedData.meta && updatedData.meta.status !== 'ok') {
+        if (patchStatus >= 400) {
           logger.error(updatedData.body)
           throw new Error('Update domain request failed')
         }

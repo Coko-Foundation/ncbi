@@ -8,7 +8,7 @@ import {
 
 import { WaxSelectionPlugin } from 'wax-prosemirror-plugins'
 
-const configInline = {
+const configInlineStatement = {
   MenuService: [
     {
       templateArea: 'topBar',
@@ -61,7 +61,7 @@ const configInline = {
   JoinUpService: { subList: false },
   RulesService: [],
   ShortCutsService: {},
-
+  LinkService: {},
   PmPlugins: [WaxSelectionPlugin],
 
   services: [
@@ -73,4 +73,4 @@ const configInline = {
   ],
 }
 
-export default configInline
+export default configInlineStatement

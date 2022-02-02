@@ -58,11 +58,12 @@ class ScheduledTaskService {
 
           // eslint-disable-next-line no-plusplus
           for (let i = 0; i < stuckBc.length; i++) {
-            const { id, status } = stuckBc[i]
-            logger.info(`********* Checking BookComponent ${id} **************`)
+            const { alias, status, id } = stuckBc[i]
+
+            logger.info(`*** Checking BookComponent ${id} / bcms${alias} ***`)
 
             const notProcessed = await NcbiNotificationMessage.expiredNotifications(
-              id,
+              alias,
               trx,
             )
 
@@ -75,7 +76,7 @@ class ScheduledTaskService {
                 )
 
               await Errors.query(trx).insert(
-                notProcessed.map(({ jobId, bookComponentId }) => ({
+                notProcessed.map(({ jobId, bcmsId }) => ({
                   assignee: 'publisher',
                   severity: 'error',
                   message:
@@ -83,14 +84,14 @@ class ScheduledTaskService {
                   noticeTypeName: 'Failed: Timeout',
                   errorType: 'failed',
                   errorCategory: 'Timeout',
-                  bookComponentId,
+                  bcmsId,
                   jobId,
                 })),
               )
             }
 
             const notifications = await NcbiNotificationMessage.activeNotifications(
-              id,
+              alias,
               trx,
             )
 
@@ -99,14 +100,9 @@ class ScheduledTaskService {
             logger.info(`Active Notifications: ${notifications.length}`)
 
             if (notProcessed.length > 0 && notifications.length === 0) {
-              const bookComponent = await BookComponent.query(trx).findOne({
-                id,
-                status,
-              })
-
               const chapterUpdate = new Chapter({
                 status: status === 'publishing' ? 'publish-failed' : 'failed',
-                bookComponent,
+                bookComponent: stuckBc[i],
                 transaction: trx,
               })
 

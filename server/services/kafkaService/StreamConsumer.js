@@ -117,7 +117,7 @@ class StreamConsumer {
     }
   }
 
-  setupStreamToEntity(Entity, topic, Error, route, restart) {
+  setupStreamToEntity(Entity, topic, Errors, route, restart) {
     this.stream[topic].on('data', async msgs => {
       const entity = new Entity()
 
@@ -152,38 +152,48 @@ class StreamConsumer {
               id: savedActivity.id,
             })
 
-          const eventData = await useTransaction(async trx => {
-            entity.setTransaction(trx)
-            logger.info(`kafka Start extract files of notification`)
+          let eventData = {}
 
-            const extractFiles = ExtractFactory.create(entity, trx)
+          try {
+            // eslint-disable-next-line no-loop-func
+            eventData = await useTransaction(async trx => {
+              entity.setTransaction(trx)
+              logger.info(`kafka Start extract files of notification`)
 
-            if (extractFiles) {
-              await extractFiles.start()
-              entity.setExtract(extractFiles)
-            }
+              const extractFiles = ExtractFactory.create(entity, trx)
 
-            logger.info(`Extracting files finished successfully`)
+              if (extractFiles) {
+                await extractFiles.start()
+                entity.setExtract(extractFiles)
+              }
 
-            const result = await entity.handleMessage()
+              logger.info(`Extracting files finished successfully`)
 
-            const errors = new Error(entity)
-            await errors.handleError()
+              const result = await entity.handleMessage()
 
-            await entity.messageProcessed()
+              const errors = new Errors(entity)
+              await errors.handleError()
 
-            return result
-          })
+              await entity.messageProcessed()
+
+              return result
+            })
+          } catch (e) {
+            logger.error(` HandleMessage Error ${e}`)
+            return false
+          }
 
           Events.notify(`${route}End`, eventData)
         } else {
-          logger.info(
+          logger.error(
             `Notification is not for this app ${JSON.stringify(
               ncbiParse.data,
             )}`,
           )
         }
       }
+
+      return false
     })
 
     // eslint-disable-next-line handle-callback-err

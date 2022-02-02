@@ -15,7 +15,7 @@ class CoverPreview extends Package {
   }
 
   async buildPackage(transaction) {
-    const name = `${this.data.domain}.${this.data[this.id]}.${moment().format(
+    const name = `${this.data[this.id]}.${moment().format(
       'YYYY_MM_DD-hh_mm_ss',
     )}`
 

@@ -29,6 +29,7 @@ class BookMeta extends XmlBuilder {
     let edition = ''
     let volume = ''
     let isbn = ''
+    let issn = ''
     let pubHistory = ''
     let customMetaWrap = ''
 
@@ -128,6 +129,14 @@ class BookMeta extends XmlBuilder {
 
     if (this.data.metadata && this.data.metadata.volume !== '') {
       volume = `<book-volume-number>${this.data.metadata.volume}</book-volume-number>`
+    }
+
+    if (
+      this.data.metadata &&
+      this.data.metadata.issn &&
+      this.data.metadata.issn !== ''
+    ) {
+      issn = `<issn>${this.data.metadata.issn}</issn>`
     }
 
     if (this.data.metadata && this.data.metadata.isbn !== '') {
@@ -274,6 +283,7 @@ class BookMeta extends XmlBuilder {
       pubDateStart,
       pubDateEnd,
       volume,
+      issn,
       isbn,
       publisher,
       edition,

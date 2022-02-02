@@ -180,7 +180,7 @@ const handleShow = (
     editors: isChapterProcessed,
     funding: true,
     isbn: isChapterProcessed,
-    issn: isCollection,
+    issn: isChapterProcessed || isCollection,
     licenseStatement: isCollection || isChapterProcessed,
     licenseType: isCollection || isChapterProcessed,
     notes: isCollection || isChapterProcessed,
@@ -1269,7 +1269,7 @@ const CollectionMetatadataForm = props => {
                   {show('licenseStatement') && (
                     <Editor
                       disabled={!allow('licenseStatement')}
-                      editorType="statement"
+                      editorType="licenseStatement"
                       field={{
                         name: 'licenseStatement',
                         value: values.licenseStatement,
