@@ -70,6 +70,19 @@ class TocEntry extends XmlBuilder {
       subTitle = `<subtitle>${this.data.toc.metadata.sub_title}</subtitle>`
     }
 
+    let datePublicationFormatToken = 'ppub'
+
+    switch (this.data.toc.metadata.date_publication_format) {
+      case 'print':
+        datePublicationFormatToken = 'ppub'
+        break
+      case 'electronic':
+        datePublicationFormatToken = 'epub'
+        break
+      default:
+        break
+    }
+
     // Here we want to make sure months and days are leading zero formatted
     // if they are single digits
     chapterLevelDates = `${
@@ -96,7 +109,7 @@ class TocEntry extends XmlBuilder {
     }
         ${
           this.data.toc.metadata.date_publication
-            ? `<?epub ${dateFormat(
+            ? `<?${datePublicationFormatToken} ${dateFormat(
                 this.data.toc.metadata.date_publication,
                 'yyyymmdd',
               )}?>`
