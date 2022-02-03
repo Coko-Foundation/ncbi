@@ -132,6 +132,7 @@ class UpdateCommand {
 
       if (collectionResult) {
         // The MetadataForm doesn't set the 'settings' dictionary in the incoming data
+        // We don't want to send an email if the user changed "Settings" , only "Metadata" changes should get an email.
 
         if (settings === undefined) {
           notify('collectionMetadataUpdated', {

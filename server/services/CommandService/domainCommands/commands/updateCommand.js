@@ -157,6 +157,7 @@ class UpdateCommand {
 
       if (updatedBook) {
         // The MetadataForm doesn't set the 'settings' dictionary in the incoming data
+        // We don't want to send an email if the user changed "Settings" , only "Metadata" changes should get an email.
 
         if (this.data.settings === undefined) {
           notify('bookMetadataUpdated', {
