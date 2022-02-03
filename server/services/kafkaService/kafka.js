@@ -45,9 +45,16 @@ const make = async args => {
     )}`,
   )
 
-  const kafka = new KafkaRest({ url: REST_PROXY_KAFKA_URL, version: 2 })
+  let streamConsumerWord = null
 
-  const streamConsumerWord = new StreamConsumer(kafka, { topics: args })
+  try {
+    const kafka = new KafkaRest({ url: REST_PROXY_KAFKA_URL, version: 2 })
+    streamConsumerWord = new StreamConsumer(kafka, { topics: args })
+  } catch (e) {
+    // eslint-disable-next-line promise/param-names
+    await new Promise(r => setTimeout(r, RESTART_MILLISECONDS))
+    await make(args)
+  }
 
   const restart = async () => {
     if (!restarting) {
