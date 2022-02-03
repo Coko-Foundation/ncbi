@@ -34,15 +34,30 @@ const getCollection = async (_, { id }, ctx) =>
   Collection.query().findById(id).throwIfNotFound()
 
 const updateCollection = async (_, { id, input }, ctx) => {
-  const domain = new Domain({ id, user: ctx.user, input })
-  return domain.executeCommand('updateCollection')
+  const { collection, cover } = await useTransaction(async transaction => {
+    const domain = new Domain({ id, input, user: ctx.user, transaction })
+    return await domain.executeCommand('updateCollection')
+  })
+
+  ctx.connectors.Events.model.notify('CollectionUpdated', {
+    domains: [collection.alias],
+    cover,
+  })
+
+  return collection
 }
 
 const createCollection = async (_, { input }, ctx) => {
-  return useTransaction(async transaction => {
+  const collection = await useTransaction(async transaction => {
     const domain = new Domain({ ...input, user: ctx.user, transaction })
     return await domain.executeCommand('createCollection')
   })
+
+  ctx.connectors.Events.model.notify('CollectionCreated', {
+    domains: [collection.alias],
+  })
+
+  return collection
 }
 
 const modifyAliasInput = input => {

@@ -68,7 +68,7 @@ class PublishComponent {
 
   async run() {
     const Domain = require('../../domainCommands/domain')
-    const { Chapter } = require('../../..')
+    const TocService = require('../toc')
 
     let toc = await Toc.query(this.transaction).findOne({
       id: this.id,
@@ -85,9 +85,9 @@ class PublishComponent {
     await this.hasExactlyOneAgreement(book.domain || collection.domain)
 
     if (!this.agreementError) {
-      const chapterUpdate = new Chapter({
+      const chapterUpdate = new TocService({
         status: 'publishing',
-        bookComponent: toc,
+        toc,
         transaction: this.transaction,
         currentUser: this.userId,
       })
@@ -114,7 +114,7 @@ class PublishComponent {
       return toc
     }
 
-    const chapterUpdate = new Chapter({
+    const chapterUpdate = new TocService({
       status: 'publish-failed',
       toc,
       transaction: this.transaction,

@@ -122,22 +122,6 @@ class StreamConsumer {
       for (let i = 0; i < msgs.length; i++) {
         const data = (msgs[i].value || '').toString('utf8')
 
-        logger.info(
-          `kafka Got Message from ncbi server topic: ${topic} data: ${data}`,
-        )
-
-        // Parse Message
-        const ncbiParse = new NcbiParse(topic)
-        const notification = await ncbiParse.parseMessage(data)
-
-        let entity = null
-
-        if (typeof Entity === 'function') {
-          entity = Entity(notification)
-        } else {
-          entity = new Entity()
-        }
-
         const activitylog = new ActivityLog({
           data,
           action: `incoming_${topic}`,
@@ -146,55 +130,68 @@ class StreamConsumer {
 
         const savedActivity = await activitylog.save()
 
-        if (notification && (await entity.validateMessage(notification))) {
-          entity.setNotification(ncbiParse)
+        logger.info(`Incoming msg from ncbi topic: ${topic} data: ${data}`)
 
-          await ActivityLog.query()
-            .patch({
-              objectId: notification.id,
-            })
-            .findOne({
-              id: savedActivity.id,
-            })
+        // Parse Message
+        try {
+          const ncbiParse = new NcbiParse(topic)
 
-          let eventData = {}
+          const notification = await ncbiParse.parseMessage(data)
 
-          try {
-            // eslint-disable-next-line no-loop-func
-            eventData = await useTransaction(async trx => {
-              entity.setTransaction(trx)
-              logger.info(`kafka Start extract files of notification`)
+          let entity = null
 
-              const extractFiles = ExtractFactory.create(entity, trx)
-
-              if (extractFiles) {
-                await extractFiles.start()
-                entity.setExtract(extractFiles)
-              }
-
-              logger.info(`Extracting files finished successfully`)
-
-              const result = await entity.handleMessage()
-
-              const errors = new Errors(entity)
-              await errors.handleError()
-
-              await entity.messageProcessed()
-
-              return result
-            })
-          } catch (e) {
-            logger.error(` HandleMessage Error ${e}`)
-            return false
+          if (typeof Entity === 'function') {
+            entity = Entity(notification)
+          } else {
+            entity = new Entity()
           }
 
-          Events.notify(`${route}End`, eventData)
-        } else {
-          logger.error(
-            `Notification is not for this app ${JSON.stringify(
-              ncbiParse.data,
-            )}`,
-          )
+          if (await entity.validateMessage(notification)) {
+            entity.setNotification(ncbiParse)
+
+            await ActivityLog.query()
+              .patch({
+                objectId: notification.id,
+              })
+              .findOne({
+                id: savedActivity.id,
+              })
+
+            let eventData = {}
+
+            try {
+              // eslint-disable-next-line no-loop-func
+              eventData = await useTransaction(async trx => {
+                entity.setTransaction(trx)
+                logger.info(`kafka Start extract files of notification`)
+
+                const extractFiles = ExtractFactory.create(entity, trx)
+
+                if (extractFiles) {
+                  await extractFiles.start()
+                  entity.setExtract(extractFiles)
+                }
+
+                logger.info(`Extracting files finished successfully`)
+
+                const result = await entity.handleMessage()
+
+                const errors = new Errors(entity)
+                await errors.handleError()
+
+                await entity.messageProcessed()
+
+                return result
+              })
+            } catch (e) {
+              logger.error(` HandleMessage Error ${e}`)
+              return false
+            }
+
+            Events.notify(`${route}End`, eventData)
+          }
+        } catch (e) {
+          logger.error(e)
         }
       }
 

@@ -31,13 +31,9 @@ class XmlFactory {
     return xmlToc.build()
   }
 
-  static async createCollectionXml(id) {
-    const collection = await Collection.query().findOne({ id })
-
+  static async createCollectionXml(collection) {
     const xmlCollection = new XmlCollection(
-      {
-        ...collection,
-      },
+      collection,
       // Start with minimal context -- context is for processing flags, different from Object data
       {
         sysID: 'bookcollection.dtd',

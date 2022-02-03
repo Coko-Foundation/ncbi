@@ -18,7 +18,7 @@ class FileVersion extends BaseModel {
     super.beforeInsert()
     const [item] = inputItems
 
-    if (item && item.status) {
+    if (item && item.status && item.toc_id === null) {
       item.status = await StatusService.updateEntity(item, item, transaction)
     }
   }

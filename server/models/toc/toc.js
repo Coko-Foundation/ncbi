@@ -36,7 +36,7 @@ class Toc extends BaseModel {
     return {
       book: {
         join: {
-          from: 'toc.book_id',
+          from: 'tocs.book_id',
           to: 'book.id',
         },
         modelClass: Book,
@@ -44,7 +44,7 @@ class Toc extends BaseModel {
       },
       files: {
         join: {
-          from: 'toc.id',
+          from: 'tocs.id',
           to: 'file_versions.toc_id',
         },
         modelClass: fileVersionModel,
@@ -52,8 +52,8 @@ class Toc extends BaseModel {
       },
       collection: {
         join: {
-          from: 'toc.book_id',
-          to: 'col.id',
+          from: 'tocs.collection_id',
+          to: 'collections.id',
         },
         modelClass: Collection,
         relation: Model.BelongsToOneRelation,
@@ -158,35 +158,35 @@ class Toc extends BaseModel {
   async addFile(file, category, status = null, transaction = null) {
     const { model: FileVersion } = require('../fileVersion')
 
-    const bookComponentQuery = FileVersion.query(transaction)
-      .alias('bookComponentFile')
+    const VersionQuery = FileVersion.query(transaction)
+      .alias('fileVersion')
       .joinEager('file')
       .where({
-        bookComponentId: this.id,
-        'bookComponentFile.category': category,
+        tocId: this.id,
+        'fileVersion.category': category,
       })
 
     if (category === 'source') {
-      bookComponentQuery.andWhere(builder => {
+      VersionQuery.andWhere(builder => {
         builder.where('name', 'like', `${file.name.replace(/\.[^/.]+$/, '')}.%`)
       })
     } else {
-      bookComponentQuery.andWhere(builder => {
+      VersionQuery.andWhere(builder => {
         builder.where({ name: file.name })
       })
     }
 
-    const bookComponentFileExists = await bookComponentQuery
+    const FileVersionExists = await VersionQuery
 
     let parentId = uuid.v4()
     let versionName = '1'
     let maxElement = { tag: null }
 
-    if (bookComponentFileExists.length > 0) {
-      parentId = bookComponentFileExists[0].parentId
-      versionName = (bookComponentFileExists.length + 1).toString()
+    if (FileVersionExists.length > 0) {
+      parentId = FileVersionExists[0].parentId
+      versionName = (FileVersionExists.length + 1).toString()
 
-      maxElement = bookComponentFileExists.reduce(
+      maxElement = FileVersionExists.reduce(
         (prev, current) =>
           Number(prev.versionName) > Number(current.versionName)
             ? prev
@@ -198,6 +198,7 @@ class Toc extends BaseModel {
     return await Toc.relatedQuery('files', transaction)
       .for(this)
       .insert({
+        bookComponentId: null,
         bookComponentVersionId: null,
         category,
         fileId: file.id,

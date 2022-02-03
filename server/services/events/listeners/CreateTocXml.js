@@ -15,17 +15,15 @@ const FileService = require('../../file/fileService')
 
 const logger = getRawLogger()
 class CreateTocXml {
-  async handle({ domains, data = [] }) {
-    // Prevent updating the toc xml file
-    // in case the event is for the toc itself
-    if (data.length > 0 && data.every(bc => bc.componentType === 'toc'))
-      return false
-
+  async handle({ domains }) {
     for (let i = 0, len = domains.length; i < len; i++) {
       logger.info(`Create Toc for book: ${domains[i]}`)
 
       const book = await Book.query().findOne({ alias: domains[i] })
-      const collection = await Collection.query().findOne({ alias: domains[i] })
+
+      const collection = await Collection.query().findOne({
+        alias: domains[i],
+      })
 
       if (book) {
         await this.runTocBook(book)
@@ -82,7 +80,7 @@ class CreateTocXml {
 
       if (tocComponent) {
         await tocComponent.addFile(
-          { ...file, tocId: tocComponent.id },
+          { ...file, ownerId: tocComponent.ownerId },
           'converted',
           'loading-preview',
         )
@@ -95,7 +93,7 @@ class CreateTocXml {
   async runTocCollection(collection) {
     logger.info(`Writing Toc for collection: ${collection.id}`)
 
-    const content = await XmlFactory.createCollectionXml(collection.id)
+    const content = await XmlFactory.createCollectionXml(collection)
 
     const tocComponent = await Toc.query().findOne({
       collectionId: collection.id,
@@ -109,7 +107,7 @@ class CreateTocXml {
 
     if (tocComponent) {
       await tocComponent.addFile(
-        { ...file, tocId: tocComponent.id },
+        { ...file, ownerId: tocComponent.ownerId },
         'converted',
         'loading-preview',
       )

@@ -16,7 +16,7 @@ create table tocs (
   title text,
   status text,
   version_name text,
-  published_date timestamp with time zone default current_timestamp,
+  published_date timestamp with time zone default null,
   metadata jsonb,
   alias integer NOT NULL DEFAULT nextval('universal_bcms_id')
 );
