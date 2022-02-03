@@ -21,6 +21,7 @@ const BookComponentOrder = require('../../../bookComponent/bookComponentOrder')
 const { domainRequest } = require('../../../axiosService')
 const { model: Events } = require('../../../events/eventService')
 const FileService = require('../../../file/fileService')
+const notify = require('../../../notify')
 
 class UpdateCommand {
   // eslint-disable-next-line class-methods-use-this
@@ -36,6 +37,7 @@ class UpdateCommand {
     this.fileAbstract = data.input && data.input.fileAbstract
     this.ncbiData = data.ncbiData
     this.transaction = data.transaction
+    this.user = data.user
   }
 
   async run() {
@@ -154,6 +156,17 @@ class UpdateCommand {
       })
 
       if (updatedBook) {
+        // The MetadataForm doesn't set the 'settings' dictionary in the incoming data
+
+        if (this.data.settings === undefined) {
+          notify('bookMetadataUpdated', {
+            bookTitle: updatedBook.title,
+            organisationId: updatedBook.organisationId,
+            userId: this.user,
+            alias: updatedBook.alias,
+          })
+        }
+
         Events.notify('BookUpdated', {
           domains: [book.alias],
           cover,

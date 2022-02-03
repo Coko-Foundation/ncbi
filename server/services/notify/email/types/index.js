@@ -1,6 +1,8 @@
 const bookCreated = require('./bookCreated')
 const bookTeamUpdated = require('./bookTeamUpdated')
 const bookComponentPublished = require('./bookComponentPublished')
+const bookMetadataUpdated = require('./bookMetadataUpdated')
+const collectionMetadataUpdated = require('./collectionMetadataUpdated')
 const changesRequested = require('./changesRequested')
 const collectionCreated = require('./collectionCreated')
 const errors = require('./errors')
@@ -16,6 +18,8 @@ module.exports = {
   bookCreated,
   bookTeamUpdated,
   bookComponentPublished,
+  bookMetadataUpdated,
+  collectionMetadataUpdated,
   changesRequested,
   collectionCreated,
   errors,

@@ -28,7 +28,7 @@ const getCollection = async (_, { id }, ctx) =>
   Collection.query().findById(id).throwIfNotFound()
 
 const updateCollection = async (_, { id, input }, ctx) => {
-  const domain = new Domain({ id, input })
+  const domain = new Domain({ id, user: ctx.user, input })
   return domain.executeCommand('updateCollection')
 }
 

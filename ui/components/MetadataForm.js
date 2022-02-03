@@ -595,7 +595,7 @@ const makeValidations = (variant, submissionType) => {
 }
 // #endregion form-setup
 
-const CollectionMetatadataForm = props => {
+const CollectionMetadataForm = props => {
   const {
     className,
 
@@ -1355,7 +1355,7 @@ const CollectionMetatadataForm = props => {
   )
 }
 
-CollectionMetatadataForm.propTypes = {
+CollectionMetadataForm.propTypes = {
   onSubmit: PropTypes.func.isRequired,
   searchGranthub: PropTypes.func.isRequired,
   variant: PropTypes.oneOf(['book', 'collection']).isRequired,
@@ -1375,7 +1375,7 @@ CollectionMetatadataForm.propTypes = {
   submitButtonLabel: PropTypes.string,
 }
 
-CollectionMetatadataForm.defaultProps = {
+CollectionMetadataForm.defaultProps = {
   applyCoverFromParent: false,
   applyPermissionsFromParent: false,
   applyPublisherFromParent: false,
@@ -1390,4 +1390,4 @@ CollectionMetatadataForm.defaultProps = {
   submitButtonLabel: 'Submit',
 }
 
-export default CollectionMetatadataForm
+export default CollectionMetadataForm
