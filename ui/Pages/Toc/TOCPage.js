@@ -66,6 +66,7 @@ const TocPage = props => {
     disableDownloadToc,
     canPublishToc,
     isUpdatingToc,
+    isCollection,
     handleRepublishToc,
     handleDownloadToc,
     errorData,
@@ -84,9 +85,11 @@ const TocPage = props => {
           disablePublishToc={disablePublishToc}
           handleDownloadToc={handleDownloadToc}
           handleRepublishToc={handleRepublishToc}
+          isCollection={isCollection}
           isUpdatingToc={isUpdatingToc}
           noPreviewMessage={noPreviewMessage}
           previewLink={previewLink}
+          tocStatus={status}
         />
       </TabContainer>
     ),
@@ -149,11 +152,13 @@ TocPage.propTypes = {
   loading: PropTypes.bool.isRequired,
   lastPublishedDate: PropTypes.string,
   errorData: PropTypes.arrayOf(PropTypes.object),
+  isCollection: PropTypes.bool,
 }
 
 TocPage.defaultProps = {
   previewLink: null,
   noPreviewMessage: null,
+  isCollection: false,
   lastPublishedDate: null,
   errorData: [],
 }

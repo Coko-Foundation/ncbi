@@ -28,9 +28,11 @@ const Preview = ({
   disablePublishToc,
   disableDownloadToc,
   canPublishToc,
+  isCollection,
   isUpdatingToc,
   handleRepublishToc,
   handleDownloadToc,
+  tocStatus,
 }) => {
   const previewContent =
     previewLink && !noPreviewMessage ? (
@@ -47,12 +49,19 @@ const Preview = ({
       <NoPreviewNote>{noPreviewMessage}</NoPreviewNote>
     )
 
+  const getBtnText = () => {
+    return isCollection && tocStatus === 'unpublished'
+      ? 'Publish'
+      : 'Update published version'
+  }
+
   return (
     <Wrapper>
       <PreviewWrapper>{previewContent}</PreviewWrapper>
       <ActionBar
         leftComponent={
           <ButtonGroup>
+            {isCollection}
             {canPublishToc && (
               <Button
                 dataTestId="book-comp-publish"
@@ -61,9 +70,7 @@ const Preview = ({
                 onClick={handleRepublishToc}
                 status="primary"
               >
-                {isUpdatingToc
-                  ? 'Updating published version...'
-                  : 'Update published version'}
+                {getBtnText()}
               </Button>
             )}
           </ButtonGroup>
@@ -91,12 +98,15 @@ Preview.propTypes = {
   disablePublishToc: PropTypes.bool.isRequired,
   disableDownloadToc: PropTypes.bool.isRequired,
   canPublishToc: PropTypes.bool.isRequired,
+  isCollection: PropTypes.bool,
   isUpdatingToc: PropTypes.bool.isRequired,
+  tocStatus: PropTypes.string.isRequired,
   handleRepublishToc: PropTypes.func.isRequired,
   handleDownloadToc: PropTypes.func.isRequired,
 }
 
 Preview.defaultProps = {
+  isCollection: false,
   previewLink: null,
   noPreviewMessage: null,
 }

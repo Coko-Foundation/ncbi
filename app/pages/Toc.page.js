@@ -18,11 +18,13 @@ const PUBLISHING = 'publishing'
 const UNPUBLISHED = 'unpublished'
 const PUBLISHFAILED = 'publish-failed'
 
-const getMessage = status => {
+const getMessage = (status, isCollection) => {
   if (status === PUBLISHING)
     return 'Live view will display when TOC loads successfully'
   if (status === UNPUBLISHED)
-    return 'To create a table of contents page for the book, chapters must be published. This page is updated with the published table of contents page on Bookshelf only once overnight when new chapters are published.'
+    return isCollection
+      ? 'Not available. Publish to generate live view.'
+      : 'To create a table of contents page for the book, chapters must be published. This page is updated with the published table of contents page on Bookshelf only once overnight when new chapters are published.'
 
   if (status === PUBLISHFAILED) {
     return 'Not available.  Resolve errors to generate the live view.'
@@ -32,7 +34,7 @@ const getMessage = status => {
 }
 
 const Toc = () => {
-  const { organizationId, bookId, id } = useParams()
+  const { organizationId, collectionId, bookId, id } = useParams()
   const { currentUser } = useContext(CurrentUserContext)
 
   //    Queries
@@ -49,21 +51,22 @@ const Toc = () => {
   } = useQuery(GET_BOOK_COMPONENT_ERRORS, {
     skip: !data?.getToc.id,
     variables: {
-      bcmsId: parseInt(data?.getBookComponent.alias.slice(4), 10),
+      bcmsId: parseInt(data?.getBookComponent?.alias?.slice(4), 10),
       showHistory: true,
     },
   })
 
   useEffect(() => {
-    subscribeToMore({
-      document: CONVERT_SUBSCRIPTION,
-      updateQuery: (prev, { subscriptionData }) => {
-        refetchErrors()
-        if (!subscriptionData.data) return prev
-        return null
-      },
-      variables: { bookId },
-    })
+    bookId &&
+      subscribeToMore({
+        document: CONVERT_SUBSCRIPTION,
+        updateQuery: (prev, { subscriptionData }) => {
+          refetchErrors()
+          if (!subscriptionData.data) return prev
+          return null
+        },
+        variables: { bookId },
+      })
   })
 
   // Mutations
@@ -80,9 +83,13 @@ const Toc = () => {
   })
 
   const previewLink = data?.getToc.metadata?.url
+  const isCollection = !!collectionId
 
   const disablePublishToc =
-    [PUBLISHING, UNPUBLISHED].includes(data?.getToc.status) || isUpdatingToc
+    (isCollection
+      ? data?.getToc.status === PUBLISHING
+      : [PUBLISHING, UNPUBLISHED].includes(data?.getToc.status)) ||
+    isUpdatingToc
 
   const status = data?.getToc.status
   const errorData = errors?.getErrors || []
@@ -136,10 +143,11 @@ const Toc = () => {
       errorData={errorData}
       handleDownloadToc={handleDownloadToc}
       handleRepublishToc={handlePublishToc}
+      isCollection={isCollection}
       isUpdatingToc={isUpdatingToc}
       lastPublishedDate={lastPublishedDate}
       loading={loading || loadingErrors}
-      noPreviewMessage={getMessage(status)}
+      noPreviewMessage={getMessage(status, !!collectionId)}
       previewLink={previewLink}
       status={status}
     />
