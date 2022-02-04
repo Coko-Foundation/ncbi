@@ -117,7 +117,7 @@ class StreamConsumer {
     }
   }
 
-  setupStreamToEntity(Entity, topic, Errors, route, restart) {
+  setupStreamToEntity(Entity, conditionalRoute, topic, Errors, route, restart) {
     this.stream[topic].on('data', async msgs => {
       for (let i = 0; i < msgs.length; i++) {
         const data = (msgs[i].value || '').toString('utf8')
@@ -138,13 +138,10 @@ class StreamConsumer {
 
           const notification = await ncbiParse.parseMessage(data)
 
-          let entity = null
-
-          if (typeof Entity === 'function') {
-            entity = Entity(notification)
-          } else {
-            entity = new Entity()
-          }
+          const entity =
+            Entity === null && conditionalRoute != null
+              ? conditionalRoute(notification)
+              : new Entity()
 
           if (await entity.validateMessage(notification)) {
             entity.setNotification(ncbiParse)

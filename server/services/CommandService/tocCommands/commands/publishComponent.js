@@ -102,30 +102,34 @@ class PublishComponent {
 
       toc = await chapterUpdate.executeCommand('updateStatus')
 
-      // const ncbiData = {
-      //   ...(await this.openAccessMatchesPmcBook()),
-      //   ...(await this.ukpmcMatchesPmcBook()),
-      // }
+      const ukpmc = await this.ukpmcMatchesPmcBook()
+      const openAccess = await this.openAccessMatchesPmcBook()
 
-      // if (toc.bookId) {
-      //   const domain = new Domain({
-      //     id: book.id,
-      //     ncbiData,
-      //     transaction: this.transaction,
-      //   })
+      if (toc.bookId) {
+        book.metadata.openAccess = openAccess || false
+        book.settings.UKPMC = ukpmc || false
 
-      //   await domain.executeCommand('update')
-      // } else if (toc.collectionId) {
-      //   const domain = new Domain({
-      //     id: collection.id,
-      //     ncbiData,
-      //     transaction: this.transaction,
-      //   })
+        const domain = new Domain({
+          id: book.id,
+          input: book,
+          transaction: this.transaction,
+        })
 
-      //   await domain.executeCommand('update')
-      // }
+        await domain.executeCommand('update')
+      } else if (toc.collectionId) {
+        collection.metadata.openAccess = openAccess || false
+        collection.settings.UKPMC = ukpmc || false
 
-      logger.info(`Start sending Toc xml to be previewed`)
+        const domain = new Domain({
+          id: collection.id,
+          input: collection,
+          transaction: this.transaction,
+        })
+
+        await domain.executeCommand('updateCollection')
+      }
+
+      // logger.info(`Start sending Toc xml to be previewed`)
       const domainToc = new Domain({ bookComponent: toc })
       await domainToc.executeCommand('sendTocPMC')
 
@@ -203,18 +207,16 @@ class PublishComponent {
         ),
       )
 
-    let ncbiData = { entire_journal_open_access: false }
+    let entireJournalOpenAccess = false
 
     if (filteredOAagreements) {
-      const entireJournalOpenAccess = !!(
+      entireJournalOpenAccess = !!(
         filteredOAagreements.open_access.toLowerCase() === 'all' ||
         filteredOAagreements.open_access.toLowerCase() === 'yes'
       )
-
-      ncbiData = { entire_journal_open_access: entireJournalOpenAccess }
     }
 
-    return ncbiData
+    return entireJournalOpenAccess
   }
 
   async ukpmcMatchesPmcBook() {
@@ -236,11 +238,10 @@ class PublishComponent {
         ),
       )
 
-    return {
-      'ukpmc-journal':
-        filteredAgreements &&
-        filteredAgreements.sites.toLowerCase().includes('ukpmc'),
-    }
+    return (
+      filteredAgreements &&
+      filteredAgreements.sites.toLowerCase().includes('ukpmc')
+    )
   }
 }
 
