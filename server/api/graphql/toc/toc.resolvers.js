@@ -30,25 +30,6 @@ const publishTocs = async (_, { toc }, ctx) => {
   return publishedTocs.filter(d => !!d)
 }
 
-const publishTocs = async (_, { toc }, ctx) => {
-  const publishedTocs = []
-
-  // eslint-disable-next-line no-plusplus
-  for (let i = 0, len = toc.length; i < len; i++) {
-    await useTransaction(async transaction => {
-      const chapter = new TocService({
-        id: toc[i],
-        userId: ctx.user,
-        transaction,
-      })
-
-      publishedTocs.push(await chapter.executeCommand('publishComponent'))
-    })
-  }
-
-  return publishedTocs.filter(d => !!d)
-}
-
 module.exports = {
   Toc: {
     async alias(toc) {
