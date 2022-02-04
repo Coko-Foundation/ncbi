@@ -34,7 +34,7 @@ class FileVersion extends BaseModel {
     ) {
       const [entity] = await asFindQuery()
 
-      if (item.status !== entity.status) {
+      if (item.status !== entity.status && entity.toc_id === null) {
         item.status = await StatusService.updateEntity(
           entity,
           item,

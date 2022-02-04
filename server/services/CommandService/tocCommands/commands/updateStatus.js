@@ -5,8 +5,6 @@ const {
   logger: { getRawLogger },
 } = require('@coko/server')
 
-const StatusService = require('../../../statusService/statusService')
-
 const logger = getRawLogger()
 
 class UpdateStatus {
@@ -58,13 +56,10 @@ class UpdateStatus {
         .findOne({ id: this.toc.id })
     }
 
-    // Update BookComponent
-    const toc = await StatusService.update({
-      entity: this.toc,
-      status: this.status,
-      userId: this.currentUser,
-      transaction: this.transaction,
-    })
+    const toc = await Toc.query(this.transaction)
+      .patch({ status: this.status })
+      .findOne({ id: this.toc.id })
+      .returning('*')
 
     await FileVersion.query(this.transaction)
       .patch({ status: this.status })

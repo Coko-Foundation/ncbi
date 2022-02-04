@@ -215,7 +215,7 @@ class Toc extends BaseModel {
     const { FileVersion } = require('@pubsweet/models')
 
     const search = {
-      bookComponentId: entity.id,
+      tocId: entity.id,
     }
 
     if (category) {

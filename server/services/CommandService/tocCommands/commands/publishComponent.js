@@ -53,16 +53,22 @@ class PublishComponent {
     let loadingError = ''
 
     if (this.manual) {
-      loadingError = loadingErrors.every(
-        error => error.severity === 'warning' || error.severity === 'query',
-      )
+      loadingError =
+        loadingErrors.length === 0 ||
+        loadingErrors.every(
+          error => error.severity === 'warning' || error.severity === 'query',
+        )
 
       logger.info(`Loading Error Query result: ${loadingError}`)
       return loadingError
     }
 
     logger.info(`Loading Error Warning result: ${loadingError}`)
-    loadingError = loadingErrors.every(error => error.severity === 'warning')
+
+    loadingError =
+      loadingErrors.length === 0 ||
+      loadingErrors.every(error => error.severity === 'warning')
+
     return loadingError
   }
 
@@ -74,13 +80,15 @@ class PublishComponent {
       id: this.id,
     })
 
-    const book = await Book.query(this.transaction).findOne({
-      id: toc.bookId,
-    })
+    const book =
+      (await Book.query(this.transaction).findOne({
+        id: toc.bookId,
+      })) || {}
 
-    const collection = await Collection.query(this.transaction).findOne({
-      id: toc.collectionId,
-    })
+    const collection =
+      (await Collection.query(this.transaction).findOne({
+        id: toc.collectionId,
+      })) || {}
 
     await this.hasExactlyOneAgreement(book.domain || collection.domain)
 
@@ -94,18 +102,28 @@ class PublishComponent {
 
       toc = await chapterUpdate.executeCommand('updateStatus')
 
-      const ncbiData = {
-        ...(await this.openAccessMatchesPmcBook()),
-        ...(await this.ukpmcMatchesPmcBook()),
-      }
+      // const ncbiData = {
+      //   ...(await this.openAccessMatchesPmcBook()),
+      //   ...(await this.ukpmcMatchesPmcBook()),
+      // }
 
-      const domain = new Domain({
-        id: book.id,
-        ncbiData,
-        transaction: this.transaction,
-      })
+      // if (toc.bookId) {
+      //   const domain = new Domain({
+      //     id: book.id,
+      //     ncbiData,
+      //     transaction: this.transaction,
+      //   })
 
-      await domain.executeCommand('update')
+      //   await domain.executeCommand('update')
+      // } else if (toc.collectionId) {
+      //   const domain = new Domain({
+      //     id: collection.id,
+      //     ncbiData,
+      //     transaction: this.transaction,
+      //   })
+
+      //   await domain.executeCommand('update')
+      // }
 
       logger.info(`Start sending Toc xml to be previewed`)
       const domainToc = new Domain({ bookComponent: toc })
