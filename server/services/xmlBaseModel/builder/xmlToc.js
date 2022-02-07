@@ -35,7 +35,7 @@ class XmlToc extends XmlBuilder {
         // Don't add it if the publisher book series title isn't set
         if (
           this.data.collection.collectionType === 'bookSeries' &&
-          this.data.collection.metadata.publisherBookSeriesTitle !== null
+          !!this.data.collection.metadata.publisherBookSeriesTitle
         ) {
           collectionMeta.push(
             new CollectionMeta(this.data.collection, {
