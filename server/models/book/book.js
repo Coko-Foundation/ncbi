@@ -117,7 +117,7 @@ class Book extends BaseModel {
         bookSubmitId: stringNullable,
         collectionId: idNullable,
         divisions: {
-          type: 'array',
+          type: ['array', 'null'],
           default: [],
           items: idNullable,
         },
