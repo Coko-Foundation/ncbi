@@ -36,11 +36,6 @@ const TopMenu = styled.div`
 
   > div:not(:last-child) {
     border: none;
-    ${th('colorFurniture')};
-  }
-
-  button > svg {
-    fill: ${th('colorPrimary')};
   }
 `
 
@@ -86,6 +81,11 @@ const EditorContainer = styled.div`
 
 const TopBar = ComponentPlugin('topBar')
 
+// pending fix in wax
+const OverlayWrapper = styled.div`
+  z-index: 9;
+`
+
 const Layout = ({ editor }) => (
   <Wrapper>
     <TopMenu>
@@ -95,10 +95,12 @@ const Layout = ({ editor }) => (
       <EditorArea>
         <WaxSurfaceScroll>
           <EditorContainer>{editor}</EditorContainer>
+          <OverlayWrapper>
+            <WaxOverlays />
+          </OverlayWrapper>
         </WaxSurfaceScroll>
       </EditorArea>
     </Main>
-    <WaxOverlays />
   </Wrapper>
 )
 

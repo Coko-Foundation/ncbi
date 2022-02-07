@@ -6,6 +6,12 @@ const {
   Organisation,
 } = require('@pubsweet/models')
 
+const {
+  logger: { getRawLogger },
+} = require('@coko/server')
+
+const logger = getRawLogger()
+
 const { Chapter } = require('..')
 
 const SubmitMeta = require('../xmlBaseModel/submitMeta')
@@ -59,6 +65,7 @@ class FtpSubmitPackage extends HandleNcbiMessage {
     // we need to check the requests during creation because may in case of 502 gateway
     // doesnt return a book nor throwing an error . Execute Command create book
     if (book.type === 'book') {
+      await this.applyCover(book)
       await this.sentForConversion(book, submitMeta)
     }
   }
@@ -129,7 +136,7 @@ class FtpSubmitPackage extends HandleNcbiMessage {
   }
 
   async checkBookBySubmitId(bookSubmitId) {
-    const isAlias = /^bcms.+\d$/.test(bookSubmitId.toLowerCase())
+    const isAlias = /^bcms\d+$/.test(bookSubmitId.toLowerCase())
 
     const search = {
       organisationId: this.organization.id,
@@ -146,10 +153,23 @@ class FtpSubmitPackage extends HandleNcbiMessage {
     return book
   }
 
+  async applyCover(book) {
+    logger.info(`Saving Cover for Book ${book.id}`)
+    const files = await this.transformFiles(this.notification.data.id)
+
+    const cover = files.find(f => f.category === 'cover')
+
+    if (cover) {
+      await Book.query(this.trx)
+        .patch({ fileCover: cover.id })
+        .findOne({ id: book.id })
+    }
+  }
+
   // eslint-disable-next-line class-methods-use-this
   async validateMessage(notification) {
     if (notification.data.publisher) {
-      this.organization = await Organisation.query(this.trx).findOne({
+      this.organization = await Organisation.query().findOne({
         abbreviation: notification.data.publisher,
       })
 

@@ -179,7 +179,8 @@ class StreamConsumer {
               return result
             })
           } catch (e) {
-            logger.error(`Error ${e}`)
+            logger.error(` HandleMessage Error ${e}`)
+            return false
           }
 
           Events.notify(`${route}End`, eventData)
@@ -192,7 +193,7 @@ class StreamConsumer {
         }
       }
 
-      return true
+      return false
     })
 
     // eslint-disable-next-line handle-callback-err
