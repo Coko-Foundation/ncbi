@@ -130,7 +130,7 @@ class PublishComponent {
       }
 
       // logger.info(`Start sending Toc xml to be previewed`)
-      const domainToc = new Domain({ bookComponent: toc })
+      const domainToc = new Domain({ toc })
       await domainToc.executeCommand('sendTocPMC')
 
       return toc

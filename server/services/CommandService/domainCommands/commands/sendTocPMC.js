@@ -5,10 +5,10 @@ const { useTransaction } = require('@coko/server')
 const PackageCollection = require('../../../ncbiConnectionManager/packageCollection')
 
 class SendTocPmcCommand {
-  constructor({ bookComponent }) {
-    this.bookComponent = bookComponent || null
+  constructor({ toc }) {
+    this.toc = toc || null
     this.tocs = []
-    this.scheduled = !bookComponent
+    this.scheduled = !toc
   }
 
   // eslint-disable-next-line class-methods-use-this
@@ -18,12 +18,10 @@ class SendTocPmcCommand {
 
   // eslint-disable-next-line class-methods-use-this
   async run() {
-    if (this.bookComponent) {
-      this.tocs.push(this.bookComponent)
+    if (this.toc) {
+      this.tocs.push(this.toc)
     } else {
-      this.tocs = await Toc.query().where({
-        componentType: 'toc',
-      })
+      this.tocs = await Toc.query().whereNotNull('book_id')
     }
 
     await this.sendToc()
