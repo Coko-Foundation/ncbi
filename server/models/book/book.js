@@ -4,7 +4,10 @@ const { Model } = require('objection')
 const cloneDeep = require('lodash/cloneDeep')
 
 const BaseModel = require('@pubsweet/base-model')
-const { Team } = require('@pubsweet/models')
+
+const {
+  models: [{ model: Team }],
+} = require('@pubsweet/model-team')
 
 // const { StatusService } = require('../../services/statusService/statusService')
 const {
@@ -16,6 +19,7 @@ const {
   integerNullable,
   string,
   stringNullable,
+  stringNullableDefaultNull,
 } = require('../_helpers/types')
 
 class Book extends BaseModel {
@@ -137,6 +141,7 @@ class Book extends BaseModel {
             editor: [],
             grants: [],
             isbn: '',
+            issn: '',
             language: 'en',
             licenseStatement: '',
             licenseType: '',
@@ -269,6 +274,7 @@ class Book extends BaseModel {
               },
             },
             isbn: string,
+            issn: stringNullableDefaultNull,
             language: string,
             licenseStatement: stringNullable,
             licenseType: stringNullable,
@@ -750,7 +756,7 @@ class Book extends BaseModel {
       // TO DO -- APPLY COVER
 
       const {
-        // applyCoverToBooks,
+        applyCoverToBooks,
         applyPublisherToBooks,
         applyPermissionsToBooks,
 
@@ -772,6 +778,10 @@ class Book extends BaseModel {
         chapterProcessedSourceType,
         wholeBookSourceType,
       } = collection.metadata
+
+      if (applyCoverToBooks) {
+        modifiedBook.fileCover = collection.fileCover
+      }
 
       if (applyPublisherToBooks && isChapterProcessed) {
         /* eslint-disable camelcase */

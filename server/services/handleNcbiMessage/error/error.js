@@ -43,13 +43,15 @@ class Error {
           noticeTypeName: notice.notice_type_name,
           errorType: notice.error_type,
           errorCategory: this.errorCategory,
-          bookComponentId: bookComponent.id,
+          bcmsId: bookComponent.alias,
           jobId: id,
         }),
       ),
     )
 
-    logger.info(`kafka Errors Saved for BookComponent id: ${bookComponent.id} `)
+    logger.info(
+      `kafka Errors Saved for BookComponent alias: ${bookComponent.alias} `,
+    )
   }
 }
 

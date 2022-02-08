@@ -162,7 +162,7 @@ extend type Mutation {
   deleteFile(versionName: String, parentId: ID!): String
   uploadFile(
     category: String
-    files: [FileUploadInput]
+    files: [FileUploadInput!]
     id: ID!
   ): [BookComponentFile]
   updateBookComponent(id: ID!, input: UpdateBookComponentInput): BookComponent!

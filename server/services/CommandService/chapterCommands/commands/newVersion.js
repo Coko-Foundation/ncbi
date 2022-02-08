@@ -65,16 +65,16 @@ class NewVersionCommand {
       .where('bookComponentId', this.data.id)
 
     await NcbiNotificationMessage.query(trx)
-      .patch({ bookComponentId: savedPreviousComponent.id })
-      .andWhere('bookComponentId', this.data.id)
+      .patch({ bcmsId: savedPreviousComponent.alias })
+      .andWhere('bcmsId', this.data.alias)
 
     await Issue.query(trx)
       .patch({ bookComponentId: savedPreviousComponent.id })
       .andWhere('bookComponentId', this.data.id)
 
     await Errors.query(trx)
-      .patch({ bookComponentId: savedPreviousComponent.id })
-      .andWhere('bookComponentId', this.data.id)
+      .patch({ bcmsId: savedPreviousComponent.alias })
+      .andWhere('bcmsId', this.data.alias)
 
     await Channel.query(trx).upsertGraphAndFetch(
       {

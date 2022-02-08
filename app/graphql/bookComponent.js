@@ -166,7 +166,7 @@ const BOOK_COMPONENT_FIELDS = gql`
       severity
       assignee
       message
-      bookComponentId
+      bcmsId
     }
   }
 `
@@ -193,6 +193,10 @@ const GET_BOOK_USERS = gql`
       collection {
         id
         collectionType
+        fileCover {
+          id
+          name
+        }
         metadata {
           applyCoverToBooks
           applyPermissionsToBooks
@@ -286,7 +290,7 @@ const GET_BOOK_USERS = gql`
           severity
           assignee
           message
-          bookComponentId
+          bcmsId
         }
         sourceFiles {
           id
@@ -751,7 +755,7 @@ const UPDATE_BOOK_COMPONENTS = gql`
 
 const UPLOAD_FILE = gql`
   ${COMPONENT_FILE}
-  mutation($files: [FileUploadInput], $id: ID!, $category: String) {
+  mutation($files: [FileUploadInput!], $id: ID!, $category: String) {
     uploadFile(files: $files, id: $id, category: $category) {
       ...bookComponentFile
     }
@@ -860,7 +864,7 @@ const NEW_MESSAGE = gql`
     $content: String
     $type: String
     $channelId: String
-    $files: [FileUploadInput]
+    $files: [FileUploadInput!]
   ) {
     createMessage(
       content: $content
@@ -937,8 +941,8 @@ const MESSAGES_SUBSCRIPTION = gql`
 `
 
 const GET_BOOK_COMPONENT_ERRORS = gql`
-  query getErrors($bookComponentId: ID, $showHistory: Boolean) {
-    getErrors(bookComponentId: $bookComponentId, showHistory: $showHistory) {
+  query getErrors($bcmsId: Int, $showHistory: Boolean) {
+    getErrors(bcmsId: $bcmsid, showHistory: $showHistory) {
       id
       jobId
       sessionId
@@ -951,7 +955,7 @@ const GET_BOOK_COMPONENT_ERRORS = gql`
         severity
         assignee
         message
-        bookComponentId
+        bcmsId
       }
     }
   }
@@ -1021,7 +1025,7 @@ const NEW_ISSUE = gql`
     $title: String
     $content: String
     $bookComponentId: String
-    $files: [FileUploadInput]
+    $files: [FileUploadInput!]
   ) {
     createIssue(
       content: $content
@@ -1053,7 +1057,7 @@ const NEW_COMMENT = gql`
     $type: String
     $content: String
     $issueId: String
-    $files: [FileUploadInput]
+    $files: [FileUploadInput!]
   ) {
     createComment(
       content: $content

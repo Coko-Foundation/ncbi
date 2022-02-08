@@ -36,7 +36,9 @@ class PublishComponent {
   }
 
   async validate() {
-    const { status } = await BookComponent.query(this.transaction).findOne({
+    const { status, alias } = await BookComponent.query(
+      this.transaction,
+    ).findOne({
       id: this.id,
     })
 
@@ -45,7 +47,7 @@ class PublishComponent {
     const loadingErrors = await Errors.query(this.transaction)
       .distinctOn('severity')
       .where({
-        bookComponentId: this.id,
+        bcmsId: alias,
         history: false,
         errorCategory: 'loading-errors',
       })

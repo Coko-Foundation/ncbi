@@ -6,6 +6,12 @@ const {
   Organisation,
 } = require('@pubsweet/models')
 
+const {
+  logger: { getRawLogger },
+} = require('@coko/server')
+
+const logger = getRawLogger()
+
 const { Chapter } = require('..')
 
 const SubmitMeta = require('../xmlBaseModel/submitMeta')
@@ -46,6 +52,8 @@ class FtpSubmitPackage extends HandleNcbiMessage {
         })
 
         book = await domain.executeCommand('create')
+
+        book = await Book.query(this.trx).findOne({ id: book.id })
       } else {
         throw Error(
           `There is no book id ${submitMeta.domainId} for publisher ${this.notification.data.publisher}`,
@@ -53,7 +61,13 @@ class FtpSubmitPackage extends HandleNcbiMessage {
       }
     }
 
-    await this.sentForConversion(book, submitMeta)
+    // Checking if this is an object of Model Book
+    // we need to check the requests during creation because may in case of 502 gateway
+    // doesnt return a book nor throwing an error . Execute Command create book
+    if (book.type === 'book') {
+      await this.applyCover(book)
+      await this.sentForConversion(book, submitMeta)
+    }
   }
 
   // eslint-disable-next-line class-methods-use-this
@@ -86,7 +100,7 @@ class FtpSubmitPackage extends HandleNcbiMessage {
       type = 'wholeBookXmlConversion'
 
       const bookWithAppliedValues = await book.getBookWithAppliedCollectionValues()
-      const bookCollection = await book.getCollection()
+      const bookCollection = await book.getCollection(this.trx)
 
       opt.collection_id = (bookCollection.collection || {}).domain || null
       opt.collection_title = (bookCollection.collection || {}).title || null
@@ -107,12 +121,12 @@ class FtpSubmitPackage extends HandleNcbiMessage {
 
     const { value } = await iteration.next()
 
-    value.bookComponentId = createdBookComponent.id
+    value.bcmsId = createdBookComponent.alias
 
     await iteration.next()
 
     const chapter = new Chapter({
-      id: createdBookComponent.id,
+      alias: createdBookComponent.alias,
       transaction: this.trx,
     })
 
@@ -122,7 +136,7 @@ class FtpSubmitPackage extends HandleNcbiMessage {
   }
 
   async checkBookBySubmitId(bookSubmitId) {
-    const isAlias = /^bcms.+\d$/.test(bookSubmitId.toLowerCase())
+    const isAlias = /^bcms\d+$/.test(bookSubmitId.toLowerCase())
 
     const search = {
       organisationId: this.organization.id,
@@ -134,18 +148,35 @@ class FtpSubmitPackage extends HandleNcbiMessage {
       search.bookSubmitId = bookSubmitId
     }
 
-    const [book] = await Book.query().where(search)
+    const [book] = await Book.query(this.trx).where(search)
 
     return book
   }
 
+  async applyCover(book) {
+    logger.info(`Saving Cover for Book ${book.id}`)
+    const files = await this.transformFiles(this.notification.data.id)
+
+    const cover = files.find(f => f.category === 'cover')
+
+    if (cover) {
+      await Book.query(this.trx)
+        .patch({ fileCover: cover.id })
+        .findOne({ id: book.id })
+    }
+  }
+
   // eslint-disable-next-line class-methods-use-this
   async validateMessage(notification) {
-    this.organization = await Organisation.query().findOne({
-      abbreviation: notification.data.publisher,
-    })
+    if (notification.data.publisher) {
+      this.organization = await Organisation.query().findOne({
+        abbreviation: notification.data.publisher,
+      })
 
-    return this.organization
+      return this.organization
+    }
+
+    return false
   }
 
   async messageProcessed() {

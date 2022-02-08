@@ -53,7 +53,7 @@ class Collection extends BaseModel {
         modelClass: Organisation,
         relation: Model.BelongsToOneRelation,
       },
-      fileCover: {
+      cover: {
         join: {
           from: 'collections.file_cover',
           to: 'files.id',
@@ -349,10 +349,6 @@ class Collection extends BaseModel {
 
   getOrganisation() {
     return this.$query().joinEager('organisation')
-  }
-
-  getFile(trx) {
-    return this.$query(trx).joinEager('fileCover')
   }
 
   getBooks(trx) {

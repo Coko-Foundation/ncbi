@@ -83,7 +83,7 @@ const getChaptersOverview = async (_, args, ctx) => {
 
     results[i].notification = await NcbiNotificationMessage.query()
       .findOne({
-        bookComponentId: results[i].id,
+        bcmsId: results[i].alias,
       })
       .orderByRaw('"ncbi_notification_messages"."created" desc')
 
@@ -199,6 +199,7 @@ const uploadConvertFiles = async (
   context,
 ) => {
   const dbFileModels = await util.uploadStreamFile(files, category, context)
+
   return await useTransaction(async trx => {
     let book = await Book.query(trx).findOne({ id: bookId })
 
@@ -330,7 +331,7 @@ const submitBookComponents = async (_, { bookComponents }, context) => {
         }
 
         const fileIds = bcf.map(bcVer => {
-          bcFileMapper[bcVer.fileId] = bc.id
+          bcFileMapper[bcVer.fileId] = bc.alias
           return bcVer.fileId
         })
 
@@ -400,10 +401,10 @@ const submitBookComponents = async (_, { bookComponents }, context) => {
         },
       })
 
-      data.bookComponentId = bcFileMapper[data.files[0].id]
+      data.bcmsId = bcFileMapper[data.files[0].id]
 
       const chapter = new Chapter({
-        id: bcFileMapper[data.files[0].id],
+        alias: bcFileMapper[data.files[0].id],
         transaction: trx,
         currentUser: context.user,
       })
@@ -594,16 +595,15 @@ const retry = async (_, { bookComponents }, ctx) => {
   for (let i = 0, len = bookComponents.length; i < len; i++) {
     // eslint-disable-next-line no-shadow
     const { retry } = await NcbiNotificationMessage.query().findOne({
-      bookComponentId: bookComponents[i],
+      bcmsId: bookComponents[i],
     })
 
     await NcbiNotificationMessage.query()
       .patch({ retry: parseInt(retry || 0, 10) + 1 })
       .findOne({
-        bookComponentId: bookComponents[i],
+        bcmsId: bookComponents[i],
       })
       .orderBy('created', 'desc')
-      .debug()
   }
 
   return []
@@ -713,7 +713,7 @@ module.exports = {
     },
     async errors(bookComponent, _, ctx) {
       const errorslist = await Errors.query()
-        .where({ bookComponentId: bookComponent.id, history: false })
+        .where({ bcmsId: bookComponent.alias, history: false })
         .orderBy('created')
 
       return errorslist

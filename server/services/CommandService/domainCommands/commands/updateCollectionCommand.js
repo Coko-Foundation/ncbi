@@ -52,7 +52,7 @@ class UpdateCommand {
     if (status === 204 && !isEmpty(this.data)) {
       let cover = null
 
-      if (this.fileCover instanceof Promise) {
+      if (this.fileCover) {
         const { filename, createReadStream: stream } = await this.fileCover
 
         cover = await FileService.write({
@@ -65,18 +65,16 @@ class UpdateCommand {
           ...this.data,
           fileCover: cover.id || null,
         })
-      } else {
+      } else if (this.fileCover === null) {
         this.data = cloneDeep({
           ...this.data,
-          fileCover: isEmpty(this.fileCover) ? null : model.fileCover,
+          fileCover: null,
         })
       }
 
       const { settings, metadata, ...otherFields } = this.data
 
-      const updatedCollection = await Collection.query(
-        this.transaction,
-      ).patchAndFetchById(this.id, {
+      const patchData = {
         ...otherFields,
         settings: merge(cloneDeep(model.settings), this.data.settings),
         metadata: mergeWith(
@@ -86,7 +84,11 @@ class UpdateCommand {
           // merge objects, but replace arrays with incoming
           (_, newValue) => (Array.isArray(newValue) ? newValue : undefined),
         ),
-      })
+      }
+
+      const updatedCollection = await Collection.query(
+        this.transaction,
+      ).patchAndFetchById(this.id, patchData)
 
       // These settings need to apply to all books that belong to the collection
       // If you edit which settings do that, make sure to also update the path
@@ -133,8 +135,7 @@ class UpdateCommand {
         })
       }
 
-      // eslint-disable-next-line no-return-await
-      return await collectionResult.getFile(this.transaction)
+      return collectionResult
     }
 
     if (status === 400) {

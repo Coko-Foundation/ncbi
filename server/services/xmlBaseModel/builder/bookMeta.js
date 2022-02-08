@@ -29,6 +29,7 @@ class BookMeta extends XmlBuilder {
     let edition = ''
     let volume = ''
     let isbn = ''
+    let issn = ''
     let pubHistory = ''
     let customMetaWrap = ''
 
@@ -130,6 +131,14 @@ class BookMeta extends XmlBuilder {
       volume = `<book-volume-number>${this.data.metadata.volume}</book-volume-number>`
     }
 
+    if (
+      this.data.metadata &&
+      this.data.metadata.issn &&
+      this.data.metadata.issn !== ''
+    ) {
+      issn = `<issn>${this.data.metadata.issn}</issn>`
+    }
+
     if (this.data.metadata && this.data.metadata.isbn !== '') {
       isbn = `<isbn>${this.data.metadata.isbn}</isbn>`
     }
@@ -226,6 +235,8 @@ class BookMeta extends XmlBuilder {
     let notesContent = ''
 
     if (this.data.metadata.notes) {
+      let mixedCitationId = 0
+
       notesContent = this.data.metadata.notes.map(note => {
         const noteTitle = note.title ? `<title>${note.title}</title>` : ''
         // cant use <title> inside <mixed-citation>
@@ -235,14 +246,47 @@ class BookMeta extends XmlBuilder {
           ? transformHTMLToXML(note.description)
           : ''
 
-        let noteDescriptionStripped = cheerio.load(
+        const noteDescriptionHTMLObject = cheerio.load(
           note.description,
           null,
           false,
         )
 
-        // We need to remove all P tags
-        noteDescriptionStripped = noteDescriptionStripped.text()
+        let noteDescriptionStripped = ''
+        let mixedCitationText = []
+
+        if (
+          note.type === 'suggestedCitation' ||
+          note.type === 'geneticCounseling' ||
+          note.type === 'resources'
+        ) {
+          let contentTypeValue = ''
+
+          switch (note.type) {
+            case 'geneticCounseling':
+              contentTypeValue = 'genetic_counseling'
+              break
+            case 'resources':
+              contentTypeValue = 'resources'
+              break
+            default:
+              contentTypeValue = ''
+          }
+
+          // We need to massage all P tags for certain types of note : we cannot have P tags contained within another P tag.
+          noteDescriptionHTMLObject('p').attr('content-type', contentTypeValue)
+
+          noteDescriptionStripped = transformHTMLToXML(
+            noteDescriptionHTMLObject.html(),
+          )
+
+          // For mixed citation, there are no P tags possible inside <mixed-citation>, just styled text
+          noteDescriptionHTMLObject('p').each((index, element) => {
+            mixedCitationText.push(noteDescriptionHTMLObject(element).html())
+          })
+
+          mixedCitationText = mixedCitationText.join(' ')
+        }
 
         switch (note.type) {
           case 'disclaimer':
@@ -252,13 +296,17 @@ class BookMeta extends XmlBuilder {
           case 'courtesy-note':
             return `<notes notes-type='courtesy-note'>${noteTitle}${noteDescription}</notes>`
           case 'suggestedCitation':
+            // eslint-disable-next-line no-plusplus
+            mixedCitationId++
             return `<notes notes-type='suggested-citation'><p>
-              <mixed-citation publication-type="other">
-              ${noteTitlePlain} ${noteDescriptionStripped}</mixed-citation></p></notes>`
+              <mixed-citation publication-type="other" id="mcid-${mixedCitationId}">
+              ${noteTitlePlain} ${transformHTMLToXML(
+              mixedCitationText,
+            )}</mixed-citation></p></notes>`
           case 'geneticCounseling':
-            return `<notes notes-type='ednotes'><p content-type="genetic_counseling">${noteTitlePlain} ${noteDescriptionStripped}</p></notes>`
+            return `<notes notes-type='ednotes'><p content-type="genetic_counseling">${noteTitlePlain}</p>${noteDescriptionStripped}</notes>`
           case 'resources':
-            return `<notes notes-type='ednotes'><p content-type="resources">${noteTitlePlain} ${noteDescriptionStripped}</p></notes>`
+            return `<notes notes-type='ednotes'><p content-type="resources">${noteTitlePlain}</p>${noteDescriptionStripped}</notes>`
           case 'manuscriptFinalVersionNote':
             return `<notes>${noteTitle}${noteDescription}</notes>`
           default:
@@ -274,6 +322,7 @@ class BookMeta extends XmlBuilder {
       pubDateStart,
       pubDateEnd,
       volume,
+      issn,
       isbn,
       publisher,
       edition,

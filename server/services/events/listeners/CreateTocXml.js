@@ -56,11 +56,13 @@ class CreateTocXml {
           category: 'toc',
         })
 
-        await tocComponent.addFile(
-          { ...file, bookComponentId: tocComponent.id },
-          'converted',
-          'loading-preview',
-        )
+        if (tocComponent) {
+          await tocComponent.addFile(
+            { ...file, bookComponentId: tocComponent.id },
+            'converted',
+            'loading-preview',
+          )
+        }
       } else {
         logger.info(`Skipping Toc for book: ${book.id}`)
       }

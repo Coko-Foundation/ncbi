@@ -77,10 +77,7 @@ class BookComponent extends BaseModel {
     const { model: bookComponentFileModel } = require('../bookComponentFile')
     const { model: FileModel } = require('../file')
     const { model: Division } = require('../division')
-
-    const {
-      models: [{ model: User }],
-    } = require('@pubsweet/model-user')
+    const { model: User } = require('../user')
 
     return {
       book: {
@@ -140,10 +137,7 @@ class BookComponent extends BaseModel {
         bookComponents: arrayOfIdsDefaultEmpty,
         bookComponentVersionId: idNullable,
         bookId: idNullable,
-        componentType: {
-          type: 'string',
-          default: 'chapter',
-        },
+        componentType: stringNullable,
         divisionId: stringNullable,
         metadata: {
           type: 'object',
@@ -433,7 +427,7 @@ class BookComponent extends BaseModel {
   }
 
   static async latestComponentFiles(entity, category = null, trx) {
-    const { BookComponentFile } = require('@pubsweet/models')
+    const BookComponentFile = require('../bookComponentFile/bookComponentFile')
 
     const search = {
       bookComponentId: entity.id,
@@ -485,7 +479,9 @@ class BookComponent extends BaseModel {
   }
 
   async createTeams(trx) {
-    const { Team } = require('@pubsweet/models')
+    const {
+      models: [{ model: Team }],
+    } = require('@pubsweet/model-team')
 
     const teams = [
       {
