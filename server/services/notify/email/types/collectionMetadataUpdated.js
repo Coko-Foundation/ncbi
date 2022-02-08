@@ -33,7 +33,7 @@ const collectionMetadataUpdatedEmail = async context => {
 
     const data = {
       content,
-      subject: `${user.givenName} ${user.surname} in ${organisation.name} has modified metadata in ${collectionTitle} (${alias}collect)`,
+      subject: `${user.givenName} ${user.surname} in ${organisation.name} has modified metadata in ${collectionTitle} (bcms${alias}collect)`,
       to: flatten(emails).join(','),
     }
 
