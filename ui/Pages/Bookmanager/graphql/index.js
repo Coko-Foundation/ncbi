@@ -925,8 +925,8 @@ mutation publishBookComponents(
 `
 
 const RETRY = gql`
-  mutation retry($bookComponents: [ID!]) {
-    retry(bookComponents: $bookComponents) {
+  mutation retry($bcmsid: [Int!]) {
+    retry(bcmsid: $bcmsid) {
       ${bookComponent}
     }
   }

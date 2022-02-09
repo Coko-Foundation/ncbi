@@ -95,6 +95,10 @@ const make = async args => {
             `kafka setup entity to topic ${args[i].topic}-${streamConsumerWord.options.consumerGroup}`,
           )
 
+          logger.debug(
+            `Class Instantiation ${args[i].route} - ${entity[args[i].route]}`,
+          )
+
           streamConsumerWord.setupStreamToEntity(
             entity[args[i].route],
             args[i].topic,

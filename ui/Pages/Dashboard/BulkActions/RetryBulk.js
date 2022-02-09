@@ -55,7 +55,11 @@ export default ({ selectedRows, status, queryFn, variables, loadedData }) => {
 
         retry({
           variables: {
-            bookComponents: selectedRows,
+            bcmsid:
+              selectedRows.map(id => {
+                const rw = loadedData.find(ld => ld.id === id)
+                return rw.alias
+              }) || [],
           },
         })
 
