@@ -10,7 +10,7 @@ class PdfConversion extends BookComponentConversion {
   remoteFolderPath = '/submit'
 
   async handleMessage() {
-    const dataConversion = super.handleMessage()
+    const dataConversion = await super.handleMessage()
 
     if (!this.notification.data.chapter) {
       // eslint-disable-next-line no-restricted-syntax
