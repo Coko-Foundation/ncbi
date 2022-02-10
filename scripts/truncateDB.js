@@ -8,10 +8,12 @@ const truncateDB = async () => {
   `)
 
   const truncateQuery = `START TRANSACTION;
-  ${rows.map(row => `TRUNCATE "${row.tablename}" CASCADE`).join(';')};
-  COMMIT`
-
-  await db.raw(truncateQuery)
+  
+  ${rows
+    .filter(table => table.tablename !== 'migrations')
+    .map(row => `TRUNCATE "${row.tablename}" CASCADE`)
+    .join(';')};
+    COMMIT`
 
   await db.raw(truncateQuery)
 }
