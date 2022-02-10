@@ -76,7 +76,7 @@ test-chrome:
     - echo fs.inotify.max_user_watches=524288 | tee -a /etc/sysctl.conf && sysctl -p
     - echo fs.inotify.max_queued_events=524288 | tee -a /etc/sysctl.conf && sysctl -p
   script:
-    - cd ${HOME}
+    - cd $WORKDIR
     - env $(cat .env.ci | xargs) yarn test:integration
 
 build_develop_image:
