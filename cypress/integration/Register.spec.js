@@ -7,7 +7,8 @@ describe('Ncbi Register  ', () => {
   })
 
   before(() => {
-    cy.exec('node ./scripts/truncateDB.js')
+    // cy.exec('node ./scripts/truncateDB.js')
+    cy.exec('node ./scripts/seeds/index.js')
   })
 
   it('Creates a user', () => {
@@ -32,6 +33,7 @@ describe('Ncbi Register  ', () => {
     cy.get('input[name="username"]').focus().blur()
     cy.get('input[name="email"]').focus().blur()
     cy.get('input[name="password"]').focus().blur()
+    cy.get('button[type="button"]').should('be.disabled')
     cy.get('button[type="button"]').click({ force: true })
 
     cy.contains('Register')
