@@ -16,7 +16,7 @@ class WordPackage extends Package {
       ...this.data,
       timeout: options.timeout || TIMEOUT,
       citation_type: options.citation_type || 0,
-      target_server: 'dev',
+      target_server: process.env.WORD_TARGET_SERVER,
     }
   }
 
