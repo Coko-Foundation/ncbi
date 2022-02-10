@@ -68,6 +68,7 @@ class SendTocPmcCommand {
 
         if (files.length) {
           updatedToc = updatedToc.concat({
+            isCollection: tocEntity.type === 'collection',
             domain: tocEntity.domain,
             files,
             bcmsId: tocs[i].alias,
@@ -84,6 +85,7 @@ class SendTocPmcCommand {
           'tocPreview',
           [updatedToc[i].files],
           {
+            isCollection: updatedToc[i].isCollection,
             domain: updatedToc[i].domain,
             release: true,
             target_database: 'prod',
