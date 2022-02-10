@@ -62,6 +62,7 @@ module.exports = {
       { PdfConversionEnd: ['CreatePreview'] },
       { BookComponentPreviewEnd: ['Publish'] },
       { FtpSubmitPackageEnd: [] },
+      { TocPreviewEnd: [] },
       { FileUpload: ['ParseUploadedFile'] },
       { BookUpdated: ['CreateTocXml', 'CoverLoadToPMC'] },
       { CollectionUpdated: ['CreateTocXml', 'CoverLoadToPMC'] },

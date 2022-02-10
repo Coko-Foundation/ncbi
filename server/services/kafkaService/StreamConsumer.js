@@ -117,7 +117,15 @@ class StreamConsumer {
     }
   }
 
-  setupStreamToEntity(Entity, conditionalRoute, topic, Errors, route, restart) {
+  setupStreamToEntity(
+    Entity,
+    conditionalRoute,
+    topic,
+    Errors,
+    conditionalError,
+    route,
+    restart,
+  ) {
     this.stream[topic].on('data', async msgs => {
       for (let i = 0; i < msgs.length; i++) {
         const data = (msgs[i].value || '').toString('utf8')
@@ -173,7 +181,11 @@ class StreamConsumer {
 
                 const result = await entity.handleMessage()
 
-                const errors = new Errors(entity)
+                const errors =
+                  Errors === null && conditionalError != null
+                    ? conditionalError(notification, entity)
+                    : new Errors(entity)
+
                 await errors.handleError()
 
                 await entity.messageProcessed()
@@ -185,7 +197,9 @@ class StreamConsumer {
               return false
             }
 
-            Events.notify(`${route}End`, eventData)
+            if (route) {
+              Events.notify(`${route}End`, eventData)
+            }
           }
         } catch (e) {
           logger.error(e)

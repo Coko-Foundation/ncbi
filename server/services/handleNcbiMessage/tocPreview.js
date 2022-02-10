@@ -13,7 +13,7 @@ const { getPubsub } = pubsubManager
 
 const CONVERSION_COMPLETED = 'CONVERSION_COMPLETED'
 
-const { Chapter } = require('..')
+const { TocService } = require('..')
 
 class TocPreview extends HandleNcbiMessage {
   async handleMessage() {
@@ -50,13 +50,13 @@ class TocPreview extends HandleNcbiMessage {
       .findOne({ id: toc.id })
       .returning('*')
 
-    const chapterUpdate = new Chapter({
+    const tocUpdate = new TocService({
       status,
       toc: this.toc,
       transaction: this.trx,
     })
 
-    await chapterUpdate.executeCommand('updateStatus')
+    await tocUpdate.executeCommand('updateStatus')
 
     if (this.toc) {
       pubsub.publish(`${CONVERSION_COMPLETED}.${this.toc.bookId}`, {
@@ -75,7 +75,7 @@ class TocPreview extends HandleNcbiMessage {
     }
 
     return {
-      bookComponent: this.bookComponent,
+      toc: this.toc,
       error: this.notification.hasErrors(),
       notification: this.notification,
     }

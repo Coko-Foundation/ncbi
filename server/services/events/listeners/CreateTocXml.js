@@ -75,7 +75,7 @@ class CreateTocXml {
       const file = await FileService.write({
         content,
         filename: 'TOC.xml',
-        category: 'toc',
+        category: 'converted',
       })
 
       if (tocComponent) {
@@ -102,7 +102,7 @@ class CreateTocXml {
     const file = await FileService.write({
       content,
       filename: `${collection.domain}.xml`,
-      category: 'toc',
+      category: 'converted',
     })
 
     if (tocComponent) {

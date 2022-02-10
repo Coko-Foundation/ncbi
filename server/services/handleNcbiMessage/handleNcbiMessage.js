@@ -16,6 +16,7 @@ class HandleNcbiMessage {
   constructor() {
     this.remotePath = ''
     this.bookComponent = null
+    this.toc = null
   }
 
   setNotification(notification) {
