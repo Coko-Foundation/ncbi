@@ -526,13 +526,15 @@ class Collection extends BaseModel {
         currentCollection.components,
       )
 
-      containingCollections.forEach(async collect => {
-        const thisComponents = without(collect.components, bookId)
+      await Promise.all(
+        containingCollections.map(async collect => {
+          const thisComponents = without(collect.components, bookId)
 
-        await Collection.query(transaction).findById(collect.id).patch({
-          components: thisComponents,
-        })
-      })
+          await Collection.query(transaction).findById(collect.id).patch({
+            components: thisComponents,
+          })
+        }),
+      )
     } catch (err) {
       throw new Error(err)
     }
