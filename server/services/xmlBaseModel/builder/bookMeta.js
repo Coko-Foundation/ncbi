@@ -36,7 +36,11 @@ class BookMeta extends XmlBuilder {
     if (
       this.data.metadata &&
       this.data.metadata.author &&
-      ContribGroup.hasAuthors(this.data.metadata.author)
+      ContribGroup.hasValidData(
+        this.data.metadata.author,
+        this.data.metadata.editor,
+        this.data.metadata.collaborativeAuthors,
+      )
     ) {
       contribGroup = new ContribGroup(
         {
