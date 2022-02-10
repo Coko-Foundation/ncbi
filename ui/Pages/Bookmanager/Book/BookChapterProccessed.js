@@ -224,6 +224,7 @@ const BookManagerPage = () => {
       .then(() => {
         setConfimIsOpen(false)
         setReviewConfirmIsOpen(false)
+        setSelectedRows([])
       })
       .catch(e => {
         Notification({
@@ -790,7 +791,7 @@ const BookManagerPage = () => {
             )}
             <Button
               data-test-id="reload-preview-book-components"
-              disabled={disableReloadPreviewBtn}
+              disabled={disableReloadPreviewBtn || publishing}
               key="reload-preview-book-components"
               loading={reconvertingBc}
               onClick={handleReloadPreview}
