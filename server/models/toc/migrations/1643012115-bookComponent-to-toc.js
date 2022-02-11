@@ -1,3 +1,4 @@
+/* eslint-disable no-await-in-loop */
 const { useTransaction } = require('@coko/server')
 
 // Paths are relative to the generated migrations folder
@@ -6,7 +7,9 @@ const BookComponent = require('../server/models/bookComponent/bookComponent')
 /* eslint-disable-next-line import/no-unresolved */
 const Toc = require('../server/models/toc/toc.js')
 /* eslint-disable-next-line import/no-unresolved */
-const FileVersion = require('../server/models/fileVersion/fileVersion.js')
+const FileService = require('../server/services/file/fileService')
+/* eslint-disable-next-line import/no-unresolved */
+const XmlFactory = require('../server/services/xmlBaseModel/XmlFactory')
 
 exports.up = async knex => {
   try {
@@ -27,11 +30,21 @@ exports.up = async knex => {
         })
 
         if (toc) {
-          // eslint-disable-next-line no-await-in-loop
-          await FileVersion.query(trx).patch({
-            tocId: toc.id,
-            bookComponentId: null,
+          const content = await XmlFactory.createTocXml(
+            BookComponentTocs[i].bookId,
+          )
+
+          const file = await FileService.write({
+            content,
+            filename: 'TOC.xml',
+            category: 'converted',
           })
+
+          await toc.addFile(
+            { ...file, ownerId: toc.ownerId },
+            'converted',
+            'loading-preview',
+          )
         }
       }
     })
