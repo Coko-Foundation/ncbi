@@ -341,7 +341,7 @@ class BookMeta extends XmlBuilder {
   contentHook(content) {
     const selectChaptersPI =
       // eslint-disable-next-line no-nested-ternary
-      this.data.collection === null
+      !this.data.collection || this.data.collection === null
         ? ''
         : this.data.settings.chapterIndependently &&
           this.data.collection.collectionType === 'funded'
@@ -350,7 +350,7 @@ class BookMeta extends XmlBuilder {
 
     const authorManuscriptPI =
       // eslint-disable-next-line no-nested-ternary
-      this.data.collection === null
+      !this.data.collection || this.data.collection === null
         ? ''
         : this.data.settings.chapterIndependently &&
           this.data.collection.collectionType === 'funded' &&
