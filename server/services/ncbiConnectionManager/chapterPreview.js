@@ -2,6 +2,7 @@
 /* eslint-disable no-restricted-syntax */
 /* eslint-disable padding-line-between-statements */
 const moment = require('moment')
+const omit = require('lodash/omit')
 const Package = require('./package')
 
 const FTP_WORD_INPUT_PATH = '/ingest/chapter/'
@@ -10,6 +11,9 @@ class ChapterPreview extends Package {
   constructor(options = {}) {
     super(options)
 
+    const grantsFiltered = options.book.metadata.grants.map(g =>
+      omit(g, ['id', 'apply']),
+    )
     this.data = {
       ...this.data,
       chapter: null,
@@ -17,7 +21,7 @@ class ChapterPreview extends Package {
       target_database: options.target_database || 'dev',
       version: options.versionName,
       xml_file: null,
-      grants: options.book.metadata.grants || [],
+      grants: grantsFiltered || [],
     }
   }
 
