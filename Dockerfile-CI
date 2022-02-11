@@ -1,4 +1,4 @@
-FROM cypress/browsers:node16.13.0-chrome95-ff94
+FROM cypress/browsers:node16.13.2-chrome97-ff96
 
 RUN apt update --allow-releaseinfo-change && apt upgrade -y
 
