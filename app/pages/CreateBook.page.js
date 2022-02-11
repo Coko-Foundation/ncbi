@@ -29,6 +29,7 @@ const CreateBook = props => {
   const [createBookValues, setCreateBookValues] = useState(null)
   const [inCollection, setInCollection] = useState(false)
   const [inFundedCollection, setInFundedCollection] = useState(false)
+  const [collectionId, setCollectionId] = useState(null)
 
   // QUERIES
 
@@ -106,6 +107,7 @@ const CreateBook = props => {
         setStepTwoInitialValues(bookAPIToBookSettings(responseData))
         setInCollection(isInCollection)
         setInFundedCollection(isInFundedCollection)
+        setCollectionId(collection?.id)
       })
       .catch(err => {
         console.error(err)
@@ -122,6 +124,7 @@ const CreateBook = props => {
 
   const updateBookSettingsFn = values => {
     const input = bookSettingsToBookAPI(values)
+    input.collectionId = collectionId
 
     updateBook({
       variables: {
