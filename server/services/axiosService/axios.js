@@ -25,7 +25,7 @@ const request = async ({ clientOptions, ...options }) => {
   }
 
   const onError = error => {
-    logger.error(error)
+    logger.error(error.response)
     // logger.error('Request failed:', error.config)
 
     if (error.response) {
