@@ -46,6 +46,11 @@ class Metadata extends XmlBase {
           location: `pub-date`,
         },
       },
+      date_publication_format: {
+        path: {
+          location: `pub-date:publication-format`,
+        },
+      },
       date_revised: {
         path: {
           location: `pub-history date[date-type=revised]`,
