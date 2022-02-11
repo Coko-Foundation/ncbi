@@ -146,10 +146,16 @@ class StreamConsumer {
 
           const notification = await ncbiParse.parseMessage(data)
 
-          const entity =
-            Entity === null && conditionalRoute != null
-              ? conditionalRoute(notification)
-              : new Entity()
+          let entity = null
+
+          try {
+            entity =
+              Entity === null && conditionalRoute != null
+                ? conditionalRoute(notification)
+                : new Entity()
+          } catch (e) {
+            logger.error(`Entity is not a Class ${topic} data: ${data}`)
+          }
 
           if (await entity.validateMessage(notification)) {
             entity.setNotification(ncbiParse)
