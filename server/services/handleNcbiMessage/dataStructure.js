@@ -5,7 +5,12 @@ class DataStructure {
   }
 
   get id() {
-    return this._data.job_id || this._data.package_id || this._data.session_id
+    return (
+      this._data.job_id ||
+      this._data.package_id ||
+      this._data.session_id ||
+      this._data.id
+    )
   }
 
   get status() {
