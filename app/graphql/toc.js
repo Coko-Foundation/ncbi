@@ -14,12 +14,15 @@ const toc = `
         updated
       }
       alias
+      metadata {
+        url
+      }
       errors {
         id
         noticeTypeName
         severity
         assignee
-      }   
+      }
 `
 
 const tocBookComponent = `
