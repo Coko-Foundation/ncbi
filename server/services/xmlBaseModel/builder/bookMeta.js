@@ -339,13 +339,34 @@ class BookMeta extends XmlBuilder {
   }
 
   contentHook(content) {
+    const selectChaptersPI =
+      // eslint-disable-next-line no-nested-ternary
+      !this.data.collection || this.data.collection === null
+        ? ''
+        : this.data.settings.chapterIndependently &&
+          this.data.collection.collectionType === 'funded'
+        ? '<?select_chapters ?>'
+        : ''
+
+    const authorManuscriptPI =
+      // eslint-disable-next-line no-nested-ternary
+      !this.data.collection || this.data.collection === null
+        ? ''
+        : this.data.settings.chapterIndependently &&
+          this.data.collection.collectionType === 'funded' &&
+          this.data.workflow === 'pdf'
+        ? '<?book-chapter-manuscript ?>'
+        : ''
+
     const pmcid = `<book-id book-id-type="pmcid">${this.data.domain}</book-id>`
 
     const doi = this.data.metadata.doi
       ? `<book-id book-id-type="doi">${this.data.metadata.doi}</book-id>`
       : ''
 
-    return `${pmcid}${doi}${content.join('')}`
+    return `${selectChaptersPI}${authorManuscriptPI}${pmcid}${doi}${content.join(
+      '',
+    )}`
   }
 }
 
