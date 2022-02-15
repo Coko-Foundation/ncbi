@@ -10,6 +10,7 @@ const {
   Division,
   Organisation,
   Collection,
+  Toc,
 } = require('@pubsweet/models')
 
 const { SearchService, Domain, Notify, Chapter } = require('../../../services')
@@ -209,6 +210,9 @@ module.exports = {
         .orderBy('created')
 
       return errorslist
+    },
+    async toc(book) {
+      return Toc.query().findOne({ bookId: book.id })
     },
     async organisation(book, _, ctx) {
       const teams = await ctx.connectors.Team.fetchAll(

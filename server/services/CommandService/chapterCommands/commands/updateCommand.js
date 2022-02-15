@@ -5,7 +5,7 @@ const omit = require('lodash/omit')
 const {
   Book,
   BookComponent,
-  BookComponentFile,
+  FileVersion,
   SourceConvertedFile,
   Division,
 } = require('@pubsweet/models')
@@ -66,7 +66,7 @@ class UpdateCommand {
       this.transaction,
     )
 
-    await BookComponentFile.query(this.transaction)
+    await FileVersion.query(this.transaction)
       .patch({ status: this.data.status })
       .whereIn(
         'id',

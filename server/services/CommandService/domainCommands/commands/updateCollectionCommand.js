@@ -14,7 +14,7 @@ const DomainTranslation = require('../../../domainTranslation/domainTranslation'
 const DivisionService = require('../../../division/divisionService')
 const BookComponentOrder = require('../../../bookComponent/bookComponentOrder')
 const { domainRequest } = require('../../../axiosService')
-const { model: Events } = require('../../../events/eventService')
+
 const notify = require('../../../notify')
 
 class UpdateCommand {
@@ -124,32 +124,25 @@ class UpdateCommand {
       // check and delete if needed
       await this.deleteBookCover(updatedCollection, model)
 
-      const collectionResult = await Collection.query(this.transaction).findOne(
-        {
-          id: model.id,
-        },
-      )
+      const collection = await Collection.query(this.transaction).findOne({
+        id: model.id,
+      })
 
-      if (collectionResult) {
+      if (collection) {
         // The MetadataForm doesn't set the 'settings' dictionary in the incoming data
         // We don't want to send an email if the user changed "Settings" , only "Metadata" changes should get an email.
 
         if (settings === undefined) {
           notify('collectionMetadataUpdated', {
-            collectionTitle: collectionResult.title,
-            organisationId: collectionResult.organisationId,
+            collectionTitle: collection.title,
+            organisationId: collection.organisationId,
             userId: this.user,
-            alias: collectionResult.alias,
+            alias: collection.alias,
           })
         }
-
-        Events.notify('CollectionUpdated', {
-          domains: [collectionResult.alias],
-          cover,
-        })
       }
 
-      return collectionResult
+      return { collection, cover }
     }
 
     if (status === 400) {

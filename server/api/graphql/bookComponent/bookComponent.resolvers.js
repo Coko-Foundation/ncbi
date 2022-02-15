@@ -17,7 +17,7 @@ const { useTransaction } = require('@coko/server')
 const {
   Book,
   BookComponent,
-  BookComponentFile,
+  FileVersion,
   Channel,
   Division,
   File,
@@ -109,7 +109,7 @@ const getChaptersOverview = async (_, args, ctx) => {
 }
 
 const deleteFile = async (_, { versionName, parentId }) => {
-  const deletedBookComponentFile = await BookComponentFile.query()
+  const deletedBookComponentFile = await FileVersion.query()
     .skipUndefined()
     .delete()
     .where({
@@ -665,7 +665,7 @@ module.exports = {
       if (bookComponent.componentType === 'part') return []
 
       return await BookComponent.getFiles()
-        .where({ 'book_component_files.category': 'review' })
+        .where({ 'file_versions.category': 'review' })
         .for([bookComponent.id])
     },
     async reviewsResponse(bookComponent) {
@@ -677,39 +677,39 @@ module.exports = {
     },
     async supplementaryFiles(bookComponent) {
       return await BookComponent.getFiles()
-        .where({ 'book_component_files.category': 'supplement' })
+        .where({ 'file_versions.category': 'supplement' })
         .for(bookComponent.id)
-        .orderByRaw('book_component_files.version_name::int desc')
+        .orderByRaw('file_versions.version_name::int desc')
     },
     async pdf(bookComponent) {
       return await BookComponent.getFiles()
-        .where({ 'book_component_files.category': 'pdf' })
+        .where({ 'file_versions.category': 'pdf' })
         .for(bookComponent.id)
-        .orderByRaw('book_component_files.version_name::int desc')
+        .orderByRaw('file_versions.version_name::int desc')
     },
     async images(bookComponent) {
       return await BookComponent.getFiles()
-        .where({ 'book_component_files.category': 'image' })
+        .where({ 'file_versions.category': 'image' })
         .for(bookComponent.id)
-        .orderByRaw('book_component_files.version_name::int desc')
+        .orderByRaw('file_versions.version_name::int desc')
     },
     async supportFiles(bookComponent) {
       return await BookComponent.getFiles()
-        .where({ 'book_component_files.category': 'support' })
+        .where({ 'file_versions.category': 'support' })
         .for(bookComponent.id)
-        .orderByRaw('book_component_files.version_name::int desc')
+        .orderByRaw('file_versions.version_name::int desc')
     },
     async convertedFile(bookComponent) {
       return await BookComponent.getFiles()
-        .where({ 'book_component_files.category': 'converted' })
+        .where({ 'file_versions.category': 'converted' })
         .for(bookComponent.id)
-        .orderByRaw('book_component_files.version_name::int desc')
+        .orderByRaw('file_versions.version_name::int desc')
     },
     async sourceFiles(bookComponent, _, ctx) {
       return await BookComponent.getFiles()
-        .where({ 'book_component_files.category': 'source' })
+        .where({ 'file_versions.category': 'source' })
         .for(bookComponent)
-        .orderByRaw('book_component_files.version_name::int desc')
+        .orderByRaw('file_versions.version_name::int desc')
     },
     async errors(bookComponent, _, ctx) {
       const errorslist = await Errors.query()

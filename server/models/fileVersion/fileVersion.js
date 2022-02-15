@@ -4,21 +4,21 @@ const BaseModel = require('@pubsweet/base-model')
 
 const StatusService = require('../../services/statusService/statusService')
 
-class BookComponentFile extends BaseModel {
+class FileVersion extends BaseModel {
   constructor(properties) {
     super(properties)
-    this.type = 'bookComponentFiles'
+    this.type = 'fileVersion'
   }
 
   static get tableName() {
-    return 'book_component_files'
+    return 'file_versions'
   }
 
   static async beforeInsert({ transaction, inputItems }) {
     super.beforeInsert()
     const [item] = inputItems
 
-    if (item && item.status) {
+    if (item && item.status && item.toc_id === null) {
       item.status = await StatusService.updateEntity(item, item, transaction)
     }
   }
@@ -34,7 +34,7 @@ class BookComponentFile extends BaseModel {
     ) {
       const [entity] = await asFindQuery()
 
-      if (item.status !== entity.status) {
+      if (item.status !== entity.status && entity.toc_id === null) {
         item.status = await StatusService.updateEntity(
           entity,
           item,
@@ -51,7 +51,7 @@ class BookComponentFile extends BaseModel {
     return {
       file: {
         join: {
-          from: 'book_component_files.fileId',
+          from: 'file_versions.fileId',
           to: 'files.id',
         },
         modelClass: File,
@@ -68,6 +68,10 @@ class BookComponentFile extends BaseModel {
           type: ['string', 'null'],
         },
         bookComponentVersionId: {
+          format: 'uuid',
+          type: ['string', 'null'],
+        },
+        tocId: {
           format: 'uuid',
           type: ['string', 'null'],
         },
@@ -133,13 +137,13 @@ class BookComponentFile extends BaseModel {
         'files.mimeType',
         'files.name',
         'files.category',
-        'book_component_files.copied',
-        'book_component_files.version_name',
-        'book_component_files.status',
-        'book_component_files.id as bcfId',
-        'book_component_files.parentId',
+        'file_versions.copied',
+        'file_versions.version_name',
+        'file_versions.status',
+        'file_versions.id as bcfId',
+        'file_versions.parentId',
       ])
   }
 }
 
-module.exports = BookComponentFile
+module.exports = FileVersion

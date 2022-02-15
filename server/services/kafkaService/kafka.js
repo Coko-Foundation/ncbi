@@ -13,6 +13,8 @@ const FtpSubmitPackage = require('../handleNcbiMessage/ftpSubmitPackage')
 const ConversionError = require('../handleNcbiMessage/error/ConversionError')
 const PreviewError = require('../handleNcbiMessage/error/PreviewError')
 const SubmissionError = require('../handleNcbiMessage/error/SubmissionError')
+const TocError = require('../handleNcbiMessage/error/TocError')
+const TocPreview = require('../handleNcbiMessage/tocPreview')
 
 const entity = {
   ChapterXmlConversion,
@@ -21,12 +23,14 @@ const entity = {
   BookComponentPreview,
   FtpSubmitPackage,
   PdfConversion,
+  TocPreview,
 }
 
 const errors = {
   ConversionError,
   PreviewError,
   SubmissionError,
+  TocError,
 }
 
 const REST_PROXY_KAFKA_URL = 'https://test.ncbi.nlm.nih.gov/books/kafka'
@@ -100,9 +104,11 @@ const make = async args => {
           )
 
           streamConsumerWord.setupStreamToEntity(
-            entity[args[i].route],
+            args[i].route ? entity[args[i].route] : null,
+            args[i].conditionalRoute ? args[i].conditionalRoute : null,
             args[i].topic,
-            errors[args[i].error],
+            args[i].error ? errors[args[i].error] : null,
+            args[i].conditionalError ? args[i].conditionalError : null,
             args[i].route,
             restart,
           )
@@ -134,8 +140,16 @@ const makeOptions = [
   },
   {
     topic: 'ingest_book_wholebook_receipt',
-    route: 'BookComponentPreview',
-    error: 'PreviewError',
+    route: null,
+    conditionalRoute: data =>
+      data.packageType === 'tocPreview'
+        ? new TocPreview()
+        : new BookComponentPreview(),
+    error: null,
+    conditionalError: (data, ent) =>
+      data.packageType === 'tocPreview'
+        ? new TocError(ent)
+        : new PreviewError(ent),
   },
   {
     topic: 'submit_package_receipt',

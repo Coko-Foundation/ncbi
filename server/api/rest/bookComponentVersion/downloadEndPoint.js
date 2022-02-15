@@ -5,7 +5,7 @@ const lodash = require('lodash')
 const moment = require('moment')
 const Book = require('../../../models/book/book')
 const BookComponent = require('../../../models/bookComponent/bookComponent')
-const BookComponentFile = require('../../../models/bookComponentFile/bookComponentFile')
+const FileVersion = require('../../../models/fileVersion/fileVersion')
 const File = require('../../../models/file/file')
 const FileService = require('../../../services/file/fileService')
 
@@ -96,9 +96,9 @@ module.exports = app => {
         // Need to get versionName string from bookComponentFile
         // We can't assume the path of allFiles === true BookComponetFiles objects include old versions
         // eslint-disable-next-line no-await-in-loop
-        const associatedBookComponentFile = await BookComponentFile.query().findOne(
-          { fileId: files[index].id },
-        )
+        const associatedBookComponentFile = await FileVersion.query().findOne({
+          fileId: files[index].id,
+        })
 
         // We do a custom re-naming from category to special name for some categories, for the ZIP folder name
         let folderName = files[index].category

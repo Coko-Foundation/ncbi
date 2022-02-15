@@ -13,8 +13,6 @@ const {
   BookSettingsTemplate,
   Collection,
   Organisation,
-  BookComponent,
-  Division,
 } = require('@pubsweet/models')
 
 const { logger } = require('@coko/server')
@@ -219,23 +217,6 @@ class CreateCommand {
         .patch(patchData)
         .findById(id)
         .returning('*')
-
-      // CREATE TOC FOR CHAPTER PROCCESSED BOOKS
-      if (submissionType === 'chapterProcessed') {
-        const division = await Division.query(this.transaction).findOne({
-          bookId: id,
-          label: 'frontMatter',
-        })
-
-        await BookComponent.query(this.transaction).insertAndFetch({
-          bookId: id,
-          componentType: 'toc',
-          status: 'unpublished',
-          title: 'Table of contents',
-          divisionId: division.id,
-          ownerId: this.userId,
-        })
-      }
 
       // HANDLE BOOK BELONGING TO COLLECTION
       if (this.data.collectionId) {

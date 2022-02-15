@@ -1,6 +1,6 @@
 const pick = require('lodash/pick')
 
-const { BookComponent, BookComponentFile, File } = require('@pubsweet/models')
+const { BookComponent, FileVersion, File } = require('@pubsweet/models')
 
 class OverwriteCommand {
   constructor({
@@ -65,7 +65,7 @@ class OverwriteCommand {
         : null,
     })
 
-    await BookComponentFile.query(this.transaction)
+    await FileVersion.query(this.transaction)
       .patch({
         created: new Date().toISOString(),
         fileId: updatedBookComponent.metadata.fileId,

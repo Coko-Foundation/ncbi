@@ -35,7 +35,6 @@ class UpdateCommand {
     this.data = omit(data.input, ['fileCover', 'fileAbstract', 'transaction'])
     this.fileCover = data.input && data.input.fileCover
     this.fileAbstract = data.input && data.input.fileAbstract
-    this.ncbiData = data.ncbiData
     this.transaction = data.transaction
     this.user = data.user
   }
