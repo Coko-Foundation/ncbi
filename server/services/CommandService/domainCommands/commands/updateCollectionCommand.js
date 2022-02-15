@@ -15,6 +15,7 @@ const DivisionService = require('../../../division/divisionService')
 const BookComponentOrder = require('../../../bookComponent/bookComponentOrder')
 const { domainRequest } = require('../../../axiosService')
 const { model: Events } = require('../../../events/eventService')
+const notify = require('../../../notify')
 
 class UpdateCommand {
   // eslint-disable-next-line class-methods-use-this
@@ -29,6 +30,7 @@ class UpdateCommand {
     this.fileCover = data.input && data.input.fileCover
     this.ncbiData = data.ncbiData
     this.transaction = data.transaction
+    this.user = data.user
   }
 
   async run() {
@@ -129,6 +131,18 @@ class UpdateCommand {
       )
 
       if (collectionResult) {
+        // The MetadataForm doesn't set the 'settings' dictionary in the incoming data
+        // We don't want to send an email if the user changed "Settings" , only "Metadata" changes should get an email.
+
+        if (settings === undefined) {
+          notify('collectionMetadataUpdated', {
+            collectionTitle: collectionResult.title,
+            organisationId: collectionResult.organisationId,
+            userId: this.user,
+            alias: collectionResult.alias,
+          })
+        }
+
         Events.notify('CollectionUpdated', {
           domains: [collectionResult.alias],
           cover,

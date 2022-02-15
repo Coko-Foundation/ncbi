@@ -93,6 +93,7 @@ const updateBook = async (_, { id, input }, ctx) => {
     const domain = new Domain({
       id,
       input,
+      user: ctx.user,
       transaction,
     })
 
