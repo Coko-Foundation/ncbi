@@ -121,21 +121,29 @@ class UpdateCommand {
         },
       )
 
-      // handle collection assignment change
-      if (this.data.collectionId) {
-        const originalData = book
-        const existingCollectionId = originalData.collectionId
+      // handle book belonging to collection
+      const originalData = book
+      const existingCollectionId = originalData.collectionId
 
-        if (existingCollectionId) {
-          await Collection.removeBookFromCollection(
-            {
-              collectionId: existingCollectionId,
-              bookId: this.id,
-            },
-            this.transaction,
-          )
-        }
+      // if changing or removing collection, remove from old collection
+      if (
+        existingCollectionId &&
+        this.data.collectionId !== existingCollectionId
+      ) {
+        await Collection.removeBookFromCollection(
+          {
+            collectionId: existingCollectionId,
+            bookId: this.id,
+          },
+          this.transaction,
+        )
+      }
 
+      // if changing or adding to collection, add to new collection
+      if (
+        this.data.collectionId &&
+        this.data.collectionId !== existingCollectionId
+      ) {
         await Collection.addBookToCollection(
           {
             collectionId: this.data.collectionId,
