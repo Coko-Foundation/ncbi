@@ -21,11 +21,12 @@ const collectionMetadataUpdatedEmail = async context => {
     let content = ''
 
     content = `
-      ${user.givenName} ${user.surname} in ${organisation.name} has modified metadata in ${collectionTitle} (bcms${alias}collect).
+      ${user.givenName} ${user.surname} in <i>${organisation.name}</i> has modified metadata in <i>${collectionTitle}</i> (bcms${alias}collect).
+      <br/>
       Please review that these changes meet NCBI Bookshelf style guidelines and if necessary reload all documents to apply the changes.
-      
+      <br/>
       If you have any questions about this email or your preview, please contact the NCBI Bookshelf at booksauthors@ncbi.nlm.nih.gov.
-      
+      <br/>
       Thank you, 
       NCBI Bookshelf
       
