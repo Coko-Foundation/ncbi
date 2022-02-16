@@ -57,11 +57,15 @@ class UpdateCommand {
       if (this.fileCover) {
         const { filename, createReadStream: stream } = await this.fileCover
 
-        cover = await FileService.write({
-          filename,
-          stream: stream(),
-          category: 'cover',
-        })
+        if (stream) {
+          cover = await FileService.write({
+            filename,
+            stream: stream(),
+            category: 'cover',
+          })
+        } else {
+          cover = { id: this.fileCover }
+        }
 
         this.data = cloneDeep({
           ...this.data,

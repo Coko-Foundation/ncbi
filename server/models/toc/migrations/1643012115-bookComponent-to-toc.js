@@ -9,7 +9,7 @@ const Toc = require('../server/models/toc/toc.js')
 /* eslint-disable-next-line import/no-unresolved */
 const FileService = require('../server/services/file/fileService')
 /* eslint-disable-next-line import/no-unresolved */
-const XmlFactory = require('../server/services/xmlBaseModel/XmlFactory')
+const XmlFactory = require('../server/services/xmlBaseModel/xmlFactory')
 
 exports.up = async knex => {
   try {
