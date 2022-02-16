@@ -75,7 +75,14 @@ class CollectionsMeta extends XmlBuilder {
 
     // Abstract
     //
-    const abstract = new Abstract(this.data, this.context)
+    let abstract = ''
+
+    if (
+      (this.data.abstract || this.data.abstractTitle) &&
+      transformHTMLToXML(this.data.abstract) !== ''
+    ) {
+      abstract = new Abstract(this.data, this.context)
+    }
 
     // Authors & Editors
     //
@@ -145,10 +152,17 @@ class CollectionsMeta extends XmlBuilder {
     }
 
     // permissions
-    const permissions = new Permissions(this.data, {
-      ...this.context,
-      isCollection: true,
-    })
+    let permissions = ''
+
+    if (
+      (this.data.metadata.licenseStatement && this.data.metadata.licenseType) ||
+      this.data.metadata.copyrightStatement
+    ) {
+      permissions = new Permissions(this.data, {
+        ...this.context,
+        isCollection: true,
+      })
+    }
 
     // custom-meta-wrap
     const customMetaWrap =
