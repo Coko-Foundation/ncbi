@@ -128,11 +128,14 @@ const Toc = () => {
   const handleDownloadToc = () => {
     const serverUrl = config['pubsweet-client'].baseUrl
 
-    const link = `${serverUrl}/downloadTocXml?id=${bookId}`
+    const link = bookId
+      ? `${serverUrl}/downloadTocXml?id=${bookId}`
+      : `${serverUrl}/downloadCollectionXml?id=${collectionId}`
+
     window.location.href = link
   }
 
-  const disableDownloadToc = (data?.getToc.convertedFile || []).length === 0
+  const disableDownloadToc = (data?.getToc.tocFiles || []).length === 0
 
   return (
     <TocUI

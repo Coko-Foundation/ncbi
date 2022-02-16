@@ -42,7 +42,7 @@ module.exports = {
     },
     async tocFiles(toc) {
       return await Toc.getFiles()
-        .where({ 'file_versions.category': 'toc' })
+        .where({ 'file_versions.category': 'converted' })
         .for(toc.id)
         .orderByRaw('file_versions.version_name::int desc')
     },
