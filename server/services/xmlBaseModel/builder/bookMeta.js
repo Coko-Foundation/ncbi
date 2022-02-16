@@ -113,16 +113,18 @@ class BookMeta extends XmlBuilder {
     }
 
     if (
-      this.data.metadata &&
-      (this.data.metadata.licenseStatement !== '' ||
-        this.data.metadata.copyrightStatement !== '')
+      (this.data.metadata &&
+        this.data.metadata.licenseStatement &&
+        this.data.metadata.licenseType) ||
+      this.data.metadata.copyrightStatement
     ) {
       permissions = new Permissions(this.data, this.context)
     }
 
     if (
       this.data &&
-      (this.data.abstract !== null || this.data.abstractTitle !== null)
+      (this.data.abstract || this.data.abstractTitle) &&
+      transformHTMLToXML(this.data.abstract) !== ''
     ) {
       abstract = new Abstract(this.data, this.context)
     }
