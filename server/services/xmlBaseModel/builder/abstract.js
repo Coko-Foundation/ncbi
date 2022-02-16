@@ -34,7 +34,7 @@ class Abstract extends XmlBuilder {
       if (this.data.abstractGraphic) {
         const fileName = this.data.abstractGraphic.name
 
-        graphicTag = `<graphic xlink:href="${fileName}"></graphic>`
+        graphicTag = `<graphic xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="${fileName}"></graphic>`
       }
     }
 

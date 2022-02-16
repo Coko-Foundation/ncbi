@@ -294,6 +294,7 @@ const submitBookComponents = async (_, { bookComponents }, context) => {
 
           const bookWithAppliedValues = await book.getBookWithAppliedCollectionValues()
 
+          // This needs fixing here for abstractGraphic - see xmlFactory
           const bookMeta = new BookMeta(bookWithAppliedValues, {
             isCollection: false,
           })

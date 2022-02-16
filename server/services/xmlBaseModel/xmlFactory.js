@@ -45,7 +45,13 @@ class XmlFactory {
   }
 
   static async addMetadataCollectionToBook(book, content) {
-    const bookMeta = new BookMeta(book, { isCollection: false })
+    const bookMeta = new BookMeta(
+      {
+        ...book,
+        abstractGraphic: await File.query().findOne({ id: book.fileAbstract }),
+      },
+      { isCollection: false },
+    )
 
     const metadataXml = bookMeta.build()
 
