@@ -1,5 +1,30 @@
 import { gql } from '@apollo/client'
 
+const toc = `
+      id
+      updated
+      versionName
+      status
+      publishedDate
+      tocFiles {
+        id
+        status
+        id
+        created
+        updated
+      }
+      alias
+      metadata {
+        url
+      }
+      errors {
+        id
+        noticeTypeName
+        severity
+        assignee
+      }
+`
+
 const tocBookComponent = `
 id
 bookId
@@ -9,6 +34,7 @@ updated
 created
 publishedDate
 status
+alias
 metadata {
   url
 }
@@ -24,7 +50,7 @@ errors {
   severity
   assignee
   message
-  bookComponentId
+  bcmsId
 }
 convertedFile {
   id
@@ -44,12 +70,30 @@ const GET_TOC_BOOK_COMPONENT = gql`
   }
 `
 
+const GET_TOC = gql`
+  query getToc($id: ID!) {
+    getToc(id: $id) {
+      ${toc}
+    }
+  }
+`
+
 const BOOK_COMPONENT_PUBLISH = gql`
 mutation publishBookComponents(
     $bookComponent: [ID!]
   ) {
     publishBookComponents(bookComponent: $bookComponent) {
       ${tocBookComponent} 
+    }
+  }
+`
+
+const TOC_PUBLISH = gql`
+mutation publishTocs(
+    $toc: [ID!]
+  ) {
+    publishTocs(toc: $toc) {
+      ${toc} 
     }
   }
 `
@@ -116,7 +160,7 @@ const GET_BOOK = gql`
           severity
           assignee
           message
-          bookComponentId
+          bcmsId
         }
 
         metadata {
@@ -149,8 +193,8 @@ const GET_BOOK = gql`
 `
 
 const GET_BOOK_COMPONENT_ERRORS = gql`
-  query getErrors($bookComponentId: ID, $showHistory: Boolean) {
-    getErrors(bookComponentId: $bookComponentId, showHistory: $showHistory) {
+  query getErrors($bcmsId: Int, $showHistory: Boolean) {
+    getErrors(bcmsId: $bcmsId, showHistory: $showHistory) {
       id
       jobId
       sessionId
@@ -164,7 +208,6 @@ const GET_BOOK_COMPONENT_ERRORS = gql`
         severity
         assignee
         message
-        bookComponentId
       }
     }
   }
@@ -195,4 +238,6 @@ export {
   BOOK_COMPONENT_PUBLISH,
   GET_BOOK_COMPONENT_ERRORS,
   CONVERT_SUBSCRIPTION,
+  GET_TOC,
+  TOC_PUBLISH,
 }

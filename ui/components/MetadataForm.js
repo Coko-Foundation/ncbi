@@ -180,7 +180,7 @@ const handleShow = (
     editors: isChapterProcessed,
     funding: true,
     isbn: isChapterProcessed,
-    issn: isCollection,
+    issn: isChapterProcessed || isCollection,
     licenseStatement: isCollection || isChapterProcessed,
     licenseType: isCollection || isChapterProcessed,
     notes: isCollection || isChapterProcessed,
@@ -595,7 +595,7 @@ const makeValidations = (variant, submissionType) => {
 }
 // #endregion form-setup
 
-const CollectionMetatadataForm = props => {
+const CollectionMetadataForm = props => {
   const {
     className,
 
@@ -1269,7 +1269,7 @@ const CollectionMetatadataForm = props => {
                   {show('licenseStatement') && (
                     <Editor
                       disabled={!allow('licenseStatement')}
-                      editorType="statement"
+                      editorType="licenseStatement"
                       field={{
                         name: 'licenseStatement',
                         value: values.licenseStatement,
@@ -1355,7 +1355,7 @@ const CollectionMetatadataForm = props => {
   )
 }
 
-CollectionMetatadataForm.propTypes = {
+CollectionMetadataForm.propTypes = {
   onSubmit: PropTypes.func.isRequired,
   searchGranthub: PropTypes.func.isRequired,
   variant: PropTypes.oneOf(['book', 'collection']).isRequired,
@@ -1375,7 +1375,7 @@ CollectionMetatadataForm.propTypes = {
   submitButtonLabel: PropTypes.string,
 }
 
-CollectionMetatadataForm.defaultProps = {
+CollectionMetadataForm.defaultProps = {
   applyCoverFromParent: false,
   applyPermissionsFromParent: false,
   applyPublisherFromParent: false,
@@ -1390,4 +1390,4 @@ CollectionMetatadataForm.defaultProps = {
   submitButtonLabel: 'Submit',
 }
 
-export default CollectionMetatadataForm
+export default CollectionMetadataForm

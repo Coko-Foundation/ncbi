@@ -4,18 +4,20 @@ import { th } from '@pubsweet/ui-toolkit'
 
 /* All styles regarding ProseMirror surface and elements */
 
-const fontWriting = css`
-  color: ${th('colorText')};
-  font-family: ${th('fontWriting')};
-  font-size: ${th('fontSizeBase')};
-`
-
 export default css`
   .ProseMirror {
-    background: white;
-    counter-reset: footnote;
+    border-top: none;
+    color: ${th('colorText')};
+    counter-reset: footnote 0;
+    font-family: ${th('fontWriting')};
+    font-feature-settings: 'liga' 0;
+    font-size: ${th('fontSizeBase')};
+    font-variant-ligatures: none;
     line-height: 12px;
-    ${fontWriting}
+    overflow-x: auto;
+    white-space: pre;
+    width: 497px;
+    word-wrap: break-word;
 
     p::selection,
     h1::selection,

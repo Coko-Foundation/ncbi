@@ -21,14 +21,18 @@ const bookCreatedEmail = async context => {
 
     if (userId) {
       content = `
-      A new book named ${bookTitle} with bcms${alias} has been created in your organization ${organisation.name}.
+      A new book named <i>${bookTitle}</i> with bcms${alias} has been created in your organization <i>${organisation.name}</i>.
+      <br/>
       You can search for this book in the BCMS by the BCMS ID and book title.
+      <br/>
       If submitting content by FTP account, always use BCMS ID as the 'book-submit-id' in the meta.xml file.
     `
     } else {
       content = `
-      A new book named ${bookTitle} with bcms${alias} has been created in your organization ${organisation.name}.
+      A new book named <i>${bookTitle}</i> with bcms${alias} has been created in your organization <i>${organisation.name}</i>.
+      <br/>
       You can search for this book in the BCMS by the BCMS ID and book title.
+      <br/>
       All future FTP submissions to the book must include the same 'book-submit-id' in the meta.xml file.
     `
     }

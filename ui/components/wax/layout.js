@@ -5,6 +5,7 @@ import styled from 'styled-components'
 import { ComponentPlugin } from 'wax-prosemirror-core'
 import { grid, th } from '@pubsweet/ui-toolkit'
 import EditorElements from './EditorElements'
+import 'wax-prosemirror-core/dist/index.css'
 
 const WaxOverlays = ComponentPlugin('waxOverlays')
 
@@ -35,11 +36,6 @@ const TopMenu = styled.div`
 
   > div:not(:last-child) {
     border: none;
-    ${th('colorFurniture')};
-  }
-
-  button > svg {
-    fill: ${th('colorPrimary')};
   }
 `
 
@@ -61,17 +57,34 @@ const WaxSurfaceScroll = styled.div`
 `
 
 const EditorContainer = styled.div`
+  font-feature-settings: 'tnum';
+  font-variant: tabular-nums;
   height: 100%;
+  line-height: 1.5715;
   width: 100%;
 
   .ProseMirror {
     border-top: none;
+    counter-reset: footnote 0;
+    font-feature-settings: 'liga' 0;
+    font-size: ${th('fontSizeBase')};
+    font-variant-ligatures: none;
+    line-height: 12px;
     margin-right: ${grid(1)};
+    overflow-x: auto;
     padding: ${grid(1)};
+    white-space: pre;
+    width: 497px;
+    word-wrap: break-word;
   }
 `
 
 const TopBar = ComponentPlugin('topBar')
+
+// pending fix in wax
+const OverlayWrapper = styled.div`
+  z-index: 9;
+`
 
 const Layout = ({ editor }) => (
   <Wrapper>
@@ -82,10 +95,12 @@ const Layout = ({ editor }) => (
       <EditorArea>
         <WaxSurfaceScroll>
           <EditorContainer>{editor}</EditorContainer>
+          <OverlayWrapper>
+            <WaxOverlays />
+          </OverlayWrapper>
         </WaxSurfaceScroll>
       </EditorArea>
     </Main>
-    <WaxOverlays />
   </Wrapper>
 )
 

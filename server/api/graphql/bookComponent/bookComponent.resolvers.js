@@ -17,7 +17,7 @@ const { useTransaction } = require('@coko/server')
 const {
   Book,
   BookComponent,
-  BookComponentFile,
+  FileVersion,
   Channel,
   Division,
   File,
@@ -83,7 +83,7 @@ const getChaptersOverview = async (_, args, ctx) => {
 
     results[i].notification = await NcbiNotificationMessage.query()
       .findOne({
-        bookComponentId: results[i].id,
+        bcmsId: results[i].alias,
       })
       .orderByRaw('"ncbi_notification_messages"."created" desc')
 
@@ -109,7 +109,7 @@ const getChaptersOverview = async (_, args, ctx) => {
 }
 
 const deleteFile = async (_, { versionName, parentId }) => {
-  const deletedBookComponentFile = await BookComponentFile.query()
+  const deletedBookComponentFile = await FileVersion.query()
     .skipUndefined()
     .delete()
     .where({
@@ -331,7 +331,7 @@ const submitBookComponents = async (_, { bookComponents }, context) => {
         }
 
         const fileIds = bcf.map(bcVer => {
-          bcFileMapper[bcVer.fileId] = bc.id
+          bcFileMapper[bcVer.fileId] = bc.alias
           return bcVer.fileId
         })
 
@@ -401,10 +401,10 @@ const submitBookComponents = async (_, { bookComponents }, context) => {
         },
       })
 
-      data.bookComponentId = bcFileMapper[data.files[0].id]
+      data.bcmsId = bcFileMapper[data.files[0].id]
 
       const chapter = new Chapter({
-        id: bcFileMapper[data.files[0].id],
+        alias: bcFileMapper[data.files[0].id],
         transaction: trx,
         currentUser: context.user,
       })
@@ -590,21 +590,20 @@ const publishBookComponents = async (_, { bookComponent }, ctx) => {
   return publishedBookComponents.filter(d => !!d)
 }
 
-const retry = async (_, { bookComponents }, ctx) => {
+const retry = async (_, { bcmsid }, ctx) => {
   // eslint-disable-next-line no-plusplus
-  for (let i = 0, len = bookComponents.length; i < len; i++) {
+  for (let i = 0, len = bcmsid.length; i < len; i++) {
     // eslint-disable-next-line no-shadow
     const { retry } = await NcbiNotificationMessage.query().findOne({
-      bookComponentId: bookComponents[i],
+      bcmsId: bcmsid[i],
     })
 
     await NcbiNotificationMessage.query()
       .patch({ retry: parseInt(retry || 0, 10) + 1 })
       .findOne({
-        bookComponentId: bookComponents[i],
+        bcmsId: bcmsid[i],
       })
       .orderBy('created', 'desc')
-      .debug()
   }
 
   return []
@@ -666,7 +665,7 @@ module.exports = {
       if (bookComponent.componentType === 'part') return []
 
       return await BookComponent.getFiles()
-        .where({ 'book_component_files.category': 'review' })
+        .where({ 'file_versions.category': 'review' })
         .for([bookComponent.id])
     },
     async reviewsResponse(bookComponent) {
@@ -678,43 +677,43 @@ module.exports = {
     },
     async supplementaryFiles(bookComponent) {
       return await BookComponent.getFiles()
-        .where({ 'book_component_files.category': 'supplement' })
+        .where({ 'file_versions.category': 'supplement' })
         .for(bookComponent.id)
-        .orderByRaw('book_component_files.version_name::int desc')
+        .orderByRaw('file_versions.version_name::int desc')
     },
     async pdf(bookComponent) {
       return await BookComponent.getFiles()
-        .where({ 'book_component_files.category': 'pdf' })
+        .where({ 'file_versions.category': 'pdf' })
         .for(bookComponent.id)
-        .orderByRaw('book_component_files.version_name::int desc')
+        .orderByRaw('file_versions.version_name::int desc')
     },
     async images(bookComponent) {
       return await BookComponent.getFiles()
-        .where({ 'book_component_files.category': 'image' })
+        .where({ 'file_versions.category': 'image' })
         .for(bookComponent.id)
-        .orderByRaw('book_component_files.version_name::int desc')
+        .orderByRaw('file_versions.version_name::int desc')
     },
     async supportFiles(bookComponent) {
       return await BookComponent.getFiles()
-        .where({ 'book_component_files.category': 'support' })
+        .where({ 'file_versions.category': 'support' })
         .for(bookComponent.id)
-        .orderByRaw('book_component_files.version_name::int desc')
+        .orderByRaw('file_versions.version_name::int desc')
     },
     async convertedFile(bookComponent) {
       return await BookComponent.getFiles()
-        .where({ 'book_component_files.category': 'converted' })
+        .where({ 'file_versions.category': 'converted' })
         .for(bookComponent.id)
-        .orderByRaw('book_component_files.version_name::int desc')
+        .orderByRaw('file_versions.version_name::int desc')
     },
     async sourceFiles(bookComponent, _, ctx) {
       return await BookComponent.getFiles()
-        .where({ 'book_component_files.category': 'source' })
+        .where({ 'file_versions.category': 'source' })
         .for(bookComponent)
-        .orderByRaw('book_component_files.version_name::int desc')
+        .orderByRaw('file_versions.version_name::int desc')
     },
     async errors(bookComponent, _, ctx) {
       const errorslist = await Errors.query()
-        .where({ bookComponentId: bookComponent.id, history: false })
+        .where({ bcmsId: bookComponent.alias, history: false })
         .orderBy('created')
 
       return errorslist

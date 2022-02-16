@@ -166,7 +166,7 @@ const bookComponent = `
       severity
       assignee
       message
-      bookComponentId
+      bcmsId
   }
 `
 
@@ -286,7 +286,7 @@ const GET_BOOK_USERS = gql`
           severity
           assignee
           message
-          bookComponentId
+          bcmsId
         }
         sourceFiles {
           id
@@ -350,6 +350,29 @@ const GET_BOOK_USERS = gql`
           id
           username
         }      
+      }
+       
+ toc{
+        id    
+        updated  
+        versionName 
+        status 
+        publishedDate  
+        tocFiles {
+          id
+          status
+          id
+          created
+          updated
+        }
+       alias 
+      errors {
+        id
+        noticeTypeName
+        severity
+        assignee
+        message
+      }
       }
       parts {
         id
@@ -472,6 +495,7 @@ const GET_BOOK_USERS = gql`
           number
         }
         isbn
+        issn
         licenseStatement
         licenseType
         notes {
@@ -558,6 +582,7 @@ const UPDATE_BOOK = gql`
           number
         }
         isbn
+        issn
         licenseStatement
         licenseType
         openAccess
@@ -923,8 +948,8 @@ mutation publishBookComponents(
 `
 
 const RETRY = gql`
-  mutation retry($bookComponents: [ID!]) {
-    retry(bookComponents: $bookComponents) {
+  mutation retry($bcmsid: [Int!]) {
+    retry(bcmsid: $bcmsid) {
       ${bookComponent}
     }
   }
@@ -1085,8 +1110,8 @@ const MESSAGES_SUBSCRIPTION = gql`
 `
 
 const GET_BOOK_COMPONENT_ERRORS = gql`
-  query getErrors($bookComponentId: ID, $showHistory: Boolean) {
-    getErrors(bookComponentId: $bookComponentId, showHistory: $showHistory) {
+  query getErrors($bcmsId: Int, $showHistory: Boolean) {
+    getErrors(bcmsId: $bcmsId, showHistory: $showHistory) {
       id
       jobId
       sessionId
@@ -1099,7 +1124,6 @@ const GET_BOOK_COMPONENT_ERRORS = gql`
         severity
         assignee
         message
-        bookComponentId
       }
     }
   }

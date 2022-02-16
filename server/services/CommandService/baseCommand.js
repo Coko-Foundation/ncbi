@@ -21,8 +21,14 @@ class BaseCommand {
         `Validation Failure for command: ${commandEntity.title()}`,
       )
     } else {
-      logger.info(`Start execution of ${commandEntity.title()} - ${command}`)
-      response = await commandEntity.run()
+      try {
+        logger.info(`Start execution of ${commandEntity.title()} - ${command}`)
+
+        response = await commandEntity.run()
+      } catch (e) {
+        logger.error(e)
+        throw new Error(`Running command: ${commandEntity.title()} Failed`)
+      }
     }
 
     return response

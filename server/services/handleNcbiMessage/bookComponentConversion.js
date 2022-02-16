@@ -20,26 +20,27 @@ class BookComponentConversion extends HandleNcbiMessage {
 
     const parsedData = await this.extractDatafromConvertedFile()
 
-    const { bookComponentId } = await NcbiNotificationMessage.query(
-      this.trx,
-    ).findOne({
-      jobId: this.notification.data.id,
-    })
+    const { bcmsId } = await NcbiNotificationMessage.query(this.trx)
+      .findOne({
+        jobId: this.notification.data.id,
+      })
+      .throwIfNotFound()
 
     const {
+      id,
       bookId,
       metadata,
       ownerId,
       title,
       componentType,
       abstract,
-    } = await BookComponent.query(this.trx).findOne({
-      id: bookComponentId,
-    })
+    } = await BookComponent.query(this.trx)
+      .findOne({ alias: bcmsId })
+      .throwIfNotFound()
 
-    const book = await Book.query(this.transaction).findOne({
-      id: bookId,
-    })
+    const book = await Book.query(this.trx)
+      .findOne({ id: bookId })
+      .throwIfNotFound()
 
     const status = book.workflow === 'pdf' ? 'tagging' : 'converting'
 
@@ -51,7 +52,7 @@ class BookComponentConversion extends HandleNcbiMessage {
             : '',
           componentType: parsedData.type,
           files: await this.transformFiles(this.notification.data.id, ownerId),
-          id: bookComponentId,
+          id,
           metadata: {
             ...metadata,
             abstractId: parsedData.metadata.abstract
@@ -65,6 +66,8 @@ class BookComponentConversion extends HandleNcbiMessage {
             date_updated: await parsedData.metadata.date_updated,
             date_revised: await parsedData.metadata.date_revised,
             date_publication: await parsedData.metadata.date_publication,
+            date_publication_format: await parsedData.metadata
+              .date_publication_format,
             fileId: metadata.fileId,
             filename: metadata.filename,
             section_titles: (
@@ -89,7 +92,7 @@ class BookComponentConversion extends HandleNcbiMessage {
         })
       : new Chapter({
           transaction: this.trx,
-          id: bookComponentId,
+          id,
           metadata,
           title,
           abstract,

@@ -7,9 +7,9 @@ type Error {
   timestamp: String
   created: DateTime
   errorType: String
-  bookComponentId: ID
   errorCategory: String
   jobId: String
+  bcmsId: String
 }
 
 type JobReportError {
@@ -25,5 +25,5 @@ type JobReportError {
 }
 
 extend type Query {
-  getErrors(bookComponentId: ID, showHistory: Boolean): [JobReportError]
+  getErrors(bcmsId: Int, showHistory: Boolean): [JobReportError]
 }

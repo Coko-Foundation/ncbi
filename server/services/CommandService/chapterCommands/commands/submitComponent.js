@@ -1,21 +1,21 @@
-const { BookComponent, BookComponentFile, Book } = require('@pubsweet/models')
+const { BookComponent, FileVersion, Book } = require('@pubsweet/models')
 const StatusService = require('../../../statusService/statusService')
 
 class SubmitComponent {
   constructor(data) {
-    this.id = data.id
+    this.alias = data.alias
     this.transaction = data.transaction || null
     this.currentUser = data.currentUser || null
   }
 
   // eslint-disable-next-line class-methods-use-this
   title() {
-    return `Chapter Submit Command for bookComponent ${this.id}`
+    return `Chapter Submit Command for bookComponent alias: ${this.alias}`
   }
 
   async run() {
     const bookComponent = await BookComponent.query(this.transaction).findOne({
-      id: this.id,
+      alias: this.alias,
     })
 
     const book = await Book.query(this.transaction).findOne({
@@ -37,7 +37,7 @@ class SubmitComponent {
       this.transaction,
     )
 
-    await BookComponentFile.query(this.transaction)
+    await FileVersion.query(this.transaction)
       .patch({ status })
       .whereIn(
         'id',

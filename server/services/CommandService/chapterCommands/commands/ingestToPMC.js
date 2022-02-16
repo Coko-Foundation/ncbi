@@ -2,7 +2,7 @@
 /* eslint-disable no-await-in-loop */
 const {
   Book,
-  BookComponentFile,
+  FileVersion,
   BookComponent,
   SourceConvertedFile,
 } = require('@pubsweet/models')
@@ -120,7 +120,7 @@ class IngestToPMC {
         throw new Error(data.error)
       }
 
-      data.bookComponentId = this.bookComponent.id
+      data.bcmsId = this.bookComponent.alias
       // eslint-disable-next-line no-await-in-loop
       msg = await iteration.next()
     }
@@ -156,7 +156,7 @@ class IngestToPMC {
       transaction: this.transaction,
     })
 
-    await BookComponentFile.query(this.transaction)
+    await FileVersion.query(this.transaction)
       .patch({ status })
       .whereIn('id', filesUpdate)
 

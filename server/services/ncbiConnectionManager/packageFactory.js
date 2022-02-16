@@ -23,7 +23,9 @@ class PackageFactory {
     } else if (packageType === 'coverPreview') {
       packageInstance = new CoverPreview(options)
     } else if (packageType === 'tocPreview') {
-      packageInstance = new TocPreview(options)
+      packageInstance = options.isCollection
+        ? new WholeBookPreview(options)
+        : new TocPreview(options)
     } else if (packageType === 'xmlConversion') {
       packageInstance = new ChapterXmlConversion(options)
     } else if (packageType === 'wholeBookXmlConversion') {

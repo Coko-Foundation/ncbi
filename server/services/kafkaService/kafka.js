@@ -13,6 +13,8 @@ const FtpSubmitPackage = require('../handleNcbiMessage/ftpSubmitPackage')
 const ConversionError = require('../handleNcbiMessage/error/ConversionError')
 const PreviewError = require('../handleNcbiMessage/error/PreviewError')
 const SubmissionError = require('../handleNcbiMessage/error/SubmissionError')
+const TocError = require('../handleNcbiMessage/error/TocError')
+const TocPreview = require('../handleNcbiMessage/tocPreview')
 
 const entity = {
   ChapterXmlConversion,
@@ -21,12 +23,14 @@ const entity = {
   BookComponentPreview,
   FtpSubmitPackage,
   PdfConversion,
+  TocPreview,
 }
 
 const errors = {
   ConversionError,
   PreviewError,
   SubmissionError,
+  TocError,
 }
 
 const REST_PROXY_KAFKA_URL = 'https://test.ncbi.nlm.nih.gov/books/kafka'
@@ -45,9 +49,16 @@ const make = async args => {
     )}`,
   )
 
-  const kafka = new KafkaRest({ url: REST_PROXY_KAFKA_URL, version: 2 })
+  let streamConsumerWord = null
 
-  const streamConsumerWord = new StreamConsumer(kafka, { topics: args })
+  try {
+    const kafka = new KafkaRest({ url: REST_PROXY_KAFKA_URL, version: 2 })
+    streamConsumerWord = new StreamConsumer(kafka, { topics: args })
+  } catch (e) {
+    // eslint-disable-next-line promise/param-names
+    await new Promise(r => setTimeout(r, RESTART_MILLISECONDS))
+    await make(args)
+  }
 
   const restart = async () => {
     if (!restarting) {
@@ -88,10 +99,16 @@ const make = async args => {
             `kafka setup entity to topic ${args[i].topic}-${streamConsumerWord.options.consumerGroup}`,
           )
 
+          logger.debug(
+            `Class Instantiation ${args[i].route} - ${entity[args[i].route]}`,
+          )
+
           streamConsumerWord.setupStreamToEntity(
-            entity[args[i].route],
+            args[i].route ? entity[args[i].route] : null,
+            args[i].conditionalRoute ? args[i].conditionalRoute : null,
             args[i].topic,
-            errors[args[i].error],
+            args[i].error ? errors[args[i].error] : null,
+            args[i].conditionalError ? args[i].conditionalError : null,
             args[i].route,
             restart,
           )
@@ -123,8 +140,16 @@ const makeOptions = [
   },
   {
     topic: 'ingest_book_wholebook_receipt',
-    route: 'BookComponentPreview',
-    error: 'PreviewError',
+    route: null,
+    conditionalRoute: data =>
+      data.packageType === 'tocPreview'
+        ? new TocPreview()
+        : new BookComponentPreview(),
+    error: null,
+    conditionalError: (data, ent) =>
+      data.packageType === 'tocPreview'
+        ? new TocError(ent)
+        : new PreviewError(ent),
   },
   {
     topic: 'submit_package_receipt',
@@ -145,6 +170,11 @@ const makeOptions = [
     topic: 'submit_apex_package_receipt',
     route: 'PdfConversion',
     error: 'ConversionError',
+  },
+  {
+    topic: 'cover_receipt',
+    route: 'CoverPreview',
+    error: 'PreviewError',
   },
 ]
 

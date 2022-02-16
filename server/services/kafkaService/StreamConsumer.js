@@ -117,10 +117,16 @@ class StreamConsumer {
     }
   }
 
-  setupStreamToEntity(Entity, topic, Error, route, restart) {
+  setupStreamToEntity(
+    Entity,
+    conditionalRoute,
+    topic,
+    Errors,
+    conditionalError,
+    route,
+    restart,
+  ) {
     this.stream[topic].on('data', async msgs => {
-      const entity = new Entity()
-
       for (let i = 0; i < msgs.length; i++) {
         const data = (msgs[i].value || '').toString('utf8')
 
@@ -132,58 +138,81 @@ class StreamConsumer {
 
         const savedActivity = await activitylog.save()
 
-        logger.info(
-          `kafka Got Message from ncbi server topic: ${topic} data: ${data}`,
-        )
+        logger.info(`Incoming msg from ncbi topic: ${topic} data: ${data}`)
 
         // Parse Message
-        const ncbiParse = new NcbiParse(topic)
+        try {
+          const ncbiParse = new NcbiParse(topic)
 
-        const notification = await ncbiParse.parseMessage(data)
+          const notification = await ncbiParse.parseMessage(data)
 
-        if (notification && (await entity.validateMessage(notification))) {
-          entity.setNotification(ncbiParse)
+          let entity = null
 
-          await ActivityLog.query()
-            .patch({
-              objectId: notification.id,
-            })
-            .findOne({
-              id: savedActivity.id,
-            })
+          try {
+            entity =
+              Entity === null && conditionalRoute != null
+                ? conditionalRoute(notification)
+                : new Entity()
+          } catch (e) {
+            logger.error(`Entity is not a Class ${topic} data: ${data}`)
+          }
 
-          const eventData = await useTransaction(async trx => {
-            entity.setTransaction(trx)
-            logger.info(`kafka Start extract files of notification`)
+          if (await entity.validateMessage(notification)) {
+            entity.setNotification(ncbiParse)
 
-            const extractFiles = ExtractFactory.create(entity, trx)
+            await ActivityLog.query()
+              .patch({
+                objectId: notification.id,
+              })
+              .findOne({
+                id: savedActivity.id,
+              })
 
-            if (extractFiles) {
-              await extractFiles.start()
-              entity.setExtract(extractFiles)
+            let eventData = {}
+
+            try {
+              // eslint-disable-next-line no-loop-func
+              eventData = await useTransaction(async trx => {
+                entity.setTransaction(trx)
+                logger.info(`kafka Start extract files of notification`)
+
+                const extractFiles = ExtractFactory.create(entity, trx)
+
+                if (extractFiles) {
+                  await extractFiles.start()
+                  entity.setExtract(extractFiles)
+                }
+
+                logger.info(`Extracting files finished successfully`)
+
+                const result = await entity.handleMessage()
+
+                const errors =
+                  Errors === null && conditionalError != null
+                    ? conditionalError(notification, entity)
+                    : new Errors(entity)
+
+                await errors.handleError()
+
+                await entity.messageProcessed()
+
+                return result
+              })
+            } catch (e) {
+              logger.error(` HandleMessage Error ${e}`)
+              return false
             }
 
-            logger.info(`Extracting files finished successfully`)
-
-            const result = await entity.handleMessage()
-
-            const errors = new Error(entity)
-            await errors.handleError()
-
-            await entity.messageProcessed()
-
-            return result
-          })
-
-          Events.notify(`${route}End`, eventData)
-        } else {
-          logger.info(
-            `Notification is not for this app ${JSON.stringify(
-              ncbiParse.data,
-            )}`,
-          )
+            if (route) {
+              Events.notify(`${route}End`, eventData)
+            }
+          }
+        } catch (e) {
+          logger.error(e)
         }
       }
+
+      return false
     })
 
     // eslint-disable-next-line handle-callback-err

@@ -21,7 +21,9 @@ class PubDate extends XmlBuilder {
     const { day, year, month } = this.data.pubDate.date
 
     let content = ''
-    if (day) content = `${content}<day>${day}</day>`
+    // Don't emit a day tag on a range - we only have months and years
+    if (day && this.data.pubDate.dateType !== 'pubr')
+      content = `${content}<day>${day}</day>`
     if (month) content = `${content}<month>${month}</month>`
     if (year) content = `${content}<year>${year}</year>`
 

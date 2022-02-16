@@ -12,7 +12,7 @@ class BookXmlConversion extends BookComponentConversion {
   remoteFolderPath = '/convert/xml/book/out'
 
   async handleMessage() {
-    const dataConversion = super.handleMessage()
+    const dataConversion = await super.handleMessage()
     const parsedData = await this.extractDatafromConvertedFile()
 
     const notificationData = await NcbiNotificationMessage.query().findOne({
@@ -20,7 +20,7 @@ class BookXmlConversion extends BookComponentConversion {
     })
 
     const { bookId } = await BookComponent.query().findOne({
-      id: notificationData.bookComponentId,
+      alias: notificationData.bcmsId,
     })
 
     if (parsedData) {

@@ -6,7 +6,7 @@ const pick = require('lodash/pick')
 const omit = require('lodash/omit')
 const merge = require('lodash/merge')
 
-const { Collection, Organisation } = require('@pubsweet/models')
+const { Collection, Organisation, Toc } = require('@pubsweet/models')
 const { logger } = require('@coko/server')
 
 const { domainRequest } = require('../../../axiosService')
@@ -42,6 +42,14 @@ class CreateCollectionCommand {
         ownerId: this.data.user,
       })
       .returning('*')
+
+    await Toc.query(this.transaction).insertAndFetch({
+      bookId: null,
+      collectionId: id,
+      status: 'unpublished',
+      title: 'Table of contents',
+      ownerId: this.data.user,
+    })
 
     const organisation = await Organisation.query(this.transaction).findOne({
       id: this.data.organisationId,

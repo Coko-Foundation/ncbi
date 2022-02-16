@@ -29,11 +29,9 @@ class BookComponentPreview extends HandleNcbiMessage {
   async handleMessage() {
     const pubsub = await getPubsub()
 
-    const { bookComponentId, options } = await NcbiNotificationMessage.query(
+    const { bcmsId, options } = await NcbiNotificationMessage.query(
       this.trx,
-    ).findOne({
-      jobId: this.notification.data.id,
-    })
+    ).findOne({ jobId: this.notification.data.id })
 
     let status = this.notification.hasErrors() ? 'loading-errors' : 'preview'
 
@@ -43,7 +41,7 @@ class BookComponentPreview extends HandleNcbiMessage {
 
     const bookComponent = await BookComponent.query(this.trx)
       .findOne({
-        id: bookComponentId,
+        alias: bcmsId,
       })
       .throwIfNotFound()
 
@@ -59,8 +57,12 @@ class BookComponentPreview extends HandleNcbiMessage {
     }
 
     this.bookComponent = await BookComponent.query(this.trx)
-      .patch(updateData)
+      .patch({
+        status: this.notification.hasErrors() ? 'loading-errors' : 'preview',
+        metadata: bookComponent.metadata,
+      })
       .findOne({ id: bookComponent.id })
+      .returning('*')
 
     const chapterUpdate = new Chapter({
       status,

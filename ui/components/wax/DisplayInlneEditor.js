@@ -1,6 +1,7 @@
 import React from 'react'
 import PropTypes from 'prop-types'
 import styled from 'styled-components'
+import { th } from '@pubsweet/ui-toolkit'
 
 import { Wax } from 'wax-prosemirror-core'
 
@@ -11,6 +12,19 @@ const Wrapper = styled.div`
 
   > div {
     display: inline;
+  }
+
+  .ProseMirror {
+    border-top: none;
+    counter-reset: footnote 0;
+    font-feature-settings: 'liga' 0;
+    font-size: ${th('fontSizeBase')};
+    font-variant-ligatures: none;
+    line-height: 12px;
+    overflow-x: auto;
+    white-space: pre;
+    width: 497px;
+    word-wrap: break-word;
   }
 `
 

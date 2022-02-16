@@ -19,6 +19,7 @@ const {
   integerNullable,
   string,
   stringNullable,
+  stringNullableDefaultNull,
 } = require('../_helpers/types')
 
 class Book extends BaseModel {
@@ -116,7 +117,7 @@ class Book extends BaseModel {
         bookSubmitId: stringNullable,
         collectionId: idNullable,
         divisions: {
-          type: 'array',
+          type: ['array', 'null'],
           default: [],
           items: idNullable,
         },
@@ -140,6 +141,7 @@ class Book extends BaseModel {
             editor: [],
             grants: [],
             isbn: '',
+            issn: '',
             language: 'en',
             licenseStatement: '',
             licenseType: '',
@@ -272,6 +274,7 @@ class Book extends BaseModel {
               },
             },
             isbn: string,
+            issn: stringNullableDefaultNull,
             language: string,
             licenseStatement: stringNullable,
             licenseType: stringNullable,
@@ -630,9 +633,9 @@ class Book extends BaseModel {
     return (bcs = await Promise.all(
       (bcs || []).map(async bookComponent => {
         bookComponent.convertedFile = await BookComponent.getFiles()
-          .where({ 'book_component_files.category': 'converted' })
+          .where({ 'file_versions.category': 'converted' })
           .for(bookComponent.id)
-          .orderByRaw('book_component_files.version_name::int desc')
+          .orderByRaw('file_versions.version_name::int desc')
 
         return bookComponent
       }),
@@ -695,6 +698,7 @@ class Book extends BaseModel {
 
   static async create({ transaction, ...data }) {
     const { model: Division } = require('../division')
+    const { model: Toc } = require('../toc')
     // Create Book
     const book = new Book(data)
     const savedBook = await book.save(transaction)
@@ -731,6 +735,17 @@ class Book extends BaseModel {
           }),
       ),
     )
+
+    // create toc
+    if (data.settings.chapterIndependently) {
+      await Toc.query(transaction).insertAndFetch({
+        bookId: book.id,
+        collectionId: null,
+        status: 'unpublished',
+        title: 'Table of contents',
+        ownerId: this.userId,
+      })
+    }
 
     return savedBook
   }

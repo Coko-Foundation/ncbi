@@ -493,6 +493,7 @@ const BookSettings = props => {
                       field={{ name: 'collection', value: collection }}
                       form={formProps}
                       hasHtmlLabels
+                      isClearable
                       isSearchable={false}
                       label="Submit to collection"
                       options={collectionOptions}

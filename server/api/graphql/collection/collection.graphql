@@ -13,6 +13,7 @@ type Collection {
   organisation: Organisation
   settings: SettingsCollection
   status: String
+  toc: Toc
   title: String!
   updated: DateTime
   workflow: String

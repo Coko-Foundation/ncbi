@@ -1,4 +1,4 @@
-const { Book, BookComponentFile } = require('@pubsweet/models')
+const { Book, FileVersion } = require('@pubsweet/models')
 const BaseCommand = require('../baseCommand')
 
 const {
@@ -49,16 +49,14 @@ class Chapter extends BaseCommand {
     const createdBookComponent = { data: {}, action: '' }
 
     if (bookComponent) {
-      const latestBookComponentFile = await BookComponentFile.query(
-        data.transaction,
-      )
+      const latestBookComponentFile = await FileVersion.query(data.transaction)
         .select(['*'])
-        .distinctOn('book_component_files.parent_id')
+        .distinctOn('file_versions.parent_id')
         .joinEager('file')
         .where({
           bookComponentId: bookComponent.id,
           status: 'new-upload',
-          'book_component_files.category': data.category,
+          'file_versions.category': data.category,
         })
         .andWhere(builder => {
           builder.where(
@@ -68,7 +66,7 @@ class Chapter extends BaseCommand {
           )
         })
         .orderByRaw(
-          '"book_component_files"."parent_id" , "book_component_files"."created" desc',
+          '"file_versions"."parent_id" , "file_versions"."created" desc',
         )
 
       if (latestBookComponentFile.length > 0) {

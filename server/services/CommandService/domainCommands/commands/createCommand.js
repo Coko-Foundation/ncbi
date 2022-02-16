@@ -13,8 +13,6 @@ const {
   BookSettingsTemplate,
   Collection,
   Organisation,
-  BookComponent,
-  Division,
 } = require('@pubsweet/models')
 
 const { logger } = require('@coko/server')
@@ -114,12 +112,12 @@ class CreateCommand {
 
     if (status === 201) {
       // GET DOMAIN VALUES
-      const { data: detailsData } = await domainRequest(
+      const { status: domainStatus, data: detailsData } = await domainRequest(
         `domains/${domainId}`,
         'GET',
       )
 
-      if (detailsData.meta.status !== 'ok') {
+      if (domainStatus >= 400) {
         logger.error(detailsData.body)
         throw new Error('Get domain details request failed')
       }
@@ -167,13 +165,13 @@ class CreateCommand {
           extraPatchData,
         )
 
-        const { data: updatedData } = await domainRequest(
+        const { status: patchStatus, data: updatedData } = await domainRequest(
           `domains/${domainId}/`,
           'PATCH',
           extraPatchDomainData,
         )
 
-        if (updatedData.meta && updatedData.meta.status !== 'ok') {
+        if (patchStatus >= 400) {
           logger.error(updatedData.body)
           throw new Error('Update domain request failed')
         }
@@ -219,23 +217,6 @@ class CreateCommand {
         .patch(patchData)
         .findById(id)
         .returning('*')
-
-      // CREATE TOC FOR CHAPTER PROCCESSED BOOKS
-      if (submissionType === 'chapterProcessed') {
-        const division = await Division.query(this.transaction).findOne({
-          bookId: id,
-          label: 'frontMatter',
-        })
-
-        await BookComponent.query(this.transaction).insertAndFetch({
-          bookId: id,
-          componentType: 'toc',
-          status: 'unpublished',
-          title: 'Table of contents',
-          divisionId: division.id,
-          ownerId: this.userId,
-        })
-      }
 
       // HANDLE BOOK BELONGING TO COLLECTION
       if (this.data.collectionId) {

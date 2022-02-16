@@ -13,6 +13,18 @@ class TocEntry extends XmlBuilder {
   }
 
   get children() {
+    // We need to fudge up 'collaborativeAuthors' array to shove
+    // the data into a key 'givenName' , to match the data structure
+    // at the book level metadata.
+    // c.f ContribGroup, and contrib
+    if (this.data.toc.metadata.collaborativeAuthors) {
+      this.data.toc.metadata.collaborativeAuthors = this.data.toc.metadata.collaborativeAuthors.map(
+        cauthor => {
+          return { givenName: cauthor }
+        },
+      )
+    }
+
     const contribgroup = ContribGroup.contribGroupData(
       this.data.toc.metadata,
       this.context,
@@ -58,6 +70,19 @@ class TocEntry extends XmlBuilder {
       subTitle = `<subtitle>${this.data.toc.metadata.sub_title}</subtitle>`
     }
 
+    let datePublicationFormatToken = 'ppub'
+
+    switch (this.data.toc.metadata.date_publication_format) {
+      case 'print':
+        datePublicationFormatToken = 'ppub'
+        break
+      case 'electronic':
+        datePublicationFormatToken = 'epub'
+        break
+      default:
+        break
+    }
+
     // Here we want to make sure months and days are leading zero formatted
     // if they are single digits
     chapterLevelDates = `${
@@ -67,15 +92,31 @@ class TocEntry extends XmlBuilder {
             'yyyymmdd',
           )}?>`
         : ''
+    } ${
+      this.data.toc.metadata.date_updated
+        ? `<?date-updated ${dateFormat(
+            this.data.toc.metadata.date_updated,
+            'yyyymmdd',
+          )}?>`
+        : ''
+    }   ${
+      this.data.toc.metadata.date_revised
+        ? `<?date-revised ${dateFormat(
+            this.data.toc.metadata.date_revised,
+            'yyyymmdd',
+          )}?>`
+        : ''
     }
-      ${
-        this.data.toc.metadata.date_updated
-          ? `<?date-updated ${dateFormat(
-              this.data.toc.metadata.date_updated,
-              'yyyymmdd',
-            )}?>`
-          : ''
-      }`
+        ${
+          this.data.toc.metadata.date_publication
+            ? `<?${datePublicationFormatToken} ${dateFormat(
+                this.data.toc.metadata.date_publication,
+                'yyyymmdd',
+              )}?>`
+            : ''
+        }
+    
+    `
 
     if (this.data.toc.metadata.abstractTitle) {
       abstractTocEntry = `<toc-entry><title>${(

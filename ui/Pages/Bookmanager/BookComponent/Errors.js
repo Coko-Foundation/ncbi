@@ -88,7 +88,7 @@ const Errors = ({ book, values }) => {
 
   const { data } = useQuery(query.GET_BOOK_COMPONENT_ERRORS, {
     variables: {
-      bookComponentId: values.id,
+      bcmsId: parseInt(values.alias.slice(4), 10),
       showHistory,
     },
   })

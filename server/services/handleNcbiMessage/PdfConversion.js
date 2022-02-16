@@ -10,26 +10,32 @@ class PdfConversion extends BookComponentConversion {
   remoteFolderPath = '/submit'
 
   async handleMessage() {
-    const dataConversion = super.handleMessage()
+    const dataConversion = await super.handleMessage()
 
     if (!this.notification.data.chapter) {
       // eslint-disable-next-line no-restricted-syntax
 
       const parsedData = await this.extractDatafromConvertedFile()
 
-      const notificationData = await NcbiNotificationMessage.query().findOne({
-        jobId: this.notification.data.id,
-      })
+      const notificationData = await NcbiNotificationMessage.query(this.trx)
+        .findOne({
+          jobId: this.notification.data.id,
+        })
+        .throwIfNotFound()
 
-      const { bookId } = await BookComponent.query().findOne({
-        id: notificationData.bookComponentId,
-      })
+      if (notificationData.bcmsId) {
+        const bookComponent = await BookComponent.query(this.trx)
+          .findOne({
+            alias: notificationData.bcmsId,
+          })
+          .throwIfNotFound()
 
-      if (parsedData) {
-        await Book.query(this.trx)
-          .patch({ title: parsedData.metadata.title })
-          .findOne({ id: bookId })
-          .debug()
+        if (parsedData) {
+          await Book.query(this.trx)
+            .patch({ title: parsedData.metadata.title })
+            .findOne({ id: bookComponent.bookId })
+            .throwIfNotFound()
+        }
       }
     }
 
