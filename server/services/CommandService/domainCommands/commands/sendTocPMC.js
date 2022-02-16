@@ -1,14 +1,14 @@
 /* eslint-disable no-await-in-loop */
-const { Book, File, BookComponent } = require('@pubsweet/models')
+const { Book, File, Toc, Collection } = require('@pubsweet/models')
 const { useTransaction } = require('@coko/server')
 
 const PackageCollection = require('../../../ncbiConnectionManager/packageCollection')
 
 class SendTocPmcCommand {
-  constructor({ bookComponent }) {
-    this.bookComponent = bookComponent || null
+  constructor({ toc }) {
+    this.toc = toc || null
     this.tocs = []
-    this.scheduled = !bookComponent
+    this.scheduled = !toc
   }
 
   // eslint-disable-next-line class-methods-use-this
@@ -18,12 +18,10 @@ class SendTocPmcCommand {
 
   // eslint-disable-next-line class-methods-use-this
   async run() {
-    if (this.bookComponent) {
-      this.tocs.push(this.bookComponent)
+    if (this.toc) {
+      this.tocs.push(this.toc)
     } else {
-      this.tocs = await BookComponent.query().where({
-        componentType: 'toc',
-      })
+      this.tocs = await Toc.query().whereNotNull('book_id')
     }
 
     await this.sendToc()
@@ -36,33 +34,42 @@ class SendTocPmcCommand {
     // Find TOC XML FILES
     // eslint-disable-next-line no-plusplus
     for (let i = 0, len = tocs.length; i < len; i++) {
-      const [convertedFile] = await BookComponent.latestComponentFiles(
+      const [convertedFile] = await Toc.latestComponentFiles(
         tocs[i],
         'converted',
       )
 
       if (convertedFile) {
-        const { fileCover, domain } = await Book.query().findOne({
-          id: tocs[i].bookId,
-        })
+        let tocEntity = {}
+
+        if (tocs[i].bookId) {
+          tocEntity = await Book.query().findOne({
+            id: tocs[i].bookId,
+          })
+        } else if (tocs[i].collectionId) {
+          tocEntity = await Collection.query().findOne({
+            id: tocs[i].collectionId,
+          })
+        }
 
         let files = []
 
         if (this.scheduled) {
           files = await File.query().whereRaw(
             "id = ? and updated > now() - interval '1 day' or id = ?",
-            [convertedFile.fileId, (fileCover || {}).id || null],
+            [convertedFile.fileId, (tocEntity.fileCover || {}).id || null],
           )
         } else {
           files = await File.query().whereIn('id', [
             convertedFile.fileId,
-            (fileCover || {}).id || null,
+            (tocEntity.fileCover || {}).id || null,
           ])
         }
 
         if (files.length) {
           updatedToc = updatedToc.concat({
-            domain,
+            isCollection: tocEntity.type === 'collection',
+            domain: tocEntity.domain,
             files,
             bcmsId: tocs[i].alias,
           })
@@ -78,6 +85,7 @@ class SendTocPmcCommand {
           'tocPreview',
           [updatedToc[i].files],
           {
+            isCollection: updatedToc[i].isCollection,
             domain: updatedToc[i].domain,
             release: true,
             target_database: 'prod',

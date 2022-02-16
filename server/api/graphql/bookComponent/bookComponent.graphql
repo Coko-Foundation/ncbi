@@ -13,14 +13,14 @@ type BookComponent {
   metadata: MetadataBookComponent
   bookComponentVersionId: ID!
   bookComponents: [ID]
-  sourceFiles: [BookComponentFile]
-  convertedFile: [BookComponentFile]
-  reviewsFiles: [BookComponentFile]
+  sourceFiles: [FileVersion]
+  convertedFile: [FileVersion]
+  reviewsFiles: [FileVersion]
   reviewsResponse: [ReviewResponse]
-  supplementaryFiles: [BookComponentFile]
-  supportFiles: [BookComponentFile]
-  images: [BookComponentFile]
-  pdf: [BookComponentFile]
+  supplementaryFiles: [FileVersion]
+  supportFiles: [FileVersion]
+  images: [FileVersion]
+  pdf: [FileVersion]
   publishedVersions: [BookComponent]
   teams: [BookComponentTeam]
   channels: [Channel!]
@@ -164,7 +164,7 @@ extend type Mutation {
     category: String
     files: [FileUploadInput!]
     id: ID!
-  ): [BookComponentFile]
+  ): [FileVersion]
   updateBookComponent(id: ID!, input: UpdateBookComponentInput): BookComponent!
   updateBookComponents(
     bookComponents: [UpdateBookComponentInput]

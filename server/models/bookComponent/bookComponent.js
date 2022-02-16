@@ -74,7 +74,7 @@ class BookComponent extends BaseModel {
 
   static get relationMappings() {
     const { model: Book } = require('../book')
-    const { model: bookComponentFileModel } = require('../bookComponentFile')
+    const { model: fileVersionModel } = require('../fileVersion')
     const { model: FileModel } = require('../file')
     const { model: Division } = require('../division')
     const { model: User } = require('../user')
@@ -99,9 +99,9 @@ class BookComponent extends BaseModel {
       files: {
         join: {
           from: 'book_component.id',
-          to: 'book_component_files.book_component_id',
+          to: 'file_versions.book_component_id',
         },
-        modelClass: bookComponentFileModel,
+        modelClass: fileVersionModel,
         relation: BaseModel.HasManyRelation,
       },
       owner: {
@@ -116,8 +116,8 @@ class BookComponent extends BaseModel {
         join: {
           from: 'book_component.id',
           through: {
-            from: 'book_component_files.book_component_id',
-            to: 'book_component_files.file_id',
+            from: 'file_versions.book_component_id',
+            to: 'file_versions.file_id',
           },
           to: 'files.id',
         },
@@ -329,7 +329,7 @@ class BookComponent extends BaseModel {
   }
 
   static async hasPublishedVersions(bookComponent, trx) {
-    const { model: BookComponentFile } = require('../bookComponentFile')
+    const { model: FileVersion } = require('../fileVersion')
 
     const BookComponentVersions = await BookComponent.publishedVersions(
       bookComponent,
@@ -337,7 +337,7 @@ class BookComponent extends BaseModel {
     )
 
     // eslint-disable-next-line no-return-await
-    return await BookComponentFile.query(trx)
+    return await FileVersion.query(trx)
       .whereIn(
         'bookComponentId',
         BookComponentVersions.map(bc => bc.id),
@@ -355,13 +355,13 @@ class BookComponent extends BaseModel {
       'files.mimeType',
       'files.name',
       'files.category',
-      'book_component_files.copied',
-      'book_component_files.tag',
-      'book_component_files.version_name',
-      'book_component_files.id as bcfId',
-      'book_component_files.parentId',
-      'book_component_files.status',
-      'book_component_files.ownerId',
+      'file_versions.copied',
+      'file_versions.tag',
+      'file_versions.version_name',
+      'file_versions.id as bcfId',
+      'file_versions.parentId',
+      'file_versions.status',
+      'file_versions.ownerId',
     ])
   }
 
@@ -374,9 +374,9 @@ class BookComponent extends BaseModel {
   }
 
   async addFile(file, category, status = null, transaction = null) {
-    const { model: BookComponentFile } = require('../bookComponentFile')
+    const { model: FileVersion } = require('../fileVersion')
 
-    const bookComponentQuery = BookComponentFile.query(transaction)
+    const bookComponentQuery = FileVersion.query(transaction)
       .alias('bookComponentFile')
       .joinEager('file')
       .where({
@@ -429,24 +429,24 @@ class BookComponent extends BaseModel {
   }
 
   static async latestComponentFiles(entity, category = null, trx) {
-    const BookComponentFile = require('../bookComponentFile/bookComponentFile')
+    const { FileVersion } = require('@pubsweet/models')
 
     const search = {
       bookComponentId: entity.id,
     }
 
     if (category) {
-      search['book_component_files.category'] = category
+      search['file_versions.category'] = category
     }
 
     // eslint-disable-next-line no-return-await
-    return await BookComponentFile.query(trx)
+    return await FileVersion.query(trx)
       .select(['*'])
-      .distinctOn('book_component_files.parent_id')
+      .distinctOn('file_versions.parent_id')
       .joinEager('file')
       .where(search)
       .orderByRaw(
-        '"book_component_files"."parent_id" , "book_component_files"."created" desc',
+        '"file_versions"."parent_id" , "file_versions"."created" desc',
       )
   }
 

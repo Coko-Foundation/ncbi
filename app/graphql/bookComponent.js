@@ -35,7 +35,7 @@ const PUBLISHED_VERSION_FIELDS = gql`
 `
 
 const COMPONENT_FILE = gql`
-  fragment bookComponentFile on BookComponentFile {
+  fragment bookComponentFile on FileVersion {
     id
     created
     updated

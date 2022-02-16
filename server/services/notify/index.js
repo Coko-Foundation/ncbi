@@ -8,6 +8,8 @@ const mapper = {
   bookCreated: ['email'],
   bookTeamUpdated: ['email'],
   bookComponentPublished: ['email'],
+  bookMetadataUpdated: ['email'],
+  collectionMetadataUpdated: ['email'],
   changesRequested: ['email'],
   collectionCreated: ['email'],
   errors: ['email'],

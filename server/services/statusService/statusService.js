@@ -11,7 +11,7 @@ class StatusService {
     if (model.type === 'bookComponent') {
       book = model.bookId || model.book_id
       bookComponent = model.id
-    } else if (model.type === 'bookComponentFiles') {
+    } else if (model.type === 'fileVersion') {
       const bc = await BookComponent.query(transaction).findOne({
         id: model.bookComponentId || model.book_component_id,
       })

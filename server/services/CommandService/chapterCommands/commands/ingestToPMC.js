@@ -2,7 +2,7 @@
 /* eslint-disable no-await-in-loop */
 const {
   Book,
-  BookComponentFile,
+  FileVersion,
   BookComponent,
   SourceConvertedFile,
 } = require('@pubsweet/models')
@@ -156,7 +156,7 @@ class IngestToPMC {
       transaction: this.transaction,
     })
 
-    await BookComponentFile.query(this.transaction)
+    await FileVersion.query(this.transaction)
       .patch({ status })
       .whereIn('id', filesUpdate)
 

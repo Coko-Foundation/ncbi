@@ -6,9 +6,7 @@ module.exports = app => {
     const { id } = req.query
     const collection = await Collection.query().findOne({ id })
 
-    const content = await XmlFactory.createCollectionXml(id)
-
-    // console.log(collection)
+    const content = await XmlFactory.createCollectionXml(collection)
 
     res.setHeader(
       'Content-disposition',

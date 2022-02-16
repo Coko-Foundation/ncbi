@@ -1,5 +1,6 @@
 /* eslint-disable no-underscore-dangle */
 const { NcbiNotificationMessage } = require('@pubsweet/models')
+const omit = require('lodash/omit')
 
 const {
   logger: { getRawLogger },
@@ -71,7 +72,9 @@ class NcbiParse {
       return await incomingMessage.save()
     }
 
-    return null
+    throw Error(
+      `Msg isn't for this app ${JSON.stringify(omit(this.data, ['notices']))}`,
+    )
   }
 
   hasErrors() {

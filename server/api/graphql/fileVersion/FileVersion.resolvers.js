@@ -8,7 +8,7 @@ const { UserInputError } = require('apollo-server-express')
 const {
   BookComponent,
   User,
-  BookComponentFile,
+  FileVersion,
   SourceConvertedFile,
 } = require('@pubsweet/models')
 
@@ -79,17 +79,15 @@ const reconvertBookComponent = async (_, { ids }, ctx) => {
 }
 
 const updateTagFile = async (_, { id, tag }, ctx) => {
-  const { bookComponentId } = await BookComponentFile.query().findOne({ id })
+  const { bookComponentId } = await FileVersion.query().findOne({ id })
 
-  await BookComponentFile.query()
-    .patch({ tag: null })
-    .where({ bookComponentId, tag })
+  await FileVersion.query().patch({ tag: null }).where({ bookComponentId, tag })
 
-  return BookComponentFile.query().patch({ tag }).findOne({ id }).returning('*')
+  return FileVersion.query().patch({ tag }).findOne({ id }).returning('*')
 }
 
 module.exports = {
-  BookComponentFile: {
+  FileVersion: {
     async owner(bookComponentFile) {
       return await User.query().findOne({
         id: bookComponentFile.ownerId,

@@ -92,33 +92,28 @@ class PublishComponent {
 
       bookComponent = await chapterUpdate.executeCommand('updateStatus')
 
-      const ncbiData = {
-        ...(await this.openAccessMatchesPmcBook()),
-        ...(await this.ukpmcMatchesPmcBook()),
-      }
+      const ukpmc = await this.ukpmcMatchesPmcBook()
+      const openAccess = await this.openAccessMatchesPmcBook()
+
+      book.metadata.openAccess = openAccess || false
+      book.settings.UKPMC = ukpmc || false
 
       const domain = new Domain({
         id: book.id,
-        ncbiData,
+        input: book,
         transaction: this.transaction,
       })
 
       await domain.executeCommand('update')
 
-      if (bookComponent.componentType === 'toc') {
-        logger.info(`Start sending Toc xml to be previewed`)
-        const domainToc = new Domain({ bookComponent })
-        await domainToc.executeCommand('sendTocPMC')
-      } else {
-        const domainChapter = new Chapter({
-          bookComponent,
-          publishType: 'publish',
-          transaction: this.transaction,
-          currentUser: this.userId,
-        })
+      const domainChapter = new Chapter({
+        bookComponent,
+        publishType: 'publish',
+        transaction: this.transaction,
+        currentUser: this.userId,
+      })
 
-        await domainChapter.executeCommand('ingestToPMC')
-      }
+      await domainChapter.executeCommand('ingestToPMC')
 
       return bookComponent
     }
@@ -194,18 +189,16 @@ class PublishComponent {
         ),
       )
 
-    let ncbiData = { entire_journal_open_access: false }
+    let entireJournalOpenAccess = false
 
     if (filteredOAagreements) {
-      const entireJournalOpenAccess = !!(
+      entireJournalOpenAccess = !!(
         filteredOAagreements.open_access.toLowerCase() === 'all' ||
         filteredOAagreements.open_access.toLowerCase() === 'yes'
       )
-
-      ncbiData = { entire_journal_open_access: entireJournalOpenAccess }
     }
 
-    return ncbiData
+    return entireJournalOpenAccess
   }
 
   async ukpmcMatchesPmcBook() {
@@ -227,11 +220,10 @@ class PublishComponent {
         ),
       )
 
-    return {
-      'ukpmc-journal':
-        filteredAgreements &&
-        filteredAgreements.sites.toLowerCase().includes('ukpmc'),
-    }
+    return (
+      filteredAgreements &&
+      filteredAgreements.sites.toLowerCase().includes('ukpmc')
+    )
   }
 }
 

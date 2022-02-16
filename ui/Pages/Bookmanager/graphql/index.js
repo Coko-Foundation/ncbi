@@ -351,6 +351,29 @@ const GET_BOOK_USERS = gql`
           username
         }      
       }
+       
+ toc{
+        id    
+        updated  
+        versionName 
+        status 
+        publishedDate  
+        tocFiles {
+          id
+          status
+          id
+          created
+          updated
+        }
+       alias 
+      errors {
+        id
+        noticeTypeName
+        severity
+        assignee
+        message
+      }
+      }
       parts {
         id
         bookId

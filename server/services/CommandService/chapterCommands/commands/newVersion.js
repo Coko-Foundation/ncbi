@@ -8,7 +8,7 @@ const {
   Book,
   Errors,
   NcbiNotificationMessage,
-  BookComponentFile,
+  FileVersion,
   Issue,
 } = require('@pubsweet/models')
 
@@ -60,7 +60,7 @@ class NewVersionCommand {
 
     const savedPreviousComponent = await clonedComponent.save(trx)
 
-    await BookComponentFile.query(trx)
+    await FileVersion.query(trx)
       .patch({ bookComponentId: savedPreviousComponent.id })
       .where('bookComponentId', this.data.id)
 

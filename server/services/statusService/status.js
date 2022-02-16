@@ -10,7 +10,7 @@ const UserCheck = require('./userCheck')
 const EntityStatus = {
   book: BookStatus,
   bookComponent: BookComponentStatus,
-  bookComponentFiles: BookComponentFileStatus,
+  fileVersion: BookComponentFileStatus,
 }
 
 class Status {

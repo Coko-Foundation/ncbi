@@ -118,6 +118,10 @@ const COLLECTION_FIELDS = gql`
       sourceType
       wholeBookSourceType
     }
+    toc {
+      id
+      status
+    }
     organisation {
       name
       id
