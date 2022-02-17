@@ -50,9 +50,7 @@ const Preview = ({
     )
 
   const getBtnText = () => {
-    return isCollection && tocStatus === 'unpublished'
-      ? 'Publish'
-      : 'Update published version'
+    return tocStatus === 'unpublished' ? 'Publish' : 'Update published version'
   }
 
   return (
@@ -61,7 +59,6 @@ const Preview = ({
       <ActionBar
         leftComponent={
           <ButtonGroup>
-            {isCollection}
             {canPublishToc && (
               <Button
                 dataTestId="book-comp-publish"
