@@ -534,7 +534,7 @@ class Book extends BaseModel {
 
     if (this.settings.chapterIndependently) {
       const noPartComponents = bookComponents.filter(
-        x => x.componentType !== 'part' || x.componentType !== 'toc',
+        x => x.componentType !== 'part',
       )
 
       if (
