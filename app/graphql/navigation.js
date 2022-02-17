@@ -21,4 +21,13 @@ const NAVIGATION_BOOK = gql`
   }
 `
 
-export { NAVIGATION_ORGANIZATION, NAVIGATION_BOOK }
+const NAVIGATION_COLLECTION = gql`
+  query NavigationCollection($id: ID!) {
+    getCollection(id: $id) {
+      id
+      title
+    }
+  }
+`
+
+export { NAVIGATION_ORGANIZATION, NAVIGATION_BOOK, NAVIGATION_COLLECTION }
