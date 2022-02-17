@@ -11,9 +11,9 @@ class ChapterPreview extends Package {
   constructor(options = {}) {
     super(options)
 
-    const grantsFiltered = ((options.book || {}).metadata || {}).grants.map(g =>
-      omit(g, ['id', 'apply']),
-    )
+    const grantsFiltered = (
+      ((options.book || {}).metadata || {}).grants || []
+    ).map(g => omit(g, ['id', 'apply']))
     this.data = {
       ...this.data,
       chapter: null,

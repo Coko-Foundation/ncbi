@@ -11,9 +11,9 @@ class WholeBookPreview extends Package {
 
     this.book = options.book || {}
 
-    const grantsFiltered = ((options.book || {}).metadata || {}).grants.map(g =>
-      omit(g, ['id', 'apply']),
-    )
+    const grantsFiltered = (
+      ((options.book || {}).metadata || {}).grants || []
+    ).map(g => omit(g, ['id', 'apply']))
 
     this.data = {
       ...this.data,
