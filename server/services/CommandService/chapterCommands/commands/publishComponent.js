@@ -76,7 +76,7 @@ class PublishComponent {
       id: this.id,
     })
 
-    const book = await Book.query(this.transaction).findOne({
+    let book = await Book.query(this.transaction).findOne({
       id: bookComponent.bookId,
     })
 
@@ -94,6 +94,12 @@ class PublishComponent {
 
       const ukpmc = await this.ukpmcMatchesPmcBook()
       const openAccess = await this.openAccessMatchesPmcBook()
+
+      // there is an update of the book at the updateStatus command above
+      // which changes the book model status and we need to take the updated one
+      book = await Book.query(this.transaction).findOne({
+        id: bookComponent.bookId,
+      })
 
       book.metadata.openAccess = openAccess || false
       book.settings.UKPMC = ukpmc || false

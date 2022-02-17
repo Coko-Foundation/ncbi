@@ -54,7 +54,7 @@ const arrayOfIdsDefaultEmpty = {
 }
 
 const dateTime = {
-  type: 'object',
+  type: ['object', null],
   format: 'date-time',
 }
 
