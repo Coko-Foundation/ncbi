@@ -28,7 +28,12 @@ class Metadata extends XmlBase {
       },
       author: {
         path: {
-          location: `contrib-group`,
+          location: `contrib-group contrib[contrib-type=author]`,
+        },
+      },
+      editor: {
+        path: {
+          location: `contrib-group contrib[contrib-type=editor]`,
         },
       },
       collaborativeAuthors: {
@@ -150,6 +155,21 @@ class Metadata extends XmlBase {
     })
 
     return author
+  }
+
+  editor(value) {
+    const editor = []
+
+    this.xmlObject(value).map((index, v) => {
+      if (
+        this.xmlObject(v).html() &&
+        this.xmlObject(v).has('collab').length === 0
+      ) {
+        editor.push(new Contributor(v))
+      }
+    })
+
+    return editor
   }
 
   collaborativeAuthors(value) {

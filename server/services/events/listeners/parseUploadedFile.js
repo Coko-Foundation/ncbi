@@ -82,6 +82,7 @@ class ParseUploadedFile {
               parsedData.metadata.collaborativeAuthors ||
               metadata.collaborativeAuthors,
             author: parsedData.metadata.author || metadata.author,
+            editor: parsedData.metadata.editor || metadata.editor,
           },
           title: parsedData.metadata.title,
         })

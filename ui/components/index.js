@@ -106,3 +106,5 @@ export { default as EditorCustom } from './wax/EditorCustom'
 export { default as MemorizedWax } from './MemorizedWax'
 
 export { default as ConfirmAlert } from './ConfirmAlert'
+
+export { default as ContributorsComponent } from './Contributors/ContributorsComponent'

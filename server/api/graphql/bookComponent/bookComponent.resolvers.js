@@ -618,10 +618,10 @@ const addBookComponent = async (_, { id: bookId, input }, context) => {
     componentType: 'part',
     divisionId: division.id,
     metadata: {
-      author: input.metadata.editor,
+      editor: input.metadata.editor,
     },
     ownerId: context.user,
-    title: input.name,
+    title: input.title,
   })
 
   const divisionService = await DivisionService.getDivision({
