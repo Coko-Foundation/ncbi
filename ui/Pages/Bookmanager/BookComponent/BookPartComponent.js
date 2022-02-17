@@ -4,23 +4,30 @@ import React, { useRef } from 'react'
 import styled from 'styled-components'
 import { grid } from '@pubsweet/ui-toolkit'
 
-import { omit } from 'lodash'
 import { useMutation } from '@apollo/client'
 
 import { FormBookPart } from '../Book/Form'
 import query from '../graphql'
 
-import { ActionBar, ButtonGroup, Button } from '../../../components'
+import {
+  ActionBar,
+  ButtonGroup,
+  Button,
+  Notification,
+} from '../../../components'
 
 const Wrapper = styled.div`
   display: flex;
   flex-direction: column;
-  height: 100%;
+  width: 100%;
 `
 
 const FormWrapper = styled.div`
   display: flex;
+  flex-direction: column;
+  flex-grow: 1;
   height: 100%;
+  overflow-y: auto;
   padding: ${grid(2)} ${grid(2)} 0 ${grid(2)};
 `
 
@@ -31,20 +38,56 @@ const BookComponentPart = props => {
     backPressed,
   } = props
 
-  const modalRef = useRef(null)
+  const innerRef = useRef(null)
 
   const [updateBookComponent, { loading }] = useMutation(
     query.UPDATE_BOOK_COMPONENT,
   )
 
+  const handleSavePart = async formData => {
+    if (formData) {
+      const input = {
+        id: bookComponent.id,
+        title: formData.title,
+        content: formData.content,
+        metadata: {
+          editor: formData.metadata.editor,
+        },
+      }
+
+      await updateBookComponent({
+        variables: {
+          id: bookComponent.bookComponentVersionId,
+          input,
+        },
+      }).catch(res => {
+        console.error(res)
+
+        Notification({
+          message: 'Could not update',
+          type: 'danger',
+          title: 'Error',
+        })
+      })
+
+      backPressed()
+    }
+  }
+
   return (
     <Wrapper>
       <FormWrapper>
         <FormBookPart
-          formikFormRef={modalRef}
+          // formikFormRef={innerRef}
+          handleSubmit={handleSavePart}
           // showContent={addBodyToParts}
+          innerRef={innerRef}
           showContent={false}
-          values={bookComponent}
+          values={{
+            title: bookComponent.title,
+            metadata: bookComponent.metadata,
+            id: bookComponent.id,
+          }}
         />
       </FormWrapper>
       <ActionBar
@@ -54,39 +97,7 @@ const BookComponentPart = props => {
               data-test-id="save-book-metadata"
               disabled={loading}
               onClick={async () => {
-                const formData = await modalRef.current.triggerSave()
-
-                formData.metadata.editor = formData.metadata?.editor?.map(
-                  item => omit(item, ['__typename', 'id']),
-                )
-
-                if (formData) {
-                  const input = {
-                    id: bookComponent.id,
-                    title: formData.name,
-                    abstract: formData.content,
-                    metadata: {
-                      author: formData.metadata.editor,
-                    },
-                  }
-
-                  await updateBookComponent({
-                    variables: {
-                      id: bookComponent.bookComponentVersionId,
-                      input,
-                    },
-                  }).catch(res => {
-                    console.error(res)
-
-                    Notification({
-                      message: 'Could not update',
-                      type: 'danger',
-                      title: 'Error',
-                    })
-                  })
-
-                  backPressed()
-                }
+                await innerRef.current.handleSubmit()
               }}
               status="primary"
             >
