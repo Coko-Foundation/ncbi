@@ -14,6 +14,7 @@ const {
   boolean,
   booleanDefaultFalse,
   booleanNullable,
+  dateTime,
   id,
   idNullable,
   integerNullable,
@@ -365,7 +366,7 @@ class Book extends BaseModel {
         },
         organisationId: id,
         ownerId: idNullable,
-        publishedDate: stringNullable,
+        publishedDate: dateTime,
         settings: {
           additionalProperties: false,
           default: {

@@ -53,11 +53,17 @@ const arrayOfIdsDefaultEmpty = {
   type: 'array',
 }
 
+const dateTime = {
+  type: 'object',
+  format: 'date-time',
+}
+
 module.exports = {
   arrayOfIdsDefaultEmpty,
   boolean,
   booleanNullable,
   booleanDefaultFalse,
+  dateTime,
   id,
   idNullable,
   integerNullable,
