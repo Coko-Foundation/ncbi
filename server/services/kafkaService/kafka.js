@@ -135,8 +135,16 @@ const makeOptions = [
   },
   {
     topic: 'ingest_book_chapter_receipt',
-    route: 'BookComponentPreview',
-    error: 'PreviewError',
+    route: null,
+    conditionalRoute: data =>
+      data.packageType === 'tocPreview'
+        ? new TocPreview()
+        : new BookComponentPreview(),
+    error: null,
+    conditionalError: (data, ent) =>
+      data.packageType === 'tocPreview'
+        ? new TocError(ent)
+        : new PreviewError(ent),
   },
   {
     topic: 'ingest_book_wholebook_receipt',
