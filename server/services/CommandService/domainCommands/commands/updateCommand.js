@@ -134,6 +134,7 @@ class UpdateCommand {
 
       // if changing or removing collection, remove from old collection
       if (
+        this.data.collectionId === null &&
         existingCollectionId &&
         this.data.collectionId !== existingCollectionId
       ) {
