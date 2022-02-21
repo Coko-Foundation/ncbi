@@ -6,6 +6,7 @@ const { UserInputError } = require('apollo-server-express')
 const { flatten, uniq, get } = require('lodash')
 const moment = require('moment')
 const config = require('config')
+const { Collection } = require('@pubsweet/models')
 
 const {
   getPubsub,
@@ -170,7 +171,7 @@ const uploadFile = async (_, { files, id, category }, context) => {
 const createCollectionMeta = async book => {
   const content = await XmlFactory.createTocXml(book.id)
 
-  const collectionObject = cheerio.load(content, {
+  const tocObject = cheerio.load(content, {
     xmlMode: true,
     decodeEntities: false,
     xml: {
@@ -180,12 +181,12 @@ const createCollectionMeta = async book => {
 
   const collectionMeta = []
 
-  collectionObject('*')
+  tocObject('*')
     .find('collection-meta')
     .each((i, elem) => {
-      collectionMeta[i] = `<collection-meta>${collectionObject(
-        elem,
-      ).html()}</collection-meta>`
+      collectionMeta[i] = `<collection-meta collection-type="${
+        elem.attribs['collection-type']
+      }">${tocObject(elem).html()}</collection-meta>`
     })
 
   const collectionMetaContent = collectionMeta.join('')
@@ -294,9 +295,17 @@ const submitBookComponents = async (_, { bookComponents }, context) => {
 
           const bookWithAppliedValues = await book.getBookWithAppliedCollectionValues()
 
-          const bookMeta = new BookMeta(bookWithAppliedValues, {
-            isCollection: false,
-          })
+          const bookMeta = new BookMeta(
+            {
+              ...bookWithAppliedValues,
+              collection: await Collection.query().findOne({
+                id: book.collectionId,
+              }),
+            },
+            {
+              isCollection: false,
+            },
+          )
 
           const bookMetada = bookMeta.build()
 
