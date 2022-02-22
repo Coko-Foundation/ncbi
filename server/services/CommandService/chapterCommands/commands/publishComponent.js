@@ -6,6 +6,7 @@ const {
 } = require('@coko/server')
 
 const logger = getRawLogger()
+const crypto = require('crypto')
 
 const { agreementRequest } = require('../../../axiosService')
 
@@ -19,12 +20,13 @@ const UNIQUE_ACCEPTABLE_AGGREMENTS = [
   'Additional Title Amendment',
 ]
 
+const ERROR_MESSAGE = `The BCMS cannot find a valid NLM agreement for this content to permit its release to the public Bookshelf site. Contact an NCBI System Admin to resolve the error and try again.`
+
 class PublishComponent {
   constructor(data) {
     this.id = data.id
     this.userId = data.userId
     this.manual = data.manual || true
-    this.agreementError = false
     this.bookAgreements = []
     this.collectionAgreements = []
     this.transaction = data.transaction
@@ -69,8 +71,9 @@ class PublishComponent {
   }
 
   async run() {
-    const Domain = require('../../domainCommands/domain')
     const { Chapter } = require('../../..')
+
+    const Domain = require('../../domainCommands/domain')
 
     let bookComponent = await BookComponent.query(this.transaction).findOne({
       id: this.id,
@@ -80,49 +83,64 @@ class PublishComponent {
       id: bookComponent.bookId,
     })
 
-    await this.hasExactlyOneAgreement(book)
-
-    if (!this.agreementError) {
-      const chapterUpdate = new Chapter({
-        status: 'publishing',
-        bookComponent,
-        transaction: this.transaction,
-        currentUser: this.userId,
-      })
-
-      bookComponent = await chapterUpdate.executeCommand('updateStatus')
-
-      const ukpmc = await this.ukpmcMatchesPmcBook()
-      const openAccess = await this.openAccessMatchesPmcBook()
-
-      // there is an update of the book at the updateStatus command above
-      // which changes the book model status and we need to take the updated one
-      book = await Book.query(this.transaction).findOne({
-        id: bookComponent.bookId,
-      })
-
-      book.metadata.openAccess = openAccess || false
-      book.settings.UKPMC = ukpmc || false
-
-      const domain = new Domain({
-        id: book.id,
-        input: book,
-        transaction: this.transaction,
-      })
-
-      await domain.executeCommand('update')
-
-      const domainChapter = new Chapter({
-        bookComponent,
-        publishType: 'publish',
-        transaction: this.transaction,
-        currentUser: this.userId,
-      })
-
-      await domainChapter.executeCommand('ingestToPMC')
-
-      return bookComponent
+    try {
+      await this.hasExactlyOneAgreement(book)
+    } catch (error) {
+      // eslint-disable-next-line no-return-await
+      return await this.publishFailed(bookComponent, error)
     }
+
+    const chapterUpdate = new Chapter({
+      status: 'publishing',
+      bookComponent,
+      transaction: this.transaction,
+      currentUser: this.userId,
+    })
+
+    bookComponent = await chapterUpdate.executeCommand('updateStatus')
+
+    const ukpmc = await this.ukpmcMatchesPmcBook()
+    const openAccess = await this.openAccessMatchesPmcBook()
+
+    // there is an update of the book at the updateStatus command above
+    // which changes the book model status and we need to take the updated one
+    book = await Book.query(this.transaction).findOne({
+      id: bookComponent.bookId,
+    })
+
+    book.metadata.openAccess = openAccess || false
+    book.settings.UKPMC = ukpmc || false
+
+    const domain = new Domain({
+      id: book.id,
+      input: book,
+      transaction: this.transaction,
+    })
+
+    try {
+      await domain.executeCommand('update')
+    } catch (error) {
+      // eslint-disable-next-line no-return-await
+      return await this.publishFailed(bookComponent, {
+        category: 'domainUpdateFailed',
+        error,
+      })
+    }
+
+    const domainChapter = new Chapter({
+      bookComponent,
+      publishType: 'publish',
+      transaction: this.transaction,
+      currentUser: this.userId,
+    })
+
+    await domainChapter.executeCommand('ingestToPMC')
+
+    return bookComponent
+  }
+
+  async publishFailed(bookComponent, { error, category }) {
+    const { Chapter } = require('../../..')
 
     const chapterUpdate = new Chapter({
       status: 'publish-failed',
@@ -133,16 +151,36 @@ class PublishComponent {
 
     await chapterUpdate.executeCommand('updateStatus')
 
+    await Errors.query(this.transaction).insert({
+      noticeTypeName:
+        category === 'agreementChecks'
+          ? 'Agreements Check 1'
+          : 'Domain Service',
+      errorType: 'system',
+      errorCategory:
+        category === 'agreementChecks' ? 'agreement-check' : 'domain-error',
+      assignee: 'PMC',
+      severity: 'error',
+      message: error.toString(),
+      bcmsId: bookComponent.alias,
+      jobId: crypto.randomBytes(3).toString('hex'),
+    })
+
     return false
   }
 
   async hasExactlyOneAgreement({ domain, collectionId }) {
     // Check Book Agreement
-    const {
-      data: { results },
-    } = await agreementRequest(domain)
+    let agreement = null
 
-    this.bookAgreements = results
+    try {
+      agreement = await agreementRequest(domain)
+    } catch (error) {
+      // eslint-disable-next-line no-return-await
+      throw new Error(error)
+    }
+
+    this.bookAgreements = agreement.data.results
 
     const bookMainAgreements = this.bookAgreements.filter(result =>
       UNIQUE_ACCEPTABLE_AGGREMENTS.includes(
@@ -151,14 +189,14 @@ class PublishComponent {
     )
 
     if (bookMainAgreements.length > 1) {
-      this.agreementError = `The book is linked to more than one agreement of the following types: ${UNIQUE_ACCEPTABLE_AGGREMENTS}`
+      throw new Error({ category: 'agreementChecks', error: ERROR_MESSAGE })
     }
 
     let collection = null
     let collectionMainAgreements = []
 
     if (collectionId) {
-      collection = await Collection.query().findOne({
+      collection = await Collection.query(this.transaction).findOne({
         id: collectionId,
       })
     }
@@ -178,7 +216,7 @@ class PublishComponent {
       )
 
       if (collectionMainAgreements.length > 1) {
-        this.agreementError = `The book is linked to more than one agreement of the following types: ${UNIQUE_ACCEPTABLE_AGGREMENTS}`
+        throw new Error({ category: 'agreementChecks', error: ERROR_MESSAGE })
       }
     }
 
@@ -186,7 +224,7 @@ class PublishComponent {
       bookMainAgreements.length === 0 &&
       collectionMainAgreements.length === 0
     ) {
-      this.agreementError = `Neither the book nor the parent collection is linked to an agreement.`
+      throw new Error({ category: 'agreementChecks', error: ERROR_MESSAGE })
     }
   }
 

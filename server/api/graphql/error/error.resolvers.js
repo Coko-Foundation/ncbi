@@ -1,9 +1,10 @@
 const { Errors, NcbiNotificationMessage } = require('@pubsweet/models')
+const { groupBy, forEach } = require('lodash')
 
 const getErrors = async (_, { bcmsId, showHistory }, ctx) => {
   const errorWhere = showHistory ? { bcmsId } : { bcmsId, history: false }
 
-  const errors = await Errors.query().where(errorWhere).orderBy('created')
+  let errors = await Errors.query().where(errorWhere).orderBy('created')
 
   const jobs = await NcbiNotificationMessage.query()
     .where({ bcmsId })
@@ -11,6 +12,7 @@ const getErrors = async (_, { bcmsId, showHistory }, ctx) => {
 
   const groupedErrors = jobs
     .map(job => {
+      errors = errors.filter(err => err.jobId !== job.jobId)
       // eslint-disable-next-line no-param-reassign
       job.errors = errors.filter(err => err.jobId === job.jobId)
 
@@ -18,6 +20,18 @@ const getErrors = async (_, { bcmsId, showHistory }, ctx) => {
       return null
     })
     .filter(jb => !!jb)
+
+  if (errors.length > 0) {
+    const ncbiErrors = groupBy(errors, error => error.jobId)
+
+    forEach(ncbiErrors, (value, key) => {
+      groupedErrors.push({
+        id: key,
+        jobId: key,
+        errors: value,
+      })
+    })
+  }
 
   return groupedErrors
 }
@@ -44,6 +58,18 @@ module.exports = {
     },
     async status(job) {
       return job.data.status
+    },
+  },
+  BcmsReportError: {
+    async isCurrent(bcmsError) {
+      if (bcmsError.errors.length > 0) return !bcmsError.errors[0].history
+      return false
+    },
+  },
+  ErrorAndJob: {
+    // eslint-disable-next-line no-underscore-dangle
+    __resolveType(obj) {
+      return obj.type === 'errors' ? 'BcmsReportError' : 'JobReportError'
     },
   },
   Query: {

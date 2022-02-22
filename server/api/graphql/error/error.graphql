@@ -24,6 +24,16 @@ type JobReportError {
   errors: [Error]
 }
 
-extend type Query {
-  getErrors(bcmsId: Int, showHistory: Boolean): [JobReportError]
+type BcmsReportError {
+  id: String!
+  jobId: String!
+  isCurrent: Boolean
+  updated: DateTime
+  errors: [Error]
 }
+
+extend type Query {
+  getErrors(bcmsId: Int, showHistory: Boolean): [ErrorAndJob]
+}
+
+union ErrorAndJob = JobReportError | BcmsReportError

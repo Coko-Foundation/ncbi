@@ -22,5 +22,11 @@ module.exports = {
       testEnvironment: 'node',
       testRegex: '/*/.+test.jsx?$',
     },
+    {
+      displayName: 'api',
+      rootDir: '<rootDir>/server/services',
+      testEnvironment: 'node',
+      testRegex: '/*/.+test.js$',
+    },
   ],
 }
