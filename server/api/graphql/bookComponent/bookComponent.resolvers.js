@@ -6,6 +6,7 @@ const { UserInputError } = require('apollo-server-express')
 const { flatten, uniq, get } = require('lodash')
 const moment = require('moment')
 const config = require('config')
+const { Collection } = require('@pubsweet/models')
 
 const {
   getPubsub,
@@ -170,7 +171,7 @@ const uploadFile = async (_, { files, id, category }, context) => {
 const createCollectionMeta = async book => {
   const content = await XmlFactory.createTocXml(book.id)
 
-  const collectionObject = cheerio.load(content, {
+  const tocObject = cheerio.load(content, {
     xmlMode: true,
     decodeEntities: false,
     xml: {
@@ -180,12 +181,12 @@ const createCollectionMeta = async book => {
 
   const collectionMeta = []
 
-  collectionObject('*')
+  tocObject('*')
     .find('collection-meta')
     .each((i, elem) => {
-      collectionMeta[i] = `<collection-meta>${collectionObject(
-        elem,
-      ).html()}</collection-meta>`
+      collectionMeta[i] = `<collection-meta collection-type="${
+        elem.attribs['collection-type']
+      }">${tocObject(elem).html()}</collection-meta>`
     })
 
   const collectionMetaContent = collectionMeta.join('')
@@ -294,10 +295,20 @@ const submitBookComponents = async (_, { bookComponents }, context) => {
 
           const bookWithAppliedValues = await book.getBookWithAppliedCollectionValues()
 
-          // This needs fixing here for abstractGraphic - see xmlFactory
-          const bookMeta = new BookMeta(bookWithAppliedValues, {
-            isCollection: false,
-          })
+          const bookMeta = new BookMeta(
+            {
+              ...bookWithAppliedValues,
+              abstractGraphic: await File.query().findOne({
+                id: bookWithAppliedValues.fileAbstract,
+              }),
+              collection: await Collection.query().findOne({
+                id: book.collectionId,
+              }),
+            },
+            {
+              isCollection: false,
+            },
+          )
 
           const bookMetada = bookMeta.build()
 
@@ -619,10 +630,10 @@ const addBookComponent = async (_, { id: bookId, input }, context) => {
     componentType: 'part',
     divisionId: division.id,
     metadata: {
-      author: input.metadata.editor,
+      editor: input.metadata.editor,
     },
     ownerId: context.user,
-    title: input.name,
+    title: input.title,
   })
 
   const divisionService = await DivisionService.getDivision({

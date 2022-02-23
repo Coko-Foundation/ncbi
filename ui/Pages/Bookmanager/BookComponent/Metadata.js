@@ -217,6 +217,7 @@ const BookComponentMetadataForm = props => {
 
               <FormSection label="Contributors">
                 {noContributors && 'No contributors'}
+
                 {values.authors.map((author, index) => {
                   return (
                     <div key={uuid()}>
@@ -240,6 +241,16 @@ const BookComponentMetadataForm = props => {
                         }}
                         form={formProps}
                         label={s('form.givenNames')}
+                      />
+
+                      <TextField
+                        disabled
+                        field={{
+                          name: `authors[${index}].suffix`,
+                          value: values.authors[index].suffix,
+                        }}
+                        form={formProps}
+                        label={s('form.suffix')}
                       />
                     </div>
                   )
@@ -268,6 +279,16 @@ const BookComponentMetadataForm = props => {
                         }}
                         form={formProps}
                         label={s('form.givenNames')}
+                      />
+
+                      <TextField
+                        disabled
+                        field={{
+                          name: `editors[${index}].suffix`,
+                          value: values.editors[index].suffix,
+                        }}
+                        form={formProps}
+                        label={s('form.suffix')}
                       />
                     </div>
                   )

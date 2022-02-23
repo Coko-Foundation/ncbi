@@ -86,6 +86,7 @@ class BookComponentConversion extends HandleNcbiMessage {
               parsedData.metadata.collaborativeAuthors ||
               metadata.collaborativeAuthors,
             author: parsedData.metadata.author || metadata.author,
+            editor: parsedData.metadata.editor || metadata.editor,
           },
           status: this.notification.hasErrors() ? 'conversion-errors' : status,
           title: parsedData.metadata.title,

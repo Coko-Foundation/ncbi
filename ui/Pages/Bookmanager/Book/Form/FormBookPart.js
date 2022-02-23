@@ -4,14 +4,14 @@
 /* eslint-disable react/prop-types */
 /* eslint-disable camelcase */
 /* eslint-disable prefer-destructuring */
-import React, { useImperativeHandle, useMemo } from 'react'
-import { withFormik, Form, ErrorMessage } from 'formik'
+import React, { useMemo } from 'react'
+import { Formik, Form, ErrorMessage } from 'formik'
 import { ErrorText } from '@pubsweet/ui'
 import { th } from '@pubsweet/ui-toolkit'
-import { isEmpty } from 'lodash'
 import styled from 'styled-components'
-import AuthorsContainer from './AuthorsContainer'
-import { Editor } from '../../../../components'
+import * as Yup from 'yup'
+import { cloneDeep, omit } from 'lodash'
+import { Editor, ContributorsComponent } from '../../../../components'
 
 // #region  Styled Components
 const TabContainer = styled.div`
@@ -34,99 +34,117 @@ const TabTitle = styled.div`
 `
 // #endregion
 
-const Basic = ({
-  setValidationAction,
-  submitForm,
+const validateEditors = rows => {
+  const missing = rows.find(row => !(row.surname && row.givenName))
+  if (missing) return false
+  return true
+}
+
+const validationSchema = Yup.object().shape({
+  title: Yup.string().required('Title is required'),
+  metadata: Yup.object().shape({
+    editor: Yup.array()
+      .of(Yup.object())
+      .test(
+        'editors-test',
+        'Please fill out all given names and surnames',
+        validateEditors,
+      ),
+  }),
+})
+
+const FormBookPart = ({
   handleSubmit,
-  setFieldValue,
-  errors,
-  editForm,
-  editMode,
-  values,
-  validateForm,
+  innerRef,
+  isSaving,
+  values: initialValues,
   showContent,
   ...props
 }) => {
-  // eslint-disable-next-line react/destructuring-assignment
-  useImperativeHandle(props.formikFormRef, () => ({
-    triggerSave: async () => {
-      const isValid = await validateForm()
-      submitForm()
-      return isEmpty(isValid) ? values : false
-    },
-  }))
+  const handleSubmitForm = async submittedValues => {
+    const dt = cloneDeep(submittedValues)
+    const data = omit(dt, ['__typename'])
 
-  const MemorizedWaxTitle = useMemo(
-    () => (
-      <Editor
-        inline
-        onChange={data => {
-          setFieldValue('name', data)
-        }}
-        value={values.name}
-      />
-    ),
-    [],
-  )
+    const submitEditor = data.metadata.editor.map(editor =>
+      omit(editor, ['__typename']),
+    )
 
-  const MemorizedWaxContent = useMemo(
-    () => (
-      <Editor
-        onChange={data => {
-          setFieldValue('content', data)
-        }}
-        value={values.content}
-      />
-    ),
-    [],
-  )
+    dt.metadata.editor = submitEditor
+
+    return handleSubmit && handleSubmit(dt)
+  }
 
   return (
-    <Form onSubmit={handleSubmit}>
-      <div>
-        <label>Title</label>
-        {MemorizedWaxTitle}
-        <ErrorMessage component={ErrorText} name="name" />
+    <Formik
+      initialValues={initialValues}
+      innerRef={innerRef}
+      onSubmit={handleSubmitForm}
+      validationSchema={validationSchema}
+    >
+      {formProps => {
+        const { setFieldValue, values } = formProps
 
-        {showContent && (
-          <Block>
+        const handleClickContributors = (name, val) => {
+          setFieldValue(name, val)
+        }
+
+        const MemorizedWaxTitle = useMemo(
+          () => (
+            <Editor
+              inline
+              onChange={data => {
+                setFieldValue('title', data)
+              }}
+              value={values?.title}
+            />
+          ),
+          [],
+        )
+
+        const MemorizedWaxContent = useMemo(
+          () => (
+            <Editor
+              onChange={data => {
+                setFieldValue('content', data)
+              }}
+              value={values?.content}
+            />
+          ),
+          [],
+        )
+
+        return (
+          <Form noValidate>
+            <div>
+              <label>Title</label>
+              {MemorizedWaxTitle}
+              <ErrorMessage component={ErrorText} name="title" />
+
+              {showContent && (
+                <Block>
+                  <br />
+                  <label>Body content</label>
+                  {MemorizedWaxContent}
+                  <ErrorMessage component={ErrorText} name="content" />
+                </Block>
+              )}
+            </div>
             <br />
-            <label>Body content</label>
-            {MemorizedWaxContent}
-            <ErrorMessage component={ErrorText} name="content" />
-          </Block>
-        )}
-      </div>
-      <br />
-      <br />
-      <TabContainer>
-        <TabTitle>Editors </TabTitle>
-      </TabContainer>
-      <AuthorsContainer errors={errors} type="editor" values={values} />
-    </Form>
+            <br />
+            <TabContainer>
+              <TabTitle>Editors </TabTitle>
+            </TabContainer>
+            <ContributorsComponent
+              name="metadata.editor"
+              onChange={val => handleClickContributors('metadata.editor', val)}
+              value={values?.metadata?.editor}
+              variant="componentEditors"
+            />
+          </Form>
+        )
+      }}
+    </Formik>
   )
 }
-
-const FormBookPart = withFormik({
-  handleSubmit: (values, { setSubmitting }) => {
-    setSubmitting(false)
-  },
-  mapPropsToValues: ({ values }) => ({
-    name: values.title || '',
-    content: values.abstract || '',
-    metadata: {
-      editor: values.metadata?.author || [],
-    },
-  }),
-  validate: (values, ...props) => {
-    const errors = {}
-
-    if (!values.name || !values.name?.trim()) {
-      errors.name = 'Title is required'
-    }
-
-    return errors
-  },
-})(Basic)
 
 export default FormBookPart

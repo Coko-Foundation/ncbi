@@ -112,7 +112,7 @@ input UpdateBookComponentInput {
   metadata: MetadataBookComponentInput
 }
 input BookPart {
-  name: String
+  title: String
   content: String
   divisionId: ID
   metadata: MetadataBookComponentInput

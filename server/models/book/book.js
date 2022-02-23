@@ -14,6 +14,7 @@ const {
   boolean,
   booleanDefaultFalse,
   booleanNullable,
+  dateTime,
   id,
   idNullable,
   integerNullable,
@@ -365,7 +366,7 @@ class Book extends BaseModel {
         },
         organisationId: id,
         ownerId: idNullable,
-        publishedDate: stringNullable,
+        publishedDate: dateTime,
         settings: {
           additionalProperties: false,
           default: {
@@ -420,16 +421,16 @@ class Book extends BaseModel {
             toc: {
               type: 'object',
               additionalProperties: false,
-              default: {
-                add_body_to_parts: false,
-                allTitle: false,
-                contributors: false,
-                documentHistory: false,
-                group_chapters_in_parts: false,
-                order_chapters_by: 'manual',
-                subtitle: false,
-                tocMaxDepth: null,
-              },
+              // default: {
+              //   add_body_to_parts: false,
+              //   allTitle: false,
+              //   contributors: false,
+              //   documentHistory: false,
+              //   group_chapters_in_parts: false,
+              //   order_chapters_by: 'manual',
+              //   subtitle: false,
+              //   tocMaxDepth: null,
+              // },
               properties: {
                 add_body_to_parts: boolean,
                 allTitle: boolean,
@@ -533,7 +534,7 @@ class Book extends BaseModel {
 
     if (this.settings.chapterIndependently) {
       const noPartComponents = bookComponents.filter(
-        x => x.componentType !== 'part' || x.componentType !== 'toc',
+        x => x.componentType !== 'part',
       )
 
       if (

@@ -23,6 +23,17 @@ const toc = `
         severity
         assignee
       }
+      collection {
+        id 
+        status
+      }
+      book {
+        id
+        bookComponents {
+          id 
+          status
+        }
+      }
 `
 
 const tocBookComponent = `
@@ -74,6 +85,18 @@ const GET_TOC = gql`
   query getToc($id: ID!) {
     getToc(id: $id) {
       ${toc}
+    }
+  }
+`
+
+const GET_BOOK_COMPONENT_STATUSES = gql`
+  query getBookStatuses($id: ID!, $limit: Int, $before: ID) {
+    getBook(id: $id, limit: $limit, before: $before) {
+      id
+      bookComponents {
+        id
+        status
+      }
     }
   }
 `
@@ -240,4 +263,5 @@ export {
   CONVERT_SUBSCRIPTION,
   GET_TOC,
   TOC_PUBLISH,
+  GET_BOOK_COMPONENT_STATUSES,
 }

@@ -7,6 +7,8 @@ type Toc {
   publishedDate: DateTime
   metadata: MetadataToc
   tocFiles: [FileVersion]
+  collection: Collection
+  book: Book
   owner: User
   alias: String
   errors: [Error]
