@@ -1,5 +1,5 @@
 const moment = require('moment')
-const { BookComponentFile, File } = require('@pubsweet/models')
+const { FileVersion, File } = require('@pubsweet/models')
 const Package = require('./package')
 const VendorMeta = require('../xmlBaseModel/vendorMeta')
 const FileService = require('../file/fileService')
@@ -48,7 +48,7 @@ class WholeBookPdfPackage extends Package {
     let file = {}
 
     try {
-      const [bcfile] = await BookComponentFile.query(transaction)
+      const [bcfile] = await FileVersion.query(transaction)
         .whereIn(
           'fileId',
           this.files.map(f => f.id),

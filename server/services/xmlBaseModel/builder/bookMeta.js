@@ -113,16 +113,18 @@ class BookMeta extends XmlBuilder {
     }
 
     if (
-      this.data.metadata &&
-      (this.data.metadata.licenseStatement !== '' ||
-        this.data.metadata.copyrightStatement !== '')
+      (this.data.metadata &&
+        this.data.metadata.licenseStatement &&
+        this.data.metadata.licenseType) ||
+      this.data.metadata.copyrightStatement
     ) {
       permissions = new Permissions(this.data, this.context)
     }
 
     if (
       this.data &&
-      (this.data.abstract !== null || this.data.abstractTitle !== null)
+      (this.data.abstract || this.data.abstractTitle) &&
+      transformHTMLToXML(this.data.abstract) !== ''
     ) {
       abstract = new Abstract(this.data, this.context)
     }
@@ -146,6 +148,9 @@ class BookMeta extends XmlBuilder {
     if (this.data.metadata && this.data.metadata.isbn !== '') {
       isbn = `<isbn>${this.data.metadata.isbn}</isbn>`
     }
+
+    // This is the book's metadata record of publication history
+    // Goes inside "book-meta"
 
     if (
       this.data.metadata.dateCreated !== null &&
@@ -339,13 +344,34 @@ class BookMeta extends XmlBuilder {
   }
 
   contentHook(content) {
+    const selectChaptersPI =
+      // eslint-disable-next-line no-nested-ternary
+      !this.data.collection || this.data.collection === null
+        ? ''
+        : this.data.settings.chapterIndependently &&
+          this.data.collection.collectionType === 'funded'
+        ? '<?select_chapters ?>'
+        : ''
+
+    const authorManuscriptPI =
+      // eslint-disable-next-line no-nested-ternary
+      !this.data.collection || this.data.collection === null
+        ? ''
+        : this.data.settings.chapterIndependently &&
+          this.data.collection.collectionType === 'funded' &&
+          this.data.workflow === 'pdf'
+        ? '<?book-chapter-manuscript ?>'
+        : ''
+
     const pmcid = `<book-id book-id-type="pmcid">${this.data.domain}</book-id>`
 
     const doi = this.data.metadata.doi
       ? `<book-id book-id-type="doi">${this.data.metadata.doi}</book-id>`
       : ''
 
-    return `${pmcid}${doi}${content.join('')}`
+    return `${selectChaptersPI}${authorManuscriptPI}${pmcid}${doi}${content.join(
+      '',
+    )}`
   }
 }
 

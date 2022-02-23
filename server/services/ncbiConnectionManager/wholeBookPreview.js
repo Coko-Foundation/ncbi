@@ -1,4 +1,5 @@
 const moment = require('moment')
+const omit = require('lodash/omit')
 const { File } = require('@pubsweet/models')
 const Package = require('./package')
 
@@ -8,7 +9,11 @@ class WholeBookPreview extends Package {
   constructor(options = {}) {
     super(options)
 
-    this.book = options.book
+    this.book = options.book || {}
+
+    const grantsFiltered = (
+      ((options.book || {}).metadata || {}).grants || []
+    ).map(g => omit(g, ['id', 'apply']))
 
     this.data = {
       ...this.data,
@@ -16,7 +21,7 @@ class WholeBookPreview extends Package {
       target_database: options.target_database || 'dev',
       thumb: null,
       main_xml: null,
-      grants: options.book.metadata.grants || [],
+      grants: grantsFiltered || [],
     }
   }
 
@@ -36,13 +41,15 @@ class WholeBookPreview extends Package {
 
       this.data.main_xml = file.name
 
-      const cover = await File.query(transaction).findOne({
-        id: this.book.fileCover,
-      })
+      if (this.book.fileCover) {
+        const cover = await File.query(transaction).findOne({
+          id: this.book.fileCover,
+        })
 
-      if (cover) this.files.push(cover)
+        if (cover) this.files.push(cover)
 
-      this.data.thumb = cover ? cover.name : null
+        this.data.thumb = cover ? cover.name : null
+      }
 
       const name = `${this.data.domain}.${this.data[this.id]}.${moment().format(
         'YYYY_MM_DD-hh_mm_ss',
@@ -50,6 +57,7 @@ class WholeBookPreview extends Package {
 
       const metadataFile = this.metafileJSON(name)
       const zippedFile = await this.zipFile({ transaction })
+
       return { metadataFile, name, zippedFile }
     } catch (e) {
       throw new Error(e)

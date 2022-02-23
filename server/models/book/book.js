@@ -14,6 +14,7 @@ const {
   boolean,
   booleanDefaultFalse,
   booleanNullable,
+  dateTime,
   id,
   idNullable,
   integerNullable,
@@ -117,7 +118,7 @@ class Book extends BaseModel {
         bookSubmitId: stringNullable,
         collectionId: idNullable,
         divisions: {
-          type: 'array',
+          type: ['array', 'null'],
           default: [],
           items: idNullable,
         },
@@ -365,7 +366,7 @@ class Book extends BaseModel {
         },
         organisationId: id,
         ownerId: idNullable,
-        publishedDate: stringNullable,
+        publishedDate: dateTime,
         settings: {
           additionalProperties: false,
           default: {
@@ -420,16 +421,16 @@ class Book extends BaseModel {
             toc: {
               type: 'object',
               additionalProperties: false,
-              default: {
-                add_body_to_parts: false,
-                allTitle: false,
-                contributors: false,
-                documentHistory: false,
-                group_chapters_in_parts: false,
-                order_chapters_by: 'manual',
-                subtitle: false,
-                tocMaxDepth: null,
-              },
+              // default: {
+              //   add_body_to_parts: false,
+              //   allTitle: false,
+              //   contributors: false,
+              //   documentHistory: false,
+              //   group_chapters_in_parts: false,
+              //   order_chapters_by: 'manual',
+              //   subtitle: false,
+              //   tocMaxDepth: null,
+              // },
               properties: {
                 add_body_to_parts: boolean,
                 allTitle: boolean,
@@ -533,7 +534,7 @@ class Book extends BaseModel {
 
     if (this.settings.chapterIndependently) {
       const noPartComponents = bookComponents.filter(
-        x => x.componentType !== 'part' || x.componentType !== 'toc',
+        x => x.componentType !== 'part',
       )
 
       if (
@@ -633,9 +634,9 @@ class Book extends BaseModel {
     return (bcs = await Promise.all(
       (bcs || []).map(async bookComponent => {
         bookComponent.convertedFile = await BookComponent.getFiles()
-          .where({ 'book_component_files.category': 'converted' })
+          .where({ 'file_versions.category': 'converted' })
           .for(bookComponent.id)
-          .orderByRaw('book_component_files.version_name::int desc')
+          .orderByRaw('file_versions.version_name::int desc')
 
         return bookComponent
       }),
@@ -698,6 +699,7 @@ class Book extends BaseModel {
 
   static async create({ transaction, ...data }) {
     const { model: Division } = require('../division')
+    const { model: Toc } = require('../toc')
     // Create Book
     const book = new Book(data)
     const savedBook = await book.save(transaction)
@@ -734,6 +736,17 @@ class Book extends BaseModel {
           }),
       ),
     )
+
+    // create toc
+    if (data.settings.chapterIndependently) {
+      await Toc.query(transaction).insertAndFetch({
+        bookId: book.id,
+        collectionId: null,
+        status: 'unpublished',
+        title: 'Table of contents',
+        ownerId: this.userId,
+      })
+    }
 
     return savedBook
   }

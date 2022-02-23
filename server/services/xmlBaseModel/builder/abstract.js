@@ -18,13 +18,13 @@ class Abstract extends XmlBuilder {
   }
 
   content() {
-    const title =
-      this.data.abstractTitle !== null
-        ? `<title>${this.data.abstractTitle}</title>`
-        : ''
+    const title = this.data.abstractTitle
+      ? `<title>${this.data.abstractTitle}</title>`
+      : ''
 
-    const content =
-      this.data.abstract !== null ? transformHTMLToXML(this.data.abstract) : ''
+    const content = this.data.abstract
+      ? transformHTMLToXML(this.data.abstract)
+      : ''
 
     logger.info(`build abstract : ${content}  `)
 

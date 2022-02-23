@@ -16,6 +16,7 @@ type Book {
   metadata: MetadataBook
   organisation: Organisation
   parts: [BookComponent]
+  toc: Toc
   publishedDate: DateTime
   settings: SettingsBook
   status: String

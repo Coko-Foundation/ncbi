@@ -9,6 +9,7 @@ const Book = require('./xmlBaseModel/book')
 const XmlFactory = require('./xmlBaseModel/xmlFactory')
 const ParseMessage = require('./review/parseMessage')
 const ReviewService = require('./review/review')
+const TocService = require('./CommandService/tocCommands/toc')
 const Chapter = require('./CommandService/chapterCommands/chapter')
 const Domain = require('./CommandService/domainCommands/domain')
 const Publisher = require('./CommandService/publisherCommands/publisher')
@@ -21,6 +22,7 @@ module.exports = {
   BookPartWrapper,
   Book,
   Chapter,
+  TocService,
   DivisionService,
   Domain,
   FileService,

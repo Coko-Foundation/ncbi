@@ -33,6 +33,11 @@ class Contributor extends XmlBase {
           location: `name surname`,
         },
       },
+      suffix: {
+        path: {
+          location: `name suffix`,
+        },
+      },
     }
   }
 }

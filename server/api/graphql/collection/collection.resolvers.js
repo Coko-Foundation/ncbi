@@ -5,7 +5,13 @@ const uniqBy = require('lodash/uniqBy')
 const startsWith = require('lodash/startsWith')
 const { useTransaction } = require('@coko/server')
 
-const { Book, Collection, DashboardView, File } = require('@pubsweet/models')
+const {
+  Book,
+  Collection,
+  DashboardView,
+  File,
+  Toc,
+} = require('@pubsweet/models')
 
 const { SearchService, Domain } = require('../../../services')
 
@@ -28,15 +34,30 @@ const getCollection = async (_, { id }, ctx) =>
   Collection.query().findById(id).throwIfNotFound()
 
 const updateCollection = async (_, { id, input }, ctx) => {
-  const domain = new Domain({ id, input })
-  return domain.executeCommand('updateCollection')
+  const { collection, cover } = await useTransaction(async transaction => {
+    const domain = new Domain({ id, input, user: ctx.user, transaction })
+    return await domain.executeCommand('updateCollection')
+  })
+
+  ctx.connectors.Events.model.notify('CollectionUpdated', {
+    domains: [collection.alias],
+    cover,
+  })
+
+  return collection
 }
 
 const createCollection = async (_, { input }, ctx) => {
-  return useTransaction(async transaction => {
+  const collection = await useTransaction(async transaction => {
     const domain = new Domain({ ...input, user: ctx.user, transaction })
     return await domain.executeCommand('createCollection')
   })
+
+  ctx.connectors.Events.model.notify('CollectionCreated', {
+    domains: [collection.alias],
+  })
+
+  return collection
 }
 
 const modifyAliasInput = input => {
@@ -228,6 +249,9 @@ module.exports = {
     //     { eager: '[members.[user, alias]]' },
     //   )
     // },
+    async toc(collection) {
+      return Toc.query().findOne({ collectionId: collection.id })
+    },
     async workflow(collection) {
       //   console.log(collection.books)
       const books = await Book.query().where({ collectionId: collection.id })

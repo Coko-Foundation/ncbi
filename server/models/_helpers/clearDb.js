@@ -1,6 +1,6 @@
 const {
   BookComponent,
-  BookComponentFile,
+  FileVersion,
   BookSettingsTemplate,
   Channel,
   ChannelMember,
@@ -21,7 +21,7 @@ const clear = async () => {
   await Channel.query().delete()
   await Errors.query().delete()
   await SourceConvertedFile.query().delete()
-  await BookComponentFile.query().delete()
+  await FileVersion.query().delete()
   await BookComponent.query().delete()
   await Division.query().delete()
   await Book.query().delete()

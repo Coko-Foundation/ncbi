@@ -79,7 +79,7 @@ const bookComponent = {
   ],
 }
 
-const bookComponentFiles = {
+const fileVersion = {
   'new-upload': [
     {
       by: ['isOrgAdmin', 'isSysAdmin', 'userIsEditor', 'userIsAuthor'],
@@ -150,6 +150,6 @@ const book = {}
 
 module.exports = {
   bookComponent,
-  bookComponentFiles,
+  fileVersion,
   book,
 }

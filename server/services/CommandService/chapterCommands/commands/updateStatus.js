@@ -1,7 +1,7 @@
 /* eslint-disable global-require */
 const {
   BookComponent,
-  BookComponentFile,
+  FileVersion,
   SourceConvertedFile,
   Book,
 } = require('@pubsweet/models')
@@ -79,7 +79,7 @@ class UpdateStatus {
       transaction: this.transaction,
     })
 
-    await BookComponentFile.query(this.transaction)
+    await FileVersion.query(this.transaction)
       .patch({ status: this.status })
       .whereIn('id', filesUpdate)
 

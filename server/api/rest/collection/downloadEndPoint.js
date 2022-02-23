@@ -6,16 +6,18 @@ module.exports = app => {
     const { id } = req.query
     const collection = await Collection.query().findOne({ id })
 
-    const content = await XmlFactory.createCollectionXml(id)
+    if (collection) {
+      const content = await XmlFactory.createCollectionXml(collection)
 
-    // console.log(collection)
+      res.setHeader(
+        'Content-disposition',
+        `attachment; filename=${encodeURIComponent(
+          `${collection.domain}.xml`,
+        )}`,
+      )
 
-    res.setHeader(
-      'Content-disposition',
-      `attachment; filename=${encodeURIComponent(`${collection.domain}.xml`)}`,
-    )
-
-    res.setHeader('Content-type', 'text/xml')
-    res.end(content)
+      res.setHeader('Content-type', 'text/xml')
+      res.end(content)
+    }
   })
 }

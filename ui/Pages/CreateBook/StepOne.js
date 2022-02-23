@@ -205,6 +205,9 @@ const StepOne = props => {
             }
           }
 
+          const getDescription = key =>
+            s(`fieldDescriptions.bookSettingsForm.${key}`)
+
           return (
             <Form noValidate>
               <FormSection gutterSize={3} label="Content Submission">
@@ -227,6 +230,7 @@ const StepOne = props => {
                 />
 
                 <Select
+                  description={getDescription('collection')}
                   disabled={
                     isFunderOrganization &&
                     isPublisherOrganization &&

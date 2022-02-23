@@ -495,7 +495,7 @@ const BookSettings = props => {
                       hasHtmlLabels
                       isClearable
                       isSearchable={false}
-                      label="Submit to collection"
+                      label="Collection"
                       options={collectionOptions}
                     />
                   )}

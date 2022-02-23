@@ -31,13 +31,9 @@ class XmlFactory {
     return xmlToc.build()
   }
 
-  static async createCollectionXml(id) {
-    const collection = await Collection.query().findOne({ id })
-
+  static async createCollectionXml(collection) {
     const xmlCollection = new XmlCollection(
-      {
-        ...collection,
-      },
+      collection,
       // Start with minimal context -- context is for processing flags, different from Object data
       {
         sysID: 'bookcollection.dtd',
@@ -48,13 +44,19 @@ class XmlFactory {
   }
 
   static async addMetadataCollectionToBook(book, content) {
-    const bookMeta = new BookMeta(book, { isCollection: false })
+    const bookMeta = new BookMeta(
+      {
+        ...book,
+        collection: await Collection.query().findOne({ id: book.collectionId }),
+      },
+      { isCollection: false },
+    )
 
-    const metadataXml = bookMeta.build()
+    const bookMetaXml = bookMeta.build()
 
-    const collectionToc = await XmlFactory.createTocXml(book.id)
+    const tocXml = await XmlFactory.createTocXml(book.id)
 
-    const collectionObject = cheerio.load(collectionToc, {
+    const tocObject = cheerio.load(tocXml, {
       xmlMode: true,
       decodeEntities: false,
       xml: {
@@ -64,12 +66,12 @@ class XmlFactory {
 
     const collectionMeta = []
 
-    collectionObject('*')
+    tocObject('*')
       .find('collection-meta')
       .each((i, elem) => {
         collectionMeta[i] = `<collection-meta collection-type="${
           elem.attribs['collection-type']
-        }">${collectionObject(elem).html()}</collection-meta>`
+        }">${tocObject(elem).html()}</collection-meta>`
       })
 
     const collectionMetaXml = collectionMeta.join('')
@@ -85,15 +87,22 @@ class XmlFactory {
     dataContent('book-part-wrapper book-meta').remove()
     dataContent('book-part-wrapper collection-meta').remove()
 
-    dataContent(metadataXml).prependTo('book-part-wrapper')
+    dataContent(bookMetaXml).prependTo('book-part-wrapper')
     dataContent(collectionMetaXml).prependTo('book-part-wrapper')
 
     return dataContent.html()
   }
 
-  static replaceXmlTags(data, replacements) {
+  static replaceXmlTags(data, replacements, removeContribGroup) {
     // needs an xml Loader for xmls to manipulate doc
     const xmlObject = cheerio.load(data, { xml: true })
+
+    if (removeContribGroup) {
+      // There could be mulitple contrib-group tags, which
+      // will end up all having the same contrib entries, unless
+      // we remove them all
+      xmlObject('book-part-meta contrib-group').remove()
+    }
 
     // eslint-disable-next-line no-restricted-syntax
     for (const [key, value] of Object.entries(replacements)) {

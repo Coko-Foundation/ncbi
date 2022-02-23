@@ -5,6 +5,7 @@ const PubDateCollections = require('./pubDateCollections')
 const Publisher = require('./publisher')
 const Abstract = require('./abstract')
 const Permissions = require('./permissions')
+const ContribGroup = require('./contribGroup')
 const { transformHTMLToXML } = require('./transform')
 
 // This class is for Collection meta XML inside COLLECTION top-level XML
@@ -75,28 +76,36 @@ class CollectionsMeta extends XmlBuilder {
 
     // Abstract
     //
-    const abstract = new Abstract(this.data, this.context)
+    let abstract = ''
+
+    if (
+      (this.data.abstract || this.data.abstractTitle) &&
+      transformHTMLToXML(this.data.abstract) !== ''
+    ) {
+      abstract = new Abstract(this.data, this.context)
+    }
 
     // Authors & Editors
     //
-    const authorContribs = this.data.metadata.author.map(author => {
-      return author.givenName
-        ? `<contrib contrib-type="author"><collab>${author.givenName}</collab></contrib>`
-        : ''
-    })
+    let contribGroup = ''
 
-    const editorContribs = this.data.metadata.editor.map(editor => {
-      return editor.givenName
-        ? `<contrib contrib-type="editor"><name><surname>${editor.surname}</surname><given-names>${editor.givenName}</given-names></name><role>${editor.role}</role><degrees>${editor.degrees}</degrees></contrib>`
-        : ''
-    })
-
-    const contribGroup =
-      editorContribs.length !== 0 || authorContribs.length !== 0
-        ? `<contrib-group>${editorContribs.join('')}${authorContribs.join(
-            '',
-          )}</contrib-group>`
-        : ''
+    if (
+      this.data.metadata &&
+      ContribGroup.hasValidData(
+        [],
+        this.data.metadata.editor,
+        this.data.metadata.author,
+      )
+    ) {
+      contribGroup = new ContribGroup(
+        {
+          author: [],
+          editor: this.data.metadata.editor,
+          collaborativeAuthors: this.data.metadata.author,
+        },
+        this.context,
+      )
+    }
 
     // Author notes
     let notesAuthorContent = ''
@@ -145,10 +154,17 @@ class CollectionsMeta extends XmlBuilder {
     }
 
     // permissions
-    const permissions = new Permissions(this.data, {
-      ...this.context,
-      isCollection: true,
-    })
+    let permissions = ''
+
+    if (
+      (this.data.metadata.licenseStatement && this.data.metadata.licenseType) ||
+      this.data.metadata.copyrightStatement
+    ) {
+      permissions = new Permissions(this.data, {
+        ...this.context,
+        isCollection: true,
+      })
+    }
 
     // custom-meta-wrap
     const customMetaWrap =
@@ -157,7 +173,7 @@ class CollectionsMeta extends XmlBuilder {
     return [
       `${collectionId}`,
       `${collectionName}`,
-      `${contribGroup}`,
+      contribGroup,
       `${notesAuthorContent.join('')}`,
       publisher,
       `${issn}`,

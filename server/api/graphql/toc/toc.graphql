@@ -1,0 +1,29 @@
+type Toc {
+  id: ID!
+  updated: DateTime
+  created: DateTime
+  versionName: String
+  status: String!
+  publishedDate: DateTime
+  metadata: MetadataToc
+  tocFiles: [FileVersion]
+  collection: Collection
+  book: Book
+  owner: User
+  alias: String
+  errors: [Error]
+}
+
+type MetadataToc {
+  fileId: ID
+  filename: String
+  url: String
+}
+
+extend type Query {
+  getToc(id: ID): Toc
+}
+
+extend type Mutation {
+  publishTocs(toc: [ID!]): [Toc]
+}

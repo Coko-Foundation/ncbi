@@ -14,7 +14,8 @@ const DomainTranslation = require('../../../domainTranslation/domainTranslation'
 const DivisionService = require('../../../division/divisionService')
 const BookComponentOrder = require('../../../bookComponent/bookComponentOrder')
 const { domainRequest } = require('../../../axiosService')
-const { model: Events } = require('../../../events/eventService')
+
+const notify = require('../../../notify')
 
 class UpdateCommand {
   // eslint-disable-next-line class-methods-use-this
@@ -29,6 +30,7 @@ class UpdateCommand {
     this.fileCover = data.input && data.input.fileCover
     this.ncbiData = data.ncbiData
     this.transaction = data.transaction
+    this.user = data.user
   }
 
   async run() {
@@ -55,11 +57,15 @@ class UpdateCommand {
       if (this.fileCover) {
         const { filename, createReadStream: stream } = await this.fileCover
 
-        cover = await FileService.write({
-          filename,
-          stream: stream(),
-          category: 'cover',
-        })
+        if (stream) {
+          cover = await FileService.write({
+            filename,
+            stream: stream(),
+            category: 'cover',
+          })
+        } else {
+          cover = { id: this.fileCover }
+        }
 
         this.data = cloneDeep({
           ...this.data,
@@ -122,20 +128,25 @@ class UpdateCommand {
       // check and delete if needed
       await this.deleteBookCover(updatedCollection, model)
 
-      const collectionResult = await Collection.query(this.transaction).findOne(
-        {
-          id: model.id,
-        },
-      )
+      const collection = await Collection.query(this.transaction).findOne({
+        id: model.id,
+      })
 
-      if (collectionResult) {
-        Events.notify('CollectionUpdated', {
-          domains: [collectionResult.alias],
-          cover,
-        })
+      if (collection) {
+        // The MetadataForm doesn't set the 'settings' dictionary in the incoming data
+        // We don't want to send an email if the user changed "Settings" , only "Metadata" changes should get an email.
+
+        if (settings === undefined) {
+          notify('collectionMetadataUpdated', {
+            collectionTitle: collection.title,
+            organisationId: collection.organisationId,
+            userId: this.user,
+            alias: collection.alias,
+          })
+        }
       }
 
-      return collectionResult
+      return { collection, cover }
     }
 
     if (status === 400) {

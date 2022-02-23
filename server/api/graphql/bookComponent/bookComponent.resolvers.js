@@ -6,6 +6,7 @@ const { UserInputError } = require('apollo-server-express')
 const { flatten, uniq, get } = require('lodash')
 const moment = require('moment')
 const config = require('config')
+const { Collection } = require('@pubsweet/models')
 
 const {
   getPubsub,
@@ -17,7 +18,7 @@ const { useTransaction } = require('@coko/server')
 const {
   Book,
   BookComponent,
-  BookComponentFile,
+  FileVersion,
   Channel,
   Division,
   File,
@@ -109,7 +110,7 @@ const getChaptersOverview = async (_, args, ctx) => {
 }
 
 const deleteFile = async (_, { versionName, parentId }) => {
-  const deletedBookComponentFile = await BookComponentFile.query()
+  const deletedBookComponentFile = await FileVersion.query()
     .skipUndefined()
     .delete()
     .where({
@@ -170,7 +171,7 @@ const uploadFile = async (_, { files, id, category }, context) => {
 const createCollectionMeta = async book => {
   const content = await XmlFactory.createTocXml(book.id)
 
-  const collectionObject = cheerio.load(content, {
+  const tocObject = cheerio.load(content, {
     xmlMode: true,
     decodeEntities: false,
     xml: {
@@ -180,12 +181,12 @@ const createCollectionMeta = async book => {
 
   const collectionMeta = []
 
-  collectionObject('*')
+  tocObject('*')
     .find('collection-meta')
     .each((i, elem) => {
-      collectionMeta[i] = `<collection-meta>${collectionObject(
-        elem,
-      ).html()}</collection-meta>`
+      collectionMeta[i] = `<collection-meta collection-type="${
+        elem.attribs['collection-type']
+      }">${tocObject(elem).html()}</collection-meta>`
     })
 
   const collectionMetaContent = collectionMeta.join('')
@@ -294,9 +295,17 @@ const submitBookComponents = async (_, { bookComponents }, context) => {
 
           const bookWithAppliedValues = await book.getBookWithAppliedCollectionValues()
 
-          const bookMeta = new BookMeta(bookWithAppliedValues, {
-            isCollection: false,
-          })
+          const bookMeta = new BookMeta(
+            {
+              ...bookWithAppliedValues,
+              collection: await Collection.query().findOne({
+                id: book.collectionId,
+              }),
+            },
+            {
+              isCollection: false,
+            },
+          )
 
           const bookMetada = bookMeta.build()
 
@@ -618,10 +627,10 @@ const addBookComponent = async (_, { id: bookId, input }, context) => {
     componentType: 'part',
     divisionId: division.id,
     metadata: {
-      author: input.metadata.editor,
+      editor: input.metadata.editor,
     },
     ownerId: context.user,
-    title: input.name,
+    title: input.title,
   })
 
   const divisionService = await DivisionService.getDivision({
@@ -665,7 +674,7 @@ module.exports = {
       if (bookComponent.componentType === 'part') return []
 
       return await BookComponent.getFiles()
-        .where({ 'book_component_files.category': 'review' })
+        .where({ 'file_versions.category': 'review' })
         .for([bookComponent.id])
     },
     async reviewsResponse(bookComponent) {
@@ -677,39 +686,39 @@ module.exports = {
     },
     async supplementaryFiles(bookComponent) {
       return await BookComponent.getFiles()
-        .where({ 'book_component_files.category': 'supplement' })
+        .where({ 'file_versions.category': 'supplement' })
         .for(bookComponent.id)
-        .orderByRaw('book_component_files.version_name::int desc')
+        .orderByRaw('file_versions.version_name::int desc')
     },
     async pdf(bookComponent) {
       return await BookComponent.getFiles()
-        .where({ 'book_component_files.category': 'pdf' })
+        .where({ 'file_versions.category': 'pdf' })
         .for(bookComponent.id)
-        .orderByRaw('book_component_files.version_name::int desc')
+        .orderByRaw('file_versions.version_name::int desc')
     },
     async images(bookComponent) {
       return await BookComponent.getFiles()
-        .where({ 'book_component_files.category': 'image' })
+        .where({ 'file_versions.category': 'image' })
         .for(bookComponent.id)
-        .orderByRaw('book_component_files.version_name::int desc')
+        .orderByRaw('file_versions.version_name::int desc')
     },
     async supportFiles(bookComponent) {
       return await BookComponent.getFiles()
-        .where({ 'book_component_files.category': 'support' })
+        .where({ 'file_versions.category': 'support' })
         .for(bookComponent.id)
-        .orderByRaw('book_component_files.version_name::int desc')
+        .orderByRaw('file_versions.version_name::int desc')
     },
     async convertedFile(bookComponent) {
       return await BookComponent.getFiles()
-        .where({ 'book_component_files.category': 'converted' })
+        .where({ 'file_versions.category': 'converted' })
         .for(bookComponent.id)
-        .orderByRaw('book_component_files.version_name::int desc')
+        .orderByRaw('file_versions.version_name::int desc')
     },
     async sourceFiles(bookComponent, _, ctx) {
       return await BookComponent.getFiles()
-        .where({ 'book_component_files.category': 'source' })
+        .where({ 'file_versions.category': 'source' })
         .for(bookComponent)
-        .orderByRaw('book_component_files.version_name::int desc')
+        .orderByRaw('file_versions.version_name::int desc')
     },
     async errors(bookComponent, _, ctx) {
       const errorslist = await Errors.query()

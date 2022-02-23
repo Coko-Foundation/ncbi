@@ -92,6 +92,10 @@ const variants = {
     label: 'Editors',
     columns: authorEditorColumns,
   },
+  componentEditors: {
+    label: 'Editors',
+    columns: [surname, givenName, suffix],
+  },
 }
 
 const makeEmptyRow = variant => {
