@@ -28,6 +28,8 @@ const getErrors = async (_, { bcmsId, showHistory }, ctx) => {
       groupedErrors.push({
         id: key,
         jobId: key,
+        type: 'errors',
+        updated: value[0].updated,
         errors: value,
       })
     })

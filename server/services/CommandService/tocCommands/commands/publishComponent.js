@@ -1,5 +1,6 @@
 /* eslint-disable global-require */
 const { Collection, Book, Errors, Toc } = require('@pubsweet/models')
+const { UserInputError } = require('apollo-server-express')
 
 const {
   logger: { getRawLogger },
@@ -95,7 +96,10 @@ class PublishComponent {
       await this.hasExactlyOneAgreement(book || collection)
     } catch (error) {
       // eslint-disable-next-line no-return-await
-      return await this.publishFailed(toc, error)
+      return await this.publishFailed(toc, {
+        category: 'agreementChecks',
+        error: error.message,
+      })
     }
 
     const chapterUpdate = new TocService({
@@ -179,7 +183,7 @@ class PublishComponent {
         category === 'agreementChecks' ? 'agreement-check' : 'domain-error',
       assignee: 'PMC',
       severity: 'error',
-      message: error.toString(),
+      message: error,
       bcmsId: toc.alias,
       jobId: crypto.randomBytes(3).toString('hex'),
     })
@@ -189,61 +193,71 @@ class PublishComponent {
 
   async hasExactlyOneAgreement({ domain, collectionId }) {
     // Check Book Agreement
-    let agreement = null
 
-    try {
-      agreement = await agreementRequest(domain)
-    } catch (error) {
-      // eslint-disable-next-line no-return-await
-      throw new Error(error)
-    }
+    const agreement = await agreementRequest(domain)
 
-    this.bookAgreements = agreement.data.results
+    if (agreement.status === 200) {
+      this.bookAgreements = agreement.data.results
 
-    const bookMainAgreements = this.bookAgreements.filter(result =>
-      UNIQUE_ACCEPTABLE_AGGREMENTS.includes(
-        result.agreement.agreement_type.title,
-      ),
-    )
-
-    if (bookMainAgreements.length > 1) {
-      throw new Error({ category: 'agreementChecks', error: ERROR_MESSAGE })
-    }
-
-    let collection = null
-    let collectionMainAgreements = []
-
-    if (collectionId) {
-      collection = await Collection.query(this.transaction).findOne({
-        id: collectionId,
-      })
-    }
-
-    if (collection) {
-      // Check Collection of the Book Agreement
-      const {
-        data: { results: collectionResult },
-      } = await agreementRequest(collection.domain)
-
-      this.collectionAgreements = collectionResult
-
-      collectionMainAgreements = this.collectionAgreements.filter(result =>
+      const bookMainAgreements = this.bookAgreements.filter(result =>
         UNIQUE_ACCEPTABLE_AGGREMENTS.includes(
           result.agreement.agreement_type.title,
         ),
       )
 
-      if (collectionMainAgreements.length > 1) {
-        throw new Error({ category: 'agreementChecks', error: ERROR_MESSAGE })
+      if (bookMainAgreements.length > 1) {
+        throw new Error(ERROR_MESSAGE)
+      }
+
+      let collection = null
+      let collectionMainAgreements = []
+
+      if (collectionId) {
+        collection = await Collection.query(this.transaction).findOne({
+          id: collectionId,
+        })
+      }
+
+      if (collection) {
+        // Check Collection of the Book Agreement
+        const {
+          data: { results: collectionResult },
+        } = await agreementRequest(collection.domain)
+
+        this.collectionAgreements = collectionResult
+
+        collectionMainAgreements = this.collectionAgreements.filter(result =>
+          UNIQUE_ACCEPTABLE_AGGREMENTS.includes(
+            result.agreement.agreement_type.title,
+          ),
+        )
+
+        if (collectionMainAgreements.length > 1) {
+          throw new Error(ERROR_MESSAGE)
+        }
+      }
+
+      if (
+        bookMainAgreements.length === 0 &&
+        collectionMainAgreements.length === 0
+      ) {
+        throw new Error(ERROR_MESSAGE)
       }
     }
 
-    if (
-      bookMainAgreements.length === 0 &&
-      collectionMainAgreements.length === 0
-    ) {
-      throw new Error({ category: 'agreementChecks', error: ERROR_MESSAGE })
+    if (agreement.status === 401) {
+      throw new Error('Unathorized Access')
     }
+
+    if (agreement.status === 404) {
+      throw new UserInputError("Agreement couldn't be found")
+    }
+
+    if (agreement.status === 500) {
+      throw new Error('Get ncbi Agreement Request failed')
+    }
+
+    throw new Error('An Error occurred failed')
   }
 
   async openAccessMatchesPmcBook() {
