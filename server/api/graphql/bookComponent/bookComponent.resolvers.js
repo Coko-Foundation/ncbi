@@ -6,7 +6,6 @@ const { UserInputError } = require('apollo-server-express')
 const { flatten, uniq, get } = require('lodash')
 const moment = require('moment')
 const config = require('config')
-const { Collection } = require('@pubsweet/models')
 
 const {
   getPubsub,
@@ -20,6 +19,7 @@ const {
   BookComponent,
   FileVersion,
   Channel,
+  Collection,
   Division,
   File,
   Review,
