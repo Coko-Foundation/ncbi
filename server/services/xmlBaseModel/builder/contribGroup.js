@@ -73,8 +73,8 @@ class ContribGroup extends XmlBuilder {
     return [...authors, ...editors, ...collabAuthors]
   }
 
-  static contribGroupData(metadata, context, editorRole) {
-    let contribgroup
+  static contribGroupData(metadata, context) {
+    let contribgroup = null
 
     if (
       metadata &&
@@ -87,8 +87,8 @@ class ContribGroup extends XmlBuilder {
     ) {
       contribgroup = new ContribGroup(
         {
-          editor: editorRole ? metadata.author : undefined,
-          author: editorRole ? undefined : metadata.author,
+          editor: metadata.editor,
+          author: metadata.author,
           collaborativeAuthors: metadata.collaborativeAuthors,
         },
         context,

@@ -15,6 +15,10 @@ class PubHistory extends XmlBuilder {
   get children() {
     const children = []
 
+    // This is the book component's pub history
+    // as inside "book-part-meta"
+    // (not inside "book-meta" as controlled by BookMeta)
+
     if (this.data.date && this.data.date.created) {
       children.push(
         new Date(
@@ -39,7 +43,56 @@ class PubHistory extends XmlBuilder {
       )
     }
 
+    if (this.data.date && this.data.date.revised) {
+      children.push(
+        new Date(
+          {
+            attributes: { type: 'revised' },
+            date: this.data.date.revised,
+          },
+          this.context,
+        ),
+      )
+    }
+
     return children
+  }
+
+  static pubHistoryData(metadata, context) {
+    let pubHistory = null
+
+    if (
+      metadata &&
+      PubHistory.hasValidData(
+        metadata.date_created,
+        metadata.date_updated,
+        metadata.date_revised,
+      )
+    ) {
+      pubHistory = new PubHistory({
+        date: {
+          created: metadata.date_created,
+          updated: metadata.date_updated,
+          revised: metadata.date_revised,
+        },
+      })
+    }
+
+    return pubHistory
+  }
+
+  static hasValidData(dateCreated, dateUpdated, dateRevised) {
+    let exist = false
+
+    if (
+      (dateCreated && dateCreated !== null && dateCreated !== '') ||
+      (dateRevised && dateRevised !== null && dateRevised !== '') ||
+      (dateUpdated && dateUpdated !== null && dateUpdated !== '')
+    ) {
+      exist = true
+    }
+
+    return exist
   }
 }
 

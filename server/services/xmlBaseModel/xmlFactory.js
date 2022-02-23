@@ -93,9 +93,16 @@ class XmlFactory {
     return dataContent.html()
   }
 
-  static replaceXmlTags(data, replacements) {
+  static replaceXmlTags(data, replacements, removeContribGroup) {
     // needs an xml Loader for xmls to manipulate doc
     const xmlObject = cheerio.load(data, { xml: true })
+
+    if (removeContribGroup) {
+      // There could be mulitple contrib-group tags, which
+      // will end up all having the same contrib entries, unless
+      // we remove them all
+      xmlObject('book-part-meta contrib-group').remove()
+    }
 
     // eslint-disable-next-line no-restricted-syntax
     for (const [key, value] of Object.entries(replacements)) {
