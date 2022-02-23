@@ -149,6 +149,9 @@ class BookMeta extends XmlBuilder {
       isbn = `<isbn>${this.data.metadata.isbn}</isbn>`
     }
 
+    // This is the book's metadata record of publication history
+    // Goes inside "book-meta"
+
     if (
       this.data.metadata.dateCreated !== null &&
       this.data.metadata.dateUpdated !== null

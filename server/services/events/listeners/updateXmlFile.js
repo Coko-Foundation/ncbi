@@ -15,28 +15,34 @@ class UpdateXmlFile {
     )
 
     if (convertedFile) {
-      const pubHistory = new PubHistory({
-        date: {
-          created: data.metadata.date_created,
-          updated: data.metadata.date_updated,
-        },
-      })
+      const pubHistory = PubHistory.pubHistoryData(data.metadata, {})
+      const date = pubHistory ? pubHistory.build() : ''
 
-      const date = pubHistory.build()
+      // We need to fudge up 'collaborativeAuthors' array to shove
+      // the data into a key 'givenName' , to match the data structure
+      // at the book level metadata.
+      // c.f ContribGroup, and contrib, tocEntry
+      if (data.metadata.collaborativeAuthors) {
+        data.metadata.collaborativeAuthors = data.metadata.collaborativeAuthors.map(
+          cauthor => {
+            return { givenName: cauthor }
+          },
+        )
+      }
 
-      const contribGroup = new ContribGroup({
-        author: data.metadata.author || [],
-        editor: data.metadata.editor || [],
-      })
-
-      const contrib = contribGroup.build()
+      const contribGroup = ContribGroup.contribGroupData(data.metadata, {})
+      const contrib = contribGroup ? contribGroup.build() : ''
 
       let content = await FileService.getSourceToBuffer(convertedFile.file.id)
 
-      content = XmlFactory.replaceXmlTags(content, {
-        'book-part-meta contrib-group': contrib,
-        'book-part-meta pub-history': date,
-      })
+      content = XmlFactory.replaceXmlTags(
+        content,
+        {
+          'book-part-meta contrib-group': contrib,
+          'book-part-meta pub-history': date,
+        },
+        true,
+      )
 
       await FileService.update(convertedFile.file.id, {
         content,
