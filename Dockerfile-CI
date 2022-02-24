@@ -1,21 +1,9 @@
-FROM node:16.13.2-bullseye-slim
-
+FROM cypress/browsers:node16.13.2-chrome97-ff96
 RUN apt-get update && apt-get install -y \
     make \
     g++ \
     python3 \
-    p7zip-full \
-    libgtk2.0-0 \
-    libgtk-3-0 \
-    libgbm-dev \
-    libnotify-dev \
-    libgconf-2-4 \
-    libnss3 \
-    libxss1 \
-    libasound2 \
-    libxtst6 \
-    xauth \
-    xvfb
+    p7zip-full
 
 WORKDIR /home/node/app
 
